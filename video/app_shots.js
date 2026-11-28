@@ -1,0 +1,124 @@
+// Screenshots of the new app for the website (29 Nov 2026), in day mode, signed in as the demo account.
+// Sharp (2x) desktop pictures at 1440 x 900 and a few phone ones. Real market data everywhere, except the Trade Log,
+// which shows the made-up sample account in video/sample_tradelog.json (each Trade Log picture says "Sample account").
+//
+//   DEMO_EMAIL=... DEMO_PASSWORD=... node video/app_shots.js out/app_shots
+//
+// Nothing is saved or changed in the account: it opens pages and tabs only. The social panel is never opened, so no
+// other person's name or message appears. ONLY=snapshot,tradelog_perf limits it to some pictures.
+const { chromium, devices } = require("playwright");
+const fs = require("fs");
+const path = require("path");
+
+const APP = (process.env.APP_URL || "https://app.marketnavi.ai/").replace(/\/?$/, "/");
+const OUT = process.argv[2] || "out/app_shots";
+const SAMPLE = JSON.parse(fs.readFileSync(path.join(__dirname, "sample_tradelog.json"), "utf8"));
+const ONLY = (process.env.ONLY || "").split(",").map((x) => x.trim()).filter(Boolean);
+
+const json = (route, body) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
+const param = (u, k) => (new URL(u).searchParams.get(k) || "").replace(/^(eq|gte|in)\./, "");
+
+// The demo account's own Trade Log is replaced by the sample account, table by table.
+async function sampleTradeLog(ctx) {
+  await ctx.route(/\/rest\/v1\/trade_connections/, (r) => json(r, SAMPLE.conns));
+  await ctx.route(/\/rest\/v1\/trade_insights/, (r) => {
+    const d = SAMPLE.docs[`${param(r.request().url(), "whose")}|${param(r.request().url(), "period")}`];
+    return json(r, d ? [{ data: d, computed_at: SAMPLE.computed_at }] : []);
+  });
+  await ctx.route(/\/rest\/v1\/trade_round_trips/, (r) => {
+    const u = new URL(r.request().url());
+    let rows = SAMPLE.trips.slice().sort((a, b) => (a.closed_at < b.closed_at ? 1 : -1));
+    const copied = u.searchParams.get("copied"); if (copied) rows = rows.filter((x) => "eq." + x.copied === copied);
+    const cls = u.searchParams.get("asset_class"); if (cls) rows = rows.filter((x) => "eq." + x.asset_class === cls);
+    const since = u.searchParams.get("closed_at"); if (since) rows = rows.filter((x) => x.closed_at >= since.replace(/^gte\./, ""));
+    const range = (r.request().headers()["range"] || "0-49").split("-").map(Number);
+    return json(r, rows.slice(range[0], range[1] + 1));
+  });
+  await ctx.route(/\/rest\/v1\/trade_snapshots/, (r) => {
+    const ids = param(r.request().url(), "round_trip_id").replace(/[()]/g, "").split(",").map(Number);
+    return json(r, SAMPLE.snaps.filter((s) => ids.includes(s.round_trip_id)));
+  });
+  await ctx.route(/\/rest\/v1\/(trade_notes|trade_reviews|trade_open_positions)/, (r) => json(r, []));
+}
+
+// Day mode, whatever the demo account has saved.
+async function dayMode(ctx) {
+  await ctx.addInitScript(() => { try { localStorage.setItem("mn_ui_mode", "day"); localStorage.setItem("mn_panel_open", "false"); } catch (e) {} });
+  await ctx.route(/\/rest\/v1\/user_preferences/, async (r) => {
+    if (r.request().method() !== "GET") return r.continue();
+    const res = await r.fetch(); let body = await res.text();
+    try { const rows = JSON.parse(body); (Array.isArray(rows) ? rows : [rows]).forEach((x) => { if (x && x.settings) x.settings.ui_mode = "day"; }); body = JSON.stringify(rows); } catch (e) {}
+    return r.fulfill({ response: res, body });
+  });
+}
+
+(async () => {
+  fs.mkdirSync(OUT, { recursive: true });
+  const browser = await chromium.launch();
+  const make = async (opts) => {
+    const ctx = await browser.newContext({ colorScheme: "light", locale: "en-US", timezoneId: "UTC", ...opts });
+    await dayMode(ctx); await sampleTradeLog(ctx);
+    const page = await ctx.newPage(); page.setDefaultTimeout(30000);
+    await page.goto(APP, { waitUntil: "domcontentloaded" });
+    await page.waitForSelector('input[autocomplete="current-password"]', { timeout: 120000 });
+    await page.fill('input[type="email"]', process.env.DEMO_EMAIL || "");
+    await page.fill('input[autocomplete="current-password"]', process.env.DEMO_PASSWORD || "");
+    await page.locator("button").filter({ hasText: "Log In" }).first().click();
+    await page.waitForSelector("header.top nav.pages", { timeout: 120000 });
+    await page.waitForTimeout(4000);
+    return page;
+  };
+  const go = async (page, hash, wait = 5000) => {
+    await page.evaluate((h) => { location.hash = h; }, hash);
+    await page.waitForTimeout(wait);
+    await page.waitForFunction(() => !/Loading|Drawing the chart|Getting/.test(document.querySelector(".main")?.innerText.slice(0, 400) || ""), null, { timeout: 60000 }).catch(() => {});
+    await page.waitForTimeout(1500);
+    await page.evaluate(() => window.scrollTo(0, 0));
+  };
+  // A small "Sample account" tag on the Trade Log pictures, so nobody takes them for real results.
+  const tag = (page) => page.evaluate(() => {
+    if (document.getElementById("sampletag")) return;
+    const t = document.createElement("div"); t.id = "sampletag"; t.textContent = "Sample account · made-up trades";
+    Object.assign(t.style, { position: "fixed", right: "18px", bottom: "18px", zIndex: 99, background: "#0b1220", color: "#fff",
+      font: "600 13px Manrope, system-ui, sans-serif", padding: "7px 12px", borderRadius: "999px", opacity: ".88" });
+    document.body.appendChild(t);
+  });
+  const untag = (page) => page.evaluate(() => document.getElementById("sampletag")?.remove());
+  const shot = async (page, name, opts = {}) => {
+    if (ONLY.length && !ONLY.includes(name)) return;
+    try {
+      if (opts.hash) await go(page, opts.hash, opts.wait);
+      if (opts.before) await opts.before(page);
+      if (opts.sample) await tag(page); else await untag(page);
+      await page.mouse.move(2, 600);
+      await page.screenshot({ path: path.join(OUT, name + ".png"), fullPage: !!opts.full });
+      console.log("saved " + name);
+    } catch (e) { console.log(`${name}: ${String(e).split("\n")[0]}`); }
+  };
+  const click = (text) => async (page) => { await page.locator("button, a").filter({ hasText: text, visible: true }).first().click(); await page.waitForTimeout(2500); };
+
+  const desk = await make({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
+  await shot(desk, "snapshot", { hash: "snapshot" });
+  await shot(desk, "signals_crypto", { hash: "signals/crypto", wait: 7000 });
+  await shot(desk, "signals_stocks", { hash: "signals/stocks", wait: 7000 });
+  await shot(desk, "tides", { hash: "tides", wait: 6000 });
+  await shot(desk, "chart", { hash: "asset/Crypto%7Cbitcoin/chart", wait: 8000 });
+  await shot(desk, "readings", { hash: "asset/Crypto%7Cbitcoin/readings", wait: 6000 });
+  await shot(desk, "news", { hash: "asset/Crypto%7Cbitcoin/news", wait: 6000 });
+  await shot(desk, "lattice_sets", { hash: "lattice/sets", wait: 8000 });
+  await shot(desk, "lattice_prism", { hash: "lattice/prism", wait: 8000 });
+  await shot(desk, "lattice_funnels", { hash: "lattice/funnels", wait: 8000 });
+  await shot(desk, "lattice_soundings", { hash: "lattice/soundings", wait: 8000 });
+  await shot(desk, "logbook", { hash: "logbook", wait: 6000 });
+  await shot(desk, "tradelog_perf", { hash: "tradelog", wait: 5000, sample: true });
+  for (const [name, label] of [["tradelog_edge", "Edge"], ["tradelog_risk", "Risk & exits"], ["tradelog_behaviour", "Behaviour"], ["tradelog_open", "Open now"], ["tradelog_trades", "Trades"]]) {
+    await shot(desk, name, { before: click(label), sample: true });
+  }
+  await shot(desk, "alerts", { hash: "alerts", wait: 4000 });
+
+  const phone = await make({ ...devices["iPhone 13"] });
+  await shot(phone, "phone_snapshot", { hash: "snapshot" });
+  await shot(phone, "phone_chart", { hash: "asset/Crypto%7Cbitcoin/chart", wait: 8000 });
+  await shot(phone, "phone_tradelog", { hash: "tradelog", wait: 5000, sample: true });
+  await browser.close();
+})();
