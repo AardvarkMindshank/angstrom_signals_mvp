@@ -1,4 +1,5 @@
 import React, { Suspense, lazy, startTransition, useEffect, useState } from "react";
+import Copyright from "./components/Copyright.jsx";
 import { supabase, configured, arrival, arrived, me } from "./lib/supabase.js";
 import { T, loadWords, pickLanguage } from "./lib/i18n.js";
 import { applyTheme } from "./lib/theme.js";
@@ -106,7 +107,7 @@ export default function App() {
   if (needPassword) return <SetPassword type={arrival.type} email={session.user.email || ""} onDone={() => setNeedPassword(false)} />;
   if (account && account.nda && account.nda.needed && !signed) {
     return <div className="shell"><header className="top"><a className="brand" href="#snapshot" aria-label="MarketNavi"><img src={`${import.meta.env.BASE_URL}logo.png`} alt="" width="28" height="28" /><span>MarketNavi</span></a></header>
-      <main className="main"><Nda info={account.nda} onDone={(copy) => { setSigned(copy); setAccount({ ...account, nda: { ...account.nda, needed: false } }); }} /></main></div>;
+      <main className="main"><Nda info={account.nda} onDone={(copy) => { setSigned(copy); setAccount({ ...account, nda: { ...account.nda, needed: false } }); }} /></main><Copyright /></div>;
   }
   if (page === "ndapreview" && account && account.admin && account.nda && account.nda.title) {
     return <div className="shell"><main className="main"><Nda info={account.nda} preview onClose={() => { window.location.hash = "admin/beta"; }} /></main></div>;
@@ -152,6 +153,7 @@ export default function App() {
         {page === "admin" && account && (account.admin ? <Admin section={route[1]} account={account} /> : <Snapshot account={account} />)}
         </Suspense>
       </main>
+      <Copyright />
     </div>
   );
 }

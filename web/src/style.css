@@ -1183,3 +1183,9 @@ button.undo:hover { background: color-mix(in srgb, var(--gold) 26%, transparent)
    browser's bright light-mode ones. */
 html.night { color-scheme: dark; }
 html.night, html.night * { scrollbar-color: #3f4652 transparent; }
+
+/* The copyright line at the foot of every screen: the page fills the height, so it sits at the bottom even on a short page. */
+.shell > .main { flex: 1 0 auto; }
+.copy { text-align: center; font-size: 12px; color: var(--ang-muted); padding: 14px 16px 18px; }
+.signin > .signbox { margin: auto 0; }
+.signin > .copy { padding-bottom: 0; }

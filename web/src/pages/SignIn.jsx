@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { supabase, linkAuth, arrival, APP_HOME, BETA_FORM } from "../lib/supabase.js";
 import { T } from "../lib/i18n.js";
+import Copyright from "../components/Copyright.jsx";
 
 // Sign in with the same account as the classic app: Google, or email and password; Forgot password sends a link that
 // opens the app ready to choose a new one. While the beta is closed there is no sign-up form: an approved person's
@@ -100,6 +101,7 @@ export default function SignIn() {
           <a href="https://marketnavi.ai/terms.html" target="_blank" rel="noopener noreferrer">{T("Terms of use")}</a> · <a href="https://marketnavi.ai/privacy.html" target="_blank" rel="noopener noreferrer">{T("Privacy")}</a>
         </div>
       </div>
+      <Copyright />
     </div>
   );
 }
@@ -138,6 +140,7 @@ export function SetPassword({ type, email, onDone }) {
         </form>
         {type === "magiclink" && <button type="button" className="linkish back" onClick={onDone}>{T("Skip: I'll use Google")}</button>}
       </div>
+      <Copyright />
     </div>
   );
 }

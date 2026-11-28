@@ -3278,5 +3278,6 @@
   "I created this key with View permission only": "이 키는 View 권한만으로 만들었습니다",
   "Connected. Your Coinbase trades will appear within about 5 minutes.": "연결되었습니다. Coinbase 거래는 약 5분 안에 나타납니다.",
   "Connect a platform (read-only)": "플랫폼 연결(읽기 전용)",
-  "The account growth chart uses eToro's daily account return, which Binance and Coinbase don't provide. The trade numbers below are worked out from your trades.": "계좌 성장 차트는 eToro의 일일 계좌 수익률을 사용하는데, Binance와 Coinbase는 이를 제공하지 않습니다. 아래 거래 수치는 거래 내역으로 계산합니다."
+  "The account growth chart uses eToro's daily account return, which Binance and Coinbase don't provide. The trade numbers below are worked out from your trades.": "계좌 성장 차트는 eToro의 일일 계좌 수익률을 사용하는데, Binance와 Coinbase는 이를 제공하지 않습니다. 아래 거래 수치는 거래 내역으로 계산합니다.",
+  "All rights reserved.": "모든 권리 보유."
 }

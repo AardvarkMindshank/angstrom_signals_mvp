@@ -3278,5 +3278,6 @@
   "I created this key with View permission only": "我创建此密钥时只选择了 View 权限",
   "Connected. Your Coinbase trades will appear within about 5 minutes.": "已连接。你的 Coinbase 交易约 5 分钟内出现。",
   "Connect a platform (read-only)": "连接平台（只读）",
-  "The account growth chart uses eToro's daily account return, which Binance and Coinbase don't provide. The trade numbers below are worked out from your trades.": "账户增长图使用 eToro 的每日账户收益，Binance 和 Coinbase 不提供该数据。下方的交易数字根据你的交易计算。"
+  "The account growth chart uses eToro's daily account return, which Binance and Coinbase don't provide. The trade numbers below are worked out from your trades.": "账户增长图使用 eToro 的每日账户收益，Binance 和 Coinbase 不提供该数据。下方的交易数字根据你的交易计算。",
+  "All rights reserved.": "保留所有权利。"
 }
