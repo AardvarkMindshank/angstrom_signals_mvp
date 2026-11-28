@@ -119,6 +119,7 @@ details p { margin: 12px 0 0; color: var(--muted); }
 .site-footer ul { list-style: none; padding: 0; margin: 0; }
 .site-footer li { margin-bottom: 6px; }
 .site-footer .legal { grid-column: 1 / -1; border-top: 1px solid #2a3a60; padding-top: 18px; font-size: 0.86rem; color: #9fb0d2; max-width: 60em; }
+.site-footer .copy { grid-column: 1 / -1; margin: 0; font-size: 0.82rem; color: #8a9bbd; }
 
 @media (max-width: 860px) {
   .hero { padding-block: 44px 52px; }
