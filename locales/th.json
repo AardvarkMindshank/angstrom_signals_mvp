@@ -3279,5 +3279,6 @@
   "Connected. Your Coinbase trades will appear within about 5 minutes.": "เชื่อมต่อแล้ว รายการซื้อขาย Coinbase จะแสดงภายในราว 5 นาที",
   "Connect a platform (read-only)": "เชื่อมต่อแพลตฟอร์ม (อ่านอย่างเดียว)",
   "The account growth chart uses eToro's daily account return, which Binance and Coinbase don't provide. The trade numbers below are worked out from your trades.": "กราฟการเติบโตของบัญชีใช้ผลตอบแทนรายวันของบัญชีจาก eToro ซึ่ง Binance และ Coinbase ไม่มีให้ ตัวเลขการซื้อขายด้านล่างคำนวณจากรายการซื้อขายของคุณ",
-  "All rights reserved.": "สงวนลิขสิทธิ์"
+  "All rights reserved.": "สงวนลิขสิทธิ์",
+  "MarketNavi, a product of Angstrom Signals.": "MarketNavi ผลิตภัณฑ์ของ Angstrom Signals"
 }
