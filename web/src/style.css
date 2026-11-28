@@ -1174,3 +1174,8 @@ button.undo:hover { background: color-mix(in srgb, var(--gold) 26%, transparent)
 .navtable table { border-collapse: collapse; font-size: 13px; min-width: 60%; }
 .navtable th, .navtable td { border-bottom: 1px solid var(--ang-border); padding: 5px 10px 5px 0; text-align: left; vertical-align: top; }
 .navtable th { font-weight: 600; color: var(--ang-soft); }
+
+/* Night mode scroll bars: dark tracks and a soft grey thumb, everywhere (the page and every scrolling pane), not the
+   browser's bright light-mode ones. */
+html.night { color-scheme: dark; }
+html.night, html.night * { scrollbar-color: #3f4652 transparent; }
