@@ -41,13 +41,16 @@ async function sampleTradeLog(ctx) {
   await ctx.route(/\/rest\/v1\/(trade_notes|trade_reviews|trade_open_positions)/, (r) => json(r, []));
 }
 
-// Day mode, whatever the demo account has saved.
+// Chart settings for the Pro chart pictures, set before each one (the page reads them when it loads).
+const CHART = { now: null };
+
+// Day mode, whatever the demo account has saved; and nothing written back to the account's settings.
 async function dayMode(ctx) {
   await ctx.addInitScript(() => { try { localStorage.setItem("mn_ui_mode", "day"); localStorage.setItem("mn_panel_open", "false"); } catch (e) {} });
   await ctx.route(/\/rest\/v1\/user_preferences/, async (r) => {
-    if (r.request().method() !== "GET") return r.continue();
+    if (r.request().method() !== "GET") return json(r, []);
     const res = await r.fetch(); let body = await res.text();
-    try { const rows = JSON.parse(body); (Array.isArray(rows) ? rows : [rows]).forEach((x) => { if (x && x.settings) { x.settings.ui_mode = "day"; x.settings.onboarding = { ...(x.settings.onboarding || {}), hidden: true }; } }); body = JSON.stringify(rows); } catch (e) {}
+    try { const rows = JSON.parse(body); (Array.isArray(rows) ? rows : [rows]).forEach((x) => { if (x && x.settings) { x.settings.ui_mode = "day"; x.settings.onboarding = { ...(x.settings.onboarding || {}), hidden: true }; if (CHART.now) Object.assign(x.settings, CHART.now); } }); body = JSON.stringify(rows); } catch (e) {}
     return r.fulfill({ response: res, body });
   });
 }
@@ -119,6 +122,25 @@ async function dayMode(ctx) {
     } });
   }
   await shot(desk, "alerts", { hash: "alerts", wait: 4000 });
+
+  // Pro charts with their overlays. Each one sets the chart's saved choices, reloads, and scrolls to the chart.
+  const PRO = [
+    ["pro_btc_levels", "Crypto%7Cbitcoin", { chart_interval: "1D", chart_range: "6M", chart_indicators: ["sma200", "ichimoku", "shapes"], chart_fvg: true, chart_liq: true, chart_events: true, chart_price_px: 560 }],
+    ["pro_btc_sonar", "Crypto%7Cbitcoin", { chart_interval: "4h", chart_range: "1M", chart_indicators: ["cipher", "sonar_marks", "stochrsi"], chart_fvg: false, chart_liq: false, chart_price_px: 460 }],
+    ["pro_eth_shapes", "Crypto%7Cethereum", { chart_interval: "1D", chart_range: "1Y", chart_indicators: ["sma200", "shapes", "rsi", "macd"], chart_fvg: false, chart_liq: false, chart_events: true, chart_price_px: 460 }],
+    ["pro_nvda", "Equity%7CNVDA", { chart_interval: "1D", chart_range: "1Y", chart_indicators: ["sma200", "ichimoku", "cipher", "sonar_marks"], chart_earnings: true, chart_events: true, chart_price_px: 460 }],
+  ];
+  for (const [name, key, settings] of PRO) {
+    if (ONLY.length && !ONLY.includes(name)) continue;
+    CHART.now = settings;
+    await desk.evaluate(() => { try { localStorage.setItem("mn_chart_mode", "pro"); } catch (e) {} });
+    await desk.evaluate((k) => { location.hash = "asset/" + k + "/chart"; }, key);
+    await desk.reload({ waitUntil: "domcontentloaded" });
+    await desk.waitForSelector("header.top nav.pages", { timeout: 120000 });
+    await desk.waitForTimeout(12000);
+    await shot(desk, name, { before: (p) => p.evaluate(() => { const c = document.querySelector('[role="group"][aria-label="Candle size"]'); if (c) window.scrollTo(0, c.getBoundingClientRect().top + window.scrollY - 70); }) });
+  }
+  CHART.now = null;
 
   const phone = await make({ ...devices["iPhone 13"] });
   await shot(phone, "phone_snapshot", { hash: "snapshot" });
