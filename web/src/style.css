@@ -850,10 +850,14 @@ button .ic, a .ic { vertical-align: -0.2em; }
 .funfield input[type=text] { min-height: 38px; border-radius: 10px; border: 1px solid var(--ang-border); background: var(--ang-field); color: var(--ang-text); padding: 6px 10px; font: inherit; }
 .funchecks { margin: 12px 0 4px; }
 .classic.funboard { margin: 8px 0; }
-.classic .lat.fun .stage { background: var(--ang-surface); border-color: var(--ang-border); }
+/* The funnel itself: a gold funnel shape behind the stages, with a visible edge, that narrows with them into the spout
+   above Candidates. The stage cards are see-through so the shape reads through them (night and day). */
+.classic .lat.fun .stages::before { background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23d9a521' stop-opacity='.20'/><stop offset='1' stop-color='%23d9a521' stop-opacity='.07'/></linearGradient></defs><polygon points='0,0 100,0 83,90 56,96 56,100 44,100 44,96 17,90' fill='url(%23g)' stroke='%23d9a521' stroke-opacity='.55' stroke-width='1.5' stroke-linejoin='round' vector-effect='non-scaling-stroke'/></svg>") center/100% 100% no-repeat; }
+.classic .lat.fun .stage .top { all: unset; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }  /* not the app header's .top */
+.classic .lat.fun .stage { background: color-mix(in srgb, var(--ang-surface) 62%, transparent); border-color: color-mix(in srgb, var(--gold) 30%, var(--ang-border)); backdrop-filter: blur(2px); }
 .classic .lat.fun .stage.sel { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold) inset; }
 .classic .lat.fun .stage.over, .classic .lat.fun .addstage.over { border-color: var(--gold); background: rgba(198,148,32,.08); }
-.classic .lat.fun .pool { background: var(--ang-field); border-color: var(--ang-border); }
+.classic .lat.fun .pool { background: color-mix(in srgb, var(--ang-field) 70%, transparent); border-color: color-mix(in srgb, var(--gold) 30%, var(--ang-border)); }
 .classic .lat.fun .pool input[type=checkbox] { accent-color: var(--gold); }
 .classic .lat.fun .spout { background: var(--good-bg); }
 @media (max-width: 760px) { .fungrid { grid-template-columns: 1fr; } }
