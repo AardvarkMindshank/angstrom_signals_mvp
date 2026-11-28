@@ -3280,5 +3280,15 @@
   "Connect a platform (read-only)": "플랫폼 연결(읽기 전용)",
   "The account growth chart uses eToro's daily account return, which Binance and Coinbase don't provide. The trade numbers below are worked out from your trades.": "계좌 성장 차트는 eToro의 일일 계좌 수익률을 사용하는데, Binance와 Coinbase는 이를 제공하지 않습니다. 아래 거래 수치는 거래 내역으로 계산합니다.",
   "All rights reserved.": "모든 권리 보유.",
-  "MarketNavi, a product of Angstrom Signals.": "MarketNavi, Angstrom Signals의 제품."
+  "MarketNavi, a product of Angstrom Signals.": "MarketNavi, Angstrom Signals의 제품.",
+  "Added to your watchlist from your open positions: {names}.": "보유 중인 포지션에서 관심 목록에 추가했습니다: {names}.",
+  "Add my open positions to my watchlist": "보유 중인 포지션을 관심 목록에 추가",
+  "After each update, anything you hold on a connected platform that isn't on your watchlist yet is added, so your alerts, scans and daily plan cover it. Nothing is ever removed, and an asset you remove yourself isn't added again.": "업데이트할 때마다 연결된 플랫폼에서 보유 중이지만 아직 관심 목록에 없는 자산을 추가하여 알림, 스캔, 일일 계획에 포함합니다. 아무것도 삭제하지 않으며, 직접 삭제한 자산은 다시 추가하지 않습니다.",
+  "Include positions from copy trading": "카피 트레이딩 포지션 포함",
+  "Assets held through traders you copy on eToro. Off: only your own positions.": "eToro에서 카피하는 트레이더를 통해 보유한 자산입니다. 끄기: 내 포지션만.",
+  "Your watchlist is checked after the next update, within about 5 minutes.": "다음 업데이트 후(약 5분 이내) 관심 목록을 확인합니다.",
+  "Last added ({when}): {names}": "마지막 추가({when}): {names}",
+  "Not covered by MarketNavi yet, so not added: {names}": "아직 MarketNavi에서 다루지 않아 추가하지 않음: {names}",
+  "1 asset didn't fit: your plan's watchlist is full.": "자산 1개를 추가하지 못했습니다: 플랜의 관심 목록이 가득 찼습니다.",
+  "{n} assets didn't fit: your plan's watchlist is full.": "자산 {n}개를 추가하지 못했습니다: 플랜의 관심 목록이 가득 찼습니다."
 }

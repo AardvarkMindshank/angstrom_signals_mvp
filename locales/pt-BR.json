@@ -3280,5 +3280,15 @@
   "Connect a platform (read-only)": "Conectar uma plataforma (somente leitura)",
   "The account growth chart uses eToro's daily account return, which Binance and Coinbase don't provide. The trade numbers below are worked out from your trades.": "O gráfico de crescimento da conta usa o retorno diário da eToro, que a Binance e a Coinbase não fornecem. Os números de negociação abaixo são calculados a partir das suas negociações.",
   "All rights reserved.": "Todos os direitos reservados.",
-  "MarketNavi, a product of Angstrom Signals.": "MarketNavi, um produto da Angstrom Signals."
+  "MarketNavi, a product of Angstrom Signals.": "MarketNavi, um produto da Angstrom Signals.",
+  "Added to your watchlist from your open positions: {names}.": "Adicionado à sua lista de observação a partir das suas posições abertas: {names}.",
+  "Add my open positions to my watchlist": "Adicionar minhas posições abertas à minha lista de observação",
+  "After each update, anything you hold on a connected platform that isn't on your watchlist yet is added, so your alerts, scans and daily plan cover it. Nothing is ever removed, and an asset you remove yourself isn't added again.": "Após cada atualização, tudo o que você mantém em uma plataforma conectada e ainda não está na sua lista de observação é adicionado, para que seus alertas, varreduras e plano diário o incluam. Nada é removido, e um ativo que você mesmo remover não é adicionado de novo.",
+  "Include positions from copy trading": "Incluir posições de copy trading",
+  "Assets held through traders you copy on eToro. Off: only your own positions.": "Ativos mantidos por meio de traders que você copia na eToro. Desligado: apenas suas próprias posições.",
+  "Your watchlist is checked after the next update, within about 5 minutes.": "Sua lista de observação será verificada após a próxima atualização, em cerca de 5 minutos.",
+  "Last added ({when}): {names}": "Último adicionado ({when}): {names}",
+  "Not covered by MarketNavi yet, so not added: {names}": "Ainda não coberto pela MarketNavi, então não foi adicionado: {names}",
+  "1 asset didn't fit: your plan's watchlist is full.": "1 ativo não coube: a lista de observação do seu plano está cheia.",
+  "{n} assets didn't fit: your plan's watchlist is full.": "{n} ativos não couberam: a lista de observação do seu plano está cheia."
 }

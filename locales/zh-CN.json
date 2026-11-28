@@ -3280,5 +3280,15 @@
   "Connect a platform (read-only)": "连接平台（只读）",
   "The account growth chart uses eToro's daily account return, which Binance and Coinbase don't provide. The trade numbers below are worked out from your trades.": "账户增长图使用 eToro 的每日账户收益，Binance 和 Coinbase 不提供该数据。下方的交易数字根据你的交易计算。",
   "All rights reserved.": "保留所有权利。",
-  "MarketNavi, a product of Angstrom Signals.": "MarketNavi，Angstrom Signals 旗下产品。"
+  "MarketNavi, a product of Angstrom Signals.": "MarketNavi，Angstrom Signals 旗下产品。",
+  "Added to your watchlist from your open positions: {names}.": "已从你的持仓添加到关注列表：{names}。",
+  "Add my open positions to my watchlist": "将我的持仓添加到关注列表",
+  "After each update, anything you hold on a connected platform that isn't on your watchlist yet is added, so your alerts, scans and daily plan cover it. Nothing is ever removed, and an asset you remove yourself isn't added again.": "每次更新后，你在已连接平台上持有但尚未加入关注列表的资产都会被添加，让你的提醒、扫描和每日计划覆盖它们。不会删除任何内容，你自己移除的资产也不会再次添加。",
+  "Include positions from copy trading": "包含跟单交易的持仓",
+  "Assets held through traders you copy on eToro. Off: only your own positions.": "通过你在 eToro 上跟单的交易员持有的资产。关闭：仅你自己的持仓。",
+  "Your watchlist is checked after the next update, within about 5 minutes.": "下次更新后（约 5 分钟内）会检查你的关注列表。",
+  "Last added ({when}): {names}": "最近添加（{when}）：{names}",
+  "Not covered by MarketNavi yet, so not added: {names}": "MarketNavi 尚未覆盖，因此未添加：{names}",
+  "1 asset didn't fit: your plan's watchlist is full.": "有 1 项资产未能添加：你的套餐关注列表已满。",
+  "{n} assets didn't fit: your plan's watchlist is full.": "有 {n} 项资产未能添加：你的套餐关注列表已满。"
 }

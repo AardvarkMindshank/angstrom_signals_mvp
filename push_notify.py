@@ -32,6 +32,7 @@ TITLES = {                    # the notification's title by kind; anything else:
     "group_joined": "👥 Community",
     "invite_joined": "👋 Invite accepted",
     "test": "📱 MarketNavi",
+    "autowatch": "⭐ Watchlist",
 }
 
 

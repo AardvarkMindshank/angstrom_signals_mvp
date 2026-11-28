@@ -3280,5 +3280,15 @@
   "Connect a platform (read-only)": "Kết nối nền tảng (chỉ đọc)",
   "The account growth chart uses eToro's daily account return, which Binance and Coinbase don't provide. The trade numbers below are worked out from your trades.": "Biểu đồ tăng trưởng tài khoản dùng lợi nhuận hằng ngày của eToro, thứ Binance và Coinbase không cung cấp. Các con số giao dịch bên dưới được tính từ giao dịch của bạn.",
   "All rights reserved.": "Bảo lưu mọi quyền.",
-  "MarketNavi, a product of Angstrom Signals.": "MarketNavi, một sản phẩm của Angstrom Signals."
+  "MarketNavi, a product of Angstrom Signals.": "MarketNavi, một sản phẩm của Angstrom Signals.",
+  "Added to your watchlist from your open positions: {names}.": "Đã thêm vào danh sách theo dõi từ các vị thế đang mở của bạn: {names}.",
+  "Add my open positions to my watchlist": "Thêm các vị thế đang mở của tôi vào danh sách theo dõi",
+  "After each update, anything you hold on a connected platform that isn't on your watchlist yet is added, so your alerts, scans and daily plan cover it. Nothing is ever removed, and an asset you remove yourself isn't added again.": "Sau mỗi lần cập nhật, mọi tài sản bạn đang nắm giữ trên nền tảng đã kết nối mà chưa có trong danh sách theo dõi sẽ được thêm vào, để cảnh báo, quét và kế hoạch hằng ngày của bạn bao quát chúng. Không bao giờ xóa gì, và tài sản bạn tự xóa sẽ không được thêm lại.",
+  "Include positions from copy trading": "Bao gồm vị thế từ giao dịch sao chép",
+  "Assets held through traders you copy on eToro. Off: only your own positions.": "Tài sản nắm giữ thông qua các nhà giao dịch bạn sao chép trên eToro. Tắt: chỉ vị thế của riêng bạn.",
+  "Your watchlist is checked after the next update, within about 5 minutes.": "Danh sách theo dõi của bạn sẽ được kiểm tra sau lần cập nhật tới, trong khoảng 5 phút.",
+  "Last added ({when}): {names}": "Thêm gần nhất ({when}): {names}",
+  "Not covered by MarketNavi yet, so not added: {names}": "MarketNavi chưa hỗ trợ nên chưa thêm: {names}",
+  "1 asset didn't fit: your plan's watchlist is full.": "1 tài sản không thêm được: danh sách theo dõi của gói bạn đã đầy.",
+  "{n} assets didn't fit: your plan's watchlist is full.": "{n} tài sản không thêm được: danh sách theo dõi của gói bạn đã đầy."
 }

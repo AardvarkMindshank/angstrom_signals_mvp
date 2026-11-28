@@ -1,7 +1,9 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { T } from "../../lib/i18n.js";
 import { rpc } from "../../lib/api.js";
 import { stamp } from "../../lib/format.js";
+import { supabase, me } from "../../lib/supabase.js";
+import { watchlists } from "../../lib/assets.js";
 
 export const LIMIT = { free: 0, plus: 1, pro: 2, elite: 10 };
 export const PLATFORMS = { etoro: "eToro", binance: "Binance", coinbase: "Coinbase" };
@@ -139,9 +141,72 @@ export function Manage({ conns, plan, onChange }) {
           <button type="button" className="danger-btn" disabled={!wipe} onClick={() => act(() => rpc("tradelog_delete_everything", {}))}>{T("Delete all my Trade Log data")}</button>
         </div>
       </section>
+      <AutoWatch />
       {conns.length < (LIMIT[plan] ?? 2)
         ? <Connect onDone={onChange} />
         : <p className="sub">{T("Your plan includes {n} connection(s). Disconnect one, or upgrade, to add another.", { n: LIMIT[plan] ?? 2 })}</p>}
     </div>
+  );
+}
+
+// ⭐ Open positions onto the watchlist (tradelog_autowatch.py): off until the member turns it on. After each platform
+// updates, the background job adds what they hold and don't watch yet. It never removes anything, and an asset it
+// added that the member later removes is left alone from then on. Saved on its own row, so nothing else is touched.
+function AutoWatch() {
+  const [row, setRow] = useState(undefined);       // undefined: loading; null: the SQL isn't run yet
+  const [err, setErr] = useState("");
+  useEffect(() => {
+    let live = true;
+    (async () => {
+      try {
+        const u = await me();
+        const r = await supabase.from("tradelog_autowatch").select("enabled,include_copied,last_report").eq("user_id", u.user.id).limit(1);
+        if (!live) return;
+        if (r.error) { setRow(null); return; }
+        setRow((r.data && r.data[0]) || { enabled: false, include_copied: false, last_report: null });
+      } catch (e) { live && setRow(null); }
+    })();
+    return () => { live = false; };
+  }, []);
+  if (row === undefined || row === null) return null;
+  const save = async (updates) => {
+    const next = { ...row, ...updates };
+    setRow(next); setErr("");
+    try {
+      const u = await me();
+      const r = await supabase.from("tradelog_autowatch").upsert({ user_id: u.user.id, enabled: next.enabled, include_copied: next.include_copied, updated_at: new Date().toISOString() });
+      if (r.error) throw r.error;
+      watchlists.reset();
+    } catch (e) { setRow(row); setErr(T("That didn't save. Please try again.")); }
+  };
+  const rep = row.last_report || {};
+  const sw = (on, label, onChange) => <button type="button" role="switch" aria-checked={!!on} aria-label={label} className={"switch" + (on ? " on" : "")} onClick={() => onChange(!on)}><span /></button>;
+  return (
+    <section className="card">
+      <h2>{T("Watchlist")}</h2>
+      <div className="srows">
+        <div className="srow2">
+          <div className="stext"><div className="stitle">{T("Add my open positions to my watchlist")}</div>
+            <div className="shelp">{T("After each update, anything you hold on a connected platform that isn't on your watchlist yet is added, so your alerts, scans and daily plan cover it. Nothing is ever removed, and an asset you remove yourself isn't added again.")}</div></div>
+          <div className="sctl">{sw(row.enabled, T("Add my open positions to my watchlist"), (v) => save({ enabled: v }))}</div>
+        </div>
+        {row.enabled && (
+          <div className="srow2">
+            <div className="stext"><div className="stitle">{T("Include positions from copy trading")}</div>
+              <div className="shelp">{T("Assets held through traders you copy on eToro. Off: only your own positions.")}</div></div>
+            <div className="sctl">{sw(row.include_copied, T("Include positions from copy trading"), (v) => save({ include_copied: v }))}</div>
+          </div>
+        )}
+      </div>
+      {err && <p className="note bad">{err}</p>}
+      {row.enabled && (
+        <div className="sub" style={{ display: "flex", flexDirection: "column", gap: 4, marginTop: 8 }}>
+          {!rep.at && <span>{T("Your watchlist is checked after the next update, within about 5 minutes.")}</span>}
+          {rep.added && rep.added.length > 0 && <span>{T("Last added ({when}): {names}", { when: stamp(rep.added_at || rep.at), names: rep.added.join(", ") })}</span>}
+          {rep.uncovered && rep.uncovered.length > 0 && <span>{T("Not covered by MarketNavi yet, so not added: {names}", { names: rep.uncovered.join(", ") })}</span>}
+          {rep.full > 0 && <span className="note bad">{rep.full === 1 ? T("1 asset didn't fit: your plan's watchlist is full.") : T("{n} assets didn't fit: your plan's watchlist is full.", { n: rep.full })}</span>}
+        </div>
+      )}
+    </section>
   );
 }

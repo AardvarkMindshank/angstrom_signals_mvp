@@ -21,6 +21,19 @@ export async function saveSettings(updates) {
   return merged;
 }
 
+// One watchlist entry, added (name given) or removed (name null), changed in place by the database
+// (sql/2026-12-20_tradelog_autowatch.sql), so it never overwrites an asset added meanwhile from the Trade Log.
+// Before that SQL is run: the old way, the whole list read and written back.
+export async function watchSet(kind, id, name) {
+  const r = await supabase.rpc("watchlist_set", { p_kind: kind === "crypto" ? "crypto" : "equity", p_id: id, p_name: name == null ? null : name });
+  if (!r.error) return;
+  if (!/watchlist_set|function/i.test(String(r.error.message || ""))) throw r.error;
+  const p = await preferences();
+  const list = { ...(kind === "crypto" ? p.crypto : p.equity) };
+  if (name == null) delete list[id]; else list[id] = name;
+  await saveWatchlist(kind, list);
+}
+
 export async function saveWatchlist(kind, list) {
   const id = await uid();
   must(await supabase.from("user_preferences").update({ [kind === "crypto" ? "crypto_watchlist" : "stock_watchlist"]: list }).eq("user_id", id));

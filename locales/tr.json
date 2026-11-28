@@ -3280,5 +3280,15 @@
   "Connect a platform (read-only)": "Platform bağla (salt okunur)",
   "The account growth chart uses eToro's daily account return, which Binance and Coinbase don't provide. The trade numbers below are worked out from your trades.": "Hesap büyüme grafiği eToro'nun günlük hesap getirisini kullanır; Binance ve Coinbase bunu sağlamaz. Aşağıdaki işlem rakamları işlemlerinden hesaplanır.",
   "All rights reserved.": "Tüm hakları saklıdır.",
-  "MarketNavi, a product of Angstrom Signals.": "MarketNavi, bir Angstrom Signals ürünüdür."
+  "MarketNavi, a product of Angstrom Signals.": "MarketNavi, bir Angstrom Signals ürünüdür.",
+  "Added to your watchlist from your open positions: {names}.": "Açık pozisyonlarından izleme listene eklendi: {names}.",
+  "Add my open positions to my watchlist": "Açık pozisyonlarımı izleme listeme ekle",
+  "After each update, anything you hold on a connected platform that isn't on your watchlist yet is added, so your alerts, scans and daily plan cover it. Nothing is ever removed, and an asset you remove yourself isn't added again.": "Her güncellemeden sonra, bağlı bir platformda tuttuğun ve henüz izleme listende olmayan her şey eklenir; böylece uyarıların, taramaların ve günlük planın onu da kapsar. Hiçbir şey kaldırılmaz ve kendin kaldırdığın bir varlık tekrar eklenmez.",
+  "Include positions from copy trading": "Kopya işlem pozisyonlarını dahil et",
+  "Assets held through traders you copy on eToro. Off: only your own positions.": "eToro'da kopyaladığın yatırımcılar aracılığıyla tutulan varlıklar. Kapalı: yalnızca kendi pozisyonların.",
+  "Your watchlist is checked after the next update, within about 5 minutes.": "İzleme listen bir sonraki güncellemeden sonra, yaklaşık 5 dakika içinde kontrol edilir.",
+  "Last added ({when}): {names}": "Son eklenen ({when}): {names}",
+  "Not covered by MarketNavi yet, so not added: {names}": "Henüz MarketNavi kapsamında değil, bu yüzden eklenmedi: {names}",
+  "1 asset didn't fit: your plan's watchlist is full.": "1 varlık sığmadı: planının izleme listesi dolu.",
+  "{n} assets didn't fit: your plan's watchlist is full.": "{n} varlık sığmadı: planının izleme listesi dolu."
 }

@@ -180,6 +180,9 @@ export async function watchName(kind, id, fallback) {
 // ---- the watchlist button -----------------------------------------------------------------------------------------
 // The classic app keeps each watchlist as {id: name} on the account's preferences row; this changes one entry.
 export async function setWatched(kind, id, name, on) {
+  // One entry changed in place by the database (sql/2026-12-20_tradelog_autowatch.sql); before that SQL, the old way.
+  const r = await supabase.rpc("watchlist_set", { p_kind: kind === "crypto" ? "crypto" : "equity", p_id: id, p_name: on ? await watchName(kind, id, name) : null });
+  if (!r.error) { watchlists.reset(); return; }
   const u = await me();
   const col = kind === "crypto" ? "crypto_watchlist" : "stock_watchlist";
   const rows = must(await supabase.from("user_preferences").select(col).eq("user_id", u.user.id).limit(1)) || [];

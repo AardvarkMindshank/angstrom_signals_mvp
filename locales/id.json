@@ -3280,5 +3280,15 @@
   "Connect a platform (read-only)": "Hubungkan platform (hanya-baca)",
   "The account growth chart uses eToro's daily account return, which Binance and Coinbase don't provide. The trade numbers below are worked out from your trades.": "Grafik pertumbuhan akun memakai imbal hasil harian akun dari eToro, yang tidak disediakan Binance dan Coinbase. Angka trade di bawah dihitung dari trade-mu.",
   "All rights reserved.": "Hak cipta dilindungi undang-undang.",
-  "MarketNavi, a product of Angstrom Signals.": "MarketNavi, produk dari Angstrom Signals."
+  "MarketNavi, a product of Angstrom Signals.": "MarketNavi, produk dari Angstrom Signals.",
+  "Added to your watchlist from your open positions: {names}.": "Ditambahkan ke daftar pantauanmu dari posisi terbukamu: {names}.",
+  "Add my open positions to my watchlist": "Tambahkan posisi terbukaku ke daftar pantauanku",
+  "After each update, anything you hold on a connected platform that isn't on your watchlist yet is added, so your alerts, scans and daily plan cover it. Nothing is ever removed, and an asset you remove yourself isn't added again.": "Setelah setiap pembaruan, apa pun yang kamu pegang di platform yang terhubung dan belum ada di daftar pantauanmu akan ditambahkan, agar peringatan, pemindaian, dan rencana harianmu mencakupnya. Tidak ada yang pernah dihapus, dan aset yang kamu hapus sendiri tidak akan ditambahkan lagi.",
+  "Include positions from copy trading": "Sertakan posisi dari copy trading",
+  "Assets held through traders you copy on eToro. Off: only your own positions.": "Aset yang dipegang melalui trader yang kamu salin di eToro. Mati: hanya posisimu sendiri.",
+  "Your watchlist is checked after the next update, within about 5 minutes.": "Daftar pantauanmu akan diperiksa setelah pembaruan berikutnya, dalam sekitar 5 menit.",
+  "Last added ({when}): {names}": "Terakhir ditambahkan ({when}): {names}",
+  "Not covered by MarketNavi yet, so not added: {names}": "Belum dicakup MarketNavi, jadi tidak ditambahkan: {names}",
+  "1 asset didn't fit: your plan's watchlist is full.": "1 aset tidak muat: daftar pantauan paketmu sudah penuh.",
+  "{n} assets didn't fit: your plan's watchlist is full.": "{n} aset tidak muat: daftar pantauan paketmu sudah penuh."
 }

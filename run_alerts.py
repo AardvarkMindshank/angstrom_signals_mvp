@@ -643,6 +643,14 @@ def run_background_checks() -> None:
     except Exception as exc:
         print(f"Trade Log skipped: {str(exc)[:200]}")
 
+    # Open positions onto the watchlist, for members who turned it on (tradelog_autowatch.py): counts only.
+    try:
+        import tradelog_autowatch
+
+        print(f"Watchlist from positions: {tradelog_autowatch.run(supabase)}")
+    except Exception as exc:
+        print(f"Watchlist from positions skipped: {str(exc)[:200]}")
+
     # Weekly reviews asked for in the new app (it holds no AI keys): written here, counts only in the log.
     try:
         import tradelog_reviews

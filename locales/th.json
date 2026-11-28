@@ -3280,5 +3280,15 @@
   "Connect a platform (read-only)": "เชื่อมต่อแพลตฟอร์ม (อ่านอย่างเดียว)",
   "The account growth chart uses eToro's daily account return, which Binance and Coinbase don't provide. The trade numbers below are worked out from your trades.": "กราฟการเติบโตของบัญชีใช้ผลตอบแทนรายวันของบัญชีจาก eToro ซึ่ง Binance และ Coinbase ไม่มีให้ ตัวเลขการซื้อขายด้านล่างคำนวณจากรายการซื้อขายของคุณ",
   "All rights reserved.": "สงวนลิขสิทธิ์",
-  "MarketNavi, a product of Angstrom Signals.": "MarketNavi ผลิตภัณฑ์ของ Angstrom Signals"
+  "MarketNavi, a product of Angstrom Signals.": "MarketNavi ผลิตภัณฑ์ของ Angstrom Signals",
+  "Added to your watchlist from your open positions: {names}.": "เพิ่มลงในรายการเฝ้าดูจากสถานะที่เปิดอยู่ของคุณแล้ว: {names}",
+  "Add my open positions to my watchlist": "เพิ่มสถานะที่เปิดอยู่ของฉันลงในรายการเฝ้าดู",
+  "After each update, anything you hold on a connected platform that isn't on your watchlist yet is added, so your alerts, scans and daily plan cover it. Nothing is ever removed, and an asset you remove yourself isn't added again.": "หลังการอัปเดตแต่ละครั้ง สินทรัพย์ที่คุณถืออยู่บนแพลตฟอร์มที่เชื่อมต่อและยังไม่อยู่ในรายการเฝ้าดูจะถูกเพิ่มเข้าไป เพื่อให้การแจ้งเตือน การสแกน และแผนรายวันครอบคลุม ไม่มีการลบสิ่งใดออก และสินทรัพย์ที่คุณลบออกเองจะไม่ถูกเพิ่มกลับมาอีก",
+  "Include positions from copy trading": "รวมสถานะจากการคัดลอกการเทรด",
+  "Assets held through traders you copy on eToro. Off: only your own positions.": "สินทรัพย์ที่ถือผ่านเทรดเดอร์ที่คุณคัดลอกบน eToro ปิด: เฉพาะสถานะของคุณเอง",
+  "Your watchlist is checked after the next update, within about 5 minutes.": "จะตรวจสอบรายการเฝ้าดูของคุณหลังการอัปเดตครั้งถัดไป ภายในประมาณ 5 นาที",
+  "Last added ({when}): {names}": "เพิ่มล่าสุด ({when}): {names}",
+  "Not covered by MarketNavi yet, so not added: {names}": "MarketNavi ยังไม่ครอบคลุม จึงไม่ได้เพิ่ม: {names}",
+  "1 asset didn't fit: your plan's watchlist is full.": "เพิ่มสินทรัพย์ 1 รายการไม่ได้: รายการเฝ้าดูของแพ็กเกจคุณเต็มแล้ว",
+  "{n} assets didn't fit: your plan's watchlist is full.": "เพิ่มสินทรัพย์ {n} รายการไม่ได้: รายการเฝ้าดูของแพ็กเกจคุณเต็มแล้ว"
 }

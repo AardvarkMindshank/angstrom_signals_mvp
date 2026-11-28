@@ -266,7 +266,8 @@ function Watchlist({ kind, title, list, setList, flash }) {
   useEffect(() => { universe().then((u) => setAll(u.filter((a) => a.kind === kind))).catch(() => {}); }, [kind]);
   const ids = Object.keys(list || {});
   const hits = useMemo(() => match(all, q, new Set(), 6).filter((a) => !ids.includes(a.id)), [all, q, ids.join(",")]);
-  const save = async (next) => { setList(next); try { await acct.saveWatchlist(kind, next); watchlists.reset(); flash(true); } catch (e) { flash(false); } };
+  // Each add or remove is saved on its own (acct.watchSet), so it never undoes an asset added meanwhile elsewhere.
+  const change = async (next, id, name) => { setList(next); try { await acct.watchSet(kind, id, name); watchlists.reset(); flash(true); } catch (e) { flash(false); } };
   const label = (id) => { const v = list[id]; return typeof v === "string" ? v : id; };
   return (
     <Section title={title} sub={T("The app's tables, alerts and daily summary follow these.")}>
@@ -276,7 +277,7 @@ function Watchlist({ kind, title, list, setList, flash }) {
             <a href={assetHref(keyFor(kind, id))} className={later.held(id) ? "gone" : ""}>{label(id)}</a>
             {later.held(id) ? <UndoButton onUndo={() => later.undo(id)} />
               : <button type="button" aria-label={T("Remove from your watchlist")} title={T("Remove from your watchlist")}
-                onClick={() => later.run(id, () => { const n = { ...latest.current }; delete n[id]; save(n); })}><Icon n="x" size={14} /></button>}
+                onClick={() => later.run(id, () => { const n = { ...latest.current }; delete n[id]; change(n, id, null); })}><Icon n="x" size={14} /></button>}
           </span>
         ))}
         {!ids.length && <span className="m">{T("Nothing here yet.")}</span>}
@@ -285,7 +286,7 @@ function Watchlist({ kind, title, list, setList, flash }) {
         <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={kind === "crypto" ? T("Add a coin, e.g. Solana") : T("Add a company, e.g. Microsoft")} aria-label={T("Add to watchlist")} />
         {q.trim() && (
           <div className="wlhits">
-            {hits.map((a) => <button key={a.id} type="button" onClick={() => { save({ ...list, [a.id]: kind === "crypto" ? coinLabel(a.name, a.symbol) : a.name }); setQ(""); }}><b>{a.symbol}</b> <span className="m">{a.name}</span> <span className="add">+ {T("Add")}</span></button>)}
+            {hits.map((a) => <button key={a.id} type="button" onClick={() => { const nm = kind === "crypto" ? coinLabel(a.name, a.symbol) : a.name; change({ ...list, [a.id]: nm }, a.id, nm); setQ(""); }}><b>{a.symbol}</b> <span className="m">{a.name}</span> <span className="add">+ {T("Add")}</span></button>)}
             {!hits.length && <span className="m" style={{ padding: "8px 12px" }}>{T("No match.")}</span>}
           </div>
         )}

@@ -3280,5 +3280,15 @@
   "Connect a platform (read-only)": "Plattform verbinden (nur lesen)",
   "The account growth chart uses eToro's daily account return, which Binance and Coinbase don't provide. The trade numbers below are worked out from your trades.": "Das Diagramm zum Kontowachstum nutzt die tägliche Kontorendite von eToro, die Binance und Coinbase nicht liefern. Die Trade-Zahlen unten werden aus deinen Trades berechnet.",
   "All rights reserved.": "Alle Rechte vorbehalten.",
-  "MarketNavi, a product of Angstrom Signals.": "MarketNavi, ein Produkt von Angstrom Signals."
+  "MarketNavi, a product of Angstrom Signals.": "MarketNavi, ein Produkt von Angstrom Signals.",
+  "Added to your watchlist from your open positions: {names}.": "Aus deinen offenen Positionen zur Watchlist hinzugefügt: {names}.",
+  "Add my open positions to my watchlist": "Meine offenen Positionen zur Watchlist hinzufügen",
+  "After each update, anything you hold on a connected platform that isn't on your watchlist yet is added, so your alerts, scans and daily plan cover it. Nothing is ever removed, and an asset you remove yourself isn't added again.": "Nach jeder Aktualisierung wird alles, was du auf einer verbundenen Plattform hältst und noch nicht auf deiner Watchlist steht, hinzugefügt, damit deine Alarme, Scans und dein Tagesplan es abdecken. Es wird nie etwas entfernt, und ein Asset, das du selbst entfernst, wird nicht erneut hinzugefügt.",
+  "Include positions from copy trading": "Positionen aus Copy-Trading einbeziehen",
+  "Assets held through traders you copy on eToro. Off: only your own positions.": "Assets, die über Trader gehalten werden, die du auf eToro kopierst. Aus: nur deine eigenen Positionen.",
+  "Your watchlist is checked after the next update, within about 5 minutes.": "Deine Watchlist wird nach der nächsten Aktualisierung geprüft, in etwa 5 Minuten.",
+  "Last added ({when}): {names}": "Zuletzt hinzugefügt ({when}): {names}",
+  "Not covered by MarketNavi yet, so not added: {names}": "Noch nicht von MarketNavi abgedeckt, daher nicht hinzugefügt: {names}",
+  "1 asset didn't fit: your plan's watchlist is full.": "1 Asset passte nicht: Die Watchlist deines Plans ist voll.",
+  "{n} assets didn't fit: your plan's watchlist is full.": "{n} Assets passten nicht: Die Watchlist deines Plans ist voll."
 }
