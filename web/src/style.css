@@ -12,6 +12,7 @@
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--ang-page); min-height: 100%; overflow-x: clip; }
+html { scrollbar-gutter: stable; }   /* room for the scroll bar on every page, scrolling or not: no sideways jump between pages */
 /* clear of a phone's notch and status bar when saved to the home screen (zero elsewhere) */
 body { padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); }
 body { font-family: Inter, "Source Sans Pro", system-ui, sans-serif; color: var(--ang-text); font-size: 15px; line-height: 1.5; }
@@ -175,7 +176,7 @@ table.t tr.detail .tradecard { min-width: 0; }
 /* ---- Flat look (27 Nov 2026): one background, no boxed panels. Sections are separated by space and a hairline,
    figures sit in an open strip with thin dividers, and colour is kept for the numbers themselves. ---- */
 body { font-size: 15px; -webkit-font-smoothing: antialiased; }
-.main { max-width: 1160px; padding: 28px 32px 56px; }
+.main { max-width: 1440px; padding: 28px 32px 56px; }   /* one width for every page, so nothing jumps between them */
 .page { gap: 30px; padding: 0; }
 .top { background: color-mix(in srgb, var(--ang-page) 86%, transparent); backdrop-filter: saturate(1.4) blur(12px);
   -webkit-backdrop-filter: saturate(1.4) blur(12px); padding: 12px 32px; }
@@ -678,7 +679,6 @@ td.help { cursor: help; }
 .choose { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
 .chklist { display: flex; flex-direction: column; gap: 8px; max-height: 46vh; overflow-y: auto; padding-right: 6px; }
 @media (max-width: 640px) { .choose { grid-template-columns: 1fr; } }
-.main:has(.sigs) { max-width: 1480px; }
 table.t.sig th.c { white-space: normal; min-width: 84px; max-width: 140px; line-height: 1.25; }
 table.t.sig th.c button { white-space: normal; text-align: center; }
 .ghost.icon.addw { padding: 0 4px; min-height: 24px; min-width: 24px; height: 24px; }
@@ -945,7 +945,6 @@ button.sm { padding: 4px 10px; font-size: 12.5px; border-radius: 8px; }
 .admstat { white-space: nowrap; } .admstat.approved { color: var(--good-ink); } .admstat.declined { color: var(--bad-ink); }
 .admsignup { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin: 4px 0 10px; }
 .admapply { display: flex; gap: 10px; margin: 6px 0 12px; }
-.main:has(.admin) { max-width: 1560px; }
 @media (min-width: 861px) { .settings.admin { grid-template-columns: 200px minmax(0, 1fr); gap: 36px; } }   /* phones: the sections on top, as Help and Settings */
 .admin .sbody { max-width: none; gap: 14px; }
 .admin .sbody > .sub, .admin .sbody > .note { margin: 0; }

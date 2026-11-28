@@ -100,6 +100,21 @@ async function dayMode(ctx) {
   };
   const click = (text) => async (page) => { await page.locator("button, a").filter({ hasText: text, visible: true }).first().click(); await page.waitForTimeout(2500); };
 
+  // Layout check: where each page's content sits and whether the scroll bar takes room (numbers only).
+  if (ONLY.includes("widths")) {
+    const routes = ["snapshot", "signals/crypto", "tides", "lattice/groups", "lattice/sets", "lattice/prism", "lattice/funnels", "lattice/soundings",
+      "logbook", "tradelog", "tradelog/manage", "alerts", "mood/crypto", "asset/Crypto%7Cbitcoin/chart", "asset/Crypto%7Cbitcoin/news", "search/xrp", "settings", "help"];
+    for (const w of [1920, 1440, 1280]) {
+      const p = await make({ viewport: { width: w, height: 900 } });
+      for (const r of routes) {
+        await go(p, r, 3500);
+        const m = await p.evaluate(() => { const e = document.querySelector(".main").getBoundingClientRect(); const n = document.querySelector(".pages a");
+          return `left ${Math.round(e.left)} width ${Math.round(e.width)} menu ${n ? Math.round(n.getBoundingClientRect().left) : "-"} page-scroll ${document.documentElement.scrollHeight > innerHeight} wide-content ${document.documentElement.scrollWidth > document.documentElement.clientWidth}`; });
+        console.log(`width ${w} ${r.padEnd(30)} ${m}`);
+      }
+      await p.context().close();
+    }
+  }
   const desk = await make({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
   await shot(desk, "snapshot", { hash: "snapshot" });
   await shot(desk, "signals_crypto", { hash: "signals/crypto", wait: 7000 });
