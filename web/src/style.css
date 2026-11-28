@@ -367,7 +367,8 @@ table.t td { border-top-color: var(--ang-border); }
 .cacts { display: flex; gap: 14px; margin-top: 4px; }
 .cacts .linkish { color: var(--ang-muted); font-weight: 500; } .cacts .linkish.on { color: var(--gold); }
 .reply { margin: 10px 0 0 42px; }
-.reply-open { margin: 6px 0 0 42px; color: var(--ang-muted); font-weight: 500; }
+.comments .cnote .cform.reply { margin: 8px 0 2px; }  /* opens under the message, inside its column */
+.cacts { align-items: center; flex-wrap: wrap; row-gap: 4px; }
 .funnel { padding: 14px 0; border-top: 1px solid var(--ang-border); }
 .funnel:first-of-type { border-top: 0; }
 .fstatus { font-size: 12.5px; font-weight: 600; padding: 2px 10px; border-radius: 999px; background: var(--ang-field); color: var(--ang-soft); }
@@ -378,7 +379,7 @@ table.t td { border-top-color: var(--ang-border); }
 .fdot { width: 10px; height: 10px; border-radius: 50%; background: var(--grey); }
 .fsteps li.yes .fdot { background: var(--good); } .fsteps li.no .fdot { background: var(--bad); } .fsteps li.unknown .fdot { background: var(--gold); }
 .fans { font-weight: 600; text-align: right; }
-@media (max-width: 640px) { .fsteps li { grid-template-columns: 14px 1fr auto; } .fsteps li .m:not(.fline) { display: none; } .cform.reply, .reply, .reply-open { margin-left: 20px; } }
+@media (max-width: 640px) { .fsteps li { grid-template-columns: 14px 1fr auto; } .fsteps li .m:not(.fline) { display: none; } .cform.reply, .reply { margin-left: 20px; } }
 
 /* ---- Search results page ---- */
 .ptitle { margin: 0; font-family: Montserrat, Inter, sans-serif; font-size: 28px; letter-spacing: -.02em; }
@@ -437,7 +438,7 @@ body.docked .top { padding-right: 24px; }
 .social .chips { flex-wrap: wrap; }
 .comments.compact > li { padding: 12px 0; }
 .comments.compact .cnote { font-size: 13.5px; gap: 10px; }
-.comments.compact .reply, .comments.compact .reply-open, .comments.compact .cform.reply { margin-left: 40px; }
+.comments.compact .reply, .comments.compact .cform.reply { margin-left: 40px; }
 .chead { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
 .chead .m { font-size: 12px; margin-left: auto; }
 .cbody { margin-top: 2px; line-height: 1.5; overflow-wrap: anywhere; }

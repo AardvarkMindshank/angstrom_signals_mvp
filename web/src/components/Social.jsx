@@ -123,10 +123,9 @@ function Chat({ visible }) {
         <ol className="comments compact">
           {rows.map((n) => (
             <li key={n.id}>
-              <Note n={n} kind="chat" act={act} person={person} head={n.audience === "group" ? <span className="tag"><Icon n="users" size={13} /> {n.group_name}</span> : n.audience === "direct" ? <span className="tag"><Icon n="lock" size={13} /> {n.mine ? T("to {name}", { name: n.recipient_name || T("Member") }) : T("private")}</span> : null} />
+              <Note n={n} kind="chat" act={act} person={person} onReply={(t) => act(() => social.post(t, null, n.id))} head={n.audience === "group" ? <span className="tag"><Icon n="users" size={13} /> {n.group_name}</span> : n.audience === "direct" ? <span className="tag"><Icon n="lock" size={13} /> {n.mine ? T("to {name}", { name: n.recipient_name || T("Member") }) : T("private")}</span> : null} />
               {n.replies.map((r) => <div key={r.id} className="reply"><Note n={r} kind="chat" act={act} person={person} reply /></div>)}
-              <ReplyBox onSend={(t) => act(() => social.post(t, null, n.id))} />
-            </li>
+                          </li>
           ))}
         </ol>
       )}
@@ -134,10 +133,11 @@ function Chat({ visible }) {
   );
 }
 
-function Note({ n, kind, act, head, person, reply }) {
+function Note({ n, kind, act, head, person, reply, onReply }) {
   const v = n.my_vote == null ? 0 : +n.my_vote;
   const [reporting, setReporting] = useState(false);
   const [inviting, setInviting] = useState(false);
+  const [replying, setReplying] = useState(false);
   const thumb = (x) => (kind === "chat" ? social.vote(n.id, x) : voteNote(n.id, kind, x));
   const del = () => (kind === "chat" ? social.remove(n.id) : deleteNote(n.id, kind));
   return (
@@ -150,7 +150,8 @@ function Note({ n, kind, act, head, person, reply }) {
           <button type="button" className={"linkish" + (v === 1 ? " on" : "")} onClick={() => act(() => thumb(v === 1 ? 0 : 1))} aria-label={T("Thumbs up")}><Icon n="thumbs-up" size={15} /> {+n.thumbs_up || 0}</button>
           <button type="button" className={"linkish" + (v === -1 ? " on" : "")} onClick={() => act(() => thumb(v === -1 ? 0 : -1))} aria-label={T("Thumbs down")}><Icon n="thumbs-down" size={15} /> {+n.thumbs_down || 0}</button>
           {n.responded_score != null && kind === "comment" && <span className="m">{T("on a mood of {s}", { s: signed(n.responded_score) })}</span>}
-          {n.mine && <ConfirmButton onYes={() => act(del)}>{T("Delete")}</ConfirmButton>}
+          {onReply && <button type="button" className={"linkish" + (replying ? " on" : "")} onClick={() => setReplying(!replying)} title={T("Reply")} aria-label={T("Reply")} aria-expanded={replying}><Icon n="reply" size={15} /></button>}
+          {n.mine && <ConfirmButton title={T("Delete")} onYes={() => act(del)}><Icon n="trash" size={15} /></ConfirmButton>}
           {!n.mine && <ReportButton onOpen={() => { setReporting(true); setInviting(false); }} />}
           {person && !n.mine && n.author_id && (
             <button type="button" className={"linkish" + (inviting ? " on" : "")} onClick={() => { setInviting(!inviting); setReporting(false); }}
@@ -165,17 +166,19 @@ function Note({ n, kind, act, head, person, reply }) {
           )}
         </div>
         {inviting && <InviteBox person={{ id: n.author_id, name: n.author_name || T("Member") }} groups={person.groups} onClose={() => setInviting(false)} onSent={person.regroup} />}
+        {replying && <ReplyBox onSend={onReply} onClose={() => setReplying(false)} />}
         {reporting && <ReportBox n={n} place={kind === "chat" ? "chat" : "signal"} kind={reply ? "reply" : "comment"} onClose={() => setReporting(false)} />}
       </div>
     </div>
   );
 }
 
-function ReplyBox({ onSend }) {
-  const [open, setOpen] = useState(false), [t, setT] = useState("");
-  if (!open) return <button type="button" className="linkish reply-open" onClick={() => setOpen(true)}>{T("Reply")}</button>;
+// The reply box opens right under the message whose reply arrow was pressed.
+function ReplyBox({ onSend, onClose }) {
+  const [t, setT] = useState("");
   return (
-    <form className="cform reply" onSubmit={(e) => { e.preventDefault(); if (t.trim()) { onSend(t); setT(""); setOpen(false); } }}>
+    <form className="cform reply" onSubmit={(e) => { e.preventDefault(); if (t.trim()) { onSend(t); setT(""); onClose(); } }}
+      onKeyDown={(e) => { if (e.key === "Escape") onClose(); }}>
       <input type="text" maxLength={social.LIMIT} value={t} onChange={(e) => setT(e.target.value)} placeholder={T("Write a reply…")} aria-label={T("Your reply")} autoFocus />
       <button type="submit" className="primary" disabled={!t.trim()}>{T("Reply")}</button>
     </form>

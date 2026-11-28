@@ -64,9 +64,8 @@ export default function Community({ row, score, votes, about }) {
           <ol className="comments">
             {notes.map((n) => (
               <li key={n.id}>
-                <Note n={n} kind="comment" act={act} asset={key} />
+                <Note n={n} kind="comment" act={act} asset={key} onReply={(t) => act(() => postReply(n.id, t))} />
                 {(reps[n.id] || []).map((r) => <div key={r.id} className="reply"><Note n={r} kind="reply" act={act} asset={key} /></div>)}
-                <ReplyBox onSend={(t) => act(() => postReply(n.id, t))} />
               </li>
             ))}
           </ol>
@@ -76,9 +75,10 @@ export default function Community({ row, score, votes, about }) {
   );
 }
 
-function Note({ n, kind, act, asset }) {
+function Note({ n, kind, act, asset, onReply }) {
   const v = n.my_vote == null ? 0 : +n.my_vote;
   const [reporting, setReporting] = useState(false);
+  const [replying, setReplying] = useState(false);
   return (
     <div className="cnote">
       <span className="cav" aria-hidden="true">{n.avatar_url ? <img src={n.avatar_url} alt="" /> : String(n.author_name || "M").slice(0, 1)}</span>
@@ -89,20 +89,23 @@ function Note({ n, kind, act, asset }) {
         <div className="cacts">
           <button type="button" className={"linkish" + (v === 1 ? " on" : "")} onClick={() => act(() => voteNote(n.id, kind, v === 1 ? 0 : 1))} aria-label={T("Thumbs up")}><Icon n="thumbs-up" size={15} /> {+n.thumbs_up || 0}</button>
           <button type="button" className={"linkish" + (v === -1 ? " on" : "")} onClick={() => act(() => voteNote(n.id, kind, v === -1 ? 0 : -1))} aria-label={T("Thumbs down")}><Icon n="thumbs-down" size={15} /> {+n.thumbs_down || 0}</button>
-          {n.mine && <ConfirmButton onYes={() => act(() => deleteNote(n.id, kind))}>{T("Delete")}</ConfirmButton>}
+          {onReply && <button type="button" className={"linkish" + (replying ? " on" : "")} onClick={() => setReplying(!replying)} title={T("Reply")} aria-label={T("Reply")} aria-expanded={replying}><Icon n="reply" size={15} /></button>}
+          {n.mine && <ConfirmButton title={T("Delete")} onYes={() => act(() => deleteNote(n.id, kind))}><Icon n="trash" size={15} /></ConfirmButton>}
           {!n.mine && <ReportButton onOpen={() => setReporting(true)} />}
         </div>
+        {replying && <ReplyBox onSend={onReply} onClose={() => setReplying(false)} />}
         {reporting && <ReportBox n={n} place="signal" kind={kind === "reply" ? "reply" : "comment"} asset={asset} onClose={() => setReporting(false)} />}
       </div>
     </div>
   );
 }
 
-function ReplyBox({ onSend }) {
-  const [open, setOpen] = useState(false), [t, setT] = useState("");
-  if (!open) return <button type="button" className="linkish reply-open" onClick={() => setOpen(true)}>{T("Reply")}</button>;
+// The reply box opens right under the message whose reply arrow was pressed.
+function ReplyBox({ onSend, onClose }) {
+  const [t, setT] = useState("");
   return (
-    <form className="cform reply" onSubmit={(e) => { e.preventDefault(); if (t.trim()) { onSend(t); setT(""); setOpen(false); } }}>
+    <form className="cform reply" onSubmit={(e) => { e.preventDefault(); if (t.trim()) { onSend(t); setT(""); onClose(); } }}
+      onKeyDown={(e) => { if (e.key === "Escape") onClose(); }}>
       <input type="text" maxLength={COMMENT_LIMIT} value={t} onChange={(e) => setT(e.target.value)} placeholder={T("Write a reply…")} aria-label={T("Your reply")} autoFocus />
       <button type="submit" className="primary" disabled={!t.trim()}>{T("Reply")}</button>
     </form>
