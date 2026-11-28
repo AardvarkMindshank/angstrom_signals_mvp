@@ -79,7 +79,7 @@ async function dayMode(ctx) {
   const tag = (page) => page.evaluate(() => {
     if (document.getElementById("sampletag")) return;
     const t = document.createElement("div"); t.id = "sampletag"; t.textContent = "Sample account · made-up trades";
-    Object.assign(t.style, { position: "fixed", right: "18px", bottom: "18px", zIndex: 99, background: "#0b1220", color: "#fff",
+    Object.assign(t.style, { position: "fixed", right: "18px", bottom: innerWidth < 700 ? "92px" : "18px", zIndex: 99, background: "#0b1220", color: "#fff",
       font: "600 13px Manrope, system-ui, sans-serif", padding: "7px 12px", borderRadius: "999px", opacity: ".88" });
     document.body.appendChild(t);
   });
