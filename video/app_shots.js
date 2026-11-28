@@ -47,7 +47,7 @@ async function dayMode(ctx) {
   await ctx.route(/\/rest\/v1\/user_preferences/, async (r) => {
     if (r.request().method() !== "GET") return r.continue();
     const res = await r.fetch(); let body = await res.text();
-    try { const rows = JSON.parse(body); (Array.isArray(rows) ? rows : [rows]).forEach((x) => { if (x && x.settings) x.settings.ui_mode = "day"; }); body = JSON.stringify(rows); } catch (e) {}
+    try { const rows = JSON.parse(body); (Array.isArray(rows) ? rows : [rows]).forEach((x) => { if (x && x.settings) { x.settings.ui_mode = "day"; x.settings.onboarding = { ...(x.settings.onboarding || {}), hidden: true }; } }); body = JSON.stringify(rows); } catch (e) {}
     return r.fulfill({ response: res, body });
   });
 }
@@ -107,7 +107,7 @@ async function dayMode(ctx) {
   await shot(desk, "news", { hash: "asset/Crypto%7Cbitcoin/news", wait: 6000 });
   await shot(desk, "lattice_sets", { hash: "lattice/sets", wait: 8000 });
   await shot(desk, "lattice_prism", { hash: "lattice/prism", wait: 8000 });
-  await shot(desk, "lattice_funnels", { hash: "lattice/funnels", wait: 8000 });
+  await shot(desk, "lattice_funnels", { hash: "lattice/funnels", wait: 8000, before: (p) => p.evaluate(() => { const e = document.querySelector(".lat.fun .stages"); if (e) window.scrollTo(0, e.getBoundingClientRect().top + window.scrollY - 140); }) });
   await shot(desk, "lattice_soundings", { hash: "lattice/soundings", wait: 8000 });
   await shot(desk, "logbook", { hash: "logbook", wait: 6000 });
   await shot(desk, "tradelog_perf", { hash: "tradelog", wait: 5000, sample: true });

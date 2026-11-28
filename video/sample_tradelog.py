@@ -1,6 +1,6 @@
 """A made-up Trade Log for the website's screenshots (29 Nov 2026): no member's trades, only a sample account.
 
-Two years of believable trades on a sample eToro account (crypto, stocks, ETFs and gold; own and copied; longs and a
+Three years of believable trades on a sample eToro account (crypto, stocks, ETFs and gold; own and copied; longs and a
 few shorts), the readings at entry and exit, a daily account return with Bitcoin and the S&P 500 beside it, monthly
 allocation and a few open positions. The Trade Log documents are worked out by the real tradelog_insights.build, so
 the pictures show exactly what a member would see. video/app_shots.js serves this in place of the account's own.
@@ -22,7 +22,7 @@ import tradelog_insights as ti  # noqa: E402
 
 TODAY = date(2026, 11, 28)
 CONN = {"id": "sample-etoro", "platform": "etoro", "label": "", "status": "ok", "last_sync_at": "2026-11-28T08:00:00Z",
-        "created_at": "2024-10-01", "portfolio_at": "2026-11-28T08:00:00Z", "cash_usd": 2140.0}
+        "created_at": "2023-10-01", "portfolio_at": "2026-11-28T08:00:00Z", "cash_usd": 2140.0}
 # name, symbol, class, asset_key, price around now, daily volatility
 ASSETS = [
     ("Bitcoin", "BTC", "crypto", "Crypto|bitcoin", 91000, 0.03),
@@ -46,11 +46,11 @@ def _iso(d: datetime) -> str:
 def main() -> None:
     rnd = random.Random(29)
     trips, snaps, opened = [], [], []
-    start = datetime(2024, 11, 20, 14, 0, tzinfo=timezone.utc)
+    start = datetime(2023, 11, 15, 14, 0, tzinfo=timezone.utc)
     tid = 0
-    for n in range(150):
+    for n in range(190):
         name, sym, cls, key, px, vol = rnd.choices(ASSETS, weights=[6, 4, 3, 2, 4, 3, 2, 3, 2, 1])[0]
-        opened_at = start + timedelta(days=rnd.uniform(0, 725), hours=rnd.uniform(0, 8))
+        opened_at = start + timedelta(days=rnd.uniform(0, 1090), hours=rnd.uniform(0, 8))
         held = timedelta(hours=rnd.choice([3, 20, 50, 120, 240, 500, 900]) * rnd.uniform(0.6, 1.4))
         closed_at = opened_at + held
         if closed_at.date() >= TODAY:
@@ -107,16 +107,17 @@ def main() -> None:
                        "value_usd": val, "direction": "long", "copied": False, "current_price": px,
                        "stop_loss": round(px * 0.88, 4) if rnd.random() < 0.7 else None, "overnight_fees_usd": 0})
     # Daily account return, and weekly benchmark closes.
-    gain, d, btc, spx, bench = [], date(2024, 11, 20), 92000.0, 5900.0, {"btc": [], "spx": []}
+    gain, d, btc, spx, bench = [], date(2023, 11, 3), 35000.0, 4400.0, {"btc": [], "spx": []}
     while d <= TODAY:
-        gain.append([d.isoformat(), rnd.gauss(0.0007, 0.011)])
-        btc *= 1 + rnd.gauss(0.0002, 0.028)
-        spx *= 1 + rnd.gauss(0.0004, 0.009)
+        if d >= date(2023, 11, 15):
+            gain.append([d.isoformat(), rnd.gauss(0.0004, 0.008)])
+        btc *= 1 + rnd.gauss(0.0009, 0.022)
+        spx *= 1 + rnd.gauss(0.0005, 0.006)
         if d.weekday() == 4:
             bench["btc"].append([d.isoformat(), round(btc, 2)])
             bench["spx"].append([d.isoformat(), round(spx, 2)])
         d += timedelta(days=1)
-    alloc, m = [], date(2024, 11, 1)
+    alloc, m = [], date(2023, 11, 1)
     while m <= TODAY:
         w = [rnd.uniform(0.5, 1.5) for _ in range(6)]
         s = sum(w) / 0.82
