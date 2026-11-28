@@ -112,7 +112,11 @@ async function dayMode(ctx) {
   await shot(desk, "logbook", { hash: "logbook", wait: 6000 });
   await shot(desk, "tradelog_perf", { hash: "tradelog", wait: 5000, sample: true });
   for (const [name, label] of [["tradelog_edge", "Edge"], ["tradelog_risk", "Risk & exits"], ["tradelog_behaviour", "Behaviour"], ["tradelog_open", "Open now"], ["tradelog_trades", "Trades"]]) {
-    await shot(desk, name, { before: click(label), sample: true });
+    await shot(desk, name, { sample: true, before: async (p) => {
+      await click(label)(p);
+      await p.evaluate(() => { const n = document.querySelector('nav[aria-label="Trade Log sections"]'); if (n) window.scrollTo(0, n.getBoundingClientRect().top + window.scrollY - 90); });
+      await p.waitForTimeout(800);
+    } });
   }
   await shot(desk, "alerts", { hash: "alerts", wait: 4000 });
 
