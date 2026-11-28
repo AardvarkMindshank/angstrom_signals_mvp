@@ -128,7 +128,7 @@ function Platforms({ rows, names }) {
   );
 }
 
-export default function Performance({ d, whose, names }) {
+export default function Performance({ d, whose, names, etoro = true }) {
   const a = d.account;
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
@@ -151,7 +151,8 @@ export default function Performance({ d, whose, names }) {
           </div>
         </section>
       ) : (
-        <section className="card"><div className="empty">{T("eToro's daily return for the account isn't available yet: it arrives with the next full sync (press Refresh).")}</div></section>
+        <section className="card"><div className="empty">{etoro ? T("eToro's daily return for the account isn't available yet: it arrives with the next full sync (press Refresh).")
+          : T("The account growth chart uses eToro's daily account return, which Binance and Coinbase don't provide. The trade numbers below are worked out from your trades.")}</div></section>
       )}
       <div className="row">
         {a && (

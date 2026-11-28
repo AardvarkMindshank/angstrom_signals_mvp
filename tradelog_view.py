@@ -18,7 +18,7 @@ import pandas as pd
 import tradelog
 from i18n import mark, t
 
-PLATFORMS = {"etoro": "eToro", "binance": "Binance"}
+PLATFORMS = {"etoro": "eToro", "binance": "Binance", "coinbase": "Coinbase"}
 CONNECTIONS = {"free": 0, "plus": 1, "pro": 2, "elite": 10}
 HISTORY_DAYS = {"plus": 90}
 REGIME_WORDS = {"trending_up": mark("Trending up"), "trending_down": mark("Trending down"),

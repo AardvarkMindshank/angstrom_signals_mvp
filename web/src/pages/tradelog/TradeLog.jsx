@@ -142,7 +142,7 @@ export default function TradeLog({ account, view }) {
           ))}
         </nav>
       )}
-      {d && tab === "perf" && <Performance d={d} whose={whose} names={label} />}
+      {d && tab === "perf" && <Performance d={d} whose={whose} names={label} etoro={scope === "all" ? conns.some((c) => c.platform === "etoro") : (conns.find((c) => c.id === scope) || {}).platform === "etoro"} />}
       {d && tab === "edge" && <Edge d={d} />}
       {d && tab === "risk" && <Risk d={d} />}
       {d && tab === "behav" && <><Behaviour d={d} /><Review account={account} classes={classes} /></>}

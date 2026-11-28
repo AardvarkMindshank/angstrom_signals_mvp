@@ -140,6 +140,43 @@ def health():
     return {"ok": True, "at": datetime.now(timezone.utc).isoformat()}
 
 
+# ---- 🔁 Binance relay (28 Nov 2026) --------------------------------------------------------------------------------
+# Binance turns away servers in the US, where the background worker runs; this service is in Singapore. The worker
+# signs each read-only request with the member's key and sends it here; this passes it to Binance as it is and hands
+# back the answer. The secret never comes here (only the request's signature), only three read-only addresses are
+# allowed, and only callers holding BINANCE_RELAY_TOKEN (the worker) may use it. Nothing is logged or kept.
+
+class RelayAsk(BaseModel):
+    path: str = Field(..., max_length=60)
+    query: str = Field(..., max_length=2000)
+    api_key: str = Field(..., max_length=200)
+
+
+_RELAY_PATHS = {"/api/v3/account", "/api/v3/myTrades", "/sapi/v1/convert/tradeFlow"}
+
+
+@app.post("/relay/binance")
+def binance_relay(ask: RelayAsk, x_relay_token: str = Header("")):
+    import hmac as _hmac
+
+    import requests as _rq
+
+    token = (os.getenv("BINANCE_RELAY_TOKEN") or "").strip()
+    if not token or not _hmac.compare_digest(token, x_relay_token or ""):
+        raise HTTPException(403, "Not allowed.")
+    if ask.path not in _RELAY_PATHS or "signature=" not in ask.query:
+        raise HTTPException(400, "Not a relayed address.")
+    try:
+        r = _rq.get(f"https://api.binance.com{ask.path}?{ask.query}", headers={"X-MBX-APIKEY": ask.api_key}, timeout=40)
+    except Exception:
+        raise HTTPException(502, "Binance isn't answering.")
+    try:
+        body = r.json()
+    except ValueError:
+        body = None
+    return {"status": r.status_code, "body": body}
+
+
 # ---- the member's Sets on one asset --------------------------------------------------------------------------------
 
 SETS_MAX = 12

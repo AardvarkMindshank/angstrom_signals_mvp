@@ -22,4 +22,6 @@ services:
       - key: ANTHROPIC_API_KEY
         sync: false
       - key: ALLOWED_ORIGINS
-        value: https://marketnavi.ai
+        value: https://marketnavi.ai,https://app.marketnavi.ai
+      - key: BINANCE_RELAY_TOKEN       # the same long random password as the GitHub secret of that name
+        sync: false

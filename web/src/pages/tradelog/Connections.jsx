@@ -4,7 +4,7 @@ import { rpc } from "../../lib/api.js";
 import { stamp } from "../../lib/format.js";
 
 export const LIMIT = { free: 0, plus: 1, pro: 2, elite: 10 };
-export const PLATFORMS = { etoro: "eToro", binance: "Binance" };
+export const PLATFORMS = { etoro: "eToro", binance: "Binance", coinbase: "Coinbase" };
 const STATUS = () => ({ new: T("Importing"), importing: T("Importing"), ok: T("Connected"), failing: T("Needs attention"), paused: T("Paused") });
 
 // Each connection's name: the member's own label, else the platform, numbered when there are several.
@@ -18,22 +18,60 @@ export function names(conns) {
   return out;
 }
 
-// Connect eToro with a read-only key. The keys go straight to the database, which keeps them encrypted.
+// Connect a platform with a read-only key: eToro, Binance (spot and Convert) or Coinbase. Each has its own steps and
+// fields; the keys go straight to the database, which keeps them encrypted, and only the background worker reads them.
+const GUIDE = () => ({
+  etoro: {
+    steps: [T("In eToro, open Settings, then Trading, then API Key Management, and create a key."),
+      T("Choose Read permission only (never Write) and your real account. Leave the IP list empty."),
+      T("Paste the key below, with eToro's public key. MarketNavi stores them encrypted and can only read your trades. It can never place, change or close a trade.")],
+    fields: [["api_key", T("eToro public key"), "password"], ["user_key", T("Your eToro API key (Read)"), "password"]],
+    sure: T("I created this key with Read permission only"),
+    done: T("Connected. Your closed trades will appear within about 5 minutes."),
+  },
+  binance: {
+    steps: [T("In Binance (app or website), open your profile, then API Management, and create an API key (System generated). Name it, for example, MarketNavi."),
+      T("Leave only Enable Reading ticked: never Spot & Margin Trading or Withdrawals. IP access can stay Unrestricted, since a read-only key can't trade or withdraw."),
+      T("Paste the API key and the Secret key below. Binance shows the Secret key only once. MarketNavi reads your spot trades, Converts and balances; it can never trade or move funds.")],
+    fields: [["api_key", T("Binance API key"), "password"], ["api_secret", T("Binance Secret key"), "password"]],
+    sure: T("I created this key with Enable Reading only"),
+    done: T("Connected. Your Binance trades will appear within about 5 minutes; a year of Converts is read over the next hour."),
+  },
+  coinbase: {
+    steps: [T("Sign in at portal.cdp.coinbase.com (the Coinbase Developer Platform) with your Coinbase login, open API keys, and create a Secret API key."),
+      T("Choose View permission only (never Trade or Transfer) and, under advanced settings, the ECDSA signature algorithm."),
+      T("Download the key file. Paste its name (it starts with organizations/) and its private key below, or paste the whole file into the first box. MarketNavi reads your trades and balances; it can never trade or move funds.")],
+    fields: [["api_key", T("Coinbase key name (organizations/…)"), "password"], ["api_secret", T("Coinbase private key"), "textarea"]],
+    sure: T("I created this key with View permission only"),
+    done: T("Connected. Your Coinbase trades will appear within about 5 minutes."),
+  },
+});
+
 export function Connect({ onDone }) {
-  const [pub, setPub] = useState("");
-  const [user, setUser] = useState("");
+  const [platform, setPlatform] = useState("etoro");
+  const [vals, setVals] = useState({});
   const [label, setLabel] = useState("eToro");
   const [sure, setSure] = useState(false);
   const [msg, setMsg] = useState(null);
   const [busy, setBusy] = useState(false);
+  const g = GUIDE()[platform];
+  const choose = (p) => { setPlatform(p); setVals({}); setSure(false); setMsg(null); setLabel(PLATFORMS[p]); };
+  const set = (k, v) => {
+    // Coinbase: the whole downloaded key file pasted in one box fills both fields.
+    if (platform === "coinbase" && /"privateKey"/.test(v)) {
+      try { const j = JSON.parse(v); setVals({ api_key: j.name || j.id || "", api_secret: j.privateKey || "" }); return; } catch (e) { /* not the whole file */ }
+    }
+    setVals({ ...vals, [k]: v });
+  };
   const submit = async (e) => {
     e.preventDefault();
-    if (!pub.trim() || !user.trim() || !sure) { setMsg(["bad", T("Paste both keys and tick the box first.")]); return; }
+    const keys = Object.fromEntries(g.fields.map(([k]) => [k, String(vals[k] || "").trim()]));
+    if (Object.values(keys).some((v) => !v) || !sure) { setMsg(["bad", T("Paste both keys and tick the box first.")]); return; }
     setBusy(true);
     try {
-      await rpc("tradelog_save_connection", { p_platform: "etoro", p_label: label.trim() || "eToro", p_keys: { api_key: pub.trim(), user_key: user.trim() } });
-      setPub(""); setUser(""); setSure(false);
-      setMsg(["good", T("Connected. Your closed trades will appear within about 5 minutes.")]);
+      await rpc("tradelog_save_connection", { p_platform: platform, p_label: label.trim() || PLATFORMS[platform], p_keys: keys });
+      setVals({}); setSure(false);
+      setMsg(["good", g.done]);
       onDone && onDone();
     } catch (err) {
       setMsg(["bad", T("Could not save the connection. Please try again.")]);
@@ -42,18 +80,22 @@ export function Connect({ onDone }) {
   };
   return (
     <section className="card">
-      <h2>{T("Connect eToro (read-only)")}</h2>
-      <ol className="steps">
-        <li>{T("In eToro, open Settings, then Trading, then API Key Management, and create a key.")}</li>
-        <li>{T("Choose Read permission only (never Write) and your real account. Leave the IP list empty.")}</li>
-        <li>{T("Paste the key below, with eToro's public key. MarketNavi stores them encrypted and can only read your trades. It can never place, change or close a trade.")}</li>
-      </ol>
+      <h2>{T("Connect a platform (read-only)")}</h2>
+      <div className="seg" role="radiogroup" aria-label={T("Platform")} style={{ margin: "10px 0", display: "inline-flex", width: "auto" }}>
+        {Object.entries(PLATFORMS).map(([k, n]) => <button key={k} type="button" role="radio" aria-checked={platform === k} className={platform === k ? "on" : ""} onClick={() => choose(k)}>{n}</button>)}
+      </div>
+      <ol className="steps">{g.steps.map((x, i) => <li key={i}>{x}</li>)}</ol>
       <p className="sub">{T("MarketNavi will never ask for a key by email or message.")}</p>
       <form className="form" onSubmit={submit} autoComplete="off">
-        <label>{T("eToro public key")}<input type="password" value={pub} onChange={(e) => setPub(e.target.value)} /></label>
-        <label>{T("Your eToro API key (Read)")}<input type="password" value={user} onChange={(e) => setUser(e.target.value)} /></label>
+        {g.fields.map(([k, lab, kind]) => (
+          <label key={platform + k}>{lab}
+            {kind === "textarea"
+              ? <textarea rows={4} spellCheck={false} value={vals[k] || ""} onChange={(e) => set(k, e.target.value)} style={{ fontFamily: "monospace", fontSize: 12 }} />
+              : <input type="password" value={vals[k] || ""} onChange={(e) => set(k, e.target.value)} />}
+          </label>
+        ))}
         <label>{T("Name for this platform's tab")}<input type="text" maxLength={30} value={label} onChange={(e) => setLabel(e.target.value)} /></label>
-        <label className="check"><input type="checkbox" checked={sure} onChange={(e) => setSure(e.target.checked)} />{T("I created this key with Read permission only")}</label>
+        <label className="check"><input type="checkbox" checked={sure} onChange={(e) => setSure(e.target.checked)} />{g.sure}</label>
         {msg && <div className={"note " + msg[0]}>{msg[1]}</div>}
         <button type="submit" className="primary" disabled={busy}>{T("Connect")}</button>
       </form>

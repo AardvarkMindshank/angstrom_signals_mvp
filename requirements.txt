@@ -10,3 +10,5 @@ tzdata
 pypdf
 reportlab
 pywebpush
+PyJWT>=2.8                # Trade Log: Coinbase's signed requests
+cryptography>=42

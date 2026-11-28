@@ -18,6 +18,8 @@ import tradelog
 import tradelog_snapshots
 
 DAILY = timedelta(hours=24)
+CONN_COLUMNS = ("id,user_id,platform,label,status,last_sync_at,refresh_requested_at,last_error,history_from,created_at,"
+                "cash_usd,open_pnl_usd,portfolio_at,insights_at")
 PASS_BUDGET_SECONDS = 90
 FEAR_GREED_URL = "https://api.alternative.me/fng/?limit=0&format=json"
 
@@ -210,6 +212,8 @@ def _save_open(supabase, conn: dict, portfolio: dict, rows: list[dict], now: dat
 def sync_connection(supabase, conn: dict, session, inputs: Inputs, deadline: float, now: datetime) -> dict:
     """Import one connection's closed trades and as many missing snapshots as time allows. Counts only."""
     summary = {"trades": 0, "snapshots": 0, "failed": False}
+    if conn.get("platform") in ("coinbase", "binance"):
+        return sync_spot(supabase, conn, session, inputs, deadline, now)
     if conn.get("platform") != "etoro":
         return summary
     keys = supabase.rpc("tradelog_connection_keys", {"p_id": conn["id"]}).execute().data
@@ -253,6 +257,110 @@ def sync_connection(supabase, conn: dict, session, inputs: Inputs, deadline: flo
     earliest = min((t["opened_at"] for t in trips), default=None)
     _update(supabase, conn["id"], status="ok", last_error="", last_sync_at=now.isoformat(), refresh_requested_at=None,
             history_from=earliest[:10] if earliest else None)
+    summary["snapshots"] = fill_snapshots(supabase, conn, inputs, deadline)
+    return summary
+
+
+def _coins(supabase) -> dict[str, tuple[str, str]]:
+    """Crypto symbol → (MarketNavi coin id, name), the best-ranked coin for each symbol."""
+    coins: dict[str, tuple[str, str, int]] = {}
+    try:
+        for r in supabase.table("crypto_universe").select("coin_id,symbol,name,rank").execute().data or []:
+            sym = str(r.get("symbol") or "").upper()
+            if sym and (sym not in coins or (r.get("rank") or 10**9) < coins[sym][2]):
+                coins[sym] = (r["coin_id"], str(r.get("name") or sym), r.get("rank") or 10**9)
+    except Exception:
+        pass
+    return {k: (v[0], v[1]) for k, v in coins.items()}
+
+
+def sync_spot(supabase, conn: dict, session, inputs: Inputs, deadline: float, now: datetime) -> dict:
+    """Coinbase or Binance: new fills since last time (kept on the connection), paired first in, first out into round
+    trips, plus what is held now. Counts only, never the key. A first Binance import of Convert history continues
+    over the next passes until a year is read (Binance allows 30 days per ask)."""
+    import tradelog_spot as sp
+
+    summary = {"trades": 0, "snapshots": 0, "failed": False}
+    platform = conn["platform"]
+    keys = supabase.rpc("tradelog_connection_keys", {"p_id": conn["id"]}).execute().data
+    if not isinstance(keys, dict) or not keys.get("api_key") or not keys.get("api_secret"):
+        _update(supabase, conn["id"], status="failing", last_error="The saved key is incomplete. Connect again.",
+                last_sync_at=now.isoformat(), refresh_requested_at=None)
+        summary["failed"] = True
+        return summary
+    try:
+        got = supabase.table("trade_connections").select("spot_fills").eq("id", conn["id"]).limit(1).execute().data
+        cache = got[0].get("spot_fills") if got and isinstance(got[0].get("spot_fills"), dict) else {}
+    except Exception:                                    # before the SQL that adds spot_fills
+        cache = {}
+    prices = sp.Prices(session)
+    more_to_read = False
+    try:
+        if platform == "coinbase":
+            known = cache.get("fills") or []
+            since = (max(f["at"] for f in known)[:19] + "Z") if known else None
+            if since:
+                since = (datetime.fromisoformat(since.replace("Z", "+00:00")) - timedelta(days=2)).strftime("%Y-%m-%dT%H:%M:%SZ")
+            fills = sp.merge(cache, sp.coinbase_fills(session, keys, since, prices))
+            balances = sp.coinbase_balances(session, keys)
+            cache = {"fills": fills}
+        else:
+            pairs = sp.binance_symbols(session)
+            balances = sp.binance_balances(session, keys)
+            back_to = cache.get("convert_from")
+            year_ago = now - timedelta(days=365)
+            converts = []
+            last = _when(conn.get("last_sync_at"))
+            if last and cache.get("convert_from"):              # new Converts since the last pass
+                converts += sp.binance_converts(session, keys, prices, last - timedelta(days=7), now, deadline)
+            start_old = datetime.fromisoformat(back_to) if back_to else now
+            if start_old > year_ago:                             # the first year, a window at a time
+                converts += sp.binance_converts(session, keys, prices, max(year_ago, start_old - timedelta(days=90)),
+                                                start_old, deadline)
+                back_to = max(year_ago, start_old - timedelta(days=90)).isoformat()
+                more_to_read = datetime.fromisoformat(back_to) > year_ago
+            converted = {f["asset"] for f in converts} | {f["asset"] for f in cache.get("fills") or []}
+            watched = set()
+            try:
+                pref = supabase.table("user_preferences").select("crypto_watchlist").eq("user_id", conn["user_id"]) \
+                    .limit(1).execute().data or []
+                ids = set((pref[0].get("crypto_watchlist") or {}).keys()) if pref else set()
+                watched = {sym for sym, (cid, _) in _coins(supabase).items() if cid in ids}
+            except Exception:
+                pass
+            symbols = sp.binance_symbols_to_check(balances, converted, watched, pairs)
+            trades = sp.binance_trades(session, keys, prices, symbols, pairs, deadline, sp.last_ids(cache.get("fills") or []))
+            cache = {"fills": sp.merge(cache, converts + trades), "convert_from": back_to}
+            fills = cache["fills"]
+    except sp.SpotError as exc:
+        _update(supabase, conn["id"], status="failing", last_error=str(exc)[:300], last_sync_at=now.isoformat(),
+                refresh_requested_at=None)
+        summary["failed"] = True
+        return summary
+    finally:
+        keys = None                                          # don't keep the key around longer than needed
+    coins = _coins(supabase)
+    trips, lots = sp.pair_trades(platform, fills)
+    for t in trips:
+        coin = coins.get(t["symbol"].upper())
+        t["asset_key"] = f"Crypto|{coin[0]}" if coin else None
+        t["name"] = (f"{coin[1]} ({t['symbol']})" if coin and coin[1].upper() != t["symbol"].upper() else t["symbol"])[:120]
+    rows = [{**t, "user_id": conn["user_id"], "connection_id": conn["id"]} for t in trips]
+    _upsert_trips(supabase, rows)
+    held, cash = sp.open_rows(platform, balances, lots, prices, {k: v[1] for k, v in coins.items()})
+    for h in held:
+        coin = coins.get(h["symbol"].upper())
+        h["asset_key"] = f"Crypto|{coin[0]}" if coin else None
+    _save_open(supabase, conn, {"cash": cash, "pnl": round(sum(h["pnl_usd"] or 0 for h in held), 2)}, held, now)
+    summary["trades"] = len(rows)
+    earliest = min((t["opened_at"] for t in trips if t.get("opened_at")), default=None)
+    fields = dict(status="ok", last_error="", last_sync_at=now.isoformat(),
+                  refresh_requested_at=now.isoformat() if more_to_read else None,
+                  history_from=earliest[:10] if earliest else None)
+    try:
+        _update(supabase, conn["id"], spot_fills=cache, **fields)
+    except Exception:                                    # before the SQL that adds spot_fills
+        _update(supabase, conn["id"], **fields)
     summary["snapshots"] = fill_snapshots(supabase, conn, inputs, deadline)
     return summary
 
@@ -357,7 +465,9 @@ def run_from_worker(supabase, session=None, budget_seconds: float = PASS_BUDGET_
     session = session or requests.Session()
     now, deadline = _now(), time.monotonic() + budget_seconds
     try:
-        conns = supabase.table("trade_connections").select("*").execute().data or []
+        # Not the stored exchange fills (spot_fills, read only for the connection being synced): every column the
+        # passes use, so a connection's cache isn't read back every 5 minutes.
+        conns = supabase.table("trade_connections").select(CONN_COLUMNS).execute().data or []
     except Exception as exc:                                  # the tables not added yet
         return f"not set up ({str(exc)[:80]})"
     inputs = Inputs(supabase, session)
@@ -374,7 +484,8 @@ def run_from_worker(supabase, session=None, budget_seconds: float = PASS_BUDGET_
             failed += s["failed"]
         elif conn.get("status") == "ok" and now - (_when(conn.get("last_sync_at")) or now) < timedelta(days=2):
             made = fill_snapshots(supabase, conn, inputs, deadline)      # finishing a recent import's snapshots
-            made += fill_moves(supabase, conn, session, deadline)
+            if conn.get("platform") == "etoro":                          # eToro's own candles
+                made += fill_moves(supabase, conn, session, deadline)
             snaps += made
             if made:
                 progressed.add(conn["user_id"])
