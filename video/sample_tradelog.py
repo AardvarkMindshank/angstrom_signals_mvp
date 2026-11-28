@@ -29,11 +29,11 @@ ASSETS = [
     ("Ethereum", "ETH", "crypto", "Crypto|ethereum", 3100, 0.038),
     ("Solana", "SOL", "crypto", "Crypto|solana", 140, 0.05),
     ("XRP", "XRP", "crypto", "Crypto|ripple", 2.1, 0.05),
-    ("NVIDIA", "NVDA", "stocks", "Equity|NVDA", 180, 0.028),
-    ("Apple", "AAPL", "stocks", "Equity|AAPL", 275, 0.016),
-    ("Microsoft", "MSFT", "stocks", "Equity|MSFT", 480, 0.015),
-    ("Tesla", "TSLA", "stocks", "Equity|TSLA", 400, 0.035),
-    ("SPDR S&P 500 ETF", "SPY", "etfs", "Equity|SPY", 660, 0.01),
+    ("NVIDIA", "NVDA", "stocks", "Stock|NVDA", 180, 0.028),
+    ("Apple", "AAPL", "stocks", "Stock|AAPL", 275, 0.016),
+    ("Microsoft", "MSFT", "stocks", "Stock|MSFT", 480, 0.015),
+    ("Tesla", "TSLA", "stocks", "Stock|TSLA", 400, 0.035),
+    ("SPDR S&P 500 ETF", "SPY", "etfs", "Stock|SPY", 660, 0.01),
     ("Gold", "GOLD", "commodities", None, 4100, 0.011),
 ]
 EXITS = ["take_profit", "stop_loss", "manual", "manual", "manual"]
@@ -127,7 +127,7 @@ def main() -> None:
     series = {"daily_gain": gain, "benchmarks": bench, "allocation": alloc}
     snapd = {(s["round_trip_id"], s["moment"]): s["readings"] for s in snaps}
     regimes = {"Crypto|bitcoin": {"regime": "trending_up", "trend": 42}, "Crypto|ethereum": {"regime": "ranging", "trend": 5},
-               "Equity|NVDA": {"regime": "trending_up", "trend": 55}, "Equity|AAPL": {"regime": "ranging", "trend": 10}}
+               "Stock|NVDA": {"regime": "trending_up", "trend": 55}, "Stock|AAPL": {"regime": "ranging", "trend": 10}}
     docs = {f"{w}|{p}": ti.build(trips, snapd, opened, [CONN], series, regimes, w, p, TODAY)
             for w in ti.WHOSE for p in ti.PERIODS}
     out = {"note": "Made-up sample account for the website's screenshots. Not a member's data.",

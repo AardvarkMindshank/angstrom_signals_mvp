@@ -125,10 +125,10 @@ async function dayMode(ctx) {
 
   // Pro charts with their overlays. Each one sets the chart's saved choices, reloads, and scrolls to the chart.
   const PRO = [
-    ["pro_btc_levels", "Crypto%7Cbitcoin", { chart_interval: "1D", chart_range: "6M", chart_indicators: ["sma200", "ichimoku", "shapes"], chart_fvg: true, chart_liq: true, chart_events: true, chart_price_px: 560 }],
+    ["pro_btc_levels", "Crypto%7Cbitcoin", { chart_interval: "1D", chart_range: "3M", chart_indicators: ["sma200", "ichimoku", "shapes"], chart_fvg: true, chart_liq: true, chart_events: true, chart_price_px: 560 }],
     ["pro_btc_sonar", "Crypto%7Cbitcoin", { chart_interval: "4h", chart_range: "1M", chart_indicators: ["cipher", "sonar_marks", "stochrsi"], chart_fvg: false, chart_liq: false, chart_price_px: 460 }],
     ["pro_eth_shapes", "Crypto%7Cethereum", { chart_interval: "1D", chart_range: "1Y", chart_indicators: ["sma200", "shapes", "rsi", "macd"], chart_fvg: false, chart_liq: false, chart_events: true, chart_price_px: 460 }],
-    ["pro_nvda", "Equity%7CNVDA", { chart_interval: "1D", chart_range: "1Y", chart_indicators: ["sma200", "ichimoku", "cipher", "sonar_marks"], chart_earnings: true, chart_events: true, chart_price_px: 460 }],
+    ["pro_aapl", "Stock%7CAAPL", { chart_interval: "1D", chart_range: "1Y", chart_indicators: ["sma200", "ichimoku", "cipher", "sonar_marks"], chart_earnings: true, chart_events: true, chart_price_px: 460 }],
   ];
   for (const [name, key, settings] of PRO) {
     if (ONLY.length && !ONLY.includes(name)) continue;
