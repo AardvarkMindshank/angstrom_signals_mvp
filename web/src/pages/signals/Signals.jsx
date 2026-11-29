@@ -209,7 +209,7 @@ export default function Signals({ market: wanted, account }) {
                 {shown.map((r) => (
                   <tr key={r.key}>
                     <td className="sticky">
-                      <span className="aname"><Logo a={{ symbol: r.symbol }} src={r.logo} size={24} /><a href={assetHref(r.key, "chart")}><b>{r.symbol}</b></a>
+                      <span className="aname"><Logo a={{ symbol: r.symbol }} src={r.logo} size={24} /><a href={assetHref(r.key, "chart")} title={r.symbol}><b className="afull">{r.symbol}</b><b className="atick">{(/\(([^()]+)\)\s*$/.exec(r.symbol || "") || [])[1] || r.symbol}</b></a>
                         {!r.own && <button type="button" className="ghost icon addw" title={T("Add {symbol} to My Watchlist", { symbol: r.symbol })} aria-label={T("Add {symbol} to My Watchlist", { symbol: r.symbol })} onClick={() => add(r)}>＋</button>}
                         {r.own && <ConfirmPop className="ghost icon addw" title={T("Remove {symbol} from My Watchlist", { symbol: r.symbol })}
                           ask={T("Remove {symbol} from My Watchlist?", { symbol: r.symbol })} yes={T("Remove")} onYes={() => drop(r)}>−</ConfirmPop>}</span>

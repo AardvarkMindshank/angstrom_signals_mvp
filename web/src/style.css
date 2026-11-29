@@ -1296,3 +1296,6 @@ table.t.sig .sticky { transition: width .28s ease, max-width .28s ease, box-shad
 @keyframes anameUp { from { transform: translate(-18px, 16px); opacity: .4; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .tscroll.slid table.t.sig .sticky .aname a, .tscroll.unslid table.t.sig .sticky .aname a { animation: none; } }
 @media (max-width: 640px) { table.t.sig .sticky { position: sticky; } }   /* phones too: the column stays, folded */
+.aname .atick { display: none; }
+.tscroll.slid table.t.sig .sticky .aname .afull { display: none; }
+.tscroll.slid table.t.sig .sticky .aname .atick { display: block; }
