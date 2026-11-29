@@ -3240,7 +3240,6 @@
   "Test on its way: it arrives within about five minutes.": "Đang gửi thử: sẽ đến trong khoảng năm phút.",
   "Notifications on this device": "Thông báo trên thiết bị này",
   "Your alerts as phone or computer notifications, as well as under the bell. Turn them on for each device you use.": "Nhận cảnh báo dưới dạng thông báo trên điện thoại hoặc máy tính, ngoài biểu tượng chuông. Bật trên từng thiết bị bạn dùng.",
-  "Your social score: 5 points a comment, 1 a reply, and 100 for each friend you invite who joins.": "Điểm xã hội của bạn: 5 điểm mỗi bình luận, 1 điểm mỗi trả lời và 100 điểm cho mỗi người bạn mời đã tham gia.",
   "General": "Chung",
   "Support": "Hỗ trợ",
   "Terms of use": "Điều khoản sử dụng",
@@ -3712,5 +3711,6 @@
   "no limit": "không giới hạn",
   "{n} days over": "quá {n} ngày",
   "{n} days left": "còn {n} ngày",
-  "Give an open trade a purpose and a time, and it shows here.": "Đặt mục đích và thời hạn cho giao dịch đang mở, nó sẽ hiện ở đây."
+  "Give an open trade a purpose and a time, and it shows here.": "Đặt mục đích và thời hạn cho giao dịch đang mở, nó sẽ hiện ở đây.",
+  "Your social score: 5 points a comment, 1 a reply, 10 for each thumbs up from someone else, and 100 for each friend you invite who joins.": "Điểm xã hội của bạn: 5 điểm mỗi bình luận, 1 mỗi trả lời, 10 cho mỗi lượt thích từ người khác và 100 cho mỗi người bạn bạn mời tham gia."
 }

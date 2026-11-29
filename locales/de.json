@@ -3240,7 +3240,6 @@
   "Test on its way: it arrives within about five minutes.": "Test unterwegs: Er kommt in etwa fünf Minuten an.",
   "Notifications on this device": "Benachrichtigungen auf diesem Gerät",
   "Your alerts as phone or computer notifications, as well as under the bell. Turn them on for each device you use.": "Deine Alerts als Benachrichtigung auf Handy oder Computer, zusätzlich unter der Glocke. Schalte sie auf jedem Gerät ein, das du nutzt.",
-  "Your social score: 5 points a comment, 1 a reply, and 100 for each friend you invite who joins.": "Dein Social Score: 5 Punkte pro Kommentar, 1 pro Antwort und 100 für jede eingeladene Person, die beitritt.",
   "General": "Allgemein",
   "Support": "Support",
   "Terms of use": "Nutzungsbedingungen",
@@ -3712,5 +3711,6 @@
   "no limit": "kein Limit",
   "{n} days over": "{n} Tage drüber",
   "{n} days left": "noch {n} Tage",
-  "Give an open trade a purpose and a time, and it shows here.": "Geben Sie einem offenen Trade einen Zweck und eine Zeit, dann erscheint er hier."
+  "Give an open trade a purpose and a time, and it shows here.": "Geben Sie einem offenen Trade einen Zweck und eine Zeit, dann erscheint er hier.",
+  "Your social score: 5 points a comment, 1 a reply, 10 for each thumbs up from someone else, and 100 for each friend you invite who joins.": "Ihr Social Score: 5 Punkte pro Kommentar, 1 pro Antwort, 10 für jeden Daumen hoch von jemand anderem und 100 für jeden eingeladenen Freund, der beitritt."
 }

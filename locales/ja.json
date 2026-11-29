@@ -3240,7 +3240,6 @@
   "Test on its way: it arrives within about five minutes.": "テストを送信中です。5分ほどで届きます。",
   "Notifications on this device": "このデバイスの通知",
   "Your alerts as phone or computer notifications, as well as under the bell. Turn them on for each device you use.": "アラートをベルに加えて、スマホやパソコンの通知でも受け取れます。使うデバイスごとにオンにしてください。",
-  "Your social score: 5 points a comment, 1 a reply, and 100 for each friend you invite who joins.": "あなたのソーシャルスコア：コメント1件で5ポイント、返信で1ポイント、招待した友達が参加すると100ポイント。",
   "General": "一般",
   "Support": "サポート",
   "Terms of use": "利用規約",
@@ -3712,5 +3711,6 @@
   "no limit": "期限なし",
   "{n} days over": "{n} 日超過",
   "{n} days left": "残り {n} 日",
-  "Give an open trade a purpose and a time, and it shows here.": "保有中のトレードに目的と期限を設定すると、ここに表示されます。"
+  "Give an open trade a purpose and a time, and it shows here.": "保有中のトレードに目的と期限を設定すると、ここに表示されます。",
+  "Your social score: 5 points a comment, 1 a reply, 10 for each thumbs up from someone else, and 100 for each friend you invite who joins.": "ソーシャルスコア：コメント1件につき5ポイント、返信1件につき1、ほかの人からの「いいね」1つにつき10、招待した友だちが参加すると100。"
 }
