@@ -8,7 +8,7 @@ import Mic from "./Mic.jsx";
 import { T } from "../lib/i18n.js";
 import * as social from "../lib/social.js";
 import { watchlists, keyFor, universe } from "../lib/assets.js";
-import { voteNote, deleteNote, postReply } from "../lib/assets.js";
+import { voteNote, deleteNote, postReply, replies } from "../lib/assets.js";
 import { signed } from "../lib/format.js";
 import { assetHref } from "./Search.jsx";
 import * as acct from "../lib/account.js";
@@ -43,26 +43,35 @@ function Comments({ visible }) {
     watchlists().then((w) => setKeys([...Object.keys(w.crypto || {}).map((id) => keyFor("crypto", id)), ...Object.keys(w.equity || {}).map((id) => keyFor("equity", id)), "Mood|crypto", "Mood|stock", "Tides|macro"])).catch(() => {});
     universe().then((u) => setNames(Object.fromEntries(u.map((a) => [a.key, a.symbol])))).catch(() => {});
   }, []);
-  const load = () => keys.length && social.stream(keys).then((r) => setRows(r.sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))));
+  const [reps, setReps] = useState({});
+  const load = () => keys.length && Promise.all([social.stream(keys), replies()]).then(([r, rs]) => {
+    const by = {}; rs.forEach((x) => { (by[x.comment_id] = by[x.comment_id] || []).push(x); });
+    Object.values(by).forEach((l) => l.sort((a, b) => String(a.created_at).localeCompare(String(b.created_at))));
+    setReps(by);
+    setRows(r.sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))));
+  });
   useEffect(() => { if (visible && keys.length) { load(); return social.realtime(load); } }, [visible, keys.join(",")]);
   const label = (k) => (k === "Mood|crypto" ? T("Crypto market") : k === "Mood|stock" ? T("Stock market") : k === "Tides|macro" ? T("Tides") : names[k] || k.split("|")[1]);
-  const shown = (rows || []).filter((r) => scope === "all" || (scope === "crypto" ? /^(Crypto|Mood\|crypto)/.test(r.asset_key) : /^(Stock|Mood\|stock)/.test(r.asset_key)));
+  // Five kinds: crypto assets, stocks, the two market moods (the Market sentiment page) and the Tides.
+  const KIND = { crypto: /^Crypto\|/, equity: /^Stock\|/, mood: /^Mood\|/, tides: /^Tides\|/ };
+  const shown = (rows || []).filter((r) => scope === "all" || KIND[scope].test(r.asset_key));
   const act = async (fn) => { try { await fn(); } catch (e) { /* the row rules said no */ } load(); };
   const [groups, setGroups] = useState([]);
   useEffect(() => { if (visible) social.communities().then(setGroups); }, [visible]);
   const person = { groups, regroup: () => social.communities().then(setGroups) };
   return (
     <>
-      <div className="chips" role="group" aria-label={T("Show")} style={{ margin: "10px 0 4px" }}>
-        {[["all", T("All")], ["crypto", T("Crypto")], ["equity", T("Equities")]].map(([k, l]) => <button key={k} type="button" className={scope === k ? "on" : ""} aria-pressed={scope === k} onClick={() => setScope(k)}>{l}</button>)}
+      <div className="chips" role="group" aria-label={T("Show")} style={{ margin: "10px 0 4px", flexWrap: "wrap" }}>
+        {[["all", T("All")], ["crypto", T("Crypto")], ["equity", T("Equities")], ["mood", T("Market sentiment")], ["tides", T("Tides")]].map(([k, l]) => <button key={k} type="button" className={scope === k ? "on" : ""} aria-pressed={scope === k} onClick={() => setScope(k)}>{l}</button>)}
       </div>
       <p className="sub" style={{ margin: "4px 0 10px" }}>{T("Members' comments on your watchlist, the markets and the Tides. Comments last 12 hours; on the Tides, until the Tide changes. Open an asset's Community tab to add yours.")}</p>
       {rows === null ? <p className="sub">{T("Loading…")}</p> : !shown.length ? <p className="sub">{T("No comments in the last 12 hours.")}</p> : (
         <ol className="comments compact">
           {shown.map((n) => (
             <li key={n.id}>
-              <Note n={n} kind="comment" act={act} person={person}
+              <Note n={n} kind="comment" act={act} person={person} onReply={(t) => act(() => postReply(n.id, t))}
                 head={n.asset_key.includes("|") && /^(Crypto|Stock)/.test(n.asset_key) ? <a className="tag" href={assetHref(n.asset_key, "community")}>{label(n.asset_key)}</a> : <span className="tag">{label(n.asset_key)}</span>} />
+              {(reps[n.id] || []).map((r) => <div key={r.id} className="reply"><Note n={r} kind="reply" act={act} person={person} reply /></div>)}
             </li>
           ))}
         </ol>
