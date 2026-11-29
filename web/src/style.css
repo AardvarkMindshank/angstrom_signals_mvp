@@ -1465,7 +1465,7 @@ div.jtrade { cursor: default; }
 @media (max-width: 640px) {
   .jcell { min-height: 50px; padding: 4px 5px; } .jcal { gap: 4px; }
   .jcal .pop { position: fixed; left: 16px !important; right: 16px !important; top: auto; bottom: 90px; width: auto; }
-  .jmoods button { flex: 1 0 56px; min-height: 76px; font-size: 12px; }
+  .jmoods { gap: 6px; flex-wrap: nowrap; } .jmoods button { flex: 1 1 0; min-width: 0; min-height: 76px; font-size: 11.5px; padding: 0 2px; }
   .jwday { flex: 1 0 64px; padding: 8px 4px; }
   .jmonthbar { margin-top: 0; justify-content: center; }
 }

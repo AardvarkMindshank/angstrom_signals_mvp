@@ -178,10 +178,11 @@ function PlanBox({ row, day, onSaved }) {
   const plan = row.plan || [];
   const save = async (next) => {
     setMsg("");
-    try { onSaved(await saveJournalDay({ ...row, plan: next }, false)); setMsg(T("Saved.")); setTimeout(() => setMsg(""), 2500); }
-    catch (e) { setMsg(T("Could not save. Please try again.")); }
+    try { onSaved(await saveJournalDay({ ...row, plan: next }, false)); setMsg(T("Saved.")); setTimeout(() => setMsg(""), 2500); return true; }
+    catch (e) { setMsg(T("Could not save. Please try again.")); return false; }
   };
-  const add = (e) => { e.preventDefault(); const t = text.trim(); if (!t || plan.length >= PLAN_MAX) return; setText(""); save([...plan, { t, s: null }]); };
+  // The words stay in the box until they are saved, so nothing typed is lost if the save fails.
+  const add = async (e) => { e.preventDefault(); const t = text.trim(); if (!t || plan.length >= PLAN_MAX) return; if (await save([...plan, { t, s: null }])) setText(""); };
   return (
     <section className="jsec jplan">
       <div className="jsechead"><h2><Icon n="target" size={18} /> {T("Your plan for the day")}</h2><span className="m">{T("A few points the evening check-in can tick against.")}</span></div>

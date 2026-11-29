@@ -75,7 +75,7 @@ export default function Overview({ account, month: asked }) {
             const aria = [dayShort(d), r && r.mood ? MOODS()[r.mood - 1] : "", count ? T("{n} trades", { n: count }) : "", STATE_TIP[st]].filter(Boolean).join(", ");
             return (
               <div key={d} className={`jcell s-${st || "none"}${future ? " future" : ""}${d === today ? " today" : ""}`}>
-                {future ? <span className="jcn">{Number(d.slice(8))}</span> : <a className="jcfill" href={`#journal/day/${d}`} aria-label={aria} />}
+                {!future && <a className="jcfill" href={`#journal/day/${d}`} aria-label={aria} />}
                 <span className="jctop">
                   <span className="jcn">{Number(d.slice(8))}</span>
                   {count > 0 && (
