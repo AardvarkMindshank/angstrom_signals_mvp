@@ -299,10 +299,24 @@ def _binance_get(session, keys: dict, path: str, params: dict | None = None):
     if not keys.get("api_key") or not keys.get("api_secret"):
         raise SpotError("The saved Binance key is incomplete. Connect again.")
     base, token = _relay()
-    r = session.post(f"{base}/relay/binance", timeout=60, headers={"X-Relay-Token": token},
-                     json={"path": path, "query": binance_signed(keys, params or {}), "api_key": keys["api_key"]})
-    if r.status_code != 200:
+    r = None
+    for attempt in range(3):              # the data service may be waking up (Render answers 502/503 meanwhile)
+        try:
+            r = session.post(f"{base}/relay/binance", timeout=60, headers={"X-Relay-Token": token},
+                             json={"path": path, "query": binance_signed(keys, params or {}), "api_key": keys["api_key"]})
+        except Exception:
+            r = None
+        if r is not None and r.status_code not in (502, 503, 504):
+            break
+        time.sleep(8)
+    if r is None or r.status_code in (502, 503, 504):
         raise SpotError("The Binance relay isn't answering. It will try again later.")
+    if r.status_code == 403:
+        raise SpotError("The Binance relay password doesn't match: BINANCE_RELAY_TOKEN must be the same in GitHub and Render.")
+    if r.status_code == 404:
+        raise SpotError("The data service doesn't have the Binance relay yet. It will try again later.")
+    if r.status_code != 200:
+        raise SpotError(f"The Binance relay answered {r.status_code}. It will try again later.")
     got = r.json()
     status, body = got.get("status"), got.get("body")
     if status in (401, 403) or (isinstance(body, dict) and body.get("code") in (-2014, -2015, -1022)):
