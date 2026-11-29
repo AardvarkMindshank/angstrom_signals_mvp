@@ -44,6 +44,12 @@ export function moved(hash) {
   if (h === "settings/lattice") return "settings/canvas";
   return null;
 }
+// Watchlists remembers Crypto or Equities (this browser): the menu's plain #signals opens the one last chosen.
+function watchMarket(asked) {
+  if (asked === "crypto" || asked === "equity") { try { localStorage.setItem("mn_watch_market", asked); } catch (e) { /* private mode */ } return asked; }
+  try { const m = localStorage.getItem("mn_watch_market"); if (m === "crypto" || m === "equity") return m; } catch (e) { /* private mode */ }
+  return "crypto";
+}
 function readRoute() {
   const to = moved(window.location.hash);
   if (to) { try { window.history.replaceState(null, "", "#" + to); } catch (e) { /* old browser */ } }
@@ -155,7 +161,7 @@ export default function App() {
         {signed && <Signed copy={signed} onClose={() => setSigned(null)} />}
         <Suspense fallback={<div className="page"><div className="empty" style={{ height: 300 }}>{T("Loading…")}</div></div>}>
         {page === "snapshot" && account && <Snapshot account={account} />}
-        {page === "signals" && account && <Signals key={route[1] || "crypto"} market={route[1] || "crypto"} account={account} />}
+        {page === "signals" && account && <Signals key={watchMarket(route[1])} market={watchMarket(route[1])} account={account} />}
         {page === "tides" && account && <Tides account={account} />}
         {page === "alerts" && account && <Alerts />}
         {page === "mood" && account && <Mood key={route[1] || "crypto"} market={route[1] || "crypto"} account={account} />}
