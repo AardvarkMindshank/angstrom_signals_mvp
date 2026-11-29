@@ -33,20 +33,37 @@ export default function Readings({ f, hist }) {
   const rows = [["trend", T("Trend")], ["stretch", T("Stretch")], ["flow", T("Flow")]];
   const reg = (ctx.regime || {}).label;
   const n = (v, d = 0) => (v == null ? "—" : Number(v).toFixed(d));
+  // Colours carry one meaning each: green or red for direction (above or below, up or down), amber for unusual
+  // (stretched, wild, very busy or very quiet), plain when normal. None of them is a buy or sell signal.
+  const regTone = { trending_up: "good", trending_down: "bad", ranging: "warn", transitional: "warn", trending_mixed: "warn" }[reg] || "";
+  const regPlain = { trending_up: T("A clear trend upwards."), trending_down: T("A clear trend downwards."), ranging: T("No clear direction: the price is moving sideways."),
+    transitional: T("Changing between a trend and a range."), trending_mixed: T("Trending, but the signs disagree on the direction."), trending: T("A clear trend.") }[reg] || "";
+  const rsi = r.rsi, adx = r.adx, v50 = r.vs_sma_50_pct, v200 = r.vs_sma_200_pct, atrP = r.atr_pct_percentile, vol = r.volume_ratio;
+  const rsiPlain = rsi == null ? "" : rsi >= 70 ? T("Strong recent rises: stretched up.") : rsi <= 30 ? T("Strong recent falls: stretched down.")
+    : rsi >= 55 ? T("Rises have had the edge lately.") : rsi <= 45 ? T("Falls have had the edge lately.") : T("Rises and falls about even.");
+  const adxPlain = adx == null ? "" : adx < 20 ? T("No clear trend: the price is drifting rather than heading anywhere.") : adx < 25 ? T("A trend is starting to form.")
+    : adx < 40 ? T("A clear trend, whichever way it is going.") : T("A very strong trend, whichever way it is going.");
+  const v50Plain = v50 == null ? "" : v50 >= 0 ? T("Above where it has averaged over the last 50 days.") : T("Below where it has averaged over the last 50 days.");
+  const v200Plain = v50 == null || v200 == null ? "" : v50 >= 0 && v200 >= 0 ? T("Above both averages: up on the short and the long view.")
+    : v50 < 0 && v200 < 0 ? T("Below both averages: down on the short and the long view.")
+    : v50 < 0 ? T("A recent drop inside a longer uptrend.") : T("A recent rise inside a longer downtrend.");
+  const atrPlain = atrP == null ? T("How far the price typically swings in a day.") : atrP >= 80 ? T("Unusually wild for this asset: wider swings need wider stops.")
+    : atrP <= 20 ? T("Unusually calm for this asset.") : T("A typical daily swing for this asset.");
+  const volPlain = vol == null ? "" : vol >= 1.5 ? T("Much busier than usual.") : vol <= 0.6 ? T("Much quieter than usual.") : vol < 0.9 ? T("A little quieter than usual.") : vol > 1.15 ? T("A little busier than usual.") : T("About normal trading.");
   const facts = [
-    [T("Market state"), reg ? REGIME()[reg] || reg : "—"],
-    [T("RSI (14)"), n(r.rsi), r.rsi_percentile != null ? T("lower than {p}% of the last year", { p: Math.round(100 - r.rsi_percentile) }) : ""],
-    [T("ADX, trend strength"), n(r.adx), ({ Strong: T("Strong"), Weak: T("Weak"), Moderate: T("Moderate") })[(ctx.trend_strength || {}).label] || ""],
-    [T("Price vs 50-day average"), r.vs_sma_50_pct == null ? "—" : signed(r.vs_sma_50_pct) + "%"],
-    [T("Price vs 200-day average"), r.vs_sma_200_pct == null ? "—" : signed(r.vs_sma_200_pct) + "%"],
-    [T("Volatility (ATR)"), r.atr_pct == null ? "—" : n(r.atr_pct, 1) + "%", r.atr_pct_percentile != null ? T("higher than {p}% of the last year", { p: Math.round(r.atr_pct_percentile) }) : ""],
-    [T("Volume vs usual"), r.volume_ratio == null ? "—" : "×" + n(r.volume_ratio, 2)],
+    [T("RSI (14)"), n(rsi), r.rsi_percentile != null ? T("lower than {p}% of the last year", { p: Math.round(100 - r.rsi_percentile) }) : "", rsiPlain, rsi != null && (rsi >= 70 || rsi <= 30) ? "warn" : ""],
+    [T("ADX, trend strength"), n(adx), ({ Strong: T("Strong"), Weak: T("Weak"), Moderate: T("Moderate") })[(ctx.trend_strength || {}).label] || "", adxPlain, ""],
+    [T("Price vs 50-day average"), v50 == null ? "—" : signed(v50) + "%", "", v50Plain, tone(v50)],
+    [T("Price vs 200-day average"), v200 == null ? "—" : signed(v200) + "%", "", v200Plain, tone(v200)],
+    [T("Volatility (ATR)"), r.atr_pct == null ? "—" : n(r.atr_pct, 1) + "%", atrP != null ? T("higher than {p}% of the last year", { p: Math.round(atrP) }) : "", atrPlain, atrP != null && (atrP >= 80 || atrP <= 20) ? "warn" : ""],
+    [T("Volume vs usual"), vol == null ? "—" : "×" + n(vol, 2), "", volPlain, vol != null && (vol >= 1.5 || vol <= 0.6) ? "warn" : ""],
   ];
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 30 }}>
       <section className="card">
         <h2>{T("Where the readings stand")}</h2>
         <p className="sub">{T("From the last finished daily candle ({day}). Each runs from −100 to +100; the line shows the last four months.", { day: dayMonth(sig.as_of) })}</p>
+        {reg && <div className={"rstate " + regTone}><span className="m">{T("Market state")}</span> <b>{REGIME()[reg] || reg}</b>{regPlain && <span className="m"> · {regPlain}</span>}</div>}
         <div className="rgrid">
           {rows.map(([k, name]) => {
             const c = cl[k] || {};
@@ -87,10 +104,16 @@ export default function Readings({ f, hist }) {
         );
       })}
       <section className="card">
-        <h2>{T("The indicators")}</h2>
-        <p className="sub">{T("The raw figures the readings are built from.")}</p>
+        <h2>{T("Market context: the raw figures")}</h2>
+        <p className="sub">{T("The figures the readings are built from, in their usual units. Green or red shows direction, amber shows something unusual; neither is a signal to buy or sell.")}</p>
         <div className="facts-table">
-          {facts.map(([k, v, s]) => <div key={k}><span className="m">{k}</span><b>{v}</b><span className="m">{s || ""}</span></div>)}
+          {facts.map(([k, v, s, plainText, tn]) => (
+            <div key={k}>
+              <span className="m">{k}</span><b className={tn}>{v}</b>
+              {plainText && <span className="fplain">{plainText}</span>}
+              {s && <span className="m">{s}</span>}
+            </div>
+          ))}
         </div>
       </section>
     </div>
