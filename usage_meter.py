@@ -33,7 +33,9 @@ def summary(top: int = 12) -> str:
     size = sum(r[1] for r in _seen.values())
     rows = sorted(_seen.items(), key=lambda kv: -kv[1][1])[:top]
     parts = ", ".join(f"{k} {v[0]}× {v[1] / 1024:.0f} KB" for k, v in rows)
-    return f"Database use this run: {reqs} requests, {size / 1024 / 1024:.2f} MB back. Largest: {parts}"
+    busiest = ", ".join(f"{k} {v[0]}×" for k, v in sorted(_seen.items(), key=lambda kv: -kv[1][0])[:top])
+    return (f"Database use this run: {reqs} requests, {size / 1024 / 1024:.2f} MB back. Largest: {parts}. "
+            f"Most requests: {busiest}")
 
 
 def install(client) -> None:
