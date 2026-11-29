@@ -423,8 +423,8 @@ def render_digest(notes, results, config, app_url: str, markets=None, prism=None
 
     if prism:
         # Prism scans that said Yes since the last summary (only when there are some: otherwise nothing changes).
-        html_parts.append(section_title(t("Prism scans ({n})", n=len(prism))))
-        plain.append(t("Prism scans ({n})", n=len(prism)))
+        html_parts.append(section_title(t("Radar scans ({n})", n=len(prism))))
+        plain.append(t("Radar scans ({n})", n=len(prism)))
         for note in sorted(prism, key=lambda n: str(n.get("created_at") or "")):
             name = " ".join(str(note.get("asset_name") or "Asset").split())
             text = " ".join(str(note.get("message") or "").split())
@@ -435,7 +435,7 @@ def render_digest(notes, results, config, app_url: str, markets=None, prism=None
             plain.append(f"- {name}: {text}" + (f" ({when})" if when else ""))
         plain.append("")
         if not total:
-            subject = t('MarketNavi daily summary: {len_prism} Prism match{if_len_prism_1_else_es}', len_prism=len(prism), if_len_prism_1_else_es='' if len(prism) == 1 else 'es')
+            subject = t('MarketNavi daily summary: {len_prism} Radar match{if_len_prism_1_else_es}', len_prism=len(prism), if_len_prism_1_else_es='' if len(prism) == 1 else 'es')
 
     if funnels:
         f_html, f_plain = _funnel_section(funnels)
@@ -558,7 +558,7 @@ def send_due_digest(
             or []
         )
     except Exception as exc:
-        print(f"Prism notes skipped in the digest for {tag(user_id)}: {str(exc)[:120]}")
+        print(f"Radar notes skipped in the digest for {tag(user_id)}: {str(exc)[:120]}")
 
     funnels, funnel_notes = [], []
     try:

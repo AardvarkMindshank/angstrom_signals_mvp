@@ -232,7 +232,7 @@ def set_save(db, uid: str, model_raw, source_id, expected, lang: str) -> dict:
     out = save(db, uid, "set", doc, source_id, expected, lang)
     if out.get("ok") and not source_id:
         with i18n.using(lang):
-            out["message"] = i18n.t("Saved as a new Set (version 1).") + (i18n.t(" It now appears in 🔎 Prism.") if screen.get("scannable") else "")
+            out["message"] = i18n.t("Saved as a new Set (version 1).") + (i18n.t(" It now appears in 📡 Radar.") if screen.get("scannable") else "")
     return out
 
 

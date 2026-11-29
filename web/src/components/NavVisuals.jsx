@@ -181,7 +181,7 @@ function SetsOn({ k }) {
     <Shell href={assetHref(k, "sets")} label={T("Open")}>
       <div className="nvhead"><span className="nvname"><b>{(nm && nm.symbol) || k.split("|")[1]}</b> <span className="m">{T("Your Sets on this asset")}</span></span></div>
       {got.err ? <p className="m">{T("Your Sets couldn't be checked just now. Please try again in a minute.")}</p>
-        : !got.sets.length ? <p className="m">{T("You haven't made any Sets yet. Build one in Lattice › Signal Sets.")}</p> : (
+        : !got.sets.length ? <p className="m">{T("You haven't made any Sets yet. Build one in Canvas › Signal Sets.")}</p> : (
           <div className="nvrows">{got.sets.slice(0, 8).map((x) => (
             <div key={x.id} className="nvrow nvset"><span>{x.name}</span><b className={x.answer === "yes" ? "good" : x.answer === "no" ? "bad" : "m"}>{ANSWER[x.answer] || "—"}</b></div>
           ))}</div>

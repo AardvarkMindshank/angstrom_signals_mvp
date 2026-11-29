@@ -30,7 +30,7 @@ they are never added together.
 - **Signals** lists your watchlist (or a funnel's assets) with the readings you choose; click a name to open it.
 - An **asset page** has the chart (Simple, Technical or Pro, with every indicator and the drawing tools), the
   readings, your Sets, the news, derivatives, conditions, your own activity and the community's comments.
-- **Tides** is the macro picture; **Lattice** is your research workspace (Signal Groups, Signal Sets, Prism Scan
+- **Tides** is the macro picture; **Canvas** is your research workspace (Signal Groups, Signal Sets, Radar Scan
   and Funnels); the **Journal** holds your trading day: the Daily log (each day's video, Outlook and Passage Plan,
   your plan points, your trades that day and the evening check-in), the Trade log of your own trades, and a Review.
 - Search (Ctrl K) finds any asset, page or topic. **Social** and the **Navigator** open on the right; pin the panel
@@ -45,7 +45,7 @@ TABS = [  # (key, the classic tab's variable, title, icon)
     ("chart", "tab_chart", mark("📊 Chart & tools"), "chart-column"),
     ("sentiment", "tab_sentiment", mark("📰 Sentiment"), "newspaper"),
     ("tides", "tab_tides", "🌊 Tides", "waves-horizontal"),
-    ("lattice", "tab_lattice", mark("🧩 Lattice & Prism"), "puzzle"),
+    ("lattice", "tab_lattice", mark("⛵ Canvas & Radar"), "sailboat"),
     ("funnels", "tab_funnels", mark("🔻 Funnels"), "funnel"),
     ("alerts", "tab_alerts", mark("🔔 Alerts"), "bell"),
     ("social", "tab_social", mark("💬 Social"), "message-circle"),
@@ -55,9 +55,9 @@ TABS = [  # (key, the classic tab's variable, title, icon)
 # Paragraphs of the classic texts that describe the classic layout, replaced for the new app (topic, block, paragraph):
 # the rest of each block stays the classic app's own words and translations.
 NEW_APP = {
-    ("lattice", 0, 0): mark("""**Lattice** is the research workspace, a page of its own in the bar at the top. Pick a part from its tabs:
-Signal Groups, Signal Sets, Prism Scan, Funnels and Soundings; hover a tab for what it does. Anything it draws on a
-chart (such as Visualize History) shows right there in Lattice. Like the rest of the app, it describes conditions;
+    ("lattice", 0, 0): mark("""**Canvas** is the research workspace, a page of its own in the bar at the top. Pick a part from its tabs:
+Signal Groups, Signal Sets, Radar Scan, Funnels and Soundings; hover a tab for what it does. Anything it draws on a
+chart (such as Visualize History) shows right there in Canvas. Like the rest of the app, it describes conditions;
 nothing in it is a forecast or advice."""),
     ("sentiment", 0, 2): mark("""**Where it shows**
 - **Market sentiment – Crypto / Stocks** (from the Quick Snapshot or Search): the whole market, from headlines plus

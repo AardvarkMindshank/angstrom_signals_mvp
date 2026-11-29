@@ -29,7 +29,7 @@ const Help = lazy(LOAD.Help = () => import("./pages/help/Help.jsx"));
 const Admin = lazy(LOAD.Admin = () => import("./pages/admin/Admin.jsx"));
 
 // The MarketNavi app. Every page has moved across from the classic (Streamlit) app, which is being retired.
-const PAGES = [["snapshot", () => T("Quick Snapshot"), "camera"], ["signals", () => T("Watchlists"), "activity"], ["tides", () => T("Tides"), "waves-horizontal"], ["lattice", () => T("Lattice"), "puzzle"], ["journal", () => T("Journal"), "book-open"]];
+const PAGES = [["snapshot", () => T("Quick Snapshot"), "camera"], ["signals", () => T("Watchlists"), "activity"], ["tides", () => T("Tides"), "waves-horizontal"], ["canvas", () => T("Canvas"), "sailboat"], ["journal", () => T("Journal"), "book-open"]];
 
 // The address after # picks the page: #journal/day, or #asset/<asset key>/<tab>.
 // The Logbook and the Trade Log moved into the Journal (29 Nov 2026): their old addresses (in alerts, emails, guides and
@@ -38,6 +38,10 @@ export function moved(hash) {
   const h = String(hash || "").replace(/^#/, "");
   if (h === "logbook" || h.startsWith("logbook/")) return "journal/day";
   if (h === "tradelog" || h.startsWith("tradelog/")) return "journal/trades" + h.slice("tradelog".length);
+  // Lattice became Canvas and Prism became Radar (29 Nov 2026): old links and bookmarks still land
+  if (h === "lattice" || h.startsWith("lattice/")) return ("canvas" + h.slice("lattice".length)).replace(/^canvas\/prism(?=\/|$)/, "canvas/radar");
+  if (h === "canvas/prism" || h.startsWith("canvas/prism/")) return "canvas/radar" + h.slice("canvas/prism".length);
+  if (h === "settings/lattice") return "settings/canvas";
   return null;
 }
 function readRoute() {
@@ -159,7 +163,7 @@ export default function App() {
         {page === "asset" && account && <Asset key={route[1]} assetKey={route[1]} tab={route[2]} account={account} />}
         {page === "search" && account && <SearchPage key={route[1]} q={route[1] || ""} />}
         {page === "settings" && account && <Settings account={account} section={route[1]} />}
-        {page === "lattice" && account && <Lattice section={route[1]} start={route[2]} />}
+        {page === "canvas" && account && <Lattice section={route[1]} start={route[2]} />}
         {page === "help" && account && <Help topic={route[1]} account={account} />}
         {page === "admin" && account && (account.admin ? <Admin section={route[1]} account={account} /> : <Snapshot account={account} />)}
         </Suspense>

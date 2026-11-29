@@ -234,7 +234,7 @@ def to_document(model: dict, choices: dict) -> dict:
     doc = {"schema": "angstrom.set/1", "name": (model.get("name") or "").strip() or "Untitled Set",
            "purpose": (model.get("purpose") or "").strip(), "lineage_version": LINEAGE, "score": None,
            "groups": groups, "standalone": standalone, "market_context": [],
-           "notes": "Built in the Lattice editor."}
+           "notes": "Built in the Canvas editor."}
     lines = []
 
     def joined(part):
@@ -340,7 +340,7 @@ def checks(model: dict, choices: dict) -> dict:
                                 "outside the Group score scale, −100 to +100")
             blocks.append(le._plain(text, names))
         if not model.get("lines"):
-            warns.append(t("This Set has no decision yet, so Prism cannot scan it. Add at least one line."))
+            warns.append(t("This Set has no decision yet, so Radar cannot scan it. Add at least one line."))
         warns += _shared(model, choices)
     fixed = [x for x in (model.get("groups") or []) + (model.get("standalone") or []) if x.get("subject")]
     if fixed:

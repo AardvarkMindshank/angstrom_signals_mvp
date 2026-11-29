@@ -13,7 +13,7 @@ const STEPS = () => [
   ["watchlist", "star", T("Add a few assets you follow"), T("Search (Ctrl K) or Settings › Markets & watchlists. This ticks itself once you have 3 or more."), "#settings/markets"],
   ["reading", "trending-up", T("Open an asset and its readings"), T("Click a name in Signals: its page shows the chart, the readings and the news. Hover any reading for what it means."), "#signals/crypto"],
   ["alerts", "bell", T("Choose how alerts reach you"), T("Settings › Alerts & email: instant emails, a daily summary, or both."), "#settings/alerts"],
-  ["prism", "scan-search", T("Try a Prism scan"), T("Lattice › Prism Scan: tap + on an example Set, then ▶. This ticks itself once you have a scan."), "#lattice/prism"],
+  ["prism", "radar", T("Try a Radar scan"), T("Canvas › Radar Scan: tap + on an example Set, then ▶. This ticks itself once you have a scan."), "#canvas/radar"],
 ];
 const AUTO = ["watchlist", "prism"];
 

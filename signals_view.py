@@ -197,7 +197,7 @@ def group_tag(cluster: dict) -> str:
         return ""
     have, total = (cluster.get("coverage") or [0, 0])[:2]
     icon = "🧩" if group.get("completeness") == "Complete" else "🧩◐"
-    hint = (t('Worked out by the starter {group_get_name} Group, which you can copy and change in Lattice. Data: {group_get_completeness_l}, {have} of {total} parts available.', group_get_name=group.get('name'), group_get_completeness_l=group.get('completeness', '').lower(), have=have, total=total))
+    hint = (t('Worked out by the starter {group_get_name} Group, which you can copy and change in Canvas. Data: {group_get_completeness_l}, {have} of {total} parts available.', group_get_name=group.get('name'), group_get_completeness_l=group.get('completeness', '').lower(), have=have, total=total))
     return f"<span title='{_esc(hint)}' style='cursor:help;font-size:0.85rem;'>{icon}</span>"
 
 
@@ -302,7 +302,7 @@ Readings change smoothly, so one price tick never flips a reading. Missing data 
 volume) shows as missing, never as neutral. Readings use the last **finished** daily bar.
 
 🧩 Each reading is worked out by a **starter Group** of the same name (Trend, Stretch, Flow). Open
-**Lattice → Signal Groups** to see how it is built, or copy it and make your own; a half-filled 🧩◐ means
+**Canvas → Signal Groups** to see how it is built, or copy it and make your own; a half-filled 🧩◐ means
 some parts had no data.
 
 **Context, never directional:** 🌊 typical daily range (ATR%) and how it compares with the asset's own past

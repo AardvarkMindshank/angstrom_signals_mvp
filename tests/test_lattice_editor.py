@@ -201,7 +201,7 @@ def test_set_decisions_with_any_boxes_not_and_scores_round_trip():
 
 def test_set_checks():
     model, choices = _set_model([])
-    assert "no decision yet, so Prism cannot scan it" in " ".join(ls.checks(model, choices)["warnings"])
+    assert "no decision yet, so Radar cannot scan it" in " ".join(ls.checks(model, choices)["warnings"])
     bad, choices = _set_model([{"target": "score", "group": "flow", "op": "gte", "value": "130"}])
     assert "outside the Group score scale, −100 to +100" in " ".join(ls.checks(bad, choices)["blocks"])
     nan, choices = _set_model([{"target": "score", "group": "flow", "op": "gte", "value": "lots"}])

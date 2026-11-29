@@ -91,7 +91,7 @@ export default function Alerts() {
           </>}
         </div>
       </div>
-      <p className="sub">{T("Alerts arrive here when a watchlist asset crosses one of your alert lines, a market's sentiment crosses its line, a Prism scan finds a match, a funnel has new Candidates, or a study you started finishes. Choose them in")} <a className="linkish" href="#settings/alerts"><Icon n="settings" size={15} /> {T("Settings")}</a>.</p>
+      <p className="sub">{T("Alerts arrive here when a watchlist asset crosses one of your alert lines, a market's sentiment crosses its line, a Radar scan finds a match, a funnel has new Candidates, or a study you started finishes. Choose them in")} <a className="linkish" href="#settings/alerts"><Icon n="settings" size={15} /> {T("Settings")}</a>.</p>
       {rows === null ? <div className="empty" style={{ height: 200 }}>{T("Loading…")}</div> : !shown.length ? <p className="sub">{T("No alerts yet.")}</p> : (
         <ol className="alist">
           {shown.map((n) => {

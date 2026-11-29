@@ -445,7 +445,7 @@ export default function(component) {
       ".ang-table tbody tr{border-bottom:1px solid var(--ang-line);}",
       ".ang-table tr.ang-row-on{background:var(--ang-select);color:var(--ang-select-text);}",
       ".ang-table [data-sec-folded]{display:none;}",
-      // Lattice open: a tab switch redraws it and for a moment it is nearly empty. It sits mid-page now
+      // Canvas open: a tab switch redraws it and for a moment it is nearly empty. It sits mid-page now
       // (under the chart), so a modest floor is enough to keep the page from jumping; a full screen left a gap.
       ".st-key-sec_lattice_panel [data-testid='stExpanderDetails']{min-height:60vh;}",
       // A pinned right-hand panel (✨ AI Navigator, or social and chat) docks: the page makes room for it and follows
@@ -1197,7 +1197,7 @@ export default function(component) {
   window.addEventListener("pageshow", wake);
   window.addEventListener("online", wake);
   window.addEventListener("focus", check);
-  // After an update, a click inside a part that redraws on its own (Lattice tabs, for example) is ignored
+  // After an update, a click inside a part that redraws on its own (Canvas tabs, for example) is ignored
   // by the new server until the page reloads. So any click also checks (at most every 3 seconds): an update found
   // then reloads the page at once, instead of leaving the click to do nothing.
   let lastCheck = 0;
@@ -3644,7 +3644,7 @@ export default function(component) {
   let watching = null;
   let observer = null;
   const pair = () => {
-    // The two wide columns sit under the full-width chart and Lattice: the left one holds the sentiment sections.
+    // The two wide columns sit under the full-width chart and Canvas: the left one holds the sentiment sections.
     const mark = document.getElementById("market-mood-crypto") || document.getElementById("market-mood-stock")
       || document.getElementById("market-sentiment");
     if (!mark) return null;
@@ -5518,7 +5518,7 @@ export default function(component) {
     // every load and every pick), and the main page follows pop-outs only, not another main tab.
     const own = msg.from && msg.from === window.__angstromTabId;
     if (msg.type === "asset" && msg.kind && msg.id && !own && (!quiet || msg.popout)) pick(String(msg.kind), String(msg.id), 0);
-    // Visualize History in a Lattice pop-out: open the asset here, on the main window's chart, with the Set's bands.
+    // Visualize History in a Canvas pop-out: open the asset here, on the main window's chart, with the Set's bands.
     if (msg.type === "chart_jump" && msg.jump && msg.token && quiet) {
       const send = (tries) => {
         if (window.__angstromPickAsset) {
@@ -7871,7 +7871,7 @@ def _paint_lattice_header() -> None:
     scans, yes = found
     _header_box("lattice", f"🔎 {yes} match{'es' if yes != 1 else ''}",
                 "#166534" if yes else "#475569", "#dcfce7" if yes else "#e2e8f0",
-                t('Assets your {scans} Prism scan{s_if_scans_1_else} answer Yes for at their latest run', scans=scans, s_if_scans_1_else='s' if scans != 1 else ''))
+                t('Assets your {scans} Radar scan{s_if_scans_1_else} answer Yes for at their latest run', scans=scans, s_if_scans_1_else='s' if scans != 1 else ''))
 
 
 def _paint_matrix_header(matrix: dict) -> None:
@@ -7996,7 +7996,7 @@ def notifications_panel() -> None:
         with tracked_expander(t("Alert Feed"), "alert_feed"):
             if not notifications_list:
                 st.caption(t("No alerts yet. They arrive here when a watchlist asset crosses one of your alert lines, "
-                           "a market's sentiment crosses its line, a Prism scan finds a match, a funnel has new "
+                           "a market's sentiment crosses its line, a Radar scan finds a match, a funnel has new "
                            "Candidates, or a study you started finishes."))
             else:
                 def _is_alert(note) -> bool:
@@ -8340,7 +8340,7 @@ def notifications_panel() -> None:
                 value=bool(((st.session_state.get("cloud_prefs") or {}).get("settings") or {}).get("funnel_alerts", True)),
                 key="alert_funnel_cb",
                 help=(t("A note when assets newly become Candidates in one of your funnels (one note per hourly run). "
-                      "Off stops them for every funnel; on, each funnel's own setting in Lattice → Funnels decides.")),
+                      "Off stops them for every funnel; on, each funnel's own setting in Canvas → Funnels decides.")),
             )
             try:
                 save_account_settings({"funnel_alerts": bool(funnel_on)})        # writes only when it changed
@@ -8629,7 +8629,7 @@ def _render_help_guides() -> None:
         tab_layout,
     ) = st.tabs([t(x) for x in (
         i18n.mark("🚀 Start here"), i18n.mark("📈 Signals"), i18n.mark("📊 Chart & tools"), i18n.mark("📰 Sentiment"),
-        "🌊 Tides", i18n.mark("🧩 Lattice & Prism"), "🔻 Funnels", i18n.mark("🔔 Alerts"), i18n.mark("💬 Social"),
+        "🌊 Tides", i18n.mark("⛵ Canvas & Radar"), "🔻 Funnels", i18n.mark("🔔 Alerts"), i18n.mark("💬 Social"),
         i18n.mark("🧭 Layout & settings"),
     )])
 
@@ -8662,9 +8662,9 @@ because they measure different things and are never added together.
    Max pain, Leverage & liquidations and Signal matrix, all for that asset.
 4. **Notifications**, in the sidebar, holds your alerts and their settings.
 5. The arrow on the right edge opens **Social signals and chat**.
-6. **🧩 Lattice** (preview), right under the chart, is your research workspace: build your own readings
-   and rules from the same signals, scan your watchlist with them in **Prism**, now or on a schedule with alerts,
-   and study what followed a Set's Yes in the past. See the 🧩 Lattice & Prism tab.
+6. **⛵ Canvas** (preview), right under the chart, is your research workspace: build your own readings
+   and rules from the same signals, scan your watchlist with them in **Radar**, now or on a schedule with alerts,
+   and study what followed a Set's Yes in the past. See the ⛵ Canvas & Radar tab.
 7. **✨ AI**, the handle on the right edge just under the social arrow, slides out the AI Navigator on every page:
    ask where things are, how to use them or what a reading means, or get step-by-step help building and testing
    an idea. Paste a screenshot (Ctrl+V), drop one on the panel or tap 🖼 to add one, and ask what you're looking at.
@@ -8771,12 +8771,12 @@ The icon row adds more:
   down), 🩸 blood diamond (both together) and ⚠️ yellow cross (the wave turned down while already oversold: a warning
   of a sharp flush). On the 📡 Sonar strip, a soft halo marks **snake eyes**: two dots of one colour close
   together (the wave turned, dipped and turned again). Point at a candle to see what its symbols mean, and choose which ones show. The same markers are
-  signals in Lattice, so a Set can ask for one "in the last N candles".
+  signals in Canvas, so a Set can ask for one "in the last N candles".
 - 📐 **Chart shapes** outline classic shapes found by code: head and shoulders and double tops (red, possible turn
   down), their mirrors, the inverse head and shoulders and double bottoms (green, possible turn up). A dashed outline
   with "?" is still forming; a solid one closed through its neckline (the dashed line), with a short dotted line at
   the usual first target; grey ones failed. Gold ★ marks a golden cross (the 50 average crossing above the 200),
-  a slate ★ a death cross. Point at a shape to read about it. The same shapes and crosses are signals in Lattice
+  a slate ★ a death cross. Point at a shape to read about it. The same shapes and crosses are signals in Canvas
   ("an inverse head and shoulders confirmed in the last 3 candles", "a golden cross in the last 10").
 - 📡 **Sonar** (a strip between the price chart and volume) reads what is moving under the price, using the
   published open-source formulas: the light-blue and blue **waves** (WaveTrend momentum), the yellow **VWAP** area
@@ -8798,7 +8798,7 @@ The icon row adds more:
   On by default; untick it to hide them. Your choice is saved.
 
 - **Show a Set on the chart** colours the background on every past day the Set said Yes (green) or couldn't
-  tell (amber), across the whole history. 🕰️ Visualize History in Prism opens the same view.
+  tell (amber), across the whole history. 🕰️ Visualize History in Radar opens the same view.
 
 Your choices are saved on your account.
 """))
@@ -8852,13 +8852,13 @@ it for height. Pinch zoom on an iPad is unreliable with Plotly, which is why the
 **🔍 Why these readings** has one folded block for each column in the tables. A Group block shows every part
 with its own reading in plain words and its share of the score; a Set block shows each line with ✓ or ✕ and
 the reason for its answer, with the three status marks (answer, data ●◐○, and its study: 🔬 ⚖️ 〰️ 🧭). The :material/hub:
-**Open in Lattice** button in a block shows how it is built (a provided Set opens in Prism, where it is run).
+**Open in Canvas** button in a block shows how it is built (a provided Set opens in Radar, where it is run).
 Columns that read 4-hour or hourly candles show their latest answer and when it was worked out.
 
 **🎯 Max pain** (stocks, Bitcoin, Ethereum): the options strike where open contracts would be worth the
 least at expiry. It opens on the next expiry after today; one with almost no open contracts says so.
 It is not a price target.
-A **Max pain** signal (Lattice, under Positioning) lets a Set use it: how far price is from max pain (%),
+A **Max pain** signal (Canvas, under Positioning) lets a Set use it: how far price is from max pain (%),
 above / below / at, days to expiry, expiry week, monthly expiry and the put/call ratio. Its history is our
 own snapshots (Bitcoin and Ethereum every 4 hours; watched and funnel equities once per trading day), so it
 answers Unknown before November 2026 and for coins other than Bitcoin and Ethereum.
@@ -8949,7 +8949,7 @@ It describes conditions; it does not time trades and it never says buy or sell.
 
     with tab_lattice:
         st.markdown(t("""
-**Lattice** (preview) is the research workspace right under the chart. Open it and pick a part from
+**Canvas** (preview) is the research workspace right under the chart. Open it and pick a part from
 the bar at the top; hover the bar for what each part does. ↗ opens it in its own window, and anything it opens on
 a chart (such as Visualize History) shows on the main window's chart. The ✨ AI handle on the right edge opens the Navigator.
 Drag the dividers between the library, the editor and the checks to give each more room. Like the rest of the app, it describes
@@ -8962,12 +8962,12 @@ starter keep working, and built-in alerts that are on keep running.
 
 - **Icons** beside every Group and Set say what it looks at, worked out from its ingredients: 📈 trend,
   🎯 momentum or stretch, 🔊 volume, 🧱 support, resistance or structure, 🌊 volatility or regime, 🔭 another asset
-  or the wider market, 💬 news sentiment, 🏦 positioning or fund flows. In Prism, tap an icon above the list to show
+  or the wider market, 💬 news sentiment, 🏦 positioning or fund flows. In Radar, tap an icon above the list to show
   only the Sets that use it; tap it again to show all.
 - Each provided item has a one-line description and **more…**: what it measures, why traders watch it, and what
   it doesn't prove, and its study mark: **🔬** not yet studied (it describes conditions only), or the study's
   verdict (⚖️ 〰️ 🧭).
-- **🔍 Look inside** on a provided Set (in Prism, on its chip or on a scan) shows the Groups and signals it is made
+- **🔍 Look inside** on a provided Set (in Radar, on its chip or on a scan) shows the Groups and signals it is made
   of, in plain words. **Open in Signal Sets** opens it there as your own copy, to change and save; the provided
   one stays as it is.
 - **📡 Sonar oscillators** (signals you can use in Groups and Sets): **WaveTrend** (the momentum
@@ -8977,7 +8977,7 @@ starter keep working, and built-in alerts that are on keep running.
 - The provided Sets include *Pullback in an uptrend*, *Rally in a downtrend*, *Trend alignment* (daily and
   weekly), *Breakout with volume*, *Volatility squeeze*, *Oversold in a range*, *Near support in a range*,
   *Bitcoin trend filter* and *Overextended*. Any of them can also be a column in the tables.
-- **🔻 Funnels** (the part after Prism Scan): build and change funnels that narrow a market down in stages, from
+- **🔻 Funnels** (the part after Radar Scan): build and change funnels that narrow a market down in stages, from
   the longest timeframe to the hour. See the **🔻 Funnels** tab of this guide.
 """))
         _training.link(st, "01-angstrom-lattice-at-a-glance", key="tv_lat_01")
@@ -9014,7 +9014,7 @@ hold, for example *Trend is Bullish* and *RSI is below 70*.
   within** N closes (lines that hold now), and an optional **3 · Cancel if** (a reading after First that cancels
   it). The Set says Yes when Then holds today and First held within the last N closes. At most 2 THEN boxes; First
   and Then on the same close don't count (use ordinary lines for "both at once").
-- A Set needs a decision before Prism can scan it. Saving, versions, ✏️ Rename and 🗑 Delete work as for Groups.
+- A Set needs a decision before Radar can scan it. Saving, versions, ✏️ Rename and 🗑 Delete work as for Groups.
 - **🔬 What followed:** press **Study this Set** to see what happened after it turned Yes in the past (Sep 2014 to
   Oct 2024, on every studied coin and equity), against comparable ordinary days. The verdict is one of *Too few to
   judge*, *No clear difference*, *Some difference, not established* or *Consistent difference*. Under it: coins and
@@ -9024,7 +9024,7 @@ hold, for example *Trend is Bullish* and *RSI is below 70*.
 """))
         _training.link(st, "04-signal-sets", key="tv_lat_04")
         st.markdown(t("""
-**🔎 Prism Scan: scan your watchlist.** Your saved scans, each a Set plus its assets, schedule and alerts.
+**📡 Radar Scan: scan your watchlist.** Your saved scans, each a Set plus its assets, schedule and alerts.
 - **Start a scan:** drag a saved Set onto the board, or tap **+**. It starts on your whole watchlist and runs
   only when you press ▶. **🔍 Look inside** shows the Set a scan uses; **⧉ Duplicate** copies the scan (same
   Set) for other assets, a schedule or alerts.
@@ -9104,7 +9104,7 @@ tested what usually followed these answers.
   momentum has turned back. Funnels made before 11 Nov used the Stochastic for this; ⚙️ Funnels → *Update to the
   latest ready-made version* switches yours over. The **1-hour entry** is a pullback setup:
   the candle came back to the EMA 20 and closed on the trend's side (or crossed back), momentum agrees, and volume
-  is at least 0.7 times usual. Each stage's Set is a provided Set you can open in Lattice or Prism.
+  is at least 0.7 times usual. Each stage's Set is a provided Set you can open in Canvas or Radar.
 - Your copy is labelled *Your copy of a provided funnel* until you change it, then *Customised*; one built from
   your own Sets is *My funnel*. Changed funnels are not reviewed or tested by MarketNavi.
 
@@ -9123,7 +9123,7 @@ tested what usually followed these answers.
   green bands. Tap a row to put it on top, then **Open on the main price chart**. 3Y, 10Y and All open one after
   another as the older years are worked out.
 
-**Changing a funnel: Lattice → 🔻 Funnels**
+**Changing a funnel: Canvas → 🔻 Funnels**
 - The picker lists your funnels, then the provided ones (marked *provided*, read-only).
 - For yours: the **name**, **direction**, the **leave rule** (two No closes in a row, or the first No) and
   **alerts**. Pause and resume a funnel from its row on the Dynamic funnel page.
@@ -9198,12 +9198,12 @@ that checks the same Set, so funnels stay quick as more people use them.
   Candidates now (largest first), how many are Flagged, and the stage counts. It's sent on days a funnel has
   Candidates.
 
-- 🔎 **Prism scan alerts** are set on each scan in **Lattice → Prism Scan**: instant, in the daily
-  summary (its own *Prism scans* section), in the app only, or off. See the 🧩 Lattice & Prism tab.
+- 📡 **Radar scan alerts** are set on each scan in **Canvas → Radar Scan**: instant, in the daily
+  summary (its own *Radar scans* section), in the app only, or off. See the ⛵ Canvas & Radar tab.
 
 - 🔻 **Funnel alerts**: a note when assets newly become Candidates in one of your funnels (one per hourly run;
   a new or changed funnel starts quietly). Off stops them for every funnel; on, each funnel's own *Alert me on new
-  Candidates* in Lattice → Funnels decides. Click a note to see its Candidates in the table.
+  Candidates* in Canvas → Funnels decides. Click a note to see its Candidates in the table.
 
 - 🔬 **Study finished**: when a *What followed* study you started is ready (or couldn't finish), a note arrives
   here. Click it to open that Set in Signal Sets, with the study.
@@ -9212,14 +9212,14 @@ that checks the same Set, so funnels stay quick as more people use them.
 back (for example back to +30 after a +50 alert) and then crosses again. This applies to every alert.
 
 **The Alert Feed**
-- It collects every kind of alert: your watchlist's Trend, Stretch and Flow lines, market sentiment, Prism scan
+- It collects every kind of alert: your watchlist's Trend, Stretch and Flow lines, market sentiment, Radar scan
   matches, 🔻 funnel Candidates and 🔬 finished studies.
 - Unread alerts sit at the top. Click one to open it: an asset opens on the chart, a market alert opens
   that market's sentiment, a funnel note shows its Candidates in the table, a study note opens its Set. Clicking marks it read.
 - ✅ marks all as read · 🧹 clears read alerts · 🗑️ clears all. Group invites stay until you answer them.
 
-**Built-in Prism scans.** The Trend, Stretch and Flow alerts are six built-in scans in 🧩 Lattice →
-Prism Scan (*Trend turns up*, *Trend turns down*, and so on), listed under 🔔 Built-in alerts there. They work like
+**Built-in Radar scans.** The Trend, Stretch and Flow alerts are six built-in scans in ⛵ Canvas →
+Radar Scan (*Trend turns up*, *Trend turns down*, and so on), listed under 🔔 Built-in alerts there. They work like
 your own scans, on the same readings as the dashboard, and don't count towards your 5 scheduled scans.
 
 **Always on.** Alerts are checked in the background, whether or not this page is open. Emails go only
@@ -9255,7 +9255,7 @@ by the page title. Each section's ↗ opens it in its own window, which follows 
 guides** has one too: open it beside the app and read while you work.
 
 **Layout.** ▢ stacks everything in one column; the wide layout puts the tables on top, then the chart and
-🧩 Lattice across the full width, then market sentiment on the left and the chart's tools on the right.
+⛵ Canvas across the full width, then market sentiment on the left and the chart's tools on the right.
 Drag the line between the columns to resize.
 
 **Windows of their own.** 🎬 Training videos open in a small window beside the app, so they never cover what you're
@@ -9275,11 +9275,11 @@ phone they open as tabs. The ✨ AI Navigator slides out from the right edge ins
 it instead of doing it. Without it, on a phone or tablet, a tap on an icon or reading shows what it means, and a
 long press explains a button without pressing it.
 
-**Lattice** works on a phone too: tap **+** where a computer would drag. Changes inside it redraw
+**Canvas** works on a phone too: tap **+** where a computer would drag. Changes inside it redraw
 only that section.
 
 **Saved on your account**: layout, open sections, chart choices, alert settings, the social
-panel, the asset on the chart, and your Groups, Sets and Prism Scans. They come back on any device.
+panel, the asset on the chart, and your Groups, Sets and Radar Scans. They come back on any device.
 
 **Keep me signed in** (at login) remembers you on this device for 30 days. Logging out forgets it.
 
@@ -10157,7 +10157,7 @@ with tracked_expander("⚙️ " + t("Settings"), "settings_panel", sidebar=True)
         ),
     )
     st.divider()
-    st.markdown(t("**Lattice**"))
+    st.markdown(t("**Canvas**"))
     if "show_provided" not in st.session_state:
         st.session_state.show_provided = settings.get("show_provided", True) is not False
     show_provided = st.toggle(
@@ -10166,7 +10166,7 @@ with tracked_expander("⚙️ " + t("Settings"), "settings_panel", sidebar=True)
         persist_state="session",
         help=(
             t("What MarketNavi provides (the starter Groups, the example Sets and the built-in alerts) sits in a "
-            "folded \"Provided by MarketNavi\" section at the top of Signal Groups, Signal Sets and Prism "
+            "folded \"Provided by MarketNavi\" section at the top of Signal Groups, Signal Sets and Radar "
             "Scan. Switch off to hide those sections and keep only your own. Hiding never "
             "changes anything: your Groups and Sets built from a starter keep working, and built-in alerts that are "
             "on keep running.")
@@ -10862,7 +10862,7 @@ def _show_members() -> None:
                 "visits": cc.NumberColumn(_en("🔁 Visits"), help=_en("A new visit after 30 minutes away")),
                 "days": cc.NumberColumn(_en("Days used"), help=_en("Days with any use")),
                 "sets": cc.NumberColumn(_en("Sets")),
-                "scans": cc.NumberColumn(_en("Scans"), help=_en("Prism scans saved")),
+                "scans": cc.NumberColumn(_en("Scans"), help=_en("Radar scans saved")),
                 "funnels": cc.NumberColumn(_en("Funnels")),
                 "points": cc.NumberColumn(_en("🏅 Social points"), help=_en("Posts, replies and invites")),
                 "chat": cc.NumberColumn(_en("💬 Chat"), help=_en("Chat messages")),
@@ -12281,8 +12281,8 @@ def _render_why_panel(asset_type: str, asset_key: str, result: dict, column_spec
             item = why_panel.background_item(spec, (intraday or {}).get((column_answers.def_hash(spec["doc"]), akey)))
         with st.expander(item["title"], expanded=item["key"] == focus, key=f"why_{item['key']}_{token}"):
             st.html(why_panel.block_html(item))
-            if st.button(t("Open in Lattice"), icon=":material/hub:", type="tertiary", key=f"why_open_{item['key']}",
-                         help=t('See or change how {item_name} is built, in Lattice', item_name=item['name'])):
+            if st.button(t("Open in Canvas"), icon=":material/hub:", type="tertiary", key=f"why_open_{item['key']}",
+                         help=t('See or change how {item_name} is built, in Canvas', item_name=item['name'])):
                 _open_in_lattice(item["lattice"])
                 st.rerun()
 
@@ -13557,7 +13557,7 @@ def _funnel_controls(dyn, market: str = "crypto") -> None:
     stages_words = (t("Daily trend, daily WaveTrend turn, 12-hour and 4-hour") if market == "crypto"
                     else t("Weekly, daily and 4-hour"))
     if not dyn["funnels"]:
-        st.caption(t('🔻 A funnel narrows {words_pool} down in stages, to the 1-hour, and keeps the list up to date by itself. Make your own copy of a provided one (you can change it later in Lattice → Funnels):', words_pool=words['pool']))
+        st.caption(t('🔻 A funnel narrows {words_pool} down in stages, to the 1-hour, and keeps the list up to date by itself. Make your own copy of a provided one (you can change it later in Canvas → Funnels):', words_pool=words['pool']))
         a, b = st.columns(2)
         for col, direction in ((a, "long"), (b, "short")):
             tpl = ft.trend_funnel(direction, market)
@@ -16603,7 +16603,7 @@ def show_max_pain(kind: str, asset_id: str, label: str, chart_price: float | Non
             t("This is where open contracts would be worth the least at expiry. "
             "It is not a price target, and it is not part of the technical readings. "
             "Open interest is contracts for stocks, and coin amount for Bitcoin and Ethereum. "
-            "Sets can read it through the Max pain signal in Lattice (Positioning).")
+            "Sets can read it through the Max pain signal in Canvas (Positioning).")
         )
 
 
@@ -17403,7 +17403,7 @@ def _tradelog_section() -> None:
 def _lattice_section() -> None:
     """Lattice (preview), for every signed-in account, full width under the Interactive Chart."""
     st.markdown("<div id='angstrom-lattice' style='scroll-margin-top:4.5rem;'></div>", unsafe_allow_html=True)
-    with tracked_expander(":material/hub: Lattice", "lattice_panel"):
+    with tracked_expander(":material/hub: Canvas", "lattice_panel"):
         _paint_lattice_header()
         _render_lattice()
 
@@ -17471,7 +17471,7 @@ if _POPOUT_VIEW == "lattice_panel":
             "pick": _jump["pick"], "band": list(_jump["band"]),
             "view": list(_jump["view"]) if _jump.get("view") else None}})
         st.toast(t("Opened on the main window's price chart."), icon=":material/candlestick_chart:")
-    with st.expander(":material/hub: Lattice", expanded=True, key="pop_lattice_panel"):
+    with st.expander(":material/hub: Canvas", expanded=True, key="pop_lattice_panel"):
         _render_lattice()
     st.stop()
 

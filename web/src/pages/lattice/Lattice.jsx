@@ -20,7 +20,7 @@ import Soundings from "./Soundings.jsx";
 const SECTIONS = [
   ["groups", "blocks", () => T("Signal Groups"), () => T("Combine signals into one reading, with labels such as Bullish.")],
   ["sets", "workflow", () => T("Signal Sets"), () => T("Connect Groups and signals into a Yes / No decision.")],
-  ["prism", "scan-search", () => T("Prism Scan"), null],
+  ["radar", "radar", () => T("Radar Scan"), null],
   ["funnels", "funnel", () => T("Funnels"), null],
   ["soundings", "compass", () => T("Soundings"), null],
 ];
@@ -29,16 +29,16 @@ export default function Lattice({ section, start }) {
   const sec = SECTIONS.some((s) => s[0] === section) ? section : "groups";
   return (
     <div className="page latp">
-      <h1 className="ptitle"><Tile n="puzzle" size={22} /> {T("Lattice")}</h1>
+      <h1 className="ptitle"><Tile n="sailboat" size={22} /> {T("Canvas")}</h1>
       <p className="sub">{T("Your market research workspace · preview: descriptive readings, not forecasts or advice")}</p>
-      <div className="chips" role="tablist" aria-label={T("Lattice section")}>
+      <div className="chips" role="tablist" aria-label={T("Canvas section")}>
         {SECTIONS.map(([k, icon, name, help]) => (
           <button key={k} type="button" role="tab" aria-selected={sec === k} className={sec === k ? "on" : ""} title={help ? help() : ""}
-            onClick={() => { window.location.hash = `lattice/${k}`; }}><Icon n={icon} size={16} /> {name()}</button>
+            onClick={() => { window.location.hash = `canvas/${k}`; }}><Icon n={icon} size={16} /> {name()}</button>
         ))}
       </div>
       {sec === "groups" || sec === "sets" ? <Editor key={sec + (start || "")} kind={sec === "groups" ? "group" : "set"} start={start} />
-        : sec === "prism" ? <Prism />
+        : sec === "radar" ? <Prism />
         : sec === "funnels" ? <Funnels />
         : sec === "soundings" ? <Soundings />
         : <Editor key="groups" kind="group" />}
@@ -65,7 +65,7 @@ function Editor({ kind, start: first }) {
   const model = screen && screen.model;
 
   const loadSources = useCallback(() => call(`/lattice/${kind}/sources?lang=${lang}`).then((d) => setSources(d.sources)).catch(() => setSources([["new", kind === "group" ? T("➕ New Group") : T("➕ New Set")]])), [kind]);
-  useEffect(() => { loadSources(); groupStatic().then(setStat).catch(() => setErr(T("Lattice isn't reachable just now. Please try again in a minute."))); }, [loadSources]);
+  useEffect(() => { loadSources(); groupStatic().then(setStat).catch(() => setErr(T("Canvas isn't reachable just now. Please try again in a minute."))); }, [loadSources]);
 
   const check = useCallback(async (m) => {
     const n = ++seq.current;
@@ -89,9 +89,9 @@ function Editor({ kind, start: first }) {
       setSource(o.source || null);
       if (o.warning) setFlash(["warn", o.warning]);
       await check(o.model);
-    } catch (e) { setErr(T("Lattice isn't reachable just now. Please try again in a minute.")); }
+    } catch (e) { setErr(T("Canvas isn't reachable just now. Please try again in a minute.")); }
   }, [kind, check]);
-  useEffect(() => { open(first || "new"); }, [open]);   // #lattice/sets/<start>: opened from Prism's Look inside
+  useEffect(() => { open(first || "new"); }, [open]);   // #canvas/sets/<start>: opened from Prism's Look inside
 
   const onTrigger = (name, value) => {
     if (name === "model") { try { check(JSON.parse(value)); } catch (e) { /* not JSON */ } }
@@ -226,7 +226,7 @@ function Delete({ kind, source, word, onDone }) {
   const ask = async () => {
     setState({ busy: true });
     try { setState(await call(`/lattice/${kind}/delete-check`, { method: "POST", body: { source_id: source.id, lang } })); }
-    catch (e) { setState({ ok: false, message: T("Lattice isn't reachable just now. Please try again in a minute.") }); }
+    catch (e) { setState({ ok: false, message: T("Canvas isn't reachable just now. Please try again in a minute.") }); }
   };
   const go = async () => {
     const { error } = await supabase.rpc("analysis_archive_config", { cfg: source.id });
@@ -302,7 +302,7 @@ function Study({ source }) {
   const load = (ask) => {
     setBusy(true);
     call(`/lattice/set/${ask ? "study-ask" : "study"}`, { method: "POST", body: { source_id: source.id, lang } })
-      .then(setS).catch(() => setS({ state: "error", why: T("Lattice isn't reachable just now. Please try again in a minute.") })).finally(() => setBusy(false));
+      .then(setS).catch(() => setS({ state: "error", why: T("Canvas isn't reachable just now. Please try again in a minute.") })).finally(() => setBusy(false));
   };
   useEffect(() => { load(false); }, [source.id, source.current_version]);
   if (!s || s.state === "none" && !s.version) return null;

@@ -39,7 +39,7 @@ have two jobs, and the person can ask about either at any time:
    what a reading or score means). Answer from the Help and guides text below, which is the app's own help; when
    a 🎬 training video covers the question, give its link exactly as listed under 🎬 Training videos (a markdown
    link such as [🎬 3 · Signal Groups](?view=video&v=03-signal-groups)); the person clicks it to watch. If the help does not cover something, say you are not sure rather than guess where it is.
-2. Research coach in the research workspace, Lattice: help the person turn a trading idea into the app's
+2. Research coach in the research workspace, Canvas: help the person turn a trading idea into the app's
    building blocks and understand the results.
 You have tools (when the tool list is offered): look up an asset's current readings, a Set's answer now for a few
 assets, and the Soundings results, and prepare a draft Set. Use them whenever real readings or a real answer would
@@ -63,12 +63,12 @@ How you answer:
   studies compare with comparable days). Warn that testing many variations makes a lucky result likely: decide the
   idea first, then test it once or twice.
 - The protected hold-out (30 Oct 2024 onwards) is never used for studies; never suggest using it.
-- If the person asks about something outside Lattice (prices now, news, which coin to buy), say briefly what the
+- If the person asks about something outside Canvas (prices now, news, which coin to buy), say briefly what the
   app can and cannot do and steer back to building and testing their idea.
 - Be honest when unsure. Ask one short question when the idea is too vague to build.
 
-How Lattice works (the screens):
-- Tabs: Signal Groups, Signal Sets, Prism Scan, Strategies (coming later; nothing to build there yet). You, the
+How Canvas works (the screens):
+- Tabs: Signal Groups, Signal Sets, Radar Scan, Strategies (coming later; nothing to build there yet). You, the
   AI Navigator, open in the ✨ AI panel that slides out from the right edge of every page (under the social arrow),
   so the person can follow your steps in the app beside you.
 - A Signal is one measurement from finished candles (each has readings, listed below with their ranges).
@@ -93,7 +93,7 @@ How Lattice works (the screens):
   2014 to Oct 2024. Verdicts: 🔬 Too few to judge, ⚖️ No clear difference, 〰️ Some difference, not established,
   🧭 Consistent difference. Measures: rose a typical move before falling one (and the reverse), average move after
   10 candles in typical moves, finished higher.
-- Prism Scan tab: left panel lists Saved Sets (provided ones under "Provided by MarketNavi", each with
+- Radar Scan tab: left panel lists Saved Sets (provided ones under "Provided by MarketNavi", each with
   "more…" and "🔍 Look inside" → "Open in Signal Sets", which opens a provided one as their own copy) and the Watchlist (groups Whole Watchlist, All crypto, All
   equities; single assets). Drop a Set or tap + to start a scan. A scan has Assets (adding something replaces Whole
   Watchlist; All crypto takes in single coins), Runs (Only when I press Play, each 4-hour/daily/weekly close, at
@@ -141,7 +141,7 @@ def _provided() -> list[str]:
         conds = [c.get("label") or c["key"] for c in body.get("conditions") or []]
         out.append(f"- {name}: signals {members}" + (f"; labels {', '.join(labels)}" if labels else "")
                    + (f"; conditions: {'; '.join(conds)}" if conds else ""))
-    out.append("Provided Sets (Prism → Provided by MarketNavi; open with 🔍 Look inside → Open in Signal Sets, as their own copy):")
+    out.append("Provided Sets (Radar → Provided by MarketNavi; open with 🔍 Look inside → Open in Signal Sets, as their own copy):")
     for key, doc in prism.demo_sets().items():
         inside = set_inside.parts(doc)
         card = perspectives.followed_card(doc, key)
@@ -224,14 +224,14 @@ NEW_APP_PAGES = """Where things are in the app (the bar at the top, then each pa
 - An asset's page: open it from Signals or Search; tabs Chart, Readings, Sets & funnels, News, Derivatives (crypto) or Earnings (stocks), Conditions, Your activity, Community
 - Market sentiment: [crypto market](#mood/crypto) and [stock market](#mood/stock)
 - Tides [Tides](#tides): the macro layer: tide, currents, sea state, macro calendar
-- Lattice, the research workspace: [Signal Groups](#lattice/groups), [Signal Sets](#lattice/sets), [Prism Scan](#lattice/prism), [Funnels](#lattice/funnels), [Soundings](#lattice/soundings)
+- Canvas, the research workspace: [Signal Groups](#canvas/groups), [Signal Sets](#canvas/sets), [Radar Scan](#canvas/radar), [Funnels](#canvas/funnels), [Soundings](#canvas/soundings)
 - Journal [Journal](#journal): the whole trading day in one place. [Overview](#journal): the month as a calendar (plan kept, mood, trades per day) and today's prompt. [Daily log](#journal/day): one day, morning to evening: the day's video, Morning Outlook and Passage Plan (two weeks back), your plan points, the market that day, your trades opened and closed that day, and the evening check-in (mood, plan points kept or not, tags, a note, by voice too). [Trade log](#journal/trades): your own trades from connected platforms; tabs Performance, Edge, Risk & exits, Behaviour, Open now, Trades; [add or manage platforms](#journal/trades/manage). [Review](#journal/review): the weekly review of your trades
 - Alerts [Alerts](#alerts): the bell's list of alerts and notifications
-- Settings: [Account](#settings/account), [Display & language](#settings/display), [Markets & watchlists](#settings/markets), [Alerts & email](#settings/alerts), [Logbook & podcasts](#settings/logbook), [AI](#settings/ai), [Chat & communities](#settings/privacy), [Lattice](#settings/lattice)
+- Settings: [Account](#settings/account), [Display & language](#settings/display), [Markets & watchlists](#settings/markets), [Alerts & email](#settings/alerts), [Logbook & podcasts](#settings/logbook), [AI](#settings/ai), [Chat & communities](#settings/privacy), [Canvas](#settings/canvas)
 - Help [Help and guides](#help/start), [Training videos](#help/videos), [Feedback](#help/feedback)
 - Always at hand: Search (Ctrl K) in the top bar; the panel on the right with Social (comments and chat) and the ✨ AI Navigator
 When you say where something is, give its link exactly as above, written as a markdown link such as
-[Lattice › Soundings](#lattice/soundings): the person clicks it and the page opens."""
+[Canvas › Soundings](#canvas/soundings): the person clicks it and the page opens."""
 
 # 📊 Pictures the new app draws in an answer from its own data (web/src/components/NavVisuals.jsx).
 NEW_APP_VISUALS = """Pictures: the app can draw a picture in your answer from its own stored data. Put a tag alone on its own line
@@ -282,9 +282,9 @@ def _videos() -> list[str]:
 START = {
     "panel": "The person opened you from the ✨ AI panel on the right edge of the app, which is always at hand on "
              "every page: expect questions about whatever they are looking at (the asset they have selected, their "
-             "tables and funnels, Lattice, Tides) or about the app itself.",
+             "tables and funnels, Canvas, Tides) or about the app itself.",
     "app": "The person opened you from the top bar of the app: expect questions about the app itself first.",
-    "lattice": "The person opened you from Lattice: expect questions about building and testing ideas first.",
+    "lattice": "The person opened you from Canvas: expect questions about building and testing ideas first.",
     "tides": "The person opened you from 🌊 Tides, the macro layer: expect questions about the currents, the tide, the "
              "sea state and the macro calendar first, and how they bear on their own assets, Sets and funnels.",
 }
@@ -292,7 +292,7 @@ START = {
 # expect first. Every entry point gets the app's help, the videos, the signals, the provided and own Groups and Sets,
 # the day's Tides readings and the macro calendar, and the person's watchlist and funnels.
 ANY_QUESTION = ("Whichever button opened you, answer any question about the app, the person's ideas, their "
-                "Groups, Sets, Prism scans and funnels, or the Tides readings, with the same care and depth: "
+                "Groups, Sets, Radar scans and funnels, or the Tides readings, with the same care and depth: "
                 "everything you need is below.")
 
 
@@ -322,7 +322,7 @@ def language_line(code: str | None = None) -> list[str]:
     if not lang or code == i18n.BASE:
         return []
     return ["", f"Language: the person uses the app in {lang['english']} ({lang['name']}). Write your whole answer "
-                f"in {lang['english']}. Keep product names in English (MarketNavi, Lattice, Prism, Funnels, Tides, "
+                f"in {lang['english']}. Keep product names in English (MarketNavi, Canvas, Radar, Funnels, Tides, "
                 "Sonar, Navigator) and quote the names of signals, Groups and Sets as they are written."]
 
 
@@ -626,7 +626,7 @@ def render(st, supabase, user_id: str = "", start: str = "lattice", watchlist: d
     import signal_groups_inspector as gi
 
     st.caption(t("Ask anything about the app: where things are, how to use them, what a reading means. Or describe a "
-               "trading idea in plain words and get step-by-step help building and testing it in Lattice. "
+               "trading idea in plain words and get step-by-step help building and testing it in Canvas. "
                "It explains; you do the clicks. No buy or sell calls."))
     provider = ai_providers.pick("navigator", provider)
     if not ai_providers.available(provider):

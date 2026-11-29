@@ -227,7 +227,7 @@ def to_document(model: dict) -> dict:
            "lineage_version": LINEAGE, "members": members,
            "conditions": [{"key": c["key"], "label": c["label"], "kind": c["kind"], "rule": _when(c)}
                           for c in model.get("conditions") or [] if c.get("clauses")],
-           "notes": "Built in the Lattice editor."}
+           "notes": "Built in the Canvas editor."}
     doc["score"] = {"method": "weighted_mean", "range": [-1, 1],
                     "meaning": "The average of the score members' standard scores (−1 to +1), shown as −100 to +100. "
                                "Not a forecast.",

@@ -62,15 +62,15 @@ function LiveSets({ assetKey }) {
   return (
     <section className="card">
       <h2>{T("Your Sets on this asset")}</h2>
-      <p className="sub">{T("Each of your own Sets checked on this asset right now, the same answer Prism would give.")}</p>
+      <p className="sub">{T("Each of your own Sets checked on this asset right now, the same answer Radar would give.")}</p>
       {err ? <p className="sub">{err === "down" ? T("The service that checks Sets isn't reachable just now.") : T("Your Sets couldn't be checked just now. Please try again in a minute.")} <button type="button" className="linkish" onClick={() => setRound(round + 1)}>{T("Try again")}</button></p>
         : !got ? <p className="sub">{T("Checking your Sets… this can take up to a minute the first time.")}</p>
-        : !got.sets.length ? <p className="sub">{<a className="linkish" href="#lattice/sets">{T("You haven't made any Sets yet. Build one in Lattice › Signal Sets.")}</a>}</p> : (
+        : !got.sets.length ? <p className="sub">{<a className="linkish" href="#canvas/sets">{T("You haven't made any Sets yet. Build one in Canvas › Signal Sets.")}</a>}</p> : (
           <ol className="fsteps">
             {got.sets.map((x) => (
               <li key={x.id} className={x.answer}>
                 <span className="fdot" aria-hidden="true" />
-                <a className="b linkish" href={`#lattice/sets/saved:${encodeURIComponent(x.id)}`} title={T("Open in Signal Sets")}>{x.name}</a>
+                <a className="b linkish" href={`#canvas/sets/saved:${encodeURIComponent(x.id)}`} title={T("Open in Signal Sets")}>{x.name}</a>
                 <span className="m">{({ Definite: T("Definite"), Undecided: T("Undecided") })[x.how_sure] || x.how_sure}</span>
                 <span className="fans">{ANSWER[x.answer] || "—"}</span>
                 {x.why && (open === x.id || x.why.length < 120 ? <span className="m fline">{x.why}</span>

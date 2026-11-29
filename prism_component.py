@@ -98,7 +98,7 @@ CSS = lattice_component.CSS + """
 """
 
 SET_LIBRARY_JS = r"""
-  // The saved-Set list shared by Prism and the funnel stages: filter, perspective icons, "Provided by Angstrom
+  // The saved-Set list shared by Radar and the funnel stages: filter, perspective icons, "Provided by Angstrom
   // Signals" folded, then Your Sets. Each chip drags as {type: "set", key} and has a + button.
   // opts: sets, perspectives, showProvided, focus, title, hint, empty, addTitle(s), onAdd(s), addDisabled(s),
   // onOpen(s), mem (an object kept on window for the session: filter text, icon filter, folded state).
@@ -190,7 +190,7 @@ SET_LIBRARY_JS = r"""
         const more = nm.querySelector("details.more");
         if (more) more.open = true;
         const token = opts.focus.token;
-        if (M.focusToken !== token) {          // scroll to it once per Open in Lattice
+        if (M.focusToken !== token) {          // scroll to it once per Open in Canvas
           M.focusToken = token;
           window.setTimeout(() => c.scrollIntoView({behavior: "smooth", block: "center"}), 700);
         }
@@ -312,7 +312,7 @@ SET_LIBRARY_JS = r"""
     setList.innerHTML = "";
     const q = (M.q || "").toLowerCase();
     const showProvided = opts.showProvided !== false;
-    const focus = (opts.focus || {}).key || "";          // Open in Lattice on a provided Set
+    const focus = (opts.focus || {}).key || "";          // Open in Canvas on a provided Set
     const usable = (opts.sets || []).filter((s) => showProvided || !s.provided || s.key === focus);
     const pick = M.pv || "";
     const shown = usable.filter((s) => (!q || (s.name + " " + s.meta + " " + (s.line || "")).toLowerCase().includes(q))
@@ -488,7 +488,7 @@ export default function(component) {
   root.appendChild(mid);
   addSplitter(root, libCol, mid);
   const hd = el("div", "hd");
-  hd.appendChild(el("h3", "", T("Prism Scans")));
+  hd.appendChild(el("h3", "", T("Radar Scans")));
   hd.appendChild(el("span", "muted", T("{n} of {max} scheduled · paused and Play-only scans don't count", {n: state.scheduled || 0, max: state.max_scheduled || 5})));
   // The standard tiny Expand all / Collapse all icons, as on the lists (hover says which).
   const all = el("span", "ec scanec"); all.style.marginLeft = "auto";

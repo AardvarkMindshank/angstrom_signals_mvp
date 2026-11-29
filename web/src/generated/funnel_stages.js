@@ -71,7 +71,7 @@ export function funnelStages(component) {
     });
   }
 
-  // The saved-Set list shared by Prism and the funnel stages: filter, perspective icons, "Provided by Angstrom
+  // The saved-Set list shared by Radar and the funnel stages: filter, perspective icons, "Provided by Angstrom
   // Signals" folded, then Your Sets. Each chip drags as {type: "set", key} and has a + button.
   // opts: sets, perspectives, showProvided, focus, title, hint, empty, addTitle(s), onAdd(s), addDisabled(s),
   // onOpen(s), mem (an object kept on window for the session: filter text, icon filter, folded state).
@@ -163,7 +163,7 @@ export function funnelStages(component) {
         const more = nm.querySelector("details.more");
         if (more) more.open = true;
         const token = opts.focus.token;
-        if (M.focusToken !== token) {          // scroll to it once per Open in Lattice
+        if (M.focusToken !== token) {          // scroll to it once per Open in Canvas
           M.focusToken = token;
           window.setTimeout(() => c.scrollIntoView({behavior: "smooth", block: "center"}), 700);
         }
@@ -285,7 +285,7 @@ export function funnelStages(component) {
     setList.innerHTML = "";
     const q = (M.q || "").toLowerCase();
     const showProvided = opts.showProvided !== false;
-    const focus = (opts.focus || {}).key || "";          // Open in Lattice on a provided Set
+    const focus = (opts.focus || {}).key || "";          // Open in Canvas on a provided Set
     const usable = (opts.sets || []).filter((s) => showProvided || !s.provided || s.key === focus);
     const pick = M.pv || "";
     const shown = usable.filter((s) => (!q || (s.name + " " + s.meta + " " + (s.line || "")).toLowerCase().includes(q))
@@ -380,7 +380,7 @@ export function funnelStages(component) {
   }
   const full = stages.length >= (state.max_stages || 5);
 
-  // ------------------------------------------------------------------ the Set list (shared with Prism)
+  // ------------------------------------------------------------------ the Set list (shared with Radar)
   const libCol = el("div", "col lib");
   if (!ro) {
   root.appendChild(libCol);

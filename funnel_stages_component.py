@@ -112,7 +112,7 @@ export default function funnelStages(component) {
   }
   const full = stages.length >= (state.max_stages || 5);
 
-  // ------------------------------------------------------------------ the Set list (shared with Prism)
+  // ------------------------------------------------------------------ the Set list (shared with Radar)
   const libCol = el("div", "col lib");
   if (!ro) {
   root.appendChild(libCol);

@@ -136,7 +136,7 @@ export default function Signals({ market: wanted, account }) {
   return (
     <div className="page sigs">
       <div className="bar">
-        <h1 className="ptitle"><Tile n={crypto ? "bitcoin" : "trending-up"} size={22} /> {crypto ? T("Crypto Signals") : T("Equity Signals")}</h1>
+        <h1 className="ptitle"><Tile n={crypto ? "bitcoin" : "trending-up"} size={22} /> {crypto ? T("Crypto Watchlist & Signals") : T("Equity Watchlist & Signals")}</h1>
         <div className="right">
           {trades.crypto && trades.equity && (
             <div className="seg" role="tablist" aria-label={T("Market")}>
@@ -264,7 +264,7 @@ function SetCell({ r, s }) {
 }
 
 function FunnelBar({ f, onPick }) {
-  if (!f.funnels.length) return <p className="sub">{T("You have no funnels in this market yet.")} <a className="linkish" href="#lattice/funnels">{T("Make one in Lattice ›")}</a></p>;
+  if (!f.funnels.length) return <p className="sub">{T("You have no funnels in this market yet.")} <a className="linkish" href="#canvas/funnels">{T("Make one in Canvas ›")}</a></p>;
   return (
     <div className="funnelbar">
       <div className="fpick">

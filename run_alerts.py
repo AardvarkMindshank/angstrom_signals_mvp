@@ -626,9 +626,9 @@ def run_background_checks() -> None:
         prism_summary = prism_scans.run_from_worker(
             supabase, all_user_prefs, alerts_map, send_email=send_alert_email,
             email_of=lambda uid: user_email(supabase, uid))
-        print(f"Prism scans: {prism_summary}")
+        print(f"Radar scans: {prism_summary}")
     except Exception as exc:
-        print(f"Prism scans skipped: {str(exc)[:200]}")
+        print(f"Radar scans skipped: {str(exc)[:200]}")
 
     # Table columns that read 4-hour, hourly or weekly candles (column_answers.py): only the answers are saved.
     try:

@@ -112,7 +112,7 @@ def test_the_navigator_answers_in_the_visits_language():
 
     assert advisor.language_line("en") == []
     line = " ".join(advisor.language_line("th"))
-    assert "Thai" in line and "ไทย" in line and "Lattice" in line
+    assert "Thai" in line and "ไทย" in line and "Canvas" in line
 
 
 def test_background_jobs_write_in_the_recipients_language():

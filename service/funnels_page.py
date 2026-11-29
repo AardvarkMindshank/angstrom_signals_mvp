@@ -94,7 +94,7 @@ def apply(db, uid: str, f: dict, act: dict, lang: str) -> dict:
             got = choices.get(act.get("set"))
             if got is None:
                 return {"funnel": f, "problem": i18n.t("That Set is no longer available.")}
-            return {"funnel": f, "goto": "#lattice/sets/" + (act["set"] if got.get("provided") else f"saved:{got['config']}")}
+            return {"funnel": f, "goto": "#canvas/sets/" + (act["set"] if got.get("provided") else f"saved:{got['config']}")}
         if op == "direction":
             f["direction"] = "short" if act.get("direction") == "short" else "long"
             fe.follow_all(f, c["library"])

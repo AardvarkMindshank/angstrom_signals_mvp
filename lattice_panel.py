@@ -10,13 +10,13 @@ from __future__ import annotations
 
 from i18n import mark, t
 
-TITLE = "Lattice"
+TITLE = "Canvas"
 ICON = ":material/hub:"
 # (icon, name, one line on what it is for); the lines make the bar's hover note.
 SECTIONS = {
     "groups": (":material/layers:", "Signal Groups", "Combine signals into one reading, with labels such as Bullish."),
     "sets": (":material/account_tree:", "Signal Sets", "Connect Groups and signals into a Yes / No decision."),
-    "prism": (":material/radar:", "Prism Scan", "Scan your Watchlist with a Set: now, at a past moment, or on a "
+    "prism": (":material/radar:", "Radar Scan", "Scan your Watchlist with a Set: now, at a past moment, or on a "
                                                 "schedule with alerts."),
     "funnels": (":material/filter_alt:", "Funnels", "Narrow the top coins or shares down in stages, from the longest "
                                                    "timeframe to the hour: Start from a ready-made funnel, change "
@@ -27,7 +27,7 @@ SECTIONS = {
 }
 PENDING = {"strategies"}
 
-HEADER = "### :material/hub: Lattice"
+HEADER = "### :material/hub: Canvas"
 SUBTITLE = mark("Your market research workspace · preview: descriptive readings, not forecasts or advice")
 
 
@@ -108,7 +108,7 @@ export default function(component) {
   const button = parentElement.querySelector("button");
   if (!button) return;
   button.dataset.start = (data && data.start) || "lattice";
-  // Beside the Lattice tabs it matches their smaller height (less padding; the icon keeps its size).
+  // Beside the Canvas tabs it matches their smaller height (less padding; the icon keeps its size).
   if (button.dataset.start === "lattice") button.classList.add("compact"); else button.classList.remove("compact");
   if (data && data.tip) { button.title = data.tip; button.setAttribute("aria-label", data.tip); }
   const word = button.querySelector("span");
@@ -195,7 +195,7 @@ def _render(st, supabase, assets: list[tuple[str, str, str]], user_id: str) -> N
         state["lattice_section"] = state.pop("_lattice_section_next")
     hover = "\n\n".join(f"**{SECTIONS[k][1]}**: {SECTIONS[k][2]}" for k in SECTIONS)
     # The ✨ AI Navigator is the pull-out on the right edge (ai_panel.py), on every page.
-    chosen = st.segmented_control(t("Lattice section"), list(SECTIONS), format_func=label, default="groups",
+    chosen = st.segmented_control(t("Canvas section"), list(SECTIONS), format_func=label, default="groups",
                                   key="lattice_section", label_visibility="collapsed", help=hover) or "groups"
     if chosen == "groups":
         import lattice_view

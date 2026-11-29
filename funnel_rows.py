@@ -72,7 +72,7 @@ export default function angFunnelRows(component) {
   const send = (body) => setTriggerValue("go", JSON.stringify({ ...body, nonce: Date.now() + Math.random() }));
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const sel = d.selected || {};
-  // The same blue tiles as the scan buttons in Prism (prism_component.py), drawn here so they look alike on every device.
+  // The same blue tiles as the scan buttons in Radar (prism_component.py), drawn here so they look alike on every device.
   const ICONS = {
     pause: '<rect x="6.5" y="5" width="3.6" height="14" rx="1" fill="currentColor" stroke="none"/><rect x="13.9" y="5" width="3.6" height="14" rx="1" fill="currentColor" stroke="none"/>',
     play: '<path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/>',
@@ -120,7 +120,7 @@ export default function angFunnelRows(component) {
       again.title = T("Press again to start this funnel again from the pool");
       setTimeout(() => { again.classList.remove("arm"); again.title = T("Start again: every asset goes back to the pool and is checked from the first stage"); }, 4000);
     });
-    act("edit", T("Edit in Lattice → Funnels (delete it there too)"), () => send({ kind: "act", action: "edit", funnel: r.id }));
+    act("edit", T("Edit in Canvas → Funnels (delete it there too)"), () => send({ kind: "act", action: "edit", funnel: r.id }));
     row.appendChild(acts);
     list.appendChild(row);
     if (row.classList.contains("on")) selectedRow = row;

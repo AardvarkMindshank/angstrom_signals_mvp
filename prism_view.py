@@ -115,7 +115,7 @@ def render(st, supabase, assets: list[tuple[str, str, str]], user_id: str = "") 
     try:
         result = prism_component.component()(key="prism_board", data=data, on_action_change=lambda: None)
     except Exception as exc:
-        st.info(t('The Prism board could not load here ({str_exc_120}).', str_exc_120=str(exc)[:120]))
+        st.info(t('The Radar board could not load here ({str_exc_120}).', str_exc_120=str(exc)[:120]))
         result = None
     raw = getattr(result, "action", None)
     if raw and raw != st.session_state.get("prism_action_seen"):
@@ -464,7 +464,7 @@ def _loader(which):
 
 # ----------------------------------------------------------------------------------------------- messages
 
-SQL_HINT = ("Prism Scans need their tables. Run sql/2026-11-06_prism_scans.sql and "
+SQL_HINT = ("Radar Scans need their tables. Run sql/2026-11-06_prism_scans.sql and "
             "sql/2026-11-08_prism_scan_objects.sql in the Supabase SQL editor.")
 RPC_ERRORS = {
     "too_many_active_scans": mark("You already have 5 scheduled scans. Pause one, or set it to run only when you press Play."),
@@ -475,7 +475,7 @@ RPC_ERRORS = {
     "bad_name": mark("A scan needs a name of 1 to 80 characters."),
     "not_owner": mark("This scan is not yours."),
     "too_large": mark("This Set is too large."),
-    "prism_put_scan": mark("Prism Scans need a database update: run sql/2026-11-08_prism_scan_objects.sql."),
+    "prism_put_scan": mark("Radar Scans need a database update: run sql/2026-11-08_prism_scan_objects.sql."),
 }
 
 

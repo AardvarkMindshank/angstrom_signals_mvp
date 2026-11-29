@@ -165,7 +165,7 @@ def test_first_yes_alerts_once_unknown_keeps_the_latch_and_only_no_releases_it()
         notified.append(out["notified"])
     assert notified == [1, 0, 0, 0, 1]
     assert [n["asset_symbol"] for n in store.notes] == ["bitcoin", "bitcoin"]
-    assert all(n["alert_type"] == "prism" and n["message"].startswith("Prism: “Scan 1” says Yes") for n in store.notes)
+    assert all(n["alert_type"] == "prism" and n["message"].startswith("Radar: “Scan 1” says Yes") for n in store.notes)
 
 
 def test_a_cutoff_runs_once_even_if_the_worker_runs_again():
@@ -249,9 +249,9 @@ def test_digest_gains_a_prism_section_only_when_there_are_prism_notes():
     plain_before = digest.render_digest([], [], config, "https://app")
     assert digest.render_digest([], [], config, "https://app", prism=[]) == plain_before
     note = {"asset_symbol": "bitcoin", "asset_name": "Bitcoin", "alert_type": "prism",
-            "message": "Prism: “Daily check” says Yes. Every line holds.", "created_at": "2026-11-05T00:12:00+00:00"}
+            "message": "Radar: “Daily check” says Yes. Every line holds.", "created_at": "2026-11-05T00:12:00+00:00"}
     subject, page, text = digest.render_digest([], [], config, "https://app", prism=[note])
-    assert subject == "MarketNavi daily summary: 1 Prism match" and "Prism scans (1)" in text and "Bitcoin" in page
+    assert subject == "MarketNavi daily summary: 1 Radar match" and "Radar scans (1)" in text and "Bitcoin" in page
 
 
 def test_sql_is_rerunnable_owner_only_and_claims_once():

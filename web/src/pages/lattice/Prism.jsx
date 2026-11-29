@@ -24,7 +24,7 @@ export default function Prism() {
       const d = await call("/prism/board", { method: "POST", body: { results: kept.results, history: kept.history, ...next.current, lang } });
       next.current = {};
       setGot(d); setErr("");
-    } catch (e) { setErr(T("Prism isn't reachable just now. Please try again in a minute.")); }
+    } catch (e) { setErr(T("Radar isn't reachable just now. Please try again in a minute.")); }
   }, []);
   useEffect(() => { load(); }, [load]);
 

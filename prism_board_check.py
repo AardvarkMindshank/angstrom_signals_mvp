@@ -56,7 +56,7 @@ def board_data() -> dict:
 
 def page(data: dict) -> str:
     script = pc.JS.replace("export default function prismBoard(component)", "window.prismBoard = function prismBoard(component)")
-    return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Prism board check</title>
+    return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Radar board check</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>{pc.CSS} body{{font-family:system-ui,sans-serif;margin:16px;background:#fff;color:#111}}</style></head>
 <body><div id="host"></div><script>

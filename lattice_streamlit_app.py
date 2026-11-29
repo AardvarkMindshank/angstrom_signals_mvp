@@ -51,7 +51,7 @@ class NoDb:
         raise RuntimeError("no database on this test page")
 
 
-st.set_page_config(page_title="Lattice editor check", layout="wide")
+st.set_page_config(page_title="Canvas editor check", layout="wide")
 st.session_state.setdefault("lattice_open", True)
 lattice_panel.render(st, NoDb(), [("crypto", "bitcoin", "Bitcoin"), ("equity", "COIN", "Coinbase (COIN)")],
                     user_id="test")

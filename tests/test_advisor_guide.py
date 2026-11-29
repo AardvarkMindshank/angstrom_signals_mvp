@@ -100,7 +100,7 @@ def test_every_link_in_the_new_app_map_opens_a_real_page():
     app = (root / "App.jsx").read_text(encoding="utf-8")
     pages = set(re.findall(r'page === "([a-z]+)"', app))
     sections = {
-        "lattice": set(re.findall(r'\["([a-z]+)", "[a-z-]+", \(\) => T\(', (root / "pages/lattice/Lattice.jsx").read_text())),
+        "canvas": set(re.findall(r'\["([a-z]+)", "[a-z-]+", \(\) => T\(', (root / "pages/lattice/Lattice.jsx").read_text())),
         "settings": set(re.findall(r'\["([a-z]+)", T\("', (root / "pages/settings/Settings.jsx").read_text())),
         "mood": {"crypto", "stock"}, "journal": {"day", "trades", "review", "overview"}, "help": {"start", "videos", "feedback"},
     }
@@ -116,9 +116,9 @@ def test_the_new_app_gets_its_own_help_and_map():
     import advisor
 
     shared, _ = advisor.system_parts([], "someone", "panel", app="new")
-    assert "#lattice/soundings" in shared and "Lattice" in shared
+    assert "#canvas/soundings" in shared and "Canvas" in shared
     classic, _ = advisor.system_parts([], "someone", "panel")
-    assert "#lattice/soundings" not in classic
+    assert "#canvas/soundings" not in classic
 
 
 def test_the_picture_tags_the_navigator_is_taught_are_the_ones_the_app_draws():

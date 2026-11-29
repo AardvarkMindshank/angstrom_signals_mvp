@@ -180,7 +180,7 @@ def render(st, report: dict | None = None) -> None:
                         st.button(t("🧩 Open as Set"), key=f"snd_set_{target}_{v}_{n}", on_click=open_as_set,
                                   args=(st, r, target),
                                   help=t("Opens this condition in Signal Sets as a new Set (daily candles), to save, "
-                                         "scan in Prism, put in a funnel or get alerts from."))
+                                         "scan in Radar, put in a funnel or get alerts from."))
 
 
 def open_as_set(st, r: dict, target: str) -> None:

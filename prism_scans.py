@@ -189,8 +189,8 @@ def plan_alerts(answers: dict, latched: set, mode: str) -> tuple[list, list, lis
 
 def message(scan_name: str, row: dict, ended: bool = False) -> str:
     if ended:
-        return (t("Prism: “{name}” no longer says Yes.", name=scan_name) + f" {row['reason']}")[:500]
-    return (t("Prism: “{name}” says Yes.", name=scan_name) + f" {row['reason']}")[:500]
+        return (t("Radar: “{name}” no longer says Yes.", name=scan_name) + f" {row['reason']}")[:500]
+    return (t("Radar: “{name}” says Yes.", name=scan_name) + f" {row['reason']}")[:500]
 
 
 CHANNELS = ("instant", "digest", "app", "off")
@@ -382,12 +382,12 @@ def run_due_scans(store, *, watchlists: dict, prefs: dict, evaluate, now=None, b
     try:
         store.expire_and_prune(now)
     except Exception as exc:
-        log(f"Prism: housekeeping skipped: {str(exc)[:160]}")
+        log(f"Radar: housekeeping skipped: {str(exc)[:160]}")
     items = due_items(store.active_scans(), watchlists, now)
     for n, (cutoff, scan, market, assets) in enumerate(items):
         if clock() - started > budget_seconds:
             summary["waiting"] = len(items) - n
-            log(f"Prism: {summary['waiting']} scan runs wait for the next pass (time budget used).")
+            log(f"Radar: {summary['waiting']} scan runs wait for the next pass (time budget used).")
             break
         i18n.set_language((languages or {}).get(scan["owner_id"]))     # its alerts in the owner's language
         run_id = store.claim(scan["id"], market, cutoff, now)
@@ -436,7 +436,7 @@ def run_due_scans(store, *, watchlists: dict, prefs: dict, evaluate, now=None, b
             summary["ran"] += 1
         except Exception as exc:          # this scan only; never counted as an answer
             summary["failed"] += 1
-            log(f"Prism: scan {scan['id']} ({market}) failed: {str(exc)[:200]}")
+            log(f"Radar: scan {scan['id']} ({market}) failed: {str(exc)[:200]}")
             try:
                 store.finish(run_id, {"status": "failed", "error": str(exc)[:500], "late_seconds": late,
                                       "finished_at": datetime.now(timezone.utc).isoformat()})
@@ -458,7 +458,7 @@ def _note(scan: dict, row: dict, ended: bool) -> dict:
 
 def _fail_note(scan: dict, why: str) -> dict:
     return {"user_id": scan["owner_id"], "asset_symbol": None, "asset_name": scan["name"], "alert_type": ALERT_TYPE,
-            "message": (t("Prism: “{name}” could not run properly.", name=scan["name"]) + f" {why}")[:500]}
+            "message": (t("Radar: “{name}” could not run properly.", name=scan["name"]) + f" {why}")[:500]}
 
 
 def _deliver(store, scan, settings, notes, pref, send_email, email_of, now, log) -> None:
@@ -477,7 +477,7 @@ def _deliver(store, scan, settings, notes, pref, send_email, email_of, now, log)
         try:
             store.mark_digested([n["id"] for n in notes if n.get("id") is not None], now)
         except Exception as exc:
-            log(f"Prism: could not keep notes out of the digest: {str(exc)[:120]}")
+            log(f"Radar: could not keep notes out of the digest: {str(exc)[:120]}")
 
 
 def _instant_emails(store, scan, notes, pref, send_email, email_of, now, log) -> None:
@@ -493,7 +493,7 @@ def _instant_emails(store, scan, notes, pref, send_email, email_of, now, log) ->
             if send_email(to, note["asset_name"], note["message"]):
                 store.mark_emailed(note["id"], now)
         except Exception as exc:
-            log(f"Prism: email for {note.get('asset_name')} failed: {str(exc)[:120]}")
+            log(f"Radar: email for {note.get('asset_name')} failed: {str(exc)[:120]}")
 
 
 def run_from_worker(supabase, user_prefs: list[dict], alert_rows: dict, send_email, email_of, log=print) -> dict:
@@ -511,7 +511,7 @@ def run_from_worker(supabase, user_prefs: list[dict], alert_rows: dict, send_ema
     except Exception as exc:
         text = str(exc)
         if "prism_scans" in text and ("does not exist" in text or "relation" in text or "PGRST" in text):
-            return {"skipped": "Prism tables not installed (sql/2026-11-06_prism_scans.sql)"}
+            return {"skipped": "Radar tables not installed (sql/2026-11-06_prism_scans.sql)"}
         raise
 
 

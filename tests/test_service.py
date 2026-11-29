@@ -379,7 +379,7 @@ def test_prism_board_and_its_actions():
     assert c.post("/prism/action", json={"action": {"op": "create", "set": "nope"}}).json()["status"] == "error"
     assert c.post("/prism/action", json={"action": {"op": "pause", "scan": "missing"}}).json()["status"] == "error"
     look = c.post("/prism/action", json={"action": {"op": "open_set", "set": key}}).json()
-    assert look["goto"].startswith("#lattice/sets/")
+    assert look["goto"].startswith("#canvas/sets/")
 
 
 def test_prism_history_needs_a_scan_and_says_so():

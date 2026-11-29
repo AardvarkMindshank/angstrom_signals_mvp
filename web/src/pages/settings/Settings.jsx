@@ -22,7 +22,7 @@ const SECTIONS = () => [
   ["logbook", T("Logbook & podcasts"), "notebook"],
   ["ai", T("AI"), "sparkles"],
   ["privacy", T("Chat & communities"), "users"],
-  ["lattice", T("Lattice"), "puzzle"],
+  ["canvas", T("Canvas"), "sailboat"],
 ];
 
 export default function Settings({ account, section }) {
@@ -62,7 +62,7 @@ export default function Settings({ account, section }) {
         {on === "logbook" && <Logbook {...props} />}
         {on === "ai" && <AI {...props} />}
         {on === "privacy" && <Privacy {...props} />}
-        {on === "lattice" && <LatticeSet {...props} />}
+        {on === "canvas" && <LatticeSet {...props} />}
       </div>
       <div className={"toast" + (saved ? " show" : "")} role="status" aria-live="polite">{saved}</div>
     </div>
@@ -503,7 +503,7 @@ function Privacy({ s, set }) {
 
 function LatticeSet({ s, set }) {
   return (
-    <Section title={T("Lattice")}>
+    <Section title={T("Canvas")}>
       <Row title={T("Show provided starters and examples")} help={T("What MarketNavi provides (the starter Groups, the example Sets and the built-in alerts) sits in a folded “Provided by MarketNavi” section. Switch off to keep only your own. Hiding never changes anything.")}>
         <Switch label={T("Show provided starters and examples")} on={s.show_provided !== false} onChange={(v) => set({ show_provided: v })} />
       </Row>

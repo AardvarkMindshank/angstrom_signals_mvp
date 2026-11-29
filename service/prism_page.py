@@ -114,7 +114,7 @@ def action(db, uid: str, lang: str, act: dict) -> dict:
                 if c is None:
                     return {"status": "error", "message": i18n.t("That Set is no longer available.")}
                 start = act["set"] if c.get("provided") else f"saved:{c['config']}"
-                return {"status": "ok", "message": "", "goto": "#lattice/sets/" + start}
+                return {"status": "ok", "message": "", "goto": "#canvas/sets/" + start}
             if op == "create":
                 if act.get("set") not in choices:
                     return {"status": "error", "message": i18n.t("That Set is no longer available.")}

@@ -28,7 +28,7 @@
   <ul class="plain">
     <li>Your email address and, if you sign in with Google, your name and profile picture.</li>
     <li>Your profile: display name, short bio and picture, and your social score (points for posting and for friends you invite who join).</li>
-    <li>What you save in the app: watchlists, alert choices, settings, chart drawings, and your Lattice Groups, Sets, scans and funnels.</li>
+    <li>What you save in the app: watchlists, alert choices, settings, chart drawings, and your <b class="bt">Canvas</b> <b class="bt">Groups</b>, <b class="bt">Sets</b>, scans and funnels.</li>
     <li>What you post: community notes, chat messages (public, community and private), thumbs, scores you give, and any communities, favourites and blocks you set up.</li>
     <li>Your alerts and notifications, and your Logbook: the daily Passage Plans written for you.</li>
     <li>If you connect a broker to the <b class="bt">Trade Log</b>: your closed and open trades from it, what MarketNavi read at each entry and exit, your notes and tags, and the weekly reviews written from them. The broker key you paste is a read-only key; it is stored encrypted (Supabase Vault) and only our server can read it back. It cannot place, change or close a trade. Removing the connection deletes its key and its trades.</li>
@@ -42,8 +42,8 @@
     <li>If you use the contact form, the name, email address, phone, country and message you type. They are emailed to us and kept in our inbox.</li>
     <li>If you ask for beta access, what you type in the request form: your name, email address, telephone number, country, the markets you trade, how many years you have traded, how active you are, the tools you use, and your reasons for wanting access. See "Beta access requests" below.</li>
   </ul>
-  <h2>The AI Navigator</h2>
-  <p>What you ask the <b class="bt">AI Navigator</b>, with the readings and app details it needs to answer, is sent to the AI provider you choose in Settings (Claude by Anthropic unless you pick another). The conversation stays in your browser tab and is not stored on our servers; we keep only a count of your questions for your plan's daily limit. Your daily Passage Plan is written by an AI from your watchlist and the day's readings. Trade Log weekly reviews send the AI only numbers and asset names from your trades, never your name, email or keys. We use these providers' business services, which do not use what we send to train their models.</p>
+  <h2>The <b class="bt">AI Navigator</b></h2>
+  <p>What you ask the <b class="bt">AI Navigator</b>, with the readings and app details it needs to answer, is sent to the AI provider you choose in Settings (Claude by Anthropic unless you pick another). The conversation stays in your browser tab and is not stored on our servers; we keep only a count of your questions for your plan's daily limit. Your daily <b class="bt">Passage Plan</b> is written by an AI from your watchlist and the day's readings. Trade Log weekly reviews send the AI only numbers and asset names from your trades, never your name, email or keys. We use these providers' business services, which do not use what we send to train their models.</p>
   <h2>Beta access requests</h2>
   <p>MarketNavi is invite-only while we build with experienced traders. We use what you put in the request form only to decide whether to offer you a seat, to contact you about it, and to understand who our beta traders are. The request is emailed to the small team that runs MarketNavi and saved in our database, where only administrators can read it. We do not use your telephone number for marketing, and we do not share your request with anyone outside the services listed below.</p>
   <p>We keep a request while it is being considered and for as long as you hold a seat or an account. You can ask us to see or delete your request at any time by emailing <a href="mailto:info@marketnavi.ai">info@marketnavi.ai</a>. Declining a request does not stop you applying again later.</p>
@@ -57,11 +57,11 @@
   <ul class="plain">
     <li>Supabase stores accounts and data, including beta requests, feedback screenshots and encrypted broker keys, and handles sign-in.</li>
     <li>HostGator hosts this website and the MarketNavi app, and sends the emails from its contact and beta request forms.</li>
-    <li>Render runs the data service that prepares charts, readings and AI Navigator answers for the app.</li>
+    <li>Render runs the data service that prepares charts, readings and <b class="bt">AI Navigator</b> answers for the app.</li>
     <li>GitHub runs our background jobs (alerts, scans, funnels, Trade Log imports and the emails and notifications they send) on stored data.</li>
     <li>Resend sends emails, such as alerts, sign-in messages, invitations and signed agreements.</li>
     <li>Apple, Google and Mozilla deliver phone and computer notifications to the devices you turned them on for, through their push services. A notification carries the alert's title and text.</li>
-    <li>Anthropic (Claude) answers the AI Navigator by default; xAI (Grok), OpenAI (ChatGPT) or Google (Gemini) answers it if you choose one of them in Settings. The same providers write Passage Plans and Trade Log reviews.</li>
+    <li>Anthropic (Claude) answers the <b class="bt">AI Navigator</b> by default; xAI (Grok), OpenAI (ChatGPT) or Google (Gemini) answers it if you choose one of them in Settings. The same providers write Passage Plans and Trade Log reviews.</li>
     <li>xAI processes public news headlines to produce sentiment scores. Your personal details are not sent for this.</li>
     <li>eToro (and Binance, when available) supplies your trades to the Trade Log, using the read-only key you gave, if you connect it.</li>
     <li>Google provides Google sign-in, if you choose it.</li>

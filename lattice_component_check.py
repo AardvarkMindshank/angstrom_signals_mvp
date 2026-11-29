@@ -32,7 +32,7 @@ def page(model: dict) -> str:
             "families": signal_families.build(le.catalogue(), "plus", "grey"),
             "suggested_labels": le.SUGGESTED_LABELS}
     script = lc.JS.replace("export default function latticeGroup(component)", "window.renderLattice = function latticeGroup(component)")
-    return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Lattice editor check</title>
+    return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Canvas editor check</title>
 <style>{lc.CSS} body{{font-family:system-ui,sans-serif;margin:16px;background:#fff;color:#111}}</style></head>
 <body><div id="host"></div><script>
 {script}
@@ -82,7 +82,7 @@ def set_page(model: dict, choices: dict) -> str:
     data = {**ls.state_for_screen(model, choices), "catalogue": le.catalogue(),
             "families": signal_families.build(le.catalogue(), "plus", "grey")}
     script = lc.SET_JS.replace("export default function latticeSet(component)", "window.renderLattice = function latticeSet(component)")
-    return page_shell(script, data, "Lattice Set editor check")
+    return page_shell(script, data, "Canvas Set editor check")
 
 
 def page_shell(script: str, data: dict, title: str) -> str:

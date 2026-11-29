@@ -234,7 +234,7 @@ def run_now(doc: dict, assets: list[tuple[str, str, str]], *, live_context, mark
     Sequences read earlier closes as reconstructions: from the replay's run, or in live mode from `earlier_run`
     (without one, a live sequence is undecided)."""
     if not sg.scannable(doc):
-        raise ValueError("This Set has no decision, so Prism cannot scan it. Add a decision first.")
+        raise ValueError("This Set has no decision, so Radar cannot scan it. Add a decision first.")
     errors = sg.validate_set(doc)
     if errors:
         raise ValueError("This Set is not valid: " + "; ".join(errors[:3]))

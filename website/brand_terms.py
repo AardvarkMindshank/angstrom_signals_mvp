@@ -11,9 +11,9 @@ import os
 import re
 
 TERMS = [
-    "Lattice", "AI Navigator", "AI Passage Plan", "Passage Plan", "Visualize History", "What followed",
+    "Canvas", "AI Navigator", "AI Passage Plan", "Passage Plan", "Visualize History", "What followed",
     "Quick Snapshot", "Signal Groups", "Signal Group", "Signal Sets", "Signal Set", "Sonar oscillators", "Sea state",
-    "Lattice", "Prism", "Tides", "Tide", "Funnels", "Funnel", "Navigator", "Sonar", "Groups", "Group", "Sets", "Set",
+    "Canvas", "Radar", "Tides", "Tide", "Funnels", "Funnel", "Navigator", "Sonar", "Groups", "Group", "Sets", "Set",
     "Trend", "Stretch", "Flow", "Candidates", "Candidate", "Flagged",
 ]
 WORD = re.compile(r"(?<![\w-])(" + "|".join(re.escape(t) for t in TERMS) + r")(?![\w-])")

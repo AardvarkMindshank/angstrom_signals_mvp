@@ -52,7 +52,7 @@ function Results({ part, target }) {
       const r = await call("/soundings/set", { method: "POST", body: { condition: c.condition, target, lift: c.search_lift, later: c.lift, lang } });
       if (!r.ok) { setMsg(r.message); return; }
       try { window.sessionStorage.setItem("mn_new_set", JSON.stringify({ model: r.model, message: r.message })); } catch (e) { /* private window */ }
-      window.location.hash = "lattice/sets/fromsoundings";
+      window.location.hash = "canvas/sets/fromsoundings";
     } catch (e) { setMsg(T("That didn't work just now. Please try again.")); }
   };
   return (
@@ -71,7 +71,7 @@ function Results({ part, target }) {
               {c.tides.length > 0 && <div className="m" title={c.tides_hint}>{c.tides_label}: {c.tides.map((x, j) => <span key={j}>{j ? " · " : ""}<Icon n={x.tide === "in" ? "arrow-up-right" : x.tide === "out" ? "arrow-down-right" : "arrow-left-right"} size={13} /> {x.word} <b>{x.lift == null ? "–" : `${x.lift.toFixed(1)}×`}</b> ({x.days})</span>)}</div>}
               {c.theme && <div className="m" title={c.theme_list.join("\n")}>{c.theme}</div>}
               {g.key !== "faded" && <button type="button" className="ghost bordered" onClick={() => open(c)}
-                title={T("Opens this condition in Signal Sets as a new Set (daily candles), to save, scan in Prism, put in a funnel or get alerts from.")}><Icon n="puzzle" size={15} /> {T("🧩 Open as Set")}</button>}
+                title={T("Opens this condition in Signal Sets as a new Set (daily candles), to save, scan in Radar, put in a funnel or get alerts from.")}><Icon n="puzzle" size={15} /> {T("🧩 Open as Set")}</button>}
             </div>
           ))}
         </section>

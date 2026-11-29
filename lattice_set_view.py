@@ -215,7 +215,7 @@ def render(st, supabase, user_id: str = "") -> None:
             st.session_state["_lattice_set_start_next"] = f"saved:{new_id}"
             st.session_state.pop("lattice_set_loaded", None)
             st.session_state["lattice_flash_set"] = ("ok", t("Saved as a new Set (version 1).")
-                                                     + (t(" It now appears in 🔎 Prism.") if screen["scannable"] else ""))
+                                                     + (t(" It now appears in 📡 Radar.") if screen["scannable"] else ""))
             lattice_panel.rerun(st)
         except Exception as exc:
             if "Rerun" in type(exc).__name__:

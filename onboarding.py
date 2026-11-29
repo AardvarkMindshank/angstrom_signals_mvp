@@ -25,8 +25,8 @@ STEPS = (
      "In the signal tables, tap any reading or icon to see what it means; click a reading for its Signals Breakdown."),
     ("alerts", "🔔", "Choose how alerts reach you",
      "Notifications → Configure Alert Rules: instant emails, a daily summary, or both."),
-    ("prism", "🔎", "Try a Prism scan",
-     "Lattice → Prism Scan: tap + on an example Set, then ▶. This ticks itself once you have a scan."),
+    ("prism", "🔎", "Try a Radar scan",
+     "Canvas → Radar Scan: tap + on an example Set, then ▶. This ticks itself once you have a scan."),
 )
 AUTO = ("watchlist", "prism")
 
