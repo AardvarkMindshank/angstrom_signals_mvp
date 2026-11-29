@@ -1293,14 +1293,15 @@ a.spill:hover { box-shadow: inset 0 0 0 1px currentColor; }
    rises a little, the name slides under it and turns into the ticker; scroll back and it unfolds the same way. */
 .tscroll { --fold: 0; }
 table.t.sig .sticky { --w: calc(var(--w0, 190px) - (var(--w0, 190px) - 76px) * var(--fold)); width: var(--w); min-width: var(--w); max-width: var(--w); overflow: hidden; box-sizing: border-box; }
-@media (max-width: 640px) { .tscroll { --w0: 158px; } }
+@media (max-width: 640px) { .tscroll { --w0: 158px; --nw0: 92px; } }
 table.t.sig td.sticky { box-shadow: 8px 0 10px -8px rgba(6, 26, 50, calc(.22 * var(--fold))); }
 table.t.sig td.sticky .aname { position: relative; }
 table.t.sig td.sticky .aname > :first-child { transform: translate(calc(14px * var(--fold)), calc(-9px * var(--fold))); flex: none; }
-table.t.sig td.sticky .aname a { display: grid; transform: translate(calc(-33px * var(--fold)), calc(13px * var(--fold))); max-width: calc(180px - 110px * var(--fold)); }
+table.t.sig td.sticky .aname a { display: grid; flex: none; transform: translate(calc(-33px * var(--fold)), calc(13px * var(--fold)));
+  width: calc(var(--nw0, 122px) - (var(--nw0, 122px) - 64px) * var(--fold)); }
 table.t.sig td.sticky .aname a > b { grid-area: 1 / 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-table.t.sig td.sticky .aname .afull { opacity: clamp(0, calc(1 - 2 * var(--fold)), 1); }
-table.t.sig td.sticky .aname .atick { opacity: clamp(0, calc(2 * var(--fold) - 1), 1); font-size: 12px; text-align: center; max-width: 66px; }
+table.t.sig td.sticky .aname .afull { opacity: clamp(0, calc(1.3 - 2 * var(--fold)), 1); }
+table.t.sig td.sticky .aname .atick { opacity: clamp(0, calc(2 * var(--fold) - .7), 1); font-size: 12px; text-align: center; max-width: 66px; }
 table.t.sig td.sticky .addw, table.t.sig td.sticky > .m { opacity: clamp(0, calc(1 - 3 * var(--fold)), 1); }
 .tscroll.folded table.t.sig td.sticky .addw { visibility: hidden; }
 table.t.sig th.sticky button { opacity: clamp(0, calc(1 - 2 * var(--fold)), 1); }
