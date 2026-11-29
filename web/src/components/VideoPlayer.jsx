@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { T, lang } from "../lib/i18n.js";
 import Icon from "./Icon.jsx";
 
@@ -76,7 +77,8 @@ export function Player({ video, series, onClose, onPick }) {
   const up = () => { drag.current = null; };
   const nextSize = { s: "m", m: "l", l: "s" }[size];
 
-  return (
+  // On the page itself (a portal), never inside a panel: a panel that slides in moves "fixed" things with it.
+  return createPortal(
     <section ref={box} className={"vwin" + (pos ? " placed" : "")} role="dialog" aria-label={T("Training videos")}
       style={pos ? { left: pos.x, top: pos.y, width } : { width }}>
       <header className="vbar" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} title={T("Drag to move")}>
@@ -102,6 +104,7 @@ export function Player({ video, series, onClose, onPick }) {
           ))}
         </ol>
       )}
-    </section>
+    </section>,
+    document.body
   );
 }

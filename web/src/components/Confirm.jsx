@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { T } from "../lib/i18n.js";
 import Icon from "./Icon.jsx";
 
@@ -64,14 +65,14 @@ export function ConfirmPop({ children, ask, yes = T("Remove"), onYes, className 
   return (
     <>
       <button ref={btn} type="button" className={className} title={title} aria-label={label || title} aria-haspopup="dialog" aria-expanded={!!at} onClick={() => (at ? setAt(null) : open())}>{children}</button>
-      {at && (
+      {at && createPortal(
         <div ref={pop} className="cpop" role="dialog" aria-label={ask} style={at}>
           <p>{ask}</p>
           <div className="bar">
             <button type="button" className="danger-btn sm" onClick={() => { setAt(null); onYes(); }}>{yes}</button>
             <button type="button" className="ghost sm" onClick={() => setAt(null)}>{T("Cancel")}</button>
           </div>
-        </div>
+        </div>, document.body
       )}
     </>
   );
