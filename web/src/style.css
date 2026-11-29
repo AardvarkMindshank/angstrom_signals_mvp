@@ -1329,15 +1329,24 @@ table.pick.foldt tbody tr:not(.detail):hover td.sticky { background: var(--ang-h
 .jsechead .m { font-size: 13px; color: var(--ang-muted); }
 .jdayhead { font-size: 20px; }
 .jdaywrap { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
-.jmain { flex: 999 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 22px; }
+.jmain { flex: 1 1 100%; min-width: 0; display: flex; flex-direction: column; gap: 22px; }
 .jside { flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 14px; position: sticky; top: 76px; }
 @media (max-width: 960px) { .jside { position: static; } }
 
 /* the week strip */
-.jweek { display: flex; gap: 8px; align-items: stretch; overflow-x: auto; padding: 2px; }
+.jweek { display: flex; gap: 8px; align-items: stretch; overflow-x: auto; padding: 2px; flex: 1 1 560px; min-width: 0; }
+/* The week strip with This week beside it (29 Nov 2026): the sections below then use the full width */
+.jtoprow { display: flex; flex-wrap: wrap; gap: 14px; align-items: stretch; margin-bottom: 24px; }
+.jtoprow .jring { flex: 0 1 380px; padding: 12px 16px; gap: 8px; border-radius: 14px; }
+.jtoprow .jringrow { gap: 14px; }
+.jtoprow .jringsvg { width: 78px; height: 78px; } .jtoprow .jringsvg svg { width: 78px; height: 78px; }
+.jtoprow .jringnum b { font-size: 20px; } .jtoprow .jringnum span { font-size: 10px; }
+.jtoprow .jringkey { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; font-size: 12.5px; }
+.jtoprow .jringrun { padding-top: 8px; font-size: 12.5px; }
+@media (max-width: 960px) { .jtoprow .jring { flex: 1 1 100%; } }
 .jwarrow { flex: none; width: 40px; border-radius: 12px; border: 1px solid var(--ang-border); background: var(--ang-surface); color: var(--ang-text); display: grid; place-items: center; cursor: pointer; }
 .jwarrow:disabled { opacity: .4; cursor: default; }
-.jwday { flex: 1 0 84px; border-radius: 14px; padding: 10px 8px; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer;
+.jwday { flex: 1 0 64px; justify-content: center; border-radius: 14px; padding: 10px 8px; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer;
   color: var(--ang-text); background: var(--ang-surface); border: 2px dashed var(--ang-border); font: inherit; }
 .jwday.s-k { background: var(--good-bg); border: 2px solid transparent; } .jwday.s-p { background: var(--note-bg); border: 2px solid transparent; }
 .jwday.s-n { background: var(--bad-bg); border: 2px solid transparent; } .jwday.s-c { background: var(--ang-field); border: 2px solid transparent; }

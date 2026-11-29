@@ -100,6 +100,7 @@ export default function DailyLog({ account, day: asked }) {
   const isFuture = (d) => d > today;
   return (
     <>
+      <div className="jtoprow">
       <div className="jweek" role="group" aria-label={T("Week")}>
         <button type="button" className="jwarrow" onClick={() => go(shiftDay(day, -7))} aria-label={T("The week before")} title={T("The week before")}><Icon n="chevron-left" size={16} /></button>
         {week.map((d) => {
@@ -114,6 +115,8 @@ export default function DailyLog({ account, day: asked }) {
           );
         })}
         <button type="button" className="jwarrow" disabled={sunday >= today} onClick={() => go(shiftDay(day, 7) > today ? today : shiftDay(day, 7))} aria-label={T("The week after")} title={T("The week after")}><Icon n="chevron-right" size={16} /></button>
+      </div>
+        <WeekRing week={week} days={days} today={today} run={streak(days, today)} />
       </div>
 
       <div className="jdaywrap">
@@ -163,13 +166,11 @@ export default function DailyLog({ account, day: asked }) {
               onSaved={(r) => { setPlans((m) => { const n = { ...m }; if (r) n[planKey(r)] = r; else delete n[planKey(sheet)]; return n; }); setSheet(null); }} />}
           </section>
 
+          <AgainstPlan trades={trades} plans={plans} />
+
           <CheckIn row={row} setRow={setRow} day={day} future={isFuture(day)} onSaved={(r) => setDays((all) => ({ ...all, [day]: r }))} />
         </div>
 
-        <aside className="jside">
-          <WeekRing week={week} days={days} today={today} run={streak(days, today)} />
-          <AgainstPlan trades={trades} plans={plans} />
-        </aside>
       </div>
     </>
   );
