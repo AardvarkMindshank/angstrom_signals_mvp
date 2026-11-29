@@ -69,7 +69,7 @@ export default function NavigatorChat({ onScreen, ask: incoming }) {
         {chat.length > 0 && <button type="button" className="ghost" onClick={() => { setChat([]); keep([]); setErr(""); }} title={T("New chat")} aria-label={T("New chat")}>＋</button>}
         <textarea ref={box} rows={2} value={q} maxLength={4000} placeholder={T("Ask about the app, an asset, a Set or an idea…")} aria-label={T("Your question")}
           onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(q); } }} />
-        <Mic value={q} onChange={setQ} disabled={busy} max={4000} />
+        <Mic value={q} onChange={setQ} disabled={busy} max={4000} onDone={() => box.current && box.current.focus()} />
         <button type="submit" className="primary" disabled={busy || !q.trim()}>{T("Ask")}</button>
       </form>
     </div>

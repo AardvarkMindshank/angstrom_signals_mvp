@@ -3376,8 +3376,8 @@
   "Volume ×{v} of usual": "Volume ×{v} de l'habituel",
   "Speak instead of typing": "Parler au lieu de taper",
   "Stop listening": "Arrêter l'écoute",
-  "Listening…": "Écoute en cours…",
   "The microphone is blocked. Allow it for this site in your browser's settings.": "Le micro est bloqué. Autorise-le pour ce site dans les réglages de ton navigateur.",
   "Didn't catch anything. Press the microphone and try again.": "Rien entendu. Appuie sur le micro et réessaie.",
-  "Voice input isn't working just now. Please type instead.": "La saisie vocale ne fonctionne pas pour le moment. Tape plutôt ton texte."
+  "Voice input isn't working just now. Please type instead.": "La saisie vocale ne fonctionne pas pour le moment. Tape plutôt ton texte.",
+  "Listening… pause or press stop when you're done": "Écoute en cours… fais une pause ou appuie sur stop quand tu as fini"
 }

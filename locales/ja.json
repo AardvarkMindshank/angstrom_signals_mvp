@@ -3376,8 +3376,8 @@
   "Volume ×{v} of usual": "出来高は通常の×{v}",
   "Speak instead of typing": "入力の代わりに話す",
   "Stop listening": "聞き取りを停止",
-  "Listening…": "聞き取り中…",
   "The microphone is blocked. Allow it for this site in your browser's settings.": "マイクがブロックされています。ブラウザの設定でこのサイトに許可してください。",
   "Didn't catch anything. Press the microphone and try again.": "聞き取れませんでした。マイクを押してもう一度お試しください。",
-  "Voice input isn't working just now. Please type instead.": "音声入力は現在使えません。代わりに入力してください。"
+  "Voice input isn't working just now. Please type instead.": "音声入力は現在使えません。代わりに入力してください。",
+  "Listening… pause or press stop when you're done": "聞き取り中… 話し終えたら間を置くか停止を押してください"
 }

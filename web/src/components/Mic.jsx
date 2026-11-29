@@ -3,7 +3,8 @@ import Icon from "./Icon.jsx";
 import { T, lang } from "../lib/i18n.js";
 
 // 🎙️ Speak instead of typing (29 Nov 2026): the browser's own speech recognition (Chrome, Edge, Safari; free, nothing
-// sent to our servers). Words appear in the box as you speak; press again, or pause, to stop. Shown only where the
+// sent to our servers). Words appear in the box as you speak; it stops by itself when you pause (or press stop), and
+// the box is ready to send. Shown only where the
 // browser can do it. <Mic value={text} onChange={setText} max={160} /> (max: the box's own length limit)
 const Recognition = typeof window !== "undefined" && (window.SpeechRecognition || window.webkitSpeechRecognition);
 export const canSpeak = !!Recognition;
@@ -22,12 +23,13 @@ export function joinSpoken(before, said) {
   return a && !/\s$/.test(a) ? `${a} ${b}` : a + b;
 }
 
-export default function Mic({ value, onChange, disabled, max, size = 18 }) {
+export default function Mic({ value, onChange, disabled, max, onDone, size = 18 }) {
   const [on, setOn] = useState(false);
   const [msg, setMsg] = useState("");
   const rec = useRef(null);
   const before = useRef("");
-  useEffect(() => () => { try { rec.current && rec.current.abort(); } catch (e) { /* gone */ } }, []);
+  const quiet = useRef(null);
+  useEffect(() => () => { clearTimeout(quiet.current); try { rec.current && rec.current.abort(); } catch (e) { /* gone */ } }, []);
   if (!Recognition) return null;
 
   const stop = () => { try { rec.current && rec.current.stop(); } catch (e) { /* already stopped */ } };
@@ -36,9 +38,13 @@ export default function Mic({ value, onChange, disabled, max, size = 18 }) {
     const r = new Recognition();
     r.lang = speechLang();
     r.interimResults = true;
-    r.continuous = true;
+    r.continuous = false;          // one go: it ends by itself after a pause (more reliable on phones)
     before.current = value || "";
+    let heard = false;
+    clearTimeout(quiet.current);
+    quiet.current = setTimeout(() => { if (!heard) { setMsg(T("Didn't catch anything. Press the microphone and try again.")); try { r.abort(); } catch (e) { /* gone */ } } }, 8000);
     r.onresult = (ev) => {          // everything said in this go, rebuilt each time (no piece counted twice)
+      heard = true;
       let said = "";
       for (let i = 0; i < ev.results.length; i++) said = joinSpoken(said, ev.results[i][0].transcript);
       const text = joinSpoken(before.current, said);
@@ -49,7 +55,7 @@ export default function Mic({ value, onChange, disabled, max, size = 18 }) {
       else if (ev.error === "no-speech") setMsg(T("Didn't catch anything. Press the microphone and try again."));
       else if (ev.error !== "aborted") setMsg(T("Voice input isn't working just now. Please type instead."));
     };
-    r.onend = () => setOn(false);
+    r.onend = () => { clearTimeout(quiet.current); setOn(false); if (heard && onDone) onDone(); };
     rec.current = r;
     try { r.start(); setOn(true); } catch (e) { setOn(false); }
   };
@@ -60,7 +66,7 @@ export default function Mic({ value, onChange, disabled, max, size = 18 }) {
         aria-pressed={on} aria-label={on ? T("Stop listening") : T("Speak instead of typing")} title={on ? T("Stop listening") : T("Speak instead of typing")}>
         <Icon n={on ? "square" : "mic"} size={size} tone={false} />
       </button>
-      {on && <span className="micmsg live" role="status">{T("Listening…")}</span>}
+      {on && <span className="micmsg live" role="status">{T("Listening… pause or press stop when you're done")}</span>}
       {!on && msg && <span className="micmsg" role="alert">{msg}</span>}
     </span>
   );

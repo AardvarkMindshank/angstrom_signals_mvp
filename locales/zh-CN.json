@@ -3376,8 +3376,8 @@
   "Volume ×{v} of usual": "成交量为平时的 ×{v}",
   "Speak instead of typing": "用说话代替打字",
   "Stop listening": "停止聆听",
-  "Listening…": "正在聆听…",
   "The microphone is blocked. Allow it for this site in your browser's settings.": "麦克风已被阻止。请在浏览器设置中允许此网站使用。",
   "Didn't catch anything. Press the microphone and try again.": "没有听到声音。请点按麦克风再试一次。",
-  "Voice input isn't working just now. Please type instead.": "语音输入暂时无法使用，请改为打字。"
+  "Voice input isn't working just now. Please type instead.": "语音输入暂时无法使用，请改为打字。",
+  "Listening… pause or press stop when you're done": "正在聆听… 说完后停顿一下或点按停止"
 }
