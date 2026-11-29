@@ -3379,5 +3379,6 @@
   "The microphone is blocked. Allow it for this site in your browser's settings.": "Micrô đang bị chặn. Hãy cho phép trang này trong phần cài đặt trình duyệt.",
   "Didn't catch anything. Press the microphone and try again.": "Không nghe thấy gì. Hãy bấm micrô và thử lại.",
   "Voice input isn't working just now. Please type instead.": "Nhập bằng giọng nói hiện không hoạt động. Vui lòng gõ thay thế.",
-  "Listening… pause or press stop when you're done": "Đang nghe… tạm dừng hoặc bấm dừng khi bạn nói xong"
+  "Listening… pause or press stop when you're done": "Đang nghe… tạm dừng hoặc bấm dừng khi bạn nói xong",
+  "Allow the microphone when your browser asks.": "Hãy cho phép micrô khi trình duyệt hỏi."
 }

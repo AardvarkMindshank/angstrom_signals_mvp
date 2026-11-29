@@ -26,6 +26,7 @@ export function joinSpoken(before, said) {
 export default function Mic({ value, onChange, disabled, max, onDone, size = 18 }) {
   const [on, setOn] = useState(false);
   const [msg, setMsg] = useState("");
+  const [live, setLive] = useState(false);   // the microphone is on (the browser's permission question answered)
   const rec = useRef(null);
   const before = useRef("");
   const quiet = useRef(null);
@@ -42,7 +43,11 @@ export default function Mic({ value, onChange, disabled, max, onDone, size = 18 
     before.current = value || "";
     let heard = false;
     clearTimeout(quiet.current);
-    quiet.current = setTimeout(() => { if (!heard) { setMsg(T("Didn't catch anything. Press the microphone and try again.")); try { r.abort(); } catch (e) { /* gone */ } } }, 8000);
+    setLive(false);
+    r.onaudiostart = () => {        // only once the microphone is on: the 8 silent seconds don't count the permission question
+      setLive(true);
+      quiet.current = setTimeout(() => { if (!heard) { setMsg(T("Didn't catch anything. Press the microphone and try again.")); try { r.abort(); } catch (e) { /* gone */ } } }, 8000);
+    };
     r.onresult = (ev) => {          // everything said in this go, rebuilt each time (no piece counted twice)
       heard = true;
       let said = "";
@@ -55,7 +60,7 @@ export default function Mic({ value, onChange, disabled, max, onDone, size = 18 
       else if (ev.error === "no-speech") setMsg(T("Didn't catch anything. Press the microphone and try again."));
       else if (ev.error !== "aborted") setMsg(T("Voice input isn't working just now. Please type instead."));
     };
-    r.onend = () => { clearTimeout(quiet.current); setOn(false); if (heard && onDone) onDone(); };
+    r.onend = () => { clearTimeout(quiet.current); setOn(false); setLive(false); if (heard && onDone) onDone(); };
     rec.current = r;
     try { r.start(); setOn(true); } catch (e) { setOn(false); }
   };
@@ -66,7 +71,7 @@ export default function Mic({ value, onChange, disabled, max, onDone, size = 18 
         aria-pressed={on} aria-label={on ? T("Stop listening") : T("Speak instead of typing")} title={on ? T("Stop listening") : T("Speak instead of typing")}>
         <Icon n={on ? "square" : "mic"} size={size} tone={false} />
       </button>
-      {on && <span className="micmsg live" role="status">{T("Listening… pause or press stop when you're done")}</span>}
+      {on && <span className="micmsg live" role="status">{live ? T("Listening… pause or press stop when you're done") : T("Allow the microphone when your browser asks.")}</span>}
       {!on && msg && <span className="micmsg" role="alert">{msg}</span>}
     </span>
   );
