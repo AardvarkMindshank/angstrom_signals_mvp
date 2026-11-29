@@ -13,6 +13,7 @@ import { useFold, FoldName } from "../../components/Fold.jsx";
 import Pill from "../../components/Pill.jsx";
 import SentSpark from "../../components/SentSpark.jsx";
 import { sentimentHistory } from "../../lib/sentimentHistory.js";
+import { useSwitch, linkProps, Busy } from "../../components/Switch.jsx";
 
 // ₿ Crypto Signals and 📈 Equity Signals: your watchlist (or a funnel's assets at one stage) with the readings you
 // choose as columns. The data service works every column out as the classic tables do (service/signals.py).
@@ -68,11 +69,13 @@ export default function Signals({ market: wanted, account }) {
   const setMode = (mode) => { setView({ mode }); saveSettings({ [keys[2]]: mode }).catch(() => {}); };
   const setPick = (pick, stage) => { setView({ mode: "funnel", pick, stage }); saveSettings({ [keys[0]]: pick, [keys[1]]: stage }).catch(() => {}); };
   const toggleFold = (part) => setFold((f) => { const n = { ...f, [part]: !f[part] }; try { localStorage.setItem("mn_sig_fold", JSON.stringify(n)); } catch (e) { /* private window */ } return n; });
-  const mode = got ? got.mode : view.mode || "watchlist";
+  // ⚡ The switch shows what was pressed straight away (the table follows when it arrives).
+  const mode = view.mode || (got && got.mode) || "watchlist";
   const cols = got ? got.columns : [];
   const groups = cols.filter((c) => c.part === "groups"), sets = cols.filter((c) => c.part === "sets");
   const flags = (got && got.flags) || { period: true, extra: true };
   const crypto = market === "crypto";
+  const [mk, goMarket] = useSwitch(market);
   const staged = got && got.rows.some((r) => r.stage);
   const showComments = got && got.rows.some((r) => r.comments);
 
@@ -147,8 +150,8 @@ export default function Signals({ market: wanted, account }) {
         <div className="right">
           {trades.crypto && trades.equity && (
             <div className="seg" role="tablist" aria-label={T("Market")}>
-              <a role="tab" aria-selected={crypto} className={"segl" + (crypto ? " on" : "")} href="#signals/crypto">{T("Crypto")}</a>
-              <a role="tab" aria-selected={!crypto} className={"segl" + (!crypto ? " on" : "")} href="#signals/equity">{T("Equities")}</a>
+              <a role="tab" aria-selected={mk === "crypto"} className={"segl" + (mk === "crypto" ? " on" : "")} {...linkProps("crypto", "signals/crypto", goMarket)}>{T("Crypto")}</a>
+              <a role="tab" aria-selected={mk === "equity"} className={"segl" + (mk === "equity" ? " on" : "")} {...linkProps("equity", "signals/equity", goMarket)}>{T("Equities")}</a>
             </div>
           )}
         </div>
@@ -158,6 +161,7 @@ export default function Signals({ market: wanted, account }) {
           <button type="button" role="radio" aria-checked={mode === "watchlist"} className={mode === "watchlist" ? "on" : ""} onClick={() => setMode("watchlist")}><Icon n="star" size={16} /> {T("My Watchlist")}</button>
           <button type="button" role="radio" aria-checked={mode === "funnel"} className={mode === "funnel" ? "on" : ""} onClick={() => setMode("funnel")}><Icon n="funnel" size={16} /> {T("Dynamic funnel")}</button>
         </div>
+        <Busy on={busy && !!got} />
         <div className="right">
           <button type="button" className="ghost" onClick={() => setChooser(true)} title={T("Choose which Signal Groups and Signal Sets the tables show")}>
             <Icon n="columns-3" size={16} /> {T("Columns")}
@@ -165,7 +169,7 @@ export default function Signals({ market: wanted, account }) {
           <button type="button" className="ghost icon" onClick={() => setRound((n) => n + 1)} title={T("Refresh")} aria-label={T("Refresh")}>⟳</button>
         </div>
       </div>
-      {got && got.funnel && <FunnelBar f={got.funnel} onPick={setPick} />}
+      {mode === "funnel" && got && got.funnel && <FunnelBar f={{ ...got.funnel, picked: view.pick || got.funnel.picked, stage: view.pick ? view.stage : got.funnel.stage }} onPick={setPick} />}
       {err && <p className="note bad">{err}</p>}
       {!got && busy && <div className="empty" style={{ height: 300 }}>{T("Loading…")}</div>}
       {got && !rows.length && !(mode === "funnel" && got.funnel && !got.funnel.funnels.length) && <p className="sub">{mode === "funnel" ? T("No assets hold this stage right now.") : T("This watchlist is empty. Add assets in ⚙️ Settings.")}</p>}

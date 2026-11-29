@@ -15,6 +15,7 @@ import Activity from "./Activity.jsx";
 import Community from "./Community.jsx";
 import Sets from "./Sets.jsx";
 import Pill from "../../components/Pill.jsx";
+import { useSwitch, linkProps, Busy } from "../../components/Switch.jsx";
 
 // One page per asset: everything MarketNavi knows about it, reached from the search (and later from any table).
 export const mood = (s) => (s == null ? null : Math.round((Number(s) - 50) * 2));   // stored 0..100, shown −100..+100
@@ -41,6 +42,7 @@ export default function Asset({ assetKey, tab, account }) {
     return () => { live = false; };
   }, [assetKey]);
 
+  const [askedTab, goTab, tabWaiting] = useSwitch(tab || "chart");    // ⚡ the tab answers first (before any early return)
   if (!who) return <div className="empty">{T("That asset isn't one MarketNavi follows.")}</div>;
   if (row === undefined) return <div className="empty">{T("Loading…")}</div>;
   if (row === null) return <div className="empty">{T("MarketNavi has no data for this asset yet.")}</div>;
@@ -63,6 +65,7 @@ export default function Asset({ assetKey, tab, account }) {
     [crypto ? "derivatives" : "earnings", crypto ? T("Derivatives") : T("Earnings")], ["conditions", T("Conditions")],
     ["activity", T("Your activity")], ["community", T("Community")]];
   const on = tabs.some((x) => x[0] === tab) ? tab : "chart";
+  const shownTab = tabs.some((x) => x[0] === askedTab) ? askedTab : on, tabPending = tabWaiting && shownTab !== on;
 
   // Adding saves at once; removing shows "Undo" beside the button for a few seconds before it is saved.
   const toggle = async () => {
@@ -114,9 +117,10 @@ export default function Asset({ assetKey, tab, account }) {
       </p>
 
       <nav className="tabs" aria-label={T("Asset sections")}>
-        {tabs.map(([k, l]) => <a key={k} href={assetHref(assetKey, k)} className={on === k ? "on" : ""} aria-current={on === k ? "page" : undefined}>{l}</a>)}
+        {tabs.map(([k, l]) => <a key={k} className={shownTab === k ? "on" : ""} aria-current={shownTab === k ? "page" : undefined} {...linkProps(k, assetHref(assetKey, k).slice(1), goTab)}>{l}</a>)}
+        <Busy on={tabPending} />
       </nav>
-      <div>
+      <div className={tabPending ? "switching" : ""}>
         {on === "chart" && <Chart row={row} meta={meta} crypto={crypto} who={who} assetKey={assetKey} account={account} title={crypto ? name : `${name} (${symbol})`} />}
         {on === "readings" && <Readings f={f} hist={hist} />}
         {on === "news" && <News rep={rep} score={m} at={row.sentiment_updated_at} subject={assetKey} bars={row.prices} />}

@@ -1876,3 +1876,13 @@ a.jround { text-decoration: none; } .jround.off { opacity: .4; }
 @media (max-width: 640px) { .sentcell .sentspark { display: none; } }
 .jmk .jmkmood { margin-left: auto; flex: none; }
 .sentleg { display: inline-flex; align-items: center; gap: 6px; margin-left: 10px; font-weight: 400; } .sentleg i { width: 14px; height: 3px; border-radius: 2px; display: inline-block; } .sentleg i.dash { background: repeating-linear-gradient(90deg, #5b8def 0 4px, transparent 4px 7px); margin-left: 8px; }
+
+/* ⚡ The tap answers first (components/Switch.jsx): old content dims while the new one loads; a small spinner beside
+   the switch; a thin bar under the top menu while a page is on its way. */
+.switching { opacity: .55; transition: opacity .12s; pointer-events: none; }
+.busydot { display: inline-block; width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--ang-border); border-top-color: var(--gold); animation: busyspin .7s linear infinite; vertical-align: middle; flex: none; }
+@keyframes busyspin { to { transform: rotate(360deg); } }
+.navbusy { position: fixed; left: 0; right: 0; top: 0; height: 2px; z-index: 200; overflow: hidden; pointer-events: none; }
+.navbusy::after { content: ""; position: absolute; top: 0; bottom: 0; width: 30%; background: var(--gold); animation: navbusy 1s ease-in-out infinite; }
+@keyframes navbusy { from { left: -30%; } to { left: 100%; } }
+@media (prefers-reduced-motion: reduce) { .busydot, .navbusy::after { animation-duration: 2.5s; } }

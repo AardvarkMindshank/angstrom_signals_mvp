@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, startTransition, useEffect, useState } from "react";
+import React, { Suspense, lazy, useEffect, useState, useTransition } from "react";
 import Copyright from "./components/Copyright.jsx";
 import { supabase, configured, arrival, arrived, me } from "./lib/supabase.js";
 import { T, loadWords, pickLanguage } from "./lib/i18n.js";
@@ -62,10 +62,16 @@ export default function App() {
   const [account, setAccount] = useState(null);
   const [ready, setReady] = useState(false);
   const [route, setRoute] = useState(readRoute);
+  // ⚡ The menu answers first: the pressed page is highlighted at once, with a thin bar under the menu, while its code
+  // and content are on their way (the old page stays on screen until then).
+  const [routing, startRoute] = useTransition();
+  const [askedPage, setAskedPage] = useState(null);
   const [signed, setSigned] = useState(null);
   // 🔑 Arrived from a welcome or Forgot password link: choose a password first.
   const [needPassword, setNeedPassword] = useState(() => !!(arrival && arrival.access_token && ["invite", "recovery", "magiclink"].includes(arrival.type)));
   const page = route[0];
+  const shownPage = askedPage || page;
+  useEffect(() => { setAskedPage(null); }, [route]);
 
   useEffect(() => {
     applyTheme({});
@@ -99,7 +105,8 @@ export default function App() {
   useEffect(() => {
     const f = () => {
       const next = readRoute();
-      startTransition(() => setRoute((cur) => { if (cur[0] !== next[0]) window.scrollTo(0, 0); return next; }));
+      setAskedPage(next[0]);
+      startRoute(() => setRoute((cur) => { if (cur[0] !== next[0]) window.scrollTo(0, 0); return next; }));
     };
     window.addEventListener("hashchange", f); return () => window.removeEventListener("hashchange", f);
   }, []);
@@ -136,6 +143,7 @@ export default function App() {
 
   return (
     <div className="shell">
+      {routing && <div className="navbusy" aria-hidden="true" />}
       <header className="top">
         <a className="brand" href="#snapshot" aria-label="MarketNavi">
           <img src={`${import.meta.env.BASE_URL}logo.png`} alt="" width="28" height="28" />
@@ -144,7 +152,8 @@ export default function App() {
         </a>
         <Search />
         <nav className="pages" aria-label={T("Pages")}>
-          {PAGES.map(([k, label, icon]) => <a key={k} href={`#${k}`} className={page === k ? "on" : ""} aria-current={page === k ? "page" : undefined} style={{ "--pc": `var(--t-${TONE[icon] || "gold"})` }}><Icon n={icon} size={20} /><span>{label()}</span></a>)}
+          {PAGES.map(([k, label, icon]) => <a key={k} href={`#${k}`} className={shownPage === k ? "on" : ""} aria-current={shownPage === k ? "page" : undefined}
+            onClick={(e) => { if (e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) setAskedPage(k); }} style={{ "--pc": `var(--t-${TONE[icon] || "gold"})` }}><Icon n={icon} size={20} /><span>{label()}</span></a>)}
         </nav>
         <div className="right">
           <SidePanel onScreen={page === "asset" ? `The person is looking at the asset page for ${route[1]} (${route[2] || "chart"} tab).` : page === "search" ? `The person searched for “${route[1]}”.` : `The person is on the ${page} page.`} />

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, useDeferredValue } from "react";
 import Icon from "../../components/Icon.jsx";
 import { T } from "../../lib/i18n.js";
 import { insights, connections, forgetInsights, rpc } from "../../lib/api.js";
@@ -11,6 +11,7 @@ import Behaviour from "./Behaviour.jsx";
 import OpenNow from "./OpenNow.jsx";
 import TradesD from "./TradesD.jsx";
 import Review from "./Review.jsx";
+import { Busy } from "../../components/Switch.jsx";
 
 const TABS = [["perf", () => T("Performance")], ["edge", () => T("Edge")], ["risk", () => T("Risk & exits")],
   ["behav", () => T("Behaviour")], ["open", () => T("Open now")], ["trades", () => T("Trades")]];
@@ -39,6 +40,10 @@ export default function TradeLog({ account, view }) {
   const [doc, setDoc] = useState(null);
   const [state, setState] = useState("loading");
   const [toast, setToast] = useState("");
+  // ⚡ The buttons answer first: the numbers on screen stay, dimmed with a spinner, while new ones are worked out, and a
+  // section's (sometimes heavy) content is drawn just after its pill lights up.
+  const [fetching, setFetching] = useState(false);
+  const tabShown = useDeferredValue(tab);
 
   const loadConns = () => connections().then(setConns).catch(() => setConns([]));
   useEffect(() => { loadConns(); }, []);
@@ -68,12 +73,13 @@ export default function TradeLog({ account, view }) {
   useEffect(() => {
     if (!conns || !conns.length) return;
     let live = true;
-    setState((s) => (s === "ready" ? "ready" : "loading"));
+    setState((s) => (s === "ready" ? "ready" : "loading")); setFetching(true);
     insights(scope, who, period).then((row) => {
       if (!live) return;
+      setFetching(false);
       if (!row) { setDoc(null); setState("none"); return; }
       setDoc(row); setState("ready");
-    }).catch(() => live && setState("error"));
+    }).catch(() => { if (live) { setFetching(false); setState("error"); } });
     return () => { live = false; };
   }, [conns, scope, who, period]);
 
@@ -163,28 +169,34 @@ export default function TradeLog({ account, view }) {
             </div>
           )
           : <span className="m">{T("Your plan shows the last year. Pro and Elite show your whole history.")}</span>}
+        <Busy on={fetching && !!d} />
       </div>
 
       {state === "loading" && !d && <div className="empty">{T("Loading your Trade Log…")}</div>}
       {state === "none" && <div className="empty">{T("Your Trade Log is being worked out after the first sync. Check back in about 10 minutes.")}</div>}
       {state === "error" && !d && <div className="empty">{T("The Trade Log could not load just now.")}</div>}
 
-      {d && tab === "perf" && <Scorecard d={d} />}
-      {d && tab === "perf" && <ClosedRow d={d} whose={who} />}
+      <div className={fetching && d ? "switching" : ""}>
+      {d && tabShown === "perf" && <Scorecard d={d} />}
+      {d && tabShown === "perf" && <ClosedRow d={d} whose={who} />}
 
       {d && (
         <nav className="tlpills" aria-label={T("Trade Log sections")}>
           {TABS.map(([k, l]) => (
             <button key={k} type="button" className={tab === k ? "on" : ""} aria-current={tab === k} onClick={() => pick(setTab, "tab")(k)}>{l()}</button>
           ))}
+          <Busy on={tab !== tabShown} />
         </nav>
       )}
-      {d && tab === "perf" && <Performance d={d} whose={who} names={label} etoro={scope === "all" ? conns.some((c) => c.platform === "etoro") : (conns.find((c) => c.id === scope) || {}).platform === "etoro"} />}
-      {d && tab === "edge" && <Edge d={d} />}
-      {d && tab === "risk" && <Risk d={d} />}
-      {d && tab === "behav" && <><Behaviour d={d} /><Review account={account} classes={classes} /></>}
-      {d && tab === "open" && <OpenNow d={d} />}
-      {d && tab === "trades" && <TradesD scope={scope} whose={who} since={d.start} hideRewards={!!(d.rewards && d.rewards.count)} zone={account.zone} conns={conns} />}
+      <div className={tab !== tabShown ? "switching" : ""}>
+      {d && tabShown === "perf" && <Performance d={d} whose={who} names={label} etoro={scope === "all" ? conns.some((c) => c.platform === "etoro") : (conns.find((c) => c.id === scope) || {}).platform === "etoro"} />}
+      {d && tabShown === "edge" && <Edge d={d} />}
+      {d && tabShown === "risk" && <Risk d={d} />}
+      {d && tabShown === "behav" && <><Behaviour d={d} /><Review account={account} classes={classes} /></>}
+      {d && tabShown === "open" && <OpenNow d={d} />}
+      {d && tabShown === "trades" && <TradesD scope={scope} whose={who} since={d.start} hideRewards={!!(d.rewards && d.rewards.count)} zone={account.zone} conns={conns} />}
+      </div>
+      </div>
       <Disclaimer />
     </div>
   );

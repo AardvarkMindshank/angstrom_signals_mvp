@@ -7,6 +7,7 @@ import { supabase, me } from "../../../lib/supabase.js";
 import { saveSettings } from "../../../lib/account.js";
 import { drawingKey } from "../../../lib/assets.js";
 import { mount, startResize } from "./engine.js";
+import { Busy } from "../../../components/Switch.jsx";
 
 // ⭐ Pro: the full classic chart. Every candle size from 5 minutes to a month, every indicator, Sonar and its
 // markers, chart shapes, fair value gaps, single prints, liquidation levels, Fed/CPI/jobs days, earnings days,
@@ -147,6 +148,7 @@ export default function Pro({ assetKey, who, title, account }) {
             <button key={k} type="button" className={pick.interval === k ? "on" : ""} aria-pressed={pick.interval === k} title={iv[k]}
               onClick={() => set({ interval: k }, { chart_interval: k })}>{IV_SHORT[k] || k}</button>
           ))}
+          <Busy on={busy && !!got} label={T("Drawing the chart…")} />
         </div>
         <div className="chips right" role="group" aria-label={T("Period")}>
           {(opts && opts.ranges ? opts.ranges : ["7D", "1M", "3M", "1Y", "All"]).map((k) => (

@@ -5,6 +5,7 @@ import { candles } from "../../lib/assets.js";
 import { sonar as loadSonar } from "../../lib/service.js";
 import { usd, pct, dayMonthYear, tone } from "../../lib/format.js";
 import { sentimentHistory, stepAt } from "../../lib/sentimentHistory.js";
+import { Busy } from "../../components/Switch.jsx";
 
 const Pro = lazy(() => import("./pro/Pro.jsx"));      // loaded only when Pro is picked
 const RANGES = [["1M", 22, 31], ["3M", 66, 92], ["6M", 130, 183], ["1Y", 252, 365], ["2Y", 504, 730]];
@@ -134,6 +135,7 @@ function Technical({ bars, pair, assetKey, crypto }) {
   const [tf, setTf] = useState("1d");
   const [rows, setRows] = useState(null);
   const [err, setErr] = useState("");
+  const [fetching, setFetching] = useState(false);
   const [on, setOn] = useState(() => { try { return JSON.parse(localStorage.getItem("mn_chart_ind")) || { ma: true, draw: true }; } catch (e) { return { ma: true, draw: true }; } });
   const flip = (k) => setOn((o) => { const n = { ...o, [k]: !o[k] }; try { localStorage.setItem("mn_chart_ind", JSON.stringify(n)); } catch (e) { /* private window */ } return n; });
   const box = useRef(null), rbox = useRef(null), mbox = useRef(null), sbox = useRef(null), nbox = useRef(null);
@@ -157,9 +159,10 @@ function Technical({ bars, pair, assetKey, crypto }) {
     let live = true; setErr("");
     if (tf === "1d") { setRows(daily); return; }
     if (tf === "1w" && !pair) { setRows(weekly(daily)); return; }
-    setRows(null);
-    candles(pair, tf).then((r) => live && setRows(r)).catch(() => { if (live) { setErr(T("Binance's candles couldn't load just now; showing daily candles.")); setRows(daily); } });
-    return () => { live = false; };
+    setFetching(true);         // ⚡ the old candles stay, dimmed, until the new size arrives
+    candles(pair, tf).then((r) => { if (live) { setRows(r); setFetching(false); } })
+      .catch(() => { if (live) { setFetching(false); setErr(T("Binance's candles couldn't load just now; showing daily candles.")); setRows(daily); } });
+    return () => { live = false; setFetching(false); };
   }, [tf, pair, daily]);
 
   useEffect(() => {
@@ -227,6 +230,7 @@ function Technical({ bars, pair, assetKey, crypto }) {
       <div className="bar" style={{ marginBottom: 8 }}>
         <div className="chips" role="group" aria-label={T("Candle size")}>
           {frames.map(([k, l]) => <button key={k} type="button" className={tf === k ? "on" : ""} aria-pressed={tf === k} onClick={() => setTf(k)}>{l}</button>)}
+          <Busy on={fetching} />
         </div>
         <div className="chips right ind" role="group" aria-label={T("Indicators")}>
           {IND().map(([k, l]) => <button key={k} type="button" className={on[k] ? "on" : ""} aria-pressed={!!on[k]} onClick={() => flip(k)}>{l}</button>)}
@@ -235,7 +239,7 @@ function Technical({ bars, pair, assetKey, crypto }) {
       {err && <p className="sub">{err}</p>}
       {!rows ? <div className="empty" style={{ height: 420 }}>{T("Loading…")}</div> : (
         <>
-          <div ref={box} style={{ height: 420 }} />
+          <div ref={box} style={{ height: 420 }} className={fetching ? "switching" : ""} />
           {on.rsi && <><div className="sublabel">RSI (14)</div><div ref={rbox} style={{ height: 130 }} /></>}
           {on.macd && <><div className="sublabel">MACD (12, 26, 9)</div><div ref={mbox} style={{ height: 130 }} /></>}
           {on.sent && <><div className="sublabel">{T("News sentiment, −100 to +100")} <span className="sentleg"><i style={{ background: "var(--gold)" }} />{T("This asset")} <i className="dash" />{crypto ? T("Crypto market") : T("Stock market")}</span></div>

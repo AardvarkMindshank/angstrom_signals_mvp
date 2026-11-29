@@ -17,6 +17,7 @@ import { PURPOSE, PurposeIcon, PlanSheet, outLabel } from "./Purpose.jsx";
 import { Face, MOODS, TAGS, NEXT_STATE, STATE_WORD, STATE_ICON, dayState, streak, tradeName } from "./parts.jsx";
 import Pill from "../../components/Pill.jsx";
 import { sentimentHistory, onDay, localDay } from "../../lib/sentimentHistory.js";
+import { useSwitch } from "../../components/Switch.jsx";
 
 // 📔 Journal › Daily log (29 Nov 2026, approved mock-up B): one day from morning to evening. The week strip picks the
 // day; then the morning (the day's video, Morning Outlook and Passage Plan, and the member's own plan points), the
@@ -35,7 +36,8 @@ export default function DailyLog({ account, day: asked }) {
   const zone = account.zone;
   const today = todayIn(zone);
   const day = asked && asked <= today ? asked : today;
-  const go = (d) => { window.location.hash = d === today ? "journal/day" : `journal/day/${d}`; };
+  const [shownDay, goDay, dayPending] = useSwitch(day);           // ⚡ the pressed day lights up at once
+  const go = (d) => goDay(d, d === today ? "journal/day" : `journal/day/${d}`);
   const monday = mondayOf(day), sunday = shiftDay(monday, 6);
   const week = useMemo(() => Array.from({ length: 7 }, (_, i) => shiftDay(monday, i)), [monday]);
 
@@ -110,8 +112,8 @@ export default function DailyLog({ account, day: asked }) {
         {week.map((d) => {
           const r = days[d], st = dayState(r), n = (trades[d] ? new Set([...trades[d].opened, ...trades[d].closed].map((t) => (t.live ? "p" : "t") + t.id)).size : 0);
           return (
-            <button key={d} type="button" disabled={isFuture(d)} onClick={() => go(d)} aria-current={d === day ? "date" : undefined}
-              className={`jwday s-${st || "none"}${d === day ? " on" : ""}`} aria-label={longDay(d)} title={longDay(d)}>
+            <button key={d} type="button" disabled={isFuture(d)} onClick={() => go(d)} aria-current={d === shownDay ? "date" : undefined}
+              className={`jwday s-${st || "none"}${d === shownDay ? " on" : ""}`} aria-label={longDay(d)} title={longDay(d)}>
               <span className="jwlabel">{dayLabel(d)}</span>
               <span className={r && r.mood ? "jwface" : "jwface none"}><Face mood={r && r.mood ? r.mood : 3} size={30} stroke={1.8} label={r && r.mood ? MOODS()[r.mood - 1] : undefined} /></span>
               <span className="jwdots">{Array.from({ length: Math.min(n, 6) }, (_, i) => <i key={i} />)}</span>
@@ -123,7 +125,7 @@ export default function DailyLog({ account, day: asked }) {
         <WeekRing week={week} days={days} today={today} run={streak(days, today)} />
       </div>
 
-      <div className="jdaywrap">
+      <div className={"jdaywrap" + (dayPending ? " switching" : "")}>
         <div className="jmain">
           <section className="jmorning" aria-label={T("Morning")}>
             <VideoTile day={day} />

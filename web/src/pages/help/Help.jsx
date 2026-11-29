@@ -6,6 +6,7 @@ import { showAgain } from "../../components/GettingStarted.jsx";
 import Feedback from "./Feedback.jsx";
 import About from "./About.jsx";
 import { Player, helpData } from "../../components/VideoPlayer.jsx";
+import { useSwitch, linkProps } from "../../components/Switch.jsx";
 
 // 📖 Help and guides: the topics down the left (as Settings), each the same explanation the classic app gives, in
 // the member's language (web/scripts/help.py writes them at build time), and the training videos.
@@ -16,6 +17,7 @@ const load = helpData;
 export default function Help({ topic, account }) {
   const [d, setD] = useState(null);
   const [video, setVideo] = useState(null);
+  const [shown, go, pending] = useSwitch(topic || "start");     // ⚡ the topic lights up at once (before the early return)
   useEffect(() => { load().then(setD); }, []);
   if (!d) return <div className="page"><div className="empty" style={{ height: 300 }}>{T("Loading…")}</div></div>;
   const all = [...d.topics, { key: "videos", title: T("Training videos"), icon: "clapperboard" }, { key: "feedback", title: T("Feedback"), icon: "message-square-text" }, { key: "about", title: T("About"), icon: "info" }];
@@ -26,12 +28,12 @@ export default function Help({ topic, account }) {
       <nav className="snav" aria-label={T("Help and guides")}>
         <h1>{T("Help and guides")}</h1>
         {all.map((x) => (
-          <a key={x.key} href={`#help/${x.key}`} className={on === x.key ? "on" : ""} aria-current={on === x.key ? "page" : undefined}>
+          <a key={x.key} {...linkProps(x.key, `help/${x.key}`, go)} className={(all.some((y) => y.key === shown) ? shown : on) === x.key ? "on" : ""} aria-current={on === x.key ? "page" : undefined}>
             <Tile n={x.icon} size={17} /> {noEmoji(x.title)}
           </a>
         ))}
       </nav>
-      <div className="sbody">
+      <div className={"sbody" + (pending ? " switching" : "")}>
         <h2 className="helph"><Tile n={cur.icon} size={18} /> {noEmoji(cur.title)}</h2>
         {on === "about" ? <About /> : on === "feedback" ? <Feedback /> : on === "videos" ? <Videos series={d.videos} play={setVideo} />
           : cur.blocks.map((b, i) => <Markdown key={i} text={b} />)}

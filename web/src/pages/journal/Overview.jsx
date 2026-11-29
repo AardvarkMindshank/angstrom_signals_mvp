@@ -9,6 +9,7 @@ import { journalDays, tradesByDay, todayIn, shiftDay, monthStart, monthDays, wee
 import { Face, MOODS, dayState, streak, tradeName } from "./parts.jsx";
 import { plans as loadPlans, planKey, heldDays, ranPast } from "../../lib/plans.js";
 import { PURPOSE, PurposeIcon, KINDS } from "./Purpose.jsx";
+import { useSwitch, linkProps } from "../../components/Switch.jsx";
 
 // 📔 Journal › Overview (29 Nov 2026, approved mock-up A). The period switch and the month arrows sit in the Journal's
 // header (OverviewBar). Then: the latest weekly review, four rings for the period (each against the period before), week
@@ -50,17 +51,21 @@ function spans(month, period, today) {
 
 export function OverviewBar({ account, route }) {
   const today = todayIn(account.zone);
-  const { month, period } = chosen(route, today);
+  const chose = chosen(route, today);
+  // ⚡ the period and month answer first; the figures below follow
+  const [pick, go] = useSwitch(`${chose.month}|${chose.period}`);
+  const [month, period] = pick.split("|");
+  const to = (m, p) => linkProps(`${m}|${p}`, href(m, p, today).slice(1), go);
   return (
     <div className="jobar">
       <div className="seg" role="group" aria-label={T("Period")}>
-        {PERIODS().map(([k, l]) => <a key={k} href={href(month, k, today)} className={"segl" + (period === k ? " on" : "")} aria-current={period === k ? "true" : undefined}>{l}</a>)}
+        {PERIODS().map(([k, l]) => <a key={k} {...to(month, k)} className={"segl" + (period === k ? " on" : "")} aria-current={period === k ? "true" : undefined}>{l}</a>)}
       </div>
-      <a className="jround" href={href(monthStart(shiftDay(month, -1)), period, today)} aria-label={T("The month before")} title={T("The month before")}><Icon n="chevron-left" size={16} /></a>
+      <a className="jround" {...to(monthStart(shiftDay(month, -1)), period)} aria-label={T("The month before")} title={T("The month before")}><Icon n="chevron-left" size={16} /></a>
       <span className="jmonth">{monthLabel(month)}</span>
       {month >= monthStart(today)
         ? <span className="jround off" aria-hidden="true"><Icon n="chevron-right" size={16} /></span>
-        : <a className="jround" href={href(monthStart(shiftDay(month, 32)), period, today)} aria-label={T("The month after")} title={T("The month after")}><Icon n="chevron-right" size={16} /></a>}
+        : <a className="jround" {...to(monthStart(shiftDay(month, 32)), period)} aria-label={T("The month after")} title={T("The month after")}><Icon n="chevron-right" size={16} /></a>}
     </div>
   );
 }
@@ -74,14 +79,15 @@ export default function Overview({ account, route }) {
   const ganttFrom = shiftDay(sp.end, -59);                                  // 60 days of trades
   const from = [sp.prevStart, weeksFrom, ganttFrom, month, shiftDay(today, -60)].sort()[0];
   const [days, setDays] = useState(null);
+  const [loading, setLoading] = useState(true);     // ⚡ a new period keeps the old figures on screen, dimmed, until the new ones arrive
   const [trades, setTrades] = useState({});
   const [rv, setRv] = useState(null);
   const [plans, setPlans] = useState({});
   useEffect(() => { loadPlans().then(setPlans).catch(() => setPlans({})); }, []);
   useEffect(() => {
-    let live = true; setDays(null);
-    journalDays(from, today).then((d) => live && setDays(d)).catch(() => live && setDays({}));
-    tradesByDay(from, today, zone).then((t) => live && setTrades(t)).catch(() => live && setTrades({}));
+    let live = true; setLoading(true);
+    Promise.all([journalDays(from, today).catch(() => ({})), tradesByDay(from, today, zone).catch(() => ({}))])
+      .then(([d, t]) => { if (live) { setDays(d); setTrades(t); setLoading(false); } });
     return () => { live = false; };
   }, [from]);
   useEffect(() => {
@@ -94,7 +100,7 @@ export default function Overview({ account, route }) {
   const planned = !!(todayRow && todayRow.plan && todayRow.plan.length);
   const checked = !!(todayRow && (todayRow.checked_in_at || todayRow.mood));
   return (
-    <>
+    <div className={loading ? "switching" : ""}>
       {rv && (
         <a className="jreview" href="#journal/review">
           <span className="jtodayicon"><Icon n="compass" size={22} tone={false} /></span>
@@ -117,7 +123,7 @@ export default function Overview({ account, route }) {
       </div>
       <TradesOverTime trades={trades} from={ganttFrom} end={sp.end} zone={zone} plans={plans} />
       <ResultsByPurpose trades={trades} end={sp.end} plans={plans} />
-    </>
+    </div>
   );
 }
 

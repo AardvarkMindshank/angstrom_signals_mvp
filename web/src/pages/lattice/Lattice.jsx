@@ -12,6 +12,7 @@ import latticeSet, { css as setCss } from "../../generated/lattice_set.js";
 import Prism from "./Prism.jsx";
 import Funnels from "./Funnels.jsx";
 import Soundings from "./Soundings.jsx";
+import { useSwitch, Busy } from "../../components/Switch.jsx";
 
 // 🧩 Lattice, the research workspace: Signal Groups (signals combined into one reading with labels) and Signal Sets
 // (Groups and signals connected into a Yes / No decision). The editors are the classic app's own (hosted by
@@ -27,21 +28,25 @@ const SECTIONS = [
 
 export default function Lattice({ section, start }) {
   const sec = SECTIONS.some((s) => s[0] === section) ? section : "groups";
+  const [shown, go, pending] = useSwitch(sec);
   return (
     <div className="page latp">
       <h1 className="ptitle"><Tile n="sailboat" size={22} /> {T("Canvas")}</h1>
       <p className="sub">{T("Your market research workspace · preview: descriptive readings, not forecasts or advice")}</p>
       <div className="chips" role="tablist" aria-label={T("Canvas section")}>
         {SECTIONS.map(([k, icon, name, help]) => (
-          <button key={k} type="button" role="tab" aria-selected={sec === k} className={sec === k ? "on" : ""} title={help ? help() : ""}
-            onClick={() => { window.location.hash = `canvas/${k}`; }}><Icon n={icon} size={16} /> {name()}</button>
+          <button key={k} type="button" role="tab" aria-selected={shown === k} className={shown === k ? "on" : ""} title={help ? help() : ""}
+            onClick={() => go(k, `canvas/${k}`)}><Icon n={icon} size={16} /> {name()}</button>
         ))}
+        <Busy on={pending} />
       </div>
+      <div className={pending ? "switching" : ""}>
       {sec === "groups" || sec === "sets" ? <Editor key={sec + (start || "")} kind={sec === "groups" ? "group" : "set"} start={start} />
         : sec === "radar" ? <Prism />
         : sec === "funnels" ? <Funnels />
         : sec === "soundings" ? <Soundings />
         : <Editor key="groups" kind="group" />}
+      </div>
     </div>
   );
 }

@@ -11,6 +11,7 @@ import { assetHref } from "../../components/Search.jsx";
 import Communities from "../../components/Communities.jsx";
 import Push from "../../components/Push.jsx";
 import Score from "../../components/Score.jsx";
+import { useSwitch, linkProps } from "../../components/Switch.jsx";
 
 // ⚙️ Settings: one page, sections down the left, each choice saved the moment it changes. Everything is stored
 // where the classic app keeps it, so both apps stay in step.
@@ -32,6 +33,7 @@ export default function Settings({ account, section }) {
   const timer = useRef(null);
   useEffect(() => { acct.preferences().then(setPrefs).catch(() => setPrefs({ settings: {}, crypto: {}, equity: {} })); acct.alertPrefs().then(setAlerts); }, []);
   const on = SECTIONS().some((s) => s[0] === section) ? section : "account";
+  const [shown, go, pending] = useSwitch(on);                  // ⚡ the section lights up at once
   const flash = (ok) => { setSaved(ok ? T("Saved") : T("That didn't save. Please try again.")); clearTimeout(timer.current); timer.current = setTimeout(() => setSaved(""), 2200); };
   const set = async (updates) => {
     setPrefs((p) => ({ ...p, settings: { ...p.settings, ...updates } }));
@@ -49,12 +51,12 @@ export default function Settings({ account, section }) {
       <nav className="snav" aria-label={T("Settings")}>
         <h1>{T("Settings")}</h1>
         {SECTIONS().map(([k, l, d]) => (
-          <a key={k} href={`#settings/${k}`} className={on === k ? "on" : ""} aria-current={on === k ? "page" : undefined}>
+          <a key={k} {...linkProps(k, `settings/${k}`, go)} className={shown === k ? "on" : ""} aria-current={shown === k ? "page" : undefined}>
             <Tile n={d} size={17} />{l}
           </a>
         ))}
       </nav>
-      <div className="sbody">
+      <div className={"sbody" + (pending ? " switching" : "")}>
         {on === "account" && <Account {...props} />}
         {on === "display" && <Display {...props} />}
         {on === "markets" && <Markets {...props} />}
