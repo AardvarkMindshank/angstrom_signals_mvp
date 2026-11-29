@@ -3390,5 +3390,7 @@
   "Drag to move": "Kéo để di chuyển",
   "Video size": "Kích thước video",
   "Start the series again": "Bắt đầu lại loạt video",
-  "Videos in this series": "Các video trong loạt này"
+  "Videos in this series": "Các video trong loạt này",
+  "Remove {symbol} from My Watchlist": "Xóa {symbol} khỏi Danh sách theo dõi của tôi",
+  "Remove {symbol} from My Watchlist?": "Xóa {symbol} khỏi Danh sách theo dõi của tôi?"
 }

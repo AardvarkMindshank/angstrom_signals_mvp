@@ -3390,5 +3390,7 @@
   "Drag to move": "Taşımak için sürükle",
   "Video size": "Video boyutu",
   "Start the series again": "Seriyi baştan başlat",
-  "Videos in this series": "Bu serideki videolar"
+  "Videos in this series": "Bu serideki videolar",
+  "Remove {symbol} from My Watchlist": "{symbol} varlığını İzleme Listem'den kaldır",
+  "Remove {symbol} from My Watchlist?": "{symbol} varlığı İzleme Listem'den kaldırılsın mı?"
 }

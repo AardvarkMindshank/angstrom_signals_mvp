@@ -3390,5 +3390,7 @@
   "Drag to move": "Arraste para mover",
   "Video size": "Tamanho do vídeo",
   "Start the series again": "Recomeçar a série",
-  "Videos in this series": "Vídeos desta série"
+  "Videos in this series": "Vídeos desta série",
+  "Remove {symbol} from My Watchlist": "Remover {symbol} da Minha lista",
+  "Remove {symbol} from My Watchlist?": "Remover {symbol} da Minha lista?"
 }

@@ -3390,5 +3390,7 @@
   "Drag to move": "拖动以移动",
   "Video size": "视频大小",
   "Start the series again": "从头开始本系列",
-  "Videos in this series": "本系列视频"
+  "Videos in this series": "本系列视频",
+  "Remove {symbol} from My Watchlist": "从我的关注列表中移除 {symbol}",
+  "Remove {symbol} from My Watchlist?": "要从我的关注列表中移除 {symbol} 吗？"
 }

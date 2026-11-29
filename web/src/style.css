@@ -1256,3 +1256,9 @@ a.spill:hover { box-shadow: inset 0 0 0 1px currentColor; }
   .vbar { cursor: default; }
   .vbar .ic:first-child { display: none; }
 }
+
+/* the pop-up that asks before something is removed (components/Confirm.jsx ConfirmPop) */
+.cpop { position: fixed; z-index: 90; background: var(--ang-surface); border: 1px solid var(--ang-border); border-radius: 12px; padding: 12px 14px;
+  box-shadow: 0 10px 30px rgba(6,26,50,.22); box-sizing: border-box; }
+.cpop p { margin: 0 0 10px; font-size: 14px; font-weight: 600; color: var(--ang-text); }
+.cpop .bar { gap: 8px; }

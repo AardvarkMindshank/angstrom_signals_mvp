@@ -3390,5 +3390,7 @@
   "Drag to move": "드래그하여 이동",
   "Video size": "동영상 크기",
   "Start the series again": "시리즈 처음부터 다시",
-  "Videos in this series": "이 시리즈의 동영상"
+  "Videos in this series": "이 시리즈의 동영상",
+  "Remove {symbol} from My Watchlist": "내 관심 목록에서 {symbol} 제거",
+  "Remove {symbol} from My Watchlist?": "내 관심 목록에서 {symbol}을(를) 제거할까요?"
 }

@@ -3390,5 +3390,7 @@
   "Drag to move": "ドラッグして移動",
   "Video size": "動画のサイズ",
   "Start the series again": "シリーズを最初から",
-  "Videos in this series": "このシリーズの動画"
+  "Videos in this series": "このシリーズの動画",
+  "Remove {symbol} from My Watchlist": "{symbol}をマイウォッチリストから削除",
+  "Remove {symbol} from My Watchlist?": "{symbol}をマイウォッチリストから削除しますか？"
 }

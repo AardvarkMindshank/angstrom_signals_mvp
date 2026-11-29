@@ -42,3 +42,38 @@ export function useDelayed(ms = 6000) {
 export function UndoButton({ onUndo, className = "" }) {
   return <button type="button" className={"undo " + className} onClick={onUndo}><Icon n="undo-2" size={15} /> {T("Undo")}</button>;
 }
+
+// A small pop-up beside the button that asks first (29 Nov 2026: removing a watchlist asset). It floats over the page,
+// so a table's scrolling box can't cut it off. Closes on Cancel, Esc or a click elsewhere.
+export function ConfirmPop({ children, ask, yes = T("Remove"), onYes, className = "ghost icon", title, label }) {
+  const [at, setAt] = useState(null);
+  const btn = useRef(null), pop = useRef(null);
+  useEffect(() => {
+    if (!at) return;
+    const away = (e) => { if (pop.current && !pop.current.contains(e.target) && !btn.current.contains(e.target)) setAt(null); };
+    const key = (e) => { if (e.key === "Escape") setAt(null); };
+    const gone = () => setAt(null);
+    document.addEventListener("pointerdown", away); window.addEventListener("keydown", key); window.addEventListener("scroll", gone, true);
+    if (pop.current) { const b = pop.current.querySelector("button"); if (b) b.focus(); }
+    return () => { document.removeEventListener("pointerdown", away); window.removeEventListener("keydown", key); window.removeEventListener("scroll", gone, true); };
+  }, [at]);
+  const open = () => {
+    const r = btn.current.getBoundingClientRect(), w = 260;
+    setAt({ left: Math.min(Math.max(8, r.left), window.innerWidth - w - 8), top: r.bottom + 6 > window.innerHeight - 110 ? Math.max(8, r.top - 104) : r.bottom + 6, width: w });
+  };
+  return (
+    <>
+      <button ref={btn} type="button" className={className} title={title} aria-label={label || title} aria-haspopup="dialog" aria-expanded={!!at} onClick={() => (at ? setAt(null) : open())}>{children}</button>
+      {at && (
+        <div ref={pop} className="cpop" role="dialog" aria-label={ask} style={at}>
+          <p>{ask}</p>
+          <div className="bar">
+            <button type="button" className="danger-btn sm" onClick={() => { setAt(null); onYes(); }}>{yes}</button>
+            <button type="button" className="ghost sm" onClick={() => setAt(null)}>{T("Cancel")}</button>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+

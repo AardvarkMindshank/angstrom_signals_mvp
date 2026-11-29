@@ -3390,5 +3390,7 @@
   "Drag to move": "Zum Verschieben ziehen",
   "Video size": "Videogröße",
   "Start the series again": "Die Reihe von vorn beginnen",
-  "Videos in this series": "Videos dieser Reihe"
+  "Videos in this series": "Videos dieser Reihe",
+  "Remove {symbol} from My Watchlist": "{symbol} aus Meine Watchlist entfernen",
+  "Remove {symbol} from My Watchlist?": "{symbol} aus Meine Watchlist entfernen?"
 }

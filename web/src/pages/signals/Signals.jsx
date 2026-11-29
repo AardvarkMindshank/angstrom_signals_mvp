@@ -5,6 +5,7 @@ import Icon, { Glyphs, Lead, plain, Tile } from "../../components/Icon.jsx";
 import { T, lang } from "../../lib/i18n.js";
 import { call } from "../../lib/service.js";
 import { saveSettings, watchSet } from "../../lib/account.js";
+import { ConfirmPop } from "../../components/Confirm.jsx";
 import { watchlists, watchName } from "../../lib/assets.js";
 import { usd, signed, compact } from "../../lib/format.js";
 import { assetHref, Logo } from "../../components/Search.jsx";
@@ -123,6 +124,9 @@ export default function Signals({ market: wanted, account }) {
       <button type="button" onClick={() => setSort({ by, dir: sort.by === by ? -sort.dir : by === "name" ? 1 : -1 })}>{children}{sort.by === by ? (sort.dir > 0 ? " ↑" : " ↓") : ""}</button>
     </th>
   );
+  const drop = async (r) => {
+    try { await watchSet(crypto ? "crypto" : "equity", r.id, null); watchlists.reset(); setRound((n) => n + 1); } catch (e) { /* stays as it was */ }
+  };
   const add = async (r) => {
     try { const kind = crypto ? "crypto" : "equity"; await watchSet(kind, r.id, await watchName(kind, r.id, r.symbol)); watchlists.reset(); setRound((n) => n + 1); } catch (e) { /* stays as it was */ }
   };
@@ -202,7 +206,9 @@ export default function Signals({ market: wanted, account }) {
                   <tr key={r.key}>
                     <td className="sticky">
                       <span className="aname"><Logo a={{ symbol: r.symbol }} src={r.logo} size={24} /><a href={assetHref(r.key, "chart")}><b>{r.symbol}</b></a>
-                        {!r.own && <button type="button" className="ghost icon addw" title={T("Add {symbol} to My Watchlist", { symbol: r.symbol })} aria-label={T("Add {symbol} to My Watchlist", { symbol: r.symbol })} onClick={() => add(r)}>＋</button>}</span>
+                        {!r.own && <button type="button" className="ghost icon addw" title={T("Add {symbol} to My Watchlist", { symbol: r.symbol })} aria-label={T("Add {symbol} to My Watchlist", { symbol: r.symbol })} onClick={() => add(r)}>＋</button>}
+                        {r.own && <ConfirmPop className="ghost icon addw" title={T("Remove {symbol} from My Watchlist", { symbol: r.symbol })}
+                          ask={T("Remove {symbol} from My Watchlist?", { symbol: r.symbol })} yes={T("Remove")} onYes={() => drop(r)}>−</ConfirmPop>}</span>
                       {r.problem && <div className="m">{r.problem}</div>}
                     </td>
                     {staged && <td title={r.stage ? r.stage.tip : ""} className="help">{r.stage ? <Glyphs text={r.stage.icon} /> : "—"}</td>}
