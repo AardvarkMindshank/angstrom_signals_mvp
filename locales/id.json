@@ -3768,5 +3768,8 @@
   "No take-profit or stop": "Tanpa target maupun stop",
   "Journal review": "Ulasan jurnal",
   "Crypto Watchlist & Signals": "Daftar Pantau & Sinyal Kripto",
-  "Equity Watchlist & Signals": "Daftar Pantau & Sinyal Saham"
+  "Equity Watchlist & Signals": "Daftar Pantau & Sinyal Saham",
+  "None yet": "Belum ada",
+  "this week": "minggu ini",
+  "Copied trades aren't counted here: they follow someone else's decisions. You'll find them in the Trade log.": "Trade salinan tidak dihitung di sini: trade itu mengikuti keputusan orang lain. Kamu bisa melihatnya di log trade."
 }

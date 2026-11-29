@@ -3768,5 +3768,8 @@
   "No take-profit or stop": "没有止盈或止损",
   "Journal review": "日志回顾",
   "Crypto Watchlist & Signals": "加密货币关注列表与信号",
-  "Equity Watchlist & Signals": "股票关注列表与信号"
+  "Equity Watchlist & Signals": "股票关注列表与信号",
+  "None yet": "暂无",
+  "this week": "本周",
+  "Copied trades aren't counted here: they follow someone else's decisions. You'll find them in the Trade log.": "跟单交易不计入此处：它们遵循的是别人的决定。你可以在交易记录中找到它们。"
 }

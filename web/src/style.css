@@ -1731,6 +1731,12 @@ a.jround { text-decoration: none; } .jround.off { opacity: .4; }
 .jd-y { background: var(--acc); } :root.night .jd-y { background: #fff; }
 .jd-o { border: 1.5px solid var(--grey); } :root.night .jd-o { border-color: rgba(255,255,255,.6); }
 .jd-r { background: #f0a24a; }
+/* a column with more dots than fit: the top is cut with a zigzag and carries the true number */
+.jdotcol { position: relative; }
+.jdotcol.over { padding-top: 22px; }
+.jdover { position: absolute; top: 3px; left: 0; right: 0; text-align: center; font-size: 11px; font-weight: 700; line-height: 14px; font-variant-numeric: tabular-nums; }
+.jdotcol.over::before { content: ""; position: absolute; left: 4px; right: 4px; top: 17px; height: 4px; background: linear-gradient(135deg, transparent 33%, currentColor 33% 50%, transparent 50% 83%, currentColor 83%) 0 0 / 6px 4px repeat-x; opacity: .45; }
+.jcopynote { display: flex; align-items: center; gap: 6px; margin: -6px 0 14px; font-size: 13px; }
 .jwbwnote.warn { color: #9a4c05; } :root.night .jwbwnote.warn { color: #f2d38a; }
 .jgpi { flex: none; width: 28px; height: 28px; border-radius: 8px; background: var(--ang-field); display: grid; place-items: center; }
 .jgplan { position: absolute; top: 1px; bottom: 1px; border: 1.5px dashed #8a94a3; border-radius: 6px; box-sizing: border-box; }

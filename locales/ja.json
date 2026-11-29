@@ -3768,5 +3768,8 @@
   "No take-profit or stop": "利確も損切りもなし",
   "Journal review": "ジャーナルのレビュー",
   "Crypto Watchlist & Signals": "暗号資産ウォッチリスト＆シグナル",
-  "Equity Watchlist & Signals": "株式ウォッチリスト＆シグナル"
+  "Equity Watchlist & Signals": "株式ウォッチリスト＆シグナル",
+  "None yet": "まだありません",
+  "this week": "今週",
+  "Copied trades aren't counted here: they follow someone else's decisions. You'll find them in the Trade log.": "コピートレードはここでは数えません。他の人の判断に従うものだからです。トレードログで確認できます。"
 }

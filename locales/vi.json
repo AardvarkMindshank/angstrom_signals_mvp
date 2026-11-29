@@ -3768,5 +3768,8 @@
   "No take-profit or stop": "Không có chốt lời hay cắt lỗ",
   "Journal review": "Đánh giá nhật ký",
   "Crypto Watchlist & Signals": "Danh sách theo dõi & tín hiệu tiền mã hóa",
-  "Equity Watchlist & Signals": "Danh sách theo dõi & tín hiệu cổ phiếu"
+  "Equity Watchlist & Signals": "Danh sách theo dõi & tín hiệu cổ phiếu",
+  "None yet": "Chưa có",
+  "this week": "tuần này",
+  "Copied trades aren't counted here: they follow someone else's decisions. You'll find them in the Trade log.": "Giao dịch sao chép không được tính ở đây: chúng làm theo quyết định của người khác. Bạn có thể xem chúng trong nhật ký giao dịch."
 }

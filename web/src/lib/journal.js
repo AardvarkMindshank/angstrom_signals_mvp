@@ -43,15 +43,20 @@ export async function tradesByDay(from, to, zone) {
       .or(`and(opened_at.gte.${lo},opened_at.lt.${hi}),and(closed_at.gte.${lo},closed_at.lt.${hi})`).limit(1000),
     supabase.from("trade_open_positions").select(OPEN).gte("opened_at", lo).lt("opened_at", hi).limit(500),
   ]);
+  // Copied trades follow someone else's decisions, so the Journal leaves them out (as the Trade log's "Yours" and the
+  // Review do); out.copies (not enumerated) says how many were left out.
   const out = {};
+  let copies = 0;
+  Object.defineProperty(out, "copies", { get: () => copies, enumerable: false });
   const slot = (d) => (out[d] = out[d] || { opened: [], closed: [] });
   const inside = (d) => d && d >= from && d <= to;
   (must(trips) || []).forEach((t) => {
     const o = dayIn(t.opened_at, zone), c = dayIn(t.closed_at, zone);
+    if (t.copied) { if (inside(o) || inside(c)) copies += 1; return; }
     if (inside(o)) slot(o).opened.push({ ...t, live: false });
     if (inside(c)) slot(c).closed.push(t);
   });
-  if (!open.error) (open.data || []).forEach((p) => { const o = dayIn(p.opened_at, zone); if (inside(o)) slot(o).opened.push({ ...p, live: true }); });
+  if (!open.error) (open.data || []).forEach((p) => { const o = dayIn(p.opened_at, zone); if (!inside(o)) return; if (p.copied) copies += 1; else slot(o).opened.push({ ...p, live: true }); });
   return out;
 }
 

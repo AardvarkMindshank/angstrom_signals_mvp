@@ -3768,5 +3768,8 @@
   "No take-profit or stop": "Kâr al veya stop yok",
   "Journal review": "Günlük değerlendirmesi",
   "Crypto Watchlist & Signals": "Kripto İzleme Listesi ve Sinyaller",
-  "Equity Watchlist & Signals": "Hisse İzleme Listesi ve Sinyaller"
+  "Equity Watchlist & Signals": "Hisse İzleme Listesi ve Sinyaller",
+  "None yet": "Henüz yok",
+  "this week": "bu hafta",
+  "Copied trades aren't counted here: they follow someone else's decisions. You'll find them in the Trade log.": "Kopyalanan işlemler burada sayılmaz: başkasının kararlarını izler. Onları işlem günlüğünde bulabilirsin."
 }

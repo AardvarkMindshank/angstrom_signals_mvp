@@ -109,6 +109,7 @@ export default function Overview({ account, route }) {
         <span className="jtodaygo">{checked ? T("Open today") : planned ? T("Check in") : T("Plan today")}<Icon n="chevron-right" size={16} tone={false} /></span>
       </a>
       <Rings days={days} trades={trades} sp={sp} period={period} plans={plans} />
+      {trades.copies > 0 && <p className="m jcopynote"><Icon n="copy" size={14} /> {T("Copied trades aren't counted here: they follow someone else's decisions. You'll find them in the Trade log.")}</p>}
       <WeekByWeek days={days} trades={trades} end={sp.end} plans={plans} />
       <div className="jtwo">
         <Calendar days={days} trades={trades} month={month} today={today} />
@@ -193,8 +194,20 @@ function WeekByWeek({ days, trades, end, plans }) {
   const timed = mondays.map((m) => collect(trades, m, shiftDay(m, 6)).closed.map((x) => ({ x, p: plans[planKey(x)] })).filter((r) => r.p && r.p.out_days)
     .map((r) => (ranPast(heldDays(r.x), r.p.out_days) ? "r" : "w")));
   const last = 7, best = Math.max(...checked);
-  const head = (n, of) => ({ now: T("{n} of {of}", { n, of }), share: of ? Math.round((n / of) * 100) + "%" : "" });
-  const dots = (lists, kinds, unit) => lists.map((l, i) => ({ title: `${label(mondays[i])}: ${l.length} ${unit}` + (l.length ? " (" + Object.entries(kinds).map(([k, v]) => `${l.filter((x) => x === k).length} ${v[1]}`).join(", ") + ")" : ""), dots: l, last: i === last }));
+  // The headline is this week (the gold column); a week with nothing in it says so rather than "0 of 0".
+  const head = (n, of) => ({ now: of ? T("{n} of {of}", { n, of }) : T("None yet"), share: (of ? Math.round((n / of) * 100) + "% · " : "") + T("this week") });
+  // A busy week would overflow its column, so a column shows at most CAP dots, in the same mix of colours, with a
+  // break at the top and the true number; the hover gives the exact counts.
+  const CAP = 15;
+  const fit = (l) => {
+    if (l.length <= CAP) return { dots: l, over: 0 };
+    const kinds = [...new Set(l)], share = kinds.map((k) => [k, (l.filter((x) => x === k).length / l.length) * (CAP - 1)]);
+    const got = share.map(([k, v]) => [k, Math.max(v > 0 ? 1 : 0, Math.floor(v))]);
+    let left = CAP - 1 - got.reduce((a, [, n]) => a + n, 0);
+    share.map(([k, v], i) => [i, v - Math.floor(v)]).sort((a, b) => b[1] - a[1]).forEach(([i]) => { if (left > 0) { got[i][1] += 1; left -= 1; } });
+    return { dots: got.flatMap(([k, n]) => Array(Math.max(0, n)).fill(k)), over: l.length };
+  };
+  const dots = (lists, kinds, unit) => lists.map((l, i) => ({ title: `${label(mondays[i])}: ${l.length} ${unit}` + (l.length ? " (" + Object.entries(kinds).map(([k, v]) => `${l.filter((x) => x === k).length} ${v[1]}`).join(", ") + ")" : ""), ...fit(l), last: i === last }));
   const panels = [
     { label: T("Days checked in"), ...head(checked[last], 7), bars: checked.map((n, i) => ({ h: Math.max(3, (n / 7) * 92), last: i === last, title: T("{week}: {n} of 7 days", { week: label(mondays[i]), n }) })),
       note: checked[last] && checked[last] === best ? (checked.filter((n) => n === best).length > 1 ? T("Equal best in 8 weeks") : T("Best in 8 weeks")) : "", tone: "good" },
@@ -221,7 +234,7 @@ function WeekByWeek({ days, trades, end, plans }) {
                 {p.bars.map((b, i) => <span key={i} title={b.title} className={"jbar" + (b.last ? " last" : "")} style={{ height: b.h }} />)}</span>
             ) : (
               <span className="jdotcols">
-                {p.cols.map((c, i) => <span key={i} title={c.title} className={"jdotcol" + (c.last ? " last" : "")}>{c.dots.map((x, j) => <i key={j} className={"jd-" + x} />)}</span>)}
+                {p.cols.map((c, i) => <span key={i} title={c.title} className={"jdotcol" + (c.last ? " last" : "") + (c.over ? " over" : "")}>{c.dots.map((x, j) => <i key={j} className={"jd-" + x} />)}{c.over ? <b className="jdover">{c.over}</b> : null}</span>)}
               </span>
             )}
             {p.kinds && <span className="jdotkey">{Object.entries(p.kinds).map(([k, v]) => <span key={k}><i className={"jd-" + k} />{v[1]}</span>)}</span>}

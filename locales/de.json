@@ -3768,5 +3768,8 @@
   "No take-profit or stop": "Kein Kursziel und kein Stopp",
   "Journal review": "Journal-Rückblick",
   "Crypto Watchlist & Signals": "Krypto-Watchlist & Signale",
-  "Equity Watchlist & Signals": "Aktien-Watchlist & Signale"
+  "Equity Watchlist & Signals": "Aktien-Watchlist & Signale",
+  "None yet": "Noch keine",
+  "this week": "diese Woche",
+  "Copied trades aren't counted here: they follow someone else's decisions. You'll find them in the Trade log.": "Kopierte Trades zählen hier nicht: Sie folgen den Entscheidungen anderer. Du findest sie im Trade-Log."
 }

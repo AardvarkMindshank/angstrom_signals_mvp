@@ -3768,5 +3768,8 @@
   "No take-profit or stop": "ไม่มีจุดทำกำไรหรือตัดขาดทุน",
   "Journal review": "รีวิวสมุดบันทึก",
   "Crypto Watchlist & Signals": "รายการเฝ้าดูและสัญญาณคริปโต",
-  "Equity Watchlist & Signals": "รายการเฝ้าดูและสัญญาณหุ้น"
+  "Equity Watchlist & Signals": "รายการเฝ้าดูและสัญญาณหุ้น",
+  "None yet": "ยังไม่มี",
+  "this week": "สัปดาห์นี้",
+  "Copied trades aren't counted here: they follow someone else's decisions. You'll find them in the Trade log.": "เทรดที่คัดลอกมาไม่นับที่นี่ เพราะเป็นไปตามการตัดสินใจของคนอื่น ดูได้ในบันทึกการเทรด"
 }
