@@ -28,10 +28,15 @@ export const outLabel = (d) => (d == null ? T("No limit") : d === 1 ? T("1 day")
 const REGIME = () => ({ trending_up: [T("Trending up"), "up"], trending_down: [T("Trending down"), "down"], trending_mixed: [T("Trending, mixed"), "mixed"],
   ranging: [T("Ranging"), "side"], transitional: [T("Transitional"), "side"] });
 
+// Why a save failed, in plain words: the plans table not installed yet is told apart from a passing problem.
+const why = (e) => (e && (e.code === "PGRST205" || e.code === "42P01" || /trade_plans/.test(e.message || ""))
+  ? T("Plans can't be saved until the database update for them is installed.") : T("Could not save. Please try again."));
+
 // The sheet: what it's for, your plan (take-profit and stop around the entry), out by, how sure, and why (typed or
 // said). Later closes it; Save keeps it. A plan already set opens with its choices, and can be removed.
 export function PlanSheet({ trade, plan, zone, where, onClose, onSaved }) {
   const short = trade.direction === "short";
+  const hasEntry = Number(trade.entry_price) > 0;        // some platforms send no entry price for an open position
   const [p, setP] = useState(() => ({ kind: plan ? plan.kind : "", take_profit: plan && plan.take_profit ? String(plan.take_profit) : "", stop: plan && plan.stop ? String(plan.stop) : "",
     out_days: plan ? plan.out_days : 14, sure: plan ? plan.sure || 0 : 0, why: plan ? plan.why || "" : "" }));
   const [msg, setMsg] = useState("");
@@ -52,9 +57,9 @@ export function PlanSheet({ trade, plan, zone, where, onClose, onSaved }) {
     if (m.toTarget != null && m.toTarget <= 0) { setMsg(short ? T("For a short, the take-profit sits below the entry.") : T("The take-profit sits above the entry.")); return; }
     if (m.toStop != null && m.toStop >= 0) { setMsg(short ? T("For a short, the stop sits above the entry.") : T("The stop sits below the entry.")); return; }
     setBusy(true);
-    try { onSaved(await savePlan(trade, p)); } catch (e) { setMsg(T("Could not save. Please try again.")); setBusy(false); }
+    try { onSaved(await savePlan(trade, p)); } catch (e) { setMsg(why(e)); setBusy(false); }
   };
-  const remove = async () => { setBusy(true); try { await dropPlan(trade); onSaved(null); } catch (e) { setMsg(T("Could not save. Please try again.")); setBusy(false); } };
+  const remove = async () => { setBusy(true); try { await dropPlan(trade); onSaved(null); } catch (e) { setMsg(why(e)); setBusy(false); } };
   const when = (() => { try { return new Intl.DateTimeFormat(loc(), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: zone }).format(new Date(trade.opened_at)); } catch (e) { return ""; } })();
   const [mkWord, mkWay] = mk ? (REGIME()[mk.regime] || [mk.trend > 0 ? T("Trending up") : mk.trend < 0 ? T("Trending down") : T("Ranging"), mk.trend > 0 ? "up" : mk.trend < 0 ? "down" : "side"]) : [];
   const SURE = [T("A guess"), T("Not very"), T("Fairly"), T("Quite"), T("Very")];
@@ -66,7 +71,7 @@ export function PlanSheet({ trade, plan, zone, where, onClose, onSaved }) {
           <div className="pstop"><span>{[T("New position"), when, where].filter(Boolean).join(" · ")}</span>
             <button type="button" className="psx" onClick={onClose} aria-label={T("Close")} title={T("Close")}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button></div>
           <div className="psrow">
-            <div><div className="psname">{trade.symbol || trade.name}</div><div className="psat">{(short ? T("Short at {price}", { price: fmtPrice(trade.entry_price) }) : T("Long at {price}", { price: fmtPrice(trade.entry_price) }))}</div></div>
+            <div><div className="psname">{trade.symbol || trade.name}</div><div className="psat">{hasEntry ? (short ? T("Short at {price}", { price: fmtPrice(trade.entry_price) }) : T("Long at {price}", { price: fmtPrice(trade.entry_price) })) : (short ? T("Short") : T("Long"))}</div></div>
             {mk && <div className={"psmk " + mkWay} title={T("MarketNavi's reading of the asset the day you opened it")}><PurposeIcon kind={mkWay === "up" ? "trend" : mkWay === "down" || mkWay === "mixed" ? "dip" : "swing"} size={18} stroke={2.5} /><span>{mkWord}</span></div>}
           </div>
         </div>
@@ -87,7 +92,7 @@ export function PlanSheet({ trade, plan, zone, where, onClose, onSaved }) {
               <div className="psscale" aria-hidden="true"><span className="pst" /><span className="psg" /><span className="psr" /><span className="psdot" /></div>
               <div className="psfields">
                 <label className="good">{T("Take profit")}<input type="text" inputMode="decimal" value={p.take_profit} onChange={(e) => set("take_profit", e.target.value)} placeholder={T("optional")} /></label>
-                <span className="psbought"><span>{short ? T("Sold") : T("Bought")}</span><b>{fmtPrice(trade.entry_price)}</b></span>
+                <span className="psbought"><span>{short ? T("Sold") : T("Bought")}</span><b>{hasEntry ? fmtPrice(trade.entry_price) : "—"}</b></span>
                 <label className="bad">{T("Stop")}<input type="text" inputMode="decimal" value={p.stop} onChange={(e) => set("stop", e.target.value)} placeholder={T("optional")} /></label>
               </div>
             </div>

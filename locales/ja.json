@@ -3771,5 +3771,6 @@
   "Equity Watchlist & Signals": "株式ウォッチリスト＆シグナル",
   "None yet": "まだありません",
   "this week": "今週",
-  "Copied trades aren't counted here: they follow someone else's decisions. You'll find them in the Trade log.": "コピートレードはここでは数えません。他の人の判断に従うものだからです。トレードログで確認できます。"
+  "Copied trades aren't counted here: they follow someone else's decisions. You'll find them in the Trade log.": "コピートレードはここでは数えません。他の人の判断に従うものだからです。トレードログで確認できます。",
+  "Plans can't be saved until the database update for them is installed.": "プラン用のデータベース更新が入るまで、プランは保存できません。"
 }

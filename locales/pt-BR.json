@@ -3771,5 +3771,6 @@
   "Equity Watchlist & Signals": "Lista e sinais de ações",
   "None yet": "Nenhum ainda",
   "this week": "esta semana",
-  "Copied trades aren't counted here: they follow someone else's decisions. You'll find them in the Trade log.": "Operações copiadas não contam aqui: seguem as decisões de outra pessoa. Você as encontra no registro de operações."
+  "Copied trades aren't counted here: they follow someone else's decisions. You'll find them in the Trade log.": "Operações copiadas não contam aqui: seguem as decisões de outra pessoa. Você as encontra no registro de operações.",
+  "Plans can't be saved until the database update for them is installed.": "Os planos não podem ser salvos até que a atualização do banco de dados para eles seja instalada."
 }

@@ -3771,5 +3771,6 @@
   "Equity Watchlist & Signals": "Daftar Pantau & Sinyal Saham",
   "None yet": "Belum ada",
   "this week": "minggu ini",
-  "Copied trades aren't counted here: they follow someone else's decisions. You'll find them in the Trade log.": "Trade salinan tidak dihitung di sini: trade itu mengikuti keputusan orang lain. Kamu bisa melihatnya di log trade."
+  "Copied trades aren't counted here: they follow someone else's decisions. You'll find them in the Trade log.": "Trade salinan tidak dihitung di sini: trade itu mengikuti keputusan orang lain. Kamu bisa melihatnya di log trade.",
+  "Plans can't be saved until the database update for them is installed.": "Rencana belum bisa disimpan sampai pembaruan basis data untuknya dipasang."
 }

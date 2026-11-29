@@ -3771,5 +3771,6 @@
   "Equity Watchlist & Signals": "Hisse İzleme Listesi ve Sinyaller",
   "None yet": "Henüz yok",
   "this week": "bu hafta",
-  "Copied trades aren't counted here: they follow someone else's decisions. You'll find them in the Trade log.": "Kopyalanan işlemler burada sayılmaz: başkasının kararlarını izler. Onları işlem günlüğünde bulabilirsin."
+  "Copied trades aren't counted here: they follow someone else's decisions. You'll find them in the Trade log.": "Kopyalanan işlemler burada sayılmaz: başkasının kararlarını izler. Onları işlem günlüğünde bulabilirsin.",
+  "Plans can't be saved until the database update for them is installed.": "Planlar, onlar için veritabanı güncellemesi kurulana kadar kaydedilemez."
 }

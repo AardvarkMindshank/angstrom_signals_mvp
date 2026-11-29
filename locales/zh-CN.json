@@ -3771,5 +3771,6 @@
   "Equity Watchlist & Signals": "股票关注列表与信号",
   "None yet": "暂无",
   "this week": "本周",
-  "Copied trades aren't counted here: they follow someone else's decisions. You'll find them in the Trade log.": "跟单交易不计入此处：它们遵循的是别人的决定。你可以在交易记录中找到它们。"
+  "Copied trades aren't counted here: they follow someone else's decisions. You'll find them in the Trade log.": "跟单交易不计入此处：它们遵循的是别人的决定。你可以在交易记录中找到它们。",
+  "Plans can't be saved until the database update for them is installed.": "在安装相应的数据库更新之前，无法保存计划。"
 }

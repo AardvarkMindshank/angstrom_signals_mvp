@@ -3771,5 +3771,6 @@
   "Equity Watchlist & Signals": "주식 관심 목록 & 신호",
   "None yet": "아직 없음",
   "this week": "이번 주",
-  "Copied trades aren't counted here: they follow someone else's decisions. You'll find them in the Trade log.": "복사한 거래는 여기서 세지 않습니다. 다른 사람의 결정을 따르기 때문입니다. 거래 기록에서 볼 수 있습니다."
+  "Copied trades aren't counted here: they follow someone else's decisions. You'll find them in the Trade log.": "복사한 거래는 여기서 세지 않습니다. 다른 사람의 결정을 따르기 때문입니다. 거래 기록에서 볼 수 있습니다.",
+  "Plans can't be saved until the database update for them is installed.": "계획용 데이터베이스 업데이트가 설치되기 전까지는 계획을 저장할 수 없습니다."
 }

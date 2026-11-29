@@ -3771,5 +3771,6 @@
   "Equity Watchlist & Signals": "Danh sách theo dõi & tín hiệu cổ phiếu",
   "None yet": "Chưa có",
   "this week": "tuần này",
-  "Copied trades aren't counted here: they follow someone else's decisions. You'll find them in the Trade log.": "Giao dịch sao chép không được tính ở đây: chúng làm theo quyết định của người khác. Bạn có thể xem chúng trong nhật ký giao dịch."
+  "Copied trades aren't counted here: they follow someone else's decisions. You'll find them in the Trade log.": "Giao dịch sao chép không được tính ở đây: chúng làm theo quyết định của người khác. Bạn có thể xem chúng trong nhật ký giao dịch.",
+  "Plans can't be saved until the database update for them is installed.": "Chưa thể lưu kế hoạch cho đến khi bản cập nhật cơ sở dữ liệu cho chúng được cài đặt."
 }
