@@ -119,3 +119,17 @@ def test_the_new_app_gets_its_own_help_and_map():
     assert "#lattice/soundings" in shared and "Lattice" in shared
     classic, _ = advisor.system_parts([], "someone", "panel")
     assert "#lattice/soundings" not in classic
+
+
+def test_the_picture_tags_the_navigator_is_taught_are_the_ones_the_app_draws():
+    import re
+    from pathlib import Path
+
+    import advisor
+
+    src = (Path(__file__).resolve().parent.parent / "web" / "src" / "components" / "NavVisuals.jsx").read_text()
+    drawn = set(re.search(r"export const TAG = /\^\\s\*\\\[\\\[\(([a-z|]+)\)", src).group(1).split("|"))
+    taught = set(re.findall(r"\[\[([a-z]+)\b", advisor.NEW_APP_VISUALS))
+    assert taught == drawn
+    nav = (Path(__file__).resolve().parent.parent / "web" / "src" / "components" / "Navigator.jsx").read_text()
+    assert "(" + "|".join(sorted(drawn, key=lambda x: ["asset", "chart", "compare", "history", "sets", "tide"].index(x))) + ")" in nav

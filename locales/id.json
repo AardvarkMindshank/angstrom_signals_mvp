@@ -3392,5 +3392,10 @@
   "Start the series again": "Mulai seri dari awal",
   "Videos in this series": "Video dalam seri ini",
   "Remove {symbol} from My Watchlist": "Hapus {symbol} dari Daftar Pantau Saya",
-  "Remove {symbol} from My Watchlist?": "Hapus {symbol} dari Daftar Pantau Saya?"
+  "Remove {symbol} from My Watchlist?": "Hapus {symbol} dari Daftar Pantau Saya?",
+  "Open {symbol}": "Buka {symbol}",
+  "Open the chart": "Buka grafik",
+  "last {n} days": "{n} hari terakhir",
+  "from −100 to +100": "dari −100 hingga +100",
+  "Open the readings": "Buka pembacaan"
 }

@@ -234,6 +234,22 @@ NEW_APP_PAGES = """Where things are in the app (the bar at the top, then each pa
 When you say where something is, give its link exactly as above, written as a markdown link such as
 [Lattice › Soundings](#lattice/soundings): the person clicks it and the page opens."""
 
+# 📊 Pictures the new app draws in an answer from its own data (web/src/components/NavVisuals.jsx).
+NEW_APP_VISUALS = """Pictures: the app can draw a picture in your answer from its own stored data. Put a tag alone on its own line
+and the app draws it there; you never write the numbers into a picture yourself. An asset is named by its key:
+Crypto|<id> or Stock|<TICKER>, exactly as given in the watchlist lines below or by find_asset / asset_readings ("key").
+- [[asset Crypto|bitcoin]] the asset's card: price, the day's move, a small chart, Trend, Stretch, Flow and news mood,
+  with a button to open it (up to 3 keys, one card each)
+- [[chart Stock|AAPL 90]] its price over the last N days (30 to 500; 90 if left out)
+- [[compare trend Crypto|bitcoin Crypto|solana Stock|NVDA]] one reading side by side for up to 8 assets (trend,
+  stretch, flow or sentiment)
+- [[history flow Crypto|solana 120]] how one reading moved over the last N days (30 to 365)
+- [[sets Crypto|bitcoin]] the person's own Sets and their answer on that asset now
+- [[tide]] today's Tides card
+Use a picture when it says more than words: an asset someone asks about (its card), how something moved (a chart or
+history), several assets against each other (compare). One or two pictures per answer, placed where they belong in
+the text; still explain in words what the picture shows. Never use a tag for an asset you have no key for."""
+
 
 def new_app_help_text() -> str:
     """📖 The new app's Help and guides in English (web/scripts/help.py: the classic texts with the new app's own
@@ -287,7 +303,7 @@ def system_parts(saved: list[dict], user_id: str, start: str = "lattice", extra:
     day's Tides readings and calendar, the same for everyone (navigator.market_context). `extra`: more about this
     person, such as their watchlist and funnels (navigator.portfolio_context). `app`: "new" for the new app (its
     help, pages and links), "classic" for the classic one."""
-    guide = [NEW_APP_PAGES, "", "Help and guides (the app's own help text):", new_app_help_text()] if app == "new" \
+    guide = [NEW_APP_PAGES, "", NEW_APP_VISUALS, "", "Help and guides (the app's own help text):", new_app_help_text()] if app == "new" \
         else ["Help and guides (the app's own help text):", _help_text()]
     shared = "\n".join([RULES, *guide, "",
                         "🎬 Training videos:", *_videos(), "",

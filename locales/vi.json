@@ -3392,5 +3392,10 @@
   "Start the series again": "Bắt đầu lại loạt video",
   "Videos in this series": "Các video trong loạt này",
   "Remove {symbol} from My Watchlist": "Xóa {symbol} khỏi Danh sách theo dõi của tôi",
-  "Remove {symbol} from My Watchlist?": "Xóa {symbol} khỏi Danh sách theo dõi của tôi?"
+  "Remove {symbol} from My Watchlist?": "Xóa {symbol} khỏi Danh sách theo dõi của tôi?",
+  "Open {symbol}": "Mở {symbol}",
+  "Open the chart": "Mở biểu đồ",
+  "last {n} days": "{n} ngày qua",
+  "from −100 to +100": "từ −100 đến +100",
+  "Open the readings": "Mở các chỉ số"
 }

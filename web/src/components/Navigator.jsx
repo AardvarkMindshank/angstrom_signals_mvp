@@ -1,9 +1,12 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { lazy, Suspense, useEffect, useRef, useState } from "react";
 import Icon, { Glyphs } from "./Icon.jsx";
 import { playVideo } from "./VideoPlayer.jsx";
 import { T, lang } from "../lib/i18n.js";
 import { askStream } from "../lib/service.js";
 import Mic from "./Mic.jsx";
+// Pictures in answers (NavVisuals.jsx): loaded only when an answer has one. The tag pattern is NavVisuals.TAG.
+const Visual = lazy(() => import("./NavVisuals.jsx").then((m) => ({ default: m.Visual })));
+const TAG = /^\s*\[\[(asset|chart|compare|history|sets|tide)\b([^\]]*)\]\]\s*$/i;
 
 // ✨ The AI Navigator. Ask about the app, a reading, an asset or an idea; it can look things up in MarketNavi
 // (readings, your Sets) but never trades or saves anything for you. Opened from the top bar, or from anywhere with
@@ -122,6 +125,8 @@ export function Rich({ text }) {
   String(text || "").split("\n").forEach((raw, i) => {
     const line = raw.trimEnd();
     const bullet = /^\s*[-*•]\s+(.*)/.exec(line), num = /^\s*\d+[.)]\s+(.*)/.exec(line), head = /^#{1,4}\s+(.*)/.exec(line);
+    if (TAG.test(line)) { list = null; blocks.push({ kind: "vis", text: line }); return; }   // a picture the app draws (NavVisuals)
+    if (/^\s*\[\[[a-z]*\b[^\]]*$/i.test(line)) return;    // a picture tag still being written: shown once it's whole
     const row = /^\s*\|(.*)\|\s*$/.exec(line);
     if (row) {                                   // "| a | b |" tables (28 Nov 2026: they showed as raw pipes)
       if (/^[\s|:-]+$/.test(row[1])) return;     // the |---|---| line
@@ -145,5 +150,6 @@ export function Rich({ text }) {
       <tbody>{b.rows.slice(1).map((r, j) => <tr key={j}>{r.map((c, k) => <td key={k}>{inline(c)}</td>)}</tr>)}</tbody></table></div>)
     : b.kind === "ul" ? <ul key={i}>{b.items.map((x, j) => <li key={j}>{inline(x)}</li>)}</ul>
     : b.kind === "ol" ? <ol key={i}>{b.items.map((x, j) => <li key={j}>{inline(x)}</li>)}</ol>
+    : b.kind === "vis" ? <Suspense key={i} fallback={<div className="nvcard m">{T("Loading…")}</div>}><Visual tag={b.text} /></Suspense>
     : b.kind === "h" ? <p key={i}><b>{inline(b.text)}</b></p> : <p key={i}>{inline(b.text)}</p>)}</>;
 }

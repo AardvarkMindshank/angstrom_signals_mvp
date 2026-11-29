@@ -3392,5 +3392,10 @@
   "Start the series again": "从头开始本系列",
   "Videos in this series": "本系列视频",
   "Remove {symbol} from My Watchlist": "从我的关注列表中移除 {symbol}",
-  "Remove {symbol} from My Watchlist?": "要从我的关注列表中移除 {symbol} 吗？"
+  "Remove {symbol} from My Watchlist?": "要从我的关注列表中移除 {symbol} 吗？",
+  "Open {symbol}": "打开 {symbol}",
+  "Open the chart": "打开图表",
+  "last {n} days": "最近 {n} 天",
+  "from −100 to +100": "从 −100 到 +100",
+  "Open the readings": "打开读数"
 }

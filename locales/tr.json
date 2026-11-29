@@ -3392,5 +3392,10 @@
   "Start the series again": "Seriyi baştan başlat",
   "Videos in this series": "Bu serideki videolar",
   "Remove {symbol} from My Watchlist": "{symbol} varlığını İzleme Listem'den kaldır",
-  "Remove {symbol} from My Watchlist?": "{symbol} varlığı İzleme Listem'den kaldırılsın mı?"
+  "Remove {symbol} from My Watchlist?": "{symbol} varlığı İzleme Listem'den kaldırılsın mı?",
+  "Open {symbol}": "{symbol} aç",
+  "Open the chart": "Grafiği aç",
+  "last {n} days": "son {n} gün",
+  "from −100 to +100": "−100 ile +100 arası",
+  "Open the readings": "Okumaları aç"
 }

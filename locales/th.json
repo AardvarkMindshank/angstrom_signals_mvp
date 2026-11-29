@@ -3392,5 +3392,10 @@
   "Start the series again": "เริ่มชุดนี้ใหม่",
   "Videos in this series": "วิดีโอในชุดนี้",
   "Remove {symbol} from My Watchlist": "นำ {symbol} ออกจาก My Watchlist",
-  "Remove {symbol} from My Watchlist?": "นำ {symbol} ออกจาก My Watchlist หรือไม่?"
+  "Remove {symbol} from My Watchlist?": "นำ {symbol} ออกจาก My Watchlist หรือไม่?",
+  "Open {symbol}": "เปิด {symbol}",
+  "Open the chart": "เปิดกราฟ",
+  "last {n} days": "{n} วันล่าสุด",
+  "from −100 to +100": "จาก −100 ถึง +100",
+  "Open the readings": "เปิดค่าการอ่าน"
 }

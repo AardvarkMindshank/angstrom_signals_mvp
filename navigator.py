@@ -122,8 +122,8 @@ def portfolio_context(supabase, user_id: str, watchlist: dict | None) -> str:
     lines = ["This person's watchlist:"]
     crypto = (watchlist or {}).get("crypto") or {}
     stock = (watchlist or {}).get("stock") or {}
-    lines.append("- Crypto: " + (", ".join(f"{v}" for v in crypto.values()) or "none"))
-    lines.append("- Equities: " + (", ".join(f"{v} ({k})" for k, v in stock.items()) or "none"))
+    lines.append("- Crypto: " + (", ".join(f"{v} [Crypto|{k}]" for k, v in crypto.items()) or "none"))
+    lines.append("- Equities: " + (", ".join(f"{v} [Stock|{k}]" for k, v in stock.items()) or "none"))
     try:
         import funnel as fn
         import funnel_view as fv

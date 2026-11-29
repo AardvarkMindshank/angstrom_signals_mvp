@@ -3392,5 +3392,10 @@
   "Start the series again": "Die Reihe von vorn beginnen",
   "Videos in this series": "Videos dieser Reihe",
   "Remove {symbol} from My Watchlist": "{symbol} aus Meine Watchlist entfernen",
-  "Remove {symbol} from My Watchlist?": "{symbol} aus Meine Watchlist entfernen?"
+  "Remove {symbol} from My Watchlist?": "{symbol} aus Meine Watchlist entfernen?",
+  "Open {symbol}": "{symbol} öffnen",
+  "Open the chart": "Chart öffnen",
+  "last {n} days": "letzte {n} Tage",
+  "from −100 to +100": "von −100 bis +100",
+  "Open the readings": "Werte öffnen"
 }

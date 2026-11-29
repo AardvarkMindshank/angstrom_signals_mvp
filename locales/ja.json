@@ -3392,5 +3392,10 @@
   "Start the series again": "シリーズを最初から",
   "Videos in this series": "このシリーズの動画",
   "Remove {symbol} from My Watchlist": "{symbol}をマイウォッチリストから削除",
-  "Remove {symbol} from My Watchlist?": "{symbol}をマイウォッチリストから削除しますか？"
+  "Remove {symbol} from My Watchlist?": "{symbol}をマイウォッチリストから削除しますか？",
+  "Open {symbol}": "{symbol}を開く",
+  "Open the chart": "チャートを開く",
+  "last {n} days": "直近{n}日",
+  "from −100 to +100": "−100から+100",
+  "Open the readings": "指標を開く"
 }

@@ -1262,3 +1262,22 @@ a.spill:hover { box-shadow: inset 0 0 0 1px currentColor; }
   box-shadow: 0 10px 30px rgba(6,26,50,.22); box-sizing: border-box; }
 .cpop p { margin: 0 0 10px; font-size: 14px; font-weight: 600; color: var(--ang-text); }
 .cpop .bar { gap: 8px; }
+
+/* 📊 Pictures in the Navigator's answers (components/NavVisuals.jsx), drawn from the app's own data */
+.nvcard { border: 1px solid var(--ang-border); border-radius: 12px; padding: 10px 12px; margin: 8px 0; background: var(--ang-surface); display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; }
+.nvhead { display: flex; align-items: center; gap: 8px; }
+.nvhead img { border-radius: 999px; }
+.nvname { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nvprice { white-space: nowrap; }
+.nvspark { width: 100%; height: auto; display: block; }
+.nvaxis { display: flex; justify-content: space-between; font-size: 11.5px; }
+.nvrows { display: flex; flex-direction: column; gap: 4px; }
+.nvrow { display: grid; grid-template-columns: 84px minmax(0, 1fr) 40px; gap: 8px; align-items: center; text-decoration: none; color: var(--ang-text); }
+.nvrow b { text-align: right; }
+.nvrow.nvset { grid-template-columns: minmax(0, 1fr) auto; }
+.nvrow.nvset span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nvbar { position: relative; height: 8px; border-radius: 4px; background: var(--ang-track); }
+.nvmid { position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: var(--grey); }
+.nvfill { position: absolute; top: 0; bottom: 0; border-radius: 4px; }
+.nvfill.up { background: var(--good); } .nvfill.down { background: var(--bad); }
+.nvopen { align-self: flex-end; font-size: 12.5px; }

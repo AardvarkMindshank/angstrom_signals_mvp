@@ -131,13 +131,13 @@ class ToolBox:
         out = []
         if kind in ("any", "crypto"):
             try:
-                out += [{"kind": "crypto", "id": m["id"], "name": f"{m.get('name') or m['id']} ({m.get('symbol') or ''})"}
+                out += [{"kind": "crypto", "id": m["id"], "key": f"Crypto|{m['id']}", "name": f"{m.get('name') or m['id']} ({m.get('symbol') or ''})"}
                         for m in data_fetchers.search_crypto_matches(query)[:4] if m.get("id")]
             except Exception:
                 pass
         if kind in ("any", "equity"):
             try:
-                out += [{"kind": "equity", "id": m["symbol"], "name": f"{m.get('name') or m['symbol']} ({m['symbol']})"}
+                out += [{"kind": "equity", "id": m["symbol"], "key": f"Stock|{m['symbol']}", "name": f"{m.get('name') or m['symbol']} ({m['symbol']})"}
                         for m in data_fetchers.search_stock_matches(query)[:4] if m.get("symbol")]
             except Exception:
                 pass
@@ -167,7 +167,7 @@ class ToolBox:
             tf = timeframe if timeframe in d.timeframes else ("1D" if "1D" in d.timeframes else d.timeframes[0])
             refs.append((sid, sl.SignalRef.make(d, tf)))
         got = sl.evaluate([r for _, r in refs], self._context(kind, aid))
-        out = {"asset": name, "kind": kind, "id": aid, "readings": {}}
+        out = {"asset": name, "kind": kind, "id": aid, "key": f"{'Crypto' if kind == 'crypto' else 'Stock'}|{aid}", "readings": {}}
         for sid, ref in refs:
             res = got.get(ref.instance_key)
             if res is None:

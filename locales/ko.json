@@ -3392,5 +3392,10 @@
   "Start the series again": "시리즈 처음부터 다시",
   "Videos in this series": "이 시리즈의 동영상",
   "Remove {symbol} from My Watchlist": "내 관심 목록에서 {symbol} 제거",
-  "Remove {symbol} from My Watchlist?": "내 관심 목록에서 {symbol}을(를) 제거할까요?"
+  "Remove {symbol} from My Watchlist?": "내 관심 목록에서 {symbol}을(를) 제거할까요?",
+  "Open {symbol}": "{symbol} 열기",
+  "Open the chart": "차트 열기",
+  "last {n} days": "최근 {n}일",
+  "from −100 to +100": "−100에서 +100까지",
+  "Open the readings": "지표 열기"
 }
