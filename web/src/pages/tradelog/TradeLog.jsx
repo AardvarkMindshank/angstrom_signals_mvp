@@ -31,6 +31,10 @@ export default function TradeLog({ account, view }) {
   const [scope, setScope] = useState("all");
   const [tab, setTab] = useState(() => remembered("tab", "perf", TABS.map((x) => x[0])));
   const [whose, setWhose] = useState(() => remembered("whose", "own", ["own", "copied", "all"]));
+  // Yours / Copied / All only where copy trading exists: eToro (29 Nov 2026). Binance's and Coinbase's trades are all
+  // the member's own, so there the switch is hidden and every trade shows.
+  const copyable = (conns || []).some((c) => c.platform === "etoro" && (scope === "all" || c.id === scope));
+  const who = copyable ? whose : "own";
   const [period, setPeriod] = useState(() => remembered("period", periods[periods.length - 1], periods));
   const [doc, setDoc] = useState(null);
   const [state, setState] = useState("loading");
@@ -44,13 +48,13 @@ export default function TradeLog({ account, view }) {
     if (!conns || !conns.length) return;
     let live = true;
     setState((s) => (s === "ready" ? "ready" : "loading"));
-    insights(scope, whose, period).then((row) => {
+    insights(scope, who, period).then((row) => {
       if (!live) return;
       if (!row) { setDoc(null); setState("none"); return; }
       setDoc(row); setState("ready");
     }).catch(() => live && setState("error"));
     return () => { live = false; };
-  }, [conns, scope, whose, period]);
+  }, [conns, scope, who, period]);
 
   const pick = (setter, key) => (v) => { setter(v); if (key) remember(key, v); };
 
@@ -112,11 +116,13 @@ export default function TradeLog({ account, view }) {
       </div>
 
       <div className="bar">
-        <div className="seg" role="group" aria-label={T("Whose trades")}>
-          {[["own", T("Yours")], ["copied", T("Copied")], ["all", T("All")]].map(([k, l]) => (
-            <button key={k} type="button" className={whose === k ? "on" : ""} aria-pressed={whose === k} onClick={() => pick(setWhose, "whose")(k)}>{l}</button>
-          ))}
-        </div>
+        {copyable && (
+          <div className="seg" role="group" aria-label={T("Whose trades")}>
+            {[["own", T("Yours")], ["copied", T("Copied")], ["all", T("All")]].map(([k, l]) => (
+              <button key={k} type="button" className={whose === k ? "on" : ""} aria-pressed={whose === k} onClick={() => pick(setWhose, "whose")(k)}>{l}</button>
+            ))}
+          </div>
+        )}
         {periods.length > 1
           ? (
             <div className="chips" role="group" aria-label={T("Period")}>
@@ -133,7 +139,7 @@ export default function TradeLog({ account, view }) {
       {state === "error" && !d && <div className="empty">{T("The Trade Log could not load just now.")}</div>}
 
       {d && <Scorecard d={d} />}
-      {d && <ClosedRow d={d} whose={whose} />}
+      {d && <ClosedRow d={d} whose={who} />}
 
       {d && (
         <nav className="tabs" aria-label={T("Trade Log sections")}>
@@ -142,12 +148,12 @@ export default function TradeLog({ account, view }) {
           ))}
         </nav>
       )}
-      {d && tab === "perf" && <Performance d={d} whose={whose} names={label} etoro={scope === "all" ? conns.some((c) => c.platform === "etoro") : (conns.find((c) => c.id === scope) || {}).platform === "etoro"} />}
+      {d && tab === "perf" && <Performance d={d} whose={who} names={label} etoro={scope === "all" ? conns.some((c) => c.platform === "etoro") : (conns.find((c) => c.id === scope) || {}).platform === "etoro"} />}
       {d && tab === "edge" && <Edge d={d} />}
       {d && tab === "risk" && <Risk d={d} />}
       {d && tab === "behav" && <><Behaviour d={d} /><Review account={account} classes={classes} /></>}
       {d && tab === "open" && <OpenNow d={d} />}
-      {d && tab === "trades" && <Trades scope={scope} whose={whose} since={d.start} hideRewards={!!(d.rewards && d.rewards.count)} />}
+      {d && tab === "trades" && <Trades scope={scope} whose={who} since={d.start} hideRewards={!!(d.rewards && d.rewards.count)} />}
       <Disclaimer />
     </div>
   );
