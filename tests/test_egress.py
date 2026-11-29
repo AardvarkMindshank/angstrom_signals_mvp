@@ -63,7 +63,7 @@ def test_without_the_cache_rows_are_read_directly(monkeypatch):
 
 
 def test_the_worker_reads_only_save_times_when_prices_are_fresh(monkeypatch):
-    monkeypatch.setattr(sr, "technical_refresh_due", lambda stamp: False)
+    monkeypatch.setattr(sr, "technical_refresh_due", lambda stamp, margin=0: False)
     db = Fake({"Crypto|bitcoin": dict(ROW)})
     frames = sr.refresh_price_catalog(db, {("Crypto", "bitcoin"): "Bitcoin"}, 200)
     assert db.selects == ["asset_key, prices_updated_at"]
@@ -78,3 +78,13 @@ def test_price_saves_send_nothing_back():
     frame = pd.DataFrame({"open": 1.0, "high": 2.0, "low": 0.5, "close": 1.5, "volume": 10.0}, index=idx)
     ms.save_price_frame(db, "Crypto", "bitcoin", frame)
     assert db.upserts and all(kw.get("returning") is ms.MINIMAL for kw in db.upserts)
+
+
+def test_prices_a_few_seconds_short_of_five_minutes_are_refreshed_by_the_worker():
+    from datetime import datetime, timezone
+
+    import market_store as ms
+
+    saved = datetime.now(timezone.utc).timestamp() - (5 * 60 - 10)     # saved 4 min 50 s ago
+    assert ms.technical_refresh_due(saved) is False                    # the page's own 5-minute window
+    assert ms.technical_refresh_due(saved, margin=60) is True          # the worker's pass refreshes them
