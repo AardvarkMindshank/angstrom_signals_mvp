@@ -145,7 +145,10 @@ def refresh_price_catalog(supabase, catalog: dict, days: int) -> dict:
         identity = canonical_asset_id(kind, asset_id)
         row = stamps.get(asset_market_key(kind, asset_id))
         frame = None
-        due = technical_refresh_due(row_timestamp(row, "prices_updated_at"))
+        # A minute's margin (29 Nov 2026): the worker starts every 5 minutes but saves partway through a run, so prices
+        # were a few seconds short of 5 minutes at the next start, skipped, and read back from the database instead
+        # (about 2.5 MB), refreshing only every 10 minutes. Now each pass refreshes them.
+        due = technical_refresh_due(row_timestamp(row, "prices_updated_at"), margin=60)
         if due or row is None:
             try:
                 fetched, err = fetch_bars(kind, asset_id, days, catalog.get((kind, asset_id)))

@@ -1062,11 +1062,11 @@ def sentiment_refresh_due(stored_at: float | None) -> bool:
     return stored_at is None or _age_expired(stored_at)
 
 
-def technical_refresh_due(stored_at: float | None) -> bool:
-    """True when prices have never been saved, or the 5-minute window has passed."""
+def technical_refresh_due(stored_at: float | None, margin: float = 0) -> bool:
+    """True when prices have never been saved, or the 5-minute window has passed. margin: seconds early (the worker)."""
     if stored_at is None:
         return True
-    return datetime.now(timezone.utc).timestamp() - stored_at >= TECHNICAL_REFRESH_SECONDS
+    return datetime.now(timezone.utc).timestamp() - stored_at >= TECHNICAL_REFRESH_SECONDS - margin
 
 
 def price_payload(kind: str, asset_id: str, frame) -> dict | None:
