@@ -8,7 +8,8 @@ For each asset in asset_market (the prices every page and alert reads):
 - prices saved within the last day.
 A history that fails is fetched again (shared_refresh.fetch_bars: Binance first for crypto, missing days filled) and
 saved with fresh readings, then checked again. What still fails is listed in Admin › System (price_health_runs).
-Only the last 40 bars of each asset are read (sql/2026-12-21_price_health.sql), to keep the database's traffic small.
+Only the last 40 bars of each asset are read, a page of assets at a time (sql/2026-12-21_price_health.sql, then
+sql/2026-12-22_price_health_faster.sql), to keep the database's traffic small.
 
     python price_health.py            # check, mend and save the report (needs SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY)
     python price_health.py --dry      # check only, print counts
@@ -128,7 +129,14 @@ def check(row: dict, now: datetime) -> list[str]:
 
 
 def _rows(supabase) -> list[dict]:
-    return supabase.rpc("price_health_rows", {"p_bars": 40}).execute().data or []
+    """Every asset's last 40 bar dates, a page at a time (sql/2026-12-22_price_health_faster.sql)."""
+    out, after = [], ""
+    while True:
+        page = supabase.rpc("price_health_rows", {"p_bars": 40, "p_after": after, "p_limit": 100}).execute().data or []
+        out += page
+        if len(page) < 100:
+            return out
+        after = page[-1]["asset_key"]
 
 
 def mend(supabase, row: dict) -> bool:
