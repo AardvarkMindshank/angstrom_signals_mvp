@@ -96,3 +96,11 @@ def test_a_failing_filler_never_breaks_a_fetch(monkeypatch):
     monkeypatch.setattr(df, "_fill_from_coingecko", lambda *a, **k: 1 / 0)
     got, err = df.fetch_crypto_data("monero", 600)
     assert err is None and len(got) == len(yahoo)
+
+
+def test_an_old_history_is_not_patched_with_recent_days(monkeypatch):
+    import pandas as pd
+    import data_fetchers as df
+    old = _bars("2024-01-01", 300)                            # ends in October 2024
+    monkeypatch.setattr(df.requests, "get", lambda *a, **k: (_ for _ in ()).throw(AssertionError("not needed")))
+    assert df._missing_recent_days(old, pd.Timestamp("2026-11-29 04:00", tz="UTC")) == []

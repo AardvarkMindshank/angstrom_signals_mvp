@@ -342,6 +342,8 @@ def _missing_recent_days(df: pd.DataFrame, now: pd.Timestamp | None = None) -> l
     days = set(pd.DatetimeIndex(df.index).normalize())
     now = pd.Timestamp(now) if now is not None else pd.Timestamp.now(tz="UTC")
     today = (now.tz_convert(None) if now.tzinfo else now).normalize()
+    if max(days) < today - pd.Timedelta(days=3):
+        return []                       # a history that stopped long ago is not patched with recent days after a gap
     first = min(days)
     return [d for d in pd.date_range(today - pd.Timedelta(days=GAP_DAYS), today - pd.Timedelta(days=1), freq="D")
             if d >= first and d not in days]
