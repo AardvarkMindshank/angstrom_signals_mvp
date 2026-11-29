@@ -868,7 +868,7 @@ button .ic, a .ic { vertical-align: -0.2em; }
 
 /* 📖 Help and guides */
 .help .snav a .ic { margin-right: 2px; }
-.help .sbody { max-width: none; min-width: 0; }   /* Help uses the full page width, as the other main pages
+.help .sbody { max-width: none; min-width: 0; }   /* Help uses the full page width, as the other main pages */
 .help .helph { margin-bottom: -22px; }   /* the heading sits with its topic, not a section away */
 .helph { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; }
 .md { font-size: 14.5px; line-height: 1.6; color: var(--ang-soft); max-width: 860px; }
