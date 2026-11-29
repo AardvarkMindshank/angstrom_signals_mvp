@@ -37,8 +37,10 @@ export const ALERT = () => ({
   TREND_UP: T("Trend"), TREND_DOWN: T("Trend"), STRETCH_UP: T("Stretch"), STRETCH_DOWN: T("Stretch"), FLOW_UP: T("Flow"), FLOW_DOWN: T("Flow"),
 });
 
-export const COVERAGE = (score) => (score == null ? "" : score >= 35 ? T("bullish coverage") : score >= 10 ? T("mildly bullish coverage")
-  : score > -10 ? T("mixed coverage") : score > -35 ? T("mildly bearish coverage") : T("bearish coverage"));
+// The same words and lines as everywhere else (lib/sentiment.js, the classic app): bullish from +20, mildly bullish from +6,
+// mixed from −6 to +5, mildly bearish down to −20, bearish below.
+export const COVERAGE = (score) => (score == null ? "" : score >= 20 ? T("bullish coverage") : score >= 6 ? T("mildly bullish coverage")
+  : score >= -6 ? T("mixed coverage") : score >= -20 ? T("mildly bearish coverage") : T("bearish coverage"));
 
 // Alert texts are stored in English by the background job; the usual "Trend gets strongly bearish: −52 (Strong
 // downtrend), was Downtrend." shape is put back together in the member's language. Anything else shows as stored.

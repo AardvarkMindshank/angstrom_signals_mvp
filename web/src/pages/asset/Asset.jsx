@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { sentStep } from "../../lib/sentiment.js";
 import { T } from "../../lib/i18n.js";
 import { asset, universe, watchlists, readingsHistory, tide, parseKey, setWatched as saveWatch } from "../../lib/assets.js";
 import { usd, pct, signed, tone, dayMonthYear, stamp } from "../../lib/format.js";
@@ -99,7 +100,7 @@ export default function Asset({ assetKey, tab, account }) {
           tip={T("How far the price has run from its usual range: near −100 very stretched down (oversold), near +100 very stretched up.")} />
         <Tile l={T("Flow")} v={signed(f.flow)} cls={tone(f.flow)} s={label((cl.flow || {}).label)} s2={arrow(delta("flow"))}
           tip={T("Whether volume is backing rises (+) or falls (−).")} />
-        <Tile l={T("News mood")} v={signed(m)} cls={m ? tone(m) : ""} s={rep.ok ? T("{n} articles", { n: rep.scored || (rep.headlines || []).length }) : T("Not scored yet")} />
+        <Tile l={T("News mood")} v={signed(m)} cls={m != null ? "stext " + sentStep(m) : ""} s={rep.ok ? T("{n} articles", { n: rep.scored || (rep.headlines || []).length }) : T("Not scored yet")} />
         <Tile l={crypto ? T("Tide for crypto") : T("Tide for equities")} v={wind ? WIND()[wind] || wind : "—"} cls={wind === "headwind" ? "bad" : wind === "tailwind" ? "good" : ""}
           s={sea ? T("held {n} trading days", { n: sea.tide_held }) : ""} />
       </section>

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { sentStep } from "../../lib/sentiment.js";
 import { T, lang } from "../../lib/i18n.js";
 import { signed, tone, stamp } from "../../lib/format.js";
 import { COVERAGE } from "./words.js";
@@ -39,7 +40,7 @@ export default function News({ rep, score, at }) {
     <div style={{ display: "flex", flexDirection: "column", gap: 30 }}>
       <section className="card">
         <div className="bar" style={{ alignItems: "baseline" }}>
-          <div className={"big-num " + tone(score)}>{signed(score)}</div>
+          <div className={"big-num stext " + sentStep(score)}>{signed(score)}</div>
           <div><b>{COVERAGE(score)}</b><div className="m">{T("{n} articles, scored {when}", { n: rep.scored || heads.length, when: stamp(at) })}</div></div>
         </div>
         <div ref={strip}><Spread heads={heads} score={score} sel={sel} hot={hot} setHot={setHot} pick={fromStrip} ago={ago} /></div>
@@ -59,7 +60,7 @@ export default function News({ rep, score, at }) {
             return (
               <li key={k} ref={(el) => { rows.current[k] = el; }} className={(sel === k ? "sel" : "") + (hot === k ? " hot" : "")}
                 onMouseEnter={() => setHot(k)} onMouseLeave={() => setHot(null)}>
-                <button type="button" className={"sbadge " + tone(s)} onClick={() => fromList(k)} aria-pressed={sel === k}
+                <button type="button" className={"sbadge spill " + sentStep(s)} onClick={() => fromList(k)} aria-pressed={sel === k}
                   title={T("Show this story on the strip above")}>{signed(s)}</button>
                 <div>
                   <a href={h.link} target="_blank" rel="noopener noreferrer" className="b">{(h.tr && h.tr[lang]) || h.title}</a>
@@ -98,7 +99,7 @@ function Spread({ heads, score, sel, hot, setHot, pick, ago }) {
       <span className="sl">−100</span><span className="sr2">+100</span>
       {tip && (
         <div className={"stip" + (tip.left > 70 ? " r" : tip.left < 30 ? " l" : "")} style={{ left: `${tip.left}%`, top: tip.top }} role="tooltip">
-          <b className={tone(tip.v)}>{signed(tip.v)}</b> {(tip.h.tr && tip.h.tr[lang]) || tip.h.title}
+          <b className={"stext " + sentStep(tip.v)}>{signed(tip.v)}</b> {(tip.h.tr && tip.h.tr[lang]) || tip.h.title}
           <div className="m">{tip.h.source} · {ago(tip.h.published_at)}</div>
           {tip.h.note && <div className="m">{T("Click for why this score")}</div>}
         </div>
