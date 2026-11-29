@@ -3342,5 +3342,10 @@
   "A little busier than usual.": "Sedikit lebih ramai dari biasanya.",
   "About normal trading.": "Perdagangan normal.",
   "Market context: the raw figures": "Konteks pasar: angka mentah",
-  "The figures the readings are built from, in their usual units. Green or red shows direction, amber shows something unusual; neither is a signal to buy or sell.": "Angka-angka yang menjadi dasar bacaan, dalam satuan biasanya. Hijau atau merah menunjukkan arah, kuning menunjukkan hal yang tidak biasa; keduanya bukan sinyal beli atau jual."
+  "The figures the readings are built from, in their usual units. Green or red shows direction, amber shows something unusual; neither is a signal to buy or sell.": "Angka-angka yang menjadi dasar bacaan, dalam satuan biasanya. Hijau atau merah menunjukkan arah, kuning menunjukkan hal yang tidak biasa; keduanya bukan sinyal beli atau jual.",
+  "Filter by name or ticker, then press Enter": "Saring menurut nama atau ticker, lalu tekan Enter",
+  "Filter": "Saring",
+  "Reset": "Atur ulang",
+  "{n} of {total} assets": "{n} dari {total} aset",
+  "No asset matches “{q}”.": "Tidak ada aset yang cocok dengan “{q}”."
 }

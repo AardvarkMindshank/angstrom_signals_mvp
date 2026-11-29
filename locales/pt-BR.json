@@ -3342,5 +3342,10 @@
   "A little busier than usual.": "Um pouco mais movimentado que o normal.",
   "About normal trading.": "Negociação normal.",
   "Market context: the raw figures": "Contexto de mercado: os números brutos",
-  "The figures the readings are built from, in their usual units. Green or red shows direction, amber shows something unusual; neither is a signal to buy or sell.": "Os números a partir dos quais as leituras são feitas, nas unidades de costume. Verde ou vermelho mostra a direção, âmbar mostra algo incomum; nenhum é sinal de compra ou venda."
+  "The figures the readings are built from, in their usual units. Green or red shows direction, amber shows something unusual; neither is a signal to buy or sell.": "Os números a partir dos quais as leituras são feitas, nas unidades de costume. Verde ou vermelho mostra a direção, âmbar mostra algo incomum; nenhum é sinal de compra ou venda.",
+  "Filter by name or ticker, then press Enter": "Filtre por nome ou ticker e pressione Enter",
+  "Filter": "Filtrar",
+  "Reset": "Redefinir",
+  "{n} of {total} assets": "{n} de {total} ativos",
+  "No asset matches “{q}”.": "Nenhum ativo corresponde a “{q}”."
 }

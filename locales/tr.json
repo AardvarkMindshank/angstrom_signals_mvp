@@ -3342,5 +3342,10 @@
   "A little busier than usual.": "Her zamankinden biraz daha hareketli.",
   "About normal trading.": "Normal işlem hacmi.",
   "Market context: the raw figures": "Piyasa bağlamı: ham rakamlar",
-  "The figures the readings are built from, in their usual units. Green or red shows direction, amber shows something unusual; neither is a signal to buy or sell.": "Okumaların dayandığı rakamlar, olağan birimleriyle. Yeşil veya kırmızı yönü, kehribar olağandışı bir durumu gösterir; hiçbiri al ya da sat sinyali değildir."
+  "The figures the readings are built from, in their usual units. Green or red shows direction, amber shows something unusual; neither is a signal to buy or sell.": "Okumaların dayandığı rakamlar, olağan birimleriyle. Yeşil veya kırmızı yönü, kehribar olağandışı bir durumu gösterir; hiçbiri al ya da sat sinyali değildir.",
+  "Filter by name or ticker, then press Enter": "Ada veya kısaltmaya göre filtrele, ardından Enter'a bas",
+  "Filter": "Filtrele",
+  "Reset": "Sıfırla",
+  "{n} of {total} assets": "{total} varlıktan {n}",
+  "No asset matches “{q}”.": "“{q}” ile eşleşen varlık yok."
 }

@@ -3342,5 +3342,10 @@
   "A little busier than usual.": "比平时略活跃。",
   "About normal trading.": "交易正常。",
   "Market context: the raw figures": "市场背景：原始数据",
-  "The figures the readings are built from, in their usual units. Green or red shows direction, amber shows something unusual; neither is a signal to buy or sell.": "构成各项读数的原始数据，以常用单位显示。绿色或红色表示方向，琥珀色表示异常；都不是买卖信号。"
+  "The figures the readings are built from, in their usual units. Green or red shows direction, amber shows something unusual; neither is a signal to buy or sell.": "构成各项读数的原始数据，以常用单位显示。绿色或红色表示方向，琥珀色表示异常；都不是买卖信号。",
+  "Filter by name or ticker, then press Enter": "按名称或代码筛选，然后按回车",
+  "Filter": "筛选",
+  "Reset": "重置",
+  "{n} of {total} assets": "{total} 项资产中的 {n} 项",
+  "No asset matches “{q}”.": "没有与“{q}”匹配的资产。"
 }

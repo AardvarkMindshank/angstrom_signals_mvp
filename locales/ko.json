@@ -3342,5 +3342,10 @@
   "A little busier than usual.": "평소보다 조금 활발.",
   "About normal trading.": "거의 평소 수준의 거래.",
   "Market context: the raw figures": "시장 상황: 원래 수치",
-  "The figures the readings are built from, in their usual units. Green or red shows direction, amber shows something unusual; neither is a signal to buy or sell.": "읽기 값의 바탕이 되는 수치(일반 단위)입니다. 초록·빨강은 방향, 호박색은 평소와 다른 상태를 뜻하며, 어느 것도 매수·매도 신호가 아닙니다."
+  "The figures the readings are built from, in their usual units. Green or red shows direction, amber shows something unusual; neither is a signal to buy or sell.": "읽기 값의 바탕이 되는 수치(일반 단위)입니다. 초록·빨강은 방향, 호박색은 평소와 다른 상태를 뜻하며, 어느 것도 매수·매도 신호가 아닙니다.",
+  "Filter by name or ticker, then press Enter": "이름 또는 티커로 필터한 뒤 Enter를 누르세요",
+  "Filter": "필터",
+  "Reset": "초기화",
+  "{n} of {total} assets": "자산 {total}개 중 {n}개",
+  "No asset matches “{q}”.": "“{q}”와 일치하는 자산이 없습니다."
 }

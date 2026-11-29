@@ -40,10 +40,12 @@ export default function Signals({ market: wanted, account }) {
   const [fold, setFold] = useState(() => { try { return JSON.parse(localStorage.getItem("mn_sig_fold")) || {}; } catch (e) { return {}; } });
   const [chooser, setChooser] = useState(false);
   const [round, setRound] = useState(0);
+  const [draft, setDraft] = useState("");          // what is typed in the name filter
+  const [filter, setFilter] = useState("");        // what the table is filtered by (applied with Enter)
 
   // The last table seen opens at once (kept in this browser), then the fresh one replaces it.
   const memoKey = `mn_sig_${market}_${view.mode || ""}_${view.pick || ""}_${view.stage || ""}`;
-  useEffect(() => { setView({}); try { setGot(JSON.parse(localStorage.getItem(`mn_sig_${market}___`)) || null); } catch (e) { setGot(null); } }, [market]);
+  useEffect(() => { setView({}); setDraft(""); setFilter(""); try { setGot(JSON.parse(localStorage.getItem(`mn_sig_${market}___`)) || null); } catch (e) { setGot(null); } }, [market]);
   useEffect(() => {
     let live = true; setBusy(true); setErr("");
     if (view.mode) { try { const kept = JSON.parse(localStorage.getItem(memoKey)); if (kept) setGot(kept); } catch (e) { /* private window */ } }
@@ -82,6 +84,12 @@ export default function Signals({ market: wanted, account }) {
     if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1;
     return (x < y ? -1 : x > y ? 1 : 0) * sort.dir;
   }), [got, sort]);
+  // The name filter: type, press Enter (or Search) to apply; the × or an emptied box with Enter shows everything again.
+  // It matches the asset's name or ticker anywhere ("eth" finds Ethereum and Ethena), ignoring capitals and accents.
+  const bare = (x) => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const shown = !filter ? rows : rows.filter((r) => bare(r.symbol + " " + r.id).includes(bare(filter)));
+  const applyFilter = (e) => { e.preventDefault(); setFilter(draft.trim()); };
+  const clearFilter = () => { setDraft(""); setFilter(""); };
   const Th = ({ by, children, title, cls }) => (
     <th className={cls} title={title} aria-sort={sort.by === by ? (sort.dir > 0 ? "ascending" : "descending") : undefined}>
       <button type="button" onClick={() => setSort({ by, dir: sort.by === by ? -sort.dir : by === "name" ? 1 : -1 })}>{children}{sort.by === by ? (sort.dir > 0 ? " ↑" : " ↓") : ""}</button>
@@ -123,6 +131,16 @@ export default function Signals({ market: wanted, account }) {
       {got && rows.length > 0 && (
         <>
           <p className="sub">{T("Click a column title to sort. 📈 Trend, 🎯 Stretch and 🔊 Flow each run from -100 to +100 (positive means up); they describe the market and are not forecasts. Hover a reading for what it means, click it for the breakdown. Click a name to open the asset.")}</p>
+          <form className="tfilter" role="search" onSubmit={applyFilter}>
+            <span className="tfbox"><Icon n="search" size={16} />
+              <input type="search" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={T("Filter by name or ticker, then press Enter")}
+                aria-label={T("Filter by name or ticker, then press Enter")} enterKeyHint="search" autoComplete="off" />
+            </span>
+            <button type="submit" className="ghost sm">{T("Filter")}</button>
+            {(filter || draft) && <button type="button" className="ghost sm" onClick={clearFilter}><Icon n="x" size={14} /> {T("Reset")}</button>}
+            {filter && <span className="m">{T("{n} of {total} assets", { n: shown.length, total: rows.length })}</span>}
+          </form>
+          {filter && !shown.length && <p className="sub">{T("No asset matches “{q}”.", { q: filter })}</p>}
           <div className="tscroll" style={{ opacity: busy ? 0.6 : 1 }}>
             <table className="t sig">
               <thead>
@@ -149,7 +167,7 @@ export default function Signals({ market: wanted, account }) {
                 </tr>
               </thead>
               <tbody>
-                {rows.map((r) => (
+                {shown.map((r) => (
                   <tr key={r.key}>
                     <td className="sticky">
                       <span className="aname"><Logo a={{ symbol: r.symbol }} src={r.logo} size={24} /><a href={assetHref(r.key, "chart")}><b>{r.symbol}</b></a>

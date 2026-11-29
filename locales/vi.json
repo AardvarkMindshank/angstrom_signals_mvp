@@ -3342,5 +3342,10 @@
   "A little busier than usual.": "Sôi động hơn một chút so với thường lệ.",
   "About normal trading.": "Giao dịch bình thường.",
   "Market context: the raw figures": "Bối cảnh thị trường: số liệu gốc",
-  "The figures the readings are built from, in their usual units. Green or red shows direction, amber shows something unusual; neither is a signal to buy or sell.": "Các số liệu dùng để tạo nên các chỉ số đọc, theo đơn vị thông thường. Xanh hoặc đỏ cho biết hướng, hổ phách cho biết điều bất thường; không màu nào là tín hiệu mua hay bán."
+  "The figures the readings are built from, in their usual units. Green or red shows direction, amber shows something unusual; neither is a signal to buy or sell.": "Các số liệu dùng để tạo nên các chỉ số đọc, theo đơn vị thông thường. Xanh hoặc đỏ cho biết hướng, hổ phách cho biết điều bất thường; không màu nào là tín hiệu mua hay bán.",
+  "Filter by name or ticker, then press Enter": "Lọc theo tên hoặc mã, rồi nhấn Enter",
+  "Filter": "Lọc",
+  "Reset": "Đặt lại",
+  "{n} of {total} assets": "{n} trên {total} tài sản",
+  "No asset matches “{q}”.": "Không có tài sản nào khớp với “{q}”."
 }

@@ -1210,3 +1210,9 @@ html.night, html.night * { scrollbar-color: #3f4652 transparent; }
 a.spill:hover { box-shadow: inset 0 0 0 1px currentColor; }
 .stext.s-sup { color: #14532d; } .stext.s-up { color: #15803d; } .stext.s-mix { color: #b45309; } .stext.s-down { color: #b91c1c; } .stext.s-sdown { color: #7f1d1d; }
 .night .stext.s-sup { color: #4ade80; } .night .stext.s-up { color: #86efac; } .night .stext.s-mix { color: #fcd34d; } .night .stext.s-down { color: #fca5a5; } .night .stext.s-sdown { color: #f87171; }
+
+/* The asset tables' name filter (Signals). */
+.tfilter { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 4px 0 10px; }
+.tfbox { display: flex; align-items: center; gap: 8px; flex: 1 1 260px; max-width: 420px; padding: 0 12px; border: 1px solid var(--ang-border); border-radius: 999px; background: var(--ang-field); color: var(--ang-muted); }
+.tfbox input { flex: 1; min-width: 0; border: 0; background: transparent; padding: 9px 0; font: inherit; font-size: 14px; color: var(--ang-text); outline: none; }
+.tfbox:focus-within { border-color: var(--gold); }

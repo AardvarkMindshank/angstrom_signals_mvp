@@ -3342,5 +3342,10 @@
   "A little busier than usual.": "いつもよりやや活発。",
   "About normal trading.": "ほぼ通常の取引量。",
   "Market context: the raw figures": "市場の状況：元の数値",
-  "The figures the readings are built from, in their usual units. Green or red shows direction, amber shows something unusual; neither is a signal to buy or sell.": "各読み取り値の元になる数値（通常の単位）。緑・赤は方向、琥珀色は異例な状態を示します。いずれも売買のサインではありません。"
+  "The figures the readings are built from, in their usual units. Green or red shows direction, amber shows something unusual; neither is a signal to buy or sell.": "各読み取り値の元になる数値（通常の単位）。緑・赤は方向、琥珀色は異例な状態を示します。いずれも売買のサインではありません。",
+  "Filter by name or ticker, then press Enter": "銘柄名またはティッカーで絞り込み、Enterを押す",
+  "Filter": "絞り込む",
+  "Reset": "リセット",
+  "{n} of {total} assets": "{total}銘柄中{n}銘柄",
+  "No asset matches “{q}”.": "「{q}」に一致する銘柄はありません。"
 }
