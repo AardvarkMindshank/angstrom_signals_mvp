@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { trendTone, toneColour, lineChange } from "../../lib/trend.js";
 import { T, lang } from "../../lib/i18n.js";
 import { call } from "../../lib/service.js";
 import { SUPABASE_URL } from "../../lib/supabase.js";
@@ -232,8 +233,8 @@ function Spark({ values, width = 84, height = 24, invert }) {
   if (pts.length < 2) return null;
   const lo = Math.min(...pts), hi = Math.max(...pts), span = hi - lo || 1, last = pts.length - 1;
   const path = pts.map((v, i) => `${(2 + (width - 4) * i / last).toFixed(1)},${(2 + (height - 4) * (1 - (v - lo) / span)).toFixed(1)}`).join(" ");
-  const up = pts[last] >= pts[0];
-  return <svg className="spark" viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke={up !== !!invert ? "var(--good)" : "var(--bad)"} strokeWidth="1.5" strokeLinejoin="round" vectorEffect="non-scaling-stroke" points={path} /></svg>;
+  const tone = trendTone(lineChange(pts), invert) || (pts[last] >= pts[0] !== !!invert ? "good" : "bad");
+  return <svg className="spark" viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke={toneColour(tone)} strokeWidth="1.5" strokeLinejoin="round" vectorEffect="non-scaling-stroke" points={path} /></svg>;
 }
 
 function Change({ x }) {

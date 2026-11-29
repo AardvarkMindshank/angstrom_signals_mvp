@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { trendTone, toneColour } from "../../lib/trend.js";
 import Icon, { Glyphs, Lead, plain, Tile } from "../../components/Icon.jsx";
 import { T, lang } from "../../lib/i18n.js";
 import { call } from "../../lib/service.js";
@@ -23,7 +24,7 @@ function Spark({ values, tone }) {
   if (pts.length < 2) return <span className="m">—</span>;
   const W = 84, H = 24, lo = Math.min(...pts), hi = Math.max(...pts), span = hi - lo || 1, last = pts.length - 1;
   const path = pts.map((v, i) => `${(2 + (W - 4) * i / last).toFixed(1)},${(2 + (H - 4) * (1 - (v - lo) / span)).toFixed(1)}`).join(" ");
-  return <svg className="spark" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke={tone === "bad" ? "var(--bad)" : tone === "good" ? "var(--good)" : "var(--grey)"} strokeWidth="1.5" vectorEffect="non-scaling-stroke" points={path} /></svg>;
+  return <svg className="spark" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke={toneColour(tone)} strokeWidth="1.5" vectorEffect="non-scaling-stroke" points={path} /></svg>;
 }
 
 export default function Signals({ market: wanted, account }) {
@@ -167,12 +168,12 @@ export default function Signals({ market: wanted, account }) {
                     {!crypto && <td>{r.next_earnings || <span className="m">—</span>}</td>}
                     {flags.period && <td className={"r num " + pctTone(r.change_1d)}>{r.change_1d == null ? "—" : `${r.change_1d > 0 ? "+" : ""}${r.change_1d.toFixed(1)}%`}</td>}
                     {flags.extra && <td className={"r num " + pctTone(r.change_7d)}>{r.change_7d == null ? "—" : `${r.change_7d > 0 ? "+" : ""}${r.change_7d.toFixed(1)}%`}</td>}
-                    {flags.period && <td className={"r num " + pctTone(r.change_30d)}>{r.change_30d == null ? "—" : `${r.change_30d > 0 ? "+" : ""}${r.change_30d.toFixed(1)}%`}</td>}
+                    {flags.period && <td className={"r num " + trendTone(r.change_30d)}>{r.change_30d == null ? "—" : `${r.change_30d > 0 ? "+" : ""}${r.change_30d.toFixed(1)}%`}</td>}
                     {flags.extra && <><td className="r num">{r.market_cap ? compact(r.market_cap) : "—"}</td><td className="r num">{r.atr_pct == null ? "—" : r.atr_pct.toFixed(2)}</td><td className="r num">{r.volume_ratio == null ? "—" : r.volume_ratio.toFixed(2)}</td></>}
                     <td className="r">{r.mood == null ? <span className="m">—</span> : <a className={"rv " + rtone(r.mood)} href={assetHref(r.key, "news")} title={T("Headline sentiment for this asset, -100 to +100")}><Icon n="newspaper" size={14} /> {signed(r.mood)}</a>}</td>
                     <td><a className="crowdc" href={assetHref(r.key, "community")} title={T("Members who agree and disagree with this reading")}><Icon n="thumbs-up" size={14} /> {r.crowd.up || 0} · <Icon n="thumbs-down" size={14} /> {r.crowd.down || 0}{r.crowd.alt_count ? <span className={"rv " + rtone(r.crowd.alt_avg)} title={T("members' own score {s} ({n})", { s: signed(r.crowd.alt_avg), n: r.crowd.alt_count })}>{signed(r.crowd.alt_avg)}</span> : null}</a></td>
                     {showComments && <td className="c">{r.comments ? <a href={assetHref(r.key, "community")} title={T("Open the comments")}><Icon n="message-circle" size={14} /> {r.comments}</a> : ""}</td>}
-                    <td className="r"><Spark values={r.closes} tone={pctTone(r.change_30d)} /></td>
+                    <td className="r"><Spark values={r.closes} tone={trendTone(r.change_30d)} /></td>
                   </tr>
                 ))}
               </tbody>
