@@ -9,6 +9,7 @@ import { usd, signed, weekday } from "../../lib/format.js";
 import { assetHref, Logo } from "../../components/Search.jsx";
 import Icon, { Arrow, Emo, Glyphs, Lead, plain, Tile } from "../../components/Icon.jsx";
 import GettingStarted from "../../components/GettingStarted.jsx";
+import Pill from "../../components/Pill.jsx";
 
 // 📸 Quick Snapshot: where a member starts the day. The daily video and the two spoken briefings, the Tides card, what
 // changed since the last visit, the two market moods, the highest and lowest Trend in your watchlist, your funnels and
@@ -246,7 +247,7 @@ function Change({ x }) {
     <a className="change" href={assetHref(x.pick, "chart")}>
       <div className="cname"><Logo a={sym} src={x.logo} size={24} /><div><b className={x.delta > 0 ? "good" : x.delta < 0 ? "bad" : ""}>{x.title}</b><div className="m">{x.detail}</div></div></div>
       <div className="cctx">
-        <span className="rpair" title={T("📈 Trend reading at your last visit, and now (-100 to +100)")}><span className={"rv " + rtone(x.was)}>{signed(x.was)}</span><span className="m">→</span><span className={"rv " + rtone(x.now)}>{signed(x.now)}</span></span>
+        <span className="rpair" title={T("📈 Trend reading at your last visit, and now (-100 to +100)")}><Pill v={x.was} /><span className="m">→</span><Pill v={x.now} /></span>
         {x.price != null && <span className="cprice">{usd(x.price)} {x.change_1d != null && <span className={x.change_1d > 0.05 ? "good" : x.change_1d < -0.05 ? "bad" : "m"} title={T("Change since the previous daily close")}>{x.change_1d > 0.05 ? "▲" : x.change_1d < -0.05 ? "▼" : ""} {Math.abs(x.change_1d).toFixed(1)}%</span>}</span>}
         <span title={T("Price over the last 7 days")}><Spark values={x.closes} width={64} height={20} /></span>
         {days != null && days >= 0 && days <= 14 && <span className="tag" title={T("Earnings report {when} ({date})", { when: days === 0 ? T("today") : days === 1 ? T("tomorrow") : T("in {n} days", { n: days }), date: x.next_earnings })}><Icon n="calendar" size={14} /> {days === 0 ? T("today") : days === 1 ? T("tomorrow") : T("in {n} days", { n: days })}</span>}
@@ -265,7 +266,7 @@ function Mood({ m }) {
     <a className="card mood moodlink" href={`#mood/${m.key}`} title={T("Open {label} sentiment", { label: m.label })}>
       <div className="rowtitle"><Lead text={m.label} /></div>
       <div className="moodrow">
-        <div className="moodfig"><div className={"big-num stext " + sentStep(m.score)}>{m.score == null ? "—" : signed(m.score)}</div><div className={"m stext " + sentStep(m.score)}>{m.score == null ? T("Not scored yet") : m.coverage}</div></div>
+        <div className="moodfig"><div><Pill v={m.score} kind="sent" size="huge" /></div><div className={"m stext " + sentStep(m.score)}>{m.score == null ? T("Not scored yet") : m.coverage}</div></div>
         {m.summary && <p className="moodtext">{m.summary}</p>}
       </div>
       {(c.up || c.down || c.alt_count) ? <div className="m" style={{ marginTop: 8 }} title={T("Members who agree and disagree with this reading")}><Icon n="thumbs-up" size={14} /> {c.up || 0} · <Icon n="thumbs-down" size={14} /> {c.down || 0}{c.alt_count ? ` · ${T("members' own score {s} ({n})", { s: signed(c.alt_avg), n: c.alt_count })}` : ""}</div> : null}
@@ -282,7 +283,7 @@ function Extremes({ x, trade }) {
   const row = (icon, word, r) => !r ? null : (
     <a className="xrow" href={assetHref(r.pick, "chart")} title={T("Open {name} on the chart", { name: r.symbol })}>
       <span><Icon n={icon} size={16} /></span><span className="m xw">{word}</span><Logo a={{ symbol: r.symbol }} src={r.logo} size={22} /><b className="xn">{r.symbol}</b>
-      <span className={"rv " + rtone(r.trend)} title={T("Trend reading, -100 to +100: where price sits against its longer averages. A description, not a forecast.")}>{r.trend >= 0 ? "▲" : "▼"} Trend {signed(r.trend)}</span>
+      <Pill v={r.trend} title={T("Trend reading, -100 to +100: where price sits against its longer averages. A description, not a forecast.")}>{r.trend >= 0 ? "▲" : "▼"} Trend {signed(r.trend)}</Pill>
     </a>
   );
   return (

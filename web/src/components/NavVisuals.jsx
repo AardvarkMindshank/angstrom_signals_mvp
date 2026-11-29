@@ -5,6 +5,7 @@ import { asset, universe, readingsHistory } from "../lib/assets.js";
 import { assetSets, call } from "../lib/service.js";
 import { price, signed, dayMonth } from "../lib/format.js";
 import { assetHref } from "./Search.jsx";
+import Pill from "./Pill.jsx";
 
 // 📊 Pictures in the AI Navigator's answers (29 Nov 2026). The Navigator only chooses what to show, with a tag on a line
 // of its own; the app draws it from its own stored data, so every number in a picture is the app's, never typed by the AI:
@@ -106,7 +107,7 @@ function AssetCard({ k }) {
       <div className="nvrows">
         {["trend", "stretch", "flow", "sentiment"].map((w) => {
           const v = reading(row, w);
-          return <div key={w} className="nvrow"><span>{READ[w]()}</span><Bar v={v} /><b className={toneOf(v)}>{v == null ? "—" : signed(v)}</b></div>;
+          return <div key={w} className="nvrow"><span>{READ[w]()}</span><Bar v={v} /><Pill v={v} kind={w === "sentiment" ? "sent" : "read"} size="sm" /></div>;
         })}
       </div>
     </Shell>
@@ -142,7 +143,7 @@ function Compare({ keys, which }) {
       <div className="nvrows">
         {rows.map(({ key, row, nm }) => {
           const v = reading(row, w);
-          return <a key={key} className="nvrow" href={assetHref(key, "readings")}><span>{(nm && nm.symbol) || key.split("|")[1]}</span><Bar v={v} /><b className={toneOf(v)}>{v == null ? "—" : signed(v)}</b></a>;
+          return <a key={key} className="nvrow" href={assetHref(key, "readings")}><span>{(nm && nm.symbol) || key.split("|")[1]}</span><Bar v={v} /><Pill v={v} kind={w === "sentiment" ? "sent" : "read"} size="sm" /></a>;
         })}
       </div>
     </Shell>

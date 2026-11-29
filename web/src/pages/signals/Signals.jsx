@@ -10,6 +10,7 @@ import { watchlists, watchName } from "../../lib/assets.js";
 import { usd, signed, compact } from "../../lib/format.js";
 import { assetHref } from "../../components/Search.jsx";
 import { useFold, FoldName } from "../../components/Fold.jsx";
+import Pill from "../../components/Pill.jsx";
 
 // ₿ Crypto Signals and 📈 Equity Signals: your watchlist (or a funnel's assets at one stage) with the readings you
 // choose as columns. The data service works every column out as the classic tables do (service/signals.py).
@@ -248,12 +249,12 @@ export default function Signals({ market: wanted, account }) {
 function GroupCell({ r, g }) {
   if (g.cluster) {
     const c = r.clusters[g.cluster] || {};
-    return <td><a className="rcell" href={assetHref(r.key, "readings")} title={c.tip}><Bar v={c.value} /><span className={"rv " + rtone(c.value)}>{c.value == null ? "—" : signed(c.value)}</span></a></td>;
+    return <td><a className="rcell" href={assetHref(r.key, "readings")} title={c.tip}><Bar v={c.value} /><Pill v={c.value} /></a></td>;
   }
   const c = r.cells[g.key];
   if (!c) return <td><span className="m">—</span></td>;
   if (c.waiting) return <td title={c.tip}><span className="m">—</span></td>;
-  return <td><a className="rcell" href={assetHref(r.key, "sets")} title={c.tip}><Bar v={c.value} />{c.label ? <b className="glabel">{c.label}</b> : <span className={"rv " + rtone(c.value)}>{c.value == null ? "—" : signed(c.value)}</span>}{c.stale && <sup>⏳</sup>}</a></td>;
+  return <td><a className="rcell" href={assetHref(r.key, "sets")} title={c.tip}><Bar v={c.value} />{c.label ? <b className="glabel">{c.label}</b> : <Pill v={c.value} />}{c.stale && <sup>⏳</sup>}</a></td>;
 }
 
 function SetCell({ r, s }) {

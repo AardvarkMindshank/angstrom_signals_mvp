@@ -10,3 +10,14 @@ export function sentStep(v) {
   if (v >= -40) return "s-down";
   return "s-sdown";
 }
+
+// Trend, Stretch and Flow (−100..+100) on the same five colour steps, at the lines their words use: a trend from ±20,
+// a strong one from ±50; in between is mixed (amber, as sideways is elsewhere).
+export function readStep(v) {
+  if (v == null || !isFinite(v)) return "s-none";
+  if (v >= 50) return "s-sup";
+  if (v >= 20) return "s-up";
+  if (v > -20) return "s-mix";
+  if (v > -50) return "s-down";
+  return "s-sdown";
+}

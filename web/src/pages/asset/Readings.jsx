@@ -2,6 +2,7 @@ import React from "react";
 import { T } from "../../lib/i18n.js";
 import { signed, tone, dayMonth } from "../../lib/format.js";
 import { label, REGIME, HORIZON } from "./words.js";
+import Pill from "../../components/Pill.jsx";
 
 // Each reading's parts (signals_v2.CLUSTERS): name and a one-line hover note. Each reading is the plain average of
 // the parts that have data.
@@ -92,7 +93,7 @@ export default function Readings({ f, hist }) {
             return (
               <div key={k} className="rcol">
                 <div className="rhead"><span>{name}</span><span className="m">{HORIZON()[c.horizon] || c.horizon || ""}</span></div>
-                <div className={"rbig " + tone(c.percent)}>{signed(c.percent)}</div>
+                <div className="rbig"><Pill v={c.percent} size="huge" /></div>
                 <div className="rlab">{label(c.label)}</div>
                 <Spark hist={hist} k={k} />
               </div>

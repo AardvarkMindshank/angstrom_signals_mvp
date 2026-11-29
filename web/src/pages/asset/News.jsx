@@ -3,6 +3,7 @@ import { sentStep } from "../../lib/sentiment.js";
 import { T, lang } from "../../lib/i18n.js";
 import { signed, tone, stamp } from "../../lib/format.js";
 import { COVERAGE } from "./words.js";
+import Pill from "../../components/Pill.jsx";
 
 const sc = (s) => (s == null ? null : Math.round((Number(s) - 50) * 2));
 const tr = (obj, field) => (obj && obj.tr && obj.tr[lang] && obj.tr[lang][field]) || null;
@@ -45,8 +46,8 @@ export default function News({ rep, score, at }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 30 }}>
       <section className="card">
-        <div className="bar" style={{ alignItems: "baseline" }}>
-          <div className={"big-num stext " + sentStep(score)}>{signed(score)}</div>
+        <div style={{ display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
+          <Pill v={score} kind="sent" size="huge" />
           <div><b>{COVERAGE(score)}</b><div className="m">{T("{n} articles, scored {when}", { n: rep.scored || heads.length, when: stamp(at) })}</div></div>
         </div>
         <div ref={strip}><Spread heads={heads} score={score} sel={sel} hot={hot} setHot={setHot} pick={fromStrip} ago={ago} /></div>
@@ -105,7 +106,7 @@ function Spread({ heads, score, sel, hot, setHot, pick, ago }) {
       <span className="sl">−100</span><span className="sr2">+100</span>
       {tip && (
         <div className={"stip" + (tip.left > 70 ? " r" : tip.left < 30 ? " l" : "")} style={{ left: `${tip.left}%`, top: tip.top }} role="tooltip">
-          <b className={"stext " + sentStep(tip.v)}>{signed(tip.v)}</b> {(tip.h.tr && tip.h.tr[lang]) || tip.h.title}
+          <Pill v={tip.v} kind="sent" size="sm" /> {(tip.h.tr && tip.h.tr[lang]) || tip.h.title}
           <div className="m">{tip.h.source} · {ago(tip.h.published_at)}</div>
           {tip.h.note && <div className="m">{T("Click for why this score")}</div>}
         </div>

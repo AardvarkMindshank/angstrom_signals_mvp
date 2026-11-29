@@ -6,6 +6,7 @@ import { universe } from "../lib/assets.js";
 import { signed, tone, dayMonthYear } from "../lib/format.js";
 import { assetHref } from "../components/Search.jsx";
 import { openNavigator } from "../components/Navigator.jsx";
+import Pill from "../components/Pill.jsx";
 
 const sc = (s) => (s == null ? null : Math.round((Number(s) - 50) * 2));
 const ago = (iso) => {
@@ -40,7 +41,7 @@ export default function SearchPage({ q }) {
       {got && got.count > 0 && (
         <section className="tiles closed">
           <div className="tile"><div className="l">{T("Headlines")}</div><div className="v">{got.count}</div><div className="s">{T("in the last day or two")}</div></div>
-          <div className="tile"><div className="l">{T("News mood")}</div><div className={"v " + (mood != null ? "stext " + sentStep(mood) : "")}>{signed(mood)}</div><div className="s">{T("average of their scores")}</div></div>
+          <div className="tile"><div className="l">{T("News mood")}</div><div className="v"><Pill v={mood} kind="sent" size="big" /></div><div className="s">{T("average of their scores")}</div></div>
           <div className="tile"><div className="l">{T("AI Navigator")}</div><div className="v" style={{ fontSize: 16, paddingTop: 6 }}><button type="button" className="primary" onClick={summarise}>{T("Summarise")}</button></div><div className="s">{T("a short summary, citing the headlines")}</div></div>
         </section>
       )}
