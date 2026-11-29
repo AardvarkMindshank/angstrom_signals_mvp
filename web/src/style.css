@@ -1282,25 +1282,25 @@ a.spill:hover { box-shadow: inset 0 0 0 1px currentColor; }
 .nvfill.up { background: var(--good); } .nvfill.down { background: var(--bad); }
 .nvopen { align-self: flex-end; font-size: 12.5px; }
 
-/* Scrolled sideways: the asset column folds to a narrow strip, logo over ticker, the ticker trimmed; it slides back when
-   the table is scrolled home (components: pages/signals/Signals.jsx, slid). */
-table.t.sig .sticky { transition: width .7s cubic-bezier(.22,.8,.3,1), max-width .7s cubic-bezier(.22,.8,.3,1), min-width .7s cubic-bezier(.22,.8,.3,1), box-shadow .7s ease; }
-.tscroll.slid table.t.sig .sticky { width: 74px; max-width: 74px; min-width: 74px; padding-left: 4px; padding-right: 4px; box-shadow: 8px 0 10px -8px rgba(6,26,50,.22); }
-.tscroll.slid table.t.sig .sticky .aname { flex-direction: column; gap: 3px; width: 66px; }
-.tscroll.slid table.t.sig .sticky .aname a { display: block; max-width: 66px; text-align: center; animation: anameDown .7s cubic-bezier(.22,.8,.3,1); }
-.tscroll.slid table.t.sig .sticky .aname b { display: block; font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tscroll.unslid table.t.sig .sticky .aname a { animation: anameUp .7s cubic-bezier(.22,.8,.3,1); }
-.tscroll.slid table.t.sig .sticky .addw, .tscroll.slid table.t.sig .sticky > .m { display: none; }
-.tscroll.slid table.t.sig th.sticky button { font-size: 0; }        /* the "Asset" title gives way; the column is narrow */
-@keyframes anameDown { from { transform: translate(18px, -16px); opacity: .4; } to { transform: none; opacity: 1; } }
-@keyframes anameUp { from { transform: translate(-18px, 16px); opacity: .4; } to { transform: none; opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .tscroll.slid table.t.sig .sticky .aname a, .tscroll.unslid table.t.sig .sticky .aname a { animation: none; } }
-@media (max-width: 640px) { table.t.sig .sticky { position: sticky; } }   /* phones too: the column stays, folded */
-.aname .atick { display: none; }
-.tscroll.slid table.t.sig .sticky .aname .afull { display: none; }
-.tscroll.slid table.t.sig .sticky .aname .atick { display: block; }
 
 /* the loading screen: the full logo above a quiet word */
 .bootin { display: flex; flex-direction: column; align-items: center; gap: 18px; }
 .bootin img { width: min(300px, 70vw); height: auto; }
 .bootin span { font-family: Inter, sans-serif; font-weight: 500; font-size: 14px; color: var(--ang-muted); }
+
+/* Scrolled sideways, the asset column folds with the scroll itself (29 Nov 2026, like eToro's app): --fold runs from 0
+   (home) to 1 (scrolled 90 px or more), set on each scroll (pages/signals/Signals.jsx). The column narrows, the logo
+   rises a little, the name slides under it and turns into the ticker; scroll back and it unfolds the same way. */
+.tscroll { --fold: 0; }
+table.t.sig .sticky { max-width: calc(230px - 154px * var(--fold)); overflow: hidden; }
+table.t.sig td.sticky { box-shadow: 8px 0 10px -8px rgba(6, 26, 50, calc(.22 * var(--fold))); }
+table.t.sig td.sticky .aname { position: relative; }
+table.t.sig td.sticky .aname > :first-child { transform: translate(calc(14px * var(--fold)), calc(-9px * var(--fold))); flex: none; }
+table.t.sig td.sticky .aname a { display: grid; transform: translate(calc(-33px * var(--fold)), calc(13px * var(--fold))); max-width: calc(180px - 110px * var(--fold)); }
+table.t.sig td.sticky .aname a > b { grid-area: 1 / 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+table.t.sig td.sticky .aname .afull { opacity: clamp(0, calc(1 - 2 * var(--fold)), 1); }
+table.t.sig td.sticky .aname .atick { opacity: clamp(0, calc(2 * var(--fold) - 1), 1); font-size: 12px; text-align: center; max-width: 66px; }
+table.t.sig td.sticky .addw, table.t.sig td.sticky > .m { opacity: clamp(0, calc(1 - 3 * var(--fold)), 1); }
+.tscroll.folded table.t.sig td.sticky .addw { visibility: hidden; }
+table.t.sig th.sticky button { opacity: clamp(0, calc(1 - 2 * var(--fold)), 1); }
+@media (max-width: 640px) { table.t.sig .sticky { position: sticky; } }   /* phones too: the column stays, folded */

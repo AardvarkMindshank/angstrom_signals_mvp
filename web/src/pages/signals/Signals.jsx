@@ -33,10 +33,18 @@ export default function Signals({ market: wanted, account }) {
   const settings = (account && account.settings) || {};
   const trades = { crypto: settings.trade_crypto !== false, equity: settings.trade_equities !== false };
   const market = wanted === "equity" || (!trades.crypto && wanted !== "crypto") ? "equity" : "crypto";
-  // Scrolled sideways: the asset column folds to logo over ticker, as eToro's app does (29 Nov 2026). null until the first
-  // scroll, so nothing moves when the page opens.
-  const [slid, setSlid] = useState(null);
-  const onSlide = (e) => { const now = e.currentTarget.scrollLeft > 12; if (now !== slid && (slid !== null || now)) setSlid(now); };
+  // Scrolled sideways, the asset column folds with the scroll itself, as in eToro's app (29 Nov 2026): --fold follows
+  // how far the table is scrolled (0 at home, 1 from 90 px), set straight on the box each frame (no re-render).
+  const foldFrame = useRef(0);
+  const onSlide = (e) => {
+    const el = e.currentTarget;
+    cancelAnimationFrame(foldFrame.current);
+    foldFrame.current = requestAnimationFrame(() => {
+      const p = Math.min(1, Math.max(0, el.scrollLeft / 90));
+      el.style.setProperty("--fold", p.toFixed(3));
+      el.classList.toggle("folded", p > 0.5);
+    });
+  };
   const [got, setGot] = useState(null);
   const [busy, setBusy] = useState(true);
   const [err, setErr] = useState("");
@@ -180,7 +188,7 @@ export default function Signals({ market: wanted, account }) {
             </div>
           </form>
           {filtering && !shown.length && <p className="sub">{T("No asset matches this filter.")}</p>}
-          <div className={"tscroll" + (slid ? " slid" : slid === false ? " unslid" : "")} style={{ opacity: busy ? 0.6 : 1 }} onScroll={onSlide}>
+          <div className="tscroll" style={{ opacity: busy ? 0.6 : 1 }} onScroll={onSlide}>
             <table className="t sig">
               <thead>
                 <tr>
