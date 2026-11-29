@@ -182,14 +182,21 @@ class StoredFrames(dict):
     def get(self, item, default=None):
         if item in self:
             return self[item]
-        key = self.pending.pop(item, None)
-        if key is None:
+        if item not in self.pending:
             return default
-        frame = frame_from_row(load_shared_market(self.supabase, [key]).get(key))
-        if frame is not None and len(frame) >= 15:
-            self[item] = frame
-            return frame
-        return default
+        # The first one asked for brings every waiting asset with it, in one request (29 Nov 2026: one request per
+        # asset, about 40 a pass, each a line in the database's logs). The same rows, read once.
+        waiting = dict(self.pending)
+        self.pending.clear()
+        try:
+            rows = load_shared_market(self.supabase, list(waiting.values()))
+        except Exception:
+            rows = {}
+        for it, key in waiting.items():
+            frame = frame_from_row(rows.get(key))
+            if frame is not None and len(frame) >= 15:
+                self[it] = frame
+        return self[item] if item in self else default
 
 
 def _force_market_mood() -> bool:

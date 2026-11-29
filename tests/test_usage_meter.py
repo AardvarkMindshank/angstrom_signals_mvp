@@ -17,3 +17,16 @@ def test_writes_are_counted_apart_from_reads():
     um.record("https://x.supabase.co/rest/v1/asset_market?on_conflict=asset_key", 0, "POST")
     um.record("https://x.supabase.co/rest/v1/asset_market?select=closes", 100, "GET")
     assert set(um._seen) == {"asset_market (write)", "asset_market"}
+
+
+def test_stored_prices_waiting_to_be_read_come_in_one_request(monkeypatch):
+    import shared_refresh as sr
+
+    calls = []
+    monkeypatch.setattr(sr, "load_shared_market", lambda db, keys: calls.append(list(keys)) or {k: {"k": k} for k in keys})
+    monkeypatch.setattr(sr, "frame_from_row", lambda row: list(range(20)) if row else None)
+    frames = sr.StoredFrames(None)
+    for i in range(5):
+        frames.later("Crypto", f"c{i}", f"Crypto|c{i}")
+    assert frames.get(("Crypto", "c0")) is not None and frames.get(("Crypto", "c3")) is not None
+    assert len(calls) == 1 and len(calls[0]) == 5
