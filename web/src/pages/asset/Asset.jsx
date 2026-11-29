@@ -95,13 +95,13 @@ export default function Asset({ assetKey, tab, account }) {
 
       <section className="tiles hero" aria-label={T("Key figures")}>
         <Tile l={T("Price")} v={usd(f.latest_price ?? last.c)} s={<><span className={tone(f.change_1d)}>{pct(f.change_1d, 1)}</span> {T("today")} · <span className={tone(f.change_7d)}>{pct(f.change_7d, 1)}</span> {T("week")}</>} />
-        <Tile l={T("Trend")} v={<Pill v={f.trend} size="big" />} s={label((cl.trend || {}).label)} s2={arrow(delta("trend"))}
+        <Tile l={T("Trend")} v={<Pill v={f.trend} size="big" href={assetHref(assetKey, "readings")} />} s={label((cl.trend || {}).label)} s2={arrow(delta("trend"))}
           tip={T("Direction and firmness of the move, from −100 (strong downtrend) to +100 (strong uptrend). Horizon: weeks to months.")} />
-        <Tile l={T("Stretch")} v={<Pill v={f.stretch} size="big" />} s={label((cl.stretch || {}).label)} s2={arrow(delta("stretch"))}
+        <Tile l={T("Stretch")} v={<Pill v={f.stretch} size="big" href={assetHref(assetKey, "readings")} />} s={label((cl.stretch || {}).label)} s2={arrow(delta("stretch"))}
           tip={T("How far the price has run from its usual range: near −100 very stretched down (oversold), near +100 very stretched up.")} />
-        <Tile l={T("Flow")} v={<Pill v={f.flow} size="big" />} s={label((cl.flow || {}).label)} s2={arrow(delta("flow"))}
+        <Tile l={T("Flow")} v={<Pill v={f.flow} size="big" href={assetHref(assetKey, "readings")} />} s={label((cl.flow || {}).label)} s2={arrow(delta("flow"))}
           tip={T("Whether volume is backing rises (+) or falls (−).")} />
-        <Tile l={T("News mood")} v={<Pill v={m} kind="sent" size="big" />} s={rep.ok ? T("{n} articles", { n: rep.scored || (rep.headlines || []).length }) : T("Not scored yet")} />
+        <Tile l={T("News mood")} v={<Pill v={m} kind="sent" size="big" href={assetHref(assetKey, "news")} />} s={rep.ok ? T("{n} articles", { n: rep.scored || (rep.headlines || []).length }) : T("Not scored yet")} />
         <Tile l={crypto ? T("Tide for crypto") : T("Tide for equities")} v={wind ? WIND()[wind] || wind : "—"} cls={wind === "headwind" ? "bad" : wind === "tailwind" ? "good" : ""}
           s={sea ? T("held {n} trading days", { n: sea.tide_held }) : ""} />
       </section>
