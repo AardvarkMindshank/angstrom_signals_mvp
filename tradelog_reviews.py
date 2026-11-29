@@ -23,7 +23,7 @@ def _zone(name):
 def pending(supabase) -> list[dict]:
     try:
         return (supabase.table("trade_reviews").select("user_id,week_start,scope,language,review")
-                .eq("review->>pending", "true").limit(MAX_PER_PASS).execute().data or [])
+                .eq("review->>pending", "true").not_.like("scope", "journal:%").limit(MAX_PER_PASS).execute().data or [])
     except Exception:
         return []
 

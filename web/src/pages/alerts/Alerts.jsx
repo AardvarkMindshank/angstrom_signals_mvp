@@ -51,6 +51,7 @@ export default function Alerts() {
   // The name as the watchlist has it now ("Polkadot (DOT)"), not as an old alert stored it ("Dot").
   const shownName = (n) => {
     if (n.alert_type === "autowatch") return T("Watchlist");
+    if (n.alert_type === "journal_review") return T("Journal review");
     if (n.alert_type === "price_health") return "Price health";      // admins only (Admin is English)
     const s = String(n.asset_symbol || "").trim();
     const c = s && Object.keys(wl.crypto || {}).find((k) => k.toLowerCase() === s.toLowerCase());
@@ -61,6 +62,7 @@ export default function Alerts() {
     const s = String(n.asset_symbol || "").trim();
     if (s.toLowerCase().startsWith("market:")) return `#mood/${s.slice(7).toLowerCase() === "stock" ? "stock" : "crypto"}`;
     if (n.alert_type === "autowatch") return "#settings/markets";
+    if (n.alert_type === "journal_review") return "#journal/review";
     if (n.alert_type === "price_health") return "#admin/system";
     if (n.alert_type === "funnel") return "#signals/" + (String(n.message || "").toLowerCase().includes("equit") ? "equity" : "crypto");
     if (!s) return null;

@@ -16,6 +16,13 @@ class _Q:
     def order(self, *_a, **_k):
         return self
 
+    @property
+    def not_(self):                      # .not_.like("scope", "journal:%"): the Journal's reviews are written elsewhere
+        return self
+
+    def like(self, *_a):
+        return self
+
     def limit(self, *_a):
         return self
 

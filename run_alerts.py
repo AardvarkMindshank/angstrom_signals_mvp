@@ -662,6 +662,14 @@ def run_background_checks() -> None:
     except Exception as exc:
         print(f"Trade Log reviews skipped: {str(exc)[:200]}")
 
+    # The Journal's weekly and monthly reviews (journal_review.py): due ones asked for hourly, waiting ones written.
+    try:
+        import journal_review
+
+        print(f"Journal reviews: {journal_review.run(supabase, datetime.now(timezone.utc).minute)}")
+    except Exception as exc:
+        print(f"Journal reviews skipped: {str(exc)[:200]}")
+
     print("Background alert check finished.")
 
 

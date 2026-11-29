@@ -90,3 +90,15 @@ export async function openPositions(scope, whose) {
   if (whose === "copied") q = q.eq("copied", true);
   return (must(await q) || []).map((p) => ({ ...p, live: true }));
 }
+
+// ---- the Journal's reviews (journal_review.py writes them) ----------------------------------------------------------
+export async function journalReviews() {
+  return must(await supabase.from("trade_reviews").select("week_start,scope,review,created_at").like("scope", "journal:%")
+    .order("week_start", { ascending: false }).limit(60)) || [];
+}
+// Ask for a week's or month's review; the background worker writes it within a few minutes.
+export async function askJournalReview(kind, start, zone, language) {
+  const u = await me();
+  must(await supabase.from("trade_reviews").upsert({ user_id: u.user.id, week_start: start, scope: `journal:${kind}`, language: language || "en",
+    review: { pending: true, zone: zone || "UTC" } }, { onConflict: "user_id,week_start,scope" }));
+}

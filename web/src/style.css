@@ -1762,3 +1762,74 @@ a.jround { text-decoration: none; } .jround.off { opacity: .4; }
 .navold { display: flex; flex-direction: column; gap: 2px; }
 .navold > span:first-child { overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .navold .m { font-size: 11.5px; color: var(--ang-muted); }
+
+/* 📔 Journal › Review (29 Nov 2026, approved mock-up G) */
+.rvwrap { display: flex; flex-direction: column; gap: 18px; }
+.rvtop { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: flex-end; }
+.rvseg button { min-height: 36px; padding: 0 18px; }
+.rvask { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--ang-soft); }
+.rvask select { min-height: 36px; border-radius: 999px; border: 1px solid var(--ang-border); background: var(--ang-surface); color: var(--ang-text); padding: 0 12px; font: 13px Inter, sans-serif; }
+.rvmsg { margin: 0; font-size: 13px; }
+.rvempty { border: 1px dashed var(--ang-border); border-radius: 18px; padding: 28px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+.rvempty .m { color: var(--ang-muted); max-width: 520px; }
+.rvhead { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+.rvhead h2 { margin: 0; font-family: Montserrat, Inter, sans-serif; font-size: 24px; }
+.rvhead .m { font-size: 13px; color: var(--ang-muted); }
+.rvlead { margin: -8px 0 0; font-size: 16.5px; line-height: 1.55; color: var(--ang-soft); max-width: 960px; }
+.rvgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 20px; }
+@media (max-width: 640px) { .rvgrid { grid-template-columns: 1fr; } }
+.rvcard { border: 1px solid var(--ang-border); border-radius: 18px; padding: 20px 22px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.rvch { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.rvch h3 { margin: 0; font-family: Montserrat, Inter, sans-serif; font-size: 17px; }
+.rvev { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; font-size: 11px; color: var(--ang-muted); flex: none; }
+.rvevbars { display: flex; gap: 3px; } .rvevbars i { width: 14px; height: 5px; border-radius: 3px; background: var(--ang-track); }
+.rvevbars i.on { background: var(--good); } .rvevbars i.e { background: var(--gold); }
+.rvdb { display: flex; flex-direction: column; gap: 12px; }
+.rvdbr { display: grid; grid-template-columns: 70px 1fr 60px; gap: 12px; align-items: center; font-size: 14px; } .rvdbr > b:last-child { text-align: right; }
+.rvdbt { position: relative; height: 16px; } .rvdbt::before { content: ""; position: absolute; left: 0; right: 0; top: 7px; height: 2px; background: var(--ang-track); }
+.rvdbl { position: absolute; top: 6px; height: 4px; background: #cfeae6; border-radius: 2px; } .rvdbl.past { background: #f6c48c; }
+.rvdbp, .rvdbh { position: absolute; top: 0; width: 16px; height: 16px; border-radius: 999px; transform: translateX(-50%); box-sizing: border-box; }
+.rvdbp { background: var(--ang-surface); border: 2.5px solid var(--ang-text); } .rvdbh { background: #007f73; } .rvdbh.past { background: #f0a24a; }
+.rvaxis { font-size: 11.5px; color: var(--ang-muted); } .rvaxis .rvdbt::before { display: none; } .rvaxis .rvdbt span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.rvkey { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12.5px; color: var(--ang-soft); } .rvkey span { display: flex; align-items: center; gap: 6px; }
+.rvkey i { width: 12px; height: 12px; border-radius: 999px; box-sizing: border-box; } .rvkey i.hollow { border: 2.5px solid var(--ang-text); } .rvkey i.held { background: #f0a24a; }
+.rvkey i.pl { background: var(--ang-text); } .rvkey i.np { border: 2px dashed var(--bad); }
+.rvkept { display: flex; flex-direction: column; gap: 12px; }
+.rvkr { display: grid; grid-template-columns: 1fr 120px 1fr; align-items: center; gap: 10px; }
+.rvkl { display: flex; justify-content: flex-end; align-items: center; gap: 8px; } .rvkr2 { display: flex; align-items: center; gap: 8px; }
+.rvkc { font-size: 13px; color: var(--ang-soft); text-align: center; }
+.rvkb { height: 34px; border-radius: 6px; display: block; max-width: 90%; } .rvkb.s-k { background: #007f73; } .rvkb.s-p { background: #5fb8ad; } .rvkb.s-n { background: #c2333f; }
+.rvprog { display: flex; align-items: center; gap: 12px; font-size: 12.5px; } .rvpb { flex: 1; height: 8px; border-radius: 4px; background: var(--ang-track); overflow: hidden; }
+.rvpb span { display: block; height: 100%; background: var(--gold); }
+.rvcap { font-size: 12.5px; color: var(--ang-muted); }
+.rvmx { display: grid; grid-template-columns: 130px repeat(4, minmax(0, 1fr)); gap: 8px; align-items: center; }
+.rvmxh { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 12px; font-weight: 600; text-align: center; color: var(--ang-soft); }
+.rvmxh.up { color: var(--good-ink); } .rvmxh.mixed { color: #9a4c05; } .rvmxh.down { color: var(--bad-ink); } :root.night .rvmxh.mixed { color: #f0a24a; }
+.rvmxk { display: flex; align-items: center; gap: 6px; font-size: 14px; }
+.rvmxc { height: 70px; border-radius: 10px; background: var(--ang-field); display: grid; place-items: center; }
+.rvmxc i { border-radius: 999px; display: grid; place-items: center; font: 700 11px Inter, sans-serif; font-style: normal; color: #fff; overflow: hidden; white-space: nowrap; }
+.rvmxc i.none { width: 8px; height: 8px; background: var(--ang-border); }
+.rvmxc i.g2 { background: #007f73; } .rvmxc i.g1 { background: #5fb8ad; } .rvmxc i.r1 { background: #e07780; } .rvmxc i.r2 { background: #c2333f; }
+.rvmx .rvcap { grid-column: 1 / -1; }
+.rvtired { display: flex; flex-direction: column; gap: 14px; }
+.rvtr { display: grid; grid-template-columns: 120px 1fr 80px; gap: 12px; align-items: center; }
+.rvtl { display: flex; align-items: center; gap: 8px; font-weight: 600; } .rvta { text-align: right; font-size: 13.5px; color: var(--ang-soft); }
+.rvtd { display: flex; flex-wrap: wrap; gap: 5px; } .rvtd i { width: 22px; height: 22px; border-radius: 999px; box-sizing: border-box; }
+.rvtd i.pl { background: var(--ang-text); } .rvtd i.np { border: 2px dashed var(--bad); }
+.rvtwo { display: flex; gap: 20px; flex-wrap: wrap; align-items: stretch; }
+.rvq { flex: 1 1 520px; border-radius: 18px; background: var(--ang-field); padding: 20px 22px; display: flex; flex-direction: column; gap: 12px; }
+.rvqh { display: flex; align-items: center; gap: 10px; font-family: Montserrat, Inter, sans-serif; font-weight: 700; font-size: 17px; }
+.rvq p { margin: 0; border-radius: 12px; background: var(--ang-surface); padding: 12px 16px; font-size: 15px; }
+.rvg { flex: 1 1 360px; border: 1px solid var(--ang-border); border-radius: 18px; padding: 20px 22px; display: flex; flex-direction: column; gap: 14px; }
+.rvg > b { font-family: Montserrat, Inter, sans-serif; font-size: 17px; }
+.rvgr { display: flex; gap: 18px; flex-wrap: wrap; justify-content: space-around; }
+.rvgi { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 110px; text-align: center; } .rvgi .m { font-size: 12.5px; color: var(--ang-soft); }
+.rvgring { position: relative; width: 64px; height: 64px; } .rvgring b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 12.5px; }
+.rvpast { display: flex; flex-direction: column; gap: 10px; }
+.rvsect { font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--ang-muted); }
+.rvitem { text-align: left; border: 1px solid var(--ang-border); border-radius: 14px; background: var(--ang-surface); padding: 12px 16px; display: flex; flex-direction: column; gap: 4px; cursor: pointer; font: inherit; color: var(--ang-text); }
+.rvitem.on { border-color: var(--acc); background: var(--ang-field); }
+.rvline1 { display: flex; align-items: center; gap: 10px; }
+.rvkind { font-size: 10.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; border-radius: 6px; padding: 2px 8px; background: var(--ang-track); color: var(--ang-soft); }
+.rvkind.month { background: var(--acc); color: var(--ang-surface); }
+.rvitem .m { font-size: 13.5px; color: var(--ang-soft); }

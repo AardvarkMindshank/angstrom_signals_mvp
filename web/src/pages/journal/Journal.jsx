@@ -3,7 +3,7 @@ import { Tile } from "../../components/Icon.jsx";
 import { T } from "../../lib/i18n.js";
 import Overview, { OverviewBar } from "./Overview.jsx";
 import DailyLog from "./DailyLog.jsx";
-import Review from "../tradelog/Review.jsx";
+import Review from "./Review.jsx";
 
 const TradeLog = lazy(() => import("../tradelog/TradeLog.jsx"));
 const TradeDetail = lazy(() => import("../tradelog/TradeDetail.jsx"));
@@ -31,12 +31,7 @@ export default function Journal({ account, route }) {
       {tab === "day" && <DailyLog account={account} day={route[2]} />}
       {tab === "trades" && route[2] !== "trade" && <Suspense fallback={<div className="empty">{T("Loading your Trade Log…")}</div>}><TradeLog account={account} view={route[2]} embedded /></Suspense>}
       {tab === "trades" && route[2] === "trade" && <Suspense fallback={<div className="empty">{T("Loading…")}</div>}><TradeDetail account={account} tref={route[3]} /></Suspense>}
-      {tab === "review" && (
-        <>
-          <Review account={account} classes={[]} />
-          <p className="sub">{T("Charts of how your days, plans and trades tie together will join the weekly review here.")}</p>
-        </>
-      )}
+      {tab === "review" && <Review account={account} />}
     </div>
   );
 }
