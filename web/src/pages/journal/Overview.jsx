@@ -143,7 +143,8 @@ function Rings({ days, trades, sp, period }) {
   const before = period === "week" ? T("Last week") : period === "quarter" ? T("The quarter before") : monthName(sp.prevStart);
   const so = period === "week" ? T("days this week so far") : period === "quarter" ? T("days this quarter so far") : T("days in {month} so far", { month: monthName(sp.start) });
   const ring = (label, n, of, sub, pn, pof, colour) => {
-    const better = of && pof ? n / of >= pn / pof : null;
+    // Green when the share went up, amber when it went down; plain when there is nothing to compare (both empty).
+    const better = of && pof && (n || pn) ? n / of > pn / pof ? true : n / of < pn / pof ? false : null : null;
     return { label, n, of, sub, colour, trend: T("{when}: {n} of {of}", { when: before, n: pn, of: pof }), better };
   };
   const rings = [
