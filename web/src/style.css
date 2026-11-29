@@ -1336,7 +1336,7 @@ table.pick.foldt tbody tr:not(.detail):hover td.sticky { background: var(--ang-h
 /* the week strip */
 .jweek { display: flex; gap: 8px; align-items: stretch; overflow-x: auto; padding: 2px; flex: 1 1 560px; min-width: 0; }
 /* The week strip with This week beside it (29 Nov 2026): the sections below then use the full width */
-.jtoprow { display: flex; flex-wrap: wrap; gap: 14px; align-items: stretch; margin-bottom: 24px; }
+.jtoprow { display: flex; flex-wrap: wrap; gap: 14px; align-items: stretch; margin-bottom: 4px; }
 .jtoprow .jring { flex: 0 1 380px; padding: 12px 16px; gap: 8px; border-radius: 14px; }
 .jtoprow .jringrow { gap: 14px; }
 .jtoprow .jringsvg { width: 78px; height: 78px; } .jtoprow .jringsvg svg { width: 78px; height: 78px; }
