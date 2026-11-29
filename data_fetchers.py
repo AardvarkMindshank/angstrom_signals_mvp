@@ -353,6 +353,7 @@ def _coingecko_daily(coin_id: str) -> pd.DataFrame:
     candles = requests.get(f"https://api.coingecko.com/api/v3/coins/{coin_id}/ohlc",
                            params={"vs_currency": "usd", "days": GAP_DAYS}, headers=_HEADERS, timeout=15)
     if candles.status_code != 200 or not isinstance(candles.json(), list) or not candles.json():
+        print(f"CoinGecko days for {coin_id}: HTTP {candles.status_code}")
         return pd.DataFrame()
     c = pd.DataFrame(candles.json(), columns=["t", "open", "high", "low", "close"])
     c["t"] = pd.to_datetime(c["t"], unit="ms")                       # each 4-hour candle is stamped at its close
@@ -383,7 +384,8 @@ def _fill_from_coingecko(df: pd.DataFrame, coin_id: str, now: pd.Timestamp | Non
         return df
     try:
         cg = _coingecko_daily(coin_id)
-    except Exception:
+    except Exception as exc:
+        print(f"CoinGecko days for {coin_id}: {type(exc).__name__}")
         return df
     add = cg[cg.index.isin(missing)] if not cg.empty else cg
     if add.empty:

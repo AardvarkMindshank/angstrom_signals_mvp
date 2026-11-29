@@ -171,9 +171,14 @@ def mend(supabase, row: dict, label: str | None = None) -> bool:
     try:
         frame, err = sr.fetch_bars(kind, aid, sr.PRICE_HISTORY_CAP, label)
         if err or frame is None or len(frame) < 15:
+            print(f"  {row['asset_key']} not fetched: {str(err or 'too few bars')[:160]}")   # market data only
             return False
-        return bool(save_price_frame(supabase, kind, aid, frame, with_readings=True))
-    except Exception:
+        if not save_price_frame(supabase, kind, aid, frame, with_readings=True):
+            print(f"  {row['asset_key']} fetched ({len(frame)} bars) but not saved")
+            return False
+        return True
+    except Exception as exc:
+        print(f"  {row['asset_key']} not mended: {type(exc).__name__}: {str(exc)[:160]}")
         return False
 
 
