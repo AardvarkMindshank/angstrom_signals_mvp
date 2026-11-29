@@ -91,3 +91,10 @@ def test_api_errors_are_plain_words(monkeypatch):
     monkeypatch.setattr(tk.requests, "post", lambda url, **k: R({"error": {"code": "spam_risk_too_many_posts", "message": "Too many posts today"}}))
     with pytest.raises(tk.TikTokError, match="Too many posts"):
         tk.status({"access_token": "a"}, "p1")
+
+
+def test_unapproved_app_private_account_rule_in_plain_words(monkeypatch):
+    monkeypatch.setattr(tk.requests, "post", lambda url, **k: R({"error": {"code": "unaudited_client_can_only_post_to_private_accounts",
+                        "message": "Please review our integration guidelines at https://developers.tiktok.com/doc/content-sharing-guidelines/"}}))
+    with pytest.raises(tk.TikTokError, match="private TikTok account"):
+        tk.post_video({"access_token": "a"}, b"x" * 10, {"privacy_level": "SELF_ONLY"})

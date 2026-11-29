@@ -26,6 +26,17 @@ PRIVACY = ("PUBLIC_TO_EVERYONE", "MUTUAL_FOLLOW_FRIENDS", "FOLLOWER_OF_CREATOR",
 MAX_SINGLE_CHUNK = 64 * 1024 * 1024        # TikTok: a file under 64 MB goes up as one chunk
 
 
+# TikTok's own error codes that need plain words (its messages only point at its guidelines).
+PLAIN = {
+    "unaudited_client_can_only_post_to_private_accounts": "Until TikTok approves the app, it can only post to a private TikTok account. In the TikTok app: Profile › menu › Settings and privacy › Privacy › Private account on. Then post with \"Only me\".",
+    "spam_risk_too_many_posts": "TikTok's daily posting limit for this account is reached. Try again tomorrow.",
+    "spam_risk_user_banned_from_posting": "TikTok isn't letting this account post at the moment.",
+    "privacy_level_option_mismatch": "That audience isn't allowed for this account right now. Choose another.",
+    "access_token_invalid": "The TikTok connection has expired. Disconnect and connect again.",
+    "scope_not_authorized": "The connection is missing the posting permission. Disconnect and connect again, and approve posting on TikTok's page.",
+}
+
+
 class TikTokError(Exception):
     """A plain-words problem to show the admin (never a token or a raw response)."""
 
@@ -52,6 +63,8 @@ def _check(r: requests.Response, what: str) -> dict:
     except Exception:
         raise TikTokError(f"TikTok didn't answer properly ({what}, HTTP {r.status_code}).")
     err = body.get("error") if isinstance(body, dict) else None
+    if isinstance(err, dict) and err.get("code") in PLAIN:
+        raise TikTokError(PLAIN[err["code"]])
     if isinstance(err, dict) and err.get("code") not in (None, "", "ok"):
         raise TikTokError(f"TikTok said no ({what}): {str(err.get('message') or err.get('code'))[:200]}")
     if isinstance(err, str) and err:                     # the token endpoint's own shape
