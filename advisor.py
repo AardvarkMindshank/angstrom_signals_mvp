@@ -400,6 +400,9 @@ def _ask(history: list[dict], question: str, system, post=requests.post, images:
                 body["tool_choice"] = {"type": "none"}    # answer now, no more look-ups
         if on_event is not None:
             body["stream"] = True
+        import time as _time
+
+        step_started = _time.time()
         response = post(API_URL, timeout=120, headers={
             "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"},
             data=json.dumps(body), **({"stream": True} if on_event is not None else {}))
@@ -411,6 +414,9 @@ def _ask(history: list[dict], question: str, system, post=requests.post, images:
             raise RuntimeError(f"The AI service answered {response.status_code}: {detail[:200]}")
         data = _read_stream(response, on_event) if on_event is not None else response.json()
         ai_providers.meter("claude", MODEL, data)
+        if tools is not None and hasattr(tools, "timings"):
+            u = data.get("usage") or {}
+            tools.timings.append(("ai", round(_time.time() - step_started, 1), int(u.get("cache_read_input_tokens") or 0) > 0))
         if with_tools and data.get("stop_reason") == "tool_use":
             return data, "tool_use"
         text = "".join(part.get("text", "") for part in data.get("content") or [] if part.get("type") == "text")

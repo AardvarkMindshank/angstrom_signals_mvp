@@ -837,6 +837,7 @@ def navigator_stream(q: Question, who: Member = Depends(member)):
 
     from fastapi.responses import StreamingResponse
 
+    setup_started = time.time()
     answer, toolbox, key, used, limit = _navigator_setup(q, who)
     lines: queue.Queue = queue.Queue()
     started = time.time()
@@ -845,8 +846,9 @@ def navigator_stream(q: Question, who: Member = Depends(member)):
         try:
             text = answer(lambda ev: lines.put(ev))
             _asked[key] = used + 1
-            print(f"navigator: answered in {time.time() - started:.1f}s (streamed)", flush=True)
-            lines.put({"t": "done", "answer": text, "notes": toolbox.notes, "used": used + 1, "limit": limit})
+            print(f"navigator: answered in {time.time() - started:.1f}s (streamed); steps {toolbox.timings}", flush=True)
+            lines.put({"t": "done", "answer": text, "notes": toolbox.notes, "used": used + 1, "limit": limit,
+                       "steps": toolbox.timings, "setup_s": round(started - setup_started, 1)})
         except Exception as exc:
             print(f"navigator: failed after {time.time() - started:.1f}s ({type(exc).__name__}, streamed)", flush=True)
             lines.put({"t": "error", "d": "The Navigator couldn't answer just now. Please try again."})

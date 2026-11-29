@@ -76,5 +76,6 @@ export async function askStream(question, history, language, onScreen, onEvent) 
     }
   }
   if (!done) throw new ServiceError(502, "cut off");
+  try { window.__mnNavSteps = { setup: done.setup_s, steps: done.steps }; } catch (e) { /* only for checking speed */ }
   return done;
 }

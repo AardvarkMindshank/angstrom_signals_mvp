@@ -90,6 +90,7 @@ class ToolBox:
     """The tools for one question: who is asking, their saved Groups and Sets, and their watchlist."""
 
     def __init__(self, st, supabase, user_id: str, saved: list[dict] | None, watchlist: dict | None):
+        self.timings: list = []             # (look-up, seconds) for this question; also the AI steps (advisor)
         self.st, self.db, self.user_id = st, supabase, user_id
         self.saved, self.watchlist = saved or [], watchlist or {}
         self.notes: list[str] = []          # what the tools did, shown under the answer (e.g. a draft is ready)
@@ -102,12 +103,16 @@ class ToolBox:
                   "soundings_results": self.soundings_results, "draft_set": self.draft_set}[name]
         except KeyError:
             return f"Unknown tool {name}."
+        import time as _time
+
+        started = _time.time()
         try:
             out = fn(**(args or {}))
         except TypeError as exc:
             return f"The tool was called with the wrong inputs ({exc})."
         except Exception as exc:                               # a tool failing must not end the conversation
             return f"The tool failed: {str(exc)[:300]}"
+        self.timings.append((name, round(_time.time() - started, 1)))     # how long each look-up took (no data)
         text = out if isinstance(out, str) else json.dumps(out, default=str, ensure_ascii=False)
         return text[:12000]
 
