@@ -41,7 +41,9 @@ export default function SentimentChart({ subject, bars, priceName }) {
     if (!pts || pts.length < 2) return null;
     const days = RANGES.find((r) => r[0] === range)[1];
     const today = localDay(Date.now());
-    const first = days ? localDay(Date.now() - days * 864e5) : pts[0].day;
+    // The view starts where the history starts if that is later (no empty stretch on the left while it builds up).
+    const head = localDay(Date.parse(pts[0].day) - 2 * 864e5);
+    const first = days ? [localDay(Date.now() - days * 864e5), head].sort()[1] : head;
     const span = Math.max(1, (Date.parse(today) - Date.parse(first)) / 864e5);
     const X = (day) => ((Date.parse(day) - Date.parse(first)) / 864e5 / span) * W;
     const Y = (v) => PAD + ((100 - v) / 200) * (H - 2 * PAD);
