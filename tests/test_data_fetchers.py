@@ -104,3 +104,39 @@ def test_an_old_history_is_not_patched_with_recent_days(monkeypatch):
     old = _bars("2024-01-01", 300)                            # ends in October 2024
     monkeypatch.setattr(df.requests, "get", lambda *a, **k: (_ for _ in ()).throw(AssertionError("not needed")))
     assert df._missing_recent_days(old, pd.Timestamp("2026-11-29 04:00", tz="UTC")) == []
+
+
+class _LogoResp:
+    def __init__(self, status=200, body=None, kind="image/png", content=b"x" * 2000):
+        self.status_code, self._body, self.headers, self.content = status, body, {"content-type": kind}, content
+
+    def json(self):
+        return self._body
+
+
+def test_stock_logo_falls_back_to_parqet_for_european_shares(monkeypatch):
+    import data_fetchers as df
+    df._LOGO_MISS.clear()
+    asked = []
+
+    def get(url, **kw):
+        asked.append(url)
+        if "finnhub" in url:
+            return _LogoResp(body={})                      # the free plan knows no European share
+        return _LogoResp()
+    monkeypatch.setattr(df, "finnhub_api_key", lambda: "k")
+    monkeypatch.setattr(df.requests, "get", get)
+    assert df.stock_logo_url("sie.de") == "https://assets.parqet.com/logos/symbol/SIE.DE?format=png"
+    assert any("parqet" in u for u in asked)
+
+
+def test_stock_logo_keeps_finnhub_and_rejects_non_pictures(monkeypatch):
+    import data_fetchers as df
+    df._LOGO_MISS.clear()
+    monkeypatch.setattr(df, "finnhub_api_key", lambda: "k")
+    monkeypatch.setattr(df.requests, "get", lambda url, **kw: _LogoResp(body={"logo": "https://static.finnhub.io/a.png"}))
+    assert df.stock_logo_url("AAPL") == "https://static.finnhub.io/a.png"
+    monkeypatch.setattr(df.requests, "get", lambda url, **kw: _LogoResp(body={}) if "finnhub" in url else _LogoResp(404, kind="text/html"))
+    assert df.stock_logo_url("ZZZZ.XX") == ""
+    assert "ZZZZ.XX" in df._LOGO_MISS
+    df._LOGO_MISS.clear()

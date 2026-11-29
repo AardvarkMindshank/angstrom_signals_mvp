@@ -8,7 +8,8 @@ import { saveSettings, watchSet } from "../../lib/account.js";
 import { ConfirmPop } from "../../components/Confirm.jsx";
 import { watchlists, watchName } from "../../lib/assets.js";
 import { usd, signed, compact } from "../../lib/format.js";
-import { assetHref, Logo } from "../../components/Search.jsx";
+import { assetHref } from "../../components/Search.jsx";
+import { useFold, FoldName } from "../../components/Fold.jsx";
 
 // ₿ Crypto Signals and 📈 Equity Signals: your watchlist (or a funnel's assets at one stage) with the readings you
 // choose as columns. The data service works every column out as the classic tables do (service/signals.py).
@@ -33,18 +34,7 @@ export default function Signals({ market: wanted, account }) {
   const settings = (account && account.settings) || {};
   const trades = { crypto: settings.trade_crypto !== false, equity: settings.trade_equities !== false };
   const market = wanted === "equity" || (!trades.crypto && wanted !== "crypto") ? "equity" : "crypto";
-  // Scrolled sideways, the asset column folds with the scroll itself, as in eToro's app (29 Nov 2026): --fold follows
-  // how far the table is scrolled (0 at home, 1 from 90 px), set straight on the box each frame (no re-render).
-  const foldFrame = useRef(0);
-  const onSlide = (e) => {
-    const el = e.currentTarget;
-    cancelAnimationFrame(foldFrame.current);
-    foldFrame.current = requestAnimationFrame(() => {
-      const p = Math.min(1, Math.max(0, el.scrollLeft / 90));
-      el.style.setProperty("--fold", p.toFixed(3));
-      el.classList.toggle("folded", p > 0.5);
-    });
-  };
+  const onSlide = useFold();          // the asset column folds as the table scrolls sideways (components/Fold.jsx)
   const [got, setGot] = useState(null);
   const [busy, setBusy] = useState(true);
   const [err, setErr] = useState("");
@@ -189,7 +179,7 @@ export default function Signals({ market: wanted, account }) {
           </form>
           {filtering && !shown.length && <p className="sub">{T("No asset matches this filter.")}</p>}
           <div className="tscroll" style={{ opacity: busy ? 0.6 : 1 }} onScroll={onSlide}>
-            <table className="t sig">
+            <table className="t sig foldt">
               <thead>
                 <tr>
                   <Th by="name" cls="sticky">{T("Asset")}</Th>
@@ -217,10 +207,10 @@ export default function Signals({ market: wanted, account }) {
                 {shown.map((r) => (
                   <tr key={r.key}>
                     <td className="sticky">
-                      <span className="aname"><Logo a={{ symbol: r.symbol }} src={r.logo} size={24} /><a href={assetHref(r.key, "chart")} title={r.symbol}><b className="afull">{r.symbol}</b><b className="atick">{(/\(([^()]+)\)\s*$/.exec(r.symbol || "") || [])[1] || r.symbol}</b></a>
+                      <FoldName name={r.symbol} logo={r.logo} href={assetHref(r.key, "chart")}>
                         {!r.own && <button type="button" className="ghost icon addw" title={T("Add {symbol} to My Watchlist", { symbol: r.symbol })} aria-label={T("Add {symbol} to My Watchlist", { symbol: r.symbol })} onClick={() => add(r)}>＋</button>}
                         {r.own && <ConfirmPop className="ghost icon addw" title={T("Remove {symbol} from My Watchlist", { symbol: r.symbol })}
-                          ask={T("Remove {symbol} from My Watchlist?", { symbol: r.symbol })} yes={T("Remove")} onYes={() => drop(r)}>−</ConfirmPop>}</span>
+                          ask={T("Remove {symbol} from My Watchlist?", { symbol: r.symbol })} yes={T("Remove")} onYes={() => drop(r)}>−</ConfirmPop>}</FoldName>
                       {r.problem && <div className="m">{r.problem}</div>}
                     </td>
                     {staged && <td title={r.stage ? r.stage.tip : ""} className="help">{r.stage ? <Glyphs text={r.stage.icon} /> : "—"}</td>}

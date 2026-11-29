@@ -5,6 +5,7 @@ import { money, pct, dayMonthYear } from "../../lib/format.js";
 import { LABEL } from "./Edge.jsx";
 import TradeCard from "./TradeCard.jsx";
 import TableFilter, { useTableFilter, useSettled, termsOf } from "../../components/TableFilter.jsx";
+import { useFold, useLogos, FoldName } from "../../components/Fold.jsx";
 
 const CLASSES = ["crypto", "stocks", "etfs", "commodities", "currencies", "indices"];
 
@@ -23,6 +24,8 @@ export default function Trades({ scope, whose, since, hideRewards }) {
   const [busy, setBusy] = useState(false);
   const [open, setOpen] = useState(null);
   const f = useTableFilter("mn_tl_trades_filter");
+  const slide = useFold();
+  const logo = useLogos(rows.map((r) => r.asset_key));
   const typed = useSettled(f.q);                          // asked of the database once typing pauses
   const terms = termsOf(typed);
   const quickOn = JSON.stringify(f.quick);
@@ -54,10 +57,10 @@ export default function Trades({ scope, whose, since, hideRewards }) {
         </div>
         <TableFilter f={f} quicks={QUICK} placeholder={T("Filter: name or ticker, several with commas")}
           count={!busy ? (done ? T("{n} matching trades", { n: rows.length }) : T("{n} matching trades so far", { n: rows.length })) : null} />
-        <div className="scroll">
-          <table className="t pick">
+        <div className="tscroll" onScroll={slide}>
+          <table className="t pick foldt">
             <thead><tr>
-              <th>{T("Closed")}</th><th>{T("Asset")}</th>{cls === null && <th>{T("Class")}</th>}<th>{T("Direction")}</th><th className="r">{T("Held (days)")}</th><th className="r">{T("Result")}</th><th className="r">%</th><th className="r">R</th>
+              <th className="sticky"><span>{T("Asset")}</span></th><th>{T("Closed")}</th>{cls === null && <th>{T("Class")}</th>}<th>{T("Direction")}</th><th className="r">{T("Held (days)")}</th><th className="r">{T("Result")}</th><th className="r">%</th><th className="r">R</th>
               <th>{T("Ended by")}</th><th className="r">{T("Kept of best move")}</th><th>{T("Market at entry")}</th>
             </tr></thead>
             <tbody>
@@ -68,8 +71,9 @@ export default function Trades({ scope, whose, since, hideRewards }) {
                   <React.Fragment key={r.id}>
                   <tr className={open === r.id ? "sel" : ""} tabIndex={0} onClick={() => setOpen(open === r.id ? null : r.id)}
                     onKeyDown={(e) => { if (e.key === "Enter") setOpen(open === r.id ? null : r.id); }}>
+                    <td className="sticky"><FoldName name={r.name || r.symbol} ticker={r.symbol} logo={logo[r.asset_key]} />
+                      {r.copied ? <span className="m foldaway">{T("Copied")}</span> : null}</td>
                     <td className="m">{dayMonthYear(r.closed_at)}</td>
-                    <td className="b">{r.name || r.symbol}{r.copied ? <span className="m" style={{ fontWeight: 400 }}> · {T("Copied")}</span> : null}</td>
                     {cls === null && <td className="m">{L[r.asset_class] || "—"}</td>}
                     <td>{r.direction === "short" ? T("Sell") : T("Buy")}</td>
                     <td className="r m">{held < 10 ? held.toFixed(1) : Math.round(held)}</td>

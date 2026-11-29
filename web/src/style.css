@@ -1023,7 +1023,6 @@ a.btnlink:hover { background: var(--ang-hover); }
 }
 @media (max-width: 640px) {
   table.t.sig .phhide { display: none; }               /* the readings come right after the name on a phone */
-  table.t.sig .sticky { position: static; box-shadow: none; }   /* on a narrow screen the whole table scrolls sideways */
   .page { gap: 20px; }
 }
 @media (max-width: 640px) { .admai { flex-wrap: wrap; gap: 8px; } .admai select { width: 100%; } .admsignup { gap: 8px; } }
@@ -1289,20 +1288,26 @@ a.spill:hover { box-shadow: inset 0 0 0 1px currentColor; }
 .bootin span { font-family: Inter, sans-serif; font-weight: 500; font-size: 14px; color: var(--ang-muted); }
 
 /* Scrolled sideways, the asset column folds with the scroll itself (29 Nov 2026, like eToro's app): --fold runs from 0
-   (home) to 1 (scrolled 90 px or more), set on each scroll (pages/signals/Signals.jsx). The column narrows, the logo
-   rises a little, the name slides under it and turns into the ticker; scroll back and it unfolds the same way. */
-.tscroll { --fold: 0; }
-table.t.sig .sticky { --w: calc(var(--w0, 190px) - (var(--w0, 190px) - 76px) * var(--fold)); width: var(--w); min-width: var(--w); max-width: var(--w); overflow: hidden; box-sizing: border-box; }
+   (home) to 1 (scrolled 90 px or more), set on each scroll (components/Fold.jsx). The column narrows, the logo rises a
+   little, the name slides under it and turns into the ticker; scroll back and it unfolds the same way. Any table with
+   class "foldt" (Signals, the Trade Log's Open now and Trades). */
+.tscroll { --fold: 0; width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+table.foldt td, table.foldt th { white-space: nowrap; }
+table.foldt .sticky { position: sticky; left: 0; background: var(--ang-page); z-index: 1;
+  --w: calc(var(--w0, 190px) - (var(--w0, 190px) - 76px) * var(--fold)); width: var(--w); min-width: var(--w); max-width: var(--w); overflow: hidden; box-sizing: border-box; }
 @media (max-width: 640px) { .tscroll { --w0: 158px; --nw0: 92px; } }
-table.t.sig td.sticky { box-shadow: 8px 0 10px -8px rgba(6, 26, 50, calc(.22 * var(--fold))); }
-table.t.sig td.sticky .aname { position: relative; }
-table.t.sig td.sticky .aname > :first-child { transform: translate(calc(14px * var(--fold)), calc(-9px * var(--fold))); flex: none; }
-table.t.sig td.sticky .aname a { display: grid; flex: none; transform: translate(calc(-33px * var(--fold)), calc(13px * var(--fold)));
+table.foldt td.sticky { box-shadow: 8px 0 10px -8px rgba(6, 26, 50, calc(.22 * var(--fold))); }
+table.foldt td.sticky .aname { position: relative; }
+table.foldt td.sticky .aname > :first-child { transform: translate(calc(14px * var(--fold)), calc(-9px * var(--fold))); flex: none; }
+table.foldt td.sticky .aname > a, table.foldt td.sticky .aname > .atxt { display: grid; flex: none; transform: translate(calc(-33px * var(--fold)), calc(13px * var(--fold)));
   width: calc(var(--nw0, 122px) - (var(--nw0, 122px) - 64px) * var(--fold)); }
-table.t.sig td.sticky .aname a > b { grid-area: 1 / 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-table.t.sig td.sticky .aname .afull { opacity: clamp(0, calc(1.3 - 2 * var(--fold)), 1); }
-table.t.sig td.sticky .aname .atick { opacity: clamp(0, calc(2 * var(--fold) - .7), 1); font-size: 12px; text-align: center; max-width: 66px; }
-table.t.sig td.sticky .addw, table.t.sig td.sticky > .m { opacity: clamp(0, calc(1 - 3 * var(--fold)), 1); }
-.tscroll.folded table.t.sig td.sticky .addw { visibility: hidden; }
-table.t.sig th.sticky button { opacity: clamp(0, calc(1 - 2 * var(--fold)), 1); }
-@media (max-width: 640px) { table.t.sig .sticky { position: sticky; } }   /* phones too: the column stays, folded */
+table.foldt td.sticky .aname b { grid-area: 1 / 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+table.foldt td.sticky .aname .afull { opacity: clamp(0, calc(1.3 - 2 * var(--fold)), 1); }
+table.foldt td.sticky .aname .atick { opacity: clamp(0, calc(2 * var(--fold) - .7), 1); font-size: 12px; text-align: center; max-width: 66px; }
+table.foldt td.sticky .addw, table.foldt td.sticky > .m, table.foldt td.sticky .foldaway { opacity: clamp(0, calc(1 - 3 * var(--fold)), 1); }
+.tscroll.folded table.foldt td.sticky .addw { visibility: hidden; }
+table.foldt th.sticky button, table.foldt th.sticky > span { opacity: clamp(0, calc(1 - 2 * var(--fold)), 1); }
+table.foldt td.sticky .foldaway { display: block; font-size: 11px; font-weight: 400; margin: 2px 0 0 33px; }
+table.foldt tbody tr.sel td.sticky { background: var(--ang-field); }
+table.pick.foldt tbody tr:not(.detail):hover td.sticky { background: var(--ang-hover); }
+@media (max-width: 640px) { table.foldt .sticky { position: sticky; } }   /* phones too: the column stays, folded */

@@ -692,25 +692,46 @@ def crypto_logo_urls(coin_ids) -> dict[str, str]:
     return found
 
 
+PARQET_LOGO = "https://assets.parqet.com/logos/symbol/{symbol}?format=png"
+
+
+def _parqet_logo(symbol: str) -> str:
+    """Parqet's free logo by Yahoo-style symbol (SIE.DE, MANTA.HE, AAPL), kept only when it really is a picture
+    (a missing one answers 404). Covers European listings that Finnhub's free plan doesn't."""
+    if not re.fullmatch(r"[A-Z0-9][A-Z0-9.\-]{0,19}", symbol):
+        return ""
+    url = PARQET_LOGO.format(symbol=symbol)
+    try:
+        response = requests.get(url, headers=_HEADERS, timeout=10)
+    except Exception:
+        return ""
+    kind = str(response.headers.get("content-type") or "").lower()
+    if response.status_code != 200 or not kind.startswith("image/") or len(response.content or b"") < 300:
+        return ""
+    return url
+
+
 def stock_logo_url(ticker: str) -> str:
-    """Logo address from Finnhub's company profile. Empty when Finnhub has none."""
+    """Logo address from Finnhub's company profile (US shares on the free plan), else Parqet's logo for the symbol.
+    Empty when neither has one."""
     symbol = str(ticker or "").strip().upper()
     if not symbol or symbol in _LOGO_MISS:
         return ""
+    logo = ""
     key = finnhub_api_key()
-    if not key:
-        return ""
-    try:
-        response = requests.get(
-            "https://finnhub.io/api/v1/stock/profile2",
-            params={"symbol": symbol, "token": key},
-            timeout=10,
-        )
-    except Exception:
-        return ""
-    if response.status_code != 200:
-        return ""
-    logo = _https_logo((response.json() or {}).get("logo"))
+    if key:
+        try:
+            response = requests.get(
+                "https://finnhub.io/api/v1/stock/profile2",
+                params={"symbol": symbol, "token": key},
+                timeout=10,
+            )
+            if response.status_code == 200:
+                logo = _https_logo((response.json() or {}).get("logo"))
+        except Exception:
+            logo = ""
+    if not logo:
+        logo = _parqet_logo(symbol)
     if not logo:
         _LOGO_MISS.add(symbol)
     return logo

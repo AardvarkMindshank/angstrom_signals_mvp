@@ -84,6 +84,18 @@ export async function brief(keys) {
   return out;
 }
 
+// Just the logos for a set of asset keys (the Trade Log's tables, 29 Nov 2026): one small request, kept for the visit.
+const logoCache = {};
+export async function logos(keys) {
+  const need = [...new Set(keys.filter((k) => k && !(k in logoCache)))].slice(0, 200);
+  if (need.length) {
+    const got = must(await supabase.from("asset_market").select("asset_key,logo_url").in("asset_key", need)) || [];
+    need.forEach((k) => { logoCache[k] = null; });
+    got.forEach((r) => { logoCache[r.asset_key] = r.logo_url || null; });
+  }
+  return Object.fromEntries(keys.filter(Boolean).map((k) => [k, logoCache[k] || null]));
+}
+
 export async function readingsHistory(key, days = 120) {
   const since = new Date(Date.now() - days * 864e5).toISOString().slice(0, 10);
   return must(await supabase.from("readings_daily").select("day,trend,stretch,flow,regime").eq("asset_key", key)

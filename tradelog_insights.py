@@ -418,7 +418,8 @@ def open_now(opened: list[dict], conns: list[dict], regimes: dict) -> dict | Non
                 stops.append((s - cur) / cur * 100 if p.get("direction") != "short" else (cur - s) / cur * 100)
         fees = [(_num(p.get("overnight_fees_usd")) or 0) for p in ps]
         key = next((p.get("asset_key") for p in ps if p.get("asset_key")), None)
-        rows.append({"name": name, "positions": len(ps), "invested": _r(inv), "value": _r(val), "pnl": _r(val - inv),
+        symbol = next((str(p.get("symbol")) for p in ps if p.get("symbol")), None)
+        rows.append({"name": name, "key": key, "symbol": symbol, "positions": len(ps), "invested": _r(inv), "value": _r(val), "pnl": _r(val - inv),
                      "stop_pct": _r(max(stops), 1) if stops and len(stops) == len(ps) else None,
                      "stops_set": len(stops), "fees": _r(sum(fees)),
                      "now": market_state(regimes.get(key)) if key else None,
