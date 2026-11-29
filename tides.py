@@ -255,7 +255,7 @@ def read_current(key: str, s: pd.Series) -> dict:
         "momentum": None if m is None else round(m, 3), "direction": direction(m),
         "contribution": None if m is None else round(spec["sign"] * math.tanh(m), 3),
         "weight": spec["weight"], "sign": spec["sign"],
-        "spark": [round(float(v), 4) for v in s.iloc[-90:].tolist()],
+        "spark": [float(f"{float(v):.6g}") for v in s.iloc[-22:].tolist()],   # the same 30 days as change_30 (21 market days); 6 figures, so a small ratio (copper vs gold ≈ 0.0013) keeps its shape
         "history": contrib.iloc[-520:],      # for the waves view and the Tide history (not stored as is)
     }
 

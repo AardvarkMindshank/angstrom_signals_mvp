@@ -96,9 +96,9 @@ def build(db, lang: str, range_key: str = "1Y") -> dict:
                                                c30=tv.fmt_change(c), when=c["as_of"]))
                 cards.append({"icon": spec["icon"], "name": t(spec["name"]), "value": tv.fmt_value(c),
                               "band": f"{t(c['band'])} · {c['score']:.0f}/100", "arrow": tv.ARROW[c["direction"]],
-                              "dir": f"{t(c['direction'])} · {t(pull)}", "tone": {"pos": "good", "neg": "bad"}.get(cls, ""),
+                              "dir": f"{t(c['direction'])} · {t(pull)}", "tone": {"pos": "good", "neg": "bad"}.get(cls, "warn"),
                               "change": t("30 days {change}", change=tv.fmt_change(c)), "voting": bool(c["weight"]),
-                              "spark": [v for v in c.get("spark") or [] if v is not None], "positive_good": spec["sign"] > 0,
+                              "spark": [v for v in (c.get("spark") or [])[-22:] if v is not None], "positive_good": spec["sign"] > 0,
                               "tip": tip})
             families.append({"icon": icon, "name": t(fname), "meta": t("weight {w:.0%}", w=weight) + ("" if score is None else t(" · pull {score:+.2f}", score=score)),
                              "cards": cards})

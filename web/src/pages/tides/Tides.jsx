@@ -95,7 +95,7 @@ export default function Tides({ account }) {
                   <div className="m">{c.band}</div>
                   <div className={c.tone}><Arrow a={c.arrow} /> {c.dir}</div>
                   <div className="m">{c.change}{c.voting ? "" : T(" · not voting")}</div>
-                  <Spark values={c.spark} good={c.positive_good} />
+                  <Spark values={c.spark} tone={c.tone} />
                 </div>
               ))}
             </div>
@@ -121,13 +121,15 @@ function Flags({ f }) {
   return <>{Array.from({ length: n }, (_, i) => <Icon key={i} n="flag" size={15} />)}</>;
 }
 
-function Spark({ values, good }) {
+// The last 30 days (the same days as the change shown above it), coloured like the card's reading: green when it
+// pulls towards risk-taking, red when it pulls away, amber when flat (neutral).
+function Spark({ values, tone }) {
   const v = (values || []).filter((x) => x != null && isFinite(x));
   if (v.length < 3) return null;
   const lo = Math.min(...v), hi = Math.max(...v), span = hi - lo || 1;
   const pts = v.map((x, i) => `${(i * 200 / (v.length - 1)).toFixed(1)},${(28 - (x - lo) / span * 26).toFixed(1)}`).join(" ");
-  const ok = (v[v.length - 1] >= v[0]) === good;
-  return <svg className="tspark" viewBox="0 0 200 30" preserveAspectRatio="none" aria-hidden="true"><polyline points={pts} fill="none" stroke={ok ? "var(--good)" : "var(--bad)"} strokeWidth="1.6" vectorEffect="non-scaling-stroke" /></svg>;
+  const colour = tone === "good" ? "var(--good)" : tone === "bad" ? "var(--bad)" : "var(--warn)";
+  return <svg className="tspark" viewBox="0 0 200 30" preserveAspectRatio="none" aria-hidden="true"><polyline points={pts} fill="none" stroke={colour} strokeWidth="1.6" vectorEffect="non-scaling-stroke" /></svg>;
 }
 
 // 👍 / 👎 the Tide's current reading (on 👎 your own Tide score), and a short comment; both stay until the Tide changes.
