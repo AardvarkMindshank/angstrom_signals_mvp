@@ -1281,3 +1281,18 @@ a.spill:hover { box-shadow: inset 0 0 0 1px currentColor; }
 .nvfill { position: absolute; top: 0; bottom: 0; border-radius: 4px; }
 .nvfill.up { background: var(--good); } .nvfill.down { background: var(--bad); }
 .nvopen { align-self: flex-end; font-size: 12.5px; }
+
+/* Scrolled sideways: the asset column folds to a narrow strip, logo over ticker, the ticker trimmed; it slides back when
+   the table is scrolled home (components: pages/signals/Signals.jsx, slid). */
+table.t.sig .sticky { transition: width .28s ease, max-width .28s ease, box-shadow .28s ease; }
+.tscroll.slid table.t.sig .sticky { width: 74px; max-width: 74px; min-width: 74px; padding-left: 4px; padding-right: 4px; box-shadow: 8px 0 10px -8px rgba(6,26,50,.22); }
+.tscroll.slid table.t.sig .sticky .aname { flex-direction: column; gap: 3px; width: 66px; }
+.tscroll.slid table.t.sig .sticky .aname a { display: block; max-width: 66px; text-align: center; animation: anameDown .28s ease; }
+.tscroll.slid table.t.sig .sticky .aname b { display: block; font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tscroll.unslid table.t.sig .sticky .aname a { animation: anameUp .28s ease; }
+.tscroll.slid table.t.sig .sticky .addw, .tscroll.slid table.t.sig .sticky > .m { display: none; }
+.tscroll.slid table.t.sig th.sticky button { font-size: 0; }        /* the "Asset" title gives way; the column is narrow */
+@keyframes anameDown { from { transform: translate(18px, -16px); opacity: .4; } to { transform: none; opacity: 1; } }
+@keyframes anameUp { from { transform: translate(-18px, 16px); opacity: .4; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .tscroll.slid table.t.sig .sticky .aname a, .tscroll.unslid table.t.sig .sticky .aname a { animation: none; } }
+@media (max-width: 640px) { table.t.sig .sticky { position: sticky; } }   /* phones too: the column stays, folded */
