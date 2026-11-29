@@ -3290,5 +3290,9 @@
   "Last added ({when}): {names}": "Thêm gần nhất ({when}): {names}",
   "Not covered by MarketNavi yet, so not added: {names}": "MarketNavi chưa hỗ trợ nên chưa thêm: {names}",
   "1 asset didn't fit: your plan's watchlist is full.": "1 tài sản không thêm được: danh sách theo dõi của gói bạn đã đầy.",
-  "{n} assets didn't fit: your plan's watchlist is full.": "{n} tài sản không thêm được: danh sách theo dõi của gói bạn đã đầy."
+  "{n} assets didn't fit: your plan's watchlist is full.": "{n} tài sản không thêm được: danh sách theo dõi của gói bạn đã đầy.",
+  "Release to refresh": "Thả để làm mới",
+  "Pull to refresh": "Kéo để làm mới",
+  "A new version is ready": "Đã có phiên bản mới",
+  "Later": "Để sau"
 }

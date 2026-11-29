@@ -15,7 +15,7 @@
   <FilesMatch "\.(js|css)$">
     Header set Cache-Control "max-age=31536000, immutable"
   </FilesMatch>
-  <FilesMatch "^(sw\.js|manifest\.webmanifest)$">
+  <FilesMatch "^(sw\.js|manifest\.webmanifest|version\.json)$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
   Header set X-Robots-Tag "noindex"

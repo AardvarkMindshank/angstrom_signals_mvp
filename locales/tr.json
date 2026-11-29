@@ -3290,5 +3290,9 @@
   "Last added ({when}): {names}": "Son eklenen ({when}): {names}",
   "Not covered by MarketNavi yet, so not added: {names}": "Henüz MarketNavi kapsamında değil, bu yüzden eklenmedi: {names}",
   "1 asset didn't fit: your plan's watchlist is full.": "1 varlık sığmadı: planının izleme listesi dolu.",
-  "{n} assets didn't fit: your plan's watchlist is full.": "{n} varlık sığmadı: planının izleme listesi dolu."
+  "{n} assets didn't fit: your plan's watchlist is full.": "{n} varlık sığmadı: planının izleme listesi dolu.",
+  "Release to refresh": "Yenilemek için bırak",
+  "Pull to refresh": "Yenilemek için çek",
+  "A new version is ready": "Yeni bir sürüm hazır",
+  "Later": "Sonra"
 }

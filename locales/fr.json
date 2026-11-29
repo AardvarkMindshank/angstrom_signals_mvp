@@ -3290,5 +3290,9 @@
   "Last added ({when}): {names}": "Dernier ajout ({when}) : {names}",
   "Not covered by MarketNavi yet, so not added: {names}": "Pas encore couvert par MarketNavi, donc non ajouté : {names}",
   "1 asset didn't fit: your plan's watchlist is full.": "1 actif n'a pas pu être ajouté : la liste de suivi de ton forfait est pleine.",
-  "{n} assets didn't fit: your plan's watchlist is full.": "{n} actifs n'ont pas pu être ajoutés : la liste de suivi de ton forfait est pleine."
+  "{n} assets didn't fit: your plan's watchlist is full.": "{n} actifs n'ont pas pu être ajoutés : la liste de suivi de ton forfait est pleine.",
+  "Release to refresh": "Relâche pour actualiser",
+  "Pull to refresh": "Tire pour actualiser",
+  "A new version is ready": "Une nouvelle version est prête",
+  "Later": "Plus tard"
 }

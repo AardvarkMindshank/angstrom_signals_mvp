@@ -3290,5 +3290,9 @@
   "Last added ({when}): {names}": "Último añadido ({when}): {names}",
   "Not covered by MarketNavi yet, so not added: {names}": "Aún no cubierto por MarketNavi, así que no se añadió: {names}",
   "1 asset didn't fit: your plan's watchlist is full.": "1 activo no cupo: la lista de seguimiento de tu plan está llena.",
-  "{n} assets didn't fit: your plan's watchlist is full.": "{n} activos no cupieron: la lista de seguimiento de tu plan está llena."
+  "{n} assets didn't fit: your plan's watchlist is full.": "{n} activos no cupieron: la lista de seguimiento de tu plan está llena.",
+  "Release to refresh": "Suelta para actualizar",
+  "Pull to refresh": "Desliza para actualizar",
+  "A new version is ready": "Hay una nueva versión lista",
+  "Later": "Más tarde"
 }

@@ -3290,5 +3290,9 @@
   "Last added ({when}): {names}": "마지막 추가({when}): {names}",
   "Not covered by MarketNavi yet, so not added: {names}": "아직 MarketNavi에서 다루지 않아 추가하지 않음: {names}",
   "1 asset didn't fit: your plan's watchlist is full.": "자산 1개를 추가하지 못했습니다: 플랜의 관심 목록이 가득 찼습니다.",
-  "{n} assets didn't fit: your plan's watchlist is full.": "자산 {n}개를 추가하지 못했습니다: 플랜의 관심 목록이 가득 찼습니다."
+  "{n} assets didn't fit: your plan's watchlist is full.": "자산 {n}개를 추가하지 못했습니다: 플랜의 관심 목록이 가득 찼습니다.",
+  "Release to refresh": "놓아서 새로고침",
+  "Pull to refresh": "당겨서 새로고침",
+  "A new version is ready": "새 버전이 준비되었습니다",
+  "Later": "나중에"
 }

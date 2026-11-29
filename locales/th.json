@@ -3290,5 +3290,9 @@
   "Last added ({when}): {names}": "เพิ่มล่าสุด ({when}): {names}",
   "Not covered by MarketNavi yet, so not added: {names}": "MarketNavi ยังไม่ครอบคลุม จึงไม่ได้เพิ่ม: {names}",
   "1 asset didn't fit: your plan's watchlist is full.": "เพิ่มสินทรัพย์ 1 รายการไม่ได้: รายการเฝ้าดูของแพ็กเกจคุณเต็มแล้ว",
-  "{n} assets didn't fit: your plan's watchlist is full.": "เพิ่มสินทรัพย์ {n} รายการไม่ได้: รายการเฝ้าดูของแพ็กเกจคุณเต็มแล้ว"
+  "{n} assets didn't fit: your plan's watchlist is full.": "เพิ่มสินทรัพย์ {n} รายการไม่ได้: รายการเฝ้าดูของแพ็กเกจคุณเต็มแล้ว",
+  "Release to refresh": "ปล่อยเพื่อรีเฟรช",
+  "Pull to refresh": "ดึงลงเพื่อรีเฟรช",
+  "A new version is ready": "มีเวอร์ชันใหม่พร้อมแล้ว",
+  "Later": "ภายหลัง"
 }

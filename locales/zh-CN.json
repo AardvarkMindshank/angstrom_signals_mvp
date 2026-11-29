@@ -3290,5 +3290,9 @@
   "Last added ({when}): {names}": "最近添加（{when}）：{names}",
   "Not covered by MarketNavi yet, so not added: {names}": "MarketNavi 尚未覆盖，因此未添加：{names}",
   "1 asset didn't fit: your plan's watchlist is full.": "有 1 项资产未能添加：你的套餐关注列表已满。",
-  "{n} assets didn't fit: your plan's watchlist is full.": "有 {n} 项资产未能添加：你的套餐关注列表已满。"
+  "{n} assets didn't fit: your plan's watchlist is full.": "有 {n} 项资产未能添加：你的套餐关注列表已满。",
+  "Release to refresh": "松开即可刷新",
+  "Pull to refresh": "下拉刷新",
+  "A new version is ready": "新版本已就绪",
+  "Later": "稍后"
 }

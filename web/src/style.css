@@ -1188,3 +1188,11 @@ html.night, html.night * { scrollbar-color: #3f4652 transparent; }
 .copy { text-align: center; font-size: 12px; color: var(--ang-muted); padding: 14px 16px 18px; }
 .signin > .signbox { margin: auto 0; }
 .signin > .copy { padding-bottom: 0; }
+
+/* Pull to refresh (Home Screen app) and the "new version" bar (components/Freshness.jsx). */
+.ptr { position: fixed; top: env(safe-area-inset-top, 0); left: 0; right: 0; z-index: 120; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; padding-bottom: 8px; pointer-events: none; overflow: hidden; }
+.ptrdot { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--ang-surface); color: var(--ang-muted); border: 1px solid var(--ang-border); box-shadow: 0 4px 14px rgba(0,0,0,.12); }
+.ptrdot.go { color: var(--gold); border-color: var(--gold); }
+.ptrtext { font-size: 12px; color: var(--ang-muted); }
+.freshbar { position: fixed; left: 50%; transform: translateX(-50%); top: calc(env(safe-area-inset-top, 0px) + 10px); z-index: 130; display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 14px; border-radius: 999px; background: var(--ang-surface); border: 1px solid var(--gold); box-shadow: 0 8px 24px rgba(0,0,0,.18); font-size: 14px; width: max-content; max-width: calc(100vw - 32px); white-space: nowrap; }
+.freshbar > .icon, .freshbar > svg { color: var(--gold); flex: none; }

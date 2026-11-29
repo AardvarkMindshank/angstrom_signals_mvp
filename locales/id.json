@@ -3290,5 +3290,9 @@
   "Last added ({when}): {names}": "Terakhir ditambahkan ({when}): {names}",
   "Not covered by MarketNavi yet, so not added: {names}": "Belum dicakup MarketNavi, jadi tidak ditambahkan: {names}",
   "1 asset didn't fit: your plan's watchlist is full.": "1 aset tidak muat: daftar pantauan paketmu sudah penuh.",
-  "{n} assets didn't fit: your plan's watchlist is full.": "{n} aset tidak muat: daftar pantauan paketmu sudah penuh."
+  "{n} assets didn't fit: your plan's watchlist is full.": "{n} aset tidak muat: daftar pantauan paketmu sudah penuh.",
+  "Release to refresh": "Lepaskan untuk memuat ulang",
+  "Pull to refresh": "Tarik untuk memuat ulang",
+  "A new version is ready": "Versi baru sudah siap",
+  "Later": "Nanti"
 }
