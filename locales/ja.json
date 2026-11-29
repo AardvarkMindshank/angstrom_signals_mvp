@@ -3343,9 +3343,19 @@
   "About normal trading.": "ほぼ通常の取引量。",
   "Market context: the raw figures": "市場の状況：元の数値",
   "The figures the readings are built from, in their usual units. Green or red shows direction, amber shows something unusual; neither is a signal to buy or sell.": "各読み取り値の元になる数値（通常の単位）。緑・赤は方向、琥珀色は異例な状態を示します。いずれも売買のサインではありません。",
-  "Filter by name or ticker, then press Enter": "銘柄名またはティッカーで絞り込み、Enterを押す",
-  "Filter": "絞り込む",
   "Reset": "リセット",
   "{n} of {total} assets": "{total}銘柄中{n}銘柄",
-  "No asset matches “{q}”.": "「{q}」に一致する銘柄はありません。"
+  "Trend +20 or more": "トレンド +20以上",
+  "Trend −20 or less": "トレンド −20以下",
+  "Stretched": "伸びきり",
+  "Stretch beyond ±20: run up or down a long way lately": "Stretchが±20超：最近大きく上昇または下落",
+  "Flow +20 or more": "Flow +20以上",
+  "Positive news": "ポジティブなニュース",
+  "News sentiment +6 or more": "ニュースのセンチメント +6以上",
+  "Negative news": "ネガティブなニュース",
+  "News sentiment −7 or less": "ニュースのセンチメント −7以下",
+  "Filter: name or ticker, several with commas": "絞り込み：銘柄名またはティッカー（複数はカンマ区切り）",
+  "Press / to jump here": "/ を押すとここへ移動",
+  "Quick filters": "クイックフィルター",
+  "No asset matches this filter.": "この条件に一致する銘柄はありません。"
 }

@@ -1216,3 +1216,6 @@ a.spill:hover { box-shadow: inset 0 0 0 1px currentColor; }
 .tfbox { display: flex; align-items: center; gap: 8px; flex: 1 1 260px; max-width: 420px; padding: 0 12px; border: 1px solid var(--ang-border); border-radius: 999px; background: var(--ang-field); color: var(--ang-muted); }
 .tfbox input { flex: 1; min-width: 0; border: 0; background: transparent; padding: 9px 0; font: inherit; font-size: 14px; color: var(--ang-text); outline: none; }
 .tfbox:focus-within { border-color: var(--gold); }
+.tfkey { font: 600 11px Inter, system-ui, sans-serif; border: 1px solid var(--ang-border); border-radius: 5px; padding: 1px 6px; color: var(--ang-muted); background: var(--ang-surface); }
+@media (hover: none) { .tfkey { display: none; } }
+.tfchips { flex-basis: 100%; flex-wrap: wrap; }

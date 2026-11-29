@@ -3343,9 +3343,19 @@
   "About normal trading.": "Perdagangan normal.",
   "Market context: the raw figures": "Konteks pasar: angka mentah",
   "The figures the readings are built from, in their usual units. Green or red shows direction, amber shows something unusual; neither is a signal to buy or sell.": "Angka-angka yang menjadi dasar bacaan, dalam satuan biasanya. Hijau atau merah menunjukkan arah, kuning menunjukkan hal yang tidak biasa; keduanya bukan sinyal beli atau jual.",
-  "Filter by name or ticker, then press Enter": "Saring menurut nama atau ticker, lalu tekan Enter",
-  "Filter": "Saring",
   "Reset": "Atur ulang",
   "{n} of {total} assets": "{n} dari {total} aset",
-  "No asset matches “{q}”.": "Tidak ada aset yang cocok dengan “{q}”."
+  "Trend +20 or more": "Tren +20 atau lebih",
+  "Trend −20 or less": "Tren −20 atau kurang",
+  "Stretched": "Teregang",
+  "Stretch beyond ±20: run up or down a long way lately": "Stretch melewati ±20: naik atau turun jauh belakangan ini",
+  "Flow +20 or more": "Flow +20 atau lebih",
+  "Positive news": "Berita positif",
+  "News sentiment +6 or more": "Sentimen berita +6 atau lebih",
+  "Negative news": "Berita negatif",
+  "News sentiment −7 or less": "Sentimen berita −7 atau kurang",
+  "Filter: name or ticker, several with commas": "Saring: nama atau ticker, beberapa dengan koma",
+  "Press / to jump here": "Tekan / untuk lompat ke sini",
+  "Quick filters": "Saringan cepat",
+  "No asset matches this filter.": "Tidak ada aset yang cocok dengan saringan ini."
 }

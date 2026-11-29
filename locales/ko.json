@@ -3343,9 +3343,19 @@
   "About normal trading.": "거의 평소 수준의 거래.",
   "Market context: the raw figures": "시장 상황: 원래 수치",
   "The figures the readings are built from, in their usual units. Green or red shows direction, amber shows something unusual; neither is a signal to buy or sell.": "읽기 값의 바탕이 되는 수치(일반 단위)입니다. 초록·빨강은 방향, 호박색은 평소와 다른 상태를 뜻하며, 어느 것도 매수·매도 신호가 아닙니다.",
-  "Filter by name or ticker, then press Enter": "이름 또는 티커로 필터한 뒤 Enter를 누르세요",
-  "Filter": "필터",
   "Reset": "초기화",
   "{n} of {total} assets": "자산 {total}개 중 {n}개",
-  "No asset matches “{q}”.": "“{q}”와 일치하는 자산이 없습니다."
+  "Trend +20 or more": "추세 +20 이상",
+  "Trend −20 or less": "추세 −20 이하",
+  "Stretched": "과열",
+  "Stretch beyond ±20: run up or down a long way lately": "Stretch ±20 초과: 최근 크게 오르거나 내림",
+  "Flow +20 or more": "Flow +20 이상",
+  "Positive news": "긍정적 뉴스",
+  "News sentiment +6 or more": "뉴스 심리 +6 이상",
+  "Negative news": "부정적 뉴스",
+  "News sentiment −7 or less": "뉴스 심리 −7 이하",
+  "Filter: name or ticker, several with commas": "필터: 이름 또는 티커, 여러 개는 쉼표로",
+  "Press / to jump here": "/를 누르면 여기로 이동",
+  "Quick filters": "빠른 필터",
+  "No asset matches this filter.": "이 필터와 일치하는 자산이 없습니다."
 }

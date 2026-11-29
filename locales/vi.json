@@ -3343,9 +3343,19 @@
   "About normal trading.": "Giao dịch bình thường.",
   "Market context: the raw figures": "Bối cảnh thị trường: số liệu gốc",
   "The figures the readings are built from, in their usual units. Green or red shows direction, amber shows something unusual; neither is a signal to buy or sell.": "Các số liệu dùng để tạo nên các chỉ số đọc, theo đơn vị thông thường. Xanh hoặc đỏ cho biết hướng, hổ phách cho biết điều bất thường; không màu nào là tín hiệu mua hay bán.",
-  "Filter by name or ticker, then press Enter": "Lọc theo tên hoặc mã, rồi nhấn Enter",
-  "Filter": "Lọc",
   "Reset": "Đặt lại",
   "{n} of {total} assets": "{n} trên {total} tài sản",
-  "No asset matches “{q}”.": "Không có tài sản nào khớp với “{q}”."
+  "Trend +20 or more": "Xu hướng +20 trở lên",
+  "Trend −20 or less": "Xu hướng −20 trở xuống",
+  "Stretched": "Căng giãn",
+  "Stretch beyond ±20: run up or down a long way lately": "Stretch vượt ±20: gần đây đã tăng hoặc giảm nhiều",
+  "Flow +20 or more": "Flow +20 trở lên",
+  "Positive news": "Tin tích cực",
+  "News sentiment +6 or more": "Tâm lý tin tức +6 trở lên",
+  "Negative news": "Tin tiêu cực",
+  "News sentiment −7 or less": "Tâm lý tin tức −7 trở xuống",
+  "Filter: name or ticker, several with commas": "Lọc: tên hoặc mã, nhiều mục cách nhau bằng dấu phẩy",
+  "Press / to jump here": "Nhấn / để đến đây",
+  "Quick filters": "Bộ lọc nhanh",
+  "No asset matches this filter.": "Không có tài sản nào khớp với bộ lọc này."
 }

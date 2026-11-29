@@ -3343,9 +3343,19 @@
   "About normal trading.": "Negociação normal.",
   "Market context: the raw figures": "Contexto de mercado: os números brutos",
   "The figures the readings are built from, in their usual units. Green or red shows direction, amber shows something unusual; neither is a signal to buy or sell.": "Os números a partir dos quais as leituras são feitas, nas unidades de costume. Verde ou vermelho mostra a direção, âmbar mostra algo incomum; nenhum é sinal de compra ou venda.",
-  "Filter by name or ticker, then press Enter": "Filtre por nome ou ticker e pressione Enter",
-  "Filter": "Filtrar",
   "Reset": "Redefinir",
   "{n} of {total} assets": "{n} de {total} ativos",
-  "No asset matches “{q}”.": "Nenhum ativo corresponde a “{q}”."
+  "Trend +20 or more": "Tendência +20 ou mais",
+  "Trend −20 or less": "Tendência −20 ou menos",
+  "Stretched": "Esticado",
+  "Stretch beyond ±20: run up or down a long way lately": "Stretch além de ±20: subiu ou caiu muito ultimamente",
+  "Flow +20 or more": "Flow +20 ou mais",
+  "Positive news": "Notícias positivas",
+  "News sentiment +6 or more": "Sentimento das notícias +6 ou mais",
+  "Negative news": "Notícias negativas",
+  "News sentiment −7 or less": "Sentimento das notícias −7 ou menos",
+  "Filter: name or ticker, several with commas": "Filtro: nome ou ticker, vários separados por vírgula",
+  "Press / to jump here": "Pressione / para vir aqui",
+  "Quick filters": "Filtros rápidos",
+  "No asset matches this filter.": "Nenhum ativo corresponde a este filtro."
 }

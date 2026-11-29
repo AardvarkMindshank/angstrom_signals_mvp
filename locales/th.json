@@ -3343,9 +3343,19 @@
   "About normal trading.": "การซื้อขายปกติ",
   "Market context: the raw figures": "บริบทตลาด: ตัวเลขดิบ",
   "The figures the readings are built from, in their usual units. Green or red shows direction, amber shows something unusual; neither is a signal to buy or sell.": "ตัวเลขที่ใช้สร้างค่าอ่าน ในหน่วยที่ใช้กันทั่วไป สีเขียวหรือแดงบอกทิศทาง สีอำพันบอกสิ่งที่ผิดปกติ ไม่มีสีใดเป็นสัญญาณซื้อหรือขาย",
-  "Filter by name or ticker, then press Enter": "กรองตามชื่อหรือตัวย่อ แล้วกด Enter",
-  "Filter": "กรอง",
   "Reset": "รีเซ็ต",
   "{n} of {total} assets": "{n} จาก {total} สินทรัพย์",
-  "No asset matches “{q}”.": "ไม่มีสินทรัพย์ที่ตรงกับ “{q}”"
+  "Trend +20 or more": "แนวโน้ม +20 ขึ้นไป",
+  "Trend −20 or less": "แนวโน้ม −20 ลงมา",
+  "Stretched": "ยืดตัว",
+  "Stretch beyond ±20: run up or down a long way lately": "Stretch เกิน ±20: ขึ้นหรือลงมามากในช่วงนี้",
+  "Flow +20 or more": "Flow +20 ขึ้นไป",
+  "Positive news": "ข่าวเชิงบวก",
+  "News sentiment +6 or more": "ความเชื่อมั่นจากข่าว +6 ขึ้นไป",
+  "Negative news": "ข่าวเชิงลบ",
+  "News sentiment −7 or less": "ความเชื่อมั่นจากข่าว −7 ลงมา",
+  "Filter: name or ticker, several with commas": "กรอง: ชื่อหรือตัวย่อ หลายรายการคั่นด้วยจุลภาค",
+  "Press / to jump here": "กด / เพื่อมาที่นี่",
+  "Quick filters": "ตัวกรองด่วน",
+  "No asset matches this filter.": "ไม่มีสินทรัพย์ที่ตรงกับตัวกรองนี้"
 }

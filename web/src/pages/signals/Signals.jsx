@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { sentStep } from "../../lib/sentiment.js";
 import { trendTone, toneColour } from "../../lib/trend.js";
 import Icon, { Glyphs, Lead, plain, Tile } from "../../components/Icon.jsx";
@@ -40,12 +40,15 @@ export default function Signals({ market: wanted, account }) {
   const [fold, setFold] = useState(() => { try { return JSON.parse(localStorage.getItem("mn_sig_fold")) || {}; } catch (e) { return {}; } });
   const [chooser, setChooser] = useState(false);
   const [round, setRound] = useState(0);
-  const [draft, setDraft] = useState("");          // what is typed in the name filter
-  const [filter, setFilter] = useState("");        // what the table is filtered by (applied with Enter)
+  // The table filter, kept for this market while the app is open (sessionStorage): the typed names and the quick toggles.
+  const memo = (m) => { try { return JSON.parse(sessionStorage.getItem(`mn_sig_filter_${m}`)) || {}; } catch (e) { return {}; } };
+  const [draft, setDraft] = useState(() => memo(market).q || "");
+  const [quick, setQuick] = useState(() => memo(market).quick || {});
+  const box = useRef(null);
 
   // The last table seen opens at once (kept in this browser), then the fresh one replaces it.
   const memoKey = `mn_sig_${market}_${view.mode || ""}_${view.pick || ""}_${view.stage || ""}`;
-  useEffect(() => { setView({}); setDraft(""); setFilter(""); try { setGot(JSON.parse(localStorage.getItem(`mn_sig_${market}___`)) || null); } catch (e) { setGot(null); } }, [market]);
+  useEffect(() => { setView({}); const m = memo(market); setDraft(m.q || ""); setQuick(m.quick || {}); try { setGot(JSON.parse(localStorage.getItem(`mn_sig_${market}___`)) || null); } catch (e) { setGot(null); } }, [market]);
   useEffect(() => {
     let live = true; setBusy(true); setErr("");
     if (view.mode) { try { const kept = JSON.parse(localStorage.getItem(memoKey)); if (kept) setGot(kept); } catch (e) { /* private window */ } }
@@ -84,12 +87,37 @@ export default function Signals({ market: wanted, account }) {
     if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1;
     return (x < y ? -1 : x > y ? 1 : 0) * sort.dir;
   }), [got, sort]);
-  // The name filter: type, press Enter (or Search) to apply; the × or an emptied box with Enter shows everything again.
-  // It matches the asset's name or ticker anywhere ("eth" finds Ethereum and Ethena), ignoring capitals and accents.
+  // The filter narrows as you type (Enter works too). Names or tickers, anywhere in them, ignoring capitals and
+  // accents ("eth" finds Ethereum and Ethena); several at once with commas ("btc, eth, sol"). The quick toggles narrow
+  // by reading, on the same lines as the readings' words (±20 a trend, ±50 a strong one) and the sentiment pills (±6).
   const bare = (x) => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-  const shown = !filter ? rows : rows.filter((r) => bare(r.symbol + " " + r.id).includes(bare(filter)));
-  const applyFilter = (e) => { e.preventDefault(); setFilter(draft.trim()); };
-  const clearFilter = () => { setDraft(""); setFilter(""); };
+  const terms = draft.split(",").map((x) => bare(x).trim()).filter(Boolean);
+  const cv = (r, k) => (r.clusters[k] || {}).value;
+  const QUICK = [
+    ["up", T("Uptrend"), T("Trend +20 or more"), (r) => cv(r, "trend") >= 20, "down"],
+    ["down", T("Downtrend"), T("Trend −20 or less"), (r) => cv(r, "trend") <= -20, "up"],
+    ["stretched", T("Stretched"), T("Stretch beyond ±20: run up or down a long way lately"), (r) => Math.abs(cv(r, "stretch") ?? 0) >= 20 && cv(r, "stretch") != null],
+    ["volume", T("Volume backing rises"), T("Flow +20 or more"), (r) => cv(r, "flow") >= 20],
+    ["pos", T("Positive news"), T("News sentiment +6 or more"), (r) => r.mood != null && r.mood >= 6, "neg"],
+    ["neg", T("Negative news"), T("News sentiment −7 or less"), (r) => r.mood != null && r.mood < -6, "pos"],
+  ];
+  const active = QUICK.filter((x) => quick[x[0]]);
+  const filtering = terms.length > 0 || active.length > 0;
+  const shown = !filtering ? rows : rows.filter((r) => (!terms.length || terms.some((t) => bare(r.symbol + " " + r.id).includes(t))) && active.every((x) => x[3](r)));
+  const remember = (q, qk) => { try { sessionStorage.setItem(`mn_sig_filter_${market}`, JSON.stringify({ q, quick: qk })); } catch (e) { /* private mode */ } };
+  const type = (q) => { setDraft(q); remember(q, quick); };
+  const toggle = (k, other) => { const next = { ...quick, [k]: !quick[k] }; if (other) next[other] = false; setQuick(next); remember(draft, next); };
+  const clearFilter = () => { setDraft(""); setQuick({}); remember("", {}); };
+  // "/" jumps to the filter on a computer (unless you are already typing somewhere).
+  useEffect(() => {
+    const key = (e) => {
+      if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
+      const t = e.target; if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return;
+      if (box.current) { e.preventDefault(); box.current.focus(); box.current.select(); }
+    };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, []);
   const Th = ({ by, children, title, cls }) => (
     <th className={cls} title={title} aria-sort={sort.by === by ? (sort.dir > 0 ? "ascending" : "descending") : undefined}>
       <button type="button" onClick={() => setSort({ by, dir: sort.by === by ? -sort.dir : by === "name" ? 1 : -1 })}>{children}{sort.by === by ? (sort.dir > 0 ? " ↑" : " ↓") : ""}</button>
@@ -131,16 +159,19 @@ export default function Signals({ market: wanted, account }) {
       {got && rows.length > 0 && (
         <>
           <p className="sub">{T("Click a column title to sort. 📈 Trend, 🎯 Stretch and 🔊 Flow each run from -100 to +100 (positive means up); they describe the market and are not forecasts. Hover a reading for what it means, click it for the breakdown. Click a name to open the asset.")}</p>
-          <form className="tfilter" role="search" onSubmit={applyFilter}>
+          <form className="tfilter" role="search" onSubmit={(e) => { e.preventDefault(); box.current && box.current.blur(); }}>
             <span className="tfbox"><Icon n="search" size={16} />
-              <input type="search" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={T("Filter by name or ticker, then press Enter")}
-                aria-label={T("Filter by name or ticker, then press Enter")} enterKeyHint="search" autoComplete="off" />
+              <input ref={box} type="search" value={draft} onChange={(e) => type(e.target.value)} placeholder={T("Filter: name or ticker, several with commas")}
+                aria-label={T("Filter: name or ticker, several with commas")} enterKeyHint="search" autoComplete="off" />
+              <kbd className="tfkey" title={T("Press / to jump here")}>/</kbd>
             </span>
-            <button type="submit" className="ghost sm">{T("Filter")}</button>
-            {(filter || draft) && <button type="button" className="ghost sm" onClick={clearFilter}><Icon n="x" size={14} /> {T("Reset")}</button>}
-            {filter && <span className="m">{T("{n} of {total} assets", { n: shown.length, total: rows.length })}</span>}
+            {filtering && <button type="button" className="ghost sm" onClick={clearFilter}><Icon n="x" size={14} /> {T("Reset")}</button>}
+            {filtering && <span className="m">{T("{n} of {total} assets", { n: shown.length, total: rows.length })}</span>}
+            <div className="chips tfchips" role="group" aria-label={T("Quick filters")}>
+              {QUICK.map(([k, name, tip, , other]) => <button key={k} type="button" className={quick[k] ? "on" : ""} aria-pressed={!!quick[k]} title={tip} onClick={() => toggle(k, other)}>{name}</button>)}
+            </div>
           </form>
-          {filter && !shown.length && <p className="sub">{T("No asset matches “{q}”.", { q: filter })}</p>}
+          {filtering && !shown.length && <p className="sub">{T("No asset matches this filter.")}</p>}
           <div className="tscroll" style={{ opacity: busy ? 0.6 : 1 }}>
             <table className="t sig">
               <thead>

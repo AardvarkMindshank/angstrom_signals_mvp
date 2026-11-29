@@ -3343,9 +3343,19 @@
   "About normal trading.": "Normal işlem hacmi.",
   "Market context: the raw figures": "Piyasa bağlamı: ham rakamlar",
   "The figures the readings are built from, in their usual units. Green or red shows direction, amber shows something unusual; neither is a signal to buy or sell.": "Okumaların dayandığı rakamlar, olağan birimleriyle. Yeşil veya kırmızı yönü, kehribar olağandışı bir durumu gösterir; hiçbiri al ya da sat sinyali değildir.",
-  "Filter by name or ticker, then press Enter": "Ada veya kısaltmaya göre filtrele, ardından Enter'a bas",
-  "Filter": "Filtrele",
   "Reset": "Sıfırla",
   "{n} of {total} assets": "{total} varlıktan {n}",
-  "No asset matches “{q}”.": "“{q}” ile eşleşen varlık yok."
+  "Trend +20 or more": "Trend +20 veya üzeri",
+  "Trend −20 or less": "Trend −20 veya altı",
+  "Stretched": "Gerilmiş",
+  "Stretch beyond ±20: run up or down a long way lately": "Stretch ±20'nin ötesinde: son dönemde çok yükseldi ya da düştü",
+  "Flow +20 or more": "Flow +20 veya üzeri",
+  "Positive news": "Olumlu haberler",
+  "News sentiment +6 or more": "Haber duyarlılığı +6 veya üzeri",
+  "Negative news": "Olumsuz haberler",
+  "News sentiment −7 or less": "Haber duyarlılığı −7 veya altı",
+  "Filter: name or ticker, several with commas": "Filtre: ad veya kısaltma, birden fazlası için virgül",
+  "Press / to jump here": "Buraya gelmek için / tuşuna bas",
+  "Quick filters": "Hızlı filtreler",
+  "No asset matches this filter.": "Bu filtreyle eşleşen varlık yok."
 }

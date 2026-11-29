@@ -3343,9 +3343,19 @@
   "About normal trading.": "交易正常。",
   "Market context: the raw figures": "市场背景：原始数据",
   "The figures the readings are built from, in their usual units. Green or red shows direction, amber shows something unusual; neither is a signal to buy or sell.": "构成各项读数的原始数据，以常用单位显示。绿色或红色表示方向，琥珀色表示异常；都不是买卖信号。",
-  "Filter by name or ticker, then press Enter": "按名称或代码筛选，然后按回车",
-  "Filter": "筛选",
   "Reset": "重置",
   "{n} of {total} assets": "{total} 项资产中的 {n} 项",
-  "No asset matches “{q}”.": "没有与“{q}”匹配的资产。"
+  "Trend +20 or more": "趋势 +20 及以上",
+  "Trend −20 or less": "趋势 −20 及以下",
+  "Stretched": "过度伸展",
+  "Stretch beyond ±20: run up or down a long way lately": "Stretch 超过 ±20：近期大涨或大跌",
+  "Flow +20 or more": "Flow +20 及以上",
+  "Positive news": "正面新闻",
+  "News sentiment +6 or more": "新闻情绪 +6 及以上",
+  "Negative news": "负面新闻",
+  "News sentiment −7 or less": "新闻情绪 −7 及以下",
+  "Filter: name or ticker, several with commas": "筛选：名称或代码，多个用逗号分隔",
+  "Press / to jump here": "按 / 跳到这里",
+  "Quick filters": "快速筛选",
+  "No asset matches this filter.": "没有资产符合此筛选条件。"
 }
