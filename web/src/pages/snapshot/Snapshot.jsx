@@ -251,7 +251,7 @@ function Change({ x }) {
         {x.price != null && <span className="cprice">{usd(x.price)} {x.change_1d != null && <span className={x.change_1d > 0.05 ? "good" : x.change_1d < -0.05 ? "bad" : "m"} title={T("Change since the previous daily close")}>{x.change_1d > 0.05 ? "▲" : x.change_1d < -0.05 ? "▼" : ""} {Math.abs(x.change_1d).toFixed(1)}%</span>}</span>}
         <span title={T("Price over the last 7 days")}><Spark values={x.closes} width={64} height={20} /></span>
         {days != null && days >= 0 && days <= 14 && <span className="tag" title={T("Earnings report {when} ({date})", { when: days === 0 ? T("today") : days === 1 ? T("tomorrow") : T("in {n} days", { n: days }), date: x.next_earnings })}><Icon n="calendar" size={14} /> {days === 0 ? T("today") : days === 1 ? T("tomorrow") : T("in {n} days", { n: days })}</span>}
-        {x.mood != null && <span className={"spill " + sentStep(x.mood)} title={T("Headline sentiment for this asset, -100 to +100")}>{signed(x.mood)}</span>}
+        {x.mood != null && <Pill v={x.mood} kind="sent" title={T("Headline sentiment for this asset, -100 to +100")} />}
         {near && <span className="tag" title={T("{gap} points from your Trend alert line ({line})", { gap: near[0].toFixed(1), line: near[1] })}><Icon n="target" size={14} /> {T("{gap} to {line}", { gap: Math.round(near[0]), line: near[1] })}</span>}
       </div>
     </a>

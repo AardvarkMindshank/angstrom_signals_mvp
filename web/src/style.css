@@ -1209,6 +1209,7 @@ html.night, html.night * { scrollbar-color: #3f4652 transparent; }
 a.spill:hover { box-shadow: inset 0 0 0 1px currentColor; }
 .spill.big { font-family: Montserrat, Inter, sans-serif; font-size: 24px; font-weight: 700; letter-spacing: -.02em; padding: 3px 14px; min-width: 72px; line-height: 1.25; }
 .spill.huge { font-family: Montserrat, Inter, sans-serif; font-size: 34px; font-weight: 700; letter-spacing: -.02em; padding: 4px 18px; min-width: 96px; line-height: 1.2; }
+.spill.cont { color: var(--pfg); background: var(--pbg); } .night .spill.cont, :root.night .spill.cont { color: var(--pfgn); background: var(--pbgn); }
 .spill.sm { font-size: 12px; padding: 1px 7px; min-width: 36px; }
 .stext.s-sup { color: #14532d; } .stext.s-up { color: #15803d; } .stext.s-mix { color: #b45309; } .stext.s-down { color: #b91c1c; } .stext.s-sdown { color: #7f1d1d; }
 .night .stext.s-sup { color: #4ade80; } .night .stext.s-up { color: #86efac; } .night .stext.s-mix { color: #fcd34d; } .night .stext.s-down { color: #fca5a5; } .night .stext.s-sdown { color: #f87171; }
@@ -1852,3 +1853,6 @@ a.jround { text-decoration: none; } .jround.off { opacity: .4; }
 .rvkind.month { background: var(--acc); color: var(--ang-surface); }
 .rvitem .m { font-size: 13.5px; color: var(--ang-soft); }
 .tdcell.good { color: var(--good); } .tdcell.bad { color: var(--bad); } .tdcell.m { color: var(--ang-muted); }
+
+/* the purpose line under a trade tile's name runs the tile's full width, so it never squeezes beside the tag */
+.jtpurpose { align-self: flex-start; max-width: 100%; text-align: left; }

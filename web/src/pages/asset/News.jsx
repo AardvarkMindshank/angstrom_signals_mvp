@@ -4,6 +4,7 @@ import { T, lang } from "../../lib/i18n.js";
 import { signed, tone, stamp } from "../../lib/format.js";
 import { COVERAGE } from "./words.js";
 import Pill from "../../components/Pill.jsx";
+import { pillColours } from "../../lib/sentiment.js";
 
 const sc = (s) => (s == null ? null : Math.round((Number(s) - 50) * 2));
 const tr = (obj, field) => (obj && obj.tr && obj.tr[lang] && obj.tr[lang][field]) || null;
@@ -67,7 +68,7 @@ export default function News({ rep, score, at }) {
             return (
               <li key={k} ref={(el) => { rows.current[k] = el; }} className={(sel === k ? "sel" : "") + (hot === k ? " hot" : "")}
                 onMouseEnter={() => setHot(k)} onMouseLeave={() => setHot(null)}>
-                <button type="button" className={"sbadge spill " + sentStep(s)} onClick={() => fromList(k)} aria-pressed={sel === k}
+                <button type="button" className={"sbadge spill " + (pillColours(s, "sent") ? "cont" : "s-none")} style={pillColours(s, "sent") || undefined} onClick={() => fromList(k)} aria-pressed={sel === k}
                   title={T("Show this story on the strip above")}>{signed(s)}</button>
                 <div>
                   <a href={h.link} target="_blank" rel="noopener noreferrer" className="b">{(h.tr && h.tr[lang]) || h.title}</a>

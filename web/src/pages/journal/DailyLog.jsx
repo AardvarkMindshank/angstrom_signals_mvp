@@ -268,11 +268,12 @@ function TradeTile({ c, day, zone, where, plan, onPlan }) {
     <>
       <span className="jttop">
         <Logo a={{ symbol: tradeName(t) }} src={logos[t.asset_key]} size={36} />
-        <span className="jtname"><b>{tradeName(t)}</b>{where && <span className="m"> {where}</span>}<button type="button" className={"jtsub jtpurpose" + (plan ? "" : " add")} onClick={onPlan} title={plan ? T("Change the purpose and plan") : T("Add a purpose")}>
-          {plan ? <><PurposeIcon kind={plan.kind} size={13} />{[PURPOSE()[plan.kind][1], plan.take_profit ? T("out at {price}", { price: fmtPrice(plan.take_profit) }) : "", plan.out_days ? T("or in {when}", { when: outLabel(plan.out_days) }) : ""].filter(Boolean).join(" · ")}</>
-            : T("No purpose yet: tap to add")}</button></span>
+        <span className="jtname"><b>{tradeName(t)}</b>{where && <span className="m"> {where}</span>}</span>
         <span className={"jttag " + (t.live ? "live" : c.closed ? "closed" : "opened")}>{tag}</span>
       </span>
+      <button type="button" className={"jtsub jtpurpose" + (plan ? "" : " add")} onClick={onPlan} title={plan ? T("Change the purpose and plan") : T("Add a purpose")}>
+          {plan ? <><PurposeIcon kind={plan.kind} size={13} />{[PURPOSE()[plan.kind][1], plan.take_profit ? T("out at {price}", { price: fmtPrice(plan.take_profit) }) : "", plan.out_days ? T("or in {when}", { when: outLabel(plan.out_days) }) : ""].filter(Boolean).join(" · ")}</>
+            : T("No purpose yet: tap to add")}</button>
       {spark && (
         <svg viewBox="0 0 240 56" width="100%" height="56" aria-hidden="true" className="jtspark">
           <polyline points={spark.line} fill="none" stroke={spark.up ? "var(--good)" : "var(--warn)"} strokeWidth="2.2" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
