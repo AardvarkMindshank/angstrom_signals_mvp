@@ -59,6 +59,12 @@ export function Player({ video, series, onClose, onPick }) {
   useEffect(() => { setEnded(false); }, [video.slug]);
   useEffect(() => { keep({ size, pos }); }, [size, pos]);
   useEffect(() => { setPos((p) => (p ? clamp(p) : p)); }, [size, listing]);
+  useEffect(() => {          // the window grows when the video has loaded: kept on the screen
+    if (!box.current || typeof ResizeObserver === "undefined") return;
+    const o = new ResizeObserver(() => setPos((p) => (p ? clamp(p) : p)));
+    o.observe(box.current);
+    return () => o.disconnect();
+  }, []);
 
   const down = (e) => {
     if (e.button !== 0 || e.target.closest("button")) return;
