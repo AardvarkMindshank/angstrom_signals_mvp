@@ -18,8 +18,10 @@ def _name(url: str) -> str:
     return (("rpc " if m.group(1) else "") + m.group(2)) if m else "other"
 
 
-def record(url: str, size: int) -> None:
-    row = _seen[_name(str(url))]
+def record(url: str, size: int, method: str = "GET") -> None:
+    verb = {"GET": "read", "HEAD": "read", "POST": "write", "PATCH": "write", "PUT": "write", "DELETE": "write"}.get(str(method).upper(), "read")
+    name = _name(str(url))
+    row = _seen[name if name.startswith("rpc ") or verb == "read" else f"{name} ({verb})"]
     row[0] += 1
     row[1] += int(size or 0)
 
@@ -42,7 +44,7 @@ def install(client) -> None:
         def hook(response):
             try:
                 response.read()
-                record(response.request.url, len(response.content or b""))
+                record(response.request.url, len(response.content or b""), response.request.method)
             except Exception:
                 pass
 
