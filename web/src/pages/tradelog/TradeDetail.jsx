@@ -103,7 +103,7 @@ export default function TradeDetail({ account, tref }) {
           {tp && entry ? (() => {
             const span = (tp - entry) * way, reach = best != null ? Math.max(0, ((best - entry) * way / span) * 100) : null, sold = exit ? ((exit - entry) * way / span) * 100 : null;
             return <><div className="tdway"><span className="best" style={{ width: `${Math.min(100, reach || 0)}%` }} /><span className="sold" style={{ width: `${Math.min(100, Math.max(0, sold || 0))}%` }} /></div>
-              <div className="tdcf"><span>{T("Reached {n}% at best", { n: Math.round(reach || 0) })}</span><span>{t.live ? T("Now at {n}%", { n: Math.round(sold || 0) }) : T("Sold at {n}%", { n: Math.round(sold || 0) })}</span></div></>;
+              <div className="tdcf"><span>{T("Reached {n}% at best", { n: Math.min(100, Math.round(reach || 0)) })}</span><span>{t.live ? T("Now at {n}%", { n: Math.min(100, Math.round(sold || 0)) }) : T("Sold at {n}%", { n: Math.min(100, Math.round(sold || 0)) })}</span></div></>;
           })() : <span className="m">{T("No take-profit set.")} <button type="button" className="linkish" onClick={() => setSheet(true)}>{T("Add one")}</button></span>}
         </div>
         <div className="tdc">

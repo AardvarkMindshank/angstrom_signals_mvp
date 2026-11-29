@@ -101,7 +101,10 @@ export function PlanSheet({ trade, plan, zone, where, onClose, onSaved }) {
             <h3>{T("Out by")} <span className="psout">{outLabel(p.out_days ?? null)}</span></h3>
             <input type="range" className="psrange" min="0" max={OUT_STEPS.length - 1} step="1" value={step} onChange={(e) => set("out_days", OUT_STEPS[Number(e.target.value)])}
               aria-label={T("Out by")} aria-valuetext={outLabel(p.out_days ?? null)} style={{ "--p": `${(step / (OUT_STEPS.length - 1)) * 100}%` }} />
-            <div className="psticks"><span>{T("1 day")}</span><span>{T("2 weeks")}</span><span>{T("3 months")}</span><span>{T("No limit")}</span></div>
+            <div className="psticks">{[[1, T("1 day")], [14, T("2 weeks")], [90, T("3 months")], [null, T("No limit")]].map(([d, l]) => {
+              const at = (OUT_STEPS.indexOf(d) / (OUT_STEPS.length - 1)) * 100;
+              return <span key={l} style={{ left: `${at}%`, transform: at === 0 ? "none" : at === 100 ? "translateX(-100%)" : "translateX(-50%)" }}>{l}</span>;
+            })}</div>
           </section>
           <section className="pssure">
             <h3>{T("How sure?")}</h3>

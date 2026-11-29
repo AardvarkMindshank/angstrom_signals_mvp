@@ -90,7 +90,7 @@ function lineOf(rv) {
   return T("{closed} trades closed, {checked} days checked in", { closed: rv.closed || 0, checked: rv.checked_in || 0 });
 }
 
-function OneReview({ row }) {
+export function OneReview({ row }) {
   const rv = row.review || {}, k = kindOf(row);
   if (rv.pending) return <div className="rvempty"><Icon n="loader" size={26} /><b>{T("Being written…")}</b><span className="m">{T("It's usually ready in a few minutes. This page updates by itself.")}</span></div>;
   const w = rv.words || {};
