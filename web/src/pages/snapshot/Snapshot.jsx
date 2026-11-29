@@ -14,9 +14,9 @@ import GettingStarted from "../../components/GettingStarted.jsx";
 // changed since the last visit, the two market moods, the highest and lowest Trend in your watchlist, your funnels and
 // the markets strip. The data service works each part out as the classic page does (service/snapshot.py).
 const MEDIA = (path) => `${SUPABASE_URL.replace(/\/$/, "")}/storage/v1/object/public/briefings/${path}`;
-const fresh = (path) => fetch(`${MEDIA(path)}?fresh=${Math.floor(Date.now() / 60000)}`, { cache: "no-store" });
-const versioned = (path, madeAt) => { const v = String(madeAt || "").replace(/\D/g, "").slice(0, 14); return v ? `${MEDIA(path)}?v=${v}` : MEDIA(path); };
-const clock = (s) => { s = Math.round(+s || 0); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+export const fresh = (path) => fetch(`${MEDIA(path)}?fresh=${Math.floor(Date.now() / 60000)}`, { cache: "no-store" });
+export const versioned = (path, madeAt) => { const v = String(madeAt || "").replace(/\D/g, "").slice(0, 14); return v ? `${MEDIA(path)}?v=${v}` : MEDIA(path); };
+export const clock = (s) => { s = Math.round(+s || 0); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
 const rtone = (v) => (v == null ? "" : v >= 20 ? "good" : v <= -20 ? "bad" : "");
 const newest = (meta) => Object.entries(meta || {}).filter(([, m]) => m && typeof m === "object").sort((a, b) => String(b[1].made_at || "").localeCompare(String(a[1].made_at || "")))[0];
 const read = (k) => { try { return JSON.parse(sessionStorage.getItem(k)); } catch (e) { return null; } };
@@ -109,7 +109,7 @@ export function Video({ account, day: chosen }) {
   );
 }
 
-function VideoPop({ urls, onClose }) {
+export function VideoPop({ urls, onClose }) {
   const v = useRef(null);
   const phone = window.matchMedia("(max-width: 640px)").matches;
   useEffect(() => {

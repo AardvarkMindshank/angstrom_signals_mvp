@@ -1,7 +1,7 @@
 import React, { Suspense, lazy } from "react";
 import { Tile } from "../../components/Icon.jsx";
 import { T } from "../../lib/i18n.js";
-import Overview from "./Overview.jsx";
+import Overview, { OverviewBar } from "./Overview.jsx";
 import DailyLog from "./DailyLog.jsx";
 import Review from "../tradelog/Review.jsx";
 
@@ -24,8 +24,9 @@ export default function Journal({ account, route }) {
         <nav className="jtabs" aria-label={T("Journal")}>
           {JOURNAL_TABS().map(([k, label, href]) => <a key={k} href={href} className={tab === k ? "on" : ""} aria-current={tab === k ? "page" : undefined}>{label}</a>)}
         </nav>
+        {tab === "overview" && <OverviewBar account={account} route={route} />}
       </div>
-      {tab === "overview" && <Overview account={account} month={route[2]} />}
+      {tab === "overview" && <Overview account={account} route={route} />}
       {tab === "day" && <DailyLog account={account} day={route[2]} />}
       {tab === "trades" && <Suspense fallback={<div className="empty">{T("Loading your Trade Log…")}</div>}><TradeLog account={account} view={route[2]} embedded /></Suspense>}
       {tab === "review" && (

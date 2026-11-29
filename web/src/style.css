@@ -1344,14 +1344,6 @@ table.pick.foldt tbody tr:not(.detail):hover td.sticky { background: var(--ang-h
 .jwface { display: grid; } .jwface.none { color: var(--ang-border); }
 .jwdots { display: flex; gap: 3px; height: 8px; } .jwdots i { width: 8px; height: 8px; border-radius: 999px; background: var(--acc); }
 
-/* the morning plan */
-.jplan { border: 1px solid var(--ang-border); border-radius: 16px; padding: 16px 18px; }
-.jpoints { display: flex; gap: 8px; flex-wrap: wrap; }
-.jpoint { display: inline-flex; align-items: center; gap: 4px; background: var(--ang-field); border-radius: 999px; padding: 4px 4px 4px 14px; font-size: 14px; }
-.jpoint .ghost { min-height: 28px; min-width: 28px; padding: 0; border-radius: 999px; }
-.jadd { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.jadd input { flex: 1 1 240px; min-width: 0; min-height: 42px; border: 1px solid var(--ang-border); background: var(--ang-surface); color: var(--ang-text); border-radius: 12px; padding: 0 12px; font: 15px Inter, sans-serif; }
-.jmsg { font-size: 13px; }
 
 /* the market that day */
 .jmarket { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
@@ -1399,11 +1391,6 @@ div.jtrade { cursor: default; }
 .jtags button { min-height: 40px; display: flex; align-items: center; gap: 7px; padding: 0 14px 0 10px; border-radius: 999px; border: 1px solid var(--ang-border);
   background: var(--ang-surface); font: 600 13px Inter, sans-serif; color: var(--ang-soft); cursor: pointer; }
 .jtags button.on { background: var(--acc); border-color: var(--acc); color: var(--ang-surface); }
-.jnote { display: flex; flex-direction: column; gap: 8px; }
-.jnote label { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; font-weight: 600; color: var(--ang-muted); }
-.jnote textarea { min-height: 64px; border: 1px solid var(--ang-border); background: var(--ang-surface); color: var(--ang-text); border-radius: 12px; padding: 10px 12px; font: 15px Inter, sans-serif; resize: vertical; }
-.jnotebar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.jnotebar .primary { margin-left: auto; min-height: 44px; padding: 0 22px; border-radius: 999px; font-weight: 600; cursor: pointer; }
 
 /* beside the day: this week and the run of check-ins */
 .jring { border-radius: 18px; background: var(--jnavy); color: #fff; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
@@ -1414,11 +1401,8 @@ div.jtrade { cursor: default; }
 .jringnum b { font-family: Montserrat, Inter, sans-serif; font-size: 26px; } .jringnum span { font-size: 11px; color: #c9d3e0; }
 .jringkey { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
 .jringkey span { display: flex; align-items: center; gap: 8px; } .jringkey i { width: 10px; height: 10px; border-radius: 999px; flex: none; }
-.jstreak { display: flex; align-items: center; gap: 10px; border-radius: 16px; border: 1px solid var(--ang-border); padding: 12px 16px; font-size: 13.5px; color: var(--gold); }
-.jstreak span { color: var(--ang-text); }
 
 /* Overview: today's prompt and the month */
-.jmonthbar { display: flex; align-items: center; gap: 6px; justify-content: flex-end; margin-top: -8px; }
 .jround { width: 34px; height: 34px; border-radius: 999px; border: 1px solid var(--ang-border); background: var(--ang-surface); color: var(--ang-text); display: grid; place-items: center; cursor: pointer; }
 .jround:disabled { opacity: .4; cursor: default; }
 .jmonth { min-width: 140px; text-align: center; font-size: 14px; font-weight: 700; }
@@ -1467,5 +1451,94 @@ div.jtrade { cursor: default; }
   .jcal .pop { position: fixed; left: 16px !important; right: 16px !important; top: auto; bottom: 90px; width: auto; }
   .jmoods { gap: 6px; flex-wrap: nowrap; } .jmoods button { flex: 1 1 0; min-width: 0; min-height: 76px; font-size: 11.5px; padding: 0 2px; }
   .jwday { flex: 1 0 64px; padding: 8px 4px; }
-  .jmonthbar { margin-top: 0; justify-content: center; }
 }
+
+/* Daily log, as mock-up B (29 Nov 2026, second pass): the video tile beside the Passage Plan card with your plan
+   points; the full Outlook and plan tucked under "listen or read"; the check-in's round gold microphone, one note line
+   and Save; the run of check-ins inside the This week card. */
+.jmorning { display: flex; gap: 16px; flex-wrap: wrap; align-items: stretch; }
+.jvid { flex: 0 0 220px; min-height: 124px; border-radius: 16px; background: #061a32 center / cover no-repeat; position: relative; display: grid; place-items: center;
+  overflow: hidden; border: 0; padding: 0; cursor: pointer; font: inherit; }
+.jvid:disabled { cursor: default; }
+.jvid::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6,26,50,0) 45%, rgba(6,26,50,.75)); }
+.jvidwave { position: absolute; inset: 0; }
+.jvidplay { position: relative; z-index: 1; width: 48px; height: 48px; border-radius: 999px; background: rgba(255,255,255,.95); display: grid; place-items: center; }
+.jvid:hover .jvidplay { transform: scale(1.06); }
+.jvidlabel { position: absolute; z-index: 1; left: 12px; bottom: 8px; font-size: 12px; font-weight: 600; color: #fff; }
+.jpp { flex: 1 1 300px; min-width: 0; border-radius: 16px; background: var(--ang-field); padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+.jpphead { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--ang-muted); }
+.jpoints { display: flex; gap: 8px; flex-wrap: wrap; }
+.jpoint { display: inline-flex; align-items: center; gap: 6px; background: var(--ang-surface); border: 1px solid var(--ang-border); border-radius: 999px; padding: 3px 3px 3px 6px; font-size: 13.5px; }
+.jpdot { width: 22px; height: 22px; border-radius: 999px; background: var(--good-bg); color: var(--good-ink); display: grid; place-items: center; flex: none; }
+.jpoint .ghost { min-height: 24px; min-width: 24px; padding: 0; border-radius: 999px; }
+.jadd { display: flex; gap: 6px; align-items: center; }
+.jadd input { flex: 1 1 auto; min-width: 0; min-height: 38px; border: 1px solid var(--ang-border); background: var(--ang-surface); color: var(--ang-text); border-radius: 999px; padding: 0 14px; font: 14px Inter, sans-serif; }
+.jadd .ghost { min-height: 38px; min-width: 38px; border-radius: 999px; }
+.jppfoot { font-size: 12.5px; color: var(--ang-muted); }
+.jlisten { border: 1px solid var(--ang-border); border-radius: 14px; padding: 0 14px; margin-top: -8px; }
+.jlisten > summary { list-style: none; cursor: pointer; min-height: 42px; display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; color: var(--ang-soft); }
+.jlisten > summary::-webkit-details-marker { display: none; }
+.jlisten[open] > summary svg:last-child { transform: rotate(180deg); }
+.jlisten[open] { padding-bottom: 14px; } .jlisten[open] .snaptop { margin: 4px 0 12px; }
+.jnoterow { display: flex; gap: 12px; align-items: center; }
+.micwrap.big .ghost.icon.mic.big { width: 64px; height: 64px; border-radius: 999px; border: 0; background: var(--gold); color: #fff; box-shadow: 0 0 0 6px rgba(198,148,32,.18); }
+.micwrap.big .micmsg { left: 0; right: auto; }
+.jnotebox { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; font-weight: 600; color: var(--ang-muted); }
+.jnotebox textarea { min-height: 44px; border: 1px solid var(--ang-border); background: var(--ang-surface); color: var(--ang-text); border-radius: 12px; padding: 11px 12px; font: 15px/1.4 Inter, sans-serif; resize: none; overflow: hidden; box-sizing: border-box; }
+.jsave { flex: none; min-height: 44px; padding: 0 20px; border-radius: 999px; font-weight: 600; cursor: pointer; align-self: flex-end; }
+.jringrun { display: flex; align-items: center; gap: 10px; border-top: 1px solid rgba(255,255,255,.12); padding-top: 12px; font-size: 13.5px; color: var(--gold); }
+.jringrun span { color: #fff; }
+@media (max-width: 640px) { .jvid { flex: 1 1 100%; min-height: 150px; } .micwrap.big .ghost.icon.mic.big { width: 54px; height: 54px; } .jnoterow { flex-wrap: wrap; } .jsave { width: 100%; } }
+
+/* Overview, as mock-up A (29 Nov 2026, second pass) */
+.jobar { margin-left: auto; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.jobar .seg .segl { min-height: 30px; padding: 0 12px; font-size: 12.5px; }
+a.jround { text-decoration: none; } .jround.off { opacity: .4; }
+.jreview { border-radius: 18px; background: var(--note-bg); padding: 16px 20px; display: flex; gap: 16px; align-items: center; text-decoration: none; color: var(--note-ink); flex-wrap: wrap; }
+.jtoday { background: var(--ang-surface); border: 1px solid var(--ang-border); color: var(--ang-text); padding: 12px 16px; }
+.jtoday .jtodayicon { background: var(--note-bg); width: 38px; height: 38px; border-radius: 12px; }
+.jtoday .jtodayhead { color: var(--ang-muted); } .jtoday .jtodaygo { color: var(--gold); }
+.jrings { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+.jringtile { border: 1px solid var(--ang-border); border-radius: 16px; padding: 16px 18px; display: flex; align-items: center; gap: 16px; }
+.jringsvg96 { position: relative; width: 96px; height: 96px; flex: none; }
+.jringsvg96 b { position: absolute; inset: 0; display: grid; place-items: center; font-family: Montserrat, Inter, sans-serif; font-size: 20px; }
+.jringtext { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.jringtext .m { font-size: 13px; color: var(--ang-muted); } .jringtext > span:last-child { font-size: 12.5px; font-weight: 600; }
+.jwarn { color: var(--warn); }
+.jwbw { border-radius: 20px; border: 1px solid var(--ang-border); background: var(--ang-surface); padding: 20px 22px; display: flex; flex-direction: column; gap: 16px; }
+:root.night .jwbw { background: var(--jnavy); border-color: transparent; }
+.jwbwgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; }
+.jwbwp { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.jwbwtop { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 13px; }
+.jwbwtop b { font-family: Montserrat, Inter, sans-serif; font-size: 24px; }
+.jbars { position: relative; display: flex; align-items: flex-end; gap: 4px; height: 92px; margin-top: 6px; border-top: 1px dashed var(--grey); }
+.jbarmax { position: absolute; right: 0; top: -17px; font-size: 10.5px; color: var(--ang-muted); }
+.jbar { flex: 1; border-radius: 3px 3px 0 0; background: var(--ang-border); }
+:root.night .jbar { background: rgba(255,255,255,.3); } .jbar.last, :root.night .jbar.last { background: var(--gold); }
+.jdotcols { display: flex; align-items: stretch; gap: 4px; height: 92px; margin-top: 6px; }
+.jdotcol { flex: 1; min-width: 0; border-radius: 6px; padding: 3px 2px; background: var(--ang-track); display: flex; flex-wrap: wrap-reverse; align-content: flex-start; justify-content: center; gap: 2px; }
+:root.night .jdotcol { background: rgba(255,255,255,.06); } .jdotcol.last { background: var(--jp); }
+.jdotcols i, .jdotkey i { width: 7px; height: 7px; border-radius: 999px; box-sizing: border-box; display: inline-block; }
+.jd-k, .jd-w { background: var(--good); } .jd-p, .jd-l { background: #d9822b; } :root.night .jd-p, :root.night .jd-l { background: #f0a24a; }
+.jd-n { border: 1.5px solid #f0a24a; }
+.jdotkey { display: flex; gap: 10px; flex-wrap: wrap; font-size: 11.5px; color: var(--ang-muted); } .jdotkey span { display: flex; align-items: center; gap: 5px; }
+.jwbwnote { font-size: 12px; font-weight: 600; color: var(--ang-muted); } .jwbwnote.good { color: var(--good); }
+.jtwo { display: flex; flex-wrap: wrap; gap: 24px; align-items: stretch; }
+.jtwo > .jcalcard { flex: 1 1 520px; min-width: 0; } .jtwo > .jmoodcard { flex: 1 1 420px; min-width: 0; }
+.jmoodcard { border: 1px solid var(--ang-border); border-radius: 16px; padding: 18px 20px; gap: 12px; }
+.jmoodsvg { display: block; }
+.jbaropen { fill: #b9c7d8; } :root.night .jbaropen { fill: rgba(185,199,216,.45); } .jbartired { fill: #e9b8bd; } :root.night .jbartired { fill: rgba(240,98,110,.45); }
+.jaxis { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--ang-muted); }
+.jkey i.jkline { width: 18px; height: 3px; border-radius: 2px; background: var(--gold); }
+.jkey i.jkbar { width: 10px; height: 12px; border-radius: 2px; background: #b9c7d8; }
+.jkey i.jkring { width: 10px; height: 10px; border-radius: 999px; border: 2.5px solid var(--bad); }
+.jinsight { border-radius: 12px; background: var(--note-bg); color: var(--note-ink); font-size: 13.5px; padding: 10px 12px; }
+.jgantt { border: 1px solid var(--ang-border); border-radius: 16px; padding: 18px 20px; gap: 8px; }
+.jgrow { display: grid; grid-template-columns: 190px minmax(0, 1fr) 70px; gap: 12px; align-items: center; text-decoration: none; color: var(--ang-text); }
+.jgname { display: flex; align-items: center; gap: 8px; min-width: 0; } .jgname b { white-space: nowrap; } .jgname .m { font-size: 12px; color: var(--ang-muted); }
+.jgtrack { position: relative; height: 22px; background: var(--ang-field); border-radius: 6px; }
+.jgbar { position: absolute; top: 5px; bottom: 5px; border-radius: 4px; background: #8fa7c4; }
+.jgbar.up { background: var(--good); } .jgbar.down { background: var(--bad); }
+.jgres { text-align: right; font-size: 14px; }
+.jgaxis { margin-top: 4px; }
+@media (max-width: 640px) { .jobar { margin-left: 0; width: 100%; justify-content: space-between; } .jgrow { grid-template-columns: 110px minmax(0, 1fr) 54px; gap: 8px; } .jgname .m { display: none; } }

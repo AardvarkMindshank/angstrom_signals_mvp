@@ -23,7 +23,7 @@ export function joinSpoken(before, said) {
   return a && !/\s$/.test(a) ? `${a} ${b}` : a + b;
 }
 
-export default function Mic({ value, onChange, disabled, max, onDone, size = 18 }) {
+export default function Mic({ value, onChange, disabled, max, onDone, size = 18, big }) {   // big: the Journal check-in's round gold button
   const [on, setOn] = useState(false);
   const [msg, setMsg] = useState("");
   const [live, setLive] = useState(false);   // the microphone is on (the browser's permission question answered)
@@ -66,8 +66,8 @@ export default function Mic({ value, onChange, disabled, max, onDone, size = 18 
   };
 
   return (
-    <span className="micwrap">
-      <button type="button" className={"ghost icon mic" + (on ? " on" : "")} disabled={disabled} onClick={on ? stop : start}
+    <span className={"micwrap" + (big ? " big" : "")}>
+      <button type="button" className={"ghost icon mic" + (on ? " on" : "") + (big ? " big" : "")} disabled={disabled} onClick={on ? stop : start}
         aria-pressed={on} aria-label={on ? T("Stop listening") : T("Speak instead of typing")} title={on ? T("Stop listening") : T("Speak instead of typing")}>
         <Icon n={on ? "square" : "mic"} size={size} tone={false} />
       </button>

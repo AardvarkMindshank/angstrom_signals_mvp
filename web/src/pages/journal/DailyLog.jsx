@@ -7,7 +7,7 @@ import { closes, connections } from "../../lib/api.js";
 import { watchlists, keyFor } from "../../lib/assets.js";
 import { price as fmtPrice, pct, tone } from "../../lib/format.js";
 import { journalDays, saveJournalDay, tradesByDay, readingsOn, todayIn, shiftDay, mondayOf, blankDay, PLAN_MAX } from "../../lib/journal.js";
-import { Video, Outlook, Passage } from "../snapshot/Snapshot.jsx";
+import { Video, Outlook, Passage, VideoPop, fresh, versioned, clock as mmss } from "../snapshot/Snapshot.jsx";
 import { Rich } from "../../components/Navigator.jsx";
 import { Logo, assetHref } from "../../components/Search.jsx";
 import { tickerOf, useLogos } from "../../components/Fold.jsx";
@@ -21,6 +21,7 @@ import { Face, MOODS, TAGS, NEXT_STATE, STATE_WORD, STATE_ICON, dayState, streak
 // plan point kept or not, a few tags, a note, by voice too). Beside it: this week at a glance and the check-in run.
 const loc = () => ({ "zh-CN": "zh-CN", "pt-BR": "pt-BR", th: "th-TH-u-ca-gregory" }[lang] || lang || "en");
 const dayLabel = (d) => new Intl.DateTimeFormat(loc(), { weekday: "short", day: "numeric", timeZone: "UTC" }).format(new Date(d + "T12:00:00Z"));
+const shortDay = (d) => new Intl.DateTimeFormat(loc(), { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(d + "T12:00:00Z"));
 const longDay = (d) => new Intl.DateTimeFormat(loc(), { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(d + "T12:00:00Z"));
 const clock = (iso, zone) => { try { return new Intl.DateTimeFormat(loc(), { hour: "2-digit", minute: "2-digit", timeZone: zone }).format(new Date(iso)); } catch (e) { return ""; } };
 const REGIME = () => ({ trending_up: [T("Trending up"), "up"], trending_down: [T("Trending down"), "down"], trending_mixed: [T("Trending, mixed"), "side"],
@@ -115,19 +116,19 @@ export default function DailyLog({ account, day: asked }) {
 
       <div className="jdaywrap">
         <div className="jmain">
-          <h2 className="jdayhead">{longDay(day)}{day === today && <span className="m"> · {T("Today")}</span>}</h2>
-
-          <section className="jsec">
-            <div className="jsechead"><h2>{T("Morning")}</h2><span className="m">{T("The day's video, Morning Outlook and Passage Plan, kept for two weeks.")}</span></div>
+          <section className="jmorning" aria-label={T("Morning")}>
+            <VideoTile day={day} />
+            <PlanBox row={row} day={day} onSaved={(r) => setDays((all) => ({ ...all, [day]: r }))} />
+          </section>
+          <details className="jlisten">
+            <summary><Icon n="headphones" size={16} /> {T("Morning Outlook and Passage Plan: listen or read")}<Icon n="chevron-down" size={14} /></summary>
             <div className="snaptop logtop">
               <Video account={account} day={day} key={"v" + day} />
               <Outlook day={day} />
               <Passage account={account} day={day} written={written ? <Rich text={written} /> : null} key={"p" + day} />
             </div>
             {["pro", "elite"].includes(account.plan) && <p className="sub" style={{ margin: 0 }}><Icon n="mic" size={16} /> {T("Listen in a podcast app:")} <a className="linkish" href="#settings/logbook">{T("get the feed links in ⚙️ Settings")} ›</a></p>}
-          </section>
-
-          <PlanBox row={row} day={day} onSaved={(r) => setDays((all) => ({ ...all, [day]: r }))} />
+          </details>
 
           {market && market.length > 0 && (
             <section className="jsec">
@@ -163,15 +164,15 @@ export default function DailyLog({ account, day: asked }) {
         </div>
 
         <aside className="jside">
-          <WeekRing week={week} days={days} today={today} />
-          <div className="jstreak"><Icon n="flame" size={20} tone={false} /><span>{T("{n} days checking in without a gap", { n: streak(days, today) })}</span></div>
+          <WeekRing week={week} days={days} today={today} run={streak(days, today)} />
         </aside>
       </div>
     </>
   );
 }
 
-// Your plan for the day: a few points, written (or said) in the morning, that the evening check-in ticks against.
+// The day's plan, as the mock-up's Passage Plan card: your points for the day (typed or said), which the evening
+// check-in ticks against. The day's date heads it.
 function PlanBox({ row, day, onSaved }) {
   const [text, setText] = useState("");
   const [msg, setMsg] = useState("");
@@ -184,28 +185,48 @@ function PlanBox({ row, day, onSaved }) {
   // The words stay in the box until they are saved, so nothing typed is lost if the save fails.
   const add = async (e) => { e.preventDefault(); const t = text.trim(); if (!t || plan.length >= PLAN_MAX) return; if (await save([...plan, { t, s: null }])) setText(""); };
   return (
-    <section className="jsec jplan">
-      <div className="jsechead"><h2><Icon n="target" size={18} /> {T("Your plan for the day")}</h2><span className="m">{T("A few points the evening check-in can tick against.")}</span></div>
+    <div className="jpp">
+      <span className="jpphead"><Icon n="sun" size={16} tone={false} />{T("Passage Plan · {day}", { day: shortDay(day) })}</span>
       {plan.length > 0 && (
-        <div className="jpoints">
+        <span className="jpoints">
           {plan.map((p, i) => (
-            <span key={i} className="jpoint">{p.t}
-              <button type="button" className="ghost icon" onClick={() => save(plan.filter((_, j) => j !== i))} aria-label={T("Remove this point")} title={T("Remove this point")}><Icon n="x" size={14} tone={false} /></button>
+            <span key={i} className="jpoint"><span className="jpdot"><Icon n="target" size={12} tone={false} /></span>{p.t}
+              <button type="button" className="ghost icon" onClick={() => save(plan.filter((_, j) => j !== i))} aria-label={T("Remove this point")} title={T("Remove this point")}><Icon n="x" size={13} tone={false} /></button>
             </span>
           ))}
-        </div>
+        </span>
       )}
       {plan.length < PLAN_MAX && (
         <form className="jadd" onSubmit={add}>
           <input type="text" value={text} maxLength={160} onChange={(e) => setText(e.target.value)} enterKeyHint="done"
             placeholder={plan.length ? T("Another point") : T("e.g. Buy SOL only near its 50-day average")} aria-label={T("Add a plan point")} />
           <Mic value={text} onChange={setText} max={160} />
-          <button type="submit" className="ghost" disabled={!text.trim()}><Icon n="plus" size={16} /> {T("Add")}</button>
+          <button type="submit" className="ghost" disabled={!text.trim()} aria-label={T("Add")} title={T("Add")}><Icon n="plus" size={16} /></button>
         </form>
       )}
-      {msg && <span className="m jmsg" role="status">{msg}</span>}
-      {!plan.length && <p className="sub" style={{ margin: 0 }}>{day ? T("No plan points for this day yet.") : ""}</p>}
-    </section>
+      <span className="jppfoot" role="status">{msg || T("Your plan, turned into points the check-in can tick against.")}</span>
+    </div>
+  );
+}
+
+// The day's video as the mock-up's tile: its picture, a play button and its length; it plays in a window over the page.
+function VideoTile({ day }) {
+  const [meta, setMeta] = useState(undefined);
+  const [play, setPlay] = useState(false);
+  useEffect(() => { fresh("video/videos.json").then((r) => (r.ok ? r.json() : {})).then(setMeta).catch(() => setMeta({})); }, []);
+  const m = meta && meta[day] && typeof meta[day] === "object" ? meta[day] : null;
+  const urls = m ? { land: versioned(`video/${day}_land.mp4`, m.made_at), port: versioned(`video/${day}_port.mp4`, m.made_at),
+    lp: versioned(`video/${day}_land.jpg`, m.made_at), pp: versioned(`video/${day}_port.jpg`, m.made_at) } : null;
+  return (
+    <>
+      <button type="button" className="jvid" disabled={!urls} onClick={() => setPlay(true)} style={urls ? { backgroundImage: `url("${urls.lp}")` } : undefined}
+        aria-label={urls ? T("Play the daily video") : T("No video this day")}>
+        {!urls && <svg width="220" height="124" viewBox="0 0 220 124" aria-hidden="true" className="jvidwave"><path d="M0 92 C40 80 60 100 100 70 S160 50 220 30 V124 H0Z" fill="rgba(198,148,32,.25)" /><path d="M0 92 C40 80 60 100 100 70 S160 50 220 30" fill="none" stroke="#c69420" strokeWidth="2" /></svg>}
+        {urls && <span className="jvidplay"><svg width="20" height="20" viewBox="0 0 24 24" fill="#061a32" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg></span>}
+        <span className="jvidlabel">{meta === undefined ? T("Loading…") : urls ? T("Daily video · {length}", { length: mmss(m.seconds) }) : T("No video this day")}</span>
+      </button>
+      {play && urls && <VideoPop urls={urls} onClose={() => setPlay(false)} />}
+    </>
   );
 }
 
@@ -305,16 +326,14 @@ function CheckIn({ row, setRow, day, future, onSaved }) {
               </button>
             ))}
           </div>
-          <div className="jnote">
-            <label>{T("Anything else about the day? Type it, or press the microphone and say it.")}
-              <textarea rows={2} maxLength={4000} value={row.note} onChange={(e) => set({ note: e.target.value })} />
+          <div className="jnoterow">
+            <Mic value={row.note} onChange={(v) => set({ note: v })} max={4000} size={26} big />
+            <label className="jnotebox">{T("Or say it: anything else about the day")}
+              <textarea rows={1} maxLength={4000} value={row.note} onChange={(e) => { set({ note: e.target.value }); e.target.style.height = "auto"; e.target.style.height = Math.min(e.target.scrollHeight, 220) + "px"; }} />
             </label>
-            <div className="jnotebar">
-              <Mic value={row.note} onChange={(v) => set({ note: v })} max={4000} size={20} />
-              {msg && <span className="m" role="status">{msg}</span>}
-              <button type="button" className="primary" disabled={busy} onClick={save}>{row.checked_in_at ? T("Save changes") : T("Save check-in")}</button>
-            </div>
+            <button type="button" className="primary jsave" disabled={busy} onClick={save}>{row.checked_in_at ? T("Save changes") : T("Save")}</button>
           </div>
+          {msg && <span className="m jmsg" role="status">{msg}</span>}
         </>
       )}
     </section>
@@ -322,7 +341,7 @@ function CheckIn({ row, setRow, day, future, onSaved }) {
 }
 
 // This week: days checked in, and how they went against their plan, as one ring.
-function WeekRing({ week, days, today }) {
+function WeekRing({ week, days, today, run }) {
   const n = { k: 0, p: 0, n: 0, c: 0, ahead: 0 };
   week.forEach((d) => { const s = dayState(days[d]); if (s) n[s] += 1; else if (d > today) n.ahead += 1; });
   const done = n.k + n.p + n.n + n.c;
@@ -348,6 +367,7 @@ function WeekRing({ week, days, today }) {
           {n.ahead > 0 && <span><i style={{ background: "rgba(255,255,255,.25)" }} />{T("To come {n}", { n: n.ahead })}</span>}
         </div>
       </div>
+      <div className="jringrun"><Icon n="flame" size={22} tone={false} /><span>{T("{n} days checking in without a gap", { n: run })}</span></div>
     </div>
   );
 }
