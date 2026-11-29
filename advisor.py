@@ -220,7 +220,7 @@ _NEW_HELP: list[str] = []
 # Soundings was). tests/test_advisor_guide.py checks every page here is one the app has.
 NEW_APP_PAGES = """Where things are in the app (the bar at the top, then each page's tabs), with the link that opens each:
 - Quick Snapshot [Quick Snapshot](#snapshot): the daily video, Morning Outlook, Passage Plan, Tides card, what changed, funnels, markets
-- Signals [Signals](#signals): the watchlist table (or a funnel's assets) with chosen readings and the filter box
+- Watchlists [Watchlists](#signals) (called Signals before 29 Nov 2026): the watchlist table (or a funnel's assets) with chosen readings and the filter box
 - An asset's page: open it from Signals or Search; tabs Chart, Readings, Sets & funnels, News, Derivatives (crypto) or Earnings (stocks), Conditions, Your activity, Community
 - Market sentiment: [crypto market](#mood/crypto) and [stock market](#mood/stock)
 - Tides [Tides](#tides): the macro layer: tide, currents, sea state, macro calendar

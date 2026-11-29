@@ -29,7 +29,7 @@ const Help = lazy(LOAD.Help = () => import("./pages/help/Help.jsx"));
 const Admin = lazy(LOAD.Admin = () => import("./pages/admin/Admin.jsx"));
 
 // The MarketNavi app. Every page has moved across from the classic (Streamlit) app, which is being retired.
-const PAGES = [["snapshot", () => T("Quick Snapshot"), "camera"], ["signals", () => T("Signals"), "activity"], ["tides", () => T("Tides"), "waves-horizontal"], ["lattice", () => T("Lattice"), "puzzle"], ["journal", () => T("Journal"), "book-open"]];
+const PAGES = [["snapshot", () => T("Quick Snapshot"), "camera"], ["signals", () => T("Watchlists"), "activity"], ["tides", () => T("Tides"), "waves-horizontal"], ["lattice", () => T("Lattice"), "puzzle"], ["journal", () => T("Journal"), "book-open"]];
 
 // The address after # picks the page: #journal/day, or #asset/<asset key>/<tab>.
 // The Logbook and the Trade Log moved into the Journal (29 Nov 2026): their old addresses (in alerts, emails, guides and
