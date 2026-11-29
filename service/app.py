@@ -16,6 +16,7 @@ because they need the Python engine or the AI keys. It runs the same code as the
     GET  /search?q=…                news, assets and the member's Logbook that mention a topic ("inflation", "ETF")
     GET  /ai                        the AIs the Navigator can use (for Settings)
     POST /navigator                 the AI Navigator: a question, the conversation so far, what is on screen
+    POST /navigator/stream          the same, the answer written as it comes (one JSON object per line)
 
 Every call needs the member's own sign-in (their Supabase access token): the service reads the database as that
 member, so the row rules decide what it can see, exactly as in the app. It holds no member data between calls
@@ -741,11 +742,11 @@ def daily_limit(db, uid: str) -> int:
         return 25
 
 
-@app.post("/navigator")
-def navigator(q: Question, who: Member = Depends(member)):
+def _navigator_setup(q: Question, who: Member):
+    """Everything an answer needs before the AI is asked: the daily limit, the person's AI, Sets, watchlist, the day's
+    Tides and what is on screen. Raises the HTTP error the page shows."""
     import advisor
     import ai_providers
-    import i18n
     import navigator as nav
     import navigator_tools
     import tides
@@ -776,29 +777,84 @@ def navigator(q: Question, who: Member = Depends(member)):
         extra = ""
     if q.on_screen.strip():
         extra = (extra + "\n\nOn the person's screen right now: " + q.on_screen.strip()).strip()
-    started = time.time()
 
     # Each answer's tokens go on this member's account (the admin Members list), as in the classic app.
-    def meter(provider_used, model_name, used):
+    def meter(provider_used, model_name, used_tokens):
         try:
-            who.db.rpc("log_ai_use", {"p_provider": provider_used, "p_model": model_name, "p_input": used.get("input", 0),
-                                      "p_output": used.get("output", 0), "p_cache_read": used.get("cache_read", 0),
-                                      "p_cache_write": used.get("cache_write", 0)}).execute()
+            who.db.rpc("log_ai_use", {"p_provider": provider_used, "p_model": model_name, "p_input": used_tokens.get("input", 0),
+                                      "p_output": used_tokens.get("output", 0), "p_cache_read": used_tokens.get("cache_read", 0),
+                                      "p_cache_write": used_tokens.get("cache_write", 0)}).execute()
         except Exception:
             pass
-    ai_providers.set_meter(meter)
-    with i18n.using(q.language if q.language in i18n.BY_CODE else "en"):
-        toolbox = navigator_tools.ToolBox(None, who.db, who.id, saved, watch)
-        system = advisor.system_parts(saved, who.id, q.start if q.start in advisor.START else "panel", extra,
-                                      market=nav.market_context(snap))
-        history = [{"role": t.role, "content": t.content} for t in q.history if t.role in ("user", "assistant")]
+    toolbox = navigator_tools.ToolBox(None, who.db, who.id, saved, watch)
+    language = q.language if q.language in __import__("i18n").BY_CODE else "en"
+    history = [{"role": t.role, "content": t.content} for t in q.history if t.role in ("user", "assistant")]
+
+    def answer(on_event=None) -> str:
+        import i18n
+
+        ai_providers.set_meter(meter)
         try:
-            answer = advisor.ask(history, q.question.strip(), system, provider=provider, tools=toolbox)
-        except Exception as exc:
-            print(f"navigator: failed after {time.time() - started:.1f}s ({type(exc).__name__})", flush=True)
-            raise HTTPException(502, "The Navigator couldn't answer just now. Please try again.")
+            with i18n.using(language):
+                system = advisor.system_parts(saved, who.id, q.start if q.start in advisor.START else "panel", extra,
+                                              market=nav.market_context(snap), app="new")
+                return advisor.ask(history, q.question.strip(), system, provider=provider, tools=toolbox, on_event=on_event)
         finally:
             ai_providers.set_meter(None)          # the worker thread serves other members next
-    _asked[(who.id, day)] = used + 1
+
+    return answer, toolbox, (who.id, day), used, limit
+
+
+@app.post("/navigator")
+def navigator(q: Question, who: Member = Depends(member)):
+    answer, toolbox, key, used, limit = _navigator_setup(q, who)
+    started = time.time()
+    try:
+        text = answer()
+    except Exception as exc:
+        print(f"navigator: failed after {time.time() - started:.1f}s ({type(exc).__name__})", flush=True)
+        raise HTTPException(502, "The Navigator couldn't answer just now. Please try again.")
+    _asked[key] = used + 1
     print(f"navigator: answered in {time.time() - started:.1f}s", flush=True)
-    return {"answer": answer, "notes": toolbox.notes, "used": used + 1, "limit": limit}
+    return {"answer": text, "notes": toolbox.notes, "used": used + 1, "limit": limit}
+
+
+@app.post("/navigator/stream")
+def navigator_stream(q: Question, who: Member = Depends(member)):
+    """The same answer, written as it comes (29 Nov 2026: the wait for a whole answer felt slow). One JSON object per
+    line: {"t": "text", "d": words}, {"t": "status", "d": …}, {"t": "reset"}, then {"t": "done", "answer", "notes",
+    "used", "limit"} or {"t": "error", "d": message}."""
+    import json as _json
+    import queue
+
+    from fastapi.responses import StreamingResponse
+
+    answer, toolbox, key, used, limit = _navigator_setup(q, who)
+    lines: queue.Queue = queue.Queue()
+    started = time.time()
+
+    def work():
+        try:
+            text = answer(lambda ev: lines.put(ev))
+            _asked[key] = used + 1
+            print(f"navigator: answered in {time.time() - started:.1f}s (streamed)", flush=True)
+            lines.put({"t": "done", "answer": text, "notes": toolbox.notes, "used": used + 1, "limit": limit})
+        except Exception as exc:
+            print(f"navigator: failed after {time.time() - started:.1f}s ({type(exc).__name__}, streamed)", flush=True)
+            lines.put({"t": "error", "d": "The Navigator couldn't answer just now. Please try again."})
+        lines.put(None)
+
+    threading.Thread(target=work, daemon=True).start()
+
+    def out():
+        first = True
+        while True:
+            ev = lines.get()
+            if ev is None:
+                return
+            if first and ev.get("t") == "text":
+                print(f"navigator: first words after {time.time() - started:.1f}s", flush=True)
+                first = False
+            yield _json.dumps(ev, ensure_ascii=False) + "\n"
+
+    return StreamingResponse(out(), media_type="application/x-ndjson", headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})

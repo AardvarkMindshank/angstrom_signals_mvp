@@ -88,3 +88,34 @@ def test_screenshots_go_with_the_question_once():
     kinds = [b["type"] for b in last["content"]]
     assert kinds == ["image", "image", "text"]                           # the non-image is dropped; at most 3 tried
     assert last["content"][0]["source"] == {"type": "base64", "media_type": "image/jpeg", "data": "AAAA"}
+
+
+def test_every_link_in_the_new_app_map_opens_a_real_page():
+    import re
+    from pathlib import Path
+
+    import advisor
+
+    root = Path(__file__).resolve().parent.parent / "web" / "src"
+    app = (root / "App.jsx").read_text(encoding="utf-8")
+    pages = set(re.findall(r'page === "([a-z]+)"', app))
+    sections = {
+        "lattice": set(re.findall(r'\["([a-z]+)", "[a-z-]+", \(\) => T\(', (root / "pages/lattice/Lattice.jsx").read_text())),
+        "settings": set(re.findall(r'\["([a-z]+)", T\("', (root / "pages/settings/Settings.jsx").read_text())),
+        "mood": {"crypto", "stock"}, "tradelog": {"manage"}, "help": {"start", "videos", "feedback"},
+    }
+    links = re.findall(r"\]\(#([a-z]+)(?:/([a-z]+))?\)", advisor.NEW_APP_PAGES)
+    assert len(links) > 20
+    for page, sub in links:
+        assert page in pages, page
+        if sub:
+            assert sub in sections[page], f"{page}/{sub}"
+
+
+def test_the_new_app_gets_its_own_help_and_map():
+    import advisor
+
+    shared, _ = advisor.system_parts([], "someone", "panel", app="new")
+    assert "#lattice/soundings" in shared and "Lattice" in shared
+    classic, _ = advisor.system_parts([], "someone", "panel")
+    assert "#lattice/soundings" not in classic

@@ -3380,5 +3380,11 @@
   "Didn't catch anything. Press the microphone and try again.": "Rien entendu. Appuie sur le micro et réessaie.",
   "Voice input isn't working just now. Please type instead.": "La saisie vocale ne fonctionne pas pour le moment. Tape plutôt ton texte.",
   "Listening… pause or press stop when you're done": "Écoute en cours… fais une pause ou appuie sur stop quand tu as fini",
-  "Allow the microphone when your browser asks.": "Autorise le micro quand ton navigateur le demande."
+  "Allow the microphone when your browser asks.": "Autorise le micro quand ton navigateur le demande.",
+  "Finding the asset…": "Recherche de l'actif…",
+  "Reading the asset's readings…": "Lecture des indicateurs de l'actif…",
+  "Checking what the Set says…": "Vérification de ce que dit le Set…",
+  "Reading the Soundings results…": "Lecture des résultats de Soundings…",
+  "Drafting a Set…": "Préparation d'un Set…",
+  "Looking things up…": "Recherche en cours…"
 }

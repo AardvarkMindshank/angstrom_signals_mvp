@@ -214,6 +214,46 @@ def _help_text() -> str:
     return _HELP[0]
 
 
+_NEW_HELP: list[str] = []
+
+# 🧭 The new app's pages and tabs, with the address that opens each (29 Nov 2026: the Navigator didn't know where
+# Soundings was). tests/test_advisor_guide.py checks every page here is one the app has.
+NEW_APP_PAGES = """Where things are in the app (the bar at the top, then each page's tabs), with the link that opens each:
+- Quick Snapshot [Quick Snapshot](#snapshot): the daily video, Morning Outlook, Passage Plan, Tides card, what changed, funnels, markets
+- Signals [Signals](#signals): the watchlist table (or a funnel's assets) with chosen readings and the filter box
+- An asset's page: open it from Signals or Search; tabs Chart, Readings, Sets & funnels, News, Derivatives (crypto) or Earnings (stocks), Conditions, Your activity, Community
+- Market sentiment: [crypto market](#mood/crypto) and [stock market](#mood/stock)
+- Tides [Tides](#tides): the macro layer: tide, currents, sea state, macro calendar
+- Lattice, the research workspace: [Signal Groups](#lattice/groups), [Signal Sets](#lattice/sets), [Prism Scan](#lattice/prism), [Funnels](#lattice/funnels), [Soundings](#lattice/soundings)
+- Logbook [Logbook](#logbook): each day's video, Outlook and Passage Plan, two weeks back
+- Trade Log [Trade Log](#tradelog): your own trades from connected platforms; tabs Performance, Edge, Risk & exits, Behaviour, Open now, Trades; [add or manage platforms](#tradelog/manage)
+- Alerts [Alerts](#alerts): the bell's list of alerts and notifications
+- Settings: [Account](#settings/account), [Display & language](#settings/display), [Markets & watchlists](#settings/markets), [Alerts & email](#settings/alerts), [Logbook & podcasts](#settings/logbook), [AI](#settings/ai), [Chat & communities](#settings/privacy), [Lattice](#settings/lattice)
+- Help [Help and guides](#help/start), [Training videos](#help/videos), [Feedback](#help/feedback)
+- Always at hand: Search (Ctrl K) in the top bar; the panel on the right with Social (comments and chat) and the ✨ AI Navigator
+When you say where something is, give its link exactly as above, written as a markdown link such as
+[Lattice › Soundings](#lattice/soundings): the person clicks it and the page opens."""
+
+
+def new_app_help_text() -> str:
+    """📖 The new app's Help and guides in English (web/scripts/help.py: the classic texts with the new app's own
+    paragraphs where the layout differs), and where everything is. The classic help when that can't be read."""
+    if not _NEW_HELP:
+        try:
+            import importlib.util
+            from pathlib import Path
+
+            spec = importlib.util.spec_from_file_location("web_help", Path(__file__).resolve().parent / "web" / "scripts" / "help.py")
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            parts = [f"## {tp['title']}\n" + "\n\n".join(tp["blocks"]) for tp in mod.topics("en", mod.classic_blocks())]
+            _NEW_HELP.append("\n\n".join(parts))
+        except Exception as exc:
+            print(f"AI Navigator: the new app's help couldn't be read ({type(exc).__name__}); using the classic help", flush=True)
+            return _help_text()
+    return _NEW_HELP[0]
+
+
 def _videos() -> list[str]:
     import training_videos as tv
 
@@ -242,11 +282,14 @@ ANY_QUESTION = ("Whichever button opened you, answer any question about the app,
 
 
 def system_parts(saved: list[dict], user_id: str, start: str = "lattice", extra: str = "",
-                 market: str = "") -> tuple[str, str]:
+                 market: str = "", app: str = "classic") -> tuple[str, str]:
     """(the part that is the same for everyone, so it can be cached; the part about this person). `market`: the
     day's Tides readings and calendar, the same for everyone (navigator.market_context). `extra`: more about this
-    person, such as their watchlist and funnels (navigator.portfolio_context)."""
-    shared = "\n".join([RULES, "Help and guides (the app's own help text):", _help_text(), "",
+    person, such as their watchlist and funnels (navigator.portfolio_context). `app`: "new" for the new app (its
+    help, pages and links), "classic" for the classic one."""
+    guide = [NEW_APP_PAGES, "", "Help and guides (the app's own help text):", new_app_help_text()] if app == "new" \
+        else ["Help and guides (the app's own help text):", _help_text()]
+    shared = "\n".join([RULES, *guide, "",
                         "🎬 Training videos:", *_videos(), "",
                         "Signals (name, readings and their ranges):", *_signals(), "", *_provided()]
                        + (["", market] if market else []))
@@ -287,11 +330,11 @@ def image_blocks(images: list[str] | None) -> list[dict]:
 
 
 def ask(history: list[dict], question: str, system, post=requests.post, images: list[str] | None = None,
-        max_tokens: int = MAX_TOKENS, provider: str = "claude", tools=None) -> str:
+        max_tokens: int = MAX_TOKENS, provider: str = "claude", tools=None, on_event=None) -> str:
     """The answer from the chosen AI; when another AI than Claude can't answer (no credit left, a key problem, busy),
     Claude answers instead, with a note saying so."""
     if provider == "claude":
-        return _ask(history, question, system, post, images, max_tokens, "claude", tools)
+        return _ask(history, question, system, post, images, max_tokens, "claude", tools, on_event)
     try:
         return _ask(history, question, system, post, images, max_tokens, provider)
     except Exception as exc:
@@ -300,16 +343,18 @@ def ask(history: list[dict], question: str, system, post=requests.post, images: 
         if not ai_providers.available("claude"):
             raise
         print(f"AI Navigator: {provider} failed, Claude answered instead: {str(exc)[:200]}", flush=True)
-        text = _ask(history, question, system, post, images, max_tokens, "claude", tools)
+        text = _ask(history, question, system, post, images, max_tokens, "claude", tools, on_event)
         return text + (f"\n\n*({ai_providers.label(provider)} couldn't answer just now, so Claude answered "
                        "instead.)*")
 
 
 def _ask(history: list[dict], question: str, system, post=requests.post, images: list[str] | None = None,
-         max_tokens: int = MAX_TOKENS, provider: str = "claude", tools=None) -> str:
+         max_tokens: int = MAX_TOKENS, provider: str = "claude", tools=None, on_event=None) -> str:
     """The Advisor's answer to `question` (with any pasted screenshots), given the conversation so far
     ([{role, content}]; earlier screenshots are not sent again). provider: which AI (ai_providers.py; the
-    person's choice in Settings), Claude by default."""
+    person's choice in Settings), Claude by default. on_event (29 Nov 2026): the answer as it is written, for the
+    new app to show word by word: {"t": "text", "d": words}, {"t": "status", "d": what it is looking up},
+    {"t": "reset"} (words written before a look-up are dropped: the answer starts again)."""
     import ai_providers
 
     key = api_key() if provider == "claude" else ai_providers.key(provider)
@@ -337,16 +382,18 @@ def _ask(history: list[dict], question: str, system, post=requests.post, images:
             body["tools"] = navigator_tools.TOOLS          # needed whenever earlier turns hold tool calls
             if last or not with_tools:
                 body["tool_choice"] = {"type": "none"}    # answer now, no more look-ups
+        if on_event is not None:
+            body["stream"] = True
         response = post(API_URL, timeout=120, headers={
             "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"},
-            data=json.dumps(body))
+            data=json.dumps(body), **({"stream": True} if on_event is not None else {}))
         if response.status_code != 200:
             try:
                 detail = response.json().get("error", {}).get("message", "")
             except ValueError:
                 detail = response.text[:200]
             raise RuntimeError(f"The AI service answered {response.status_code}: {detail[:200]}")
-        data = response.json()
+        data = _read_stream(response, on_event) if on_event is not None else response.json()
         ai_providers.meter("claude", MODEL, data)
         if with_tools and data.get("stop_reason") == "tool_use":
             return data, "tool_use"
@@ -362,6 +409,11 @@ def _ask(history: list[dict], question: str, system, post=requests.post, images:
                 break
             used_tools[0] = True
             blocks = got.get("content") or []
+            if on_event is not None:
+                on_event({"t": "reset"})
+                for b in blocks:
+                    if b.get("type") == "tool_use":
+                        on_event({"t": "status", "k": b.get("name"), "d": LOOKING.get(b.get("name"), "Looking things up")})
             results = [{"type": "tool_result", "tool_use_id": b["id"], "content": tools.run(b["name"], b.get("input"))}
                        for b in blocks if b.get("type") == "tool_use"]
             messages = messages + [{"role": "assistant", "content": blocks}, {"role": "user", "content": results}]
@@ -379,6 +431,51 @@ def _ask(history: list[dict], question: str, system, post=requests.post, images:
     if stop == "max_tokens":
         text += "\n\n*(This answer was long and was cut short. Ask the Navigator to finish it.)*"
     return text
+
+# What the Navigator is doing while it looks something up (shown under the question while the answer is written).
+LOOKING = {"find_asset": "Finding the asset", "asset_readings": "Reading the asset's readings",
+           "set_answer": "Checking what the Set says", "soundings_results": "Reading the Soundings results",
+           "draft_set": "Drafting a Set"}
+
+
+def _read_stream(response, on_event) -> dict:
+    """An answer streamed by the API (server-sent events), passed on word by word, and put back together in the
+    shape of an ordinary answer: content blocks (text and tool calls), stop_reason and usage."""
+    blocks, usage, stop = [], {}, None
+    for raw in response.iter_lines(decode_unicode=True):
+        if not raw or not raw.startswith("data:"):
+            continue
+        try:
+            ev = json.loads(raw[5:].strip())
+        except ValueError:
+            continue
+        kind = ev.get("type")
+        if kind == "message_start":
+            usage.update((ev.get("message") or {}).get("usage") or {})
+        elif kind == "content_block_start":
+            block = dict(ev.get("content_block") or {})
+            if block.get("type") == "tool_use":
+                block["_json"] = ""
+            blocks.append(block)
+        elif kind == "content_block_delta" and blocks:
+            delta, block = ev.get("delta") or {}, blocks[-1]
+            if delta.get("type") == "text_delta":
+                block["text"] = block.get("text", "") + delta.get("text", "")
+                on_event({"t": "text", "d": delta.get("text", "")})
+            elif delta.get("type") == "input_json_delta":
+                block["_json"] += delta.get("partial_json", "")
+        elif kind == "message_delta":
+            stop = (ev.get("delta") or {}).get("stop_reason") or stop
+            usage.update(ev.get("usage") or {})
+        elif kind == "error":
+            raise RuntimeError(f"The AI service stopped: {str((ev.get('error') or {}).get('message', ''))[:200]}")
+    for block in blocks:
+        if "_json" in block:
+            try:
+                block["input"] = json.loads(block.pop("_json") or "{}")
+            except ValueError:
+                block["input"] = {}
+    return {"content": blocks, "stop_reason": stop, "usage": usage}
 
 
 # ----------------------------------------------------------------------------------------------- the window

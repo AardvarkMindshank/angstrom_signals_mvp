@@ -3380,5 +3380,11 @@
   "Didn't catch anything. Press the microphone and try again.": "没有听到声音。请点按麦克风再试一次。",
   "Voice input isn't working just now. Please type instead.": "语音输入暂时无法使用，请改为打字。",
   "Listening… pause or press stop when you're done": "正在聆听… 说完后停顿一下或点按停止",
-  "Allow the microphone when your browser asks.": "浏览器询问时，请允许使用麦克风。"
+  "Allow the microphone when your browser asks.": "浏览器询问时，请允许使用麦克风。",
+  "Finding the asset…": "正在查找资产…",
+  "Reading the asset's readings…": "正在读取资产的读数…",
+  "Checking what the Set says…": "正在查看 Set 的结果…",
+  "Reading the Soundings results…": "正在读取 Soundings 结果…",
+  "Drafting a Set…": "正在起草 Set…",
+  "Looking things up…": "正在查询…"
 }

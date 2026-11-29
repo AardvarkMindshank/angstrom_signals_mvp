@@ -43,3 +43,38 @@ export const sonar = (rows) => call("/sonar", { method: "POST", body: { time: ro
 export const search = (q) => call(`/search?q=${encodeURIComponent(q)}`);
 export const ask = (question, history, language, onScreen) => call("/navigator", { method: "POST", timeout: 180000,
   body: { question, history, language, start: "panel", on_screen: onScreen || "" } });
+
+// ✨ The Navigator's answer written as it comes (29 Nov 2026): one JSON object per line from /navigator/stream.
+// onEvent gets {t: "text", d} (more words), {t: "status", d} (what it is looking up) and {t: "reset"} (start the words
+// again). Resolves with the finished answer ({answer, notes, used, limit}). When the stream can't be opened at all
+// (an older service, say), the ordinary answer is fetched instead.
+export async function askStream(question, history, language, onScreen, onEvent) {
+  const body = { question, history, language, start: "panel", on_screen: onScreen || "" };
+  const { data } = await supabase.auth.getSession();
+  const token = data && data.session ? data.session.access_token : "";
+  let r;
+  try {
+    r = await fetch(DATA_URL + "/navigator/stream", { method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  } catch (e) { return ask(question, history, language, onScreen); }
+  if (r.status === 404 || r.status === 405 || !r.body) return ask(question, history, language, onScreen);
+  if (!r.ok) { let d = ""; try { d = (await r.json()).detail; } catch (e) { /* not JSON */ } throw new ServiceError(r.status, d); }
+  const reader = r.body.getReader(), dec = new TextDecoder();
+  let buf = "", done = null;
+  for (;;) {
+    let chunk;
+    try { chunk = await reader.read(); } catch (e) { throw new ServiceError(0, "unreachable"); }
+    if (chunk.done) break;
+    buf += dec.decode(chunk.value, { stream: true });
+    let nl;
+    while ((nl = buf.indexOf("\n")) >= 0) {
+      const line = buf.slice(0, nl).trim(); buf = buf.slice(nl + 1);
+      if (!line) continue;
+      let ev; try { ev = JSON.parse(line); } catch (e) { continue; }
+      if (ev.t === "done") done = ev;
+      else if (ev.t === "error") throw new ServiceError(502, ev.d);
+      else onEvent(ev);
+    }
+  }
+  if (!done) throw new ServiceError(502, "cut off");
+  return done;
+}

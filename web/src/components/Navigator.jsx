@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import Icon, { Glyphs } from "./Icon.jsx";
 import { playVideo } from "./VideoPlayer.jsx";
 import { T, lang } from "../lib/i18n.js";
-import { ask } from "../lib/service.js";
+import { askStream } from "../lib/service.js";
 import Mic from "./Mic.jsx";
 
 // ✨ The AI Navigator. Ask about the app, a reading, an asset or an idea; it can look things up in MarketNavi
@@ -14,11 +14,17 @@ const keep = (c) => { try { sessionStorage.setItem(KEY, JSON.stringify(c.slice(-
 
 export function openNavigator(detail) { window.dispatchEvent(new CustomEvent("mn-navigator", { detail: detail || {} })); }
 
+// What the Navigator is looking up while it writes (advisor.LOOKING, by tool).
+const LOOKING = { find_asset: () => T("Finding the asset…"), asset_readings: () => T("Reading the asset's readings…"),
+  set_answer: () => T("Checking what the Set says…"), soundings_results: () => T("Reading the Soundings results…"),
+  draft_set: () => T("Drafting a Set…"), other: () => T("Looking things up…") };
+
 // The chat itself, shown in the side panel's Navigator tab. `ask` (from the panel) is a question to send now.
 export default function NavigatorChat({ onScreen, ask: incoming }) {
   const [chat, setChat] = useState(load);
   const [q, setQ] = useState("");
   const [busy, setBusy] = useState(false);
+  const [live, setLive] = useState({ text: "", status: "" });   // the answer as it is being written
   const [err, setErr] = useState("");
   const end = useRef(null), box = useRef(null);
 
@@ -28,9 +34,15 @@ export default function NavigatorChat({ onScreen, ask: incoming }) {
     setErr(""); setBusy(true);
     const before = chat;
     const next = [...chat, { role: "user", content: text }];
-    setChat(next); setQ("");
+    setChat(next); setQ(""); setLive({ text: "", status: "" });
+    let words = "";
+    const onEvent = (ev) => {
+      if (ev.t === "text") { words += ev.d || ""; setLive({ text: words, status: "" }); }
+      else if (ev.t === "reset") { words = ""; setLive({ text: "", status: "" }); }
+      else if (ev.t === "status") setLive({ text: words, status: (LOOKING[ev.k] || LOOKING.other)() });
+    };
     try {
-      const got = await ask(text, before.map(({ role, content }) => ({ role, content })), lang, [onScreen || "", extra || ""].filter(Boolean).join("\n"));
+      const got = await askStream(text, before.map(({ role, content }) => ({ role, content })), lang, [onScreen || "", extra || ""].filter(Boolean).join("\n"), onEvent);
       const done = [...next, { role: "assistant", content: got.answer, notes: got.notes || [] }];
       setChat(done); keep(done);
     } catch (e) {
@@ -39,11 +51,11 @@ export default function NavigatorChat({ onScreen, ask: incoming }) {
       setErr(e.status === 429 ? T("That's your Navigator questions for today. It's back tomorrow.") : e.status === 0
         ? T("The Navigator isn't reachable just now. Please try again in a minute.") : T("The Navigator couldn't answer just now. Please try again."));
     }
-    setBusy(false);
+    setBusy(false); setLive({ text: "", status: "" });
   };
 
   useEffect(() => { if (incoming && incoming.question) send(incoming.question, incoming.onScreen); else if (box.current) box.current.focus(); }, [incoming]);
-  useEffect(() => { if (end.current) end.current.scrollIntoView({ block: "end" }); }, [chat, busy]);
+  useEffect(() => { if (end.current) end.current.scrollIntoView({ block: "end" }); }, [chat, busy, live.text.length > 0]);
 
   return (
     <div className="navchat">
@@ -62,7 +74,9 @@ export default function NavigatorChat({ onScreen, ask: incoming }) {
             {(m.notes || []).map((n, j) => <div key={j} className="navnote">{n}</div>)}
           </div>
         ))}
-        {busy && <div className="navmsg assistant m">{T("Thinking…")}</div>}
+        {busy && (live.text
+          ? <div className="navmsg assistant"><Rich text={live.text} /></div>
+          : <div className="navmsg assistant m">{live.status || T("Thinking…")}</div>)}
         {err && <div className="note bad">{err}</div>}
         <div ref={end} />
       </div>

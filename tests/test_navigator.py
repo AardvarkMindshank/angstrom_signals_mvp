@@ -125,3 +125,33 @@ def test_an_answer_that_runs_out_of_room_is_continued(monkeypatch):
 def test_a_plan_cut_mid_sentence_is_written_again():
     assert nv.complete("**🔭 Things to watch**\n- Expectation: the tide holds for 5 closes.")
     assert not nv.complete("- **Expectation:** the tide changes to slack only if the score stays above")
+
+
+def test_a_streamed_answer_is_passed_on_word_by_word_and_put_back_together():
+    import json
+
+    import advisor
+
+    events = [
+        {"type": "message_start", "message": {"usage": {"input_tokens": 10, "cache_read_input_tokens": 900}}},
+        {"type": "content_block_start", "index": 0, "content_block": {"type": "text", "text": ""}},
+        {"type": "content_block_delta", "index": 0, "delta": {"type": "text_delta", "text": "Let me "}},
+        {"type": "content_block_delta", "index": 0, "delta": {"type": "text_delta", "text": "look."}},
+        {"type": "content_block_start", "index": 1, "content_block": {"type": "tool_use", "id": "t1", "name": "asset_readings", "input": {}}},
+        {"type": "content_block_delta", "index": 1, "delta": {"type": "input_json_delta", "partial_json": "{\"asset\": "}},
+        {"type": "content_block_delta", "index": 1, "delta": {"type": "input_json_delta", "partial_json": "\"BTC\"}"}},
+        {"type": "message_delta", "delta": {"stop_reason": "tool_use"}, "usage": {"output_tokens": 20}},
+    ]
+
+    class Resp:
+        def iter_lines(self, decode_unicode=True):
+            for e in events:
+                yield "event: x"
+                yield "data: " + json.dumps(e)
+
+    seen = []
+    data = advisor._read_stream(Resp(), seen.append)
+    assert [e["d"] for e in seen] == ["Let me ", "look."]
+    assert data["stop_reason"] == "tool_use" and data["usage"]["output_tokens"] == 20
+    assert data["content"][0]["text"] == "Let me look."
+    assert data["content"][1]["input"] == {"asset": "BTC"} and "_json" not in data["content"][1]
