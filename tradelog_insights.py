@@ -521,7 +521,13 @@ def _small_parts(supabase, user_id: str, conns: list[dict], inputs):
         opened = []
     series_rows = supabase.table("trade_series").select("connection_id,kind,data").eq("user_id", user_id).execute().data or []
     regimes = {}
-    for key in {o.get("asset_key") for o in opened if o.get("asset_key")}:
+    keys = {o.get("asset_key") for o in opened if o.get("asset_key")}
+    if inputs is not None and hasattr(inputs, "latest_many"):         # one request for all of them
+        try:
+            return opened, series_rows, {k: v or {} for k, v in inputs.latest_many(keys).items()}
+        except Exception:
+            pass
+    for key in keys:
         rec = inputs.record(key) if inputs else {}
         if rec:
             regimes[key] = rec[max(rec)] or {}

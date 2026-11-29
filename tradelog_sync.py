@@ -73,6 +73,21 @@ class Inputs:
             self._record[asset_key] = {str(r["day"])[:10]: r for r in rows}
         return self._record[asset_key]
 
+    def latest_many(self, asset_keys) -> dict:
+        """Each asset's most recent daily readings, for many assets in one request (the open positions' market state):
+        only the last two weeks are read, not every day ever recorded."""
+        keys = sorted({k for k in asset_keys if k})
+        if not keys:
+            return {}
+        since = (datetime.now(timezone.utc) - timedelta(days=14)).date().isoformat()
+        rows = (self.supabase.table("readings_daily").select("asset_key,day,trend,stretch,flow,regime,first_seen_at")
+                .in_("asset_key", keys).gte("day", since).execute().data or [])
+        out: dict = {}
+        for r in rows:
+            if r["asset_key"] not in out or str(r["day"]) > str(out[r["asset_key"]]["day"]):
+                out[r["asset_key"]] = r
+        return out
+
     def sentiment(self, subject_key: str, since: str):
         if subject_key not in self._sentiment:
             rows = (self.supabase.table("sentiment_history").select("recorded_at,score")
