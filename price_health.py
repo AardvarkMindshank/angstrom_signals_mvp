@@ -1,0 +1,182 @@
+"""Daily price health check (29 Nov 2026): every stored price history, checked, mended where it can be, and reported.
+
+For each asset in asset_market (the prices every page and alert reads):
+- crypto: every calendar day present over the last 30 days, and the last finished day (yesterday, UTC) there;
+- stocks: every New York trading day present over the last 30 days (weekends and exchange holidays don't count), and
+  the last finished session there;
+- the stored readings dated on the last finished day of those prices;
+- prices saved within the last day.
+A history that fails is fetched again (shared_refresh.fetch_bars: Binance first for crypto, missing days filled) and
+saved with fresh readings, then checked again. What still fails is listed in Admin › System (price_health_runs).
+Only the last 40 bars of each asset are read (sql/2026-12-21_price_health.sql), to keep the database's traffic small.
+
+    python price_health.py            # check, mend and save the report (needs SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY)
+    python price_health.py --dry      # check only, print counts
+"""
+
+from __future__ import annotations
+
+import os
+import sys
+from datetime import date, datetime, time, timedelta, timezone
+
+WINDOW_DAYS = 30
+STALE_HOURS = 26
+
+
+# ---- the New York exchange calendar (NYSE full-day holidays) ------------------------------------------------------
+
+def _nth_weekday(year: int, month: int, weekday: int, n: int) -> date:
+    d = date(year, month, 1)
+    d += timedelta(days=(weekday - d.weekday()) % 7)
+    return d + timedelta(weeks=n - 1)
+
+
+def _last_weekday(year: int, month: int, weekday: int) -> date:
+    d = date(year, month + 1, 1) - timedelta(days=1) if month < 12 else date(year, 12, 31)
+    return d - timedelta(days=(d.weekday() - weekday) % 7)
+
+
+def _easter(year: int) -> date:
+    a, b, c = year % 19, year // 100, year % 100
+    d, e = b // 4, b % 4
+    f = (b + 8) // 25
+    g = (b - f + 1) // 3
+    h = (19 * a + b - d - g + 15) % 30
+    i, k = c // 4, c % 4
+    l = (32 + 2 * e + 2 * i - h - k) % 7
+    m = (a + 11 * h + 22 * l) // 451
+    month = (h + l - 7 * m + 114) // 31
+    return date(year, month, (h + l - 7 * m + 114) % 31 + 1)
+
+
+def _observed(d: date) -> date:
+    return d - timedelta(days=1) if d.weekday() == 5 else d + timedelta(days=1) if d.weekday() == 6 else d
+
+
+def nyse_holidays(year: int) -> set[date]:
+    out = {
+        _nth_weekday(year, 1, 0, 3),            # Martin Luther King Jr. Day
+        _nth_weekday(year, 2, 0, 3),            # Presidents' Day
+        _easter(year) - timedelta(days=2),      # Good Friday
+        _last_weekday(year, 5, 0),              # Memorial Day
+        _nth_weekday(year, 9, 0, 1),            # Labor Day
+        _nth_weekday(year, 11, 3, 4),           # Thanksgiving
+        _observed(date(year, 7, 4)),
+        _observed(date(year, 12, 25)),
+    }
+    if year >= 2022:
+        out.add(_observed(date(year, 6, 19)))   # Juneteenth
+    ny = date(year, 1, 1)
+    if ny.weekday() != 5:                       # a Saturday New Year's Day is not made up on the Friday before
+        out.add(_observed(ny))
+    return out
+
+
+def trading_day(d: date) -> bool:
+    return d.weekday() < 5 and d not in nyse_holidays(d.year)
+
+
+def last_finished(kind: str, now: datetime) -> date:
+    """The last daily bar that has finished: yesterday (UTC) for crypto; the last NY session closed by 16:30 for stocks."""
+    if kind == "Crypto":
+        return now.astimezone(timezone.utc).date() - timedelta(days=1)
+    from zoneinfo import ZoneInfo
+
+    ny = now.astimezone(ZoneInfo("America/New_York"))
+    d = ny.date() if ny.time() >= time(16, 30) else ny.date() - timedelta(days=1)
+    while not trading_day(d):
+        d -= timedelta(days=1)
+    return d
+
+
+def expected_days(kind: str, last: date, window: int = WINDOW_DAYS) -> list[date]:
+    days = [last - timedelta(days=i) for i in range(window)]
+    return sorted(d for d in days if kind == "Crypto" or trading_day(d))
+
+
+def check(row: dict, now: datetime) -> list[str]:
+    """What is wrong with one asset's stored prices: [] when healthy. Pure: the row is what the database returned."""
+    kind = row.get("kind") or ("Crypto" if str(row.get("asset_key", "")).startswith("Crypto|") else "Stock")
+    days = set()
+    for d in row.get("days") or []:
+        try:
+            days.add(date.fromisoformat(str(d)[:10]))
+        except ValueError:
+            continue
+    if not days:
+        return ["no prices stored"]
+    last = last_finished(kind, now)
+    problems = []
+    first_held = min(days)
+    missing = [d for d in expected_days(kind, last) if d >= first_held and d not in days]
+    if last not in days and last not in missing and last >= first_held:
+        missing.append(last)
+    if missing:
+        problems.append("missing " + ", ".join(sorted(d.isoformat() for d in missing)[:6])
+                        + (f" and {len(missing) - 6} more" if len(missing) > 6 else ""))
+    as_of = str(row.get("as_of") or "")[:10]
+    if as_of and as_of < last.isoformat() and last in days:
+        problems.append(f"readings dated {as_of}, prices reach {last.isoformat()}")
+    try:
+        saved = datetime.fromisoformat(str(row.get("prices_updated_at")).replace("Z", "+00:00"))
+        if now - saved > timedelta(hours=STALE_HOURS):
+            problems.append(f"prices last saved {saved:%Y-%m-%d %H:%M} UTC")
+    except (TypeError, ValueError):
+        problems.append("no save time")
+    return problems
+
+
+def _rows(supabase) -> list[dict]:
+    return supabase.rpc("price_health_rows", {"p_bars": 40}).execute().data or []
+
+
+def mend(supabase, row: dict) -> bool:
+    """Fetch the asset's prices again and save them with fresh readings. True when saved."""
+    import shared_refresh as sr
+    from market_store import save_price_frame
+
+    kind, aid = row["kind"], row["asset_id"]
+    try:
+        frame, err = sr.fetch_bars(kind, aid, sr.PRICE_HISTORY_CAP)
+        if err or frame is None or len(frame) < 15:
+            return False
+        return bool(save_price_frame(supabase, kind, aid, frame, with_readings=True))
+    except Exception:
+        return False
+
+
+def run(supabase, now: datetime | None = None, dry: bool = False) -> dict:
+    now = now or datetime.now(timezone.utc)
+    rows = [r for r in _rows(supabase) if r.get("kind") in ("Crypto", "Stock")]
+    bad = {r["asset_key"]: check(r, now) for r in rows}
+    bad = {k: v for k, v in bad.items() if v}
+    fixed = 0
+    if not dry and bad:
+        for r in rows:
+            if r["asset_key"] in bad and mend(supabase, r):
+                fixed += 1
+        again = {r["asset_key"]: r for r in _rows(supabase)}
+        bad = {k: check(again.get(k, {}), now) for k in bad}
+        bad = {k: v for k, v in bad.items() if v}
+    report = {"checked": len(rows), "mended": fixed, "problems": [{"asset_key": k, "issues": v} for k, v in sorted(bad.items())]}
+    if not dry:
+        try:
+            supabase.table("price_health_runs").insert({**report, "problems": report["problems"]}).execute()
+        except Exception as exc:
+            print(f"Price health report not saved: {type(exc).__name__}")
+    return report
+
+
+def main() -> None:
+    from supabase import create_client
+
+    supabase = create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SERVICE_ROLE_KEY"])
+    r = run(supabase, dry="--dry" in sys.argv)
+    print(f"Price health: {r['checked']} assets checked, {r['mended']} fetched again, {len(r['problems'])} still with problems")
+    for p in r["problems"][:40]:                  # market assets only (no member data)
+        print(f"  {p['asset_key']}: {'; '.join(p['issues'])}")
+
+
+if __name__ == "__main__":
+    main()

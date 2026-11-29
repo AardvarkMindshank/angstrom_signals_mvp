@@ -485,6 +485,31 @@ const USES = [["sentiment", "News sentiment scores", "Scores the headlines for e
   ["briefing", "Spoken briefing scripts", "Writes the shared Morning Outlook, and the Passage Plans the background worker writes for the spoken plan when the member hasn't written one yet. Runs on the background worker, which has the Claude, Grok, ChatGPT and Gemini keys."]];
 const ago = (s) => (s == null ? "never" : s < 90 ? "just now" : s < 5400 ? `${Math.round(s / 60)} min ago` : s < 129600 ? `${Math.round(s / 3600)} h ago` : `${Math.round(s / 86400)} days ago`);
 
+// The daily price health check (price_health.py): the last run, and any price history still with a problem.
+function PriceHealth() {
+  const [run, setRun] = useState(undefined);
+  useEffect(() => {
+    supabase.from("price_health_runs").select("at,checked,mended,problems").order("at", { ascending: false }).limit(1)
+      .then(({ data, error }) => setRun(error ? null : (data && data[0]) || false)).catch(() => setRun(null));
+  }, []);
+  return (
+    <section className="admsec">
+      <h3>Price health</h3>
+      {run === undefined ? <p className="sub">Loading…</p> : run === null ? <p className="sub">Not set up yet: run sql/2026-12-21_price_health.sql in the Supabase SQL editor.</p>
+        : run === false ? <p className="sub">The first daily check runs after 02:20 UTC (or start "price-health" by hand in GitHub Actions).</p> : (
+          <>
+            <p className={"note " + (run.problems.length ? "bad" : "good")}>Checked {run.checked} price histories {ago((Date.now() - new Date(run.at)) / 1000)}: {run.mended} fetched again; {run.problems.length ? `${run.problems.length} still with a problem.` : "all healthy."}</p>
+            {run.problems.length > 0 && <SortTable list={run.problems} first="asset" desc={false} rowKey={(r) => r.asset_key} cols={[
+              ["asset", "Asset", (r) => r.asset_key],
+              ["issues", "What is wrong", (r) => r.issues.join("; ")],
+            ]} />}
+            <p className="sub">Every day: crypto must have every calendar day, stocks every New York trading day (weekends and holidays excluded), over the last 30 days; readings must be dated on the last finished day; prices saved within a day. Problems are fetched again (Binance first for crypto) before anything is listed here.</p>
+          </>
+        )}
+    </section>
+  );
+}
+
 function System() {
   const [ai, setAi] = useState(null);
   const [st, setSt] = useState(undefined);
@@ -520,6 +545,7 @@ function System() {
           <tbody>{PROVIDERS.map(([k, n, env, menv, at]) => <tr key={k}><td>{n}</td><td><code>{env}</code></td><td><code>{menv}</code></td><td><a href={at} target="_blank" rel="noopener noreferrer">{at.replace("https://", "")} <Icon n="external-link" size={13} /></a></td></tr>)}</tbody>
         </table></div>
       </section>
+      <PriceHealth />
       <section className="admsec">
         <h3>Market overview strip</h3>
         {st === undefined ? <p className="sub">Loading…</p> : !o ? <p className="sub">The status could not be read just now.</p> : (

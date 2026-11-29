@@ -45,6 +45,7 @@ jobs:
           h=$((10#$(date -u +%H))); m=$((10#$(date -u +%M))); d=$(date -u +%u)
           if [ "$m" -ge 8 ] && [ "$m" -le 14 ]; then start_if_quiet funnel.yml 40; fi
           if [ "$h" -eq 1 ] && [ "$m" -ge 15 ]; then start_if_quiet crypto-universe.yml 600; fi
+          if [ "$h" -eq 2 ] && [ "$m" -ge 20 ]; then start_if_quiet price-health.yml 600; fi
           if [ "$d" -le 5 ] && [ "$h" -eq 22 ] && [ "$m" -ge 40 ]; then start_if_quiet equity-universe.yml 600; fi
       - name: Checkout repository
         uses: actions/checkout@v7
