@@ -12,7 +12,7 @@ const PARTS = () => ({
   stretch: [["rsi", T("RSI (14)"), T("How strong recent rises have been against recent falls.")],
     ["stochastic", T("Stochastic (14, 3)"), T("Where the price sits within its range of the last 14 days.")],
     ["bollinger", T("Bollinger position (20, 2)"), T("How far the price is from its 20-day average, against its usual swings.")],
-    ["momentum", T("7-day move"), T("How much the price has moved over the last week.")],
+    ["momentum", T("7-day move (vs its usual swing)"), T("The last 7 days' move, scored against how much this asset usually moves in a week.")],
     ["macd_acceleration", T("MACD histogram"), T("Whether the trend is speeding up or slowing down.")]],
   flow: [["obv", T("On-balance volume"), T("Whether more volume has traded on up days or on down days.")],
     ["heavy_volume", T("Heavy-volume candle"), T("Whether the latest unusually busy day closed up or down.")]],
@@ -35,9 +35,17 @@ export default function Readings({ f, hist }) {
   const n = (v, d = 0) => (v == null ? "—" : Number(v).toFixed(d));
   // Colours carry one meaning each: green or red for direction (above or below, up or down), amber for unusual
   // (stretched, wild, very busy or very quiet), plain when normal. None of them is a buy or sell signal.
+  // A trending market whose averages haven't lined up yet (regime.mixed_detail): it says which way it leans and what
+  // is still missing, while the measure itself stays "not confirmed" until the 50- and 200-day averages cross.
+  const v50r = r.vs_sma_50_pct, v200r = r.vs_sma_200_pct;
+  const detail = reg !== "trending_mixed" ? "" : ((ctx.regime || {}).detail
+    || (v50r != null && v200r != null ? (v50r < 0 && v200r < 0 && v50r <= v200r ? "down_unconfirmed" : v50r > 0 && v200r > 0 && v50r >= v200r ? "up_unconfirmed" : "between") : "between"));
+  const regName = detail === "down_unconfirmed" ? T("Trending down, not yet confirmed") : detail === "up_unconfirmed" ? T("Trending up, not yet confirmed") : (REGIME()[reg] || reg);
   const regTone = { trending_up: "good", trending_down: "bad", ranging: "warn", transitional: "warn", trending_mixed: "warn" }[reg] || "";
-  const regPlain = { trending_up: T("A clear trend upwards."), trending_down: T("A clear trend downwards."), ranging: T("No clear direction: the price is moving sideways."),
-    transitional: T("Changing between a trend and a range."), trending_mixed: T("Trending, but the signs disagree on the direction."), trending: T("A clear trend.") }[reg] || "";
+  const regPlain = detail === "down_unconfirmed" ? T("The price is below both averages, but the 50-day average is still above the 200-day.")
+    : detail === "up_unconfirmed" ? T("The price is above both averages, but the 50-day average is still below the 200-day.")
+    : ({ trending_up: T("A clear trend upwards."), trending_down: T("A clear trend downwards."), ranging: T("No clear direction: the price is moving sideways."),
+      transitional: T("Changing between a trend and a range."), trending_mixed: T("A strong trend, with the price between its 50- and 200-day averages."), trending: T("A clear trend.") }[reg] || "");
   const rsi = r.rsi, adx = r.adx, v50 = r.vs_sma_50_pct, v200 = r.vs_sma_200_pct, atrP = r.atr_pct_percentile, vol = r.volume_ratio;
   const rsiPlain = rsi == null ? "" : rsi >= 70 ? T("Strong recent rises: stretched up.") : rsi <= 30 ? T("Strong recent falls: stretched down.")
     : rsi >= 55 ? T("Rises have had the edge lately.") : rsi <= 45 ? T("Falls have had the edge lately.") : T("Rises and falls about even.");
@@ -50,9 +58,23 @@ export default function Readings({ f, hist }) {
   const atrPlain = atrP == null ? T("How far the price typically swings in a day.") : atrP >= 80 ? T("Unusually wild for this asset: wider swings need wider stops.")
     : atrP <= 20 ? T("Unusually calm for this asset.") : T("A typical daily swing for this asset.");
   const volPlain = vol == null ? "" : vol >= 1.5 ? T("Much busier than usual.") : vol <= 0.6 ? T("Much quieter than usual.") : vol < 0.9 ? T("A little quieter than usual.") : vol > 1.15 ? T("A little busier than usual.") : T("About normal trading.");
+  // Each part's real figure beside its score, so a score is never mistaken for a percentage (shown on phones too).
+  const pc = (x, d = 1) => (x == null ? null : (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(Number(x)).toFixed(d) + "%");
+  const figure = (id) => {
+    if (id === "moving_averages") return v50r == null ? "" : T("Price {a} vs the 50-day, {b} vs the 200-day", { a: pc(v50r, 0), b: v200r == null ? "—" : pc(v200r, 0) });
+    if (id === "ichimoku") return ({ above: T("Price above the cloud"), below: T("Price below the cloud"), inside: T("Price inside the cloud") })[r.cloud] || "";
+    if (id === "macd") return r.macd == null ? "" : T("MACD line {v}", { v: Number(r.macd).toPrecision(3) });
+    if (id === "rsi") return r.rsi == null ? "" : T("RSI {v}", { v: Math.round(r.rsi) });
+    if (id === "stochastic") return r.stoch_k == null ? "" : T("%K {v}", { v: Math.round(r.stoch_k) });
+    if (id === "bollinger") return r.bb_position == null ? "" : T("{p}% of the way from the lower to the upper band", { p: Math.round(r.bb_position * 100) });
+    if (id === "momentum") return r.change_7d == null ? "" : r.atr_pct ? T("{m} in 7 days; it usually moves about {u} in a week", { m: pc(r.change_7d), u: Number(r.atr_pct * Math.sqrt(7)).toFixed(0) + "%" }) : T("{m} in 7 days", { m: pc(r.change_7d) });
+    if (id === "macd_acceleration") return r.macd_histogram == null ? "" : T("Histogram {v}", { v: Number(r.macd_histogram).toPrecision(3) });
+    if (id === "obv" || id === "heavy_volume") return r.volume_ratio == null ? "" : T("Volume ×{v} of usual", { v: Number(r.volume_ratio).toFixed(2) });
+    return "";
+  };
   const facts = [
     [T("RSI (14)"), n(rsi), r.rsi_percentile != null ? T("lower than {p}% of the last year", { p: Math.round(100 - r.rsi_percentile) }) : "", rsiPlain, rsi != null && (rsi >= 70 || rsi <= 30) ? "warn" : ""],
-    [T("ADX, trend strength"), n(adx), ({ Strong: T("Strong"), Weak: T("Weak"), Moderate: T("Moderate") })[(ctx.trend_strength || {}).label] || "", adxPlain, ""],
+    [T("ADX, trend strength"), n(adx), ({ Strong: T("Strong"), Weak: T("Weak"), Moderate: T("Moderate"), Developing: T("Developing") })[(ctx.trend_strength || {}).label] || "", adxPlain, ""],
     [T("Price vs 50-day average"), v50 == null ? "—" : signed(v50) + "%", "", v50Plain, tone(v50)],
     [T("Price vs 200-day average"), v200 == null ? "—" : signed(v200) + "%", "", v200Plain, tone(v200)],
     [T("Volatility (ATR)"), r.atr_pct == null ? "—" : n(r.atr_pct, 1) + "%", atrP != null ? T("higher than {p}% of the last year", { p: Math.round(atrP) }) : "", atrPlain, atrP != null && (atrP >= 80 || atrP <= 20) ? "warn" : ""],
@@ -63,7 +85,7 @@ export default function Readings({ f, hist }) {
       <section className="card">
         <h2>{T("Where the readings stand")}</h2>
         <p className="sub">{T("From the last finished daily candle ({day}). Each runs from −100 to +100; the line shows the last four months.", { day: dayMonth(sig.as_of) })}</p>
-        {reg && <div className={"rstate " + regTone}><span className="m">{T("Market state")}</span> <b>{REGIME()[reg] || reg}</b>{regPlain && <span className="m"> · {regPlain}</span>}</div>}
+        {reg && <div className={"rstate " + regTone}><span className="m">{T("Market state")}</span> <b>{regName}</b>{regPlain && <span className="m"> · {regPlain}</span>}</div>}
         <div className="rgrid">
           {rows.map(([k, name]) => {
             const c = cl[k] || {};
@@ -91,9 +113,10 @@ export default function Readings({ f, hist }) {
               {parts.map(([id, name, tip]) => {
                 const v = comps[id] && comps[id].percent;
                 const has = v != null && isFinite(v);
+                const fig = figure(id);
                 return (
                   <div key={id} className="part">
-                    <span title={tip}>{name}</span>
+                    <span title={tip}>{name}{fig && <span className="pfig">{fig}</span>}</span>
                     <span className="ptrack"><span className="pzero" />{has && <span className={"pfill " + tone(v)} style={{ left: v >= 0 ? "50%" : `${50 + v / 2}%`, width: `${Math.abs(v) / 2}%` }} />}</span>
                     {has ? <b className={tone(v)}>{signed(v)}</b> : <span className="m">{T("no data")}</span>}
                   </div>

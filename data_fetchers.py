@@ -316,6 +316,22 @@ def _coingecko_ohlc(coin_id: str, days: int) -> pd.DataFrame:
     return _ohlcv(df)
 
 
+def _fill_recent(df: pd.DataFrame, recent: pd.DataFrame | None) -> pd.DataFrame:
+    """Yahoo's longer history with Binance's candles from Binance's first day on, when Yahoo has lost a recent day."""
+    if recent is None or recent.empty or df.empty:
+        return df
+    if getattr(df.index, "tz", None) is not None:
+        df = df.copy()
+        df.index = pd.DatetimeIndex(df.index).tz_convert(None)
+    days = pd.DatetimeIndex(df.index).normalize()
+    tail = days[days >= days[-1] - pd.Timedelta(days=7)]
+    if len(tail) >= len(pd.date_range(tail[0], tail[-1], freq="D")):
+        return df                                                   # no day missing
+    first = pd.Timestamp(recent.index[0])
+    older = df[pd.DatetimeIndex(df.index) < first]
+    return pd.concat([older, recent])
+
+
 def fetch_crypto_data(coin_id: str, days: int = 200) -> tuple[pd.DataFrame, str | None]:
     entered = (coin_id or "").strip()
     coin_id = resolve_crypto_id(entered)
@@ -334,17 +350,11 @@ def fetch_crypto_data(coin_id: str, days: int = 200) -> tuple[pd.DataFrame, str 
         except Exception as exc:
             yahoo_error = str(exc)
 
-    if ticker:
-        try:
-            df = _history_from_yahoo(ticker, period)
-            if len(df) >= 15:
-                return df, None
-            yahoo_error = f"Yahoo returned too little history for {ticker}."
-        except Exception as exc:
-            yahoo_error = str(exc)
-
-    # No usable Yahoo history (a delisted ticker such as STX-USD): Binance spot's daily candles, finished days only,
-    # before CoinGecko, whose free tier is often busy (28 Nov 2026: Stacks failed every 5-minute run).
+    # Binance's own daily candles first (29 Nov 2026): exact UTC days, as the app says ("Prices from Binance"). Yahoo's
+    # crypto days can lose a day for some hours after midnight UTC (28 Nov 2026: Bitcoin's bars went 27, 29, so the
+    # readings stood on 27 Nov all day). Yahoo is used when Binance doesn't list the coin or has too short a history,
+    # and then any missing recent days are filled from Binance.
+    recent = None
     try:
         import binance_data as bn
 
@@ -352,11 +362,23 @@ def fetch_crypto_data(coin_id: str, days: int = 200) -> tuple[pd.DataFrame, str 
         if pair:
             raw = bn.klines(pair, "1D", pd.Timestamp.now(tz="UTC") - pd.Timedelta(days=int(days) + 2))
             if raw is not None and len(raw) >= 16:
-                raw = raw.iloc[:-1]                                  # today's candle is still forming
                 raw.index = raw.index.tz_convert(None)
-                return _ohlcv(raw), None
+                recent = _ohlcv(raw)
+                if len(recent) >= min(int(days) - 5, 500):
+                    return recent, None
     except Exception as exc:
-        yahoo_error = yahoo_error or str(exc)
+        yahoo_error = str(exc)
+
+    if ticker:
+        try:
+            df = _history_from_yahoo(ticker, period)
+            if len(df) >= 15:
+                return _fill_recent(df, recent), None
+            yahoo_error = f"Yahoo returned too little history for {ticker}."
+        except Exception as exc:
+            yahoo_error = str(exc)
+    if recent is not None and len(recent) >= 15:
+        return recent, None
 
     try:
         df = _coingecko_ohlc(coin_id, days)
