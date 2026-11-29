@@ -30,3 +30,30 @@ def test_stored_prices_waiting_to_be_read_come_in_one_request(monkeypatch):
         frames.later("Crypto", f"c{i}", f"Crypto|c{i}")
     assert frames.get(("Crypto", "c0")) is not None and frames.get(("Crypto", "c3")) is not None
     assert len(calls) == 1 and len(calls[0]) == 5
+
+
+def test_prices_are_saved_a_few_per_request_and_never_mix_rows_without_readings(monkeypatch):
+    import market_store as ms
+    import stored_readings
+
+    sent = []
+
+    class T:
+        def upsert(self, rows, **k):
+            sent.append(rows if isinstance(rows, list) else [rows])
+            return self
+
+        def execute(self):
+            return self
+
+    class Db:
+        def table(self, name):
+            return T()
+
+    monkeypatch.setattr(stored_readings, "remember_daily", lambda *a: None)
+    rows = [{"asset_key": f"Crypto|c{i}", "prices": [], "readings": {"x": 1}} for i in range(14)]
+    rows.append({"asset_key": "Crypto|bare", "prices": []})          # no readings worked out
+    assert ms.save_price_payloads(Db(), rows) == 15
+    assert len(sent) == 3                                            # 12 + 2 with readings, 1 without
+    for part in sent:
+        assert len({tuple(sorted(r)) for r in part}) == 1

@@ -1069,6 +1069,63 @@ def technical_refresh_due(stored_at: float | None) -> bool:
     return datetime.now(timezone.utc).timestamp() - stored_at >= TECHNICAL_REFRESH_SECONDS
 
 
+def price_payload(kind: str, asset_id: str, frame) -> dict | None:
+    """The row save_price_frame writes, with the readings worked out from these very bars: for saving several assets
+    in one request (save_price_payloads). None when there is nothing to save."""
+    records = records_from_frame(frame)
+    if len(records) < 15:
+        return None
+    identity = _canonical_id(kind, asset_id)
+    if not identity:
+        return None
+    now = datetime.now(timezone.utc).isoformat()
+    payload = {"asset_key": asset_market_key(kind, identity), "kind": kind, "asset_id": identity,
+               "closes": recent_closes([item["c"] for item in records]), "closes_updated_at": now,
+               "prices": records, "prices_updated_at": now}
+    try:
+        import signals_v2
+        import stored_readings
+
+        readings = stored_readings.build(frame_from_records(records).tail(max(15, signals_v2.SCORING_BARS)), kind)
+        if readings:
+            payload["readings"] = readings
+    except Exception as exc:
+        print(f"Readings not worked out for {identity}: {str(exc)[:160]}")
+    return payload
+
+
+def save_price_payloads(supabase, payloads: list[dict], chunk: int = 12) -> int:
+    """Several assets' prices and readings saved in a few requests rather than one each (29 Nov 2026: one write per
+    asset every 5 minutes, about 10,000 lines a day in the database's logs). A chunk the database turns down is saved
+    asset by asset instead. Returns how many were saved."""
+    import stored_readings
+
+    saved = 0
+    # Rows saved together must carry the same columns (the database takes the columns from the request as a whole;
+    # a row without readings must never blank another's), so they are grouped by the columns they hold.
+    groups: dict = {}
+    for row in payloads:
+        groups.setdefault(tuple(sorted(row)), []).append(row)
+    parts = [rows[i:i + chunk] for rows in groups.values() for i in range(0, len(rows), chunk)]
+    for part in parts:
+        try:
+            supabase.table("asset_market").upsert(part, on_conflict="asset_key", returning=MINIMAL).execute()
+            done = part
+        except Exception:
+            done = []
+            for row in part:
+                try:
+                    supabase.table("asset_market").upsert(row, on_conflict="asset_key", returning=MINIMAL).execute()
+                    done.append(row)
+                except Exception as exc:
+                    _warn(exc)
+        for row in done:
+            if row.get("readings"):
+                stored_readings.remember_daily(row["asset_key"], row["readings"])
+        saved += len(done)
+    return saved
+
+
 def save_price_frame(supabase, kind: str, asset_id: str, frame, with_readings: bool = False) -> bool:
     """Store daily bars and the sparkline closes. Leaves sentiment and the logo in place. with_readings (the worker):
     also the readings worked out from these very bars (stored_readings.py), in the same write."""

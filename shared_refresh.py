@@ -21,6 +21,8 @@ from market_store import (
     row_timestamp,
     save_market_mood,
     save_price_frame,
+    price_payload,
+    save_price_payloads,
     save_sentiment,
     sentiment_from_row,
     sentiment_refresh_due,
@@ -138,6 +140,7 @@ def refresh_price_catalog(supabase, catalog: dict, days: int) -> dict:
     stamps = load_market_columns(supabase, keys, "prices_updated_at") if keys else {}
     frames = StoredFrames(supabase)
     refreshed = 0
+    batch: list = []
     for kind, asset_id in catalog:
         identity = canonical_asset_id(kind, asset_id)
         row = stamps.get(asset_market_key(kind, asset_id))
@@ -152,13 +155,15 @@ def refresh_price_catalog(supabase, catalog: dict, days: int) -> dict:
             if err:
                 print(err)
             elif fetched is not None and len(fetched) >= 15:
-                if save_price_frame(supabase, kind, asset_id, fetched, with_readings=True):
-                    refreshed += 1
+                row = price_payload(kind, asset_id, fetched)          # saved together below, a few per request
+                if row:
+                    batch.append(row)
                 frame = fetched
         if frame is not None and len(frame) >= 15:
             frames[(kind, identity)] = frame
         else:
             frames.later(kind, identity, asset_market_key(kind, asset_id))
+    refreshed += save_price_payloads(supabase, batch)
     import stored_readings
 
     recorded = stored_readings.flush_daily(supabase)
