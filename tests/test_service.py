@@ -427,3 +427,18 @@ def test_ladder_answers_even_without_prices(monkeypatch):
     monkeypatch.setattr(pro_chart, "candles_with_indicators", lambda *a, **k: {"error": "offline"})
     c, _ = _lat_client()
     assert c.get("/ladder?key=Crypto|bitcoin").json() == {"ok": False}
+
+
+def test_the_navigator_stream_is_not_held_back_by_compression():
+    import asyncio
+
+    from service.app import _GZipButNotStreams
+
+    seen = []
+
+    async def inner(scope, receive, send):
+        seen.append(scope["path"])
+
+    mw = _GZipButNotStreams(inner, minimum_size=1)
+    asyncio.run(mw({"type": "http", "path": "/navigator/stream", "headers": [(b"accept-encoding", b"gzip")]}, None, None))
+    assert seen == ["/navigator/stream"]

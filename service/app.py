@@ -50,7 +50,15 @@ ORIGINS = [o.strip() for o in (os.environ.get("ALLOWED_ORIGINS") or "https://mar
 ORIGINS += [o.replace("://", "://www.", 1) for o in ORIGINS if "://www." not in o]
 app.add_middleware(CORSMiddleware, allow_origins=ORIGINS, allow_methods=["GET", "POST"],
                    allow_headers=["Authorization", "Content-Type"], max_age=3600)
-app.add_middleware(GZipMiddleware, minimum_size=2000)      # the Pro chart's data shrinks about six times
+class _GZipButNotStreams(GZipMiddleware):
+    """Compression holds a reply back until it is complete, so a streamed answer (/navigator/stream) is sent as is."""
+    async def __call__(self, scope, receive, send):
+        if scope.get("type") == "http" and str(scope.get("path", "")).endswith("/stream"):
+            return await self.app(scope, receive, send)
+        return await super().__call__(scope, receive, send)
+
+
+app.add_middleware(_GZipButNotStreams, minimum_size=2000)  # the Pro chart's data shrinks about six times
 
 
 # ---- who is asking -------------------------------------------------------------------------------------------------
