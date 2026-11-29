@@ -146,7 +146,7 @@ def _warm_up():
 
 @app.get("/health")
 def health():
-    return {"ok": True, "at": datetime.now(timezone.utc).isoformat()}
+    return {"ok": True, "at": datetime.now(timezone.utc).isoformat(), "commit": os.environ.get("RENDER_GIT_COMMIT", "")[:7]}
 
 
 # ---- 🔁 Binance relay (28 Nov 2026) --------------------------------------------------------------------------------
