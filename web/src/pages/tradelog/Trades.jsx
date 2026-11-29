@@ -4,6 +4,7 @@ import { trades } from "../../lib/api.js";
 import { money, pct, dayMonthYear } from "../../lib/format.js";
 import { LABEL } from "./Edge.jsx";
 import TradeCard from "./TradeCard.jsx";
+import TableFilter, { useTableFilter, useSettled, termsOf } from "../../components/TableFilter.jsx";
 
 const CLASSES = ["crypto", "stocks", "etfs", "commodities", "currencies", "indices"];
 
@@ -21,14 +22,23 @@ export default function Trades({ scope, whose, since, hideRewards }) {
   const [done, setDone] = useState(false);
   const [busy, setBusy] = useState(false);
   const [open, setOpen] = useState(null);
+  const f = useTableFilter("mn_tl_trades_filter");
+  const typed = useSettled(f.q);                          // asked of the database once typing pauses
+  const terms = termsOf(typed);
+  const quickOn = JSON.stringify(f.quick);
+  const QUICK = [
+    ["win", T("Winners"), T("Closed in profit"), null, "loss"], ["loss", T("Losers"), T("Closed at a loss"), null, "win"],
+    ["buy", T("Buy"), T("Bought, betting on a rise"), null, "sell"], ["sell", T("Sell"), T("Sold short, betting on a fall"), null, "buy"],
+    ["stop", T("Stop loss"), T("Ended by its stop loss"), null, "target"], ["target", T("Take profit"), T("Ended by its take profit"), null, "stop"],
+  ];
   const load = (offset) => {
     setBusy(true);
-    trades({ scope, whose, since, cls, offset, hideRewards }).then((got) => {
+    trades({ scope, whose, since, cls, offset, hideRewards, terms, quick: f.quick }).then((got) => {
       setRows((r) => (offset ? r.concat(got) : got));
       setDone(got.length < 50);
     }).catch(() => setDone(true)).finally(() => setBusy(false));
   };
-  useEffect(() => { setOpen(null); load(0); }, [scope, whose, since, cls, hideRewards]);
+  useEffect(() => { setOpen(null); load(0); }, [scope, whose, since, cls, hideRewards, terms.join(","), quickOn]);
   const L = LABEL();
   const end = { stop_loss: T("Stop loss"), take_profit: T("Take profit"), trailing_stop: T("Trailing stop"), by_hand: T("By hand") };
   const st = { up: T("Up-trend"), down: T("Down-trend"), side: T("Sideways") };
@@ -42,6 +52,8 @@ export default function Trades({ scope, whose, since, hideRewards }) {
             {CLASSES.map((c) => <button key={c} type="button" className={cls === c ? "on" : ""} onClick={() => setCls(c)}>{L[c]}</button>)}
           </div>
         </div>
+        <TableFilter f={f} quicks={QUICK} placeholder={T("Filter: name or ticker, several with commas")}
+          count={!busy ? (done ? T("{n} matching trades", { n: rows.length }) : T("{n} matching trades so far", { n: rows.length })) : null} />
         <div className="scroll">
           <table className="t pick">
             <thead><tr>
@@ -75,7 +87,7 @@ export default function Trades({ scope, whose, since, hideRewards }) {
             </tbody>
           </table>
         </div>
-        {!rows.length && !busy && <div className="empty">{T("No closed trades in this period.")}</div>}
+        {!rows.length && !busy && <div className="empty">{f.on ? T("No trade matches this filter.") : T("No closed trades in this period.")}</div>}
         {!done && <button type="button" className="more" disabled={busy} onClick={() => load(rows.length)}>{busy ? T("Loading…") : T("Show 50 more")}</button>}
       </section>
     </div>

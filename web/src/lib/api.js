@@ -47,7 +47,7 @@ const TRADE_COLS = "id,user_id,connection_id,asset_key,asset_class,closed_at,ope
   + "stop_loss,take_profit,parts";
 
 // A page of closed trades, newest first, with MarketNavi's readings at entry and exit.
-export async function trades({ scope, whose, since, cls, offset, limit = 50, hideRewards }) {
+export async function trades({ scope, whose, since, cls, offset, limit = 50, hideRewards, terms, quick }) {
   let q = supabase.from("trade_round_trips").select(TRADE_COLS).order("closed_at", { ascending: false })
     .range(offset, offset + limit - 1);
   if (scope && scope !== "all") q = q.eq("connection_id", scope);
@@ -56,6 +56,17 @@ export async function trades({ scope, whose, since, cls, offset, limit = 50, hid
   if (since) q = q.gte("closed_at", since);
   if (cls) q = q.eq("asset_class", cls);
   if (hideRewards) q = q.eq("reward", false);
+  // The table's filter (29 Nov 2026), asked of the database so it covers every trade, not only the 50 on screen:
+  // names or tickers (any of several), and the quick toggles.
+  const safe = (terms || []).map((t) => t.replace(/[^\p{L}\p{N} .-]/gu, "").trim()).filter(Boolean).slice(0, 8);
+  if (safe.length) q = q.or(safe.flatMap((t) => [`name.ilike."*${t}*"`, `symbol.ilike."*${t}*"`]).join(","));   // quoted: a ticker can hold a dot
+  const k = quick || {};
+  if (k.win) q = q.gt("net_result_usd", 0);
+  if (k.loss) q = q.lt("net_result_usd", 0);
+  if (k.buy) q = q.neq("direction", "short");
+  if (k.sell) q = q.eq("direction", "short");
+  if (k.stop) q = q.eq("exit_kind", "stop_loss");
+  if (k.target) q = q.eq("exit_kind", "take_profit");
   const rows = must(await q) || [];
   const ids = rows.map((r) => r.id);
   const snaps = ids.length ? (must(await supabase.from("trade_snapshots").select("round_trip_id,moment,readings,source")
