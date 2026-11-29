@@ -3,7 +3,25 @@ import { T } from "../../lib/i18n.js";
 import { signed, tone, dayMonth } from "../../lib/format.js";
 import { label, REGIME, HORIZON } from "./words.js";
 
-const PART = () => ({ "Moving averages (50, 200 days)": T("Moving averages (50, 200 days)"), "MACD line": T("MACD line"), "Ichimoku cloud": T("Ichimoku cloud") });
+// Each reading's parts (signals_v2.CLUSTERS): name and a one-line hover note. Each reading is the plain average of
+// the parts that have data.
+const PARTS = () => ({
+  trend: [["moving_averages", T("Moving averages (50, 200 days)"), T("Where the price sits against its 50- and 200-day averages.")],
+    ["ichimoku", T("Ichimoku cloud"), T("Whether the price is above, inside or below the Ichimoku cloud.")],
+    ["macd", T("MACD line"), T("Whether the 12-day average is above or below the 26-day one, and by how much.")]],
+  stretch: [["rsi", T("RSI (14)"), T("How strong recent rises have been against recent falls.")],
+    ["stochastic", T("Stochastic (14, 3)"), T("Where the price sits within its range of the last 14 days.")],
+    ["bollinger", T("Bollinger position (20, 2)"), T("How far the price is from its 20-day average, against its usual swings.")],
+    ["momentum", T("7-day move"), T("How much the price has moved over the last week.")],
+    ["macd_acceleration", T("MACD histogram"), T("Whether the trend is speeding up or slowing down.")]],
+  flow: [["obv", T("On-balance volume"), T("Whether more volume has traded on up days or on down days.")],
+    ["heavy_volume", T("Heavy-volume candle"), T("Whether the latest unusually busy day closed up or down.")]],
+});
+const BEHIND = () => ({
+  trend: [T("What's behind the Trend"), T("Each part from −100 to +100; the Trend is their average.")],
+  stretch: [T("What's behind the Stretch"), T("Each part from −100 to +100; the Stretch is their average.")],
+  flow: [T("What's behind the Flow"), T("Each part from −100 to +100; the Flow is their average.")],
+});
 
 // Trend, Stretch and Flow: where each stands, how it got there over the last months, and what is behind it.
 export default function Readings({ f, hist }) {
@@ -43,21 +61,31 @@ export default function Readings({ f, hist }) {
           })}
         </div>
       </section>
-      {f.trend_parts && (
-        <section className="card">
-          <h2>{T("What's behind the Trend")}</h2>
-          <p className="sub">{T("Each part from −100 to +100; the Trend is their average.")}</p>
-          <div className="parts">
-            {Object.entries(f.trend_parts).map(([k, v]) => (
-              <div key={k} className="part">
-                <span>{PART()[k] || k}</span>
-                <span className="ptrack"><span className="pzero" /><span className={"pfill " + tone(v)} style={{ left: v >= 0 ? "50%" : `${50 + v / 2}%`, width: `${Math.abs(v) / 2}%` }} /></span>
-                <b className={tone(v)}>{signed(v)}</b>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
+      {rows.map(([k]) => {
+        const comps = (cl[k] || {}).components || {};
+        const parts = PARTS()[k].filter(([id]) => id in comps);
+        if (!parts.length) return null;
+        const [title, sub] = BEHIND()[k];
+        return (
+          <section key={k} className="card">
+            <h2>{title}</h2>
+            <p className="sub">{sub}</p>
+            <div className="parts">
+              {parts.map(([id, name, tip]) => {
+                const v = comps[id] && comps[id].percent;
+                const has = v != null && isFinite(v);
+                return (
+                  <div key={id} className="part">
+                    <span title={tip}>{name}</span>
+                    <span className="ptrack"><span className="pzero" />{has && <span className={"pfill " + tone(v)} style={{ left: v >= 0 ? "50%" : `${50 + v / 2}%`, width: `${Math.abs(v) / 2}%` }} />}</span>
+                    {has ? <b className={tone(v)}>{signed(v)}</b> : <span className="m">{T("no data")}</span>}
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        );
+      })}
       <section className="card">
         <h2>{T("The indicators")}</h2>
         <p className="sub">{T("The raw figures the readings are built from.")}</p>
