@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Glyphs } from "./Icon.jsx";
+import Icon, { Glyphs } from "./Icon.jsx";
+import { playVideo } from "./VideoPlayer.jsx";
 import { T, lang } from "../lib/i18n.js";
 import { ask } from "../lib/service.js";
 import Mic from "./Mic.jsx";
@@ -81,12 +82,22 @@ export function Sparkle() {
 }
 
 // A small, safe Markdown subset: paragraphs, bullet and numbered lists, tables, **bold**, *italic*, `code` and headings.
+// A markdown link: a training video (…?view=video&v=<name>) plays in the app's player; a page of the app (#…) opens
+// in place; a web address opens in a new tab. Anything else shows as plain words.
+function Link({ label, href }) {
+  const vid = /[?&]v=([a-z0-9-]+)/i.exec(href || "");
+  const text = <Glyphs text={label.replace(/^\s*🎬\s*/u, "")} />;
+  if (vid && /view=video/.test(href)) return <button type="button" className="linkish navvid" onClick={() => playVideo(vid[1])}><Icon n="play" size={14} tone={false} /> {text}</button>;
+  if (/^#[\w/-]*$/.test(href)) return <a className="linkish" href={href}>{text}</a>;
+  if (/^https:\/\//.test(href)) return <a className="linkish" href={href} target="_blank" rel="noopener noreferrer">{text}</a>;
+  return text;
+}
 function inline(s) {
-  const out = []; const re = /(\*\*[^*]+\*\*|\*[^*\s][^*]*\*|`[^`]+`)/g; let last = 0, m, k = 0;
+  const out = []; const re = /(\[[^\]]+\]\([^)\s]+\)|\*\*[^*]+\*\*|\*[^*\s][^*]*\*|`[^`]+`)/g; let last = 0, m, k = 0;
   while ((m = re.exec(s))) {
     if (m.index > last) out.push(<Glyphs key={k++} text={s.slice(last, m.index)} />);
-    const t = m[0];
-    out.push(t.startsWith("**") ? <b key={k++}><Glyphs text={t.slice(2, -2)} /></b> : t.startsWith("`") ? <code key={k++}>{t.slice(1, -1)}</code> : <i key={k++}><Glyphs text={t.slice(1, -1)} /></i>);
+    const t = m[0], link = /^\[([^\]]+)\]\(([^)\s]+)\)$/.exec(t);
+    out.push(link ? <Link key={k++} label={link[1]} href={link[2]} /> : t.startsWith("**") ? <b key={k++}><Glyphs text={t.slice(2, -2)} /></b> : t.startsWith("`") ? <code key={k++}>{t.slice(1, -1)}</code> : <i key={k++}><Glyphs text={t.slice(1, -1)} /></i>);
     last = m.index + t.length;
   }
   if (last < s.length) out.push(<Glyphs key={k++} text={s.slice(last)} />);

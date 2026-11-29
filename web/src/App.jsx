@@ -7,6 +7,7 @@ import * as api from "./lib/api.js";
 import SignIn, { SetPassword } from "./pages/SignIn.jsx";
 import Search from "./components/Search.jsx";
 import SidePanel from "./components/SidePanel.jsx";
+import { VideoHost } from "./components/VideoPlayer.jsx";
 import Icon, { TONE } from "./components/Icon.jsx";
 import Snapshot from "./pages/snapshot/Snapshot.jsx";
 import Nda, { Signed } from "./components/Nda.jsx";
@@ -127,6 +128,7 @@ export default function App() {
         </nav>
         <div className="right">
           <SidePanel onScreen={page === "asset" ? `The person is looking at the asset page for ${route[1]} (${route[2] || "chart"} tab).` : page === "search" ? `The person searched for “${route[1]}”.` : `The person is on the ${page} page.`} />
+          <VideoHost />
           <Bell on={page === "alerts"} />
           {account && account.admin && <a className={"ghost icon" + (page === "admin" ? " on" : "")} href="#admin" title="Admin" aria-label="Admin" aria-current={page === "admin" ? "page" : undefined}><Icon n="shield" /></a>}
           <a className={"ghost icon" + (page === "help" ? " on" : "")} href="#help" title={T("Help and guides")} aria-label={T("Help and guides")} aria-current={page === "help" ? "page" : undefined}><Icon n="circle-question-mark" /></a>
