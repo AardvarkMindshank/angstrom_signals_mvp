@@ -10,6 +10,8 @@ import { assetHref, Logo } from "../../components/Search.jsx";
 import Icon, { Arrow, Emo, Glyphs, Lead, plain, Tile } from "../../components/Icon.jsx";
 import GettingStarted from "../../components/GettingStarted.jsx";
 import Pill from "../../components/Pill.jsx";
+import SentSpark from "../../components/SentSpark.jsx";
+import { sentimentHistory } from "../../lib/sentimentHistory.js";
 
 // 📸 Quick Snapshot: where a member starts the day. The daily video and the two spoken briefings, the Tides card, what
 // changed since the last visit, the two market moods, the highest and lowest Trend in your watchlist, your funnels and
@@ -262,11 +264,13 @@ function Change({ x }) {
 
 function Mood({ m }) {
   const c = m.crowd || {};
+  const [hist, setHist] = useState(null);
+  useEffect(() => { let live = true; sentimentHistory([m.key], 8).then((h) => live && setHist(h[m.key] || [])).catch(() => {}); return () => { live = false; }; }, [m.key]);
   return (
     <a className="card mood moodlink" href={`#mood/${m.key}`} title={T("Open {label} sentiment", { label: m.label })}>
       <div className="rowtitle"><Lead text={m.label} /></div>
       <div className="moodrow">
-        <div className="moodfig"><div><Pill v={m.score} kind="sent" size="huge" /></div><div className={"m stext " + sentStep(m.score)}>{m.score == null ? T("Not scored yet") : m.coverage}</div></div>
+        <div className="moodfig"><div className="moodpill"><Pill v={m.score} kind="sent" size="huge" />{hist && <SentSpark points={hist} w={84} h={34} />}</div><div className={"m stext " + sentStep(m.score)}>{m.score == null ? T("Not scored yet") : m.coverage}</div></div>
         {m.summary && <p className="moodtext">{m.summary}</p>}
       </div>
       {(c.up || c.down || c.alt_count) ? <div className="m" style={{ marginTop: 8 }} title={T("Members who agree and disagree with this reading")}><Icon n="thumbs-up" size={14} /> {c.up || 0} · <Icon n="thumbs-down" size={14} /> {c.down || 0}{c.alt_count ? ` · ${T("members' own score {s} ({n})", { s: signed(c.alt_avg), n: c.alt_count })}` : ""}</div> : null}

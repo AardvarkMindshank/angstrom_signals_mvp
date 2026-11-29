@@ -3428,7 +3428,6 @@
   "The week after": "A semana seguinte",
   "Morning": "Manhã",
   "Market that day": "O mercado naquele dia",
-  "MarketNavi's daily reading of each asset": "A leitura diária da MarketNavi de cada ativo",
   "Open {name}": "Abrir {name}",
   "Your trades this day": "Suas operações naquele dia",
   "From the Trade log": "Do Trade Log",
@@ -3772,5 +3771,17 @@
   "None yet": "Nenhum ainda",
   "this week": "esta semana",
   "Copied trades aren't counted here: they follow someone else's decisions. You'll find them in the Trade log.": "Operações copiadas não contam aqui: seguem as decisões de outra pessoa. Você as encontra no registro de operações.",
-  "Plans can't be saved until the database update for them is installed.": "Os planos não podem ser salvos até que a atualização do banco de dados para eles seja instalada."
+  "Plans can't be saved until the database update for them is installed.": "Os planos não podem ser salvos até que a atualização do banco de dados para eles seja instalada.",
+  "News sentiment": "Sentimento das notícias",
+  "📰 News sentiment": "📰 Sentimento das notícias",
+  "News sentiment over the last {n} days: {a} to {b}": "Sentimento das notícias nos últimos {n} dias: de {a} a {b}",
+  "Sentiment over time": "Sentimento ao longo do tempo",
+  "Not enough history yet: it builds up as the news is scored each day.": "Ainda não há histórico suficiente: ele cresce à medida que as notícias são pontuadas a cada dia.",
+  "The last score each day. Hollow dots: thin news that day (few independent stories).": "A última pontuação de cada dia. Pontos vazados: poucas notícias naquele dia (poucas histórias independentes).",
+  "Thin news": "Poucas notícias",
+  "News sentiment, −100 to +100": "Sentimento das notícias, −100 a +100",
+  "MarketNavi's daily reading of each asset, and its news sentiment that day": "A leitura diária da MarketNavi de cada ativo e o sentimento das notícias naquele dia",
+  "News sentiment that day, -100 to +100": "Sentimento das notícias naquele dia, -100 a +100",
+  "Bitcoin price": "Preço do Bitcoin",
+  "S&P 500 price": "Preço do S&P 500"
 }

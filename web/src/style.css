@@ -1857,3 +1857,22 @@ a.jround { text-decoration: none; } .jround.off { opacity: .4; }
 
 /* the purpose line under a trade tile's name runs the tile's full width, so it never squeezes beside the tag */
 .jtpurpose { align-self: flex-start; max-width: 100%; text-align: left; }
+
+/* 📰 Sentiment over time (components/SentimentChart.jsx) */
+.sentchart { margin-top: 18px; }
+.sentbox { padding-left: 34px; }
+.sentbox svg { overflow: visible; }
+.sentaxis { position: absolute; left: 0; font-size: 10.5px; color: var(--grey); font-variant-numeric: tabular-nums; pointer-events: none; }
+.sentplot { position: relative; }
+.sentaxisrow { padding-left: 34px; }
+.sentdot { position: absolute; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; background: var(--c); pointer-events: none; }
+.sentdot.thin { background: var(--ang-page, var(--ang-surface)); border: 1.5px solid var(--c); box-sizing: border-box; }
+.sentdot.on { width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; }
+.senttip { position: absolute; top: 4px; min-width: 150px; display: flex; flex-direction: column; gap: 3px; padding: 7px 10px; border-radius: 10px; background: var(--ang-raised, var(--ang-surface)); border: 1px solid var(--ang-border); box-shadow: 0 6px 18px rgba(0,0,0,.18); font-size: 12.5px; pointer-events: none; z-index: 2; }
+.sentkey { display: inline-flex; align-items: center; gap: 6px; } .sentkey i { width: 14px; height: 2px; background: var(--ang-muted); opacity: .5; }
+.sentspark { display: inline-block; vertical-align: middle; flex: none; }
+.sentcell { display: inline-flex; align-items: center; gap: 6px; justify-content: flex-end; }
+.moodpill { display: flex; align-items: center; gap: 10px; }
+@media (max-width: 640px) { .sentcell .sentspark { display: none; } }
+.jmk .jmkmood { margin-left: auto; flex: none; }
+.sentleg { display: inline-flex; align-items: center; gap: 6px; margin-left: 10px; font-weight: 400; } .sentleg i { width: 14px; height: 3px; border-radius: 2px; display: inline-block; } .sentleg i.dash { background: repeating-linear-gradient(90deg, #5b8def 0 4px, transparent 4px 7px); margin-left: 8px; }

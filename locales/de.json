@@ -3428,7 +3428,6 @@
   "The week after": "Die Woche danach",
   "Morning": "Morgen",
   "Market that day": "Der Markt an diesem Tag",
-  "MarketNavi's daily reading of each asset": "MarketNavis tägliche Lesung jedes Assets",
   "Open {name}": "{name} öffnen",
   "Your trades this day": "Ihre Trades an diesem Tag",
   "From the Trade log": "Aus dem Trade Log",
@@ -3772,5 +3771,17 @@
   "None yet": "Noch keine",
   "this week": "diese Woche",
   "Copied trades aren't counted here: they follow someone else's decisions. You'll find them in the Trade log.": "Kopierte Trades zählen hier nicht: Sie folgen den Entscheidungen anderer. Du findest sie im Trade-Log.",
-  "Plans can't be saved until the database update for them is installed.": "Pläne können erst gespeichert werden, wenn das Datenbank-Update dafür installiert ist."
+  "Plans can't be saved until the database update for them is installed.": "Pläne können erst gespeichert werden, wenn das Datenbank-Update dafür installiert ist.",
+  "News sentiment": "Nachrichtenstimmung",
+  "📰 News sentiment": "📰 Nachrichtenstimmung",
+  "News sentiment over the last {n} days: {a} to {b}": "Nachrichtenstimmung der letzten {n} Tage: {a} bis {b}",
+  "Sentiment over time": "Stimmung im Zeitverlauf",
+  "Not enough history yet: it builds up as the news is scored each day.": "Noch nicht genug Verlauf: Er wächst, während die Nachrichten jeden Tag bewertet werden.",
+  "The last score each day. Hollow dots: thin news that day (few independent stories).": "Der letzte Wert jedes Tages. Hohle Punkte: an dem Tag wenig Nachrichten (wenige unabhängige Meldungen).",
+  "Thin news": "Wenig Nachrichten",
+  "News sentiment, −100 to +100": "Nachrichtenstimmung, −100 bis +100",
+  "MarketNavi's daily reading of each asset, and its news sentiment that day": "MarketNavis täglicher Wert für jeden Wert und seine Nachrichtenstimmung an dem Tag",
+  "News sentiment that day, -100 to +100": "Nachrichtenstimmung an dem Tag, -100 bis +100",
+  "Bitcoin price": "Bitcoin-Kurs",
+  "S&P 500 price": "S&P-500-Kurs"
 }

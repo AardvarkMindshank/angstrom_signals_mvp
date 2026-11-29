@@ -3428,7 +3428,6 @@
   "The week after": "Tuần sau",
   "Morning": "Buổi sáng",
   "Market that day": "Thị trường hôm đó",
-  "MarketNavi's daily reading of each asset": "Chỉ số đọc hằng ngày của MarketNavi cho từng tài sản",
   "Open {name}": "Mở {name}",
   "Your trades this day": "Giao dịch của bạn hôm đó",
   "From the Trade log": "Từ Trade Log",
@@ -3772,5 +3771,17 @@
   "None yet": "Chưa có",
   "this week": "tuần này",
   "Copied trades aren't counted here: they follow someone else's decisions. You'll find them in the Trade log.": "Giao dịch sao chép không được tính ở đây: chúng làm theo quyết định của người khác. Bạn có thể xem chúng trong nhật ký giao dịch.",
-  "Plans can't be saved until the database update for them is installed.": "Chưa thể lưu kế hoạch cho đến khi bản cập nhật cơ sở dữ liệu cho chúng được cài đặt."
+  "Plans can't be saved until the database update for them is installed.": "Chưa thể lưu kế hoạch cho đến khi bản cập nhật cơ sở dữ liệu cho chúng được cài đặt.",
+  "News sentiment": "Tâm lý tin tức",
+  "📰 News sentiment": "📰 Tâm lý tin tức",
+  "News sentiment over the last {n} days: {a} to {b}": "Tâm lý tin tức {n} ngày qua: từ {a} đến {b}",
+  "Sentiment over time": "Tâm lý theo thời gian",
+  "Not enough history yet: it builds up as the news is scored each day.": "Chưa đủ lịch sử: dữ liệu sẽ tích lũy khi tin tức được chấm điểm mỗi ngày.",
+  "The last score each day. Hollow dots: thin news that day (few independent stories).": "Điểm cuối cùng của mỗi ngày. Chấm rỗng: ngày đó ít tin (ít câu chuyện độc lập).",
+  "Thin news": "Ít tin",
+  "News sentiment, −100 to +100": "Tâm lý tin tức, −100 đến +100",
+  "MarketNavi's daily reading of each asset, and its news sentiment that day": "Kết quả đọc hằng ngày của MarketNavi cho từng tài sản và tâm lý tin tức ngày hôm đó",
+  "News sentiment that day, -100 to +100": "Tâm lý tin tức ngày hôm đó, -100 đến +100",
+  "Bitcoin price": "Giá Bitcoin",
+  "S&P 500 price": "Giá S&P 500"
 }

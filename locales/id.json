@@ -3428,7 +3428,6 @@
   "The week after": "Minggu berikutnya",
   "Morning": "Pagi",
   "Market that day": "Pasar hari itu",
-  "MarketNavi's daily reading of each asset": "Bacaan harian MarketNavi untuk tiap aset",
   "Open {name}": "Buka {name}",
   "Your trades this day": "Trade Anda hari itu",
   "From the Trade log": "Dari Trade Log",
@@ -3772,5 +3771,17 @@
   "None yet": "Belum ada",
   "this week": "minggu ini",
   "Copied trades aren't counted here: they follow someone else's decisions. You'll find them in the Trade log.": "Trade salinan tidak dihitung di sini: trade itu mengikuti keputusan orang lain. Kamu bisa melihatnya di log trade.",
-  "Plans can't be saved until the database update for them is installed.": "Rencana belum bisa disimpan sampai pembaruan basis data untuknya dipasang."
+  "Plans can't be saved until the database update for them is installed.": "Rencana belum bisa disimpan sampai pembaruan basis data untuknya dipasang.",
+  "News sentiment": "Sentimen berita",
+  "📰 News sentiment": "📰 Sentimen berita",
+  "News sentiment over the last {n} days: {a} to {b}": "Sentimen berita {n} hari terakhir: {a} ke {b}",
+  "Sentiment over time": "Sentimen dari waktu ke waktu",
+  "Not enough history yet: it builds up as the news is scored each day.": "Riwayat belum cukup: akan bertambah seiring berita dinilai setiap hari.",
+  "The last score each day. Hollow dots: thin news that day (few independent stories).": "Skor terakhir setiap hari. Titik kosong: berita tipis hari itu (sedikit cerita independen).",
+  "Thin news": "Berita tipis",
+  "News sentiment, −100 to +100": "Sentimen berita, −100 hingga +100",
+  "MarketNavi's daily reading of each asset, and its news sentiment that day": "Bacaan harian MarketNavi untuk tiap aset dan sentimen beritanya hari itu",
+  "News sentiment that day, -100 to +100": "Sentimen berita hari itu, -100 hingga +100",
+  "Bitcoin price": "Harga Bitcoin",
+  "S&P 500 price": "Harga S&P 500"
 }

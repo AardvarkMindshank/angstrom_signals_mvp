@@ -5,6 +5,7 @@ import { signed, tone, stamp } from "../../lib/format.js";
 import { COVERAGE } from "./words.js";
 import Pill from "../../components/Pill.jsx";
 import { pillColours } from "../../lib/sentiment.js";
+import SentimentChart from "../../components/SentimentChart.jsx";
 
 const sc = (s) => (s == null ? null : Math.round((Number(s) - 50) * 2));
 const tr = (obj, field) => (obj && obj.tr && obj.tr[lang] && obj.tr[lang][field]) || null;
@@ -14,13 +15,14 @@ const tr = (obj, field) => (obj && obj.tr && obj.tr[lang] && obj.tr[lang][field]
 // story into view, highlighted; hover or click a story (its score badge) to light up its dot on the strip.
 const keyOf = (h) => h.id || h.link;
 
-export default function News({ rep, score, at }) {
+export default function News({ rep, score, at, subject, bars, priceName }) {
   const [open, setOpen] = useState(null);
   const [sel, setSel] = useState(null);      // the story chosen on the strip or in the list
   const [hot, setHot] = useState(null);      // the story under the pointer, in either place
   const rows = useRef({});
   const strip = useRef(null);
-  if (!rep || !rep.ok) return <div className="empty">{T("No news has been scored for this asset in the last 12 hours.")}</div>;
+  const history = subject ? <SentimentChart subject={subject} bars={bars} priceName={priceName} /> : null;
+  if (!rep || !rep.ok) return <><div className="empty">{T("No news has been scored for this asset in the last 12 hours.")}</div>{history && <section className="card">{history}</section>}</>;
   const heads = (rep.headlines || []).slice().sort((a, b) => String(b.published_at || "").localeCompare(String(a.published_at || "")));
   const local = (rep.tr && rep.tr[lang]) || {};
   const ago = (iso) => {
@@ -58,6 +60,7 @@ export default function News({ rep, score, at }) {
           {(local.negative || rep.negative) && <span className="note bad">{local.negative || rep.negative}</span>}
         </div>
         {(rep.drivers || []).length > 0 && <p className="sub" style={{ marginTop: 12 }}>{T("What drove it")}: {(local.drivers || rep.drivers).join(" · ")}</p>}
+        {history}
       </section>
       <section className="card">
         <h2>{T("The stories")}</h2>

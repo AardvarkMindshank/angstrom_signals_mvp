@@ -11,6 +11,8 @@ import { usd, signed, compact } from "../../lib/format.js";
 import { assetHref } from "../../components/Search.jsx";
 import { useFold, FoldName } from "../../components/Fold.jsx";
 import Pill from "../../components/Pill.jsx";
+import SentSpark from "../../components/SentSpark.jsx";
+import { sentimentHistory } from "../../lib/sentimentHistory.js";
 
 // ₿ Crypto Signals and 📈 Equity Signals: your watchlist (or a funnel's assets at one stage) with the readings you
 // choose as columns. The data service works every column out as the classic tables do (service/signals.py).
@@ -107,6 +109,10 @@ export default function Signals({ market: wanted, account }) {
   ];
   const active = QUICK.filter((x) => quick[x[0]]);
   const filtering = terms.length > 0 || active.length > 0;
+  // 📰 Each asset's last 7 days of news sentiment, as a small line beside its pill (one request for the table).
+  const [sentHist, setSentHist] = useState({});
+  const sentKeys = got ? got.rows.map((r) => r.key).join(",") : "";
+  useEffect(() => { let live = true; if (sentKeys) sentimentHistory(sentKeys.split(","), 8).then((h) => live && setSentHist(h)).catch(() => {}); return () => { live = false; }; }, [sentKeys]);
   const shown = !filtering ? rows : rows.filter((r) => (!terms.length || terms.some((t) => bare(r.symbol + " " + r.id).includes(t))) && active.every((x) => x[3](r)));
   const remember = (q, qk) => { try { sessionStorage.setItem(`mn_sig_filter_${market}`, JSON.stringify({ q, quick: qk })); } catch (e) { /* private mode */ } };
   const type = (q) => { setDraft(q); remember(q, quick); };
@@ -229,7 +235,7 @@ export default function Signals({ market: wanted, account }) {
                     {flags.extra && <td className={"r num " + pctTone(r.change_7d)}>{r.change_7d == null ? "—" : `${r.change_7d > 0 ? "+" : ""}${r.change_7d.toFixed(1)}%`}</td>}
                     {flags.period && <td className={"r num " + trendTone(r.change_30d)}>{r.change_30d == null ? "—" : `${r.change_30d > 0 ? "+" : ""}${r.change_30d.toFixed(1)}%`}</td>}
                     {flags.extra && <><td className="r num">{r.market_cap ? compact(r.market_cap) : "—"}</td><td className="r num">{r.atr_pct == null ? "—" : r.atr_pct.toFixed(2)}</td><td className="r num">{r.volume_ratio == null ? "—" : r.volume_ratio.toFixed(2)}</td></>}
-                    <td className="r">{r.mood == null ? <span className="m">—</span> : <Pill v={r.mood} kind="sent" href={assetHref(r.key, "news")} title={T("Headline sentiment for this asset, -100 to +100")} />}</td>
+                    <td className="r">{r.mood == null ? <span className="m">—</span> : <span className="sentcell">{sentHist[r.key] && <SentSpark points={sentHist[r.key]} />}<Pill v={r.mood} kind="sent" href={assetHref(r.key, "news")} title={T("Headline sentiment for this asset, -100 to +100")} /></span>}</td>
                     <td><a className="crowdc" href={assetHref(r.key, "community")} title={T("Members who agree and disagree with this reading")}><Icon n="thumbs-up" size={14} /> {r.crowd.up || 0} · <Icon n="thumbs-down" size={14} /> {r.crowd.down || 0}{r.crowd.alt_count ? <Pill v={r.crowd.alt_avg} kind="sent" style={{ marginLeft: 6 }} title={T("members' own score {s} ({n})", { s: signed(r.crowd.alt_avg), n: r.crowd.alt_count })} /> : null}</a></td>
                     {showComments && <td className="c">{r.comments ? <a href={assetHref(r.key, "community")} title={T("Open the comments")}><Icon n="message-circle" size={14} /> {r.comments}</a> : ""}</td>}
                     <td className="r"><Spark values={r.closes} tone={trendTone(r.change_30d)} /></td>

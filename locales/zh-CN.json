@@ -3428,7 +3428,6 @@
   "The week after": "下一周",
   "Morning": "早晨",
   "Market that day": "当天的市场",
-  "MarketNavi's daily reading of each asset": "MarketNavi 对每个资产的每日读数",
   "Open {name}": "打开 {name}",
   "Your trades this day": "当天的交易",
   "From the Trade log": "来自 Trade Log",
@@ -3772,5 +3771,17 @@
   "None yet": "暂无",
   "this week": "本周",
   "Copied trades aren't counted here: they follow someone else's decisions. You'll find them in the Trade log.": "跟单交易不计入此处：它们遵循的是别人的决定。你可以在交易记录中找到它们。",
-  "Plans can't be saved until the database update for them is installed.": "在安装相应的数据库更新之前，无法保存计划。"
+  "Plans can't be saved until the database update for them is installed.": "在安装相应的数据库更新之前，无法保存计划。",
+  "News sentiment": "新闻情绪",
+  "📰 News sentiment": "📰 新闻情绪",
+  "News sentiment over the last {n} days: {a} to {b}": "过去{n}天的新闻情绪：从{a}到{b}",
+  "Sentiment over time": "情绪走势",
+  "Not enough history yet: it builds up as the news is scored each day.": "历史还不够：随着每天对新闻评分，它会逐渐积累。",
+  "The last score each day. Hollow dots: thin news that day (few independent stories).": "每天最后一次的分数。空心点：当天新闻较少（独立报道不多）。",
+  "Thin news": "新闻较少",
+  "News sentiment, −100 to +100": "新闻情绪，−100 至 +100",
+  "MarketNavi's daily reading of each asset, and its news sentiment that day": "MarketNavi 对每项资产的每日解读，以及当天的新闻情绪",
+  "News sentiment that day, -100 to +100": "当天的新闻情绪，-100 至 +100",
+  "Bitcoin price": "Bitcoin 价格",
+  "S&P 500 price": "标普500 价格"
 }

@@ -3428,7 +3428,6 @@
   "The week after": "다음 주",
   "Morning": "아침",
   "Market that day": "그날의 시장",
-  "MarketNavi's daily reading of each asset": "MarketNavi의 자산별 일일 판독",
   "Open {name}": "{name} 열기",
   "Your trades this day": "이날의 거래",
   "From the Trade log": "Trade Log에서",
@@ -3772,5 +3771,17 @@
   "None yet": "아직 없음",
   "this week": "이번 주",
   "Copied trades aren't counted here: they follow someone else's decisions. You'll find them in the Trade log.": "복사한 거래는 여기서 세지 않습니다. 다른 사람의 결정을 따르기 때문입니다. 거래 기록에서 볼 수 있습니다.",
-  "Plans can't be saved until the database update for them is installed.": "계획용 데이터베이스 업데이트가 설치되기 전까지는 계획을 저장할 수 없습니다."
+  "Plans can't be saved until the database update for them is installed.": "계획용 데이터베이스 업데이트가 설치되기 전까지는 계획을 저장할 수 없습니다.",
+  "News sentiment": "뉴스 심리",
+  "📰 News sentiment": "📰 뉴스 심리",
+  "News sentiment over the last {n} days: {a} to {b}": "최근 {n}일 뉴스 심리: {a}에서 {b}",
+  "Sentiment over time": "시간에 따른 심리",
+  "Not enough history yet: it builds up as the news is scored each day.": "아직 기록이 충분하지 않습니다. 뉴스가 매일 채점되면서 쌓입니다.",
+  "The last score each day. Hollow dots: thin news that day (few independent stories).": "매일의 마지막 점수. 빈 점: 그날 뉴스가 적었음(독립 기사가 적음).",
+  "Thin news": "뉴스 적음",
+  "News sentiment, −100 to +100": "뉴스 심리, −100~+100",
+  "MarketNavi's daily reading of each asset, and its news sentiment that day": "각 자산에 대한 MarketNavi의 일일 판독과 그날의 뉴스 심리",
+  "News sentiment that day, -100 to +100": "그날의 뉴스 심리, -100~+100",
+  "Bitcoin price": "Bitcoin 가격",
+  "S&P 500 price": "S&P 500 가격"
 }

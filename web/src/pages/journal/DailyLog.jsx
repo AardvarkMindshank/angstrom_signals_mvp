@@ -15,6 +15,8 @@ import { names as platformNames } from "../tradelog/Connections.jsx";
 import { plans as loadPlans, planKey, heldDays, ranPast } from "../../lib/plans.js";
 import { PURPOSE, PurposeIcon, PlanSheet, outLabel } from "./Purpose.jsx";
 import { Face, MOODS, TAGS, NEXT_STATE, STATE_WORD, STATE_ICON, dayState, streak, tradeName } from "./parts.jsx";
+import Pill from "../../components/Pill.jsx";
+import { sentimentHistory, onDay, localDay } from "../../lib/sentimentHistory.js";
 
 // 📔 Journal › Daily log (29 Nov 2026, approved mock-up B): one day from morning to evening. The week strip picks the
 // day; then the morning (the day's video, Morning Outlook and Passage Plan, and the member's own plan points), the
@@ -89,8 +91,10 @@ export default function DailyLog({ account, day: asked }) {
         }));
       } catch (e) { /* no watchlist */ }
       const keys = [...picked.keys()].slice(0, 6);
-      const got = await readingsOn(day, keys).catch(() => ({}));
-      if (live) setMarket(keys.filter((k) => got[k]).map((k) => ({ key: k, name: picked.get(k), r: got[k] })));
+      const [got, hist] = await Promise.all([readingsOn(day, keys).catch(() => ({})), sentimentHistory(keys).catch(() => ({}))]);
+      // 📰 each asset's news sentiment that day (the last score on or before it, if within a week)
+      const mood = (k) => { const p = onDay(hist[k], day); return p && localDay(p.at) >= shiftDay(day, -7) ? p.v : null; };
+      if (live) setMarket(keys.filter((k) => got[k]).map((k) => ({ key: k, name: picked.get(k), r: got[k], mood: mood(k) })));
     })();
     return () => { live = false; };
   }, [day, cards.length]);
@@ -137,14 +141,15 @@ export default function DailyLog({ account, day: asked }) {
 
           {market && market.length > 0 && (
             <section className="jsec">
-              <div className="jsechead"><h2>{T("Market that day")}</h2><span className="m">{T("MarketNavi's daily reading of each asset")}</span></div>
+              <div className="jsechead"><h2>{T("Market that day")}</h2><span className="m">{T("MarketNavi's daily reading of each asset, and its news sentiment that day")}</span></div>
               <div className="jmarket">
-                {market.map(({ key, name, r }) => {
+                {market.map(({ key, name, r, mood }) => {
                   const [word, way] = REGIME()[r.regime] || [r.trend > 0 ? T("Trending up") : r.trend < 0 ? T("Trending down") : T("Ranging"), r.trend > 0 ? "up" : r.trend < 0 ? "down" : "side"];
                   return (
                     <a key={key} className={"jmk " + way} href={assetHref(key, "chart")} title={T("Open {name}", { name })}>
                       <span className="jmkicon"><Icon n={ARROW[way]} size={18} tone={false} /></span>
                       <span className="jmktext"><b>{name}</b><span>{word}</span></span>
+                      {mood != null && <Pill v={mood} kind="sent" size="sm" className="jmkmood" title={T("News sentiment that day, -100 to +100")} />}
                     </a>
                   );
                 })}

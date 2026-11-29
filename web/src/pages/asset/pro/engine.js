@@ -1509,8 +1509,14 @@ function draw(L, root, data) {
       paintLegend(lastClosed, false);
     }
   });
-  const ro = new ResizeObserver(() => requestAnimationFrame(() => { placePaneLabels(); paintLegend(lastClosed, false); }));
+  const replace = () => requestAnimationFrame(() => { placePaneLabels(); paintLegend(lastClosed, false); });
+  const ro = new ResizeObserver(replace);
   ro.observe(host);
+  // Dragging a divider between panes changes the panes' heights but not the chart's, so watch each pane too: the
+  // titles follow their panes while the divider moves.
+  try { chart.panes().forEach((p) => { const el = p.getHTMLElement && p.getHTMLElement(); if (el) ro.observe(el); }); } catch (e) { /* older library */ }
+  host.addEventListener("pointermove", (e) => { if (e.buttons) replace(); });
+  host.addEventListener("pointerup", replace);
   root.__ro = ro;
 
   // ---------------------------------------------------------------- buttons
@@ -1546,6 +1552,22 @@ function draw(L, root, data) {
 }
 
 
+
+// 📏 Live resize while the bar under the chart is dragged: the chart grows or shrinks at once (the price pane takes the
+// change, the panes under it keep their heights), before the chart is drawn again at the new size. start() returns
+// a function taking the change in pixels.
+export function startResize(parent) {
+  const root = parent.querySelector(".ang-lwc"), chart = root && root.__chart, host = root && root.querySelector(".ang-lwc-host");
+  if (!chart || !host) return null;
+  let heights = [];
+  try { heights = chart.panes().map((p) => p.getHeight()); } catch (e) { return null; }
+  const h0 = host.offsetHeight;
+  return (delta) => {
+    const price = Math.max(120, heights[0] + delta);
+    host.style.height = h0 + (price - heights[0]) + "px";
+    try { chart.panes().forEach((p, i) => { if (p.setStretchFactor) p.setStretchFactor(i === 0 ? price : heights[i]); }); } catch (e) { /* older library */ }
+  };
+}
 
 // Draw `data` into `parent` (building the chart's frame the first time). Returns a function that removes it all.
 export function mount(parent, data) {

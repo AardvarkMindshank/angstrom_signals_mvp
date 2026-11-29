@@ -18,7 +18,7 @@ import chart_plan
 import i18n
 import lw_chart
 
-LIQ_KEY, FVG_KEY, SP_KEY = "liq", "fvg", "single_prints"
+LIQ_KEY, FVG_KEY, SP_KEY, SENT_KEY = "liq", "fvg", "single_prints", "sentiment"
 SP_INTERVALS = ("5m", "15m", "30m", "1h", "4h")
 ICONS = {"sma200": "📏", "ichimoku": "☁️", "cipher": "📡", "sonar_marks": "🛰️", "shapes": "📐", "rsi": "🌡️",
          "macd": "〰️", "stoch": "🎚️", "stochrsi": "🎛️", "adx": "🧭", "obv": "📊"}
@@ -197,7 +197,8 @@ def options(db, owner_id: str, asset_type: str, lang: str) -> dict:
             "ranges": list(chart_candles.RANGES),
             "indicators": [[k, f"{ICONS.get(k, '')} {i18n.t(v['label'])}".strip()] for k, v in chart_plan.INDICATORS.items()]
                           + ([[LIQ_KEY, i18n.t("🔥 Liquidation levels")]] if asset_type == "Crypto" else [])
-                          + [[FVG_KEY, i18n.t("🕳️ Fair value gaps")], [SP_KEY, i18n.t("📍 Single prints")]],
+                          + [[FVG_KEY, i18n.t("🕳️ Fair value gaps")], [SP_KEY, i18n.t("📍 Single prints")],
+                             [SENT_KEY, i18n.t("📰 News sentiment")]],
             "single_print_intervals": list(SP_INTERVALS),
             "sonar_marks": [[k, SONAR_LABELS[k], v[4]] for k, v in lw_chart.SONAR_MARKS.items()],
             "sonar_default": list(lw_chart.SONAR_DEFAULT),
@@ -247,6 +248,8 @@ def payload(db, owner_id: str, asset_type: str, aid: str, ask, lang: str, title:
                 data["zones_answers"], data["zones_name"] = bands["answers"], bands["name"]
             elif bands:
                 note = bands.get("none") or ""
+        if SENT_KEY in wanted:
+            add_sentiment(db, data, frame, asset_type, aid)
         data["skipped"] = layout.get("skipped") or []
         return {"payload": data, "note": note}
 
@@ -285,3 +288,29 @@ def ladder(db, asset_type: str, aid: str, interval: str, range_key: str) -> dict
             "regime_words": {k: i18n.t(v) for k, v in lh.REGIME_WORDS.items()}, "swings": swings,
             "styles": lh.STYLES, "stop_beyond": lh.STOP_BEYOND, "fib_sets": {str(k): v for k, v in lh.FIB_SETS.items()},
             "fib_stop_beyond": lh.FIB_STOP_BEYOND}
+
+
+def add_sentiment(db, data: dict, frame, asset_type: str, aid: str) -> None:
+    """📰 A pane under the price with the asset's news sentiment and its market's (crypto or stock), -100..+100.
+    Each candle shows the latest score known when it closed, so a score holds until the next update."""
+    import market_store
+    import sentiment_series
+
+    if not len(frame):
+        return
+    asset = market_store.asset_market_key(asset_type, aid)
+    market = "crypto" if asset_type == "Crypto" else "stock"
+    stamps = [pd.Timestamp(t).timestamp() for t in frame.index]
+    ends = stamps[1:] + [time.time()]               # a candle's close: the next one's open, the newest one now
+    found = sentiment_series.history(db, [asset, market], since=stamps[0] - 14 * 86400)
+    mine, wide = sentiment_series.step_values(ends, found[asset]), sentiment_series.step_values(ends, found[market])
+    if not any(v is not None for v in mine + wide):
+        return
+    pane = len(data["panes"])
+    data["panes"].append({"title": i18n.t("News sentiment"), "height": 140, "fixed": [-100, 100]})
+    data["series"].append({"id": "sent_asset", "type": "line", "name": i18n.t("This asset"), "pane": pane, "values": mine,
+                           "color": "#c69420", "width": 2, "style": "solid", "scale": None, "legend": True, "alpha": 1.0})
+    data["series"].append({"id": "sent_market", "type": "line", "pane": pane, "values": wide, "color": "#5b8def", "width": 1.5,
+                           "name": i18n.t("Crypto market") if market == "crypto" else i18n.t("Stock market"),
+                           "style": "dashed", "scale": None, "legend": True, "alpha": 1.0})
+    data["guides"].append({"series": "sent_asset", "value": 0, "color": "#9ca3af", "style": "dotted"})

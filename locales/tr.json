@@ -3428,7 +3428,6 @@
   "The week after": "Sonraki hafta",
   "Morning": "Sabah",
   "Market that day": "O günkü piyasa",
-  "MarketNavi's daily reading of each asset": "MarketNavi'nin her varlık için günlük okuması",
   "Open {name}": "{name} aç",
   "Your trades this day": "Bu günkü işlemleriniz",
   "From the Trade log": "Trade Log'dan",
@@ -3772,5 +3771,17 @@
   "None yet": "Henüz yok",
   "this week": "bu hafta",
   "Copied trades aren't counted here: they follow someone else's decisions. You'll find them in the Trade log.": "Kopyalanan işlemler burada sayılmaz: başkasının kararlarını izler. Onları işlem günlüğünde bulabilirsin.",
-  "Plans can't be saved until the database update for them is installed.": "Planlar, onlar için veritabanı güncellemesi kurulana kadar kaydedilemez."
+  "Plans can't be saved until the database update for them is installed.": "Planlar, onlar için veritabanı güncellemesi kurulana kadar kaydedilemez.",
+  "News sentiment": "Haber duyarlılığı",
+  "📰 News sentiment": "📰 Haber duyarlılığı",
+  "News sentiment over the last {n} days: {a} to {b}": "Son {n} günün haber duyarlılığı: {a} → {b}",
+  "Sentiment over time": "Zaman içinde duyarlılık",
+  "Not enough history yet: it builds up as the news is scored each day.": "Henüz yeterli geçmiş yok: haberler her gün puanlandıkça oluşur.",
+  "The last score each day. Hollow dots: thin news that day (few independent stories).": "Her günün son puanı. İçi boş noktalar: o gün haber azdı (az sayıda bağımsız haber).",
+  "Thin news": "Az haber",
+  "News sentiment, −100 to +100": "Haber duyarlılığı, −100 ile +100",
+  "MarketNavi's daily reading of each asset, and its news sentiment that day": "MarketNavi'nin her varlık için günlük okuması ve o günkü haber duyarlılığı",
+  "News sentiment that day, -100 to +100": "O günkü haber duyarlılığı, -100 ile +100",
+  "Bitcoin price": "Bitcoin fiyatı",
+  "S&P 500 price": "S&P 500 fiyatı"
 }
