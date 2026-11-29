@@ -31,8 +31,8 @@ they are never added together.
 - An **asset page** has the chart (Simple, Technical or Pro, with every indicator and the drawing tools), the
   readings, your Sets, the news, derivatives, conditions, your own activity and the community's comments.
 - **Tides** is the macro picture; **Lattice** is your research workspace (Signal Groups, Signal Sets, Prism Scan
-  and Funnels); the **Logbook** keeps each day's video, Outlook and plan for two weeks; the **Trade Log** reviews
-  your own trades.
+  and Funnels); the **Journal** holds your trading day: the Daily log (each day's video, Outlook and Passage Plan,
+  your plan points, your trades that day and the evening check-in), the Trade log of your own trades, and a Review.
 - Search (Ctrl K) finds any asset, page or topic. **Social** and the **Navigator** open on the right; pin the panel
   to keep it beside the page on a wide screen. The bell shows your alerts; the gear opens Settings.
 """), mark("""**Your settings** are saved on your account and follow you to any device: language, day or night, your

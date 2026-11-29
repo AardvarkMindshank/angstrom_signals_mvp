@@ -27,7 +27,7 @@ export default function TradeLog({ account, view }) {
   const limited = !!HISTORY_DAYS[plan];
   const periods = limited ? ["1y"] : ["1y", "3y", "5y", "all"];
   const [conns, setConns] = useState(null);
-  const manage = view === "manage";        // its own page, #tradelog/manage, apart from every platform's numbers
+  const manage = view === "manage";        // its own page, #journal/trades/manage, apart from every platform's numbers
   const [scope, setScope] = useState("all");
   const [tab, setTab] = useState(() => remembered("tab", "perf", TABS.map((x) => x[0])));
   const [whose, setWhose] = useState(() => remembered("whose", "own", ["own", "copied", "all"]));
@@ -93,14 +93,14 @@ export default function TradeLog({ account, view }) {
   const label = names(conns);
   // One row across the top: All platforms (with more than one), each platform A to Z, then ⚙️ Manage at the end.
   const sorted = conns.slice().sort((a, b) => String(label[a.id]).localeCompare(String(label[b.id])));
-  const show = (k) => { setScope(k); if (manage) window.location.hash = "tradelog"; };
+  const show = (k) => { setScope(k); if (manage) window.location.hash = "journal/trades"; };
   const platforms = (
     <nav className="tabs" aria-label={T("Platforms")}>
       {[...(conns.length > 1 ? [["all", T("All platforms")]] : []), ...sorted.map((c) => [c.id, label[c.id]])].map(([k, l]) => {
         const on = !manage && (scope === k || (conns.length === 1));
         return <button key={k} type="button" className={on ? "on" : ""} aria-current={on ? "page" : undefined} onClick={() => show(k)}>{l}</button>;
       })}
-      <a href="#tradelog/manage" className={"tabend" + (manage ? " on" : "")} aria-current={manage ? "page" : undefined} title={T("Add, rename or disconnect platforms")}><Icon n="settings" size={16} /> {T("Manage")}</a>
+      <a href="#journal/trades/manage" className={"tabend" + (manage ? " on" : "")} aria-current={manage ? "page" : undefined} title={T("Add, rename or disconnect platforms")}><Icon n="settings" size={16} /> {T("Manage")}</a>
     </nav>
   );
   if (manage) {

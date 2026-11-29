@@ -102,7 +102,7 @@ def test_every_link_in_the_new_app_map_opens_a_real_page():
     sections = {
         "lattice": set(re.findall(r'\["([a-z]+)", "[a-z-]+", \(\) => T\(', (root / "pages/lattice/Lattice.jsx").read_text())),
         "settings": set(re.findall(r'\["([a-z]+)", T\("', (root / "pages/settings/Settings.jsx").read_text())),
-        "mood": {"crypto", "stock"}, "tradelog": {"manage"}, "help": {"start", "videos", "feedback"},
+        "mood": {"crypto", "stock"}, "journal": {"day", "trades", "review", "overview"}, "help": {"start", "videos", "feedback"},
     }
     links = re.findall(r"\]\(#([a-z]+)(?:/([a-z]+))?\)", advisor.NEW_APP_PAGES)
     assert len(links) > 20

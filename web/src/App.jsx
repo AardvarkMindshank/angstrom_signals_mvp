@@ -15,25 +15,35 @@ import { call } from "./lib/service.js";
 // Each page loads when first opened (the Quick Snapshot, the usual first page, comes with the app).
 // Each page's code, fetched ahead once the app has opened (so moving between pages never waits on a download).
 const LOAD = {};
-const TradeLog = lazy(LOAD.TradeLog = () => import("./pages/tradelog/TradeLog.jsx"));
+const Journal = lazy(LOAD.Journal = () => import("./pages/journal/Journal.jsx"));
+LOAD.TradeLog = () => import("./pages/tradelog/TradeLog.jsx");
 const Asset = lazy(LOAD.Asset = () => import("./pages/asset/Asset.jsx"));
 const Settings = lazy(LOAD.Settings = () => import("./pages/settings/Settings.jsx"));
 const SearchPage = lazy(LOAD.SearchPage = () => import("./pages/SearchPage.jsx"));
 const Signals = lazy(LOAD.Signals = () => import("./pages/signals/Signals.jsx"));
 const Tides = lazy(LOAD.Tides = () => import("./pages/tides/Tides.jsx"));
 const Mood = lazy(LOAD.Mood = () => import("./pages/mood/Mood.jsx"));
-const Logbook = lazy(LOAD.Logbook = () => import("./pages/logbook/Logbook.jsx"));
 const Alerts = lazy(LOAD.Alerts = () => import("./pages/alerts/Alerts.jsx"));
 const Lattice = lazy(LOAD.Lattice = () => import("./pages/lattice/Lattice.jsx"));
 const Help = lazy(LOAD.Help = () => import("./pages/help/Help.jsx"));
 const Admin = lazy(LOAD.Admin = () => import("./pages/admin/Admin.jsx"));
 
 // The MarketNavi app. Every page has moved across from the classic (Streamlit) app, which is being retired.
-const PAGES = [["snapshot", () => T("Quick Snapshot"), "camera"], ["signals", () => T("Signals"), "activity"], ["tides", () => T("Tides"), "waves-horizontal"], ["lattice", () => T("Lattice"), "puzzle"], ["logbook", () => T("Logbook"), "notebook"], ["tradelog", () => T("Trade Log"), "book-open"]];
+const PAGES = [["snapshot", () => T("Quick Snapshot"), "camera"], ["signals", () => T("Signals"), "activity"], ["tides", () => T("Tides"), "waves-horizontal"], ["lattice", () => T("Lattice"), "puzzle"], ["journal", () => T("Journal"), "book-open"]];
 
-// The address after # picks the page: #tradelog, or #asset/<asset key>/<tab>.
+// The address after # picks the page: #journal/day, or #asset/<asset key>/<tab>.
+// The Logbook and the Trade Log moved into the Journal (29 Nov 2026): their old addresses (in alerts, emails, guides and
+// bookmarks) are turned into the new ones in place.
+export function moved(hash) {
+  const h = String(hash || "").replace(/^#/, "");
+  if (h === "logbook" || h.startsWith("logbook/")) return "journal/day";
+  if (h === "tradelog" || h.startsWith("tradelog/")) return "journal/trades" + h.slice("tradelog".length);
+  return null;
+}
 function readRoute() {
-  const parts = window.location.hash.replace(/^#/, "").split("/").map((p) => { try { return decodeURIComponent(p); } catch (e) { return p; } });
+  const to = moved(window.location.hash);
+  if (to) { try { window.history.replaceState(null, "", "#" + to); } catch (e) { /* old browser */ } }
+  const parts = (to || window.location.hash.replace(/^#/, "")).split("/").map((p) => { try { return decodeURIComponent(p); } catch (e) { return p; } });
   return parts[0] ? parts : ["snapshot"];
 }
 
@@ -143,10 +153,9 @@ export default function App() {
         {page === "snapshot" && account && <Snapshot account={account} />}
         {page === "signals" && account && <Signals key={route[1] || "crypto"} market={route[1] || "crypto"} account={account} />}
         {page === "tides" && account && <Tides account={account} />}
-        {page === "logbook" && account && <Logbook account={account} />}
         {page === "alerts" && account && <Alerts />}
         {page === "mood" && account && <Mood key={route[1] || "crypto"} market={route[1] || "crypto"} account={account} />}
-        {page === "tradelog" && account && <TradeLog account={account} view={route[1]} />}
+        {page === "journal" && account && <Journal account={account} route={route} />}
         {page === "asset" && account && <Asset key={route[1]} assetKey={route[1]} tab={route[2]} account={account} />}
         {page === "search" && account && <SearchPage key={route[1]} q={route[1] || ""} />}
         {page === "settings" && account && <Settings account={account} section={route[1]} />}

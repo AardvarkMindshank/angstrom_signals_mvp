@@ -20,7 +20,7 @@ export default function Activity({ assetKey, who }) {
     <div style={{ display: "flex", flexDirection: "column", gap: 30 }}>
       <section className="card">
         <h2>{T("Your trades")}</h2>
-        {tr === null ? <p className="sub">{T("Loading…")}</p> : !tr.length ? <p className="sub">{T("No closed trades in this asset in your Trade Log.")} <a className="linkish" href="#tradelog">{T("Open the Trade Log")} ›</a></p> : (
+        {tr === null ? <p className="sub">{T("Loading…")}</p> : !tr.length ? <p className="sub">{T("No closed trades in this asset in your Trade Log.")} <a className="linkish" href="#journal/trades">{T("Open the Trade Log")} ›</a></p> : (
           <>
             <div className="facts" style={{ margin: "10px 0 14px" }}>
               <span>{T("Your own trades")} <b>{own.length}</b> <span className="m">{T("{w} wins, {l} losses", { w: wins, l: own.length - wins })}</span></span>
@@ -35,7 +35,7 @@ export default function Activity({ assetKey, who }) {
                   <td className="m">{t.copied ? T("Copied") : ""}</td></tr>
               ))}</tbody>
             </table></div>
-            <p className="sub"><a className="linkish" href="#tradelog">{T("Open the Trade Log")} ›</a></p>
+            <p className="sub"><a className="linkish" href="#journal/trades">{T("Open the Trade Log")} ›</a></p>
           </>
         )}
       </section>

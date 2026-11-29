@@ -1311,3 +1311,161 @@ table.foldt td.sticky .foldaway { display: block; font-size: 11px; font-weight: 
 table.foldt tbody tr.sel td.sticky { background: var(--ang-field); }
 table.pick.foldt tbody tr:not(.detail):hover td.sticky { background: var(--ang-hover); }
 @media (max-width: 640px) { table.foldt .sticky { position: sticky; } }   /* phones too: the column stays, folded */
+
+/* 📔 The Journal (29 Nov 2026, the approved Journal mock-ups A and B): Overview, Daily log, Trade log, Review under one
+   menu item. Colours are the app's tokens, so the day and night themes both work. */
+:root { --jk: #cfeae6; --jp: #f6e7bd; --jn: #f6d9dc; --jnavy: #061a32; }
+:root.night { --jk: rgba(43,179,165,.30); --jp: rgba(198,148,32,.30); --jn: rgba(240,98,110,.26); --jnavy: #0d2747; }
+.jhead { gap: 16px; }
+.jtabs { display: flex; background: var(--ang-track); border-radius: 999px; padding: 3px; flex-wrap: wrap; }
+.jtabs a { min-height: 34px; display: flex; align-items: center; padding: 0 16px; border-radius: 999px; font-size: 13.5px; font-weight: 600; color: var(--ang-muted); text-decoration: none; }
+.jtabs a.on { background: var(--ang-surface); color: var(--ang-text); box-shadow: 0 1px 2px rgba(6,26,50,.15); }
+.jsec { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.jsechead { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.jsechead h2 { display: inline-flex; align-items: center; gap: 8px; }
+.jsechead .m { font-size: 13px; color: var(--ang-muted); }
+.jdayhead { font-size: 20px; }
+.jdaywrap { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+.jmain { flex: 999 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 22px; }
+.jside { flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 14px; position: sticky; top: 76px; }
+@media (max-width: 960px) { .jside { position: static; } }
+
+/* the week strip */
+.jweek { display: flex; gap: 8px; align-items: stretch; overflow-x: auto; padding: 2px; }
+.jwarrow { flex: none; width: 40px; border-radius: 12px; border: 1px solid var(--ang-border); background: var(--ang-surface); color: var(--ang-text); display: grid; place-items: center; cursor: pointer; }
+.jwarrow:disabled { opacity: .4; cursor: default; }
+.jwday { flex: 1 0 84px; border-radius: 14px; padding: 10px 8px; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer;
+  color: var(--ang-text); background: var(--ang-surface); border: 2px dashed var(--ang-border); font: inherit; }
+.jwday.s-k { background: var(--good-bg); border: 2px solid transparent; } .jwday.s-p { background: var(--note-bg); border: 2px solid transparent; }
+.jwday.s-n { background: var(--bad-bg); border: 2px solid transparent; } .jwday.s-c { background: var(--ang-field); border: 2px solid transparent; }
+.jwday.on { border: 2px solid var(--acc); }
+.jwday:disabled { opacity: .45; cursor: default; }
+.jwlabel { font-size: 12px; font-weight: 600; color: var(--ang-soft); white-space: nowrap; }
+.jwface { display: grid; } .jwface.none { color: var(--ang-border); }
+.jwdots { display: flex; gap: 3px; height: 8px; } .jwdots i { width: 8px; height: 8px; border-radius: 999px; background: var(--acc); }
+
+/* the morning plan */
+.jplan { border: 1px solid var(--ang-border); border-radius: 16px; padding: 16px 18px; }
+.jpoints { display: flex; gap: 8px; flex-wrap: wrap; }
+.jpoint { display: inline-flex; align-items: center; gap: 4px; background: var(--ang-field); border-radius: 999px; padding: 4px 4px 4px 14px; font-size: 14px; }
+.jpoint .ghost { min-height: 28px; min-width: 28px; padding: 0; border-radius: 999px; }
+.jadd { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.jadd input { flex: 1 1 240px; min-width: 0; min-height: 42px; border: 1px solid var(--ang-border); background: var(--ang-surface); color: var(--ang-text); border-radius: 12px; padding: 0 12px; font: 15px Inter, sans-serif; }
+.jmsg { font-size: 13px; }
+
+/* the market that day */
+.jmarket { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.jmk { border-radius: 14px; border: 1px solid var(--ang-border); padding: 10px 12px; display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ang-text); }
+.jmk:hover { background: var(--ang-hover); }
+.jmkicon { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--ang-track); color: var(--ang-soft); }
+.jmk.up .jmkicon { background: var(--good-bg); color: var(--good-ink); } .jmk.down .jmkicon { background: var(--bad-bg); color: var(--bad-ink); }
+.jmktext { display: flex; flex-direction: column; min-width: 0; } .jmktext b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.jmktext span { font-size: 12px; font-weight: 600; color: var(--ang-soft); } .jmk.up .jmktext span { color: var(--good-ink); } .jmk.down .jmktext span { color: var(--bad-ink); }
+
+/* the trades of the day */
+.jtrades { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.jtrade { border-radius: 16px; border: 1px solid var(--ang-border); background: var(--ang-surface); padding: 14px; display: flex; flex-direction: column; gap: 10px;
+  text-decoration: none; color: var(--ang-text); font: inherit; text-align: left; cursor: pointer; }
+div.jtrade { cursor: default; }
+.jtrade:hover { border-color: var(--grey); } .jtrade.on { border: 1px solid var(--acc); box-shadow: 0 0 0 1px var(--acc); }
+.jttop { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.jtname { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
+.jtname .m { font-weight: 500; color: var(--ang-muted); font-size: 13px; } .jtname > b { white-space: nowrap; }
+.jtsub { font-size: 12.5px; color: var(--ang-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.jttag { margin-left: auto; flex: none; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; border-radius: 999px; padding: 2px 9px;
+  background: var(--ang-track); color: var(--ang-soft); white-space: nowrap; }
+.jttag.opened, .jttag.live { background: var(--good-bg); color: var(--good-ink); }
+.jtspark { display: block; }
+.jtfoot { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; color: var(--ang-soft); }
+.jtfoot b { font-size: 15px; }
+
+/* the evening check-in */
+.jcheck { border-radius: 20px; background: var(--ang-field); padding: 20px; display: flex; flex-direction: column; gap: 18px; }
+.jmoon { width: 36px; height: 36px; border-radius: 11px; background: var(--jnavy); color: #fff; display: grid; place-items: center; align-self: center; }
+.jcheck .jsechead { align-items: center; }
+.jmoods { display: flex; gap: 10px; flex-wrap: wrap; }
+.jmoods button { flex: 1 0 84px; min-height: 92px; border-radius: 16px; border: 1px solid var(--ang-border); background: var(--ang-surface); display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 6px; cursor: pointer; font: 600 13px Inter, sans-serif; color: var(--ang-soft); }
+.jmoods button.on { background: var(--acc); border-color: var(--acc); color: var(--ang-surface); }
+.jstates { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.jlabel { font-size: 13.5px; font-weight: 600; color: var(--ang-soft); margin-right: 4px; }
+.jstate { display: inline-flex; align-items: center; gap: 8px; background: var(--ang-surface); border-radius: 999px; padding: 6px 14px 6px 6px; font: 14px Inter, sans-serif;
+  border: 1px solid var(--ang-border); color: var(--ang-text); cursor: pointer; }
+.jsicon { width: 26px; height: 26px; border-radius: 999px; display: grid; place-items: center; border: 1.5px dashed var(--grey); box-sizing: border-box; }
+.jstate.s-k .jsicon { background: var(--jk); color: var(--good-ink); border: 0; } .jstate.s-p .jsicon { background: var(--jp); color: var(--note-ink); border: 0; }
+.jstate.s-n .jsicon { background: var(--jn); color: var(--bad-ink); border: 0; }
+.jstates .m { font-size: 12.5px; color: var(--ang-muted); }
+.jtags { display: flex; gap: 8px; flex-wrap: wrap; }
+.jtags button { min-height: 40px; display: flex; align-items: center; gap: 7px; padding: 0 14px 0 10px; border-radius: 999px; border: 1px solid var(--ang-border);
+  background: var(--ang-surface); font: 600 13px Inter, sans-serif; color: var(--ang-soft); cursor: pointer; }
+.jtags button.on { background: var(--acc); border-color: var(--acc); color: var(--ang-surface); }
+.jnote { display: flex; flex-direction: column; gap: 8px; }
+.jnote label { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; font-weight: 600; color: var(--ang-muted); }
+.jnote textarea { min-height: 64px; border: 1px solid var(--ang-border); background: var(--ang-surface); color: var(--ang-text); border-radius: 12px; padding: 10px 12px; font: 15px Inter, sans-serif; resize: vertical; }
+.jnotebar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.jnotebar .primary { margin-left: auto; min-height: 44px; padding: 0 22px; border-radius: 999px; font-weight: 600; cursor: pointer; }
+
+/* beside the day: this week and the run of check-ins */
+.jring { border-radius: 18px; background: var(--jnavy); color: #fff; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.jringhead { font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: #c9d3e0; }
+.jringrow { display: flex; align-items: center; gap: 16px; }
+.jringsvg { position: relative; width: 110px; height: 110px; flex: none; }
+.jringnum { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; line-height: 1.1; }
+.jringnum b { font-family: Montserrat, Inter, sans-serif; font-size: 26px; } .jringnum span { font-size: 11px; color: #c9d3e0; }
+.jringkey { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.jringkey span { display: flex; align-items: center; gap: 8px; } .jringkey i { width: 10px; height: 10px; border-radius: 999px; flex: none; }
+.jstreak { display: flex; align-items: center; gap: 10px; border-radius: 16px; border: 1px solid var(--ang-border); padding: 12px 16px; font-size: 13.5px; color: var(--gold); }
+.jstreak span { color: var(--ang-text); }
+
+/* Overview: today's prompt and the month */
+.jmonthbar { display: flex; align-items: center; gap: 6px; justify-content: flex-end; margin-top: -8px; }
+.jround { width: 34px; height: 34px; border-radius: 999px; border: 1px solid var(--ang-border); background: var(--ang-surface); color: var(--ang-text); display: grid; place-items: center; cursor: pointer; }
+.jround:disabled { opacity: .4; cursor: default; }
+.jmonth { min-width: 140px; text-align: center; font-size: 14px; font-weight: 700; }
+.jtoday { border-radius: 18px; background: var(--note-bg); padding: 16px 20px; display: flex; gap: 16px; align-items: center; text-decoration: none; color: var(--note-ink); flex-wrap: wrap; }
+.jtodayicon { flex: none; width: 44px; height: 44px; border-radius: 14px; background: var(--ang-surface); display: grid; place-items: center; color: var(--note-ink); }
+.jtodaytext { flex: 1 1 300px; display: flex; flex-direction: column; gap: 2px; font-size: 15px; color: var(--ang-text); }
+.jtodayhead { font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--note-ink); }
+.jtodaygo { font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 6px; }
+.jcalcard { border: 1px solid var(--ang-border); border-radius: 16px; padding: 18px 20px; gap: 12px; }
+.jcal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.jcalhead { font-size: 11.5px; font-weight: 600; color: var(--ang-muted); text-align: center; }
+.jcell { position: relative; min-height: 58px; border-radius: 10px; padding: 6px 7px; display: flex; flex-direction: column; justify-content: space-between;
+  background: var(--ang-surface); border: 1px dashed var(--ang-border); color: var(--ang-text); }
+.jcell.blank { visibility: hidden; }
+.jcell.s-k { background: var(--jk); border: 1px solid transparent; } .jcell.s-p { background: var(--jp); border: 1px solid transparent; }
+.jcell.s-n { background: var(--jn); border: 1px solid transparent; } .jcell.s-c { background: var(--ang-field); border: 1px solid var(--ang-border); }
+.jcell.future { opacity: .45; border-style: solid; }
+.jcell.today { outline: 2px solid var(--acc); outline-offset: 1px; }
+.jcell:not(.future):hover { box-shadow: 0 0 0 1px var(--grey) inset; }
+.jcfill { position: absolute; inset: 0; border-radius: 10px; z-index: 1; }
+.jctop { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; }
+.jcface { height: 22px; display: flex; align-items: flex-end; }
+.jcount { position: relative; z-index: 2; min-width: 18px; height: 18px; border-radius: 999px; background: var(--acc); color: var(--ang-surface); border: 0; padding: 0 4px;
+  font: 700 10.5px Inter, sans-serif; display: grid; place-items: center; cursor: pointer; }
+.jcount.small { display: inline-grid; min-width: 16px; height: 16px; font-size: 10px; cursor: default; }
+.jcal .tb { position: relative; z-index: 3; display: block; }
+.jcal .pop { display: none; position: absolute; z-index: 20; top: 24px; right: -8px; width: 250px; background: #061a32; color: #fff; border-radius: 12px; padding: 10px 12px;
+  box-shadow: 0 8px 24px rgba(6,26,50,.25); font-weight: 400; text-align: left; }
+.jcal .jcell:nth-child(7n+1) .pop, .jcal .jcell:nth-child(7n+2) .pop, .jcal .jcell:nth-child(7n+3) .pop { right: auto; left: -40px; }
+@media (hover: hover) { .jcal .tb:hover .pop { display: block; } }
+.jcal .tb.open .pop, .jcal .tb:focus-within .pop { display: block; }
+.pophead { display: block; font-size: 11.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #c9d3e0; margin-bottom: 6px; }
+.popitem { display: flex; align-items: center; gap: 8px; padding: 4px 0; border-top: 1px solid rgba(255,255,255,.1); font-size: 12.5px; }
+.poptag { font-size: 10.5px; font-weight: 700; border-radius: 999px; padding: 1px 7px; background: rgba(255,255,255,.15); color: #fff; }
+.poptag.in { background: rgba(43,179,165,.25); color: #8fe0d6; }
+.popwhat { color: #c9d3e0; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.popitem .up { color: #8fe0d6; } .popitem .down { color: #ffb3ba; }
+.popfoot { display: block; margin-top: 6px; font-size: 11.5px; color: #f2d38a; }
+.jkey { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12.5px; color: var(--ang-soft); align-items: center; }
+.jkey span { display: flex; gap: 6px; align-items: center; }
+.jkey i { width: 14px; height: 14px; border-radius: 4px; box-sizing: border-box; }
+.jkey i.s-k { background: var(--jk); } .jkey i.s-p { background: var(--jp); } .jkey i.s-n { background: var(--jn); }
+.jkey i.s-c { background: var(--ang-field); border: 1px solid var(--ang-border); } .jkey i.s-none { border: 1px dashed var(--grey); }
+@media (max-width: 640px) {
+  .jcell { min-height: 50px; padding: 4px 5px; } .jcal { gap: 4px; }
+  .jcal .pop { position: fixed; left: 16px !important; right: 16px !important; top: auto; bottom: 90px; width: auto; }
+  .jmoods button { flex: 1 0 56px; min-height: 76px; font-size: 12px; }
+  .jwday { flex: 1 0 64px; padding: 8px 4px; }
+  .jmonthbar { margin-top: 0; justify-content: center; }
+}

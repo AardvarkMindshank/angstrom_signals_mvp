@@ -1,0 +1,352 @@
+import React, { useEffect, useMemo, useState } from "react";
+import Icon from "../../components/Icon.jsx";
+import Mic from "../../components/Mic.jsx";
+import { T, lang } from "../../lib/i18n.js";
+import { supabase, me } from "../../lib/supabase.js";
+import { closes, connections } from "../../lib/api.js";
+import { watchlists, keyFor } from "../../lib/assets.js";
+import { price as fmtPrice, pct, tone } from "../../lib/format.js";
+import { journalDays, saveJournalDay, tradesByDay, readingsOn, todayIn, shiftDay, mondayOf, blankDay, PLAN_MAX } from "../../lib/journal.js";
+import { Video, Outlook, Passage } from "../snapshot/Snapshot.jsx";
+import { Rich } from "../../components/Navigator.jsx";
+import { Logo, assetHref } from "../../components/Search.jsx";
+import { tickerOf, useLogos } from "../../components/Fold.jsx";
+import { names as platformNames } from "../tradelog/Connections.jsx";
+import TradeCard from "../tradelog/TradeCard.jsx";
+import { Face, MOODS, TAGS, NEXT_STATE, STATE_WORD, STATE_ICON, dayState, streak, tradeName } from "./parts.jsx";
+
+// 📔 Journal › Daily log (29 Nov 2026, approved mock-up B): one day from morning to evening. The week strip picks the
+// day; then the morning (the day's video, Morning Outlook and Passage Plan, and the member's own plan points), the
+// market that day, the trades opened and closed that day (from the Trade log), and the evening check-in (mood, each
+// plan point kept or not, a few tags, a note, by voice too). Beside it: this week at a glance and the check-in run.
+const loc = () => ({ "zh-CN": "zh-CN", "pt-BR": "pt-BR", th: "th-TH-u-ca-gregory" }[lang] || lang || "en");
+const dayLabel = (d) => new Intl.DateTimeFormat(loc(), { weekday: "short", day: "numeric", timeZone: "UTC" }).format(new Date(d + "T12:00:00Z"));
+const longDay = (d) => new Intl.DateTimeFormat(loc(), { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(d + "T12:00:00Z"));
+const clock = (iso, zone) => { try { return new Intl.DateTimeFormat(loc(), { hour: "2-digit", minute: "2-digit", timeZone: zone }).format(new Date(iso)); } catch (e) { return ""; } };
+const REGIME = () => ({ trending_up: [T("Trending up"), "up"], trending_down: [T("Trending down"), "down"], trending_mixed: [T("Trending, mixed"), "side"],
+  ranging: [T("Ranging"), "side"], transitional: [T("Transitional"), "side"] });
+const ARROW = { up: "arrow-up-right", down: "arrow-down-right", side: "arrow-right" };
+
+export default function DailyLog({ account, day: asked }) {
+  const zone = account.zone;
+  const today = todayIn(zone);
+  const day = asked && asked <= today ? asked : today;
+  const go = (d) => { window.location.hash = d === today ? "journal/day" : `journal/day/${d}`; };
+  const monday = mondayOf(day), sunday = shiftDay(monday, 6);
+  const week = useMemo(() => Array.from({ length: 7 }, (_, i) => shiftDay(monday, i)), [monday]);
+
+  const [days, setDays] = useState(null);           // journal rows by day, the last 90 days and this week
+  const [trades, setTrades] = useState({});
+  const [conns, setConns] = useState([]);
+  const [market, setMarket] = useState(null);
+  const [written, setWritten] = useState(null);
+  const [row, setRow] = useState(blankDay(day));
+  const [open, setOpen] = useState(null);            // the trade shown in full below the cards
+  useEffect(() => { connections().then(setConns).catch(() => setConns([])); }, []);
+  useEffect(() => {
+    let live = true;
+    const from = monday < shiftDay(today, -90) ? monday : shiftDay(today, -90);
+    journalDays(from, sunday > today ? sunday : today).then((d) => live && setDays(d)).catch(() => live && setDays({}));
+    tradesByDay(monday, sunday, zone).then((t) => live && setTrades(t)).catch(() => live && setTrades({}));
+    return () => { live = false; };
+  }, [monday]);
+  useEffect(() => { setRow((days && days[day]) || blankDay(day)); setOpen(null); }, [day, days]);
+  // The Passage Plan written by the Navigator that day, as the Logbook shows it.
+  useEffect(() => {
+    let live = true; setWritten(null);
+    (async () => {
+      try {
+        const u = await me();
+        const { data } = await supabase.from("navigator_logbook").select("day, body, created_at").eq("owner_id", u.user.id).eq("kind", "passage_plan")
+          .eq("day", day).order("created_at", { ascending: false }).limit(1);
+        if (live && data && data[0] && data[0].body) setWritten(data[0].body);
+      } catch (e) { /* none */ }
+    })();
+    return () => { live = false; };
+  }, [day]);
+
+  const ofDay = trades[day] || { opened: [], closed: [] };
+  const cards = useMemo(() => {
+    const seen = new Map();
+    ofDay.opened.forEach((t) => seen.set((t.live ? "p" : "t") + t.id, { t, opened: true, closed: false }));
+    ofDay.closed.forEach((t) => { const k = "t" + t.id; seen.set(k, { t, opened: seen.has(k), closed: true }); });
+    return [...seen.values()].sort((a, b) => String(a.closed ? a.t.closed_at : a.t.opened_at).localeCompare(String(b.closed ? b.t.closed_at : b.t.opened_at)));
+  }, [trades, day]);
+
+  // The market that day: the assets traded that day first, then the watchlist, six at most.
+  useEffect(() => {
+    let live = true; setMarket(null);
+    (async () => {
+      const picked = new Map();
+      cards.forEach(({ t }) => { if (t.asset_key && !picked.has(t.asset_key)) picked.set(t.asset_key, tradeName(t)); });
+      try {
+        const w = await watchlists();
+        [["crypto", w.crypto], ["equity", w.equity]].forEach(([kind, list]) => Object.entries(list || {}).forEach(([id, name]) => {
+          const k = keyFor(kind, id); if (!picked.has(k)) picked.set(k, tickerOf(String(name || id)));
+        }));
+      } catch (e) { /* no watchlist */ }
+      const keys = [...picked.keys()].slice(0, 6);
+      const got = await readingsOn(day, keys).catch(() => ({}));
+      if (live) setMarket(keys.filter((k) => got[k]).map((k) => ({ key: k, name: picked.get(k), r: got[k] })));
+    })();
+    return () => { live = false; };
+  }, [day, cards.length]);
+
+  if (days === null) return <div className="empty">{T("Loading…")}</div>;
+  const label = platformNames(conns);
+  const isFuture = (d) => d > today;
+  return (
+    <>
+      <div className="jweek" role="group" aria-label={T("Week")}>
+        <button type="button" className="jwarrow" onClick={() => go(shiftDay(day, -7))} aria-label={T("The week before")} title={T("The week before")}><Icon n="chevron-left" size={16} /></button>
+        {week.map((d) => {
+          const r = days[d], st = dayState(r), n = (trades[d] ? new Set([...trades[d].opened, ...trades[d].closed].map((t) => (t.live ? "p" : "t") + t.id)).size : 0);
+          return (
+            <button key={d} type="button" disabled={isFuture(d)} onClick={() => go(d)} aria-current={d === day ? "date" : undefined}
+              className={`jwday s-${st || "none"}${d === day ? " on" : ""}`} aria-label={longDay(d)} title={longDay(d)}>
+              <span className="jwlabel">{dayLabel(d)}</span>
+              <span className={r && r.mood ? "jwface" : "jwface none"}><Face mood={r && r.mood ? r.mood : 3} size={30} stroke={1.8} label={r && r.mood ? MOODS()[r.mood - 1] : undefined} /></span>
+              <span className="jwdots">{Array.from({ length: Math.min(n, 6) }, (_, i) => <i key={i} />)}</span>
+            </button>
+          );
+        })}
+        <button type="button" className="jwarrow" disabled={sunday >= today} onClick={() => go(shiftDay(day, 7) > today ? today : shiftDay(day, 7))} aria-label={T("The week after")} title={T("The week after")}><Icon n="chevron-right" size={16} /></button>
+      </div>
+
+      <div className="jdaywrap">
+        <div className="jmain">
+          <h2 className="jdayhead">{longDay(day)}{day === today && <span className="m"> · {T("Today")}</span>}</h2>
+
+          <section className="jsec">
+            <div className="jsechead"><h2>{T("Morning")}</h2><span className="m">{T("The day's video, Morning Outlook and Passage Plan, kept for two weeks.")}</span></div>
+            <div className="snaptop logtop">
+              <Video account={account} day={day} key={"v" + day} />
+              <Outlook day={day} />
+              <Passage account={account} day={day} written={written ? <Rich text={written} /> : null} key={"p" + day} />
+            </div>
+            {["pro", "elite"].includes(account.plan) && <p className="sub" style={{ margin: 0 }}><Icon n="mic" size={16} /> {T("Listen in a podcast app:")} <a className="linkish" href="#settings/logbook">{T("get the feed links in ⚙️ Settings")} ›</a></p>}
+          </section>
+
+          <PlanBox row={row} day={day} onSaved={(r) => setDays((all) => ({ ...all, [day]: r }))} />
+
+          {market && market.length > 0 && (
+            <section className="jsec">
+              <div className="jsechead"><h2>{T("Market that day")}</h2><span className="m">{T("MarketNavi's daily reading of each asset")}</span></div>
+              <div className="jmarket">
+                {market.map(({ key, name, r }) => {
+                  const [word, way] = REGIME()[r.regime] || [r.trend > 0 ? T("Trending up") : r.trend < 0 ? T("Trending down") : T("Ranging"), r.trend > 0 ? "up" : r.trend < 0 ? "down" : "side"];
+                  return (
+                    <a key={key} className={"jmk " + way} href={assetHref(key, "chart")} title={T("Open {name}", { name })}>
+                      <span className="jmkicon"><Icon n={ARROW[way]} size={18} tone={false} /></span>
+                      <span className="jmktext"><b>{name}</b><span>{word}</span></span>
+                    </a>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
+          <section className="jsec">
+            <div className="jsechead"><h2>{T("Your trades this day")}</h2><span className="m">{T("From the Trade log")}</span></div>
+            {!conns.length ? <p className="sub">{T("Connect a trading platform in the Trade log and your trades show here by day.")} <a className="linkish" href="#journal/trades">{T("Open the Trade log")} ›</a></p>
+              : !cards.length ? <p className="sub">{T("No trades opened or closed this day.")}</p>
+              : (
+                <div className="jtrades">
+                  {cards.map((c) => <TradeTile key={(c.t.live ? "p" : "t") + c.t.id} c={c} day={day} zone={zone} where={label[c.t.connection_id]}
+                    on={open === c.t.id && !c.t.live} onOpen={() => setOpen(open === c.t.id ? null : c.t.id)} />)}
+                </div>
+              )}
+            {open && (() => { const c = cards.find((x) => !x.t.live && x.t.id === open); return c && c.t.closed_at ? <TradeCard trip={c.t} onClose={() => setOpen(null)} /> : null; })()}
+          </section>
+
+          <CheckIn row={row} setRow={setRow} day={day} future={isFuture(day)} onSaved={(r) => setDays((all) => ({ ...all, [day]: r }))} />
+        </div>
+
+        <aside className="jside">
+          <WeekRing week={week} days={days} today={today} />
+          <div className="jstreak"><Icon n="flame" size={20} tone={false} /><span>{T("{n} days checking in without a gap", { n: streak(days, today) })}</span></div>
+        </aside>
+      </div>
+    </>
+  );
+}
+
+// Your plan for the day: a few points, written (or said) in the morning, that the evening check-in ticks against.
+function PlanBox({ row, day, onSaved }) {
+  const [text, setText] = useState("");
+  const [msg, setMsg] = useState("");
+  const plan = row.plan || [];
+  const save = async (next) => {
+    setMsg("");
+    try { onSaved(await saveJournalDay({ ...row, plan: next }, false)); setMsg(T("Saved.")); setTimeout(() => setMsg(""), 2500); }
+    catch (e) { setMsg(T("Could not save. Please try again.")); }
+  };
+  const add = (e) => { e.preventDefault(); const t = text.trim(); if (!t || plan.length >= PLAN_MAX) return; setText(""); save([...plan, { t, s: null }]); };
+  return (
+    <section className="jsec jplan">
+      <div className="jsechead"><h2><Icon n="target" size={18} /> {T("Your plan for the day")}</h2><span className="m">{T("A few points the evening check-in can tick against.")}</span></div>
+      {plan.length > 0 && (
+        <div className="jpoints">
+          {plan.map((p, i) => (
+            <span key={i} className="jpoint">{p.t}
+              <button type="button" className="ghost icon" onClick={() => save(plan.filter((_, j) => j !== i))} aria-label={T("Remove this point")} title={T("Remove this point")}><Icon n="x" size={14} tone={false} /></button>
+            </span>
+          ))}
+        </div>
+      )}
+      {plan.length < PLAN_MAX && (
+        <form className="jadd" onSubmit={add}>
+          <input type="text" value={text} maxLength={160} onChange={(e) => setText(e.target.value)} enterKeyHint="done"
+            placeholder={plan.length ? T("Another point") : T("e.g. Buy SOL only near its 50-day average")} aria-label={T("Add a plan point")} />
+          <Mic value={text} onChange={setText} max={160} />
+          <button type="submit" className="ghost" disabled={!text.trim()}><Icon n="plus" size={16} /> {T("Add")}</button>
+        </form>
+      )}
+      {msg && <span className="m jmsg" role="status">{msg}</span>}
+      {!plan.length && <p className="sub" style={{ margin: 0 }}>{day ? T("No plan points for this day yet.") : ""}</p>}
+    </section>
+  );
+}
+
+// "Bought 158.40 at 09:14": whole sentences, so each language can order the words its own way.
+function footLine(kind, p, time) {
+  if (p == null) return { bought: T("Bought at {time}", { time }), short: T("Sold short at {time}", { time }), sold: T("Sold at {time}", { time }), back: T("Bought back at {time}", { time }) }[kind];
+  return { bought: T("Bought at {price}, {time}", { price: p, time }), short: T("Sold short at {price}, {time}", { price: p, time }),
+    sold: T("Sold at {price}, {time}", { price: p, time }), back: T("Bought back at {price}, {time}", { price: p, time }) }[kind];
+}
+
+// One trade of the day: what it was, the price around that day, when and at what, and how it went.
+function TradeTile({ c, day, zone, where, on, onOpen }) {
+  const t = c.t;
+  const [pts, setPts] = useState(null);
+  const logos = useLogos([t.asset_key]);
+  useEffect(() => { let live = true; if (t.asset_key) closes(t.asset_key).then((rows) => live && setPts(rows)).catch(() => {}); return () => { live = false; }; }, [t.asset_key]);
+  const short = t.direction === "short";
+  const tag = t.live ? T("Still open") : c.opened && c.closed ? T("Opened and closed") : c.closed ? T("Closed") : T("Opened");
+  const at = c.closed ? t.closed_at : t.opened_at;
+  const px = c.closed ? t.exit_price : t.entry_price;
+  const kind = c.closed ? (short ? "back" : "sold") : (short ? "short" : "bought");
+  const res = t.live ? (t.invested_usd ? (t.pnl_usd / t.invested_usd) * 100 : null) : t.closed_at ? t.result_pct : null;
+  const spark = useMemo(() => {
+    if (!pts || pts.length < 5) return null;
+    const lo = shiftDay(day, -12), hi = shiftDay(day, 6);
+    const w = pts.filter(([d]) => d >= lo && d <= hi);
+    if (w.length < 4) return null;
+    const vals = w.map((p) => p[1]), min = Math.min(...vals), max = Math.max(...vals);
+    const xy = w.map(([d, v], i) => [4 + (i * 232) / (w.length - 1), 50 - ((v - min) / (max - min || 1)) * 44, d]);
+    let at2 = xy.findIndex((p) => p[2] >= day); if (at2 < 0) at2 = xy.length - 1;
+    return { line: xy.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" "), dot: xy[at2], up: vals[vals.length - 1] >= vals[0] };
+  }, [pts, day]);
+  const inner = (
+    <>
+      <span className="jttop">
+        <Logo a={{ symbol: tradeName(t) }} src={logos[t.asset_key]} size={36} />
+        <span className="jtname"><b>{tradeName(t)}</b>{where && <span className="m"> {where}</span>}<span className="jtsub">{t.name && t.name !== t.symbol ? t.name : (short ? T("Sell") : T("Buy"))}{t.copied ? " · " + T("Copied") : ""}</span></span>
+        <span className={"jttag " + (t.live ? "live" : c.closed ? "closed" : "opened")}>{tag}</span>
+      </span>
+      {spark && (
+        <svg viewBox="0 0 240 56" width="100%" height="56" aria-hidden="true" className="jtspark">
+          <polyline points={spark.line} fill="none" stroke={spark.up ? "var(--good)" : "var(--warn)"} strokeWidth="2.2" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+          <circle cx={spark.dot[0]} cy={spark.dot[1]} r="5" fill="var(--ang-surface)" stroke="var(--ang-text)" strokeWidth="2.5" />
+        </svg>
+      )}
+      <span className="jtfoot"><span>{footLine(kind, px != null ? fmtPrice(px) : null, clock(at, zone))}</span>
+        <b className={tone(res)}>{res == null ? "" : pct(res, 1)}</b></span>
+    </>
+  );
+  if (t.live) return t.asset_key ? <a className="jtrade" href={assetHref(t.asset_key, "chart")}>{inner}</a> : <div className="jtrade">{inner}</div>;
+  if (!t.closed_at) return <div className="jtrade">{inner}</div>;
+  return <button type="button" className={"jtrade" + (on ? " on" : "")} onClick={onOpen} aria-expanded={on}>{inner}</button>;
+}
+
+// The evening check-in: how the day felt, each plan point kept or not, a few tags, and a note (typed or said).
+function CheckIn({ row, setRow, day, future, onSaved }) {
+  const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
+  const set = (patch) => { setRow({ ...row, ...patch }); setMsg(""); };
+  const words = STATE_WORD();
+  const save = async () => {
+    setBusy(true); setMsg("");
+    try { const r = await saveJournalDay(row, true); onSaved(r); setMsg(T("Check-in saved.")); }
+    catch (e) { setMsg(T("Could not save. Please try again.")); }
+    setBusy(false);
+  };
+  const toggleTag = (k) => set({ tags: row.tags.includes(k) ? row.tags.filter((x) => x !== k) : [...row.tags, k] });
+  return (
+    <section className="jcheck">
+      <div className="jsechead"><span className="jmoon"><Icon n="moon" size={18} tone={false} /></span><h2>{T("Evening check-in")}</h2><span className="m">{T("A few taps. Only you see it.")}</span></div>
+      {future ? <p className="sub">{T("The check-in opens on the day.")}</p> : (
+        <>
+          <div className="jmoods" role="group" aria-label={T("How was the day?")}>
+            {MOODS().map((w, i) => (
+              <button key={w} type="button" className={row.mood === i + 1 ? "on" : ""} aria-pressed={row.mood === i + 1} onClick={() => set({ mood: row.mood === i + 1 ? null : i + 1 })}>
+                <Face mood={i + 1} size={36} stroke={1.7} />{w}
+              </button>
+            ))}
+          </div>
+          {row.plan.length > 0 && (
+            <div className="jstates">
+              <span className="jlabel">{T("Plan points")}</span>
+              {row.plan.map((p, i) => (
+                <button key={i} type="button" className={"jstate s-" + (p.s || "none")} title={p.s ? words[p.s] : T("Tap to say how it went: kept, partly, not kept")}
+                  onClick={() => set({ plan: row.plan.map((q, j) => (j === i ? { ...q, s: NEXT_STATE[q.s || null] } : q)) })}>
+                  <span className="jsicon">{p.s ? <Icon n={STATE_ICON[p.s]} size={14} tone={false} /> : null}</span>{p.t}
+                  {p.s && <span className="sr">{" · " + words[p.s]}</span>}
+                </button>
+              ))}
+              <span className="m">{T("Tap to cycle: kept, partly, not kept")}</span>
+            </div>
+          )}
+          <div className="jtags">
+            {TAGS().map(([k, w, icon, tip]) => (
+              <button key={k} type="button" className={row.tags.includes(k) ? "on" : ""} aria-pressed={row.tags.includes(k)} title={tip} onClick={() => toggleTag(k)}>
+                <Icon n={icon} size={16} tone={false} />{w}
+              </button>
+            ))}
+          </div>
+          <div className="jnote">
+            <label>{T("Anything else about the day? Type it, or press the microphone and say it.")}
+              <textarea rows={2} maxLength={4000} value={row.note} onChange={(e) => set({ note: e.target.value })} />
+            </label>
+            <div className="jnotebar">
+              <Mic value={row.note} onChange={(v) => set({ note: v })} max={4000} size={20} />
+              {msg && <span className="m" role="status">{msg}</span>}
+              <button type="button" className="primary" disabled={busy} onClick={save}>{row.checked_in_at ? T("Save changes") : T("Save check-in")}</button>
+            </div>
+          </div>
+        </>
+      )}
+    </section>
+  );
+}
+
+// This week: days checked in, and how they went against their plan, as one ring.
+function WeekRing({ week, days, today }) {
+  const n = { k: 0, p: 0, n: 0, c: 0, ahead: 0 };
+  week.forEach((d) => { const s = dayState(days[d]); if (s) n[s] += 1; else if (d > today) n.ahead += 1; });
+  const done = n.k + n.p + n.n + n.c;
+  const C = 2 * Math.PI * 44;
+  let off = 0;
+  const seg = (count, colour) => { const len = (count / 7) * C; const el = count ? <circle key={colour} cx="55" cy="55" r="44" fill="none" stroke={colour} strokeWidth="12" strokeDasharray={`${Math.max(0, len - 2)} ${C}`} strokeDashoffset={-off} transform="rotate(-90 55 55)" /> : null; off += len; return el; };
+  const rings = [seg(n.k, "#2bb3a5"), seg(n.p, "#c69420"), seg(n.n, "#f0626e"), seg(n.c, "rgba(255,255,255,.7)")];
+  return (
+    <div className="jring">
+      <span className="jringhead">{T("This week")}</span>
+      <div className="jringrow">
+        <div className="jringsvg">
+          <svg width="110" height="110" viewBox="0 0 110 110" role="img" aria-label={T("{n} of 7 days checked in", { n: done })}>
+            <circle cx="55" cy="55" r="44" fill="none" stroke="rgba(255,255,255,.12)" strokeWidth="12" />{rings}
+          </svg>
+          <div className="jringnum"><b>{done}</b><span>{T("of 7 days")}</span></div>
+        </div>
+        <div className="jringkey">
+          <span><i style={{ background: "#2bb3a5" }} />{T("Plan kept {n}", { n: n.k })}</span>
+          <span><i style={{ background: "#c69420" }} />{T("Partly {n}", { n: n.p })}</span>
+          <span><i style={{ background: "#f0626e" }} />{T("Not kept {n}", { n: n.n })}</span>
+          {n.c > 0 && <span><i style={{ background: "rgba(255,255,255,.7)" }} />{T("Checked in, no plan {n}", { n: n.c })}</span>}
+          {n.ahead > 0 && <span><i style={{ background: "rgba(255,255,255,.25)" }} />{T("To come {n}", { n: n.ahead })}</span>}
+        </div>
+      </div>
+    </div>
+  );
+}

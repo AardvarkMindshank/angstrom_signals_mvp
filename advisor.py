@@ -225,8 +225,7 @@ NEW_APP_PAGES = """Where things are in the app (the bar at the top, then each pa
 - Market sentiment: [crypto market](#mood/crypto) and [stock market](#mood/stock)
 - Tides [Tides](#tides): the macro layer: tide, currents, sea state, macro calendar
 - Lattice, the research workspace: [Signal Groups](#lattice/groups), [Signal Sets](#lattice/sets), [Prism Scan](#lattice/prism), [Funnels](#lattice/funnels), [Soundings](#lattice/soundings)
-- Logbook [Logbook](#logbook): each day's video, Outlook and Passage Plan, two weeks back
-- Trade Log [Trade Log](#tradelog): your own trades from connected platforms; tabs Performance, Edge, Risk & exits, Behaviour, Open now, Trades; [add or manage platforms](#tradelog/manage)
+- Journal [Journal](#journal): the whole trading day in one place. [Overview](#journal): the month as a calendar (plan kept, mood, trades per day) and today's prompt. [Daily log](#journal/day): one day, morning to evening: the day's video, Morning Outlook and Passage Plan (two weeks back), your plan points, the market that day, your trades opened and closed that day, and the evening check-in (mood, plan points kept or not, tags, a note, by voice too). [Trade log](#journal/trades): your own trades from connected platforms; tabs Performance, Edge, Risk & exits, Behaviour, Open now, Trades; [add or manage platforms](#journal/trades/manage). [Review](#journal/review): the weekly review of your trades
 - Alerts [Alerts](#alerts): the bell's list of alerts and notifications
 - Settings: [Account](#settings/account), [Display & language](#settings/display), [Markets & watchlists](#settings/markets), [Alerts & email](#settings/alerts), [Logbook & podcasts](#settings/logbook), [AI](#settings/ai), [Chat & communities](#settings/privacy), [Lattice](#settings/lattice)
 - Help [Help and guides](#help/start), [Training videos](#help/videos), [Feedback](#help/feedback)
