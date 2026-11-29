@@ -105,7 +105,29 @@ def latest_regime(df: pd.DataFrame, confirm: int = CONFIRM, lookback: int = LOOK
     state = table["state"].iloc[-1]
     direction = table["direction"].iloc[-1]
     label = state if state != TRENDING else f"{TRENDING}_{direction}"
-    return {"state": state, "direction": direction, "label": label}
+    out = {"state": state, "direction": direction, "label": label}
+    if label == f"{TRENDING}_mixed":
+        out["detail"] = mixed_detail(df)
+    return out
+
+
+def mixed_detail(df: pd.DataFrame) -> str:
+    """Which way a trending-but-mixed market leans, by the same three numbers (29 Nov 2026): "down_unconfirmed" when
+    the price is below both averages but the 50-day is still above the 200-day (no cross yet), "up_unconfirmed" for
+    the mirror image, else "between" (the price sits between the two averages). The label itself stays mixed: the
+    direction is only confirmed once the averages line up."""
+    try:
+        last = df.iloc[-1]
+        c, s50, s200 = (float(last[k]) if k in df.columns else float("nan") for k in ("close", "sma_50", "sma_200"))
+    except (TypeError, ValueError, KeyError, IndexError):
+        return "between"
+    if any(pd.isna(v) for v in (c, s50, s200)):
+        return "between"
+    if c < s50 and c < s200 and s50 >= s200:
+        return "down_unconfirmed"
+    if c > s50 and c > s200 and s50 <= s200:
+        return "up_unconfirmed"
+    return "between"
 
 
 def multipliers_for(state: str | None) -> dict:
