@@ -88,7 +88,7 @@ def test_post_uploads_the_file_as_one_chunk(monkeypatch):
 
 
 def test_api_errors_are_plain_words(monkeypatch):
-    monkeypatch.setattr(tk.requests, "post", lambda url, **k: R({"error": {"code": "spam_risk_too_many_posts", "message": "Too many posts today"}}))
+    monkeypatch.setattr(tk.requests, "post", lambda url, **k: R({"error": {"code": "some_new_code", "message": "Too many posts today"}}))
     with pytest.raises(tk.TikTokError, match="Too many posts"):
         tk.status({"access_token": "a"}, "p1")
 
@@ -98,3 +98,9 @@ def test_unapproved_app_private_account_rule_in_plain_words(monkeypatch):
                         "message": "Please review our integration guidelines at https://developers.tiktok.com/doc/content-sharing-guidelines/"}}))
     with pytest.raises(tk.TikTokError, match="private TikTok account"):
         tk.post_video({"access_token": "a"}, b"x" * 10, {"privacy_level": "SELF_ONLY"})
+
+
+def test_known_codes_get_plain_words(monkeypatch):
+    monkeypatch.setattr(tk.requests, "post", lambda url, **k: R({"error": {"code": "spam_risk_too_many_posts", "message": "x"}}))
+    with pytest.raises(tk.TikTokError, match="daily posting limit"):
+        tk.status({"access_token": "a"}, "p1")
