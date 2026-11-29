@@ -28,8 +28,14 @@ export default function News({ rep, score, at }) {
   };
   const fromStrip = (k) => {
     setSel(k); setOpen(k);
-    const el = rows.current[k];
-    if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+    // Only when the story isn't already on screen (29 Nov 2026: the page jumped even when it was in view); measured
+    // after it opens, so its "why" fits too.
+    requestAnimationFrame(() => {
+      const el = rows.current[k];
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      if (r.top < 70 || r.bottom > window.innerHeight) el.scrollIntoView({ behavior: "smooth", block: r.height > window.innerHeight - 90 ? "start" : "nearest" });
+    });
   };
   const fromList = (k) => {
     setSel(sel === k ? null : k);
