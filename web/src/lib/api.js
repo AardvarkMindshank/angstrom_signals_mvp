@@ -44,7 +44,7 @@ export function insights(scope, whose, period) {
 
 export const TRADE_COLS = "id,user_id,connection_id,asset_key,asset_class,closed_at,opened_at,name,symbol,direction,net_result_usd,"
   + "result_pct,risk_r,exit_kind,kept_pct,after20_pct,copied,leverage,entry_price,exit_price,invested_usd,fees_usd,"
-  + "stop_loss,take_profit,parts";
+  + "stop_loss,take_profit,parts,position_id";
 
 // A page of closed trades, newest first, with MarketNavi's readings at entry and exit.
 export async function trades({ scope, whose, since, cls, offset, limit = 50, hideRewards, terms, quick }) {

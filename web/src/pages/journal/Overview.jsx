@@ -7,6 +7,8 @@ import { Logo } from "../../components/Search.jsx";
 import { useLogos } from "../../components/Fold.jsx";
 import { journalDays, tradesByDay, todayIn, shiftDay, monthStart, monthDays, weekdayOf, mondayOf, isDay, dayIn } from "../../lib/journal.js";
 import { Face, MOODS, dayState, streak, tradeName } from "./parts.jsx";
+import { plans as loadPlans, planKey, heldDays, ranPast } from "../../lib/plans.js";
+import { PURPOSE, PurposeIcon, KINDS } from "./Purpose.jsx";
 
 // 📔 Journal › Overview (29 Nov 2026, approved mock-up A). The period switch and the month arrows sit in the Journal's
 // header (OverviewBar). Then: the latest weekly review, four rings for the period (each against the period before), week
@@ -74,6 +76,8 @@ export default function Overview({ account, route }) {
   const [days, setDays] = useState(null);
   const [trades, setTrades] = useState({});
   const [rv, setRv] = useState(null);
+  const [plans, setPlans] = useState({});
+  useEffect(() => { loadPlans().then(setPlans).catch(() => setPlans({})); }, []);
   useEffect(() => {
     let live = true; setDays(null);
     journalDays(from, today).then((d) => live && setDays(d)).catch(() => live && setDays({}));
@@ -104,13 +108,14 @@ export default function Overview({ account, route }) {
           <span>{checked ? T("Checked in. Well done.") : planned ? T("Your plan is set. Check in this evening.") : T("Start the day: watch the Morning Outlook and set a few plan points.")}</span></span>
         <span className="jtodaygo">{checked ? T("Open today") : planned ? T("Check in") : T("Plan today")}<Icon n="chevron-right" size={16} tone={false} /></span>
       </a>
-      <Rings days={days} trades={trades} sp={sp} period={period} />
-      <WeekByWeek days={days} trades={trades} end={sp.end} />
+      <Rings days={days} trades={trades} sp={sp} period={period} plans={plans} />
+      <WeekByWeek days={days} trades={trades} end={sp.end} plans={plans} />
       <div className="jtwo">
         <Calendar days={days} trades={trades} month={month} today={today} />
         <MoodActivity days={days} trades={trades} end={sp.end} />
       </div>
-      <TradesOverTime trades={trades} from={ganttFrom} end={sp.end} zone={zone} />
+      <TradesOverTime trades={trades} from={ganttFrom} end={sp.end} zone={zone} plans={plans} />
+      <ResultsByPurpose trades={trades} end={sp.end} plans={plans} />
     </>
   );
 }
@@ -129,15 +134,16 @@ function collect(trades, a, b) {
 }
 
 // ---- the four rings ----------------------------------------------------------------------------------------------
-function Rings({ days, trades, sp, period }) {
+function Rings({ days, trades, sp, period, plans }) {
   const count = (a, b) => {
     const list = between(a, b);
     const done = list.filter((d) => dayState(days[d]));
     const answered = done.filter((d) => ["k", "p", "n"].includes(dayState(days[d])));
     const kept = answered.filter((d) => dayState(days[d]) === "k");
     const withPlan = list.filter((d) => days[d] && days[d].plan && days[d].plan.length);
-    const cl = collect(trades, a, b).closed;
-    return { days: list.length, done: done.length, answered: answered.length, kept: kept.length, plan: withPlan.length, closed: cl.length, up: cl.filter((x) => x.net_result_usd > 0).length };
+    const got = collect(trades, a, b), cl = got.closed;
+    return { days: list.length, done: done.length, answered: answered.length, kept: kept.length, plan: withPlan.length, closed: cl.length, up: cl.filter((x) => x.net_result_usd > 0).length,
+      opened: got.opened.length, purposed: got.opened.filter((x) => plans[planKey(x)]).length };
   };
   const now = count(sp.start, sp.end), was = count(sp.prevStart, sp.prevEnd);
   const before = period === "week" ? T("Last week") : period === "quarter" ? T("The quarter before") : monthName(sp.prevStart);
@@ -150,7 +156,7 @@ function Rings({ days, trades, sp, period }) {
   const rings = [
     ring(T("Check-ins"), now.done, now.days, so, was.done, was.days, "var(--acc)"),
     ring(T("Plan kept"), now.kept, now.answered, T("days with a plan answered, fully kept"), was.kept, was.answered, "var(--good)"),
-    ring(T("Plan set"), now.plan, now.days, T("days with plan points"), was.plan, was.days, "var(--gold)"),
+    ring(T("Purpose set"), now.purposed, now.opened, T("new trades with a purpose"), was.purposed, was.opened, "var(--gold)"),
     ring(T("Closed up"), now.up, now.closed, T("trades closed in profit"), was.up, was.closed, "#2f6fb3"),
   ];
   const C = 2 * Math.PI * 40;
@@ -177,13 +183,15 @@ function Rings({ days, trades, sp, period }) {
 }
 
 // ---- week by week, the last 8 weeks ------------------------------------------------------------------------------
-function WeekByWeek({ days, trades, end }) {
+function WeekByWeek({ days, trades, end, plans }) {
   const mondays = Array.from({ length: 8 }, (_, i) => shiftDay(mondayOf(end), (i - 7) * 7));
   const wk = (m) => between(m, shiftDay(m, 6));
   const label = (m) => T("{a} to {b}", { a: dayShort(m), b: dayShort(shiftDay(m, 6)) });
   const checked = mondays.map((m) => wk(m).filter((d) => dayState(days[d])).length);
   const plan = mondays.map((m) => wk(m).map((d) => dayState(days[d])).filter((s) => ["k", "p", "n"].includes(s)));
-  const closed = mondays.map((m) => collect(trades, m, shiftDay(m, 6)).closed.map((x) => (x.net_result_usd > 0 ? "w" : "l")));
+  const purposed = mondays.map((m) => collect(trades, m, shiftDay(m, 6)).opened.map((x) => (plans[planKey(x)] ? "y" : "o")));
+  const timed = mondays.map((m) => collect(trades, m, shiftDay(m, 6)).closed.map((x) => ({ x, p: plans[planKey(x)] })).filter((r) => r.p && r.p.out_days)
+    .map((r) => (ranPast(heldDays(r.x), r.p.out_days) ? "r" : "w")));
   const last = 7, best = Math.max(...checked);
   const head = (n, of) => ({ now: T("{n} of {of}", { n, of }), share: of ? Math.round((n / of) * 100) + "%" : "" });
   const dots = (lists, kinds, unit) => lists.map((l, i) => ({ title: `${label(mondays[i])}: ${l.length} ${unit}` + (l.length ? " (" + Object.entries(kinds).map(([k, v]) => `${l.filter((x) => x === k).length} ${v[1]}`).join(", ") + ")" : ""), dots: l, last: i === last }));
@@ -193,9 +201,13 @@ function WeekByWeek({ days, trades, end }) {
     { label: T("Plan kept"), ...head(plan[last].filter((s) => s === "k").length, plan[last].length),
       kinds: { k: ["k", T("kept")], p: ["p", T("partly")], n: ["n", T("not kept")] }, cols: dots(plan, { k: [0, T("kept")], p: [0, T("partly")], n: [0, T("not kept")] }, T("days")),
       note: T("Every day with a plan answered is one dot"), tone: "plain" },
-    { label: T("Closed in profit"), ...head(closed[last].filter((s) => s === "w").length, closed[last].length),
-      kinds: { w: ["w", T("in profit")], l: ["l", T("at a loss")] }, cols: dots(closed, { w: [0, T("in profit")], l: [0, T("at a loss")] }, T("closed trades")),
-      note: T("Every closed trade is one dot"), tone: "plain" },
+    { label: T("Trades with a purpose"), ...head(purposed[last].filter((s) => s === "y").length, purposed[last].length),
+      kinds: { y: ["y", T("with a purpose")], o: ["o", T("without")] }, cols: dots(purposed, { y: [0, T("with a purpose")], o: [0, T("without")] }, T("trades")),
+      note: T("Every trade opened is one dot"), tone: "plain" },
+    { label: T("Closed within plan"), ...head(timed[last].filter((s) => s === "w").length, timed[last].length),
+      kinds: { w: ["w", T("within plan")], r: ["r", T("ran past its time")] }, cols: dots(timed, { w: [0, T("within plan")], r: [0, T("ran past its time")] }, T("closed trades")),
+      note: timed[last].filter((s) => s === "r").length ? T("{n} of {of} ran past their time this week", { n: timed[last].filter((s) => s === "r").length, of: timed[last].length }) : T("Every closed trade with a time limit is one dot"),
+      tone: timed[last].filter((s) => s === "r").length ? "warn" : "plain" },
   ];
   return (
     <section className="jwbw">
@@ -322,7 +334,7 @@ function MoodActivity({ days, trades, end }) {
 }
 
 // ---- your trades over time, the last 60 days ---------------------------------------------------------------------
-function TradesOverTime({ trades, from, end, zone }) {
+function TradesOverTime({ trades, from, end, zone, plans }) {
   const { opened } = collect(trades, from, end);
   const rows = opened.sort((a, b) => String(b.opened_at).localeCompare(String(a.opened_at))).slice(0, 8).reverse();
   const logos = useLogos(rows.map((r) => r.asset_key));
@@ -331,21 +343,49 @@ function TradesOverTime({ trades, from, end, zone }) {
   if (!rows.length) return null;
   return (
     <section className="jsec jgantt">
-      <div className="jsechead"><h2>{T("Your trades over time")}</h2><span className="m">{T("Each bar runs from when you opened the trade to when you closed it (or today).")}</span></div>
+      <div className="jsechead"><h2>{T("Your trades over time")}</h2><span className="m">{T("The outline is how long you planned to hold; the bar is how long you did.")}</span></div>
       {rows.map((t) => {
         const o = t.day, c = t.closed_at ? dayIn(t.closed_at, zone) : end;
         const live = t.live || !t.closed_at;
         const res = live ? (t.live && t.invested_usd ? (t.pnl_usd / t.invested_usd) * 100 : null) : t.result_pct;
         const left = pos(o), width = `max(4px, calc(${pos(c > end ? end : c)} - ${left}))`;
+        const p = plans[planKey(t)], planW = p && p.out_days ? `calc(${pos(shiftDay(o, p.out_days) > shiftDay(from, 59) ? shiftDay(from, 59) : shiftDay(o, p.out_days))} - ${left})` : null;
         return (
           <a key={(t.live ? "p" : "t") + t.id} className="jgrow" href={`#journal/day/${o}`} title={`${tradeName(t)} · ${dayShort(o)}${t.closed_at ? " → " + dayShort(c) : ""}`}>
-            <span className="jgname"><Logo a={{ symbol: tradeName(t) }} src={logos[t.asset_key]} size={28} /><b>{tradeName(t)}</b><span className="m">{t.direction === "short" ? T("Sell") : T("Buy")}</span></span>
-            <span className="jgtrack"><span className={"jgbar" + (live ? " live" : res >= 0 ? " up" : " down")} style={{ left, width }} /></span>
+            <span className="jgname">{p ? <span className="jgpi"><PurposeIcon kind={p.kind} size={15} /></span> : <Logo a={{ symbol: tradeName(t) }} src={logos[t.asset_key]} size={28} />}<b>{tradeName(t)}</b><span className="m">{p ? PURPOSE()[p.kind][1] : t.direction === "short" ? T("Sell") : T("Buy")}</span></span>
+            <span className="jgtrack">{planW && <span className="jgplan" style={{ left, width: planW }} />}<span className={"jgbar" + (live ? " live" : res >= 0 ? " up" : " down")} style={{ left, width }} /></span>
             <b className={"jgres" + (live ? " m" : res >= 0 ? " good" : " bad")}>{live ? T("open") : res == null ? "—" : pct(res, 1)}</b>
           </a>
         );
       })}
       <div className="jgrow jgaxis"><span /><span className="jaxis">{ticks.map((d, i) => <span key={d}>{i === 4 && d >= end ? T("Today") : dayShort(d)}</span>)}</span><span /></div>
+    </section>
+  );
+}
+
+// ---- results by purpose, closed trades of the last 3 months -------------------------------------------------------
+function ResultsByPurpose({ trades, end, plans }) {
+  const { closed } = collect(trades, shiftDay(end, -91), end);
+  const by = Object.fromEntries(KINDS.map((k) => [k, []]));
+  closed.forEach((x) => { const p = plans[planKey(x)]; if (p && x.result_pct != null && by[p.kind]) by[p.kind].push(Number(x.result_pct)); });
+  if (!closed.some((x) => plans[planKey(x)])) return null;
+  const most = Math.max(5, ...KINDS.map((k) => (by[k].length ? Math.abs(by[k].reduce((a, b) => a + b, 0) / by[k].length) : 0)));
+  return (
+    <section className="jsec jrbp">
+      <div className="jsechead"><h2>{T("Results by purpose")}</h2><span className="m">{T("Average result of closed trades, last 3 months")}</span></div>
+      <div className="jrbpgrid">
+        {KINDS.map((k) => {
+          const l = by[k], avg = l.length ? l.reduce((a, b) => a + b, 0) / l.length : null, w = avg == null ? 0 : (Math.abs(avg) / most) * 50;
+          return (
+            <div key={k} className="jrbpc">
+              <span className="jrbph"><PurposeIcon kind={k} size={18} />{PURPOSE()[k][1]}</span>
+              <b className={avg == null ? "m" : avg >= 0 ? "good" : "bad"}>{avg == null ? "—" : pct(avg, 1)}</b>
+              <span className="jrbpbar"><i className="mid" />{avg != null && <span className={avg >= 0 ? "up" : "down"} style={avg >= 0 ? { left: "50%", width: `${w}%` } : { right: "50%", width: `${w}%` }} />}</span>
+              <span className="m">{l.length ? T("{n} closed", { n: l.length }) : T("none closed yet")}</span>
+            </div>
+          );
+        })}
+      </div>
     </section>
   );
 }

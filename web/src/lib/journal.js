@@ -31,7 +31,7 @@ export async function saveJournalDay(row, checkingIn) {
 
 // ---- trades by day -------------------------------------------------------------------------------------------------
 const TRIP = TRADE_COLS;              // the Trade log's own columns, so a trade opens in the same trade card
-const OPEN = "id,connection_id,asset_key,asset_class,name,symbol,direction,opened_at,entry_price,current_price,invested_usd,pnl_usd,copied";
+const OPEN = "id,connection_id,position_id,asset_key,asset_class,name,symbol,direction,opened_at,entry_price,current_price,invested_usd,pnl_usd,copied";
 
 // Every trade opened or closed between two days (inclusive, in the zone), and positions still open that were opened
 // then, grouped by day: { "2026-11-26": { opened: [...], closed: [...] } }. A trade opened and closed the same day is in
@@ -63,4 +63,30 @@ export async function readingsOn(day, keys) {
   const out = {};
   rows.forEach((r) => { if (!out[r.asset_key]) out[r.asset_key] = r; });     // the newest reading on or just before the day
   return out;
+}
+
+// MarketNavi's daily reading for many (asset, day) pairs at once: { "Crypto|solana|2026-11-26": {trend, regime} }.
+// The reading on the day, or the newest of the 4 days before it (weekends and holidays for shares).
+export async function readingsAt(pairs) {
+  const ok = pairs.filter((p) => p.key && p.day);
+  if (!ok.length) return {};
+  const keys = [...new Set(ok.map((p) => p.key))].slice(0, 80);
+  const days = ok.map((p) => p.day).sort();
+  const rows = must(await supabase.from("readings_daily").select("asset_key,day,trend,regime").in("asset_key", keys)
+    .gte("day", shiftDay(days[0], -4)).lte("day", days[days.length - 1]).limit(10000)) || [];
+  const by = {};
+  rows.forEach((r) => { (by[r.asset_key] = by[r.asset_key] || []).push(r); });
+  Object.values(by).forEach((l) => l.sort((a, b) => (a.day < b.day ? 1 : -1)));
+  const out = {};
+  ok.forEach(({ key, day }) => { const r = (by[key] || []).find((x) => x.day <= day && x.day >= shiftDay(day, -4)); if (r) out[`${key}|${day}`] = r; });
+  return out;
+}
+
+// The member's own open positions for some platforms (all when scope is "all"), newest first.
+export async function openPositions(scope, whose) {
+  let q = supabase.from("trade_open_positions").select(OPEN).order("opened_at", { ascending: false }).limit(500);
+  if (scope && scope !== "all") q = q.eq("connection_id", scope);
+  if (whose === "own") q = q.eq("copied", false);
+  if (whose === "copied") q = q.eq("copied", true);
+  return (must(await q) || []).map((p) => ({ ...p, live: true }));
 }

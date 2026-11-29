@@ -12,7 +12,8 @@ import { Rich } from "../../components/Navigator.jsx";
 import { Logo, assetHref } from "../../components/Search.jsx";
 import { tickerOf, useLogos } from "../../components/Fold.jsx";
 import { names as platformNames } from "../tradelog/Connections.jsx";
-import TradeCard from "../tradelog/TradeCard.jsx";
+import { plans as loadPlans, planKey, heldDays, ranPast } from "../../lib/plans.js";
+import { PURPOSE, PurposeIcon, PlanSheet, outLabel } from "./Purpose.jsx";
 import { Face, MOODS, TAGS, NEXT_STATE, STATE_WORD, STATE_ICON, dayState, streak, tradeName } from "./parts.jsx";
 
 // 📔 Journal › Daily log (29 Nov 2026, approved mock-up B): one day from morning to evening. The week strip picks the
@@ -42,8 +43,9 @@ export default function DailyLog({ account, day: asked }) {
   const [market, setMarket] = useState(null);
   const [written, setWritten] = useState(null);
   const [row, setRow] = useState(blankDay(day));
-  const [open, setOpen] = useState(null);            // the trade shown in full below the cards
-  useEffect(() => { connections().then(setConns).catch(() => setConns([])); }, []);
+  const [plans, setPlans] = useState({});
+  const [sheet, setSheet] = useState(null);          // the trade whose purpose is being set
+  useEffect(() => { connections().then(setConns).catch(() => setConns([])); loadPlans().then(setPlans).catch(() => setPlans({})); }, []);
   useEffect(() => {
     let live = true;
     const from = monday < shiftDay(today, -90) ? monday : shiftDay(today, -90);
@@ -51,7 +53,7 @@ export default function DailyLog({ account, day: asked }) {
     tradesByDay(monday, sunday, zone).then((t) => live && setTrades(t)).catch(() => live && setTrades({}));
     return () => { live = false; };
   }, [monday]);
-  useEffect(() => { setRow((days && days[day]) || blankDay(day)); setOpen(null); }, [day, days]);
+  useEffect(() => { setRow((days && days[day]) || blankDay(day)); }, [day, days]);
   // The Passage Plan written by the Navigator that day, as the Logbook shows it.
   useEffect(() => {
     let live = true; setWritten(null);
@@ -154,10 +156,11 @@ export default function DailyLog({ account, day: asked }) {
               : (
                 <div className="jtrades">
                   {cards.map((c) => <TradeTile key={(c.t.live ? "p" : "t") + c.t.id} c={c} day={day} zone={zone} where={label[c.t.connection_id]}
-                    on={open === c.t.id && !c.t.live} onOpen={() => setOpen(open === c.t.id ? null : c.t.id)} />)}
+                    plan={plans[planKey(c.t)]} onPlan={() => setSheet(c.t)} />)}
                 </div>
               )}
-            {open && (() => { const c = cards.find((x) => !x.t.live && x.t.id === open); return c && c.t.closed_at ? <TradeCard trip={c.t} onClose={() => setOpen(null)} /> : null; })()}
+            {sheet && <PlanSheet trade={sheet} plan={plans[planKey(sheet)]} zone={zone} where={label[sheet.connection_id]} onClose={() => setSheet(null)}
+              onSaved={(r) => { setPlans((m) => { const n = { ...m }; if (r) n[planKey(r)] = r; else delete n[planKey(sheet)]; return n; }); setSheet(null); }} />}
           </section>
 
           <CheckIn row={row} setRow={setRow} day={day} future={isFuture(day)} onSaved={(r) => setDays((all) => ({ ...all, [day]: r }))} />
@@ -165,6 +168,7 @@ export default function DailyLog({ account, day: asked }) {
 
         <aside className="jside">
           <WeekRing week={week} days={days} today={today} run={streak(days, today)} />
+          <AgainstPlan trades={trades} plans={plans} />
         </aside>
       </div>
     </>
@@ -238,7 +242,7 @@ function footLine(kind, p, time) {
 }
 
 // One trade of the day: what it was, the price around that day, when and at what, and how it went.
-function TradeTile({ c, day, zone, where, on, onOpen }) {
+function TradeTile({ c, day, zone, where, plan, onPlan }) {
   const t = c.t;
   const [pts, setPts] = useState(null);
   const logos = useLogos([t.asset_key]);
@@ -263,7 +267,9 @@ function TradeTile({ c, day, zone, where, on, onOpen }) {
     <>
       <span className="jttop">
         <Logo a={{ symbol: tradeName(t) }} src={logos[t.asset_key]} size={36} />
-        <span className="jtname"><b>{tradeName(t)}</b>{where && <span className="m"> {where}</span>}<span className="jtsub">{t.name && t.name !== t.symbol ? t.name : (short ? T("Sell") : T("Buy"))}{t.copied ? " · " + T("Copied") : ""}</span></span>
+        <span className="jtname"><b>{tradeName(t)}</b>{where && <span className="m"> {where}</span>}<button type="button" className={"jtsub jtpurpose" + (plan ? "" : " add")} onClick={onPlan} title={plan ? T("Change the purpose and plan") : T("Add a purpose")}>
+          {plan ? <><PurposeIcon kind={plan.kind} size={13} />{[PURPOSE()[plan.kind][1], plan.take_profit ? T("out at {price}", { price: fmtPrice(plan.take_profit) }) : "", plan.out_days ? T("or in {when}", { when: outLabel(plan.out_days) }) : ""].filter(Boolean).join(" · ")}</>
+            : T("No purpose yet: tap to add")}</button></span>
         <span className={"jttag " + (t.live ? "live" : c.closed ? "closed" : "opened")}>{tag}</span>
       </span>
       {spark && (
@@ -276,9 +282,8 @@ function TradeTile({ c, day, zone, where, on, onOpen }) {
         <b className={tone(res)}>{res == null ? "" : pct(res, 1)}</b></span>
     </>
   );
-  if (t.live) return t.asset_key ? <a className="jtrade" href={assetHref(t.asset_key, "chart")}>{inner}</a> : <div className="jtrade">{inner}</div>;
-  if (!t.closed_at) return <div className="jtrade">{inner}</div>;
-  return <button type="button" className={"jtrade" + (on ? " on" : "")} onClick={onOpen} aria-expanded={on}>{inner}</button>;
+  // The whole card opens the trade's own page; the purpose line above it opens the "What's it for?" sheet.
+  return <div className={"jtrade" + (plan ? "" : " nopurpose")}><a className="jtfill" href={`#journal/trades/trade/${(t.live ? "p" : "t") + t.id}`} aria-label={T("Open {name}", { name: tradeName(t) })} />{inner}</div>;
 }
 
 // The evening check-in: how the day felt, each plan point kept or not, a few tags, and a note (typed or said).
@@ -368,6 +373,24 @@ function WeekRing({ week, days, today, run }) {
         </div>
       </div>
       <div className="jringrun"><Icon n="flame" size={22} tone={false} /><span>{T("{n} days checking in without a gap", { n: run })}</span></div>
+    </div>
+  );
+}
+
+// This week's trades against their plans: within the plan (or still inside its time), ran past it, or no purpose.
+function AgainstPlan({ trades, plans }) {
+  const seen = new Map();
+  Object.values(trades).forEach((d) => d.opened.forEach((t) => seen.set((t.live ? "p" : "t") + t.id, t)));
+  const list = [...seen.values()];
+  if (!list.length) return null;
+  const n = { in: 0, past: 0, none: 0 };
+  list.forEach((t) => { const p = plans[planKey(t)]; if (!p) n.none += 1; else if (ranPast(heldDays(t), p.out_days)) n.past += 1; else n.in += 1; });
+  const pc = (k) => `${(n[k] / list.length) * 100}%`;
+  return (
+    <div className="jagainst">
+      <span className="jagt">{T("Trades against your plan")}</span>
+      <span className="jagbar"><span className="in" style={{ width: pc("in") }} /><span className="past" style={{ width: pc("past") }} /><span className="none" style={{ width: pc("none") }} /></span>
+      <span className="jagkey"><span>{T("{n} in the plan", { n: n.in })}</span><span>{T("{n} ran past", { n: n.past })}</span><span>{T("{n} no purpose", { n: n.none })}</span></span>
     </div>
   );
 }

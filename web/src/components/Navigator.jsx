@@ -15,6 +15,29 @@ const KEY = "mn_nav_chat";
 const load = () => { try { return JSON.parse(sessionStorage.getItem(KEY)) || []; } catch (e) { return []; } };
 const keep = (c) => { try { sessionStorage.setItem(KEY, JSON.stringify(c.slice(-30))); } catch (e) { /* private window */ } };
 
+// Your earlier chats (29 Nov 2026): kept on this device only (localStorage), the newest 20, each under its first
+// question, so the start screen can list them and one tap opens a chat again where it was left.
+const PAST = "mn_nav_past";
+export const pastChats = () => { try { const l = JSON.parse(localStorage.getItem(PAST)); return Array.isArray(l) ? l : []; } catch (e) { return []; } };
+const keepPast = (l) => { try { localStorage.setItem(PAST, JSON.stringify(l.slice(0, 20))); } catch (e) { /* private window or full */ } };
+// The chat as it stands, filed under its id (new chats first); an empty chat is not filed.
+export function filePast(id, msgs) {
+  if (!id || !msgs || !msgs.some((m) => m.role === "user")) return;
+  const first = msgs.find((m) => m.role === "user").content;
+  keepPast([{ id, title: String(first).slice(0, 140), at: Date.now(), msgs: msgs.slice(-30).map(({ role, content }) => ({ role, content: String(content).slice(0, 6000) })) },
+    ...pastChats().filter((c) => c.id !== id)]);
+}
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const IDKEY = "mn_nav_chat_id";
+const loadId = () => { try { return sessionStorage.getItem(IDKEY) || ""; } catch (e) { return ""; } };
+const keepId = (id) => { try { sessionStorage.setItem(IDKEY, id); } catch (e) { /* private window */ } };
+const ago = (ms) => {
+  const m = Math.round((Date.now() - ms) / 60000);
+  if (m < 1) return T("just now"); if (m < 60) return T("{n} min ago", { n: m });
+  const h = Math.round(m / 60); if (h < 24) return T("{n} h ago", { n: h });
+  const d = Math.round(h / 24); return d === 1 ? T("yesterday") : T("{n} days ago", { n: d });
+};
+
 export function openNavigator(detail) { window.dispatchEvent(new CustomEvent("mn-navigator", { detail: detail || {} })); }
 
 // What the Navigator is looking up while it writes (advisor.LOOKING, by tool).
@@ -25,6 +48,8 @@ const LOOKING = { find_asset: () => T("Finding the asset…"), asset_readings: (
 // The chat itself, shown in the side panel's Navigator tab. `ask` (from the panel) is a question to send now.
 export default function NavigatorChat({ onScreen, ask: incoming }) {
   const [chat, setChat] = useState(load);
+  const [chatId, setChatId] = useState(() => loadId() || newId());
+  const [past, setPast] = useState(pastChats);
   const [q, setQ] = useState("");
   const [busy, setBusy] = useState(false);
   const [live, setLive] = useState({ text: "", status: "" });   // the answer as it is being written
@@ -47,7 +72,7 @@ export default function NavigatorChat({ onScreen, ask: incoming }) {
     try {
       const got = await askStream(text, before.map(({ role, content }) => ({ role, content })), lang, [onScreen || "", extra || ""].filter(Boolean).join("\n"), onEvent);
       const done = [...next, { role: "assistant", content: got.answer, notes: got.notes || [] }];
-      setChat(done); keep(done);
+      setChat(done); keep(done); keepId(chatId); filePast(chatId, done); setPast(pastChats());
     } catch (e) {
       setChat(before);
       setQ(text);
@@ -66,6 +91,19 @@ export default function NavigatorChat({ onScreen, ask: incoming }) {
         {!chat.length && (
           <div className="navhint">
             <p>{T("Ask anything about MarketNavi: what a reading means, where to find something, or how to test an idea. It explains; no buy or sell calls.")}</p>
+            {past.length > 0 && (
+              <div className="navpast">
+                <span className="navpasth"><Icon n="clock" size={14} /> {T("Your recent questions")}
+                  <button type="button" className="linkish" onClick={() => { keepPast([]); setPast([]); }} title={T("Forget them on this device")}>{T("Clear")}</button></span>
+                {past.slice(0, 6).map((c) => (
+                  <button key={c.id} type="button" className="navsug navold" onClick={() => { setChat(c.msgs); keep(c.msgs); setChatId(c.id); keepId(c.id); setErr(""); }}
+                    title={T("Open this chat again")}>
+                    <span>{c.title}</span><span className="m">{ago(c.at)}{c.msgs.length > 2 ? " · " + T("{n} questions", { n: c.msgs.filter((m) => m.role === "user").length }) : ""}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+            {past.length > 0 && <span className="navpasth">{T("Or try")}</span>}
             {[T("What does a Stretch of −40 mean?"), T("Why is the Tide going out?"), T("Which of my Sets say yes on this asset?")].map((s) => (
               <button key={s} type="button" className="navsug" onClick={() => send(s)}>{s}</button>
             ))}
@@ -84,7 +122,7 @@ export default function NavigatorChat({ onScreen, ask: incoming }) {
         <div ref={end} />
       </div>
       <form className="navform" onSubmit={(e) => { e.preventDefault(); send(q); }}>
-        {chat.length > 0 && <button type="button" className="ghost" onClick={() => { setChat([]); keep([]); setErr(""); }} title={T("New chat")} aria-label={T("New chat")}>＋</button>}
+        {chat.length > 0 && <button type="button" className="ghost" onClick={() => { filePast(chatId, chat); setPast(pastChats()); const id = newId(); setChatId(id); keepId(id); setChat([]); keep([]); setErr(""); }} title={T("New chat")} aria-label={T("New chat")}>＋</button>}
         <textarea ref={box} rows={2} value={q} maxLength={4000} placeholder={T("Ask about the app, an asset, a Set or an idea…")} aria-label={T("Your question")}
           onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(q); } }} />
         <Mic value={q} onChange={setQ} disabled={busy} max={4000} onDone={() => box.current && box.current.focus()} />

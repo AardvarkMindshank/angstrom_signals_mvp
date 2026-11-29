@@ -9,7 +9,7 @@ import Edge from "./Edge.jsx";
 import Risk from "./Risk.jsx";
 import Behaviour from "./Behaviour.jsx";
 import OpenNow from "./OpenNow.jsx";
-import Trades from "./Trades.jsx";
+import TradesD from "./TradesD.jsx";
 import Review from "./Review.jsx";
 
 const TABS = [["perf", () => T("Performance")], ["edge", () => T("Edge")], ["risk", () => T("Risk & exits")],
@@ -169,11 +169,11 @@ export default function TradeLog({ account, view }) {
       {state === "none" && <div className="empty">{T("Your Trade Log is being worked out after the first sync. Check back in about 10 minutes.")}</div>}
       {state === "error" && !d && <div className="empty">{T("The Trade Log could not load just now.")}</div>}
 
-      {d && <Scorecard d={d} />}
-      {d && <ClosedRow d={d} whose={who} />}
+      {d && tab === "perf" && <Scorecard d={d} />}
+      {d && tab === "perf" && <ClosedRow d={d} whose={who} />}
 
       {d && (
-        <nav className="tabs" aria-label={T("Trade Log sections")}>
+        <nav className="tlpills" aria-label={T("Trade Log sections")}>
           {TABS.map(([k, l]) => (
             <button key={k} type="button" className={tab === k ? "on" : ""} aria-current={tab === k} onClick={() => pick(setTab, "tab")(k)}>{l()}</button>
           ))}
@@ -184,7 +184,7 @@ export default function TradeLog({ account, view }) {
       {d && tab === "risk" && <Risk d={d} />}
       {d && tab === "behav" && <><Behaviour d={d} /><Review account={account} classes={classes} /></>}
       {d && tab === "open" && <OpenNow d={d} />}
-      {d && tab === "trades" && <Trades scope={scope} whose={who} since={d.start} hideRewards={!!(d.rewards && d.rewards.count)} />}
+      {d && tab === "trades" && <TradesD scope={scope} whose={who} since={d.start} hideRewards={!!(d.rewards && d.rewards.count)} zone={account.zone} conns={conns} />}
       <Disclaimer />
     </div>
   );

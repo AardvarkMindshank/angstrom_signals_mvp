@@ -6,6 +6,7 @@ import DailyLog from "./DailyLog.jsx";
 import Review from "../tradelog/Review.jsx";
 
 const TradeLog = lazy(() => import("../tradelog/TradeLog.jsx"));
+const TradeDetail = lazy(() => import("../tradelog/TradeDetail.jsx"));
 
 // 📔 The Journal (29 Nov 2026, approved mock-ups): one place for the whole trading day, in order. Overview (the month at
 // a glance) · Daily log (the morning's video, Outlook and Passage Plan and your plan points, then the market and your
@@ -28,7 +29,8 @@ export default function Journal({ account, route }) {
       </div>
       {tab === "overview" && <Overview account={account} route={route} />}
       {tab === "day" && <DailyLog account={account} day={route[2]} />}
-      {tab === "trades" && <Suspense fallback={<div className="empty">{T("Loading your Trade Log…")}</div>}><TradeLog account={account} view={route[2]} embedded /></Suspense>}
+      {tab === "trades" && route[2] !== "trade" && <Suspense fallback={<div className="empty">{T("Loading your Trade Log…")}</div>}><TradeLog account={account} view={route[2]} embedded /></Suspense>}
+      {tab === "trades" && route[2] === "trade" && <Suspense fallback={<div className="empty">{T("Loading…")}</div>}><TradeDetail account={account} tref={route[3]} /></Suspense>}
       {tab === "review" && (
         <>
           <Review account={account} classes={[]} />
