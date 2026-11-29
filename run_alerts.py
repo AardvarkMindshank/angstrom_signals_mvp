@@ -340,6 +340,9 @@ def run_background_checks() -> None:
     print("Starting background alert check...")
     url, key = load_credentials()
     supabase = create_client(url, key)
+    import usage_meter
+
+    usage_meter.install(supabase)          # one line at the end: requests and data per table (no member data)
     try:
         import tides_store
 
