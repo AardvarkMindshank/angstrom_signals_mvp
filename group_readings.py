@@ -178,6 +178,10 @@ def score(frame: pd.DataFrame, kind: str, now: datetime | None = None) -> dict:
 
     against = against_trend(ctx)
     out["context"] = context_from_signals(ctx, kind, (legacy.get("context") or {}).get("warnings"))
+    # A mixed trend's detail (which way the price leans before the averages agree) is read from the same prices.
+    old_reg, new_reg = (legacy.get("context") or {}).get("regime") or {}, out["context"].get("regime")
+    if new_reg and old_reg.get("detail") and old_reg.get("label") == new_reg.get("label"):
+        new_reg["detail"] = old_reg["detail"]
     out.pop("lenses", None)               # the old "named views": retired (Groups and Sets cover them)
     out.update(against_trend=against, summary=v2.summary(clusters, against))
     return out

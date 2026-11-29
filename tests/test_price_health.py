@@ -70,3 +70,11 @@ def test_admins_are_told_only_when_problems_are_left():
                           send=lambda *a: sent.append(a) or True, admins=["a@x"])
     assert told == 1 and db.notes[0][1]["alert_type"] == "price_health" and "bitcoin" in db.notes[0][1]["message"]
     assert len(sent) == 1 and "1 problem left" in sent[0][1]
+
+
+def test_european_bars_keep_their_own_date():
+    import pandas as pd
+    from market_store import records_from_frame
+    idx = pd.DatetimeIndex(["2026-11-23 00:00", "2026-11-24 00:00"]).tz_localize("Europe/Berlin")
+    f = pd.DataFrame({"open": 1.0, "high": 1.0, "low": 1.0, "close": 1.0, "volume": 1.0}, index=idx)
+    assert [r["t"] for r in records_from_frame(f)] == ["2026-11-23", "2026-11-24"]

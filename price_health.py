@@ -91,9 +91,11 @@ def last_finished(kind: str, now: datetime) -> date:
     return d
 
 
-def expected_days(kind: str, last: date, window: int = WINDOW_DAYS) -> list[date]:
+def expected_days(kind: str, last: date, window: int = WINDOW_DAYS, us: bool = True) -> list[date]:
+    """The days a history should hold: every day for crypto; New York trading days for US stocks; weekdays for other
+    exchanges (their own holidays may show as a gap: the report says so)."""
     days = [last - timedelta(days=i) for i in range(window)]
-    return sorted(d for d in days if kind == "Crypto" or trading_day(d))
+    return sorted(d for d in days if kind == "Crypto" or (trading_day(d) if us else d.weekday() < 5))
 
 
 def check(row: dict, now: datetime) -> list[str]:
@@ -110,7 +112,10 @@ def check(row: dict, now: datetime) -> list[str]:
     last = last_finished(kind, now)
     problems = []
     first_held = min(days)
-    missing = [d for d in expected_days(kind, last) if d >= first_held and d not in days]
+    us = kind == "Crypto" or "." not in str(row.get("asset_key", "")).split("|", 1)[-1]
+    if not us:                                   # another exchange: its last weekday, not New York's session
+        last = max(d for d in days if d <= now.date()) if any(d <= now.date() for d in days) else last
+    missing = [d for d in expected_days(kind, last, us=us) if d >= first_held and d not in days]
     if last not in days and last not in missing and last >= first_held:
         missing.append(last)
     if missing:

@@ -987,9 +987,9 @@ def records_from_frame(frame) -> list[dict]:
         return []
     records = []
     for ts, row in frame.tail(_PRICE_LIMIT).iterrows():
+        # A daily bar keeps the date of its own market (29 Nov 2026): Frankfurt's Monday bar is stamped 00:00 Berlin
+        # time, which is Sunday 23:00 in UTC, so converting to UTC first moved every European bar back a day.
         when = pd.Timestamp(ts)
-        if when.tzinfo is not None:
-            when = when.tz_convert("UTC")
         prices = [_finite(row[name]) for name in ("open", "high", "low", "close")]
         if any(price is None for price in prices):
             continue
