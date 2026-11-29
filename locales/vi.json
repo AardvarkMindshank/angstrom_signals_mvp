@@ -3373,5 +3373,11 @@
   "{m} in 7 days; it usually moves about {u} in a week": "{m} trong 7 ngày; thường dao động khoảng {u} mỗi tuần",
   "{m} in 7 days": "{m} trong 7 ngày",
   "Histogram {v}": "Histogram {v}",
-  "Volume ×{v} of usual": "Khối lượng ×{v} so với thường lệ"
+  "Volume ×{v} of usual": "Khối lượng ×{v} so với thường lệ",
+  "Speak instead of typing": "Nói thay vì gõ",
+  "Stop listening": "Dừng nghe",
+  "Listening…": "Đang nghe…",
+  "The microphone is blocked. Allow it for this site in your browser's settings.": "Micrô đang bị chặn. Hãy cho phép trang này trong phần cài đặt trình duyệt.",
+  "Didn't catch anything. Press the microphone and try again.": "Không nghe thấy gì. Hãy bấm micrô và thử lại.",
+  "Voice input isn't working just now. Please type instead.": "Nhập bằng giọng nói hiện không hoạt động. Vui lòng gõ thay thế."
 }

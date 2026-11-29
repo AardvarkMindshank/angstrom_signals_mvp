@@ -3,6 +3,7 @@ import { ConfirmButton } from "../../components/Confirm.jsx";
 import Score from "../../components/Score.jsx";
 import { ReportButton, ReportBox } from "../../components/Report.jsx";
 import Icon from "../../components/Icon.jsx";
+import Mic from "../../components/Mic.jsx";
 import { T } from "../../lib/i18n.js";
 import { crowd, vote, comments, replies, postComment, deleteNote, voteNote, postReply, COMMENT_LIMIT } from "../../lib/assets.js";
 import { signed, tone } from "../../lib/format.js";
@@ -56,6 +57,7 @@ export default function Community({ row, score, votes, about }) {
           <form className="cform" onSubmit={(e) => { e.preventDefault(); if (text.trim()) act(async () => { await postComment(key, at, text, score, report.summary); setText(""); }); }}>
             <input type="text" maxLength={COMMENT_LIMIT} value={text} onChange={(e) => setText(e.target.value)}
               placeholder={mine ? T("Replace your comment…") : T("Add a comment…")} aria-label={T("Your comment")} />
+            <Mic value={text} onChange={setText} max={COMMENT_LIMIT} />
             <button type="submit" className="primary" disabled={!text.trim()}>{T("Post")}</button>
           </form>
         )}
@@ -107,6 +109,7 @@ function ReplyBox({ onSend, onClose }) {
     <form className="cform reply" onSubmit={(e) => { e.preventDefault(); if (t.trim()) { onSend(t); setT(""); onClose(); } }}
       onKeyDown={(e) => { if (e.key === "Escape") onClose(); }}>
       <input type="text" maxLength={COMMENT_LIMIT} value={t} onChange={(e) => setT(e.target.value)} placeholder={T("Write a reply…")} aria-label={T("Your reply")} autoFocus />
+      <Mic value={t} onChange={setT} max={COMMENT_LIMIT} />
       <button type="submit" className="primary" disabled={!t.trim()}>{T("Reply")}</button>
     </form>
   );

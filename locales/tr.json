@@ -3373,5 +3373,11 @@
   "{m} in 7 days; it usually moves about {u} in a week": "7 günde {m}; genellikle haftada yaklaşık {u} hareket eder",
   "{m} in 7 days": "7 günde {m}",
   "Histogram {v}": "Histogram {v}",
-  "Volume ×{v} of usual": "Hacim olağanın ×{v} katı"
+  "Volume ×{v} of usual": "Hacim olağanın ×{v} katı",
+  "Speak instead of typing": "Yazmak yerine konuş",
+  "Stop listening": "Dinlemeyi durdur",
+  "Listening…": "Dinleniyor…",
+  "The microphone is blocked. Allow it for this site in your browser's settings.": "Mikrofon engelli. Tarayıcı ayarlarından bu siteye izin ver.",
+  "Didn't catch anything. Press the microphone and try again.": "Hiçbir şey duyulmadı. Mikrofona bas ve tekrar dene.",
+  "Voice input isn't working just now. Please type instead.": "Sesli giriş şu anda çalışmıyor. Lütfen yazarak gir."
 }

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import Icon, { Arrow, Emo, Lead, plain, Tile } from "../../components/Icon.jsx";
 import { T, lang } from "../../lib/i18n.js";
 import { call } from "../../lib/service.js";
+import Mic from "../../components/Mic.jsx";
 import { supabase, me } from "../../lib/supabase.js";
 import { saveSettings } from "../../lib/account.js";
 import { postComment } from "../../lib/assets.js";
@@ -176,6 +177,7 @@ function Take({ since, score, words }) {
           {c.alt_count > 0 && <p className="m" style={{ margin: "8px 0 0" }}>{T("members' own score {s} ({n})", { s: signed(c.alt_avg), n: c.alt_count })}</p>}
           <form className="cform" onSubmit={comment} style={{ marginTop: 12 }}>
             <input type="text" maxLength={160} value={text} onChange={(e) => setText(e.target.value)} placeholder={T("Add a short comment…")} aria-label={T("Your comment")} />
+            <Mic value={text} onChange={setText} max={160} />
             <button type="submit" className="primary" disabled={!text.trim()}>{T("Post")}</button>
           </form>
           {msg && <p className="m">{msg}</p>}

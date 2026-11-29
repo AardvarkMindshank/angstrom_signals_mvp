@@ -3373,5 +3373,11 @@
   "{m} in 7 days; it usually moves about {u} in a week": "{m} em 7 dias; costuma se mover cerca de {u} por semana",
   "{m} in 7 days": "{m} em 7 dias",
   "Histogram {v}": "Histograma {v}",
-  "Volume ×{v} of usual": "Volume ×{v} do normal"
+  "Volume ×{v} of usual": "Volume ×{v} do normal",
+  "Speak instead of typing": "Falar em vez de digitar",
+  "Stop listening": "Parar de ouvir",
+  "Listening…": "Ouvindo…",
+  "The microphone is blocked. Allow it for this site in your browser's settings.": "O microfone está bloqueado. Permita-o para este site nas configurações do seu navegador.",
+  "Didn't catch anything. Press the microphone and try again.": "Não captei nada. Toque no microfone e tente de novo.",
+  "Voice input isn't working just now. Please type instead.": "A entrada por voz não está funcionando agora. Digite, por favor."
 }

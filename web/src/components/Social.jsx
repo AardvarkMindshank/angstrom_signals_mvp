@@ -4,6 +4,7 @@ import { ConfirmButton } from "./Confirm.jsx";
 import { ReportButton, ReportBox } from "./Report.jsx";
 import { InviteBox } from "./Communities.jsx";
 import Score from "./Score.jsx";
+import Mic from "./Mic.jsx";
 import { T } from "../lib/i18n.js";
 import * as social from "../lib/social.js";
 import { watchlists, keyFor, universe } from "../lib/assets.js";
@@ -115,6 +116,7 @@ function Chat({ visible }) {
         )}
         <div className="cform" style={{ margin: "6px 0 0" }}>
           <input type="text" maxLength={social.LIMIT} value={text} onChange={(e) => setText(e.target.value)} placeholder={T("Message {who}…", { who: audience || "" })} aria-label={T("Your message")} disabled={to.kind === "direct" && !to.id} />
+          <Mic value={text} onChange={setText} max={social.LIMIT} disabled={to.kind === "direct" && !to.id} />
           <button type="submit" className="primary" disabled={!text.trim() || (to.kind === "direct" && !to.id)}>{T("Send")}</button>
         </div>
       </form>
@@ -180,6 +182,7 @@ function ReplyBox({ onSend, onClose }) {
     <form className="cform reply" onSubmit={(e) => { e.preventDefault(); if (t.trim()) { onSend(t); setT(""); onClose(); } }}
       onKeyDown={(e) => { if (e.key === "Escape") onClose(); }}>
       <input type="text" maxLength={social.LIMIT} value={t} onChange={(e) => setT(e.target.value)} placeholder={T("Write a reply…")} aria-label={T("Your reply")} autoFocus />
+      <Mic value={t} onChange={setT} max={social.LIMIT} />
       <button type="submit" className="primary" disabled={!t.trim()}>{T("Reply")}</button>
     </form>
   );

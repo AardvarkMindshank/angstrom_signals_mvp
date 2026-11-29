@@ -3373,5 +3373,11 @@
   "{m} in 7 days; it usually moves about {u} in a week": "{m} ใน 7 วัน ปกติเคลื่อนไหวราว {u} ต่อสัปดาห์",
   "{m} in 7 days": "{m} ใน 7 วัน",
   "Histogram {v}": "ฮิสโตแกรม {v}",
-  "Volume ×{v} of usual": "ปริมาณ ×{v} ของปกติ"
+  "Volume ×{v} of usual": "ปริมาณ ×{v} ของปกติ",
+  "Speak instead of typing": "พูดแทนการพิมพ์",
+  "Stop listening": "หยุดฟัง",
+  "Listening…": "กำลังฟัง…",
+  "The microphone is blocked. Allow it for this site in your browser's settings.": "ไมโครโฟนถูกบล็อก อนุญาตให้เว็บไซต์นี้ใช้ได้ในการตั้งค่าของเบราว์เซอร์",
+  "Didn't catch anything. Press the microphone and try again.": "ไม่ได้ยินอะไรเลย กดไมโครโฟนแล้วลองอีกครั้ง",
+  "Voice input isn't working just now. Please type instead.": "การป้อนด้วยเสียงใช้งานไม่ได้ในขณะนี้ กรุณาพิมพ์แทน"
 }

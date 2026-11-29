@@ -3373,5 +3373,11 @@
   "{m} in 7 days; it usually moves about {u} in a week": "{m} dalam 7 hari; biasanya bergerak sekitar {u} per minggu",
   "{m} in 7 days": "{m} dalam 7 hari",
   "Histogram {v}": "Histogram {v}",
-  "Volume ×{v} of usual": "Volume ×{v} dari biasanya"
+  "Volume ×{v} of usual": "Volume ×{v} dari biasanya",
+  "Speak instead of typing": "Bicara, bukan mengetik",
+  "Stop listening": "Berhenti mendengarkan",
+  "Listening…": "Mendengarkan…",
+  "The microphone is blocked. Allow it for this site in your browser's settings.": "Mikrofon diblokir. Izinkan untuk situs ini di pengaturan browser kamu.",
+  "Didn't catch anything. Press the microphone and try again.": "Tidak ada yang terdengar. Tekan mikrofon dan coba lagi.",
+  "Voice input isn't working just now. Please type instead.": "Input suara sedang tidak berfungsi. Silakan ketik saja."
 }

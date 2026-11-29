@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Glyphs } from "./Icon.jsx";
 import { T, lang } from "../lib/i18n.js";
 import { ask } from "../lib/service.js";
+import Mic from "./Mic.jsx";
 
 // ✨ The AI Navigator. Ask about the app, a reading, an asset or an idea; it can look things up in MarketNavi
 // (readings, your Sets) but never trades or saves anything for you. Opened from the top bar, or from anywhere with
@@ -68,6 +69,7 @@ export default function NavigatorChat({ onScreen, ask: incoming }) {
         {chat.length > 0 && <button type="button" className="ghost" onClick={() => { setChat([]); keep([]); setErr(""); }} title={T("New chat")} aria-label={T("New chat")}>＋</button>}
         <textarea ref={box} rows={2} value={q} maxLength={4000} placeholder={T("Ask about the app, an asset, a Set or an idea…")} aria-label={T("Your question")}
           onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(q); } }} />
+        <Mic value={q} onChange={setQ} disabled={busy} max={4000} />
         <button type="submit" className="primary" disabled={busy || !q.trim()}>{T("Ask")}</button>
       </form>
     </div>

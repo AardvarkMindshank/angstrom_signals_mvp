@@ -3373,5 +3373,11 @@
   "{m} in 7 days; it usually moves about {u} in a week": "7일간 {m}; 보통 일주일에 약 {u} 움직입니다",
   "{m} in 7 days": "7일간 {m}",
   "Histogram {v}": "히스토그램 {v}",
-  "Volume ×{v} of usual": "거래량 평소의 ×{v}"
+  "Volume ×{v} of usual": "거래량 평소의 ×{v}",
+  "Speak instead of typing": "입력 대신 말하기",
+  "Stop listening": "듣기 중지",
+  "Listening…": "듣는 중…",
+  "The microphone is blocked. Allow it for this site in your browser's settings.": "마이크가 차단되어 있습니다. 브라우저 설정에서 이 사이트에 허용해 주세요.",
+  "Didn't catch anything. Press the microphone and try again.": "아무것도 들리지 않았습니다. 마이크를 누르고 다시 시도해 주세요.",
+  "Voice input isn't working just now. Please type instead.": "지금은 음성 입력이 작동하지 않습니다. 대신 입력해 주세요."
 }
