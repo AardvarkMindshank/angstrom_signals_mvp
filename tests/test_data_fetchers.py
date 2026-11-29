@@ -53,9 +53,9 @@ def test_a_day_no_exchange_has_is_filled_from_coingecko(monkeypatch):
     import binance_data as bn
     import data_fetchers as df
     now = pd.Timestamp("2026-11-29 04:00", tz="UTC")
-    yahoo = _bars("2025-01-01", 697, price=2.0)               # through 28 Nov 2026
+    yahoo = _bars("2025-01-01", 697, tz="UTC", price=2.0)     # through 28 Nov 2026, in UTC as Yahoo gives it
     lost = pd.Timestamp("2026-11-28")
-    yahoo = yahoo.drop(lost)
+    yahoo = yahoo.drop(lost.tz_localize("UTC"))
     monkeypatch.setattr(bn, "pair_for", lambda *a, **k: None)  # not on Binance
     monkeypatch.setattr(df, "_history_from_yahoo", lambda *a, **k: yahoo)
     ms = lambda t: int(pd.Timestamp(t).value // 1_000_000)
@@ -84,3 +84,15 @@ def test_nothing_fetched_when_no_day_is_missing(monkeypatch):
     monkeypatch.setattr(df.requests, "get", lambda *a, **k: (_ for _ in ()).throw(AssertionError("not needed")))
     out = df._fill_from_coingecko(full, "monero", pd.Timestamp("2026-11-29 04:00", tz="UTC"))
     assert out is full
+
+
+def test_a_failing_filler_never_breaks_a_fetch(monkeypatch):
+    import binance_data as bn
+    import data_fetchers as df
+    yahoo = _bars("2025-01-01", 600, tz="UTC").iloc[:-3]
+    monkeypatch.setattr(bn, "pair_for", lambda *a, **k: None)
+    monkeypatch.setattr(df, "_history_from_yahoo", lambda *a, **k: yahoo)
+    monkeypatch.setattr(df, "_coingecko_symbol", lambda *a: "XMR")
+    monkeypatch.setattr(df, "_fill_from_coingecko", lambda *a, **k: 1 / 0)
+    got, err = df.fetch_crypto_data("monero", 600)
+    assert err is None and len(got) == len(yahoo)

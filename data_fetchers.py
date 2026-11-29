@@ -379,6 +379,9 @@ def _coingecko_daily(coin_id: str) -> pd.DataFrame:
 def _fill_from_coingecko(df: pd.DataFrame, coin_id: str, now: pd.Timestamp | None = None) -> pd.DataFrame:
     """A recent day neither Binance nor Yahoo has (29 Nov 2026: Monero and Maxxing lost 28 Nov at Yahoo's source, and
     neither is on Binance) is filled from CoinGecko. Only missing days are added; days already held are never changed."""
+    if getattr(df.index, "tz", None) is not None:      # Yahoo's days carry UTC; CoinGecko's are plain UTC days
+        df = df.copy()
+        df.index = pd.DatetimeIndex(df.index).tz_convert(None)
     missing = _missing_recent_days(df, now)
     if not missing:
         return df
@@ -390,16 +393,16 @@ def _fill_from_coingecko(df: pd.DataFrame, coin_id: str, now: pd.Timestamp | Non
     add = cg[cg.index.isin(missing)] if not cg.empty else cg
     if add.empty:
         return df
-    if getattr(df.index, "tz", None) is not None:
-        df = df.copy()
-        df.index = pd.DatetimeIndex(df.index).tz_convert(None)
     return pd.concat([df, add[df.columns.intersection(add.columns)]]).sort_index()
 
 
 def fetch_crypto_data(coin_id: str, days: int = 200, symbol: str | None = None) -> tuple[pd.DataFrame, str | None]:
     df, err = _fetch_crypto(coin_id, days, symbol)
     if err is None and not df.empty:
-        df = _fill_from_coingecko(df, resolve_crypto_id((coin_id or "").strip()) or coin_id)
+        try:                    # the filler only ever adds days: anything going wrong in it leaves the prices as fetched
+            df = _fill_from_coingecko(df, resolve_crypto_id((coin_id or "").strip()) or coin_id)
+        except Exception as exc:
+            print(f"CoinGecko days for {coin_id}: {type(exc).__name__}")
     return df, err
 
 
