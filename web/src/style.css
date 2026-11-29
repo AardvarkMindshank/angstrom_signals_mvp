@@ -1542,3 +1542,23 @@ a.jround { text-decoration: none; } .jround.off { opacity: .4; }
 .jgres { text-align: right; font-size: 14px; }
 .jgaxis { margin-top: 4px; }
 @media (max-width: 640px) { .jobar { margin-left: 0; width: 100%; justify-content: space-between; } .jgrow { grid-template-columns: 110px minmax(0, 1fr) 54px; gap: 8px; } .jgname .m { display: none; } }
+
+/* Admin › TikTok (29 Nov 2026): posting the daily video to MarketNavi's own TikTok account */
+.ttacct { display: flex; align-items: center; gap: 12px; }
+.ttacct img, .ttwho img { border-radius: 999px; object-fit: cover; }
+.ttacct > span { display: flex; flex-direction: column; } .ttacct .m { font-size: 12.5px; color: var(--ang-muted); }
+.ttacct .ghost { margin-left: auto; border: 1px solid var(--ang-border); }
+.ttgrid { display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-start; }
+.ttprev { flex: 0 0 240px; width: 240px; aspect-ratio: 9 / 16; border-radius: 14px; background: #000; }
+.ttform { flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.ttform > label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; }
+.ttform textarea, .ttform select { font: 14px Inter, sans-serif; color: var(--ang-text); background: var(--ang-field); border: 1px solid var(--ang-border); border-radius: 10px; padding: 8px 10px; }
+.ttwho { display: flex; align-items: center; gap: 10px; }
+.ttchecks { border: 0; padding: 0; margin: 0; display: flex; gap: 16px; flex-wrap: wrap; font-size: 14px; }
+.ttchecks legend { font-size: 13px; font-weight: 600; margin-bottom: 4px; padding: 0; }
+.ttchecks label.off { opacity: .45; }
+.ttswitch, .ttdisclose label { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; font-size: 14px; }
+.ttswitch .m, .ttdisclose .m { flex-basis: 100%; padding-left: 24px; font-size: 12.5px; color: var(--ang-muted); font-weight: 400; }
+.ttdisclose { display: flex; flex-direction: column; gap: 8px; padding-left: 24px; }
+.ttdecl a { color: inherit; text-decoration: underline; }
+@media (max-width: 640px) { .ttprev { flex: 1 1 100%; width: 100%; max-width: 280px; margin: 0 auto; } }

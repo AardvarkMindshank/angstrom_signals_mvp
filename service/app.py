@@ -488,6 +488,172 @@ def admin_status(who: Member = Depends(member)):
     return st.status(who.db)
 
 
+# ---- 🎵 Admin › TikTok: post the daily video to MarketNavi's own TikTok account (tiktok_post.py) ------------------------
+
+class TikTokConnect(BaseModel):
+    code: str = Field("", max_length=600)
+
+
+class TikTokPost(BaseModel):
+    day: str = Field("", max_length=10)
+    title: str = Field("", max_length=2200)
+    privacy_level: str = Field("", max_length=40)
+    allow_comment: bool = False
+    allow_duet: bool = False
+    allow_stitch: bool = False
+    brand_content: bool = False
+    brand_organic: bool = False
+    aigc: bool = True
+
+
+def _tiktok_admin(who: Member):
+    try:
+        if not bool(who.db.rpc("is_admin").execute().data):
+            raise HTTPException(403, "Admins only.")
+    except HTTPException:
+        raise
+    except Exception:
+        raise HTTPException(403, "Admins only.")
+
+
+def _tiktok_tokens(who: Member) -> dict | None:
+    """The kept tokens, renewed first when they are about to run out (and saved back)."""
+    import tiktok_post as tk
+
+    try:
+        tokens = who.db.rpc("tiktok_tokens").execute().data
+    except Exception:
+        raise HTTPException(503, "Run sql/2026-12-24_tiktok.sql in the Supabase SQL editor first.")
+    if not tokens:
+        return None
+    try:
+        fresh = tk.refreshed(tokens)
+    except tk.TikTokError as exc:
+        raise HTTPException(400, str(exc))
+    if fresh:
+        tokens = {**tokens, **fresh}
+        who.db.rpc("tiktok_save", {"p_tokens": tokens}).execute()
+    return tokens
+
+
+def _tiktok_video(day: str = "") -> dict | None:
+    """The day's tall video (or the newest), with the TikTok caption the morning pack uses."""
+    import social_post as sp
+
+    try:
+        d, entry, words = sp.latest(day or None)
+    except Exception:
+        return None
+    links = sp.urls(d, entry.get("made_at"))
+    return {"day": d, "url": links["tall"], "poster": links["tall_poster"], "seconds": int(entry.get("seconds") or 0),
+            "caption": sp.captions(d, entry, words)["tiktok"]}
+
+
+@app.get("/tiktok/start")
+def tiktok_start(state: str = Query("", max_length=80), who: Member = Depends(member)):
+    import tiktok_post as tk
+
+    _tiktok_admin(who)
+    if len(state) < 16:
+        raise HTTPException(400, "Missing state.")
+    try:
+        return {"url": tk.authorize_url(state)}
+    except tk.TikTokError as exc:
+        raise HTTPException(400, str(exc))
+
+
+@app.post("/tiktok/connect")
+def tiktok_connect(ask: TikTokConnect, who: Member = Depends(member)):
+    import tiktok_post as tk
+
+    _tiktok_admin(who)
+    try:
+        tokens = tk.exchange(ask.code)
+        tokens.update(tk.user_info(tokens))
+    except tk.TikTokError as exc:
+        raise HTTPException(400, str(exc))
+    try:
+        who.db.rpc("tiktok_save", {"p_tokens": tokens}).execute()
+    except Exception:
+        raise HTTPException(503, "Run sql/2026-12-24_tiktok.sql in the Supabase SQL editor first.")
+    return {"ok": True, "account": {"display_name": tokens.get("display_name"), "avatar_url": tokens.get("avatar_url")}}
+
+
+@app.get("/tiktok/account")
+def tiktok_account(day: str = Query("", max_length=10), who: Member = Depends(member)):
+    import tiktok_post as tk
+
+    _tiktok_admin(who)
+    out = {"configured": tk.configured(), "connected": False, "account": None, "creator": None, "video": _tiktok_video(day)}
+    tokens = _tiktok_tokens(who) if out["configured"] else None
+    if tokens:
+        out["connected"] = True
+        out["account"] = {"display_name": tokens.get("display_name"), "avatar_url": tokens.get("avatar_url")}
+        try:
+            out["creator"] = tk.creator_info(tokens)
+        except tk.TikTokError as exc:
+            out["creator_error"] = str(exc)
+    return out
+
+
+@app.post("/tiktok/disconnect")
+def tiktok_disconnect(who: Member = Depends(member)):
+    import tiktok_post as tk
+
+    _tiktok_admin(who)
+    try:
+        tokens = who.db.rpc("tiktok_tokens").execute().data
+        if tokens:
+            tk.revoke(tokens)
+        who.db.rpc("tiktok_forget").execute()
+    except Exception:
+        raise HTTPException(503, "Could not disconnect. Run sql/2026-12-24_tiktok.sql in the Supabase SQL editor first.")
+    return {"ok": True}
+
+
+@app.post("/tiktok/post")
+def tiktok_post_video(ask: TikTokPost, who: Member = Depends(member)):
+    import requests as rq
+    import tiktok_post as tk
+
+    _tiktok_admin(who)
+    tokens = _tiktok_tokens(who)
+    if not tokens:
+        raise HTTPException(400, "Connect the TikTok account first.")
+    video = _tiktok_video(ask.day)
+    if not video:
+        raise HTTPException(404, "No video for that day.")
+    try:
+        creator = tk.creator_info(tokens)
+        if ask.privacy_level not in creator["privacy_options"]:
+            raise tk.TikTokError("That audience isn't one TikTok allows for this account. Choose again.")
+        if creator["max_seconds"] and video["seconds"] > creator["max_seconds"]:
+            raise tk.TikTokError("The video is longer than TikTok allows for this account.")
+        got = rq.get(video["url"], timeout=120)
+        if got.status_code != 200:
+            raise tk.TikTokError("Could not read the day's video file.")
+        choices = ask.model_dump() if hasattr(ask, "model_dump") else ask.dict()
+        choices["allow_comment"] = ask.allow_comment and not creator["comment_disabled"]
+        choices["allow_duet"] = ask.allow_duet and not creator["duet_disabled"]
+        choices["allow_stitch"] = ask.allow_stitch and not creator["stitch_disabled"]
+        return {"publish_id": tk.post_video(tokens, got.content, choices)}
+    except tk.TikTokError as exc:
+        raise HTTPException(400, str(exc))
+
+
+@app.get("/tiktok/status")
+def tiktok_status(publish_id: str = Query("", max_length=120), who: Member = Depends(member)):
+    import tiktok_post as tk
+
+    _tiktok_admin(who)
+    tokens = _tiktok_tokens(who)
+    if not tokens:
+        raise HTTPException(400, "Connect the TikTok account first.")
+    try:
+        return tk.status(tokens, publish_id)
+    except tk.TikTokError as exc:
+        raise HTTPException(400, str(exc))
+
 # ---- ✍️ Beta NDA -------------------------------------------------------------------------------------------------------
 
 class NdaSign(BaseModel):

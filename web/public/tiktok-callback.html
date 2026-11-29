@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Connecting TikTok · MarketNavi</title>
+<style>body{margin:0;font:15px Inter,system-ui,sans-serif;background:#0d1015;color:#e8eef6;display:grid;place-items:center;min-height:100vh}</style>
+</head>
+<body>
+<p>Connecting TikTok…</p>
+<script>
+// TikTok's sign-in page sends the admin back here (the redirect address registered in the TikTok developer portal).
+// The one-time code is handed to the app in this tab only (sessionStorage), never kept in the address, and the app
+// checks the state it sent before using it (Admin › TikTok, tiktok_post.py).
+(function () {
+  var q = new URLSearchParams(location.search);
+  try {
+    sessionStorage.setItem("mn_tiktok_cb", JSON.stringify({ code: q.get("code") || "", state: q.get("state") || "",
+      error: q.get("error") || "", error_description: q.get("error_description") || "" }));
+  } catch (e) { /* private window: the app says so */ }
+  location.replace("/#admin/tiktok");
+})();
+</script>
+</body>
+</html>

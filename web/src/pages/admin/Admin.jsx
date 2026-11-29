@@ -8,9 +8,9 @@ import Icon, { Tile } from "../../components/Icon.jsx";
 // admin database functions with the admin's own sign-in, and each of them checks the admin role itself, so nobody
 // else can read or change these lists even by opening #admin. The welcome and barred emails go from the background
 // worker (beta_worker.py). The NDA tools, AI provider choice and page timings stay in the classic app.
-export const ADMIN_ICONS = ["users", "message-square-text", "flag", "ticket", "ban", "shield", "check", "x", "trash", "image", "mail", "user-plus", "chevron-up", "chevron-down", "download", "eye", "server-cog", "external-link"];
+export const ADMIN_ICONS = ["users", "message-square-text", "flag", "ticket", "ban", "shield", "check", "x", "trash", "image", "mail", "user-plus", "chevron-up", "chevron-down", "download", "eye", "server-cog", "external-link", "clapperboard", "link", "unlink", "send"];
 
-const SECTIONS = [["members", "users", "Members"], ["feedback", "message-square-text", "Feedback"], ["reports", "flag", "Reported comments"], ["beta", "ticket", "Beta requests"], ["blacklist", "ban", "Blacklist"], ["system", "server-cog", "System"]];
+const SECTIONS = [["members", "users", "Members"], ["feedback", "message-square-text", "Feedback"], ["reports", "flag", "Reported comments"], ["beta", "ticket", "Beta requests"], ["blacklist", "ban", "Blacklist"], ["system", "server-cog", "System"], ["tiktok", "clapperboard", "TikTok"]];
 
 const FEEDBACK_STATUS = { submitted: "Submitted", under_review: "Under review", accepted: "Accepted", in_development: "In development", in_production: "In production", rejected: "Rejected", closed: "Closed" };
 const FEEDBACK_NEXT = { submitted: ["under_review"], under_review: ["accepted", "rejected"], accepted: ["in_development"], in_development: ["in_production"], in_production: ["closed"], rejected: ["closed"] };
@@ -64,6 +64,7 @@ export default function Admin({ section, account }) {
         {on === "beta" && <Beta when={when} nda={account && account.nda} />}
         {on === "blacklist" && <Blacklist when={when} />}
         {on === "system" && <System when={when} />}
+        {on === "tiktok" && <TikTok />}
       </div>
     </div>
   );
@@ -570,6 +571,135 @@ function System() {
           </>
         )}
       </section>
+    </>
+  );
+}
+
+// 🎵 TikTok: post the daily video to MarketNavi's own TikTok account (29 Nov 2026; tiktok_post.py on the data service).
+// Built to TikTok's content sharing guidelines for Direct Post: TikTok's own sign-in page, the creator's nickname shown,
+// the audience chosen by the admin from TikTok's own options (none picked for them), comment / duet / stitch off until
+// ticked (and greyed where the account switched them off), the content disclosure, the declaration above Post, a
+// preview, and the post's progress afterwards. Nothing is posted until Post is pressed.
+const TT_AUDIENCE = { PUBLIC_TO_EVERYONE: "Everyone", MUTUAL_FOLLOW_FRIENDS: "Friends (followers you follow back)", FOLLOWER_OF_CREATOR: "Followers", SELF_ONLY: "Only me" };
+const TT_STATUS = { PROCESSING_UPLOAD: "Uploading to TikTok…", PROCESSING_DOWNLOAD: "TikTok is fetching the video…", SEND_TO_USER_INBOX: "Sent to the TikTok inbox.",
+  PUBLISH_COMPLETE: "Posted. It can take a few minutes to appear on the profile.", FAILED: "TikTok could not post it." };
+const ttMsg = (e) => (e && e.detail) || "Something went wrong. Please try again.";
+
+function TikTok() {
+  const [st, setSt] = useState(undefined);
+  const [note, setNote] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [f, setF] = useState({ title: "", privacy_level: "", allow_comment: false, allow_duet: false, allow_stitch: false, disclose: false, brand_organic: false, brand_content: false, aigc: true });
+  const [pub, setPub] = useState(null);           // { id, status, fail_reason }
+  const load = () => call("/tiktok/account", { timeout: 60000 }).then((r) => { setSt(r); if (r.video) setF((x) => ({ ...x, title: x.title || r.video.caption })); }).catch((e) => { setSt(null); setNote(["bad", ttMsg(e)]); });
+  useEffect(() => {
+    // Back from TikTok's sign-in page (tiktok-callback.html): check the state we sent, then hand the code to the service.
+    let cb = null;
+    try { cb = JSON.parse(sessionStorage.getItem("mn_tiktok_cb") || "null"); sessionStorage.removeItem("mn_tiktok_cb"); } catch (e) { /* none */ }
+    let sent = ""; try { sent = sessionStorage.getItem("mn_tiktok_state") || ""; sessionStorage.removeItem("mn_tiktok_state"); } catch (e) { /* none */ }
+    if (cb && cb.error) { setNote(["bad", `TikTok didn't connect: ${cb.error_description || cb.error}`]); load(); return; }
+    if (cb && cb.code) {
+      if (!sent || cb.state !== sent) { setNote(["bad", "That sign-in didn't come from this page. Press Connect TikTok again."]); load(); return; }
+      setNote(["ok", "Connecting…"]);
+      call("/tiktok/connect", { method: "POST", body: { code: cb.code } }).then(() => { setNote(["ok", "TikTok connected."]); load(); }).catch((e) => { setNote(["bad", ttMsg(e)]); load(); });
+      return;
+    }
+    load();
+  }, []);
+  useEffect(() => {
+    if (!pub || !pub.id || ["PUBLISH_COMPLETE", "FAILED", "SEND_TO_USER_INBOX"].includes(pub.status)) return;
+    const t = setTimeout(() => call(`/tiktok/status?publish_id=${encodeURIComponent(pub.id)}`).then((r) => setPub({ id: pub.id, ...r })).catch(() => setPub({ ...pub })), 5000);
+    return () => clearTimeout(t);
+  }, [pub]);
+  const connect = async () => {
+    const a = new Uint8Array(24); crypto.getRandomValues(a);
+    const state = Array.from(a, (b) => b.toString(16).padStart(2, "0")).join("");
+    try { sessionStorage.setItem("mn_tiktok_state", state); } catch (e) { setNote(["bad", "This browser window can't keep the sign-in check (private window?)."]); return; }
+    try { const r = await call(`/tiktok/start?state=${state}`); window.location.href = r.url; } catch (e) { setNote(["bad", ttMsg(e)]); }
+  };
+  const disconnect = async () => {
+    if (!window.confirm("Disconnect MarketNavi from this TikTok account? You can connect it again any time.")) return;
+    try { await call("/tiktok/disconnect", { method: "POST" }); setNote(["ok", "Disconnected."]); load(); } catch (e) { setNote(["bad", ttMsg(e)]); }
+  };
+  if (st === undefined) return <p className="sub">Loading…</p>;
+  if (st === null) return <><Note note={note} /><p className="sub">The TikTok page could not load just now.</p></>;
+  const c = st.creator, v = st.video;
+  const set = (k, val) => setF((x) => ({ ...x, [k]: val }));
+  const tooLong = !!(c && v && c.max_seconds && v.seconds > c.max_seconds);
+  const discloseMissing = f.disclose && !f.brand_organic && !f.brand_content;
+  const ready = c && v && f.privacy_level && !discloseMissing && !tooLong && !busy;
+  const post = async () => {
+    setBusy(true); setNote(null); setPub(null);
+    try {
+      const r = await call("/tiktok/post", { method: "POST", timeout: 300000, body: { day: v.day, title: f.title, privacy_level: f.privacy_level,
+        allow_comment: f.allow_comment, allow_duet: f.allow_duet, allow_stitch: f.allow_stitch,
+        brand_organic: f.disclose && f.brand_organic, brand_content: f.disclose && f.brand_content, aigc: f.aigc } });
+      setPub({ id: r.publish_id, status: "PROCESSING_UPLOAD" });
+    } catch (e) { setNote(["bad", ttMsg(e)]); }
+    setBusy(false);
+  };
+  return (
+    <>
+      <Note note={note} />
+      {!st.configured && <section className="admsec"><p>TikTok isn't set up yet. In Render (the data service › Environment), add <b>TIKTOK_CLIENT_KEY</b> and <b>TIKTOK_CLIENT_SECRET</b> from the TikTok developer portal (the Sandbox ones while testing). Add them yourself; never paste a key into a chat or a file.</p>
+        <p className="sub">In the TikTok portal, the redirect address is https://app.marketnavi.ai/tiktok-callback.html</p></section>}
+      {st.configured && !st.connected && (
+        <section className="admsec">
+          <h3>Connect the MarketNavi TikTok account</h3>
+          <p className="sub">You sign in on TikTok's own page. MarketNavi asks only to see the account's name and picture, and to post videos you choose to post.</p>
+          <button type="button" className="primary" onClick={connect}><Icon n="link" size={16} /> Connect TikTok</button>
+        </section>
+      )}
+      {st.connected && (
+        <section className="admsec ttacct">
+          {st.account && st.account.avatar_url ? <img src={st.account.avatar_url} alt="" width="40" height="40" /> : <Tile n="clapperboard" size={20} />}
+          <span><b>{(st.account && st.account.display_name) || "Connected"}</b><span className="m">Connected to MarketNavi</span></span>
+          <button type="button" className="ghost" onClick={disconnect}><Icon n="unlink" size={16} /> Disconnect</button>
+        </section>
+      )}
+      {st.connected && st.creator_error && <p className="sub bad">{st.creator_error}</p>}
+      {st.connected && c && (
+        <section className="admsec ttpost">
+          <h3>Post the daily video</h3>
+          {!v ? <p className="sub">No daily video yet.</p> : (
+            <div className="ttgrid">
+              <video className="ttprev" src={v.url} poster={v.poster} controls playsInline preload="metadata" />
+              <div className="ttform">
+                <div className="ttwho">{c.avatar_url && <img src={c.avatar_url} alt="" width="32" height="32" />}<span>Posting to <b>{c.nickname || c.username}</b>{c.username ? ` (@${c.username})` : ""}</span></div>
+                <p className="sub" style={{ margin: 0 }}>Video of {v.day} · {Math.floor(v.seconds / 60)}:{String(v.seconds % 60).padStart(2, "0")}{tooLong ? ` · longer than this account may post (${c.max_seconds} s)` : ""}</p>
+                <label>Caption <span className="m">({f.title.length}/2200)</span>
+                  <textarea rows={4} maxLength={2200} value={f.title} onChange={(e) => set("title", e.target.value)} /></label>
+                <label>Who can see this video
+                  <select value={f.privacy_level} onChange={(e) => set("privacy_level", e.target.value)}>
+                    <option value="" disabled>Choose…</option>
+                    {c.privacy_options.map((p) => <option key={p} value={p} disabled={p === "SELF_ONLY" && f.disclose && f.brand_content}>{TT_AUDIENCE[p] || p}{p === "SELF_ONLY" && f.disclose && f.brand_content ? " (not for branded content)" : ""}</option>)}
+                  </select></label>
+                <fieldset className="ttchecks"><legend>Allow people to</legend>
+                  {[["allow_comment", "Comment", c.comment_disabled], ["allow_duet", "Duet", c.duet_disabled], ["allow_stitch", "Stitch", c.stitch_disabled]].map(([k, l, off]) => (
+                    <label key={k} className={off ? "off" : ""} title={off ? "Switched off in this account's TikTok settings" : ""}><input type="checkbox" disabled={off} checked={!off && f[k]} onChange={(e) => set(k, e.target.checked)} /> {l}</label>
+                  ))}
+                </fieldset>
+                <label className="ttswitch"><input type="checkbox" checked={f.disclose} onChange={(e) => set("disclose", e.target.checked)} /> <b>Disclose video content</b> <span className="m">Turn on if this video promotes yourself, a third party, or both.</span></label>
+                {f.disclose && (
+                  <div className="ttdisclose">
+                    <label><input type="checkbox" checked={f.brand_organic} onChange={(e) => set("brand_organic", e.target.checked)} /> <b>Your brand</b> <span className="m">You are promoting yourself or your own business. The video will be labelled "Promotional content".</span></label>
+                    <label><input type="checkbox" checked={f.brand_content} onChange={(e) => { set("brand_content", e.target.checked); if (e.target.checked && f.privacy_level === "SELF_ONLY") set("privacy_level", ""); }} /> <b>Branded content</b> <span className="m">You are promoting another brand or a third party. The video will be labelled "Paid partnership".</span></label>
+                    {discloseMissing && <p className="sub bad" style={{ margin: 0 }}>You need to say whether the video promotes yourself, a third party, or both.</p>}
+                  </div>
+                )}
+                <label className="ttswitch"><input type="checkbox" checked={f.aigc} onChange={(e) => set("aigc", e.target.checked)} /> <b>AI-generated content</b> <span className="m">The presenters are animated; TikTok labels the video as AI-generated.</span></label>
+                <p className="sub ttdecl">By posting, you agree to TikTok's <a href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en" target="_blank" rel="noreferrer">Music Usage Confirmation</a>
+                  {f.disclose && f.brand_content && <> and <a href="https://www.tiktok.com/legal/page/global/bc-policy/en" target="_blank" rel="noreferrer">Branded Content Policy</a></>}.</p>
+                <div className="bar">
+                  <button type="button" className="primary" disabled={!ready} onClick={post}><Icon n="send" size={16} /> {busy ? "Posting…" : "Post"}</button>
+                  {!f.privacy_level && <span className="m">Choose who can see the video first.</span>}
+                </div>
+                {pub && <div className={"note plain " + (pub.status === "FAILED" ? "bad" : "")} role="status">{TT_STATUS[pub.status] || "Working…"}{pub.fail_reason ? ` (${pub.fail_reason})` : ""}</div>}
+              </div>
+            </div>
+          )}
+        </section>
+      )}
     </>
   );
 }
