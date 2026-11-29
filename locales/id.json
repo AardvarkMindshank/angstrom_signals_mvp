@@ -2519,7 +2519,6 @@
   "1Y": "1 Th",
   "3Y": "3 Th",
   "5Y": "5 Th",
-  "Worked out {when}": "Dihitung {when}",
   "Whose trades": "Trade siapa",
   "Loading your Trade Log…": "Memuat Trade Log Anda…",
   "Your Trade Log is being worked out after the first sync. Check back in about 10 minutes.": "Trade Log Anda sedang dihitung setelah sinkronisasi pertama. Periksa lagi sekitar 10 menit lagi.",
@@ -3417,5 +3416,14 @@
   "No stop loss": "Tanpa stop loss",
   "No position in it has a stop loss set": "Tidak ada posisi yang memasang stop loss",
   "MarketNavi's reading today: trending up": "Pembacaan MarketNavi hari ini: tren naik",
-  "MarketNavi's reading today: trending down": "Pembacaan MarketNavi hari ini: tren turun"
+  "MarketNavi's reading today: trending down": "Pembacaan MarketNavi hari ini: tren turun",
+  "Up to date.": "Sudah terbaru.",
+  "Refresh requested. This page updates by itself when it's done (usually a few minutes).": "Penyegaran diminta. Halaman ini akan diperbarui sendiri setelah selesai (biasanya beberapa menit).",
+  "Refresh requested. The time above updates by itself when it's done.": "Penyegaran diminta. Waktu di atas akan diperbarui sendiri setelah selesai.",
+  "When MarketNavi last fetched the trades and positions from the platform": "Kapan MarketNavi terakhir mengambil transaksi dan posisi dari platform",
+  "Trades fetched {when}": "Transaksi diambil {when}",
+  "Trades fetched: {list}": "Transaksi diambil: {list}",
+  "importing": "sedang diimpor",
+  "When the numbers on this page were last worked out from those trades": "Kapan angka di halaman ini terakhir dihitung dari transaksi tersebut",
+  "Figures updated {when}": "Angka diperbarui {when}"
 }

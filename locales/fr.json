@@ -2519,7 +2519,6 @@
   "1Y": "1 A",
   "3Y": "3 A",
   "5Y": "5 A",
-  "Worked out {when}": "Calculé {when}",
   "Whose trades": "Trades de qui",
   "Loading your Trade Log…": "Chargement de votre Trade Log…",
   "Your Trade Log is being worked out after the first sync. Check back in about 10 minutes.": "Votre Trade Log est calculé après la première synchronisation. Revenez dans une dizaine de minutes.",
@@ -3417,5 +3416,14 @@
   "No stop loss": "Sans stop loss",
   "No position in it has a stop loss set": "Aucune position n'a de stop loss",
   "MarketNavi's reading today: trending up": "Lecture de MarketNavi aujourd'hui : tendance haussière",
-  "MarketNavi's reading today: trending down": "Lecture de MarketNavi aujourd'hui : tendance baissière"
+  "MarketNavi's reading today: trending down": "Lecture de MarketNavi aujourd'hui : tendance baissière",
+  "Up to date.": "À jour.",
+  "Refresh requested. This page updates by itself when it's done (usually a few minutes).": "Actualisation demandée. Cette page se met à jour toute seule une fois terminé (en général quelques minutes).",
+  "Refresh requested. The time above updates by itself when it's done.": "Actualisation demandée. L'heure ci-dessus se met à jour toute seule une fois terminé.",
+  "When MarketNavi last fetched the trades and positions from the platform": "Quand MarketNavi a récupéré pour la dernière fois les trades et positions de la plateforme",
+  "Trades fetched {when}": "Trades récupérés {when}",
+  "Trades fetched: {list}": "Trades récupérés : {list}",
+  "importing": "import en cours",
+  "When the numbers on this page were last worked out from those trades": "Quand les chiffres de cette page ont été calculés pour la dernière fois à partir de ces trades",
+  "Figures updated {when}": "Chiffres mis à jour {when}"
 }

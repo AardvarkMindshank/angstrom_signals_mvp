@@ -2519,7 +2519,6 @@
   "1Y": "1 N",
   "3Y": "3 N",
   "5Y": "5 N",
-  "Worked out {when}": "Tính lúc {when}",
   "Whose trades": "Giao dịch của ai",
   "Loading your Trade Log…": "Đang tải Trade Log của bạn…",
   "Your Trade Log is being worked out after the first sync. Check back in about 10 minutes.": "Trade Log của bạn đang được tính sau lần đồng bộ đầu tiên. Hãy quay lại sau khoảng 10 phút.",
@@ -3417,5 +3416,14 @@
   "No stop loss": "Không có cắt lỗ",
   "No position in it has a stop loss set": "Không vị thế nào đặt cắt lỗ",
   "MarketNavi's reading today: trending up": "Chỉ số MarketNavi hôm nay: xu hướng tăng",
-  "MarketNavi's reading today: trending down": "Chỉ số MarketNavi hôm nay: xu hướng giảm"
+  "MarketNavi's reading today: trending down": "Chỉ số MarketNavi hôm nay: xu hướng giảm",
+  "Up to date.": "Đã cập nhật.",
+  "Refresh requested. This page updates by itself when it's done (usually a few minutes).": "Đã yêu cầu làm mới. Trang này sẽ tự cập nhật khi xong (thường vài phút).",
+  "Refresh requested. The time above updates by itself when it's done.": "Đã yêu cầu làm mới. Thời gian ở trên sẽ tự cập nhật khi xong.",
+  "When MarketNavi last fetched the trades and positions from the platform": "Lần cuối MarketNavi tải giao dịch và vị thế từ nền tảng",
+  "Trades fetched {when}": "Đã tải giao dịch {when}",
+  "Trades fetched: {list}": "Đã tải giao dịch: {list}",
+  "importing": "đang nhập",
+  "When the numbers on this page were last worked out from those trades": "Lần cuối các con số trên trang này được tính từ những giao dịch đó",
+  "Figures updated {when}": "Số liệu cập nhật {when}"
 }

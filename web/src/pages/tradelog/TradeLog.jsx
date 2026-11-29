@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Icon from "../../components/Icon.jsx";
 import { T } from "../../lib/i18n.js";
 import { insights, connections, forgetInsights, rpc } from "../../lib/api.js";
@@ -42,6 +42,27 @@ export default function TradeLog({ account, view }) {
 
   const loadConns = () => connections().then(setConns).catch(() => setConns([]));
   useEffect(() => { loadConns(); }, []);
+  // After a refresh: the platforms are asked again every 30 seconds for up to 10 minutes; when one has fetched its trades,
+  // the page takes the new numbers by itself (only then, so the summary isn't read again for nothing).
+  const watch = useRef(null);
+  useEffect(() => () => clearInterval(watch.current), []);
+  const follow = (ids, before) => {
+    clearInterval(watch.current);
+    const until = Date.now() + 10 * 60000;
+    watch.current = setInterval(async () => {
+      if (Date.now() > until) { clearInterval(watch.current); setToast(""); return; }
+      try {
+        const now = await connections();
+        if (now.some((c) => ids.includes(c.id) && c.last_sync_at && c.last_sync_at !== before[c.id])) {
+          forgetInsights(); setConns(now);
+          if (ids.every((id) => { const c = now.find((x) => x.id === id); return !c || (c.last_sync_at && c.last_sync_at !== before[id]); })) {
+            clearInterval(watch.current); setToast(T("Up to date."));
+            setTimeout(() => setToast(""), 5000);
+          }
+        }
+      } catch (e) { /* tried again in 30 seconds */ }
+    }, 30000);
+  };
   useEffect(() => { if (conns && scope !== "all" && !conns.some((c) => c.id === scope)) setScope("all"); }, [conns]);   // a platform just disconnected
 
   useEffect(() => {
@@ -91,13 +112,17 @@ export default function TradeLog({ account, view }) {
       </div>
     );
   }
-  const synced = conns.map((c) => c.last_sync_at).filter(Boolean).sort().pop();
+  // What this tab covers: one platform, or all of them on All platforms. Refresh asks only those, and the times say when
+  // each of them last fetched its trades.
+  const here = scope === "all" || conns.length === 1 ? conns : conns.filter((c) => c.id === scope);
   const refresh = async () => {
     try {
-      const asked = await Promise.all(conns.map((c) => rpc("tradelog_request_refresh", { p_id: c.id })));
-      setToast(asked.some(Boolean) ? T("Refresh requested.") : T("Synced recently. Try again in a few minutes."));
-    } catch (e) { setToast(T("Could not ask for a refresh. Please try again.")); }
-    setTimeout(() => setToast(""), 5000);
+      const before = Object.fromEntries(here.map((c) => [c.id, c.last_sync_at]));
+      const asked = await Promise.all(here.map((c) => rpc("tradelog_request_refresh", { p_id: c.id })));
+      const ids = here.filter((c, i) => asked[i]).map((c) => c.id);
+      if (ids.length) { setToast(T("Refresh requested. This page updates by itself when it's done (usually a few minutes).")); follow(ids, before); }
+      else { setToast(T("Synced recently. Try again in a few minutes.")); setTimeout(() => setToast(""), 5000); }
+    } catch (e) { setToast(T("Could not ask for a refresh. Please try again.")); setTimeout(() => setToast(""), 5000); }
   };
   const d = doc && doc.data;
   const classRow = d && d.edge && (d.edge.rows || []).find((r) => r.dim === "asset_class");
@@ -107,8 +132,14 @@ export default function TradeLog({ account, view }) {
     <div className="page">
       {platforms}
       <div className="bar">
-        <span className="meta">{synced ? T("Synced {when}", { when: stamp(synced) }) : T("Importing")}
-          {doc ? " · " + T("Worked out {when}", { when: stamp(doc.computed_at) }) : ""}</span>
+        <span className="meta">
+          <span title={T("When MarketNavi last fetched the trades and positions from the platform")}>
+            {here.length === 1
+              ? (here[0].last_sync_at ? T("Trades fetched {when}", { when: stamp(here[0].last_sync_at) }) : T("Importing"))
+              : T("Trades fetched: {list}", { list: here.map((c) => `${label[c.id]} ${c.last_sync_at ? stamp(c.last_sync_at) : T("importing")}`).join(" · ") })}
+          </span>
+          {doc && <span title={T("When the numbers on this page were last worked out from those trades")}>{" · " + T("Figures updated {when}", { when: stamp(doc.computed_at) })}</span>}
+        </span>
         <div className="right">
           {toast && <span className="m">{toast}</span>}
           <button type="button" className="ghost" onClick={refresh}>{T("Refresh")}</button>

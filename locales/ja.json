@@ -2519,7 +2519,6 @@
   "1Y": "1年",
   "3Y": "3年",
   "5Y": "5年",
-  "Worked out {when}": "{when} に算出",
   "Whose trades": "誰の取引",
   "Loading your Trade Log…": "Trade Log を読み込み中…",
   "Your Trade Log is being worked out after the first sync. Check back in about 10 minutes.": "最初の同期の後に Trade Log を算出しています。10 分ほどしてからもう一度ご覧ください。",
@@ -3417,5 +3416,14 @@
   "No stop loss": "ストップロスなし",
   "No position in it has a stop loss set": "どのポジションにもストップロスが設定されていない",
   "MarketNavi's reading today: trending up": "本日のMarketNaviの判定：上昇トレンド",
-  "MarketNavi's reading today: trending down": "本日のMarketNaviの判定：下降トレンド"
+  "MarketNavi's reading today: trending down": "本日のMarketNaviの判定：下降トレンド",
+  "Up to date.": "最新です。",
+  "Refresh requested. This page updates by itself when it's done (usually a few minutes).": "更新をリクエストしました。完了するとこのページは自動で更新されます（通常数分）。",
+  "Refresh requested. The time above updates by itself when it's done.": "更新をリクエストしました。完了すると上の時刻が自動で更新されます。",
+  "When MarketNavi last fetched the trades and positions from the platform": "MarketNaviがプラットフォームから取引とポジションを最後に取得した時刻",
+  "Trades fetched {when}": "取引取得 {when}",
+  "Trades fetched: {list}": "取引取得：{list}",
+  "importing": "取り込み中",
+  "When the numbers on this page were last worked out from those trades": "このページの数値がそれらの取引から最後に計算された時刻",
+  "Figures updated {when}": "数値更新 {when}"
 }

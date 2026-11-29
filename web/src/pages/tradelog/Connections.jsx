@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { T } from "../../lib/i18n.js";
 import Icon from "../../components/Icon.jsx";
 import { rpc } from "../../lib/api.js";
@@ -115,11 +115,19 @@ export function Manage({ conns, plan, onChange }) {
   const [asked, setAsked] = useState({});         // each platform's own Refresh: what happened, shown beside it
   const refresh = async (c) => {
     let msg;
-    try { msg = (await rpc("tradelog_request_refresh", { p_id: c.id })) ? T("Refresh requested.") : T("Synced recently. Try again in a few minutes."); }
+    let ok = false;
+    try { ok = await rpc("tradelog_request_refresh", { p_id: c.id }); msg = ok ? T("Refresh requested. The time above updates by itself when it's done.") : T("Synced recently. Try again in a few minutes."); }
     catch (e) { msg = T("Could not ask for a refresh. Please try again."); }
     setAsked((a) => ({ ...a, [c.id]: msg }));
-    setTimeout(() => setAsked((a) => ({ ...a, [c.id]: "" })), 5000);
+    setTimeout(() => setAsked((a) => ({ ...a, [c.id]: "" })), ok ? 15000 : 5000);
+    if (ok && onChange) {                         // the list is read again every 30 seconds for 10 minutes, so the time moves on
+      clearInterval(poll.current);
+      const until = Date.now() + 10 * 60000;
+      poll.current = setInterval(() => { if (Date.now() > until) clearInterval(poll.current); else onChange(); }, 30000);
+    }
   };
+  const poll = useRef(null);
+  useEffect(() => () => clearInterval(poll.current), []);
   const status = STATUS();
   const act = async (fn) => { try { await fn(); onChange && onChange(); } catch (e) { /* the row rules said no */ } };
   return (
@@ -130,7 +138,7 @@ export function Manage({ conns, plan, onChange }) {
           {conns.slice().sort((a, b) => String(label[a.id]).localeCompare(String(label[b.id]))).map((c) => (
             <div key={c.id} className="conn">
               <div><b>{label[c.id]}</b> · <span className="m">{status[c.status] || status.new}</span>
-                {c.last_sync_at && <span className="m"> · {T("Synced {when}", { when: stamp(c.last_sync_at) })}</span>}
+                {c.last_sync_at && <span className="m" title={T("When MarketNavi last fetched the trades and positions from the platform")}> · {T("Trades fetched {when}", { when: stamp(c.last_sync_at) })}</span>}
                 {c.last_error && <div className="note bad" style={{ marginTop: 6 }}>{T(c.last_error)}</div>}
               </div>
               <div className="bar">

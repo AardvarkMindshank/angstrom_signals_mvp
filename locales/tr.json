@@ -2519,7 +2519,6 @@
   "1Y": "1 Y",
   "3Y": "3 Y",
   "5Y": "5 Y",
-  "Worked out {when}": "Hesaplandı {when}",
   "Whose trades": "Kimin işlemleri",
   "Loading your Trade Log…": "Trade Log yükleniyor…",
   "Your Trade Log is being worked out after the first sync. Check back in about 10 minutes.": "Trade Log ilk eşitlemeden sonra hesaplanıyor. Yaklaşık 10 dakika sonra tekrar bak.",
@@ -3417,5 +3416,14 @@
   "No stop loss": "Zarar durdur yok",
   "No position in it has a stop loss set": "İçindeki hiçbir pozisyonda zarar durdur yok",
   "MarketNavi's reading today: trending up": "MarketNavi'nin bugünkü okuması: yükseliş trendi",
-  "MarketNavi's reading today: trending down": "MarketNavi'nin bugünkü okuması: düşüş trendi"
+  "MarketNavi's reading today: trending down": "MarketNavi'nin bugünkü okuması: düşüş trendi",
+  "Up to date.": "Güncel.",
+  "Refresh requested. This page updates by itself when it's done (usually a few minutes).": "Yenileme istendi. Bitince bu sayfa kendiliğinden güncellenir (genellikle birkaç dakika).",
+  "Refresh requested. The time above updates by itself when it's done.": "Yenileme istendi. Bitince yukarıdaki saat kendiliğinden güncellenir.",
+  "When MarketNavi last fetched the trades and positions from the platform": "MarketNavi'nin platformdan işlemleri ve pozisyonları en son getirdiği zaman",
+  "Trades fetched {when}": "İşlemler getirildi {when}",
+  "Trades fetched: {list}": "İşlemler getirildi: {list}",
+  "importing": "içe aktarılıyor",
+  "When the numbers on this page were last worked out from those trades": "Bu sayfadaki rakamların o işlemlerden en son hesaplandığı zaman",
+  "Figures updated {when}": "Rakamlar güncellendi {when}"
 }

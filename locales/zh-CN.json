@@ -2519,7 +2519,6 @@
   "1Y": "1年",
   "3Y": "3年",
   "5Y": "5年",
-  "Worked out {when}": "计算于 {when}",
   "Whose trades": "谁的交易",
   "Loading your Trade Log…": "正在加载你的 Trade Log…",
   "Your Trade Log is being worked out after the first sync. Check back in about 10 minutes.": "首次同步后正在计算你的 Trade Log，大约 10 分钟后再来看看。",
@@ -3417,5 +3416,14 @@
   "No stop loss": "无止损",
   "No position in it has a stop loss set": "其中没有任何仓位设置了止损",
   "MarketNavi's reading today: trending up": "MarketNavi 今日读数：上升趋势",
-  "MarketNavi's reading today: trending down": "MarketNavi 今日读数：下降趋势"
+  "MarketNavi's reading today: trending down": "MarketNavi 今日读数：下降趋势",
+  "Up to date.": "已是最新。",
+  "Refresh requested. This page updates by itself when it's done (usually a few minutes).": "已请求刷新。完成后此页面会自动更新（通常几分钟）。",
+  "Refresh requested. The time above updates by itself when it's done.": "已请求刷新。完成后上方时间会自动更新。",
+  "When MarketNavi last fetched the trades and positions from the platform": "MarketNavi 最后一次从平台获取交易和持仓的时间",
+  "Trades fetched {when}": "交易获取于 {when}",
+  "Trades fetched: {list}": "交易获取：{list}",
+  "importing": "导入中",
+  "When the numbers on this page were last worked out from those trades": "此页面数字最后一次根据这些交易计算的时间",
+  "Figures updated {when}": "数据更新于 {when}"
 }

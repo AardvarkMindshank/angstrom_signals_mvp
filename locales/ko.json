@@ -2519,7 +2519,6 @@
   "1Y": "1년",
   "3Y": "3년",
   "5Y": "5년",
-  "Worked out {when}": "{when} 계산",
   "Whose trades": "누구의 거래",
   "Loading your Trade Log…": "Trade Log 불러오는 중…",
   "Your Trade Log is being worked out after the first sync. Check back in about 10 minutes.": "첫 동기화 후 Trade Log를 계산하고 있습니다. 약 10분 뒤에 다시 확인하세요.",
@@ -3417,5 +3416,14 @@
   "No stop loss": "손절매 없음",
   "No position in it has a stop loss set": "어떤 포지션에도 손절매가 설정되지 않음",
   "MarketNavi's reading today: trending up": "오늘 MarketNavi 판독: 상승 추세",
-  "MarketNavi's reading today: trending down": "오늘 MarketNavi 판독: 하락 추세"
+  "MarketNavi's reading today: trending down": "오늘 MarketNavi 판독: 하락 추세",
+  "Up to date.": "최신 상태입니다.",
+  "Refresh requested. This page updates by itself when it's done (usually a few minutes).": "새로 고침을 요청했습니다. 완료되면 이 페이지가 자동으로 업데이트됩니다(보통 몇 분).",
+  "Refresh requested. The time above updates by itself when it's done.": "새로 고침을 요청했습니다. 완료되면 위의 시간이 자동으로 바뀝니다.",
+  "When MarketNavi last fetched the trades and positions from the platform": "MarketNavi가 플랫폼에서 거래와 포지션을 마지막으로 가져온 시각",
+  "Trades fetched {when}": "거래 가져옴 {when}",
+  "Trades fetched: {list}": "거래 가져옴: {list}",
+  "importing": "가져오는 중",
+  "When the numbers on this page were last worked out from those trades": "이 페이지의 숫자가 그 거래들로 마지막으로 계산된 시각",
+  "Figures updated {when}": "수치 업데이트 {when}"
 }

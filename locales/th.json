@@ -2519,7 +2519,6 @@
   "1Y": "1 ปี",
   "3Y": "3 ปี",
   "5Y": "5 ปี",
-  "Worked out {when}": "คำนวณเมื่อ {when}",
   "Whose trades": "เทรดของใคร",
   "Loading your Trade Log…": "กำลังโหลด Trade Log ของคุณ…",
   "Your Trade Log is being worked out after the first sync. Check back in about 10 minutes.": "Trade Log ของคุณกำลังคำนวณหลังการซิงก์ครั้งแรก กลับมาดูอีกครั้งในอีกราว 10 นาที",
@@ -3417,5 +3416,14 @@
   "No stop loss": "ไม่มี stop loss",
   "No position in it has a stop loss set": "ไม่มีสถานะใดตั้ง stop loss",
   "MarketNavi's reading today: trending up": "การอ่านของ MarketNavi วันนี้: แนวโน้มขาขึ้น",
-  "MarketNavi's reading today: trending down": "การอ่านของ MarketNavi วันนี้: แนวโน้มขาลง"
+  "MarketNavi's reading today: trending down": "การอ่านของ MarketNavi วันนี้: แนวโน้มขาลง",
+  "Up to date.": "เป็นปัจจุบันแล้ว",
+  "Refresh requested. This page updates by itself when it's done (usually a few minutes).": "ขอรีเฟรชแล้ว หน้านี้จะอัปเดตเองเมื่อเสร็จ (ปกติไม่กี่นาที)",
+  "Refresh requested. The time above updates by itself when it's done.": "ขอรีเฟรชแล้ว เวลาด้านบนจะอัปเดตเองเมื่อเสร็จ",
+  "When MarketNavi last fetched the trades and positions from the platform": "เวลาที่ MarketNavi ดึงรายการซื้อขายและสถานะจากแพลตฟอร์มครั้งล่าสุด",
+  "Trades fetched {when}": "ดึงรายการซื้อขาย {when}",
+  "Trades fetched: {list}": "ดึงรายการซื้อขาย: {list}",
+  "importing": "กำลังนำเข้า",
+  "When the numbers on this page were last worked out from those trades": "เวลาที่ตัวเลขในหน้านี้คำนวณจากรายการเหล่านั้นครั้งล่าสุด",
+  "Figures updated {when}": "ตัวเลขอัปเดต {when}"
 }
