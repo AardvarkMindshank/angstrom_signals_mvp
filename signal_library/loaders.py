@@ -84,3 +84,46 @@ def options_loader(supabase):
             return {"error": f"No options snapshots stored for {subject_key.split('|', 1)[-1]} yet."}
         return {"rows": rows}
     return load
+
+
+def stored_candle_loader(supabase, fallback=None):
+    """🗄️ Daily bars from the app's own store (asset_market.prices, refreshed by the worker), cut at the last finished
+    day as the asset pages cut them: the same prices every page reads, so a reading worked out here matches the app
+    (29 Nov 2026: the AI Navigator's look-ups fetched fresh prices from the exchanges, slow and sometimes a step apart).
+    Other timeframes, or an asset the app doesn't store, go to `fallback` (the live loader by default)."""
+    from signal_library.context import default_candle_loader
+
+    live = fallback or default_candle_loader
+    memo: dict = {}
+
+    def load(kind: str, asset_id: str, timeframe: str) -> dict:
+        if timeframe != "1D" or kind not in ("crypto", "equity"):
+            return live(kind, asset_id, timeframe)
+        key = f"Crypto|{str(asset_id).lower()}" if kind == "crypto" else f"Stock|{str(asset_id).upper()}"
+        if key not in memo:
+            memo[key] = _stored_daily(supabase, key, kind)
+        return memo[key] or live(kind, asset_id, timeframe)
+
+    return load
+
+
+def _stored_daily(supabase, key: str, kind: str):
+    try:
+        import signals_v2 as v2
+        from market_store import frame_from_records
+        from scoring import calculate_indicators
+
+        rows = supabase.table("asset_market").select("prices").eq("asset_key", key).limit(1).execute().data or []
+        frame = frame_from_records((rows[0] or {}).get("prices") if rows else None)
+        if frame is None or len(frame) < 60:
+            return None
+        pos = v2.last_completed_position(frame.index, kind)
+        if pos is None:
+            return None
+        done = frame.iloc[: pos + 1]
+        out = calculate_indicators(done[["open", "high", "low", "close", "volume"]])
+        out["forming"] = False
+        return {"frame": out, "session": None, "source": "stored"}
+    except Exception:
+        return None
+

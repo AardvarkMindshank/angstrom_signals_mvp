@@ -20,6 +20,7 @@ Each tool returns short plain text (JSON where structure helps), so the conversa
 from __future__ import annotations
 
 import json
+import re
 
 MAX_ASSETS = 5
 DEFAULT_SIGNALS = ("trend.direction", "momentum.direction", "rsi.level", "osc.stoch_rsi", "osc.wavetrend",
@@ -44,12 +45,14 @@ TOOLS = [
          "kind": {"type": "string", "enum": ["crypto", "equity", "any"], "description": "Which market (default any)"}},
          "required": ["query"]}},
     {"name": "asset_readings",
-     "description": "An asset's current readings (live market data, the last finished candle) from chosen signals. "
-                    "Give signal ids from the Signals list (e.g. 'osc.stoch_rsi', 'sonar.markers', 'trend.direction'); "
-                    "without any, a standard dozen are read. Use it to see what the chart shows now before advising "
-                    "how to build or read a Set.",
+     "description": "An asset's current readings from chosen signals, worked out from the app's own stored daily "
+                    "prices (the last finished day; other candle sizes from live market data). Give signal ids from the "
+                    "Signals list (e.g. 'osc.stoch_rsi', 'sonar.markers', 'trend.direction'); without any, a standard "
+                    "dozen are read. It also returns 'as_the_app_shows': Trend, Stretch, Flow, the news mood, price and "
+                    "market state exactly as the asset's page shows them. Always quote those when you give them, so "
+                    "what you say matches the app.",
      "input_schema": {"type": "object", "properties": {
-         "asset": {"type": "string", "description": "Name, ticker or id of the asset"},
+         "asset": {"type": "string", "description": "The app key (Crypto|bitcoin, Stock|AAPL), or a name or ticker"},
          "signals": {"type": "array", "items": {"type": "string"}, "description": "Signal ids (optional, up to 12)"},
          "timeframe": {"type": "string", "enum": ["1D", "4h", "1h", "1W"], "description": "Candle size (default 1D)"}},
          "required": ["asset"]}},
@@ -115,6 +118,11 @@ class ToolBox:
         if not q:
             return None
         low = q.lower()
+        named = re.match(r"^(crypto|stock|equity)\|(.+)$", q, re.I)          # an app key: Crypto|bitcoin, Stock|AAPL
+        if named:
+            k = "crypto" if named.group(1).lower() == "crypto" else "equity"
+            aid = named.group(2).lower() if k == "crypto" else named.group(2).upper()
+            return k, aid, self._name(k, aid) or aid
         for k, book in (("crypto", self.watchlist.get("crypto") or {}), ("equity", self.watchlist.get("stock") or {})):
             if kind not in ("any", k):
                 continue
@@ -122,8 +130,40 @@ class ToolBox:
                 if low in (str(aid).lower(), str(name).lower()) or low == str(name).split(" (")[0].lower() \
                         or f"({low})" in str(name).lower():
                     return k, str(aid), str(name)
+        known = self._universe(q, kind)                   # the app's own list before a search on the web
+        if known:
+            return known
         found = self.find_asset(q, kind)
         return (found[0]["kind"], found[0]["id"], found[0]["name"]) if isinstance(found, list) and found else None
+
+    def _name(self, kind: str, aid: str) -> str | None:
+        book = self.watchlist.get("crypto" if kind == "crypto" else "stock") or {}
+        if aid in book:
+            return str(book[aid])
+        try:
+            if kind == "crypto":
+                r = self.db.table("crypto_universe").select("name,symbol").eq("coin_id", aid).limit(1).execute().data or []
+                return f"{r[0]['name']} ({str(r[0]['symbol']).upper()})" if r else None
+            r = self.db.table("equity_universe").select("name").eq("ticker", aid).limit(1).execute().data or []
+            return f"{r[0]['name']} ({aid})" if r else None
+        except Exception:
+            return None
+
+    def _universe(self, q: str, kind: str = "any") -> tuple[str, str, str] | None:
+        """An asset in the app's own lists, by id, ticker or symbol."""
+        try:
+            if kind in ("any", "crypto"):
+                for col, val in (("coin_id", q.lower()), ("symbol", q.upper()), ("symbol", q.lower())):
+                    r = self.db.table("crypto_universe").select("coin_id,name,symbol").eq(col, val).order("rank").limit(1).execute().data or []
+                    if r:
+                        return "crypto", r[0]["coin_id"], f"{r[0]['name']} ({str(r[0]['symbol']).upper()})"
+            if kind in ("any", "equity"):
+                r = self.db.table("equity_universe").select("ticker,name").eq("ticker", q.upper()).limit(1).execute().data or []
+                if r:
+                    return "equity", r[0]["ticker"], f"{r[0]['name']} ({r[0]['ticker']})"
+        except Exception:
+            return None
+        return None
 
     def find_asset(self, query: str, kind: str = "any"):
         import data_fetchers
@@ -147,7 +187,9 @@ class ToolBox:
         import signal_library as sl
         from signal_library import loaders
 
-        return sl.DataContext(kind, aid, derivatives_loader=loaders.derivatives_loader(self.db),
+        if getattr(self, "_stored", None) is None:        # the app's own daily prices first (loaders.stored_candle_loader)
+            self._stored = loaders.stored_candle_loader(self.db)
+        return sl.DataContext(kind, aid, candle_loader=self._stored, derivatives_loader=loaders.derivatives_loader(self.db),
                               sentiment_loader=loaders.sentiment_loader(self.db),
                               options_loader=loaders.options_loader(self.db))
 
@@ -181,7 +223,32 @@ class ToolBox:
             out["readings"][sid] = item
         if unknown:
             out["not_signals"] = unknown
+        shown = self._app_readings(out["key"])
+        if shown:
+            out["as_the_app_shows"] = shown
         return out
+
+    def _app_readings(self, key: str) -> dict | None:
+        """The readings exactly as the asset's page shows them (asset_market): quote these when you give Trend,
+        Stretch, Flow, the news mood or the price, so what you say matches the app."""
+        try:
+            r = self.db.table("asset_market").select("readings,sentiment_score,sentiment_updated_at,prices_updated_at") \
+                .eq("asset_key", key).limit(1).execute().data or []
+        except Exception:
+            return None
+        if not r:
+            return None
+        f = ((r[0].get("readings") or {}).get("fields")) or {}
+        sig = f.get("signals") or {}
+        regime = ((sig.get("context") or {}).get("regime") or {})
+        s = r[0].get("sentiment_score")
+        out = {"trend": f.get("trend"), "stretch": f.get("stretch"), "flow": f.get("flow"),
+               "news_mood": None if s is None else round((float(s) - 50) * 2),
+               "price": f.get("latest_price"), "change_1d_pct": f.get("change_1d"),
+               "market_state": regime.get("label"), "market_state_detail": regime.get("detail"),
+               "as_of": f.get("as_of") or (sig.get("as_of") if isinstance(sig, dict) else None),
+               "prices_saved_at": r[0].get("prices_updated_at")}
+        return {k: v for k, v in out.items() if v is not None}
 
     def _sets(self) -> dict:
         """name → Set document: the person's own (latest version) and the provided ones."""

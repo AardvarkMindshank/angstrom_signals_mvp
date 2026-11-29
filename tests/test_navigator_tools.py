@@ -135,3 +135,65 @@ def test_ai_usage_meter_reads_tokens():
     assert got[0][2] == {"input": 10, "output": 5, "cache_read": 100, "cache_write": 0}
     assert got[1][2]["input"] == 7 and got[1][2]["output"] == 3
     ai_providers.meter("claude", "x", {"usage": {}})         # no meter: nothing happens
+
+
+class _Q:
+    """A tiny stand-in for the database: table(name).select(...).eq(col, val)...execute().data"""
+    def __init__(self, tables, name):
+        self.tables, self.name, self.where = tables, name, {}
+
+    def select(self, *a, **k):
+        return self
+
+    def eq(self, col, val):
+        self.where[col] = val
+        return self
+
+    def order(self, *a, **k):
+        return self
+
+    def limit(self, *a):
+        return self
+
+    def execute(self):
+        rows = [r for r in self.tables.get(self.name, []) if all(r.get(c) == v for c, v in self.where.items())]
+        return type("R", (), {"data": rows})()
+
+
+class _Store:
+    def __init__(self, tables):
+        self.tables = tables
+
+    def table(self, name):
+        return _Q(self.tables, name)
+
+
+def _bars(n, end="2026-11-28"):
+    import pandas as pd
+    days = pd.date_range(end=end, periods=n, freq="D")
+    return [{"t": d.strftime("%Y-%m-%d"), "o": 100 + i, "h": 101 + i, "l": 99 + i, "c": 100.5 + i, "v": 10.0} for i, d in enumerate(days)]
+
+
+def test_look_ups_read_the_apps_own_daily_prices_first():
+    from signal_library import loaders
+
+    store = _Store({"asset_market": [{"asset_key": "Crypto|bitcoin", "prices": _bars(120)}]})
+    live = []
+    load = loaders.stored_candle_loader(store, fallback=lambda k, a, tf: live.append((a, tf)) or {"error": "live"})
+    got = load("crypto", "bitcoin", "1D")
+    assert got["source"] == "stored" and len(got["frame"]) in (119, 120) and not got["frame"]["forming"].any()
+    assert "rsi" in [c.lower() for c in got["frame"].columns] or len(got["frame"].columns) > 6   # the standard indicators
+    assert live == []
+    load("crypto", "dogecoin", "1D")            # not stored: the live loader
+    load("crypto", "bitcoin", "4h")             # another candle size: the live loader
+    assert live == [("dogecoin", "1D"), ("bitcoin", "4h")]
+
+
+def test_an_app_key_or_a_listed_symbol_is_found_without_a_web_search(monkeypatch):
+    store = _Store({"crypto_universe": [{"coin_id": "solana", "name": "Solana", "symbol": "SOL", "rank": 5}],
+                    "equity_universe": [{"ticker": "NVDA", "name": "NVIDIA"}]})
+    box = nt.ToolBox(_St(), store, "me", [], {"crypto": {}, "stock": {}})
+    monkeypatch.setattr(box, "find_asset", lambda *a, **k: (_ for _ in ()).throw(AssertionError("no web search")))
+    assert box._resolve("Crypto|solana") == ("crypto", "solana", "Solana (SOL)")
+    assert box._resolve("SOL") == ("crypto", "solana", "Solana (SOL)")
+    assert box._resolve("Stock|nvda") == ("equity", "NVDA", "NVIDIA (NVDA)")
