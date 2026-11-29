@@ -23,7 +23,10 @@ export function useSwitch(current) {
 
 // Run fn once the browser has drawn the current frame (so a highlight shows before heavy work starts).
 export function afterPaint(fn) {
-  requestAnimationFrame(() => setTimeout(fn, 0));
+  let done = false;
+  const run = () => { if (!done) { done = true; fn(); } };
+  requestAnimationFrame(() => setTimeout(run, 0));
+  setTimeout(run, 120);            // a hidden or busy tab may not draw frames: go ahead anyway
 }
 
 export function linkProps(key, hash, go) {
