@@ -105,3 +105,71 @@ def test_size_after_a_loss_is_found():
                         invested_usd=300.0 if lost_before else 100.0))
     h = {x["key"]: x for x in ti.habits(trips)}
     assert h["size_after_loss"]["times"] == 3.0 and h["size_after_loss"]["kind"] == "bad"
+
+
+class _Res:
+    def __init__(self, data, count=None):
+        self.data, self.count = data, count
+
+
+class _Tbl:
+    """A tiny stand-in for the database, recording what was read and written."""
+    def __init__(self, db, name):
+        self.db, self.name, self.where, self.head = db, name, {}, False
+
+    def select(self, cols="*", count=None, head=False):
+        self.head = head
+        return self
+
+    def eq(self, c, v):
+        self.where[c] = v
+        return self
+
+    def order(self, *a, **k):
+        return self
+
+    def limit(self, *a):
+        return self
+
+    def range(self, *a):
+        return self
+
+    def upsert(self, rows, **k):
+        self.db.written += rows
+        return self
+
+    def execute(self):
+        self.db.reads.append(self.name)
+        rows = [r for r in self.db.tables.get(self.name, []) if all(r.get(c) == v for c, v in self.where.items())]
+        return _Res([] if self.head else rows, count=len(rows))
+
+
+class _Db:
+    def __init__(self, tables):
+        self.tables, self.reads, self.written = tables, [], []
+
+    def table(self, name):
+        return _Tbl(self, name)
+
+
+def test_a_sync_without_a_newly_closed_trade_reworks_only_the_open_positions():
+    from datetime import datetime, timezone
+
+    kept = {"start": None, "edge": {"rows": ["kept"]}, "closed": {"count": 3}, "open": None, "trips_mark": "3|t1"}
+    db = _Db({"trade_insights": [{"user_id": "u", "scope": "all", "whose": w, "period": "all", "data": dict(kept)} for w in ("own",)],
+              "trade_open_positions": [{"user_id": "u", "connection_id": "c", "asset_key": None, "name": "SOL", "invested_usd": 100,
+                                        "value_usd": 110, "pnl_usd": 10, "units": 1, "opened_at": "2026-11-01T00:00:00Z", "copied": False}],
+              "trade_series": []})
+    n = ti.refresh_small(db, "u", [{"id": "c", "cash_usd": 5, "portfolio_at": "2026-11-29T00:00:00Z"}], None,
+                         datetime(2026, 11, 29, tzinfo=timezone.utc), "3|t1")
+    assert n == 1 and "trade_round_trips" not in db.reads                # the trade history isn't read
+    doc = db.written[0]["data"]
+    assert doc["edge"] == {"rows": ["kept"]} and doc["closed"] == {"count": 3}   # worked out from closed trades: kept
+    assert doc["open"] is not None                                         # open positions: worked out again
+
+
+def test_a_newly_closed_trade_means_the_whole_lot_is_worked_out():
+    from datetime import datetime, timezone
+
+    db = _Db({"trade_insights": [{"user_id": "u", "scope": "all", "whose": "own", "period": "all", "data": {"trips_mark": "3|t1"}}]})
+    assert ti.refresh_small(db, "u", [{"id": "c"}], None, datetime(2026, 11, 29, tzinfo=timezone.utc), "4|t2") is None

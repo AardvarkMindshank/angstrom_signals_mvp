@@ -500,12 +500,21 @@ def _rows(supabase, table: str, cols: str, user_id: str, *order: str) -> list:
     return _pages(query)
 
 
-def compute_for(supabase, user_id: str, conns: list[dict], inputs, now: datetime) -> int:
-    """Work out and keep every document for one member. Returns how many were written."""
-    trips = _rows(supabase, "trade_round_trips", "*", user_id)
-    snaps = {}
-    for s in _rows(supabase, "trade_snapshots", "round_trip_id,moment,readings", user_id, "round_trip_id", "moment"):
-        snaps[(s["round_trip_id"], s["moment"])] = s.get("readings") or {}
+def trips_mark(supabase, user_id: str) -> str | None:
+    """How many closed trades the member has and when the newest was saved: two tiny questions that say whether any
+    trade was added since the documents were last worked out (29 Nov 2026: every sync read the whole history again,
+    about 12 MB for a long eToro history, even when nothing had closed)."""
+    try:
+        n = supabase.table("trade_round_trips").select("id", count="exact", head=True).eq("user_id", user_id).execute().count
+        top = supabase.table("trade_round_trips").select("imported_at").eq("user_id", user_id) \
+            .order("imported_at", desc=True).limit(1).execute().data or []
+        return f"{n}|{top[0]['imported_at'] if top else ''}"
+    except Exception:
+        return None
+
+
+def _small_parts(supabase, user_id: str, conns: list[dict], inputs):
+    """What can change without a new closed trade: open positions, the daily account series, and the regimes."""
     try:
         opened = _rows(supabase, "trade_open_positions", "*", user_id)
     except Exception:
@@ -516,21 +525,61 @@ def compute_for(supabase, user_id: str, conns: list[dict], inputs, now: datetime
         rec = inputs.record(key) if inputs else {}
         if rec:
             regimes[key] = rec[max(rec)] or {}
+    return opened, series_rows, regimes
+
+
+def _scope_series(series_rows, cs):
+    ids = {c["id"] for c in cs}
+    series: dict = {}
+    for r in series_rows:
+        if r["connection_id"] in ids and r["kind"] not in series:
+            series[r["kind"]] = r["data"]
+    if len(cs) > 1:                       # several accounts: no single daily return to show
+        series.pop("daily_gain", None)
+        series.pop("allocation", None)
+    return series
+
+
+def refresh_small(supabase, user_id: str, conns: list[dict], inputs, now: datetime, mark: str) -> int | None:
+    """No trade closed since last time: only the open positions, account and allocation are worked out again, into the
+    documents already kept; everything worked out from closed trades stays as it was. None when the kept documents
+    don't match (then the whole lot is worked out instead)."""
+    rows = supabase.table("trade_insights").select("scope,whose,period,data").eq("user_id", user_id).execute().data or []
+    keep = {"all"} | ({c["id"] for c in conns} if len(conns) > 1 else set())
+    if not rows or {r["scope"] for r in rows} != keep or any((r.get("data") or {}).get("trips_mark") != mark for r in rows):
+        return None
+    opened, series_rows, regimes = _small_parts(supabase, user_id, conns, inputs)
+    docs = []
+    for r in rows:
+        cs = conns if r["scope"] == "all" else [c for c in conns if c["id"] == r["scope"]]
+        os_ = opened if r["scope"] == "all" else [o for o in opened if o["connection_id"] == r["scope"]]
+        series = _scope_series(series_rows, cs)
+        d = dict(r["data"])
+        start = d.get("start")
+        d["account"] = account(series.get("daily_gain") or [], series.get("benchmarks") or {}, start)
+        d["allocation"] = allocation(series.get("allocation") or [], start)
+        d["open"] = open_now(_whose(os_, r["whose"]), cs, regimes)
+        docs.append({"user_id": user_id, "scope": r["scope"], "whose": r["whose"], "period": r["period"], "data": d,
+                     "computed_at": now.isoformat()})
+    supabase.table("trade_insights").upsert(docs, on_conflict="user_id,scope,whose,period").execute()
+    return len(docs)
+
+
+def compute_for(supabase, user_id: str, conns: list[dict], inputs, now: datetime, mark: str | None = None) -> int:
+    """Work out and keep every document for one member. Returns how many were written."""
+    trips = _rows(supabase, "trade_round_trips", "*", user_id)
+    snaps = {}
+    for s in _rows(supabase, "trade_snapshots", "round_trip_id,moment,readings", user_id, "round_trip_id", "moment"):
+        snaps[(s["round_trip_id"], s["moment"])] = s.get("readings") or {}
+    opened, series_rows, regimes = _small_parts(supabase, user_id, conns, inputs)
     scopes = [("all", trips, opened, conns)] + ([(c["id"], [t for t in trips if t["connection_id"] == c["id"]],
                                                   [o for o in opened if o["connection_id"] == c["id"]], [c])
                                                  for c in conns] if len(conns) > 1 else [])
     written = 0
     for scope, ts, os_, cs in scopes:
-        ids = {c["id"] for c in cs}
-        series: dict = {}
-        for r in series_rows:
-            if r["connection_id"] in ids and r["kind"] not in series:
-                series[r["kind"]] = r["data"]
-        if len(cs) > 1:                       # several accounts: no single daily return to show
-            series.pop("daily_gain", None)
-            series.pop("allocation", None)
+        series = _scope_series(series_rows, cs)
         docs = [{"user_id": user_id, "scope": scope, "whose": w, "period": p,
-                 "data": build(ts, snaps, os_, cs, series, regimes, w, p, now.date()),
+                 "data": {**build(ts, snaps, os_, cs, series, regimes, w, p, now.date()), "trips_mark": mark},
                  "computed_at": now.isoformat()} for w in WHOSE for p in PERIODS]
         supabase.table("trade_insights").upsert(docs, on_conflict="user_id,scope,whose,period").execute()
         written += len(docs)
@@ -562,7 +611,13 @@ def refresh_stale(supabase, conns: list[dict], inputs, now: datetime, progressed
             or (user_id in progressed and now - last >= timedelta(minutes=30)) or now - last >= timedelta(hours=24)
         if not due or not any(c.get("status") == "ok" for c in cs):
             continue
-        written += compute_for(supabase, user_id, [c for c in cs if c.get("status") != "paused"], inputs, now)
+        live = [c for c in cs if c.get("status") != "paused"]
+        mark = trips_mark(supabase, user_id)
+        # Only a sync (no later fill-ins, not the daily turn): when no trade closed, the small parts are enough.
+        small = None
+        if mark and last is not None and user_id not in progressed and now - last < timedelta(hours=24):
+            small = refresh_small(supabase, user_id, live, inputs, now, mark)
+        written += small if small is not None else compute_for(supabase, user_id, live, inputs, now, mark)
         for c in cs:
             supabase.table("trade_connections").update({"insights_at": now.isoformat()}).eq("id", c["id"]).execute()
     return written
