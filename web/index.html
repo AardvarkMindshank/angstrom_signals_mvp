@@ -26,7 +26,10 @@
 <script>/* the remembered day or night, before the app loads (src/lib/theme.js) */
 try { var m = localStorage.getItem("mn_ui_mode") || "auto"; var n = m === "night" || (m === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
   document.documentElement.style.background = n ? "#0d1015" : "#ffffff"; } catch (e) {}</script>
-<div id="root"></div>
+<!-- shown at once while the app loads (the app's own loading screen takes over, then the page) -->
+<div id="root"><div class="boot" style="display:grid;place-items:center;min-height:100vh"><img id="bootlogo" src="/brand/full-light.png" alt="MarketNavi" width="300" style="width:min(300px,70vw);height:auto"></div></div>
+<script>try { var b = document.getElementById("bootlogo"), m = localStorage.getItem("mn_ui_mode") || "auto";
+  if (m === "night" || (m === "auto" && matchMedia("(prefers-color-scheme: dark)").matches)) b.src = b.getAttribute("src").replace("full-light", "full-dark"); } catch (e) {}</script>
 <script type="module" src="/src/main.jsx"></script>
 </body>
 </html>

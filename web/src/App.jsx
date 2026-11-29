@@ -102,7 +102,7 @@ export default function App() {
     idle(() => Object.values(LOAD).forEach((load) => load().catch(() => {})));
   }, [!!account]);
 
-  if (!ready) return <div className="boot">{"MarketNavi"}</div>;
+  if (!ready) return <Boot />;
   if (!configured) return <div className="boot">{T("The new app isn't set up yet.")}</div>;
   if (!session) return <SignIn />;
   if (needPassword) return <SetPassword type={arrival.type} email={session.user.email || ""} onDone={() => setNeedPassword(false)} />;
@@ -186,3 +186,18 @@ function Bell({ on }) {
     </a>
   );
 }
+
+// The loading screen: the full logo (day or night), and a quiet word under it.
+function Boot() {
+  let night = false;
+  try { const m = localStorage.getItem("mn_ui_mode") || "auto"; night = m === "night" || (m === "auto" && window.matchMedia("(prefers-color-scheme: dark)").matches); } catch (e) { /* day */ }
+  return (
+    <div className="boot">
+      <div className="bootin">
+        <img src={`${import.meta.env.BASE_URL}brand/full-${night ? "dark" : "light"}.png`} alt="MarketNavi" width="300" />
+        <span>{T("Loading…")}</span>
+      </div>
+    </div>
+  );
+}
+
