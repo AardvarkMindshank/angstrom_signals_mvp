@@ -3397,5 +3397,6 @@
   "Open the chart": "打开图表",
   "last {n} days": "最近 {n} 天",
   "from −100 to +100": "从 −100 到 +100",
-  "Open the readings": "打开读数"
+  "Open the readings": "打开读数",
+  "Fetch this platform's trades again now": "立即重新获取此平台的交易"
 }

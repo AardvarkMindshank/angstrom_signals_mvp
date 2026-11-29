@@ -3397,5 +3397,6 @@
   "Open the chart": "チャートを開く",
   "last {n} days": "直近{n}日",
   "from −100 to +100": "−100から+100",
-  "Open the readings": "指標を開く"
+  "Open the readings": "指標を開く",
+  "Fetch this platform's trades again now": "このプラットフォームの取引を今すぐ再取得"
 }

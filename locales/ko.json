@@ -3397,5 +3397,6 @@
   "Open the chart": "차트 열기",
   "last {n} days": "최근 {n}일",
   "from −100 to +100": "−100에서 +100까지",
-  "Open the readings": "지표 열기"
+  "Open the readings": "지표 열기",
+  "Fetch this platform's trades again now": "이 플랫폼의 거래를 지금 다시 가져오기"
 }

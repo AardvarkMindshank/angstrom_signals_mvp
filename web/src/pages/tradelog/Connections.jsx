@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { T } from "../../lib/i18n.js";
+import Icon from "../../components/Icon.jsx";
 import { rpc } from "../../lib/api.js";
 import { stamp } from "../../lib/format.js";
 import { supabase, me } from "../../lib/supabase.js";
@@ -111,6 +112,14 @@ export function Manage({ conns, plan, onChange }) {
   const [edits, setEdits] = useState({});
   const [wipe, setWipe] = useState(false);
   const [sure, setSure] = useState(null);         // Disconnect asks once more before it removes a platform
+  const [asked, setAsked] = useState({});         // each platform's own Refresh: what happened, shown beside it
+  const refresh = async (c) => {
+    let msg;
+    try { msg = (await rpc("tradelog_request_refresh", { p_id: c.id })) ? T("Refresh requested.") : T("Synced recently. Try again in a few minutes."); }
+    catch (e) { msg = T("Could not ask for a refresh. Please try again."); }
+    setAsked((a) => ({ ...a, [c.id]: msg }));
+    setTimeout(() => setAsked((a) => ({ ...a, [c.id]: "" })), 5000);
+  };
   const status = STATUS();
   const act = async (fn) => { try { await fn(); onChange && onChange(); } catch (e) { /* the row rules said no */ } };
   return (
@@ -128,11 +137,13 @@ export function Manage({ conns, plan, onChange }) {
                 <input type="text" maxLength={30} value={edits[c.id] ?? label[c.id]} onChange={(e) => setEdits({ ...edits, [c.id]: e.target.value })} aria-label={T("Name for this platform's tab")} />
                 <button type="button" className="ghost" disabled={!(edits[c.id] || "").trim() || edits[c.id] === label[c.id]}
                   onClick={() => act(() => rpc("tradelog_rename_connection", { p_id: c.id, p_label: edits[c.id].trim() }))}>{T("Save name")}</button>
+                <button type="button" className="ghost" onClick={() => refresh(c)} title={T("Fetch this platform's trades again now")}><Icon n="refresh-cw" size={15} /> {T("Refresh")}</button>
                 {sure === c.id
                   ? <><button type="button" className="danger-btn" onClick={() => { setSure(null); act(() => rpc("tradelog_delete_connection", { p_id: c.id })); }}>{T("Disconnect {name}", { name: label[c.id] })}</button>
                     <button type="button" className="ghost" onClick={() => setSure(null)}>{T("Cancel")}</button></>
                   : <button type="button" className="ghost" onClick={() => setSure(c.id)}>{T("Disconnect")}</button>}
               </div>
+              {asked[c.id] && <p className="m" role="status" style={{ margin: "6px 0 0" }}>{asked[c.id]}</p>}
             </div>
           ))}
         </div>

@@ -3397,5 +3397,6 @@
   "Open the chart": "Chart öffnen",
   "last {n} days": "letzte {n} Tage",
   "from −100 to +100": "von −100 bis +100",
-  "Open the readings": "Werte öffnen"
+  "Open the readings": "Werte öffnen",
+  "Fetch this platform's trades again now": "Die Trades dieser Plattform jetzt neu abrufen"
 }

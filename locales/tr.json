@@ -3397,5 +3397,6 @@
   "Open the chart": "Grafiği aç",
   "last {n} days": "son {n} gün",
   "from −100 to +100": "−100 ile +100 arası",
-  "Open the readings": "Okumaları aç"
+  "Open the readings": "Okumaları aç",
+  "Fetch this platform's trades again now": "Bu platformun işlemlerini şimdi yeniden getir"
 }
