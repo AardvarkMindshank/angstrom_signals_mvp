@@ -38,3 +38,49 @@ def test_yahoo_missing_day_is_filled_from_binance(monkeypatch):
     days = pd.DatetimeIndex(got.index)
     assert err is None and len(pd.date_range(days[-10], days[-1], freq="D")) == 10
     assert got["close"].iloc[-1] == 3.0 and got["close"].iloc[0] == 2.0
+
+
+class _Resp:
+    def __init__(self, data):
+        self.status_code, self._data = 200, data
+
+    def json(self):
+        return self._data
+
+
+def test_a_day_no_exchange_has_is_filled_from_coingecko(monkeypatch):
+    import pandas as pd
+    import binance_data as bn
+    import data_fetchers as df
+    now = pd.Timestamp("2026-11-29 04:00", tz="UTC")
+    yahoo = _bars("2025-01-01", 697, price=2.0)               # through 28 Nov 2026
+    lost = pd.Timestamp("2026-11-28")
+    yahoo = yahoo.drop(lost)
+    monkeypatch.setattr(bn, "pair_for", lambda *a, **k: None)  # not on Binance
+    monkeypatch.setattr(df, "_history_from_yahoo", lambda *a, **k: yahoo)
+    ms = lambda t: int(pd.Timestamp(t).value // 1_000_000)
+    candles = [[ms(lost + pd.Timedelta(hours=4 * i)), 10 + i, 20 + i, 5, 11 + i] for i in range(1, 7)]  # stamped at close
+    candles += [[ms("2026-11-27 04:00"), 99, 99, 99, 99]]     # an incomplete day, and a day already held: both unused
+    vols = [[ms("2026-11-29 00:00"), 1234.0]]
+
+    def get(url, **k):
+        return _Resp(candles if url.endswith("/ohlc") else {"total_volumes": vols})
+
+    monkeypatch.setattr(df.requests, "get", get)
+    monkeypatch.setattr(df, "_coingecko_symbol", lambda *a: "XMR")
+    monkeypatch.setattr(pd.Timestamp, "now", classmethod(lambda cls, tz=None: now))
+    got, err = df.fetch_crypto_data("monero", 700)
+    assert err is None
+    row = got.loc[lost]
+    assert (row["open"], row["high"], row["low"], row["close"], row["volume"]) == (11, 26, 5, 17, 1234.0)
+    assert got.loc[pd.Timestamp("2026-11-27"), "close"] == 2.0           # a held day is never changed
+    assert got.index.is_monotonic_increasing and len(got) == 697
+
+
+def test_nothing_fetched_when_no_day_is_missing(monkeypatch):
+    import pandas as pd
+    import data_fetchers as df
+    full = _bars("2026-10-01", 59)                            # through 28 Nov
+    monkeypatch.setattr(df.requests, "get", lambda *a, **k: (_ for _ in ()).throw(AssertionError("not needed")))
+    out = df._fill_from_coingecko(full, "monero", pd.Timestamp("2026-11-29 04:00", tz="UTC"))
+    assert out is full

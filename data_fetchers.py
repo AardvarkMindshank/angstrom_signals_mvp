@@ -332,7 +332,76 @@ def _fill_recent(df: pd.DataFrame, recent: pd.DataFrame | None) -> pd.DataFrame:
     return pd.concat([older, recent])
 
 
+GAP_DAYS = 14          # how far back a lost day is filled from CoinGecko
+
+
+def _missing_recent_days(df: pd.DataFrame, now: pd.Timestamp | None = None) -> list[pd.Timestamp]:
+    """Finished UTC days in the last GAP_DAYS that the history doesn't hold (after its own first day)."""
+    if df is None or df.empty:
+        return []
+    days = set(pd.DatetimeIndex(df.index).normalize())
+    now = pd.Timestamp(now) if now is not None else pd.Timestamp.now(tz="UTC")
+    today = (now.tz_convert(None) if now.tzinfo else now).normalize()
+    first = min(days)
+    return [d for d in pd.date_range(today - pd.Timedelta(days=GAP_DAYS), today - pd.Timedelta(days=1), freq="D")
+            if d >= first and d not in days]
+
+
+def _coingecko_daily(coin_id: str) -> pd.DataFrame:
+    """CoinGecko's last 14 days as whole UTC days: open, high, low and close from its 4-hour candles (a day counts
+    only with all six), and the 24-hour volume in US dollars as it stood at the day's end."""
+    candles = requests.get(f"https://api.coingecko.com/api/v3/coins/{coin_id}/ohlc",
+                           params={"vs_currency": "usd", "days": GAP_DAYS}, headers=_HEADERS, timeout=15)
+    if candles.status_code != 200 or not isinstance(candles.json(), list) or not candles.json():
+        return pd.DataFrame()
+    c = pd.DataFrame(candles.json(), columns=["t", "open", "high", "low", "close"])
+    c["t"] = pd.to_datetime(c["t"], unit="ms")                       # each 4-hour candle is stamped at its close
+    c["day"] = (c["t"] - pd.Timedelta(milliseconds=1)).dt.normalize()
+    g = c.sort_values("t").groupby("day")
+    out = pd.DataFrame({"open": g["open"].first(), "high": g["high"].max(), "low": g["low"].min(),
+                        "close": g["close"].last(), "n": g.size()})
+    out = out[out["n"] >= 6].drop(columns="n")
+    out["volume"] = 0.0
+    try:
+        chart = requests.get(f"https://api.coingecko.com/api/v3/coins/{coin_id}/market_chart",
+                             params={"vs_currency": "usd", "days": GAP_DAYS, "interval": "daily"}, headers=_HEADERS, timeout=15)
+        if chart.status_code == 200:
+            for ms, vol in (chart.json() or {}).get("total_volumes") or []:
+                day = (pd.to_datetime(ms, unit="ms") - pd.Timedelta(milliseconds=1)).normalize()
+                if day in out.index and vol:
+                    out.loc[day, "volume"] = float(vol)
+    except Exception:
+        pass
+    return out
+
+
+def _fill_from_coingecko(df: pd.DataFrame, coin_id: str, now: pd.Timestamp | None = None) -> pd.DataFrame:
+    """A recent day neither Binance nor Yahoo has (29 Nov 2026: Monero and Maxxing lost 28 Nov at Yahoo's source, and
+    neither is on Binance) is filled from CoinGecko. Only missing days are added; days already held are never changed."""
+    missing = _missing_recent_days(df, now)
+    if not missing:
+        return df
+    try:
+        cg = _coingecko_daily(coin_id)
+    except Exception:
+        return df
+    add = cg[cg.index.isin(missing)] if not cg.empty else cg
+    if add.empty:
+        return df
+    if getattr(df.index, "tz", None) is not None:
+        df = df.copy()
+        df.index = pd.DatetimeIndex(df.index).tz_convert(None)
+    return pd.concat([df, add[df.columns.intersection(add.columns)]]).sort_index()
+
+
 def fetch_crypto_data(coin_id: str, days: int = 200, symbol: str | None = None) -> tuple[pd.DataFrame, str | None]:
+    df, err = _fetch_crypto(coin_id, days, symbol)
+    if err is None and not df.empty:
+        df = _fill_from_coingecko(df, resolve_crypto_id((coin_id or "").strip()) or coin_id)
+    return df, err
+
+
+def _fetch_crypto(coin_id: str, days: int = 200, symbol: str | None = None) -> tuple[pd.DataFrame, str | None]:
     entered = (coin_id or "").strip()
     coin_id = resolve_crypto_id(entered)
     if not coin_id:
