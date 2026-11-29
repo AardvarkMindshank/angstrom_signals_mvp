@@ -1,0 +1,22 @@
+name: URL check
+# How a public web address answers a robot rather than a browser (29 Nov 2026: TikTok's site check could not read our
+# verification file). Public pages only; prints the status, type and first bytes for a few user agents.
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "Address to fetch"
+        default: "https://marketnavi.ai/tiktokCkdmJvoxgDBURlHAPcR48OYB3v2e0DBM.txt"
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch as different clients
+        env:
+          URL: ${{ inputs.url }}
+        run: |
+          for ua in "" "curl/8" "Go-http-client/1.1" "python-requests/2.31" "Mozilla/5.0 (compatible; Bytespider; spider-feedback@bytedance.com)" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36"; do
+            echo "== agent: ${ua:-<none>}"
+            curl -s -A "$ua" -D - -o body.txt --max-time 20 "$URL" | grep -iE "^HTTP|^content-type|^location|^server" || echo "no answer"
+            head -c 120 body.txt; echo
+          done
