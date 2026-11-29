@@ -332,7 +332,7 @@ def _fill_recent(df: pd.DataFrame, recent: pd.DataFrame | None) -> pd.DataFrame:
     return pd.concat([older, recent])
 
 
-def fetch_crypto_data(coin_id: str, days: int = 200) -> tuple[pd.DataFrame, str | None]:
+def fetch_crypto_data(coin_id: str, days: int = 200, symbol: str | None = None) -> tuple[pd.DataFrame, str | None]:
     entered = (coin_id or "").strip()
     coin_id = resolve_crypto_id(entered)
     if not coin_id:
@@ -358,7 +358,12 @@ def fetch_crypto_data(coin_id: str, days: int = 200) -> tuple[pd.DataFrame, str 
     try:
         import binance_data as bn
 
-        pair = bn.pair_for("crypto", coin_id, ticker, None)
+        # The Binance pair from the coin's plain symbol: Yahoo's own ticker can carry a number (APT21794-USD for Aptos),
+        # so the plain one (APT-USD), and the symbol on the watchlist ("Aptos (APT)"), are tried as well.
+        pair = None
+        for cand in (ticker, YF_BY_COINGECKO_ID.get(coin_id), f"{symbol}-USD" if symbol else None):
+            if cand and not pair:
+                pair = bn.pair_for("crypto", coin_id, cand, None)
         if pair:
             raw = bn.klines(pair, "1D", pd.Timestamp.now(tz="UTC") - pd.Timedelta(days=int(days) + 2))
             if raw is not None and len(raw) >= 16:

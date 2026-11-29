@@ -139,14 +139,32 @@ def _rows(supabase) -> list[dict]:
         after = page[-1]["asset_key"]
 
 
-def mend(supabase, row: dict) -> bool:
+def watched(supabase) -> dict:
+    """(kind, id) → watchlist name for every asset the worker keeps fresh: on any member's watchlist, or held by a
+    funnel. Other stored rows (old, or only news) aren't refreshed by design, so they aren't checked."""
+    out = {}
+    for p in supabase.table("user_preferences").select("crypto_watchlist,stock_watchlist").execute().data or []:
+        for cid, name in (p.get("crypto_watchlist") or {}).items():
+            out[("Crypto", str(cid))] = str(name)
+        for t, name in (p.get("stock_watchlist") or {}).items():
+            out[("Stock", str(t).upper())] = str(name)
+    try:
+        import funnel_view
+
+        out.update({k: v for k, v in funnel_view.watched_by_funnels(supabase).items() if k not in out})
+    except Exception:
+        pass
+    return out
+
+
+def mend(supabase, row: dict, label: str | None = None) -> bool:
     """Fetch the asset's prices again and save them with fresh readings. True when saved."""
     import shared_refresh as sr
     from market_store import save_price_frame
 
     kind, aid = row["kind"], row["asset_id"]
     try:
-        frame, err = sr.fetch_bars(kind, aid, sr.PRICE_HISTORY_CAP)
+        frame, err = sr.fetch_bars(kind, aid, sr.PRICE_HISTORY_CAP, label)
         if err or frame is None or len(frame) < 15:
             return False
         return bool(save_price_frame(supabase, kind, aid, frame, with_readings=True))
@@ -156,21 +174,23 @@ def mend(supabase, row: dict) -> bool:
 
 def run(supabase, now: datetime | None = None, dry: bool = False) -> dict:
     now = now or datetime.now(timezone.utc)
-    rows = [r for r in _rows(supabase) if r.get("kind") in ("Crypto", "Stock")]
+    keep = watched(supabase)
+    every = [r for r in _rows(supabase) if r.get("kind") in ("Crypto", "Stock")]
+    rows = [r for r in every if (r["kind"], r["asset_id"] if r["kind"] == "Crypto" else str(r["asset_id"]).upper()) in keep]
     bad = {r["asset_key"]: check(r, now) for r in rows}
     bad = {k: v for k, v in bad.items() if v}
     fixed = 0
     if not dry and bad:
         for r in rows:
-            if r["asset_key"] in bad and mend(supabase, r):
+            if r["asset_key"] in bad and mend(supabase, r, keep.get((r["kind"], r["asset_id"] if r["kind"] == "Crypto" else str(r["asset_id"]).upper()))):
                 fixed += 1
         again = {r["asset_key"]: r for r in _rows(supabase)}
         bad = {k: check(again.get(k, {}), now) for k in bad}
         bad = {k: v for k, v in bad.items() if v}
-    report = {"checked": len(rows), "mended": fixed, "problems": [{"asset_key": k, "issues": v} for k, v in sorted(bad.items())]}
+    report = {"checked": len(rows), "not_watched": len(every) - len(rows), "mended": fixed, "problems": [{"asset_key": k, "issues": v} for k, v in sorted(bad.items())]}
     if not dry:
         try:
-            supabase.table("price_health_runs").insert({**report, "problems": report["problems"]}).execute()
+            supabase.table("price_health_runs").insert({k: report[k] for k in ("checked", "mended", "problems")}).execute()
         except Exception as exc:
             print(f"Price health report not saved: {type(exc).__name__}")
     return report
@@ -222,7 +242,8 @@ def main() -> None:
     r = run(supabase, dry="--dry" in sys.argv)
     if "--dry" not in sys.argv:
         tell_admins(supabase, r)
-    print(f"Price health: {r['checked']} assets checked, {r['mended']} fetched again, {len(r['problems'])} still with problems")
+    print(f"Price health: {r['checked']} watched assets checked ({r['not_watched']} stored but not watched, so not kept fresh), "
+          f"{r['mended']} fetched again, {len(r['problems'])} still with problems")
     for p in r["problems"][:40]:                  # market assets only (no member data)
         print(f"  {p['asset_key']}: {'; '.join(p['issues'])}")
 

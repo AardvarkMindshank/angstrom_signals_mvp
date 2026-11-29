@@ -59,11 +59,19 @@ def slice_history(frame: pd.DataFrame | None, days: int) -> pd.DataFrame:
     return frame.tail(count)
 
 
-def fetch_bars(kind: str, asset_id: str, days: int):
+def symbol_of(label: str | None) -> str | None:
+    """The ticker in a watchlist name, "Aptos (APT)" → "APT"; None when there is none."""
+    import re
+
+    m = re.search(r"\(([A-Za-z0-9]{1,12})\)\s*$", str(label or ""))
+    return m.group(1).upper() if m else None
+
+
+def fetch_bars(kind: str, asset_id: str, days: int, label: str | None = None):
     """One price download. The same bars are then stored for every account."""
     span = max(15, min(int(days or 200), PRICE_HISTORY_CAP))
     if kind == "Crypto":
-        return fetch_crypto_data(asset_id, span)
+        return fetch_crypto_data(asset_id, span, symbol_of(label))
     return fetch_stock_data(asset_id, period=period_for_days(span))
 
 
@@ -137,7 +145,7 @@ def refresh_price_catalog(supabase, catalog: dict, days: int) -> dict:
         due = technical_refresh_due(row_timestamp(row, "prices_updated_at"))
         if due or row is None:
             try:
-                fetched, err = fetch_bars(kind, asset_id, days)
+                fetched, err = fetch_bars(kind, asset_id, days, catalog.get((kind, asset_id)))
             except Exception as exc:
                 print(f"Price refresh failed for {identity}: {exc}")
                 fetched, err = None, str(exc)
