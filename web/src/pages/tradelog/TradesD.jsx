@@ -87,7 +87,7 @@ export default function TradesD({ scope, whose, since, hideRewards, zone, conns 
         </div>
         <div className="tdtable">
           <div className="tdinner">
-            <div className="tdrow tdhead"><span>{T("Trade")}</span><span>{T("Purpose")}</span><span>{T("Held against plan")}</span><span>{T("Market at entry")}</span><span className="r">{T("Result")}</span><span title={T("Your mood that day")}>{T("Day")}</span></div>
+            <div className="tdrow tdhead"><span>{T("Trade")}</span><span>{T("Purpose")}</span><span>{T("Held against plan")}</span><span>{T("Market at entry")}</span><span className="r">{T("Result")}</span><span title={T("Your mood that day")}>{T("Mood")}</span></div>
             {shown.map((r) => {
               const none = !r.p, [mw, micon, mway] = r.st ? MK()[r.st] : [];
               return (
