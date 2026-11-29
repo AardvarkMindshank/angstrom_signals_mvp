@@ -15,7 +15,7 @@ const OPEN = ["BULLISH_THRESHOLD", "BEARISH_THRESHOLD", "TREND_UP", "TREND_DOWN"
 const HELD = OPEN.map((k) => k + "_HELD");
 const QUIET = ["invite_joined", "group_invite", "group_joined", "moderation_warning", "report_update"];
 const ICON = { TREND_UP: "trending-up", TREND_DOWN: "trending-down", STRETCH_UP: "target", STRETCH_DOWN: "target", FLOW_UP: "audio-lines", FLOW_DOWN: "audio-lines", BULLISH_THRESHOLD: "globe", BEARISH_THRESHOLD: "globe",
-  funnel: "funnel", study: "microscope", chart_share: "share", prism: "search", group_invite: "users", invite_joined: "users", group_joined: "users", moderation_warning: "triangle-exclamation-point", report_update: "shield", autowatch: "star" };
+  funnel: "funnel", study: "microscope", chart_share: "share", prism: "search", group_invite: "users", invite_joined: "users", group_joined: "users", moderation_warning: "triangle-exclamation-point", report_update: "shield", autowatch: "star", price_health: "triangle-exclamation-point" };
 
 export default function Alerts() {
   const [rows, setRows] = useState(null);
@@ -51,6 +51,7 @@ export default function Alerts() {
   // The name as the watchlist has it now ("Polkadot (DOT)"), not as an old alert stored it ("Dot").
   const shownName = (n) => {
     if (n.alert_type === "autowatch") return T("Watchlist");
+    if (n.alert_type === "price_health") return "Price health";      // admins only (Admin is English)
     const s = String(n.asset_symbol || "").trim();
     const c = s && Object.keys(wl.crypto || {}).find((k) => k.toLowerCase() === s.toLowerCase());
     const v = c ? (wl.crypto || {})[c] : null;
@@ -60,6 +61,7 @@ export default function Alerts() {
     const s = String(n.asset_symbol || "").trim();
     if (s.toLowerCase().startsWith("market:")) return `#mood/${s.slice(7).toLowerCase() === "stock" ? "stock" : "crypto"}`;
     if (n.alert_type === "autowatch") return "#settings/markets";
+    if (n.alert_type === "price_health") return "#admin/system";
     if (n.alert_type === "funnel") return "#signals/" + (String(n.message || "").toLowerCase().includes("equit") ? "equity" : "crypto");
     if (!s) return null;
     const c = Object.keys(wl.crypto || {}).find((k) => k.toLowerCase() === s.toLowerCase());

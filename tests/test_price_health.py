@@ -43,3 +43,30 @@ def test_holidays_are_right():
     h = ph.nyse_holidays(2026)
     assert date(2026, 4, 3) in h and date(2026, 7, 3) in h and date(2026, 12, 25) in h   # Good Friday, July 4th observed
     assert date(2027, 12, 31) not in ph.nyse_holidays(2027)                              # New Year 2028 is a Saturday
+
+
+class _DB:
+    def __init__(self):
+        self.notes = []
+
+    def table(self, name):
+        db = self
+
+        class Q:
+            def select(self, *a): return self
+            def eq(self, *a): return self
+            def insert(self, row): db.notes.append((name, row)); return self
+            def execute(self):
+                class R: data = [{"user_id": "admin-1"}]
+                return R()
+        return Q()
+
+
+def test_admins_are_told_only_when_problems_are_left():
+    db, sent = _DB(), []
+    assert ph.tell_admins(db, {"checked": 5, "mended": 1, "problems": []}, send=lambda *a: sent.append(a), admins=["a@x"]) == 0
+    assert not db.notes and not sent
+    told = ph.tell_admins(db, {"checked": 5, "mended": 1, "problems": [{"asset_key": "Crypto|bitcoin", "issues": ["missing 2026-11-28"]}]},
+                          send=lambda *a: sent.append(a) or True, admins=["a@x"])
+    assert told == 1 and db.notes[0][1]["alert_type"] == "price_health" and "bitcoin" in db.notes[0][1]["message"]
+    assert len(sent) == 1 and "1 problem left" in sent[0][1]

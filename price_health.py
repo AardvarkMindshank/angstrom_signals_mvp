@@ -176,11 +176,52 @@ def run(supabase, now: datetime | None = None, dry: bool = False) -> dict:
     return report
 
 
+def tell_admins(supabase, report: dict, send=None, admins=None) -> int:
+    """When problems are left after mending: a notification under each admin's bell (and on their phone, when they
+    have phone notifications on), and an email. Nothing when all is healthy. Returns how many admins were told."""
+    probs = report.get("problems") or []
+    if not probs:
+        return 0
+    import html
+
+    import beta_worker as bw
+
+    try:
+        ids = [r["user_id"] for r in (supabase.table("profiles").select("user_id").eq("role", "admin").execute().data or [])]
+    except Exception:
+        ids = []
+    n = len(probs)
+    msg = (f"Price health: {n} asset{'s' if n != 1 else ''} still with a problem after mending "
+           f"({', '.join(p['asset_key'].split('|', 1)[-1] for p in probs[:5])}{' …' if n > 5 else ''}). See Admin › System.")
+    for uid in ids:
+        try:
+            supabase.table("user_notifications").insert({"user_id": uid, "alert_type": "price_health", "asset_name": "",
+                                                         "message": msg}).execute()
+        except Exception:
+            pass
+    try:
+        from email_brand import render_email
+
+        send = send or bw._send_resend
+        emails = admins if admins is not None else bw._admin_emails(supabase)
+        rows = "<br>".join(html.escape(f"{p['asset_key']}: {'; '.join(p['issues'])}") for p in probs[:40])
+        page, plain = render_email("Price health: problems left", [
+            f"The daily check looked at {report.get('checked', 0)} price histories and fetched {report.get('mended', 0)} again. "
+            f"{n} still {'have' if n != 1 else 'has'} a problem:", rows, "Also in Admin › System › Price health."])
+        for e in emails:
+            send(e, f"MarketNavi price health: {n} problem{'s' if n != 1 else ''} left", page, plain)
+    except Exception as exc:
+        print(f"Price health email not sent: {type(exc).__name__}")
+    return len(ids)
+
+
 def main() -> None:
     from supabase import create_client
 
     supabase = create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SERVICE_ROLE_KEY"])
     r = run(supabase, dry="--dry" in sys.argv)
+    if "--dry" not in sys.argv:
+        tell_admins(supabase, r)
     print(f"Price health: {r['checked']} assets checked, {r['mended']} fetched again, {len(r['problems'])} still with problems")
     for p in r["problems"][:40]:                  # market assets only (no member data)
         print(f"  {p['asset_key']}: {'; '.join(p['issues'])}")
