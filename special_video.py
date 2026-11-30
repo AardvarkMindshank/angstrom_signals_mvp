@@ -167,7 +167,8 @@ def story_facts(bulletin: dict, db=None, get=None) -> dict:
     when = (broke or datetime.now(timezone.utc)).strftime("%-d %b %Y · %H:%M UTC")
     return {
         "title": bulletin["title"], "summary": bulletin.get("summary") or "", "readings": bulletin.get("readings") or "",
-        "move": bulletin.get("move") or "", "market": market,
+        "move": (bulletin.get("move") or "") if market != "stock" else "",    # Bitcoin's move: not on a stocks story
+        "market": market,
         "market_words": {"crypto": "Crypto markets", "stock": "US stock markets"}.get(market, "Crypto and stock markets"),
         "when": when, "outlets": outlets,
         "sources": [{"source": s.get("source"), "title": s.get("title")} for s in (bulletin.get("sources") or [])[:6]],
@@ -301,6 +302,15 @@ def pick_clips(pair: str, library: Path, key: str) -> tuple[str, str]:
     return rng.choice(opens), rng.choice(ends)
 
 
+def on_screen(text: str) -> str:
+    """The words as shown: numbers the AI spelt out for the voice back in digits ("minus 16", "4.7 percent")."""
+    import daily_video
+    t = daily_video.digits_for_words(text)
+    t = re.sub(r"\bminus (\d)", r"−\1", t)
+    t = re.sub(r"\bplus (\d)", r"+\1", t)
+    return re.sub(r"(\d) percent\b", r"\1%", t)
+
+
 def timeline(f: dict, lines: list[dict], voices: list[Path], pair: str, library: Path, opening: str, ending: str) -> dict:
     import daily_video
     info = json.loads((library / pair / "clips.json").read_text())
@@ -315,7 +325,8 @@ def timeline(f: dict, lines: list[dict], voices: list[Path], pair: str, library:
         if last_scene and x["scene"] != last_scene:
             t += SCENE_GAP
         d = daily_video.speech_seconds(v)
-        spoken.append({"who": x["who"], "text": x["text"], "start": round(t, 3), "end": round(t + d, 3), "audio": str(v)})
+        spoken.append({"who": x["who"], "text": on_screen(x["text"]), "start": round(t, 3), "end": round(t + d, 3),
+                       "audio": str(v)})
         if scenes and scenes[-1]["kind"] == x["scene"]:
             scenes[-1]["end"] = t + d + 0.3
         else:

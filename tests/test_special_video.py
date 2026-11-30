@@ -8,9 +8,13 @@ B = {"title": "Example exchange pauses withdrawals", "market": "crypto", "summar
      "sources": [{"source": s, "title": "x", "published": "2026-11-30T03:00:00+00:00"} for s in ("Reuters", "Bloomberg", "reuters", "AP")]}
 
 
+def _no(*a, **k):
+    raise RuntimeError("no network in tests")
+
+
 def _facts(**kw):
     rows = [(datetime(2026, 11, 30, h, tzinfo=timezone.utc).timestamp(), 100 + h) for h in range(10)]
-    return {**sv.story_facts(B), "charts": [sv.chart_for("Bitcoin", rows, datetime(2026, 11, 30, 3, tzinfo=timezone.utc))], **kw}
+    return {**sv.story_facts(B, get=_no), "charts": [sv.chart_for("Bitcoin", rows, datetime(2026, 11, 30, 3, tzinfo=timezone.utc))], **kw}
 
 
 def test_facts_count_outlets_once_and_mark_the_news():
@@ -50,3 +54,12 @@ def test_scenes_exist_and_start_with_the_headline():
 
 def test_the_spoken_name():
     assert sv._clean("Visit  MarketNavi now") == "Visit Market Navi now"
+
+
+def test_words_on_screen_show_digits():
+    assert sv.on_screen("Up four point seven percent; sentiment at minus sixteen and plus nineteen.") == \
+        "Up 4.7%; sentiment at −16 and +19."
+
+
+def test_a_stocks_story_leaves_out_bitcoins_move():
+    assert sv.story_facts({**B, "market": "stock"}, get=_no)["move"] == ""
