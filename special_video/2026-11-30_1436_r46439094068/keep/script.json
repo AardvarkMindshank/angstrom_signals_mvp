@@ -1,0 +1,52 @@
+{
+ "title": "Fed and BOJ rate decisions eyed for December",
+ "pair": "bridge",
+ "narrator": "cat",
+ "source": "ai",
+ "lines": [
+  {
+   "who": "cat",
+   "text": "Fed and BOJ rate decisions are eyed for December.",
+   "scene": "headline"
+  },
+  {
+   "who": "cat",
+   "text": "The Japan Times, CNBC and MarketWatch reported the story.",
+   "scene": "sources"
+  },
+  {
+   "who": "cat",
+   "text": "It came out at 13:15 UTC on 25 November 2026.",
+   "scene": "sources"
+  },
+  {
+   "who": "cap",
+   "text": "How have prices reacted?",
+   "scene": "chart"
+  },
+  {
+   "who": "cat",
+   "text": "The S&P 500 has risen four point seven percent since.",
+   "scene": "chart"
+  },
+  {
+   "who": "cat",
+   "text": "Bitcoin is down zero point two percent in the last hour and one point five percent over the day.",
+   "scene": "chart"
+  },
+  {
+   "who": "cap",
+   "text": "And Market Navi's readings?",
+   "scene": "readings"
+  },
+  {
+   "who": "cat",
+   "text": "Crypto sentiment sits at minus sixteen while stocks are at plus nineteen.",
+   "scene": "readings"
+  }
+ ],
+ "opening": "open3",
+ "ending": "end4",
+ "seconds": 59.977,
+ "rejected": []
+}
