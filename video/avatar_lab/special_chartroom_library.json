@@ -1,0 +1,158 @@
+{
+ "about": "Breaking-news specials: the chartroom pair's library. Openings and endings, each line animated on a close crop of the speaker only, plus the silent two-shot to paste them into (video/special/build_pair_library.py).",
+ "jobs": [
+  {
+   "id": "idle_chartroom",
+   "model": "fal-ai/kling-video/ai-avatar/v2/standard",
+   "input": {
+    "image_url": "repo:video/avatar_lab/picks/special/chartroom_pair.png",
+    "audio_url": "repo:video/avatar_lab/picks/special/silence_8s.wav",
+    "prompt": "Both characters stay silent with their mouths still, listening, blinking and breathing gently, small natural head movements."
+   }
+  },
+  {
+   "id": "say_open1_cap",
+   "speak": "To the chart room, everyone. News has just come in.",
+   "voice": "bm_george",
+   "speed": 1.1
+  },
+  {
+   "id": "clip_open1_cap",
+   "stage": 1,
+   "model": "fal-ai/kling-video/ai-avatar/v2/standard",
+   "input": {
+    "image_url": "repo:video/avatar_lab/picks/special/chartroom_cap_crop.png",
+    "audio_url": "out:say_open1_cap.wav",
+    "prompt": "The ship's captain speaking warmly to camera, natural head movement, body still."
+   }
+  },
+  {
+   "id": "say_open2_nav",
+   "speak": "I've plotted it, checked it twice, and yes. It's news.",
+   "voice": "af_sarah",
+   "speed": 1.08
+  },
+  {
+   "id": "clip_open2_nav",
+   "stage": 1,
+   "model": "fal-ai/kling-video/ai-avatar/v2/standard",
+   "input": {
+    "image_url": "repo:video/avatar_lab/picks/special/chartroom_nav_crop.png",
+    "audio_url": "out:say_open2_nav.wav",
+    "prompt": "The navigator speaking to camera, cool and precise, small natural head movements, body still."
+   }
+  },
+  {
+   "id": "say_open3_cap",
+   "speak": "Gather round the chart table. This one matters.",
+   "voice": "bm_george",
+   "speed": 1.1
+  },
+  {
+   "id": "clip_open3_cap",
+   "stage": 1,
+   "model": "fal-ai/kling-video/ai-avatar/v2/standard",
+   "input": {
+    "image_url": "repo:video/avatar_lab/picks/special/chartroom_cap_crop.png",
+    "audio_url": "out:say_open3_cap.wav",
+    "prompt": "The ship's captain speaking warmly to camera, natural head movement, body still."
+   }
+  },
+  {
+   "id": "say_open4_cap",
+   "speak": "Navigator, what have we got?",
+   "voice": "bm_george",
+   "speed": 1.1
+  },
+  {
+   "id": "clip_open4_cap",
+   "stage": 1,
+   "model": "fal-ai/kling-video/ai-avatar/v2/standard",
+   "input": {
+    "image_url": "repo:video/avatar_lab/picks/special/chartroom_cap_crop.png",
+    "audio_url": "out:say_open4_cap.wav",
+    "prompt": "The ship's captain speaking warmly to camera, natural head movement, body still."
+   }
+  },
+  {
+   "id": "say_open4_nav",
+   "speak": "Something worth marking on the map, Captain.",
+   "voice": "af_sarah",
+   "speed": 1.08
+  },
+  {
+   "id": "clip_open4_nav",
+   "stage": 1,
+   "model": "fal-ai/kling-video/ai-avatar/v2/standard",
+   "input": {
+    "image_url": "repo:video/avatar_lab/picks/special/chartroom_nav_crop.png",
+    "audio_url": "out:say_open4_nav.wav",
+    "prompt": "The navigator speaking to camera, cool and precise, small natural head movements, body still."
+   }
+  },
+  {
+   "id": "say_end1_cap",
+   "speak": "That's the news. We'll keep our eyes on the horizon.",
+   "voice": "bm_george",
+   "speed": 1.1
+  },
+  {
+   "id": "clip_end1_cap",
+   "stage": 1,
+   "model": "fal-ai/kling-video/ai-avatar/v2/standard",
+   "input": {
+    "image_url": "repo:video/avatar_lab/picks/special/chartroom_cap_crop.png",
+    "audio_url": "out:say_end1_cap.wav",
+    "prompt": "The ship's captain speaking warmly to camera, natural head movement, body still."
+   }
+  },
+  {
+   "id": "say_end2_nav",
+   "speak": "Charted and logged. I'll tell you if the course changes.",
+   "voice": "af_sarah",
+   "speed": 1.08
+  },
+  {
+   "id": "clip_end2_nav",
+   "stage": 1,
+   "model": "fal-ai/kling-video/ai-avatar/v2/standard",
+   "input": {
+    "image_url": "repo:video/avatar_lab/picks/special/chartroom_nav_crop.png",
+    "audio_url": "out:say_end2_nav.wav",
+    "prompt": "The navigator speaking to camera, cool and precise, small natural head movements, body still."
+   }
+  },
+  {
+   "id": "say_end3_cap",
+   "speak": "We'll keep watch, and report back if anything shifts.",
+   "voice": "bm_george",
+   "speed": 1.1
+  },
+  {
+   "id": "clip_end3_cap",
+   "stage": 1,
+   "model": "fal-ai/kling-video/ai-avatar/v2/standard",
+   "input": {
+    "image_url": "repo:video/avatar_lab/picks/special/chartroom_cap_crop.png",
+    "audio_url": "out:say_end3_cap.wav",
+    "prompt": "The ship's captain speaking warmly to camera, natural head movement, body still."
+   }
+  },
+  {
+   "id": "say_end4_nav",
+   "speak": "And that, Captain, is why we always carry a map.",
+   "voice": "af_sarah",
+   "speed": 1.08
+  },
+  {
+   "id": "clip_end4_nav",
+   "stage": 1,
+   "model": "fal-ai/kling-video/ai-avatar/v2/standard",
+   "input": {
+    "image_url": "repo:video/avatar_lab/picks/special/chartroom_nav_crop.png",
+    "audio_url": "out:say_end4_nav.wav",
+    "prompt": "The navigator speaking to camera, cool and precise, small natural head movements, body still."
+   }
+  }
+ ]
+}

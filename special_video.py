@@ -51,12 +51,33 @@ SPOKEN_NAME = "Market Navi"
 CREW = {
     "cap": {"name": "The Captain", "voice": "bm_george", "speed": 1.1, "gain": 1.0,
             "is": "the ship's captain: warm, steady and clear, proud of his ship and his crew, explains things simply "
-                  "with the odd sailing word, and is endlessly (fondly) exasperated by the cat"},
+                  "with the odd sailing word, and is endlessly (fondly) exasperated by his crew"},
     "cat": {"name": "The Ship's Cat", "voice": "af_nicole", "speed": 1.25, "gain": 1.10,     # 10% louder (Angus, 30 Nov)
             "is": "the ship's cat (she): dry, deadpan and sceptical, a little vain, quietly convinced she really runs "
                   "the ship; obsessed with naps, biscuits and sunny spots on deck; loves teasing the captain"},
+    "nav": {"name": "The Navigator", "voice": "af_sarah", "speed": 1.08,
+            "is": "the navigator (she): cool, precise and quietly superior about charts and data; never flustered; "
+                  "lets the facts speak and enjoys being proved right"},
+    "deck": {"name": "The Deckhand", "voice": "bm_lewis", "speed": 1.08,
+             "is": "the young deckhand: eager, quick and cheerful, a bit cheeky, always on the go"},
+    "cook": {"name": "The Ship's Cook", "voice": "im_nicola", "speed": 1.05, "pitch": -3,
+             "is": "the ship's cook: a grumpy, theatrical Italian who never leaves his galley; judges everything by "
+                   "food, his sauce and his lasagne; secretly soft-hearted"},
 }
-PAIRS = {"bridge": ("cap", "cat")}
+# The double acts and who tells the story (Angus, 30 Nov 2026: a pair picked at random for each special). In the
+# galley the Deckhand always tells it; the Cook only grumbles from the stove.
+PAIRS = {"bridge": ("cap", "cat"), "chartroom": ("cap", "nav"), "galley": ("deck", "cook")}
+NARRATORS = {"bridge": ("cap", "cat"), "chartroom": ("cap", "nav"), "galley": ("deck",)}
+
+
+def pick_pair(library: Path, seed: str, forced: str | None = None, narrator: str | None = None) -> tuple[str, str]:
+    """(pair, narrator): a forced pair, or one at random among those whose clips are in the library; the narrator
+    at random among the pair's storytellers (or the one asked for, when they're in the pair)."""
+    have = [p for p in PAIRS if (library / p / "clips.json").exists()] or ["bridge"]
+    rng = random.Random(hashlib.sha256(seed.encode()).hexdigest())
+    pair = forced if forced in have else rng.choice(have)
+    tellers = NARRATORS[pair]
+    return pair, (narrator if narrator in PAIRS[pair] else rng.choice(tellers))
 
 SCRIPT = """You write the middle of a short breaking-news video for MarketNavi, an app that reads crypto and US stock
 markets. Two characters present it as a double act: {narrator_is} tells the story; {other_is} interjects.
@@ -211,7 +232,9 @@ def facts_text(f: dict) -> str:
 def template_lines(f: dict, narrator: str, other: str) -> list[dict]:
     """A plain script from the bulletin, when the AI is unavailable or its words fail a check."""
     quips = {"cat": ("And who says so?", "And our readings?", "Noted. I'll keep one eye open."),
-             "cap": ("Who's reporting it?", "And what do our readings show?", "Steady as she goes, then.")}[other]
+             "cap": ("Who's reporting it?", "And what do our readings show?", "Noted. We'll keep watch."),
+             "nav": ("Sources, please.", "And the readings?", "Logged. I'll keep an eye on the chart."),
+             "cook": ("Who says so?", "And your fancy readings?", "Fine. Now, who wants pasta?")}[other]
     lines = [{"who": narrator, "text": f"Here's the news. {f['title'].rstrip('.')}.", "scene": "headline"}]
     lines += [{"who": narrator, "text": x, "scene": "headline"}
               for x in re.split(r"(?<=[.!?])\s+", f["summary"].strip()) if x][:3]
@@ -303,7 +326,8 @@ def fix_scenes(lines: list[dict], f: dict) -> None:
 def speak(text: str, path: Path, models: Path, who: str) -> float:
     import daily_video
     c = CREW[who]
-    return daily_video.speak(text, path, models, voice=c["voice"], speed=c["speed"], gain=c.get("gain", 1.0))
+    return daily_video.speak(text, path, models, voice=c["voice"], speed=c["speed"], pitch=c.get("pitch", 0),
+                             gain=c.get("gain", 1.0))
 
 
 def pick_clips(pair: str, library: Path, key: str) -> tuple[str, str]:
@@ -607,20 +631,17 @@ def main() -> int:
     if not bulletin:
         print("No story to make a special from")
         return 1
-    narrator = get("--narrator") or None
-    if narrator is None:
-        try:
-            done = len(db.table("bulletins").select("id").eq("status", "published").execute().data or [])
-        except Exception:
-            done = 0
-        narrator = PAIRS["bridge"][done % 2]
+    library = Path(get("--library", "lib"))
+    pair, narrator = pick_pair(library, f"{bulletin.get('story_key') or bulletin['title']}|{datetime.now(timezone.utc):%Y%m%d%H}",
+                               get("--pair"), get("--narrator"))
+    print(f"Pair: {pair}, told by {narrator}")
     publish = "--publish" in a and bulletin.get("id")
     if publish:
         _set(db, bulletin["id"], video_status="making")
     out = Path(get("--out", "out/special"))
     try:
-        made = build(bulletin, Path(get("--library", "lib")), Path(get("--music", "music/breaking_news.mp3")),
-                     out, Path(get("--models", "out/video/voice_model")), db, narrator)
+        made = build(bulletin, library, Path(get("--music", "music/breaking_news.mp3")),
+                     out, Path(get("--models", "out/video/voice_model")), db, narrator, pair)
         made["narrator"] = narrator
         print(f"Done: {made['seconds']:.1f} s, script from {made['source']}")
         if publish:

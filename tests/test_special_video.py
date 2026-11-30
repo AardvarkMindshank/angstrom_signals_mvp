@@ -134,3 +134,14 @@ def test_money_on_screen_keeps_its_scale():
     assert sv.on_screen("shedding around 350 billion dollars in value") == "shedding around $350 billion in value"
     assert sv.on_screen("about three hundred and fifty billion dollars") == "about $350 billion"
     assert sv.on_screen("Bitcoin at 91,200 dollars") == "Bitcoin at $91,200"
+
+
+def test_a_pair_is_picked_from_those_in_the_library(tmp_path):
+    for p in ("bridge", "galley"):
+        (tmp_path / p).mkdir()
+        (tmp_path / p / "clips.json").write_text("{}")
+    picks = {sv.pick_pair(tmp_path, f"s{i}") for i in range(40)}
+    assert {p for p, _ in picks} == {"bridge", "galley"}
+    assert all(n == "deck" for p, n in picks if p == "galley")            # the Cook never tells the story
+    assert sv.pick_pair(tmp_path, "x", "galley", "cook") == ("galley", "cook")      # asked for by hand
+    assert sv.pick_pair(tmp_path, "x", "chartroom")[0] in ("bridge", "galley")      # not in the library yet

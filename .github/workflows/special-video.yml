@@ -10,8 +10,11 @@ on:
       bulletin:
         description: "A bulletin's number (blank: a sample from today's news)"
         default: ""
+      pair:
+        description: "Which double act: bridge, chartroom or galley (blank: one at random)"
+        default: ""
       narrator:
-        description: "Who narrates: cap or cat (blank: they take turns)"
+        description: "Who tells the story: cap, cat, nav or deck (blank: chosen at random)"
         default: ""
       publish:
         description: "Upload it for the admin to check, and email them (the worker's runs do)"
@@ -83,13 +86,15 @@ jobs:
         env:
           BULLETIN: ${{ inputs.bulletin }}
           NARRATOR: ${{ inputs.narrator }}
+          PAIR: ${{ inputs.pair }}
           PUBLISH: ${{ inputs.publish && '--publish' || '' }}
         run: |
           case "$BULLETIN" in ''|*[!0-9]*) [ -z "$BULLETIN" ] || { echo "Not a number"; exit 1; } ;; esac
-          case "$NARRATOR" in ''|cap|cat) ;; *) echo "Narrator: cap or cat"; exit 1 ;; esac
+          case "$NARRATOR" in ''|cap|cat|nav|deck) ;; *) echo "Narrator: cap, cat, nav or deck"; exit 1 ;; esac
+          case "$PAIR" in ''|bridge|chartroom|galley) ;; *) echo "Pair: bridge, chartroom or galley"; exit 1 ;; esac
           if [ -n "$BULLETIN" ]; then which="--bulletin $BULLETIN"; else which="--sample --sample-hours 72"; fi
           NODE_PATH="$PWD/node_modules" python -u special_video.py --library lib --music music/breaking_news.mp3 \
-            --out out/special $which ${NARRATOR:+--narrator $NARRATOR} $PUBLISH
+            --out out/special $which ${NARRATOR:+--narrator $NARRATOR} ${PAIR:+--pair $PAIR} $PUBLISH
       - name: Keep
         if: always()
         run: |

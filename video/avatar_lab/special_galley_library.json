@@ -1,0 +1,162 @@
+{
+ "about": "Breaking-news specials: the galley pair's library. Openings and endings, each line animated on a close crop of the speaker only, plus the silent two-shot to paste them into (video/special/build_pair_library.py).",
+ "jobs": [
+  {
+   "id": "idle_galley",
+   "model": "fal-ai/kling-video/ai-avatar/v2/standard",
+   "input": {
+    "image_url": "repo:video/avatar_lab/picks/special/galley_pair.png",
+    "audio_url": "repo:video/avatar_lab/picks/special/silence_8s.wav",
+    "prompt": "Both characters stay silent with their mouths still, listening, blinking and breathing gently, small natural head movements."
+   }
+  },
+  {
+   "id": "say_open1_deck",
+   "speak": "Chef! Turn the stove down, there's news!",
+   "voice": "bm_lewis",
+   "speed": 1.08
+  },
+  {
+   "id": "clip_open1_deck",
+   "stage": 1,
+   "model": "fal-ai/kling-video/ai-avatar/v2/standard",
+   "input": {
+    "image_url": "repo:video/avatar_lab/picks/special/galley_deck_crop.png",
+    "audio_url": "out:say_open1_deck.wav",
+    "prompt": "The young deckhand speaking to camera, eager and lively, natural head movement, body still."
+   }
+  },
+  {
+   "id": "say_open2_cook",
+   "speak": "News? In my kitchen? Fine. But quickly, the sauce is on.",
+   "voice": "im_nicola",
+   "speed": 1.05,
+   "pitch": -3
+  },
+  {
+   "id": "clip_open2_cook",
+   "stage": 1,
+   "model": "fal-ai/kling-video/ai-avatar/v2/standard",
+   "input": {
+    "image_url": "repo:video/avatar_lab/picks/special/galley_cook_crop.png",
+    "audio_url": "out:say_open2_cook.wav",
+    "prompt": "The ship's cook speaking to camera, grumpy and theatrical Italian, expressive face, body still."
+   }
+  },
+  {
+   "id": "say_open3_deck",
+   "speak": "Breaking news, straight from the galley.",
+   "voice": "bm_lewis",
+   "speed": 1.08
+  },
+  {
+   "id": "clip_open3_deck",
+   "stage": 1,
+   "model": "fal-ai/kling-video/ai-avatar/v2/standard",
+   "input": {
+    "image_url": "repo:video/avatar_lab/picks/special/galley_deck_crop.png",
+    "audio_url": "out:say_open3_deck.wav",
+    "prompt": "The young deckhand speaking to camera, eager and lively, natural head movement, body still."
+   }
+  },
+  {
+   "id": "say_open4_deck",
+   "speak": "Big news, Chef!",
+   "voice": "bm_lewis",
+   "speed": 1.08
+  },
+  {
+   "id": "clip_open4_deck",
+   "stage": 1,
+   "model": "fal-ai/kling-video/ai-avatar/v2/standard",
+   "input": {
+    "image_url": "repo:video/avatar_lab/picks/special/galley_deck_crop.png",
+    "audio_url": "out:say_open4_deck.wav",
+    "prompt": "The young deckhand speaking to camera, eager and lively, natural head movement, body still."
+   }
+  },
+  {
+   "id": "say_open4_cook",
+   "speak": "Bigger than my lasagne? Impossible.",
+   "voice": "im_nicola",
+   "speed": 1.05,
+   "pitch": -3
+  },
+  {
+   "id": "clip_open4_cook",
+   "stage": 1,
+   "model": "fal-ai/kling-video/ai-avatar/v2/standard",
+   "input": {
+    "image_url": "repo:video/avatar_lab/picks/special/galley_cook_crop.png",
+    "audio_url": "out:say_open4_cook.wav",
+    "prompt": "The ship's cook speaking to camera, grumpy and theatrical Italian, expressive face, body still."
+   }
+  },
+  {
+   "id": "say_end1_deck",
+   "speak": "That's the news from below decks!",
+   "voice": "bm_lewis",
+   "speed": 1.08
+  },
+  {
+   "id": "clip_end1_deck",
+   "stage": 1,
+   "model": "fal-ai/kling-video/ai-avatar/v2/standard",
+   "input": {
+    "image_url": "repo:video/avatar_lab/picks/special/galley_deck_crop.png",
+    "audio_url": "out:say_end1_deck.wav",
+    "prompt": "The young deckhand speaking to camera, eager and lively, natural head movement, body still."
+   }
+  },
+  {
+   "id": "say_end2_cook",
+   "speak": "Okay, enough news. Now, who wants pasta?",
+   "voice": "im_nicola",
+   "speed": 1.05,
+   "pitch": -3
+  },
+  {
+   "id": "clip_end2_cook",
+   "stage": 1,
+   "model": "fal-ai/kling-video/ai-avatar/v2/standard",
+   "input": {
+    "image_url": "repo:video/avatar_lab/picks/special/galley_cook_crop.png",
+    "audio_url": "out:say_end2_cook.wav",
+    "prompt": "The ship's cook speaking to camera, grumpy and theatrical Italian, expressive face, body still."
+   }
+  },
+  {
+   "id": "say_end3_deck",
+   "speak": "We'll keep you posted. Back to the potatoes.",
+   "voice": "bm_lewis",
+   "speed": 1.08
+  },
+  {
+   "id": "clip_end3_deck",
+   "stage": 1,
+   "model": "fal-ai/kling-video/ai-avatar/v2/standard",
+   "input": {
+    "image_url": "repo:video/avatar_lab/picks/special/galley_deck_crop.png",
+    "audio_url": "out:say_end3_deck.wav",
+    "prompt": "The young deckhand speaking to camera, eager and lively, natural head movement, body still."
+   }
+  },
+  {
+   "id": "say_end4_cook",
+   "speak": "Markets go up, markets go down. Lunch is always at noon.",
+   "voice": "im_nicola",
+   "speed": 1.05,
+   "pitch": -3
+  },
+  {
+   "id": "clip_end4_cook",
+   "stage": 1,
+   "model": "fal-ai/kling-video/ai-avatar/v2/standard",
+   "input": {
+    "image_url": "repo:video/avatar_lab/picks/special/galley_cook_crop.png",
+    "audio_url": "out:say_end4_cook.wav",
+    "prompt": "The ship's cook speaking to camera, grumpy and theatrical Italian, expressive face, body still."
+   }
+  }
+ ]
+}
