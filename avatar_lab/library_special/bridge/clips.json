@@ -1,0 +1,88 @@
+{
+ "open1": {
+  "lines": [
+   {
+    "who": "cap",
+    "text": "All hands on deck! Big news just came over the wire.",
+    "start": 0.0,
+    "end": 3.781
+   }
+  ]
+ },
+ "open2": {
+  "lines": [
+   {
+    "who": "cat",
+    "text": "Someone's ringing the ship's bell. That's either news, or dinner.",
+    "start": 0.4,
+    "end": 4.949
+   }
+  ]
+ },
+ "open3": {
+  "lines": [
+   {
+    "who": "cap",
+    "text": "Hold your course, everyone. This one's worth a moment of your time.",
+    "start": 0.0,
+    "end": 4.315
+   }
+  ]
+ },
+ "open4": {
+  "lines": [
+   {
+    "who": "cap",
+    "text": "Breaking news, crew.",
+    "start": 0.0,
+    "end": 1.776
+   },
+   {
+    "who": "cat",
+    "text": "I was napping. This had better be good.",
+    "start": 2.126,
+    "end": 5.075
+   }
+  ]
+ },
+ "end1": {
+  "lines": [
+   {
+    "who": "cap",
+    "text": "That's the news. Steady hands on the wheel, everyone.",
+    "start": 0.0,
+    "end": 3.568
+   }
+  ]
+ },
+ "end2": {
+  "lines": [
+   {
+    "who": "cat",
+    "text": "Well. I'm going back to sleep. Wake me if anything else happens.",
+    "start": 0.4,
+    "end": 5.056
+   }
+  ]
+ },
+ "end3": {
+  "lines": [
+   {
+    "who": "cap",
+    "text": "We'll keep watch, and let you know if the wind changes.",
+    "start": 0.0,
+    "end": 3.611
+   }
+  ]
+ },
+ "end4": {
+  "lines": [
+   {
+    "who": "cat",
+    "text": "Remember: calm seas never made a good sailor. Or so he keeps telling me.",
+    "start": 0.4,
+    "end": 6.464
+   }
+  ]
+ }
+}
