@@ -198,7 +198,7 @@ function PlanBox({ row, day, onSaved }) {
   const add = async (e) => { e.preventDefault(); const t = text.trim(); if (!t || plan.length >= PLAN_MAX) return; if (await save([...plan, { t, s: null }])) setText(""); };
   return (
     <div className="jpp">
-      <span className="jpphead"><Icon n="sun" size={16} tone={false} />{T("Passage Plan · {day}", { day: shortDay(day) })}</span>
+      <span className="jpphead"><Icon n="sun" size={16} tone={false} />{T("Your course · {day}", { day: shortDay(day) })}</span>
       {plan.length > 0 && (
         <span className="jpoints">
           {plan.map((p, i) => (
@@ -211,12 +211,12 @@ function PlanBox({ row, day, onSaved }) {
       {plan.length < PLAN_MAX && (
         <form className="jadd" onSubmit={add}>
           <input type="text" value={text} maxLength={160} onChange={(e) => setText(e.target.value)} enterKeyHint="done"
-            placeholder={plan.length ? T("Another point") : T("e.g. Buy SOL only near its 50-day average")} aria-label={T("Add a plan point")} />
+            placeholder={plan.length ? T("Another point") : T("e.g. Buy SOL only near its 50-day average")} aria-label={T("Add a point to your course")} />
           <Mic value={text} onChange={setText} max={160} />
           <button type="submit" className="ghost" disabled={!text.trim()} aria-label={T("Add")} title={T("Add")}><Icon n="plus" size={16} /></button>
         </form>
       )}
-      <span className="jppfoot" role="status">{msg || T("Your plan, turned into points the check-in can tick against.")}</span>
+      <span className="jppfoot" role="status">{msg || T("Your course, turned into points the check-in can tick against.")}</span>
     </div>
   );
 }
@@ -322,7 +322,7 @@ function CheckIn({ row, setRow, day, future, onSaved }) {
           </div>
           {row.plan.length > 0 && (
             <div className="jstates">
-              <span className="jlabel">{T("Plan points")}</span>
+              <span className="jlabel">{T("Course points")}</span>
               {row.plan.map((p, i) => (
                 <button key={i} type="button" className={"jstate s-" + (p.s || "none")} title={p.s ? words[p.s] : T("Tap to say how it went: kept, partly, not kept")}
                   onClick={() => set({ plan: row.plan.map((q, j) => (j === i ? { ...q, s: NEXT_STATE[q.s || null] } : q)) })}>
@@ -374,10 +374,10 @@ function WeekRing({ week, days, today, run }) {
           <div className="jringnum"><b>{done}</b><span>{T("of 7 days")}</span></div>
         </div>
         <div className="jringkey">
-          <span><i style={{ background: "#2bb3a5" }} />{T("Plan kept {n}", { n: n.k })}</span>
+          <span><i style={{ background: "#2bb3a5" }} />{T("Course kept {n}", { n: n.k })}</span>
           <span><i style={{ background: "#c69420" }} />{T("Partly {n}", { n: n.p })}</span>
           <span><i style={{ background: "#f0626e" }} />{T("Not kept {n}", { n: n.n })}</span>
-          {n.c > 0 && <span><i style={{ background: "rgba(255,255,255,.7)" }} />{T("Checked in, no plan {n}", { n: n.c })}</span>}
+          {n.c > 0 && <span><i style={{ background: "rgba(255,255,255,.7)" }} />{T("Checked in, no course {n}", { n: n.c })}</span>}
           {n.ahead > 0 && <span><i style={{ background: "rgba(255,255,255,.25)" }} />{T("To come {n}", { n: n.ahead })}</span>}
         </div>
       </div>

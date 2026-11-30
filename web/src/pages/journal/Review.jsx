@@ -138,7 +138,7 @@ export function OneReview({ row }) {
 }
 
 const GATHER = () => ({ sure: T("How sure you were vs result"), mood: T("Mood vs result"), holds: T("Hedges and long holds") });
-const QUESTION = () => ({ ran_past: T("When a trade runs past its time, has its purpose changed?"), kept: T("What made the days you kept your plan different?"),
+const QUESTION = () => ({ ran_past: T("When a trade runs past its time, has its purpose changed?"), kept: T("What made the days you kept your course different?"),
   matrix: T("Which purposes suit which kind of market for you?"), tired: T("What would a Tired day look like with fewer trades?") });
 
 function Evidence({ early }) {
@@ -149,7 +149,7 @@ function Evidence({ early }) {
 function Finding({ f, title }) {
   const plain = {
     ran_past: () => f.kind ? T("Your “{kind}” trades ran past their plan", { kind: PURPOSE()[f.kind][1] }) : T("{n} of {of} trades ran past their plan", { n: f.over, of: f.n }),
-    kept: () => T("Days you kept your plan, and how they went"), matrix: () => T("What you traded, and the market it met"), tired: () => T("Tired days against the rest"),
+    kept: () => T("Days you kept your course, and how they went"), matrix: () => T("What you traded, and the market it met"), tired: () => T("Tired days against the rest"),
   }[f.id];
   return (
     <section className="rvcard">

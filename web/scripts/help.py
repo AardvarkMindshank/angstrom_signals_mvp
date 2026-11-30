@@ -27,12 +27,12 @@ they are never added together.
 **Finding your way**
 - **Quick Snapshot** is where the day starts: the daily video, the Morning Outlook and your Passage Plan, the
   Tides card, what changed since your last visit, your funnels and the main markets.
-- **Signals** lists your watchlist (or a funnel's assets) with the readings you choose; click a name to open it.
+- **Watchlists** lists your watchlist (or a funnel's assets) with the readings you choose; click a name to open it.
 - An **asset page** has the chart (Simple, Technical or Pro, with every indicator and the drawing tools), the
   readings, your Sets, the news, derivatives, conditions, your own activity and the community's comments.
 - **Tides** is the macro picture; **Canvas** is your research workspace (Signal Groups, Signal Sets, Radar Scan
   and Funnels); the **Journal** holds your trading day: the Daily log (each day's video, Outlook and Passage Plan,
-  your plan points, your trades that day and the evening check-in), the Trade log of your own trades, and a Review.
+  today's course, your trades that day and the evening check-in), the Trade log of your own trades, and a Review.
 - Search (Ctrl K) finds any asset, page or topic. **Social** and the **Navigator** open on the right; pin the panel
   to keep it beside the page on a wide screen. The bell shows your alerts; the gear opens Settings.
 """), mark("""**Your settings** are saved on your account and follow you to any device: language, day or night, your

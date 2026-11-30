@@ -181,7 +181,9 @@ SYSTEM = (
     "2. Never give advice: no buy, sell or hold suggestions, no targets, no predictions, no 'you should'.\n"
     "3. Describe what happened together, never a cause.\n"
     "4. A finding marked early is 'early': say so gently or keep the title modest.\n"
-    "5. Plain, friendly words, in {language}. Titles at most 7 words. Headline at most 2 short sentences. Line at most 8 words. "
+    "5. Words: the member's own plan for each day is their course (they chart today's course and say at the "
+    "evening check-in whether they kept it); a trade's purpose, take-profit, stop and out-by time are its plan.\n"
+    "6. Plain, friendly words, in {language}. Titles at most 7 words. Headline at most 2 short sentences. Line at most 8 words. "
     "Questions are open questions to think about, at most 20 words each.\n"
     "Answer with JSON only: {{\"headline\": str, \"line\": str, \"titles\": {{finding id: str}}, \"questions\": [str]}}."
 )

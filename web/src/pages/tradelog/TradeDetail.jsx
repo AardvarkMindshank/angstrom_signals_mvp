@@ -174,7 +174,7 @@ function Lane({ a, b, days }) {
   const pick = list.length <= 7 ? list : Array.from({ length: 7 }, (_, i) => list[Math.round((i * (list.length - 1)) / 6)]);
   const span = Math.max(1, (new Date(b) - new Date(a)) / 864e5);
   const tagWord = Object.fromEntries(TAGS().map(([k, w]) => [k, w]));
-  const STATE = { k: T("Plan kept"), p: T("Plan partly"), n: T("Plan not kept") };
+  const STATE = { k: T("Course kept"), p: T("Course partly kept"), n: T("Course not kept") };
   return (
     <div className="tdlane">
       <span className="tdlanet">{T("Your daily log on those days")}</span>
