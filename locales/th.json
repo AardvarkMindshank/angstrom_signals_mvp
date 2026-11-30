@@ -3783,5 +3783,6 @@
   "MarketNavi's daily reading of each asset, and its news sentiment that day": "การอ่านค่ารายวันของ MarketNavi สำหรับแต่ละสินทรัพย์ และความเชื่อมั่นจากข่าวในวันนั้น",
   "News sentiment that day, -100 to +100": "ความเชื่อมั่นจากข่าวในวันนั้น -100 ถึง +100",
   "Bitcoin price": "ราคา Bitcoin",
-  "S&P 500 price": "ราคา S&P 500"
+  "S&P 500 price": "ราคา S&P 500",
+  "Compare plans": "เปรียบเทียบแพ็กเกจ"
 }

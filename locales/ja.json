@@ -3783,5 +3783,6 @@
   "MarketNavi's daily reading of each asset, and its news sentiment that day": "MarketNaviによる各資産の毎日の読み取りと、その日のニュースセンチメント",
   "News sentiment that day, -100 to +100": "その日のニュースセンチメント（-100〜+100）",
   "Bitcoin price": "Bitcoin価格",
-  "S&P 500 price": "S&P 500価格"
+  "S&P 500 price": "S&P 500価格",
+  "Compare plans": "プランを比較"
 }

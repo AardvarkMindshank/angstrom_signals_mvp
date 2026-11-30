@@ -136,7 +136,7 @@ function Account({ s, set, account, flash }) {
       </Section>
       <Section title={T("Plan")}>
         <Row title={T("Account level: {plan}", { plan: PLAN_LABEL()[account.plan] || account.plan })} help={T("Free during the beta.")}>
-          <a className="ghost" href="https://marketnavi.ai/pricing.html" target="_blank" rel="noopener noreferrer">{T("Upgrade")}</a>
+          <a className="ghost" href="https://marketnavi.ai/pricing.html" target="_blank" rel="noopener noreferrer">{account.plan === "elite" ? T("Compare plans") : T("Upgrade")}</a>
         </Row>
         <Row title={T("Features not in my plan")} help={T("Hide keeps the screens simple: you only see what your plan includes. Grey out shows everything, with what your plan doesn't include greyed.")}>
           <Seg label={T("Features not in my plan")} value={s.plan_display === "grey" ? "grey" : "hide"} options={[["hide", T("Hide")], ["grey", T("Grey out")]]} onChange={(v) => set({ plan_display: v })} />
