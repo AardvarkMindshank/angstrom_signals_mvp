@@ -1,0 +1,249 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- 📢 The breaking-news special's graphics (special_video.py): setup(spec) once, then render(t) for any moment, drawn
+     frame by frame by video/daily/render.js. The crew's opening and ending clips are laid into the framed box
+     afterwards by ffmpeg (spec.box); everything else (the cover, the story's scenes, who is speaking, the words, the
+     closing card) is drawn here. -->
+<style>
+  :root { --teal:#2dd4bf; --red:#ef4444; --up:#34d399; --down:#f87171; --ink:#f8fafc; --soft:#a5b4cc; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html,body { overflow:hidden; background:#04102a; font-family:"Inter Display","Inter",sans-serif; color:var(--ink); }
+  #stage { position:absolute; left:0; top:0; overflow:hidden; }
+  #bg { position:absolute; inset:0; background:radial-gradient(1400px 900px at 30% 10%, #12306b 0%, #071a3f 55%, #030b1f 100%); }
+  #grid { position:absolute; inset:0; opacity:.07; background-image:linear-gradient(rgba(255,255,255,.5) 1px,transparent 1px),
+          linear-gradient(90deg,rgba(255,255,255,.5) 1px,transparent 1px); background-size:80px 80px; }
+  #sweep { position:absolute; inset:0; background:linear-gradient(100deg, transparent 0%, rgba(239,68,68,.10) 45%, transparent 60%); }
+  svg#waves { position:absolute; left:0; bottom:0; width:100%; height:300px; }
+  #top { position:absolute; display:flex; align-items:center; gap:18px; }
+  .breaking { display:inline-flex; align-items:center; gap:14px; background:var(--red); color:#fff; font-weight:900;
+              letter-spacing:2px; text-transform:uppercase; border-radius:12px; box-shadow:0 10px 40px rgba(239,68,68,.35); }
+  .breaking i { display:inline-block; border-radius:50%; background:#fff; }
+  #when { color:#dbe4f3; font-weight:600; }
+  #logo { position:absolute; object-fit:contain; }
+  .frame { position:absolute; border-radius:30px; background:#0b1f45;
+           box-shadow:0 0 0 3px rgba(239,68,68,.65), 0 30px 80px rgba(0,0,0,.55), 0 0 60px rgba(239,68,68,.22); }
+  .scene { position:absolute; will-change:transform,opacity; }
+  .card { background:rgba(8,20,48,.80); border:1px solid rgba(255,255,255,.16); border-radius:26px; box-shadow:0 24px 60px rgba(0,0,0,.4); }
+  .title { font-weight:900; letter-spacing:-1.5px; line-height:1.05;
+           background:linear-gradient(90deg,#fff 0%,#fde2e2 60%,#fca5a5 100%); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .soft { color:var(--soft); font-weight:600; }
+  .src { display:flex; flex-direction:column; gap:10px; padding:26px 32px; }
+  .src b { color:var(--teal); font-weight:800; text-transform:uppercase; letter-spacing:1px; }
+  .src span { color:#eef2f8; font-weight:600; line-height:1.2; }
+  .pill { display:inline-block; border-radius:999px; font-weight:900; }
+  #talk { position:absolute; display:flex; align-items:center; }
+  #talk .face { flex:none; border-radius:50%; overflow:hidden; box-shadow:0 0 0 4px rgba(45,212,191,.85), 0 12px 30px rgba(0,0,0,.5); background:#0b1f45; }
+  #talk .face img { width:100%; height:100%; object-fit:cover; display:block; }
+  #talk .words { display:flex; flex-direction:column; gap:6px; }
+  #talk .name { color:var(--teal); font-weight:800; text-transform:uppercase; letter-spacing:1.5px; }
+  #talk .line { color:#fff; font-weight:600; line-height:1.22; }
+  #talk .bars { display:inline-flex; gap:5px; align-items:flex-end; margin-left:12px; vertical-align:middle; }
+  #talk .bars i { display:block; width:6px; border-radius:3px; background:var(--teal); }
+  #foot { position:absolute; color:rgba(255,255,255,.55); }
+  #cover, #outro { position:absolute; inset:0; display:none; }
+</style></head>
+<body><div id="stage"><div id="bg"></div><div id="grid"></div><div id="sweep"></div>
+<svg id="waves" viewBox="0 0 1920 300" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="w1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2dd4bf" stop-opacity=".30"/><stop offset="1" stop-color="#0b2d72" stop-opacity="0"/></linearGradient>
+    <linearGradient id="w2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#60a5fa" stop-opacity=".26"/><stop offset="1" stop-color="#0b2d72" stop-opacity="0"/></linearGradient>
+  </defs>
+  <path id="p2" fill="url(#w2)"/><path id="p1" fill="url(#w1)"/>
+</svg>
+<div id="frame" class="frame"></div>
+<div id="scenes"></div>
+<div id="top"><span class="breaking" id="tag"><i id="dot"></i>Breaking news</span><span id="when"></span></div>
+<img id="logo">
+<div id="talk"></div>
+<div id="cover"></div>
+<div id="outro"></div>
+<div id="foot">Readings describe markets. Not financial advice.</div>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+const clamp = (x) => Math.max(0, Math.min(1, x));
+const outC = (x) => 1 - Math.pow(1 - x, 3);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+let S = null, W = 1920, H = 1080, P = false;
+const z = (land, port) => (P ? port : land);
+
+// The app's sentiment pill colours (lib/sentiment.js pillColours, the night set), between anchors, never in steps.
+const ANCH = [[-100, [248, 113, 113]], [-40, [251, 146, 60]], [0, [148, 163, 184]], [40, [134, 239, 172]], [100, [52, 211, 153]]];
+function tone(v) {
+  v = Math.max(-100, Math.min(100, Number(v) || 0));
+  for (let i = 1; i < ANCH.length; i++) {
+    if (v <= ANCH[i][0]) {
+      const [a, ca] = ANCH[i - 1], [b, cb] = ANCH[i], k = (v - a) / (b - a);
+      return ca.map((c, j) => Math.round(c + (cb[j] - c) * k));
+    }
+  }
+  return ANCH[ANCH.length - 1][1];
+}
+const rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+const signed = (v) => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(Math.round(v));
+function pct(v) { return v == null ? "" : (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(1) + "%"; }
+
+function area() {                     // where the story's scenes go
+  return P ? { x: 50, y: 300, w: 980, h: 1060 } : { x: 90, y: 150, w: 1740, h: 700 };
+}
+
+// ---------------------------------------------------------------------------------------------- the story's scenes
+function sceneHtml(sc) {
+  const a = area(), d = S.story;
+  if (sc.kind === "headline") {
+    const src = d.outlets.length ? `Reported by ${esc(d.outlets.slice(0, 3).join(", "))}${d.outlets.length > 3 ? ` and ${d.outlets.length - 3} more` : ""}` : "";
+    return `<div class="scene" data-k="headline" style="left:${a.x}px;top:${a.y}px;width:${a.w}px;height:${a.h}px;display:flex;flex-direction:column;justify-content:center;gap:${z(28, 40)}px">
+      <div class="soft" style="font-size:${z(30, 38)}px;text-transform:uppercase;letter-spacing:3px">${esc(d.market_words)}</div>
+      <div class="title" style="font-size:${z(d.title.length > 60 ? 84 : 96, d.title.length > 60 ? 84 : 96)}px">${esc(d.title)}</div>
+      <div class="soft" style="font-size:${z(32, 38)}px">${src}</div></div>`;
+  }
+  if (sc.kind === "sources") {
+    const cards = d.sources.map((s) => `<div class="card src it"><b style="font-size:${z(24, 30)}px">${esc(s.source)}</b>
+      <span style="font-size:${z(40, 44)}px">${esc(s.title)}</span></div>`).join("");
+    return `<div class="scene" data-k="sources" style="left:${a.x}px;top:${a.y}px;width:${a.w}px;height:${a.h}px;overflow:hidden;
+      -webkit-mask-image:linear-gradient(transparent 0, #000 70px, #000 calc(100% - 90px), transparent 100%)">
+      <div class="list" style="display:flex;flex-direction:column;gap:${z(22, 28)}px;padding-top:40px">${cards}</div></div>`;
+  }
+  if (sc.kind === "chart") {
+    const n = d.charts.length, gap = 30;
+    const ph = P ? (a.h - gap * (n - 1)) / n : a.h, pw = P ? a.w : (a.w - gap * (n - 1)) / n;
+    const panels = d.charts.map((c, i) => {
+      const x = P ? 0 : i * (pw + gap), y = P ? i * (ph + gap) : 0;
+      const ch = c.change == null ? "" : `<span style="color:${c.change >= 0 ? "var(--up)" : "var(--down)"};font-weight:900">${pct(c.change)}</span>`;
+      return `<div class="card" style="position:absolute;left:${x}px;top:${y}px;width:${pw}px;height:${ph}px;padding:28px 34px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;font-size:${z(36, 40)}px;font-weight:800">
+          <span>${esc(c.label)}</span>${ch}</div>
+        <div class="soft" style="font-size:${z(24, 28)}px;margin-top:4px">${esc(c.span)}</div>
+        <svg class="plot" data-i="${i}" width="${pw - 68}" height="${ph - 150}" style="margin-top:18px;overflow:visible"></svg></div>`;
+    }).join("");
+    return `<div class="scene" data-k="chart" style="left:${a.x}px;top:${a.y}px;width:${a.w}px;height:${a.h}px">${panels}</div>`;
+  }
+  if (sc.kind === "readings") {
+    const items = d.moods.map((m) => {
+      const c = tone(m.value);
+      return `<div class="card" style="flex:1;padding:${z(36, 40)}px;display:flex;flex-direction:column;gap:18px;align-items:flex-start">
+        <div class="soft" style="font-size:${z(30, 34)}px">${esc(m.label)}</div>
+        <span class="pill" style="font-size:${z(84, 92)}px;padding:${z("8px 40px", "8px 44px")};color:${rgb(c)};background:${rgb(c, .16)};box-shadow:inset 0 0 0 3px ${rgb(c, .55)}">${signed(m.value)}</span>
+        <div class="soft" style="font-size:${z(26, 30)}px">${esc(m.words)}</div></div>`;
+    }).join("");
+    const note = d.readings ? `<div style="font-size:${z(34, 40)}px;font-weight:600;color:#e6ecf5;line-height:1.3">${esc(d.readings)}</div>` : "";
+    return `<div class="scene" data-k="readings" style="left:${a.x}px;top:${a.y}px;width:${a.w}px;height:${a.h}px;display:flex;flex-direction:column;gap:34px;justify-content:center">
+      <div class="soft" style="font-size:${z(30, 36)}px;text-transform:uppercase;letter-spacing:3px">MarketNavi's readings now</div>
+      <div style="display:flex;gap:30px;${P ? "flex-direction:column" : ""}">${items}</div>${note}</div>`;
+  }
+  return "";
+}
+
+function drawPlot(svg, c, k) {        // the price line, drawn left to right as k goes 0 → 1, with the news marked
+  const w = +svg.getAttribute("width"), h = +svg.getAttribute("height"), v = c.points;
+  if (!v || v.length < 2) return;
+  const lo = Math.min(...v), hi = Math.max(...v), pad = (hi - lo) * 0.08 || 1;
+  const X = (i) => (i / (v.length - 1)) * w, Y = (p) => h - ((p - lo + pad) / (hi - lo + 2 * pad)) * h;
+  const upto = Math.max(1, Math.round(k * (v.length - 1)));
+  const pts = v.slice(0, upto + 1).map((p, i) => `${X(i).toFixed(1)},${Y(p).toFixed(1)}`).join(" ");
+  const col = (c.change ?? 0) >= 0 ? "#34d399" : "#f87171";
+  const mx = c.news_index != null ? X(c.news_index) : null;
+  const marker = mx == null ? "" : `<line x1="${mx}" x2="${mx}" y1="0" y2="${h}" stroke="#ef4444" stroke-width="3" stroke-dasharray="10 8" opacity="${clamp(k * 3)}"/>
+    <text x="${Math.min(mx + 12, w - 170)}" y="34" fill="#fca5a5" font-size="${z(26, 28)}" font-weight="800" opacity="${clamp(k * 3)}">News breaks</text>`;
+  const last = v[upto], lx = X(upto), ly = Y(last);
+  svg.innerHTML = `${marker}<polyline points="${pts}" fill="none" stroke="${col}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="${lx}" cy="${ly}" r="9" fill="${col}"/>`;
+}
+
+// ------------------------------------------------------------------------------------------------ setup and render
+function setup(spec) {
+  S = spec; W = spec.size[0]; H = spec.size[1]; P = H > W;
+  document.body.style.width = W + "px"; document.body.style.height = H + "px";
+  $("stage").style.width = W + "px"; $("stage").style.height = H + "px";
+  $("top").style.cssText += P ? "left:50px;top:60px" : "left:56px;top:44px";
+  $("tag").style.cssText += P ? "font-size:40px;padding:14px 26px" : "font-size:32px;padding:12px 24px";
+  $("dot").style.cssText = P ? "width:20px;height:20px" : "width:16px;height:16px";
+  $("when").style.fontSize = z(28, 32) + "px";
+  if (P) { $("top").style.flexDirection = "column"; $("top").style.alignItems = "flex-start"; $("top").style.gap = "14px"; }
+  $("logo").src = spec.logo || "";
+  $("logo").style.cssText = P ? "right:50px;top:60px;height:96px" : "right:56px;top:40px;height:86px";
+  $("when").textContent = spec.story.when;
+  const [bx, by, bw, bh] = spec.box;
+  $("frame").style.cssText = `left:${bx}px;top:${by}px;width:${bw}px;height:${bh}px`;
+  $("foot").style.cssText = P ? "left:0;right:0;bottom:40px;text-align:center;font-size:24px" : "right:40px;bottom:22px;font-size:20px";
+  $("scenes").innerHTML = spec.scenes.map(sceneHtml).join("");
+  // 🗣️ Who is speaking: a round picture and name, with their words (the whole line, as on the news)
+  $("talk").style.cssText = P ? "left:50px;right:50px;top:1420px;gap:30px" : "left:90px;right:90px;top:905px;gap:28px";
+  // The cover (the first moments, and every platform's thumbnail) and the closing card
+  const faces = spec.pair.map((p) => `<div style="width:${z(250, 300)}px;height:${z(250, 300)}px;border-radius:50%;overflow:hidden;
+      box-shadow:0 0 0 6px rgba(239,68,68,.85),0 20px 60px rgba(0,0,0,.6)"><img src="${p.face}" style="width:100%;height:100%;object-fit:cover"></div>`).join("");
+  $("cover").innerHTML = `<div style="position:absolute;left:0;right:0;top:${z(200, 420)}px;display:flex;flex-direction:column;align-items:center;gap:${z(40, 60)}px;padding:0 ${z(120, 60)}px;text-align:center">
+      <span class="breaking" style="font-size:${z(64, 72)}px;padding:${z("20px 44px", "24px 48px")}"><i style="width:30px;height:30px"></i>Breaking news</span>
+      <div class="title" style="font-size:${z(84, 88)}px">${esc(spec.story.title)}</div>
+      <div style="display:flex;gap:${z(50, 60)}px">${faces}</div></div>`;
+  $("outro").innerHTML = `<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:${z(50, 70)}px">
+      ${spec.logo ? `<img src="${spec.logo}" style="height:${z(220, 260)}px;max-width:86%;object-fit:contain">` : ""}
+      <div style="font-size:${z(48, 54)}px;font-weight:800;color:#dbe4f3">${esc(spec.cta)}</div></div>`;
+}
+
+function waves(t) {
+  for (const [id, amp, len, sp, base] of [["p1", 26, 520, 0.9, 150], ["p2", 34, 740, -0.6, 110]]) {
+    let d = `M0 300 L0 ${base}`;
+    for (let x = 0; x <= 1920; x += 40) d += ` L${x} ${(base + Math.sin((x / len) * 6.283 + t * sp) * amp).toFixed(1)}`;
+    $(id).setAttribute("d", d + " L1920 300 Z");
+  }
+}
+
+function render(t) {
+  waves(t);
+  $("sweep").style.transform = `translateX(${((t * 0.25) % 2 - 1) * 100}%)`;
+  $("dot").style.opacity = 0.35 + 0.65 * (0.5 + 0.5 * Math.cos(t * 5));
+  const cov = S.cover, out = S.outro;
+  const coverK = t < cov ? 1 : clamp(1 - (t - cov) / 0.35);
+  $("cover").style.display = coverK > 0 ? "block" : "none";
+  $("cover").style.opacity = coverK;
+  const outK = t >= out ? clamp((t - out) / 0.5) : 0;
+  $("outro").style.display = outK > 0 ? "block" : "none";
+  $("outro").style.opacity = outK;
+  const rest = 1 - Math.max(coverK, outK);
+  for (const id of ["top", "logo", "foot", "talk", "scenes"]) $(id).style.opacity = rest;
+  // The crew's box: shown while a crew clip plays (opening and ending), faded in and out
+  let boxK = 0;
+  for (const [a, b] of S.clips) boxK = Math.max(boxK, clamp((t - a + 0.3) / 0.3) * clamp((b + 0.3 - t) / 0.3));
+  $("frame").style.opacity = boxK * rest;
+  // The story's scenes: each crossfades in, moving gently
+  const nodes = document.querySelectorAll("#scenes .scene");
+  S.scenes.forEach((sc, i) => {
+    const el = nodes[i];
+    if (!el) return;
+    const k = clamp((t - sc.start) / 0.45) * clamp((sc.end - t) / 0.45);
+    el.style.opacity = k;
+    el.style.visibility = k > 0 ? "visible" : "hidden";      // (not display: the scenes lay out with flex)
+    if (k <= 0) return;
+    const u = clamp((t - sc.start) / Math.max(sc.end - sc.start, 0.1));
+    if (sc.kind === "sources") {
+      const list = el.querySelector(".list"), over = Math.max(0, list.scrollHeight - area().h + 60);
+      list.style.transform = `translateY(${-over * u}px)`;
+      el.style.transform = `translateY(${(1 - outC(clamp((t - sc.start) / 0.6))) * 40}px)`;
+    } else {
+      el.style.transform = `translateY(${(1 - outC(clamp((t - sc.start) / 0.6))) * 40}px) scale(${1 + 0.03 * u})`;
+    }
+    if (sc.kind === "chart") {
+      el.querySelectorAll("svg.plot").forEach((svg) => drawPlot(svg, S.story.charts[+svg.dataset.i], outC(clamp((t - sc.start) / 2.2))));
+    }
+  });
+  // Who is speaking now (middle lines and crew clips alike), with their words
+  const line = S.lines.find((l) => t >= l.start - 0.05 && t <= l.end + 0.25);
+  const talk = $("talk");
+  if (!line) { talk.style.visibility = "hidden"; return; }
+  talk.style.visibility = "visible";
+  const who = S.pair.find((p) => p.key === line.who) || S.pair[0];
+  const size = z(110, 130), speaking = t <= line.end;
+  const bars = speaking ? [0, 1, 2, 3].map((j) => `<i style="height:${(8 + 14 * (0.5 + 0.5 * Math.sin(t * 13 + j * 1.7))).toFixed(0)}px"></i>`).join("") : "";
+  const key = line.who + "|" + line.start;
+  if (talk.dataset.key !== key) {
+    talk.dataset.key = key;
+    talk.innerHTML = `<div class="face" style="width:${size}px;height:${size}px"><img src="${who.face}"></div>
+      <div class="words"><div class="name" style="font-size:${z(24, 30)}px">${esc(who.name)}<span class="bars"></span></div>
+      <div class="line" style="font-size:${z(line.text.length > 110 ? 32 : 38, line.text.length > 110 ? 40 : 46)}px">${esc(line.text)}</div></div>`;
+  }
+  talk.querySelector(".bars").innerHTML = bars;
+  talk.style.opacity = rest * clamp((t - line.start + 0.05) / 0.2);
+}
+window.setup = setup; window.render = render;
+</script></body></html>

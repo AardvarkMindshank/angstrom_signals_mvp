@@ -1,0 +1,88 @@
+# 📢 The breaking-news special (special_video.py): about 45 to 60 seconds, 16:9 and 9:16, presented by one double act,
+# for a published bulletin. Run by hand for now: "sample" makes one from the most important widely reported story of
+# the last day (written as a bulletin but not saved). The result is saved on the reports branch (special_video/).
+name: special-video
+on:
+  workflow_dispatch:
+    inputs:
+      bulletin:
+        description: "A bulletin's number (blank: a sample from today's news)"
+        default: ""
+      narrator:
+        description: "Who narrates: cap or cat (blank: they take turns)"
+        default: ""
+permissions:
+  contents: write
+concurrency:
+  group: special-video
+jobs:
+  video:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        timeout-minutes: 20
+        run: |
+          echo 'Acquire::http::Timeout "30"; Acquire::https::Timeout "30"; Acquire::Retries "3";' | sudo tee /etc/apt/apt.conf.d/99timeouts > /dev/null
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install kokoro-onnx
+          need=""
+          command -v ffmpeg >/dev/null || need="$need ffmpeg"
+          fc-list | grep -qi "Inter" || need="$need fonts-inter"
+          if [ -n "$need" ]; then
+            sudo apt-get -o Acquire::Retries=3 update -q
+            sudo apt-get -o Acquire::Retries=3 install -y -q --no-install-recommends $need
+          fi
+          npm install --no-save --silent playwright@1.63.0
+          timeout 180 npx playwright install chromium > /dev/null || echo "Playwright's browser didn't download; using the runner's Chrome."
+      - name: Voice model (cached)
+        id: voice
+        uses: actions/cache@v4
+        with:
+          path: out/video/voice_model
+          key: kokoro-model-files-v1.0
+      - name: Voice model (download when not cached)
+        if: steps.voice.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p out/video/voice_model
+          kokoro=https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0
+          for f in kokoro-v1.0.onnx voices-v1.0.bin; do
+            curl -sSfL --retry 12 --retry-delay 30 --retry-all-errors -o out/video/voice_model/$f $kokoro/$f
+          done
+      - name: The crew's openings and endings, and the music
+        run: |
+          git fetch -q origin reports
+          for f in $(git ls-tree -r --name-only origin/reports avatar_lab/library_special/); do
+            dst="lib/${f#avatar_lab/library_special/}"; mkdir -p "$(dirname "$dst")"; git show "origin/reports:$f" > "$dst"
+          done
+          mkdir -p music && git show origin/reports:music/breaking_news.mp3 > music/breaking_news.mp3
+          ls lib/*
+      - name: Make the special
+        env:
+          BULLETIN: ${{ inputs.bulletin }}
+          NARRATOR: ${{ inputs.narrator }}
+        run: |
+          case "$BULLETIN" in ''|*[!0-9]*) [ -z "$BULLETIN" ] || { echo "Not a number"; exit 1; } ;; esac
+          case "$NARRATOR" in ''|cap|cat) ;; *) echo "Narrator: cap or cat"; exit 1 ;; esac
+          if [ -n "$BULLETIN" ]; then which="--bulletin $BULLETIN"; else which="--sample"; fi
+          NODE_PATH="$PWD/node_modules" python -u special_video.py --library lib --music music/breaking_news.mp3 \
+            --out out/special $which ${NARRATOR:+--narrator $NARRATOR}
+      - name: Keep
+        if: always()
+        run: |
+          [ -d out/special ] || exit 0
+          mkdir -p keep && cp out/special/*.mp4 out/special/*.jpg out/special/script.json keep/ 2>/dev/null || true
+          bash .github/scripts/save_to_reports.sh "special_video/$(date -u +%Y-%m-%d_%H%M)_r${GITHUB_RUN_ID}" keep

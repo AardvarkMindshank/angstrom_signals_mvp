@@ -162,57 +162,76 @@ def run(db, minute: int | None = None, now: datetime | None = None, chat=None, f
     if not stories:
         return "no new widely reported story"
 
-    import ai_providers
-
-    provider = ai_providers.pick("briefing", None)
-    if not ai_providers.available(provider):
-        return "no AI available"
+    chat = chat or default_chat()
     if chat is None:
-        chat = lambda system, text, n: ai_providers.chat(provider, system, [{"role": "user", "content": text}],  # noqa: E731
-                                                       max_tokens=n, json_only=True, timeout=90)[0]
-    listing = "\n".join(f"{i}. {s['title']} ({s['source']}; {s['outlets']} outlets)" for i, s in enumerate(stories))
+        return "no AI available"
     try:
-        rated = _json(chat(RATE, listing, 1200)) or []
+        rated = rate(stories, chat)
     except Exception as exc:
         return f"rating failed ({str(exc)[:80]})"
     move = bitcoin_move(get)
     big_move = bool(move) and (abs(move.get("h1", 0)) >= MOVE_1H or abs(move.get("h24", 0)) >= MOVE_24H)
     best = None
-    for r in rated if isinstance(rated, list) else []:
-        try:
-            i, score = int(r.get("i")), float(r.get("importance"))
-        except (TypeError, ValueError):
-            continue
-        if not 0 <= i < len(stories):
-            continue
+    for i, score, market in rated:
         if score >= MIN_IMPORTANCE or (big_move and score >= MOVE_IMPORTANCE):
             if best is None or score > best[1] or (score == best[1] and stories[i]["outlets"] > stories[best[0]]["outlets"]):
-                best = (i, score, r.get("market") if r.get("market") in ("crypto", "stock", "both") else "both")
+                best = (i, score, market)
     if best is None:
         return f"{len(stories)} new stories, none massive"
-
-    story = stories[best[0]]
-    heads = [story["title"]] + [a["title"] for a in story["also"]]
-    readings = readings_text(db)
-    moved = (f"Bitcoin {move['h1']:+.1f}% in the last hour, {move['h24']:+.1f}% in a day" if move else "")
     try:
-        words = _json(chat(WRITE, "Headlines:\n- " + "\n- ".join(h for h in heads if h)
-                           + f"\nSources: {story['source']} and {story['outlets'] - 1} more"
-                           + (f"\nMarket move now: {moved}" if moved else "")
-                           + (f"\nMarketNavi's readings now: {readings}" if readings else ""), 800)) or {}
+        row = draft(db, stories[best[0]], best[1], best[2], move, chat)
     except Exception as exc:
         return f"writing failed ({str(exc)[:80]})"
-    text = " ".join(str(words.get(k) or "") for k in ("title", "summary", "readings"))
-    if not words.get("title") or not words.get("summary") or ADVICE.search(text):
+    if row is None:
         return "draft not usable"
-    row = {"story_key": story_key(story["title"]), "market": best[2], "title": str(words["title"])[:120],
-           "summary": str(words["summary"])[:900], "readings": str(words.get("readings") or "")[:500],
-           "sources": [{"title": story["title"], "source": story["source"], "link": story["link"],
-                        "published": story["published"]}] + story["also"][:5],
-           "importance": best[1], "move": moved, "status": "draft"}
     db.table("bulletins").insert(row).execute()
     tell_admin(row)
     return "1 draft written"
+
+
+def default_chat():
+    """The low-cost AI that rates and writes, or None when none is set up."""
+    import ai_providers
+
+    provider = ai_providers.pick("briefing", None)
+    if not ai_providers.available(provider):
+        return None
+    return lambda system, text, n: ai_providers.chat(provider, system, [{"role": "user", "content": text}],  # noqa: E731
+                                                   max_tokens=n, json_only=True, timeout=90)[0]
+
+
+def rate(stories: list[dict], chat) -> list[tuple[int, float, str]]:
+    """The AI's ratings: [(story index, importance, market)]."""
+    listing = "\n".join(f"{i}. {s['title']} ({s['source']}; {s['outlets']} outlets)" for i, s in enumerate(stories))
+    rated = _json(chat(RATE, listing, 1200)) or []
+    out = []
+    for r in rated if isinstance(rated, list) else []:
+        try:
+            i, score = int(r.get("i")), float(r.get("importance"))
+        except (TypeError, ValueError, AttributeError):
+            continue
+        if 0 <= i < len(stories):
+            out.append((i, score, r.get("market") if r.get("market") in ("crypto", "stock", "both") else "both"))
+    return out
+
+
+def draft(db, story: dict, importance: float, market: str, move: dict, chat) -> dict | None:
+    """The bulletin row for a story (None when the AI's words are unusable or sound like advice)."""
+    heads = [story["title"]] + [a["title"] for a in story["also"]]
+    readings = readings_text(db)
+    moved = (f"Bitcoin {move['h1']:+.1f}% in the last hour, {move['h24']:+.1f}% in a day" if move else "")
+    words = _json(chat(WRITE, "Headlines:\n- " + "\n- ".join(h for h in heads if h)
+                       + f"\nSources: {story['source']} and {story['outlets'] - 1} more"
+                       + (f"\nMarket move now: {moved}" if moved else "")
+                       + (f"\nMarketNavi's readings now: {readings}" if readings else ""), 800)) or {}
+    text = " ".join(str(words.get(k) or "") for k in ("title", "summary", "readings"))
+    if not words.get("title") or not words.get("summary") or ADVICE.search(text):
+        return None
+    return {"story_key": story_key(story["title"]), "market": market, "title": str(words["title"])[:120],
+            "summary": str(words["summary"])[:900], "readings": str(words.get("readings") or "")[:500],
+            "sources": [{"title": story["title"], "source": story["source"], "link": story["link"],
+                         "published": story["published"]}] + story["also"][:5],
+            "importance": importance, "move": moved, "status": "draft"}
 
 
 def tell_admin(row: dict) -> str:
