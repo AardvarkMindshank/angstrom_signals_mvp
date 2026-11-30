@@ -53,7 +53,7 @@ def build(name, parts):
         x, y = BOX[who]
         filt.append(f"[{last}][a{k}]overlay={x}:{y}:eof_action=pass:enable='between(t,{t},{t+L-0.04})'[bg{k+1}]")
         last = f"bg{k+1}"
-        gain = 1.05 if who == "cat" else 1.0             # the Cat 5% louder (Angus, 30 Nov 2026)
+        gain = 1.10 if who == "cat" else 1.0             # the Cat 10% louder (Angus, 30 Nov 2026)
         filt.append(f"[{n+2}:a]volume={gain},adelay={int(t*1000)}|{int(t*1000)}[s{k}]")
         aud.append(f"[s{k}]")
         TIMES.setdefault(name, {"lines": []})["lines"].append({"who": who, "text": TEXTS.get(line, ""), "start": round(t, 3), "end": round(t + L, 3)})

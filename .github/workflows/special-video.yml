@@ -1,6 +1,8 @@
-# 📢 The breaking-news special (special_video.py): about 45 to 60 seconds, 16:9 and 9:16, presented by one double act,
-# for a published bulletin. Run by hand for now: "sample" makes one from the most important widely reported story of
-# the last 3 days (written as a bulletin but not saved). The result is saved on the reports branch (special_video/).
+# 📢 The breaking-news special (special_video.py): about a minute, 16:9 and 9:16, presented by one double act. Started
+# by the 5-minute worker (alerts.yml) for each new draft bulletin, with "publish": the video goes to storage, the
+# bulletin is marked ready and the admin gets an email to check it (Admin → Bulletins: Publish posts it). By hand with
+# no bulletin: a sample from the most important widely reported story of the last 3 days (not saved as a bulletin).
+# Every run also keeps a copy on the reports branch (special_video/).
 name: special-video
 on:
   workflow_dispatch:
@@ -11,6 +13,10 @@ on:
       narrator:
         description: "Who narrates: cap or cat (blank: they take turns)"
         default: ""
+      publish:
+        description: "Upload it for the admin to check, and email them (the worker's runs do)"
+        type: boolean
+        default: false
 permissions:
   contents: write
 concurrency:
@@ -26,6 +32,9 @@ jobs:
       XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+      RESEND_FROM: ${{ secrets.RESEND_FROM }}
+      BULLETIN_TO: angus@marketnavi.ai
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -74,12 +83,13 @@ jobs:
         env:
           BULLETIN: ${{ inputs.bulletin }}
           NARRATOR: ${{ inputs.narrator }}
+          PUBLISH: ${{ inputs.publish && '--publish' || '' }}
         run: |
           case "$BULLETIN" in ''|*[!0-9]*) [ -z "$BULLETIN" ] || { echo "Not a number"; exit 1; } ;; esac
           case "$NARRATOR" in ''|cap|cat) ;; *) echo "Narrator: cap or cat"; exit 1 ;; esac
           if [ -n "$BULLETIN" ]; then which="--bulletin $BULLETIN"; else which="--sample --sample-hours 72"; fi
           NODE_PATH="$PWD/node_modules" python -u special_video.py --library lib --music music/breaking_news.mp3 \
-            --out out/special $which ${NARRATOR:+--narrator $NARRATOR}
+            --out out/special $which ${NARRATOR:+--narrator $NARRATOR} $PUBLISH
       - name: Keep
         if: always()
         run: |

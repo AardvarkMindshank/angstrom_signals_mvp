@@ -87,13 +87,14 @@
 <script>
 (function () {
   var q = new URLSearchParams(location.search);
-  var day = (q.get("d") || "").replace(/[^0-9-]/g, "");
+  var day = (q.get("d") || "").replace(/[^a-z0-9-]/g, "");     // a day (2026-12-01) or a special (special-12)
   var ok = function (u) { return /^https:\/\/[a-z0-9-]+\.supabase\.co\/storage\/v1\/object\/public\//.test(u || ""); };
   // The videos' addresses are built here from the project, day and version: the web host refuses a page address that
   // carries a full web address in it (HTTP 406).
   var ref = (q.get("p") || "").replace(/[^a-z0-9]/g, ""), ver = (q.get("v") || "").replace(/[^0-9]/g, "");
   var vid = function (kind) { return ref && day ? "https://" + ref + ".supabase.co/storage/v1/object/public/briefings/video/" + day + "_" + kind + ".mp4" + (ver ? "?v=" + ver : "") : ""; };
-  if (day) document.getElementById("title").textContent = "Video for " + new Date(day + "T12:00:00").toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
+  if (/^special-\d+$/.test(day)) document.getElementById("title").textContent = "Breaking-news special";
+  else if (day) document.getElementById("title").textContent = "Video for " + new Date(day + "T12:00:00").toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
   // One caption per place, each with its own Copy button (tk TikTok, fb Facebook, ig Instagram, th Threads).
   [["tk", "TikTok"], ["fb", "Facebook"], ["ig", "Instagram"], ["th", "Threads"]].forEach(function (c) {
     var text = q.get(c[0]) || (c[0] === "tk" ? q.get("c") : "");

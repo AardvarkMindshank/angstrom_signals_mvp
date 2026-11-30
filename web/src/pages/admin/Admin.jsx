@@ -705,9 +705,15 @@ function TikTok() {
   );
 }
 
-// 📢 Breaking-news bulletins (breaking_news.py): drafts the worker wrote when a massive story broke. Read, tidy the
-// words if needed, then Publish (it shows in the app and the next Passage Plans) or Skip. Nothing reaches members
-// until it is published.
+// 📢 Breaking-news bulletins (breaking_news.py): drafts the worker wrote when a massive story broke, each with its
+// special video (special_video.py) made automatically. Watch it, tidy the words if needed (and ask for the video again),
+// then Publish (the bulletin shows in the app and the next Passage Plans, and the video goes to the social channels)
+// or Skip. Nothing reaches members or the channels until it is published.
+const VIDEO_WORDS = { making: "The video is being made (about 15 minutes).", ready: "", failed: "The video couldn't be made; publishing posts the bulletin on its own.",
+  remake: "A new video is being made with your words (it starts within 5 minutes)." };
+function specialUrl(id, kind) {
+  return supabase.storage.from("briefings").getPublicUrl(`video/special-${id}_${kind}`).data.publicUrl;
+}
 function Bulletins({ when }) {
   const [rows, setRows] = useState(null);
   const [edit, setEdit] = useState({});
@@ -722,14 +728,22 @@ function Bulletins({ when }) {
     const { data: who } = await supabase.auth.getUser();
     const { error } = await supabase.from("bulletins").update({ status, decided_at: new Date().toISOString(), decided_by: who && who.user ? who.user.id : null,
       title: e.title ?? r.title, summary: e.summary ?? r.summary, readings: e.readings ?? r.readings }).eq("id", r.id);
-    setMsg({ ...msg, [r.id]: error ? "That could not be saved. Run the latest bulletins SQL, then try again." : status === "published" ? "Published." : "Skipped." });
+    setMsg({ ...msg, [r.id]: error ? "That could not be saved. Run the latest bulletins SQL, then try again." : status === "published"
+      ? (r.video_status === "ready" ? "Published. The video goes to the social channels within 5 minutes." : "Published.") : "Skipped." });
+    if (!error) load();
+  };
+  const remake = async (r) => {
+    const e = edit[r.id] || {};
+    const { error } = await supabase.from("bulletins").update({ video_status: "remake",
+      title: e.title ?? r.title, summary: e.summary ?? r.summary, readings: e.readings ?? r.readings }).eq("id", r.id);
+    setMsg({ ...msg, [r.id]: error ? "That could not be saved. Run sql/2026-12-28_bulletin_videos.sql, then try again." : "A new video will be made with these words." });
     if (!error) load();
   };
   const field = (r, k, rowsN) => <textarea rows={rowsN} value={(edit[r.id] || {})[k] ?? r[k] ?? ""} disabled={r.status !== "draft"}
     onChange={(ev) => setEdit({ ...edit, [r.id]: { ...(edit[r.id] || {}), [k]: ev.target.value } })} style={{ width: "100%" }} />;
   return (
     <>
-      <p className="m">The worker checks the news every hour. A draft appears here only for a massive, widely reported, new story (at most one a day and six a month). You get an email when one is waiting.</p>
+      <p className="m">The worker checks the news every hour. A draft appears here only for a massive, widely reported, new story (at most one a day and six a month), and its special video is made straight away. You get an email when it is ready to check.</p>
       {!rows.length && <p className="m">No bulletins yet.</p>}
       {rows.map((r) => (
         <section key={r.id} className="admsec">
@@ -738,9 +752,15 @@ function Bulletins({ when }) {
           <label>What happened{field(r, "summary", 4)}</label>
           <label>What MarketNavi's readings show{field(r, "readings", 2)}</label>
           <ul className="m">{(r.sources || []).map((x, i) => <li key={i}><a href={x.link} target="_blank" rel="noopener noreferrer">{x.title}</a> ({x.source})</li>)}</ul>
-          {r.status === "draft" && <div className="row" style={{ display: "flex", gap: 8 }}>
-            <button type="button" className="primary" onClick={() => decide(r, "published")}>Publish</button>
+          {r.video_status === "ready" ? <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "flex-start" }}>
+            <video controls playsInline preload="none" poster={`${specialUrl(r.id, "port.jpg")}?v=${r.video_at || ""}`} src={`${specialUrl(r.id, "port.mp4")}?v=${r.video_at || ""}`}
+              style={{ width: 240, maxWidth: "100%", borderRadius: 12, background: "#000" }} />
+            <p className="m">Special video, {Math.round(r.video_seconds || 0)} s. <a href={`${specialUrl(r.id, "land.mp4")}?v=${r.video_at || ""}`} target="_blank" rel="noopener noreferrer">Wide version</a></p>
+          </div> : r.video_status ? <p className="m">{VIDEO_WORDS[r.video_status] || ""}</p> : r.status === "draft" ? <p className="m">{VIDEO_WORDS.making}</p> : null}
+          {r.status === "draft" && <div className="row" style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            <button type="button" className="primary" onClick={() => decide(r, "published")}>{r.video_status === "ready" ? "Publish and post the video" : "Publish"}</button>
             <button type="button" className="ghost" onClick={() => decide(r, "skipped")}>Skip</button>
+            {["ready", "failed"].includes(r.video_status) && <button type="button" className="ghost" onClick={() => remake(r)}>Make the video again with my words</button>}
           </div>}
           {msg[r.id] && <p className="m" role="status">{msg[r.id]}</p>}
         </section>

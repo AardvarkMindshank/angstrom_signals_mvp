@@ -127,3 +127,19 @@ def test_market_dates_are_named_but_never_a_storm_warning():
     assert e["tier"] == 0 and "one-hour break" in e["why"]
     assert macro_calendar.storm_warning(datetime(2026, 12, 7, 2, tzinfo=timezone.utc)) is None
     assert any(x["name"].startswith("US stock markets closed (Christmas") for x in macro_calendar.events())
+
+
+def test_admins_get_a_notification_that_opens_bulletins():
+    import push_notify
+
+    class Db(_Db):
+        def table(self, name):
+            q = _Q(self, name)
+            if name == "profiles":
+                q.execute = lambda: type("R", (), {"data": [{"user_id": "a1"}, {"user_id": "a2"}]})()
+            return q
+    db = Db()
+    assert bn.notify_admins(db, {"title": "Fed cuts rates"}, video=True) == 2
+    assert db.inserted[0]["alert_type"] == "bulletin" and "Fed cuts rates" in db.inserted[0]["message"]
+    p = push_notify.note_payload({"id": 9, "alert_type": "bulletin", "message": db.inserted[0]["message"]})
+    assert p["url"] == "/#admin/bulletins" and p["title"].endswith("Breaking-news special")

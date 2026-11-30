@@ -76,6 +76,26 @@ def captions(day: str, entry: dict, words: str) -> dict[str, str]:
     }
 
 
+def special_captions(info: dict) -> dict[str, str]:
+    """📢 A breaking-news special's captions (special_video.py): the bulletin's title and first sentence."""
+    title = str(info.get("title") or "Breaking news").strip().rstrip(".")
+    first = re.split(r"(?<=[.!?])\s+", str(info.get("summary") or "").strip())[0]
+    long = (f"📢 Breaking news: {title}\n{first}\n\n🎙️ The Captain and the Ship's Cat explain, with MarketNavi's "
+            f"readings.\n\n▶️ {SITE}\n{DISCLAIMER}")
+    return {
+        "telegram": long,
+        "facebook": long + "\n\n" + TAGS["base"] + " #breakingnews",
+        "instagram": long.replace(f"▶️ {SITE}", "▶️ Link in bio") + "\n\n" + TAGS["base"] + " #breakingnews",
+        "threads": f"📢 Breaking news: {title}. {first} {SITE}"[:480],
+        "x": f"📢 Breaking news: {title}\n{first}"[:240] + f"\n\n{SITE}",
+        "youtube_title": f"Breaking news: {title}"[:95],
+        "youtube": long + "\n\n" + TAGS["base"] + " #breakingnews",
+        "tiktok": f"📢 Breaking news: {title}. {DISCLAIMER}\n{TAGS['tiktok']} #breakingnews",
+        "_heading": f"Breaking-news special: {title}",
+        "_subject": f"Breaking-news special: posting pack",
+    }
+
+
 # ------------------------------------------------------------------------------------------------ platforms
 
 def post_telegram(day: str, caps: dict, links: dict) -> str:
@@ -117,9 +137,10 @@ def post_email(day: str, caps: dict, links: dict) -> str:
         return "skipped (no address)"
     import beta_worker
     from email_brand import render_email
-    when = datetime.fromisoformat(day).strftime("%A %d %B")
+    special = day.startswith("special-")
+    when = "" if special else datetime.fromisoformat(day).strftime("%A %d %B")
     page, plain = render_email(
-        f"Today's video is ready: {when}",
+        caps["_heading"] if special else f"Today's video is ready: {when}",
         ["Open the pack to post it by hand (TikTok, Facebook, Instagram, Threads): it saves the tall or wide video straight to "
          "your phone's Photos, or shares it to the app, and has each app's caption ready to copy. The TikTok caption:",
          caps["tiktok"]],
@@ -127,7 +148,8 @@ def post_email(day: str, caps: dict, links: dict) -> str:
         footnote=f"Direct downloads: tall {download_link(links['tall'], f'MarketNavi-{day}-tall.mp4')} · "
                  f"wide {download_link(links['wide'], f'MarketNavi-{day}-wide.mp4')}",
         preheader="The daily video, both sizes, with the TikTok, Facebook, Instagram and Threads captions.")
-    return "sent" if beta_worker._send_resend(to, f"Daily video {when}: posting pack", page, plain) else "failed"
+    subject = caps["_subject"] if special else f"Daily video {when}: posting pack"
+    return "sent" if beta_worker._send_resend(to, subject, page, plain) else "failed"
 
 
 def _youtube_token() -> str:
@@ -277,12 +299,18 @@ def main() -> int:
         return 0
     day = a[a.index("--day") + 1] if "--day" in a else None
     only = set(a[a.index("--only") + 1].split(",")) if "--only" in a else set(PLATFORMS)
+    if "--special" in a:                     # 📢 a published bulletin's special video (special_video.py)
+        day = f"special-{int(a[a.index('--special') + 1])}"
     if "--claim" in a:
         if not day or not claim(day):
             print(f"{day or 'No day'}: already posted (or no day given); nothing sent.")
             return 0
-    day, entry, words = latest(day)
-    caps, links = captions(day, entry, words), urls(day, entry.get("made_at"))
+    if day and day.startswith("special-"):
+        entry = _get(f"video/{day}.json").json()
+        caps, links = special_captions(entry), urls(day, entry.get("made_at"))
+    else:
+        day, entry, words = latest(day)
+        caps, links = captions(day, entry, words), urls(day, entry.get("made_at"))
     for name, post in PLATFORMS.items():
         if name not in only:
             continue

@@ -34,7 +34,9 @@ TITLES = {                    # the notification's title by kind; anything else:
     "test": "📱 MarketNavi",
     "autowatch": "⭐ Watchlist",
     "price_health": "⚠️ Price health",
+    "bulletin": "📢 Breaking-news special",
 }
+OPENS = {"bulletin": "/#admin/bulletins", "price_health": "/#admin/system"}     # admin notes open their Admin page
 
 
 def _setting(name: str) -> str:
@@ -83,7 +85,7 @@ def note_payload(note: dict) -> dict:
         body = body[:217].rstrip() + "…"
     note_id = note.get("id")
     # Tapping it opens the app where the notification's card in the Alert Feed would go (app.py _take_push_open).
-    return {"title": title, "body": body, "url": f"/?note={note_id}" if note_id else "/",
+    return {"title": title, "body": body, "url": OPENS.get(kind) or (f"/?note={note_id}" if note_id else "/"),
             "tag": f"note-{note_id}" if note_id else ""}
 
 

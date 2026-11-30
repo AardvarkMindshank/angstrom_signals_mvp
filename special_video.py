@@ -52,26 +52,29 @@ CREW = {
     "cap": {"name": "The Captain", "voice": "bm_george", "speed": 1.1, "gain": 1.0,
             "is": "the ship's captain: warm, steady and clear, proud of his ship and his crew, explains things simply "
                   "with the odd sailing word, and is endlessly (fondly) exasperated by the cat"},
-    "cat": {"name": "The Ship's Cat", "voice": "af_nicole", "speed": 1.25, "gain": 1.05,     # 5% louder (Angus, 30 Nov)
+    "cat": {"name": "The Ship's Cat", "voice": "af_nicole", "speed": 1.25, "gain": 1.10,     # 10% louder (Angus, 30 Nov)
             "is": "the ship's cat (she): dry, deadpan and sceptical, a little vain, quietly convinced she really runs "
                   "the ship; obsessed with naps, biscuits and sunny spots on deck; loves teasing the captain"},
 }
 PAIRS = {"bridge": ("cap", "cat")}
 
 SCRIPT = """You write the middle of a short breaking-news video for MarketNavi, an app that reads crypto and US stock
-markets. Two characters present it as a fun double act with plenty of banter: {narrator_is} tells the story;
-{other_is} keeps chipping in. They tease each other, interrupt, react with mock alarm or deadpan asides, and the
-narrator answers back, like two old friends on a lively morning show. Make it genuinely funny and warm.
-Write {n_lines} short spoken lines in all (about 140 to 190 words): the narrator has the news; the other has four or
-five short lines (quips, questions, teasing) between them, never the first line. Keep every line short and punchy.
-- Line 1 (the narrator): the headline news in plain words.
-- Then: who reported it and when; then the move in prices, if given; then what MarketNavi's readings show now, if given.
+markets. Two characters present it as a double act: {narrator_is} tells the story; {other_is} interjects.
+- The narrator tells the news in a few solid passages of two or three sentences each (not one-liners).
+- The other interjects at most {max_jokes} times, between passages, never first. Each interjection is ONE sharp line:
+  dry wit, understatement, a clever twist or a quick comeback, the kind a sharp comedy writer would keep. No forced
+  puns, no cute or silly lines, no sailing cliches ("smooth sailing", "steady as she goes"), and never a joke that
+  just repeats a number. The narrator may answer back once, briefly.
+- In all about 130 to 180 words.
+- Cover: the news in plain words; who reported it and when; the move in prices, if given; what MarketNavi's readings
+  show now, if given.
 - Use only the facts given. Every number must be one of the numbers given (rounding is fine). No other numbers.
 - Describe; never say or hint what anyone should buy, sell or do, and never predict prices.
-- Plain, everyday words. The jokes are about the two of them and life on the ship, never about people hurt by the news.
+- The jokes are about the two of them and life on the ship, never about people hurt by the news.
   Say "Market Navi" for MarketNavi.
-- Each line also names the picture shown while it is spoken: "headline", "sources", "chart" or "readings"{no_chart}{no_readings}.
+- Each line names the picture shown while it is spoken: "headline", "sources", "chart" or "readings"{no_chart}{no_readings}.
 Reply with JSON only: {{"lines": [{{"who": "{narrator}"|"{other}", "text": "...", "scene": "headline"|"sources"|"chart"|"readings"}}]}}"""
+MAX_JOKES = 4                    # the other's interjections, at most (Angus, 30 Nov 2026: fewer, sharper)
 
 
 def _run(args, **kw):
@@ -234,13 +237,15 @@ def check_lines(lines, f: dict, narrator: str, other: str) -> str | None:
     """Why the AI's lines can't be used, or None."""
     import breaking_news
     import daily_video
-    if not isinstance(lines, list) or not 5 <= len(lines) <= 15:
+    if not isinstance(lines, list) or not 4 <= len(lines) <= 14:
         return "wrong number of lines"
     if any(not isinstance(x, dict) or x.get("who") not in (narrator, other) or not str(x.get("text") or "").strip()
            for x in lines):
         return "a line without a speaker or words"
     if lines[0]["who"] != narrator:
         return "the narrator doesn't start"
+    if sum(1 for x in lines if x["who"] == other) > MAX_JOKES:
+        return f"more than {MAX_JOKES} interjections"
     words = sum(len(str(x["text"]).split()) for x in lines)
     if not 70 <= words <= 240:
         return f"{words} words"
@@ -264,7 +269,7 @@ def write_lines(f: dict, narrator: str, other: str, chat=None) -> tuple[list[dic
     why = "no AI available"
     if chat is not None:
         system = SCRIPT.format(narrator_is=f'"{narrator}" ({CREW[narrator]["is"]})',
-                               other_is=f'"{other}" ({CREW[other]["is"]})', n_lines="10 to 13",
+                               other_is=f'"{other}" ({CREW[other]["is"]})', max_jokes=MAX_JOKES,
                                narrator=narrator, other=other,
                                no_chart="" if f["charts"] else ' (no "chart": there is no price chart)',
                                no_readings="" if (f["moods"] or f["readings"]) else ' (no "readings": none are given)')
@@ -309,6 +314,24 @@ def pick_clips(pair: str, library: Path, key: str) -> tuple[str, str]:
     return rng.choice(opens), rng.choice(ends)
 
 
+def pieces(lines: list[dict]) -> list[dict]:
+    """Each passage spoken a sentence or two at a time, so the words on screen stay short; "cont" marks a piece that
+    carries on the same speaker's passage (a shorter pause before it)."""
+    out = []
+    for x in lines:
+        parts, cur = [], ""
+        for sent in re.split(r"(?<=[.!?])\s+", x["text"].strip()):
+            if cur and len(cur) + len(sent) > 120:
+                parts.append(cur)
+                cur = sent
+            else:
+                cur = f"{cur} {sent}".strip()
+        if cur:
+            parts.append(cur)
+        out += [{**x, "text": p, "cont": k > 0} for k, p in enumerate(parts)]
+    return out
+
+
 def on_screen(text: str) -> str:
     """The words as shown: numbers the AI spelt out for the voice back in digits ("minus 16", "4.7 percent")."""
     import daily_video
@@ -333,6 +356,8 @@ def timeline(f: dict, lines: list[dict], voices: list[Path], pair: str, library:
     for x, v in zip(lines, voices):
         if last_scene and x["scene"] != last_scene:
             t += SCENE_GAP
+        if x.get("cont"):
+            t -= LINE_GAP - 0.15                  # the same passage carries on
         d = daily_video.speech_seconds(v)
         spoken.append({"who": x["who"], "text": on_screen(x["text"]), "start": round(t, 3), "end": round(t + d, 3),
                        "audio": str(v)})
@@ -430,6 +455,7 @@ def build(bulletin: dict, library: Path, music: Path, out_dir: Path, models: Pat
     lines, source = write_lines(f, narrator, other, chat)
     fix_scenes(lines, f)
     print(f"Script: {len(lines)} lines, {sum(len(x['text'].split()) for x in lines)} words ({source})")
+    lines = pieces(lines)
     voices = []
     for i, x in enumerate(lines):
         p = work / f"line_{i:02d}.wav"
@@ -473,11 +499,91 @@ def sample_bulletin(db, chat=None, hours: int = 24) -> dict | None:
     return None
 
 
+# ------------------------------------------------------------------------------------- automatic: make, check, post
+
+VIDEO_FOLDER = "video"
+MAKE_WITHIN_HOURS = 12           # a draft older than this gets no video
+
+
+def key(bulletin_id) -> str:
+    """The special's name in storage, next to the daily videos: video/special-<id>_land.mp4 and so on."""
+    return f"special-{int(bulletin_id)}"
+
+
+def due(db, now: datetime | None = None) -> int:
+    """A draft bulletin that needs its video made (new, or its words edited and a new one asked for), or 0."""
+    from datetime import timedelta
+    now = now or datetime.now(timezone.utc)
+    try:
+        rows = db.table("bulletins").select("id,created_at,video_status,status").eq("status", "draft").gte(
+            "created_at", (now - timedelta(hours=MAKE_WITHIN_HOURS)).isoformat()).order("created_at", desc=True).limit(5).execute().data or []
+    except Exception:
+        return 0
+    for r in rows:
+        if r.get("video_status") in (None, "", "remake"):
+            return int(r["id"])
+    return 0
+
+
+def post_due(db, now: datetime | None = None, posted=None) -> int:
+    """A bulletin published in the last day whose video is ready and not posted yet, or 0."""
+    from datetime import timedelta
+    import social_post
+    now = now or datetime.now(timezone.utc)
+    posted = posted or (lambda name: social_post._get(f"{VIDEO_FOLDER}/{name}.posted").status_code == 200)
+    try:
+        rows = db.table("bulletins").select("id,video_status,decided_at").eq("status", "published").eq(
+            "video_status", "ready").gte("decided_at", (now - timedelta(hours=24)).isoformat()).limit(5).execute().data or []
+    except Exception:
+        return 0
+    for r in rows:
+        if not posted(key(r["id"])):
+            return int(r["id"])
+    return 0
+
+
+def _set(db, bulletin_id: int, **cols) -> None:
+    try:
+        db.table("bulletins").update(cols).eq("id", bulletin_id).execute()
+    except Exception as exc:
+        print(f"Bulletin not updated ({type(exc).__name__})")
+
+
+def publish_files(db, bulletin: dict, made: dict, out_dir: Path) -> dict:
+    """The phone-sized copies, their posters and the details uploaded next to the daily videos; their addresses."""
+    import briefing
+    import daily_video
+    import run_briefings
+    name, links = key(bulletin["id"]), {}
+    for layout, path in made["files"].items():
+        small = daily_video.compress(Path(path), out_dir / f"{name}_{layout}.mp4", layout)
+        run_briefings._upload(db, f"{VIDEO_FOLDER}/{name}_{layout}.mp4", small.read_bytes(), "video/mp4")
+        run_briefings._upload(db, f"{VIDEO_FOLDER}/{name}_{layout}.jpg", small.with_suffix(".jpg").read_bytes(), "image/jpeg")
+        links[layout] = briefing.public_url(_base_url(), f"{VIDEO_FOLDER}/{name}_{layout}.mp4")
+        print(f"Published {layout}: {small.stat().st_size / 1e6:.1f} MB")
+    info = {"id": bulletin["id"], "title": bulletin["title"], "summary": bulletin.get("summary") or "",
+            "market": bulletin.get("market") or "both", "made_at": datetime.now(timezone.utc).isoformat(),
+            "seconds": made["seconds"], "narrator": made.get("narrator")}
+    run_briefings._upload(db, f"{VIDEO_FOLDER}/{name}.json", json.dumps(info).encode(), "application/json")
+    return links
+
+
+def _base_url() -> str:
+    import os
+    return (os.getenv("SUPABASE_URL") or "").strip()
+
+
 def main() -> int:
     a = sys.argv
     get = lambda flag, default=None: a[a.index(flag) + 1] if flag in a else default     # noqa: E731
     import run_briefings
     db, _url = run_briefings._client()
+    if "--due" in a:
+        print(due(db))
+        return 0
+    if "--post-due" in a:
+        print(post_due(db))
+        return 0
     if "--sample" in a:
         bulletin = sample_bulletin(db, hours=int(get("--sample-hours", "24")))
     else:
@@ -493,9 +599,30 @@ def main() -> int:
         except Exception:
             done = 0
         narrator = PAIRS["bridge"][done % 2]
-    made = build(bulletin, Path(get("--library", "lib")), Path(get("--music", "music/breaking_news.mp3")),
-                 Path(get("--out", "out/special")), Path(get("--models", "out/video/voice_model")), db, narrator)
-    print(f"Done: {made['seconds']:.1f} s, script from {made['source']}")
+    publish = "--publish" in a and bulletin.get("id")
+    if publish:
+        _set(db, bulletin["id"], video_status="making")
+    out = Path(get("--out", "out/special"))
+    try:
+        made = build(bulletin, Path(get("--library", "lib")), Path(get("--music", "music/breaking_news.mp3")),
+                     out, Path(get("--models", "out/video/voice_model")), db, narrator)
+        made["narrator"] = narrator
+        print(f"Done: {made['seconds']:.1f} s, script from {made['source']}")
+        if publish:
+            links = publish_files(db, bulletin, made, out)
+            _set(db, bulletin["id"], video_status="ready", video_at=datetime.now(timezone.utc).isoformat(),
+                 video_seconds=round(made["seconds"], 1))
+            import breaking_news
+            print(f"App notifications: {breaking_news.notify_admins(db, bulletin, video=True)}")
+            print(f"Email: {breaking_news.tell_admin(bulletin, video=links)}")
+    except Exception as exc:
+        if publish:
+            _set(db, bulletin["id"], video_status="failed")
+            import breaking_news
+            print(f"App notifications: {breaking_news.notify_admins(db, bulletin, video=False)}")
+            print(f"Email: {breaking_news.tell_admin(bulletin, video=None, failed=True)}")
+        print(f"Special failed ({type(exc).__name__}: {str(exc)[:200]})")
+        return 1
     return 0
 
 

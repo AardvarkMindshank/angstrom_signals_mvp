@@ -185,7 +185,7 @@ def run(db, minute: int | None = None, now: datetime | None = None, chat=None, f
     if row is None:
         return "draft not usable"
     db.table("bulletins").insert(row).execute()
-    tell_admin(row)
+    # No email yet: the worker now makes the draft's video (special_video.py), and the email goes when it is ready.
     return "1 draft written"
 
 
@@ -234,8 +234,29 @@ def draft(db, story: dict, importance: float, market: str, move: dict, chat) -> 
             "importance": importance, "move": moved, "status": "draft"}
 
 
-def tell_admin(row: dict) -> str:
-    """The email that a draft is waiting (to the address the posting pack goes to)."""
+def notify_admins(db, row: dict, video: bool) -> int:
+    """📱 A notification in the app (and on their phones, if push is on) for every admin: tapping it opens Admin →
+    Bulletins, where the video plays and Publish or Skip are (Angus, 30 Nov 2026). Returns how many were written."""
+    try:
+        ids = [r["user_id"] for r in (db.table("profiles").select("user_id").eq("role", "admin").execute().data or [])]
+    except Exception:
+        return 0
+    msg = (f"Ready to check: {row['title']}. Watch the special, then publish or skip it." if video
+           else f"Waiting: {row['title']}. The video couldn't be made; you can publish the bulletin on its own.")
+    n = 0
+    for uid in ids:
+        try:
+            db.table("user_notifications").insert({"user_id": uid, "alert_type": "bulletin", "asset_name": "",
+                                                   "message": msg}).execute()
+            n += 1
+        except Exception:
+            pass
+    return n
+
+
+def tell_admin(row: dict, video: dict | None = None, failed: bool = False) -> str:
+    """The email that a draft is waiting, with its special video to check (to the address the posting pack goes to).
+    Publishing it in Admin → Bulletins puts it in the app and posts the video to the social channels."""
     import os
 
     to = (os.getenv("BULLETIN_TO") or os.getenv("SOCIAL_PACK_TO") or "").strip()
@@ -244,13 +265,23 @@ def tell_admin(row: dict) -> str:
     import beta_worker
     from email_brand import render_email
 
+    lines = [row["title"], row["summary"], f"Rated {float(row.get('importance') or 0):g} of 10, from "
+             f"{len(row.get('sources') or [])} outlets." + (f" {row['move']}." if row.get("move") else "")]
+    if video:
+        lines.append("Its special video is ready to check: watch it below, then Publish (the bulletin goes into the "
+                     "app and the video to the social channels) or Skip. If you tidy the words, you can ask for the "
+                     "video to be made again.")
+    elif failed:
+        lines.append("Its special video could not be made this time; you can still publish the bulletin on its own.")
+    foot = "Nothing reaches members or the social channels until you publish it."
+    if video:
+        foot = f"Watch: tall {video.get('port', '')} · wide {video.get('land', '')}. " + foot
     page, plain = render_email(
-        "A breaking-news bulletin is waiting", [row["title"], row["summary"],
-                                                 f"Rated {row['importance']:g} of 10, from {len(row['sources'])} outlets."
-                                                 + (f" {row['move']}." if row.get("move") else "")],
-        button=("Publish or skip it", "https://app.marketnavi.ai/#admin/bulletins"), tone="info",
-        footnote="Nothing reaches members until you publish it.", preheader=row["title"])
-    return "sent" if beta_worker._send_resend(to, f"Bulletin waiting: {row['title']}", page, plain) else "failed"
+        "A breaking-news special is waiting" if video else "A breaking-news bulletin is waiting", lines,
+        button=("Check it and publish or skip", "https://app.marketnavi.ai/#admin/bulletins"), tone="info",
+        footnote=foot, preheader=row["title"])
+    subject = ("Special ready to check: " if video else "Bulletin waiting: ") + row["title"]
+    return "sent" if beta_worker._send_resend(to, subject, page, plain) else "failed"
 
 
 def latest_published(db, hours: int = 24, now: datetime | None = None) -> dict | None:

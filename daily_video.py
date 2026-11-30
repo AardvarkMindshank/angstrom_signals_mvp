@@ -47,7 +47,7 @@ PRESENTERS = {
     "nav": {"title": "The Navigator", "voice": "af_sarah", "speed": 1.08},
     "deck": {"title": "The Deckhand", "voice": "bm_lewis", "speed": 1.08},
 }
-PRESENTERS["cat"] = {"title": "The Ship's Cat", "voice": "af_nicole", "speed": 1.25, "gain": 1.05}   # 5% louder (Angus, 30 Nov)
+PRESENTERS["cat"] = {"title": "The Ship's Cat", "voice": "af_nicole", "speed": 1.25, "gain": 1.10}   # 10% louder (Angus, 30 Nov)
 # The new crew (23 Nov 2026): the Cook (Italian, a little lower; his galley sways with the ship), the Admiral (rare, and
 # more likely on CPI and jobs-report days) and the Rat (raised voice, flickering candle; only on days the cat isn't on).
 PRESENTERS["cook"] = {"title": "The Ship's Cook", "voice": "im_nicola", "speed": 1.05, "pitch": -3, "effect": "sway"}
@@ -941,7 +941,7 @@ def render_layout(layout: str, spec: dict, segs: list[dict], library: Path, musi
         last = f"[v{i}]"
     voices = []
     for i, s in enumerate(caps):
-        gain = PRESENTERS.get(Path(s["clip"]).name.split("_")[0], {}).get("gain", 1.0)     # the Cat's clips: 5% louder
+        gain = PRESENTERS.get(Path(s["clip"]).name.split("_")[0], {}).get("gain", 1.0)     # the Cat's clips: 10% louder
         f.append(f"[{2 + i}:a]aresample=48000,aformat=channel_layouts=stereo,volume={gain},"
                  f"adelay={int(s['start'] * 1000)}:all=1[ac{i}]")
         voices.append(f"[ac{i}]")

@@ -67,3 +67,64 @@ def test_a_stocks_story_leaves_out_bitcoins_move():
 
 def test_names_on_screen_are_written_normally():
     assert sv.on_screen("Market Navi says the S and P 500 rose") == "MarketNavi says the S&P 500 rose"
+
+
+class _Q:
+    def __init__(self, rows):
+        self.rows, self.f = rows, []
+
+    def select(self, *_a):
+        return self
+
+    def eq(self, c, v):
+        self.f.append(lambda r: r.get(c) == v)
+        return self
+
+    def gte(self, c, v):
+        self.f.append(lambda r: str(r.get(c)) >= str(v))
+        return self
+
+    def order(self, *_a, **_k):
+        return self
+
+    def limit(self, *_a):
+        return self
+
+    def execute(self):
+        return type("R", (), {"data": [r for r in self.rows if all(f(r) for f in self.f)]})()
+
+
+class _Db:
+    def __init__(self, rows):
+        self.rows = rows
+
+    def table(self, _n):
+        return _Q(self.rows)
+
+
+NOW = datetime(2026, 11, 30, 12, tzinfo=timezone.utc)
+
+
+def test_a_new_or_edited_draft_gets_its_video_once():
+    rows = [{"id": 3, "status": "draft", "created_at": "2026-11-30T10:00:00+00:00", "video_status": "making"},
+            {"id": 2, "status": "draft", "created_at": "2026-11-30T09:00:00+00:00", "video_status": None},
+            {"id": 1, "status": "draft", "created_at": "2026-11-29T09:00:00+00:00", "video_status": None}]   # too old
+    assert sv.due(_Db(rows), NOW) == 2
+    rows[1]["video_status"] = "ready"
+    assert sv.due(_Db(rows), NOW) == 0
+    rows[1]["video_status"] = "remake"
+    assert sv.due(_Db(rows), NOW) == 2
+
+
+def test_a_published_special_is_posted_once():
+    rows = [{"id": 5, "status": "published", "video_status": "ready", "decided_at": "2026-11-30T11:00:00+00:00"},
+            {"id": 4, "status": "published", "video_status": "failed", "decided_at": "2026-11-30T11:00:00+00:00"}]
+    assert sv.post_due(_Db(rows), NOW, posted=lambda name: False) == 5
+    assert sv.post_due(_Db(rows), NOW, posted=lambda name: name == "special-5") == 0
+
+
+def test_special_captions():
+    import social_post
+    c = social_post.special_captions({"title": "Fed cuts rates.", "summary": "The Fed cut rates by a point. More later."})
+    assert c["youtube_title"] == "Breaking news: Fed cuts rates" and "The Fed cut rates by a point." in c["telegram"]
+    assert "More later" not in c["x"] and len(c["x"]) < 280

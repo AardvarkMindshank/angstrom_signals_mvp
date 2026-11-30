@@ -14,6 +14,9 @@ on:
         description: "Mark the day posted first, and skip it if it already was (the daily 08:00 run)"
         type: boolean
         default: false
+      special:
+        description: "Instead of a day: a published breaking-news bulletin's number, to post its special video"
+        default: ""
 jobs:
   post:
     runs-on: ubuntu-latest
@@ -38,4 +41,8 @@ jobs:
         with: { python-version: "3.12", cache: pip }
       - run: pip install -q -r requirements.txt
       - name: Post
-        run: python social_post.py ${{ inputs.day && format('--day {0}', inputs.day) || '' }} ${{ inputs.only && format('--only {0}', inputs.only) || '' }} ${{ inputs.claim && '--claim' || '' }}
+        env:
+          SPECIAL: ${{ inputs.special }}
+        run: |
+          case "$SPECIAL" in ''|*[!0-9]*) [ -z "$SPECIAL" ] || { echo "Not a number"; exit 1; } ;; esac
+          python social_post.py ${{ inputs.day && format('--day {0}', inputs.day) || '' }} ${{ inputs.only && format('--only {0}', inputs.only) || '' }} ${{ inputs.claim && '--claim' || '' }} ${SPECIAL:+--special $SPECIAL}
