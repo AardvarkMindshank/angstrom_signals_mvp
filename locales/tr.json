@@ -3784,5 +3784,7 @@
   "News sentiment that day, -100 to +100": "O günkü haber duyarlılığı, -100 ile +100",
   "Bitcoin price": "Bitcoin fiyatı",
   "S&P 500 price": "S&P 500 fiyatı",
-  "Compare plans": "Planları karşılaştır"
+  "Compare plans": "Planları karşılaştır",
+  "Include my Journal: Your waypoints": "Günlüğümü ekle: Ara noktaların",
+  "Yesterday's closed trades, open positions near their plan's limits, and a reminder to set today's plan and check in. Money results appear only in the written plan, never in the spoken one.": "Dün kapanan işlemler, planının sınırlarına yakın açık pozisyonlar ve bugünün planını belirleyip giriş yapma hatırlatması. Para tutarları yalnızca yazılı planda görünür, sesli olanda asla."
 }

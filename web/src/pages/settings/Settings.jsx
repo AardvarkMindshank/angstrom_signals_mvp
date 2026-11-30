@@ -414,6 +414,9 @@ function Logbook({ s, set, account }) {
       <Section title={<><Icon n="compass" /> {T("Your Passage Plan")}</>} sub={pro ? T("Ready each day an hour before your morning time, which you set in Alerts & email.") : T("Written and spoken for your own watchlist and funnels each morning. Comes with Pro.")}>
         {pro && (
           <>
+            <Row title={T("Include my Journal: Your waypoints")} help={T("Yesterday's closed trades, open positions near their plan's limits, and a reminder to set today's plan and check in. Money results appear only in the written plan, never in the spoken one.")}>
+              <Switch label={T("Include my Journal: Your waypoints")} on={brief.journal !== false} onChange={(v) => set({ briefing: { ...brief, journal: v } })} />
+            </Row>
             <Row title={T("Email me when my Passage Plan is ready")} help={T("The daily summary email links it anyway.")}>
               <Switch label={T("Email me when my Passage Plan is ready")} on={!!brief.email} onChange={(v) => set({ briefing: { ...brief, email: v } })} />
             </Row>

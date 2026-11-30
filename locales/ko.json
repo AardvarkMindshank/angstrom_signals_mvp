@@ -3784,5 +3784,7 @@
   "News sentiment that day, -100 to +100": "그날의 뉴스 심리, -100~+100",
   "Bitcoin price": "Bitcoin 가격",
   "S&P 500 price": "S&P 500 가격",
-  "Compare plans": "요금제 비교"
+  "Compare plans": "요금제 비교",
+  "Include my Journal: Your waypoints": "내 일지 포함: 나의 경유지",
+  "Yesterday's closed trades, open positions near their plan's limits, and a reminder to set today's plan and check in. Money results appear only in the written plan, never in the spoken one.": "어제 청산한 거래, 계획의 한도에 가까운 보유 포지션, 그리고 오늘의 계획을 세우고 체크인하라는 알림. 금액은 글로 된 계획에만 나오고 음성에는 나오지 않습니다."
 }

@@ -3784,5 +3784,7 @@
   "News sentiment that day, -100 to +100": "ความเชื่อมั่นจากข่าวในวันนั้น -100 ถึง +100",
   "Bitcoin price": "ราคา Bitcoin",
   "S&P 500 price": "ราคา S&P 500",
-  "Compare plans": "เปรียบเทียบแพ็กเกจ"
+  "Compare plans": "เปรียบเทียบแพ็กเกจ",
+  "Include my Journal: Your waypoints": "รวมบันทึกของฉัน: จุดหมายระหว่างทางของคุณ",
+  "Yesterday's closed trades, open positions near their plan's limits, and a reminder to set today's plan and check in. Money results appear only in the written plan, never in the spoken one.": "เทรดที่ปิดเมื่อวาน สถานะที่เปิดอยู่ซึ่งใกล้ขีดจำกัดตามแผน และการเตือนให้ตั้งแผนวันนี้และเช็กอิน ผลเป็นจำนวนเงินจะแสดงเฉพาะในแผนแบบข้อความ ไม่มีในแบบเสียง"
 }

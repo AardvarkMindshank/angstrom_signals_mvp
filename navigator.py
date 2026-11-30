@@ -214,18 +214,60 @@ def recent_plans(supabase, user_id: str, limit: int = 14) -> list[dict]:
         return []
 
 
+WAYPOINTS_REQUEST = """**🧭 Your waypoints** - from my Journal facts only: yesterday's closed trades and how each ended
+against its plan; then my open positions that need a look, each with why (past or near its out-by day, near its
+take-profit or stop, or the readings now running against its purpose); then how many open positions have no purpose
+yet; on a Monday, my weekly review's headline in one line. Give each result as a percent with the money result in
+brackets right after it, for example "up 4.2% (+$84.10)", and put money nowhere else. Describe; never say what to do
+with a position. Leave out anything with no facts, and leave out this heading if every part is empty."""
+
+
+def journal_part(facts: dict | None) -> str:
+    """The member's Journal facts for the Passage Plan (journal_waypoints.gather), as a block the AI reads."""
+    if not facts:
+        return ""
+    return ("This person's Journal (their own trades and plans, for Your waypoints; copied trades left out):\n"
+            + json.dumps(facts, ensure_ascii=False, default=str))
+
+
+def passage_request(facts: dict | None) -> str:
+    """The plan's request: with Your waypoints after Your vessels when there are Journal facts."""
+    if not facts or not (facts.get("closed_yesterday") or facts.get("open_needing_a_look")
+                         or facts.get("open_without_a_purpose") or facts.get("weekly_review_headline")):
+        return PASSAGE_REQUEST
+    head, tail = PASSAGE_REQUEST.split("**🪨 Hazards**", 1)
+    return head + WAYPOINTS_REQUEST + "\n" + "**🪨 Hazards**" + tail.replace("Under 450 words", "Under 550 words")
+
+
 def write_plan(supabase, user_id: str, watchlist: dict | None, snap: dict | None, provider: str = "claude",
-               save: bool = True) -> tuple[str, str]:
+               save: bool = True, zone: str | None = None, journal: bool = True) -> tuple[str, str]:
     """(plan, model): today's plan written now (no Streamlit needed: the app and the briefing worker both use it),
-    and saved in the logbook unless save is False."""
+    and saved in the logbook unless save is False. With journal (the member's setting, on unless they turn it off),
+    the plan carries 🧭 Your waypoints from their Journal and ends with ✅ Today, the day's to-do."""
     import advisor
     import ai_providers
     import signal_groups_inspector as gi
 
+    facts = None
+    if journal:
+        try:
+            import journal_waypoints
+
+            facts = journal_waypoints.gather(supabase, user_id, zone or "UTC")
+        except Exception:
+            facts = None
     saved = gi.saved_configs(supabase)[0] or []
-    system = advisor.system_parts(saved, user_id, "tides", extra=portfolio_context(supabase, user_id, watchlist),
-                                  market=market_context(snap))
-    body = advisor.ask([], PASSAGE_REQUEST, system, max_tokens=4000, provider=provider)
+    extra = portfolio_context(supabase, user_id, watchlist)
+    if facts:
+        extra += "\n\n" + journal_part(facts)
+    system = advisor.system_parts(saved, user_id, "tides", extra=extra, market=market_context(snap))
+    body = advisor.ask([], passage_request(facts), system, max_tokens=4000, provider=provider)
+    if facts and complete(body):
+        import journal_waypoints
+
+        todo = journal_waypoints.todo_line(facts)
+        if todo:
+            body = body.rstrip() + "\n\n**✅ Today** - " + todo
     used = advisor.MODEL if provider == "claude" else f"{provider}:{ai_providers.model(provider)}"
     if save:
         save_plan(supabase, user_id, body, snap, used)

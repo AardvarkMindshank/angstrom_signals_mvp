@@ -3784,5 +3784,7 @@
   "News sentiment that day, -100 to +100": "Sentimiento de noticias ese día, -100 a +100",
   "Bitcoin price": "Precio de Bitcoin",
   "S&P 500 price": "Precio del S&P 500",
-  "Compare plans": "Comparar planes"
+  "Compare plans": "Comparar planes",
+  "Include my Journal: Your waypoints": "Incluir mi diario: Tus puntos de ruta",
+  "Yesterday's closed trades, open positions near their plan's limits, and a reminder to set today's plan and check in. Money results appear only in the written plan, never in the spoken one.": "Las operaciones cerradas ayer, las posiciones abiertas cerca de los límites de su plan y un recordatorio para fijar el plan de hoy y hacer el registro. Los importes solo aparecen en el plan escrito, nunca en el hablado."
 }

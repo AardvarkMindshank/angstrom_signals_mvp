@@ -3784,5 +3784,7 @@
   "News sentiment that day, -100 to +100": "当天的新闻情绪，-100 至 +100",
   "Bitcoin price": "Bitcoin 价格",
   "S&P 500 price": "标普500 价格",
-  "Compare plans": "比较方案"
+  "Compare plans": "比较方案",
+  "Include my Journal: Your waypoints": "包含我的日志：你的航点",
+  "Yesterday's closed trades, open positions near their plan's limits, and a reminder to set today's plan and check in. Money results appear only in the written plan, never in the spoken one.": "昨天平仓的交易、接近计划界限的持仓，以及设定今日计划和签到的提醒。金额只出现在文字版计划中，语音版中从不出现。"
 }

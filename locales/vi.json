@@ -3784,5 +3784,7 @@
   "News sentiment that day, -100 to +100": "Tâm lý tin tức ngày hôm đó, -100 đến +100",
   "Bitcoin price": "Giá Bitcoin",
   "S&P 500 price": "Giá S&P 500",
-  "Compare plans": "So sánh các gói"
+  "Compare plans": "So sánh các gói",
+  "Include my Journal: Your waypoints": "Bao gồm nhật ký của tôi: Các điểm mốc của bạn",
+  "Yesterday's closed trades, open positions near their plan's limits, and a reminder to set today's plan and check in. Money results appear only in the written plan, never in the spoken one.": "Các giao dịch đã đóng hôm qua, các vị thế đang mở gần giới hạn kế hoạch, và lời nhắc đặt kế hoạch hôm nay và ghi nhận cuối ngày. Số tiền chỉ xuất hiện trong bản viết, không bao giờ trong bản nói."
 }

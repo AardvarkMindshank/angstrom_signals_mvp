@@ -45,7 +45,7 @@ def defaults(zone: str = "UTC") -> dict:
     # On unless the member turns it off (21 Nov 2026): made ready each morning for Pro and Elite (the worker checks
     # the plan and that the member has used the app in the last week).
     return {"on": True, "hour": DEFAULT_HOUR, "zone": zone or "UTC", "minutes": 3, "sections": list(SECTIONS),
-            "assets": [], "voice": "bf_emma", "email": False, "token": ""}
+            "assets": [], "voice": "bf_emma", "email": False, "token": "", "journal": True}
 
 
 # One time and one time zone for the account (Angus, 24 Nov 2026): the daily summary's "Send at" and "Time zone" in
@@ -611,7 +611,21 @@ def write_general(supabase, facts: dict, edition: str, day: datetime, chat=None)
 # ---------------------------------------------------------------------------------------------- the spoken Passage Plan
 
 PLAN_HEADINGS = {"conditions": "First, the conditions.", "weather on the route": "The weather on the route.",
-                 "your vessels": "Your vessels.", "hazards": "Hazards.", "things to watch": "Things to watch."}
+                 "your vessels": "Your vessels.", "your waypoints": "Your waypoints.", "hazards": "Hazards.",
+                 "things to watch": "Things to watch.", "today": "And for today."}
+
+# The member's money results are never said aloud (the spoken plan plays from podcast apps and can be overheard): the
+# written plan gives them in brackets after a percent ("up 4.2% (+$84.10)"); in Your waypoints any amount goes too.
+# Prices elsewhere (an asset at $59,935) stay.
+_MONEY_BRACKET = re.compile(r"\s*\((?:[^()]*?[$€£¥฿][^()]*?)\)")
+_MONEY = re.compile(r"[+−-]?\s?[$€£¥฿]\s?\d[\d,]*(?:\.\d+)?(?:\s?[kKmM]\b)?")
+
+
+def no_money(text: str, all_amounts: bool = False) -> str:
+    text = _MONEY_BRACKET.sub("", text or "")
+    if all_amounts:
+        text = _MONEY.sub("", text)
+    return re.sub(r"\s+([.,;:!?])", r"\1", re.sub(r"\s{2,}", " ", text)).strip()
 
 
 def _say_numbers(text: str) -> str:
@@ -630,6 +644,7 @@ def spoken_plan(body: str, day: datetime) -> str:
     """The written Passage Plan as a script to read aloud: the same words, with a spoken opening and close, each
     heading said as a short line, and signs said as words."""
     out = [f"This is your MarketNavi Passage Plan for {day.strftime('%A %d %B')}."]
+    section = ""
     for raw in (body or "").splitlines():
         line = raw.strip()
         if not line:
@@ -637,10 +652,11 @@ def spoken_plan(body: str, day: datetime) -> str:
         m = re.match(r"^[#>*\s]*\**\s*[^\w*]*\s*([A-Za-z][A-Za-z ]+?)\s*\**\s*(?:[-–—:]\s*(.*))?$", line)
         heading = m and m.group(1).strip().lower() in PLAN_HEADINGS and (line.startswith(("*", "#")) or m.group(2))
         if heading:
-            out.append(PLAN_HEADINGS[m.group(1).strip().lower()])
+            section = m.group(1).strip().lower()
+            out.append(PLAN_HEADINGS[section])
             line = m.group(2) or ""
         line = re.sub(r"^[-*•]\s+", "", line)
-        line = clean(_say_numbers(line))
+        line = clean(_say_numbers(no_money(line, all_amounts=section == "your waypoints")))
         if line:
             out.append(line if line[-1] in ".!?:" else line + ".")
     out.append("That's your Passage Plan. It describes the app's readings and is not advice. Fair winds and following "

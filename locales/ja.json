@@ -3784,5 +3784,7 @@
   "News sentiment that day, -100 to +100": "その日のニュースセンチメント（-100〜+100）",
   "Bitcoin price": "Bitcoin価格",
   "S&P 500 price": "S&P 500価格",
-  "Compare plans": "プランを比較"
+  "Compare plans": "プランを比較",
+  "Include my Journal: Your waypoints": "ジャーナルを含める：あなたのウェイポイント",
+  "Yesterday's closed trades, open positions near their plan's limits, and a reminder to set today's plan and check in. Money results appear only in the written plan, never in the spoken one.": "昨日決済したトレード、プランの上限に近い保有ポジション、そして今日のプランを決めてチェックインするリマインダー。金額は文字のプランにだけ表示され、音声には含まれません。"
 }

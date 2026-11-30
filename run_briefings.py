@@ -231,7 +231,9 @@ def _plan_for(db, user_id: str, row: dict, now: datetime) -> tuple[dict, str]:
     if kept:
         return kept, str(kept.get("model") or "logbook")
     provider = ai_providers.pick("briefing", ai_providers.app_choice(db, "briefing"))
-    body, used = navigator.write_plan(db, user_id, _watchlist(row), tides.latest(db), provider)
+    b = briefing.settings_of(row.get("settings") if isinstance(row.get("settings"), dict) else {})
+    body, used = navigator.write_plan(db, user_id, _watchlist(row), tides.latest(db), provider,
+                                      zone=b["zone"], journal=b.get("journal") is not False)
     if not navigator.complete(body):
         raise RuntimeError("the Passage Plan came back cut short")
     return {"body": body, "created_at": datetime.now(timezone.utc).isoformat()}, used

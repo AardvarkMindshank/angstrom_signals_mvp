@@ -3784,5 +3784,7 @@
   "News sentiment that day, -100 to +100": "Sentimen berita hari itu, -100 hingga +100",
   "Bitcoin price": "Harga Bitcoin",
   "S&P 500 price": "Harga S&P 500",
-  "Compare plans": "Bandingkan paket"
+  "Compare plans": "Bandingkan paket",
+  "Include my Journal: Your waypoints": "Sertakan jurnal saya: Titik arahmu",
+  "Yesterday's closed trades, open positions near their plan's limits, and a reminder to set today's plan and check in. Money results appear only in the written plan, never in the spoken one.": "Trade yang ditutup kemarin, posisi terbuka yang dekat batas rencananya, dan pengingat untuk menetapkan rencana hari ini dan check-in. Hasil uang hanya muncul di rencana tertulis, tidak pernah di versi suara."
 }
