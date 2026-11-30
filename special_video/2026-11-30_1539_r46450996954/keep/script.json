@@ -1,0 +1,60 @@
+{
+ "title": "Bitcoin Posts Worst Month Since 2022",
+ "pair": "bridge",
+ "narrator": "cap",
+ "source": "ai",
+ "lines": [
+  {
+   "who": "cap",
+   "text": "Bitcoin just closed its worst month since 2022, shedding around 350 billion dollars in value.",
+   "scene": "headline",
+   "cont": false
+  },
+  {
+   "who": "cap",
+   "text": "The move leaves it down 0.9 percent in the last hour and 2.4 percent for the day.",
+   "scene": "headline",
+   "cont": true
+  },
+  {
+   "who": "cat",
+   "text": "Another month, another reason the biscuits taste flatter.",
+   "scene": "sources",
+   "cont": false
+  },
+  {
+   "who": "cap",
+   "text": "Yahoo Finance, PYMNTS.com and TradingView all carried the story at 13:41 UTC on 30 November 2026.",
+   "scene": "sources",
+   "cont": false
+  },
+  {
+   "who": "cap",
+   "text": "They note it is the weakest trading month since June 2022.",
+   "scene": "sources",
+   "cont": true
+  },
+  {
+   "who": "cat",
+   "text": "At least the deck gets quieter when the charts turn.",
+   "scene": "chart",
+   "cont": false
+  },
+  {
+   "who": "cap",
+   "text": "Market Navi readings now show crypto market news sentiment at minus 16, while stock market news sentiment sits at plus 19.",
+   "scene": "readings",
+   "cont": false
+  },
+  {
+   "who": "cat",
+   "text": "Wake me when the sunny spot returns.",
+   "scene": "readings",
+   "cont": false
+  }
+ ],
+ "opening": "open1",
+ "ending": "end2",
+ "seconds": 71.404,
+ "rejected": []
+}
