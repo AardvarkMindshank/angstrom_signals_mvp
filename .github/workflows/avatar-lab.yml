@@ -114,7 +114,7 @@ jobs:
         run: |
           case "$RUN" in avatar_lab/20*) ;; *) echo "Refused: $RUN"; exit 1 ;; esac
           git fetch -q origin reports
-          files=$(git ls-tree --name-only origin/reports "$RUN/" | grep -E 'lab\.tgz\.enc' | sort)
+          files=$(git ls-tree -r --name-only origin/reports "$RUN/" | grep -E 'lab\.tgz\.enc' | sort)
           [ -n "$files" ] || { echo "No encrypted output in $RUN"; exit 1; }
           for f in $files; do git show "origin/reports:$f"; done > lab.tgz.enc
           openssl enc -d -aes-256-cbc -pbkdf2 -in lab.tgz.enc -out lab.tgz -pass env:LAB_KEY
