@@ -24,6 +24,9 @@ PAIRS = {
     "galley": {"box": {"deck": (340, 0), "cook": (750, 20)}, "cut": {"deck": 420, "cook": 430}, "open_mouth": None},
 }
 GAIN = {"cat": 1.10}             # the Cat 10% louder (Angus, 30 Nov 2026)
+# How far the cut-out reaches past the character's outline: the Cook sways a lot in the silent clip, and a tight
+# cut-out let his silent self show beside the speaking one (30 Nov 2026).
+GROW = {"cook": 101}
 
 d = Path(sys.argv[1])
 pair = sys.argv[2] if len(sys.argv) > 2 else "bridge"
@@ -38,7 +41,7 @@ def seg(who):
 
 for who in P["box"]:
     m = Image.open(seg(who)).convert("L").resize((480, 640))
-    m = m.point(lambda v: 255 if v > 60 else 0).filter(ImageFilter.MaxFilter(31)).filter(ImageFilter.GaussianBlur(9))
+    m = m.point(lambda v: 255 if v > 60 else 0).filter(ImageFilter.MaxFilter(GROW.get(who, 31))).filter(ImageFilter.GaussianBlur(9))
     cut = Image.new("L", (480, 640), 0)
     ImageDraw.Draw(cut).rectangle((0, 0, 480, P["cut"][who]), fill=255)
     m = ImageChops.multiply(m, cut.filter(ImageFilter.GaussianBlur(18)))
