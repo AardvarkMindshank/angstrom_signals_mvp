@@ -39,12 +39,37 @@ they are never added together.
 watchlists, alerts and emails, the AI you prefer, and who can message you. Hover an icon or a reading for what
 it means.""")]
 
+# 📓 Written for the new app (30 Nov 2026): the Journal topic, and blocks added after the classic texts of a topic.
+JOURNAL = [
+    mark("**The Journal holds your trading day**, from the morning to the evening, in four tabs:\n"
+         "- **Overview**: how your weeks and months are going: check-ins, course kept, trades with a purpose, trades closed within their plan, a calendar of your days, and your mood beside your trading.\n"
+         "- **Daily log**: one day at a time. Watch the daily video or listen to the Morning Outlook and your Passage Plan, **chart today's course** (a few points to keep to), see the market that day and your trades, then **check in** in the evening: your mood, a few tags and a line about the day, typed or said. The week strip at the top shows each day, with This week beside it.\n"
+         "- **Trade log**: your own trades from the platforms you connect, with performance, edge, risk and exits, behaviour, open positions and every trade.\n"
+         "- **Review**: what stood out in a week or a month."),
+    mark("**A trade's purpose and plan.** For each new position, say what it is for (trend, dip, swing, long hold, hedge or punt) and, if you like, a take-profit, a stop, how long you mean to hold it (out by) and how sure you are. The Trade log then shows each trade against its plan: closed within its time, or ran past it (held more than a quarter longer than planned). Copied trades are left out of the Journal, as they follow someone else's decisions."),
+    mark("**Reviews** are written for you at the end of each week (Monday morning) and each month (on the 1st), and you can ask for any week or month. Each shows only what your own numbers hold: trades that ran past their plan, the days you kept your course, how sure you were against how trades went, and tired days. It describes; it never tells you what to do."),
+    mark("**Your waypoints in the Passage Plan.** Each morning's Passage Plan includes **Your waypoints** from your Journal: yesterday's closed trades and how each ended against its plan; open positions past or near their out-by day, within a normal day's move of their take-profit or stop, or whose purpose the readings now run against; and positions with no purpose yet. It ends with a reminder to chart today's course and check in. Money results appear only in the written plan, never in the spoken one. Switch it off in Settings → Logbook & podcasts."),
+]
+EXTRA = {
+    "signals": [mark("**Watchlists** (the page in the top menu) shows your watchlist, or a dynamic funnel's assets, for crypto or equities, and remembers which you chose last. Sentiment, Trend, Stretch and Flow show as colour-coded pills: click the sentiment pill for the asset's News, or a reading for its breakdown.")],
+    "chart": [mark("**In the new app** the chart has three styles, picked above it: **Simple**, **Technical** (moving averages, Bollinger bands, RSI, MACD, Sonar and News sentiment) and **Pro** (every indicator, Sonar and its markers, chart shapes and the drawing tools). In Pro, drag the bar under the chart to make the whole chart taller or shorter, and drag the lines between the lower panels to share the space between them.")],
+    "sentiment": [mark("**Over time and at a glance**\n"
+                       "- Sentiment, and the Trend, Stretch and Flow readings, show as **colour-coded pills**: deep red through amber to deep green, stronger the further from 0.\n"
+                       "- **Sentiment over time** on an asset's News tab and on Market sentiment: one point a day (the day's last score), with the price faintly behind; hollow dots mark days with thin news. Choose 1M, 3M or All, and point at a day for its score, articles and price.\n"
+                       "- A small **7-day line** beside the sentiment pill on the Quick Snapshot's market cards and in the Watchlists tables shows whether the mood is improving or worsening.\n"
+                       "- The Technical and Pro charts can add a **News sentiment** panel with the asset's sentiment and its market's.\n"
+                       "- The Journal's Daily log shows each asset's sentiment on that day.\n"
+                       "Scores have been kept since 3 November 2026, so the history grows each day.")],
+    "social": [mark("**Your social score** grows by 10 points for every thumbs up someone else gives your comments, replies and posts (your own don't count). Taking a thumbs up back takes the 10 points away again.")],
+}
+
 TABS = [  # (key, the classic tab's variable, title, icon)
     ("start", "tab_start", mark("🚀 Start here"), "rocket"),         # the classic tab names (the page drops the emoji)
-    ("signals", "tab_scores", mark("📈 Signals"), "trending-up"),
+    ("signals", "tab_scores", mark("📈 Watchlists"), "trending-up"),
     ("chart", "tab_chart", mark("📊 Chart & tools"), "chart-column"),
     ("sentiment", "tab_sentiment", mark("📰 Sentiment"), "newspaper"),
     ("tides", "tab_tides", "🌊 Tides", "waves-horizontal"),
+    ("journal", None, mark("📓 Journal"), "book-open"),
     ("lattice", "tab_lattice", mark("⛵ Canvas & Radar"), "sailboat"),
     ("funnels", "tab_funnels", mark("🔻 Funnels"), "funnel"),
     ("alerts", "tab_alerts", mark("🔔 Alerts"), "bell"),
@@ -132,6 +157,8 @@ def topics(code: str, blocks: dict) -> list:
         for key, var, title, icon in TABS:
             if key == "start":
                 texts = [t(x) for x in START]
+            elif key == "journal":
+                texts = [t(x) for x in JOURNAL]
             else:
                 texts = []
                 for text, kw in blocks.get(var, []):
@@ -152,7 +179,8 @@ def topics(code: str, blocks: dict) -> list:
                         texts.append(t(text, fam=fam))
                     elif kw is None:
                         texts.append(t(text))
-            out.append({"key": key, "title": t(title), "icon": icon, "blocks": new_app(code, key, texts)})
+            out.append({"key": key, "title": t(title), "icon": icon,
+                        "blocks": new_app(code, key, texts) + [t(x) for x in EXTRA.get(key, [])]})
     return out
 
 
