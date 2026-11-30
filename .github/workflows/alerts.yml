@@ -111,7 +111,7 @@ jobs:
 
       - name: Start the daily video when due
         # 🎬 Once the Asia & Europe Morning forecast is made, today's ~90-second video (daily-video.yml), published to
-        # the app. Not started again within 90 minutes of the last start (it takes about 15).
+        # the app. Not started again within 90 minutes of the last start (it takes about 30).
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
