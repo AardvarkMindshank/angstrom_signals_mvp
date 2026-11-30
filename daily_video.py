@@ -23,6 +23,7 @@ import random
 import re
 import subprocess
 import sys
+import time
 import wave
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -492,6 +493,8 @@ def write_sections(supabase, facts: dict, chat=None, sections: dict = SECTIONS, 
 
     views = views or {}
     provider = ai_providers.pick("briefing", ai_providers.app_choice(supabase, "briefing"))
+    if not ai_providers.available(provider):
+        print(f"Video script: the AI for briefings ({provider}) is not available; using the template.", flush=True)
     if ai_providers.available(provider):
         data = {k: briefing.for_ai(facts).get(k) for k in ("conditions", "tide", "key_markets", "cryptos", "events")}
         data["overall_weather"] = briefing.weather(facts)
@@ -522,6 +525,9 @@ def write_sections(supabase, facts: dict, chat=None, sections: dict = SECTIONS, 
             plain = [k for k in ("headline", *sections) if k != "story"]
             if not (story_got and str(story_got.get("text") or "").strip() and all(
                     isinstance(got.get(k), str) and got[k].strip() for k in plain)):
+                missing = [k for k in plain if not (isinstance(got.get(k), str) and got[k].strip())]
+                print(f"Video script by AI left out parts ({', '.join(missing + ([] if story_got else ['story']))}); "
+                      "using the template.", flush=True)
                 break
             out = {k: briefing.clean(got[k]) for k in plain}
             out["story"] = {"title": briefing.clean(str(story_got.get("title") or "")) or "The story of the day",
@@ -971,7 +977,9 @@ def build(supabase, library: Path, music_dir: Path, out_dir: Path, models: Path,
     weekend = day.weekday() >= 5
     plan = sections_for(day)
     lead = top_story(views, weekend)
+    t0 = time.time()
     sections, writer = write_sections(supabase, facts, sections=plan, weekend=weekend, views=views, story=lead)
+    print(f"Stage: script written by {writer} in {time.time() - t0:.0f} s", flush=True)
     spec = graphics_data(facts, sections, day, views=views, story_lead=lead, reports=reports)
     who = presenter_for(day, library, presenter, facts)
     crew = PRESENTERS[who]
@@ -995,6 +1003,7 @@ def build(supabase, library: Path, music_dir: Path, out_dir: Path, models: Path,
         voice, speed, pitch = ((CLOSE_VOICE, CLOSE_SPEED, 0) if kind == "close"
                                else (crew["voice"], crew["speed"], crew.get("pitch", 0)))
         narr[kind] = {"file": str(path), "seconds": speak(text, path, models, voice, speed, pitch), "text": text}
+    print(f"Stage: narration spoken in {time.time() - t0:.0f} s from the start", flush=True)
     rng = random.Random(day.date().isoformat())
     caps = {}
     for kind, clip in captain_clips(spec["weather"], rng, weekend, who):
@@ -1026,6 +1035,7 @@ def build(supabase, library: Path, music_dir: Path, out_dir: Path, models: Path,
     for layout in LAYOUTS:
         made[layout] = str(render_layout(layout, {"data": spec}, segs, library, music, work,
                                          out_dir / f"forecast_{day.date().isoformat()}_{layout}.mp4"))
+        print(f"Stage: {layout} rendered, {time.time() - t0:.0f} s from the start", flush=True)
     (out_dir / "script.json").write_text(json.dumps({"writer": writer, "texts": texts, "segments": segs, "spec": spec},
                                                     ensure_ascii=False, indent=1, default=str))
     print(f"Daily video made: {segs[-1]['end']:.0f} s, presented by {crew['title']}, script by {writer}, "
