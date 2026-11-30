@@ -10,7 +10,7 @@ import Icon, { Tile } from "../../components/Icon.jsx";
 // worker (beta_worker.py). The NDA tools, AI provider choice and page timings stay in the classic app.
 export const ADMIN_ICONS = ["users", "message-square-text", "flag", "ticket", "ban", "shield", "check", "x", "trash", "image", "mail", "user-plus", "chevron-up", "chevron-down", "download", "eye", "server-cog", "external-link", "clapperboard", "link", "unlink", "send"];
 
-const SECTIONS = [["members", "users", "Members"], ["feedback", "message-square-text", "Feedback"], ["reports", "flag", "Reported comments"], ["beta", "ticket", "Beta requests"], ["blacklist", "ban", "Blacklist"], ["system", "server-cog", "System"], ["tiktok", "clapperboard", "TikTok"]];
+const SECTIONS = [["members", "users", "Members"], ["feedback", "message-square-text", "Feedback"], ["reports", "flag", "Reported comments"], ["beta", "ticket", "Beta requests"], ["blacklist", "ban", "Blacklist"], ["system", "server-cog", "System"], ["tiktok", "clapperboard", "TikTok"], ["bulletins", "megaphone", "Bulletins"]];
 
 const FEEDBACK_STATUS = { submitted: "Submitted", under_review: "Under review", accepted: "Accepted", in_development: "In development", in_production: "In production", rejected: "Rejected", closed: "Closed" };
 const FEEDBACK_NEXT = { submitted: ["under_review"], under_review: ["accepted", "rejected"], accepted: ["in_development"], in_development: ["in_production"], in_production: ["closed"], rejected: ["closed"] };
@@ -65,6 +65,7 @@ export default function Admin({ section, account }) {
         {on === "blacklist" && <Blacklist when={when} />}
         {on === "system" && <System when={when} />}
         {on === "tiktok" && <TikTok />}
+        {on === "bulletins" && <Bulletins when={when} />}
       </div>
     </div>
   );
@@ -700,6 +701,50 @@ function TikTok() {
           )}
         </section>
       )}
+    </>
+  );
+}
+
+// 📢 Breaking-news bulletins (breaking_news.py): drafts the worker wrote when a massive story broke. Read, tidy the
+// words if needed, then Publish (it shows in the app and the next Passage Plans) or Skip. Nothing reaches members
+// until it is published.
+function Bulletins({ when }) {
+  const [rows, setRows] = useState(null);
+  const [edit, setEdit] = useState({});
+  const [msg, setMsg] = useState({});
+  const load = () => supabase.from("bulletins").select("*").order("created_at", { ascending: false }).limit(30)
+    .then(({ data, error }) => setRows(error ? { error: true } : data || []));
+  useEffect(() => { load(); }, []);
+  if (rows === null) return <p className="m">Loading…</p>;
+  if (rows.error) return <p className="m">The bulletins table isn't there yet. Run sql/2026-12-27_bulletins.sql in the Supabase SQL editor.</p>;
+  const decide = async (r, status) => {
+    const e = edit[r.id] || {};
+    const { data: who } = await supabase.auth.getUser();
+    const { error } = await supabase.from("bulletins").update({ status, decided_at: new Date().toISOString(), decided_by: who && who.user ? who.user.id : null,
+      title: e.title ?? r.title, summary: e.summary ?? r.summary, readings: e.readings ?? r.readings }).eq("id", r.id);
+    setMsg({ ...msg, [r.id]: error ? "That could not be saved. Run the latest bulletins SQL, then try again." : status === "published" ? "Published." : "Skipped." });
+    if (!error) load();
+  };
+  const field = (r, k, rowsN) => <textarea rows={rowsN} value={(edit[r.id] || {})[k] ?? r[k] ?? ""} disabled={r.status !== "draft"}
+    onChange={(ev) => setEdit({ ...edit, [r.id]: { ...(edit[r.id] || {}), [k]: ev.target.value } })} style={{ width: "100%" }} />;
+  return (
+    <>
+      <p className="m">The worker checks the news every hour. A draft appears here only for a massive, widely reported, new story (at most one a day and six a month). You get an email when one is waiting.</p>
+      {!rows.length && <p className="m">No bulletins yet.</p>}
+      {rows.map((r) => (
+        <section key={r.id} className="admsec">
+          <p className="m">{when(r.created_at)} · {r.market} · rated {r.importance} of 10 · <b>{r.status}</b>{r.decided_at ? ` (${when(r.decided_at)})` : ""}{r.move ? ` · ${r.move}` : ""}</p>
+          <label>Title{field(r, "title", 1)}</label>
+          <label>What happened{field(r, "summary", 4)}</label>
+          <label>What MarketNavi's readings show{field(r, "readings", 2)}</label>
+          <ul className="m">{(r.sources || []).map((x, i) => <li key={i}><a href={x.link} target="_blank" rel="noopener noreferrer">{x.title}</a> ({x.source})</li>)}</ul>
+          {r.status === "draft" && <div className="row" style={{ display: "flex", gap: 8 }}>
+            <button type="button" className="primary" onClick={() => decide(r, "published")}>Publish</button>
+            <button type="button" className="ghost" onClick={() => decide(r, "skipped")}>Skip</button>
+          </div>}
+          {msg[r.id] && <p className="m" role="status">{msg[r.id]}</p>}
+        </section>
+      ))}
     </>
   );
 }

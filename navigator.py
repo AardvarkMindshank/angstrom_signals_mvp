@@ -260,6 +260,15 @@ def write_plan(supabase, user_id: str, watchlist: dict | None, snap: dict | None
     extra = portfolio_context(supabase, user_id, watchlist)
     if facts:
         extra += "\n\n" + journal_part(facts)
+    try:                                   # 📢 a bulletin published in the last day: mentioned under Hazards or Things to watch
+        import breaking_news
+
+        news = breaking_news.latest_published(supabase)
+        if news:
+            extra += ("\n\nMarketNavi published a breaking-news bulletin in the last day; mention it in one sentence "
+                      "where it fits: " + json.dumps({k: news.get(k) for k in ("title", "summary")}, ensure_ascii=False))
+    except Exception:
+        pass
     system = advisor.system_parts(saved, user_id, "tides", extra=extra, market=market_context(snap))
     body = advisor.ask([], passage_request(facts), system, max_tokens=4000, provider=provider)
     if facts and complete(body):

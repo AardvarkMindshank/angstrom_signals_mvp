@@ -30,7 +30,7 @@ data = os.path.join(ROOT, "web", "public", "data")
 os.makedirs(data, exist_ok=True)
 with open(os.path.join(data, "calendar.json"), "w", encoding="utf-8") as fh:
     json.dump([{"kind": e["kind"], "at": e["at"].isoformat(), "tier": e["tier"], "reference": e["reference"]}
-               for e in macro_calendar.events()], fh)
+               for e in macro_calendar.events() if e["tier"] != 0], fh)     # the storm-warnings calendar: releases only
 print("calendar written")
 
 # Lists the Settings page needs, from the same places the classic app takes them.

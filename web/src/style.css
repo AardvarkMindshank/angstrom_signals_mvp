@@ -1886,3 +1886,11 @@ a.jround { text-decoration: none; } .jround.off { opacity: .4; }
 .navbusy::after { content: ""; position: absolute; top: 0; bottom: 0; width: 30%; background: var(--gold); animation: navbusy 1s ease-in-out infinite; }
 @keyframes navbusy { from { left: -30%; } to { left: 100%; } }
 @media (prefers-reduced-motion: reduce) { .busydot, .navbusy::after { animation-duration: 2.5s; } }
+
+/* 📢 Breaking-news bulletin on Quick Snapshot */
+.bulletin { margin: 4px 0 22px; padding: 16px 20px; border-radius: 16px; border: 1px solid var(--gold); background: color-mix(in srgb, var(--gold) 9%, transparent); }
+.bulletin .bulhead { display: flex; align-items: center; gap: 8px; color: var(--gold); }
+.bulletin .bulhead .m { margin-left: 6px; }
+.bulletin h2 { margin: 8px 0 6px; font-size: 20px; }
+.bulletin p { margin: 6px 0; }
+.bulletin .linkish { background: none; border: 0; padding: 0; color: var(--gold); cursor: pointer; font: inherit; font-weight: 600; }

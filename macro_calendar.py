@@ -36,7 +36,16 @@ KINDS = {
             "why": "Prices paid by producers: an early read on inflation in the pipeline."},
     "deadline": {"name": "Deadline", "short": "Deadline", "tier": "flag", "icon": "⚠️",
                  "why": "A one-off deadline with no regular schedule (added by hand)."},
+    # 🗓️ Market dates (30 Nov 2026): changes to how and when markets trade, for On the horizon. Tier 0: they are
+    # named in the briefings and the video, never a storm warning. The event's own name is its reference.
+    "market": {"name": "Market change", "short": "Market", "tier": 0, "icon": "🗓️",
+               "why": "A change to how or when markets trade."},
+    "holiday": {"name": "US stock markets closed", "short": "Closed", "tier": 0, "icon": "🔒",
+                "why": "US stock exchanges are shut for a holiday; crypto trades on, often on thinner volume."},
+    "early": {"name": "US stocks close early", "short": "Early close", "tier": 0, "icon": "⏰",
+              "why": "US stock exchanges close at 13:00 New York; trading is usually thin."},
 }
+NAMED = ("market", "holiday", "early")      # kinds whose reference is the event's name
 
 # (kind, date, New York time, reference, note)
 EVENTS = (
@@ -153,6 +162,24 @@ EVENTS = (
     ("ppi", "2027-11-12", "08:30", "October 2027", ""),
     ("ppi", "2027-12-15", "08:30", "November 2027", ""),
     ("deadline", "2026-12-11", "00:00", "US government funding runs out", "added by hand"),
+    # Market changes (added by hand, with the source checked)
+    ("market", "2026-12-06", "21:00", "US stocks start trading 23 hours a day",
+     "Nasdaq and NYSE Arca: Sunday 21:00 to Friday 20:00 New York, a one-hour break each evening; regular hours stay "
+     "09:30 to 16:00 (Nasdaq, announced Aug 2026)"),
+    # NYSE holidays and early closes (NYSE Group calendar, 2026-2028 announcement)
+    ("early", "2026-12-24", "13:00", "US stocks close early (Christmas Eve)", ""),
+    ("holiday", "2026-12-25", "09:30", "US stock markets closed (Christmas Day)", ""),
+    ("holiday", "2027-01-01", "09:30", "US stock markets closed (New Year's Day)", ""),
+    ("holiday", "2027-01-18", "09:30", "US stock markets closed (Martin Luther King Jr. Day)", ""),
+    ("holiday", "2027-02-15", "09:30", "US stock markets closed (Washington's Birthday)", ""),
+    ("holiday", "2027-03-26", "09:30", "US stock markets closed (Good Friday)", ""),
+    ("holiday", "2027-05-31", "09:30", "US stock markets closed (Memorial Day)", ""),
+    ("holiday", "2027-06-18", "09:30", "US stock markets closed (Juneteenth, observed)", ""),
+    ("holiday", "2027-07-05", "09:30", "US stock markets closed (Independence Day, observed)", ""),
+    ("holiday", "2027-09-06", "09:30", "US stock markets closed (Labor Day)", ""),
+    ("holiday", "2027-11-25", "09:30", "US stock markets closed (Thanksgiving)", ""),
+    ("early", "2027-11-26", "13:00", "US stocks close early (day after Thanksgiving)", ""),
+    ("holiday", "2027-12-24", "09:30", "US stock markets closed (Christmas, observed)", ""),
 )
 
 
@@ -165,8 +192,10 @@ def events() -> list[dict]:
     out = []
     for kind, day, clock, ref, note in EVENTS:
         k = KINDS[kind]
-        out.append({"kind": kind, "at": _moment(day, clock), "name": k["name"], "short": k["short"],
-                    "tier": k["tier"], "icon": k["icon"], "why": k["why"], "reference": ref, "note": note})
+        out.append({"kind": kind, "at": _moment(day, clock), "name": ref if kind in NAMED else k["name"],
+                    "short": k["short"], "tier": k["tier"], "icon": k["icon"],
+                    "why": (note + ". " + k["why"]) if kind == "market" and note else k["why"],
+                    "reference": ref, "note": note})
     return sorted(out, key=lambda e: e["at"])
 
 
@@ -178,7 +207,7 @@ def upcoming(now: datetime | None = None, days: int = 21) -> list[dict]:
 def storm_warning(now: datetime | None = None, majors_only: bool = False) -> dict | None:
     """The nearest event whose window (24 hours before to 24 hours after) contains now, or None."""
     now = now or datetime.now(timezone.utc)
-    near = [e for e in events() if e["at"] - WINDOW_BEFORE <= now <= e["at"] + WINDOW_AFTER
+    near = [e for e in events() if e["tier"] != 0 and e["at"] - WINDOW_BEFORE <= now <= e["at"] + WINDOW_AFTER
             and (not majors_only or e["tier"] in (2, "flag"))]
     return min(near, key=lambda e: abs((e["at"] - now).total_seconds())) if near else None
 

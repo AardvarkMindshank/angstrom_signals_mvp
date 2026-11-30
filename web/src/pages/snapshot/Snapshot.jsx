@@ -3,7 +3,7 @@ import { sentStep } from "../../lib/sentiment.js";
 import { trendTone, toneColour, lineChange } from "../../lib/trend.js";
 import { T, lang } from "../../lib/i18n.js";
 import { call } from "../../lib/service.js";
-import { SUPABASE_URL } from "../../lib/supabase.js";
+import { SUPABASE_URL, supabase } from "../../lib/supabase.js";
 import { saveSettings } from "../../lib/account.js";
 import { usd, signed, weekday } from "../../lib/format.js";
 import { assetHref, Logo } from "../../components/Search.jsx";
@@ -48,6 +48,7 @@ export default function Snapshot({ account }) {
   return (
     <div className="page qsnap">
       <h1 className="ptitle"><Tile n="camera" size={22} /> {T("Quick Snapshot")}</h1>
+      <Bulletin />
       <GettingStarted account={account} />
       <div className="snaptop">
         <Video account={account} />
@@ -365,6 +366,30 @@ function Markets({ m }) {
           );
         })}
       </div>
+    </section>
+  );
+}
+
+// 📢 A breaking-news bulletin MarketNavi published in the last day (breaking_news.py; an admin publishes each one).
+function Bulletin() {
+  const [b, setB] = useState(null);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    let live = true;
+    const since = new Date(Date.now() - 864e5).toISOString();
+    supabase.from("bulletins").select("id,title,summary,readings,sources,decided_at").eq("status", "published").gte("decided_at", since)
+      .order("decided_at", { ascending: false }).limit(1).then(({ data }) => live && setB((data || [])[0] || null), () => {});
+    return () => { live = false; };
+  }, []);
+  if (!b) return null;
+  return (
+    <section className="bulletin" aria-label={T("Breaking news")}>
+      <div className="bulhead"><Icon n="megaphone" size={18} /><b>{T("Breaking news")}</b><span className="m">{T("A MarketNavi bulletin")}</span></div>
+      <h2>{b.title}</h2>
+      <p>{b.summary}</p>
+      {b.readings && <p className="m">{b.readings}</p>}
+      {(b.sources || []).length > 0 && <button type="button" className="linkish" onClick={() => setOpen(!open)} aria-expanded={open}>{open ? T("Hide sources") : T("Sources ({n})", { n: b.sources.length })}</button>}
+      {open && <ul className="m">{b.sources.map((x, i) => <li key={i}><a href={x.link} target="_blank" rel="noopener noreferrer">{x.title}</a> · {x.source}</li>)}</ul>}
     </section>
   );
 }

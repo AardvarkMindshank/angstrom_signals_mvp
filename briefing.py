@@ -216,7 +216,7 @@ def gather(supabase, user_id: str, prefs: dict, b: dict, now: datetime | None = 
             import tides
 
             snap = tides.latest(supabase)
-            soon = macro_calendar.upcoming(now, days=7)
+            soon = [e for e in macro_calendar.upcoming(now, days=7) if e["tier"] != 0]     # releases, not market dates
             facts["tide"] = [str(x) for x in tides.summary(snap, soon, now)] if snap else []
             storm = macro_calendar.storm_warning(now)
             if storm:
@@ -528,7 +528,7 @@ def general_facts(supabase, now: datetime | None = None, load=None) -> dict:
         try:
             import macro_calendar
 
-            nxt = macro_calendar.upcoming(now, days=35)[:1]
+            nxt = [e for e in macro_calendar.upcoming(now, days=35) if e["tier"] != 0][:1]
             facts["events"] = [{"what": e["name"], "when_utc": e["at"].strftime("%A %d %B, %H:%M"), "why": e["why"],
                                 "note": "nothing scheduled this week; this is the next one"} for e in nxt]
         except Exception:

@@ -670,6 +670,14 @@ def run_background_checks() -> None:
     except Exception as exc:
         print(f"Journal reviews skipped: {str(exc)[:200]}")
 
+    # 📢 Breaking news (breaking_news.py): once an hour, a draft bulletin for an admin when a massive story breaks.
+    try:
+        import breaking_news
+
+        print(f"Breaking news: {breaking_news.run(supabase, datetime.now(timezone.utc).minute)}")
+    except Exception as exc:
+        print(f"Breaking news skipped: {str(exc)[:200]}")
+
     print("Background alert check finished.")
 
 

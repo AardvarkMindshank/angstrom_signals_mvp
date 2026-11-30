@@ -1605,7 +1605,6 @@
   "Windows computer": "Windows 电脑",
   "Mac": "Mac",
   "computer": "电脑",
-  "This email is sent once for that crossing. It is sent again only after the score moves 20 points back from your line (on the -100 to +100 scale) and then crosses it again. Readings describe the market; they are not forecasts.": "此邮件针对该次穿越只发送一次。只有当分数离开您的线 20 分（在 -100 到 +100 的刻度上）后再次穿越，才会再次发送。读数描述市场，并非预测。",
   "they mostly read the same way": "它们大多读法一致",
   "they lean different ways": "它们倾向不同方向",
   "they disagree strongly; the average hides two camps": "它们分歧很大；平均值掩盖了两个阵营",
@@ -3796,5 +3795,17 @@
   "**Watchlists** (the page in the top menu) shows your watchlist, or a dynamic funnel's assets, for crypto or equities, and remembers which you chose last. Sentiment, Trend, Stretch and Flow show as colour-coded pills: click the sentiment pill for the asset's News, or a reading for its breakdown.": "**关注列表**（顶部菜单中的页面）显示你的加密货币或股票关注列表，或动态漏斗中的资产，并记住你上次的选择。情绪、Trend、Stretch 和 Flow 以彩色药丸显示：点击情绪药丸查看该资产的新闻，点击某个读数查看其明细。",
   "**In the new app** the chart has three styles, picked above it: **Simple**, **Technical** (moving averages, Bollinger bands, RSI, MACD, Sonar and News sentiment) and **Pro** (every indicator, Sonar and its markers, chart shapes and the drawing tools). In Pro, drag the bar under the chart to make the whole chart taller or shorter, and drag the lines between the lower panels to share the space between them.": "**在新应用中**，图表有三种样式，在上方选择：**简单**、**技术**（移动平均线、布林带、RSI、MACD、Sonar 和新闻情绪）和 **专业**（所有指标、Sonar 及其标记、图形形态和绘图工具）。在专业模式中，拖动图表下方的横条可让整个图表变高或变矮，拖动下方面板之间的线可分配它们之间的空间。",
   "**Over time and at a glance**\n- Sentiment, and the Trend, Stretch and Flow readings, show as **colour-coded pills**: deep red through amber to deep green, stronger the further from 0.\n- **Sentiment over time** on an asset's News tab and on Market sentiment: one point a day (the day's last score), with the price faintly behind; hollow dots mark days with thin news. Choose 1M, 3M or All, and point at a day for its score, articles and price.\n- A small **7-day line** beside the sentiment pill on the Quick Snapshot's market cards and in the Watchlists tables shows whether the mood is improving or worsening.\n- The Technical and Pro charts can add a **News sentiment** panel with the asset's sentiment and its market's.\n- The Journal's Daily log shows each asset's sentiment on that day.\nScores have been kept since 3 November 2026, so the history grows each day.": "**随时间变化，一眼看清**\n- 情绪以及 Trend、Stretch 和 Flow 读数以**彩色药丸**显示：从深红经琥珀到深绿，离 0 越远颜色越深。\n- 资产新闻标签和市场情绪中的**情绪走势**：每天一个点（当天最后一次分数），价格淡淡地显示在后面；空心点表示新闻较少的日子。选择 1M、3M 或全部，指向某天即可看到分数、文章数和价格。\n- 快速摘要的市场卡片和关注列表表格中，情绪药丸旁的小 **7 天线**显示情绪在好转还是变差。\n- 技术和专业图表可添加**新闻情绪**面板，显示该资产及其市场的情绪。\n- 日志中的每日记录显示当天每项资产的情绪。\n分数自 2026 年 11 月 3 日起保存，所以历史每天都在增长。",
-  "**Your social score** grows by 10 points for every thumbs up someone else gives your comments, replies and posts (your own don't count). Taking a thumbs up back takes the 10 points away again.": "**你的社交分数**会因别人给你的评论、回复和帖子点的每个赞增加 10 分（自己的赞不算）。如果有人取消点赞，这 10 分也会扣回。"
+  "**Your social score** grows by 10 points for every thumbs up someone else gives your comments, replies and posts (your own don't count). Taking a thumbs up back takes the 10 points away again.": "**你的社交分数**会因别人给你的评论、回复和帖子点的每个赞增加 10 分（自己的赞不算）。如果有人取消点赞，这 10 分也会扣回。",
+  "Breaking news": "突发新闻",
+  "A MarketNavi bulletin": "MarketNavi 快讯",
+  "Hide sources": "隐藏来源",
+  "Sources ({n})": "来源（{n}）",
+  "Market change": "市场变化",
+  "A change to how or when markets trade.": "市场交易方式或时间的变化。",
+  "US stock markets closed": "美国股市休市",
+  "US stock exchanges are shut for a holiday; crypto trades on, often on thinner volume.": "美国证券交易所因假日休市；加密货币照常交易，成交量往往较低。",
+  "US stocks close early": "美股提前收盘",
+  "Early close": "提前收盘",
+  "US stock exchanges close at 13:00 New York; trading is usually thin.": "美国证券交易所于纽约时间 13:00 收盘；交易通常清淡。",
+  "This email is sent once for that crossing. It is sent again only after the score moves 20 points back from your line (on the -100 to +100 scale) and then crosses it again. Readings describe the market; they are not forecasts.": "此邮件针对该次穿越只发送一次。只有当分数离开您的线 20 分（在 -100 到 +100 的刻度上）后再次穿越，才会再次发送。读数描述市场，并非预测。"
 }
