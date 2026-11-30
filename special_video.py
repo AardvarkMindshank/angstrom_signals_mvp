@@ -39,30 +39,37 @@ LAYOUTS = {"land": {"size": (1920, 1080), "box": (264, 140, 1392, 752)},
 COVER = 1.4                      # the cover card, before the opening
 LINE_GAP = 0.35                  # between lines in the middle
 SCENE_GAP = 0.3                  # extra, when the picture changes
-OUTRO_HOLD = 2.8                 # the closing card
+OUTRO_HOLD = 1.2                 # the closing card stays this long after Emma's last word
 CTA = "Join the beta at marketnavi.ai"
+# Emma closes over the last card (Angus, 30 Nov 2026): the voice of the app's briefings and the daily video's close.
+CLOSE_LINE = ("That was breaking news, brought to you by the crew at Market Navi: AI-powered market navigation. "
+              "Join the beta at Market Navi dot A-I.")
 SPOKEN_NAME = "Market Navi"
 
 # The double acts. Each has a library of openings and endings (avatar lab, video/special/build_pair_library.py):
 # <pair>/<clip>.mp4, <pair>/face_<who>.png and <pair>/clips.json with each clip's lines and timings.
 CREW = {
-    "cap": {"name": "The Captain", "voice": "bm_george", "speed": 1.1,
-            "is": "the ship's captain: warm, steady and clear; explains things simply, with the odd light sailing word"},
-    "cat": {"name": "The Ship's Cat", "voice": "af_nicole", "speed": 1.25,
-            "is": "the ship's cat (she): dry, deadpan and a little sceptical; short remarks; fond of naps and biscuits"},
+    "cap": {"name": "The Captain", "voice": "bm_george", "speed": 1.1, "gain": 1.0,
+            "is": "the ship's captain: warm, steady and clear, proud of his ship and his crew, explains things simply "
+                  "with the odd sailing word, and is endlessly (fondly) exasperated by the cat"},
+    "cat": {"name": "The Ship's Cat", "voice": "af_nicole", "speed": 1.25, "gain": 1.05,     # 5% louder (Angus, 30 Nov)
+            "is": "the ship's cat (she): dry, deadpan and sceptical, a little vain, quietly convinced she really runs "
+                  "the ship; obsessed with naps, biscuits and sunny spots on deck; loves teasing the captain"},
 }
 PAIRS = {"bridge": ("cap", "cat")}
 
 SCRIPT = """You write the middle of a short breaking-news video for MarketNavi, an app that reads crypto and US stock
-markets. Two characters present it, as a light double act: {narrator_is} narrates; {other_is} chips in.
-Write {n_lines} short spoken lines in all (about 110 to 150 words): the narrator says most of them; the other has
-two or three short lines (a question or a dry comment) between them, never the first line.
+markets. Two characters present it as a fun double act with plenty of banter: {narrator_is} tells the story;
+{other_is} keeps chipping in. They tease each other, interrupt, react with mock alarm or deadpan asides, and the
+narrator answers back, like two old friends on a lively morning show. Make it genuinely funny and warm.
+Write {n_lines} short spoken lines in all (about 140 to 190 words): the narrator has the news; the other has four or
+five short lines (quips, questions, teasing) between them, never the first line. Keep every line short and punchy.
 - Line 1 (the narrator): the headline news in plain words.
 - Then: who reported it and when; then the move in prices, if given; then what MarketNavi's readings show now, if given.
 - Use only the facts given. Every number must be one of the numbers given (rounding is fine). No other numbers.
 - Describe; never say or hint what anyone should buy, sell or do, and never predict prices.
-- Plain, calm, everyday words; a little warmth and humour from the characters, never about the news itself if it is
-  bad for people. Say "Market Navi" for MarketNavi.
+- Plain, everyday words. The jokes are about the two of them and life on the ship, never about people hurt by the news.
+  Say "Market Navi" for MarketNavi.
 - Each line also names the picture shown while it is spoken: "headline", "sources", "chart" or "readings"{no_chart}{no_readings}.
 Reply with JSON only: {{"lines": [{{"who": "{narrator}"|"{other}", "text": "...", "scene": "headline"|"sources"|"chart"|"readings"}}]}}"""
 
@@ -227,7 +234,7 @@ def check_lines(lines, f: dict, narrator: str, other: str) -> str | None:
     """Why the AI's lines can't be used, or None."""
     import breaking_news
     import daily_video
-    if not isinstance(lines, list) or not 5 <= len(lines) <= 12:
+    if not isinstance(lines, list) or not 5 <= len(lines) <= 15:
         return "wrong number of lines"
     if any(not isinstance(x, dict) or x.get("who") not in (narrator, other) or not str(x.get("text") or "").strip()
            for x in lines):
@@ -235,7 +242,7 @@ def check_lines(lines, f: dict, narrator: str, other: str) -> str | None:
     if lines[0]["who"] != narrator:
         return "the narrator doesn't start"
     words = sum(len(str(x["text"]).split()) for x in lines)
-    if not 70 <= words <= 200:
+    if not 70 <= words <= 240:
         return f"{words} words"
     text = " ".join(str(x["text"]) for x in lines)
     if breaking_news.ADVICE.search(text):
@@ -257,7 +264,7 @@ def write_lines(f: dict, narrator: str, other: str, chat=None) -> tuple[list[dic
     why = "no AI available"
     if chat is not None:
         system = SCRIPT.format(narrator_is=f'"{narrator}" ({CREW[narrator]["is"]})',
-                               other_is=f'"{other}" ({CREW[other]["is"]})', n_lines="7 to 9",
+                               other_is=f'"{other}" ({CREW[other]["is"]})', n_lines="10 to 13",
                                narrator=narrator, other=other,
                                no_chart="" if f["charts"] else ' (no "chart": there is no price chart)',
                                no_readings="" if (f["moods"] or f["readings"]) else ' (no "readings": none are given)')
@@ -291,7 +298,7 @@ def fix_scenes(lines: list[dict], f: dict) -> None:
 def speak(text: str, path: Path, models: Path, who: str) -> float:
     import daily_video
     c = CREW[who]
-    return daily_video.speak(text, path, models, voice=c["voice"], speed=c["speed"])
+    return daily_video.speak(text, path, models, voice=c["voice"], speed=c["speed"], gain=c.get("gain", 1.0))
 
 
 def pick_clips(pair: str, library: Path, key: str) -> tuple[str, str]:
@@ -311,7 +318,8 @@ def on_screen(text: str) -> str:
     return re.sub(r"(\d) percent\b", r"\1%", t)
 
 
-def timeline(f: dict, lines: list[dict], voices: list[Path], pair: str, library: Path, opening: str, ending: str) -> dict:
+def timeline(f: dict, lines: list[dict], voices: list[Path], pair: str, library: Path, opening: str, ending: str,
+             close_audio: Path | None = None) -> dict:
     import daily_video
     info = json.loads((library / pair / "clips.json").read_text())
     t = COVER
@@ -340,8 +348,10 @@ def timeline(f: dict, lines: list[dict], voices: list[Path], pair: str, library:
     clips.append({"clip": ending, "start": t, "end": t + e})
     caps += [{"who": x["who"], "text": x["text"], "start": t + x["start"], "end": t + x["end"]} for x in info[ending]["lines"]]
     t += e
-    return {"clips": clips, "lines": sorted(caps + spoken, key=lambda x: x["start"]), "voices": spoken,
-            "scenes": scenes, "outro": round(t + 0.2, 3), "total": round(t + 0.2 + OUTRO_HOLD, 3)}
+    close = {"who": "emma", "text": "", "start": round(t + 0.6, 3), "audio": str(close_audio)} if close_audio else None
+    hold = (duration(close_audio) + 0.6 + OUTRO_HOLD) if close_audio else 2.8
+    return {"close": close, "clips": clips, "lines": sorted(caps + spoken, key=lambda x: x["start"]), "voices": spoken,
+            "scenes": scenes, "outro": round(t + 0.2, 3), "total": round(t + 0.2 + hold, 3)}
 
 
 def rounded_mask(path: Path, w: int, h: int, radius: int = 30) -> None:
@@ -364,7 +374,8 @@ def render_layout(layout: str, spec: dict, tl: dict, pair: str, library: Path, m
     args = ["ffmpeg", "-y", "-v", "error", "-i", str(graphics), "-loop", "1", "-i", str(mask)]
     for c in tl["clips"]:
         args += ["-i", str(library / pair / f"{c['clip']}.mp4")]
-    for v in tl["voices"]:
+    spoken = tl["voices"] + ([tl["close"]] if tl.get("close") else [])
+    for v in spoken:
         args += ["-i", v["audio"]]
     args += ["-stream_loop", "-1", "-i", str(music)]
     f, nc, last = [], len(tl["clips"]), "[0:v]"
@@ -383,12 +394,12 @@ def render_layout(layout: str, spec: dict, tl: dict, pair: str, library: Path, m
         f.append(f"[{2 + i}:a]aresample=48000,aformat=channel_layouts=stereo,adelay={int(c['start'] * 1000)}:all=1[ac{i}]")
         voices.append(f"[ac{i}]")
     base = 2 + nc
-    for j, v in enumerate(tl["voices"]):
+    for j, v in enumerate(spoken):
         f.append(f"[{base + j}:a]aresample=48000,aformat=channel_layouts=stereo,adelay={int(v['start'] * 1000)}:all=1[an{j}]")
         voices.append(f"[an{j}]")
     f.append("".join(voices) + f"amix=inputs={len(voices)}:normalize=0,volume=1.6,apad=whole_dur={total}[vo]")
     f.append("[vo]asplit[vk][vm]")
-    mi = base + len(tl["voices"])
+    mi = base + len(spoken)
     f.append(f"[{mi}:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:{total},asetpts=PTS-STARTPTS,volume=0.5,"
              f"afade=t=in:st=0:d=0.3,afade=t=out:st={max(total - 2.5, 0)}:d=2.5[mu]")
     f.append("[mu][vk]sidechaincompress=threshold=0.02:ratio=6:attack=30:release=500[md]")
@@ -424,7 +435,10 @@ def build(bulletin: dict, library: Path, music: Path, out_dir: Path, models: Pat
         speak(x["text"], p, models, x["who"])
         voices.append(p)
     opening, ending = pick_clips(pair, library, str(bulletin.get("story_key") or bulletin["title"]))
-    tl = timeline(f, lines, voices, pair, library, opening, ending)
+    import daily_video as dv
+    close_audio = work / "close.wav"
+    dv.speak(CLOSE_LINE, close_audio, models, voice=dv.CLOSE_VOICE, speed=dv.CLOSE_SPEED)
+    tl = timeline(f, lines, voices, pair, library, opening, ending, close_audio)
     print(f"Timeline: {tl['total']:.1f} s ({opening}, {ending})")
     spec = {"story": f, "lines": tl["lines"], "scenes": tl["scenes"], "clips": [[c["start"], c["end"]] for c in tl["clips"]],
             "cover": COVER, "outro": tl["outro"], "cta": CTA, "logo": daily_video._logo_uri(),

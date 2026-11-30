@@ -168,7 +168,7 @@ function setup(spec) {
   $("foot").style.cssText = P ? "left:0;right:0;bottom:40px;text-align:center;font-size:24px" : "right:40px;bottom:22px;font-size:20px";
   $("scenes").innerHTML = spec.scenes.map(sceneHtml).join("");
   // 🗣️ Who is speaking: a round picture and name, with their words (the whole line, as on the news)
-  $("talk").style.cssText = P ? "left:50px;right:50px;top:1420px;gap:30px" : "left:90px;right:90px;top:905px;gap:28px";
+  $("talk").style.cssText = P ? "left:44px;right:44px;top:1390px;gap:32px" : "left:70px;right:70px;top:898px;gap:32px";
   // The cover (the first moments, and every platform's thumbnail) and the closing card
   const faces = spec.pair.map((p) => `<div style="width:${z(250, 300)}px;height:${z(250, 300)}px;border-radius:50%;overflow:hidden;
       box-shadow:0 0 0 6px rgba(239,68,68,.85),0 20px 60px rgba(0,0,0,.6)"><img src="${p.face}" style="width:100%;height:100%;object-fit:cover"></div>`).join("");
@@ -233,14 +233,14 @@ function render(t) {
   if (!line) { talk.style.visibility = "hidden"; return; }
   talk.style.visibility = "visible";
   const who = S.pair.find((p) => p.key === line.who) || S.pair[0];
-  const size = z(110, 130), speaking = t <= line.end;
+  const size = z(150, 190), speaking = t <= line.end;
   const bars = speaking ? [0, 1, 2, 3].map((j) => `<i style="height:${(8 + 14 * (0.5 + 0.5 * Math.sin(t * 13 + j * 1.7))).toFixed(0)}px"></i>`).join("") : "";
   const key = line.who + "|" + line.start;
   if (talk.dataset.key !== key) {
     talk.dataset.key = key;
     talk.innerHTML = `<div class="face" style="width:${size}px;height:${size}px"><img src="${who.face}"></div>
-      <div class="words"><div class="name" style="font-size:${z(24, 30)}px">${esc(who.name)}<span class="bars"></span></div>
-      <div class="line" style="font-size:${z(line.text.length > 110 ? 32 : 38, line.text.length > 110 ? 40 : 46)}px">${esc(line.text)}</div></div>`;
+      <div class="words"><div class="name" style="font-size:${z(30, 38)}px">${esc(who.name)}<span class="bars"></span></div>
+      <div class="line" style="font-size:${z(line.text.length > 100 ? 40 : 48, line.text.length > 100 ? 48 : 58)}px">${esc(line.text)}</div></div>`;
   }
   talk.querySelector(".bars").innerHTML = bars;
   talk.style.opacity = rest * clamp((t - line.start + 0.05) / 0.2);

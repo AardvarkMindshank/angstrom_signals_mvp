@@ -47,7 +47,7 @@ PRESENTERS = {
     "nav": {"title": "The Navigator", "voice": "af_sarah", "speed": 1.08},
     "deck": {"title": "The Deckhand", "voice": "bm_lewis", "speed": 1.08},
 }
-PRESENTERS["cat"] = {"title": "The Ship's Cat", "voice": "af_nicole", "speed": 1.25}
+PRESENTERS["cat"] = {"title": "The Ship's Cat", "voice": "af_nicole", "speed": 1.25, "gain": 1.05}   # 5% louder (Angus, 30 Nov)
 # The new crew (23 Nov 2026): the Cook (Italian, a little lower; his galley sways with the ship), the Admiral (rare, and
 # more likely on CPI and jobs-report days) and the Rat (raised voice, flickering candle; only on days the cat isn't on).
 PRESENTERS["cook"] = {"title": "The Ship's Cook", "voice": "im_nicola", "speed": 1.05, "pitch": -3, "effect": "sway"}
@@ -676,13 +676,14 @@ def graphics_data(facts: dict, sections: dict, day: datetime, load=None, views: 
 
 # ------------------------------------------------------------------------------------------------ voice and timeline
 
-def speak(text: str, path: Path, models: Path, voice: str = VOICE, speed: float = SPEED, pitch: float = 0) -> float:
+def speak(text: str, path: Path, models: Path, voice: str = VOICE, speed: float = SPEED, pitch: float = 0,
+          gain: float = 1.0) -> float:
     from kokoro_onnx import Kokoro
 
     kokoro = Kokoro(str(models / "kokoro-v1.0.onnx"), str(models / "voices-v1.0.bin"))
     samples, rate = kokoro.create(briefing._say_numbers(text), voice=voice, speed=speed,
                                   lang="en-gb" if voice.startswith("b") else "en-us")
-    pcm = (np.clip(np.asarray(samples, dtype=np.float32), -1, 1) * 32767).astype(np.int16)
+    pcm = (np.clip(np.asarray(samples, dtype=np.float32) * gain, -1, 1) * 32767).astype(np.int16)
     with wave.open(str(path), "wb") as wf:
         wf.setnchannels(1)
         wf.setsampwidth(2)
@@ -940,7 +941,9 @@ def render_layout(layout: str, spec: dict, segs: list[dict], library: Path, musi
         last = f"[v{i}]"
     voices = []
     for i, s in enumerate(caps):
-        f.append(f"[{2 + i}:a]aresample=48000,aformat=channel_layouts=stereo,adelay={int(s['start'] * 1000)}:all=1[ac{i}]")
+        gain = PRESENTERS.get(Path(s["clip"]).name.split("_")[0], {}).get("gain", 1.0)     # the Cat's clips: 5% louder
+        f.append(f"[{2 + i}:a]aresample=48000,aformat=channel_layouts=stereo,volume={gain},"
+                 f"adelay={int(s['start'] * 1000)}:all=1[ac{i}]")
         voices.append(f"[ac{i}]")
     base = 2 + n_caps
     for j, s in enumerate(narr):
@@ -1020,9 +1023,9 @@ def build(supabase, library: Path, music_dir: Path, out_dir: Path, models: Path,
     for kind, text in texts.items():
         path = work / f"narr_{kind}.wav"
         # The closing lines are Emma's, the voice of the app's daily briefing and the training videos (24 Nov 2026).
-        voice, speed, pitch = ((CLOSE_VOICE, CLOSE_SPEED, 0) if kind == "close"
-                               else (crew["voice"], crew["speed"], crew.get("pitch", 0)))
-        narr[kind] = {"file": str(path), "seconds": speak(text, path, models, voice, speed, pitch), "text": text}
+        voice, speed, pitch, gain = ((CLOSE_VOICE, CLOSE_SPEED, 0, 1.0) if kind == "close"
+                                     else (crew["voice"], crew["speed"], crew.get("pitch", 0), crew.get("gain", 1.0)))
+        narr[kind] = {"file": str(path), "seconds": speak(text, path, models, voice, speed, pitch, gain), "text": text}
     print(f"Stage: narration spoken in {time.time() - t0:.0f} s from the start", flush=True)
     rng = random.Random(day.date().isoformat())
     caps = {}
