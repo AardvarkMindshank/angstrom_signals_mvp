@@ -315,6 +315,7 @@ def on_screen(text: str) -> str:
     t = daily_video.digits_for_words(text)
     t = re.sub(r"\bminus (\d)", r"−\1", t)
     t = re.sub(r"\bplus (\d)", r"+\1", t)
+    t = t.replace("Market Navi", "MarketNavi").replace("S and P", "S&P")      # spelt for the voice, not the eye
     return re.sub(r"(\d) percent\b", r"\1%", t)
 
 

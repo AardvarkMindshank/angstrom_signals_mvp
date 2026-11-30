@@ -63,3 +63,7 @@ def test_words_on_screen_show_digits():
 
 def test_a_stocks_story_leaves_out_bitcoins_move():
     assert sv.story_facts({**B, "market": "stock"}, get=_no)["move"] == ""
+
+
+def test_names_on_screen_are_written_normally():
+    assert sv.on_screen("Market Navi says the S and P 500 rose") == "MarketNavi says the S&P 500 rose"
