@@ -1,0 +1,72 @@
+{
+ "title": "Fed signals no improvement in inflation before December rate decision",
+ "pair": "bridge",
+ "narrator": "cap",
+ "source": "ai",
+ "lines": [
+  {
+   "who": "cap",
+   "text": "Fed signals no improvement in inflation before December rate decision.",
+   "scene": "headline"
+  },
+  {
+   "who": "cat",
+   "text": "December already? My winter nap schedule is ruined.",
+   "scene": "headline"
+  },
+  {
+   "who": "cap",
+   "text": "Reported by The Japan Times, CNBC and MarketWatch at 13:15 UTC on the 25th.",
+   "scene": "sources"
+  },
+  {
+   "who": "cat",
+   "text": "Three sources? Sounds reliable, for once.",
+   "scene": "sources"
+  },
+  {
+   "who": "cap",
+   "text": "S and P 500 up 4.6 percent since the news.",
+   "scene": "chart"
+  },
+  {
+   "who": "cat",
+   "text": "Four point six up? Must be smooth sailing.",
+   "scene": "chart"
+  },
+  {
+   "who": "cap",
+   "text": "Market Navi readings show crypto sentiment at minus 16.",
+   "scene": "readings"
+  },
+  {
+   "who": "cat",
+   "text": "Minus sixteen, like my interest in your sailing stories.",
+   "scene": "readings"
+  },
+  {
+   "who": "cap",
+   "text": "Stock sentiment at plus 19.",
+   "scene": "readings"
+  },
+  {
+   "who": "cat",
+   "text": "Plus nineteen for stocks. Bet they found a sunny deck spot.",
+   "scene": "readings"
+  },
+  {
+   "who": "cap",
+   "text": "Those are the current Market Navi readings.",
+   "scene": "readings"
+  },
+  {
+   "who": "cap",
+   "text": "Back to you on deck.",
+   "scene": "readings"
+  }
+ ],
+ "opening": "open3",
+ "ending": "end4",
+ "seconds": 75.436,
+ "rejected": []
+}
