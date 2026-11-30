@@ -204,7 +204,7 @@ function render(t) {
   for (const id of ["top", "logo", "foot", "talk", "scenes"]) $(id).style.opacity = rest;
   // The crew's box: shown while a crew clip plays (opening and ending), faded in and out
   let boxK = 0;
-  for (const [a, b] of S.clips) boxK = Math.max(boxK, clamp((t - a + 0.3) / 0.3) * clamp((b + 0.3 - t) / 0.3));
+  for (const [a, b] of S.clips) boxK = Math.max(boxK, clamp((t - a + 0.3) / 0.3) * clamp((b - t) / 0.3));   // gone with the clip
   $("frame").style.opacity = boxK * rest;
   // The story's scenes: each crossfades in, moving gently
   const nodes = document.querySelectorAll("#scenes .scene");
