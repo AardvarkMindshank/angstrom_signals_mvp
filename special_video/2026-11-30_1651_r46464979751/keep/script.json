@@ -1,0 +1,66 @@
+{
+ "title": "Fed Notes No Improvement in Inflation Before December Meeting",
+ "pair": "galley",
+ "narrator": "deck",
+ "source": "ai",
+ "lines": [
+  {
+   "who": "deck",
+   "text": "The Fed stated that inflation has not improved ahead of its December decision on interest rates.",
+   "scene": "headline",
+   "cont": false
+  },
+  {
+   "who": "deck",
+   "text": "Reports point to possible rate rises by the Fed and the BOJ this month.",
+   "scene": "headline",
+   "cont": true
+  },
+  {
+   "who": "cook",
+   "text": "My sauce has thickened faster than that outlook.",
+   "scene": "sources",
+   "cont": false
+  },
+  {
+   "who": "deck",
+   "text": "The Japan Times, CNBC and MarketWatch carried the report at 13:15 UTC on 25 November 2026.",
+   "scene": "chart",
+   "cont": false
+  },
+  {
+   "who": "deck",
+   "text": "Since the news the S&P 500 has risen 4.6 percent.",
+   "scene": "chart",
+   "cont": true
+  },
+  {
+   "who": "cook",
+   "text": "Three pots on the stove and none of them boiling yet.",
+   "scene": "readings",
+   "cont": false
+  },
+  {
+   "who": "deck",
+   "text": "Market Navi readings show stock market news sentiment at +18 and crypto market news sentiment at -23.",
+   "scene": "readings",
+   "cont": false
+  },
+  {
+   "who": "cook",
+   "text": "At least the galley stays warmer than the numbers.",
+   "scene": "readings",
+   "cont": false
+  },
+  {
+   "who": "deck",
+   "text": "Stir less and listen more.",
+   "scene": "readings",
+   "cont": false
+  }
+ ],
+ "opening": "open3",
+ "ending": "end4",
+ "seconds": 66.821,
+ "rejected": []
+}
