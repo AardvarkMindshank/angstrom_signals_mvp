@@ -132,6 +132,9 @@ def guest_for(day: datetime, facts: dict | None, library: Path | None) -> str | 
         return None
     return guest
 GAP = 0.25                       # seconds between segments
+# 🖼️ The cover (30 Nov 2026): the video opens on a title card (the presenter, the date and the day's headline) held this
+# long, so every platform's default thumbnail is a picture worth tapping, not the blank blue opening.
+COVER_SECONDS = 1.2
 FPS = 30
 MUSIC = {"sunny": "1-Sunshine.mp3", "fair": "2-Springtime.mp3", "changeable": "3-Cloudy.mp3",
          "rough": "4-Rainy.mp3", "stormy": "5-Stormy.mp3"}
@@ -888,6 +891,23 @@ def clip_effect(clip: str, bw: int, bh: int) -> str:
     return fit
 
 
+def cover_spec(library: Path, caps: dict, spec: dict, work: Path) -> dict:
+    """The cover card's presenter picture: a still from the presenter's (or the guest's) welcome clip."""
+    out = {"end": COVER_SECONDS, "face": None,
+           "who": (spec.get("guest") or {}).get("title") or (spec.get("presenter") or {}).get("title") or ""}
+    clip = (caps.get("welcome") or {}).get("file")
+    if not clip:
+        return out
+    face = work / "cover_face.jpg"
+    try:
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "1.2", "-i", str(library / clip), "-frames:v", "1",
+                        "-q:v", "3", str(face)], check=True, timeout=60)
+        out["face"] = face.resolve().as_uri()
+    except Exception as exc:
+        print(f"Cover: no presenter picture ({str(exc)[:120]})")
+    return out
+
+
 def render_layout(layout: str, spec: dict, segs: list[dict], library: Path, music: Path, work: Path, out: Path) -> Path:
     W, H = LAYOUTS[layout]["size"]
     bx, by, bw, bh = LAYOUTS[layout]["box"]
@@ -1027,6 +1047,10 @@ def build(supabase, library: Path, music_dir: Path, out_dir: Path, models: Path,
             caps[kind] = {"file": clip, "seconds": speech_seconds(library / clip), "title": GUESTS[guest]}
         spec["guest"] = {"key": guest, "title": GUESTS[guest]}
     segs = timeline(caps, narr)
+    spec["cover"] = cover_spec(library, caps, spec, work)
+    for seg in segs:                                    # everything starts after the cover card
+        seg["start"] = round(seg["start"] + COVER_SECONDS, 3)
+        seg["end"] = round(seg["end"] + COVER_SECONDS, 3)
     filled = ensure_screens()
     if filled:
         print(f"App screens from the first fixed pictures: {', '.join(filled)}")
@@ -1078,8 +1102,9 @@ def compress(src: Path, dst: Path, layout: str) -> Path:
                     "-preset", "veryfast", "-crf", "27", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "96k",
                     "-movflags", "+faststart", str(tmp)], check=True)
     tmp.rename(dst)
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "4", "-i", str(dst), "-frames:v", "1", "-q:v", "4",
-                    str(dst.with_suffix(".jpg"))], check=True)
+    # The poster is the cover card (the app's video box, the pack page's "Save the cover", every platform's thumbnail).
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(COVER_SECONDS * 0.4), "-i", str(src), "-frames:v", "1",
+                    "-vf", f"scale={size}", "-q:v", "3", str(dst.with_suffix(".jpg"))], check=True)
     return dst
 
 

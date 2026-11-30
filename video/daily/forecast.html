@@ -35,6 +35,15 @@
   .row .price { font-size:32px; color:#e2e8f0; width:240px; text-align:right; }
   .row .chg { font-size:32px; width:150px; text-align:right; }
   .grid { display:grid; gap:24px; }
+  /* 🖼️ The cover card (the first second, and every platform's thumbnail) */
+  #cover { position:absolute; inset:0; display:none; }
+  #cover .face { position:absolute; border-radius:38px; overflow:hidden; background:#0b1f45;
+                 box-shadow:0 0 0 4px rgba(45,212,191,.7), 0 30px 80px rgba(0,0,0,.55), 0 0 80px rgba(45,212,191,.3); }
+  #cover .face img { width:100%; height:100%; object-fit:cover; display:block; }
+  #cover .who { position:absolute; text-align:center; }
+  #cover .who span { display:inline-block; border-radius:999px; background:rgba(245,165,36,.95); color:#1a1205; font-weight:800; }
+  #cover .words { position:absolute; display:flex; flex-direction:column; justify-content:center; }
+  #cover .logo { position:absolute; object-fit:contain; }
 </style></head>
 <body><div id="stage"><div id="bg"></div><div id="grid"></div>
 <svg id="waves" viewBox="0 0 1920 380" preserveAspectRatio="none">
@@ -47,6 +56,7 @@
 <div id="screens"></div>
 <div id="segs"></div>
 <div id="top"><span class="pill" id="topdate"></span><span id="topw"></span></div>
+<div id="cover"></div>
 <div id="foot">Readings describe markets. Not financial advice.</div>
 </div>
 <script>
@@ -378,8 +388,30 @@ window.setup = function (spec) {
     holder.appendChild(el);
   }
   buildScreens(spec.segments);
+  buildCover(spec);
   window.render(0);
 };
+
+// 🖼️ The cover card: the presenter in the frame, the edition, date and headline beside (below on the tall video), the
+// logo in the corner. Shown from the first frame until data.cover.end, then it fades into the opening.
+function buildCover(spec) {
+  const d = spec.data, c = d.cover || {};
+  if (!c.end) return;
+  const [bx, by, bw, bh] = spec.box;
+  const edition = d.weekend ? "Weekend<br>Outlook" : "Morning<br>Outlook";
+  const face = c.face ? `<div class="face" style="left:${bx}px;top:${by}px;width:${bw}px;height:${bh}px"><img src="${c.face}"></div>
+    ${c.who ? `<div class="who" style="left:${bx}px;width:${bw}px;top:${by + bh + 20}px"><span style="padding:${P ? "12px 30px" : "10px 26px"};font-size:${P ? 40 : 32}px">⚓ ${esc(c.who)}</span></div>` : ""}` : "";
+  const words = P ? `left:70px;right:70px;top:${by + bh + 120}px;bottom:120px;text-align:center;align-items:center;justify-content:flex-start`
+                  : `left:${bx + bw + 110}px;right:100px;top:${by}px;height:${bh}px`;
+  const logo = d.brand && d.brand.show && d.brand.logo
+    ? `<img class="logo" src="${d.brand.logo}" style="${P ? "left:50%;transform:translateX(-50%);top:46px;height:120px" : "right:60px;top:40px;height:110px"}">` : "";
+  $("cover").innerHTML = `${logo}${face}<div class="words" style="${words}">
+      ${P ? "" : `<div style="font-size:100px;line-height:1">${d.weather_icon || ""}</div>`}
+      <div class="kicker" style="font-size:${P ? 104 : 132}px;margin-top:${P ? 0 : 18}px">${P ? edition.replace("<br>", " ") : edition}</div>
+      <div class="sub" style="font-size:${P ? 50 : 50}px;margin-top:${P ? 22 : 24}px;color:#fff;font-weight:700">${P ? (d.weather_icon || "") + " " : ""}${esc(d.date)}</div>
+      ${d.headline && d.headline !== "Your Morning Outlook" ? `<div class="sub" style="font-size:${P ? 46 : 46}px;margin-top:${P ? 22 : 26}px;color:var(--amber);font-weight:800;line-height:1.15">${esc(d.headline)}</div>` : ""}
+    </div>`;
+}
 
 function wave(id, t, amp, len, speed, base, phase) {
   let d = `M0 380 L0 ${base}`;
@@ -418,6 +450,14 @@ window.render = function (t) {
   const last = S.segments[S.segments.length - 1];
   const first = S.segments[0];
   const opening = first.kind === "intro" && t < first.end;
-  $("top").style.opacity = t < last.start && !opening ? "1" : "0";
+  const coverEnd = (S.data.cover && S.data.cover.end) || 0;
+  $("top").style.opacity = t < last.start && !opening && t >= coverEnd ? "1" : "0";
+  const cv = $("cover");
+  if (coverEnd && t < coverEnd + 0.01) {
+    cv.style.display = "block";
+    const f = clamp((coverEnd - t) / 0.35);          // fades over its last 0.35 s
+    cv.style.opacity = String(f);
+    cv.style.transform = `scale(${1 + 0.04 * (1 - f)})`;
+  } else cv.style.display = "none";
 };
 </script></body></html>

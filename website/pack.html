@@ -55,6 +55,16 @@
     </div>
   </section>
 
+  <section class="card" id="cover">
+    <h2>Cover picture <small>for "Edit cover" → "Add from camera roll"</small></h2>
+    <img alt="Today's cover" style="display:block;width:100%;max-width:260px;margin:0 auto 12px;border-radius:14px">
+    <div class="state">The video opens on this cover, so it is already the default thumbnail.</div>
+    <div class="row">
+      <button class="main share" disabled>Save to Photos or share</button>
+      <button class="save" disabled>Download</button>
+    </div>
+  </section>
+
   <section class="card" id="captions">
     <h2>Captions</h2>
     <div class="caps"></div>
@@ -152,6 +162,25 @@
     if (auto) fetchIt(); else if (load) load.onclick = fetchIt;
   }
   setup("tall", vid("port"), "MarketNavi-" + (day || "video") + "-tall.mp4", true);
+  // 🖼️ The cover picture (the video's own first frame, saved beside it): for a platform's "add from camera roll".
+  (function () {
+    var box = document.getElementById("cover"), img = box.querySelector("img"), share = box.querySelector(".share"),
+        save = box.querySelector(".save"), url = vid("port").replace(/\.mp4(\?|$)/, ".jpg$1"), name = "MarketNavi-" + (day || "video") + "-cover.jpg", file = null;
+    if (!ok(url)) { box.hidden = true; return; }
+    img.src = url;
+    fetch(url, { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error(); return r.blob(); }).then(function (blob) {
+      file = new File([blob], name, { type: "image/jpeg" });
+      var canShare = navigator.canShare && navigator.canShare({ files: [file] });
+      share.hidden = !canShare; share.disabled = !canShare; save.disabled = false;
+      if (!canShare) save.className = "main save";
+    }).catch(function () { save.disabled = false; save.className = "main save"; share.hidden = true; });
+    share.onclick = function () { if (file) navigator.share({ files: [file] }).catch(function () {}); };
+    save.onclick = function () {
+      var a = document.createElement("a");
+      a.href = file ? URL.createObjectURL(file) : url + (url.indexOf("?") < 0 ? "?" : "&") + "download=" + encodeURIComponent(name);
+      a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    };
+  })();
   setup("wide", vid("land"), "MarketNavi-" + (day || "video") + "-wide.mp4", false);
 })();
 </script>
