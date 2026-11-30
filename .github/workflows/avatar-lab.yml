@@ -1,6 +1,7 @@
 # 🎭 Avatar lab (video/avatar_lab.py): presenter test images and clips on fal.ai, from a spec in video/avatar_lab/.
-# Private inputs (a photo) come from the reports branch encrypted with the AVATAR_LAB_KEY secret, and when that secret
-# is set every output is saved encrypted too; without it, outputs are saved as they are (for invented people only).
+# Private inputs come from the reports branch encrypted with the AVATAR_LAB_KEY secret. Only Angus's original photo
+# (avatar_lab/in_angus) has to stay private; everything the lab makes (cartoon characters, places, clips) is saved
+# as it is, so it can be looked at straight away (30 Nov 2026).
 name: avatar-lab
 on:
   workflow_dispatch:
@@ -15,15 +16,14 @@ on:
         description: "Set up the free Kokoro voice (for specs with speak jobs)"
         type: boolean
         default: false
-      plain:
-        description: "Save the outputs unencrypted (invented characters only: never with private inputs)"
-        type: boolean
-        default: false
       check:
         description: "Instead of making clips: frame strips of one presenter's library clips (e.g. mate; never cap)"
         default: ""
       unlock:
-        description: "Save these private inputs unencrypted: invented guests only, names starting guest_ (e.g. guest_cat_1.png)"
+        description: "Save these private inputs unencrypted (e.g. guest_cat_1.png; never the original photo in avatar_lab/in_angus)"
+        default: ""
+      unlock_run:
+        description: "Instead of making clips: save an earlier encrypted run unencrypted (its folder, e.g. avatar_lab/2026-11-30_1130_r46407409947)"
         default: ""
       recover:
         description: "Fetch clips fal already made instead of making new ones: '<start>,<end>' in UTC (blank: make)"
@@ -96,44 +96,45 @@ jobs:
         if: inputs.unlock != ''
         env:
           NAMES: ${{ inputs.unlock }}
+          FOLDER: ${{ inputs.private_inputs }}
         run: |
-          # The ship's cat and the holiday guests are original designs, saved encrypted only because the lab saves
-          # everything that way by default. Never anything else (the captain stays encrypted).
+          # Anything but the original photo (the in_angus folder) may be saved unencrypted.
+          case ",$FOLDER," in *in_angus*) echo "Refused: not with the original photo's folder"; exit 1 ;; esac
           mkdir -p out/unlocked
           for n in ${NAMES//,/ }; do
-            case "$n" in guest_*) cp "lab_in/$n" out/unlocked/ ;; *) echo "Refused: $n"; exit 1 ;; esac
+            case "$n" in */*|angus*) echo "Refused: $n"; exit 1 ;; esac
+            cp "lab_in/$n" out/unlocked/
           done
           bash .github/scripts/save_to_reports.sh "avatar_lab/unlocked" out/unlocked
+      - name: Unlock an earlier run
+        if: inputs.unlock_run != ''
+        env:
+          LAB_KEY: ${{ secrets.AVATAR_LAB_KEY }}
+          RUN: ${{ inputs.unlock_run }}
+        run: |
+          case "$RUN" in avatar_lab/20*) ;; *) echo "Refused: $RUN"; exit 1 ;; esac
+          git fetch -q origin reports
+          files=$(git ls-tree --name-only origin/reports "$RUN/" | grep -E 'lab\.tgz\.enc' | sort)
+          [ -n "$files" ] || { echo "No encrypted output in $RUN"; exit 1; }
+          for f in $files; do git show "origin/reports:$f"; done > lab.tgz.enc
+          openssl enc -d -aes-256-cbc -pbkdf2 -in lab.tgz.enc -out lab.tgz -pass env:LAB_KEY
+          mkdir -p un && tar -xzf lab.tgz -C un && rm -f lab.tgz lab.tgz.enc
+          ls un/avatar_lab | wc -l
+          bash .github/scripts/save_to_reports.sh "$RUN/plain" un/avatar_lab
       - name: ffmpeg (to match recovered clips by their sound)
         if: inputs.recover != '' || inputs.voice
         run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg >/dev/null
       - name: Make
-        if: inputs.check == '' && inputs.unlock == ''
+        if: inputs.check == '' && inputs.unlock == '' && inputs.unlock_run == ''
         env:
           FAL_KEY: ${{ secrets.FAL_KEY }}
           RECOVER: ${{ inputs.recover }}
         run: |
           git fetch -q origin reports || true     # for jobs that read a plain file from it (reports:...)
           python video/avatar_lab.py "video/avatar_lab/${{ inputs.spec }}" lab_in out/avatar_lab
-      - name: Keep (encrypted when the lab key is set)
-        if: always() && inputs.check == '' && inputs.unlock == ''
-        env:
-          LAB_KEY: ${{ secrets.AVATAR_LAB_KEY }}
-          PLAIN: ${{ inputs.plain && inputs.private_inputs == '' }}
+      - name: Keep
+        if: always() && inputs.check == '' && inputs.unlock == '' && inputs.unlock_run == ''
         run: |
           stamp="$(date -u +%Y-%m-%d_%H%M)_r${GITHUB_RUN_ID}"
-          if [ "$PLAIN" = "true" ]; then LAB_KEY=""; fi
-          if [ -n "$LAB_KEY" ]; then
-            mkdir -p out/avatar_lab_enc
-            tar -C out -czf lab.tgz avatar_lab
-            openssl enc -aes-256-cbc -pbkdf2 -salt -in lab.tgz -out out/avatar_lab_enc/lab.tgz.enc -pass env:LAB_KEY
-            # GitHub refuses files over 100 MB: big batches are kept in 90 MB parts (join them with cat to decrypt).
-            if [ "$(stat -c %s out/avatar_lab_enc/lab.tgz.enc)" -gt 94371840 ]; then
-              split -b 90m -d out/avatar_lab_enc/lab.tgz.enc out/avatar_lab_enc/lab.tgz.enc.part-
-              rm out/avatar_lab_enc/lab.tgz.enc
-            fi
-            bash .github/scripts/save_to_reports.sh "avatar_lab/$stamp" out/avatar_lab_enc
-          else
-            bash .github/scripts/save_to_reports.sh "avatar_lab/$stamp" out/avatar_lab
-          fi
+          bash .github/scripts/save_to_reports.sh "avatar_lab/$stamp" out/avatar_lab
           rm -rf lab_in
