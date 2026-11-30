@@ -1,0 +1,149 @@
+{
+ "about": "Breaking-news specials: the bridge pair's library (Captain and Cat). Openings and endings, each line animated on a close crop of the speaker only, to be pasted into the silent listening clip of the two-shot (idle_bridge_1.mp4 from run 46412957453).",
+ "jobs": [
+  {
+   "id": "say_open1_cap",
+   "speak": "All hands on deck! Big news just came over the wire.",
+   "voice": "bm_george",
+   "speed": 1.1
+  },
+  {
+   "id": "clip_open1_cap",
+   "stage": 1,
+   "model": "fal-ai/kling-video/ai-avatar/v2/standard",
+   "input": {
+    "image_url": "repo:video/avatar_lab/picks/special/bridge_cap_crop.png",
+    "audio_url": "out:say_open1_cap.wav",
+    "prompt": "The ship's captain speaking warmly to camera, natural head movement, body still."
+   }
+  },
+  {
+   "id": "say_open2_cat",
+   "speak": "Someone's ringing the ship's bell. That's either news, or dinner.",
+   "voice": "af_nicole",
+   "speed": 1.25
+  },
+  {
+   "id": "clip_open2_cat",
+   "stage": 1,
+   "model": "fal-ai/kling-video/ai-avatar/v2/standard",
+   "input": {
+    "image_url": "repo:video/avatar_lab/picks/special/bridge_cat_crop.png",
+    "audio_url": "out:say_open2_cat.wav",
+    "prompt": "The tuxedo cat speaking, dry and deadpan, small head movements, body still."
+   }
+  },
+  {
+   "id": "say_open3_cap",
+   "speak": "Hold your course, everyone. This one's worth a moment of your time.",
+   "voice": "bm_george",
+   "speed": 1.1
+  },
+  {
+   "id": "clip_open3_cap",
+   "stage": 1,
+   "model": "fal-ai/kling-video/ai-avatar/v2/standard",
+   "input": {
+    "image_url": "repo:video/avatar_lab/picks/special/bridge_cap_crop.png",
+    "audio_url": "out:say_open3_cap.wav",
+    "prompt": "The ship's captain speaking warmly to camera, natural head movement, body still."
+   }
+  },
+  {
+   "id": "say_open4_cap",
+   "speak": "Breaking news, crew.",
+   "voice": "bm_george",
+   "speed": 1.1
+  },
+  {
+   "id": "clip_open4_cap",
+   "stage": 1,
+   "model": "fal-ai/kling-video/ai-avatar/v2/standard",
+   "input": {
+    "image_url": "repo:video/avatar_lab/picks/special/bridge_cap_crop.png",
+    "audio_url": "out:say_open4_cap.wav",
+    "prompt": "The ship's captain speaking warmly to camera, natural head movement, body still."
+   }
+  },
+  {
+   "id": "say_open4_cat",
+   "speak": "I was napping. This had better be good.",
+   "voice": "af_nicole",
+   "speed": 1.25
+  },
+  {
+   "id": "clip_open4_cat",
+   "stage": 1,
+   "model": "fal-ai/kling-video/ai-avatar/v2/standard",
+   "input": {
+    "image_url": "repo:video/avatar_lab/picks/special/bridge_cat_crop.png",
+    "audio_url": "out:say_open4_cat.wav",
+    "prompt": "The tuxedo cat speaking, dry and deadpan, small head movements, body still."
+   }
+  },
+  {
+   "id": "say_end1_cap",
+   "speak": "That's the news. Steady hands on the wheel, everyone.",
+   "voice": "bm_george",
+   "speed": 1.1
+  },
+  {
+   "id": "clip_end1_cap",
+   "stage": 1,
+   "model": "fal-ai/kling-video/ai-avatar/v2/standard",
+   "input": {
+    "image_url": "repo:video/avatar_lab/picks/special/bridge_cap_crop.png",
+    "audio_url": "out:say_end1_cap.wav",
+    "prompt": "The ship's captain speaking warmly to camera, natural head movement, body still."
+   }
+  },
+  {
+   "id": "say_end2_cat",
+   "speak": "Well. I'm going back to sleep. Wake me if anything else happens.",
+   "voice": "af_nicole",
+   "speed": 1.25
+  },
+  {
+   "id": "clip_end2_cat",
+   "stage": 1,
+   "model": "fal-ai/kling-video/ai-avatar/v2/standard",
+   "input": {
+    "image_url": "repo:video/avatar_lab/picks/special/bridge_cat_crop.png",
+    "audio_url": "out:say_end2_cat.wav",
+    "prompt": "The tuxedo cat speaking, dry and deadpan, small head movements, body still."
+   }
+  },
+  {
+   "id": "say_end3_cap",
+   "speak": "We'll keep watch, and let you know if the wind changes.",
+   "voice": "bm_george",
+   "speed": 1.1
+  },
+  {
+   "id": "clip_end3_cap",
+   "stage": 1,
+   "model": "fal-ai/kling-video/ai-avatar/v2/standard",
+   "input": {
+    "image_url": "repo:video/avatar_lab/picks/special/bridge_cap_crop.png",
+    "audio_url": "out:say_end3_cap.wav",
+    "prompt": "The ship's captain speaking warmly to camera, natural head movement, body still."
+   }
+  },
+  {
+   "id": "say_end4_cat",
+   "speak": "Remember: calm seas never made a good sailor. Or so he keeps telling me.",
+   "voice": "af_nicole",
+   "speed": 1.25
+  },
+  {
+   "id": "clip_end4_cat",
+   "stage": 1,
+   "model": "fal-ai/kling-video/ai-avatar/v2/standard",
+   "input": {
+    "image_url": "repo:video/avatar_lab/picks/special/bridge_cat_crop.png",
+    "audio_url": "out:say_end4_cat.wav",
+    "prompt": "The tuxedo cat speaking, dry and deadpan, small head movements, body still."
+   }
+  }
+ ]
+}
