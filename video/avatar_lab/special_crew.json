@@ -1,0 +1,60 @@
+{
+ "about": "Breaking-news specials, steps 1 and 2: the three double acts together in one shared place (two options each), then a same-shot talking test on the bridge (each of the pair speaks once, to see whether only the speaker's mouth moves).",
+ "jobs": [
+  {
+   "id": "pair_bridge",
+   "model": "fal-ai/flux-pro/kontext/max/multi",
+   "input": {
+    "image_urls": ["file:face_3d_1.png", "reports:avatar_lab/unlocked/unlocked/guest_cat_1.png"],
+    "prompt": "Put the ship's captain from the first picture and the black-and-white tuxedo ship's cat from the second picture together in one scene on the bridge of a wooden sailing ship. The captain stands beside the ship's wheel, the cat sits upright on the chart table next to him at the same eye height, both looking towards the camera, mouths closed, a little space between them. Brass compass, rolled charts, a big window behind them with the sea and a grey sky. Medium two-shot, framed from the waist up, both faces clearly visible and well lit. Keep both characters exactly as in their pictures and the same polished 3D animated film style.",
+    "num_images": 2,
+    "output_format": "png",
+    "aspect_ratio": "16:9"
+   }
+  },
+  {
+   "id": "pair_chartroom",
+   "model": "fal-ai/flux-pro/kontext/max/multi",
+   "input": {
+    "image_urls": ["file:face_3d_1.png", "file:crew_mate_b_1.png"],
+    "prompt": "Put the ship's captain from the first picture and the navigator from the second picture together in one scene in a small wood-panelled chart room below deck, lit warmly by a hanging brass oil lamp. They stand side by side behind a table covered with a large sea chart, dividers and a brass sextant, both looking towards the camera, mouths closed, a little space between them. Medium two-shot from the waist up, both faces clearly visible and well lit. Keep both characters exactly as in their pictures and the same polished 3D animated film style.",
+    "num_images": 2,
+    "output_format": "png",
+    "aspect_ratio": "16:9"
+   }
+  },
+  {
+   "id": "pair_galley",
+   "model": "fal-ai/flux-pro/kontext/max/multi",
+   "input": {
+    "image_urls": ["file:crew_deck_a_2.png", "repo:video/avatar_lab/picks/cookF.png"],
+    "prompt": "Put the deckhand from the first picture and the cook from the second picture together in one scene in a cramped, steamy ship's galley below deck, with no windows and no daylight at all: lit only by the orange glow of an iron stove and a swinging lantern. Pots steaming, hanging ladles, pies on the counter. The cook stands at the stove, the deckhand leans on the counter beside him, both looking towards the camera, mouths closed, a little space between them. Medium two-shot from the waist up, both faces clearly visible. Keep both characters exactly as in their pictures and the same polished 3D animated film style.",
+    "num_images": 2,
+    "output_format": "png",
+    "aspect_ratio": "16:9"
+   }
+  },
+  {"id": "say_test_cap", "speak": "All hands! Big news has just come over the wire.", "voice": "bm_george", "speed": 1.1},
+  {"id": "say_test_cat", "speak": "I've been asked to stay calm. I am always calm.", "voice": "af_nicole", "speed": 1.25},
+  {
+   "id": "test_bridge_cap",
+   "stage": 1,
+   "model": "fal-ai/kling-video/ai-avatar/v2/standard",
+   "input": {
+    "image_url": "out:pair_bridge_1.png",
+    "audio_url": "out:say_test_cap.wav",
+    "prompt": "Only the ship's captain speaks, with natural head movement; the cat beside him stays silent with its mouth closed, listening, blinking and turning its head towards him."
+   }
+  },
+  {
+   "id": "test_bridge_cat",
+   "stage": 1,
+   "model": "fal-ai/kling-video/ai-avatar/v2/standard",
+   "input": {
+    "image_url": "out:pair_bridge_1.png",
+    "audio_url": "out:say_test_cat.wav",
+    "prompt": "Only the tuxedo cat speaks, dry and deadpan; the captain beside it stays silent with his mouth closed, listening and glancing at the cat."
+   }
+  }
+ ]
+}

@@ -9,7 +9,7 @@ on:
         description: "Spec file in video/avatar_lab/ (e.g. presenters.json)"
         default: presenters.json
       private_inputs:
-        description: "Encrypted inputs folder on the reports branch (blank: none)"
+        description: "Encrypted inputs folder(s) on the reports branch, comma-separated (blank: none)"
         default: ""
       voice:
         description: "Set up the free Kokoro voice (for specs with speak jobs)"
@@ -85,9 +85,11 @@ jobs:
           [ -n "$LAB_KEY" ] || { echo "AVATAR_LAB_KEY is not set"; exit 1; }
           git fetch -q origin reports
           mkdir -p lab_in
-          for f in $(git ls-tree --name-only origin/reports "$FOLDER/"); do
-            git show "origin/reports:$f" > enc.bin
-            openssl enc -d -aes-256-cbc -pbkdf2 -in enc.bin -out "lab_in/$(basename "${f%.enc}")" -pass env:LAB_KEY
+          for d in ${FOLDER//,/ }; do
+            for f in $(git ls-tree --name-only origin/reports "$d/"); do
+              git show "origin/reports:$f" > enc.bin
+              openssl enc -d -aes-256-cbc -pbkdf2 -in enc.bin -out "lab_in/$(basename "${f%.enc}")" -pass env:LAB_KEY
+            done
           done
           rm -f enc.bin
       - name: Unlock invented characters
