@@ -201,8 +201,10 @@ def template_lines(f: dict, narrator: str, other: str) -> list[dict]:
     """A plain script from the bulletin, when the AI is unavailable or its words fail a check."""
     quips = {"cat": ("And who says so?", "And our readings?", "Noted. I'll keep one eye open."),
              "cap": ("Who's reporting it?", "And what do our readings show?", "Steady as she goes, then.")}[other]
-    lines = [{"who": narrator, "text": f"Here's the news. {f['title']}.", "scene": "headline"},
-             {"who": narrator, "text": f["summary"], "scene": "headline"},
+    lines = [{"who": narrator, "text": f"Here's the news. {f['title'].rstrip('.')}.", "scene": "headline"}]
+    lines += [{"who": narrator, "text": x, "scene": "headline"}
+              for x in re.split(r"(?<=[.!?])\s+", f["summary"].strip()) if x][:3]
+    lines += [
              {"who": other, "text": quips[0], "scene": "sources"},
              {"who": narrator, "text": f"It was reported by {', '.join(f['outlets'][:3])}"
                                        + (f" and {len(f['outlets']) - 3} more." if len(f["outlets"]) > 3 else "."),
@@ -239,9 +241,12 @@ def check_lines(lines, f: dict, narrator: str, other: str) -> str | None:
         return "advice wording"
     known = daily_video.known_numbers(f["title"], f["summary"], f["readings"], f["move"],
                                       [c.get("change") for c in f["charts"]], [m["value"] for m in f["moods"]],
-                                      len(f["outlets"]), max(len(f["outlets"]) - 1, 0), max(len(f["outlets"]) - 3, 0), 100)
+                                      len(f["outlets"]), max(len(f["outlets"]) - 1, 0), max(len(f["outlets"]) - 3, 0), 100, 500)
     bad = daily_video.unknown_numbers(daily_video.digits_for_words(text), known)
     return f"numbers not in the facts: {bad[:4]}" if bad else None
+
+
+REJECTED: list = []           # the AI's unusable tries, kept in script.json for review (news words only)
 
 
 def write_lines(f: dict, narrator: str, other: str, chat=None) -> tuple[list[dict], str]:
@@ -261,6 +266,8 @@ def write_lines(f: dict, narrator: str, other: str, chat=None) -> tuple[list[dic
                 out = breaking_news._json(chat(system, ask, 1500)) or {}
                 lines = out.get("lines") if isinstance(out, dict) else None
                 why = check_lines(lines, f, narrator, other)
+                if why is not None:
+                    REJECTED.append({"why": why, "lines": lines})
                 if why is None:
                     return [{"who": x["who"], "text": _clean(x["text"]), "scene": x.get("scene")} for x in lines], "ai"
                 ask = facts_text(f) + f"\n\n(The last try couldn't be used: {why}. Please fix that.)"
@@ -418,14 +425,15 @@ def build(bulletin: dict, library: Path, music: Path, out_dir: Path, models: Pat
         print(f"Made {layout}")
     (out_dir / "script.json").write_text(json.dumps({"title": f["title"], "pair": pair, "narrator": narrator,
                                                      "source": source, "lines": lines, "opening": opening,
-                                                     "ending": ending, "seconds": tl["total"]}, indent=1))
+                                                     "ending": ending, "seconds": tl["total"],
+                                                     "rejected": REJECTED}, indent=1))
     return {"files": files, "seconds": tl["total"], "source": source}
 
 
-def sample_bulletin(db, chat=None) -> dict | None:
-    """For a test: the most important widely reported story of the last day, written as a bulletin (not saved)."""
+def sample_bulletin(db, chat=None, hours: int = 24) -> dict | None:
+    """For a test: the most important widely reported story of the last `hours`, written as a bulletin (not saved)."""
     import breaking_news as bn
-    bn.FRESH_HOURS = 24
+    bn.FRESH_HOURS = hours
     chat = chat or bn.default_chat()
     stories = bn.fresh_stories(datetime.now(timezone.utc).timestamp())
     if not stories or chat is None:
@@ -445,7 +453,7 @@ def main() -> int:
     import run_briefings
     db, _url = run_briefings._client()
     if "--sample" in a:
-        bulletin = sample_bulletin(db)
+        bulletin = sample_bulletin(db, hours=int(get("--sample-hours", "24")))
     else:
         rows = db.table("bulletins").select("*").eq("id", int(get("--bulletin"))).execute().data or []
         bulletin = rows[0] if rows else None
