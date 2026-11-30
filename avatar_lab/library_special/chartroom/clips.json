@@ -1,0 +1,88 @@
+{
+ "open1": {
+  "lines": [
+   {
+    "who": "cap",
+    "text": "Navigator, put the charts down. Money's on the move.",
+    "start": 0.4,
+    "end": 4.011
+   }
+  ]
+ },
+ "open2": {
+  "lines": [
+   {
+    "who": "nav",
+    "text": "News just in, Captain. And no, it's not about your pension.",
+    "start": 0.4,
+    "end": 4.032
+   }
+  ]
+ },
+ "open3": {
+  "lines": [
+   {
+    "who": "cap",
+    "text": "Gather round, everyone. The markets have been busy.",
+    "start": 0.4,
+    "end": 3.755
+   }
+  ]
+ },
+ "open4": {
+  "lines": [
+   {
+    "who": "cap",
+    "text": "Good news or bad news?",
+    "start": 0.4,
+    "end": 2.603
+   },
+   {
+    "who": "nav",
+    "text": "That depends entirely on your portfolio, Captain.",
+    "start": 2.953,
+    "end": 5.774
+   }
+  ]
+ },
+ "end1": {
+  "lines": [
+   {
+    "who": "cap",
+    "text": "That's the news. Now, back to plotting a sensible course.",
+    "start": 0.4,
+    "end": 4.139
+   }
+  ]
+ },
+ "end2": {
+  "lines": [
+   {
+    "who": "nav",
+    "text": "Logged, charted and filed. Unlike the Captain's receipts.",
+    "start": 0.4,
+    "end": 3.819
+   }
+  ]
+ },
+ "end3": {
+  "lines": [
+   {
+    "who": "cap",
+    "text": "The sea's never calm for long. Neither are the markets.",
+    "start": 0.4,
+    "end": 4.181
+   }
+  ]
+ },
+ "end4": {
+  "lines": [
+   {
+    "who": "nav",
+    "text": "The numbers don't lie, Captain. Your expense reports, however...",
+    "start": 0.4,
+    "end": 4.075
+   }
+  ]
+ }
+}

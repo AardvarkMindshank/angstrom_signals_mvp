@@ -1,0 +1,88 @@
+{
+ "open1": {
+  "lines": [
+   {
+    "who": "deck",
+    "text": "Chef! Turn the stove down, there's news!",
+    "start": 0.4,
+    "end": 2.773
+   }
+  ]
+ },
+ "open2": {
+  "lines": [
+   {
+    "who": "cook",
+    "text": "News? In my kitchen? Fine. But quickly, the sauce is on.",
+    "start": 0.4,
+    "end": 3.738
+   }
+  ]
+ },
+ "open3": {
+  "lines": [
+   {
+    "who": "deck",
+    "text": "Breaking news, straight from the galley.",
+    "start": 0.4,
+    "end": 2.795
+   }
+  ]
+ },
+ "open4": {
+  "lines": [
+   {
+    "who": "deck",
+    "text": "Big news, Chef!",
+    "start": 0.4,
+    "end": 1.707
+   },
+   {
+    "who": "cook",
+    "text": "Bigger than my lasagne? Impossible.",
+    "start": 2.057,
+    "end": 4.563
+   }
+  ]
+ },
+ "end1": {
+  "lines": [
+   {
+    "who": "deck",
+    "text": "That's the news from below decks!",
+    "start": 0.4,
+    "end": 2.496
+   }
+  ]
+ },
+ "end2": {
+  "lines": [
+   {
+    "who": "cook",
+    "text": "Okay, enough news. Now, who wants pasta?",
+    "start": 0.4,
+    "end": 3.077
+   }
+  ]
+ },
+ "end3": {
+  "lines": [
+   {
+    "who": "deck",
+    "text": "We'll keep you posted. Back to the potatoes.",
+    "start": 0.4,
+    "end": 3.328
+   }
+  ]
+ },
+ "end4": {
+  "lines": [
+   {
+    "who": "cook",
+    "text": "Markets go up, markets go down. Lunch is always at noon.",
+    "start": 0.4,
+    "end": 4.208
+   }
+  ]
+ }
+}
