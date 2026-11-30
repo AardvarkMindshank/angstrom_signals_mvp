@@ -128,3 +128,9 @@ def test_special_captions():
     c = social_post.special_captions({"title": "Fed cuts rates.", "summary": "The Fed cut rates by a point. More later."})
     assert c["youtube_title"] == "Breaking news: Fed cuts rates" and "The Fed cut rates by a point." in c["telegram"]
     assert "More later" not in c["x"] and len(c["x"]) < 280
+
+
+def test_money_on_screen_keeps_its_scale():
+    assert sv.on_screen("shedding around 350 billion dollars in value") == "shedding around $350 billion in value"
+    assert sv.on_screen("about three hundred and fifty billion dollars") == "about $350 billion"
+    assert sv.on_screen("Bitcoin at 91,200 dollars") == "Bitcoin at $91,200"

@@ -335,7 +335,22 @@ def pieces(lines: list[dict]) -> list[dict]:
 def on_screen(text: str) -> str:
     """The words as shown: numbers the AI spelt out for the voice back in digits ("minus 16", "4.7 percent")."""
     import daily_video
+    # The check's word-to-digit swap drops "billion" after digits (30 Nov 2026: "350 billion dollars" showed as "350
+    # dollars"), so scales are kept aside first, and big numbers written out in words are shown with their scale.
+    kept = []
+    text = re.sub(r"(\d[\d,]*(?:\.\d+)?)\s+(thousand|million|billion|trillion)\b",
+                  lambda m: kept.append(m.group(0)) or f"@@{len(kept) - 1}@@", text, flags=re.I)
     t = daily_video.digits_for_words(text)
+
+    def scaled(m):
+        v = float(m.group(0))
+        for size, word in ((1e12, "trillion"), (1e9, "billion"), (1e6, "million")):
+            if v >= size:
+                return f"{v / size:g} {word}"
+        return m.group(0)
+    t = re.sub(r"(?<![\d.,])\d{7,}(?![\d.,])", scaled, t)
+    t = re.sub(r"@@(\d+)@@", lambda m: kept[int(m.group(1))], t)
+    t = re.sub(r"\b(\d[\d,]*(?:\.\d+)?(?: (?:thousand|million|billion|trillion))?) (?:US )?dollars\b", r"$\1", t)
     t = re.sub(r"\bminus (\d)", r"−\1", t)
     t = re.sub(r"\bplus (\d)", r"+\1", t)
     t = t.replace("Market Navi", "MarketNavi").replace("S and P", "S&P")      # spelt for the voice, not the eye
