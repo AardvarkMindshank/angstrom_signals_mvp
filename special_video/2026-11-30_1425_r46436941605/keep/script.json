@@ -1,0 +1,51 @@
+{
+ "title": "Stock Market News for Late November 2026",
+ "pair": "bridge",
+ "narrator": "cap",
+ "source": "numbers not in the facts: ['46', '61', '500']",
+ "lines": [
+  {
+   "who": "cap",
+   "text": "Here's the news. Stock Market News for Late November 2026.",
+   "scene": "headline"
+  },
+  {
+   "who": "cap",
+   "text": "Stock market news for November 30 and November 27, 2026, was issued. Airport updates on the global market for the week of November 30 were also provided. The reports were published by Zacks Investment Research and two other sources.",
+   "scene": "headline"
+  },
+  {
+   "who": "cat",
+   "text": "And who says so?",
+   "scene": "sources"
+  },
+  {
+   "who": "cap",
+   "text": "It was reported by Zacks Investment Research, Yahoo Finance, Aviation Week.",
+   "scene": "sources"
+  },
+  {
+   "who": "cap",
+   "text": "S&P 500 is up 0.7 percent since the news broke.",
+   "scene": "chart"
+  },
+  {
+   "who": "cat",
+   "text": "And our readings?",
+   "scene": "readings"
+  },
+  {
+   "who": "cap",
+   "text": "Market Navi's readings show crypto market news sentiment at -16 and stock market news sentiment at +19.",
+   "scene": "readings"
+  },
+  {
+   "who": "cat",
+   "text": "Noted. I'll keep one eye open.",
+   "scene": "readings"
+  }
+ ],
+ "opening": "open4",
+ "ending": "end4",
+ "seconds": 66.299
+}
