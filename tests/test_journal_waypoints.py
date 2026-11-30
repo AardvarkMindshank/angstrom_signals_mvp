@@ -129,7 +129,7 @@ def test_request_and_todo():
     assert req.index("Your vessels") < req.index("Your waypoints") < req.index("Hazards") and "Under 550 words" in req
     assert navigator.passage_request(None) == navigator.PASSAGE_REQUEST
     todo = jw.todo_line(f)
-    assert todo.startswith("Set today's plan") and "your new position a purpose" in todo
+    assert todo.startswith("Chart today's course") and "your new position a purpose" in todo
     f2 = {**f, "open_without_a_purpose": 0, "check_in_run_days": 4}
     assert jw.todo_line(f2).endswith("You've checked in 4 days in a row: keep it going.")
 

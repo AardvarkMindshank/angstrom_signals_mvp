@@ -202,10 +202,10 @@ def gather(db, user_id: str, zone: str = "UTC", now: datetime | None = None) -> 
 
 
 def todo_line(facts: dict | None) -> str:
-    """The closing to-do, written without AI: set today's plan this morning, check in tonight, and the loose ends."""
+    """The closing to-do, written without AI: chart today's course this morning, check in tonight, and the loose ends."""
     if not facts:
         return ""
-    line = "Set today's plan in your Daily log this morning, and check in this evening with how the day went."
+    line = "Chart today's course in your Daily log this morning, and check in this evening with how the day went."
     n = facts.get("open_without_a_purpose") or 0
     if n:
         line += f" Give {'your new position' if n == 1 else f'your {n} new positions'} a purpose while you're there."
