@@ -1,0 +1,45 @@
+{
+ "about": "Breaking-news specials: two fixes for both mouths moving in the same shot. (1) LongCat Multi Avatar, made for two speakers (left = Captain, right = Cat, one after the other). (2) Our usual model on a close crop of each speaker only, plus a silent idle clip of the whole shot to paste them into.",
+ "jobs": [
+  {
+   "id": "longcat_bridge",
+   "model": "fal-ai/longcat-multi-avatar/image-audio-to-video",
+   "input": {
+    "image_url": "reports:avatar_lab/2026-11-30_1123_r46407409947/plain/avatar_lab/pair_bridge_1.png",
+    "audio_url_person1": "reports:avatar_lab/2026-11-30_1123_r46407409947/plain/avatar_lab/say_test_cap.wav",
+    "audio_url_person2": "reports:avatar_lab/2026-11-30_1123_r46407409947/plain/avatar_lab/say_test_cat.wav",
+    "audio_type": "add",
+    "num_segments": 2,
+    "resolution": "480p",
+    "prompt": "A 3D animated ship's captain and his tuxedo ship's cat on the deck of a sailing ship, taking turns to speak; whoever is not speaking keeps their mouth closed and listens, glancing at the other."
+   }
+  },
+  {
+   "id": "idle_bridge",
+   "model": "fal-ai/kling-video/ai-avatar/v2/standard",
+   "input": {
+    "image_url": "reports:avatar_lab/2026-11-30_1123_r46407409947/plain/avatar_lab/pair_bridge_1.png",
+    "audio_url": "repo:video/avatar_lab/picks/special/silence_8s.wav",
+    "prompt": "Both characters stay silent with their mouths still, listening, blinking and breathing gently, small natural head movements."
+   }
+  },
+  {
+   "id": "crop_cap",
+   "model": "fal-ai/kling-video/ai-avatar/v2/standard",
+   "input": {
+    "image_url": "repo:video/avatar_lab/picks/special/bridge_cap_crop.png",
+    "audio_url": "reports:avatar_lab/2026-11-30_1123_r46407409947/plain/avatar_lab/say_test_cap.wav",
+    "prompt": "The ship's captain speaking warmly to camera, natural head movement, body still."
+   }
+  },
+  {
+   "id": "crop_cat",
+   "model": "fal-ai/kling-video/ai-avatar/v2/standard",
+   "input": {
+    "image_url": "repo:video/avatar_lab/picks/special/bridge_cat_crop.png",
+    "audio_url": "reports:avatar_lab/2026-11-30_1123_r46407409947/plain/avatar_lab/say_test_cat.wav",
+    "prompt": "The tuxedo cat speaking, dry and deadpan, small head movements, body still."
+   }
+  }
+ ]
+}
