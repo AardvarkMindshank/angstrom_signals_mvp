@@ -136,7 +136,8 @@ def test_money_on_screen_keeps_its_scale():
     assert sv.on_screen("Bitcoin at 91,200 dollars") == "Bitcoin at $91,200"
 
 
-def test_a_pair_is_picked_from_those_in_the_library(tmp_path):
+def test_a_pair_is_picked_from_those_in_the_library(tmp_path, monkeypatch):
+    monkeypatch.setattr(sv, "READY", {"bridge", "chartroom", "galley"})
     for p in ("bridge", "galley"):
         (tmp_path / p).mkdir()
         (tmp_path / p / "clips.json").write_text("{}")
