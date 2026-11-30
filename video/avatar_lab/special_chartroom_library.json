@@ -12,7 +12,7 @@
   },
   {
    "id": "say_open1_cap",
-   "speak": "To the chart room, everyone. News has just come in.",
+   "speak": "Navigator, put the charts down. Money's on the move.",
    "voice": "bm_george",
    "speed": 1.1
   },
@@ -28,7 +28,7 @@
   },
   {
    "id": "say_open2_nav",
-   "speak": "I've plotted it, checked it twice, and yes. It's news.",
+   "speak": "News just in, Captain. And no, it's not about your pension.",
    "voice": "af_sarah",
    "speed": 1.08
   },
@@ -44,7 +44,7 @@
   },
   {
    "id": "say_open3_cap",
-   "speak": "Gather round the chart table. This one matters.",
+   "speak": "Gather round, everyone. The markets have been busy.",
    "voice": "bm_george",
    "speed": 1.1
   },
@@ -60,7 +60,7 @@
   },
   {
    "id": "say_open4_cap",
-   "speak": "Navigator, what have we got?",
+   "speak": "Good news or bad news?",
    "voice": "bm_george",
    "speed": 1.1
   },
@@ -76,7 +76,7 @@
   },
   {
    "id": "say_open4_nav",
-   "speak": "Something worth marking on the map, Captain.",
+   "speak": "That depends entirely on your portfolio, Captain.",
    "voice": "af_sarah",
    "speed": 1.08
   },
@@ -92,7 +92,7 @@
   },
   {
    "id": "say_end1_cap",
-   "speak": "That's the news. We'll keep our eyes on the horizon.",
+   "speak": "That's the news. Now, back to plotting a sensible course.",
    "voice": "bm_george",
    "speed": 1.1
   },
@@ -108,7 +108,7 @@
   },
   {
    "id": "say_end2_nav",
-   "speak": "Charted and logged. I'll tell you if the course changes.",
+   "speak": "Logged, charted and filed. Unlike the Captain's receipts.",
    "voice": "af_sarah",
    "speed": 1.08
   },
@@ -124,7 +124,7 @@
   },
   {
    "id": "say_end3_cap",
-   "speak": "We'll keep watch, and report back if anything shifts.",
+   "speak": "The sea's never calm for long. Neither are the markets.",
    "voice": "bm_george",
    "speed": 1.1
   },
@@ -140,7 +140,7 @@
   },
   {
    "id": "say_end4_nav",
-   "speak": "And that, Captain, is why we always carry a map.",
+   "speak": "The numbers don't lie, Captain. Your expense reports, however...",
    "voice": "af_sarah",
    "speed": 1.08
   },
