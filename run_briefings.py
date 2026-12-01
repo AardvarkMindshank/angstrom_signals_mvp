@@ -438,6 +438,52 @@ def diagnose_admins(now: datetime | None = None) -> None:
               f"audio_days={sorted(meta)[-4:]} logbook_days={[str(p.get('day') or p.get('created_at'))[:10] for p in plans]}")
         if state.get("error"):
             print(f"Admin {n} last error: {str(state['error'])[:160]}")
+        if n <= len(ids):
+            _journal_counts(db, user_id, b["zone"], n)
+
+
+def _journal_counts(db, user_id: str, zone: str, n: int) -> None:
+    """The Journal's trade counts by month (counts only): own trades opened and closed, copied, rewards, and the days
+    with an own trade opened or closed, as the Journal's Overview counts trading days."""
+    import journal_waypoints
+    from collections import Counter
+
+    def day(v):
+        return briefing.local_now(zone, datetime.fromisoformat(str(v).replace("Z", "+00:00"))).date().isoformat() if v else None
+
+    trips, page = [], 0
+    while True:
+        got = db.table("trade_round_trips").select("opened_at,closed_at,copied,reward").eq("user_id", user_id) \
+            .range(page * 1000, page * 1000 + 999).execute().data or []
+        trips += got
+        if len(got) < 1000:
+            break
+        page += 1
+    opens = db.table("trade_open_positions").select("opened_at,copied,asset_class,leverage,direction,invested_usd,symbol") \
+        .eq("user_id", user_id).limit(5000).execute().data or []
+    c = Counter()
+    days = {}
+    for t in trips:
+        for col, kind in (("opened_at", "opened"), ("closed_at", "closed")):
+            d = day(t.get(col))
+            if not d:
+                continue
+            tag = "copied" if t.get("copied") else "reward" if t.get("reward") else "own"
+            c[(d[:7], f"trips_{kind}_{tag}")] += 1
+            if tag == "own":
+                days.setdefault(d[:7], set()).add(d)
+    for p in opens:
+        d = day(p.get("opened_at"))
+        if not d:
+            continue
+        tag = "copied" if p.get("copied") else "reward" if journal_waypoints.reward_position(p) else "own"
+        c[(d[:7], f"open_{tag}")] += 1
+        if tag == "own":
+            days.setdefault(d[:7], set()).add(d)
+    print(f"Admin {n} journal: {len(trips)} round trips, {len(opens)} open positions in all")
+    for m in sorted({k[0] for k in c})[-4:]:
+        parts = ", ".join(f"{k}={v}" for (mm, k), v in sorted(c.items()) if mm == m)
+        print(f"Admin {n} journal {m}: {parts}; days with an own trade={len(days.get(m, ()))}")
 
 
 def main() -> int:
