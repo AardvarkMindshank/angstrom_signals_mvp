@@ -1,0 +1,110 @@
+{
+ "about": "Free check of which talking and video models this account can call (an empty request each).",
+ "jobs": [
+  {
+   "id": "p0",
+   "probe": true,
+   "model": "fal-ai/ai-avatar/multi"
+  },
+  {
+   "id": "p1",
+   "probe": true,
+   "model": "fal-ai/ai-avatar/multi-text"
+  },
+  {
+   "id": "p2",
+   "probe": true,
+   "model": "fal-ai/ai-avatar"
+  },
+  {
+   "id": "p3",
+   "probe": true,
+   "model": "fal-ai/ai-avatar/single-text"
+  },
+  {
+   "id": "p4",
+   "probe": true,
+   "model": "fal-ai/longcat-multi-avatar/image-audio-to-video"
+  },
+  {
+   "id": "p5",
+   "probe": true,
+   "model": "fal-ai/infinitalk"
+  },
+  {
+   "id": "p6",
+   "probe": true,
+   "model": "fal-ai/infinitalk/multi"
+  },
+  {
+   "id": "p7",
+   "probe": true,
+   "model": "fal-ai/multitalk"
+  },
+  {
+   "id": "p8",
+   "probe": true,
+   "model": "bytedance/omnihuman/v2"
+  },
+  {
+   "id": "p9",
+   "probe": true,
+   "model": "fal-ai/bytedance/omnihuman/v1.5"
+  },
+  {
+   "id": "p10",
+   "probe": true,
+   "model": "fal-ai/omnihuman/v1.5"
+  },
+  {
+   "id": "p11",
+   "probe": true,
+   "model": "fal-ai/kling-video/lipsync/audio-to-video"
+  },
+  {
+   "id": "p12",
+   "probe": true,
+   "model": "fal-ai/sync-lipsync/v3"
+  },
+  {
+   "id": "p13",
+   "probe": true,
+   "model": "fal-ai/sync-lipsync/v2/pro"
+  },
+  {
+   "id": "p14",
+   "probe": true,
+   "model": "fal-ai/veo3/image-to-video"
+  },
+  {
+   "id": "p15",
+   "probe": true,
+   "model": "fal-ai/veo3.1/image-to-video"
+  },
+  {
+   "id": "p16",
+   "probe": true,
+   "model": "fal-ai/veo3/fast/image-to-video"
+  },
+  {
+   "id": "p17",
+   "probe": true,
+   "model": "fal-ai/kling-video/v2.6/pro/image-to-video"
+  },
+  {
+   "id": "p18",
+   "probe": true,
+   "model": "fal-ai/kling-video/v3/pro/image-to-video"
+  },
+  {
+   "id": "p19",
+   "probe": true,
+   "model": "fal-ai/sora-2/image-to-video"
+  },
+  {
+   "id": "p20",
+   "probe": true,
+   "model": "fal-ai/kling-video/ai-avatar/v2/standard"
+  }
+ ]
+}

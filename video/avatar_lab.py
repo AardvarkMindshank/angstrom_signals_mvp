@@ -52,6 +52,12 @@ def _check(r) -> None:
 
 def run_job(job: dict, inputs: Path, out: Path, key: str) -> list[Path]:
     head = {"Authorization": f"Key {key}", "Content-Type": "application/json"}
+    if job.get("probe"):
+        # Free: an empty request, which a model that exists turns down for its missing inputs (422) before any work
+        # is done, and one that doesn't answers "not found" (404). Says which models this account can call.
+        r = requests.post(f"{API}/{job['model']}", headers=head, json={}, timeout=60)
+        print(f"Probe {job['model']}: {r.status_code} {r.text[:160]}")
+        return []
     r = requests.post(f"{API}/{job['model']}", headers=head, json=_resolve(job["input"], inputs, out), timeout=300)
     _check(r)
     q = r.json()
