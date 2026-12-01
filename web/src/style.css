@@ -1910,3 +1910,8 @@ table.pin1.fold1 > tbody > tr > :first-child, table.pin1.fold1 > thead > tr > :f
   --w: calc(230px - (230px - 64px) * var(--fold, 0)); width: var(--w); min-width: var(--w); max-width: var(--w); overflow: hidden; box-sizing: border-box; }
 table.pin1.fold1 .fname { opacity: clamp(0, calc(1 - 2 * var(--fold, 0)), 1); white-space: nowrap; }
 table.pin1.fold1 > thead > tr > :first-child button { opacity: clamp(0, calc(1 - 2 * var(--fold, 0)), 1); }
+
+/* Admin → Members: every row's buttons in the same places (1 Dec 2026), an empty slot where a button isn't offered. */
+.admacts { justify-content: flex-start; }
+.admslot { display: inline-block; width: 36px; height: 36px; flex: none; }
+table.t.adm td:has(> .admacts) { vertical-align: middle; text-align: left; }

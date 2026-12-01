@@ -235,16 +235,18 @@ function MemberActions({ r, reload, say }) {
       <button type="button" className="primary sm" disabled={busy} onClick={unapprove}>Take back</button>
       <button type="button" className="ghost sm" onClick={() => setAsk("")}>Cancel</button></span>);
   return (
-    <span className="admrow nowrap">
+    <span className="admrow nowrap admacts">
       {r.beta === "approved"
         ? <button type="button" className="ghost icon on good" disabled={busy} onClick={() => setAsk("unbeta")} title="Approved for the beta. Click to take approval back." aria-label="Beta approved"><Icon n="user-check" /></button>
         : <button type="button" className="ghost icon" disabled={busy} onClick={approve} title={r.beta === "pending" ? "Beta request pending: approve" : r.beta === "declined" ? "Beta declined: approve after all" : "Approve for the beta"} aria-label="Approve for the beta"><Icon n="user-plus" /></button>}
       <select value={r.plan || "pro"} disabled={busy} onChange={(e) => run("admin_set_plan", { p_user: r.id, p_plan: e.target.value }, `${r.email} is now on ${e.target.value[0].toUpperCase() + e.target.value.slice(1)}.`)} aria-label="Plan" title="Change the plan">
         {PLANS.map((p) => <option key={p} value={p}>{p[0].toUpperCase() + p.slice(1)}</option>)}
       </select>
+      {locked && <><i className="admslot" /><i className="admslot" /><i className="admslot" /></>}
       {!locked && (r.paused
         ? <button type="button" className="ghost icon on warn" disabled={busy} onClick={() => run("admin_pause_member", { p_user: r.id, p_pause: false }, `${r.email} can sign in again.`)} title="Paused. Click to resume access." aria-label="Resume"><Icon n="play" /></button>
         : <button type="button" className="ghost icon" disabled={busy || r.banned} onClick={() => run("admin_pause_member", { p_user: r.id, p_pause: true }, `${r.email} is paused: signed out and can't sign in until resumed. Nothing is deleted and no email goes.`)} title="Pause access (signs them out; nothing deleted, no email)" aria-label="Pause"><Icon n="pause" /></button>)}
+      {!locked && r.banned && <i className="admslot" />}
       {!locked && !r.banned && <button type="button" className="ghost icon" disabled={busy} onClick={() => setAsk("ban")} title="Ban (asks first)" aria-label="Ban"><Icon n="ban" /></button>}
       {!locked && <button type="button" className="ghost icon" disabled={busy} onClick={() => setAsk("delete")} title="Delete the account for good (asks first)" aria-label="Delete"><Icon n="trash" /></button>}
     </span>
