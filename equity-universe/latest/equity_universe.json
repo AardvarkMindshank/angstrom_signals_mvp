@@ -1,5 +1,5 @@
 {
- "built_at": "2026-11-30T22:40:39.461489+00:00",
+ "built_at": "2026-12-01T11:11:47.904595+00:00",
  "rules": {
   "list": "S&P 500",
   "min_price": 5.0,
@@ -174,7 +174,7 @@
    "name": "Allegion",
    "sector": "Industrials",
    "price": 191.13,
-   "volume_usd": 175644086,
+   "volume_usd": 175649246,
    "market_cap": null,
    "next_earnings": "2027-02-16",
    "rank": 17
@@ -264,7 +264,7 @@
    "name": "American Electric Power",
    "sector": "Utilities",
    "price": 127.02,
-   "volume_usd": 453609844,
+   "volume_usd": 453620006,
    "market_cap": null,
    "next_earnings": "2027-02-11",
    "rank": 26
@@ -564,7 +564,7 @@
    "name": "Baker Hughes",
    "sector": "Energy",
    "price": 47.89,
-   "volume_usd": 481463222,
+   "volume_usd": 482088593,
    "market_cap": null,
    "next_earnings": "2027-01-25",
    "rank": 56
@@ -714,7 +714,7 @@
    "name": "Booking Holdings",
    "sector": "Consumer Discretionary",
    "price": 149.9,
-   "volume_usd": 1037201557,
+   "volume_usd": 1037633944,
    "market_cap": null,
    "next_earnings": "2027-02-24",
    "rank": 71
@@ -803,7 +803,7 @@
    "ticker": "CHRW",
    "name": "C.H. Robinson",
    "sector": "Industrials",
-   "price": 143.675,
+   "price": 143.68,
    "volume_usd": 202495629,
    "market_cap": null,
    "next_earnings": "2027-01-27",
@@ -854,7 +854,7 @@
    "name": "Carnival Corporation",
    "sector": "Consumer Discretionary",
    "price": 28.64,
-   "volume_usd": 472450466,
+   "volume_usd": 472467349,
    "market_cap": null,
    "next_earnings": "2026-12-18",
    "rank": 85
@@ -1114,7 +1114,7 @@
    "name": "Clorox",
    "sector": "Consumer Staples",
    "price": 111.65,
-   "volume_usd": 265977754,
+   "volume_usd": 269157770,
    "market_cap": null,
    "next_earnings": "2027-02-02",
    "rank": 111
@@ -1134,7 +1134,7 @@
    "name": "CMS Energy",
    "sector": "Utilities",
    "price": 70.83,
-   "volume_usd": 239119641,
+   "volume_usd": 239619205,
    "market_cap": null,
    "next_earnings": "2027-02-04",
    "rank": 113
@@ -1534,7 +1534,7 @@
    "name": "DoorDash",
    "sector": "Consumer Discretionary",
    "price": 168.12,
-   "volume_usd": 871503479,
+   "volume_usd": 871509951,
    "market_cap": null,
    "next_earnings": "2027-02-17",
    "rank": 153
@@ -1544,7 +1544,7 @@
    "name": "Dover Corporation",
    "sector": "Industrials",
    "price": 205.09,
-   "volume_usd": 243795641,
+   "volume_usd": 243793180,
    "market_cap": null,
    "next_earnings": "2027-01-28",
    "rank": 154
@@ -1564,7 +1564,7 @@
    "name": "D. R. Horton",
    "sector": "Consumer Discretionary",
    "price": 151.72,
-   "volume_usd": 437772107,
+   "volume_usd": 437805410,
    "market_cap": null,
    "next_earnings": "2027-01-19",
    "rank": 156
@@ -1834,7 +1834,7 @@
    "name": "Expedia Group",
    "sector": "Consumer Discretionary",
    "price": 248.7,
-   "volume_usd": 391293952,
+   "volume_usd": 391288481,
    "market_cap": null,
    "next_earnings": "2027-02-11",
    "rank": 183
@@ -2104,7 +2104,7 @@
    "name": "GE HealthCare",
    "sector": "Health Care",
    "price": 83.2,
-   "volume_usd": 280342536,
+   "volume_usd": 280360715,
    "market_cap": null,
    "next_earnings": "2027-02-03",
    "rank": 210
@@ -2354,7 +2354,7 @@
    "name": "Howmet Aerospace",
    "sector": "Industrials",
    "price": 221.29,
-   "volume_usd": 868622967,
+   "volume_usd": 868950254,
    "market_cap": null,
    "next_earnings": "2027-02-18",
    "rank": 235
@@ -2384,7 +2384,7 @@
    "name": "Humana",
    "sector": "Health Care",
    "price": 413.08,
-   "volume_usd": 663040825,
+   "volume_usd": 663290325,
    "market_cap": null,
    "next_earnings": "2027-02-10",
    "rank": 238
@@ -2433,7 +2433,7 @@
    "ticker": "IDXX",
    "name": "Idexx Laboratories",
    "sector": "Health Care",
-   "price": 709.235,
+   "price": 709.24,
    "volume_usd": 299267135,
    "market_cap": null,
    "next_earnings": "2027-02-01",
@@ -2524,7 +2524,7 @@
    "name": "International Flavors & Fragrances",
    "sector": "Materials",
    "price": 84.66,
-   "volume_usd": 208761854,
+   "volume_usd": 208966604,
    "market_cap": null,
    "next_earnings": "2027-02-10",
    "rank": 252
@@ -3024,7 +3024,7 @@
    "name": "McDonald's",
    "sector": "Consumer Discretionary",
    "price": 278.42,
-   "volume_usd": 1359103625,
+   "volume_usd": 1359529190,
    "market_cap": null,
    "next_earnings": "2027-02-11",
    "rank": 302
@@ -3364,7 +3364,7 @@
    "name": "Norwegian Cruise Line Holdings",
    "sector": "Consumer Discretionary",
    "price": 17.52,
-   "volume_usd": 297398722,
+   "volume_usd": 297424783,
    "market_cap": null,
    "next_earnings": "2027-03-01",
    "rank": 336
@@ -3394,7 +3394,7 @@
    "name": "Nvidia",
    "sector": "Information Technology",
    "price": 152.55,
-   "volume_usd": 38571363704,
+   "volume_usd": 38696056551,
    "market_cap": null,
    "next_earnings": "2027-02-24",
    "rank": 339
@@ -3474,7 +3474,7 @@
    "name": "ON Semiconductor",
    "sector": "Information Technology",
    "price": 68.29,
-   "volume_usd": 692895883,
+   "volume_usd": 692999752,
    "market_cap": null,
    "next_earnings": "2027-02-08",
    "rank": 347
@@ -3994,7 +3994,7 @@
    "name": "Schlumberger",
    "sector": "Energy",
    "price": 49.42,
-   "volume_usd": 560188198,
+   "volume_usd": 560630359,
    "market_cap": null,
    "next_earnings": "2027-01-22",
    "rank": 399
@@ -4204,7 +4204,7 @@
    "name": "Synopsys",
    "sector": "Information Technology",
    "price": 427.39,
-   "volume_usd": 789491375,
+   "volume_usd": 792011267,
    "market_cap": null,
    "next_earnings": "2026-12-08",
    "rank": 420
@@ -4404,7 +4404,7 @@
    "name": "TransDigm Group",
    "sector": "Industrials",
    "price": 1184.5601,
-   "volume_usd": 442214194,
+   "volume_usd": 442240255,
    "market_cap": null,
    "next_earnings": "2027-02-02",
    "rank": 440
@@ -4454,7 +4454,7 @@
    "name": "Tyler Technologies",
    "sector": "Information Technology",
    "price": 415.19,
-   "volume_usd": 270132923,
+   "volume_usd": 270299224,
    "market_cap": null,
    "next_earnings": "2027-02-10",
    "rank": 445
@@ -4965,49 +4965,49 @@
    "ticker": "FDXF",
    "name": "FedEx Freight",
    "sector": "Industrials",
-   "reason": "only 187 days of history (the weekly stage needs about 3 years)"
+   "reason": "only 188 days of history (the weekly stage needs about 3 years)"
   },
   {
    "ticker": "GEV",
    "name": "GE Vernova",
    "sector": "Industrials",
-   "reason": "only 978 days of history (the weekly stage needs about 3 years)"
+   "reason": "only 979 days of history (the weekly stage needs about 3 years)"
   },
   {
    "ticker": "HONA",
    "name": "Honeywell Aerospace",
    "sector": "Industrials",
-   "reason": "only 168 days of history (the weekly stage needs about 3 years)"
+   "reason": "only 169 days of history (the weekly stage needs about 3 years)"
   },
   {
    "ticker": "Q",
    "name": "Qnity Electronics",
    "sector": "Information Technology",
-   "reason": "only 399 days of history (the weekly stage needs about 3 years)"
+   "reason": "only 400 days of history (the weekly stage needs about 3 years)"
   },
   {
    "ticker": "RDDT",
    "name": "Reddit",
    "sector": "Communication Services",
-   "reason": "only 984 days of history (the weekly stage needs about 3 years)"
+   "reason": "only 985 days of history (the weekly stage needs about 3 years)"
   },
   {
    "ticker": "SNDK",
    "name": "Sandisk",
    "sector": "Information Technology",
-   "reason": "only 655 days of history (the weekly stage needs about 3 years)"
+   "reason": "only 656 days of history (the weekly stage needs about 3 years)"
   },
   {
    "ticker": "SOLV",
    "name": "Solventum",
    "sector": "Health Care",
-   "reason": "only 979 days of history (the weekly stage needs about 3 years)"
+   "reason": "only 980 days of history (the weekly stage needs about 3 years)"
   },
   {
    "ticker": "VYLR",
    "name": "Vylor",
    "sector": "Consumer Staples",
-   "reason": "only 60 days of history (the weekly stage needs about 3 years)"
+   "reason": "only 61 days of history (the weekly stage needs about 3 years)"
   }
  ]
 }
