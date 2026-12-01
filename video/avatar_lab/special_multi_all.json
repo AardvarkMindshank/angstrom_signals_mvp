@@ -1,0 +1,291 @@
+{
+ "about": "Breaking-news specials: every pair's openings and endings with WaveSpeed's InfiniteTalk Multi (both characters animated together; a voice each), 1 Dec 2026. The bridge's open1 and open4 were made first (special_multi_test.json).",
+ "jobs": [
+  {
+   "id": "bridge_open2",
+   "provider": "wavespeed",
+   "model": "wavespeed-ai/infinitetalk/multi",
+   "input": {
+    "image": "reports:avatar_lab/2026-11-30_1123_r46407409947/plain/avatar_lab/pair_bridge_1.png",
+    "left_audio": "repo:video/avatar_lab/picks/special/silence_1s.wav",
+    "right_audio": "reports:avatar_lab/2026-11-30_1335_r46428114018/avatar_lab/say_open2_cat.wav",
+    "order": "meanwhile",
+    "resolution": "720p",
+    "prompt": "On the deck of a sailing ship, sails and sea moving behind them: the tuxedo cat speaks to camera while the captain stays silent with mouth closed, listening and turning towards them. Both move naturally."
+   }
+  },
+  {
+   "id": "bridge_open3",
+   "provider": "wavespeed",
+   "model": "wavespeed-ai/infinitetalk/multi",
+   "input": {
+    "image": "reports:avatar_lab/2026-11-30_1123_r46407409947/plain/avatar_lab/pair_bridge_1.png",
+    "left_audio": "reports:avatar_lab/2026-11-30_1335_r46428114018/avatar_lab/say_open3_cap.wav",
+    "right_audio": "repo:video/avatar_lab/picks/special/silence_1s.wav",
+    "order": "meanwhile",
+    "resolution": "720p",
+    "prompt": "On the deck of a sailing ship, sails and sea moving behind them: the captain speaks to camera while the tuxedo cat stays silent with mouth closed, listening and turning towards them. Both move naturally."
+   }
+  },
+  {
+   "id": "bridge_end1",
+   "provider": "wavespeed",
+   "model": "wavespeed-ai/infinitetalk/multi",
+   "input": {
+    "image": "reports:avatar_lab/2026-11-30_1123_r46407409947/plain/avatar_lab/pair_bridge_1.png",
+    "left_audio": "reports:avatar_lab/2026-11-30_1335_r46428114018/avatar_lab/say_end1_cap.wav",
+    "right_audio": "repo:video/avatar_lab/picks/special/silence_1s.wav",
+    "order": "meanwhile",
+    "resolution": "720p",
+    "prompt": "On the deck of a sailing ship, sails and sea moving behind them: the captain speaks to camera while the tuxedo cat stays silent with mouth closed, listening and turning towards them. Both move naturally."
+   }
+  },
+  {
+   "id": "bridge_end2",
+   "provider": "wavespeed",
+   "model": "wavespeed-ai/infinitetalk/multi",
+   "input": {
+    "image": "reports:avatar_lab/2026-11-30_1123_r46407409947/plain/avatar_lab/pair_bridge_1.png",
+    "left_audio": "repo:video/avatar_lab/picks/special/silence_1s.wav",
+    "right_audio": "reports:avatar_lab/2026-11-30_1335_r46428114018/avatar_lab/say_end2_cat.wav",
+    "order": "meanwhile",
+    "resolution": "720p",
+    "prompt": "On the deck of a sailing ship, sails and sea moving behind them: the tuxedo cat speaks to camera while the captain stays silent with mouth closed, listening and turning towards them. Both move naturally."
+   }
+  },
+  {
+   "id": "bridge_end3",
+   "provider": "wavespeed",
+   "model": "wavespeed-ai/infinitetalk/multi",
+   "input": {
+    "image": "reports:avatar_lab/2026-11-30_1123_r46407409947/plain/avatar_lab/pair_bridge_1.png",
+    "left_audio": "reports:avatar_lab/2026-11-30_1335_r46428114018/avatar_lab/say_end3_cap.wav",
+    "right_audio": "repo:video/avatar_lab/picks/special/silence_1s.wav",
+    "order": "meanwhile",
+    "resolution": "720p",
+    "prompt": "On the deck of a sailing ship, sails and sea moving behind them: the captain speaks to camera while the tuxedo cat stays silent with mouth closed, listening and turning towards them. Both move naturally."
+   }
+  },
+  {
+   "id": "bridge_end4",
+   "provider": "wavespeed",
+   "model": "wavespeed-ai/infinitetalk/multi",
+   "input": {
+    "image": "reports:avatar_lab/2026-11-30_1123_r46407409947/plain/avatar_lab/pair_bridge_1.png",
+    "left_audio": "repo:video/avatar_lab/picks/special/silence_1s.wav",
+    "right_audio": "reports:avatar_lab/2026-11-30_1335_r46428114018/avatar_lab/say_end4_cat.wav",
+    "order": "meanwhile",
+    "resolution": "720p",
+    "prompt": "On the deck of a sailing ship, sails and sea moving behind them: the tuxedo cat speaks to camera while the captain stays silent with mouth closed, listening and turning towards them. Both move naturally."
+   }
+  },
+  {
+   "id": "chartroom_open1",
+   "provider": "wavespeed",
+   "model": "wavespeed-ai/infinitetalk/multi",
+   "input": {
+    "image": "repo:video/avatar_lab/picks/special/chartroom_pair.png",
+    "left_audio": "reports:avatar_lab/2026-11-30_1636_r46461812317/avatar_lab/say_open1_cap.wav",
+    "right_audio": "repo:video/avatar_lab/picks/special/silence_1s.wav",
+    "order": "meanwhile",
+    "resolution": "720p",
+    "prompt": "In a wood-panelled chart room lit by a swinging brass lamp: the captain speaks to camera while the navigator stays silent with mouth closed, listening and turning towards them. Both move naturally."
+   }
+  },
+  {
+   "id": "chartroom_open2",
+   "provider": "wavespeed",
+   "model": "wavespeed-ai/infinitetalk/multi",
+   "input": {
+    "image": "repo:video/avatar_lab/picks/special/chartroom_pair.png",
+    "left_audio": "repo:video/avatar_lab/picks/special/silence_1s.wav",
+    "right_audio": "reports:avatar_lab/2026-11-30_1636_r46461812317/avatar_lab/say_open2_nav.wav",
+    "order": "meanwhile",
+    "resolution": "720p",
+    "prompt": "In a wood-panelled chart room lit by a swinging brass lamp: the navigator speaks to camera while the captain stays silent with mouth closed, listening and turning towards them. Both move naturally."
+   }
+  },
+  {
+   "id": "chartroom_open3",
+   "provider": "wavespeed",
+   "model": "wavespeed-ai/infinitetalk/multi",
+   "input": {
+    "image": "repo:video/avatar_lab/picks/special/chartroom_pair.png",
+    "left_audio": "reports:avatar_lab/2026-11-30_1636_r46461812317/avatar_lab/say_open3_cap.wav",
+    "right_audio": "repo:video/avatar_lab/picks/special/silence_1s.wav",
+    "order": "meanwhile",
+    "resolution": "720p",
+    "prompt": "In a wood-panelled chart room lit by a swinging brass lamp: the captain speaks to camera while the navigator stays silent with mouth closed, listening and turning towards them. Both move naturally."
+   }
+  },
+  {
+   "id": "chartroom_open4",
+   "provider": "wavespeed",
+   "model": "wavespeed-ai/infinitetalk/multi",
+   "input": {
+    "image": "repo:video/avatar_lab/picks/special/chartroom_pair.png",
+    "left_audio": "reports:avatar_lab/2026-11-30_1636_r46461812317/avatar_lab/say_open4_cap.wav",
+    "right_audio": "reports:avatar_lab/2026-11-30_1636_r46461812317/avatar_lab/say_open4_nav.wav",
+    "order": "left_right",
+    "resolution": "720p",
+    "prompt": "In a wood-panelled chart room lit by a swinging brass lamp: the captain on the left speaks first while the navigator on the right listens with mouth closed; then the navigator replies while the captain listens and glances over. Both breathe and move naturally."
+   }
+  },
+  {
+   "id": "chartroom_end1",
+   "provider": "wavespeed",
+   "model": "wavespeed-ai/infinitetalk/multi",
+   "input": {
+    "image": "repo:video/avatar_lab/picks/special/chartroom_pair.png",
+    "left_audio": "reports:avatar_lab/2026-11-30_1636_r46461812317/avatar_lab/say_end1_cap.wav",
+    "right_audio": "repo:video/avatar_lab/picks/special/silence_1s.wav",
+    "order": "meanwhile",
+    "resolution": "720p",
+    "prompt": "In a wood-panelled chart room lit by a swinging brass lamp: the captain speaks to camera while the navigator stays silent with mouth closed, listening and turning towards them. Both move naturally."
+   }
+  },
+  {
+   "id": "chartroom_end2",
+   "provider": "wavespeed",
+   "model": "wavespeed-ai/infinitetalk/multi",
+   "input": {
+    "image": "repo:video/avatar_lab/picks/special/chartroom_pair.png",
+    "left_audio": "repo:video/avatar_lab/picks/special/silence_1s.wav",
+    "right_audio": "reports:avatar_lab/2026-11-30_1636_r46461812317/avatar_lab/say_end2_nav.wav",
+    "order": "meanwhile",
+    "resolution": "720p",
+    "prompt": "In a wood-panelled chart room lit by a swinging brass lamp: the navigator speaks to camera while the captain stays silent with mouth closed, listening and turning towards them. Both move naturally."
+   }
+  },
+  {
+   "id": "chartroom_end3",
+   "provider": "wavespeed",
+   "model": "wavespeed-ai/infinitetalk/multi",
+   "input": {
+    "image": "repo:video/avatar_lab/picks/special/chartroom_pair.png",
+    "left_audio": "reports:avatar_lab/2026-11-30_1636_r46461812317/avatar_lab/say_end3_cap.wav",
+    "right_audio": "repo:video/avatar_lab/picks/special/silence_1s.wav",
+    "order": "meanwhile",
+    "resolution": "720p",
+    "prompt": "In a wood-panelled chart room lit by a swinging brass lamp: the captain speaks to camera while the navigator stays silent with mouth closed, listening and turning towards them. Both move naturally."
+   }
+  },
+  {
+   "id": "chartroom_end4",
+   "provider": "wavespeed",
+   "model": "wavespeed-ai/infinitetalk/multi",
+   "input": {
+    "image": "repo:video/avatar_lab/picks/special/chartroom_pair.png",
+    "left_audio": "repo:video/avatar_lab/picks/special/silence_1s.wav",
+    "right_audio": "reports:avatar_lab/2026-11-30_1636_r46461812317/avatar_lab/say_end4_nav.wav",
+    "order": "meanwhile",
+    "resolution": "720p",
+    "prompt": "In a wood-panelled chart room lit by a swinging brass lamp: the navigator speaks to camera while the captain stays silent with mouth closed, listening and turning towards them. Both move naturally."
+   }
+  },
+  {
+   "id": "galley_open1",
+   "provider": "wavespeed",
+   "model": "wavespeed-ai/infinitetalk/multi",
+   "input": {
+    "image": "repo:video/avatar_lab/picks/special/galley_pair.png",
+    "left_audio": "reports:avatar_lab/2026-11-30_1639_r46462044827/avatar_lab/say_open1_deck.wav",
+    "right_audio": "repo:video/avatar_lab/picks/special/silence_1s.wav",
+    "order": "meanwhile",
+    "resolution": "720p",
+    "prompt": "In a steamy ship's galley lit by the stove and a lantern, no daylight: the young deckhand speaks to camera while the cook stays silent with mouth closed, listening and turning towards them. Both move naturally."
+   }
+  },
+  {
+   "id": "galley_open2",
+   "provider": "wavespeed",
+   "model": "wavespeed-ai/infinitetalk/multi",
+   "input": {
+    "image": "repo:video/avatar_lab/picks/special/galley_pair.png",
+    "left_audio": "repo:video/avatar_lab/picks/special/silence_1s.wav",
+    "right_audio": "reports:avatar_lab/2026-11-30_1639_r46462044827/avatar_lab/say_open2_cook.wav",
+    "order": "meanwhile",
+    "resolution": "720p",
+    "prompt": "In a steamy ship's galley lit by the stove and a lantern, no daylight: the cook speaks to camera while the young deckhand stays silent with mouth closed, listening and turning towards them. Both move naturally."
+   }
+  },
+  {
+   "id": "galley_open3",
+   "provider": "wavespeed",
+   "model": "wavespeed-ai/infinitetalk/multi",
+   "input": {
+    "image": "repo:video/avatar_lab/picks/special/galley_pair.png",
+    "left_audio": "reports:avatar_lab/2026-11-30_1639_r46462044827/avatar_lab/say_open3_deck.wav",
+    "right_audio": "repo:video/avatar_lab/picks/special/silence_1s.wav",
+    "order": "meanwhile",
+    "resolution": "720p",
+    "prompt": "In a steamy ship's galley lit by the stove and a lantern, no daylight: the young deckhand speaks to camera while the cook stays silent with mouth closed, listening and turning towards them. Both move naturally."
+   }
+  },
+  {
+   "id": "galley_open4",
+   "provider": "wavespeed",
+   "model": "wavespeed-ai/infinitetalk/multi",
+   "input": {
+    "image": "repo:video/avatar_lab/picks/special/galley_pair.png",
+    "left_audio": "reports:avatar_lab/2026-11-30_1639_r46462044827/avatar_lab/say_open4_deck.wav",
+    "right_audio": "reports:avatar_lab/2026-11-30_1639_r46462044827/avatar_lab/say_open4_cook.wav",
+    "order": "left_right",
+    "resolution": "720p",
+    "prompt": "In a steamy ship's galley lit by the stove and a lantern, no daylight: the young deckhand on the left speaks first while the cook on the right listens with mouth closed; then the cook replies while the young deckhand listens and glances over. Both breathe and move naturally."
+   }
+  },
+  {
+   "id": "galley_end1",
+   "provider": "wavespeed",
+   "model": "wavespeed-ai/infinitetalk/multi",
+   "input": {
+    "image": "repo:video/avatar_lab/picks/special/galley_pair.png",
+    "left_audio": "reports:avatar_lab/2026-11-30_1639_r46462044827/avatar_lab/say_end1_deck.wav",
+    "right_audio": "repo:video/avatar_lab/picks/special/silence_1s.wav",
+    "order": "meanwhile",
+    "resolution": "720p",
+    "prompt": "In a steamy ship's galley lit by the stove and a lantern, no daylight: the young deckhand speaks to camera while the cook stays silent with mouth closed, listening and turning towards them. Both move naturally."
+   }
+  },
+  {
+   "id": "galley_end2",
+   "provider": "wavespeed",
+   "model": "wavespeed-ai/infinitetalk/multi",
+   "input": {
+    "image": "repo:video/avatar_lab/picks/special/galley_pair.png",
+    "left_audio": "repo:video/avatar_lab/picks/special/silence_1s.wav",
+    "right_audio": "reports:avatar_lab/2026-11-30_1639_r46462044827/avatar_lab/say_end2_cook.wav",
+    "order": "meanwhile",
+    "resolution": "720p",
+    "prompt": "In a steamy ship's galley lit by the stove and a lantern, no daylight: the cook speaks to camera while the young deckhand stays silent with mouth closed, listening and turning towards them. Both move naturally."
+   }
+  },
+  {
+   "id": "galley_end3",
+   "provider": "wavespeed",
+   "model": "wavespeed-ai/infinitetalk/multi",
+   "input": {
+    "image": "repo:video/avatar_lab/picks/special/galley_pair.png",
+    "left_audio": "reports:avatar_lab/2026-11-30_1639_r46462044827/avatar_lab/say_end3_deck.wav",
+    "right_audio": "repo:video/avatar_lab/picks/special/silence_1s.wav",
+    "order": "meanwhile",
+    "resolution": "720p",
+    "prompt": "In a steamy ship's galley lit by the stove and a lantern, no daylight: the young deckhand speaks to camera while the cook stays silent with mouth closed, listening and turning towards them. Both move naturally."
+   }
+  },
+  {
+   "id": "galley_end4",
+   "provider": "wavespeed",
+   "model": "wavespeed-ai/infinitetalk/multi",
+   "input": {
+    "image": "repo:video/avatar_lab/picks/special/galley_pair.png",
+    "left_audio": "repo:video/avatar_lab/picks/special/silence_1s.wav",
+    "right_audio": "reports:avatar_lab/2026-11-30_1639_r46462044827/avatar_lab/say_end4_cook.wav",
+    "order": "meanwhile",
+    "resolution": "720p",
+    "prompt": "In a steamy ship's galley lit by the stove and a lantern, no daylight: the cook speaks to camera while the young deckhand stays silent with mouth closed, listening and turning towards them. Both move naturally."
+   }
+  }
+ ]
+}
