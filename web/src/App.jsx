@@ -12,6 +12,7 @@ import Icon, { TONE } from "./components/Icon.jsx";
 import Snapshot from "./pages/snapshot/Snapshot.jsx";
 import Nda, { Signed } from "./components/Nda.jsx";
 import { call } from "./lib/service.js";
+import { settleZone } from "./lib/account.js";
 // Each page loads when first opened (the Quick Snapshot, the usual first page, comes with the app).
 // Each page's code, fetched ahead once the app has opened (so moving between pages never waits on a download).
 const LOAD = {};
@@ -97,6 +98,7 @@ export default function App() {
       let admin = false;
       try { admin = (await api.rpc("is_admin")) === true; } catch (e) { /* no check function: not an admin */ }
       if (live) { setAccount({ user, settings, plan, admin, nda, zone: settings.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone }); setReady(true); }
+      settleZone().catch(() => { /* tried again next sign-in */ });
     })();
     return () => { live = false; };
   }, [session && session.user && session.user.id, session === null]);

@@ -17,7 +17,9 @@ export async function saveSettings(updates) {
   const id = await uid();
   const rows = must(await supabase.from("user_preferences").select("settings").eq("user_id", id).limit(1)) || [];
   const merged = { ...((rows[0] && rows[0].settings) || {}), ...updates };
-  must(await supabase.from("user_preferences").update({ settings: merged }).eq("user_id", id));
+  // An account with no row yet (made before sql/2027-01-01_new_member_rows.sql) gets one: an update would save nothing.
+  if (rows.length) must(await supabase.from("user_preferences").update({ settings: merged }).eq("user_id", id));
+  else must(await supabase.from("user_preferences").upsert({ user_id: id, settings: merged }, { onConflict: "user_id" }));
   return merged;
 }
 
@@ -36,7 +38,9 @@ export async function watchSet(kind, id, name) {
 
 export async function saveWatchlist(kind, list) {
   const id = await uid();
-  must(await supabase.from("user_preferences").update({ [kind === "crypto" ? "crypto_watchlist" : "stock_watchlist"]: list }).eq("user_id", id));
+  const col = kind === "crypto" ? "crypto_watchlist" : "stock_watchlist";
+  const got = must(await supabase.from("user_preferences").update({ [col]: list }).eq("user_id", id).select("user_id")) || [];
+  if (!got.length) must(await supabase.from("user_preferences").upsert({ user_id: id, [col]: list }, { onConflict: "user_id" }));
 }
 
 export async function alertPrefs() {
@@ -46,7 +50,16 @@ export async function alertPrefs() {
 
 export async function saveAlertPrefs(updates) {
   const id = await uid();
-  must(await supabase.from("alert_preferences").update(updates).eq("user_id", id));
+  const got = must(await supabase.from("alert_preferences").update(updates).eq("user_id", id).select("user_id")) || [];
+  if (!got.length) must(await supabase.from("alert_preferences").upsert({ user_id: id, ...updates }, { onConflict: "user_id" }));
+}
+
+// A new account's time zone, from the device, the first time it signs in (the daily summary and the Passage Plan
+// are timed by it; it stays as chosen in Settings after that).
+export async function settleZone() {
+  const a = await alertPrefs();
+  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  if ((!a || !a.digest_tz) && zone) await saveAlertPrefs({ digest_tz: zone });
 }
 
 export async function profile() {
