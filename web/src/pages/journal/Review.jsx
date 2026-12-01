@@ -2,88 +2,111 @@ import React, { useEffect, useState } from "react";
 import Icon from "../../components/Icon.jsx";
 import { T, lang } from "../../lib/i18n.js";
 import { pct } from "../../lib/format.js";
-import { journalReviews, askJournalReview, todayIn, shiftDay, mondayOf, monthStart } from "../../lib/journal.js";
+import { journalReviews, journalDays, saveJournalDay, blankDay, PLAN_MAX, todayIn, shiftDay, mondayOf, monthStart } from "../../lib/journal.js";
 import { PURPOSE, PurposeIcon } from "./Purpose.jsx";
 import { MK } from "../tradelog/TradesD.jsx";
 
 // 📔 Journal › Review (29 Nov 2026, approved mock-up G): your week or month as a few charts (only those the data holds),
-// with a headline, questions to think about, what's still gathering, and every past review. Written by itself each
-// Monday morning (last week) and on the 1st (last month), with a bell and an email (journal_review.py); any other week
-// or month can be asked for here.
+// with a headline, questions to think about, what to carry into the next week, what's still gathering, and every review.
+// Written by themselves (1 Dec 2026), never asked for: each week's the Monday after and each month's on the 1st, from
+// 06:00 in your time zone, with a bell and an email; the last 12 weeks and 6 months are filled in (journal_review.py).
+// Every week or month shows where it stands: on its way, being written, ready, or "you didn't trade" (no trading day
+// of your own: lib/days.js), or "only copied trades".
 const loc = () => ({ "zh-CN": "zh-CN", "pt-BR": "pt-BR", th: "th-TH-u-ca-gregory" }[lang] || lang || "en");
 const fmt = (o, d) => new Intl.DateTimeFormat(loc(), { ...o, timeZone: "UTC" }).format(new Date(d + "T12:00:00Z"));
-const periodLabel = (kind, start) => kind === "month" ? fmt({ month: "long", year: "numeric" }, start)
+export const periodLabel = (kind, start) => kind === "month" ? fmt({ month: "long", year: "numeric" }, start)
   : T("{a} to {b}", { a: fmt({ day: "numeric", month: "short" }, start), b: fmt({ day: "numeric", month: "short" }, shiftDay(start, 6)) });
 const kindOf = (r) => (String(r.scope).endsWith("month") ? "month" : "week");
+const WEEKS = 12, MONTHS = 6;
+// The day after a period ends: its review is due from 06:00 that day.
+const nextStart = (kind, start) => (kind === "week" ? shiftDay(start, 7) : monthStart(shiftDay(start, 32)));
+const hourIn = (zone) => { try { return Number(new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone: zone }).format(new Date())); } catch (e) { return new Date().getHours(); } };
+
+// The weeks (or months) shown, newest first: the one under way, then the finished ones.
+export function slotsOf(kind, today) {
+  if (kind === "week") return Array.from({ length: WEEKS + 1 }, (_, i) => shiftDay(mondayOf(today), -7 * i));
+  const out = [monthStart(today)];
+  for (let i = 0; i < MONTHS; i++) out.push(monthStart(shiftDay(out[out.length - 1], -1)));
+  return out;
+}
+
+// Where one week or month stands: "coming" (under way, or finished but not due until 06:00), "writing", "empty"
+// (no trading day of yours, or only copied trades) or "ready".
+export function stateOf(kind, start, row, today, hour) {
+  const due = nextStart(kind, start);
+  if (today < due || (today === due && hour < 6)) return start <= today && today < due ? "under" : "soon";
+  if (!row || !row.review || row.review.pending) return "writing";
+  return row.review.empty ? "empty" : "ready";
+}
+
+const STATE_WORDS = (kind, st, rv) => ({
+  under: kind === "week" ? T("This week's review arrives Monday morning.") : T("This month's review arrives on the 1st."),
+  soon: kind === "week" ? T("Arrives this morning, from 06:00.") : T("Arrives this morning, from 06:00."),
+  writing: T("Being written now. Usually ready within a few minutes."),
+  empty: rv && rv.reason === "copied"
+    ? (kind === "week" ? T("Only copied trades this week. They follow someone else's decisions, so there's nothing of yours to review.")
+      : T("Only copied trades this month. They follow someone else's decisions, so there's nothing of yours to review."))
+    : (kind === "week" ? T("You didn't trade this week.") : T("You didn't trade this month.")),
+}[st]);
+const STATE_ICON = { under: "clock", soon: "clock", writing: "loader", empty: "coffee", ready: "compass" };
 
 export default function Review({ account }) {
-  const zone = account.zone, today = todayIn(zone);
+  const zone = account.zone, today = todayIn(zone), hour = hourIn(zone);
   const [list, setList] = useState(null);
   const [kind, setKind] = useState("week");
-  const [pick, setPick] = useState(null);           // week_start|scope of the review shown
-  const [msg, setMsg] = useState("");
+  const [pick, setPick] = useState(null);           // the start of the week or month shown
   const load = () => journalReviews().then(setList).catch(() => setList([]));
   useEffect(() => { load(); }, []);
-  const waiting = (list || []).some((r) => r.review && r.review.pending);
-  useEffect(() => { if (!waiting) return; const t = setInterval(load, 20000); return () => clearInterval(t); }, [waiting]);
+  const rows = new Map((list || []).map((r) => [`${kindOf(r)}|${r.week_start}`, r]));
+  const slots = slotsOf(kind, today).map((start) => {
+    const row = rows.get(`${kind}|${start}`) || null;
+    return { start, row, st: stateOf(kind, start, row, today, hour) };
+  });
+  const writing = ["week", "month"].some((k) => slotsOf(k, today).some((st) => stateOf(k, st, rows.get(`${k}|${st}`), today, hour) === "writing"));
+  useEffect(() => { if (!writing) return; const t = setInterval(load, 20000); return () => clearInterval(t); }, [writing]);
   if (list === null) return <div className="empty">{T("Loading…")}</div>;
-  const mine = list.filter((r) => kindOf(r) === kind);
-  const shown = (pick && list.find((r) => `${r.week_start}|${r.scope}` === pick)) || mine[0] || null;
-  const lastWeek = shiftDay(mondayOf(today), -7), lastMonth = monthStart(shiftDay(monthStart(today), -1));
-  const ask = async (k, start) => {
-    setMsg("");
-    try { await askJournalReview(k, start, zone, lang); setMsg(T("Writing it now. It's usually ready in a few minutes.")); setPick(`${start}|journal:${k}`); setKind(k); load(); }
-    catch (e) { setMsg(T("Could not ask for the review. Please try again.")); }
-  };
-  // Weeks and months you can ask for: the last 12 weeks and 6 months that have no review yet.
-  const have = new Set(list.map((r) => `${r.week_start}|${r.scope}`));
-  const choices = kind === "week"
-    ? Array.from({ length: 12 }, (_, i) => shiftDay(lastWeek, -7 * i)).filter((d) => !have.has(`${d}|journal:week`))
-    : Array.from({ length: 6 }, (_, i) => { let m = lastMonth; for (let j = 0; j < i; j++) m = monthStart(shiftDay(m, -1)); return m; }).filter((d) => !have.has(`${d}|journal:month`));
+  // shown: the one picked, else the newest ready, else the newest finished
+  const shown = slots.find((x) => x.start === pick) || slots.find((x) => x.st === "ready") || slots.find((x) => x.st !== "under") || slots[0];
+  const title = kind === "month" ? periodLabel("month", shown.start) : T("Week of {when}", { when: periodLabel("week", shown.start) });
   return (
     <div className="rvwrap">
       <div className="rvtop">
         <div className="seg rvseg" role="group" aria-label={T("Week or month")}>
           {[["week", T("Week")], ["month", T("Month")]].map(([k, l]) => <button key={k} type="button" className={kind === k ? "on" : ""} aria-pressed={kind === k} onClick={() => { setKind(k); setPick(null); }}>{l}</button>)}
         </div>
-        {choices.length > 0 && (
-          <label className="rvask">{kind === "week" ? T("Write a review for") : T("Write a review for")}
-            <select value="" onChange={(e) => e.target.value && ask(kind, e.target.value)} aria-label={T("Choose a week or month to review")}>
-              <option value="">{kind === "week" ? T("Choose a week…") : T("Choose a month…")}</option>
-              {choices.map((d) => <option key={d} value={d}>{periodLabel(kind, d)}</option>)}
-            </select></label>
-        )}
       </div>
-      {msg && <p className="m rvmsg" role="status">{msg}</p>}
-      {!shown ? (
-        <div className="rvempty">
-          <Icon n="compass" size={28} />
-          <b>{kind === "week" ? T("Your first weekly review is written on Monday morning.") : T("Your first monthly review is written on the 1st.")}</b>
-          <span className="m">{T("It reads your trades, their plans and your check-ins, and shows what stood out. You can also write one now.")}</span>
-          <button type="button" className="primary" onClick={() => ask(kind, kind === "week" ? lastWeek : lastMonth)}>{kind === "week" ? T("Write last week's review") : T("Write last month's review")}</button>
-        </div>
-      ) : <OneReview row={shown} />}
-
-      {mine.length > 0 && (
-        <section className="rvpast">
-          <span className="rvsect">{T("Past reviews")}</span>
-          {list.map((r) => {
-            const k = kindOf(r), id = `${r.week_start}|${r.scope}`, on = shown && id === `${shown.week_start}|${shown.scope}`;
-            return (
-              <button key={id} type="button" className={"rvitem" + (on ? " on" : "")} aria-current={on ? "true" : undefined} onClick={() => { setKind(k); setPick(id); window.scrollTo({ top: 0, behavior: "smooth" }); }}>
-                <span className="rvline1"><span className={"rvkind " + k}>{k === "month" ? T("Month") : T("Week")}</span><b>{periodLabel(k, r.week_start)}</b></span>
-                <span className="m">{r.review && r.review.pending ? T("Being written…") : lineOf(r.review)}</span>
-              </button>
-            );
-          })}
-        </section>
+      {shown.st === "ready" ? <OneReview row={shown.row} today={today} /> : (
+        <>
+          <div className="rvhead"><h2>{title}</h2></div>
+          <div className="rvempty">
+            <Icon n={STATE_ICON[shown.st]} size={28} />
+            <b>{STATE_WORDS(kind, shown.st, shown.row && shown.row.review)}</b>
+            {shown.st === "empty" && (!shown.row.review.reason || shown.row.review.reason === "none") &&
+              <span className="m">{T("No trade of your own opened or closed, and no course charted, so there's nothing to review.")}</span>}
+            {(shown.st === "under" || shown.st === "soon") && <span className="m">{T("It reads your trades, their plans and your check-ins, and shows what stood out. You'll get a note in the bell and an email.")}</span>}
+          </div>
+        </>
       )}
+
+      <section className="rvpast">
+        <span className="rvsect">{kind === "week" ? T("Every week") : T("Every month")}</span>
+        {slots.map(({ start, row, st }) => {
+          const on = start === shown.start;
+          return (
+            <button key={start} type="button" className={"rvitem s-" + st + (on ? " on" : "")} aria-current={on ? "true" : undefined}
+              onClick={() => { setPick(start); window.scrollTo({ top: 0, behavior: "smooth" }); }}>
+              <span className="rvline1"><span className={"rvkind " + kind}>{kind === "month" ? T("Month") : T("Week")}</span><b>{periodLabel(kind, start)}</b></span>
+              <span className="m rvstate"><Icon n={STATE_ICON[st]} size={14} tone={false} />{st === "ready" ? lineOf(row.review) : STATE_WORDS(kind, st, row && row.review)}</span>
+            </button>
+          );
+        })}
+      </section>
     </div>
   );
 }
 
 // One line for the list: the AI's, or plain words from the numbers.
-function lineOf(rv) {
+export function lineOf(rv) {
   if (!rv) return "";
   if (rv.words && rv.words.line) return rv.words.line;
   if (!rv.closed && !rv.checked_in) return T("A quiet one: no trades closed and no check-ins");
@@ -91,9 +114,8 @@ function lineOf(rv) {
   return T("{closed} trades closed, {checked} days checked in", { closed: rv.closed || 0, checked: rv.checked_in || 0 });
 }
 
-export function OneReview({ row }) {
+export function OneReview({ row, today }) {
   const rv = row.review || {}, k = kindOf(row);
-  if (rv.pending) return <div className="rvempty"><Icon n="loader" size={26} /><b>{T("Being written…")}</b><span className="m">{T("It's usually ready in a few minutes. This page updates by itself.")}</span></div>;
   const w = rv.words || {};
   const written = rv.written_at ? new Intl.DateTimeFormat(loc(), { weekday: "short", day: "numeric", month: "short" }).format(new Date(rv.written_at)) : "";
   const n = (rv.findings || []).length;
@@ -107,7 +129,8 @@ export function OneReview({ row }) {
     <>
       <div className="rvhead">
         <h2>{k === "month" ? periodLabel("month", row.week_start) : T("Week of {when}", { when: periodLabel("week", row.week_start) })}</h2>
-        {written && <span className="m">{rv.auto ? T("Written {day} · sent to your email and the bell", { day: written }) : T("Written {day}", { day: written })}</span>}
+        {written && <span className="m">{rv.rewritten ? T("Written again {day}: trades arrived after the first one", { day: written })
+          : rv.auto ? T("Written {day} · sent to your email and the bell", { day: written }) : T("Written {day}", { day: written })}</span>}
       </div>
       <p className="rvlead">{head}</p>
       {n > 0 && <div className="rvgrid">{rv.findings.map((f) => <Finding key={f.id} f={f} title={(w.titles || {})[f.id]} />)}</div>}
@@ -118,6 +141,7 @@ export function OneReview({ row }) {
             {questions.map((q) => <p key={q}>{q}</p>)}
           </section>
         )}
+        <Carry ids={(rv.findings || []).map((f) => f.id)} kind={k} today={today} />
         {(rv.gathering || []).length > 0 && (
           <section className="rvg">
             <b>{T("Still gathering")}</b>
@@ -137,6 +161,43 @@ export function OneReview({ row }) {
         )}
       </div>
     </>
+  );
+}
+
+// What to carry into the next week or month, for each finding: a course point the member can add to today's course
+// with one tap (fixed words, not the AI's: the AI never tells anyone what to do).
+const CARRY = () => ({ ran_past: T("Close each trade by its out-by time, or give it a new plan"), kept: T("Chart my course before my first trade"),
+  matrix: T("Check the market's mood before choosing a trade's purpose"), tired: T("On a Tired day, keep to fewer trades") });
+
+function Carry({ ids, kind, today }) {
+  const points = ids.map((id) => CARRY()[id]).filter(Boolean).slice(0, 2);
+  const [row, setRow] = useState(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { if (points.length && today) journalDays(today, today).then((d) => setRow(d[today] || blankDay(today))).catch(() => setRow(blankDay(today))); }, [today]);
+  if (!points.length || !today) return null;
+  const plan = (row && row.plan) || [];
+  const add = async (t) => {
+    if (!row || plan.length >= PLAN_MAX) return;
+    setBusy(true);
+    try { setRow(await saveJournalDay({ ...row, plan: [...plan, { t, s: null }] }, false)); } catch (e) { /* stays as it was */ }
+    setBusy(false);
+  };
+  return (
+    <section className="rvq rvcarry">
+      <span className="rvqh"><Icon n="ship-wheel" size={20} />{kind === "month" ? T("Carry into next month") : T("Carry into next week")}</span>
+      {points.map((t) => {
+        const has = plan.some((p) => p.t === t);
+        return (
+          <div key={t} className="rvcarryrow">
+            <p>{t}</p>
+            <button type="button" className={has ? "ghost" : "primary"} disabled={busy || has || !row || plan.length >= PLAN_MAX} onClick={() => add(t)}>
+              {has ? <><Icon n="check" size={15} tone={false} />{T("On today's course")}</> : <><Icon n="plus" size={15} tone={false} />{T("Add to today's course")}</>}
+            </button>
+          </div>
+        );
+      })}
+      <a className="linkish" href="#journal/day">{T("Open today's course ›")}</a>
+    </section>
   );
 }
 

@@ -2,11 +2,11 @@ import React, { useEffect, useState } from "react";
 import Icon from "../../components/Icon.jsx";
 import { T, lang } from "../../lib/i18n.js";
 import { pct } from "../../lib/format.js";
-import { review as loadReview } from "../../lib/api.js";
 import { Logo } from "../../components/Search.jsx";
 import { useLogos } from "../../components/Fold.jsx";
 import { journalDays, tradesByDay, todayIn, shiftDay, monthStart, monthDays, weekdayOf, mondayOf, isDay, dayIn, tradedOn, tradingDay, journaled, checkedIn,
-  hasCourse, lastTradingDay, streak } from "../../lib/journal.js";
+  hasCourse, lastTradingDay, streak, journalReviews } from "../../lib/journal.js";
+import { lineOf, periodLabel } from "./Review.jsx";
 import { Face, MOODS, dayState, tradeName } from "./parts.jsx";
 import { plans as loadPlans, planKey, heldDays, ranPast } from "../../lib/plans.js";
 import { PURPOSE, PurposeIcon, KINDS } from "./Purpose.jsx";
@@ -92,9 +92,11 @@ export default function Overview({ account, route }) {
       .then(([d, t]) => { if (live) { setDays(d); setTrades(t); setLoading(false); } });
     return () => { live = false; };
   }, [from]);
+  // the newest Journal review that's ready (a week's before a month's of the same age)
   useEffect(() => {
-    const mon = shiftDay(mondayOf(today), -7);
-    loadReview(mon, "all").then((r) => setRv(r && r.review && !r.review.pending && !r.review.empty ? r.review : null)).catch(() => setRv(null));
+    journalReviews().then((list) => setRv(list.filter((r) => r.review && !r.review.pending && !r.review.empty)
+      .sort((a, b) => String(b.review.written_at || "").slice(0, 10).localeCompare(String(a.review.written_at || "").slice(0, 10))
+        || (String(a.scope).endsWith("week") ? -1 : 1))[0] || null)).catch(() => setRv(null));
   }, []);
 
   if (days === null) return <div className="empty">{T("Loading…")}</div>;
@@ -105,15 +107,22 @@ export default function Overview({ account, route }) {
   const last = lastTradingDay(days, traded, today, shiftDay(today, -14));
   const due = last && !checkedIn(days[last]) ? last : null;
   const run = streak(days, traded, today, from);
+  // The latest review: first thing on the page for two days after it's written (Monday's week, the 1st's month),
+  // then below today's card.
+  const rk = rv && (String(rv.scope).endsWith("month") ? "month" : "week");
+  const fresh = !!(rv && rv.review.written_at && (Date.now() - new Date(rv.review.written_at).getTime()) < 2 * 864e5);
+  const reviewCard = rv && (
+    <a className={"jreview" + (fresh ? " fresh" : "")} href="#journal/review">
+      <span className="jtodayicon"><Icon n="compass" size={22} tone={false} /></span>
+      <span className="jtodaytext"><span className="jtodayhead">{fresh ? (rk === "month" ? T("Your month in review is ready") : T("Your week in review is ready"))
+        : T("Latest review · {when}", { when: periodLabel(rk, rv.week_start) })}</span>
+        <span>{firstSentence((rv.review.words && rv.review.words.headline) || lineOf(rv.review))}</span></span>
+      <span className="jtodaygo">{T("Read it")}<Icon n="chevron-right" size={16} tone={false} /></span>
+    </a>
+  );
   return (
     <div className={loading ? "switching" : ""}>
-      {rv && (
-        <a className="jreview" href="#journal/review">
-          <span className="jtodayicon"><Icon n="compass" size={22} tone={false} /></span>
-          <span className="jtodaytext"><span className="jtodayhead">{T("Latest review · last week")}</span><span>{firstSentence(rv.pattern || rv.happened)}</span></span>
-          <span className="jtodaygo">{T("Read it")}<Icon n="chevron-right" size={16} tone={false} /></span>
-        </a>
-      )}
+      {fresh && reviewCard}
       <a className="jtoday" href="#journal/day">
         <span className="jtodayicon"><Icon n={due ? "notebook-pen" : checked ? "circle-check" : planned ? "compass" : "sunrise"} size={20} tone={false} /></span>
         <span className="jtodaytext"><span className="jtodayhead">{T("Today")} · {T("{n} trading days in a row journaled", { n: run })}</span>
@@ -121,6 +130,7 @@ export default function Overview({ account, route }) {
             : planned ? T("Your course is charted. Check in this evening or tomorrow morning.") : T("Start the day: watch the Morning Outlook and chart today's course.")}</span></span>
         <span className="jtodaygo">{due ? T("Check in") : checked || planned ? T("Open today") : T("Chart today's course")}<Icon n="chevron-right" size={16} tone={false} /></span>
       </a>
+      {!fresh && reviewCard}
       <Rings days={days} trades={trades} traded={traded} sp={sp} period={period} plans={plans} today={today} />
       {trades.copies > 0 && <p className="m jcopynote"><Icon n="copy" size={14} /> {T("Copied trades aren't counted here: they follow someone else's decisions. You'll find them in the Trade log.")}</p>}
       <WeekByWeek days={days} trades={trades} traded={traded} end={sp.end} plans={plans} today={today} />

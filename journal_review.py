@@ -10,10 +10,12 @@ check-ins, and MarketNavi's readings saved with each trade):
   questions, written by the AI from the same numbers and checked with the Trade log's advice guard. When the AI is not
   available or its answer fails the check, the app writes plain words from the numbers itself (none stored here).
 
-When: each week's review the Monday after (from 06:00 in the member's time zone) and each month's on the 1st, for every
-member with trades or check-ins in that period, with a bell notification and an email. Any other week or month the
-member asks for in the app is written on the next pass. Rows live in trade_reviews with scope "journal:week" or
-"journal:month" and week_start = the period's first day.
+When (1 Dec 2026): written by themselves, never asked for: each week's review the Monday after (from 06:00 in the
+member's time zone) and each month's on the 1st, for every member, with a bell notification and an email for the
+newest. The last 12 weeks and 6 months are filled in too. A period with no trading day of their own (trading_days.py)
+gets an empty review saying so (or that there were only copied trades). A recent review is written again, once, when
+trades for its period arrive after it (the broker syncs daily). Rows live in trade_reviews with scope "journal:week"
+or "journal:month" and week_start = the period's first day.
 Logs only counts, never trades, amounts, notes or names.
 """
 from __future__ import annotations
@@ -238,7 +240,8 @@ def words(nums: dict, provider: str, language: str = "English", chat=None) -> di
 
 
 # ---- writing rows ---------------------------------------------------------------------------------------------------
-def _load(supabase, user_id: str, end: date, zone) -> tuple[list, dict, dict, dict]:
+def _load(supabase, user_id: str, end: date, zone, back: int = 220) -> tuple[list, dict, dict, dict]:
+    """Their trades, plans, days (the <back> days before end) and entry readings: enough for every review still filled in."""
     from tradelog_insights import _rows
 
     trips = [t for t in _rows(supabase, "trade_round_trips", "*", user_id) if not t.get("reward")]
@@ -251,12 +254,12 @@ def _load(supabase, user_id: str, end: date, zone) -> tuple[list, dict, dict, di
     for cols in ("day,mood,plan,tags,checked_in_at,traded", "day,mood,plan,tags,checked_in_at"):   # "traded": sql/2026-12-31
         try:
             drows = supabase.table("journal_days").select(cols).eq("user_id", user_id) \
-                .gte("day", (end - timedelta(days=120)).isoformat()).lte("day", end.isoformat()).limit(400).execute().data or []
+                .gte("day", (end - timedelta(days=back)).isoformat()).lte("day", end.isoformat()).limit(800).execute().data or []
             break
         except Exception:
             continue
     days = {date.fromisoformat(str(r["day"])[:10]): r for r in drows}
-    since = (end - timedelta(days=92)).isoformat()
+    since = (end - timedelta(days=back)).isoformat()
     ids = {t["id"] for t in trips if str(t.get("closed_at") or "")[:10] >= since}
     snaps = {}
     if ids:
@@ -278,8 +281,33 @@ def _open_days(supabase, user_id: str, zone) -> set:
     return {_day(p.get("opened_at"), zone) for p in rows if not p.get("copied") and not journal_waypoints.reward_position(p)} - {None}
 
 
-def write_one(supabase, row: dict, chat=None, notify=None) -> str:
-    """Write one asked-for review. Returns "written" or "failed"."""
+def _bounds(start: date, end: date, zone) -> tuple[str, str]:
+    """A period's local days as UTC times: [from, to)."""
+    lo = datetime.combine(start, datetime.min.time(), zone).astimezone(timezone.utc)
+    hi = datetime.combine(end + timedelta(days=1), datetime.min.time(), zone).astimezone(timezone.utc)
+    return lo.isoformat(), hi.isoformat()
+
+
+def trade_count(supabase, user_id: str, start: date, end: date, zone) -> int | None:
+    """How many trades of their own the Trade log holds for a period (round trips opened or closed in it, and
+    positions still open that were opened in it), counted in the database. Stored with each review, so a trade that
+    arrives later (the broker syncs daily) is noticed and the review written again, once. None when it can't be read."""
+    lo, hi = _bounds(start, end, zone)
+    span = f"and(opened_at.gte.{lo},opened_at.lt.{hi}),and(closed_at.gte.{lo},closed_at.lt.{hi})"
+    try:
+        trips = supabase.table("trade_round_trips").select("id", count="exact", head=True).eq("user_id", user_id) \
+            .eq("reward", False).not_.is_("copied", True).or_(span).execute()
+        opens = supabase.table("trade_open_positions").select("id", count="exact", head=True).eq("user_id", user_id) \
+            .not_.is_("copied", True).gte("opened_at", lo).lt("opened_at", hi).execute()
+        return int(trips.count or 0) + int(opens.count or 0)
+    except Exception:
+        return None
+
+
+def write_one(supabase, row: dict, chat=None, notify=None, loaded=None) -> str:
+    """Write one waiting review. A period with no trading day of their own (no trade of theirs opened or closed, no
+    course charted) gets an empty review that says why: nothing at all, or only copied trades. Returns "written",
+    "empty" or "failed". loaded: this member's data, already read for another of their reviews."""
     import tradelog_reviews
 
     user_id, scope = row["user_id"], str(row.get("scope") or "journal:week")
@@ -287,27 +315,35 @@ def write_one(supabase, row: dict, chat=None, notify=None) -> str:
     start, end = period(kind, date.fromisoformat(str(row["week_start"])[:10]))
     ask = row.get("review") or {}
     zone = _zone(ask.get("zone"))
-    trips, plans, days, snaps = _load(supabase, user_id, end, zone)
-    nums = compute(trips, plans, days, snaps, kind, start, end, zone, _open_days(supabase, user_id, zone))
+    trips, plans, days, snaps, open_days = loaded or (*_load(supabase, user_id, date.today(), zone), _open_days(supabase, user_id, zone))
+    nums = compute(trips, plans, days, snaps, kind, start, end, zone, open_days)
+    base = {"zone": ask.get("zone") or "UTC", "trade_count": trade_count(supabase, user_id, start, end, zone),
+            "rewritten": bool(ask.get("rewritten")), "auto": bool(ask.get("auto")), "written_at": datetime.now(timezone.utc).isoformat()}
     provider = ""
-    said = None
-    if nums["findings"] or nums["closed"]:
-        try:
-            import ai_providers
+    if not nums["trading_days"]:
+        copied = any(t.get("copied") and (start <= (_day(t.get("opened_at"), zone) or date.min) <= end
+                                         or start <= (_day(t.get("closed_at"), zone) or date.min) <= end) for t in trips)
+        review = {"empty": True, "reason": "copied" if copied else "none", "kind": kind, "start": start.isoformat(),
+                  "end": end.isoformat(), **base}
+    else:
+        said = None
+        if nums["findings"] or nums["closed"]:
+            try:
+                import ai_providers
 
-            provider = ai_providers.pick("navigator", tradelog_reviews._ai_choice(supabase, user_id))
-            said = words(nums, provider, tradelog_reviews._language(row.get("language")), chat)
-        except Exception:
-            said = None
-    review = {**nums, "words": said, "written_at": datetime.now(timezone.utc).isoformat(), "auto": bool(ask.get("auto"))}
+                provider = ai_providers.pick("navigator", tradelog_reviews._ai_choice(supabase, user_id))
+                said = words(nums, provider, tradelog_reviews._language(row.get("language")), chat)
+            except Exception:
+                said = None
+        review = {**nums, "words": said, **base}
     try:
         supabase.table("trade_reviews").update({"review": review, "provider": provider[:20]}) \
             .eq("user_id", user_id).eq("week_start", row["week_start"]).eq("scope", scope).execute()
     except Exception:
         return "failed"
-    if ask.get("auto"):
+    if ask.get("auto") and not review.get("empty"):
         (notify or tell_member)(supabase, user_id, kind, start, end)
-    return "written"
+    return "empty" if review.get("empty") else "written"
 
 
 def tell_member(supabase, user_id: str, kind: str, start: date, end: date) -> None:
@@ -335,64 +371,104 @@ def tell_member(supabase, user_id: str, kind: str, start: date, end: date) -> No
         pass
 
 
-def _members(supabase, since: date) -> list[str]:
-    """Members with trades or check-ins since a day."""
-    ids = set()
-    for table, col in (("journal_days", "day"), ("trade_round_trips", "closed_at")):
-        try:
-            for r in supabase.table(table).select("user_id").gte(col, since.isoformat()).limit(5000).execute().data or []:
-                ids.add(r["user_id"])
-        except Exception:
-            pass
-    return sorted(ids)
+BACK_WEEKS, BACK_MONTHS = 12, 6       # how far back every member's reviews are filled in
+NOTIFY_DAYS = 3                       # a review is announced (bell and email) only while it is this fresh
+LATE_CHECK = {"week": 2, "month": 1}  # the newest weeks / months checked for trades that arrived after their review
+
+
+def _members(supabase) -> list[str]:
+    """Every member (each account has a preferences row: sql/2027-01-01_new_member_rows.sql)."""
+    try:
+        return sorted({r["user_id"] for r in supabase.table("user_preferences").select("user_id").limit(10000).execute().data or []})
+    except Exception:
+        return []
+
+
+def due_periods(local: datetime) -> dict:
+    """The finished weeks and months whose review is due by now (a week's from 06:00 on the Monday after, a month's
+    from 06:00 on the 1st), newest first: {"week": [monday, ...], "month": [first, ...]}."""
+    cutoff = (local - timedelta(hours=6)).date()
+    week = cutoff - timedelta(days=cutoff.weekday()) - timedelta(days=7)
+    month = (cutoff.replace(day=1) - timedelta(days=1)).replace(day=1)
+    weeks = [week - timedelta(days=7 * i) for i in range(BACK_WEEKS)]
+    months = [month]
+    for _ in range(BACK_MONTHS - 1):
+        months.append((months[-1] - timedelta(days=1)).replace(day=1))
+    return {"week": weeks, "month": months}
+
+
+def _zone_name(supabase, uid: str, settings: dict) -> str:
+    if settings.get("timezone"):
+        return settings["timezone"]
+    try:
+        a = supabase.table("alert_preferences").select("digest_tz").eq("user_id", uid).limit(1).execute().data or []
+        return (a[0] or {}).get("digest_tz") or "UTC" if a else "UTC"
+    except Exception:
+        return "UTC"
 
 
 def schedule(supabase, now: datetime | None = None) -> int:
-    """Ask for the reviews that are due: last week's on Mondays and last month's on the 1st, from 06:00 in each member's
-    time zone, once. Returns how many were asked for."""
+    """Every member's reviews, written by themselves: each finished week and month (the last 12 weeks and 6 months)
+    that has no review yet is queued, newest first; the newest week or month is announced (bell and email) when its
+    review is written, while fresh. A recent review is queued again, once, when trades arrive for its period after it
+    was written. Returns how many were queued."""
     now = now or datetime.now(timezone.utc)
-    asked = 0
-    for uid in _members(supabase, (now - timedelta(days=40)).date()):
+    queued = 0
+    for uid in _members(supabase):
         try:
             prefs = supabase.table("user_preferences").select("settings").eq("user_id", uid).limit(1).execute().data or []
-            settings = (prefs[0] or {}).get("settings") or {} if prefs else {}
+            settings = ((prefs[0] or {}).get("settings") or {}) if prefs else {}
         except Exception:
             settings = {}
-        zname = settings.get("timezone") or "UTC"
-        local = now.astimezone(_zone(zname))
-        if local.hour < 6:
+        zname = _zone_name(supabase, uid, settings)
+        zone = _zone(zname)
+        local = now.astimezone(zone)
+        try:
+            have = {(r["scope"], str(r["week_start"])[:10]): r.get("review") or {} for r in supabase.table("trade_reviews")
+                    .select("scope,week_start,review").eq("user_id", uid).like("scope", "journal:%").limit(200).execute().data or []}
+        except Exception:
             continue
-        due = []
-        if local.weekday() == 0:
-            due.append(("journal:week", (local.date() - timedelta(days=7)).isoformat()))
-        if local.day == 1:
-            due.append(("journal:month", (local.date() - timedelta(days=1)).replace(day=1).isoformat()))
-        for scope, start in due:
-            try:
-                have = supabase.table("trade_reviews").select("user_id").eq("user_id", uid).eq("scope", scope).eq("week_start", start).limit(1).execute().data
-                if have:
-                    continue
-                supabase.table("trade_reviews").insert({"user_id": uid, "week_start": start, "scope": scope,
-                                                        "language": str(settings.get("language") or "en")[:10],
-                                                        "review": {"pending": True, "zone": zname, "auto": True}}).execute()
-                asked += 1
-            except Exception:
-                pass
-    return asked
+        for kind, starts in due_periods(local).items():
+            for i, start in enumerate(starts):
+                scope, key = f"journal:{kind}", start.isoformat()
+                got = have.get((scope, key))
+                fresh = i == 0 and (local.date() - (period(kind, start)[1] + timedelta(days=1))).days < NOTIFY_DAYS
+                try:
+                    if got is None:
+                        supabase.table("trade_reviews").insert({"user_id": uid, "week_start": key, "scope": scope,
+                                                                "language": str(settings.get("language") or "en")[:10],
+                                                                "review": {"pending": True, "zone": zname, "auto": fresh}}).execute()
+                        queued += 1
+                    elif i < LATE_CHECK[kind] and not got.get("pending") and not got.get("rewritten") and got.get("trade_count") is not None:
+                        s, e = period(kind, start)
+                        n = trade_count(supabase, uid, s, e, _zone(got.get("zone") or zname))
+                        if n is not None and n > got["trade_count"]:
+                            supabase.table("trade_reviews").update({"review": {"pending": True, "zone": got.get("zone") or zname,
+                                                                               "auto": False, "rewritten": True}}) \
+                                .eq("user_id", uid).eq("scope", scope).eq("week_start", key).execute()
+                            queued += 1
+                except Exception:
+                    pass
+    return queued
 
 
 def run(supabase, minute: int | None = None, chat=None) -> str:
-    """One pass: schedule what is due (hourly), then write what is waiting."""
+    """One pass: queue what is due (hourly), then write what is waiting, newest first, reading each member's data once."""
     asked = schedule(supabase) if (minute is None or minute < 5) else 0
     try:
         rows = (supabase.table("trade_reviews").select("user_id,week_start,scope,language,review").like("scope", "journal:%")
-                .eq("review->>pending", "true").limit(MAX_PER_PASS).execute().data or [])
+                .eq("review->>pending", "true").order("week_start", desc=True).limit(MAX_PER_PASS).execute().data or [])
     except Exception:
         rows = []
-    done = {"written": 0, "failed": 0}
+    done = {"written": 0, "empty": 0, "failed": 0}
+    cache = {}
     for r in rows:
         try:
-            done[write_one(supabase, r, chat)] += 1
+            zone = _zone((r.get("review") or {}).get("zone"))
+            key = (r["user_id"], str(zone))
+            if key not in cache:
+                cache[key] = (*_load(supabase, r["user_id"], date.today(), zone), _open_days(supabase, r["user_id"], zone))
+            done[write_one(supabase, r, chat, loaded=cache[key])] += 1
         except Exception:
             done["failed"] += 1
-    return f"{asked} due, {len(rows)} waiting, {done['written']} written, {done['failed']} failed"
+    return f"{asked} queued, {len(rows)} waiting, {done['written']} written, {done['empty']} with no trading day, {done['failed']} failed"

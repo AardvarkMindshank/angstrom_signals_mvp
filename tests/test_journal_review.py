@@ -78,28 +78,43 @@ def test_words_are_checked_for_advice():
 
 
 class FakeTable:
+    """Enough of the database client for the schedule: rows by table, inserts and updates recorded, counts given."""
     def __init__(self, db, name):
-        self.db, self.name, self.filters, self.row = db, name, [], None
+        self.db, self.name, self.filters, self.row, self.patch, self.counting = db, name, [], None, None, False
 
-    def select(self, *a, **k): return self
+    def select(self, *a, **k): self.counting = bool(k.get("count")); return self
     def eq(self, k, v): self.filters.append((k, v)); return self
+    @property
+    def not_(self): return self
+    def is_(self, *a): return self
+    def or_(self, *a): return self
     def gte(self, *a): return self
     def lte(self, *a): return self
+    def lt(self, *a): return self
     def limit(self, *a): return self
     def like(self, *a): return self
+    def order(self, *a, **k): return self
     def insert(self, row): self.row = row; return self
+    def update(self, patch): self.patch = patch; return self
 
     def execute(self):
         class R: pass
         r = R()
+        r.count = None
+        mine = lambda x: all(str(x.get(k)) == str(v) for k, v in self.filters)  # noqa: E731
         if self.row is not None:
             self.db.setdefault(self.name, []).append(self.row); r.data = [self.row]
+        elif self.patch is not None:
+            for x in self.db.get(self.name, []):
+                if mine(x):
+                    x.update(self.patch)
+            r.data = []
+        elif self.counting:
+            r.data, r.count = [], self.db.get("counts", {}).get(self.name, 0)
         elif self.name == "user_preferences":
-            r.data = [{"settings": {"timezone": "Asia/Bangkok", "language": "en"}}]
-        elif self.name in ("journal_days",):
-            r.data = [{"user_id": "u1"}]
+            r.data = [{"user_id": "u1", "settings": {"timezone": "Asia/Bangkok", "language": "en"}}]
         elif self.name == "trade_reviews":
-            r.data = [x for x in self.db.get("trade_reviews", []) if all(x.get(k) == v for k, v in self.filters)]
+            r.data = [x for x in self.db.get("trade_reviews", []) if mine(x)]
         else:
             r.data = []
         return r
@@ -110,15 +125,53 @@ class FakeDB:
     def table(self, name): return FakeTable(self.db, name)
 
 
-def test_schedule_asks_once_on_monday_morning_local():
+def test_due_periods_from_six_in_the_morning():
+    bkk = jr._zone("Asia/Bangkok")
+    early = jr.due_periods(datetime(2026, 11, 30, 5, 0, tzinfo=bkk))       # Monday 05:00: last week not due yet
+    late = jr.due_periods(datetime(2026, 11, 30, 7, 0, tzinfo=bkk))
+    assert early["week"][0] == date(2026, 11, 16) and late["week"][0] == date(2026, 11, 23)
+    assert len(late["week"]) == 12 and len(late["month"]) == 6
+    assert jr.due_periods(datetime(2026, 12, 1, 5, 0, tzinfo=bkk))["month"][0] == date(2026, 10, 1)
+    first = jr.due_periods(datetime(2026, 12, 1, 7, 0, tzinfo=bkk))["month"]
+    assert first[0] == date(2026, 11, 1) and first[-1] == date(2026, 6, 1)
+
+
+def test_schedule_fills_in_every_finished_period_once():
     db = FakeDB()
     monday_8am_bkk = datetime(2026, 11, 30, 1, 0, tzinfo=timezone.utc)                 # 08:00 Monday in Bangkok
-    assert jr.schedule(db, monday_8am_bkk) == 1
-    row = db.db["trade_reviews"][0]
-    assert row["scope"] == "journal:week" and row["week_start"] == "2026-11-23" and row["review"]["auto"]
-    assert jr.schedule(db, monday_8am_bkk) == 0                                          # already asked
-    sunday = datetime(2026, 11, 29, 1, 0, tzinfo=timezone.utc)
-    assert jr.schedule(FakeDB(), sunday) == 0
-    first_of_month = datetime(2026, 12, 1, 3, 0, tzinfo=timezone.utc)                    # a Tuesday, 10:00 in Bangkok
-    db2 = FakeDB()
-    assert jr.schedule(db2, first_of_month) == 1 and db2.db["trade_reviews"][0]["week_start"] == "2026-11-01"
+    assert jr.schedule(db, monday_8am_bkk) == 18                                        # 12 weeks and 6 months
+    rows = {(r["scope"], r["week_start"]): r["review"] for r in db.db["trade_reviews"]}
+    assert rows[("journal:week", "2026-11-23")] == {"pending": True, "zone": "Asia/Bangkok", "auto": True}
+    assert not rows[("journal:week", "2026-11-16")]["auto"]                             # filled in: not announced
+    assert not rows[("journal:month", "2026-10-01")]["auto"]                            # October's is weeks old
+    assert jr.schedule(db, monday_8am_bkk) == 0                                         # already queued
+
+
+def test_a_recent_review_is_written_again_once_when_late_trades_arrive():
+    db = FakeDB()
+    monday = datetime(2026, 11, 30, 1, 0, tzinfo=timezone.utc)
+    jr.schedule(db, monday)
+    for r in db.db["trade_reviews"]:
+        r["review"] = {"zone": "Asia/Bangkok", "trade_count": 2, "written_at": "x"}
+    db.db["counts"] = {"trade_round_trips": 2, "trade_open_positions": 1}               # one more trade arrived
+    assert jr.schedule(db, monday) == 3                                                 # the newest 2 weeks and 1 month
+    again = [r for r in db.db["trade_reviews"] if r["review"].get("pending")]
+    assert {r["week_start"] for r in again} == {"2026-11-23", "2026-11-16", "2026-10-01"} and all(r["review"]["rewritten"] for r in again)
+    for r in again:
+        r["review"] = {"zone": "Asia/Bangkok", "trade_count": 2, "rewritten": True}
+    assert jr.schedule(db, monday) == 0                                                 # only once
+
+
+def test_a_period_without_a_trading_day_gets_an_empty_review_saying_why():
+    told = []
+    db = FakeDB()
+    row = {"user_id": "u1", "week_start": "2026-11-23", "scope": "journal:week", "review": {"pending": True, "zone": "UTC", "auto": True}}
+    db.db["trade_reviews"] = [dict(row)]
+    copied = [{"id": 1, "copied": True, "opened_at": "2026-11-24T10:00:00Z", "closed_at": "2026-11-25T10:00:00Z", "result_pct": 1}]
+    got = jr.write_one(db, row, notify=lambda *a: told.append(a), loaded=(copied, {}, {}, {}, set()))
+    assert got == "empty" and db.db["trade_reviews"][0]["review"]["reason"] == "copied" and not told
+    got = jr.write_one(db, row, notify=lambda *a: told.append(a), loaded=([], {}, {}, {}, set()))
+    assert got == "empty" and db.db["trade_reviews"][0]["review"]["reason"] == "none"
+    # a course charted (and nothing else) is a trading day: a review, announced
+    days = {date(2026, 11, 24): {"plan": [{"t": "stay out", "s": "k"}], "mood": 4}}
+    assert jr.write_one(db, row, notify=lambda *a: told.append(a), loaded=([], {}, days, {}, set())) == "written" and told
