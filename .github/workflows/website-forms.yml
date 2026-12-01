@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "show or patch"
+        description: "show, patch or cleanup (deletes the old backup copies *.bak*.txt.php)"
         default: show
 concurrency: website-forms
 jobs:
@@ -46,6 +46,11 @@ jobs:
               if ! cmp -s "$f" "backup/$(basename "$f")"; then
                 ftp --user "$USER:$PASS" -T "$f" "ftp://$name/$(basename "$f")" && echo "uploaded $(basename "$f")"
               fi
+            done
+          elif [ "$MODE" = "cleanup" ]; then
+            # Only the backup copies an earlier patch left on the server (name.bakYYYYMMDDHHMM.txt.php), nothing else.
+            for f in $(ftp --user "$USER:$PASS" --list-only "ftp://$name/" | tr -d '\r' | grep -E '^[a-z-]+\.bak[0-9]{12}\.txt\.php$'); do
+              ftp --user "$USER:$PASS" "ftp://$name/" -Q "DELE $f" -o /dev/null && echo "deleted $f"
             done
           fi
           mkdir -p before && cp backup/*.php before/ 2>/dev/null || true

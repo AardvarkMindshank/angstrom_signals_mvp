@@ -33,8 +33,21 @@ HEARD = ["A friend or someone I know", "A MarketNavi tester invited me", "YouTub
          "A beta or startup directory", "Other"]
 
 
+MARK3 = "/* recipients 2026-12-01 */"
+
+
 def patch(text: str) -> str:
-    return patch_heard(patch_conflict(text))
+    return patch_recipients(patch_heard(patch_conflict(text)))
+
+
+def patch_recipients(text: str) -> str:
+    """1 Dec 2026 (Angus): requests go to angus@marketnavi.ai, copied to drew@angstromsignals.com and info@marketnavi.ai."""
+    if MARK3 in text:
+        return text
+    text = sub(text, "const TO_ADDRESS   = 'drew@angstromsignals.com';",
+               f"{MARK3}\nconst TO_ADDRESS   = 'angus@marketnavi.ai';\nconst CC_OTHERS    = 'drew@angstromsignals.com';")
+    text = sub(text, "    'Cc: ' . CC_ADDRESS,", "    'Cc: ' . CC_OTHERS . ', ' . CC_ADDRESS,")
+    return text
 
 
 def patch_heard(text: str) -> str:
