@@ -61,21 +61,23 @@ export const tradedOn = (trades) => (d) => !!(trades[d] && (trades[d].opened.len
 // both lists. Rewards (staking payouts) are left out.
 export async function tradesByDay(from, to, zone) {
   const lo = new Date(shiftDay(from, -1) + "T00:00:00Z").toISOString(), hi = new Date(shiftDay(to, 2) + "T00:00:00Z").toISOString();
-  const [trips, open] = await Promise.all([
-    supabase.from("trade_round_trips").select(TRIP).eq("reward", false)
-      .or(`and(opened_at.gte.${lo},opened_at.lt.${hi}),and(closed_at.gte.${lo},closed_at.lt.${hi})`).limit(1000),
-    supabase.from("trade_open_positions").select(OPEN).gte("opened_at", lo).lt("opened_at", hi).limit(500),
-  ]);
   // Copied trades follow someone else's decisions, so the Journal leaves them out (as the Trade log's "Yours" and the
-  // Review do); out.copies (not enumerated) says how many were left out.
+  // Review do), and asks only for the member's own: a copy account closes thousands a month, which would otherwise
+  // push their own past the row limit (1 Dec 2026). out.copies (not enumerated) says whether any were left out.
+  const span = `and(opened_at.gte.${lo},opened_at.lt.${hi}),and(closed_at.gte.${lo},closed_at.lt.${hi})`;
+  const [trips, open, copied] = await Promise.all([
+    supabase.from("trade_round_trips").select(TRIP).eq("reward", false).not("copied", "is", true).or(span).order("closed_at").limit(5000),
+    supabase.from("trade_open_positions").select(OPEN).gte("opened_at", lo).lt("opened_at", hi).limit(2000),
+    supabase.from("trade_round_trips").select("id", { count: "exact", head: true }).eq("copied", true).or(span),
+  ]);
   const out = {};
-  let copies = 0;
+  let copies = copied.error ? 0 : copied.count || 0;
   Object.defineProperty(out, "copies", { get: () => copies, enumerable: false });
   const slot = (d) => (out[d] = out[d] || { opened: [], closed: [] });
   const inside = (d) => d && d >= from && d <= to;
   (must(trips) || []).forEach((t) => {
     const o = dayIn(t.opened_at, zone), c = dayIn(t.closed_at, zone);
-    if (t.copied) { if (inside(o) || inside(c)) copies += 1; return; }
+    if (t.copied) return;
     if (inside(o)) slot(o).opened.push({ ...t, live: false });
     if (inside(c)) slot(c).closed.push(t);
   });

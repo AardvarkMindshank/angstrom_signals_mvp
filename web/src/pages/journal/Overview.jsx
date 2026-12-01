@@ -121,9 +121,9 @@ export default function Overview({ account, route }) {
             : planned ? T("Your course is charted. Check in this evening or tomorrow morning.") : T("Start the day: watch the Morning Outlook and chart today's course.")}</span></span>
         <span className="jtodaygo">{due ? T("Check in") : checked || planned ? T("Open today") : T("Chart today's course")}<Icon n="chevron-right" size={16} tone={false} /></span>
       </a>
-      <Rings days={days} trades={trades} traded={traded} sp={sp} period={period} plans={plans} />
+      <Rings days={days} trades={trades} traded={traded} sp={sp} period={period} plans={plans} today={today} />
       {trades.copies > 0 && <p className="m jcopynote"><Icon n="copy" size={14} /> {T("Copied trades aren't counted here: they follow someone else's decisions. You'll find them in the Trade log.")}</p>}
-      <WeekByWeek days={days} trades={trades} traded={traded} end={sp.end} plans={plans} />
+      <WeekByWeek days={days} trades={trades} traded={traded} end={sp.end} plans={plans} today={today} />
       <div className="jtwo">
         <Calendar days={days} trades={trades} traded={traded} month={month} today={today} />
         <MoodActivity days={days} trades={trades} end={sp.end} />
@@ -148,7 +148,7 @@ function collect(trades, a, b) {
 }
 
 // ---- the rings ----------------------------------------------------------------------------------------------------
-function Rings({ days, trades, traded, sp, period, plans }) {
+function Rings({ days, trades, traded, sp, period, plans, today }) {
   const count = (a, b) => {
     const list = between(a, b);
     const td = list.filter((d) => tradingDay(days[d], traded(d)));
@@ -160,24 +160,34 @@ function Rings({ days, trades, traded, sp, period, plans }) {
       coursed: got.opened.filter((x) => hasCourse(days[x.day])).length, purposed: got.opened.filter((x) => plans[planKey(x)]).length };
   };
   const now = count(sp.start, sp.end), was = count(sp.prevStart, sp.prevEnd);
+  // Every ring reads the same way (1 Dec 2026): the period is named once, above them; each ring says what its two
+  // numbers count ("of" what), and the line under it gives the period before in the same words.
+  const ongoing = sp.end === today;
   const before = period === "week" ? T("Last week") : period === "quarter" ? T("The quarter before") : monthName(sp.prevStart);
-  const so = period === "week" ? T("days this week so far") : period === "quarter" ? T("days this quarter so far") : T("days in {month} so far", { month: monthName(sp.start) });
-  const ring = (label, n, of, sub, pn, pof, colour, plain) => {
+  const title = period === "week" ? (ongoing ? T("This week so far") : T("The week of {day}", { day: dayShort(sp.start) }))
+    : period === "quarter" ? (ongoing ? T("This quarter so far") : T("{a} to {b}", { a: monthName(sp.start), b: monthName(sp.end) }))
+    : ongoing ? T("{month} so far", { month: monthName(sp.start) }) : monthName(sp.start);
+  const UNIT = { trading: (n, of) => T("{n} of {of} trading days", { n, of }), days: (n, of) => T("{n} of {of} days", { n, of }),
+    checked: (n, of) => T("{n} of {of} days checked in on a course", { n, of }), trades: (n, of) => T("{n} of {of} trades", { n, of }) };
+  const ring = (label, unit, sub, key, ofKey, colour, plain) => {
+    const n = now[key], of = now[ofKey], pn = was[key], pof = was[ofKey];
     // Green when the share went up, amber when it went down; plain when there is nothing to compare (both empty), or
     // when more isn't better (how many days you trade).
     const better = !plain && of && pof && (n || pn) ? n / of > pn / pof ? true : n / of < pn / pof ? false : null : null;
-    return { label, n, of, sub, colour, trend: T("{when}: {n} of {of}", { when: before, n: pn, of: pof }), better };
+    return { label, n, of, sub, colour, better, trend: pof ? T("{when}: {what}", { when: before, what: UNIT[unit](pn, pof) }) : T("{when}: none", { when: before }) };
   };
   const rings = [
-    ring(T("Trading days journaled"), now.journaled, now.traded, T("trading days with a course charted and a check-in"), was.journaled, was.traded, "var(--acc)"),
-    ring(T("Days traded"), now.traded, now.days, so, was.traded, was.days, "var(--grey)", true),
-    ring(T("Course kept"), now.kept, now.answered, T("days with a course answered, fully kept"), was.kept, was.answered, "var(--good)"),
-    ring(T("Trades on a course day"), now.coursed, now.opened, T("new trades opened on a day you'd charted a course"), was.coursed, was.opened, "#6b5bb5"),
-    ring(T("Purpose set"), now.purposed, now.opened, T("new trades with a purpose"), was.purposed, was.opened, "var(--gold)"),
-    ring(T("Closed up"), now.up, now.closed, T("trades closed in profit"), was.up, was.closed, "#2f6fb3"),
+    ring(T("Trading days journaled"), "trading", T("Of the days you traded: those with a course charted and a check-in."), "journaled", "traded", "var(--acc)"),
+    ring(T("Days traded"), "days", T("Of all the days: those you opened or closed a trade of your own, or charted a course."), "traded", "days", "var(--grey)", true),
+    ring(T("Course kept"), "checked", T("Of the days you checked in on a course: those it was fully kept."), "kept", "answered", "var(--good)"),
+    ring(T("Trades on a course day"), "trades", T("Of the trades you opened: those on a day you'd charted a course."), "coursed", "opened", "#6b5bb5"),
+    ring(T("Trades with a purpose"), "trades", T("Of the trades you opened: those given a purpose."), "purposed", "opened", "var(--gold)"),
+    ring(T("Closed up"), "trades", T("Of the trades you closed: those closed in profit."), "up", "closed", "#2f6fb3"),
   ];
   const C = 2 * Math.PI * 40;
   return (
+    <>
+    <div className="jsechead jringshead"><h2>{title}</h2></div>
     <div className="jrings">
       {rings.map((r) => (
         <div key={r.label} className="jringtile">
@@ -196,23 +206,26 @@ function Rings({ days, trades, traded, sp, period, plans }) {
         </div>
       ))}
     </div>
+    </>
   );
 }
 
 // ---- week by week, the last 8 weeks ------------------------------------------------------------------------------
-function WeekByWeek({ days, trades, traded, end, plans }) {
+function WeekByWeek({ days, trades, traded, end, plans, today }) {
   const mondays = Array.from({ length: 8 }, (_, i) => shiftDay(mondayOf(end), (i - 7) * 7));
   const wk = (m) => between(m, shiftDay(m, 6));
   const label = (m) => T("{a} to {b}", { a: dayShort(m), b: dayShort(shiftDay(m, 6)) });
   // one dot per trading day: journaled (a course and a check-in) or not
   const journal = mondays.map((m) => wk(m).filter((d) => d <= end && tradingDay(days[d], traded(d))).map((d) => (journaled(days[d]) ? "y" : "o")));
-  const plan = mondays.map((m) => wk(m).map((d) => dayState(days[d])).filter((s) => ["k", "p", "n"].includes(s)));
+  const plan = mondays.map((m) => wk(m).filter((d) => d <= end && tradingDay(days[d], traded(d))).map((d) => dayState(days[d])).filter((s) => ["k", "p", "n"].includes(s)));
   const purposed = mondays.map((m) => collect(trades, m, shiftDay(m, 6)).opened.map((x) => (plans[planKey(x)] ? "y" : "o")));
   const timed = mondays.map((m) => collect(trades, m, shiftDay(m, 6)).closed.map((x) => ({ x, p: plans[planKey(x)] })).filter((r) => r.p && r.p.out_days)
     .map((r) => (ranPast(heldDays(r.x), r.p.out_days) ? "r" : "w")));
   const last = 7;
-  // The headline is this week (the gold column); a week with nothing in it says so rather than "0 of 0".
-  const head = (n, of) => ({ now: of ? T("{n} of {of}", { n, of }) : T("None yet"), share: (of ? Math.round((n / of) * 100) + "% · " : "") + T("this week") });
+  // The headline is the newest week shown (the gold column): this week, or, looking back at a past month, the week
+  // it ends in. A week with nothing in it says so rather than "0 of 0".
+  const which = mondays[last] === mondayOf(today) ? T("this week") : T("week of {day}", { day: dayShort(mondays[last]) });
+  const head = (n, of) => ({ now: of ? T("{n} of {of}", { n, of }) : T("None"), share: (of ? Math.round((n / of) * 100) + "% · " : "") + which });
   // A busy week would overflow its column, so a column shows at most CAP dots, in the same mix of colours, with a
   // break at the top and the true number; the hover gives the exact counts.
   const CAP = 15;
@@ -231,18 +244,18 @@ function WeekByWeek({ days, trades, traded, end, plans }) {
       note: T("Every trading day is one dot"), tone: "plain" },
     { label: T("Course kept"), ...head(plan[last].filter((s) => s === "k").length, plan[last].length),
       kinds: { k: ["k", T("kept")], p: ["p", T("partly")], n: ["n", T("not kept")] }, cols: dots(plan, { k: [0, T("kept")], p: [0, T("partly")], n: [0, T("not kept")] }, T("days")),
-      note: T("Every day with a course answered is one dot"), tone: "plain" },
+      note: T("Every trading day with a course answered is one dot"), tone: "plain" },
     { label: T("Trades with a purpose"), ...head(purposed[last].filter((s) => s === "y").length, purposed[last].length),
       kinds: { y: ["y", T("with a purpose")], o: ["o", T("without")] }, cols: dots(purposed, { y: [0, T("with a purpose")], o: [0, T("without")] }, T("trades")),
       note: T("Every trade opened is one dot"), tone: "plain" },
     { label: T("Closed within plan"), ...head(timed[last].filter((s) => s === "w").length, timed[last].length),
       kinds: { w: ["w", T("within plan")], r: ["r", T("ran past its time")] }, cols: dots(timed, { w: [0, T("within plan")], r: [0, T("ran past its time")] }, T("closed trades")),
-      note: timed[last].filter((s) => s === "r").length ? T("{n} of {of} ran past their time this week", { n: timed[last].filter((s) => s === "r").length, of: timed[last].length }) : T("Every closed trade with a time limit is one dot"),
+      note: timed[last].filter((s) => s === "r").length ? T("{n} of {of} ran past their time", { n: timed[last].filter((s) => s === "r").length, of: timed[last].length }) + " · " + which : T("Every closed trade with a time limit is one dot"),
       tone: timed[last].filter((s) => s === "r").length ? "warn" : "plain" },
   ];
   return (
     <section className="jwbw">
-      <div className="jsechead"><h2>{T("Week by week")}</h2><span className="m">{T("One column per week, this week in gold: one dot per trading day or trade, so every one counts and the mix of colours tells the story.")}</span></div>
+      <div className="jsechead"><h2>{T("Week by week")}</h2><span className="m">{T("The last 8 weeks, one column each, the newest in gold: one dot per trading day or trade, so every one counts and the mix of colours tells the story.")}</span></div>
       <div className="jwbwgrid">
         {panels.map((p) => (
           <div key={p.label} className="jwbwp">
