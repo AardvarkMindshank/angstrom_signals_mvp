@@ -415,7 +415,16 @@ def diagnose_admins(now: datetime | None = None) -> None:
     now = now or datetime.now(timezone.utc)
     active = recently_active(db, now)
     ids = [r["user_id"] for r in (db.table("profiles").select("user_id").eq("role", "admin").execute().data or [])]
-    for n, user_id in enumerate(ids, 1):
+    # and the accounts made in the last three days (a new beta member's first morning), labelled "New"
+    try:
+        since = (now - timedelta(days=3)).isoformat()[:19]
+        new = [str(u.id) for u in (db.auth.admin.list_users(page=1, per_page=1000) or [])
+               if str(getattr(u, "created_at", "") or "")[:19].replace(" ", "T") >= since and str(u.id) not in ids]
+    except Exception:
+        new = []
+    for n, user_id in enumerate(ids + new, 1):
+        if n > len(ids):
+            print(f"Admin {n} is a new account (made in the last 3 days), not an admin")
         settings = (next((p for p in _prefs(db) if p["user_id"] == user_id), {}) or {}).get("settings") or {}
         b = briefing.settings_of(settings)
         state = settings.get("briefing_state") if isinstance(settings.get("briefing_state"), dict) else {}
