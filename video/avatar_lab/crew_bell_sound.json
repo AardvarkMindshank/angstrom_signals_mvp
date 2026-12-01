@@ -1,0 +1,29 @@
+{
+ "about": "Fun mode: sound for the crew opening the market (the Seedance clip): the bell and the cheering, two tries (1 Dec 2026).",
+ "jobs": [
+  {
+   "id": "bell_sound_1",
+   "model": "fal-ai/mmaudio-v2",
+   "input": {
+    "video_url": "reports:avatar_lab/2026-12-01_1529_r46678778215/avatar_lab/bell_seedance_1.mp4",
+    "prompt": "a big brass ship's bell rings out loudly, clang clang clang, then a joyful crowd cheering, whooping and applauding, party poppers popping and confetti, a celebration in a big hall",
+    "negative_prompt": "music, speech, talking, singing",
+    "duration": 5.2,
+    "num_steps": 25,
+    "cfg_strength": 4.5
+   }
+  },
+  {
+   "id": "bell_sound_2",
+   "model": "fal-ai/mmaudio-v2",
+   "input": {
+    "video_url": "reports:avatar_lab/2026-12-01_1529_r46678778215/avatar_lab/bell_seedance_1.mp4",
+    "prompt": "a big brass ship's bell rings out loudly, clang clang clang, then a joyful crowd cheering, whooping and applauding, party poppers popping and confetti, a celebration in a big hall",
+    "negative_prompt": "music, speech, talking, singing",
+    "duration": 5.2,
+    "num_steps": 25,
+    "cfg_strength": 4.5
+   }
+  }
+ ]
+}
