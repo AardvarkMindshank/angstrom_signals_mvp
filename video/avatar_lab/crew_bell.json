@@ -1,0 +1,105 @@
+{
+ "about": "Fun mode: the whole crew opening the market, the Captain ringing a ship's bell while the crew cheer (1 Dec 2026). No real exchange's name or logo: a massive MarketNavi.ai sign behind the crew (Angus, 1 Dec 2026). Two image models, two tries each, to pick from; then a short video from the chosen one.",
+ "jobs": [
+  {
+   "id": "bell_nb_1",
+   "provider": "wavespeed",
+   "model": "google/nano-banana/edit",
+   "input": {
+    "images": [
+     "file:face_3d_1.png",
+     "file:crew_mate_a_2.png",
+     "file:crew_mate_b_1.png",
+     "file:crew_deck_a_2.png",
+     "repo:video/avatar_lab/picks/cookF.png",
+     "reports:avatar_lab/unlocked/unlocked/guest_cat_1.png",
+     "repo:video/avatar_lab/picks/ratB.png",
+     "repo:video/avatar_lab/picks/admiral4.png",
+     "repo:assets/brand/horizontal-dark@2x.png"
+    ],
+    "prompt": "A joyful celebration scene in one wide picture, in exactly the same polished 3D animated film style as the reference pictures. The whole ship's crew from the eight pictures stands together on a grand balcony podium overlooking a busy stock-exchange trading floor, opening the market for the day. In the centre, the ship's captain (picture 1) rings a big polished brass ship's bell hanging from a wooden frame, pulling its rope with a huge grin. Around him the crew cheer and clap: the first mate (picture 2) and the navigator (picture 3) clapping, the deckhand (picture 4) punching the air, the big ship's cook (picture 5) waving his chef's hat, the black-and-white tuxedo ship's cat in its navy jumper (picture 6) sitting on the podium rail, the ship's rat (picture 7) on the cook's shoulder throwing confetti, and the admiral (picture 8) applauding proudly beside the captain. Gold confetti and streamers in the air. Behind the crew, filling the whole back wall above them, a massive illuminated sign shows the MarketNavi.ai logo exactly as in picture 9 (the gold sail-and-waves mark and the words MarketNavi.ai), spelled and shaped exactly like picture 9, glowing on a deep navy backdrop; smaller screens either side glow with rising green charts. Keep every character exactly as in their picture: same face, build, clothes and colours. Everyone's face clearly visible and lit. Apart from that one MarketNavi.ai sign, no other text, words, logos or brand names anywhere in the picture. Wide 16:9 shot, everyone from the waist up or full body.",
+    "output_format": "png"
+   }
+  },
+  {
+   "id": "bell_sd_1",
+   "provider": "wavespeed",
+   "model": "bytedance/seedream-v4/edit",
+   "input": {
+    "images": [
+     "file:face_3d_1.png",
+     "file:crew_mate_a_2.png",
+     "file:crew_mate_b_1.png",
+     "file:crew_deck_a_2.png",
+     "repo:video/avatar_lab/picks/cookF.png",
+     "reports:avatar_lab/unlocked/unlocked/guest_cat_1.png",
+     "repo:video/avatar_lab/picks/ratB.png",
+     "repo:video/avatar_lab/picks/admiral4.png",
+     "repo:assets/brand/horizontal-dark@2x.png"
+    ],
+    "prompt": "A joyful celebration scene in one wide picture, in exactly the same polished 3D animated film style as the reference pictures. The whole ship's crew from the eight pictures stands together on a grand balcony podium overlooking a busy stock-exchange trading floor, opening the market for the day. In the centre, the ship's captain (picture 1) rings a big polished brass ship's bell hanging from a wooden frame, pulling its rope with a huge grin. Around him the crew cheer and clap: the first mate (picture 2) and the navigator (picture 3) clapping, the deckhand (picture 4) punching the air, the big ship's cook (picture 5) waving his chef's hat, the black-and-white tuxedo ship's cat in its navy jumper (picture 6) sitting on the podium rail, the ship's rat (picture 7) on the cook's shoulder throwing confetti, and the admiral (picture 8) applauding proudly beside the captain. Gold confetti and streamers in the air. Behind the crew, filling the whole back wall above them, a massive illuminated sign shows the MarketNavi.ai logo exactly as in picture 9 (the gold sail-and-waves mark and the words MarketNavi.ai), spelled and shaped exactly like picture 9, glowing on a deep navy backdrop; smaller screens either side glow with rising green charts. Keep every character exactly as in their picture: same face, build, clothes and colours. Everyone's face clearly visible and lit. Apart from that one MarketNavi.ai sign, no other text, words, logos or brand names anywhere in the picture. Wide 16:9 shot, everyone from the waist up or full body.",
+    "size": "2560*1440"
+   }
+  },
+  {
+   "id": "bell_nb_2",
+   "provider": "wavespeed",
+   "model": "google/nano-banana/edit",
+   "input": {
+    "images": [
+     "file:face_3d_1.png",
+     "file:crew_mate_a_2.png",
+     "file:crew_mate_b_1.png",
+     "file:crew_deck_a_2.png",
+     "repo:video/avatar_lab/picks/cookF.png",
+     "reports:avatar_lab/unlocked/unlocked/guest_cat_1.png",
+     "repo:video/avatar_lab/picks/ratB.png",
+     "repo:video/avatar_lab/picks/admiral4.png",
+     "repo:assets/brand/horizontal-dark@2x.png"
+    ],
+    "prompt": "A joyful celebration scene in one wide picture, in exactly the same polished 3D animated film style as the reference pictures. The whole ship's crew from the eight pictures stands together on a grand balcony podium overlooking a busy stock-exchange trading floor, opening the market for the day. In the centre, the ship's captain (picture 1) rings a big polished brass ship's bell hanging from a wooden frame, pulling its rope with a huge grin. Around him the crew cheer and clap: the first mate (picture 2) and the navigator (picture 3) clapping, the deckhand (picture 4) punching the air, the big ship's cook (picture 5) waving his chef's hat, the black-and-white tuxedo ship's cat in its navy jumper (picture 6) sitting on the podium rail, the ship's rat (picture 7) on the cook's shoulder throwing confetti, and the admiral (picture 8) applauding proudly beside the captain. Gold confetti and streamers in the air. Behind the crew, filling the whole back wall above them, a massive illuminated sign shows the MarketNavi.ai logo exactly as in picture 9 (the gold sail-and-waves mark and the words MarketNavi.ai), spelled and shaped exactly like picture 9, glowing on a deep navy backdrop; smaller screens either side glow with rising green charts. Keep every character exactly as in their picture: same face, build, clothes and colours. Everyone's face clearly visible and lit. Apart from that one MarketNavi.ai sign, no other text, words, logos or brand names anywhere in the picture. Wide 16:9 shot, everyone from the waist up or full body.",
+    "output_format": "png"
+   }
+  },
+  {
+   "id": "bell_sd_2",
+   "provider": "wavespeed",
+   "model": "bytedance/seedream-v4/edit",
+   "input": {
+    "images": [
+     "file:face_3d_1.png",
+     "file:crew_mate_a_2.png",
+     "file:crew_mate_b_1.png",
+     "file:crew_deck_a_2.png",
+     "repo:video/avatar_lab/picks/cookF.png",
+     "reports:avatar_lab/unlocked/unlocked/guest_cat_1.png",
+     "repo:video/avatar_lab/picks/ratB.png",
+     "repo:video/avatar_lab/picks/admiral4.png",
+     "repo:assets/brand/horizontal-dark@2x.png"
+    ],
+    "prompt": "A joyful celebration scene in one wide picture, in exactly the same polished 3D animated film style as the reference pictures. The whole ship's crew from the eight pictures stands together on a grand balcony podium overlooking a busy stock-exchange trading floor, opening the market for the day. In the centre, the ship's captain (picture 1) rings a big polished brass ship's bell hanging from a wooden frame, pulling its rope with a huge grin. Around him the crew cheer and clap: the first mate (picture 2) and the navigator (picture 3) clapping, the deckhand (picture 4) punching the air, the big ship's cook (picture 5) waving his chef's hat, the black-and-white tuxedo ship's cat in its navy jumper (picture 6) sitting on the podium rail, the ship's rat (picture 7) on the cook's shoulder throwing confetti, and the admiral (picture 8) applauding proudly beside the captain. Gold confetti and streamers in the air. Behind the crew, filling the whole back wall above them, a massive illuminated sign shows the MarketNavi.ai logo exactly as in picture 9 (the gold sail-and-waves mark and the words MarketNavi.ai), spelled and shaped exactly like picture 9, glowing on a deep navy backdrop; smaller screens either side glow with rising green charts. Keep every character exactly as in their picture: same face, build, clothes and colours. Everyone's face clearly visible and lit. Apart from that one MarketNavi.ai sign, no other text, words, logos or brand names anywhere in the picture. Wide 16:9 shot, everyone from the waist up or full body.",
+    "size": "2560*1440"
+   }
+  },
+  {
+   "id": "bell_fal_nb",
+   "model": "fal-ai/nano-banana/edit",
+   "input": {
+    "image_urls": [
+     "file:face_3d_1.png",
+     "file:crew_mate_a_2.png",
+     "file:crew_mate_b_1.png",
+     "file:crew_deck_a_2.png",
+     "repo:video/avatar_lab/picks/cookF.png",
+     "reports:avatar_lab/unlocked/unlocked/guest_cat_1.png",
+     "repo:video/avatar_lab/picks/ratB.png",
+     "repo:video/avatar_lab/picks/admiral4.png",
+     "repo:assets/brand/horizontal-dark@2x.png"
+    ],
+    "prompt": "A joyful celebration scene in one wide picture, in exactly the same polished 3D animated film style as the reference pictures. The whole ship's crew from the eight pictures stands together on a grand balcony podium overlooking a busy stock-exchange trading floor, opening the market for the day. In the centre, the ship's captain (picture 1) rings a big polished brass ship's bell hanging from a wooden frame, pulling its rope with a huge grin. Around him the crew cheer and clap: the first mate (picture 2) and the navigator (picture 3) clapping, the deckhand (picture 4) punching the air, the big ship's cook (picture 5) waving his chef's hat, the black-and-white tuxedo ship's cat in its navy jumper (picture 6) sitting on the podium rail, the ship's rat (picture 7) on the cook's shoulder throwing confetti, and the admiral (picture 8) applauding proudly beside the captain. Gold confetti and streamers in the air. Behind the crew, filling the whole back wall above them, a massive illuminated sign shows the MarketNavi.ai logo exactly as in picture 9 (the gold sail-and-waves mark and the words MarketNavi.ai), spelled and shaped exactly like picture 9, glowing on a deep navy backdrop; smaller screens either side glow with rising green charts. Keep every character exactly as in their picture: same face, build, clothes and colours. Everyone's face clearly visible and lit. Apart from that one MarketNavi.ai sign, no other text, words, logos or brand names anywhere in the picture. Wide 16:9 shot, everyone from the waist up or full body.",
+    "num_images": 2,
+    "output_format": "png"
+   }
+  }
+ ]
+}

@@ -58,6 +58,8 @@ def _ws_resolve(value, inputs: Path, out: Path, key: str):
     """WaveSpeed takes links: a reports-branch file is its public raw link; anything else is uploaded to WaveSpeed."""
     if isinstance(value, dict):
         return {k: _ws_resolve(v, inputs, out, key) for k, v in value.items()}
+    if isinstance(value, list):                    # several pictures (e.g. the whole crew in one scene)
+        return [_ws_resolve(v, inputs, out, key) for v in value]
     if not isinstance(value, str) or ":" not in value or value.startswith("http"):
         return value
     if value.startswith("reports:"):
