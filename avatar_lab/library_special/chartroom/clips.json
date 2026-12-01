@@ -4,8 +4,8 @@
    {
     "who": "cap",
     "text": "Navigator, put the charts down. Money's on the move.",
-    "start": 0.4,
-    "end": 4.011
+    "start": 0.0,
+    "end": 3.37
    }
   ]
  },
@@ -14,8 +14,8 @@
    {
     "who": "nav",
     "text": "News just in, Captain. And no, it's not about your pension.",
-    "start": 0.4,
-    "end": 4.032
+    "start": 0.0,
+    "end": 3.42
    }
   ]
  },
@@ -24,8 +24,8 @@
    {
     "who": "cap",
     "text": "Gather round, everyone. The markets have been busy.",
-    "start": 0.4,
-    "end": 3.755
+    "start": 0.0,
+    "end": 3.14
    }
   ]
  },
@@ -34,14 +34,14 @@
    {
     "who": "cap",
     "text": "Good news or bad news?",
-    "start": 0.4,
-    "end": 2.603
+    "start": 0.0,
+    "end": 2.2
    },
    {
     "who": "nav",
     "text": "That depends entirely on your portfolio, Captain.",
-    "start": 2.953,
-    "end": 5.774
+    "start": 2.2,
+    "end": 5.02
    }
   ]
  },
@@ -50,8 +50,8 @@
    {
     "who": "cap",
     "text": "That's the news. Now, back to plotting a sensible course.",
-    "start": 0.4,
-    "end": 4.139
+    "start": 0.0,
+    "end": 3.52
    }
   ]
  },
@@ -60,8 +60,8 @@
    {
     "who": "nav",
     "text": "Logged, charted and filed. Unlike the Captain's receipts.",
-    "start": 0.4,
-    "end": 3.819
+    "start": 0.0,
+    "end": 3.21
    }
   ]
  },
@@ -70,8 +70,8 @@
    {
     "who": "cap",
     "text": "The sea's never calm for long. Neither are the markets.",
-    "start": 0.4,
-    "end": 4.181
+    "start": 0.0,
+    "end": 3.55
    }
   ]
  },
@@ -80,8 +80,8 @@
    {
     "who": "nav",
     "text": "The numbers don't lie, Captain. Your expense reports, however...",
-    "start": 0.4,
-    "end": 4.075
+    "start": 0.0,
+    "end": 3.47
    }
   ]
  }
