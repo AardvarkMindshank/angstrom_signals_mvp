@@ -50,7 +50,64 @@ def _check(r) -> None:
         raise RuntimeError(f"fal {r.status_code}: {r.text[:200]}")
 
 
+WAVESPEED = "https://api.wavespeed.ai/api/v3"
+RAW = "https://raw.githubusercontent.com/AardvarkMindshank/angstrom_signals_mvp/reports/"
+
+
+def _ws_resolve(value, inputs: Path, out: Path, key: str):
+    """WaveSpeed takes links: a reports-branch file is its public raw link; anything else is uploaded to WaveSpeed."""
+    if isinstance(value, dict):
+        return {k: _ws_resolve(v, inputs, out, key) for k, v in value.items()}
+    if not isinstance(value, str) or ":" not in value or value.startswith("http"):
+        return value
+    if value.startswith("reports:"):
+        return RAW + value[8:]
+    src = {"file:": lambda v: inputs / v, "repo:": lambda v: Path(v), "out:": lambda v: out / v}
+    for pre, where in src.items():
+        if value.startswith(pre):
+            path = where(value[len(pre):])
+            r = requests.post(f"{WAVESPEED}/media/upload/binary", headers={"Authorization": f"Bearer {key}"},
+                              files={"file": (path.name, path.read_bytes())}, timeout=300)
+            if r.status_code >= 400:
+                raise RuntimeError(f"wavespeed upload {r.status_code}: {r.text[:200]}")
+            return r.json()["data"]["download_url"]
+    return value
+
+
+def run_wavespeed(job: dict, inputs: Path, out: Path) -> list[Path]:
+    """📢 A WaveSpeed model (1 Dec 2026: InfiniteTalk Multi, two people in one picture, a voice each, one after the
+    other). Key: the WAVESPEED_API_KEY secret."""
+    import os
+    key = os.environ.get("WAVESPEED_API_KEY", "")
+    if not key:
+        raise RuntimeError("no WAVESPEED_API_KEY")
+    head = {"Authorization": f"Bearer {key}", "Content-Type": "application/json"}
+    r = requests.post(f"{WAVESPEED}/{job['model']}", headers=head, json=_ws_resolve(job["input"], inputs, out, key),
+                      timeout=300)
+    if r.status_code >= 400:
+        raise RuntimeError(f"wavespeed {r.status_code}: {r.text[:200]}")
+    rid = r.json()["data"]["id"]
+    for _ in range(480):
+        d = requests.get(f"{WAVESPEED}/predictions/{rid}/result", headers=head, timeout=60).json().get("data") or {}
+        if d.get("status") == "completed":
+            break
+        if d.get("status") == "failed":
+            raise RuntimeError(f"wavespeed failed: {str(d.get('error'))[:200]}")
+        time.sleep(5)
+    else:
+        raise TimeoutError("wavespeed job did not finish")
+    saved = []
+    for i, url in enumerate(d.get("outputs") or [], 1):
+        ext = Path(url.split("?")[0]).suffix or ".mp4"
+        path = out / f"{job['id']}_{i}{ext}"
+        path.write_bytes(requests.get(url, timeout=300).content)
+        saved.append(path)
+    return saved
+
+
 def run_job(job: dict, inputs: Path, out: Path, key: str) -> list[Path]:
+    if job.get("provider") == "wavespeed":
+        return run_wavespeed(job, inputs, out)
     head = {"Authorization": f"Key {key}", "Content-Type": "application/json"}
     if job.get("probe"):
         # Free: an empty request, which a model that exists turns down for its missing inputs (422) before any work

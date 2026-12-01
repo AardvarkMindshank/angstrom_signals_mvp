@@ -128,6 +128,7 @@ jobs:
         if: inputs.check == '' && inputs.unlock == '' && inputs.unlock_run == ''
         env:
           FAL_KEY: ${{ secrets.FAL_KEY }}
+          WAVESPEED_API_KEY: ${{ secrets.WAVESPEED_API_KEY }}
           RECOVER: ${{ inputs.recover }}
         run: |
           git fetch -q origin reports || true     # for jobs that read a plain file from it (reports:...)
