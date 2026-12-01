@@ -252,11 +252,12 @@ def test_the_sql_keeps_signatures_unchangeable_and_owner_or_admin_only():
 
 def test_the_real_nda_is_on_for_new_accounts_and_readable():
     doc = nda.current()
-    assert doc is not None and doc["enforce"] is True and doc["version"] == "2026-11-v3"
+    assert doc is not None and doc["enforce"] is True and doc["version"] == "2026-12-v4"
     assert "NON-DISCLOSURE AGREEMENT" in doc["text"] and "country of residence" in doc["text"]
     assert "[" not in doc["text"], "a placeholder is left in the NDA"
     assert "Thailand" in doc["text"] and "180/6 Hin Wong Nivet" in doc["text"]
-    assert doc["markdown"].startswith("# ANGSTROM SIGNALS") and "## 9. Governing Law" in doc["markdown"]
+    assert doc["markdown"].startswith("# ANGSTROM SIGNALS") and "## 10. Governing Law" in doc["markdown"]
+    assert "## 4. Competing Interests" in doc["markdown"] and "trade-journaling" in doc["text"]
     assert nda.smaller_headings("# A\n## B\ntext #1") == "### A\n#### B\ntext #1"
 
 

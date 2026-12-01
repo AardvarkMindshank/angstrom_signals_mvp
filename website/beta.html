@@ -56,9 +56,16 @@
     </fieldset>
 
     <fieldset><legend>Which tools do you use already? <span class="hint">(tick any)</span></legend>
-      <div class="check"><input id="tool0" name="tools[]" type="checkbox" value="TradingView"><label for="tool0">TradingView</label></div><div class="check"><input id="tool1" name="tools[]" type="checkbox" value="Yahoo Finance"><label for="tool1">Yahoo Finance</label></div><div class="check"><input id="tool2" name="tools[]" type="checkbox" value="CoinGecko or CoinMarketCap"><label for="tool2">CoinGecko or CoinMarketCap</label></div><div class="check"><input id="tool3" name="tools[]" type="checkbox" value="Finviz"><label for="tool3">Finviz</label></div><div class="check"><input id="tool4" name="tools[]" type="checkbox" value="An exchange app (Binance, Coinbase and so on)"><label for="tool4">An exchange app (Binance, Coinbase and so on)</label></div><div class="check"><input id="tool5" name="tools[]" type="checkbox" value="A broker platform"><label for="tool5">A broker platform</label></div><div class="check"><input id="tool6" name="tools[]" type="checkbox" value="X (Twitter)"><label for="tool6">X (Twitter)</label></div><div class="check"><input id="tool7" name="tools[]" type="checkbox" value="Discord or Telegram groups"><label for="tool7">Discord or Telegram groups</label></div><div class="check"><input id="tool8" name="tools[]" type="checkbox" value="Spreadsheets"><label for="tool8">Spreadsheets</label></div>
+      <div class="check"><input id="tool0" name="tools[]" type="checkbox" value="TradingView"><label for="tool0">TradingView</label></div><div class="check"><input id="tool1" name="tools[]" type="checkbox" value="Yahoo Finance"><label for="tool1">Yahoo Finance</label></div><div class="check"><input id="tool2" name="tools[]" type="checkbox" value="CoinGecko or CoinMarketCap"><label for="tool2">CoinGecko or CoinMarketCap</label></div><div class="check"><input id="tool3" name="tools[]" type="checkbox" value="Finviz"><label for="tool3">Finviz</label></div><div class="check"><input id="tool4" name="tools[]" type="checkbox" value="An exchange app (Binance, Coinbase and so on)"><label for="tool4">An exchange app (Binance, Coinbase and so on)</label></div><div class="check"><input id="tool5" name="tools[]" type="checkbox" value="A broker platform"><label for="tool5">A broker platform</label></div><div class="check"><input id="tool6" name="tools[]" type="checkbox" value="X (Twitter)"><label for="tool6">X (Twitter)</label></div><div class="check"><input id="tool7" name="tools[]" type="checkbox" value="Discord or Telegram groups"><label for="tool7">Discord or Telegram groups</label></div><div class="check"><input id="tool8" name="tools[]" type="checkbox" value="Spreadsheets"><label for="tool8">Spreadsheets</label></div><div class="check"><input id="tool9" name="tools[]" type="checkbox" value="A trade journal (TraderSync, Tradervue, Edgewonk, TradeZella and so on)"><label for="tool9">A trade journal (TraderSync, Tradervue, Edgewonk, TradeZella and so on)</label></div><div class="check"><input id="tool10" name="tools[]" type="checkbox" value="Sentiment or on-chain tools (LunarCrush, Santiment, Glassnode and so on)"><label for="tool10">Sentiment or on-chain tools (LunarCrush, Santiment, Glassnode and so on)</label></div>
       <label for="tools_other">Other <span class="hint">(optional)</span></label>
       <input id="tools_other" name="tools_other" type="text" maxlength="200">
+    </fieldset>
+
+    <fieldset><legend>Do you work for, advise, or own part of a company that makes trading signals, market analytics, charting, sentiment or trade-journaling products?</legend>
+      <div class="check"><input id="c1" name="conflict" type="radio" value="No" required><label for="c1">No</label></div>
+      <div class="check"><input id="c2" name="conflict" type="radio" value="Yes"><label for="c2">Yes</label></div>
+      <label for="conflict_with">If yes, which company, and your role <span class="hint">(this doesn't rule you out)</span></label>
+      <input id="conflict_with" name="conflict_with" type="text" maxlength="150">
     </fieldset>
 
     <label for="why">Why do you want in, and what would you critique?</label>
@@ -66,6 +73,10 @@
     <div class="check">
       <input id="consent" name="consent" type="checkbox" value="yes" required>
       <label for="consent">I agree that MarketNavi may use these details to decide on my request and to reply to me. See the <a href="privacy.html">privacy notice</a>.</label>
+    </div>
+    <div class="check">
+      <input id="conflict_true" name="conflict_true" type="checkbox" value="yes" required>
+      <label for="conflict_true">My answer about competing products is true, and I'll tell MarketNavi if that changes during the beta.</label>
     </div>
     <button class="btn" type="submit">Request access</button>
   </form>

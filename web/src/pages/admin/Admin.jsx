@@ -372,7 +372,7 @@ function Beta({ when, nda }) {
     setPicks({}); setBusy(false); setNote([bad ? "bad" : "ok", notes.join(" ")]); load();
   };
   const find = q.trim().toLowerCase();
-  const shown = list.filter((r) => (decided || r.status === "pending") && (!find || ["name", "email", "phone", "markets", "years_trading", "activity", "tools", "why", "country"].map((k) => r[k] || "").join(" ").toLowerCase().includes(find)));
+  const shown = list.filter((r) => (decided || r.status === "pending") && (!find || ["name", "email", "phone", "markets", "years_trading", "activity", "tools", "why", "country", "conflict"].map((k) => r[k] || "").join(" ").toLowerCase().includes(find)));
   const pending = list.filter((r) => r.status === "pending").length;
   const choose = (r, d) => setPicks((p) => { const n = { ...p }; if (n[r.id] === d || r.status === d) delete n[r.id]; else n[r.id] = d; return n; });
   const count = Object.keys(picks).length;
@@ -415,6 +415,10 @@ function Beta({ when, nda }) {
           ["active", "Active", (r) => r.activity || ""],
           ["tools", "Tools", (r) => r.tools || "", (r) => <div className="admtext">{r.tools || "—"}</div>],
           ["why", "Why", (r) => r.why || "", (r) => <div className="admtext wide">{r.why || "—"}</div>],
+          // ⚠️ The form's competing-products answer (1 Dec 2026): "Yes" is flagged here for you to decide; it doesn't rule anyone out.
+          ["conflict", "Competing work", (r) => r.conflict || "", (r) => !r.conflict ? <span className="m" title="Applied before the form asked">—</span>
+            : String(r.conflict).startsWith("Yes") ? <span className="admstat warn" title="Works for, advises or owns part of a company making competing products. Read before approving.">⚠️ {r.conflict}</span>
+            : <span className="admstat good">No</span>],
           ["nda", "NDA", (r) => ndaCell(r, nda)[0], (r) => { const [t, tip, tone] = ndaCell(r, nda); return (
             <span className={"admstat " + tone} title={tip}>{t}{r.nda_id ? <button type="button" className="ghost icon sm" onClick={async () => { if (!(await ndaCopy(r.nda_id))) setNote(["bad", "The signed copy could not be read."]); }} title="Download the signed copy" aria-label="Download the signed copy"><Icon n="download" size={15} /></button> : null}</span>); }],
           ["status", "Status", (r) => r.status || "", (r) => <span className={"admstat " + r.status}>{STATUS[r.status] || r.status}{r.has_account ? <span className="m"> · has an account</span> : null}</span>],

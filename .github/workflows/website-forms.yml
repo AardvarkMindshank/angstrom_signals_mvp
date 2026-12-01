@@ -1,7 +1,7 @@
 name: Website form handlers
 # The beta and contact form handlers live only on the server (their settings file, beta-config.php, holds keys and is
 # never read here). "show" prints the handlers with anything key-like blanked out, so a change can be planned;
-# "patch" applies website/forms/patch_forms.py to them and uploads the result (keeping a backup copy on the server).
+# "patch" applies .github/scripts/patch_forms.py to them and uploads the result (keeping a backup copy on the server).
 on:
   workflow_dispatch:
     inputs:
@@ -37,7 +37,7 @@ jobs:
             done
           elif [ "$MODE" = "patch" ]; then
             mkdir -p backup && cp forms/*.php backup/
-            python3 website/forms/patch_forms.py forms
+            python3 .github/scripts/patch_forms.py forms
             stamp=$(date -u +%Y%m%d%H%M)
             for f in backup/*.php; do
               ftp --user "$USER:$PASS" -T "$f" "ftp://$name/$(basename "$f" .php).bak$stamp.txt.php" >/dev/null && echo "backup $(basename "$f")"
