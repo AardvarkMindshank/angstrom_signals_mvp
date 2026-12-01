@@ -1,0 +1,26 @@
+{
+ "about": "Fun mode: the crew opening the market, as a short video (1 Dec 2026), from picks/crew_opening_bell.jpg (round 3 with the cook's head fixed). Sound added after.",
+ "jobs": [
+  {
+   "id": "bell_kling",
+   "model": "fal-ai/kling-video/v2.5-turbo/pro/image-to-video",
+   "input": {
+    "image_url": "repo:video/avatar_lab/picks/crew_opening_bell.jpg",
+    "prompt": "The crew open the market in a joyful celebration. The bearded captain in the white cap pulls the rope and the big brass bell in front of the balcony swings and rings; at the bell's ring everyone cheers: the first mate and the navigator clap, the blond deckhand pumps both fists in the air, the big cook waves his chef's hat round and round and laughs, the rat on his shoulder throws confetti, the tuxedo cat looks up delighted, and the admiral applauds proudly. Gold confetti and streamers rain down, the stage lights sweep, the green charts on the screens tick up, the crowd on the trading floor below cheers. Slow gentle camera push-in. Keep every character exactly as in the picture, and keep the MarketNavi.ai sign exactly as it is.",
+    "negative_prompt": "text changes, garbled sign, extra people on the balcony, faces changing, distorted hands, blur",
+    "duration": "10"
+   }
+  },
+  {
+   "id": "bell_seedance",
+   "provider": "wavespeed",
+   "model": "bytedance/seedance-v1-pro-i2v-1080p",
+   "input": {
+    "image": "repo:video/avatar_lab/picks/crew_opening_bell.jpg",
+    "prompt": "The crew open the market in a joyful celebration. The bearded captain in the white cap pulls the rope and the big brass bell in front of the balcony swings and rings; at the bell's ring everyone cheers: the first mate and the navigator clap, the blond deckhand pumps both fists in the air, the big cook waves his chef's hat round and round and laughs, the rat on his shoulder throws confetti, the tuxedo cat looks up delighted, and the admiral applauds proudly. Gold confetti and streamers rain down, the stage lights sweep, the green charts on the screens tick up, the crowd on the trading floor below cheers. Slow gentle camera push-in. Keep every character exactly as in the picture, and keep the MarketNavi.ai sign exactly as it is.",
+    "duration": 5,
+    "camera_fixed": false
+   }
+  }
+ ]
+}
