@@ -41,12 +41,39 @@ export function dayState(row) {
   return row.checked_in_at || row.mood ? "c" : "";
 }
 
-// The newest run of days checked in without a gap, counting back from today (or yesterday, if today is still open).
-export function streak(days, today) {
-  const done = (d) => { const r = days[d]; return !!(r && (r.checked_in_at || r.mood)); };
-  let d = done(today) ? today : new Date(new Date(today + "T12:00:00Z").getTime() - 864e5).toISOString().slice(0, 10);
-  let n = 0;
-  while (done(d) && n < 400) { n += 1; d = new Date(new Date(d + "T12:00:00Z").getTime() - 864e5).toISOString().slice(0, 10); }
-  return n;
+// ---- trading days (1 Dec 2026) ------------------------------------------------------------------------------------
+// The Journal's numbers count only the days the member traded. A trading day: they marked it so ("traded": true), or,
+// unless they marked it "didn't trade" (false), a day they opened or closed a trade of their own, or charted a course
+// (deciding to stay out is part of trading). Copied trades, staking rewards and airdrops never make a trading day.
+// Holding positions without touching them does not.
+export const checkedIn = (r) => !!(r && (r.checked_in_at || r.mood));
+export const hasCourse = (r) => !!(r && r.plan && r.plan.length);
+export function tradingDay(r, traded) {
+  if (r && r.traded === true) return true;
+  if (r && r.traded === false) return false;
+  return !!traded || hasCourse(r);
+}
+// A trading day fully journaled: a course charted, and a check-in on how it went.
+export const journaled = (r) => hasCourse(r) && checkedIn(r);
+
+// The newest trading day before a day (searching back to "from"), or null. tradedOn(day): trades that day.
+export function lastTradingDay(days, tradedOn, before, from) {
+  for (let d = shiftDay(before, -1); d >= from; d = shiftDay(d, -1)) if (tradingDay(days[d], tradedOn(d))) return d;
+  return null;
 }
 
+// Trading days in a row fully journaled, counting back from today; days off never break it. Today, while not yet
+// checked in, is still open; so is the last trading day before it, as its check-in is this morning's first step.
+export function streak(days, tradedOn, today, from) {
+  let n = 0, seen = false;
+  for (let d = today; d >= from; d = shiftDay(d, -1)) {
+    const r = days[d];
+    if (!tradingDay(r, tradedOn(d))) continue;
+    if (journaled(r)) n += 1;
+    else if (d === today && !checkedIn(r)) { /* still open */ }
+    else if (d < today && !seen && !checkedIn(r)) { /* this morning's check-in */ }
+    else break;
+    if (d < today) seen = true;
+  }
+  return n;
+}

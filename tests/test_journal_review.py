@@ -59,6 +59,13 @@ def test_kept_days_and_tired():
     assert kept["groups"]["k"] == {"days": 2, "avg": 2.5} and kept["groups"]["n"]["avg"] == -2.0 and kept["early"]
     tired = next(f for f in n["findings"] if f["id"] == "tired")
     assert tired["tired"]["days"] == 2 and tired["tired"]["trades"] == 2 and tired["other"]["trades"] == 2
+    # trading days: the four with trades, a fifth with only a course, one more with a position still open; a check-in
+    # on a day off (no trades, no course) and a day marked "didn't trade" don't count
+    days[date(2026, 11, 20)] = {"plan": [{"t": "stay out", "s": "k"}], "mood": 3}
+    days[date(2026, 11, 21)] = {"mood": 3}
+    days[date(2026, 11, 13)]["traded"] = False
+    n = jr.compute(trips, plans, days, snaps, "month", date(2026, 11, 1), date(2026, 11, 30), Z, {date(2026, 11, 25)})
+    assert (n["trading_days"], n["checked_in"], n["journaled"]) == (5, 4, 4)
 
 
 def test_words_are_checked_for_advice():

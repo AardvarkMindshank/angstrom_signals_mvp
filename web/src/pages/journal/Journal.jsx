@@ -11,7 +11,7 @@ const TradeDetail = lazy(() => import("../tradelog/TradeDetail.jsx"));
 
 // 📔 The Journal (29 Nov 2026, approved mock-ups): one place for the whole trading day, in order. Overview (the month at
 // a glance) · Daily log (the morning's video, Outlook and Passage Plan and your plan points, then the market and your
-// trades that day, then the evening check-in; the old Logbook lives here) · Trade log (the whole Trade Log, as before)
+// trades that day, then the check-in; the old Logbook lives here) · Trade log (the whole Trade Log, as before)
 // · Review. Addresses: #journal, #journal/overview/<month>, #journal/day/<date>, #journal/trades[/manage], #journal/review.
 // The old #logbook and #tradelog addresses come here (App.jsx).
 export const JOURNAL_TABS = () => [["overview", T("Overview"), "#journal"], ["day", T("Daily log"), "#journal/day"],

@@ -87,6 +87,7 @@ function lineOf(rv) {
   if (!rv) return "";
   if (rv.words && rv.words.line) return rv.words.line;
   if (!rv.closed && !rv.checked_in) return T("A quiet one: no trades closed and no check-ins");
+  if (rv.trading_days != null) return T("{closed} trades closed, {checked} of {traded} trading days checked in", { closed: rv.closed || 0, checked: rv.checked_in || 0, traded: rv.trading_days });
   return T("{closed} trades closed, {checked} days checked in", { closed: rv.closed || 0, checked: rv.checked_in || 0 });
 }
 
@@ -97,7 +98,9 @@ export function OneReview({ row }) {
   const written = rv.written_at ? new Intl.DateTimeFormat(loc(), { weekday: "short", day: "numeric", month: "short" }).format(new Date(rv.written_at)) : "";
   const n = (rv.findings || []).length;
   const head = w.headline || (rv.closed || rv.checked_in
-    ? T("{closed} trades closed and {checked} days checked in. {n} things stood out.", { closed: rv.closed || 0, checked: rv.checked_in || 0, n })
+    ? rv.trading_days != null
+      ? T("{closed} trades closed and {checked} of {traded} trading days checked in. {n} things stood out.", { closed: rv.closed || 0, checked: rv.checked_in || 0, traded: rv.trading_days, n })
+      : T("{closed} trades closed and {checked} days checked in. {n} things stood out.", { closed: rv.closed || 0, checked: rv.checked_in || 0, n })
     : k === "month" ? T("A quiet month: no trades closed and no check-ins.") : T("A quiet week: no trades closed and no check-ins."));
   const questions = (w.questions && w.questions.length ? w.questions : (rv.findings || []).map((f) => QUESTION()[f.id]).filter(Boolean)).slice(0, 2);
   return (

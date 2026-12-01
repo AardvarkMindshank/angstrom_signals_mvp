@@ -6,7 +6,7 @@ import { supabase, me } from "../../lib/supabase.js";
 import { closes, connections } from "../../lib/api.js";
 import { watchlists, keyFor } from "../../lib/assets.js";
 import { price as fmtPrice, pct, tone } from "../../lib/format.js";
-import { journalDays, saveJournalDay, tradesByDay, readingsOn, todayIn, shiftDay, mondayOf, blankDay, PLAN_MAX } from "../../lib/journal.js";
+import { journalDays, saveJournalDay, tradesByDay, readingsOn, todayIn, shiftDay, mondayOf, blankDay, PLAN_MAX, tradedOn, tradingDay, checkedIn, lastTradingDay, streak } from "../../lib/journal.js";
 import { Video, Outlook, Passage, VideoPop, fresh, versioned, clock as mmss } from "../snapshot/Snapshot.jsx";
 import { Rich } from "../../components/Navigator.jsx";
 import { Logo, assetHref } from "../../components/Search.jsx";
@@ -14,15 +14,17 @@ import { tickerOf, useLogos } from "../../components/Fold.jsx";
 import { names as platformNames } from "../tradelog/Connections.jsx";
 import { plans as loadPlans, planKey, heldDays, ranPast } from "../../lib/plans.js";
 import { PURPOSE, PurposeIcon, PlanSheet, outLabel } from "./Purpose.jsx";
-import { Face, MOODS, TAGS, NEXT_STATE, STATE_WORD, STATE_ICON, dayState, streak, tradeName } from "./parts.jsx";
+import { Face, MOODS, TAGS, NEXT_STATE, STATE_WORD, STATE_ICON, dayState, tradeName } from "./parts.jsx";
 import Pill from "../../components/Pill.jsx";
 import { sentimentHistory, onDay, localDay } from "../../lib/sentimentHistory.js";
 import { useSwitch } from "../../components/Switch.jsx";
 
-// 📔 Journal › Daily log (29 Nov 2026, approved mock-up B): one day from morning to evening. The week strip picks the
-// day; then the morning (the day's video, Morning Outlook and Passage Plan, and the member's own plan points), the
-// market that day, the trades opened and closed that day (from the Trade log), and the evening check-in (mood, each
-// plan point kept or not, a few tags, a note, by voice too). Beside it: this week at a glance and the check-in run.
+// 📔 Journal › Daily log (29 Nov 2026, approved mock-up B): one day. The week strip picks the day; then the morning (the
+// day's video, Morning Outlook and Passage Plan, and the member's own course), the market that day, the trades opened
+// and closed that day (from the Trade log), and the check-in (mood, each course point kept or not, a few tags, a note,
+// by voice too). Beside it: this week's trading days at a glance and the run of trading days journaled.
+// One visit a day (1 Dec 2026): today's page starts with the check-in on the last trading day, if it's still to do,
+// then today's course. The Journal counts trading days only (lib/days.js); a day can be marked traded or not.
 const loc = () => ({ "zh-CN": "zh-CN", "pt-BR": "pt-BR", th: "th-TH-u-ca-gregory" }[lang] || lang || "en");
 const dayLabel = (d) => new Intl.DateTimeFormat(loc(), { weekday: "short", day: "numeric", timeZone: "UTC" }).format(new Date(d + "T12:00:00Z"));
 const shortDay = (d) => new Intl.DateTimeFormat(loc(), { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(d + "T12:00:00Z"));
@@ -42,22 +44,32 @@ export default function DailyLog({ account, day: asked }) {
   const week = useMemo(() => Array.from({ length: 7 }, (_, i) => shiftDay(monday, i)), [monday]);
 
   const [days, setDays] = useState(null);           // journal rows by day, the last 90 days and this week
-  const [trades, setTrades] = useState({});
+  const [trades, setTrades] = useState({});         // trades by day, the same days
   const [conns, setConns] = useState([]);
   const [market, setMarket] = useState(null);
   const [written, setWritten] = useState(null);
   const [row, setRow] = useState(blankDay(day));
   const [plans, setPlans] = useState({});
   const [sheet, setSheet] = useState(null);          // the trade whose purpose is being set
+  const [done, setDone] = useState(null);            // the trading day just checked in on this morning
   useEffect(() => { connections().then(setConns).catch(() => setConns([])); loadPlans().then(setPlans).catch(() => setPlans({})); }, []);
   useEffect(() => {
     let live = true;
     const from = monday < shiftDay(today, -90) ? monday : shiftDay(today, -90);
-    journalDays(from, sunday > today ? sunday : today).then((d) => live && setDays(d)).catch(() => live && setDays({}));
-    tradesByDay(monday, sunday, zone).then((t) => live && setTrades(t)).catch(() => live && setTrades({}));
+    const to = sunday > today ? sunday : today;
+    // both arrive together, so a day is never shown as a day off before its trades are in
+    Promise.all([journalDays(from, to).catch(() => ({})), tradesByDay(from, to, zone).catch(() => ({}))])
+      .then(([d, t]) => { if (live) { setTrades(t); setDays(d); } });
     return () => { live = false; };
   }, [monday]);
-  useEffect(() => { setRow((days && days[day]) || blankDay(day)); }, [day, days]);
+  // The check-in's draft: set afresh when the day changes or the days arrive (not on every save, so a half-done
+  // check-in survives adding a course point or marking the day).
+  useEffect(() => { setRow((days && days[day]) || blankDay(day)); }, [day, days === null]);
+  const saved = (d) => (r) => {
+    setDays((all) => ({ ...all, [d]: r }));
+    if (d === day) setRow((cur) => ({ ...cur, traded: r.traded, checked_in_at: r.checked_in_at,
+      plan: r.plan.map((p) => ({ ...p, s: ((cur.plan || []).find((q) => q.t === p.t) || p).s })) }));
+  };
   // The Passage Plan written by the Navigator that day, as the Logbook shows it.
   useEffect(() => {
     let live = true; setWritten(null);
@@ -104,6 +116,11 @@ export default function DailyLog({ account, day: asked }) {
   if (days === null) return <div className="empty">{T("Loading…")}</div>;
   const label = platformNames(conns);
   const isFuture = (d) => d > today;
+  const traded = tradedOn(trades), since = shiftDay(today, -90);
+  const stored = (d) => days[d] || blankDay(d);
+  // This morning's first step: the check-in on the last trading day (two weeks back at most), while it's still to do.
+  const last = day === today ? lastTradingDay(days, traded, today, shiftDay(today, -14)) : null;
+  const due = last && !checkedIn(days[last]) ? last : null;
   return (
     <>
       <div className="jtoprow">
@@ -111,9 +128,12 @@ export default function DailyLog({ account, day: asked }) {
         <button type="button" className="jwarrow" onClick={() => go(shiftDay(day, -7))} aria-label={T("The week before")} title={T("The week before")}><Icon n="chevron-left" size={16} /></button>
         {week.map((d) => {
           const r = days[d], st = dayState(r), n = (trades[d] ? new Set([...trades[d].opened, ...trades[d].closed].map((t) => (t.live ? "p" : "t") + t.id)).size : 0);
+          const td = !isFuture(d) && tradingDay(r, traded(d)), todo = td && d < today && !checkedIn(r);
+          const tip = isFuture(d) ? "" : !td ? T("Day off: no trades and no course") : todo ? T("Traded, not checked in yet") : "";
           return (
             <button key={d} type="button" disabled={isFuture(d)} onClick={() => go(d)} aria-current={d === shownDay ? "date" : undefined}
-              className={`jwday s-${st || "none"}${d === shownDay ? " on" : ""}`} aria-label={longDay(d)} title={longDay(d)}>
+              className={`jwday s-${st || "none"}${d === shownDay ? " on" : ""}${!isFuture(d) && !td ? " off" : ""}${todo ? " due" : ""}`}
+              aria-label={[longDay(d), tip].filter(Boolean).join(", ")} title={[longDay(d), tip].filter(Boolean).join(" · ")}>
               <span className="jwlabel">{dayLabel(d)}</span>
               <span className={r && r.mood ? "jwface" : "jwface none"}><Face mood={r && r.mood ? r.mood : 3} size={30} stroke={1.8} label={r && r.mood ? MOODS()[r.mood - 1] : undefined} /></span>
               <span className="jwdots">{Array.from({ length: Math.min(n, 6) }, (_, i) => <i key={i} />)}</span>
@@ -122,14 +142,17 @@ export default function DailyLog({ account, day: asked }) {
         })}
         <button type="button" className="jwarrow" disabled={sunday >= today} onClick={() => go(shiftDay(day, 7) > today ? today : shiftDay(day, 7))} aria-label={T("The week after")} title={T("The week after")}><Icon n="chevron-right" size={16} /></button>
       </div>
-        <WeekRing week={week} days={days} today={today} run={streak(days, today)} />
+        <WeekRing week={week} days={days} today={today} traded={traded} run={streak(days, traded, today, since)} />
       </div>
 
       <div className={"jdaywrap" + (dayPending ? " switching" : "")}>
         <div className="jmain">
+          {due && <MorningCheckIn key={due} day={due} stored={stored(due)} trades={trades[due]} auto={traded(due)} zone={zone}
+            onSaved={(r) => { saved(due)(r); if (r.checked_in_at) setDone(due); }} />}
+          {!due && done && day === today && <p className="jdone" role="status"><Icon n="circle-check" size={18} tone={false} />{T("Checked in on {day}. Now chart today's course.", { day: shortDay(done) })}</p>}
           <section className="jmorning" aria-label={T("Morning")}>
             <VideoTile day={day} />
-            <PlanBox row={row} day={day} onSaved={(r) => setDays((all) => ({ ...all, [day]: r }))} />
+            <PlanBox stored={stored(day)} day={day} step={due ? 2 : 0} onSaved={saved(day)} />
           </section>
           <details className="jlisten">
             <summary><Icon n="headphones" size={16} /> {T("Morning Outlook and Passage Plan: listen or read")}<Icon n="chevron-down" size={14} /></summary>
@@ -175,7 +198,7 @@ export default function DailyLog({ account, day: asked }) {
 
           <AgainstPlan trades={trades} plans={plans} />
 
-          <CheckIn row={row} setRow={setRow} day={day} future={isFuture(day)} onSaved={(r) => setDays((all) => ({ ...all, [day]: r }))} />
+          <CheckIn row={row} setRow={setRow} day={day} today={today} future={isFuture(day)} stored={stored(day)} auto={traded(day)} onSaved={saved(day)} />
         </div>
 
       </div>
@@ -183,22 +206,23 @@ export default function DailyLog({ account, day: asked }) {
   );
 }
 
-// The day's plan, as the mock-up's Passage Plan card: your points for the day (typed or said), which the evening
-// check-in ticks against. The day's date heads it.
-function PlanBox({ row, day, onSaved }) {
+// The day's plan, as the mock-up's Passage Plan card: your points for the day (typed or said), which the check-in
+// ticks against. The day's date heads it; step 2 of the morning when the last trading day's check-in comes first.
+// Saves on top of the day as stored, so a half-done check-in below isn't saved with it.
+function PlanBox({ stored, day, step, onSaved }) {
   const [text, setText] = useState("");
   const [msg, setMsg] = useState("");
-  const plan = row.plan || [];
+  const plan = stored.plan || [];
   const save = async (next) => {
     setMsg("");
-    try { onSaved(await saveJournalDay({ ...row, plan: next }, false)); setMsg(T("Saved.")); setTimeout(() => setMsg(""), 2500); return true; }
+    try { onSaved(await saveJournalDay({ ...stored, plan: next }, false)); setMsg(T("Saved.")); setTimeout(() => setMsg(""), 2500); return true; }
     catch (e) { setMsg(T("Could not save. Please try again.")); return false; }
   };
   // The words stay in the box until they are saved, so nothing typed is lost if the save fails.
   const add = async (e) => { e.preventDefault(); const t = text.trim(); if (!t || plan.length >= PLAN_MAX) return; if (await save([...plan, { t, s: null }])) setText(""); };
   return (
     <div className="jpp">
-      <span className="jpphead"><Icon n="sun" size={16} tone={false} />{T("Your course · {day}", { day: shortDay(day) })}</span>
+      <span className="jpphead">{step ? <b className="jstep">{step}</b> : <Icon n="sun" size={16} tone={false} />}{T("Your course · {day}", { day: shortDay(day) })}</span>
       {plan.length > 0 && (
         <span className="jpoints">
           {plan.map((p, i) => (
@@ -295,24 +319,51 @@ function TradeTile({ c, day, zone, where, plan, onPlan }) {
   return <div className={"jtrade" + (plan ? "" : " nopurpose")}><a className="jtfill" href={`#journal/trades/trade/${(t.live ? "p" : "t") + t.id}`} aria-label={T("Open {name}", { name: tradeName(t) })} />{inner}</div>;
 }
 
-// The evening check-in: how the day felt, each plan point kept or not, a few tags, and a note (typed or said).
-function CheckIn({ row, setRow, day, future, onSaved }) {
+// "Did you trade this day?": worked out from the day's trades and course, or the member's own say. A second tap on
+// their choice hands it back to the app. Saves on its own, on top of the day as stored.
+function TradedMark({ stored, auto, onSaved }) {
+  const [busy, setBusy] = useState(false);
+  const mine = stored.traded === true || stored.traded === false;
+  const now = tradingDay(stored, auto);
+  const set = async (v) => {
+    setBusy(true);
+    try { onSaved(await saveJournalDay({ ...stored, traded: stored.traded === v ? null : v }, false)); } catch (e) { /* stays as it was */ }
+    setBusy(false);
+  };
+  return (
+    <div className="jtraded">
+      <span className="seg" role="group" aria-label={T("Did you trade this day?")}>
+        <button type="button" className={"segl" + (now ? " on" : "")} aria-pressed={now} disabled={busy} onClick={() => set(true)}
+          title={T("A trading day: it counts in your Journal's numbers")}><Icon n="chart-candlestick" size={15} tone={false} />{T("Traded")}</button>
+        <button type="button" className={"segl" + (!now ? " on" : "")} aria-pressed={!now} disabled={busy} onClick={() => set(false)}
+          title={T("A day off: it isn't counted, and never breaks your run")}><Icon n="coffee" size={15} tone={false} />{T("Day off")}</button>
+      </span>
+      <span className="m">{mine ? T("Your choice. Tap it again to let MarketNavi decide.") : T("From your trades and course that day.")}</span>
+    </div>
+  );
+}
+
+// The check-in: how the day felt, each course point kept or not, a few tags, and a note (typed or said). Today's can
+// be done this evening or tomorrow morning.
+function CheckIn({ row, setRow, day, today, future, stored, auto, onSaved, head }) {
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
   const set = (patch) => { setRow({ ...row, ...patch }); setMsg(""); };
   const words = STATE_WORD();
   const save = async () => {
     setBusy(true); setMsg("");
-    try { const r = await saveJournalDay(row, true); onSaved(r); setMsg(T("Check-in saved.")); }
+    try { const r = await saveJournalDay({ ...row, traded: stored.traded }, true); onSaved(r); setMsg(T("Check-in saved.")); }
     catch (e) { setMsg(T("Could not save. Please try again.")); }
     setBusy(false);
   };
   const toggleTag = (k) => set({ tags: row.tags.includes(k) ? row.tags.filter((x) => x !== k) : [...row.tags, k] });
   return (
     <section className="jcheck">
-      <div className="jsechead"><span className="jmoon"><Icon n="moon" size={18} tone={false} /></span><h2>{T("Evening check-in")}</h2><span className="m">{T("A few taps. Only you see it.")}</span></div>
+      {head || <div className="jsechead"><span className="jmoon"><Icon n="notebook-pen" size={18} tone={false} /></span><h2>{T("Check-in")}</h2>
+        <span className="m">{day === today ? T("How today went: this evening, or tomorrow morning. Only you see it.") : T("A few taps. Only you see it.")}</span></div>}
       {future ? <p className="sub">{T("The check-in opens on the day.")}</p> : (
         <>
+          <TradedMark stored={stored} auto={auto} onSaved={onSaved} />
           <div className="jmoods" role="group" aria-label={T("How was the day?")}>
             {MOODS().map((w, i) => (
               <button key={w} type="button" className={row.mood === i + 1 ? "on" : ""} aria-pressed={row.mood === i + 1} onClick={() => set({ mood: row.mood === i + 1 ? null : i + 1 })}>
@@ -354,34 +405,73 @@ function CheckIn({ row, setRow, day, future, onSaved }) {
   );
 }
 
-// This week: days checked in, and how they went against their plan, as one ring.
-function WeekRing({ week, days, today, run }) {
-  const n = { k: 0, p: 0, n: 0, c: 0, ahead: 0 };
-  week.forEach((d) => { const s = dayState(days[d]); if (s) n[s] += 1; else if (d > today) n.ahead += 1; });
-  const done = n.k + n.p + n.n + n.c;
+// This morning's first step: the check-in on the last trading day, with that day's trades and how they went. Once it's
+// saved (or the day is marked a day off), the page moves on to today's course.
+function MorningCheckIn({ day, stored, trades, auto, zone, onSaved }) {
+  const [row, setRow] = useState(stored);
+  const list = useMemo(() => {
+    const seen = new Map();
+    (trades ? trades.opened : []).forEach((t) => seen.set((t.live ? "p" : "t") + t.id, { t, closed: false }));
+    (trades ? trades.closed : []).forEach((t) => seen.set("t" + t.id, { t, closed: true }));
+    return [...seen.values()];
+  }, [trades]);
+  const head = (
+    <>
+      <div className="jsechead"><b className="jstep">1</b><h2>{T("Check in on {day}", { day: longDay(day) })}</h2>
+        <span className="m">{T("Your last trading day. How did it go?")}</span></div>
+      {list.length > 0 && (
+        <div className="jrvtrades">
+          {list.slice(0, 8).map(({ t, closed }) => {
+            const res = t.live ? (t.invested_usd ? (t.pnl_usd / t.invested_usd) * 100 : null) : closed ? t.result_pct : null;
+            return (
+              <a key={(t.live ? "p" : "t") + t.id} className="jrvt" href={`#journal/trades/trade/${(t.live ? "p" : "t") + t.id}`}>
+                <span className={"jttag " + (t.live ? "live" : closed ? "closed" : "opened")}>{t.live ? T("Still open") : closed ? T("Closed") : T("Opened")}</span>
+                <b>{tradeName(t)}</b><span className="m">{clock(closed ? t.closed_at : t.opened_at, zone)}</span>
+                <b className={tone(res)}>{res == null ? "" : pct(res, 1)}</b>
+              </a>
+            );
+          })}
+          {list.length > 8 && <span className="m">{T("and {n} more", { n: list.length - 8 })}</span>}
+        </div>
+      )}
+    </>
+  );
+  return <div className="jmorningcheck"><CheckIn row={row} setRow={setRow} day={day} today="" future={false} stored={stored} auto={auto} head={head}
+    onSaved={(r) => { setRow((cur) => ({ ...cur, traded: r.traded, checked_in_at: r.checked_in_at })); onSaved(r); }} /></div>;
+}
+
+// This week's trading days: checked in (and how they went against their course), or still to check in, as one ring.
+function WeekRing({ week, days, today, traded, run }) {
+  const n = { k: 0, p: 0, n: 0, c: 0, todo: 0 };
+  week.forEach((d) => {
+    if (d > today || !tradingDay(days[d], traded(d))) return;
+    const s = dayState(days[d]);
+    if (s && checkedIn(days[d])) n[s] += 1; else n.todo += 1;
+  });
+  const done = n.k + n.p + n.n + n.c, all = done + n.todo;
   const C = 2 * Math.PI * 44;
   let off = 0;
-  const seg = (count, colour) => { const len = (count / 7) * C; const el = count ? <circle key={colour} cx="55" cy="55" r="44" fill="none" stroke={colour} strokeWidth="12" strokeDasharray={`${Math.max(0, len - 2)} ${C}`} strokeDashoffset={-off} transform="rotate(-90 55 55)" /> : null; off += len; return el; };
+  const seg = (count, colour) => { const len = all ? (count / all) * C : 0; const el = count ? <circle key={colour} cx="55" cy="55" r="44" fill="none" stroke={colour} strokeWidth="12" strokeDasharray={`${Math.max(0, len - 2)} ${C}`} strokeDashoffset={-off} transform="rotate(-90 55 55)" /> : null; off += len; return el; };
   const rings = [seg(n.k, "#2bb3a5"), seg(n.p, "#c69420"), seg(n.n, "#f0626e"), seg(n.c, "rgba(255,255,255,.7)")];
   return (
     <div className="jring">
-      <span className="jringhead">{T("This week")}</span>
+      <span className="jringhead">{T("This week's trading days")}</span>
       <div className="jringrow">
         <div className="jringsvg">
-          <svg width="110" height="110" viewBox="0 0 110 110" role="img" aria-label={T("{n} of 7 days checked in", { n: done })}>
+          <svg width="110" height="110" viewBox="0 0 110 110" role="img" aria-label={T("{n} of {of} trading days checked in", { n: done, of: all })}>
             <circle cx="55" cy="55" r="44" fill="none" stroke="rgba(255,255,255,.12)" strokeWidth="12" />{rings}
           </svg>
-          <div className="jringnum"><b>{done}</b><span>{T("of 7 days")}</span></div>
+          <div className="jringnum"><b>{all ? done : "—"}</b><span>{all ? T("of {n} checked in", { n: all }) : T("none yet")}</span></div>
         </div>
         <div className="jringkey">
           <span><i style={{ background: "#2bb3a5" }} />{T("Course kept {n}", { n: n.k })}</span>
           <span><i style={{ background: "#c69420" }} />{T("Partly {n}", { n: n.p })}</span>
           <span><i style={{ background: "#f0626e" }} />{T("Not kept {n}", { n: n.n })}</span>
           {n.c > 0 && <span><i style={{ background: "rgba(255,255,255,.7)" }} />{T("Checked in, no course {n}", { n: n.c })}</span>}
-          {n.ahead > 0 && <span><i style={{ background: "rgba(255,255,255,.25)" }} />{T("To come {n}", { n: n.ahead })}</span>}
+          {n.todo > 0 && <span><i style={{ background: "rgba(255,255,255,.25)" }} />{T("To check in {n}", { n: n.todo })}</span>}
         </div>
       </div>
-      <div className="jringrun"><Icon n="flame" size={22} tone={false} /><span>{T("{n} days checking in without a gap", { n: run })}</span></div>
+      <div className="jringrun"><Icon n="flame" size={22} tone={false} /><span>{T("{n} trading days in a row journaled", { n: run })}</span></div>
     </div>
   );
 }

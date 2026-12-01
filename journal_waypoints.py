@@ -7,8 +7,9 @@ The facts, gathered without AI, for the "Your waypoints" part of the morning Pas
 - open positions that need a look: past their out-by day, reaching it within two days, within a normal day's move of
   their take-profit or stop (the asset's own average daily move over its last 20 days), or whose purpose the readings
   now run against (a trend trade whose Trend reading has turned against it, a long hold in a strong downtrend);
-- loose ends: open positions with no purpose yet, yesterday's plan with no check-in;
-- the check-in run (days in a row) and, on Mondays, the headline of the weekly Review.
+- loose ends: open positions with no purpose yet, and the last trading day if it still needs its check-in (the
+  morning's first step, 1 Dec 2026: the Journal counts trading days only, trading_days.py);
+- the run of trading days journaled and, on Mondays, the headline of the weekly Review.
 
 Copied trades are left out (as in the Journal and the Review). Mood and notes never leave the Journal. A member who
 has not used the Journal or traded gets None (no waypoints at all). Prints nothing about members.
@@ -88,8 +89,12 @@ def gather(db, user_id: str, zone: str = "UTC", now: datetime | None = None) -> 
     open_rows = _rows(db.table("trade_open_positions").select(
         "connection_id,position_id,asset_key,symbol,name,direction,opened_at,entry_price,current_price,pnl_usd,"
         "invested_usd,copied,asset_class,leverage").eq("user_id", user_id).limit(2000))
-    days = {r["day"]: r for r in _rows(db.table("journal_days").select("day,plan,mood,checked_in_at").eq(
-        "user_id", user_id).gte("day", (today - timedelta(days=60)).isoformat()))}
+    ask = lambda cols: db.table("journal_days").select(cols).eq("user_id", user_id).gte("day", (today - timedelta(days=60)).isoformat())  # noqa: E731
+    try:                                       # "traded" needs sql/2026-12-31_journal_trading_days.sql
+        got = ask("day,plan,mood,checked_in_at,traded").execute().data or []
+    except Exception:
+        got = _rows(ask("day,plan,mood,checked_in_at"))
+    days = {str(r["day"])[:10]: r for r in got}
 
     closed = []
     for t in closed_rows:
@@ -179,15 +184,23 @@ def gather(db, user_id: str, zone: str = "UTC", now: datetime | None = None) -> 
                               "open_result_usd": None if p.get("pnl_usd") is None else round(float(p["pnl_usd"]), 2),
                               "notes": notes})
 
-    y = days.get(yesterday) or {}
-    planned_yesterday = bool(y.get("plan"))
-    checked_yesterday = bool(y.get("checked_in_at") or y.get("mood"))
-    run, d = 0, today - timedelta(days=1)
-    if (days.get(today.isoformat()) or {}).get("checked_in_at"):
-        d = today
-    while run < 400 and ((days.get(d.isoformat()) or {}).get("checked_in_at") or (days.get(d.isoformat()) or {}).get("mood")):
-        run += 1
-        d -= timedelta(days=1)
+    # trading days: days with a trade of their own opened or closed (no copies, rewards or airdrops), or a course
+    import trading_days
+
+    since = (today - timedelta(days=60)).isoformat()
+    lo = (now - timedelta(days=62)).isoformat()
+    traded = set()
+    for col in ("opened_at", "closed_at"):
+        for t in _rows(db.table("trade_round_trips").select("opened_at,closed_at,copied,reward").eq("user_id", user_id)
+                       .gte(col, lo).limit(2000)):
+            if not t.get("copied") and not t.get("reward"):
+                traded.add(_local_day(t.get(col), tz))
+    for p in open_rows:
+        if not p.get("copied") and not reward_position(p):
+            traded.add(_local_day(p.get("opened_at"), tz))
+    traded.discard(None)
+    last = trading_days.last_trading_day(days, traded, today.isoformat(), (today - timedelta(days=14)).isoformat())
+    run = trading_days.streak(days, traded, today.isoformat(), since)
     uses_journal = bool(days) or bool(plans)
 
     review = None
@@ -205,9 +218,9 @@ def gather(db, user_id: str, zone: str = "UTC", now: datetime | None = None) -> 
         "closed_yesterday": closed,
         "open_needing_a_look": attention,
         "open_without_a_purpose": no_purpose,
-        "yesterday_plan_set": planned_yesterday,
-        "yesterday_checked_in": checked_yesterday,
-        "check_in_run_days": run,
+        "last_trading_day": last,
+        "last_trading_day_checked_in": bool(last and trading_days.checked_in(days.get(last))),
+        "trading_days_in_a_row_journaled": run,
         "uses_journal": uses_journal,
         "weekly_review_headline": review,
     }
@@ -236,14 +249,20 @@ def reward_position(p: dict) -> bool:
 
 
 def todo_line(facts: dict | None) -> str:
-    """The closing to-do, written without AI: chart today's course this morning, check in tonight, and the loose ends."""
+    """The closing to-do, written without AI: one visit to the Daily log this morning (the check-in on the last trading
+    day if it's still to do, then today's course), and the loose ends."""
     if not facts:
         return ""
-    line = "Chart today's course in your Daily log this morning, and check in this evening with how the day went."
+    last = facts.get("last_trading_day")
+    if last and not facts.get("last_trading_day_checked_in"):
+        when = "yesterday" if last == facts.get("yesterday") else date.fromisoformat(last).strftime("%A")
+        line = f"Start in your Daily log: check in on {when}, your last trading day, then chart today's course."
+    else:
+        line = "Chart today's course in your Daily log this morning, and check in on how it went this evening or tomorrow morning."
     n = facts.get("open_without_a_purpose") or 0
     if n:
         line += f" Give {'your new position' if n == 1 else f'your {n} new positions'} a purpose while you're there."
-    run = facts.get("check_in_run_days") or 0
+    run = facts.get("trading_days_in_a_row_journaled") or 0
     if run >= 2:
-        line += f" You've checked in {run} days in a row: keep it going."
+        line += f" You've journaled {run} trading days in a row: keep it going."
     return line

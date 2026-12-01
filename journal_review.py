@@ -94,9 +94,12 @@ def _avg(xs):
     return round(sum(xs) / len(xs), 2) if xs else None
 
 
-def compute(trips: list[dict], plans: dict, days: dict, snaps: dict, kind: str, start: date, end: date, zone) -> dict:
+def compute(trips: list[dict], plans: dict, days: dict, snaps: dict, kind: str, start: date, end: date, zone,
+            open_days: set | None = None) -> dict:
     """The review's numbers. trips: the member's own trades (closed), plans by (connection_id, position_id), days: check-in
-    rows by date, snaps: entry readings by trade id."""
+    rows by date, snaps: entry readings by trade id, open_days: days a position still open was opened (their own).
+    Days are counted on trading days only (trading_days.py, 1 Dec 2026)."""
+    import trading_days
     own = [t for t in trips if not t.get("copied") and not t.get("reward")]
     plan = lambda t: plans.get((str(t.get("connection_id")), str(t.get("position_id"))))        # noqa: E731
     cday = lambda t: _day(t.get("closed_at"), zone)                                            # noqa: E731
@@ -165,9 +168,13 @@ def compute(trips: list[dict], plans: dict, days: dict, snaps: dict, kind: str, 
     mood_n = sum(1 for d, r in days.items() if r.get("mood") and any(cday(t) == d for t in closed_90))
     holds_n = sum(1 for t in closed_90 if plan(t) and plan(t)["kind"] in ("hedge", "hold"))
     gathering = [{"id": k, "have": v, "need": GATHER[k]} for k, v in (("sure", sure_n), ("mood", mood_n), ("holds", holds_n)) if v < GATHER[k]]
-    checked = sum(1 for d, r in days.items() if start <= d <= end and (r.get("mood") or r.get("checked_in_at")))
+    traded = ({oday(t) for t in own} | {cday(t) for t in own} | set(open_days or ())) - {None}
+    period_days = [start + timedelta(days=i) for i in range((end - start).days + 1)]
+    tdays = [d for d in period_days if trading_days.trading_day(days.get(d), d in traded)]
+    checked = sum(1 for d in tdays if trading_days.checked_in(days.get(d)))
     return {"kind": kind, "start": start.isoformat(), "end": end.isoformat(), "closed": len(closed_in), "opened": len(opened_in),
-            "checked_in": checked, "days": (end - start).days + 1,
+            "checked_in": checked, "days": (end - start).days + 1, "trading_days": len(tdays),
+            "journaled": sum(1 for d in tdays if trading_days.journaled(days.get(d))),
             "net_pct": _avg([t.get("result_pct") for t in closed_in]), "findings": findings[:4], "gathering": gathering}
 
 
@@ -181,8 +188,10 @@ SYSTEM = (
     "2. Never give advice: no buy, sell or hold suggestions, no targets, no predictions, no 'you should'.\n"
     "3. Describe what happened together, never a cause.\n"
     "4. A finding marked early is 'early': say so gently or keep the title modest.\n"
-    "5. Words: the member's own plan for each day is their course (they chart today's course and say at the "
-    "evening check-in whether they kept it); a trade's purpose, take-profit, stop and out-by time are its plan.\n"
+    "5. Words: the member's own plan for each day is their course (they chart a trading day's course and say at its "
+    "check-in, that evening or the next morning, whether they kept it); a trade's purpose, take-profit, stop and out-by "
+    "time are its plan. Only trading days count: trading_days is how many days they traded, checked_in and journaled "
+    "(a course and a check-in) count trading days only; never count days off against them.\n"
     "6. Plain, friendly words, in {language}. Titles at most 7 words. Headline at most 2 short sentences. Line at most 8 words. "
     "Questions are open questions to think about, at most 20 words each.\n"
     "Answer with JSON only: {{\"headline\": str, \"line\": str, \"titles\": {{finding id: str}}, \"questions\": [str]}}."
@@ -238,11 +247,14 @@ def _load(supabase, user_id: str, end: date, zone) -> tuple[list, dict, dict, di
     except Exception:
         prow = []
     plans = {(str(p["connection_id"]), str(p["position_id"])): p for p in prow}
-    try:
-        drows = supabase.table("journal_days").select("day,mood,plan,tags,checked_in_at").eq("user_id", user_id) \
-            .gte("day", (end - timedelta(days=120)).isoformat()).lte("day", end.isoformat()).limit(400).execute().data or []
-    except Exception:
-        drows = []
+    drows = []
+    for cols in ("day,mood,plan,tags,checked_in_at,traded", "day,mood,plan,tags,checked_in_at"):   # "traded": sql/2026-12-31
+        try:
+            drows = supabase.table("journal_days").select(cols).eq("user_id", user_id) \
+                .gte("day", (end - timedelta(days=120)).isoformat()).lte("day", end.isoformat()).limit(400).execute().data or []
+            break
+        except Exception:
+            continue
     days = {date.fromisoformat(str(r["day"])[:10]): r for r in drows}
     since = (end - timedelta(days=92)).isoformat()
     ids = {t["id"] for t in trips if str(t.get("closed_at") or "")[:10] >= since}
@@ -252,6 +264,18 @@ def _load(supabase, user_id: str, end: date, zone) -> tuple[list, dict, dict, di
             if s["round_trip_id"] in ids and s.get("moment") == "entry":
                 snaps[s["round_trip_id"]] = s.get("readings") or {}
     return trips, plans, days, snaps
+
+
+def _open_days(supabase, user_id: str, zone) -> set:
+    """The days their positions still open were opened (their own: no copies, staking rewards or airdrops)."""
+    import journal_waypoints
+
+    try:
+        rows = supabase.table("trade_open_positions").select("opened_at,copied,asset_class,leverage,direction,invested_usd,symbol") \
+            .eq("user_id", user_id).limit(2000).execute().data or []
+    except Exception:
+        return set()
+    return {_day(p.get("opened_at"), zone) for p in rows if not p.get("copied") and not journal_waypoints.reward_position(p)} - {None}
 
 
 def write_one(supabase, row: dict, chat=None, notify=None) -> str:
@@ -264,7 +288,7 @@ def write_one(supabase, row: dict, chat=None, notify=None) -> str:
     ask = row.get("review") or {}
     zone = _zone(ask.get("zone"))
     trips, plans, days, snaps = _load(supabase, user_id, end, zone)
-    nums = compute(trips, plans, days, snaps, kind, start, end, zone)
+    nums = compute(trips, plans, days, snaps, kind, start, end, zone, _open_days(supabase, user_id, zone))
     provider = ""
     said = None
     if nums["findings"] or nums["closed"]:

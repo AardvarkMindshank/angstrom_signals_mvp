@@ -1915,3 +1915,26 @@ table.pin1.fold1 > thead > tr > :first-child button { opacity: clamp(0, calc(1 -
 .admacts { justify-content: flex-start; }
 .admslot { display: inline-block; width: 36px; height: 36px; flex: none; }
 table.t.adm td:has(> .admacts) { vertical-align: middle; text-align: left; }
+
+/* 📔 Trading days (1 Dec 2026): a day off is faded, a trading day still to check in has a gold dashed edge; the morning's
+   first step is the check-in on the last trading day, numbered 1, with today's course as 2 */
+.jwday.off:not(.on) { opacity: .5; border-style: solid; border-color: transparent; background: transparent; }
+.jwday.due:not(.on) { border: 2px dashed var(--gold); }
+.jstep { flex: none; width: 26px; height: 26px; border-radius: 999px; background: var(--gold); color: #061a32; display: inline-grid; place-items: center;
+  font-size: 14px; font-weight: 800; letter-spacing: 0; align-self: center; }
+.jmorningcheck { margin-bottom: 4px; }
+.jmorningcheck .jcheck { border: 2px solid var(--gold); }
+.jrvtrades { display: flex; flex-wrap: wrap; gap: 8px; }
+.jrvt { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; border-radius: 999px; background: var(--ang-surface); border: 1px solid var(--ang-border);
+  text-decoration: none; color: var(--ang-text); font-size: 14px; }
+.jrvt:hover { border-color: var(--grey); }
+.jrvt .jttag { margin-left: 0; }
+.jrvt .m { font-size: 12.5px; }
+.jtraded { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.jtraded .seg button { display: inline-flex; align-items: center; gap: 6px; }
+.jtraded .m { font-size: 12.5px; }
+.jdone { display: flex; align-items: center; gap: 8px; margin: 0; padding: 10px 14px; border-radius: 14px; background: var(--good-bg); color: var(--good-ink); font-weight: 600; font-size: 14px; }
+.jcell.off { opacity: .5; background: transparent; border: 1px solid transparent; }
+.jcell.due { border: 2px dashed var(--gold); }
+.jkey i.s-off { background: transparent; border: 1px dashed var(--ang-border); opacity: .6; }
+.jkey i.s-due { background: transparent; border: 2px dashed var(--gold); }

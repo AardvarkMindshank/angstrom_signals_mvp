@@ -5,16 +5,22 @@ import { TRADE_COLS } from "./api.js";
 
 const must = ({ data, error }) => { if (error) throw error; return data; };
 
-export { dayIn, todayIn, shiftDay, weekdayOf, mondayOf, monthStart, monthDays, isDay } from "./days.js";
+export { dayIn, todayIn, shiftDay, weekdayOf, mondayOf, monthStart, monthDays, isDay, tradingDay, journaled, checkedIn, hasCourse, lastTradingDay, streak } from "./days.js";
 import { dayIn, shiftDay } from "./days.js";
 
 // ---- the member's days ---------------------------------------------------------------------------------------------
 export const PLAN_MAX = 8;
-export const blankDay = (day) => ({ day, mood: null, plan: [], tags: [], note: "", checked_in_at: null });
+export const blankDay = (day) => ({ day, mood: null, plan: [], tags: [], note: "", checked_in_at: null, traded: null });
+const COLS = "day,mood,plan,tags,note,checked_in_at,updated_at";
+// "traded" (the member's own "I traded" / "I didn't trade") needs sql/2026-12-31_journal_trading_days.sql; until it has
+// run, the Journal reads and saves days without it.
+let tradedCol = true;
 
 export async function journalDays(from, to) {
-  const rows = must(await supabase.from("journal_days").select("day,mood,plan,tags,note,checked_in_at,updated_at")
-    .gte("day", from).lte("day", to).order("day")) || [];
+  const ask = (cols) => supabase.from("journal_days").select(cols).gte("day", from).lte("day", to).order("day");
+  let got = tradedCol ? await ask(COLS + ",traded") : { error: true };
+  if (got.error) { got = await ask(COLS); if (!got.error) tradedCol = false; }
+  const rows = must(got) || [];
   return Object.fromEntries(rows.map((r) => [r.day, { ...blankDay(r.day), ...r, plan: Array.isArray(r.plan) ? r.plan : [] }]));
 }
 
@@ -25,13 +31,30 @@ export async function saveJournalDay(row, checkingIn) {
   const body = { user_id: u.user.id, day: row.day, mood: row.mood || null, plan, tags: (row.tags || []).slice(0, 12),
     note: String(row.note || "").slice(0, 4000), updated_at: new Date().toISOString() };
   if (checkingIn) body.checked_in_at = row.checked_in_at || new Date().toISOString();
-  const got = must(await supabase.from("journal_days").upsert(body, { onConflict: "user_id,day" }).select("day,mood,plan,tags,note,checked_in_at,updated_at"));
+  if (tradedCol) body.traded = row.traded === true || row.traded === false ? row.traded : null;
+  const got = must(await supabase.from("journal_days").upsert(body, { onConflict: "user_id,day" }).select(COLS + (tradedCol ? ",traded" : "")));
   return { ...blankDay(row.day), ...((got || [])[0] || body) };
 }
 
 // ---- trades by day -------------------------------------------------------------------------------------------------
 const TRIP = TRADE_COLS;              // the Trade log's own columns, so a trade opens in the same trade card
-const OPEN = "id,connection_id,position_id,asset_key,asset_class,name,symbol,direction,opened_at,entry_price,current_price,invested_usd,pnl_usd,copied";
+const OPEN = "id,connection_id,position_id,asset_key,asset_class,name,symbol,direction,opened_at,entry_price,current_price,invested_usd,pnl_usd,copied,leverage";
+
+// An open staking reward or airdrop (tradelog.is_reward's rule, as journal_waypoints.reward_position): a small
+// unleveraged crypto buy in a coin eToro stakes, credited in the first two weeks of a month, or an airdropped coin.
+const STAKING = new Set(["ADA", "SOL", "TRX", "DOT", "ETH", "ALGO", "ATOM", "XTZ", "AVAX", "NEAR", "POL", "MATIC", "ADA.X"]);
+const AIRDROPS = new Set(["LUNA2", "LUNA", "LUNC", "FLR", "SGB"]);
+export function rewardPosition(p) {
+  if ((p.asset_class || "crypto") !== "crypto" || (p.leverage || 1) !== 1 || p.direction === "short") return false;
+  const usd = Number(p.invested_usd || 0);
+  if (!usd || usd >= 25) return false;
+  const sym = String(p.symbol || "").toUpperCase();
+  if (AIRDROPS.has(sym)) return true;
+  const at = new Date(p.opened_at);
+  return STAKING.has(sym) && !isNaN(at) && at.getUTCDate() <= 14;
+}
+// tradesByDay's answer as tradingDay() wants it: did the member open or close a trade of their own that day?
+export const tradedOn = (trades) => (d) => !!(trades[d] && (trades[d].opened.length || trades[d].closed.length));
 
 // Every trade opened or closed between two days (inclusive, in the zone), and positions still open that were opened
 // then, grouped by day: { "2026-11-26": { opened: [...], closed: [...] } }. A trade opened and closed the same day is in
@@ -56,7 +79,7 @@ export async function tradesByDay(from, to, zone) {
     if (inside(o)) slot(o).opened.push({ ...t, live: false });
     if (inside(c)) slot(c).closed.push(t);
   });
-  if (!open.error) (open.data || []).forEach((p) => { const o = dayIn(p.opened_at, zone); if (!inside(o)) return; if (p.copied) copies += 1; else slot(o).opened.push({ ...p, live: true }); });
+  if (!open.error) (open.data || []).forEach((p) => { const o = dayIn(p.opened_at, zone); if (!inside(o)) return; if (p.copied) copies += 1; else if (!rewardPosition(p)) slot(o).opened.push({ ...p, live: true }); });
   return out;
 }
 

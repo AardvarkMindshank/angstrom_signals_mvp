@@ -109,8 +109,10 @@ def test_gather_builds_the_waypoints():
     assert any("take-profit" in n for n in looks["ATOM"]["notes"]) and any("Trend reading is now -40" in n for n in looks["ATOM"]["notes"])
     assert looks["ATOM"]["open_result_pct"] == 14.4
     assert looks["DOT"]["notes"] == ["reaches its out-by of 10 days in 1 day"]
-    assert f["yesterday_plan_set"] and not f["yesterday_checked_in"]
-    assert f["check_in_run_days"] == 0                # yesterday has no check-in, so the run is broken
+    # trading days: 29 Nov (a course, SOL closed), 28 Nov (ADA opened), 27 Nov and 25 Nov (DOT and ATOM opened);
+    # the last, 29 Nov, waits for this morning's check-in; 28 Nov was checked in but had no course, so the run is 0
+    assert f["last_trading_day"] == "2026-11-29" and not f["last_trading_day_checked_in"]
+    assert f["trading_days_in_a_row_journaled"] == 0
     assert f["weekly_review_headline"] == "Trades held past plan did worse."     # it is a Monday
 
 
@@ -129,9 +131,12 @@ def test_request_and_todo():
     assert req.index("Your vessels") < req.index("Your waypoints") < req.index("Hazards") and "Under 550 words" in req
     assert navigator.passage_request(None) == navigator.PASSAGE_REQUEST
     todo = jw.todo_line(f)
-    assert todo.startswith("Chart today's course") and "your new position a purpose" in todo
-    f2 = {**f, "open_without_a_purpose": 0, "check_in_run_days": 4}
-    assert jw.todo_line(f2).endswith("You've checked in 4 days in a row: keep it going.")
+    assert todo.startswith("Start in your Daily log: check in on yesterday, your last trading day, then chart today's course.")
+    assert "your new position a purpose" in todo
+    f2 = {**f, "open_without_a_purpose": 0, "trading_days_in_a_row_journaled": 4, "last_trading_day": "2026-11-27"}
+    assert jw.todo_line(f2).startswith("Start in your Daily log: check in on Friday,")
+    f3 = {**f2, "last_trading_day_checked_in": True}
+    assert jw.todo_line(f3).startswith("Chart today's course") and jw.todo_line(f3).endswith("You've journaled 4 trading days in a row: keep it going.")
 
 
 def test_spoken_plan_never_says_their_money():
