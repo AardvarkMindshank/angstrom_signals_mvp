@@ -141,3 +141,21 @@ def test_spoken_plan_never_says_their_money():
     assert "$59,935" in spoken                        # a price elsewhere stays
     assert "84" not in spoken and "$13" not in spoken and "Your waypoints. SOL closed up 4.2 percent;" in spoken
     assert "And for today. Set today's plan." in spoken
+
+
+def test_staking_rewards_and_old_positions_are_not_new_positions_without_a_purpose():
+    extra = [
+        # an airdrop credited as a small position: left out
+        {"user_id": U, "connection_id": "c", "position_id": "r1", "symbol": "FLR", "asset_class": "crypto", "direction": "long",
+         "leverage": 1, "invested_usd": 3.2, "opened_at": "2026-11-28T00:00:00+00:00", "copied": False},
+        # an old position with no purpose: not counted as new
+        {"user_id": U, "connection_id": "c", "position_id": "o1", "symbol": "AAPL", "asset_class": "stocks", "direction": "long",
+         "invested_usd": 500, "opened_at": "2025-03-01T00:00:00+00:00", "copied": False},
+    ]
+    db = _db()
+    db.tables["trade_open_positions"] = db.tables["trade_open_positions"] + extra
+    f = jw.gather(db, U, "Asia/Bangkok", NOW)
+    assert f["open_without_a_purpose"] == 1               # ADA from 28 Nov only
+    assert jw.reward_position(extra[0]) and not jw.reward_position(extra[1])
+    assert jw.reward_position({**extra[0], "symbol": "SOL", "opened_at": "2026-11-03T00:00:00+00:00"})   # staking
+    assert not jw.reward_position({**extra[0], "symbol": "SOL", "invested_usd": 400})

@@ -53,6 +53,14 @@ def _name(row: dict) -> str:
     return str(row.get("symbol") or row.get("name") or "a position")
 
 
+def _when(stamp) -> datetime | None:
+    try:
+        t = datetime.fromisoformat(str(stamp).replace("Z", "+00:00"))
+        return t if t.tzinfo else t.replace(tzinfo=timezone.utc)
+    except (TypeError, ValueError):
+        return None
+
+
 def _held_days(opened, until: datetime) -> int | None:
     try:
         start = datetime.fromisoformat(str(opened).replace("Z", "+00:00"))
@@ -79,7 +87,7 @@ def gather(db, user_id: str, zone: str = "UTC", now: datetime | None = None) -> 
         "exit_kind,copied").eq("user_id", user_id).gte("closed_at", since).order("closed_at").limit(200))
     open_rows = _rows(db.table("trade_open_positions").select(
         "connection_id,position_id,asset_key,symbol,name,direction,opened_at,entry_price,current_price,pnl_usd,"
-        "invested_usd,copied").eq("user_id", user_id).limit(200))
+        "invested_usd,copied,asset_class,leverage").eq("user_id", user_id).limit(2000))
     days = {r["day"]: r for r in _rows(db.table("journal_days").select("day,plan,mood,checked_in_at").eq(
         "user_id", user_id).gte("day", (today - timedelta(days=60)).isoformat()))}
 
@@ -106,7 +114,9 @@ def gather(db, user_id: str, zone: str = "UTC", now: datetime | None = None) -> 
             "how_it_closed": t.get("exit_kind"),
         })
 
-    own_open = [p for p in open_rows if not p.get("copied")]
+    # The member's own positions: not copied ones, and not eToro's staking rewards and airdrops, which arrive as small
+    # positions of their own each month (1 Dec 2026: "200 new positions" counted those).
+    own_open = [p for p in open_rows if not p.get("copied") and not reward_position(p)]
     keys = sorted({p["asset_key"] for p in own_open if p.get("asset_key")})
     market = {r["asset_key"]: r for r in _rows(db.table("asset_market").select("asset_key,prices").in_(
         "asset_key", keys[:80]))} if keys else {}
@@ -120,7 +130,9 @@ def gather(db, user_id: str, zone: str = "UTC", now: datetime | None = None) -> 
     for p in own_open:
         plan = plans.get(_plan_key(p))
         if not plan:
-            no_purpose += 1
+            opened = _when(p.get("opened_at"))
+            if opened and now - opened <= timedelta(days=NEW_DAYS):      # only new ones: older ones aren't nagged
+                no_purpose += 1
             continue
         short = p.get("direction") == "short"
         held = _held_days(p.get("opened_at"), now)
@@ -199,6 +211,28 @@ def gather(db, user_id: str, zone: str = "UTC", now: datetime | None = None) -> 
         "uses_journal": uses_journal,
         "weekly_review_headline": review,
     }
+
+
+NEW_DAYS = 7                      # a position opened this recently counts as new
+
+
+def reward_position(p: dict) -> bool:
+    """An open staking reward or airdrop (tradelog.is_reward's rule, from what the open position keeps): a small
+    unleveraged crypto buy in a coin eToro stakes, credited in the first two weeks of a month, or an airdropped coin."""
+    import tradelog
+    if (p.get("asset_class") or "crypto") != "crypto" or (p.get("leverage") or 1) != 1 or p.get("direction") == "short":
+        return False
+    try:
+        invested = float(p.get("invested_usd") or 0)
+    except (TypeError, ValueError):
+        return False
+    if not invested or invested >= tradelog.REWARD_MAX_USD:
+        return False
+    sym = str(p.get("symbol") or "").upper()
+    if sym in tradelog.AIRDROPS:
+        return True
+    opened = _when(p.get("opened_at"))
+    return sym in tradelog.STAKING and opened is not None and opened.day <= 14
 
 
 def todo_line(facts: dict | None) -> str:
