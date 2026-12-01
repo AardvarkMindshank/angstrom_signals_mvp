@@ -911,11 +911,32 @@ def cover_spec(library: Path, caps: dict, spec: dict, work: Path) -> dict:
         return out
     face = work / "cover_face.jpg"
     try:
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "1.2", "-i", str(library / clip), "-frames:v", "1",
-                        "-q:v", "3", str(face)], check=True, timeout=60)
+        typical_frame(library / clip, face, work / "cover_frames")
         out["face"] = face.resolve().as_uri()
     except Exception as exc:
         print(f"Cover: no presenter picture ({str(exc)[:120]})")
+    return out
+
+
+def typical_frame(clip: Path, out: Path, folder: Path, start: float = 0.4, step: float = 0.15, count: int = 16) -> Path:
+    """The clip's most typical frame, for a still: the one closest to the middle look of a run of frames. A blink or
+    a mouth wide open mid-word is brief, so it is far from that middle look and never chosen (1 Dec 2026: the cover
+    caught the Ship's Cat with her eyes shut)."""
+    import numpy as np
+    from PIL import Image
+
+    folder.mkdir(parents=True, exist_ok=True)
+    for old in folder.glob("f*.jpg"):
+        old.unlink()
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(start), "-i", str(clip), "-vf", f"fps={1 / step:g}",
+                    "-frames:v", str(count), "-q:v", "3", str(folder / "f%02d.jpg")], check=True, timeout=120)
+    frames = sorted(folder.glob("f*.jpg"))
+    if not frames:
+        raise RuntimeError("no frames")
+    small = np.stack([np.asarray(Image.open(f).convert("L").resize((96, 96)), dtype=np.float32) for f in frames])
+    middle = np.median(small, axis=0)
+    best = frames[int(np.argmin([np.abs(x - middle).mean() for x in small]))]
+    out.write_bytes(best.read_bytes())
     return out
 
 

@@ -424,3 +424,16 @@ def test_on_the_horizon_has_words_for_every_event_shown():
     assert dv.sections_for(day, 2)["horizon"] == 2 * dv.HORIZON_WORDS
     assert dv.sections_for(day, 7)["horizon"] == dv.HORIZON_SHOWN * dv.HORIZON_WORDS
     assert "name every one" in dv.system_prompt(dv.sections_for(day, 2), False)
+
+
+def test_the_cover_still_skips_a_blink(tmp_path):
+    import subprocess
+    from PIL import Image
+    # 16 frames of one look, with a "blink" (a different picture) where the old fixed moment (1.2 s) fell
+    for i in range(16):
+        Image.new("RGB", (64, 64), (200, 200, 200) if i != 5 else (20, 20, 20)).save(tmp_path / f"in{i:02d}.png")
+    clip = tmp_path / "clip.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", "6.6667", "-i", str(tmp_path / "in%02d.png"),
+                    "-vf", "format=yuv420p", str(clip)], check=True)
+    out = dv.typical_frame(clip, tmp_path / "face.jpg", tmp_path / "frames", start=0.0)
+    assert sum(Image.open(out).convert("L").getpixel((32, 32)) for _ in [0]) > 150
