@@ -1,0 +1,78 @@
+{
+ "title": "Asian markets advance after Wall Street rally",
+ "pair": "chartroom",
+ "narrator": "cap",
+ "source": "ai",
+ "lines": [
+  {
+   "who": "cap",
+   "text": "Asian markets advanced following last week's rally on Wall Street.",
+   "scene": "headline",
+   "cont": false
+  },
+  {
+   "who": "cap",
+   "text": "The move came after US stocks had already posted gains. No specific time for the advance itself was given.",
+   "scene": "headline",
+   "cont": true
+  },
+  {
+   "who": "nav",
+   "text": "The logbook always fills in the blanks eventually.",
+   "scene": "headline",
+   "cont": false
+  },
+  {
+   "who": "cap",
+   "text": "Three outlets carried the story.",
+   "scene": "sources",
+   "cont": false
+  },
+  {
+   "who": "cap",
+   "text": "ABC News, Yahoo Finance Canada and WV News all reported it at 04:11 UTC on 30 November 2026.",
+   "scene": "sources",
+   "cont": true
+  },
+  {
+   "who": "nav",
+   "text": "Three voices and the same wind behind them.",
+   "scene": "sources",
+   "cont": false
+  },
+  {
+   "who": "cap",
+   "text": "The S&P 500 has risen 0.3 percent since the news broke.",
+   "scene": "chart",
+   "cont": false
+  },
+  {
+   "who": "cap",
+   "text": "Bitcoin moved 0.1 percent lower in the last hour and 0.5 percent higher over the day.",
+   "scene": "chart",
+   "cont": true
+  },
+  {
+   "who": "nav",
+   "text": "One step forward and one step sideways keeps the deck level.",
+   "scene": "chart",
+   "cont": false
+  },
+  {
+   "who": "cap",
+   "text": "Market Navi readings show crypto market news sentiment at minus 22.",
+   "scene": "readings",
+   "cont": false
+  },
+  {
+   "who": "cap",
+   "text": "Stock market news sentiment now sits at plus 2 on the same scale.",
+   "scene": "readings",
+   "cont": true
+  }
+ ],
+ "opening": "open4",
+ "ending": "end1",
+ "seconds": 80.539,
+ "rejected": []
+}
