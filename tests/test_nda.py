@@ -274,3 +274,13 @@ def test_the_dashboard_asks_for_the_nda_right_after_sign_in():
     app = (ROOT / "app.py").read_text()
     gate = app.index("_nda.gate(st, supabase, st.session_state.user)")
     assert app.index("user_id = st.session_state.user.id") < gate < app.index("def load_profile")
+
+
+def test_member_actions_sql_guards_admins_and_self():
+    from pathlib import Path
+    sql = (Path(__file__).resolve().parents[1] / "sql" / "2026-12-30_admin_member_actions.sql").read_text()
+    for fn in ("admin_set_plan", "admin_pause_member", "admin_delete_member"):
+        assert f"function public.{fn}(" in sql and f"grant execute on function public.{fn}(" in sql
+    assert "return 'self'" in sql and "return 'admin'" in sql and "return 'confirm'" in sql
+    assert "'paused', " not in sql and "as paused" in sql and "as beta," in sql
+    assert "or exists (select 1 from public.member_pauses where user_id = auth.uid())" in sql

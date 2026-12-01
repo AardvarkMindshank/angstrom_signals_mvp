@@ -137,7 +137,8 @@ function Loading({ list, missing }) {
 
 // 👥 Every account: when it joined and was last seen, how much it uses the app, and its AI use.
 function Members({ when }) {
-  const [list] = useRows("admin_members");
+  const [list, load] = useRows("admin_members");
+  const [note, setNote] = useState(null);
   const [q, setQ] = useState("");
   const [plan, setPlan] = useState("");
   if (!list) return <Loading list={list} missing="The Members list isn't switched on yet: run sql/2026-12-06_member_activity.sql in the Supabase SQL editor." />;
@@ -164,9 +165,11 @@ function Members({ when }) {
           <option value="">All plans</option>{["free", "plus", "pro", "elite"].map((p) => <option key={p} value={p}>{p[0].toUpperCase() + p.slice(1)}</option>)}
         </select>
       </Find>
-      <p className="sub">Click a column title to sort. Times are in your own time zone. AI cost is a rough figure at list prices.</p>
-      <SortTable list={shown} first="seen" cols={[
-        ["name", "Member", (r) => String(r.name || "").toLowerCase(), (r) => <span className="admwho"><i className={"dot " + state(r)[0]} title={state(r)[1]} /><Face name={r.name} avatar={r.avatar} />{r.role === "admin" && <span title="Admin"><Icon n="shield" size={14} /></span>}</span>],
+      <p className="sub">Click a column title to sort. Times are in your own time zone. AI cost is a rough figure at list prices. The buttons on the right of each row: beta approval, plan, pause, ban and delete.</p>
+      <Note note={note} />
+      <SortTable list={shown} first="seen" extra={(r) => <MemberActions r={r} reload={load} say={setNote} />} cols={[
+        ["name", "Member", (r) => String(r.name || "").toLowerCase(), (r) => <span className="admwho"><i className={"dot " + state(r)[0]} title={state(r)[1]} /><Face name={r.name} avatar={r.avatar} />{r.role === "admin" && <span title="Admin"><Icon n="shield" size={14} /></span>}{r.banned ? <span className="admstat bad" title="On the blacklist: see ⛔ Barred emails">Banned</span> : r.paused ? <span className="admstat warn" title="Can't sign in until resumed">Paused</span> : null}</span>],
+        ["beta", "Beta", (r) => r.beta || "", (r) => ({ approved: <span className="admstat good">Approved</span>, pending: <span className="admstat warn">Pending</span>, declined: <span className="admstat bad">Declined</span> })[r.beta] || <span className="m">—</span>],
         ["email", "Email", (r) => r.email || ""],
         ["plan", "Plan", (r) => r.plan || "pro", (r) => <span className={"plan " + (r.plan || "pro")}>{(r.plan || "pro")[0].toUpperCase() + (r.plan || "pro").slice(1)}</span>],
         ["joined", "Joined", (r) => r.created_at || "", (r) => when(r.created_at)],
@@ -189,6 +192,60 @@ function Members({ when }) {
         ["via", "Sign-in", (r) => ({ google: "Google", email: "Email" })[r.sign_in] || r.sign_in || ""],
       ]} />
     </>
+  );
+}
+
+// ⚙️ Actions on one account (1 Dec 2026): beta approval, plan, pause or resume, ban, delete. Ban and delete ask first;
+// delete wants the account's email typed. Admins (and you) can't be paused, banned or deleted here.
+const PLANS = ["free", "plus", "pro", "elite"];
+const ACTION_WHY = { forbidden: "This account can't do that.", self: "Not on your own account.", admin: "Not on another admin's account.",
+  missing: "That account is no longer there.", confirm: "The email typed doesn't match.", linked: "Something still points at this account, so it can't be deleted yet.",
+  plan: "That plan isn't one we offer.", exists: "Already approved.", failed: "That didn't work. Run sql/2026-12-30_admin_member_actions.sql in Supabase, then try again." };
+function MemberActions({ r, reload, say }) {
+  const [ask, setAsk] = useState("");                         // "", "ban", "delete", "unbeta"
+  const [typed, setTyped] = useState("");
+  const [busy, setBusy] = useState(false);
+  const locked = r.role === "admin";
+  const run = async (fn, args, done) => {
+    setBusy(true);
+    const c = await code(fn, args);
+    setBusy(false); setAsk(""); setTyped("");
+    say(c === "ok" ? ["ok", done] : ["bad", `${r.email}: ${ACTION_WHY[c] || ACTION_WHY.failed}`]);
+    if (c === "ok") reload();
+  };
+  const approve = () => (r.beta_request && r.beta !== "approved"
+    ? run("review_beta_request", { request_id: Number(r.beta_request), decision: "approved" }, `${r.email} is approved for the beta.`)
+    : run("add_beta_email", { address: r.email }, `${r.email} is approved for the beta.`));
+  const unapprove = () => (r.beta_request
+    ? run("review_beta_request", { request_id: Number(r.beta_request), decision: "declined" }, `${r.email}'s beta approval is taken back. Their account stays; pause it to stop them signing in.`)
+    : run("remove_beta_email", { address: r.email }, `${r.email}'s beta approval is taken back. Their account stays; pause it to stop them signing in.`));
+  if (ask === "ban") return (
+    <span className="admrow nowrap"><span className="m">Ban {r.email}? They're emailed and can't sign in or sign up again.</span>
+      <button type="button" className="danger-btn sm" disabled={busy} onClick={() => run("add_blacklist_email", { address: r.email }, `${r.email} is banned. The email goes out within about five minutes.`)}>Ban</button>
+      <button type="button" className="ghost sm" onClick={() => setAsk("")}>Cancel</button></span>);
+  if (ask === "delete") return (
+    <span className="admrow nowrap"><span className="m">Delete for good, with all its data? Type the email:</span>
+      <input type="email" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={r.email} aria-label="Type the account's email to confirm" style={{ width: 200 }} />
+      <button type="button" className="danger-btn sm" disabled={busy || typed.trim().toLowerCase() !== String(r.email || "").toLowerCase()} onClick={() => run("admin_delete_member", { p_user: r.id, p_confirm: typed.trim() }, `${r.email} is deleted.`)}>Delete</button>
+      <button type="button" className="ghost sm" onClick={() => { setAsk(""); setTyped(""); }}>Cancel</button></span>);
+  if (ask === "unbeta") return (
+    <span className="admrow nowrap"><span className="m">Take back {r.email}'s beta approval?</span>
+      <button type="button" className="primary sm" disabled={busy} onClick={unapprove}>Take back</button>
+      <button type="button" className="ghost sm" onClick={() => setAsk("")}>Cancel</button></span>);
+  return (
+    <span className="admrow nowrap">
+      {r.beta === "approved"
+        ? <button type="button" className="ghost icon on good" disabled={busy} onClick={() => setAsk("unbeta")} title="Approved for the beta. Click to take approval back." aria-label="Beta approved"><Icon n="user-check" /></button>
+        : <button type="button" className="ghost icon" disabled={busy} onClick={approve} title={r.beta === "pending" ? "Beta request pending: approve" : r.beta === "declined" ? "Beta declined: approve after all" : "Approve for the beta"} aria-label="Approve for the beta"><Icon n="user-plus" /></button>}
+      <select value={r.plan || "pro"} disabled={busy} onChange={(e) => run("admin_set_plan", { p_user: r.id, p_plan: e.target.value }, `${r.email} is now on ${e.target.value[0].toUpperCase() + e.target.value.slice(1)}.`)} aria-label="Plan" title="Change the plan">
+        {PLANS.map((p) => <option key={p} value={p}>{p[0].toUpperCase() + p.slice(1)}</option>)}
+      </select>
+      {!locked && (r.paused
+        ? <button type="button" className="ghost icon on warn" disabled={busy} onClick={() => run("admin_pause_member", { p_user: r.id, p_pause: false }, `${r.email} can sign in again.`)} title="Paused. Click to resume access." aria-label="Resume"><Icon n="play" /></button>
+        : <button type="button" className="ghost icon" disabled={busy || r.banned} onClick={() => run("admin_pause_member", { p_user: r.id, p_pause: true }, `${r.email} is paused: signed out and can't sign in until resumed. Nothing is deleted and no email goes.`)} title="Pause access (signs them out; nothing deleted, no email)" aria-label="Pause"><Icon n="pause" /></button>)}
+      {!locked && !r.banned && <button type="button" className="ghost icon" disabled={busy} onClick={() => setAsk("ban")} title="Ban (asks first)" aria-label="Ban"><Icon n="ban" /></button>}
+      {!locked && <button type="button" className="ghost icon" disabled={busy} onClick={() => setAsk("delete")} title="Delete the account for good (asks first)" aria-label="Delete"><Icon n="trash" /></button>}
+    </span>
   );
 }
 
