@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { useFold } from "../../components/Fold.jsx";
 import { supabase } from "../../lib/supabase.js";
 import { call } from "../../lib/service.js";
 import Icon, { Tile } from "../../components/Icon.jsx";
@@ -8,7 +9,7 @@ import Icon, { Tile } from "../../components/Icon.jsx";
 // admin database functions with the admin's own sign-in, and each of them checks the admin role itself, so nobody
 // else can read or change these lists even by opening #admin. The welcome and barred emails go from the background
 // worker (beta_worker.py). The NDA tools, AI provider choice and page timings stay in the classic app.
-export const ADMIN_ICONS = ["users", "message-square-text", "flag", "ticket", "ban", "shield", "check", "x", "trash", "image", "mail", "user-plus", "chevron-up", "chevron-down", "download", "eye", "server-cog", "external-link", "clapperboard", "link", "unlink", "send"];
+export const ADMIN_ICONS = ["users", "message-square-text", "flag", "ticket", "ban", "shield", "check", "x", "trash", "image", "mail", "user-plus", "user-check", "pause", "play", "chevron-up", "chevron-down", "download", "eye", "server-cog", "external-link", "clapperboard", "link", "unlink", "send"];
 
 const SECTIONS = [["members", "users", "Members"], ["feedback", "message-square-text", "Feedback"], ["reports", "flag", "Reported comments"], ["beta", "ticket", "Beta requests"], ["blacklist", "ban", "Blacklist"], ["system", "server-cog", "System"], ["tiktok", "clapperboard", "TikTok"], ["bulletins", "megaphone", "Bulletins"]];
 
@@ -72,8 +73,9 @@ export default function Admin({ section, account }) {
 }
 
 // One table you sort by clicking a column title (again to reverse). cols: [key, title, value(row), cell(row), num].
-function SortTable({ cols, list, first, desc = true, rowKey = (r) => r.id, extra, lead }) {
+function SortTable({ cols, list, first, desc = true, rowKey = (r) => r.id, extra, lead, fold }) {
   const [sort, setSort] = useState([first, desc]);
+  const slide = useFold();
   const col = cols.find((c) => c[0] === sort[0]) || cols[0];
   const sorted = useMemo(() => {
     const v = col[2];
@@ -86,8 +88,8 @@ function SortTable({ cols, list, first, desc = true, rowKey = (r) => r.id, extra
     });
   }, [list, sort[0], sort[1]]);
   return (
-    <div className="admscroll">
-      <table className="t sig adm">
+    <div className="admscroll" onScroll={slide}>
+      <table className={"t sig adm pin1" + (fold ? " fold1" : "")}>
         <thead><tr>{lead && <th>{lead}</th>}{cols.map(([k, l, , , num]) => (
           <th key={k} className={num ? "r" : ""} aria-sort={sort[0] === k ? (sort[1] ? "descending" : "ascending") : undefined}>
             <button type="button" onClick={() => setSort([k, sort[0] === k ? !sort[1] : !!num])} title={`Sort by ${l}`}>
@@ -105,7 +107,7 @@ function SortTable({ cols, list, first, desc = true, rowKey = (r) => r.id, extra
 function Face({ name, avatar, extra }) {
   const ok = /^https:\/\/[^\s"'<>\\]+$/.test(String(avatar || ""));
   const label = String(name || "Member").trim() || "Member";
-  return <span className="admface">{ok ? <img src={avatar} alt="" /> : <i>{label[0].toUpperCase()}</i>}{label}{extra && <span className="m">{extra}</span>}</span>;
+  return <span className="admface">{ok ? <img src={avatar} alt="" /> : <i>{label[0].toUpperCase()}</i>}<span className="fname">{label}</span>{extra && <span className="m">{extra}</span>}</span>;
 }
 
 function Find({ value, set, place, children }) {
@@ -167,7 +169,7 @@ function Members({ when }) {
       </Find>
       <p className="sub">Click a column title to sort. Times are in your own time zone. AI cost is a rough figure at list prices. The buttons on the right of each row: beta approval, plan, pause, ban and delete.</p>
       <Note note={note} />
-      <SortTable list={shown} first="seen" extra={(r) => <MemberActions r={r} reload={load} say={setNote} />} cols={[
+      <SortTable list={shown} first="seen" fold extra={(r) => <MemberActions r={r} reload={load} say={setNote} />} cols={[
         ["name", "Member", (r) => String(r.name || "").toLowerCase(), (r) => <span className="admwho"><i className={"dot " + state(r)[0]} title={state(r)[1]} /><Face name={r.name} avatar={r.avatar} />{r.role === "admin" && <span title="Admin"><Icon n="shield" size={14} /></span>}{r.banned ? <span className="admstat bad" title="On the blacklist: see ⛔ Barred emails">Banned</span> : r.paused ? <span className="admstat warn" title="Can't sign in until resumed">Paused</span> : null}</span>],
         ["beta", "Beta", (r) => r.beta || "", (r) => ({ approved: <span className="admstat good">Approved</span>, pending: <span className="admstat warn">Pending</span>, declined: <span className="admstat bad">Declined</span> })[r.beta] || <span className="m">—</span>],
         ["email", "Email", (r) => r.email || ""],
@@ -575,6 +577,7 @@ function PriceHealth() {
 }
 
 function System() {
+  const slide = useFold();
   const [ai, setAi] = useState(null);
   const [st, setSt] = useState(undefined);
   const [note, setNote] = useState(null);
@@ -604,7 +607,7 @@ function System() {
         ))}
         <Note note={note} />
         <p className="sub">Each AI needs its key where it runs: in Render (Environment) for the app and data service, and in GitHub (Settings › Secrets and variables › Actions) for the background worker. Add keys there yourself; never paste a key into a chat or a file.</p>
-        <div className="admscroll"><table className="t adm" style={{ minWidth: 640 }}>
+        <div className="admscroll" onScroll={slide}><table className="t adm pin1" style={{ minWidth: 640 }}>
           <thead><tr><th>AI</th><th>Secret name</th><th>Model (secret to change it)</th><th>Get a key</th></tr></thead>
           <tbody>{PROVIDERS.map(([k, n, env, menv, at]) => <tr key={k}><td>{n}</td><td><code>{env}</code></td><td><code>{menv}</code></td><td><a href={at} target="_blank" rel="noopener noreferrer">{at.replace("https://", "")} <Icon n="external-link" size={13} /></a></td></tr>)}</tbody>
         </table></div>

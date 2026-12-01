@@ -3,9 +3,11 @@ import { T } from "../../lib/i18n.js";
 import { alerts, trades } from "../../lib/assets.js";
 import { alertText } from "./words.js";
 import { money, pct, tone, dayMonthYear, stamp } from "../../lib/format.js";
+import { useFold } from "../../components/Fold.jsx";
 
 // What the member has to do with this asset: trades and alerts.
 export default function Activity({ assetKey, who }) {
+  const slide = useFold();
   const [al, setAl] = useState(null), [tr, setTr] = useState(null);
   useEffect(() => {
     let live = true;
@@ -27,7 +29,7 @@ export default function Activity({ assetKey, who }) {
               <span>{T("Result")} <b className={tone(net)}>{money(net)}</b></span>
               {tr.length > own.length && <span>{T("Copied")} <b>{tr.length - own.length}</b></span>}
             </div>
-            <div className="scroll"><table className="t" style={{ minWidth: 520 }}>
+            <div className="scroll" onScroll={slide}><table className="t pin1" style={{ minWidth: 520 }}>
               <thead><tr><th>{T("Closed")}</th><th>{T("Direction")}</th><th className="r">{T("Result")}</th><th className="r">%</th><th /></tr></thead>
               <tbody>{tr.slice(0, 12).map((t) => (
                 <tr key={t.id}><td className="m">{dayMonthYear(t.closed_at)}</td><td>{t.direction === "short" ? T("Sell") : T("Buy")}</td>

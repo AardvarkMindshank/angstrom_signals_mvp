@@ -9,6 +9,7 @@ import { marketState } from "./Trades.jsx";
 import { names as platformNames } from "./Connections.jsx";
 import { Face, MOODS } from "../journal/parts.jsx";
 import { PURPOSE, PurposeIcon, PlanSheet } from "../journal/Purpose.jsx";
+import { useFold } from "../../components/Fold.jsx";
 
 // 📒 Trade log › Trades (29 Nov 2026, approved mock-up D): every trade with its purpose, how long it was held against
 // its plan, the market when it was opened, its result and the mood that day. Open trades first, then the closed ones
@@ -28,6 +29,7 @@ export function stateOf(r) {
 export const tripRef = (t) => (t.live ? "p" : "t") + t.id;
 
 export default function TradesD({ scope, whose, since, hideRewards, zone, conns }) {
+  const slide = useFold();
   const [open, setOpen] = useState(null);
   const [closed, setClosed] = useState([]);
   const [more, setMore] = useState(false);
@@ -85,7 +87,7 @@ export default function TradesD({ scope, whose, since, hideRewards, zone, conns 
           ))}
           <label className="tdsearch"><Icon n="search" size={16} /><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={T("Filter trades")} aria-label={T("Filter trades")} /></label>
         </div>
-        <div className="tdtable">
+        <div className="tdtable pin1" onScroll={slide}>
           <div className="tdinner">
             <div className="tdrow tdhead"><span>{T("Trade")}</span><span>{T("Purpose")}</span><span>{T("Held against plan")}</span><span>{T("Market at entry")}</span><span className="r">{T("Result")}</span><span title={T("Your mood that day")}>{T("Mood")}</span></div>
             {shown.map((r) => {

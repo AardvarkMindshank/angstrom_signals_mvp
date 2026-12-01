@@ -1895,3 +1895,18 @@ a.jround { text-decoration: none; } .jround.off { opacity: .4; }
 .bulletin h2 { margin: 8px 0 6px; font-size: 20px; }
 .bulletin p { margin: 6px 0; }
 .bulletin .linkish { background: none; border: 0; padding: 0; color: var(--gold); cursor: pointer; font: inherit; font-weight: 600; }
+
+/* 📌 Any sideways-scrolling table keeps its first column parked on the left, the rest sliding behind it (1 Dec 2026,
+   as table.foldt does for assets). Add class "pin1" to the table (or to a .tdtable of grid rows); its scroll box sets
+   "folded" while scrolled (components/Fold.jsx useFold), which shows the edge shadow. Admin → Members also folds:
+   class "fold1" narrows the first column to the face as it scrolls, as the asset column does. */
+table.pin1 > thead > tr > :first-child, table.pin1 > tbody > tr > :first-child { position: sticky; left: 0; z-index: 2; background: var(--ang-page); }
+table.pin1 > thead > tr > :first-child { z-index: 3; }
+table.t.adm.pin1 > thead > tr > :first-child { background: var(--ang-bg, var(--ang-surface)); }
+.folded table.pin1 > tbody > tr > :first-child, .folded table.pin1 > thead > tr > :first-child { box-shadow: 8px 0 10px -8px rgba(6, 26, 50, .22); }
+.tdtable.pin1 .tdrow > :first-child { position: sticky; left: 0; z-index: 2; background: var(--ang-surface); }
+.tdtable.pin1.folded .tdrow > :first-child { box-shadow: 8px 0 10px -8px rgba(6, 26, 50, .22); }
+table.pin1.fold1 > tbody > tr > :first-child, table.pin1.fold1 > thead > tr > :first-child {
+  --w: calc(230px - (230px - 64px) * var(--fold, 0)); width: var(--w); min-width: var(--w); max-width: var(--w); overflow: hidden; box-sizing: border-box; }
+table.pin1.fold1 .fname { opacity: clamp(0, calc(1 - 2 * var(--fold, 0)), 1); white-space: nowrap; }
+table.pin1.fold1 > thead > tr > :first-child button { opacity: clamp(0, calc(1 - 2 * var(--fold, 0)), 1); }
