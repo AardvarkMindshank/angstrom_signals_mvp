@@ -1,0 +1,105 @@
+{
+ "about": "Fun mode, round 2 of the crew opening the market (1 Dec 2026): Angus chose the bright wide Seedream picture; fix_nb keeps it and swaps in the true crew one by one by position, fresh_sd makes it again with each character described.",
+ "jobs": [
+  {
+   "id": "fix_nb_1",
+   "provider": "wavespeed",
+   "model": "google/nano-banana/edit",
+   "input": {
+    "images": [
+     "reports:avatar_lab/2026-12-01_1424_r46666185398/avatar_lab/bell_sd_1_1.jpeg",
+     "reports:avatar_lab/unlocked/unlocked/face_3d_1.png",
+     "reports:avatar_lab/unlocked/unlocked/crew_mate_a_2.png",
+     "reports:avatar_lab/unlocked/unlocked/crew_mate_b_1.png",
+     "reports:avatar_lab/unlocked/unlocked/crew_deck_a_2.png",
+     "repo:video/avatar_lab/picks/cookF.png",
+     "reports:avatar_lab/unlocked/unlocked/guest_cat_1.png",
+     "repo:video/avatar_lab/picks/ratB.png",
+     "repo:video/avatar_lab/picks/admiral4.png"
+    ],
+    "prompt": "Picture 1 is the finished scene: keep it exactly as it is (same wide framing, the same marble balcony, the big brass bell, the MarketNavi.ai sign, the screens, the confetti, the lighting and the 3D animated film style). Only change the people so they are exactly the ship's crew from pictures 2 to 9, each looking exactly like their own picture (same face, hair, skin tone, build and clothes):\n- Far left: the First Mate (a woman with long wavy brown hair, red lipstick, fitted dark navy jacket with gold epaulettes), picture 3, clapping.\n- Second from left: the Deckhand (a young man with swept-up blond hair, plain navy T-shirt with a small round white emblem), picture 5, punching the air.\n- Third from left: the Navigator (a woman with a short black bob, red lipstick, crisp white naval uniform with gold buttons and a black belt), picture 4, clapping.\n- Centre: the Cook (a big burly man with a curled moustache, tall white chef's hat, stained white apron, tattooed arms), picture 6, waving his chef's hat, with the Ship's Rat (a brown rat with big ears and a red-and-white neckerchief), picture 8, sitting on his shoulder throwing confetti.\n- In front of the cook, on the balcony rail: the Ship's Cat (a black-and-white tuxedo cat with big yellow-green eyes in a navy knitted jumper with a gold anchor), picture 7.\n- Centre right: the Captain (a cheerful man with a short dark beard, white peaked captain's cap with a gold badge, dark navy double-breasted jacket, white shirt, dark tie), picture 2, grinning and reaching down to pull the bell's rope.\n- Far right: the Admiral (a tall Black man with a full black beard, white admiral's cap, navy dress uniform with gold epaulettes, medals and a red sash), picture 9, applauding proudly.\nRemove the extra young man in a uniform between the captain and the admiral. Exactly these seven figures, the cat and the rat; no one else on the balcony. Everyone's face clear, bright and well lit.",
+    "output_format": "png"
+   }
+  },
+  {
+   "id": "fix_nb_2",
+   "provider": "wavespeed",
+   "model": "google/nano-banana/edit",
+   "input": {
+    "images": [
+     "reports:avatar_lab/2026-12-01_1424_r46666185398/avatar_lab/bell_sd_1_1.jpeg",
+     "reports:avatar_lab/unlocked/unlocked/face_3d_1.png",
+     "reports:avatar_lab/unlocked/unlocked/crew_mate_a_2.png",
+     "reports:avatar_lab/unlocked/unlocked/crew_mate_b_1.png",
+     "reports:avatar_lab/unlocked/unlocked/crew_deck_a_2.png",
+     "repo:video/avatar_lab/picks/cookF.png",
+     "reports:avatar_lab/unlocked/unlocked/guest_cat_1.png",
+     "repo:video/avatar_lab/picks/ratB.png",
+     "repo:video/avatar_lab/picks/admiral4.png"
+    ],
+    "prompt": "Picture 1 is the finished scene: keep it exactly as it is (same wide framing, the same marble balcony, the big brass bell, the MarketNavi.ai sign, the screens, the confetti, the lighting and the 3D animated film style). Only change the people so they are exactly the ship's crew from pictures 2 to 9, each looking exactly like their own picture (same face, hair, skin tone, build and clothes):\n- Far left: the First Mate (a woman with long wavy brown hair, red lipstick, fitted dark navy jacket with gold epaulettes), picture 3, clapping.\n- Second from left: the Deckhand (a young man with swept-up blond hair, plain navy T-shirt with a small round white emblem), picture 5, punching the air.\n- Third from left: the Navigator (a woman with a short black bob, red lipstick, crisp white naval uniform with gold buttons and a black belt), picture 4, clapping.\n- Centre: the Cook (a big burly man with a curled moustache, tall white chef's hat, stained white apron, tattooed arms), picture 6, waving his chef's hat, with the Ship's Rat (a brown rat with big ears and a red-and-white neckerchief), picture 8, sitting on his shoulder throwing confetti.\n- In front of the cook, on the balcony rail: the Ship's Cat (a black-and-white tuxedo cat with big yellow-green eyes in a navy knitted jumper with a gold anchor), picture 7.\n- Centre right: the Captain (a cheerful man with a short dark beard, white peaked captain's cap with a gold badge, dark navy double-breasted jacket, white shirt, dark tie), picture 2, grinning and reaching down to pull the bell's rope.\n- Far right: the Admiral (a tall Black man with a full black beard, white admiral's cap, navy dress uniform with gold epaulettes, medals and a red sash), picture 9, applauding proudly.\nRemove the extra young man in a uniform between the captain and the admiral. Exactly these seven figures, the cat and the rat; no one else on the balcony. Everyone's face clear, bright and well lit.",
+    "output_format": "png"
+   }
+  },
+  {
+   "id": "fix_nb_3",
+   "provider": "wavespeed",
+   "model": "google/nano-banana/edit",
+   "input": {
+    "images": [
+     "reports:avatar_lab/2026-12-01_1424_r46666185398/avatar_lab/bell_sd_1_1.jpeg",
+     "reports:avatar_lab/unlocked/unlocked/face_3d_1.png",
+     "reports:avatar_lab/unlocked/unlocked/crew_mate_a_2.png",
+     "reports:avatar_lab/unlocked/unlocked/crew_mate_b_1.png",
+     "reports:avatar_lab/unlocked/unlocked/crew_deck_a_2.png",
+     "repo:video/avatar_lab/picks/cookF.png",
+     "reports:avatar_lab/unlocked/unlocked/guest_cat_1.png",
+     "repo:video/avatar_lab/picks/ratB.png",
+     "repo:video/avatar_lab/picks/admiral4.png"
+    ],
+    "prompt": "Picture 1 is the finished scene: keep it exactly as it is (same wide framing, the same marble balcony, the big brass bell, the MarketNavi.ai sign, the screens, the confetti, the lighting and the 3D animated film style). Only change the people so they are exactly the ship's crew from pictures 2 to 9, each looking exactly like their own picture (same face, hair, skin tone, build and clothes):\n- Far left: the First Mate (a woman with long wavy brown hair, red lipstick, fitted dark navy jacket with gold epaulettes), picture 3, clapping.\n- Second from left: the Deckhand (a young man with swept-up blond hair, plain navy T-shirt with a small round white emblem), picture 5, punching the air.\n- Third from left: the Navigator (a woman with a short black bob, red lipstick, crisp white naval uniform with gold buttons and a black belt), picture 4, clapping.\n- Centre: the Cook (a big burly man with a curled moustache, tall white chef's hat, stained white apron, tattooed arms), picture 6, waving his chef's hat, with the Ship's Rat (a brown rat with big ears and a red-and-white neckerchief), picture 8, sitting on his shoulder throwing confetti.\n- In front of the cook, on the balcony rail: the Ship's Cat (a black-and-white tuxedo cat with big yellow-green eyes in a navy knitted jumper with a gold anchor), picture 7.\n- Centre right: the Captain (a cheerful man with a short dark beard, white peaked captain's cap with a gold badge, dark navy double-breasted jacket, white shirt, dark tie), picture 2, grinning and reaching down to pull the bell's rope.\n- Far right: the Admiral (a tall Black man with a full black beard, white admiral's cap, navy dress uniform with gold epaulettes, medals and a red sash), picture 9, applauding proudly.\nRemove the extra young man in a uniform between the captain and the admiral. Exactly these seven figures, the cat and the rat; no one else on the balcony. Everyone's face clear, bright and well lit.",
+    "output_format": "png"
+   }
+  },
+  {
+   "id": "fresh_sd_1",
+   "provider": "wavespeed",
+   "model": "bytedance/seedream-v4/edit",
+   "input": {
+    "images": [
+     "reports:avatar_lab/unlocked/unlocked/face_3d_1.png",
+     "reports:avatar_lab/unlocked/unlocked/crew_mate_a_2.png",
+     "reports:avatar_lab/unlocked/unlocked/crew_mate_b_1.png",
+     "reports:avatar_lab/unlocked/unlocked/crew_deck_a_2.png",
+     "repo:video/avatar_lab/picks/cookF.png",
+     "reports:avatar_lab/unlocked/unlocked/guest_cat_1.png",
+     "repo:video/avatar_lab/picks/ratB.png",
+     "repo:video/avatar_lab/picks/admiral4.png",
+     "repo:assets/brand/horizontal-dark@2x.png"
+    ],
+    "prompt": "A bright, joyful celebration in one wide 16:9 picture, in exactly the polished 3D animated film style of the reference pictures. The ship's crew stand together on a white marble balcony overlooking a busy trading floor, opening the market for the day. Behind them, filling the back wall, a massive glowing sign shows the MarketNavi.ai logo exactly as in picture 9 (gold sail-and-waves mark and the words MarketNavi.ai), on a deep navy backdrop, with screens of rising green charts either side. Gold confetti and streamers fill the air. In front of the balcony hangs a big polished brass ship's bell.\nFrom left to right, each looking exactly like their own picture:\n- the First Mate (a woman with long wavy brown hair, red lipstick, fitted dark navy jacket with gold epaulettes) (picture 2), clapping;\n- the Deckhand (a young man with swept-up blond hair, plain navy T-shirt with a small round white emblem) (picture 4), punching the air;\n- the Navigator (a woman with a short black bob, red lipstick, crisp white naval uniform with gold buttons and a black belt) (picture 3), clapping;\n- the Cook (a big burly man with a curled moustache, tall white chef's hat, stained white apron, tattooed arms) (picture 5), waving his chef's hat, with the Ship's Rat (a brown rat with big ears and a red-and-white neckerchief) (picture 7) on his shoulder throwing confetti, and the Ship's Cat (a black-and-white tuxedo cat with big yellow-green eyes in a navy knitted jumper with a gold anchor) (picture 6) sitting on the rail in front of him;\n- the Captain (a cheerful man with a short dark beard, white peaked captain's cap with a gold badge, dark navy double-breasted jacket, white shirt, dark tie) (picture 1), grinning and pulling the bell's rope;\n- the Admiral (a tall Black man with a full black beard, white admiral's cap, navy dress uniform with gold epaulettes, medals and a red sash) (picture 8), applauding proudly.\nExactly these six people, the cat and the rat, and no one else on the balcony. Everyone's face clear, bright and well lit. Apart from the one MarketNavi.ai sign, no other text, words, logos or brand names anywhere.",
+    "size": "2560*1440"
+   }
+  },
+  {
+   "id": "fresh_sd_2",
+   "provider": "wavespeed",
+   "model": "bytedance/seedream-v4/edit",
+   "input": {
+    "images": [
+     "reports:avatar_lab/unlocked/unlocked/face_3d_1.png",
+     "reports:avatar_lab/unlocked/unlocked/crew_mate_a_2.png",
+     "reports:avatar_lab/unlocked/unlocked/crew_mate_b_1.png",
+     "reports:avatar_lab/unlocked/unlocked/crew_deck_a_2.png",
+     "repo:video/avatar_lab/picks/cookF.png",
+     "reports:avatar_lab/unlocked/unlocked/guest_cat_1.png",
+     "repo:video/avatar_lab/picks/ratB.png",
+     "repo:video/avatar_lab/picks/admiral4.png",
+     "repo:assets/brand/horizontal-dark@2x.png"
+    ],
+    "prompt": "A bright, joyful celebration in one wide 16:9 picture, in exactly the polished 3D animated film style of the reference pictures. The ship's crew stand together on a white marble balcony overlooking a busy trading floor, opening the market for the day. Behind them, filling the back wall, a massive glowing sign shows the MarketNavi.ai logo exactly as in picture 9 (gold sail-and-waves mark and the words MarketNavi.ai), on a deep navy backdrop, with screens of rising green charts either side. Gold confetti and streamers fill the air. In front of the balcony hangs a big polished brass ship's bell.\nFrom left to right, each looking exactly like their own picture:\n- the First Mate (a woman with long wavy brown hair, red lipstick, fitted dark navy jacket with gold epaulettes) (picture 2), clapping;\n- the Deckhand (a young man with swept-up blond hair, plain navy T-shirt with a small round white emblem) (picture 4), punching the air;\n- the Navigator (a woman with a short black bob, red lipstick, crisp white naval uniform with gold buttons and a black belt) (picture 3), clapping;\n- the Cook (a big burly man with a curled moustache, tall white chef's hat, stained white apron, tattooed arms) (picture 5), waving his chef's hat, with the Ship's Rat (a brown rat with big ears and a red-and-white neckerchief) (picture 7) on his shoulder throwing confetti, and the Ship's Cat (a black-and-white tuxedo cat with big yellow-green eyes in a navy knitted jumper with a gold anchor) (picture 6) sitting on the rail in front of him;\n- the Captain (a cheerful man with a short dark beard, white peaked captain's cap with a gold badge, dark navy double-breasted jacket, white shirt, dark tie) (picture 1), grinning and pulling the bell's rope;\n- the Admiral (a tall Black man with a full black beard, white admiral's cap, navy dress uniform with gold epaulettes, medals and a red sash) (picture 8), applauding proudly.\nExactly these six people, the cat and the rat, and no one else on the balcony. Everyone's face clear, bright and well lit. Apart from the one MarketNavi.ai sign, no other text, words, logos or brand names anywhere.",
+    "size": "2560*1440"
+   }
+  }
+ ]
+}
