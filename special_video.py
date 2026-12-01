@@ -68,7 +68,7 @@ CREW = {
 # galley the Deckhand always tells it; the Cook only grumbles from the stove.
 PAIRS = {"bridge": ("cap", "cat"), "chartroom": ("cap", "nav"), "galley": ("deck", "cook")}
 NARRATORS = {"bridge": ("cap", "cat"), "chartroom": ("cap", "nav"), "galley": ("deck",)}
-READY = {"bridge"}               # pairs in the random draw (1 Dec 2026: the chart room and galley clips are being redone)
+READY = {"bridge", "chartroom", "galley"}      # pairs in the random draw
 
 
 def pick_pair(library: Path, seed: str, forced: str | None = None, narrator: str | None = None) -> tuple[str, str]:
