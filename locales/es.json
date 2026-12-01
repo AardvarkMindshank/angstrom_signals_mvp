@@ -3834,5 +3834,6 @@
   "week of {day}": "semana del {day}",
   "Every trading day with a course answered is one dot": "Cada día de trading con un rumbo respondido es un punto",
   "{n} of {of} ran past their time": "{n} de {of} superaron su tiempo",
-  "The last 8 weeks, one column each, the newest in gold: one dot per trading day or trade, so every one counts and the mix of colours tells the story.": "Las últimas 8 semanas, una columna cada una, la más reciente en dorado: un punto por día de trading u operación, así cada uno cuenta y la mezcla de colores cuenta la historia."
+  "The last 8 weeks, one column each, the newest in gold: one dot per trading day or trade, so every one counts and the mix of colours tells the story.": "Las últimas 8 semanas, una columna cada una, la más reciente en dorado: un punto por día de trading u operación, así cada uno cuenta y la mezcla de colores cuenta la historia.",
+  "Jump to today": "Ir a hoy"
 }

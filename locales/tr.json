@@ -3834,5 +3834,6 @@
   "week of {day}": "{day} haftası",
   "Every trading day with a course answered is one dot": "Rotası yanıtlanan her işlem günü bir noktadır",
   "{n} of {of} ran past their time": "{of} işlemden {n} tanesi süresini aştı",
-  "The last 8 weeks, one column each, the newest in gold: one dot per trading day or trade, so every one counts and the mix of colours tells the story.": "Son 8 hafta, her biri bir sütun, en yenisi altın renginde: her işlem günü ya da işlem için bir nokta; böylece her biri sayılır ve renklerin karışımı hikâyeyi anlatır."
+  "The last 8 weeks, one column each, the newest in gold: one dot per trading day or trade, so every one counts and the mix of colours tells the story.": "Son 8 hafta, her biri bir sütun, en yenisi altın renginde: her işlem günü ya da işlem için bir nokta; böylece her biri sayılır ve renklerin karışımı hikâyeyi anlatır.",
+  "Jump to today": "Bugüne git"
 }

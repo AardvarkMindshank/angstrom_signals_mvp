@@ -3834,5 +3834,6 @@
   "week of {day}": "{day}の週",
   "Every trading day with a course answered is one dot": "航路に答えたトレード日ごとに点1つ",
   "{n} of {of} ran past their time": "{of} 件中 {n} 件が期限を過ぎました",
-  "The last 8 weeks, one column each, the newest in gold: one dot per trading day or trade, so every one counts and the mix of colours tells the story.": "直近8週間、1週1列、最新は金色：トレード日やトレードごとに点1つ。すべてが数に入り、色の混ざり方が様子を語ります。"
+  "The last 8 weeks, one column each, the newest in gold: one dot per trading day or trade, so every one counts and the mix of colours tells the story.": "直近8週間、1週1列、最新は金色：トレード日やトレードごとに点1つ。すべてが数に入り、色の混ざり方が様子を語ります。",
+  "Jump to today": "今日へ移動"
 }

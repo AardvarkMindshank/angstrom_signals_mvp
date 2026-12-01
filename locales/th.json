@@ -3834,5 +3834,6 @@
   "week of {day}": "สัปดาห์ของ {day}",
   "Every trading day with a course answered is one dot": "แต่ละวันเทรดที่ตอบเรื่องเส้นทางแล้วคือหนึ่งจุด",
   "{n} of {of} ran past their time": "{n} จาก {of} เกินเวลาที่กำหนด",
-  "The last 8 weeks, one column each, the newest in gold: one dot per trading day or trade, so every one counts and the mix of colours tells the story.": "8 สัปดาห์ล่าสุด สัปดาห์ละคอลัมน์ ล่าสุดเป็นสีทอง: หนึ่งจุดต่อวันเทรดหรือเทรด ทุกอันจึงถูกนับ และส่วนผสมของสีบอกเรื่องราว"
+  "The last 8 weeks, one column each, the newest in gold: one dot per trading day or trade, so every one counts and the mix of colours tells the story.": "8 สัปดาห์ล่าสุด สัปดาห์ละคอลัมน์ ล่าสุดเป็นสีทอง: หนึ่งจุดต่อวันเทรดหรือเทรด ทุกอันจึงถูกนับ และส่วนผสมของสีบอกเรื่องราว",
+  "Jump to today": "ไปที่วันนี้"
 }

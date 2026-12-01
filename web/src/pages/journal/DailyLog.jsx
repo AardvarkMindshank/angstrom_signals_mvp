@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Icon from "../../components/Icon.jsx";
 import Mic from "../../components/Mic.jsx";
 import { T, lang } from "../../lib/i18n.js";
@@ -26,6 +26,7 @@ import { useSwitch } from "../../components/Switch.jsx";
 // One visit a day (1 Dec 2026): today's page starts with the check-in on the last trading day, if it's still to do,
 // then today's course. The Journal counts trading days only (lib/days.js); a day can be marked traded or not.
 const loc = () => ({ "zh-CN": "zh-CN", "pt-BR": "pt-BR", th: "th-TH-u-ca-gregory" }[lang] || lang || "en");
+const monthLabel = (d) => new Intl.DateTimeFormat(loc(), { month: "short", timeZone: "UTC" }).format(new Date(d + "T12:00:00Z"));
 const dayLabel = (d) => new Intl.DateTimeFormat(loc(), { weekday: "short", day: "numeric", timeZone: "UTC" }).format(new Date(d + "T12:00:00Z"));
 const shortDay = (d) => new Intl.DateTimeFormat(loc(), { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(d + "T12:00:00Z"));
 const longDay = (d) => new Intl.DateTimeFormat(loc(), { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(d + "T12:00:00Z"));
@@ -113,6 +114,13 @@ export default function DailyLog({ account, day: asked }) {
     return () => { live = false; };
   }, [day, cards.length]);
 
+  // the chosen day kept in sight when the strip scrolls sideways (phones)
+  const strip = useRef(null);
+  useEffect(() => {
+    const el = strip.current && strip.current.querySelector(".jwday.on");
+    if (el && el.scrollIntoView) el.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [shownDay, days === null]);
+
   if (days === null) return <div className="empty">{T("Loading…")}</div>;
   const label = platformNames(conns);
   const isFuture = (d) => d > today;
@@ -124,7 +132,12 @@ export default function DailyLog({ account, day: asked }) {
   return (
     <>
       <div className="jtoprow">
-      <div className="jweek" role="group" aria-label={T("Week")}>
+      <div className="jweekcol">
+      <div className="jweekbar">
+        <button type="button" className="jtodaypill" disabled={shownDay === today} onClick={() => go(today)}
+          title={T("Jump to today")} aria-label={T("Jump to today")}>{T("Today")}<Icon n="arrow-right" size={14} tone={false} /></button>
+      </div>
+      <div className="jweek" ref={strip} role="group" aria-label={T("Week")}>
         <button type="button" className="jwarrow" onClick={() => go(shiftDay(day, -7))} aria-label={T("The week before")} title={T("The week before")}><Icon n="chevron-left" size={16} /></button>
         {week.map((d) => {
           const r = days[d], st = dayState(r), n = (trades[d] ? new Set([...trades[d].opened, ...trades[d].closed].map((t) => (t.live ? "p" : "t") + t.id)).size : 0);
@@ -134,13 +147,14 @@ export default function DailyLog({ account, day: asked }) {
             <button key={d} type="button" disabled={isFuture(d)} onClick={() => go(d)} aria-current={d === shownDay ? "date" : undefined}
               className={`jwday s-${st || "none"}${d === shownDay ? " on" : ""}${!isFuture(d) && !td ? " off" : ""}${todo ? " due" : ""}`}
               aria-label={[longDay(d), tip].filter(Boolean).join(", ")} title={[longDay(d), tip].filter(Boolean).join(" · ")}>
-              <span className="jwlabel">{dayLabel(d)}</span>
+              <span className="jwlabel">{dayLabel(d)}<span className="jwmonth">{monthLabel(d)}</span></span>
               <span className={r && r.mood ? "jwface" : "jwface none"}><Face mood={r && r.mood ? r.mood : 3} size={30} stroke={1.8} label={r && r.mood ? MOODS()[r.mood - 1] : undefined} /></span>
               <span className="jwdots">{Array.from({ length: Math.min(n, 6) }, (_, i) => <i key={i} />)}</span>
             </button>
           );
         })}
         <button type="button" className="jwarrow" disabled={sunday >= today} onClick={() => go(shiftDay(day, 7) > today ? today : shiftDay(day, 7))} aria-label={T("The week after")} title={T("The week after")}><Icon n="chevron-right" size={16} /></button>
+      </div>
       </div>
         <WeekRing week={week} days={days} today={today} traded={traded} run={streak(days, traded, today, since)} />
       </div>

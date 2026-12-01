@@ -3834,5 +3834,6 @@
   "week of {day}": "{day} 那一周",
   "Every trading day with a course answered is one dot": "每个已回答航向的交易日是一个点",
   "{n} of {of} ran past their time": "{of} 笔中 {n} 笔超过了时限",
-  "The last 8 weeks, one column each, the newest in gold: one dot per trading day or trade, so every one counts and the mix of colours tells the story.": "最近 8 周，每周一列，最新一周为金色：每个交易日或每笔交易一个点，每一个都算数，颜色的组合讲述其中的故事。"
+  "The last 8 weeks, one column each, the newest in gold: one dot per trading day or trade, so every one counts and the mix of colours tells the story.": "最近 8 周，每周一列，最新一周为金色：每个交易日或每笔交易一个点，每一个都算数，颜色的组合讲述其中的故事。",
+  "Jump to today": "跳到今天"
 }

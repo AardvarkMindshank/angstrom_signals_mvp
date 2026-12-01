@@ -1938,3 +1938,14 @@ table.t.adm td:has(> .admacts) { vertical-align: middle; text-align: left; }
 .jcell.due { border: 2px dashed var(--gold); }
 .jkey i.s-off { background: transparent; border: 1px dashed var(--ang-border); opacity: .6; }
 .jkey i.s-due { background: transparent; border: 2px dashed var(--gold); }
+
+/* 📔 Daily log week strip (1 Dec 2026): the month under each date, and a "Today →" pill above to jump back */
+.jweekcol { flex: 1 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.jweekcol .jweek { flex: 1 1 auto; }
+.jweekbar { display: flex; justify-content: flex-end; }
+.jtodaypill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--acc); background: transparent;
+  color: var(--acc); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.jtodaypill:hover:not(:disabled) { background: var(--acc); color: #fff; }
+.jtodaypill:disabled { border-color: var(--ang-border); color: var(--ang-muted); cursor: default; }
+.jwlabel { display: flex; flex-direction: column; align-items: center; line-height: 1.25; }
+.jwmonth { font-size: 11px; font-weight: 500; color: var(--ang-muted); }

@@ -3834,5 +3834,6 @@
   "week of {day}": "{day} 주",
   "Every trading day with a course answered is one dot": "항로에 답한 거래일마다 점 하나",
   "{n} of {of} ran past their time": "{of}건 중 {n}건이 시간을 넘김",
-  "The last 8 weeks, one column each, the newest in gold: one dot per trading day or trade, so every one counts and the mix of colours tells the story.": "최근 8주, 주마다 한 열, 최신 주는 금색: 거래일이나 거래마다 점 하나라 하나하나가 모두 세어지고, 색의 조합이 이야기를 들려줍니다."
+  "The last 8 weeks, one column each, the newest in gold: one dot per trading day or trade, so every one counts and the mix of colours tells the story.": "최근 8주, 주마다 한 열, 최신 주는 금색: 거래일이나 거래마다 점 하나라 하나하나가 모두 세어지고, 색의 조합이 이야기를 들려줍니다.",
+  "Jump to today": "오늘로 이동"
 }
