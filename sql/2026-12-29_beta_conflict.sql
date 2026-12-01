@@ -1,11 +1,13 @@
--- 🧪 Beta requests: the competing-products question (1 Dec 2026). Safe to run more than once.
+-- 🧪 Beta requests: the competing-products question and how they heard of us (1 Dec 2026). Safe to run more than once.
 --
 -- The website form now asks whether the applicant works for, advises or owns part of a company making trading signals,
 -- market analytics, charting, sentiment or trade-journaling products. "Yes" doesn't rule anyone out: it is flagged in
 -- Admin → Beta requests for the admin to decide.
 
 alter table public.beta_requests add column if not exists conflict text check (char_length(conflict) <= 200);
-grant insert (conflict) on public.beta_requests to anon;
+-- And how they heard about MarketNavi (optional on the form), to see which channels bring testers.
+alter table public.beta_requests add column if not exists heard text check (char_length(heard) <= 60);
+grant insert (conflict, heard) on public.beta_requests to anon;
 
 create or replace function public.admin_beta_requests()
 returns jsonb
@@ -34,6 +36,7 @@ begin
                     'tools', r.tools,
                     'why', r.why,
                     'conflict', r.conflict,
+                    'heard', r.heard,
                     'status', r.status,
                     'has_account', u.id is not null,
                     'account_admin', coalesce(p.role = 'admin', false),

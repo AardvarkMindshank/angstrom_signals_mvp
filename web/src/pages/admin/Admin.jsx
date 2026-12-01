@@ -372,7 +372,7 @@ function Beta({ when, nda }) {
     setPicks({}); setBusy(false); setNote([bad ? "bad" : "ok", notes.join(" ")]); load();
   };
   const find = q.trim().toLowerCase();
-  const shown = list.filter((r) => (decided || r.status === "pending") && (!find || ["name", "email", "phone", "markets", "years_trading", "activity", "tools", "why", "country", "conflict"].map((k) => r[k] || "").join(" ").toLowerCase().includes(find)));
+  const shown = list.filter((r) => (decided || r.status === "pending") && (!find || ["name", "email", "phone", "markets", "years_trading", "activity", "tools", "why", "country", "conflict", "heard"].map((k) => r[k] || "").join(" ").toLowerCase().includes(find)));
   const pending = list.filter((r) => r.status === "pending").length;
   const choose = (r, d) => setPicks((p) => { const n = { ...p }; if (n[r.id] === d || r.status === d) delete n[r.id]; else n[r.id] = d; return n; });
   const count = Object.keys(picks).length;
@@ -414,6 +414,7 @@ function Beta({ when, nda }) {
           ["years", "Years", (r) => r.years_trading || ""],
           ["active", "Active", (r) => r.activity || ""],
           ["tools", "Tools", (r) => r.tools || "", (r) => <div className="admtext">{r.tools || "—"}</div>],
+          ["heard", "Heard via", (r) => r.heard || "", (r) => r.heard || <span className="m">—</span>],
           ["why", "Why", (r) => r.why || "", (r) => <div className="admtext wide">{r.why || "—"}</div>],
           // ⚠️ The form's competing-products answer (1 Dec 2026): "Yes" is flagged here for you to decide; it doesn't rule anyone out.
           ["conflict", "Competing work", (r) => r.conflict || "", (r) => !r.conflict ? <span className="m" title="Applied before the form asked">—</span>

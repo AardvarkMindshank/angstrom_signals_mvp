@@ -27,7 +27,35 @@ def sub(text: str, old: str, new: str) -> str:
     return text.replace(old, new, 1)
 
 
+MARK2 = "/* heard-about-us 2026-12-01 */"
+HEARD = ["A friend or someone I know", "A MarketNavi tester invited me", "YouTube or TikTok", "X (Twitter)",
+         "Facebook or Instagram", "Telegram or Discord", "Reddit", "LinkedIn", "A search engine",
+         "A beta or startup directory", "Other"]
+
+
 def patch(text: str) -> str:
+    return patch_heard(patch_conflict(text))
+
+
+def patch_heard(text: str) -> str:
+    """1 Dec 2026: "How did you hear about MarketNavi?" (optional): saved to beta_requests.heard and put in the email."""
+    if MARK2 in text:
+        return text
+    allowed = ", ".join("'" + h.replace("'", "\\'") + "'" for h in HEARD)
+    text = sub(text, "$conflict_true = ($_POST['conflict_true'] ?? '') !== '';",
+               "$conflict_true = ($_POST['conflict_true'] ?? '') !== '';\n"
+               f"{MARK2}\n"
+               "$heard = clean_line((string) ($_POST['heard'] ?? ''), 60);\n"
+               f"if (!in_array($heard, [{allowed}], true)) {{\n    $heard = '';\n}}")
+    text = sub(text, "        'conflict' => $conflict_saved,\n",
+               "        'conflict' => $conflict_saved,\n        'heard' => $heard,\n")
+    text = sub(text, "        unset($retry['conflict']);\n", "        unset($retry['conflict'], $retry['heard']);\n")
+    text = sub(text, "      . 'Competing products: '",
+               "      . 'Heard about us: ' . ($heard !== '' ? $heard : '(not said)') . \"\\n\"\n      . 'Competing products: '")
+    return text
+
+
+def patch_conflict(text: str) -> str:
     if MARK in text:
         return text
     text = sub(text, "$consent     = ($_POST['consent'] ?? '') !== '';",
