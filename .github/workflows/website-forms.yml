@@ -1,7 +1,8 @@
 name: Website form handlers
 # The beta and contact form handlers live only on the server (their settings file, beta-config.php, holds keys and is
 # never read here). "show" prints the handlers with anything key-like blanked out, so a change can be planned;
-# "patch" applies .github/scripts/patch_forms.py to them and uploads the result (keeping a backup copy on the server).
+# "patch" applies .github/scripts/patch_forms.py to them and uploads the result; the copies from before are kept
+# with the run for a week (not on the server, where a copy would be a second working form).
 on:
   workflow_dispatch:
     inputs:
@@ -38,10 +39,6 @@ jobs:
           elif [ "$MODE" = "patch" ]; then
             mkdir -p backup && cp forms/*.php backup/
             python3 .github/scripts/patch_forms.py forms
-            stamp=$(date -u +%Y%m%d%H%M)
-            for f in backup/*.php; do
-              ftp --user "$USER:$PASS" -T "$f" "ftp://$name/$(basename "$f" .php).bak$stamp.txt.php" >/dev/null && echo "backup $(basename "$f")"
-            done
             for f in forms/*.php; do
               php -l "$f" >/dev/null || { echo "Syntax error in $(basename "$f"): nothing uploaded"; exit 1; }
             done
@@ -51,4 +48,13 @@ jobs:
               fi
             done
           fi
+          mkdir -p before && cp backup/*.php before/ 2>/dev/null || true
           rm -rf forms backup
+      - name: Keep the handlers from before (a week)
+        if: inputs.mode == 'patch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: form-handlers-before
+          path: before/
+          retention-days: 7
+          if-no-files-found: ignore
