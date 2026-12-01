@@ -132,8 +132,8 @@ export function VideoPop({ urls, onClose }) {
   );
 }
 
-function ReadIt({ text, load }) {
-  const [open, setOpen] = useState(false);
+function ReadIt({ text, load, start = false }) {
+  const [open, setOpen] = useState(start);
   return (
     <div className={"readit" + (open ? " open" : "")}>
       <button type="button" className="linkish" aria-expanded={open} onClick={() => { if (!open && text == null) load(); setOpen(!open); }}><Icon n="scroll-text" size={16} /> {T("Read it")} <Icon n={open ? "chevron-up" : "chevron-down"} size={14} /></button>
@@ -190,7 +190,7 @@ export function Passage({ account, day: chosen, written }) {
         : !top && !written ? <p className="sub">{chosen ? T("None for this day.") : T("Not made yet today. It is made ready each morning.")}</p> : (
           <>
             {top && <audio key={top[0]} controls preload="none" src={versioned(`${b.token}/${top[0]}.mp3`, top[1].made_at)} />}
-            {written ? <div className="plantext">{written}</div>
+            {written ? <ReadIt text={written} load={() => {}} start={!window.matchMedia("(max-width: 640px)").matches} />
               : <ReadIt text={text} load={() => fresh(`${b.token}/${top[0]}.txt`).then((r) => (r.ok ? r.text() : "")).then(setText).catch(() => setText(""))} />}
           </>
         )}
