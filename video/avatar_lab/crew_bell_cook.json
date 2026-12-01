@@ -1,0 +1,57 @@
+{
+ "about": "Fun mode, the crew picture's cook (1 Dec 2026, Angus): one chef's hat, not two; his own face and hair. A crop of the round-3 picture, pasted back after.",
+ "jobs": [
+  {
+   "id": "cook_nb_1",
+   "provider": "wavespeed",
+   "model": "google/nano-banana/edit",
+   "input": {
+    "images": [
+     "repo:video/avatar_lab/picks/bell_cook_crop.png",
+     "repo:video/avatar_lab/picks/cookF.png"
+    ],
+    "prompt": "Picture 1 is a close crop of a finished scene. Change only the big ship's cook in the middle: take the tall chef's hat OFF his head, so he wears no hat at all on his head (he still holds the other chef's hat up in his raised hand, exactly as now). Show his own head: short, neat dark-brown hair, the same colour as his moustache. Make his face look exactly like the cook in picture 2: the same round face, rosy red cheeks and nose, bushy dark eyebrows and big curled dark moustache, with a big happy grin. Keep everything else in picture 1 exactly the same: the same framing and size, his raised tattooed arm and the hat in his hand, his dark T-shirt and white apron, the rat on his shoulder, the people at the edges, the navy background, the confetti, the lighting and the 3D animated film style.",
+    "output_format": "png"
+   }
+  },
+  {
+   "id": "cook_nb_2",
+   "provider": "wavespeed",
+   "model": "google/nano-banana/edit",
+   "input": {
+    "images": [
+     "repo:video/avatar_lab/picks/bell_cook_crop.png",
+     "repo:video/avatar_lab/picks/cookF.png"
+    ],
+    "prompt": "Picture 1 is a close crop of a finished scene. Change only the big ship's cook in the middle: take the tall chef's hat OFF his head, so he wears no hat at all on his head (he still holds the other chef's hat up in his raised hand, exactly as now). Show his own head: short, neat dark-brown hair, the same colour as his moustache. Make his face look exactly like the cook in picture 2: the same round face, rosy red cheeks and nose, bushy dark eyebrows and big curled dark moustache, with a big happy grin. Keep everything else in picture 1 exactly the same: the same framing and size, his raised tattooed arm and the hat in his hand, his dark T-shirt and white apron, the rat on his shoulder, the people at the edges, the navy background, the confetti, the lighting and the 3D animated film style.",
+    "output_format": "png"
+   }
+  },
+  {
+   "id": "cook_nb_3",
+   "provider": "wavespeed",
+   "model": "google/nano-banana/edit",
+   "input": {
+    "images": [
+     "repo:video/avatar_lab/picks/bell_cook_crop.png",
+     "repo:video/avatar_lab/picks/cookF.png"
+    ],
+    "prompt": "Picture 1 is a close crop of a finished scene. Change only the big ship's cook in the middle: take the tall chef's hat OFF his head, so he wears no hat at all on his head (he still holds the other chef's hat up in his raised hand, exactly as now). Show his own head: short, neat dark-brown hair, the same colour as his moustache. Make his face look exactly like the cook in picture 2: the same round face, rosy red cheeks and nose, bushy dark eyebrows and big curled dark moustache, with a big happy grin. Keep everything else in picture 1 exactly the same: the same framing and size, his raised tattooed arm and the hat in his hand, his dark T-shirt and white apron, the rat on his shoulder, the people at the edges, the navy background, the confetti, the lighting and the 3D animated film style.",
+    "output_format": "png"
+   }
+  },
+  {
+   "id": "cook_sd_1",
+   "provider": "wavespeed",
+   "model": "bytedance/seedream-v4/edit",
+   "input": {
+    "images": [
+     "repo:video/avatar_lab/picks/bell_cook_crop.png",
+     "repo:video/avatar_lab/picks/cookF.png"
+    ],
+    "prompt": "Picture 1 is a close crop of a finished scene. Change only the big ship's cook in the middle: take the tall chef's hat OFF his head, so he wears no hat at all on his head (he still holds the other chef's hat up in his raised hand, exactly as now). Show his own head: short, neat dark-brown hair, the same colour as his moustache. Make his face look exactly like the cook in picture 2: the same round face, rosy red cheeks and nose, bushy dark eyebrows and big curled dark moustache, with a big happy grin. Keep everything else in picture 1 exactly the same: the same framing and size, his raised tattooed arm and the hat in his hand, his dark T-shirt and white apron, the rat on his shoulder, the people at the edges, the navy background, the confetti, the lighting and the 3D animated film style.",
+    "size": "2048*2048"
+   }
+  }
+ ]
+}
