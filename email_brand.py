@@ -134,7 +134,7 @@ def render_email(
 <tr><td style="padding:6px 28px 26px;border-top:1px solid {_RULE};">
 <p style="margin:16px 0 6px;">{note}</p>
 <p style="margin:0;font:400 12px/1.5 {_FONT};color:{_MUTED};">{t("MarketNavi is a research tool, not financial advice. Past data is not a forecast, and you can lose money trading.")}
-<a href="{SITE_URL}" style="color:{_MUTED};">angstromsignals.com</a></p>
+<a href="{SITE_URL}" style="color:{_MUTED};">marketnavi.ai</a></p>
 </td></tr>
 </table>
 </td></tr></table>

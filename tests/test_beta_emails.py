@@ -7,6 +7,7 @@ def test_welcome_and_declined_wording():
     subject, page, plain = beta_emails.welcome_email("Ana <b>Maria</b>", "https://app.example/")
     assert "You are in" in subject and "Hi Ana" in plain and "<b>" not in page
     assert "https://app.example/" in page
+    assert "50% off your first year" in plain and "angstromsignals" not in page     # the founding offer; the new address
     subject, page, plain = beta_emails.declined_email("")
     assert "Hi there" in plain and "not able to offer you one" in plain
 

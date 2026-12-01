@@ -38,7 +38,8 @@ def welcome_email(name: str, app_url: str, nda: bool | None = None, link: str = 
         + extra + [
             "It is free for accepted beta traders. Seats are limited, and we would love your honest "
             "feedback: use the Feedback box in the app. If we introduce paid tiers later, we will "
-            "give at least 30 days' notice.",
+            "give at least 30 days' notice. And as a thank-you: if you stay with us when the beta ends, "
+            "you get 50% off your first year on any paid plan.",
         ],
         button=("Set your password", link) if link else ("Open MarketNavi", app_url),
         tone="up",
