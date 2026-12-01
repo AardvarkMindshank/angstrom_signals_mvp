@@ -37,11 +37,16 @@ MARK3 = "/* recipients 2026-12-01 */"
 
 
 def patch(text: str) -> str:
-    return patch_recipients(patch_heard(patch_conflict(text)))
+    return patch_drew(patch_recipients(patch_heard(patch_conflict(text))))
+
+
+def patch_drew(text: str) -> str:
+    """1 Dec 2026 (Angus): the copy goes to drew@marketnavi.ai, not the old address."""
+    return text.replace("const CC_OTHERS    = 'drew@angstromsignals.com';", "const CC_OTHERS    = 'drew@marketnavi.ai';")
 
 
 def patch_recipients(text: str) -> str:
-    """1 Dec 2026 (Angus): requests go to angus@marketnavi.ai, copied to drew@angstromsignals.com and info@marketnavi.ai."""
+    """1 Dec 2026 (Angus): requests go to angus@marketnavi.ai, copied to Drew and info@marketnavi.ai."""
     if MARK3 in text:
         return text
     text = sub(text, "const TO_ADDRESS   = 'drew@angstromsignals.com';",
