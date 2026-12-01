@@ -1,0 +1,54 @@
+name: Website form handlers
+# The beta and contact form handlers live only on the server (their settings file, beta-config.php, holds keys and is
+# never read here). "show" prints the handlers with anything key-like blanked out, so a change can be planned;
+# "patch" applies website/forms/patch_forms.py to them and uploads the result (keeping a backup copy on the server).
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "show or patch"
+        default: show
+concurrency: website-forms
+jobs:
+  forms:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch, show or patch
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          USER: ${{ secrets.MARKETNAVI_FTP_USERNAME }}
+          PASS: ${{ secrets.MARKETNAVI_FTP_PASSWORD }}
+          MODE: ${{ inputs.mode }}
+        run: |
+          name=$(echo | openssl s_client -starttls ftp -connect "$FTP_SERVER:21" -servername "$FTP_SERVER" 2>/dev/null \
+                 | openssl x509 -noout -ext subjectAltName 2>/dev/null | tr ',' '\n' | grep -o 'DNS:[^ ]*' | sed 's/DNS://' | grep -v '\*' | head -1)
+          ftp() { curl -sS --ssl-reqd --connect-to "$name:21:$FTP_SERVER:21" "$@"; }
+          mkdir -p forms
+          for f in send-beta-request.php beta-lib.php beta-decision.php; do
+            ftp --user "$USER:$PASS" "ftp://$name/$f" -o "forms/$f" 2>/dev/null && [ -s "forms/$f" ] && echo "read $f" || rm -f "forms/$f"
+          done
+          if [ "$MODE" = "show" ]; then
+            for f in forms/*.php; do
+              echo "===== $(basename "$f")"
+              # blank anything that looks like a key, token or password
+              sed -E -e "s/(eyJ[A-Za-z0-9_.-]{10,})/[hidden]/g" -e "s/(re_|sk_|pk_|sb_)[A-Za-z0-9_]{8,}/[hidden]/g" \
+                     -e "s/(['\"])[A-Za-z0-9+\/=_-]{32,}(['\"])/\1[hidden]\2/g" "$f"
+            done
+          elif [ "$MODE" = "patch" ]; then
+            mkdir -p backup && cp forms/*.php backup/
+            python3 website/forms/patch_forms.py forms
+            stamp=$(date -u +%Y%m%d%H%M)
+            for f in backup/*.php; do
+              ftp --user "$USER:$PASS" -T "$f" "ftp://$name/$(basename "$f" .php).bak$stamp.txt.php" >/dev/null && echo "backup $(basename "$f")"
+            done
+            for f in forms/*.php; do
+              php -l "$f" >/dev/null || { echo "Syntax error in $(basename "$f"): nothing uploaded"; exit 1; }
+            done
+            for f in forms/*.php; do
+              if ! cmp -s "$f" "backup/$(basename "$f")"; then
+                ftp --user "$USER:$PASS" -T "$f" "ftp://$name/$(basename "$f")" && echo "uploaded $(basename "$f")"
+              fi
+            done
+          fi
+          rm -rf forms backup
