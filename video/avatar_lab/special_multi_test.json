@@ -1,0 +1,29 @@
+{
+ "about": "Breaking-news specials: the first two bridge clips made with a two-person talking model (MultiTalk), so both characters move together and only the speaker talks (1 Dec 2026). Person 1 = the Captain (left), person 2 = the Cat (right). Real library lines: open4 and open1.",
+ "jobs": [
+  {
+   "id": "multi_open4",
+   "model": "fal-ai/ai-avatar/multi",
+   "input": {
+    "image_url": "reports:avatar_lab/2026-11-30_1123_r46407409947/plain/avatar_lab/pair_bridge_1.png",
+    "first_audio_url": "reports:avatar_lab/2026-11-30_1335_r46428114018/avatar_lab/say_open4_cap.wav",
+    "second_audio_url": "reports:avatar_lab/2026-11-30_1335_r46428114018/avatar_lab/say_open4_cat.wav",
+    "prompt": "On the deck of a sailing ship, the captain on the left speaks first, announcing news, while the tuxedo cat on the right listens with her mouth closed; then the cat on the right replies, deadpan, while the captain listens and glances at her. Both breathe and move naturally, gentle sea behind them.",
+    "resolution": "720p",
+    "num_frames": 129
+   }
+  },
+  {
+   "id": "multi_open1",
+   "model": "fal-ai/ai-avatar/multi",
+   "input": {
+    "image_url": "reports:avatar_lab/2026-11-30_1123_r46407409947/plain/avatar_lab/pair_bridge_1.png",
+    "first_audio_url": "reports:avatar_lab/2026-11-30_1335_r46428114018/avatar_lab/say_open1_cap.wav",
+    "use_only_first_audio": true,
+    "prompt": "On the deck of a sailing ship, the captain on the left speaks warmly to camera while the tuxedo cat on the right stays silent with her mouth closed, listening and turning her head towards him. Both move naturally, gentle sea behind them.",
+    "resolution": "720p",
+    "num_frames": 97
+   }
+  }
+ ]
+}
