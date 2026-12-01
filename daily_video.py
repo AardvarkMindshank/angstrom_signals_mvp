@@ -157,8 +157,16 @@ WEEKEND_SECTIONS = {"tides": 26, "story": 30, "crypto_mood": 28, "crypto": 26, "
 MOOD_KINDS = {"stock_mood": "stock", "crypto_mood": "crypto"}      # section -> the app's Market sentiment card
 
 
-def sections_for(day: datetime) -> dict:
-    return WEEKEND_SECTIONS if day.weekday() >= 5 else SECTIONS
+HORIZON_SHOWN = 3                 # the events "On the horizon" shows, at most
+HORIZON_WORDS = 14                # words for each one (1 Dec 2026: two were shown but one was named, in 5 seconds)
+
+
+def sections_for(day: datetime, events: int = 1) -> dict:
+    """Each section's words. "On the horizon" gets HORIZON_WORDS for every event it shows, so each is named and
+    stays on screen long enough to read."""
+    plan = dict(WEEKEND_SECTIONS if day.weekday() >= 5 else SECTIONS)
+    plan["horizon"] = HORIZON_WORDS * max(1, min(events, HORIZON_SHOWN))
+    return plan
 
 
 def _ordinal(n: int) -> str:
@@ -298,7 +306,8 @@ ASK = {
     "crypto_mood": "\"crypto_mood\": about %d words on crypto_market_sentiment the same way. If its story differs "
                    "from the story of the day and is not a quiet day, open with it",
     "crypto": "\"crypto\": about %d words on Bitcoin, Ether and the other top coins, the day's and the week's moves",
-    "horizon": "\"horizon\": about %d words on the next scheduled events",
+    "horizon": "\"horizon\": about %d words on the next scheduled events: name every one of the first three in the "
+               "facts' events (they are all on screen), in that order, each with its day",
 }
 
 
@@ -335,7 +344,8 @@ def _template(facts: dict, sections: dict = SECTIONS, views: dict | None = None,
     btc = coins[0] if coins else {}
     cr = f"Bitcoin moved {btc.get('change_1d', 0):+.1f} percent {briefing.move_span(btc)}." if btc else "Crypto was mixed."
     ev = facts.get("events") or []
-    hz = f"Next up: {ev[0]['what']}, {ev[0]['when_utc']} UTC." if ev else "A quiet week on the calendar."
+    hz = (" ".join(f"{'Next up' if i == 0 else 'Then'}: {e['what']}, {e['when_utc']} UTC." for i, e in enumerate(ev[:HORIZON_SHOWN]))
+          if ev else "A quiet week on the calendar.")
     if story:
         story_out = {"title": "The story of the day", "asset": "", "text": f"{story['title']}. {story.get('why', '')}"}
     else:
@@ -647,7 +657,7 @@ def graphics_data(facts: dict, sections: dict, day: datetime, load=None, views: 
         hit = {"name": cur["name"], "value": cur["value"], "change_7d": cur["change"], "inverse": cur["inverse"],
                "pts": cur["pts"], "dollars": cur["dollars"]} if cur else None
     events = []
-    for e in (facts.get("events") or [])[:3]:
+    for e in (facts.get("events") or [])[:HORIZON_SHOWN]:
         events.append({"what": e.get("what"), "when": e.get("when_utc"), "why": e.get("why")})
     return {
         "date": day.strftime("%A %d %B %Y").replace(" 0", " "), "weather": w, "weather_icon": icon,
@@ -998,7 +1008,7 @@ def build(supabase, library: Path, music_dir: Path, out_dir: Path, models: Path,
     reports = app_moods(supabase)
     views = {key: mood_view(report) for key, report in reports.items()}
     weekend = day.weekday() >= 5
-    plan = sections_for(day)
+    plan = sections_for(day, len(facts.get("events") or []))
     lead = top_story(views, weekend)
     t0 = time.time()
     sections, writer = write_sections(supabase, facts, sections=plan, weekend=weekend, views=views, story=lead)

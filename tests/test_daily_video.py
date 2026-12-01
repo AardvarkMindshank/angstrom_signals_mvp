@@ -415,3 +415,12 @@ def test_template_headline_comes_from_the_story():
     assert dv.story_headline({"title": "Crypto Market Today, Nov. 24: Bitcoin Falls Below $60,000 as ETF Outflows "
                                        "Hit a Record $4.7 Billion"}) == "Bitcoin Falls Below $60,000"
     assert dv.story_headline(None) == dv.GENERIC_HEADLINE
+
+
+def test_on_the_horizon_has_words_for_every_event_shown():
+    from datetime import datetime
+    day = datetime(2026, 12, 1)
+    assert dv.sections_for(day, 0)["horizon"] == dv.HORIZON_WORDS
+    assert dv.sections_for(day, 2)["horizon"] == 2 * dv.HORIZON_WORDS
+    assert dv.sections_for(day, 7)["horizon"] == dv.HORIZON_SHOWN * dv.HORIZON_WORDS
+    assert "name every one" in dv.system_prompt(dv.sections_for(day, 2), False)
