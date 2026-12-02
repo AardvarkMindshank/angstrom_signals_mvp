@@ -1362,12 +1362,12 @@ table.pick.foldt tbody tr:not(.detail):hover td.sticky { background: var(--ang-h
 
 
 /* the market that day */
-.jmarket { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.jmarket { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 10px; }
 .jmk { border-radius: 14px; border: 1px solid var(--ang-border); padding: 10px 12px; display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ang-text); }
 .jmk:hover { background: var(--ang-hover); }
 .jmkicon { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--ang-track); color: var(--ang-soft); }
 .jmk.up .jmkicon { background: var(--good-bg); color: var(--good-ink); } .jmk.down .jmkicon { background: var(--bad-bg); color: var(--bad-ink); }
-.jmktext { display: flex; flex-direction: column; min-width: 0; } .jmktext b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.jmktext { display: flex; flex-direction: column; min-width: 0; flex: 1; } .jmktext b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .jmktext span { font-size: 12px; font-weight: 600; color: var(--ang-soft); } .jmk.up .jmktext span { color: var(--good-ink); } .jmk.down .jmktext span { color: var(--bad-ink); }
 
 /* the trades of the day */
@@ -1876,7 +1876,7 @@ a.jround { text-decoration: none; } .jround.off { opacity: .4; }
 .sentcell { display: inline-flex; align-items: center; gap: 6px; justify-content: flex-end; }
 .moodpill { display: flex; align-items: center; gap: 10px; }
 @media (max-width: 640px) { .sentcell .sentspark { display: none; } }
-.jmk .jmkmood { margin-left: auto; flex: none; }
+.jmk .jmkmood { flex: none; }
 .sentleg { display: inline-flex; align-items: center; gap: 6px; margin-left: 10px; font-weight: 400; } .sentleg i { width: 14px; height: 3px; border-radius: 2px; display: inline-block; } .sentleg i.dash { background: repeating-linear-gradient(90deg, #5b8def 0 4px, transparent 4px 7px); margin-left: 8px; }
 
 /* ⚡ The tap answers first (components/Switch.jsx): old content dims while the new one loads; a small spinner beside
@@ -2055,6 +2055,7 @@ table.t.sig th.sentth { text-align: center; }
 .jstep2 .jshort { display: none; }
 @media (max-width: 640px) { .jstep2 .jlong { display: none; } .jstep2 .jshort { display: inline; } .jobar { gap: 5px; } .jobar .jstep2 { gap: 5px; } }
 .jtodaybtn.hold { visibility: hidden; }
-.jmkwhy { display: inline-flex; vertical-align: middle; margin-left: 4px; color: var(--ang-muted); }
+.jmkside { flex: none; margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+.jmkwhy { display: inline-flex; color: var(--ang-muted); }
 .jtread { position: relative; z-index: 1; align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--ang-soft); }
 .jtread.up { color: var(--good-ink); } .jtread.down { color: var(--bad-ink); }

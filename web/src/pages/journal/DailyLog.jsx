@@ -214,8 +214,12 @@ export default function DailyLog({ account, day: asked }) {
                   return (
                     <a key={key} className={"jmk " + way} href={assetHref(key, "chart")} title={T("Open {name}", { name })}>
                       <span className="jmkicon"><Icon n={ARROW[way]} size={18} tone={false} /></span>
-                      <span className="jmktext"><b>{name} <span className={"jmkwhy " + why} title={whyWord} aria-label={whyWord}><Icon n={why === "held" ? "briefcase" : "eye"} size={13} tone={false} /></span></b><span>{word}</span></span>
-                      {mood != null && <Pill v={mood} kind="sent" size="sm" className="jmkmood" title={T("News sentiment that day, -100 to +100")} />}
+                      <span className="jmktext"><b>{name}</b><span>{word}</span></span>
+                      {/* why it's here and its news sentiment, stacked on the right so a long name never hides them */}
+                      <span className="jmkside">
+                        <span className={"jmkwhy " + why} title={whyWord} aria-label={whyWord}><Icon n={why === "held" ? "briefcase" : "eye"} size={14} tone={false} /></span>
+                        {mood != null && <Pill v={mood} kind="sent" size="sm" className="jmkmood" title={T("News sentiment that day, -100 to +100")} />}
+                      </span>
                     </a>
                   );
                 })}
