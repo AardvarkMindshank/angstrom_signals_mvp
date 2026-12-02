@@ -89,9 +89,10 @@ DEFAULT_CROSSINGS = {
     "trend": ("up_p20", "dn_m20", "up_p50", "dn_m50", "flip_up", "flip_dn"),
     "stretch": ("up_p50", "dn_m50", "dn_p50", "up_m50"),
     "flow": ("up_p20", "dn_m20", "flip_up", "flip_dn"),
+    "market": ("up_p50", "dn_m50", "flip_up", "flip_dn"),
 }
 SETTINGS_KEYS = ("trend_alert_level", "stretch_alert_on", "stretch_alert_level", "flow_alert_on", "flow_alert_level",
-                 "trend_crossings", "stretch_crossings", "flow_crossings")
+                 "trend_crossings", "stretch_crossings", "flow_crossings", "market_crossings")
 
 
 def zone(value) -> int | None:
@@ -102,10 +103,19 @@ def zone(value) -> int | None:
 
 
 def reading_crossings(alerts_config: dict, reading: str) -> list[str]:
-    """The crossings this account ticked for a reading (its saved list, else the defaults)."""
+    """The crossings this account ticked for a reading (its saved list, else the defaults). Market sentiment without
+    a saved list follows the account's old single ± line, when it had one: ±35 or less → leaving neutral, more → the
+    strong borders. (Market sentiment's borders are sentiment's own colour steps, +40 / +6 / -6 / -40 shown, which the
+    "p50" / "p20" / "m20" / "m50" keys stand for: see market_zone.)"""
     saved = (alerts_config or {}).get(f"{reading}_crossings")
     if isinstance(saved, (list, tuple)):
         return [k for k in saved if k in CROSSINGS]
+    if reading == "market" and (alerts_config or {}).get("market_high_alert") not in (None, ""):
+        try:
+            line = abs(float(alerts_config["market_high_alert"]) - 50) * 2
+        except (TypeError, ValueError):
+            line = 30.0
+        return ["up_p20", "dn_m20"] if line < 23 else ["up_p50", "dn_m50"]
     return list(DEFAULT_CROSSINGS[reading])
 
 
@@ -212,20 +222,109 @@ def trend_message(value: float, alert_type: str) -> str:
 reading_message = trend_message
 
 
+# ------------------------------------------------------------------------- market sentiment by borders (2 Dec 2026)
+# Market sentiment alerts work like Trend, Stretch and Flow: the colour borders the account ticks, in their words. The
+# borders are the ones market sentiment is coloured by everywhere (score_colours: +40 / +6 / -6 / -40 shown, not the
+# technical readings' +-50 / +-20), so an alert always matches the colour change the member sees.
+# Market sentiment updates about every 12 hours (sentiment_history); a new colour counts once it holds at the next
+# update, so a score sitting on a border can't flap. Each change of held colour alerts once (no latch needed).
+MARKET_WORDS = (mark("Strongly bullish"), mark("Bullish"), mark("Neutral"), mark("Bearish"), mark("Strongly bearish"))
+MARKET_EVENT_HOURS = 30        # a change of held colour older than this is history, never alerted (no bursts)
+
+
+def market_zone(score) -> tuple[int | None, float | None]:
+    """(colour zone -2..+2, the number shown -100..+100) of a stored 0..100 market sentiment score."""
+    from score_colours import sentiment_category_score, sentiment_shown, step
+
+    shown = sentiment_shown(score)
+    if shown is None:
+        return None, None
+    z = {"strong_up": 2, "up": 1, "mixed": 0, "down": -1, "strong_down": -2}.get(step(sentiment_category_score(score)))
+    return z, float(shown)
+
+
+def market_zone_event(observations) -> dict | None:
+    """The latest change of held colour in one market's updates, oldest first [(time, stored 0..100 score)]:
+    {"at", "was", "held", "value"} (value on the shown -100..+100 scale), or None."""
+    held = seen = None
+    event = None
+    for at, score in observations:
+        z, value = market_zone(score)
+        if z is None:
+            continue
+        if held is None:
+            held = seen = z
+            continue
+        if z == seen and z != held:
+            event = {"at": at, "was": held, "held": z, "value": value}
+            held = z
+        seen = z
+    return event
+
+
+def load_market_events(supabase, now=None, hours: int = MARKET_EVENT_HOURS) -> dict:
+    """market -> its latest change of held colour, when it happened within the last `hours` (else left out)."""
+    now = now or datetime.now(timezone.utc)
+    out = {}
+    for market in ("crypto", "stock"):
+        try:
+            rows = (supabase.table("sentiment_history").select("score,recorded_at").eq("subject_key", market)
+                    .order("recorded_at", desc=True).limit(24).execute().data or [])
+        except Exception:
+            continue
+        obs = [(str(r.get("recorded_at")), r.get("score")) for r in reversed(rows)]
+        event = market_zone_event(obs)
+        if not event:
+            continue
+        try:
+            at = datetime.fromisoformat(event["at"].replace("Z", "+00:00"))
+        except ValueError:
+            continue
+        if now - at <= timedelta(hours=hours):
+            out[market] = event
+    return out
+
+
+def market_crossing_message(market: str, key: str, value: float, before: int, after: int) -> str:
+    """'Crypto market sentiment turns bearish (leaves neutral): -24 (Bearish), was neutral.'"""
+    name = t("Crypto market sentiment") if market == "crypto" else t("Stock market sentiment")
+    return (t("{name} {what}: {value} ({now}), was {before}.", name=name, what=t(CROSSINGS[key][2]),
+              value=f"{value:+.0f}", now=t(MARKET_WORDS[2 - after]), before=t(MARKET_WORDS[2 - before]).lower())
+            + " " + t("Readings describe conditions, not forecasts."))
+
+
 def market_message(score: float, alert_type: str) -> str:
     if alert_type == BULLISH:
         return t('Market sentiment turned positive: {sentiment_text_score} on the -100 to +100 scale (strongly positive mood)', sentiment_text_score=sentiment_text(score))
     return t('Market sentiment turned negative: {sentiment_text_score} on the -100 to +100 scale (strongly negative mood)', sentiment_text_score=sentiment_text(score))
 
 
-def market_rows(scores: dict, markets) -> list[dict]:
-    """Rows for plan_alert_actions, one per market this account follows that has a score."""
+def market_rows(scores: dict, markets, events: dict | None = None) -> list[dict]:
+    """One row per market this account follows that has a score, with its latest change of held colour (events,
+    from load_market_events) when there is a recent one."""
     rows = []
     for market in markets or []:
         score = (scores or {}).get(market)
         if market in MARKET_NAMES and not _missing(score):
-            rows.append({"key": MARKET_PREFIX + market, "symbol": MARKET_NAMES[market], "score": float(score)})
+            rows.append({"key": MARKET_PREFIX + market, "symbol": MARKET_NAMES[market], "score": float(score),
+                         "market": market, "event": (events or {}).get(market)})
     return rows
+
+
+def market_actions(markets, ticked) -> list:
+    """("market", symbol, name, alert type, message, event time) for each market whose held colour just crossed a
+    border the account ticked."""
+    out = []
+    for row in markets or []:
+        ev = row.get("event")
+        if not ev:
+            continue
+        hit = crossing_for(ev["was"], ev["held"], ticked)
+        if not hit:
+            continue
+        out.append(("market", latch_symbol(row["key"]), row["symbol"], BULLISH if CROSSINGS[hit][1] > 0 else BEARISH,
+                    market_crossing_message(row["market"], hit, ev["value"], ev["was"], ev["held"]), ev["at"]))
+    return out
 
 
 def latch_symbol(symbol: str) -> str:
@@ -331,8 +430,6 @@ def evaluate_alerts(supabase, user_id, results, alerts_config, notify_email=None
         return []
 
     # Asset alerts follow the Trend, Stretch and Flow readings (-100..+100), each with its own +/- line.
-    market_high = float(alerts_config.get("market_high_alert") or 65)
-    market_low = float(alerts_config.get("market_low_alert") or 35)
 
     existing = (
         supabase.table("user_notifications")
@@ -365,7 +462,7 @@ def evaluate_alerts(supabase, user_id, results, alerts_config, notify_email=None
         )
         actions += reading_actions[reading]
     if markets_on:
-        actions += plan_alert_actions(markets, latched, market_high, market_low, describe=market_message)
+        actions += market_actions(markets, reading_crossings(alerts_config, "market"))
     # The first run with a reading's alerts switched on latches its current positions silently instead of
     # alerting, so switching an alert on never sends a burst for positions that did not just cross.
     for reading in readings_on:
@@ -390,6 +487,16 @@ def evaluate_alerts(supabase, user_id, results, alerts_config, notify_email=None
         actions = [a for a in actions if a not in silent]
 
     for action in actions:
+        if action[0] == "market":            # once per change of held colour: none since that change yet
+            _, symbol, name, alert_type, message, at = action
+            seen = (supabase.table("user_notifications").select("id").eq("user_id", user_id).eq("asset_symbol", symbol)
+                    .in_("alert_type", stored_types(alert_type)).gte("created_at", at).limit(1).execute().data or [])
+            if seen:
+                continue
+            supabase.table("user_notifications").insert({"user_id": user_id, "asset_symbol": symbol, "asset_name": name,
+                                                         "alert_type": alert_type, "message": message}).execute()
+            opened.append({"asset_symbol": symbol, "asset_name": name, "alert_type": alert_type, "message": message})
+            continue
         if action[0] == "resolve":
             _, symbol, alert_type = action
             for raw in stored.get((symbol, alert_type), {symbol}):

@@ -305,16 +305,25 @@ const CROSS_WORDS = () => ({
   dn_p20: T("falls back into neutral"), up_m20: T("rises back into neutral"), dn_m20: T("turns bearish (leaves neutral)"),
   up_m50: T("fades back from strongly bearish"), dn_m50: T("gets strongly bearish"), flip_up: T("flips from bearish to bullish"), flip_dn: T("flips from bullish to bearish"),
 });
-const DEFAULTS = { trend: ["up_p20", "dn_m20", "up_p50", "dn_m50", "flip_up", "flip_dn"], stretch: ["up_p50", "dn_m50", "dn_p50", "up_m50"], flow: ["up_p20", "dn_m20", "flip_up", "flip_dn"] };
+const DEFAULTS = { trend: ["up_p20", "dn_m20", "up_p50", "dn_m50", "flip_up", "flip_dn"], stretch: ["up_p50", "dn_m50", "dn_p50", "up_m50"], flow: ["up_p20", "dn_m20", "flip_up", "flip_dn"],
+  market: ["up_p50", "dn_m50", "flip_up", "flip_dn"] };
+// Market sentiment is coloured by its own steps everywhere (+40 / +6 / −6 / −40, score_colours.py), so its borders are those.
+const MARKET_ROWS = [["p50", "+40"], ["p20", "+6"], ["m20", "−6"], ["m50", "−40"]];
 
-function Borders({ reading, s, set }) {
-  const ticked = Array.isArray(s[`${reading}_crossings`]) ? s[`${reading}_crossings`] : DEFAULTS[reading];
+// Market sentiment's ticks before any are saved: the old single ± line's nearest borders (alerts.reading_crossings).
+const marketStart = (a) => {
+  if (a.market_high_alert == null || a.market_high_alert === "") return DEFAULTS.market;
+  return Math.abs(Number(a.market_high_alert) - 50) * 2 < 23 ? ["up_p20", "dn_m20"] : ["up_p50", "dn_m50"];
+};
+
+function Borders({ reading, s, set, start, rows }) {
+  const ticked = Array.isArray(s[`${reading}_crossings`]) ? s[`${reading}_crossings`] : (start || DEFAULTS[reading]);
   const w = CROSS_WORDS();
   const flip = (k) => set({ [`${reading}_crossings`]: ticked.includes(k) ? ticked.filter((x) => x !== k) : [...ticked, k] });
   const chip = (k, arrow) => <button key={k} type="button" className={"xchip" + (ticked.includes(k) ? " on" : "")} aria-pressed={ticked.includes(k)} onClick={() => flip(k)}>{arrow} {w[k]}</button>;
   return (
     <div className="borders">
-      {CROSS_ROWS.map(([code, v]) => (
+      {(rows || CROSS_ROWS).map(([code, v]) => (
         <div key={code} className="brow"><span className="bval">{v}</span>{chip(`up_${code}`, "▲")}{chip(`dn_${code}`, "▼")}</div>
       ))}
       <div className="brow"><span className="bval">⇅</span>{chip("flip_up", "⇧")}{chip("flip_dn", "⇩")}</div>
@@ -329,7 +338,7 @@ function Alerts({ s, set, alerts, setAlert, account }) {
   if (alerts === undefined) return <p className="sub">{T("Loading…")}</p>;
   const a = alerts || {};
   const trendOn = a.enabled !== false, stretchOn = !!s.stretch_alert_on, flowOn = !!s.flow_alert_on;
-  const line = Math.round(((Number(a.market_high_alert) || 65) - 50) * 2);
+  const marketOn = !!a.market_alerts_enabled;
   const zone = a.digest_tz || Intl.DateTimeFormat().resolvedOptions().timeZone;
   const zones = m ? (m.zones.includes(zone) ? m.zones : [zone, ...m.zones]) : [zone];
   const brief = s.briefing && typeof s.briefing === "object" ? s.briefing : {};
@@ -339,7 +348,7 @@ function Alerts({ s, set, alerts, setAlert, account }) {
       <Section title={T("Notifications on this device")} sub={T("Your alerts as phone or computer notifications, as well as under the bell. Turn them on for each device you use.")}>
         <Push />
       </Section>
-      <Section title={T("Reading alerts")} sub={T("An alert when a reading of an asset on your watchlists crosses a colour border you tick, once the new colour holds at the daily close.")}>
+      <Section title={T("Reading alerts")} sub={T("An alert when a reading of an asset on your watchlists, or a market's sentiment, crosses a colour border you tick, once the new colour holds.")}>
         <Row title={<><Icon n="trending-up" size={16} /> {T("Trend alerts")}</>} wide={trendOn}>
           <Switch label={T("Trend alerts")} on={trendOn} onChange={(v) => setAlert({ enabled: v })} />
         </Row>
@@ -352,26 +361,20 @@ function Alerts({ s, set, alerts, setAlert, account }) {
           <Switch label={T("Flow alerts")} on={flowOn} onChange={(v) => set({ flow_alert_on: v })} />
         </Row>
         {flowOn && <Borders reading="flow" s={s} set={set} />}
+        {"market_alerts_enabled" in a && (
+          <Row title={<><Icon n="globe" size={16} /> {T("Market sentiment alerts")}</>} help={T("The crypto and stock market's mood, for each market you trade (Settings › Markets you trade). It updates about every 12 hours, and a new colour counts once it holds at the next update.")}>
+            <Switch label={T("Market sentiment alerts")} on={marketOn} onChange={(v) => setAlert({ market_alerts_enabled: v })} />
+          </Row>
+        )}
+        {marketOn && <Borders reading="market" s={s} set={set} start={marketStart(a)} rows={MARKET_ROWS} />}
       </Section>
       <Section title={T("Other alerts")}>
-        {"market_alerts_enabled" in a && (
-          <Row title={<><Icon n="globe" size={16} /> {T("Market sentiment alerts")}</>} help={T("Alert when the crypto or stock market sentiment score crosses one of your lines. It covers the markets you have switched on. Market sentiment updates about every 12 hours.")}>
-            <Switch label={T("Market sentiment alerts")} on={!!a.market_alerts_enabled} onChange={(v) => setAlert({ market_alerts_enabled: v })} />
-          </Row>
-        )}
-        {a.market_alerts_enabled && (
-          <Row title={<><Icon n="globe" size={16} /> {T("🌐 Market sentiment alert line (±)")}</>} help={T("Positive alert at +{n} or above, negative at −{n} or below.", { n: line })}>
-            <input type="range" min="10" max="90" step="5" value={line} aria-label={T("🌐 Market sentiment alert line (±)")}
-              onChange={(e) => { const L = +e.target.value; setAlert({ market_high_alert: 50 + L / 2, market_low_alert: 50 - L / 2 }); }} />
-            <b className="rangev">±{line}</b>
-          </Row>
-        )}
         <Row title={<><Icon n="funnel" size={16} /> {T("Funnel alerts")}</>} help={T("A note when assets newly become Candidates in one of your funnels.")}>
           <Switch label={T("Funnel alerts")} on={s.funnel_alerts !== false} onChange={(v) => set({ funnel_alerts: v })} />
         </Row>
       </Section>
       <Section title={T("Emails")}>
-        <Row title={<><Icon n="zap" size={16} /> {T("Instant alerts")}</>} help={T("One email as soon as a reading crosses a border you ticked, or market sentiment crosses your line.")}>
+        <Row title={<><Icon n="zap" size={16} /> {T("Instant alerts")}</>} help={T("One email as soon as a reading or a market's sentiment crosses a border you ticked.")}>
           <Switch label={T("Instant alerts")} on={a.instant_email !== false} onChange={(v) => setAlert({ instant_email: v })} />
         </Row>
         <Row title={<><Icon n="mail" size={16} /> {T("Daily alerts summary")}</>} help={T("One email a day with everything that crossed your lines.")}>

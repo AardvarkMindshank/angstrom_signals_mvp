@@ -478,6 +478,12 @@ def run_background_checks() -> None:
 
     logos, asset_sentiment = load_asset_details(supabase, catalog)
     market_scores = load_market_scores(supabase)
+    try:      # each market's latest change of held colour (market sentiment alerts by borders, 2 Dec 2026)
+        from alerts import load_market_events
+        market_events = load_market_events(supabase)
+    except Exception as exc:
+        print(f"Market sentiment changes not read: {str(exc)[:120]}")
+        market_events = {}
 
     if not all_user_prefs:
         print("No user preferences found.")
@@ -544,7 +550,7 @@ def run_background_checks() -> None:
             and not summary_only
         ):
             continue
-        markets = market_rows(market_scores, followed_markets(user_pref))
+        markets = market_rows(market_scores, followed_markets(user_pref), market_events)
         # The readings are only worked out when something here needs them: the daily digest's watchlist summary,
         # or the old alert check before the built-in scans are installed.
         need_readings = builtins_by_owner is None or digest_due(alert_config, now_utc) == "send"

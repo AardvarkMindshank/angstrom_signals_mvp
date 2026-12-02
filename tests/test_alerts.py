@@ -134,9 +134,32 @@ class _Recorder:
 def test_evaluate_runs_market_alerts_even_with_asset_alerts_off():
     from alerts import evaluate_alerts, market_rows
     db = _Recorder()
-    config = {"enabled": False, "market_alerts_enabled": True, "market_high_alert": 65, "market_low_alert": 35}
-    opened = evaluate_alerts(db, "u", [row(90)], config, markets=market_rows({"stock": 30.0}, ["stock"]))
+    config = {"enabled": False, "market_alerts_enabled": True, "market_high_alert": 55, "market_low_alert": 45}
+    event = {"stock": {"at": "2026-12-02T00:00:00+00:00", "was": 0, "held": -1, "value": -24.0}}
+    opened = evaluate_alerts(db, "u", [row(90)], config, markets=market_rows({"stock": 30.0}, ["stock"], event))
     assert [o["asset_symbol"] for o in opened] == ["market:stock"]
+    assert opened[0]["message"].startswith("Stock market sentiment turns bearish (leaves neutral): -24 (Bearish), was neutral.")
+    # no change of held colour: nothing, however low the score
+    assert evaluate_alerts(_Recorder(), "u", [row(90)], config, markets=market_rows({"stock": 10.0}, ["stock"])) == []
+
+
+def test_market_sentiment_alerts_by_borders():
+    from alerts import market_zone_event, market_actions, market_rows, reading_crossings
+    # market sentiment's own colour steps (shown +40 / +6 / -6 / -40), on stored 0..100:
+    # 51 (+2 neutral), 55 (+10 bullish, seen once), 56 (+12 bullish again: held), 52 (+4), 54 (+8)
+    obs = [("t1", 51), ("t2", 55), ("t3", 56), ("t4", 52), ("t5", 54)]
+    assert market_zone_event(obs) == {"at": "t3", "was": 0, "held": 1, "value": 12.0}
+    assert market_zone_event([("t1", 51), ("t2", 55)]) is None              # one update past the border: not yet
+    assert market_zone_event([("t1", 40), ("t2", 80), ("t3", 81)])["was"] == -1   # a jump is one change (a flip)
+    assert market_zone_event([("t1", 60), ("t2", 72), ("t3", 71)])["held"] == 2   # +44 / +42: strongly bullish
+    rows = market_rows({"crypto": 56}, ["crypto"], {"crypto": {"at": "t3", "was": 0, "held": 1, "value": 12.0}})
+    assert market_actions(rows, ["up_p20"])[0][3] == "BULLISH_THRESHOLD"
+    assert market_actions(rows, ["up_p50", "dn_m20"]) == []                 # not a border this account ticked
+    # the old single line carries over to the nearest borders; no line at all: the defaults
+    assert reading_crossings({"market_high_alert": 55}, "market") == ["up_p20", "dn_m20"]     # ±10: nearer +6
+    assert reading_crossings({"market_high_alert": 65}, "market") == ["up_p50", "dn_m50"]     # ±30: nearer +40
+    assert reading_crossings({}, "market") == ["up_p50", "dn_m50", "flip_up", "flip_dn"]
+    assert reading_crossings({"market_crossings": ["flip_up"]}, "market") == ["flip_up"]
 
 
 def test_evaluate_skips_markets_when_switched_off():
