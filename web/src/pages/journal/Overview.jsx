@@ -5,8 +5,7 @@ import { pct } from "../../lib/format.js";
 import { Logo } from "../../components/Search.jsx";
 import { useLogos } from "../../components/Fold.jsx";
 import { journalDays, tradesByDay, todayIn, shiftDay, monthStart, monthDays, weekdayOf, mondayOf, isDay, dayIn, tradedOn, tradingDay, journaled, checkedIn,
-  hasCourse, lastTradingDay, streak, journalReviews } from "../../lib/journal.js";
-import { lineOf, periodLabel } from "./Review.jsx";
+  hasCourse } from "../../lib/journal.js";
 import { Face, MOODS, dayState, tradeName } from "./parts.jsx";
 import { plans as loadPlans, planKey, heldDays, ranPast } from "../../lib/plans.js";
 import { PURPOSE, PurposeIcon, KINDS } from "./Purpose.jsx";
@@ -135,7 +134,6 @@ export default function Overview({ account, route }) {
   const [days, setDays] = useState(null);
   const [loading, setLoading] = useState(true);     // ⚡ a new period keeps the old figures on screen, dimmed, until the new ones arrive
   const [trades, setTrades] = useState({});
-  const [rv, setRv] = useState(null);
   const [plans, setPlans] = useState({});
   useEffect(() => { loadPlans().then(setPlans).catch(() => setPlans({})); }, []);
   useEffect(() => {
@@ -144,45 +142,12 @@ export default function Overview({ account, route }) {
       .then(([d, t]) => { if (live) { setDays(d); setTrades(t); setLoading(false); } });
     return () => { live = false; };
   }, [from]);
-  // the newest Journal review that's ready (a week's before a month's of the same age)
-  useEffect(() => {
-    journalReviews().then((list) => setRv(list.filter((r) => r.review && !r.review.pending && !r.review.empty)
-      .sort((a, b) => String(b.review.written_at || "").slice(0, 10).localeCompare(String(a.review.written_at || "").slice(0, 10))
-        || (String(a.scope).endsWith("week") ? -1 : 1))[0] || null)).catch(() => setRv(null));
-  }, []);
-
   if (days === null) return <div className="empty">{T("Loading…")}</div>;
-  const todayRow = days[today];
-  const planned = hasCourse(todayRow), checked = checkedIn(todayRow);
   const traded = tradedOn(trades);
-  // This morning's first step, while it's still to do: the check-in on the last trading day (two weeks back at most).
-  const last = lastTradingDay(days, traded, today, shiftDay(today, -14));
-  const due = last && !checkedIn(days[last]) ? last : null;
-  const run = streak(days, traded, today, from);
-  // The latest review: first thing on the page for two days after it's written (Monday's week, the 1st's month),
-  // then below today's card.
-  const rk = rv && (String(rv.scope).endsWith("month") ? "month" : "week");
-  const fresh = !!(rv && rv.review.written_at && (Date.now() - new Date(rv.review.written_at).getTime()) < 2 * 864e5);
-  const reviewCard = rv && (
-    <a className={"jreview" + (fresh ? " fresh" : "")} href="#journal/review">
-      <span className="jtodayicon"><Icon n="compass" size={22} tone={false} /></span>
-      <span className="jtodaytext"><span className="jtodayhead">{fresh ? (rk === "month" ? T("Your month in review is ready") : T("Your week in review is ready"))
-        : T("Latest review · {when}", { when: periodLabel(rk, rv.week_start) })}</span>
-        <span>{firstSentence((rv.review.words && rv.review.words.headline) || lineOf(rv.review))}</span></span>
-      <span className="jtodaygo">{T("Read it")}<Icon n="chevron-right" size={16} tone={false} /></span>
-    </a>
-  );
+  // (2 Dec 2026) the Overview looks back over the period picked: today's card and the review card went (the Daily
+  // log and the Review tab hold them; a new review shows as a dot on the Review tab).
   return (
     <div className={loading ? "switching" : ""}>
-      {fresh && reviewCard}
-      <a className="jtoday" href="#journal/day">
-        <span className="jtodayicon"><Icon n={due ? "notebook-pen" : checked ? "circle-check" : planned ? "compass" : "sunrise"} size={20} tone={false} /></span>
-        <span className="jtodaytext"><span className="jtodayhead">{T("Today")} · {T("{n} trading days in a row journaled", { n: run })}</span>
-          <span>{due ? T("Start the day: check in on {day}, then chart today's course.", { day: dayShort(due) }) : checked ? T("Checked in. Well done.")
-            : planned ? T("Your course is charted. Check in this evening or tomorrow morning.") : T("Start the day: watch the Morning Outlook and chart today's course.")}</span></span>
-        <span className="jtodaygo">{due ? T("Check in") : checked || planned ? T("Open today") : T("Chart today's course")}<Icon n="chevron-right" size={16} tone={false} /></span>
-      </a>
-      {!fresh && reviewCard}
       <Rings days={days} trades={trades} traded={traded} sp={sp} period={period} plans={plans} today={today} />
       {trades.copies > 0 && <p className="m jcopynote"><Icon n="copy" size={14} /> {T("Copied trades aren't counted here: they follow someone else's decisions. You'll find them in the Trade log.")}</p>}
       <WeekByWeek days={days} trades={trades} traded={traded} end={sp.end} plans={plans} today={today} />
@@ -197,7 +162,6 @@ export default function Overview({ account, route }) {
   );
 }
 
-const firstSentence = (t) => { const s = String(t || "").trim(); const m = /^(.{20,180}?[.!?])(\s|$)/.exec(s); return m ? m[1] : s.slice(0, 180); };
 
 // Every distinct trade opened, and every one closed, between two days.
 function collect(trades, a, b) {

@@ -1,8 +1,9 @@
-import React, { Suspense, lazy } from "react";
+import React, { Suspense, lazy, useEffect, useState } from "react";
 import { Tile } from "../../components/Icon.jsx";
 import { T } from "../../lib/i18n.js";
 import Overview, { OverviewBar } from "./Overview.jsx";
 import DailyLog from "./DailyLog.jsx";
+import { latestReviewAt } from "../../lib/journal.js";
 import Review from "./Review.jsx";
 import { useSwitch, linkProps, Busy } from "../../components/Switch.jsx";
 
@@ -20,12 +21,18 @@ export const JOURNAL_TABS = () => [["overview", T("Overview"), "#journal"], ["da
 export default function Journal({ account, route }) {
   const tab = ["day", "trades", "review", "overview"].includes(route[1]) ? route[1] : "overview";
   const [shown, go, pending] = useSwitch(tab);
+  // A gold dot on Review while there's a review written since you last opened that tab (remembered on this device).
+  const [newRev, setNewRev] = useState(null);
+  useEffect(() => { latestReviewAt().then(setNewRev).catch(() => {}); }, []);
+  const seen = (() => { try { return localStorage.getItem("ang-review-seen") || ""; } catch { return ""; } })();
+  useEffect(() => { if (tab === "review" && newRev) { try { localStorage.setItem("ang-review-seen", newRev); } catch { /* private mode */ } } }, [tab, newRev]);
+  const dot = newRev && newRev > seen && tab !== "review";
   return (
     <div className="page">
       <div className="bar jhead">
         <h1 className="ptitle"><Tile n="book-open" size={22} /> {T("Journal")}</h1>
         <nav className="jtabs" aria-label={T("Journal")}>
-          {JOURNAL_TABS().map(([k, label, href]) => <a key={k} className={shown === k ? "on" : ""} aria-current={shown === k ? "page" : undefined} {...linkProps(k, href.slice(1), go)}>{label}</a>)}
+          {JOURNAL_TABS().map(([k, label, href]) => <a key={k} className={shown === k ? "on" : ""} aria-current={shown === k ? "page" : undefined} {...linkProps(k, href.slice(1), go)}>{label}{k === "review" && dot && <i className="jnewdot" title={T("New review ready")} aria-label={T("New review ready")} />}</a>)}
         </nav>
         <Busy on={pending} />
         {tab === "overview" && <OverviewBar account={account} route={route} />}

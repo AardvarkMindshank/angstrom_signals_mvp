@@ -2061,3 +2061,4 @@ table.t.sig th.sentth { text-align: center; }
 .jtread.up { color: var(--good-ink); } .jtread.down { color: var(--bad-ink); }
 .jbykind { display: flex; flex-direction: column; gap: 8px; }
 .jkindhead { margin: 4px 0 0; font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--ang-muted); }
+.jtabs a { position: relative; } .jnewdot { position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; border-radius: 999px; background: var(--gold); box-shadow: 0 0 0 2px var(--ang-surface); }
