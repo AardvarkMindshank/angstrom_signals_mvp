@@ -166,7 +166,7 @@ export default function Signals({ market: wanted, account }) {
           <button type="button" className="ghost" onClick={() => setChooser(true)} title={T("Choose which Signal Groups and Signal Sets the tables show")}>
             <Icon n="columns-3" size={16} /> {T("Columns")}
           </button>
-          <button type="button" className="ghost icon" onClick={() => setRound((n) => n + 1)} title={T("Refresh")} aria-label={T("Refresh")}>⟳</button>
+          <button type="button" className="ghost icon" onClick={() => setRound((n) => n + 1)} title={T("Refresh")} aria-label={T("Refresh")}><Icon n="refresh-cw" size={16} /></button>
         </div>
       </div>
       {mode === "funnel" && got && got.funnel && <FunnelBar f={{ ...got.funnel, picked: view.pick || got.funnel.picked, stage: view.pick ? view.stage : got.funnel.stage }} onPick={setPick} />}
