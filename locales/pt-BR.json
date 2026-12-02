@@ -3713,7 +3713,6 @@
   "The last score each day. Hollow dots: thin news that day (few independent stories).": "A última pontuação de cada dia. Pontos vazados: poucas notícias naquele dia (poucas histórias independentes).",
   "Thin news": "Poucas notícias",
   "News sentiment, −100 to +100": "Sentimento das notícias, −100 a +100",
-  "MarketNavi's daily reading of each asset, and its news sentiment that day": "A leitura diária da MarketNavi de cada ativo e o sentimento das notícias naquele dia",
   "News sentiment that day, -100 to +100": "Sentimento das notícias naquele dia, -100 a +100",
   "Bitcoin price": "Preço do Bitcoin",
   "S&P 500 price": "Preço do S&P 500",
@@ -3873,5 +3872,7 @@
   "Q{n} {year}": "{n}º tri {year}",
   "The quarter after": "O trimestre seguinte",
   "Mood line over trades opened, {month}": "Linha de humor sobre as operações abertas, {month}",
-  "Loading the new version…": "Carregando a nova versão…"
+  "Loading the new version…": "Carregando a nova versão…",
+  "The assets you traded that day, then your watchlist (six at most): MarketNavi's daily reading of each, and its news sentiment that day.": "Os ativos que você negociou naquele dia e depois sua watchlist (no máximo seis): a leitura diária da MarketNavi de cada um e o sentimento das notícias naquele dia.",
+  "Traded this day": "Negociado neste dia"
 }

@@ -3713,7 +3713,6 @@
   "The last score each day. Hollow dots: thin news that day (few independent stories).": "Skor terakhir setiap hari. Titik kosong: berita tipis hari itu (sedikit cerita independen).",
   "Thin news": "Berita tipis",
   "News sentiment, −100 to +100": "Sentimen berita, −100 hingga +100",
-  "MarketNavi's daily reading of each asset, and its news sentiment that day": "Bacaan harian MarketNavi untuk tiap aset dan sentimen beritanya hari itu",
   "News sentiment that day, -100 to +100": "Sentimen berita hari itu, -100 hingga +100",
   "Bitcoin price": "Harga Bitcoin",
   "S&P 500 price": "Harga S&P 500",
@@ -3873,5 +3872,7 @@
   "Q{n} {year}": "K{n} {year}",
   "The quarter after": "Kuartal berikutnya",
   "Mood line over trades opened, {month}": "Garis suasana hati di atas trade yang dibuka, {month}",
-  "Loading the new version…": "Memuat versi baru…"
+  "Loading the new version…": "Memuat versi baru…",
+  "The assets you traded that day, then your watchlist (six at most): MarketNavi's daily reading of each, and its news sentiment that day.": "Aset yang Anda perdagangkan hari itu, lalu watchlist Anda (paling banyak enam): bacaan harian MarketNavi untuk masing-masing dan sentimen beritanya hari itu.",
+  "Traded this day": "Diperdagangkan hari ini"
 }

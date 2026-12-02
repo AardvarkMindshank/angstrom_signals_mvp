@@ -3713,7 +3713,6 @@
   "The last score each day. Hollow dots: thin news that day (few independent stories).": "คะแนนล่าสุดของแต่ละวัน จุดกลวง: วันนั้นมีข่าวน้อย (มีข่าวอิสระไม่กี่ชิ้น)",
   "Thin news": "ข่าวน้อย",
   "News sentiment, −100 to +100": "ความเชื่อมั่นจากข่าว −100 ถึง +100",
-  "MarketNavi's daily reading of each asset, and its news sentiment that day": "การอ่านค่ารายวันของ MarketNavi สำหรับแต่ละสินทรัพย์ และความเชื่อมั่นจากข่าวในวันนั้น",
   "News sentiment that day, -100 to +100": "ความเชื่อมั่นจากข่าวในวันนั้น -100 ถึง +100",
   "Bitcoin price": "ราคา Bitcoin",
   "S&P 500 price": "ราคา S&P 500",
@@ -3873,5 +3872,7 @@
   "Q{n} {year}": "ไตรมาส {n} ปี {year}",
   "The quarter after": "ไตรมาสถัดไป",
   "Mood line over trades opened, {month}": "เส้นอารมณ์เทียบกับเทรดที่เปิด, {month}",
-  "Loading the new version…": "กำลังโหลดเวอร์ชันใหม่…"
+  "Loading the new version…": "กำลังโหลดเวอร์ชันใหม่…",
+  "The assets you traded that day, then your watchlist (six at most): MarketNavi's daily reading of each, and its news sentiment that day.": "สินทรัพย์ที่คุณเทรดในวันนั้น ตามด้วยวอตช์ลิสต์ของคุณ (ไม่เกินหก): ค่าอ่านรายวันของ MarketNavi สำหรับแต่ละตัว และอารมณ์ข่าวในวันนั้น",
+  "Traded this day": "เทรดในวันนี้"
 }

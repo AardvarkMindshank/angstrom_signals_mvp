@@ -3713,7 +3713,6 @@
   "The last score each day. Hollow dots: thin news that day (few independent stories).": "各日の最後のスコア。白抜きの点：その日はニュースが少なかった日（独立した記事が少ない）。",
   "Thin news": "ニュース少なめ",
   "News sentiment, −100 to +100": "ニュースセンチメント（−100〜+100）",
-  "MarketNavi's daily reading of each asset, and its news sentiment that day": "MarketNaviによる各資産の毎日の読み取りと、その日のニュースセンチメント",
   "News sentiment that day, -100 to +100": "その日のニュースセンチメント（-100〜+100）",
   "Bitcoin price": "Bitcoin価格",
   "S&P 500 price": "S&P 500価格",
@@ -3873,5 +3872,7 @@
   "Q{n} {year}": "{year}年 第{n}四半期",
   "The quarter after": "次の四半期",
   "Mood line over trades opened, {month}": "開いたトレードに重ねた気分の線、{month}",
-  "Loading the new version…": "新しいバージョンを読み込み中…"
+  "Loading the new version…": "新しいバージョンを読み込み中…",
+  "The assets you traded that day, then your watchlist (six at most): MarketNavi's daily reading of each, and its news sentiment that day.": "その日に取引した資産、次にウォッチリスト（最大6つ）：それぞれのMarketNaviの日次判定と、その日のニュースセンチメント。",
+  "Traded this day": "この日に取引"
 }

@@ -3713,7 +3713,6 @@
   "The last score each day. Hollow dots: thin news that day (few independent stories).": "Điểm cuối cùng của mỗi ngày. Chấm rỗng: ngày đó ít tin (ít câu chuyện độc lập).",
   "Thin news": "Ít tin",
   "News sentiment, −100 to +100": "Tâm lý tin tức, −100 đến +100",
-  "MarketNavi's daily reading of each asset, and its news sentiment that day": "Kết quả đọc hằng ngày của MarketNavi cho từng tài sản và tâm lý tin tức ngày hôm đó",
   "News sentiment that day, -100 to +100": "Tâm lý tin tức ngày hôm đó, -100 đến +100",
   "Bitcoin price": "Giá Bitcoin",
   "S&P 500 price": "Giá S&P 500",
@@ -3873,5 +3872,7 @@
   "Q{n} {year}": "Quý {n} {year}",
   "The quarter after": "Quý sau",
   "Mood line over trades opened, {month}": "Đường tâm trạng trên các giao dịch đã mở, {month}",
-  "Loading the new version…": "Đang tải phiên bản mới…"
+  "Loading the new version…": "Đang tải phiên bản mới…",
+  "The assets you traded that day, then your watchlist (six at most): MarketNavi's daily reading of each, and its news sentiment that day.": "Các tài sản bạn đã giao dịch hôm đó, rồi đến danh sách theo dõi (tối đa sáu): đánh giá hằng ngày của MarketNavi cho từng tài sản và tâm lý tin tức hôm đó.",
+  "Traded this day": "Đã giao dịch ngày này"
 }

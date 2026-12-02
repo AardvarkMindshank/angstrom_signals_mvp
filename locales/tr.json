@@ -3713,7 +3713,6 @@
   "The last score each day. Hollow dots: thin news that day (few independent stories).": "Her günün son puanı. İçi boş noktalar: o gün haber azdı (az sayıda bağımsız haber).",
   "Thin news": "Az haber",
   "News sentiment, −100 to +100": "Haber duyarlılığı, −100 ile +100",
-  "MarketNavi's daily reading of each asset, and its news sentiment that day": "MarketNavi'nin her varlık için günlük okuması ve o günkü haber duyarlılığı",
   "News sentiment that day, -100 to +100": "O günkü haber duyarlılığı, -100 ile +100",
   "Bitcoin price": "Bitcoin fiyatı",
   "S&P 500 price": "S&P 500 fiyatı",
@@ -3873,5 +3872,7 @@
   "Q{n} {year}": "{year} Ç{n}",
   "The quarter after": "Sonraki çeyrek",
   "Mood line over trades opened, {month}": "Açılan işlemler üzerinde ruh hâli çizgisi, {month}",
-  "Loading the new version…": "Yeni sürüm yükleniyor…"
+  "Loading the new version…": "Yeni sürüm yükleniyor…",
+  "The assets you traded that day, then your watchlist (six at most): MarketNavi's daily reading of each, and its news sentiment that day.": "O gün işlem yaptığınız varlıklar, ardından izleme listeniz (en fazla altı): MarketNavi'nin her biri için günlük okuması ve o günkü haber duyarlılığı.",
+  "Traded this day": "Bu gün işlem yapıldı"
 }
