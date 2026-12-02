@@ -4,6 +4,10 @@
 name: price-health
 on:
   workflow_dispatch:
+    inputs:
+      probe:
+        description: "A stock ticker: only show what the price source gives for it now, beside what is stored"
+        default: ""
 permissions:
   contents: read
 concurrency:
@@ -26,4 +30,5 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           RESEND_FROM: ${{ secrets.RESEND_FROM }}
-        run: python price_health.py | tee out.txt; { echo '### Price health'; echo '```'; cat out.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          PROBE: ${{ inputs.probe }}
+        run: if [ -n "$PROBE" ]; then python price_health.py --probe "$PROBE"; exit 0; fi; python price_health.py | tee out.txt; { echo '### Price health'; echo '```'; cat out.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

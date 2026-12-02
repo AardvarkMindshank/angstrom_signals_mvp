@@ -245,10 +245,26 @@ def tell_admins(supabase, report: dict, send=None, admins=None) -> int:
     return len(ids)
 
 
+def probe(supabase, ticker: str) -> None:
+    """What the price source gives for one stock right now, beside what is stored (market data only)."""
+    import yfinance as yf
+    from market_store import asset_market_key, frame_from_row, load_shared_market
+
+    raw = yf.Ticker(ticker).history(period="1mo")
+    print(f"Source rows for {ticker}: {len(raw)}; last 5:")
+    print(raw.tail(5)[["Open", "Close", "Volume"]].to_string())
+    key = asset_market_key("Stock", ticker)
+    frame = frame_from_row(load_shared_market(supabase, [key]).get(key))
+    print(f"Stored rows: {len(frame)}; last 5 dates: {[str(i)[:10] for i in frame.index[-5:]]}")
+
+
 def main() -> None:
     from supabase import create_client
 
     supabase = create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SERVICE_ROLE_KEY"])
+    if "--probe" in sys.argv:
+        probe(supabase, sys.argv[sys.argv.index("--probe") + 1].upper())
+        return
     r = run(supabase, dry="--dry" in sys.argv)
     if "--dry" not in sys.argv:
         tell_admins(supabase, r)
