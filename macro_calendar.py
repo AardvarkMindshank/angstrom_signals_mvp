@@ -47,6 +47,17 @@ KINDS = {
 }
 NAMED = ("market", "holiday", "early")      # kinds whose reference is the event's name
 
+# Each kind's official schedule, linked from the Tides timeline (a deadline has none).
+OFFICIAL = {
+    "fomc": ("https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm", "federalreserve.gov"),
+    "cpi": ("https://www.bls.gov/schedule/news_release/cpi.htm", "bls.gov"),
+    "jobs": ("https://www.bls.gov/schedule/news_release/empsit.htm", "bls.gov"),
+    "ppi": ("https://www.bls.gov/schedule/news_release/ppi.htm", "bls.gov"),
+    "market": ("https://www.nasdaq.com/23-5-trading", "nasdaq.com"),
+    "holiday": ("https://www.nyse.com/markets/hours-calendars", "nyse.com"),
+    "early": ("https://www.nyse.com/markets/hours-calendars", "nyse.com"),
+}
+
 # (kind, date, New York time, reference, note)
 EVENTS = (
     # Past Fed decisions, for the markers on the Tides timeline (Fed calendars 2024 to 2026).
@@ -195,8 +206,15 @@ def events() -> list[dict]:
         out.append({"kind": kind, "at": _moment(day, clock), "name": ref if kind in NAMED else k["name"],
                     "short": k["short"], "tier": k["tier"], "icon": k["icon"],
                     "why": (note + ". " + k["why"]) if kind == "market" and note else k["why"],
-                    "reference": ref, "note": note})
+                    "reference": ref, "note": note,
+                    "link": OFFICIAL.get(kind, ("", ""))[0], "source": OFFICIAL.get(kind, ("", ""))[1]})
     return sorted(out, key=lambda e: e["at"])
+
+
+def timeline(now: datetime | None = None, days: int = 23) -> list[dict]:
+    """Every event from two days back to `days` ahead, for the Tides timeline (it places them by date itself)."""
+    now = now or datetime.now(timezone.utc)
+    return [e for e in events() if now - timedelta(days=2) <= e["at"] <= now + timedelta(days=days)]
 
 
 def upcoming(now: datetime | None = None, days: int = 21) -> list[dict]:

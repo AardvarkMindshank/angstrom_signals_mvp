@@ -3859,5 +3859,13 @@
   "Needed {need} ({n} typical moves up) within {days} days; the highest was {best}": "Butuh {need} ({n} pergerakan tipikal naik) dalam {days} hari; tertinggi {best}",
   "Needed {need} ({n} typical moves down) within {days} days; the lowest was {best}": "Butuh {need} ({n} pergerakan tipikal turun) dalam {days} hari; terendah {best}",
   "Dropped to {stop} ({n} typical move down) first, before reaching {need}": "Turun dulu ke {stop} ({n} pergerakan tipikal turun), sebelum mencapai {need}",
-  "Rose to {stop} ({n} typical move up) first, before reaching {need}": "Naik dulu ke {stop} ({n} pergerakan tipikal naik), sebelum mencapai {need}"
+  "Rose to {stop} ({n} typical move up) first, before reaching {need}": "Naik dulu ke {stop} ({n} pergerakan tipikal naik), sebelum mencapai {need}",
+  "Major": "Besar",
+  "Notable": "Penting",
+  "Extreme": "Ekstrem",
+  "Market dates": "Tanggal pasar",
+  "Storm window (24 hours either side)": "Jendela badai (24 jam sebelum dan sesudah)",
+  "No official schedule": "Tidak ada jadwal resmi",
+  "Scheduled events, not forecasts. Hover a box for what the event is and why it matters; the link opens its official schedule. A box turns red inside its storm window.": "Acara terjadwal, bukan prakiraan. Arahkan kursor ke kotak untuk melihat apa acaranya dan mengapa penting; tautan membuka jadwal resminya. Kotak berubah merah di dalam jendela badainya.",
+  "The next three weeks, placed by date, in your time zone.": "Tiga minggu ke depan, ditempatkan menurut tanggal, dalam zona waktu Anda."
 }

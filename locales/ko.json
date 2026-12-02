@@ -3859,5 +3859,13 @@
   "Needed {need} ({n} typical moves up) within {days} days; the highest was {best}": "{days}일 안에 {need} 필요(일반적인 움직임 {n}배 상승); 최고가는 {best}",
   "Needed {need} ({n} typical moves down) within {days} days; the lowest was {best}": "{days}일 안에 {need} 필요(일반적인 움직임 {n}배 하락); 최저가는 {best}",
   "Dropped to {stop} ({n} typical move down) first, before reaching {need}": "{need}에 닿기 전에 먼저 {stop}까지 하락(일반적인 움직임 {n}배)",
-  "Rose to {stop} ({n} typical move up) first, before reaching {need}": "{need}에 닿기 전에 먼저 {stop}까지 상승(일반적인 움직임 {n}배)"
+  "Rose to {stop} ({n} typical move up) first, before reaching {need}": "{need}에 닿기 전에 먼저 {stop}까지 상승(일반적인 움직임 {n}배)",
+  "Major": "주요",
+  "Notable": "주목",
+  "Extreme": "극단",
+  "Market dates": "시장 일정",
+  "Storm window (24 hours either side)": "폭풍 구간(전후 24시간)",
+  "No official schedule": "공식 일정 없음",
+  "Scheduled events, not forecasts. Hover a box for what the event is and why it matters; the link opens its official schedule. A box turns red inside its storm window.": "예정된 일정이며 예측이 아닙니다. 상자에 마우스를 올리면 어떤 일정이고 왜 중요한지 볼 수 있으며, 링크는 공식 일정을 엽니다. 폭풍 구간에 들어가면 상자가 빨갛게 바뀝니다.",
+  "The next three weeks, placed by date, in your time zone.": "앞으로 3주를 날짜순으로, 내 시간대로 보여 줍니다."
 }

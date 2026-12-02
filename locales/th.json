@@ -3859,5 +3859,13 @@
   "Needed {need} ({n} typical moves up) within {days} days; the highest was {best}": "ต้องถึง {need} ({n} เท่าของการเคลื่อนไหวปกติขาขึ้น) ภายใน {days} วัน; สูงสุดคือ {best}",
   "Needed {need} ({n} typical moves down) within {days} days; the lowest was {best}": "ต้องถึง {need} ({n} เท่าของการเคลื่อนไหวปกติขาลง) ภายใน {days} วัน; ต่ำสุดคือ {best}",
   "Dropped to {stop} ({n} typical move down) first, before reaching {need}": "ลงไปที่ {stop} ({n} เท่าของการเคลื่อนไหวปกติขาลง) ก่อนจะถึง {need}",
-  "Rose to {stop} ({n} typical move up) first, before reaching {need}": "ขึ้นไปที่ {stop} ({n} เท่าของการเคลื่อนไหวปกติขาขึ้น) ก่อนจะถึง {need}"
+  "Rose to {stop} ({n} typical move up) first, before reaching {need}": "ขึ้นไปที่ {stop} ({n} เท่าของการเคลื่อนไหวปกติขาขึ้น) ก่อนจะถึง {need}",
+  "Major": "สำคัญมาก",
+  "Notable": "น่าจับตา",
+  "Extreme": "รุนแรง",
+  "Market dates": "วันสำคัญของตลาด",
+  "Storm window (24 hours either side)": "ช่วงพายุ (24 ชั่วโมงก่อนและหลัง)",
+  "No official schedule": "ไม่มีกำหนดการอย่างเป็นทางการ",
+  "Scheduled events, not forecasts. Hover a box for what the event is and why it matters; the link opens its official schedule. A box turns red inside its storm window.": "เหตุการณ์ตามกำหนด ไม่ใช่การพยากรณ์ วางเมาส์บนกล่องเพื่อดูว่าเหตุการณ์คืออะไรและสำคัญอย่างไร ลิงก์จะเปิดกำหนดการอย่างเป็นทางการ กล่องจะเป็นสีแดงเมื่ออยู่ในช่วงพายุ",
+  "The next three weeks, placed by date, in your time zone.": "สามสัปดาห์ข้างหน้า เรียงตามวันที่ ตามเขตเวลาของคุณ"
 }

@@ -3859,5 +3859,13 @@
   "Needed {need} ({n} typical moves up) within {days} days; the highest was {best}": "{days} gün içinde {need} gerekiyordu ({n} tipik hareket yukarı); en yüksek {best} oldu",
   "Needed {need} ({n} typical moves down) within {days} days; the lowest was {best}": "{days} gün içinde {need} gerekiyordu ({n} tipik hareket aşağı); en düşük {best} oldu",
   "Dropped to {stop} ({n} typical move down) first, before reaching {need}": "{need} seviyesine ulaşmadan önce {stop} seviyesine düştü ({n} tipik hareket aşağı)",
-  "Rose to {stop} ({n} typical move up) first, before reaching {need}": "{need} seviyesine ulaşmadan önce {stop} seviyesine yükseldi ({n} tipik hareket yukarı)"
+  "Rose to {stop} ({n} typical move up) first, before reaching {need}": "{need} seviyesine ulaşmadan önce {stop} seviyesine yükseldi ({n} tipik hareket yukarı)",
+  "Major": "Büyük",
+  "Notable": "Dikkate değer",
+  "Extreme": "Aşırı",
+  "Market dates": "Piyasa tarihleri",
+  "Storm window (24 hours either side)": "Fırtına penceresi (öncesi ve sonrası 24 saat)",
+  "No official schedule": "Resmî takvim yok",
+  "Scheduled events, not forecasts. Hover a box for what the event is and why it matters; the link opens its official schedule. A box turns red inside its storm window.": "Planlanmış olaylar, tahmin değil. Olayın ne olduğunu ve neden önemli olduğunu görmek için bir kutunun üzerine gelin; bağlantı resmî takvimini açar. Bir kutu fırtına penceresinde kırmızıya döner.",
+  "The next three weeks, placed by date, in your time zone.": "Önümüzdeki üç hafta, tarihe göre yerleştirilmiş, kendi saat diliminizde."
 }

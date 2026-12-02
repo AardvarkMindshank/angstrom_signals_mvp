@@ -3859,5 +3859,13 @@
   "Needed {need} ({n} typical moves up) within {days} days; the highest was {best}": "Brauchte {need} ({n} typische Bewegungen nach oben) innerhalb von {days} Tagen; das Hoch lag bei {best}",
   "Needed {need} ({n} typical moves down) within {days} days; the lowest was {best}": "Brauchte {need} ({n} typische Bewegungen nach unten) innerhalb von {days} Tagen; das Tief lag bei {best}",
   "Dropped to {stop} ({n} typical move down) first, before reaching {need}": "Fiel zuerst auf {stop} ({n} typische Bewegung nach unten), bevor {need} erreicht war",
-  "Rose to {stop} ({n} typical move up) first, before reaching {need}": "Stieg zuerst auf {stop} ({n} typische Bewegung nach oben), bevor {need} erreicht war"
+  "Rose to {stop} ({n} typical move up) first, before reaching {need}": "Stieg zuerst auf {stop} ({n} typische Bewegung nach oben), bevor {need} erreicht war",
+  "Major": "Groß",
+  "Notable": "Bemerkenswert",
+  "Extreme": "Extrem",
+  "Market dates": "Markttermine",
+  "Storm window (24 hours either side)": "Sturmfenster (24 Stunden davor und danach)",
+  "No official schedule": "Kein offizieller Zeitplan",
+  "Scheduled events, not forecasts. Hover a box for what the event is and why it matters; the link opens its official schedule. A box turns red inside its storm window.": "Geplante Termine, keine Prognosen. Fahre über ein Kästchen, um zu sehen, was der Termin ist und warum er zählt; der Link öffnet den offiziellen Zeitplan. Ein Kästchen wird in seinem Sturmfenster rot.",
+  "The next three weeks, placed by date, in your time zone.": "Die nächsten drei Wochen, nach Datum eingeordnet, in deiner Zeitzone."
 }

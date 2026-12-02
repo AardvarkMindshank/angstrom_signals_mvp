@@ -3859,5 +3859,13 @@
   "Needed {need} ({n} typical moves up) within {days} days; the highest was {best}": "Precisava de {need} ({n} movimentos típicos para cima) em {days} dias; a máxima foi {best}",
   "Needed {need} ({n} typical moves down) within {days} days; the lowest was {best}": "Precisava de {need} ({n} movimentos típicos para baixo) em {days} dias; a mínima foi {best}",
   "Dropped to {stop} ({n} typical move down) first, before reaching {need}": "Caiu primeiro para {stop} ({n} movimento típico para baixo), antes de atingir {need}",
-  "Rose to {stop} ({n} typical move up) first, before reaching {need}": "Subiu primeiro para {stop} ({n} movimento típico para cima), antes de atingir {need}"
+  "Rose to {stop} ({n} typical move up) first, before reaching {need}": "Subiu primeiro para {stop} ({n} movimento típico para cima), antes de atingir {need}",
+  "Major": "Grande",
+  "Notable": "Notável",
+  "Extreme": "Extremo",
+  "Market dates": "Datas do mercado",
+  "Storm window (24 hours either side)": "Janela de tempestade (24 horas antes e depois)",
+  "No official schedule": "Sem calendário oficial",
+  "Scheduled events, not forecasts. Hover a box for what the event is and why it matters; the link opens its official schedule. A box turns red inside its storm window.": "Eventos agendados, não previsões. Passe o cursor sobre um quadro para ver o que é o evento e por que importa; o link abre o calendário oficial. Um quadro fica vermelho dentro da sua janela de tempestade.",
+  "The next three weeks, placed by date, in your time zone.": "As próximas três semanas, posicionadas por data, no seu fuso horário."
 }

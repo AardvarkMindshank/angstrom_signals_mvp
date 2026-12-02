@@ -1965,3 +1965,51 @@ table.t.sig th.sentth { text-align: center; }
 /* Settings: an option of the row above it, indented under it (2 Dec 2026) */
 .srow2.subopt .stext { padding-left: 26px; }
 .srow2.subopt { border-top-style: dashed; }
+
+/* ⛈️ Storm warnings timeline (Tides, StormTimeline.jsx; approved design 2 Dec 2026) */
+.stl { display: flex; flex-direction: column; gap: 10px; }
+.stlegend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; color: var(--ang-soft); }
+.stlegend > span { display: inline-flex; align-items: center; gap: 5px; }
+.stpens { display: inline-flex; gap: 1px; flex: none; }
+.stpen path:first-child, .stpen path { stroke-width: 1.5; }
+.stpen.major path:first-child { stroke: var(--bad); } .stpen.major path:last-child { fill: var(--bad); stroke: none; }
+.stpen.notable path:first-child { stroke: var(--warn); } .stpen.notable path:last-child { fill: var(--warn); stroke: none; }
+.stpen.extreme path { stroke: var(--bad-ink); } .stpen.extreme rect { fill: var(--bad-ink); }
+.sthollow { width: 10px; height: 10px; border-radius: 999px; border: 2px solid var(--grey); box-sizing: border-box; display: inline-block; }
+.stband { width: 22px; height: 8px; border-radius: 999px; background: rgba(198,148,32,.28); display: inline-block; }
+.sthost { position: relative; width: 100%; min-height: 40px; }
+.sttrack { position: relative; width: 100%; }
+.sttrack > * { position: absolute; }
+.staxis { background: var(--ang-text); border-radius: 2px; }
+.stpast { height: 28px; background: repeating-linear-gradient(135deg, var(--ang-track) 0 6px, transparent 6px 12px); border-radius: 6px 0 0 6px; }
+.stpast.v { width: 28px; border-radius: 6px 6px 0 0; }
+.stwindow { border-radius: 999px; background: rgba(198,148,32,.24); }
+.sttick { background: var(--ang-border); } .sttick.strong { background: var(--ang-text); }
+.stday { text-align: center; font-size: 11px; font-weight: 500; color: var(--ang-muted); white-space: nowrap; line-height: 16px; }
+.stday.strong { font-size: 12px; font-weight: 700; color: var(--ang-text); }
+.stday.v { text-align: right; }
+.sttoday { background: var(--gold); }
+.sttodaypill { width: 64px; text-align: center; font-size: 11.5px; font-weight: 700; color: var(--note-ink); background: var(--note-bg); border: 1px solid var(--gold); border-radius: 999px; line-height: 18px; z-index: 1; }
+.stseg { opacity: .8; }
+.stdot { width: 14px; height: 14px; box-sizing: border-box; border-radius: 999px; transform: translate(-50%, -50%); background: var(--ang-text); border: 2px solid var(--ang-surface); box-shadow: 0 0 0 1.5px var(--ang-text); z-index: 1; }
+.stdot:not(.major) { width: 11px; height: 11px; }
+.stdot.extreme { width: 13px; height: 13px; border-radius: 3px; background: var(--bad-ink); box-shadow: 0 0 0 1.5px var(--bad-ink); }
+.stdot.market { background: var(--ang-surface); border-color: var(--grey); box-shadow: none; }
+.stdot.storm { background: var(--bad); box-shadow: 0 0 0 1.5px var(--bad); }
+.stdot.past { background: var(--grey); box-shadow: 0 0 0 1.5px var(--grey); }
+.stbox { box-sizing: border-box; padding: 10px 12px; display: flex; flex-direction: column; gap: 3px; border-radius: 14px; cursor: help;
+  background: var(--ang-surface); border: 1px solid var(--ang-border); box-shadow: 0 6px 18px rgba(6,26,50,.07); overflow: hidden; z-index: 2; }
+.stbox.market { border-style: dashed; box-shadow: none; }
+.stbox.storm { border: 2px solid var(--bad); background: var(--bad-bg); }
+.stbox.past { opacity: .55; }
+.sthead { display: flex; align-items: center; gap: 7px; }
+.sthead b { flex: 1; min-width: 0; font-size: 13.5px; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.sticon { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; flex: none; background: var(--ang-text); color: var(--ang-surface); }
+.stbox.market .sticon { background: var(--ang-track); color: var(--ang-muted); }
+.stbox.storm .sticon { background: var(--bad); color: #fff; }
+.stline { font-size: 12.5px; color: var(--ang-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stnow { color: var(--bad); font-weight: 700; }
+.stlink { font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; text-decoration: none; color: var(--note-ink); min-height: 20px; }
+.stlink:hover { color: var(--ang-text); }
+.stlinkless { font-size: 12px; }
+.stfoot { margin: 0; font-size: 12.5px; }

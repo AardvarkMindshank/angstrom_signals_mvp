@@ -3859,5 +3859,13 @@
   "Needed {need} ({n} typical moves up) within {days} days; the highest was {best}": "{days}日以内に{need}が必要でした（典型的な値動き{n}回分の上昇）。高値は{best}",
   "Needed {need} ({n} typical moves down) within {days} days; the lowest was {best}": "{days}日以内に{need}が必要でした（典型的な値動き{n}回分の下落）。安値は{best}",
   "Dropped to {stop} ({n} typical move down) first, before reaching {need}": "{need}に届く前に、先に{stop}まで下落（典型的な値動き{n}回分）",
-  "Rose to {stop} ({n} typical move up) first, before reaching {need}": "{need}に届く前に、先に{stop}まで上昇（典型的な値動き{n}回分）"
+  "Rose to {stop} ({n} typical move up) first, before reaching {need}": "{need}に届く前に、先に{stop}まで上昇（典型的な値動き{n}回分）",
+  "Major": "重要",
+  "Notable": "注目",
+  "Extreme": "極端",
+  "Market dates": "市場の日程",
+  "Storm window (24 hours either side)": "嵐の時間帯（前後24時間）",
+  "No official schedule": "公式スケジュールなし",
+  "Scheduled events, not forecasts. Hover a box for what the event is and why it matters; the link opens its official schedule. A box turns red inside its storm window.": "予定されたイベントであり、予測ではありません。ボックスにカーソルを合わせると、イベントの内容と重要な理由が表示されます。リンクは公式スケジュールを開きます。嵐の時間帯に入るとボックスが赤くなります。",
+  "The next three weeks, placed by date, in your time zone.": "今後3週間を日付順に、あなたのタイムゾーンで表示します。"
 }

@@ -7,6 +7,7 @@ import { supabase, me } from "../../lib/supabase.js";
 import { saveSettings } from "../../lib/account.js";
 import { postComment } from "../../lib/assets.js";
 import { signed } from "../../lib/format.js";
+import StormTimeline from "./StormTimeline.jsx";
 
 // 🌊 Tides: the macro picture. The sky and sea are drawn from the readings (calm to storm, the water level from the
 // Tide's score); then the Navigator's factual note, your take, the storm-warnings calendar, the waves and the
@@ -55,19 +56,11 @@ export default function Tides({ account }) {
         <Take since={d.since} score={d.tide_score} words={d.tide_words} />
       </div>
 
-      {d.events.length > 0 && (
+      {(d.timeline || []).length > 0 && (
         <section className="card">
           <h2><Icon n="flag-triangle-right" /> {T("Storm warnings: the macro calendar")}</h2>
-          <p className="sub">{T("(two pennants: major, one: notable, square flag: extreme)")}</p>
-          <div className="tevents">
-            {d.events.map((e, i) => (
-              <div key={i} className={"tev " + e.state} title={e.tip}>
-                <div className="m"><Flags f={e.flags} /> <Emo e={e.icon} size={15} /></div>
-                <b>{e.name} · {e.ref}</b>
-                <div className="m">{e.day} · {e.when}</div>
-              </div>
-            ))}
-          </div>
+          <p className="sub">{T("The next three weeks, placed by date, in your time zone.")}</p>
+          <StormTimeline events={d.timeline} now={d.now} />
         </section>
       )}
 

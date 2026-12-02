@@ -73,6 +73,17 @@ def build(db, lang: str, range_key: str = "1Y") -> dict:
                            "day": f"{local:%a %d %b}", "when": mc.when_words(e["at"], now),
                            "tip": t("{name} ({ref}) at {time} New York.", name=t(e["name"]), ref=e["reference"], time=f"{local:%H:%M}")
                                   + f" {t(e['why'])}" + (f" ({e['note']})" if e["note"] else "") + " " + t("A scheduled event, not a forecast.")})
+        timeline = []
+        for e in mc.timeline(now):
+            delta = (e["at"] - now).total_seconds()
+            local = e["at"].astimezone(mc.NEW_YORK)
+            timeline.append({"at": int(e["at"].timestamp() * 1000), "kind": e["kind"],
+                             "tier": e["tier"], "name": t(e["name"]), "ref": "" if e["kind"] in mc.NAMED else e["reference"],
+                             "when": mc.when_words(e["at"], now), "link": e["link"], "source": e["source"],
+                             "storm": e["tier"] != 0 and abs(delta) <= 24 * 3600,
+                             "tip": t("{name} ({ref}) at {time} New York.", name=t(e["name"]), ref=e["reference"], time=f"{local:%H:%M}")
+                                    + f" {t(e['why'])}" + (f" ({e['note']})" if e["note"] and e["note"] != "added by hand" else "")
+                                    + " " + t("A scheduled event, not a forecast.")})
         cur = snap.get("currents") or {}
         families = []
         for fam in tv.FAMILY_ORDER:
@@ -128,6 +139,7 @@ def build(db, lang: str, range_key: str = "1Y") -> dict:
                 side.append({"name": nm, "val": t("30 days {change}", change=f"{r['change_30']:+.1f}%"),
                              "meta": t("{band} for 5 years", band=t(td.band(r.get("score")) or "")), "tip": tip})
         return {"ready": True, "hero": hero, "note": td.summary(snap, upcoming, now), "events": events,
+                "timeline": timeline, "now": int(now.timestamp() * 1000),
                 "waves": _src(tv.waves(snap, range_key if range_key in tv.RANGES else "1Y")), "ranges": list(tv.RANGES),
                 "range": range_key if range_key in tv.RANGES else "1Y", "families": families, "side": side,
                 "since": td.since(snap), "tide_score": None if tide.get("score") is None else round(float(tide["score"]) * 100),

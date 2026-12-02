@@ -3859,5 +3859,13 @@
   "Needed {need} ({n} typical moves up) within {days} days; the highest was {best}": "Cần {need} ({n} biến động điển hình đi lên) trong {days} ngày; cao nhất là {best}",
   "Needed {need} ({n} typical moves down) within {days} days; the lowest was {best}": "Cần {need} ({n} biến động điển hình đi xuống) trong {days} ngày; thấp nhất là {best}",
   "Dropped to {stop} ({n} typical move down) first, before reaching {need}": "Giảm xuống {stop} ({n} biến động điển hình đi xuống) trước khi đạt {need}",
-  "Rose to {stop} ({n} typical move up) first, before reaching {need}": "Tăng lên {stop} ({n} biến động điển hình đi lên) trước khi đạt {need}"
+  "Rose to {stop} ({n} typical move up) first, before reaching {need}": "Tăng lên {stop} ({n} biến động điển hình đi lên) trước khi đạt {need}",
+  "Major": "Lớn",
+  "Notable": "Đáng chú ý",
+  "Extreme": "Cực đoan",
+  "Market dates": "Mốc thị trường",
+  "Storm window (24 hours either side)": "Cửa sổ bão (24 giờ trước và sau)",
+  "No official schedule": "Không có lịch chính thức",
+  "Scheduled events, not forecasts. Hover a box for what the event is and why it matters; the link opens its official schedule. A box turns red inside its storm window.": "Sự kiện theo lịch, không phải dự báo. Di chuột lên một ô để xem sự kiện là gì và vì sao quan trọng; liên kết mở lịch chính thức. Ô chuyển sang màu đỏ khi ở trong cửa sổ bão.",
+  "The next three weeks, placed by date, in your time zone.": "Ba tuần tới, xếp theo ngày, theo múi giờ của bạn."
 }
