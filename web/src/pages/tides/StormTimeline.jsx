@@ -149,13 +149,21 @@ export default function StormTimeline({ events, now }) {
     const Y0 = 34, PER = 46, LX = 62, BL = 96, BH = 112, GAP = 10;
     const BW = width - BL;
     const py = (d) => Y0 + d * PER;
-    let lastBottom = -1e9, run = 0;
-    const placed = shown.map((e) => {
+    let lastBottom = -1e9;
+    const RIGHT = BL - 12, STEP = 8;
+    const placed = [];
+    shown.forEach((e) => {
       const y = py(e.d);
       let top = y - 22;
-      if (top < lastBottom + GAP) { top = lastBottom + GAP; run += 1; } else run = 0;
+      if (top < lastBottom + GAP) top = lastBottom + GAP;
       lastBottom = top + BH;
-      return { e, y, top, mid: LX + 10 + Math.min(run, 3) * 6 };    // pushed boxes: each connector its own lane
+      const ay = Math.max(top + 16, Math.min(top + BH - 16, y));
+      const a = Math.min(y, ay) - 4, b = Math.max(y, ay) + 4;
+      // Connectors that run alongside an earlier one step to its left, so they never share a line or cross
+      // (Angus, 3 Dec 2026: two events close together had their links on top of each other).
+      const beside = placed.filter((p) => p.a < b && a < p.b).map((p) => p.mid);
+      const mid = beside.length ? Math.max(LX + 6, Math.min(...beside) - STEP) : RIGHT;
+      placed.push({ e, y, top, ay, a, b, mid });
     });
     const height = Math.max(py(SPAN) + 20, lastBottom + 10);
     body = (
@@ -174,8 +182,7 @@ export default function StormTimeline({ events, now }) {
         ))}
         <div className="sttoday" style={line(LX - 16, py(tNow) - 1, 32, 2)} />
         <span className="sttodaypill" style={{ left: LX + 4, top: py(tNow) - 22 }}>{T("Today")}</span>
-        {placed.map(({ e, y, top, mid }) => {
-          const ay = Math.max(top + 16, Math.min(top + BH - 16, y));
+        {placed.map(({ e, y, top, ay, mid }) => {
           const c = { background: ink(e) };
           return (
             <React.Fragment key={e.at + e.kind}>
