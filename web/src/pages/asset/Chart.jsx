@@ -172,9 +172,9 @@ function Technical({ bars, pair, assetKey, crypto }) {
       grid: { vertLines: { color: grid }, horzLines: { color: grid } }, rightPriceScale: { borderColor: grid, minimumWidth: 64 },
       timeScale: { borderColor: grid, timeVisible: tf === "1h" || tf === "4h" }, crosshair: { mode: CrosshairMode.Normal }, autoSize: true, ...(extra || {}) });
     const charts = [];
-    // The lower charts can't be dragged or zoomed on their own: they follow the main chart (and touches on them
-    // scroll the page on a phone).
-    const fixedX = { handleScroll: false, handleScale: false };
+    // Every chart can be dragged and zoomed, and all of them move together (Angus, 3 Dec 2026: a lower strip used to
+    // move on its own). Up-and-down touches on the lower strips still scroll the page on a phone.
+    const fixedX = { handleScroll: { mouseWheel: true, pressedMouseMove: true, horzTouchDrag: true, vertTouchDrag: false } };
     const chart = createChart(box.current, base(420)); charts.push(chart);
     const c = chart.addSeries(CandlestickSeries, { upColor: good, downColor: bad, borderVisible: false, wickUpColor: good, wickDownColor: bad });
     c.setData(rows);
@@ -220,12 +220,21 @@ function Technical({ bars, pair, assetKey, crypto }) {
       m.setData(pts(stepAt(sent[market] || [], times)));
       a.createPriceLine({ price: 0, color: grey, lineWidth: 1, lineStyle: 1, axisLabelVisible: false });
     }
-    // The lower charts follow the main chart's scrolling and zooming.
-    const sync = (r) => { if (r) charts.slice(1).forEach((ch) => ch.timeScale().setVisibleLogicalRange(r)); };
-    chart.timeScale().subscribeVisibleLogicalRangeChange(sync);
+    // Whichever chart is dragged or zoomed, the others follow it.
+    let moving = false;
+    const follows = charts.map((src) => {
+      const fn = (r) => {
+        if (!r || moving) return;
+        moving = true;
+        charts.forEach((ch) => { if (ch !== src) ch.timeScale().setVisibleLogicalRange(r); });
+        moving = false;
+      };
+      src.timeScale().subscribeVisibleLogicalRangeChange(fn);
+      return [src, fn];
+    });
     const shown = tf === "1w" ? 104 : 160;
     if (rows.length > shown) chart.timeScale().setVisibleLogicalRange({ from: rows.length - shown, to: rows.length + 2 });
-    return () => { chart.timeScale().unsubscribeVisibleLogicalRangeChange(sync); charts.forEach((ch) => ch.remove()); };
+    return () => { follows.forEach(([ch, fn]) => ch.timeScale().unsubscribeVisibleLogicalRangeChange(fn)); charts.forEach((ch) => ch.remove()); };
   }, [rows, on, son, sent]);
 
   return (
