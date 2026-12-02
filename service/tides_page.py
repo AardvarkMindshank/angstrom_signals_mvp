@@ -141,6 +141,8 @@ def build(db, lang: str, range_key: str = "1Y") -> dict:
         return {"ready": True, "hero": hero, "note": td.summary(snap, upcoming, now), "events": events,
                 "timeline": timeline, "now": int(now.timestamp() * 1000),
                 "waves": _src(tv.waves(snap, range_key if range_key in tv.RANGES else "1Y")), "ranges": list(tv.RANGES),
+                "waves_phone": _src(tv.waves(snap, range_key if range_key in tv.RANGES else "1Y", phone=True)),
+                "wave_lanes": tv.wave_lanes(snap),
                 "range": range_key if range_key in tv.RANGES else "1Y", "families": families, "side": side,
                 "since": td.since(snap), "tide_score": None if tide.get("score") is None else round(float(tide["score"]) * 100),
                 "tide_words": " ".join(td.TIDE_WORDS.get(tide.get("label"), ("", "", ""))[:2]),

@@ -2013,3 +2013,17 @@ table.t.sig th.sentth { text-align: center; }
 .stlink:hover { color: var(--ang-text); }
 .stlinkless { font-size: 12px; }
 .stfoot { margin: 0; font-size: 12.5px; }
+
+/* 〰️ The waves on a phone (WavesPhone.jsx): names pinned left, curves scroll under them */
+.wvp { display: flex; flex-direction: column; gap: 8px; margin: 10px 0 4px; }
+.wvtoggle { align-self: flex-end; display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 13px; font-weight: 600;
+  padding: 7px 12px; border-radius: 999px; border: 1px solid var(--ang-border); background: var(--ang-surface); color: var(--ang-text); cursor: pointer; min-height: 36px; }
+.wvscroll { display: flex; overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+.wvnames { position: sticky; left: 0; z-index: 1; flex: none; width: 118px; background: var(--ang-surface);
+  box-shadow: 6px 0 8px -6px rgba(6,26,50,.18); }
+.wvname { position: absolute; left: 0; right: 6px; display: flex; flex-direction: column; line-height: 1.15; }
+.wvname span { font-size: 12px; color: var(--ang-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wvname.b span { font-size: 13px; font-weight: 700; }
+.wvname small { font-size: 9.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wvcurves { flex: none; width: auto; display: block; max-width: none; }
+.night .wvcurves { filter: invert(.88) hue-rotate(180deg); }

@@ -3868,5 +3868,8 @@
   "No official schedule": "공식 일정 없음",
   "Scheduled events, not forecasts. Hover a box for what the event is and why it matters; the link opens its official schedule. A box turns red inside its storm window.": "예정된 일정이며 예측이 아닙니다. 상자에 마우스를 올리면 어떤 일정이고 왜 중요한지 볼 수 있으며, 링크는 공식 일정을 엽니다. 폭풍 구간에 들어가면 상자가 빨갛게 바뀝니다.",
   "The next three weeks, placed by date, in your time zone.": "앞으로 3주를 날짜순으로, 내 시간대로 보여 줍니다.",
-  "Scheduled events, not forecasts. Each link opens the event's official schedule. A box turns red inside its storm window.": "예정된 일정이며 예측이 아닙니다. 각 링크는 해당 일정의 공식 일정을 엽니다. 폭풍 구간에 들어가면 상자가 빨갛게 바뀝니다."
+  "Scheduled events, not forecasts. Each link opens the event's official schedule. A box turns red inside its storm window.": "예정된 일정이며 예측이 아닙니다. 각 링크는 해당 일정의 공식 일정을 엽니다. 폭풍 구간에 들어가면 상자가 빨갛게 바뀝니다.",
+  "Swell = the Tide": "너울 = 조류",
+  "Swipe through time": "밀어서 시간 보기",
+  "Whole timeline": "전체 기간"
 }

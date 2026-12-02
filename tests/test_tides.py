@@ -172,3 +172,19 @@ def test_refresh_since_close_rebuilds_a_snapshot_from_before_the_close(monkeypat
     assert tides.refresh_since_close(before, now, log=lambda *_: None) and before.inserted
     after = Q([{"computed_at": "2026-11-24T21:33:00+00:00", "version": tides.VERSION}])
     assert not tides.refresh_since_close(after, now, log=lambda *_: None) and not after.inserted
+
+
+def test_phone_waves_leave_the_names_to_the_page():
+    import base64
+    import re
+
+    import tides_view as tv
+
+    snap = json.loads(json.dumps(td.snapshot(_raw())))
+    lanes = tv.wave_lanes(snap)
+    for key in tv.RANGES:
+        svg = base64.b64decode(re.search(r"base64,([^']+)'", tv.waves(snap, key, phone=True)).group(1)).decode()
+        assert f"viewBox='0 0 {tv.PHONE_WIDTH[key]} {lanes['height']}'" in svg
+        assert "Swell = the Tide" not in svg and "Credit" not in svg and svg.count("<path") == len(lanes["rows"])
+    assert lanes["rows"][0]["name"] == "Swell = the Tide" and lanes["rows"][0]["bold"]
+    assert [r["y"] for r in lanes["rows"]] == sorted(r["y"] for r in lanes["rows"])

@@ -168,6 +168,7 @@ async function dayMode(ctx) {
   await shot(phone, "phone_snapshot", { hash: "snapshot" });
   await shot(phone, "phone_chart", { hash: "asset/Crypto%7Cbitcoin/chart", wait: 8000 });
   await shot(phone, "phone_tradelog", { hash: "tradelog", wait: 5000, sample: true });
+  if (ONLY.includes("dbg_phone_waves")) await shot(phone, "dbg_phone_waves", { hash: "tides", wait: 7000, before: (p) => p.evaluate(() => { const e = document.querySelector(".wvp"); if (e) window.scrollTo(0, e.getBoundingClientRect().top + window.scrollY - 120); }) });
   if (ONLY.includes("dbg_phone_storm")) await shot(phone, "dbg_phone_storm", { hash: "tides", wait: 7000, before: toStorm, full: true });
   await browser.close();
 })();

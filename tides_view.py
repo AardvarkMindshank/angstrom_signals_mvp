@@ -252,9 +252,32 @@ def _dated(wave, dates: list[str]) -> dict[str, float]:
     return dict(zip(dates[-len(wave):], wave)) if wave else {}
 
 
-def waves(snap: dict, range_key: str = "1Y") -> str:
+# Phone version (the new app): drawn wider with no names, which the page pins on the left as text while the
+# curves scroll under them. Width in CSS px per range: 3M about fits a phone, 2Y is about four screens.
+PHONE_WIDTH = {"3M": 360, "6M": 560, "1Y": 820, "2Y": 1150}
+
+
+def wave_lanes(snap: dict) -> dict:
+    """The waves' lane names for the phone version, with each lane's height in the drawing (same layout as waves())."""
+    cur = [c for k in td.CURRENT_KEYS if (c := (snap.get("currents") or {}).get(k)) and c.get("status") == "ok"
+           and c.get("weight") and c.get("wave")]
+    lane, top, swell_y = 34, 140, 92
+    t_ = snap.get("tide") or {}
+    name, plain, _ = td.TIDE_WORDS.get(t_.get("label"), ("Tide", "", ""))
+    name, plain = t(name), (t(plain) if plain else "")
+    rows = [{"y": swell_y, "name": t("Swell = the Tide"), "bold": True,
+             "state": f"{ {'in': '▲', 'out': '▼'}.get(t_.get('label'), '▶') } {name.lower()} · {plain}",
+             "tone": {"in": "#16a34a", "out": "#dc2626"}.get(t_.get("label"), "#64748b")}]
+    for i, c in enumerate(cur):
+        pull, _cls, tone = pull_of(c)
+        rows.append({"y": top + lane * i + lane / 2, "name": t(c["name"]), "bold": False,
+                     "state": f"{ARROW[c['direction']]} {t(c['direction'])} · {t(pull)}", "tone": tone})
+    return {"rows": rows, "height": top + lane * len(cur) + 46}
+
+
+def waves(snap: dict, range_key: str = "1Y", phone: bool = False) -> str:
     """Each voting current's pull (-1 to +1) and the swell (the Tide's score) on one time axis, like the charts:
-    month ticks along the bottom and past Fed decisions as dashed lines."""
+    month ticks along the bottom and past Fed decisions as dashed lines. phone: wider, without the names."""
     days = RANGES.get(range_key, 252)
     cur = [c for k in td.CURRENT_KEYS if (c := (snap.get("currents") or {}).get(k)) and c.get("status") == "ok"
            and c.get("weight") and c.get("wave")]
@@ -264,6 +287,10 @@ def waves(snap: dict, range_key: str = "1Y") -> str:
     dates = [d for d, _v in hist]
     all_dates = [d for d, _v in (snap.get("tide") or {}).get("history") or []]
     x0, x1, lane, top = 170, 980, 34, 140
+    vb_w = 1000
+    if phone:
+        vb_w = PHONE_WIDTH.get(range_key, 820)
+        x0, x1 = 6, vb_w - 18
     rows_bottom = top + lane * len(cur)
     height = rows_bottom + 46
     n = len(dates)
@@ -321,8 +348,9 @@ def waves(snap: dict, range_key: str = "1Y") -> str:
     body += [f"<rect x='{x0}' y='{swell_y - 0.2 * 45:.1f}' width='{x1 - x0}' height='{0.4 * 45:.1f}' "
              f"fill='#94a3b8' fill-opacity='.18'/>",
              f"<line x1='{x0}' x2='{x1}' y1='{swell_y}' y2='{swell_y}' stroke='#94a3b8'/>",
-             f"<path d='{path(dict(hist), swell_y, 45)}' fill='none' stroke='#2563eb' stroke-width='2.5'/>",
-             t("<text x='12' y='{swell_y_4}' font-size='13' font-weight='700' fill='#64748b'>Swell = the Tide</text>", swell_y_4=swell_y - 4),
+             f"<path d='{path(dict(hist), swell_y, 45)}' fill='none' stroke='#2563eb' stroke-width='2.5'/>"]
+    if not phone:
+        body += [t("<text x='12' y='{swell_y_4}' font-size='13' font-weight='700' fill='#64748b'>Swell = the Tide</text>", swell_y_4=swell_y - 4),
              f"<text x='12' y='{swell_y + 12}' font-size='9.5' fill='{tide_tone}'>{esc(tide_state)}</text>"]
     colours = ("#f97316", "#10b981", "#8b5cf6", "#ec4899", "#14b8a6", "#eab308", "#64748b", "#ef4444", "#0ea5e9")
     for i, c in enumerate(cur):
@@ -331,11 +359,13 @@ def waves(snap: dict, range_key: str = "1Y") -> str:
         body.append(f"<path d='{path(_dated(c['wave'], all_dates), cy, 13)}' fill='none' "
                     f"stroke='{colours[i % len(colours)]}' stroke-width='1.5'/>")
         pull, _cls, tone = pull_of(c)
+        if phone:
+            continue
         body.append(f"<text x='12' y='{cy - 2}' font-size='12' fill='#64748b'>{esc(c['icon'])} {esc(t(c['name']))}</text>")
         body.append(f"<text x='30' y='{cy + 12}' font-size='9' fill='{tone}'>{ARROW[c['direction']]} "
                     f"{esc(t(c['direction']))} · {esc(t(pull))}</text>")
     first, last = dates[0], dates[-1]
-    svg = img(f"<svg viewBox='0 0 1000 {height}' font-family='Source Sans Pro, Segoe UI, Helvetica, Arial, "
+    svg = img(f"<svg viewBox='0 0 {vb_w} {height}' width='{vb_w}' height='{height}' font-family='Source Sans Pro, Segoe UI, Helvetica, Arial, "
               f"sans-serif'>" + "".join(body) + "</svg>", "wv",
               t('Each current and the swell from {first} to {last}', first=first, last=last))
     return ("<div class='card waves'>" + svg + "<div class='foot' style='margin-top:4px'>"

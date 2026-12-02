@@ -8,6 +8,7 @@ import { saveSettings } from "../../lib/account.js";
 import { postComment } from "../../lib/assets.js";
 import { signed } from "../../lib/format.js";
 import StormTimeline from "./StormTimeline.jsx";
+import Waves from "./WavesPhone.jsx";
 
 // 🌊 Tides: the macro picture. The sky and sea are drawn from the readings (calm to storm, the water level from the
 // Tide's score); then the Navigator's factual note, your take, the storm-warnings calendar, the waves and the
@@ -71,7 +72,7 @@ export default function Tides({ account }) {
             {d.ranges.map((r) => <button key={r} type="button" className={range === r ? "on" : ""} aria-pressed={range === r} onClick={() => pick(r)}>{r}</button>)}
           </div>
         </div>
-        {d.waves && <img className="twaves" src={d.waves} alt={T("Each current and the swell")} />}
+        <Waves full={d.waves} phone={d.waves_phone} lanes={d.wave_lanes} alt={T("Each current and the swell")} />
         <p className="sub">{T("Above a lane's line pulls towards risk-taking, below pulls away. The swell is the Tide's score: each family's average, weighted (money and rates 30%, growth and credit 30%, safe havens 20%, rotation 20%); the grey band is slack. Dashed lines mark past releases: red Fed rate decisions, amber CPI inflation, purple jobs reports. Drawn from the readings, nothing added.")}</p>
       </section>
 

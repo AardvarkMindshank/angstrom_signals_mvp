@@ -3868,5 +3868,8 @@
   "No official schedule": "ไม่มีกำหนดการอย่างเป็นทางการ",
   "Scheduled events, not forecasts. Hover a box for what the event is and why it matters; the link opens its official schedule. A box turns red inside its storm window.": "เหตุการณ์ตามกำหนด ไม่ใช่การพยากรณ์ วางเมาส์บนกล่องเพื่อดูว่าเหตุการณ์คืออะไรและสำคัญอย่างไร ลิงก์จะเปิดกำหนดการอย่างเป็นทางการ กล่องจะเป็นสีแดงเมื่ออยู่ในช่วงพายุ",
   "The next three weeks, placed by date, in your time zone.": "สามสัปดาห์ข้างหน้า เรียงตามวันที่ ตามเขตเวลาของคุณ",
-  "Scheduled events, not forecasts. Each link opens the event's official schedule. A box turns red inside its storm window.": "เหตุการณ์ตามกำหนด ไม่ใช่การพยากรณ์ ลิงก์แต่ละอันจะเปิดกำหนดการอย่างเป็นทางการของเหตุการณ์ กล่องจะเป็นสีแดงเมื่ออยู่ในช่วงพายุ"
+  "Scheduled events, not forecasts. Each link opens the event's official schedule. A box turns red inside its storm window.": "เหตุการณ์ตามกำหนด ไม่ใช่การพยากรณ์ ลิงก์แต่ละอันจะเปิดกำหนดการอย่างเป็นทางการของเหตุการณ์ กล่องจะเป็นสีแดงเมื่ออยู่ในช่วงพายุ",
+  "Swell = the Tide": "คลื่นใหญ่ = Tide",
+  "Swipe through time": "ปัดเพื่อดูตามเวลา",
+  "Whole timeline": "ทั้งช่วงเวลา"
 }

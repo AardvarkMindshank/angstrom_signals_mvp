@@ -3868,5 +3868,8 @@
   "No official schedule": "Sem calendário oficial",
   "Scheduled events, not forecasts. Hover a box for what the event is and why it matters; the link opens its official schedule. A box turns red inside its storm window.": "Eventos agendados, não previsões. Passe o cursor sobre um quadro para ver o que é o evento e por que importa; o link abre o calendário oficial. Um quadro fica vermelho dentro da sua janela de tempestade.",
   "The next three weeks, placed by date, in your time zone.": "As próximas três semanas, posicionadas por data, no seu fuso horário.",
-  "Scheduled events, not forecasts. Each link opens the event's official schedule. A box turns red inside its storm window.": "Eventos agendados, não previsões. Cada link abre o calendário oficial do evento. Um quadro fica vermelho dentro da sua janela de tempestade."
+  "Scheduled events, not forecasts. Each link opens the event's official schedule. A box turns red inside its storm window.": "Eventos agendados, não previsões. Cada link abre o calendário oficial do evento. Um quadro fica vermelho dentro da sua janela de tempestade.",
+  "Swell = the Tide": "Ondulação = a Maré",
+  "Swipe through time": "Deslizar pelo tempo",
+  "Whole timeline": "Linha do tempo inteira"
 }
