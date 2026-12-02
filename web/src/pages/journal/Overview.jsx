@@ -80,7 +80,9 @@ function Stepper({ label, short, back, fwd, home, kind }) {
       <span className="jmonth"><span className="jlong">{label}</span><span className="jshort">{short || label}</span></span>
       {fwd ? <a className="jround" {...fwd} aria-label={AFTER[kind]()} title={AFTER[kind]()}><Icon n="chevron-right" size={16} /></a>
         : <span className="jround off" aria-hidden="true"><Icon n="chevron-right" size={16} /></span>}
-      {home && <a className="jtodaybtn" {...home} title={T("Back to today")}>{T("Today")}<Icon n="arrow-right" size={14} /></a>}
+      {/* always takes its space (hidden when already on today), so the arrows and label never move */}
+      {home ? <a className="jtodaybtn" {...home} title={T("Back to today")}>{T("Today")}<Icon n="arrow-right" size={14} /></a>
+        : <span className="jtodaybtn hold" aria-hidden="true">{T("Today")}<Icon n="arrow-right" size={14} /></span>}
     </div>
   );
 }
