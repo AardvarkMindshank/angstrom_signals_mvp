@@ -2052,3 +2052,5 @@ table.t.sig th.sentth { text-align: center; }
   .jtodaybtn { padding: 0 9px; }
 }
 .freshspin { animation: busyspin .9s linear infinite; }
+.jstep2 .jshort { display: none; }
+@media (max-width: 640px) { .jstep2 .jlong { display: none; } .jstep2 .jshort { display: inline; } .jobar { gap: 5px; } .jobar .jstep2 { gap: 5px; } }

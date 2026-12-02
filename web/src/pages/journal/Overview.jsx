@@ -53,8 +53,8 @@ function chosen(route, today) {
 const href = (start, period, today) => (start === monthStart(today) && period === "month" ? "#journal" : `#journal/overview/${start}/${period}`);
 const yearOf = (d) => d.slice(0, 4);
 // "30 Nov – 6 Dec", "December 2026", "Q4 2026" (the week's year only when it isn't this year's)
-export function periodName(start, period, today) {
-  if (period === "month") return monthLabel(start);
+export function periodName(start, period, today, short) {
+  if (period === "month") return short ? fmt({ month: "short", year: "numeric" }).format(at(start)) : monthLabel(start);
   if (period === "quarter") return T("Q{n} {year}", { n: Math.floor((Number(start.slice(5, 7)) - 1) / 3) + 1, year: yearOf(start) });
   const end = shiftDay(start, 6);
   const f = fmt(yearOf(end) === yearOf(today) ? { day: "numeric", month: "short" } : { day: "numeric", month: "short", year: "numeric" });
@@ -73,11 +73,11 @@ const BEFORE = { week: () => T("The week before"), month: () => T("The month bef
 const AFTER = { week: () => T("The week after"), month: () => T("The month after"), quarter: () => T("The quarter after") };
 
 // ‹ label › with a Today button when away from the current one: the Overview's period, and the calendar's month.
-function Stepper({ label, back, fwd, home, kind }) {
+function Stepper({ label, short, back, fwd, home, kind }) {
   return (
     <div className="jstep2">
       <a className="jround" {...back} aria-label={BEFORE[kind]()} title={BEFORE[kind]()}><Icon n="chevron-left" size={16} /></a>
-      <span className="jmonth">{label}</span>
+      <span className="jmonth"><span className="jlong">{label}</span><span className="jshort">{short || label}</span></span>
       {fwd ? <a className="jround" {...fwd} aria-label={AFTER[kind]()} title={AFTER[kind]()}><Icon n="chevron-right" size={16} /></a>
         : <span className="jround off" aria-hidden="true"><Icon n="chevron-right" size={16} /></span>}
       {home && <a className="jtodaybtn" {...home} title={T("Back to today")}>{T("Today")}<Icon n="arrow-right" size={14} /></a>}
@@ -110,7 +110,7 @@ export function OverviewBar({ account, route }) {
         </select>
         <Icon n="chevron-down" size={14} />
       </label>
-      <Stepper kind={period} label={periodName(start, period, today)} back={to(step(start, period, -1), period)}
+      <Stepper kind={period} label={periodName(start, period, today)} short={periodName(start, period, today, true)} back={to(step(start, period, -1), period)}
         fwd={next <= today ? to(next, period) : null} home={start !== now ? to(now, period) : null} />
     </div>
   );
@@ -348,7 +348,7 @@ function Calendar({ days, trades, traded, month, today, setMonth, week }) {
   return (
     <section className="jsec jcalcard">
       <div className="jsechead"><h2>{T("Your month")}</h2><span className="m">{T("Each day: course kept, mood and trades. Tap a day to open it.")}</span></div>
-      <Stepper kind="month" label={monthLabel(month)} back={onTap(() => setMonth(prevMonth(month)))}
+      <Stepper kind="month" label={monthLabel(month)} short={periodName(month, "month", today, true)} back={onTap(() => setMonth(prevMonth(month)))}
         fwd={nextMonth(month) <= today ? onTap(() => setMonth(nextMonth(month))) : null}
         home={month !== monthStart(today) ? onTap(() => setMonth(monthStart(today))) : null} />
       <div className="jcal jcalhead" aria-hidden="true">{weekdays().map((w) => <span key={w}>{w}</span>)}</div>
