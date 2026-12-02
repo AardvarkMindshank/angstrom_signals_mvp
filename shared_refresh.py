@@ -239,6 +239,38 @@ def _save_mood(supabase, spec: dict, force: bool = False, previous: dict | None 
         print(f"Sentiment skipped for {spec['label']}: {report.get('reason') or 'not saved'}")
 
 
+def refresh_market_moods(supabase, max_age_hours: float | None = None) -> int:
+    """Rewrite the crypto and stock Market sentiment cards (the same code and data as refresh_due_sentiment) when
+    older than max_age_hours (None: always). Used just before each Morning Outlook edition (run_briefings.py) and
+    the daily video, so both tell that morning's news and match each other; the 12-hour clock restarts from here.
+    (2 Dec 2026: only the video refreshed, so the Asia & Europe Outlook, made first, repeated the night before's.)
+    Returns how many were rewritten."""
+    try:
+        import ai_providers
+        import sentiment as _sentiment
+
+        _sentiment.set_provider(ai_providers.app_choice(supabase, "sentiment"))
+    except Exception as exc:
+        print(f"Sentiment AI choice not read: {exc}")
+    if not sentiment_ready():
+        print("Market sentiment refresh skipped: no sentiment AI key.")
+        return 0
+    moods = load_market_moods(supabase) or {}
+    done = 0
+    for spec in MACRO_MOODS:
+        row = moods.get(spec["key"]) if isinstance(moods, dict) else None
+        stored = row_timestamp(row, "sentiment_updated_at")
+        if max_age_hours is not None and stored is not None and time.time() - stored < max_age_hours * 3600:
+            print(f"Market sentiment for {spec['label']} is {(time.time() - stored) / 60:.0f} minutes old: kept.")
+            continue
+        try:
+            _save_mood(supabase, spec, previous=_previous_report(row))
+            done += 1
+        except Exception as exc:
+            print(f"Market sentiment refresh failed for {spec['label']}: {str(exc)[:160]}")
+    return done
+
+
 def _save_asset_sentiment(supabase, kind: str, asset_id: str, label: str, previous: dict | None = None) -> None:
     ticker = crypto_ticker(asset_id) if kind == "Crypto" else asset_id
     report = analyze_market_sentiment(sentiment_query(kind, label, ticker), True, previous=previous)

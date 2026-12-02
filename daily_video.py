@@ -194,23 +194,14 @@ def refresh_tide(supabase, now: datetime | None = None) -> None:
 
 
 def refresh_moods(supabase) -> None:
-    """Rewrite the two Market sentiment cards just before the video, with the same code and data sources as the app's
-    background job (shared_refresh), so the video shows the latest and the 12-hour clock restarts from here. The
-    video job carries every data key the background job has (24 Nov 2026: without them a refresh scored only the
-    readings it could fetch)."""
+    """The two Market sentiment cards, fresh for the video: rewritten unless the Morning Outlook just did it (under
+    two hours old), so the video and the Outlook tell the same news (shared_refresh.refresh_market_moods). The video
+    job carries every data key the background job has (24 Nov 2026: without them a refresh scored only the readings
+    it could fetch)."""
     try:
-        import ai_providers
-        import market_store
-        import sentiment
         import shared_refresh
 
-        sentiment.set_provider(ai_providers.app_choice(supabase, "sentiment"))
-        if not sentiment.sentiment_ready():
-            print("Sentiment refresh skipped: no sentiment AI key.")
-            return
-        moods = market_store.load_market_moods(supabase) or {}
-        for spec in sentiment.MACRO_MOODS:
-            shared_refresh._save_mood(supabase, spec, previous=shared_refresh._previous_report(moods.get(spec["key"])))
+        shared_refresh.refresh_market_moods(supabase, max_age_hours=2)
     except Exception as exc:
         print(f"Sentiment refresh skipped: {str(exc)[:160]}")
 

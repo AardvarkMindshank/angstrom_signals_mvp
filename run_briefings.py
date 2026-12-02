@@ -514,6 +514,15 @@ def main() -> int:
             tides.refresh_since_close(db, now)
         except Exception as exc:
             print(f"Tides refresh skipped: {type(exc).__name__}")
+    if editions:
+        # the Outlook tells this morning's news: the Market sentiment rewritten first unless under an hour old
+        # (the daily video, made next, then reuses it, so both say the same)
+        try:
+            import shared_refresh
+
+            shared_refresh.refresh_market_moods(db, max_age_hours=1)
+        except Exception as exc:
+            print(f"Market sentiment refresh skipped: {type(exc).__name__}")
     for edition, eid in editions:
         try:
             make_general(db, url, edition, eid, now)
