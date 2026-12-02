@@ -3873,6 +3873,7 @@
   "The quarter after": "下一季度",
   "Mood line over trades opened, {month}": "情绪线与开仓交易，{month}",
   "Loading the new version…": "正在加载新版本…",
-  "The assets you traded that day, then your watchlist (six at most): MarketNavi's daily reading of each, and its news sentiment that day.": "你当天交易的资产，然后是你的自选列表（最多六个）：MarketNavi 对每个资产的每日判读，以及当天的新闻情绪。",
-  "Traded this day": "当天交易过"
+  "Traded this day": "当天交易过",
+  "Everything you traded or held that day, then your watchlist up to six: MarketNavi's daily reading of each, and its news sentiment that day.": "你当天交易或持有的所有资产，然后用自选列表补足到六个：MarketNavi 对每个资产的每日判读，以及当天的新闻情绪。",
+  "Held this day": "当天持有"
 }

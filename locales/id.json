@@ -3873,6 +3873,7 @@
   "The quarter after": "Kuartal berikutnya",
   "Mood line over trades opened, {month}": "Garis suasana hati di atas trade yang dibuka, {month}",
   "Loading the new version…": "Memuat versi baru…",
-  "The assets you traded that day, then your watchlist (six at most): MarketNavi's daily reading of each, and its news sentiment that day.": "Aset yang Anda perdagangkan hari itu, lalu watchlist Anda (paling banyak enam): bacaan harian MarketNavi untuk masing-masing dan sentimen beritanya hari itu.",
-  "Traded this day": "Diperdagangkan hari ini"
+  "Traded this day": "Diperdagangkan hari ini",
+  "Everything you traded or held that day, then your watchlist up to six: MarketNavi's daily reading of each, and its news sentiment that day.": "Semua yang Anda perdagangkan atau pegang hari itu, lalu watchlist Anda hingga enam: bacaan harian MarketNavi untuk masing-masing dan sentimen beritanya hari itu.",
+  "Held this day": "Dipegang hari ini"
 }

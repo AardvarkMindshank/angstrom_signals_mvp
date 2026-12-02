@@ -6,7 +6,7 @@ import { supabase, me } from "../../lib/supabase.js";
 import { closes, connections } from "../../lib/api.js";
 import { watchlists, keyFor } from "../../lib/assets.js";
 import { price as fmtPrice, pct, tone } from "../../lib/format.js";
-import { journalDays, saveJournalDay, tradesByDay, readingsOn, todayIn, shiftDay, mondayOf, blankDay, PLAN_MAX, tradedOn, tradingDay, checkedIn, lastTradingDay, streak } from "../../lib/journal.js";
+import { journalDays, saveJournalDay, tradesByDay, readingsOn, heldOn, todayIn, shiftDay, mondayOf, blankDay, PLAN_MAX, tradedOn, tradingDay, checkedIn, lastTradingDay, streak } from "../../lib/journal.js";
 import { Video, Outlook, Passage, VideoPop, fresh, versioned, clock as mmss } from "../snapshot/Snapshot.jsx";
 import { Rich } from "../../components/Navigator.jsx";
 import { Logo, assetHref } from "../../components/Search.jsx";
@@ -99,18 +99,23 @@ export default function DailyLog({ account, day: asked }) {
     (async () => {
       const picked = new Map();
       cards.forEach(({ t }) => { if (t.asset_key && !picked.has(t.asset_key)) picked.set(t.asset_key, tradeName(t)); });
-      const traded = new Set(picked.keys());           // these first, then the watchlist's, six in all
+      const traded = new Set(picked.keys());           // these first, then anything held that day, then the watchlist
+      const held = new Set();
+      try {
+        (await heldOn(day, zone)).forEach((t) => { if (t.asset_key && !picked.has(t.asset_key)) { picked.set(t.asset_key, tradeName(t)); held.add(t.asset_key); } });
+      } catch (e) { /* no trades */ }
+      const own = picked.size;
       try {
         const w = await watchlists();
         [["crypto", w.crypto], ["equity", w.equity]].forEach(([kind, list]) => Object.entries(list || {}).forEach(([id, name]) => {
           const k = keyFor(kind, id); if (!picked.has(k)) picked.set(k, tickerOf(String(name || id)));
         }));
       } catch (e) { /* no watchlist */ }
-      const keys = [...picked.keys()].slice(0, 6);
+      const keys = [...picked.keys()].slice(0, Math.max(6, Math.min(own, 40)));   // every traded or held asset; the watchlist tops up to six
       const [got, hist] = await Promise.all([readingsOn(day, keys).catch(() => ({})), sentimentHistory(keys).catch(() => ({}))]);
       // 📰 each asset's news sentiment that day (the last score on or before it, if within a week)
       const mood = (k) => { const p = onDay(hist[k], day); return p && localDay(p.at) >= shiftDay(day, -7) ? p.v : null; };
-      if (live) setMarket(keys.filter((k) => got[k]).map((k) => ({ key: k, name: picked.get(k), r: got[k], mood: mood(k), traded: traded.has(k) })));
+      if (live) setMarket(keys.filter((k) => got[k]).map((k) => ({ key: k, name: picked.get(k), r: got[k], mood: mood(k), why: traded.has(k) ? "traded" : held.has(k) ? "held" : "watch" })));
     })();
     return () => { live = false; };
   }, [day, cards.length]);
@@ -181,15 +186,15 @@ export default function DailyLog({ account, day: asked }) {
 
           {market && market.length > 0 && (
             <section className="jsec">
-              <div className="jsechead"><h2>{T("Market that day")}</h2><span className="m">{T("The assets you traded that day, then your watchlist (six at most): MarketNavi's daily reading of each, and its news sentiment that day.")}</span></div>
+              <div className="jsechead"><h2>{T("Market that day")}</h2><span className="m">{T("Everything you traded or held that day, then your watchlist up to six: MarketNavi's daily reading of each, and its news sentiment that day.")}</span></div>
               <div className="jmarket">
-                {market.map(({ key, name, r, mood, traded }) => {
+                {market.map(({ key, name, r, mood, why }) => {
+                  const whyWord = why === "traded" ? T("Traded this day") : why === "held" ? T("Held this day") : T("On your watchlist");
                   const [word, way] = REGIME()[r.regime] || [r.trend > 0 ? T("Trending up") : r.trend < 0 ? T("Trending down") : T("Ranging"), r.trend > 0 ? "up" : r.trend < 0 ? "down" : "side"];
                   return (
                     <a key={key} className={"jmk " + way} href={assetHref(key, "chart")} title={T("Open {name}", { name })}>
                       <span className="jmkicon"><Icon n={ARROW[way]} size={18} tone={false} /></span>
-                      <span className="jmktext"><b>{name} <span className="jmkwhy" title={traded ? T("Traded this day") : T("On your watchlist")}
-                        aria-label={traded ? T("Traded this day") : T("On your watchlist")}><Icon n={traded ? "arrow-left-right" : "eye"} size={13} tone={false} /></span></b><span>{word}</span></span>
+                      <span className="jmktext"><b>{name} <span className={"jmkwhy " + why} title={whyWord} aria-label={whyWord}><Icon n={why === "traded" ? "arrow-left-right" : why === "held" ? "briefcase" : "eye"} size={13} tone={false} /></span></b><span>{word}</span></span>
                       {mood != null && <Pill v={mood} kind="sent" size="sm" className="jmkmood" title={T("News sentiment that day, -100 to +100")} />}
                     </a>
                   );

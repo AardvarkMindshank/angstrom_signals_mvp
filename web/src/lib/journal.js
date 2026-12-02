@@ -85,6 +85,21 @@ export async function tradesByDay(from, to, zone) {
   return out;
 }
 
+// Positions the member held at some point during `day` (their own: no copies or rewards), whether or not opened or
+// closed that day: closed trades that spanned it and positions still open that were opened by its end.
+export async function heldOn(day, zone) {
+  const lo = new Date(shiftDay(day, -1) + "T00:00:00Z").toISOString(), hi = new Date(shiftDay(day, 2) + "T00:00:00Z").toISOString();
+  const [trips, open] = await Promise.all([
+    supabase.from("trade_round_trips").select("asset_key,name,symbol,opened_at,closed_at").eq("reward", false).not("copied", "is", true)
+      .lt("opened_at", hi).gte("closed_at", lo).limit(2000),
+    supabase.from("trade_open_positions").select(OPEN).lt("opened_at", hi).limit(2000),
+  ]);
+  const out = [];
+  (must(trips) || []).forEach((t) => { if (dayIn(t.opened_at, zone) <= day && dayIn(t.closed_at, zone) >= day) out.push(t); });
+  if (!open.error) (open.data || []).forEach((p) => { if (!p.copied && !rewardPosition(p) && dayIn(p.opened_at, zone) <= day) out.push(p); });
+  return out;
+}
+
 // The market that day: MarketNavi's daily reading (regime and trend) for some assets.
 export async function readingsOn(day, keys) {
   if (!keys.length) return {};

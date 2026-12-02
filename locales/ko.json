@@ -3873,6 +3873,7 @@
   "The quarter after": "다음 분기",
   "Mood line over trades opened, {month}": "연 거래 위의 기분 선, {month}",
   "Loading the new version…": "새 버전을 불러오는 중…",
-  "The assets you traded that day, then your watchlist (six at most): MarketNavi's daily reading of each, and its news sentiment that day.": "그날 거래한 자산, 그다음 관심 목록(최대 6개): 각 자산에 대한 MarketNavi의 일일 판독과 그날의 뉴스 심리.",
-  "Traded this day": "이날 거래함"
+  "Traded this day": "이날 거래함",
+  "Everything you traded or held that day, then your watchlist up to six: MarketNavi's daily reading of each, and its news sentiment that day.": "그날 거래했거나 보유한 모든 자산, 그다음 관심 목록을 6개까지: 각 자산에 대한 MarketNavi의 일일 판독과 그날의 뉴스 심리.",
+  "Held this day": "이날 보유함"
 }

@@ -3873,6 +3873,7 @@
   "The quarter after": "Das Quartal danach",
   "Mood line over trades opened, {month}": "Stimmungslinie über eröffneten Trades, {month}",
   "Loading the new version…": "Die neue Version wird geladen…",
-  "The assets you traded that day, then your watchlist (six at most): MarketNavi's daily reading of each, and its news sentiment that day.": "Die Assets, die du an diesem Tag gehandelt hast, dann deine Watchlist (höchstens sechs): die tägliche Einschätzung von MarketNavi für jedes und seine Nachrichtenstimmung an diesem Tag.",
-  "Traded this day": "An diesem Tag gehandelt"
+  "Traded this day": "An diesem Tag gehandelt",
+  "Everything you traded or held that day, then your watchlist up to six: MarketNavi's daily reading of each, and its news sentiment that day.": "Alles, was du an diesem Tag gehandelt oder gehalten hast, dann deine Watchlist bis sechs: die tägliche Einschätzung von MarketNavi für jedes und seine Nachrichtenstimmung an diesem Tag.",
+  "Held this day": "An diesem Tag gehalten"
 }
