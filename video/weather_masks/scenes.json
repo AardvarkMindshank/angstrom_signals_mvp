@@ -1,0 +1,74 @@
+{
+ "face_3d_1": {
+  "kind": "win",
+  "size": [
+   880,
+   1184
+  ],
+  "sky": 0.146
+ },
+ "crew_mate_a_2": {
+  "kind": "win",
+  "size": [
+   880,
+   1184
+  ],
+  "sky": 0.131
+ },
+ "crew_mate_b_1": {
+  "kind": "out",
+  "size": [
+   880,
+   1184
+  ],
+  "sky": 0.45
+ },
+ "crew_deck_a_2": {
+  "kind": "out",
+  "size": [
+   880,
+   1184
+  ],
+  "sky": 0.337
+ },
+ "guest_cat_1": {
+  "kind": "win",
+  "size": [
+   880,
+   1184
+  ],
+  "sky": 0.125
+ },
+ "cookF": {
+  "kind": "in",
+  "size": [
+   880,
+   1184
+  ],
+  "sky": 0.0
+ },
+ "admiral4": {
+  "kind": "out",
+  "size": [
+   880,
+   1184
+  ],
+  "sky": 0.087
+ },
+ "ratB": {
+  "kind": "in",
+  "size": [
+   880,
+   1184
+  ],
+  "sky": 0.0
+ },
+ "ratD_bright": {
+  "kind": "in",
+  "size": [
+   880,
+   1184
+  ],
+  "sky": 0.005
+ }
+}

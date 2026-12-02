@@ -33,6 +33,7 @@ import numpy as np
 import brand
 import briefing
 import score_colours
+import weather_fx
 
 HERE = Path(__file__).resolve().parent
 PAGE = HERE / "video" / "daily" / "forecast.html"
@@ -947,16 +948,22 @@ def render_layout(layout: str, spec: dict, segs: list[dict], library: Path, musi
     narr = [s for s in segs if s["who"] == "narr"]
     args = ["ffmpeg", "-y", "-v", "error", "-i", str(graphics), "-loop", "1", "-i", str(mask)]
     for s in caps:
-        args += ["-i", str(library / s["clip"])]
+        args += ["-i", str(s.get("src") or library / s["clip"])]      # src: the clip with the day's weather on it
     for s in narr:
         args += ["-i", str(s["audio"])]
     args += ["-stream_loop", "-1", "-i", str(music)]
+    thunder = (spec.get("data") or {}).get("thunder") or []
+    if thunder and weather_fx.THUNDER.exists():
+        for _ in thunder[:2]:
+            args += ["-i", str(weather_fx.THUNDER)]
+    else:
+        thunder = []
     f, n_caps = [], len(caps)
     f.append(f"[1:v]format=gray,split={n_caps}" + "".join(f"[m{i}]" for i in range(n_caps)))
     last = "[0:v]"
     for i, s in enumerate(caps):
         k = 2 + i
-        f.append(f"[{k}:v]{clip_effect(s['clip'], bw, bh)}fps={FPS},format=rgba,setpts=PTS-STARTPTS[c{i}]")
+        f.append(f"[{k}:v]{clip_effect(Path(s['clip']).name, bw, bh)}fps={FPS},format=rgba,setpts=PTS-STARTPTS[c{i}]")
         f.append(f"[m{i}]fps={FPS},trim=duration={s['end'] - s['start']:.3f},setpts=PTS-STARTPTS[mm{i}];"
                  f"[c{i}][mm{i}]alphamerge,setpts=PTS-STARTPTS+{s['start']}/TB[ca{i}]")
         f.append(f"{last}[ca{i}]overlay={bx}:{by}:enable='between(t,{s['start']},{s['end']})':eof_action=pass[v{i}]")
@@ -977,7 +984,9 @@ def render_layout(layout: str, spec: dict, segs: list[dict], library: Path, musi
     f.append(f"[{mi}:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:{total},asetpts=PTS-STARTPTS,volume=0.55,"
              f"afade=t=in:st=0:d=0.5,afade=t=out:st={max(total - 3.0, 0)}:d=3[mu]")
     f.append("[mu][vk]sidechaincompress=threshold=0.02:ratio=6:attack=30:release=500[md]")
-    f.append("[md][vm]amix=inputs=2:normalize=0,alimiter=limit=0.95[a]")
+    th_f, th_labels = weather_fx.thunder_filters(mi + 1, thunder)
+    f += th_f
+    f.append(f"[md][vm]{''.join(th_labels)}amix=inputs={2 + len(th_labels)}:normalize=0,alimiter=limit=0.95[a]")
     tmp = out.with_suffix(".tmp.mp4")
     args += ["-filter_complex", ";".join(f), "-map", last, "-map", "[a]", "-t", f"{total:.2f}", "-c:v", "libx264",
              "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k",
@@ -1006,7 +1015,7 @@ def ensure_screens(folder: Path = SCREENS) -> list[str]:
 
 
 def build(supabase, library: Path, music_dir: Path, out_dir: Path, models: Path, now: datetime | None = None,
-          edition: str = "east", presenter: str | None = None) -> dict:
+          edition: str = "east", presenter: str | None = None, weather: str | None = None) -> dict:
     now = now or datetime.now(timezone.utc)
     out_dir.mkdir(parents=True, exist_ok=True)
     work = out_dir / "work"
@@ -1027,6 +1036,9 @@ def build(supabase, library: Path, music_dir: Path, out_dir: Path, models: Path,
     sections, writer = write_sections(supabase, facts, sections=plan, weekend=weekend, views=views, story=lead)
     print(f"Stage: script written by {writer} in {time.time() - t0:.0f} s", flush=True)
     spec = graphics_data(facts, sections, day, views=views, story_lead=lead, reports=reports)
+    if weather in WEATHER_WORDS:                       # a test at another weather (the effects, the music, the lines)
+        spec["weather"] = weather
+        spec["weather_icon"], spec["weather_word"] = WEATHER_WORDS[weather]
     who = presenter_for(day, library, presenter, facts)
     crew = PRESENTERS[who]
     spec["presenter"] = {"key": who, "title": crew["title"]}
@@ -1081,6 +1093,12 @@ def build(supabase, library: Path, music_dir: Path, out_dir: Path, models: Path,
     if filled:
         print(f"App screens from the first fixed pictures: {', '.join(filled)}")
     music = music_dir / MUSIC.get(spec["weather"], "3-Cloudy.mp3")
+    t1 = time.time()
+    look = weather_fx.visual_level(spec["weather"], " ".join(str(v) for v in texts.values()))
+    spec["thunder"] = weather_fx.dress(segs, library, look, work)
+    if weather_fx.wants(look):
+        print(f"Stage: {look} weather on the clips{' (a bright spell)' if look != spec['weather'] else ''} in "
+              f"{time.time() - t1:.0f} s", flush=True)
     made = {}
     for layout in LAYOUTS:
         made[layout] = str(render_layout(layout, {"data": spec}, segs, library, music, work,
@@ -1241,7 +1259,7 @@ def main() -> int:
     out = Path(get("--out", "out/daily_video"))
     made = build(db, Path(get("--library")), Path(get("--music")), out,
                  Path(get("--models", "out/video/voice_model")), edition=get("--edition", "east"),
-                 presenter=get("--presenter") or None)
+                 presenter=get("--presenter") or None, weather=get("--weather") or None)
     if "--publish" in a:
         publish(db, made, out)
         ready_to_post(db, made)
