@@ -9,7 +9,7 @@ end), below the voice. Record where it came from and its licence below.
 | briefing_bed_sunny.mp3 | "1-Sunshine", Pixabay, chosen and graded 1 (most positive) by the owner, 20 Nov 2026 | Pixabay Content License |
 | briefing_bed_fair.mp3 | "2-Springtime", Pixabay, graded 2 by the owner, 20 Nov 2026 | Pixabay Content License |
 | briefing_bed_changeable.mp3 | "3-Cloudy", Pixabay, graded 3 by the owner, 20 Nov 2026 | Pixabay Content License |
-| briefing_bed_rough.mp3 | "4-Rainy", Pixabay, graded 4 by the owner, 20 Nov 2026 | Pixabay Content License |
+| briefing_bed_rough.mp3, video_tracks/4-Rough.mp3 | "Dark Ambient Cinematic Drone, Investigative Pulse, Minimalist Tension" by ovrsoull, Pixabay (track 454726), chosen by the owner 2 Dec 2026 to replace "4-Rainy" (the calmest of the five, out of step); starts at 0:28 with a 2 s fade-in, levelled with the others | Pixabay Content License |
 | briefing_bed_stormy.mp3 | "5-Stormy", Pixabay, graded 5 (least positive) by the owner, 20 Nov 2026 | Pixabay Content License |
 | thunder.mp3 | "Thunder Strike" by Universfield, Pixabay (sound effect 124463), chosen by the owner, 2 Dec 2026; first 4.6 s kept, faded from 2.8 s, levelled | Pixabay Content License |
 

@@ -104,6 +104,8 @@ jobs:
           for f in 1-Sunshine 2-Springtime 3-Cloudy 4-Rainy 5-Stormy; do
             git show "origin/reports:drive/1EKuY0a0mL0hsCwO98ok-K0t_Yh-L_hsm/drive/$f.mp3" > "music/$f.mp3"
           done
+          # Rough weather's track replaced (2 Dec 2026: "4-Rainy" was the calmest of the five); kept in the repo
+          cp video/music/video_tracks/4-Rough.mp3 music/4-Rainy.mp3
       - name: Publish a reviewed test
         if: inputs.publish_test != ''
         id: pubtest
