@@ -3443,7 +3443,6 @@
   "Still open": "Masih terbuka",
   "Opened and closed": "Dibuka dan ditutup",
   "Check-in saved.": "Check-in tersimpan.",
-  "A few taps. Only you see it.": "Beberapa ketukan. Hanya Anda yang melihatnya.",
   "The check-in opens on the day.": "Check-in dibuka pada harinya.",
   "How was the day?": "Bagaimana hari ini?",
   "Tap to say how it went: kept, partly, not kept": "Ketuk untuk menyebut hasilnya: ditepati, sebagian, tidak ditepati",
@@ -3768,8 +3767,6 @@
   "Day off": "Hari libur",
   "Your choice. Tap it again to let MarketNavi decide.": "Pilihan Anda. Ketuk lagi agar MarketNavi yang menentukan.",
   "From your trades and course that day.": "Dari trade dan haluan Anda hari itu.",
-  "Check-in": "Check-in",
-  "How today went: this evening, or tomorrow morning. Only you see it.": "Bagaimana hari ini: malam ini atau besok pagi. Hanya Anda yang melihatnya.",
   "Check in on {day}": "Check-in untuk {day}",
   "Your last trading day. How did it go?": "Hari trading terakhir Anda. Bagaimana jalannya?",
   "This week's trading days": "Hari trading minggu ini",
@@ -3876,5 +3873,7 @@
   "Open positions": "Posisi terbuka",
   "Held this day but not traded: MarketNavi's daily reading of each, and its news sentiment that day.": "Dipegang hari ini tetapi tidak diperdagangkan: bacaan harian MarketNavi untuk masing-masing dan sentimen beritanya hari itu.",
   "The top of your watchlist: MarketNavi's daily reading of each, and its news sentiment that day.": "Bagian teratas watchlist Anda: bacaan harian MarketNavi untuk masing-masing dan sentimen beritanya hari itu.",
-  "No reading that day": "Tidak ada bacaan hari itu"
+  "No reading that day": "Tidak ada bacaan hari itu",
+  "Check-in: {day}": "Check-in: {day}",
+  "How this day went. Complete it in the evening or the following day to capture your sentiment.": "Bagaimana hari ini berjalan. Isi pada malam hari atau keesokan harinya untuk mencatat perasaan Anda."
 }

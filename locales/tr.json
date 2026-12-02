@@ -3443,7 +3443,6 @@
   "Still open": "Hâlâ açık",
   "Opened and closed": "Açıldı ve kapandı",
   "Check-in saved.": "Check-in kaydedildi.",
-  "A few taps. Only you see it.": "Birkaç dokunuş. Yalnızca siz görürsünüz.",
   "The check-in opens on the day.": "Check-in o gün açılır.",
   "How was the day?": "Gün nasıl geçti?",
   "Tap to say how it went: kept, partly, not kept": "Nasıl gittiğini söylemek için dokunun: uyuldu, kısmen, uyulmadı",
@@ -3768,8 +3767,6 @@
   "Day off": "Boş gün",
   "Your choice. Tap it again to let MarketNavi decide.": "Senin seçimin. MarketNavi'nin karar vermesi için tekrar dokun.",
   "From your trades and course that day.": "O günkü işlemlerinden ve rotandan.",
-  "Check-in": "Check-in",
-  "How today went: this evening, or tomorrow morning. Only you see it.": "Bugün nasıl geçti: bu akşam ya da yarın sabah. Yalnızca sen görürsün.",
   "Check in on {day}": "{day} için check-in",
   "Your last trading day. How did it go?": "Son işlem günün. Nasıl geçti?",
   "This week's trading days": "Bu haftanın işlem günleri",
@@ -3876,5 +3873,7 @@
   "Open positions": "Açık pozisyonlar",
   "Held this day but not traded: MarketNavi's daily reading of each, and its news sentiment that day.": "Bu gün tutulan ama işlem yapılmayanlar: MarketNavi'nin her biri için günlük okuması ve o günkü haber duyarlılığı.",
   "The top of your watchlist: MarketNavi's daily reading of each, and its news sentiment that day.": "İzleme listenizin başı: MarketNavi'nin her biri için günlük okuması ve o günkü haber duyarlılığı.",
-  "No reading that day": "O gün okuma yok"
+  "No reading that day": "O gün okuma yok",
+  "Check-in: {day}": "Check-in: {day}",
+  "How this day went. Complete it in the evening or the following day to capture your sentiment.": "Bu gün nasıl geçti. Duygunu kaydetmek için akşam ya da ertesi gün doldur."
 }

@@ -3443,7 +3443,6 @@
   "Still open": "보유 중",
   "Opened and closed": "진입 후 청산",
   "Check-in saved.": "체크인을 저장했습니다.",
-  "A few taps. Only you see it.": "몇 번만 탭하세요. 나만 볼 수 있습니다.",
   "The check-in opens on the day.": "체크인은 당일에 열립니다.",
   "How was the day?": "오늘 하루 어땠나요?",
   "Tap to say how it went: kept, partly, not kept": "탭해서 결과 표시: 지킴, 일부, 못 지킴",
@@ -3768,8 +3767,6 @@
   "Day off": "쉬는 날",
   "Your choice. Tap it again to let MarketNavi decide.": "직접 고르셨습니다. 한 번 더 탭하면 MarketNavi가 판단합니다.",
   "From your trades and course that day.": "그날의 거래와 항로로 판단했습니다.",
-  "Check-in": "체크인",
-  "How today went: this evening, or tomorrow morning. Only you see it.": "오늘 어땠나요: 오늘 저녁이나 내일 아침에. 나만 볼 수 있습니다.",
   "Check in on {day}": "{day} 체크인",
   "Your last trading day. How did it go?": "마지막 거래일입니다. 어땠나요?",
   "This week's trading days": "이번 주 거래일",
@@ -3876,5 +3873,7 @@
   "Open positions": "보유 포지션",
   "Held this day but not traded: MarketNavi's daily reading of each, and its news sentiment that day.": "이날 보유했지만 거래하지 않은 자산: 각 자산에 대한 MarketNavi의 일일 판독과 그날의 뉴스 심리.",
   "The top of your watchlist: MarketNavi's daily reading of each, and its news sentiment that day.": "관심 목록의 상위 자산: 각 자산에 대한 MarketNavi의 일일 판독과 그날의 뉴스 심리.",
-  "No reading that day": "그날 판독 없음"
+  "No reading that day": "그날 판독 없음",
+  "Check-in: {day}": "체크인: {day}",
+  "How this day went. Complete it in the evening or the following day to capture your sentiment.": "이날은 어땠나요. 저녁이나 다음 날 작성해 그날의 기분을 남기세요."
 }

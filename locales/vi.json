@@ -3443,7 +3443,6 @@
   "Still open": "Vẫn đang mở",
   "Opened and closed": "Đã mở và đóng",
   "Check-in saved.": "Đã lưu điểm danh.",
-  "A few taps. Only you see it.": "Vài lần chạm. Chỉ bạn nhìn thấy.",
   "The check-in opens on the day.": "Điểm danh mở vào đúng ngày đó.",
   "How was the day?": "Hôm nay thế nào?",
   "Tap to say how it went: kept, partly, not kept": "Chạm để ghi kết quả: giữ được, một phần, không giữ được",
@@ -3768,8 +3767,6 @@
   "Day off": "Ngày nghỉ",
   "Your choice. Tap it again to let MarketNavi decide.": "Bạn đã chọn. Chạm lần nữa để MarketNavi tự quyết định.",
   "From your trades and course that day.": "Dựa trên giao dịch và hải trình của bạn hôm đó.",
-  "Check-in": "Điểm danh",
-  "How today went: this evening, or tomorrow morning. Only you see it.": "Hôm nay thế nào: tối nay hoặc sáng mai. Chỉ bạn nhìn thấy.",
   "Check in on {day}": "Điểm danh cho {day}",
   "Your last trading day. How did it go?": "Ngày giao dịch gần nhất của bạn. Diễn ra thế nào?",
   "This week's trading days": "Ngày giao dịch tuần này",
@@ -3876,5 +3873,7 @@
   "Open positions": "Vị thế đang mở",
   "Held this day but not traded: MarketNavi's daily reading of each, and its news sentiment that day.": "Nắm giữ ngày này nhưng không giao dịch: đánh giá hằng ngày của MarketNavi cho từng tài sản và tâm lý tin tức hôm đó.",
   "The top of your watchlist: MarketNavi's daily reading of each, and its news sentiment that day.": "Phần đầu danh sách theo dõi: đánh giá hằng ngày của MarketNavi cho từng tài sản và tâm lý tin tức hôm đó.",
-  "No reading that day": "Không có đánh giá hôm đó"
+  "No reading that day": "Không có đánh giá hôm đó",
+  "Check-in: {day}": "Check-in: {day}",
+  "How this day went. Complete it in the evening or the following day to capture your sentiment.": "Ngày này diễn ra thế nào. Hãy điền vào buổi tối hoặc ngày hôm sau để ghi lại cảm nhận của bạn."
 }

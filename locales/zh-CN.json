@@ -3443,7 +3443,6 @@
   "Still open": "仍持有",
   "Opened and closed": "开仓并平仓",
   "Check-in saved.": "打卡已保存。",
-  "A few taps. Only you see it.": "点几下即可。只有你能看到。",
   "The check-in opens on the day.": "打卡在当天开放。",
   "How was the day?": "今天过得怎么样？",
   "Tap to say how it went: kept, partly, not kept": "点击记录结果：做到、部分、没做到",
@@ -3768,8 +3767,6 @@
   "Day off": "休息日",
   "Your choice. Tap it again to let MarketNavi decide.": "这是你的选择。再点一次交给 MarketNavi 判断。",
   "From your trades and course that day.": "根据你当天的交易和航向判断。",
-  "Check-in": "打卡",
-  "How today went: this evening, or tomorrow morning. Only you see it.": "今天过得如何：今晚或明早都可以。只有你能看到。",
   "Check in on {day}": "为 {day} 打卡",
   "Your last trading day. How did it go?": "你最近的交易日。过得怎么样？",
   "This week's trading days": "本周交易日",
@@ -3876,5 +3873,7 @@
   "Open positions": "持仓",
   "Held this day but not traded: MarketNavi's daily reading of each, and its news sentiment that day.": "当天持有但未交易：MarketNavi 对每个资产的每日判读，以及当天的新闻情绪。",
   "The top of your watchlist: MarketNavi's daily reading of each, and its news sentiment that day.": "你自选列表的前几位：MarketNavi 对每个资产的每日判读，以及当天的新闻情绪。",
-  "No reading that day": "当天无判读"
+  "No reading that day": "当天无判读",
+  "Check-in: {day}": "签到：{day}",
+  "How this day went. Complete it in the evening or the following day to capture your sentiment.": "这一天过得如何。在当晚或第二天填写，记录下你的感受。"
 }

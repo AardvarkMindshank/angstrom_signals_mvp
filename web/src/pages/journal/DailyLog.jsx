@@ -420,8 +420,8 @@ function CheckIn({ row, setRow, day, today, future, stored, auto, onSaved, head 
   const toggleTag = (k) => set({ tags: row.tags.includes(k) ? row.tags.filter((x) => x !== k) : [...row.tags, k] });
   return (
     <section className="jcheck">
-      {head || <div className="jsechead"><span className="jmoon"><Icon n="notebook-pen" size={18} tone={false} /></span><h2>{T("Check-in")}</h2>
-        <span className="m">{day === today ? T("How today went: this evening, or tomorrow morning. Only you see it.") : T("A few taps. Only you see it.")}</span></div>}
+      {head || <div className="jsechead"><span className="jmoon"><Icon n="notebook-pen" size={18} tone={false} /></span><h2>{T("Check-in: {day}", { day: new Intl.DateTimeFormat(lang, { weekday: "long", day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(day + "T12:00:00Z")) })}</h2>
+        <span className="m">{T("How this day went. Complete it in the evening or the following day to capture your sentiment.")}</span></div>}
       {future ? <p className="sub">{T("The check-in opens on the day.")}</p> : (
         <>
           <TradedMark stored={stored} auto={auto} onSaved={onSaved} />

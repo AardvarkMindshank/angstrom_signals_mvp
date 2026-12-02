@@ -3443,7 +3443,6 @@
   "Still open": "Noch offen",
   "Opened and closed": "Eröffnet und geschlossen",
   "Check-in saved.": "Check-in gespeichert.",
-  "A few taps. Only you see it.": "Ein paar Tipps. Nur Sie sehen es.",
   "The check-in opens on the day.": "Der Check-in öffnet am jeweiligen Tag.",
   "How was the day?": "Wie war der Tag?",
   "Tap to say how it went: kept, partly, not kept": "Tippen Sie, um zu sagen, wie es lief: eingehalten, teilweise, nicht eingehalten",
@@ -3768,8 +3767,6 @@
   "Day off": "Freier Tag",
   "Your choice. Tap it again to let MarketNavi decide.": "Deine Wahl. Tippe noch einmal, um MarketNavi entscheiden zu lassen.",
   "From your trades and course that day.": "Aus deinen Trades und deinem Kurs an diesem Tag.",
-  "Check-in": "Check-in",
-  "How today went: this evening, or tomorrow morning. Only you see it.": "Wie heute lief: heute Abend oder morgen früh. Nur du siehst es.",
   "Check in on {day}": "Check-in für {day}",
   "Your last trading day. How did it go?": "Dein letzter Handelstag. Wie lief er?",
   "This week's trading days": "Handelstage dieser Woche",
@@ -3876,5 +3873,7 @@
   "Open positions": "Offene Positionen",
   "Held this day but not traded: MarketNavi's daily reading of each, and its news sentiment that day.": "An diesem Tag gehalten, aber nicht gehandelt: die tägliche Einschätzung von MarketNavi für jede und ihre Nachrichtenstimmung an diesem Tag.",
   "The top of your watchlist: MarketNavi's daily reading of each, and its news sentiment that day.": "Der Anfang deiner Watchlist: die tägliche Einschätzung von MarketNavi für jedes und seine Nachrichtenstimmung an diesem Tag.",
-  "No reading that day": "Keine Einschätzung an diesem Tag"
+  "No reading that day": "Keine Einschätzung an diesem Tag",
+  "Check-in: {day}": "Check-in: {day}",
+  "How this day went. Complete it in the evening or the following day to capture your sentiment.": "Wie dieser Tag lief. Fülle es am Abend oder am nächsten Tag aus, um deine Stimmung festzuhalten."
 }

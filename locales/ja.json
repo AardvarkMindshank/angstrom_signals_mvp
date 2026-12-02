@@ -3443,7 +3443,6 @@
   "Still open": "保有中",
   "Opened and closed": "建てて決済",
   "Check-in saved.": "チェックインを保存しました。",
-  "A few taps. Only you see it.": "数回タップするだけ。あなただけが見られます。",
   "The check-in opens on the day.": "チェックインは当日に開きます。",
   "How was the day?": "今日はどうでしたか？",
   "Tap to say how it went: kept, partly, not kept": "タップして結果を記録：守れた、一部、守れなかった",
@@ -3768,8 +3767,6 @@
   "Day off": "休みの日",
   "Your choice. Tap it again to let MarketNavi decide.": "あなたの選択です。もう一度タップすると MarketNavi が判断します。",
   "From your trades and course that day.": "その日のトレードと航路から判断しています。",
-  "Check-in": "チェックイン",
-  "How today went: this evening, or tomorrow morning. Only you see it.": "今日はどうでしたか：今晩でも明日の朝でも。あなただけが見られます。",
   "Check in on {day}": "{day}のチェックイン",
   "Your last trading day. How did it go?": "直近のトレード日です。どうでしたか？",
   "This week's trading days": "今週のトレード日",
@@ -3876,5 +3873,7 @@
   "Open positions": "保有中のポジション",
   "Held this day but not traded: MarketNavi's daily reading of each, and its news sentiment that day.": "この日に保有し、取引はしなかったもの：それぞれのMarketNaviの日次判定と、その日のニュースセンチメント。",
   "The top of your watchlist: MarketNavi's daily reading of each, and its news sentiment that day.": "ウォッチリストの上位：それぞれのMarketNaviの日次判定と、その日のニュースセンチメント。",
-  "No reading that day": "その日の判定なし"
+  "No reading that day": "その日の判定なし",
+  "Check-in: {day}": "チェックイン：{day}",
+  "How this day went. Complete it in the evening or the following day to capture your sentiment.": "この日の振り返り。夜か翌日に記入して、そのときの気持ちを残しましょう。"
 }

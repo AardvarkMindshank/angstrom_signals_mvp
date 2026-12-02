@@ -3443,7 +3443,6 @@
   "Still open": "ยังเปิดอยู่",
   "Opened and closed": "เปิดและปิดแล้ว",
   "Check-in saved.": "บันทึกการเช็กอินแล้ว",
-  "A few taps. Only you see it.": "แตะไม่กี่ครั้ง มีแค่คุณที่เห็น",
   "The check-in opens on the day.": "การเช็กอินจะเปิดในวันนั้น",
   "How was the day?": "วันนี้เป็นอย่างไร?",
   "Tap to say how it went: kept, partly, not kept": "แตะเพื่อบอกผล: ทำได้ ทำได้บางส่วน ทำไม่ได้",
@@ -3768,8 +3767,6 @@
   "Day off": "วันหยุด",
   "Your choice. Tap it again to let MarketNavi decide.": "คุณเลือกเอง แตะอีกครั้งเพื่อให้ MarketNavi ตัดสิน",
   "From your trades and course that day.": "จากเทรดและเส้นทางของคุณในวันนั้น",
-  "Check-in": "เช็กอิน",
-  "How today went: this evening, or tomorrow morning. Only you see it.": "วันนี้เป็นอย่างไร: เย็นนี้หรือพรุ่งนี้เช้าก็ได้ มีแค่คุณที่เห็น",
   "Check in on {day}": "เช็กอิน{day}",
   "Your last trading day. How did it go?": "วันเทรดล่าสุดของคุณ เป็นอย่างไรบ้าง?",
   "This week's trading days": "วันเทรดของสัปดาห์นี้",
@@ -3876,5 +3873,7 @@
   "Open positions": "สถานะที่เปิดอยู่",
   "Held this day but not traded: MarketNavi's daily reading of each, and its news sentiment that day.": "ถือในวันนี้แต่ไม่ได้เทรด: ค่าอ่านรายวันของ MarketNavi สำหรับแต่ละตัว และอารมณ์ข่าวในวันนั้น",
   "The top of your watchlist: MarketNavi's daily reading of each, and its news sentiment that day.": "ส่วนบนของวอตช์ลิสต์: ค่าอ่านรายวันของ MarketNavi สำหรับแต่ละตัว และอารมณ์ข่าวในวันนั้น",
-  "No reading that day": "ไม่มีค่าอ่านในวันนั้น"
+  "No reading that day": "ไม่มีค่าอ่านในวันนั้น",
+  "Check-in: {day}": "เช็กอิน: {day}",
+  "How this day went. Complete it in the evening or the following day to capture your sentiment.": "วันนี้เป็นอย่างไร กรอกตอนเย็นหรือวันถัดไปเพื่อบันทึกความรู้สึกของคุณ"
 }
