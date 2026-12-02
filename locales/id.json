@@ -3852,5 +3852,12 @@
   "An alert when a reading of an asset on your watchlists, or a market's sentiment, crosses a colour border you tick, once the new colour holds.": "Peringatan saat bacaan aset di watchlist Anda, atau sentimen sebuah pasar, melewati batas warna yang Anda centang, setelah warna barunya bertahan.",
   "The crypto and stock market's mood, for each market you trade (Settings › Markets you trade). It updates about every 12 hours, and a new colour counts once it holds at the next update.": "Suasana pasar kripto dan saham, untuk tiap pasar yang Anda tradingkan (Pengaturan › Pasar yang Anda tradingkan). Diperbarui sekitar setiap 12 jam, dan warna baru dihitung setelah bertahan di pembaruan berikutnya.",
   "One email as soon as a reading or a market's sentiment crosses a border you ticked.": "Satu email begitu bacaan atau sentimen sebuah pasar melewati batas yang Anda centang.",
-  "One email a day with everything that crossed a border you ticked.": "Satu email sehari berisi semua yang melewati batas yang Anda centang."
+  "One email a day with everything that crossed a border you ticked.": "Satu email sehari berisi semua yang melewati batas yang Anda centang.",
+  "A rise means the price climbed {up} typical daily moves (the average daily range over 20 days) within {days} days, without first dropping {stop}. A fall is the mirror image. So a slow or modest climb doesn't count. Hover a close to see the price it needed and how near it came.": "Kenaikan berarti harga naik {up} pergerakan harian tipikal (rentang harian rata-rata selama 20 hari) dalam {days} hari, tanpa lebih dulu turun {stop}. Penurunan adalah kebalikannya. Jadi kenaikan yang lambat atau kecil tidak dihitung. Arahkan kursor ke sebuah penutupan untuk melihat harga yang dibutuhkan dan seberapa dekat harga mencapainya.",
+  "Reached {need} ({n} typical moves up) within {days} days": "Mencapai {need} ({n} pergerakan tipikal naik) dalam {days} hari",
+  "Reached {need} ({n} typical moves down) within {days} days": "Mencapai {need} ({n} pergerakan tipikal turun) dalam {days} hari",
+  "Needed {need} ({n} typical moves up) within {days} days; the highest was {best}": "Butuh {need} ({n} pergerakan tipikal naik) dalam {days} hari; tertinggi {best}",
+  "Needed {need} ({n} typical moves down) within {days} days; the lowest was {best}": "Butuh {need} ({n} pergerakan tipikal turun) dalam {days} hari; terendah {best}",
+  "Dropped to {stop} ({n} typical move down) first, before reaching {need}": "Turun dulu ke {stop} ({n} pergerakan tipikal turun), sebelum mencapai {need}",
+  "Rose to {stop} ({n} typical move up) first, before reaching {need}": "Naik dulu ke {stop} ({n} pergerakan tipikal naik), sebelum mencapai {need}"
 }

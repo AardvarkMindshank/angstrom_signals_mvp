@@ -126,6 +126,45 @@ def mine_step(args) -> int:
     return 0
 
 
+def detail_fields(raw: pd.DataFrame, days) -> dict:
+    """How each close's move was decided, for the chart's hover card: the typical move, why a rise or fall did or
+    didn't follow (1 reached, s the stop came first, t time ran out, . unknown) and the best price reached first."""
+    d = so.move_detail(raw).reindex(days)
+
+    def nums(col):          # one comma-joined string per field (blank when unknown): small to hold in memory
+        return ",".join("" if pd.isna(x) else f"{x:.6g}" for x in d[col])
+
+    def why(col):
+        return "".join(x if isinstance(x, str) and x else "." for x in d[col])
+
+    return {"atr": nums("atr"), "up_why": why("up_why"), "dn_why": why("dn_why"),
+            "up_best": nums("up_best"), "dn_best": nums("dn_best")}
+
+
+def detail_step(args) -> int:
+    """Add the hover-card detail (detail_fields) to an existing grid file (args.out), from the saved prices, without
+    running the search again."""
+    import gzip
+
+    with gzip.open(args.out, "rt") as fh:
+        grid = json.load(fh)
+    for sym, c in grid["coins"].items():
+        if c.get("offsets"):
+            days = pd.DatetimeIndex([pd.Timestamp(c["start"]) + pd.Timedelta(days=o) for o in c["offsets"]])
+        else:
+            days = pd.date_range(c["start"], periods=c["days"], freq="D")
+        days = days.tz_localize("UTC")
+        raw = wr.raw(args.prices, sym)
+        c.update(detail_fields(raw, days))
+        print(f"{sym}: {c['up_why'].count('1')} rises, {c['dn_why'].count('1')} falls", flush=True)
+        if c["up_why"].count("1") != c["rise"].count("1") or c["dn_why"].count("1") != c["fall"].count("1"):
+            print(f"{sym}: the detail doesn't match the saved moves", flush=True)
+            return 1
+    with gzip.open(args.out, "wt") as fh:
+        json.dump(grid, fh, separators=(",", ":"))
+    return 0
+
+
 def grid_step(args) -> int:
     """The chart's data (soundings_view: price on top, a row per result below): for each coin, every daily close to
     the cut with its price, whether a rise or fall followed, and each condition named in the results (1, 0, or . when
@@ -166,6 +205,7 @@ def grid_step(args) -> int:
             "stopped": bool(raw.index[-1].tz_localize(None) < so.CUT - pd.Timedelta(days=5)),
             "close": [None if pd.isna(x) else float(f"{x:.6g}") for x in close],
             "rise": code(mv["rise"]), "fall": code(mv["fall"]),
+            **detail_fields(raw, days),
             "rows": {n: code(conds[n]) for n in names if n in conds},
         }
         print(f"{sym}: {len(days)} days, {len(coins[sym]['rows'])} rows", flush=True)
@@ -176,7 +216,7 @@ def grid_step(args) -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("step", choices=["table", "mine", "grid"])
+    ap.add_argument("step", choices=["table", "mine", "grid", "detail"])
     ap.add_argument("prices")
     ap.add_argument("out")
     ap.add_argument("--shard", default="0/1")
@@ -186,7 +226,7 @@ def main() -> int:
     ap.add_argument("--market", choices=["crypto", "equity"], default="crypto")
     args = ap.parse_args()
     so.MARKET = args.market
-    return {"table": table_step, "mine": mine_step, "grid": grid_step}[args.step](args)
+    return {"table": table_step, "mine": mine_step, "grid": grid_step, "detail": detail_step}[args.step](args)
 
 
 if __name__ == "__main__":

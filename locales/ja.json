@@ -3852,5 +3852,12 @@
   "An alert when a reading of an asset on your watchlists, or a market's sentiment, crosses a colour border you tick, once the new colour holds.": "ウォッチリストの銘柄の読み取り値や市場のセンチメントが、チェックした色の境界を越え、新しい色が定着したときのアラート。",
   "The crypto and stock market's mood, for each market you trade (Settings › Markets you trade). It updates about every 12 hours, and a new colour counts once it holds at the next update.": "取引する各市場(設定 › 取引する市場)の暗号資産市場と株式市場のムード。約12時間ごとに更新され、新しい色は次の更新でも続いたときに数えられます。",
   "One email as soon as a reading or a market's sentiment crosses a border you ticked.": "読み取り値や市場のセンチメントがチェックした境界を越えたらすぐにメールを1通。",
-  "One email a day with everything that crossed a border you ticked.": "チェックした境界を越えたものをまとめた1日1通のメール。"
+  "One email a day with everything that crossed a border you ticked.": "チェックした境界を越えたものをまとめた1日1通のメール。",
+  "A rise means the price climbed {up} typical daily moves (the average daily range over 20 days) within {days} days, without first dropping {stop}. A fall is the mirror image. So a slow or modest climb doesn't count. Hover a close to see the price it needed and how near it came.": "上昇とは、先に{stop}回分下げることなく、{days}日以内に典型的な日々の値動き（20日間の平均日中レンジ）{up}回分上がったことを指します。下落はその逆です。そのため、ゆっくりした上昇や小さな上昇は数えません。終値にカーソルを合わせると、必要だった価格とどこまで近づいたかが分かります。",
+  "Reached {need} ({n} typical moves up) within {days} days": "{days}日以内に{need}に到達（典型的な値動き{n}回分の上昇）",
+  "Reached {need} ({n} typical moves down) within {days} days": "{days}日以内に{need}に到達（典型的な値動き{n}回分の下落）",
+  "Needed {need} ({n} typical moves up) within {days} days; the highest was {best}": "{days}日以内に{need}が必要でした（典型的な値動き{n}回分の上昇）。高値は{best}",
+  "Needed {need} ({n} typical moves down) within {days} days; the lowest was {best}": "{days}日以内に{need}が必要でした（典型的な値動き{n}回分の下落）。安値は{best}",
+  "Dropped to {stop} ({n} typical move down) first, before reaching {need}": "{need}に届く前に、先に{stop}まで下落（典型的な値動き{n}回分）",
+  "Rose to {stop} ({n} typical move up) first, before reaching {need}": "{need}に届く前に、先に{stop}まで上昇（典型的な値動き{n}回分）"
 }

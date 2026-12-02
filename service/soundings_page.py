@@ -102,6 +102,7 @@ def report(market: str, lang: str) -> dict:
 def chart(market: str, coin: str, period: str, target: str, faded: bool, dark: bool, lang: str) -> dict:
     """The chart script's data for one asset, period and move, and the per-result lines under it."""
     import pandas as pd
+    import soundings as so
     import soundings_view as sv
 
     market = "equity" if market == "equity" else "crypto"
@@ -140,6 +141,8 @@ def chart(market: str, coin: str, period: str, target: str, faded: bool, dark: b
             lines.insert(0, head)
         return {"ready": True, "years": years, "period": period, "payload": payload, "summary": "\n".join(lines),
                 "caption": t("Price on top; below, one row per result: a square on each close where its condition held, coloured when the move followed and grey when it didn't. The top row shows the Tide. Research coins, to {cut}: the protected test period is never shown here.", cut=grid.get("cut", "")),
+                "rule": t("A rise means the price climbed {up} typical daily moves (the average daily range over 20 days) within {days} days, without first dropping {stop}. A fall is the mirror image. So a slow or modest climb doesn't count. Hover a close to see the price it needed and how near it came.",
+                          up=f"{so.UP_ATR:g}", days=so.WINDOW, stop=f"{so.STOP_ATR:g}"),
                 "zoom": t("Zoom: scroll the wheel over the chart (or pinch), drag to move along, double-click the time axis to see it all. Hover a day for its details.")}
 
 

@@ -3852,5 +3852,12 @@
   "An alert when a reading of an asset on your watchlists, or a market's sentiment, crosses a colour border you tick, once the new colour holds.": "Một cảnh báo khi chỉ số của một tài sản trong danh sách theo dõi, hoặc tâm lý của một thị trường, vượt qua ranh giới màu bạn đánh dấu, khi màu mới đã giữ vững.",
   "The crypto and stock market's mood, for each market you trade (Settings › Markets you trade). It updates about every 12 hours, and a new colour counts once it holds at the next update.": "Tâm lý của thị trường tiền mã hóa và cổ phiếu, cho từng thị trường bạn giao dịch (Cài đặt › Thị trường bạn giao dịch). Cập nhật khoảng 12 giờ một lần, và một màu mới được tính khi nó giữ ở lần cập nhật tiếp theo.",
   "One email as soon as a reading or a market's sentiment crosses a border you ticked.": "Một email ngay khi một chỉ số hoặc tâm lý của một thị trường vượt qua ranh giới bạn đã đánh dấu.",
-  "One email a day with everything that crossed a border you ticked.": "Mỗi ngày một email với mọi thứ đã vượt qua ranh giới bạn đánh dấu."
+  "One email a day with everything that crossed a border you ticked.": "Mỗi ngày một email với mọi thứ đã vượt qua ranh giới bạn đánh dấu.",
+  "A rise means the price climbed {up} typical daily moves (the average daily range over 20 days) within {days} days, without first dropping {stop}. A fall is the mirror image. So a slow or modest climb doesn't count. Hover a close to see the price it needed and how near it came.": "Một đợt tăng nghĩa là giá tăng {up} biến động hằng ngày điển hình (biên độ ngày trung bình trong 20 ngày) trong vòng {days} ngày, mà không giảm {stop} trước. Một đợt giảm là ngược lại. Vì vậy, mức tăng chậm hoặc nhỏ không được tính. Di chuột lên một giá đóng cửa để xem mức giá cần đạt và giá đã đến gần đến đâu.",
+  "Reached {need} ({n} typical moves up) within {days} days": "Đạt {need} ({n} biến động điển hình đi lên) trong {days} ngày",
+  "Reached {need} ({n} typical moves down) within {days} days": "Đạt {need} ({n} biến động điển hình đi xuống) trong {days} ngày",
+  "Needed {need} ({n} typical moves up) within {days} days; the highest was {best}": "Cần {need} ({n} biến động điển hình đi lên) trong {days} ngày; cao nhất là {best}",
+  "Needed {need} ({n} typical moves down) within {days} days; the lowest was {best}": "Cần {need} ({n} biến động điển hình đi xuống) trong {days} ngày; thấp nhất là {best}",
+  "Dropped to {stop} ({n} typical move down) first, before reaching {need}": "Giảm xuống {stop} ({n} biến động điển hình đi xuống) trước khi đạt {need}",
+  "Rose to {stop} ({n} typical move up) first, before reaching {need}": "Tăng lên {stop} ({n} biến động điển hình đi lên) trước khi đạt {need}"
 }

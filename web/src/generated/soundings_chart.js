@@ -179,6 +179,8 @@ function draw(L, root, data) {
     const followed = data.move_flags[i];
     if (followed === "1") lines.push(`<span style="color:${data.move_colour}">● ${esc(data.words.followed)}</span>`);
     else if (followed === "0") lines.push(`<span style="opacity:.75">○ ${esc(data.words.not_followed)}</span>`);
+    const detail = data.move_detail && data.move_detail[i];
+    if (detail && (followed === "1" || followed === "0")) lines.push(`<span style="opacity:.75;font-size:.92em">${esc(detail)}</span>`);
     rows.forEach((row, k) => {
       const pt = fired[k].get(i);
       if (pt) lines.push(`<span style="color:${pt[1]}">■</span> ${esc(pt[2] || row.full)}`);

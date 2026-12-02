@@ -271,6 +271,53 @@ def moves(frame: pd.DataFrame, up: float = UP_ATR, stop: float = STOP_ATR, windo
     return out
 
 
+def move_detail(frame: pd.DataFrame, up: float = UP_ATR, stop: float = STOP_ATR, window: int = WINDOW,
+                cut=CUT) -> pd.DataFrame:
+    """How each close's move was decided, for the chart's hover card (the same test as moves()): the typical move,
+    and for each side why it did or didn't follow ("1" reached, "s" the stop came first, "t" time ran out) and the
+    best price reached before that was decided (the highest high for a rise, the lowest low for a fall)."""
+    frame = frame.sort_index()
+    idx = frame.index
+    naive = idx.tz_localize(None) if idx.tz is not None else idx
+    high, low = frame["high"].to_numpy(float), frame["low"].to_numpy(float)
+    close = frame["close"].to_numpy(float)
+    atr = typical_move(frame).to_numpy(float)
+    last_ok = np.searchsorted(naive.to_numpy(), np.datetime64(pd.Timestamp(cut)), side="right") - 1
+    n = len(close)
+    up_why, dn_why = [""] * n, [""] * n
+    up_best, dn_best = np.full(n, np.nan), np.full(n, np.nan)
+    for i in range(n):
+        if i + window > last_ok or not (atr[i] > 0):
+            continue
+        a, c = atr[i], close[i]
+        uw = dw = ""
+        ub, db = -np.inf, np.inf
+        for j in range(i + 1, i + window + 1):
+            hi_up, lo_stop = high[j] >= c + up * a, low[j] <= c - stop * a
+            lo_dn, hi_stop = low[j] <= c - up * a, high[j] >= c + stop * a
+            if not uw:
+                if lo_stop:
+                    uw = "s"
+                else:
+                    ub = max(ub, high[j])
+                    if hi_up:
+                        uw = "1"
+            if not dw:
+                if hi_stop:
+                    dw = "s"
+                else:
+                    db = min(db, low[j])
+                    if lo_dn:
+                        dw = "1"
+            if uw and dw:
+                break
+        up_why[i], dn_why[i] = uw or "t", dw or "t"
+        up_best[i] = ub if np.isfinite(ub) else np.nan
+        dn_best[i] = db if np.isfinite(db) else np.nan
+    return pd.DataFrame({"atr": atr, "up_why": up_why, "dn_why": dn_why, "up_best": up_best, "dn_best": dn_best},
+                        index=idx)
+
+
 # ------------------------------------------------------------------------------------------------------ conditions
 MARKET = "crypto"     # set by soundings_run for an equities run: the Tide's wind is then the wind for equities
 

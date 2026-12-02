@@ -3852,5 +3852,12 @@
   "An alert when a reading of an asset on your watchlists, or a market's sentiment, crosses a colour border you tick, once the new colour holds.": "แจ้งเตือนเมื่อค่าอ่านของสินทรัพย์ในวอตช์ลิสต์ หรืออารมณ์ของตลาด ข้ามเส้นแบ่งสีที่คุณเลือก เมื่อสีใหม่คงอยู่",
   "The crypto and stock market's mood, for each market you trade (Settings › Markets you trade). It updates about every 12 hours, and a new colour counts once it holds at the next update.": "อารมณ์ของตลาดคริปโตและตลาดหุ้น สำหรับแต่ละตลาดที่คุณเทรด (การตั้งค่า › ตลาดที่คุณเทรด) อัปเดตราวทุก 12 ชั่วโมง และสีใหม่จะนับเมื่อคงอยู่ในการอัปเดตครั้งถัดไป",
   "One email as soon as a reading or a market's sentiment crosses a border you ticked.": "อีเมลหนึ่งฉบับทันทีที่ค่าอ่านหรืออารมณ์ของตลาดข้ามเส้นแบ่งที่คุณเลือก",
-  "One email a day with everything that crossed a border you ticked.": "อีเมลวันละฉบับ รวมทุกอย่างที่ข้ามเส้นแบ่งที่คุณเลือก"
+  "One email a day with everything that crossed a border you ticked.": "อีเมลวันละฉบับ รวมทุกอย่างที่ข้ามเส้นแบ่งที่คุณเลือก",
+  "A rise means the price climbed {up} typical daily moves (the average daily range over 20 days) within {days} days, without first dropping {stop}. A fall is the mirror image. So a slow or modest climb doesn't count. Hover a close to see the price it needed and how near it came.": "ขาขึ้นหมายถึงราคาขึ้น {up} เท่าของการเคลื่อนไหวรายวันปกติ (ช่วงราคาเฉลี่ยต่อวันใน 20 วัน) ภายใน {days} วัน โดยไม่ลดลง {stop} เท่าก่อน ขาลงคือกลับกัน ดังนั้นการขึ้นช้าๆ หรือขึ้นเล็กน้อยจะไม่นับ วางเมาส์บนราคาปิดเพื่อดูราคาที่ต้องถึงและเข้าใกล้แค่ไหน",
+  "Reached {need} ({n} typical moves up) within {days} days": "ถึง {need} ({n} เท่าของการเคลื่อนไหวปกติขาขึ้น) ภายใน {days} วัน",
+  "Reached {need} ({n} typical moves down) within {days} days": "ถึง {need} ({n} เท่าของการเคลื่อนไหวปกติขาลง) ภายใน {days} วัน",
+  "Needed {need} ({n} typical moves up) within {days} days; the highest was {best}": "ต้องถึง {need} ({n} เท่าของการเคลื่อนไหวปกติขาขึ้น) ภายใน {days} วัน; สูงสุดคือ {best}",
+  "Needed {need} ({n} typical moves down) within {days} days; the lowest was {best}": "ต้องถึง {need} ({n} เท่าของการเคลื่อนไหวปกติขาลง) ภายใน {days} วัน; ต่ำสุดคือ {best}",
+  "Dropped to {stop} ({n} typical move down) first, before reaching {need}": "ลงไปที่ {stop} ({n} เท่าของการเคลื่อนไหวปกติขาลง) ก่อนจะถึง {need}",
+  "Rose to {stop} ({n} typical move up) first, before reaching {need}": "ขึ้นไปที่ {stop} ({n} เท่าของการเคลื่อนไหวปกติขาขึ้น) ก่อนจะถึง {need}"
 }

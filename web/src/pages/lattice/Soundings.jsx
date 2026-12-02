@@ -112,6 +112,7 @@ function Chart({ rep }) {
       {!d ? <div className="empty" style={{ height: 360 }}>{T("Loading…")}</div> : !d.ready || !d.payload ? <p className="sub">{d.message}</p> : (
         <>
           <p className="sub">{d.caption}</p>
+          {d.rule ? <p className="sub">{d.rule}</p> : null}
           <ClassicComponent fn={soundingsChart} css="" data={d.payload} onTrigger={() => {}} className="sndchart" />
           <p className="m">{d.zoom}</p>
           <Markdown text={d.summary} />

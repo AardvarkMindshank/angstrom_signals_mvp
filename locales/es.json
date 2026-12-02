@@ -3852,5 +3852,12 @@
   "An alert when a reading of an asset on your watchlists, or a market's sentiment, crosses a colour border you tick, once the new colour holds.": "Una alerta cuando una lectura de un activo de tus listas, o el sentimiento de un mercado, cruza una frontera de color que marques, una vez que el nuevo color se mantiene.",
   "The crypto and stock market's mood, for each market you trade (Settings › Markets you trade). It updates about every 12 hours, and a new colour counts once it holds at the next update.": "El ánimo del mercado cripto y del de acciones, para cada mercado en el que operas (Ajustes › Mercados en los que operas). Se actualiza cada 12 horas aproximadamente, y un color nuevo cuenta cuando se mantiene en la siguiente actualización.",
   "One email as soon as a reading or a market's sentiment crosses a border you ticked.": "Un correo en cuanto una lectura o el sentimiento de un mercado cruza una frontera que marcaste.",
-  "One email a day with everything that crossed a border you ticked.": "Un correo al día con todo lo que cruzó una frontera que marcaste."
+  "One email a day with everything that crossed a border you ticked.": "Un correo al día con todo lo que cruzó una frontera que marcaste.",
+  "A rise means the price climbed {up} typical daily moves (the average daily range over 20 days) within {days} days, without first dropping {stop}. A fall is the mirror image. So a slow or modest climb doesn't count. Hover a close to see the price it needed and how near it came.": "Una subida significa que el precio subió {up} movimientos diarios típicos (el rango diario medio de 20 días) en {days} días, sin caer antes {stop}. Una caída es lo contrario. Así que una subida lenta o modesta no cuenta. Pasa el cursor sobre un cierre para ver el precio que necesitaba y cuánto se acercó.",
+  "Reached {need} ({n} typical moves up) within {days} days": "Alcanzó {need} ({n} movimientos típicos al alza) en {days} días",
+  "Reached {need} ({n} typical moves down) within {days} days": "Alcanzó {need} ({n} movimientos típicos a la baja) en {days} días",
+  "Needed {need} ({n} typical moves up) within {days} days; the highest was {best}": "Necesitaba {need} ({n} movimientos típicos al alza) en {days} días; el máximo fue {best}",
+  "Needed {need} ({n} typical moves down) within {days} days; the lowest was {best}": "Necesitaba {need} ({n} movimientos típicos a la baja) en {days} días; el mínimo fue {best}",
+  "Dropped to {stop} ({n} typical move down) first, before reaching {need}": "Cayó primero a {stop} ({n} movimiento típico a la baja), antes de alcanzar {need}",
+  "Rose to {stop} ({n} typical move up) first, before reaching {need}": "Subió primero a {stop} ({n} movimiento típico al alza), antes de alcanzar {need}"
 }

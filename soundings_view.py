@@ -338,6 +338,46 @@ def build_figure(st, coin: dict, rows: list[dict], target: str, start: str, end:
     return fig, summary, base
 
 
+def _price(x: float) -> str:
+    return f"{x:,.2f}" if x >= 100 else f"{x:,.4g}"
+
+
+def move_details(coin: dict, target: str, idx: list[int]) -> list[str] | None:
+    """For each shown close, how near the move came, in words (the grid's detail from soundings.move_detail):
+    what price a rise or fall needed, and either the best price reached in time or the stop that came first."""
+    import soundings as so
+
+    if not coin.get("atr"):
+        return None
+    atr = coin["atr"].split(",")
+    why = coin["up_why" if target == "rise" else "dn_why"]
+    best = coin["up_best" if target == "rise" else "dn_best"].split(",")
+    up, stop, days = so.UP_ATR, so.STOP_ATR, so.WINDOW
+    out = []
+    for i in idx:
+        w, c = why[i] if i < len(why) else ".", coin["close"][i]
+        if w not in "1st" or not atr[i] or c is None:
+            out.append("")
+            continue
+        a = float(atr[i])
+        need = c + up * a if target == "rise" else c - up * a
+        if w == "1":
+            out.append(t("Reached {need} ({n} typical moves up) within {days} days", need=_price(need), n=f"{up:g}", days=days)
+                       if target == "rise" else
+                       t("Reached {need} ({n} typical moves down) within {days} days", need=_price(need), n=f"{up:g}", days=days))
+        elif w == "t":
+            b = float(best[i]) if best[i] else c
+            out.append(t("Needed {need} ({n} typical moves up) within {days} days; the highest was {best}", need=_price(need), n=f"{up:g}", days=days, best=_price(b))
+                       if target == "rise" else
+                       t("Needed {need} ({n} typical moves down) within {days} days; the lowest was {best}", need=_price(need), n=f"{up:g}", days=days, best=_price(b)))
+        else:
+            gave = c - stop * a if target == "rise" else c + stop * a
+            out.append(t("Dropped to {stop} ({n} typical move down) first, before reaching {need}", stop=_price(gave), n=f"{stop:g}", need=_price(need))
+                       if target == "rise" else
+                       t("Rose to {stop} ({n} typical move up) first, before reaching {need}", stop=_price(gave), n=f"{stop:g}", need=_price(need)))
+    return out
+
+
 def chart_payload(coin: dict, rows: list[dict], target: str, start: str, end: str, dark: bool,
                   key: str = "") -> tuple[dict, list, float | None]:
     """The TradingView chart's data (soundings_chart.js): times, closes, the move's days, and one row per result
@@ -390,6 +430,7 @@ def chart_payload(coin: dict, rows: list[dict], target: str, start: str, end: st
         "lib": lw_chart.LIBRARY_PATH, "key": key, "theme": theme, "target": target,
         "times": times, "close": [coin["close"][i] for i in idx], "move_flags": flags,
         "moves": [k for k, f in enumerate(flags) if f == "1"], "move_colour": MOVE_COLOUR[target],
+        "move_detail": move_details(coin, target, idx),
         "rows": out_rows, "price_px": 300, "log_scale": (pd.Timestamp(end) - pd.Timestamp(start)).days > 400,
         "words": {"followed": word, "not_followed": nothing, "reset": t("Back to the chosen range"),
                   "latest": t("Scroll to the newest candle"),
