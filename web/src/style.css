@@ -2062,3 +2062,18 @@ table.t.sig th.sentth { text-align: center; }
 .jbykind { display: flex; flex-direction: column; gap: 8px; }
 .jkindhead { margin: 4px 0 0; font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--ang-muted); }
 .jtabs a { position: relative; } .jnewdot { position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; border-radius: 999px; background: var(--gold); box-shadow: 0 0 0 2px var(--ang-surface); }
+
+/* 🌫️ Pinned first columns fade to clear at their right edge, so what scrolls under them shows faintly through, as the
+   Tides waves' names do (Angus, 3 Dec 2026). Each pinned cell's colour is --pinbg; the fade replaces the edge shadow. */
+table.foldt .sticky, table.pin1 > thead > tr > :first-child, table.pin1 > tbody > tr > :first-child, .tdtable.pin1 .tdrow > :first-child {
+  --pinbg: var(--ang-page);
+  background: linear-gradient(to right, var(--pinbg) 0%, var(--pinbg) 64%, color-mix(in srgb, var(--pinbg) 72%, transparent) 84%,
+    color-mix(in srgb, var(--pinbg) 8%, transparent) 100%) !important;
+  box-shadow: none !important; }
+table.t.adm.pin1 > thead > tr > :first-child { --pinbg: var(--ang-bg, var(--ang-surface)); }
+.tdtable.pin1 .tdrow > :first-child { --pinbg: var(--ang-surface); }
+table.t tr.sel > td:first-child, table.foldt tbody tr.sel td.sticky { --pinbg: var(--ang-field); }
+table.t.sig tbody tr:hover td.sticky, table.t.sig.pin1 tbody tr:hover > td:first-child,
+table.pick.foldt tbody tr:not(.detail):hover td.sticky { --pinbg: var(--ang-hover); }
+.folded table.foldt td.sticky :is(b, small, .m, .atick, .foldaway, .fname), .folded table.pin1 > tbody > tr > :first-child,
+.tdtable.pin1.folded .tdrow > :first-child { text-shadow: 0 0 3px var(--pinbg), 0 0 2px var(--pinbg); }
