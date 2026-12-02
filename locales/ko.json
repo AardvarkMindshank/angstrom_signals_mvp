@@ -3505,8 +3505,6 @@
   "closed trades": "청산한 거래",
   "Week by week": "주별",
   "Mood and activity": "기분과 활동",
-  "Last 4 weeks": "최근 4주",
-  "Mood line over trades opened, last four weeks": "진입한 거래 위의 기분 선, 최근 4주",
   "{n} trades opened": "거래 {n}건 진입",
   "Mood": "기분",
   "Trades opened": "진입한 거래",
@@ -3871,5 +3869,9 @@
   "Scheduled events, not forecasts. Each link opens the event's official schedule. A box turns red inside its storm window.": "예정된 일정이며 예측이 아닙니다. 각 링크는 해당 일정의 공식 일정을 엽니다. 폭풍 구간에 들어가면 상자가 빨갛게 바뀝니다.",
   "Swell = the Tide": "너울 = 조류",
   "Swipe through time": "밀어서 시간 보기",
-  "Whole timeline": "전체 기간"
+  "Whole timeline": "전체 기간",
+  "Q{n} {year}": "{year}년 {n}분기",
+  "The quarter after": "다음 분기",
+  "Mood line over trades opened, {month}": "연 거래 위의 기분 선, {month}",
+  "Loading the new version…": "새 버전을 불러오는 중…"
 }

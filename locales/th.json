@@ -3505,8 +3505,6 @@
   "closed trades": "เทรดที่ปิด",
   "Week by week": "รายสัปดาห์",
   "Mood and activity": "อารมณ์และกิจกรรม",
-  "Last 4 weeks": "4 สัปดาห์ล่าสุด",
-  "Mood line over trades opened, last four weeks": "เส้นอารมณ์เหนือเทรดที่เปิด 4 สัปดาห์ล่าสุด",
   "{n} trades opened": "เปิด {n} เทรด",
   "Mood": "อารมณ์",
   "Trades opened": "เทรดที่เปิด",
@@ -3871,5 +3869,9 @@
   "Scheduled events, not forecasts. Each link opens the event's official schedule. A box turns red inside its storm window.": "เหตุการณ์ตามกำหนด ไม่ใช่การพยากรณ์ ลิงก์แต่ละอันจะเปิดกำหนดการอย่างเป็นทางการของเหตุการณ์ กล่องจะเป็นสีแดงเมื่ออยู่ในช่วงพายุ",
   "Swell = the Tide": "คลื่นใหญ่ = Tide",
   "Swipe through time": "ปัดเพื่อดูตามเวลา",
-  "Whole timeline": "ทั้งช่วงเวลา"
+  "Whole timeline": "ทั้งช่วงเวลา",
+  "Q{n} {year}": "ไตรมาส {n} ปี {year}",
+  "The quarter after": "ไตรมาสถัดไป",
+  "Mood line over trades opened, {month}": "เส้นอารมณ์เทียบกับเทรดที่เปิด, {month}",
+  "Loading the new version…": "กำลังโหลดเวอร์ชันใหม่…"
 }

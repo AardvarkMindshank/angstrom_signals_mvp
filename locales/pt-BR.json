@@ -3505,8 +3505,6 @@
   "closed trades": "operações fechadas",
   "Week by week": "Semana a semana",
   "Mood and activity": "Humor e atividade",
-  "Last 4 weeks": "Últimas 4 semanas",
-  "Mood line over trades opened, last four weeks": "Linha de humor sobre as operações abertas, últimas quatro semanas",
   "{n} trades opened": "{n} operações abertas",
   "Mood": "Humor",
   "Trades opened": "Operações abertas",
@@ -3871,5 +3869,9 @@
   "Scheduled events, not forecasts. Each link opens the event's official schedule. A box turns red inside its storm window.": "Eventos agendados, não previsões. Cada link abre o calendário oficial do evento. Um quadro fica vermelho dentro da sua janela de tempestade.",
   "Swell = the Tide": "Ondulação = a Maré",
   "Swipe through time": "Deslizar pelo tempo",
-  "Whole timeline": "Linha do tempo inteira"
+  "Whole timeline": "Linha do tempo inteira",
+  "Q{n} {year}": "{n}º tri {year}",
+  "The quarter after": "O trimestre seguinte",
+  "Mood line over trades opened, {month}": "Linha de humor sobre as operações abertas, {month}",
+  "Loading the new version…": "Carregando a nova versão…"
 }

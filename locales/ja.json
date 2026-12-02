@@ -3505,8 +3505,6 @@
   "closed trades": "決済したトレード",
   "Week by week": "週ごと",
   "Mood and activity": "気分と活動",
-  "Last 4 weeks": "直近4週間",
-  "Mood line over trades opened, last four weeks": "建てたトレードの上の気分ライン、直近4週間",
   "{n} trades opened": "{n} 件のトレードを建てた",
   "Mood": "気分",
   "Trades opened": "建てたトレード",
@@ -3871,5 +3869,9 @@
   "Scheduled events, not forecasts. Each link opens the event's official schedule. A box turns red inside its storm window.": "予定されたイベントであり、予測ではありません。各リンクはそのイベントの公式スケジュールを開きます。嵐の時間帯に入るとボックスが赤くなります。",
   "Swell = the Tide": "うねり = 潮",
   "Swipe through time": "スワイプで時間をたどる",
-  "Whole timeline": "全期間"
+  "Whole timeline": "全期間",
+  "Q{n} {year}": "{year}年 第{n}四半期",
+  "The quarter after": "次の四半期",
+  "Mood line over trades opened, {month}": "開いたトレードに重ねた気分の線、{month}",
+  "Loading the new version…": "新しいバージョンを読み込み中…"
 }

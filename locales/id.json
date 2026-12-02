@@ -3505,8 +3505,6 @@
   "closed trades": "trade ditutup",
   "Week by week": "Minggu demi minggu",
   "Mood and activity": "Suasana hati dan aktivitas",
-  "Last 4 weeks": "4 minggu terakhir",
-  "Mood line over trades opened, last four weeks": "Garis suasana hati di atas trade yang dibuka, empat minggu terakhir",
   "{n} trades opened": "{n} trade dibuka",
   "Mood": "Suasana hati",
   "Trades opened": "Trade dibuka",
@@ -3871,5 +3869,9 @@
   "Scheduled events, not forecasts. Each link opens the event's official schedule. A box turns red inside its storm window.": "Acara terjadwal, bukan prakiraan. Setiap tautan membuka jadwal resmi acara itu. Kotak berubah merah di dalam jendela badainya.",
   "Swell = the Tide": "Alun = Pasang",
   "Swipe through time": "Geser menelusuri waktu",
-  "Whole timeline": "Seluruh linimasa"
+  "Whole timeline": "Seluruh linimasa",
+  "Q{n} {year}": "K{n} {year}",
+  "The quarter after": "Kuartal berikutnya",
+  "Mood line over trades opened, {month}": "Garis suasana hati di atas trade yang dibuka, {month}",
+  "Loading the new version…": "Memuat versi baru…"
 }

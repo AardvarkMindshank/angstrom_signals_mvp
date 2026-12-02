@@ -28,46 +28,90 @@ const PERIODS = () => [["week", T("Week")], ["month", T("Month")], ["quarter", T
 const between = (a, b) => { const out = []; for (let d = a; d <= b; d = shiftDay(d, 1)) out.push(d); return out; };
 const lastOf = (m) => { const all = monthDays(m); return all[all.length - 1]; };
 
-// Which month and period the address asks for: #journal/overview/<YYYY-MM-01>/<week|month|quarter>.
+// Which period the address asks for: #journal/overview/<a day in it>/<week|month|quarter> (2 Dec 2026: the arrows
+// step by the period picked; weeks run Monday to Sunday, quarters are calendar quarters).
+const quarterStart = (d) => `${d.slice(0, 5)}${String(Math.floor((Number(d.slice(5, 7)) - 1) / 3) * 3 + 1).padStart(2, "0")}-01`;
+const startOf = (d, period) => (period === "week" ? mondayOf(d) : period === "quarter" ? quarterStart(d) : monthStart(d));
+const nextMonth = (m) => monthStart(shiftDay(m, 32));
+const prevMonth = (m) => monthStart(shiftDay(m, -1));
+// The period that starts n periods away from `start`.
+function step(start, period, n) {
+  let d = start;
+  for (let i = 0; i < Math.abs(n); i += 1) {
+    if (period === "week") d = shiftDay(d, n > 0 ? 7 : -7);
+    else if (period === "quarter") d = n > 0 ? nextMonth(nextMonth(nextMonth(d))) : prevMonth(prevMonth(prevMonth(d)));
+    else d = n > 0 ? nextMonth(d) : prevMonth(d);
+  }
+  return d;
+}
+const endOf = (start, period) => (period === "week" ? shiftDay(start, 6) : period === "quarter" ? lastOf(step(start, "month", 2)) : lastOf(start));
 function chosen(route, today) {
-  const m = isDay(route[2]) && route[2] <= today ? monthStart(route[2]) : monthStart(today);
   const period = ["week", "month", "quarter"].includes(route[3]) ? route[3] : "month";
-  return { month: m, period };
+  const day = isDay(route[2]) && route[2] <= today ? route[2] : today;
+  return { start: startOf(day, period), period };
 }
-const href = (month, period, today) => (month === monthStart(today) && period === "month" ? "#journal" : `#journal/overview/${month}/${period}`);
+const href = (start, period, today) => (start === monthStart(today) && period === "month" ? "#journal" : `#journal/overview/${start}/${period}`);
+const yearOf = (d) => d.slice(0, 4);
+// "30 Nov – 6 Dec", "December 2026", "Q4 2026" (the week's year only when it isn't this year's)
+export function periodName(start, period, today) {
+  if (period === "month") return monthLabel(start);
+  if (period === "quarter") return T("Q{n} {year}", { n: Math.floor((Number(start.slice(5, 7)) - 1) / 3) + 1, year: yearOf(start) });
+  const end = shiftDay(start, 6);
+  const f = fmt(yearOf(end) === yearOf(today) ? { day: "numeric", month: "short" } : { day: "numeric", month: "short", year: "numeric" });
+  return f.formatRange ? f.formatRange(at(start), at(end)) : `${f.format(at(start))} – ${f.format(at(end))}`;
+}
 
-// The period's days, and the same length just before it, ending at the month's last day (or today).
-function spans(month, period, today) {
-  const end = lastOf(month) < today ? lastOf(month) : today;
-  let start;
-  if (period === "week") start = mondayOf(end);
-  else if (period === "quarter") start = monthStart(shiftDay(monthStart(shiftDay(month, -1)), -1));
-  else start = month;
-  let prevEnd = shiftDay(start, -1), prevStart;
-  if (period === "week") prevStart = shiftDay(start, -7);
-  else if (period === "quarter") prevStart = monthStart(shiftDay(monthStart(shiftDay(monthStart(prevEnd), -1)), -1));
-  else prevStart = monthStart(prevEnd);
-  const full = period === "week" ? shiftDay(start, 6) : period === "quarter" ? lastOf(month) : lastOf(month);
-  return { start, end, prevStart, prevEnd, full };
+// The period's days so far, and the whole period just before it.
+function spans(start, period, today) {
+  const full = endOf(start, period);
+  const end = full < today ? full : today;
+  const prevStart = step(start, period, -1);
+  return { start, end, full, prevStart, prevEnd: shiftDay(start, -1) };
 }
+
+const BEFORE = { week: () => T("The week before"), month: () => T("The month before"), quarter: () => T("The quarter before") };
+const AFTER = { week: () => T("The week after"), month: () => T("The month after"), quarter: () => T("The quarter after") };
+
+// ‹ label › with a Today button when away from the current one: the Overview's period, and the calendar's month.
+function Stepper({ label, back, fwd, home, kind }) {
+  return (
+    <div className="jstep2">
+      <a className="jround" {...back} aria-label={BEFORE[kind]()} title={BEFORE[kind]()}><Icon n="chevron-left" size={16} /></a>
+      <span className="jmonth">{label}</span>
+      {fwd ? <a className="jround" {...fwd} aria-label={AFTER[kind]()} title={AFTER[kind]()}><Icon n="chevron-right" size={16} /></a>
+        : <span className="jround off" aria-hidden="true"><Icon n="chevron-right" size={16} /></span>}
+      {home && <a className="jtodaybtn" {...home} title={T("Back to today")}>{T("Today")}<Icon n="arrow-right" size={14} /></a>}
+    </div>
+  );
+}
+const onTap = (fn) => ({ href: "#", role: "button", onClick: (e) => { e.preventDefault(); fn(); } });
 
 export function OverviewBar({ account, route }) {
   const today = todayIn(account.zone);
   const chose = chosen(route, today);
-  // ⚡ the period and month answer first; the figures below follow
-  const [pick, go] = useSwitch(`${chose.month}|${chose.period}`);
-  const [month, period] = pick.split("|");
-  const to = (m, p) => linkProps(`${m}|${p}`, href(m, p, today).slice(1), go);
+  // ⚡ the period answers first; the figures below follow
+  const [pick, go] = useSwitch(`${chose.start}|${chose.period}`);
+  const [start, period] = pick.split("|");
+  const to = (st, p) => linkProps(`${st}|${p}`, href(st, p, today).slice(1), go);
+  const next = step(start, period, 1);
+  const now = startOf(today, period);
+  // another period keeps you at the same point in time: the one holding the current selection's last day (or today)
+  const anchor = endOf(start, period) < today ? endOf(start, period) : today;
+  const pickPeriod = (p) => { const st = startOf(anchor, p); go(`${st}|${p}`, href(st, p, today).slice(1)); };
   return (
     <div className="jobar">
-      <div className="seg" role="group" aria-label={T("Period")}>
-        {PERIODS().map(([k, l]) => <a key={k} {...to(month, k)} className={"segl" + (period === k ? " on" : "")} aria-current={period === k ? "true" : undefined}>{l}</a>)}
+      <div className="seg jsegwide" role="group" aria-label={T("Period")}>
+        {PERIODS().map(([k, l]) => <a key={k} {...to(startOf(anchor, k), k)} className={"segl" + (period === k ? " on" : "")} aria-current={period === k ? "true" : undefined}>{l}</a>)}
       </div>
-      <a className="jround" {...to(monthStart(shiftDay(month, -1)), period)} aria-label={T("The month before")} title={T("The month before")}><Icon n="chevron-left" size={16} /></a>
-      <span className="jmonth">{monthLabel(month)}</span>
-      {month >= monthStart(today)
-        ? <span className="jround off" aria-hidden="true"><Icon n="chevron-right" size={16} /></span>
-        : <a className="jround" {...to(monthStart(shiftDay(month, 32)), period)} aria-label={T("The month after")} title={T("The month after")}><Icon n="chevron-right" size={16} /></a>}
+      <label className="jsegnarrow">
+        <span className="sr">{T("Period")}</span>
+        <select value={period} onChange={(e) => pickPeriod(e.target.value)}>
+          {PERIODS().map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+        </select>
+        <Icon n="chevron-down" size={14} />
+      </label>
+      <Stepper kind={period} label={periodName(start, period, today)} back={to(step(start, period, -1), period)}
+        fwd={next <= today ? to(next, period) : null} home={start !== now ? to(now, period) : null} />
     </div>
   );
 }
@@ -75,8 +119,14 @@ export function OverviewBar({ account, route }) {
 export default function Overview({ account, route }) {
   const zone = account.zone;
   const today = todayIn(zone);
-  const { month, period } = chosen(route, today);
-  const sp = spans(month, period, today);
+  const { start, period } = chosen(route, today);
+  const sp = spans(start, period, today);
+  // The calendar (and mood beside it) opens on the period's latest month and can be stepped on its own; a new
+  // period brings it back in line.
+  const base = monthStart(sp.end);
+  const [cal, setCal] = useState(base);
+  useEffect(() => { setCal(base); }, [base, period]);
+  const month = cal;
   const weeksFrom = shiftDay(mondayOf(sp.end), -49);                       // 8 weeks, Monday to Sunday, ending this week
   const ganttFrom = shiftDay(sp.end, -59);                                  // 60 days of trades
   const from = [sp.prevStart, weeksFrom, ganttFrom, month, shiftDay(today, -60)].sort()[0];
@@ -135,8 +185,9 @@ export default function Overview({ account, route }) {
       {trades.copies > 0 && <p className="m jcopynote"><Icon n="copy" size={14} /> {T("Copied trades aren't counted here: they follow someone else's decisions. You'll find them in the Trade log.")}</p>}
       <WeekByWeek days={days} trades={trades} traded={traded} end={sp.end} plans={plans} today={today} />
       <div className="jtwo">
-        <Calendar days={days} trades={trades} traded={traded} month={month} today={today} />
-        <MoodActivity days={days} trades={trades} end={sp.end} />
+        <Calendar days={days} trades={trades} traded={traded} month={month} today={today} setMonth={setCal}
+          week={period === "week" ? [sp.start, sp.full] : null} />
+        <MoodActivity days={days} trades={trades} month={month} today={today} />
       </div>
       <TradesOverTime trades={trades} from={ganttFrom} end={sp.end} zone={zone} plans={plans} />
       <ResultsByPurpose trades={trades} end={sp.end} plans={plans} />
@@ -175,7 +226,7 @@ function Rings({ days, trades, traded, sp, period, plans, today }) {
   const ongoing = sp.end === today;
   const before = period === "week" ? T("Last week") : period === "quarter" ? T("The quarter before") : monthName(sp.prevStart);
   const title = period === "week" ? (ongoing ? T("This week so far") : T("The week of {day}", { day: dayShort(sp.start) }))
-    : period === "quarter" ? (ongoing ? T("This quarter so far") : T("{a} to {b}", { a: monthName(sp.start), b: monthName(sp.end) }))
+    : period === "quarter" ? (ongoing ? T("This quarter so far") : periodName(sp.start, "quarter", today))
     : ongoing ? T("{month} so far", { month: monthName(sp.start) }) : monthName(sp.start);
   const UNIT = { trading: (n, of) => T("{n} of {of} trading days", { n, of }), days: (n, of) => T("{n} of {of} days", { n, of }),
     checked: (n, of) => T("{n} of {of} days checked in on a course", { n, of }), trades: (n, of) => T("{n} of {of} trades", { n, of }) };
@@ -283,7 +334,7 @@ function WeekByWeek({ days, trades, traded, end, plans, today }) {
 }
 
 // ---- the month as a calendar --------------------------------------------------------------------------------------
-function Calendar({ days, trades, traded, month, today }) {
+function Calendar({ days, trades, traded, month, today, setMonth, week }) {
   const [pop, setPop] = useState(null);              // the day whose trades are shown (a tap on a phone)
   useEffect(() => {
     if (!pop) return;
@@ -297,6 +348,9 @@ function Calendar({ days, trades, traded, month, today }) {
   return (
     <section className="jsec jcalcard">
       <div className="jsechead"><h2>{T("Your month")}</h2><span className="m">{T("Each day: course kept, mood and trades. Tap a day to open it.")}</span></div>
+      <Stepper kind="month" label={monthLabel(month)} back={onTap(() => setMonth(prevMonth(month)))}
+        fwd={nextMonth(month) <= today ? onTap(() => setMonth(nextMonth(month))) : null}
+        home={month !== monthStart(today) ? onTap(() => setMonth(monthStart(today))) : null} />
       <div className="jcal jcalhead" aria-hidden="true">{weekdays().map((w) => <span key={w}>{w}</span>)}</div>
       <div className="jcal" role="grid" aria-label={monthLabel(month)}>
         {Array.from({ length: lead }, (_, i) => <span key={"b" + i} className="jcell blank" />)}
@@ -309,7 +363,7 @@ function Calendar({ days, trades, traded, month, today }) {
           const count = new Set(items.map(({ x }) => (x.live ? "p" : "t") + x.id)).size;
           const aria = [dayShort(d), r && r.mood ? MOODS()[r.mood - 1] : "", count ? T("{n} trades", { n: count }) : "", STATE_TIP[st]].filter(Boolean).join(", ");
           return (
-            <div key={d} className={`jcell s-${st || "none"}${future ? " future" : ""}${d === today ? " today" : ""}${off ? " off" : ""}${due ? " due" : ""}`}>
+            <div key={d} className={`jcell s-${st || "none"}${future ? " future" : ""}${d === today ? " today" : ""}${off ? " off" : ""}${due ? " due" : ""}${week && d >= week[0] && d <= week[1] ? " inweek" : ""}`}>
               {!future && <a className="jcfill" href={`#journal/day/${d}`} aria-label={aria} />}
               <span className="jctop">
                 <span className="jcn">{Number(d.slice(8))}</span>
@@ -351,22 +405,22 @@ function Calendar({ days, trades, traded, month, today }) {
   );
 }
 
-// ---- mood and activity, the last 4 weeks --------------------------------------------------------------------------
-function MoodActivity({ days, trades, end }) {
-  const list = between(shiftDay(end, -27), end);
+// ---- mood and activity, the calendar's month ----------------------------------------------------------------------
+function MoodActivity({ days, trades, month, today }) {
+  const list = monthDays(month);
   const opened = list.map((d) => new Set(((trades[d] || {}).opened || []).map((x) => (x.live ? "p" : "t") + x.id)).size);
   const top = Math.max(3, ...opened);
   const X = (i) => 5 + i * (410 / (list.length - 1));
   const Y = (m) => 200 - ((m - 1) / 4) * 180;
   const pts = [], tired = [];
-  list.forEach((d, i) => { const r = days[d]; if (r && r.mood) { pts.push(`${X(i).toFixed(1)},${Y(r.mood).toFixed(1)}`); if ((r.tags || []).includes("tired")) tired.push([X(i), Y(r.mood)]); } });
+  list.forEach((d, i) => { const r = d <= today && days[d]; if (r && r.mood) { pts.push(`${X(i).toFixed(1)},${Y(r.mood).toFixed(1)}`); if ((r.tags || []).includes("tired")) tired.push([X(i), Y(r.mood)]); } });
   const tiredDays = list.filter((d) => days[d] && (days[d].tags || []).includes("tired"));
   const tiredTrades = tiredDays.reduce((n, d) => n + opened[list.indexOf(d)], 0), allTrades = opened.reduce((a, b) => a + b, 0);
-  const ticks = [0, 7, 14, 21, 27].map((i) => list[i]);
+  const ticks = [0, 7, 14, 21, list.length - 1].map((i) => list[i]);
   return (
     <section className="jsec jmoodcard">
-      <div className="jsechead"><h2>{T("Mood and activity")}</h2><span className="m">{T("Last 4 weeks")}</span></div>
-      <svg viewBox="0 0 420 220" width="100%" role="img" aria-label={T("Mood line over trades opened, last four weeks")} className="jmoodsvg">
+      <div className="jsechead"><h2>{T("Mood and activity")}</h2><span className="m">{monthLabel(month)}</span></div>
+      <svg viewBox="0 0 420 220" width="100%" role="img" aria-label={T("Mood line over trades opened, {month}", { month: monthLabel(month) })} className="jmoodsvg">
         {[20, 80, 140].map((y) => <line key={y} x1="0" y1={y} x2="420" y2={y} stroke="var(--ang-border)" />)}
         <line x1="0" y1="200" x2="420" y2="200" stroke="var(--grey)" strokeOpacity=".5" />
         {opened.map((n, i) => n > 0 && <rect key={i} x={X(i) - 5} y={200 - (n / top) * 120} width="10" height={(n / top) * 120} rx="2" className={days[list[i]] && (days[list[i]].tags || []).includes("tired") ? "jbartired" : "jbaropen"}><title>{`${dayShort(list[i])}: ${T("{n} trades opened", { n })}`}</title></rect>)}

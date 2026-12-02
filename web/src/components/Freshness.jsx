@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { T } from "../lib/i18n.js";
 import Icon from "./Icon.jsx";
+import { afterPaint } from "./Switch.jsx";
 
 // ⟳ Keeping the app fresh (29 Nov 2026).
 // 1. "A new version is ready": when the app comes back to the screen (and every 15 minutes while open), it reads the
@@ -28,6 +29,7 @@ function ownScroller(el) {
 
 export default function Freshness() {
   const [ready, setReady] = useState(false);
+  const [going, setGoing] = useState(false);          // Refresh pressed: spinning until the page reloads
   const [pull, setPull] = useState(0);
   const start = useRef(null);
 
@@ -85,8 +87,10 @@ export default function Freshness() {
       )}
       {ready && (
         <div className="freshbar" role="status">
-          <Icon n="refresh-cw" size={16} /> <span>{T("A new version is ready")}</span>
-          <button type="button" className="primary sm" onClick={() => window.location.reload()}>{T("Refresh")}</button>
+          <span className={going ? "freshspin" : ""} style={{ display: "inline-flex" }}><Icon n="refresh-cw" size={16} /></span>
+          <span>{going ? T("Loading the new version…") : T("A new version is ready")}</span>
+          {/* ⚡ the tap answers first (2 Dec 2026): the spinner shows at once, then the page reloads */}
+          {!going && <button type="button" className="primary sm" onClick={() => { setGoing(true); afterPaint(() => window.location.reload()); }}>{T("Refresh")}</button>}
           <button type="button" className="ghost icon" title={T("Later")} aria-label={T("Later")} onClick={() => setReady(false)}><Icon n="x" size={15} /></button>
         </div>
       )}

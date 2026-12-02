@@ -3505,8 +3505,6 @@
   "closed trades": "giao dịch đã đóng",
   "Week by week": "Từng tuần",
   "Mood and activity": "Tâm trạng và hoạt động",
-  "Last 4 weeks": "4 tuần gần nhất",
-  "Mood line over trades opened, last four weeks": "Đường tâm trạng trên các giao dịch đã mở, bốn tuần gần nhất",
   "{n} trades opened": "Đã mở {n} giao dịch",
   "Mood": "Tâm trạng",
   "Trades opened": "Giao dịch đã mở",
@@ -3871,5 +3869,9 @@
   "Scheduled events, not forecasts. Each link opens the event's official schedule. A box turns red inside its storm window.": "Sự kiện theo lịch, không phải dự báo. Mỗi liên kết mở lịch chính thức của sự kiện. Ô chuyển sang màu đỏ khi ở trong cửa sổ bão.",
   "Swell = the Tide": "Sóng lừng = Thủy triều",
   "Swipe through time": "Vuốt theo thời gian",
-  "Whole timeline": "Toàn bộ dòng thời gian"
+  "Whole timeline": "Toàn bộ dòng thời gian",
+  "Q{n} {year}": "Quý {n} {year}",
+  "The quarter after": "Quý sau",
+  "Mood line over trades opened, {month}": "Đường tâm trạng trên các giao dịch đã mở, {month}",
+  "Loading the new version…": "Đang tải phiên bản mới…"
 }

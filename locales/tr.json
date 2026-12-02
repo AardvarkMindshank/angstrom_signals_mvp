@@ -3505,8 +3505,6 @@
   "closed trades": "kapanan işlemler",
   "Week by week": "Hafta hafta",
   "Mood and activity": "Ruh hali ve etkinlik",
-  "Last 4 weeks": "Son 4 hafta",
-  "Mood line over trades opened, last four weeks": "Açılan işlemlerin üzerinde ruh hali çizgisi, son dört hafta",
   "{n} trades opened": "{n} işlem açıldı",
   "Mood": "Ruh hali",
   "Trades opened": "Açılan işlemler",
@@ -3871,5 +3869,9 @@
   "Scheduled events, not forecasts. Each link opens the event's official schedule. A box turns red inside its storm window.": "Planlanmış olaylar, tahmin değil. Her bağlantı olayın resmî takvimini açar. Bir kutu fırtına penceresinde kırmızıya döner.",
   "Swell = the Tide": "Ölü dalga = Gelgit",
   "Swipe through time": "Zamanda kaydır",
-  "Whole timeline": "Tüm zaman çizelgesi"
+  "Whole timeline": "Tüm zaman çizelgesi",
+  "Q{n} {year}": "{year} Ç{n}",
+  "The quarter after": "Sonraki çeyrek",
+  "Mood line over trades opened, {month}": "Açılan işlemler üzerinde ruh hâli çizgisi, {month}",
+  "Loading the new version…": "Yeni sürüm yükleniyor…"
 }
