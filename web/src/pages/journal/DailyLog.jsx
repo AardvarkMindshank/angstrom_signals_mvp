@@ -93,7 +93,8 @@ export default function DailyLog({ account, day: asked }) {
     return [...seen.values()].sort((a, b) => String(a.closed ? a.t.closed_at : a.t.opened_at).localeCompare(String(b.closed ? b.t.closed_at : b.t.opened_at)));
   }, [trades, day]);
 
-  // The market that day: the assets traded that day first, then the watchlist, six at most.
+  // The market that day: MarketNavi's reading for each traded asset (shown on its trade card), then anything held
+  // that day and the watchlist ("also on your radar").
   useEffect(() => {
     let live = true; setMarket(null);
     (async () => {
@@ -104,14 +105,15 @@ export default function DailyLog({ account, day: asked }) {
       try {
         (await heldOn(day, zone)).forEach((t) => { if (t.asset_key && !picked.has(t.asset_key)) { picked.set(t.asset_key, tradeName(t)); held.add(t.asset_key); } });
       } catch (e) { /* no trades */ }
-      const own = picked.size;
+      const own = picked.size - traded.size;
       try {
         const w = await watchlists();
         [["crypto", w.crypto], ["equity", w.equity]].forEach(([kind, list]) => Object.entries(list || {}).forEach(([id, name]) => {
           const k = keyFor(kind, id); if (!picked.has(k)) picked.set(k, tickerOf(String(name || id)));
         }));
       } catch (e) { /* no watchlist */ }
-      const keys = [...picked.keys()].slice(0, Math.max(6, Math.min(own, 40)));   // every traded or held asset; the watchlist tops up to six
+      // every traded and held asset; the watchlist tops the "also on your radar" list up to six
+      const keys = [...picked.keys()].slice(0, traded.size + Math.max(6, Math.min(own, 40)));
       const [got, hist] = await Promise.all([readingsOn(day, keys).catch(() => ({})), sentimentHistory(keys).catch(() => ({}))]);
       // 📰 each asset's news sentiment that day (the last score on or before it, if within a week)
       const mood = (k) => { const p = onDay(hist[k], day); return p && localDay(p.at) >= shiftDay(day, -7) ? p.v : null; };
@@ -119,6 +121,10 @@ export default function DailyLog({ account, day: asked }) {
     })();
     return () => { live = false; };
   }, [day, cards.length]);
+
+  // Traded assets get their reading on their own trade card; the rest are "also on your radar".
+  const radar = (market || []).filter((m) => m.why !== "traded");
+  const readOf = useMemo(() => Object.fromEntries((market || []).filter((m) => m.why === "traded").map((m) => [m.key, m])), [market]);
 
   // the chosen day kept in sight when the strip scrolls sideways (phones)
   const strip = useRef(null);
@@ -184,25 +190,6 @@ export default function DailyLog({ account, day: asked }) {
             {["pro", "elite"].includes(account.plan) && <p className="sub" style={{ margin: 0 }}><Icon n="mic" size={16} /> {T("Listen in a podcast app:")} <a className="linkish" href="#settings/logbook">{T("get the feed links in ⚙️ Settings")} ›</a></p>}
           </details>
 
-          {market && market.length > 0 && (
-            <section className="jsec">
-              <div className="jsechead"><h2>{T("Market that day")}</h2><span className="m">{T("Everything you traded or held that day, then your watchlist up to six: MarketNavi's daily reading of each, and its news sentiment that day.")}</span></div>
-              <div className="jmarket">
-                {market.map(({ key, name, r, mood, why }) => {
-                  const whyWord = why === "traded" ? T("Traded this day") : why === "held" ? T("Held this day") : T("On your watchlist");
-                  const [word, way] = REGIME()[r.regime] || [r.trend > 0 ? T("Trending up") : r.trend < 0 ? T("Trending down") : T("Ranging"), r.trend > 0 ? "up" : r.trend < 0 ? "down" : "side"];
-                  return (
-                    <a key={key} className={"jmk " + way} href={assetHref(key, "chart")} title={T("Open {name}", { name })}>
-                      <span className="jmkicon"><Icon n={ARROW[way]} size={18} tone={false} /></span>
-                      <span className="jmktext"><b>{name} <span className={"jmkwhy " + why} title={whyWord} aria-label={whyWord}><Icon n={why === "traded" ? "arrow-left-right" : why === "held" ? "briefcase" : "eye"} size={13} tone={false} /></span></b><span>{word}</span></span>
-                      {mood != null && <Pill v={mood} kind="sent" size="sm" className="jmkmood" title={T("News sentiment that day, -100 to +100")} />}
-                    </a>
-                  );
-                })}
-              </div>
-            </section>
-          )}
-
           <section className="jsec">
             <div className="jsechead"><h2>{T("Your trades this day")}</h2><span className="m">{T("From the Trade log")}</span></div>
             {!conns.length ? <p className="sub">{T("Connect a trading platform in the Trade log and your trades show here by day.")} <a className="linkish" href="#journal/trades">{T("Open the Trade log")} ›</a></p>
@@ -210,12 +197,31 @@ export default function DailyLog({ account, day: asked }) {
               : (
                 <div className="jtrades">
                   {cards.map((c) => <TradeTile key={(c.t.live ? "p" : "t") + c.t.id} c={c} day={day} zone={zone} where={label[c.t.connection_id]}
-                    plan={plans[planKey(c.t)]} onPlan={() => setSheet(c.t)} />)}
+                    plan={plans[planKey(c.t)]} onPlan={() => setSheet(c.t)} read={readOf[c.t.asset_key]} />)}
                 </div>
               )}
             {sheet && <PlanSheet trade={sheet} plan={plans[planKey(sheet)]} zone={zone} where={label[sheet.connection_id]} onClose={() => setSheet(null)}
               onSaved={(r) => { setPlans((m) => { const n = { ...m }; if (r) n[planKey(r)] = r; else delete n[planKey(sheet)]; return n; }); setSheet(null); }} />}
           </section>
+
+          {radar.length > 0 && (
+            <section className="jsec">
+              <div className="jsechead"><h2>{T("Also on your radar that day")}</h2><span className="m">{T("Positions you held but didn't trade that day, then your watchlist up to six: MarketNavi's daily reading of each, and its news sentiment that day.")}</span></div>
+              <div className="jmarket">
+                {radar.map(({ key, name, r, mood, why }) => {
+                  const whyWord = why === "held" ? T("Held this day") : T("On your watchlist");
+                  const [word, way] = readWord(r);
+                  return (
+                    <a key={key} className={"jmk " + way} href={assetHref(key, "chart")} title={T("Open {name}", { name })}>
+                      <span className="jmkicon"><Icon n={ARROW[way]} size={18} tone={false} /></span>
+                      <span className="jmktext"><b>{name} <span className={"jmkwhy " + why} title={whyWord} aria-label={whyWord}><Icon n={why === "held" ? "briefcase" : "eye"} size={13} tone={false} /></span></b><span>{word}</span></span>
+                      {mood != null && <Pill v={mood} kind="sent" size="sm" className="jmkmood" title={T("News sentiment that day, -100 to +100")} />}
+                    </a>
+                  );
+                })}
+              </div>
+            </section>
+          )}
 
           <AgainstPlan trades={trades} plans={plans} />
 
@@ -295,7 +301,12 @@ function footLine(kind, p, time) {
 }
 
 // One trade of the day: what it was, the price around that day, when and at what, and how it went.
-function TradeTile({ c, day, zone, where, plan, onPlan }) {
+// MarketNavi's reading in words and its direction: [word, "up" | "down" | "side"]
+function readWord(r) {
+  return REGIME()[r.regime] || [r.trend > 0 ? T("Trending up") : r.trend < 0 ? T("Trending down") : T("Ranging"), r.trend > 0 ? "up" : r.trend < 0 ? "down" : "side"];
+}
+
+function TradeTile({ c, day, zone, where, plan, onPlan, read }) {
   const t = c.t;
   const [pts, setPts] = useState(null);
   const logos = useLogos([t.asset_key]);
@@ -326,6 +337,11 @@ function TradeTile({ c, day, zone, where, plan, onPlan }) {
       <button type="button" className={"jtsub jtpurpose" + (plan ? "" : " add")} onClick={onPlan} title={plan ? T("Change the purpose and plan") : T("Add a purpose")}>
           {plan ? <><PurposeIcon kind={plan.kind} size={13} />{[PURPOSE()[plan.kind][1], plan.take_profit ? T("out at {price}", { price: fmtPrice(plan.take_profit) }) : "", plan.out_days ? T("or in {when}", { when: outLabel(plan.out_days) }) : ""].filter(Boolean).join(" · ")}</>
             : T("No purpose yet: tap to add")}</button>
+      {read && (() => { const [word, way] = readWord(read.r); return (
+        <span className={"jtread " + way} title={T("MarketNavi's daily reading and news sentiment that day")}>
+          <Icon n={ARROW[way]} size={13} tone={false} /><span>{word}</span>
+          {read.mood != null && <Pill v={read.mood} kind="sent" size="sm" title={T("News sentiment that day, -100 to +100")} />}
+        </span>); })()}
       {spark && (
         <svg viewBox="0 0 240 56" width="100%" height="56" aria-hidden="true" className="jtspark">
           <polyline points={spark.line} fill="none" stroke={spark.up ? "var(--good)" : "var(--warn)"} strokeWidth="2.2" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />

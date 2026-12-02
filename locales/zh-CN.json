@@ -3422,7 +3422,6 @@
   "The week before": "上一周",
   "The week after": "下一周",
   "Morning": "早晨",
-  "Market that day": "当天的市场",
   "Open {name}": "打开 {name}",
   "Your trades this day": "当天的交易",
   "From the Trade log": "来自 Trade Log",
@@ -3873,7 +3872,8 @@
   "The quarter after": "下一季度",
   "Mood line over trades opened, {month}": "情绪线与开仓交易，{month}",
   "Loading the new version…": "正在加载新版本…",
-  "Traded this day": "当天交易过",
-  "Everything you traded or held that day, then your watchlist up to six: MarketNavi's daily reading of each, and its news sentiment that day.": "你当天交易或持有的所有资产，然后用自选列表补足到六个：MarketNavi 对每个资产的每日判读，以及当天的新闻情绪。",
-  "Held this day": "当天持有"
+  "Held this day": "当天持有",
+  "Also on your radar that day": "当天同样关注的资产",
+  "Positions you held but didn't trade that day, then your watchlist up to six: MarketNavi's daily reading of each, and its news sentiment that day.": "当天持有但未交易的仓位，然后用自选列表补足到六个：MarketNavi 对每个资产的每日判读，以及当天的新闻情绪。",
+  "MarketNavi's daily reading and news sentiment that day": "当天 MarketNavi 的每日判读和新闻情绪"
 }

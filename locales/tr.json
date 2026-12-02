@@ -3422,7 +3422,6 @@
   "The week before": "Önceki hafta",
   "The week after": "Sonraki hafta",
   "Morning": "Sabah",
-  "Market that day": "O günkü piyasa",
   "Open {name}": "{name} aç",
   "Your trades this day": "Bu günkü işlemleriniz",
   "From the Trade log": "Trade Log'dan",
@@ -3873,7 +3872,8 @@
   "The quarter after": "Sonraki çeyrek",
   "Mood line over trades opened, {month}": "Açılan işlemler üzerinde ruh hâli çizgisi, {month}",
   "Loading the new version…": "Yeni sürüm yükleniyor…",
-  "Traded this day": "Bu gün işlem yapıldı",
-  "Everything you traded or held that day, then your watchlist up to six: MarketNavi's daily reading of each, and its news sentiment that day.": "O gün işlem yaptığınız veya tuttuğunuz her şey, ardından altıya kadar izleme listeniz: MarketNavi'nin her biri için günlük okuması ve o günkü haber duyarlılığı.",
-  "Held this day": "Bu gün tutuldu"
+  "Held this day": "Bu gün tutuldu",
+  "Also on your radar that day": "O gün radarınızdaki diğerleri",
+  "Positions you held but didn't trade that day, then your watchlist up to six: MarketNavi's daily reading of each, and its news sentiment that day.": "O gün tuttuğunuz ama işlem yapmadığınız pozisyonlar, ardından altıya kadar izleme listeniz: MarketNavi'nin her biri için günlük okuması ve o günkü haber duyarlılığı.",
+  "MarketNavi's daily reading and news sentiment that day": "MarketNavi'nin o günkü günlük okuması ve haber duyarlılığı"
 }

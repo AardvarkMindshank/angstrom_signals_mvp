@@ -3422,7 +3422,6 @@
   "The week before": "Minggu sebelumnya",
   "The week after": "Minggu berikutnya",
   "Morning": "Pagi",
-  "Market that day": "Pasar hari itu",
   "Open {name}": "Buka {name}",
   "Your trades this day": "Trade Anda hari itu",
   "From the Trade log": "Dari Trade Log",
@@ -3873,7 +3872,8 @@
   "The quarter after": "Kuartal berikutnya",
   "Mood line over trades opened, {month}": "Garis suasana hati di atas trade yang dibuka, {month}",
   "Loading the new version…": "Memuat versi baru…",
-  "Traded this day": "Diperdagangkan hari ini",
-  "Everything you traded or held that day, then your watchlist up to six: MarketNavi's daily reading of each, and its news sentiment that day.": "Semua yang Anda perdagangkan atau pegang hari itu, lalu watchlist Anda hingga enam: bacaan harian MarketNavi untuk masing-masing dan sentimen beritanya hari itu.",
-  "Held this day": "Dipegang hari ini"
+  "Held this day": "Dipegang hari ini",
+  "Also on your radar that day": "Juga dalam radar Anda hari itu",
+  "Positions you held but didn't trade that day, then your watchlist up to six: MarketNavi's daily reading of each, and its news sentiment that day.": "Posisi yang Anda pegang tetapi tidak diperdagangkan hari itu, lalu watchlist Anda hingga enam: bacaan harian MarketNavi untuk masing-masing dan sentimen beritanya hari itu.",
+  "MarketNavi's daily reading and news sentiment that day": "Bacaan harian MarketNavi dan sentimen berita hari itu"
 }

@@ -3422,7 +3422,6 @@
   "The week before": "Tuần trước",
   "The week after": "Tuần sau",
   "Morning": "Buổi sáng",
-  "Market that day": "Thị trường hôm đó",
   "Open {name}": "Mở {name}",
   "Your trades this day": "Giao dịch của bạn hôm đó",
   "From the Trade log": "Từ Trade Log",
@@ -3873,7 +3872,8 @@
   "The quarter after": "Quý sau",
   "Mood line over trades opened, {month}": "Đường tâm trạng trên các giao dịch đã mở, {month}",
   "Loading the new version…": "Đang tải phiên bản mới…",
-  "Traded this day": "Đã giao dịch ngày này",
-  "Everything you traded or held that day, then your watchlist up to six: MarketNavi's daily reading of each, and its news sentiment that day.": "Mọi tài sản bạn đã giao dịch hoặc nắm giữ hôm đó, rồi đến danh sách theo dõi cho đủ sáu: đánh giá hằng ngày của MarketNavi cho từng tài sản và tâm lý tin tức hôm đó.",
-  "Held this day": "Nắm giữ ngày này"
+  "Held this day": "Nắm giữ ngày này",
+  "Also on your radar that day": "Cũng nằm trong tầm ngắm hôm đó",
+  "Positions you held but didn't trade that day, then your watchlist up to six: MarketNavi's daily reading of each, and its news sentiment that day.": "Các vị thế bạn nắm giữ nhưng không giao dịch hôm đó, rồi đến danh sách theo dõi cho đủ sáu: đánh giá hằng ngày của MarketNavi cho từng tài sản và tâm lý tin tức hôm đó.",
+  "MarketNavi's daily reading and news sentiment that day": "Đánh giá hằng ngày của MarketNavi và tâm lý tin tức hôm đó"
 }

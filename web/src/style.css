@@ -2056,3 +2056,5 @@ table.t.sig th.sentth { text-align: center; }
 @media (max-width: 640px) { .jstep2 .jlong { display: none; } .jstep2 .jshort { display: inline; } .jobar { gap: 5px; } .jobar .jstep2 { gap: 5px; } }
 .jtodaybtn.hold { visibility: hidden; }
 .jmkwhy { display: inline-flex; vertical-align: middle; margin-left: 4px; color: var(--ang-muted); }
+.jtread { position: relative; z-index: 1; align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--ang-soft); }
+.jtread.up { color: var(--good-ink); } .jtread.down { color: var(--bad-ink); }

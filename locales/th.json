@@ -3422,7 +3422,6 @@
   "The week before": "สัปดาห์ก่อน",
   "The week after": "สัปดาห์ถัดไป",
   "Morning": "ช่วงเช้า",
-  "Market that day": "ตลาดในวันนั้น",
   "Open {name}": "เปิด {name}",
   "Your trades this day": "การเทรดของคุณในวันนี้",
   "From the Trade log": "จาก Trade Log",
@@ -3873,7 +3872,8 @@
   "The quarter after": "ไตรมาสถัดไป",
   "Mood line over trades opened, {month}": "เส้นอารมณ์เทียบกับเทรดที่เปิด, {month}",
   "Loading the new version…": "กำลังโหลดเวอร์ชันใหม่…",
-  "Traded this day": "เทรดในวันนี้",
-  "Everything you traded or held that day, then your watchlist up to six: MarketNavi's daily reading of each, and its news sentiment that day.": "ทุกอย่างที่คุณเทรดหรือถือในวันนั้น ตามด้วยวอตช์ลิสต์จนครบหก: ค่าอ่านรายวันของ MarketNavi สำหรับแต่ละตัว และอารมณ์ข่าวในวันนั้น",
-  "Held this day": "ถือในวันนี้"
+  "Held this day": "ถือในวันนี้",
+  "Also on your radar that day": "สิ่งที่คุณจับตาในวันนั้นด้วย",
+  "Positions you held but didn't trade that day, then your watchlist up to six: MarketNavi's daily reading of each, and its news sentiment that day.": "สถานะที่คุณถือแต่ไม่ได้เทรดในวันนั้น ตามด้วยวอตช์ลิสต์จนครบหก: ค่าอ่านรายวันของ MarketNavi สำหรับแต่ละตัว และอารมณ์ข่าวในวันนั้น",
+  "MarketNavi's daily reading and news sentiment that day": "ค่าอ่านรายวันของ MarketNavi และอารมณ์ข่าวในวันนั้น"
 }

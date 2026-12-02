@@ -3422,7 +3422,6 @@
   "The week before": "La semaine précédente",
   "The week after": "La semaine suivante",
   "Morning": "Matin",
-  "Market that day": "Le marché ce jour-là",
   "Open {name}": "Ouvrir {name}",
   "Your trades this day": "Vos trades ce jour-là",
   "From the Trade log": "Depuis le Trade Log",
@@ -3873,7 +3872,8 @@
   "The quarter after": "Le trimestre suivant",
   "Mood line over trades opened, {month}": "Courbe d'humeur sur les trades ouverts, {month}",
   "Loading the new version…": "Chargement de la nouvelle version…",
-  "Traded this day": "Tradé ce jour-là",
-  "Everything you traded or held that day, then your watchlist up to six: MarketNavi's daily reading of each, and its news sentiment that day.": "Tout ce que vous avez tradé ou détenu ce jour-là, puis votre watchlist jusqu'à six : la lecture quotidienne de MarketNavi pour chacun et son sentiment d'actualité ce jour-là.",
-  "Held this day": "Détenu ce jour-là"
+  "Held this day": "Détenu ce jour-là",
+  "Also on your radar that day": "Également sur votre radar ce jour-là",
+  "Positions you held but didn't trade that day, then your watchlist up to six: MarketNavi's daily reading of each, and its news sentiment that day.": "Les positions détenues mais non tradées ce jour-là, puis votre watchlist jusqu'à six : la lecture quotidienne de MarketNavi pour chacun et son sentiment d'actualité ce jour-là.",
+  "MarketNavi's daily reading and news sentiment that day": "La lecture quotidienne de MarketNavi et le sentiment d'actualité ce jour-là"
 }
