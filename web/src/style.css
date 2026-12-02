@@ -1371,7 +1371,7 @@ table.pick.foldt tbody tr:not(.detail):hover td.sticky { background: var(--ang-h
 .jmktext span { font-size: 12px; font-weight: 600; color: var(--ang-soft); } .jmk.up .jmktext span { color: var(--good-ink); } .jmk.down .jmktext span { color: var(--bad-ink); }
 
 /* the trades of the day */
-.jtrades { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.jtrades { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
 .jtrade { border-radius: 16px; border: 1px solid var(--ang-border); background: var(--ang-surface); padding: 14px; display: flex; flex-direction: column; gap: 10px;
   text-decoration: none; color: var(--ang-text); font: inherit; text-align: left; cursor: pointer; }
 div.jtrade { cursor: default; }
