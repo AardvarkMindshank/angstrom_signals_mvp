@@ -3872,8 +3872,9 @@
   "The quarter after": "Le trimestre suivant",
   "Mood line over trades opened, {month}": "Courbe d'humeur sur les trades ouverts, {month}",
   "Loading the new version…": "Chargement de la nouvelle version…",
-  "Held this day": "Détenu ce jour-là",
-  "Also on your radar that day": "Également sur votre radar ce jour-là",
-  "Positions you held but didn't trade that day, then your watchlist up to six: MarketNavi's daily reading of each, and its news sentiment that day.": "Les positions détenues mais non tradées ce jour-là, puis votre watchlist jusqu'à six : la lecture quotidienne de MarketNavi pour chacun et son sentiment d'actualité ce jour-là.",
-  "MarketNavi's daily reading and news sentiment that day": "La lecture quotidienne de MarketNavi et le sentiment d'actualité ce jour-là"
+  "MarketNavi's daily reading and news sentiment that day": "La lecture quotidienne de MarketNavi et le sentiment d'actualité ce jour-là",
+  "Open positions": "Positions ouvertes",
+  "Held this day but not traded: MarketNavi's daily reading of each, and its news sentiment that day.": "Détenues ce jour-là mais non tradées : la lecture quotidienne de MarketNavi pour chacune et son sentiment d'actualité ce jour-là.",
+  "The top of your watchlist: MarketNavi's daily reading of each, and its news sentiment that day.": "Le haut de votre watchlist : la lecture quotidienne de MarketNavi pour chacun et son sentiment d'actualité ce jour-là.",
+  "No reading that day": "Pas de lecture ce jour-là"
 }

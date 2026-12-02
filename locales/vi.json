@@ -3872,8 +3872,9 @@
   "The quarter after": "Quý sau",
   "Mood line over trades opened, {month}": "Đường tâm trạng trên các giao dịch đã mở, {month}",
   "Loading the new version…": "Đang tải phiên bản mới…",
-  "Held this day": "Nắm giữ ngày này",
-  "Also on your radar that day": "Cũng nằm trong tầm ngắm hôm đó",
-  "Positions you held but didn't trade that day, then your watchlist up to six: MarketNavi's daily reading of each, and its news sentiment that day.": "Các vị thế bạn nắm giữ nhưng không giao dịch hôm đó, rồi đến danh sách theo dõi cho đủ sáu: đánh giá hằng ngày của MarketNavi cho từng tài sản và tâm lý tin tức hôm đó.",
-  "MarketNavi's daily reading and news sentiment that day": "Đánh giá hằng ngày của MarketNavi và tâm lý tin tức hôm đó"
+  "MarketNavi's daily reading and news sentiment that day": "Đánh giá hằng ngày của MarketNavi và tâm lý tin tức hôm đó",
+  "Open positions": "Vị thế đang mở",
+  "Held this day but not traded: MarketNavi's daily reading of each, and its news sentiment that day.": "Nắm giữ ngày này nhưng không giao dịch: đánh giá hằng ngày của MarketNavi cho từng tài sản và tâm lý tin tức hôm đó.",
+  "The top of your watchlist: MarketNavi's daily reading of each, and its news sentiment that day.": "Phần đầu danh sách theo dõi: đánh giá hằng ngày của MarketNavi cho từng tài sản và tâm lý tin tức hôm đó.",
+  "No reading that day": "Không có đánh giá hôm đó"
 }

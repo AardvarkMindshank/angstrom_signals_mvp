@@ -93,38 +93,37 @@ export default function DailyLog({ account, day: asked }) {
     return [...seen.values()].sort((a, b) => String(a.closed ? a.t.closed_at : a.t.opened_at).localeCompare(String(b.closed ? b.t.closed_at : b.t.opened_at)));
   }, [trades, day]);
 
-  // The market that day: MarketNavi's reading for each traded asset (shown on its trade card), then anything held
-  // that day and the watchlist ("also on your radar").
+  // The market that day, in three plain sections: MarketNavi's reading for each traded asset (on its trade card),
+  // open positions held that day but not traded, and the top of the watchlist (six: three of each kind when both
+  // watchlists have assets). Each is crypto first, then equities, by name.
   useEffect(() => {
     let live = true; setMarket(null);
     (async () => {
-      const picked = new Map();
-      cards.forEach(({ t }) => { if (t.asset_key && !picked.has(t.asset_key)) picked.set(t.asset_key, tradeName(t)); });
-      const traded = new Set(picked.keys());           // these first, then anything held that day, then the watchlist
-      const held = new Set();
+      const names = new Map();
+      cards.forEach(({ t }) => { if (t.asset_key && !names.has(t.asset_key)) names.set(t.asset_key, tradeName(t)); });
+      const traded = [...names.keys()];
+      const held = [];
       try {
-        (await heldOn(day, zone)).forEach((t) => { if (t.asset_key && !picked.has(t.asset_key)) { picked.set(t.asset_key, tradeName(t)); held.add(t.asset_key); } });
+        (await heldOn(day, zone)).forEach((t) => { if (t.asset_key && !names.has(t.asset_key)) { names.set(t.asset_key, tradeName(t)); held.push(t.asset_key); } });
       } catch (e) { /* no trades */ }
-      const own = picked.size - traded.size;
+      const watch = [];
       try {
         const w = await watchlists();
-        [["crypto", w.crypto], ["equity", w.equity]].forEach(([kind, list]) => Object.entries(list || {}).forEach(([id, name]) => {
-          const k = keyFor(kind, id); if (!picked.has(k)) picked.set(k, tickerOf(String(name || id)));
-        }));
+        const of = (kind, list) => Object.entries(list || {}).map(([id, name]) => [keyFor(kind, id), tickerOf(String(name || id))]).filter(([k]) => !names.has(k));
+        const c = of("crypto", w.crypto), e = of("equity", w.equity);
+        const nc = c.length && e.length ? Math.max(3, 6 - e.length) : 6;
+        [...c.slice(0, nc), ...e.slice(0, 6 - Math.min(nc, c.length))].forEach(([k, n]) => { names.set(k, n); watch.push(k); });
       } catch (e) { /* no watchlist */ }
-      // every traded and held asset; the watchlist tops the "also on your radar" list up to six
-      const keys = [...picked.keys()].slice(0, traded.size + Math.max(6, Math.min(own, 40)));
+      const keys = [...traded, ...held.slice(0, 40), ...watch];
       const [got, hist] = await Promise.all([readingsOn(day, keys).catch(() => ({})), sentimentHistory(keys).catch(() => ({}))]);
       // 📰 each asset's news sentiment that day (the last score on or before it, if within a week)
       const mood = (k) => { const p = onDay(hist[k], day); return p && localDay(p.at) >= shiftDay(day, -7) ? p.v : null; };
-      if (live) setMarket(keys.filter((k) => got[k]).map((k) => ({ key: k, name: picked.get(k), r: got[k], mood: mood(k), why: traded.has(k) ? "traded" : held.has(k) ? "held" : "watch" })));
+      const item = (k) => ({ key: k, name: names.get(k), r: got[k] || null, mood: mood(k) });
+      if (live) setMarket({ traded: Object.fromEntries(traded.map((k) => [k, item(k)])), held: held.slice(0, 40).map(item), watch: watch.filter((k) => got[k]).map(item) });
     })();
     return () => { live = false; };
   }, [day, cards.length]);
-
-  // Traded assets get their reading on their own trade card; the rest are "also on your radar".
-  const radar = (market || []).filter((m) => m.why !== "traded");
-  const readOf = useMemo(() => Object.fromEntries((market || []).filter((m) => m.why === "traded").map((m) => [m.key, m])), [market]);
+  const readOf = (market && market.traded) || {};
 
   // the chosen day kept in sight when the strip scrolls sideways (phones)
   const strip = useRef(null);
@@ -195,35 +194,28 @@ export default function DailyLog({ account, day: asked }) {
             {!conns.length ? <p className="sub">{T("Connect a trading platform in the Trade log and your trades show here by day.")} <a className="linkish" href="#journal/trades">{T("Open the Trade log")} ›</a></p>
               : !cards.length ? <p className="sub">{T("No trades opened or closed this day.")}</p>
               : (
-                <div className="jtrades">
-                  {cards.map((c) => <TradeTile key={(c.t.live ? "p" : "t") + c.t.id} c={c} day={day} zone={zone} where={label[c.t.connection_id]}
-                    plan={plans[planKey(c.t)]} onPlan={() => setSheet(c.t)} read={readOf[c.t.asset_key]} />)}
-                </div>
+                <ByKind items={cards} keyOf={(c) => c.t.asset_key} nameOf={(c) => tradeName(c.t)} render={(list) => (
+                  <div className="jtrades">
+                    {list.map((c) => <TradeTile key={(c.t.live ? "p" : "t") + c.t.id} c={c} day={day} zone={zone} where={label[c.t.connection_id]}
+                      plan={plans[planKey(c.t)]} onPlan={() => setSheet(c.t)} read={readOf[c.t.asset_key]} />)}
+                  </div>
+                )} />
               )}
             {sheet && <PlanSheet trade={sheet} plan={plans[planKey(sheet)]} zone={zone} where={label[sheet.connection_id]} onClose={() => setSheet(null)}
               onSaved={(r) => { setPlans((m) => { const n = { ...m }; if (r) n[planKey(r)] = r; else delete n[planKey(sheet)]; return n; }); setSheet(null); }} />}
           </section>
 
-          {radar.length > 0 && (
+          {market && market.held.length > 0 && (
             <section className="jsec">
-              <div className="jsechead"><h2>{T("Also on your radar that day")}</h2><span className="m">{T("Positions you held but didn't trade that day, then your watchlist up to six: MarketNavi's daily reading of each, and its news sentiment that day.")}</span></div>
-              <div className="jmarket">
-                {radar.map(({ key, name, r, mood, why }) => {
-                  const whyWord = why === "held" ? T("Held this day") : T("On your watchlist");
-                  const [word, way] = readWord(r);
-                  return (
-                    <a key={key} className={"jmk " + way} href={assetHref(key, "chart")} title={T("Open {name}", { name })}>
-                      <span className="jmkicon"><Icon n={ARROW[way]} size={18} tone={false} /></span>
-                      <span className="jmktext"><b>{name}</b><span>{word}</span></span>
-                      {/* why it's here and its news sentiment, stacked on the right so a long name never hides them */}
-                      <span className="jmkside">
-                        <span className={"jmkwhy " + why} title={whyWord} aria-label={whyWord}><Icon n={why === "held" ? "briefcase" : "eye"} size={14} tone={false} /></span>
-                        {mood != null && <Pill v={mood} kind="sent" size="sm" className="jmkmood" title={T("News sentiment that day, -100 to +100")} />}
-                      </span>
-                    </a>
-                  );
-                })}
-              </div>
+              <div className="jsechead"><h2>{T("Open positions")}</h2><span className="m">{T("Held this day but not traded: MarketNavi's daily reading of each, and its news sentiment that day.")}</span></div>
+              <ByKind items={market.held} keyOf={(m) => m.key} nameOf={(m) => m.name} render={(list) => <div className="jmarket">{list.map((m) => <MarketTile key={m.key} m={m} />)}</div>} />
+            </section>
+          )}
+
+          {market && market.watch.length > 0 && (
+            <section className="jsec">
+              <div className="jsechead"><h2>{T("Your watchlist")}</h2><span className="m">{T("The top of your watchlist: MarketNavi's daily reading of each, and its news sentiment that day.")}</span></div>
+              <ByKind items={market.watch} keyOf={(m) => m.key} nameOf={(m) => m.name} render={(list) => <div className="jmarket">{list.map((m) => <MarketTile key={m.key} m={m} />)}</div>} />
             </section>
           )}
 
@@ -305,6 +297,34 @@ function footLine(kind, p, time) {
 }
 
 // One trade of the day: what it was, the price around that day, when and at what, and how it went.
+// Crypto first, then equities, each sorted by name; a small label over each kind only when both are there.
+function ByKind({ items, keyOf, nameOf, render }) {
+  const sorted = (list) => [...list].sort((a, b) => String(nameOf(a)).localeCompare(String(nameOf(b))));
+  const crypto = sorted(items.filter((x) => String(keyOf(x) || "").startsWith("Crypto|")));
+  const equity = sorted(items.filter((x) => !String(keyOf(x) || "").startsWith("Crypto|")));
+  if (!crypto.length || !equity.length) return render(crypto.length ? crypto : equity);
+  return (
+    <div className="jbykind">
+      <h3 className="jkindhead">{T("Crypto")}</h3>{render(crypto)}
+      <h3 className="jkindhead">{T("Equities")}</h3>{render(equity)}
+    </div>
+  );
+}
+
+// One asset's tile: MarketNavi's reading that day, and its news sentiment on the right.
+function MarketTile({ m }) {
+  const [word, way] = m.r ? readWord(m.r) : [T("No reading that day"), "side"];
+  return (
+    <a className={"jmk " + way} href={assetHref(m.key, "chart")} title={T("Open {name}", { name: m.name })}>
+      <span className="jmkicon"><Icon n={ARROW[way]} size={18} tone={false} /></span>
+      <span className="jmktext"><b>{m.name}</b><span>{word}</span></span>
+      <span className="jmkside">
+        {m.mood != null && <Pill v={m.mood} kind="sent" size="sm" className="jmkmood" title={T("News sentiment that day, -100 to +100")} />}
+      </span>
+    </a>
+  );
+}
+
 // MarketNavi's reading in words and its direction: [word, "up" | "down" | "side"]
 function readWord(r) {
   return REGIME()[r.regime] || [r.trend > 0 ? T("Trending up") : r.trend < 0 ? T("Trending down") : T("Ranging"), r.trend > 0 ? "up" : r.trend < 0 ? "down" : "side"];

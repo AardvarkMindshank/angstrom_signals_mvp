@@ -3872,8 +3872,9 @@
   "The quarter after": "다음 분기",
   "Mood line over trades opened, {month}": "연 거래 위의 기분 선, {month}",
   "Loading the new version…": "새 버전을 불러오는 중…",
-  "Held this day": "이날 보유함",
-  "Also on your radar that day": "그날 함께 지켜본 자산",
-  "Positions you held but didn't trade that day, then your watchlist up to six: MarketNavi's daily reading of each, and its news sentiment that day.": "그날 보유했지만 거래하지 않은 포지션, 그다음 관심 목록을 6개까지: 각 자산에 대한 MarketNavi의 일일 판독과 그날의 뉴스 심리.",
-  "MarketNavi's daily reading and news sentiment that day": "그날의 MarketNavi 일일 판독과 뉴스 심리"
+  "MarketNavi's daily reading and news sentiment that day": "그날의 MarketNavi 일일 판독과 뉴스 심리",
+  "Open positions": "보유 포지션",
+  "Held this day but not traded: MarketNavi's daily reading of each, and its news sentiment that day.": "이날 보유했지만 거래하지 않은 자산: 각 자산에 대한 MarketNavi의 일일 판독과 그날의 뉴스 심리.",
+  "The top of your watchlist: MarketNavi's daily reading of each, and its news sentiment that day.": "관심 목록의 상위 자산: 각 자산에 대한 MarketNavi의 일일 판독과 그날의 뉴스 심리.",
+  "No reading that day": "그날 판독 없음"
 }

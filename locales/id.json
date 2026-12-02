@@ -3872,8 +3872,9 @@
   "The quarter after": "Kuartal berikutnya",
   "Mood line over trades opened, {month}": "Garis suasana hati di atas trade yang dibuka, {month}",
   "Loading the new version…": "Memuat versi baru…",
-  "Held this day": "Dipegang hari ini",
-  "Also on your radar that day": "Juga dalam radar Anda hari itu",
-  "Positions you held but didn't trade that day, then your watchlist up to six: MarketNavi's daily reading of each, and its news sentiment that day.": "Posisi yang Anda pegang tetapi tidak diperdagangkan hari itu, lalu watchlist Anda hingga enam: bacaan harian MarketNavi untuk masing-masing dan sentimen beritanya hari itu.",
-  "MarketNavi's daily reading and news sentiment that day": "Bacaan harian MarketNavi dan sentimen berita hari itu"
+  "MarketNavi's daily reading and news sentiment that day": "Bacaan harian MarketNavi dan sentimen berita hari itu",
+  "Open positions": "Posisi terbuka",
+  "Held this day but not traded: MarketNavi's daily reading of each, and its news sentiment that day.": "Dipegang hari ini tetapi tidak diperdagangkan: bacaan harian MarketNavi untuk masing-masing dan sentimen beritanya hari itu.",
+  "The top of your watchlist: MarketNavi's daily reading of each, and its news sentiment that day.": "Bagian teratas watchlist Anda: bacaan harian MarketNavi untuk masing-masing dan sentimen beritanya hari itu.",
+  "No reading that day": "Tidak ada bacaan hari itu"
 }

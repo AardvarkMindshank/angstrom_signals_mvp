@@ -3872,8 +3872,9 @@
   "The quarter after": "下一季度",
   "Mood line over trades opened, {month}": "情绪线与开仓交易，{month}",
   "Loading the new version…": "正在加载新版本…",
-  "Held this day": "当天持有",
-  "Also on your radar that day": "当天同样关注的资产",
-  "Positions you held but didn't trade that day, then your watchlist up to six: MarketNavi's daily reading of each, and its news sentiment that day.": "当天持有但未交易的仓位，然后用自选列表补足到六个：MarketNavi 对每个资产的每日判读，以及当天的新闻情绪。",
-  "MarketNavi's daily reading and news sentiment that day": "当天 MarketNavi 的每日判读和新闻情绪"
+  "MarketNavi's daily reading and news sentiment that day": "当天 MarketNavi 的每日判读和新闻情绪",
+  "Open positions": "持仓",
+  "Held this day but not traded: MarketNavi's daily reading of each, and its news sentiment that day.": "当天持有但未交易：MarketNavi 对每个资产的每日判读，以及当天的新闻情绪。",
+  "The top of your watchlist: MarketNavi's daily reading of each, and its news sentiment that day.": "你自选列表的前几位：MarketNavi 对每个资产的每日判读，以及当天的新闻情绪。",
+  "No reading that day": "当天无判读"
 }

@@ -3872,8 +3872,9 @@
   "The quarter after": "Sonraki çeyrek",
   "Mood line over trades opened, {month}": "Açılan işlemler üzerinde ruh hâli çizgisi, {month}",
   "Loading the new version…": "Yeni sürüm yükleniyor…",
-  "Held this day": "Bu gün tutuldu",
-  "Also on your radar that day": "O gün radarınızdaki diğerleri",
-  "Positions you held but didn't trade that day, then your watchlist up to six: MarketNavi's daily reading of each, and its news sentiment that day.": "O gün tuttuğunuz ama işlem yapmadığınız pozisyonlar, ardından altıya kadar izleme listeniz: MarketNavi'nin her biri için günlük okuması ve o günkü haber duyarlılığı.",
-  "MarketNavi's daily reading and news sentiment that day": "MarketNavi'nin o günkü günlük okuması ve haber duyarlılığı"
+  "MarketNavi's daily reading and news sentiment that day": "MarketNavi'nin o günkü günlük okuması ve haber duyarlılığı",
+  "Open positions": "Açık pozisyonlar",
+  "Held this day but not traded: MarketNavi's daily reading of each, and its news sentiment that day.": "Bu gün tutulan ama işlem yapılmayanlar: MarketNavi'nin her biri için günlük okuması ve o günkü haber duyarlılığı.",
+  "The top of your watchlist: MarketNavi's daily reading of each, and its news sentiment that day.": "İzleme listenizin başı: MarketNavi'nin her biri için günlük okuması ve o günkü haber duyarlılığı.",
+  "No reading that day": "O gün okuma yok"
 }

@@ -2059,3 +2059,5 @@ table.t.sig th.sentth { text-align: center; }
 .jmkwhy { display: inline-flex; color: var(--ang-muted); }
 .jtread { position: relative; z-index: 1; align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--ang-soft); }
 .jtread.up { color: var(--good-ink); } .jtread.down { color: var(--bad-ink); }
+.jbykind { display: flex; flex-direction: column; gap: 8px; }
+.jkindhead { margin: 4px 0 0; font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--ang-muted); }

@@ -3872,8 +3872,9 @@
   "The quarter after": "ไตรมาสถัดไป",
   "Mood line over trades opened, {month}": "เส้นอารมณ์เทียบกับเทรดที่เปิด, {month}",
   "Loading the new version…": "กำลังโหลดเวอร์ชันใหม่…",
-  "Held this day": "ถือในวันนี้",
-  "Also on your radar that day": "สิ่งที่คุณจับตาในวันนั้นด้วย",
-  "Positions you held but didn't trade that day, then your watchlist up to six: MarketNavi's daily reading of each, and its news sentiment that day.": "สถานะที่คุณถือแต่ไม่ได้เทรดในวันนั้น ตามด้วยวอตช์ลิสต์จนครบหก: ค่าอ่านรายวันของ MarketNavi สำหรับแต่ละตัว และอารมณ์ข่าวในวันนั้น",
-  "MarketNavi's daily reading and news sentiment that day": "ค่าอ่านรายวันของ MarketNavi และอารมณ์ข่าวในวันนั้น"
+  "MarketNavi's daily reading and news sentiment that day": "ค่าอ่านรายวันของ MarketNavi และอารมณ์ข่าวในวันนั้น",
+  "Open positions": "สถานะที่เปิดอยู่",
+  "Held this day but not traded: MarketNavi's daily reading of each, and its news sentiment that day.": "ถือในวันนี้แต่ไม่ได้เทรด: ค่าอ่านรายวันของ MarketNavi สำหรับแต่ละตัว และอารมณ์ข่าวในวันนั้น",
+  "The top of your watchlist: MarketNavi's daily reading of each, and its news sentiment that day.": "ส่วนบนของวอตช์ลิสต์: ค่าอ่านรายวันของ MarketNavi สำหรับแต่ละตัว และอารมณ์ข่าวในวันนั้น",
+  "No reading that day": "ไม่มีค่าอ่านในวันนั้น"
 }

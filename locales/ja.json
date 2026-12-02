@@ -3872,8 +3872,9 @@
   "The quarter after": "次の四半期",
   "Mood line over trades opened, {month}": "開いたトレードに重ねた気分の線、{month}",
   "Loading the new version…": "新しいバージョンを読み込み中…",
-  "Held this day": "この日に保有",
-  "Also on your radar that day": "その日ほかに注目していたもの",
-  "Positions you held but didn't trade that day, then your watchlist up to six: MarketNavi's daily reading of each, and its news sentiment that day.": "その日に保有していたが取引しなかったポジション、次にウォッチリストを6つまで：それぞれのMarketNaviの日次判定と、その日のニュースセンチメント。",
-  "MarketNavi's daily reading and news sentiment that day": "その日のMarketNaviの日次判定とニュースセンチメント"
+  "MarketNavi's daily reading and news sentiment that day": "その日のMarketNaviの日次判定とニュースセンチメント",
+  "Open positions": "保有中のポジション",
+  "Held this day but not traded: MarketNavi's daily reading of each, and its news sentiment that day.": "この日に保有し、取引はしなかったもの：それぞれのMarketNaviの日次判定と、その日のニュースセンチメント。",
+  "The top of your watchlist: MarketNavi's daily reading of each, and its news sentiment that day.": "ウォッチリストの上位：それぞれのMarketNaviの日次判定と、その日のニュースセンチメント。",
+  "No reading that day": "その日の判定なし"
 }
