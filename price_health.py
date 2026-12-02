@@ -245,6 +245,26 @@ def tell_admins(supabase, report: dict, send=None, admins=None) -> int:
     return len(ids)
 
 
+SECOND_PASS_HOUR = 6        # UTC: the second check of the day (alerts.yml starts one at 02:20 and one at 06:20)
+
+
+def only_late(problem: dict, now: datetime) -> bool:
+    """A stock whose only problem is its newest session: the price source sometimes publishes it hours after New York
+    closes (1 Dec 2026: 14 stocks missing it at 02:20 UTC, all there by 03:00). The first check of the day waits for
+    the second before telling anyone."""
+    key = problem.get("asset_key", "")
+    return (key.startswith("Stock|") and len(problem.get("issues") or []) == 1
+            and problem["issues"][0] == f"missing {last_finished('Stock', now).isoformat()}")
+
+
+def to_tell(report: dict, now: datetime) -> dict:
+    """What the admins hear about from this check: on the first check, everything but the late newest sessions; on the
+    second, only those (the rest was told on the first)."""
+    first = now.astimezone(timezone.utc).hour < SECOND_PASS_HOUR
+    probs = [p for p in report.get("problems") or [] if only_late(p, now) != first]
+    return {**report, "problems": probs}
+
+
 def probe(supabase, ticker: str) -> None:
     """What the price source gives for one stock right now, beside what is stored (market data only)."""
     import yfinance as yf
@@ -265,9 +285,12 @@ def main() -> None:
     if "--probe" in sys.argv:
         probe(supabase, sys.argv[sys.argv.index("--probe") + 1].upper())
         return
-    r = run(supabase, dry="--dry" in sys.argv)
+    now = datetime.now(timezone.utc)
+    r = run(supabase, now=now, dry="--dry" in sys.argv)
     if "--dry" not in sys.argv:
-        tell_admins(supabase, r)
+        tell_admins(supabase, to_tell(r, now))
+        if now.hour < SECOND_PASS_HOUR and any(only_late(p, now) for p in r["problems"]):
+            print(f"Newest session not yet published for some stocks: checked again after 0{SECOND_PASS_HOUR}:20 UTC before anyone is told")
     print(f"Price health: {r['checked']} watched assets checked ({r['not_watched']} stored but not watched, so not kept fresh), "
           f"{r['mended']} fetched again, {len(r['problems'])} still with problems")
     for p in r["problems"][:40]:                  # market assets only (no member data)

@@ -78,3 +78,15 @@ def test_european_bars_keep_their_own_date():
     idx = pd.DatetimeIndex(["2026-11-23 00:00", "2026-11-24 00:00"]).tz_localize("Europe/Berlin")
     f = pd.DataFrame({"open": 1.0, "high": 1.0, "low": 1.0, "close": 1.0, "volume": 1.0}, index=idx)
     assert [r["t"] for r in records_from_frame(f)] == ["2026-11-23", "2026-11-24"]
+
+
+def test_a_late_newest_session_waits_for_the_second_check():
+    first = datetime(2026, 12, 2, 2, 20, tzinfo=timezone.utc)        # 21:20 in New York: 1 Dec's session is the newest
+    second = datetime(2026, 12, 2, 6, 20, tzinfo=timezone.utc)
+    late = {"asset_key": "Stock|AAPL", "issues": ["missing 2026-12-01"]}
+    gap = {"asset_key": "Stock|MSFT", "issues": ["missing 2026-11-24"]}
+    coin = {"asset_key": "Crypto|bitcoin", "issues": ["missing 2026-12-01"]}
+    report = {"problems": [late, gap, coin]}
+    assert ph.only_late(late, first) and not ph.only_late(gap, first) and not ph.only_late(coin, first)
+    assert ph.to_tell(report, first)["problems"] == [gap, coin]        # told now; AAPL waits
+    assert ph.to_tell(report, second)["problems"] == [late]           # still missing at 06:20: told then, once
