@@ -2946,7 +2946,6 @@
   "Other alerts": "Diğer uyarılar",
   "A note when assets newly become Candidates in one of your funnels.": "Huni listelerinizden birinde varlıklar yeni Aday olduğunda bir not.",
   "Emails": "E-postalar",
-  "One email a day with everything that crossed your lines.": "Çizgilerinizi geçen her şeyle günde bir e-posta.",
   "Which AI answers your questions in the Navigator. News summaries and sentiment scores use one AI for everyone, chosen by MarketNavi.": "Navigator'da sorularınızı hangi yapay zekânın yanıtlayacağı. Haber özetleri ve duygu puanları herkes için MarketNavi'nin seçtiği tek bir yapay zekâyı kullanır.",
   "The AI choices couldn't load just now.": "Yapay zekâ seçenekleri şu anda yüklenemedi.",
   "Your Navigator AI": "Navigator yapay zekânız",
@@ -3852,5 +3851,6 @@
   "Alerts arrive here when a reading of a watchlist asset or a market's sentiment crosses a colour border you ticked, a Radar scan finds a match, a funnel has new Candidates, or a study you started finishes. Choose them in": "Uyarılar, izleme listenizdeki bir varlığın okuması ya da bir piyasanın duyarlılığı işaretlediğiniz bir renk sınırını geçtiğinde, bir Radar taraması eşleşme bulduğunda, bir hunide yeni Adaylar olduğunda ya da başlattığınız bir çalışma bittiğinde buraya gelir. Seçmek için",
   "An alert when a reading of an asset on your watchlists, or a market's sentiment, crosses a colour border you tick, once the new colour holds.": "İzleme listelerinizdeki bir varlığın okuması ya da bir piyasanın duyarlılığı, işaretlediğiniz bir renk sınırını geçip yeni renk kalıcı olduğunda bir uyarı.",
   "The crypto and stock market's mood, for each market you trade (Settings › Markets you trade). It updates about every 12 hours, and a new colour counts once it holds at the next update.": "İşlem yaptığınız her piyasa için (Ayarlar › İşlem yaptığınız piyasalar) kripto ve hisse piyasasının havası. Yaklaşık 12 saatte bir güncellenir ve yeni bir renk, bir sonraki güncellemede de kaldığında sayılır.",
-  "One email as soon as a reading or a market's sentiment crosses a border you ticked.": "Bir okuma ya da bir piyasanın duyarlılığı işaretlediğiniz bir sınırı geçer geçmez bir e-posta."
+  "One email as soon as a reading or a market's sentiment crosses a border you ticked.": "Bir okuma ya da bir piyasanın duyarlılığı işaretlediğiniz bir sınırı geçer geçmez bir e-posta.",
+  "One email a day with everything that crossed a border you ticked.": "İşaretlediğiniz bir sınırı geçen her şeyle günde bir e-posta."
 }

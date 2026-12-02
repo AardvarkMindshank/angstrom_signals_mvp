@@ -2946,7 +2946,6 @@
   "Other alerts": "Peringatan lain",
   "A note when assets newly become Candidates in one of your funnels.": "Catatan saat aset baru menjadi Kandidat di salah satu corong Anda.",
   "Emails": "Email",
-  "One email a day with everything that crossed your lines.": "Satu email sehari berisi semua yang melewati garis Anda.",
   "Which AI answers your questions in the Navigator. News summaries and sentiment scores use one AI for everyone, chosen by MarketNavi.": "AI mana yang menjawab pertanyaan Anda di Navigator. Ringkasan berita dan skor sentimen memakai satu AI untuk semua orang, dipilih oleh MarketNavi.",
   "The AI choices couldn't load just now.": "Pilihan AI belum bisa dimuat saat ini.",
   "Your Navigator AI": "AI Navigator Anda",
@@ -3852,5 +3851,6 @@
   "Alerts arrive here when a reading of a watchlist asset or a market's sentiment crosses a colour border you ticked, a Radar scan finds a match, a funnel has new Candidates, or a study you started finishes. Choose them in": "Peringatan muncul di sini saat bacaan aset di watchlist atau sentimen sebuah pasar melewati batas warna yang Anda centang, pindaian Radar menemukan kecocokan, funnel punya Kandidat baru, atau studi yang Anda mulai selesai. Pilih di",
   "An alert when a reading of an asset on your watchlists, or a market's sentiment, crosses a colour border you tick, once the new colour holds.": "Peringatan saat bacaan aset di watchlist Anda, atau sentimen sebuah pasar, melewati batas warna yang Anda centang, setelah warna barunya bertahan.",
   "The crypto and stock market's mood, for each market you trade (Settings › Markets you trade). It updates about every 12 hours, and a new colour counts once it holds at the next update.": "Suasana pasar kripto dan saham, untuk tiap pasar yang Anda tradingkan (Pengaturan › Pasar yang Anda tradingkan). Diperbarui sekitar setiap 12 jam, dan warna baru dihitung setelah bertahan di pembaruan berikutnya.",
-  "One email as soon as a reading or a market's sentiment crosses a border you ticked.": "Satu email begitu bacaan atau sentimen sebuah pasar melewati batas yang Anda centang."
+  "One email as soon as a reading or a market's sentiment crosses a border you ticked.": "Satu email begitu bacaan atau sentimen sebuah pasar melewati batas yang Anda centang.",
+  "One email a day with everything that crossed a border you ticked.": "Satu email sehari berisi semua yang melewati batas yang Anda centang."
 }

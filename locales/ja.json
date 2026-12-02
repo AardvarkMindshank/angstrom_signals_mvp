@@ -2946,7 +2946,6 @@
   "Other alerts": "その他のアラート",
   "A note when assets newly become Candidates in one of your funnels.": "ファネルで新たに候補になった銘柄があるときにお知らせします。",
   "Emails": "メール",
-  "One email a day with everything that crossed your lines.": "設定したラインを越えたものをまとめて1日1通のメールで。",
   "Which AI answers your questions in the Navigator. News summaries and sentiment scores use one AI for everyone, chosen by MarketNavi.": "Navigator で質問に答える AI を選びます。ニュース要約とセンチメントスコアには、MarketNavi が選んだ共通の AI を使います。",
   "The AI choices couldn't load just now.": "現在 AI の選択肢を読み込めません。",
   "Your Navigator AI": "Navigator の AI",
@@ -3852,5 +3851,6 @@
   "Alerts arrive here when a reading of a watchlist asset or a market's sentiment crosses a colour border you ticked, a Radar scan finds a match, a funnel has new Candidates, or a study you started finishes. Choose them in": "ウォッチリストの銘柄の読み取り値や市場のセンチメントがチェックした色の境界を越えたとき、Radar スキャンが一致を見つけたとき、ファネルに新しい候補が出たとき、開始した検証が終わったときに、ここにアラートが届きます。選択は",
   "An alert when a reading of an asset on your watchlists, or a market's sentiment, crosses a colour border you tick, once the new colour holds.": "ウォッチリストの銘柄の読み取り値や市場のセンチメントが、チェックした色の境界を越え、新しい色が定着したときのアラート。",
   "The crypto and stock market's mood, for each market you trade (Settings › Markets you trade). It updates about every 12 hours, and a new colour counts once it holds at the next update.": "取引する各市場(設定 › 取引する市場)の暗号資産市場と株式市場のムード。約12時間ごとに更新され、新しい色は次の更新でも続いたときに数えられます。",
-  "One email as soon as a reading or a market's sentiment crosses a border you ticked.": "読み取り値や市場のセンチメントがチェックした境界を越えたらすぐにメールを1通。"
+  "One email as soon as a reading or a market's sentiment crosses a border you ticked.": "読み取り値や市場のセンチメントがチェックした境界を越えたらすぐにメールを1通。",
+  "One email a day with everything that crossed a border you ticked.": "チェックした境界を越えたものをまとめた1日1通のメール。"
 }

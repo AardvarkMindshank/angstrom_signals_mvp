@@ -1402,7 +1402,7 @@ function draw(L, root, data) {
   const defaultView = () => {
     chart.timeScale().setVisibleLogicalRange({ from: data.start_index - 0.5, to: n - 1 + extra + 3 });
   };
-  const view = loadView(data.key);
+  const view = data.fresh_view ? null : loadView(data.key);      // a pill just picked: its range, not an old zoom
   if (view) {
     let from, to;
     if (view.atEnd) {

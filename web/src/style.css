@@ -1960,3 +1960,7 @@ table.t.adm td:has(> .admacts) { vertical-align: middle; text-align: left; }
 
 /* Asset tables: "Sentiment" centred over both of its parts, the 7-day line and the pill (2 Dec 2026) */
 table.t.sig th.sentth { text-align: center; }
+
+/* Settings: an option of the row above it, indented under it (2 Dec 2026) */
+.srow2.subopt .stext { padding-left: 26px; }
+.srow2.subopt { border-top-style: dashed; }

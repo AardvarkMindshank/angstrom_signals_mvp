@@ -202,6 +202,7 @@ export default function Signals({ market: wanted, account }) {
                   {sets.length > 0 && (fold.s ? <th className="fold"><button type="button" onClick={() => toggleFold("s")} title={T("Show the {name} columns", { name: "Signal Sets" })}>▸ {T("Sets")}</button></th>
                     : sets.map((c, i) => <Th key={c.key} by={c.key} title={c.hint} cls={"c" + (i === 0 ? " secfirst" : "")}>{i === 0 && <span className="foldbtn" role="button" tabIndex={0} onClick={(e) => { e.stopPropagation(); toggleFold("s"); }} title={T("Fold the {name} columns", { name: "Signal Sets" })}>◂ </span>}{c.name}</Th>))}
                   <Th by="price" cls="r">{T("Price")}</Th>
+                  <Th by="change_30d" cls="r">{T("30-day trend")}</Th>
                   <Th by="rsi" cls="r">RSI</Th>
                   {!crypto && <Th by="next_earnings">{T("Earnings")}</Th>}
                   {flags.period && <Th by="change_1d" cls="r" title={T("Change since the previous daily close")}>1d %</Th>}
@@ -211,7 +212,6 @@ export default function Signals({ market: wanted, account }) {
                   <Th by="mood" cls="sentth">{T("Sentiment")}</Th>
                   <Th by="community">{T("Community")}</Th>
                   {showComments && <Th by="comments" cls="c">{T("Comments")}</Th>}
-                  <Th by="change_30d" cls="r">{T("30-day trend")}</Th>
                 </tr>
               </thead>
               <tbody>
@@ -233,6 +233,7 @@ export default function Signals({ market: wanted, account }) {
                     {sets.length > 0 && (fold.s ? <td className="c"><b className={sets.some((s) => (r.cells[s.key] || {}).answer === "yes") ? "good" : "m"} title={T("{n} of {total} Sets say Yes", { n: sets.filter((s) => (r.cells[s.key] || {}).answer === "yes").length, total: sets.length })}>{sets.filter((s) => (r.cells[s.key] || {}).answer === "yes").length}✓</b></td>
                       : sets.map((s) => <SetCell key={s.key} r={r} s={s} />))}
                     <td className="r num">{r.price == null ? "—" : usd(r.price)}</td>
+                    <td className="r"><Spark values={r.closes} tone={trendTone(r.change_30d)} /></td>
                     <td className="r num">{r.rsi == null ? "—" : r.rsi.toFixed(1)}</td>
                     {!crypto && <td>{r.next_earnings || <span className="m">—</span>}</td>}
                     {flags.period && <td className={"r num " + pctTone(r.change_1d)}>{r.change_1d == null ? "—" : `${r.change_1d > 0 ? "+" : ""}${r.change_1d.toFixed(1)}%`}</td>}
@@ -242,7 +243,6 @@ export default function Signals({ market: wanted, account }) {
                     <td className="r">{r.mood == null ? <span className="m">—</span> : <span className="sentcell">{sentHist[r.key] && <SentSpark points={sentHist[r.key]} />}<Pill v={r.mood} kind="sent" href={assetHref(r.key, "news")} title={T("Headline sentiment for this asset, -100 to +100")} /></span>}</td>
                     <td><a className="crowdc" href={assetHref(r.key, "community")} title={T("Members who agree and disagree with this reading")}><Icon n="thumbs-up" size={14} /> {r.crowd.up || 0} · <Icon n="thumbs-down" size={14} /> {r.crowd.down || 0}{r.crowd.alt_count ? <Pill v={r.crowd.alt_avg} kind="sent" style={{ marginLeft: 6 }} title={T("members' own score {s} ({n})", { s: signed(r.crowd.alt_avg), n: r.crowd.alt_count })} /> : null}</a></td>
                     {showComments && <td className="c">{r.comments ? <a href={assetHref(r.key, "community")} title={T("Open the comments")}><Icon n="message-circle" size={14} /> {r.comments}</a> : ""}</td>}
-                    <td className="r"><Spark values={r.closes} tone={trendTone(r.change_30d)} /></td>
                   </tr>
                 ))}
               </tbody>

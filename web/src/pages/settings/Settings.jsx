@@ -73,9 +73,10 @@ export default function Settings({ account, section }) {
 
 // ---- building blocks ---------------------------------------------------------------------------------------------
 
-function Row({ title, help, children, wide }) {
+// sub: an option of the row above it (indented under it).
+function Row({ title, help, children, wide, sub }) {
   return (
-    <div className={"srow2" + (wide ? " wide" : "")}>
+    <div className={"srow2" + (wide ? " wide" : "") + (sub ? " subopt" : "")}>
       <div className="stext"><div className="stitle">{title}</div>{help && <div className="shelp">{help}</div>}</div>
       <div className="sctl">{children}</div>
     </div>
@@ -377,13 +378,13 @@ function Alerts({ s, set, alerts, setAlert, account }) {
         <Row title={<><Icon n="zap" size={16} /> {T("Instant alerts")}</>} help={T("One email as soon as a reading or a market's sentiment crosses a border you ticked.")}>
           <Switch label={T("Instant alerts")} on={a.instant_email !== false} onChange={(v) => setAlert({ instant_email: v })} />
         </Row>
-        <Row title={<><Icon n="mail" size={16} /> {T("Daily alerts summary")}</>} help={T("One email a day with everything that crossed your lines.")}>
+        <Row title={<><Icon n="mail" size={16} /> {T("Daily alerts summary")}</>} help={T("One email a day with everything that crossed a border you ticked.")}>
           <Switch label={T("Daily alerts summary")} on={!!a.digest_enabled} onChange={(v) => setAlert(v && !a.digest_enabled ? { digest_enabled: true, last_digest_at: new Date().toISOString(), digest_tz: zone, digest_hour: a.digest_hour ?? 8 } : { digest_enabled: v })} />
         </Row>
         {a.digest_enabled && (
           <>
-            <Row title={<><Icon n="clipboard-list" size={16} /> {T("Include watchlist summary")}</>}><Switch label={T("Include watchlist summary")} on={a.digest_watchlist !== false} onChange={(v) => setAlert({ digest_watchlist: v })} /></Row>
-            <Row title={<><Icon n="funnel" size={16} /> {T("Include funnels summary")}</>}><Switch label={T("Include funnels summary")} on={s.digest_funnels !== false} onChange={(v) => set({ digest_funnels: v })} /></Row>
+            <Row sub title={<><Icon n="clipboard-list" size={16} /> {T("Include watchlist summary")}</>}><Switch label={T("Include watchlist summary")} on={a.digest_watchlist !== false} onChange={(v) => setAlert({ digest_watchlist: v })} /></Row>
+            <Row sub title={<><Icon n="funnel" size={16} /> {T("Include funnels summary")}</>}><Switch label={T("Include funnels summary")} on={s.digest_funnels !== false} onChange={(v) => set({ digest_funnels: v })} /></Row>
           </>
         )}
         <Row title={T("Your morning time")} help={T("Your daily summary email is sent at this time, and your Passage Plan is ready an hour before it.")}>

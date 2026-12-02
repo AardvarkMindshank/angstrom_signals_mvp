@@ -144,9 +144,13 @@ async function dayMode(ctx) {
     ["pro_btc_sonar", "Crypto%7Cbitcoin", { chart_interval: "4h", chart_range: "1M", chart_indicators: ["cipher", "sonar_marks", "stochrsi"], chart_fvg: false, chart_liq: false, chart_price_px: 460 }],
     ["pro_eth_shapes", "Crypto%7Cethereum", { chart_interval: "1D", chart_range: "1Y", chart_indicators: ["sma200", "shapes", "rsi", "macd"], chart_fvg: false, chart_liq: false, chart_events: true, chart_price_px: 460 }],
     ["pro_aapl", "Stock%7CAAPL", { chart_interval: "1D", chart_range: "1Y", chart_indicators: ["sma200", "ichimoku", "cipher", "sonar_marks"], chart_earnings: true, chart_events: true, chart_price_px: 460 }],
+    // Checks, not for the website (only when named in ONLY): short candles over short ranges (2 Dec 2026)
+    ...[["4h", "7D"], ["1h", "7D"], ["15m", "7D"], ["4h", "1M"], ["12h", "1M"], ["1D", "1M"]].map(([iv, rg]) =>
+      [`dbg_pkg_${iv}_${rg}`, "Stock%7CPKG", { chart_interval: iv, chart_range: rg, chart_indicators: ["cipher", "sonar_marks", "shapes", "rsi", "stochrsi"], chart_fvg: true, chart_single_prints: true, chart_events: true, chart_price_px: 460 }]),
+    ["dbg_btc_4h_7D", "Crypto%7Cbitcoin", { chart_interval: "4h", chart_range: "7D", chart_indicators: ["cipher", "sonar_marks", "shapes", "rsi", "stochrsi"], chart_fvg: true, chart_single_prints: true, chart_liq: false, chart_price_px: 460 }],
   ];
   for (const [name, key, settings] of PRO) {
-    if (ONLY.length && !ONLY.includes(name)) continue;
+    if (ONLY.length ? !ONLY.includes(name) : name.startsWith("dbg_")) continue;
     CHART.now = settings;
     await desk.evaluate(() => { try { localStorage.setItem("mn_chart_mode", "pro"); } catch (e) {} });
     await desk.evaluate((k) => { location.hash = "asset/" + k + "/chart"; }, key);

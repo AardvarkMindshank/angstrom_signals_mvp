@@ -2946,7 +2946,6 @@
   "Other alerts": "Autres alertes",
   "A note when assets newly become Candidates in one of your funnels.": "Une note quand des actifs deviennent nouvellement Candidats dans l'un de vos entonnoirs.",
   "Emails": "E-mails",
-  "One email a day with everything that crossed your lines.": "Un e-mail par jour avec tout ce qui a franchi vos lignes.",
   "Which AI answers your questions in the Navigator. News summaries and sentiment scores use one AI for everyone, chosen by MarketNavi.": "L'IA qui répond à vos questions dans le Navigator. Les résumés d'actualités et les scores de sentiment utilisent une seule IA pour tous, choisie par MarketNavi.",
   "The AI choices couldn't load just now.": "Les choix d'IA n'ont pas pu se charger pour l'instant.",
   "Your Navigator AI": "Votre IA du Navigator",
@@ -3852,5 +3851,6 @@
   "Alerts arrive here when a reading of a watchlist asset or a market's sentiment crosses a colour border you ticked, a Radar scan finds a match, a funnel has new Candidates, or a study you started finishes. Choose them in": "Les alertes arrivent ici quand une lecture d'un actif de votre liste ou le sentiment d'un marché franchit une frontière de couleur que vous avez cochée, qu'un scan Radar trouve une correspondance, qu'un entonnoir a de nouveaux Candidats ou qu'une étude que vous avez lancée se termine. Choisissez-les dans",
   "An alert when a reading of an asset on your watchlists, or a market's sentiment, crosses a colour border you tick, once the new colour holds.": "Une alerte quand une lecture d'un actif de vos listes, ou le sentiment d'un marché, franchit une frontière de couleur que vous cochez, une fois la nouvelle couleur confirmée.",
   "The crypto and stock market's mood, for each market you trade (Settings › Markets you trade). It updates about every 12 hours, and a new colour counts once it holds at the next update.": "L'humeur du marché crypto et du marché actions, pour chaque marché que vous tradez (Réglages › Marchés que vous tradez). Elle se met à jour environ toutes les 12 heures, et une nouvelle couleur compte une fois confirmée à la mise à jour suivante.",
-  "One email as soon as a reading or a market's sentiment crosses a border you ticked.": "Un e-mail dès qu'une lecture ou le sentiment d'un marché franchit une frontière que vous avez cochée."
+  "One email as soon as a reading or a market's sentiment crosses a border you ticked.": "Un e-mail dès qu'une lecture ou le sentiment d'un marché franchit une frontière que vous avez cochée.",
+  "One email a day with everything that crossed a border you ticked.": "Un e-mail par jour avec tout ce qui a franchi une frontière que vous avez cochée."
 }

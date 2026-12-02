@@ -2946,7 +2946,6 @@
   "Other alerts": "Outros alertas",
   "A note when assets newly become Candidates in one of your funnels.": "Um aviso quando ativos se tornam Candidatos em um dos seus funis.",
   "Emails": "E-mails",
-  "One email a day with everything that crossed your lines.": "Um e-mail por dia com tudo o que cruzou suas linhas.",
   "Which AI answers your questions in the Navigator. News summaries and sentiment scores use one AI for everyone, chosen by MarketNavi.": "Qual IA responde às suas perguntas no Navigator. Resumos de notícias e pontuações de sentimento usam uma única IA para todos, escolhida pela MarketNavi.",
   "The AI choices couldn't load just now.": "As opções de IA não carregaram agora.",
   "Your Navigator AI": "Sua IA do Navigator",
@@ -3852,5 +3851,6 @@
   "Alerts arrive here when a reading of a watchlist asset or a market's sentiment crosses a colour border you ticked, a Radar scan finds a match, a funnel has new Candidates, or a study you started finishes. Choose them in": "Os alertas chegam aqui quando uma leitura de um ativo da sua lista ou o sentimento de um mercado cruza uma fronteira de cor que você marcou, uma varredura do Radar encontra um resultado, um funil tem novos Candidatos ou um estudo que você iniciou termina. Escolha-os em",
   "An alert when a reading of an asset on your watchlists, or a market's sentiment, crosses a colour border you tick, once the new colour holds.": "Um alerta quando uma leitura de um ativo das suas listas, ou o sentimento de um mercado, cruza uma fronteira de cor que você marcar, assim que a nova cor se mantém.",
   "The crypto and stock market's mood, for each market you trade (Settings › Markets you trade). It updates about every 12 hours, and a new colour counts once it holds at the next update.": "O humor do mercado cripto e do de ações, para cada mercado em que você opera (Ajustes › Mercados em que você opera). Atualiza a cada 12 horas mais ou menos, e uma cor nova conta quando se mantém na atualização seguinte.",
-  "One email as soon as a reading or a market's sentiment crosses a border you ticked.": "Um e-mail assim que uma leitura ou o sentimento de um mercado cruza uma fronteira que você marcou."
+  "One email as soon as a reading or a market's sentiment crosses a border you ticked.": "Um e-mail assim que uma leitura ou o sentimento de um mercado cruza uma fronteira que você marcou.",
+  "One email a day with everything that crossed a border you ticked.": "Um e-mail por dia com tudo o que cruzou uma fronteira que você marcou."
 }

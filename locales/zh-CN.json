@@ -2946,7 +2946,6 @@
   "Other alerts": "其他提醒",
   "A note when assets newly become Candidates in one of your funnels.": "当资产在你的某个漏斗中新成为候选时通知你。",
   "Emails": "邮件",
-  "One email a day with everything that crossed your lines.": "每天一封邮件，汇总所有越过你设定线的内容。",
   "Which AI answers your questions in the Navigator. News summaries and sentiment scores use one AI for everyone, chosen by MarketNavi.": "选择由哪个 AI 在 Navigator 中回答你的问题。新闻摘要和情绪评分对所有人使用同一个 AI，由 MarketNavi 选定。",
   "The AI choices couldn't load just now.": "AI 选项暂时无法加载。",
   "Your Navigator AI": "你的 Navigator AI",
@@ -3852,5 +3851,6 @@
   "Alerts arrive here when a reading of a watchlist asset or a market's sentiment crosses a colour border you ticked, a Radar scan finds a match, a funnel has new Candidates, or a study you started finishes. Choose them in": "当你自选列表中资产的读数或某个市场的情绪越过你勾选的颜色分界、Radar 扫描找到匹配、漏斗出现新候选，或你发起的研究完成时，提醒会出现在这里。选择位置：",
   "An alert when a reading of an asset on your watchlists, or a market's sentiment, crosses a colour border you tick, once the new colour holds.": "当你自选列表中资产的读数或某个市场的情绪越过你勾选的颜色分界，且新颜色保持住时提醒你。",
   "The crypto and stock market's mood, for each market you trade (Settings › Markets you trade). It updates about every 12 hours, and a new colour counts once it holds at the next update.": "你交易的每个市场（设置 › 你交易的市场）的加密市场和股票市场情绪。大约每 12 小时更新一次，新颜色在下一次更新时仍保持才算数。",
-  "One email as soon as a reading or a market's sentiment crosses a border you ticked.": "读数或某个市场的情绪一越过你勾选的分界，就发一封邮件。"
+  "One email as soon as a reading or a market's sentiment crosses a border you ticked.": "读数或某个市场的情绪一越过你勾选的分界，就发一封邮件。",
+  "One email a day with everything that crossed a border you ticked.": "每天一封邮件，包含所有越过你勾选分界的内容。"
 }

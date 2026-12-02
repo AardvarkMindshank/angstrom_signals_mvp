@@ -97,7 +97,8 @@ export default function Pro({ assetKey, who, title, account }) {
   // Draw it (again) when the data, the colours or the drawings change.
   useEffect(() => {
     if (!got || !got.payload || !host.current || !drawRec.current) return;
-    const data = { ...got.payload, price_lines: [...(got.payload.price_lines || []), ...ladderLines] };
+    const data = { ...got.payload, price_lines: [...(got.payload.price_lines || []), ...ladderLines], fresh_view: fresh.current };
+    fresh.current = false;
     data.theme = { ...data.theme, bg: css("--ang-page") || data.theme.bg, ink: css("--ang-text") || data.theme.ink,
       muted: css("--ang-muted") || data.theme.muted, grid: css("--ang-border") || data.theme.grid };
     const rec = drawRec.current;
@@ -113,7 +114,12 @@ export default function Pro({ assetKey, who, title, account }) {
     return () => { unwatch(); if (stop) stop(); };
   }, [got, drawReady, JSON.stringify(ladderLines)]);
 
-  const set = (patch, store) => { setPick((p) => ({ ...p, ...patch })); if (store) saveSettings(store).catch(() => {}); };
+  // A candle size or range picked from the pills opens the chart on that range, not on a zoom kept from before.
+  const fresh = useRef(false);
+  const set = (patch, store) => {
+    if ("interval" in patch || "range" in patch) fresh.current = true;
+    setPick((p) => ({ ...p, ...patch })); if (store) saveSettings(store).catch(() => {});
+  };
   const has = (k) => pick.indicators.includes(k);
   const flip = (k) => {
     const next = has(k) ? pick.indicators.filter((x) => x !== k) : [...pick.indicators, k];
