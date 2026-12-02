@@ -1033,7 +1033,7 @@ def build(supabase, library: Path, music_dir: Path, out_dir: Path, models: Path,
     # Only a story's headline is promised for later: never the generic "Your Morning Outlook" (26 Nov 2026).
     date_line = f"{day.strftime('%A')}, the {_ordinal(day.day)} of {day.strftime('%B')}."
     if sections["headline"] and sections["headline"] != GENERIC_HEADLINE:
-        date_line += f" {sections['headline'].rstrip('.…')}. More on that after a look at the tides."
+        date_line += f" {sections['headline'].rstrip('.…')}. More on that after a look at the outlook."
     edition_name = "Weekend Outlook" if weekend else "Morning Outlook"
     close_line = f"That was your {edition_name} for {day.strftime('%A')} the {_ordinal(day.day)} of {day.strftime('%B')}."
     if brand.SHOW_IN_VIDEO:

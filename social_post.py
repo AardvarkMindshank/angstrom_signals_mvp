@@ -59,7 +59,7 @@ def captions(day: str, entry: dict, words: str) -> dict[str, str]:
     first = (words.strip().split("\n\n") or [""])[0]
     headline = first.split(". ", 1)[1].strip() if ". " in first else first.strip()
     # The video's link to its story section is for the ear, not a caption (24 Nov 2026).
-    headline = re.sub(r"\s*More on that after a look at the tides\.?", "", headline).strip()
+    headline = re.sub(r"\s*More on that after a look at the (?:tides|outlook)\.?", "", headline).strip()
     headline = headline.rstrip(".") + "." if headline else ""
     who = entry.get("presenter") or "the crew"
     long = (f"🧭 MarketNavi Morning Outlook · {when}\n{headline}\n\n🎙️ Presented by {who}. The tide, stocks and crypto "
