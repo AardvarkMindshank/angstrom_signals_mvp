@@ -138,10 +138,11 @@ export async function openPositions(scope, whose) {
 
 // When the newest ready Journal review was written (for the "new review" dot on the Review tab), or null.
 export async function latestReviewAt() {
-  const rows = must(await supabase.from("trade_reviews").select("created_at,review").like("scope", "journal:%")
-    .order("created_at", { ascending: false }).limit(8)) || [];
-  const r = rows.find((x) => x.review && !x.review.pending && !x.review.empty);
-  return r ? r.review.written_at || r.created_at : null;
+  // only the fields needed (the reviews themselves are large); the newest written among the ready ones
+  const rows = must(await supabase.from("trade_reviews").select("created_at,pending:review->pending,empty:review->empty,written_at:review->>written_at")
+    .like("scope", "journal:%").order("week_start", { ascending: false }).limit(60)) || [];
+  const at = rows.filter((x) => !x.pending && !x.empty).map((x) => x.written_at || x.created_at).sort();
+  return at.length ? at[at.length - 1] : null;
 }
 
 // ---- the Journal's reviews (journal_review.py writes them) ----------------------------------------------------------
