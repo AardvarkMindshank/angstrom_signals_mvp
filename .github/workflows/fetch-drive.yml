@@ -42,6 +42,8 @@ jobs:
               name = html.unescape(name).strip().replace("/", "_")
               url = f"https://drive.usercontent.google.com/download?id={fid}&export=download&confirm=t"
               data = urllib.request.urlopen(url).read()
+              if data[:200].lstrip().lower().startswith((b"<!doctype html", b"<html")):
+                  raise SystemExit(f"{name}: Drive answered with a sign-in page; share the file as 'Anyone with the link'")
               open(f"out/drive/{name}", "wb").write(data)
               print(name, len(data))
           PY
