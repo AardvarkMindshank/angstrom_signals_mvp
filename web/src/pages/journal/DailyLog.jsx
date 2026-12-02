@@ -99,7 +99,7 @@ export default function DailyLog({ account, day: asked }) {
   useEffect(() => {
     let live = true; setMarket(null);
     (async () => {
-      const names = new Map();
+      const names = new Map(), fulls = new Map();
       cards.forEach(({ t }) => { if (t.asset_key && !names.has(t.asset_key)) names.set(t.asset_key, tradeName(t)); });
       const traded = [...names.keys()];
       const held = [];
@@ -109,16 +109,17 @@ export default function DailyLog({ account, day: asked }) {
       const watch = [];
       try {
         const w = await watchlists();
-        const of = (kind, list) => Object.entries(list || {}).map(([id, name]) => [keyFor(kind, id), tickerOf(String(name || id))]).filter(([k]) => !names.has(k));
+        // equities by ticker like the crypto (AAPL, not Apple), the full name on hover
+        const of = (kind, list) => Object.entries(list || {}).map(([id, name]) => [keyFor(kind, id), kind === "equity" ? String(id).toUpperCase() : tickerOf(String(name || id)), String(name || id)]).filter(([k]) => !names.has(k));
         const c = of("crypto", w.crypto), e = of("equity", w.equity);
         const nc = c.length && e.length ? Math.max(3, 6 - e.length) : 6;
-        [...c.slice(0, nc), ...e.slice(0, 6 - Math.min(nc, c.length))].forEach(([k, n]) => { names.set(k, n); watch.push(k); });
+        [...c.slice(0, nc), ...e.slice(0, 6 - Math.min(nc, c.length))].forEach(([k, n, f]) => { names.set(k, n); fulls.set(k, f); watch.push(k); });
       } catch (e) { /* no watchlist */ }
       const keys = [...traded, ...held.slice(0, 40), ...watch];
       const [got, hist] = await Promise.all([readingsOn(day, keys).catch(() => ({})), sentimentHistory(keys).catch(() => ({}))]);
       // 📰 each asset's news sentiment that day (the last score on or before it, if within a week)
       const mood = (k) => { const p = onDay(hist[k], day); return p && localDay(p.at) >= shiftDay(day, -7) ? p.v : null; };
-      const item = (k) => ({ key: k, name: names.get(k), r: got[k] || null, mood: mood(k) });
+      const item = (k) => ({ key: k, name: names.get(k), full: fulls.get(k), r: got[k] || null, mood: mood(k) });
       if (live) setMarket({ traded: Object.fromEntries(traded.map((k) => [k, item(k)])), held: held.slice(0, 40).map(item), watch: watch.filter((k) => got[k]).map(item) });
     })();
     return () => { live = false; };
@@ -315,7 +316,7 @@ function ByKind({ items, keyOf, nameOf, render }) {
 function MarketTile({ m }) {
   const [word, way] = m.r ? readWord(m.r) : [T("No reading that day"), "side"];
   return (
-    <a className={"jmk " + way} href={assetHref(m.key, "chart")} title={T("Open {name}", { name: m.name })}>
+    <a className={"jmk " + way} href={assetHref(m.key, "chart")} title={T("Open {name}", { name: m.full && m.full !== m.name ? `${m.name} · ${m.full}` : m.name })}>
       <span className="jmkicon"><Icon n={ARROW[way]} size={18} tone={false} /></span>
       <span className="jmktext"><b>{m.name}</b><span>{word}</span></span>
       <span className="jmkside">
