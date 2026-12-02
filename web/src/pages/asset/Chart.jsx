@@ -172,6 +172,9 @@ function Technical({ bars, pair, assetKey, crypto }) {
       grid: { vertLines: { color: grid }, horzLines: { color: grid } }, rightPriceScale: { borderColor: grid, minimumWidth: 64 },
       timeScale: { borderColor: grid, timeVisible: tf === "1h" || tf === "4h" }, crosshair: { mode: CrosshairMode.Normal }, autoSize: true, ...(extra || {}) });
     const charts = [];
+    // The lower charts can't be dragged or zoomed on their own: they follow the main chart (and touches on them
+    // scroll the page on a phone).
+    const fixedX = { handleScroll: false, handleScale: false };
     const chart = createChart(box.current, base(420)); charts.push(chart);
     const c = chart.addSeries(CandlestickSeries, { upColor: good, downColor: bad, borderVisible: false, wickUpColor: good, wickDownColor: bad });
     c.setData(rows);
@@ -182,20 +185,20 @@ function Technical({ bars, pair, assetKey, crypto }) {
     if (on.ma) { line(chart, gold, sma(rows, 50)); line(chart, grey, sma(rows, 200)); }
     if (on.bb) { const b = bollinger(rows); const col = "rgba(41,98,255,.65)"; line(chart, col, b.map((x) => ({ time: x.time, value: x.up })), 1); line(chart, col, b.map((x) => ({ time: x.time, value: x.lo })), 1); line(chart, col, b.map((x) => ({ time: x.time, value: x.mid })), 1, 2); }
     if (on.rsi && rbox.current) {
-      const rc = createChart(rbox.current, base(130, { timeScale: { visible: false } })); charts.push(rc);
+      const rc = createChart(rbox.current, base(130, { timeScale: { visible: false }, ...fixedX })); charts.push(rc);
       const rs = line(rc, "#7e57c2", rsi(rows), 2);
       rs.createPriceLine({ price: 70, color: bad, lineWidth: 1, lineStyle: 2, axisLabelVisible: true });
       rs.createPriceLine({ price: 30, color: good, lineWidth: 1, lineStyle: 2, axisLabelVisible: true });
     }
     if (on.macd && mbox.current) {
-      const mc = createChart(mbox.current, base(130, { timeScale: { visible: false } })); charts.push(mc);
+      const mc = createChart(mbox.current, base(130, { timeScale: { visible: false }, ...fixedX })); charts.push(mc);
       const m = macd(rows);
       const h = mc.addSeries(HistogramSeries, { priceLineVisible: false, lastValueVisible: false });
       h.setData(m.map((x) => ({ time: x.time, value: x.hist, color: x.hist >= 0 ? "rgba(0,127,115,.5)" : "rgba(194,51,63,.5)" })));
       line(mc, "#2962ff", m.map((x) => ({ time: x.time, value: x.line })), 2); line(mc, "#ff9800", m.map((x) => ({ time: x.time, value: x.signal })), 2);
     }
     if (on.sonar && sbox.current && son && !son.error) {
-      const sc = createChart(sbox.current, base(150, { timeScale: { visible: false } })); charts.push(sc);
+      const sc = createChart(sbox.current, base(150, { timeScale: { visible: false }, ...fixedX })); charts.push(sc);
       const pts = (k) => son.time.map((t, i) => (son[k][i] == null ? null : { time: t, value: son[k][i] })).filter(Boolean);
       const mf = sc.addSeries(HistogramSeries, { priceLineVisible: false, lastValueVisible: false });
       mf.setData(pts("mf").map((x) => ({ ...x, color: x.value >= 0 ? "rgba(0,127,115,.35)" : "rgba(194,51,63,.35)" })));
@@ -207,7 +210,7 @@ function Technical({ bars, pair, assetKey, crypto }) {
         : son.sell[i] ? [{ time: t, position: "aboveBar", color: bad, shape: "circle", size: 1.4 }] : []));
     }
     if (on.sent && nbox.current && sent) {
-      const nc = createChart(nbox.current, base(140, { timeScale: { visible: false } })); charts.push(nc);
+      const nc = createChart(nbox.current, base(140, { timeScale: { visible: false }, ...fixedX })); charts.push(nc);
       const times = rows.map((r) => r.time);
       const pts = (vals) => rows.map((r, i) => (vals[i] == null ? { time: r.time } : { time: r.time, value: vals[i] }));
       const fixed = { autoscaleInfoProvider: () => ({ priceRange: { minValue: -100, maxValue: 100 } }) };
