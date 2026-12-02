@@ -5,8 +5,12 @@ on:
   workflow_dispatch:
     inputs:
       folder:
-        description: "Drive folder id (the part after /folders/)"
+        description: "Drive folder id (the part after /folders/), or a single file's id (the part after /file/d/)"
         required: true
+      single:
+        description: "The id is one file, not a folder"
+        type: boolean
+        default: false
 permissions:
   contents: write
 jobs:
@@ -18,13 +22,21 @@ jobs:
       - name: Download
         env:
           FOLDER: ${{ inputs.folder }}
+          SINGLE: ${{ inputs.single }}
         run: |
           mkdir -p out/drive
           python3 - <<'PY'
           import html, os, re, urllib.request
           folder = os.environ["FOLDER"]
-          page = urllib.request.urlopen(f"https://drive.google.com/embeddedfolderview?id={folder}").read().decode()
-          entries = re.findall(r'href="https://drive\.google\.com/file/d/([\w-]+)/view[^"]*".*?flip-entry-title">([^<]+)<', page, re.S)
+          if os.environ.get("SINGLE") == "true":
+              # one shared file: its name from the download's header
+              req = urllib.request.urlopen(f"https://drive.usercontent.google.com/download?id={folder}&export=download&confirm=t")
+              cd = req.headers.get("Content-Disposition") or ""
+              m = re.search(r'filename="?([^";]+)', cd)
+              entries = [(folder, m.group(1) if m else f"{folder}.bin")]
+          else:
+              page = urllib.request.urlopen(f"https://drive.google.com/embeddedfolderview?id={folder}").read().decode()
+              entries = re.findall(r'href="https://drive\.google\.com/file/d/([\w-]+)/view[^"]*".*?flip-entry-title">([^<]+)<', page, re.S)
           print(len(entries), "files")
           for fid, name in entries:
               name = html.unescape(name).strip().replace("/", "_")
