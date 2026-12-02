@@ -120,6 +120,9 @@ async function dayMode(ctx) {
   await shot(desk, "signals_crypto", { hash: "signals/crypto", wait: 7000 });
   await shot(desk, "signals_stocks", { hash: "signals/stocks", wait: 7000 });
   await shot(desk, "tides", { hash: "tides", wait: 6000 });
+  // Checks of the storm-warnings timeline (only when named in ONLY), scrolled to it, on desktop and (below) a phone.
+  const toStorm = (p) => p.evaluate(() => { const e = document.querySelector(".stl"); if (e) window.scrollTo(0, e.getBoundingClientRect().top + window.scrollY - 160); });
+  if (ONLY.includes("dbg_tides_storm")) await shot(desk, "dbg_tides_storm", { hash: "tides", wait: 7000, before: toStorm });
   await shot(desk, "chart", { hash: "asset/Crypto%7Cbitcoin/chart", wait: 8000 });
   await shot(desk, "readings", { hash: "asset/Crypto%7Cbitcoin/readings", wait: 6000 });
   await shot(desk, "news", { hash: "asset/Crypto%7Cbitcoin/news", wait: 6000 });
@@ -165,5 +168,6 @@ async function dayMode(ctx) {
   await shot(phone, "phone_snapshot", { hash: "snapshot" });
   await shot(phone, "phone_chart", { hash: "asset/Crypto%7Cbitcoin/chart", wait: 8000 });
   await shot(phone, "phone_tradelog", { hash: "tradelog", wait: 5000, sample: true });
+  if (ONLY.includes("dbg_phone_storm")) await shot(phone, "dbg_phone_storm", { hash: "tides", wait: 7000, before: toStorm, full: true });
   await browser.close();
 })();
