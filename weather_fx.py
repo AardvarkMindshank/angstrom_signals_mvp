@@ -17,6 +17,8 @@ import json
 import random
 import re
 import subprocess
+import threading
+import time
 from functools import lru_cache
 from pathlib import Path
 
@@ -111,6 +113,15 @@ def _probe(src: Path) -> tuple[int, int, float, bool]:
         s.get("codec_type") == "audio" for s in streams)
 
 
+def _seconds(src: Path) -> float:
+    try:
+        r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(src)],
+                           capture_output=True, text=True, timeout=30)
+        return float(r.stdout.strip() or 0)
+    except Exception:
+        return 30.0
+
+
 def masks(mask_png: Path, size: tuple[int, int]):
     """(sky, person) as soft 0..1 arrays at the clip's size; the presenter's edge feathered inward (no halo)."""
     import numpy as np
@@ -193,25 +204,46 @@ def apply(src: Path, dst: Path, level: str, kind: str, mask_png: Path, flashes=(
     frame = frames((W, H), level, kind, sky, pm, fps, flashes)
     dst.parent.mkdir(parents=True, exist_ok=True)
     tmp = dst.with_name(dst.stem + ".tmp.mp4")
-    reader = subprocess.Popen(["ffmpeg", "-v", "error", "-i", str(src), "-vf", f"scale={W}:{H}", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+    reader = subprocess.Popen(["ffmpeg", "-nostdin", "-v", "error", "-i", str(src), "-vf", f"scale={W}:{H}", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
                               stdout=subprocess.PIPE)
     writer = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
                                "-r", f"{fps:g}", "-i", "-", "-i", str(src), "-map", "0:v",
                                *(["-map", "1:a", "-c:a", "copy"] if has_audio else []),
                                "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p",
-                               "-shortest", str(tmp)], stdin=subprocess.PIPE)
-    size, i = W * H * 3, 0
+                               str(tmp)], stdin=subprocess.PIPE)
+    # No -shortest: a clip whose sound ends before its picture (a sign-off) once made the writer stop early and the
+    # reader wait forever on a full pipe (3 Dec 2026). The watchdog stops both if a clip ever stalls again.
+    size, i, started = W * H * 3, 0, time.time()
+    limit = max(120.0, 8 * _seconds(src))
+    watchdog = threading.Timer(limit, lambda: [p.kill() for p in (reader, writer) if p.poll() is None])
+    watchdog.start()
     try:
         while True:
             buf = reader.stdout.read(size)
             if len(buf) < size:
                 break
-            writer.stdin.write(frame(np.frombuffer(buf, np.uint8).reshape(H, W, 3), i / fps).tobytes())
+            try:
+                writer.stdin.write(frame(np.frombuffer(buf, np.uint8).reshape(H, W, 3), i / fps).tobytes())
+            except (BrokenPipeError, OSError):
+                break
             i += 1
     finally:
-        writer.stdin.close()
+        watchdog.cancel()
+        for close in (writer.stdin.close, reader.stdout.close):
+            try:
+                close()
+            except OSError:
+                pass
+        if reader.poll() is None:
+            reader.kill()
         reader.wait()
-        code = writer.wait()
+        try:
+            code = writer.wait(timeout=limit)
+        except subprocess.TimeoutExpired:
+            writer.kill()
+            code = -1
+    if time.time() - started >= limit:
+        raise RuntimeError(f"weather effect stalled on {src.name}")
     if code != 0 or i == 0:
         raise RuntimeError(f"weather effect failed on {src.name}")
     tmp.rename(dst)

@@ -28,3 +28,20 @@ def test_a_bright_spell_is_a_step_lighter():
     assert w.visual_level("stormy", "A bright spell in heavy weather for Bitcoin") == "rough"
     assert w.visual_level("rough", "a sunny break for the Nasdaq") == "changeable"
     assert w.visual_level("stormy", "Bitcoin slides again") == "stormy"
+
+
+def test_a_clip_whose_sound_ends_early_does_not_hang(tmp_path):
+    """3 Dec 2026: a sign-off whose sound ended before its picture left the effect waiting forever."""
+    import shutil
+    import subprocess
+
+    import pytest
+
+    if not shutil.which("ffmpeg"):
+        pytest.skip("no ffmpeg")
+    src = tmp_path / "clip.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc=s=320x240:r=30:d=3", "-f", "lavfi",
+                    "-i", "sine=d=0.5", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", str(src)], check=True)
+    mask = sorted(w.MASKS.glob("*.png"))[0]
+    out = w.apply(src, tmp_path / "out.mp4", "stormy", "win", mask, [0.5])
+    assert out.exists()
