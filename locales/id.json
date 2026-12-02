@@ -3867,5 +3867,6 @@
   "Storm window (24 hours either side)": "Jendela badai (24 jam sebelum dan sesudah)",
   "No official schedule": "Tidak ada jadwal resmi",
   "Scheduled events, not forecasts. Hover a box for what the event is and why it matters; the link opens its official schedule. A box turns red inside its storm window.": "Acara terjadwal, bukan prakiraan. Arahkan kursor ke kotak untuk melihat apa acaranya dan mengapa penting; tautan membuka jadwal resminya. Kotak berubah merah di dalam jendela badainya.",
-  "The next three weeks, placed by date, in your time zone.": "Tiga minggu ke depan, ditempatkan menurut tanggal, dalam zona waktu Anda."
+  "The next three weeks, placed by date, in your time zone.": "Tiga minggu ke depan, ditempatkan menurut tanggal, dalam zona waktu Anda.",
+  "Scheduled events, not forecasts. Each link opens the event's official schedule. A box turns red inside its storm window.": "Acara terjadwal, bukan prakiraan. Setiap tautan membuka jadwal resmi acara itu. Kotak berubah merah di dalam jendela badainya."
 }

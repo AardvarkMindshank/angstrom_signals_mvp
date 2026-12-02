@@ -36,7 +36,7 @@ function Legend() {
   );
 }
 
-function Box({ e, style, when }) {
+function Box({ e, style, when, stack }) {
   return (
     <div className={"stbox" + (e.storm ? " storm" : "") + (e.tier === 0 ? " market" : "") + (e.past ? " past" : "")} style={style} title={e.tip}>
       <div className="sthead">
@@ -45,7 +45,9 @@ function Box({ e, style, when }) {
         <Pennants tier={e.tier} />
       </div>
       {e.ref ? <span className="stline">{e.ref}</span> : null}
-      <span className="stline">{when} · <span className={e.storm ? "stnow" : "m"}>{e.storm ? `${T("Storm warning:")} ${e.when}` : e.when}</span></span>
+      {stack
+        ? <><span className="stline">{when}</span><span className={"stline " + (e.storm ? "stnow" : "m")}>{e.storm ? `${T("Storm warning:")} ${e.when}` : e.when}</span></>
+        : <span className="stline">{when} · <span className={e.storm ? "stnow" : "m"}>{e.storm ? `${T("Storm warning:")} ${e.when}` : e.when}</span></span>}
       {e.link
         ? <a className="stlink" href={e.link} target="_blank" rel="noopener noreferrer">{e.source} <Icon n="external-link" size={12} /></a>
         : <span className="m stlinkless">{T("No official schedule")}</span>}
@@ -75,11 +77,11 @@ export default function StormTimeline({ events, now }) {
   const fmtWhen = new Intl.DateTimeFormat(lang, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   const fmtStrong = new Intl.DateTimeFormat(lang, { weekday: "short", day: "numeric", month: "short" });
   const fmtDay = new Intl.DateTimeFormat(lang, { day: "numeric" });
-  const fmtShort = new Intl.DateTimeFormat(lang, { weekday: "short", day: "numeric" });
+  const fmtWeekday = new Intl.DateTimeFormat(lang, { weekday: "short" });
   const days = Array.from({ length: SPAN + 1 }, (_, i) => {
     const day = new Date(t0); day.setDate(day.getDate() + i);
     const strong = i === 0 || day.getDay() === 1;
-    return { i, strong, label: strong ? fmtStrong.format(day) : fmtDay.format(day), short: strong ? fmtShort.format(day) : fmtDay.format(day) };
+    return { i, strong, label: strong ? fmtStrong.format(day) : fmtDay.format(day), short: strong ? `${fmtWeekday.format(day)} ${fmtDay.format(day)}` : fmtDay.format(day) };
   });
   const tNow = at(now);
   const ink = (e) => (e.past || e.tier === 0 ? "var(--grey)" : e.storm ? "var(--bad)" : "var(--ang-text)");
@@ -88,7 +90,7 @@ export default function StormTimeline({ events, now }) {
   const wide = width >= 640;
   let body = null;
   if (width && wide) {
-    const X0 = 16, X1 = width - 16, BW = 184, BH = 120, GAP = 10, LANE_GAP = 12, NEAR = 60;
+    const X0 = 16, X1 = width - 16, BW = 204, BH = 136, GAP = 10, LANE_GAP = 12, NEAR = 60;
     const px = (d) => X0 + (d / SPAN) * (X1 - X0);
     const lanes = { up: [], down: [] };
     let side = "up";
@@ -137,23 +139,23 @@ export default function StormTimeline({ events, now }) {
               <div className="stseg" style={{ ...line(Math.min(x, ax), bend - 0.75, Math.abs(ax - x), 1.5), ...c }} />
               <div className="stseg" style={{ ...line(ax - 0.75, Math.min(bend, edge), 1.5, Math.abs(edge - bend)), ...c }} />
               <div className={dotClass(e)} style={{ left: x, top: LINE }} />
-              <Box e={e} when={fmtWhen.format(new Date(e.at))} style={{ left, top, width: BW, height: BH }} />
+              <Box e={e} stack when={fmtWhen.format(new Date(e.at))} style={{ left, top, width: BW, height: BH }} />
             </React.Fragment>
           );
         })}
       </div>
     );
   } else if (width) {
-    const Y0 = 34, PER = 46, LX = 62, BL = 92, BH = 108, GAP = 10;
+    const Y0 = 34, PER = 46, LX = 62, BL = 96, BH = 112, GAP = 10;
     const BW = width - BL;
     const py = (d) => Y0 + d * PER;
-    let lastBottom = -1e9;
+    let lastBottom = -1e9, run = 0;
     const placed = shown.map((e) => {
       const y = py(e.d);
       let top = y - 22;
-      if (top < lastBottom + GAP) top = lastBottom + GAP;
+      if (top < lastBottom + GAP) { top = lastBottom + GAP; run += 1; } else run = 0;
       lastBottom = top + BH;
-      return { e, y, top };
+      return { e, y, top, mid: LX + 10 + Math.min(run, 3) * 6 };    // pushed boxes: each connector its own lane
     });
     const height = Math.max(py(SPAN) + 20, lastBottom + 10);
     body = (
@@ -172,9 +174,8 @@ export default function StormTimeline({ events, now }) {
         ))}
         <div className="sttoday" style={line(LX - 16, py(tNow) - 1, 32, 2)} />
         <span className="sttodaypill" style={{ left: LX + 4, top: py(tNow) - 22 }}>{T("Today")}</span>
-        {placed.map(({ e, y, top }) => {
+        {placed.map(({ e, y, top, mid }) => {
           const ay = Math.max(top + 16, Math.min(top + BH - 16, y));
-          const mid = LX + 14;
           const c = { background: ink(e) };
           return (
             <React.Fragment key={e.at + e.kind}>
@@ -193,7 +194,9 @@ export default function StormTimeline({ events, now }) {
     <div className="stl">
       <Legend />
       <div ref={host} className="sthost">{body}</div>
-      <p className="m stfoot">{T("Scheduled events, not forecasts. Hover a box for what the event is and why it matters; the link opens its official schedule. A box turns red inside its storm window.")}</p>
+      <p className="m stfoot">{wide || !width
+        ? T("Scheduled events, not forecasts. Hover a box for what the event is and why it matters; the link opens its official schedule. A box turns red inside its storm window.")
+        : T("Scheduled events, not forecasts. Each link opens the event's official schedule. A box turns red inside its storm window.")}</p>
     </div>
   );
 }

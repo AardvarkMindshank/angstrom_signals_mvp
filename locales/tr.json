@@ -3867,5 +3867,6 @@
   "Storm window (24 hours either side)": "Fırtına penceresi (öncesi ve sonrası 24 saat)",
   "No official schedule": "Resmî takvim yok",
   "Scheduled events, not forecasts. Hover a box for what the event is and why it matters; the link opens its official schedule. A box turns red inside its storm window.": "Planlanmış olaylar, tahmin değil. Olayın ne olduğunu ve neden önemli olduğunu görmek için bir kutunun üzerine gelin; bağlantı resmî takvimini açar. Bir kutu fırtına penceresinde kırmızıya döner.",
-  "The next three weeks, placed by date, in your time zone.": "Önümüzdeki üç hafta, tarihe göre yerleştirilmiş, kendi saat diliminizde."
+  "The next three weeks, placed by date, in your time zone.": "Önümüzdeki üç hafta, tarihe göre yerleştirilmiş, kendi saat diliminizde.",
+  "Scheduled events, not forecasts. Each link opens the event's official schedule. A box turns red inside its storm window.": "Planlanmış olaylar, tahmin değil. Her bağlantı olayın resmî takvimini açar. Bir kutu fırtına penceresinde kırmızıya döner."
 }

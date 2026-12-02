@@ -3867,5 +3867,6 @@
   "Storm window (24 hours either side)": "风暴窗口（前后 24 小时）",
   "No official schedule": "无官方日程",
   "Scheduled events, not forecasts. Hover a box for what the event is and why it matters; the link opens its official schedule. A box turns red inside its storm window.": "这些是已排定的事件，不是预测。将鼠标悬停在方框上，可查看事件内容及其重要性；链接会打开官方日程。进入风暴窗口时，方框会变红。",
-  "The next three weeks, placed by date, in your time zone.": "未来三周，按日期排列，使用你的时区。"
+  "The next three weeks, placed by date, in your time zone.": "未来三周，按日期排列，使用你的时区。",
+  "Scheduled events, not forecasts. Each link opens the event's official schedule. A box turns red inside its storm window.": "这些是已排定的事件，不是预测。每个链接都会打开该事件的官方日程。进入风暴窗口时，方框会变红。"
 }

@@ -3867,5 +3867,6 @@
   "Storm window (24 hours either side)": "嵐の時間帯（前後24時間）",
   "No official schedule": "公式スケジュールなし",
   "Scheduled events, not forecasts. Hover a box for what the event is and why it matters; the link opens its official schedule. A box turns red inside its storm window.": "予定されたイベントであり、予測ではありません。ボックスにカーソルを合わせると、イベントの内容と重要な理由が表示されます。リンクは公式スケジュールを開きます。嵐の時間帯に入るとボックスが赤くなります。",
-  "The next three weeks, placed by date, in your time zone.": "今後3週間を日付順に、あなたのタイムゾーンで表示します。"
+  "The next three weeks, placed by date, in your time zone.": "今後3週間を日付順に、あなたのタイムゾーンで表示します。",
+  "Scheduled events, not forecasts. Each link opens the event's official schedule. A box turns red inside its storm window.": "予定されたイベントであり、予測ではありません。各リンクはそのイベントの公式スケジュールを開きます。嵐の時間帯に入るとボックスが赤くなります。"
 }

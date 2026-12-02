@@ -3867,5 +3867,6 @@
   "Storm window (24 hours either side)": "Fenêtre de tempête (24 heures avant et après)",
   "No official schedule": "Pas de calendrier officiel",
   "Scheduled events, not forecasts. Hover a box for what the event is and why it matters; the link opens its official schedule. A box turns red inside its storm window.": "Des événements programmés, pas des prévisions. Survolez un encadré pour voir de quoi il s'agit et pourquoi il compte ; le lien ouvre son calendrier officiel. Un encadré devient rouge dans sa fenêtre de tempête.",
-  "The next three weeks, placed by date, in your time zone.": "Les trois prochaines semaines, placées par date, dans votre fuseau horaire."
+  "The next three weeks, placed by date, in your time zone.": "Les trois prochaines semaines, placées par date, dans votre fuseau horaire.",
+  "Scheduled events, not forecasts. Each link opens the event's official schedule. A box turns red inside its storm window.": "Des événements programmés, pas des prévisions. Chaque lien ouvre le calendrier officiel de l'événement. Un encadré devient rouge dans sa fenêtre de tempête."
 }
