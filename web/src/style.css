@@ -850,6 +850,7 @@ button .ic, a .ic { vertical-align: -0.2em; }
 
 /* 🔻 Funnel editor */
 .funrow { display: flex; flex-wrap: wrap; gap: 12px; margin: 8px 0 12px; }
+.sndp .funrow { align-items: center; }
 .fungrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 24px; margin: 14px 0; }
 .funfield { display: flex; flex-direction: column; gap: 6px; }
 .funfield input[type=text] { min-height: 38px; border-radius: 10px; border: 1px solid var(--ang-border); background: var(--ang-field); color: var(--ang-text); padding: 6px 10px; font: inherit; }
