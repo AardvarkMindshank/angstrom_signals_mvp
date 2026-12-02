@@ -339,9 +339,25 @@ def make_general(db, url: str, edition: str, eid: str, now: datetime) -> bool:
     """One edition of the Morning Outlook, shared by everyone."""
     import briefing_audio
 
+    import freshness
+
     folder = briefing.GENERAL
     day = datetime.fromisoformat(eid[:10])
     facts = briefing.general_facts(db, now)
+    # 🚦 the freshness gate: stale sentiment or Tides are refreshed and checked once more; late US closes are waited
+    # for up to an hour after the edition's time (the next 15-minute run tries again); what still fails is published
+    # anyway, with a note to the owner of what happened (Angus, 2 Dec 2026)
+    notes = freshness.problems(db, facts, now)
+    if notes:
+        print("Freshness gate: " + "; ".join(notes))
+        due_at, _ = briefing.edition_slot(edition, now)
+        if freshness.missing_closes(facts, now) and now < due_at + timedelta(minutes=freshness.CLOSES_WAIT_MINUTES):
+            print("Waiting for the US closes; the next run tries again.")
+            return False
+        if freshness.stale_inputs(db, now):
+            freshness.gather(db, now, sentiment_hours=0)
+            facts = briefing.general_facts(db, now)
+        notes = freshness.problems(db, facts, now)
     script, writer = briefing.write_general(db, facts, edition, day)
     weather = briefing.weather(facts)
     with tempfile.TemporaryDirectory() as tmp:
@@ -354,7 +370,10 @@ def make_general(db, url: str, edition: str, eid: str, now: datetime) -> bool:
     meta = _meta(db, folder)
     meta[eid] = {"bytes": len(data), "seconds": round(seconds), "summary": " ".join(script.split()[:40]) + " …",
                  "writer": writer, "edition": edition, "weather": weather,
-                 "made_at": datetime.now(timezone.utc).isoformat()}
+                 "made_at": datetime.now(timezone.utc).isoformat(),
+                 # the scores it told, so the daily video can check it tells the same (freshness gate)
+                 "scores": {str(m.get("name")): m.get("score_0_to_100") for m in facts.get("markets") or []},
+                 "stale": notes}
     episodes = _episodes(db, url, folder)
     old = [e["day"] for e in episodes[briefing.KEEP_GENERAL:]]
     if old:
@@ -372,6 +391,12 @@ def make_general(db, url: str, edition: str, eid: str, now: datetime) -> bool:
               "twice a day. A summary of the app's readings, not advice.", item="Morning Outlook").encode(),
         "application/rss+xml")
     print(f"Morning Outlook made: {edition}, {round(seconds)} s, script by {writer}, weather {weather}")
+    if notes:
+        name = briefing.EDITIONS[edition]["name"]
+        freshness.tell(f"Morning Outlook ({name}) published with stale data",
+                       [f"The {name} was published at its time, but the freshness check still found this after "
+                        "refreshing once:", *[f"• {n}" for n in notes],
+                        "Nothing to do unless it looks wrong: the next edition starts afresh."], tone="down")
     return True
 
 
@@ -508,21 +533,11 @@ def main() -> int:
                 fh.write(f"due={len(rows) + len(editions)}\n")
         return 0
     if editions or rows:
-        try:
-            import tides
+        # 🚦 step 1 of the pipeline (freshness.py): the Tides after the last close, and for an Outlook edition the
+        # Market sentiment rewritten unless under an hour old (the daily video, made next, reuses it)
+        import freshness
 
-            tides.refresh_since_close(db, now)
-        except Exception as exc:
-            print(f"Tides refresh skipped: {type(exc).__name__}")
-    if editions:
-        # the Outlook tells this morning's news: the Market sentiment rewritten first unless under an hour old
-        # (the daily video, made next, then reuses it, so both say the same)
-        try:
-            import shared_refresh
-
-            shared_refresh.refresh_market_moods(db, max_age_hours=1)
-        except Exception as exc:
-            print(f"Market sentiment refresh skipped: {type(exc).__name__}")
+        freshness.gather(db, now, sentiment_hours=1.0 if editions else 1e9)
     for edition, eid in editions:
         try:
             make_general(db, url, edition, eid, now)

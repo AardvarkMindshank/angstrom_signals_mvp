@@ -336,73 +336,10 @@ def _watchlist(user_pref: dict) -> tuple[dict, dict, int]:
     return crypto, stock, min(730, max(90, days))
 
 
-def run_background_checks() -> None:
-    print("Starting background alert check...")
-    url, key = load_credentials()
-    supabase = create_client(url, key)
-    import usage_meter
-
-    usage_meter.install(supabase)          # one line at the end: requests and data per table (no member data)
-    try:
-        import tides_store
-
-        tides_store.configure(supabase)
-        import market_gauges
-        market_gauges.configure(supabase)
-    except Exception:
-        pass
-
-    try:
-        send_beta_decision_emails(supabase)
-    except Exception as exc:
-        print(f"Beta decision emails failed: {exc}")
-
-    try:
-        send_nda_copies(supabase)
-    except Exception as exc:
-        print(f"NDA copies failed: {exc}")
-
-    for step in (send_welcome_links, send_barred_notes, send_admin_notices, send_invite_emails):
-        try:
-            step(supabase)
-        except Exception as exc:
-            print(f"{step.__name__} failed: {str(exc)[:160]}")
-
-    prefs_res = (
-        supabase.table("user_preferences")
-        .select("user_id, crypto_watchlist, stock_watchlist, settings")
-        .execute()
-    )
-    all_user_prefs = prefs_res.data or []
-
-    catalog = {}
-    max_days = signals_v2.SCORING_BARS
-    for user_pref in all_user_prefs:
-        crypto_list, stock_list, days_history = _watchlist(user_pref)
-        max_days = max(max_days, days_history)
-        for coin_id, name in crypto_list.items():
-            catalog[("Crypto", str(coin_id))] = str(name)
-        for ticker, name in stock_list.items():
-            catalog[("Stock", str(ticker).upper())] = str(name)
-
-    price_catalog = dict(catalog)
-    try:
-        import funnel_view
-
-        price_catalog.update({k: v for k, v in funnel_view.watched_by_funnels(supabase).items() if k not in catalog})
-    except Exception as exc:          # funnel tables not installed, or unreadable: watchlists only, as before
-        print(f"Funnel assets skipped for prices: {str(exc)[:160]}")
-    frames = refresh_price_catalog(supabase, price_catalog, max_days)
-    try:      # 🌐 the AI text is also written in each language an account has chosen (sentiment.set_languages)
-        import i18n
-        import sentiment as _sentiment
-
-        _sentiment.set_languages({i18n.account_language(p.get("settings") if isinstance(p.get("settings"), dict) else {})
-                                  for p in all_user_prefs})
-        print(f"Sentiment languages besides English: {', '.join(_sentiment.languages()) or 'none'}")
-    except Exception as exc:
-        print(f"Sentiment languages not read: {exc}")
-    refresh_due_sentiment(supabase, catalog)
+def refresh_extras(supabase, catalog, price_catalog) -> None:
+    """The slower collections (backend audit, 2 Dec 2026): the Tides, earnings and logos, watchlist names, options,
+    capital flows, liquidation levels, the market overview and evidence. Each runs only when due and never fails the
+    pass; they run after the alerts and digests, so a slow one never delays an alert."""
     try:
         # Tides: the daily macro record (12 currents, Tide, Sea state), every 6 hours. Never holds up the alert pass.
         import tides
@@ -476,6 +413,74 @@ def run_background_checks() -> None:
         # Evidence is a nice-to-have. It must never hold up the alert pass.
         print(f"Evidence pass skipped: {str(exc)[:160]}")
 
+
+def run_background_checks() -> None:
+    print("Starting background alert check...")
+    url, key = load_credentials()
+    supabase = create_client(url, key)
+    import usage_meter
+
+    usage_meter.install(supabase)          # one line at the end: requests and data per table (no member data)
+    try:
+        import tides_store
+
+        tides_store.configure(supabase)
+        import market_gauges
+        market_gauges.configure(supabase)
+    except Exception:
+        pass
+
+    try:
+        send_beta_decision_emails(supabase)
+    except Exception as exc:
+        print(f"Beta decision emails failed: {exc}")
+
+    try:
+        send_nda_copies(supabase)
+    except Exception as exc:
+        print(f"NDA copies failed: {exc}")
+
+    for step in (send_welcome_links, send_barred_notes, send_admin_notices, send_invite_emails):
+        try:
+            step(supabase)
+        except Exception as exc:
+            print(f"{step.__name__} failed: {str(exc)[:160]}")
+
+    prefs_res = (
+        supabase.table("user_preferences")
+        .select("user_id, crypto_watchlist, stock_watchlist, settings")
+        .execute()
+    )
+    all_user_prefs = prefs_res.data or []
+
+    catalog = {}
+    max_days = signals_v2.SCORING_BARS
+    for user_pref in all_user_prefs:
+        crypto_list, stock_list, days_history = _watchlist(user_pref)
+        max_days = max(max_days, days_history)
+        for coin_id, name in crypto_list.items():
+            catalog[("Crypto", str(coin_id))] = str(name)
+        for ticker, name in stock_list.items():
+            catalog[("Stock", str(ticker).upper())] = str(name)
+
+    price_catalog = dict(catalog)
+    try:
+        import funnel_view
+
+        price_catalog.update({k: v for k, v in funnel_view.watched_by_funnels(supabase).items() if k not in catalog})
+    except Exception as exc:          # funnel tables not installed, or unreadable: watchlists only, as before
+        print(f"Funnel assets skipped for prices: {str(exc)[:160]}")
+    frames = refresh_price_catalog(supabase, price_catalog, max_days)
+    try:      # 🌐 the AI text is also written in each language an account has chosen (sentiment.set_languages)
+        import i18n
+        import sentiment as _sentiment
+
+        _sentiment.set_languages({i18n.account_language(p.get("settings") if isinstance(p.get("settings"), dict) else {})
+                                  for p in all_user_prefs})
+        print(f"Sentiment languages besides English: {', '.join(_sentiment.languages()) or 'none'}")
+    except Exception as exc:
+        print(f"Sentiment languages not read: {exc}")
+    refresh_due_sentiment(supabase, catalog)
     logos, asset_sentiment = load_asset_details(supabase, catalog)
     market_scores = load_market_scores(supabase)
     try:      # each market's latest change of held colour (market sentiment alerts by borders, 2 Dec 2026)
@@ -487,6 +492,7 @@ def run_background_checks() -> None:
 
     if not all_user_prefs:
         print("No user preferences found.")
+        refresh_extras(supabase, catalog, price_catalog)
         print("Background alert check finished.")
         return
 
@@ -684,6 +690,7 @@ def run_background_checks() -> None:
     except Exception as exc:
         print(f"Breaking news skipped: {str(exc)[:200]}")
 
+    refresh_extras(supabase, catalog, price_catalog)
     print("Background alert check finished.")
 
 

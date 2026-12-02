@@ -1,0 +1,37 @@
+# The backend: what runs when
+
+Keep this up to date with every change to a scheduled job (backend audit, 2 Dec 2026). Times in Bangkok (UTC+7).
+
+## The twice-daily pipeline (Morning Outlook and daily video)
+
+| Step | Where | What |
+| --- | --- | --- |
+| 1 Gather, once | `freshness.gather` in `run_briefings.py` | Tides after the last US close; Market sentiment rewritten unless under 1 hour old |
+| 2 Write | `run_briefings.make_general` | The Outlook from one set of facts; its sentiment scores saved with the episode |
+| 3 Gate | `freshness.problems` | Sentiment under 2 h, Tides after the close, index funds' closes for the last session. Stale inputs: refresh and check again. Late closes: wait up to 60 min (the next 15-minute run). Still failing: published anyway, with an email to the owner |
+| 4 Video | `briefing.yml` starts `daily-video.yml` right after the Asia & Europe edition | Reuses the Outlook's sentiment (under 2 h), checks the same gate and that its moods match the Outlook's |
+| 5 Check | `daily_video.ready_to_post` | Email + app notice to the owner: watch it, Hold if wrong (Admin → Bulletins → Today's video) |
+| 6 Post | `social_post.due` (asked by the 5-minute worker) | 08:00 Bangkok, unless held (`app_settings` "video_hold") |
+
+Editions: Asia & Europe at 04:30, Americas at 17:30 (`briefing.EDITIONS`). The Americas edition has no video.
+
+## The 5-minute worker (`alerts.yml` → `run_alerts.py`, started by Supabase)
+
+In order: prices → Market and asset sentiment (12-hour clock, a few a pass) → alerts, digests, Prism scans, column
+answers, Trade log sync and reviews, Journal reviews, breaking news (hourly) → the slower collections
+(`refresh_extras`: Tides every 6 h, earnings and logos, watchlist names, options, capital flows, liquidation levels,
+market overview, evidence). The slow collections come last so they never delay an alert.
+
+It also starts, when due: briefings (spoken Passage Plans and the Outlook editions), the daily video (backup to step 4),
+breaking-news specials, the social posts, the funnel (hourly), crypto universe (08:17), price health (09:20 and
+13:20), equity universe (05:41 Tue–Sat).
+
+## Other schedules
+
+| When | Workflow | What |
+| --- | --- | --- |
+| Every 15 min | `briefing.yml` | Spoken Passage Plans and Outlook editions that are due |
+| :07 and :37 | `set-studies.yml` | Set history studies |
+| Hourly :09 | `funnel.yml` | Funnel stages |
+
+Always on: the data service on Render (the app's screens) and Supabase (database and files).

@@ -1017,6 +1017,7 @@ def build(supabase, library: Path, music_dir: Path, out_dir: Path, models: Path,
     refresh_tide(supabase, now)
     refresh_moods(supabase)
     facts = briefing.general_facts(supabase, now)
+    notes = gate_notes(supabase, facts, edition, now)
     reports = app_moods(supabase)
     views = {key: mood_view(report) for key, report in reports.items()}
     weekend = day.weekday() >= 5
@@ -1090,7 +1091,54 @@ def build(supabase, library: Path, music_dir: Path, out_dir: Path, models: Path,
     print(f"Daily video made: {segs[-1]['end']:.0f} s, presented by {crew['title']}, script by {writer}, "
           f"weather {spec['weather']}")
     return {"files": made, "day": day.date().isoformat(), "seconds": round(segs[-1]["end"], 1),
-            "presenter": (spec.get("guest") or {}).get("title") or crew["title"], "weather": spec["weather"]}
+            "presenter": (spec.get("guest") or {}).get("title") or crew["title"], "weather": spec["weather"],
+            "notes": notes}
+
+
+def gate_notes(db, facts: dict, edition: str, now: datetime) -> list[str]:
+    """🚦 The freshness gate for the video (freshness.py): what isn't this morning's, and any market mood that differs
+    from what this edition's Morning Outlook told (they should match: the video reuses the Outlook's sentiment)."""
+    import freshness
+    import run_briefings
+
+    notes = freshness.problems(db, facts, now)
+    try:
+        _at, eid = briefing.edition_slot(edition, now)
+        told = (run_briefings._meta(db, briefing.GENERAL).get(eid) or {}).get("scores") or {}
+        for m in facts.get("markets") or []:
+            was, now_ = told.get(str(m.get("name"))), m.get("score_0_to_100")
+            if was is not None and now_ is not None and abs(float(was) - float(now_)) >= 3:
+                notes.append(f"{m.get('name')} mood differs from the Outlook's ({now_:.0f} against {was:.0f} of 100)")
+    except Exception as exc:
+        notes.append(f"Couldn't compare with the Outlook ({type(exc).__name__})")
+    if notes:
+        print("Freshness gate (video): " + "; ".join(notes))
+    return notes
+
+
+def ready_to_post(db, made: dict) -> None:
+    """📧 The morning check (backend audit, 2 Dec 2026): tell the owner the video is ready and posts at the posting
+    hour unless held (Admin → Bulletins → Today's video), with anything the freshness gate found."""
+    import freshness
+    import social_post
+
+    day, notes = made["day"], made.get("notes") or []
+    lines = [f"Today's video ({made.get('presenter')}, {made.get('weather')} weather, {made.get('seconds'):.0f} s) "
+             f"is in the app and posts to the social channels at {social_post.POST_AT_HOUR:02d}:00 Bangkok time.",
+             "Watch it, and press Hold if anything looks wrong."]
+    if notes:
+        lines += ["The freshness check found this after refreshing:", *[f"• {n}" for n in notes]]
+    freshness.tell(("Check today's video: " if notes else "Today's video is ready: ") + day, lines,
+                   button=("Watch it, or hold the post", "https://app.marketnavi.ai/#admin/bulletins"),
+                   tone="down" if notes else "info")
+    try:
+        ids = [r["user_id"] for r in (db.table("profiles").select("user_id").eq("role", "admin").execute().data or [])]
+        for uid in ids:
+            db.table("user_notifications").insert({"user_id": uid, "alert_type": "bulletin", "asset_name": "",
+                                                   "message": f"Today's video is ready and posts at "
+                                                              f"{social_post.POST_AT_HOUR:02d}:00. Watch it, or hold the post."}).execute()
+    except Exception as exc:
+        print(f"Admin notice not written: {type(exc).__name__}")
 
 
 # ---------------------------------------------------------------------------------------------- in the app
@@ -1196,6 +1244,7 @@ def main() -> int:
                  presenter=get("--presenter") or None)
     if "--publish" in a:
         publish(db, made, out)
+        ready_to_post(db, made)
     return 0
 
 

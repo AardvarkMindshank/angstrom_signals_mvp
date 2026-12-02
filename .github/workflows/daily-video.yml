@@ -39,6 +39,9 @@ jobs:
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       LAB_KEY: ${{ secrets.AVATAR_LAB_KEY }}
+      RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+      RESEND_FROM: ${{ secrets.RESEND_FROM }}
+      BULLETIN_TO: angus@marketnavi.ai   # "ready to post" and the freshness gate's note (daily_video.ready_to_post)
       # The same data keys as the app's background job, so the sentiment refresh before the video scores every reading
       # (24 Nov 2026: without them it scored only the readings it could fetch).
       FRED_API_KEY: ${{ secrets.FRED_API_KEY }}

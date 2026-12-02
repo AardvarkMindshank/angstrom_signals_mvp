@@ -781,6 +781,44 @@ const VIDEO_WORDS = { making: "The video is being made (about 15 minutes).", rea
 function specialUrl(id, kind) {
   return supabase.storage.from("briefings").getPublicUrl(`video/special-${id}_${kind}`).data.publicUrl;
 }
+// 🎬 Today's daily video (backend audit, 2 Dec 2026): it posts to the social channels at 08:00 Bangkok unless held
+// here; the owner gets an email when it's ready (daily_video.ready_to_post). Hold writes app_settings "video_hold".
+function TodayVideo() {
+  const day = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Bangkok" }).format(new Date());
+  const url = (f) => supabase.storage.from("briefings").getPublicUrl(`video/${f}`).data.publicUrl;
+  const [meta, setMeta] = useState(undefined);
+  const [posted, setPosted] = useState(false);
+  const [held, setHeld] = useState(false);
+  const [note, setNote] = useState("");
+  useEffect(() => {
+    fetch(`${url("videos.json")}?x=${Date.now()}`).then((r) => (r.ok ? r.json() : {})).then((m) => setMeta(m[day] || null)).catch(() => setMeta(null));
+    fetch(`${url(`${day}.posted`)}?x=${Date.now()}`, { method: "HEAD" }).then((r) => setPosted(r.ok)).catch(() => {});
+    supabase.from("app_settings").select("value").eq("key", "video_hold").limit(1)
+      .then(({ data }) => setHeld(!!(data && data[0] && data[0].value && data[0].value[day]))).catch(() => {});
+  }, [day]);
+  const hold = async (on) => {
+    const { error } = await supabase.rpc("app_setting_set", { p_key: "video_hold", p_patch: { [day]: on } });
+    if (error) { setNote("That couldn't be saved. Only an admin can hold the post."); return; }
+    setHeld(on); setNote(on ? "Held: it won't be posted. Release it to post within 5 minutes." : "Released: it posts within 5 minutes (from 08:00).");
+  };
+  return (
+    <section className="admsec">
+      <h3>Today's video</h3>
+      {meta === undefined ? <p className="m">Loading…</p> : !meta ? <p className="m">Today's video isn't made yet (it follows the Asia & Europe Outlook, about 05:15 Bangkok).</p> : (
+        <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "flex-start" }}>
+          <video controls playsInline preload="none" poster={`${url(`${day}_port.jpg`)}?v=${meta.made_at || ""}`} src={`${url(`${day}_port.mp4`)}?v=${meta.made_at || ""}`}
+            style={{ width: 240, maxWidth: "100%", borderRadius: 12, background: "#000" }} />
+          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            <p className="m">{meta.presenter}, {meta.weather} weather, {Math.round(meta.seconds || 0)} s. <b>{posted ? "Posted." : held ? "Held: not posted." : "Posts at 08:00 Bangkok."}</b></p>
+            {!posted && <button type="button" className={held ? "primary" : "ghost bordered"} onClick={() => hold(!held)}>{held ? "Release the post" : "Hold the post"}</button>}
+            {note && <p className="m" role="status">{note}</p>}
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
+
 function Bulletins({ when }) {
   const [rows, setRows] = useState(null);
   const [edit, setEdit] = useState({});
@@ -810,6 +848,7 @@ function Bulletins({ when }) {
     onChange={(ev) => setEdit({ ...edit, [r.id]: { ...(edit[r.id] || {}), [k]: ev.target.value } })} style={{ width: "100%" }} />;
   return (
     <>
+      <TodayVideo />
       <p className="m">The worker checks the news every hour. A draft appears here only for a massive, widely reported, new story (at most one a day and six a month), and its special video is made straight away. You get an email when it is ready to check.</p>
       {!rows.length && <p className="m">No bulletins yet.</p>}
       {rows.map((r) => (

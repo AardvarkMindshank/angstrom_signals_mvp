@@ -22,6 +22,7 @@ concurrency:
   cancel-in-progress: false
 permissions:
   contents: write            # a sample goes to the reports branch
+  actions: write             # starts the daily video straight after the Asia & Europe Outlook
 jobs:
   briefings:
     runs-on: ubuntu-24.04
@@ -31,6 +32,7 @@ jobs:
       SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
       RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
       RESEND_FROM: ${{ secrets.RESEND_FROM }}
+      BULLETIN_TO: angus@marketnavi.ai   # the freshness gate's note (freshness.tell)
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
@@ -77,6 +79,20 @@ jobs:
       - name: Make the briefings
         if: steps.check.outputs.due != '0' && steps.check.outputs.due != 'sample'
         run: python run_briefings.py
+      - name: Start the daily video (the pipeline's next step)
+        # 🚦 Backend audit (2 Dec 2026): the video follows the Asia & Europe Outlook directly, reusing its fresh data;
+        # the 5-minute worker's own check stays as a backup and skips it once started (90-minute guard).
+        if: steps.check.outputs.due != '0' && steps.check.outputs.due != 'sample'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          due=$(python daily_video.py --check 2>/dev/null | tail -1 || echo 0)
+          if [ "${due:-0}" != "0" ]; then
+            since=$(date -u -d "90 minutes ago" +%Y-%m-%dT%H:%M:%SZ)
+            recent=$(gh run list -R "$GITHUB_REPOSITORY" --workflow daily-video.yml -L 5 --json createdAt \
+                     -q "[.[] | select(.createdAt > \"$since\")] | length" || echo 1)
+            if [ "${recent:-1}" = "0" ]; then gh workflow run daily-video.yml -R "$GITHUB_REPOSITORY" --ref main -f publish=true || true; fi
+          fi
       - name: Make a sample
         if: steps.check.outputs.due == 'sample'
         env:

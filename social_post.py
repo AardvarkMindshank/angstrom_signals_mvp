@@ -279,7 +279,26 @@ def due(now: datetime | None = None) -> str:
         return ""
     if day not in meta or _get(f"video/{day}.posted").status_code == 200:
         return ""
+    if held(day):
+        return ""
     return day
+
+
+def held(day: str) -> bool:
+    """True when the owner pressed Hold on this day's video (Admin → Bulletins → Today's video; app_settings row
+    "video_hold": {"<day>": true}). Backend audit, 2 Dec 2026: he gets an email to check it before the post."""
+    url, key = os.getenv("SUPABASE_URL", "").rstrip("/"), os.getenv("SUPABASE_SERVICE_ROLE_KEY", "")
+    if not (url and key):
+        return False
+    try:
+        import requests
+
+        r = requests.get(f"{url}/rest/v1/app_settings", params={"select": "value", "key": "eq.video_hold"},
+                         headers={"apikey": key, "Authorization": f"Bearer {key}"}, timeout=15)
+        rows = r.json() if r.ok else []
+        return bool(((rows[0] or {}).get("value") or {}).get(day)) if rows else False
+    except Exception:
+        return False
 
 
 def claim(day: str) -> bool:
