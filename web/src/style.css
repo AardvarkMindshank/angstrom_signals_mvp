@@ -1957,3 +1957,6 @@ table.t.adm td:has(> .admacts) { vertical-align: middle; text-align: left; }
 .rvcarryrow p { margin: 0; flex: 1 1 240px; }
 .rvcarryrow button { display: inline-flex; align-items: center; gap: 6px; }
 .rvcarry .linkish { font-size: 13px; }
+
+/* Asset tables: "Sentiment" centred over both of its parts, the 7-day line and the pill (2 Dec 2026) */
+table.t.sig th.sentth { text-align: center; }

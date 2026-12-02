@@ -208,7 +208,7 @@ export default function Signals({ market: wanted, account }) {
                   {flags.extra && <Th by="change_7d" cls="r">7d %</Th>}
                   {flags.period && <Th by="change_30d" cls="r">30d %</Th>}
                   {flags.extra && <><Th by="market_cap" cls="r">{T("Market Cap")}</Th><Th by="atr_pct" cls="r" title={T("Average daily range as a share of the price")}>ATR %</Th><Th by="volume_ratio" cls="r" title={T("Volume against its usual level")}>{T("Vol")}</Th></>}
-                  <Th by="mood" cls="r">{T("Sentiment")}</Th>
+                  <Th by="mood" cls="sentth">{T("Sentiment")}</Th>
                   <Th by="community">{T("Community")}</Th>
                   {showComments && <Th by="comments" cls="c">{T("Comments")}</Th>}
                   <Th by="change_30d" cls="r">{T("30-day trend")}</Th>
