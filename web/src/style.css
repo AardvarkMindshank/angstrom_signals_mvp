@@ -527,6 +527,10 @@ select:focus { outline: 2px solid var(--gold); }
   .snav { position: static; flex-direction: row; overflow-x: auto; scrollbar-width: none; gap: 4px; margin: 0 -16px; padding: 0 16px; flex-wrap: wrap; }
   .snav h1 { width: 100%; margin: 0 0 8px; }
   .snav a { white-space: nowrap; padding: 7px 12px; border-radius: 999px; font-size: 13.5px; } .snav a svg, .snav a .itile { display: none; }
+  /* the chosen page as a solid pill, the rest dimmed: as the Canvas pills (Angus, 3 Dec 2026: Help's choice was unclear) */
+  .snav a { color: var(--ang-muted); font-weight: 600; }
+  .snav a:hover { background: transparent; color: var(--ang-text); }
+  .snav a.on, .snav a.on:hover { background: var(--ang-text); color: var(--ang-page); }
   .srow2 { flex-wrap: wrap; } .sctl { justify-content: flex-start; flex-shrink: 1; max-width: 100%; } .stext { flex: 1 1 220px; }
 }
 .srow2.wide { padding-bottom: 10px; }
