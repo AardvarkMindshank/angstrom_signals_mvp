@@ -37,6 +37,8 @@ SKY_DARKER = {"rough": 0.18, "stormy": 0.32}
 FLASH_GAP = 2.7                     # seconds between the two strikes
 THUNDER_AFTER = 1.0                 # the clap a second after the flash (Angus: "a second or so afterwards")
 THUNDER_VOLUME, ECHO_VOLUME = 0.85, 0.22
+MAX_WIDTH = 720                     # the video's presenter box is at most 720 px wide: no need to work bigger
+BUDGET_SECONDS = 15 * 60            # past this, the remaining clips stay as they are (the run has a time limit)
 
 
 # A rough or stormy morning whose story is good news is told as a bright spell in heavy weather (daily_video's
@@ -185,12 +187,13 @@ def apply(src: Path, dst: Path, level: str, kind: str, mask_png: Path, flashes=(
     """The clip with the day's weather; its sound copied as it is."""
     import numpy as np
 
-    W, H, fps, has_audio = _probe(src)
+    W0, H0, fps, has_audio = _probe(src)
+    W, H = (W0, H0) if W0 <= MAX_WIDTH else (MAX_WIDTH, round(H0 * MAX_WIDTH / W0 / 2) * 2)
     sky, pm = masks(mask_png, (W, H))
     frame = frames((W, H), level, kind, sky, pm, fps, flashes)
     dst.parent.mkdir(parents=True, exist_ok=True)
     tmp = dst.with_name(dst.stem + ".tmp.mp4")
-    reader = subprocess.Popen(["ffmpeg", "-v", "error", "-i", str(src), "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+    reader = subprocess.Popen(["ffmpeg", "-v", "error", "-i", str(src), "-vf", f"scale={W}:{H}", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
                               stdout=subprocess.PIPE)
     writer = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
                                "-r", f"{fps:g}", "-i", "-", "-i", str(src), "-map", "0:v",
@@ -220,7 +223,10 @@ def dress(segs: list[dict], library: Path, level: str | None, work: Path) -> lis
     (seconds into the video), the first loud and the second its quiet echo; empty unless stormy."""
     if not wants(level):
         return []
-    thunder, done = [], {}
+    import time
+
+    thunder, done, t0 = [], {}, time.time()
+    print(f"Stage: {level} weather on the presenter clips…", flush=True)
     for s in segs:
         if s.get("who") != "cap" or not s.get("clip"):
             continue
@@ -230,13 +236,18 @@ def dress(segs: list[dict], library: Path, level: str | None, work: Path) -> lis
         stem, scene = found
         strikes = LEVELS[level][6] and s.get("kind") == "weather"
         key = (s["clip"], strikes)
+        if key not in done and time.time() - t0 > BUDGET_SECONDS:
+            print(f"Weather effect: out of time, {Path(s['clip']).name} left as it is")
+            done[key] = (None, [])
         if key not in done:
             src = library / s["clip"]
             flashes = flashes_for(s["end"] - s["start"]) if strikes else []
             out = work / "wx" / (("strike_" if strikes else "") + Path(s["clip"]).name)
             try:
+                t1 = time.time()
                 apply(src, out, level, scene["kind"], MASKS / f"{stem}.png", flashes)
                 done[key] = (out, flashes)
+                print(f"Weather effect on {Path(s['clip']).name}: {time.time() - t1:.0f} s", flush=True)
             except Exception as exc:
                 print(f"Weather effect skipped on {Path(s['clip']).name}: {str(exc)[:120]}")
                 done[key] = (None, [])
