@@ -3866,5 +3866,8 @@
   "No reading that day": "그날 판독 없음",
   "Check-in: {day}": "체크인: {day}",
   "How this day went. Complete it in the evening or the following day to capture your sentiment.": "이날은 어땠나요. 저녁이나 다음 날 작성해 그날의 기분을 남기세요.",
-  "New review ready": "새 리뷰 준비됨"
+  "New review ready": "새 리뷰 준비됨",
+  "Something went wrong showing this page.": "이 페이지를 표시하는 중에 문제가 발생했습니다.",
+  "Going back or reloading usually fixes it.": "뒤로 가거나 새로고침하면 대개 해결됩니다.",
+  "Reload": "새로고침"
 }

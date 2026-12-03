@@ -3866,5 +3866,8 @@
   "No reading that day": "Sem leitura naquele dia",
   "Check-in: {day}": "Check-in: {day}",
   "How this day went. Complete it in the evening or the following day to capture your sentiment.": "Como foi este dia. Preencha à noite ou no dia seguinte para registrar como você se sentiu.",
-  "New review ready": "Nova revisão pronta"
+  "New review ready": "Nova revisão pronta",
+  "Something went wrong showing this page.": "Algo deu errado ao mostrar esta página.",
+  "Going back or reloading usually fixes it.": "Voltar ou recarregar geralmente resolve.",
+  "Reload": "Recarregar"
 }

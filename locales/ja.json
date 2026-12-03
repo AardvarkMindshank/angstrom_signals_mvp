@@ -3866,5 +3866,8 @@
   "No reading that day": "その日の判定なし",
   "Check-in: {day}": "チェックイン：{day}",
   "How this day went. Complete it in the evening or the following day to capture your sentiment.": "この日の振り返り。夜か翌日に記入して、そのときの気持ちを残しましょう。",
-  "New review ready": "新しいレビューができました"
+  "New review ready": "新しいレビューができました",
+  "Something went wrong showing this page.": "このページの表示中に問題が発生しました。",
+  "Going back or reloading usually fixes it.": "戻るか再読み込みすると、たいてい直ります。",
+  "Reload": "再読み込み"
 }

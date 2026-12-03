@@ -3866,5 +3866,8 @@
   "No reading that day": "当天无判读",
   "Check-in: {day}": "签到：{day}",
   "How this day went. Complete it in the evening or the following day to capture your sentiment.": "这一天过得如何。在当晚或第二天填写，记录下你的感受。",
-  "New review ready": "新的回顾已就绪"
+  "New review ready": "新的回顾已就绪",
+  "Something went wrong showing this page.": "显示此页面时出了点问题。",
+  "Going back or reloading usually fixes it.": "返回或重新加载通常可以解决。",
+  "Reload": "重新加载"
 }

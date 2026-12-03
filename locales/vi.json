@@ -3866,5 +3866,8 @@
   "No reading that day": "Không có đánh giá hôm đó",
   "Check-in: {day}": "Check-in: {day}",
   "How this day went. Complete it in the evening or the following day to capture your sentiment.": "Ngày này diễn ra thế nào. Hãy điền vào buổi tối hoặc ngày hôm sau để ghi lại cảm nhận của bạn.",
-  "New review ready": "Có bản đánh giá mới"
+  "New review ready": "Có bản đánh giá mới",
+  "Something went wrong showing this page.": "Đã xảy ra lỗi khi hiển thị trang này.",
+  "Going back or reloading usually fixes it.": "Quay lại hoặc tải lại thường sẽ khắc phục được.",
+  "Reload": "Tải lại"
 }

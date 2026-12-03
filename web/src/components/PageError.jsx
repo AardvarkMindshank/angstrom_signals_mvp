@@ -1,0 +1,28 @@
+import React from "react";
+import Icon from "./Icon.jsx";
+import { T } from "../lib/i18n.js";
+
+// 🛟 A page that fails to draw shows this instead of taking the whole app down to a white page (3 Dec 2026: a Daily
+// log day with a trade but no MarketNavi reading did). The header and menu stay; going to another page clears it.
+export default class PageError extends React.Component {
+  constructor(props) { super(props); this.state = { failed: false }; }
+  static getDerivedStateFromError() { return { failed: true }; }
+  componentDidCatch(error, info) { console.error("Page error:", error, info && info.componentStack); }
+  componentDidUpdate(prev) { if (prev.place !== this.props.place && this.state.failed) this.setState({ failed: false }); }
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return (
+      <div className="page">
+        <div className="card" style={{ maxWidth: 560, margin: "40px auto", textAlign: "center" }}>
+          <p><Icon n="triangle-exclamation-point" size={28} /></p>
+          <h2 style={{ margin: "6px 0" }}>{T("Something went wrong showing this page.")}</h2>
+          <p className="sub">{T("Going back or reloading usually fixes it.")}</p>
+          <div style={{ display: "flex", gap: 8, justifyContent: "center", flexWrap: "wrap" }}>
+            <button type="button" className="ghost bordered" onClick={() => window.history.back()}><Icon n="arrow-left" size={16} /> {T("Back")}</button>
+            <button type="button" className="primary" onClick={() => window.location.reload()}><Icon n="refresh-cw" size={16} /> {T("Reload")}</button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+}

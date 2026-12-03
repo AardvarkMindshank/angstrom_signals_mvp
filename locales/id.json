@@ -3866,5 +3866,8 @@
   "No reading that day": "Tidak ada bacaan hari itu",
   "Check-in: {day}": "Check-in: {day}",
   "How this day went. Complete it in the evening or the following day to capture your sentiment.": "Bagaimana hari ini berjalan. Isi pada malam hari atau keesokan harinya untuk mencatat perasaan Anda.",
-  "New review ready": "Ulasan baru siap"
+  "New review ready": "Ulasan baru siap",
+  "Something went wrong showing this page.": "Terjadi kesalahan saat menampilkan halaman ini.",
+  "Going back or reloading usually fixes it.": "Kembali atau memuat ulang biasanya memperbaikinya.",
+  "Reload": "Muat ulang"
 }

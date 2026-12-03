@@ -1,5 +1,6 @@
 import React, { Suspense, lazy, useEffect, useState, useTransition } from "react";
 import Copyright from "./components/Copyright.jsx";
+import PageError from "./components/PageError.jsx";
 import { supabase, configured, arrival, arrived, me } from "./lib/supabase.js";
 import { T, loadWords, pickLanguage } from "./lib/i18n.js";
 import { applyTheme } from "./lib/theme.js";
@@ -170,6 +171,7 @@ export default function App() {
       </header>
       <main className="main">
         {signed && <Signed copy={signed} onClose={() => setSigned(null)} />}
+        <PageError place={route.join("/")}>
         <Suspense fallback={<div className="page"><div className="empty" style={{ height: 300 }}>{T("Loading…")}</div></div>}>
         {page === "snapshot" && account && <Snapshot account={account} />}
         {page === "signals" && account && <Signals key={watchMarket(route[1])} market={watchMarket(route[1])} account={account} />}
@@ -184,6 +186,7 @@ export default function App() {
         {page === "help" && account && <Help topic={route[1]} account={account} />}
         {page === "admin" && account && (account.admin ? <Admin section={route[1]} account={account} /> : <Snapshot account={account} />)}
         </Suspense>
+        </PageError>
       </main>
       <Copyright />
     </div>

@@ -3866,5 +3866,8 @@
   "No reading that day": "O gün okuma yok",
   "Check-in: {day}": "Check-in: {day}",
   "How this day went. Complete it in the evening or the following day to capture your sentiment.": "Bu gün nasıl geçti. Duygunu kaydetmek için akşam ya da ertesi gün doldur.",
-  "New review ready": "Yeni değerlendirme hazır"
+  "New review ready": "Yeni değerlendirme hazır",
+  "Something went wrong showing this page.": "Bu sayfa gösterilirken bir sorun oluştu.",
+  "Going back or reloading usually fixes it.": "Geri gitmek veya yeniden yüklemek genellikle sorunu çözer.",
+  "Reload": "Yeniden yükle"
 }

@@ -362,7 +362,7 @@ function TradeTile({ c, day, zone, where, plan, onPlan, read }) {
       <button type="button" className={"jtsub jtpurpose" + (plan ? "" : " add")} onClick={onPlan} title={plan ? T("Change the purpose and plan") : T("Add a purpose")}>
           {plan ? <><PurposeIcon kind={plan.kind} size={13} />{[PURPOSE()[plan.kind][1], plan.take_profit ? T("out at {price}", { price: fmtPrice(plan.take_profit) }) : "", plan.out_days ? T("or in {when}", { when: outLabel(plan.out_days) }) : ""].filter(Boolean).join(" · ")}</>
             : T("No purpose yet: tap to add")}</button>
-      {read && (() => { const [word, way] = readWord(read.r); return (
+      {read && read.r && (() => { const [word, way] = readWord(read.r); return (
         <span className={"jtread " + way} title={T("MarketNavi's daily reading and news sentiment that day")}>
           <Icon n={ARROW[way]} size={13} tone={false} /><span>{word}</span>
           {read.mood != null && <Pill v={read.mood} kind="sent" size="sm" title={T("News sentiment that day, -100 to +100")} />}

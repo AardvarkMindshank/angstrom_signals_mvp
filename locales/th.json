@@ -3866,5 +3866,8 @@
   "No reading that day": "ไม่มีค่าอ่านในวันนั้น",
   "Check-in: {day}": "เช็กอิน: {day}",
   "How this day went. Complete it in the evening or the following day to capture your sentiment.": "วันนี้เป็นอย่างไร กรอกตอนเย็นหรือวันถัดไปเพื่อบันทึกความรู้สึกของคุณ",
-  "New review ready": "รีวิวใหม่พร้อมแล้ว"
+  "New review ready": "รีวิวใหม่พร้อมแล้ว",
+  "Something went wrong showing this page.": "เกิดข้อผิดพลาดในการแสดงหน้านี้",
+  "Going back or reloading usually fixes it.": "การย้อนกลับหรือโหลดใหม่มักจะแก้ไขได้",
+  "Reload": "โหลดใหม่"
 }
