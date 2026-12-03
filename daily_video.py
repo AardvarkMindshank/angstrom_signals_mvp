@@ -339,7 +339,7 @@ def _template(facts: dict, sections: dict = SECTIONS, views: dict | None = None,
     hz = (" ".join(f"{'Next up' if i == 0 else 'Then'}: {e['what']}, {e['when_utc']} UTC." for i, e in enumerate(ev[:HORIZON_SHOWN]))
           if ev else "A quiet week on the calendar.")
     if story:
-        story_out = {"title": "The story of the day", "asset": "", "text": f"{story['title']}. {story.get('why', '')}"}
+        story_out = {"title": "The story of the day", "asset": "", "text": f"{story['title']}. {story.get('why') or ''}".strip()}
     else:
         movers = [a for a in (facts.get("key_markets") or []) + coins if a.get("change_1d") is not None]
         big = max(movers, key=lambda a: abs(a["change_1d"]), default=None)

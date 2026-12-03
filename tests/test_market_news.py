@@ -58,6 +58,31 @@ def test_story_of_the_day_and_a_quiet_day():
     assert sentiment.lead_story(spec, heads, moves, chat=lambda a: "not json") is None
 
 
+def test_story_of_the_day_why_never_talks_about_our_list():
+    """4 Dec 2026: the video showed "Headline 8 is the only story referencing…". A why that talks about the list is
+    dropped (in every language), and the outlet's name loses the site's tagline."""
+    spec = sentiment.MOOD_SPECS["stock"]
+    heads = [{"id": "x1", "title": "World stocks are mixed after a tech-led rebound on Wall Street",
+              "source": "ABC News - Breaking News, Latest News and Videos", "link": "https://a"}]
+    moves = [{"name": "Nasdaq 100", "change_1d": 1.8, "day": "2026-12-03"}]
+    seen = {}
+
+    def chat(ask):
+        seen["ask"] = ask
+        return json.dumps({"index": 1, "why": "Headline 8 is the only story referencing a tech-led rebound.",
+                           "explains_moves": True, "tr": {"de": "Schlagzeile 8 ist die einzige."}})
+
+    lead = sentiment.lead_story(spec, heads, moves, chat=chat)
+    assert lead["why"] == "" and not lead.get("tr") and lead["source"] == "ABC News"
+    assert "Never mention the list" in seen["ask"]
+    for bad in ("Headline 8 is the only one.", "Story #3 explains it.", "Of the headlines, this one fits.",
+                "The only story about chips (4)."):
+        assert sentiment.shown_why(bad) == ""
+    fine = "Chip makers rallied after strong earnings, lifting the Nasdaq."
+    assert sentiment.shown_why(fine) == fine
+    assert sentiment.outlet_name("Reuters") == "Reuters" and sentiment.outlet_name("CNBC | Markets") == "CNBC"
+
+
 def test_the_why_line_is_shown_in_the_visit_language():
     report = {"ok": True, "headlines": [], "lead": {"why": "English.", "tr": {"de": "Deutsch."}}}
     assert sentiment.localised(report, "de")["lead"]["why"] == "Deutsch."

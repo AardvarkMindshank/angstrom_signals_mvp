@@ -308,6 +308,9 @@ def lead_story(spec: dict, headlines: list[dict], moves: list[dict] | None = Non
            f"({moved}). Name the single story that best explains what is moving this market now. On a flat day, "
            "that is the most widely reported story weighing on or lifting the market (for example, money leaving "
            "funds while prices hold). "
+           "The why sentence is shown to members on its own, under the headline: say what happened and why it moves "
+           "this market, in plain words. Never mention the list, a headline's number, other headlines or your choice "
+           "(no \"headline 8\", no \"the only story\"). "
            'Reply with JSON only: {"index": n, "why": "one plain, complete sentence", "explains_moves": true or false'
            + tr + "}. Set explains_moves to false only when no headline is about what is driving this market; then "
            "say so in why, in a complete sentence. This is research context, not advice.\n" + lines)
@@ -323,17 +326,41 @@ def lead_story(spec: dict, headlines: list[dict], moves: list[dict] | None = Non
         start, end = text.find("{"), text.rfind("}")
         got = json.loads(text[start:end + 1])
         index = int(got.get("index") or 0)
-        why = " ".join(str(got.get("why") or "").split())
+        why = shown_why(got.get("why"))
     except Exception:
         return None
     lead = {"why": why, "moves": moves, "explains_moves": bool(got.get("explains_moves"))}
-    if isinstance(got.get("tr"), dict):
-        lead["tr"] = {str(k): str(v) for k, v in got["tr"].items() if v and str(k) in langs}
+    if isinstance(got.get("tr"), dict) and why:
+        # a translation goes only with an English sentence that passed: a leaked one is left out in every language
+        lead["tr"] = {str(k): str(v) for k, v in got["tr"].items() if v and str(k) in langs and not _LEAK.search(str(v))}
     if not lead["explains_moves"] or not 1 <= index <= len(headlines):
         return {**lead, "quiet": True}
     row = headlines[index - 1]
-    return {**lead, "id": row.get("id"), "title": row.get("title"), "source": row.get("source"),
+    return {**lead, "id": row.get("id"), "title": row.get("title"), "source": outlet_name(row.get("source")),
             "link": row.get("link")}
+
+
+# 🧹 The story of the day's "why" is shown to members as it is (4 Dec 2026: the video showed "Headline 8 is the only
+# story referencing…", the AI explaining its pick from our numbered list). A sentence that talks about the list, a
+# headline's number or the choice itself is dropped, and the card shows the headline and the moves without it.
+_LEAK = re.compile(r"\b(headlines?|stor(y|ies)|items?|entr(y|ies)|index|number)\s*(#|no\.?\s*)?\d+\b|\bthe (only|other) "
+                   r"(story|headline)|\b(listed|the list|above|below|of the headlines|these headlines)\b|\(\d+\)", re.I)
+
+
+def shown_why(text) -> str:
+    """The why sentence as members may see it, or "" when it talks about our list rather than the news."""
+    why = " ".join(str(text or "").split())
+    return "" if _LEAK.search(why) else why
+
+
+def outlet_name(source) -> str:
+    """An outlet's name without the site's tagline Google News sometimes carries ("ABC News - Breaking News, Latest
+    News and Videos" -> "ABC News")."""
+    name = " ".join(str(source or "").split())
+    for cut in (" - ", " | ", " – ", " — "):
+        if cut in name:
+            name = name.split(cut)[0].strip()
+    return name
 _MOOD_SKIP = news_filter.SKIP_WORDS
 
 
