@@ -51,7 +51,7 @@ def test_the_grade_is_the_same_all_over_the_picture():
     """3 Dec 2026: an outline of the presenter, fixed or per frame, flickered at the hair. The grade has no edges."""
     import numpy as np
 
-    sky, clear = np.zeros((40, 40), np.float32), np.zeros((40, 40), np.float32)
+    sky = clear = np.zeros((40, 40), np.float32)
     frame = w.frames((40, 40), "changeable", "out", sky, clear, 25.0)        # changeable: no rain to tell apart
     out = frame(np.full((40, 40, 3), 200, np.uint8), 0.0).astype(int)
     assert (out[:, 0] == out[:, 39]).all()                  # left and right alike, whoever stands where
