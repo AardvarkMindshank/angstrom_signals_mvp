@@ -533,6 +533,9 @@ function RipplesSet({ s, set }) {
         <Seg label={T("Your positions and watchlist beside the pond")} value={s.ripples_you === "live" ? "live" : "fixed"}
           options={[["fixed", T("Fixed")], ["live", T("Follow the news")]]} onChange={(v) => set({ ripples_you: v })} />
       </Row>
+      <Row title={T("Hide quiet assets")} help={T("Leave out the positions and watchlist items beside the pond that have no news in view.")}>
+        <Switch on={!!s.ripples_hide_quiet} onChange={(v) => set({ ripples_hide_quiet: v })} label={T("Hide quiet assets")} />
+      </Row>
       <Row title={T("Ripple strength")} help={T("How bold the rings are when a story lands or you tap one.")}>
         <Seg label={T("Ripple strength")} value={s.ripples_ring || "normal"} options={[["subtle", T("Subtle")], ["normal", T("Normal")], ["bold", T("Bold")]]}
           onChange={(v) => set({ ripples_ring: v })} />

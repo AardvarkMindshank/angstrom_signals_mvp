@@ -2295,3 +2295,10 @@ table.pick.foldt tbody tr:not(.detail):hover td.sticky { --pinbg: var(--ang-hove
 .rpscroll .rprow2:hover { background: rgba(255,255,255,.04); }
 .rpright { position: static; align-self: start; }
 @media (max-width: 760px) { .rpleft { min-height: 0; height: 360px; } }
+/* For you: folds open and shut; split by the same divider as the articles below */
+.rpfyhead { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 40px; padding: 0; border: 0; background: none; color: #e7bc54; cursor: pointer; text-align: left; }
+.rpfyhead svg { transition: transform .2s; transform: rotate(-90deg); } .rpfyhead.open svg { transform: none; }
+.rpfyhead .rpkicker { margin: 0; }
+.rpfy { grid-template-columns: var(--rpl, 38%) 14px minmax(0, 1fr); gap: 10px; }
+.rpfysp { position: relative; } .rpfysp::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: #17243a; }
+@media (max-width: 760px) { .rpfy { grid-template-columns: minmax(0, 1fr); } .rpfysp { display: none; } }

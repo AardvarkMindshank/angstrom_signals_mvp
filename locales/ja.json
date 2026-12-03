@@ -3941,5 +3941,7 @@
   "Your positions and watchlist beside the pond": "池の横のポジションとウォッチリスト",
   "How bold the rings are when a story lands or you tap one.": "ニュースが届いたときやタップしたときの輪の強さ。",
   "Fixed: the ones in the news go to the top when the page opens and then stay put. Follow the news: they reorder as you move through time.": "固定：ページを開いたときにニュースに出ているものが上に並び、その後は動きません。ニュースに合わせる：時間を移動するたびに並び替わります。",
-  "How far the glow spreads around busy stories. The Heat button on the page still turns it on and off.": "話題の多いニュースの周りに光がどこまで広がるか。ページのヒートボタンで引き続きオン・オフできます。"
+  "How far the glow spreads around busy stories. The Heat button on the page still turns it on and off.": "話題の多いニュースの周りに光がどこまで広がるか。ページのヒートボタンで引き続きオン・オフできます。",
+  "Hide quiet assets": "静かな銘柄を隠す",
+  "Leave out the positions and watchlist items beside the pond that have no news in view.": "池の横のポジションとウォッチリストのうち、表示中にニュースのないものを省きます。"
 }

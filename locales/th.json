@@ -3941,5 +3941,7 @@
   "Your positions and watchlist beside the pond": "สถานะและรายการเฝ้าดูของคุณข้างบ่อ",
   "How bold the rings are when a story lands or you tap one.": "ความเข้มของวงเมื่อมีข่าวเข้ามาหรือเมื่อคุณแตะข่าว",
   "Fixed: the ones in the news go to the top when the page opens and then stay put. Follow the news: they reorder as you move through time.": "คงที่: รายการที่อยู่ในข่าวจะขึ้นไปด้านบนเมื่อเปิดหน้า แล้วอยู่กับที่ ตามข่าว: จะเรียงใหม่เมื่อคุณเลื่อนผ่านเวลา",
-  "How far the glow spreads around busy stories. The Heat button on the page still turns it on and off.": "แสงเรืองแผ่ออกไปรอบข่าวที่มีคนรายงานมากแค่ไหน ปุ่ม Heat บนหน้ายังเปิดปิดได้เหมือนเดิม"
+  "How far the glow spreads around busy stories. The Heat button on the page still turns it on and off.": "แสงเรืองแผ่ออกไปรอบข่าวที่มีคนรายงานมากแค่ไหน ปุ่ม Heat บนหน้ายังเปิดปิดได้เหมือนเดิม",
+  "Hide quiet assets": "ซ่อนสินทรัพย์ที่เงียบ",
+  "Leave out the positions and watchlist items beside the pond that have no news in view.": "ไม่แสดงสถานะและรายการเฝ้าดูข้างบ่อที่ไม่มีข่าวในมุมมอง"
 }

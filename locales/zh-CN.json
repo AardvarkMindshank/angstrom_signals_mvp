@@ -3941,5 +3941,7 @@
   "Your positions and watchlist beside the pond": "池塘旁的持仓和自选",
   "How bold the rings are when a story lands or you tap one.": "新闻到来或你点击时，圆环有多明显。",
   "Fixed: the ones in the news go to the top when the page opens and then stay put. Follow the news: they reorder as you move through time.": "固定：打开页面时上新闻的排在前面，之后保持不动。跟随新闻：随着你在时间上移动而重新排序。",
-  "How far the glow spreads around busy stories. The Heat button on the page still turns it on and off.": "光晕在热门新闻周围扩散多远。页面上的热度按钮仍可开关它。"
+  "How far the glow spreads around busy stories. The Heat button on the page still turns it on and off.": "光晕在热门新闻周围扩散多远。页面上的热度按钮仍可开关它。",
+  "Hide quiet assets": "隐藏安静的资产",
+  "Leave out the positions and watchlist items beside the pond that have no news in view.": "不显示池塘旁在当前视图中没有新闻的持仓和自选。"
 }

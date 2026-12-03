@@ -7,7 +7,7 @@ import { rewardPosition } from "../../lib/journal.js";
 import { assetHref } from "../../components/Search.jsx";
 import { usd } from "../../lib/format.js";
 import { popOut } from "../../lib/screen.js";
-import { preferences } from "../../lib/account.js";
+import { preferences, saveSettings } from "../../lib/account.js";
 
 // 🌊 Ripples (3 Dec 2026, from the approved News Flow prototype): every story the news wire (news_wire.py) keeps, as it
 // lands, on a timeline that flows right to left. A story is a dot on its rail (crypto, stocks, markets & policy):
@@ -109,7 +109,9 @@ export default function Ripples({ screen }) {    // screen: in a pop-out window 
   const youLive = opt.ripples_you === "live";
   const ringK = ["subtle", "bold"].includes(opt.ripples_ring) ? opt.ripples_ring : "normal";
   const hazeK = { small: 0.65, wide: 1.45 }[opt.ripples_haze] || 1;
-  const youOrder = useRef(null);                     // fixed order: worked out once, when the news and your lists are in
+  const youOrder = useRef(null);
+  const fyOpen = opt.ripples_fy !== false;           // For you, open or folded (kept for the account)
+  const foldFy = () => { const v = !fyOpen; setOpt((o) => ({ ...o, ripples_fy: v })); saveSettings({ ripples_fy: v }).catch(() => {}); };                     // fixed order: worked out once, when the news and your lists are in
   const leftList = useRef(null);
   useEffect(() => {      // the article picked in the pond is brought into view in the list (the list scrolls, not the page)
     const el = leftList.current; if (!el) return;
@@ -396,8 +398,11 @@ export default function Ripples({ screen }) {    // screen: in a pop-out window 
   });
   if (!youLive && !youOrder.current && list && assets.length && (mine.held.length || mine.watch.length)) youOrder.current = rank(mine.held, watchOnly);
   const order = youLive || !youOrder.current ? rank(mine.held, watchOnly) : youOrder.current;
-  const youHeld = order.held.map((k) => mine.held.find((h) => h.key === k)).filter(Boolean).concat(mine.held.filter((h) => !order.held.includes(h.key)));
-  const youWatch = order.watch.filter((k) => watchOnly.includes(k)).concat(watchOnly.filter((k) => !order.watch.includes(k)));
+  const quietOff = !!opt.ripples_hide_quiet;          // Settings → Ripples: leave out the ones with no news in view
+  const youHeld0 = order.held.map((k) => mine.held.find((h) => h.key === k)).filter(Boolean).concat(mine.held.filter((h) => !order.held.includes(h.key)));
+  const youHeld = quietOff ? youHeld0.filter((h) => you(sym0(h)).length > 0) : youHeld0;
+  const youWatch0 = order.watch.filter((k) => watchOnly.includes(k)).concat(watchOnly.filter((k) => !order.watch.includes(k)));
+  const youWatch = quietOff ? youWatch0.filter((k) => you(symW(k)).length > 0) : youWatch0;
   const moodOf = (l) => { const m = l.map((x) => x.sentiment).filter((v) => v != null); return m.length ? m.reduce((a, c) => a + c, 0) / m.length : null; };
   // the biggest share of your open money tied to one topic in the news
   const heldTotal = mine.held.reduce((t, h) => t + (Number(h.value) || 0), 0);
@@ -534,7 +539,7 @@ export default function Ripples({ screen }) {    // screen: in a pop-out window 
             {youLinks.map((l) => <path key={l.k} d={l.d} fill="none" stroke="rgba(231,188,84,.7)" strokeWidth="1.6" />)}</svg>}
           {!phone && (
             <div className="rpyou" aria-label={T("Your positions and watchlist")} onScroll={() => setYouY({})}>
-              {mine.held.length > 0 && <span className="rpyouh">{T("Your positions")}</span>}
+              {youHeld.length > 0 && <span className="rpyouh">{T("Your positions")}</span>}
               {youHeld.map((h) => { const sym = symOfKey[h.key] || h.sym, n = you(sym).length;
                 return <YouItem key={h.key} sym={sym} on={focus === sym} n={n} mood={moodOf(you(sym))} right={usd(h.value)} up={h.pnl >= 0}
                   onPick={() => pickAsset(sym, chipOf[sym] ? { x: chipOf[sym].x + chipOf[sym].w / 2, y: chipOf[sym].y } : null)} />; })}
@@ -547,15 +552,18 @@ export default function Ripples({ screen }) {    // screen: in a pop-out window 
           {pan > MIN && <button type="button" className="rpback" onClick={() => setPan(0)}>{mode === "live" ? T("Back to now") : T("Back to the playhead")} <Icon n="arrow-right" size={14} /></button>}
         </div>
 
-        <aside className="rppanel" ref={panel}>
-          {/* For you: its own strip, always in view, above the articles and the article picked */}
-          <div className="rpfy">
+        <aside className="rppanel" ref={panel} style={{ "--rpl": split + "%" }}>
+          {/* For you: its own strip above the articles, folded or open (kept for the account), split by the same divider */}
+          <button type="button" className={"rpfyhead" + (fyOpen ? " open" : "")} aria-expanded={fyOpen} onClick={foldFy}>
+            <Icon n="chevron-down" size={16} /><span className="rpkicker gold">{T("For you")}</span>
+          </button>
+          {fyOpen && <div className="rpfy">
             <div className="rpfyl">
-              <span className="rpkicker gold">{T("For you")}</span>
               <h2>{mine.held.length ? (heldIn.length ? T("The news touched {n} of your {m} open positions in the last {h} hours.", { n: heldIn.length, m: mine.held.length, h: SPAN / HOUR })
                 : T("None of your open positions is in the news in the last {h} hours.", { h: SPAN / HOUR })) : T("Tap a story or an asset to see what it touches.")}</h2>
               {exposure && <p className="rpsoft">{T("{v} of your {total} open ({pct}%) sits in assets tied to one topic, {topic}: {list}.", { v: usd(exposure.v), total: usd(heldTotal), pct: Math.round(exposure.v / heldTotal * 100), topic: exposure.tp, list: exposure.held.join(", ") })}</p>}
             </div>
+            <div className="rpfysp" aria-hidden="true" />
             <div className="rpfyr">
               {heldIn.length > 0 && <><span className="rpkicker">{T("Your positions in the news")}</span><div className="rpfyrow">{heldIn.map((h) => { const sym = symOfKey[h.key] || h.sym, l = you(sym), m = moodOf(l);
                   return <button key={h.key} type="button" className={"rpfyb" + (focus === sym ? " on" : "")} onClick={() => pickAsset(sym, chipOf[sym] ? { x: chipOf[sym].x + chipOf[sym].w / 2, y: chipOf[sym].y } : null)}>
@@ -564,8 +572,8 @@ export default function Ripples({ screen }) {    // screen: in a pop-out window 
                   return <button key={k} type="button" className={"rpfyb" + (focus === sym ? " on" : "")} onClick={() => pickAsset(sym, chipOf[sym] ? { x: chipOf[sym].x + chipOf[sym].w / 2, y: chipOf[sym].y } : null)}>
                     <i style={{ background: rgb(tone(m)) }} /><b>{sym}</b><span>{stories(l.length)}</span></button>; })}</div></>}
             </div>
-          </div>
-          <div className="rpcols" ref={cols} style={{ "--rpl": split + "%" }}>
+          </div>}
+          <div className="rpcols" ref={cols}>
             {/* the left is always articles: the picked asset's, or every story in view */}
             <div className="rpleft"><div className="rpscroll" ref={leftList}>{focus ? (<>
               <span className="rpkicker">{T("In the news")}</span>

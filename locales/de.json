@@ -3941,5 +3941,7 @@
   "Your positions and watchlist beside the pond": "Ihre Positionen und Ihre Watchlist neben dem Teich",
   "How bold the rings are when a story lands or you tap one.": "Wie kräftig die Ringe sind, wenn eine Meldung eintrifft oder Sie eine antippen.",
   "Fixed: the ones in the news go to the top when the page opens and then stay put. Follow the news: they reorder as you move through time.": "Fest: Die Werte in den Nachrichten stehen beim Öffnen oben und bleiben dann stehen. Den Nachrichten folgen: Sie ordnen sich neu, während Sie durch die Zeit gehen.",
-  "How far the glow spreads around busy stories. The Heat button on the page still turns it on and off.": "Wie weit sich das Leuchten um belebte Meldungen ausbreitet. Die Taste „Heat“ auf der Seite schaltet es weiterhin ein und aus."
+  "How far the glow spreads around busy stories. The Heat button on the page still turns it on and off.": "Wie weit sich das Leuchten um belebte Meldungen ausbreitet. Die Taste „Heat“ auf der Seite schaltet es weiterhin ein und aus.",
+  "Hide quiet assets": "Ruhige Werte ausblenden",
+  "Leave out the positions and watchlist items beside the pond that have no news in view.": "Positionen und Watchlist-Werte neben dem Teich weglassen, zu denen es im Blick keine Nachrichten gibt."
 }

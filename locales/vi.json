@@ -3941,5 +3941,7 @@
   "Your positions and watchlist beside the pond": "Vị thế và danh sách theo dõi bên cạnh hồ",
   "How bold the rings are when a story lands or you tap one.": "Các vòng đậm đến đâu khi một tin đến hoặc khi bạn chạm vào.",
   "Fixed: the ones in the news go to the top when the page opens and then stay put. Follow the news: they reorder as you move through time.": "Cố định: những mục đang có tin lên đầu khi mở trang rồi đứng yên. Theo tin tức: chúng sắp xếp lại khi bạn di chuyển theo thời gian.",
-  "How far the glow spreads around busy stories. The Heat button on the page still turns it on and off.": "Ánh sáng lan rộng đến đâu quanh các tin được đưa nhiều. Nút Nhiệt trên trang vẫn bật và tắt nó."
+  "How far the glow spreads around busy stories. The Heat button on the page still turns it on and off.": "Ánh sáng lan rộng đến đâu quanh các tin được đưa nhiều. Nút Nhiệt trên trang vẫn bật và tắt nó.",
+  "Hide quiet assets": "Ẩn tài sản yên ắng",
+  "Leave out the positions and watchlist items beside the pond that have no news in view.": "Bỏ qua các vị thế và mục theo dõi bên cạnh hồ không có tin nào trong khung."
 }
