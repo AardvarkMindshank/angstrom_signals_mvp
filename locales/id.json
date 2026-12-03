@@ -4006,5 +4006,8 @@
   "Play a sound for new alerts": "Putar suara untuk peringatan baru",
   "News alerts": "Peringatan berita",
   "Stop alerts for this search": "Hentikan peringatan untuk pencarian ini",
-  "Alert me on new stories for this search": "Beri tahu saya berita baru untuk pencarian ini"
+  "Alert me on new stories for this search": "Beri tahu saya berita baru untuk pencarian ini",
+  "Alerts when a new story matches. With 3 or 5, it waits until that many match within 2 hours.": "Memberi peringatan saat berita baru cocok. Dengan 3 atau 5, menunggu sampai sebanyak itu cocok dalam 2 jam.",
+  "Alert after": "Peringatkan setelah",
+  "{n} stories on your Ripples search “{q}” in the last 2 hours. The latest: “{title}”.": "{n} berita di pencarian Ripples Anda “{q}” dalam 2 jam terakhir. Terbaru: “{title}”."
 }

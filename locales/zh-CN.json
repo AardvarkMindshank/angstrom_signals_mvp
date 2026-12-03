@@ -4006,5 +4006,8 @@
   "Play a sound for new alerts": "新提醒时播放声音",
   "News alerts": "新闻提醒",
   "Stop alerts for this search": "停止此搜索的提醒",
-  "Alert me on new stories for this search": "有新新闻符合此搜索时提醒我"
+  "Alert me on new stories for this search": "有新新闻符合此搜索时提醒我",
+  "Alerts when a new story matches. With 3 or 5, it waits until that many match within 2 hours.": "有新新闻符合时提醒。选 3 或 5 时，会等到 2 小时内有这么多条符合。",
+  "Alert after": "提醒条件",
+  "{n} stories on your Ripples search “{q}” in the last 2 hours. The latest: “{title}”.": "过去 2 小时你的 Ripples 搜索“{q}”有 {n} 条新闻。最新：“{title}”。"
 }

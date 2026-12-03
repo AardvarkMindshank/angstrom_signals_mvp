@@ -4006,5 +4006,8 @@
   "Play a sound for new alerts": "Yeni uyarılarda ses çal",
   "News alerts": "Haber uyarıları",
   "Stop alerts for this search": "Bu aramanın uyarılarını durdur",
-  "Alert me on new stories for this search": "Bu aramada yeni haberler için beni uyar"
+  "Alert me on new stories for this search": "Bu aramada yeni haberler için beni uyar",
+  "Alerts when a new story matches. With 3 or 5, it waits until that many match within 2 hours.": "Yeni bir haber eşleştiğinde uyarır. 3 ya da 5 seçilirse, 2 saat içinde o kadarı eşleşene kadar bekler.",
+  "Alert after": "Şu sayıdan sonra uyar",
+  "{n} stories on your Ripples search “{q}” in the last 2 hours. The latest: “{title}”.": "Son 2 saatte Ripples aramanızda “{q}” {n} haber. En yenisi: “{title}”."
 }

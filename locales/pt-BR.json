@@ -4006,5 +4006,8 @@
   "Play a sound for new alerts": "Tocar um som para novos alertas",
   "News alerts": "Alertas de notícias",
   "Stop alerts for this search": "Parar alertas desta busca",
-  "Alert me on new stories for this search": "Avise-me de notícias novas nesta busca"
+  "Alert me on new stories for this search": "Avise-me de notícias novas nesta busca",
+  "Alerts when a new story matches. With 3 or 5, it waits until that many match within 2 hours.": "Avisa quando uma notícia nova corresponde. Com 3 ou 5, espera até que tantas correspondam em 2 horas.",
+  "Alert after": "Avisar após",
+  "{n} stories on your Ripples search “{q}” in the last 2 hours. The latest: “{title}”.": "{n} notícias na sua busca do Ripples “{q}” nas últimas 2 horas. A mais recente: “{title}”."
 }

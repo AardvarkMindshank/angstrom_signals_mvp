@@ -27,6 +27,7 @@ TYPES = tuple(f"news_{k}" for k in KINDS) + ("news_digest",)
 COOLDOWN_H = {"mine": 6, "spike": 12, "tone": 12, "big": 72, "topic": 24, "quiet": 20, "search": 3}
 PRIORITY = {"big": 0, "quiet": 1, "tone": 2, "spike": 3, "topic": 4, "mine": 5, "search": 6}
 CAP_PER_HOUR = 4
+SEARCH_HOURS = 2           # a saved search counts its matches over this long ("3 stories" means 3 in 2 hours)
 NEW_MIN = 30                 # a story is "new" for this long after it was first seen (the worker runs every 10 minutes)
 MIN_OUTLETS = 2              # "in the news": a story two or more outlets carry
 SPIKE_MIN, SPIKE_X = 4, 3.0  # at least 4 stories in 2 hours, and 3× the asset's usual 2 hours (from the 3 days before)
@@ -61,6 +62,13 @@ def _pages(query_for, size: int = 1000, most: int = 8) -> list[dict]:
         if len(got) < size:
             break
     return rows
+
+
+def _int(v, default: int) -> int:
+    try:
+        return max(1, min(20, int(v)))
+    except (TypeError, ValueError):
+        return default
 
 
 def _mood(rows: list[dict]) -> float | None:
@@ -140,7 +148,25 @@ def search_tokens(q: str, symbols: set, topics: set, outlets: set) -> list[tuple
     return out
 
 
-def search_hit(story: dict, toks: list[tuple[str, str]]) -> bool:
+def spot_terms(rows: list[tuple[str, str]]) -> dict[str, list]:
+    """{symbol: [patterns]} to find an asset in a headline the AI hasn't tagged, as the Ripples page does: the ticker
+    as a word (or $TICKER), and the name when it is at least 4 letters."""
+    out: dict[str, list] = {}
+    for sym, name in rows:
+        sym = str(sym or "").upper().strip()
+        if len(sym) < 2:
+            continue
+        pats = out.setdefault(sym, [re.compile(rf"(^|[^A-Za-z0-9])\$?{re.escape(sym)}(?![A-Za-z0-9])")])
+        name = re.sub(r"\s*\([^)]*\)\s*$", "", str(name or "")).strip()
+        if len(name) >= 4 and name.lower() not in COMMON_NAMES:
+            pats.append(re.compile(rf"\b{re.escape(name)}\b", re.I))
+    return out
+
+
+COMMON_NAMES = {"bitcoin cash", "the graph", "maker", "pepe", "gold", "oil", "target", "apple", "amazon", "visa", "best", "general"}
+
+
+def search_hit(story: dict, toks: list[tuple[str, str]], spot: dict | None = None) -> bool:
     if not toks:
         return False
     assets = {str(a).upper() for a in story.get("assets") or []}
@@ -151,7 +177,9 @@ def search_hit(story: dict, toks: list[tuple[str, str]]) -> bool:
         want = [v for k, v in toks if k == kind]
         if not want:
             continue
-        hit = {"asset": lambda v: v in assets, "topic": lambda v: v in topics,
+        raw = " ".join([str(story.get("title") or "")] + [str(o.get("title") or "") for o in story.get("sources") or [] if isinstance(o, dict)])
+        named = lambda v: not story.get("assets") and any(p.search(raw) for p in (spot or {}).get(v, []))   # untagged: spotted by name
+        hit = {"asset": lambda v: v in assets or named(v), "topic": lambda v: v in topics,
                "outlet": lambda v: any(v in s for s in srcs), "words": lambda v: v in text}[kind]
         if not any(hit(v) for v in want):
             return False
@@ -165,8 +193,8 @@ def _short(title: str, n: int = 110) -> str:
     return title if len(title) <= n else title[:n - 1].rstrip() + "…"
 
 
-def member_alerts(on: dict, held: dict, watch: set, facts: dict, moves: dict, searches: list[str], recent_new: list[dict],
-                  symbols: set, outlets: set) -> list[dict]:
+def member_alerts(on: dict, held: dict, watch: set, facts: dict, moves: dict, searches: list, recent_new: list[dict],
+                  symbols: set, outlets: set, spot: dict | None = None, now: float | None = None) -> list[dict]:
     """The alerts one member could get now, before cooldowns and the cap: [{kind, key, sym, message}]. held: {symbol:
     value in dollars}; watch: symbols; moves: {symbol: (last %, usual %)}."""
     out = []
@@ -216,13 +244,21 @@ def member_alerts(on: dict, held: dict, watch: set, facts: dict, moves: dict, se
                                      pct=round(100 * share), topic=tp, list=", ".join(sorted(names)))})
     if on["search"]:
         topics = set(facts["topics"])
-        for q in searches[:5]:
+        for item in searches[:5]:
+            q, need = (item if isinstance(item, tuple) else (item, 1))
             toks = search_tokens(q, symbols, topics, outlets)
-            hits = [s for s in recent_new if search_hit(s, toks)]
-            if hits:
-                out.append({"kind": "search", "key": f"news:search:{q.lower()}", "sym": "", "q": q,
-                            "message": t("New on your Ripples search “{q}”: “{title}”.", q=q, title=_short(hits[0].get("title")))
-                            + (" " + t("And {n} more new stories.", n=len(hits) - 1) if len(hits) > 1 else "")})
+            # recent_new holds the last SEARCH_HOURS of stories; an alert needs at least one new one (NEW_MIN) and,
+            # when the member asked for more, that many matches in the whole window
+            hits = sorted([s for s in recent_new if search_hit(s, toks, spot)], key=lambda s: -(_ts(s.get("first_seen")) or 0))
+            fresh = [s for s in hits if now is None or now - (_ts(s.get("first_seen")) or 0) <= NEW_MIN * 60]
+            if not fresh or len(hits) < max(1, need):
+                continue
+            if need > 1:
+                msg = t("{n} stories on your Ripples search “{q}” in the last 2 hours. The latest: “{title}”.", n=len(hits), q=q, title=_short(fresh[0].get("title")))
+            else:
+                msg = t("New on your Ripples search “{q}”: “{title}”.", q=q, title=_short(fresh[0].get("title"))) \
+                    + (" " + t("And {n} more new stories.", n=len(fresh) - 1) if len(fresh) > 1 else "")
+            out.append({"kind": "search", "key": f"news:search:{q.lower()}", "sym": "", "q": q, "message": msg})
     return out
 
 
@@ -250,13 +286,15 @@ def run(db, minute: int | None = None, now: datetime | None = None) -> str:
     stories = _pages(lambda: db.table("news_stories").select("id,title,source,sources,first_seen,outlets,assets,topics,sentiment")
                      .gte("first_seen", since).not_.is_("tagged_at", "null").order("first_seen", desc=True))
     recent = _pages(lambda: db.table("news_stories").select("id,title,source,sources,first_seen,outlets,assets,topics")
-                    .gte("first_seen", (now_dt - timedelta(minutes=NEW_MIN)).isoformat()), most=2)
+                    .gte("first_seen", (now_dt - timedelta(hours=SEARCH_HOURS)).isoformat()), most=3)
     facts = news_facts(stories, now_ts)
     outlets = {str(o.get("source")) for s in stories + recent for o in (s.get("sources") or []) if isinstance(o, dict) and o.get("source")}
     # members: settings and watchlists, open positions, coin ids → symbols
     users = _pages(lambda: db.table("user_preferences").select("user_id,settings,crypto_watchlist,stock_watchlist"))
-    coins = {r["coin_id"]: str(r.get("symbol") or "").upper() for r in
-             _pages(lambda: db.table("crypto_universe").select("coin_id,symbol"), most=3) if r.get("coin_id")}
+    coin_rows = _pages(lambda: db.table("crypto_universe").select("coin_id,symbol,name"), most=3)
+    coins = {r["coin_id"]: str(r.get("symbol") or "").upper() for r in coin_rows if r.get("coin_id")}
+    stock_rows = _pages(lambda: db.table("equity_universe").select("ticker,name"), most=3)
+    spot = spot_terms([(r.get("symbol"), r.get("name")) for r in coin_rows] + [(r.get("ticker"), r.get("name")) for r in stock_rows])
     symbols = set(coins.values()) | {str(a).upper() for s in stories for a in s.get("assets") or []}
     positions = _pages(lambda: db.table("trade_open_positions").select(
         "user_id,asset_key,symbol,invested_usd,pnl_usd,copied,asset_class,leverage,direction,opened_at"), most=10)
@@ -313,13 +351,15 @@ def run(db, minute: int | None = None, now: datetime | None = None) -> str:
         held = held_by.get(uid, {})
         watch = {coins.get(cid, "") for cid in (u.get("crypto_watchlist") or {})} | {str(x).upper() for x in (u.get("stock_watchlist") or {})}
         watch.discard("")
-        searches = [str(x) for x in (settings.get("ripple_alerts") or []) if str(x).strip()] if isinstance(settings.get("ripple_alerts"), list) else []
+        mins = settings.get("ripple_alert_min") if isinstance(settings.get("ripple_alert_min"), dict) else {}
+        searches = [(str(x), _int(mins.get(str(x).lower()), 1)) for x in (settings.get("ripple_alerts") or []) if str(x).strip()] \
+            if isinstance(settings.get("ripple_alerts"), list) else []
         if not held and not watch and not on["big"] and not searches:
             continue
         members += 1
         i18n.set_language(i18n.account_language(settings))
         try:
-            cands = member_alerts(on, held, watch - set(held), facts, moves, searches, recent, symbols, outlets)
+            cands = member_alerts(on, held, watch - set(held), facts, moves, searches, recent, symbols, outlets, spot, now_ts)
             one_by_one, rolled = choose(cands, sent.get(uid, {}), hour.get(uid, 0), now_ts)
             rows = [{"user_id": uid, "alert_type": f"news_{c['kind']}", "asset_name": c["sym"], "asset_symbol": c["key"],
                      "message": c["message"]} for c in one_by_one]

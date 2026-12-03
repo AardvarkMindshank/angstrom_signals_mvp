@@ -566,6 +566,7 @@ const NEWS_KINDS = () => [
 function NewsAlerts({ s, set }) {
   const on = s.news_alerts && typeof s.news_alerts === "object" ? s.news_alerts : {};
   const searches = Array.isArray(s.ripple_alerts) ? s.ripple_alerts : [];
+  const mins = s.ripple_alert_min && typeof s.ripple_alert_min === "object" ? s.ripple_alert_min : {};
   return (
     <Section title={T("News alerts (Ripples)")} sub={T("From the news in Ripples, for your positions and watchlist. At most 4 an hour; any more come together in one note.")}>
       {NEWS_KINDS().map(([k, ic, title, help]) => (
@@ -574,9 +575,15 @@ function NewsAlerts({ s, set }) {
             <Switch label={title} on={on[k] !== false} onChange={(v) => set({ news_alerts: { ...on, [k]: v } })} />
           </Row>
           {k === "search" && on.search !== false && (
-            <Row sub title={searches.length ? searches.map((q) => (
-              <span key={q} className="rpq words savedq">{q}<button type="button" onClick={() => set({ ripple_alerts: searches.filter((x) => x !== q) })} aria-label={T("Remove {name}", { name: q })}><Icon n="x" size={12} /></button></span>))
-              : <span className="m">{T("In Ripples, search, then press the bell beside the search box.")}</span>} />
+            searches.length ? searches.map((q) => (
+              <Row key={q} sub title={<span className="rpq words savedq">{q}<button type="button" onClick={() => set({ ripple_alerts: searches.filter((x) => x !== q) })} aria-label={T("Remove {name}", { name: q })}><Icon n="x" size={12} /></button></span>}
+                help={T("Alerts when a new story matches. With 3 or 5, it waits until that many match within 2 hours.")}>
+                <select value={mins[q.toLowerCase()] || 1} aria-label={T("Alert after")}
+                  onChange={(e) => set({ ripple_alert_min: { ...mins, [q.toLowerCase()]: Number(e.target.value) } })}>
+                  {[1, 3, 5].map((n) => <option key={n} value={n}>{T("Alert after")} {n === 1 ? T("1 story") : T("{n} stories", { n })}</option>)}
+                </select>
+              </Row>))
+              : <Row sub title={<span className="m">{T("In Ripples, search, then press the bell beside the search box.")}</span>} />
           )}
         </React.Fragment>
       ))}

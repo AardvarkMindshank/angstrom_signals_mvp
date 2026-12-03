@@ -4006,5 +4006,8 @@
   "Play a sound for new alerts": "Phát âm thanh khi có cảnh báo mới",
   "News alerts": "Cảnh báo tin tức",
   "Stop alerts for this search": "Dừng cảnh báo cho tìm kiếm này",
-  "Alert me on new stories for this search": "Báo cho tôi tin mới của tìm kiếm này"
+  "Alert me on new stories for this search": "Báo cho tôi tin mới của tìm kiếm này",
+  "Alerts when a new story matches. With 3 or 5, it waits until that many match within 2 hours.": "Cảnh báo khi có tin mới khớp. Với 3 hoặc 5, sẽ chờ đến khi có đủ số đó khớp trong 2 giờ.",
+  "Alert after": "Cảnh báo sau",
+  "{n} stories on your Ripples search “{q}” in the last 2 hours. The latest: “{title}”.": "{n} tin trong tìm kiếm Ripples “{q}” trong 2 giờ qua. Mới nhất: “{title}”."
 }

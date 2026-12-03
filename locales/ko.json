@@ -4006,5 +4006,8 @@
   "Play a sound for new alerts": "새 알림에 소리 재생",
   "News alerts": "뉴스 알림",
   "Stop alerts for this search": "이 검색 알림 끄기",
-  "Alert me on new stories for this search": "이 검색의 새 뉴스 알림 받기"
+  "Alert me on new stories for this search": "이 검색의 새 뉴스 알림 받기",
+  "Alerts when a new story matches. With 3 or 5, it waits until that many match within 2 hours.": "새 뉴스가 맞으면 알립니다. 3이나 5로 하면 2시간 안에 그만큼 맞을 때까지 기다립니다.",
+  "Alert after": "알림 기준",
+  "{n} stories on your Ripples search “{q}” in the last 2 hours. The latest: “{title}”.": "지난 2시간 동안 Ripples 검색 “{q}”에 {n}개. 최신: “{title}”."
 }

@@ -118,3 +118,19 @@ def test_run_end_to_end_counts_only():
     assert db.inserted[0]["alert_type"] == "news_mine" and db.inserted[0]["asset_symbol"] == "news:mine:XRP"
     assert na.run(db, minute=7, now=NOW) == "not this round"
     assert na.link_for("news_mine", "news:mine:XRP") == "#ripples/XRP"
+
+
+def test_saved_search_spots_untagged_assets_and_waits_for_enough_stories():
+    spot = na.spot_terms([("XRP", "XRP"), ("SOL", "Solana"), ("AAPL", "Apple Inc.")])
+    untagged = story(1, 5, (), outlets=1, title="Solana network halts for an hour")
+    assert na.search_hit(untagged, [("asset", "SOL")], spot)
+    assert not na.search_hit(story(2, 5, ["BTC"], title="Solana mentioned"), [("asset", "SOL")], spot)   # the AI's tags win
+    only = {**{k: False for k in na.KINDS}, "search": True}
+    pool = [story(10 + i, 20 + 20 * i, (), outlets=1, title="Solana outage") for i in range(3)]   # 20, 40, 60 minutes ago
+    facts = na.news_facts([], NOW.timestamp())
+    now = NOW.timestamp()
+    got = na.member_alerts(only, {}, set(), facts, {}, [("SOL", 3)], pool, {"SOL"}, set(), spot, now)
+    assert got and "3 stories on your Ripples search" in got[0]["message"]
+    assert not na.member_alerts(only, {}, set(), facts, {}, [("SOL", 5)], pool, {"SOL"}, set(), spot, now)
+    old = [story(10, 50, (), title="Solana outage")]            # a match, but none new in the last 30 minutes
+    assert not na.member_alerts(only, {}, set(), facts, {}, [("SOL", 1)], old, {"SOL"}, set(), spot, now)

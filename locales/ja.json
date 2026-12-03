@@ -4006,5 +4006,8 @@
   "Play a sound for new alerts": "新しい通知で音を鳴らす",
   "News alerts": "ニュース通知",
   "Stop alerts for this search": "この検索の通知を止める",
-  "Alert me on new stories for this search": "この検索の新しいニュースを通知する"
+  "Alert me on new stories for this search": "この検索の新しいニュースを通知する",
+  "Alerts when a new story matches. With 3 or 5, it waits until that many match within 2 hours.": "新しいニュースが合ったときに通知します。3件や5件にすると、2時間以内にその数が合うまで待ちます。",
+  "Alert after": "通知のタイミング：",
+  "{n} stories on your Ripples search “{q}” in the last 2 hours. The latest: “{title}”.": "Ripplesの検索「{q}」に直近2時間で{n}件。最新：「{title}」。"
 }

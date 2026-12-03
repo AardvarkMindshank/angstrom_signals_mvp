@@ -4006,5 +4006,8 @@
   "Play a sound for new alerts": "เล่นเสียงเมื่อมีการแจ้งเตือนใหม่",
   "News alerts": "การแจ้งเตือนข่าว",
   "Stop alerts for this search": "หยุดแจ้งเตือนสำหรับการค้นหานี้",
-  "Alert me on new stories for this search": "แจ้งฉันเมื่อมีข่าวใหม่ในการค้นหานี้"
+  "Alert me on new stories for this search": "แจ้งฉันเมื่อมีข่าวใหม่ในการค้นหานี้",
+  "Alerts when a new story matches. With 3 or 5, it waits until that many match within 2 hours.": "แจ้งเตือนเมื่อมีข่าวใหม่ที่ตรงกัน ถ้าเลือก 3 หรือ 5 จะรอจนมีข่าวตรงกันจำนวนนั้นภายใน 2 ชั่วโมง",
+  "Alert after": "แจ้งเตือนเมื่อครบ",
+  "{n} stories on your Ripples search “{q}” in the last 2 hours. The latest: “{title}”.": "{n} ข่าวในการค้นหา Ripples “{q}” ใน 2 ชั่วโมงที่ผ่านมา ล่าสุด: “{title}”"
 }
