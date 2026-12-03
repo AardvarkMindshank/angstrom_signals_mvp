@@ -94,6 +94,11 @@ export default function Ripples() {
   const [mine, setMine] = useState({ held: [], watch: [] });
   const seen = useRef(null);
   const ringId = useRef(0);
+  const [pan, setPan] = useState(0);               // how far back the view has been dragged (ms)
+  const [older, setOlder] = useState([]);           // earlier stories fetched while dragging back
+  const loadedFrom = useRef(null);
+  const drag = useRef(null);                       // {x, pan, moved}
+  const [dragging, setDragging] = useState(false);
 
   const phone = width < 760;
   const SPAN = (phone ? 3 : 6) * HOUR;
@@ -117,6 +122,7 @@ export default function Ripples() {
       if (!live) return;
       if (seen.current) rows.filter((r) => !seen.current.has(r.id)).slice(-6).forEach((r) => ripple(r, 0.45));
       seen.current = new Set(rows.map((r) => r.id));
+      if (loadedFrom.current == null) loadedFrom.current = Date.now() - SPAN - HOUR;
       setList(rows); setErr("");
     }).catch(() => live && setErr(T("The news couldn't load just now.")));
     get();
@@ -128,7 +134,7 @@ export default function Ripples() {
     if (mode !== "replay") return undefined;
     let live = true;
     const start = new Date(); start.setHours(0, 0, 0, 0); const from = start.getTime() - day * 24 * HOUR;
-    setList(null); setHead(from + 2 * HOUR); seen.current = null;
+    setList(null); setHead(from + 2 * HOUR); seen.current = null; setPan(0);
     loadStories(from - SPAN, Math.min(Date.now(), from + 24 * HOUR)).then((rows) => live && setList(rows)).catch(() => live && setErr(T("The news couldn't load just now.")));
     return () => { live = false; };
   }, [mode, day, SPAN]);
@@ -141,6 +147,40 @@ export default function Ripples() {
     return () => clearInterval(t);
   }, [mode, playing, speed]);
   const at = mode === "live" ? now : head;
+  const viewAt = at - pan;                          // the moment at the right edge
+  // Dragging back past what is loaded fetches the earlier hours (live; a replayed day is loaded whole)
+  const needFrom = Math.floor((viewAt - SPAN) / HOUR) * HOUR;
+  useEffect(() => {
+    if (mode !== "live" || loadedFrom.current == null || needFrom >= loadedFrom.current) return;
+    const to = loadedFrom.current, from = needFrom - 2 * HOUR;
+    loadedFrom.current = from;
+    loadStories(from, to).then((rows) => setOlder((o) => [...rows, ...o])).catch(() => { loadedFrom.current = to; });
+  }, [needFrom, mode]);
+  useEffect(() => { setPan(0); setOlder([]); loadedFrom.current = null; }, [mode]);
+  // a finger or the mouse drags the timeline; a trackpad or shift + wheel scrolls it
+  const msPerPx = SPAN / Math.max(200, width - 64 - LEFT);
+  const maxPan = (mode === "live" ? 7 * 24 : 24) * HOUR;      // a week back live; a replayed day is loaded whole
+  const panBy = (dx) => setPan((p) => Math.max(0, Math.min(maxPan, p + dx * msPerPx)));
+  useEffect(() => {
+    const el = box.current; if (!el) return undefined;
+    const wheel = (e) => {
+      const dx = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.shiftKey ? e.deltaY : 0;
+      if (!dx) return;
+      e.preventDefault(); panBy(-dx);
+    };
+    el.addEventListener("wheel", wheel, { passive: false });
+    return () => el.removeEventListener("wheel", wheel);
+  });
+  const down = (e) => { if (e.button && e.button !== 0) return; drag.current = { x: e.clientX, pan, moved: false, id: e.pointerId }; };
+  const move = (e) => {
+    const d = drag.current; if (!d) return;
+    const dx = e.clientX - d.x;
+    if (!d.moved && Math.abs(dx) < 6) return;
+    if (!d.moved) { d.moved = true; setDragging(true); try { box.current.setPointerCapture(d.id); } catch (err) { /* old browser */ } }
+    setPan(Math.max(0, Math.min(maxPan, d.pan + dx * msPerPx)));
+  };
+  const up = () => { const d = drag.current; drag.current = null; if (d && d.moved) { setDragging(false); justDragged.current = true; setTimeout(() => { justDragged.current = false; }, 50); } };
+  const justDragged = useRef(false);
   // Replay: a story lands as the playhead passes it
   const prevHead = useRef(head);
   useEffect(() => {
@@ -159,8 +199,9 @@ export default function Ripples() {
   }, [assets]);
   const mySyms = useMemo(() => new Set([...mine.held.map((h) => symOfKey[h.key] || h.sym), ...mine.watch.map((k) => symOfKey[k])].filter(Boolean)), [mine, symOfKey]);
 
-  const X = (t) => width - 64 - ((at - t) / SPAN) * (width - 64 - LEFT);
-  const view = useMemo(() => (list || []).map((s) => {
+  const X = (t) => width - 64 - ((viewAt - t) / SPAN) * (width - 64 - LEFT);
+  const all = useMemo(() => { const ids = new Set((list || []).map((s) => s.id)); return [...older.filter((s) => !ids.has(s.id)), ...(list || [])]; }, [list, older]);
+  const view = useMemo(() => all.map((s) => {
     const t = Date.parse(s.published_at);
     // the AI's tags once the story is tagged (assets and topics), else the assets its headlines name
     const tags = s.tagged_at ? [...(s.assets || []).map((a) => { const sym = String(a).toUpperCase(), k = bySym[sym] || ["equity", null];
@@ -169,9 +210,9 @@ export default function Ripples() {
       : spot([s.title, ...(s.sources || []).map((x) => x.title)].join(" · "));
     const uniq = []; tags.forEach((g) => { if (!uniq.some((u) => u.sym === g.sym)) uniq.push(g); });
     return { ...s, t, tags: uniq };
-  }), [list, spot, bySym]);
+  }), [all, spot, bySym]);
   // stories two or more outlets carry, and any naming your own assets (a single outlet's report is mostly noise)
-  const shown = view.filter((s) => s.t <= at && at - s.t <= SPAN + 20 * MIN
+  const shown = view.filter((s) => s.t <= at && s.t <= viewAt + 15 * MIN && viewAt - s.t <= SPAN + 20 * MIN
     && ((s.outlets || 1) >= 2 || s.id === sel || s.tags.some((g) => mySyms.has(g.sym)))
     && (filter === "all" || (filter === "mine" ? s.tags.some((g) => mySyms.has(g.sym)) : s.rail === filter)));
 
@@ -197,6 +238,7 @@ export default function Ripples() {
     setTimeout(() => setRings((r) => r.filter((g) => g.id !== id)), 2600);
   }
   const pickStory = (s) => {
+    if (justDragged.current) return;
     if (sel === s.id && !focus) { setSel(null); return; }
     setFocus(null); setSel(s.id); ripple(s);
     const o = pos(s), delays = {};
@@ -204,6 +246,7 @@ export default function Ripples() {
     setFlash({ at: Date.now(), delays });
   };
   const pickAsset = (sym, from) => {
+    if (justDragged.current) return;
     if (focus === sym) { setFocus(null); return; }
     setSel(null); setFocus(sym);
     if (from) {
@@ -254,7 +297,7 @@ export default function Ripples() {
   if (sStory) labelled.add(sStory.id);
 
   const ticks = [];
-  for (let h = Math.ceil((at - SPAN) / HOUR) * HOUR; h <= at; h += HOUR) ticks.push(h);
+  for (let h = Math.ceil((viewAt - SPAN) / HOUR) * HOUR; h <= viewAt; h += HOUR) ticks.push(h);
   const tagged = view.some((s) => s.sentiment != null);
 
   // For you: your positions (and watchlist) in the news now
@@ -299,7 +342,8 @@ export default function Ripples() {
       )}
 
       <div className="rpdesk">
-        <div className="rpstage" ref={box} style={{ height: H }}>
+        <div className={"rpstage" + (dragging ? " dragging" : "")} ref={box} style={{ height: H }}
+          onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
           {err && <p className="rpempty">{err}</p>}
           {!err && !list && <p className="rpempty">{T("Loading the news…")}</p>}
           {!err && list && !shown.length && <p className="rpempty">{T("No news in this window yet.")}</p>}
@@ -365,7 +409,8 @@ export default function Ripples() {
                 return <YouItem key={k} sym={sym} on={focus === sym} n={n} onPick={() => pickAsset(sym, chipOf[sym] ? { x: chipOf[sym].x + chipOf[sym].w / 2, y: chipOf[sym].y } : null)} />; })}
             </div>
           )}
-          <div className="rpnow" /><span className="rpnowlbl">{mode === "live" ? T("Now") : timeOf(head)}</span>
+          <div className="rpnow" /><span className="rpnowlbl">{pan > MIN ? `${pan > 20 * HOUR ? dayOf(viewAt) + " · " : ""}${timeOf(viewAt)}` : mode === "live" ? T("Now") : timeOf(head)}</span>
+          {pan > MIN && <button type="button" className="rpback" onClick={() => setPan(0)}>{mode === "live" ? T("Back to now") : T("Back to the playhead")} <Icon n="arrow-right" size={14} /></button>}
         </div>
 
         <aside className="rppanel">

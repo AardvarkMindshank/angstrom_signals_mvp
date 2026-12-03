@@ -2196,3 +2196,9 @@ table.pick.foldt tbody tr:not(.detail):hover td.sticky { --pinbg: var(--ang-hove
 @media (max-width: 760px) { .rpraillbl { left: 12px; } }
 .rpchip.topic { border-radius: 8px; border-style: dashed; }
 .rpflow { animation: rpdash 1.2s linear infinite; } @keyframes rpdash { to { stroke-dashoffset: -24; } }
+/* Ripples: drag the timeline (finger or mouse); up and down still scroll the page on a phone */
+.rpstage { cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.rpstage.dragging { cursor: grabbing; }
+.rpstage.dragging * { transition: none !important; }
+.rpback { position: absolute; right: 74px; top: 30px; z-index: 50; min-height: 36px; padding: 0 12px; border-radius: 99px; border: 1px solid #e7bc54;
+  background: rgba(40,32,12,.95); color: #f2d38a; font: 700 12.5px Inter, sans-serif; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
