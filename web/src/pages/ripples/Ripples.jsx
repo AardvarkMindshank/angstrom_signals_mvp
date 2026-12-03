@@ -132,6 +132,15 @@ export default function Ripples({ screen, q: q0 }) {    // screen: in a pop-out 
   const ringK = ["subtle", "bold"].includes(opt.ripples_ring) ? opt.ripples_ring : "normal";
   const hazeK = { small: 0.65, wide: 1.45 }[opt.ripples_haze] || 1;
   const youOrder = useRef(null);
+  // 🔔 a search with alerts on (news_alerts.py, kind "search"): up to five, kept for the account
+  const savedQ = Array.isArray(opt.ripple_alerts) ? opt.ripple_alerts : [];
+  const qText = qs.join(", ");
+  const alerted = !!qText && savedQ.some((x) => x.toLowerCase() === qText.toLowerCase());
+  const alertSearch = () => {
+    if (!qText) return;
+    const next = alerted ? savedQ.filter((x) => x.toLowerCase() !== qText.toLowerCase()) : [...savedQ, qText].slice(-5);
+    setOpt((o) => ({ ...o, ripple_alerts: next })); saveSettings({ ripple_alerts: next }).catch(() => {});
+  };
   const fyOpen = opt.ripples_fy !== false;           // For you, open or folded (kept for the account)
   const foldFy = () => { const v = !fyOpen; setOpt((o) => ({ ...o, ripples_fy: v })); saveSettings({ ripples_fy: v }).catch(() => {}); };                     // fixed order: worked out once, when the news and your lists are in
   const leftList = useRef(null);
@@ -471,7 +480,7 @@ export default function Ripples({ screen, q: q0 }) {    // screen: in a pop-out 
   if (!phone && focus && seenY(youY[focus])) {
     shown.filter((x) => x.tags.some((g) => g.sym === focus)).forEach((x) => { const p = pos(x), o = fadeAt(p.x); if (o > 0) youLinks.push({ k: "s" + x.id, o, d: youLine(youY[focus], p.x, p.y) }); });
     if (chipOf[focus] && fadeAt(chipOf[focus].x) > 0) youLinks.push({ k: "c", o: fadeAt(chipOf[focus].x), d: youLine(youY[focus], chipOf[focus].x, chipOf[focus].y) });
-  } else if (!phone && sStory) {
+  } else if (!phone && sStory && !ghost(sStory)) {
     const p = pos(sStory);
     if (fadeAt(p.x) > 0) sStory.tags.forEach((g) => { if (seenY(youY[g.sym])) youLinks.push({ k: g.sym, o: fadeAt(p.x), d: youLine(youY[g.sym], p.x, p.y) }); });
   }
@@ -500,7 +509,14 @@ export default function Ripples({ screen, q: q0 }) {    // screen: in a pop-out 
   const fkey = flash ? flash.at : 0;
   const focusStories = focus && by[focus] ? [...by[focus].list].filter(qm).sort((a, b) => b.t - a.t) : [];
   // the story read on the right under the pond: the one picked, else the asset's latest
-  const shownStory = sStory || focusStories[0] || null;
+  const shownStory = (sStory && qm(sStory) ? sStory : null) || focusStories[0] || null;
+  // the search suggests only what is in view now, so whatever it offers matches something
+  const inView = (() => {
+    const outlets = new Map(), topics = new Set(), syms = new Set();
+    shown.forEach((x) => { (x.sources || []).forEach((o) => { if (o.source) outlets.set(String(o.source), (outlets.get(String(o.source)) || 0) + 1); });
+      x.tags.forEach((g) => (g.kind === "topic" ? topics : syms).add(g.sym)); });
+    return { outlets, topics: [...topics], syms: [...syms] };
+  })();
 
   return (
     <div className="page rpp">
@@ -515,7 +531,7 @@ export default function Ripples({ screen, q: q0 }) {    // screen: in a pop-out 
             <button key={k} type="button" className={"rpmine" + (only[k] ? " on" : "")} aria-pressed={only[k]} onClick={() => setOnly({ ...only, [k]: !only[k] })}>
               <Icon n={only[k] ? "check" : ic} size={14} /> {l}</button>))}
         </div>
-        <RipSearch toks={toks} onChange={keepQ} view={view} tagSyms={tagSyms} topics={topicNames} outlets={outletNames} assets={assets} hit={hit} classify={classify} shownCount={(t) => shown.filter((s) => hit(s, t)).length} />
+        <RipSearch toks={toks} onChange={keepQ} alerted={alerted} onAlert={alertSearch} view={view} tagSyms={inView.syms} topics={inView.topics} outlets={inView.outlets} assets={assets.filter((a) => inView.syms.includes(String(a.symbol || "").toUpperCase()))} hit={hit} classify={classify} shownCount={(t) => shown.filter((s) => hit(s, t)).length} />
         <div className="rpctl">
           {!screen && !phone && <button type="button" className="ghost icon bordered" onClick={() => popOut("ripples", qs.join(","))} title={T("Open in its own window, for another screen")} aria-label={T("Open in its own window, for another screen")}><Icon n="external-link" size={16} /></button>}
           <button type="button" className={"ghost bordered" + (heat ? " on" : "")} aria-pressed={heat} onClick={() => setHeat(!heat)} title={T("Heat")}><Icon n="flame" size={16} /> {T("Heat")}</button>
@@ -732,7 +748,7 @@ function StoryRow({ s, on, onPick }) {
 
 // 🔎 The Ripples search box: each comma-separated entry becomes a chip that says what it was taken as (an asset, an
 // outlet, a topic or words in headlines), with suggestions and their counts as you type. Esc clears it all.
-function RipSearch({ toks, onChange, tagSyms, topics, outlets, assets, shownCount, classify }) {
+function RipSearch({ toks, onChange, alerted, onAlert, tagSyms, topics, outlets, assets, shownCount, classify }) {
   const [typing, setTyping] = useState("");
   const [open, setOpen] = useState(false);
   const box = useRef(null);
@@ -774,6 +790,9 @@ function RipSearch({ toks, onChange, tagSyms, topics, outlets, assets, shownCoun
         ))}
         <input value={typing} onChange={(e) => { const v = e.target.value; if (v.includes(",")) { v.split(",").slice(0, -1).forEach(add); setTyping(v.split(",").pop()); } else setTyping(v); setOpen(true); }}
           onFocus={() => setOpen(true)} onKeyDown={key} placeholder={toks.length ? "" : T("Filter by asset, outlet, topic or word; separate with commas")} aria-label={T("Filter by asset, outlet, topic or word; separate with commas")} />
+        {toks.length > 0 && <button type="button" className={"rpqclear rpqbell" + (alerted ? " on" : "")} onClick={(e) => { e.stopPropagation(); onAlert(); }}
+          aria-pressed={alerted} aria-label={alerted ? T("Stop alerts for this search") : T("Alert me on new stories for this search")} title={alerted ? T("Stop alerts for this search") : T("Alert me on new stories for this search")}>
+          <Icon n={alerted ? "bell-ring" : "bell"} size={14} /></button>}
         {toks.length > 0 && <button type="button" className="rpqclear" onClick={(e) => { e.stopPropagation(); onChange([]); }} aria-label={T("Clear the search")} title={T("Clear the search")}><Icon n="x" size={14} /></button>}
       </div>
       {open && sugg.length > 0 && (

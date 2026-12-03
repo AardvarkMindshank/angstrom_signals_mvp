@@ -12,6 +12,7 @@ import Communities from "../../components/Communities.jsx";
 import Push from "../../components/Push.jsx";
 import Score from "../../components/Score.jsx";
 import { useSwitch, linkProps } from "../../components/Switch.jsx";
+import { SOUNDS, DEFAULTS as SOUND_DEFAULTS, play as playSound } from "../../lib/sound.js";
 
 // ⚙️ Settings: one page, sections down the left, each choice saved the moment it changes. Everything is stored
 // where the classic app keeps it, so both apps stay in step.
@@ -38,7 +39,7 @@ export default function Settings({ account, section }) {
   const flash = (ok) => { setSaved(ok ? T("Saved") : T("That didn't save. Please try again.")); clearTimeout(timer.current); timer.current = setTimeout(() => setSaved(""), 2200); };
   const set = async (updates) => {
     setPrefs((p) => ({ ...p, settings: { ...p.settings, ...updates } }));
-    try { await acct.saveSettings(updates); flash(true); } catch (e) { flash(false); }
+    try { await acct.saveSettings(updates); flash(true); window.dispatchEvent(new Event("mn-settings")); } catch (e) { flash(false); }
   };
   const setAlert = async (updates) => {
     setAlerts((a) => ({ ...(a || {}), ...updates }));
@@ -371,6 +372,8 @@ function Alerts({ s, set, alerts, setAlert, account }) {
         )}
         {marketOn && <Borders reading="market" s={s} set={set} start={marketStart(a)} rows={MARKET_ROWS} />}
       </Section>
+      <NewsAlerts s={s} set={set} />
+      <Sounds s={s} set={set} />
       <Section title={T("Other alerts")}>
         <Row title={<><Icon n="funnel" size={16} /> {T("Funnel alerts")}</>} help={T("A note when assets newly become Candidates in one of your funnels.")}>
           <Switch label={T("Funnel alerts")} on={s.funnel_alerts !== false} onChange={(v) => set({ funnel_alerts: v })} />
@@ -544,6 +547,60 @@ function RipplesSet({ s, set }) {
         <Seg label={T("Heat haze")} value={s.ripples_haze || "medium"} options={[["small", T("Small")], ["medium", T("Medium")], ["wide", T("Wide")]]}
           onChange={(v) => set({ ripples_haze: v })} />
       </Row>
+    </Section>
+  );
+}
+
+// ---- News alerts and sounds (news_alerts.py, lib/sound.js) ----------------------------------------------------------
+
+const NEWS_KINDS = () => [
+  ["mine", "newspaper", T("Your assets in the news"), T("A new story two or more outlets carry names one of your positions or watchlist assets (at most once every 6 hours for each asset).")],
+  ["spike", "flame", T("Coverage spike"), T("One of your assets gets several times its usual news in two hours.")],
+  ["tone", "activity", T("Tone turning"), T("The news on one of your assets turns clearly upbeat or downbeat.")],
+  ["big", "megaphone", T("Big stories"), T("A story six or more outlets pick up within hours, whatever it names.")],
+  ["topic", "layers", T("Topic exposure"), T("One topic in the day's news is tied to a quarter or more of your open money.")],
+  ["quiet", "circle-question-mark", T("Moved with no news"), T("One of your positions moved hard on its last daily close and nothing in the news names it.")],
+  ["search", "search", T("Your saved searches"), T("A new story matches a Ripples search you chose to be alerted on.")],
+];
+
+function NewsAlerts({ s, set }) {
+  const on = s.news_alerts && typeof s.news_alerts === "object" ? s.news_alerts : {};
+  const searches = Array.isArray(s.ripple_alerts) ? s.ripple_alerts : [];
+  return (
+    <Section title={T("News alerts (Ripples)")} sub={T("From the news in Ripples, for your positions and watchlist. At most 4 an hour; any more come together in one note.")}>
+      {NEWS_KINDS().map(([k, ic, title, help]) => (
+        <React.Fragment key={k}>
+          <Row title={<><Icon n={ic} size={16} /> {title}</>} help={help}>
+            <Switch label={title} on={on[k] !== false} onChange={(v) => set({ news_alerts: { ...on, [k]: v } })} />
+          </Row>
+          {k === "search" && on.search !== false && (
+            <Row sub title={searches.length ? searches.map((q) => (
+              <span key={q} className="rpq words savedq">{q}<button type="button" onClick={() => set({ ripple_alerts: searches.filter((x) => x !== q) })} aria-label={T("Remove {name}", { name: q })}><Icon n="x" size={12} /></button></span>))
+              : <span className="m">{T("In Ripples, search, then press the bell beside the search box.")}</span>} />
+          )}
+        </React.Fragment>
+      ))}
+    </Section>
+  );
+}
+
+function Sounds({ s, set }) {
+  const p = { ...SOUND_DEFAULTS, ...(s.alert_sound && typeof s.alert_sound === "object" ? s.alert_sound : {}) };
+  const names = { ting: T("Ting"), chime: T("Chime"), drop: T("Drop"), pop: T("Pop"), bell: T("Bell") };
+  const save = (patch) => set({ alert_sound: { ...p, ...patch } });
+  return (
+    <Section title={T("Sounds")} sub={T("A short sound when an alert arrives while MarketNavi is open in a browser tab on this computer. Browsers only allow sound after you have clicked once on the page.")}>
+      <Row title={<><Icon n="bell-ring" size={16} /> {T("Play a sound for new alerts")}</>}>
+        <Switch label={T("Play a sound for new alerts")} on={p.on} onChange={(v) => { save({ on: v }); if (v) playSound(p.news); }} />
+      </Row>
+      {p.on && [["news", T("News alerts")], ["reading", T("Reading alerts")], ["other", T("Other alerts")]].map(([k, l]) => (
+        <Row key={k} sub title={l}>
+          <select value={p[k]} onChange={(e) => { save({ [k]: e.target.value }); playSound(e.target.value); }} aria-label={l}>
+            {SOUNDS.map((x) => <option key={x} value={x}>{names[x]}</option>)}
+          </select>
+          <button type="button" className="ghost icon bordered" onClick={() => playSound(p[k])} title={T("Play")} aria-label={T("Play")}><Icon n="play" size={15} /></button>
+        </Row>
+      ))}
     </Section>
   );
 }

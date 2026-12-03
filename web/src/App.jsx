@@ -13,7 +13,8 @@ import Icon, { TONE } from "./components/Icon.jsx";
 import Snapshot from "./pages/snapshot/Snapshot.jsx";
 import Nda, { Signed } from "./components/Nda.jsx";
 import { call } from "./lib/service.js";
-import { settleZone } from "./lib/account.js";
+import { settleZone, preferences } from "./lib/account.js";
+import { play as playSound, soundFor } from "./lib/sound.js";
 // Each page loads when first opened (the Quick Snapshot, the usual first page, comes with the app).
 // Each page's code, fetched ahead once the app has opened (so moving between pages never waits on a download).
 const LOAD = {};
@@ -201,24 +202,33 @@ export default function App() {
   );
 }
 
-// 🔔 Alerts, with how many are unread (checked when the app opens and every 5 minutes).
+// 🔔 Alerts, with how many are unread (checked when the app opens and every minute). A new alert plays its sound
+// when the member has sounds on (Settings → Alerts → Sounds; lib/sound.js).
 function Bell({ on }) {
   const [n, setN] = useState(0);
   useEffect(() => {
-    let live = true;
+    let live = true, since = new Date().toISOString(), prefs = null, prefsAt = 0;
     const count = async () => {
       try {
         const u = await me();
         const { count: c } = await supabase.from("user_notifications").select("id", { count: "exact", head: true })
           .eq("user_id", u.user.id).eq("is_read", false).neq("alert_type", "group_invite").not("alert_type", "like", "%_HELD");
         if (live) setN(c || 0);
+        if (Date.now() - prefsAt > 5 * 60000) { prefs = ((await preferences()).settings || {}).alert_sound || null; prefsAt = Date.now(); }
+        if (prefs && prefs.on && document.visibilityState === "visible") {
+          const { data } = await supabase.from("user_notifications").select("alert_type,created_at").eq("user_id", u.user.id)
+            .gt("created_at", since).neq("alert_type", "test").not("alert_type", "like", "%_HELD").order("created_at", { ascending: false }).limit(5);
+          if (data && data.length) { since = data[0].created_at; const s = soundFor(prefs, data[0].alert_type); if (s) playSound(s); }
+        }
       } catch (e) { /* no count */ }
     };
     count();
-    const t = setInterval(count, 5 * 60000);
+    const t = setInterval(count, 60000);
+    const fresh = () => { prefsAt = 0; };
+    window.addEventListener("mn-settings", fresh);
     const f = () => count();
     window.addEventListener("hashchange", f);
-    return () => { live = false; clearInterval(t); window.removeEventListener("hashchange", f); };
+    return () => { live = false; clearInterval(t); window.removeEventListener("hashchange", f); window.removeEventListener("mn-settings", fresh); };
   }, []);
   return (
     <a className={"ghost icon bell" + (on ? " on" : "")} href="#alerts" title={n ? T("{n} unread alerts", { n }) : T("Alerts")} aria-label={n ? T("{n} unread alerts", { n }) : T("Alerts")}>

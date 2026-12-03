@@ -15,7 +15,10 @@ const OPEN = ["BULLISH_THRESHOLD", "BEARISH_THRESHOLD", "TREND_UP", "TREND_DOWN"
 const HELD = OPEN.map((k) => k + "_HELD");
 const QUIET = ["invite_joined", "group_invite", "group_joined", "moderation_warning", "report_update"];
 const ICON = { TREND_UP: "trending-up", TREND_DOWN: "trending-down", STRETCH_UP: "target", STRETCH_DOWN: "target", FLOW_UP: "audio-lines", FLOW_DOWN: "audio-lines", BULLISH_THRESHOLD: "globe", BEARISH_THRESHOLD: "globe",
-  funnel: "funnel", study: "microscope", chart_share: "share", prism: "search", group_invite: "users", invite_joined: "users", group_joined: "users", moderation_warning: "triangle-exclamation-point", report_update: "shield", autowatch: "star", price_health: "triangle-exclamation-point", bulletin: "megaphone" };
+  funnel: "funnel", study: "microscope", chart_share: "share", prism: "search", group_invite: "users", invite_joined: "users", group_joined: "users", moderation_warning: "triangle-exclamation-point", report_update: "shield", autowatch: "star", price_health: "triangle-exclamation-point", bulletin: "megaphone",
+  // 🌊 news alerts (news_alerts.py)
+  news_mine: "newspaper", news_spike: "flame", news_tone: "activity", news_big: "megaphone", news_topic: "layers", news_quiet: "circle-question-mark",
+  news_search: "search", news_digest: "radio" };
 
 export default function Alerts() {
   const [rows, setRows] = useState(null);
@@ -55,6 +58,7 @@ export default function Alerts() {
     if (n.alert_type === "price_health") return "Price health";      // admins only (Admin is English)
     if (n.alert_type === "bulletin") return "Breaking-news special";
     if (n.alert_type === "broadcast") return "MarketNavi.ai";        // a message from us (Admin → Broadcast)
+    if (String(n.alert_type).startsWith("news_")) return n.asset_name || T("Ripples");
     const s = String(n.asset_symbol || "").trim();
     const c = s && Object.keys(wl.crypto || {}).find((k) => k.toLowerCase() === s.toLowerCase());
     const v = c ? (wl.crypto || {})[c] : null;
@@ -68,6 +72,10 @@ export default function Alerts() {
     if (n.alert_type === "price_health") return "#admin/system";
     if (n.alert_type === "bulletin") return "#admin/bulletins";
     if (n.alert_type === "broadcast") return null;
+    if (String(n.alert_type).startsWith("news_")) {        // a news alert opens Ripples, searched for what it is about
+      const m = /^news:(mine|spike|tone|quiet|topic|search):([^:]+)/.exec(String(n.asset_symbol || ""));
+      return m ? `#ripples/${encodeURIComponent(m[2])}` : "#ripples";
+    }
     if (n.alert_type === "funnel") return "#signals/" + (String(n.message || "").toLowerCase().includes("equit") ? "equity" : "crypto");
     if (!s) return null;
     const c = Object.keys(wl.crypto || {}).find((k) => k.toLowerCase() === s.toLowerCase());
