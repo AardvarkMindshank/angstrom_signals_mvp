@@ -3871,5 +3871,8 @@
   "Going back or reloading usually fixes it.": "戻るか再読み込みすると、たいてい直ります。",
   "Reload": "再読み込み",
   "Reset the chart's view": "チャートの表示をリセット",
-  "Go to the latest candle": "最新のローソク足へ"
+  "Go to the latest candle": "最新のローソク足へ",
+  "Your Pre-Trading Check-in: {day}": "取引前のチェックイン：{day}",
+  "Your Post-Trading Check-in: {day}": "取引後のチェックイン：{day}",
+  "Your course for the day: the points your Post-Trading Check-in ticks against.": "今日の針路：取引後のチェックインで照らし合わせるポイントです。"
 }

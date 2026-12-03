@@ -2111,3 +2111,5 @@ table.pick.foldt tbody tr:not(.detail):hover td.sticky { --pinbg: var(--ang-hove
 .chbtns .ghost.icon { width: 30px; height: 30px; min-height: 30px; padding: 0; border-radius: 8px; background: var(--ang-surface);
   border: 1px solid var(--ang-border); box-shadow: 0 1px 2px rgba(6,26,50,.12); opacity: .85; }
 .chbtns .ghost.icon:hover { opacity: 1; }
+.jmorning .jcheck { flex: 1 1 100%; min-width: 0; }   /* the Pre-Trading Check-in: styled as the Post-Trading one */
+.jpre .jstep { align-self: center; }

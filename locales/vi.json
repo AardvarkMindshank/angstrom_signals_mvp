@@ -3871,5 +3871,8 @@
   "Going back or reloading usually fixes it.": "Quay lại hoặc tải lại thường sẽ khắc phục được.",
   "Reload": "Tải lại",
   "Reset the chart's view": "Đặt lại chế độ xem biểu đồ",
-  "Go to the latest candle": "Đến nến mới nhất"
+  "Go to the latest candle": "Đến nến mới nhất",
+  "Your Pre-Trading Check-in: {day}": "Check-in trước giao dịch của bạn: {day}",
+  "Your Post-Trading Check-in: {day}": "Check-in sau giao dịch của bạn: {day}",
+  "Your course for the day: the points your Post-Trading Check-in ticks against.": "Hướng đi của bạn hôm nay: những điểm mà check-in sau giao dịch sẽ đối chiếu."
 }

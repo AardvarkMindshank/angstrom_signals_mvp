@@ -3871,5 +3871,8 @@
   "Going back or reloading usually fixes it.": "返回或重新加载通常可以解决。",
   "Reload": "重新加载",
   "Reset the chart's view": "重置图表视图",
-  "Go to the latest candle": "转到最新K线"
+  "Go to the latest candle": "转到最新K线",
+  "Your Pre-Trading Check-in: {day}": "你的交易前签到：{day}",
+  "Your Post-Trading Check-in: {day}": "你的交易后签到：{day}",
+  "Your course for the day: the points your Post-Trading Check-in ticks against.": "你今天的航向：交易后签到要对照的要点。"
 }

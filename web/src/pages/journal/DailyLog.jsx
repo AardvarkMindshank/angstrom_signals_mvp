@@ -7,7 +7,7 @@ import { closes, connections } from "../../lib/api.js";
 import { watchlists, keyFor } from "../../lib/assets.js";
 import { price as fmtPrice, pct, tone } from "../../lib/format.js";
 import { journalDays, saveJournalDay, tradesByDay, readingsOn, heldOn, todayIn, shiftDay, mondayOf, blankDay, PLAN_MAX, tradedOn, tradingDay, checkedIn, lastTradingDay, streak } from "../../lib/journal.js";
-import { Video, Outlook, Passage, VideoPop, fresh, versioned, clock as mmss } from "../snapshot/Snapshot.jsx";
+import { Video, Outlook, Passage } from "../snapshot/Snapshot.jsx";
 import { Rich } from "../../components/Navigator.jsx";
 import { Logo, assetHref } from "../../components/Search.jsx";
 import { tickerOf, useLogos } from "../../components/Fold.jsx";
@@ -29,6 +29,8 @@ const loc = () => ({ "zh-CN": "zh-CN", "pt-BR": "pt-BR", th: "th-TH-u-ca-gregory
 const monthLabel = (d) => new Intl.DateTimeFormat(loc(), { month: "short", timeZone: "UTC" }).format(new Date(d + "T12:00:00Z"));
 const dayLabel = (d) => new Intl.DateTimeFormat(loc(), { weekday: "short", day: "numeric", timeZone: "UTC" }).format(new Date(d + "T12:00:00Z"));
 const shortDay = (d) => new Intl.DateTimeFormat(loc(), { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(d + "T12:00:00Z"));
+// The two check-ins' dates, written the same way: "Tuesday, Oct 6" (Angus, 3 Dec 2026)
+const checkDay = (d) => new Intl.DateTimeFormat(lang, { weekday: "long", day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(d + "T12:00:00Z"));
 const longDay = (d) => new Intl.DateTimeFormat(loc(), { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(d + "T12:00:00Z"));
 const clock = (iso, zone) => { try { return new Intl.DateTimeFormat(loc(), { hour: "2-digit", minute: "2-digit", timeZone: zone }).format(new Date(iso)); } catch (e) { return ""; } };
 const REGIME = () => ({ trending_up: [T("Trending up"), "up"], trending_down: [T("Trending down"), "down"], trending_mixed: [T("Trending, mixed"), "side"],
@@ -177,7 +179,6 @@ export default function DailyLog({ account, day: asked }) {
             onSaved={(r) => { saved(due)(r); if (r.checked_in_at) setDone(due); }} />}
           {!due && done && day === today && <p className="jdone" role="status"><Icon n="circle-check" size={18} tone={false} />{T("Checked in on {day}. Now chart today's course.", { day: shortDay(done) })}</p>}
           <section className="jmorning" aria-label={T("Morning")}>
-            <VideoTile day={day} />
             <PlanBox stored={stored(day)} day={day} step={due ? 2 : 0} onSaved={saved(day)} />
           </section>
           <details className="jlisten">
@@ -245,8 +246,10 @@ function PlanBox({ stored, day, step, onSaved }) {
   // The words stay in the box until they are saved, so nothing typed is lost if the save fails.
   const add = async (e) => { e.preventDefault(); const t = text.trim(); if (!t || plan.length >= PLAN_MAX) return; if (await save([...plan, { t, s: null }])) setText(""); };
   return (
-    <div className="jpp">
-      <span className="jpphead">{step ? <b className="jstep">{step}</b> : <Icon n="sun" size={16} tone={false} />}{T("Your course · {day}", { day: shortDay(day) })}</span>
+    <section className="jcheck jpre">
+      <div className="jsechead">{step ? <b className="jstep">{step}</b> : <span className="jmoon"><Icon n="sun" size={18} tone={false} /></span>}
+        <h2>{T("Your Pre-Trading Check-in: {day}", { day: checkDay(day) })}</h2>
+        <span className="m">{T("Your course for the day: the points your Post-Trading Check-in ticks against.")}</span></div>
       {plan.length > 0 && (
         <span className="jpoints">
           {plan.map((p, i) => (
@@ -264,29 +267,8 @@ function PlanBox({ stored, day, step, onSaved }) {
           <button type="submit" className="ghost" disabled={!text.trim()} aria-label={T("Add")} title={T("Add")}><Icon n="plus" size={16} /></button>
         </form>
       )}
-      <span className="jppfoot" role="status">{msg || T("Your course, turned into points the check-in can tick against.")}</span>
-    </div>
-  );
-}
-
-// The day's video as the mock-up's tile: its picture, a play button and its length; it plays in a window over the page.
-function VideoTile({ day }) {
-  const [meta, setMeta] = useState(undefined);
-  const [play, setPlay] = useState(false);
-  useEffect(() => { fresh("video/videos.json").then((r) => (r.ok ? r.json() : {})).then(setMeta).catch(() => setMeta({})); }, []);
-  const m = meta && meta[day] && typeof meta[day] === "object" ? meta[day] : null;
-  const urls = m ? { land: versioned(`video/${day}_land.mp4`, m.made_at), port: versioned(`video/${day}_port.mp4`, m.made_at),
-    lp: versioned(`video/${day}_land.jpg`, m.made_at), pp: versioned(`video/${day}_port.jpg`, m.made_at) } : null;
-  return (
-    <>
-      <button type="button" className="jvid" disabled={!urls} onClick={() => setPlay(true)} style={urls ? { backgroundImage: `url("${urls.lp}")` } : undefined}
-        aria-label={urls ? T("Play the daily video") : T("No video this day")}>
-        {!urls && <svg width="220" height="124" viewBox="0 0 220 124" aria-hidden="true" className="jvidwave"><path d="M0 92 C40 80 60 100 100 70 S160 50 220 30 V124 H0Z" fill="rgba(198,148,32,.25)" /><path d="M0 92 C40 80 60 100 100 70 S160 50 220 30" fill="none" stroke="#c69420" strokeWidth="2" /></svg>}
-        {urls && <span className="jvidplay"><svg width="20" height="20" viewBox="0 0 24 24" fill="#061a32" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg></span>}
-        <span className="jvidlabel">{meta === undefined ? T("Loading…") : urls ? T("Daily video · {length}", { length: mmss(m.seconds) }) : T("No video this day")}</span>
-      </button>
-      {play && urls && <VideoPop urls={urls} onClose={() => setPlay(false)} />}
-    </>
+      {msg && <span className="jppfoot" role="status">{msg}</span>}
+    </section>
   );
 }
 
@@ -421,7 +403,7 @@ function CheckIn({ row, setRow, day, today, future, stored, auto, onSaved, head 
   const toggleTag = (k) => set({ tags: row.tags.includes(k) ? row.tags.filter((x) => x !== k) : [...row.tags, k] });
   return (
     <section className="jcheck">
-      {head || <div className="jsechead"><span className="jmoon"><Icon n="notebook-pen" size={18} tone={false} /></span><h2>{T("Check-in: {day}", { day: new Intl.DateTimeFormat(lang, { weekday: "long", day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(day + "T12:00:00Z")) })}</h2>
+      {head || <div className="jsechead"><span className="jmoon"><Icon n="notebook-pen" size={18} tone={false} /></span><h2>{T("Your Post-Trading Check-in: {day}", { day: checkDay(day) })}</h2>
         <span className="m">{T("How this day went. Complete it in the evening or the following day to capture your sentiment.")}</span></div>}
       {future ? <p className="sub">{T("The check-in opens on the day.")}</p> : (
         <>

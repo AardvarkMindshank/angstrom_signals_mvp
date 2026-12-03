@@ -3871,5 +3871,8 @@
   "Going back or reloading usually fixes it.": "Revenir en arrière ou recharger règle généralement le problème.",
   "Reload": "Recharger",
   "Reset the chart's view": "Réinitialiser la vue du graphique",
-  "Go to the latest candle": "Aller à la dernière bougie"
+  "Go to the latest candle": "Aller à la dernière bougie",
+  "Your Pre-Trading Check-in: {day}": "Votre check-in avant trading : {day}",
+  "Your Post-Trading Check-in: {day}": "Votre check-in après trading : {day}",
+  "Your course for the day: the points your Post-Trading Check-in ticks against.": "Votre cap du jour : les points que votre check-in après trading coche."
 }

@@ -3871,5 +3871,8 @@
   "Going back or reloading usually fixes it.": "Geri gitmek veya yeniden yüklemek genellikle sorunu çözer.",
   "Reload": "Yeniden yükle",
   "Reset the chart's view": "Grafik görünümünü sıfırla",
-  "Go to the latest candle": "En son mum çubuğuna git"
+  "Go to the latest candle": "En son mum çubuğuna git",
+  "Your Pre-Trading Check-in: {day}": "İşlem Öncesi Check-in'iniz: {day}",
+  "Your Post-Trading Check-in: {day}": "İşlem Sonrası Check-in'iniz: {day}",
+  "Your course for the day: the points your Post-Trading Check-in ticks against.": "Günün rotası: İşlem Sonrası Check-in'inizin işaretleyeceği noktalar."
 }

@@ -3871,5 +3871,8 @@
   "Going back or reloading usually fixes it.": "การย้อนกลับหรือโหลดใหม่มักจะแก้ไขได้",
   "Reload": "โหลดใหม่",
   "Reset the chart's view": "รีเซ็ตมุมมองกราฟ",
-  "Go to the latest candle": "ไปที่แท่งเทียนล่าสุด"
+  "Go to the latest candle": "ไปที่แท่งเทียนล่าสุด",
+  "Your Pre-Trading Check-in: {day}": "เช็กอินก่อนเทรดของคุณ: {day}",
+  "Your Post-Trading Check-in: {day}": "เช็กอินหลังเทรดของคุณ: {day}",
+  "Your course for the day: the points your Post-Trading Check-in ticks against.": "เส้นทางของวันนี้: ประเด็นที่เช็กอินหลังเทรดของคุณจะใช้ตรวจสอบ"
 }

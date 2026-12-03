@@ -3871,5 +3871,8 @@
   "Going back or reloading usually fixes it.": "Kembali atau memuat ulang biasanya memperbaikinya.",
   "Reload": "Muat ulang",
   "Reset the chart's view": "Atur ulang tampilan grafik",
-  "Go to the latest candle": "Ke candle terbaru"
+  "Go to the latest candle": "Ke candle terbaru",
+  "Your Pre-Trading Check-in: {day}": "Check-in Sebelum Trading Anda: {day}",
+  "Your Post-Trading Check-in: {day}": "Check-in Setelah Trading Anda: {day}",
+  "Your course for the day: the points your Post-Trading Check-in ticks against.": "Arah Anda hari ini: poin-poin yang dicentang oleh check-in setelah trading Anda."
 }
