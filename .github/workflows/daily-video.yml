@@ -91,19 +91,6 @@ jobs:
           for f in kokoro-v1.0.onnx voices-v1.0.bin; do
             curl -sSfL --retry 12 --retry-delay 30 --retry-all-errors -o out/video/voice_model/$f $kokoro/$f
           done
-      - name: Person-outline model for the weather effect (cached)
-        id: person
-        uses: actions/cache@v4
-        with:
-          path: out/video/person_model
-          key: u2net-human-seg-v1
-      - name: Person-outline model (download when not cached)
-        if: steps.person.outputs.cache-hit != 'true'
-        run: |
-          mkdir -p out/video/person_model
-          curl -sSfL --retry 6 --retry-delay 20 --retry-all-errors -o out/video/person_model/u2net_human_seg.onnx \
-            https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2net_human_seg.onnx \
-            || echo "The person-outline model didn't download: the weather grade covers the whole picture today."
       - name: Captain clips and music
         run: |
           [ -n "$LAB_KEY" ] || { echo "AVATAR_LAB_KEY is not set"; exit 1; }

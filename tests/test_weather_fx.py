@@ -47,14 +47,11 @@ def test_a_clip_whose_sound_ends_early_does_not_hang(tmp_path):
     assert out.exists()
 
 
-def test_the_presenter_outline_comes_from_each_frame():
-    """3 Dec 2026: a fixed outline showed its edge when the head moved. The grade now takes each frame's outline."""
+def test_the_grade_is_the_same_all_over_the_picture():
+    """3 Dec 2026: an outline of the presenter, fixed or per frame, flickered at the hair. The grade has no edges."""
     import numpy as np
 
-    frame = w.frames((40, 40), "rough", "out", None, 25.0)
-    a = np.full((40, 40, 3), 200, np.uint8)
-    here, there = np.zeros((40, 40), np.float32), np.zeros((40, 40), np.float32)
-    here[:, :20], there[:, 20:] = 1, 1                      # the presenter moved from the left half to the right
-    left_then, left_now = frame(a, 0.0, here)[20, 5], frame(a, 0.04, there)[20, 5]
-    assert left_then.mean() > left_now.mean()             # the left keeps its light only while he is there
-    assert frame(a, 0.0, None).shape == (40, 40, 3)       # no model: everything graded alike
+    sky, clear = np.zeros((40, 40), np.float32), np.zeros((40, 40), np.float32)
+    frame = w.frames((40, 40), "changeable", "out", sky, clear, 25.0)        # changeable: no rain to tell apart
+    out = frame(np.full((40, 40, 3), 200, np.uint8), 0.0).astype(int)
+    assert (out[:, 0] == out[:, 39]).all()                  # left and right alike, whoever stands where
