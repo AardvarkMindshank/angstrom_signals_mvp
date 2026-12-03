@@ -3953,5 +3953,13 @@
   "Turning upbeat": "Wird positiver",
   "Turning downbeat": "Wird düsterer",
   "Steady": "Gleichbleibend",
-  "Tone read from the headline's words; the AI hasn't read this story yet.": "Ton aus den Wörtern der Schlagzeile gelesen; die KI hat diese Meldung noch nicht gelesen."
+  "Tone read from the headline's words; the AI hasn't read this story yet.": "Ton aus den Wörtern der Schlagzeile gelesen; die KI hat diese Meldung noch nicht gelesen.",
+  "Outlet": "Medium",
+  "Topic": "Thema",
+  "Words": "Wörter",
+  "Clear the search": "Suche leeren",
+  "Filter by asset, outlet, topic or word; separate with commas": "Nach Wert, Medium, Thema oder Wort filtern; mit Kommas trennen",
+  "Find “{w}” in headlines": "„{w}“ in Schlagzeilen finden",
+  "Nothing in view matches “{w}”.": "Nichts im Blick passt zu „{w}“.",
+  "Same kind: either one. Different kinds: both. Esc clears.": "Gleiche Art: eines davon. Verschiedene Arten: beides. Esc leert."
 }

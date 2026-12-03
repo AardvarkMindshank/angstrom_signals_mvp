@@ -3953,5 +3953,13 @@
   "Turning upbeat": "正转向乐观",
   "Turning downbeat": "正转向悲观",
   "Steady": "平稳",
-  "Tone read from the headline's words; the AI hasn't read this story yet.": "基调由标题用词判断；AI 还没有读过这条新闻。"
+  "Tone read from the headline's words; the AI hasn't read this story yet.": "基调由标题用词判断；AI 还没有读过这条新闻。",
+  "Outlet": "媒体",
+  "Topic": "话题",
+  "Words": "词语",
+  "Clear the search": "清除搜索",
+  "Filter by asset, outlet, topic or word; separate with commas": "按资产、媒体、话题或词语筛选；用逗号分隔",
+  "Find “{w}” in headlines": "在标题中查找“{w}”",
+  "Nothing in view matches “{w}”.": "视图中没有与“{w}”匹配的内容。",
+  "Same kind: either one. Different kinds: both. Esc clears.": "同类：任一即可。不同类：同时满足。按 Esc 清除。"
 }

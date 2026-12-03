@@ -3953,5 +3953,13 @@
   "Turning upbeat": "Ficando positivo",
   "Turning downbeat": "Ficando negativo",
   "Steady": "Estável",
-  "Tone read from the headline's words; the AI hasn't read this story yet.": "Tom lido das palavras da manchete; a IA ainda não leu esta notícia."
+  "Tone read from the headline's words; the AI hasn't read this story yet.": "Tom lido das palavras da manchete; a IA ainda não leu esta notícia.",
+  "Outlet": "Veículo",
+  "Topic": "Tema",
+  "Words": "Palavras",
+  "Clear the search": "Limpar a busca",
+  "Filter by asset, outlet, topic or word; separate with commas": "Filtre por ativo, veículo, tema ou palavra; separe com vírgulas",
+  "Find “{w}” in headlines": "Procurar “{w}” nas manchetes",
+  "Nothing in view matches “{w}”.": "Nada à vista corresponde a “{w}”.",
+  "Same kind: either one. Different kinds: both. Esc clears.": "Mesmo tipo: qualquer um. Tipos diferentes: ambos. Esc limpa."
 }

@@ -3953,5 +3953,13 @@
   "Turning upbeat": "Devient positif",
   "Turning downbeat": "Devient sombre",
   "Steady": "Stable",
-  "Tone read from the headline's words; the AI hasn't read this story yet.": "Ton lu dans les mots du titre ; l'IA n'a pas encore lu cet article."
+  "Tone read from the headline's words; the AI hasn't read this story yet.": "Ton lu dans les mots du titre ; l'IA n'a pas encore lu cet article.",
+  "Outlet": "Média",
+  "Topic": "Sujet",
+  "Words": "Mots",
+  "Clear the search": "Effacer la recherche",
+  "Filter by asset, outlet, topic or word; separate with commas": "Filtrer par actif, média, sujet ou mot ; séparez par des virgules",
+  "Find “{w}” in headlines": "Chercher « {w} » dans les titres",
+  "Nothing in view matches “{w}”.": "Rien de visible ne correspond à « {w} ».",
+  "Same kind: either one. Different kinds: both. Esc clears.": "Même type : l'un ou l'autre. Types différents : les deux. Échap efface."
 }

@@ -83,7 +83,7 @@ async function loadMine() {
   return { held: Object.values(held).sort((a, b) => b.value - a.value), watch };
 }
 
-export default function Ripples({ screen }) {    // screen: in a pop-out window of its own (lib/screen.js)
+export default function Ripples({ screen, q: q0 }) {    // screen: in a pop-out window of its own (lib/screen.js)
   const box = useRef(null);
   const [width, setWidth] = useState(1000);
   const [list, setList] = useState(null);          // the stories in view (live) or of the replayed day
@@ -111,6 +111,13 @@ export default function Ripples({ screen }) {    // screen: in a pop-out window 
   const drag = useRef(null);                       // {x, pan, moved}
   const [dragging, setDragging] = useState(false);
   const panel = useRef(null);
+  // 🔎 the search: comma-separated assets, outlets, topics or words (from the address, so a pop-out or bookmark keeps it)
+  const [qs, setQs] = useState(() => String(q0 || "").split(",").map((x) => x.trim()).filter(Boolean));
+  const keepQ = (list) => {
+    setQs(list);
+    const v = list.join(","), base = screen ? "#screen/ripples" : "#ripples";
+    try { window.history.replaceState(null, "", v ? `${base}/${encodeURIComponent(v)}` : base); } catch (e) { /* older browser */ }
+  };
   // ☀️ the pond follows the app's day or night look
   const [light, setLight] = useState(() => !document.documentElement.classList.contains("night"));
   useEffect(() => {
@@ -280,6 +287,29 @@ export default function Ripples({ screen }) {    // screen: in a pop-out window 
     const guess = s.sentiment == null ? wordTone(s.title) : null;
     return { ...s, t, tags: uniq, sentiment: s.sentiment != null ? Number(s.sentiment) : guess, guessed: s.sentiment == null && guess != null };
   }), [all, spot, bySym]);
+  // 🔎 what each search word is: an asset, a topic, an outlet, or else words to find in headlines
+  const outletNames = useMemo(() => { const m = new Map(); view.forEach((s) => (s.sources || []).forEach((o) => { if (o.source) m.set(String(o.source), (m.get(String(o.source)) || 0) + 1); })); return m; }, [view]);
+  const topicNames = useMemo(() => { const m = new Set(); view.forEach((s) => s.tags.forEach((g) => { if (g.kind === "topic") m.add(g.sym); })); return [...m]; }, [view]);
+  const tagSyms = useMemo(() => { const m = new Set(); view.forEach((s) => s.tags.forEach((g) => { if (g.kind !== "topic") m.add(g.sym); })); return [...m]; }, [view]);
+  const classify = (text) => {
+    const low = text.toLowerCase(), up = text.toUpperCase();
+    const sym = tagSyms.find((x) => x.toLowerCase() === low) || (assets.find((a) => String(a.symbol || "").toLowerCase() === low) || {}).symbol;
+    if (sym) return { text, low, kind: "asset", sym: String(sym).toUpperCase() === "GOLD" ? "Gold" : String(sym).toUpperCase() === "OIL" ? "Oil" : String(sym).toUpperCase() };
+    const tp = topicNames.find((x) => x.toLowerCase() === low);
+    if (tp) return { text, low, kind: "topic", sym: tp };
+    const named = assets.find((a) => String(a.name || "").toLowerCase() === low);
+    if (named) return { text, low, kind: "asset", sym: String(named.symbol || "").toUpperCase() };
+    if (low.length >= 2 && [...outletNames.keys()].some((o) => o.toLowerCase().includes(low))) return { text, low, kind: "outlet" };
+    if (low.length >= 3) { const a = assets.find((x) => String(x.name || "").toLowerCase().startsWith(low)); if (a) return { text, low, kind: "asset", sym: String(a.symbol || "").toUpperCase() }; }
+    return { text, low, kind: "words", up };
+  };
+  const toks = qs.map(classify);
+  const qOn = toks.length > 0;
+  const hit = (s, t) => t.kind === "asset" ? s.tags.some((g) => g.sym === t.sym) : t.kind === "topic" ? s.tags.some((g) => g.kind === "topic" && g.sym === t.sym)
+    : t.kind === "outlet" ? (s.sources || []).some((o) => String(o.source || "").toLowerCase().includes(t.low))
+    : [s.title, ...(s.sources || []).map((o) => o.title)].join(" ").toLowerCase().includes(t.low);
+  // the same kind means either one, different kinds mean both
+  const qm = (s) => !qOn || ["asset", "topic", "outlet", "words"].every((k) => { const l = toks.filter((t) => t.kind === k); return !l.length || l.some((t) => hit(s, t)); });
   // stories two or more outlets carry, and any naming your own assets (a single outlet's report is mostly noise)
   const shown = view.filter((s) => s.t <= at && s.t <= viewAt + 15 * MIN && viewAt - s.t <= SPAN + 20 * MIN
     && ((s.outlets || 1) >= 2 || s.id === sel || s.tags.some((g) => mySyms.has(g.sym)))
@@ -313,7 +343,8 @@ export default function Ripples({ screen }) {    // screen: in a pop-out window 
       || (s.topics || []).some((tp) => (x.topics || []).includes(tp))));
   };
   const linked = new Set(linkOf(sStory).map((x) => x.id));
-  const lit = (s) => (!sStory && !focus) || s.id === sel || linked.has(s.id);
+  const lit = (s) => qm(s) && ((!sStory && !focus) || s.id === sel || linked.has(s.id));
+  const ghost = (s) => qOn && !qm(s);              // outside the search: a faint ghost, so you still see how busy the rest is
 
   // 🌊 a ripple from a point; the linked stories flash as it reaches them (the rings run at 900 px a second)
   function ripple(s, size = 1) {
@@ -376,6 +407,7 @@ export default function Ripples({ screen }) {    // screen: in a pop-out window 
   const chipOf = Object.fromEntries(chips.map((c) => [c.sym, c]));
   const tethers = [];
   chips.forEach((c) => [...c.b.list].sort((x, y) => y.t - x.t).forEach((s, i) => {
+    if (ghost(s)) return;
     const p = pos(s), bright = focus === c.sym || (sStory && sStory.id === s.id);
     if (!bright && i >= 8) return;       // the faint web: an asset's eight latest stories, so BTC isn't a hundred lines
     // every asset's lines show faintly all the time; the picked asset's or story's light up
@@ -388,6 +420,7 @@ export default function Ripples({ screen }) {    // screen: in a pop-out window 
   shown.forEach((s) => { if (s.thread) (byThread[s.thread] = byThread[s.thread] || []).push(s); });
   Object.entries(byThread).forEach(([th, l]) => l.sort((a, b) => a.t - b.t).forEach((s, i) => {
     if (!i) return;
+    if (ghost(s) || ghost(l[i - 1])) return;
     const a = pos(l[i - 1]), b = pos(s), on = sStory && sStory.thread === th;
     arcs.push({ k: th + s.id, on, d: `M ${a.x} ${a.y} Q ${(a.x + b.x) / 2} ${Math.min(a.y, b.y) - Math.min(80, 30 + Math.abs(b.x - a.x) * 0.2)} ${b.x} ${b.y}` });
   }));
@@ -465,7 +498,7 @@ export default function Ripples({ screen }) {    // screen: in a pop-out window 
   }
   const fx = (s) => flash && flash.delays[s.id] != null ? { animationDelay: `${Math.round(flash.delays[s.id])}ms` } : null;
   const fkey = flash ? flash.at : 0;
-  const focusStories = focus && by[focus] ? [...by[focus].list].sort((a, b) => b.t - a.t) : [];
+  const focusStories = focus && by[focus] ? [...by[focus].list].filter(qm).sort((a, b) => b.t - a.t) : [];
   // the story read on the right under the pond: the one picked, else the asset's latest
   const shownStory = sStory || focusStories[0] || null;
 
@@ -482,8 +515,9 @@ export default function Ripples({ screen }) {    // screen: in a pop-out window 
             <button key={k} type="button" className={"rpmine" + (only[k] ? " on" : "")} aria-pressed={only[k]} onClick={() => setOnly({ ...only, [k]: !only[k] })}>
               <Icon n={only[k] ? "check" : ic} size={14} /> {l}</button>))}
         </div>
+        <RipSearch toks={toks} onChange={keepQ} view={view} tagSyms={tagSyms} topics={topicNames} outlets={outletNames} assets={assets} hit={hit} classify={classify} shownCount={(t) => shown.filter((s) => hit(s, t)).length} />
         <div className="rpctl">
-          {!screen && !phone && <button type="button" className="ghost icon bordered" onClick={() => popOut("ripples")} title={T("Open in its own window, for another screen")} aria-label={T("Open in its own window, for another screen")}><Icon n="external-link" size={16} /></button>}
+          {!screen && !phone && <button type="button" className="ghost icon bordered" onClick={() => popOut("ripples", qs.join(","))} title={T("Open in its own window, for another screen")} aria-label={T("Open in its own window, for another screen")}><Icon n="external-link" size={16} /></button>}
           <button type="button" className={"ghost bordered" + (heat ? " on" : "")} aria-pressed={heat} onClick={() => setHeat(!heat)} title={T("Heat")}><Icon n="flame" size={16} /> {T("Heat")}</button>
           <div className="seg" role="group" aria-label={T("Live or replay")}>
             <button type="button" className={mode === "live" ? "on" : ""} onClick={() => { setMode("live"); setNow(Date.now()); }}><span className="rplive" /> {T("Live")}</button>
@@ -525,7 +559,7 @@ export default function Ripples({ screen }) {    // screen: in a pop-out window 
             </React.Fragment>
           ))}
           {ticks.map((h) => <div key={h} className="rptick" style={{ left: X(h), height: ROW0 - 80 }}><span>{timeOf(h)}</span></div>)}
-          {heat && shown.map((s) => { const n = Math.min(s.outlets || 1, 12), p = pos(s), size = ((phone ? 90 : 130) + n * (phone ? 18 : 28)) * hazeK, c = tone(s.sentiment);
+          {heat && shown.filter((s) => !ghost(s)).map((s) => { const n = Math.min(s.outlets || 1, 12), p = pos(s), size = ((phone ? 90 : 130) + n * (phone ? 18 : 28)) * hazeK, c = tone(s.sentiment);
             return <div key={"h" + s.id} className="rpheat" style={{ left: p.x - size / 2, top: p.y - size / 2, width: size, height: size, background: `radial-gradient(circle, ${rgb(c, 0.07 + n * 0.032)} 0%, ${rgb(c, 0)} 70%)` }} />; })}
           <svg className="rpsvg" width={width} height={H} aria-hidden="true">
             {arcs.map((a) => <path key={a.k} d={a.d} fill="none" stroke={a.on ? "#e7bc54" : light ? "rgba(50,70,100,.3)" : "rgba(140,165,200,.28)"} strokeWidth={a.on ? 2 : 1.2} strokeDasharray="6 6" className={a.on ? "rpflow" : ""} />)}
@@ -537,14 +571,14 @@ export default function Ripples({ screen }) {    // screen: in a pop-out window 
             return (
               <button key={`${s.id}-${fx(s) ? fkey : 0}`} type="button" className={"rpnode" + (fx(s) ? " rpflash" : "")} onClick={() => pickStory(s)}
                 aria-label={`${s.title} · ${outlets(s.outlets || 1)}`} title={s.title}
-                style={{ left: p.x - p.r, top: p.y - p.r, width: 2 * p.r, height: 2 * p.r, opacity: lit(s) ? 1 : 0.28,
+                style={{ left: p.x - p.r, top: p.y - p.r, width: 2 * p.r, height: 2 * p.r, opacity: ghost(s) ? 0.07 : lit(s) ? 1 : 0.28,
                   borderColor: on ? "#e7bc54" : rgb(c, 0.95), background: `radial-gradient(circle at 35% 30%, ${rgb(c, 0.55 + k * 0.45)}, ${rgb(c, 0.15 + k * 0.3)})`,
                   boxShadow: `0 0 ${6 + k * 26}px ${rgb(c, 0.2 + k * 0.5)}` + (on ? ", 0 0 0 6px rgba(231,188,84,.2)" : ""), borderStyle: s.guessed ? "dashed" : "solid", zIndex: on ? 30 : 10, ...fx(s) }}>
                 {(s.outlets || 1) >= 5 && !phone ? s.outlets : ""}
               </button>
             );
           })}
-          {shown.filter((s) => labelled.has(s.id)).map((s) => {
+          {shown.filter((s) => labelled.has(s.id) && !ghost(s)).map((s) => {
             // above the bubble the label hangs from its bottom edge, so a longer title grows upwards, away from the bubble
             const p = pos(s), up = s.id % 2 === 0 && p.y - p.r > 90, on = s.id === sel, left = Math.max(LEFT, Math.min(width - 230, p.x - 110));
             const at = up ? { bottom: H - (p.y - p.r - 12) } : { top: p.y + p.r + 12 };
@@ -562,7 +596,7 @@ export default function Ripples({ screen }) {    // screen: in a pop-out window 
               style={{ left: c.x, top: c.y - 15, minWidth: c.w, borderColor: focus === c.sym ? "#e7bc54" : rgb(tone(c.mood), 0.9),
                 background: rgb(tone(c.mood), 0.2 + Math.min(c.b.list.length, 6) * 0.08),
                 boxShadow: heat ? `0 0 ${6 + c.b.list.length * 5}px ${rgb(tone(c.mood), 0.25 + c.b.list.length * 0.06)}` : "none",
-                opacity: focus && focus !== c.sym && !(sStory && sStory.tags.some((g) => g.sym === c.sym)) ? 0.4 : 1 }}>
+                opacity: qOn && !c.b.list.some(qm) ? 0.12 : focus && focus !== c.sym && !(sStory && sStory.tags.some((g) => g.sym === c.sym)) ? 0.4 : 1 }}>
               {c.sym}{c.b.list.length > 1 && <span>×{c.b.list.length}</span>}
             </button>
           ))}
@@ -580,11 +614,11 @@ export default function Ripples({ screen }) {    // screen: in a pop-out window 
             <div className="rpyou" aria-label={T("Your positions and watchlist")} onScroll={() => setYouY({})}>
               {youHeld.length > 0 && <span className="rpyouh">{T("Your positions")}</span>}
               {youHeld.map((h) => { const sym = symOfKey[h.key] || h.sym, n = you(sym).length;
-                return <YouItem key={h.key} sym={sym} on={focus === sym} n={n} mood={moodOf(you(sym))} right={usd(h.value)} up={h.pnl >= 0}
+                return <YouItem key={h.key} sym={sym} faint={qOn && !you(sym).some(qm)} on={focus === sym} n={n} mood={moodOf(you(sym))} right={usd(h.value)} up={h.pnl >= 0}
                   onPick={() => pickAsset(sym, chipOf[sym] ? { x: chipOf[sym].x + chipOf[sym].w / 2, y: chipOf[sym].y } : null)} />; })}
               {youWatch.length > 0 && <span className="rpyouh">{T("Your watchlist")}</span>}
               {youWatch.map((k) => { const sym = symOfKey[k] || k.split("|")[1], n = you(sym).length;
-                return <YouItem key={k} sym={sym} on={focus === sym} n={n} mood={moodOf(you(sym))} onPick={() => pickAsset(sym, chipOf[sym] ? { x: chipOf[sym].x + chipOf[sym].w / 2, y: chipOf[sym].y } : null)} />; })}
+                return <YouItem key={k} sym={sym} faint={qOn && !you(sym).some(qm)} on={focus === sym} n={n} mood={moodOf(you(sym))} onPick={() => pickAsset(sym, chipOf[sym] ? { x: chipOf[sym].x + chipOf[sym].w / 2, y: chipOf[sym].y } : null)} />; })}
             </div>
           )}
           <div className="rpnow" /><span className="rpnowlbl">{pan > MIN ? `${pan > 20 * HOUR ? dayOf(viewAt) + " · " : ""}${timeOf(viewAt)}` : mode === "live" ? T("Now") : timeOf(head)}</span>
@@ -640,8 +674,8 @@ export default function Ripples({ screen }) {    // screen: in a pop-out window 
               <span className="rpkicker">{T("Its stories")}</span>
               {focusStories.map((s) => <StoryRow key={s.id} s={s} on={s.id === (shownStory && shownStory.id)} onPick={() => pickStory(s, true)} />)}
             </>) : (<>
-              <span className="rpkicker">{T("The stories in view")} · {stories(shown.length)}</span>
-              {[...shown].sort((x, y) => y.t - x.t).slice(0, 80).map((x) => <StoryRow key={x.id} s={x} on={x.id === sel} onPick={() => pickStory(x, true)} />)}
+              <span className="rpkicker">{T("The stories in view")} · {stories(shown.filter(qm).length)}</span>
+              {[...shown].filter(qm).sort((x, y) => y.t - x.t).slice(0, 80).map((x) => <StoryRow key={x.id} s={x} on={x.id === sel} onPick={() => pickStory(x, true)} />)}
             </>)}
             </div></div>
             <div className="rpgrip" role="separator" aria-orientation="vertical" tabIndex={0} aria-valuemin={20} aria-valuemax={70} aria-valuenow={Math.round(split)}
@@ -676,9 +710,9 @@ export default function Ripples({ screen }) {    // screen: in a pop-out window 
   );
 }
 
-function YouItem({ sym, on, n, mood, right, up, onPick }) {
+function YouItem({ sym, on, n, mood, right, up, onPick, faint }) {
   return (
-    <button type="button" className={"rpyi" + (on ? " on" : "") + (n ? " news" : "")} onClick={onPick} aria-pressed={on} data-sym={sym}>
+    <button type="button" className={"rpyi" + (on ? " on" : "") + (n ? " news" : "") + (faint ? " faint" : "")} onClick={onPick} aria-pressed={on} data-sym={sym}>
       <span className="rpyit"><b>{sym}</b>{right && <span className={up ? "good" : "bad"}>{right}</span>}</span>
       <span className="rpyis"><i style={{ background: n ? rgb(tone(mood)) : "#2a3a50" }} />{n ? stories(n) : T("quiet")}</span>
     </button>
@@ -693,5 +727,63 @@ function StoryRow({ s, on, onPick }) {
       <span className="rpst"><span className="rptt">{s.title}</span>
         <span className="rpmeta"><b>{first}</b>{more > 0 ? ` +${more}` : ""} · {dayOf(s.t)} · {timeOf(s.t)}</span></span>
     </button>
+  );
+}
+
+// 🔎 The Ripples search box: each comma-separated entry becomes a chip that says what it was taken as (an asset, an
+// outlet, a topic or words in headlines), with suggestions and their counts as you type. Esc clears it all.
+function RipSearch({ toks, onChange, tagSyms, topics, outlets, assets, shownCount, classify }) {
+  const [typing, setTyping] = useState("");
+  const [open, setOpen] = useState(false);
+  const box = useRef(null);
+  useEffect(() => {
+    const off = (e) => { if (box.current && !box.current.contains(e.target)) setOpen(false); };
+    document.addEventListener("pointerdown", off); return () => document.removeEventListener("pointerdown", off);
+  }, []);
+  const words = toks.map((t) => t.text);
+  const add = (text) => { const t = String(text || "").trim(); if (t && !words.some((w) => w.toLowerCase() === t.toLowerCase())) onChange([...words, t]); setTyping(""); };
+  const low = typing.trim().toLowerCase();
+  const sugg = [];
+  if (low) {
+    const seen = new Set();
+    const push = (text, kind, n) => { const k = kind + text.toLowerCase(); if (seen.has(k) || sugg.length >= 8) return; seen.add(k); sugg.push({ text, kind, n }); };
+    tagSyms.filter((x) => x.toLowerCase().startsWith(low)).forEach((x) => push(x, "asset", shownCount({ kind: "asset", sym: x })));
+    assets.filter((a) => String(a.symbol || "").toLowerCase().startsWith(low) || String(a.name || "").toLowerCase().includes(low)).slice(0, 6)
+      .forEach((a) => { const x = String(a.symbol || "").toUpperCase(); push(x, "asset", shownCount({ kind: "asset", sym: x })); });
+    topics.filter((x) => x.toLowerCase().includes(low)).forEach((x) => push(x, "topic", shownCount({ kind: "topic", sym: x })));
+    [...outlets.keys()].filter((x) => x.toLowerCase().includes(low)).forEach((x) => push(x, "outlet", shownCount({ kind: "outlet", low: x.toLowerCase() })));
+    sugg.sort((a, b) => (b.n > 0) - (a.n > 0));
+    push(typing.trim(), "words", shownCount({ kind: "words", low }));
+  }
+  const KIND = { asset: T("Asset"), outlet: T("Outlet"), topic: T("Topic"), words: T("Words") };
+  const key = (e) => {
+    if (e.key === "Escape") { setTyping(""); onChange([]); setOpen(false); e.currentTarget.blur(); return; }
+    if (e.key === "Enter") { e.preventDefault(); if (sugg[0] && sugg[0].kind !== "words") add(sugg[0].text); else add(typing); return; }
+    if (e.key === ",") { e.preventDefault(); add(typing); return; }
+    if (e.key === "Backspace" && !typing && words.length) onChange(words.slice(0, -1));
+  };
+  const empty = toks.filter((t) => shownCount(t) === 0);
+  return (
+    <div className="rpsearch" ref={box} title={T("Same kind: either one. Different kinds: both. Esc clears.")}>
+      <div className="rpsbox" onClick={() => box.current && box.current.querySelector("input").focus()}>
+        <Icon n="search" size={15} />
+        {toks.map((t) => (
+          <span key={t.text} className={"rpq " + t.kind}><em>{KIND[t.kind]}</em>{t.kind === "words" ? `“${t.text}”` : t.sym || t.text}
+            <button type="button" onClick={(e) => { e.stopPropagation(); onChange(words.filter((w) => w !== t.text)); }} aria-label={T("Remove {name}", { name: t.text })}><Icon n="x" size={12} /></button></span>
+        ))}
+        <input value={typing} onChange={(e) => { const v = e.target.value; if (v.includes(",")) { v.split(",").slice(0, -1).forEach(add); setTyping(v.split(",").pop()); } else setTyping(v); setOpen(true); }}
+          onFocus={() => setOpen(true)} onKeyDown={key} placeholder={toks.length ? "" : T("Filter by asset, outlet, topic or word; separate with commas")} aria-label={T("Filter by asset, outlet, topic or word; separate with commas")} />
+        {toks.length > 0 && <button type="button" className="rpqclear" onClick={(e) => { e.stopPropagation(); onChange([]); }} aria-label={T("Clear the search")} title={T("Clear the search")}><Icon n="x" size={14} /></button>}
+      </div>
+      {open && sugg.length > 0 && (
+        <div className="rpsugg" role="listbox">
+          {sugg.map((g) => (
+            <button key={g.kind + g.text} type="button" role="option" aria-selected="false" className={g.n ? "" : "none"} onClick={() => { add(g.text); setOpen(false); }}>
+              <em>{KIND[g.kind]}</em><span>{g.kind === "words" ? T("Find “{w}” in headlines", { w: g.text }) : g.text}</span><b>{stories(g.n)}</b>
+            </button>))}
+        </div>
+      )}
+      {empty.length > 0 && <p className="rpqnone">{empty.map((t) => T("Nothing in view matches “{w}”.", { w: t.text })).join(" ")}</p>}
+    </div>
   );
 }

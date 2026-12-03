@@ -30,6 +30,6 @@ export function popOut(kind, key) {
   const url = `${window.location.pathname}${window.location.search}#screen/${kind}${key ? "/" + encodeURIComponent(key) : ""}`;
   const w = window.open(url, "mn-screen-" + kind, "popup,width=1600,height=960");
   if (w) { try { w.focus(); } catch (e) { /* another window's choice */ } }
-  if (key) announce(key);
+  if (key && kind === "chart") announce(key);
   return !!w;
 }

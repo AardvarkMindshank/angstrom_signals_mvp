@@ -59,7 +59,7 @@ export default function Screen({ kind, start, account }) {
         <Suspense fallback={<div className="empty" style={{ height: 520 }}>{T("Loading…")}</div>}>
           {kind === "chart" ? (who ? <Pro key={key} assetKey={key} who={who} title={title} account={account} />
             : <div className="empty">{T("That asset isn't one MarketNavi follows.")}</div>)
-            : kind === "ripples" ? <Ripples screen /> : <div className="empty">{T("That asset isn't one MarketNavi follows.")}</div>}
+            : kind === "ripples" ? <Ripples screen q={start} /> : <div className="empty">{T("That asset isn't one MarketNavi follows.")}</div>}
         </Suspense>
       </main>
     </div>
