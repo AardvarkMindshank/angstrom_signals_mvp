@@ -210,6 +210,103 @@ def run(db, minute: int | None = None, now: datetime | None = None, feed=None, s
         db.table("news_stories").update({"outlets": s["outlets"], "sources": s["sources"], "last_seen": s["last_seen"]}).eq("id", sid).execute()
     if now.hour == 3 and (minute is None or minute < 10):      # once a day: stories past their keep date go
         db.table("news_stories").delete().lt("last_seen", (now - timedelta(days=KEEP_DAYS)).isoformat()).execute()
+    try:
+        tagged = tag(db, now)
+    except Exception as exc:
+        tagged = f"tagging skipped ({type(exc).__name__})"
     more = sum(int(s["outlets"]) for s in changed.values())
     return (f"{stats['headlines']} headlines ({stats['feeds']} feeds, {stats['searches']} searches"
-            + (f", failed: {', '.join(stats['failed_names'])}" if stats["failed"] else "") + f"): {len(fresh)} new stories, {len(changed)} widened ({more} outlets)")
+            + (f", failed: {', '.join(stats['failed_names'])}" if stats["failed"] else "") + f"): {len(fresh)} new stories, {len(changed)} widened ({more} outlets); {tagged}")
+
+
+# ---------------------------------------------------------------------------------------------- step 2: tagging
+# Each story two or more outlets carry is tagged once by the AI an admin picks for "news" (Admin → System; Claude by
+# default, on its light model): its mood, the assets and topics it names, the event it belongs to (stories with the
+# same thread are about one event), and a two-line summary for stories three or more outlets carry. From the
+# headlines only. Prints counts and tokens only.
+TAG_BATCH = 40
+TAG_MIN_OUTLETS = 2
+SUMMARY_MIN_OUTLETS = 3
+STANDING_TOPICS = ("Interest rates", "Inflation", "Jobs", "Regulation", "Earnings", "AI boom", "Oil supply", "Tariffs and trade",
+                   "Crypto ETFs", "Stablecoins", "Hacks and security", "Geopolitics", "Banks", "Housing")
+LIGHT = {"claude": "claude-haiku-5-5"}
+
+TAG = """You tag market news stories for MarketNavi, an app for people who follow crypto and US stocks.
+For each story (its headline and other outlets' headlines on the same event) give:
+- "mood": how the news reads for the assets it is about, -1 (clearly bad) to 1 (clearly good); 0 when neutral or mixed.
+- "assets": the tickers it is clearly about: crypto (BTC, ETH, SOL, XRP …), US stocks (AAPL, NVDA, MSTR …), or these
+  markets: Oil, Gold, USD, Rates. At most 4. Empty when it names none.
+- "topics": 0 to 2 themes. Reuse a name from the topic list given when one fits; a new name only for a theme that is
+  clearly new (2 to 4 words, title case).
+- "thread": a short lower-case slug for the event (e.g. "nsa-crypto-warning"). Reuse a slug from the thread list given
+  when the story is about the same event; otherwise a new one.
+- "summary": only when asked for the story: two plain sentences of what happened and who reported it, from the
+  headlines only; no advice, no forecasts. Otherwise "".
+Reply with JSON only: [{"i": <number>, "mood": <-1..1>, "assets": [...], "topics": [...], "thread": "...", "summary": "..."}]"""
+
+
+def _json_list(text: str):
+    import json
+
+    a, b = (text or "").find("["), (text or "").rfind("]")
+    try:
+        return json.loads(text[a:b + 1]) if a >= 0 and b > a else []
+    except ValueError:
+        return []
+
+
+def tag(db, now: datetime | None = None, chat=None) -> str:
+    """Tag the untagged stories (newest first, a batch a round). Returns a short count."""
+    import os
+
+    import ai_providers
+
+    now = now or datetime.now(timezone.utc)
+    rows = (db.table("news_stories").select("id,title,sources,outlets,summary,tagged_at")
+            .gte("first_seen", (now - timedelta(hours=24)).isoformat()).gte("outlets", TAG_MIN_OUTLETS)
+            .order("outlets", desc=True).limit(400).execute().data or [])
+    # untagged ones, and tagged ones that have since reached three outlets and have no summary yet (asked once:
+    # an answer without one stores "", so it isn't asked again)
+    todo = [r for r in rows if not r.get("tagged_at") or (int(r.get("outlets") or 0) >= SUMMARY_MIN_OUTLETS and r.get("summary") is None)][:TAG_BATCH]
+    if not todo:
+        return "nothing to tag"
+    recent = (db.table("news_stories").select("topics,thread,title").gte("first_seen", (now - timedelta(days=3)).isoformat())
+              .not_.is_("tagged_at", "null").order("outlets", desc=True).limit(300).execute().data or [])
+    topics = list(dict.fromkeys([*STANDING_TOPICS, *[t for r in recent for t in (r.get("topics") or [])]]))[:60]
+    threads, seen = [], set()
+    for r in recent:
+        if r.get("thread") and r["thread"] not in seen and len(threads) < 40:
+            seen.add(r["thread"]); threads.append(f"{r['thread']}: {str(r.get('title') or '')[:90]}")
+    listing = []
+    for i, r in enumerate(todo):
+        others = [str(s.get("title") or "") for s in (r.get("sources") or [])[1:4]]
+        want = int(r.get("outlets") or 0) >= SUMMARY_MIN_OUTLETS and r.get("summary") is None
+        listing.append(f"{i}. {r['title']}" + (" | also: " + " | ".join(others) if others else "") + (" [summary wanted]" if want else ""))
+    text = ("Topics in use: " + "; ".join(topics) + "\nRecent threads:\n" + "\n".join(threads)
+            + "\n\nStories:\n" + "\n".join(listing))
+    if chat is None:
+        provider = ai_providers.pick("news", ai_providers.app_choice(db, "news"))
+        if not ai_providers.available(provider):
+            return "no AI available"
+        light = os.getenv("NEWS_AI_MODEL") or LIGHT.get(provider)
+        chat = lambda system, body, n: ai_providers.chat(provider, system, [{"role": "user", "content": body}], max_tokens=n,  # noqa: E731
+                                                          json_only=True, timeout=120, model_name=light)[0]
+    try:
+        answer = _json_list(chat(TAG, text, 6000))
+    except Exception as exc:
+        return f"tagging failed ({str(exc)[:100]})"
+    done = 0
+    for a in answer if isinstance(answer, list) else []:
+        try:
+            r = todo[int(a.get("i"))]
+            mood = max(-1.0, min(1.0, float(a.get("mood") or 0)))
+        except (TypeError, ValueError, IndexError, AttributeError):
+            continue
+        patch = {"sentiment": round(mood, 2), "assets": [str(x)[:12] for x in (a.get("assets") or [])][:4],
+                 "topics": [str(x)[:40] for x in (a.get("topics") or [])][:2], "thread": str(a.get("thread") or "")[:60] or None,
+                 "tagged_at": now.isoformat()}
+        if int(r.get("outlets") or 0) >= SUMMARY_MIN_OUTLETS:
+            patch["summary"] = str(a.get("summary") or "")[:500]
+        db.table("news_stories").update(patch).eq("id", r["id"]).execute()
+        done += 1
+    return f"{done} of {len(todo)} stories tagged"

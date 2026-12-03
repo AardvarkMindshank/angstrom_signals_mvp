@@ -2194,3 +2194,5 @@ table.pick.foldt tbody tr:not(.detail):hover td.sticky { --pinbg: var(--ang-hove
 .rplegend span { display: flex; align-items: center; gap: 8px; } .rplegend i { width: 11px; height: 11px; border-radius: 99px; flex: none; } .rplegend .rpwide { grid-column: 1 / -1; display: block; }
 @media (max-width: 760px) { .rppanel { border-left: 0; border-top: 1px solid #17243a; max-height: none; } .rplabel { width: 180px; } }
 @media (max-width: 760px) { .rpraillbl { left: 12px; } }
+.rpchip.topic { border-radius: 8px; border-style: dashed; }
+.rpflow { animation: rpdash 1.2s linear infinite; } @keyframes rpdash { to { stroke-dashoffset: -24; } }

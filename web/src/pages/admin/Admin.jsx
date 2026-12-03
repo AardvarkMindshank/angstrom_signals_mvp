@@ -552,6 +552,7 @@ const PROVIDERS = [["claude", "Claude (Anthropic)", "ANTHROPIC_API_KEY", "ANTHRO
   ["chatgpt", "ChatGPT (OpenAI)", "OPENAI_API_KEY", "OPENAI_MODEL", "https://platform.openai.com/api-keys"],
   ["gemini", "Gemini (Google)", "GEMINI_API_KEY", "GEMINI_MODEL", "https://aistudio.google.com/apikey"]];
 const USES = [["sentiment", "News sentiment scores", "Scores the headlines for every asset and both markets. Shared by everyone, so an admin picks it for the whole app; new scores use it from their next refresh (every 12 hours)."],
+  ["news", "Ripples news tagging", "Tags each story two or more outlets carry with its mood, assets, topics and event, and writes a two-line summary of the bigger ones. Shared by everyone; runs on the background worker every 10 minutes. Claude uses its light model, Haiku (secret NEWS_AI_MODEL to change it)."],
   ["briefing", "Spoken briefing scripts", "Writes the shared Morning Outlook, and the Passage Plans the background worker writes for the spoken plan when the member hasn't written one yet. Runs on the background worker, which has the Claude, Grok, ChatGPT and Gemini keys."]];
 const ago = (s) => (s == null ? "never" : s < 90 ? "just now" : s < 5400 ? `${Math.round(s / 60)} min ago` : s < 129600 ? `${Math.round(s / 3600)} h ago` : `${Math.round(s / 86400)} days ago`);
 
@@ -594,7 +595,7 @@ function System() {
     if (error) { setNote(["bad", /not allowed/.test(error.message || "") ? "Only an admin can change this." : "Could not save it. Run sql/2026-11-25_app_settings.sql in the Supabase SQL editor if it hasn't been run."]); return; }
     setAi({ ...ai, [use]: p });
     const name = (PROVIDERS.find((x) => x[0] === p) || [, p])[1];
-    setNote(["ok", use === "sentiment" ? `News sentiment will be scored by ${name} from its next refresh.` : `Morning briefings will be written by ${name} from the next one.`]);
+    setNote(["ok", use === "sentiment" ? `News sentiment will be scored by ${name} from its next refresh.` : use === "news" ? `Ripples' stories will be tagged by ${name} from the next round (within 10 minutes).` : `Morning briefings will be written by ${name} from the next one.`]);
   };
   const e = st && st.earnings, o = st && st.overview;
   return (
@@ -604,7 +605,7 @@ function System() {
         {ai === null ? <p className="sub">Loading…</p> : USES.map(([use, label, tip]) => (
           <label key={use} className="admai" title={tip}>
             <span><b>{label}</b><span className="m">{tip}</span></span>
-            <select value={ai[use] || "grok"} onChange={(ev) => pick(use, ev.target.value)} aria-label={label}>
+            <select value={ai[use] || (use === "news" ? "claude" : "grok")} onChange={(ev) => pick(use, ev.target.value)} aria-label={label}>
               {PROVIDERS.map(([k, n]) => <option key={k} value={k}>{n}</option>)}
             </select>
           </label>

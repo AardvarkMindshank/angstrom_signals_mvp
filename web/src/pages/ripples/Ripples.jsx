@@ -15,7 +15,7 @@ import { usd } from "../../lib/format.js";
 // day at speed. Described, never advice.
 const MIN = 60000, HOUR = 60 * MIN;
 const RAILS = [["crypto", () => T("Crypto")], ["stocks", () => T("Stocks")], ["macro", () => T("Markets & policy")]];
-const KINDS = [["crypto", () => T("Crypto")], ["equity", () => T("Equities")], ["cmd", () => T("Commodities")], ["fx", () => T("Rates & currencies")]];
+const KINDS = [["topic", () => T("Topics")], ["crypto", () => T("Crypto")], ["equity", () => T("Equities")], ["cmd", () => T("Commodities")], ["fx", () => T("Rates & currencies")]];
 // Markets the asset list doesn't hold, found by their words
 const MARKET_TERMS = [["Oil", "cmd", /\b(oil|crude|brent|wti|opec)\b/i], ["Gold", "cmd", /\bgold\b/i],
   ["USD", "fx", /\b(dollar|greenback|dxy)\b/i], ["Rates", "fx", /\b(fed|federal reserve|rate cuts?|rate hikes?|interest rates?|yields?|treasur\w*)\b/i]];
@@ -54,7 +54,7 @@ function spotter(list, mine) {
 
 async function loadStories(from, to) {
   const { data, error } = await supabase.from("news_stories")
-    .select("id,title,link,source,published_at,first_seen,rail,outlets,sources,assets,topics,sentiment,thread,summary")
+    .select("id,title,link,source,published_at,first_seen,rail,outlets,sources,assets,topics,sentiment,thread,summary,tagged_at")
     .gte("published_at", iso(from)).lte("published_at", iso(to)).order("published_at").limit(3000);
   if (error) throw error;
   return data || [];
@@ -151,16 +151,25 @@ export default function Ripples() {
 
   const spot = useMemo(() => spotter(assets, new Set([...mine.held.map((h) => h.key), ...mine.watch])), [assets, mine]);
   const symOfKey = useMemo(() => Object.fromEntries(assets.map((a) => [a.key, String(a.symbol || "").toUpperCase()])), [assets]);
+  // what a tagged asset is: the asset list's kind and key, or one of the markets
+  const bySym = useMemo(() => {
+    const m = { OIL: ["cmd", null], GOLD: ["cmd", null], USD: ["fx", null], RATES: ["fx", null] };
+    [...assets].reverse().forEach((a) => { m[String(a.symbol || "").toUpperCase()] = [a.kind, a.key]; });
+    return m;
+  }, [assets]);
   const mySyms = useMemo(() => new Set([...mine.held.map((h) => symOfKey[h.key] || h.sym), ...mine.watch.map((k) => symOfKey[k])].filter(Boolean)), [mine, symOfKey]);
 
   const X = (t) => width - 64 - ((at - t) / SPAN) * (width - 64 - LEFT);
   const view = useMemo(() => (list || []).map((s) => {
     const t = Date.parse(s.published_at);
-    const tags = (s.assets && s.assets.length) ? s.assets.map((sym) => ({ sym, key: null, kind: "crypto" }))
+    // the AI's tags once the story is tagged (assets and topics), else the assets its headlines name
+    const tags = s.tagged_at ? [...(s.assets || []).map((a) => { const sym = String(a).toUpperCase(), k = bySym[sym] || ["equity", null];
+      return { sym: sym === "OIL" ? "Oil" : sym === "GOLD" ? "Gold" : sym === "RATES" ? "Rates" : sym, key: k[1], kind: k[0] }; }),
+      ...(s.topics || []).map((tp) => ({ sym: tp, key: null, kind: "topic" }))]
       : spot([s.title, ...(s.sources || []).map((x) => x.title)].join(" · "));
     const uniq = []; tags.forEach((g) => { if (!uniq.some((u) => u.sym === g.sym)) uniq.push(g); });
     return { ...s, t, tags: uniq };
-  }), [list, spot]);
+  }), [list, spot, bySym]);
   // stories two or more outlets carry, and any naming your own assets (a single outlet's report is mostly noise)
   const shown = view.filter((s) => s.t <= at && at - s.t <= SPAN + 20 * MIN
     && ((s.outlets || 1) >= 2 || s.id === sel || s.tags.some((g) => mySyms.has(g.sym)))
@@ -233,6 +242,14 @@ export default function Ripples() {
     const cx = c.x + c.w / 2, cy = c.y - 14;
     tethers.push({ k: c.sym + s.id, d: `M ${cx} ${cy} C ${cx} ${cy - 50}, ${p.x} ${p.y + 60}, ${p.x} ${p.y + p.r}`, bright });
   }));
+  // dashed arcs joining the stories about one event (the AI's thread), oldest to newest
+  const arcs = [], byThread = {};
+  shown.forEach((s) => { if (s.thread) (byThread[s.thread] = byThread[s.thread] || []).push(s); });
+  Object.entries(byThread).forEach(([th, l]) => l.sort((a, b) => a.t - b.t).forEach((s, i) => {
+    if (!i) return;
+    const a = pos(l[i - 1]), b = pos(s), on = sStory && sStory.thread === th;
+    arcs.push({ k: th + s.id, on, d: `M ${a.x} ${a.y} Q ${(a.x + b.x) / 2} ${Math.min(a.y, b.y) - Math.min(80, 30 + Math.abs(b.x - a.x) * 0.2)} ${b.x} ${b.y}` });
+  }));
   const labelled = new Set([...shown].sort((a, b) => (b.outlets || 1) - (a.outlets || 1)).filter((s) => (s.outlets || 1) >= 4).slice(0, phone ? 3 : 7).map((s) => s.id));
   if (sStory) labelled.add(sStory.id);
 
@@ -302,6 +319,7 @@ export default function Ripples() {
           {heat && shown.filter((s) => (s.outlets || 1) >= 3).map((s) => { const p = pos(s), size = 80 + (s.outlets || 1) * 22, c = tone(s.sentiment);
             return <div key={"h" + s.id} className="rpheat" style={{ left: p.x - size / 2, top: p.y - size / 2, width: size, height: size, background: `radial-gradient(circle, ${rgb(c, 0.08 + Math.min(s.outlets, 12) * 0.03)} 0%, ${rgb(c, 0)} 70%)` }} />; })}
           <svg className="rpsvg" width={width} height={H} aria-hidden="true">
+            {arcs.map((a) => <path key={a.k} d={a.d} fill="none" stroke={a.on ? "#e7bc54" : "rgba(140,165,200,.18)"} strokeWidth={a.on ? 2 : 1} strokeDasharray="6 6" className={a.on ? "rpflow" : ""} />)}
             {tethers.map((t) => <path key={t.k} d={t.d} fill="none" stroke={t.bright ? "rgba(231,188,84,.75)" : "rgba(140,165,200,.10)"} strokeWidth={t.bright ? 1.6 : 1} />)}
           </svg>
           {shown.map((s) => {
@@ -324,7 +342,7 @@ export default function Ripples() {
             );
           })}
           {chips.map((c) => (
-            <button key={c.sym} type="button" className="rpchip" onClick={() => pickAsset(c.sym, { x: c.x + c.w / 2, y: c.y })}
+            <button key={c.sym} type="button" className={"rpchip" + (c.b.kind === "topic" ? " topic" : "")} onClick={() => pickAsset(c.sym, { x: c.x + c.w / 2, y: c.y })}
               aria-label={`${c.sym} · ${stories(c.b.list.length)}`}
               style={{ left: c.x, top: c.y - 15, minWidth: c.w, borderColor: focus === c.sym ? "#e7bc54" : rgb(tone(c.mood), 0.9),
                 background: rgb(tone(c.mood), 0.2 + Math.min(c.b.list.length, 6) * 0.08),

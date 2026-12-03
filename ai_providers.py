@@ -93,6 +93,10 @@ USES = {   # key: (label, default provider, who chooses, help)
     "sentiment": (mark("📰 News sentiment scores"), "grok", "admin",
                   mark("Scores the headlines for every asset and both markets. Shared by everyone, so an admin picks "
                        "it for the whole app; new scores use it from their next refresh (every 12 hours).")),
+    "news": (mark("🌊 Ripples news tagging"), "claude", "admin",
+             mark("Tags each story two or more outlets carry with its mood, assets, topics and event, and writes a "
+                  "two-line summary of the bigger ones. Shared by everyone; runs on the background worker every 10 "
+                  "minutes. Claude uses its light model, Haiku (secret NEWS_AI_MODEL to change it).")),
     "briefing": (mark("🎧 Spoken briefing scripts"), "grok", "admin",
                  mark("Writes the shared Morning Outlook, and the Passage Plans the background worker writes for "
                       "the spoken plan when the member hasn't written one yet. Runs on the background worker, which "
@@ -181,13 +185,13 @@ def _check(response, provider: str) -> dict:
 
 
 def chat(provider: str, system, messages: list[dict], max_tokens: int = 2500, post=requests.post,
-         json_only: bool = False, timeout: int = 120) -> tuple[str, bool]:
+         json_only: bool = False, timeout: int = 120, model_name: str | None = None) -> tuple[str, bool]:
     """One answer from `provider`. messages: [{role: user|assistant, content}]; an assistant message last means
     "carry on from here" (Claude continues it; the others are asked to)."""
     k = key(provider)
     if not k:
         raise RuntimeError(f"{label(provider)} isn't switched on: it needs {PROVIDERS[provider]['env']}.")
-    m = model(provider)
+    m = model_name or model(provider)          # a job may ask for a lighter model (news tagging: Claude Haiku)
     if provider == "claude":
         if isinstance(system, (tuple, list)) and len(system) == 2 and all(isinstance(s, str) for s in system):
             system = [{"type": "text", "text": system[0], "cache_control": {"type": "ephemeral"}},

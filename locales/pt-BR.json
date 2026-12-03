@@ -3916,5 +3916,8 @@
   "Your positions in the news": "Suas posições nas notícias",
   "Your watchlist in the news": "Sua lista nas notícias",
   "quiet": "calmo",
-  "{n} min a second": "{n} min por segundo"
+  "{n} min a second": "{n} min por segundo",
+  "Topics": "Temas",
+  "🌊 Ripples news tagging": "🌊 Classificação das notícias do Ripples",
+  "Tags each story two or more outlets carry with its mood, assets, topics and event, and writes a two-line summary of the bigger ones. Shared by everyone; runs on the background worker every 10 minutes. Claude uses its light model, Haiku (secret NEWS_AI_MODEL to change it).": "Classifica cada notícia publicada por dois ou mais veículos por tom, ativos, temas e evento, e escreve um resumo de duas linhas das maiores. Compartilhado por todos; roda em segundo plano a cada 10 minutos. O Claude usa seu modelo leve, Haiku (secret NEWS_AI_MODEL para mudar)."
 }

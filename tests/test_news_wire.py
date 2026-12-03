@@ -60,3 +60,73 @@ def test_each_search_runs_every_half_hour():
     from datetime import timedelta
     seen = [q for i in range(3) for q, _ in nw.due_searches(NOW + timedelta(minutes=10 * i))]
     assert sorted(seen) == sorted(q for q, _ in nw.SEARCHES) and len(nw.due_searches(NOW)) == nw.SEARCHES_PER_ROUND
+
+
+class _Q:
+    def __init__(self, db):
+        self.db, self.f = db, []
+
+    def select(self, *_a):
+        return self
+
+    def gte(self, col, val):
+        self.f.append(lambda r: r.get(col) is not None and r.get(col) >= val)
+        return self
+
+    def order(self, *_a, **_k):
+        return self
+
+    def limit(self, *_a):
+        return self
+
+    @property
+    def not_(self):
+        return self
+
+    def is_(self, col, _null):
+        self.f.append(lambda r: r.get(col) is not None)
+        return self
+
+    def update(self, patch):
+        self.patch = patch
+        return self
+
+    def eq(self, col, val):
+        self.f.append(lambda r: r.get(col) == val)
+        return self
+
+    def execute(self):
+        rows = [r for r in self.db.rows if all(f(r) for f in self.f)]
+        if getattr(self, "patch", None) is not None:
+            for r in rows:
+                r.update(self.patch)
+        return type("R", (), {"data": rows})()
+
+
+class _Db:
+    def __init__(self, rows):
+        self.rows = rows
+
+    def table(self, _name):
+        return _Q(self)
+
+
+def test_tagging_gives_mood_assets_topics_thread_and_a_summary_for_bigger_stories():
+    seen = NOW.isoformat()
+    db = _Db([{"id": 1, "title": "NSA says AI findings affect some cryptography in use", "sources": [{"title": "a"}, {"title": "b"}, {"title": "c"}],
+               "outlets": 3, "summary": None, "tagged_at": None, "first_seen": seen},
+              {"id": 2, "title": "Oil edges lower", "sources": [{"title": "x"}, {"title": "y"}], "outlets": 2, "summary": None,
+               "tagged_at": None, "first_seen": seen},
+              {"id": 3, "title": "One outlet only", "sources": [{"title": "z"}], "outlets": 1, "tagged_at": None, "first_seen": seen}])
+    asked = {}
+
+    def chat(system, text, n):
+        asked["text"] = text
+        return ('[{"i": 0, "mood": -0.9, "assets": ["BTC", "ETH"], "topics": ["Quantum security"], "thread": "nsa-warning", '
+                '"summary": "The NSA warned. Reuters reported it."}, {"i": 1, "mood": 2, "assets": ["Oil"], "topics": [], "thread": "oil"}]')
+    assert nw.tag(db, NOW, chat) == "2 of 2 stories tagged"
+    nsa, oil, single = db.rows
+    assert nsa["sentiment"] == -0.9 and nsa["assets"] == ["BTC", "ETH"] and nsa["thread"] == "nsa-warning" and nsa["summary"].startswith("The NSA")
+    assert oil["sentiment"] == 1.0 and "summary" not in oil or oil.get("summary") is None
+    assert single.get("tagged_at") is None and "[summary wanted]" in asked["text"]
+    assert nw.tag(db, NOW, chat) == "nothing to tag"
