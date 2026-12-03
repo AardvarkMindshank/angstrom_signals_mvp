@@ -690,6 +690,14 @@ def run_background_checks() -> None:
     except Exception as exc:
         print(f"Breaking news skipped: {str(exc)[:200]}")
 
+    # 📰 The news wire (news_wire.py): every 10 minutes the market news, grouped into stories and kept (News Flow).
+    try:
+        import news_wire
+
+        print(f"News wire: {news_wire.run(supabase, datetime.now(timezone.utc).minute)}")
+    except Exception as exc:
+        print(f"News wire skipped: {type(exc).__name__}: {str(exc)[:160]}")
+
     refresh_extras(supabase, catalog, price_catalog)
     print("Background alert check finished.")
 

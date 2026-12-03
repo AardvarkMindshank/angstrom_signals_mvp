@@ -18,7 +18,8 @@ Editions: Asia & Europe at 04:30, Americas at 17:30 (`briefing.EDITIONS`). The A
 ## The 5-minute worker (`alerts.yml` → `run_alerts.py`, started by Supabase)
 
 In order: prices → Market and asset sentiment (12-hour clock, a few a pass) → alerts, digests, Prism scans, column
-answers, Trade log sync and reviews, Journal reviews, breaking news (hourly) → the slower collections
+answers, Trade log sync and reviews, Journal reviews, breaking news (hourly), the news wire (every 10 min,
+`news_wire.py`: market news from the outlets' feeds and Google News, grouped into stories in `news_stories`) → the slower collections
 (`refresh_extras`: Tides every 6 h, earnings and logos, watchlist names, options, capital flows, liquidation levels,
 market overview, evidence). The slow collections come last so they never delay an alert.
 
