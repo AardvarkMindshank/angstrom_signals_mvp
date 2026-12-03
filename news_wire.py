@@ -224,7 +224,7 @@ def run(db, minute: int | None = None, now: datetime | None = None, feed=None, s
 # default, on its light model): its mood, the assets and topics it names, the event it belongs to (stories with the
 # same thread are about one event), and a two-line summary for stories three or more outlets carry. From the
 # headlines only. Prints counts and tokens only.
-TAG_BATCH = 40
+TAG_BATCH = 20
 TAG_MIN_OUTLETS = 2
 SUMMARY_MIN_OUTLETS = 3
 STANDING_TOPICS = ("Interest rates", "Inflation", "Jobs", "Regulation", "Earnings", "AI boom", "Oil supply", "Tariffs and trade",
@@ -245,14 +245,30 @@ For each story (its headline and other outlets' headlines on the same event) giv
 Reply with JSON only: [{"i": <number>, "mood": <-1..1>, "assets": [...], "topics": [...], "thread": "...", "summary": "..."}]"""
 
 
-def _json_list(text: str):
+def _json_list(text: str) -> list:
+    """Every complete {...} item in the answer, even when it was cut off before the list closed."""
     import json
 
-    a, b = (text or "").find("["), (text or "").rfind("]")
-    try:
-        return json.loads(text[a:b + 1]) if a >= 0 and b > a else []
-    except ValueError:
-        return []
+    out, depth, start, quoted, escaped = [], 0, None, False, False
+    for i, ch in enumerate(text or ""):
+        if quoted:
+            escaped = not escaped and ch == "\\"
+            if ch == '"' and not escaped:
+                quoted = False
+            continue
+        if ch == '"':
+            quoted = True
+        elif ch == "{":
+            depth += 1
+            start = i if depth == 1 else start
+        elif ch == "}" and depth:
+            depth -= 1
+            if not depth and start is not None:
+                try:
+                    out.append(json.loads(text[start:i + 1]))
+                except ValueError:
+                    pass
+    return out
 
 
 def tag(db, now: datetime | None = None, chat=None) -> str:
@@ -289,10 +305,16 @@ def tag(db, now: datetime | None = None, chat=None) -> str:
         if not ai_providers.available(provider):
             return "no AI available"
         light = os.getenv("NEWS_AI_MODEL") or LIGHT.get(provider)
-        chat = lambda system, body, n: ai_providers.chat(provider, system, [{"role": "user", "content": body}], max_tokens=n,  # noqa: E731
-                                                          json_only=True, timeout=120, model_name=light)[0]
+        state = {}
+
+        def chat(system, body, n):
+            text, finished = ai_providers.chat(provider, system, [{"role": "user", "content": body}], max_tokens=n,
+                                               json_only=True, timeout=120, model_name=light)
+            state["cut"] = not finished
+            return text
     try:
-        answer = _json_list(chat(TAG, text, 6000))
+        raw = chat(TAG, text, 8000)
+        answer = _json_list(raw)
     except Exception as exc:
         return f"tagging failed ({str(exc)[:100]})"
     done = 0
@@ -309,4 +331,5 @@ def tag(db, now: datetime | None = None, chat=None) -> str:
             patch["summary"] = str(a.get("summary") or "")[:500]
         db.table("news_stories").update(patch).eq("id", r["id"]).execute()
         done += 1
-    return f"{done} of {len(todo)} stories tagged"
+    note = "" if done else f" (answer of {len(raw or '')} characters had no usable items)"
+    return f"{done} of {len(todo)} stories tagged" + note
