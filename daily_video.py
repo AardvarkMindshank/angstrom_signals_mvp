@@ -894,8 +894,9 @@ def clip_effect(clip: str, bw: int, bh: int) -> str:
     return fit
 
 
-def cover_spec(library: Path, caps: dict, spec: dict, work: Path) -> dict:
-    """The cover card's presenter picture: a still from the presenter's (or the guest's) welcome clip."""
+def cover_spec(library: Path, caps: dict, spec: dict, work: Path, src: str | None = None) -> dict:
+    """The cover card's presenter picture: a still from the presenter's (or the guest's) welcome clip; `src` is that
+    clip with the day's weather on it, so the cover shows the same weather as the video (Angus, 3 Dec 2026)."""
     out = {"end": COVER_SECONDS, "face": None,
            "who": (spec.get("guest") or {}).get("title") or (spec.get("presenter") or {}).get("title") or ""}
     clip = (caps.get("welcome") or {}).get("file")
@@ -903,14 +904,34 @@ def cover_spec(library: Path, caps: dict, spec: dict, work: Path) -> dict:
         return out
     face = work / "cover_face.jpg"
     try:
-        typical_frame(library / clip, face, work / "cover_frames")
+        typical_frame(Path(src) if src else library / clip, face, work / "cover_frames")
         out["face"] = face.resolve().as_uri()
     except Exception as exc:
         print(f"Cover: no presenter picture ({str(exc)[:120]})")
     return out
 
 
-def typical_frame(clip: Path, out: Path, folder: Path, start: float = 0.4, step: float = 0.15, count: int = 16) -> Path:
+def eyes_open(path: Path) -> bool | None:
+    """Both eyes seen open in this still (OpenCV's face and eye detectors: a shut eye isn't found). None: can't tell
+    (no OpenCV, or no face found)."""
+    try:
+        import cv2
+    except ImportError:
+        return None
+    g = cv2.cvtColor(cv2.imread(str(path)), cv2.COLOR_BGR2GRAY)
+    face = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalface_default.xml")
+    eye = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_eye.xml")
+    if face.empty() or eye.empty():
+        return None
+    faces = face.detectMultiScale(g, 1.1, 5, minSize=(60, 60))
+    if len(faces) == 0:
+        return None
+    x, y, w, h = max(faces, key=lambda f: f[2] * f[3])
+    found = eye.detectMultiScale(g[y:y + h * 5 // 8, x:x + w], 1.05, 6, minSize=(max(8, w // 10),) * 2)
+    return len(found) >= 2
+
+
+def typical_frame(clip: Path, out: Path, folder: Path, start: float = 0.4, step: float = 0.2, count: int = 30) -> Path:
     """The clip's most typical frame, for a still: the one closest to the middle look of a run of frames. A blink or
     a mouth wide open mid-word is brief, so it is far from that middle look and never chosen (1 Dec 2026: the cover
     caught the Ship's Cat with her eyes shut)."""
@@ -925,6 +946,10 @@ def typical_frame(clip: Path, out: Path, folder: Path, start: float = 0.4, step:
     frames = sorted(folder.glob("f*.jpg"))
     if not frames:
         raise RuntimeError("no frames")
+    # Only frames with the eyes open (3 Dec 2026: the Deckhand's welcome starts with his eyes shut for a second)
+    seen = [(f, eyes_open(f)) for f in frames]
+    if any(ok for _, ok in seen):
+        frames = [f for f, ok in seen if ok]
     small = np.stack([np.asarray(Image.open(f).convert("L").resize((96, 96)), dtype=np.float32) for f in frames])
     middle = np.median(small, axis=0)
     best = frames[int(np.argmin([np.abs(x - middle).mean() for x in small]))]
@@ -1085,7 +1110,6 @@ def build(supabase, library: Path, music_dir: Path, out_dir: Path, models: Path,
             caps[kind] = {"file": clip, "seconds": speech_seconds(library / clip), "title": GUESTS[guest]}
         spec["guest"] = {"key": guest, "title": GUESTS[guest]}
     segs = timeline(caps, narr)
-    spec["cover"] = cover_spec(library, caps, spec, work)
     for seg in segs:                                    # everything starts after the cover card
         seg["start"] = round(seg["start"] + COVER_SECONDS, 3)
         seg["end"] = round(seg["end"] + COVER_SECONDS, 3)
@@ -1094,8 +1118,12 @@ def build(supabase, library: Path, music_dir: Path, out_dir: Path, models: Path,
         print(f"App screens from the first fixed pictures: {', '.join(filled)}")
     music = music_dir / MUSIC.get(spec["weather"], "3-Cloudy.mp3")
     t1 = time.time()
-    look = weather_fx.visual_level(spec["weather"], " ".join(str(v) for v in texts.values()))
+    # A test that names the weather shows it in full (no bright-spell step-down), so it can be reviewed
+    look = spec["weather"] if weather in WEATHER_WORDS else weather_fx.visual_level(
+        spec["weather"], " ".join(str(v) for v in texts.values()))
     spec["thunder"] = weather_fx.dress(segs, library, look, work)
+    welcome = next((s for s in segs if s.get("who") == "cap" and s.get("kind") == "welcome"), {})
+    spec["cover"] = cover_spec(library, caps, spec, work, welcome.get("src"))
     if weather_fx.wants(look):
         print(f"Stage: {look} weather on the clips{' (a bright spell)' if look != spec['weather'] else ''} in "
               f"{time.time() - t1:.0f} s", flush=True)

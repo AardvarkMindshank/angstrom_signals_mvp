@@ -14,6 +14,7 @@ dimmer) or "in" (no windows: a little dimmer, no rain). A clip with no mask is l
 from __future__ import annotations
 
 import json
+import os
 import random
 import re
 import subprocess
@@ -122,48 +123,94 @@ def _seconds(src: Path) -> float:
         return 30.0
 
 
+PERSON_MODEL = Path(os.getenv("WX_PERSON_MODEL") or HERE / "out" / "video" / "person_model" / "u2net_human_seg.onnx")
+MATTE_EVERY = 2                     # the presenter's outline worked out every 2nd frame, the one between blended
+
+
 def masks(mask_png: Path, size: tuple[int, int]):
-    """(sky, person) as soft 0..1 arrays at the clip's size; the presenter's edge feathered inward (no halo)."""
+    """The picture's sky (windows) as a soft 0..1 array at the clip's size. Only a window scene uses it: the camera
+    doesn't move there. The presenter's outline comes from every frame instead (Angus, 3 Dec 2026: with a fixed
+    outline the moving head and the swaying rigging showed its edge)."""
     import numpy as np
     from PIL import Image, ImageFilter
 
-    im = Image.open(mask_png).convert("RGB")
-    r, g, _ = im.split()
-    sky = r.resize(size, Image.BILINEAR).filter(ImageFilter.GaussianBlur(3))
-    person = g.filter(ImageFilter.MinFilter(5)).resize(size, Image.BILINEAR).filter(ImageFilter.GaussianBlur(3))
-    return (np.asarray(sky, dtype=np.float32) / 255, np.asarray(person, dtype=np.float32) / 255)
+    r = Image.open(mask_png).convert("RGB").split()[0]
+    return np.asarray(r.resize(size, Image.BILINEAR).filter(ImageFilter.GaussianBlur(3)), dtype=np.float32) / 255
 
 
-def frames(still_size, level: str, kind: str, sky, pm, fps: float, flashes=(), seed: int = 3):
-    """A function frame(rgb, t) -> rgb for this scene: the grade, the rain and the lightning."""
+@lru_cache(maxsize=1)
+def _person_session():
+    """The person-outline model (U2-Net human segmentation, run on the CPU), or None when it isn't there."""
+    if not PERSON_MODEL.exists():
+        print("Weather effect: no person-outline model, the grade covers the whole picture")
+        return None
+    import onnxruntime as ort
+
+    so = ort.SessionOptions()
+    so.intra_op_num_threads = max(1, os.cpu_count() or 1)
+    so.log_severity_level = 3
+    return ort.InferenceSession(str(PERSON_MODEL), so, providers=["CPUExecutionProvider"])
+
+
+def person(a, size: tuple[int, int]):
+    """How much of each pixel is the presenter (0..1) in this frame; None without the model."""
+    import numpy as np
+    from PIL import Image, ImageFilter
+
+    sess = _person_session()
+    if sess is None:
+        return None
+    x = np.asarray(Image.fromarray(a).resize((320, 320), Image.BILINEAR), np.float32) / 255
+    x = ((x - (0.485, 0.456, 0.406)) / (0.229, 0.224, 0.225)).transpose(2, 0, 1)[None].astype(np.float32)
+    y = sess.run(None, {sess.get_inputs()[0].name: x})[0][0, 0]
+    y = (y - y.min()) / (y.max() - y.min() + 1e-6)
+    m = Image.fromarray((y * 255).astype(np.uint8)).resize(size, Image.BILINEAR).filter(ImageFilter.GaussianBlur(2))
+    m = np.clip((np.asarray(m, dtype=np.float32) / 255 - 0.2) / 0.6, 0, 1)
+    # Sky seen through the hair counts as sky: bright and blue (a navy shirt is blue but dark)
+    f = np.asarray(Image.fromarray(a).resize(size, Image.BILINEAR), dtype=np.float32)
+    blue = np.clip((f[..., 2] - (f[..., 0] + f[..., 1]) / 2 - 12) / 30, 0, 1)
+    light = np.clip((f.mean(-1) - 110) / 40, 0, 1)
+    return m * (1 - blue * light)
+
+
+def frames(still_size, level: str, kind: str, sky, fps: float, flashes=(), seed: int = 3):
+    """A function frame(rgb, t, pm) -> rgb for this scene: the grade, the rain and the lightning. pm is this frame's
+    presenter outline (None: no outline, everything graded alike)."""
     import numpy as np
     from PIL import Image, ImageDraw, ImageFilter
 
     sat, bright, tint, amt, drops, ralpha, _ = LEVELS[level]
     W, H = still_size
-    if kind == "out":       # the whole scene; the presenter keeps more of their own light
-        w = 1 - pm * 0.55
-    elif kind == "win":     # the windows fully, the room darker as the weather worsens
-        w = np.clip(sky + ROOM_DIM[level] * (1 - sky), 0, 1)
-    else:
-        w = np.full_like(sky, INDOOR_DIM[level])
-    w3 = w[..., None]
-    darker = (1 - sky * SKY_DARKER.get(level, 0.0))[..., None]
+    top = np.clip(1 - np.linspace(0, 1, H, dtype=np.float32) / 0.6, 0, 1)[:, None] * np.ones((1, W), np.float32)
     tint_v = np.array(tint, dtype=np.float32) * amt
-    rain_mask = sky if kind == "win" else ((1 - 0.6 * pm) if kind == "out" else None)
     rng = random.Random(seed)
-    n = int(drops * W / 540) if rain_mask is not None else 0
+    n = int(drops * W / 540) if kind in ("out", "win") else 0
     parts = [[rng.uniform(-80, W), rng.uniform(-H, H), rng.uniform(26, 48) * W / 540, rng.uniform(0.6, 1)]
              for _ in range(n)]
     speed = 26 * (30 / fps) * W / 540
     white = np.array([235, 240, 255], dtype=np.float32)
+    zero = np.zeros((H, W), np.float32)
 
-    def frame(a, t):
+    def frame(a, t, pm=None):
+        pm = zero if pm is None else pm
+        bg = 1 - pm
+        if kind == "out":       # the whole scene, the sky (the top) darkest; the presenter keeps more of their light
+            w = 1 - pm * 0.55
+            darker = 1 - top * bg * SKY_DARKER.get(level, 0.0)
+            rain_mask = 1 - 0.6 * pm
+        elif kind == "win":     # the windows fully, the room darker as the weather worsens
+            sk = sky * bg
+            w = np.clip(sk + ROOM_DIM[level] * (1 - sk), 0, 1)
+            darker = 1 - sk * SKY_DARKER.get(level, 0.0)
+            rain_mask = sk
+        else:
+            w, darker, rain_mask = np.full((H, W), INDOOR_DIM[level], np.float32), 1.0, None
+        w3 = w[..., None]
         a = a.astype(np.float32)
         grey = a.mean(-1, keepdims=True)
         gr = (grey + (a - grey) * sat) * bright * (1 - amt) + tint_v
-        f = (a * (1 - w3) + gr * w3) * darker
-        if parts:
+        f = (a * (1 - w3) + gr * w3) * (darker[..., None] if isinstance(darker, np.ndarray) else darker)
+        if parts and rain_mask is not None:
             lay = Image.new("L", (W, H), 0)
             d = ImageDraw.Draw(lay)
             for p in parts:
@@ -181,9 +228,9 @@ def frames(still_size, level: str, kind: str, sky, pm, fps: float, flashes=(), s
             if 0 <= dt < 0.45:
                 k = 1.0 if dt < 0.05 else 0.35 if dt < 0.10 else 0.85 if dt < 0.16 else max(0.0, 0.6 - (dt - 0.16) * 2.2)
                 if kind == "win":
-                    glow, room = sky * k * 0.9, 0.30 * k
+                    glow, room = sky * bg * k * 0.9, 0.30 * k
                 elif kind == "out":
-                    glow, room = (0.25 + 0.45 * sky) * k, 0.20 * k
+                    glow, room = (0.25 + 0.45 * top) * (1 - 0.5 * pm) * k, 0.20 * k
                 else:
                     glow, room = None, 0.10 * k
                 if glow is not None:
@@ -200,8 +247,9 @@ def apply(src: Path, dst: Path, level: str, kind: str, mask_png: Path, flashes=(
 
     W0, H0, fps, has_audio = _probe(src)
     W, H = (W0, H0) if W0 <= MAX_WIDTH else (MAX_WIDTH, round(H0 * MAX_WIDTH / W0 / 2) * 2)
-    sky, pm = masks(mask_png, (W, H))
-    frame = frames((W, H), level, kind, sky, pm, fps, flashes)
+    sky = masks(mask_png, (W, H)) if kind == "win" else None
+    frame = frames((W, H), level, kind, sky, fps, flashes)
+    outline = kind in ("out", "win")
     dst.parent.mkdir(parents=True, exist_ok=True)
     tmp = dst.with_name(dst.stem + ".tmp.mp4")
     reader = subprocess.Popen(["ffmpeg", "-nostdin", "-v", "error", "-i", str(src), "-vf", f"scale={W}:{H}", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
@@ -214,19 +262,38 @@ def apply(src: Path, dst: Path, level: str, kind: str, mask_png: Path, flashes=(
     # No -shortest: a clip whose sound ends before its picture (a sign-off) once made the writer stop early and the
     # reader wait forever on a full pipe (3 Dec 2026). The watchdog stops both if a clip ever stalls again.
     size, i, started = W * H * 3, 0, time.time()
-    limit = max(120.0, 8 * _seconds(src))
+    limit = max(240.0, 30 * _seconds(src))
     watchdog = threading.Timer(limit, lambda: [p.kill() for p in (reader, writer) if p.poll() is None])
     watchdog.start()
+
+    def read():
+        buf = reader.stdout.read(size)
+        return np.frombuffer(buf, np.uint8).reshape(H, W, 3) if len(buf) == size else None
+
     try:
-        while True:
-            buf = reader.stdout.read(size)
-            if len(buf) < size:
-                break
-            try:
-                writer.stdin.write(frame(np.frombuffer(buf, np.uint8).reshape(H, W, 3), i / fps).tobytes())
-            except (BrokenPipeError, OSError):
-                break
-            i += 1
+        # Frames come in pairs: the outline worked out on each pair's first frame and the next pair's, the frame
+        # between them given the blend of the two.
+        cur = read()
+        m_cur = person(cur, (W, H)) if (outline and cur is not None) else None
+        while cur is not None:
+            group = [cur] + [g for g in (read() for _ in range(MATTE_EVERY - 1)) if g is not None]
+            nxt = read() if len(group) == MATTE_EVERY else None
+            m_nxt = person(nxt, (W, H)) if (outline and nxt is not None) else None
+            for j, a in enumerate(group):
+                if m_cur is None:
+                    pm = None
+                elif j == 0 or m_nxt is None:
+                    pm = m_cur
+                else:
+                    u = j / MATTE_EVERY
+                    pm = m_cur * (1 - u) + m_nxt * u
+                try:
+                    writer.stdin.write(frame(a, i / fps, pm).tobytes())
+                except (BrokenPipeError, OSError):
+                    nxt = None
+                    break
+                i += 1
+            cur, m_cur = nxt, m_nxt
     finally:
         watchdog.cancel()
         for close in (writer.stdin.close, reader.stdout.close):

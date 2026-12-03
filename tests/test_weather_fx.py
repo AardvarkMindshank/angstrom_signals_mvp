@@ -45,3 +45,16 @@ def test_a_clip_whose_sound_ends_early_does_not_hang(tmp_path):
     mask = sorted(w.MASKS.glob("*.png"))[0]
     out = w.apply(src, tmp_path / "out.mp4", "stormy", "win", mask, [0.5])
     assert out.exists()
+
+
+def test_the_presenter_outline_comes_from_each_frame():
+    """3 Dec 2026: a fixed outline showed its edge when the head moved. The grade now takes each frame's outline."""
+    import numpy as np
+
+    frame = w.frames((40, 40), "rough", "out", None, 25.0)
+    a = np.full((40, 40, 3), 200, np.uint8)
+    here, there = np.zeros((40, 40), np.float32), np.zeros((40, 40), np.float32)
+    here[:, :20], there[:, 20:] = 1, 1                      # the presenter moved from the left half to the right
+    left_then, left_now = frame(a, 0.0, here)[20, 5], frame(a, 0.04, there)[20, 5]
+    assert left_then.mean() > left_now.mean()             # the left keeps its light only while he is there
+    assert frame(a, 0.0, None).shape == (40, 40, 3)       # no model: everything graded alike
