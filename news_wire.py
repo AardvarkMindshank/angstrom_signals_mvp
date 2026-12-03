@@ -210,10 +210,16 @@ def run(db, minute: int | None = None, now: datetime | None = None, feed=None, s
         db.table("news_stories").update({"outlets": s["outlets"], "sources": s["sources"], "last_seen": s["last_seen"]}).eq("id", sid).execute()
     if now.hour == 3 and (minute is None or minute < 10):      # once a day: stories past their keep date go
         db.table("news_stories").delete().lt("last_seen", (now - timedelta(days=KEEP_DAYS)).isoformat()).execute()
-    try:
-        tagged = tag(db, now)
-    except Exception as exc:
-        tagged = f"tagging skipped ({type(exc).__name__})"
+    tagged = []
+    for _ in range(TAG_ROUNDS):                 # up to three batches a round, so a backlog clears within hours
+        try:
+            r = tag(db, now)
+        except Exception as exc:
+            r = f"tagging skipped ({type(exc).__name__})"
+        tagged.append(r)
+        if not r[:1].isdigit() or not r.startswith(f"{TAG_BATCH} of"):
+            break
+    tagged = "; ".join(tagged)
     more = sum(int(s["outlets"]) for s in changed.values())
     return (f"{stats['headlines']} headlines ({stats['feeds']} feeds, {stats['searches']} searches"
             + (f", failed: {', '.join(stats['failed_names'])}" if stats["failed"] else "") + f"): {len(fresh)} new stories, {len(changed)} widened ({more} outlets); {tagged}")
@@ -225,6 +231,7 @@ def run(db, minute: int | None = None, now: datetime | None = None, feed=None, s
 # same thread are about one event), and a two-line summary for stories three or more outlets carry. From the
 # headlines only. Prints counts and tokens only.
 TAG_BATCH = 20
+TAG_ROUNDS = 3
 TAG_MIN_OUTLETS = 2
 SUMMARY_MIN_OUTLETS = 3
 STANDING_TOPICS = ("Interest rates", "Inflation", "Jobs", "Regulation", "Earnings", "AI boom", "Oil supply", "Tariffs and trade",
