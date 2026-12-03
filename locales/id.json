@@ -3482,7 +3482,6 @@
   "Kept": "Ditepati",
   "Listen in a podcast app:": "Dengarkan di aplikasi podcast:",
   "get the feed links in ⚙️ Settings": "ambil tautan feed di ⚙️ Pengaturan",
-  "Morning Outlook and Passage Plan: listen or read": "Morning Outlook dan Passage Plan: dengar atau baca",
   "Or say it: anything else about the day": "Atau ucapkan: ada lagi tentang hari ini",
   "Month": "Bulan",
   "Quarter": "Kuartal",
@@ -3710,7 +3709,6 @@
   "S&P 500 price": "Harga S&P 500",
   "Compare plans": "Bandingkan paket",
   "Include my Journal: Your waypoints": "Sertakan jurnal saya: Titik arahmu",
-  "Add a point to your course": "Tambah poin ke haluanmu",
   "Course points": "Poin haluan",
   "Course kept": "Haluan ditepati",
   "Course kept {n}": "Haluan ditepati {n}",
@@ -3868,5 +3866,7 @@
   "Go to the latest candle": "Ke candle terbaru",
   "Your Pre-Trading Check-in: {day}": "Check-in Sebelum Trading Anda: {day}",
   "Your Post-Trading Check-in: {day}": "Check-in Setelah Trading Anda: {day}",
-  "Your course for the day: the points your Post-Trading Check-in ticks against.": "Arah Anda hari ini: poin-poin yang dicentang oleh check-in setelah trading Anda."
+  "Your course for the day: the points your Post-Trading Check-in ticks against.": "Arah Anda hari ini: poin-poin yang dicentang oleh check-in setelah trading Anda.",
+  "Type or say a point for your course": "Ketik atau ucapkan poin untuk arah Anda",
+  "Morning Outlook and Passage Plan: watch, listen or read": "Morning Outlook dan Passage Plan: tonton, dengarkan, atau baca"
 }

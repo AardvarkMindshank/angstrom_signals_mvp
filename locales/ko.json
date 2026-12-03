@@ -3482,7 +3482,6 @@
   "Kept": "지킴",
   "Listen in a podcast app:": "팟캐스트 앱에서 듣기:",
   "get the feed links in ⚙️ Settings": "⚙️ 설정에서 피드 링크 받기",
-  "Morning Outlook and Passage Plan: listen or read": "Morning Outlook과 Passage Plan: 듣기 또는 읽기",
   "Or say it: anything else about the day": "또는 말해 보세요: 오늘에 대해 더 할 말",
   "Month": "월",
   "Quarter": "분기",
@@ -3710,7 +3709,6 @@
   "S&P 500 price": "S&P 500 가격",
   "Compare plans": "요금제 비교",
   "Include my Journal: Your waypoints": "내 일지 포함: 나의 경유지",
-  "Add a point to your course": "항로에 항목 추가",
   "Course points": "항로 항목",
   "Course kept": "항로 지킴",
   "Course kept {n}": "항로 지킴 {n}",
@@ -3868,5 +3866,7 @@
   "Go to the latest candle": "최신 캔들로 이동",
   "Your Pre-Trading Check-in: {day}": "거래 전 체크인: {day}",
   "Your Post-Trading Check-in: {day}": "거래 후 체크인: {day}",
-  "Your course for the day: the points your Post-Trading Check-in ticks against.": "오늘의 항로: 거래 후 체크인에서 확인할 항목입니다."
+  "Your course for the day: the points your Post-Trading Check-in ticks against.": "오늘의 항로: 거래 후 체크인에서 확인할 항목입니다.",
+  "Type or say a point for your course": "항로에 넣을 항목을 입력하거나 말하세요",
+  "Morning Outlook and Passage Plan: watch, listen or read": "Morning Outlook과 Passage Plan: 보기, 듣기 또는 읽기"
 }

@@ -3482,7 +3482,6 @@
   "Kept": "ทำได้",
   "Listen in a podcast app:": "ฟังในแอปพอดแคสต์:",
   "get the feed links in ⚙️ Settings": "รับลิงก์ฟีดได้ใน ⚙️ การตั้งค่า",
-  "Morning Outlook and Passage Plan: listen or read": "Morning Outlook และ Passage Plan: ฟังหรืออ่าน",
   "Or say it: anything else about the day": "หรือพูด: มีอะไรอื่นเกี่ยวกับวันนี้",
   "Month": "เดือน",
   "Quarter": "ไตรมาส",
@@ -3710,7 +3709,6 @@
   "S&P 500 price": "ราคา S&P 500",
   "Compare plans": "เปรียบเทียบแพ็กเกจ",
   "Include my Journal: Your waypoints": "รวมบันทึกของฉัน: จุดหมายระหว่างทางของคุณ",
-  "Add a point to your course": "เพิ่มข้อในเส้นทาง",
   "Course points": "ข้อในเส้นทาง",
   "Course kept": "รักษาเส้นทางได้",
   "Course kept {n}": "รักษาเส้นทางได้ {n}",
@@ -3868,5 +3866,7 @@
   "Go to the latest candle": "ไปที่แท่งเทียนล่าสุด",
   "Your Pre-Trading Check-in: {day}": "เช็กอินก่อนเทรดของคุณ: {day}",
   "Your Post-Trading Check-in: {day}": "เช็กอินหลังเทรดของคุณ: {day}",
-  "Your course for the day: the points your Post-Trading Check-in ticks against.": "เส้นทางของวันนี้: ประเด็นที่เช็กอินหลังเทรดของคุณจะใช้ตรวจสอบ"
+  "Your course for the day: the points your Post-Trading Check-in ticks against.": "เส้นทางของวันนี้: ประเด็นที่เช็กอินหลังเทรดของคุณจะใช้ตรวจสอบ",
+  "Type or say a point for your course": "พิมพ์หรือพูดประเด็นสำหรับเส้นทางของคุณ",
+  "Morning Outlook and Passage Plan: watch, listen or read": "Morning Outlook และ Passage Plan: ดู ฟัง หรืออ่าน"
 }

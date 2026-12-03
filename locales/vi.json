@@ -3482,7 +3482,6 @@
   "Kept": "Giữ được",
   "Listen in a podcast app:": "Nghe trong ứng dụng podcast:",
   "get the feed links in ⚙️ Settings": "lấy liên kết nguồn cấp trong ⚙️ Cài đặt",
-  "Morning Outlook and Passage Plan: listen or read": "Morning Outlook và Passage Plan: nghe hoặc đọc",
   "Or say it: anything else about the day": "Hoặc nói: còn gì khác về hôm nay",
   "Month": "Tháng",
   "Quarter": "Quý",
@@ -3710,7 +3709,6 @@
   "S&P 500 price": "Giá S&P 500",
   "Compare plans": "So sánh các gói",
   "Include my Journal: Your waypoints": "Bao gồm nhật ký của tôi: Các điểm mốc của bạn",
-  "Add a point to your course": "Thêm một điểm vào hải trình",
   "Course points": "Các điểm hải trình",
   "Course kept": "Giữ hải trình",
   "Course kept {n}": "Giữ hải trình {n}",
@@ -3868,5 +3866,7 @@
   "Go to the latest candle": "Đến nến mới nhất",
   "Your Pre-Trading Check-in: {day}": "Check-in trước giao dịch của bạn: {day}",
   "Your Post-Trading Check-in: {day}": "Check-in sau giao dịch của bạn: {day}",
-  "Your course for the day: the points your Post-Trading Check-in ticks against.": "Hướng đi của bạn hôm nay: những điểm mà check-in sau giao dịch sẽ đối chiếu."
+  "Your course for the day: the points your Post-Trading Check-in ticks against.": "Hướng đi của bạn hôm nay: những điểm mà check-in sau giao dịch sẽ đối chiếu.",
+  "Type or say a point for your course": "Nhập hoặc nói một điểm cho hướng đi của bạn",
+  "Morning Outlook and Passage Plan: watch, listen or read": "Morning Outlook và Passage Plan: xem, nghe hoặc đọc"
 }

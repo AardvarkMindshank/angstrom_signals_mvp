@@ -3482,7 +3482,6 @@
   "Kept": "做到",
   "Listen in a podcast app:": "在播客应用中收听：",
   "get the feed links in ⚙️ Settings": "在 ⚙️ 设置中获取订阅链接",
-  "Morning Outlook and Passage Plan: listen or read": "Morning Outlook 和 Passage Plan：收听或阅读",
   "Or say it: anything else about the day": "或者说出来：关于今天还有什么",
   "Month": "月",
   "Quarter": "季度",
@@ -3710,7 +3709,6 @@
   "S&P 500 price": "标普500 价格",
   "Compare plans": "比较方案",
   "Include my Journal: Your waypoints": "包含我的日志：你的航点",
-  "Add a point to your course": "为航向添加要点",
   "Course points": "航向要点",
   "Course kept": "守住航向",
   "Course kept {n}": "守住航向 {n}",
@@ -3868,5 +3866,7 @@
   "Go to the latest candle": "转到最新K线",
   "Your Pre-Trading Check-in: {day}": "你的交易前签到：{day}",
   "Your Post-Trading Check-in: {day}": "你的交易后签到：{day}",
-  "Your course for the day: the points your Post-Trading Check-in ticks against.": "你今天的航向：交易后签到要对照的要点。"
+  "Your course for the day: the points your Post-Trading Check-in ticks against.": "你今天的航向：交易后签到要对照的要点。",
+  "Type or say a point for your course": "输入或说出你航向的一个要点",
+  "Morning Outlook and Passage Plan: watch, listen or read": "Morning Outlook 和 Passage Plan：观看、收听或阅读"
 }

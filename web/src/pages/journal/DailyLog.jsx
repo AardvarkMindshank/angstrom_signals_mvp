@@ -182,7 +182,7 @@ export default function DailyLog({ account, day: asked }) {
             <PlanBox stored={stored(day)} day={day} step={due ? 2 : 0} onSaved={saved(day)} />
           </section>
           <details className="jlisten">
-            <summary><Icon n="headphones" size={16} /> {T("Morning Outlook and Passage Plan: listen or read")}<Icon n="chevron-down" size={14} /></summary>
+            <summary><span className="jlistenicon"><Icon n="headphones" size={20} tone={false} /></span>{T("Morning Outlook and Passage Plan: watch, listen or read")}<Icon n="chevron-down" size={18} /></summary>
             <div className="snaptop logtop">
               <Video account={account} day={day} key={"v" + day} />
               <Outlook day={day} />
@@ -260,11 +260,13 @@ function PlanBox({ stored, day, step, onSaved }) {
         </span>
       )}
       {plan.length < PLAN_MAX && (
-        <form className="jadd" onSubmit={add}>
-          <input type="text" value={text} maxLength={160} onChange={(e) => setText(e.target.value)} enterKeyHint="done"
-            placeholder={plan.length ? T("Another point") : T("e.g. Buy SOL only near its 50-day average")} aria-label={T("Add a point to your course")} />
-          <Mic value={text} onChange={setText} max={160} />
-          <button type="submit" className="ghost" disabled={!text.trim()} aria-label={T("Add")} title={T("Add")}><Icon n="plus" size={16} /></button>
+        <form className="jnoterow" onSubmit={add}>
+          <Mic value={text} onChange={setText} max={160} size={26} big />
+          <label className="jnotebox">{T("Type or say a point for your course")}
+            <input type="text" value={text} maxLength={160} onChange={(e) => setText(e.target.value)} enterKeyHint="done"
+              placeholder={plan.length ? T("Another point") : T("e.g. Buy SOL only near its 50-day average")} />
+          </label>
+          <button type="submit" className="primary jsave" disabled={!text.trim()}>{T("Add")}</button>
         </form>
       )}
       {msg && <span className="jppfoot" role="status">{msg}</span>}

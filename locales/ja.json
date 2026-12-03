@@ -3482,7 +3482,6 @@
   "Kept": "守れた",
   "Listen in a podcast app:": "ポッドキャストアプリで聞く：",
   "get the feed links in ⚙️ Settings": "フィードのリンクは ⚙️ 設定 にあります",
-  "Morning Outlook and Passage Plan: listen or read": "Morning Outlook と Passage Plan：聞く・読む",
   "Or say it: anything else about the day": "または話して：今日について他に何か",
   "Month": "月",
   "Quarter": "四半期",
@@ -3710,7 +3709,6 @@
   "S&P 500 price": "S&P 500価格",
   "Compare plans": "プランを比較",
   "Include my Journal: Your waypoints": "ジャーナルを含める：あなたのウェイポイント",
-  "Add a point to your course": "航路にポイントを追加",
   "Course points": "航路のポイント",
   "Course kept": "航路を守れた",
   "Course kept {n}": "航路を守れた {n}",
@@ -3868,5 +3866,7 @@
   "Go to the latest candle": "最新のローソク足へ",
   "Your Pre-Trading Check-in: {day}": "取引前のチェックイン：{day}",
   "Your Post-Trading Check-in: {day}": "取引後のチェックイン：{day}",
-  "Your course for the day: the points your Post-Trading Check-in ticks against.": "今日の針路：取引後のチェックインで照らし合わせるポイントです。"
+  "Your course for the day: the points your Post-Trading Check-in ticks against.": "今日の針路：取引後のチェックインで照らし合わせるポイントです。",
+  "Type or say a point for your course": "針路のポイントを入力するか話してください",
+  "Morning Outlook and Passage Plan: watch, listen or read": "Morning Outlook と Passage Plan：見る、聴く、読む"
 }

@@ -177,9 +177,6 @@ export default function TradeLog({ account, view }) {
       {state === "error" && !d && <div className="empty">{T("The Trade Log could not load just now.")}</div>}
 
       <div className={fetching && d ? "switching" : ""}>
-      {d && tabShown === "perf" && <Scorecard d={d} />}
-      {d && tabShown === "perf" && <ClosedRow d={d} whose={who} />}
-
       {d && (
         <nav className="tlpills" aria-label={T("Trade Log sections")}>
           {TABS.map(([k, l]) => (
@@ -189,6 +186,9 @@ export default function TradeLog({ account, view }) {
         </nav>
       )}
       <div className={tab !== tabShown ? "switching" : ""}>
+      {/* the Performance figures sit under the tabs, so the tab row stays put whichever tab is open (Angus, 3 Dec 2026) */}
+      {d && tabShown === "perf" && <Scorecard d={d} />}
+      {d && tabShown === "perf" && <ClosedRow d={d} whose={who} />}
       {d && tabShown === "perf" && <Performance d={d} whose={who} names={label} etoro={scope === "all" ? conns.some((c) => c.platform === "etoro") : (conns.find((c) => c.id === scope) || {}).platform === "etoro"} />}
       {d && tabShown === "edge" && <Edge d={d} />}
       {d && tabShown === "risk" && <Risk d={d} />}

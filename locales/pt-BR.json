@@ -3482,7 +3482,6 @@
   "Kept": "Cumprido",
   "Listen in a podcast app:": "Ouvir em um app de podcast:",
   "get the feed links in ⚙️ Settings": "pegue os links dos feeds em ⚙️ Configurações",
-  "Morning Outlook and Passage Plan: listen or read": "Morning Outlook e Passage Plan: ouvir ou ler",
   "Or say it: anything else about the day": "Ou fale: mais alguma coisa sobre o dia",
   "Month": "Mês",
   "Quarter": "Trimestre",
@@ -3710,7 +3709,6 @@
   "S&P 500 price": "Preço do S&P 500",
   "Compare plans": "Comparar planos",
   "Include my Journal: Your waypoints": "Incluir meu diário: Seus pontos de passagem",
-  "Add a point to your course": "Adicionar um ponto ao seu rumo",
   "Course points": "Pontos do rumo",
   "Course kept": "Rumo mantido",
   "Course kept {n}": "Rumo mantido {n}",
@@ -3868,5 +3866,7 @@
   "Go to the latest candle": "Ir para o candle mais recente",
   "Your Pre-Trading Check-in: {day}": "Seu check-in antes de operar: {day}",
   "Your Post-Trading Check-in: {day}": "Seu check-in depois de operar: {day}",
-  "Your course for the day: the points your Post-Trading Check-in ticks against.": "Seu rumo do dia: os pontos que seu check-in depois de operar confere."
+  "Your course for the day: the points your Post-Trading Check-in ticks against.": "Seu rumo do dia: os pontos que seu check-in depois de operar confere.",
+  "Type or say a point for your course": "Digite ou diga um ponto para o seu rumo",
+  "Morning Outlook and Passage Plan: watch, listen or read": "Morning Outlook e Passage Plan: assistir, ouvir ou ler"
 }
