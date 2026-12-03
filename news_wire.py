@@ -117,19 +117,21 @@ def collect(now: datetime, feed=None, search=None) -> tuple[list[dict], dict]:
     import sentiment
 
     feed, search = feed or fetch_feed, search or fetch_search
-    raw, stats = [], {"feeds": 0, "searches": 0, "failed": 0}
+    raw, stats = [], {"feeds": 0, "searches": 0, "failed": 0, "failed_names": []}
     for outlet, url, hint in FEEDS:
         try:
             raw += [{**r, "hint": hint} for r in feed(url, outlet)]
             stats["feeds"] += 1
-        except Exception:
+        except Exception as exc:
             stats["failed"] += 1
+            stats["failed_names"].append(f"{outlet} ({type(exc).__name__}{' ' + str(getattr(getattr(exc, 'response', None), 'status_code', '') or '')})".replace(" )", ")"))
     for query, hint in SEARCHES:
         try:
             raw += [{**r, "hint": hint} for r in search(query)]
             stats["searches"] += 1
-        except Exception:
+        except Exception as exc:
             stats["failed"] += 1
+            stats["failed_names"].append(f"search '{query}' ({type(exc).__name__})")
     oldest, out, seen = now - timedelta(hours=FRESH_HOURS), [], set()
     for r in raw:
         title, source = str(r.get("title") or "").strip(), str(r.get("source") or "").strip()
@@ -201,4 +203,4 @@ def run(db, minute: int | None = None, now: datetime | None = None, feed=None, s
         db.table("news_stories").delete().lt("last_seen", (now - timedelta(days=KEEP_DAYS)).isoformat()).execute()
     more = sum(int(s["outlets"]) for s in changed.values())
     return (f"{stats['headlines']} headlines ({stats['feeds']} feeds, {stats['searches']} searches"
-            + (f", {stats['failed']} failed" if stats["failed"] else "") + f"): {len(fresh)} new stories, {len(changed)} widened ({more} outlets)")
+            + (f", failed: {', '.join(stats['failed_names'])}" if stats["failed"] else "") + f"): {len(fresh)} new stories, {len(changed)} widened ({more} outlets)")
