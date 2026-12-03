@@ -2216,3 +2216,17 @@ table.pick.foldt tbody tr:not(.detail):hover td.sticky { --pinbg: var(--ang-hove
 .rpyoulinks { z-index: 46; }
 .rpyoulinks path { animation: rpspoke .4s ease-out both; }
 .rpyis { display: flex !important; align-items: center; gap: 6px; } .rpyis i { width: 8px; height: 8px; border-radius: 99px; flex: none; }
+/* 🖥️ pop-out screens (lib/screen.js): the chart or Ripples alone, full width, for a second monitor */
+.screen { min-height: 100vh; background: var(--ang-page); color: var(--ang-text); display: flex; flex-direction: column; }
+.screenbar { display: flex; align-items: center; gap: 10px; padding: 8px 16px; border-bottom: 1px solid var(--ang-border); flex-wrap: wrap; }
+.screenbar b { font-family: Montserrat, Inter, sans-serif; font-size: 16px; }
+.screenbar .grow { flex: 1; }
+.screenbar .ghost.bordered { display: inline-flex; align-items: center; gap: 6px; }
+.screenbar .ghost.bordered.on { border-color: var(--gold); color: var(--gold); }
+.screenmain { flex: 1; padding: 12px 16px 16px; min-width: 0; }
+.screenmain .page { max-width: none; margin: 0; padding: 0; }
+.rprow2.rpart { align-items: flex-start; }
+.rprow2.rpart i { margin-top: 6px; }
+.rptt { display: block; font-size: 13.5px; line-height: 1.35; color: #e8edf5; }
+.rpmeta { display: block; margin-top: 3px; font-size: 12px !important; color: #8a97ab; }
+.rpmeta b { color: #c3ccd9; font-weight: 600; }

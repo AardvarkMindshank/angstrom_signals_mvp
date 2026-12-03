@@ -29,6 +29,7 @@ const Alerts = lazy(LOAD.Alerts = () => import("./pages/alerts/Alerts.jsx"));
 const Lattice = lazy(LOAD.Lattice = () => import("./pages/lattice/Lattice.jsx"));
 const Help = lazy(LOAD.Help = () => import("./pages/help/Help.jsx"));
 const Ripples = lazy(LOAD.Ripples = () => import("./pages/ripples/Ripples.jsx"));
+const Screen = lazy(() => import("./pages/screen/Screen.jsx"));
 const Admin = lazy(LOAD.Admin = () => import("./pages/admin/Admin.jsx"));
 
 // The MarketNavi app. Every page has moved across from the classic (Streamlit) app, which is being retired.
@@ -143,6 +144,11 @@ export default function App() {
   }
   if (page === "ndapreview" && account && account.admin && account.nda && account.nda.title) {
     return <div className="shell"><main className="main"><Nda info={account.nda} preview onClose={() => { window.location.hash = "admin/beta"; }} /></main></div>;
+  }
+
+  // 🖥️ A pop-out screen: the chart or Ripples alone in its own window (signed in already: same site, same session)
+  if (page === "screen" && account) {
+    return <Suspense fallback={<div className="boot" />}><PageError place={route.join("/")}><Screen kind={route[1]} start={route[2]} account={account} /></PageError></Suspense>;
   }
 
   return (

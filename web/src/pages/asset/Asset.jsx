@@ -6,6 +6,7 @@ import { usd, pct, signed, tone, dayMonthYear, stamp } from "../../lib/format.js
 import { Logo, assetHref } from "../../components/Search.jsx";
 import { label, WIND, COVERAGE } from "./words.js";
 import Chart from "./Chart.jsx";
+import { announce } from "../../lib/screen.js";
 import { useDelayed, UndoButton } from "../../components/Confirm.jsx";
 import Readings from "./Readings.jsx";
 import News from "./News.jsx";
@@ -39,6 +40,7 @@ export default function Asset({ assetKey, tab, account }) {
     tide().then((t) => live && setSea(t)).catch(() => {});
     watchlists().then((w) => live && who && setWatched(!!(who.kind === "crypto" ? w.crypto : w.equity)[who.id])).catch(() => {});
     window.scrollTo(0, 0);
+    announce(assetKey);              // 🖥️ a chart screen in another window follows this asset
     return () => { live = false; };
   }, [assetKey]);
 

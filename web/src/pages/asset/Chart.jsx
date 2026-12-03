@@ -7,6 +7,7 @@ import { usd, pct, dayMonthYear, tone } from "../../lib/format.js";
 import { sentimentHistory, stepAt } from "../../lib/sentimentHistory.js";
 import { Busy } from "../../components/Switch.jsx";
 import Icon from "../../components/Icon.jsx";
+import { popOut } from "../../lib/screen.js";
 
 const Pro = lazy(() => import("./pro/Pro.jsx"));      // loaded only when Pro is picked
 const RANGES = [["1M", 22, 31], ["3M", 66, 92], ["6M", 130, 183], ["1Y", 252, 365], ["2Y", 504, 730]];
@@ -25,6 +26,8 @@ export default function Chart({ row, meta, crypto, who, assetKey, account, title
           <button type="button" className={mode === "technical" ? "on" : ""} aria-pressed={mode === "technical"} onClick={() => pick("technical")}>{T("Technical")}</button>
           <button type="button" className={mode === "pro" ? "on" : ""} aria-pressed={mode === "pro"} onClick={() => pick("pro")} title={T("Every indicator, Sonar and its markers, chart shapes and the drawing tools")}>{T("Pro")}</button>
         </div>
+        {mode === "pro" && assetKey && <button type="button" className="ghost icon bordered" onClick={() => popOut("chart", assetKey)}
+          title={T("Open this chart in its own window, for another screen. It follows the asset you open here.")} aria-label={T("Open this chart in its own window, for another screen. It follows the asset you open here.")}><Icon n="external-link" size={16} /></button>}
         <span className="m">{mode === "simple" ? T("The closing price each day.") : mode === "pro" ? T("Every indicator, Sonar and its markers, chart shapes and the drawing tools") : T("Candles with volume; add indicators on the right.")}</span>
       </div>
       {bars.length < 3 ? <div className="empty">{T("No price history yet.")}</div>

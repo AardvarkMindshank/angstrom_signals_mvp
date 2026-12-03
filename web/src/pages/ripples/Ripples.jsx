@@ -6,6 +6,7 @@ import { universe, watchlists, keyFor } from "../../lib/assets.js";
 import { rewardPosition } from "../../lib/journal.js";
 import { assetHref } from "../../components/Search.jsx";
 import { usd } from "../../lib/format.js";
+import { popOut } from "../../lib/screen.js";
 
 // 🌊 Ripples (3 Dec 2026, from the approved News Flow prototype): every story the news wire (news_wire.py) keeps, as it
 // lands, on a timeline that flows right to left. A story is a dot on its rail (crypto, stocks, markets & policy):
@@ -73,7 +74,7 @@ async function loadMine() {
   return { held: Object.values(held).sort((a, b) => b.value - a.value), watch };
 }
 
-export default function Ripples() {
+export default function Ripples({ screen }) {    // screen: in a pop-out window of its own (lib/screen.js)
   const box = useRef(null);
   const [width, setWidth] = useState(1000);
   const [list, setList] = useState(null);          // the stories in view (live) or of the replayed day
@@ -117,10 +118,14 @@ export default function Ripples() {
 
   const phone = width < 760;
   const SPAN = (phone ? 3 : 6) * HOUR;
-  const H = phone ? 490 : 760;
+  const [tall, setTall] = useState(() => window.innerHeight);
+  useEffect(() => { if (!screen) return undefined; const f = () => setTall(window.innerHeight); window.addEventListener("resize", f); return () => window.removeEventListener("resize", f); }, [screen]);
+  // in a pop-out the pond fills the window's height and everything in it stretches to match
+  const S = screen && !phone ? Math.max(0.8, Math.min(1.6, (tall - 120) / 760)) : 1;
+  const H = phone ? 490 : Math.round(760 * S);
   const LEFT = phone ? 10 : 176;
-  const RAIL_Y = phone ? { crypto: 80, stocks: 190, macro: 300 } : { crypto: 120, stocks: 290, macro: 440 };
-  const ROW0 = phone ? 410 : 580, ROWH = phone ? 38 : 44;
+  const RAIL_Y = phone ? { crypto: 80, stocks: 190, macro: 300 } : { crypto: 120 * S, stocks: 290 * S, macro: 440 * S };
+  const ROW0 = phone ? 410 : 580 * S, ROWH = phone ? 38 : 44;
 
   useEffect(() => {
     const el = box.current; if (!el) return undefined;
@@ -370,8 +375,8 @@ export default function Ripples() {
 
   return (
     <div className="page rpp">
-      <h1 className="ptitle"><Tile n="radio" size={22} /> {T("Ripples")}</h1>
-      <p className="sub">{T("Every story we read, as it lands. Tap a story or an asset to send out a ripple and see what it touches.")}</p>
+      {!screen && <h1 className="ptitle"><Tile n="radio" size={22} /> {T("Ripples")}</h1>}
+      {!screen && <p className="sub">{T("Every story we read, as it lands. Tap a story or an asset to send out a ripple and see what it touches.")}</p>}
       <div className="rpbar">
         <div className="chips" role="group" aria-label={T("Show")}>
           {[["all", T("All")], ...RAILS.map(([k, l]) => [k, l()])].map(([k, l]) => (
@@ -382,6 +387,7 @@ export default function Ripples() {
               <Icon n={only[k] ? "check" : ic} size={14} /> {l}</button>))}
         </div>
         <div className="rpctl">
+          {!screen && !phone && <button type="button" className="ghost icon bordered" onClick={() => popOut("ripples")} title={T("Open in its own window, for another screen")} aria-label={T("Open in its own window, for another screen")}><Icon n="external-link" size={16} /></button>}
           <button type="button" className={"ghost bordered" + (heat ? " on" : "")} aria-pressed={heat} onClick={() => setHeat(!heat)} title={T("Heat")}><Icon n="flame" size={16} /> {T("Heat")}</button>
           <div className="seg" role="group" aria-label={T("Live or replay")}>
             <button type="button" className={mode === "live" ? "on" : ""} onClick={() => { setMode("live"); setNow(Date.now()); }}><span className="rplive" /> {T("Live")}</button>
@@ -515,7 +521,7 @@ export default function Ripples() {
               <h2>{shownStory.title}</h2>
               {shownStory.summary && <p className="rpsoft">{shownStory.summary}</p>}
               {shownStory.tags.length > 0 && <div className="rptags">{shownStory.tags.map((g) => <button key={g.sym} type="button" onClick={() => pickAsset(g.sym, chipOf[g.sym] ? { x: chipOf[g.sym].x + chipOf[g.sym].w / 2, y: chipOf[g.sym].y } : null)}>{g.sym}</button>)}</div>}
-              {linkOf(shownStory).length > 0 && <><span className="rpkicker">{T("Linked stories")}</span>{[...linkOf(shownStory)].sort((a, b) => b.t - a.t).slice(0, 8).map((x) => <StoryRow key={x.id} s={x} onPick={() => pickStory(x, true)} />)}</>}
+              {!focus && linkOf(shownStory).length > 0 && <><span className="rpkicker">{T("Linked stories")}</span>{[...linkOf(shownStory)].sort((a, b) => b.t - a.t).slice(0, 8).map((x) => <StoryRow key={x.id} s={x} onPick={() => pickStory(x, true)} />)}</>}
               <span className="rpkicker">{T("Who reported it")}</span>
               {(shownStory.sources || []).map((o, i) => (
                 <a key={i} className="rpsrc" href={o.link} target="_blank" rel="noopener noreferrer">
@@ -547,9 +553,12 @@ function YouItem({ sym, on, n, mood, right, up, onPick }) {
 }
 
 function StoryRow({ s, on, onPick }) {
+  const src = s.sources || [], first = (src[0] && src[0].source) || s.source || "", more = Math.max(0, (s.outlets || src.length || 1) - 1);
   return (
-    <button type="button" className={"rprow2" + (on ? " on" : "")} onClick={onPick} aria-pressed={!!on}>
-      <i style={{ background: rgb(tone(s.sentiment)) }} /><span className="rpst">{s.title}</span><span className="rpsoft">{timeOf(s.t)}</span>
+    <button type="button" className={"rprow2 rpart" + (on ? " on" : "")} onClick={onPick} aria-pressed={!!on}>
+      <i style={{ background: rgb(tone(s.sentiment)) }} />
+      <span className="rpst"><span className="rptt">{s.title}</span>
+        <span className="rpmeta"><b>{first}</b>{more > 0 ? ` +${more}` : ""} · {dayOf(s.t)} · {timeOf(s.t)}</span></span>
     </button>
   );
 }
