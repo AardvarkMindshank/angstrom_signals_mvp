@@ -124,6 +124,9 @@ def _seconds(src: Path) -> float:
 
 
 PERSON_MODEL = Path(os.getenv("WX_PERSON_MODEL") or HERE / "out" / "video" / "person_model" / "u2net_human_seg.onnx")
+PERSON_KEEPS = 0.4                  # how much of their own light the presenter keeps outdoors (was 0.55: 3 Dec
+                                    # 2026, a smaller difference makes any slip of the outline hard to see)
+SMOOTH = 0.5                        # each frame's outline half its own, half the frames' before it
 MATTE_EVERY = 2                     # the presenter's outline worked out every 2nd frame, the one between blended
 
 
@@ -165,12 +168,24 @@ def person(a, size: tuple[int, int]):
     y = sess.run(None, {sess.get_inputs()[0].name: x})[0][0, 0]
     y = (y - y.min()) / (y.max() - y.min() + 1e-6)
     m = Image.fromarray((y * 255).astype(np.uint8)).resize(size, Image.BILINEAR).filter(ImageFilter.GaussianBlur(2))
-    m = np.clip((np.asarray(m, dtype=np.float32) / 255 - 0.2) / 0.6, 0, 1)
-    # Sky seen through the hair counts as sky: bright and blue (a navy shirt is blue but dark)
-    f = np.asarray(Image.fromarray(a).resize(size, Image.BILINEAR), dtype=np.float32)
-    blue = np.clip((f[..., 2] - (f[..., 0] + f[..., 1]) / 2 - 12) / 30, 0, 1)
-    light = np.clip((f.mean(-1) - 110) / 40, 0, 1)
-    return m * (1 - blue * light)
+    return np.clip((np.asarray(m, dtype=np.float32) / 255 - 0.2) / 0.6, 0, 1)
+
+
+def sky_through(a, pm):
+    """The outline with the sky seen through the hair taken out, judged by each pixel's own colour so it holds
+    steady from frame to frame (3 Dec 2026: the gaps in the Deckhand's hair flickered between sky and hair). Sky is
+    light and bluer than it is red; blond hair and skin are redder; a navy shirt is blue but dark. Only at the
+    outline's edge, so the eyes and the shirt inside it are never touched."""
+    import numpy as np
+    from PIL import Image, ImageFilter
+
+    f = a.astype(np.float32)
+    sky = np.clip((f[..., 2] - f[..., 0] - 12) / 20, 0, 1) * np.clip((f.mean(-1) - 100) / 40, 0, 1)
+    r = max(6, a.shape[1] // 24)            # about 30 px at 720 wide: a loop of hair, not the eyes
+    inner = np.asarray(Image.fromarray((pm * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(r)),
+                       dtype=np.float32) / 255
+    edge = np.clip((0.995 - inner) / 0.08, 0, 1)
+    return pm * (1 - sky * edge)
 
 
 def frames(still_size, level: str, kind: str, sky, fps: float, flashes=(), seed: int = 3):
@@ -195,8 +210,8 @@ def frames(still_size, level: str, kind: str, sky, fps: float, flashes=(), seed:
         pm = zero if pm is None else pm
         bg = 1 - pm
         if kind == "out":       # the whole scene, the sky (the top) darkest; the presenter keeps more of their light
-            w = 1 - pm * 0.55
-            darker = 1 - top * bg * SKY_DARKER.get(level, 0.0)
+            w = 1 - pm * PERSON_KEEPS
+            darker = 1 - top * (1 - pm * PERSON_KEEPS) * SKY_DARKER.get(level, 0.0)
             rain_mask = 1 - 0.6 * pm
         elif kind == "win":     # the windows fully, the room darker as the weather worsens
             sk = sky * bg
@@ -273,7 +288,7 @@ def apply(src: Path, dst: Path, level: str, kind: str, mask_png: Path, flashes=(
     try:
         # Frames come in pairs: the outline worked out on each pair's first frame and the next pair's, the frame
         # between them given the blend of the two.
-        cur = read()
+        cur, smooth = read(), None
         m_cur = person(cur, (W, H)) if (outline and cur is not None) else None
         while cur is not None:
             group = [cur] + [g for g in (read() for _ in range(MATTE_EVERY - 1)) if g is not None]
@@ -282,11 +297,11 @@ def apply(src: Path, dst: Path, level: str, kind: str, mask_png: Path, flashes=(
             for j, a in enumerate(group):
                 if m_cur is None:
                     pm = None
-                elif j == 0 or m_nxt is None:
-                    pm = m_cur
                 else:
-                    u = j / MATTE_EVERY
-                    pm = m_cur * (1 - u) + m_nxt * u
+                    u = j / MATTE_EVERY if m_nxt is not None else 0.0
+                    pm = m_cur * (1 - u) + m_nxt * u if u else m_cur
+                    smooth = pm if smooth is None else smooth * SMOOTH + pm * (1 - SMOOTH)   # no flicker at the edge
+                    pm = sky_through(a, smooth)
                 try:
                     writer.stdin.write(frame(a, i / fps, pm).tobytes())
                 except (BrokenPipeError, OSError):
