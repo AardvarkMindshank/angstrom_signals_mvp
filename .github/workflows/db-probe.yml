@@ -1,0 +1,22 @@
+# One-off check of the Broadcast database functions (3 Dec 2026). Prints status codes and column names only.
+name: db-probe
+on:
+  workflow_dispatch:
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Broadcast functions
+        env:
+          URL: ${{ secrets.SUPABASE_URL }}
+          KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          h=(-H "apikey: $KEY" -H "Authorization: Bearer $KEY" -H "Content-Type: application/json")
+          for body in '{"p_audience":"all","p_user":null}' '{"p_audience":"all"}'; do
+            echo "count $body: $(curl -s -m 20 -X POST "$URL/rest/v1/rpc/admin_broadcast_count" "${h[@]}" -d "$body" | head -c 300)"
+          done
+          echo "send: $(curl -s -m 20 -X POST "$URL/rest/v1/rpc/admin_broadcast" "${h[@]}" -d '{"p_audience":"all","p_message":"probe","p_user":null}' | head -c 300)"
+          echo "send no user: $(curl -s -m 20 -X POST "$URL/rest/v1/rpc/admin_broadcast" "${h[@]}" -d '{"p_audience":"all","p_message":"probe"}' | head -c 300)"
+          echo "broadcasts table: $(curl -s -m 20 "$URL/rest/v1/broadcasts?select=id&limit=1" "${h[@]}" | head -c 200)"
+          echo "notification columns: $(curl -s -m 20 "$URL/rest/v1/user_notifications?select=*&limit=1" "${h[@]}" | python3 -c 'import sys,json; d=json.load(sys.stdin); print(sorted(d[0]) if isinstance(d,list) and d else d)')"
