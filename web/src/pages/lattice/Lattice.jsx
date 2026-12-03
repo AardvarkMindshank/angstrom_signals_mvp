@@ -10,6 +10,7 @@ import ClassicComponent from "../../components/ClassicComponent.jsx";
 import latticeGroup, { css as groupCss } from "../../generated/lattice_group.js";
 import latticeSet, { css as setCss } from "../../generated/lattice_set.js";
 import Prism from "./Prism.jsx";
+import { panelOpen, rememberPanel } from "../../lib/folds.js";
 import Funnels from "./Funnels.jsx";
 import Soundings from "./Soundings.jsx";
 import { useSwitch, Busy } from "../../components/Switch.jsx";
@@ -284,7 +285,7 @@ function TryIt({ model }) {
   if (wl && !list.length) return null;
   const name = (list.find((x) => x[0] === pick) || [])[1];
   return (
-    <details className="card latdet">
+    <details className="card latdet" open={panelOpen("tryit")} onToggle={rememberPanel("tryit")}>
       <summary><Icon n="play" size={16} /> {T("Try it on one asset (live)")}</summary>
       <div className="bar" style={{ marginTop: 10 }}>
         <select value={pick} onChange={(e) => setPick(e.target.value)} aria-label={T("Asset")}>{list.map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>

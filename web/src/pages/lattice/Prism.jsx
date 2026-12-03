@@ -5,6 +5,7 @@ import ClassicComponent from "../../components/ClassicComponent.jsx";
 import Icon from "../../components/Icon.jsx";
 import prismBoard, { css as prismCss } from "../../generated/prism_board.js";
 import { assetHref } from "../../components/Search.jsx";
+import { panelOpen, rememberPanel } from "../../lib/folds.js";
 
 // 🔎 Prism Scan: your saved scans on a board (the classic board, hosted), each a Set plus its assets, schedule and
 // alerts. Every press goes to the data service (service/prism_page.py), which does what the classic page does; a
@@ -74,7 +75,7 @@ export default function Prism() {
 function Builtins({ rows, max }) {
   const on = rows.filter((r) => r.on).length;
   return (
-    <details className="card latdet prismbuilt">
+    <details className="card latdet prismbuilt" open={panelOpen("builtins")} onToggle={rememberPanel("builtins")}>
       <summary><Icon n="bell" size={16} /> {T("Provided by MarketNavi · built-in alerts, {on} of {len_builtins} on", { on, len_builtins: rows.length })}</summary>
       <p className="sub">{T("Trend, Stretch and Flow alerts, checked at each daily close (crypto 00:10 UTC, shares 10 minutes after the New York close) on the same readings as the dashboard. Change the lines and switch them on or off in Notifications → Configure Alert Rules. They don't count towards your {MAX_SCANS_TEXT} scheduled scans.", { MAX_SCANS_TEXT: max })}</p>
       <div className="latscroll">

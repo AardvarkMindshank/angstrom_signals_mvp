@@ -2104,3 +2104,4 @@ table.pick.foldt tbody tr:not(.detail):hover td.sticky { --pinbg: var(--ang-hove
 .bcmsg { margin: 2px 0 0; white-space: pre-line; }
 .admin textarea { font: inherit; font-size: 15px; line-height: 1.5; padding: 10px 12px; border: 1px solid var(--ang-border); border-radius: 10px;
   background: var(--ang-field); color: var(--ang-text); resize: vertical; }
+.sndp .funrow .chips { margin: 0; }      /* Soundings: the market switch and the Chart / Before pills on one centre line */

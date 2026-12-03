@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import { allWords } from "../lib/i18n.js";
 import { watchIcons } from "./Icon.jsx";
+import { loadFolds, saveFolds } from "../lib/folds.js";
 
 // Hosts one of the classic app's interactive editors (web/src/generated/, copied from the classic app's Python files
 // by web/scripts/components.py) inside the new app. The editor is the same JavaScript the classic app runs: it draws
@@ -24,10 +25,17 @@ export default function ClassicComponent({ fn, css, data, onTrigger, className }
     }
   }, [css]);
   useEffect(() => watchIcons(box.current), []);   // its emoji become the app's icons, as it draws
+  useEffect(() => {                                // what you fold or open is remembered on this device
+    const el = box.current;
+    el.addEventListener("toggle", saveFolds, true);
+    el.addEventListener("click", saveFolds, true);
+    return () => { el.removeEventListener("toggle", saveFolds, true); el.removeEventListener("click", saveFolds, true); };
+  }, []);
   useEffect(() => {
     if (!box.current || !data) return;
     if (!comp.current) comp.current = { parentElement: box.current, setTriggerValue: (name, value) => trig.current && trig.current(name, value) };
     comp.current.data = { ...data, tr: allWords() };
+    loadFolds();
     try { fn(comp.current); } catch (e) { console.error("editor", e); }
   }, [data, fn]);
   return <div ref={box} className={"classic " + (className || "")} />;
