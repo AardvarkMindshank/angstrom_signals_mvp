@@ -3895,7 +3895,6 @@
   "Mostly downbeat": "Phần lớn tiêu cực",
   "Mostly upbeat": "Phần lớn tích cực",
   "Move through the day": "Di chuyển trong ngày",
-  "My assets": "Tài sản của tôi",
   "No news in this window yet.": "Chưa có tin nào trong khoảng này.",
   "None of your open positions is in the news in the last {h} hours.": "Không vị thế mở nào của bạn có trong tin tức {h} giờ qua.",
   "Not tagged yet": "Chưa được gắn nhãn",
@@ -3921,5 +3920,6 @@
   "🌊 Ripples news tagging": "🌊 Gắn nhãn tin của Ripples",
   "Tags each story two or more outlets carry with its mood, assets, topics and event, and writes a two-line summary of the bigger ones. Shared by everyone; runs on the background worker every 10 minutes. Claude uses its light model, Haiku (secret NEWS_AI_MODEL to change it).": "Gắn nhãn mỗi tin được từ hai nguồn trở lên đưa theo sắc thái, tài sản, chủ đề và sự kiện, và viết tóm tắt hai dòng cho tin lớn. Dùng chung cho mọi người; chạy nền mỗi 10 phút. Claude dùng mô hình nhẹ Haiku (đổi bằng secret NEWS_AI_MODEL).",
   "Back to now": "Về hiện tại",
-  "Back to the playhead": "Về điểm phát"
+  "Back to the playhead": "Về điểm phát",
+  "{v} of your {total} open ({pct}%) sits in assets tied to one topic, {topic}: {list}.": "{v} trong {total} đang mở của bạn ({pct}%) nằm ở các tài sản gắn với một chủ đề, {topic}: {list}."
 }

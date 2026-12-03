@@ -3895,7 +3895,6 @@
   "Mostly downbeat": "Mayormente negativas",
   "Mostly upbeat": "Mayormente positivas",
   "Move through the day": "Recorrer el día",
-  "My assets": "Mis activos",
   "No news in this window yet.": "Aún no hay noticias en este periodo.",
   "None of your open positions is in the news in the last {h} hours.": "Ninguna de tus posiciones abiertas aparece en las noticias de las últimas {h} horas.",
   "Not tagged yet": "Aún sin clasificar",
@@ -3921,5 +3920,6 @@
   "🌊 Ripples news tagging": "🌊 Clasificación de noticias de Ripples",
   "Tags each story two or more outlets carry with its mood, assets, topics and event, and writes a two-line summary of the bigger ones. Shared by everyone; runs on the background worker every 10 minutes. Claude uses its light model, Haiku (secret NEWS_AI_MODEL to change it).": "Clasifica cada noticia que publican dos o más medios por tono, activos, temas y suceso, y escribe un resumen de dos líneas de las más grandes. Compartido por todos; se ejecuta en segundo plano cada 10 minutos. Claude usa su modelo ligero, Haiku (secret NEWS_AI_MODEL para cambiarlo).",
   "Back to now": "Volver a ahora",
-  "Back to the playhead": "Volver al punto de reproducción"
+  "Back to the playhead": "Volver al punto de reproducción",
+  "{v} of your {total} open ({pct}%) sits in assets tied to one topic, {topic}: {list}.": "{v} de tus {total} abiertos ({pct} %) está en activos ligados a un tema, {topic}: {list}."
 }

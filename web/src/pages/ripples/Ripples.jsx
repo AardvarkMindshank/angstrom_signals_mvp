@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Icon, { Tile } from "../../components/Icon.jsx";
 import { T } from "../../lib/i18n.js";
 import { supabase } from "../../lib/supabase.js";
@@ -86,7 +86,8 @@ export default function Ripples() {
   const [head, setHead] = useState(0);             // replay: the playhead
   const [sel, setSel] = useState(null);
   const [focus, setFocus] = useState(null);        // an asset's symbol
-  const [filter, setFilter] = useState("all");
+  const [filter, setFilter] = useState("all");      // a rail, or all of them
+  const [only, setOnly] = useState({ held: false, watch: false });   // narrow to your positions and/or watchlist (either, both or neither)
   const [heat, setHeat] = useState(true);
   const [rings, setRings] = useState([]);           // ripples running
   const [flash, setFlash] = useState(null);        // {at, delays: {id: ms}}
@@ -100,6 +101,13 @@ export default function Ripples() {
   const drag = useRef(null);                       // {x, pan, moved}
   const [dragging, setDragging] = useState(false);
   const panel = useRef(null);
+  useLayoutEffect(() => {
+    const el = box.current; if (!el) return;
+    const top = el.getBoundingClientRect().top, m = {};
+    el.querySelectorAll(".rpyi[data-sym]").forEach((b) => { const r0 = b.getBoundingClientRect(); m[b.dataset.sym] = r0.top - top + r0.height / 2; });
+    if (JSON.stringify(m) !== JSON.stringify(youY)) setYouY(m);
+  });
+  const [youY, setYouY] = useState({});            // where each item of the You column sits, for the gold lines out of it
   // the details sit under the pond: when a pick changes them, bring their top into view without hiding the pond
   useEffect(() => {
     const el = panel.current; if (!el || (sel == null && focus == null)) return;
@@ -204,7 +212,10 @@ export default function Ripples() {
     [...assets].reverse().forEach((a) => { m[String(a.symbol || "").toUpperCase()] = [a.kind, a.key]; });
     return m;
   }, [assets]);
-  const mySyms = useMemo(() => new Set([...mine.held.map((h) => symOfKey[h.key] || h.sym), ...mine.watch.map((k) => symOfKey[k])].filter(Boolean)), [mine, symOfKey]);
+  const heldSyms = useMemo(() => new Set(mine.held.map((h) => symOfKey[h.key] || h.sym).filter(Boolean)), [mine, symOfKey]);
+  const watchSyms = useMemo(() => new Set(mine.watch.map((k) => symOfKey[k]).filter(Boolean)), [mine, symOfKey]);
+  const mySyms = useMemo(() => new Set([...heldSyms, ...watchSyms]), [heldSyms, watchSyms]);
+  const onlySyms = only.held || only.watch ? new Set([...(only.held ? heldSyms : []), ...(only.watch ? watchSyms : [])]) : null;
 
   const X = (t) => width - 64 - ((viewAt - t) / SPAN) * (width - 64 - LEFT);
   const all = useMemo(() => { const ids = new Set((list || []).map((s) => s.id)); return [...older.filter((s) => !ids.has(s.id)), ...(list || [])]; }, [list, older]);
@@ -221,15 +232,30 @@ export default function Ripples() {
   // stories two or more outlets carry, and any naming your own assets (a single outlet's report is mostly noise)
   const shown = view.filter((s) => s.t <= at && s.t <= viewAt + 15 * MIN && viewAt - s.t <= SPAN + 20 * MIN
     && ((s.outlets || 1) >= 2 || s.id === sel || s.tags.some((g) => mySyms.has(g.sym)))
-    && (filter === "all" || (filter === "mine" ? s.tags.some((g) => mySyms.has(g.sym)) : s.rail === filter)));
+    && (filter === "all" || s.rail === filter) && (!onlySyms || s.tags.some((g) => onlySyms.has(g.sym))));
 
   const pos = (s) => {
-    const n = Math.min(s.outlets || 1, 14), r = (phone ? 3.5 : 4) + n * (phone ? 1.3 : 1.7);
+    const n = Math.min(s.outlets || 1, 12), r = (phone ? 4 : 5.5) + n * (phone ? 1.7 : 2.5);   // bigger: more outlets carry it
     return { x: X(s.t), y: RAIL_Y[s.rail || "stocks"] + (hash(s.id) - 0.5) * (phone ? 60 : 100), r };
   };
   const sStory = sel != null ? shown.find((s) => s.id === sel) : null;
+  // a picked story's outlets, fanned out around it away from its label, each opening that outlet's article
+  const sats = [];
+  if (sStory && !focus) {
+    const s0 = sStory, { x, y, r } = pos(s0), up = s0.id % 2 === 0, src = (s0.sources || []).slice(0, 10), n = src.length;
+    src.forEach((o, i) => {
+      const a = (up ? 20 : -160) + (i + 0.5) * (140 / n), rad = a * Math.PI / 180, d = r + (n > 6 ? 34 + (i % 2) * 22 : 44);
+      const name = String(o.source || "?");
+      sats.push({ k: i, i, ox: x, oy: y, x: x + Math.cos(rad) * d, y: y + Math.sin(rad) * d, source: name, title: o.title || "", link: o.link,
+        ab: name.replace(/[^A-Za-z0-9 ]/g, "").split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase(),
+        c: `hsl(${Math.round(hash(name.length * 31 + name.charCodeAt(0) * 7 + name.charCodeAt(name.length - 1)) * 360)} 45% 38%)` });
+    });
+  }
   const linkOf = (s) => {           // the stories a story or an asset is linked to
-    if (focus) return shown.filter((x) => x.tags.some((g) => g.sym === focus));
+    if (focus) {                     // an asset's network: its stories, and the other stories in their threads
+      const own = shown.filter((x) => x.tags.some((g) => g.sym === focus)), threads = new Set(own.map((x) => x.thread).filter(Boolean));
+      return shown.filter((x) => own.includes(x) || (x.thread && threads.has(x.thread)));
+    }
     if (!s) return [];
     const syms = new Set(s.tags.map((g) => g.sym));
     return shown.filter((x) => x.id !== s.id && ((s.thread && x.thread === s.thread) || x.tags.some((g) => syms.has(g.sym))
@@ -289,10 +315,11 @@ export default function Ripples() {
   const tethers = [];
   chips.forEach((c) => c.b.list.forEach((s) => {
     const p = pos(s), bright = focus === c.sym || (sStory && sStory.id === s.id);
-    if (!bright) return;                 // only the picked asset's or story's lines: the rest would be a tangle
+    // every asset's lines show faintly all the time; the picked asset's or story's light up
     const cx = c.x + c.w / 2, cy = c.y - 14;
     tethers.push({ k: c.sym + s.id, d: `M ${cx} ${cy} C ${cx} ${cy - 50}, ${p.x} ${p.y + 60}, ${p.x} ${p.y + p.r}`, bright });
   }));
+  tethers.sort((a, b) => Number(!!a.bright) - Number(!!b.bright));   // the lit ones on top
   // dashed arcs joining the stories about one event (the AI's thread), oldest to newest
   const arcs = [], byThread = {};
   shown.forEach((s) => { if (s.thread) (byThread[s.thread] = byThread[s.thread] || []).push(s); });
@@ -302,7 +329,10 @@ export default function Ripples() {
     arcs.push({ k: th + s.id, on, d: `M ${a.x} ${a.y} Q ${(a.x + b.x) / 2} ${Math.min(a.y, b.y) - Math.min(80, 30 + Math.abs(b.x - a.x) * 0.2)} ${b.x} ${b.y}` });
   }));
   const labelled = new Set([...shown].sort((a, b) => (b.outlets || 1) - (a.outlets || 1)).filter((s) => (s.outlets || 1) >= 4).slice(0, phone ? 3 : 7).map((s) => s.id));
-  if (sStory) labelled.add(sStory.id);
+  if (sStory) {
+    labelled.add(sStory.id);
+    if (sStory.thread && !phone) shown.filter((x) => x.thread === sStory.thread).sort((a, b) => b.t - a.t).slice(0, 4).forEach((x) => labelled.add(x.id));
+  }
 
   const ticks = [];
   for (let h = Math.ceil((viewAt - SPAN) / HOUR) * HOUR; h <= viewAt; h += HOUR) ticks.push(h);
@@ -312,6 +342,25 @@ export default function Ripples() {
   const heldIn = mine.held.filter((h) => by[symOfKey[h.key] || h.sym]);
   const watchIn = mine.watch.filter((k) => by[symOfKey[k]] && !mine.held.some((h) => h.key === k));
   const you = (sym) => by[sym] ? by[sym].list : [];
+  const moodOf = (l) => { const m = l.map((x) => x.sentiment).filter((v) => v != null); return m.length ? m.reduce((a, c) => a + c, 0) / m.length : null; };
+  // the biggest share of your open money tied to one topic in the news
+  const heldTotal = mine.held.reduce((t, h) => t + (Number(h.value) || 0), 0);
+  let exposure = null;
+  Object.entries(by).filter(([, b]) => b.kind === "topic").forEach(([tp, b]) => {
+    const names = new Set(b.list.flatMap((x) => x.tags.map((g) => g.sym)));
+    const held = mine.held.filter((h) => names.has(symOfKey[h.key] || h.sym)), v = held.reduce((t, h) => t + (Number(h.value) || 0), 0);
+    if (v > 0 && heldTotal > 0 && (!exposure || v > exposure.v)) exposure = { tp, v, held: held.map((h) => symOfKey[h.key] || h.sym) };
+  });
+  // gold lines from the You column: a picked asset to its stories and its chip; a picked story to your assets it names
+  const youLinks = [];
+  const youLine = (y0, ex, ey) => `M 160 ${y0} C ${160 + (ex - 160) * 0.45} ${y0}, ${ex - (ex - 160) * 0.35} ${ey}, ${ex} ${ey}`;
+  if (!phone && focus && youY[focus] != null) {
+    shown.filter((x) => x.tags.some((g) => g.sym === focus)).forEach((x) => { const p = pos(x); youLinks.push({ k: "s" + x.id, d: youLine(youY[focus], p.x, p.y) }); });
+    if (chipOf[focus]) youLinks.push({ k: "c", d: youLine(youY[focus], chipOf[focus].x, chipOf[focus].y) });
+  } else if (!phone && sStory) {
+    const p = pos(sStory);
+    sStory.tags.forEach((g) => { if (youY[g.sym] != null) youLinks.push({ k: g.sym, d: youLine(youY[g.sym], p.x, p.y) }); });
+  }
 
   const fx = (s) => flash && flash.delays[s.id] != null ? { animationDelay: `${Math.round(flash.delays[s.id])}ms` } : null;
   const fkey = flash ? flash.at : 0;
@@ -325,8 +374,12 @@ export default function Ripples() {
       <p className="sub">{T("Every story we read, as it lands. Tap a story or an asset to send out a ripple and see what it touches.")}</p>
       <div className="rpbar">
         <div className="chips" role="group" aria-label={T("Show")}>
-          {[["all", T("All")], ...RAILS.map(([k, l]) => [k, l()]), ["mine", T("My assets")]].map(([k, l]) => (
+          {[["all", T("All")], ...RAILS.map(([k, l]) => [k, l()])].map(([k, l]) => (
             <button key={k} type="button" className={filter === k ? "on" : ""} aria-pressed={filter === k} onClick={() => setFilter(k)}>{l}</button>))}
+          <span className="rpsep" aria-hidden="true" />
+          {[["held", "briefcase", T("Positions")], ["watch", "eye", T("Watchlist")]].map(([k, ic, l]) => (
+            <button key={k} type="button" className={"rpmine" + (only[k] ? " on" : "")} aria-pressed={only[k]} onClick={() => setOnly({ ...only, [k]: !only[k] })}>
+              <Icon n={only[k] ? "check" : ic} size={14} /> {l}</button>))}
         </div>
         <div className="rpctl">
           <button type="button" className={"ghost bordered" + (heat ? " on" : "")} aria-pressed={heat} onClick={() => setHeat(!heat)} title={T("Heat")}><Icon n="flame" size={16} /> {T("Heat")}</button>
@@ -359,7 +412,7 @@ export default function Ripples() {
           {!err && list && !shown.length && <p className="rpempty">{T("No news in this window yet.")}</p>}
           {RAILS.map(([k, l]) => (
             <React.Fragment key={k}>
-              <div className="rprail" style={{ top: RAIL_Y[k], opacity: filter === "all" || filter === "mine" || filter === k ? 1 : 0.3 }} />
+              <div className="rprail" style={{ top: RAIL_Y[k], opacity: filter === "all" || filter === k ? 1 : 0.3 }} />
               <span className="rpraillbl" style={{ top: RAIL_Y[k] - 20 }}>{l()}</span>
             </React.Fragment>
           ))}
@@ -370,11 +423,12 @@ export default function Ripples() {
             </React.Fragment>
           ))}
           {ticks.map((h) => <div key={h} className="rptick" style={{ left: X(h), height: ROW0 - 80 }}><span>{timeOf(h)}</span></div>)}
-          {heat && shown.filter((s) => (s.outlets || 1) >= 3).map((s) => { const p = pos(s), size = 80 + (s.outlets || 1) * 22, c = tone(s.sentiment);
-            return <div key={"h" + s.id} className="rpheat" style={{ left: p.x - size / 2, top: p.y - size / 2, width: size, height: size, background: `radial-gradient(circle, ${rgb(c, 0.08 + Math.min(s.outlets, 12) * 0.03)} 0%, ${rgb(c, 0)} 70%)` }} />; })}
+          {heat && shown.map((s) => { const n = Math.min(s.outlets || 1, 12), p = pos(s), size = (phone ? 90 : 130) + n * (phone ? 18 : 28), c = tone(s.sentiment);
+            return <div key={"h" + s.id} className="rpheat" style={{ left: p.x - size / 2, top: p.y - size / 2, width: size, height: size, background: `radial-gradient(circle, ${rgb(c, 0.07 + n * 0.032)} 0%, ${rgb(c, 0)} 70%)` }} />; })}
           <svg className="rpsvg" width={width} height={H} aria-hidden="true">
-            {arcs.map((a) => <path key={a.k} d={a.d} fill="none" stroke={a.on ? "#e7bc54" : "rgba(140,165,200,.18)"} strokeWidth={a.on ? 2 : 1} strokeDasharray="6 6" className={a.on ? "rpflow" : ""} />)}
-            {tethers.map((t) => <path key={t.k} d={t.d} fill="none" stroke={t.bright ? "rgba(231,188,84,.75)" : "rgba(140,165,200,.10)"} strokeWidth={t.bright ? 1.6 : 1} />)}
+            {arcs.map((a) => <path key={a.k} d={a.d} fill="none" stroke={a.on ? "#e7bc54" : "rgba(140,165,200,.28)"} strokeWidth={a.on ? 2 : 1.2} strokeDasharray="6 6" className={a.on ? "rpflow" : ""} />)}
+            {sats.map((o) => <line key={"sp" + o.k} x1={o.ox} y1={o.oy} x2={o.x} y2={o.y} stroke="rgba(231,188,84,.55)" strokeWidth="1.2" className="rpspoke" />)}
+            {tethers.map((t) => <path key={t.k} d={t.d} fill="none" stroke={t.bright ? "rgba(231,188,84,.75)" : "rgba(140,165,200,.09)"} strokeWidth={t.bright ? 1.6 : 1} />)}
           </svg>
           {shown.map((s) => {
             const p = pos(s), c = tone(s.sentiment), k = Math.min(s.outlets || 1, 12) / 12, on = s.id === sel;
@@ -391,8 +445,11 @@ export default function Ripples() {
           {shown.filter((s) => labelled.has(s.id)).map((s) => {
             const p = pos(s), up = s.id % 2 === 0, top = up ? p.y - p.r - 52 : p.y + p.r + 12, on = s.id === sel;
             return (
-              <button key={"l" + s.id} type="button" className={"rplabel" + (on ? " on" : "")} onClick={() => pickStory(s)}
-                style={{ left: Math.max(LEFT, Math.min(width - 230, p.x - 110)), top, opacity: lit(s) ? 1 : 0.3 }}>{s.title}</button>
+              <React.Fragment key={"l" + s.id}>
+                <div className={"rpstem" + (on ? " on" : "")} style={{ left: p.x, top: up ? top + 40 : p.y + p.r, height: up ? Math.max(0, p.y - p.r - top - 40) : 12, opacity: lit(s) ? 1 : 0.3 }} />
+                <button type="button" className={"rplabel" + (on ? " on" : "")} onClick={() => pickStory(s)}
+                  style={{ left: Math.max(LEFT, Math.min(width - 230, p.x - 110)), top, opacity: lit(s) ? 1 : 0.3 }}>{s.title}</button>
+              </React.Fragment>
             );
           })}
           {chips.map((c) => (
@@ -405,18 +462,25 @@ export default function Ripples() {
               {c.sym}{c.b.list.length > 1 && <span>×{c.b.list.length}</span>}
             </button>
           ))}
+          {sats.map((o) => (
+            <a key={o.k} className="rpsat" href={o.link} target="_blank" rel="noopener noreferrer" title={`${o.source}: ${o.title}`}
+              aria-label={`${o.source}: ${o.title}`} style={{ left: o.x - 15, top: o.y - 15, background: o.c, animationDelay: o.i * 0.05 + "s" }}
+              onClick={(e) => { if (justDragged.current) e.preventDefault(); }}>{o.ab}</a>
+          ))}
           {rings.map((g) => (
             <span key={g.id} className="rpripple" style={{ left: g.x, top: g.y, "--rp": g.size }}><i /><i /><i /></span>
           ))}
+          {youLinks.length > 0 && <svg className="rpsvg rpyoulinks" width={width} height={H} aria-hidden="true">
+            {youLinks.map((l) => <path key={l.k} d={l.d} fill="none" stroke="rgba(231,188,84,.7)" strokeWidth="1.6" />)}</svg>}
           {!phone && (
             <div className="rpyou" aria-label={T("Your positions and watchlist")}>
               {mine.held.length > 0 && <span className="rpyouh">{T("Your positions")}</span>}
               {mine.held.slice(0, 6).map((h) => { const sym = symOfKey[h.key] || h.sym, n = you(sym).length;
-                return <YouItem key={h.key} sym={sym} on={focus === sym} n={n} right={usd(h.value)} up={h.pnl >= 0}
+                return <YouItem key={h.key} sym={sym} on={focus === sym} n={n} mood={moodOf(you(sym))} right={usd(h.value)} up={h.pnl >= 0}
                   onPick={(e) => pickAsset(sym, chipOf[sym] ? { x: chipOf[sym].x + chipOf[sym].w / 2, y: chipOf[sym].y } : null)} />; })}
               {mine.watch.length > 0 && <span className="rpyouh">{T("Your watchlist")}</span>}
               {mine.watch.filter((k) => !mine.held.some((h) => h.key === k)).slice(0, 6).map((k) => { const sym = symOfKey[k] || k.split("|")[1], n = you(sym).length;
-                return <YouItem key={k} sym={sym} on={focus === sym} n={n} onPick={() => pickAsset(sym, chipOf[sym] ? { x: chipOf[sym].x + chipOf[sym].w / 2, y: chipOf[sym].y } : null)} />; })}
+                return <YouItem key={k} sym={sym} on={focus === sym} n={n} mood={moodOf(you(sym))} onPick={() => pickAsset(sym, chipOf[sym] ? { x: chipOf[sym].x + chipOf[sym].w / 2, y: chipOf[sym].y } : null)} />; })}
             </div>
           )}
           <div className="rpnow" /><span className="rpnowlbl">{pan > MIN ? `${pan > 20 * HOUR ? dayOf(viewAt) + " · " : ""}${timeOf(viewAt)}` : mode === "live" ? T("Now") : timeOf(head)}</span>
@@ -436,6 +500,7 @@ export default function Ripples() {
               <span className="rpkicker gold">{T("For you")}</span>
               <h2>{mine.held.length ? (heldIn.length ? T("The news touched {n} of your {m} open positions in the last {h} hours.", { n: heldIn.length, m: mine.held.length, h: SPAN / HOUR })
                 : T("None of your open positions is in the news in the last {h} hours.", { h: SPAN / HOUR })) : T("Tap a story or an asset to see what it touches.")}</h2>
+              {exposure && <p className="rpsoft">{T("{v} of your {total} open ({pct}%) sits in assets tied to one topic, {topic}: {list}.", { v: usd(exposure.v), total: usd(heldTotal), pct: Math.round(exposure.v / heldTotal * 100), topic: exposure.tp, list: exposure.held.join(", ") })}</p>}
               {heldIn.length > 0 && <span className="rpkicker">{T("Your positions in the news")}</span>}
               {heldIn.map((h) => { const sym = symOfKey[h.key] || h.sym, l = you(sym), m = l.map((s) => s.sentiment).filter((v) => v != null);
                 return <button key={h.key} type="button" className="rprow2" onClick={() => pickAsset(sym, chipOf[sym] ? { x: chipOf[sym].x + chipOf[sym].w / 2, y: chipOf[sym].y } : null)}>
@@ -472,11 +537,11 @@ export default function Ripples() {
   );
 }
 
-function YouItem({ sym, on, n, right, up, onPick }) {
+function YouItem({ sym, on, n, mood, right, up, onPick }) {
   return (
-    <button type="button" className={"rpyi" + (on ? " on" : "") + (n ? " news" : "")} onClick={onPick} aria-pressed={on}>
+    <button type="button" className={"rpyi" + (on ? " on" : "") + (n ? " news" : "")} onClick={onPick} aria-pressed={on} data-sym={sym}>
       <span className="rpyit"><b>{sym}</b>{right && <span className={up ? "good" : "bad"}>{right}</span>}</span>
-      <span className="rpyis">{n ? stories(n) : T("quiet")}</span>
+      <span className="rpyis"><i style={{ background: n ? rgb(tone(mood)) : "#2a3a50" }} />{n ? stories(n) : T("quiet")}</span>
     </button>
   );
 }

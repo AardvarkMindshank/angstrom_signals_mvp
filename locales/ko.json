@@ -3895,7 +3895,6 @@
   "Mostly downbeat": "대체로 부정적",
   "Mostly upbeat": "대체로 긍정적",
   "Move through the day": "하루를 이동",
-  "My assets": "내 자산",
   "No news in this window yet.": "이 시간대에는 아직 뉴스가 없습니다.",
   "None of your open positions is in the news in the last {h} hours.": "지난 {h}시간 뉴스에 보유 포지션이 하나도 없습니다.",
   "Not tagged yet": "아직 분류 전",
@@ -3921,5 +3920,6 @@
   "🌊 Ripples news tagging": "🌊 Ripples 뉴스 분류",
   "Tags each story two or more outlets carry with its mood, assets, topics and event, and writes a two-line summary of the bigger ones. Shared by everyone; runs on the background worker every 10 minutes. Claude uses its light model, Haiku (secret NEWS_AI_MODEL to change it).": "두 곳 이상이 보도한 기사마다 분위기, 자산, 주제, 사건을 분류하고 큰 기사에는 두 줄 요약을 씁니다. 모두가 함께 쓰며 10분마다 백그라운드에서 실행됩니다. Claude는 가벼운 모델 Haiku를 씁니다(바꾸려면 시크릿 NEWS_AI_MODEL).",
   "Back to now": "지금으로",
-  "Back to the playhead": "재생 위치로"
+  "Back to the playhead": "재생 위치로",
+  "{v} of your {total} open ({pct}%) sits in assets tied to one topic, {topic}: {list}.": "보유 중인 {total} 중 {v}({pct}%)가 하나의 주제 {topic}에 묶인 자산에 있습니다: {list}."
 }
