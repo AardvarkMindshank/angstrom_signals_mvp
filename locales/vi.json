@@ -3927,5 +3927,19 @@
   "Follow the main window": "Theo cửa sổ chính",
   "When this is on, the chart switches to whichever asset you open in the main window.": "Khi bật, biểu đồ chuyển sang tài sản bạn mở ở cửa sổ chính.",
   "Full screen": "Toàn màn hình",
-  "Exit full screen": "Thoát toàn màn hình"
+  "Exit full screen": "Thoát toàn màn hình",
+  "Fixed": "Cố định",
+  "Follow the news": "Theo tin tức",
+  "Ripple strength": "Độ mạnh của gợn sóng",
+  "Subtle": "Nhẹ",
+  "Normal": "Bình thường",
+  "Bold": "Đậm",
+  "Heat haze": "Quầng nhiệt",
+  "Small": "Nhỏ",
+  "Medium": "Vừa",
+  "The stories in view": "Các tin trong khung",
+  "Your positions and watchlist beside the pond": "Vị thế và danh sách theo dõi bên cạnh hồ",
+  "How bold the rings are when a story lands or you tap one.": "Các vòng đậm đến đâu khi một tin đến hoặc khi bạn chạm vào.",
+  "Fixed: the ones in the news go to the top when the page opens and then stay put. Follow the news: they reorder as you move through time.": "Cố định: những mục đang có tin lên đầu khi mở trang rồi đứng yên. Theo tin tức: chúng sắp xếp lại khi bạn di chuyển theo thời gian.",
+  "How far the glow spreads around busy stories. The Heat button on the page still turns it on and off.": "Ánh sáng lan rộng đến đâu quanh các tin được đưa nhiều. Nút Nhiệt trên trang vẫn bật và tắt nó."
 }

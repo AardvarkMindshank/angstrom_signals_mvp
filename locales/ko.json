@@ -3927,5 +3927,19 @@
   "Follow the main window": "메인 창 따라가기",
   "When this is on, the chart switches to whichever asset you open in the main window.": "켜 두면 메인 창에서 연 자산으로 차트가 바뀝니다.",
   "Full screen": "전체 화면",
-  "Exit full screen": "전체 화면 종료"
+  "Exit full screen": "전체 화면 종료",
+  "Fixed": "고정",
+  "Follow the news": "뉴스 따라가기",
+  "Ripple strength": "물결 세기",
+  "Subtle": "은은하게",
+  "Normal": "보통",
+  "Bold": "진하게",
+  "Heat haze": "열기 안개",
+  "Small": "작게",
+  "Medium": "중간",
+  "The stories in view": "보이는 뉴스",
+  "Your positions and watchlist beside the pond": "연못 옆의 포지션과 관심 목록",
+  "How bold the rings are when a story lands or you tap one.": "뉴스가 들어오거나 하나를 누를 때 고리가 얼마나 진한지.",
+  "Fixed: the ones in the news go to the top when the page opens and then stay put. Follow the news: they reorder as you move through time.": "고정: 페이지를 열 때 뉴스에 나온 것이 위로 오고 그 뒤로는 그대로 있습니다. 뉴스 따라가기: 시간을 옮길 때마다 다시 정렬됩니다.",
+  "How far the glow spreads around busy stories. The Heat button on the page still turns it on and off.": "보도가 많은 뉴스 주변으로 빛이 얼마나 퍼지는지. 페이지의 열기 버튼으로 계속 켜고 끌 수 있습니다."
 }

@@ -24,6 +24,7 @@ const SECTIONS = () => [
   ["ai", T("AI"), "sparkles"],
   ["privacy", T("Chat & communities"), "users"],
   ["canvas", T("Canvas"), "sailboat"],
+  ["ripples", T("Ripples"), "radio"],
 ];
 
 export default function Settings({ account, section }) {
@@ -65,6 +66,7 @@ export default function Settings({ account, section }) {
         {on === "ai" && <AI {...props} />}
         {on === "privacy" && <Privacy {...props} />}
         {on === "canvas" && <LatticeSet {...props} />}
+        {on === "ripples" && <RipplesSet {...props} />}
       </div>
       <div className={"toast" + (saved ? " show" : "")} role="status" aria-live="polite">{saved}</div>
     </div>
@@ -515,6 +517,29 @@ function LatticeSet({ s, set }) {
     <Section title={T("Canvas")}>
       <Row title={T("Show provided starters and examples")} help={T("What MarketNavi provides (the starter Groups, the example Sets and the built-in alerts) sits in a folded “Provided by MarketNavi” section. Switch off to keep only your own. Hiding never changes anything.")}>
         <Switch label={T("Show provided starters and examples")} on={s.show_provided !== false} onChange={(v) => set({ show_provided: v })} />
+      </Row>
+    </Section>
+  );
+}
+
+// ---- Ripples ------------------------------------------------------------------------------------------------------
+
+// 🌊 How the Ripples page looks (read when the page opens; the Heat button on the page still turns the haze on and off)
+function RipplesSet({ s, set }) {
+  return (
+    <Section title={T("Ripples")}>
+      <Row title={T("Your positions and watchlist beside the pond")}
+        help={T("Fixed: the ones in the news go to the top when the page opens and then stay put. Follow the news: they reorder as you move through time.")}>
+        <Seg label={T("Your positions and watchlist beside the pond")} value={s.ripples_you === "live" ? "live" : "fixed"}
+          options={[["fixed", T("Fixed")], ["live", T("Follow the news")]]} onChange={(v) => set({ ripples_you: v })} />
+      </Row>
+      <Row title={T("Ripple strength")} help={T("How bold the rings are when a story lands or you tap one.")}>
+        <Seg label={T("Ripple strength")} value={s.ripples_ring || "normal"} options={[["subtle", T("Subtle")], ["normal", T("Normal")], ["bold", T("Bold")]]}
+          onChange={(v) => set({ ripples_ring: v })} />
+      </Row>
+      <Row title={T("Heat haze")} help={T("How far the glow spreads around busy stories. The Heat button on the page still turns it on and off.")}>
+        <Seg label={T("Heat haze")} value={s.ripples_haze || "medium"} options={[["small", T("Small")], ["medium", T("Medium")], ["wide", T("Wide")]]}
+          onChange={(v) => set({ ripples_haze: v })} />
       </Row>
     </Section>
   );

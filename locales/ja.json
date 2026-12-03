@@ -3927,5 +3927,19 @@
   "Follow the main window": "メインウィンドウに追従",
   "When this is on, the chart switches to whichever asset you open in the main window.": "オンにすると、メインウィンドウで開いた銘柄にチャートが切り替わります。",
   "Full screen": "全画面",
-  "Exit full screen": "全画面を終了"
+  "Exit full screen": "全画面を終了",
+  "Fixed": "固定",
+  "Follow the news": "ニュースに合わせる",
+  "Ripple strength": "波紋の強さ",
+  "Subtle": "控えめ",
+  "Normal": "標準",
+  "Bold": "強め",
+  "Heat haze": "ヒートのもや",
+  "Small": "小",
+  "Medium": "中",
+  "The stories in view": "表示中のニュース",
+  "Your positions and watchlist beside the pond": "池の横のポジションとウォッチリスト",
+  "How bold the rings are when a story lands or you tap one.": "ニュースが届いたときやタップしたときの輪の強さ。",
+  "Fixed: the ones in the news go to the top when the page opens and then stay put. Follow the news: they reorder as you move through time.": "固定：ページを開いたときにニュースに出ているものが上に並び、その後は動きません。ニュースに合わせる：時間を移動するたびに並び替わります。",
+  "How far the glow spreads around busy stories. The Heat button on the page still turns it on and off.": "話題の多いニュースの周りに光がどこまで広がるか。ページのヒートボタンで引き続きオン・オフできます。"
 }

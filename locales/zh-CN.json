@@ -3927,5 +3927,19 @@
   "Follow the main window": "跟随主窗口",
   "When this is on, the chart switches to whichever asset you open in the main window.": "开启后，图表会切换到你在主窗口打开的资产。",
   "Full screen": "全屏",
-  "Exit full screen": "退出全屏"
+  "Exit full screen": "退出全屏",
+  "Fixed": "固定",
+  "Follow the news": "跟随新闻",
+  "Ripple strength": "波纹强度",
+  "Subtle": "轻",
+  "Normal": "正常",
+  "Bold": "强",
+  "Heat haze": "热度光晕",
+  "Small": "小",
+  "Medium": "中",
+  "The stories in view": "视图中的新闻",
+  "Your positions and watchlist beside the pond": "池塘旁的持仓和自选",
+  "How bold the rings are when a story lands or you tap one.": "新闻到来或你点击时，圆环有多明显。",
+  "Fixed: the ones in the news go to the top when the page opens and then stay put. Follow the news: they reorder as you move through time.": "固定：打开页面时上新闻的排在前面，之后保持不动。跟随新闻：随着你在时间上移动而重新排序。",
+  "How far the glow spreads around busy stories. The Heat button on the page still turns it on and off.": "光晕在热门新闻周围扩散多远。页面上的热度按钮仍可开关它。"
 }

@@ -3927,5 +3927,19 @@
   "Follow the main window": "Ikuti jendela utama",
   "When this is on, the chart switches to whichever asset you open in the main window.": "Jika aktif, grafik berganti ke aset mana pun yang Anda buka di jendela utama.",
   "Full screen": "Layar penuh",
-  "Exit full screen": "Keluar dari layar penuh"
+  "Exit full screen": "Keluar dari layar penuh",
+  "Fixed": "Tetap",
+  "Follow the news": "Ikuti berita",
+  "Ripple strength": "Kekuatan riak",
+  "Subtle": "Halus",
+  "Normal": "Normal",
+  "Bold": "Tebal",
+  "Heat haze": "Kabut panas",
+  "Small": "Kecil",
+  "Medium": "Sedang",
+  "The stories in view": "Berita yang terlihat",
+  "Your positions and watchlist beside the pond": "Posisi dan watchlist Anda di samping kolam",
+  "How bold the rings are when a story lands or you tap one.": "Seberapa tebal cincinnya saat berita masuk atau Anda mengetuknya.",
+  "Fixed: the ones in the news go to the top when the page opens and then stay put. Follow the news: they reorder as you move through time.": "Tetap: yang sedang diberitakan naik ke atas saat halaman dibuka lalu tidak bergerak. Ikuti berita: urutannya berubah saat Anda bergerak menelusuri waktu.",
+  "How far the glow spreads around busy stories. The Heat button on the page still turns it on and off.": "Seberapa jauh cahaya menyebar di sekitar berita yang ramai. Tombol Heat di halaman tetap menyalakan dan mematikannya."
 }

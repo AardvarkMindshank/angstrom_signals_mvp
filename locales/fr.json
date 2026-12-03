@@ -3927,5 +3927,19 @@
   "Follow the main window": "Suivre la fenêtre principale",
   "When this is on, the chart switches to whichever asset you open in the main window.": "Activé, le graphique passe à l'actif que vous ouvrez dans la fenêtre principale.",
   "Full screen": "Plein écran",
-  "Exit full screen": "Quitter le plein écran"
+  "Exit full screen": "Quitter le plein écran",
+  "Fixed": "Fixe",
+  "Follow the news": "Suivre l'actualité",
+  "Ripple strength": "Force des ondes",
+  "Subtle": "Discrète",
+  "Normal": "Normale",
+  "Bold": "Forte",
+  "Heat haze": "Halo de chaleur",
+  "Small": "Petit",
+  "Medium": "Moyen",
+  "The stories in view": "Les articles visibles",
+  "Your positions and watchlist beside the pond": "Vos positions et votre liste à côté de l'étang",
+  "How bold the rings are when a story lands or you tap one.": "L'intensité des anneaux quand un article arrive ou que vous en touchez un.",
+  "Fixed: the ones in the news go to the top when the page opens and then stay put. Follow the news: they reorder as you move through time.": "Fixe : ceux qui sont dans l'actualité passent en haut à l'ouverture, puis ne bougent plus. Suivre l'actualité : ils se réordonnent quand vous vous déplacez dans le temps.",
+  "How far the glow spreads around busy stories. The Heat button on the page still turns it on and off.": "Jusqu'où s'étend la lueur autour des articles très repris. Le bouton Chaleur de la page l'allume et l'éteint toujours."
 }

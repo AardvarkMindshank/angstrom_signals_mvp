@@ -2267,3 +2267,22 @@ table.pick.foldt tbody tr:not(.detail):hover td.sticky { --pinbg: var(--ang-hove
 .rpraillbl { z-index: 42; color: #8592a8; padding: 4px 34px 4px 8px; margin: -4px 0 0 -8px; pointer-events: none;
   background: linear-gradient(to right, rgba(8,15,28,.96) 0, rgba(8,15,28,.9) 70%, rgba(8,15,28,0) 100%); border-radius: 6px; }
 @media (min-width: 761px) { .rpstage::before { background: linear-gradient(to right, #080f1c 0, #080f1c 168px, rgba(8,15,28,.75) 230px, rgba(8,15,28,0) 330px); } }
+/* the You column scrolls, with every position and watchlist item; quiet ones step back */
+.rpyou { overflow-y: auto; scrollbar-width: thin; scrollbar-color: #22324a transparent; }
+.rpyi { flex-shrink: 0; }
+.rpyi:not(.news):not(.on) { opacity: .6; }
+.rpleft { position: relative; }
+/* For you: its own strip under the pond */
+.rpfy { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 10px 28px; padding-bottom: 16px; margin-bottom: 6px; border-bottom: 1px solid #17243a; }
+.rpfyl, .rpfyr { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.rpfyrow { display: flex; flex-wrap: wrap; gap: 6px; }
+.rpfyb { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 4px 12px; border-radius: 99px; border: 1px solid #22324a; background: rgba(22,35,58,.8);
+  color: #e8edf5; font: inherit; font-size: 12.5px; cursor: pointer; }
+.rpfyb:hover { border-color: #3a4d68; } .rpfyb.on { border-color: #e7bc54; background: rgba(40,32,12,.96); }
+.rpfyb i { width: 9px; height: 9px; border-radius: 99px; flex: none; } .rpfyb span { color: #9aa7ba; } .rpfyb em { font-style: normal; color: #c3ccd9; font-weight: 600; }
+@media (max-width: 760px) { .rpfy { grid-template-columns: minmax(0, 1fr); } }
+/* ripple strength (Settings → Ripples) */
+.rs-subtle .rpripple b, .rs-subtle .rpripple i:nth-child(5), .rs-subtle .rpripple i:nth-child(6) { display: none; }
+.rs-subtle .rpripple i { border-width: 1.5px; box-shadow: none; }
+.rs-bold .rpripple i { border-width: 4px; box-shadow: 0 0 26px rgba(231,188,84,.7), inset 0 0 22px rgba(231,188,84,.45); }
+.rs-bold .rpripple b { left: -130px; top: -130px; width: 260px; height: 260px; }
