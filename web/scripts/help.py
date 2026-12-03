@@ -159,6 +159,16 @@ def _sentiment_method() -> str:
     return ""
 
 
+def new_app_paths(text: str) -> str:
+    """The classic app's menu path to the alert settings (the bell → Configure Alert Rules) as the new app has it
+    (Settings → Alerts & email), in the language being written (4 Dec 2026)."""
+    import re
+
+    t = i18n.t
+    where = f"{t('Settings')} → {t('Alerts & email')}"
+    return re.sub(rf"(?:{re.escape(t('Notifications'))}|🔔)\s*→\s*{re.escape(t('Configure Alert Rules'))}", where, text)
+
+
 def topics(code: str, blocks: dict) -> list:
     import signals_view
     import tides as td
@@ -194,7 +204,7 @@ def topics(code: str, blocks: dict) -> list:
                     elif kw is None:
                         texts.append(t(text))
             out.append({"key": key, "title": t(title), "icon": icon,
-                        "blocks": new_app(code, key, texts) + [t(x) for x in EXTRA.get(key, [])]})
+                        "blocks": [new_app_paths(b) for b in new_app(code, key, texts)] + [t(x) for x in EXTRA.get(key, [])]})
     return out
 
 
