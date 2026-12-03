@@ -921,7 +921,10 @@ function Broadcast({ when }) {
     const { data, error } = await supabase.rpc("admin_broadcast", { p_audience: aud, p_message: msg, p_user: aud === "member" ? member.id : null });
     const res = error ? "failed" : String(data || "").replace(/"/g, "").trim() || "failed";
     setBusy(false); setSure(false);
-    if (error) { setNote(["bad", `The database said: ${[error.code, error.message, error.details, error.hint].filter(Boolean).join(" · ")}`]); return; }
+    if (error) {                // the database's own words go to the browser's console, not the page
+      console.warn("Broadcast failed:", error.code, error.message);
+      setNote(["bad", ["PGRST202", "42883", "42P01"].includes(error.code) ? MISSING_BROADCAST : "That couldn't be sent. Please try again."]); return;
+    }
     if (res.startsWith("sent:")) {
       setNote(["ok", `Sent to ${people(Number(res.slice(5)))}. It's in their Alerts now, and on their phones within 5 minutes if they turned notifications on.`]);
       setText(""); loadPast();

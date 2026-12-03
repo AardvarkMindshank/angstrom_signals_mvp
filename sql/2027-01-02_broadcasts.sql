@@ -82,7 +82,7 @@ begin
         return 'long';
     end if;
     insert into public.user_notifications (user_id, asset_symbol, asset_name, alert_type, message, is_read)
-    select t.user_id, null, 'MarketNavi.ai', 'broadcast', msg, false
+    select t.user_id, 'broadcast', 'MarketNavi.ai', 'broadcast', msg, false      -- asset_symbol can't be empty
     from public._broadcast_targets(p_audience, p_user) t;
     get diagnostics n = row_count;
     if n = 0 then

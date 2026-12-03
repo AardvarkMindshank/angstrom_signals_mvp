@@ -246,7 +246,7 @@ def notify_admins(db, row: dict, video: bool) -> int:
     n = 0
     for uid in ids:
         try:
-            db.table("user_notifications").insert({"user_id": uid, "alert_type": "bulletin", "asset_name": "",
+            db.table("user_notifications").insert({"user_id": uid, "alert_type": "bulletin", "asset_name": "", "asset_symbol": "bulletin",
                                                    "message": msg}).execute()
             n += 1
         except Exception:

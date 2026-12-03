@@ -1186,7 +1186,7 @@ def ready_to_post(db, made: dict) -> None:
     try:
         ids = [r["user_id"] for r in (db.table("profiles").select("user_id").eq("role", "admin").execute().data or [])]
         for uid in ids:
-            db.table("user_notifications").insert({"user_id": uid, "alert_type": "bulletin", "asset_name": "",
+            db.table("user_notifications").insert({"user_id": uid, "alert_type": "bulletin", "asset_name": "", "asset_symbol": "bulletin",
                                                    "message": f"Today's video is ready and posts at "
                                                               f"{social_post.POST_AT_HOUR:02d}:00. Watch it, or hold the post."}).execute()
     except Exception as exc:

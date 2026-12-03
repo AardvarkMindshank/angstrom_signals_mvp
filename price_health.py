@@ -225,7 +225,7 @@ def tell_admins(supabase, report: dict, send=None, admins=None) -> int:
            f"({', '.join(p['asset_key'].split('|', 1)[-1] for p in probs[:5])}{' …' if n > 5 else ''}). See Admin › System.")
     for uid in ids:
         try:
-            supabase.table("user_notifications").insert({"user_id": uid, "alert_type": "price_health", "asset_name": "",
+            supabase.table("user_notifications").insert({"user_id": uid, "alert_type": "price_health", "asset_name": "", "asset_symbol": "price_health",
                                                          "message": msg}).execute()
         except Exception:
             pass

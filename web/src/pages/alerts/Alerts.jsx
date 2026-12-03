@@ -67,6 +67,7 @@ export default function Alerts() {
     if (n.alert_type === "journal_review") return "#journal/review";
     if (n.alert_type === "price_health") return "#admin/system";
     if (n.alert_type === "bulletin") return "#admin/bulletins";
+    if (n.alert_type === "broadcast") return null;
     if (n.alert_type === "funnel") return "#signals/" + (String(n.message || "").toLowerCase().includes("equit") ? "equity" : "crypto");
     if (!s) return null;
     const c = Object.keys(wl.crypto || {}).find((k) => k.toLowerCase() === s.toLowerCase());
