@@ -3943,5 +3943,15 @@
   "Fixed: the ones in the news go to the top when the page opens and then stay put. Follow the news: they reorder as you move through time.": "Tetap: yang sedang diberitakan naik ke atas saat halaman dibuka lalu tidak bergerak. Ikuti berita: urutannya berubah saat Anda bergerak menelusuri waktu.",
   "How far the glow spreads around busy stories. The Heat button on the page still turns it on and off.": "Seberapa jauh cahaya menyebar di sekitar berita yang ramai. Tombol Heat di halaman tetap menyalakan dan mematikannya.",
   "Hide quiet assets": "Sembunyikan aset yang sepi",
-  "Leave out the positions and watchlist items beside the pond that have no news in view.": "Lewati posisi dan item watchlist di samping kolam yang tidak punya berita dalam tampilan."
+  "Leave out the positions and watchlist items beside the pond that have no news in view.": "Lewati posisi dan item watchlist di samping kolam yang tidak punya berita dalam tampilan.",
+  "The news touched {n} of your {m} open positions and {w} of your {x} watchlist assets in the last {h} hours.": "Berita menyentuh {n} dari {m} posisi terbuka Anda dan {w} dari {x} aset watchlist Anda dalam {h} jam terakhir.",
+  "Tone of the news, by asset": "Nada berita, per aset",
+  "Most covered": "Paling banyak diberitakan",
+  "Most downbeat": "Paling suram",
+  "Most upbeat": "Paling positif",
+  "Changing fastest": "Berubah paling cepat",
+  "Turning upbeat": "Mulai positif",
+  "Turning downbeat": "Mulai suram",
+  "Steady": "Stabil",
+  "Tone read from the headline's words; the AI hasn't read this story yet.": "Nada dibaca dari kata-kata judul; AI belum membaca berita ini."
 }

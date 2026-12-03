@@ -3943,5 +3943,15 @@
   "Fixed: the ones in the news go to the top when the page opens and then stay put. Follow the news: they reorder as you move through time.": "Sabit: sayfa açılırken haberde olanlar üste çıkar, sonra yerinde kalır. Haberleri izle: zamanda ilerledikçe yeniden sıralanır.",
   "How far the glow spreads around busy stories. The Heat button on the page still turns it on and off.": "Yoğun haberlerin çevresinde parıltının ne kadar yayıldığı. Sayfadaki Isı düğmesi onu açıp kapatmaya devam eder.",
   "Hide quiet assets": "Sessiz varlıkları gizle",
-  "Leave out the positions and watchlist items beside the pond that have no news in view.": "Göletin yanındaki pozisyon ve izleme listesi öğelerinden görünen aralıkta haberi olmayanları gösterme."
+  "Leave out the positions and watchlist items beside the pond that have no news in view.": "Göletin yanındaki pozisyon ve izleme listesi öğelerinden görünen aralıkta haberi olmayanları gösterme.",
+  "The news touched {n} of your {m} open positions and {w} of your {x} watchlist assets in the last {h} hours.": "Son {h} saatte haberler, {m} açık pozisyonunuzun {n} tanesine ve {x} izleme listesi varlığınızın {w} tanesine değindi.",
+  "Tone of the news, by asset": "Varlığa göre haberlerin tonu",
+  "Most covered": "En çok haber olan",
+  "Most downbeat": "En karamsar",
+  "Most upbeat": "En olumlu",
+  "Changing fastest": "En hızlı değişen",
+  "Turning upbeat": "Olumluya dönüyor",
+  "Turning downbeat": "Karamsara dönüyor",
+  "Steady": "Sabit",
+  "Tone read from the headline's words; the AI hasn't read this story yet.": "Ton başlıktaki kelimelerden okundu; yapay zekâ bu haberi henüz okumadı."
 }

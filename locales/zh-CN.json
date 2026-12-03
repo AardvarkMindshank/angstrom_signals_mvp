@@ -3943,5 +3943,15 @@
   "Fixed: the ones in the news go to the top when the page opens and then stay put. Follow the news: they reorder as you move through time.": "固定：打开页面时上新闻的排在前面，之后保持不动。跟随新闻：随着你在时间上移动而重新排序。",
   "How far the glow spreads around busy stories. The Heat button on the page still turns it on and off.": "光晕在热门新闻周围扩散多远。页面上的热度按钮仍可开关它。",
   "Hide quiet assets": "隐藏安静的资产",
-  "Leave out the positions and watchlist items beside the pond that have no news in view.": "不显示池塘旁在当前视图中没有新闻的持仓和自选。"
+  "Leave out the positions and watchlist items beside the pond that have no news in view.": "不显示池塘旁在当前视图中没有新闻的持仓和自选。",
+  "The news touched {n} of your {m} open positions and {w} of your {x} watchlist assets in the last {h} hours.": "过去 {h} 小时内，新闻涉及你 {m} 个持仓中的 {n} 个，以及 {x} 个自选资产中的 {w} 个。",
+  "Tone of the news, by asset": "按资产的新闻基调",
+  "Most covered": "报道最多",
+  "Most downbeat": "最悲观",
+  "Most upbeat": "最乐观",
+  "Changing fastest": "变化最快",
+  "Turning upbeat": "正转向乐观",
+  "Turning downbeat": "正转向悲观",
+  "Steady": "平稳",
+  "Tone read from the headline's words; the AI hasn't read this story yet.": "基调由标题用词判断；AI 还没有读过这条新闻。"
 }

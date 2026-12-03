@@ -27,6 +27,14 @@ const COMMON = new Set(["strategy", "target", "block", "snap", "gap", "match", "
 const SPEEDS = [2, 6, 15];
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const hash = (n) => { let x = Math.sin(n * 9301 + 49297) * 233280; return x - Math.floor(x); };
+// 🔤 a rough tone from a headline's words, used only until the AI has read the story (shown as such)
+const DOWN = /\b(falls?|fell|drops?|dropped|plunges?|plunged|crash(es|ed)?|tumbles?|tumbled|sinks?|sank|slumps?|slumped|slides?|slid|sell-?off|selloff|losses|loses|lost|lowest|tanks?|tanking|bleeds?|wipes? out|liquidat\w*|fears?|warns?|warning|risks?|plummets?|dives?|slips?|sheds?|down \d)/i;
+const UP = /\b(rises?|rose|jumps?|jumped|surges?|surged|soars?|soared|rall(y|ies|ied)|gains?|gained|climbs?|climbed|record high|bounces?|rebounds?|recovers?|beats?|tops?|hits? (a )?new high|up \d|turns positive|adds \$)/i;
+function wordTone(title) {
+  const t = String(title || ""), d = DOWN.test(t), u = UP.test(t);
+  return d && !u ? -0.5 : u && !d ? 0.5 : null;
+}
+const outletColour = (name) => { const n = String(name || "?"); return `hsl(${Math.round(hash(n.length * 31 + n.charCodeAt(0) * 7 + n.charCodeAt(n.length - 1)) * 360)} 45% 38%)`; };
 const tone = (s) => (s == null ? [143, 163, 192] : s > 0.15 ? [25, 178, 142] : s < -0.15 ? [229, 83, 75] : [123, 135, 153]);
 const rgb = ([r, g, b], a = 1) => `rgba(${r},${g},${b},${a})`;
 const iso = (ms) => new Date(ms).toISOString();
@@ -261,7 +269,9 @@ export default function Ripples({ screen }) {    // screen: in a pop-out window 
       ...(s.topics || []).map((tp) => ({ sym: tp, key: null, kind: "topic" }))]
       : spot([s.title, ...(s.sources || []).map((x) => x.title)].join(" · "));
     const uniq = []; tags.forEach((g) => { if (!uniq.some((u) => u.sym === g.sym)) uniq.push(g); });
-    return { ...s, t, tags: uniq };
+    // the AI reads stories two or more outlets carry; until it has, the tone comes from the headline's own words
+    const guess = s.sentiment == null ? wordTone(s.title) : null;
+    return { ...s, t, tags: uniq, sentiment: s.sentiment != null ? Number(s.sentiment) : guess, guessed: s.sentiment == null && guess != null };
   }), [all, spot, bySym]);
   // stories two or more outlets carry, and any naming your own assets (a single outlet's report is mostly noise)
   const shown = view.filter((s) => s.t <= at && s.t <= viewAt + 15 * MIN && viewAt - s.t <= SPAN + 20 * MIN
@@ -282,7 +292,7 @@ export default function Ripples({ screen }) {    // screen: in a pop-out window 
       const name = String(o.source || "?");
       sats.push({ k: i, i, ox: x, oy: y, x: x + Math.cos(rad) * d, y: y + Math.sin(rad) * d, source: name, title: o.title || "", link: o.link,
         ab: name.replace(/[^A-Za-z0-9 ]/g, "").split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase(),
-        c: `hsl(${Math.round(hash(name.length * 31 + name.charCodeAt(0) * 7 + name.charCodeAt(name.length - 1)) * 360)} 45% 38%)` });
+        c: outletColour(name) });
     });
   }
   const linkOf = (s) => {           // the stories a story or an asset is linked to
@@ -424,6 +434,26 @@ export default function Ripples({ screen }) {    // screen: in a pop-out window 
     sStory.tags.forEach((g) => { if (seenY(youY[g.sym])) youLinks.push({ k: g.sym, d: youLine(youY[g.sym], p.x, p.y) }); });
   }
 
+  // For you, in numbers: the tone of the news on each of your assets in view, and whether it is turning (the later half
+  // of the window against the earlier half); described from the news, never advice
+  const half = viewAt - SPAN / 2;
+  const toneOf = (sym, grp, value) => {
+    const l = you(sym), a = moodOf(l.filter((x) => x.t < half)), b = moodOf(l.filter((x) => x.t >= half));
+    return { sym, grp, value, n: l.length, mood: moodOf(l), trend: a != null && b != null ? b - a : null };
+  };
+  const toneRows = [...heldIn.map((h) => toneOf(symOfKey[h.key] || h.sym, "held", Number(h.value) || 0)), ...watchIn.map((k) => toneOf(symOfKey[k], "watch", null))]
+    .filter((x) => x.n > 0).sort((p, q) => (p.grp === q.grp ? q.n - p.n : p.grp === "held" ? -1 : 1));
+  const insights = [];
+  if (toneRows.length) {
+    const most = [...toneRows].sort((p, q) => q.n - p.n)[0];
+    insights.push({ k: "most", label: T("Most covered"), sym: most.sym, mood: most.mood, note: stories(most.n) });
+    const rated = toneRows.filter((x) => x.mood != null && x.n >= 2);
+    const low = [...rated].sort((p, q) => p.mood - q.mood)[0], high = [...rated].sort((p, q) => q.mood - p.mood)[0];
+    if (low && low.mood < -0.15) insights.push({ k: "low", label: T("Most downbeat"), sym: low.sym, mood: low.mood, note: stories(low.n) + " · " + moodWord(low.mood) });
+    if (high && high.mood > 0.15) insights.push({ k: "high", label: T("Most upbeat"), sym: high.sym, mood: high.mood, note: stories(high.n) + " · " + moodWord(high.mood) });
+    const turn = [...toneRows].filter((x) => x.trend != null && Math.abs(x.trend) > 0.25).sort((p, q) => Math.abs(q.trend) - Math.abs(p.trend))[0];
+    if (turn) insights.push({ k: "turn", label: T("Changing fastest"), sym: turn.sym, mood: turn.mood, note: turn.trend > 0 ? T("Turning upbeat") : T("Turning downbeat") });
+  }
   const fx = (s) => flash && flash.delays[s.id] != null ? { animationDelay: `${Math.round(flash.delays[s.id])}ms` } : null;
   const fkey = flash ? flash.at : 0;
   const focusStories = focus && by[focus] ? [...by[focus].list].sort((a, b) => b.t - a.t) : [];
@@ -500,7 +530,7 @@ export default function Ripples({ screen }) {    // screen: in a pop-out window 
                 aria-label={`${s.title} · ${outlets(s.outlets || 1)}`} title={s.title}
                 style={{ left: p.x - p.r, top: p.y - p.r, width: 2 * p.r, height: 2 * p.r, opacity: lit(s) ? 1 : 0.28,
                   borderColor: on ? "#e7bc54" : rgb(c, 0.95), background: `radial-gradient(circle at 35% 30%, ${rgb(c, 0.55 + k * 0.45)}, ${rgb(c, 0.15 + k * 0.3)})`,
-                  boxShadow: `0 0 ${6 + k * 26}px ${rgb(c, 0.2 + k * 0.5)}` + (on ? ", 0 0 0 6px rgba(231,188,84,.2)" : ""), zIndex: on ? 30 : 10, ...fx(s) }}>
+                  boxShadow: `0 0 ${6 + k * 26}px ${rgb(c, 0.2 + k * 0.5)}` + (on ? ", 0 0 0 6px rgba(231,188,84,.2)" : ""), borderStyle: s.guessed ? "dashed" : "solid", zIndex: on ? 30 : 10, ...fx(s) }}>
                 {(s.outlets || 1) >= 5 && !phone ? s.outlets : ""}
               </button>
             );
@@ -559,18 +589,36 @@ export default function Ripples({ screen }) {    // screen: in a pop-out window 
           </button>
           {fyOpen && <div className="rpfy">
             <div className="rpfyl">
-              <h2>{mine.held.length ? (heldIn.length ? T("The news touched {n} of your {m} open positions in the last {h} hours.", { n: heldIn.length, m: mine.held.length, h: SPAN / HOUR })
+              <h2>{mine.held.length ? (heldIn.length || watchIn.length ? (mine.watch.length
+                ? T("The news touched {n} of your {m} open positions and {w} of your {x} watchlist assets in the last {h} hours.", { n: heldIn.length, m: mine.held.length, w: watchIn.length, x: watchOnly.length, h: SPAN / HOUR })
+                : T("The news touched {n} of your {m} open positions in the last {h} hours.", { n: heldIn.length, m: mine.held.length, h: SPAN / HOUR }))
                 : T("None of your open positions is in the news in the last {h} hours.", { h: SPAN / HOUR })) : T("Tap a story or an asset to see what it touches.")}</h2>
               {exposure && <p className="rpsoft">{T("{v} of your {total} open ({pct}%) sits in assets tied to one topic, {topic}: {list}.", { v: usd(exposure.v), total: usd(heldTotal), pct: Math.round(exposure.v / heldTotal * 100), topic: exposure.tp, list: exposure.held.join(", ") })}</p>}
+              {insights.length > 0 && <div className="rpins">{insights.map((x) => (
+                <button key={x.k} type="button" className={"rpin" + (focus === x.sym ? " on" : "")} onClick={() => pickAsset(x.sym, chipOf[x.sym] ? { x: chipOf[x.sym].x + chipOf[x.sym].w / 2, y: chipOf[x.sym].y } : null)}>
+                  <span className="rpkicker">{x.label}</span><b><i style={{ background: rgb(tone(x.mood)) }} />{x.sym}</b><span className="rpsoft">{x.note}</span>
+                </button>))}</div>}
             </div>
             <div className="rpfysp" aria-hidden="true" />
             <div className="rpfyr">
-              {heldIn.length > 0 && <><span className="rpkicker">{T("Your positions in the news")}</span><div className="rpfyrow">{heldIn.map((h) => { const sym = symOfKey[h.key] || h.sym, l = you(sym), m = moodOf(l);
-                  return <button key={h.key} type="button" className={"rpfyb" + (focus === sym ? " on" : "")} onClick={() => pickAsset(sym, chipOf[sym] ? { x: chipOf[sym].x + chipOf[sym].w / 2, y: chipOf[sym].y } : null)}>
-                    <i style={{ background: rgb(tone(m)) }} /><b>{sym}</b><span>{stories(l.length)}{m != null ? " · " + moodWord(m) : ""}</span><em>{usd(h.value)}</em></button>; })}</div></>}
-              {watchIn.length > 0 && <><span className="rpkicker">{T("Your watchlist in the news")}</span><div className="rpfyrow">{watchIn.map((k) => { const sym = symOfKey[k], l = you(sym), m = moodOf(l);
-                  return <button key={k} type="button" className={"rpfyb" + (focus === sym ? " on" : "")} onClick={() => pickAsset(sym, chipOf[sym] ? { x: chipOf[sym].x + chipOf[sym].w / 2, y: chipOf[sym].y } : null)}>
-                    <i style={{ background: rgb(tone(m)) }} /><b>{sym}</b><span>{stories(l.length)}</span></button>; })}</div></>}
+              {toneRows.length > 0 && <>
+                <div className="rptonehead"><span className="rpkicker">{T("Tone of the news, by asset")}</span>
+                  <span className="rptonescale"><span>{T("Downbeat news")}</span><span>{T("Upbeat news")}</span></span></div>
+                {[["held", T("Your positions in the news")], ["watch", T("Your watchlist in the news")]].map(([grp, gl]) => toneRows.some((x) => x.grp === grp) && (
+                  <React.Fragment key={grp}>
+                    <span className="rptonegrp">{gl}</span>
+                    {toneRows.filter((x) => x.grp === grp).map((x) => (
+                      <button key={grp + x.sym} type="button" className={"rptone" + (focus === x.sym ? " on" : "")} onClick={() => pickAsset(x.sym, chipOf[x.sym] ? { x: chipOf[x.sym].x + chipOf[x.sym].w / 2, y: chipOf[x.sym].y } : null)}
+                        title={`${x.sym} · ${stories(x.n)}${x.mood != null ? " · " + moodWord(x.mood) : ""}`}>
+                        <b>{x.sym}</b><em>{x.value != null ? usd(x.value) : ""}</em>
+                        <span className="rpbar"><i style={x.mood == null ? { left: "calc(50% - 2px)", width: 4, background: "#3a4d68" }
+                          : { left: x.mood < 0 ? `${50 + x.mood * 50}%` : "50%", width: `${Math.max(2, Math.abs(x.mood) * 50)}%`, background: rgb(tone(x.mood), 0.35 + Math.min(x.n, 8) * 0.08) }} /></span>
+                        <span className="rpn">{x.n}</span>
+                        <span className={"rptr " + (x.trend == null ? "" : x.trend > 0.25 ? "good" : x.trend < -0.25 ? "bad" : "")} title={x.trend == null ? "" : x.trend > 0.25 ? T("Turning upbeat") : x.trend < -0.25 ? T("Turning downbeat") : T("Steady")}>
+                          {x.trend == null ? "" : <Icon n={x.trend > 0.25 ? "trending-up" : x.trend < -0.25 ? "trending-down" : "minus"} size={15} />}</span>
+                      </button>))}
+                  </React.Fragment>))}
+              </>}
             </div>
           </div>}
           <div className="rpcols" ref={cols}>
@@ -594,13 +642,14 @@ export default function Ripples({ screen }) {    // screen: in a pop-out window 
             <div className="rpright">{shownStory ? (<>
               <span className="rpkicker">{timeOf(shownStory.t)} · {outlets(shownStory.outlets || 1)}{shownStory.sentiment != null ? " · " + moodWord(shownStory.sentiment) : ""}</span>
               <h2>{shownStory.title}</h2>
+              {shownStory.guessed && <p className="rpsoft rpguess">{T("Tone read from the headline's words; the AI hasn't read this story yet.")}</p>}
               {shownStory.summary && <p className="rpsoft">{shownStory.summary}</p>}
               {shownStory.tags.length > 0 && <div className="rptags">{shownStory.tags.map((g) => <button key={g.sym} type="button" onClick={() => pickAsset(g.sym, chipOf[g.sym] ? { x: chipOf[g.sym].x + chipOf[g.sym].w / 2, y: chipOf[g.sym].y } : null)}>{g.sym}</button>)}</div>}
               {!focus && linkOf(shownStory).length > 0 && <><span className="rpkicker">{T("Linked stories")}</span>{[...linkOf(shownStory)].sort((a, b) => b.t - a.t).slice(0, 8).map((x) => <StoryRow key={x.id} s={x} onPick={() => pickStory(x, true)} />)}</>}
               <span className="rpkicker">{T("Who reported it")}</span>
               {(shownStory.sources || []).map((o, i) => (
                 <a key={i} className="rpsrc" href={o.link} target="_blank" rel="noopener noreferrer">
-                  <span className="rpab">{String(o.source || "?").replace(/[^A-Za-z0-9 ]/g, "").split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase()}</span>
+                  <span className="rpab" style={{ background: outletColour(o.source) }}>{String(o.source || "?").replace(/[^A-Za-z0-9 ]/g, "").split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase()}</span>
                   <span className="rpsrct"><b>{o.source}</b><span>{o.title}</span></span><span className="rpread">{T("Read")} ›</span>
                 </a>
               ))}

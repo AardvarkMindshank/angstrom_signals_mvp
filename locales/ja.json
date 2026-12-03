@@ -3943,5 +3943,15 @@
   "Fixed: the ones in the news go to the top when the page opens and then stay put. Follow the news: they reorder as you move through time.": "固定：ページを開いたときにニュースに出ているものが上に並び、その後は動きません。ニュースに合わせる：時間を移動するたびに並び替わります。",
   "How far the glow spreads around busy stories. The Heat button on the page still turns it on and off.": "話題の多いニュースの周りに光がどこまで広がるか。ページのヒートボタンで引き続きオン・オフできます。",
   "Hide quiet assets": "静かな銘柄を隠す",
-  "Leave out the positions and watchlist items beside the pond that have no news in view.": "池の横のポジションとウォッチリストのうち、表示中にニュースのないものを省きます。"
+  "Leave out the positions and watchlist items beside the pond that have no news in view.": "池の横のポジションとウォッチリストのうち、表示中にニュースのないものを省きます。",
+  "The news touched {n} of your {m} open positions and {w} of your {x} watchlist assets in the last {h} hours.": "過去{h}時間で、ニュースは保有中の{m}件のうち{n}件、ウォッチリスト{x}件のうち{w}件に触れました。",
+  "Tone of the news, by asset": "銘柄別のニュースのトーン",
+  "Most covered": "最も報道が多い",
+  "Most downbeat": "最も弱気",
+  "Most upbeat": "最も強気",
+  "Changing fastest": "変化が最も速い",
+  "Turning upbeat": "強気に転じつつある",
+  "Turning downbeat": "弱気に転じつつある",
+  "Steady": "横ばい",
+  "Tone read from the headline's words; the AI hasn't read this story yet.": "見出しの言葉から読んだトーンです。AIはまだこのニュースを読んでいません。"
 }

@@ -3943,5 +3943,15 @@
   "Fixed: the ones in the news go to the top when the page opens and then stay put. Follow the news: they reorder as you move through time.": "Fixa: os que estão nas notícias sobem ao abrir a página e depois ficam parados. Seguir as notícias: eles se reordenam enquanto você se move no tempo.",
   "How far the glow spreads around busy stories. The Heat button on the page still turns it on and off.": "Até onde o brilho se espalha em volta das notícias mais cobertas. O botão de calor na página continua ligando e desligando.",
   "Hide quiet assets": "Ocultar ativos sem notícias",
-  "Leave out the positions and watchlist items beside the pond that have no news in view.": "Deixa de fora as posições e os itens da lista ao lado do lago que não têm notícias à vista."
+  "Leave out the positions and watchlist items beside the pond that have no news in view.": "Deixa de fora as posições e os itens da lista ao lado do lago que não têm notícias à vista.",
+  "The news touched {n} of your {m} open positions and {w} of your {x} watchlist assets in the last {h} hours.": "As notícias tocaram {n} das suas {m} posições abertas e {w} dos {x} ativos da sua lista nas últimas {h} horas.",
+  "Tone of the news, by asset": "Tom das notícias, por ativo",
+  "Most covered": "O mais noticiado",
+  "Most downbeat": "O mais negativo",
+  "Most upbeat": "O mais positivo",
+  "Changing fastest": "O que muda mais rápido",
+  "Turning upbeat": "Ficando positivo",
+  "Turning downbeat": "Ficando negativo",
+  "Steady": "Estável",
+  "Tone read from the headline's words; the AI hasn't read this story yet.": "Tom lido das palavras da manchete; a IA ainda não leu esta notícia."
 }

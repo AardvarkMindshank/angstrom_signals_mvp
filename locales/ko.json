@@ -3943,5 +3943,15 @@
   "Fixed: the ones in the news go to the top when the page opens and then stay put. Follow the news: they reorder as you move through time.": "고정: 페이지를 열 때 뉴스에 나온 것이 위로 오고 그 뒤로는 그대로 있습니다. 뉴스 따라가기: 시간을 옮길 때마다 다시 정렬됩니다.",
   "How far the glow spreads around busy stories. The Heat button on the page still turns it on and off.": "보도가 많은 뉴스 주변으로 빛이 얼마나 퍼지는지. 페이지의 열기 버튼으로 계속 켜고 끌 수 있습니다.",
   "Hide quiet assets": "조용한 자산 숨기기",
-  "Leave out the positions and watchlist items beside the pond that have no news in view.": "연못 옆의 포지션과 관심 목록 중 보이는 범위에 뉴스가 없는 항목을 뺍니다."
+  "Leave out the positions and watchlist items beside the pond that have no news in view.": "연못 옆의 포지션과 관심 목록 중 보이는 범위에 뉴스가 없는 항목을 뺍니다.",
+  "The news touched {n} of your {m} open positions and {w} of your {x} watchlist assets in the last {h} hours.": "지난 {h}시간 동안 뉴스가 보유 중인 {m}개 포지션 중 {n}개, 관심 목록 {x}개 중 {w}개를 다뤘습니다.",
+  "Tone of the news, by asset": "자산별 뉴스 분위기",
+  "Most covered": "가장 많이 보도됨",
+  "Most downbeat": "가장 비관적",
+  "Most upbeat": "가장 낙관적",
+  "Changing fastest": "가장 빠르게 변함",
+  "Turning upbeat": "낙관적으로 바뀌는 중",
+  "Turning downbeat": "비관적으로 바뀌는 중",
+  "Steady": "유지",
+  "Tone read from the headline's words; the AI hasn't read this story yet.": "제목의 단어로 읽은 분위기입니다. AI는 아직 이 뉴스를 읽지 않았습니다."
 }
