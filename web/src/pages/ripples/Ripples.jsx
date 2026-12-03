@@ -99,13 +99,20 @@ export default function Ripples() {
   const loadedFrom = useRef(null);
   const drag = useRef(null);                       // {x, pan, moved}
   const [dragging, setDragging] = useState(false);
+  const panel = useRef(null);
+  // the details sit under the pond: when a pick changes them, bring their top into view without hiding the pond
+  useEffect(() => {
+    const el = panel.current; if (!el || (sel == null && focus == null)) return;
+    const top = el.getBoundingClientRect().top, room = window.innerHeight - 220;
+    if (top > room) window.scrollBy({ top: top - room, behavior: "smooth" });
+  }, [sel, focus]);
 
   const phone = width < 760;
   const SPAN = (phone ? 3 : 6) * HOUR;
-  const H = phone ? 470 : 600;
+  const H = phone ? 490 : 760;
   const LEFT = phone ? 10 : 176;
-  const RAIL_Y = phone ? { crypto: 70, stocks: 160, macro: 250 } : { crypto: 90, stocks: 205, macro: 320 };
-  const ROW0 = phone ? 320 : 410, ROWH = phone ? 38 : 44;
+  const RAIL_Y = phone ? { crypto: 80, stocks: 190, macro: 300 } : { crypto: 120, stocks: 290, macro: 440 };
+  const ROW0 = phone ? 410 : 580, ROWH = phone ? 38 : 44;
 
   useEffect(() => {
     const el = box.current; if (!el) return undefined;
@@ -218,7 +225,7 @@ export default function Ripples() {
 
   const pos = (s) => {
     const n = Math.min(s.outlets || 1, 14), r = (phone ? 3.5 : 4) + n * (phone ? 1.3 : 1.7);
-    return { x: X(s.t), y: RAIL_Y[s.rail || "stocks"] + (hash(s.id) - 0.5) * (phone ? 40 : 56), r };
+    return { x: X(s.t), y: RAIL_Y[s.rail || "stocks"] + (hash(s.id) - 0.5) * (phone ? 60 : 100), r };
   };
   const sStory = sel != null ? shown.find((s) => s.id === sel) : null;
   const linkOf = (s) => {           // the stories a story or an asset is linked to
@@ -237,10 +244,11 @@ export default function Ripples() {
     setRings((r) => [...r.slice(-8), { id, x: p.x, y: p.y, size }]);
     setTimeout(() => setRings((r) => r.filter((g) => g.id !== id)), 2600);
   }
-  const pickStory = (s) => {
+  const pickStory = (s, keep) => {       // keep: picked from the list under the pond, so the asset stays chosen
     if (justDragged.current) return;
-    if (sel === s.id && !focus) { setSel(null); return; }
-    setFocus(null); setSel(s.id); ripple(s);
+    if (sel === s.id && !focus && !keep) { setSel(null); return; }
+    if (!keep) setFocus(null);
+    setSel(s.id); ripple(s);
     const o = pos(s), delays = {};
     linkOf(s).forEach((x) => { const p = pos(x); delays[x.id] = Math.hypot(p.x - o.x, p.y - o.y) / 0.9; });
     setFlash({ at: Date.now(), delays });
@@ -308,6 +316,8 @@ export default function Ripples() {
   const fx = (s) => flash && flash.delays[s.id] != null ? { animationDelay: `${Math.round(flash.delays[s.id])}ms` } : null;
   const fkey = flash ? flash.at : 0;
   const focusStories = focus && by[focus] ? [...by[focus].list].sort((a, b) => b.t - a.t) : [];
+  // the story read on the right under the pond: the one picked, else the asset's latest
+  const shownStory = sStory || focusStories[0] || null;
 
   return (
     <div className="page rpp">
@@ -359,7 +369,7 @@ export default function Ripples() {
               <span className="rpraillbl" style={{ top: rowY[k] - 7 }}>{l()}</span>
             </React.Fragment>
           ))}
-          {ticks.map((h) => <div key={h} className="rptick" style={{ left: X(h), height: ROW0 - 40 }}><span>{timeOf(h)}</span></div>)}
+          {ticks.map((h) => <div key={h} className="rptick" style={{ left: X(h), height: ROW0 - 80 }}><span>{timeOf(h)}</span></div>)}
           {heat && shown.filter((s) => (s.outlets || 1) >= 3).map((s) => { const p = pos(s), size = 80 + (s.outlets || 1) * 22, c = tone(s.sentiment);
             return <div key={"h" + s.id} className="rpheat" style={{ left: p.x - size / 2, top: p.y - size / 2, width: size, height: size, background: `radial-gradient(circle, ${rgb(c, 0.08 + Math.min(s.outlets, 12) * 0.03)} 0%, ${rgb(c, 0)} 70%)` }} />; })}
           <svg className="rpsvg" width={width} height={H} aria-hidden="true">
@@ -413,33 +423,16 @@ export default function Ripples() {
           {pan > MIN && <button type="button" className="rpback" onClick={() => setPan(0)}>{mode === "live" ? T("Back to now") : T("Back to the playhead")} <Icon n="arrow-right" size={14} /></button>}
         </div>
 
-        <aside className="rppanel">
-          {focus ? (
-            <>
+        <aside className="rppanel" ref={panel}>
+          <div className="rpcols">
+            <div className="rpleft">{focus ? (<>
               <span className="rpkicker">{T("In the news")}</span>
               <h2>{focus}</h2>
               <p className="rpsoft">{stories(focusStories.length)}{(() => { const m = focusStories.map((s) => s.sentiment).filter((v) => v != null); return m.length ? " · " + moodWord(m.reduce((a, c) => a + c, 0) / m.length) : ""; })()}</p>
               {by[focus] && by[focus].key && <a className="linkish" href={assetHref(by[focus].key, "chart")}>{T("Open {name}", { name: focus })} ›</a>}
               <span className="rpkicker">{T("Its stories")}</span>
-              {focusStories.map((s) => <StoryRow key={s.id} s={s} onPick={() => pickStory(s)} />)}
-            </>
-          ) : sStory ? (
-            <>
-              <span className="rpkicker">{timeOf(sStory.t)} · {outlets(sStory.outlets || 1)}{sStory.sentiment != null ? " · " + moodWord(sStory.sentiment) : ""}</span>
-              <h2>{sStory.title}</h2>
-              {sStory.summary && <p className="rpsoft">{sStory.summary}</p>}
-              {sStory.tags.length > 0 && <div className="rptags">{sStory.tags.map((g) => <button key={g.sym} type="button" onClick={() => pickAsset(g.sym, chipOf[g.sym] ? { x: chipOf[g.sym].x + chipOf[g.sym].w / 2, y: chipOf[g.sym].y } : null)}>{g.sym}</button>)}</div>}
-              {linked.size > 0 && <><span className="rpkicker">{T("Linked stories")}</span>{shown.filter((x) => linked.has(x.id)).sort((a, b) => b.t - a.t).slice(0, 8).map((x) => <StoryRow key={x.id} s={x} onPick={() => pickStory(x)} />)}</>}
-              <span className="rpkicker">{T("Who reported it")}</span>
-              {(sStory.sources || []).map((o, i) => (
-                <a key={i} className="rpsrc" href={o.link} target="_blank" rel="noopener noreferrer">
-                  <span className="rpab">{String(o.source || "?").replace(/[^A-Za-z0-9 ]/g, "").split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase()}</span>
-                  <span className="rpsrct"><b>{o.source}</b><span>{o.title}</span></span><span className="rpread">{T("Read")} ›</span>
-                </a>
-              ))}
-            </>
-          ) : (
-            <>
+              {focusStories.map((s) => <StoryRow key={s.id} s={s} on={s.id === (shownStory && shownStory.id)} onPick={() => pickStory(s, true)} />)}
+            </>) : (<>
               <span className="rpkicker gold">{T("For you")}</span>
               <h2>{mine.held.length ? (heldIn.length ? T("The news touched {n} of your {m} open positions in the last {h} hours.", { n: heldIn.length, m: mine.held.length, h: SPAN / HOUR })
                 : T("None of your open positions is in the news in the last {h} hours.", { h: SPAN / HOUR })) : T("Tap a story or an asset to see what it touches.")}</h2>
@@ -450,8 +443,24 @@ export default function Ripples() {
               {watchIn.length > 0 && <span className="rpkicker">{T("Your watchlist in the news")}</span>}
               {watchIn.map((k) => { const sym = symOfKey[k], l = you(sym);
                 return <button key={k} type="button" className="rprow2" onClick={() => pickAsset(sym, chipOf[sym] ? { x: chipOf[sym].x + chipOf[sym].w / 2, y: chipOf[sym].y } : null)}><b>{sym}</b><span>{stories(l.length)}</span></button>; })}
-            </>
-          )}
+            </>)}
+            </div>
+            <div className="rpright">{shownStory ? (<>
+              <span className="rpkicker">{timeOf(shownStory.t)} · {outlets(shownStory.outlets || 1)}{shownStory.sentiment != null ? " · " + moodWord(shownStory.sentiment) : ""}</span>
+              <h2>{shownStory.title}</h2>
+              {shownStory.summary && <p className="rpsoft">{shownStory.summary}</p>}
+              {shownStory.tags.length > 0 && <div className="rptags">{shownStory.tags.map((g) => <button key={g.sym} type="button" onClick={() => pickAsset(g.sym, chipOf[g.sym] ? { x: chipOf[g.sym].x + chipOf[g.sym].w / 2, y: chipOf[g.sym].y } : null)}>{g.sym}</button>)}</div>}
+              {linkOf(shownStory).length > 0 && <><span className="rpkicker">{T("Linked stories")}</span>{[...linkOf(shownStory)].sort((a, b) => b.t - a.t).slice(0, 8).map((x) => <StoryRow key={x.id} s={x} onPick={() => pickStory(x, true)} />)}</>}
+              <span className="rpkicker">{T("Who reported it")}</span>
+              {(shownStory.sources || []).map((o, i) => (
+                <a key={i} className="rpsrc" href={o.link} target="_blank" rel="noopener noreferrer">
+                  <span className="rpab">{String(o.source || "?").replace(/[^A-Za-z0-9 ]/g, "").split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase()}</span>
+                  <span className="rpsrct"><b>{o.source}</b><span>{o.title}</span></span><span className="rpread">{T("Read")} ›</span>
+                </a>
+              ))}
+            </>) : <p className="rpsoft rphint">{T("Tap a story or an asset to see what it touches.")}</p>}
+            </div>
+          </div>
           <div className="rplegend">
             <span><i style={{ background: "#19b28e" }} />{T("Upbeat news")}</span><span><i style={{ background: "#e5534b" }} />{T("Downbeat news")}</span>
             <span><i style={{ background: "#8fa3c0" }} />{tagged ? T("Mixed") : T("Not tagged yet")}</span>
@@ -472,9 +481,9 @@ function YouItem({ sym, on, n, right, up, onPick }) {
   );
 }
 
-function StoryRow({ s, onPick }) {
+function StoryRow({ s, on, onPick }) {
   return (
-    <button type="button" className="rprow2" onClick={onPick}>
+    <button type="button" className={"rprow2" + (on ? " on" : "")} onClick={onPick} aria-pressed={!!on}>
       <i style={{ background: rgb(tone(s.sentiment)) }} /><span className="rpst">{s.title}</span><span className="rpsoft">{timeOf(s.t)}</span>
     </button>
   );
