@@ -27,7 +27,6 @@ FEEDS = (
     ("CNBC", "https://www.cnbc.com/id/100003114/device/rss/rss.html", "stocks"),
     ("CNBC Markets", "https://www.cnbc.com/id/20910258/device/rss/rss.html", "stocks"),
     ("MarketWatch", "https://feeds.content.dowjones.io/public/rss/mw_topstories", "stocks"),
-    ("Yahoo Finance", "https://finance.yahoo.com/news/rssindex", "stocks"),
 )
 # Google News searches, for the outlets without a feed (Reuters, Bloomberg, the FT and the rest)
 SEARCHES = (
@@ -35,6 +34,7 @@ SEARCHES = (
     ("stock market", "stocks"), ("Wall Street stocks", "stocks"),
     ("Federal Reserve", "macro"), ("inflation economy", "macro"), ("oil gold dollar", "macro"),
 )
+SEARCHES_PER_ROUND = 3    # Google News allows only so many searches from one server: each search every half hour
 FRESH_HOURS = 24          # older headlines are not news any more
 MATCH_HOURS = 36          # a headline joins a story first seen this recently
 KEEP_DAYS = 30            # stories kept this long, for Replay
@@ -111,6 +111,12 @@ def fetch_search(query: str) -> list[dict]:
     return rows
 
 
+def due_searches(now: datetime) -> tuple:
+    """This round's share of the searches: a third each round, in turn, so each runs every 30 minutes."""
+    turn = (now.hour * 6 + now.minute // 10) % max(1, -(-len(SEARCHES) // SEARCHES_PER_ROUND))
+    return SEARCHES[turn * SEARCHES_PER_ROUND:(turn + 1) * SEARCHES_PER_ROUND]
+
+
 def collect(now: datetime, feed=None, search=None) -> tuple[list[dict], dict]:
     """This round's fresh headlines, each with its rail: ([{title, source, link, published, rail}], counts)."""
     import news_filter
@@ -125,13 +131,16 @@ def collect(now: datetime, feed=None, search=None) -> tuple[list[dict], dict]:
         except Exception as exc:
             stats["failed"] += 1
             stats["failed_names"].append(f"{outlet} ({type(exc).__name__}{' ' + str(getattr(getattr(exc, 'response', None), 'status_code', '') or '')})".replace(" )", ")"))
-    for query, hint in SEARCHES:
+    for query, hint in due_searches(now):
         try:
             raw += [{**r, "hint": hint} for r in search(query)]
             stats["searches"] += 1
         except Exception as exc:
             stats["failed"] += 1
-            stats["failed_names"].append(f"search '{query}' ({type(exc).__name__})")
+            code = getattr(getattr(exc, "response", None), "status_code", "")
+            stats["failed_names"].append(f"search '{query}' ({type(exc).__name__} {code})".replace(" )", ")"))
+            if code == 429:                     # Google says too many: no more searches this round
+                break
     oldest, out, seen = now - timedelta(hours=FRESH_HOURS), [], set()
     for r in raw:
         title, source = str(r.get("title") or "").strip(), str(r.get("source") or "").strip()

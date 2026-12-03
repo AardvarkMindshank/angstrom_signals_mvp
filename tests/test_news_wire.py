@@ -28,7 +28,7 @@ def test_collect_keeps_fresh_news_and_sorts_it_into_rails():
     search = lambda q: ([{"title": "NSA warns AI findings affect some cryptography in use", "source": "Reuters",
                           "link": "https://r.example/a", "published": STAMP},
                          {"title": "Fed officials signal patience on rates", "source": "Bloomberg", "link": "https://b.example/f",
-                          "published": STAMP}] if q == "Bitcoin" else [])                       # noqa: E731
+                          "published": STAMP}] if q in [x for x, _ in nw.due_searches(NOW)][:1] else [])  # noqa: E731
     rows, stats = nw.collect(NOW, feed, search)
     titles = [r["title"] for r in rows]
     assert "Bitcoin price today: live chart" not in titles and "An old story about ether" not in titles
@@ -54,3 +54,9 @@ def test_one_event_is_one_story_however_many_outlets_carry_it():
 
 def test_it_runs_every_ten_minutes():
     assert nw.run(None, minute=17) == "not this time"
+
+
+def test_each_search_runs_every_half_hour():
+    from datetime import timedelta
+    seen = [q for i in range(3) for q, _ in nw.due_searches(NOW + timedelta(minutes=10 * i))]
+    assert sorted(seen) == sorted(q for q, _ in nw.SEARCHES) and len(nw.due_searches(NOW)) == nw.SEARCHES_PER_ROUND

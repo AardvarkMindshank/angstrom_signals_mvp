@@ -28,10 +28,11 @@ const Mood = lazy(LOAD.Mood = () => import("./pages/mood/Mood.jsx"));
 const Alerts = lazy(LOAD.Alerts = () => import("./pages/alerts/Alerts.jsx"));
 const Lattice = lazy(LOAD.Lattice = () => import("./pages/lattice/Lattice.jsx"));
 const Help = lazy(LOAD.Help = () => import("./pages/help/Help.jsx"));
+const Ripples = lazy(LOAD.Ripples = () => import("./pages/ripples/Ripples.jsx"));
 const Admin = lazy(LOAD.Admin = () => import("./pages/admin/Admin.jsx"));
 
 // The MarketNavi app. Every page has moved across from the classic (Streamlit) app, which is being retired.
-const PAGES = [["snapshot", () => T("Quick Snapshot"), "camera"], ["signals", () => T("Watchlists"), "activity"], ["tides", () => T("Tides"), "waves-horizontal"], ["canvas", () => T("Canvas"), "sailboat"], ["journal", () => T("Journal"), "book-open"]];
+const PAGES = [["snapshot", () => T("Quick Snapshot"), "camera"], ["signals", () => T("Watchlists"), "activity"], ["tides", () => T("Tides"), "waves-horizontal"], ["ripples", () => T("Ripples"), "radio"], ["canvas", () => T("Canvas"), "sailboat"], ["journal", () => T("Journal"), "book-open"]];
 
 // The address after # picks the page: #journal/day, or #asset/<asset key>/<tab>.
 // The Logbook and the Trade Log moved into the Journal (29 Nov 2026): their old addresses (in alerts, emails, guides and
@@ -182,6 +183,7 @@ export default function App() {
         {page === "asset" && account && <Asset key={route[1]} assetKey={route[1]} tab={route[2]} account={account} />}
         {page === "search" && account && <SearchPage key={route[1]} q={route[1] || ""} />}
         {page === "settings" && account && <Settings account={account} section={route[1]} />}
+        {page === "ripples" && account && <Ripples />}
         {page === "canvas" && account && <Lattice section={route[1]} start={route[2]} />}
         {page === "help" && account && <Help topic={route[1]} account={account} />}
         {page === "admin" && account && (account.admin ? <Admin section={route[1]} account={account} /> : <Snapshot account={account} />)}

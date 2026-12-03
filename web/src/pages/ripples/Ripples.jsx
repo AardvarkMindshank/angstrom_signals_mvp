@@ -1,0 +1,413 @@
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import Icon, { Tile } from "../../components/Icon.jsx";
+import { T } from "../../lib/i18n.js";
+import { supabase } from "../../lib/supabase.js";
+import { universe, watchlists, keyFor } from "../../lib/assets.js";
+import { rewardPosition } from "../../lib/journal.js";
+import { assetHref } from "../../components/Search.jsx";
+import { usd } from "../../lib/format.js";
+
+// 🌊 Ripples (3 Dec 2026, from the approved News Flow prototype): every story the news wire (news_wire.py) keeps, as it
+// lands, on a timeline that flows right to left. A story is a dot on its rail (crypto, stocks, markets & policy):
+// bigger and brighter the more outlets carry it, coloured by its mood once the stories are tagged. The assets it
+// names sit in rows below, tied to it by thin lines. Tap a dot or an asset and a ripple runs out across the screen;
+// each linked story flashes as the ripple reaches it. A new story lands with a ripple of its own. Replay runs a past
+// day at speed. Described, never advice.
+const MIN = 60000, HOUR = 60 * MIN;
+const RAILS = [["crypto", () => T("Crypto")], ["stocks", () => T("Stocks")], ["macro", () => T("Markets & policy")]];
+const KINDS = [["crypto", () => T("Crypto")], ["equity", () => T("Equities")], ["cmd", () => T("Commodities")], ["fx", () => T("Rates & currencies")]];
+// Markets the asset list doesn't hold, found by their words
+const MARKET_TERMS = [["Oil", "cmd", /\b(oil|crude|brent|wti|opec)\b/i], ["Gold", "cmd", /\bgold\b/i],
+  ["USD", "fx", /\b(dollar|greenback|dxy)\b/i], ["Rates", "fx", /\b(fed|federal reserve|rate cuts?|rate hikes?|interest rates?|yields?|treasur\w*)\b/i]];
+// Asset names that are everyday words too, matched by their ticker only
+const COMMON = new Set(["strategy", "target", "block", "snap", "gap", "match", "unity", "toast", "near", "maker", "flow", "gas",
+  "stacks", "theta", "chewy", "pinterest", "shell", "visa", "ford", "general", "first", "trade", "bitcoin cash"]);
+const SPEEDS = [2, 6, 15];
+const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const hash = (n) => { let x = Math.sin(n * 9301 + 49297) * 233280; return x - Math.floor(x); };
+const tone = (s) => (s == null ? [143, 163, 192] : s > 0.15 ? [25, 178, 142] : s < -0.15 ? [229, 83, 75] : [123, 135, 153]);
+const rgb = ([r, g, b], a = 1) => `rgba(${r},${g},${b},${a})`;
+const iso = (ms) => new Date(ms).toISOString();
+const timeOf = (ms) => new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit" }).format(new Date(ms));
+const dayOf = (ms) => new Intl.DateTimeFormat(undefined, { weekday: "short", day: "numeric", month: "short" }).format(new Date(ms));
+const stories = (n) => (n === 1 ? T("1 story") : T("{n} stories", { n }));
+const outlets = (n) => (n === 1 ? T("1 outlet") : T("{n} outlets", { n }));
+const moodWord = (v) => (v == null ? "" : v > 0.15 ? T("Mostly upbeat") : v < -0.15 ? T("Mostly downbeat") : T("Mixed"));
+
+// The asset spotter: the larger assets and your own, by name (whole words) or ticker (as written, in capitals)
+function spotter(list, mine) {
+  const pick = list.filter((a) => mine.has(a.key) || (a.kind === "crypto" ? a.rank <= 40 : a.rank <= 60));
+  const terms = pick.map((a) => {
+    const sym = String(a.symbol || "").toUpperCase(), name = String(a.name || "").replace(/\s*\([^)]*\)\s*$/, "").trim();
+    const res = [];
+    if (name.length >= 4 && !COMMON.has(name.toLowerCase())) res.push(new RegExp(`\\b${esc(name)}\\b`, "i"));
+    if (sym.length >= 2) res.push(new RegExp(`(^|[^A-Za-z0-9])\\$?${esc(sym)}(?![A-Za-z0-9])`));
+    return { sym, key: a.key, kind: a.kind, res };
+  });
+  return (text) => {
+    const out = [];
+    terms.forEach((t) => { if (t.res.some((r) => r.test(text))) out.push({ sym: t.sym, key: t.key, kind: t.kind }); });
+    MARKET_TERMS.forEach(([sym, kind, re]) => { if (re.test(text)) out.push({ sym, key: null, kind }); });
+    return out;
+  };
+}
+
+async function loadStories(from, to) {
+  const { data, error } = await supabase.from("news_stories")
+    .select("id,title,link,source,published_at,first_seen,rail,outlets,sources,assets,topics,sentiment,thread,summary")
+    .gte("published_at", iso(from)).lte("published_at", iso(to)).order("published_at").limit(3000);
+  if (error) throw error;
+  return data || [];
+}
+
+async function loadMine() {
+  const [w, pos] = await Promise.all([watchlists().catch(() => ({ crypto: {}, equity: {} })),
+    supabase.from("trade_open_positions").select("asset_key,symbol,name,invested_usd,pnl_usd,copied,asset_class,leverage,direction,opened_at").limit(2000)]);
+  const held = {};
+  (pos.data || []).forEach((p) => {
+    if (p.copied || rewardPosition(p) || !p.asset_key) return;
+    const h = held[p.asset_key] || (held[p.asset_key] = { key: p.asset_key, sym: String(p.symbol || p.name || "").toUpperCase(), value: 0, pnl: 0 });
+    h.value += Number(p.invested_usd || 0) + Number(p.pnl_usd || 0); h.pnl += Number(p.pnl_usd || 0);
+  });
+  const watch = [...Object.keys(w.crypto || {}).map((id) => keyFor("crypto", id)), ...Object.keys(w.equity || {}).map((id) => keyFor("equity", id))];
+  return { held: Object.values(held).sort((a, b) => b.value - a.value), watch };
+}
+
+export default function Ripples() {
+  const box = useRef(null);
+  const [width, setWidth] = useState(1000);
+  const [list, setList] = useState(null);          // the stories in view (live) or of the replayed day
+  const [err, setErr] = useState("");
+  const [now, setNow] = useState(Date.now());
+  const [mode, setMode] = useState("live");
+  const [day, setDay] = useState(0);               // replay: days back
+  const [speed, setSpeed] = useState(6);
+  const [playing, setPlaying] = useState(true);
+  const [head, setHead] = useState(0);             // replay: the playhead
+  const [sel, setSel] = useState(null);
+  const [focus, setFocus] = useState(null);        // an asset's symbol
+  const [filter, setFilter] = useState("all");
+  const [heat, setHeat] = useState(true);
+  const [rings, setRings] = useState([]);           // ripples running
+  const [flash, setFlash] = useState(null);        // {at, delays: {id: ms}}
+  const [assets, setAssets] = useState([]);
+  const [mine, setMine] = useState({ held: [], watch: [] });
+  const seen = useRef(null);
+  const ringId = useRef(0);
+
+  const phone = width < 760;
+  const SPAN = (phone ? 3 : 6) * HOUR;
+  const H = phone ? 470 : 600;
+  const LEFT = phone ? 10 : 176;
+  const RAIL_Y = phone ? { crypto: 70, stocks: 160, macro: 250 } : { crypto: 90, stocks: 205, macro: 320 };
+  const ROW0 = phone ? 320 : 410, ROWH = phone ? 38 : 44;
+
+  useEffect(() => {
+    const el = box.current; if (!el) return undefined;
+    const ro = new ResizeObserver(() => setWidth(el.clientWidth || 1000)); ro.observe(el); setWidth(el.clientWidth || 1000);
+    return () => ro.disconnect();
+  }, []);
+  useEffect(() => { universe().then(setAssets).catch(() => setAssets([])); loadMine().then(setMine).catch(() => {}); }, []);
+
+  // Live: the last hours, fetched again every minute; a story not seen before lands with a ripple.
+  useEffect(() => {
+    if (mode !== "live") return undefined;
+    let live = true;
+    const get = () => loadStories(Date.now() - SPAN - HOUR, Date.now() + 10 * MIN).then((rows) => {
+      if (!live) return;
+      if (seen.current) rows.filter((r) => !seen.current.has(r.id)).slice(-6).forEach((r) => ripple(r, 0.45));
+      seen.current = new Set(rows.map((r) => r.id));
+      setList(rows); setErr("");
+    }).catch(() => live && setErr(T("The news couldn't load just now.")));
+    get();
+    const t = setInterval(get, 60000);
+    return () => { live = false; clearInterval(t); };
+  }, [mode, SPAN]);
+  // Replay: a whole day (and the hours before it, so the screen starts full)
+  useEffect(() => {
+    if (mode !== "replay") return undefined;
+    let live = true;
+    const start = new Date(); start.setHours(0, 0, 0, 0); const from = start.getTime() - day * 24 * HOUR;
+    setList(null); setHead(from + 2 * HOUR); seen.current = null;
+    loadStories(from - SPAN, Math.min(Date.now(), from + 24 * HOUR)).then((rows) => live && setList(rows)).catch(() => live && setErr(T("The news couldn't load just now.")));
+    return () => { live = false; };
+  }, [mode, day, SPAN]);
+  // The clock: the live time, or the playhead moving at the chosen speed
+  useEffect(() => {
+    const t = setInterval(() => {
+      if (mode === "live") setNow(Date.now());
+      else if (playing) setHead((h) => Math.min(Date.now(), h + speed * MIN));
+    }, 1000);
+    return () => clearInterval(t);
+  }, [mode, playing, speed]);
+  const at = mode === "live" ? now : head;
+  // Replay: a story lands as the playhead passes it
+  const prevHead = useRef(head);
+  useEffect(() => {
+    if (mode !== "replay" || !list) { prevHead.current = head; return; }
+    list.filter((s) => { const t = Date.parse(s.published_at); return t > prevHead.current && t <= head; }).slice(-4).forEach((s) => ripple(s, 0.45));
+    prevHead.current = head;
+  }, [head]);
+
+  const spot = useMemo(() => spotter(assets, new Set([...mine.held.map((h) => h.key), ...mine.watch])), [assets, mine]);
+  const symOfKey = useMemo(() => Object.fromEntries(assets.map((a) => [a.key, String(a.symbol || "").toUpperCase()])), [assets]);
+  const mySyms = useMemo(() => new Set([...mine.held.map((h) => symOfKey[h.key] || h.sym), ...mine.watch.map((k) => symOfKey[k])].filter(Boolean)), [mine, symOfKey]);
+
+  const X = (t) => width - 64 - ((at - t) / SPAN) * (width - 64 - LEFT);
+  const view = useMemo(() => (list || []).map((s) => {
+    const t = Date.parse(s.published_at);
+    const tags = (s.assets && s.assets.length) ? s.assets.map((sym) => ({ sym, key: null, kind: "crypto" }))
+      : spot([s.title, ...(s.sources || []).map((x) => x.title)].join(" · "));
+    const uniq = []; tags.forEach((g) => { if (!uniq.some((u) => u.sym === g.sym)) uniq.push(g); });
+    return { ...s, t, tags: uniq };
+  }), [list, spot]);
+  const shown = view.filter((s) => s.t <= at && at - s.t <= SPAN + 20 * MIN
+    && (filter === "all" || (filter === "mine" ? s.tags.some((g) => mySyms.has(g.sym)) : s.rail === filter)));
+
+  const pos = (s) => {
+    const n = Math.min(s.outlets || 1, 14), r = (phone ? 3.5 : 4) + n * (phone ? 1.3 : 1.7);
+    return { x: X(s.t), y: RAIL_Y[s.rail || "stocks"] + (hash(s.id) - 0.5) * (phone ? 40 : 56), r };
+  };
+  const sStory = sel != null ? shown.find((s) => s.id === sel) : null;
+  const linkOf = (s) => {           // the stories a story or an asset is linked to
+    if (focus) return shown.filter((x) => x.tags.some((g) => g.sym === focus));
+    if (!s) return [];
+    const syms = new Set(s.tags.map((g) => g.sym));
+    return shown.filter((x) => x.id !== s.id && ((s.thread && x.thread === s.thread) || x.tags.some((g) => syms.has(g.sym))
+      || (s.topics || []).some((tp) => (x.topics || []).includes(tp))));
+  };
+  const linked = new Set(linkOf(sStory).map((x) => x.id));
+  const lit = (s) => (!sStory && !focus) || s.id === sel || linked.has(s.id);
+
+  // 🌊 a ripple from a point; the linked stories flash as it reaches them (the rings run at 900 px a second)
+  function ripple(s, size = 1) {
+    const p = pos(s); const id = ++ringId.current;
+    setRings((r) => [...r.slice(-8), { id, x: p.x, y: p.y, size }]);
+    setTimeout(() => setRings((r) => r.filter((g) => g.id !== id)), 2600);
+  }
+  const pickStory = (s) => {
+    if (sel === s.id && !focus) { setSel(null); return; }
+    setFocus(null); setSel(s.id); ripple(s);
+    const o = pos(s), delays = {};
+    linkOf(s).forEach((x) => { const p = pos(x); delays[x.id] = Math.hypot(p.x - o.x, p.y - o.y) / 0.9; });
+    setFlash({ at: Date.now(), delays });
+  };
+  const pickAsset = (sym, from) => {
+    if (focus === sym) { setFocus(null); return; }
+    setSel(null); setFocus(sym);
+    if (from) {
+      const id = ++ringId.current; setRings((r) => [...r.slice(-8), { id, x: from.x, y: from.y, size: 1 }]);
+      setTimeout(() => setRings((r) => r.filter((g) => g.id !== id)), 2600);
+      const delays = {}; shown.filter((x) => x.tags.some((g) => g.sym === sym)).forEach((x) => { const p = pos(x); delays[x.id] = Math.hypot(p.x - from.x, p.y - from.y) / 0.9; });
+      setFlash({ at: Date.now(), delays });
+    }
+  };
+
+  // the asset rows: an asset shows while a story in view names it, under its latest story
+  const by = {};
+  shown.forEach((s) => s.tags.forEach((g) => { (by[g.sym] = by[g.sym] || { kind: g.kind, key: g.key, list: [] }).list.push(s); }));
+  const kinds = KINDS.filter(([k]) => Object.values(by).some((b) => b.kind === k)).slice(0, phone ? 2 : 4);
+  const rowY = {}; kinds.forEach(([k], i) => { rowY[k] = ROW0 + i * ROWH; });
+  const chips = [];
+  kinds.forEach(([k]) => {
+    let edge = Infinity;
+    Object.entries(by).filter(([, b]) => b.kind === k).map(([sym, b]) => ({ sym, b, last: Math.max(...b.list.map((s) => s.t)) }))
+      .sort((p, q) => q.last - p.last).forEach(({ sym, b, last }) => {
+        const w = 40 + sym.length * 8 + (b.list.length > 1 ? 18 : 0), x = Math.min(X(last) - w / 2, edge - w - 6);
+        edge = x;
+        if (x + w < LEFT) return;
+        const moods = b.list.map((s) => s.sentiment).filter((v) => v != null);
+        chips.push({ sym, b, x, w, y: rowY[k], mood: moods.length ? moods.reduce((a, c) => a + c, 0) / moods.length : null });
+      });
+  });
+  const chipOf = Object.fromEntries(chips.map((c) => [c.sym, c]));
+  const tethers = [];
+  chips.forEach((c) => c.b.list.forEach((s) => {
+    const p = pos(s), bright = focus === c.sym || (sStory && sStory.id === s.id);
+    if (!bright && chips.length > 24) return;
+    const cx = c.x + c.w / 2, cy = c.y - 14;
+    tethers.push({ k: c.sym + s.id, d: `M ${cx} ${cy} C ${cx} ${cy - 50}, ${p.x} ${p.y + 60}, ${p.x} ${p.y + p.r}`, bright });
+  }));
+  const labelled = new Set([...shown].sort((a, b) => (b.outlets || 1) - (a.outlets || 1)).filter((s) => (s.outlets || 1) >= 4).slice(0, phone ? 3 : 7).map((s) => s.id));
+  if (sStory) labelled.add(sStory.id);
+
+  const ticks = [];
+  for (let h = Math.ceil((at - SPAN) / HOUR) * HOUR; h <= at; h += HOUR) ticks.push(h);
+  const tagged = view.some((s) => s.sentiment != null);
+
+  // For you: your positions (and watchlist) in the news now
+  const heldIn = mine.held.filter((h) => by[symOfKey[h.key] || h.sym]);
+  const watchIn = mine.watch.filter((k) => by[symOfKey[k]] && !mine.held.some((h) => h.key === k));
+  const you = (sym) => by[sym] ? by[sym].list : [];
+
+  const fx = (s) => flash && flash.delays[s.id] != null ? { animationDelay: `${Math.round(flash.delays[s.id])}ms` } : null;
+  const fkey = flash ? flash.at : 0;
+  const focusStories = focus && by[focus] ? [...by[focus].list].sort((a, b) => b.t - a.t) : [];
+
+  return (
+    <div className="page rpp">
+      <h1 className="ptitle"><Tile n="radio" size={22} /> {T("Ripples")}</h1>
+      <p className="sub">{T("Every story we read, as it lands. Tap a story or an asset to send out a ripple and see what it touches.")}</p>
+      <div className="rpbar">
+        <div className="chips" role="group" aria-label={T("Show")}>
+          {[["all", T("All")], ...RAILS.map(([k, l]) => [k, l()]), ["mine", T("My assets")]].map(([k, l]) => (
+            <button key={k} type="button" className={filter === k ? "on" : ""} aria-pressed={filter === k} onClick={() => setFilter(k)}>{l}</button>))}
+        </div>
+        <div className="rpctl">
+          <button type="button" className={"ghost bordered" + (heat ? " on" : "")} aria-pressed={heat} onClick={() => setHeat(!heat)} title={T("Heat")}><Icon n="flame" size={16} /> {T("Heat")}</button>
+          <div className="seg" role="group" aria-label={T("Live or replay")}>
+            <button type="button" className={mode === "live" ? "on" : ""} onClick={() => { setMode("live"); setNow(Date.now()); }}><span className="rplive" /> {T("Live")}</button>
+            <button type="button" className={mode === "replay" ? "on" : ""} onClick={() => { setMode("replay"); setPlaying(true); }}><Icon n="rotate-ccw" size={15} /> {T("Replay")}</button>
+          </div>
+        </div>
+      </div>
+      {mode === "replay" && (
+        <div className="rpreplay">
+          <select value={day} onChange={(e) => setDay(Number(e.target.value))} aria-label={T("Day")}>
+            {Array.from({ length: 7 }, (_, i) => <option key={i} value={i}>{i === 0 ? T("Today") : i === 1 ? T("Yesterday") : dayOf(Date.now() - i * 24 * HOUR)}</option>)}
+          </select>
+          <select value={speed} onChange={(e) => setSpeed(Number(e.target.value))} aria-label={T("Speed")}>
+            {SPEEDS.map((v) => <option key={v} value={v}>{T("{n} min a second", { n: v })}</option>)}
+          </select>
+          <button type="button" className="ghost bordered" onClick={() => setPlaying(!playing)} aria-label={playing ? T("Pause") : T("Play")} title={playing ? T("Pause") : T("Play")}><Icon n={playing ? "pause" : "play"} size={16} /></button>
+          <input type="range" className="rpscrub" aria-label={T("Move through the day")} min={Math.round((Date.now() - day * 24 * HOUR) / MIN) - 0} max={Math.round(Date.now() / MIN)}
+            value={Math.round(head / MIN)} onChange={(e) => setHead(Number(e.target.value) * MIN)} />
+          <b className="rpclock">{dayOf(head)} · {timeOf(head)}</b>
+        </div>
+      )}
+
+      <div className="rpdesk">
+        <div className="rpstage" ref={box} style={{ height: H }}>
+          {err && <p className="rpempty">{err}</p>}
+          {!err && !list && <p className="rpempty">{T("Loading the news…")}</p>}
+          {!err && list && !shown.length && <p className="rpempty">{T("No news in this window yet.")}</p>}
+          {RAILS.map(([k, l]) => (
+            <React.Fragment key={k}>
+              <div className="rprail" style={{ top: RAIL_Y[k], opacity: filter === "all" || filter === "mine" || filter === k ? 1 : 0.3 }} />
+              <span className="rpraillbl" style={{ top: RAIL_Y[k] - 20 }}>{l()}</span>
+            </React.Fragment>
+          ))}
+          {kinds.map(([k, l]) => (
+            <React.Fragment key={k}>
+              <div className="rprow" style={{ top: rowY[k] - 19 }} />
+              <span className="rpraillbl" style={{ top: rowY[k] - 7 }}>{l()}</span>
+            </React.Fragment>
+          ))}
+          {ticks.map((h) => <div key={h} className="rptick" style={{ left: X(h), height: ROW0 - 40 }}><span>{timeOf(h)}</span></div>)}
+          {heat && shown.filter((s) => (s.outlets || 1) >= 3).map((s) => { const p = pos(s), size = 80 + (s.outlets || 1) * 22, c = tone(s.sentiment);
+            return <div key={"h" + s.id} className="rpheat" style={{ left: p.x - size / 2, top: p.y - size / 2, width: size, height: size, background: `radial-gradient(circle, ${rgb(c, 0.08 + Math.min(s.outlets, 12) * 0.03)} 0%, ${rgb(c, 0)} 70%)` }} />; })}
+          <svg className="rpsvg" width={width} height={H} aria-hidden="true">
+            {tethers.map((t) => <path key={t.k} d={t.d} fill="none" stroke={t.bright ? "rgba(231,188,84,.75)" : "rgba(140,165,200,.10)"} strokeWidth={t.bright ? 1.6 : 1} />)}
+          </svg>
+          {shown.map((s) => {
+            const p = pos(s), c = tone(s.sentiment), k = Math.min(s.outlets || 1, 12) / 12, on = s.id === sel;
+            return (
+              <button key={`${s.id}-${fx(s) ? fkey : 0}`} type="button" className={"rpnode" + (fx(s) ? " rpflash" : "")} onClick={() => pickStory(s)}
+                aria-label={`${s.title} · ${outlets(s.outlets || 1)}`} title={s.title}
+                style={{ left: p.x - p.r, top: p.y - p.r, width: 2 * p.r, height: 2 * p.r, opacity: lit(s) ? 1 : 0.28,
+                  borderColor: on ? "#e7bc54" : rgb(c, 0.95), background: `radial-gradient(circle at 35% 30%, ${rgb(c, 0.55 + k * 0.45)}, ${rgb(c, 0.15 + k * 0.3)})`,
+                  boxShadow: `0 0 ${6 + k * 26}px ${rgb(c, 0.2 + k * 0.5)}` + (on ? ", 0 0 0 6px rgba(231,188,84,.2)" : ""), zIndex: on ? 30 : 10, ...fx(s) }}>
+                {(s.outlets || 1) >= 5 && !phone ? s.outlets : ""}
+              </button>
+            );
+          })}
+          {shown.filter((s) => labelled.has(s.id)).map((s) => {
+            const p = pos(s), up = s.id % 2 === 0, top = up ? p.y - p.r - 52 : p.y + p.r + 12, on = s.id === sel;
+            return (
+              <button key={"l" + s.id} type="button" className={"rplabel" + (on ? " on" : "")} onClick={() => pickStory(s)}
+                style={{ left: Math.max(LEFT, Math.min(width - 230, p.x - 110)), top, opacity: lit(s) ? 1 : 0.3 }}>{s.title}</button>
+            );
+          })}
+          {chips.map((c) => (
+            <button key={c.sym} type="button" className="rpchip" onClick={() => pickAsset(c.sym, { x: c.x + c.w / 2, y: c.y })}
+              aria-label={`${c.sym} · ${stories(c.b.list.length)}`}
+              style={{ left: c.x, top: c.y - 15, minWidth: c.w, borderColor: focus === c.sym ? "#e7bc54" : rgb(tone(c.mood), 0.9),
+                background: rgb(tone(c.mood), 0.2 + Math.min(c.b.list.length, 6) * 0.08),
+                boxShadow: heat ? `0 0 ${6 + c.b.list.length * 5}px ${rgb(tone(c.mood), 0.25 + c.b.list.length * 0.06)}` : "none",
+                opacity: focus && focus !== c.sym && !(sStory && sStory.tags.some((g) => g.sym === c.sym)) ? 0.4 : 1 }}>
+              {c.sym}{c.b.list.length > 1 && <span>×{c.b.list.length}</span>}
+            </button>
+          ))}
+          {rings.map((g) => (
+            <span key={g.id} className="rpripple" style={{ left: g.x, top: g.y, "--rp": g.size }}><i /><i /><i /></span>
+          ))}
+          {!phone && (
+            <div className="rpyou" aria-label={T("Your positions and watchlist")}>
+              {mine.held.length > 0 && <span className="rpyouh">{T("Your positions")}</span>}
+              {mine.held.slice(0, 6).map((h) => { const sym = symOfKey[h.key] || h.sym, n = you(sym).length;
+                return <YouItem key={h.key} sym={sym} on={focus === sym} n={n} right={usd(h.value)} up={h.pnl >= 0}
+                  onPick={(e) => pickAsset(sym, chipOf[sym] ? { x: chipOf[sym].x + chipOf[sym].w / 2, y: chipOf[sym].y } : null)} />; })}
+              {mine.watch.length > 0 && <span className="rpyouh">{T("Your watchlist")}</span>}
+              {mine.watch.filter((k) => !mine.held.some((h) => h.key === k)).slice(0, 6).map((k) => { const sym = symOfKey[k] || k.split("|")[1], n = you(sym).length;
+                return <YouItem key={k} sym={sym} on={focus === sym} n={n} onPick={() => pickAsset(sym, chipOf[sym] ? { x: chipOf[sym].x + chipOf[sym].w / 2, y: chipOf[sym].y } : null)} />; })}
+            </div>
+          )}
+          <div className="rpnow" /><span className="rpnowlbl">{mode === "live" ? T("Now") : timeOf(head)}</span>
+        </div>
+
+        <aside className="rppanel">
+          {focus ? (
+            <>
+              <span className="rpkicker">{T("In the news")}</span>
+              <h2>{focus}</h2>
+              <p className="rpsoft">{stories(focusStories.length)}{(() => { const m = focusStories.map((s) => s.sentiment).filter((v) => v != null); return m.length ? " · " + moodWord(m.reduce((a, c) => a + c, 0) / m.length) : ""; })()}</p>
+              {by[focus] && by[focus].key && <a className="linkish" href={assetHref(by[focus].key, "chart")}>{T("Open {name}", { name: focus })} ›</a>}
+              <span className="rpkicker">{T("Its stories")}</span>
+              {focusStories.map((s) => <StoryRow key={s.id} s={s} onPick={() => pickStory(s)} />)}
+            </>
+          ) : sStory ? (
+            <>
+              <span className="rpkicker">{timeOf(sStory.t)} · {outlets(sStory.outlets || 1)}{sStory.sentiment != null ? " · " + moodWord(sStory.sentiment) : ""}</span>
+              <h2>{sStory.title}</h2>
+              {sStory.summary && <p className="rpsoft">{sStory.summary}</p>}
+              {sStory.tags.length > 0 && <div className="rptags">{sStory.tags.map((g) => <button key={g.sym} type="button" onClick={() => pickAsset(g.sym, chipOf[g.sym] ? { x: chipOf[g.sym].x + chipOf[g.sym].w / 2, y: chipOf[g.sym].y } : null)}>{g.sym}</button>)}</div>}
+              {linked.size > 0 && <><span className="rpkicker">{T("Linked stories")}</span>{shown.filter((x) => linked.has(x.id)).sort((a, b) => b.t - a.t).slice(0, 8).map((x) => <StoryRow key={x.id} s={x} onPick={() => pickStory(x)} />)}</>}
+              <span className="rpkicker">{T("Who reported it")}</span>
+              {(sStory.sources || []).map((o, i) => (
+                <a key={i} className="rpsrc" href={o.link} target="_blank" rel="noopener noreferrer">
+                  <span className="rpab">{String(o.source || "?").replace(/[^A-Za-z0-9 ]/g, "").split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase()}</span>
+                  <span className="rpsrct"><b>{o.source}</b><span>{o.title}</span></span><span className="rpread">{T("Read")} ›</span>
+                </a>
+              ))}
+            </>
+          ) : (
+            <>
+              <span className="rpkicker gold">{T("For you")}</span>
+              <h2>{mine.held.length ? (heldIn.length ? T("The news touched {n} of your {m} open positions in the last {h} hours.", { n: heldIn.length, m: mine.held.length, h: SPAN / HOUR })
+                : T("None of your open positions is in the news in the last {h} hours.", { h: SPAN / HOUR })) : T("Tap a story or an asset to see what it touches.")}</h2>
+              {heldIn.length > 0 && <span className="rpkicker">{T("Your positions in the news")}</span>}
+              {heldIn.map((h) => { const sym = symOfKey[h.key] || h.sym, l = you(sym), m = l.map((s) => s.sentiment).filter((v) => v != null);
+                return <button key={h.key} type="button" className="rprow2" onClick={() => pickAsset(sym, chipOf[sym] ? { x: chipOf[sym].x + chipOf[sym].w / 2, y: chipOf[sym].y } : null)}>
+                  <b>{sym}</b><span>{stories(l.length)}{m.length ? " · " + moodWord(m.reduce((a, c) => a + c, 0) / m.length) : ""}</span><span className="rpsoft">{usd(h.value)}</span></button>; })}
+              {watchIn.length > 0 && <span className="rpkicker">{T("Your watchlist in the news")}</span>}
+              {watchIn.map((k) => { const sym = symOfKey[k], l = you(sym);
+                return <button key={k} type="button" className="rprow2" onClick={() => pickAsset(sym, chipOf[sym] ? { x: chipOf[sym].x + chipOf[sym].w / 2, y: chipOf[sym].y } : null)}><b>{sym}</b><span>{stories(l.length)}</span></button>; })}
+            </>
+          )}
+          <div className="rplegend">
+            <span><i style={{ background: "#19b28e" }} />{T("Upbeat news")}</span><span><i style={{ background: "#e5534b" }} />{T("Downbeat news")}</span>
+            <span><i style={{ background: "#8fa3c0" }} />{tagged ? T("Mixed") : T("Not tagged yet")}</span>
+            <span className="rpwide">{T("Bigger, brighter dot: more outlets carry it. Lines tie each asset to the stories that name it. Described from the news, never advice.")}</span>
+          </div>
+        </aside>
+      </div>
+    </div>
+  );
+}
+
+function YouItem({ sym, on, n, right, up, onPick }) {
+  return (
+    <button type="button" className={"rpyi" + (on ? " on" : "") + (n ? " news" : "")} onClick={onPick} aria-pressed={on}>
+      <span className="rpyit"><b>{sym}</b>{right && <span className={up ? "good" : "bad"}>{right}</span>}</span>
+      <span className="rpyis">{n ? stories(n) : T("quiet")}</span>
+    </button>
+  );
+}
+
+function StoryRow({ s, onPick }) {
+  return (
+    <button type="button" className="rprow2" onClick={onPick}>
+      <i style={{ background: rgb(tone(s.sentiment)) }} /><span className="rpst">{s.title}</span><span className="rpsoft">{timeOf(s.t)}</span>
+    </button>
+  );
+}
