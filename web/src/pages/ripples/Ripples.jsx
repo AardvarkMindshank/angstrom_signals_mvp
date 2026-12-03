@@ -102,6 +102,7 @@ export default function Ripples({ screen }) {    // screen: in a pop-out window 
   const drag = useRef(null);                       // {x, pan, moved}
   const [dragging, setDragging] = useState(false);
   const panel = useRef(null);
+  const landed = useRef([]);                        // stories that just became news of substance, waiting to ripple
   // ↔ the divider under the pond: drag it to share the width between the list and the story (kept in this browser)
   const cols = useRef(null);
   const [split, setSplit] = useState(() => { try { const v = Number(localStorage.getItem("mn_rp_split")); return v >= 20 && v <= 70 ? v : 38; } catch (e) { return 38; } });
@@ -148,8 +149,11 @@ export default function Ripples({ screen }) {    // screen: in a pop-out window 
     let live = true;
     const get = () => loadStories(Date.now() - SPAN - HOUR, Date.now() + 10 * MIN).then((rows) => {
       if (!live) return;
-      if (seen.current) rows.filter((r) => !seen.current.has(r.id)).slice(-6).forEach((r) => ripple(r, 0.45));
-      seen.current = new Set(rows.map((r) => r.id));
+      // 🌊 a story of substance (two or more outlets) that wasn't one a minute ago, new or just picked up by a second
+      // outlet, ripples once it is on screen (see the effect below)
+      const big = rows.filter((r) => (r.outlets || 1) >= 2).map((r) => r.id);
+      if (seen.current) landed.current.push(...big.filter((id) => !seen.current.has(id)).slice(-6));
+      seen.current = new Set(big);
       if (loadedFrom.current == null) loadedFrom.current = Date.now() - SPAN - HOUR;
       setList(rows); setErr("");
     }).catch(() => live && setErr(T("The news couldn't load just now.")));
@@ -281,8 +285,19 @@ export default function Ripples({ screen }) {    // screen: in a pop-out window 
   function ripple(s, size = 1) {
     const p = pos(s); const id = ++ringId.current;
     setRings((r) => [...r.slice(-8), { id, x: p.x, y: p.y, size }]);
-    setTimeout(() => setRings((r) => r.filter((g) => g.id !== id)), 2600);
+    setTimeout(() => setRings((r) => r.filter((g) => g.id !== id)), 3400);
   }
+  // the landed stories ripple one after another, from where they sit in the pond
+  useEffect(() => {
+    if (!landed.current.length || mode !== "live") return undefined;
+    const ids = landed.current.splice(0), timers = [];
+    ids.map((id) => shown.find((x) => x.id === id)).filter(Boolean).forEach((x, i) => timers.push(setTimeout(() => {
+      ripple(x, 0.8); const o = pos(x), delays = { [x.id]: 0 };
+      linkOf(x).forEach((y) => { const p = pos(y); delays[y.id] = Math.hypot(p.x - o.x, p.y - o.y) / 0.9; });
+      setFlash({ at: Date.now(), delays });
+    }, 300 + i * 900)));
+    return () => timers.forEach(clearTimeout);
+  }, [list]);
   const pickStory = (s, keep) => {       // keep: picked from the list under the pond, so the asset stays chosen
     if (justDragged.current) return;
     if (sel === s.id && !focus && !keep) { setSel(null); return; }
@@ -298,7 +313,7 @@ export default function Ripples({ screen }) {    // screen: in a pop-out window 
     setSel(null); setFocus(sym);
     if (from) {
       const id = ++ringId.current; setRings((r) => [...r.slice(-8), { id, x: from.x, y: from.y, size: 1 }]);
-      setTimeout(() => setRings((r) => r.filter((g) => g.id !== id)), 2600);
+      setTimeout(() => setRings((r) => r.filter((g) => g.id !== id)), 3400);
       const delays = {}; shown.filter((x) => x.tags.some((g) => g.sym === sym)).forEach((x) => { const p = pos(x); delays[x.id] = Math.hypot(p.x - from.x, p.y - from.y) / 0.9; });
       setFlash({ at: Date.now(), delays });
     }
