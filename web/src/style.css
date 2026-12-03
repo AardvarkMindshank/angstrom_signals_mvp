@@ -2242,3 +2242,14 @@ table.pick.foldt tbody tr:not(.detail):hover td.sticky { --pinbg: var(--ang-hove
 @media (max-width: 760px) { .rpcols { grid-template-columns: minmax(0, 1fr); gap: 18px; } .rpleft { max-height: 340px; padding-right: 0; border-right: 0; padding-bottom: 14px; border-bottom: 1px solid #17243a; } .rpright { position: static; } }
 /* the pond keeps its layers to itself, so nothing in it can rise over the header or the search (Angus, 3 Dec 2026) */
 .rpdesk { isolation: isolate; position: relative; z-index: 0; }
+/* Ripples, under the pond: the list's rows keep their height (no squashing in the scroll box), and a divider to drag */
+.rpcols { grid-template-columns: var(--rpl, 38%) 14px minmax(0, 1fr); gap: 10px; }
+.rpleft { border-right: 0; gap: 2px; padding-right: 6px; }
+.rpleft .rprow2 { flex-shrink: 0; padding: 10px 12px; min-height: 0; }
+.rpgrip { position: relative; align-self: stretch; cursor: col-resize; touch-action: none; min-height: 120px; }
+.rpgrip::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: #17243a; }
+/* the same pill as the side panel's and Lattice's grips (.spgrip), in the night colours: the pond is always dark */
+.rpgrip::after { content: ""; position: absolute; left: 5px; top: 50%; width: 4px; height: 48px; margin-top: -24px; border-radius: 999px; background: #6b7280; }
+.rpgrip:hover::after, .rpgrip:focus-visible::after, body.resizing .rpgrip::after { background: #e5e7eb; }
+.rpgrip:focus-visible { outline: none; }
+@media (max-width: 760px) { .rpcols { grid-template-columns: minmax(0, 1fr); } .rpgrip { display: none; } }

@@ -102,6 +102,20 @@ export default function Ripples({ screen }) {    // screen: in a pop-out window 
   const drag = useRef(null);                       // {x, pan, moved}
   const [dragging, setDragging] = useState(false);
   const panel = useRef(null);
+  // ↔ the divider under the pond: drag it to share the width between the list and the story (kept in this browser)
+  const cols = useRef(null);
+  const [split, setSplit] = useState(() => { try { const v = Number(localStorage.getItem("mn_rp_split")); return v >= 20 && v <= 70 ? v : 38; } catch (e) { return 38; } });
+  const keepSplit = (v) => { setSplit(v); try { localStorage.setItem("mn_rp_split", String(Math.round(v))); } catch (e) { /* private window */ } };
+  const grab = (e) => {
+    e.preventDefault();
+    const el = cols.current; if (!el) return;
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) { /* older browser */ }
+    const box0 = el.getBoundingClientRect(); let last = split;
+    document.body.classList.add("resizing");
+    const mv = (ev) => { last = Math.max(20, Math.min(70, ((ev.clientX - box0.left) / box0.width) * 100)); setSplit(last); };
+    const done = () => { window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", done); window.removeEventListener("pointercancel", done); document.body.classList.remove("resizing"); keepSplit(last); };
+    window.addEventListener("pointermove", mv); window.addEventListener("pointerup", done); window.addEventListener("pointercancel", done);
+  };
   useLayoutEffect(() => {
     const el = box.current; if (!el) return;
     const top = el.getBoundingClientRect().top, m = {};
@@ -491,7 +505,7 @@ export default function Ripples({ screen }) {    // screen: in a pop-out window 
         </div>
 
         <aside className="rppanel" ref={panel}>
-          <div className="rpcols">
+          <div className="rpcols" ref={cols} style={{ "--rpl": split + "%" }}>
             <div className="rpleft">{focus ? (<>
               <span className="rpkicker">{T("In the news")}</span>
               <h2>{focus}</h2>
@@ -513,6 +527,10 @@ export default function Ripples({ screen }) {    // screen: in a pop-out window 
                 return <button key={k} type="button" className="rprow2" onClick={() => pickAsset(sym, chipOf[sym] ? { x: chipOf[sym].x + chipOf[sym].w / 2, y: chipOf[sym].y } : null)}><b>{sym}</b><span>{stories(l.length)}</span></button>; })}
             </>)}
             </div>
+            <div className="rpgrip" role="separator" aria-orientation="vertical" tabIndex={0} aria-valuemin={20} aria-valuemax={70} aria-valuenow={Math.round(split)}
+              title={T("Drag to make this panel wider or narrower (double-click to reset)")} aria-label={T("Drag to make this panel wider or narrower (double-click to reset)")}
+              onPointerDown={grab} onDoubleClick={() => keepSplit(38)}
+              onKeyDown={(e) => { if (e.key === "ArrowLeft") keepSplit(Math.max(20, split - 3)); if (e.key === "ArrowRight") keepSplit(Math.min(70, split + 3)); }} />
             <div className="rpright">{shownStory ? (<>
               <span className="rpkicker">{timeOf(shownStory.t)} · {outlets(shownStory.outlets || 1)}{shownStory.sentiment != null ? " · " + moodWord(shownStory.sentiment) : ""}</span>
               <h2>{shownStory.title}</h2>
