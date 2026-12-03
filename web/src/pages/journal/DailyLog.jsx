@@ -5,7 +5,7 @@ import { T, lang } from "../../lib/i18n.js";
 import { supabase, me } from "../../lib/supabase.js";
 import { closes, connections } from "../../lib/api.js";
 import { watchlists, keyFor } from "../../lib/assets.js";
-import { price as fmtPrice, pct, tone } from "../../lib/format.js";
+import { price as fmtPrice, pct, tone, usd } from "../../lib/format.js";
 import { journalDays, saveJournalDay, tradesByDay, readingsOn, heldOn, todayIn, shiftDay, mondayOf, blankDay, PLAN_MAX, tradedOn, tradingDay, checkedIn, lastTradingDay, streak } from "../../lib/journal.js";
 import { Video, Outlook, Passage } from "../snapshot/Snapshot.jsx";
 import { Rich } from "../../components/Navigator.jsx";
@@ -275,7 +275,10 @@ function PlanBox({ stored, day, step, onSaved }) {
 }
 
 // "Bought 158.40 at 09:14": whole sentences, so each language can order the words its own way.
-function footLine(kind, p, time) {
+function footLine(kind, p, time, amount) {
+  // with the money put in, when it's known (Angus, 3 Dec 2026): "Bought $500 at 1.25, 08:10 PM"
+  if (amount != null && p != null && (kind === "bought" || kind === "short")) return kind === "bought"
+    ? T("Bought {amount} at {price}, {time}", { amount, price: p, time }) : T("Sold short {amount} at {price}, {time}", { amount, price: p, time });
   if (p == null) return { bought: T("Bought at {time}", { time }), short: T("Sold short at {time}", { time }), sold: T("Sold at {time}", { time }), back: T("Bought back at {time}", { time }) }[kind];
   return { bought: T("Bought at {price}, {time}", { price: p, time }), short: T("Sold short at {price}, {time}", { price: p, time }),
     sold: T("Sold at {price}, {time}", { price: p, time }), back: T("Bought back at {price}, {time}", { price: p, time }) }[kind];
@@ -323,7 +326,8 @@ function TradeTile({ c, day, zone, where, plan, onPlan, read }) {
   const short = t.direction === "short";
   const tag = t.live ? T("Still open") : c.opened && c.closed ? T("Opened and closed") : c.closed ? T("Closed") : T("Opened");
   const at = c.closed ? t.closed_at : t.opened_at;
-  const px = c.closed ? t.exit_price : t.entry_price;
+  const px = c.closed ? t.exit_price : t.entry_price;            // 0 is shown as 0 (an airdrop costs nothing): the facts
+  const money = t.live ? t.pnl_usd : t.closed_at ? t.net_result_usd : null;            // the gain or loss in dollars
   const kind = c.closed ? (short ? "back" : "sold") : (short ? "short" : "bought");
   const res = t.live ? (t.invested_usd ? (t.pnl_usd / t.invested_usd) * 100 : null) : t.closed_at ? t.result_pct : null;
   const spark = useMemo(() => {
@@ -357,8 +361,9 @@ function TradeTile({ c, day, zone, where, plan, onPlan, read }) {
           <circle cx={spark.dot[0]} cy={spark.dot[1]} r="5" fill="var(--ang-surface)" stroke="var(--ang-text)" strokeWidth="2.5" />
         </svg>
       )}
-      <span className="jtfoot"><span>{footLine(kind, px != null ? fmtPrice(px) : null, clock(at, zone))}</span>
-        <b className={tone(res)}>{res == null ? "" : pct(res, 1)}</b></span>
+      <span className="jtfoot"><span>{footLine(kind, px != null ? fmtPrice(px) : null, clock(at, zone), !c.closed && t.invested_usd != null ? usd(t.invested_usd) : null)}
+        {t.live && t.invested_usd != null ? <><br />{T("Worth {value} now", { value: usd(t.invested_usd + (t.pnl_usd || 0)) })}</> : null}</span>
+        <span className="jtres"><b className={tone(res)}>{res == null ? "" : pct(res, 1)}</b>{money != null && <span className={tone(money)}>{(money > 0 ? "+" : "") + usd(money)}</span>}</span></span>
     </>
   );
   // The whole card opens the trade's own page; the purpose line above it opens the "What's it for?" sheet.

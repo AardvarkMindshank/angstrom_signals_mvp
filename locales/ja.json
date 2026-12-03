@@ -3868,5 +3868,11 @@
   "Your Post-Trading Check-in: {day}": "取引後のチェックイン：{day}",
   "Your course for the day: the points your Post-Trading Check-in ticks against.": "今日の針路：取引後のチェックインで照らし合わせるポイントです。",
   "Type or say a point for your course": "針路のポイントを入力するか話してください",
-  "Morning Outlook and Passage Plan: watch, listen or read": "Morning Outlook と Passage Plan：見る、聴く、読む"
+  "Morning Outlook and Passage Plan: watch, listen or read": "Morning Outlook と Passage Plan：見る、聴く、読む",
+  "Bought {amount} at {price}, {time}": "{amount}を{price}で購入、{time}",
+  "Sold short {amount} at {price}, {time}": "{amount}を{price}で空売り、{time}",
+  "Worth {value} now": "現在の価値 {value}",
+  "{amount} put in": "投入額 {amount}",
+  "worth now": "現在の価値",
+  "put in": "投入額"
 }

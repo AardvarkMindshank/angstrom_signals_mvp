@@ -3868,5 +3868,11 @@
   "Your Post-Trading Check-in: {day}": "İşlem Sonrası Check-in'iniz: {day}",
   "Your course for the day: the points your Post-Trading Check-in ticks against.": "Günün rotası: İşlem Sonrası Check-in'inizin işaretleyeceği noktalar.",
   "Type or say a point for your course": "Rotanız için bir nokta yazın veya söyleyin",
-  "Morning Outlook and Passage Plan: watch, listen or read": "Morning Outlook ve Passage Plan: izleyin, dinleyin veya okuyun"
+  "Morning Outlook and Passage Plan: watch, listen or read": "Morning Outlook ve Passage Plan: izleyin, dinleyin veya okuyun",
+  "Bought {amount} at {price}, {time}": "{amount} alındı, fiyat {price}, {time}",
+  "Sold short {amount} at {price}, {time}": "{amount} açığa satıldı, fiyat {price}, {time}",
+  "Worth {value} now": "Şu anki değeri {value}",
+  "{amount} put in": "{amount} yatırıldı",
+  "worth now": "şu anki değeri",
+  "put in": "yatırılan"
 }

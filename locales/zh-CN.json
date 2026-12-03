@@ -3868,5 +3868,11 @@
   "Your Post-Trading Check-in: {day}": "你的交易后签到：{day}",
   "Your course for the day: the points your Post-Trading Check-in ticks against.": "你今天的航向：交易后签到要对照的要点。",
   "Type or say a point for your course": "输入或说出你航向的一个要点",
-  "Morning Outlook and Passage Plan: watch, listen or read": "Morning Outlook 和 Passage Plan：观看、收听或阅读"
+  "Morning Outlook and Passage Plan: watch, listen or read": "Morning Outlook 和 Passage Plan：观看、收听或阅读",
+  "Bought {amount} at {price}, {time}": "以 {price} 买入 {amount}，{time}",
+  "Sold short {amount} at {price}, {time}": "以 {price} 卖空 {amount}，{time}",
+  "Worth {value} now": "现值 {value}",
+  "{amount} put in": "投入 {amount}",
+  "worth now": "现值",
+  "put in": "投入"
 }

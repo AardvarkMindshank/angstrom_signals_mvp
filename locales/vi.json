@@ -3868,5 +3868,11 @@
   "Your Post-Trading Check-in: {day}": "Check-in sau giao dịch của bạn: {day}",
   "Your course for the day: the points your Post-Trading Check-in ticks against.": "Hướng đi của bạn hôm nay: những điểm mà check-in sau giao dịch sẽ đối chiếu.",
   "Type or say a point for your course": "Nhập hoặc nói một điểm cho hướng đi của bạn",
-  "Morning Outlook and Passage Plan: watch, listen or read": "Morning Outlook và Passage Plan: xem, nghe hoặc đọc"
+  "Morning Outlook and Passage Plan: watch, listen or read": "Morning Outlook và Passage Plan: xem, nghe hoặc đọc",
+  "Bought {amount} at {price}, {time}": "Mua {amount} giá {price}, {time}",
+  "Sold short {amount} at {price}, {time}": "Bán khống {amount} giá {price}, {time}",
+  "Worth {value} now": "Hiện trị giá {value}",
+  "{amount} put in": "Đã bỏ vào {amount}",
+  "worth now": "giá trị hiện tại",
+  "put in": "đã bỏ vào"
 }

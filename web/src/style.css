@@ -2118,3 +2118,6 @@ table.pick.foldt tbody tr:not(.detail):hover td.sticky { --pinbg: var(--ang-hove
 .jlisten > summary { min-height: 58px; gap: 12px; font-size: 16px; font-weight: 700; color: var(--ang-text); }
 .jlistenicon { width: 36px; height: 36px; border-radius: 11px; background: var(--gold); color: #fff; display: grid; place-items: center; flex: none; }
 .jlisten[open] > summary > svg:last-child { transform: rotate(180deg); }
+.jtres { display: flex; flex-direction: column; align-items: flex-end; } .jtres span { font-size: 12.5px; font-weight: 600; }
+.tdhnums em { display: block; font-style: normal; font-size: 14px; font-weight: 600; margin-top: 2px; color: var(--ang-soft); }
+.tdhnums em.good { color: var(--good); } .tdhnums em.bad { color: var(--bad); }

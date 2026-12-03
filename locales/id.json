@@ -3868,5 +3868,11 @@
   "Your Post-Trading Check-in: {day}": "Check-in Setelah Trading Anda: {day}",
   "Your course for the day: the points your Post-Trading Check-in ticks against.": "Arah Anda hari ini: poin-poin yang dicentang oleh check-in setelah trading Anda.",
   "Type or say a point for your course": "Ketik atau ucapkan poin untuk arah Anda",
-  "Morning Outlook and Passage Plan: watch, listen or read": "Morning Outlook dan Passage Plan: tonton, dengarkan, atau baca"
+  "Morning Outlook and Passage Plan: watch, listen or read": "Morning Outlook dan Passage Plan: tonton, dengarkan, atau baca",
+  "Bought {amount} at {price}, {time}": "Membeli {amount} di {price}, {time}",
+  "Sold short {amount} at {price}, {time}": "Short {amount} di {price}, {time}",
+  "Worth {value} now": "Bernilai {value} sekarang",
+  "{amount} put in": "{amount} ditanamkan",
+  "worth now": "nilai sekarang",
+  "put in": "ditanamkan"
 }

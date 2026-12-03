@@ -3868,5 +3868,11 @@
   "Your Post-Trading Check-in: {day}": "Tu check-in después de operar: {day}",
   "Your course for the day: the points your Post-Trading Check-in ticks against.": "Tu rumbo del día: los puntos que marca tu check-in después de operar.",
   "Type or say a point for your course": "Escribe o di un punto para tu rumbo",
-  "Morning Outlook and Passage Plan: watch, listen or read": "Morning Outlook y Passage Plan: mirar, escuchar o leer"
+  "Morning Outlook and Passage Plan: watch, listen or read": "Morning Outlook y Passage Plan: mirar, escuchar o leer",
+  "Bought {amount} at {price}, {time}": "Compraste {amount} a {price}, {time}",
+  "Sold short {amount} at {price}, {time}": "Vendiste en corto {amount} a {price}, {time}",
+  "Worth {value} now": "Vale {value} ahora",
+  "{amount} put in": "{amount} invertidos",
+  "worth now": "vale ahora",
+  "put in": "invertido"
 }

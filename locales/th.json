@@ -3868,5 +3868,11 @@
   "Your Post-Trading Check-in: {day}": "เช็กอินหลังเทรดของคุณ: {day}",
   "Your course for the day: the points your Post-Trading Check-in ticks against.": "เส้นทางของวันนี้: ประเด็นที่เช็กอินหลังเทรดของคุณจะใช้ตรวจสอบ",
   "Type or say a point for your course": "พิมพ์หรือพูดประเด็นสำหรับเส้นทางของคุณ",
-  "Morning Outlook and Passage Plan: watch, listen or read": "Morning Outlook และ Passage Plan: ดู ฟัง หรืออ่าน"
+  "Morning Outlook and Passage Plan: watch, listen or read": "Morning Outlook และ Passage Plan: ดู ฟัง หรืออ่าน",
+  "Bought {amount} at {price}, {time}": "ซื้อ {amount} ที่ {price}, {time}",
+  "Sold short {amount} at {price}, {time}": "ขายชอร์ต {amount} ที่ {price}, {time}",
+  "Worth {value} now": "มูลค่าตอนนี้ {value}",
+  "{amount} put in": "ลงไป {amount}",
+  "worth now": "มูลค่าตอนนี้",
+  "put in": "เงินที่ลงไป"
 }

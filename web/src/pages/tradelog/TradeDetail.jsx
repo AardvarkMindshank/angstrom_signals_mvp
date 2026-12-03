@@ -3,7 +3,7 @@ import Icon from "../../components/Icon.jsx";
 import { T, lang } from "../../lib/i18n.js";
 import { supabase } from "../../lib/supabase.js";
 import { closes, connections, note as loadNote, saveNote, TRADE_COLS } from "../../lib/api.js";
-import { price as fmtPrice, pct } from "../../lib/format.js";
+import { price as fmtPrice, pct, usd } from "../../lib/format.js";
 import { journalDays, readingsAt, dayIn, todayIn, shiftDay } from "../../lib/journal.js";
 import { plans as loadPlans, planKey, heldDays, ranPast } from "../../lib/plans.js";
 import { names as platformNames } from "./Connections.jsx";
@@ -59,6 +59,7 @@ export default function TradeDetail({ account, tref }) {
   const planEnd = out ? shiftDay(a, out) : null;
   const entry = Number(t.entry_price), exit = t.live ? Number(t.current_price) : Number(t.exit_price);
   const res = t.live ? (t.invested_usd ? (t.pnl_usd / t.invested_usd) * 100 : null) : t.result_pct;
+  const money = t.live ? (t.pnl_usd ?? null) : (t.net_result_usd ?? null);       // the same in dollars (3 Dec 2026)
   // The price while held: daily closes from 3 days before to 3 after (or today), the entry and exit as the ends.
   const lo = shiftDay(a, -3), hi = shiftDay(b > (planEnd || b) ? b : planEnd || b, t.closed_at ? 3 : 0);
   const series = (pts || []).filter(([d]) => d >= lo && d <= hi);
@@ -81,7 +82,10 @@ export default function TradeDetail({ account, tref }) {
           <span className="m">{[where, short ? T("short") : T("long"), t.closed_at ? T("{a} to {b}", { a: dShort(a), b: dLong(b) }) : T("Opened {day}, still open", { day: dLong(a) })].filter(Boolean).join(" · ")}</span>
         </div>
         <div className="tdhnums">
-          <div><b className={res == null ? "" : res >= 0 ? "good" : "bad"}>{res == null ? "—" : pct(res, 1)}</b><span>{t.live ? T("so far") : T("result")}</span></div>
+          <div><b className={res == null ? "" : res >= 0 ? "good" : "bad"}>{res == null ? "—" : pct(res, 1)}</b>
+            {money != null && <em className={money >= 0 ? "good" : "bad"}>{(money > 0 ? "+" : "") + usd(money)}</em>}<span>{t.live ? T("so far") : T("result")}</span></div>
+          {t.invested_usd ? <div><b>{usd(t.live ? t.invested_usd + (t.pnl_usd || 0) : t.invested_usd)}</b>
+            <em>{t.live ? T("{amount} put in", { amount: usd(t.invested_usd) }) : "\u00a0"}</em><span>{t.live ? T("worth now") : T("put in")}</span></div> : null}
           {gaveBack != null && <div><b className="jwarn">{pct(gaveBack, 1)}</b><span>{T("given back from the high")}</span></div>}
         </div>
       </div>
@@ -112,7 +116,7 @@ export default function TradeDetail({ account, tref }) {
             const hit = (worst - sl) * way <= 0, gap = ((worst - sl) / sl) * 100 * way;
             return <div className="tdstop"><span className={"tdsicon " + (hit ? "bad" : "good")}><Icon n={hit ? "x" : "check"} size={22} tone={false} /></span>
               <span>{hit ? T("The price reached your stop.") : T("Never hit.")}<br />{T("Closest: {price}, {n}% from it.", { price: fmtPrice(worst), n: Math.abs(gap).toFixed(1) })}</span></div>;
-          })() : <span className="m">{T("No stop set.")}</span>}
+          })() : <span className="m">{T("No stop set.")} {!sl && <button type="button" className="linkish" onClick={() => setSheet(true)}>{T("Add one")}</button>}</span>}
         </div>
         <div className="tdc">
           <span className="tdct"><Icon n="chart-line" size={18} />{T("Market state")}</span>

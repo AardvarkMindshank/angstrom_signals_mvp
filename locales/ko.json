@@ -3868,5 +3868,11 @@
   "Your Post-Trading Check-in: {day}": "거래 후 체크인: {day}",
   "Your course for the day: the points your Post-Trading Check-in ticks against.": "오늘의 항로: 거래 후 체크인에서 확인할 항목입니다.",
   "Type or say a point for your course": "항로에 넣을 항목을 입력하거나 말하세요",
-  "Morning Outlook and Passage Plan: watch, listen or read": "Morning Outlook과 Passage Plan: 보기, 듣기 또는 읽기"
+  "Morning Outlook and Passage Plan: watch, listen or read": "Morning Outlook과 Passage Plan: 보기, 듣기 또는 읽기",
+  "Bought {amount} at {price}, {time}": "{amount} 매수, 가격 {price}, {time}",
+  "Sold short {amount} at {price}, {time}": "{amount} 공매도, 가격 {price}, {time}",
+  "Worth {value} now": "현재 가치 {value}",
+  "{amount} put in": "투입 {amount}",
+  "worth now": "현재 가치",
+  "put in": "투입액"
 }
