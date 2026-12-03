@@ -752,7 +752,8 @@ function RipSearch({ toks, onChange, tagSyms, topics, outlets, assets, shownCoun
       .forEach((a) => { const x = String(a.symbol || "").toUpperCase(); push(x, "asset", shownCount({ kind: "asset", sym: x })); });
     topics.filter((x) => x.toLowerCase().includes(low)).forEach((x) => push(x, "topic", shownCount({ kind: "topic", sym: x })));
     [...outlets.keys()].filter((x) => x.toLowerCase().includes(low)).forEach((x) => push(x, "outlet", shownCount({ kind: "outlet", low: x.toLowerCase() })));
-    sugg.sort((a, b) => (b.n > 0) - (a.n > 0));
+    // an exact match first, then the most stories
+    sugg.sort((a, b) => (b.text.toLowerCase() === low) - (a.text.toLowerCase() === low) || b.n - a.n);
     push(typing.trim(), "words", shownCount({ kind: "words", low }));
   }
   const KIND = { asset: T("Asset"), outlet: T("Outlet"), topic: T("Topic"), words: T("Words") };

@@ -2382,3 +2382,6 @@ html:not(.night) .rpback { background: #fff; color: #a77a12; }
 .rpqnone { position: absolute; left: 4px; top: calc(100% + 2px); margin: 0; font-size: 12px; color: var(--ang-muted); white-space: nowrap; }
 .rpyi.faint { opacity: .25 !important; }
 @media (max-width: 760px) { .rpsearch { order: 3; flex-basis: 100%; max-width: none; } }
+/* the search box keeps one line: chips scroll sideways rather than making the bar taller */
+.rpsbox { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .rpsbox::-webkit-scrollbar { display: none; }
+.rpq, .rpqclear, .rpsbox > svg { flex: none; }
