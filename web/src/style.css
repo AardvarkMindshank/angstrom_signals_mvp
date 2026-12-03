@@ -2253,3 +2253,13 @@ table.pick.foldt tbody tr:not(.detail):hover td.sticky { --pinbg: var(--ang-hove
 .rpgrip:hover::after, .rpgrip:focus-visible::after, body.resizing .rpgrip::after { background: #e5e7eb; }
 .rpgrip:focus-visible { outline: none; }
 @media (max-width: 760px) { .rpcols { grid-template-columns: minmax(0, 1fr); } .rpgrip { display: none; } }
+/* 🌊 bolder ripples (Angus, 3 Dec 2026: "too cool to hide"): five glowing rings and a splash of light where it starts */
+.rpripple i { border: 3px solid rgba(231,188,84,.95); box-shadow: 0 0 18px rgba(231,188,84,.55), inset 0 0 18px rgba(231,188,84,.35); animation: rpring 2.4s cubic-bezier(.2,.6,.4,1) forwards; }
+.rpripple i:nth-child(3) { animation-delay: .18s; border-width: 2.5px; border-color: rgba(231,188,84,.8); }
+.rpripple i:nth-child(4) { animation-delay: .36s; border-width: 2px; border-color: rgba(231,188,84,.6); }
+.rpripple i:nth-child(5) { animation-delay: .54s; border-width: 1.5px; border-color: rgba(231,188,84,.45); }
+.rpripple i:nth-child(6) { animation-delay: .72s; border-width: 1px; border-color: rgba(231,188,84,.3); box-shadow: none; }
+.rpripple b { position: absolute; left: -90px; top: -90px; width: 180px; height: 180px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,226,150,.85) 0%, rgba(231,188,84,.35) 35%, rgba(231,188,84,0) 70%); mix-blend-mode: screen; animation: rpsplash 1.1s ease-out forwards; }
+@keyframes rpsplash { 0% { transform: scale(.2); opacity: 1; } 100% { transform: scale(1.6); opacity: 0; } }
+@keyframes rpring { 0% { transform: scale(0); opacity: 1; } 60% { opacity: .7; } 100% { transform: scale(1); opacity: 0; } }

@@ -485,7 +485,7 @@ export default function Ripples({ screen }) {    // screen: in a pop-out window 
               onClick={(e) => { if (justDragged.current) e.preventDefault(); }}>{o.ab}</a>
           ))}
           {rings.map((g) => (
-            <span key={g.id} className="rpripple" style={{ left: g.x, top: g.y, "--rp": g.size }}><i /><i /><i /></span>
+            <span key={g.id} className="rpripple" style={{ left: g.x, top: g.y, "--rp": g.size }}><b /><i /><i /><i /><i /><i /></span>
           ))}
           {youLinks.length > 0 && <svg className="rpsvg rpyoulinks" width={width} height={H} aria-hidden="true">
             {youLinks.map((l) => <path key={l.k} d={l.d} fill="none" stroke="rgba(231,188,84,.7)" strokeWidth="1.6" />)}</svg>}
