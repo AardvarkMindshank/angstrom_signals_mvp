@@ -109,12 +109,6 @@ export default function Ripples({ screen }) {    // screen: in a pop-out window 
     if (JSON.stringify(m) !== JSON.stringify(youY)) setYouY(m);
   });
   const [youY, setYouY] = useState({});            // where each item of the You column sits, for the gold lines out of it
-  // the details sit under the pond: when a pick changes them, bring their top into view without hiding the pond
-  useEffect(() => {
-    const el = panel.current; if (!el || (sel == null && focus == null)) return;
-    const top = el.getBoundingClientRect().top, room = window.innerHeight - 220;
-    if (top > room) window.scrollBy({ top: top - room, behavior: "smooth" });
-  }, [sel, focus]);
 
   const phone = width < 760;
   const SPAN = (phone ? 3 : 6) * HOUR;
