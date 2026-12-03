@@ -117,7 +117,7 @@ table.t .r { text-align: right; } table.t .b { font-weight: 600; } table.t .m { 
 a { color: inherit; }
 .boot { display: grid; place-items: center; min-height: 100vh; font-family: Montserrat, Inter, sans-serif; font-weight: 700; color: var(--ang-muted); }
 .shell { min-height: 100vh; display: flex; flex-direction: column; }
-.top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 18px; flex-wrap: wrap; padding: 10px 24px;
+.top { position: sticky; top: 0; z-index: 60; display: flex; align-items: center; gap: 18px; flex-wrap: wrap; padding: 10px 24px;
   background: var(--ang-header, var(--ang-surface)); border-bottom: 1px solid var(--ang-border); }
 .brand { display: flex; align-items: center; gap: 9px; text-decoration: none; font-family: Montserrat, Inter, sans-serif; font-weight: 700; font-size: 17px; }
 .brand img { border-radius: 6px; }
@@ -2160,7 +2160,8 @@ table.pick.foldt tbody tr:not(.detail):hover td.sticky { --pinbg: var(--ang-hove
 @keyframes rpflash { 0% { transform: scale(1); } 30% { transform: scale(1.9); filter: brightness(1.8); box-shadow: 0 0 0 10px rgba(231,188,84,.35), 0 0 40px rgba(231,188,84,.7); } 100% { transform: scale(1); } }
 .rplabel { position: absolute; width: 220px; min-height: 40px; box-sizing: border-box; padding: 6px 10px; border-radius: 10px; text-align: left; cursor: pointer; z-index: 20;
   font: 600 11.5px/1.3 Inter, sans-serif; color: #eef2f8; background: rgba(13,24,42,.92); border: 1px solid #22324a; transition: left 1s linear, opacity .4s;
-  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  display: block; }
+.rplabel > span { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }   /* whole lines only, never a cut one */
 .rplabel.on { background: rgba(40,32,12,.96); border-color: #e7bc54; z-index: 32; }
 .rpchip { position: absolute; height: 30px; box-sizing: border-box; padding: 0 10px; border-radius: 99px; border: 1.5px solid; cursor: pointer; color: #fff; white-space: nowrap;
   font: 700 12px Inter, sans-serif; z-index: 15; transition: left .6s, top .6s, opacity .4s; animation: rpin .7s both; min-height: 0; }
@@ -2230,3 +2231,14 @@ table.pick.foldt tbody tr:not(.detail):hover td.sticky { --pinbg: var(--ang-hove
 .rptt { display: block; font-size: 13.5px; line-height: 1.35; color: #e8edf5; }
 .rpmeta { display: block; margin-top: 3px; font-size: 12px !important; color: #8a97ab; }
 .rpmeta b { color: #c3ccd9; font-weight: 600; }
+/* Ripples: under the pond, the articles on the left and the one picked, in full, on the right */
+.rpcols { display: grid; grid-template-columns: minmax(280px, 2fr) minmax(0, 3fr); gap: 28px; align-items: start; }
+.rpleft { display: flex; flex-direction: column; gap: 6px; max-height: 520px; overflow: auto; padding-right: 14px; border-right: 1px solid #17243a; overscroll-behavior: contain; }
+.rpright { display: flex; flex-direction: column; gap: 10px; min-width: 0; position: sticky; top: 12px; }
+.rpleft .rprow2 { padding: 8px 10px; border-radius: 10px; }
+.rpleft .rprow2:hover { background: rgba(255,255,255,.04); }
+.rprow2.on { background: rgba(231,188,84,.12); box-shadow: inset 3px 0 0 #e7bc54; }
+.rphint { padding: 12px 0; }
+@media (max-width: 760px) { .rpcols { grid-template-columns: minmax(0, 1fr); gap: 18px; } .rpleft { max-height: 340px; padding-right: 0; border-right: 0; padding-bottom: 14px; border-bottom: 1px solid #17243a; } .rpright { position: static; } }
+/* the pond keeps its layers to itself, so nothing in it can rise over the header or the search (Angus, 3 Dec 2026) */
+.rpdesk { isolation: isolate; position: relative; z-index: 0; }

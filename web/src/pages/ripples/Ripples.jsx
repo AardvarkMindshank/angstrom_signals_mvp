@@ -247,7 +247,7 @@ export default function Ripples({ screen }) {    // screen: in a pop-out window 
   // a picked story's outlets, fanned out around it away from its label, each opening that outlet's article
   const sats = [];
   if (sStory && !focus) {
-    const s0 = sStory, { x, y, r } = pos(s0), up = s0.id % 2 === 0, src = (s0.sources || []).slice(0, 10), n = src.length;
+    const s0 = sStory, { x, y, r } = pos(s0), up = s0.id % 2 === 0 && y - r > 90, src = (s0.sources || []).slice(0, 10), n = src.length;
     src.forEach((o, i) => {
       const a = (up ? 20 : -160) + (i + 0.5) * (140 / n), rad = a * Math.PI / 180, d = r + (n > 6 ? 34 + (i % 2) * 22 : 44);
       const name = String(o.source || "?");
@@ -318,8 +318,9 @@ export default function Ripples({ screen }) {    // screen: in a pop-out window 
   });
   const chipOf = Object.fromEntries(chips.map((c) => [c.sym, c]));
   const tethers = [];
-  chips.forEach((c) => c.b.list.forEach((s) => {
+  chips.forEach((c) => [...c.b.list].sort((x, y) => y.t - x.t).forEach((s, i) => {
     const p = pos(s), bright = focus === c.sym || (sStory && sStory.id === s.id);
+    if (!bright && i >= 8) return;       // the faint web: an asset's eight latest stories, so BTC isn't a hundred lines
     // every asset's lines show faintly all the time; the picked asset's or story's light up
     const cx = c.x + c.w / 2, cy = c.y - 14;
     tethers.push({ k: c.sym + s.id, d: `M ${cx} ${cy} C ${cx} ${cy - 50}, ${p.x} ${p.y + 60}, ${p.x} ${p.y + p.r}`, bright });
@@ -449,12 +450,14 @@ export default function Ripples({ screen }) {    // screen: in a pop-out window 
             );
           })}
           {shown.filter((s) => labelled.has(s.id)).map((s) => {
-            const p = pos(s), up = s.id % 2 === 0, top = up ? p.y - p.r - 52 : p.y + p.r + 12, on = s.id === sel;
+            // above the bubble the label hangs from its bottom edge, so a longer title grows upwards, away from the bubble
+            const p = pos(s), up = s.id % 2 === 0 && p.y - p.r > 90, on = s.id === sel, left = Math.max(LEFT, Math.min(width - 230, p.x - 110));
+            const at = up ? { bottom: H - (p.y - p.r - 12) } : { top: p.y + p.r + 12 };
             return (
               <React.Fragment key={"l" + s.id}>
-                <div className={"rpstem" + (on ? " on" : "")} style={{ left: p.x, top: up ? top + 40 : p.y + p.r, height: up ? Math.max(0, p.y - p.r - top - 40) : 12, opacity: lit(s) ? 1 : 0.3 }} />
+                <div className={"rpstem" + (on ? " on" : "")} style={{ left: p.x, top: up ? p.y - p.r - 12 : p.y + p.r, height: 12, opacity: lit(s) ? 1 : 0.3 }} />
                 <button type="button" className={"rplabel" + (on ? " on" : "")} onClick={() => pickStory(s)}
-                  style={{ left: Math.max(LEFT, Math.min(width - 230, p.x - 110)), top, opacity: lit(s) ? 1 : 0.3 }}>{s.title}</button>
+                  style={{ left, ...at, opacity: lit(s) ? 1 : 0.3 }}><span>{s.title}</span></button>
               </React.Fragment>
             );
           })}
