@@ -918,8 +918,10 @@ function Broadcast({ when }) {
   const send = async () => {
     if (!sure) { setSure(true); return; }
     setBusy(true); setNote(null);
-    const res = await code("admin_broadcast", { p_audience: aud, p_message: msg, p_user: aud === "member" ? member.id : null });
+    const { data, error } = await supabase.rpc("admin_broadcast", { p_audience: aud, p_message: msg, p_user: aud === "member" ? member.id : null });
+    const res = error ? "failed" : String(data || "").replace(/"/g, "").trim() || "failed";
     setBusy(false); setSure(false);
+    if (error) { setNote(["bad", `The database said: ${[error.code, error.message, error.details, error.hint].filter(Boolean).join(" · ")}`]); return; }
     if (res.startsWith("sent:")) {
       setNote(["ok", `Sent to ${people(Number(res.slice(5)))}. It's in their Alerts now, and on their phones within 5 minutes if they turned notifications on.`]);
       setText(""); loadPast();
