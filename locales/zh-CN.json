@@ -3961,5 +3961,10 @@
   "Filter by asset, outlet, topic or word; separate with commas": "按资产、媒体、话题或词语筛选；用逗号分隔",
   "Find “{w}” in headlines": "在标题中查找“{w}”",
   "Nothing in view matches “{w}”.": "视图中没有与“{w}”匹配的内容。",
-  "Same kind: either one. Different kinds: both. Esc clears.": "同类：任一即可。不同类：同时满足。按 Esc 清除。"
+  "Same kind: either one. Different kinds: both. Esc clears.": "同类：任一即可。不同类：同时满足。按 Esc 清除。",
+  "{tested} conditions and pairs were tested on the search years and none passed. To count, one has to be followed by {moves} at least {lift}× as often as usual (usually {usual} of closes), on enough days and assets, and stay convincing after allowing for luck across everything tried. In plain words: before {moves}, the readings didn't stand out from ordinary days. That is a finding too: nothing here is a reliable early sign.": "在搜索年份中测试了 {tested} 个条件和组合，没有一个通过。要算数，之后出现{moves}的频率必须至少是平常的 {lift} 倍（平常为收盘的 {usual}），有足够的天数和资产，并且在考虑所有尝试中的偶然性后仍然令人信服。简单说：{moves}之前的读数与普通日子没有区别。这本身也是一个发现：这里没有可靠的早期信号。",
+  "Followed by {move} {rate} of the time, against {usual} usually (<b>{lift:.1f}×</b>), on {days} days and {coins} assets, but not convincing once luck is allowed for.": "之后出现{move}的比例为 {rate}，平常为 {usual}（<b>{lift:.1f}×</b>），涉及 {days} 天和 {coins} 个资产，但考虑偶然性后并不令人信服。",
+  "The closest misses (they didn't pass)": "最接近的（未通过）",
+  "Some market-wide readings (like credit or the wind) looked stronger, but they fall on the same days for every asset, so they can't count as separate evidence.": "一些全市场读数（如信贷或风向）看起来更强，但它们对每个资产都落在同样的日子，因此不能算作独立的证据。",
+  "Nothing passed the search for {moves} in this run, so there is nothing to mark on the chart. The “{tab}” tab explains why and shows the closest misses.": "本次运行中没有任何内容通过{moves}的搜索，所以图表上没有可标记的内容。“{tab}”标签页说明了原因，并列出最接近的项目。"
 }

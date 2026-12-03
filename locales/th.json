@@ -3961,5 +3961,10 @@
   "Filter by asset, outlet, topic or word; separate with commas": "กรองตามสินทรัพย์ สำนักข่าว หัวข้อ หรือคำ คั่นด้วยจุลภาค",
   "Find “{w}” in headlines": "หา “{w}” ในพาดหัว",
   "Nothing in view matches “{w}”.": "ไม่มีอะไรในมุมมองที่ตรงกับ “{w}”",
-  "Same kind: either one. Different kinds: both. Esc clears.": "ชนิดเดียวกัน: อย่างใดอย่างหนึ่ง ต่างชนิด: ทั้งสอง กด Esc เพื่อล้าง"
+  "Same kind: either one. Different kinds: both. Esc clears.": "ชนิดเดียวกัน: อย่างใดอย่างหนึ่ง ต่างชนิด: ทั้งสอง กด Esc เพื่อล้าง",
+  "{tested} conditions and pairs were tested on the search years and none passed. To count, one has to be followed by {moves} at least {lift}× as often as usual (usually {usual} of closes), on enough days and assets, and stay convincing after allowing for luck across everything tried. In plain words: before {moves}, the readings didn't stand out from ordinary days. That is a finding too: nothing here is a reliable early sign.": "ทดสอบเงื่อนไขและคู่ {tested} รายการในช่วงปีค้นหา และไม่มีรายการใดผ่าน การจะนับได้ ต้องตามมาด้วย{moves}บ่อยกว่าปกติอย่างน้อย {lift} เท่า (ปกติ {usual} ของราคาปิด) ในจำนวนวันและสินทรัพย์ที่มากพอ และยังน่าเชื่อถือหลังคำนึงถึงความบังเอิญจากทุกสิ่งที่ลอง พูดง่าย ๆ คือ ก่อน{moves} ค่าที่อ่านได้ไม่ต่างจากวันปกติ นี่ก็เป็นข้อค้นพบเช่นกัน: ไม่มีอะไรตรงนี้ที่เป็นสัญญาณล่วงหน้าที่เชื่อถือได้",
+  "Followed by {move} {rate} of the time, against {usual} usually (<b>{lift:.1f}×</b>), on {days} days and {coins} assets, but not convincing once luck is allowed for.": "ตามด้วย{move} {rate} ของครั้ง เทียบกับปกติ {usual} (<b>{lift:.1f}×</b>) ใน {days} วันและ {coins} สินทรัพย์ แต่ไม่น่าเชื่อถือเมื่อคำนึงถึงความบังเอิญ",
+  "The closest misses (they didn't pass)": "ที่เกือบผ่านที่สุด (ไม่ผ่าน)",
+  "Some market-wide readings (like credit or the wind) looked stronger, but they fall on the same days for every asset, so they can't count as separate evidence.": "ค่าที่อ่านได้ทั้งตลาดบางอย่าง (เช่น สินเชื่อหรือลม) ดูแรงกว่า แต่ตรงกับวันเดียวกันสำหรับทุกสินทรัพย์ จึงนับเป็นหลักฐานแยกกันไม่ได้",
+  "Nothing passed the search for {moves} in this run, so there is nothing to mark on the chart. The “{tab}” tab explains why and shows the closest misses.": "รอบนี้ไม่มีอะไรผ่านการค้นหาสำหรับ{moves} จึงไม่มีอะไรให้ทำเครื่องหมายบนกราฟ แท็บ “{tab}” อธิบายเหตุผลและแสดงรายการที่เกือบผ่านที่สุด"
 }

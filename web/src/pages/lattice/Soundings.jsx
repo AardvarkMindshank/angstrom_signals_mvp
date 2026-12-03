@@ -59,6 +59,19 @@ function Results({ part, target }) {
     <>
       <p className="sub">{part.caption}</p>
       {part.empty && <p>{part.empty}</p>}
+      {part.why_none && <p className="sub">{part.why_none}</p>}
+      {part.near && part.near.length > 0 && (
+        <section className="sndgroup sndnear">
+          <div className="rowtitle">{part.near_title}</div>
+          {part.near.map((c, i) => (
+            <div key={i} className="sndcard">
+              <div className="sndcond">{c.condition.join(" + ")}</div>
+              <div className="m">{bold(c.line)}</div>
+            </div>
+          ))}
+          {part.near_note && <p className="m">{part.near_note}</p>}
+        </section>
+      )}
       {msg && <p className="note bad">{msg}</p>}
       {part.groups.map((g) => (
         <section key={g.key} className="sndgroup">

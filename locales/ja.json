@@ -3961,5 +3961,10 @@
   "Filter by asset, outlet, topic or word; separate with commas": "銘柄・媒体・話題・語句で絞り込み（カンマ区切り）",
   "Find “{w}” in headlines": "見出しから「{w}」を探す",
   "Nothing in view matches “{w}”.": "表示中に「{w}」に合うものはありません。",
-  "Same kind: either one. Different kinds: both. Esc clears.": "同じ種類はどれか一つ、違う種類は両方。Escでクリア。"
+  "Same kind: either one. Different kinds: both. Esc clears.": "同じ種類はどれか一つ、違う種類は両方。Escでクリア。",
+  "{tested} conditions and pairs were tested on the search years and none passed. To count, one has to be followed by {moves} at least {lift}× as often as usual (usually {usual} of closes), on enough days and assets, and stay convincing after allowing for luck across everything tried. In plain words: before {moves}, the readings didn't stand out from ordinary days. That is a finding too: nothing here is a reliable early sign.": "検索期間で{tested}件の条件と組み合わせを試し、合格はゼロでした。合格には、{moves}が普段の{lift}倍以上の頻度で続き（普段は終値の{usual}）、十分な日数と銘柄があり、試したすべてを踏まえた偶然を考慮しても説得力が残る必要があります。つまり、{moves}の前の読み取り値は普段の日と見分けがつきませんでした。これも一つの結果です：ここに信頼できる前兆はありません。",
+  "Followed by {move} {rate} of the time, against {usual} usually (<b>{lift:.1f}×</b>), on {days} days and {coins} assets, but not convincing once luck is allowed for.": "{rate}の確率で{move}が続き、普段は{usual}（<b>{lift:.1f}倍</b>）、{days}日・{coins}銘柄。ただし偶然を考慮すると説得力がありません。",
+  "The closest misses (they didn't pass)": "最も惜しかったもの（不合格）",
+  "Some market-wide readings (like credit or the wind) looked stronger, but they fall on the same days for every asset, so they can't count as separate evidence.": "市場全体の読み取り値（信用や風など）はより強く見えましたが、どの銘柄でも同じ日に当たるため、別々の証拠としては数えられません。",
+  "Nothing passed the search for {moves} in this run, so there is nothing to mark on the chart. The “{tab}” tab explains why and shows the closest misses.": "今回の実行では{moves}について検索に合格したものがないため、チャートに示すものはありません。「{tab}」タブで理由と最も惜しかったものを確認できます。"
 }

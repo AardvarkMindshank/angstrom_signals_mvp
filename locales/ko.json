@@ -3961,5 +3961,10 @@
   "Filter by asset, outlet, topic or word; separate with commas": "자산, 매체, 주제 또는 단어로 거르기(쉼표로 구분)",
   "Find “{w}” in headlines": "제목에서 “{w}” 찾기",
   "Nothing in view matches “{w}”.": "보이는 범위에 “{w}”와 맞는 것이 없습니다.",
-  "Same kind: either one. Different kinds: both. Esc clears.": "같은 종류: 하나라도. 다른 종류: 모두. Esc로 지우기."
+  "Same kind: either one. Different kinds: both. Esc clears.": "같은 종류: 하나라도. 다른 종류: 모두. Esc로 지우기.",
+  "{tested} conditions and pairs were tested on the search years and none passed. To count, one has to be followed by {moves} at least {lift}× as often as usual (usually {usual} of closes), on enough days and assets, and stay convincing after allowing for luck across everything tried. In plain words: before {moves}, the readings didn't stand out from ordinary days. That is a finding too: nothing here is a reliable early sign.": "검색 기간에 조건과 조합 {tested}개를 시험했고 통과한 것은 없습니다. 인정되려면 평소보다 {lift}배 이상 자주 {moves}이 뒤따라야 하고(평소 종가의 {usual}), 충분한 날과 자산에서, 시도한 모든 것에 대한 우연을 감안해도 설득력이 있어야 합니다. 쉽게 말해 {moves} 전의 판독값은 평범한 날과 다르지 않았습니다. 이것도 하나의 발견입니다: 여기에는 믿을 만한 조기 신호가 없습니다.",
+  "Followed by {move} {rate} of the time, against {usual} usually (<b>{lift:.1f}×</b>), on {days} days and {coins} assets, but not convincing once luck is allowed for.": "{rate}의 경우 {move}이 뒤따랐고 평소는 {usual}(<b>{lift:.1f}배</b>), {days}일·자산 {coins}개. 하지만 우연을 감안하면 설득력이 없습니다.",
+  "The closest misses (they didn't pass)": "가장 아깝게 떨어진 것들(통과 못 함)",
+  "Some market-wide readings (like credit or the wind) looked stronger, but they fall on the same days for every asset, so they can't count as separate evidence.": "시장 전체 판독값(신용이나 바람 등)은 더 강해 보였지만 모든 자산에 같은 날 해당되므로 별도의 증거로 셀 수 없습니다.",
+  "Nothing passed the search for {moves} in this run, so there is nothing to mark on the chart. The “{tab}” tab explains why and shows the closest misses.": "이번 실행에서는 {moves}에 대해 검색을 통과한 것이 없어 차트에 표시할 것이 없습니다. “{tab}” 탭에서 이유와 가장 아깝게 떨어진 것들을 볼 수 있습니다."
 }

@@ -4,6 +4,8 @@ data for the classic chart script (soundings_chart.js), which the new app hosts 
 protected test period is never shown."""
 from __future__ import annotations
 
+import re
+
 import i18n
 
 
@@ -39,6 +41,33 @@ def _card(r: dict, target: str) -> dict:
             "later": later, "tides": tides, "tides_label": t("By the Tide, all years"), "tides_hint": t(sv.TIDE_HINT),
             "theme": (t("+ {n} similar pairs found in the search (hover to see them)", n=r["theme_size"]) if r.get("theme_size") else ""),
             "theme_list": r.get("theme") or [], "lift": (c.get("lift") or 0), "search_lift": r.get("lift") or 0}
+
+
+def _why_none(part: dict, s: dict, target: str) -> dict:
+    """When nothing passed (equity rises, 4 Dec 2026): why, in plain words, and the closest misses marked as such, so
+    an empty tab reads as a finding rather than a fault. The rules are never loosened after seeing a result."""
+    import soundings_view as sv
+
+    t = i18n.t
+    moves = t("rises") if target == "rise" else t("falls")
+    why = t("{tested} conditions and pairs were tested on the search years and none passed. To count, one has to be "
+            "followed by {moves} at least {lift}× as often as usual (usually {usual} of closes), on enough days and "
+            "assets, and stay convincing after allowing for luck across everything tried. In plain words: before "
+            "{moves}, the readings didn't stand out from ordinary days. That is a finding too: nothing here is a "
+            "reliable early sign.", tested=part.get("tested", 0), moves=moves, lift=s.get("min_lift", 1.25),
+            usual=sv._pct(part.get("base_rate_search")))
+    top = part.get("top_search") or []
+    near = sorted((r for r in top if r.get("p") is not None and not r.get("search_pass")), key=lambda r: -(r.get("lift") or 0))[:5]
+    lines = [{"condition": r.get("condition") or [],
+              "line": t("Followed by {move} {rate} of the time, against {usual} usually (<b>{lift:.1f}×</b>), on {days} days "
+                        "and {coins} assets, but not convincing once luck is allowed for.", move=t("a rise") if target == "rise" else t("a fall"),
+                        rate=sv._pct(r.get("rate")), usual=sv._pct(r.get("usual")), lift=r.get("lift") or 0,
+                        days=r.get("days", 0), coins=r.get("coins", 0))} for r in near]
+    best = max((r.get("lift") or 0 for r in near), default=0)
+    wide = any(r.get("p") is None and (r.get("lift") or 0) > best for r in top)
+    return {"why_none": why, "near_title": t("The closest misses (they didn't pass)") if lines else "", "near": lines,
+            "near_note": t("Some market-wide readings (like credit or the wind) looked stronger, but they fall on the same "
+                           "days for every asset, so they can't count as separate evidence.") if wide else ""}
 
 
 def report(market: str, lang: str) -> dict:
@@ -90,6 +119,7 @@ def report(market: str, lang: str) -> dict:
                              kept=part.get("search_survivors", 0), themes=part.get("themes", 0)),
                 "empty": "" if results else t("Nothing passed the search: no condition came before {moves} clearly more often than usual.",
                                               moves=t("rises") if target == "rise" else t("falls")),
+                **({} if results else _why_none(part, s, target)),
                 "groups": groups}
         grid = sv.load_grid(sv.FILES[market][1])
         coins = []
@@ -125,7 +155,10 @@ def chart(market: str, coin: str, period: str, target: str, faded: bool, dark: b
             start = (pd.Timestamp(end) - pd.Timedelta(days=365)).strftime("%Y-%m-%d")
         rows = sv.chart_rows(rep, target, faded)
         if not rows:
-            return {"ready": True, "years": years, "payload": None, "message": t("No results to show for this move.")}
+            return {"ready": True, "years": years, "payload": None, "message": t(
+                "Nothing passed the search for {moves} in this run, so there is nothing to mark on the chart. The "
+                "“{tab}” tab explains why and shows the closest misses.", moves=t("rises") if target == "rise" else t("falls"),
+                tab=re.sub(r"^\W+", "", t("📈 Before rises") if target == "rise" else t("📉 Before falls")))}
         payload, summary, base = sv.chart_payload(c, rows, target, start, end, dark, key=f"{coin}|{target}|{start}|{end}|{faded}")
         payload["lib"] = ""                                  # the new app provides the library itself
         lines = []
