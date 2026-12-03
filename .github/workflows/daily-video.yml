@@ -64,7 +64,7 @@ jobs:
           echo 'Acquire::http::Timeout "30"; Acquire::https::Timeout "30"; Acquire::Retries "3";' | sudo tee /etc/apt/apt.conf.d/99timeouts > /dev/null
           python -m pip install --upgrade pip
           pip install -r requirements.txt
-          pip install kokoro-onnx opencv-python-headless   # OpenCV: the cover's eyes-open check
+          pip install kokoro-onnx 'opencv-python-headless<5'   # OpenCV: the cover's eyes-open check
           need=""
           command -v ffmpeg >/dev/null || need="$need ffmpeg"
           fc-list | grep -qi "Inter" || need="$need fonts-inter"

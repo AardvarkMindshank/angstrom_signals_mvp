@@ -354,6 +354,8 @@ def dress(segs: list[dict], library: Path, level: str | None, work: Path) -> lis
         if out:
             s["src"] = str(out)
             thunder += [round(s["start"] + ft + THUNDER_AFTER, 2) for ft in flashes]
+    if len(thunder) == 1:          # one strike: its clap still rolls on as a quieter echo (Angus, 2 Dec 2026)
+        thunder.append(round(thunder[0] + FLASH_GAP, 2))
     return thunder[:2]
 
 

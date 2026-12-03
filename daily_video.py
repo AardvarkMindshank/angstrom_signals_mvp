@@ -916,7 +916,9 @@ def eyes_open(path: Path) -> bool | None:
     (no OpenCV, or no face found)."""
     try:
         import cv2
-    except ImportError:
+
+        cv2.CascadeClassifier       # OpenCV 5 moved the face detectors out (3 Dec 2026): 4.x is installed
+    except (ImportError, AttributeError):
         return None
     g = cv2.cvtColor(cv2.imread(str(path)), cv2.COLOR_BGR2GRAY)
     face = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalface_default.xml")
@@ -947,7 +949,11 @@ def typical_frame(clip: Path, out: Path, folder: Path, start: float = 0.4, step:
     if not frames:
         raise RuntimeError("no frames")
     # Only frames with the eyes open (3 Dec 2026: the Deckhand's welcome starts with his eyes shut for a second)
-    seen = [(f, eyes_open(f)) for f in frames]
+    try:
+        seen = [(f, eyes_open(f)) for f in frames]
+    except Exception as exc:        # the check is a nicety: never lose the cover over it
+        print(f"Cover: eyes not checked ({type(exc).__name__})")
+        seen = []
     if any(ok for _, ok in seen):
         frames = [f for f, ok in seen if ok]
     small = np.stack([np.asarray(Image.open(f).convert("L").resize((96, 96)), dtype=np.float32) for f in frames])
