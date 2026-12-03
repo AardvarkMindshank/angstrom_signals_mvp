@@ -2286,3 +2286,12 @@ table.pick.foldt tbody tr:not(.detail):hover td.sticky { --pinbg: var(--ang-hove
 .rs-subtle .rpripple i { border-width: 1.5px; box-shadow: none; }
 .rs-bold .rpripple i { border-width: 4px; box-shadow: 0 0 26px rgba(231,188,84,.7), inset 0 0 22px rgba(231,188,84,.45); }
 .rs-bold .rpripple b { left: -130px; top: -130px; width: 260px; height: 260px; }
+/* the list is as tall as the article beside it (never shorter than 520 px) and scrolls inside that height */
+.rpcols { align-items: stretch; }
+.rpleft { position: relative; min-height: 520px; max-height: none; overflow: visible; padding: 0; gap: 0; }
+.rpscroll { position: absolute; inset: 0; overflow: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 2px; padding-right: 6px;
+  scrollbar-width: thin; scrollbar-color: #22324a transparent; }
+.rpscroll .rprow2 { flex-shrink: 0; padding: 10px 12px; min-height: 0; border-radius: 10px; }
+.rpscroll .rprow2:hover { background: rgba(255,255,255,.04); }
+.rpright { position: static; align-self: start; }
+@media (max-width: 760px) { .rpleft { min-height: 0; height: 360px; } }

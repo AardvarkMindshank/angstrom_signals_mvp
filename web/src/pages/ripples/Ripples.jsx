@@ -567,7 +567,7 @@ export default function Ripples({ screen }) {    // screen: in a pop-out window 
           </div>
           <div className="rpcols" ref={cols} style={{ "--rpl": split + "%" }}>
             {/* the left is always articles: the picked asset's, or every story in view */}
-            <div className="rpleft" ref={leftList}>{focus ? (<>
+            <div className="rpleft"><div className="rpscroll" ref={leftList}>{focus ? (<>
               <span className="rpkicker">{T("In the news")}</span>
               <h2>{focus}</h2>
               <p className="rpsoft">{stories(focusStories.length)}{(() => { const m = focusStories.map((s) => s.sentiment).filter((v) => v != null); return m.length ? " · " + moodWord(m.reduce((a, c) => a + c, 0) / m.length) : ""; })()}</p>
@@ -578,7 +578,7 @@ export default function Ripples({ screen }) {    // screen: in a pop-out window 
               <span className="rpkicker">{T("The stories in view")} · {stories(shown.length)}</span>
               {[...shown].sort((x, y) => y.t - x.t).slice(0, 80).map((x) => <StoryRow key={x.id} s={x} on={x.id === sel} onPick={() => pickStory(x, true)} />)}
             </>)}
-            </div>
+            </div></div>
             <div className="rpgrip" role="separator" aria-orientation="vertical" tabIndex={0} aria-valuemin={20} aria-valuemax={70} aria-valuenow={Math.round(split)}
               title={T("Drag to make this panel wider or narrower (double-click to reset)")} aria-label={T("Drag to make this panel wider or narrower (double-click to reset)")}
               onPointerDown={grab} onDoubleClick={() => keepSplit(38)}
