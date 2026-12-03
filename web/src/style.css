@@ -2323,3 +2323,38 @@ table.pick.foldt tbody tr:not(.detail):hover td.sticky { --pinbg: var(--ang-hove
 .rptr { display: grid; place-items: center; color: #8a97ab; } .rptr.good { color: #4fd1ab; } .rptr.bad { color: #ff8f86; }
 .rpguess { font-size: 12px; color: #8a97ab; font-style: italic; }
 @media (max-width: 760px) { .rptone { grid-template-columns: 56px 64px minmax(0, 1fr) 28px 20px; gap: 6px; } .rptonescale { margin-right: 48px; } }
+/* ☀️ Ripples in day mode: the pond turns light with the rest of the app (Angus, 4 Dec 2026) */
+html:not(.night) .rpdesk { background: radial-gradient(1100px 520px at 75% 30%, #ffffff 0%, #eef2f7 72%); color: #172033; border-color: #d5dde8; }
+@media (min-width: 761px) { html:not(.night) .rpstage::before { background: linear-gradient(to right, #eef2f7 0, #eef2f7 168px, rgba(238,242,247,.75) 230px, rgba(238,242,247,0) 330px); } }
+@media (max-width: 760px) { html:not(.night) .rpstage::before { background: linear-gradient(to right, #eef2f7 0, rgba(238,242,247,0) 120px); } }
+html:not(.night) .rprail { background: linear-gradient(to right, rgba(60,80,110,0), rgba(60,80,110,.3)); }
+html:not(.night) .rprow { background: rgba(20,40,80,.035); border-color: #dbe3ee; }
+html:not(.night) .rpraillbl { color: #5b6b82; background: linear-gradient(to right, rgba(241,244,249,.97) 0, rgba(241,244,249,.92) 70%, rgba(241,244,249,0) 100%); }
+html:not(.night) .rptick { background: rgba(30,50,80,.08); } html:not(.night) .rptick span { color: #7b8799; }
+html:not(.night) .rpheat { mix-blend-mode: multiply; opacity: .75; }
+html:not(.night) .rplabel { background: rgba(255,255,255,.96); color: #172033; border-color: #d5dde8; box-shadow: 0 2px 8px rgba(20,40,80,.08); }
+html:not(.night) .rplabel.on { background: #fff6dd; border-color: #c69420; }
+html:not(.night) .rpstem { background: rgba(60,80,110,.35); } html:not(.night) .rpstem.on { background: #c69420; }
+html:not(.night) .rpchip { color: #172033; }
+html:not(.night) .rpyou { background: linear-gradient(to right, #eef2f7 75%, rgba(238,242,247,0)); scrollbar-color: #c3ccd9 transparent; }
+html:not(.night) .rpyouh, html:not(.night) .rpnowlbl, html:not(.night) .rpkicker.gold, html:not(.night) .rpfyhead, html:not(.night) .rpread { color: #a77a12; }
+html:not(.night) .rpyi { background: #fff; border-color: #d5dde8; color: #172033; }
+html:not(.night) .rpyi.news { background: #f7f9fc; } html:not(.night) .rpyi.on, html:not(.night) .rpfyb.on, html:not(.night) .rpin.on { background: #fff6dd; border-color: #c69420; }
+html:not(.night) .rpyis, html:not(.night) .rpmeta, html:not(.night) .rpsrct span, html:not(.night) .rpn, html:not(.night) .rptone em, html:not(.night) .rpfyb span, html:not(.night) .rpempty { color: #6b778a; }
+html:not(.night) .rpsat { border-color: #f4f7fb; }
+html:not(.night) .rpripple b { mix-blend-mode: normal; opacity: .6; }
+html:not(.night) .rppanel, html:not(.night) .rpfy, html:not(.night) .rplegend { border-color: #dbe3ee; }
+html:not(.night) .rppanel h2 { color: #101828; }
+html:not(.night) .rpkicker, html:not(.night) .rptonegrp, html:not(.night) .rptonescale { color: #6b778a; }
+html:not(.night) .rpsoft, html:not(.night) .rplegend { color: #4a5568; }
+html:not(.night) .rprow2, html:not(.night) .rptt, html:not(.night) .rpsrc, html:not(.night) .rptone, html:not(.night) .rpin, html:not(.night) .rpfyb { color: #172033; }
+html:not(.night) .rpmeta b, html:not(.night) .rpfyb em { color: #344054; }
+html:not(.night) .rprow2.on, html:not(.night) .rptone.on { background: rgba(198,148,32,.12); box-shadow: inset 3px 0 0 #c69420; }
+html:not(.night) .rpscroll .rprow2:hover, html:not(.night) .rptone:hover { background: rgba(20,40,80,.04); }
+html:not(.night) .rptags button, html:not(.night) .rpfyb, html:not(.night) .rpin { background: #fff; border-color: #d5dde8; color: #172033; }
+html:not(.night) .rpab { color: #fff; }
+html:not(.night) .rpfysp::before, html:not(.night) .rpgrip::before { background: #dbe3ee; }
+html:not(.night) .rpgrip::after { background: #9ca3af; } html:not(.night) .rpgrip:hover::after, html:not(.night) body.resizing .rpgrip::after { background: #111827; }
+html:not(.night) .rpbar { background: rgba(20,40,80,.06); } html:not(.night) .rpbar::before { background: #c3ccd9; }
+html:not(.night) .rpscroll { scrollbar-color: #c3ccd9 transparent; }
+html:not(.night) .rpback { background: #fff; color: #a77a12; }

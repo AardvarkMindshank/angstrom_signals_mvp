@@ -111,6 +111,13 @@ export default function Ripples({ screen }) {    // screen: in a pop-out window 
   const drag = useRef(null);                       // {x, pan, moved}
   const [dragging, setDragging] = useState(false);
   const panel = useRef(null);
+  // ☀️ the pond follows the app's day or night look
+  const [light, setLight] = useState(() => !document.documentElement.classList.contains("night"));
+  useEffect(() => {
+    const m = new MutationObserver(() => setLight(!document.documentElement.classList.contains("night")));
+    m.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    return () => m.disconnect();
+  }, []);
   // ⚙️ the member's Ripples settings (Settings → Ripples): the You column's order, ripple strength, haze size
   const [opt, setOpt] = useState({});
   useEffect(() => { preferences().then((p) => setOpt(p.settings || {})).catch(() => {}); }, []);
@@ -424,14 +431,16 @@ export default function Ripples({ screen }) {    // screen: in a pop-out window 
   });
   // gold lines from the You column: a picked asset to its stories and its chip; a picked story to your assets it names
   const youLinks = [];
+  // a line to a story near (or behind) the You column fades out, so lines don't tangle over the list
+  const fadeAt = (x) => Math.max(0, Math.min(1, (x - (LEFT + 10)) / 110));
   const youLine = (y0, ex, ey) => `M 160 ${y0} C ${160 + (ex - 160) * 0.45} ${y0}, ${ex - (ex - 160) * 0.35} ${ey}, ${ex} ${ey}`;
   const seenY = (y) => y != null && y > 8 && y < H - 8;      // an item scrolled out of the column draws no line
   if (!phone && focus && seenY(youY[focus])) {
-    shown.filter((x) => x.tags.some((g) => g.sym === focus)).forEach((x) => { const p = pos(x); youLinks.push({ k: "s" + x.id, d: youLine(youY[focus], p.x, p.y) }); });
-    if (chipOf[focus]) youLinks.push({ k: "c", d: youLine(youY[focus], chipOf[focus].x, chipOf[focus].y) });
+    shown.filter((x) => x.tags.some((g) => g.sym === focus)).forEach((x) => { const p = pos(x), o = fadeAt(p.x); if (o > 0) youLinks.push({ k: "s" + x.id, o, d: youLine(youY[focus], p.x, p.y) }); });
+    if (chipOf[focus] && fadeAt(chipOf[focus].x) > 0) youLinks.push({ k: "c", o: fadeAt(chipOf[focus].x), d: youLine(youY[focus], chipOf[focus].x, chipOf[focus].y) });
   } else if (!phone && sStory) {
     const p = pos(sStory);
-    sStory.tags.forEach((g) => { if (seenY(youY[g.sym])) youLinks.push({ k: g.sym, d: youLine(youY[g.sym], p.x, p.y) }); });
+    if (fadeAt(p.x) > 0) sStory.tags.forEach((g) => { if (seenY(youY[g.sym])) youLinks.push({ k: g.sym, o: fadeAt(p.x), d: youLine(youY[g.sym], p.x, p.y) }); });
   }
 
   // For you, in numbers: the tone of the news on each of your assets in view, and whether it is turning (the later half
@@ -519,9 +528,9 @@ export default function Ripples({ screen }) {    // screen: in a pop-out window 
           {heat && shown.map((s) => { const n = Math.min(s.outlets || 1, 12), p = pos(s), size = ((phone ? 90 : 130) + n * (phone ? 18 : 28)) * hazeK, c = tone(s.sentiment);
             return <div key={"h" + s.id} className="rpheat" style={{ left: p.x - size / 2, top: p.y - size / 2, width: size, height: size, background: `radial-gradient(circle, ${rgb(c, 0.07 + n * 0.032)} 0%, ${rgb(c, 0)} 70%)` }} />; })}
           <svg className="rpsvg" width={width} height={H} aria-hidden="true">
-            {arcs.map((a) => <path key={a.k} d={a.d} fill="none" stroke={a.on ? "#e7bc54" : "rgba(140,165,200,.28)"} strokeWidth={a.on ? 2 : 1.2} strokeDasharray="6 6" className={a.on ? "rpflow" : ""} />)}
+            {arcs.map((a) => <path key={a.k} d={a.d} fill="none" stroke={a.on ? "#e7bc54" : light ? "rgba(50,70,100,.3)" : "rgba(140,165,200,.28)"} strokeWidth={a.on ? 2 : 1.2} strokeDasharray="6 6" className={a.on ? "rpflow" : ""} />)}
             {sats.map((o) => <line key={"sp" + o.k} x1={o.ox} y1={o.oy} x2={o.x} y2={o.y} stroke="rgba(231,188,84,.55)" strokeWidth="1.2" className="rpspoke" />)}
-            {tethers.map((t) => <path key={t.k} d={t.d} fill="none" stroke={t.bright ? "rgba(231,188,84,.75)" : "rgba(140,165,200,.09)"} strokeWidth={t.bright ? 1.6 : 1} />)}
+            {tethers.map((t) => <path key={t.k} d={t.d} fill="none" stroke={t.bright ? (light ? "rgba(176,128,16,.8)" : "rgba(231,188,84,.75)") : light ? "rgba(50,70,100,.12)" : "rgba(140,165,200,.09)"} strokeWidth={t.bright ? 1.6 : 1} />)}
           </svg>
           {shown.map((s) => {
             const p = pos(s), c = tone(s.sentiment), k = Math.min(s.outlets || 1, 12) / 12, on = s.id === sel;
@@ -566,7 +575,7 @@ export default function Ripples({ screen }) {    // screen: in a pop-out window 
             <span key={g.id} className="rpripple" style={{ left: g.x, top: g.y, "--rp": g.size }}><b /><i /><i /><i /><i /><i /></span>
           ))}
           {youLinks.length > 0 && <svg className="rpsvg rpyoulinks" width={width} height={H} aria-hidden="true">
-            {youLinks.map((l) => <path key={l.k} d={l.d} fill="none" stroke="rgba(231,188,84,.7)" strokeWidth="1.6" />)}</svg>}
+            {youLinks.map((l) => <path key={l.k} d={l.d} fill="none" stroke={light ? "rgba(176,128,16,.8)" : "rgba(231,188,84,.7)"} strokeWidth="1.6" opacity={l.o} />)}</svg>}
           {!phone && (
             <div className="rpyou" aria-label={T("Your positions and watchlist")} onScroll={() => setYouY({})}>
               {youHeld.length > 0 && <span className="rpyouh">{T("Your positions")}</span>}
