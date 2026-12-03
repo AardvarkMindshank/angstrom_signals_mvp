@@ -3869,5 +3869,7 @@
   "New review ready": "新しいレビューができました",
   "Something went wrong showing this page.": "このページの表示中に問題が発生しました。",
   "Going back or reloading usually fixes it.": "戻るか再読み込みすると、たいてい直ります。",
-  "Reload": "再読み込み"
+  "Reload": "再読み込み",
+  "Reset the chart's view": "チャートの表示をリセット",
+  "Go to the latest candle": "最新のローソク足へ"
 }

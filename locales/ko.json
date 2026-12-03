@@ -3869,5 +3869,7 @@
   "New review ready": "새 리뷰 준비됨",
   "Something went wrong showing this page.": "이 페이지를 표시하는 중에 문제가 발생했습니다.",
   "Going back or reloading usually fixes it.": "뒤로 가거나 새로고침하면 대개 해결됩니다.",
-  "Reload": "새로고침"
+  "Reload": "새로고침",
+  "Reset the chart's view": "차트 보기 초기화",
+  "Go to the latest candle": "최신 캔들로 이동"
 }

@@ -3869,5 +3869,7 @@
   "New review ready": "Ulasan baru siap",
   "Something went wrong showing this page.": "Terjadi kesalahan saat menampilkan halaman ini.",
   "Going back or reloading usually fixes it.": "Kembali atau memuat ulang biasanya memperbaikinya.",
-  "Reload": "Muat ulang"
+  "Reload": "Muat ulang",
+  "Reset the chart's view": "Atur ulang tampilan grafik",
+  "Go to the latest candle": "Ke candle terbaru"
 }

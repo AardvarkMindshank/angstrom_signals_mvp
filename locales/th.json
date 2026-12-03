@@ -3869,5 +3869,7 @@
   "New review ready": "รีวิวใหม่พร้อมแล้ว",
   "Something went wrong showing this page.": "เกิดข้อผิดพลาดในการแสดงหน้านี้",
   "Going back or reloading usually fixes it.": "การย้อนกลับหรือโหลดใหม่มักจะแก้ไขได้",
-  "Reload": "โหลดใหม่"
+  "Reload": "โหลดใหม่",
+  "Reset the chart's view": "รีเซ็ตมุมมองกราฟ",
+  "Go to the latest candle": "ไปที่แท่งเทียนล่าสุด"
 }

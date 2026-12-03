@@ -2105,3 +2105,9 @@ table.pick.foldt tbody tr:not(.detail):hover td.sticky { --pinbg: var(--ang-hove
 .admin textarea { font: inherit; font-size: 15px; line-height: 1.5; padding: 10px 12px; border: 1px solid var(--ang-border); border-radius: 10px;
   background: var(--ang-field); color: var(--ang-text); resize: vertical; }
 .sndp .funrow .chips { margin: 0; }      /* Soundings: the market switch and the Chart / Before pills on one centre line */
+/* The Technical chart's ⟳ (back to how it opened) and → (the latest candle), bottom right over the time axis gap */
+.chwrap { position: relative; }
+.chbtns { position: absolute; right: 70px; bottom: 34px; display: flex; gap: 4px; z-index: 3; }
+.chbtns .ghost.icon { width: 30px; height: 30px; min-height: 30px; padding: 0; border-radius: 8px; background: var(--ang-surface);
+  border: 1px solid var(--ang-border); box-shadow: 0 1px 2px rgba(6,26,50,.12); opacity: .85; }
+.chbtns .ghost.icon:hover { opacity: 1; }

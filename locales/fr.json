@@ -3869,5 +3869,7 @@
   "New review ready": "Nouveau bilan prêt",
   "Something went wrong showing this page.": "Un problème est survenu lors de l'affichage de cette page.",
   "Going back or reloading usually fixes it.": "Revenir en arrière ou recharger règle généralement le problème.",
-  "Reload": "Recharger"
+  "Reload": "Recharger",
+  "Reset the chart's view": "Réinitialiser la vue du graphique",
+  "Go to the latest candle": "Aller à la dernière bougie"
 }

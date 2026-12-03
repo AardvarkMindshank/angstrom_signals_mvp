@@ -6,6 +6,7 @@ import { sonar as loadSonar } from "../../lib/service.js";
 import { usd, pct, dayMonthYear, tone } from "../../lib/format.js";
 import { sentimentHistory, stepAt } from "../../lib/sentimentHistory.js";
 import { Busy } from "../../components/Switch.jsx";
+import Icon from "../../components/Icon.jsx";
 
 const Pro = lazy(() => import("./pro/Pro.jsx"));      // loaded only when Pro is picked
 const RANGES = [["1M", 22, 31], ["3M", 66, 92], ["6M", 130, 183], ["1Y", 252, 365], ["2Y", 504, 730]];
@@ -138,7 +139,7 @@ function Technical({ bars, pair, assetKey, crypto }) {
   const [fetching, setFetching] = useState(false);
   const [on, setOn] = useState(() => { try { return JSON.parse(localStorage.getItem("mn_chart_ind")) || { ma: true, draw: true }; } catch (e) { return { ma: true, draw: true }; } });
   const flip = (k) => setOn((o) => { const n = { ...o, [k]: !o[k] }; try { localStorage.setItem("mn_chart_ind", JSON.stringify(n)); } catch (e) { /* private window */ } return n; });
-  const box = useRef(null), rbox = useRef(null), mbox = useRef(null), sbox = useRef(null), nbox = useRef(null);
+  const box = useRef(null), rbox = useRef(null), mbox = useRef(null), sbox = useRef(null), nbox = useRef(null), view = useRef(null);
   const market = crypto ? "crypto" : "stock";
   // 📰 The asset's and its market's news sentiment, read once when the pane is first switched on.
   const [sent, setSent] = useState(null);
@@ -175,6 +176,13 @@ function Technical({ bars, pair, assetKey, crypto }) {
     // Every chart can be dragged and zoomed, and all of them move together (Angus, 3 Dec 2026: a lower strip used to
     // move on its own). Up-and-down touches on the lower strips still scroll the page on a phone.
     const fixedX = { handleScroll: { mouseWheel: true, pressedMouseMove: true, horzTouchDrag: true, vertTouchDrag: false } };
+    // A lower strip with a blank point for every candle, so its candle count matches the main chart's and the charts
+    // line up when they move together (3 Dec 2026: RSI and MACD start after their warm-up and sat shifted left).
+    const strip = (el, h) => {
+      const ch = createChart(el, base(h, { timeScale: { visible: false }, ...fixedX })); charts.push(ch);
+      ch.addSeries(LineSeries, { visible: false, priceLineVisible: false, lastValueVisible: false }).setData(rows.map((r) => ({ time: r.time })));
+      return ch;
+    };
     const chart = createChart(box.current, base(420)); charts.push(chart);
     const c = chart.addSeries(CandlestickSeries, { upColor: good, downColor: bad, borderVisible: false, wickUpColor: good, wickDownColor: bad });
     c.setData(rows);
@@ -185,20 +193,20 @@ function Technical({ bars, pair, assetKey, crypto }) {
     if (on.ma) { line(chart, gold, sma(rows, 50)); line(chart, grey, sma(rows, 200)); }
     if (on.bb) { const b = bollinger(rows); const col = "rgba(41,98,255,.65)"; line(chart, col, b.map((x) => ({ time: x.time, value: x.up })), 1); line(chart, col, b.map((x) => ({ time: x.time, value: x.lo })), 1); line(chart, col, b.map((x) => ({ time: x.time, value: x.mid })), 1, 2); }
     if (on.rsi && rbox.current) {
-      const rc = createChart(rbox.current, base(130, { timeScale: { visible: false }, ...fixedX })); charts.push(rc);
+      const rc = strip(rbox.current, 130);
       const rs = line(rc, "#7e57c2", rsi(rows), 2);
       rs.createPriceLine({ price: 70, color: bad, lineWidth: 1, lineStyle: 2, axisLabelVisible: true });
       rs.createPriceLine({ price: 30, color: good, lineWidth: 1, lineStyle: 2, axisLabelVisible: true });
     }
     if (on.macd && mbox.current) {
-      const mc = createChart(mbox.current, base(130, { timeScale: { visible: false }, ...fixedX })); charts.push(mc);
+      const mc = strip(mbox.current, 130);
       const m = macd(rows);
       const h = mc.addSeries(HistogramSeries, { priceLineVisible: false, lastValueVisible: false });
       h.setData(m.map((x) => ({ time: x.time, value: x.hist, color: x.hist >= 0 ? "rgba(0,127,115,.5)" : "rgba(194,51,63,.5)" })));
       line(mc, "#2962ff", m.map((x) => ({ time: x.time, value: x.line })), 2); line(mc, "#ff9800", m.map((x) => ({ time: x.time, value: x.signal })), 2);
     }
     if (on.sonar && sbox.current && son && !son.error) {
-      const sc = createChart(sbox.current, base(150, { timeScale: { visible: false }, ...fixedX })); charts.push(sc);
+      const sc = strip(sbox.current, 150);
       const pts = (k) => son.time.map((t, i) => (son[k][i] == null ? null : { time: t, value: son[k][i] })).filter(Boolean);
       const mf = sc.addSeries(HistogramSeries, { priceLineVisible: false, lastValueVisible: false });
       mf.setData(pts("mf").map((x) => ({ ...x, color: x.value >= 0 ? "rgba(0,127,115,.35)" : "rgba(194,51,63,.35)" })));
@@ -210,7 +218,7 @@ function Technical({ bars, pair, assetKey, crypto }) {
         : son.sell[i] ? [{ time: t, position: "aboveBar", color: bad, shape: "circle", size: 1.4 }] : []));
     }
     if (on.sent && nbox.current && sent) {
-      const nc = createChart(nbox.current, base(140, { timeScale: { visible: false }, ...fixedX })); charts.push(nc);
+      const nc = strip(nbox.current, 140);
       const times = rows.map((r) => r.time);
       const pts = (vals) => rows.map((r, i) => (vals[i] == null ? { time: r.time } : { time: r.time, value: vals[i] }));
       const fixed = { autoscaleInfoProvider: () => ({ priceRange: { minValue: -100, maxValue: 100 } }) };
@@ -233,7 +241,10 @@ function Technical({ bars, pair, assetKey, crypto }) {
       return [src, fn];
     });
     const shown = tf === "1w" ? 104 : 160;
-    if (rows.length > shown) chart.timeScale().setVisibleLogicalRange({ from: rows.length - shown, to: rows.length + 2 });
+    const start = () => chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, rows.length - shown), to: rows.length + 2 });
+    if (rows.length > shown) start();
+    // ⟳ back to how the chart opened; → the latest candle at the right, keeping the zoom (Angus, 3 Dec 2026)
+    view.current = { reset: start, latest: () => chart.timeScale().scrollToRealTime() };
     return () => { follows.forEach(([ch, fn]) => ch.timeScale().unsubscribeVisibleLogicalRangeChange(fn)); charts.forEach((ch) => ch.remove()); };
   }, [rows, on, son, sent]);
 
@@ -251,7 +262,13 @@ function Technical({ bars, pair, assetKey, crypto }) {
       {err && <p className="sub">{err}</p>}
       {!rows ? <div className="empty" style={{ height: 420 }}>{T("Loading…")}</div> : (
         <>
-          <div ref={box} style={{ height: 420 }} className={fetching ? "switching" : ""} />
+          <div className="chwrap">
+            <div ref={box} style={{ height: 420 }} className={fetching ? "switching" : ""} />
+            <div className="chbtns">
+              <button type="button" className="ghost icon" onClick={() => view.current && view.current.reset()} title={T("Reset the chart's view")} aria-label={T("Reset the chart's view")}><Icon n="refresh-cw" size={15} /></button>
+              <button type="button" className="ghost icon" onClick={() => view.current && view.current.latest()} title={T("Go to the latest candle")} aria-label={T("Go to the latest candle")}><Icon n="arrow-right" size={15} /></button>
+            </div>
+          </div>
           {on.rsi && <><div className="sublabel">RSI (14)</div><div ref={rbox} style={{ height: 130 }} /></>}
           {on.macd && <><div className="sublabel">MACD (12, 26, 9)</div><div ref={mbox} style={{ height: 130 }} /></>}
           {on.sent && <><div className="sublabel">{T("News sentiment, −100 to +100")} <span className="sentleg"><i style={{ background: "var(--gold)" }} />{T("This asset")} <i className="dash" />{crypto ? T("Crypto market") : T("Stock market")}</span></div>

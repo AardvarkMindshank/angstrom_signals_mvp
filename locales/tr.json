@@ -3869,5 +3869,7 @@
   "New review ready": "Yeni değerlendirme hazır",
   "Something went wrong showing this page.": "Bu sayfa gösterilirken bir sorun oluştu.",
   "Going back or reloading usually fixes it.": "Geri gitmek veya yeniden yüklemek genellikle sorunu çözer.",
-  "Reload": "Yeniden yükle"
+  "Reload": "Yeniden yükle",
+  "Reset the chart's view": "Grafik görünümünü sıfırla",
+  "Go to the latest candle": "En son mum çubuğuna git"
 }

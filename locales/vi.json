@@ -3869,5 +3869,7 @@
   "New review ready": "Có bản đánh giá mới",
   "Something went wrong showing this page.": "Đã xảy ra lỗi khi hiển thị trang này.",
   "Going back or reloading usually fixes it.": "Quay lại hoặc tải lại thường sẽ khắc phục được.",
-  "Reload": "Tải lại"
+  "Reload": "Tải lại",
+  "Reset the chart's view": "Đặt lại chế độ xem biểu đồ",
+  "Go to the latest candle": "Đến nến mới nhất"
 }

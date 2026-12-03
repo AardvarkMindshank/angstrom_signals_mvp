@@ -3869,5 +3869,7 @@
   "New review ready": "新的回顾已就绪",
   "Something went wrong showing this page.": "显示此页面时出了点问题。",
   "Going back or reloading usually fixes it.": "返回或重新加载通常可以解决。",
-  "Reload": "重新加载"
+  "Reload": "重新加载",
+  "Reset the chart's view": "重置图表视图",
+  "Go to the latest candle": "转到最新K线"
 }
