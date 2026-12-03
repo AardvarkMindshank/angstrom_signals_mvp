@@ -54,6 +54,7 @@ export default function Alerts() {
     if (n.alert_type === "journal_review") return T("Journal review");
     if (n.alert_type === "price_health") return "Price health";      // admins only (Admin is English)
     if (n.alert_type === "bulletin") return "Breaking-news special";
+    if (n.alert_type === "broadcast") return "MarketNavi.ai";        // a message from us (Admin → Broadcast)
     const s = String(n.asset_symbol || "").trim();
     const c = s && Object.keys(wl.crypto || {}).find((k) => k.toLowerCase() === s.toLowerCase());
     const v = c ? (wl.crypto || {})[c] : null;
@@ -101,7 +102,7 @@ export default function Alerts() {
             const quiet = QUIET.includes(n.alert_type);
             const body = (
               <>
-                <span className="aicon" aria-hidden="true"><Icon n={ICON[n.alert_type] || "bell"} /></span>
+                <span className="aicon" aria-hidden="true">{n.alert_type === "broadcast" ? <BrandMark /> : <Icon n={ICON[n.alert_type] || "bell"} />}</span>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div className="ahead"><b>{shownName(n)}</b><span className="m">{stamp(n.created_at)}</span></div>
                   <div className="abody">{alertText(n.message)}</div>
@@ -110,7 +111,7 @@ export default function Alerts() {
               </>
             );
             return (
-              <li key={n.id} className={n.is_read && isAlert(n) ? "read" : ""}>
+              <li key={n.id} className={[n.is_read && isAlert(n) ? "read" : "", n.alert_type === "broadcast" ? "bcast" : ""].join(" ").trim() || undefined}>
                 {href ? <a className="arow" href={href} onClick={() => open(n)}>{body}</a> : <div className="arow" onClick={() => open(n)}>{body}</div>}
               </li>
             );
@@ -119,6 +120,11 @@ export default function Alerts() {
       )}
     </div>
   );
+}
+
+// 📣 A message from MarketNavi.ai (Admin → Broadcast): the logo in place of an icon, on the logo's gold.
+export function BrandMark() {
+  return <img className="bmark" src={`${import.meta.env.BASE_URL}icons/icon-192.png`} alt="" width="26" height="26" />;
 }
 
 // 👥 A community invitation: Accept or Dismiss (respond_group_invite, as the classic app).

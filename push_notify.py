@@ -35,8 +35,9 @@ TITLES = {                    # the notification's title by kind; anything else:
     "autowatch": "⭐ Watchlist",
     "price_health": "⚠️ Price health",
     "bulletin": "📢 Breaking-news special",
+    "broadcast": "MarketNavi.ai",          # a message from us to members (Admin → Broadcast)
 }
-OPENS = {"bulletin": "/#admin/bulletins", "price_health": "/#admin/system"}     # admin notes open their Admin page
+OPENS = {"bulletin": "/#admin/bulletins", "price_health": "/#admin/system", "broadcast": "/#alerts"}     # admin notes open their Admin page
 
 
 def _setting(name: str) -> str:

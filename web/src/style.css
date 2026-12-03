@@ -2081,3 +2081,26 @@ table.t.sig tbody tr:hover td.sticky, table.t.sig.pin1 tbody tr:hover > td:first
 table.pick.foldt tbody tr:not(.detail):hover td.sticky { --pinbg: var(--ang-hover); }
 .folded table.foldt td.sticky :is(b, small, .m, .atick, .foldaway, .fname), .folded table.pin1 > tbody > tr > :first-child,
 .tdtable.pin1.folded .tdrow > :first-child { text-shadow: 0 0 3px var(--pinbg), 0 0 2px var(--pinbg); }
+
+/* 📣 A message from MarketNavi.ai (Admin → Broadcast): the logo, on the gold of the logo's sail, so it stands apart
+   from every other alert (3 Dec 2026). */
+:root { --bc: #e7bc54; --bc-bg: #fdf6e2; --bc-ink: #855f0c; }
+:root.night { --bc: #e7bc54; --bc-bg: rgba(231,188,84,.13); --bc-ink: #f2d38a; }
+.alist li.bcast { border-top-color: transparent; }
+.alist li.bcast + li { border-top-color: transparent; }
+.alist li.bcast .arow { background: var(--bc-bg); box-shadow: inset 4px 0 0 var(--bc); border-radius: 10px; padding-left: 12px; margin: 4px 0; }
+.alist li.bcast .arow:hover { background: var(--bc-bg); filter: brightness(.98); }
+.alist li.bcast .ahead b { color: var(--bc-ink); }
+.alist li.bcast .abody { color: var(--ang-text); white-space: pre-line; }
+.alist li.bcast.read { opacity: .78; }
+.aicon .bmark { width: 26px; height: 26px; border-radius: 7px; display: block; }
+.bcaud { flex-wrap: wrap; width: fit-content; max-width: 100%; border-radius: 18px; }
+.bcpick { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.bcfound { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 2px; max-width: 520px; }
+.bcfound button { width: 100%; text-align: left; justify-content: flex-start; padding: 6px 8px; }
+.bcprev { max-width: 620px; }
+.bcpast { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.bcpast .m { margin: 0; }
+.bcmsg { margin: 2px 0 0; white-space: pre-line; }
+.admin textarea { font: inherit; font-size: 15px; line-height: 1.5; padding: 10px 12px; border: 1px solid var(--ang-border); border-radius: 10px;
+  background: var(--ang-field); color: var(--ang-text); resize: vertical; }

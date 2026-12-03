@@ -3,6 +3,7 @@ import { useFold } from "../../components/Fold.jsx";
 import { supabase } from "../../lib/supabase.js";
 import { call } from "../../lib/service.js";
 import Icon, { Tile } from "../../components/Icon.jsx";
+import { BrandMark } from "../alerts/Alerts.jsx";
 
 // 🛡️ Admin: the classic admin panel's lists (Members, Feedback, Reported comments, Beta requests, Blacklist), shown
 // only to an account whose profile role is admin. English only, as in the classic app. Everything goes through the
@@ -11,7 +12,7 @@ import Icon, { Tile } from "../../components/Icon.jsx";
 // worker (beta_worker.py). The NDA tools, AI provider choice and page timings stay in the classic app.
 export const ADMIN_ICONS = ["users", "message-square-text", "flag", "ticket", "ban", "shield", "check", "x", "trash", "image", "mail", "user-plus", "user-check", "pause", "play", "chevron-up", "chevron-down", "download", "eye", "server-cog", "external-link", "clapperboard", "link", "unlink", "send"];
 
-const SECTIONS = [["members", "users", "Members"], ["feedback", "message-square-text", "Feedback"], ["reports", "flag", "Reported comments"], ["beta", "ticket", "Beta requests"], ["blacklist", "ban", "Blacklist"], ["system", "server-cog", "System"], ["tiktok", "clapperboard", "TikTok"], ["bulletins", "megaphone", "Bulletins"]];
+const SECTIONS = [["members", "users", "Members"], ["feedback", "message-square-text", "Feedback"], ["reports", "flag", "Reported comments"], ["beta", "ticket", "Beta requests"], ["blacklist", "ban", "Blacklist"], ["system", "server-cog", "System"], ["tiktok", "clapperboard", "TikTok"], ["bulletins", "megaphone", "Bulletins"], ["broadcast", "send", "Broadcast"]];
 
 const FEEDBACK_STATUS = { submitted: "Submitted", under_review: "Under review", accepted: "Accepted", in_development: "In development", in_production: "In production", rejected: "Rejected", closed: "Closed" };
 const FEEDBACK_NEXT = { submitted: ["under_review"], under_review: ["accepted", "rejected"], accepted: ["in_development"], in_development: ["in_production"], in_production: ["closed"], rejected: ["closed"] };
@@ -67,6 +68,7 @@ export default function Admin({ section, account }) {
         {on === "system" && <System when={when} />}
         {on === "tiktok" && <TikTok />}
         {on === "bulletins" && <Bulletins when={when} />}
+        {on === "broadcast" && <Broadcast when={when} />}
       </div>
     </div>
   );
@@ -871,6 +873,109 @@ function Bulletins({ when }) {
           {msg[r.id] && <p className="m" role="status">{msg[r.id]}</p>}
         </section>
       ))}
+    </>
+  );
+}
+
+// 📣 Broadcast (3 Dec 2026): an alert from MarketNavi.ai to everyone, one plan's members or one member (found by name
+// or email). It arrives in each member's Alerts with the logo, on the logo's gold, and on their phone if they turned
+// notifications on. Paused and barred accounts are skipped (sql/2027-01-02_broadcasts.sql). Every broadcast is listed
+// below the form.
+const AUDIENCES = [["all", "Everyone"], ["free", "Free"], ["plus", "Plus"], ["pro", "Pro"], ["elite", "Elite"], ["member", "One member"]];
+const BROADCAST_MAX = 500;
+const BROADCAST_CODES = { forbidden: "This account cannot send broadcasts.", audience: "Choose who gets it.", member: "Choose the member first.",
+  empty: "Type the message first.", long: `Keep it to ${BROADCAST_MAX} characters.`, nobody: "Nobody is in that group yet, so nothing was sent." };
+const MISSING_BROADCAST = "Broadcasts aren't switched on yet: run sql/2027-01-02_broadcasts.sql in the Supabase SQL editor.";
+
+function Broadcast({ when }) {
+  const [members] = useRows("admin_members");
+  const [aud, setAud] = useState("all");
+  const [member, setMember] = useState(null);
+  const [q, setQ] = useState("");
+  const [text, setText] = useState("");
+  const [count, setCount] = useState(undefined);
+  const [sure, setSure] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState(null);
+  const [past, setPast] = useState(undefined);
+  const loadPast = () => supabase.from("broadcasts").select("*").order("sent_at", { ascending: false }).limit(30)
+    .then(({ data, error }) => setPast(error ? null : data || []));
+  useEffect(() => { loadPast(); }, []);
+  useEffect(() => {
+    setSure(false);
+    if (aud === "member" && !member) { setCount(0); return; }
+    setCount(undefined);
+    supabase.rpc("admin_broadcast_count", { p_audience: aud, p_user: aud === "member" ? member.id : null })
+      .then(({ data, error }) => setCount(error ? null : Number(data || 0)));
+  }, [aud, member]);
+  const byId = useMemo(() => Object.fromEntries((members || []).map((r) => [r.id, r])), [members]);
+  const find = q.trim().toLowerCase();
+  const found = find ? (members || []).filter((r) => `${r.name || ""} ${r.email || ""}`.toLowerCase().includes(find)).slice(0, 8) : [];
+  const msg = text.trim();
+  const who = aud === "member" ? (member ? (member.name || member.email) : "") : aud === "all" ? "everyone" : `${aud[0].toUpperCase() + aud.slice(1)} members`;
+  const people = (n) => `${n} ${n === 1 ? "member" : "members"}`;
+  const ready = msg && count > 0 && !busy;
+  const send = async () => {
+    if (!sure) { setSure(true); return; }
+    setBusy(true); setNote(null);
+    const res = await code("admin_broadcast", { p_audience: aud, p_message: msg, p_user: aud === "member" ? member.id : null });
+    setBusy(false); setSure(false);
+    if (res.startsWith("sent:")) {
+      setNote(["ok", `Sent to ${people(Number(res.slice(5)))}. It's in their Alerts now, and on their phones within 5 minutes if they turned notifications on.`]);
+      setText(""); loadPast();
+    } else setNote(["bad", BROADCAST_CODES[res] || (res === "failed" ? MISSING_BROADCAST : "That couldn't be sent.")]);
+  };
+  const audLabel = (r) => r.audience === "member" ? ((byId[r.member] && (byId[r.member].name || byId[r.member].email)) || "One member")
+    : r.audience === "all" ? "Everyone" : r.audience[0].toUpperCase() + r.audience.slice(1);
+  return (
+    <>
+      <p className="sub">An alert from MarketNavi.ai. It arrives in each member's Alerts with our logo, on gold so it stands apart from their other alerts, and on their phone if they turned notifications on. Paused and barred accounts are skipped. It is sent as you type it (not translated).</p>
+      <section className="admsec">
+        <h3>Who gets it</h3>
+        <div className="seg bcaud" role="group" aria-label="Who gets it">
+          {AUDIENCES.map(([k, l]) => <button key={k} type="button" className={aud === k ? "on" : ""} aria-pressed={aud === k} onClick={() => { setAud(k); setNote(null); }}>{l}</button>)}
+        </div>
+        {aud === "member" && (member ? (
+          <div className="bcpick"><Face name={member.name || member.email} avatar={member.avatar} extra={member.name ? member.email : null} />
+            <button type="button" className="ghost" onClick={() => { setMember(null); setQ(""); }} title="Choose someone else" aria-label="Choose someone else"><Icon n="x" size={16} /></button></div>
+        ) : (
+          <>
+            <Find value={q} set={setQ} place="Search by name or email" />
+            {members === null && <p className="sub">The Members list isn't switched on yet: run sql/2026-12-06_member_activity.sql.</p>}
+            {find && members && !found.length && <p className="sub">No member matches “{q.trim()}”.</p>}
+            {found.length > 0 && <ul className="bcfound">{found.map((r) => (
+              <li key={r.id}><button type="button" className="ghost" onClick={() => { setMember(r); setQ(""); }}>
+                <Face name={r.name || r.email} avatar={r.avatar} extra={r.name ? r.email : null} /></button></li>))}</ul>}
+          </>
+        ))}
+        <p className="m">{count === undefined ? "Counting…" : count === null ? MISSING_BROADCAST : aud === "member" && !member ? "Search for the member above." : `Reaches ${people(count)}.`}</p>
+      </section>
+      <section className="admsec">
+        <h3>Message</h3>
+        <textarea rows={4} value={text} maxLength={BROADCAST_MAX} onChange={(e) => { setText(e.target.value); setSure(false); setNote(null); }}
+          placeholder="What would you like to tell them?" aria-label="Message" style={{ width: "100%" }} />
+        <p className="m" style={{ textAlign: "right" }}>{text.length} / {BROADCAST_MAX}</p>
+        <h3>How it looks in their Alerts</h3>
+        <ol className="alist bcprev"><li className="bcast"><div className="arow">
+          <span className="aicon" aria-hidden="true"><BrandMark /></span>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div className="ahead"><b>MarketNavi.ai</b><span className="m">just now</span></div>
+            <div className="abody">{msg || "Your message appears here."}</div>
+          </div></div></li></ol>
+        <div className="row" style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", marginTop: 12 }}>
+          <button type="button" className="primary" disabled={!ready} onClick={send}><Icon n="send" size={16} /> {sure ? `Yes, send to ${people(count)}` : "Send"}</button>
+          {sure && <><span className="m">Send this to {who} ({people(count)})? It can't be taken back.</span>
+            <button type="button" className="ghost bordered" onClick={() => setSure(false)}>Cancel</button></>}
+        </div>
+        <Note note={note} />
+      </section>
+      <section className="admsec">
+        <h3>Sent</h3>
+        {past === undefined ? <p className="m">Loading…</p> : past === null ? <p className="m">{MISSING_BROADCAST}</p> : !past.length ? <p className="m">Nothing sent yet.</p> : (
+          <ul className="bcpast">{past.map((r) => (
+            <li key={r.id}><p className="m">{when(r.sent_at)} · {audLabel(r)} · {people(r.recipients)}</p><p className="bcmsg">{r.message}</p></li>))}</ul>
+        )}
+      </section>
     </>
   );
 }
