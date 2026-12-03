@@ -2144,7 +2144,7 @@ table.pick.foldt tbody tr:not(.detail):hover td.sticky { --pinbg: var(--ang-hove
 .rpempty { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); margin: 0; color: #8a97ab; z-index: 50; }
 .rprail { position: absolute; left: 0; right: 0; height: 1px; background: linear-gradient(to right, rgba(140,165,200,0), rgba(140,165,200,.35)); }
 .rprow { position: absolute; left: 0; right: 0; height: 38px; background: rgba(255,255,255,.022); border-top: 1px solid #132034; border-bottom: 1px solid #132034; }
-.rpraillbl { position: absolute; right: 14px; font: 700 10.5px Inter, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #5f6d83; z-index: 5; }
+.rpraillbl { position: absolute; left: 184px; font: 700 10.5px Inter, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #5f6d83; z-index: 5; }
 .rptick { position: absolute; top: 30px; width: 1px; background: rgba(140,160,190,.08); transition: left 1s linear; }
 .rptick span { position: absolute; bottom: -18px; left: 4px; font-size: 11px; color: #5f6d83; white-space: nowrap; }
 .rpheat { position: absolute; border-radius: 50%; pointer-events: none; mix-blend-mode: screen; transition: left 1s linear; }
@@ -2193,3 +2193,4 @@ table.pick.foldt tbody tr:not(.detail):hover td.sticky { --pinbg: var(--ang-hove
 .rplegend { margin-top: auto; padding-top: 12px; border-top: 1px solid #17243a; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; font-size: 11.5px; color: #9aa7ba; }
 .rplegend span { display: flex; align-items: center; gap: 8px; } .rplegend i { width: 11px; height: 11px; border-radius: 99px; flex: none; } .rplegend .rpwide { grid-column: 1 / -1; display: block; }
 @media (max-width: 760px) { .rppanel { border-left: 0; border-top: 1px solid #17243a; max-height: none; } .rplabel { width: 180px; } }
+@media (max-width: 760px) { .rpraillbl { left: 12px; } }

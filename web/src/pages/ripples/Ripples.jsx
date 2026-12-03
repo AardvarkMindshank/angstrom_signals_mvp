@@ -161,7 +161,9 @@ export default function Ripples() {
     const uniq = []; tags.forEach((g) => { if (!uniq.some((u) => u.sym === g.sym)) uniq.push(g); });
     return { ...s, t, tags: uniq };
   }), [list, spot]);
+  // stories two or more outlets carry, and any naming your own assets (a single outlet's report is mostly noise)
   const shown = view.filter((s) => s.t <= at && at - s.t <= SPAN + 20 * MIN
+    && ((s.outlets || 1) >= 2 || s.id === sel || s.tags.some((g) => mySyms.has(g.sym)))
     && (filter === "all" || (filter === "mine" ? s.tags.some((g) => mySyms.has(g.sym)) : s.rail === filter)));
 
   const pos = (s) => {
@@ -210,21 +212,24 @@ export default function Ripples() {
   const rowY = {}; kinds.forEach(([k], i) => { rowY[k] = ROW0 + i * ROWH; });
   const chips = [];
   kinds.forEach(([k]) => {
-    let edge = Infinity;
-    Object.entries(by).filter(([, b]) => b.kind === k).map(([sym, b]) => ({ sym, b, last: Math.max(...b.list.map((s) => s.t)) }))
-      .sort((p, q) => q.last - p.last).forEach(({ sym, b, last }) => {
-        const w = 40 + sym.length * 8 + (b.list.length > 1 ? 18 : 0), x = Math.min(X(last) - w / 2, edge - w - 6);
-        edge = x;
-        if (x + w < LEFT) return;
-        const moods = b.list.map((s) => s.sentiment).filter((v) => v != null);
-        chips.push({ sym, b, x, w, y: rowY[k], mood: moods.length ? moods.reduce((a, c) => a + c, 0) / moods.length : null });
-      });
+    // each asset at the middle of its stories in time, then nudged apart so none overlap
+    const row = Object.entries(by).filter(([, b]) => b.kind === k).map(([sym, b]) => {
+      const ts = b.list.map((s) => s.t).sort((p, q) => p - q), w = 40 + sym.length * 8 + (b.list.length > 1 ? 22 : 0);
+      return { sym, b, w, x: X(ts[Math.floor(ts.length / 2)]) - w / 2 };
+    }).sort((p, q) => q.x - p.x);
+    let edge = width - 70;
+    row.forEach((c) => { c.x = Math.min(c.x, edge - c.w); edge = c.x - 6; });
+    row.forEach((c) => {
+      if (c.x < LEFT) return;
+      const moods = c.b.list.map((s) => s.sentiment).filter((v) => v != null);
+      chips.push({ ...c, y: rowY[k], mood: moods.length ? moods.reduce((a, b2) => a + b2, 0) / moods.length : null });
+    });
   });
   const chipOf = Object.fromEntries(chips.map((c) => [c.sym, c]));
   const tethers = [];
   chips.forEach((c) => c.b.list.forEach((s) => {
     const p = pos(s), bright = focus === c.sym || (sStory && sStory.id === s.id);
-    if (!bright && chips.length > 24) return;
+    if (!bright) return;                 // only the picked asset's or story's lines: the rest would be a tangle
     const cx = c.x + c.w / 2, cy = c.y - 14;
     tethers.push({ k: c.sym + s.id, d: `M ${cx} ${cy} C ${cx} ${cy - 50}, ${p.x} ${p.y + 60}, ${p.x} ${p.y + p.r}`, bright });
   }));
