@@ -65,7 +65,7 @@ function spotter(list, mine) {
 async function loadStories(from, to) {
   const { data, error } = await supabase.from("news_stories")
     .select("id,title,link,source,published_at,first_seen,rail,outlets,sources,assets,topics,sentiment,thread,summary,tagged_at")
-    .gte("published_at", iso(from)).lte("published_at", iso(to)).order("published_at").limit(3000);
+    .gte("published_at", iso(from)).lt("published_at", iso(to)).order("published_at").limit(3000);
   if (error) throw error;
   return data || [];
 }
@@ -287,7 +287,9 @@ export default function Ripples({ screen, q: q0, story }) {    // screen: in a p
   const onlySyms = only.held || only.watch ? new Set([...(only.held ? heldSyms : []), ...(only.watch ? watchSyms : [])]) : null;
 
   const X = (t) => width - 64 - ((viewAt - t) / SPAN) * (width - 64 - LEFT);
-  const all = useMemo(() => { const ids = new Set((list || []).map((s) => s.id)); return [...older.filter((s) => !ids.has(s.id)), ...(list || [])]; }, [list, older]);
+  // each story once, however many fetches brought it (an earlier fetch and a later one can share a boundary minute: two
+  // copies of one story left stale, unclickable copies on screen, 4 Dec 2026)
+  const all = useMemo(() => { const m = new Map(); [...older, ...(list || [])].forEach((s) => m.set(s.id, s)); return [...m.values()]; }, [list, older]);
   const view = useMemo(() => all.map((s) => {
     const t = Date.parse(s.published_at);
     // the AI's tags once the story is tagged (assets and topics), else the assets its headlines name
@@ -324,7 +326,7 @@ export default function Ripples({ screen, q: q0, story }) {    // screen: in a p
   // the same kind means either one, different kinds mean both
   const qm = (s) => !qOn || ["asset", "topic", "outlet", "words"].every((k) => { const l = toks.filter((t) => t.kind === k); return !l.length || l.some((t) => hit(s, t)); });
   // stories two or more outlets carry, and any naming your own assets (a single outlet's report is mostly noise)
-  const shown = view.filter((s) => s.t <= at && s.t <= viewAt + 15 * MIN && viewAt - s.t <= SPAN + 20 * MIN
+  const shown = view.filter((s) => s.t <= at && s.t <= viewAt && viewAt - s.t <= SPAN + 20 * MIN
     && ((s.outlets || 1) >= 2 || s.id === sel || s.tags.some((g) => mySyms.has(g.sym)))
     && (filter === "all" || s.rail === filter) && (!onlySyms || s.tags.some((g) => onlySyms.has(g.sym))));
 
