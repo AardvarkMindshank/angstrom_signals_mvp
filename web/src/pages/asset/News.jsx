@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { sentStep } from "../../lib/sentiment.js";
 import { T, lang } from "../../lib/i18n.js";
-import { signed, tone, stamp } from "../../lib/format.js";
+import { signed, tone, stamp, dayMonthYear } from "../../lib/format.js";
 import { COVERAGE } from "./words.js";
 import Pill from "../../components/Pill.jsx";
 import { pillColours } from "../../lib/sentiment.js";
@@ -90,7 +90,7 @@ export default function News({ rep, score, at, subject, bars, priceName, ripples
                   <span className={"sbadge spill " + (pillColours(s2, "sent") ? "cont" : "s-none")} style={pillColours(s2, "sent") || undefined}>{s2 == null ? "—" : signed(s2)}</span>
                   <div>
                     {it.href ? <a href={it.href} target="_blank" rel="noopener noreferrer" className="b">{T(String(it.name))}{it.value ? `, ${it.value}` : ""}</a> : <b>{T(String(it.name))}{it.value ? `, ${it.value}` : ""}</b>}
-                    <div className="m">{it.source || ""}{it.published ? ` · ${it.published}` : ""}</div>
+                    <div className="m">{it.source || ""}{it.published ? ` · ${/^\d{4}-\d{2}-\d{2}/.test(String(it.published)) ? dayMonthYear(it.published) : it.published}` : ""}</div>
                     {note && <p className="sub" style={{ margin: "4px 0 0" }}>{stale ? "⏳ " : ""}{note}</p>}
                   </div>
                 </li>

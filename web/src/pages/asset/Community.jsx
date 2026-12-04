@@ -52,7 +52,7 @@ export default function Community({ row, score, votes, about }) {
 
       <section className="card">
         <h2>{T("Comments")}</h2>
-        <p className="sub">{T("Short notes from members about this asset. Each stays for 12 hours.")}</p>
+        <p className="sub">{String(row.asset_key || "").startsWith("Mood|") ? T("Short notes from members about this market. Each stays for 12 hours.") : T("Short notes from members about this asset. Each stays for 12 hours.")}</p>
         {score != null && (
           <form className="cform" onSubmit={(e) => { e.preventDefault(); if (text.trim()) act(async () => { await postComment(key, at, text, score, report.summary); setText(""); }); }}>
             <input type="text" maxLength={COMMENT_LIMIT} value={text} onChange={(e) => setText(e.target.value)}
