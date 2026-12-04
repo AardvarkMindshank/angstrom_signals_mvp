@@ -616,7 +616,7 @@ body.docked .top { gap: 12px; }
 .xw { width: 58px; flex: none; font-size: 13px; }
 .xn { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .xrow:hover .xn { text-decoration: underline; }
-.ftiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 0; margin-left: -22px; clip-path: inset(0 0 0 1px); }
+.ftiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 0; margin-left: -22px; clip-path: inset(0 0 0 1px); }
 .ftile { padding: 4px 22px 14px; border-left: 1px solid var(--ang-border); min-width: 0; }
 .ftile > .m:first-child { font-size: 12.5px; }
 .fname { font-weight: 700; font-size: 16px; margin: 2px 0 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -626,7 +626,7 @@ body.docked .top { gap: 12px; }
 .fcands .tag { text-decoration: none; }
 .mkt { display: flex; flex-wrap: wrap; gap: 18px 36px; }
 .mktg { min-width: 0; }
-.mktcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 0; margin-left: -14px; clip-path: inset(0 0 0 1px); }
+.mktcards { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0; margin-left: -14px; clip-path: inset(0 0 0 1px); }
 .mktc { padding: 2px 14px 6px; border-left: 1px solid var(--ang-border); min-width: 0; }
 .mktl { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mktl .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--ang-border); margin-right: 5px; vertical-align: 1px; }

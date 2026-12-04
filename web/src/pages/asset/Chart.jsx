@@ -247,7 +247,10 @@ function Technical({ bars, pair, assetKey, crypto }) {
     const start = () => chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, rows.length - shown), to: rows.length + 2 });
     if (rows.length > shown) start();
     // ⟳ back to how the chart opened; → the latest candle at the right, keeping the zoom (Angus, 3 Dec 2026)
-    view.current = { reset: start, latest: () => chart.timeScale().scrollToRealTime() };
+    view.current = { reset: start, latest: () => {     // the same width of view, slid so the newest candle sits at the right
+      const r = chart.timeScale().getVisibleLogicalRange(); const w = r ? r.to - r.from : shown;
+      chart.timeScale().setVisibleLogicalRange({ from: rows.length + 2 - w, to: rows.length + 2 });
+    } };
     return () => { follows.forEach(([ch, fn]) => ch.timeScale().unsubscribeVisibleLogicalRangeChange(fn)); charts.forEach((ch) => ch.remove()); };
   }, [rows, on, son, sent]);
 
