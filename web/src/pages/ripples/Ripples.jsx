@@ -437,10 +437,13 @@ export default function Ripples({ screen, q: q0, story }) {    // screen: in a p
       if (last) setPan(Math.max(0, Math.min(maxPan, at - last.t - SPAN / 3)));
     }
     setSel(null); setFocus(sym);
+    // no chip to start from: the ripple starts at the asset's place in your list, else at its latest story
+    const own = shown.filter((x) => x.tags.some((g) => g.sym === sym)).sort((a, b) => b.t - a.t);
+    if (!from) from = !phone && youY[sym] != null && youY[sym] > 8 && youY[sym] < H - 8 ? { x: 160, y: youY[sym] } : own[0] ? pos(own[0]) : null;
     if (from) {
       const id = ++ringId.current; setRings((r) => [...r.slice(-8), { id, x: from.x, y: from.y, size: 1 }]);
       setTimeout(() => setRings((r) => r.filter((g) => g.id !== id)), 3400);
-      const delays = {}; shown.filter((x) => x.tags.some((g) => g.sym === sym)).forEach((x) => { const p = pos(x); delays[x.id] = Math.hypot(p.x - from.x, p.y - from.y) / 0.9; });
+      const delays = {}; own.slice(0, 40).forEach((x) => { const p = pos(x); delays[x.id] = Math.hypot(p.x - from.x, p.y - from.y) / 0.9; });
       setFlash({ at: Date.now(), delays });
     }
   };
@@ -457,8 +460,17 @@ export default function Ripples({ screen, q: q0, story }) {    // screen: in a p
       const ts = b.list.map((s) => s.t).sort((p, q) => p - q), w = 40 + sym.length * 8 + (b.list.length > 1 ? 22 : 0);
       return { sym, b, w, x: X(ts[Math.floor(ts.length / 2)]) - w / 2 };
     }).sort((p, q) => q.x - p.x);
-    let edge = width - 70;
-    row.forEach((c) => { c.x = Math.min(c.x, edge - c.w); edge = c.x - 6; });
+    // a full row leaves out its least-mentioned assets, never the one picked or your own (it used to drop whichever were
+    // pushed off the left edge, so a picked asset could have no chip to ripple from; 4 Dec 2026)
+    const keepScore = (c) => (c.sym === focus ? 1e6 : 0) + (mySyms.has(c.sym) ? 1e4 : 0) + c.b.list.length;
+    const ideal = new Map(row.map((c) => [c.sym, c.x]));
+    for (let guard = 0; guard < 60; guard++) {
+      let edge = width - 70;
+      row.forEach((c) => { c.x = Math.min(ideal.get(c.sym), edge - c.w); edge = c.x - 6; });
+      if (!row.length || row[row.length - 1].x >= LEFT) break;
+      const drop = row.reduce((a, c) => (keepScore(c) < keepScore(a) ? c : a));
+      row.splice(row.indexOf(drop), 1);
+    }
     row.forEach((c) => {
       if (c.x < LEFT) return;
       const moods = c.b.list.map((s) => s.sentiment).filter((v) => v != null);
@@ -467,10 +479,12 @@ export default function Ripples({ screen, q: q0, story }) {    // screen: in a p
   });
   const chipOf = Object.fromEntries(chips.map((c) => [c.sym, c]));
   const tethers = [];
+  const LIT = 30;                       // the most lines lit for one asset
   chips.forEach((c) => [...c.b.list].sort((x, y) => y.t - x.t).forEach((s, i) => {
     if (ghost(s)) return;
     const p = pos(s), bright = focus === c.sym || (sStory && sStory.id === s.id);
     if (!bright && i >= 8) return;       // the faint web: an asset's eight latest stories, so BTC isn't a hundred lines
+    if (bright && i >= LIT) return;      // lit: its latest LIT (BTC's 232 lines, redrawn every second, flickered)
     // every asset's lines show faintly all the time; the picked asset's or story's light up
     const cx = c.x + c.w / 2, cy = c.y - 14;
     tethers.push({ k: c.sym + s.id, d: `M ${cx} ${cy} C ${cx} ${cy - 50}, ${p.x} ${p.y + 60}, ${p.x} ${p.y + p.r}`, bright });
@@ -546,7 +560,8 @@ export default function Ripples({ screen, q: q0, story }) {    // screen: in a p
   const youLine = (y0, ex, ey) => `M 160 ${y0} C ${160 + (ex - 160) * 0.45} ${y0}, ${ex - (ex - 160) * 0.35} ${ey}, ${ex} ${ey}`;
   const seenY = (y) => y != null && y > 8 && y < H - 8;      // an item scrolled out of the column draws no line
   if (!phone && focus && seenY(youY[focus])) {
-    shown.filter((x) => x.tags.some((g) => g.sym === focus)).forEach((x) => { const p = pos(x), o = fadeAt(p.x); if (o > 0) youLinks.push({ k: "s" + x.id, o, d: youLine(youY[focus], p.x, p.y) }); });
+    shown.filter((x) => x.tags.some((g) => g.sym === focus)).sort((a, b) => b.t - a.t).slice(0, LIT)
+      .forEach((x) => { const p = pos(x), o = fadeAt(p.x); if (o > 0) youLinks.push({ k: "s" + x.id, o, d: youLine(youY[focus], p.x, p.y) }); });
     if (chipOf[focus] && fadeAt(chipOf[focus].x) > 0) youLinks.push({ k: "c", o: fadeAt(chipOf[focus].x), d: youLine(youY[focus], chipOf[focus].x, chipOf[focus].y) });
   } else if (!phone && sStory && !ghost(sStory)) {
     const p = pos(sStory);
