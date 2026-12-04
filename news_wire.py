@@ -43,6 +43,7 @@ FRESH_HOURS = 24          # older headlines are not news any more
 MATCH_HOURS = 36          # a headline joins a story first seen this recently
 KEEP_DAYS = 30            # stories kept this long, for Replay
 MAX_SOURCES = 25          # outlets listed on one story (the count goes on)
+POOL_PAGES = 12           # up to 12,000 recent stories to match against (36 hours at about 300 an hour is ~11,000)
 _HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; MarketNavi/1.0; +https://marketnavi.ai)"}
 
 # A first sort into the three rails, until the AI tags each story: macro words win, then crypto words.
@@ -213,8 +214,16 @@ def run(db, minute: int | None = None, now: datetime | None = None, feed=None, s
     now = now or datetime.now(timezone.utc)
     headlines, stats = collect(now, feed, search)
     since = (now - timedelta(hours=MATCH_HOURS)).isoformat()
-    recent = (db.table("news_stories").select("id,story_key,words,sources,outlets").gte("first_seen", since)
-              .order("first_seen", desc=True).limit(3000).execute().data or [])
+    # every story of the last MATCH_HOURS, a page at a time: the database returns at most 1,000 rows a request, so one
+    # request (asked for 3,000) saw only the latest few hours and older events' new reports started stories of their own
+    # (4 Dec 2026, once more feeds brought about 300 stories an hour)
+    recent = []
+    for page in range(POOL_PAGES):
+        got = (db.table("news_stories").select("id,story_key,words,sources,outlets").gte("first_seen", since)
+               .order("first_seen", desc=True).order("id", desc=True).range(page * 1000, page * 1000 + 999).execute().data or [])
+        recent += got
+        if len(got) < 1000:
+            break
     fresh, changed = merge(recent, headlines, now)
     for i in range(0, len(fresh), 200):
         db.table("news_stories").upsert(fresh[i:i + 200], on_conflict="story_key", ignore_duplicates=True).execute()

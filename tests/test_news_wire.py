@@ -79,6 +79,10 @@ class _Q:
     def limit(self, *_a):
         return self
 
+    def range(self, a, b):
+        self.window = (a, b)
+        return self
+
     @property
     def not_(self):
         return self
@@ -97,6 +101,8 @@ class _Q:
 
     def execute(self):
         rows = [r for r in self.db.rows if all(f(r) for f in self.f)]
+        if getattr(self, "window", None):
+            rows = rows[self.window[0]:self.window[1] + 1]
         if getattr(self, "patch", None) is not None:
             for r in rows:
                 r.update(self.patch)
@@ -139,3 +145,21 @@ def test_searches_look_back_an_hour_with_a_daily_sweep_every_three_hours():
     assert nw.search_window(datetime(2026, 12, 4, 13, 10, tzinfo=timezone.utc)) == "1h"
     assert nw.search_window(datetime(2026, 12, 4, 12, 20, tzinfo=timezone.utc)) == "1d"
     assert nw.search_window(datetime(2026, 12, 4, 12, 40, tzinfo=timezone.utc)) == "1h"
+
+
+def test_the_pool_to_match_against_is_read_a_page_at_a_time():
+    """The database returns at most 1,000 rows a request: the wire reads every recent story, page by page."""
+    from datetime import timedelta
+    pages = []
+
+    class Q(_Q):
+        def range(self, a, b):
+            pages.append(a)
+            return super().range(a, b)
+
+    rows = [{"id": i, "story_key": f"k{i}", "words": [f"w{i}", "x"], "sources": [], "outlets": 1,
+             "first_seen": (NOW - timedelta(minutes=i % 600)).isoformat()} for i in range(2500)]
+    db = _Db(rows)
+    db.table = lambda _n: Q(db)
+    nw.run(db, minute=0, now=NOW, feed=lambda u, o: [], search=lambda q: [])
+    assert pages == [0, 1000, 2000]

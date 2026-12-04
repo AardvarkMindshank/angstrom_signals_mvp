@@ -62,12 +62,20 @@ function spotter(list, mine) {
   };
 }
 
+// every story in the window, a page at a time: the database returns at most 1,000 rows a request, so a busy window
+// (about 300 stories an hour since 4 Dec 2026) lost its newest stories, the ones that matter most
 async function loadStories(from, to) {
-  const { data, error } = await supabase.from("news_stories")
-    .select("id,title,link,source,published_at,first_seen,rail,outlets,sources,assets,topics,sentiment,thread,summary,tagged_at")
-    .gte("published_at", iso(from)).lt("published_at", iso(to)).order("published_at").limit(3000);
-  if (error) throw error;
-  return data || [];
+  const rows = [];
+  for (let page = 0; page < 12; page++) {
+    const { data, error } = await supabase.from("news_stories")
+      .select("id,title,link,source,published_at,first_seen,rail,outlets,sources,assets,topics,sentiment,thread,summary,tagged_at")
+      .gte("published_at", iso(from)).lt("published_at", iso(to)).order("published_at").order("id")
+      .range(page * 1000, page * 1000 + 999);
+    if (error) throw error;
+    rows.push(...(data || []));
+    if (!data || data.length < 1000) break;
+  }
+  return rows;
 }
 
 async function loadMine() {
