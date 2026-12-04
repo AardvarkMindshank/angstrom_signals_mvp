@@ -226,7 +226,7 @@ export default function Ripples({ screen, q: q0, story }) {    // screen: in a p
     if (mode !== "replay") return undefined;
     let live = true;
     const start = new Date(); start.setHours(0, 0, 0, 0); const from = start.getTime() - day * 24 * HOUR;
-    setList(null); setHead(from + 2 * HOUR); seen.current = null; setPan(0);
+    setList(null); setHead(Math.min(Date.now(), from + 2 * HOUR)); seen.current = null; setPan(0);   // never ahead of now
     loadStories(from - SPAN, Math.min(Date.now(), from + 24 * HOUR)).then((rows) => live && setList(rows)).catch(() => live && setErr(T("The news couldn't load just now.")));
     return () => { live = false; };
   }, [mode, day, SPAN]);
@@ -437,7 +437,7 @@ export default function Ripples({ screen, q: q0, story }) {    // screen: in a p
     if (!el) return;
     const top = el.getBoundingClientRect().top, want = how === "list" ? 70 : window.innerHeight * 0.5;
     if (how === "list" || top > want) window.scrollBy({ top: top - want, behavior: "smooth" });
-  }, [sel]);
+  }, [sel, focus]);
   const pickAsset = (sym, from) => {
     if (justDragged.current) return;
     if (focus === sym) { setFocus(null); return; }
@@ -447,6 +447,7 @@ export default function Ripples({ screen, q: q0, story }) {    // screen: in a p
       if (last) setPan(Math.max(0, Math.min(maxPan, at - last.t - SPAN / 3)));
     }
     setSel(null); setFocus(sym);
+    if (phone) bringStory.current = "pond";      // 📱 its latest story and its list come into view under the pond
     // no chip to start from: the ripple starts at the asset's place in your list, else at its latest story
     const own = shown.filter((x) => x.tags.some((g) => g.sym === sym)).sort((a, b) => b.t - a.t);
     if (!from) from = !phone && youY[sym] != null && youY[sym] > 8 && youY[sym] < H - 8 ? { x: 160, y: youY[sym] } : own[0] ? pos(own[0]) : null;
@@ -621,7 +622,7 @@ export default function Ripples({ screen, q: q0, story }) {    // screen: in a p
             <button key={k} type="button" className={filter === k ? "on" : ""} aria-pressed={filter === k} onClick={() => setFilter(k)}>{l}</button>))}
           <span className="rpsep" aria-hidden="true" />
           {[["held", "briefcase", T("Positions")], ["watch", "eye", T("Watchlist")]].map(([k, ic, l]) => (
-            <button key={k} type="button" className={"rpmine" + (only[k] ? " on" : "")} aria-pressed={only[k]} onClick={() => setOnly({ ...only, [k]: !only[k] })}>
+            <button key={k} type="button" className={"rpmine" + (only[k] ? " on" : "")} aria-pressed={only[k]} onClick={() => setOnly((o) => ({ ...o, [k]: !o[k] }))}>
               <Icon n={only[k] ? "check" : ic} size={14} /> {l}</button>))}
         </div>
         <RipSearch toks={toks} onChange={keepQ} alerted={alerted} onAlert={alertSearch} view={view} tagSyms={inView.syms} topics={inView.topics} outlets={inView.outlets} assets={assets.filter((a) => inView.syms.includes(String(a.symbol || "").toUpperCase()))} hit={hit} classify={classify} shownCount={(t) => shown.filter((s) => hit(s, t)).length} />
@@ -785,7 +786,12 @@ export default function Ripples({ screen, q: q0, story }) {    // screen: in a p
             </>) : (<>
               <span className="rpkicker">{T("The stories in view")} · {stories(shown.filter(qm).length)}</span>
               {/* every story in view (a picked one is always among them, highlighted and scrolled to) */}
-              {[...shown].filter((x) => qm(x) || x.id === sel).sort((x, y) => y.t - x.t).slice(0, 400).map((x) => <StoryRow key={x.id} s={x} on={x.id === sel} onPick={() => pickStory(x, true)} />)}
+              {(() => {
+                const all = [...shown].filter((x) => qm(x) || x.id === sel).sort((x, y) => y.t - x.t);
+                const rows = all.slice(0, 600);                 // a busy window holds 500+; the picked one always among them
+                if (sel && !rows.some((x) => x.id === sel)) { const p = all.find((x) => x.id === sel); if (p) rows.push(p); }
+                return rows.map((x) => <StoryRow key={x.id} s={x} on={x.id === sel} onPick={() => pickStory(x, true)} />);
+              })()}
             </>)}
             </div></div>
             <div className="rpgrip" role="separator" aria-orientation="vertical" tabIndex={0} aria-valuemin={20} aria-valuemax={70} aria-valuenow={Math.round(split)}
