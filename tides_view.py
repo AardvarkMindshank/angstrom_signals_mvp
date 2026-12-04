@@ -265,7 +265,7 @@ def wave_lanes(snap: dict) -> dict:
     t_ = snap.get("tide") or {}
     name, plain, _ = td.TIDE_WORDS.get(t_.get("label"), ("Tide", "", ""))
     name, plain = t(name), (t(plain) if plain else "")
-    rows = [{"y": swell_y, "name": t("Swell = the Tide"), "bold": True,
+    rows = [{"y": swell_y, "name": t("The Tide"), "bold": True,
              "state": f"{ {'in': '▲', 'out': '▼'}.get(t_.get('label'), '▶') } {name.lower()} · {plain}",
              "tone": {"in": "#16a34a", "out": "#dc2626"}.get(t_.get("label"), "#64748b")}]
     for i, c in enumerate(cur):
@@ -276,7 +276,7 @@ def wave_lanes(snap: dict) -> dict:
 
 
 def waves(snap: dict, range_key: str = "1Y", phone: bool = False) -> str:
-    """Each voting current's pull (-1 to +1) and the swell (the Tide's score) on one time axis, like the charts:
+    """Each voting current's pull (-1 to +1) and the Tide (their total) on one time axis, like the charts:
     month ticks along the bottom and past Fed decisions as dashed lines. phone: wider, without the names."""
     days = RANGES.get(range_key, 252)
     cur = [c for k in td.CURRENT_KEYS if (c := (snap.get("currents") or {}).get(k)) and c.get("status") == "ok"
@@ -350,7 +350,7 @@ def waves(snap: dict, range_key: str = "1Y", phone: bool = False) -> str:
              f"<line x1='{x0}' x2='{x1}' y1='{swell_y}' y2='{swell_y}' stroke='#94a3b8'/>",
              f"<path d='{path(dict(hist), swell_y, 45)}' fill='none' stroke='#2563eb' stroke-width='2.5'/>"]
     if not phone:
-        body += [t("<text x='12' y='{swell_y_4}' font-size='13' font-weight='700' fill='#64748b'>Swell = the Tide</text>", swell_y_4=swell_y - 4),
+        body += [t("<text x='12' y='{swell_y_4}' font-size='13' font-weight='700' fill='#64748b'>The Tide</text>", swell_y_4=swell_y - 4),
              f"<text x='12' y='{swell_y + 12}' font-size='9.5' fill='{tide_tone}'>{esc(tide_state)}</text>"]
     colours = ("#f97316", "#10b981", "#8b5cf6", "#ec4899", "#14b8a6", "#eab308", "#64748b", "#ef4444", "#0ea5e9")
     for i, c in enumerate(cur):
@@ -367,15 +367,15 @@ def waves(snap: dict, range_key: str = "1Y", phone: bool = False) -> str:
     first, last = dates[0], dates[-1]
     svg = img(f"<svg viewBox='0 0 {vb_w} {height}' width='{vb_w}' height='{height}' font-family='Source Sans Pro, Segoe UI, Helvetica, Arial, "
               f"sans-serif'>" + "".join(body) + "</svg>", "wv",
-              t('Each current and the swell from {first} to {last}', first=first, last=last))
+              t('Each current and the Tide from {first} to {last}', first=first, last=last))
     return ("<div class='card waves'>" + svg + "<div class='foot' style='margin-top:4px'>"
-            + t("Above a lane's line pulls towards risk-taking, below pulls away. The swell is the Tide's score: each "
+            + t("Above a lane's line pulls towards risk-taking, below pulls away. The Tide line is the total: each "
                 "family's average, weighted (money and rates 30%, growth and credit 30%, safe havens 20%, rotation "
                 "20%); the grey band is slack. Dashed lines mark past releases: red Fed rate decisions, amber CPI "
                 "inflation, purple jobs reports. Drawn from the readings, nothing added.") + "</div></div>")
 
 
-WAVES_TITLE = mark("<h4>〰️ The waves: each current's pull, and the swell they make together</h4>")
+WAVES_TITLE = mark("<h4>〰️ The waves: each current's pull, and the Tide they make together</h4>")
 
 
 def card(c: dict) -> str:

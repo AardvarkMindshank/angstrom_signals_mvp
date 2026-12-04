@@ -67,13 +67,13 @@ export default function Tides({ account }) {
 
       <section className="card">
         <div className="bar">
-          <h2 style={{ margin: 0 }}><Icon n="activity" /> {T("The waves: each current's pull, and the swell they make together")}</h2>
+          <h2 style={{ margin: 0 }}><Icon n="activity" /> {T("The waves: each current's pull, and the Tide they make together")}</h2>
           <div className="chips right" role="group" aria-label={T("Time range")}>
             {d.ranges.map((r) => <button key={r} type="button" className={range === r ? "on" : ""} aria-pressed={range === r} onClick={() => pick(r)}>{r}</button>)}
           </div>
         </div>
-        <Waves full={d.waves} phone={d.waves_phone} lanes={d.wave_lanes} alt={T("Each current and the swell")} />
-        <p className="sub">{T("Above a lane's line pulls towards risk-taking, below pulls away. The swell is the Tide's score: each family's average, weighted (money and rates 30%, growth and credit 30%, safe havens 20%, rotation 20%); the grey band is slack. Dashed lines mark past releases: red Fed rate decisions, amber CPI inflation, purple jobs reports. Drawn from the readings, nothing added.")}</p>
+        <Waves full={d.waves} phone={d.waves_phone} lanes={d.wave_lanes} alt={T("Each current and the Tide")} />
+        <p className="sub">{T("Above a lane's line pulls towards risk-taking, below pulls away. The Tide line is the total: each family's average, weighted (money and rates 30%, growth and credit 30%, safe havens 20%, rotation 20%); the grey band is slack. Dashed lines mark past releases: red Fed rate decisions, amber CPI inflation, purple jobs reports. Drawn from the readings, nothing added.")}</p>
       </section>
 
       <section className="card">

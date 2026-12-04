@@ -185,6 +185,6 @@ def test_phone_waves_leave_the_names_to_the_page():
     for key in tv.RANGES:
         svg = base64.b64decode(re.search(r"base64,([^']+)'", tv.waves(snap, key, phone=True)).group(1)).decode()
         assert f"viewBox='0 0 {tv.PHONE_WIDTH[key]} {lanes['height']}'" in svg
-        assert "Swell = the Tide" not in svg and "Credit" not in svg and svg.count("<path") == len(lanes["rows"])
-    assert lanes["rows"][0]["name"] == "Swell = the Tide" and lanes["rows"][0]["bold"]
+        assert "The Tide</text>" not in svg and "Credit" not in svg and svg.count("<path") == len(lanes["rows"])
+    assert lanes["rows"][0]["name"] == "The Tide" and lanes["rows"][0]["bold"]
     assert [r["y"] for r in lanes["rows"]] == sorted(r["y"] for r in lanes["rows"])
