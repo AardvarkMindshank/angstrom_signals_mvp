@@ -191,7 +191,10 @@ export default function Ripples({ screen, q: q0, story }) {    // screen: in a p
   useEffect(() => { if (!screen) return undefined; const f = () => setTall(window.innerHeight); window.addEventListener("resize", f); return () => window.removeEventListener("resize", f); }, [screen]);
   // in a pop-out the pond fills the window's height and everything in it stretches to match
   const S = screen && !phone ? Math.max(0.8, Math.min(1.6, (tall - 120) / 760)) : 1;
-  const H = phone ? 490 : Math.round(760 * S);
+  // 📱 the right-hand line sits near the edge on a phone (64px of a 360px pond was wasted; Angus, 5 Dec 2026), and all
+  // four rows of chips show (only topics and crypto fitted before)
+  const RIGHT = phone ? 16 : 64;
+  const H = phone ? 410 + 4 * 38 + 14 : Math.round(760 * S);
   const LEFT = phone ? 10 : 176;
   const RAIL_Y = phone ? { crypto: 80, stocks: 190, macro: 300 } : { crypto: 120 * S, stocks: 290 * S, macro: 440 * S };
   const ROW0 = phone ? 410 : 580 * S, ROWH = phone ? 38 : 44;
@@ -252,7 +255,7 @@ export default function Ripples({ screen, q: q0, story }) {    // screen: in a p
   }, [needFrom, mode]);
   useEffect(() => { setPan(0); setOlder([]); loadedFrom.current = null; }, [mode]);
   // a finger or the mouse drags the timeline; a trackpad or shift + wheel scrolls it
-  const msPerPx = SPAN / Math.max(200, width - 64 - LEFT);
+  const msPerPx = SPAN / Math.max(200, width - RIGHT - LEFT);
   const maxPan = (mode === "live" ? 7 * 24 : 24) * HOUR;      // a week back live; a replayed day is loaded whole
   const panBy = (dx) => setPan((p) => Math.max(0, Math.min(maxPan, p + dx * msPerPx)));
   useEffect(() => {
@@ -296,7 +299,7 @@ export default function Ripples({ screen, q: q0, story }) {    // screen: in a p
   const mySyms = useMemo(() => new Set([...heldSyms, ...watchSyms]), [heldSyms, watchSyms]);
   const onlySyms = only.held || only.watch ? new Set([...(only.held ? heldSyms : []), ...(only.watch ? watchSyms : [])]) : null;
 
-  const X = (t) => width - 64 - ((viewAt - t) / SPAN) * (width - 64 - LEFT);
+  const X = (t) => width - RIGHT - ((viewAt - t) / SPAN) * (width - RIGHT - LEFT);
   // each story once, however many fetches brought it (an earlier fetch and a later one can share a boundary minute: two
   // copies of one story left stale, unclickable copies on screen, 4 Dec 2026)
   const all = useMemo(() => { const m = new Map(); [...older, ...(list || [])].forEach((s) => m.set(s.id, s)); return [...m.values()]; }, [list, older]);
@@ -462,7 +465,7 @@ export default function Ripples({ screen, q: q0, story }) {    // screen: in a p
   // the asset rows: an asset shows while a story in view names it, under its latest story
   const by = {};
   shown.forEach((s) => s.tags.forEach((g) => { (by[g.sym] = by[g.sym] || { kind: g.kind, key: g.key, list: [] }).list.push(s); }));
-  const kinds = KINDS.filter(([k]) => Object.values(by).some((b) => b.kind === k)).slice(0, phone ? 2 : 4);
+  const kinds = KINDS.filter(([k]) => Object.values(by).some((b) => b.kind === k)).slice(0, 4);
   const rowY = {}; kinds.forEach(([k], i) => { rowY[k] = ROW0 + i * ROWH; });
   const chips = [];
   kinds.forEach(([k]) => {
@@ -476,7 +479,7 @@ export default function Ripples({ screen, q: q0, story }) {    // screen: in a p
     const keepScore = (c) => (c.sym === focus ? 1e6 : 0) + (mySyms.has(c.sym) ? 1e4 : 0) + c.b.list.length;
     const ideal = new Map(row.map((c) => [c.sym, c.x]));
     for (let guard = 0; guard < 60; guard++) {
-      let edge = width - 70;
+      let edge = width - RIGHT - 6;
       row.forEach((c) => { c.x = Math.min(ideal.get(c.sym), edge - c.w); edge = c.x - 6; });
       if (!row.length || row[row.length - 1].x >= LEFT) break;
       const drop = row.reduce((a, c) => (keepScore(c) < keepScore(a) ? c : a));
@@ -519,14 +522,17 @@ export default function Ripples({ screen, q: q0, story }) {    // screen: in a p
     if (sStory) want.push(sStory);
     if (sStory && sStory.thread && !phone) want.push(...shown.filter((x) => x.thread === sStory.thread && x.id !== sStory.id).sort((a, b) => b.t - a.t).slice(0, 2));
     want.push(...[...shown].filter((x) => (x.outlets || 1) >= 4).sort((a, b) => (b.outlets || 1) - (a.outlets || 1)));
-    const boxes = [], most = (phone ? 3 : 6) + (sStory ? 1 : 0);
+    // kept clear: the corner with the time and "Back to now", and the hour marks and chip rows along the bottom
+    const boxes = [{ l: width - RIGHT - 200, r: width, t: 0, b: 70 }, { l: 0, r: width, t: ROW0 - 96, b: H + 400 }], most = (phone ? 3 : 6) + (sStory ? 1 : 0);
+    const hits = (b) => boxes.some((o) => b.l < o.r && b.r > o.l && b.t < o.b && b.b > o.t);
     for (const x of want) {
       if (labelAt.size >= most || labelAt.has(x.id) || ghost(x)) continue;
-      const p = pos(x), up = x.id % 2 === 0 && p.y - p.r > 90, left = Math.max(LEFT, Math.min(width - 230, p.x - 110));
-      const h = 14 + Math.min(3, Math.ceil(String(x.title || "").length / 32)) * 16;
-      const top = up ? p.y - p.r - 12 - h : p.y + p.r + 12;
-      const b = { l: left - 6, r: left + 226, t: top - 6, b: top + h + 6 };
-      if (x !== sStory && boxes.some((o) => b.l < o.r && b.r > o.l && b.t < o.b && b.b > o.t)) continue;
+      const p = pos(x), left = Math.max(LEFT, Math.min(width - (phone ? 190 : 230), p.x - 110));
+      const h = 14 + Math.min(3, Math.ceil(String(x.title || "").length / 32)) * 16, w = phone ? 186 : 226;
+      const boxFor = (up) => { const top = up ? p.y - p.r - 12 - h : p.y + p.r + 12; return { l: left - 6, r: left + w, t: top - 6, b: top + h + 6 }; };
+      let up = x.id % 2 === 0 && p.y - p.r > 90, b = boxFor(up);
+      if (hits(b)) { up = !up && p.y - p.r > 90 ? true : false; b = boxFor(up); }   // the other side of its dot
+      if (hits(b) && x !== sStory) continue;           // still in the way: left out (the picked story's label always shows)
       boxes.push(b); labelAt.set(x.id, up);
     }
   }
@@ -690,7 +696,7 @@ export default function Ripples({ screen, q: q0, story }) {    // screen: in a p
           })}
           {shown.filter((s) => labelled.has(s.id) && !ghost(s)).map((s) => {
             // above the bubble the label hangs from its bottom edge, so a longer title grows upwards, away from the bubble
-            const p = pos(s), up = labelled.get(s.id), on = s.id === sel, left = Math.max(LEFT, Math.min(width - 230, p.x - 110));
+            const p = pos(s), up = labelled.get(s.id), on = s.id === sel, left = Math.max(LEFT, Math.min(width - (phone ? 190 : 230), p.x - 110));
             const at = up ? { bottom: H - (p.y - p.r - 12) } : { top: p.y + p.r + 12 };
             return (
               <React.Fragment key={"l" + s.id}>
@@ -731,8 +737,8 @@ export default function Ripples({ screen, q: q0, story }) {    // screen: in a p
                 return <YouItem key={k} sym={sym} faint={qOn && !you(sym).some(qm)} on={focus === sym} n={n} mood={moodOf(you(sym))} onPick={() => pickAsset(sym, chipOf[sym] ? { x: chipOf[sym].x + chipOf[sym].w / 2, y: chipOf[sym].y } : null)} />; })}
             </div>
           )}
-          <div className="rpnow" /><span className="rpnowlbl">{pan > MIN ? `${pan > 20 * HOUR ? dayOf(viewAt) + " · " : ""}${timeOf(viewAt)}` : mode === "live" ? T("Now") : timeOf(head)}</span>
-          {pan > MIN && <button type="button" className="rpback" onClick={() => setPan(0)}>{mode === "live" ? T("Back to now") : T("Back to the playhead")} <Icon n="arrow-right" size={14} /></button>}
+          <div className="rpnow" style={{ right: RIGHT }} /><span className="rpnowlbl" style={{ right: RIGHT + 6 }}>{pan > MIN ? `${pan > 20 * HOUR ? dayOf(viewAt) + " · " : ""}${timeOf(viewAt)}` : mode === "live" ? T("Now") : timeOf(head)}</span>
+          {pan > MIN && <button type="button" className="rpback" style={{ right: RIGHT + 10 }} onClick={() => setPan(0)}>{mode === "live" ? T("Back to now") : T("Back to the playhead")} <Icon n="arrow-right" size={14} /></button>}
         </div>
 
         <aside className="rppanel" ref={panel} style={{ "--rpl": split + "%" }}>
