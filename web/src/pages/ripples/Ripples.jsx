@@ -377,6 +377,7 @@ export default function Ripples({ screen, q: q0, story }) {    // screen: in a p
     if (sel === s.id && !focus && !keep) { setSel(null); return; }
     if (!keep) setFocus(null);
     setSel(s.id); ripple(s);
+    if (phone) bringStory.current = keep ? "list" : "pond";
     const o = pos(s), delays = {};
     linkOf(s).forEach((x) => { const p = pos(x); delays[x.id] = Math.hypot(p.x - o.x, p.y - o.y) / 0.9; });
     setFlash({ at: Date.now(), delays });
@@ -400,6 +401,16 @@ export default function Ripples({ screen, q: q0, story }) {    // screen: in a p
     want.current = null;
     pickStory(s, !!focus);
   });
+  // 📱 on a phone the story's details sit under the pond: bring them into view. From the pond, only far enough to show
+  // its headline and summary, so the ripple can still be seen; from the list, all the way to the top.
+  const bringStory = useRef(null);
+  useEffect(() => {
+    const how = bringStory.current; bringStory.current = null;
+    const el = how && cols.current && cols.current.querySelector(".rpright");
+    if (!el) return;
+    const top = el.getBoundingClientRect().top, want = how === "list" ? 70 : window.innerHeight * 0.5;
+    if (how === "list" || top > want) window.scrollBy({ top: top - want, behavior: "smooth" });
+  }, [sel]);
   const pickAsset = (sym, from) => {
     if (justDragged.current) return;
     if (focus === sym) { setFocus(null); return; }
