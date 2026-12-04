@@ -2404,5 +2404,6 @@ html:not(.night) .rpback { background: #fff; color: #a77a12; }
    (they were under a long list, out of sight; Angus, 4 Dec 2026) */
 @media (max-width: 760px) {
   .rpcols.picked .rpright { order: -1; padding-bottom: 16px; border-bottom: 1px solid #17243a; }
+  .rpcols.picked { order: -1; }          /* and above For you, straight under the pond (For you can be 1,000px tall) */
   .rpcols.picked .rpleft { min-height: 340px; }
 }
