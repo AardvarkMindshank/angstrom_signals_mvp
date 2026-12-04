@@ -682,14 +682,6 @@ def run_background_checks() -> None:
     except Exception as exc:
         print(f"Journal reviews skipped: {str(exc)[:200]}")
 
-    # 📢 Breaking news (breaking_news.py): once an hour, a draft bulletin for an admin when a massive story breaks.
-    try:
-        import breaking_news
-
-        print(f"Breaking news: {breaking_news.run(supabase, datetime.now(timezone.utc).minute)}")
-    except Exception as exc:
-        print(f"Breaking news skipped: {str(exc)[:200]}")
-
     # 📰 The news wire (news_wire.py): every 10 minutes the market news, grouped into stories and kept (News Flow).
     try:
         import news_wire
@@ -697,6 +689,15 @@ def run_background_checks() -> None:
         print(f"News wire: {news_wire.run(supabase, datetime.now(timezone.utc).minute)}")
     except Exception as exc:
         print(f"News wire skipped: {type(exc).__name__}: {str(exc)[:160]}")
+
+    # 📢 Breaking news (breaking_news.py): right after the wire, from Ripples' stories: a draft bulletin for an admin
+    # when a massive story is spreading.
+    try:
+        import breaking_news
+
+        print(f"Breaking news: {breaking_news.run(supabase, datetime.now(timezone.utc).minute)}")
+    except Exception as exc:
+        print(f"Breaking news skipped: {str(exc)[:200]}")
 
     # 🌊 News alerts (news_alerts.py): right after the wire, each member's assets against the news (counts only).
     try:

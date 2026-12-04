@@ -247,7 +247,7 @@ function PlanBox({ stored, day, step, onSaved }) {
   const add = async (e) => { e.preventDefault(); const t = text.trim(); if (!t || plan.length >= PLAN_MAX) return; if (await save([...plan, { t, s: null }])) setText(""); };
   return (
     <section className="jcheck jpre">
-      <div className="jsechead">{step ? <b className="jstep">{step}</b> : <span className="jmoon"><Icon n="sun" size={18} tone={false} /></span>}
+      <div className="jsechead">{step ? <b className="jstep">{step}</b> : <span className="jmoon"><Icon n="sunrise" size={18} tone={false} /></span>}
         <h2>{T("Your Pre-Trading Check-in: {day}", { day: checkDay(day) })}</h2>
         <span className="m">{T("Your course for the day: the points your Post-Trading Check-in ticks against.")}</span></div>
       {plan.length > 0 && (
@@ -410,7 +410,7 @@ function CheckIn({ row, setRow, day, today, future, stored, auto, onSaved, head 
   const toggleTag = (k) => set({ tags: row.tags.includes(k) ? row.tags.filter((x) => x !== k) : [...row.tags, k] });
   return (
     <section className="jcheck">
-      {head || <div className="jsechead"><span className="jmoon"><Icon n="notebook-pen" size={18} tone={false} /></span><h2>{T("Your Post-Trading Check-in: {day}", { day: checkDay(day) })}</h2>
+      {head || <div className="jsechead"><span className="jmoon"><Icon n="sunset" size={18} tone={false} /></span><h2>{T("Your Post-Trading Check-in: {day}", { day: checkDay(day) })}</h2>
         <span className="m">{T("How this day went. Complete it in the evening or the following day to capture your sentiment.")}</span></div>}
       {future ? <p className="sub">{T("The check-in opens on the day.")}</p> : (
         <>
@@ -444,7 +444,7 @@ function CheckIn({ row, setRow, day, today, future, stored, auto, onSaved, head 
           </div>
           <div className="jnoterow">
             <Mic value={row.note} onChange={(v) => set({ note: v })} max={4000} size={26} big />
-            <label className="jnotebox">{T("Or say it: anything else about the day")}
+            <label className="jnotebox">{T("Type or say anything else about your day")}
               <textarea rows={1} maxLength={4000} value={row.note} onChange={(e) => { set({ note: e.target.value }); e.target.style.height = "auto"; e.target.style.height = Math.min(e.target.scrollHeight, 220) + "px"; }} />
             </label>
             <button type="button" className="primary jsave" disabled={busy} onClick={save}>{row.checked_in_at ? T("Save changes") : T("Save")}</button>

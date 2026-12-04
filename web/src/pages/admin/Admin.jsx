@@ -822,6 +822,29 @@ function TodayVideo() {
   );
 }
 
+// 📋 Every big story the breaking-news check rated (app_settings "breaking_log", newest first): near misses show how
+// close a story came, so the bar can be tuned.
+function BreakingLog({ when }) {
+  const [checks, setChecks] = useState(null);
+  useEffect(() => {
+    supabase.from("app_settings").select("value").eq("key", "breaking_log").limit(1)
+      .then(({ data }) => setChecks(((data && data[0] && data[0].value && data[0].value.checks) || []).slice().reverse())).catch(() => setChecks([]));
+  }, []);
+  if (!checks) return null;
+  return (
+    <section className="admsec">
+      <h3>Big stories rated</h3>
+      {!checks.length ? <p className="m">None yet: the log starts with the first story on 8 or more outlets.</p> : (
+        <ul className="m" style={{ margin: 0, paddingLeft: 18, display: "flex", flexDirection: "column", gap: 4 }}>
+          {checks.slice(0, 25).map((c, i) => (
+            <li key={i}><b style={{ color: c.importance >= c.bar ? "var(--gold)" : undefined }}>{c.importance} of 10</b> (bar {c.bar}) · {c.title} · {c.outlets} outlets · {when(c.at)}{c.why ? ` · ${c.why}` : ""}</li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
 function Bulletins({ when }) {
   const [rows, setRows] = useState(null);
   const [edit, setEdit] = useState({});
@@ -852,7 +875,8 @@ function Bulletins({ when }) {
   return (
     <>
       <TodayVideo />
-      <p className="m">The worker checks the news every hour. A draft appears here only for a massive, widely reported, new story (at most one a day and six a month), and its special video is made straight away. You get an email when it is ready to check.</p>
+      <p className="m">Every 10 minutes the worker looks at Ripples' new stories already carried by 8 or more outlets, and an AI rates each one for crypto and stock investors. A draft appears here only when one is rated 9 of 10 or more (7 when Bitcoin is moving hard): at most one a day and six a month. Its special video is made straight away, and you get an email when it is ready to check.</p>
+      <BreakingLog when={when} />
       {!rows.length && <p className="m">No bulletins yet.</p>}
       {rows.map((r) => (
         <section key={r.id} className="admsec">

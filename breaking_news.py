@@ -1,15 +1,23 @@
-"""📢 Breaking-news bulletins (30 Nov 2026).
+"""📢 Breaking-news bulletins (30 Nov 2026; from Ripples since 4 Dec 2026).
 
-Every hour the background worker (run_alerts.py) looks for a massive market story, and on the rare hour it finds one
-it writes a draft bulletin for an admin to publish or skip (Admin → Bulletins; an email says one is waiting).
+Every 10 minutes, right after the news wire (news_wire.py, the stories Ripples shows), the background worker
+(run_alerts.py) looks for a massive market story, and on the rare round it finds one it writes a draft bulletin for an
+admin to publish or skip (Admin → Bulletins; a notification and an email say one is waiting).
 
-A story counts only when all of these hold:
-- new: first reported in the last 6 hours, and not drafted before (its key words don't match an earlier bulletin's);
-- widely reported: at least MIN_SOURCES different outlets carry it;
-- very important: a low-cost AI rates it at least MIN_IMPORTANCE out of 10 for crypto and stock investors in
-  general (9 to 10 is kept for rare, market-wide events), or at least MOVE_IMPORTANCE when Bitcoin has moved hard
-  at the same time (MOVE_1H in an hour or MOVE_24H in a day);
+It used to run its own news searches once an hour; it now reads Ripples' stories, so the app has one source of news,
+sees a story within minutes, and knows how widely it spread. A story counts only when all of these hold:
+- new and spreading: first seen in the last FRESH_HOURS, and already carried by at least MIN_OUTLETS different
+  outlets (a story that leaps from 2 to 15 outlets in an hour is the clearest sign of breaking news);
+- not drafted before (its key words don't match an earlier bulletin's);
+- very important: an AI rates it at least MIN_IMPORTANCE out of 10 for crypto and stock investors in general (9 to 10
+  is kept for rare, market-wide events), or at least MOVE_IMPORTANCE when Bitcoin has moved hard at the same time
+  (MOVE_1H in an hour or MOVE_24H in a day). Wide coverage alone isn't enough: big political news can be small
+  market news, and the rating tells those apart;
 - and the caps allow it: at most one draft a day and MAX_PER_MONTH a month (drafts that were skipped count too).
+
+Each story is rated once (again only when its outlets have grown by half since), and every rating goes in a log
+(app_settings "breaking_log", shown in Admin → Bulletins) so near misses can be seen and the bar tuned. If the chosen
+AI fails (busy, out of credit, any error), the next AI with a key is asked instead.
 
 The bulletin itself is written by the AI from the headlines only: a short title, two or three plain sentences, and
 what MarketNavi's readings show now. Described, never advice. Prints counts only.
@@ -20,15 +28,15 @@ import json
 import re
 from datetime import datetime, timedelta, timezone
 
-SEARCHES = ("stock market news", "Wall Street", "crypto news", "Bitcoin", "Federal Reserve", "SEC crypto",
-            "markets breaking news")
-FRESH_HOURS = 6
-MIN_SOURCES = 3
+FRESH_HOURS = 3
+MIN_OUTLETS = 8
 MIN_IMPORTANCE = 9
-MOVE_IMPORTANCE = 8
+MOVE_IMPORTANCE = 7
 MOVE_1H, MOVE_24H = 5.0, 10.0          # Bitcoin, percent
 MAX_PER_MONTH = 6
-CANDIDATES = 12                         # the most widely reported new stories the AI looks at, each hour
+CANDIDATES = 8                          # the most widely carried new stories looked at each round
+RERATE_GROWTH = 1.5                     # rate a story again once its outlets have grown by half
+LOG_KEY, LOG_KEEP = "breaking_log", 60
 
 RATE = """You rate news stories for MarketNavi, an app for people who follow crypto and US stocks.
 For each story give importance 0 to 10 for crypto and stock investors in general:
@@ -37,7 +45,7 @@ major powers, a landmark law or court ruling for crypto, a crash or surge across
 9 = very rare and market-wide (an unscheduled policy shock, a top-five coin or mega-cap company in crisis);
 7 to 8 = big for one market or sector; 5 to 6 = notable; 0 to 4 = routine (price updates, opinions, forecasts,
 company results, scheduled data already expected, ads, listicles).
-Be strict: most hours have nothing above 6. Rate the event, not the wording; rumours and opinion pieces are 0 to 3.
+Be strict: most stories, even widely reported ones, are 6 or below; political news matters only when it moves markets. Rate the event, not the wording; rumours and opinion pieces are 0 to 3.
 Reply with JSON only: [{"i": <number>, "importance": <0-10>, "market": "crypto"|"stock"|"both", "why": "<8 words>"}]"""
 
 WRITE = """Write a short MarketNavi news bulletin about this story, from the headlines given (nothing else).
@@ -78,38 +86,37 @@ def seen_before(title: str, keys: list[str]) -> bool:
     return any(news_filter.same_event(words, frozenset(k.split())) for k in keys if k)
 
 
-def fresh_stories(now: float, fetch=None) -> list[dict]:
-    """New, widely reported stories: [{title, source, link, published, sources, outlets}] most reported first."""
-    import news_filter
-    import sentiment
-
-    fetch = fetch or sentiment._fetch_raw
-    raw = []
-    for search in SEARCHES:
-        try:
-            raw += fetch(search)
-        except Exception:
-            pass
-    raw = [r for r in raw if not sentiment.NOT_NEWS.search(str(r.get("title") or ""))]
-    rows, _stats = news_filter.clean_headlines(raw, now, {}, 400)
+def candidates(db, now: datetime) -> list[dict]:
+    """New stories Ripples already sees spreading: [{id, title, source, link, published, outlets, also}], the most
+    widely carried first."""
+    rows = _rows(db.table("news_stories").select("id,title,link,source,first_seen,outlets,sources")
+                 .gte("first_seen", (now - timedelta(hours=FRESH_HOURS)).isoformat()).gte("outlets", MIN_OUTLETS)
+                 .order("outlets", desc=True).limit(CANDIDATES))
     out = []
     for r in rows:
-        stamp = _when(r.get("published_at"))
-        names = [r.get("source")] + list(r.get("also_sources") or [])
-        outlets = len({str(n).strip().lower() for n in names if n})          # different outlets, not repeats
-        if stamp is None or now - stamp > FRESH_HOURS * 3600 or outlets < MIN_SOURCES:
+        if int(r.get("outlets") or 0) < MIN_OUTLETS or not r.get("title"):
             continue
-        words = news_filter.content_words(r.get("title"))
-        also, seen = [], {str(r.get("source") or "").strip().lower()}       # the other outlets' own headlines
-        for item in raw:
-            t, src = str(item.get("title") or ""), str(item.get("source") or "").strip().lower()
-            if src and src not in seen and news_filter.same_event(news_filter.content_words(t), words) and len(also) < 6:
-                seen.add(src)
-                also.append({"title": t, "source": item.get("source"), "link": item.get("link"),
-                             "published": item.get("published")})
-        out.append({"title": r.get("title"), "source": r.get("source"), "link": r.get("link"),
-                    "published": r.get("published_at"), "outlets": outlets, "also": also})
-    return sorted(out, key=lambda x: -x["outlets"])[:CANDIDATES]
+        srcs = [x for x in (r.get("sources") or []) if isinstance(x, dict)]
+        first = str(r.get("source") or "").strip().lower()
+        also = [{"title": x.get("title"), "source": x.get("source"), "link": x.get("link"), "published": x.get("published")}
+                for x in srcs if str(x.get("source") or "").strip().lower() != first][:6]
+        out.append({"id": r.get("id"), "title": r["title"], "source": r.get("source"), "link": r.get("link"),
+                    "published": r.get("first_seen"), "outlets": int(r.get("outlets") or 0), "also": also})
+    return sorted(out, key=lambda x: -x["outlets"])
+
+
+def load_log(db) -> list[dict]:
+    rows = _rows(db.table("app_settings").select("value").eq("key", LOG_KEY).limit(1))
+    value = rows[0].get("value") if rows else None
+    return value.get("checks", []) if isinstance(value, dict) else []
+
+
+def save_log(db, checks: list[dict], now: datetime) -> None:
+    try:
+        db.table("app_settings").upsert({"key": LOG_KEY, "value": {"checks": checks[-LOG_KEEP:]},
+                                         "updated_at": now.isoformat()}).execute()
+    except Exception:
+        pass
 
 
 def bitcoin_move(get=None) -> dict:
@@ -146,9 +153,9 @@ def readings_text(db) -> str:
     return "; ".join(bits)
 
 
-def run(db, minute: int | None = None, now: datetime | None = None, chat=None, fetch=None, get=None) -> str:
-    """The hourly check (minute < 5 of each hour, as the worker runs every 5 minutes). Returns a short count."""
-    if minute is not None and minute >= 5:
+def run(db, minute: int | None = None, now: datetime | None = None, chat=None, get=None) -> str:
+    """Every 10 minutes, right after the news wire (minute % 10 < 5, as the worker runs every 5). Returns a count."""
+    if minute is not None and minute % 10 >= 5:
         return "not this time"
     now = now or datetime.now(timezone.utc)
     recent = _rows(db.table("bulletins").select("created_at,story_key,status").gte(
@@ -158,11 +165,18 @@ def run(db, minute: int | None = None, now: datetime | None = None, chat=None, f
     if any((_when(r.get("created_at")) or 0) > (now - timedelta(hours=24)).timestamp() for r in recent):
         return "one already today"
     keys = [r.get("story_key") or "" for r in recent]
-    stories = [s for s in fresh_stories(now.timestamp(), fetch) if not seen_before(s["title"], keys)]
+    stories = [s for s in candidates(db, now) if not seen_before(s["title"], keys)]
     if not stories:
-        return "no new widely reported story"
+        return f"no new story on {MIN_OUTLETS}+ outlets"
+    log = load_log(db)
+    rated_at = {}
+    for c in log:
+        rated_at[str(c.get("id"))] = max(rated_at.get(str(c.get("id")), 0), int(c.get("outlets") or 0))
+    stories = [s for s in stories if str(s["id"]) not in rated_at or s["outlets"] >= RERATE_GROWTH * rated_at[str(s["id"])]]
+    if not stories:
+        return "big stories already rated"
 
-    chat = chat or default_chat()
+    chat = chat or default_chat(db)
     if chat is None:
         return "no AI available"
     try:
@@ -171,13 +185,17 @@ def run(db, minute: int | None = None, now: datetime | None = None, chat=None, f
         return f"rating failed ({str(exc)[:80]})"
     move = bitcoin_move(get)
     big_move = bool(move) and (abs(move.get("h1", 0)) >= MOVE_1H or abs(move.get("h24", 0)) >= MOVE_24H)
+    bar = MOVE_IMPORTANCE if big_move else MIN_IMPORTANCE
     best = None
-    for i, score, market in rated:
-        if score >= MIN_IMPORTANCE or (big_move and score >= MOVE_IMPORTANCE):
-            if best is None or score > best[1] or (score == best[1] and stories[i]["outlets"] > stories[best[0]]["outlets"]):
-                best = (i, score, market)
+    for i, score, market, why in rated:
+        log.append({"id": stories[i]["id"], "title": str(stories[i]["title"])[:160], "outlets": stories[i]["outlets"],
+                    "importance": score, "market": market, "why": str(why or "")[:80], "bar": bar, "at": now.isoformat()})
+        if score >= bar and (best is None or score > best[1] or (score == best[1] and stories[i]["outlets"] > stories[best[0]]["outlets"])):
+            best = (i, score, market)
+    save_log(db, log, now)
     if best is None:
-        return f"{len(stories)} new stories, none massive"
+        top = max((r[1] for r in rated), default=0)
+        return f"{len(stories)} big stories rated, none massive (top {top:g} of 10, bar {bar})"
     try:
         row = draft(db, stories[best[0]], best[1], best[2], move, chat)
     except Exception as exc:
@@ -189,19 +207,33 @@ def run(db, minute: int | None = None, now: datetime | None = None, chat=None, f
     return "1 draft written"
 
 
-def default_chat():
-    """The low-cost AI that rates and writes, or None when none is set up."""
+FALLBACK = ("claude", "grok", "chatgpt", "gemini")
+
+
+def default_chat(db=None):
+    """The AI that rates and writes: the admin's choice for briefings first, then every other AI with a key, in turn,
+    when one fails (busy, out of credit, any error). None when no AI is set up."""
     import ai_providers
 
-    provider = ai_providers.pick("briefing", None)
-    if not ai_providers.available(provider):
+    first = ai_providers.pick("briefing", ai_providers.app_choice(db, "briefing") if db is not None else None)
+    order = [p for p in dict.fromkeys([first, *FALLBACK]) if p in ai_providers.PROVIDERS and ai_providers.available(p)]
+    if not order:
         return None
-    return lambda system, text, n: ai_providers.chat(provider, system, [{"role": "user", "content": text}],  # noqa: E731
-                                                   max_tokens=n, json_only=True, timeout=90)[0]
+
+    def chat(system, text, n):
+        last = None
+        for p in order:
+            try:
+                return ai_providers.chat(p, system, [{"role": "user", "content": text}], max_tokens=n, json_only=True,
+                                         timeout=90)[0]
+            except Exception as exc:          # busy, no credit, timed out: the next AI
+                last = exc
+        raise last or RuntimeError("no AI answered")
+    return chat
 
 
-def rate(stories: list[dict], chat) -> list[tuple[int, float, str]]:
-    """The AI's ratings: [(story index, importance, market)]."""
+def rate(stories: list[dict], chat) -> list[tuple[int, float, str, str]]:
+    """The AI's ratings: [(story index, importance, market, why)]."""
     listing = "\n".join(f"{i}. {s['title']} ({s['source']}; {s['outlets']} outlets)" for i, s in enumerate(stories))
     rated = _json(chat(RATE, listing, 1200)) or []
     out = []
@@ -211,7 +243,7 @@ def rate(stories: list[dict], chat) -> list[tuple[int, float, str]]:
         except (TypeError, ValueError, AttributeError):
             continue
         if 0 <= i < len(stories):
-            out.append((i, score, r.get("market") if r.get("market") in ("crypto", "stock", "both") else "both"))
+            out.append((i, score, r.get("market") if r.get("market") in ("crypto", "stock", "both") else "both", r.get("why") or ""))
     return out
 
 

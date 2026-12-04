@@ -999,8 +999,14 @@ a.btnlink:hover { background: var(--ang-hover); }
 
 /* 📱 Phones and tablets held upright: a compact header (logo and icons, then search) and the pages as a tab bar
    along the bottom. Wider screens keep one header row; up to 1279 px it drops the beta badge to fit. */
-.pages a svg { display: none; }
-@media (min-width: 1024px) and (max-width: 1279px) { .top .beta { display: none; } .top .brand > span:not(.beta) { display: none; } .top { gap: 10px; padding: 10px 24px; flex-wrap: nowrap; } .top .search { flex: 1 1 150px; min-width: 120px; max-width: 220px; } .pages a { padding: 8px 8px; white-space: nowrap; } .top .right { gap: 0; } }
+/* 🧭 the page icons beside their names on wider screens too (Angus, 4 Dec 2026), in each page's own colour: soft until
+   that page is open; the phone's tab bar below shows them above the names */
+@media (min-width: 1024px) {
+  .pages a { display: inline-flex; align-items: center; gap: 7px; }
+  .pages a svg { width: 17px; height: 17px; flex: none; color: var(--pc, var(--gold)); opacity: .7; transition: opacity .15s; }
+  .pages a:hover svg, .pages a.on svg { opacity: 1; }
+}
+@media (min-width: 1024px) and (max-width: 1279px) { .top .beta { display: none; } .top .brand > span:not(.beta) { display: none; } .top { gap: 10px; padding: 10px 24px; flex-wrap: nowrap; } .top .search { flex: 1 1 150px; min-width: 120px; max-width: 220px; } .pages a { padding: 8px 7px; white-space: nowrap; gap: 5px; } .pages a svg { width: 15px; height: 15px; } .top .right { gap: 0; } }
 @media (max-width: 1023px) {
   .top { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 8px 6px; padding: 8px 10px 10px 14px; position: static;
     backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--ang-page); }   /* a filter here would pin the tab bar to the header */

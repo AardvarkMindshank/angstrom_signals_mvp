@@ -8,13 +8,12 @@ import macro_calendar
 NOW = datetime(2026, 11, 30, 10, 0, tzinfo=timezone.utc)
 
 
-def _rss(when):
-    stamp = when.strftime("%a, %d %b %Y %H:%M:%S GMT")
-    return lambda search: [
-        {"title": "Fed announces emergency rate cut of one point", "source": s, "published": stamp, "link": f"https://{s}.example/a"}
-        for s in ("Reuters", "Bloomberg", "CNBC", "AP")
-    ] + [{"title": "Bitcoin price today", "source": "X", "published": stamp, "link": "https://x.example"},
-         {"title": "Five stocks to watch this week", "source": "Blog", "published": stamp, "link": "https://b.example"}]
+def _stories(when, outlets=10, title="Fed announces emergency rate cut of one point", sid=1):
+    """Ripples' story pool (news_stories), as the news wire keeps it."""
+    srcs = [{"title": title, "source": s, "link": f"https://{s}.example/a", "published": when.isoformat()}
+            for s in ("Reuters", "Bloomberg", "CNBC", "AP", "FT", "WSJ", "BBC", "Axios", "NYT", "Barron's")[:outlets]]
+    return [{"id": sid, "title": title, "link": "https://reuters.example/a", "source": "Reuters",
+             "first_seen": when.isoformat(), "outlets": outlets, "sources": srcs}]
 
 
 class _Q:
@@ -25,7 +24,8 @@ class _Q:
         return self
 
     def gte(self, col, val):
-        self.f.append(lambda r: str(r.get(col)) >= str(val))
+        num = isinstance(val, (int, float))
+        self.f.append(lambda r: (float(r.get(col) or 0) >= val) if num else str(r.get(col)) >= str(val))
         return self
 
     def eq(self, col, val):
@@ -44,6 +44,11 @@ class _Q:
 
     def insert(self, row):
         self.db.inserted.append(row)
+        return self
+
+    def upsert(self, row):
+        self.db.tables.setdefault(self.name, [])
+        self.db.tables[self.name] = [r for r in self.db.tables[self.name] if r.get("key") != row.get("key")] + [row]
         return self
 
     def execute(self):
@@ -75,32 +80,45 @@ def _on(monkeypatch):
     monkeypatch.setattr(bn, "tell_admin", lambda row: "sent")
 
 
-def test_a_massive_widely_reported_story_becomes_one_draft(monkeypatch):
+def _db(when=None, outlets=10, **more):
+    return _Db({"news_stories": _stories(when or NOW - timedelta(hours=1), outlets), **more})
+
+
+def test_a_massive_story_spreading_in_ripples_becomes_one_draft(monkeypatch):
     _on(monkeypatch)
-    db = _Db()
-    out = bn.run(db, 2, NOW, chat=_chat(), fetch=_rss(NOW - timedelta(hours=1)))
+    db = _db()
+    out = bn.run(db, 2, NOW, chat=_chat())
     assert out == "1 draft written" and len(db.inserted) == 1
     row = db.inserted[0]
     assert row["status"] == "draft" and row["importance"] == 9.5 and len(row["sources"]) >= 3
+    checks = bn.load_log(db)
+    assert checks and checks[-1]["importance"] == 9.5 and checks[-1]["outlets"] == 10 and checks[-1]["bar"] == 9
 
 
-def test_only_once_an_hour_and_not_routine_or_old_or_repeated(monkeypatch):
+def test_every_ten_minutes_and_only_big_new_unrated_stories(monkeypatch):
     _on(monkeypatch)
-    assert bn.run(_Db(), 30, NOW) == "not this time"
-    assert bn.run(_Db(), 2, NOW, chat=_chat(7), fetch=_rss(NOW - timedelta(hours=1))).endswith("none massive")
-    assert bn.run(_Db(), 2, NOW, chat=_chat(), fetch=_rss(NOW - timedelta(hours=9))) == "no new widely reported story"
+    assert bn.run(_db(), 7, NOW) == "not this time"
+    assert bn.run(_db(), 12, NOW, chat=_chat(7)).startswith("1 big stories rated, none massive")
+    assert bn.run(_db(outlets=5), 2, NOW, chat=_chat()) == f"no new story on {bn.MIN_OUTLETS}+ outlets"
+    assert bn.run(_db(NOW - timedelta(hours=5)), 2, NOW, chat=_chat()) == f"no new story on {bn.MIN_OUTLETS}+ outlets"
     key = bn.story_key("Fed announces emergency rate cut of one point")
-    seen = _Db({"bulletins": [{"created_at": (NOW - timedelta(days=3)).isoformat(), "story_key": key, "status": "skipped"}]})
-    assert bn.run(seen, 2, NOW, chat=_chat(), fetch=_rss(NOW - timedelta(hours=1))) == "no new widely reported story"
+    seen = _db(bulletins=[{"created_at": (NOW - timedelta(days=3)).isoformat(), "story_key": key, "status": "skipped"}])
+    assert bn.run(seen, 2, NOW, chat=_chat()) == f"no new story on {bn.MIN_OUTLETS}+ outlets"
+    # rated once: the same story isn't asked about again, until its outlets have grown by half
+    db = _db()
+    bn.run(db, 2, NOW, chat=_chat(6))
+    assert bn.run(db, 12, NOW, chat=_chat(6)) == "big stories already rated"
+    db.tables["news_stories"][0]["outlets"] = 15
+    assert bn.run(db, 22, NOW, chat=_chat(6)).startswith("1 big stories rated")
 
 
 def test_caps_a_day_and_a_month(monkeypatch):
     _on(monkeypatch)
-    today = _Db({"bulletins": [{"created_at": (NOW - timedelta(hours=5)).isoformat(), "story_key": "x", "status": "published"}]})
-    assert bn.run(today, 2, NOW, chat=_chat(), fetch=_rss(NOW)) == "one already today"
-    month = _Db({"bulletins": [{"created_at": (NOW - timedelta(days=d + 2)).isoformat(), "story_key": str(d), "status": "skipped"}
-                               for d in range(bn.MAX_PER_MONTH)]})
-    assert bn.run(month, 2, NOW, chat=_chat(), fetch=_rss(NOW)) == "month's cap reached"
+    today = _db(bulletins=[{"created_at": (NOW - timedelta(hours=5)).isoformat(), "story_key": "x", "status": "published"}])
+    assert bn.run(today, 2, NOW, chat=_chat()) == "one already today"
+    month = _db(bulletins=[{"created_at": (NOW - timedelta(days=d + 2)).isoformat(), "story_key": str(d), "status": "skipped"}
+                           for d in range(bn.MAX_PER_MONTH)])
+    assert bn.run(month, 2, NOW, chat=_chat()) == "month's cap reached"
 
 
 def test_advice_words_keep_a_draft_out(monkeypatch):
@@ -110,13 +128,31 @@ def test_advice_words_keep_a_draft_out(monkeypatch):
         if system == bn.RATE:
             return json.dumps([{"i": 0, "importance": 10, "market": "both"}])
         return json.dumps({"title": "Rates cut", "summary": "You should buy now.", "readings": ""})
-    assert bn.run(_Db(), 2, NOW, chat=chat, fetch=_rss(NOW - timedelta(hours=1))) == "draft not usable"
+    assert bn.run(_db(), 2, NOW, chat=chat) == "draft not usable"
 
 
 def test_a_big_bitcoin_move_lowers_the_bar(monkeypatch):
     _on(monkeypatch)
     monkeypatch.setattr(bn, "bitcoin_move", lambda get=None: {"h1": -6.0, "h24": -8.0})
-    assert bn.run(_Db(), 2, NOW, chat=_chat(8), fetch=_rss(NOW - timedelta(hours=1))) == "1 draft written"
+    assert bn.run(_db(), 2, NOW, chat=_chat(bn.MOVE_IMPORTANCE)) == "1 draft written"
+
+
+def test_when_one_ai_fails_the_next_is_asked(monkeypatch):
+    import ai_providers
+    asked = []
+
+    def fake(provider, system, messages, **kw):
+        asked.append(provider)
+        if provider == "grok":
+            raise RuntimeError("Grok answered 429: at capacity")
+        return ("ok", True)
+    monkeypatch.setattr(ai_providers, "available", lambda p: p in ("grok", "claude"))
+    monkeypatch.setattr(ai_providers, "app_choice", lambda db, use: "grok")
+    monkeypatch.setattr(ai_providers, "chat", fake)
+    chat = bn.default_chat(object())
+    assert chat("s", "t", 10) == "ok" and asked == ["grok", "claude"]
+    monkeypatch.setattr(ai_providers, "available", lambda p: False)
+    assert bn.default_chat(object()) is None
 
 
 def test_market_dates_are_named_but_never_a_storm_warning():

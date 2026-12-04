@@ -526,12 +526,12 @@ def sample_bulletin(db, chat=None, hours: int = 24) -> dict | None:
     """For a test: the most important widely reported story of the last `hours`, written as a bulletin (not saved)."""
     import breaking_news as bn
     bn.FRESH_HOURS = hours
-    chat = chat or bn.default_chat()
-    stories = bn.fresh_stories(datetime.now(timezone.utc).timestamp())
+    chat = chat or bn.default_chat(db)
+    stories = bn.candidates(db, datetime.now(timezone.utc))       # Ripples' widely carried stories
     if not stories or chat is None:
         return None
     rated = sorted(bn.rate(stories, chat), key=lambda r: -r[1])
-    for i, score, market in rated[:3]:
+    for i, score, market, _why in rated[:3]:
         row = bn.draft(db, stories[i], score, market, bn.bitcoin_move(), chat)
         if row:
             print(f"Sample story: rated {score:g}, {stories[i]['outlets']} outlets")
