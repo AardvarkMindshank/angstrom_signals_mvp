@@ -699,7 +699,7 @@ export default function Ripples({ screen, q: q0, story }) {    // screen: in a p
               </>}
             </div>
           </div>}
-          <div className="rpcols" ref={cols}>
+          <div className={"rpcols" + (shownStory ? " picked" : "")} ref={cols}>
             {/* the left is always articles: the picked asset's, or every story in view */}
             <div className="rpleft"><div className="rpscroll" ref={leftList}>{focus ? (<>
               <span className="rpkicker">{T("In the news")}</span>

@@ -2398,3 +2398,10 @@ html:not(.night) .rpback { background: #fff; color: #a77a12; }
 .ripmark { display: inline-flex; align-items: center; gap: 3px; color: var(--t-blue, var(--gold)); text-decoration: none; font-weight: 600; white-space: nowrap; }
 .ripmark:hover { text-decoration: underline; }
 .ripmark svg { vertical-align: -2px; }
+
+/* 📱 Ripples on a phone: a picked story's details come first, straight under the pond, above the list of stories
+   (they were under a long list, out of sight; Angus, 4 Dec 2026) */
+@media (max-width: 760px) {
+  .rpcols.picked .rpright { order: -1; padding-bottom: 16px; border-bottom: 1px solid #17243a; }
+  .rpcols.picked .rpleft { min-height: 340px; }
+}
