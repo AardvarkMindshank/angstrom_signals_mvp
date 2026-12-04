@@ -83,7 +83,7 @@ async function loadMine() {
   return { held: Object.values(held).sort((a, b) => b.value - a.value), watch };
 }
 
-export default function Ripples({ screen, q: q0 }) {    // screen: in a pop-out window of its own (lib/screen.js)
+export default function Ripples({ screen, q: q0, story }) {    // screen: in a pop-out window of its own (lib/screen.js)
   const box = useRef(null);
   const [width, setWidth] = useState(1000);
   const [list, setList] = useState(null);          // the stories in view (live) or of the replayed day
@@ -381,6 +381,25 @@ export default function Ripples({ screen, q: q0 }) {    // screen: in a pop-out 
     linkOf(s).forEach((x) => { const p = pos(x); delays[x.id] = Math.hypot(p.x - o.x, p.y - o.y) / 0.9; });
     setFlash({ at: Date.now(), delays });
   };
+  // 🔔 Opened from a news alert (#ripples/<search>/<story id>): that story is picked once it's on screen; when it's
+  // older than the screen shows, the view moves back to it first (its hours load as for a drag back).
+  const want = useRef(story ? String(story) : null);
+  const wantTried = useRef(false);
+  useEffect(() => {
+    if (!want.current || !list) return;
+    const s = view.find((x) => String(x.id) === want.current);
+    const goTo = (t) => setPan(Math.max(0, Math.min(maxPan, at - t - SPAN / 3)));
+    if (!s) {
+      if (wantTried.current) return;
+      wantTried.current = true;
+      supabase.from("news_stories").select("published_at").eq("id", want.current).limit(1)
+        .then(({ data }) => { const t = data && data[0] && Date.parse(data[0].published_at); if (t) goTo(t); else want.current = null; }, () => { want.current = null; });
+      return;
+    }
+    if (!shown.some((x) => x.id === s.id)) { if (s.t > viewAt || viewAt - s.t > SPAN) goTo(s.t); return; }
+    want.current = null;
+    pickStory(s, !!focus);
+  });
   const pickAsset = (sym, from) => {
     if (justDragged.current) return;
     if (focus === sym) { setFocus(null); return; }

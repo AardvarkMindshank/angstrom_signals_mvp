@@ -73,8 +73,13 @@ export default function Alerts() {
     if (n.alert_type === "bulletin") return "#admin/bulletins";
     if (n.alert_type === "broadcast") return null;
     if (String(n.alert_type).startsWith("news_")) {        // a news alert opens Ripples, searched for what it is about
-      const m = /^news:(mine|spike|tone|quiet|topic|search):([^:]+)/.exec(String(n.asset_symbol || ""));
-      return m ? `#ripples/${encodeURIComponent(m[2])}` : "#ripples";
+      // …and with the story it is about picked, when it names one (the key ends "@<story id>")
+      const k = String(n.asset_symbol || ""), at = k.lastIndexOf("@"), id = at > 0 && /^\d+$/.test(k.slice(at + 1)) ? k.slice(at + 1) : "";
+      const base = id ? k.slice(0, at) : k;
+      const m = /^news:(mine|spike|tone|quiet|topic|search):([^:]+)/.exec(base);
+      const big = /^news:big:(\d+)/.exec(base);
+      const story = id || (big ? big[1] : "");
+      return "#ripples" + (m ? "/" + encodeURIComponent(m[2]) : story ? "/" : "") + (story ? "/" + story : "");
     }
     if (n.alert_type === "funnel") return "#signals/" + (String(n.message || "").toLowerCase().includes("equit") ? "equity" : "crypto");
     if (!s) return null;

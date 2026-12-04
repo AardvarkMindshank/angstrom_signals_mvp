@@ -207,7 +207,7 @@ def member_alerts(on: dict, held: dict, watch: set, facts: dict, moves: dict, se
             msg = t("{sym} is in the news: “{title}” ({n} outlets).", sym=sym, title=_short(top.get("title")), n=int(top.get("outlets") or 1))
             if more:
                 msg += " " + t("And {n} more new stories.", n=more)
-            out.append({"kind": "mine", "key": f"news:mine:{sym}", "sym": sym, "message": msg, "q": sym})
+            out.append({"kind": "mine", "key": f"news:mine:{sym}", "sym": sym, "message": msg, "q": sym, "story": top.get("id")})
         if on["spike"] and f and f["spike"]:
             n, x = f["spike"]
             msg = (t("{sym}: {n} stories in the last 2 hours, about {x}× its usual coverage.", sym=sym, n=n, x=x) if x
@@ -258,7 +258,7 @@ def member_alerts(on: dict, held: dict, watch: set, facts: dict, moves: dict, se
             else:
                 msg = t("New on your Ripples search “{q}”: “{title}”.", q=q, title=_short(fresh[0].get("title"))) \
                     + (" " + t("And {n} more new stories.", n=len(fresh) - 1) if len(fresh) > 1 else "")
-            out.append({"kind": "search", "key": f"news:search:{q.lower()}", "sym": "", "q": q, "message": msg})
+            out.append({"kind": "search", "key": f"news:search:{q.lower()}", "sym": "", "q": q, "message": msg, "story": fresh[0].get("id")})
     return out
 
 
@@ -335,7 +335,7 @@ def run(db, minute: int | None = None, now: datetime | None = None) -> str:
     hour: dict[str, int] = {}
     for r in sent_rows:
         uid, at = str(r.get("user_id")), _ts(r.get("created_at")) or 0
-        k = str(r.get("asset_symbol") or "")
+        k = str(r.get("asset_symbol") or "").split("@", 1)[0]
         for one in (k.removeprefix("news:digest:").split("|") if k.startswith("news:digest:") else [k]):
             d = sent.setdefault(uid, {})
             d[one] = max(d.get(one, 0), at)
@@ -361,7 +361,9 @@ def run(db, minute: int | None = None, now: datetime | None = None) -> str:
         try:
             cands = member_alerts(on, held, watch - set(held), facts, moves, searches, recent, symbols, outlets, spot, now_ts)
             one_by_one, rolled = choose(cands, sent.get(uid, {}), hour.get(uid, 0), now_ts)
-            rows = [{"user_id": uid, "alert_type": f"news_{c['kind']}", "asset_name": c["sym"], "asset_symbol": c["key"],
+            # the key, and the story the alert is about after an "@" (the app opens Ripples with it picked)
+            rows = [{"user_id": uid, "alert_type": f"news_{c['kind']}", "asset_name": c["sym"],
+                     "asset_symbol": c["key"] + (f"@{c['story']}" if c.get("story") else ""),
                      "message": c["message"]} for c in one_by_one]
             if rolled:
                 names = [c["sym"] or c["q"] or t("a big story") for c in rolled]
@@ -380,7 +382,11 @@ def run(db, minute: int | None = None, now: datetime | None = None) -> str:
 
 
 def link_for(alert_type: str, key: str) -> str:
-    """Where an alert opens in the app: Ripples, searched for its asset, topic or saved search."""
-    k = str(key or "")
+    """Where an alert opens in the app: Ripples, searched for its asset, topic or saved search, with the story it is
+    about picked (Alerts.jsx reads the same key)."""
+    k, _, story = str(key or "").partition("@")
+    story = story if story.isdigit() else ""
     m = re.match(r"news:(mine|spike|tone|quiet|topic|search):([^:]+)", k)
-    return f"#ripples/{m.group(2)}" if m else "#ripples"
+    big = re.match(r"news:big:(\d+)", k)
+    story = story or (big.group(1) if big else "")
+    return "#ripples" + (f"/{m.group(2)}" if m else "/" if story else "") + (f"/{story}" if story else "")
