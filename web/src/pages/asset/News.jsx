@@ -6,6 +6,7 @@ import { COVERAGE } from "./words.js";
 import Pill from "../../components/Pill.jsx";
 import { pillColours } from "../../lib/sentiment.js";
 import SentimentChart from "../../components/SentimentChart.jsx";
+import Icon from "../../components/Icon.jsx";
 
 const sc = (s) => (s == null ? null : Math.round((Number(s) - 50) * 2));
 const tr = (obj, field) => (obj && obj.tr && obj.tr[lang] && obj.tr[lang][field]) || null;
@@ -15,7 +16,7 @@ const tr = (obj, field) => (obj && obj.tr && obj.tr[lang] && obj.tr[lang][field]
 // story into view, highlighted; hover or click a story (its score badge) to light up its dot on the strip.
 const keyOf = (h) => h.id || h.link;
 
-export default function News({ rep, score, at, subject, bars, priceName }) {
+export default function News({ rep, score, at, subject, bars, priceName, ripplesQ }) {
   const [open, setOpen] = useState(null);
   const [sel, setSel] = useState(null);      // the story chosen on the strip or in the list
   const [hot, setHot] = useState(null);      // the story under the pointer, in either place
@@ -75,7 +76,9 @@ export default function News({ rep, score, at, subject, bars, priceName }) {
                   title={T("Show this story on the strip above")}>{signed(s)}</button>
                 <div>
                   <a href={h.link} target="_blank" rel="noopener noreferrer" className="b">{(h.tr && h.tr[lang]) || h.title}</a>
-                  <div className="m">{h.source}{(h.also_sources || []).length ? " " + T("and {n} more", { n: h.also_sources.length }) : ""} · {ago(h.published_at)}</div>
+                  <div className="m">{h.source}{(h.also_sources || []).length ? " " + T("and {n} more", { n: h.also_sources.length }) : ""} · {ago(h.published_at)}
+                    {h.ripples && h.outlets ? <> · <a className="ripmark" href={"#ripples" + (ripplesQ ? "/" + encodeURIComponent(ripplesQ) : "")}
+                      title={T("A big story spreading on Ripples. Open Ripples to see it.")}><Icon n="radio" size={13} /> {T("{n} outlets", { n: h.outlets })}</a></> : null}</div>
                   {h.note && (open === k ? <p className="sub" style={{ margin: "4px 0 0" }}>{h.note}</p>
                     : <button type="button" className="linkish" onClick={() => { setOpen(k); setSel(k); }}>{T("Why this score")}</button>)}
                 </div>
