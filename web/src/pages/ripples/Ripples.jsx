@@ -405,7 +405,10 @@ export default function Ripples({ screen, q: q0, story }) {    // screen: in a p
   // 🔔 Opened from a news alert: #ripples/<search>/<story id>, or /~<headline> for an alert that names its story only in
   // its words (alerts sent before 4 Dec 2026). The story is picked once it's in view, even a single outlet's report the
   // pond would otherwise leave out; when it's older than the screen shows, the view moves back to it first.
-  const want = useRef(story ? String(story) : null);
+  // "<story>!<SYM>": the story to pick and the asset to select (an alert about an asset; either part may be empty)
+  const [storyPart, symPart] = String(story || "").split("!");
+  const want = useRef(storyPart || null);
+  const wantSym = useRef(symPart ? symPart.toUpperCase() : null);
   const wantTried = useRef(false);
   useEffect(() => {
     if (!want.current || !list) return;
@@ -429,7 +432,17 @@ export default function Ripples({ screen, q: q0, story }) {    // screen: in a p
     want.current = null;
     if (filter !== "all" && s.rail !== filter) setFilter("all");
     if (only.held || only.watch) setOnly({ held: false, watch: false });
-    pickStory(s, !!focus);
+    const sym = wantSym.current; wantSym.current = null;
+    if (sym && s.tags.some((g) => g.sym.toUpperCase() === sym)) { setFocus(s.tags.find((g) => g.sym.toUpperCase() === sym).sym); pickStory(s, true); }
+    else pickStory(s, !!focus);
+  });
+  // an alert about an asset with no story to pick: the asset is selected, with its ripple, once the news is in
+  useEffect(() => {
+    if (!wantSym.current || want.current || !list) return;
+    const sym = Object.keys(by).find((k) => k.toUpperCase() === wantSym.current) || view.find((x) => x.tags.some((g) => g.sym.toUpperCase() === wantSym.current))?.tags.find((g) => g.sym.toUpperCase() === wantSym.current)?.sym;
+    if (!sym) return;
+    wantSym.current = null;
+    pickAsset(sym, chipOf[sym] ? { x: chipOf[sym].x + chipOf[sym].w / 2, y: chipOf[sym].y } : null);
   });
   // 📱 on a phone the story's details sit under the pond: bring them into view. From the pond, only far enough to show
   // its headline and summary, so the ripple can still be seen; from the list, all the way to the top.

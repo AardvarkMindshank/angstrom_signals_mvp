@@ -81,9 +81,12 @@ export default function Alerts() {
       // an alert from before stories were named by id: its headline, quoted in the message
       const quoted = /“([^”]{12,})”/.exec(String(n.message || ""));
       const story = id || (big ? big[1] : "") || (quoted ? "~" + quoted[1] : "");
-      // with its story: the whole pond, that story picked (a search would grey out everything else); without one (a
-      // spike, a change of tone): Ripples searched for what it is about
-      return story ? "#ripples//" + encodeURIComponent(story) : m ? "#ripples/" + encodeURIComponent(m[2]) : "#ripples";
+      // the whole pond (a search would grey out everything else), with the story picked and, for an alert about an
+      // asset, that asset selected so its links light up ("!SYM"; Angus, 5 Dec 2026). A topic or a saved search opens
+      // Ripples searched for it.
+      const sym = m && /^(mine|spike|tone|quiet)$/.test(m[1]) ? m[2] : "";
+      if (story || sym) return "#ripples//" + encodeURIComponent(story) + (sym ? "!" + encodeURIComponent(sym) : "");
+      return m ? "#ripples/" + encodeURIComponent(m[2]) : "#ripples";
     }
     if (n.alert_type === "funnel") return "#signals/" + (String(n.message || "").toLowerCase().includes("equit") ? "equity" : "crypto");
     if (!s) return null;

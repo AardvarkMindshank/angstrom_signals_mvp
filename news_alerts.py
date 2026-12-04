@@ -389,4 +389,7 @@ def link_for(alert_type: str, key: str) -> str:
     m = re.match(r"news:(mine|spike|tone|quiet|topic|search):([^:]+)", k)
     big = re.match(r"news:big:(\d+)", k)
     story = story or (big.group(1) if big else "")
-    return f"#ripples//{story}" if story else f"#ripples/{m.group(2)}" if m else "#ripples"
+    sym = m.group(2) if m and m.group(1) in ("mine", "spike", "tone", "quiet") else ""
+    if story or sym:          # the whole pond, the story picked and the asset selected (Alerts.jsx builds the same)
+        return f"#ripples//{story}" + (f"!{sym}" if sym else "")
+    return f"#ripples/{m.group(2)}" if m else "#ripples"

@@ -117,7 +117,7 @@ def test_run_end_to_end_counts_only():
     assert "1 members checked" in line and "1 alerts" in line
     assert db.inserted[0]["alert_type"] == "news_mine" and db.inserted[0]["asset_symbol"].startswith("news:mine:XRP@")
     assert na.run(db, minute=7, now=NOW) == "not this round"
-    assert na.link_for("news_mine", "news:mine:XRP") == "#ripples/XRP"
+    assert na.link_for("news_mine", "news:mine:XRP") == "#ripples//!XRP"
 
 
 def test_saved_search_spots_untagged_assets_and_waits_for_enough_stories():
@@ -137,6 +137,7 @@ def test_saved_search_spots_untagged_assets_and_waits_for_enough_stories():
 
 
 def test_an_alert_opens_ripples_with_its_story_picked():
-    assert na.link_for("news_mine", "news:mine:XRP@4512") == "#ripples//4512"
+    assert na.link_for("news_mine", "news:mine:XRP@4512") == "#ripples//4512!XRP"
     assert na.link_for("news_big", "news:big:77") == "#ripples//77"
-    assert na.link_for("news_spike", "news:spike:BTC") == "#ripples/BTC"
+    assert na.link_for("news_spike", "news:spike:BTC") == "#ripples//!BTC"
+    assert na.link_for("news_topic", "news:topic:Inflation") == "#ripples/Inflation"
