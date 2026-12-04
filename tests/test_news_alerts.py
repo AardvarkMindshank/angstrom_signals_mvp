@@ -137,6 +137,6 @@ def test_saved_search_spots_untagged_assets_and_waits_for_enough_stories():
 
 
 def test_an_alert_opens_ripples_with_its_story_picked():
-    assert na.link_for("news_mine", "news:mine:XRP@4512") == "#ripples/XRP/4512"
+    assert na.link_for("news_mine", "news:mine:XRP@4512") == "#ripples//4512"
     assert na.link_for("news_big", "news:big:77") == "#ripples//77"
     assert na.link_for("news_spike", "news:spike:BTC") == "#ripples/BTC"

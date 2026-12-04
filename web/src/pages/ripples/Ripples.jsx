@@ -375,6 +375,7 @@ export default function Ripples({ screen, q: q0, story }) {    // screen: in a p
   const pickStory = (s, keep) => {       // keep: picked from the list under the pond, so the asset stays chosen
     if (justDragged.current) return;
     if (sel === s.id && !focus && !keep) { setSel(null); return; }
+    if (ghost(s)) keepQ([]);             // a story outside the search was picked: the search gives way, so it can be seen
     if (!keep) setFocus(null);
     setSel(s.id); ripple(s);
     if (phone) bringStory.current = keep ? "list" : "pond";
@@ -382,23 +383,33 @@ export default function Ripples({ screen, q: q0, story }) {    // screen: in a p
     linkOf(s).forEach((x) => { const p = pos(x); delays[x.id] = Math.hypot(p.x - o.x, p.y - o.y) / 0.9; });
     setFlash({ at: Date.now(), delays });
   };
-  // 🔔 Opened from a news alert (#ripples/<search>/<story id>): that story is picked once it's on screen; when it's
-  // older than the screen shows, the view moves back to it first (its hours load as for a drag back).
+  // 🔔 Opened from a news alert: #ripples/<search>/<story id>, or /~<headline> for an alert that names its story only in
+  // its words (alerts sent before 4 Dec 2026). The story is picked once it's in view, even a single outlet's report the
+  // pond would otherwise leave out; when it's older than the screen shows, the view moves back to it first.
   const want = useRef(story ? String(story) : null);
   const wantTried = useRef(false);
   useEffect(() => {
     if (!want.current || !list) return;
-    const s = view.find((x) => String(x.id) === want.current);
+    const w = want.current;
+    const head = w.startsWith("~") ? w.slice(1).replace(/…$/, "").trim().toLowerCase() : null;
+    const s = head ? view.find((x) => String(x.title || "").toLowerCase().startsWith(head)) : view.find((x) => String(x.id) === w);
     const goTo = (t) => setPan(Math.max(0, Math.min(maxPan, at - t - SPAN / 3)));
     if (!s) {
       if (wantTried.current) return;
       wantTried.current = true;
-      supabase.from("news_stories").select("published_at").eq("id", want.current).limit(1)
-        .then(({ data }) => { const t = data && data[0] && Date.parse(data[0].published_at); if (t) goTo(t); else want.current = null; }, () => { want.current = null; });
+      const q = supabase.from("news_stories").select("id,published_at");
+      (head ? q.ilike("title", head.replace(/[%_\\]/g, "") + "%").order("first_seen", { ascending: false }) : q.eq("id", w)).limit(1)
+        .then(({ data }) => {
+          const r = data && data[0], t = r && Date.parse(r.published_at);
+          if (!t) { want.current = null; return; }
+          want.current = String(r.id); goTo(t);
+        }, () => { want.current = null; });
       return;
     }
-    if (!shown.some((x) => x.id === s.id)) { if (s.t > viewAt || viewAt - s.t > SPAN) goTo(s.t); return; }
+    if (s.t > viewAt || viewAt - s.t > SPAN) { goTo(s.t); return; }
     want.current = null;
+    if (filter !== "all" && s.rail !== filter) setFilter("all");
+    if (only.held || only.watch) setOnly({ held: false, watch: false });
     pickStory(s, !!focus);
   });
   // 📱 on a phone the story's details sit under the pond: bring them into view. From the pond, only far enough to show
@@ -414,6 +425,11 @@ export default function Ripples({ screen, q: q0, story }) {    // screen: in a p
   const pickAsset = (sym, from) => {
     if (justDragged.current) return;
     if (focus === sym) { setFocus(null); return; }
+    if (qOn && !you(sym).some(qm)) keepQ([]);   // an asset outside the search was picked: the search gives way
+    if (!you(sym).length) {                     // none of its stories on screen: move the view back to its latest one
+      const last = view.filter((x) => x.tags.some((g) => g.sym === sym)).sort((a, b) => b.t - a.t)[0];
+      if (last) setPan(Math.max(0, Math.min(maxPan, at - last.t - SPAN / 3)));
+    }
     setSel(null); setFocus(sym);
     if (from) {
       const id = ++ringId.current; setRings((r) => [...r.slice(-8), { id, x: from.x, y: from.y, size: 1 }]);
@@ -463,11 +479,27 @@ export default function Ripples({ screen, q: q0, story }) {    // screen: in a p
     const a = pos(l[i - 1]), b = pos(s), on = sStory && sStory.thread === th;
     arcs.push({ k: th + s.id, on, d: `M ${a.x} ${a.y} Q ${(a.x + b.x) / 2} ${Math.min(a.y, b.y) - Math.min(80, 30 + Math.abs(b.x - a.x) * 0.2)} ${b.x} ${b.y}` });
   }));
-  const labelled = new Set([...shown].sort((a, b) => (b.outlets || 1) - (a.outlets || 1)).filter((s) => (s.outlets || 1) >= 4).slice(0, phone ? 3 : 7).map((s) => s.id));
-  if (sStory) {
-    labelled.add(sStory.id);
-    if (sStory.thread && !phone) shown.filter((x) => x.thread === sStory.thread).sort((a, b) => b.t - a.t).slice(0, 4).forEach((x) => labelled.add(x.id));
+  // 🏷️ Headlines over the pond: the picked story first, then (wide screens) the latest of its thread, then the most
+  // widely carried. A label that would overlap one already placed is left out, so they never pile up (4 Dec 2026: more
+  // feeds made more big stories, and the labels covered each other).
+  const labelAt = new Map();
+  {
+    const want = [];
+    if (sStory) want.push(sStory);
+    if (sStory && sStory.thread && !phone) want.push(...shown.filter((x) => x.thread === sStory.thread && x.id !== sStory.id).sort((a, b) => b.t - a.t).slice(0, 2));
+    want.push(...[...shown].filter((x) => (x.outlets || 1) >= 4).sort((a, b) => (b.outlets || 1) - (a.outlets || 1)));
+    const boxes = [], most = (phone ? 3 : 6) + (sStory ? 1 : 0);
+    for (const x of want) {
+      if (labelAt.size >= most || labelAt.has(x.id) || ghost(x)) continue;
+      const p = pos(x), up = x.id % 2 === 0 && p.y - p.r > 90, left = Math.max(LEFT, Math.min(width - 230, p.x - 110));
+      const h = 14 + Math.min(3, Math.ceil(String(x.title || "").length / 32)) * 16;
+      const top = up ? p.y - p.r - 12 - h : p.y + p.r + 12;
+      const b = { l: left - 6, r: left + 226, t: top - 6, b: top + h + 6 };
+      if (x !== sStory && boxes.some((o) => b.l < o.r && b.r > o.l && b.t < o.b && b.b > o.t)) continue;
+      boxes.push(b); labelAt.set(x.id, up);
+    }
   }
+  const labelled = labelAt;
 
   const ticks = [];
   for (let h = Math.ceil((viewAt - SPAN) / HOUR) * HOUR; h <= viewAt; h += HOUR) ticks.push(h);
@@ -626,7 +658,7 @@ export default function Ripples({ screen, q: q0, story }) {    // screen: in a p
           })}
           {shown.filter((s) => labelled.has(s.id) && !ghost(s)).map((s) => {
             // above the bubble the label hangs from its bottom edge, so a longer title grows upwards, away from the bubble
-            const p = pos(s), up = s.id % 2 === 0 && p.y - p.r > 90, on = s.id === sel, left = Math.max(LEFT, Math.min(width - 230, p.x - 110));
+            const p = pos(s), up = labelled.get(s.id), on = s.id === sel, left = Math.max(LEFT, Math.min(width - 230, p.x - 110));
             const at = up ? { bottom: H - (p.y - p.r - 12) } : { top: p.y + p.r + 12 };
             return (
               <React.Fragment key={"l" + s.id}>
@@ -721,7 +753,8 @@ export default function Ripples({ screen, q: q0, story }) {    // screen: in a p
               {focusStories.map((s) => <StoryRow key={s.id} s={s} on={s.id === (shownStory && shownStory.id)} onPick={() => pickStory(s, true)} />)}
             </>) : (<>
               <span className="rpkicker">{T("The stories in view")} · {stories(shown.filter(qm).length)}</span>
-              {[...shown].filter(qm).sort((x, y) => y.t - x.t).slice(0, 80).map((x) => <StoryRow key={x.id} s={x} on={x.id === sel} onPick={() => pickStory(x, true)} />)}
+              {/* every story in view (a picked one is always among them, highlighted and scrolled to) */}
+              {[...shown].filter((x) => qm(x) || x.id === sel).sort((x, y) => y.t - x.t).slice(0, 400).map((x) => <StoryRow key={x.id} s={x} on={x.id === sel} onPick={() => pickStory(x, true)} />)}
             </>)}
             </div></div>
             <div className="rpgrip" role="separator" aria-orientation="vertical" tabIndex={0} aria-valuemin={20} aria-valuemax={70} aria-valuenow={Math.round(split)}

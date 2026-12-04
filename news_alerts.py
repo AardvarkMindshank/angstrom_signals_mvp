@@ -389,4 +389,4 @@ def link_for(alert_type: str, key: str) -> str:
     m = re.match(r"news:(mine|spike|tone|quiet|topic|search):([^:]+)", k)
     big = re.match(r"news:big:(\d+)", k)
     story = story or (big.group(1) if big else "")
-    return "#ripples" + (f"/{m.group(2)}" if m else "/" if story else "") + (f"/{story}" if story else "")
+    return f"#ripples//{story}" if story else f"#ripples/{m.group(2)}" if m else "#ripples"
