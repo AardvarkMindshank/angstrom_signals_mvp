@@ -275,6 +275,34 @@ def gather_market_news(searches, limit: int = 8, now: float | None = None) -> tu
     return rows, stats
 
 
+def with_stories(headlines: list[dict], stories: list[dict] | None, limit: int = 8) -> list[dict]:
+    """🌊 An early re-read (early_reread.py): the big Ripples stories that set it off join the searched headlines,
+    first, each marked with how many outlets carry it; a searched headline about the same event gives way to it."""
+    if not stories:
+        return headlines
+    rows, words = [], []
+    for st in stories:
+        title = str(st.get("title") or "").strip()
+        if not title:
+            continue
+        row = {"title": title, "source": st.get("source") or "", "published": st.get("published") or "",
+               "link": st.get("link") or "", "outlets": int(st.get("outlets") or 1), "ripples": True}
+        row["id"] = news_filter.article_id(row)
+        if st.get("published_at"):
+            row["published_at"] = st["published_at"]
+        rows.append(row)
+        words.append(news_filter.content_words(title))
+    rest = [h for h in headlines if not any(news_filter.same_event(news_filter.content_words(h.get("title")), w) for w in words)]
+    return (rows + rest)[:max(limit, len(rows))]
+
+
+def _line(index: int, item: dict) -> str:
+    source = item.get("source") or "Unknown source"
+    published = item.get("published") or ""
+    reach = f" (breaking: carried by {item['outlets']} outlets)" if item.get("ripples") and item.get("outlets") else ""
+    return f"{index}. {item['title']} — {source} {published}{reach}".strip()
+
+
 def latest_moves(spec: dict) -> list[dict]:
     """The latest finished 1-day move of each market the story of the day is checked against (the chart's candles,
     as the daily briefing tells them)."""
@@ -494,11 +522,7 @@ def _json_objects(text: str) -> list[dict]:
 
 
 def _prompt(query: str, headlines: list[dict]) -> str:
-    lines = []
-    for index, item in enumerate(headlines, start=1):
-        source = item.get("source") or "Unknown source"
-        published = item.get("published") or ""
-        lines.append(f"{index}. {item['title']} — {source} {published}".strip())
+    lines = [_line(index, item) for index, item in enumerate(headlines, start=1)]
     return (
         "Score market sentiment from these headlines only. "
         "This is research context, not a forecast or advice. "
@@ -523,11 +547,7 @@ def _prompt(query: str, headlines: list[dict]) -> str:
 
 def _market_prompt(label: str, query: str, headlines: list[dict], readings: str = "") -> str:
     """Same JSON shape as an asset score. Article scores stay on the headlines."""
-    lines = []
-    for index, item in enumerate(headlines, start=1):
-        source = item.get("source") or "Unknown source"
-        published = item.get("published") or ""
-        lines.append(f"{index}. {item['title']} — {source} {published}".strip())
+    lines = [_line(index, item) for index, item in enumerate(headlines, start=1)]
     reading_block = ""
     if readings.strip():
         reading_block = (
@@ -1120,13 +1140,15 @@ def _with_quality(report: dict, stats: dict) -> dict:
     return report
 
 
-def analyze_market_sentiment(query: str, enabled: bool, force: bool = False, previous: dict | None = None) -> dict:
+def analyze_market_sentiment(query: str, enabled: bool, force: bool = False, previous: dict | None = None,
+                             stories: list[dict] | None = None) -> dict:
     """Headlines plus a score when an xAI key is configured.
 
     A successful score is reused for 12 hours. A busy model is not cached,
     so the next look can try again. force skips that window and asks again.
     previous is the last stored report: when the cleaned headlines are exactly the ones it scored,
     it is reused without asking the model again; otherwise its article scores are reused.
+    stories: big Ripples stories that set off an early re-read (early_reread.py), scored with the headlines.
     """
     if force:
         _SCORE_CACHE.pop(query, None)
@@ -1141,6 +1163,7 @@ def analyze_market_sentiment(query: str, enabled: bool, force: bool = False, pre
         headlines, stats = gather_headlines(query)
     except Exception:
         return {"ok": False, "reason": "headlines_error", "headlines": []}
+    headlines = with_stories(headlines, stories)
     if not headlines:
         return {"ok": False, "reason": "no_headlines", "headlines": [], "filtered": stats}
     if not enabled:
@@ -1415,7 +1438,7 @@ def combine_mood_score(report: dict) -> dict:
 
 
 def analyze_market_mood(market_key: str, label: str, query: str, enabled: bool, force: bool = False,
-                        previous: dict | None = None) -> dict:
+                        previous: dict | None = None, stories: list[dict] | None = None) -> dict:
     """One whole-market score. Reused for 12 hours. Separate from any asset score."""
     cache_key = f"mood:{market_key}"
     if force:
@@ -1436,6 +1459,7 @@ def analyze_market_mood(market_key: str, label: str, query: str, enabled: bool, 
             headlines, stats = gather_headlines(query, market=True)
     except Exception:
         return {"ok": False, "reason": "headlines_error", "headlines": []}
+    headlines = with_stories(headlines, stories)
     if not headlines:
         return {"ok": False, "reason": "no_headlines", "headlines": []}
     if not enabled:

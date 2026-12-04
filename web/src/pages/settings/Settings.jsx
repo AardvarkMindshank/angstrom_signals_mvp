@@ -366,7 +366,7 @@ function Alerts({ s, set, alerts, setAlert, account }) {
         </Row>
         {flowOn && <Borders reading="flow" s={s} set={set} />}
         {"market_alerts_enabled" in a && (
-          <Row title={<><Icon n="globe" size={16} /> {T("Market sentiment alerts")}</>} help={T("Crypto and stock market sentiment, for each market you trade (Settings › Markets you trade). It updates about every 12 hours, and a new colour counts once it holds at the next update.")}>
+          <Row title={<><Icon n="globe" size={16} /> {T("Market sentiment alerts")}</>} help={T("Crypto and stock market sentiment, for each market you trade (Settings › Markets you trade). It updates about every 12 hours (and straight away when big news breaks), and a new colour counts once it holds at the next update.")}>
             <Switch label={T("Market sentiment alerts")} on={marketOn} onChange={(v) => setAlert({ market_alerts_enabled: v })} />
           </Row>
         )}

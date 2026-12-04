@@ -845,6 +845,31 @@ function BreakingLog({ when }) {
   );
 }
 
+// 🌊 Early re-reads (early_reread.py): each time a big Ripples story made an asset's or a market's sentiment be read
+// again before its 12-hour turn. Admin only; members just see the newer reading.
+function RereadLog({ when }) {
+  const [rows, setRows] = useState(null);
+  useEffect(() => {
+    supabase.from("app_settings").select("value").eq("key", "reread_log").limit(1)
+      .then(({ data }) => setRows(((data && data[0] && data[0].value && data[0].value.rereads) || []).slice().reverse())).catch(() => setRows([]));
+  }, []);
+  if (!rows) return null;
+  const today = rows.filter((r) => Date.now() - new Date(r.at).getTime() < 864e5).length;
+  return (
+    <section className="admsec">
+      <h3>Early sentiment re-reads</h3>
+      <p className="m">When a story spreads fast (an asset: 6+ outlets within 2 hours; a market: 10+, or 12+ for macro news), that asset's or market's sentiment is read again at once, then every 12 hours from there. At most 2 a day each. {today} in the last 24 hours.</p>
+      {!rows.length ? <p className="m">None yet.</p> : (
+        <ul className="m" style={{ margin: 0, paddingLeft: 18, display: "flex", flexDirection: "column", gap: 4 }}>
+          {rows.slice(0, 25).map((r, i) => (
+            <li key={i}><b style={{ color: r.ok ? "var(--gold)" : undefined }}>{r.name || r.target}</b>{r.ok ? "" : " (not saved)"} · {(r.titles || [])[0]} · {r.outlets} outlets · {when(r.at)}</li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
 function Bulletins({ when }) {
   const [rows, setRows] = useState(null);
   const [edit, setEdit] = useState({});
@@ -877,6 +902,7 @@ function Bulletins({ when }) {
       <TodayVideo />
       <p className="m">Every 10 minutes the worker looks at Ripples' new stories already carried by 8 or more outlets, and an AI rates each one for crypto and stock investors. A draft appears here only when one is rated 9 of 10 or more (7 when Bitcoin is moving hard): at most one a day and six a month. Its special video is made straight away, and you get an email when it is ready to check.</p>
       <BreakingLog when={when} />
+      <RereadLog when={when} />
       {!rows.length && <p className="m">No bulletins yet.</p>}
       {rows.map((r) => (
         <section key={r.id} className="admsec">

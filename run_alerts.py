@@ -707,6 +707,15 @@ def run_background_checks() -> None:
     except Exception as exc:
         print(f"News alerts skipped: {type(exc).__name__}: {str(exc)[:160]}")
 
+    # 🌊 Early re-reads (early_reread.py): when Ripples sees something big break about a watched asset or a market,
+    # its balanced sentiment reading is made again now instead of waiting for its 12-hour turn.
+    try:
+        import early_reread
+
+        print(f"Early re-reads: {early_reread.run(supabase, catalog, datetime.now(timezone.utc).minute)}")
+    except Exception as exc:
+        print(f"Early re-reads skipped: {type(exc).__name__}: {str(exc)[:160]}")
+
     refresh_extras(supabase, catalog, price_catalog)
     print("Background alert check finished.")
 

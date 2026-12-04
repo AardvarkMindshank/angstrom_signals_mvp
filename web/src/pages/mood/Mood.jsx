@@ -58,7 +58,7 @@ export default function Mood({ market: wanted, account }) {
           </div>
         )}
       </div>
-      <p className="sub">{T("Market sentiment is shared by everyone and updated about every 12 hours.")}</p>
+      <p className="sub">{T("Market sentiment is shared by everyone and updated about every 12 hours, and straight away when big news breaks.")}</p>
       {row === undefined ? <div className="empty" style={{ height: 240 }}>{T("Loading…")}</div> : (
         <div className={waiting ? "switching" : ""}>
           <News rep={rep} score={score} at={row && row.sentiment_updated_at} subject={shownMarket} bars={proxy} priceName={shownMarket === "crypto" ? T("Bitcoin price") : T("S&P 500 price")} />

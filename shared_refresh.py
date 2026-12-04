@@ -218,9 +218,9 @@ def _previous_report(row) -> dict | None:
     return report if isinstance(report, dict) and report.get("ok") else None
 
 
-def _save_mood(supabase, spec: dict, force: bool = False, previous: dict | None = None) -> None:
-    report = analyze_market_mood(spec["key"], spec["label"], spec["query"], True, force=force,
-                                 previous=None if force else previous)
+def _save_mood(supabase, spec: dict, force: bool = False, previous: dict | None = None, stories=None) -> bool:
+    report = analyze_market_mood(spec["key"], spec["label"], spec["query"], True, force=force or bool(stories),
+                                 previous=None if force else previous, stories=stories)
     if report.get("ok"):
         save_market_mood(supabase, spec["key"], spec["query"], report, time.time())
         groups = report.get("gauges") or []
@@ -235,8 +235,9 @@ def _save_mood(supabase, spec: dict, force: bool = False, previous: dict | None 
         cover = report.get("coverage") or {}
         print(f"Saved {spec['label']} sentiment with {readings} readings{tail}; news: {cover.get('events')} "
               f"stories from {cover.get('sources')} publishers ({cover.get('level')}), model {report.get('model')}.")
-    else:
-        print(f"Sentiment skipped for {spec['label']}: {report.get('reason') or 'not saved'}")
+        return True
+    print(f"Sentiment skipped for {spec['label']}: {report.get('reason') or 'not saved'}")
+    return False
 
 
 def refresh_market_moods(supabase, max_age_hours: float | None = None) -> int:
@@ -271,17 +272,19 @@ def refresh_market_moods(supabase, max_age_hours: float | None = None) -> int:
     return done
 
 
-def _save_asset_sentiment(supabase, kind: str, asset_id: str, label: str, previous: dict | None = None) -> None:
+def _save_asset_sentiment(supabase, kind: str, asset_id: str, label: str, previous: dict | None = None, stories=None) -> bool:
     ticker = crypto_ticker(asset_id) if kind == "Crypto" else asset_id
-    report = analyze_market_sentiment(sentiment_query(kind, label, ticker), True, previous=previous)
+    report = analyze_market_sentiment(sentiment_query(kind, label, ticker), True, force=bool(stories), previous=previous,
+                                      stories=stories)
     if report.get("ok"):
         save_sentiment(supabase, kind, asset_id, report, time.time())
         cover = report.get("coverage") or {}
         how = "reused (same articles)" if report.get("reused_report") else f"{report.get('reused_articles', 0)} article scores reused"
         print(f"Saved sentiment for {label or asset_id}: {cover.get('events')} events from {cover.get('sources')} "
               f"sources ({cover.get('level')}); {how}.")
-    else:
-        print(f"Sentiment skipped for {label or asset_id}: {report.get('reason') or 'not saved'}")
+        return True
+    print(f"Sentiment skipped for {label or asset_id}: {report.get('reason') or 'not saved'}")
+    return False
 
 
 def refresh_due_sentiment(supabase, catalog: dict) -> None:
