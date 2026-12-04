@@ -27,7 +27,9 @@ FEEDS = (
     ("CNBC", "https://www.cnbc.com/id/100003114/device/rss/rss.html", "stocks"),
     ("CNBC Markets", "https://www.cnbc.com/id/20910258/device/rss/rss.html", "stocks"),
     ("MarketWatch", "https://feeds.content.dowjones.io/public/rss/mw_topstories", "stocks"),
-    ("Yahoo Finance", "https://finance.yahoo.com/news/rssindex", "stocks"),
+    # Yahoo Finance's general feeds are gone (404, Dec 2026); its headline feeds for the S&P 500 and Bitcoin remain
+    ("Yahoo Finance", "https://feeds.finance.yahoo.com/rss/2.0/headline?s=^GSPC&region=US&lang=en-US", "stocks"),
+    ("Yahoo Finance", "https://feeds.finance.yahoo.com/rss/2.0/headline?s=BTC-USD&region=US&lang=en-US", "crypto"),
     ("Bloomberg", "https://feeds.bloomberg.com/markets/news.rss", "stocks"),
 )
 # Google News searches, for the outlets without a feed (Reuters, Bloomberg, the FT and the rest)
