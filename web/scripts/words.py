@@ -16,11 +16,25 @@ for path in sorted(glob.glob(os.path.join(ROOT, "web", "src", "**", "*.js*"), re
         sources.append(fh.read())
 out = os.path.join(ROOT, "web", "public", "words")
 os.makedirs(out, exist_ok=True)
+# 🌍 The market readings' names, group headings and notes come from the server (market_gauges.py, each wrapped in
+# mark()); the market sentiment page shows them with T(), so their translations go in too (5 Dec 2026).
+import ast  # noqa: E402
+
+def _marked(path: str) -> list[str]:
+    with open(path, encoding="utf-8") as fh:
+        tree = ast.parse(fh.read())
+    return [n.args[0].value for n in ast.walk(tree) if isinstance(n, ast.Call) and getattr(n.func, "id", "") == "mark"
+            and n.args and isinstance(n.args[0], ast.Constant) and isinstance(n.args[0].value, str)]
+
+server_texts = _marked(os.path.join(ROOT, "market_gauges.py"))
 for lang in i18n.LANGUAGES:
     if lang["code"] == i18n.BASE:
         continue
+    words = i18n.js_words(*sources, code=lang["code"])
+    have = i18n.catalogue(lang["code"])
+    words.update({t: have[t] for t in server_texts if have.get(t)})
     with open(os.path.join(out, f"{lang['code']}.json"), "w", encoding="utf-8") as fh:
-        json.dump(i18n.js_words(*sources, code=lang["code"]), fh, ensure_ascii=False)
+        json.dump(words, fh, ensure_ascii=False)
 print(f"words for {len(i18n.LANGUAGES) - 1} languages")
 
 # The macro calendar (macro_calendar.py, the same dates Tides uses), for the asset page's "Events ahead".

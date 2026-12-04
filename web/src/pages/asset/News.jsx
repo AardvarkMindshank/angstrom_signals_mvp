@@ -47,12 +47,28 @@ export default function News({ rep, score, at, subject, bars, priceName, ripples
     const el = strip.current;
     if (el && sel !== k) { const r = el.getBoundingClientRect(); if (r.bottom < 70 || r.top > window.innerHeight) el.scrollIntoView({ behavior: "smooth", block: "center" }); }
   };
+  // 🌍 a market's score: its headlines and its public readings (liquidity, the dollar, yields, flows…), each scored,
+  // all averaged, as in the classic app; the readings weren't shown in the new app until 5 Dec 2026 (Angus)
+  const parts = rep.score_parts || {};
+  const groups = (rep.gauges || []).filter((g) => g && ((g.items || []).length || g.note));
+  const lead = rep.lead && rep.lead.why ? rep.lead : null;
+  const scoredLine = parts.readings
+    ? T("Average of all {parts_readings_parts_new} scores below: {parts_readings} public readings and {parts_news} news articles", { parts_readings_parts_new: parts.readings + parts.news, parts_readings: parts.readings, parts_news: parts.news }) + " · " + stamp(at)
+    : T("{n} articles, scored {when}", { n: rep.scored || heads.length, when: stamp(at) });
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 30 }}>
+      {lead && (
+        <section className="card leadstory" title={T("The most widely reported story of the last 24 hours that explains the market's latest move, picked by AI from the articles below. Not advice.")}>
+          <div className="rpkicker gold">{lead.quiet || !lead.title ? T("No single story drove the market") : T("Story of the day")}</div>
+          {!lead.quiet && lead.title && <h2 style={{ margin: "4px 0 2px" }}>{lead.link ? <a href={lead.link} target="_blank" rel="noopener noreferrer">{lead.title}</a> : lead.title}{lead.source ? <span className="m" style={{ fontWeight: 500, fontSize: 14 }}> · {lead.source}</span> : null}</h2>}
+          <p style={{ margin: "6px 0 0" }}>{lead.why}</p>
+          {(lead.moves || []).some((m) => m.change_1d != null) && <p className="m" style={{ margin: "6px 0 0" }}>{lead.moves.filter((m) => m.change_1d != null).map((m) => `${T(String(m.name))} ${+m.change_1d > 0 ? "+" : ""}${(+m.change_1d).toFixed(1)}%`).join(" · ")}</p>}
+        </section>
+      )}
       <section className="card">
         <div style={{ display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
           <Pill v={score} kind="sent" size="huge" />
-          <div><b>{COVERAGE(score)}</b><div className="m">{T("{n} articles, scored {when}", { n: rep.scored || heads.length, when: stamp(at) })}</div></div>
+          <div><b>{COVERAGE(score)}</b><div className="m">{scoredLine}</div></div>
         </div>
         <div ref={strip}><Spread heads={heads} score={score} sel={sel} hot={hot} setHot={setHot} pick={fromStrip} ago={ago} /></div>
         <p style={{ marginTop: 14 }}>{local.summary || rep.summary}</p>
@@ -63,8 +79,29 @@ export default function News({ rep, score, at, subject, bars, priceName, ripples
         {(rep.drivers || []).length > 0 && <p className="sub" style={{ marginTop: 12 }}>{T("What drove it")}: {(local.drivers || rep.drivers).join(" · ")}</p>}
         {history}
       </section>
+      {groups.map((g) => (
+        <section key={g.title} className="card">
+          <h2>{T(String(g.title))}</h2>
+          <ol className="stories readings">
+            {(g.items || []).map((it) => {
+              const stale = !!it.stale, s2 = stale ? null : sc(it.score), note = stale ? T("Out of date, so not scored") : ((it.tr && it.tr[lang]) || it.note || (it.detail ? T(String(it.detail)) : ""));
+              return (
+                <li key={it.name}>
+                  <span className={"sbadge spill " + (pillColours(s2, "sent") ? "cont" : "s-none")} style={pillColours(s2, "sent") || undefined}>{s2 == null ? "—" : signed(s2)}</span>
+                  <div>
+                    {it.href ? <a href={it.href} target="_blank" rel="noopener noreferrer" className="b">{T(String(it.name))}{it.value ? `, ${it.value}` : ""}</a> : <b>{T(String(it.name))}{it.value ? `, ${it.value}` : ""}</b>}
+                    <div className="m">{it.source || ""}{it.published ? ` · ${it.published}` : ""}</div>
+                    {note && <p className="sub" style={{ margin: "4px 0 0" }}>{stale ? "⏳ " : ""}{note}</p>}
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+          {g.note && <p className="sub" style={{ marginTop: 10 }}>{T(String(g.note))}</p>}
+        </section>
+      ))}
       <section className="card">
-        <h2>{T("The stories")}</h2>
+        <h2>{groups.length ? T("General News") : T("The stories")}</h2>
         <p className="sub">{T("Newest first. Each score is the AI's reading of that article, from −100 to +100.")}</p>
         <ol className="stories">
           {heads.map((h) => {
@@ -75,11 +112,11 @@ export default function News({ rep, score, at, subject, bars, priceName, ripples
                 <button type="button" className={"sbadge spill " + (pillColours(s, "sent") ? "cont" : "s-none")} style={pillColours(s, "sent") || undefined} onClick={() => fromList(k)} aria-pressed={sel === k}
                   title={T("Show this story on the strip above")}>{signed(s)}</button>
                 <div>
-                  <a href={h.link} target="_blank" rel="noopener noreferrer" className="b">{(h.tr && h.tr[lang]) || h.title}</a>
+                  <a href={h.link} target="_blank" rel="noopener noreferrer" className="b">{h.title}</a>
                   <div className="m">{h.source}{(h.also_sources || []).length ? " " + T("and {n} more", { n: h.also_sources.length }) : ""} · {ago(h.published_at)}
                     {h.ripples && h.outlets ? <> · <a className="ripmark" href={"#ripples" + (ripplesQ ? "/" + encodeURIComponent(ripplesQ) : "")}
                       title={T("A big story spreading on Ripples. Open Ripples to see it.")}><Icon n="radio" size={13} /> {T("{n} outlets", { n: h.outlets })}</a></> : null}</div>
-                  {h.note && (open === k ? <p className="sub" style={{ margin: "4px 0 0" }}>{h.note}</p>
+                  {h.note && (open === k ? <p className="sub" style={{ margin: "4px 0 0" }}>{(h.tr && h.tr[lang]) || h.note}</p>
                     : <button type="button" className="linkish" onClick={() => { setOpen(k); setSel(k); }}>{T("Why this score")}</button>)}
                 </div>
               </li>
@@ -87,6 +124,7 @@ export default function News({ rep, score, at, subject, bars, priceName, ripples
           })}
         </ol>
         {rep.model && <p className="sub">{T("Scored by {model}.", { model: rep.model })}</p>}
+        {groups.length > 0 && <p className="sub">{T("The rows above the Google headlines are public readings, each scored on its own. The score at the top is the average of every scored row, readings and news articles alike (scores made before 30 Oct counted the news articles only). This is not a technical reading, and it is not advice.")}</p>}
       </section>
     </div>
   );
