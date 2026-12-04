@@ -858,7 +858,7 @@ function RereadLog({ when }) {
   return (
     <section className="admsec">
       <h3>Early sentiment re-reads</h3>
-      <p className="m">When a story spreads fast (an asset: 6+ outlets within 2 hours; a market: 10+, or 12+ for macro news), that asset's or market's sentiment is read again at once, then every 12 hours from there. At most 2 a day each. {today} in the last 24 hours.</p>
+      <p className="m">When a news event spreads fast (its outlets counted across every story in the event; an asset: 6+ outlets, a market: 10+, or 12+ for macro news, all within 6 hours of its first report), that asset's or market's sentiment is read again at once, then every 12 hours from there. At most 2 a day each, once per event. {today} in the last 24 hours.</p>
       {!rows.length ? <p className="m">None yet.</p> : (
         <ul className="m" style={{ margin: 0, paddingLeft: 18, display: "flex", flexDirection: "column", gap: 4 }}>
           {rows.slice(0, 25).map((r, i) => (

@@ -130,3 +130,12 @@ def test_tagging_gives_mood_assets_topics_thread_and_a_summary_for_bigger_storie
     assert oil["sentiment"] == 1.0 and "summary" not in oil or oil.get("summary") is None
     assert single.get("tagged_at") is None and "[summary wanted]" in asked["text"]
     assert nw.tag(db, NOW, chat) == "nothing to tag"
+
+
+def test_searches_look_back_an_hour_with_a_daily_sweep_every_three_hours():
+    from datetime import datetime, timezone
+    import news_wire as nw
+
+    assert nw.search_window(datetime(2026, 12, 4, 13, 10, tzinfo=timezone.utc)) == "1h"
+    assert nw.search_window(datetime(2026, 12, 4, 12, 20, tzinfo=timezone.utc)) == "1d"
+    assert nw.search_window(datetime(2026, 12, 4, 12, 40, tzinfo=timezone.utc)) == "1h"

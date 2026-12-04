@@ -27,6 +27,8 @@ FEEDS = (
     ("CNBC", "https://www.cnbc.com/id/100003114/device/rss/rss.html", "stocks"),
     ("CNBC Markets", "https://www.cnbc.com/id/20910258/device/rss/rss.html", "stocks"),
     ("MarketWatch", "https://feeds.content.dowjones.io/public/rss/mw_topstories", "stocks"),
+    ("Yahoo Finance", "https://finance.yahoo.com/news/rssindex", "stocks"),
+    ("Bloomberg", "https://feeds.bloomberg.com/markets/news.rss", "stocks"),
 )
 # Google News searches, for the outlets without a feed (Reuters, Bloomberg, the FT and the rest)
 SEARCHES = (
@@ -95,11 +97,19 @@ def fetch_feed(url: str, outlet: str) -> list[dict]:
     return parse_feed(r.content, outlet)
 
 
-def fetch_search(query: str) -> list[dict]:
-    """Google News for the last day (sentiment._fetch_raw looks back a week)."""
+def search_window(now: datetime) -> str:
+    """How far back a search looks. Google returns about 100 results by relevance, not time, so a search over a whole
+    day showed a fresh article only once it ranked into those 100, sometimes hours late (4 Dec 2026). Each search runs
+    every 30 minutes, so asking for the last hour catches every new article while it's new; once every 3 hours each
+    search looks back a day instead, to pick up anything missed."""
+    return "1d" if now.hour % 3 == 0 and now.minute < 30 else "1h"
+
+
+def fetch_search(query: str, window: str = "1h") -> list[dict]:
+    """Google News for the last hour, or day (sentiment._fetch_raw looks back a week)."""
     import requests
 
-    r = requests.get("https://news.google.com/rss/search", params={"q": f"{query} when:1d", "hl": "en-US", "gl": "US", "ceid": "US:en"},
+    r = requests.get("https://news.google.com/rss/search", params={"q": f"{query} when:{window}", "hl": "en-US", "gl": "US", "ceid": "US:en"},
                      headers=_HEADERS, timeout=15)
     r.raise_for_status()
     rows = []
@@ -122,7 +132,7 @@ def collect(now: datetime, feed=None, search=None) -> tuple[list[dict], dict]:
     import news_filter
     import sentiment
 
-    feed, search = feed or fetch_feed, search or fetch_search
+    feed, search = feed or fetch_feed, search or (lambda q: fetch_search(q, search_window(now)))
     raw, stats = [], {"feeds": 0, "searches": 0, "failed": 0, "failed_names": []}
     for outlet, url, hint in FEEDS:
         try:

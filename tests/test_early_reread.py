@@ -9,9 +9,11 @@ NOW = datetime(2026, 12, 4, 12, 0, tzinfo=timezone.utc)
 SYMS = {"BTC": ("Crypto", "bitcoin"), "NVDA": ("Stock", "NVDA")}
 
 
-def story(sid, outlets, rail="crypto", assets=("BTC",), mins=30, title=None):
+def story(sid, outlets, rail="crypto", assets=("BTC",), mins=30, title=None, thread=None, published_mins=None, names=None):
     return {"id": sid, "title": title or f"Story {sid} about markets", "source": "Reuters", "link": "https://x.example",
-            "first_seen": (NOW - timedelta(minutes=mins)).isoformat(), "outlets": outlets, "rail": rail, "assets": list(assets)}
+            "first_seen": (NOW - timedelta(minutes=mins)).isoformat(), "outlets": outlets, "rail": rail, "assets": list(assets),
+            "published_at": (NOW - timedelta(minutes=published_mins if published_mins is not None else mins)).isoformat(),
+            "thread": thread, "sources": [{"source": n} for n in (names or [])]}
 
 
 def targets(due):
@@ -34,7 +36,7 @@ def test_macro_news_counts_for_both_markets_only_when_very_wide():
 
 
 def test_small_old_or_unwatched_stories_set_off_nothing():
-    pool = [story(1, 5), story(2, 20, mins=150), story(3, 8, rail="stocks", assets=("AAPL",))]
+    pool = [story(1, 5), story(2, 20, mins=400), story(3, 8, rail="stocks", assets=("AAPL",))]
     assert er.plan(pool, SYMS, [], {}, NOW.timestamp()) == []
 
 
@@ -82,3 +84,25 @@ def test_the_stories_join_the_reading_first_marked_with_their_reach():
     assert rows[0]["ripples"] and "carried by 14 outlets" in sentiment._line(1, rows[0])
     assert "outlets" not in sentiment._line(2, rows[1])
     assert sentiment.with_stories(searched, None) is searched
+
+
+def test_one_event_in_several_stories_counts_its_outlets_together():
+    a = story(1, 3, thread="Bitcoin two-year low", names=["Yahoo", "CNBC", "WSJ"], mins=200)
+    b = story(2, 4, thread="bitcoin two-year low", names=["CNBC", "Bloomberg", "FT", "Decrypt"], mins=20)
+    due = er.plan([a, b], SYMS, [], {}, NOW.timestamp())
+    assert targets(due) == ["Crypto|bitcoin"] and due[0]["reach"] == 6       # 7 listed, CNBC counted once
+    log = [{"target": "Crypto|bitcoin", "events": [due[0]["event"]], "stories": [1], "at": NOW.isoformat()}]
+    c = story(3, 9, thread="Bitcoin two-year low", mins=5)
+    assert er.plan([a, b, c], SYMS, log, {}, NOW.timestamp() + 7200) == []    # the same event: once
+
+
+def test_an_event_that_took_more_than_six_hours_to_spread_is_left_alone():
+    late = story(1, 12, published_mins=7 * 60, mins=30)          # first reported 7 hours ago, surfaced lately
+    assert er.plan([late], SYMS, [], {}, NOW.timestamp()) == []
+    thread = [story(1, 2, thread="t", published_mins=7 * 60, mins=7 * 60), story(2, 10, thread="t", mins=20)]
+    assert er.plan(thread, SYMS, [], {}, NOW.timestamp()) == []   # its first report counts, not its newest story
+
+
+def test_the_lead_story_carries_the_events_reach():
+    rows = er._story_rows([story(1, 4), story(2, 3)], reach=9)
+    assert [r["outlets"] for r in rows] == [9, 3]

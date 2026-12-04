@@ -7,13 +7,16 @@ straight away instead of waiting, and its 12-hour clock starts again from there.
 due. The reading is the usual one: the searched headlines, plus the stories that set it off, each marked with how many
 outlets carry it. Members see nothing new: just a reading that is up to date when big news breaks.
 
-A story sets off a re-read when it is fresh and has spread fast:
-- an asset (one on someone's watchlist): a story about it first seen in the last FRESH_HOURS, already carried by at
-  least ASSET_OUTLETS outlets;
-- the crypto or stock market: a story on that rail (crypto or stocks) with at least MARKET_OUTLETS, or a macro story
-  (the Fed, rates, a war...) with at least MACRO_OUTLETS, which counts for both markets.
+It works on events, not single headlines: outlets word one event differently ("Bitcoin plunges to a two-year low",
+"Bitcoin hits 2-year low"), so Ripples may hold it as several stories; the AI's tag puts them in one thread, and the
+outlets are counted across the thread. An event sets off a re-read when it has escalated fast (Angus, 4 Dec 2026: news
+that hasn't spread to many outlets within 6 hours of its first report probably isn't that important):
+- its first report was within the last FRESH_HOURS, and by now it is carried by at least
+- ASSET_OUTLETS outlets, for each watched asset it is about;
+- MARKET_OUTLETS for the crypto or stock market when it is crypto or stocks news, or MACRO_OUTLETS when it is macro
+  news (the Fed, rates, a war...), which counts for both markets.
 And the limits allow it: at most MAX_PER_DAY early re-reads for one asset or market a day, at least GAP_MINUTES after
-its last reading of any kind, never twice for the same story, and at most PER_ROUND in one round (the rest wait for
+its last reading of any kind, never twice for the same event, and at most PER_ROUND in one round (the rest wait for
 the next round, ten minutes later).
 
 Every early re-read goes in a log (app_settings "reread_log", Admin → Bulletins), so the bar can be tuned. Prints counts
@@ -23,7 +26,7 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 
-FRESH_HOURS = 2
+FRESH_HOURS = 6
 ASSET_OUTLETS = 6
 MARKET_OUTLETS = 10
 MACRO_OUTLETS = 12
@@ -62,10 +65,37 @@ def save_log(db, rereads: list[dict], now: datetime) -> None:
         pass
 
 
-def targets_for(story: dict, symbols: dict[str, tuple]) -> list[tuple]:
-    """What one story could set off: [("market", "crypto"|"stock") or ("asset", kind, asset_id)], before limits."""
-    n = int(story.get("outlets") or 0)
-    rail = str(story.get("rail") or "")
+def _first(s: dict) -> float | None:
+    return _ts(s.get("published_at")) or _ts(s.get("first_seen"))
+
+
+def events(stories: list[dict]) -> list[dict]:
+    """The stories grouped into events by the AI's thread (a story without one is an event of its own):
+    [{key, stories (most outlets first), outlets, first, rail, assets}]."""
+    groups: dict[str, list[dict]] = {}
+    for s in stories:
+        thread = str(s.get("thread") or "").strip().lower()
+        groups.setdefault(f"t:{thread}" if thread else f"s:{s.get('id')}", []).append(s)
+    out = []
+    for key, sts in groups.items():
+        sts = sorted(sts, key=lambda s: -int(s.get("outlets") or 0))
+        names = {str(x.get("source") or "").strip().lower() for s in sts for x in (s.get("sources") or [])
+                 if isinstance(x, dict) and x.get("source")}
+        # distinct outlets across the event; a story's own count goes on past the outlets it lists
+        outlets = max(len(names), max(int(s.get("outlets") or 0) for s in sts))
+        firsts = [f for f in (_first(s) for s in sts) if f]
+        rails = {str(s.get("rail") or "") for s in sts}
+        rail = "macro" if "macro" in rails else "crypto" if "crypto" in rails else "stocks" if "stocks" in rails else ""
+        assets = list(dict.fromkeys(str(a).upper() for s in sts for a in (s.get("assets") or [])))
+        out.append({"key": key, "stories": sts, "outlets": outlets, "first": min(firsts) if firsts else None,
+                    "rail": rail, "assets": assets})
+    return out
+
+
+def targets_for(event: dict, symbols: dict[str, tuple]) -> list[tuple]:
+    """What one event could set off: [("market", "crypto"|"stock") or ("asset", kind, asset_id)], before limits."""
+    n = int(event.get("outlets") or 0)
+    rail = event.get("rail") or ""
     out = []
     if rail == "macro" and n >= MACRO_OUTLETS:
         out += [("market", "crypto"), ("market", "stock")]
@@ -74,7 +104,7 @@ def targets_for(story: dict, symbols: dict[str, tuple]) -> list[tuple]:
     elif rail == "stocks" and n >= MARKET_OUTLETS:
         out.append(("market", "stock"))
     if n >= ASSET_OUTLETS:
-        for sym in story.get("assets") or []:
+        for sym in event.get("assets") or []:
             hit = symbols.get(str(sym).upper())
             if hit:
                 out.append(("asset",) + hit)
@@ -86,40 +116,43 @@ def target_name(t: tuple) -> str:
 
 
 def plan(stories: list[dict], symbols: dict[str, tuple], log: list[dict], read_at: dict[str, float], now: float) -> list[dict]:
-    """The re-reads due this round: [{target, stories}], biggest stories first, within the limits."""
-    fresh = [s for s in stories if (_ts(s.get("first_seen")) or 0) >= now - FRESH_HOURS * 3600]
-    fresh.sort(key=lambda s: -int(s.get("outlets") or 0))
-    by_target: dict[tuple, list[dict]] = {}
-    for st in fresh:
-        for t in targets_for(st, symbols):
-            by_target.setdefault(t, []).append(st)
+    """The re-reads due this round: [{target, event, stories, reach}], the widest events first, within the limits."""
+    evs = [e for e in events(stories) if e["first"] is not None and e["first"] >= now - FRESH_HOURS * 3600]
+    evs.sort(key=lambda e: -e["outlets"])
+    best: dict[tuple, list] = {}
+    for e in evs:
+        for t in targets_for(e, symbols):
+            best.setdefault(t, []).append(e)
     due = []
-    for t, sts in by_target.items():
+    for t, es in best.items():
         name = target_name(t)
         mine = [r for r in log if r.get("target") == name]
+        done_events = {k for r in mine for k in r.get("events") or []}
         done_ids = {i for r in mine for i in r.get("stories") or []}
-        sts = [s for s in sts if s.get("id") not in done_ids]
-        if not sts:
+        es = [e for e in es if e["key"] not in done_events and not any(s.get("id") in done_ids for s in e["stories"])]
+        if not es:
             continue
         if sum(1 for r in mine if (_ts(r.get("at")) or 0) >= now - 86400) >= MAX_PER_DAY:
             continue
         last = read_at.get(name)
         if last is not None and now - last < GAP_MINUTES * 60:
             continue
-        due.append({"target": t, "stories": sts[:STORIES_EACH], "reach": int(sts[0].get("outlets") or 0)})
+        e = es[0]
+        due.append({"target": t, "event": e["key"], "stories": e["stories"][:STORIES_EACH], "reach": e["outlets"]})
     due.sort(key=lambda d: -d["reach"])
     return due[:PER_ROUND]
 
 
-def _story_rows(stories: list[dict]) -> list[dict]:
-    """The stories in the headline shape the sentiment reading takes."""
+def _story_rows(stories: list[dict], reach: int | None = None) -> list[dict]:
+    """The stories in the headline shape the sentiment reading takes; the first carries the whole event's reach."""
     from email.utils import format_datetime
 
     out = []
-    for s in stories:
+    for i, s in enumerate(stories):
         when = _ts(s.get("published_at")) or _ts(s.get("first_seen"))
         stamp = datetime.fromtimestamp(when, timezone.utc) if when else None
-        out.append({"title": s.get("title"), "source": s.get("source"), "link": s.get("link"), "outlets": s.get("outlets"),
+        out.append({"title": s.get("title"), "source": s.get("source"), "link": s.get("link"),
+                    "outlets": max(int(s.get("outlets") or 0), int(reach or 0)) if i == 0 else s.get("outlets"),
                     "published": format_datetime(stamp) if stamp else "", "published_at": stamp.isoformat() if stamp else None})
     return out
 
@@ -131,11 +164,12 @@ def run(db, catalog: dict, minute: int | None = None, now: datetime | None = Non
         return "not this round"
     now_dt = now or datetime.now(timezone.utc)
     now_ts = now_dt.timestamp()
-    stories = _rows(db.table("news_stories").select("id,title,link,source,first_seen,published_at,outlets,rail,assets")
-                    .gte("first_seen", (now_dt - timedelta(hours=FRESH_HOURS)).isoformat()).gte("outlets", ASSET_OUTLETS)
-                    .order("outlets", desc=True).limit(40))
+    # twice the window, so an event's older stories are seen too and its first report is the real first
+    stories = _rows(db.table("news_stories").select("id,title,link,source,first_seen,published_at,outlets,rail,assets,thread,sources")
+                    .gte("first_seen", (now_dt - timedelta(hours=2 * FRESH_HOURS)).isoformat()).gte("outlets", 2)
+                    .order("outlets", desc=True).limit(400))
     if not stories:
-        return "0 big stories"
+        return "0 stories"
     symbols: dict[str, tuple] = {}
     if catalog:
         from data_fetchers import crypto_ticker
@@ -151,23 +185,23 @@ def run(db, catalog: dict, minute: int | None = None, now: datetime | None = Non
     log = load_log(db)
     due = plan(stories, symbols, log, read_at, now_ts)
     if not due:
-        return f"{len(stories)} big stories, 0 re-reads due"
+        return f"{len(stories)} stories, 0 re-reads due"
     reread = reread or (lambda t, rows: do_reread(db, catalog, t, rows))
     done = 0
     for d in due:
         t = d["target"]
         try:
-            ok = bool(reread(t, _story_rows(d["stories"])))
+            ok = bool(reread(t, _story_rows(d["stories"], d["reach"])))
         except Exception as exc:
             print(f"Early re-read failed: {type(exc).__name__}")
             ok = False
         log.append({"target": target_name(t), "name": catalog.get(t[1:], "") if t[0] == "asset" else
                     ("Crypto market" if t[1] == "crypto" else "Stock market"),
-                    "stories": [s.get("id") for s in d["stories"]], "titles": [str(s.get("title") or "")[:140] for s in d["stories"]],
+                    "events": [d["event"]], "stories": [s.get("id") for s in d["stories"]], "titles": [str(s.get("title") or "")[:140] for s in d["stories"]],
                     "outlets": d["reach"], "ok": ok, "at": now_dt.isoformat()})
         done += ok
     save_log(db, log, now_dt)
-    return f"{len(stories)} big stories, {done} of {len(due)} re-reads done"
+    return f"{len(stories)} stories, {done} of {len(due)} re-reads done"
 
 
 def last_readings(db, catalog: dict, symbols: dict) -> dict[str, float]:
