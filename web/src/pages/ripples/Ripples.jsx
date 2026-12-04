@@ -776,24 +776,26 @@ export default function Ripples({ screen, q: q0, story }) {    // screen: in a p
           </div>}
           <div className={"rpcols" + (shownStory ? " picked" : "")} ref={cols}>
             {/* the left is always articles: the picked asset's, or every story in view */}
-            <div className="rpleft"><div className="rpscroll" ref={leftList}>{focus ? (<>
-              <span className="rpkicker">{T("In the news")}</span>
-              <h2>{focus}</h2>
-              <p className="rpsoft">{stories(focusStories.length)}{(() => { const m = focusStories.map((s) => s.sentiment).filter((v) => v != null); return m.length ? " · " + moodWord(m.reduce((a, c) => a + c, 0) / m.length) : ""; })()}</p>
-              {by[focus] && by[focus].key && <a className="linkish" href={assetHref(by[focus].key, "chart")}>{T("Open {name}", { name: focus })} ›</a>}
-              <span className="rpkicker">{T("Its stories")}</span>
-              {focusStories.map((s) => <StoryRow key={s.id} s={s} on={s.id === (shownStory && shownStory.id)} onPick={() => pickStory(s, true)} />)}
-            </>) : (<>
-              <span className="rpkicker">{T("The stories in view")} · {stories(shown.filter(qm).length)}</span>
-              {/* every story in view (a picked one is always among them, highlighted and scrolled to) */}
-              {(() => {
-                const all = [...shown].filter((x) => qm(x) || x.id === sel).sort((x, y) => y.t - x.t);
-                const rows = all.slice(0, 600);                 // a busy window holds 500+; the picked one always among them
-                if (sel && !rows.some((x) => x.id === sel)) { const p = all.find((x) => x.id === sel); if (p) rows.push(p); }
-                return rows.map((x) => <StoryRow key={x.id} s={x} on={x.id === sel} onPick={() => pickStory(x, true)} />);
-              })()}
-            </>)}
-            </div></div>
+            {/* its heading sits above the box and stays put while the stories scroll under it (Angus, 5 Dec 2026) */}
+            <div className="rpleft">
+              <div className="rplisthead">{focus ? (<>
+                <span className="rpkicker">{T("In the news")}</span>
+                <h2>{focus}</h2>
+                <p className="rpsoft">{stories(focusStories.length)}{(() => { const m = focusStories.map((s) => s.sentiment).filter((v) => v != null); return m.length ? " · " + moodWord(m.reduce((a, c) => a + c, 0) / m.length) : ""; })()}</p>
+                {by[focus] && by[focus].key && <a className="linkish" href={assetHref(by[focus].key, "chart")}>{T("Open {name}", { name: focus })} ›</a>}
+                <span className="rpkicker">{T("Its stories")}</span>
+              </>) : <span className="rpkicker">{T("The stories in view")} · {stories(shown.filter(qm).length)}</span>}
+              </div>
+              <div className="rpscrollwrap"><div className="rpscroll" ref={leftList}>{focus
+                ? focusStories.map((s) => <StoryRow key={s.id} s={s} on={s.id === (shownStory && shownStory.id)} onPick={() => pickStory(s, true)} />)
+                : (() => {   // every story in view (a picked one is always among them, highlighted and scrolled to)
+                  const all = [...shown].filter((x) => qm(x) || x.id === sel).sort((x, y) => y.t - x.t);
+                  const rows = all.slice(0, 600);                 // a busy window holds 500+; the picked one always among them
+                  if (sel && !rows.some((x) => x.id === sel)) { const p = all.find((x) => x.id === sel); if (p) rows.push(p); }
+                  return rows.map((x) => <StoryRow key={x.id} s={x} on={x.id === sel} onPick={() => pickStory(x, true)} />);
+                })()}
+              </div></div>
+            </div>
             <div className="rpgrip" role="separator" aria-orientation="vertical" tabIndex={0} aria-valuemin={20} aria-valuemax={70} aria-valuenow={Math.round(split)}
               title={T("Drag to make this panel wider or narrower (double-click to reset)")} aria-label={T("Drag to make this panel wider or narrower (double-click to reset)")}
               onPointerDown={grab} onDoubleClick={() => keepSplit(38)}

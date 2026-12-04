@@ -2407,3 +2407,17 @@ html:not(.night) .rpback { background: #fff; color: #a77a12; }
   .rpcols.picked { order: -1; }          /* and above For you, straight under the pond (For you can be 1,000px tall) */
   .rpcols.picked .rpleft { min-height: 340px; }
 }
+
+/* 📋 the story list: its heading above a framed box that scrolls (the heading used to scroll away with the stories,
+   and on a phone the list ran on from the section above with no edge; Angus, 5 Dec 2026) */
+.rpleft { display: flex; flex-direction: column; }
+.rplisthead { flex: none; display: flex; flex-direction: column; gap: 4px; padding: 0 2px 8px; }
+.rplisthead h2 { margin: 0; }
+.rpscrollwrap { position: relative; flex: 1 1 auto; min-height: 240px; border: 1px solid #17243a; border-radius: 12px;
+  background: rgba(255,255,255,.02); }
+.rpscrollwrap .rpscroll { padding: 4px 6px 4px 4px; }
+html:not(.night) .rpscrollwrap { border-color: #d5dde8; background: rgba(20,40,80,.025); }
+@media (max-width: 760px) {
+  .rpleft, .rpcols.picked .rpleft { padding-top: 14px; height: auto; min-height: 0; }
+  .rpscrollwrap { flex: none; height: 380px; min-height: 0; }
+}
