@@ -8,6 +8,7 @@ import { sentimentHistory, stepAt } from "../../lib/sentimentHistory.js";
 import { Busy } from "../../components/Switch.jsx";
 import Icon from "../../components/Icon.jsx";
 import { popOut } from "../../lib/screen.js";
+import { preferences, saveSettings } from "../../lib/account.js";
 
 const Pro = lazy(() => import("./pro/Pro.jsx"));      // loaded only when Pro is picked
 const RANGES = [["1M", 22, 31], ["3M", 66, 92], ["6M", 130, 183], ["1Y", 252, 365], ["2Y", 504, 730]];
@@ -15,8 +16,25 @@ const RANGES = [["1M", 22, 31], ["3M", 66, 92], ["6M", 130, 183], ["1Y", 252, 36
 // Simple: the closing price as one clean line. Technical: candles with volume and the 50- and 200-candle averages, and
 // for crypto the 1-hour, 4-hour and weekly candles from Binance.
 export default function Chart({ row, meta, crypto, who, assetKey, account, title }) {
-  const [mode, setMode] = useState(() => { try { return localStorage.getItem("mn_chart_mode") || "simple"; } catch (e) { return "simple"; } });
-  const pick = (m) => { setMode(m); try { localStorage.setItem("mn_chart_mode", m); } catch (e) { /* private window */ } };
+  // Simple to start with; whichever style a member picks is kept for their account (any device), with this browser's
+  // copy used at once while the account's is fetched (Angus, 4 Dec 2026).
+  const MODES = ["simple", "technical", "pro"];
+  const [mode, setMode] = useState(() => { try { const m = localStorage.getItem("mn_chart_mode"); return MODES.includes(m) ? m : "simple"; } catch (e) { return "simple"; } });
+  const picked = useRef(false);
+  useEffect(() => {
+    let live = true;
+    preferences().then((p) => {
+      const m = p && p.settings && p.settings.chart_mode;
+      if (!live || picked.current || !MODES.includes(m)) return;
+      setMode(m); try { localStorage.setItem("mn_chart_mode", m); } catch (e) { /* private window */ }
+    }, () => {});
+    return () => { live = false; };
+  }, []);
+  const pick = (m) => {
+    picked.current = true; setMode(m);
+    try { localStorage.setItem("mn_chart_mode", m); } catch (e) { /* private window */ }
+    saveSettings({ chart_mode: m }).catch(() => {});
+  };
   const bars = (row.prices || []).filter((b) => b && b.t && b.c != null);
   return (
     <section className="card">
