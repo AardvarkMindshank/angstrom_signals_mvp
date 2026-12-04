@@ -397,7 +397,7 @@ export default function Ripples({ screen, q: q0, story }) {    // screen: in a p
     if (ghost(s)) keepQ([]);             // a story outside the search was picked: the search gives way, so it can be seen
     if (!keep) setFocus(null);
     setSel(s.id); ripple(s);
-    if (phone) bringStory.current = keep ? "list" : "pond";
+    if (phone && keep) bringStory.current = "list";   // 📱 from the list only: a dot or an asset never moves the page (Angus, 5 Dec 2026)
     const o = pos(s), delays = {};
     linkOf(s).forEach((x) => { const p = pos(x); delays[x.id] = Math.hypot(p.x - o.x, p.y - o.y) / 0.9; });
     setFlash({ at: Date.now(), delays });
@@ -450,7 +450,6 @@ export default function Ripples({ screen, q: q0, story }) {    // screen: in a p
       if (last) setPan(Math.max(0, Math.min(maxPan, at - last.t - SPAN / 3)));
     }
     setSel(null); setFocus(sym);
-    if (phone) bringStory.current = "pond";      // 📱 its latest story and its list come into view under the pond
     // no chip to start from: the ripple starts at the asset's place in your list, else at its latest story
     const own = shown.filter((x) => x.tags.some((g) => g.sym === sym)).sort((a, b) => b.t - a.t);
     if (!from) from = !phone && youY[sym] != null && youY[sym] > 8 && youY[sym] < H - 8 ? { x: 160, y: youY[sym] } : own[0] ? pos(own[0]) : null;
