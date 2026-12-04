@@ -223,11 +223,13 @@ export default function Ripples({ screen, q: q0, story }) {    // screen: in a p
     return () => { live = false; };
   }, [mode, day, SPAN]);
   // The clock: the live time, or the playhead moving at the chosen speed
+  // live: every 10 seconds (a dot moves about a pixel every 20 seconds, and redrawing hundreds of them every second made
+  // the pond flicker, 4 Dec 2026); replay: every second, as the playhead runs
   useEffect(() => {
     const t = setInterval(() => {
       if (mode === "live") setNow(Date.now());
       else if (playing) setHead((h) => Math.min(Date.now(), h + speed * MIN));
-    }, 1000);
+    }, mode === "live" ? 10000 : 1000);
     return () => clearInterval(t);
   }, [mode, playing, speed]);
   const at = mode === "live" ? now : head;
