@@ -102,7 +102,32 @@ export async function readingsHistory(key, days = 120) {
     .gte("day", since).order("day")) || [];
 }
 
-export const tide = once(async () => (((must(await supabase.from("tides_daily").select("day,body").order("day", { ascending: false }).limit(1)) || [])[0]) || {}).body || null);
+// 🌊 The Tide for the asset page, from the same live reading as Snapshot and Tides (tides_snapshots, made through the
+// day), in the shape of a finished day's row (tides_daily). It used to read only the last finished day, so it could
+// say "Neither" while Snapshot said "headwind" (Angus, 4 Dec 2026). The finished day is the fallback.
+const HELP = 0.2;           // tides_history.HELP: beyond ±0.2 a current is helping or hurting
+export function liveTide(b) {
+  if (!b || !b.tide || b.tide.status !== "ok") return null;
+  const w = b.winds || {}, row = {
+    day: String(b.computed_at || "").slice(0, 10), tide: b.tide.label, tide_held: b.tide.held_days, tide_since: b.tide.since,
+    sea: b.sea && b.sea.status === "ok" ? b.sea.state : null,
+    wind_crypto: w.crypto ? w.crypto.wind : null, wind_equity: w.equity ? w.equity.wind : null,
+  };
+  Object.entries(b.currents || {}).forEach(([k, c]) => {
+    if (!c || c.status !== "ok" || c.contribution == null) return;
+    row[k + "_contrib"] = c.contribution;
+    row[k + "_effect"] = c.contribution > HELP ? "helping" : c.contribution < -HELP ? "hurting" : "neutral";
+  });
+  return row;
+}
+export const tide = once(async () => {
+  try {
+    const r = must(await supabase.from("tides_snapshots").select("body").order("computed_at", { ascending: false }).limit(1)) || [];
+    const row = liveTide(r[0] && r[0].body);
+    if (row) return row;
+  } catch (e) { /* the finished day below */ }
+  return (((must(await supabase.from("tides_daily").select("day,body").order("day", { ascending: false }).limit(1)) || [])[0]) || {}).body || null;
+});
 
 export async function maxPain(key) {
   try {
