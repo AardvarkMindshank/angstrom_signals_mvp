@@ -178,9 +178,7 @@ export default function DailyLog({ account, day: asked }) {
           {due && <MorningCheckIn key={due} day={due} stored={stored(due)} trades={trades[due]} auto={traded(due)} zone={zone}
             onSaved={(r) => { saved(due)(r); if (r.checked_in_at) setDone(due); }} />}
           {!due && done && day === today && <p className="jdone" role="status"><Icon n="circle-check" size={18} tone={false} />{T("Checked in on {day}. Now chart today's course.", { day: shortDay(done) })}</p>}
-          <section className="jmorning" aria-label={T("Morning")}>
-            <PlanBox stored={stored(day)} day={day} step={due ? 2 : 0} onSaved={saved(day)} />
-          </section>
+          {/* the Morning Outlook and Passage Plan first: read them before charting the day's course (Angus, 4 Dec 2026) */}
           <details className="jlisten">
             <summary><span className="jlistenicon"><Icon n="headphones" size={20} tone={false} /></span>{T("Morning Outlook and Passage Plan: watch, listen or read")}<Icon n="chevron-down" size={18} /></summary>
             <div className="snaptop logtop">
@@ -190,6 +188,9 @@ export default function DailyLog({ account, day: asked }) {
             </div>
             {["pro", "elite"].includes(account.plan) && <p className="sub" style={{ margin: 0 }}><Icon n="mic" size={16} /> {T("Listen in a podcast app:")} <a className="linkish" href="#settings/logbook">{T("get the feed links in ⚙️ Settings")} ›</a></p>}
           </details>
+          <section className="jmorning" aria-label={T("Morning")}>
+            <PlanBox stored={stored(day)} day={day} step={due ? 2 : 0} onSaved={saved(day)} />
+          </section>
 
           <section className="jsec">
             <div className="jsechead"><h2>{T("Your trades this day")}</h2><span className="m">{T("From the Trade log")}</span></div>
@@ -408,6 +409,10 @@ function CheckIn({ row, setRow, day, today, future, stored, auto, onSaved, head 
     setBusy(false);
   };
   const toggleTag = (k) => set({ tags: row.tags.includes(k) ? row.tags.filter((x) => x !== k) : [...row.tags, k] });
+  // "Save changes" waits for a change, as "Add" does (a first check-in can always be saved)
+  const shape = (r) => JSON.stringify([r && r.mood != null ? r.mood : null, [...((r && r.tags) || [])].sort(), String((r && r.note) || "").trim(),
+    ((r && r.plan) || []).map((p) => p.s || null)]);
+  const changed = !row.checked_in_at || shape(row) !== shape(stored);
   return (
     <section className="jcheck">
       {head || <div className="jsechead"><span className="jmoon"><Icon n="sunset" size={18} tone={false} /></span><h2>{T("Your Post-Trading Check-in: {day}", { day: checkDay(day) })}</h2>
@@ -447,7 +452,7 @@ function CheckIn({ row, setRow, day, today, future, stored, auto, onSaved, head 
             <label className="jnotebox">{T("Type or say anything else about your day")}
               <textarea rows={1} maxLength={4000} value={row.note} onChange={(e) => { set({ note: e.target.value }); e.target.style.height = "auto"; e.target.style.height = Math.min(e.target.scrollHeight, 220) + "px"; }} />
             </label>
-            <button type="button" className="primary jsave" disabled={busy} onClick={save}>{row.checked_in_at ? T("Save changes") : T("Save")}</button>
+            <button type="button" className="primary jsave" disabled={busy || !changed} onClick={save}>{row.checked_in_at ? T("Save changes") : T("Save")}</button>
           </div>
           {msg && <span className="m jmsg" role="status">{msg}</span>}
         </>
