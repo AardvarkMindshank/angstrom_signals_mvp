@@ -2421,3 +2421,6 @@ html:not(.night) .rpscrollwrap { border-color: #d5dde8; background: rgba(20,40,8
   .rpleft, .rpcols.picked .rpleft { padding-top: 14px; height: auto; min-height: 0; }
   .rpscrollwrap { flex: none; height: 380px; min-height: 0; }
 }
+/* the browser's scroll anchoring nudged the page when a dot was picked (the pond redraws under the finger); off here,
+   so picking never moves the page (Angus, 5 Dec 2026) */
+.rpdesk, .rpdesk * { overflow-anchor: none; }
