@@ -70,7 +70,7 @@ function Comments({ visible }) {
           {shown.map((n) => (
             <li key={n.id}>
               <Note n={n} kind="comment" act={act} person={person} onReply={(t) => act(() => postReply(n.id, t))}
-                head={n.asset_key.includes("|") && /^(Crypto|Stock)/.test(n.asset_key) ? <a className="tag" href={assetHref(n.asset_key, "community")}>{label(n.asset_key)}</a> : <span className="tag">{label(n.asset_key)}</span>} />
+                head={n.asset_key.includes("|") && /^(Crypto|Stock)/.test(n.asset_key) ? <a className="tag" href={assetHref(n.asset_key, "community")}>{label(n.asset_key)}</a> : /^Tides\|/.test(n.asset_key) ? <a className="tag" href="#tides">{label(n.asset_key)}</a> : <span className="tag">{label(n.asset_key)}</span>} />
               {(reps[n.id] || []).map((r) => <div key={r.id} className="reply"><Note n={r} kind="reply" act={act} person={person} reply /></div>)}
             </li>
           ))}
