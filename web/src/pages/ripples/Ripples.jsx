@@ -173,7 +173,11 @@ export default function Ripples({ screen, q: q0, story }) {    // screen: in a p
   });
   const [youY, setYouY] = useState({});            // where each item of the You column sits, for the gold lines out of it
 
-  const phone = width < 760;
+  // a phone layout by the window's width, the same breakpoint as the styles (760px); deciding by the pond's own width
+  // gave a half-phone, half-desktop pond in a narrow desktop window (Angus, 4 Dec 2026)
+  const [vw, setVw] = useState(() => window.innerWidth);
+  useEffect(() => { const f = () => setVw(window.innerWidth); window.addEventListener("resize", f); return () => window.removeEventListener("resize", f); }, []);
+  const phone = vw <= 760;
   const SPAN = (phone ? 3 : 6) * HOUR;
   const [tall, setTall] = useState(() => window.innerHeight);
   useEffect(() => { if (!screen) return undefined; const f = () => setTall(window.innerHeight); window.addEventListener("resize", f); return () => window.removeEventListener("resize", f); }, [screen]);
@@ -732,7 +736,7 @@ export default function Ripples({ screen, q: q0, story }) {    // screen: in a p
                       <button key={grp + x.sym} type="button" className={"rptone" + (focus === x.sym ? " on" : "")} onClick={() => pickAsset(x.sym, chipOf[x.sym] ? { x: chipOf[x.sym].x + chipOf[x.sym].w / 2, y: chipOf[x.sym].y } : null)}
                         title={`${x.sym} · ${stories(x.n)}${x.mood != null ? " · " + moodWord(x.mood) : ""}`}>
                         <b>{x.sym}</b><em>{x.value != null ? usd(x.value) : ""}</em>
-                        <span className="rpbar"><i style={x.mood == null ? { left: "calc(50% - 2px)", width: 4, background: "#3a4d68" }
+                        <span className="rptbar"><i style={x.mood == null ? { left: "calc(50% - 2px)", width: 4, background: "#3a4d68" }
                           : { left: x.mood < 0 ? `${50 + x.mood * 50}%` : "50%", width: `${Math.max(2, Math.abs(x.mood) * 50)}%`, background: rgb(tone(x.mood), 0.35 + Math.min(x.n, 8) * 0.08) }} /></span>
                         <span className="rpn">{x.n}</span>
                         <span className={"rptr " + (x.trend == null ? "" : x.trend > 0.25 ? "good" : x.trend < -0.25 ? "bad" : "")} title={x.trend == null ? "" : x.trend > 0.25 ? T("Turning upbeat") : x.trend < -0.25 ? T("Turning downbeat") : T("Steady")}>
