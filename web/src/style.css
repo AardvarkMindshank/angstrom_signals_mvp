@@ -2164,11 +2164,12 @@ table.pick.foldt tbody tr:not(.detail):hover td.sticky { --pinbg: var(--ang-hove
 @keyframes rpin { 0% { transform: scale(0); opacity: 0; } 70% { transform: scale(1.2); opacity: 1; } 100% { transform: scale(1); } }
 .rpnode.rpflash { animation: rpflash .9s ease-out both; }
 @keyframes rpflash { 0% { transform: scale(1); } 30% { transform: scale(1.9); filter: brightness(1.8); box-shadow: 0 0 0 10px rgba(231,188,84,.35), 0 0 40px rgba(231,188,84,.7); } 100% { transform: scale(1); } }
+/* the headline labels: 5% see-through in day and night (Angus, 5 Dec 2026) */
 .rplabel { position: absolute; width: 220px; min-height: 40px; box-sizing: border-box; padding: 6px 10px; border-radius: 10px; text-align: left; cursor: pointer; z-index: 20;
-  font: 600 11.5px/1.3 Inter, sans-serif; color: #eef2f8; background: rgba(13,24,42,.92); border: 1px solid #22324a; transition: left 1s linear, opacity .4s;
+  font: 600 11.5px/1.3 Inter, sans-serif; color: #eef2f8; background: rgba(13,24,42,.95); border: 1px solid #22324a; transition: left 1s linear, opacity .4s;
   display: block; }
 .rplabel > span { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }   /* whole lines only, never a cut one */
-.rplabel.on { background: rgba(40,32,12,.96); border-color: #e7bc54; z-index: 32; }
+.rplabel.on { background: rgba(40,32,12,.95); border-color: #e7bc54; z-index: 32; }
 .rpchip { position: absolute; height: 30px; box-sizing: border-box; padding: 0 10px; border-radius: 99px; border: 1.5px solid; cursor: pointer; color: #fff; white-space: nowrap;
   font: 700 12px Inter, sans-serif; z-index: 15; transition: left .6s, top .6s, opacity .4s; animation: rpin .7s both; min-height: 0; }
 .rpchip span { margin-left: 5px; font-size: 10.5px; opacity: .75; }
@@ -2338,8 +2339,8 @@ html:not(.night) .rprow { background: rgba(20,40,80,.035); border-color: #dbe3ee
 html:not(.night) .rpraillbl { color: #5b6b82; background: linear-gradient(to right, rgba(241,244,249,.97) 0, rgba(241,244,249,.92) 70%, rgba(241,244,249,0) 100%); }
 html:not(.night) .rptick { background: rgba(30,50,80,.08); } html:not(.night) .rptick span { color: #7b8799; }
 html:not(.night) .rpheat { mix-blend-mode: multiply; opacity: .75; }
-html:not(.night) .rplabel { background: rgba(255,255,255,.96); color: #172033; border-color: #d5dde8; box-shadow: 0 2px 8px rgba(20,40,80,.08); }
-html:not(.night) .rplabel.on { background: #fff6dd; border-color: #c69420; }
+html:not(.night) .rplabel { background: rgba(255,255,255,.95); color: #172033; border-color: #d5dde8; box-shadow: 0 2px 8px rgba(20,40,80,.08); }
+html:not(.night) .rplabel.on { background: rgba(255,246,221,.95); border-color: #c69420; }
 html:not(.night) .rpstem { background: rgba(60,80,110,.35); } html:not(.night) .rpstem.on { background: #c69420; }
 html:not(.night) .rpchip { color: #172033; }
 html:not(.night) .rpyou { background: linear-gradient(to right, #eef2f7 75%, rgba(238,242,247,0)); scrollbar-color: #c3ccd9 transparent; }
