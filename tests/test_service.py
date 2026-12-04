@@ -193,7 +193,7 @@ def test_chart_options_list_what_the_chart_can_show(monkeypatch):
     assert crypto["sonar_default"] and len(crypto["sonar_marks"]) == 9
 
 
-# ---- 📸 Quick Snapshot ----------------------------------------------------------------------------------------------
+# ---- 📸 Snapshot ----------------------------------------------------------------------------------------------
 
 def _row(kind, key, trend, parts=None, **extra):
     return {"type": kind, "key": key, "symbol": key.upper(), "logo": "", "trend": trend, "trend_parts": parts or {},

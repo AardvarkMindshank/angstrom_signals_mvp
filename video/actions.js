@@ -734,7 +734,7 @@ module.exports = {
       await h.clear();
       await h.card({ kicker: "On your dashboard", title: "Where your funnel shows up",
         lines: ["✓ Dynamic funnel, above the crypto and equity tables",
-                "✓ A tile in Quick Snapshot: Candidates, Flagged, what changed",
+                "✓ A tile in Snapshot: Candidates, Flagged, what changed",
                 "✓ Alerts on new Candidates, if you switch them on"],
         foot: "A Candidate matches your conditions. It is not a recommendation to trade." });
     },

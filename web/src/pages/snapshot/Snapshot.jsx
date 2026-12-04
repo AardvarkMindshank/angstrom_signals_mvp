@@ -13,7 +13,7 @@ import Pill from "../../components/Pill.jsx";
 import SentSpark from "../../components/SentSpark.jsx";
 import { sentimentHistory } from "../../lib/sentimentHistory.js";
 
-// 📸 Quick Snapshot: where a member starts the day. The daily video and the two spoken briefings, the Tides card, what
+// 📸 Snapshot: where a member starts the day. The daily video and the two spoken briefings, the Tides card, what
 // changed since the last visit, the two market moods, the highest and lowest Trend in your watchlist, your funnels and
 // the markets strip. The data service works each part out as the classic page does (service/snapshot.py).
 const MEDIA = (path) => `${SUPABASE_URL.replace(/\/$/, "")}/storage/v1/object/public/briefings/${path}`;
@@ -39,7 +39,7 @@ export default function Snapshot({ account }) {
       else { const c = read("mn_snap_changes"); if (c) s.changes = c; }
       setSnap(s);
       try { localStorage.setItem("mn_snap_last", JSON.stringify(s)); } catch (e) { /* full or private */ }
-    }).catch((e) => live && setErr(e.status === 0 ? T("Quick Snapshot isn't reachable just now. Please try again in a minute.") : T("Quick Snapshot couldn't load just now. Please try again.")));
+    }).catch((e) => live && setErr(e.status === 0 ? T("Snapshot isn't reachable just now. Please try again in a minute.") : T("Snapshot couldn't load just now. Please try again.")));
     load();
     const timer = setInterval(() => { if (document.visibilityState === "visible") call(`/snapshot?lang=${lang}`).then((s) => { if (!live) return; const c = read("mn_snap_changes"); if (c) s.changes = c; setSnap(s); }).catch(() => {}); }, 5 * 60000);
     return () => { live = false; clearInterval(timer); };
@@ -47,7 +47,7 @@ export default function Snapshot({ account }) {
 
   return (
     <div className="page qsnap">
-      <h1 className="ptitle"><Tile n="camera" size={22} /> {T("Quick Snapshot")}</h1>
+      <h1 className="ptitle"><Tile n="camera" size={22} /> {T("Snapshot")}</h1>
       <Bulletin />
       <GettingStarted account={account} />
       <div className="snaptop">

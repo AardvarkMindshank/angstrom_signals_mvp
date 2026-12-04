@@ -5,7 +5,7 @@ because they need the Python engine or the AI keys. It runs the same code as the
     GET  /asset/sets?key=…          the member's own Sets checked on one asset right now (Yes / No / Unknown + why)
     POST /sonar                     the Sonar strip for the candles the chart is showing
     GET  /chart/options?key=…       what the Pro chart can offer for one asset (indicators, Sonar markers, Sets)
-    GET  /snapshot?lang=…&save=…    Quick Snapshot: Tides card, what changed, Trend extremes, moods, funnels, markets
+    GET  /snapshot?lang=…&save=…    Snapshot: Tides card, what changed, Trend extremes, moods, funnels, markets
     GET  /funnels/list, POST /funnels/…   the funnel editor: open, screen, apply, provided, save, delete
     POST /prism/board, /prism/action   the Prism Scan board and each press on it
     GET  /lattice/…, POST /lattice/…  the Signal Group and Set editors: open, check, save, try, search, study
@@ -263,14 +263,14 @@ def sonar(c: Candles, who: Member = Depends(member)):
             "buy": flags(mc["mc_buy"]), "sell": flags(mc["mc_sell"]), "cross": [int(v or 0) for v in mc["mc_cross"]]}
 
 
-# ---- 📸 Quick Snapshot -----------------------------------------------------------------------------------------------
+# ---- 📸 Snapshot -----------------------------------------------------------------------------------------------
 
 _snap_cache = Cache(45, 2000)
 
 
 @app.get("/snapshot")
 def snapshot(lang: str = Query("en", max_length=8), save: bool = Query(False), who: Member = Depends(member)):
-    """Every part of Quick Snapshot. save=true (the first look of a browser session) keeps this visit's readings and
+    """Every part of Snapshot. save=true (the first look of a browser session) keeps this visit's readings and
     Candidates as the account's last visit, as the classic page does once a session."""
     from service import snapshot as snap
 

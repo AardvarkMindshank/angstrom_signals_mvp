@@ -15,7 +15,7 @@ import Nda, { Signed } from "./components/Nda.jsx";
 import { call } from "./lib/service.js";
 import { settleZone, preferences } from "./lib/account.js";
 import { play as playSound, soundFor } from "./lib/sound.js";
-// Each page loads when first opened (the Quick Snapshot, the usual first page, comes with the app).
+// Each page loads when first opened (the Snapshot, the usual first page, comes with the app).
 // Each page's code, fetched ahead once the app has opened (so moving between pages never waits on a download).
 const LOAD = {};
 const Journal = lazy(LOAD.Journal = () => import("./pages/journal/Journal.jsx"));
@@ -34,7 +34,7 @@ const Screen = lazy(() => import("./pages/screen/Screen.jsx"));
 const Admin = lazy(LOAD.Admin = () => import("./pages/admin/Admin.jsx"));
 
 // The MarketNavi app. Every page has moved across from the classic (Streamlit) app, which is being retired.
-const PAGES = [["snapshot", () => T("Quick Snapshot"), "camera"], ["signals", () => T("Watchlists"), "activity"], ["tides", () => T("Tides"), "waves-horizontal"], ["ripples", () => T("Ripples"), "radio"], ["canvas", () => T("Canvas"), "sailboat"], ["journal", () => T("Journal"), "book-open"]];
+const PAGES = [["snapshot", () => T("Snapshot"), "camera"], ["signals", () => T("Watchlists"), "activity"], ["tides", () => T("Tides"), "waves-horizontal"], ["ripples", () => T("Ripples"), "radio"], ["canvas", () => T("Canvas"), "sailboat"], ["journal", () => T("Journal"), "book-open"]];
 
 // The address after # picks the page: #journal/day, or #asset/<asset key>/<tab>.
 // The Logbook and the Trade Log moved into the Journal (29 Nov 2026): their old addresses (in alerts, emails, guides and

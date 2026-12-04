@@ -25,7 +25,7 @@ positive, below 0 is down or negative, and the further from 0, the stronger. The
 they are never added together.
 
 **Finding your way**
-- **Quick Snapshot** is where the day starts: the daily video, the Morning Outlook and your Passage Plan, the
+- **Snapshot** is where the day starts: the daily video, the Morning Outlook and your Passage Plan, the
   Tides card, what changed since your last visit, your funnels and the main markets.
 - **Watchlists** lists your watchlist (or a funnel's assets) with the readings you choose; click a name to open it.
 - An **asset page** has the chart (Simple, Technical or Pro, with every indicator and the drawing tools), the
@@ -56,7 +56,7 @@ EXTRA = {
     "sentiment": [mark("**Over time and at a glance**\n"
                        "- Sentiment, and the Trend, Stretch and Flow readings, show as **colour-coded pills**: deep red through amber to deep green, stronger the further from 0.\n"
                        "- **Sentiment over time** on an asset's News tab and on Market sentiment: one point a day (the day's last score), with the price faintly behind; hollow dots mark days with thin news. Choose 1M, 3M or All, and point at a day for its score, articles and price.\n"
-                       "- A small **7-day line** beside the sentiment pill on the Quick Snapshot's market cards and in the Watchlists tables shows whether the sentiment is improving or worsening.\n"
+                       "- A small **7-day line** beside the sentiment pill on the Snapshot's market cards and in the Watchlists tables shows whether the sentiment is improving or worsening.\n"
                        "- The Technical and Pro charts can add a **News sentiment** panel with the asset's sentiment and its market's.\n"
                        "- The Journal's Daily log shows each asset's sentiment on that day.\n"
                        "Scores have been kept since 3 November 2026, so the history grows each day."), mark("**Ripples** shows the news itself as it lands, with each story's tone and the tone of the news on each of your assets. See the Ripples topic.")],
@@ -97,7 +97,7 @@ Signal Groups, Signal Sets, Radar Scan, Funnels and Soundings; hover a tab for w
 chart (such as Visualize History) shows right there in Canvas. Like the rest of the app, it describes conditions;
 nothing in it is a forecast or advice."""),
     ("sentiment", 0, 2): mark("""**Where it shows**
-- **Market sentiment – Crypto / Stocks** (from the Quick Snapshot or Search): the whole market, from headlines plus
+- **Market sentiment – Crypto / Stocks** (from the Snapshot or Search): the whole market, from headlines plus
   public readings (central banks, the dollar and yields, Fear & Greed, market breadth and more).
 - The **News** tab of each asset's page: the headlines for that asset, newest first, each with its score and a
   one-line summary, plus Positive and Negative paragraphs.

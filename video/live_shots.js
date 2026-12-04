@@ -51,12 +51,12 @@ const OUT = process.argv[2] || "out/shots";
   await page.locator("button").filter({ hasText: "Log In" }).first().click();
   await page.waitForFunction(() => !document.querySelector('input[autocomplete="current-password"]'), null, { timeout: 120000 });
   await settle(6000);
-  for (const name of ["Lattice", "Crypto Signals", "Equity Signals", "Interactive Chart", "Why these readings", "Quick Snapshot", "Tides"]) await fold(name);
+  for (const name of ["Lattice", "Crypto Signals", "Equity Signals", "Interactive Chart", "Why these readings", "Snapshot", "Tides"]) await fold(name);
   await page.evaluate(() => window.scrollTo(0, 0));
   await settle();
 
   await step("dashboard", async () => { await shot("dashboard"); });
-  await step("snapshot", async () => { const s = await expand("Quick Snapshot"); await toTop(s); await shot("quick_snapshot"); await fold("Quick Snapshot"); });
+  await step("snapshot", async () => { const s = await expand("Snapshot"); await toTop(s); await shot("quick_snapshot"); await fold("Snapshot"); });
   await step("tides", async () => { const s = await expand("Tides"); await settle(2500); await toTop(s); await shot("tides"); await fold("Tides"); });
   await step("table", async () => { const s = await expand("Crypto Signals"); await settle(3000); await toTop(s); await shot("signal_table"); });
   await step("chart", async () => {

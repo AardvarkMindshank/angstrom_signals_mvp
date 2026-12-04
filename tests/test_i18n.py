@@ -80,7 +80,7 @@ def test_the_check_finds_texts_in_code():
     src = 'x = t("Save")\ny = i18n.t("Hello {n}", n=1)\nz = i18n.mark("Kept " "together")\nw = t(name)\n'
     assert i18n_check.texts_in(src) == ["Save", "Hello {n}", "Kept together"]
     texts = i18n_check.all_texts()
-    assert "Welcome Back" in texts and "Quick Snapshot" in texts
+    assert "Welcome Back" in texts and "Snapshot" in texts
 
 
 def test_every_live_language_is_complete():

@@ -1,5 +1,5 @@
 """
-📸 Quick Snapshot, reworked (12 Nov 2026): your own picture at a glance, now that 🌊 Tides carries the macro view.
+📸 Snapshot, reworked (12 Nov 2026): your own picture at a glance, now that 🌊 Tides carries the macro view.
 
   1. 🌊 the Tides headline: tide, sea state and the next big event, one line (opens the Tides panel below).
   2. 🔻 your funnels: one tile each with how many assets hold each stage, the Candidates and Flagged, and what came
@@ -43,7 +43,7 @@ def next_event(now: datetime | None = None, days: int = 14) -> dict | None:
 
 
 def tides_card(snap: dict | None, now: datetime | None = None, min_height: int = 300) -> str:
-    """🌊 The Tides card for the top row of Quick Snapshot (24 Nov 2026): the tide and how long it has held, the sea
+    """🌊 The Tides card for the top row of Snapshot (24 Nov 2026): the tide and how long it has held, the sea
     and the fear index as two tiles, the wind for crypto and for equity longs with what drives it, and the next storm
     warning; the whole card opens the Tides panel. Tall enough to sit level with the video and the briefings beside
     it. Empty when Tides has no reading."""

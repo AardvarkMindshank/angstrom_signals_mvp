@@ -537,7 +537,7 @@ def render_panel(st, snap: dict, saved_range: str | None, save_range, buttons, t
         ".st-key-tides_strip_below{display:block}}"
         "</style>")
     st.html(hero_part(snap))
-    if buttons is not None:             # the Passage Plan button left Tides (22 Nov 2026): it is in Quick Snapshot
+    if buttons is not None:             # the Passage Plan button left Tides (22 Nov 2026): it is in Snapshot
         with st.container(horizontal=True, key="tides_ai_buttons", gap="small"):
             buttons()
     if take is None:

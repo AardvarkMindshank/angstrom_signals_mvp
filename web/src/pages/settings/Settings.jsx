@@ -416,7 +416,7 @@ function Logbook({ s, set, account }) {
   return (
     <>
       <Section title={<><Icon n="clapperboard" /> {T("Daily video")}</>}>
-        <Row title={T("🎬 Play the daily video when I open the app")} help={T("Once a day, the first time you open the app after the new video is out. You can always watch it in 📸 Quick Snapshot or the 📓 Logbook.")}>
+        <Row title={T("🎬 Play the daily video when I open the app")} help={T("Once a day, the first time you open the app after the new video is out. You can always watch it in 📸 Snapshot or the 📓 Logbook.")}>
           <Switch label={T("Daily video")} on={s.daily_video_auto !== false} onChange={(v) => set({ daily_video_auto: v })} />
         </Row>
       </Section>

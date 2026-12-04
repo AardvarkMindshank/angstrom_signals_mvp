@@ -5,7 +5,7 @@ import { saveSettings } from "../lib/account.js";
 import { watchlists } from "../lib/assets.js";
 import Icon, { Tile } from "./Icon.jsx";
 
-// 🚀 Getting started: five first steps on Quick Snapshot for new members (the classic app's checklist, onboarding.py,
+// 🚀 Getting started: five first steps on Snapshot for new members (the classic app's checklist, onboarding.py,
 // with the same saved progress: settings.onboarding). Two tick themselves (3 or more watchlist assets, a saved Prism
 // scan); the others are ticked by the member. Skip hides it; Help and guides → Start here brings it back.
 const STEPS = () => [

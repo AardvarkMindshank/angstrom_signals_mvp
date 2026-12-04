@@ -12,7 +12,7 @@ import re
 
 TERMS = [
     "Canvas", "AI Navigator", "AI Passage Plan", "Passage Plan", "Visualize History", "What followed",
-    "Quick Snapshot", "Signal Groups", "Signal Group", "Signal Sets", "Signal Set", "Sonar oscillators", "Sea state",
+    "Snapshot", "Signal Groups", "Signal Group", "Signal Sets", "Signal Set", "Sonar oscillators", "Sea state",
     "Canvas", "Radar", "Tides", "Tide", "Funnels", "Funnel", "Navigator", "Sonar", "Groups", "Group", "Sets", "Set",
     "Trend", "Stretch", "Flow", "Candidates", "Candidate", "Flagged",
 ]

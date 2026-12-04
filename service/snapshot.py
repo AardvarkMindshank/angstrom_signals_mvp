@@ -1,4 +1,4 @@
-"""📸 Quick Snapshot for the new app: every part of the classic Quick Snapshot (app.py, _render_dashboard_body and
+"""📸 Snapshot for the new app: every part of the classic Snapshot (app.py, _render_dashboard_body and
 snapshot_view.py) worked out the same way, returned as plain data for the page to draw.
 
   tides    the Tides card: tide, how long it has held, sea, fear index, the winds, the next big event

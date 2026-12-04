@@ -45,7 +45,7 @@
   {
    "id": "where",
    "screen": "A card: where your funnel shows up",
-   "say": "Your funnel shows up on the dashboard: as Dynamic funnel above the crypto and equity tables, and as a tile in Quick Snapshot. | Turn on alerts to hear about new Candidates."
+   "say": "Your funnel shows up on the dashboard: as Dynamic funnel above the crypto and equity tables, and as a tile in Snapshot. | Turn on alerts to hear about new Candidates."
   }
  ]
 }

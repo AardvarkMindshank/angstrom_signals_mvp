@@ -16,7 +16,7 @@ Where they go (storage bucket "briefings", public, sql/2026-11-20_briefings.sql)
 * general/<YYYY-MM-DD>-<edition>.mp3 and .txt, general/episodes.json and general/feed.xml;
 * <token>/<YYYY-MM-DD>.mp3 and .txt and <token>/feed.xml for each member's spoken plan, under a random token: anyone
   with the link can listen, like any private podcast link, and the member can make a new one.
-The app plays both in 📸 Quick Snapshot (and the plan in 📓 Logbook); the daily summary email links both
+The app plays both in 📸 Snapshot (and the plan in 📓 Logbook); the daily summary email links both
 (listen_links). The worker is run_briefings.py, every 15 minutes. Both describe; neither says what to buy or sell.
 The older choices (sections, assets, length) are kept in the settings but no longer used.
 """

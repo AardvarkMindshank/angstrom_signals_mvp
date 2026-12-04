@@ -1,4 +1,4 @@
-"""Quick Snapshot's Tides line and funnel tiles (snapshot_view.py)."""
+"""Snapshot's Tides line and funnel tiles (snapshot_view.py)."""
 
 from datetime import datetime, timezone
 

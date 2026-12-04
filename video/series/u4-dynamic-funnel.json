@@ -35,8 +35,8 @@
   },
   {
    "id": "snapshot",
-   "screen": "Your funnel in Quick Snapshot",
-   "say": "It also shows in Quick Snapshot, with what changed since you last looked."
+   "screen": "Your funnel in Snapshot",
+   "say": "It also shows in Snapshot, with what changed since you last looked."
   },
   {
    "id": "back",

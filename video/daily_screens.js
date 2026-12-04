@@ -49,7 +49,7 @@ const DEADLINE = Date.now() + 6 * 60 * 1000;
     await page.locator("button").filter({ hasText: "Log In" }).first().click();
     await page.waitForFunction(() => !document.querySelector('input[autocomplete="current-password"]'), null, { timeout: 120000 });
     await settle(6000);
-    for (const name of ["Lattice", "Crypto Signals", "Equity Signals", "Interactive Chart", "Why these readings", "Quick Snapshot", "Tides",
+    for (const name of ["Lattice", "Crypto Signals", "Equity Signals", "Interactive Chart", "Why these readings", "Snapshot", "Tides",
                         "Market sentiment - Stock market", "Market sentiment - Crypto market"]) await fold(name).catch(() => {});
     // Members' votes and comments ("Your take") are never photographed: blanked for every picture. The sidebar is
     // hidden too, so each section fills the picture. Added once, before any scrolling.
@@ -59,7 +59,7 @@ const DEADLINE = Date.now() + 6 * 60 * 1000;
     await settle();
 
     await step("dashboard", async () => { await shot("dashboard"); });
-    await step("snapshot", async () => { const s = await expand("Quick Snapshot"); await settle(1500); await toTop(s); await shot("snapshot"); await fold("Quick Snapshot"); });
+    await step("snapshot", async () => { const s = await expand("Snapshot"); await settle(1500); await toTop(s); await shot("snapshot"); await fold("Snapshot"); });
     await step("tides", async () => {
       const s = await expand("Tides"); await settle(2500); await toTop(s); await shot("tides");
       // The macro calendar, under the Tides: scrolled to the top of the picture.

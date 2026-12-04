@@ -25,8 +25,8 @@
   },
   {
    "id": "snapshot",
-   "screen": "Quick Snapshot",
-   "say": "Quick Snapshot is the market at a glance. | Anything unusual today shows up here first."
+   "screen": "Snapshot",
+   "say": "Snapshot is the market at a glance. | Anything unusual today shows up here first."
   },
   {
    "id": "tides",

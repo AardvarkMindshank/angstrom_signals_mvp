@@ -555,7 +555,7 @@ body.docked .top { gap: 12px; }
 .promorebtn { margin-left: 8px; font-size: 13px; font-weight: 600; color: var(--ang-soft); }
 .pro .ang-lwc-drawbar button { border-radius: 8px !important; }
 
-/* ---- 📸 Quick Snapshot ---- */
+/* ---- 📸 Snapshot ---- */
 .qsnap { gap: 26px; }
 .snaptop { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; align-items: stretch; }
 .snapcol { display: flex; flex-direction: column; gap: 18px; }
@@ -1899,7 +1899,7 @@ a.jround { text-decoration: none; } .jround.off { opacity: .4; }
 @keyframes navbusy { from { left: -30%; } to { left: 100%; } }
 @media (prefers-reduced-motion: reduce) { .busydot, .navbusy::after { animation-duration: 2.5s; } }
 
-/* 📢 Breaking-news bulletin on Quick Snapshot */
+/* 📢 Breaking-news bulletin on Snapshot */
 .bulletin { margin: 4px 0 22px; padding: 16px 20px; border-radius: 16px; border: 1px solid var(--gold); background: color-mix(in srgb, var(--gold) 9%, transparent); }
 .bulletin .bulhead { display: flex; align-items: center; gap: 8px; color: var(--gold); }
 .bulletin .bulhead .m { margin-left: 6px; }

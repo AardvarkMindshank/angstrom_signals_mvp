@@ -423,12 +423,12 @@ module.exports = {
     },
     snapshot: async (h) => {
       await h.clear();
-      const s = await h.expand("Quick Snapshot");
-      await h.ring(h.section_("Quick Snapshot"));
+      const s = await h.expand("Snapshot");
+      await h.ring(h.section_("Snapshot"));
     },
     tides: async (h) => {
       await h.clear();
-      await h.fold("Quick Snapshot");
+      await h.fold("Snapshot");
       const s = await h.head("Tides");
       await h.ring(s);
     },
@@ -1067,18 +1067,18 @@ module.exports = {
     snapshot: async (h) => {
       await h.clear();
       await h.fold("Crypto Signals");
-      await h.expand("Quick Snapshot");
+      await h.expand("Snapshot");
       await h.wait(1500);
       const tile = h.page.getByText("My trend funnel").first();
       if (await tile.count()) {
         await tile.evaluate((n) => n.scrollIntoView({ block: "center", behavior: "smooth" })).catch(() => {});
         await h.wait(600);
         await h.ring(tile.locator("xpath=ancestor::div[2]"));
-      } else await h.ring(h.section_("Quick Snapshot"));
+      } else await h.ring(h.section_("Snapshot"));
     },
     back: async (h) => {
       await h.clear();
-      await h.fold("Quick Snapshot");
+      await h.fold("Snapshot");
       await h.expand("Crypto Signals");
       const radio = h.section_("Crypto Signals").locator("label").filter({ hasText: "My Watchlist" }).first();
       await h.press(radio);

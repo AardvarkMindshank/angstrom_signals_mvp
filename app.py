@@ -427,7 +427,7 @@ export default function(component) {
       "html{--ang-surface:var(--ang-card-day,#ffffff);--ang-field:var(--ang-field-day,#f1f0ee);--ang-button:var(--ang-button-day,#ffffff);--ang-chart:var(--ang-chart-day,#ffffff);--ang-border:var(--ang-border-day,#e5e7eb);--ang-text:#111827;--ang-muted:#6b7280;--ang-soft:#374151;--ang-track:#e5e7eb;--ang-line:var(--ang-border);--ang-select:#e5e7eb;--ang-select-text:#111827;--ang-page:var(--ang-page-day,#d6e8f8);--ang-heading:var(--ang-heading-day,#ffffff);--ang-section:var(--ang-section-day,#ffffff);--ang-hover:var(--ang-hover-day,#f3f4f6);--ang-side:var(--ang-side-day,#ffffff);--ang-social:var(--ang-social-day,#ffffff);}",
       "html.angstrom-night{--ang-surface:var(--ang-card-night,#262730);--ang-field:var(--ang-field-night,#31333f);--ang-button:var(--ang-button-night,#31333f);--ang-chart:var(--ang-chart-night,#262730);--ang-border:var(--ang-border-night,#000000);--ang-text:#f3f4f6;--ang-muted:#9ca3af;--ang-soft:#d1d5db;--ang-track:#3f4654;--ang-line:var(--ang-border);--ang-select:#3a4050;--ang-select-text:#f9fafb;--ang-page:var(--ang-page-night,#0e1117);--ang-heading:var(--ang-heading-night,#262730);--ang-section:var(--ang-section-night,#262730);--ang-hover:var(--ang-hover-night,#31333f);--ang-side:var(--ang-side-night,#16181f);--ang-social:var(--ang-social-night,#1c1f27);}",
       ".ang-card{background:var(--ang-surface);color:var(--ang-text);border:1px solid var(--ang-border);border-radius:10px;padding:12px 16px;}",
-      // The two briefing boxes at the top of Quick Snapshot look like the market cards under them.
+      // The two briefing boxes at the top of Snapshot look like the market cards under them.
       ".st-key-snapshot_forecast,.st-key-snapshot_passage,.st-key-snapshot_video,.st-key-logbook_video,.st-key-logbook_forecast,.st-key-logbook_passage{background:var(--ang-surface);color:var(--ang-text);border:1px solid var(--ang-border);border-radius:10px;padding:12px 16px;gap:10px;}",
       ".st-key-logbook_forecast,.st-key-logbook_video{margin-bottom:12px;}",
       // Boxes side by side line up at the bottom (21 Nov 2026): the last box in a column stretches to the
@@ -435,7 +435,7 @@ export default function(component) {
       "[data-testid='stColumn'] [data-testid='stLayoutWrapper']:last-child{flex:1 1 auto;display:flex;flex-direction:column;}",
       "[data-testid='stColumn'] [data-testid='stLayoutWrapper']:last-child > [data-testid='stVerticalBlock']{flex:1 1 auto;}",
       ".ang-kicker{font-size:.8rem;color:var(--ang-muted);margin-bottom:4px;}",
-      // The social panel floats at the side; its empty holder in Quick Snapshot must not add a row gap.
+      // The social panel floats at the side; its empty holder in Snapshot must not add a row gap.
       "[data-testid='stLayoutWrapper']:has(> .st-key-social_host){margin-top:-1rem;}",
       ".ang-copy{color:var(--ang-text);font-size:.95rem;line-height:1.4;}",
       ".ang-title{color:var(--ang-text);font-weight:600;}",
@@ -7909,7 +7909,7 @@ def _paint_candidates_header(market: str, section_id: str) -> None:
 
 
 def _paint_snapshot_header() -> None:
-    """📸 Quick Snapshot's header: what changed since your last visit, at a glance (Trend colour borders crossed)."""
+    """📸 Snapshot's header: what changed since your last visit, at a glance (Trend colour borders crossed)."""
     counts = st.session_state.get("_what_changed")
     if not counts:
         return
@@ -8566,7 +8566,7 @@ with st.container(horizontal=True, vertical_alignment="center", horizontal_align
             t("Single column"),
             key="layout_single",
             type="primary" if not wide_on else "secondary",
-            help=t("Stack every section in one column, with Quick Snapshot first."),
+            help=t("Stack every section in one column, with Snapshot first."),
         )
         wide_layout_click = st.button(
             t("Wide"),
@@ -8645,7 +8645,7 @@ or positive, below 0 is down or negative, and the further from 0, the stronger. 
 because they measure different things and are never added together.
 
 **A quick tour**
-1. **Quick Snapshot** opens with 🌍 **Markets**: the major indices, VIX, the US 10-year yield, the dollar,
+1. **Snapshot** opens with 🌍 **Markets**: the major indices, VIX, the US 10-year yield, the dollar,
    gold, oil and crypto totals, each with the change since the previous daily close and a 30-day line (a green dot means that exchange is
    open; hover a card for what it measures). Under it: the 🌊 **Tides line** (tide, sea state and the next big
    event; click it for the Tides panel), 🔻 **your funnels** (Candidates, Flagged, the stage counts and what came in
@@ -8678,7 +8678,7 @@ because they measure different things and are never added together.
    Headwind or tailwind is shown per market. Storm warnings flag scheduled events (Fed, CPI, jobs, producer prices)
    from 24 hours before to 24 hours after: an event is near, not a forecast. The waves show each current over time
    (3M to 2Y), with past Fed, CPI and jobs dates as dashed lines. The **✨ AI** panel answers questions about the
-   currents from the readings; **Today's AI Passage Plan** (in Quick Snapshot and the Logbook) charts
+   currents from the readings; **Today's AI Passage Plan** (in Snapshot and the Logbook) charts
    today's conditions, the week's events and the winds for your own watchlist and funnels, with things to watch:
    one plan a day, kept in your logbook. Descriptions, never buy or sell calls.
 """))
@@ -8945,7 +8945,7 @@ It describes conditions; it does not time trades and it never says buy or sell.
                         f"| {t(c['measures']).replace('|', '/')} | {t('✅ yes') if c['weight'] else t('shown only')} |"
                         for c in _td.SPEC.values()))
         fam = ", ".join(f"{icon} {t(name)} {weight:.0%}" for name, weight, icon in _td.FAMILIES.values())
-        st.markdown(t("\n**How each current is read** (fixed rules, the same for everyone)\n- **Band**: where today's level sits against its own last 5 years, from 0 to 100: very low (under 20), low,\n  normal, high, very high (80 and over). Glassnode and similar tools use the same idea.\n- **Pull**: its 30-day move against the usual size of such a move. A move bigger than half the usual size is\n  **rising** or **falling**; anything smaller is **flat**, and a flat current is always *neutral*. Whether rising is\n  risk-supportive or risk-defensive depends on the current (rising rates or a rising dollar pull risk down;\n  rising credit appetite pulls it up). The line under each current's name says this in words.\n- **The Tide's score**: each family averages its voting currents, then the families are weighted: {fam}. Above\n  +0.20 is coming in, below -0.20 going out, in between slack. Gold, oil and the yield curve are shown for context\n  but don't vote. Crypto Fear & Greed is shown on its own and never votes.\n\n**The waves** draw each current over time (3 months to 2 years; your choice is saved on your account), with past\nFed decisions, CPI and jobs days as dashed lines, so you can see how a current behaved around an event.\n\n**✨ AI Navigator** (the pull-out on the right edge) and **📜 Today's AI Passage Plan** (in Quick Snapshot and the Logbook). The Navigator answers questions about the currents, the tide and the calendar from these readings only, quoting\nthe reading behind each statement. The Passage Plan charts today's conditions, the week's events, the winds for\nyour own watchlist and funnels, hazards and things to watch, each expectation labelled with what would show it\nright or wrong. One plan a day, kept in your logbook. Facts stay apart from expectations; never buy or sell calls.\n\n**👍 Your take**, beside the daily note: agree or disagree with the Tide's current reading; on 👎 give your own Tide\nscore (−100 going out to +100 coming in), and add a short comment. Tides moves slowly, so takes and comments stay\nuntil the Tide changes to another reading, then start afresh. Comments show in the social panel under 🌊 Tides.\n\n**How often it updates**: a fresh reading every 6 hours (most currents use daily closes, so it changes once a day\nin practice). Event dates come from the official Fed and US Bureau of Labor Statistics schedules.\n\n**Limits**: macro conditions frame risk over weeks; they don't say what any one asset does tomorrow. Nobody has yet\ntested what usually followed each Tide, so treat it as context, not a signal. The 🌊 Tides line in Quick Snapshot\nis the one-glance version.\n", fam=fam))
+        st.markdown(t("\n**How each current is read** (fixed rules, the same for everyone)\n- **Band**: where today's level sits against its own last 5 years, from 0 to 100: very low (under 20), low,\n  normal, high, very high (80 and over). Glassnode and similar tools use the same idea.\n- **Pull**: its 30-day move against the usual size of such a move. A move bigger than half the usual size is\n  **rising** or **falling**; anything smaller is **flat**, and a flat current is always *neutral*. Whether rising is\n  risk-supportive or risk-defensive depends on the current (rising rates or a rising dollar pull risk down;\n  rising credit appetite pulls it up). The line under each current's name says this in words.\n- **The Tide's score**: each family averages its voting currents, then the families are weighted: {fam}. Above\n  +0.20 is coming in, below -0.20 going out, in between slack. Gold, oil and the yield curve are shown for context\n  but don't vote. Crypto Fear & Greed is shown on its own and never votes.\n\n**The waves** draw each current over time (3 months to 2 years; your choice is saved on your account), with past\nFed decisions, CPI and jobs days as dashed lines, so you can see how a current behaved around an event.\n\n**✨ AI Navigator** (the pull-out on the right edge) and **📜 Today's AI Passage Plan** (in Snapshot and the Logbook). The Navigator answers questions about the currents, the tide and the calendar from these readings only, quoting\nthe reading behind each statement. The Passage Plan charts today's conditions, the week's events, the winds for\nyour own watchlist and funnels, hazards and things to watch, each expectation labelled with what would show it\nright or wrong. One plan a day, kept in your logbook. Facts stay apart from expectations; never buy or sell calls.\n\n**👍 Your take**, beside the daily note: agree or disagree with the Tide's current reading; on 👎 give your own Tide\nscore (−100 going out to +100 coming in), and add a short comment. Tides moves slowly, so takes and comments stay\nuntil the Tide changes to another reading, then start afresh. Comments show in the social panel under 🌊 Tides.\n\n**How often it updates**: a fresh reading every 6 hours (most currents use daily closes, so it changes once a day\nin practice). Event dates come from the official Fed and US Bureau of Labor Statistics schedules.\n\n**Limits**: macro conditions frame risk over weeks; they don't say what any one asset does tomorrow. Nobody has yet\ntested what usually followed each Tide, so treat it as context, not a signal. The 🌊 Tides line in Snapshot\nis the one-glance version.\n", fam=fam))
 
     with tab_lattice:
         st.markdown(t("""
@@ -9870,7 +9870,7 @@ if not _POPOUT_VIEW:
 
 
 def _forecast_player(key: str, pick: bool = False, day: str | None = None) -> None:
-    """🌍 The Morning Outlook (the same for everyone). Quick Snapshot: the newest edition, the day beside the name.
+    """🌍 The Morning Outlook (the same for everyone). Snapshot: the newest edition, the day beside the name.
     Logbook (pick): the name, a date selector over the week kept, then the player and Read it, like the Passage Plan."""
     base = _secret("url")
     meta = _briefing_meta(base, briefing.GENERAL) if base else {}
@@ -9916,7 +9916,7 @@ def _forecast_player(key: str, pick: bool = False, day: str | None = None) -> No
 
 
 def _passage_player(key: str, show_button: bool = True, pick: bool = False, day: str | None = None) -> None:
-    """🧭 The spoken Passage Plan (Pro and Elite), or a line saying it comes with Pro. Quick Snapshot: today's, the day
+    """🧭 The spoken Passage Plan (Pro and Elite), or a line saying it comes with Pro. Snapshot: today's, the day
     beside the name. Logbook (pick): the name, a date selector over the week kept (spoken or written), then the player
     and Read it, like the Morning Outlook."""
     import navigator
@@ -10101,7 +10101,7 @@ with tracked_expander("⚙️ " + t("Settings"), "settings_panel", sidebar=True)
         st.session_state.daily_video_auto = bool(settings.get("daily_video_auto", True))
     _dv_on = st.checkbox(t("🎬 Play the daily video when I open the app"), key="daily_video_auto",
                          help=t("Once a day, the first time you open the app after the new video is out. You can "
-                                "always watch it in 📸 Quick Snapshot or the 📓 Logbook."))
+                                "always watch it in 📸 Snapshot or the 📓 Logbook."))
     if _dv_on != bool(((st.session_state.get("cloud_prefs") or {}).get("settings") or {}).get("daily_video_auto", True)):
         save_account_settings({"daily_video_auto": bool(_dv_on)})
     # "Days of history" used to set how far back the Plotly chart reaches (90 to 365 days). Readings, studies and
@@ -10641,7 +10641,7 @@ def _ago(seconds) -> str:
 
 
 def _show_overview_status() -> None:
-    """What the Quick Snapshot market strip is doing, for when it does not show."""
+    """What the Snapshot market strip is doing, for when it does not show."""
     with st.expander(t("Market overview (status)"), expanded=False):
         now = time.time()
         saved, own = _OVERVIEW.get("saved"), _OVERVIEW.get("own")
@@ -13394,7 +13394,7 @@ def _dynamic_view(market: str):
     out = {"market": market, "funnels": funnels, "universe": universe, "watchlist": {}, "funnel": None, "rows": []}
     if not funnels:
         return out
-    if "funnel_seen_baseline" not in st.session_state:       # the Candidates at the last visit (Quick Snapshot)
+    if "funnel_seen_baseline" not in st.session_state:       # the Candidates at the last visit (Snapshot)
         seen = (stored or {}).get("funnel_seen")
         st.session_state.funnel_seen_baseline = seen if isinstance(seen, dict) else {}
     baseline = st.session_state.funnel_seen_baseline
@@ -13441,7 +13441,7 @@ def _dynamic_crypto():
 
 
 def _snapshot_funnels() -> list[dict]:
-    """Quick Snapshot's funnel tiles (snapshot_view.funnel_tiles), for every funnel of this account in a market it
+    """Snapshot's funnel tiles (snapshot_view.funnel_tiles), for every funnel of this account in a market it
     trades. The Candidates are compared with the last visit (account setting funnel_seen, saved once a session).
     Read once a minute at most."""
     import funnel as fn
@@ -13799,7 +13799,7 @@ def _render_dashboard_body(crypto_watchlist, stock_watchlist, history_days, show
         allowed_kinds.append("Crypto")
     if trade_equities:
         allowed_kinds.append("Stock")
-    with section_expander("📸 " + t("Quick Snapshot"), "quick_snapshot"):
+    with section_expander("📸 " + t("Snapshot"), "quick_snapshot"):
         @st.fragment
         def _snapshot_listen():
             # 🎧 The two spoken briefings first (21 Nov 2026: where a member starts the day), each in its own box with
@@ -13822,7 +13822,7 @@ def _render_dashboard_body(crypto_watchlist, stock_watchlist, history_days, show
                     import snapshot_view as _sv_top
                     card = _sv_top.tides_card(_tides_snap())
                 except Exception as exc:
-                    print(f"Quick Snapshot Tides card failed: {exc}")
+                    print(f"Snapshot Tides card failed: {exc}")
                     card = ""
                 if card and _score_table(key="snapshot_tides_card", data=card,
                                          on_picked_change=lambda: None).picked == "tides":
@@ -13832,7 +13832,7 @@ def _render_dashboard_body(crypto_watchlist, stock_watchlist, history_days, show
         try:
             _snapshot_listen()
         except Exception as exc:
-            print(f"Quick Snapshot players failed: {exc}")
+            print(f"Snapshot players failed: {exc}")
         # Market cap still uses a short cache. Prices and sentiment come from the shared rows.
         nonce = st.session_state.data_nonce
 
@@ -13936,7 +13936,7 @@ def _render_dashboard_body(crypto_watchlist, stock_watchlist, history_days, show
             except Exception as exc:
                 dynamic = {"error": t('The funnel could not be read: {str_exc_160}', str_exc_160=str(exc)[:160]), "watchlist": {}, "funnels": []}
             st.session_state["_dynamic"] = dynamic
-            own_crypto, own_stock = dict(crypto_watchlist), dict(stock_watchlist)   # Quick Snapshot reads these
+            own_crypto, own_stock = dict(crypto_watchlist), dict(stock_watchlist)   # Snapshot reads these
             table_crypto = dynamic["watchlist"] if dynamic is not None else crypto_watchlist
             if trade_crypto:
                 _fetch_missing_rows("Crypto", list(table_crypto) + list(crypto_watchlist))
@@ -13999,7 +13999,7 @@ def _render_dashboard_body(crypto_watchlist, stock_watchlist, history_days, show
             earnings = load_earnings(tuple(stock_watchlist), st.session_state.get("_shared_rows"))
             for row in stock_results:
                 row["next_earnings"] = earnings.get(str(row.get("key") or "").upper())
-        # Quick Snapshot always summarises your own watchlist, whatever the tables show (a Dynamic funnel table can
+        # Snapshot always summarises your own watchlist, whatever the tables show (a Dynamic funnel table can
         # be empty, or hold assets that are still being priced).
         snap_crypto = crypto_results if dynamic is None else (
             process_watchlist(own_crypto, is_crypto=True) if trade_crypto and own_crypto else [])
@@ -14131,7 +14131,7 @@ def _render_dashboard_body(crypto_watchlist, stock_watchlist, history_days, show
                 f"{summary_html}{crowd}</div></div></button>"
             )
 
-        # ---- the reworked Quick Snapshot (snapshot_view.py): Tides headline, your funnels, strongest and weakest
+        # ---- the reworked Snapshot (snapshot_view.py): Tides headline, your funnels, strongest and weakest
         import snapshot_view as _sv
 
         def _snapshot_click(raw):
@@ -14232,7 +14232,7 @@ def _render_dashboard_body(crypto_watchlist, stock_watchlist, history_days, show
             tiles_html = _sv.funnel_tiles(_snapshot_funnels()) or _sv.no_funnels_tile(
                 "crypto" if trade_crypto else "equity")
         except Exception as exc:
-            print(f"Quick Snapshot funnels failed: {exc}")
+            print(f"Snapshot funnels failed: {exc}")
             tiles_html = ""
         if tiles_html:
             _snapshot_click(_score_table(key="snapshot_funnels", data=tiles_html, on_picked_change=lambda: None).picked)
@@ -14259,7 +14259,7 @@ def _render_dashboard_body(crypto_watchlist, stock_watchlist, history_days, show
         st.caption(t("Click an asset to open it on the chart, a funnel to open its table, or the Tides card for "
                    "the macro picture."))
 
-    show_tides()                        # overview content: directly under Quick Snapshot, in both layouts
+    show_tides()                        # overview content: directly under Snapshot, in both layouts
     if not wide_layout:
         show_market_moods(trade_crypto, trade_equities)
 

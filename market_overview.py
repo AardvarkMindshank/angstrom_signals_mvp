@@ -1,4 +1,4 @@
-"""Market overview: major indices, risk gauges and crypto totals for the top of Quick Snapshot.
+"""Market overview: major indices, risk gauges and crypto totals for the top of Snapshot.
 
 One fetch is shared by every account. The background worker refreshes it about every 15 minutes
 and saves it (table market_overview); the page reads the saved copy, and fetches it itself only
