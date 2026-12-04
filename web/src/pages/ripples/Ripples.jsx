@@ -489,7 +489,7 @@ export default function Ripples({ screen, q: q0, story }) {    // screen: in a p
     // a full row leaves out its least-mentioned assets, never the one picked or your own (it used to drop whichever were
     // pushed off the left edge, so a picked asset could have no chip to ripple from; 4 Dec 2026)
     const keepScore = (c) => (c.sym === focus ? 1e6 : 0) + (mySyms.has(c.sym) ? 1e4 : 0) + c.b.list.length;
-    const ideal = new Map(row.map((c) => [c.sym, c.x]));
+    const ideal = new Map(row.map((c) => [c.sym, Math.max(LEFT, c.x)]));   // a chip early in the window starts at the left edge, not off it
     for (let guard = 0; guard < 60; guard++) {
       let edge = width - RIGHT - 6;
       row.forEach((c) => { c.x = Math.min(ideal.get(c.sym), edge - c.w); edge = c.x - 6; });
