@@ -552,7 +552,7 @@ const PROVIDERS = [["claude", "Claude (Anthropic)", "ANTHROPIC_API_KEY", "ANTHRO
   ["chatgpt", "ChatGPT (OpenAI)", "OPENAI_API_KEY", "OPENAI_MODEL", "https://platform.openai.com/api-keys"],
   ["gemini", "Gemini (Google)", "GEMINI_API_KEY", "GEMINI_MODEL", "https://aistudio.google.com/apikey"]];
 const USES = [["sentiment", "News sentiment scores", "Scores the headlines for every asset and both markets. Shared by everyone, so an admin picks it for the whole app; new scores use it from their next refresh (every 12 hours)."],
-  ["news", "Ripples news tagging", "Tags each story two or more outlets carry with its mood, assets, topics and event, and writes a two-line summary of the bigger ones. Shared by everyone; runs on the background worker every 10 minutes. Claude uses its light model, Haiku (secret NEWS_AI_MODEL to change it)."],
+  ["news", "Ripples news tagging", "Tags each story two or more outlets carry with its sentiment, assets, topics and event, and writes a two-line summary of the bigger ones. Shared by everyone; runs on the background worker every 10 minutes. Claude uses its light model, Haiku (secret NEWS_AI_MODEL to change it)."],
   ["briefing", "Spoken briefing scripts", "Writes the shared Morning Outlook, and the Passage Plans the background worker writes for the spoken plan when the member hasn't written one yet. Runs on the background worker, which has the Claude, Grok, ChatGPT and Gemini keys."]];
 const ago = (s) => (s == null ? "never" : s < 90 ? "just now" : s < 5400 ? `${Math.round(s / 60)} min ago` : s < 129600 ? `${Math.round(s / 3600)} h ago` : `${Math.round(s / 86400)} days ago`);
 

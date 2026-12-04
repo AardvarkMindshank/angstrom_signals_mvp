@@ -295,8 +295,8 @@ def market_crossing_message(market: str, key: str, value: float, before: int, af
 
 def market_message(score: float, alert_type: str) -> str:
     if alert_type == BULLISH:
-        return t('Market sentiment turned positive: {sentiment_text_score} on the -100 to +100 scale (strongly positive mood)', sentiment_text_score=sentiment_text(score))
-    return t('Market sentiment turned negative: {sentiment_text_score} on the -100 to +100 scale (strongly negative mood)', sentiment_text_score=sentiment_text(score))
+        return t('Market sentiment turned positive: {sentiment_text_score} on the -100 to +100 scale (strongly positive sentiment)', sentiment_text_score=sentiment_text(score))
+    return t('Market sentiment turned negative: {sentiment_text_score} on the -100 to +100 scale (strongly negative sentiment)', sentiment_text_score=sentiment_text(score))
 
 
 def market_rows(scores: dict, markets, events: dict | None = None) -> list[dict]:
@@ -579,7 +579,7 @@ def price_text(value) -> str:
 
 
 def asset_facts(row: dict) -> str:
-    """One line of context for an alert: price, the asset's own sentiment and its market's mood."""
+    """One line of context for an alert: price, the asset's own sentiment and its market's sentiment."""
     parts = []
     price = price_text(row.get("price"))
     if price:
@@ -588,7 +588,7 @@ def asset_facts(row: dict) -> str:
         parts.append(f"Sentiment {sentiment_text(row['sentiment'])}")
     if not _missing(row.get("market_score")):
         name = "Crypto market" if row.get("market") == "crypto" else "Stock market"
-        parts.append(f"{name} mood {sentiment_text(row['market_score'])}")
+        parts.append(f"{name} sentiment {sentiment_text(row['market_score'])}")
     return " · ".join(parts)
 
 

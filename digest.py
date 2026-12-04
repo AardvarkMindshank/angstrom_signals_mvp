@@ -298,7 +298,7 @@ def _watchlist_section(results, config) -> tuple[str, str]:
                 mood, _number(config.get("market_high_alert")) or 65.0, _number(config.get("market_low_alert")) or 35.0,
             )
             mood_html = (
-                f'<span style="font:400 13px/1.5 {_FONT};color:{_MUTED};">{t("Market mood")}</span> '
+                f'<span style="font:400 13px/1.5 {_FONT};color:{_MUTED};">{t("Market sentiment")}</span> '
                 + _pill(sentiment_text(mood), text, bg)
             )
         html_parts.append(
@@ -307,7 +307,7 @@ def _watchlist_section(results, config) -> tuple[str, str]:
             f'<td align="right">{mood_html}</td></tr></table>'
         )
         label = "Crypto" if market == "crypto" else "Stocks"
-        plain.append(label + (f" (market mood {sentiment_text(mood)})" if mood is not None else ""))
+        plain.append(label + (f" (market sentiment {sentiment_text(mood)})" if mood is not None else ""))
         for row in rows:
             row_html, row_plain = _watchlist_row(row)
             html_parts.append(row_html)

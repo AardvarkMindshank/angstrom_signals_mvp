@@ -106,7 +106,7 @@ export default function Asset({ assetKey, tab, account }) {
           tip={T("How far the price has run from its usual range: near −100 very stretched down (oversold), near +100 very stretched up.")} />
         <Tile l={T("Flow")} v={<Pill v={f.flow} size="big" href={assetHref(assetKey, "readings")} />} s={label((cl.flow || {}).label)} s2={arrow(delta("flow"))}
           tip={T("Whether volume is backing rises (+) or falls (−).")} />
-        <Tile l={T("News mood")} v={<Pill v={m} kind="sent" size="big" href={assetHref(assetKey, "news")} />} s={rep.ok ? T("{n} articles", { n: rep.scored || (rep.headlines || []).length }) : T("Not scored yet")} />
+        <Tile l={T("News sentiment")} v={<Pill v={m} kind="sent" size="big" href={assetHref(assetKey, "news")} />} s={rep.ok ? T("{n} articles", { n: rep.scored || (rep.headlines || []).length }) : T("Not scored yet")} />
         <Tile l={crypto ? T("Tide for crypto") : T("Tide for equities")} v={wind ? WIND()[wind] || wind : "—"} cls={wind === "headwind" ? "bad" : wind === "tailwind" ? "good" : ""}
           s={sea ? T("held {n} trading days", { n: sea.tide_held }) : ""} />
       </section>
@@ -132,7 +132,7 @@ export default function Asset({ assetKey, tab, account }) {
         {on === "sets" && <Sets who={who} assetKey={assetKey} />}
         {on === "community" && <Community row={row} score={m} />}
       </div>
-      <p className="sub" style={{ marginTop: 8 }}>{crypto ? T("Prices from Binance; derivatives from Coinalyze.") : T("Prices from Yahoo Finance.")} {T("Readings, news mood and Tides from MarketNavi, the same numbers as the rest of the app. Descriptive readings, not financial advice.")}</p>
+      <p className="sub" style={{ marginTop: 8 }}>{crypto ? T("Prices from Binance; derivatives from Coinalyze.") : T("Prices from Yahoo Finance.")} {T("Readings, news sentiment and Tides from MarketNavi, the same numbers as the rest of the app. Descriptive readings, not financial advice.")}</p>
     </div>
   );
 }

@@ -167,7 +167,7 @@ export function OneReview({ row, today }) {
 // What to carry into the next week or month, for each finding: a course point the member can add to today's course
 // with one tap (fixed words, not the AI's: the AI never tells anyone what to do).
 const CARRY = () => ({ ran_past: T("Close each trade by its out-by time, or give it a new plan"), kept: T("Chart my course before my first trade"),
-  matrix: T("Check the market's mood before choosing a trade's purpose"), tired: T("On a Tired day, keep to fewer trades") });
+  matrix: T("Check the market sentiment before choosing a trade's purpose"), tired: T("On a Tired day, keep to fewer trades") });
 
 function Carry({ ids, kind, today }) {
   const points = ids.map((id) => CARRY()[id]).filter(Boolean).slice(0, 2);

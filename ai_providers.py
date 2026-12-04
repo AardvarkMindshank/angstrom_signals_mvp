@@ -94,7 +94,7 @@ USES = {   # key: (label, default provider, who chooses, help)
                   mark("Scores the headlines for every asset and both markets. Shared by everyone, so an admin picks "
                        "it for the whole app; new scores use it from their next refresh (every 12 hours).")),
     "news": (mark("🌊 Ripples news tagging"), "claude", "admin",
-             mark("Tags each story two or more outlets carry with its mood, assets, topics and event, and writes a "
+             mark("Tags each story two or more outlets carry with its sentiment, assets, topics and event, and writes a "
                   "two-line summary of the bigger ones. Shared by everyone; runs on the background worker every 10 "
                   "minutes. Claude uses its light model, Haiku (secret NEWS_AI_MODEL to change it).")),
     "briefing": (mark("🎧 Spoken briefing scripts"), "grok", "admin",

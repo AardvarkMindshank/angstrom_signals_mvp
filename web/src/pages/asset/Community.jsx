@@ -40,7 +40,7 @@ export default function Community({ row, score, votes, about }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 30 }}>
       <section className="card">
-        <h2>{T("Your take on the news mood")}</h2>
+        <h2>{T("Your take on the news sentiment")}</h2>
         <p className="sub">{score == null ? (about || T("The news for this asset hasn't been scored yet.")) : T("MarketNavi's reading of the news: {mood} ({s}). Do you agree?", { mood: COVERAGE(score), s: signed(score) })}</p>
         {score != null && c && (
           <div className="bar">
@@ -86,7 +86,7 @@ function Note({ n, kind, act, asset, onReply }) {
       <span className="cav" aria-hidden="true">{n.avatar_url ? <img src={n.avatar_url} alt="" /> : String(n.author_name || "M").slice(0, 1)}</span>
       <div style={{ flex: 1, minWidth: 0 }}>
         <div><b>{n.author_name || T("Member")}</b>{n.social_score != null && <> <Score n={n.social_score} /></>} <span className="m">· {ago(n.created_at)}</span>
-          {n.responded_score != null && kind === "comment" && <span className="m"> · {T("on a mood of {s}", { s: signed(n.responded_score) })}</span>}</div>
+          {n.responded_score != null && kind === "comment" && <span className="m"> · {T("at a sentiment of {s}", { s: signed(n.responded_score) })}</span>}</div>
         <div>{n.body}</div>
         <div className="cacts">
           <button type="button" className={"linkish" + (v === 1 ? " on" : "")} onClick={() => act(() => voteNote(n.id, kind, v === 1 ? 0 : 1))} aria-label={T("Thumbs up")}><Icon n="thumbs-up" size={15} /> {+n.thumbs_up || 0}</button>

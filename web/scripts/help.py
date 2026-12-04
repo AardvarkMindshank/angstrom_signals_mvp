@@ -56,7 +56,7 @@ EXTRA = {
     "sentiment": [mark("**Over time and at a glance**\n"
                        "- Sentiment, and the Trend, Stretch and Flow readings, show as **colour-coded pills**: deep red through amber to deep green, stronger the further from 0.\n"
                        "- **Sentiment over time** on an asset's News tab and on Market sentiment: one point a day (the day's last score), with the price faintly behind; hollow dots mark days with thin news. Choose 1M, 3M or All, and point at a day for its score, articles and price.\n"
-                       "- A small **7-day line** beside the sentiment pill on the Quick Snapshot's market cards and in the Watchlists tables shows whether the mood is improving or worsening.\n"
+                       "- A small **7-day line** beside the sentiment pill on the Quick Snapshot's market cards and in the Watchlists tables shows whether the sentiment is improving or worsening.\n"
                        "- The Technical and Pro charts can add a **News sentiment** panel with the asset's sentiment and its market's.\n"
                        "- The Journal's Daily log shows each asset's sentiment on that day.\n"
                        "Scores have been kept since 3 November 2026, so the history grows each day."), mark("**Ripples** shows the news itself as it lands, with each story's tone and the tone of the news on each of your assets. See the Ripples topic.")],

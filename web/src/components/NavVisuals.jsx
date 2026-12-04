@@ -16,7 +16,7 @@ import Pill from "./Pill.jsx";
 //   [[sets Crypto|bitcoin]]                      the person's own Sets on the asset, as on its Sets tab
 //   [[tide]]                                     the Tides card
 export const TAG = /^\s*\[\[(asset|chart|compare|history|sets|tide)\b([^\]]*)\]\]\s*$/i;
-const READ = { trend: () => T("Trend"), stretch: () => T("Stretch"), flow: () => T("Flow"), sentiment: () => T("News mood") };
+const READ = { trend: () => T("Trend"), stretch: () => T("Stretch"), flow: () => T("Flow"), sentiment: () => T("News sentiment") };
 
 // "crypto|BTC" or "Stock|aapl" → "Crypto|BTC" / "Stock|AAPL" (stock tickers are upper case, coin ids lower case)
 export function normKey(raw) {

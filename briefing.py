@@ -31,7 +31,7 @@ from datetime import datetime, timedelta, timezone
 
 BUCKET = "briefings"
 SECTIONS = ("markets", "tides", "watchlist", "changes", "funnels", "events")
-SECTION_NAMES = {"markets": "🌍 Market mood", "tides": "🌊 The Tide", "watchlist": "⭐ Your watchlist",
+SECTION_NAMES = {"markets": "🌍 Market sentiment", "tides": "🌊 The Tide", "watchlist": "⭐ Your watchlist",
                  "changes": "🔔 What changed overnight", "funnels": "🔻 Your funnels", "events": "📅 The week's events"}
 LENGTHS = (2, 3, 4, 5)                       # minutes
 WORDS_PER_MINUTE = 150
@@ -302,7 +302,7 @@ EDITIONS = {
 EDITION_WINDOW_HOURS = 8                    # a missed edition is still made this long after its time, then skipped
 KEEP_GENERAL = 14                           # a week of both editions (21 Nov 2026)
 GENERAL_SECTIONS = ("markets", "key_markets", "cryptos", "tides", "events")
-GENERAL_SECTION_NAMES = {"markets": "the markets' mood", "key_markets": "the main markets",
+GENERAL_SECTION_NAMES = {"markets": "market sentiment", "key_markets": "the main markets",
                          "cryptos": "the top five coins", "tides": "the Tide", "events": "the week's events"}
 KEY_STOCKS = {"SPY": "S&P 500 (the SPY fund)", "QQQ": "Nasdaq 100 (the QQQ fund)"}
 TOP_COINS = {"bitcoin": "Bitcoin", "ethereum": "Ether", "solana": "Solana", "ripple": "XRP", "binancecoin": "BNB"}
@@ -550,8 +550,8 @@ GENERAL_SYSTEM = (
     "invent prices, news or events, and say nothing about a section that has no facts. Changes are percent unless "
     "marked as points. " + "Each market's 1-day change covers exactly the period in its one_day_change_covers: name that period "
     "(\"on Friday\", \"over the last 24 hours\") and never call it today's move unless it says today. Describe; never tell the listener to buy, sell or hold, and give no price targets. Trend, "
-    "stretch and flow readings run from minus 100 to plus 100 (above zero leans up). A market's news mood is given as "
-    "news_mood, from minus 100 to plus 100 (0 is mixed), with its words; say it that way. Asset news sentiment runs "
+    "stretch and flow readings run from minus 100 to plus 100 (above zero leans up). A market's news sentiment is given as "
+    "news_mood, from minus 100 to plus 100 (0 is mixed), with its words; say it that way, and call it sentiment, never mood. Asset news sentiment runs "
     "from 0 to 100, with 50 neutral. The overall weather given (sunny, fair, changeable, rough or stormy) sets the tone of the "
     "opening line. Open with \"This is the MarketNavi Morning Outlook, {edition}, for\" the day and date, follow "
     "the sections in the order given with a short spoken link between them, and close with one line saying this is a "

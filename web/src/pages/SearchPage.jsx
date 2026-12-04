@@ -41,7 +41,7 @@ export default function SearchPage({ q }) {
       {got && got.count > 0 && (
         <section className="tiles closed">
           <div className="tile"><div className="l">{T("Headlines")}</div><div className="v">{got.count}</div><div className="s">{T("in the last day or two")}</div></div>
-          <div className="tile"><div className="l">{T("News mood")}</div><div className="v"><Pill v={mood} kind="sent" size="big" /></div><div className="s">{T("average of their scores")}</div></div>
+          <div className="tile"><div className="l">{T("News sentiment")}</div><div className="v"><Pill v={mood} kind="sent" size="big" /></div><div className="s">{T("average of their scores")}</div></div>
           <div className="tile"><div className="l">{T("AI Navigator")}</div><div className="v" style={{ fontSize: 16, paddingTop: 6 }}><button type="button" className="primary" onClick={summarise}>{T("Summarise")}</button></div><div className="s">{T("a short summary, citing the headlines")}</div></div>
         </section>
       )}

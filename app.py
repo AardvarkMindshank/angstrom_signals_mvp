@@ -9182,7 +9182,7 @@ that checks the same Set, so funnels stay quick as more people use them.
   markets you trade. Updated about every 12 hours.
 - **Emails**: ⚡ **Instant** (one email per alert, straight away) and/or 📬 **Daily alerts summary** (one
   email a day at your chosen hour and time zone). Each alert shows the price, the asset's sentiment and its
-  market's mood.
+  market's sentiment.
 - 📱 **Phone and desktop notifications**: every notification (alerts, funnel Candidates, shared charts, community
   news) can also pop up on your phone or computer, within a few minutes. Turn them on **per device** with 🔔 under
   Notifications, and use 📨 to send yourself a test. On an **iPhone or iPad**, first add MarketNavi to your Home Screen

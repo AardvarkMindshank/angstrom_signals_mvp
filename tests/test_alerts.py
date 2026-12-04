@@ -173,7 +173,7 @@ def test_evaluate_skips_markets_when_switched_off():
 def test_asset_facts_line():
     from alerts import asset_facts, facts_by_symbol, price_text
     row = {"key": "TSLA", "price": 403.3, "sentiment": 61.4, "market": "stock", "market_score": 44.0}
-    assert asset_facts(row) == "Price 403.30 · Sentiment +23 · Stock market mood -12"
+    assert asset_facts(row) == "Price 403.30 · Sentiment +23 · Stock market sentiment -12"
     assert asset_facts({"price": 0.88264, "market": "crypto", "market_score": None}) == "Price 0.8826"
     assert asset_facts({}) == ""
     assert price_text(67250.4) == "67,250" and price_text(None) == ""
