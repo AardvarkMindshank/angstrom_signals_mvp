@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { T } from "../../lib/i18n.js";
 import { call } from "../../lib/service.js";
 import { logos as loadLogos } from "../../lib/assets.js";
-import { usd, pct } from "../../lib/format.js";
+import { usd, pct, dayMonth } from "../../lib/format.js";
 import { Logo, assetHref } from "../../components/Search.jsx";
 
 // 🔻 The funnel view (5 Dec 2026): the picked funnel drawn as a funnel on the left, top to bottom (the pool, each stage
@@ -119,6 +119,7 @@ function Charts({ rows, count, top, setTop, pics }) {
         <span className="m">{usd(first.candles[first.candles.length - 1][4])}{ch != null && <> · <span className={ch >= 0 ? "good" : "bad"}>{pct(ch, 1)}</span></>} · <a className="linkish" href={assetHref(first.key, "chart")}>{T("Open")} ›</a></span>
       </div>
       <Candles r={first} />
+      <Axis days={first.candles.map((c) => c[0])} />
       {rest.map((r) => {
         const c = change(r);
         return (
@@ -129,8 +130,25 @@ function Charts({ rows, count, top, setTop, pics }) {
           </button>
         );
       })}
+      {rest.length > 0 && <div className="fsstripaxis"><span /><Axis days={rest[0].candles.map((c) => c[0])} /><span /></div>}
       <p className="m fsfoot">{count > usable.length ? T("Largest by market cap first: showing {n} of {total}.", { n: usable.length, total: count }) : T("Largest by market cap first.")} {T("Each chart shows the last four months of daily candles.")}</p>
     </>
+  );
+}
+
+// A date axis under the charts: a tick at the first day of each month (or each two weeks when the chart is short), placed
+// where that day falls, so every chart reads against the same timeline.
+function Axis({ days }) {
+  const n = days.length;
+  if (n < 2) return null;
+  const ticks = [];
+  days.forEach((d, i) => { if (i > 0 && d.slice(0, 7) !== days[i - 1].slice(0, 7) && i / n > 0.04 && i / n < 0.96) ticks.push(i); });
+  return (
+    <div className="fsaxis m" aria-hidden="true">
+      {ticks.map((i) => (
+        <span key={days[i]} style={{ left: `${((i + 0.5) / n) * 100}%` }}>{dayMonth(days[i])}</span>
+      ))}
+    </div>
   );
 }
 

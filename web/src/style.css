@@ -2560,3 +2560,8 @@ html:not(.night) .rpscrollwrap { border-color: #d5dde8; background: rgba(20,40,8
 .fspick { flex-wrap: wrap; }
 @media (max-width: 900px) { .fsgrid { grid-template-columns: minmax(0, 1fr); } .fsfunnel { max-width: 520px; width: 100%; margin: 0 auto; } }
 @media (max-width: 760px) { .fsstrip { grid-template-columns: 74px minmax(0, 1fr) 54px; gap: 8px; } .fscandles { height: 190px; } }
+.fsaxis { position: relative; height: 18px; font-size: 11px; border-top: 1px solid var(--ang-border); }
+.fsaxis span { position: absolute; top: 0; transform: translateX(-50%); padding-top: 3px; white-space: nowrap; }
+.fsaxis span::before { content: ""; position: absolute; left: 50%; top: -1px; height: 4px; border-left: 1px solid var(--ang-muted); }
+.fsstripaxis { display: grid; grid-template-columns: 96px minmax(0, 1fr) 64px; gap: 12px; }
+@media (max-width: 760px) { .fsstripaxis { grid-template-columns: 74px minmax(0, 1fr) 54px; gap: 8px; } }
