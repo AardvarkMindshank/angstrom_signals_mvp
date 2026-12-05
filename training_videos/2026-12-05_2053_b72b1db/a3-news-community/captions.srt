@@ -1,0 +1,59 @@
+1
+00:00:00,001 --> 00:00:03,416
+The News tab scores the latest articles about the asset,
+
+2
+00:00:03,466 --> 00:00:06,283
+from minus one hundred to plus one hundred.
+
+3
+00:00:06,333 --> 00:00:10,857
+Each dot is one article, and the summary says what the headlines have in common.
+
+4
+00:00:11,506 --> 00:00:16,521
+Sentiment over time shows how the tone has moved, over one month, three, or all of it.
+
+5
+00:00:17,169 --> 00:00:19,880
+Then the stories themselves, with their outlets.
+
+6
+00:00:19,930 --> 00:00:21,680
+Click one to read it.
+
+7
+00:00:25,344 --> 00:00:27,884
+Community is where members have their say.
+
+8
+00:00:27,934 --> 00:00:31,391
+Agree or disagree with MarketNavi's reading of the news,
+
+9
+00:00:31,441 --> 00:00:33,192
+or give your own score.
+
+10
+00:00:33,868 --> 00:00:37,368
+And comments: short notes from members on the latest reading,
+
+11
+00:00:37,418 --> 00:00:39,361
+with a thumbs up or down.
+
+12
+00:00:39,411 --> 00:00:44,063
+Older comments stay, marked with the reading they were about and what price did since.
+
+13
+00:00:44,737 --> 00:00:46,786
+The news, scored and summed up,
+
+14
+00:00:46,836 --> 00:00:49,014
+and the community's view beside it.
+
+15
+00:00:49,064 --> 00:00:52,158
+Disagree with a score? Say so: it helps everyone.

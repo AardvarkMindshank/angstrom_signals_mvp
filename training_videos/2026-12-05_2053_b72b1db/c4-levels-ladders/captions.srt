@@ -1,0 +1,47 @@
+1
+00:00:00,000 --> 00:00:04,375
+For crypto, liquidation levels show where leveraged traders would be forced out,
+
+2
+00:00:04,425 --> 00:00:06,239
+as bands on the price.
+
+3
+00:00:07,954 --> 00:00:11,731
+Fair value gaps mark where price moved so fast it left a gap,
+
+4
+00:00:11,781 --> 00:00:14,748
+the zones traders often expect it to revisit.
+
+5
+00:00:18,292 --> 00:00:20,064
+Show a Set on the chart,
+
+6
+00:00:20,114 --> 00:00:24,297
+and its answer is shaded behind the candles: green where it said yes,
+
+7
+00:00:24,347 --> 00:00:26,503
+so you can see when it would have fired.
+
+8
+00:00:29,250 --> 00:00:34,521
+Under the chart, the ladder helper plans limit orders, spaced by the asset's daily range.
+
+9
+00:00:34,571 --> 00:00:37,324
+Long or short, how many orders, and a stop,
+
+10
+00:00:37,374 --> 00:00:41,173
+drawn right on the chart, with the average price if all of them fill.
+
+11
+00:00:44,366 --> 00:00:47,887
+Levels, your own Sets and a planned ladder, all on one chart.
+
+12
+00:00:47,937 --> 00:00:52,867
+We're building more planning tools right now: tell us what would help you, with Feedback in Help.

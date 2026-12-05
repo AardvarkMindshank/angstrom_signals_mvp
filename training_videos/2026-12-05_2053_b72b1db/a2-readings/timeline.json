@@ -1,0 +1,45 @@
+{
+ "steps": [
+  {
+   "id": "stand",
+   "start": 0,
+   "say": "The Readings tab starts with where the three readings stand, | from the last finished daily candle. | Each with a word for it, and a line showing how it got there."
+  },
+  {
+   "id": "state",
+   "start": 9.688,
+   "say": "Above them, the market state: trending up or down, or moving sideways."
+  },
+  {
+   "id": "behind",
+   "start": 14.587,
+   "say": "Then what's behind each reading. | The Trend is the average of its parts: moving averages, and how far price sits from them. | Each part on the same scale, so you can see which one is pulling."
+  },
+  {
+   "id": "stretchflow",
+   "start": 26.272,
+   "say": "The same for Stretch and for Flow."
+  },
+  {
+   "id": "context",
+   "start": 34.044,
+   "say": "And at the bottom, the raw figures behind it all, for anyone who wants the numbers."
+  },
+  {
+   "id": "views",
+   "start": 39.099,
+   "say": "Now is today. | Last thirty days shows the readings day by day. | And Evidence shows how the readings have lined up with what price did next, | honestly, including when they didn't."
+  },
+  {
+   "id": "recap",
+   "start": 55.7,
+   "say": "Three readings, each explained part by part, | with their history and the evidence behind them. | They describe the market now. They're not forecasts."
+  }
+ ],
+ "zooms": [],
+ "end": 66.55,
+ "size": [
+  1920,
+  1080
+ ]
+}

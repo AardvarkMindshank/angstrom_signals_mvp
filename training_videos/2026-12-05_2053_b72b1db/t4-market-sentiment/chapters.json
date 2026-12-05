@@ -1,0 +1,37 @@
+[
+ {
+  "id": "open",
+  "title": "Two markets",
+  "start": 9.1
+ },
+ {
+  "id": "story",
+  "title": "Story of the day",
+  "start": 17.6
+ },
+ {
+  "id": "score",
+  "title": "The score",
+  "start": 22.6
+ },
+ {
+  "id": "sides",
+  "title": "Both sides",
+  "start": 32.9
+ },
+ {
+  "id": "sources",
+  "title": "The readings",
+  "start": 38.5
+ },
+ {
+  "id": "switch",
+  "title": "The stock market",
+  "start": 51.5
+ },
+ {
+  "id": "recap",
+  "title": "In short",
+  "start": 61.0
+ }
+]
