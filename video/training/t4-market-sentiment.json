@@ -1,0 +1,47 @@
+{
+ "series": "The markets",
+ "close": "standard",
+ "sample": true,
+ "title": "Market sentiment",
+ "spoken_title": "market sentiment",
+ "next": "Next: the Canvas series",
+ "slug": "t4-market-sentiment",
+ "intro_say": "Market sentiment.",
+ "steps": [
+  {
+   "id": "open",
+   "title": "Two markets",
+   "say": "Market sentiment reads the news for the crypto market and the stock market as a whole. | Open it from the sentiment cards on Snapshot."
+  },
+  {
+   "id": "story",
+   "title": "Story of the day",
+   "say": "It starts with the story of the day: what moved the market, and by how much."
+  },
+  {
+   "id": "score",
+   "title": "The score",
+   "say": "Then the score, from minus one hundred to plus one hundred, | built from the public readings and the news articles, every dot one of them. | And a summary of what they say."
+  },
+  {
+   "id": "sides",
+   "title": "Both sides",
+   "say": "What the news treats as favourable, and what it treats as unfavourable, side by side."
+  },
+  {
+   "id": "sources",
+   "title": "The readings",
+   "say": "Then the readings themselves: liquidity, currencies and yields, flows, and the general news."
+  },
+  {
+   "id": "switch",
+   "title": "The stock market",
+   "say": "And the same for the stock market, one click away."
+  },
+  {
+   "id": "recap",
+   "title": "In short",
+   "say": "The news for each whole market, scored, summed up and argued both ways, | refreshed twice a day, and straight away when big news breaks."
+  }
+ ]
+}

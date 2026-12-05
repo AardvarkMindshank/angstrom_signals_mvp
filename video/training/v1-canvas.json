@@ -1,0 +1,37 @@
+{
+ "series": "Canvas",
+ "close": "standard",
+ "title": "Canvas: your research workspace",
+ "spoken_title": "Canvas, your research workspace",
+ "next": "Next: Signal Groups",
+ "slug": "v1-canvas",
+ "intro_say": "Canvas: your research workspace.",
+ "opening_image": "video/training/art/banner.jpg",
+ "opening_clip": {
+  "video": "video/marketing/clips/couple_point.mp4",
+  "from_part": 2
+ },
+ "opening_say": "Every trader has their own idea of a good setup. | Canvas lets you write yours down, test it on the market, and have it watch for you. | In this series: Signal Groups, | Signal Sets, | Radar Scan, | Funnels, | and Soundings.",
+ "steps": [
+  {
+   "id": "parts",
+   "title": "Five parts",
+   "say": "Canvas has five parts, one building on the next. | Signal Groups combine signals into one reading. | Signal Sets ask a yes or no question about an asset. | Radar Scan asks it of every asset you watch. | Funnels narrow hundreds of assets to a short list, stage by stage. | And Soundings looks back at what came before past moves."
+  },
+  {
+   "id": "provided",
+   "title": "Ready-made",
+   "say": "You don't have to start from scratch. | Market Navi provides a library of Groups, Sets and funnels for common setups, | each one built from the same pieces you use, so you can look inside, copy it and change it."
+  },
+  {
+   "id": "plans",
+   "title": "Descriptions, not advice",
+   "say": "Everything in Canvas describes the market. | A Set saying yes means the conditions you chose are there, not that you should trade."
+  },
+  {
+   "id": "recap",
+   "title": "In short",
+   "say": "Signals into Groups, Groups into Sets, | Sets into scans and funnels. | The next videos take each one in turn."
+  }
+ ]
+}

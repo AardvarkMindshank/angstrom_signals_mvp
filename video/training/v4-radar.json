@@ -1,0 +1,36 @@
+{
+ "series": "Canvas",
+ "close": "standard",
+ "title": "Radar Scan",
+ "spoken_title": "Radar Scan",
+ "next": "Next: Funnels",
+ "slug": "v4-radar",
+ "intro_say": "Radar Scan.",
+ "steps": [
+  {
+   "id": "what",
+   "title": "Ask every asset",
+   "say": "Radar Scan asks a Set of every asset on your watchlist. | Now, at a past moment, or on a schedule, with alerts."
+  },
+  {
+   "id": "sets",
+   "title": "Saved Sets",
+   "say": "Your Sets, and the ones Market Navi provides, are on the left. | Look inside any of them, | then drag it onto the scans, or tap the plus."
+  },
+  {
+   "id": "scans",
+   "title": "Your scans",
+   "say": "Each scan shows which assets said Yes, and why. | Give it a schedule, and it runs by itself, | alerting you when an answer turns Yes."
+  },
+  {
+   "id": "builtin",
+   "title": "Built-in alerts",
+   "say": "A handful of scans come built in, for the readings' colour changes. | Turn them on or off as you like."
+  },
+  {
+   "id": "recap",
+   "title": "In short",
+   "say": "Your question, asked of every asset you follow, | as often as you like."
+  }
+ ]
+}

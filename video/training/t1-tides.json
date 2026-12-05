@@ -1,0 +1,48 @@
+{
+ "series": "The markets",
+ "close": "standard",
+ "sample": true,
+ "title": "Tides: the big picture",
+ "spoken_title": "Tides, the big picture",
+ "next": "Next: storm warnings and the waves",
+ "slug": "t1-tides",
+ "intro_say": "Tides: the big picture.",
+ "opening_image": "video/training/art/banner.jpg",
+ "opening_clip": {
+  "video": "video/marketing/clips/couple_point.mp4",
+  "from_part": 2
+ },
+ "opening_say": "No asset trades alone. | Rates, the dollar, credit and fear move money in and out of risk, and every market feels it. | Tides reads those currents every day and sums them up in one picture. | In this series: the Tide and the sea, | the calendar and the waves, | the currents behind it, | and the news sentiment for each market.",
+ "steps": [
+  {
+   "id": "tide",
+   "title": "The Tide",
+   "say": "At the top, the Tide. | Coming in means money is moving towards risk. Going out means it's moving away. | And how long it has held."
+  },
+  {
+   "id": "sea",
+   "title": "The sea",
+   "say": "The sea is how rough it is: volatility, from calm to storm."
+  },
+  {
+   "id": "wind",
+   "title": "Headwind or tailwind",
+   "say": "And what it means for you: a headwind or a tailwind, for crypto longs and for equity longs."
+  },
+  {
+   "id": "note",
+   "title": "Today's note",
+   "say": "The Navigator writes a short note each day, facts only, from the readings below. | The strongest currents, what's pushing each market, and the next scheduled event."
+  },
+  {
+   "id": "take",
+   "title": "Your take",
+   "say": "Agree or disagree with the Tide's reading, and say why. | Every member's view shows beside it."
+  },
+  {
+   "id": "recap",
+   "title": "In short",
+   "say": "In or out, calm or stormy, headwind or tailwind: | the big picture in one line, and the facts behind it."
+  }
+ ]
+}

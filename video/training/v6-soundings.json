@@ -1,0 +1,36 @@
+{
+ "series": "Canvas",
+ "close": "standard",
+ "title": "Soundings",
+ "spoken_title": "Soundings",
+ "next": "Next: the Around the app series",
+ "slug": "v6-soundings",
+ "intro_say": "Soundings.",
+ "steps": [
+  {
+   "id": "what",
+   "title": "Start from the moves",
+   "say": "Soundings works backwards. | It starts from past rises and falls, and looks at what came before them."
+  },
+  {
+   "id": "how",
+   "title": "Honest testing",
+   "say": "The readings at the close before each move are compared with the same coin's usual chance of a move that year. | Anything found must also hold on later years the search never saw."
+  },
+  {
+   "id": "chart",
+   "title": "On the chart",
+   "say": "Pick a coin, and the chart shows the price, with each signal's firings underneath, | so you can see what tended to come first."
+  },
+  {
+   "id": "results",
+   "title": "Before rises, before falls",
+   "say": "Before rises and Before falls list what stood out, and how often it held."
+  },
+  {
+   "id": "recap",
+   "title": "In short",
+   "say": "What came before past moves, tested honestly. | It describes the past. It's not a forecast."
+  }
+ ]
+}

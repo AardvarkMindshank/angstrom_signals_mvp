@@ -1,0 +1,46 @@
+{
+ "series": "Around the app",
+ "close": "standard",
+ "title": "Settings: make it yours",
+ "spoken_title": "Settings",
+ "next": "Next: our other training series",
+ "slug": "u3-settings",
+ "intro_say": "Settings: make it yours.",
+ "steps": [
+  {
+   "id": "open",
+   "title": "Settings",
+   "say": "The gear in the top bar opens Settings. | Each section is in the list on the left."
+  },
+  {
+   "id": "display",
+   "title": "Display and language",
+   "say": "Display and language: day or night, and the language of the whole app."
+  },
+  {
+   "id": "markets",
+   "title": "Markets and watchlists",
+   "say": "Markets and watchlists: the markets you follow, and what your tables show."
+  },
+  {
+   "id": "alerts",
+   "title": "Alerts and email",
+   "say": "Alerts and email: which alerts you get, and how. | In the app, by email straight away, or in a daily summary."
+  },
+  {
+   "id": "logbook",
+   "title": "Logbook and podcasts",
+   "say": "Logbook and podcasts: your Passage Plan, and how you like to hear it."
+  },
+  {
+   "id": "rest",
+   "title": "And more",
+   "say": "Then the AI, chat and communities, Canvas, and Ripples, each with its own choices."
+  },
+  {
+   "id": "recap",
+   "title": "In short",
+   "say": "Your markets, your alerts, your language, your way. | Missing a setting? Ask with Feedback in Help."
+  }
+ ]
+}

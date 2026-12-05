@@ -1,0 +1,32 @@
+{
+ "series": "The markets",
+ "close": "standard",
+ "sample": true,
+ "title": "The currents",
+ "spoken_title": "the currents",
+ "next": "Next: market sentiment",
+ "slug": "t3-currents",
+ "intro_say": "The currents.",
+ "steps": [
+  {
+   "id": "families",
+   "title": "Four families",
+   "say": "The Tide is built from currents, in four families. | Money and rates, | growth and credit, | safe havens, | and rotation."
+  },
+  {
+   "id": "one",
+   "title": "One current",
+   "say": "Each current shows its latest value, how high or low that is against its own past, | which way it's flowing, and its change over thirty days."
+  },
+  {
+   "id": "pull",
+   "title": "Each one's pull",
+   "say": "And its pull: towards risk, or away from it. | The family's pull is the average, and the Tide weighs the families together."
+  },
+  {
+   "id": "recap",
+   "title": "In short",
+   "say": "Every current behind the Tide, | with its number, its direction and its pull, all in the open."
+  }
+ ]
+}

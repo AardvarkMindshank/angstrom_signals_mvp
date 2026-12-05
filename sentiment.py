@@ -539,7 +539,7 @@ def _prompt(query: str, headlines: list[dict]) -> str:
         "positive is one paragraph on what these headlines treat as favorable. "
         "negative is one paragraph on what these headlines treat as unfavorable. "
         "Each of those paragraphs is two or three sentences. "
-        "If the headlines do not support that side, say so in one sentence. "
+        "If the headlines do not support that side, write one short sentence such as: Nothing in these headlines points that way. "
         "drivers is up to 3 short phrases. "
         "Do not add facts that are not in the headlines."
     )
@@ -575,7 +575,7 @@ def _market_prompt(label: str, query: str, headlines: list[dict], readings: str 
         "positive is one paragraph on what these treat as favorable. "
         "negative is one paragraph on what these treat as unfavorable. "
         "Each of those paragraphs is two or three sentences. "
-        "If the material does not support that side, say so in one sentence. "
+        "If the material does not support that side, write one short sentence such as: Nothing in this material points that way. "
         "drivers is up to 3 short phrases. "
         "Do not add facts that are not in the headlines or the current readings."
     )
@@ -617,7 +617,11 @@ def _paragraph(value) -> str:
     """One block of prose. A list of sentences is joined. Empty when there is nothing."""
     if isinstance(value, list):
         value = " ".join(str(item) for item in value if str(item).strip())
-    return " ".join(str(value or "").split())[:700]
+    text = " ".join(str(value or "").split())
+    # the model sometimes echoes the instruction itself ("…does not support a positive view in one sentence."): drop
+    # the echoed words (6 Dec 2026)
+    text = re.sub(r"\s+in one sentence(?=[.!]?$)", "", text)
+    return text[:700]
 
 
 def _field(data: dict, *names):

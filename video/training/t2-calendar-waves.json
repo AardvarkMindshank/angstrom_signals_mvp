@@ -1,0 +1,37 @@
+{
+ "series": "The markets",
+ "close": "standard",
+ "sample": true,
+ "title": "Storm warnings and the waves",
+ "spoken_title": "storm warnings and the waves",
+ "next": "Next: the currents",
+ "slug": "t2-calendar-waves",
+ "intro_say": "Storm warnings and the waves.",
+ "steps": [
+  {
+   "id": "calendar",
+   "title": "Storm warnings",
+   "say": "Storm warnings is the macro calendar: the next three weeks, in your own time zone. | Fed decisions, inflation and jobs figures, deadlines and market holidays."
+  },
+  {
+   "id": "boxes",
+   "title": "Each event",
+   "say": "Each event has a box: when it is, how long until it, and a link to its official schedule. | A box turns red inside its storm window, the day either side."
+  },
+  {
+   "id": "waves",
+   "title": "The waves",
+   "say": "The waves show each current's pull over time, | and the Tide they make together. | Above the line pulls towards risk, below pulls away."
+  },
+  {
+   "id": "range",
+   "title": "Further back",
+   "say": "Look back three months, six, a year or two. | Dashed lines mark past Fed decisions, inflation and jobs reports, so you can see what moved the tide."
+  },
+  {
+   "id": "recap",
+   "title": "In short",
+   "say": "What's coming, and what has moved the tide before."
+  }
+ ]
+}

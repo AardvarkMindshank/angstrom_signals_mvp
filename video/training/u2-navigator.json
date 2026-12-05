@@ -1,0 +1,36 @@
+{
+ "series": "Around the app",
+ "close": "standard",
+ "title": "The AI Navigator",
+ "spoken_title": "the AI Navigator",
+ "next": "Next: Settings",
+ "slug": "u2-navigator",
+ "intro_say": "The AI Navigator.",
+ "steps": [
+  {
+   "id": "open",
+   "title": "Ask anything",
+   "say": "The stars in the top bar open the AI Navigator. | Ask it about the app, a reading, an asset, or an idea."
+  },
+  {
+   "id": "ask",
+   "title": "A question",
+   "say": "Here's a question: | why is the Tide going out?"
+  },
+  {
+   "id": "answer",
+   "title": "The answer",
+   "say": "It answers from the app's own readings first, | and says which reading each point rests on, | so you can check it for yourself."
+  },
+  {
+   "id": "where",
+   "title": "From anywhere",
+   "say": "Open it from any page, and it knows what you're looking at. | And from search, ask it about anything you type."
+  },
+  {
+   "id": "recap",
+   "title": "In short",
+   "say": "An assistant that knows the whole app and your readings, | and shows its working. | We improve it every week: tell us where it falls short."
+  }
+ ]
+}

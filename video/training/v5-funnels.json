@@ -1,0 +1,41 @@
+{
+ "series": "Canvas",
+ "close": "standard",
+ "title": "Funnels",
+ "spoken_title": "Funnels",
+ "next": "Next: Soundings",
+ "slug": "v5-funnels",
+ "intro_say": "Funnels.",
+ "steps": [
+  {
+   "id": "what",
+   "title": "From hundreds to a handful",
+   "say": "A funnel narrows the top coins or equities down in stages, | from the longest timeframe to the hour, | and keeps the list up to date by itself."
+  },
+  {
+   "id": "pick",
+   "title": "Pick a funnel",
+   "say": "Start from one Market Navi provides, such as the Trend funnel, | then make it yours: long or short, crypto or equities."
+  },
+  {
+   "id": "stages",
+   "title": "The stages",
+   "say": "Each stage checks one Set, only for the assets that held at the stage before. | Add or remove stages as you like."
+  },
+  {
+   "id": "rules",
+   "title": "Leaving a stage",
+   "say": "Choose how quickly an asset leaves a stage: on its first No, or after two in a row. | And whether to be alerted on new Candidates."
+  },
+  {
+   "id": "where",
+   "title": "Where it shows",
+   "say": "Your funnel shows as the Dynamic funnel on Watchlists, and on Snapshot. | A Candidate matches your conditions. It's not a recommendation to trade."
+  },
+  {
+   "id": "recap",
+   "title": "In short",
+   "say": "Hundreds of assets in, a handful of Candidates out, | checked again at every close."
+  }
+ ]
+}

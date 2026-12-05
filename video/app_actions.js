@@ -1673,4 +1673,634 @@ module.exports = {
       if (await sum.count()) await sum.click().catch(() => {});
     },
   },
+  // ------------------------------------------------------------------------------------------ The markets series
+  "t1-tides": {
+    setup: async (h) => {
+      await warm(h, ["tides"]);
+      await h.page.waitForSelector("main .thero", { timeout: 60000 }).catch(() => {});
+      await h.settle(1500);
+      await h.page.evaluate(() => window.scrollTo(0, 0));
+    },
+    tide: async (h) => {
+      await h.spot("main .tbig", 8);
+      await h.glide("main .tbig", 400);
+      await h.part(1);
+      await h.wait(1200);
+      await h.part(2);
+      const sub = h.page.locator("main .thero .tsub").first();
+      await h.spot(sub, 6); await h.glide(sub, 400);
+      await h.wait(800);
+    },
+    sea: async (h) => {
+      const sub = h.page.locator("main .thero .tsub").nth(1);
+      await h.spot(sub, 6); await h.glide(sub, 400);
+      await h.wait(1400);
+    },
+    wind: async (h) => {
+      await h.spot("main .thero .tchips", 6);
+      const c = h.page.locator("main .thero .tchip");
+      for (let i = 0; i < Math.min(2, await c.count()); i++) await h.glide(c.nth(i), 700);
+      await h.wait(800);
+      await h.unspot();
+    },
+    note: async (h) => {
+      const n = h.page.locator("main .tnote").first();
+      if (await n.count()) { await h.scrollTo(n, 1800); await h.spot(n, 6); await h.glide(n, 400); }
+      await h.part(1);
+      await h.moveTo(640, 430, 1500);
+      await h.wait(1200);
+      await h.unspot();
+    },
+    take: async (h) => {
+      const t = h.page.locator("main .ttake").first();
+      if (await t.count()) { await h.scrollTo(t, 1600); await h.spot(t, 6); await h.glide(t, 400); }   // nothing is posted
+      await h.part(1);
+      await h.wait(1200);
+      await h.unspot();
+    },
+    recap: async (h) => {
+      await h.scroll(0, 1600);
+      await h.card({ kicker: "Tides", title: "The big picture",
+        lines: ["The Tide: money moving towards risk, or away", "The sea: how rough the market is",
+                "Headwind or tailwind, for crypto and equity longs", "Today's note: the facts behind it"] });
+      await h.part(1);
+      await h.wait(1500);
+      await h.uncard();
+    },
+  },
+  "t2-calendar-waves": {
+    setup: async (h) => {
+      await warm(h, ["tides"]);
+      await h.page.waitForSelector("main .thero", { timeout: 60000 }).catch(() => {});
+      await h.settle(1500);
+      await h.page.evaluate(() => window.scrollTo(0, 0));
+    },
+    calendar: async (h) => {
+      const c = h.page.locator("main section.card").first();
+      await h.scrollTo(c, 2000);
+      await h.glide(c, 400);
+      await h.part(1);
+      await h.moveTo(400, 400, 1200);
+      await h.moveTo(900, 400, 1500);
+    },
+    boxes: async (h) => {
+      const b = h.page.locator("main .stbox");
+      if (await b.count()) { await h.spot(b.nth(1), 6); await h.glide(b.nth(1), 500); }
+      await h.part(1);
+      const l = h.page.locator("main .stlink").nth(1);
+      if (await l.count()) await h.glide(l, 500);
+      if (await b.count() > 2) { await h.spot(b.nth(2), 6); await h.glide(b.nth(2), 500); }
+      await h.wait(1200);
+      await h.unspot();
+    },
+    waves: async (h) => {
+      const w = h.page.locator("main section.card").nth(1);
+      await h.scrollTo(w, 2400);
+      await h.glide(w, 400);
+      await h.part(1);
+      await h.moveTo(500, 430, 1400);
+      await h.part(2);
+      await h.moveTo(900, 430, 1400);
+    },
+    range: async (h) => {
+      for (const r of ["1Y", "2Y", "3M"]) { const b = h.page.locator("main button").filter({ hasText: new RegExp("^" + r + "$") }).first(); if (await b.count()) { await h.press(b, false); await h.wait(1000); } }
+      await h.part(1);
+      await h.moveTo(700, 450, 1500);
+    },
+    recap: async (h) => {
+      await h.card({ kicker: "Tides", title: "Storm warnings and the waves",
+        lines: ["The macro calendar, three weeks ahead, in your time zone", "A link to every official schedule",
+                "Each current's pull, and the Tide they make", "Past Fed, inflation and jobs days marked"] });
+      await h.wait(2500);
+      await h.uncard();
+    },
+  },
+  "t3-currents": {
+    setup: async (h) => {
+      await warm(h, ["tides"]);
+      await h.page.waitForSelector("main .thero", { timeout: 60000 }).catch(() => {});
+      await h.settle(1500);
+      await h.page.evaluate(() => window.scrollTo(0, 0));
+    },
+    families: async (h) => {
+      const c = h.page.locator("main section.card").nth(2);
+      await h.scrollTo(c, 2600);
+      const f = h.page.locator("main .tfam");
+      for (let i = 0; i < 4; i++) {
+        await h.part(i + 1);
+        if (await f.count() > i) { await h.scrollTo(f.nth(i), 1400); await h.glide(f.nth(i), 300); }
+      }
+    },
+    one: async (h) => {
+      const f0 = h.page.locator("main .tfam").first();
+      if (await f0.count()) await h.scrollTo(f0, 2000);
+      const tc = h.page.locator("main .tc").first();
+      if (await tc.count()) { await h.spot(tc, 6); await h.glide(tc, 400); await h.zoom(tc, 40, 1.8); }
+      await h.part(1);
+      await h.wait(1500);
+      await h.unzoom();
+      await h.unspot();
+    },
+    pull: async (h) => {
+      const t = h.page.locator("main .tfam .rowtitle").first();
+      if (await t.count()) { await h.spot(t, 6); await h.glide(t, 400); }
+      await h.part(1);
+      await h.wait(1500);
+      await h.unspot();
+    },
+    recap: async (h) => {
+      await h.card({ kicker: "Tides", title: "The currents",
+        lines: ["Four families: money and rates, growth and credit, safe havens, rotation", "Each current's value, level and direction",
+                "Its pull towards risk, or away", "Weighed together into the Tide"] });
+      await h.part(1);
+      await h.wait(1500);
+      await h.uncard();
+    },
+  },
+  "t4-market-sentiment": {
+    setup: async (h) => {
+      await warm(h, ["snapshot"]);
+      await h.css(".gstart{display:none!important}");
+      await h.page.evaluate(() => window.scrollTo(0, 0));
+    },
+    open: async (h) => {
+      const m = h.page.locator(".snapgrid .mood").first();
+      if (await m.count()) { await h.scrollTo(".snapgrid", 1800); await h.spot(m, 6); await h.glide(m, 400); }
+      await h.part(1);
+      await h.unspot();
+      if (await m.count()) { await h.press(m); }
+      h.arrived();
+    },
+    story: async (h) => {
+      const s = h.page.locator("main h2").nth(1);
+      await h.scroll(160, 1400);
+      if (await s.count()) await h.glide(s, 400);
+      await h.wait(1200);
+    },
+    score: async (h) => {
+      const dots = h.page.locator("main button.sdot");
+      if (await dots.count()) { await h.scrollTo(dots.first(), 1600); await h.glide(dots.first(), 400); }
+      await h.part(1);
+      for (let i = 1; i < Math.min(5, await dots.count()); i++) await h.glide(dots.nth(i), 300);
+      await h.part(2);
+      const y0 = await h.page.evaluate(() => window.scrollY);
+      await h.scroll(y0 + 200, 1600);
+    },
+    sides: async (h) => {
+      const y0 = await h.page.evaluate(() => window.scrollY);
+      await h.scroll(y0 + 220, 1800);
+      await h.moveTo(400, 420, 1000);
+      await h.moveTo(900, 420, 1200);
+    },
+    sources: async (h) => {
+      for (const t of ["Global liquidity", "Currency & yield", "Crypto-specific", "General News"]) {
+        const x = h.page.locator("main h2").filter({ hasText: t }).first();
+        if (await x.count()) { await h.scrollTo(x, 1600); await h.glide(x, 300); await h.wait(400); }
+      }
+    },
+    switch: async (h) => {
+      await h.scroll(0, 2400);
+      const st = h.page.locator("main a, main button").filter({ hasText: /^Stock market$/ }).first();
+      if (await st.count()) { await h.press(st); await h.settle(800); await h.scroll(240, 1800); }
+    },
+    recap: async (h) => {
+      await h.card({ kicker: "Market sentiment", title: "The news for a whole market",
+        lines: ["The story of the day, and what it moved", "One score from the readings and the news",
+                "Favourable and unfavourable, side by side", "Crypto and stocks, refreshed twice a day"] });
+      await h.part(1);
+      await h.wait(1500);
+      await h.uncard();
+    },
+  },
+  // ---------------------------------------------------------------------------------------------- Canvas series
+  "v1-canvas": {
+    setup: async (h) => { await warm(h, ["canvas"]); await h.settle(1200); await h.page.evaluate(() => window.scrollTo(0, 0)); },
+    parts: async (h) => {
+      const chips = h.page.locator("main .chips").first();
+      if (await chips.count()) await h.spot(chips, 6);
+      const names = ["Signal Groups", "Signal Sets", "Radar Scan", "Funnels", "Soundings"];
+      for (let i = 0; i < names.length; i++) {
+        await h.part(i + 1);
+        const b = h.page.locator("main .chips button").filter({ hasText: names[i] }).first();
+        if (await b.count()) { await h.unspot(); await h.press(b, false); await h.settle(600); await h.moveTo(640, 420, 700); }
+      }
+    },
+    provided: async (h) => {
+      const b = h.page.locator("main .chips button").filter({ hasText: "Signal Sets" }).first();
+      if (await b.count()) { await h.press(b, false); await h.settle(800); }
+      const sel = h.page.locator("main select").first();
+      if (await sel.count()) { await h.spot(sel, 5); await h.glide(sel, 400); }
+      await h.part(1);
+      if (await sel.count()) {
+        const v = await sel.evaluate((n) => { const o = [...n.options].find((x) => /Pullback in an uptrend/.test(x.textContent)); return o ? o.value : null; });
+        if (v) { await sel.selectOption(v); await h.settle(800); }
+      }
+      await h.unspot();
+      await h.part(2);
+      await h.scroll(300, 2000);
+    },
+    plans: async (h) => {
+      await h.scroll(0, 1600);
+      await h.moveTo(640, 360, 1000);
+    },
+    recap: async (h) => {
+      await h.card({ kicker: "Canvas", title: "Your research workspace",
+        lines: ["Signal Groups: several signals, one reading", "Signal Sets: a yes or no question", "Radar Scan: ask it of every asset",
+                "Funnels: from hundreds to a handful", "Soundings: what came before past moves"] });
+      await h.part(2);
+      await h.wait(1500);
+      await h.uncard();
+    },
+  },
+  "v2-groups": {
+    setup: async (h) => {
+      await warm(h, ["canvas"]);
+      const b = h.page.locator("main .chips button").filter({ hasText: "Signal Groups" }).first();
+      if (await b.count()) await b.click().catch(() => {});
+      await h.settle(1200);
+      await h.page.evaluate(() => window.scrollTo(0, 0));
+    },
+    start: async (h) => {
+      const sel = h.page.locator("main select").first();
+      await h.part(1);
+      if (await sel.count()) {
+        await h.spot(sel, 5); await h.glide(sel, 400);
+        const v = await sel.evaluate((n) => { const o = [...n.options].find((x) => /^Trend \(provided\)/.test(x.textContent.trim())); return o ? o.value : null; });
+        if (v) { await sel.selectOption(v); await h.settle(800); }
+        await h.unspot();
+      }
+    },
+    signals: async (h) => {
+      const fam = h.page.locator("main details.fam").first();
+      if (await fam.count()) { await h.scrollTo(fam, 1600); await h.glide(fam, 400); }
+      await h.part(1);
+      const q = h.page.locator("main details.fam summary").first();
+      if (await q.count()) await h.glide(q, 500);
+      await h.part(2);
+      const card = h.page.locator("main .chip.card").first();
+      if (await card.count()) await h.glide(card, 600);
+    },
+    drag: async (h) => {
+      const sel = h.page.locator("main select").first();
+      if (await sel.count()) { const v = await sel.evaluate((n) => n.options[0].value); await sel.selectOption(v).catch(() => {}); await h.settle(600); }
+      const plus = h.page.locator("main .chip.card button").filter({ hasText: /^\+$/ }).first();
+      if (await plus.count()) { await h.press(plus, false); await h.wait(900); }
+      const plus2 = h.page.locator("main .chip.card button").filter({ hasText: /^\+$/ }).nth(1);
+      if (await plus2.count()) { await h.press(plus2, false); await h.wait(900); }
+    },
+    rules: async (h) => {
+      const r = h.page.locator("main h3").filter({ hasText: "Rules" }).first();
+      if (await r.count()) { await h.scrollTo(r, 1800); await h.glide(r, 400); }
+      await h.part(1);
+      const c = h.page.locator("main h3").filter({ hasText: "Confirmations" }).first();
+      if (await c.count()) { await h.scrollTo(c, 1600); await h.glide(c, 400); }
+    },
+    checks: async (h) => {
+      const c = h.page.locator("main h2").filter({ hasText: "Checks" }).first();
+      if (await c.count()) { await h.scrollTo(c, 1800); await h.glide(c, 400); await h.wait(1200); }
+    },
+    recap: async (h) => {
+      await h.card({ kicker: "Canvas", title: "Signal Groups",
+        lines: ["Signals sorted into families, with a timeframe each", "One reading, from −100 to +100",
+                "Rules give it labels; confirmations and vetoes hold them back", "Checks catch what's missing before you save"] });
+      await h.part(1);
+      await h.wait(1500);
+      await h.uncard();
+    },
+  },
+  "v3-sets": {
+    setup: async (h) => {
+      await warm(h, ["canvas"]);
+      const b = h.page.locator("main .chips button").filter({ hasText: "Signal Sets" }).first();
+      if (await b.count()) await b.click().catch(() => {});
+      await h.settle(1200);
+      await h.page.evaluate(() => window.scrollTo(0, 0));
+    },
+    what: async (h) => {
+      await h.moveTo(640, 300, 800);
+      await h.part(2);
+      await h.wait(600);
+    },
+    library: async (h) => {
+      const sel = h.page.locator("main select").first();
+      if (await sel.count()) { await h.spot(sel, 5); await h.glide(sel, 400); }
+      await h.part(1);
+      await h.part(2);
+      if (await sel.count()) {
+        const v = await sel.evaluate((n) => { const o = [...n.options].find((x) => /Pullback in an uptrend/.test(x.textContent)); return o ? o.value : null; });
+        if (v) { await sel.selectOption(v); await h.settle(800); }
+      }
+      await h.unspot();
+    },
+    parts: async (h) => {
+      const g = h.page.locator("main h3, main h2").filter({ hasText: "Groups and signals" }).first();
+      if (await g.count()) { await h.scrollTo(g, 1800); await h.glide(g, 400); }
+      await h.part(1);
+      const y0 = await h.page.evaluate(() => window.scrollY);
+      await h.scroll(y0 + 220, 1600);
+    },
+    decision: async (h) => {
+      const d = h.page.locator("main h3").filter({ hasText: "Decision" }).first();
+      if (await d.count()) { await h.scrollTo(d, 1800); await h.glide(d, 400); }
+      await h.part(1);
+      await h.moveTo(500, 420, 1000);
+      await h.part(2);
+      const then = h.page.locator("main button").filter({ hasText: /THEN|Then/ }).first();
+      if (await then.count()) await h.glide(then, 500);
+    },
+    returns: async (h) => {
+      const r = h.page.locator("main h2").filter({ hasText: "What this Set returns" }).first();
+      if (await r.count()) { await h.scrollTo(r, 2000); await h.glide(r, 400); }
+    },
+    recap: async (h) => {
+      await h.card({ kicker: "Canvas", title: "Signal Sets",
+        lines: ["One question: Yes, No or Unknown, with the reason", "A library of ready-made Sets for common setups",
+                "All, any, or first this then that", "Ready to scan the market with"] });
+      await h.part(1);
+      await h.wait(1500);
+      await h.uncard();
+    },
+  },
+  "v4-radar": {
+    setup: async (h) => {
+      await warm(h, ["canvas"]);
+      const b = h.page.locator("main .chips button").filter({ hasText: "Radar Scan" }).first();
+      if (await b.count()) await b.click().catch(() => {});
+      await h.settle(1500);
+      await h.page.evaluate(() => window.scrollTo(0, 0));
+    },
+    what: async (h) => {
+      await h.moveTo(640, 280, 800);
+      await h.part(1);
+      await h.moveTo(800, 330, 900);
+    },
+    sets: async (h) => {
+      const s = h.page.locator("main h2, main h3").filter({ hasText: "Saved Sets" }).first();
+      if (await s.count()) { await h.scrollTo(s, 1600); await h.glide(s, 400); }
+      await h.part(1);
+      const look = h.page.locator("main button, main a").filter({ hasText: /^Look inside$/ }).first();
+      if (await look.count()) { await h.press(look, false); await h.wait(1800); await h.page.keyboard.press("Escape").catch(() => {}); }
+      await h.part(2);
+      const plus = h.page.locator("main button").filter({ hasText: /^\+$/ }).first();
+      if (await plus.count()) await h.glide(plus, 500);
+    },
+    scans: async (h) => {
+      const r = h.page.locator("main h2, main h3").filter({ hasText: "Radar Scans" }).first();
+      if (await r.count()) { await h.scrollTo(r, 2000); await h.glide(r, 400); }
+      await h.part(1);
+      const y0 = await h.page.evaluate(() => window.scrollY);
+      await h.scroll(y0 + 220, 1600);
+      await h.part(2);
+      await h.moveTo(700, 420, 1000);
+    },
+    builtin: async (h) => {
+      await h.scroll(0, 1600);
+      const b = h.page.locator("main").getByText("built-in alerts", { exact: false }).first();
+      if (await b.count()) { await h.spot(b, 6); await h.glide(b, 400); await h.press(b, false).catch(() => {}); await h.wait(1500); await h.unspot(); }
+    },
+    recap: async (h) => {
+      await h.card({ kicker: "Canvas", title: "Radar Scan",
+        lines: ["A Set asked of every asset you watch", "Now, at a past moment, or on a schedule",
+                "Which assets said Yes, and why", "Alerts when an answer turns Yes"] });
+      await h.part(1);
+      await h.wait(1500);
+      await h.uncard();
+    },
+  },
+  "v5-funnels": {
+    setup: async (h) => {
+      await warm(h, ["canvas"]);
+      const b = h.page.locator("main .chips button").filter({ hasText: "Funnels" }).first();
+      if (await b.count()) await b.click().catch(() => {});
+      await h.settle(1500);
+      await h.page.evaluate(() => window.scrollTo(0, 0));
+    },
+    what: async (h) => {
+      await h.moveTo(640, 280, 800);
+      await h.part(1);
+      await h.moveTo(500, 330, 800);
+      await h.part(2);
+      await h.wait(800);
+    },
+    pick: async (h) => {
+      const sel = h.page.locator("main select").first();
+      if (await sel.count()) { await h.scrollTo(sel, 1400); await h.spot(sel, 5); await h.glide(sel, 400); }
+      await h.part(1);
+      if (await sel.count()) {
+        const v = await sel.evaluate((n) => { const o = [...n.options].find((x) => /Trend funnel \(provided\)/.test(x.textContent)); return o ? o.value : null; });
+        if (v) { await sel.selectOption(v); await h.settle(800); }
+        await h.unspot();
+      }
+      const dir = h.page.locator("main").getByText("Direction", { exact: true }).first();
+      if (await dir.count()) await h.glide(dir, 500);
+    },
+    stages: async (h) => {
+      const st = h.page.locator("main h2, main h3").filter({ hasText: /^Stages$/ }).first();
+      if (await st.count()) { await h.scrollTo(st, 2000); await h.glide(st, 400); }
+      await h.part(1);
+      const y0 = await h.page.evaluate(() => window.scrollY);
+      await h.scroll(y0 + 260, 1800);
+    },
+    rules: async (h) => {
+      await h.scroll(0, 1600);
+      const leave = h.page.locator("main").getByText("leaves a stage", { exact: false }).first();
+      if (await leave.count()) { await h.scrollTo(leave, 1400); await h.spot(leave.locator("xpath=.."), 6); await h.glide(leave, 400); }
+      await h.part(1);
+      const al = h.page.locator("main").getByText("Alert me on new Candidates", { exact: false }).first();
+      if (await al.count()) await h.glide(al, 400);
+      await h.wait(800);
+      await h.unspot();
+    },
+    where: async (h) => {
+      await h.go("signals");
+      h.arrived();
+      const dyn = h.page.locator("main button").filter({ hasText: "Dynamic funnel" }).first();
+      if (await dyn.count()) { await h.press(dyn); await h.settle(1200); await h.scroll(200, 1600); }
+      await h.part(1);
+      await h.wait(1200);
+      const mine = h.page.locator("main button").filter({ hasText: "My Watchlist" }).first();
+      if (await mine.count()) await h.press(mine);
+    },
+    recap: async (h) => {
+      await h.card({ kicker: "Canvas", title: "Funnels",
+        lines: ["Stages from the longest timeframe to the hour", "Each stage one Set; add or remove stages",
+                "Up to date by itself, with alerts", "Candidates: a match, not a recommendation"] });
+      await h.part(1);
+      await h.wait(1500);
+      await h.uncard();
+    },
+  },
+  "v6-soundings": {
+    setup: async (h) => {
+      await warm(h, ["canvas"]);
+      const b = h.page.locator("main .chips button").filter({ hasText: "Soundings" }).first();
+      if (await b.count()) await b.click().catch(() => {});
+      await h.settle(2000);
+      await h.page.evaluate(() => window.scrollTo(0, 0));
+    },
+    what: async (h) => {
+      await h.moveTo(640, 280, 800);
+      await h.part(1);
+      await h.moveTo(800, 300, 900);
+    },
+    how: async (h) => {
+      await h.moveTo(500, 330, 900);
+      await h.part(1);
+      await h.wait(800);
+    },
+    chart: async (h) => {
+      const c = h.page.locator("main button, main a").filter({ hasText: /^Chart$/ }).first();
+      if (await c.count()) { await h.press(c, false); await h.settle(1500); }
+      const sel = h.page.locator("main select").first();
+      if (await sel.count()) {
+        const v = await sel.evaluate((n) => { const o = [...n.options].find((x) => /BTC · Bitcoin/.test(x.textContent)); return o ? o.value : null; });
+        if (v) { await h.glide(sel, 400); await sel.selectOption(v); await h.settle(2000); }
+      }
+      await h.part(1);
+      await h.scroll(260, 2000);
+      await h.moveTo(640, 450, 1400);
+    },
+    results: async (h) => {
+      await h.scroll(0, 1600);
+      for (const w of ["Before rises", "Before falls"]) {
+        const b = h.page.locator("main button, main a").filter({ hasText: new RegExp("^" + w + "$") }).first();
+        if (await b.count()) { await h.press(b, false); await h.settle(1200); await h.scroll(240, 1800); await h.scroll(0, 1200); }
+      }
+    },
+    recap: async (h) => {
+      await h.card({ kicker: "Canvas", title: "Soundings",
+        lines: ["Starts from past rises and falls", "Compared with each coin's usual chance of a move",
+                "Must hold on years the search never saw", "It describes the past: not a forecast"] });
+      await h.part(1);
+      await h.wait(1500);
+      await h.uncard();
+    },
+  },
+  // ----------------------------------------------------------------------------------------- Around the app
+  "u1-social": {
+    setup: async (h) => { await warm(h, ["snapshot"]); await h.css(".gstart{display:none!important}"); await h.page.evaluate(() => window.scrollTo(0, 0)); },
+    open: async (h) => {
+      await h.spot(panelBtn(h, 0), 5);
+      await h.glide(panelBtn(h, 0), 400);
+      await h.unspot();
+      await h.press(panelBtn(h, 0));
+      await h.page.waitForSelector(".sidepanel.open", { timeout: 20000 }).catch(() => {});
+      await h.part(1);
+      const pin = h.page.locator(".sidepanel.open button[aria-pressed]").first();
+      if (await pin.count()) await h.glide(pin, 500);
+    },
+    comments: async (h) => {
+      await h.page.waitForSelector(".sidepanel.open .comments", { timeout: 20000 }).catch(() => {});
+      await h.glide(".sidepanel.open .comments li:nth-child(1)", 400);
+      await h.part(1);
+      const seg = h.page.locator(".sidepanel.open .comments").locator("xpath=..").locator("button").filter({ hasText: /Everything|All|Yours|Following/ }).first();
+      if (await seg.count()) await h.glide(seg, 400);
+      await h.part(2);
+      await h.glide(".sidepanel.open .comments li:nth-child(2)", 400);
+    },
+    vote: async (h) => {
+      const up = h.page.locator(".sidepanel.open .comments li:nth-child(1) button").first();
+      if (await up.count()) await h.glide(up, 500);
+      await h.part(1);
+      await h.glide(".sidepanel.open .comments li:nth-child(3)", 500);
+    },
+    chat: async (h) => {
+      const c = h.page.locator(".sidepanel.open .social [role=tab]").filter({ hasText: "Chat" }).first();
+      if (await c.count()) { await h.press(c, false); await h.settle(800); }
+      await h.part(1);
+      await h.moveTo(1050, 400, 1000);
+      const cm = h.page.locator(".sidepanel.open .social [role=tab]").filter({ hasText: "Comments" }).first();
+      await h.wait(1200);
+      if (await cm.count()) await cm.click().catch(() => {});
+    },
+    recap: async (h) => {
+      await h.card({ kicker: "Social", title: "The community alongside",
+        lines: ["Comments on every reading, with what price did since", "Thumbs up or down, and members' reputations",
+                "A live chat, and communities to join or start", "Beside any page, pinned or sliding over"] });
+      await h.part(2);
+      await h.wait(1500);
+      await h.uncard();
+      await h.press(panelBtn(h, 0), false).catch(() => {});
+    },
+  },
+  "u2-navigator": {
+    setup: async (h) => { await warm(h, ["tides"]); await h.page.evaluate(() => window.scrollTo(0, 0)); },
+    open: async (h) => {
+      await h.spot(panelBtn(h, 1), 5);
+      await h.glide(panelBtn(h, 1), 400);
+      await h.unspot();
+      await h.press(panelBtn(h, 1));
+      await h.page.waitForSelector(".sidepanel.open .navform textarea", { timeout: 15000 }).catch(() => {});
+      await h.part(1);
+      await h.moveTo(1050, 300, 900);
+    },
+    ask: async (h) => {
+      await h.part(1);
+      await h.type(".sidepanel.open .navform textarea", "Why is the Tide going out?");
+      await h.page.locator(".sidepanel.open .navform textarea").press("Enter");
+    },
+    answer: async (h) => {
+      await h.page.waitForFunction(() => {
+        const m = [...document.querySelectorAll(".sidepanel.open .navmsg.assistant")].pop();
+        return m && !m.classList.contains("m") && !document.querySelector(".sidepanel.open .navmsg.assistant.m");
+      }, null, { timeout: 40000 }).catch(() => {});
+      await h.page.evaluate(() => { const b = document.querySelector(".sidepanel.open .navbody"); if (b) b.scrollTo({ top: 0 }); });
+      await h.glide(".sidepanel.open .navmsg.assistant", 600);
+      for (let i = 0; i < 6; i++) {
+        await h.page.evaluate(() => { const b = document.querySelector(".sidepanel.open .navbody"); if (b) b.scrollBy({ top: 140, behavior: "smooth" }); });
+        await h.wait(1100);
+      }
+    },
+    where: async (h) => {
+      await h.press(panelBtn(h, 1), false);
+      await h.wait(500);
+      await h.part(1);
+      await h.spot("header .search", 4);
+      await h.type("#mn-search", "Solana staking");
+      await h.wait(1200);
+      const ask = h.page.locator("header .search a.srow").filter({ hasText: "Ask the AI Navigator" }).first();
+      if (await ask.count()) await h.glide(ask, 600);
+      await h.wait(1200);
+      await h.page.locator("#mn-search").fill("").catch(() => {});
+      await h.page.keyboard.press("Escape").catch(() => {});
+      await h.unspot();
+    },
+    recap: async (h) => {
+      await h.card({ kicker: "AI Navigator", title: "Ask about anything you see",
+        lines: ["The app, a reading, an asset or an idea", "Answers from the app's own readings first",
+                "Says which reading each point rests on", "From any page, or straight from search"] });
+      await h.part(2);
+      await h.wait(1500);
+      await h.uncard();
+    },
+  },
+  "u3-settings": {
+    setup: async (h) => { await warm(h, ["snapshot"]); await h.page.evaluate(() => window.scrollTo(0, 0)); },
+    open: async (h) => {
+      const gear = h.page.locator('header a[href="#settings"]').first();
+      if (await gear.count()) { await h.spot(gear, 5); await h.glide(gear, 400); await h.unspot(); await h.press(gear); }
+      else { await h.page.evaluate(() => { location.hash = "#settings"; }); await h.settle(800); }
+      await h.part(1);
+      await h.glide("main nav a", 400);
+    },
+    display: async (h) => { const a = h.page.locator("main nav a").filter({ hasText: "Display" }).first(); if (await a.count()) { await h.press(a, false); await h.settle(600); await h.moveTo(700, 360, 800); await h.scroll(200, 1600); } },
+    markets: async (h) => { await h.scroll(0, 1000); const a = h.page.locator("main nav a").filter({ hasText: "Markets & watchlists" }).first(); if (await a.count()) { await h.press(a, false); await h.settle(600); await h.moveTo(700, 360, 800); await h.scroll(200, 1600); } },
+    alerts: async (h) => { await h.scroll(0, 1000); const a = h.page.locator("main nav a").filter({ hasText: "Alerts & email" }).first(); if (await a.count()) { await h.press(a, false); await h.settle(600); } await h.part(1); await h.scroll(260, 1800); },
+    logbook: async (h) => { await h.scroll(0, 1000); const a = h.page.locator("main nav a").filter({ hasText: "Logbook" }).first(); if (await a.count()) { await h.press(a, false); await h.settle(600); await h.moveTo(700, 360, 800); } },
+    rest: async (h) => {
+      await h.scroll(0, 1000);
+      for (const w of ["AI", "Chat & communities", "Canvas", "Ripples"]) {
+        const a = h.page.locator("main nav a").filter({ hasText: new RegExp("^" + w.replace("&", "&") + "$") }).first();
+        if (await a.count()) { await h.press(a, false); await h.wait(900); }
+      }
+    },
+    recap: async (h) => {
+      await h.card({ kicker: "Settings", title: "Make it yours",
+        lines: ["Day or night, and the app's language", "Your markets and what your tables show",
+                "Which alerts, and how they reach you", "Your Passage Plan, and how you hear it"] });
+      await h.part(1);
+      await h.wait(1500);
+      await h.uncard();
+    },
+  },
 };
