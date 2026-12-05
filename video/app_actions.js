@@ -97,10 +97,10 @@ module.exports = {
       await h.spot("header .search", 4);
       await h.type("#mn-search", "XRP");
       await h.wait(1200);
-      await h.page.keyboard.press("Escape").catch(() => {});
       await h.page.locator("#mn-search").fill("").catch(() => {});
-      await h.page.locator("#mn-search").blur().catch(() => {});
+      await h.page.keyboard.press("Escape").catch(() => {});
       await h.unspot();
+      await h.page.waitForFunction(() => !document.querySelector(".search .sfield.on"), null, { timeout: 3000 }).catch(() => {});
     },
     right: async (h, said) => {
       // One stop per pause in the line: Social, the Navigator, the bell, Help (pointed at, not opened).
