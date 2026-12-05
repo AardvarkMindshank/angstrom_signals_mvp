@@ -4226,5 +4226,13 @@
   "A wall is a price band with at least four times the money of the bands around it. Walls can be pulled at any moment: one that vanishes tells you as much as one that holds. Data: Binance futures order book, recorded by MarketNavi every minute.": "Duvar, çevresindeki bantların en az dört katı para bulunan bir fiyat bandıdır. Duvarlar her an çekilebilir: kaybolan bir duvar da dayanan kadar çok şey söyler. Veri: Binance vadeli işlem emir defteri, MarketNavi tarafından her dakika kaydedilir.",
   "Order-book heatmap": "Emir defteri ısı haritası",
   "The buy and sell orders waiting in Binance's futures order book at each price, over the last day. Brighter means more money waiting; a long streak means it sat there a long time. Price often stalls at a big wall.": "Son bir günde Binance vadeli işlem emir defterinde her fiyatta bekleyen alım ve satım emirleri. Daha parlak, daha çok bekleyen para demektir; uzun bir çizgi orada uzun süre kaldığını gösterir. Fiyat çoğu zaman büyük bir duvarda takılır.",
-  "Recorded for the last hour so far; it fills in to a full day.": "Şimdiye kadar son bir saat kaydedildi; tam bir güne kadar dolacak."
+  "Recorded for the last hour so far; it fills in to a full day.": "Şimdiye kadar son bir saat kaydedildi; tam bir güne kadar dolacak.",
+  "Readings: Trend, Stretch or Flow crossed a colour border": "Okumalar: Trend, Stretch veya Flow bir renk sınırını geçti",
+  "Market sentiment crossed a colour border": "Piyasa duyarlılığı bir renk sınırını geçti",
+  "News, from Ripples": "Haberler, Ripples'tan",
+  "Radar scans": "Radar taramaları",
+  "Funnels: new Candidates": "Huniler: yeni Adaylar",
+  "Studies": "Çalışmalar",
+  "Journal and watchlist": "Günlük ve izleme listesi",
+  "From MarketNavi": "MarketNavi'den"
 }

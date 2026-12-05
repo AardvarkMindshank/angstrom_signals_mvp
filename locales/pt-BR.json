@@ -4226,5 +4226,13 @@
   "A wall is a price band with at least four times the money of the bands around it. Walls can be pulled at any moment: one that vanishes tells you as much as one that holds. Data: Binance futures order book, recorded by MarketNavi every minute.": "Um muro é uma faixa de preço com pelo menos quatro vezes o dinheiro das faixas ao redor. Muros podem ser retirados a qualquer momento: um que some diz tanto quanto um que se mantém. Dados: livro de ofertas de futuros da Binance, registrado pela MarketNavi a cada minuto.",
   "Order-book heatmap": "Mapa de calor do livro de ofertas",
   "The buy and sell orders waiting in Binance's futures order book at each price, over the last day. Brighter means more money waiting; a long streak means it sat there a long time. Price often stalls at a big wall.": "As ordens de compra e venda esperando no livro de futuros da Binance em cada preço, no último dia. Mais claro significa mais dinheiro esperando; uma faixa longa significa que ficou ali por muito tempo. O preço costuma travar num muro grande.",
-  "Recorded for the last hour so far; it fills in to a full day.": "Registrado na última hora até agora; se completa até um dia inteiro."
+  "Recorded for the last hour so far; it fills in to a full day.": "Registrado na última hora até agora; se completa até um dia inteiro.",
+  "Readings: Trend, Stretch or Flow crossed a colour border": "Leituras: Trend, Stretch ou Flow cruzou um limite de cor",
+  "Market sentiment crossed a colour border": "O sentimento do mercado cruzou um limite de cor",
+  "News, from Ripples": "Notícias, do Ripples",
+  "Radar scans": "Varreduras do Radar",
+  "Funnels: new Candidates": "Funis: novos Candidatos",
+  "Studies": "Estudos",
+  "Journal and watchlist": "Diário e lista de observação",
+  "From MarketNavi": "Da MarketNavi"
 }

@@ -2680,3 +2680,12 @@ html:not(.night) .rpscrollwrap { border-color: #d5dde8; background: rgba(20,40,8
 .oblevels .c { align-items: center; text-align: center; } .oblevels .r { align-items: flex-end; text-align: right; }
 .oblevels b { font-size: 20px; }
 @media (max-width: 600px) { .oblevels { grid-template-columns: 1fr 1fr; } .oblevels .c { display: none; } }
+
+/* 🔔 The alert kinds as icon filters (6 Dec 2026), like the Set lists' icon filters: one tap shows one kind. */
+.afilt { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
+.afilt button { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 10px; border-radius: 10px;
+  border: 1px solid var(--ang-border); background: transparent; color: var(--ang-text); cursor: pointer; }
+.afilt button:hover { background: var(--ang-field); }
+.afilt button.on { border-color: var(--ang-text); background: var(--ang-field); }
+.afilt button .n { font-size: 12px; color: var(--ang-muted); font-variant-numeric: tabular-nums; }
+.afilt button .ic[data-tone] { color: var(--tc); }

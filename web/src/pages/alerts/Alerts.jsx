@@ -15,10 +15,25 @@ const OPEN = ["BULLISH_THRESHOLD", "BEARISH_THRESHOLD", "TREND_UP", "TREND_DOWN"
 const HELD = OPEN.map((k) => k + "_HELD");
 const QUIET = ["invite_joined", "group_invite", "group_joined", "moderation_warning", "report_update"];
 const ICON = { TREND_UP: "trending-up", TREND_DOWN: "trending-down", STRETCH_UP: "target", STRETCH_DOWN: "target", FLOW_UP: "audio-lines", FLOW_DOWN: "audio-lines", BULLISH_THRESHOLD: "globe", BEARISH_THRESHOLD: "globe",
-  funnel: "funnel", study: "microscope", chart_share: "share", prism: "search", group_invite: "users", invite_joined: "users", group_joined: "users", moderation_warning: "triangle-exclamation-point", report_update: "shield", autowatch: "star", price_health: "triangle-exclamation-point", bulletin: "megaphone",
+  funnel: "funnel", study: "microscope", chart_share: "share", group_invite: "users", invite_joined: "users", group_joined: "users", moderation_warning: "triangle-exclamation-point", report_update: "shield", autowatch: "star", price_health: "triangle-exclamation-point", bulletin: "megaphone",
   // 🌊 news alerts (news_alerts.py)
   news_mine: "newspaper", news_spike: "flame", news_tone: "activity", news_big: "megaphone", news_topic: "layers", news_quiet: "circle-question-mark",
-  news_search: "search", news_digest: "radio" };
+  news_search: "search", news_digest: "radio", journal_review: "notebook-pen", prism: "radar" };
+
+// The kinds of alert, each with its icon: a row of them at the top filters the list, as the icon filters of the Set
+// lists do (tap one to show only that kind, tap it again to show all). Only kinds with alerts in the list show.
+const CATS = [
+  ["readings", "activity", () => T("Readings: Trend, Stretch or Flow crossed a colour border"), (t) => /^(TREND|STRETCH|FLOW)_/.test(t)],
+  ["market", "globe", () => T("Market sentiment crossed a colour border"), (t) => /^(BULLISH|BEARISH)_THRESHOLD$/.test(t)],
+  ["news", "radio", () => T("News, from Ripples"), (t) => t.startsWith("news_")],
+  ["radar", "radar", () => T("Radar scans"), (t) => t === "prism"],
+  ["funnel", "funnel", () => T("Funnels: new Candidates"), (t) => t === "funnel"],
+  ["study", "microscope", () => T("Studies"), (t) => t === "study"],
+  ["journal", "notebook-pen", () => T("Journal and watchlist"), (t) => t === "journal_review" || t === "autowatch"],
+  ["community", "users", () => T("Community"), (t) => [...QUIET, "chart_share"].includes(t)],
+  ["us", "megaphone", () => T("From MarketNavi"), (t) => ["broadcast", "bulletin", "price_health"].includes(t)],
+];
+const catOf = (t) => (CATS.find((c) => c[3](String(t || ""))) || [""])[0];
 
 export default function Alerts() {
   const [rows, setRows] = useState(null);
@@ -106,7 +121,13 @@ export default function Alerts() {
   const later = useDelayed();
   const [hold, setHold] = useState(null);
   const clear = (what) => { setHold(what); later.run("clear", async () => { await act(what); setHold(null); }); };
-  const shown = hold ? list.filter((n) => !isAlert(n) || (hold === "clear" && !n.is_read)) : list;
+  const [cat, setCat] = useState(() => { try { return sessionStorage.getItem("mn_alert_cat") || ""; } catch (e) { return ""; } });
+  const pickCat = (k) => { const v = cat === k ? "" : k; setCat(v); try { sessionStorage.setItem("mn_alert_cat", v); } catch (e) { /* private window */ } };
+  const counts = {};
+  list.forEach((n) => { const c = catOf(n.alert_type); if (c) counts[c] = (counts[c] || 0) + 1; });
+  const kinds = CATS.filter((c) => counts[c[0]]);
+  const inCat = (n) => !cat || !counts[cat] || catOf(n.alert_type) === cat;
+  const shown = (hold ? list.filter((n) => !isAlert(n) || (hold === "clear" && !n.is_read)) : list).filter(inCat);
   const unread = list.filter((n) => isAlert(n) && !n.is_read).length;
   return (
     <div className="page">
@@ -121,6 +142,16 @@ export default function Alerts() {
         </div>
       </div>
       <p className="sub">{T("Alerts arrive here when a reading of a watchlist asset or a market's sentiment crosses a colour border you ticked, a Radar scan finds a match, a funnel has new Candidates, or a study you started finishes. Choose them in")} <a className="linkish" href="#settings/alerts"><Icon n="settings" size={15} /> {T("Settings")}</a>.</p>
+      {kinds.length > 1 && (
+        <div className="afilt" role="group" aria-label={T("Show")}>
+          {kinds.map(([k, ic, label]) => (
+            <button key={k} type="button" className={cat === k ? "on" : ""} aria-pressed={cat === k}
+              title={T("{what} (tap to filter)", { what: label() })} aria-label={label()} onClick={() => pickCat(k)}>
+              <Icon n={ic} size={17} /><span className="n">{counts[k]}</span>
+            </button>
+          ))}
+        </div>
+      )}
       {rows === null ? <div className="empty" style={{ height: 200 }}>{T("Loading…")}</div> : !shown.length ? <p className="sub">{T("No alerts yet.")}</p> : (
         <ol className="alist">
           {shown.map((n) => {

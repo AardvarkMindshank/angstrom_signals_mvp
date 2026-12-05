@@ -4226,5 +4226,13 @@
   "A wall is a price band with at least four times the money of the bands around it. Walls can be pulled at any moment: one that vanishes tells you as much as one that holds. Data: Binance futures order book, recorded by MarketNavi every minute.": "벽은 주변 가격대보다 4배 이상의 자금이 몰린 가격대입니다. 벽은 언제든 철회될 수 있으며, 사라진 벽도 버틴 벽만큼 많은 것을 알려 줍니다. 데이터: Binance 선물 호가창, MarketNavi가 매분 기록.",
   "Order-book heatmap": "호가창 히트맵",
   "The buy and sell orders waiting in Binance's futures order book at each price, over the last day. Brighter means more money waiting; a long streak means it sat there a long time. Price often stalls at a big wall.": "Binance 선물 호가창에서 지난 하루 동안 각 가격에 대기 중인 매수·매도 주문입니다. 밝을수록 대기 자금이 많고, 긴 줄은 오래 머물렀다는 뜻입니다. 가격은 큰 벽에서 자주 멈칫합니다.",
-  "Recorded for the last hour so far; it fills in to a full day.": "지금까지 최근 1시간 기록됨. 하루치까지 채워집니다."
+  "Recorded for the last hour so far; it fills in to a full day.": "지금까지 최근 1시간 기록됨. 하루치까지 채워집니다.",
+  "Readings: Trend, Stretch or Flow crossed a colour border": "리딩: Trend·Stretch·Flow가 색 경계를 넘음",
+  "Market sentiment crossed a colour border": "시장 심리가 색 경계를 넘음",
+  "News, from Ripples": "뉴스 (Ripples)",
+  "Radar scans": "Radar 스캔",
+  "Funnels: new Candidates": "퍼널: 새 후보",
+  "Studies": "스터디",
+  "Journal and watchlist": "저널과 관심 목록",
+  "From MarketNavi": "MarketNavi 소식"
 }

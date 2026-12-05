@@ -4226,5 +4226,13 @@
   "A wall is a price band with at least four times the money of the bands around it. Walls can be pulled at any moment: one that vanishes tells you as much as one that holds. Data: Binance futures order book, recorded by MarketNavi every minute.": "Dinding adalah pita harga dengan setidaknya empat kali uang pita di sekitarnya. Dinding bisa ditarik kapan saja: yang menghilang memberi tahu sebanyak yang bertahan. Data: buku order futures Binance, direkam MarketNavi setiap menit.",
   "Order-book heatmap": "Peta panas buku order",
   "The buy and sell orders waiting in Binance's futures order book at each price, over the last day. Brighter means more money waiting; a long streak means it sat there a long time. Price often stalls at a big wall.": "Order beli dan jual yang menunggu di buku order futures Binance pada tiap harga, selama sehari terakhir. Lebih terang berarti lebih banyak uang menunggu; garis panjang berarti order itu lama di sana. Harga sering tertahan di dinding besar.",
-  "Recorded for the last hour so far; it fills in to a full day.": "Sejauh ini direkam untuk satu jam terakhir; akan terisi hingga sehari penuh."
+  "Recorded for the last hour so far; it fills in to a full day.": "Sejauh ini direkam untuk satu jam terakhir; akan terisi hingga sehari penuh.",
+  "Readings: Trend, Stretch or Flow crossed a colour border": "Bacaan: Trend, Stretch, atau Flow melewati batas warna",
+  "Market sentiment crossed a colour border": "Sentimen pasar melewati batas warna",
+  "News, from Ripples": "Berita, dari Ripples",
+  "Radar scans": "Pemindaian Radar",
+  "Funnels: new Candidates": "Funnel: Kandidat baru",
+  "Studies": "Studi",
+  "Journal and watchlist": "Jurnal dan watchlist",
+  "From MarketNavi": "Dari MarketNavi"
 }
