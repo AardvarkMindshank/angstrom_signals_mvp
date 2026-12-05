@@ -4225,5 +4225,6 @@
   "Recorded for the last {n} hours so far; it fills in to a full day.": "これまでに直近 {n} 時間分を記録。丸1日分まで埋まっていきます。",
   "A wall is a price band with at least four times the money of the bands around it. Walls can be pulled at any moment: one that vanishes tells you as much as one that holds. Data: Binance futures order book, recorded by MarketNavi every minute.": "壁とは、周囲の価格帯の4倍以上の資金がある価格帯です。壁はいつでも取り消されることがあり、消えた壁も持ちこたえた壁と同じくらい多くを語ります。データ: Binance 先物の板情報（MarketNavi が毎分記録）。",
   "Order-book heatmap": "板情報ヒートマップ",
-  "The buy and sell orders waiting in Binance's futures order book at each price, over the last day. Brighter means more money waiting; a long streak means it sat there a long time. Price often stalls at a big wall.": "Binance 先物の板で各価格に待機している買い・売り注文の過去1日分。明るいほど待機資金が多く、長い筋はそこに長くあったことを示します。価格は大きな壁で止まりやすい傾向があります。"
+  "The buy and sell orders waiting in Binance's futures order book at each price, over the last day. Brighter means more money waiting; a long streak means it sat there a long time. Price often stalls at a big wall.": "Binance 先物の板で各価格に待機している買い・売り注文の過去1日分。明るいほど待機資金が多く、長い筋はそこに長くあったことを示します。価格は大きな壁で止まりやすい傾向があります。",
+  "Recorded for the last hour so far; it fills in to a full day.": "これまでに直近1時間分を記録。丸1日分まで埋まっていきます。"
 }

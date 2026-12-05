@@ -35,7 +35,11 @@ export default function OrderBookHeat({ assetKey }) {
     ro.observe(box.current);
     return () => ro.disconnect();
   }, [d && d.available]);
-  const pics = (d && d.pictures) || [], candles = (d && d.candles) || [];
+  const pics = (d && d.pictures) || [];
+  // While the recording is younger than a day, show it with an hour of candles before it, so the streaks aren't a
+  // sliver at the right-hand edge of a whole day.
+  const from = pics.length && (d.minutes || 0) < 60 * 20 ? pics[0][0] - 3600 : 0;
+  const candles = ((d && d.candles) || []).filter((k) => k[0] >= from);
   useEffect(() => {
     const c = cv.current;
     if (!c || !w || !pics.length) return;
@@ -94,7 +98,7 @@ export default function OrderBookHeat({ assetKey }) {
         <div className="c"><span className="m">{T("Price {p}", { p: usd(walls.mid) })}</span><span className="m">{stamp(new Date(walls.at * 1000).toISOString())}</span></div>
         <div className="r">{walls.above ? <><span className="m">{T("Above · nearest sell wall")}</span><b className="bad">{usd(walls.above.price)}</b> <span>{compact(walls.above.usd)}</span><span className="m">{pct(walls.above.gap, 2)}</span></> : <span className="m">{T("No big sell wall within 3% above")}</span>}</div>
       </div>
-      <p className="sub">{d.minutes < 60 * 20 ? T("Recorded for the last {n} hours so far; it fills in to a full day.", { n: hours }) + " " : ""}{T("A wall is a price band with at least four times the money of the bands around it. Walls can be pulled at any moment: one that vanishes tells you as much as one that holds. Data: Binance futures order book, recorded by MarketNavi every minute.")}</p>
+      <p className="sub">{d.minutes < 60 * 20 ? (hours <= 1 ? T("Recorded for the last hour so far; it fills in to a full day.") : T("Recorded for the last {n} hours so far; it fills in to a full day.", { n: hours })) + " " : ""}{T("A wall is a price band with at least four times the money of the bands around it. Walls can be pulled at any moment: one that vanishes tells you as much as one that holds. Data: Binance futures order book, recorded by MarketNavi every minute.")}</p>
     </div>
   );
 }

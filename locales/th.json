@@ -4225,5 +4225,6 @@
   "Recorded for the last {n} hours so far; it fills in to a full day.": "บันทึกแล้วในช่วง {n} ชั่วโมงล่าสุด จะเติมจนครบหนึ่งวัน",
   "A wall is a price band with at least four times the money of the bands around it. Walls can be pulled at any moment: one that vanishes tells you as much as one that holds. Data: Binance futures order book, recorded by MarketNavi every minute.": "กำแพงคือช่วงราคาที่มีเงินอย่างน้อยสี่เท่าของช่วงราคาโดยรอบ กำแพงอาจถูกถอนได้ทุกเมื่อ กำแพงที่หายไปบอกอะไรได้มากพอ ๆ กับกำแพงที่ยังอยู่ ข้อมูล: สมุดคำสั่งฟิวเจอร์สของ Binance บันทึกโดย MarketNavi ทุกนาที",
   "Order-book heatmap": "ฮีตแมปสมุดคำสั่ง",
-  "The buy and sell orders waiting in Binance's futures order book at each price, over the last day. Brighter means more money waiting; a long streak means it sat there a long time. Price often stalls at a big wall.": "คำสั่งซื้อและขายที่รออยู่ในสมุดคำสั่งฟิวเจอร์สของ Binance ในแต่ละราคา ตลอดวันที่ผ่านมา ยิ่งสว่างยิ่งมีเงินรออยู่มาก แถบยาวหมายถึงอยู่ตรงนั้นนาน ราคามักชะงักที่กำแพงใหญ่"
+  "The buy and sell orders waiting in Binance's futures order book at each price, over the last day. Brighter means more money waiting; a long streak means it sat there a long time. Price often stalls at a big wall.": "คำสั่งซื้อและขายที่รออยู่ในสมุดคำสั่งฟิวเจอร์สของ Binance ในแต่ละราคา ตลอดวันที่ผ่านมา ยิ่งสว่างยิ่งมีเงินรออยู่มาก แถบยาวหมายถึงอยู่ตรงนั้นนาน ราคามักชะงักที่กำแพงใหญ่",
+  "Recorded for the last hour so far; it fills in to a full day.": "บันทึกแล้วในช่วงชั่วโมงล่าสุด จะเติมจนครบหนึ่งวัน"
 }

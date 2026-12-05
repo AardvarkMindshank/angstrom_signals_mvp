@@ -4225,5 +4225,6 @@
   "Recorded for the last {n} hours so far; it fills in to a full day.": "目前已记录最近 {n} 小时；将逐步填满一整天。",
   "A wall is a price band with at least four times the money of the bands around it. Walls can be pulled at any moment: one that vanishes tells you as much as one that holds. Data: Binance futures order book, recorded by MarketNavi every minute.": "买卖墙是指资金至少为周围价格带四倍的价格带。挂单墙随时可能被撤：消失的墙和守住的墙一样能说明问题。数据：Binance 期货订单簿，由 MarketNavi 每分钟记录。",
   "Order-book heatmap": "订单簿热力图",
-  "The buy and sell orders waiting in Binance's futures order book at each price, over the last day. Brighter means more money waiting; a long streak means it sat there a long time. Price often stalls at a big wall.": "过去一天 Binance 期货订单簿中每个价格上等待成交的买卖挂单。越亮表示挂单资金越多；条纹越长表示停留越久。价格常在大挂单墙处停滞。"
+  "The buy and sell orders waiting in Binance's futures order book at each price, over the last day. Brighter means more money waiting; a long streak means it sat there a long time. Price often stalls at a big wall.": "过去一天 Binance 期货订单簿中每个价格上等待成交的买卖挂单。越亮表示挂单资金越多；条纹越长表示停留越久。价格常在大挂单墙处停滞。",
+  "Recorded for the last hour so far; it fills in to a full day.": "目前已记录最近 1 小时；将逐步填满一整天。"
 }
