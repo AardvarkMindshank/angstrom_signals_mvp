@@ -2576,7 +2576,7 @@ html:not(.night) .rpscrollwrap { border-color: #d5dde8; background: rgba(20,40,8
 .fsteps li.late .fdot { box-shadow: 0 0 0 3px rgba(194,98,10,.35); }
 .fsteps li.late .fline { color: var(--warn); }
 .fsince { margin-top: 12px; display: flex; flex-direction: column; gap: 4px; }
-.fsince svg { width: 100%; height: 220px; display: block; }
+.fsbox > svg { width: 100%; height: 220px; display: block; }
 .fsbox { touch-action: pan-y; cursor: grab; user-select: none; }
 .fsbox:active { cursor: grabbing; }
 .fstools { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; min-height: 34px; }
@@ -2589,7 +2589,7 @@ html:not(.night) .rpscrollwrap { border-color: #d5dde8; background: rgba(20,40,8
 .fsincenote { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; font-size: 13.5px; margin: 4px 0 0; }
 .fsflag { display: inline-flex; align-items: center; gap: 8px; }
 .fsmarkkey { display: inline-block; width: 0; height: 14px; border-left: 2px dashed var(--ang-text); }
-@media (max-width: 640px) { .fsteps2 li { grid-template-columns: 14px 1fr auto; } .fsince svg { height: 180px; } }
+@media (max-width: 640px) { .fsteps2 li { grid-template-columns: 14px 1fr auto; } .fsbox > svg { height: 180px; } }
 /* the funnel's stages across the chart: a lane each, a numbered line where each qualified */
 .fsince { position: relative; }
 .fsbadges { position: absolute; inset: 0; pointer-events: none; }
