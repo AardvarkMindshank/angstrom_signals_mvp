@@ -1006,6 +1006,8 @@ a.btnlink:hover { background: var(--ang-hover); }
   .pages a svg { width: 17px; height: 17px; flex: none; color: var(--pc, var(--gold)); opacity: .7; transition: opacity .15s; }
   .pages a:hover svg, .pages a.on svg { opacity: 1; }
 }
+/* A 1280-1420 pixel laptop screen: the top bar fits on one row (5 Dec 2026; it spilled onto a second row) */
+@media (min-width: 1280px) and (max-width: 1420px) { .top .beta { display: none; } .top .search { flex: 1 1 150px; min-width: 120px; } .pages a { padding: 8px 9px; } .top { gap: 10px; } }
 @media (min-width: 1024px) and (max-width: 1279px) { .top .beta { display: none; } .top .brand > span:not(.beta) { display: none; } .top { gap: 10px; padding: 10px 24px; flex-wrap: nowrap; } .top .search { flex: 1 1 150px; min-width: 120px; max-width: 220px; } .pages a { padding: 8px 7px; white-space: nowrap; gap: 5px; } .pages a svg { width: 15px; height: 15px; } .top .right { gap: 0; } }
 @media (max-width: 1023px) {
   .top { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 8px 6px; padding: 8px 10px 10px 14px; position: static;

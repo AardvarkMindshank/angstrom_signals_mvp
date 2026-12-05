@@ -1,0 +1,2 @@
+# Training videos recorded on the new app, in order (names of files in video/training/, without .json).
+g1-welcome

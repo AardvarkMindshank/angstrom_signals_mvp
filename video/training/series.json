@@ -1,0 +1,12 @@
+{
+ "_about": "The training videos (6 Dec 2026), recorded on the new app. Each mini-series has its own narrator; Emma closes every video. Order here is the order on the training page.",
+ "series": [
+  {"name": "Getting started", "voice": "bf_lily"},
+  {"name": "One asset", "voice": "bm_fable"},
+  {"name": "The markets", "voice": "af_heart"},
+  {"name": "Canvas", "voice": "af_bella"},
+  {"name": "Journal", "voice": "bf_lily"},
+  {"name": "Around the app", "voice": "bm_fable"},
+  {"name": "Worked examples", "voice": "af_heart"}
+ ]
+}

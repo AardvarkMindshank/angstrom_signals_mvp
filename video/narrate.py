@@ -18,7 +18,14 @@ base = Path(sys.argv[1] if len(sys.argv) > 1 else "out/video")
 out = base / "voice"
 out.mkdir(parents=True, exist_ok=True)
 models = base / "voice_model"
-KOKORO_VOICE = os.environ.get("VOICE", "bf_emma")
+# The narrator: VOICE, else the script's own "voice", else its series' voice in video/training/series.json (6 Dec 2026:
+# Lily, Fable, Heart and Bella take a mini-series each), else Emma.
+_series = Path(__file__).resolve().parent / "training" / "series.json"
+_by_series = {s["name"]: s.get("voice") for s in json.loads(_series.read_text())["series"]} if _series.exists() else {}
+KOKORO_VOICE = os.environ.get("VOICE") or script.get("voice") or _by_series.get(script.get("series")) or "bf_emma"
+CLOSE_VOICE = "bf_emma"          # Emma always closes, as in the daily videos
+# The standard close (6 Dec 2026): no call to join the beta, so the videos outlast it.
+STANDARD_CLOSE = "That was {title}, brought to you by Market Navi. | You'll find every training video in Help, in the app."
 SAMPLES = {"af_heart": "US, female", "am_michael": "US, male", "bf_emma": "UK, female", "bm_george": "UK, male"}
 
 
@@ -62,14 +69,14 @@ if speak is None:
 PAUSE = 0.35         # seconds of silence for each "|" in a line: "instantly, | in the daily summary"
 
 
-def say(text, path) -> list[float]:
+def say(text, path, voice=None) -> list[float]:
     """Speak a line; a "|" marks a pause (each part is spoken separately, with silence between). Returns how long
     each part takes, so the captions can follow the voice part by part."""
     parts = [p.strip() for p in str(text).split("|") if p.strip()]
     chunks, rate = [], None
     for n, part in enumerate(parts):
         tmp = out / f"_part{n}.wav"
-        speak(part, tmp)
+        speak(part, tmp, voice) if voice else speak(part, tmp)
         with wave.open(str(tmp)) as wf:
             rate, frames = wf.getframerate(), wf.readframes(wf.getnframes())
             chunks.append(np.frombuffer(frames, dtype=np.int16))
@@ -86,10 +93,12 @@ for step in script["steps"]:
     durations[f"{step['id']}#parts"] = say(step["say"], path)
     with wave.open(str(path)) as wf:
         durations[step["id"]] = wf.getnframes() / wf.getframerate()
+if script.get("close") == "standard":
+    script["outro_say"] = STANDARD_CLOSE.format(title=script.get("spoken_title") or script["title"].replace("MarketNavi", "Market Navi"))
 for key in ("intro", "outro"):                 # spoken over the opening and closing cards
     if script.get(f"{key}_say"):
         path = out / f"_{key}.wav"
-        say(script[f"{key}_say"], path)
+        say(script[f"{key}_say"], path, CLOSE_VOICE if key == "outro" and script.get("close") == "standard" else None)
         with wave.open(str(path)) as wf:
             durations[f"_{key}"] = wf.getnframes() / wf.getframerate()
 (base / "durations.json").write_text(json.dumps(durations, indent=1))

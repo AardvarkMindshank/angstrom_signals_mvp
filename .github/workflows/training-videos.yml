@@ -1,0 +1,68 @@
+# Training videos on the new app (6 Dec 2026): signs in to app.marketnavi.ai as the demo account (DEMO_EMAIL /
+# DEMO_PASSWORD) and records the videos named in the "queue" input (or video/training/queue.txt): sharp 1920 x 1080
+# frames, the series' narrator, Emma's standard close, soft captions. Results go to the reports branch
+# (training_videos/<date>_<commit>/<name>/) for checking before anything is published.
+name: training-videos
+on:
+  workflow_dispatch:
+    inputs:
+      queue:
+        description: "Videos to record, space-separated (empty: video/training/queue.txt)"
+        type: string
+        default: ""
+permissions:
+  contents: write
+concurrency:
+  group: live-videos
+  cancel-in-progress: false
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install
+        timeout-minutes: 25
+        run: |
+          python -m pip install --upgrade pip
+          pip install --no-deps -r requirements-research.lock
+          pip install kokoro-onnx
+          # Only what is missing, and nothing recommended: the Ubuntu mirror is sometimes very slow.
+          need=""
+          command -v ffmpeg >/dev/null || need="$need ffmpeg"
+          fc-list | grep -qi "DejaVu Sans" || need="$need fonts-dejavu-core"
+          fc-list | grep -qi "Noto Color Emoji" || need="$need fonts-noto-color-emoji"
+          if [ -n "$need" ]; then
+            sudo apt-get -o Acquire::Retries=3 update -q
+            sudo apt-get -o Acquire::Retries=3 install -y -q --no-install-recommends $need
+          fi
+          npm install --no-save --silent playwright@1.63.0 && npx playwright install --with-deps chromium > /dev/null
+      # The voice model (about 340 MB) is kept between runs, so a GitHub download outage does not stop a recording.
+      - name: Voice model (cached)
+        id: voice
+        uses: actions/cache@v4
+        with:
+          path: out/video/voice_model
+          key: kokoro-model-files-v1.0
+      - name: Voice model (download when not cached)
+        if: steps.voice.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p out/video/voice_model
+          kokoro=https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0
+          for f in kokoro-v1.0.onnx voices-v1.0.bin; do
+            curl -sSfL --retry 12 --retry-delay 30 --retry-all-errors -o out/video/voice_model/$f $kokoro/$f
+          done
+      - name: Record
+        env:
+          DEMO_EMAIL: ${{ secrets.DEMO_EMAIL }}
+          DEMO_PASSWORD: ${{ secrets.DEMO_PASSWORD }}
+          QUEUE: ${{ inputs.queue }}
+        run: bash video/app_make.sh
+      - name: Save to reports branch
+        if: always()
+        run: |
+          dirs=$(ls -d out/video/*/ 2>/dev/null | grep -v voice_model || true)
+          [ -n "$dirs" ] && bash .github/scripts/save_to_reports.sh "training_videos/$(date -u +%Y-%m-%d_%H%M)_${GITHUB_SHA::7}" $dirs || echo "nothing to save"
