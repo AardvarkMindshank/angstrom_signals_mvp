@@ -233,14 +233,22 @@ export async function setWatched(kind, id, name, on) {
 // ---- community: takes on the news mood, comments and replies (the same tables and functions as the classic app) --
 const one = (r) => must(r);
 export async function crowd(key) {
-  try { const rows = one(await supabase.rpc("sentiment_crowd", { asset_keys: [key] })) || []; const r = rows[0] || {};
-    return { up: +r.thumbs_up || 0, down: +r.thumbs_down || 0, mine: r.my_vote == null ? null : +r.my_vote };
-  } catch (e) { return { up: 0, down: 0, mine: null }; }
+  try { const rows = one(await supabase.rpc("sentiment_crowd", { asset_keys: [key] })) || []; return crowdRow(rows[0]); }
+  catch (e) { return { up: 0, down: 0, mine: null }; }
 }
-export async function vote(key, at, v) {
+// A crowd row (sentiment_crowd, market_mood_crowd) on the shown −100..+100 scale. Own scores are stored 0..100, as
+// every sentiment score is; only members who disagree give one.
+export const crowdRow = (r) => {
+  r = r || {};
+  const sh = (x) => (x == null ? null : Math.round((+x - 50) * 2));
+  return { up: +r.thumbs_up || 0, down: +r.thumbs_down || 0, mine: r.my_vote == null ? null : +r.my_vote,
+    alt_count: +r.alt_count || 0, alt_avg: sh(r.alt_avg), alt_spread: r.alt_spread == null ? null : Math.round(+r.alt_spread * 2), my_alt: sh(r.my_alt) };
+};
+export const altStored = (alt) => (alt == null ? null : Math.max(0, Math.min(100, Math.round(alt / 2 + 50))));
+export async function vote(key, at, v, alt = null) {
   const u = await me();
   if (v !== 1 && v !== -1) { one(await supabase.from("sentiment_votes").delete().eq("user_id", u.user.id).eq("asset_key", key)); return; }
-  one(await supabase.from("sentiment_votes").upsert({ user_id: u.user.id, asset_key: key, sentiment_at: at, vote: v, alt_score: null }, { onConflict: "user_id,asset_key" }));
+  one(await supabase.from("sentiment_votes").upsert({ user_id: u.user.id, asset_key: key, sentiment_at: at, vote: v, alt_score: v === -1 ? altStored(alt) : null }, { onConflict: "user_id,asset_key" }));
 }
 export async function comments(key) {
   try { return one(await supabase.rpc("sentiment_comments", { asset_keys: [key] })) || []; } catch (e) { return []; }

@@ -234,6 +234,54 @@ def asset_sets(key: str = Query(...), who: Member = Depends(member)):
                                            "at": datetime.now(timezone.utc).isoformat()})
 
 
+_matrix_cache = Cache(1800, 300)
+
+
+@app.get("/asset/matrix")
+def asset_matrix(key: str = Query(...), who: Member = Depends(member)):
+    """▦ The last 30 days: price, each reading and the member's own Groups and Sets on the same dates (service/matrix.py)."""
+    kind, aid = _parse_key(key)
+    day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    cached = _matrix_cache.get((who.id, key, day))
+    if cached is not None:
+        return cached
+    from service import matrix as mx
+
+    return _matrix_cache.put((who.id, key, day), mx.build(who.db, who.id, kind, aid))
+
+
+_options_cache = Cache(1800, 300)
+
+
+@app.get("/asset/options")
+def asset_options(key: str = Query(...), price: float = Query(..., gt=0), who: Member = Depends(member)):
+    """🧲 A stock's options positioning (walls, put/call, gamma by strike and the flip) and its short interest, from
+    Yahoo (options_levels.py, as the classic app showed them)."""
+    kind, aid = _parse_key(key)
+    if kind != "equity":
+        raise HTTPException(400, "Options positioning is for stocks.")
+    hit = _options_cache.get(aid.upper())
+    if hit is not None:
+        return hit
+    import options_levels as ol
+
+    today = datetime.now(timezone.utc).date()
+    si = ol.load_short_interest(aid)
+    short = None if not si else {**si, "as_of": si["as_of"].isoformat() if si.get("as_of") else None}
+    rows, expiries, error = ol.load_rows(aid, today)
+    out = {"short": short, "expiries": expiries, "error": error, "summary": None, "kept_from": None}
+    if not error:
+        summary = ol.summarize(rows, float(price), today)
+        if summary.get("ok"):
+            out["summary"] = summary
+            kept = ol.last_stale_from()
+            out["kept_from"] = datetime.fromtimestamp(kept, timezone.utc).isoformat() if kept else None
+        else:
+            out["error"] = "Not enough options data to show positioning yet."
+    print(f"options: {len(rows)} lines, {len(expiries)} expiries", flush=True)
+    return _options_cache.put(aid.upper(), out) if out["summary"] else out
+
+
 # ---- Sonar for the candles on screen ---------------------------------------------------------------------------------
 
 class Candles(BaseModel):

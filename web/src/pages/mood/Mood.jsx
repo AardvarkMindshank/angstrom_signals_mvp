@@ -3,7 +3,7 @@ import Icon, { Tile } from "../../components/Icon.jsx";
 import { T } from "../../lib/i18n.js";
 import { supabase, me } from "../../lib/supabase.js";
 import News from "../asset/News.jsx";
-import { asset } from "../../lib/assets.js";
+import { asset, crowdRow, altStored } from "../../lib/assets.js";
 import Community from "../asset/Community.jsx";
 import { useSwitch, linkProps } from "../../components/Switch.jsx";
 
@@ -36,14 +36,13 @@ export default function Mood({ market: wanted, account }) {
   const score = rep && rep.ok ? shown(rep.score) : null;
   const votes = {
     crowd: async () => {
-      try { const { data } = await supabase.rpc("market_mood_crowd", { market_keys: [shownMarket] }); const r = (data || [])[0] || {};
-        return { up: +r.thumbs_up || 0, down: +r.thumbs_down || 0, mine: r.my_vote == null ? null : +r.my_vote };
-      } catch (e) { return { up: 0, down: 0, mine: null }; }
+      try { const { data } = await supabase.rpc("market_mood_crowd", { market_keys: [shownMarket] }); return crowdRow((data || [])[0]); }
+      catch (e) { return { up: 0, down: 0, mine: null }; }
     },
-    vote: async (v) => {
+    vote: async (v, alt = null) => {
       const u = await me();
       if (v !== 1 && v !== -1) { const { error } = await supabase.from("market_mood_votes").delete().eq("user_id", u.user.id).eq("market_key", shownMarket); if (error) throw error; return; }
-      const { error } = await supabase.from("market_mood_votes").upsert({ user_id: u.user.id, market_key: shownMarket, sentiment_at: row.sentiment_updated_at, vote: v, alt_score: null }, { onConflict: "user_id,market_key" });
+      const { error } = await supabase.from("market_mood_votes").upsert({ user_id: u.user.id, market_key: shownMarket, sentiment_at: row.sentiment_updated_at, vote: v, alt_score: v === -1 ? altStored(alt) : null }, { onConflict: "user_id,market_key" });
       if (error) throw error;
     },
   };

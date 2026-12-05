@@ -1,17 +1,36 @@
 import React, { useEffect, useState } from "react";
 import { T } from "../../lib/i18n.js";
 import { maxPain, earningsHistory } from "../../lib/assets.js";
-import { usd, compact, pct, tone, dayMonthYear, stamp } from "../../lib/format.js";
+import { usd, compact, pct, tone, dayMonthYear, stamp, num } from "../../lib/format.js";
+import { assetOptions } from "../../lib/service.js";
 
-// Crypto: the futures market (funding, open interest, liquidations and where they cluster) and Max pain. Equities:
-// the earnings dates.
-export default function Derivatives({ row, crypto, who }) {
-  return crypto ? <Futures row={row} /> : <Earnings row={row} who={who} />;
+// Crypto: the futures market (funding, open interest, liquidations and where they cluster) and Max pain. Equities
+// ("Earnings & options"): the earnings dates, options positioning, Max pain and short interest.
+export default function Derivatives({ row, crypto, who, price, symbol }) {
+  if (crypto) return <Futures row={row} symbol={symbol} />;
+  return <EquityTab row={row} who={who} price={price} />;
 }
 
-function Futures({ row }) {
-  const [pain, setPain] = useState(undefined);
-  useEffect(() => { maxPain(row.asset_key).then(setPain); }, [row.asset_key]);
+function EquityTab({ row, who, price }) {
+  const [opt, setOpt] = useState(undefined);
+  useEffect(() => {
+    let live = true;
+    setOpt(undefined);
+    if (!price) { setOpt({ error: "no price" }); return undefined; }
+    assetOptions(row.asset_key, price).then((o) => live && setOpt(o)).catch(() => live && setOpt({ error: "unreachable" }));
+    return () => { live = false; };
+  }, [row.asset_key, price]);
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 30 }}>
+      <Earnings row={row} who={who} />
+      <Options opt={opt} price={price} />
+      <MaxPain assetKey={row.asset_key} crypto={false} />
+      <ShortInterest opt={opt} />
+    </div>
+  );
+}
+
+function Futures({ row, symbol }) {
   const liq = row.liq_levels || {};
   if (liq.status !== "ok") return <div className="empty">{T("No futures data for this coin: it isn't traded on the futures markets MarketNavi follows.")}</div>;
   const s = liq.series || {};
@@ -61,22 +80,10 @@ function Futures({ row }) {
           })}
           {cut === -1 && <div className="lnow"><span>{T("Price now")} {usd(p)}</span></div>}
         </div>
-        <p className="sub">{T("Updated {when}.", { when: stamp(row.liq_updated_at) })}</p>
+        <p className="sub">{T("Updated {when}.", { when: stamp(row.liq_updated_at) })}{symbol && <> · <a className="linkish" href={`https://www.coinglass.com/pro/futures/LiquidationHeatMap?coin=${encodeURIComponent(symbol)}`} target="_blank" rel="noopener noreferrer" title={T("CoinGlass's own liquidation heatmap for this coin, in a new tab.")}>{T("CoinGlass liquidation heatmap")} ↗</a></>}</p>
       </section>
 
-      <section className="card">
-        <h2>{T("Max pain")}</h2>
-        {pain === undefined ? <p className="sub">{T("Loading…")}</p> : pain ? (
-          <>
-            <p className="sub">{T("The price at which the most options would expire worthless at the next expiry, from Deribit's open options.")}</p>
-            <div className="facts">
-              <span>{T("Max pain")} <b>{usd(pain.max_pain)}</b></span>
-              <span>{T("Expiry")} <b>{dayMonthYear(pain.expiry)}</b></span>
-              <span>{T("Price then")} <b>{usd(pain.spot)}</b> <span className="m">{stamp(pain.recorded_at)}</span></span>
-            </div>
-          </>
-        ) : <p className="sub">{T("There is no options market MarketNavi records for this coin, so Max pain isn't available. It shows for Bitcoin and Ethereum.")}</p>}
-      </section>
+      <MaxPain assetKey={row.asset_key} crypto />
     </div>
   );
 }
@@ -96,6 +103,122 @@ function Earnings({ row, who }) {
         <div className="facts">{past.map((p) => <span key={p.report_date}>{dayMonthYear(p.report_date)}</span>)}</div>
       </>)}
       <p className="sub" style={{ marginTop: 14 }}>{T("Prices often move sharply around an earnings report.")}</p>
+    </section>
+  );
+}
+
+function MaxPain({ assetKey, crypto }) {
+  const [pain, setPain] = useState(undefined);
+  useEffect(() => { let live = true; setPain(undefined); maxPain(assetKey).then((p) => live && setPain(p)); return () => { live = false; }; }, [assetKey]);
+  return (
+    <section className="card">
+      <h2>{T("Max pain")}</h2>
+      {pain === undefined ? <p className="sub">{T("Loading…")}</p> : pain ? (
+        <>
+          <p className="sub">{crypto ? T("The price at which the most options would expire worthless at the next expiry, from Deribit's open options.")
+            : T("The price at which the most options would expire worthless at the next monthly expiry, from the open options contracts.")}</p>
+          <div className="facts">
+            <span>{T("Max pain")} <b>{usd(pain.max_pain)}</b></span>
+            <span>{T("Expiry")} <b>{dayMonthYear(pain.expiry)}</b></span>
+            <span>{T("Price then")} <b>{usd(pain.spot)}</b> <span className="m">{stamp(pain.recorded_at)}</span></span>
+          </div>
+        </>
+      ) : <p className="sub">{crypto ? T("There is no options market MarketNavi records for this coin, so Max pain isn't available. It shows for Bitcoin and Ethereum.")
+        : T("No options figures are recorded for this stock yet, so Max pain isn't available.")}</p>}
+    </section>
+  );
+}
+
+const OPT_ERRORS = () => ({
+  "The options chain could not be loaded.": T("The options figures couldn't be loaded just now. Try again in a minute or two."),
+  "No options expiries in the next two months.": T("This stock has no options expiring in the next two months."),
+  "Not enough options data to show positioning yet.": T("Not enough options data to show positioning yet."),
+});
+
+// 🧲 Where options traders are placed (options_levels.py via the data service): put/call ratios, the call and put
+// walls, net gamma, and gamma by strike with the flip level.
+function Options({ opt, price }) {
+  const head = (
+    <>
+      <h2>{T("Options positioning")}</h2>
+    </>
+  );
+  if (opt === undefined) return <section className="card">{head}<p className="sub">{T("Loading…")}</p></section>;
+  const s = opt.summary;
+  if (!s) {
+    const known = OPT_ERRORS()[opt.error];
+    return <section className="card">{head}<p className="sub">{known || T("Yahoo isn't showing open options contracts for this stock right now. It does this from time to time, often outside US trading hours; the figures come back once it refreshes.")}</p></section>;
+  }
+  const spot = s.spot || price;
+  const gap = (lv) => (lv && spot ? pct((lv / spot - 1) * 100, 1) + " " + T("from here") : "");
+  const money = (v) => (v < 0 ? "−" : "+") + compact(Math.abs(v));
+  const pcrWord = (r, today) => (r == null ? "" : r > 1.1 ? (today ? T("leans bearish today") : T("leans bearish or hedged")) : r < 0.9 ? (today ? T("leans bullish today") : T("leans bullish")) : T("about even"));
+  const strikes = s.strikes || [];
+  const most = Math.max(1, ...strikes.map((x) => Math.abs(x.gex)));
+  const lo = strikes.length ? strikes[0].strike : 0, hi = strikes.length ? strikes[strikes.length - 1].strike : 1;
+  const at = (v) => `${Math.max(0, Math.min(100, ((v - lo) / (hi - lo || 1)) * 100))}%`;
+  const exp = (opt.expiries || []).map((e) => dayMonthYear(e)).join(", ");
+  return (
+    <section className="card opts">
+      {head}
+      <p className="sub">{T("Where options traders are placed, from the {n} nearest expiries ({list}), {c} open contracts. Hover any figure for what it means.", { n: (opt.expiries || []).length, list: exp, c: num(Math.round(s.contracts || 0)) })}</p>
+      {opt.kept_from && <p className="sub">{T("Yahoo is showing no contracts just now, so these are the last figures it gave ({when}).", { when: stamp(opt.kept_from) })}</p>}
+      <div className="otiles">
+        <div className="otile" title={T("Open put contracts for each open call. Above 1 leans bearish or hedged, below 1 leans bullish.")}>
+          <span className="m">{T("Put/call, open contracts")}</span><b>{s.pcr_oi == null ? "—" : s.pcr_oi.toFixed(2)}</b><span className={s.pcr_oi == null ? "" : s.pcr_oi > 1.1 ? "bad" : s.pcr_oi < 0.9 ? "good" : "m"}>{pcrWord(s.pcr_oi, false)}</span></div>
+        <div className="otile" title={T("The same ratio for contracts traded today. It moves faster than open interest.")}>
+          <span className="m">{T("Put/call, today's trades")}</span><b>{s.pcr_volume == null ? "—" : s.pcr_volume.toFixed(2)}</b><span className={s.pcr_volume == null ? "" : s.pcr_volume > 1.1 ? "bad" : s.pcr_volume < 0.9 ? "good" : "m"}>{pcrWord(s.pcr_volume, true)}</span></div>
+        <div className="otile" title={T("The strike with the most open call contracts near the price. Rallies often stall near it.")}>
+          <span className="m">{T("Call wall")}</span><b>{s.call_wall ? usd(s.call_wall) : "—"}</b><span className="m">{gap(s.call_wall)}</span></div>
+        <div className="otile" title={T("The strike with the most open put contracts near the price. Falls often slow near it.")}>
+          <span className="m">{T("Put wall")}</span><b>{s.put_wall ? usd(s.put_wall) : "—"}</b><span className="m">{gap(s.put_wall)}</span></div>
+        <div className="otile" title={T("How much stock the market makers would trade to hedge a 1% move. Positive: they trade against the move, which tends to calm prices. Negative: with it, which tends to amplify.")}>
+          <span className="m">{T("Net gamma")}</span><b>{money(s.net_gex)}</b><span className={s.net_gex >= 0 ? "good" : "bad"}>{s.net_gex >= 0 ? T("per 1% · tends to calm") : T("per 1% · tends to amplify")}</span></div>
+      </div>
+      {strikes.length > 1 && (
+        <div className="gex">
+          <h3>{T("Gamma by strike")}</h3>
+          <div className="gexplot">
+            <span className="gexmid" />
+            {strikes.map((x) => (
+              <span key={x.strike} className="gexcol" title={T("Strike {k}: gamma {g} per 1% · calls {c} · puts {p}", { k: usd(x.strike), g: money(x.gex), c: num(Math.round(x.call_oi)), p: num(Math.round(x.put_oi)) })}>
+                <span className={x.gex >= 0 ? "up" : "down"} style={{ height: `${(Math.abs(x.gex) / most) * 50}%` }} />
+              </span>
+            ))}
+            {spot >= lo && spot <= hi && <span className="gexnow" style={{ left: at(spot) }} />}
+            {s.flip && s.flip >= lo && s.flip <= hi && <span className="gexflip" style={{ left: at(s.flip) }} />}
+          </div>
+          <div className="gexaxis m"><span>{usd(lo)}</span><span>{usd(strikes[Math.floor(strikes.length / 2)].strike)}</span><span>{usd(hi)}</span></div>
+          <div className="gexkey m">
+            <span><i className="now" />{T("Price now {p}", { p: usd(spot) })}</span>
+            {s.flip ? <span><i className="flip" />{T("Gamma flip near {p}: above it moves tend to be damped, below it they tend to run", { p: usd(s.flip) })}</span> : null}
+            <span><i className="up" />{T("calms moves")}</span>
+            <span><i className="down" />{T("amplifies moves")}</span>
+          </div>
+        </div>
+      )}
+      <p className="sub">{T("Gamma is worked out from each contract's implied volatility, assuming market makers are long calls and short puts (the usual convention). Open interest updates once a day. Not part of any reading. Data: Yahoo Finance.")}</p>
+    </section>
+  );
+}
+
+// 🩳 Short interest: shares borrowed and sold, betting on a fall (Yahoo, published twice a month).
+function ShortInterest({ opt }) {
+  const si = opt && opt.short;
+  return (
+    <section className="card">
+      <h2>{T("Short interest")}</h2>
+      {opt === undefined ? <p className="sub">{T("Loading…")}</p> : !si ? <p className="sub">{T("No short interest figures are published for this stock.")}</p> : (
+        <>
+          <p className="sub">{T("Shares borrowed and sold, betting on a fall. A high share or many days to cover means more fuel for a squeeze if the price rises. Published twice a month.")}{si.as_of ? " " + T("As of {d}.", { d: dayMonthYear(si.as_of) }) : ""}</p>
+          <div className="otiles four">
+            <div className="otile"><span className="m">{T("Of tradable shares")}</span><b>{si.pct_float ? (si.pct_float * 100).toFixed(1) + "%" : "—"}</b><span className="m">{T("sold short")}</span></div>
+            <div className="otile"><span className="m">{T("Shares sold short")}</span><b>{compact(si.shares).replace("$", "")}</b><span className="m" /></div>
+            <div className="otile" title={T("How many days of normal trading it would take to buy back every short share.")}><span className="m">{T("Days to cover")}</span><b>{si.days_to_cover ? si.days_to_cover.toFixed(1) : "—"}</b><span className="m">{T("at usual volume")}</span></div>
+            <div className="otile"><span className="m">{T("Change")}</span><b className={si.change == null ? "" : si.change > 0 ? "bad" : "good"}>{si.change == null ? "—" : (si.change > 0 ? "▲ " : "▼ ") + Math.abs(Math.round(si.change * 100)) + "%"}</b><span className="m">{T("vs the month before")}</span></div>
+          </div>
+        </>
+      )}
     </section>
   );
 }

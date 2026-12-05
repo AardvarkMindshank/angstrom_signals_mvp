@@ -79,3 +79,5 @@ export async function askStream(question, history, language, onScreen, onEvent) 
   try { window.__mnNavSteps = { setup: done.setup_s, steps: done.steps }; } catch (e) { /* only for checking speed */ }
   return done;
 }
+export const assetMatrix = (key) => call(`/asset/matrix?key=${encodeURIComponent(key)}`, { timeout: 90000 });
+export const assetOptions = (key, price) => call(`/asset/options?key=${encodeURIComponent(key)}&price=${encodeURIComponent(price)}`, { timeout: 60000 });

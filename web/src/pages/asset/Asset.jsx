@@ -64,7 +64,7 @@ export default function Asset({ assetKey, tab, account }) {
   const rep = row.sentiment_report || {};
   const wind = sea ? sea[crypto ? "wind_crypto" : "wind_equity"] : null;
   const tabs = [["chart", T("Chart")], ["readings", T("Readings")], ["sets", T("Sets & funnels")], ["news", T("News")],
-    [crypto ? "derivatives" : "earnings", crypto ? T("Derivatives") : T("Earnings")], ["conditions", T("Conditions")],
+    [crypto ? "derivatives" : "earnings", crypto ? T("Derivatives") : T("Earnings & options")], ["conditions", T("Conditions")],
     ["activity", T("Your activity")], ["community", T("Community")]];
   const on = tabs.some((x) => x[0] === tab) ? tab : "chart";
   const shownTab = tabs.some((x) => x[0] === askedTab) ? askedTab : on, tabPending = tabWaiting && shownTab !== on;
@@ -124,9 +124,9 @@ export default function Asset({ assetKey, tab, account }) {
       </nav>
       <div className={tabPending ? "switching" : ""}>
         {on === "chart" && <Chart row={row} meta={meta} crypto={crypto} who={who} assetKey={assetKey} account={account} title={crypto ? name : `${name} (${symbol})`} />}
-        {on === "readings" && <Readings f={f} hist={hist} />}
+        {on === "readings" && <Readings f={f} hist={hist} assetKey={assetKey} name={name} />}
         {on === "news" && <News rep={rep} score={m} at={row.sentiment_updated_at} subject={assetKey} bars={row.prices} ripplesQ={symbol} />}
-        {(on === "derivatives" || on === "earnings") && <Derivatives row={row} crypto={crypto} who={who} />}
+        {(on === "derivatives" || on === "earnings") && <Derivatives row={row} crypto={crypto} who={who} price={f.latest_price ?? last.c} symbol={symbol} />}
         {on === "conditions" && <Conditions sea={sea} crypto={crypto} />}
         {on === "activity" && <Activity assetKey={assetKey} who={who} account={account} />}
         {on === "sets" && <Sets who={who} assetKey={assetKey} />}

@@ -1,8 +1,10 @@
-import React from "react";
+import React, { useState } from "react";
 import { T } from "../../lib/i18n.js";
 import { signed, tone, dayMonth } from "../../lib/format.js";
 import { label, REGIME, HORIZON } from "./words.js";
 import Pill from "../../components/Pill.jsx";
+import Matrix from "./Matrix.jsx";
+import Evidence from "./Evidence.jsx";
 
 // Each reading's parts (signals_v2.CLUSTERS): name and a one-line hover note. Each reading is the plain average of
 // the parts that have data.
@@ -25,12 +27,25 @@ const BEHIND = () => ({
 });
 
 // Trend, Stretch and Flow: where each stands, how it got there over the last months, and what is behind it.
-export default function Readings({ f, hist }) {
+// Now (where they stand), Last 30 days (the readings day by day beside the price) and Evidence (the long-run test).
+export default function Readings({ f, hist, assetKey, name }) {
+  const [view, setView] = useState("now");
+  const VIEWS = [["now", T("Now")], ["days", T("Last 30 days")], ["evidence", T("Evidence")]];
+  const pick = (
+    <div className="seg rview" role="radiogroup" aria-label={T("Readings view")}>
+      {VIEWS.map(([k, l]) => <button key={k} type="button" role="radio" aria-checked={view === k} className={view === k ? "on" : ""} onClick={() => setView(k)}>{l}</button>)}
+    </div>
+  );
+  if (view !== "now") return <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>{pick}{view === "days" ? <Matrix assetKey={assetKey} /> : <Evidence assetKey={assetKey} name={name} />}</div>;
+  return <ReadingsNow f={f} hist={hist} pick={pick} />;
+}
+
+function ReadingsNow({ f, hist, pick }) {
   const sig = f.signals || {};
   const cl = sig.clusters || {};
   const r = sig.readings || {};
   const ctx = sig.context || {};
-  if (sig.status !== "ok") return <div className="empty">{T("The readings for this asset are being worked out.")}</div>;
+  if (sig.status !== "ok") return <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>{pick}<div className="empty">{T("The readings for this asset are being worked out.")}</div></div>;
   const rows = [["trend", T("Trend")], ["stretch", T("Stretch")], ["flow", T("Flow")]];
   const reg = (ctx.regime || {}).label;
   const n = (v, d = 0) => (v == null ? "—" : Number(v).toFixed(d));
@@ -83,6 +98,7 @@ export default function Readings({ f, hist }) {
   ];
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 30 }}>
+      {pick}
       <section className="card">
         <h2>{T("Where the readings stand")}</h2>
         <p className="sub">{T("From the last finished daily candle ({day}). Each runs from −100 to +100; the line shows the last four months.", { day: dayMonth(sig.as_of) })}</p>

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { ConfirmButton } from "../../components/Confirm.jsx";
 import Score from "../../components/Score.jsx";
+import Pill from "../../components/Pill.jsx";
 import { ReportButton, ReportBox } from "../../components/Report.jsx";
 import Icon from "../../components/Icon.jsx";
 import Mic from "../../components/Mic.jsx";
@@ -48,6 +49,20 @@ export default function Community({ row, score, votes, about }) {
             <button type="button" className={"ghost" + (c.mine === -1 ? " on" : "")} aria-pressed={c.mine === -1} onClick={() => act(() => (votes ? votes.vote(c.mine === -1 ? 0 : -1) : vote(key, at, c.mine === -1 ? 0 : -1)))}><Icon n="thumbs-down" size={16} /> {T("Disagree")} · {c.down}</button>
           </div>
         )}
+        {score != null && c && c.mine === -1 && (
+          <OwnScore key={c.my_alt ?? "none"} mine={c.my_alt} score={score}
+            onSave={(alt) => act(() => (votes ? votes.vote(-1, alt) : vote(key, at, -1, alt)))} />
+        )}
+        {score != null && c && (
+          <div className="ownsum">
+            <div><span className="m">MarketNavi</span><Pill v={score} kind="sent" /></div>
+            <span className="ownsep" aria-hidden="true" />
+            <div><span className="m">{T("Members' own scores")}</span>
+              {c.alt_count ? <span className="ownavg"><Pill v={c.alt_avg} kind="sent" /> <span className="m">{c.alt_count === 1 ? T("from 1 member") : T("from {n} members", { n: c.alt_count })}{c.alt_spread != null && c.alt_count > 1 ? " · " + T("spread ±{s}", { s: c.alt_spread }) : ""}</span></span>
+                : <span className="m">{T("None yet: members who disagree can give their own.")}</span>}
+            </div>
+          </div>
+        )}
       </section>
 
       <section className="card">
@@ -73,6 +88,26 @@ export default function Community({ row, score, votes, about }) {
           </ol>
         )}
       </section>
+    </div>
+  );
+}
+
+// Your own score, shown once you disagree: what you would have scored the news. Kept with this reading and cleared
+// with it, like the thumbs. Save stays greyed until the slider moves.
+function OwnScore({ mine, score, onSave }) {
+  const [v, setV] = useState(mine ?? score);
+  const changed = mine == null || v !== mine;
+  return (
+    <div className="ownbox">
+      <label htmlFor="ownscore"><b>{T("What would you score it?")}</b> <span className="m">{T("Optional")}</span></label>
+      <div className="ownrow">
+        <span className="m bad">−100</span>
+        <input id="ownscore" type="range" min="-100" max="100" step="5" value={v} onChange={(e) => setV(+e.target.value)} />
+        <span className="m good">+100</span>
+        <Pill v={v} kind="sent" className="ownval" />
+        <button type="button" className="primary" disabled={!changed} onClick={() => onSave(v)}>{T("Save")}</button>
+      </div>
+      <p className="m">{mine == null ? T("Shown only when you disagree. It's kept with this reading and clears with it, like the thumbs.") : T("Saved. It's kept with this reading and clears with it, like the thumbs.")}</p>
     </div>
   );
 }

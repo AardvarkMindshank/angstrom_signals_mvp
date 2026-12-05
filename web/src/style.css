@@ -2424,3 +2424,98 @@ html:not(.night) .rpscrollwrap { border-color: #d5dde8; background: rgba(20,40,8
 /* the browser's scroll anchoring nudged the page when a dot was picked (the pond redraws under the finger); off here,
    so picking never moves the page (Angus, 5 Dec 2026) */
 .rpdesk, .rpdesk * { overflow-anchor: none; }
+
+/* ▦ Readings › Last 30 days (pages/asset/Matrix.jsx) and Evidence (Evidence.jsx), 5 Dec 2026 */
+.seg.rview { width: fit-content; max-width: 100%; }
+.mx { display: flex; flex-direction: column; gap: 16px; }
+.mxtop { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; }
+.mxtop h2 { margin: 0 0 4px; }
+.mxlead { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; }
+.mxgrid { display: grid; grid-template-columns: 150px minmax(0, 1fr) 128px; gap: 8px 14px; align-items: center; }
+.mxname { display: flex; flex-direction: column; gap: 2px; font-size: 14px; font-weight: 600; min-width: 0; }
+.mxname .m { font-size: 12px; font-weight: 500; }
+.mxprice { width: 100%; height: 60px; display: block; }
+.mxcells { display: grid; gap: 3px; }
+.mxc { height: 30px; border-radius: 4px; display: flex; align-items: center; justify-content: center; overflow: hidden;
+  font-size: 9px; font-weight: 600; background: var(--ang-track); color: var(--ang-muted); }
+.mxc.cont { color: var(--pfg); background: var(--pbg); }
+.night .mxc.cont, :root.night .mxc.cont { color: var(--pfgn); background: var(--pbgn); }
+.mxc.yes { background: var(--good-bg, rgba(0,127,115,.18)); color: var(--good); }
+.mxc.no { background: rgba(194,51,63,.16); color: var(--bad); }
+.mxend { font-size: 13px; font-weight: 600; color: var(--ang-muted); }
+.mxend.clear { color: var(--good); font-weight: 700; }
+.mxaxis { display: flex; justify-content: space-between; font-size: 12px; }
+.mxkey { display: flex; align-items: center; gap: 10px; font-size: 12px; flex-wrap: wrap; }
+.mxbar { width: 120px; height: 10px; border-radius: 99px; background: linear-gradient(90deg, #b3263a, #d98a2b, #8a94a3, #3c9f6a, #0b7a4f); }
+@media (max-width: 1100px) { .mxc span { display: none; } .mxc { height: 26px; } }
+@media (max-width: 760px) {
+  .mxgrid { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; grid-auto-flow: row dense; }
+  .mxgrid > .mxname { grid-column: 1; }
+  .mxgrid > .mxend { grid-column: 2; text-align: right; }
+  .mxgrid > .mxprice, .mxgrid > .mxcells, .mxgrid > .mxaxis { grid-column: 1 / -1; margin-bottom: 8px; }
+  .mxcells { gap: 2px; }
+  .mxc { height: 22px; border-radius: 3px; }
+}
+.ev { display: flex; flex-direction: column; gap: 18px; }
+.ev h2 { margin: 0 0 4px; }
+.ev h3 { margin: 0; font-size: 14px; }
+.evbanner { display: flex; gap: 14px; align-items: flex-start; border-radius: 12px; padding: 14px 16px; border: 1px solid var(--ang-border); background: var(--ang-track); }
+.evbanner > div { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.evbanner b { font-size: 16px; }
+.evbanner.good { border-color: var(--good); background: var(--good-bg, rgba(0,127,115,.10)); }
+.evbanner.good .ic { color: var(--good); }
+.evbanner.warn { border-color: var(--warn); background: rgba(194,98,10,.10); }
+.evbanner.warn .ic { color: var(--warn); }
+.evbanner .ic { flex: none; margin-top: 2px; }
+.evcols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+.evcols > div { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.evrow { display: grid; grid-template-columns: 74px minmax(0, 1fr) 56px; gap: 12px; align-items: center; font-size: 13px; }
+.evrow b { text-align: right; }
+.evtrack { position: relative; height: 14px; background: var(--ang-track); border-radius: 99px; }
+.evband { position: absolute; top: 0; bottom: 0; background: var(--ang-border); border-radius: 99px; opacity: .9; }
+.night .evband, :root.night .evband { background: rgba(255,255,255,.12); }
+.evzero { position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--ang-muted); }
+.evfill { position: absolute; top: 3px; bottom: 3px; border-radius: 99px; background: var(--grey); }
+.evfill.clear { background: var(--good); }
+.evfacts { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 16px; font-size: 14px; align-items: baseline; }
+.evnote { background: var(--ang-track); border-radius: 10px; padding: 12px 14px; font-size: 13px; line-height: 1.55; }
+.evfoot { display: flex; flex-direction: column; gap: 6px; padding-top: 14px; border-top: 1px solid var(--ang-border); font-size: 13px; line-height: 1.6; }
+@media (max-width: 760px) { .evcols { grid-template-columns: minmax(0, 1fr); } }
+
+/* 🧲 Earnings & options: options positioning and short interest (pages/asset/Derivatives.jsx), 5 Dec 2026 */
+.opts { display: flex; flex-direction: column; gap: 16px; }
+.opts h2 { margin: 0; }
+.otiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.otiles.four { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 12px; }
+.otile { background: var(--ang-track); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.otile .m, .otile > span { font-size: 12px; }
+.otile b { font-size: 20px; }
+.gex { display: flex; flex-direction: column; gap: 8px; }
+.gex h3 { margin: 0; font-size: 14px; }
+.gexplot { position: relative; height: 180px; display: flex; gap: 3px; border-top: 1px solid var(--ang-border); border-bottom: 1px solid var(--ang-border); }
+.gexmid { position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--ang-border); }
+.gexcol { flex: 1; position: relative; min-width: 0; }
+.gexcol > span { position: absolute; left: 12%; right: 12%; border-radius: 2px; }
+.gexcol > .up { bottom: 50%; background: var(--good); }
+.gexcol > .down { top: 50%; background: var(--bad); }
+.gexnow { position: absolute; top: -6px; bottom: -6px; width: 2px; margin-left: -1px; background: var(--gold); }
+.gexflip { position: absolute; top: -6px; bottom: -6px; width: 0; border-left: 2px dashed var(--grey); }
+.gexaxis { display: flex; justify-content: space-between; font-size: 11px; }
+.gexkey { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12px; }
+.gexkey i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.gexkey i.now { width: 3px; background: var(--gold); } .gexkey i.flip { width: 0; border-left: 2px dashed var(--grey); border-radius: 0; }
+.gexkey i.up { background: var(--good); } .gexkey i.down { background: var(--bad); }
+@media (max-width: 1000px) { .otiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .otiles, .otiles.four { grid-template-columns: repeat(2, minmax(0, 1fr)); } .gexplot { height: 140px; } }
+
+/* Your own score on a sentiment reading (pages/asset/Community.jsx), 5 Dec 2026 */
+.ownbox { margin-top: 14px; background: var(--ang-track); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.ownbox p { margin: 0; font-size: 13px; }
+.ownrow { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.ownrow input[type=range] { flex: 1; min-width: 140px; accent-color: var(--gold); }
+.ownrow .ownval { min-width: 52px; text-align: center; }
+.ownsum { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; margin-top: 16px; }
+.ownsum > div { display: flex; flex-direction: column; gap: 4px; }
+.ownsum .m { font-size: 12px; }
+.ownsep { width: 1px; align-self: stretch; background: var(--ang-border); }
+.ownavg { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
