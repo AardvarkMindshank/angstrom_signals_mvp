@@ -33,7 +33,8 @@ module.exports = function makeHelpers(page, scale) {
   };
   // Move the pointer along an eased path (slow start, slow finish), as a hand does.
   h.moveTo = async (x, y, ms = 650) => {
-    const steps = Math.max(8, Math.round(ms / 16)), from = { ...at };
+    // h.moveSteps caps the pointer's steps on heavy pages (Ripples), where each move takes a while to draw
+    const steps = Math.min(h.moveSteps || 1e9, Math.max(8, Math.round(ms / 16))), from = { ...at };
     for (let i = 1; i <= steps; i++) {
       const k = i / steps, e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
       await page.mouse.move(from.x + (x - from.x) * e, from.y + (y - from.y) * e);

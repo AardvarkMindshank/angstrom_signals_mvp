@@ -50,6 +50,7 @@ async function poolInView(h, ms = 1600) {
   if (top != null) await h.scroll(Math.max(0, top - 70), ms);
 }
 const ripplesSetup = async (h) => {
+  h.moveSteps = 14;
   await warm(h, ["ripples"]);
   await h.page.waitForSelector("main .rpnode", { timeout: 60000 }).catch(() => {});
   await h.settle(2500);
@@ -843,12 +844,7 @@ module.exports = {
       const scrub = h.page.locator("main .rpscrub").first();
       if (await scrub.count()) {
         const b = await h.box(scrub);
-        if (b) {
-          await h.moveTo(b.x + b.width * 0.3, b.y + b.height / 2, 600);
-          await h.page.mouse.down();
-          await h.moveTo(b.x + b.width * 0.6, b.y + b.height / 2, 1600);
-          await h.page.mouse.up();
-        }
+        if (b) { await h.moveTo(b.x + b.width * 0.6, b.y + b.height / 2, 600); await h.page.mouse.down(); await h.page.mouse.up(); }
       }
       await poolInView(h, 1600);
       await h.wait(1500);
@@ -966,44 +962,49 @@ module.exports = {
       const w = h.page.locator("main").getByText("This week's trading days", { exact: false }).first();
       if (await w.count()) { await h.spot(w.locator("xpath=.."), 8); await h.glide(w, 400); await h.wait(2600); await h.unspot(); }
     },
-    checkin: async (h) => {
-      const c = h.page.locator("main h2").filter({ hasText: /^Check in on/ }).first();
-      if (await c.count()) { await h.scrollTo(c, 1800); await h.glide(c, 400); }
-      await h.part(1);
-      const tr = h.page.locator("main .jtrades, main .jtraded").first();
-      if (await tr.count()) await h.glide(tr, 500);
-      await h.part(2);
-      // a mood and two words, picked for the film (nothing is saved: Save is never pressed)
-      for (const w of ["Good"]) { const b = h.page.locator("main button").filter({ hasText: new RegExp("^" + w + "$") }).first(); if (await b.count()) { await h.press(b, false); await h.wait(500); } }
-      await h.part(3);
-      for (const w of ["Patient", "With the signals"]) { const b = h.page.locator("main button").filter({ hasText: new RegExp("^" + w + "$") }).first(); if (await b.count()) { await h.press(b, false); await h.wait(500); } }
-      await h.part(4);
-      const note = h.page.locator("main textarea").first();
-      if (await note.count()) await h.glide(note, 500);
-    },
     course: async (h) => {
-      const c = h.page.locator("main h2").filter({ hasText: /Pre-Trading Check-in/ }).first();
       const m = h.page.locator("main").getByText("Morning Outlook and Passage Plan", { exact: false }).first();
-      if (await m.count()) { await h.scrollTo(m, 2000); await h.glide(m, 400); }
+      if (await m.count()) { await h.scrollTo(m, 1800); await h.glide(m, 400); }
       await h.part(1);
-      await h.wait(800);
+      await h.wait(600);
       await h.part(2);
-      if (await c.count()) { await h.scrollTo(c, 2000); await h.glide(c, 400); }
-      const y0 = await h.page.evaluate(() => window.scrollY);
-      await h.scroll(y0 + 240, 1800);
+      const c = h.page.locator("main h2").filter({ hasText: /Pre-Trading Check-in/ }).first();
+      if (await c.count()) { await h.scrollTo(c, 1800); await h.glide(c, 400); }
+      const box = h.page.locator("main textarea").first();
+      if (await box.count()) await h.glide(box, 600);
+    },
+    trades: async (h) => {
+      const t = h.page.locator("main h2").filter({ hasText: /Your trades this day/ }).first();
+      if (await t.count()) { await h.scrollTo(t, 1800); await h.glide(t, 400); }
+      await h.moveTo(500, 420, 1000);
     },
     positions: async (h) => {
       const o = h.page.locator("main h2").filter({ hasText: /Open positions/ }).first();
-      if (await o.count()) { await h.scrollTo(o, 2200); await h.glide(o, 400); }
+      if (await o.count()) { await h.scrollTo(o, 2000); await h.glide(o, 400); }
       await h.part(1);
       const w = h.page.locator("main h2").filter({ hasText: /^Your watchlist$/ }).first();
-      if (await w.count()) { await h.scrollTo(w, 2200); await h.glide(w, 400); }
+      if (await w.count()) { await h.scrollTo(w, 2000); await h.glide(w, 400); }
     },
     after: async (h) => {
       const a = h.page.locator("main h2").filter({ hasText: /Post-Trading Check-in/ }).first();
-      if (await a.count()) { await h.scrollTo(a, 2400); await h.glide(a, 400); }
+      if (await a.count()) { await h.scrollTo(a, 2200); await h.glide(a, 400); }
+      const sec = a.locator("xpath=ancestor::section[1]");
+      const pick = async (w) => { const b = h.page.locator("main button").filter({ hasText: new RegExp("^" + w + "$") }).last(); if (await b.count()) { await h.press(b, false); await h.wait(450); } };
       await h.part(1);
-      await h.moveTo(600, 460, 1200);
+      await h.moveTo(640, 420, 800);
+      await h.part(2);
+      await pick("Good");                                   // picked for the film; Save is never pressed
+      await pick("Patient");
+      await h.part(3);
+      const note = h.page.locator("main textarea").last();
+      if (await note.count()) await h.glide(note, 500);
+    },
+    missed: async (h) => {
+      await h.scroll(0, 1800);
+      const days = h.page.locator("main .jweek button, main .jtoprow button");
+      if (await days.count() > 4) await h.glide(days.nth(4), 500);
+      await h.part(1);
+      await h.wait(800);
     },
     recap: async (h) => {
       await h.card({ kicker: "Journal", title: "Your Daily log",

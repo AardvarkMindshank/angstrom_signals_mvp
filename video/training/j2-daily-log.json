@@ -16,17 +16,17 @@
   {
    "id": "week",
    "title": "This week",
-   "say": "Above it, this week's trading days: | how many you checked in on, and whether you kept your course."
-  },
-  {
-   "id": "checkin",
-   "title": "Check in",
-   "say": "First, a quick check-in on your last trading day. | It shows the trades you made, | then asks how it went: | a mood, and a few words that fit, such as patient, rushed or tired. | Add anything else in your own words, typed or spoken."
+   "say": "Beside it, this week's trading days: | how many you checked in on, and whether you kept your course."
   },
   {
    "id": "course",
    "title": "Chart today's course",
-   "say": "Then today. | The Morning Outlook and your Passage Plan are here to watch, listen or read. | Chart today's course: the points from your plan you mean to act on, and the limits you'll keep."
+   "say": "The day starts with the plan. | The Morning Outlook and your Passage Plan are here to watch, listen or read. | Then chart today's course: the points from your plan you mean to act on, and the limits you'll keep."
+  },
+  {
+   "id": "trades",
+   "title": "Your trades this day",
+   "say": "Your trades that day appear by themselves, from your linked platform."
   },
   {
    "id": "positions",
@@ -36,7 +36,12 @@
   {
    "id": "after",
    "title": "At the end of the day",
-   "say": "And at the end of the day, the post-trading check-in: | did you keep your course, and how did it feel?"
+   "say": "At the end of the day, the post-trading check-in. | Did you keep your course? | Pick a mood, and a few words that fit, such as patient, rushed or tired. | Add anything else in your own words, typed or spoken."
+  },
+  {
+   "id": "missed",
+   "title": "Missed a day?",
+   "say": "Missed one? | Next time, it asks you to check in on your last trading day first."
   },
   {
    "id": "recap",
