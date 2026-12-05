@@ -1,0 +1,110 @@
+{
+ "steps": [
+  {
+   "id": "hello",
+   "start": 0,
+   "say": "Market Navi reads current conditions for the crypto and equities you follow. | It describes the markets as they are now. It doesn't tell you what to buy or sell."
+  },
+  {
+   "id": "snapshot",
+   "start": 10.278,
+   "say": "Snapshot is where the day starts. | The daily video, the Morning Outlook, and your own Passage Plan."
+  },
+  {
+   "id": "tidescard",
+   "start": 17.486,
+   "say": "Beside them, the Tide: the big picture, and whether it's helping or hindering crypto and equities."
+  },
+  {
+   "id": "changed",
+   "start": 23.955,
+   "say": "Scroll down for what changed since your last visit, | and how the news reads for each market today."
+  },
+  {
+   "id": "watchlists",
+   "start": 31.281,
+   "say": "Watchlists shows your assets with three readings: Trend, Stretch and Flow. | Each runs from minus one hundred to plus one hundred, and zero is neutral."
+  },
+  {
+   "id": "asset",
+   "start": 41.811,
+   "say": "Click a name to open its page. | Everything about that asset is here: the chart, its readings, the news, and what other members think."
+  },
+  {
+   "id": "tides",
+   "start": 50.913,
+   "say": "Tides is the macro picture: where money is flowing, and the events ahead."
+  },
+  {
+   "id": "ripples",
+   "start": 56.225,
+   "say": "Ripples shows every news story as it lands, and which assets it touches."
+  },
+  {
+   "id": "canvas",
+   "start": 64.155,
+   "say": "Canvas is your research workspace. | Build signal groups and sets, scan the market with Radar, and set up funnels that narrow it to a short list."
+  },
+  {
+   "id": "journal",
+   "start": 73.91,
+   "say": "The Journal holds your trading day: the daily log, your trades, and a review."
+  },
+  {
+   "id": "search",
+   "start": 79.267,
+   "say": "Search finds any asset, page or topic. | Press Control K from anywhere."
+  },
+  {
+   "id": "right",
+   "start": 86.38,
+   "say": "On the right: Social, to talk with other members, | the AI Navigator, to ask about anything you see, | your alerts, | and Help, with the guides and every one of these videos."
+  }
+ ],
+ "zooms": [
+  {
+   "t": 11.601,
+   "box": [
+    12,
+    13.5,
+    1896,
+    1066.5
+   ]
+  },
+  {
+   "t": 17.486,
+   "box": null
+  },
+  {
+   "t": 39.55,
+   "box": [
+    0,
+    0,
+    1920,
+    1080
+   ]
+  },
+  {
+   "t": 41.353,
+   "box": null
+  },
+  {
+   "t": 86.435,
+   "box": [
+    1047.2727272727275,
+    0,
+    872.7272727272726,
+    490.9090909090909
+   ]
+  },
+  {
+   "t": 99.062,
+   "box": null
+  }
+ ],
+ "end": 100.732,
+ "size": [
+  1920,
+  1080
+ ]
+}
