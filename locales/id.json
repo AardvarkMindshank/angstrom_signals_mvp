@@ -4176,5 +4176,11 @@
   "Holding from {when}": "Terpenuhi mulai {when}",
   "until {when}": "sampai {when}",
   "still holding": "masih terpenuhi",
-  "Not holding in this period": "Tidak terpenuhi pada periode ini"
+  "Not holding in this period": "Tidak terpenuhi pada periode ini",
+  "Scroll to zoom, drag to move along.": "Gulir untuk zoom, seret untuk bergeser.",
+  "Zoom": "Zoom",
+  "Zoom in": "Perbesar",
+  "Zoom out": "Perkecil",
+  "Zoom to where the stages qualified": "Perbesar ke saat tahap-tahap terpenuhi",
+  "Show the whole chart": "Tampilkan seluruh grafik"
 }

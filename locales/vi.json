@@ -4176,5 +4176,11 @@
   "Holding from {when}": "Duy trì từ {when}",
   "until {when}": "đến {when}",
   "still holding": "vẫn duy trì",
-  "Not holding in this period": "Không duy trì trong giai đoạn này"
+  "Not holding in this period": "Không duy trì trong giai đoạn này",
+  "Scroll to zoom, drag to move along.": "Cuộn để thu phóng, kéo để di chuyển.",
+  "Zoom": "Thu phóng",
+  "Zoom in": "Phóng to",
+  "Zoom out": "Thu nhỏ",
+  "Zoom to where the stages qualified": "Phóng tới nơi các bước đạt",
+  "Show the whole chart": "Hiện toàn bộ biểu đồ"
 }

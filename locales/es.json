@@ -4176,5 +4176,11 @@
   "Holding from {when}": "Se cumple desde {when}",
   "until {when}": "hasta {when}",
   "still holding": "se sigue cumpliendo",
-  "Not holding in this period": "No se cumple en este periodo"
+  "Not holding in this period": "No se cumple en este periodo",
+  "Scroll to zoom, drag to move along.": "Desplaza para ampliar, arrastra para moverte.",
+  "Zoom": "Zoom",
+  "Zoom in": "Acercar",
+  "Zoom out": "Alejar",
+  "Zoom to where the stages qualified": "Acercar a donde se cumplieron las etapas",
+  "Show the whole chart": "Mostrar todo el gráfico"
 }

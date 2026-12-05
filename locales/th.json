@@ -4176,5 +4176,11 @@
   "Holding from {when}": "ผ่านตั้งแต่ {when}",
   "until {when}": "จนถึง {when}",
   "still holding": "ยังผ่านอยู่",
-  "Not holding in this period": "ไม่ผ่านในช่วงนี้"
+  "Not holding in this period": "ไม่ผ่านในช่วงนี้",
+  "Scroll to zoom, drag to move along.": "เลื่อนเพื่อซูม ลากเพื่อเลื่อนดู",
+  "Zoom": "ซูม",
+  "Zoom in": "ซูมเข้า",
+  "Zoom out": "ซูมออก",
+  "Zoom to where the stages qualified": "ซูมไปยังช่วงที่ขั้นต่าง ๆ ผ่าน",
+  "Show the whole chart": "แสดงกราฟทั้งหมด"
 }

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { T } from "../../lib/i18n.js";
 import { moment, ago, usd, pct, dayMonthOf } from "../../lib/format.js";
 import { call } from "../../lib/service.js";
@@ -79,48 +79,119 @@ function Funnel({ f, now }) {
   );
 }
 
-// The Simple chart on the funnel's last timeframe, with the moment it reached its place marked and the time since
-// shaded, and the price then against the price now.
+// The asset's Simple chart (the shaded line, as on its Chart tab) on the funnel's last timeframe, with the funnel
+// across it: a lane per stage under the price, shaded where it held, and a numbered line where each qualified. Zoom
+// with the mouse wheel (or the buttons, on a phone) and drag to move along; hover for a candle's time and price.
 function SinceChart({ c, since, floor, status, stages, tracked }) {
-  const k = c.candles;
-  if (!k || k.length < 2) return null;
-  const W = 900, H = 160, n = k.length;
-  const closes = k.map((x) => x[4]);
-  const lo = Math.min(...k.map((x) => x[3])), hi = Math.max(...k.map((x) => x[2])), span = hi - lo || 1;
-  const X = (i) => (i / (n - 1)) * W, Y = (v) => 6 + ((hi - v) / span) * (H - 12);
-  const pts = closes.map((v, i) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(" ");
+  const k = c.candles || [];
+  const n = k.length;
+  const [win, setWin] = useState([0, Math.max(1, n - 1)]);
+  const [hover, setHover] = useState(null);
+  const box = useRef(null), drag = useRef(null), winRef = useRef(win);
+  winRef.current = win;
+  const MIN = Math.min(12, n - 1);
+  const zoomAt = (frac, factor) => {
+    const [a, b] = winRef.current, m = b - a;
+    const len = Math.max(MIN, Math.min(n - 1, Math.round(m * factor)));
+    const centre = a + frac * m;
+    let na = Math.round(centre - frac * len);
+    na = Math.max(0, Math.min(n - 1 - len, na));
+    setWin([na, na + len]);
+  };
+  useEffect(() => {                               // the wheel zooms the chart, not the page
+    const el = box.current;
+    if (!el) return undefined;
+    const wheel = (e) => {
+      e.preventDefault();
+      const r = el.getBoundingClientRect();
+      zoomAt(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), e.deltaY < 0 ? 0.8 : 1.25);
+    };
+    el.addEventListener("wheel", wheel, { passive: false });
+    return () => el.removeEventListener("wheel", wheel);
+  }, [n]);
+  if (n < 2) return null;
+  const [a, b] = win, m = b - a;
+  const W = 1000, H = 220;
+  const X = (i) => ((i - a) / m) * W;
+  const vis = k.slice(a, b + 1).map((x) => x[4]);
+  const min = Math.min(...vis), max = Math.max(...vis), pad = (max - min) * 0.08 || max * 0.01 || 1;
+  const Y = (v) => H - ((v - (min - pad)) / (max - min + 2 * pad)) * H;
+  const first = vis[0], lastv = vis[vis.length - 1], up = lastv >= first;
+  const line = vis.map((v, j) => `${j ? "L" : "M"}${X(a + j).toFixed(1)} ${Y(v).toFixed(1)}`).join(" ");
+  const area = `${line} L${W} ${H} L0 ${H} Z`;
+  const tone = up ? "var(--good)" : "var(--bad)";
   const mi = c.mark ? k.findIndex((x) => x[0] === c.mark) : -1;
   // A moment on the chart: the candle that closed at it (the last one that started before it); before the chart: -1.
   const starts = k.map((x) => new Date(x[0]).getTime());
   const at = (iso) => { const v = new Date(iso).getTime(); let i = -1; for (let j = 0; j < n; j++) { if (starts[j] < v) i = j; else break; } return i; };
-  const lanes = tracked && stages ? stages.map((s, si) => ({ s, si, parts: (s.track || []).map(([a, b]) => {
-    const ia = at(a), ib = b ? at(b) : n - 1;
-    if (b && ib < 0) return null;                         // ended before this chart
-    return { x0: ia < 0 ? 0 : X(ia), x1: X(Math.max(ib, 0)), from: a, to: b, before: ia < 0 };
+  const inView = (x) => x >= 0 && x <= W;
+  const lanes = tracked && stages ? stages.map((s, si) => ({ s, si, parts: (s.track || []).map(([from, to]) => {
+    const ia = at(from), ib = to ? at(to) : n - 1;
+    if (to && ib < 0) return null;                          // ended before this chart
+    const x0 = Math.max(0, ia < 0 ? 0 : X(ia)), x1 = Math.min(W, X(Math.max(ib, 0)));
+    if (x1 < 0 || x0 > W) return null;                      // outside the part zoomed into
+    return { x0, x1, ia, from, to, before: ia < 0 };
   }).filter(Boolean) })) : [];
-  const lines = lanes.flatMap((l) => l.parts.filter((p) => !p.before).map((p) => ({ x: p.x0, si: l.si, from: p.from })));
-  const then = mi >= 0 ? closes[mi] : null, last = closes[n - 1];
+  const lines = lanes.flatMap((l) => l.parts.filter((p) => !p.before && inView(X(p.ia))).map((p) => ({ x: X(p.ia), si: l.si })));
+  const then = mi >= 0 ? k[mi][4] : null, last = k[n - 1][4];
   const change = then ? ((last - then) / then) * 100 : null;
   const days = k.map((x) => x[0]);
   const ticks = [];
-  days.forEach((d, i) => { if (i > 0 && new Date(d).toDateString() !== new Date(days[i - 1]).toDateString() && i / n > 0.04 && i / n < 0.96) ticks.push(i); });
+  for (let i = a + 1; i <= b; i++) if (new Date(days[i]).toDateString() !== new Date(days[i - 1]).toDateString() && (i - a) / m > 0.04 && (i - a) / m < 0.96) ticks.push(i);
   const most = typeof window !== "undefined" && window.innerWidth <= 640 ? 4 : 7;
   const every = Math.ceil(ticks.length / most) || 1;
-  const fmtDay = dayMonthOf;
+  const short = m < n * 0.25;                               // zoomed right in: the axis shows times too
+  const lineStarts = lanes.flatMap((l) => l.parts.filter((p) => !p.before).map((p) => p.ia));
+  const fit = () => {                                       // the stages' qualifying, with a little either side
+    if (!lineStarts.length) return;
+    const lo = Math.max(0, Math.min(...lineStarts) - 6);
+    setWin([Math.min(lo, n - 1 - MIN), n - 1]);
+  };
+  const frac = (e) => { const r = box.current.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); };
+  const down = (e) => { drag.current = { x: e.clientX, a, m, w: box.current.getBoundingClientRect().width }; box.current.setPointerCapture?.(e.pointerId); };
+  const move = (e) => {
+    if (drag.current) {
+      const d = drag.current, shift = Math.round(((d.x - e.clientX) / d.w) * d.m);
+      const na = Math.max(0, Math.min(n - 1 - d.m, d.a + shift));
+      if (na !== a) setWin([na, na + d.m]);
+      return;
+    }
+    setHover(Math.max(a, Math.min(b, Math.round(a + frac(e) * m))));
+  };
+  const up_ = () => { drag.current = null; };
+  const h = hover != null ? k[hover] : null;
+  const zoomed = a > 0 || b < n - 1;
   return (
     <div className="fsince">
-      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={T("Price on the funnel's last timeframe, with the moment it became {status} marked", { status })}>
-        {mi >= 0 && <rect x={X(mi)} y="0" width={W - X(mi)} height={H} className="fsshade" />}
-        <polyline points={pts} fill="none" className="fsprice" vectorEffect="non-scaling-stroke" />
-        {lines.map((l, i) => <line key={i} x1={l.x} x2={l.x} y1="0" y2={H} className={"fsstage s" + Math.min(l.si, 3)} vectorEffect="non-scaling-stroke" />)}
-        {mi >= 0 && <line x1={X(mi)} x2={X(mi)} y1="0" y2={H} className="fsmark" vectorEffect="non-scaling-stroke" />}
-        {mi >= 0 && <circle cx={X(mi)} cy={Y(then)} r="5" className="fsdot" />}
-      </svg>
-      {lines.length > 0 && (
-        <div className="fsbadges" aria-hidden="true">
-          {lines.map((l, i) => <span key={i} className={"fsbadge s" + Math.min(l.si, 3)} style={{ left: `${(l.x / W) * 100}%`, marginTop: l.si * 18 }}>{l.si + 1}</span>)}
+      <div className="fstools">
+        <span className="m fsread">{h ? <>{moment(h[0])} · <b>{usd(h[4])}</b></> : T("Scroll to zoom, drag to move along.")}</span>
+        <div className="chips" role="group" aria-label={T("Zoom")}>
+          <button type="button" onClick={() => zoomAt(1, 0.6)} title={T("Zoom in")} aria-label={T("Zoom in")}><Icon n="zoom-in" size={16} /></button>
+          <button type="button" onClick={() => zoomAt(1, 1.6)} disabled={!zoomed} title={T("Zoom out")} aria-label={T("Zoom out")}><Icon n="zoom-out" size={16} /></button>
+          {lineStarts.length > 0 && <button type="button" onClick={fit} title={T("Zoom to where the stages qualified")} aria-label={T("Zoom to where the stages qualified")}><Icon n="focus" size={16} /></button>}
+          <button type="button" onClick={() => setWin([0, n - 1])} disabled={!zoomed} title={T("Show the whole chart")} aria-label={T("Show the whole chart")}><Icon n="maximize-2" size={16} /></button>
         </div>
-      )}
+      </div>
+      <div className="chartbox fsbox" ref={box} onPointerDown={down} onPointerMove={move} onPointerUp={up_} onPointerCancel={up_} onPointerLeave={() => { up_(); setHover(null); }}>
+        <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={T("Price on the funnel's last timeframe, with the moment it became {status} marked", { status })}>
+          <defs><linearGradient id="fsfill" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0" stopColor={tone} stopOpacity="0.16" /><stop offset="1" stopColor={tone} stopOpacity="0" />
+          </linearGradient></defs>
+          {mi >= 0 && inView(X(mi)) && <rect x={X(mi)} y="0" width={W - X(mi)} height={H} className="fsshade" />}
+          <path d={area} fill="url(#fsfill)" />
+          <path d={line} fill="none" stroke={tone} strokeWidth="2.2" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
+          {lines.map((l, i) => <line key={i} x1={l.x} x2={l.x} y1="0" y2={H} className={"fsstage s" + Math.min(l.si, 3)} vectorEffect="non-scaling-stroke" />)}
+          {mi >= 0 && inView(X(mi)) && <line x1={X(mi)} x2={X(mi)} y1="0" y2={H} className="fsmark" vectorEffect="non-scaling-stroke" />}
+          {mi >= 0 && inView(X(mi)) && <circle cx={X(mi)} cy={Y(then)} r="5" className="fsdot" />}
+          {h && <line x1={X(hover)} x2={X(hover)} y1="0" y2={H} stroke="var(--grey)" strokeDasharray="3 4" vectorEffect="non-scaling-stroke" />}
+          {h && <circle cx={X(hover)} cy={Y(h[4])} r="4.5" fill={tone} />}
+        </svg>
+        {lines.length > 0 && (
+          <div className="fsbadges" aria-hidden="true">
+            {lines.map((l, i) => <span key={i} className={"fsbadge s" + Math.min(l.si, 3)} style={{ left: `${(l.x / W) * 100}%`, top: 6 + l.si * 18 }}>{l.si + 1}</span>)}
+          </div>
+        )}
+      </div>
       {lanes.length > 0 && (
         <div className="fslanes">
           {lanes.map(({ s, si, parts }) => (
@@ -128,7 +199,7 @@ function SinceChart({ c, since, floor, status, stages, tracked }) {
               <div className="fslname"><span className={"fsbadge static s" + Math.min(si, 3)}>{si + 1}</span><b>{s.label}</b>{s.set && s.set !== s.label ? <span className="m"> · {s.set}</span> : null}</div>
               <div className="fsltrack">
                 {parts.map((p, i) => (
-                  <span key={i} className={"fslpart s" + Math.min(si, 3) + (p.before ? " before" : "")}
+                  <span key={i} className={"fslpart s" + Math.min(si, 3) + (p.before || p.x0 <= 0 ? " before" : "")}
                     style={{ left: `${(p.x0 / W) * 100}%`, width: `${Math.max(0.6, ((p.x1 - p.x0) / W) * 100)}%` }}
                     title={(p.before ? T("Holding from before this chart, since {when}", { when: moment(p.from) }) : T("Holding from {when}", { when: moment(p.from) }))
                       + (p.to ? " · " + T("until {when}", { when: moment(p.to) }) : " · " + T("still holding"))} />
@@ -140,7 +211,7 @@ function SinceChart({ c, since, floor, status, stages, tracked }) {
         </div>
       )}
       <div className="fsaxis m" aria-hidden="true">
-        {ticks.filter((_, j) => j % every === 0).map((i) => <span key={days[i]} style={{ left: `${(i / (n - 1)) * 100}%` }}>{fmtDay(days[i])}</span>)}
+        {ticks.filter((_, j) => j % every === 0).map((i) => <span key={days[i]} style={{ left: `${((i - a) / m) * 100}%` }}>{short ? moment(days[i]) : dayMonthOf(days[i])}</span>)}
       </div>
       {mi >= 0 ? (
         <p className="fsincenote">

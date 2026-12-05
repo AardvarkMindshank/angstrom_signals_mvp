@@ -4176,5 +4176,11 @@
   "Holding from {when}": "{when}から維持",
   "until {when}": "{when}まで",
   "still holding": "維持中",
-  "Not holding in this period": "この期間は維持されていません"
+  "Not holding in this period": "この期間は維持されていません",
+  "Scroll to zoom, drag to move along.": "スクロールで拡大縮小、ドラッグで移動。",
+  "Zoom": "ズーム",
+  "Zoom in": "拡大",
+  "Zoom out": "縮小",
+  "Zoom to where the stages qualified": "段階を通過した箇所を拡大",
+  "Show the whole chart": "チャート全体を表示"
 }

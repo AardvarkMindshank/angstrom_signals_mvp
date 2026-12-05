@@ -4176,5 +4176,11 @@
   "Holding from {when}": "自 {when} 起成立",
   "until {when}": "直到 {when}",
   "still holding": "仍成立",
-  "Not holding in this period": "此期间未成立"
+  "Not holding in this period": "此期间未成立",
+  "Scroll to zoom, drag to move along.": "滚动以缩放，拖动以平移。",
+  "Zoom": "缩放",
+  "Zoom in": "放大",
+  "Zoom out": "缩小",
+  "Zoom to where the stages qualified": "放大到各阶段通过之处",
+  "Show the whole chart": "显示整张图表"
 }

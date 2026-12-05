@@ -4176,5 +4176,11 @@
   "Holding from {when}": "{when} tarihinden itibaren tutuyor",
   "until {when}": "{when} tarihine kadar",
   "still holding": "hâlâ tutuyor",
-  "Not holding in this period": "Bu dönemde tutmuyor"
+  "Not holding in this period": "Bu dönemde tutmuyor",
+  "Scroll to zoom, drag to move along.": "Yakınlaştırmak için kaydır, kaydırmak için sürükle.",
+  "Zoom": "Yakınlaştırma",
+  "Zoom in": "Yakınlaştır",
+  "Zoom out": "Uzaklaştır",
+  "Zoom to where the stages qualified": "Aşamaların geçtiği yere yakınlaştır",
+  "Show the whole chart": "Tüm grafiği göster"
 }

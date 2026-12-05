@@ -4176,5 +4176,11 @@
   "Holding from {when}": "{when}부터 유지",
   "until {when}": "{when}까지",
   "still holding": "유지 중",
-  "Not holding in this period": "이 기간에는 유지되지 않음"
+  "Not holding in this period": "이 기간에는 유지되지 않음",
+  "Scroll to zoom, drag to move along.": "스크롤로 확대/축소, 끌어서 이동.",
+  "Zoom": "확대/축소",
+  "Zoom in": "확대",
+  "Zoom out": "축소",
+  "Zoom to where the stages qualified": "단계가 통과된 구간으로 확대",
+  "Show the whole chart": "차트 전체 보기"
 }
