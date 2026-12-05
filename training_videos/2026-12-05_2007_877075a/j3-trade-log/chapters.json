@@ -1,0 +1,37 @@
+[
+ {
+  "id": "intro",
+  "title": "Your trades, automatically",
+  "start": 4.5
+ },
+ {
+  "id": "platforms",
+  "title": "Linking a platform",
+  "start": 16.0
+ },
+ {
+  "id": "readonly",
+  "title": "Read-only",
+  "start": 26.9
+ },
+ {
+  "id": "performance",
+  "title": "Performance",
+  "start": 40.0
+ },
+ {
+  "id": "tabs",
+  "title": "Edge, risk and behaviour",
+  "start": 54.7
+ },
+ {
+  "id": "open",
+  "title": "Open now and every trade",
+  "start": 71.7
+ },
+ {
+  "id": "recap",
+  "title": "In short",
+  "start": 81.7
+ }
+]

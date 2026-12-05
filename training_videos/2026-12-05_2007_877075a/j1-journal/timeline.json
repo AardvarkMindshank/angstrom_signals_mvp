@@ -1,0 +1,45 @@
+{
+ "steps": [
+  {
+   "id": "tabs",
+   "start": 0,
+   "say": "The Journal has four parts: | the Overview, the Daily log, the Trade log, | and Review, which writes up your week every Monday."
+  },
+  {
+   "id": "month",
+   "start": 8.092,
+   "say": "The Overview starts with this month so far: | trading days journaled, days traded, whether you kept your course, | trades with a purpose, and trades closed up. | Each one compared with last month."
+  },
+  {
+   "id": "period",
+   "start": 20.108,
+   "say": "Switch between the week, the month and the quarter."
+  },
+  {
+   "id": "weeks",
+   "start": 27.258,
+   "say": "Week by week shows the last eight weeks, one column each. | Every trading day or trade is one dot, so the mix of colours tells the story."
+  },
+  {
+   "id": "calendar",
+   "start": 35.918,
+   "say": "Your month puts it on a calendar: | whether you kept your course, your mood, and your trades, each day. | Tap a day to open it."
+  },
+  {
+   "id": "trades",
+   "start": 44.016,
+   "say": "Then your mood beside your activity, | and every trade over time, asset by asset, | so you can see how you trade, not just how you did."
+  },
+  {
+   "id": "recap",
+   "start": 52.864,
+   "say": "The Overview: | how often you journal, how well you keep your plan, | and how your trades turned out, at a glance."
+  }
+ ],
+ "zooms": [],
+ "end": 61.451,
+ "size": [
+  1920,
+  1080
+ ]
+}

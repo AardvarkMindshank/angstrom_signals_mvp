@@ -1,0 +1,49 @@
+{
+ "rail#parts": [
+  2.176,
+  1.728,
+  2.7946666666666666,
+  2.2613333333333334
+ ],
+ "rail": 10.01,
+ "pickasset#parts": [
+  2.3253333333333335,
+  1.9413333333333334,
+  2.24
+ ],
+ "pickasset": 7.206666666666667,
+ "foryou#parts": [
+  3.2853333333333334,
+  2.24,
+  2.7093333333333334
+ ],
+ "foryou": 8.934666666666667,
+ "insights#parts": [
+  1.5146666666666666,
+  1.92,
+  2.2186666666666666,
+  2.474666666666667
+ ],
+ "insights": 9.178,
+ "tone#parts": [
+  2.2826666666666666,
+  2.624
+ ],
+ "tone": 5.256666666666667,
+ "recap#parts": [
+  2.1973333333333334,
+  2.986666666666667
+ ],
+ "recap": 5.534,
+ "_intro#parts": [
+  1.5573333333333332
+ ],
+ "_intro#text": "Your assets in the news.",
+ "_intro": 1.5573333333333332,
+ "_outro#parts": [
+  3.2,
+  3.1573333333333333
+ ],
+ "_outro#text": "That was your assets in the news, brought to you by Market Navi. | Join us at Market Navi dot A-I. It's free to start.",
+ "_outro": 6.707333333333334
+}

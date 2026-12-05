@@ -1,0 +1,71 @@
+1
+00:00:00,000 --> 00:00:02,476
+On the left of the pool sits your own rail:
+
+2
+00:00:02,526 --> 00:00:04,554
+the assets on your watchlist,
+
+3
+00:00:04,604 --> 00:00:07,699
+and your open positions too, if you log your trades,
+
+4
+00:00:07,749 --> 00:00:10,310
+each with how many stories it has in view.
+
+5
+00:00:16,005 --> 00:00:18,630
+Pick one, and the pool lights up its stories,
+
+6
+00:00:18,680 --> 00:00:20,922
+with a line from each to the asset.
+
+7
+00:00:20,972 --> 00:00:23,512
+Its latest story opens underneath.
+
+8
+00:00:27,428 --> 00:00:31,013
+Further down, For you sums up what the news means for your assets.
+
+9
+00:00:31,063 --> 00:00:33,603
+How many of them the news touched lately,
+
+10
+00:00:33,653 --> 00:00:36,663
+and whether much of your money rides on a single topic.
+
+11
+00:00:37,324 --> 00:00:39,139
+Then four quick reads:
+
+12
+00:00:39,189 --> 00:00:41,409
+the asset with the most coverage,
+
+13
+00:00:41,459 --> 00:00:43,977
+the most downbeat and the most upbeat,
+
+14
+00:00:44,027 --> 00:00:46,802
+and the one whose news is changing fastest.
+
+15
+00:00:47,446 --> 00:00:50,029
+And the tone of the news for each of your assets,
+
+16
+00:00:50,079 --> 00:00:53,003
+from downbeat on the left to upbeat on the right.
+
+17
+00:00:56,846 --> 00:00:59,343
+Your rail, your assets lit up in the pool,
+
+18
+00:00:59,393 --> 00:01:02,680
+and For you, which reads the news for what you hold and watch.

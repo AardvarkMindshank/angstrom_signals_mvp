@@ -1,0 +1,45 @@
+{
+ "steps": [
+  {
+   "id": "intro",
+   "start": 0,
+   "say": "The Trade log fills itself in. | Link your trading platform once, and every trade comes in by itself, | your own and the ones you copy."
+  },
+  {
+   "id": "platforms",
+   "start": 11.466999999999999,
+   "say": "Manage is where you link them. | Today that's eToro, Binance and Coinbase, | and we're adding more as members ask for them."
+  },
+  {
+   "id": "readonly",
+   "start": 22.351,
+   "say": "Each one has its own short steps. | You create a read-only key on the platform and paste it here. | Market Navi stores it encrypted, and can only read your trades. | It can never place, change or close a trade."
+  },
+  {
+   "id": "performance",
+   "start": 35.532,
+   "say": "Back on the Trade log: Performance. | Your result, win rate, profit factor and the average trade, | over the last year, three years, five, or all of it."
+  },
+  {
+   "id": "tabs",
+   "start": 50.171,
+   "say": "Edge shows where your results come from. | Risk and exits, how you size and close your trades. | And Behaviour, the habits behind them."
+  },
+  {
+   "id": "open",
+   "start": 67.245,
+   "say": "Open now lists what you hold right now, | and Trades lists every trade, with the readings when you opened and closed it."
+  },
+  {
+   "id": "recap",
+   "start": 77.246,
+   "say": "Link a platform once, read-only, | and your trades, results and habits are always up to date. | Want another platform? Tell us with Feedback in Help: we add what members ask for, fast."
+  }
+ ],
+ "zooms": [],
+ "end": 89.849,
+ "size": [
+  1920,
+  1080
+ ]
+}

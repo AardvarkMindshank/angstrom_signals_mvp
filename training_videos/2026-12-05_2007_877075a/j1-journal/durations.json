@@ -1,0 +1,62 @@
+{
+ "tabs#parts": [
+  1.6213333333333333,
+  2.3466666666666667,
+  2.517333333333333
+ ],
+ "tabs": 7.185333333333333,
+ "month#parts": [
+  2.3466666666666667,
+  3.3493333333333335,
+  2.304,
+  2.0693333333333332
+ ],
+ "month": 11.119333333333334,
+ "period#parts": [
+  2.432
+ ],
+ "period": 2.432,
+ "weeks#parts": [
+  3.050666666666667,
+  4.373333333333333
+ ],
+ "weeks": 7.774,
+ "calendar#parts": [
+  1.8133333333333332,
+  3.050666666666667,
+  1.6426666666666667
+ ],
+ "calendar": 7.206666666666667,
+ "trades#parts": [
+  2.0693333333333332,
+  2.56,
+  2.6453333333333333
+ ],
+ "trades": 7.974666666666667,
+ "recap#parts": [
+  1.024,
+  2.5813333333333333,
+  2.1973333333333334
+ ],
+ "recap": 6.502666666666666,
+ "_opening#parts": [
+  3.328,
+  5.9093333333333335,
+  2.432,
+  3.029333333333333,
+  2.986666666666667
+ ],
+ "_opening#text": "Good traders keep a journal. Most of us mean to, and don't. | Market Navi's Journal makes it quick: it fills itself in from your trades, and asks you only what it can't know. | In this series: the overview of how you're doing, | your Daily log, from the morning plan to the evening check-in, | and the Trade log, linked straight to your trading platforms.",
+ "_opening": 19.085333333333335,
+ "_intro#parts": [
+  2.3466666666666667
+ ],
+ "_intro#text": "The Journal: your trading day, in one place.",
+ "_intro": 2.3466666666666667,
+ "_outro#parts": [
+  3.2426666666666666,
+  3.1573333333333333
+ ],
+ "_outro#text": "That was the Journal at a glance, brought to you by Market Navi. | Join us at Market Navi dot A-I. It's free to start.",
+ "_outro": 6.75
+}
