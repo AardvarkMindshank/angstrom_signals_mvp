@@ -1,0 +1,27 @@
+{
+ "about": "5 Dec 2026: first eye-catching clips for the training videos' opening and the marketing videos. Angus's own still (made with an image AI, invented people), with a real MarketNavi screen (Tides, night mode) fitted onto the monitor, animated on fal.ai: the same take in Kling 2.5 Turbo standard and pro, 10 s each, to compare. About $1.10 in all.",
+ "jobs": [
+  {
+   "id": "couple_push_standard",
+   "model": "fal-ai/kling-video/v2.5-turbo/standard/image-to-video",
+   "input": {
+    "image_url": "repo:video/marketing/art/couple_app.png",
+    "prompt": "Photorealistic cinematic shot in a modern office at dusk. Slow, smooth camera dolly push-in from the left towards the two people. The man and the woman look at the computer screen with interest; the man moves the mouse slightly, the woman glances at him and smiles, then back at the screen. The holographic market charts and the glowing globe behind them drift and pulse gently, city lights twinkle through the window. The computer screen stays sharp and unchanged, showing the same app. Natural, subtle movement, shallow depth of field.",
+    "duration": "10",
+    "negative_prompt": "blur, distort, low quality, morphing faces, extra fingers, extra limbs, warped hands, changing screen, flicker, text distortion",
+    "cfg_scale": 0.5
+   }
+  },
+  {
+   "id": "couple_push_pro",
+   "model": "fal-ai/kling-video/v2.5-turbo/pro/image-to-video",
+   "input": {
+    "image_url": "repo:video/marketing/art/couple_app.png",
+    "prompt": "Photorealistic cinematic shot in a modern office at dusk. Slow, smooth camera dolly push-in from the left towards the two people. The man and the woman look at the computer screen with interest; the man moves the mouse slightly, the woman glances at him and smiles, then back at the screen. The holographic market charts and the glowing globe behind them drift and pulse gently, city lights twinkle through the window. The computer screen stays sharp and unchanged, showing the same app. Natural, subtle movement, shallow depth of field.",
+    "duration": "10",
+    "negative_prompt": "blur, distort, low quality, morphing faces, extra fingers, extra limbs, warped hands, changing screen, flicker, text distortion",
+    "cfg_scale": 0.5
+   }
+  }
+ ]
+}
