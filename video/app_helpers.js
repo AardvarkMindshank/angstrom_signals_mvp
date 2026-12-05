@@ -83,11 +83,18 @@ module.exports = function makeHelpers(page, scale) {
           transition: "all .45s cubic-bezier(.4,0,.2,1), opacity .35s", opacity: "0" });
         document.documentElement.appendChild(s);
       }
-      Object.assign(s.style, { left: x + "px", top: y + "px", width: w + "px", height: hgt + "px" });
+      if (s.style.opacity !== "1") {             // hidden: jump to the new place, then fade in (no slide across)
+        s.style.transition = "none";
+        Object.assign(s.style, { left: x + "px", top: y + "px", width: w + "px", height: hgt + "px" });
+        void s.offsetWidth;
+        s.style.transition = "all .45s cubic-bezier(.4,0,.2,1), opacity .35s";
+      } else Object.assign(s.style, { left: x + "px", top: y + "px", width: w + "px", height: hgt + "px" });
       requestAnimationFrame(() => { s.style.opacity = "1"; });
     }, [b.x - pad, b.y - pad, b.width + pad * 2, b.height + pad * 2]);
     await page.waitForTimeout(450);
   };
+  // Extra styles for this film only (on the page, never saved to the account).
+  h.css = (text) => h.page.addStyleTag({ content: text });
   h.unspot = async () => {
     await page.evaluate(() => { const s = document.getElementById("demo-spot"); if (s) s.style.opacity = "0"; });
     await page.waitForTimeout(350);
@@ -95,7 +102,12 @@ module.exports = function makeHelpers(page, scale) {
   // Zoom the picture in on an element (or a box in page pixels), keeping the frame's 16:9 shape; h.unzoom() goes back.
   // Recorded only: app_build.py eases the zoom in and out over about 0.8 s.
   h.zoom = async (sel, margin = 60, most = 1.8) => {
-    const b = typeof sel === "object" && sel && "width" in sel ? sel : await h.box(sel);
+    let b;
+    if (Array.isArray(sel)) {                    // several elements: the box around all of them
+      const bs = (await Promise.all(sel.map((s) => h.loc(s).boundingBox().catch(() => null)))).filter(Boolean);
+      if (bs.length) { const x = Math.min(...bs.map((q) => q.x)), y = Math.min(...bs.map((q) => q.y));
+        b = { x, y, width: Math.max(...bs.map((q) => q.x + q.width)) - x, height: Math.max(...bs.map((q) => q.y + q.height)) - y }; }
+    } else b = typeof sel === "object" && sel && "width" in sel ? sel : await h.box(sel);
     if (!b) return;
     const vw = 1280, vh = 720;
     let w = Math.max(b.width + margin * 2, vw / most), hh = Math.max(b.height + margin * 2, vh / most);

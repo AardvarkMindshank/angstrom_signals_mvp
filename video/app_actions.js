@@ -22,6 +22,7 @@ module.exports = {
   "g1-welcome": {
     setup: async (h) => {
       await warm(h, ["signals", "tides", "ripples", "canvas", "journal", "snapshot"]);
+      await h.css(".gstart{display:none!important}");         // the Getting started list has its own video
       await h.page.waitForSelector(".tidecard", { timeout: 60000 }).catch(() => {});
       await h.settle(1500);
       await closePopups(h);
@@ -34,7 +35,7 @@ module.exports = {
     },
     snapshot: async (h) => {
       await h.glide('header .pages a[href="#snapshot"]', 500);
-      await h.zoom(".snaptop", 24, 1.4);
+      await h.zoom([".snaptop > :first-child", ".snapcol"], 24, 1.6);
       await h.wait(900);
       await h.glide(".snaptop > :first-child", 900);
       await h.glide(".snapcol", 600);
@@ -106,7 +107,7 @@ module.exports = {
       const p = h.page;
       const stops = [p.locator("header .panelbtn").nth(0), p.locator("header .panelbtn").nth(1), p.locator("header a.bell").first(), p.locator('header a[href="#help"]').first()];
       const each = Math.max(1200, (said * 1000) / stops.length - 700);
-      await h.zoom("header .right", 30, 2.2);
+      await h.zoom("header .right", 40, 1.8);
       for (const s of stops) { await h.spot(s, 5); await h.glide(s, 0); await h.wait(each - 450); }
       await h.unspot();
       await h.unzoom();

@@ -20,6 +20,10 @@ export { Logo };
 // The search at the top of every page: type an asset (or a page) and go straight to it. Ctrl K (⌘K) from anywhere.
 export default function Search() {
   const [q, setQ] = useState("");
+  // A laptop-width top bar has room for a short hint only (the long one was cut off mid-word, 5 Dec 2026).
+  const narrowAt = "(min-width: 1024px) and (max-width: 1420px)";
+  const [narrow, setNarrow] = useState(() => typeof window !== "undefined" && window.matchMedia && window.matchMedia(narrowAt).matches);
+  useEffect(() => { if (!window.matchMedia) return; const m = window.matchMedia(narrowAt), f = () => setNarrow(m.matches); m.addEventListener("change", f); return () => m.removeEventListener("change", f); }, []);
   const [open, setOpen] = useState(false);
   const [list, setList] = useState([]);
   const [watch, setWatch] = useState({ crypto: {}, equity: {} });
@@ -72,7 +76,7 @@ export default function Search() {
       <label className="sr" htmlFor="mn-search">{T("Search MarketNavi")}</label>
       <div className={"sfield" + (open ? " on" : "")}>
         <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-        <input id="mn-search" ref={input} type="search" autoComplete="off" placeholder={T("Search an asset, e.g. XRP or Apple")} value={q}
+        <input id="mn-search" ref={input} type="search" autoComplete="off" placeholder={narrow ? T("Search MarketNavi") : T("Search an asset, e.g. XRP or Apple")} value={q}
           onChange={(e) => { setQ(e.target.value); setOpen(true); }} onFocus={() => setOpen(true)} onKeyDown={key}
           role="combobox" aria-expanded={open} aria-controls="mn-search-list" />
         <kbd>{/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘K" : "Ctrl K"}</kbd>
