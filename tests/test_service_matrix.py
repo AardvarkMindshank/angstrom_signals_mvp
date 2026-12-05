@@ -32,7 +32,7 @@ def test_build_gives_every_row_on_the_same_30_days(monkeypatch):
     monkeypatch.setattr(set_history, "full_daily", lambda k, i: frame)
     monkeypatch.setattr(set_history, "recent_spans", lambda db, doc, k, i, start: spans)
     monkeypatch.setattr(mx, "_own", lambda db, uid, kind: [c for c in configs if c["kind"] == kind and c["owner_id"] == uid])
-    monkeypatch.setattr(mx, "_sentiment_points", lambda db, keys, since: {"crypto": [(days[3], 70.0)], "Crypto|btc": []})
+    monkeypatch.setattr(mx, "_sentiment_points", lambda db, keys, since: {"crypto": [(days[3], 70.0)], "Crypto|btc": [(days[5], 30.0)]})
 
     out = mx.build(None, "me", "crypto", "btc")
     assert out["status"] == "ok"
@@ -45,6 +45,7 @@ def test_build_gives_every_row_on_the_same_30_days(monkeypatch):
     by = {r["id"]: r for r in out["rows"]}
     assert all(v is None or -100 <= v <= 100 for v in by["trend"]["values"])
     assert by["market"]["values"][:3] == [None, None, None] and by["market"]["values"][3] == 40.0   # 70 → +40
+    assert by["asset"]["values"][5] == -40.0                                        # Crypto|btc, as sentiment_history keys it
     assert by["set:s1"]["answers"][:10] == ["yes"] * 10 and by["set:s1"]["answers"][10:] == ["no"] * 20
     assert sum(v is not None for v in by["group:g1"]["values"]) >= 25
     assert by["trend"]["leads"]["1"]["effective"] > by["trend"]["leads"]["7"]["effective"]

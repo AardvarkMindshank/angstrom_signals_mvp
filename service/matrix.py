@@ -77,7 +77,7 @@ def build(db, uid: str, kind: str, aid: str) -> dict:
     recent = frame.tail(400)                     # the readings need about a year behind the first day shown
     since = recent.index[-sm.MATRIX_DAYS - 2].timestamp() - 400 * 86400
     market = "crypto" if kind == "crypto" else "stock"
-    asset_key = set_history.asset_key(kind, aid)
+    asset_key = f"Crypto|{aid}" if kind == "crypto" else f"Stock|{str(aid).upper()}"     # as sentiment_history keeps it
     sent = _sentiment_points(db, [market, asset_key], since)
     matrix = sm.build_matrix(recent, kind, {"market": sent.get(market) or [], "asset": sent.get(asset_key) or []},
                              1, sm.MATRIX_DAYS)
