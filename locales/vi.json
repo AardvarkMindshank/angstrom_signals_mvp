@@ -4202,5 +4202,7 @@
   "Price {p}": "Giá {p}",
   "Open interest is in coins. Data: Deribit's public options book.": "Khối lượng mở tính bằng coin. Dữ liệu: sổ quyền chọn công khai của Deribit.",
   "Open interest is in contracts; it updates once a day. Data: Yahoo Finance.": "Khối lượng mở tính bằng hợp đồng; cập nhật mỗi ngày một lần. Dữ liệu: Yahoo Finance.",
-  "Sets can read it through the Max pain signal in Canvas (Positioning).": "Các Set có thể đọc nó qua tín hiệu Max pain trong Canvas (Định vị)."
+  "Sets can read it through the Max pain signal in Canvas (Positioning).": "Các Set có thể đọc nó qua tín hiệu Max pain trong Canvas (Định vị).",
+  "Show every marker": "Hiện mọi điểm đánh dấu",
+  "Hide every marker": "Ẩn mọi điểm đánh dấu"
 }

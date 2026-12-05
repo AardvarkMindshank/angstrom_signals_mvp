@@ -4202,5 +4202,7 @@
   "Price {p}": "价格 {p}",
   "Open interest is in coins. Data: Deribit's public options book.": "未平仓量以币计。数据：Deribit 公开期权簿。",
   "Open interest is in contracts; it updates once a day. Data: Yahoo Finance.": "未平仓量以合约计，每天更新一次。数据：Yahoo Finance。",
-  "Sets can read it through the Max pain signal in Canvas (Positioning).": "条件集可以通过 Canvas 中的最大痛点信号（持仓）读取它。"
+  "Sets can read it through the Max pain signal in Canvas (Positioning).": "条件集可以通过 Canvas 中的最大痛点信号（持仓）读取它。",
+  "Show every marker": "显示所有标记",
+  "Hide every marker": "隐藏所有标记"
 }

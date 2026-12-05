@@ -4202,5 +4202,7 @@
   "Price {p}": "Fiyat {p}",
   "Open interest is in coins. Data: Deribit's public options book.": "Açık pozisyon coin cinsindendir. Veri: Deribit'in herkese açık opsiyon defteri.",
   "Open interest is in contracts; it updates once a day. Data: Yahoo Finance.": "Açık pozisyon sözleşme cinsindendir; günde bir kez güncellenir. Veri: Yahoo Finance.",
-  "Sets can read it through the Max pain signal in Canvas (Positioning).": "Setler bunu Canvas'taki Max pain sinyaliyle (Konumlanma) okuyabilir."
+  "Sets can read it through the Max pain signal in Canvas (Positioning).": "Setler bunu Canvas'taki Max pain sinyaliyle (Konumlanma) okuyabilir.",
+  "Show every marker": "Tüm işaretleri göster",
+  "Hide every marker": "Tüm işaretleri gizle"
 }

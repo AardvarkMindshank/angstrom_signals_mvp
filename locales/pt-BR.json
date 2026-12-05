@@ -4202,5 +4202,7 @@
   "Price {p}": "Preço {p}",
   "Open interest is in coins. Data: Deribit's public options book.": "O open interest está em moedas. Dados: o livro público de opções da Deribit.",
   "Open interest is in contracts; it updates once a day. Data: Yahoo Finance.": "O open interest está em contratos; atualiza uma vez por dia. Dados: Yahoo Finance.",
-  "Sets can read it through the Max pain signal in Canvas (Positioning).": "Os Sets podem lê-lo pelo sinal Max pain no Canvas (Posicionamento)."
+  "Sets can read it through the Max pain signal in Canvas (Positioning).": "Os Sets podem lê-lo pelo sinal Max pain no Canvas (Posicionamento).",
+  "Show every marker": "Mostrar todos os marcadores",
+  "Hide every marker": "Ocultar todos os marcadores"
 }

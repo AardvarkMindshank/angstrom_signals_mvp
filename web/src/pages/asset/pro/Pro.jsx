@@ -192,6 +192,10 @@ export default function Pro({ assetKey, who, title, account }) {
                   return <button key={k} type="button" className={on ? "on" : ""} aria-pressed={on} title={words}
                     onClick={() => { const next = on ? marks.filter((x) => x !== k) : [...marks, k]; set({ sonar_marks: next }, { chart_sonar_marks: next }); }}><i className={"mk " + k} aria-hidden="true" />{sw[k] || k}</button>;
                 })}
+                {/* All and Clear at the row's end, as the classic app had (5 Dec 2026): each sets the whole row at once */}
+                <span className="chipsep" aria-hidden="true" />
+                <button type="button" title={T("Show every marker")} onClick={() => { const all = (opts.sonar_marks || []).map(([k]) => k); set({ sonar_marks: all }, { chart_sonar_marks: all }); }}>{T("All")}</button>
+                <button type="button" title={T("Hide every marker")} onClick={() => set({ sonar_marks: [] }, { chart_sonar_marks: [] })}>{T("Clear")}</button>
               </div>
             </div>
           )}

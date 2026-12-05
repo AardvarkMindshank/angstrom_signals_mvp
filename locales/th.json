@@ -4202,5 +4202,7 @@
   "Price {p}": "ราคา {p}",
   "Open interest is in coins. Data: Deribit's public options book.": "สัญญาคงค้างเป็นจำนวนเหรียญ ข้อมูล: สมุดออปชันสาธารณะของ Deribit",
   "Open interest is in contracts; it updates once a day. Data: Yahoo Finance.": "สัญญาคงค้างเป็นจำนวนสัญญา อัปเดตวันละครั้ง ข้อมูล: Yahoo Finance",
-  "Sets can read it through the Max pain signal in Canvas (Positioning).": "เซ็ตสามารถอ่านได้ผ่านสัญญาณ Max pain ใน Canvas (การวางตำแหน่ง)"
+  "Sets can read it through the Max pain signal in Canvas (Positioning).": "เซ็ตสามารถอ่านได้ผ่านสัญญาณ Max pain ใน Canvas (การวางตำแหน่ง)",
+  "Show every marker": "แสดงเครื่องหมายทั้งหมด",
+  "Hide every marker": "ซ่อนเครื่องหมายทั้งหมด"
 }

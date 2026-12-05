@@ -4202,5 +4202,7 @@
   "Price {p}": "Harga {p}",
   "Open interest is in coins. Data: Deribit's public options book.": "Open interest dalam koin. Data: buku opsi publik Deribit.",
   "Open interest is in contracts; it updates once a day. Data: Yahoo Finance.": "Open interest dalam kontrak; diperbarui sekali sehari. Data: Yahoo Finance.",
-  "Sets can read it through the Max pain signal in Canvas (Positioning).": "Set dapat membacanya melalui sinyal Max pain di Canvas (Posisi)."
+  "Sets can read it through the Max pain signal in Canvas (Positioning).": "Set dapat membacanya melalui sinyal Max pain di Canvas (Posisi).",
+  "Show every marker": "Tampilkan semua penanda",
+  "Hide every marker": "Sembunyikan semua penanda"
 }

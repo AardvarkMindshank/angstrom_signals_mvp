@@ -4202,5 +4202,7 @@
   "Price {p}": "가격 {p}",
   "Open interest is in coins. Data: Deribit's public options book.": "미결제약정은 코인 기준입니다. 데이터: Deribit 공개 옵션 호가.",
   "Open interest is in contracts; it updates once a day. Data: Yahoo Finance.": "미결제약정은 계약 기준이며 하루 한 번 업데이트됩니다. 데이터: Yahoo Finance.",
-  "Sets can read it through the Max pain signal in Canvas (Positioning).": "세트는 Canvas의 맥스 페인 신호(포지셔닝)로 읽을 수 있습니다."
+  "Sets can read it through the Max pain signal in Canvas (Positioning).": "세트는 Canvas의 맥스 페인 신호(포지셔닝)로 읽을 수 있습니다.",
+  "Show every marker": "모든 마커 표시",
+  "Hide every marker": "모든 마커 숨기기"
 }

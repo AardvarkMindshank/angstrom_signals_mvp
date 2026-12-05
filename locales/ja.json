@@ -4202,5 +4202,7 @@
   "Price {p}": "価格 {p}",
   "Open interest is in coins. Data: Deribit's public options book.": "建玉はコイン数です。データ: Deribit の公開オプション板。",
   "Open interest is in contracts; it updates once a day. Data: Yahoo Finance.": "建玉は契約数で、1日1回更新されます。データ: Yahoo Finance。",
-  "Sets can read it through the Max pain signal in Canvas (Positioning).": "セットは Canvas のマックスペイン シグナル（ポジショニング）で読み取れます。"
+  "Sets can read it through the Max pain signal in Canvas (Positioning).": "セットは Canvas のマックスペイン シグナル（ポジショニング）で読み取れます。",
+  "Show every marker": "すべてのマーカーを表示",
+  "Hide every marker": "すべてのマーカーを非表示"
 }
