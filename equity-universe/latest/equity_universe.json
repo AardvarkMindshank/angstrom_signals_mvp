@@ -1,5 +1,5 @@
 {
- "built_at": "2026-12-04T22:40:35.193783+00:00",
+ "built_at": "2026-12-05T03:49:11.970548+00:00",
  "rules": {
   "list": "S&P 500",
   "min_price": 5.0,
@@ -264,7 +264,7 @@
    "name": "American Express",
    "sector": "Financials",
    "price": 309.04,
-   "volume_usd": 800781779,
+   "volume_usd": 807219354,
    "market_cap": null,
    "next_earnings": "2027-01-29",
    "rank": 26
@@ -474,7 +474,7 @@
    "name": "Assurant",
    "sector": "Financials",
    "price": 315.97,
-   "volume_usd": 116420323,
+   "volume_usd": 116427748,
    "market_cap": null,
    "next_earnings": "2027-02-09",
    "rank": 47
@@ -584,7 +584,7 @@
    "name": "Baxter International",
    "sector": "Health Care",
    "price": 26.57,
-   "volume_usd": 150588963,
+   "volume_usd": 150592311,
    "market_cap": null,
    "next_earnings": "2027-02-11",
    "rank": 58
@@ -614,7 +614,7 @@
    "name": "Best Buy",
    "sector": "Consumer Discretionary",
    "price": 105.61,
-   "volume_usd": 294874756,
+   "volume_usd": 294879561,
    "market_cap": null,
    "next_earnings": "2027-03-02",
    "rank": 61
@@ -704,7 +704,7 @@
    "name": "Booking Holdings",
    "sector": "Consumer Discretionary",
    "price": 150.5,
-   "volume_usd": 1008584318,
+   "volume_usd": 1015110450,
    "market_cap": null,
    "next_earnings": "2027-02-24",
    "rank": 70
@@ -714,7 +714,7 @@
    "name": "Boston Scientific",
    "sector": "Health Care",
    "price": 44.97,
-   "volume_usd": 649166872,
+   "volume_usd": 650819924,
    "market_cap": null,
    "next_earnings": "2027-02-10",
    "rank": 71
@@ -744,7 +744,7 @@
    "name": "Broadridge Financial Solutions",
    "sector": "Industrials",
    "price": 180.62,
-   "volume_usd": 195703119,
+   "volume_usd": 197314987,
    "market_cap": null,
    "next_earnings": "2027-02-02",
    "rank": 74
@@ -1024,7 +1024,7 @@
    "name": "Church & Dwight",
    "sector": "Consumer Staples",
    "price": 114.27,
-   "volume_usd": 214919820,
+   "volume_usd": 215108479,
    "market_cap": null,
    "next_earnings": "2027-01-29",
    "rank": 102
@@ -1044,7 +1044,7 @@
    "name": "Cigna",
    "sector": "Health Care",
    "price": 273.82,
-   "volume_usd": 512370462,
+   "volume_usd": 516122627,
    "market_cap": null,
    "next_earnings": "2027-02-04",
    "rank": 104
@@ -1104,7 +1104,7 @@
    "name": "Clorox",
    "sector": "Consumer Staples",
    "price": 112.71,
-   "volume_usd": 276295000,
+   "volume_usd": 276304975,
    "market_cap": null,
    "next_earnings": "2027-02-02",
    "rank": 110
@@ -1134,7 +1134,7 @@
    "name": "Coca-Cola Company (The)",
    "sector": "Consumer Staples",
    "price": 95.72,
-   "volume_usd": 1802868715,
+   "volume_usd": 1836895820,
    "market_cap": null,
    "next_earnings": "2027-02-09",
    "rank": 113
@@ -1294,7 +1294,7 @@
    "name": "Costco",
    "sector": "Consumer Staples",
    "price": 1105.04,
-   "volume_usd": 2491426667,
+   "volume_usd": 2491784731,
    "market_cap": null,
    "next_earnings": "2026-12-10",
    "rank": 129
@@ -1504,7 +1504,7 @@
    "name": "Dominion Energy",
    "sector": "Utilities",
    "price": 69.17,
-   "volume_usd": 317264599,
+   "volume_usd": 323622485,
    "market_cap": null,
    "next_earnings": "2027-02-22",
    "rank": 150
@@ -1884,7 +1884,7 @@
    "name": "Fair Isaac",
    "sector": "Information Technology",
    "price": 653.46,
-   "volume_usd": 418015554,
+   "volume_usd": 418009020,
    "market_cap": null,
    "next_earnings": "2027-01-27",
    "rank": 188
@@ -1934,7 +1934,7 @@
    "name": "Fidelity National Information Services",
    "sector": "Financials",
    "price": 26.39,
-   "volume_usd": 228313438,
+   "volume_usd": 228317990,
    "market_cap": null,
    "next_earnings": "2027-02-23",
    "rank": 193
@@ -1944,7 +1944,7 @@
    "name": "Fifth Third Bancorp",
    "sector": "Financials",
    "price": 49.58,
-   "volume_usd": 310850381,
+   "volume_usd": 310851472,
    "market_cap": null,
    "next_earnings": "2027-01-19",
    "rank": 194
@@ -2024,7 +2024,7 @@
    "name": "Fox Corporation (Class A)",
    "sector": "Communication Services",
    "price": 68.37,
-   "volume_usd": 395943193,
+   "volume_usd": 425423005,
    "market_cap": null,
    "next_earnings": "2027-02-04",
    "rank": 202
@@ -2064,7 +2064,7 @@
    "name": "Garmin",
    "sector": "Consumer Discretionary",
    "price": 290.02,
-   "volume_usd": 193078575,
+   "volume_usd": 193095832,
    "market_cap": null,
    "next_earnings": "2027-02-17",
    "rank": 206
@@ -2204,7 +2204,7 @@
    "name": "Goldman Sachs",
    "sector": "Financials",
    "price": 819.5,
-   "volume_usd": 1720861388,
+   "volume_usd": 1747473228,
    "market_cap": null,
    "next_earnings": "2027-01-19",
    "rank": 220
@@ -2254,7 +2254,7 @@
    "name": "Healthpeak Properties",
    "sector": "Real Estate",
    "price": 20.7,
-   "volume_usd": 121969332,
+   "volume_usd": 122242950,
    "market_cap": null,
    "next_earnings": "2027-02-01",
    "rank": 225
@@ -2274,7 +2274,7 @@
    "name": "Hershey Company (The)",
    "sector": "Consumer Staples",
    "price": 178.56,
-   "volume_usd": 354950109,
+   "volume_usd": 354950198,
    "market_cap": null,
    "next_earnings": "2027-02-04",
    "rank": 227
@@ -2314,7 +2314,7 @@
    "name": "Honeywell Technologies",
    "sector": "Industrials",
    "price": 232.74,
-   "volume_usd": 614327132,
+   "volume_usd": 619113303,
    "market_cap": null,
    "next_earnings": "2027-01-28",
    "rank": 231
@@ -2364,7 +2364,7 @@
    "name": "Hubbell Incorporated",
    "sector": "Industrials",
    "price": 442.85,
-   "volume_usd": 248174051,
+   "volume_usd": 249615692,
    "market_cap": null,
    "next_earnings": "2027-02-02",
    "rank": 236
@@ -2394,7 +2394,7 @@
    "name": "Huntington Ingalls Industries",
    "sector": "Industrials",
    "price": 315.12,
-   "volume_usd": 125916379,
+   "volume_usd": 125920633,
    "market_cap": null,
    "next_earnings": "2027-02-04",
    "rank": 239
@@ -2474,7 +2474,7 @@
    "name": "Insulet Corporation",
    "sector": "Health Care",
    "price": 133.11,
-   "volume_usd": 213378470,
+   "volume_usd": 218163670,
    "market_cap": null,
    "next_earnings": "2027-02-17",
    "rank": 247
@@ -2584,7 +2584,7 @@
    "name": "Iron Mountain",
    "sector": "Real Estate",
    "price": 105.56,
-   "volume_usd": 165344701,
+   "volume_usd": 169313430,
    "market_cap": null,
    "next_earnings": "2027-02-11",
    "rank": 258
@@ -2594,7 +2594,7 @@
    "name": "J.B. Hunt",
    "sector": "Industrials",
    "price": 237.04,
-   "volume_usd": 192250492,
+   "volume_usd": 192661045,
    "market_cap": null,
    "next_earnings": "2027-01-15",
    "rank": 259
@@ -2834,7 +2834,7 @@
    "name": "Lilly (Eli)",
    "sector": "Health Care",
    "price": 1424.0699,
-   "volume_usd": 4236996070,
+   "volume_usd": 4278699959,
    "market_cap": null,
    "next_earnings": "2027-02-03",
    "rank": 283
@@ -2974,7 +2974,7 @@
    "name": "Marvell Technology",
    "sector": "Information Technology",
    "price": 151.91,
-   "volume_usd": 4535757927,
+   "volume_usd": 4569984162,
    "market_cap": null,
    "next_earnings": "2027-03-04",
    "rank": 297
@@ -3144,7 +3144,7 @@
    "name": "Mondelez International",
    "sector": "Consumer Staples",
    "price": 66.53,
-   "volume_usd": 521013969,
+   "volume_usd": 537978487,
    "market_cap": null,
    "next_earnings": "2027-02-02",
    "rank": 314
@@ -3184,7 +3184,7 @@
    "name": "Morgan Stanley",
    "sector": "Financials",
    "price": 169.9,
-   "volume_usd": 1100255026,
+   "volume_usd": 1105102528,
    "market_cap": null,
    "next_earnings": "2027-01-14",
    "rank": 318
@@ -3204,7 +3204,7 @@
    "name": "Motorola Solutions",
    "sector": "Information Technology",
    "price": 566.97,
-   "volume_usd": 612497479,
+   "volume_usd": 612500598,
    "market_cap": null,
    "next_earnings": "2027-02-09",
    "rank": 320
@@ -3224,7 +3224,7 @@
    "name": "Nasdaq, Inc.",
    "sector": "Financials",
    "price": 111.24,
-   "volume_usd": 355770188,
+   "volume_usd": 366374086,
    "market_cap": null,
    "next_earnings": "2027-01-28",
    "rank": 322
@@ -3244,7 +3244,7 @@
    "name": "Netflix",
    "sector": "Communication Services",
    "price": 57.98,
-   "volume_usd": 2294851933,
+   "volume_usd": 2299846996,
    "market_cap": null,
    "next_earnings": "2027-01-19",
    "rank": 324
@@ -3304,7 +3304,7 @@
    "name": "NiSource",
    "sector": "Utilities",
    "price": 44.69,
-   "volume_usd": 253500400,
+   "volume_usd": 254754192,
    "market_cap": null,
    "next_earnings": "2027-02-10",
    "rank": 330
@@ -3314,7 +3314,7 @@
    "name": "Nordson Corporation",
    "sector": "Industrials",
    "price": 336.23,
-   "volume_usd": 102987545,
+   "volume_usd": 105104655,
    "market_cap": null,
    "next_earnings": "2026-12-15",
    "rank": 331
@@ -3334,7 +3334,7 @@
    "name": "Northern Trust",
    "sector": "Financials",
    "price": 168.4,
-   "volume_usd": 172912274,
+   "volume_usd": 172914632,
    "market_cap": null,
    "next_earnings": "2027-01-21",
    "rank": 333
@@ -3384,7 +3384,7 @@
    "name": "Nvidia",
    "sector": "Information Technology",
    "price": 138.81,
-   "volume_usd": 44822642415,
+   "volume_usd": 45146406846,
    "market_cap": null,
    "next_earnings": "2027-02-24",
    "rank": 338
@@ -3454,7 +3454,7 @@
    "name": "Omnicom Group",
    "sector": "Communication Services",
    "price": 93.47,
-   "volume_usd": 232041366,
+   "volume_usd": 232041646,
    "market_cap": null,
    "next_earnings": "2027-02-17",
    "rank": 345
@@ -3494,7 +3494,7 @@
    "name": "Otis Worldwide",
    "sector": "Industrials",
    "price": 79.24,
-   "volume_usd": 256099466,
+   "volume_usd": 256098119,
    "market_cap": null,
    "next_earnings": "2027-01-27",
    "rank": 349
@@ -3514,7 +3514,7 @@
    "name": "Packaging Corporation of America",
    "sector": "Materials",
    "price": 247.32,
-   "volume_usd": 158600196,
+   "volume_usd": 158816082,
    "market_cap": null,
    "next_earnings": "2027-01-26",
    "rank": 351
@@ -3594,7 +3594,7 @@
    "name": "Pfizer",
    "sector": "Health Care",
    "price": 28.86,
-   "volume_usd": 938206370,
+   "volume_usd": 941352312,
    "market_cap": null,
    "next_earnings": "2027-02-02",
    "rank": 359
@@ -3684,7 +3684,7 @@
    "name": "Procter & Gamble",
    "sector": "Consumer Staples",
    "price": 175.88,
-   "volume_usd": 1550031771,
+   "volume_usd": 1560857088,
    "market_cap": null,
    "next_earnings": "2027-01-22",
    "rank": 368
@@ -3714,7 +3714,7 @@
    "name": "Prudential Financial",
    "sector": "Financials",
    "price": 119.21,
-   "volume_usd": 198671632,
+   "volume_usd": 198672109,
    "market_cap": null,
    "next_earnings": "2027-02-02",
    "rank": 371
@@ -3924,7 +3924,7 @@
    "name": "Ross Stores",
    "sector": "Consumer Discretionary",
    "price": 205.03,
-   "volume_usd": 525895444,
+   "volume_usd": 527325938,
    "market_cap": null,
    "next_earnings": "2027-03-04",
    "rank": 392
@@ -4084,7 +4084,7 @@
    "name": "Snap-on",
    "sector": "Industrials",
    "price": 360.88,
-   "volume_usd": 140742333,
+   "volume_usd": 140734935,
    "market_cap": null,
    "next_earnings": "2027-02-04",
    "rank": 408
@@ -4284,7 +4284,7 @@
    "name": "Teledyne Technologies",
    "sector": "Information Technology",
    "price": 673.8,
-   "volume_usd": 198276074,
+   "volume_usd": 198286518,
    "market_cap": null,
    "next_earnings": "2027-01-20",
    "rank": 428
@@ -4304,7 +4304,7 @@
    "name": "Tesla, Inc.",
    "sector": "Consumer Discretionary",
    "price": 410.65,
-   "volume_usd": 12789940201,
+   "volume_usd": 12868325896,
    "market_cap": null,
    "next_earnings": "2027-01-27",
    "rank": 430
@@ -4374,7 +4374,7 @@
    "name": "Tractor Supply",
    "sector": "Consumer Discretionary",
    "price": 37.39,
-   "volume_usd": 399430935,
+   "volume_usd": 399478644,
    "market_cap": null,
    "next_earnings": "2027-01-28",
    "rank": 437
@@ -4544,7 +4544,7 @@
    "name": "UnitedHealth Group",
    "sector": "Health Care",
    "price": 362.16,
-   "volume_usd": 2231021547,
+   "volume_usd": 2231700416,
    "market_cap": null,
    "next_earnings": "2027-01-12",
    "rank": 454
@@ -4694,7 +4694,7 @@
    "name": "Vivmark Residential",
    "sector": "Real Estate",
    "price": 66.39,
-   "volume_usd": 327366842,
+   "volume_usd": 327368336,
    "market_cap": null,
    "next_earnings": "2027-02-11",
    "rank": 469
@@ -4754,7 +4754,7 @@
    "name": "Walt Disney Company (The)",
    "sector": "Communication Services",
    "price": 130.03,
-   "volume_usd": 1177143782,
+   "volume_usd": 1220338317,
    "market_cap": null,
    "next_earnings": "2027-02-01",
    "rank": 475
@@ -4794,7 +4794,7 @@
    "name": "Wells Fargo",
    "sector": "Financials",
    "price": 80.59,
-   "volume_usd": 937180948,
+   "volume_usd": 937278905,
    "market_cap": null,
    "next_earnings": "2027-01-14",
    "rank": 479
@@ -4854,7 +4854,7 @@
    "name": "Williams Companies",
    "sector": "Energy",
    "price": 73.1,
-   "volume_usd": 541472775,
+   "volume_usd": 546638378,
    "market_cap": null,
    "next_earnings": "2027-02-09",
    "rank": 485
@@ -4884,7 +4884,7 @@
    "name": "Wynn Resorts",
    "sector": "Consumer Discretionary",
    "price": 82.85,
-   "volume_usd": 157477672,
+   "volume_usd": 157489934,
    "market_cap": null,
    "next_earnings": "2027-02-11",
    "rank": 488
@@ -4955,55 +4955,55 @@
    "ticker": "AES",
    "name": "AES Corporation",
    "sector": "Utilities",
-   "reason": "only 3 days of history (the weekly stage needs about 3 years)"
+   "reason": "only 4 days of history (the weekly stage needs about 3 years)"
   },
   {
    "ticker": "FDXF",
    "name": "FedEx Freight",
    "sector": "Industrials",
-   "reason": "only 191 days of history (the weekly stage needs about 3 years)"
+   "reason": "only 192 days of history (the weekly stage needs about 3 years)"
   },
   {
    "ticker": "GEV",
    "name": "GE Vernova",
    "sector": "Industrials",
-   "reason": "only 982 days of history (the weekly stage needs about 3 years)"
+   "reason": "only 983 days of history (the weekly stage needs about 3 years)"
   },
   {
    "ticker": "HONA",
    "name": "Honeywell Aerospace",
    "sector": "Industrials",
-   "reason": "only 172 days of history (the weekly stage needs about 3 years)"
+   "reason": "only 173 days of history (the weekly stage needs about 3 years)"
   },
   {
    "ticker": "Q",
    "name": "Qnity Electronics",
    "sector": "Information Technology",
-   "reason": "only 403 days of history (the weekly stage needs about 3 years)"
+   "reason": "only 404 days of history (the weekly stage needs about 3 years)"
   },
   {
    "ticker": "RDDT",
    "name": "Reddit",
    "sector": "Communication Services",
-   "reason": "only 988 days of history (the weekly stage needs about 3 years)"
+   "reason": "only 989 days of history (the weekly stage needs about 3 years)"
   },
   {
    "ticker": "SNDK",
    "name": "Sandisk",
    "sector": "Information Technology",
-   "reason": "only 659 days of history (the weekly stage needs about 3 years)"
+   "reason": "only 660 days of history (the weekly stage needs about 3 years)"
   },
   {
    "ticker": "SOLV",
    "name": "Solventum",
    "sector": "Health Care",
-   "reason": "only 983 days of history (the weekly stage needs about 3 years)"
+   "reason": "only 984 days of history (the weekly stage needs about 3 years)"
   },
   {
    "ticker": "VYLR",
    "name": "Vylor",
    "sector": "Consumer Staples",
-   "reason": "only 64 days of history (the weekly stage needs about 3 years)"
+   "reason": "only 65 days of history (the weekly stage needs about 3 years)"
   }
  ]
 }
