@@ -1,0 +1,51 @@
+{
+ "title": "Watchlists and the readings",
+ "spoken_title": "Watchlists and the readings",
+ "series": "Getting started",
+ "next": "Next: search, alerts and help",
+ "slug": "g3-watchlists",
+ "close": "standard",
+ "intro_say": "Watchlists and the readings.",
+ "steps": [
+  {
+   "id": "page",
+   "title": "Your watchlist",
+   "say": "Watchlists lists every asset you follow, | with crypto and equities each on their own page."
+  },
+  {
+   "id": "readings",
+   "title": "Trend, Stretch and Flow",
+   "say": "Every asset gets three readings. | Trend: is the price above or below its fifty- and two-hundred-day levels, and by how much? | Stretch: how far has the price run up or down lately? | And Flow: is trading volume backing the rises, or the falls?"
+  },
+  {
+   "id": "scale",
+   "title": "One scale",
+   "say": "Each runs from minus one hundred to plus one hundred. | Above zero is up, below zero is down, and the further from zero, the stronger. | They describe the market as it is now. They don't tell you what to buy or sell."
+  },
+  {
+   "id": "hover",
+   "title": "Hover and click",
+   "say": "Hover a reading to see what it means. | Click it, and the asset opens on its readings, with the breakdown behind the number."
+  },
+  {
+   "id": "sort",
+   "title": "Sort and filter",
+   "say": "Click a column title to sort. | Type in the filter to find an asset, | or pick a quick filter, such as Uptrend or Positive news."
+  },
+  {
+   "id": "sets",
+   "title": "Your Sets as columns",
+   "say": "Your own Signal Sets can sit beside the readings, as ticks and crosses. | Columns chooses which ones show."
+  },
+  {
+   "id": "markets",
+   "title": "Crypto and equities",
+   "say": "Switch between crypto and equities at the top. | And the Dynamic funnel shows a funnel's assets instead of your watchlist: there's a video on funnels in the Canvas series."
+  },
+  {
+   "id": "recap",
+   "title": "In short",
+   "say": "So: your assets, three readings each, | sorted, filtered and explained, one click from the full picture."
+  }
+ ]
+}

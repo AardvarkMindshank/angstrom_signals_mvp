@@ -1,0 +1,51 @@
+{
+ "title": "Snapshot: your day at a glance",
+ "spoken_title": "Snapshot",
+ "series": "Getting started",
+ "next": "Next: watchlists and the readings",
+ "slug": "g2-snapshot",
+ "close": "standard",
+ "intro_say": "Snapshot: your day at a glance.",
+ "steps": [
+  {
+   "id": "top",
+   "title": "Watch, read or listen",
+   "say": "Snapshot is the first page you see each day. | At the top, three ways to catch up: | the daily video with the Captain, | the Morning Outlook, the day ahead for the markets, | and your own Passage Plan, written for the assets you follow."
+  },
+  {
+   "id": "readit",
+   "title": "Read it",
+   "say": "Prefer to read? | Read it opens the full text, right here."
+  },
+  {
+   "id": "tides",
+   "title": "The Tides card",
+   "say": "Beside them, the Tides card sums up the big picture. | Is the tide coming in or going out, and how rough is the sea? | Is it a headwind or a tailwind for crypto and equity longs? | And the next big event on the calendar."
+  },
+  {
+   "id": "changed",
+   "title": "What changed",
+   "say": "What changed lists the readings that crossed a border you alert on since your last visit. | Under it, today's news sentiment for each market, from minus one hundred to plus one hundred, | with a short summary of the headlines behind the number."
+  },
+  {
+   "id": "extremes",
+   "title": "Highest and lowest",
+   "say": "Then the highest and lowest Trend in your watchlist, for crypto and for equities. | Click a name to open it."
+  },
+  {
+   "id": "funnels",
+   "title": "Your funnels",
+   "say": "Your funnels show how many assets passed each stage, | down to the Candidates at the end, and any flagged for watching."
+  },
+  {
+   "id": "markets",
+   "title": "Markets",
+   "say": "And Markets: crypto, sentiment and risk, the main stock indices, rates and the dollar, gold and oil. | Hover a card to see what it measures."
+  },
+  {
+   "id": "recap",
+   "title": "Snapshot in short",
+   "say": "That's Snapshot: | a video, an outlook and your own plan, | the big picture, what changed, | and the markets, all on one page."
+  }
+ ]
+}

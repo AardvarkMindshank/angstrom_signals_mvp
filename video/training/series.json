@@ -7,9 +7,24 @@
    "music": "video/music/training_1.mp3"
   },
   {
+   "name": "Ripples",
+   "voice": "bf_emma",
+   "music": "video/music/training_4.mp3"
+  },
+  {
+   "name": "Journal",
+   "voice": "bf_emma",
+   "music": "video/music/training_1.mp3"
+  },
+  {
    "name": "One asset",
    "voice": "bf_emma",
    "music": "video/music/training_2.mp3"
+  },
+  {
+   "name": "Charts",
+   "voice": "bf_emma",
+   "music": "video/music/training_3.mp3"
   },
   {
    "name": "The markets",
@@ -20,11 +35,6 @@
    "name": "Canvas",
    "voice": "bf_emma",
    "music": "video/music/training_4.mp3"
-  },
-  {
-   "name": "Journal",
-   "voice": "bf_emma",
-   "music": "video/music/training_1.mp3"
   },
   {
    "name": "Around the app",

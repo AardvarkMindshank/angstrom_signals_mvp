@@ -1,0 +1,41 @@
+{
+ "title": "Search, alerts and help",
+ "spoken_title": "Search, alerts and help",
+ "series": "Getting started",
+ "next": "Next: the Ripples series",
+ "slug": "g4-search-alerts-help",
+ "close": "standard",
+ "intro_say": "Search, alerts and help.",
+ "steps": [
+  {
+   "id": "search",
+   "title": "Search",
+   "say": "Search sits at the top of every page. | Type a name or a ticker, | and pick the asset to open its page."
+  },
+  {
+   "id": "topic",
+   "title": "Search a topic",
+   "say": "It works for topics too, such as ETFs. | Press Enter, and it gathers the headlines that mention it, | and your own Logbook entries too."
+  },
+  {
+   "id": "bell",
+   "title": "Alerts",
+   "say": "The bell holds your alerts. | A reading crossing a border you chose, a big story about an asset you follow, | a Radar scan finding a match, or new Candidates in a funnel."
+  },
+  {
+   "id": "settings",
+   "title": "Choosing alerts",
+   "say": "You choose which alerts you get in Settings, | in the app, by email, or both."
+  },
+  {
+   "id": "help",
+   "title": "Help and guides",
+   "say": "And the question mark opens Help. | A guide for every part of the app, | and every training video, in order."
+  },
+  {
+   "id": "recap",
+   "title": "In short",
+   "say": "Search to find anything, the bell to keep up, | and Help whenever you need it."
+  }
+ ]
+}

@@ -135,5 +135,55 @@ module.exports = function makeHelpers(page, scale) {
     h.zoomed = true;
   };
   h.unzoom = async () => { h.zooms.push({ t: h.now(), box: null }); h.zoomed = false; await page.waitForTimeout(250); };
+  // A summary box over the page: a kicker, a title and bullet points appearing one by one (Angus liked these in the
+  // old videos; 6 Dec 2026: every line now gets the same bullet, and a long line wraps under its own text, never
+  // under the bullet). h.uncard() fades it away.
+  h.card = async ({ kicker, title, lines = [], foot }) => {
+    if (h.zoomed) await h.unzoom();
+    await page.evaluate(([kicker, title, lines, foot]) => {
+      document.getElementById("demo-card")?.remove();
+      const dark = document.documentElement.classList.contains("night");
+      const veil = document.createElement("div");
+      veil.id = "demo-card";
+      Object.assign(veil.style, { position: "fixed", inset: "0", zIndex: 2147483600, pointerEvents: "none",
+        background: dark ? "rgba(2,6,23,.55)" : "rgba(15,23,42,.38)", display: "flex", alignItems: "center", justifyContent: "center",
+        opacity: "0", transition: "opacity .5s" });
+      const c = document.createElement("div");
+      Object.assign(c.style, { background: dark ? "#111a2e" : "#fff", color: dark ? "#f1f5f9" : "#0b2d6b", borderRadius: "18px",
+        padding: "30px 40px 28px", width: "640px", boxShadow: "0 20px 60px rgba(0,0,0,.35)",
+        border: dark ? "1px solid rgba(255,255,255,.08)" : "none",
+        font: "19px/1.45 Inter, system-ui, sans-serif", transform: "translateY(12px)", transition: "transform .5s" });
+      const add = (text, css) => { const n = document.createElement("div"); n.textContent = text; Object.assign(n.style, css); c.appendChild(n); return n; };
+      if (kicker) add(kicker, { font: "700 14px Inter, system-ui, sans-serif", letterSpacing: ".08em", textTransform: "uppercase",
+        color: "#c9971f", marginBottom: "6px" });
+      add(title, { font: "700 30px/1.2 Inter, system-ui, sans-serif", marginBottom: lines.length ? "16px" : "0" });
+      const list = document.createElement("ul");
+      Object.assign(list.style, { listStyle: "none", margin: "0", padding: "0" });
+      lines.forEach((t, i) => {
+        const li = document.createElement("li");
+        Object.assign(li.style, { display: "grid", gridTemplateColumns: "30px 1fr", alignItems: "start", padding: "6px 0",
+          color: dark ? "#cbd5e1" : "#334155", opacity: "0", transform: "translateX(-6px)",
+          transition: `opacity .45s ${0.4 + i * 0.45}s, transform .45s ${0.4 + i * 0.45}s` });
+        const dot = document.createElement("span");
+        Object.assign(dot.style, { width: "20px", height: "20px", marginTop: "3px", borderRadius: "50%", background: "#16a34a",
+          color: "#fff", font: "700 12px/20px Inter, system-ui, sans-serif", textAlign: "center" });
+        dot.textContent = "✓";
+        const txt = document.createElement("span");
+        txt.textContent = String(t).replace(/^✓\s*/, "");
+        li.appendChild(dot); li.appendChild(txt); list.appendChild(li);
+        requestAnimationFrame(() => requestAnimationFrame(() => { li.style.opacity = "1"; li.style.transform = "none"; }));
+      });
+      c.appendChild(list);
+      if (foot) add(foot, { marginTop: "14px", font: "15px/1.4 Inter, system-ui, sans-serif", color: dark ? "#94a3b8" : "#64748b" });
+      veil.appendChild(c);
+      document.documentElement.appendChild(veil);
+      requestAnimationFrame(() => { veil.style.opacity = "1"; c.style.transform = "none"; });
+    }, [kicker, title, lines, foot]);
+    await page.waitForTimeout(700);
+  };
+  h.uncard = async () => {
+    await page.evaluate(() => { const v = document.getElementById("demo-card"); if (v) { v.style.opacity = "0"; setTimeout(() => v.remove(), 600); } });
+    await page.waitForTimeout(650);
+  };
   return h;
 };
