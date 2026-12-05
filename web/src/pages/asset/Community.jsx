@@ -52,7 +52,7 @@ export default function Community({ row, score, votes, about }) {
 
       <section className="card">
         <h2>{T("Comments")}</h2>
-        <p className="sub">{String(row.asset_key || "").startsWith("Mood|") ? T("Short notes from members about this market. Each stays for 12 hours.") : T("Short notes from members about this asset. Each stays for 12 hours.")}</p>
+        <p className="sub">{String(row.asset_key || "").startsWith("Mood|") ? T("Short notes from members about this market's latest reading. They clear when the next reading comes in.") : T("Short notes from members about this asset's latest reading. They clear when the next reading comes in.")}</p>
         {score != null && (
           <form className="cform" onSubmit={(e) => { e.preventDefault(); if (text.trim()) act(async () => { await postComment(key, at, text, score, report.summary); setText(""); }); }}>
             <input type="text" maxLength={COMMENT_LIMIT} value={text} onChange={(e) => setText(e.target.value)}
@@ -62,7 +62,7 @@ export default function Community({ row, score, votes, about }) {
           </form>
         )}
         {msg && <p className="note bad">{msg}</p>}
-        {notes === null ? <p className="sub">{T("Loading…")}</p> : !notes.length ? <p className="sub">{T("No comments in the last 12 hours. Be the first.")}</p> : (
+        {notes === null ? <p className="sub">{T("Loading…")}</p> : !notes.length ? <p className="sub">{T("No comments on this reading yet. Be the first.")}</p> : (
           <ol className="comments">
             {notes.map((n) => (
               <li key={n.id}>
