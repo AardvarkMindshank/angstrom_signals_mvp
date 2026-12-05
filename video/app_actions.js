@@ -19,6 +19,36 @@ async function warm(h, keys) {
   }
 }
 
+
+// Ripples: mark the story covered by the most outlets in the middle of the pool (not at the faded left edge, not past
+// "now"), so a click on it sends out the ripple, fans out its outlets' icons and draws its lines.
+async function bigStory(h) {
+  return h.page.evaluate(() => {
+    const vis = [...document.querySelectorAll("main .rpnode")].map((n) => [n, n.getBoundingClientRect()])
+      .filter(([, r]) => r.width > 0 && r.left > innerWidth * 0.38 && r.right < innerWidth * 0.82 && r.top > 140 && r.bottom < innerHeight - 140);
+    const outlets = (n) => +((n.getAttribute("aria-label") || "").match(/(\d+) outlets/) || [0, 1])[1];
+    vis.sort((a, b) => outlets(b[0]) - outlets(a[0]) || b[1].width - a[1].width);
+    document.querySelectorAll("[data-demo-big]").forEach((n) => n.removeAttribute("data-demo-big"));
+    if (!vis.length) return false;
+    vis[0][0].setAttribute("data-demo-big", "1");
+    return true;
+  });
+}
+async function poolInView(h, ms = 1600) {
+  const top = await h.page.evaluate(() => {
+    const s = document.querySelector("main .rpstage");
+    return s ? s.getBoundingClientRect().top + window.scrollY : null;
+  });
+  if (top != null) await h.scroll(Math.max(0, top - 70), ms);
+}
+const ripplesSetup = async (h) => {
+  await warm(h, ["ripples"]);
+  await h.page.waitForSelector("main .rpnode", { timeout: 60000 }).catch(() => {});
+  await h.settle(2500);
+  await h.page.evaluate(() => window.scrollTo(0, 0));
+};
+const rbtn = (h, words) => h.page.locator("main .rpbar button").filter({ hasText: words }).first();
+
 const tab = (h, words) => h.page.locator("main nav.tabs a").filter({ hasText: words }).first();
 const panelBtn = (h, n) => h.page.locator("header .panelbtn").nth(n);
 
@@ -518,6 +548,10 @@ module.exports = {
       await h.part(2);
       const tv = tabs.filter({ hasText: "Training videos" }).first();
       if (await tv.count()) { await h.press(tv, false); await h.settle(800); await h.scroll(240, 1600); }
+      await h.part(3);
+      await h.scroll(0, 1200);
+      const fb = tabs.filter({ hasText: "Feedback" }).first();
+      if (await fb.count()) { await h.press(fb, false); await h.settle(600); await h.moveTo(640, 400, 800); }
     },
     recap: async (h) => {
       await h.card({ kicker: "Getting around", title: "Search, alerts and help",
@@ -525,6 +559,487 @@ module.exports = {
                 "Settings: which alerts, in the app or by email", "Help: a guide for every page, and every video"] });
       await h.part(1);
       await h.wait(1500);
+      await h.uncard();
+    },
+  },
+  // --------------------------------------------------------------------------------------------- Ripples 1: the pool
+  "r1-ripples": {
+    setup: ripplesSetup,
+    pool: async (h) => {
+      await h.moveTo(640, 200, 800);
+      await poolInView(h, 1800);
+      await h.part(1);
+      await h.moveTo(320, 360, 1400);
+      await h.moveTo(1020, 360, 2200);
+      await h.part(2);
+      const lbl = h.page.locator("main .rpraillbl");
+      for (let i = 0; i < Math.min(3, await lbl.count()); i++) await h.glide(lbl.nth(i), 700);
+    },
+    size: async (h) => {
+      if (await bigStory(h)) await h.glide("main .rpnode[data-demo-big]", 600);
+      await h.part(1);
+      await h.moveTo(820, 300, 1200);
+      await h.part(2);
+      const heat = rbtn(h, "Heat");
+      if (await heat.count()) {
+        await h.scroll(0, 1400);
+        await h.spot(heat, 5); await h.glide(heat, 300); await h.unspot();
+        if ((await heat.getAttribute("aria-pressed")) === "true") { await h.press(heat, false); await h.wait(1200); }
+        await h.press(heat, false);
+        await poolInView(h, 1600);
+        await h.wait(1200);
+      }
+    },
+    pick: async (h) => {
+      if (await bigStory(h)) {
+        await h.glide("main .rpnode[data-demo-big]", 500);
+        await h.page.locator("main .rpnode[data-demo-big]").click().catch(() => {});
+      }
+      await h.part(1);
+      await h.wait(1200);
+      await h.part(2);
+      await h.wait(2500);
+    },
+    read: async (h) => {
+      const r = h.page.locator("main .rpright h2").first();
+      if (await r.count()) { await h.scrollTo(r, 2200); await h.glide(r, 400); }
+      await h.part(1);
+      const tags = h.page.locator("main .rpright .rptags").first();
+      if (await tags.count()) await h.glide(tags, 500);
+      await h.part(2);
+      const src = h.page.locator("main .rpright a.rpsrc").first();
+      if (await src.count()) { await h.scrollTo(src, 1600); await h.glide(src, 600); await h.glide(h.page.locator("main .rpright .rpread").first(), 600); }
+    },
+    chips: async (h) => {
+      const chip = h.page.locator("main .rpchip").first();
+      if (await chip.count()) { await h.scrollTo(chip, 2000); }
+      await h.moveTo(500, 500, 900);
+      await h.part(1);
+      const chips = h.page.locator("main .rpchip");
+      for (let i = 0; i < Math.min(3, await chips.count()); i++) await h.glide(chips.nth(i), 600);
+      await h.part(2);
+      // the chip with the most stories (the label ends "×190")
+      const best = await h.page.evaluate(() => {
+        const cs = [...document.querySelectorAll("main .rpchip:not(.topic)")];
+        cs.forEach((c) => c.removeAttribute("data-demo-chip"));
+        const n = (c) => +((c.textContent.match(/×(\d+)/) || [0, 0])[1]);
+        cs.sort((a, b) => n(b) - n(a));
+        if (cs[0]) cs[0].setAttribute("data-demo-chip", "1");
+        return !!cs[0];
+      });
+      if (best) { await h.press("main .rpchip[data-demo-chip]", false); await h.wait(600); await poolInView(h, 1800); await h.wait(2000); }
+    },
+    recap: async (h) => {
+      await h.card({ kicker: "Ripples", title: "Reading the pool",
+        lines: ["Each circle is a story, placed by when it landed", "Bigger: more outlets carry it",
+                "Green upbeat, red downbeat, grey mixed", "Pick a story or an asset to see what it touches"] });
+      await h.part(2);
+      await h.wait(1500);
+      await h.uncard();
+    },
+  },
+
+  // ------------------------------------------------------------------------------------- Ripples 2: your assets
+  "r2-your-assets": {
+    setup: ripplesSetup,
+    rail: async (h) => {
+      await poolInView(h, 1800);
+      const yi = h.page.locator("main .rpyi");
+      if (await yi.count()) { await h.spot(h.page.locator("main .rpyou").first(), 6); await h.glide(yi.first(), 500); }
+      await h.part(1);
+      if (await yi.count() > 1) await h.glide(yi.nth(1), 600);
+      await h.part(3);
+      if (await yi.count() > 2) await h.glide(yi.nth(2), 600);
+      await h.wait(800);
+      await h.unspot();
+    },
+    pickasset: async (h) => {
+      const yi = h.page.locator("main .rpyi.news");
+      const one = (await yi.count()) ? yi.first() : h.page.locator("main .rpyi").first();
+      if (await one.count()) { await h.press(one, false); }
+      await h.part(1);
+      await h.wait(2200);
+      await h.part(2);
+      const r = h.page.locator("main .rpright h2").first();
+      if (await r.count()) { await h.scrollTo(r, 2200); await h.glide(r, 400); }
+    },
+    foryou: async (h) => {
+      const fy = h.page.locator("main .rpfyhead").first();
+      if (await fy.count()) {
+        if ((await fy.getAttribute("aria-expanded")) !== "true") await h.press(fy, false);
+        await h.scrollTo(fy, 2400); await h.glide(fy, 400);
+      }
+      await h.part(1);
+      const p1 = h.page.locator("main .rpfyhead ~ * p").first();
+      if (await p1.count()) await h.glide(p1, 600);
+      await h.part(2);
+      const p2 = h.page.locator("main .rpfyhead ~ * p").nth(1);
+      if (await p2.count()) await h.glide(p2, 600);
+    },
+    insights: async (h) => {
+      const ins = h.page.locator("main .rpin");
+      if (await ins.count()) { await h.scrollTo(ins.first(), 1800); }
+      for (let i = 0; i < Math.min(4, await ins.count()); i++) { await h.part(i + 1); await h.glide(ins.nth(i), 500); }
+    },
+    tone: async (h) => {
+      const t = h.page.locator("main .rptonehead").first();
+      if (await t.count()) { await h.scrollTo(t, 2000); await h.glide(t, 400); }
+      await h.part(1);
+      const rows = h.page.locator("main .rptone");
+      for (let i = 0; i < Math.min(3, await rows.count()); i++) await h.glide(rows.nth(i), 600);
+    },
+    recap: async (h) => {
+      await h.card({ kicker: "Ripples", title: "Your assets in the news",
+        lines: ["Your watchlist and positions, with their story counts", "Pick one to light up its stories",
+                "For you: what the news means for what you hold", "The tone of the news for each of your assets"] });
+      await h.part(1);
+      await h.wait(1500);
+      await h.uncard();
+    },
+  },
+
+  // ---------------------------------------------------------------------------------- Ripples 3: finding stories
+  "r3-finding-stories": {
+    setup: ripplesSetup,
+    filters: async (h) => {
+      const bar = h.page.locator("main .rpbar .chips").first();
+      if (await bar.count()) { await h.spot(bar, 6); await h.glide(bar, 300); }
+      await h.part(1);
+      await h.unspot();
+      for (const w of ["Crypto", "Stocks", "Markets & policy"]) {
+        const b = h.page.locator("main .rpbar .chips button").filter({ hasText: new RegExp("^" + w.replace("&", "&") + "$") }).first();
+        if (await b.count()) { await h.press(b, false); await h.wait(1300); }
+      }
+      const all = h.page.locator("main .rpbar .chips button").filter({ hasText: /^All$/ }).first();
+      if (await all.count()) await h.press(all, false);
+    },
+    mine: async (h) => {
+      const w = h.page.locator("main .rpbar .rpmine").filter({ hasText: "Watchlist" }).first();
+      if (await w.count()) { await h.press(w, false); await h.wait(600); await poolInView(h, 1600); await h.wait(1800); await h.scroll(0, 1400); await h.press(w, false); }
+    },
+    search: async (h) => {
+      const box = h.page.locator("main .rpsbox input").first();
+      if (await box.count()) { await h.spot(h.page.locator("main .rpsbox").first(), 5); await h.press(box, false); await h.unspot(); }
+      await h.part(1);
+      if (await box.count()) { await box.pressSequentially("Bitc", { delay: 90 }); await h.wait(1400); }
+      await h.part(2);
+      const opt = h.page.locator("main .rpsugg button, main [role=listbox] button").first();
+      if (await opt.count()) { await h.press(opt, false); await h.wait(800); }
+      else if (await box.count()) { await box.press("Enter").catch(() => {}); }
+      await poolInView(h, 1600);
+      await h.wait(1500);
+    },
+    alert: async (h) => {
+      await h.scroll(0, 1400);
+      const bell = h.page.locator("main .rpqbell").first();
+      if (await bell.count()) { await h.spot(bell, 6); await h.glide(bell, 300); }
+      await h.part(2);
+      await h.wait(1200);
+      await h.unspot();
+      const clear = h.page.locator("main .rpqclear:not(.rpqbell)").first();
+      if (await clear.count()) await h.press(clear, false);
+    },
+    list: async (h) => {
+      const head = h.page.locator("main .rplisthead").first();
+      if (await head.count()) { await h.scrollTo(head, 3000); await h.glide(head, 400); }
+      await h.part(1);
+      const row = h.page.locator("main .rprow2.rpart").nth(1);
+      if (await row.count()) { await h.press(row, false); await h.wait(700); await poolInView(h, 2400); await h.wait(2200); }
+    },
+    recap: async (h) => {
+      await h.card({ kicker: "Ripples", title: "Finding the stories that matter",
+        lines: ["Show one market, or only your own assets", "Search by asset, outlet, topic or word",
+                "Turn a search into an alert", "Pick any story in the list to see its ripple"] });
+      await h.part(2);
+      await h.wait(1500);
+      await h.uncard();
+    },
+  },
+
+  // --------------------------------------------------------------------------------------- Ripples 4: replay
+  "r4-replay": {
+    setup: ripplesSetup,
+    live: async (h) => {
+      const seg = h.page.locator('main .seg[aria-label="Live or replay"]').first();
+      if (await seg.count()) { await h.spot(seg, 6); await h.glide(seg, 300); }
+      await h.wait(1500);
+      await h.unspot();
+      await poolInView(h, 1600);
+      await h.moveTo(1000, 340, 1200);
+    },
+    replay: async (h) => {
+      await h.scroll(0, 1400);
+      const rep = h.page.locator('main .seg[aria-label="Live or replay"] button').filter({ hasText: "Replay" }).first();
+      await h.part(1);
+      if (await rep.count()) await h.press(rep, false);
+      await h.page.waitForSelector("main .rpreplay", { timeout: 10000 }).catch(() => {});
+      await h.part(2);
+      await poolInView(h, 1600);
+      await h.wait(3500);
+    },
+    controls: async (h) => {
+      const bar = h.page.locator("main .rpreplay").first();
+      if (await bar.count()) { await h.scrollTo(bar, 1400); await h.spot(bar, 6); }
+      const sel = h.page.locator("main .rpreplay select");
+      if (await sel.count()) await h.glide(sel.nth(0), 500);
+      await h.part(1);
+      if (await sel.count() > 1) await h.glide(sel.nth(1), 500);
+      await h.part(2);
+      await h.unspot();
+      const scrub = h.page.locator("main .rpscrub").first();
+      if (await scrub.count()) {
+        const b = await h.box(scrub);
+        if (b) {
+          await h.moveTo(b.x + b.width * 0.3, b.y + b.height / 2, 600);
+          await h.page.mouse.down();
+          await h.moveTo(b.x + b.width * 0.6, b.y + b.height / 2, 1600);
+          await h.page.mouse.up();
+        }
+      }
+      await poolInView(h, 1600);
+      await h.wait(1500);
+    },
+    back: async (h) => {
+      await h.scroll(0, 1400);
+      const live = h.page.locator('main .seg[aria-label="Live or replay"] button').filter({ hasText: "Live" }).first();
+      if (await live.count()) await h.press(live, false);
+      await h.wait(800);
+    },
+    popout: async (h) => {
+      const pop = h.page.locator('main .rpbar button[title="Open in its own window, for another screen"]').first();
+      if (await pop.count()) { await h.spot(pop, 6); await h.glide(pop, 300); }    // pointed at, not opened
+      await h.part(1);
+      await h.wait(1500);
+      await h.unspot();
+    },
+    recap: async (h) => {
+      await h.card({ kicker: "Ripples", title: "Live, or replayed",
+        lines: ["Live: new stories land as they happen", "Replay any of the last seven days, at your speed",
+                "Drag the slider to any moment", "Its own window, for a second screen"],
+        foot: "We're adding to Ripples all the time: tell us what you'd like next, with Feedback in Help." });
+      await h.part(2);
+      await h.wait(2000);
+      await h.uncard();
+    },
+  },
+  // ------------------------------------------------------------------------------------------ Journal 1: overview
+  "j1-journal": {
+    setup: async (h) => {
+      await warm(h, ["journal"]);
+      await h.page.waitForSelector("main h2", { timeout: 60000 }).catch(() => {});
+      await h.settle(1500);
+      await h.page.evaluate(() => window.scrollTo(0, 0));
+    },
+    tabs: async (h) => {
+      const tabs = h.page.locator("main nav a");
+      if (await tabs.count()) { await h.spot(h.page.locator("main nav").first(), 6); await h.glide(tabs.nth(0), 400); }
+      await h.part(1);
+      for (let i = 1; i < 3; i++) await h.glide(tabs.nth(i), 500);
+      await h.part(2);
+      await h.glide(tabs.nth(3), 500);
+      await h.wait(800);
+      await h.unspot();
+    },
+    month: async (h) => {
+      const head = h.page.locator("main h2").first();
+      await h.scrollTo(head, 1600);
+      await h.glide(head, 400);
+      await h.part(1);
+      await h.moveTo(300, 330, 900);
+      await h.moveTo(640, 330, 1200);
+      await h.part(2);
+      await h.moveTo(980, 330, 1200);
+      await h.part(3);
+      await h.moveTo(640, 420, 900);
+    },
+    period: async (h) => {
+      await h.scroll(0, 1400);
+      const q = h.page.locator("main a.segl").filter({ hasText: /^Quarter$/ }).first();
+      const w = h.page.locator("main a.segl").filter({ hasText: /^Week$/ }).first();
+      if (await w.count()) { await h.press(w); await h.wait(1200); }
+      if (await q.count()) { await h.press(q); await h.wait(800); }
+    },
+    weeks: async (h) => {
+      const w = h.page.locator("main h2").filter({ hasText: "Week by week" }).first();
+      if (await w.count()) { await h.scrollTo(w, 2000); await h.glide(w, 400); }
+      await h.part(1);
+      await h.moveTo(400, 420, 1200);
+      await h.moveTo(900, 420, 1400);
+    },
+    calendar: async (h) => {
+      const m = h.page.locator("main h2").filter({ hasText: "Your month" }).first();
+      if (await m.count()) { await h.scrollTo(m, 2200); await h.glide(m, 400); }
+      await h.part(1);
+      await h.moveTo(360, 430, 1200);
+      await h.moveTo(560, 470, 1200);
+    },
+    trades: async (h) => {
+      const m = h.page.locator("main h2").filter({ hasText: "Mood and activity" }).first();
+      if (await m.count()) { await h.scrollTo(m, 2000); await h.glide(m, 400); }
+      await h.part(1);
+      const t = h.page.locator("main h2").filter({ hasText: "Your trades over time" }).first();
+      if (await t.count()) { await h.scrollTo(t, 2200); await h.glide(t, 400); }
+      await h.part(2);
+      await h.moveTo(700, 480, 1500);
+    },
+    recap: async (h) => {
+      await h.card({ kicker: "Journal", title: "The Overview",
+        lines: ["How often you journal your trading days", "Whether you keep the course you chart",
+                "Your mood beside your activity", "Every trade over time, asset by asset"] });
+      await h.part(2);
+      await h.wait(1500);
+      await h.uncard();
+    },
+  },
+
+  // ----------------------------------------------------------------------------------------- Journal 2: Daily log
+  "j2-daily-log": {
+    setup: async (h) => {
+      await warm(h, ["journal/day"]);
+      await h.page.waitForSelector("main h2", { timeout: 60000 }).catch(() => {});
+      await h.settle(1500);
+      await h.page.evaluate(() => window.scrollTo(0, 0));
+    },
+    days: async (h) => {
+      const today = h.page.locator("main button").filter({ hasText: /^Today$/ }).first();
+      const days = h.page.locator("main .jweek button, main .jtoprow button");
+      await h.moveTo(640, 150, 800);
+      await h.part(1);
+      if (await days.count() > 2) { await h.glide(days.nth(2), 500); await h.glide(days.nth(4), 500); }
+      if (await today.count()) await h.glide(today, 500);
+    },
+    week: async (h) => {
+      const w = h.page.locator("main").getByText("This week's trading days", { exact: false }).first();
+      if (await w.count()) { await h.spot(w.locator("xpath=.."), 8); await h.glide(w, 400); await h.wait(2600); await h.unspot(); }
+    },
+    checkin: async (h) => {
+      const c = h.page.locator("main h2").filter({ hasText: /^Check in on/ }).first();
+      if (await c.count()) { await h.scrollTo(c, 1800); await h.glide(c, 400); }
+      await h.part(1);
+      const tr = h.page.locator("main .jtrades, main .jtraded").first();
+      if (await tr.count()) await h.glide(tr, 500);
+      await h.part(2);
+      // a mood and two words, picked for the film (nothing is saved: Save is never pressed)
+      for (const w of ["Good"]) { const b = h.page.locator("main button").filter({ hasText: new RegExp("^" + w + "$") }).first(); if (await b.count()) { await h.press(b, false); await h.wait(500); } }
+      await h.part(3);
+      for (const w of ["Patient", "With the signals"]) { const b = h.page.locator("main button").filter({ hasText: new RegExp("^" + w + "$") }).first(); if (await b.count()) { await h.press(b, false); await h.wait(500); } }
+      await h.part(4);
+      const note = h.page.locator("main textarea").first();
+      if (await note.count()) await h.glide(note, 500);
+    },
+    course: async (h) => {
+      const c = h.page.locator("main h2").filter({ hasText: /Pre-Trading Check-in/ }).first();
+      const m = h.page.locator("main").getByText("Morning Outlook and Passage Plan", { exact: false }).first();
+      if (await m.count()) { await h.scrollTo(m, 2000); await h.glide(m, 400); }
+      await h.part(1);
+      await h.wait(800);
+      await h.part(2);
+      if (await c.count()) { await h.scrollTo(c, 2000); await h.glide(c, 400); }
+      const y0 = await h.page.evaluate(() => window.scrollY);
+      await h.scroll(y0 + 240, 1800);
+    },
+    positions: async (h) => {
+      const o = h.page.locator("main h2").filter({ hasText: /Open positions/ }).first();
+      if (await o.count()) { await h.scrollTo(o, 2200); await h.glide(o, 400); }
+      await h.part(1);
+      const w = h.page.locator("main h2").filter({ hasText: /^Your watchlist$/ }).first();
+      if (await w.count()) { await h.scrollTo(w, 2200); await h.glide(w, 400); }
+    },
+    after: async (h) => {
+      const a = h.page.locator("main h2").filter({ hasText: /Post-Trading Check-in/ }).first();
+      if (await a.count()) { await h.scrollTo(a, 2400); await h.glide(a, 400); }
+      await h.part(1);
+      await h.moveTo(600, 460, 1200);
+    },
+    recap: async (h) => {
+      await h.card({ kicker: "Journal", title: "Your Daily log",
+        lines: ["Check in on your last trading day: mood and a few words", "Watch, listen to or read the day's plan",
+                "Chart today's course, and the limits you'll keep", "Check in again at the end of the day"] });
+      await h.part(1);
+      await h.wait(1500);
+      await h.uncard();
+    },
+  },
+
+  // ------------------------------------------------------------------------------------------ Journal 3: Trade log
+  "j3-trade-log": {
+    setup: async (h) => {
+      await warm(h, ["journal/trades"]);
+      await h.page.waitForSelector("main h2, main .card", { timeout: 60000 }).catch(() => {});
+      await h.settle(2000);
+      await h.page.evaluate(() => window.scrollTo(0, 0));
+    },
+    intro: async (h) => {
+      await h.moveTo(640, 300, 800);
+      await h.part(1);
+      await h.moveTo(400, 420, 1000);
+      await h.part(2);
+      const y = h.page.locator("main button").filter({ hasText: /^Yours$/ }).first();
+      if (await y.count()) { await h.spot(y.locator("xpath=.."), 6); await h.glide(y, 400); await h.wait(1200); await h.unspot(); }
+    },
+    platforms: async (h) => {
+      const m = h.page.locator('main a[href="#journal/trades/manage"]').first();
+      if (await m.count()) { await h.spot(m, 5); await h.glide(m, 400); await h.unspot(); await h.press(m); }
+      h.arrived();
+      const c = h.page.locator("main").getByText("Connect a platform", { exact: false }).first();
+      if (await c.count()) { await h.scrollTo(c, 2200); await h.glide(c, 400); }
+      await h.part(1);
+      for (const w of ["eToro", "Binance", "Coinbase"]) {
+        const b = c.locator("xpath=..").locator("button").filter({ hasText: new RegExp("^" + w + "$") }).first();
+        if (await b.count()) { await h.press(b, false); await h.wait(700); }
+      }
+      await h.part(2);
+      await h.wait(600);
+    },
+    readonly: async (h) => {
+      const b = h.page.locator("main button").filter({ hasText: /^Binance$/ }).last();
+      if (await b.count()) await h.press(b, false);
+      const steps = h.page.locator("main ol li, main .jstep");
+      await h.part(1);
+      if (await steps.count()) { await h.glide(steps.first(), 600); }
+      await h.part(2);
+      if (await steps.count() > 1) await h.glide(steps.nth(1), 600);
+      await h.part(3);
+      if (await steps.count() > 2) await h.glide(steps.nth(2), 600);
+    },
+    performance: async (h) => {
+      await h.scroll(0, 1400);
+      const all = h.page.locator("main .tabs a, main nav a, main button").filter({ hasText: /^(All platforms|eToro)$/ }).first();
+      if (await all.count()) { await h.press(all); }
+      const perf = h.page.locator("main button, main a").filter({ hasText: /^Performance$/ }).first();
+      if (await perf.count()) await h.press(perf);
+      await h.part(1);
+      await h.moveTo(400, 420, 900);
+      await h.moveTo(800, 420, 1200);
+      await h.part(2);
+      for (const r of ["3Y", "All"]) { const b = h.page.locator("main button").filter({ hasText: new RegExp("^" + r + "$") }).last(); if (await b.count()) { await h.press(b); await h.wait(700); } }
+      const y0 = await h.page.evaluate(() => window.scrollY);
+      await h.scroll(y0 + 300, 2000);
+    },
+    tabs: async (h) => {
+      for (const [k, name] of [[0, "Edge"], [1, "Risk & exits"], [2, "Behaviour"]]) {
+        if (k) await h.part(k);
+        await h.scroll(0, 1200);
+        const b = h.page.locator("main button, main a").filter({ hasText: new RegExp("^" + name.replace("&", "&") + "$") }).first();
+        if (await b.count()) { await h.press(b); await h.wait(600); await h.scroll(260, 1800); }
+      }
+    },
+    open: async (h) => {
+      await h.scroll(0, 1200);
+      const o = h.page.locator("main button, main a").filter({ hasText: /^Open now$/ }).first();
+      if (await o.count()) { await h.press(o); await h.scroll(220, 1600); }
+      await h.part(1);
+      await h.scroll(0, 1200);
+      const t = h.page.locator("main button, main a").filter({ hasText: /^Trades$/ }).first();
+      if (await t.count()) { await h.press(t); await h.scroll(240, 1800); }
+    },
+    recap: async (h) => {
+      await h.card({ kicker: "Journal", title: "The Trade log",
+        lines: ["eToro, Binance and Coinbase today, with more on the way", "Read-only keys, stored encrypted: it can never trade",
+                "Performance, edge, risk and behaviour", "Every trade, with the readings at entry and exit"],
+        foot: "Want another platform? Ask with Feedback in Help." });
+      await h.part(2);
+      await h.wait(2000);
       await h.uncard();
     },
   },

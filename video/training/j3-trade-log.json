@@ -1,0 +1,47 @@
+{
+ "series": "Journal",
+ "close": "standard",
+ "sample": true,
+ "title": "The Trade log and your platforms",
+ "spoken_title": "the Trade log and your platforms",
+ "next": "Next: the One asset series",
+ "slug": "j3-trade-log",
+ "intro_say": "The Trade log and your platforms.",
+ "steps": [
+  {
+   "id": "intro",
+   "title": "Your trades, automatically",
+   "say": "The Trade log fills itself in. | Link your trading platform once, and every trade comes in by itself, | your own and the ones you copy."
+  },
+  {
+   "id": "platforms",
+   "title": "Linking a platform",
+   "say": "Manage is where you link them. | Today that's eToro, Binance and Coinbase, | and we're adding more as members ask for them."
+  },
+  {
+   "id": "readonly",
+   "title": "Read-only",
+   "say": "Each one has its own short steps. | You create a read-only key on the platform and paste it here. | Market Navi stores it encrypted, and can only read your trades. | It can never place, change or close a trade."
+  },
+  {
+   "id": "performance",
+   "title": "Performance",
+   "say": "Back on the Trade log: Performance. | Your result, win rate, profit factor and the average trade, | over the last year, three years, five, or all of it."
+  },
+  {
+   "id": "tabs",
+   "title": "Edge, risk and behaviour",
+   "say": "Edge shows where your results come from. | Risk and exits, how you size and close your trades. | And Behaviour, the habits behind them."
+  },
+  {
+   "id": "open",
+   "title": "Open now and every trade",
+   "say": "Open now lists what you hold right now, | and Trades lists every trade, with the readings when you opened and closed it."
+  },
+  {
+   "id": "recap",
+   "title": "In short",
+   "say": "Link a platform once, read-only, | and your trades, results and habits are always up to date. | Want another platform? Tell us with Feedback in Help: we add what members ask for, fast."
+  }
+ ]
+}

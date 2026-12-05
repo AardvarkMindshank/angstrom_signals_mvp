@@ -1,0 +1,53 @@
+{
+ "series": "Journal",
+ "close": "standard",
+ "sample": true,
+ "title": "The Journal at a glance",
+ "spoken_title": "the Journal at a glance",
+ "next": "Next: your Daily log",
+ "slug": "j1-journal",
+ "intro_say": "The Journal: your trading day, in one place.",
+ "opening_image": "video/training/art/banner.jpg",
+ "opening_clip": {
+  "video": "video/marketing/clips/couple_point.mp4",
+  "from_part": 2
+ },
+ "opening_say": "Good traders keep a journal. Most of us mean to, and don't. | Market Navi's Journal makes it quick: it fills itself in from your trades, and asks you only what it can't know. | In this series: the overview of how you're doing, | your Daily log, from the morning plan to the evening check-in, | and the Trade log, linked straight to your trading platforms.",
+ "steps": [
+  {
+   "id": "tabs",
+   "title": "Four parts",
+   "say": "The Journal has four parts: | the Overview, the Daily log, the Trade log, | and Review, which writes up your week every Monday."
+  },
+  {
+   "id": "month",
+   "title": "This month so far",
+   "say": "The Overview starts with this month so far: | trading days journaled, days traded, whether you kept your course, | trades with a purpose, and trades closed up. | Each one compared with last month."
+  },
+  {
+   "id": "period",
+   "title": "Week, month or quarter",
+   "say": "Switch between the week, the month and the quarter."
+  },
+  {
+   "id": "weeks",
+   "title": "Week by week",
+   "say": "Week by week shows the last eight weeks, one column each. | Every trading day or trade is one dot, so the mix of colours tells the story."
+  },
+  {
+   "id": "calendar",
+   "title": "Your month",
+   "say": "Your month puts it on a calendar: | whether you kept your course, your mood, and your trades, each day. | Tap a day to open it."
+  },
+  {
+   "id": "trades",
+   "title": "Your trades over time",
+   "say": "Then your mood beside your activity, | and every trade over time, asset by asset, | so you can see how you trade, not just how you did."
+  },
+  {
+   "id": "recap",
+   "title": "In short",
+   "say": "The Overview: | how often you journal, how well you keep your plan, | and how your trades turned out, at a glance."
+  }
+ ]
+}
