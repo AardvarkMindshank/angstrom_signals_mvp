@@ -4182,5 +4182,6 @@
   "Zoom in": "放大",
   "Zoom out": "缩小",
   "Zoom to where the stages qualified": "放大到各阶段通过之处",
-  "Show the whole chart": "显示整张图表"
+  "Show the whole chart": "显示整张图表",
+  "Zoom with the buttons, drag to move along.": "用按钮缩放，拖动以平移。"
 }

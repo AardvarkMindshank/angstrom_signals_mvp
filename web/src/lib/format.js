@@ -58,3 +58,5 @@ export function ago(iso, now = Date.now()) {
 export const dayOf = (iso) => (iso ? dt("do", { day: "numeric", month: "short", year: "numeric" }).format(new Date(iso)) : "—");
 // The day a moment fell on, short ("5 Dec"), in the member's own time zone: chart axes of timestamped candles.
 export const dayMonthOf = (iso) => (iso ? dt("dmo", { day: "numeric", month: "short" }).format(new Date(iso)) : "—");
+// The weekday and day a moment fell on ("Fri, Dec 4"), in the member's own time zone: zoomed-in chart axes.
+export const weekdayOf = (iso) => (iso ? dt("wdo", { weekday: "short", day: "numeric", month: "short" }).format(new Date(iso)) : "—");

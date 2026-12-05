@@ -4182,5 +4182,6 @@
   "Zoom in": "확대",
   "Zoom out": "축소",
   "Zoom to where the stages qualified": "단계가 통과된 구간으로 확대",
-  "Show the whole chart": "차트 전체 보기"
+  "Show the whole chart": "차트 전체 보기",
+  "Zoom with the buttons, drag to move along.": "버튼으로 확대/축소, 끌어서 이동."
 }

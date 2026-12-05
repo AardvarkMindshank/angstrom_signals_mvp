@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { T } from "../../lib/i18n.js";
-import { moment, ago, usd, pct, dayMonthOf } from "../../lib/format.js";
+import { moment, ago, usd, pct, dayMonthOf, weekdayOf } from "../../lib/format.js";
 import { call } from "../../lib/service.js";
 import Icon from "../../components/Icon.jsx";
 
@@ -164,7 +164,7 @@ function SinceChart({ c, since, floor, status, stages, tracked }) {
   return (
     <div className="fsince">
       <div className="fstools">
-        <span className="m fsread">{h ? <>{moment(h[0])} · <b>{usd(h[4])}</b></> : T("Scroll to zoom, drag to move along.")}</span>
+        <span className="m fsread">{h ? <>{moment(h[0])} · <b>{usd(h[4])}</b></> : (typeof window !== "undefined" && window.matchMedia && window.matchMedia("(hover: none)").matches ? T("Zoom with the buttons, drag to move along.") : T("Scroll to zoom, drag to move along."))}</span>
         <div className="chips" role="group" aria-label={T("Zoom")}>
           <button type="button" onClick={() => zoomAt(1, 0.6)} title={T("Zoom in")} aria-label={T("Zoom in")}><Icon n="zoom-in" size={16} /></button>
           <button type="button" onClick={() => zoomAt(1, 1.6)} disabled={!zoomed} title={T("Zoom out")} aria-label={T("Zoom out")}><Icon n="zoom-out" size={16} /></button>
@@ -211,7 +211,7 @@ function SinceChart({ c, since, floor, status, stages, tracked }) {
         </div>
       )}
       <div className="fsaxis m" aria-hidden="true">
-        {ticks.filter((_, j) => j % every === 0).map((i) => <span key={days[i]} style={{ left: `${((i - a) / m) * 100}%` }}>{short ? moment(days[i]) : dayMonthOf(days[i])}</span>)}
+        {ticks.filter((_, j) => j % every === 0).map((i) => <span key={days[i]} style={{ left: `${((i - a) / m) * 100}%` }}>{short ? weekdayOf(days[i]) : dayMonthOf(days[i])}</span>)}
       </div>
       {mi >= 0 ? (
         <p className="fsincenote">

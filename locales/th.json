@@ -4182,5 +4182,6 @@
   "Zoom in": "ซูมเข้า",
   "Zoom out": "ซูมออก",
   "Zoom to where the stages qualified": "ซูมไปยังช่วงที่ขั้นต่าง ๆ ผ่าน",
-  "Show the whole chart": "แสดงกราฟทั้งหมด"
+  "Show the whole chart": "แสดงกราฟทั้งหมด",
+  "Zoom with the buttons, drag to move along.": "ซูมด้วยปุ่ม ลากเพื่อเลื่อนดู"
 }
