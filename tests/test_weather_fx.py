@@ -55,3 +55,19 @@ def test_the_grade_is_the_same_all_over_the_picture():
     frame = w.frames((40, 40), "changeable", "out", sky, clear, 25.0)        # changeable: no rain to tell apart
     out = frame(np.full((40, 40, 3), 200, np.uint8), 0.0).astype(int)
     assert (out[:, 0] == out[:, 39]).all()                  # left and right alike, whoever stands where
+
+
+def test_every_regular_presenter_clip_gets_the_weather():
+    """Each line a regular presenter can say, every weather, weekday and weekend, maps to a picture with a weather
+    mask, including clips filmed in later packs listed outside the *_library.json files (5 Dec 2026: the captain's
+    weekend welcome and story signpost went out without the rain)."""
+    import daily_video as dv
+    import weather_fx as wf
+
+    missing = []
+    for who in ("cap", "admiral", "cat", "cook", "deck", "mate", "nav", "rat"):
+        for line in dv.SET_LINES:
+            for n in (1, 2):
+                if not wf.scene_for(f"{who}_{line}_{n}_1.mp4"):
+                    missing.append(f"{who}_{line}_{n}")
+    assert missing == []

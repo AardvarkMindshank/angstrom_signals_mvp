@@ -64,8 +64,12 @@ def visual_level(weather: str | None, words: str = "") -> str | None:
 @lru_cache(maxsize=1)
 def _pictures() -> dict:
     """{job id: picture stem} from the clip libraries (each clip was made from one picture)."""
+    # Every clip list, not only the *_library.json ones: later packs (the weekend welcome and the story signpost,
+    # outlook_captain_weekend.json, pack2_story_weekend_crew.json) are listed in files of their own, and their clips
+    # went out without the weather (Angus, 5 Dec 2026). The main libraries are read last, so they win any clash.
     out = {}
-    for f in LIBRARIES.glob("*_library.json"):
+    files = sorted(LIBRARIES.glob("*.json"), key=lambda f: (f.name.endswith("_library.json"), f.name))
+    for f in files:
         try:
             jobs = json.loads(f.read_text()).get("jobs") or []
         except Exception:
