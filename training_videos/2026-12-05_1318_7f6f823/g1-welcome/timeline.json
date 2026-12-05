@@ -1,0 +1,125 @@
+{
+ "steps": [
+  {
+   "id": "snapshot",
+   "start": 0,
+   "say": "Snapshot is where the day starts. | The daily video, the Morning Outlook, and your own Passage Plan, written for your watchlist."
+  },
+  {
+   "id": "tidescard",
+   "start": 7.972,
+   "say": "Beside them, the Tide: the big picture, and whether it's helping or hindering crypto and equities."
+  },
+  {
+   "id": "changed",
+   "start": 14.171,
+   "say": "Further down: what changed since your last visit, | and how today's news reads for each market, from minus one hundred to plus one hundred."
+  },
+  {
+   "id": "markets",
+   "start": 22.932,
+   "say": "Then your funnels, with any new candidates, | and the main markets at a glance."
+  },
+  {
+   "id": "watchlists",
+   "start": 28.262,
+   "say": "Watchlists shows your assets with three readings: Trend, Stretch and Flow. | Each runs from minus one hundred to plus one hundred, and zero is neutral. | They describe the market as it is now. They don't tell you what to buy or sell."
+  },
+  {
+   "id": "asset",
+   "start": 42.323,
+   "say": "Click a name to open its page: everything about that asset in one place."
+  },
+  {
+   "id": "assettabs",
+   "start": 47.49,
+   "say": "The chart, | the readings and what's behind them, | the news and how it's scored, | and what other members think."
+  },
+  {
+   "id": "tides",
+   "start": 61.506,
+   "say": "Tides is the macro picture. | The currents behind it, such as rates, the dollar and credit, | and the events ahead that could change it."
+  },
+  {
+   "id": "ripples",
+   "start": 71.255,
+   "say": "Ripples shows every news story as it lands, and which assets it touches. | The bigger the circle, the more the story is spreading."
+  },
+  {
+   "id": "canvas",
+   "start": 87.566,
+   "say": "Canvas is your research workspace. | Build signal groups and sets, scan the market with Radar, | and set up funnels that narrow hundreds of assets to a short list."
+  },
+  {
+   "id": "journal",
+   "start": 105.042,
+   "say": "The Journal holds your trading day. | Chart today's course in the morning, check in at the end of the day, | and see how your trades, your mood and your plan line up, week by week."
+  },
+  {
+   "id": "social",
+   "start": 117.256,
+   "say": "Social is where members talk: | short comments on each reading, with a thumbs up or down."
+  },
+  {
+   "id": "navigator",
+   "start": 126.118,
+   "say": "And the AI Navigator answers questions about anything you see."
+  },
+  {
+   "id": "answer",
+   "start": 133.356,
+   "say": "It answers from the app's own readings, and says which reading each point rests on. | Ask it to explain a reading, compare two assets, or draft a Signal Set with you."
+  },
+  {
+   "id": "search",
+   "start": 150.28,
+   "say": "Search finds any asset, page or topic: press Control K from anywhere. | The bell holds your alerts, | and Help has the guides and every one of these videos."
+  }
+ ],
+ "zooms": [
+  {
+   "t": 1.163,
+   "box": [
+    12,
+    117.857666015625,
+    1273.9921875,
+    716.62060546875
+   ]
+  },
+  {
+   "t": 7.972,
+   "box": null
+  },
+  {
+   "t": 36.118,
+   "box": [
+    0,
+    0,
+    1920,
+    1080
+   ]
+  },
+  {
+   "t": 37.319,
+   "box": null
+  },
+  {
+   "t": 154.729,
+   "box": [
+    853.3333333333334,
+    0,
+    1066.6666666666665,
+    600
+   ]
+  },
+  {
+   "t": 159.728,
+   "box": null
+  }
+ ],
+ "end": 161.748,
+ "size": [
+  1920,
+  1080
+ ]
+}
