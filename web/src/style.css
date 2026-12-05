@@ -2597,8 +2597,9 @@ html:not(.night) .rpscrollwrap { border-color: #d5dde8; background: rgba(20,40,8
 .fsstage.s0 { stroke: #3b82f6; } .fsstage.s1 { stroke: #8b5cf6; } .fsstage.s2 { stroke: #0d9488; } .fsstage.s3 { stroke: var(--gold); }
 .fslanes { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
 .fslane { display: flex; flex-direction: column; gap: 3px; }
-.fslname { display: flex; align-items: center; font-size: 12.5px; min-width: 0; }
-.fslname b { font-weight: 600; } .fslname .m { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fslname { display: block; font-size: 12.5px; line-height: 1.4; min-width: 0; }
+.fslname b { font-weight: 600; }
+.fslname .fsbadge.static { vertical-align: -3px; }
 .fsltrack { position: relative; height: 10px; background: var(--ang-track); border-radius: 99px; }
 .fslpart { position: absolute; top: 0; bottom: 0; border-radius: 99px; opacity: .85; }
 .fslpart.before { border-top-left-radius: 0; border-bottom-left-radius: 0; }
