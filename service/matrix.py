@@ -66,12 +66,38 @@ def _group_values(doc: dict, frame, kind: str, aid: str, dates: list[str]) -> li
     return out
 
 
+def _stored_frame(db, kind: str, aid: str):
+    """The asset's daily bars as the rest of the app keeps them (asset_market.prices: the same bars every reading and
+    the page's price come from), finished days only, with indicators. None when there are too few."""
+    import market_store as ms
+    import signals_v2
+    from scoring import calculate_indicators
+
+    key = f"Crypto|{aid}" if kind == "crypto" else f"Stock|{str(aid).upper()}"
+    try:
+        rows = db.table("asset_market").select("prices").eq("asset_key", key).limit(1).execute().data or []
+    except Exception:
+        return None
+    frame = ms.frame_from_records((rows[0] if rows else {}).get("prices"))
+    if frame is None or len(frame) < 260:
+        return None
+    if frame.index.tz is None:
+        frame.index = frame.index.tz_localize("UTC")
+    frame.index = frame.index.normalize()
+    pos = signals_v2.last_completed_position(frame.index, kind)
+    if pos is None:
+        return None
+    return calculate_indicators(frame.iloc[: pos + 1])
+
+
 def build(db, uid: str, kind: str, aid: str) -> dict:
     import set_history
     import signal_matrix as sm
 
     started = time.time()
-    frame = set_history.full_daily(kind, aid)
+    frame = _stored_frame(db, kind, aid)
+    if frame is None:
+        frame = set_history.full_daily(kind, aid)      # an asset the app keeps no bars for yet: Yahoo's history
     if frame is None or len(frame) < 60:
         return {"status": "no_prices"}
     recent = frame.tail(400)                     # the readings need about a year behind the first day shown
@@ -100,7 +126,8 @@ def build(db, uid: str, kind: str, aid: str) -> dict:
     for c in sets[:SETS_MAX]:
         doc = c["versions"][-1]["body"]
         try:
-            spans = set_history.recent_spans(db, doc, kind, aid, dates[0])
+            spans = set_history.recent_spans(db, doc, kind, aid, dates[0],
+                                             frames=lambda k, i: frame if (k, i) == (kind, aid) else set_history.full_daily(k, i))
         except Exception:
             spans = []
         answers = set_history.answers_for(dates, spans)

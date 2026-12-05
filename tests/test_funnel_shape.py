@@ -39,8 +39,8 @@ def test_charts_use_the_daily_stage_for_the_bands(monkeypatch):
     frame = pd.DataFrame({"open": 1.0, "high": 2.0, "low": 0.5, "close": 1.5}, index=idx)
     asked = []
     monkeypatch.setattr(set_history, "prefetch", lambda frames, pairs: None)
-    monkeypatch.setattr(set_history, "full_daily", lambda k, c: frame)
-    monkeypatch.setattr(set_history, "recent_spans", lambda db, doc, k, c, start: asked.append(doc["name"]) or
+    monkeypatch.setattr(fs, "_stored_frame", lambda db, k, c: frame)
+    monkeypatch.setattr(set_history, "recent_spans", lambda db, doc, k, c, start, frames=None: asked.append(doc["name"]) or
                         [["2026-12-01", "2026-12-17", "yes"]])
     out = fs.charts(None, "me", "crypto", None, "stage:1")
     assert [r["symbol"] for r in out["rows"]] == ["SOL", "CHA"]

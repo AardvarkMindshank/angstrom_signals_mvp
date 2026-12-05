@@ -29,8 +29,8 @@ def test_build_gives_every_row_on_the_same_30_days(monkeypatch):
     ]
     days = [d.strftime("%Y-%m-%d") for d in frame.index[-30:]]
     spans = [[days[0], days[9], "yes"], [days[10], days[-1], "no"]]
-    monkeypatch.setattr(set_history, "full_daily", lambda k, i: frame)
-    monkeypatch.setattr(set_history, "recent_spans", lambda db, doc, k, i, start: spans)
+    monkeypatch.setattr(mx, "_stored_frame", lambda db, k, i: frame)
+    monkeypatch.setattr(set_history, "recent_spans", lambda db, doc, k, i, start, frames=None: spans)
     monkeypatch.setattr(mx, "_own", lambda db, uid, kind: [c for c in configs if c["kind"] == kind and c["owner_id"] == uid])
     monkeypatch.setattr(mx, "_sentiment_points", lambda db, keys, since: {"crypto": [(days[3], 70.0)], "Crypto|btc": [(days[5], 30.0)]})
 
@@ -52,6 +52,7 @@ def test_build_gives_every_row_on_the_same_30_days(monkeypatch):
 
 
 def test_build_without_prices(monkeypatch):
+    monkeypatch.setattr(mx, "_stored_frame", lambda db, k, i: None)
     monkeypatch.setattr(set_history, "full_daily", lambda k, i: None)
     assert mx.build(None, "me", "crypto", "btc") == {"status": "no_prices"}
 
@@ -69,3 +70,30 @@ def test_recent_spans_work_out_only_the_days_asked_when_nothing_is_saved(monkeyp
     out = set_history.recent_spans(None, {"name": "x"}, "crypto", "btc", "2026-07-25", frames=lambda k, i: frame)
     assert seen["start"] == pd.Timestamp("2026-07-25", tz="UTC") and "saved" not in seen
     assert out == [["2026-07-25", frame.index[-1].strftime("%Y-%m-%d"), "yes"]]
+
+
+class _DB:
+    def __init__(self, rows):
+        self.rows = rows
+    def table(self, name):
+        return self
+    def select(self, *a):
+        return self
+    def eq(self, *a):
+        return self
+    def limit(self, n):
+        return self
+    def execute(self):
+        return type("R", (), {"data": self.rows})()
+
+
+def test_the_matrix_reads_the_apps_own_bars_finished_days_only():
+    import market_store as ms
+    days = pd.date_range(end=pd.Timestamp.now(tz="UTC").normalize(), periods=320, freq="D")   # the last one is today
+    frame = _frame(320)
+    frame.index = days
+    records = ms.records_from_frame(frame)
+    got = mx._stored_frame(_DB([{"prices": records}]), "crypto", "btc")
+    assert got.index[-1] == days[-2]                       # today's candle isn't finished yet
+    assert "rsi" in got.columns
+    assert mx._stored_frame(_DB([{"prices": records[:100]}]), "crypto", "btc") is None   # too short: Yahoo instead

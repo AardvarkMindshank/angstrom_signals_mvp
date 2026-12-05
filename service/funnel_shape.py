@@ -74,6 +74,12 @@ def _daily_stage(f: dict, stage: str) -> int | None:
     return next((j for j, s in enumerate(stages) if s["timeframe"] == "1D"), None)
 
 
+def _stored_frame(db, kind, aid):
+    from service.matrix import _stored_frame as stored
+
+    return stored(db, kind, aid)
+
+
 def charts(db, uid: str, market: str, pick: str | None, stage: str, limit: int = 12) -> dict:
     import funnel_view as fv
     import set_history
@@ -87,12 +93,15 @@ def charts(db, uid: str, market: str, pick: str | None, stage: str, limit: int =
     kind = "crypto" if market == "crypto" else "equity"
     daily = _daily_stage(f, stage)
     doc = f["stages"][daily].get("set_body") if daily is not None else None
-    set_history.prefetch(set_history.full_daily, [(kind, c) for c in shown])
+    own = {c: _stored_frame(db, kind, c) for c in shown}
+    set_history.prefetch(set_history.full_daily, [(kind, c) for c in shown if own[c] is None])
     rows = []
     for c in shown:
         row = {**_who(market, universe, c), "candles": [], "spans": []}
         try:
-            frame = set_history.full_daily(kind, c)
+            frame = own[c]                                   # the app's own bars, as the asset page shows them
+            if frame is None:
+                frame = set_history.full_daily(kind, c)
             if frame is not None and len(frame):
                 tail = frame.tail(CHART_DAYS)
                 row["candles"] = [[t.strftime("%Y-%m-%d"), round(float(o), 8), round(float(h), 8), round(float(lo), 8),
@@ -100,7 +109,8 @@ def charts(db, uid: str, market: str, pick: str | None, stage: str, limit: int =
                                   for t, o, h, lo, cl in zip(tail.index, tail["open"], tail["high"], tail["low"], tail["close"])]
                 if doc:
                     first = row["candles"][0][0]
-                    row["spans"] = set_history.recent_spans(db, doc, kind, c, first)
+                    row["spans"] = set_history.recent_spans(db, doc, kind, c, first, frames=lambda k, i, fr=frame, c=c: (
+                        fr if (k, i) == (kind, c) else set_history.full_daily(k, i)))
         except Exception:
             pass
         st = states.get(c)
