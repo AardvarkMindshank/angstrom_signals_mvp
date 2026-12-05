@@ -65,7 +65,7 @@
   {
    "id": "ripples",
    "title": "Ripples",
-   "say": "Ripples shows every news story as it lands, and which assets it touches."
+   "say": "Ripples shows every news story as it lands, and which assets it touches. | The bigger the circle, the more the story is spreading."
   },
   {
    "id": "canvas",

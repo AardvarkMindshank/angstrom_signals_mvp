@@ -69,7 +69,7 @@ const THEME = (process.env.THEME || JSON.parse(fs.readFileSync(process.env.SCRIP
         let t = document.getElementById("demo-sample");
         if (!t) {
           t = document.createElement("div"); t.id = "demo-sample"; t.textContent = "Sample data";
-          Object.assign(t.style, { position: "fixed", left: "16px", bottom: "16px", zIndex: 2147483640, pointerEvents: "none",
+          Object.assign(t.style, { position: "fixed", right: "16px", bottom: "16px", zIndex: 2147483640, pointerEvents: "none",
             font: "600 12px/1 system-ui, sans-serif", letterSpacing: ".04em", textTransform: "uppercase", color: "#7a5a12",
             background: "rgba(240,185,60,.22)", border: "1px solid rgba(240,185,60,.7)", borderRadius: "999px", padding: "6px 10px",
             transition: "opacity .3s", opacity: "0" });

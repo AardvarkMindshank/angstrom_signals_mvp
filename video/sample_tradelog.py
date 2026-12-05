@@ -79,8 +79,12 @@ def journal_days(trips: list[dict], rnd: random.Random) -> list[dict]:
             mood = rnd.choices([1, 2, 3, 4, 5], weights=[1, 2, 4, 5, 3])[0]
             points = rnd.sample(PLANS, rnd.choice([2, 3, 3, 4]))
             done = d < TODAY
-            plan = [{"t": p, "s": (rnd.choices(["k", "p", "n"], weights=[7 if mood >= 3 else 4, 2, 1 if mood >= 3 else 3])[0] if done else None)}
-                    for p in points]
+            # most days the course is fully kept; some days one point slips (partly, or not kept)
+            whole = rnd.choices(["k", "p", "n"], weights=[6 if mood >= 3 else 3, 3, 1 if mood >= 3 else 3])[0]
+            states = ["k"] * len(points)
+            if whole != "k":
+                states[rnd.randrange(len(points))] = whole
+            plan = [{"t": p, "s": (s if done else None)} for p, s in zip(points, states)]
             tags = rnd.sample(["patient", "with"] * 2 + ["rushed", "fomo", "tired", "distracted", "against"], rnd.choice([0, 1, 1, 2]))
             tags = sorted(set(tags))
             out.append({"day": day, "mood": mood, "plan": plan, "tags": tags, "note": rnd.choice(NOTES) if done else "",

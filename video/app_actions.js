@@ -124,13 +124,16 @@ module.exports = {
     },
     journal: async (h) => {
       await h.go("journal");
-      await h.moveTo(640, 300, 700);
+      // the quarter, not the month: early in a month there would be only a few days to show
+      const q = h.page.locator("main button").filter({ hasText: /^Quarter$/ }).first();
+      if (await q.count()) await h.press(q);
+      await h.moveTo(640, 300, 600);
       await h.part(1);
-      const m = h.page.locator("main h2").filter({ hasText: "Your month" }).first();
-      if (await m.count()) { await h.scrollTo(m, 1400); await h.glide(m, 300); }
-      await h.part(2);
-      const w = h.page.locator("main h2").filter({ hasText: "Mood and activity" }).first();
+      const w = h.page.locator("main h2").filter({ hasText: "Week by week" }).first();
       if (await w.count()) { await h.scrollTo(w, 1400); await h.glide(w, 300); }
+      await h.part(2);
+      const m = h.page.locator("main h2").filter({ hasText: "Mood and activity" }).first();
+      if (await m.count()) { await h.scrollTo(m, 1400); await h.glide(m, 300); }
       const t = h.page.locator("main h2").filter({ hasText: "Your trades over time" }).first();
       if (await t.count()) { await h.scrollTo(t, 1400); }
     },
