@@ -18,8 +18,8 @@ for slug in $list; do
   else
     echo "::warning::$slug failed"; failed="$failed $slug"
   fi
-  # Keep the video, its captions and chapters, and the step pictures for checking; drop the working files.
-  rm -rf "$dir/frames" "$dir/voice" "$dir/voice_model" "$dir/main.mp4" "$dir/intro.mp4" "$dir/outro.mp4"
+  # Keep the video, its captions and chapters, the voice and the step pictures; drop the frames (too big to keep).
+  rm -rf "$dir/frames" "$dir/voice_model" "$dir/main.mp4" "$dir/intro.mp4" "$dir/outro.mp4"
   echo "::endgroup::"
 done
 echo "Failed:${failed:- none}" | tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}"

@@ -61,7 +61,7 @@ module.exports = {
       await h.scrollTo("table.sig", 900);
       await h.glide("table.sig a.rcell", 500);
       await h.zoom("table.sig thead", 40, 1.6);
-      await h.wait(2500);
+      await h.wait(1800);
       await h.unzoom();
     },
     asset: async (h) => {
@@ -75,13 +75,11 @@ module.exports = {
     },
     tides: async (h) => {
       await h.go("tides");
-      await h.wait(1500);
       await h.moveTo(700, 380, 900);
     },
     ripples: async (h) => {
       await h.go("ripples");
-      await h.wait(1500);
-      await h.moveTo(640, 420, 900);
+      await h.moveTo(640, 420, 700);
     },
     canvas: async (h) => {
       await h.go("canvas");
@@ -97,7 +95,7 @@ module.exports = {
       await h.go("snapshot");
       await h.spot("header .search", 4);
       await h.type("#mn-search", "XRP");
-      await h.wait(1800);
+      await h.wait(1200);
       await h.page.keyboard.press("Escape").catch(() => {});
       await h.page.locator("#mn-search").fill("").catch(() => {});
       await h.page.locator("#mn-search").blur().catch(() => {});

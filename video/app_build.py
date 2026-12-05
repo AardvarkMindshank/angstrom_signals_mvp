@@ -123,7 +123,9 @@ def caption(text: str):
 
 # --- Zoom -----------------------------------------------------------------------------------------------------------
 FULL = (0.0, 0.0, float(W), float(H))
-keys = [(float(z["t"]), tuple(z["box"]) if z["box"] else FULL) for z in timeline.get("zooms") or []]
+# A zoom is recorded as (x, y, width, height); PIL crops by (left, top, right, bottom).
+keys = [(float(z["t"]), (z["box"][0], z["box"][1], z["box"][0] + z["box"][2], z["box"][1] + z["box"][3]) if z["box"] else FULL)
+        for z in timeline.get("zooms") or []]
 
 
 def ease(k: float) -> float:
