@@ -145,7 +145,8 @@ module.exports = {
       await h.glide(".sidepanel.open .comments li:nth-child(3)", 300);
     },
     navigator: async (h) => {
-      await h.press(h.page.locator(".sidepanel.open [role=tab]").filter({ hasText: "AI Navigator" }).first());
+      await h.press(panelBtn(h, 1));                                // ✨ in the top bar: the same panel, on the Navigator
+      await h.page.waitForSelector(".sidepanel.open .navform textarea", { timeout: 15000 }).catch(() => {});
       await h.type(".sidepanel.open .navform textarea", "Is the Tide helping or hindering crypto right now?");
       await h.page.locator(".sidepanel.open .navform textarea").press("Enter");
     },
