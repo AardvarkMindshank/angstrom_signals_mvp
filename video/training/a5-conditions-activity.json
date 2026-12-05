@@ -1,0 +1,42 @@
+{
+ "series": "One asset",
+ "close": "standard",
+ "title": "Conditions, your Sets and your activity",
+ "spoken_title": "conditions, your Sets and your activity",
+ "next": "Next: the Charts series",
+ "slug": "a5-conditions-activity",
+ "sample": true,
+ "intro_say": "Conditions, your Sets and your activity.",
+ "steps": [
+  {
+   "id": "conditions",
+   "title": "Conditions",
+   "say": "Conditions puts the asset in the bigger picture. | The Tide, how long it has held, and whether it's a headwind or a tailwind for this asset."
+  },
+  {
+   "id": "pushing",
+   "title": "What's pushing it",
+   "say": "What's pushing it: each current, from oil and the dollar to credit and fear, | helping or hurting."
+  },
+  {
+   "id": "events",
+   "title": "Events ahead",
+   "say": "And the events ahead that could change it."
+  },
+  {
+   "id": "sets",
+   "title": "Sets and funnels",
+   "say": "Sets and funnels shows how this asset fares in your own research. | Which stage of each funnel it has reached, | and the answer from each of your Signal Sets, with the reason."
+  },
+  {
+   "id": "activity",
+   "title": "Your activity",
+   "say": "And Your activity: your own trades in this asset, and your alerts on it, all in one place."
+  },
+  {
+   "id": "recap",
+   "title": "In short",
+   "say": "The big picture around the asset, | where it stands in your own research, | and your own history with it."
+  }
+ ]
+}

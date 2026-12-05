@@ -1,0 +1,42 @@
+{
+ "series": "One asset",
+ "close": "standard",
+ "title": "The news and the community",
+ "spoken_title": "the news and the community",
+ "next": "Next: derivatives",
+ "slug": "a3-news-community",
+ "sample": true,
+ "intro_say": "The news and the community.",
+ "steps": [
+  {
+   "id": "score",
+   "title": "The news score",
+   "say": "The News tab scores the latest articles about the asset, | from minus one hundred to plus one hundred. | Each dot is one article, and the summary says what the headlines have in common."
+  },
+  {
+   "id": "time",
+   "title": "Sentiment over time",
+   "say": "Sentiment over time shows how the tone has moved, over one month, three, or all of it."
+  },
+  {
+   "id": "stories",
+   "title": "The stories",
+   "say": "Then the stories themselves, with their outlets. | Click one to read it."
+  },
+  {
+   "id": "community",
+   "title": "Your take",
+   "say": "Community is where members have their say. | Agree or disagree with Market Navi's reading of the news, | or give your own score."
+  },
+  {
+   "id": "comments",
+   "title": "Comments",
+   "say": "And comments: short notes from members on the latest reading, | with a thumbs up or down. | Older comments stay, marked with the reading they were about and what price did since."
+  },
+  {
+   "id": "recap",
+   "title": "In short",
+   "say": "The news, scored and summed up, | and the community's view beside it. | Disagree with a score? Say so: it helps everyone."
+  }
+ ]
+}

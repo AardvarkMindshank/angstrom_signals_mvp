@@ -1,0 +1,46 @@
+{
+ "series": "One asset",
+ "close": "standard",
+ "title": "The readings explained",
+ "spoken_title": "the readings explained",
+ "next": "Next: the news and the community",
+ "slug": "a2-readings",
+ "intro_say": "The readings explained.",
+ "steps": [
+  {
+   "id": "stand",
+   "title": "Where they stand",
+   "say": "The Readings tab starts with where the three readings stand, | from the last finished daily candle. | Each with a word for it, and a line showing how it got there."
+  },
+  {
+   "id": "state",
+   "title": "Market state",
+   "say": "Above them, the market state: trending up or down, or moving sideways."
+  },
+  {
+   "id": "behind",
+   "title": "What's behind each one",
+   "say": "Then what's behind each reading. | The Trend is the average of its parts: moving averages, and how far price sits from them. | Each part on the same scale, so you can see which one is pulling."
+  },
+  {
+   "id": "stretchflow",
+   "title": "Stretch and Flow",
+   "say": "The same for Stretch and for Flow."
+  },
+  {
+   "id": "context",
+   "title": "The raw figures",
+   "say": "And at the bottom, the raw figures behind it all, for anyone who wants the numbers."
+  },
+  {
+   "id": "views",
+   "title": "Now, 30 days and Evidence",
+   "say": "Now is today. | Last thirty days shows the readings day by day. | And Evidence shows how the readings have lined up with what price did next, | honestly, including when they didn't."
+  },
+  {
+   "id": "recap",
+   "title": "In short",
+   "say": "Three readings, each explained part by part, | with their history and the evidence behind them. | They describe the market now. They're not forecasts."
+  }
+ ]
+}

@@ -57,6 +57,38 @@ const ripplesSetup = async (h) => {
 };
 const rbtn = (h, words) => h.page.locator("main .rpbar button").filter({ hasText: words }).first();
 
+// Charts: the chart style buttons, and setting a style before filming (not filmed).
+const STYLE = 'main .seg[aria-label="Chart style"] button';
+async function chartStyle(h, i) {
+  const b = h.page.locator(STYLE).nth(i);
+  if (await b.count() && (await b.getAttribute("aria-pressed")) !== "true") { await b.click().catch(() => {}); await h.wait(600); }
+  if (i === 2) { await h.page.waitForSelector("main .prochart canvas", { timeout: 40000 }).catch(() => {}); await h.settle(1500); }
+}
+async function proBox(h) { return h.page.locator("main .prochart").first().boundingBox().catch(() => null); }
+async function chip(h, re) { return h.page.locator("main .pro .chips.ind button").filter({ hasText: re }).first(); }
+async function setChip(h, re, on, film = true) {
+  const c = await chip(h, re);
+  if (!(await c.count())) return;
+  const is = (await c.getAttribute("aria-pressed")) === "true";
+  if (is !== on) { if (film) await h.press(c, false); else await c.click().catch(() => {}); await h.wait(film ? 900 : 300); }
+}
+const chartSetup = (style) => async (h) => {
+  await warm(h, ["asset/Crypto%7Cbitcoin/chart"]);
+  await h.page.waitForSelector(STYLE, { timeout: 60000 }).catch(() => {});
+  await h.settle(1200);
+  await chartStyle(h, style);
+  if (style === 2) for (const re of [/^\S*\s*RSI$/, /MACD/, /Liquidation levels/, /Fair value gaps/]) await setChip(h, re, false, false);
+  await h.page.evaluate(() => window.scrollTo(0, 0));
+};
+// a drag on the chart, in fractions of the chart's box
+async function dragOn(h, b, x1, y1, x2, y2, ms = 1400) {
+  await h.moveTo(b.x + b.width * x1, b.y + b.height * y1, 500);
+  await h.page.mouse.down();
+  await h.moveTo(b.x + b.width * x2, b.y + b.height * y2, ms);
+  await h.page.mouse.up();
+  await h.wait(500);
+}
+
 const tab = (h, words) => h.page.locator("main nav.tabs a").filter({ hasText: words }).first();
 const panelBtn = (h, n) => h.page.locator("header .panelbtn").nth(n);
 
@@ -1056,6 +1088,589 @@ module.exports = {
       await h.part(2);
       await h.wait(2000);
       await h.uncard();
+    },
+  },
+  // ------------------------------------------------------------------------------------------- One asset series
+  "a1-asset-page": {
+    setup: async (h) => {
+      await warm(h, ["snapshot"]);
+      await h.css(".gstart{display:none!important}");
+      await h.page.evaluate(() => window.scrollTo(0, 0));
+    },
+    open: async (h) => {
+      await h.spot("header .search", 4);
+      await h.type("#mn-search", "Bitcoin");
+      await h.wait(900);
+      await h.unspot();
+      await h.part(1);
+      const opt = h.page.locator("header .search a.stop").first();
+      if (await opt.count()) await h.press(opt); else await h.page.locator("#mn-search").press("Enter");
+      await h.page.waitForSelector("main nav.tabs", { timeout: 30000 }).catch(() => {});
+      await h.settle(1000);
+      await h.moveTo(640, 360, 700);
+    },
+    header: async (h) => {
+      await h.spot("main .ahead", 6);
+      await h.part(1);
+      await h.unspot();
+      const tiles = h.page.locator("main section.tiles.hero > *");
+      await h.spot(tiles.nth(0), 6); await h.glide(tiles.nth(0), 300);
+      await h.part(2);
+      await h.spot(h.page.locator("main section.tiles.hero").first(), 6);
+      for (let i = 1; i < 4; i++) await h.glide(tiles.nth(i), 350);
+      await h.part(3);
+      if (await tiles.count() > 4) await h.glide(tiles.nth(4), 400);
+      await h.part(4);
+      if (await tiles.count() > 5) await h.glide(tiles.nth(5), 400);
+      await h.wait(800);
+      await h.unspot();
+    },
+    words: async (h) => {
+      await h.spot("main p.lede", 6);
+      await h.glide("main p.lede", 400);
+      await h.zoom("main p.lede", 60, 1.6);
+      await h.wait(2400);
+      await h.unzoom();
+      await h.unspot();
+    },
+    tabs: async (h) => {
+      await h.spot("main nav.tabs", 6);
+      const tabs = h.page.locator("main nav.tabs a");
+      const n = await tabs.count();
+      for (let i = 0; i < n; i++) { await h.part(i + 1); await h.glide(tabs.nth(i), 200); }
+      await h.wait(600);
+      await h.unspot();
+    },
+    watch: async (h) => {
+      const w = h.page.locator("main button.watch").first();
+      if (await w.count()) { await h.spot(w, 6); await h.glide(w, 300); }          // pointed at, not pressed
+      await h.part(1);
+      await h.wait(1200);
+      await h.unspot();
+    },
+    recap: async (h) => {
+      await h.card({ kicker: "One asset", title: "Everything in one place",
+        lines: ["The price, the three readings and the news score", "The Tide: headwind or tailwind",
+                "Chart, readings, news and derivatives, a tab each", "Your Sets, your trades and the community's view"] });
+      await h.part(1);
+      await h.wait(1500);
+      await h.uncard();
+    },
+  },
+  "a2-readings": {
+    setup: async (h) => {
+      await warm(h, ["asset/Crypto%7Cbitcoin/readings"]);
+      await h.page.waitForSelector("main nav.tabs", { timeout: 60000 }).catch(() => {});
+      await h.settle(1500);
+      await h.page.evaluate(() => window.scrollTo(0, 0));
+    },
+    stand: async (h) => {
+      const s = h.page.locator("main h2").filter({ hasText: "Where the readings stand" }).first();
+      if (await s.count()) { await h.scrollTo(s, 1600); await h.glide(s, 400); }
+      await h.part(1);
+      await h.moveTo(400, 420, 900);
+      await h.part(2);
+      await h.moveTo(900, 420, 1400);
+    },
+    state: async (h) => {
+      const m = h.page.locator("main").getByText("Market state", { exact: false }).first();
+      if (await m.count()) { await h.spot(m.locator("xpath=.."), 6); await h.glide(m, 400); await h.wait(2000); await h.unspot(); }
+    },
+    behind: async (h) => {
+      const b = h.page.locator("main h2").filter({ hasText: "What's behind the Trend" }).first();
+      if (await b.count()) { await h.scrollTo(b, 2000); await h.glide(b, 400); }
+      await h.part(1);
+      await h.moveTo(500, 430, 1000);
+      await h.part(2);
+      await h.moveTo(800, 470, 1200);
+    },
+    stretchflow: async (h) => {
+      for (const t of ["What's behind the Stretch", "What's behind the Flow"]) {
+        const b = h.page.locator("main h2").filter({ hasText: t }).first();
+        if (await b.count()) { await h.scrollTo(b, 2000); await h.glide(b, 400); await h.wait(500); }
+      }
+    },
+    context: async (h) => {
+      const b = h.page.locator("main h2").filter({ hasText: "Market context" }).first();
+      if (await b.count()) { await h.scrollTo(b, 2200); await h.glide(b, 400); }
+    },
+    views: async (h) => {
+      await h.scroll(0, 2000);
+      const pick = (w) => h.page.locator("main a, main button").filter({ hasText: new RegExp("^" + w + "$") }).first();
+      const now = pick("Now");
+      if (await now.count()) { await h.spot(now.locator("xpath=.."), 6); await h.glide(now, 300); }
+      await h.part(1);
+      await h.unspot();
+      const d30 = pick("Last 30 days");
+      if (await d30.count()) { await h.press(d30); await h.scroll(240, 1800); }
+      await h.part(2);
+      await h.scroll(0, 1400);
+      const ev = pick("Evidence");
+      if (await ev.count()) { await h.press(ev); await h.scroll(240, 1800); }
+      await h.part(3);
+      await h.moveTo(640, 420, 1200);
+    },
+    recap: async (h) => {
+      await h.scroll(0, 1400);
+      const now = h.page.locator("main a, main button").filter({ hasText: /^Now$/ }).first();
+      if (await now.count()) await h.press(now);
+      await h.card({ kicker: "The readings", title: "Trend, Stretch and Flow",
+        lines: ["Where each one stands, with a word for it", "The parts behind each reading",
+                "The last 30 days, and the evidence", "A description of the market now: not a forecast"] });
+      await h.part(2);
+      await h.wait(1500);
+      await h.uncard();
+    },
+  },
+  "a3-news-community": {
+    setup: async (h) => {
+      await warm(h, ["asset/Crypto%7Cbitcoin/news"]);
+      await h.page.waitForSelector("main nav.tabs", { timeout: 60000 }).catch(() => {});
+      await h.settle(1500);
+      await h.page.evaluate(() => window.scrollTo(0, 0));
+    },
+    score: async (h) => {
+      await h.scroll(220, 1600);
+      const dots = h.page.locator("main button.sdot");
+      if (await dots.count()) await h.glide(dots.first(), 400);
+      await h.part(1);
+      await h.wait(600);
+      await h.part(2);
+      for (let i = 1; i < Math.min(4, await dots.count()); i++) await h.glide(dots.nth(i), 350);
+      const lede = h.page.locator("main p").filter({ hasText: /Headlines/ }).first();
+      if (await lede.count()) await h.glide(lede, 400);
+    },
+    time: async (h) => {
+      const t = h.page.locator("main h2").filter({ hasText: "Sentiment over time" }).first();
+      if (await t.count()) { await h.scrollTo(t, 2000); await h.glide(t, 400); }
+      for (const r of ["1M", "All", "3M"]) { const b = h.page.locator("main button").filter({ hasText: new RegExp("^" + r + "$") }).first(); if (await b.count()) { await h.press(b, false); await h.wait(700); } }
+    },
+    stories: async (h) => {
+      const t = h.page.locator("main h2").filter({ hasText: "The stories" }).first();
+      if (await t.count()) { await h.scrollTo(t, 2200); await h.glide(t, 400); }
+      await h.part(1);
+      const a = h.page.locator("main h2:has-text('The stories') ~ * a").first();
+      if (await a.count()) await h.glide(a, 500);
+    },
+    community: async (h) => {
+      await h.scroll(0, 1600);
+      await h.press(tab(h, "Community"));
+      h.arrived();
+      await h.part(1);
+      const ag = h.page.locator("main button").filter({ hasText: /^Agree/ }).first();
+      if (await ag.count()) { await h.spot(ag.locator("xpath=.."), 6); await h.glide(ag, 400); }      // pointed at only
+      await h.part(2);
+      await h.wait(1500);
+      await h.unspot();
+    },
+    comments: async (h) => {
+      const c = h.page.locator("main h2").filter({ hasText: "Comments" }).first();
+      if (await c.count()) { await h.scrollTo(c, 2000); await h.glide(c, 400); }
+      await h.part(1);
+      const y0 = await h.page.evaluate(() => window.scrollY);
+      await h.scroll(y0 + 240, 1800);
+      await h.part(2);
+      await h.moveTo(640, 480, 1000);
+    },
+    recap: async (h) => {
+      await h.card({ kicker: "News and community", title: "What's being said",
+        lines: ["The news, scored from −100 to +100, and summed up", "How the tone has moved over time",
+                "Agree, disagree, or give your own score", "Members' comments on each reading"] });
+      await h.part(2);
+      await h.wait(1500);
+      await h.uncard();
+    },
+  },
+  "a4-derivatives": {
+    setup: async (h) => {
+      await warm(h, ["asset/Crypto%7Cbitcoin/derivatives"]);
+      await h.page.waitForSelector("main .liqmap, main .mpstack", { timeout: 60000 }).catch(() => {});
+      await h.settle(2500);
+      await h.page.evaluate(() => window.scrollTo(0, 0));
+    },
+    tiles: async (h) => {
+      await h.scroll(200, 1600);
+      const t = h.page.locator("main .otiles, main .tiles").nth(1);
+      const tiles = h.page.locator("main .otile");
+      await h.part(1);
+      for (let i = 0; i < Math.min(4, await tiles.count()); i++) { if (i) await h.part(i + 1); await h.glide(tiles.nth(i), 400); }
+    },
+    liq: async (h) => {
+      const l = h.page.locator("main .liqmap").first();
+      if (await l.count()) { await h.scrollTo(h.page.locator("main h2").filter({ hasText: "Liquidation map" }).first(), 2200); await h.glide(l, 400); }
+      await h.part(1);
+      await h.moveTo(420, 470, 1400);
+      await h.part(2);
+      await h.moveTo(900, 470, 1600);
+    },
+    heat: async (h) => {
+      const t = h.page.locator("main h2").filter({ hasText: "Order-book heatmap" }).first();
+      if (await t.count()) { await h.scrollTo(t, 2400); await h.glide(t, 400); }
+      await h.moveTo(700, 420, 1400);
+      await h.part(1);
+      await h.moveTo(1000, 380, 1200);
+      await h.part(2);
+      const lv = h.page.locator("main .oblevels").first();
+      if (await lv.count()) { await h.scrollTo(lv, 1800); await h.spot(lv, 6); await h.glide(lv, 400); await h.wait(1800); await h.unspot(); }
+    },
+    pain: async (h) => {
+      const t = h.page.locator("main h2").filter({ hasText: "Max pain" }).first();
+      if (await t.count()) { await h.scrollTo(t, 2400); await h.glide(t, 400); }
+      await h.part(1);
+      const st = h.page.locator("main .mpstack").first();
+      if (await st.count()) await h.scrollTo(st, 1600);
+      const slices = h.page.locator("main .mpslice");
+      if (await slices.count() > 3) await h.glide(slices.nth(0), 500);
+      await h.part(2);
+      if (await slices.count() > 3) { await h.press(slices.nth(3), false); await h.wait(1800); }
+      const plot = h.page.locator("main .mpplot").first();
+      if (await plot.count()) { await h.scrollTo(plot, 1800); await h.glide(plot, 500); }
+    },
+    stocks: async (h) => {
+      await h.scroll(0, 1800);
+      await h.type("#mn-search", "Nvidia");
+      await h.wait(900);
+      const opt = h.page.locator("header .search a.stop").first();
+      if (await opt.count()) await h.press(opt); else await h.page.locator("#mn-search").press("Enter");
+      await h.page.waitForSelector("main nav.tabs", { timeout: 30000 }).catch(() => {});
+      const eo = h.page.locator("main nav.tabs a").filter({ hasText: "Earnings" }).first();
+      if (await eo.count()) { await h.press(eo); h.arrived(); await h.scroll(240, 1800); }
+      await h.part(1);
+      const y0 = await h.page.evaluate(() => window.scrollY);
+      await h.scroll(y0 + 400, 2200);
+    },
+    recap: async (h) => {
+      await h.card({ kicker: "Derivatives", title: "Where the money sits",
+        lines: ["The liquidation map: where leverage would be squeezed", "The order-book heatmap: where big orders wait",
+                "Max pain, for every expiry", "Earnings and options for stocks"],
+        foot: "New features: tell us what you'd like to see, with Feedback in Help." });
+      await h.part(3);
+      await h.wait(1800);
+      await h.uncard();
+    },
+  },
+  "a5-conditions-activity": {
+    setup: async (h) => {
+      await warm(h, ["asset/Crypto%7Cbitcoin/conditions"]);
+      await h.page.waitForSelector("main nav.tabs", { timeout: 60000 }).catch(() => {});
+      await h.settle(1500);
+      await h.page.evaluate(() => window.scrollTo(0, 0));
+    },
+    conditions: async (h) => {
+      const t = h.page.locator("main h2").first();
+      await h.scroll(200, 1600);
+      if (await t.count()) await h.glide(t, 400);
+      await h.part(1);
+      await h.moveTo(500, 400, 1000);
+    },
+    pushing: async (h) => {
+      const t = h.page.locator("main h2").filter({ hasText: "What is pushing it" }).first();
+      if (await t.count()) { await h.scrollTo(t, 2000); await h.glide(t, 400); }
+      await h.part(1);
+      await h.moveTo(400, 450, 1200);
+      await h.moveTo(400, 600, 1200);
+    },
+    events: async (h) => {
+      const t = h.page.locator("main h2").filter({ hasText: "Events ahead" }).first();
+      if (await t.count()) { await h.scrollTo(t, 2200); await h.glide(t, 400); }
+    },
+    sets: async (h) => {
+      await h.scroll(0, 1600);
+      await h.press(tab(h, "Sets"));
+      h.arrived();
+      await h.part(1);
+      const f = h.page.locator("main h2").filter({ hasText: "Your funnels" }).first();
+      if (await f.count()) { await h.scrollTo(f, 1800); await h.glide(f, 400); }
+      await h.part(2);
+      const s = h.page.locator("main h2").filter({ hasText: "Your Sets" }).first();
+      if (await s.count()) { await h.scrollTo(s, 2200); await h.glide(s, 400); }
+    },
+    activity: async (h) => {
+      await h.scroll(0, 1600);
+      await h.press(tab(h, "Your activity"));
+      h.arrived();
+      await h.scroll(220, 1800);
+      const a = h.page.locator("main h2").filter({ hasText: "Your alerts" }).first();
+      if (await a.count()) { await h.scrollTo(a, 2200); await h.glide(a, 400); }
+    },
+    recap: async (h) => {
+      await h.card({ kicker: "One asset", title: "The bigger picture, and yours",
+        lines: ["The Tide, and what's pushing it", "The events ahead", "Your funnels and Sets on this asset",
+                "Your own trades and alerts"] });
+      await h.part(2);
+      await h.wait(1500);
+      await h.uncard();
+    },
+  },
+  // --------------------------------------------------------------------------------------------- Charts series
+  "c1-charts": {
+    setup: chartSetup(0),
+    simple: async (h) => {
+      await h.scrollTo(STYLE, 1400);
+      await h.spot('main .seg[aria-label="Chart style"]', 6);
+      await h.glide(h.page.locator(STYLE).nth(0), 400);
+      await h.part(1);
+      await h.unspot();
+      await h.moveTo(640, 430, 1200);
+      await h.part(2);
+      for (const r of ["1Y", "1M", "3M"]) { const b = h.page.locator("main button").filter({ hasText: new RegExp("^" + r + "$") }).first(); if (await b.count()) { await h.press(b, false); await h.wait(800); } }
+    },
+    technical: async (h) => {
+      await h.press(h.page.locator(STYLE).nth(1), false);
+      await h.settle(1500);
+      await h.part(1);
+      await h.moveTo(1050, 330, 1000);
+    },
+    pro: async (h) => {
+      await h.press(h.page.locator(STYLE).nth(2), false);
+      await h.page.waitForSelector("main .prochart canvas", { timeout: 40000 }).catch(() => {});
+      await h.settle(1500);
+      await h.part(1);
+      await h.glide("main .pro .chips.ind", 600);
+      const pen = h.page.locator('main .prochart button[title^="Drawing tools"]').first();
+      if (await pen.count()) await h.glide(pen, 500);
+    },
+    sizes: async (h) => {
+      const sz = h.page.locator('main .pro .chips[aria-label="Candle size"] button');
+      if (await sz.count()) { await h.spot('main .pro .chips[aria-label="Candle size"]', 5); await h.glide(sz.first(), 300); }
+      for (const k of [/^4h$/i, /^1D$/i]) { const b = sz.filter({ hasText: k }).first(); if (await b.count()) { await h.press(b, false); await h.page.waitForSelector("main .prochart canvas"); await h.wait(1200); } }
+      await h.unspot();
+      await h.part(1);
+      const rg = h.page.locator('main .pro .chips[aria-label="Period"] button');
+      if (await rg.count()) { await h.spot('main .pro .chips[aria-label="Period"]', 5); await h.glide(rg.nth(1), 400); await h.wait(800); await h.unspot(); }
+    },
+    move: async (h) => {
+      const b = await proBox(h);
+      if (b) {
+        await h.scrollTo("main .prochart", 1400);
+        const bb = await proBox(h);
+        await h.moveTo(bb.x + bb.width * 0.6, bb.y + bb.height * 0.3, 600);
+        for (let i = 0; i < 4; i++) { await h.page.mouse.wheel(0, -120); await h.wait(250); }
+        await dragOn(h, bb, 0.6, 0.3, 0.8, 0.32, 1400);
+        await h.part(1);
+        await h.moveTo(bb.x + bb.width * 0.5, bb.y + bb.height * 0.25, 1200);
+        await h.wait(1500);
+        for (let i = 0; i < 4; i++) { await h.page.mouse.wheel(0, 120); await h.wait(250); }
+      }
+    },
+    resize: async (h) => {
+      const bar = h.page.locator("main .prodrag").first();
+      if (await bar.count()) {
+        await h.scrollTo(bar, 1400);
+        const b = await h.box(bar);
+        if (b) {
+          await h.moveTo(b.x + b.width / 2, b.y + b.height / 2, 600);
+          await h.page.mouse.down(); await h.moveTo(b.x + b.width / 2, b.y + b.height / 2 - 90, 1200); await h.page.mouse.up();
+          await h.wait(1200);
+          const b2 = await h.box(bar);
+          if (b2) { await h.moveTo(b2.x + b2.width / 2, b2.y + b2.height / 2, 500); await h.page.mouse.down(); await h.moveTo(b2.x + b2.width / 2, b2.y + b2.height / 2 + 90, 1000); await h.page.mouse.up(); }
+        }
+      }
+      await h.part(1);
+      await h.scrollTo(STYLE, 1400);
+      const pop = h.page.locator('main button[title^="Open this chart in its own window"]').first();
+      if (await pop.count()) { await h.spot(pop, 6); await h.glide(pop, 300); await h.wait(1500); await h.unspot(); }    // pointed at only
+    },
+    recap: async (h) => {
+      await h.card({ kicker: "Charts", title: "Three styles, one chart",
+        lines: ["Simple: the closing price, quick to read", "Technical: candles, volume and indicators",
+                "Pro: every indicator, Sonar and the drawing tools", "Your choice is saved to your account"] });
+      await h.part(1);
+      await h.wait(1500);
+      await h.uncard();
+    },
+  },
+  "c2-indicators-sonar": {
+    setup: chartSetup(2),
+    chips: async (h) => {
+      await h.scrollTo("main .pro", 1400);
+      await h.spot("main .pro .chips.ind", 6);
+      await h.glide("main .pro .chips.ind", 400);
+      await h.part(1);
+      for (const re of [/200/, /Ichimoku/]) { const c = await chip(h, re); if (await c.count()) await h.glide(c, 400); }
+      await h.part(2);
+      for (const re of [/RSI$/, /MACD/, /Stochastic$/]) { const c = await chip(h, re); if (await c.count()) await h.glide(c, 400); }
+      await h.unspot();
+    },
+    on: async (h) => {
+      await setChip(h, /^\S*\s*RSI$/, true);
+      await h.page.waitForSelector("main .prochart canvas");
+      await h.wait(1200);
+      const b = await proBox(h);
+      if (b) await h.moveTo(b.x + b.width * 0.5, b.y + b.height * 0.85, 1200);
+      await h.part(1);
+      await setChip(h, /^\S*\s*RSI$/, false);
+      await h.wait(800);
+    },
+    sonar: async (h) => {
+      await setChip(h, /Sonar\s*$/, true);
+      await setChip(h, /Sonar markers/, true);
+      const b = await proBox(h);
+      if (b) await h.moveTo(b.x + b.width * 0.3, b.y + b.height * 0.85, 1000);
+      await h.part(1);
+      if (b) await h.moveTo(b.x + b.width * 0.8, b.y + b.height * 0.85, 1800);
+    },
+    markers: async (h) => {
+      const b = await proBox(h);
+      if (b) await h.moveTo(b.x + b.width * 0.5, b.y + b.height * 0.35, 1000);
+      await h.part(1);
+      if (b) await h.moveTo(b.x + b.width * 0.85, b.y + b.height * 0.3, 1400);
+      await h.part(2);
+      const more = h.page.locator("main .promorebtn").first();
+      if (await more.count()) { if ((await more.getAttribute("aria-expanded")) !== "true") await h.press(more, false); await h.wait(600); }
+      const mk = h.page.locator("main .promore .psub").first();
+      if (await mk.count()) { await h.spot(mk, 6); await h.glide(mk, 400); await h.wait(1600); await h.unspot(); }
+    },
+    more: async (h) => {
+      const tg = h.page.locator("main .promore label.ptog");
+      if (await tg.count()) { await h.spot(tg.first(), 4); await h.glide(tg.first(), 400); }
+      await h.part(1);
+      if (await tg.count() > 1) { await h.spot(tg.nth(1), 4); await h.glide(tg.nth(1), 400); }
+      await h.wait(1200);
+      await h.unspot();
+      const more = h.page.locator("main .promorebtn").first();
+      if (await more.count()) await h.press(more, false);
+    },
+    recap: async (h) => {
+      await h.card({ kicker: "Charts", title: "Indicators and Sonar",
+        lines: ["Every indicator, one click each", "Lines on the price, panels underneath",
+                "Sonar: a momentum strip, with markers on the candles", "More options: overlays and the big data days"] });
+      await h.part(1);
+      await h.wait(1500);
+      await h.uncard();
+    },
+  },
+  "c3-drawing": {
+    setup: chartSetup(2),
+    open: async (h) => {
+      await h.scrollTo("main .pro", 1400);
+      const pen = h.page.locator('main .prochart button[title^="Drawing tools"]').first();
+      if (await pen.count()) { await h.spot(pen, 5); await h.glide(pen, 400); await h.unspot(); if ((await pen.getAttribute("aria-pressed")) !== "true") await h.press(pen, false); }
+      await h.wait(600);
+      await h.part(1);
+      const bar = h.page.locator("main .ang-lwc-drawbar").first();
+      if (await bar.count()) { await h.spot(bar, 5); await h.moveTo(300, 260, 600); }
+      const tools = h.page.locator("main .ang-lwc-drawbar button");
+      for (const i of [1, 2, 4, 9, 14]) if (await tools.count() > i) await h.glide(tools.nth(i), 350);
+      await h.unspot();
+    },
+    trend: async (h) => {
+      const t = h.page.locator('main .ang-lwc-drawbar button[aria-label^="Trend line"]').first();
+      if (await t.count()) await h.press(t, false);
+      const b = await proBox(h);
+      if (b) await dragOn(h, b, 0.25, 0.18, 0.7, 0.42, 1800);
+    },
+    level: async (h) => {
+      const t = h.page.locator('main .ang-lwc-drawbar button[aria-label^="Horizontal line"]').first();
+      if (await t.count()) await h.press(t, false);
+      const b = await proBox(h);
+      if (b) { await h.moveTo(b.x + b.width * 0.55, b.y + b.height * 0.33, 800); await h.page.mouse.down(); await h.page.mouse.up(); await h.wait(600); }
+    },
+    fib: async (h) => {
+      const t = h.page.locator('main .ang-lwc-drawbar button[aria-label^="Fibonacci"]').first();
+      if (await t.count()) await h.press(t, false);
+      const b = await proBox(h);
+      await h.part(1);
+      if (b) await dragOn(h, b, 0.62, 0.12, 0.85, 0.45, 1800);
+    },
+    measure: async (h) => {
+      const t = h.page.locator('main .ang-lwc-drawbar button[aria-label^="Measure"]').first();
+      if (await t.count()) await h.press(t, false);
+      const b = await proBox(h);
+      if (b) await dragOn(h, b, 0.4, 0.25, 0.6, 0.4, 1600);
+    },
+    keep: async (h) => {
+      const pan = h.page.locator('main .ang-lwc-drawbar button[aria-label^="Move the chart"]').first();
+      if (await pan.count()) await h.press(pan, false);
+      const sz = h.page.locator('main .pro .chips[aria-label="Candle size"] button').filter({ hasText: /^4h$/i }).first();
+      await h.part(1);
+      if (await sz.count()) { await h.press(sz, false); await h.page.waitForSelector("main .prochart canvas"); await h.wait(1500); }
+      await h.part(2);
+      const eye = h.page.locator('main .prochart button[title="Hide the drawings"]').first();
+      if (await eye.count()) { await h.press(eye, false); await h.wait(1200); }
+      const eye2 = h.page.locator('main .prochart button[title^="Drawings are hidden"]').first();
+      if (await eye2.count()) { await h.press(eye2, false); await h.wait(600); }
+    },
+    recap: async (h) => {
+      await h.card({ kicker: "Charts", title: "The drawing tools",
+        lines: ["Lines, levels, shapes, notes and the pen", "Fibonacci, measure, and long or short positions",
+                "Saved to your account, on every candle size", "Hide them with the eye for a clean view"] });
+      await h.part(1);
+      await h.wait(1500);
+      await h.uncard();
+      // tidy up (the demo account keeps no drawings): remove them all, then close the tools
+      const clear = h.page.locator('main .ang-lwc-drawbar button[aria-label="Remove every drawing on this asset"]').first();
+      if (await clear.count()) { await clear.click().catch(() => {}); await h.wait(300); await h.page.locator('main .ang-lwc-drawbar button[aria-label^="Press again"]').first().click().catch(() => {}); }
+      const d1 = h.page.locator('main .ang-lwc-drawbar button[aria-label^="1D"], main .pro .chips[aria-label="Candle size"] button').filter({ hasText: /^1D$/i }).first();
+      if (await d1.count()) await d1.click().catch(() => {});
+    },
+  },
+  "c4-levels-ladders": {
+    setup: chartSetup(2),
+    liq: async (h) => {
+      await h.scrollTo("main .pro", 1400);
+      await setChip(h, /Liquidation levels/, true);
+      await h.page.waitForSelector("main .prochart canvas");
+      await h.wait(1200);
+      const b = await proBox(h);
+      if (b) await h.moveTo(b.x + b.width * 0.85, b.y + b.height * 0.3, 1400);
+      await h.part(1);
+      await h.wait(1000);
+    },
+    fvg: async (h) => {
+      await setChip(h, /Liquidation levels/, false);
+      await setChip(h, /Fair value gaps/, true);
+      await h.wait(1200);
+      const b = await proBox(h);
+      if (b) await h.moveTo(b.x + b.width * 0.6, b.y + b.height * 0.3, 1400);
+      await h.part(1);
+      await h.wait(800);
+      await setChip(h, /Fair value gaps/, false);
+    },
+    sets: async (h) => {
+      const more = h.page.locator("main .promorebtn").first();
+      if (await more.count() && (await more.getAttribute("aria-expanded")) !== "true") await h.press(more, false);
+      const sel = h.page.locator('main select[aria-label="Show a Set on the chart"]').first();
+      if (await sel.count()) {
+        await h.spot(sel, 5); await h.glide(sel, 400);
+        const v = await sel.evaluate((n) => (n.options[1] || {}).value).catch(() => null);
+        if (v) { await sel.selectOption(v); }
+        await h.unspot();
+      }
+      await h.part(1);
+      await h.page.waitForSelector("main .prochart canvas");
+      await h.wait(1500);
+      await h.scrollTo("main .prochart", 1400);
+      const b = await proBox(h);
+      if (b) await h.moveTo(b.x + b.width * 0.5, b.y + b.height * 0.35, 1400);
+      await h.part(2);
+      if (b) await h.moveTo(b.x + b.width * 0.85, b.y + b.height * 0.35, 1400);
+    },
+    ladder: async (h) => {
+      const sel = h.page.locator('main select[aria-label="Show a Set on the chart"]').first();
+      if (await sel.count()) await sel.selectOption("").catch(() => {});
+      const sum = h.page.locator("main details summary").filter({ hasText: "Ladder helper" }).first();
+      if (await sum.count()) { await h.scrollTo(sum, 2000); await h.press(sum, false); await h.wait(900); }
+      await h.part(1);
+      const box = sum.locator("xpath=..");
+      if (await box.count()) await h.glide(box, 400);
+      await h.part(2);
+      const y0 = await h.page.evaluate(() => window.scrollY);
+      await h.scroll(y0 + 200, 1600);
+      await h.part(3);
+      await h.scrollTo("main .prochart", 2000);
+      const b = await proBox(h);
+      if (b) await h.moveTo(b.x + b.width * 0.85, b.y + b.height * 0.4, 1400);
+    },
+    recap: async (h) => {
+      await h.card({ kicker: "Charts", title: "Plan on the chart",
+        lines: ["Liquidation levels and fair value gaps", "Your Set's answers shaded behind the candles",
+                "The ladder helper: limit orders and a stop", "More planning tools on the way"] });
+      await h.part(2);
+      await h.wait(1800);
+      await h.uncard();
+      const sum = h.page.locator("main details[open] summary").filter({ hasText: "Ladder helper" }).first();
+      if (await sum.count()) await sum.click().catch(() => {});
     },
   },
 };

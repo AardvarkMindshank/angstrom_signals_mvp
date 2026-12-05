@@ -1,0 +1,46 @@
+{
+ "series": "Charts",
+ "close": "standard",
+ "title": "The drawing tools",
+ "spoken_title": "the drawing tools",
+ "next": "Next: levels, Sets and ladders",
+ "slug": "c3-drawing",
+ "intro_say": "The drawing tools.",
+ "steps": [
+  {
+   "id": "open",
+   "title": "The pencil",
+   "say": "The pencil at the top of the Pro chart opens the drawing tools. | Pen and highlighter, lines, shapes, notes, Fibonacci, and more."
+  },
+  {
+   "id": "trend",
+   "title": "A trend line",
+   "say": "A trend line: drag from one point to another."
+  },
+  {
+   "id": "level",
+   "title": "A price level",
+   "say": "A horizontal line marks a price level right across the chart."
+  },
+  {
+   "id": "fib",
+   "title": "Fibonacci",
+   "say": "Fibonacci: drag from a swing high to a swing low, | and the retracement levels appear between them."
+  },
+  {
+   "id": "measure",
+   "title": "Measure",
+   "say": "Measure shows the percent change and the number of candles between two points."
+  },
+  {
+   "id": "keep",
+   "title": "Saved with the asset",
+   "say": "Drawings are saved to your account. | They show on every candle size of the same asset, on any device. | The eye hides them for a clean view."
+  },
+  {
+   "id": "recap",
+   "title": "In short",
+   "say": "Draw your lines once, | and they're there whenever you come back."
+  }
+ ]
+}

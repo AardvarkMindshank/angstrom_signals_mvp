@@ -1,0 +1,41 @@
+{
+ "series": "Charts",
+ "close": "standard",
+ "title": "Indicators and Sonar",
+ "spoken_title": "indicators and Sonar",
+ "next": "Next: the drawing tools",
+ "slug": "c2-indicators-sonar",
+ "intro_say": "Indicators and Sonar.",
+ "steps": [
+  {
+   "id": "chips",
+   "title": "One click each",
+   "say": "In the Pro chart, every indicator is one click. | Moving averages and Ichimoku sit on the price. | RSI, MACD, Stochastic and the rest open in panels underneath."
+  },
+  {
+   "id": "on",
+   "title": "Adding one",
+   "say": "Click RSI, and its panel opens below. | Click it again, and it's gone."
+  },
+  {
+   "id": "sonar",
+   "title": "Sonar",
+   "say": "Sonar is a momentum strip under the price: | a wave that rises and falls, with dots where it turns."
+  },
+  {
+   "id": "markers",
+   "title": "Sonar markers",
+   "say": "Its markers sit on the candles themselves: | trend turns, green and red dots, crosses and diamonds. | More options picks which markers show."
+  },
+  {
+   "id": "more",
+   "title": "More options",
+   "say": "More options also lays the oscillators over the price, | and marks Fed, inflation and jobs days on the chart."
+  },
+  {
+   "id": "recap",
+   "title": "In short",
+   "say": "Every indicator a click away, Sonar for momentum, | and your choices saved for next time."
+  }
+ ]
+}

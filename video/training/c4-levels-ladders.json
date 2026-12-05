@@ -1,0 +1,36 @@
+{
+ "series": "Charts",
+ "close": "standard",
+ "title": "Levels, Sets and ladders on the chart",
+ "spoken_title": "levels, Sets and ladders",
+ "next": "Next: the Tides series",
+ "slug": "c4-levels-ladders",
+ "intro_say": "Levels, Sets and ladders on the chart.",
+ "steps": [
+  {
+   "id": "liq",
+   "title": "Liquidation levels",
+   "say": "For crypto, liquidation levels show where leveraged traders would be forced out, | as bands on the price."
+  },
+  {
+   "id": "fvg",
+   "title": "Fair value gaps",
+   "say": "Fair value gaps mark where price moved so fast it left a gap, | the zones traders often expect it to revisit."
+  },
+  {
+   "id": "sets",
+   "title": "Your Set on the chart",
+   "say": "Show a Set on the chart, | and its answer is shaded behind the candles: green where it said yes, | so you can see when it would have fired."
+  },
+  {
+   "id": "ladder",
+   "title": "The ladder helper",
+   "say": "Under the chart, the ladder helper plans limit orders, spaced by the asset's daily range. | Long or short, how many orders, and a stop, | drawn right on the chart, with the average price if all of them fill."
+  },
+  {
+   "id": "recap",
+   "title": "In short",
+   "say": "Levels, your own Sets and a planned ladder, all on one chart. | We're building more planning tools right now: tell us what would help you, with Feedback in Help."
+  }
+ ]
+}
