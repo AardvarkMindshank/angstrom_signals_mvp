@@ -40,7 +40,7 @@ def test_since_from_answers_follows_the_flicker_rule():
     rows = _closes("yes", "unknown", "unknown", "unknown", "yes")
     assert fn.since_from_answers(rows)[0] == rows[4][0]
     rows = _closes("no", "no", "yes", "yes")
-    assert fn.since_from_answers(rows, not_before=rows[3][0]) == (rows[3][0], False)
+    assert fn.since_from_answers(rows, not_before=rows[3][0]) == (rows[3][0], True)   # ran out at the stage before
 
 
 class _Store:
@@ -67,4 +67,21 @@ def test_backfill_fills_held_stages_and_clamps_to_the_stage_before(monkeypatch):
     assert changed == {"URI"}
     assert st.stages[0].held_since == daily[2][0] and not st.stages[0].since_floor
     assert st.stages[1].held_since == hourly[2][0] == daily[2][0]      # not before the daily stage began holding
+    assert not st.stages[1].since_floor                                 # exact: it began when the daily stage did
     assert calls["d"] == ["equity:URI"]
+
+
+def test_a_floor_on_an_early_stage_does_not_blur_a_later_exact_one(monkeypatch):
+    monkeypatch.setattr("what_followed.logic_hash", lambda doc: doc["name"])
+    f = {"stages": [{"timeframe": "1W", "set_body": {"name": "w"}}, {"timeframe": "1h", "set_body": {"name": "h"}}]}
+    st = fn.CoinState.new(2)
+    for s in st.stages:
+        s.held, s.answer = True, "yes"
+    weekly = _closes("yes", "yes", start="2026-11-20T21:00:00+00:00")          # runs out: only "at least"
+    hourly = _closes("yes", "no", "no", "yes", start="2026-12-04T15:30:00+00:00")  # a break: exact
+    class S(_Store):
+        def answer_history(self, lh, keys, since):
+            return {"equity:URI": weekly if lh == "w" else hourly}
+    fr.backfill_since(S({}), f, {"URI": st}, "equity", pd.Timestamp("2026-12-05", tz="UTC"))
+    assert st.stages[0].since_floor and not st.stages[1].since_floor
+    assert st.stages[1].held_since == hourly[3][0]

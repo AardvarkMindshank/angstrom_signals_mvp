@@ -39,7 +39,7 @@ function Funnel({ f, now }) {
     ? T("{status} since at least {when}", { status, when: at(f.since) })
     : T("{status} since {when}", { status, when: at(f.since) })) : null;
   const lastChecked = f.stages.filter((s) => s.checked_at).map((s) => s.checked_at).sort().slice(-1)[0];
-  const waitLong = f.next_close && new Date(f.next_close) - new Date(now) > 3 * 3600e3;
+  const waitLong = !!f.market_closed;
   return (
     <div className="funnel">
       <div className="bar" style={{ alignItems: "baseline" }}>

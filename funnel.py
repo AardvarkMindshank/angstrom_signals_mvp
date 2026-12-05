@@ -170,8 +170,9 @@ def since_from_answers(answers: list[tuple[str, str]], flicker: bool = True, not
     first, for stages saved before held_since was kept (5 Dec 2026). Walks back from the newest answer the way record()
     walks forward: NO_CLOSES_TO_LEAVE No answers in a row (one without the flicker rule) or PENDING_CLOSES_TO_LEAVE
     Unknowns in a row mean the stage was not holding then, so it began at the first Yes after them. Answers before
-    not_before (when the stage before it began holding) don't count. Running out of answers first gives the oldest
-    Yes as a floor ("at least since")."""
+    not_before (when the stage before it began holding) don't count. The second value is True when the answers ran
+    out before such a break: the oldest Yes is then only a floor ("at least since") unless not_before cut them, in
+    which case the stage began when the one before it did (the caller decides)."""
     rows = [(c, a) for c, a in sorted(answers) if not_before is None or c >= not_before]
     earliest, no_run, unknown_run = None, 0, 0
     for close, answer in reversed(rows):
@@ -185,4 +186,4 @@ def since_from_answers(answers: list[tuple[str, str]], flicker: bool = True, not
             unknown_run += 1
             if unknown_run >= PENDING_CLOSES_TO_LEAVE:
                 return earliest, False
-    return earliest, earliest is not None and not_before is None
+    return earliest, earliest is not None

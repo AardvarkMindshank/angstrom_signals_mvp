@@ -72,6 +72,7 @@ def bands(db, uid: str, market: str, pick: str | None) -> dict:
     nexts = [x for x in nexts if x is not None]
     return {"checked_close": max((pd.Timestamp(r["cutoff"]).isoformat() for r in runs), default=None),
             "next_close": min(nexts).isoformat() if nexts else None, "paused": bool(f.get("paused")), "now": now.isoformat(),
+            "market_closed": __import__("service.funnel_asset", fromlist=["_market_closed"])._market_closed(market, now),
             "funnels": [{"id": x["id"], "name": x["name"], "direction": x["direction"], "paused": bool(x.get("paused"))}
                         for x in funnels],
             "picked": f["id"], "name": f["name"], "direction": f["direction"], "entry": stages[-1]["label"], "bands": out}
@@ -134,8 +135,8 @@ def charts(db, uid: str, market: str, pick: str | None, stage: str, limit: int =
             place = fv.fn.place(st)
             held = [s for s in st.stages[:place["depth"]] if s.held]
             if place["status"] in ("candidate", "flagged") and held and all(s.held_since for s in held):
-                row["since"] = max(s.held_since for s in held)       # when it reached its place
-                row["since_floor"] = any(s.since_floor for s in held)
+                last = max(held, key=lambda s: s.held_since)            # when it reached its place
+                row["since"], row["since_floor"] = last.held_since, bool(last.since_floor)
                 row["status"] = place["status"]
         rows.append(row)
     print(f"funnel charts: {len(rows)} assets in {time.time() - started:.1f}s", flush=True)

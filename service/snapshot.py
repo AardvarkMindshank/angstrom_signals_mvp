@@ -325,14 +325,15 @@ def _funnel_clock(db, f) -> dict:
     import pandas as pd
 
     import funnel_view as fv
-    from service.funnel_asset import next_close
+    from service.funnel_asset import _market_closed as _closed, next_close
     try:
         runs = [r for r in fv.last_runs(db, f["id"], len(f["stages"])) if r and r.get("status") == "ok" and r.get("cutoff")]
         now = pd.Timestamp.now(tz="UTC")
         nexts = [] if f.get("paused") else [x for x in (next_close(s["timeframe"], now, f.get("market") or "crypto")
                                                      for s in f["stages"]) if x is not None]
         return {"checked_close": max((pd.Timestamp(r["cutoff"]).isoformat() for r in runs), default=None),
-                "next_close": min(nexts).isoformat() if nexts else None, "now": now.isoformat()}
+                "next_close": min(nexts).isoformat() if nexts else None, "now": now.isoformat(),
+                "market_closed": _closed(f.get("market") or "crypto", now)}
     except Exception:
         return {}
 

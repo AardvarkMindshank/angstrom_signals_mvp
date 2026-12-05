@@ -70,7 +70,7 @@ export default function FunnelShape({ market, pick, onPick }) {
       <p className="m fasof">
         {shape.checked_close ? T("Last checked at the {when} close.", { when: moment(shape.checked_close) }) : T("Not checked yet.")}{" "}
         {shape.paused ? T("The funnel is paused, so nothing here is being checked.")
-          : shape.next_close ? (new Date(shape.next_close) - new Date(shape.now) > 3 * 3600e3
+          : shape.next_close ? (shape.market_closed
             ? T("The market is closed: the next check is after the {when} close.", { when: moment(shape.next_close) })
             : T("Next check after the {when} close.", { when: moment(shape.next_close) })) : ""}
       </p>

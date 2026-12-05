@@ -43,3 +43,13 @@ def test_paused_funnels_are_never_late_and_have_no_next_check():
 
 def test_crypto_next_close():
     assert fa.next_close("1h", pd.Timestamp("2026-12-05T06:20:00Z"), "crypto") == pd.Timestamp("2026-12-05T07:00:00Z")
+
+
+def test_reached_uses_the_latest_stage_and_its_own_floor():
+    stages = [{"held": True, "since": "2026-11-07T21:00:00+00:00", "since_floor": True},
+              {"held": True, "since": "2026-12-04T21:00:00+00:00", "since_floor": False}]
+    assert fa.reached(stages, 2) == ("2026-12-04T21:00:00+00:00", False)
+
+
+def test_the_equity_market_is_closed_at_the_weekend():
+    assert fa._market_closed("equity", SAT) and not fa._market_closed("crypto", SAT)

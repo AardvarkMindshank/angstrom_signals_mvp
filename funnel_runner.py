@@ -132,7 +132,8 @@ def backfill_since(store, f: dict, states: dict, market: str, now: pd.Timestamp)
     flicker = f.get("flicker", True)
     prev: dict = {}                                  # coin -> (since, floor) of the stage before
     for k, stage in enumerate(f["stages"]):
-        need = [c for c, st in states.items() if all(s.held for s in st.stages[:k + 1]) and not st.stages[k].held_since]
+        need = [c for c, st in states.items() if all(s.held for s in st.stages[:k + 1])
+                and (not st.stages[k].held_since or st.stages[k].since_floor)]
         keep = {c: (st.stages[k].held_since, st.stages[k].since_floor) for c, st in states.items()
                 if st.stages[k].held and st.stages[k].held_since}
         if need:
@@ -144,10 +145,12 @@ def backfill_since(store, f: dict, states: dict, market: str, now: pd.Timestamp)
                 hist = {}
             for c in need:
                 before, floor_before = prev.get(c, (None, False))
-                when, floor = fn.since_from_answers(hist.get(f"{market}:{c}") or [], flicker, before)
+                when, ran_out = fn.since_from_answers(hist.get(f"{market}:{c}") or [], flicker, before)
                 if when:
                     st = states[c].stages[k]
-                    st.held_since, st.since_floor = when, bool(floor or floor_before)
+                    # a break in its answers dates it exactly; running out of them gives "at least", unless they ran
+                    # out where the stage before began holding (and that one is exact)
+                    st.held_since, st.since_floor = when, bool(ran_out and (before is None or floor_before))
                     keep[c] = (when, st.since_floor)
                     changed.add(c)
         prev = keep

@@ -38,6 +38,17 @@ def next_close(timeframe: str, now: pd.Timestamp, market: str) -> pd.Timestamp |
     return None
 
 
+def _market_closed(market: str, now: pd.Timestamp) -> bool:
+    """Shares only: no hourly New York close for over 75 minutes means the market is shut (as funnel_rows.status)."""
+    if market != "equity":
+        return False
+    from funnel_runner import latest_close
+    try:
+        return now - latest_close("1h", now, "equity") > pd.Timedelta(minutes=75)
+    except ValueError:
+        return True
+
+
 def stage_clock(f: dict, state, now: pd.Timestamp) -> list[dict]:
     """Per stage: answer, checked close, held and since, the newest close, late or not, and the next close."""
     import funnel as fn
@@ -71,7 +82,7 @@ def reached(stages: list[dict], depth: int) -> tuple[str | None, bool]:
     if not held or any(not s["since"] for s in held):
         return None, False
     last = max(held, key=lambda s: s["since"])
-    return last["since"], any(s["since_floor"] for s in held)
+    return last["since"], last["since_floor"]
 
 
 def _chart(kind: str, aid: str, timeframe: str, since: str | None) -> dict | None:
@@ -128,7 +139,7 @@ def build(db, uid: str, kind: str, aid: str) -> dict:
         place = fn.place(state)
         stages = stage_clock(f, state, now)
         since, floor = reached(stages, place["depth"])
-        item = {"id": f["id"], "name": f["name"], "direction": f["direction"], "paused": bool(f.get("paused")),
+        item = {"market_closed": _market_closed(market, now), "id": f["id"], "name": f["name"], "direction": f["direction"], "paused": bool(f.get("paused")),
                 "status": place["status"], "depth": place["depth"], "pending": place["pending"],
                 "stages": stages, "since": since, "since_floor": floor, "saved_at": r.get("updated_at"),
                 "late": any(s["late"] for s in stages),
