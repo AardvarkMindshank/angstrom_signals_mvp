@@ -63,6 +63,7 @@ module.exports = {
       if (await mine.count() && (await mine.getAttribute("aria-pressed")) !== "true") await h.press(mine);
       await h.page.waitForSelector("table.sig", { timeout: 60000 }).catch(() => {});
       await h.settle(600);
+      h.arrived();
       await h.scrollTo("table.sig", 900);
       await h.glide("table.sig a.rcell", 300);
       await h.zoom("table.sig thead", 40, 1.6);
@@ -98,6 +99,7 @@ module.exports = {
     },
     tides: async (h) => {
       await h.go("tides");
+      h.arrived();
       await h.moveTo(700, 360, 700);
       await h.part(1);
       const c = h.page.locator("main h2").filter({ hasText: "The currents" }).first();
@@ -107,12 +109,34 @@ module.exports = {
       if (await s.count()) { await h.scrollTo(s, 1400); await h.glide(s, 300); }
     },
     ripples: async (h) => {
+      // The pool of stories, a big story picked so its lines run to the assets it touches, then the articles below
+      // (Angus, 6 Dec 2026: much more interesting than the pool alone).
       await h.go("ripples");
+      h.arrived();
       await h.moveTo(560, 420, 900);
-      await h.moveTo(900, 470, 1200);
+      await h.part(1);
+      const pool = h.page.locator("main .rpscrollwrap, main .rpwide").first();
+      if (await pool.count()) await h.scrollTo(pool, 1200);
+      await h.moveTo(900, 470, 900);
+      await h.part(2);
+      // the biggest story circle in view
+      const big = await h.page.evaluate(() => {
+        const vis = [...document.querySelectorAll("main .rpnode")].map((n) => [n, n.getBoundingClientRect()])
+          .filter(([, r]) => r.width > 0 && r.top > 90 && r.bottom < innerHeight - 20 && r.left > 0 && r.right < innerWidth);
+        vis.sort((a, b) => b[1].width * b[1].height - a[1].width * a[1].height);
+        if (!vis.length) return false;
+        document.querySelectorAll("[data-demo-big]").forEach((n) => n.removeAttribute("data-demo-big"));
+        vis[0][0].setAttribute("data-demo-big", "1");
+        return true;
+      });
+      if (big) { await h.press("main .rpnode[data-demo-big]", false); await h.wait(2200); }
+      await h.part(3);
+      const arts = h.page.locator("main .rprow2.rpart").first();
+      if (await arts.count()) { await h.scrollTo(arts, 1400); await h.glide(arts, 500); await h.glide(h.page.locator("main .rprow2.rpart").nth(2), 400); }
     },
     canvas: async (h) => {
       await h.go("canvas");
+      h.arrived();
       const chips = h.page.locator("main .chips").first();
       if (await chips.count()) { await h.spot(chips, 6); await h.glide(chips, 300); }
       await h.part(1);
@@ -124,6 +148,7 @@ module.exports = {
     },
     journal: async (h) => {
       await h.go("journal");
+      h.arrived();
       // the quarter, not the month: early in a month there would be only a few days to show
       const q = h.page.locator("main a.segl").filter({ hasText: /^Quarter$/ }).first();
       if (await q.count()) await h.press(q);
@@ -138,8 +163,7 @@ module.exports = {
       if (await t.count()) { await h.scrollTo(t, 1400); }
     },
     social: async (h) => {
-      await h.scroll(0, 600);
-      await h.go("snapshot");
+      // the panel opens over the page you are on: no trip back to Snapshot first
       await h.press(panelBtn(h, 0));
       await h.page.waitForSelector(".sidepanel.open .comments", { timeout: 20000 }).catch(() => {});
       await h.settle(500);

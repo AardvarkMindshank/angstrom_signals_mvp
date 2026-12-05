@@ -116,14 +116,16 @@ const THEME = (process.env.THEME || JSON.parse(fs.readFileSync(process.env.SCRIP
   h.t0 = start * 1000;
   const timeline = [];
   for (const step of script.steps) {
-    const t = h.now();
-    timeline.push({ id: step.id, start: t, say: step.say });
+    const entry = { id: step.id, start: h.now(), say: step.say };
+    timeline.push(entry);
+    h.stepEntry = entry;
     const fn = actions[step.id];
     if (!fn) console.log(`step ${step.id}: no action (the screen stays as it is)`);
-    h.stepT = t;
+    h.stepT = entry.start;
     // when each "|" part of the line starts, from the step's start (narrate.py leaves 0.35 s between parts)
     h.parts = []; (durations[`${step.id}#parts`] || []).reduce((s, len) => { h.parts.push(s); return s + len + 0.35; }, 0);
     try { if (fn) await fn(h, durations[step.id]); } catch (e) { console.log(`step ${step.id}: ${String(e).split("\n")[0]}`); }
+    const t = entry.start;                              // h.arrived() may have moved it on
     const wanted = t + durations[step.id] + 0.8;
     if (h.now() < wanted) await page.waitForTimeout((wanted - h.now()) * 1000);
     else console.log(`step ${step.id}: the actions took ${(h.now() - t - durations[step.id]).toFixed(1)} s longer than the voice`);

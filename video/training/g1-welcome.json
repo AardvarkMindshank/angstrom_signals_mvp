@@ -23,8 +23,8 @@
   "navigator",
   "header"
  ],
- "opening_say": "Markets never sit still. | Prices swing on the news, money flows between crypto, equities and gold, and the mood can turn in an instant. | Market Navi is AI-powered market navigation. | It reads current conditions for the assets you follow, explains them in plain words, and alerts you when they change, | with a community of traders alongside.",
- "intro_say": "Welcome aboard: a quick tour.",
+ "opening_say": "Markets never sit still. | Prices swing on the news, money flows between crypto, equities and gold, and the mood can turn in an instant. | Market Navi reads current conditions for the assets you follow, explains them in plain words, and alerts you when they change. | Now for a quick tour.",
+ "intro_say": "Welcome aboard Market Navi: your AI-powered market navigator, with the community alongside.",
  "steps": [
   {
    "id": "snapshot",
@@ -69,7 +69,7 @@
   {
    "id": "ripples",
    "title": "Ripples",
-   "say": "Ripples shows every news story as it lands, and which assets it touches. | The bigger the circle, the more the story is spreading."
+   "say": "Ripples shows every news story as it lands, and which assets it touches. | The bigger the circle, the more the story is spreading. | Pick a story, and lines run to every asset it touches. | Further down are the articles themselves."
   },
   {
    "id": "canvas",

@@ -12,6 +12,13 @@ module.exports = function makeHelpers(page, scale) {
     const left = h.stepT + at - lead - h.now();
     if (left > 0) await page.waitForTimeout(left * 1000);
   };
+  // The new page is on screen: start the step's voice now, less a little (the narration leads the picture by
+  // `lead` seconds, never by more), instead of when the step began (Angus, 6 Dec 2026: Canvas lagged its words).
+  h.arrived = (lead = 1.8) => {
+    const t = Math.max(h.stepT, h.now() - lead);
+    if (h.stepEntry) h.stepEntry.start = t;
+    h.stepT = t;
+  };
   h.loc = (sel) => (typeof sel === "string" ? page.locator(sel).first() : sel);
   h.now = () => (h.t0 == null ? 0 : (Date.now() - h.t0) / 1000);
   let at = { x: 640, y: 360 };
