@@ -2519,3 +2519,44 @@ html:not(.night) .rpscrollwrap { border-color: #d5dde8; background: rgba(20,40,8
 .ownsum .m { font-size: 12px; }
 .ownsep { width: 1px; align-self: stretch; background: var(--ang-border); }
 .ownavg { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+/* 🔻 Watchlists › Dynamic funnel › Funnel view (pages/signals/FunnelShape.jsx), 5 Dec 2026 */
+.fshape { display: flex; flex-direction: column; gap: 14px; margin-top: 6px; }
+.fsgrid { display: grid; grid-template-columns: minmax(300px, 420px) minmax(0, 1fr); gap: 22px; align-items: start; }
+.fsfunnel { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.fsband { box-sizing: border-box; min-width: 150px; padding: 10px 14px; border-radius: 14px; border: 1px solid var(--ang-border);
+  background: var(--ang-surface); display: flex; flex-direction: column; gap: 8px; cursor: pointer; }
+.fsband:hover { border-color: var(--gold); }
+.fsband.on { border: 2px solid var(--gold); padding: 9px 13px; background: color-mix(in srgb, var(--gold) 10%, var(--ang-surface)); }
+.fsband.empty { opacity: .7; }
+.fsband:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.fshead { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 14px; }
+.fshead .m { font-size: 13px; }
+.fslogos { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; align-items: center; }
+.fscoin { border: 0; padding: 0; background: none; cursor: pointer; border-radius: 50%; line-height: 0; }
+.fscoin.top { outline: 3px solid var(--gold); outline-offset: 2px; }
+.fscoin:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.fsmore { font-size: 12px; }
+.fshint { font-size: 12px; text-align: center; margin: 6px 0 0; }
+.fscharts { display: flex; flex-direction: column; gap: 8px; min-width: 0; scroll-margin-top: 70px; }
+.fstitle { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.fstitle h2 { margin: 0; font-size: 18px; }
+.fstitle .m { font-size: 12px; }
+.fsfirst { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 14px; }
+.fsname { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.fsname .alogo { flex: none; }
+.fscandles { width: 100%; height: 230px; display: block; background: var(--ang-track); border-radius: 10px; }
+.fscandles .up line { stroke: var(--good); } .fscandles .up rect { fill: var(--good); }
+.fscandles .down line { stroke: var(--bad); } .fscandles .down rect { fill: var(--bad); }
+.fsyes { fill: var(--good); opacity: .16; }
+.fsstrip { display: grid; grid-template-columns: 96px minmax(0, 1fr) 64px; gap: 12px; align-items: center; width: 100%;
+  border: 0; border-top: 1px solid var(--ang-border); background: none; padding: 4px 0; cursor: pointer; color: inherit; font: inherit; text-align: left; }
+.fsstrip:hover .fsline polyline { stroke: var(--gold); }
+.fsline { width: 100%; height: 34px; display: block; }
+.fsline polyline { stroke: var(--ang-muted); stroke-width: 1.6; }
+.fsline .fsyes { opacity: .22; }
+.fschg { font-size: 12px; text-align: right; }
+.fsfoot { font-size: 12px; margin: 4px 0 0; }
+.fspick { flex-wrap: wrap; }
+@media (max-width: 900px) { .fsgrid { grid-template-columns: minmax(0, 1fr); } .fsfunnel { max-width: 520px; width: 100%; margin: 0 auto; } }
+@media (max-width: 760px) { .fsstrip { grid-template-columns: 74px minmax(0, 1fr) 54px; gap: 8px; } .fscandles { height: 190px; } }

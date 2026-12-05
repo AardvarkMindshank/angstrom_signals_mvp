@@ -458,6 +458,34 @@ class FunnelAsk(BaseModel):
     lang: str = Field("en", max_length=8)
 
 
+_shape_charts = Cache(900, 200)
+
+
+@app.get("/funnels/shape")
+def funnels_shape(market: str = Query(...), pick: str | None = Query(None), who: Member = Depends(member)):
+    """🔻 One funnel drawn as a funnel: the pool, each stage and Candidates, with their assets (service/funnel_shape.py)."""
+    if market not in ("crypto", "equity"):
+        raise HTTPException(400, "Unknown market.")
+    from service import funnel_shape as fs
+
+    return fs.bands(who.db, who.id, market, pick)
+
+
+@app.get("/funnels/charts")
+def funnels_charts(market: str = Query(...), stage: str = Query(...), pick: str | None = Query(None),
+                   who: Member = Depends(member)):
+    """🔻 One band's assets in charts: daily candles with the funnel's daily Set's Yes days."""
+    if market not in ("crypto", "equity") or not re.fullmatch(r"pool|candidate|stage:\d{1,2}", stage):
+        raise HTTPException(400, "Unknown stage.")
+    key = (who.id, market, pick, stage)
+    hit = _shape_charts.get(key)
+    if hit is not None:
+        return hit
+    from service import funnel_shape as fs
+
+    return _shape_charts.put(key, fs.charts(who.db, who.id, market, pick, stage))
+
+
 @app.get("/funnels/list")
 def funnels_list(lang: str = Query("en", max_length=8), who: Member = Depends(member)):
     from service import funnels_page as fp

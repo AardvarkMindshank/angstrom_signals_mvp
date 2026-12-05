@@ -14,6 +14,7 @@ import Pill from "../../components/Pill.jsx";
 import SentSpark from "../../components/SentSpark.jsx";
 import { sentimentHistory } from "../../lib/sentimentHistory.js";
 import { useSwitch, linkProps, Busy } from "../../components/Switch.jsx";
+import FunnelShape from "./FunnelShape.jsx";
 
 // ₿ Crypto Signals and 📈 Equity Signals: your watchlist (or a funnel's assets at one stage) with the readings you
 // choose as columns. The data service works every column out as the classic tables do (service/signals.py).
@@ -66,6 +67,11 @@ export default function Signals({ market: wanted, account }) {
   }, [market, view.mode, view.pick, view.stage, round]);
 
   const keys = market === "crypto" ? ["funnel_pick", "funnel_stage", "crypto_table"] : ["eq_funnel_pick", "eq_funnel_stage", "equity_table"];
+  // 🔻 A funnel as a table, or drawn as a funnel with its charts (FunnelShape.jsx); remembered for each market.
+  const lookKey = market === "crypto" ? "crypto_funnel_look" : "equity_funnel_look";
+  const [looks, setLooks] = useState({});
+  const look = looks[lookKey] || settings[lookKey] || "table";
+  const setLook = (v) => { setLooks((x) => ({ ...x, [lookKey]: v })); saveSettings({ [lookKey]: v }).catch(() => {}); };
   const setMode = (mode) => { setView({ mode }); saveSettings({ [keys[2]]: mode }).catch(() => {}); };
   const setPick = (pick, stage) => { setView({ mode: "funnel", pick, stage }); saveSettings({ [keys[0]]: pick, [keys[1]]: stage }).catch(() => {}); };
   const toggleFold = (part) => setFold((f) => { const n = { ...f, [part]: !f[part] }; try { localStorage.setItem("mn_sig_fold", JSON.stringify(n)); } catch (e) { /* private window */ } return n; });
@@ -161,6 +167,12 @@ export default function Signals({ market: wanted, account }) {
           <button type="button" role="radio" aria-checked={mode === "watchlist"} className={mode === "watchlist" ? "on" : ""} onClick={() => setMode("watchlist")}><Icon n="star" size={16} /> {T("My Watchlist")}</button>
           <button type="button" role="radio" aria-checked={mode === "funnel"} className={mode === "funnel" ? "on" : ""} onClick={() => setMode("funnel")}><Icon n="funnel" size={16} /> {T("Dynamic funnel")}</button>
         </div>
+        {mode === "funnel" && (
+          <div className="seg" role="radiogroup" aria-label={T("Funnel view")}>
+            <button type="button" role="radio" aria-checked={look === "table"} className={look === "table" ? "on" : ""} onClick={() => setLook("table")} title={T("The funnel's assets at one stage, as a table")}><Icon n="table" size={16} /> {T("Table")}</button>
+            <button type="button" role="radio" aria-checked={look === "funnel"} className={look === "funnel" ? "on" : ""} onClick={() => setLook("funnel")} title={T("The funnel drawn top to bottom, with charts of each stage's assets")}><Icon n="funnel" size={16} /> {T("Funnel")}</button>
+          </div>
+        )}
         <Busy on={busy && !!got} />
         <div className="right">
           <button type="button" className="ghost" onClick={() => setChooser(true)} title={T("Choose which Signal Groups and Signal Sets the tables show")}>
@@ -169,6 +181,9 @@ export default function Signals({ market: wanted, account }) {
           <button type="button" className="ghost icon" onClick={() => setRound((n) => n + 1)} title={T("Refresh")} aria-label={T("Refresh")}><Icon n="refresh-cw" size={16} /></button>
         </div>
       </div>
+      {mode === "funnel" && look === "funnel" && <FunnelShape market={market} pick={view.pick || (got && got.funnel && got.funnel.picked) || null}
+        onPick={(id) => setPick(id, view.pick === id ? view.stage : undefined)} />}
+      {!(mode === "funnel" && look === "funnel") && <>
       {mode === "funnel" && got && got.funnel && <FunnelBar f={{ ...got.funnel, picked: view.pick || got.funnel.picked, stage: view.pick ? view.stage : got.funnel.stage }} onPick={setPick} />}
       {err && <p className="note bad">{err}</p>}
       {!got && busy && <div className="empty" style={{ height: 300 }}>{T("Loading…")}</div>}
@@ -251,6 +266,7 @@ export default function Signals({ market: wanted, account }) {
           {got.funnel && got.funnel.more > 0 && <p className="sub">{T("Showing the largest {n} by market cap; {more} more hold this stage.", { n: rows.length, more: got.funnel.more })}</p>}
         </>
       )}
+      </>}
       {chooser && <ColumnChooser onClose={(changed) => { setChooser(false); if (changed) setRound((n) => n + 1); }} />}
     </div>
   );
