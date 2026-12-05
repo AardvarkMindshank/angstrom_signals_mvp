@@ -2629,6 +2629,11 @@ html:not(.night) .rpscrollwrap { border-color: #d5dde8; background: rgba(20,40,8
 .mpcol > span { flex: 1 1 0; min-height: 1px; border-radius: 2px 2px 0 0; }
 .mpcol .c { background: var(--good); } .mpcol .p { background: var(--bad); }
 .mpcol:hover > span { opacity: .75; }
+/* Another expiry: the bars grow and shrink to the new figures and the lines slide, no reload (Angus, 6 Dec 2026). */
+.mpcol > span { transition: height .45s ease; }
+.mppain, .mpnow { transition: left .45s ease; }
+.mp .mpplot, .mp .otiles { transition: opacity .2s ease; }
+.mp.busy .mpplot, .mp.busy .otiles { opacity: .55; }
 .mppain { position: absolute; top: -6px; bottom: 0; width: 0; border-left: 2px dashed #7c3aed; }
 .mpnow { position: absolute; top: -6px; bottom: 0; width: 0; border-left: 2px dotted var(--gold); }
 .gexkey i.mpc { background: var(--good); } .gexkey i.mpp { background: var(--bad); }

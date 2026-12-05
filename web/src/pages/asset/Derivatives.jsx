@@ -133,12 +133,15 @@ function Earnings({ row, who }) {
 function MaxPain({ assetKey, crypto, price }) {
   const [expiry, setExpiry] = useState("");
   const [d, setD] = useState(undefined);
+  const [busy, setBusy] = useState(false);
   const [snap, setSnap] = useState(undefined);
-  useEffect(() => { setExpiry(""); }, [assetKey]);
+  useEffect(() => { setExpiry(""); setD(undefined); }, [assetKey]);
+  // Another expiry: the one on show stays (a little faded) until the new one arrives, so nothing jumps or flickers.
   useEffect(() => {
     let live = true;
-    setD(undefined);
-    assetMaxPain(assetKey, expiry, price).then((x) => live && setD(x)).catch(() => live && setD({ error: "unreachable" }));
+    setBusy(true);
+    assetMaxPain(assetKey, expiry, price).then((x) => live && setD(x)).catch(() => live && setD({ error: "unreachable" }))
+      .finally(() => live && setBusy(false));
     return () => { live = false; };
   }, [assetKey, expiry]);
   useEffect(() => { let live = true; maxPain(assetKey).then((p) => live && setSnap(p)); return () => { live = false; }; }, [assetKey]);
@@ -150,7 +153,7 @@ function MaxPain({ assetKey, crypto, price }) {
   if (d.available === false) return <section className="card">{head}<p className="sub">{T("There is no options market MarketNavi records for this coin, so Max pain isn't available. It shows for Bitcoin and Ethereum.")}</p></section>;
   const picker = (d.expiries || []).length > 0 && (
     <label className="mpexp"><span className="m">{T("Expiry")}</span>
-      <select value={d.expiry || ""} onChange={(e) => setExpiry(e.target.value)}>
+      <select value={expiry || d.expiry || ""} onChange={(e) => setExpiry(e.target.value)}>
         {d.expiries.map(([v]) => <option key={v} value={v}>{dayMonthYear(v)}</option>)}
       </select>
     </label>
@@ -161,7 +164,9 @@ function MaxPain({ assetKey, crypto, price }) {
       : d.empty ? T("This expiry shows no open interest right now. The data source sometimes reports none for a while (often outside US trading hours, and on an option's last day). Try a later expiry, or check back later.")
         : T("The options figures couldn't be loaded just now. Try again in a minute or two.");
     return (
-      <section className="card">{head}{intro}{picker}<p className="sub">{why}</p>
+      <section className="card mp">{head}{intro}
+        {stack && <MaxPainStack data={stack} selected={expiry || d.expiry} onPick={(e) => setExpiry(e)} />}
+        {picker}<p className="sub">{why}</p>
         {snap && <p className="sub">{T("Last recorded: max pain {p} for the {d} expiry, with the price at {s} ({when}).", { p: usd(snap.max_pain), d: dayMonthYear(snap.expiry), s: usd(snap.spot), when: stamp(snap.recorded_at) })}</p>}
       </section>
     );
@@ -173,9 +178,9 @@ function MaxPain({ assetKey, crypto, price }) {
   const at = (v) => `${((strikes.findIndex((x) => x[0] >= v) === -1 ? strikes.length - 0.5 : Math.max(0, strikes.findIndex((x) => x[0] >= v)) + 0.5) / strikes.length) * 100}%`;
   const unit = d.unit === "coins" ? T("open interest in coins") : T("open contracts");
   return (
-    <section className="card mp">
+    <section className={"card mp" + (busy ? " busy" : "")}>
       {head}{intro}
-      {stack && <MaxPainStack data={stack} selected={d.expiry} onPick={(e) => setExpiry(e)} />}
+      {stack && <MaxPainStack data={stack} selected={expiry || d.expiry} onPick={(e) => setExpiry(e)} />}
       <div className="mptop">
         {picker}
         <div className="otiles three">
