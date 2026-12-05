@@ -7,6 +7,10 @@
  "close": "standard",
  "sample": true,
  "opening_image": "video/training/art/banner.jpg",
+ "opening_clip": {
+  "video": "video/marketing/clips/couple_push.mp4",
+  "from_part": 2
+ },
  "pages": [
   "snapshot",
   "signals",

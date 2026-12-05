@@ -223,6 +223,11 @@ def spoken_cues(key: str, offset: float) -> list[tuple[float, float, str]]:
     return out
 
 
+def seconds(path: Path) -> float:
+    return float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)],
+                                capture_output=True, text=True, check=True).stdout.strip())
+
+
 def opening_clip() -> Path | None:
     """The opening scene: a slow pan across the picture (the YouTube banner), the voice setting the scene, captioned."""
     image = script.get("opening_image")
@@ -239,16 +244,45 @@ def opening_clip() -> Path | None:
                              "-i", "-", "-i", str(d / "voice" / "_opening.wav"), "-filter_complex",
                              f"[0:v]fade=in:st=0:d=0.8,fade=out:st={length - 0.6:.2f}:d=0.6[v];[1:a]adelay=600|600,apad,aresample=48000[a]",
                              "-map", "[v]", "-map", "[a]", "-t", f"{length:.2f}", *ENC, str(clip)], stdin=subprocess.PIPE)
+    # Optionally a filmed clip takes over from a part of the line (e.g. the people at the screen, from "MarketNavi is
+    # AI-powered market navigation"), crossfading from the picture; slowed a little to fill its time, or held at its end.
+    film = script.get("opening_clip") or {}
+    switch = None
+    if film.get("video") and (ROOT / film["video"]).is_file():
+        starts, t_ = [], 0.6
+        for ln in durations.get("_opening#parts") or []:
+            starts.append(t_)
+            t_ += ln + PAUSE
+        k_ = int(film.get("from_part", 1))
+        switch = starts[k_] - 0.3 if k_ < len(starts) else None
+    reader = None
+    if switch is not None:
+        clip_len = seconds(ROOT / film["video"])
+        stretch = min(1.4, max(1.0, (length - switch + 0.6) / clip_len))
+        reader = subprocess.Popen(["ffmpeg", "-v", "error", "-i", str(ROOT / film["video"]), "-vf",
+                                   f"setpts={stretch:.3f}*PTS,fps={FPS},scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H}",
+                                   "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
     n = int(length * FPS)
+    film_frame = None
     for i in range(n):
+        t_now = i / FPS
         k = ease(i / max(1, n - 1))
         x, y = round(span_x * k), round(span_y * 0.5)
         im = big.crop((x, y, x + W, y + H))
-        cue = next((c[2] for c in cs if c[0] <= i / FPS < c[1]), None)
+        if reader is not None and t_now >= switch - 0.6:
+            raw = reader.stdout.read(W * H * 3)
+            if len(raw) == W * H * 3:
+                film_frame = Image.frombytes("RGB", (W, H), raw)
+            if film_frame is not None:
+                mix = min(1.0, (t_now - (switch - 0.6)) / 0.6)
+                im = Image.blend(im, film_frame, mix) if mix < 1 else film_frame.copy()
+        cue = next((c[2] for c in cs if c[0] <= t_now < c[1]), None)
         if cue:
             cap, at = caption(cue)
             im.paste(cap, at, cap)
         enc_.stdin.write(im.tobytes())
+    if reader is not None:
+        reader.kill()
     enc_.stdin.close()
     if enc_.wait() != 0:
         raise SystemExit("the opening scene did not encode")
@@ -283,11 +317,6 @@ def card_clip(name: str, minimum: float) -> Path | None:
     if enc_.wait() != 0:
         raise SystemExit(f"the {name} card did not encode")
     return clip
-
-
-def seconds(path: Path) -> float:
-    return float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)],
-                                capture_output=True, text=True, check=True).stdout.strip())
 
 
 segments = [(k, p) for k, p in (("opening", opening_clip()), ("intro", card_clip("intro", 3.5)), ("main", main),
