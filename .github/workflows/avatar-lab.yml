@@ -28,6 +28,9 @@ on:
       recover:
         description: "Fetch clips fal already made instead of making new ones: '<start>,<end>' in UTC (blank: make)"
         default: ""
+      library_pack:
+        description: "Instead of making clips: add a reviewed run's clips to the daily video's library, '<run folder>,<pack name>' (e.g. avatar_lab/2026-12-05_1200_r1,packz5_cap_weekend_v2); later packs replace same-named clips"
+        default: ""
 permissions:
   contents: write
 jobs:
@@ -63,6 +66,28 @@ jobs:
           ls out/check | wc -l
           rm -rf lib f*.jpg
           bash .github/scripts/save_to_reports.sh "avatar_lab/check_${WHO}" out/check
+      - name: Add a run to the library
+        if: inputs.library_pack != ''
+        env:
+          LAB_KEY: ${{ secrets.AVATAR_LAB_KEY }}
+          PACK: ${{ inputs.library_pack }}
+        run: |
+          run="${PACK%%,*}"; name="${PACK#*,}"
+          case "$run" in avatar_lab/20*) ;; *) echo "Refused: $run"; exit 1 ;; esac
+          case "$name" in pack*) ;; *) echo "Pack names start with pack"; exit 1 ;; esac
+          case "$name" in */*|*..*) echo "Refused: $name"; exit 1 ;; esac
+          git fetch -q origin reports
+          mkdir -p pk/avatar_lab
+          for f in $(git ls-tree -r --name-only origin/reports "$run/" | grep -E '/[a-z]+_[a-z0-9_]+_[0-9]+\.mp4$'); do
+            git show "origin/reports:$f" > "pk/avatar_lab/$(basename "$f")"
+          done
+          n=$(ls pk/avatar_lab | wc -l); echo "$n clips"; [ "$n" -gt 0 ] || exit 1
+          ls pk/avatar_lab
+          tar -czf pk.tgz -C pk avatar_lab
+          mkdir -p out/pack
+          openssl enc -aes-256-cbc -pbkdf2 -salt -in pk.tgz -out "out/pack/$name.tgz.enc" -pass env:LAB_KEY
+          rm -rf pk pk.tgz
+          bash .github/scripts/save_to_reports.sh "avatar_lab/library_captain" "out/pack/$name.tgz.enc"
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
@@ -125,7 +150,7 @@ jobs:
         if: inputs.recover != '' || inputs.voice
         run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg >/dev/null
       - name: Make
-        if: inputs.check == '' && inputs.unlock == '' && inputs.unlock_run == ''
+        if: inputs.check == '' && inputs.unlock == '' && inputs.unlock_run == '' && inputs.library_pack == ''
         env:
           FAL_KEY: ${{ secrets.FAL_KEY }}
           WAVESPEED_API_KEY: ${{ secrets.WAVESPEED_API_KEY }}
@@ -134,7 +159,7 @@ jobs:
           git fetch -q origin reports || true     # for jobs that read a plain file from it (reports:...)
           python video/avatar_lab.py "video/avatar_lab/${{ inputs.spec }}" lab_in out/avatar_lab
       - name: Keep
-        if: always() && inputs.check == '' && inputs.unlock == '' && inputs.unlock_run == ''
+        if: always() && inputs.check == '' && inputs.unlock == '' && inputs.unlock_run == '' && inputs.library_pack == ''
         run: |
           stamp="$(date -u +%Y-%m-%d_%H%M)_r${GITHUB_RUN_ID}"
           bash .github/scripts/save_to_reports.sh "avatar_lab/$stamp" out/avatar_lab
