@@ -1,0 +1,47 @@
+1
+00:00:00,000 --> 00:00:03,564
+The pencil at the top of the Pro chart opens the drawing tools.
+
+2
+00:00:03,614 --> 00:00:07,413
+Pen and highlighter, lines, shapes, notes, Fibonacci, and more.
+
+3
+00:00:12,910 --> 00:00:15,749
+A trend line: drag from one point to another.
+
+4
+00:00:20,381 --> 00:00:24,073
+A horizontal line marks a price level right across the chart.
+
+5
+00:00:24,731 --> 00:00:27,868
+Fibonacci: drag from a swing high to a swing low,
+
+6
+00:00:27,918 --> 00:00:30,522
+and the retracement levels appear between them.
+
+7
+00:00:33,960 --> 00:00:38,292
+Measure shows the percent change and the number of candles between two points.
+
+8
+00:00:40,945 --> 00:00:43,058
+Drawings are saved to your account.
+
+9
+00:00:43,108 --> 00:00:47,291
+They show on every candle size of the same asset, on any device.
+
+10
+00:00:47,341 --> 00:00:49,561
+The eye hides them for a clean view.
+
+11
+00:00:51,202 --> 00:00:52,910
+Draw your lines once,
+
+12
+00:00:52,960 --> 00:00:55,244
+and they're there whenever you come back.

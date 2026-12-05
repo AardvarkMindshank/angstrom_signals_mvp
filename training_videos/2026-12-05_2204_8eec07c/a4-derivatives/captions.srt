@@ -1,0 +1,79 @@
+1
+00:00:00,000 --> 00:00:04,375
+For Bitcoin and Ethereum, the Derivatives tab shows the futures market.
+
+2
+00:00:04,425 --> 00:00:06,666
+Open interest, the funding rate,
+
+3
+00:00:06,716 --> 00:00:09,043
+what was liquidated in the last day,
+
+4
+00:00:09,093 --> 00:00:11,739
+and how many traders are long against short.
+
+5
+00:00:12,363 --> 00:00:16,418
+The liquidation map shows where leveraged traders would be forced to close.
+
+6
+00:00:16,468 --> 00:00:19,968
+Longs below the price, shorts above it, coloured by leverage.
+
+7
+00:00:20,018 --> 00:00:24,371
+The lines add them up: how much forced selling or buying a move would set off.
+
+8
+00:00:25,054 --> 00:00:30,145
+The order-book heatmap shows the buy and sell orders waiting at each price, over the last day,
+
+9
+00:00:30,165 --> 00:00:31,498
+behind the candles.
+
+10
+00:00:31,548 --> 00:00:33,725
+Brighter means more money waiting.
+
+11
+00:00:33,775 --> 00:00:38,171
+Underneath, the nearest big buy wall below the price, and sell wall above it.
+
+12
+00:00:39,498 --> 00:00:43,915
+Max pain is the price where the open options would be worth the least at expiry.
+
+13
+00:00:43,965 --> 00:00:46,975
+Each slice is one expiry, the nearest in front.
+
+14
+00:00:47,025 --> 00:00:50,951
+Pick one, and the chart below shows its open contracts by strike.
+
+15
+00:01:09,148 --> 00:01:12,264
+For stocks, the same place holds Earnings and options:
+
+16
+00:01:12,314 --> 00:01:16,923
+the next earnings date, short interest, and max pain from the stock's own options.
+
+17
+00:01:17,590 --> 00:01:20,023
+Where leveraged traders would be squeezed,
+
+18
+00:01:20,073 --> 00:01:21,888
+where the big orders wait,
+
+19
+00:01:21,938 --> 00:01:24,457
+and where options pull, all on one tab.
+
+20
+00:01:24,507 --> 00:01:28,924
+These are new, and we're improving them all the time: tell us what you'd like to see.
