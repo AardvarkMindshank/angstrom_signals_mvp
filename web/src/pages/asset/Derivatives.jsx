@@ -147,6 +147,15 @@ function MaxPain({ assetKey, crypto, price }) {
   useEffect(() => { let live = true; maxPain(assetKey).then((p) => live && setSnap(p)); return () => { live = false; }; }, [assetKey]);
   const [stack, setStack] = useState(null);
   useEffect(() => { let live = true; setStack(null); assetMaxPainStack(assetKey, price).then((s) => live && setStack(s)).catch(() => {}); return () => { live = false; }; }, [assetKey]);
+  // The expiry shown first: the nearest one, unless one of the next three holds at least three times its open
+  // contracts (a daily expiry beside the big weekly or monthly one): then that bigger one (Angus, 6 Dec 2026).
+  useEffect(() => {
+    const sl = (stack && stack.slices) || [];
+    if (expiry || sl.length < 2) return;
+    let pick = sl[0];
+    for (const x of sl.slice(1, 4)) if ((x.total || 0) >= 3 * (pick.total || 0)) pick = x;
+    if (pick && pick.expiry && pick.expiry !== (d && d.expiry)) setExpiry(pick.expiry);
+  }, [stack]);
   const head = <h2>{T("Max pain")}</h2>;
   const intro = <p className="sub">{T("The strike where the open options contracts would be worth the least at expiry: where option buyers as a group would lose the most. Some traders watch it as a pull on the price near expiry; it is not a price target, and it is not part of any reading.")}</p>;
   if (d === undefined) return <section className="card">{head}{intro}<p className="sub">{T("Loading…")}</p></section>;

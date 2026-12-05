@@ -29,8 +29,9 @@ export default function MaxPainStack({ data, selected, onPick }) {
       <svg viewBox={`0 0 ${VW} ${VH}`} role="img" aria-label={T("Open interest by strike for each of the next expiries, with each one's max pain")}>
         {order.map((i) => {
           const sl = slices[i], { s, bx, by } = place(i), sw = SW * s, bw = sw / bins;
+          // the picked slice stands out: solid bars and a brighter pane; the rest fade back (Angus, 6 Dec 2026)
           const on = sl.expiry === selected, lit = hover === i;
-          const op = on || lit ? 0.85 : 0.5;
+          const op = on ? 1 : lit ? 0.75 : selected ? 0.28 : 0.5;
           return (
             <g key={sl.expiry} className={"mpslice" + (on ? " on" : "") + (lit ? " lit" : "")} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)}
               onClick={() => onPick(sl.expiry)} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter") onPick(sl.expiry); }}>
@@ -55,6 +56,14 @@ export default function MaxPainStack({ data, selected, onPick }) {
         {pts.map(([px, py, i]) => <circle key={i} cx={px} cy={py} r={slices[i].expiry === selected ? 6 : 4.2} className="mpdot" />)}
         {ticks.map((v) => <text key={v} x={X0 + x(v)} y={Y0 + 20} className="mptick" textAnchor="middle">{usd(v)}</text>)}
       </svg>
+      <div className="mpslider">
+        <span className="m">{dayMonth(slices[0].expiry)}</span>
+        <input type="range" min={0} max={slices.length - 1} step={1} value={Math.max(0, slices.findIndex((x) => x.expiry === selected))}
+          onChange={(e) => onPick(slices[Number(e.target.value)].expiry)} aria-label={T("Expiry")}
+          aria-valuetext={selected ? dayMonth(selected) : ""} />
+        <span className="m">{dayMonth(slices[slices.length - 1].expiry)}</span>
+        <b className="mpsel">{selected ? dayMonth(selected) : ""}</b>
+      </div>
       <p className="sub">{T("Each slice is one expiry, the nearest in front: open contracts by strike, calls green and puts red. The violet line joins each expiry's max pain, the gold line is the price. Click a slice to open it below.")}</p>
     </div>
   );
