@@ -1,0 +1,54 @@
+{
+ "steps": [
+  {
+   "id": "open",
+   "start": 0,
+   "say": "Open any asset from search, from your watchlist, or from anywhere it's named. | Here's Bitcoin."
+  },
+  {
+   "id": "header",
+   "start": 8.255,
+   "say": "The top of the page is the summary. | The price and its move, | the three readings, Trend, Stretch and Flow, | the news sentiment, | and whether the Tide is a headwind or a tailwind for it."
+  },
+  {
+   "id": "words",
+   "start": 20.438,
+   "say": "Underneath, the same thing in plain words, | so you can take it in at a glance."
+  },
+  {
+   "id": "tabs",
+   "start": 25.934,
+   "say": "Then the tabs. | Chart, | Readings, | your Sets and funnels, | News, | Derivatives, | Conditions, | your own activity, | and the Community."
+  },
+  {
+   "id": "watch",
+   "start": 39.959,
+   "say": "And this button adds the asset to your watchlist, | so it appears in your tables, your plan and your alerts."
+  },
+  {
+   "id": "recap",
+   "start": 46.691,
+   "say": "One page per asset: the summary at the top, everything else a tab away. | The next videos take the tabs in turn."
+  }
+ ],
+ "zooms": [
+  {
+   "t": 22.17,
+   "box": [
+    0,
+    0,
+    1920,
+    1080
+   ]
+  },
+  {
+   "t": 24.573,
+   "box": null
+  }
+ ],
+ "end": 55.462,
+ "size": [
+  1920,
+  1080
+ ]
+}

@@ -1,0 +1,40 @@
+{
+ "liq#parts": [
+  4.074666666666666,
+  1.5146666666666666
+ ],
+ "liq": 5.939333333333333,
+ "fvg#parts": [
+  3.477333333333333,
+  2.6666666666666665
+ ],
+ "fvg": 6.494,
+ "sets#parts": [
+  1.472,
+  3.8826666666666667,
+  1.856
+ ],
+ "sets": 7.910666666666667,
+ "ladder#parts": [
+  4.970666666666666,
+  2.453333333333333,
+  3.498666666666667
+ ],
+ "ladder": 11.622666666666667,
+ "recap#parts": [
+  3.2213333333333334,
+  4.629333333333333
+ ],
+ "recap": 8.200666666666667,
+ "_intro#parts": [
+  2.176
+ ],
+ "_intro#text": "Levels, Sets and ladders on the chart.",
+ "_intro": 2.176,
+ "_outro#parts": [
+  3.3706666666666667,
+  3.1573333333333333
+ ],
+ "_outro#text": "That was levels, Sets and ladders, brought to you by Market Navi. | Join us at Market Navi dot A-I. It's free to start.",
+ "_outro": 6.878
+}

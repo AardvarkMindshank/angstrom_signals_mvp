@@ -1,0 +1,45 @@
+{
+ "steps": [
+  {
+   "id": "open",
+   "start": 0,
+   "say": "The pencil at the top of the Pro chart opens the drawing tools. | Pen and highlighter, lines, shapes, notes, Fibonacci, and more."
+  },
+  {
+   "id": "trend",
+   "start": 12.916,
+   "say": "A trend line: drag from one point to another."
+  },
+  {
+   "id": "level",
+   "start": 20.422,
+   "say": "A horizontal line marks a price level right across the chart."
+  },
+  {
+   "id": "fib",
+   "start": 24.787,
+   "say": "Fibonacci: drag from a swing high to a swing low, | and the retracement levels appear between them."
+  },
+  {
+   "id": "measure",
+   "start": 34.013,
+   "say": "Measure shows the percent change and the number of candles between two points."
+  },
+  {
+   "id": "keep",
+   "start": 40.778,
+   "say": "Drawings are saved to your account. | They show on every candle size of the same asset, on any device. | The eye hides them for a clean view."
+  },
+  {
+   "id": "recap",
+   "start": 50.985,
+   "say": "Draw your lines once, | and they're there whenever you come back."
+  }
+ ],
+ "zooms": [],
+ "end": 56.939,
+ "size": [
+  1920,
+  1080
+ ]
+}

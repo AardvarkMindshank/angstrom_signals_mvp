@@ -1,0 +1,37 @@
+[
+ {
+  "id": "simple",
+  "title": "Simple",
+  "start": 26.7
+ },
+ {
+  "id": "technical",
+  "title": "Technical",
+  "start": 39.0
+ },
+ {
+  "id": "pro",
+  "title": "Pro",
+  "start": 44.5
+ },
+ {
+  "id": "sizes",
+  "title": "Candles and periods",
+  "start": 53.8
+ },
+ {
+  "id": "move",
+  "title": "Zoom and move",
+  "start": 63.8
+ },
+ {
+  "id": "resize",
+  "title": "Taller or shorter",
+  "start": 76.8
+ },
+ {
+  "id": "recap",
+  "title": "In short",
+  "start": 99.6
+ }
+]

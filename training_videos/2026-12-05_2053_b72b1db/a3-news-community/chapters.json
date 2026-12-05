@@ -1,0 +1,32 @@
+[
+ {
+  "id": "score",
+  "title": "The news score",
+  "start": 4.2
+ },
+ {
+  "id": "time",
+  "title": "Sentiment over time",
+  "start": 15.7
+ },
+ {
+  "id": "stories",
+  "title": "The stories",
+  "start": 21.4
+ },
+ {
+  "id": "community",
+  "title": "Your take",
+  "start": 29.6
+ },
+ {
+  "id": "comments",
+  "title": "Comments",
+  "start": 38.1
+ },
+ {
+  "id": "recap",
+  "title": "In short",
+  "start": 49.0
+ }
+]

@@ -1,0 +1,32 @@
+[
+ {
+  "id": "chips",
+  "title": "One click each",
+  "start": 4.3
+ },
+ {
+  "id": "on",
+  "title": "Adding one",
+  "start": 15.6
+ },
+ {
+  "id": "sonar",
+  "title": "Sonar",
+  "start": 23.5
+ },
+ {
+  "id": "markers",
+  "title": "Sonar markers",
+  "start": 30.4
+ },
+ {
+  "id": "more",
+  "title": "More options",
+  "start": 42.0
+ },
+ {
+  "id": "recap",
+  "title": "In short",
+  "start": 49.7
+ }
+]

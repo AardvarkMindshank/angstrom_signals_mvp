@@ -1,0 +1,36 @@
+{
+ "families#parts": [
+  2.5813333333333333,
+  1.1946666666666668,
+  1.3226666666666667,
+  1.152,
+  1.216
+ ],
+ "families": 8.866666666666667,
+ "one#parts": [
+  4.757333333333333,
+  2.965333333333333
+ ],
+ "one": 8.072666666666667,
+ "pull#parts": [
+  2.496,
+  3.968
+ ],
+ "pull": 6.814,
+ "recap#parts": [
+  1.8133333333333332,
+  3.2
+ ],
+ "recap": 5.363333333333333,
+ "_intro#parts": [
+  0.9173333333333333
+ ],
+ "_intro#text": "The currents.",
+ "_intro": 0.9173333333333333,
+ "_outro#parts": [
+  2.624,
+  3.1573333333333333
+ ],
+ "_outro#text": "That was the currents, brought to you by Market Navi. | Join us at Market Navi dot A-I. It's free to start.",
+ "_outro": 6.131333333333333
+}
