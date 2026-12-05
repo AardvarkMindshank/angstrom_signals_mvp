@@ -1308,7 +1308,7 @@ module.exports = {
     },
     tiles: async (h) => {
       await h.scroll(200, 1600);
-      const tiles = h.page.locator("main .otiles").first().locator(".otile");
+      const tiles = h.page.locator('main section.tiles[aria-label="Futures market"] > *');
       await h.part(1);
       for (let i = 0; i < Math.min(4, await tiles.count()); i++) { if (i) await h.part(i + 1); await h.glide(tiles.nth(i), 400); }
     },
