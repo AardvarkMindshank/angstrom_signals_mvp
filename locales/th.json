@@ -4187,5 +4187,6 @@
   "price then {a} → now {b}": "ราคาตอนนั้น {a} → ตอนนี้ {b}",
   "Shown only when you disagree. Like the thumbs, it counts for this reading; the next reading starts afresh.": "แสดงเฉพาะเมื่อคุณไม่เห็นด้วย เช่นเดียวกับปุ่มนิ้วโป้ง จะนับสำหรับการอ่านค่านี้ การอ่านค่าครั้งถัดไปจะเริ่มใหม่",
   "Saved. Like the thumbs, it counts for this reading; the next reading starts afresh.": "บันทึกแล้ว เช่นเดียวกับปุ่มนิ้วโป้ง จะนับสำหรับการอ่านค่านี้ การอ่านค่าครั้งถัดไปจะเริ่มใหม่",
-  "Members' comments on your watchlist, the markets and the Tides from the last 12 hours. Earlier ones stay on each asset's Community tab, marked with the reading they were about. Open an asset's Community tab to add yours.": "ความคิดเห็นของสมาชิกเกี่ยวกับ watchlist ของคุณ ตลาด และ Tides ใน 12 ชั่วโมงที่ผ่านมา ความคิดเห็นที่เก่ากว่าจะยังอยู่ในแท็บ Community ของแต่ละสินทรัพย์ พร้อมระบุการอ่านค่าที่กล่าวถึง เปิดแท็บ Community ของสินทรัพย์เพื่อเพิ่มความคิดเห็นของคุณ"
+  "Members' comments on your watchlist, the markets and the Tides from the last 12 hours. Earlier ones stay on each asset's Community tab, marked with the reading they were about. Open an asset's Community tab to add yours.": "ความคิดเห็นของสมาชิกเกี่ยวกับ watchlist ของคุณ ตลาด และ Tides ใน 12 ชั่วโมงที่ผ่านมา ความคิดเห็นที่เก่ากว่าจะยังอยู่ในแท็บ Community ของแต่ละสินทรัพย์ พร้อมระบุการอ่านค่าที่กล่าวถึง เปิดแท็บ Community ของสินทรัพย์เพื่อเพิ่มความคิดเห็นของคุณ",
+  "Next scheduled event: {name}, {when}.": "เหตุการณ์ที่กำหนดไว้ครั้งถัดไป: {name} {when}"
 }

@@ -442,8 +442,13 @@ def summary(snap: dict, upcoming: list[dict] | None = None, now: datetime | None
         import macro_calendar as mc
 
         e = upcoming[0]
-        lines.append(tr("Next scheduled event: {name} ({ref}), {when}.", name=tr(e["name"]), ref=e["reference"],
-                        when=mc.when_words(e["at"], now)))
+        ref = str(e.get("reference") or "").strip()
+        if not ref or ref.lower() == str(e["name"]).strip().lower():     # a one-off event has no other reference:
+            lines.append(tr("Next scheduled event: {name}, {when}.", name=tr(e["name"]),   # don't say its name twice
+                            when=mc.when_words(e["at"], now)))
+        else:
+            lines.append(tr("Next scheduled event: {name} ({ref}), {when}.", name=tr(e["name"]), ref=ref,
+                            when=mc.when_words(e["at"], now)))
     return lines
 
 

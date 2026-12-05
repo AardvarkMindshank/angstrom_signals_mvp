@@ -4187,5 +4187,6 @@
   "price then {a} → now {b}": "harga saat itu {a} → sekarang {b}",
   "Shown only when you disagree. Like the thumbs, it counts for this reading; the next reading starts afresh.": "Hanya ditampilkan saat Anda tidak setuju. Seperti jempol, ini berlaku untuk pembacaan ini; pembacaan berikutnya mulai dari awal.",
   "Saved. Like the thumbs, it counts for this reading; the next reading starts afresh.": "Tersimpan. Seperti jempol, ini berlaku untuk pembacaan ini; pembacaan berikutnya mulai dari awal.",
-  "Members' comments on your watchlist, the markets and the Tides from the last 12 hours. Earlier ones stay on each asset's Community tab, marked with the reading they were about. Open an asset's Community tab to add yours.": "Komentar anggota tentang watchlist Anda, pasar, dan Tides dari 12 jam terakhir. Yang lebih lama tetap ada di tab Community setiap aset, ditandai dengan pembacaan yang dibahas. Buka tab Community sebuah aset untuk menambahkan komentar Anda."
+  "Members' comments on your watchlist, the markets and the Tides from the last 12 hours. Earlier ones stay on each asset's Community tab, marked with the reading they were about. Open an asset's Community tab to add yours.": "Komentar anggota tentang watchlist Anda, pasar, dan Tides dari 12 jam terakhir. Yang lebih lama tetap ada di tab Community setiap aset, ditandai dengan pembacaan yang dibahas. Buka tab Community sebuah aset untuk menambahkan komentar Anda.",
+  "Next scheduled event: {name}, {when}.": "Peristiwa terjadwal berikutnya: {name}, {when}."
 }
