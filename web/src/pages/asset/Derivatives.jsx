@@ -2,7 +2,8 @@ import React, { useEffect, useState } from "react";
 import { T } from "../../lib/i18n.js";
 import { maxPain, earningsHistory } from "../../lib/assets.js";
 import { usd, compact, pct, tone, dayMonthYear, stamp, num } from "../../lib/format.js";
-import { assetOptions, assetMaxPain } from "../../lib/service.js";
+import { assetOptions, assetMaxPain, assetMaxPainStack } from "../../lib/service.js";
+import MaxPainStack from "./MaxPainStack.jsx";
 
 // Crypto: the futures market (funding, open interest, liquidations and where they cluster) and Max pain. Equities
 // ("Earnings & options"): the earnings dates, options positioning, Max pain and short interest.
@@ -122,6 +123,8 @@ function MaxPain({ assetKey, crypto, price }) {
     return () => { live = false; };
   }, [assetKey, expiry]);
   useEffect(() => { let live = true; maxPain(assetKey).then((p) => live && setSnap(p)); return () => { live = false; }; }, [assetKey]);
+  const [stack, setStack] = useState(null);
+  useEffect(() => { let live = true; setStack(null); assetMaxPainStack(assetKey, price).then((s) => live && setStack(s)).catch(() => {}); return () => { live = false; }; }, [assetKey]);
   const head = <h2>{T("Max pain")}</h2>;
   const intro = <p className="sub">{T("The strike where the open options contracts would be worth the least at expiry: where option buyers as a group would lose the most. Some traders watch it as a pull on the price near expiry; it is not a price target, and it is not part of any reading.")}</p>;
   if (d === undefined) return <section className="card">{head}{intro}<p className="sub">{T("Loading…")}</p></section>;
@@ -153,6 +156,7 @@ function MaxPain({ assetKey, crypto, price }) {
   return (
     <section className="card mp">
       {head}{intro}
+      {stack && <MaxPainStack data={stack} selected={d.expiry} onPick={(e) => setExpiry(e)} />}
       <div className="mptop">
         {picker}
         <div className="otiles three">

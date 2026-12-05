@@ -4204,5 +4204,8 @@
   "Open interest is in contracts; it updates once a day. Data: Yahoo Finance.": "未平仓量以合约计，每天更新一次。数据：Yahoo Finance。",
   "Sets can read it through the Max pain signal in Canvas (Positioning).": "条件集可以通过 Canvas 中的最大痛点信号（持仓）读取它。",
   "Show every marker": "显示所有标记",
-  "Hide every marker": "隐藏所有标记"
+  "Hide every marker": "隐藏所有标记",
+  "Open interest by strike for each of the next expiries, with each one's max pain": "接下来各到期日按行权价的未平仓量，以及各自的最大痛点",
+  "{d}: max pain {p} · {n} open · click to open it below": "{d}：最大痛点 {p} · 未平仓 {n} · 点击在下方打开",
+  "Each slice is one expiry, the nearest in front: open contracts by strike, calls green and puts red. The violet line joins each expiry's max pain, the gold line is the price. Click a slice to open it below.": "每一层是一个到期日，最近的在前：按行权价的未平仓合约，看涨为绿，看跌为红。紫线连接各到期日的最大痛点，金线是价格。点击某一层即可在下方打开。"
 }

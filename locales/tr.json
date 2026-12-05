@@ -4204,5 +4204,8 @@
   "Open interest is in contracts; it updates once a day. Data: Yahoo Finance.": "Açık pozisyon sözleşme cinsindendir; günde bir kez güncellenir. Veri: Yahoo Finance.",
   "Sets can read it through the Max pain signal in Canvas (Positioning).": "Setler bunu Canvas'taki Max pain sinyaliyle (Konumlanma) okuyabilir.",
   "Show every marker": "Tüm işaretleri göster",
-  "Hide every marker": "Tüm işaretleri gizle"
+  "Hide every marker": "Tüm işaretleri gizle",
+  "Open interest by strike for each of the next expiries, with each one's max pain": "Sonraki her vade için kullanım fiyatına göre açık pozisyon ve her birinin max pain değeri",
+  "{d}: max pain {p} · {n} open · click to open it below": "{d}: max pain {p} · {n} açık · aşağıda açmak için tıklayın",
+  "Each slice is one expiry, the nearest in front: open contracts by strike, calls green and puts red. The violet line joins each expiry's max pain, the gold line is the price. Click a slice to open it below.": "Her dilim bir vadedir, en yakını önde: kullanım fiyatına göre açık sözleşmeler, call yeşil, put kırmızı. Mor çizgi her vadenin max pain değerini birleştirir, altın çizgi fiyattır. Aşağıda açmak için bir dilime tıklayın."
 }

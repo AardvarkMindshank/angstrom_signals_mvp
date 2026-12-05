@@ -4204,5 +4204,8 @@
   "Open interest is in contracts; it updates once a day. Data: Yahoo Finance.": "Khối lượng mở tính bằng hợp đồng; cập nhật mỗi ngày một lần. Dữ liệu: Yahoo Finance.",
   "Sets can read it through the Max pain signal in Canvas (Positioning).": "Các Set có thể đọc nó qua tín hiệu Max pain trong Canvas (Định vị).",
   "Show every marker": "Hiện mọi điểm đánh dấu",
-  "Hide every marker": "Ẩn mọi điểm đánh dấu"
+  "Hide every marker": "Ẩn mọi điểm đánh dấu",
+  "Open interest by strike for each of the next expiries, with each one's max pain": "Khối lượng mở theo giá thực hiện cho từng kỳ đáo hạn sắp tới, kèm max pain của mỗi kỳ",
+  "{d}: max pain {p} · {n} open · click to open it below": "{d}: max pain {p} · {n} mở · bấm để mở bên dưới",
+  "Each slice is one expiry, the nearest in front: open contracts by strike, calls green and puts red. The violet line joins each expiry's max pain, the gold line is the price. Click a slice to open it below.": "Mỗi lát là một kỳ đáo hạn, kỳ gần nhất ở phía trước: hợp đồng mở theo giá thực hiện, call màu xanh, put màu đỏ. Đường tím nối max pain của mỗi kỳ, đường vàng là giá. Bấm vào một lát để mở bên dưới."
 }

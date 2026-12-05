@@ -282,6 +282,77 @@ def asset_options(key: str = Query(...), price: float = Query(..., gt=0), who: M
     return _options_cache.put(aid.upper(), out) if out["summary"] else out
 
 
+_stack_cache = Cache(900, 200)
+STACK_EXPIRIES = {"crypto": 9, "stock": 8}
+STACK_BINS = 40
+
+
+@app.get("/asset/maxpain_stack")
+def asset_maxpain_stack(key: str = Query(...), price: float = Query(0.0, ge=0), who: Member = Depends(member)):
+    """🎯 Max pain across the next expiries (5 Dec 2026, Angus's 'slices in time'): for each expiry, open interest by
+    strike on one shared strike range (calls and puts), its max pain and its total, nearest first. Bitcoin and
+    Ethereum come from one Deribit book; a stock needs one Yahoo chain per expiry, so the next eight."""
+    import max_pain as mp
+
+    kind, aid = _parse_key(key)
+    market = mp.options_market("Crypto" if kind == "crypto" else "Stock", aid)
+    if not market:
+        return {"available": False}
+    hit = _stack_cache.get(market)
+    if hit is not None:
+        return hit
+    started = time.time()
+    pairs, error = mp.list_expiries(market)
+    if error or not pairs:
+        return {"available": True, "slices": [], "error": error}
+    today = datetime.now(timezone.utc).date().isoformat()
+    wanted = [v for v, _ in pairs if v > today][: STACK_EXPIRIES["crypto" if market.startswith("crypto:") else "stock"]]
+    chains, spot = [], None
+    for exp in wanted:
+        calls, puts, underlying, err = mp.load_open_interest(market, exp)
+        if err or not (calls or puts):
+            continue
+        total = sum(calls.values()) + sum(puts.values())
+        if market.startswith("stock:") and total < 500:
+            continue
+        spot = spot or (float(underlying) if underlying else None)
+        chains.append((exp, calls, puts, mp.pain_strike(calls, puts), total))
+    spot = spot or (price or None)
+    if not chains:
+        return {"available": True, "slices": [], "spot": spot}
+    # one strike range for every slice: where most of the open interest sits (5th to 95th percentile), always taking
+    # in the price and every max pain
+    weights = sorted((k, v) for _, c, p_, _, _ in chains for book in (c, p_) for k, v in book.items() if v > 0)
+    whole = sum(v for _, v in weights) or 1.0
+
+    def at(share):
+        run = 0.0
+        for k, v in weights:
+            run += v
+            if run >= share * whole:
+                return k
+        return weights[-1][0]
+    lo, hi = at(0.05), at(0.95)
+    marks = [m for *_, m, _ in chains if m is not None] + ([spot] if spot else [])
+    lo, hi = min([lo] + marks), max([hi] + marks)
+    pad = (hi - lo) * 0.04 or 1.0
+    lo, hi = lo - pad, hi + pad
+    width = (hi - lo) / STACK_BINS
+
+    def binned(book):
+        out = [0.0] * STACK_BINS
+        for k, v in book.items():
+            if lo <= k <= hi:
+                out[min(STACK_BINS - 1, int((k - lo) / width))] += float(v)
+        return [round(x, 2) for x in out]
+    slices = [{"expiry": exp, "max_pain": m, "total": round(total, 2), "calls": binned(c), "puts": binned(p_)}
+              for exp, c, p_, m, total in chains]
+    out = {"available": True, "spot": spot, "lo": lo, "hi": hi, "bins": STACK_BINS, "slices": slices,
+           "unit": "coins" if market.startswith("crypto:") else "contracts", "at": datetime.now(timezone.utc).isoformat()}
+    print(f"maxpain stack: {len(slices)} expiries in {time.time() - started:.1f}s", flush=True)
+    return _stack_cache.put(market, out)
+
+
 _past_cache = Cache(6 * 3600, 600)
 
 

@@ -2635,3 +2635,19 @@ html:not(.night) .rpscrollwrap { border-color: #d5dde8; background: rgba(20,40,8
 .gexkey i.mppl { width: 0; border-left: 2px dashed #7c3aed; border-radius: 0; }
 @media (max-width: 760px) { .otiles.three { grid-template-columns: repeat(2, minmax(0, 1fr)); } .mpplot { height: 150px; } }
 .chipsep { width: 1px; align-self: stretch; margin: 4px 6px; background: var(--ang-border); }
+
+/* 🎯 Max pain across expiries (pages/asset/MaxPainStack.jsx), 5 Dec 2026: translucent slices in perspective */
+.mpstack { margin: 6px 0 4px; }
+.mpstack svg { width: 100%; height: auto; display: block; }
+.mpslice { cursor: pointer; outline: none; }
+.mpglass { fill: var(--ang-raised); fill-opacity: .45; stroke: var(--ang-border); stroke-width: 1; }
+.mpslice.lit .mpglass { stroke: var(--ang-muted); fill-opacity: .6; }
+.mpslice.on .mpglass { stroke: var(--gold); stroke-width: 2; }
+.mpslice .c { fill: var(--good); } .mpslice .p { fill: var(--bad); }
+.mpbase { stroke: var(--ang-muted); stroke-opacity: .5; }
+.mplab { fill: var(--ang-muted); font-weight: 600; }
+.mpslice.on .mplab { fill: var(--gold); }
+.mppath { fill: none; stroke: #a78bfa; stroke-width: 2.5; }
+.mpdot { fill: #7c3aed; stroke: #ede9fe; stroke-width: 1.4; pointer-events: none; }
+.mpspot { fill: none; stroke: var(--gold); stroke-width: 2; stroke-dasharray: 2 5; stroke-linecap: round; pointer-events: none; }
+.mptick { fill: var(--ang-muted); font-size: 12px; }

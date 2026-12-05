@@ -4204,5 +4204,8 @@
   "Open interest is in contracts; it updates once a day. Data: Yahoo Finance.": "O open interest está em contratos; atualiza uma vez por dia. Dados: Yahoo Finance.",
   "Sets can read it through the Max pain signal in Canvas (Positioning).": "Os Sets podem lê-lo pelo sinal Max pain no Canvas (Posicionamento).",
   "Show every marker": "Mostrar todos os marcadores",
-  "Hide every marker": "Ocultar todos os marcadores"
+  "Hide every marker": "Ocultar todos os marcadores",
+  "Open interest by strike for each of the next expiries, with each one's max pain": "Open interest por strike para cada um dos próximos vencimentos, com o max pain de cada um",
+  "{d}: max pain {p} · {n} open · click to open it below": "{d}: max pain {p} · {n} em aberto · clique para abrir abaixo",
+  "Each slice is one expiry, the nearest in front: open contracts by strike, calls green and puts red. The violet line joins each expiry's max pain, the gold line is the price. Click a slice to open it below.": "Cada fatia é um vencimento, o mais próximo na frente: contratos em aberto por strike, calls em verde e puts em vermelho. A linha violeta liga o max pain de cada vencimento; a dourada é o preço. Clique numa fatia para abri-la abaixo."
 }

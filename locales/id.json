@@ -4204,5 +4204,8 @@
   "Open interest is in contracts; it updates once a day. Data: Yahoo Finance.": "Open interest dalam kontrak; diperbarui sekali sehari. Data: Yahoo Finance.",
   "Sets can read it through the Max pain signal in Canvas (Positioning).": "Set dapat membacanya melalui sinyal Max pain di Canvas (Posisi).",
   "Show every marker": "Tampilkan semua penanda",
-  "Hide every marker": "Sembunyikan semua penanda"
+  "Hide every marker": "Sembunyikan semua penanda",
+  "Open interest by strike for each of the next expiries, with each one's max pain": "Open interest per strike untuk setiap jatuh tempo berikutnya, dengan max pain masing-masing",
+  "{d}: max pain {p} · {n} open · click to open it below": "{d}: max pain {p} · {n} terbuka · klik untuk membukanya di bawah",
+  "Each slice is one expiry, the nearest in front: open contracts by strike, calls green and puts red. The violet line joins each expiry's max pain, the gold line is the price. Click a slice to open it below.": "Setiap irisan adalah satu jatuh tempo, yang terdekat di depan: kontrak terbuka per strike, call hijau dan put merah. Garis ungu menghubungkan max pain tiap jatuh tempo, garis emas adalah harga. Klik irisan untuk membukanya di bawah."
 }

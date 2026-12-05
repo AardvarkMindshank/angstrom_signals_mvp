@@ -4204,5 +4204,8 @@
   "Open interest is in contracts; it updates once a day. Data: Yahoo Finance.": "미결제약정은 계약 기준이며 하루 한 번 업데이트됩니다. 데이터: Yahoo Finance.",
   "Sets can read it through the Max pain signal in Canvas (Positioning).": "세트는 Canvas의 맥스 페인 신호(포지셔닝)로 읽을 수 있습니다.",
   "Show every marker": "모든 마커 표시",
-  "Hide every marker": "모든 마커 숨기기"
+  "Hide every marker": "모든 마커 숨기기",
+  "Open interest by strike for each of the next expiries, with each one's max pain": "다음 만기별 행사가 미결제약정과 각 만기의 맥스 페인",
+  "{d}: max pain {p} · {n} open · click to open it below": "{d}: 맥스 페인 {p} · 미결제 {n} · 클릭하면 아래에 열림",
+  "Each slice is one expiry, the nearest in front: open contracts by strike, calls green and puts red. The violet line joins each expiry's max pain, the gold line is the price. Click a slice to open it below.": "각 조각은 하나의 만기이며 가장 가까운 것이 앞에 있습니다. 행사가별 미결제 계약으로, 콜은 녹색, 풋은 빨간색입니다. 보라색 선은 각 만기의 맥스 페인을 잇고, 금색 선은 가격입니다. 조각을 클릭하면 아래에 열립니다."
 }
