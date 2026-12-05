@@ -12,7 +12,7 @@ import json
 import math
 import re
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import pandas as pd
 
@@ -278,6 +278,16 @@ def _comment_time(value) -> str:
     return str(value or "")
 
 
+def _recent_comment(value, hours: int = 12) -> bool:
+    try:
+        when = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    except (TypeError, ValueError):
+        return True
+    if when.tzinfo is None:
+        when = when.replace(tzinfo=timezone.utc)
+    return datetime.now(timezone.utc) - when <= timedelta(hours=hours)
+
+
 def _comment_groups(supabase, keys: list[str]) -> dict[str, list] | None:
     """Comments for these assets. An empty key list asks for every asset. None when the call fails."""
     try:
@@ -290,6 +300,10 @@ def _comment_groups(supabase, keys: list[str]) -> dict[str, list] | None:
         key = str(row.get("asset_key") or "")
         text = " ".join(str(row.get("body") or "").split())
         if not key or not text:
+            continue
+        # The classic app shows the last 12 hours (Tides: until the Tide changes); since 5 Dec 2026 the database keeps
+        # earlier comments too, for the new app's Community tab.
+        if key != "Tides|macro" and not _recent_comment(row.get("created_at")):
             continue
         try:
             note_id = int(row.get("id"))
@@ -353,23 +367,29 @@ def set_sentiment_comment(
     key = asset_market_key(kind, asset_id)
     text = " ".join(str(body or "").split())[:COMMENT_LIMIT]
     if not text:
-        supabase.table("sentiment_comments").delete().eq("user_id", str(user_id)).eq("asset_key", key).execute()
+        q = supabase.table("sentiment_comments").delete().eq("user_id", str(user_id)).eq("asset_key", key)
+        if sentiment_at:                         # only this reading's: comments on earlier readings are kept
+            q = q.eq("sentiment_at", sentiment_at)
+        q.execute()
         return
     if not sentiment_at:
         return
     summary = _short_summary(responded_summary)
-    supabase.table("sentiment_comments").upsert(
-        {
-            "user_id": str(user_id),
-            "asset_key": key,
-            "sentiment_at": sentiment_at,
-            "body": text,
-            "created_at": datetime.now(timezone.utc).isoformat(),
-            "responded_score": _optional_number(responded_score),
-            "responded_summary": summary or None,
-        },
-        on_conflict="user_id,asset_key",
-    ).execute()
+    row = {
+        "user_id": str(user_id),
+        "asset_key": key,
+        "sentiment_at": sentiment_at,
+        "body": text,
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "responded_score": _optional_number(responded_score),
+        "responded_summary": summary or None,
+    }
+    try:  # one comment per member per reading (sql/2027-01-05)
+        supabase.table("sentiment_comments").upsert(row, on_conflict="user_id,asset_key,sentiment_at").execute()
+    except Exception as exc:
+        if "42P10" not in str(exc):
+            raise
+        supabase.table("sentiment_comments").upsert(row, on_conflict="user_id,asset_key").execute()  # before that SQL
 
 
 _LAST_DROP = 0.0

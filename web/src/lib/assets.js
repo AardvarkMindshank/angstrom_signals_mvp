@@ -255,8 +255,11 @@ export const COMMENT_LIMIT = 160;
 const clean = (s) => String(s || "").split(/\s+/).filter(Boolean).join(" ").slice(0, COMMENT_LIMIT);
 export async function postComment(key, at, body, score, summary) {
   const u = await me();
-  one(await supabase.from("sentiment_comments").upsert({ user_id: u.user.id, asset_key: key, sentiment_at: at, body: clean(body),
-    created_at: new Date().toISOString(), responded_score: score, responded_summary: String(summary || "").slice(0, 220) || null }, { onConflict: "user_id,asset_key" }));
+  const row = { user_id: u.user.id, asset_key: key, sentiment_at: at, body: clean(body),
+    created_at: new Date().toISOString(), responded_score: score, responded_summary: String(summary || "").slice(0, 220) || null };
+  // One comment per member per reading (sql/2027-01-05). Until that SQL has run, the table still keys on the asset.
+  const r = await supabase.from("sentiment_comments").upsert(row, { onConflict: "user_id,asset_key,sentiment_at" });
+  one(r.error && r.error.code === "42P10" ? await supabase.from("sentiment_comments").upsert(row, { onConflict: "user_id,asset_key" }) : r);
 }
 export async function deleteNote(id, kind) { one(await supabase.rpc("delete_own_signal_message", { target_id: id, target_kind: kind })); }
 export async function voteNote(id, kind, v) {

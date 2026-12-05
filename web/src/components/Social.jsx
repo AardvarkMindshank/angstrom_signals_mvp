@@ -48,7 +48,9 @@ function Comments({ visible }) {
     const by = {}; rs.forEach((x) => { (by[x.comment_id] = by[x.comment_id] || []).push(x); });
     Object.values(by).forEach((l) => l.sort((a, b) => String(a.created_at).localeCompare(String(b.created_at))));
     setReps(by);
-    setRows(r.sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))));
+    // the last 12 hours (Tides: until the Tide changes); earlier comments stay on each asset's Community tab
+    const since = Date.now() - 12 * 3600e3;
+    setRows(r.filter((x) => x.asset_key === "Tides|macro" || new Date(x.created_at).getTime() > since).sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))));
   });
   useEffect(() => { if (visible && keys.length) { load(); return social.realtime(load); } }, [visible, keys.join(",")]);
   const label = (k) => (k === "Mood|crypto" ? T("Crypto market") : k === "Mood|stock" ? T("Stock market") : k === "Tides|macro" ? T("Tides") : names[k] || k.split("|")[1]);
@@ -64,7 +66,7 @@ function Comments({ visible }) {
       <div className="chips" role="group" aria-label={T("Show")} style={{ margin: "10px 0 4px", flexWrap: "wrap" }}>
         {[["all", T("All")], ["crypto", T("Crypto")], ["equity", T("Equities")], ["mood", T("Market sentiment")], ["tides", T("Tides")]].map(([k, l]) => <button key={k} type="button" className={scope === k ? "on" : ""} aria-pressed={scope === k} onClick={() => setScope(k)}>{l}</button>)}
       </div>
-      <p className="sub" style={{ margin: "4px 0 10px" }}>{T("Members' comments on your watchlist, the markets and the Tides. A comment stays until that reading is replaced (at most 12 hours); on the Tides, until the Tide changes. Open an asset's Community tab to add yours.")}</p>
+      <p className="sub" style={{ margin: "4px 0 10px" }}>{T("Members' comments on your watchlist, the markets and the Tides from the last 12 hours. Earlier ones stay on each asset's Community tab, marked with the reading they were about. Open an asset's Community tab to add yours.")}</p>
       {rows === null ? <p className="sub">{T("Loading…")}</p> : !shown.length ? <p className="sub">{T("No comments on the current readings.")}</p> : (
         <ol className="comments compact">
           {shown.map((n) => (

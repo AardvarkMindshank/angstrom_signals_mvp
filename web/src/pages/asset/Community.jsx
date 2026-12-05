@@ -7,16 +7,19 @@ import Icon from "../../components/Icon.jsx";
 import Mic from "../../components/Mic.jsx";
 import { T } from "../../lib/i18n.js";
 import { crowd, vote, comments, replies, postComment, deleteNote, voteNote, postReply, COMMENT_LIMIT } from "../../lib/assets.js";
-import { signed, tone } from "../../lib/format.js";
+import { signed, tone, moment, usd, pct } from "../../lib/format.js";
 import { COVERAGE } from "./words.js";
 
+const EARLIER = 10;      // earlier comments shown at first; Show more adds as many again
 const ago = (iso) => {
   if (!iso) return "";
   const m = (Date.now() - new Date(iso).getTime()) / 6e4;
   return m < 90 ? T("{n} min ago", { n: Math.max(1, Math.round(m)) }) : m < 2880 ? T("{n} hours ago", { n: Math.round(m / 60) }) : T("{n} days ago", { n: Math.round(m / 1440) });
 };
 
-// What members make of this asset's news mood: agree or disagree, short comments (kept 12 hours) and replies.
+// What members make of this asset's news mood: agree or disagree, short comments and replies. Comments are kept with
+// the reading they were about (5 Dec 2026): this reading's on top; earlier ones below, each group headed with that
+// reading and what the price has done since, so an old comment can't pass for a current one.
 // `votes` (optional): {crowd(), vote(v)} for a take kept somewhere else, as the market moods are (market_mood_votes).
 export default function Community({ row, score, votes, about }) {
   const key = row.asset_key, at = row.sentiment_updated_at;
@@ -25,17 +28,26 @@ export default function Community({ row, score, votes, about }) {
   const [reps, setReps] = useState({});
   const [text, setText] = useState("");
   const [msg, setMsg] = useState("");
+  const [shown, setShown] = useState(EARLIER);
   const load = async () => {
     const [cr, cs, rs] = await Promise.all([votes ? votes.crowd() : crowd(key), comments(key), replies()]);
     setC(cr);
     setNotes(cs.filter((n) => n.asset_key === key).sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))));
+    setShown(EARLIER);
     const by = {}; rs.forEach((r) => { (by[r.comment_id] = by[r.comment_id] || []).push(r); });
     Object.values(by).forEach((l) => l.sort((a, b) => String(a.created_at).localeCompare(String(b.created_at))));
     setReps(by);
   };
   useEffect(() => { load(); }, [key]);
   const act = async (fn) => { setMsg(""); try { await fn(); await load(); } catch (e) { setMsg(T("That didn't save. Please try again.")); } };
-  const mine = (notes || []).find((n) => n.mine);
+  const sameReading = (n) => at && n.sentiment_at && new Date(n.sentiment_at).getTime() === new Date(at).getTime();
+  const current = (notes || []).filter(sameReading), earlier = (notes || []).filter((n) => !sameReading(n));
+  const mine = current.find((n) => n.mine);
+  const market = String(key || "").startsWith("Mood|");
+  // The price at a reading: the close of the last day bar at or before it (assets only).
+  const bars = row.prices || [];
+  const priceAt = (iso) => { if (!bars.length || !iso) return null; const day = String(iso).slice(0, 10); let p = null; for (const b of bars) { if (String(b.t).slice(0, 10) <= day) p = b.c; else break; } return p; };
+  const nowPrice = bars.length ? bars[bars.length - 1].c : null;
   const report = row.sentiment_report || {};
 
   return (
@@ -67,7 +79,7 @@ export default function Community({ row, score, votes, about }) {
 
       <section className="card">
         <h2>{T("Comments")}</h2>
-        <p className="sub">{String(row.asset_key || "").startsWith("Mood|") ? T("Short notes from members about this market's latest reading. They clear when the next reading comes in.") : T("Short notes from members about this asset's latest reading. They clear when the next reading comes in.")}</p>
+        <p className="sub">{market ? T("Short notes from members about this market's latest reading. Comments on earlier readings stay below, marked with the reading they were about.") : T("Short notes from members about this asset's latest reading. Comments on earlier readings stay below, marked with the reading they were about and what the price has done since.")}</p>
         {score != null && (
           <form className="cform" onSubmit={(e) => { e.preventDefault(); if (text.trim()) act(async () => { await postComment(key, at, text, score, report.summary); setText(""); }); }}>
             <input type="text" maxLength={COMMENT_LIMIT} value={text} onChange={(e) => setText(e.target.value)}
@@ -77,15 +89,41 @@ export default function Community({ row, score, votes, about }) {
           </form>
         )}
         {msg && <p className="note bad">{msg}</p>}
-        {notes === null ? <p className="sub">{T("Loading…")}</p> : !notes.length ? <p className="sub">{T("No comments on this reading yet. Be the first.")}</p> : (
+        {notes === null ? <p className="sub">{T("Loading…")}</p> : !current.length ? <p className="sub">{T("No comments on this reading yet. Be the first.")}</p> : (
           <ol className="comments">
-            {notes.map((n) => (
+            {current.map((n) => (
               <li key={n.id}>
                 <Note n={n} kind="comment" act={act} asset={key} onReply={(t) => act(() => postReply(n.id, t))} />
                 {(reps[n.id] || []).map((r) => <div key={r.id} className="reply"><Note n={r} kind="reply" act={act} asset={key} /></div>)}
               </li>
             ))}
           </ol>
+        )}
+        {notes !== null && earlier.length > 0 && (
+          <details className="cearlier">
+            <summary><b>{T("Comments on earlier readings")}</b> <span className="m">({earlier.length})</span></summary>
+            <ol className="comments">
+              {earlier.slice(0, shown).map((n, i, list) => {
+                const head = i === 0 || list[i - 1].sentiment_at !== n.sentiment_at;
+                const then = priceAt(n.sentiment_at), ch = then && nowPrice ? ((nowPrice - then) / then) * 100 : null;
+                return (
+                  <li key={n.id} className="old">
+                    {head && (
+                      <div className="creading">
+                        <span>{T("On the reading of {when}", { when: moment(n.sentiment_at) })}</span>
+                        {n.responded_score != null && <Pill v={n.responded_score} kind="sent" />}
+                        {score != null && <span className="m">{T("now {s}", { s: signed(score) })}</span>}
+                        {ch != null && <span className="m">· {T("price then {a} → now {b}", { a: usd(then), b: usd(nowPrice) })} <b className={tone(ch)}>({pct(ch, 1)})</b></span>}
+                      </div>
+                    )}
+                    <Note n={n} kind="comment" act={act} asset={key} />
+                    {(reps[n.id] || []).map((r) => <div key={r.id} className="reply"><Note n={r} kind="reply" act={act} asset={key} /></div>)}
+                  </li>
+                );
+              })}
+            </ol>
+            {earlier.length > shown && <button type="button" className="ghost" onClick={() => setShown(shown + EARLIER)}>{T("Show more")}</button>}
+          </details>
         )}
       </section>
     </div>
@@ -107,7 +145,7 @@ function OwnScore({ mine, score, onSave }) {
         <Pill v={v} kind="sent" className="ownval" />
         <button type="button" className="primary" disabled={!changed} onClick={() => onSave(v)}>{T("Save")}</button>
       </div>
-      <p className="m">{mine == null ? T("Shown only when you disagree. It's kept with this reading and clears with it, like the thumbs.") : T("Saved. It's kept with this reading and clears with it, like the thumbs.")}</p>
+      <p className="m">{mine == null ? T("Shown only when you disagree. Like the thumbs, it counts for this reading; the next reading starts afresh.") : T("Saved. Like the thumbs, it counts for this reading; the next reading starts afresh.")}</p>
     </div>
   );
 }

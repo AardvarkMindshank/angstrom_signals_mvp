@@ -2609,3 +2609,10 @@ html:not(.night) .rpscrollwrap { border-color: #d5dde8; background: rgba(20,40,8
 .fslpart { position: absolute; top: 0; bottom: 0; border-radius: 99px; opacity: .85; }
 .fslpart.before { border-top-left-radius: 0; border-bottom-left-radius: 0; }
 .fslnone { position: absolute; left: 8px; top: -2px; font-size: 11px; }
+
+/* 💬 Comments on earlier readings, kept with the reading they were about (pages/asset/Community.jsx), 5 Dec 2026 */
+.cearlier { margin-top: 18px; border-top: 1px solid var(--ang-border); padding-top: 12px; }
+.cearlier summary { cursor: pointer; font-size: 14px; }
+.cearlier .comments li.old .cnote { opacity: .82; }
+.creading { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 14px 0 6px; padding: 6px 10px;
+  background: var(--ang-track); border-radius: 8px; font-size: 12.5px; }
