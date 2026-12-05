@@ -1,0 +1,35 @@
+{
+ "steps": [
+  {
+   "id": "liq",
+   "start": 0,
+   "say": "For crypto, liquidation levels show where leveraged traders would be forced out, | as bands on the price."
+  },
+  {
+   "id": "fvg",
+   "start": 8.122,
+   "say": "Fair value gaps mark where price moved so fast it left a gap, | the zones traders often expect it to revisit."
+  },
+  {
+   "id": "sets",
+   "start": 18.511,
+   "say": "Show a Set on the chart, | and its answer is shaded behind the candles: green where it said yes, | so you can see when it would have fired."
+  },
+  {
+   "id": "ladder",
+   "start": 29.356,
+   "say": "Under the chart, the ladder helper plans limit orders, spaced by the asset's daily range. | Long or short, how many orders, and a stop, | drawn right on the chart, with the average price if all of them fill."
+  },
+  {
+   "id": "recap",
+   "start": 44.618,
+   "say": "Levels, your own Sets and a planned ladder, all on one chart. | We're building more planning tools right now: tell us what would help you, with Feedback in Help."
+  }
+ ],
+ "zooms": [],
+ "end": 55.027,
+ "size": [
+  1920,
+  1080
+ ]
+}

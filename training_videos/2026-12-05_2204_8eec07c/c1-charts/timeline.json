@@ -1,0 +1,45 @@
+{
+ "steps": [
+  {
+   "id": "simple",
+   "start": 0,
+   "say": "Every asset's Chart tab opens on one of three styles. | Simple: the closing price each day, clean and quick to read. | Pick how far back, from a month to all of it."
+  },
+  {
+   "id": "technical",
+   "start": 12.151,
+   "say": "Technical: candles with volume, | and indicators you can add from the right."
+  },
+  {
+   "id": "pro",
+   "start": 17.667,
+   "say": "And Pro: the full technical chart. | Every indicator, Sonar and its markers, chart shapes, and the drawing tools."
+  },
+  {
+   "id": "sizes",
+   "start": 25.339,
+   "say": "Choose the candle size, from fifteen minutes to a week, | and how much history to show."
+  },
+  {
+   "id": "move",
+   "start": 35.163,
+   "say": "Scroll to zoom, and drag to move back in time. | Point at any candle to see its open, high, low and close."
+  },
+  {
+   "id": "resize",
+   "start": 48.395,
+   "say": "Drag the bar under the chart to make it taller or shorter. | And this button opens the chart in its own window, for a second screen: it follows whichever asset you open."
+  },
+  {
+   "id": "recap",
+   "start": 71.517,
+   "say": "Simple, Technical or Pro: your choice is saved, | and the chart opens that way every time."
+  }
+ ],
+ "zooms": [],
+ "end": 79.197,
+ "size": [
+  1920,
+  1080
+ ]
+}

@@ -1,0 +1,40 @@
+{
+ "steps": [
+  {
+   "id": "tiles",
+   "start": 0,
+   "say": "For Bitcoin and Ethereum, the Derivatives tab shows the futures market. | Open interest, the funding rate, | what was liquidated in the last day, | and how many traders are long against short."
+  },
+  {
+   "id": "liq",
+   "start": 12.363,
+   "say": "The liquidation map shows where leveraged traders would be forced to close. | Longs below the price, shorts above it, coloured by leverage. | The lines add them up: how much forced selling or buying a move would set off."
+  },
+  {
+   "id": "heat",
+   "start": 25.054,
+   "say": "The order-book heatmap shows the buy and sell orders waiting at each price, over the last day, behind the candles. | Brighter means more money waiting. | Underneath, the nearest big buy wall below the price, and sell wall above it."
+  },
+  {
+   "id": "pain",
+   "start": 39.498,
+   "say": "Max pain is the price where the open options would be worth the least at expiry. | Each slice is one expiry, the nearest in front. | Pick one, and the chart below shows its open contracts by strike."
+  },
+  {
+   "id": "stocks",
+   "start": 69.148,
+   "say": "For stocks, the same place holds Earnings and options: | the next earnings date, short interest, and max pain from the stock's own options."
+  },
+  {
+   "id": "recap",
+   "start": 77.59,
+   "say": "Where leveraged traders would be squeezed, | where the big orders wait, | and where options pull, all on one tab. | These are new, and we're improving them all the time: tell us what you'd like to see."
+  }
+ ],
+ "zooms": [],
+ "end": 90.764,
+ "size": [
+  1920,
+  1080
+ ]
+}
