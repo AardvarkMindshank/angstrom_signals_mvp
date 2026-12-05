@@ -1,0 +1,51 @@
+1
+00:00:00,000 --> 00:00:04,012
+Ripples is live: new stories drop into the pool as they land.
+
+2
+00:00:09,777 --> 00:00:11,293
+Missed the action?
+
+3
+00:00:11,343 --> 00:00:13,307
+Replay plays the day back,
+
+4
+00:00:13,357 --> 00:00:16,686
+and you watch the stories land, one by one, as they did.
+
+5
+00:00:18,865 --> 00:00:21,042
+Pick the day, up to a week back,
+
+6
+00:00:21,092 --> 00:00:22,523
+and the speed.
+
+7
+00:00:22,573 --> 00:00:25,113
+Drag the slider to jump to any moment.
+
+8
+00:00:39,001 --> 00:00:40,986
+Live brings you back to now.
+
+9
+00:00:46,408 --> 00:00:49,225
+And this button opens Ripples in its own window.
+
+10
+00:00:49,275 --> 00:00:52,861
+Put it on a second screen, and keep the news in view while you work.
+
+11
+00:00:54,934 --> 00:00:56,663
+Live as it happens,
+
+12
+00:00:56,713 --> 00:00:59,083
+replay any of the last seven days,
+
+13
+00:00:59,133 --> 00:01:01,651
+and a window of its own for a second screen.
