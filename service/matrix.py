@@ -100,7 +100,7 @@ def build(db, uid: str, kind: str, aid: str) -> dict:
     for c in sets[:SETS_MAX]:
         doc = c["versions"][-1]["body"]
         try:
-            spans = set_history.history_for(db, doc, kind, aid) or []
+            spans = set_history.recent_spans(db, doc, kind, aid, dates[0])
         except Exception:
             spans = []
         answers = set_history.answers_for(dates, spans)

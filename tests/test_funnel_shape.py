@@ -40,8 +40,8 @@ def test_charts_use_the_daily_stage_for_the_bands(monkeypatch):
     asked = []
     monkeypatch.setattr(set_history, "prefetch", lambda frames, pairs: None)
     monkeypatch.setattr(set_history, "full_daily", lambda k, c: frame)
-    monkeypatch.setattr(set_history, "history_for", lambda db, doc, k, c: asked.append(doc["name"]) or
-                        [["2026-01-01", "2026-07-01", "no"], ["2026-12-01", "2026-12-17", "yes"]])
+    monkeypatch.setattr(set_history, "recent_spans", lambda db, doc, k, c, start: asked.append(doc["name"]) or
+                        [["2026-12-01", "2026-12-17", "yes"]])
     out = fs.charts(None, "me", "crypto", None, "stage:1")
     assert [r["symbol"] for r in out["rows"]] == ["SOL", "CHA"]
     assert len(out["rows"][0]["candles"]) == fs.CHART_DAYS

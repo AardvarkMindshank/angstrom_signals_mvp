@@ -30,7 +30,7 @@ def test_build_gives_every_row_on_the_same_30_days(monkeypatch):
     days = [d.strftime("%Y-%m-%d") for d in frame.index[-30:]]
     spans = [[days[0], days[9], "yes"], [days[10], days[-1], "no"]]
     monkeypatch.setattr(set_history, "full_daily", lambda k, i: frame)
-    monkeypatch.setattr(set_history, "history_for", lambda db, doc, k, i: spans)
+    monkeypatch.setattr(set_history, "recent_spans", lambda db, doc, k, i, start: spans)
     monkeypatch.setattr(mx, "_own", lambda db, uid, kind: [c for c in configs if c["kind"] == kind and c["owner_id"] == uid])
     monkeypatch.setattr(mx, "_sentiment_points", lambda db, keys, since: {"crypto": [(days[3], 70.0)], "Crypto|btc": []})
 
@@ -53,3 +53,18 @@ def test_build_gives_every_row_on_the_same_30_days(monkeypatch):
 def test_build_without_prices(monkeypatch):
     monkeypatch.setattr(set_history, "full_daily", lambda k, i: None)
     assert mx.build(None, "me", "crypto", "btc") == {"status": "no_prices"}
+
+
+def test_recent_spans_work_out_only_the_days_asked_when_nothing_is_saved(monkeypatch):
+    idx = pd.date_range("2025-01-01", periods=600, freq="D", tz="UTC")
+    frame = pd.DataFrame({"close": 1.0}, index=idx)
+    seen = {}
+    monkeypatch.setattr(set_history, "load", lambda db, h, k: {})
+    monkeypatch.setattr(set_history, "save", lambda *a: seen.setdefault("saved", True))
+    def answers(doc, fr, kind, aid, start=None, subjects=None, **kw):
+        seen["start"] = start
+        return [(d.strftime("%Y-%m-%d"), "yes") for d in fr.index[fr.index >= start]]
+    monkeypatch.setattr(set_history, "daily_answers", answers)
+    out = set_history.recent_spans(None, {"name": "x"}, "crypto", "btc", "2026-07-25", frames=lambda k, i: frame)
+    assert seen["start"] == pd.Timestamp("2026-07-25", tz="UTC") and "saved" not in seen
+    assert out == [["2026-07-25", frame.index[-1].strftime("%Y-%m-%d"), "yes"]]

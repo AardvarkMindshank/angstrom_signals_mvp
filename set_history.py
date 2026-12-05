@@ -301,6 +301,32 @@ def history_for(supabase, doc: dict, kind: str, asset_id: str, frames=full_daily
     return span_list
 
 
+def recent_spans(supabase, doc: dict, kind: str, asset_id: str, start, frames=full_daily) -> list:
+    """The Set's spans from `start` on, quickly (5 Dec 2026, the asset page's last 30 days and the funnel view's
+    charts): a saved history is brought up to date and used; without one only the days from `start` are worked out
+    (a few dozen, not the whole history, which took minutes) and nothing is saved, since it is not whole."""
+    from column_answers import def_hash
+
+    frame = frames(kind, asset_id)
+    if frame is None or frame.empty:
+        return []
+    start = pd.Timestamp(start)
+    if start.tzinfo is None and frame.index.tz is not None:
+        start = start.tz_localize(frame.index.tz)
+    subjects = {(sk, sid): frames(sk, sid) for sk, sid in subjects_of(doc)}
+    subjects = {k: v for k, v in subjects.items() if v is not None}
+    h, key = def_hash(doc), asset_key(kind, asset_id)
+    stored = load(supabase, [h], [key]).get((h, key))
+    if stored:
+        span_list, changed = bring_up_to_date(doc, frame, kind, asset_id, stored, subjects)
+        if changed:
+            save(supabase, h, key, span_list)
+    else:
+        span_list = spans(daily_answers(doc, frame, kind, asset_id, start=start, subjects=subjects))
+    first = start.strftime("%Y-%m-%d")
+    return [s for s in span_list if s[1] >= first]
+
+
 def strip_rows(supabase, doc: dict, assets: list[tuple[str, str, str]], progress=None, frames=full_daily) -> dict:
     """Visualize History: one row per asset, {"rows": [{key, kind, id, name, spans}], "start", "end"}."""
     rows = []

@@ -100,7 +100,7 @@ def charts(db, uid: str, market: str, pick: str | None, stage: str, limit: int =
                                   for t, o, h, lo, cl in zip(tail.index, tail["open"], tail["high"], tail["low"], tail["close"])]
                 if doc:
                     first = row["candles"][0][0]
-                    row["spans"] = [s for s in (set_history.history_for(db, doc, kind, c) or []) if s[1] >= first]
+                    row["spans"] = set_history.recent_spans(db, doc, kind, c, first)
         except Exception:
             pass
         st = states.get(c)
