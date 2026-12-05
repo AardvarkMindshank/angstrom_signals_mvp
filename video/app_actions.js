@@ -125,7 +125,7 @@ module.exports = {
     journal: async (h) => {
       await h.go("journal");
       // the quarter, not the month: early in a month there would be only a few days to show
-      const q = h.page.locator("main button").filter({ hasText: /^Quarter$/ }).first();
+      const q = h.page.locator("main a.segl").filter({ hasText: /^Quarter$/ }).first();
       if (await q.count()) await h.press(q);
       await h.moveTo(640, 300, 600);
       await h.part(1);
