@@ -71,6 +71,9 @@ module.exports = function makeHelpers(page, scale) {
   };
   h.scroll = async (y, ms = 900) => {
     if (h.zoomed) await h.unzoom();              // a zoom box belongs to what was on screen: never carried over a scroll
+    // Unhurried, so the eye can follow (Angus, 6 Dec 2026): at least 1.2 s, and about 2.6 ms per pixel travelled.
+    const dist = Math.abs(y - (await page.evaluate(() => window.scrollY)));
+    ms = Math.max(ms, 1200, Math.min(4200, dist * 2.6));
     await page.evaluate(([y, ms]) => {
       const from = window.scrollY, t0 = performance.now();
       const run = (t) => { const k = Math.min(1, (t - t0) / ms), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;

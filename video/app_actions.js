@@ -123,17 +123,23 @@ module.exports = {
       if (poolTop != null) await h.scroll(Math.max(0, poolTop - 150), 1200);
       await h.moveTo(900, 470, 900);
       await h.part(2);
-      // the biggest story circle in view
+      // the story with the most outlets in the middle of the pool (not at the faded left edge, not past "now"):
+      // picking it sends out the ripple, the outlets' icons fan out around it and lines run to its assets
       const big = await h.page.evaluate(() => {
         const vis = [...document.querySelectorAll("main .rpnode")].map((n) => [n, n.getBoundingClientRect()])
-          .filter(([, r]) => r.width > 0 && r.top > 90 && r.bottom < innerHeight - 20 && r.left > 0 && r.right < innerWidth);
-        vis.sort((a, b) => b[1].width * b[1].height - a[1].width * a[1].height);
+          .filter(([, r]) => r.width > 0 && r.left > innerWidth * 0.38 && r.right < innerWidth * 0.82 && r.top > 140 && r.bottom < innerHeight - 140);
+        const outlets = (n) => +((n.getAttribute("aria-label") || "").match(/(\d+) outlets/) || [0, 1])[1];
+        vis.sort((a, b) => outlets(b[0]) - outlets(a[0]) || b[1].width - a[1].width);
         if (!vis.length) return false;
         document.querySelectorAll("[data-demo-big]").forEach((n) => n.removeAttribute("data-demo-big"));
         vis[0][0].setAttribute("data-demo-big", "1");
         return true;
       });
-      if (big) { await h.press("main .rpnode[data-demo-big]", false); await h.wait(2200); }
+      if (big) {
+        await h.glide("main .rpnode[data-demo-big]", 500);
+        await h.page.locator("main .rpnode[data-demo-big]").click().catch(() => {});
+        await h.wait(3500);                                        // let the ripple, the icons and the lines play out
+      }
       await h.part(3);
       const arts = h.page.locator("main .rprow2.rpart").first();
       if (await arts.count()) { await h.scrollTo(arts, 1400); await h.glide(arts, 500); await h.glide(h.page.locator("main .rprow2.rpart").nth(2), 400); }
