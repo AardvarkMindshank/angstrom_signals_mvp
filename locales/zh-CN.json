@@ -4100,7 +4100,6 @@
   "Holding from a Trend reading of +50 until it fell below 0 returned {a}, against {b} for holding throughout (after costs, trading the day after; in the market {c} of days).": "从Trend 读数 +50 开始持有直到跌破 0，收益 {a}，一直持有为 {b}（扣除成本，次日交易；在市时间占 {c}）。",
   "Other readings that cleared the chance level at two or more time frames: {list}. With this many comparisons, one or two may clear it by luck.": "在两个或更多时间框架超过偶然水平的其他读数：{list}。比较次数这么多，其中一两个可能是靠运气超过的。",
   "Daily prices from {a} to {b} ({n} days). Tested on this asset's own history; refreshed daily. A description of the past, not advice and not a forecast.": "{a} 至 {b} 的日线价格（{n} 天）。基于该资产自身历史检验，每日更新。这是对过去的描述，并非建议或预测。",
-  "Working out the last 30 days…": "正在计算最近 30 天…",
   "The last 30 days can't be worked out right now. Try again in a minute.": "暂时无法计算最近 30 天。请一分钟后再试。",
   "Not enough daily prices yet for the last 30 days.": "最近 30 天的日线价格还不够。",
   "Your Group": "你的组",
@@ -4132,7 +4131,6 @@
   "The one asset at {stage}": "{stage} 阶段的唯一资产",
   "The {n} assets at {stage}": "{stage} 阶段的 {n} 个资产",
   "Green bands: days {stage} said Yes": "绿色带：{stage} 回答“是”的日子",
-  "Working out the charts…": "正在生成图表…",
   "The charts couldn't load just now. Please try again.": "暂时无法加载图表。请重试。",
   "No daily prices for these assets yet.": "这些资产还没有日线价格。",
   "Put {name} on top": "将 {name} 置顶",
@@ -4144,5 +4142,7 @@
   "The funnel's assets at one stage, as a table": "漏斗某一阶段的资产，以表格显示",
   "Table": "表格",
   "The funnel drawn top to bottom, with charts of each stage's assets": "自上而下绘制的漏斗，附各阶段资产的图表",
-  "**The funnel view.** On Watchlists, in Dynamic funnel, switch from **Table** to **Funnel** to see the funnel drawn top to bottom: the pool, each stage, then Candidates, with the assets' logos in each band. Click a band and its assets are charted beside it: the first large with daily candles, a thin strip for each of the rest, with green bands on the days the funnel's daily stage said Yes. Click a strip, or a logo in the funnel, to put that asset on top. Your choice of Table or Funnel is remembered for each market.": "**漏斗视图。** 在关注列表的 动态漏斗中，从**表格**切换到**漏斗**，即可自上而下查看漏斗：池、每个阶段，然后是候选，每一层显示资产的图标。点击某一层，其资产会在旁边以图表显示：第一个为日 K 线大图，其余各为一条细线，漏斗日线阶段回答“是”的日子显示为绿色带。点击细线或漏斗中的图标，可将该资产置顶。表格或漏斗的选择会按市场记住。"
+  "**The funnel view.** On Watchlists, in Dynamic funnel, switch from **Table** to **Funnel** to see the funnel drawn top to bottom: the pool, each stage, then Candidates, with the assets' logos in each band. Click a band and its assets are charted beside it: the first large with daily candles, a thin strip for each of the rest, with green bands on the days the funnel's daily stage said Yes. Click a strip, or a logo in the funnel, to put that asset on top. Your choice of Table or Funnel is remembered for each market.": "**漏斗视图。** 在关注列表的 动态漏斗中，从**表格**切换到**漏斗**，即可自上而下查看漏斗：池、每个阶段，然后是候选，每一层显示资产的图标。点击某一层，其资产会在旁边以图表显示：第一个为日 K 线大图，其余各为一条细线，漏斗日线阶段回答“是”的日子显示为绿色带。点击细线或漏斗中的图标，可将该资产置顶。表格或漏斗的选择会按市场记住。",
+  "Working out the last 30 days… The first look each day can take up to half a minute.": "正在计算最近 30 天…每天首次查看可能需要半分钟左右。",
+  "Working out the charts… The first look each day can take up to half a minute.": "正在生成图表…每天首次查看可能需要半分钟左右。"
 }

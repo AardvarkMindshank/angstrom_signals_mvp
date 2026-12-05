@@ -17,7 +17,7 @@ export default function Matrix({ assetKey }) {
     return () => { live = false; };
   }, [assetKey]);
 
-  if (!got) return <section className="card"><p className="sub">{T("Working out the last 30 days…")}</p></section>;
+  if (!got) return <section className="card"><p className="sub">{T("Working out the last 30 days… The first look each day can take up to half a minute.")}</p></section>;
   if (got.status === "error") return <section className="card"><p className="sub">{T("The last 30 days can't be worked out right now. Try again in a minute.")}</p></section>;
   if (got.status !== "ok") return <section className="card"><p className="sub">{T("Not enough daily prices yet for the last 30 days.")}</p></section>;
 

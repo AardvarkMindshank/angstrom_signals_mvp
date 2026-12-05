@@ -4100,7 +4100,6 @@
   "Holding from a Trend reading of +50 until it fell below 0 returned {a}, against {b} for holding throughout (after costs, trading the day after; in the market {c} of days).": "Manter a partir de uma leitura de Trend de +50 até cair abaixo de 0 rendeu {a}, contra {b} mantendo o tempo todo (após custos, negociando no dia seguinte; no mercado em {c} dos dias).",
   "Other readings that cleared the chance level at two or more time frames: {list}. With this many comparisons, one or two may clear it by luck.": "Outras leituras que superaram o nível do acaso em dois ou mais prazos: {list}. Com tantas comparações, uma ou duas podem superá-lo por sorte.",
   "Daily prices from {a} to {b} ({n} days). Tested on this asset's own history; refreshed daily. A description of the past, not advice and not a forecast.": "Preços diários de {a} a {b} ({n} dias). Testado no próprio histórico deste ativo; atualizado diariamente. Uma descrição do passado, não um conselho nem uma previsão.",
-  "Working out the last 30 days…": "Calculando os últimos 30 dias…",
   "The last 30 days can't be worked out right now. Try again in a minute.": "Não é possível calcular os últimos 30 dias agora. Tente de novo em um minuto.",
   "Not enough daily prices yet for the last 30 days.": "Ainda não há preços diários suficientes para os últimos 30 dias.",
   "Your Group": "Seu Grupo",
@@ -4132,7 +4131,6 @@
   "The one asset at {stage}": "O único ativo em {stage}",
   "The {n} assets at {stage}": "Os {n} ativos em {stage}",
   "Green bands: days {stage} said Yes": "Faixas verdes: dias em que {stage} disse Sim",
-  "Working out the charts…": "Preparando os gráficos…",
   "The charts couldn't load just now. Please try again.": "Não foi possível carregar os gráficos agora. Tente de novo.",
   "No daily prices for these assets yet.": "Ainda não há preços diários para estes ativos.",
   "Put {name} on top": "Colocar {name} no topo",
@@ -4144,5 +4142,7 @@
   "The funnel's assets at one stage, as a table": "Os ativos do funil em uma etapa, como tabela",
   "Table": "Tabela",
   "The funnel drawn top to bottom, with charts of each stage's assets": "O funil de cima para baixo, com gráficos dos ativos de cada etapa",
-  "**The funnel view.** On Watchlists, in Dynamic funnel, switch from **Table** to **Funnel** to see the funnel drawn top to bottom: the pool, each stage, then Candidates, with the assets' logos in each band. Click a band and its assets are charted beside it: the first large with daily candles, a thin strip for each of the rest, with green bands on the days the funnel's daily stage said Yes. Click a strip, or a logo in the funnel, to put that asset on top. Your choice of Table or Funnel is remembered for each market.": "**A visão em funil.** Em Listas, no Funil dinâmico, mude de **Tabela** para **Funil** para ver o funil de cima para baixo: o universo, cada etapa e depois os Candidatos, com os logotipos dos ativos em cada faixa. Clique numa faixa e seus ativos aparecem em gráficos ao lado: o primeiro grande com velas diárias e uma tira fina para cada um dos demais, com faixas verdes nos dias em que a etapa diária do funil disse Sim. Clique numa tira, ou num logotipo do funil, para colocar esse ativo no topo. Sua escolha entre Tabela e Funil é lembrada para cada mercado."
+  "**The funnel view.** On Watchlists, in Dynamic funnel, switch from **Table** to **Funnel** to see the funnel drawn top to bottom: the pool, each stage, then Candidates, with the assets' logos in each band. Click a band and its assets are charted beside it: the first large with daily candles, a thin strip for each of the rest, with green bands on the days the funnel's daily stage said Yes. Click a strip, or a logo in the funnel, to put that asset on top. Your choice of Table or Funnel is remembered for each market.": "**A visão em funil.** Em Listas, no Funil dinâmico, mude de **Tabela** para **Funil** para ver o funil de cima para baixo: o universo, cada etapa e depois os Candidatos, com os logotipos dos ativos em cada faixa. Clique numa faixa e seus ativos aparecem em gráficos ao lado: o primeiro grande com velas diárias e uma tira fina para cada um dos demais, com faixas verdes nos dias em que a etapa diária do funil disse Sim. Clique numa tira, ou num logotipo do funil, para colocar esse ativo no topo. Sua escolha entre Tabela e Funil é lembrada para cada mercado.",
+  "Working out the last 30 days… The first look each day can take up to half a minute.": "Calculando os últimos 30 dias… A primeira vez a cada dia pode levar até meio minuto.",
+  "Working out the charts… The first look each day can take up to half a minute.": "Preparando os gráficos… A primeira vez a cada dia pode levar até meio minuto."
 }

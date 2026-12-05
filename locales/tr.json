@@ -4100,7 +4100,6 @@
   "Holding from a Trend reading of +50 until it fell below 0 returned {a}, against {b} for holding throughout (after costs, trading the day after; in the market {c} of days).": "Trend +50 olduğunda alıp 0'ın altına düşene kadar tutmak {a} getirdi; sürekli tutmak ise {b} (maliyetler sonrası, ertesi gün işlem; günlerin {c} piyasada).",
   "Other readings that cleared the chance level at two or more time frames: {list}. With this many comparisons, one or two may clear it by luck.": "İki veya daha fazla zaman diliminde şans düzeyini aşan diğer okumalar: {list}. Bu kadar çok karşılaştırmada bir ikisi şansla aşabilir.",
   "Daily prices from {a} to {b} ({n} days). Tested on this asset's own history; refreshed daily. A description of the past, not advice and not a forecast.": "{a} ile {b} arası günlük fiyatlar ({n} gün). Bu varlığın kendi geçmişinde test edildi; her gün yenilenir. Geçmişin bir tarifi, tavsiye ya da tahmin değil.",
-  "Working out the last 30 days…": "Son 30 gün hesaplanıyor…",
   "The last 30 days can't be worked out right now. Try again in a minute.": "Son 30 gün şu anda hesaplanamıyor. Bir dakika sonra tekrar dene.",
   "Not enough daily prices yet for the last 30 days.": "Son 30 gün için henüz yeterli günlük fiyat yok.",
   "Your Group": "Grubun",
@@ -4132,7 +4131,6 @@
   "The one asset at {stage}": "{stage} aşamasındaki tek varlık",
   "The {n} assets at {stage}": "{stage} aşamasındaki {n} varlık",
   "Green bands: days {stage} said Yes": "Yeşil bantlar: {stage} aşamasının Evet dediği günler",
-  "Working out the charts…": "Grafikler hazırlanıyor…",
   "The charts couldn't load just now. Please try again.": "Grafikler şu anda yüklenemedi. Lütfen tekrar dene.",
   "No daily prices for these assets yet.": "Bu varlıklar için henüz günlük fiyat yok.",
   "Put {name} on top": "{name} varlığını en üste al",
@@ -4144,5 +4142,7 @@
   "The funnel's assets at one stage, as a table": "Hunin bir aşamadaki varlıkları, tablo olarak",
   "Table": "Tablo",
   "The funnel drawn top to bottom, with charts of each stage's assets": "Yukarıdan aşağıya huni, her aşamanın varlıklarının grafikleriyle",
-  "**The funnel view.** On Watchlists, in Dynamic funnel, switch from **Table** to **Funnel** to see the funnel drawn top to bottom: the pool, each stage, then Candidates, with the assets' logos in each band. Click a band and its assets are charted beside it: the first large with daily candles, a thin strip for each of the rest, with green bands on the days the funnel's daily stage said Yes. Click a strip, or a logo in the funnel, to put that asset on top. Your choice of Table or Funnel is remembered for each market.": "**Huni görünümü.** İzleme listelerinde, Dinamik hunide **Tablo**'dan **Huni**'ye geçerek huniyi yukarıdan aşağıya gör: havuz, her aşama, ardından Adaylar; her bantta varlıkların logolarıyla. Bir banda tıkla, varlıkları yanında grafiklerde gösterilir: ilki günlük mumlarla büyük, diğerleri birer ince şerit; hunin günlük aşamasının Evet dediği günler yeşil bantlarla. Bir şeride veya hunideki bir logoya tıklayarak o varlığı en üste al. Tablo ya da Huni seçimin her piyasa için hatırlanır."
+  "**The funnel view.** On Watchlists, in Dynamic funnel, switch from **Table** to **Funnel** to see the funnel drawn top to bottom: the pool, each stage, then Candidates, with the assets' logos in each band. Click a band and its assets are charted beside it: the first large with daily candles, a thin strip for each of the rest, with green bands on the days the funnel's daily stage said Yes. Click a strip, or a logo in the funnel, to put that asset on top. Your choice of Table or Funnel is remembered for each market.": "**Huni görünümü.** İzleme listelerinde, Dinamik hunide **Tablo**'dan **Huni**'ye geçerek huniyi yukarıdan aşağıya gör: havuz, her aşama, ardından Adaylar; her bantta varlıkların logolarıyla. Bir banda tıkla, varlıkları yanında grafiklerde gösterilir: ilki günlük mumlarla büyük, diğerleri birer ince şerit; hunin günlük aşamasının Evet dediği günler yeşil bantlarla. Bir şeride veya hunideki bir logoya tıklayarak o varlığı en üste al. Tablo ya da Huni seçimin her piyasa için hatırlanır.",
+  "Working out the last 30 days… The first look each day can take up to half a minute.": "Son 30 gün hesaplanıyor… Her günün ilk açılışı yarım dakikaya kadar sürebilir.",
+  "Working out the charts… The first look each day can take up to half a minute.": "Grafikler hazırlanıyor… Her günün ilk açılışı yarım dakikaya kadar sürebilir."
 }

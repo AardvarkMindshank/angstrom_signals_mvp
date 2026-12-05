@@ -4100,7 +4100,6 @@
   "Holding from a Trend reading of +50 until it fell below 0 returned {a}, against {b} for holding throughout (after costs, trading the day after; in the market {c} of days).": "ถือตั้งแต่ค่า Trend +50 จนต่ำกว่า 0 ได้ผลตอบแทน {a} เทียบกับ {b} หากถือตลอด (หลังหักต้นทุน ซื้อขายวันถัดไป อยู่ในตลาด {c} ของวัน)",
   "Other readings that cleared the chance level at two or more time frames: {list}. With this many comparisons, one or two may clear it by luck.": "ค่าการอ่านอื่นที่ผ่านระดับความบังเอิญในสองกรอบเวลาขึ้นไป: {list} เมื่อเปรียบเทียบหลายครั้งขนาดนี้ อาจมีหนึ่งหรือสองค่าที่ผ่านเพราะโชค",
   "Daily prices from {a} to {b} ({n} days). Tested on this asset's own history; refreshed daily. A description of the past, not advice and not a forecast.": "ราคารายวันตั้งแต่ {a} ถึง {b} ({n} วัน) ทดสอบกับประวัติของสินทรัพย์นี้เอง อัปเดตทุกวัน เป็นคำอธิบายอดีต ไม่ใช่คำแนะนำและไม่ใช่การพยากรณ์",
-  "Working out the last 30 days…": "กำลังคำนวณ 30 วันที่ผ่านมา…",
   "The last 30 days can't be worked out right now. Try again in a minute.": "ยังคำนวณ 30 วันที่ผ่านมาไม่ได้ในตอนนี้ ลองอีกครั้งในอีกหนึ่งนาที",
   "Not enough daily prices yet for the last 30 days.": "ยังมีราคารายวันไม่พอสำหรับ 30 วันที่ผ่านมา",
   "Your Group": "กลุ่มของคุณ",
@@ -4132,7 +4131,6 @@
   "The one asset at {stage}": "สินทรัพย์หนึ่งเดียวที่ {stage}",
   "The {n} assets at {stage}": "สินทรัพย์ {n} รายการที่ {stage}",
   "Green bands: days {stage} said Yes": "แถบสีเขียว: วันที่ {stage} ตอบว่าใช่",
-  "Working out the charts…": "กำลังเตรียมกราฟ…",
   "The charts couldn't load just now. Please try again.": "โหลดกราฟไม่ได้ในตอนนี้ โปรดลองอีกครั้ง",
   "No daily prices for these assets yet.": "ยังไม่มีราคารายวันสำหรับสินทรัพย์เหล่านี้",
   "Put {name} on top": "เลื่อน {name} ขึ้นบนสุด",
@@ -4144,5 +4142,7 @@
   "The funnel's assets at one stage, as a table": "สินทรัพย์ของฟันเนลในขั้นหนึ่ง แบบตาราง",
   "Table": "ตาราง",
   "The funnel drawn top to bottom, with charts of each stage's assets": "ฟันเนลจากบนลงล่าง พร้อมกราฟของสินทรัพย์ในแต่ละขั้น",
-  "**The funnel view.** On Watchlists, in Dynamic funnel, switch from **Table** to **Funnel** to see the funnel drawn top to bottom: the pool, each stage, then Candidates, with the assets' logos in each band. Click a band and its assets are charted beside it: the first large with daily candles, a thin strip for each of the rest, with green bands on the days the funnel's daily stage said Yes. Click a strip, or a logo in the funnel, to put that asset on top. Your choice of Table or Funnel is remembered for each market.": "**มุมมองฟันเนล** ในวอตช์ลิสต์ ที่ฟันเนลอัตโนมัติ สลับจาก **ตาราง** เป็น **ฟันเนล** เพื่อดูฟันเนลจากบนลงล่าง: กลุ่มสินทรัพย์ตั้งต้น แต่ละขั้น แล้วจึง Candidates พร้อมโลโก้สินทรัพย์ในแต่ละแถบ คลิกแถบหนึ่งแล้วสินทรัพย์ในแถบนั้นจะแสดงเป็นกราฟข้าง ๆ: ตัวแรกเป็นกราฟใหญ่แบบแท่งเทียนรายวัน ตัวอื่นเป็นแถบบาง ๆ พร้อมแถบสีเขียวในวันที่ขั้นรายวันของฟันเนลตอบว่าใช่ คลิกแถบหรือโลโก้ในฟันเนลเพื่อเลื่อนสินทรัพย์นั้นขึ้นบนสุด ระบบจำตัวเลือกตารางหรือฟันเนลไว้สำหรับแต่ละตลาด"
+  "**The funnel view.** On Watchlists, in Dynamic funnel, switch from **Table** to **Funnel** to see the funnel drawn top to bottom: the pool, each stage, then Candidates, with the assets' logos in each band. Click a band and its assets are charted beside it: the first large with daily candles, a thin strip for each of the rest, with green bands on the days the funnel's daily stage said Yes. Click a strip, or a logo in the funnel, to put that asset on top. Your choice of Table or Funnel is remembered for each market.": "**มุมมองฟันเนล** ในวอตช์ลิสต์ ที่ฟันเนลอัตโนมัติ สลับจาก **ตาราง** เป็น **ฟันเนล** เพื่อดูฟันเนลจากบนลงล่าง: กลุ่มสินทรัพย์ตั้งต้น แต่ละขั้น แล้วจึง Candidates พร้อมโลโก้สินทรัพย์ในแต่ละแถบ คลิกแถบหนึ่งแล้วสินทรัพย์ในแถบนั้นจะแสดงเป็นกราฟข้าง ๆ: ตัวแรกเป็นกราฟใหญ่แบบแท่งเทียนรายวัน ตัวอื่นเป็นแถบบาง ๆ พร้อมแถบสีเขียวในวันที่ขั้นรายวันของฟันเนลตอบว่าใช่ คลิกแถบหรือโลโก้ในฟันเนลเพื่อเลื่อนสินทรัพย์นั้นขึ้นบนสุด ระบบจำตัวเลือกตารางหรือฟันเนลไว้สำหรับแต่ละตลาด",
+  "Working out the last 30 days… The first look each day can take up to half a minute.": "กำลังคำนวณ 30 วันที่ผ่านมา… การเปิดครั้งแรกของแต่ละวันอาจใช้เวลาถึงครึ่งนาที",
+  "Working out the charts… The first look each day can take up to half a minute.": "กำลังเตรียมกราฟ… การเปิดครั้งแรกของแต่ละวันอาจใช้เวลาถึงครึ่งนาที"
 }

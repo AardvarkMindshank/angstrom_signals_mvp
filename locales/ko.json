@@ -4100,7 +4100,6 @@
   "Holding from a Trend reading of +50 until it fell below 0 returned {a}, against {b} for holding throughout (after costs, trading the day after; in the market {c} of days).": "Trend 판독이 +50일 때부터 0 아래로 떨어질 때까지 보유하면 {a}, 계속 보유하면 {b}였습니다(비용 차감, 다음 날 거래, 시장 참여 일수 {c}).",
   "Other readings that cleared the chance level at two or more time frames: {list}. With this many comparisons, one or two may clear it by luck.": "두 개 이상의 기간에서 우연 수준을 넘은 다른 판독: {list}. 비교가 이렇게 많으면 한두 개는 운으로 넘을 수 있습니다.",
   "Daily prices from {a} to {b} ({n} days). Tested on this asset's own history; refreshed daily. A description of the past, not advice and not a forecast.": "{a}부터 {b}까지의 일별 가격({n}일). 이 자산 자체의 기록으로 테스트했으며 매일 갱신됩니다. 과거에 대한 설명일 뿐 조언이나 예측이 아닙니다.",
-  "Working out the last 30 days…": "최근 30일을 계산하는 중…",
   "The last 30 days can't be worked out right now. Try again in a minute.": "지금은 최근 30일을 계산할 수 없습니다. 1분 후 다시 시도하세요.",
   "Not enough daily prices yet for the last 30 days.": "최근 30일을 보기에 일별 가격이 아직 부족합니다.",
   "Your Group": "내 그룹",
@@ -4132,7 +4131,6 @@
   "The one asset at {stage}": "{stage}의 자산 1개",
   "The {n} assets at {stage}": "{stage}의 자산 {n}개",
   "Green bands: days {stage} said Yes": "초록 띠: {stage}가 예라고 한 날",
-  "Working out the charts…": "차트를 준비하는 중…",
   "The charts couldn't load just now. Please try again.": "지금은 차트를 불러오지 못했습니다. 다시 시도하세요.",
   "No daily prices for these assets yet.": "이 자산들의 일별 가격이 아직 없습니다.",
   "Put {name} on top": "{name}을(를) 맨 위로",
@@ -4144,5 +4142,7 @@
   "The funnel's assets at one stage, as a table": "한 단계의 퍼널 자산을 표로 보기",
   "Table": "표",
   "The funnel drawn top to bottom, with charts of each stage's assets": "퍼널을 위에서 아래로 그리고 각 단계 자산의 차트를 함께 보기",
-  "**The funnel view.** On Watchlists, in Dynamic funnel, switch from **Table** to **Funnel** to see the funnel drawn top to bottom: the pool, each stage, then Candidates, with the assets' logos in each band. Click a band and its assets are charted beside it: the first large with daily candles, a thin strip for each of the rest, with green bands on the days the funnel's daily stage said Yes. Click a strip, or a logo in the funnel, to put that asset on top. Your choice of Table or Funnel is remembered for each market.": "**퍼널 보기.** 관심 목록의 동적 퍼널에서 **표**를 **퍼널**로 바꾸면 퍼널을 위에서 아래로 보여 줍니다: 풀, 각 단계, 그리고 후보. 각 띠에는 자산 로고가 있습니다. 띠를 누르면 그 자산들이 옆에 차트로 나옵니다: 첫 번째는 일봉 큰 차트, 나머지는 얇은 줄로, 퍼널의 일간 단계가 예라고 한 날은 초록 띠로 표시됩니다. 줄이나 퍼널의 로고를 누르면 그 자산이 맨 위로 옵니다. 표와 퍼널 중 선택은 시장별로 기억됩니다."
+  "**The funnel view.** On Watchlists, in Dynamic funnel, switch from **Table** to **Funnel** to see the funnel drawn top to bottom: the pool, each stage, then Candidates, with the assets' logos in each band. Click a band and its assets are charted beside it: the first large with daily candles, a thin strip for each of the rest, with green bands on the days the funnel's daily stage said Yes. Click a strip, or a logo in the funnel, to put that asset on top. Your choice of Table or Funnel is remembered for each market.": "**퍼널 보기.** 관심 목록의 동적 퍼널에서 **표**를 **퍼널**로 바꾸면 퍼널을 위에서 아래로 보여 줍니다: 풀, 각 단계, 그리고 후보. 각 띠에는 자산 로고가 있습니다. 띠를 누르면 그 자산들이 옆에 차트로 나옵니다: 첫 번째는 일봉 큰 차트, 나머지는 얇은 줄로, 퍼널의 일간 단계가 예라고 한 날은 초록 띠로 표시됩니다. 줄이나 퍼널의 로고를 누르면 그 자산이 맨 위로 옵니다. 표와 퍼널 중 선택은 시장별로 기억됩니다.",
+  "Working out the last 30 days… The first look each day can take up to half a minute.": "최근 30일을 계산하는 중… 하루 첫 조회는 최대 30초 정도 걸릴 수 있습니다.",
+  "Working out the charts… The first look each day can take up to half a minute.": "차트를 준비하는 중… 하루 첫 조회는 최대 30초 정도 걸릴 수 있습니다."
 }

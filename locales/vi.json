@@ -4100,7 +4100,6 @@
   "Holding from a Trend reading of +50 until it fell below 0 returned {a}, against {b} for holding throughout (after costs, trading the day after; in the market {c} of days).": "Nắm giữ từ khi Trend đạt +50 đến khi xuống dưới 0 mang lại {a}, so với {b} nếu nắm giữ suốt (sau chi phí, giao dịch ngày hôm sau; ở trong thị trường {c} số ngày).",
   "Other readings that cleared the chance level at two or more time frames: {list}. With this many comparisons, one or two may clear it by luck.": "Các chỉ số khác vượt mức ngẫu nhiên ở hai khung thời gian trở lên: {list}. Với nhiều phép so sánh như vậy, một hai chỉ số có thể vượt do may mắn.",
   "Daily prices from {a} to {b} ({n} days). Tested on this asset's own history; refreshed daily. A description of the past, not advice and not a forecast.": "Giá hằng ngày từ {a} đến {b} ({n} ngày). Kiểm tra trên lịch sử của chính tài sản này; cập nhật hằng ngày. Mô tả quá khứ, không phải lời khuyên hay dự báo.",
-  "Working out the last 30 days…": "Đang tính 30 ngày qua…",
   "The last 30 days can't be worked out right now. Try again in a minute.": "Hiện không tính được 30 ngày qua. Hãy thử lại sau một phút.",
   "Not enough daily prices yet for the last 30 days.": "Chưa đủ giá hằng ngày cho 30 ngày qua.",
   "Your Group": "Nhóm của bạn",
@@ -4132,7 +4131,6 @@
   "The one asset at {stage}": "Tài sản duy nhất ở {stage}",
   "The {n} assets at {stage}": "{n} tài sản ở {stage}",
   "Green bands: days {stage} said Yes": "Dải xanh: những ngày {stage} trả lời Có",
-  "Working out the charts…": "Đang chuẩn bị biểu đồ…",
   "The charts couldn't load just now. Please try again.": "Hiện không tải được biểu đồ. Vui lòng thử lại.",
   "No daily prices for these assets yet.": "Chưa có giá hằng ngày cho các tài sản này.",
   "Put {name} on top": "Đưa {name} lên đầu",
@@ -4144,5 +4142,7 @@
   "The funnel's assets at one stage, as a table": "Các tài sản của phễu ở một bước, dạng bảng",
   "Table": "Bảng",
   "The funnel drawn top to bottom, with charts of each stage's assets": "Phễu vẽ từ trên xuống, kèm biểu đồ tài sản của từng bước",
-  "**The funnel view.** On Watchlists, in Dynamic funnel, switch from **Table** to **Funnel** to see the funnel drawn top to bottom: the pool, each stage, then Candidates, with the assets' logos in each band. Click a band and its assets are charted beside it: the first large with daily candles, a thin strip for each of the rest, with green bands on the days the funnel's daily stage said Yes. Click a strip, or a logo in the funnel, to put that asset on top. Your choice of Table or Funnel is remembered for each market.": "**Chế độ xem phễu.** Trong Danh sách theo dõi, ở Phễu động, chuyển từ **Bảng** sang **Phễu** để xem phễu từ trên xuống: Nhóm, từng bước, rồi Ứng viên, kèm logo tài sản trong mỗi dải. Nhấn vào một dải và các tài sản của nó hiện thành biểu đồ bên cạnh: tài sản đầu tiên là biểu đồ lớn với nến ngày, các tài sản còn lại là dải mảnh, có dải xanh vào những ngày bước hằng ngày của phễu trả lời Có. Nhấn vào một dải mảnh hoặc logo trong phễu để đưa tài sản đó lên đầu. Lựa chọn Bảng hay Phễu được ghi nhớ cho từng thị trường."
+  "**The funnel view.** On Watchlists, in Dynamic funnel, switch from **Table** to **Funnel** to see the funnel drawn top to bottom: the pool, each stage, then Candidates, with the assets' logos in each band. Click a band and its assets are charted beside it: the first large with daily candles, a thin strip for each of the rest, with green bands on the days the funnel's daily stage said Yes. Click a strip, or a logo in the funnel, to put that asset on top. Your choice of Table or Funnel is remembered for each market.": "**Chế độ xem phễu.** Trong Danh sách theo dõi, ở Phễu động, chuyển từ **Bảng** sang **Phễu** để xem phễu từ trên xuống: Nhóm, từng bước, rồi Ứng viên, kèm logo tài sản trong mỗi dải. Nhấn vào một dải và các tài sản của nó hiện thành biểu đồ bên cạnh: tài sản đầu tiên là biểu đồ lớn với nến ngày, các tài sản còn lại là dải mảnh, có dải xanh vào những ngày bước hằng ngày của phễu trả lời Có. Nhấn vào một dải mảnh hoặc logo trong phễu để đưa tài sản đó lên đầu. Lựa chọn Bảng hay Phễu được ghi nhớ cho từng thị trường.",
+  "Working out the last 30 days… The first look each day can take up to half a minute.": "Đang tính 30 ngày qua… Lần xem đầu tiên mỗi ngày có thể mất đến nửa phút.",
+  "Working out the charts… The first look each day can take up to half a minute.": "Đang chuẩn bị biểu đồ… Lần xem đầu tiên mỗi ngày có thể mất đến nửa phút."
 }

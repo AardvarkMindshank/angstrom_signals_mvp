@@ -4100,7 +4100,6 @@
   "Holding from a Trend reading of +50 until it fell below 0 returned {a}, against {b} for holding throughout (after costs, trading the day after; in the market {c} of days).": "Mantener desde una lectura de Trend de +50 hasta que bajó de 0 rindió {a}, frente a {b} manteniendo todo el tiempo (tras costes, operando al día siguiente; en el mercado el {c} de los días).",
   "Other readings that cleared the chance level at two or more time frames: {list}. With this many comparisons, one or two may clear it by luck.": "Otras lecturas que superaron el nivel de azar en dos o más plazos: {list}. Con tantas comparaciones, una o dos pueden superarlo por suerte.",
   "Daily prices from {a} to {b} ({n} days). Tested on this asset's own history; refreshed daily. A description of the past, not advice and not a forecast.": "Precios diarios del {a} al {b} ({n} días). Probado con el propio historial de este activo; se actualiza a diario. Una descripción del pasado, no un consejo ni una previsión.",
-  "Working out the last 30 days…": "Calculando los últimos 30 días…",
   "The last 30 days can't be worked out right now. Try again in a minute.": "Ahora mismo no se pueden calcular los últimos 30 días. Inténtalo de nuevo en un minuto.",
   "Not enough daily prices yet for the last 30 days.": "Aún no hay suficientes precios diarios para los últimos 30 días.",
   "Your Group": "Tu Grupo",
@@ -4132,7 +4131,6 @@
   "The one asset at {stage}": "El único activo en {stage}",
   "The {n} assets at {stage}": "Los {n} activos en {stage}",
   "Green bands: days {stage} said Yes": "Bandas verdes: días en que {stage} dijo Sí",
-  "Working out the charts…": "Preparando los gráficos…",
   "The charts couldn't load just now. Please try again.": "Los gráficos no se pudieron cargar ahora mismo. Inténtalo de nuevo.",
   "No daily prices for these assets yet.": "Aún no hay precios diarios para estos activos.",
   "Put {name} on top": "Poner {name} arriba",
@@ -4144,5 +4142,7 @@
   "The funnel's assets at one stage, as a table": "Los activos del embudo en una etapa, como tabla",
   "Table": "Tabla",
   "The funnel drawn top to bottom, with charts of each stage's assets": "El embudo de arriba abajo, con gráficos de los activos de cada etapa",
-  "**The funnel view.** On Watchlists, in Dynamic funnel, switch from **Table** to **Funnel** to see the funnel drawn top to bottom: the pool, each stage, then Candidates, with the assets' logos in each band. Click a band and its assets are charted beside it: the first large with daily candles, a thin strip for each of the rest, with green bands on the days the funnel's daily stage said Yes. Click a strip, or a logo in the funnel, to put that asset on top. Your choice of Table or Funnel is remembered for each market.": "**La vista del embudo.** En Listas, en Embudo dinámico, cambia de **Tabla** a **Embudo** para ver el embudo de arriba abajo: el universo, cada etapa y luego los Candidatos, con los logotipos de los activos en cada franja. Haz clic en una franja y sus activos aparecen en gráficos al lado: el primero grande con velas diarias y una tira fina para cada uno de los demás, con bandas verdes los días en que la etapa diaria del embudo dijo Sí. Haz clic en una tira o en un logotipo del embudo para poner ese activo arriba. Tu elección de Tabla o Embudo se recuerda para cada mercado."
+  "**The funnel view.** On Watchlists, in Dynamic funnel, switch from **Table** to **Funnel** to see the funnel drawn top to bottom: the pool, each stage, then Candidates, with the assets' logos in each band. Click a band and its assets are charted beside it: the first large with daily candles, a thin strip for each of the rest, with green bands on the days the funnel's daily stage said Yes. Click a strip, or a logo in the funnel, to put that asset on top. Your choice of Table or Funnel is remembered for each market.": "**La vista del embudo.** En Listas, en Embudo dinámico, cambia de **Tabla** a **Embudo** para ver el embudo de arriba abajo: el universo, cada etapa y luego los Candidatos, con los logotipos de los activos en cada franja. Haz clic en una franja y sus activos aparecen en gráficos al lado: el primero grande con velas diarias y una tira fina para cada uno de los demás, con bandas verdes los días en que la etapa diaria del embudo dijo Sí. Haz clic en una tira o en un logotipo del embudo para poner ese activo arriba. Tu elección de Tabla o Embudo se recuerda para cada mercado.",
+  "Working out the last 30 days… The first look each day can take up to half a minute.": "Calculando los últimos 30 días… La primera vez cada día puede tardar hasta medio minuto.",
+  "Working out the charts… The first look each day can take up to half a minute.": "Preparando los gráficos… La primera vez cada día puede tardar hasta medio minuto."
 }

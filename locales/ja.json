@@ -4100,7 +4100,6 @@
   "Holding from a Trend reading of +50 until it fell below 0 returned {a}, against {b} for holding throughout (after costs, trading the day after; in the market {c} of days).": "Trendの読みが+50になってから0を下回るまで保有すると{a}、ずっと保有すると{b}でした（コスト控除後、翌日に売買。市場にいた日は{c}）。",
   "Other readings that cleared the chance level at two or more time frames: {list}. With this many comparisons, one or two may clear it by luck.": "2つ以上の時間枠で偶然の水準を超えた他の読み：{list}。比較がこれだけ多いと、1つか2つは運で超えることもあります。",
   "Daily prices from {a} to {b} ({n} days). Tested on this asset's own history; refreshed daily. A description of the past, not advice and not a forecast.": "{a}から{b}までの日次価格（{n}日）。この銘柄自身の履歴でテストし、毎日更新。過去の描写であり、助言でも予測でもありません。",
-  "Working out the last 30 days…": "直近30日を計算中…",
   "The last 30 days can't be worked out right now. Try again in a minute.": "現在、直近30日を計算できません。1分後にもう一度お試しください。",
   "Not enough daily prices yet for the last 30 days.": "直近30日分の日次価格がまだ足りません。",
   "Your Group": "あなたのグループ",
@@ -4132,7 +4131,6 @@
   "The one asset at {stage}": "{stage}にある1銘柄",
   "The {n} assets at {stage}": "{stage}にある{n}銘柄",
   "Green bands: days {stage} said Yes": "緑の帯：{stage}が「はい」だった日",
-  "Working out the charts…": "チャートを準備中…",
   "The charts couldn't load just now. Please try again.": "チャートを今は読み込めませんでした。もう一度お試しください。",
   "No daily prices for these assets yet.": "これらの銘柄の日次価格はまだありません。",
   "Put {name} on top": "{name}を一番上に表示",
@@ -4144,5 +4142,7 @@
   "The funnel's assets at one stage, as a table": "ファネルの1段階の銘柄を表で表示",
   "Table": "表",
   "The funnel drawn top to bottom, with charts of each stage's assets": "ファネルを上から下へ描き、各段階の銘柄をチャート表示",
-  "**The funnel view.** On Watchlists, in Dynamic funnel, switch from **Table** to **Funnel** to see the funnel drawn top to bottom: the pool, each stage, then Candidates, with the assets' logos in each band. Click a band and its assets are charted beside it: the first large with daily candles, a thin strip for each of the rest, with green bands on the days the funnel's daily stage said Yes. Click a strip, or a logo in the funnel, to put that asset on top. Your choice of Table or Funnel is remembered for each market.": "**ファネル表示。** ウォッチリストのダイナミックファネルで**表**から**ファネル**に切り替えると、ファネルを上から下へ表示します：プール、各段階、そして候補。各帯には銘柄のロゴが並びます。帯をクリックすると、その銘柄が横にチャート表示されます：最初の銘柄は日足の大きなチャート、残りは細いライン。ファネルの日足段階が「はい」だった日は緑の帯です。ラインやファネル内のロゴをクリックすると、その銘柄が一番上に表示されます。表かファネルかの選択は市場ごとに記憶されます。"
+  "**The funnel view.** On Watchlists, in Dynamic funnel, switch from **Table** to **Funnel** to see the funnel drawn top to bottom: the pool, each stage, then Candidates, with the assets' logos in each band. Click a band and its assets are charted beside it: the first large with daily candles, a thin strip for each of the rest, with green bands on the days the funnel's daily stage said Yes. Click a strip, or a logo in the funnel, to put that asset on top. Your choice of Table or Funnel is remembered for each market.": "**ファネル表示。** ウォッチリストのダイナミックファネルで**表**から**ファネル**に切り替えると、ファネルを上から下へ表示します：プール、各段階、そして候補。各帯には銘柄のロゴが並びます。帯をクリックすると、その銘柄が横にチャート表示されます：最初の銘柄は日足の大きなチャート、残りは細いライン。ファネルの日足段階が「はい」だった日は緑の帯です。ラインやファネル内のロゴをクリックすると、その銘柄が一番上に表示されます。表かファネルかの選択は市場ごとに記憶されます。",
+  "Working out the last 30 days… The first look each day can take up to half a minute.": "直近30日を計算中…その日最初の表示には最大30秒ほどかかることがあります。",
+  "Working out the charts… The first look each day can take up to half a minute.": "チャートを準備中…その日最初の表示には最大30秒ほどかかることがあります。"
 }

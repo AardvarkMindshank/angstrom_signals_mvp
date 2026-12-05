@@ -96,7 +96,7 @@ export default function FunnelShape({ market, pick, onPick }) {
             {got && got.bands_from && <span className="m">{T("Green bands: days {stage} said Yes", { stage: got.bands_from })}</span>}
           </div>
           {!band.count ? <p className="sub">{T("No assets hold this stage right now.")}</p>
-            : !got ? <p className="sub">{T("Working out the charts…")}</p>
+            : !got ? <p className="sub">{T("Working out the charts… The first look each day can take up to half a minute.")}</p>
             : got.error ? <p className="note bad">{T("The charts couldn't load just now. Please try again.")}</p>
             : <Charts rows={got.rows} count={got.count} top={top} setTop={setTop} pics={pics} />}
         </section>

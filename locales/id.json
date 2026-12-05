@@ -4100,7 +4100,6 @@
   "Holding from a Trend reading of +50 until it fell below 0 returned {a}, against {b} for holding throughout (after costs, trading the day after; in the market {c} of days).": "Menahan sejak pembacaan Trend +50 sampai turun di bawah 0 menghasilkan {a}, dibanding {b} jika menahan terus (setelah biaya, berdagang esok harinya; di pasar {c} dari hari).",
   "Other readings that cleared the chance level at two or more time frames: {list}. With this many comparisons, one or two may clear it by luck.": "Pembacaan lain yang melewati tingkat kebetulan di dua jangka waktu atau lebih: {list}. Dengan sebanyak ini perbandingan, satu atau dua bisa lolos karena keberuntungan.",
   "Daily prices from {a} to {b} ({n} days). Tested on this asset's own history; refreshed daily. A description of the past, not advice and not a forecast.": "Harga harian dari {a} sampai {b} ({n} hari). Diuji pada riwayat aset ini sendiri; diperbarui setiap hari. Gambaran masa lalu, bukan saran dan bukan prakiraan.",
-  "Working out the last 30 days…": "Menghitung 30 hari terakhir…",
   "The last 30 days can't be worked out right now. Try again in a minute.": "30 hari terakhir tidak bisa dihitung saat ini. Coba lagi dalam satu menit.",
   "Not enough daily prices yet for the last 30 days.": "Belum cukup harga harian untuk 30 hari terakhir.",
   "Your Group": "Grup kamu",
@@ -4132,7 +4131,6 @@
   "The one asset at {stage}": "Satu-satunya aset di {stage}",
   "The {n} assets at {stage}": "{n} aset di {stage}",
   "Green bands: days {stage} said Yes": "Pita hijau: hari saat {stage} menjawab Ya",
-  "Working out the charts…": "Menyiapkan grafik…",
   "The charts couldn't load just now. Please try again.": "Grafik tidak dapat dimuat saat ini. Silakan coba lagi.",
   "No daily prices for these assets yet.": "Belum ada harga harian untuk aset ini.",
   "Put {name} on top": "Taruh {name} di atas",
@@ -4144,5 +4142,7 @@
   "The funnel's assets at one stage, as a table": "Aset corong pada satu tahap, sebagai tabel",
   "Table": "Tabel",
   "The funnel drawn top to bottom, with charts of each stage's assets": "Corong dari atas ke bawah, dengan grafik aset di tiap tahap",
-  "**The funnel view.** On Watchlists, in Dynamic funnel, switch from **Table** to **Funnel** to see the funnel drawn top to bottom: the pool, each stage, then Candidates, with the assets' logos in each band. Click a band and its assets are charted beside it: the first large with daily candles, a thin strip for each of the rest, with green bands on the days the funnel's daily stage said Yes. Click a strip, or a logo in the funnel, to put that asset on top. Your choice of Table or Funnel is remembered for each market.": "**Tampilan corong.** Di Daftar pantau, pada Corong dinamis, ganti dari **Tabel** ke **Corong** untuk melihat corong dari atas ke bawah: kumpulan, tiap tahap, lalu Kandidat, dengan logo aset di setiap pita. Klik sebuah pita dan asetnya tampil dalam grafik di sampingnya: yang pertama besar dengan lilin harian, strip tipis untuk sisanya, dengan pita hijau pada hari tahap harian corong menjawab Ya. Klik strip, atau logo di corong, untuk menaruh aset itu di atas. Pilihan Tabel atau Corong diingat untuk tiap pasar."
+  "**The funnel view.** On Watchlists, in Dynamic funnel, switch from **Table** to **Funnel** to see the funnel drawn top to bottom: the pool, each stage, then Candidates, with the assets' logos in each band. Click a band and its assets are charted beside it: the first large with daily candles, a thin strip for each of the rest, with green bands on the days the funnel's daily stage said Yes. Click a strip, or a logo in the funnel, to put that asset on top. Your choice of Table or Funnel is remembered for each market.": "**Tampilan corong.** Di Daftar pantau, pada Corong dinamis, ganti dari **Tabel** ke **Corong** untuk melihat corong dari atas ke bawah: kumpulan, tiap tahap, lalu Kandidat, dengan logo aset di setiap pita. Klik sebuah pita dan asetnya tampil dalam grafik di sampingnya: yang pertama besar dengan lilin harian, strip tipis untuk sisanya, dengan pita hijau pada hari tahap harian corong menjawab Ya. Klik strip, atau logo di corong, untuk menaruh aset itu di atas. Pilihan Tabel atau Corong diingat untuk tiap pasar.",
+  "Working out the last 30 days… The first look each day can take up to half a minute.": "Menghitung 30 hari terakhir… Tampilan pertama setiap hari bisa memakan waktu hingga setengah menit.",
+  "Working out the charts… The first look each day can take up to half a minute.": "Menyiapkan grafik… Tampilan pertama setiap hari bisa memakan waktu hingga setengah menit."
 }
