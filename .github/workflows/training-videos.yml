@@ -10,6 +10,14 @@ on:
         description: "Videos to record, space-separated (empty: video/training/queue.txt)"
         type: string
         default: ""
+      still:
+        description: "Instead of videos: sharp stills of these pages (comma-separated, e.g. tides,snapshot), for marketing pictures"
+        type: string
+        default: ""
+      theme:
+        description: "Stills only: night or day"
+        type: string
+        default: "night"
 permissions:
   contents: write
 concurrency:
@@ -55,7 +63,16 @@ jobs:
           for f in kokoro-v1.0.onnx voices-v1.0.bin; do
             curl -sSfL --retry 12 --retry-delay 30 --retry-all-errors -o out/video/voice_model/$f $kokoro/$f
           done
+      - name: Stills
+        if: inputs.still != ''
+        env:
+          DEMO_EMAIL: ${{ secrets.DEMO_EMAIL }}
+          DEMO_PASSWORD: ${{ secrets.DEMO_PASSWORD }}
+          PAGE: ${{ inputs.still }}
+          THEME: ${{ inputs.theme }}
+        run: node video/app_still.js out/video/still
       - name: Record
+        if: inputs.still == ''
         env:
           DEMO_EMAIL: ${{ secrets.DEMO_EMAIL }}
           DEMO_PASSWORD: ${{ secrets.DEMO_PASSWORD }}
