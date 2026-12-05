@@ -56,3 +56,5 @@ export function ago(iso, now = Date.now()) {
 }
 // The day a moment fell on, in the member's own time zone (for tables of trades: a timestamp, so not dayMonthYear).
 export const dayOf = (iso) => (iso ? dt("do", { day: "numeric", month: "short", year: "numeric" }).format(new Date(iso)) : "—");
+// The day a moment fell on, short ("5 Dec"), in the member's own time zone: chart axes of timestamped candles.
+export const dayMonthOf = (iso) => (iso ? dt("dmo", { day: "numeric", month: "short" }).format(new Date(iso)) : "—");

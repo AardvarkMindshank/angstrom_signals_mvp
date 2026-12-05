@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { T } from "../../lib/i18n.js";
-import { moment, ago, usd, pct } from "../../lib/format.js";
+import { moment, ago, usd, pct, dayMonthOf } from "../../lib/format.js";
 import { call } from "../../lib/service.js";
 import Icon from "../../components/Icon.jsx";
 
@@ -95,8 +95,9 @@ function SinceChart({ c, since, floor, status }) {
   const days = k.map((x) => x[0]);
   const ticks = [];
   days.forEach((d, i) => { if (i > 0 && new Date(d).toDateString() !== new Date(days[i - 1]).toDateString() && i / n > 0.04 && i / n < 0.96) ticks.push(i); });
-  const every = Math.ceil(ticks.length / 6) || 1;
-  const fmtDay = (iso) => moment(iso).replace(/,?\s*\d{1,2}:\d{2}.*$/, "");
+  const most = typeof window !== "undefined" && window.innerWidth <= 640 ? 4 : 7;
+  const every = Math.ceil(ticks.length / most) || 1;
+  const fmtDay = dayMonthOf;
   return (
     <div className="fsince">
       <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={T("Price on the funnel's last timeframe, with the moment it became {status} marked", { status })}>
