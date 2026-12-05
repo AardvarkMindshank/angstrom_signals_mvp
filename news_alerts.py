@@ -35,6 +35,9 @@ TONE_MIN, TONE_GAP = 3, 0.6  # stories on each side, and the change in average t
 BIG_OUTLETS, BIG_HOURS = 6, 3
 TOPIC_SHARE = 0.25
 QUIET_MIN, QUIET_X = 5.0, 3.0  # percent, and times the asset's usual daily move (the 30 closes before)
+# A daily move beyond these is almost always a share split, a reverse split or a bad price, not a real move (6 Dec
+# 2026: Canaan showed "+1838.9%" after a reverse split): no quiet-move alert for it.
+QUIET_UP_MAX, QUIET_DOWN_MAX = 300.0, -85.0
 
 
 def prefs(settings: dict) -> dict:
@@ -221,7 +224,8 @@ def member_alerts(on: dict, held: dict, watch: set, facts: dict, moves: dict, se
     for sym, value in held.items():
         mv = moves.get(sym)
         f = af.get(sym)
-        if on["quiet"] and mv and abs(mv[0]) >= max(QUIET_MIN, QUIET_X * mv[1]) and not (f and f["day"]):
+        if on["quiet"] and mv and abs(mv[0]) >= max(QUIET_MIN, QUIET_X * mv[1]) and QUIET_DOWN_MAX < mv[0] < QUIET_UP_MAX \
+                and not (f and f["day"]):
             out.append({"kind": "quiet", "key": f"news:quiet:{sym}", "sym": sym, "q": sym,
                         "message": t("{sym} moved {chg} on its last daily close, and no story in the news names it.",
                                      sym=sym, chg=f"{mv[0]:+.1f}%")})

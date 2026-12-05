@@ -321,7 +321,7 @@ function Funnels({ tiles }) {
               <div className="fname">{f.name}</div>
               <div className="fnums">
                 <button type="button" className="linkish" onClick={() => setOpen(open === f.id ? null : f.id)} aria-expanded={open === f.id} title={f.candidate_names.length ? T("Candidates now: {names}.", { names: f.candidate_names.join(", ") }) : T("No Candidates right now.")}>
-                  <Icon n="circle-check" size={16} /> <b>{f.candidates}</b> {T("Candidates")}</button>
+                  <Icon n="circle-check" size={16} /> <b>{f.candidates}</b> {f.candidates === 1 ? T("Candidate") : T("Candidates")}</button>
                 <span><Icon n="flag" size={16} /> <b>{f.flagged}</b> <span className="m">{T("Flagged")}</span></span>
                 {f.new.length > 0 && <span className="good" title={T("New Candidates since your last visit: {names}", { names: f.new.join(", ") })}>＋{T("{n} new", { n: f.new.length })}</span>}
                 {f.gone.length > 0 && <span className="m" title={T("No longer Candidates since your last visit: {names}", { names: f.gone.join(", ") })}>－{T("{n} left", { n: f.gone.length })}</span>}

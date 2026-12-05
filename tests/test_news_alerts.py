@@ -46,6 +46,9 @@ def test_big_story_topic_and_quiet_move():
     # a move the news explains is not a quiet move
     got = na.member_alerts(ON, {"BTC": 1.0}, set(), facts, {"BTC": (-9.0, 2.0)}, [], [], {"BTC"}, set())
     assert "quiet" not in {c["kind"] for c in got}
+    # a split or a bad price (thousands of percent in a day) is not a move worth an alert
+    got = na.member_alerts(ON, {"CAN": 100.0}, set(), facts, {"CAN": (1838.9, 4.0)}, [], [], {"CAN"}, set())
+    assert "quiet" not in {c["kind"] for c in got}
 
 
 def test_saved_search_matches_like_the_page():
