@@ -1,0 +1,32 @@
+[
+ {
+  "id": "search",
+  "title": "Search",
+  "start": 4.2
+ },
+ {
+  "id": "topic",
+  "title": "Search a topic",
+  "start": 14.1
+ },
+ {
+  "id": "bell",
+  "title": "Alerts",
+  "start": 25.9
+ },
+ {
+  "id": "settings",
+  "title": "Choosing alerts",
+  "start": 36.6
+ },
+ {
+  "id": "help",
+  "title": "Help and guides",
+  "start": 50.9
+ },
+ {
+  "id": "recap",
+  "title": "In short",
+  "start": 66.5
+ }
+]

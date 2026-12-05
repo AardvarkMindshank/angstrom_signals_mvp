@@ -1,0 +1,40 @@
+{
+ "steps": [
+  {
+   "id": "search",
+   "start": 0,
+   "say": "Search sits at the top of every page. | Type a name or a ticker, | and pick the asset to open its page."
+  },
+  {
+   "id": "topic",
+   "start": 9.891,
+   "say": "It works for topics too, such as ETFs. | Press Enter, and it gathers the headlines that mention it, | and your own Logbook entries too."
+  },
+  {
+   "id": "bell",
+   "start": 21.706,
+   "say": "The bell holds your alerts. | A reading crossing a border you chose, a big story about an asset you follow, | a Radar scan finding a match, or new Candidates in a funnel."
+  },
+  {
+   "id": "settings",
+   "start": 32.471,
+   "say": "You choose which alerts you get in Settings, | in the app, by email, or both."
+  },
+  {
+   "id": "help",
+   "start": 46.771,
+   "say": "And the question mark opens Help. | A guide for every part of the app, | and every training video, in order. | Feedback sends your ideas straight to the team. | We're building Market Navi actively, and good ideas often ship within days."
+  },
+  {
+   "id": "recap",
+   "start": 62.339,
+   "say": "Search to find anything, the bell to keep up, | and Help whenever you need it."
+  }
+ ],
+ "zooms": [],
+ "end": 68.711,
+ "size": [
+  1920,
+  1080
+ ]
+}

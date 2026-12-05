@@ -1,0 +1,83 @@
+1
+00:00:00,000 --> 00:00:02,561
+Watchlists lists every asset you follow,
+
+2
+00:00:02,611 --> 00:00:05,727
+with crypto and equities each on their own page.
+
+3
+00:00:06,318 --> 00:00:08,538
+Every asset gets three readings.
+
+4
+00:00:08,588 --> 00:00:14,051
+Trend: is the price above or below its fifty- and two-hundred-day levels, and by how much?
+
+5
+00:00:14,101 --> 00:00:17,430
+Stretch: how far has the price run up or down lately?
+
+6
+00:00:17,480 --> 00:00:21,257
+And Flow: is trading volume backing the rises, or the falls?
+
+7
+00:00:21,863 --> 00:00:25,235
+Each runs from minus one hundred to plus one hundred.
+
+8
+00:00:25,285 --> 00:00:29,788
+Above zero is up, below zero is down, and the further from zero, the stronger.
+
+9
+00:00:29,838 --> 00:00:34,298
+They describe the market as it is now. They don't tell you what to buy or sell.
+
+10
+00:00:34,888 --> 00:00:37,172
+Hover a reading to see what it means.
+
+11
+00:00:37,222 --> 00:00:41,789
+Click it, and the asset opens on its readings, with the breakdown behind the number.
+
+12
+00:00:44,541 --> 00:00:46,697
+Click a column title to sort.
+
+13
+00:00:46,747 --> 00:00:49,095
+Type in the filter to find an asset,
+
+14
+00:00:49,145 --> 00:00:52,730
+or pick a quick filter, such as Uptrend or Positive news.
+
+15
+00:00:59,705 --> 00:01:04,037
+Your own Signal Sets can sit beside the readings, as ticks and crosses.
+
+16
+00:01:04,087 --> 00:01:06,243
+Columns chooses which ones show.
+
+17
+00:01:10,229 --> 00:01:13,004
+Switch between crypto and equities at the top.
+
+18
+00:01:13,054 --> 00:01:16,908
+And the Dynamic funnel shows a funnel's assets instead of your watchlist:
+
+19
+00:01:16,928 --> 00:01:19,775
+there's a video on funnels in the Canvas series.
+
+20
+00:01:20,373 --> 00:01:22,806
+So: your assets, three readings each,
+
+21
+00:01:22,856 --> 00:01:26,548
+sorted, filtered and explained, one click from the full picture.

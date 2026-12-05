@@ -1,0 +1,32 @@
+[
+ {
+  "id": "pool",
+  "title": "The pool",
+  "start": 24.8
+ },
+ {
+  "id": "size",
+  "title": "Size and colour",
+  "start": 52.6
+ },
+ {
+  "id": "pick",
+  "title": "Pick a story",
+  "start": 74.9
+ },
+ {
+  "id": "read",
+  "title": "Read it",
+  "start": 99.5
+ },
+ {
+  "id": "chips",
+  "title": "Assets and topics",
+  "start": 112.6
+ },
+ {
+  "id": "recap",
+  "title": "In short",
+  "start": 131.8
+ }
+]
