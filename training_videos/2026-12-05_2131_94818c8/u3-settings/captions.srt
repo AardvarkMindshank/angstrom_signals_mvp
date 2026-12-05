@@ -1,0 +1,39 @@
+1
+00:00:00,000 --> 00:00:02,497
+The gear in the top bar opens Settings.
+
+2
+00:00:02,547 --> 00:00:04,981
+Each section is in the list on the left.
+
+3
+00:00:05,564 --> 00:00:09,384
+Display and language: day or night, and the language of the whole app.
+
+4
+00:00:10,208 --> 00:00:14,583
+Markets and watchlists: the markets you follow, and what your tables show.
+
+5
+00:00:16,215 --> 00:00:19,224
+Alerts and email: which alerts you get, and how.
+
+6
+00:00:19,274 --> 00:00:22,796
+In the app, by email straight away, or in a daily summary.
+
+7
+00:00:23,392 --> 00:00:27,575
+Logbook and podcasts: your Passage Plan, and how you like to hear it.
+
+8
+00:00:28,160 --> 00:00:33,324
+Then the AI, chat and communities, Canvas, and Ripples, each with its own choices.
+
+9
+00:00:33,918 --> 00:00:36,629
+Your markets, your alerts, your language, your way.
+
+10
+00:00:36,679 --> 00:00:39,453
+Missing a setting? Ask with Feedback in Help.

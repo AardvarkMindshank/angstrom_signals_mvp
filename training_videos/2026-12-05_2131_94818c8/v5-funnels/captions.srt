@@ -1,0 +1,51 @@
+1
+00:00:00,000 --> 00:00:03,692
+A funnel narrows the top coins or equities down in stages,
+
+2
+00:00:03,742 --> 00:00:06,133
+from the longest timeframe to the hour,
+
+3
+00:00:06,183 --> 00:00:08,829
+and keeps the list up to date by itself.
+
+4
+00:00:09,419 --> 00:00:13,047
+Start from one MarketNavi provides, such as the Trend funnel,
+
+5
+00:00:13,097 --> 00:00:16,640
+then make it yours: long or short, crypto or equities.
+
+6
+00:00:17,252 --> 00:00:21,968
+Each stage checks one Set, only for the assets that held at the stage before.
+
+7
+00:00:22,018 --> 00:00:24,473
+Add or remove stages as you like.
+
+8
+00:00:25,102 --> 00:00:30,181
+Choose how quickly an asset leaves a stage: on its first No, or after two in a row.
+
+9
+00:00:30,231 --> 00:00:32,963
+And whether to be alerted on new Candidates.
+
+10
+00:00:36,809 --> 00:00:41,056
+Your funnel shows as the Dynamic funnel on Watchlists, and on Snapshot.
+
+11
+00:00:41,106 --> 00:00:45,630
+A Candidate matches your conditions. It's not a recommendation to trade.
+
+12
+00:00:47,099 --> 00:00:50,492
+Hundreds of assets in, a handful of Candidates out,
+
+13
+00:00:50,542 --> 00:00:52,570
+checked again at every close.

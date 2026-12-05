@@ -1,0 +1,40 @@
+{
+ "steps": [
+  {
+   "id": "what",
+   "start": 0,
+   "say": "A funnel narrows the top coins or equities down in stages, | from the longest timeframe to the hour, | and keeps the list up to date by itself."
+  },
+  {
+   "id": "pick",
+   "start": 9.419,
+   "say": "Start from one Market Navi provides, such as the Trend funnel, | then make it yours: long or short, crypto or equities."
+  },
+  {
+   "id": "stages",
+   "start": 17.252,
+   "say": "Each stage checks one Set, only for the assets that held at the stage before. | Add or remove stages as you like."
+  },
+  {
+   "id": "rules",
+   "start": 25.102,
+   "say": "Choose how quickly an asset leaves a stage: on its first No, or after two in a row. | And whether to be alerted on new Candidates."
+  },
+  {
+   "id": "where",
+   "start": 36.809000000000005,
+   "say": "Your funnel shows as the Dynamic funnel on Watchlists, and on Snapshot. | A Candidate matches your conditions. It's not a recommendation to trade."
+  },
+  {
+   "id": "recap",
+   "start": 47.099,
+   "say": "Hundreds of assets in, a handful of Candidates out, | checked again at every close."
+  }
+ ],
+ "zooms": [],
+ "end": 54.352,
+ "size": [
+  1920,
+  1080
+ ]
+}

@@ -1,0 +1,27 @@
+[
+ {
+  "id": "what",
+  "title": "Ask every asset",
+  "start": 3.8
+ },
+ {
+  "id": "sets",
+  "title": "Saved Sets",
+  "start": 11.1
+ },
+ {
+  "id": "scans",
+  "title": "Your scans",
+  "start": 20.0
+ },
+ {
+  "id": "builtin",
+  "title": "Built-in alerts",
+  "start": 28.7
+ },
+ {
+  "id": "recap",
+  "title": "In short",
+  "start": 35.6
+ }
+]

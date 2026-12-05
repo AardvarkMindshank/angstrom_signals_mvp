@@ -1,0 +1,45 @@
+{
+ "steps": [
+  {
+   "id": "open",
+   "start": 0,
+   "say": "The gear in the top bar opens Settings. | Each section is in the list on the left."
+  },
+  {
+   "id": "display",
+   "start": 5.564,
+   "say": "Display and language: day or night, and the language of the whole app."
+  },
+  {
+   "id": "markets",
+   "start": 10.208,
+   "say": "Markets and watchlists: the markets you follow, and what your tables show."
+  },
+  {
+   "id": "alerts",
+   "start": 16.215,
+   "say": "Alerts and email: which alerts you get, and how. | In the app, by email straight away, or in a daily summary."
+  },
+  {
+   "id": "logbook",
+   "start": 23.392,
+   "say": "Logbook and podcasts: your Passage Plan, and how you like to hear it."
+  },
+  {
+   "id": "rest",
+   "start": 28.16,
+   "say": "Then the AI, chat and communities, Canvas, and Ripples, each with its own choices."
+  },
+  {
+   "id": "recap",
+   "start": 33.918,
+   "say": "Your markets, your alerts, your language, your way. | Missing a setting? Ask with Feedback in Help."
+  }
+ ],
+ "zooms": [],
+ "end": 41.23,
+ "size": [
+  1920,
+  1080
+ ]
+}

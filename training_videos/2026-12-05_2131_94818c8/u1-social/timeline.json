@@ -1,0 +1,35 @@
+{
+ "steps": [
+  {
+   "id": "open",
+   "start": 0,
+   "say": "Social opens from the top bar, beside any page. | Pin it, and the page makes room for it."
+  },
+  {
+   "id": "comments",
+   "start": 6.342,
+   "say": "Comments are members' short notes on the readings, | for the assets you follow, or for everything. | Each one says which reading it was about, and what price has done since."
+  },
+  {
+   "id": "vote",
+   "start": 16.394,
+   "say": "Give a comment a thumbs up or down. | Members who post good calls build a reputation, shown beside their name."
+  },
+  {
+   "id": "chat",
+   "start": 23.682,
+   "say": "And Chat is the live conversation, | with communities you can join or start, around a market or a style of trading."
+  },
+  {
+   "id": "recap",
+   "start": 31.536,
+   "say": "Comments on every reading, a chat that's always on, | and a community alongside you while you work. | Tell us what would make it better: we're building it with you."
+  }
+ ],
+ "zooms": [],
+ "end": 42.471,
+ "size": [
+  1920,
+  1080
+ ]
+}

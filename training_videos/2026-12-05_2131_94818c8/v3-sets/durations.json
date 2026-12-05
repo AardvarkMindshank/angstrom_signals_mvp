@@ -1,0 +1,45 @@
+{
+ "what#parts": [
+  2.816,
+  2.3893333333333335,
+  2.6026666666666665
+ ],
+ "what": 8.508,
+ "library#parts": [
+  2.624,
+  3.8613333333333335,
+  1.7706666666666666
+ ],
+ "library": 8.956,
+ "parts#parts": [
+  3.456,
+  3.562666666666667
+ ],
+ "parts": 7.368666666666667,
+ "decision#parts": [
+  2.1333333333333333,
+  3.136,
+  3.6906666666666665
+ ],
+ "decision": 9.66,
+ "returns#parts": [
+  2.8373333333333335
+ ],
+ "returns": 2.8373333333333335,
+ "recap#parts": [
+  2.7946666666666666,
+  1.7066666666666668
+ ],
+ "recap": 4.851333333333334,
+ "_intro#parts": [
+  1.152
+ ],
+ "_intro#text": "Signal Sets.",
+ "_intro": 1.152,
+ "_outro#parts": [
+  2.7306666666666666,
+  3.1573333333333333
+ ],
+ "_outro#text": "That was Signal Sets, brought to you by Market Navi. | Join us at Market Navi dot A-I. It's free to start.",
+ "_outro": 6.238
+}

@@ -1,0 +1,59 @@
+{
+ "pool#parts": [
+  1.2373333333333334,
+  5.482666666666667,
+  3.541333333333333
+ ],
+ "pool": 10.961333333333334,
+ "size#parts": [
+  2.8586666666666667,
+  3.904,
+  2.3466666666666667
+ ],
+ "size": 9.809333333333333,
+ "pick#parts": [
+  2.026666666666667,
+  2.368,
+  3.1786666666666665
+ ],
+ "pick": 8.273333333333333,
+ "read#parts": [
+  2.24,
+  2.816,
+  2.517333333333333
+ ],
+ "read": 8.273333333333333,
+ "chips#parts": [
+  3.072,
+  1.984,
+  2.56
+ ],
+ "chips": 8.316,
+ "recap#parts": [
+  3.2853333333333334,
+  1.984,
+  1.792
+ ],
+ "recap": 7.761333333333333,
+ "_opening#parts": [
+  2.4106666666666667,
+  5.184,
+  1.8986666666666667,
+  1.7493333333333334,
+  1.8773333333333333,
+  1.3866666666666667
+ ],
+ "_opening#text": "News moves markets, often within minutes. | Ripples shows every story Market Navi reads, the moment it lands, and which assets it touches. | In this series: how to read the pool, | your own assets in the news, | finding the stories that matter, | and replaying the day.",
+ "_opening": 16.256666666666668,
+ "_intro#parts": [
+  1.92
+ ],
+ "_intro#text": "Ripples: the news as it lands.",
+ "_intro": 1.92,
+ "_outro#parts": [
+  3.7546666666666666,
+  3.1573333333333333
+ ],
+ "_outro#text": "That was Ripples, the news as it lands, brought to you by Market Navi. | Join us at Market Navi dot A-I. It's free to start.",
+ "_outro": 7.262
+}

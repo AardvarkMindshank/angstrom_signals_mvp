@@ -1,0 +1,22 @@
+[
+ {
+  "id": "parts",
+  "title": "Five parts",
+  "start": 24.1
+ },
+ {
+  "id": "provided",
+  "title": "Ready-made",
+  "start": 50.0
+ },
+ {
+  "id": "plans",
+  "title": "Descriptions, not advice",
+  "start": 63.0
+ },
+ {
+  "id": "recap",
+  "title": "In short",
+  "start": 71.0
+ }
+]
