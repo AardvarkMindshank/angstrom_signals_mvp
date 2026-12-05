@@ -25,7 +25,7 @@ async function warm(h, keys) {
 async function bigStory(h) {
   return h.page.evaluate(() => {
     const vis = [...document.querySelectorAll("main .rpnode")].map((n) => [n, n.getBoundingClientRect()])
-      .filter(([, r]) => r.width > 0 && r.left > innerWidth * 0.38 && r.right < innerWidth * 0.82 && r.top > 140 && r.bottom < innerHeight - 140);
+      .filter(([, r]) => r.width >= 14 && r.left > innerWidth * 0.38 && r.right < innerWidth * 0.82 && r.top > 140 && r.bottom < innerHeight - 140);
     const outlets = (n) => +((n.getAttribute("aria-label") || "").match(/(\d+) outlets/) || [0, 1])[1];
     vis.sort((a, b) => outlets(b[0]) - outlets(a[0]) || b[1].width - a[1].width);
     document.querySelectorAll("[data-demo-big]").forEach((n) => n.removeAttribute("data-demo-big"));
@@ -33,6 +33,14 @@ async function bigStory(h) {
     vis[0][0].setAttribute("data-demo-big", "1");
     return true;
   });
+}
+// A story circle is small and sits under the pool's glow, which takes the pointer's real click: the pointer goes there
+// and presses (its ring shows), and the click itself is given to the circle.
+async function clickStory(h) {
+  const n = h.page.locator("main .rpnode[data-demo-big]").first();
+  const b = await n.boundingBox().catch(() => null);
+  if (b) { await h.moveTo(b.x + b.width / 2, b.y + b.height / 2, 400); await h.page.mouse.down(); await h.page.mouse.up(); }
+  await n.evaluate((el) => el.click()).catch(() => {});
 }
 async function poolInView(h, ms = 1600) {
   const top = await h.page.evaluate(() => {
@@ -128,6 +136,13 @@ module.exports = {
       await h.glide('main .pro .chips[aria-label="Candle size"]', 700);
       await h.glide("main .pro .chips.ind", 700);
       await h.part(3);
+      // Sonar and its markers switched on if this account has them off (they stay on: the demo account is for films)
+      for (const name of [/Sonar\s*$/, /Sonar markers/]) {
+        const chip = h.page.locator("main .pro .chips.ind button").filter({ hasText: name }).first();
+        if (await chip.count() && (await chip.getAttribute("aria-pressed")) !== "true") { await h.press(chip, false); await h.wait(500); }
+      }
+      await h.page.waitForFunction(() => !document.querySelector("main .pro .busy, main .pro [aria-busy=true]"), null, { timeout: 15000 }).catch(() => {});
+      await h.wait(800);
       const down = async (by) => { const y0 = await h.page.evaluate(() => window.scrollY); await h.scroll(y0 + by); };
       await down(360);
       await h.moveTo(640, 430, 900);
@@ -183,7 +198,7 @@ module.exports = {
       // picking it sends out the ripple, the outlets' icons fan out around it and lines run to its assets
       const big = await h.page.evaluate(() => {
         const vis = [...document.querySelectorAll("main .rpnode")].map((n) => [n, n.getBoundingClientRect()])
-          .filter(([, r]) => r.width > 0 && r.left > innerWidth * 0.38 && r.right < innerWidth * 0.82 && r.top > 140 && r.bottom < innerHeight - 140);
+          .filter(([, r]) => r.width >= 14 && r.left > innerWidth * 0.38 && r.right < innerWidth * 0.82 && r.top > 140 && r.bottom < innerHeight - 140);
         const outlets = (n) => +((n.getAttribute("aria-label") || "").match(/(\d+) outlets/) || [0, 1])[1];
         vis.sort((a, b) => outlets(b[0]) - outlets(a[0]) || b[1].width - a[1].width);
         if (!vis.length) return false;
@@ -193,7 +208,7 @@ module.exports = {
       });
       if (big) {
         await h.glide("main .rpnode[data-demo-big]", 500);
-        await h.page.locator("main .rpnode[data-demo-big]").click().catch(() => {});
+        await clickStory(h);
         await h.wait(3500);                                        // let the ripple, the icons and the lines play out
       }
       await h.part(3);
@@ -593,7 +608,7 @@ module.exports = {
     pick: async (h) => {
       if (await bigStory(h)) {
         await h.glide("main .rpnode[data-demo-big]", 500);
-        await h.page.locator("main .rpnode[data-demo-big]").click().catch(() => {});
+        await clickStory(h);
       }
       await h.part(1);
       await h.wait(1200);
