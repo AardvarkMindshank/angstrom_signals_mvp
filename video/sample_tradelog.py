@@ -6,6 +6,10 @@ allocation and a few open positions. The Trade Log documents are worked out by t
 the pictures show exactly what a member would see. video/app_shots.js serves this in place of the account's own.
 
     python video/sample_tradelog.py            # writes video/sample_tradelog.json
+
+Training videos (6 Dec 2026): SAMPLE_TODAY=2026-12-06 SAMPLE_OUT=out/sample.json makes the same kind of account dated up
+to the recording day, with a busier last ten weeks of the member's own trades and a filled-in Journal (check-ins, moods,
+today's course, tags and notes), so the Journal pages show what a member who uses them sees.
 """
 
 from __future__ import annotations
@@ -20,7 +24,8 @@ from datetime import date, datetime, timedelta, timezone
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import tradelog_insights as ti  # noqa: E402
 
-TODAY = date(2026, 11, 28)
+TODAY = date.fromisoformat(os.environ["SAMPLE_TODAY"]) if os.environ.get("SAMPLE_TODAY") else date(2026, 11, 28)
+RECENT = bool(os.environ.get("SAMPLE_TODAY"))      # the training videos' version: busier recent weeks and a Journal
 CONN = {"id": "sample-etoro", "platform": "etoro", "label": "", "status": "ok", "last_sync_at": "2026-11-28T08:00:00Z",
         "created_at": "2023-10-01", "portfolio_at": "2026-11-28T08:00:00Z", "cash_usd": 2140.0}
 # name, symbol, class, asset_key, price around now, daily volatility
@@ -43,20 +48,69 @@ def _iso(d: datetime) -> str:
     return d.astimezone(timezone.utc).isoformat()
 
 
+PLANS = [  # today's course: points a member might set themselves
+    "Only trade setups on my watchlist", "Wait for the daily close before acting", "No new trades before the US open",
+    "Keep each position under 5% of the account", "Set a stop on every new trade", "Take half off at the first target",
+    "No trades against a Tide headwind", "Check the funnel candidates first", "Stop after two losing trades",
+    "Review open positions at lunchtime", "Don't chase a move that's already run", "Write one line on why for each trade",
+]
+NOTES = [
+    "Waited for the close on SOL and it paid off. Sticking to the plan felt calmer.",
+    "Chased NVDA after the open. Small loss, lesson learned: wait for the setup.",
+    "Quiet day. No setups on the funnel, so I didn't force anything.",
+    "Tide turned to a headwind; trimmed the crypto longs early.",
+    "Good day. Both trades followed the readings and I took profit at the target.",
+    "Tired after a late night. Kept it small and only managed what I had.",
+    "Took half off BTC at the first target, let the rest run with a stop.",
+    "Market moved fast on the CPI number. Stayed out until it settled.",
+    "",
+]
+
+
+def journal_days(trips: list[dict], rnd: random.Random) -> list[dict]:
+    """The last ten weeks of check-ins (the training videos' Journal): most weekdays journaled, a mood, today's course
+    with each point kept, partly kept or not, a few tags and a note; days with trades marked as traded."""
+    traded = {t["opened_at"][:10] for t in trips if not t["copied"]} | {t["closed_at"][:10] for t in trips if not t["copied"]}
+    out, d = [], TODAY - timedelta(days=70)
+    while d <= TODAY:
+        day = d.isoformat()
+        weekday = d.weekday() < 5
+        if (weekday and rnd.random() < 0.86) or (not weekday and rnd.random() < 0.15) or (day in traded and rnd.random() < 0.9):
+            mood = rnd.choices([1, 2, 3, 4, 5], weights=[1, 2, 4, 5, 3])[0]
+            points = rnd.sample(PLANS, rnd.choice([2, 3, 3, 4]))
+            done = d < TODAY
+            plan = [{"t": p, "s": (rnd.choices(["k", "p", "n"], weights=[7 if mood >= 3 else 4, 2, 1 if mood >= 3 else 3])[0] if done else None)}
+                    for p in points]
+            tags = rnd.sample(["patient", "with"] * 2 + ["rushed", "fomo", "tired", "distracted", "against"], rnd.choice([0, 1, 1, 2]))
+            tags = sorted(set(tags))
+            out.append({"day": day, "mood": mood, "plan": plan, "tags": tags, "note": rnd.choice(NOTES) if done else "",
+                        "checked_in_at": f"{day}T21:{rnd.randrange(0, 59):02d}:00+00:00" if done else None,
+                        "traded": True if day in traded else (False if weekday and rnd.random() < 0.6 else None),
+                        "updated_at": f"{day}T21:30:00+00:00"})
+        d += timedelta(days=1)
+    return out
+
+
 def main() -> None:
     rnd = random.Random(29)
     trips, snaps, opened = [], [], []
-    start = datetime(2023, 11, 15, 14, 0, tzinfo=timezone.utc)
+    start = datetime(2023, 11, 15, 14, 0, tzinfo=timezone.utc) + timedelta(days=(TODAY - date(2026, 11, 28)).days)
+    recent = datetime.combine(TODAY - timedelta(days=70), datetime.min.time(), tzinfo=timezone.utc)
     tid = 0
-    for n in range(190):
+    for n in range(190 + (60 if RECENT else 0)):
         name, sym, cls, key, px, vol = rnd.choices(ASSETS, weights=[6, 4, 3, 2, 4, 3, 2, 3, 2, 1])[0]
-        opened_at = start + timedelta(days=rnd.uniform(0, 1090), hours=rnd.uniform(0, 8))
+        if n < 190:
+            opened_at = start + timedelta(days=rnd.uniform(0, 1090), hours=rnd.uniform(0, 8))
+        else:                          # the busier last ten weeks: weekdays, in trading hours
+            opened_at = recent + timedelta(days=rnd.randrange(0, 70), hours=rnd.uniform(13, 20))
+            if opened_at.weekday() >= 5:
+                opened_at -= timedelta(days=opened_at.weekday() - 4)
         held = timedelta(hours=rnd.choice([3, 20, 50, 120, 240, 500, 900]) * rnd.uniform(0.6, 1.4))
         closed_at = opened_at + held
         if closed_at.date() >= TODAY:
             continue
         tid += 1
-        copied = rnd.random() < 0.22
+        copied = rnd.random() < (0.22 if n < 190 else 0.05)
         short = rnd.random() < (0.08 if copied else 0.14)
         lev = rnd.choices([1, 2, 5], weights=[7, 2, 1])[0] if cls != "crypto" else rnd.choices([1, 2], weights=[9, 1])[0]
         # A slight edge: trend-following longs in an up market do better, shorts and Friday trades worse.
@@ -103,11 +157,15 @@ def main() -> None:
             continue
         inv = rnd.choice([300, 500, 800, 1200])
         val = round(inv * (1 + rnd.gauss(0.04, 0.12)), 2)
-        opened.append({"connection_id": CONN["id"], "name": name, "symbol": sym, "asset_key": key, "invested_usd": inv,
+        at = datetime.combine(TODAY - timedelta(days=rnd.randrange(2, 40)), datetime.min.time(), tzinfo=timezone.utc) + timedelta(hours=15)
+        opened.append({"id": len(opened) + 1, "position_id": f"sample:open:{len(opened) + 1}", "asset_class": cls,
+                       "opened_at": _iso(at), "entry_price": round(px * inv / val, 4 if px < 10 else 2), "pnl_usd": round(val - inv, 2),
+                       "leverage": 1,
+                       "connection_id": CONN["id"], "name": name, "symbol": sym, "asset_key": key, "invested_usd": inv,
                        "value_usd": val, "direction": "long", "copied": False, "current_price": px,
                        "stop_loss": round(px * 0.88, 4) if rnd.random() < 0.7 else None, "overnight_fees_usd": 0})
     # Daily account return, and weekly benchmark closes.
-    gain, d, btc, spx, bench = [], date(2023, 11, 3), 35000.0, 4400.0, {"btc": [], "spx": []}
+    gain, d, btc, spx, bench = [], start.date() - timedelta(days=12), 35000.0, 4400.0, {"btc": [], "spx": []}
     while d <= TODAY:
         if d >= date(2023, 11, 15):
             gain.append([d.isoformat(), rnd.gauss(0.0004, 0.008)])
@@ -117,7 +175,7 @@ def main() -> None:
             bench["btc"].append([d.isoformat(), round(btc, 2)])
             bench["spx"].append([d.isoformat(), round(spx, 2)])
         d += timedelta(days=1)
-    alloc, m = [], date(2023, 11, 1)
+    alloc, m = [], start.date().replace(day=1)
     while m <= TODAY:
         w = [rnd.uniform(0.5, 1.5) for _ in range(6)]
         s = sum(w) / 0.82
@@ -131,8 +189,11 @@ def main() -> None:
     docs = {f"{w}|{p}": ti.build(trips, snapd, opened, [CONN], series, regimes, w, p, TODAY)
             for w in ti.WHOSE for p in ti.PERIODS}
     out = {"note": "Made-up sample account for the website's screenshots. Not a member's data.",
-           "conns": [CONN], "docs": docs, "trips": trips, "snaps": snaps, "computed_at": "2026-11-28T08:05:00Z"}
-    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sample_tradelog.json")
+           "conns": [CONN], "docs": docs, "trips": trips, "snaps": snaps, "computed_at": f"{TODAY.isoformat()}T08:05:00Z"}
+    if RECENT:
+        out["open"] = opened
+        out["days"] = journal_days(trips, rnd)
+    path = os.environ.get("SAMPLE_OUT") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "sample_tradelog.json")
     with open(path, "w") as f:
         json.dump(out, f, separators=(",", ":"))
     print(f"{len(trips)} sample trades, {len(opened)} open positions → {path}")

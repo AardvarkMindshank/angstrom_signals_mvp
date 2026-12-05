@@ -11,6 +11,16 @@ end), below the voice. Record where it came from and its licence below.
 | briefing_bed_changeable.mp3 | "3-Cloudy", Pixabay, graded 3 by the owner, 20 Nov 2026 | Pixabay Content License |
 | briefing_bed_rough.mp3, video_tracks/4-Rough.mp3 | "Dark Ambient Cinematic Drone, Investigative Pulse, Minimalist Tension" by ovrsoull, Pixabay (track 454726), chosen by the owner 2 Dec 2026 to replace "4-Rainy" (the calmest of the five, out of step); starts at 0:28 with a 2 s fade-in, levelled with the others | Pixabay Content License |
 | briefing_bed_stormy.mp3 | "5-Stormy", Pixabay, graded 5 (least positive) by the owner, 20 Nov 2026 | Pixabay Content License |
+| training_1.mp3 | "Finance Money Trading Investment" by DeloSound, Pixabay (track 432219) | Pixabay Content License |
+| training_2.mp3 | "Finance Money Trading Investment" by DeloSound, Pixabay (track 413270) | Pixabay Content License |
+| training_3.mp3 | "Money Finance Trading Investment Music" by MFCC, Pixabay (track 337468) | Pixabay Content License |
+| training_4.mp3 | "Finance Trading Investment Money Music" by MFCC, Pixabay (track 300455) | Pixabay Content License |
+
+The four training tracks were chosen by the owner, 5 Dec 2026, one per series (video/training/series.json): loud under
+the opening and the cards, right down under the tour, each track's own ending under the close.
+
+| File | Source | Licence |
+|---|---|---|
 | thunder.mp3 | "Thunder Strike" by Universfield, Pixabay (sound effect 124463), chosen by the owner, 2 Dec 2026; first 4.6 s kept, faded from 2.8 s, levelled | Pixabay Content License |
 
 ## Morning briefing

@@ -4,6 +4,9 @@
 set -uo pipefail
 failed=""
 list="${QUEUE:-$(grep -v '^#' video/training/queue.txt | grep -v '^\s*$')}"
+# The made-up sample account (Journal, Trade log, Social), dated up to today (video/sample_tradelog.py).
+SAMPLE_TODAY=$(date -u +%F) SAMPLE_OUT=out/sample.json python video/sample_tradelog.py
+export SAMPLE=out/sample.json
 for slug in $list; do
   dir="out/video/$slug"
   mkdir -p "$dir/voice"

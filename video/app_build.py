@@ -35,9 +35,14 @@ steps, end = timeline["steps"], float(timeline["end"])
 
 
 # --- Captions -------------------------------------------------------------------------------------------------------
+def shown(text: str) -> str:
+    """The caption's spelling of what the voice says (the voice needs "Market Navi dot A-I")."""
+    return text.replace("Market Navi dot A-I", "MarketNavi.ai").replace("Market Navi", "MarketNavi")
+
+
 def pieces(text: str) -> list[str]:
     """A part of a line, cut at sentence ends (or commas) into pieces of at most about MAX_CHARS."""
-    words = " ".join(text.split())
+    words = " ".join(shown(text).split())
     if len(words) <= MAX_CHARS:
         return [words]
     for mark in (". ", "? ", ": ", "; ", ", "):
@@ -189,40 +194,141 @@ enc.stdin.close()
 if enc.wait() != 0:
     raise SystemExit("the main part did not encode")
 
-# --- Cards ----------------------------------------------------------------------------------------------------------
-MUSIC = Path(__file__).resolve().parent / "music" / "theme.mp3"
-MUSIC_VOLUME = 0.45
+# --- Opening scene, cards and music ---------------------------------------------------------------------------------
+ROOT = Path(__file__).resolve().parent.parent
+script = json.loads(Path(__import__("os").environ["SCRIPT"]).read_text()) if __import__("os").environ.get("SCRIPT") else {}
+# The music: the script's own, else its series' track (video/training/series.json), else the theme. Loud over the opening and the cards, right
+# down under the tour (Angus, 5 Dec 2026), back up for the close.
+_series = json.loads((ROOT / "video" / "training" / "series.json").read_text())["series"]
+_series_music = next((s.get("music") for s in _series if s["name"] == script.get("series")), None) or "-"
+MUSIC = next((m for m in (ROOT / script.get("music", "-"), ROOT / _series_music, ROOT / "video" / "music" / "training_1.mp3",
+                          ROOT / "video" / "music" / "theme.mp3") if m.is_file()), None)
+LEVEL = {"opening": 0.30, "intro": 0.55, "main": 0.045, "outro": 0.40}
 
 
-def card_clip(name: str, minimum: float) -> Path | None:
-    image, voice = d / f"{name}.png", d / "voice" / f"_{name}.wav"
-    if not image.exists():
+def spoken_cues(key: str, offset: float) -> list[tuple[float, float, str]]:
+    """Captions for a spoken card or scene (its parts, as the steps' captions)."""
+    text = durations.get(f"_{key}#text") or ""
+    parts = [p.strip() for p in text.split("|") if p.strip()]
+    lengths = durations.get(f"_{key}#parts") or []
+    out, t = [], offset
+    for part, length in zip(parts, lengths):
+        bits = pieces(part)
+        total = sum(map(len, bits))
+        for k, bit in enumerate(bits):
+            span = length * len(bit) / total
+            out.append((t, t + span + (PAUSE - 0.05 if k == len(bits) - 1 else -0.02), bit))
+            t += span
+        t += PAUSE
+    return out
+
+
+def opening_clip() -> Path | None:
+    """The opening scene: a slow pan across the picture (the YouTube banner), the voice setting the scene, captioned."""
+    image = script.get("opening_image")
+    if not image or not (ROOT / image).is_file() or not (d / "voice" / "_opening.wav").exists():
         return None
-    length = max(minimum, durations.get(f"_{name}", 0) + 1.4)
-    audio = ["-i", str(voice)] if voice.exists() else ["-f", "lavfi", "-i", "anullsrc=r=48000:cl=mono"]
-    clip = d / f"{name}.mp4"
-    fade = f"[0:v]scale={W}:{H},fps={FPS},format=yuv420p,fade=in:st=0:d=0.5,fade=out:st={length - 0.5:.2f}:d=0.5[v];"
-    speech = "[1:a]adelay=400|400,apad,aresample=48000"
-    if MUSIC.exists():
-        audio += ["-i", str(MUSIC)] if name == "intro" else ["-sseof", f"-{length:.2f}", "-i", str(MUSIC)]
-        mix_ = (f"{speech}[s];[2:a]aresample=48000,aformat=channel_layouts=mono,volume={MUSIC_VOLUME},"
-                f"afade=t=in:st=0:d=0.15,afade=t=out:st={length - 0.9:.2f}:d=0.9,apad[m];"
-                f"[s][m]amix=inputs=2:normalize=0:duration=first[a]")
-    else:
-        mix_ = f"{speech}[a]"
-    subprocess.run(["ffmpeg", "-y", "-v", "error", "-loop", "1", "-t", f"{length:.2f}", "-i", str(image), *audio,
-                    "-filter_complex", fade + mix_, "-map", "[v]", "-map", "[a]", "-t", f"{length:.2f}", *ENC, str(clip)],
-                   check=True)
+    length = durations["_opening"] + 2.0
+    src = Image.open(ROOT / image).convert("RGB")
+    scale = max(W * 1.18 / src.width, H * 1.18 / src.height)
+    big = src.resize((round(src.width * scale), round(src.height * scale)), Image.LANCZOS)
+    span_x, span_y = big.width - W, big.height - H
+    cs = spoken_cues("opening", 0.6)
+    clip = d / "opening.mp4"
+    enc_ = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
+                             "-i", "-", "-i", str(d / "voice" / "_opening.wav"), "-filter_complex",
+                             f"[0:v]fade=in:st=0:d=0.8,fade=out:st={length - 0.6:.2f}:d=0.6[v];[1:a]adelay=600|600,apad,aresample=48000[a]",
+                             "-map", "[v]", "-map", "[a]", "-t", f"{length:.2f}", *ENC, str(clip)], stdin=subprocess.PIPE)
+    n = int(length * FPS)
+    for i in range(n):
+        k = ease(i / max(1, n - 1))
+        x, y = round(span_x * k), round(span_y * 0.5)
+        im = big.crop((x, y, x + W, y + H))
+        cue = next((c[2] for c in cs if c[0] <= i / FPS < c[1]), None)
+        if cue:
+            cap, at = caption(cue)
+            im.paste(cap, at, cap)
+        enc_.stdin.write(im.tobytes())
+    enc_.stdin.close()
+    if enc_.wait() != 0:
+        raise SystemExit("the opening scene did not encode")
     return clip
 
 
-parts = [p for p in (card_clip("intro", 3.5), main, card_clip("outro", 5.0)) if p]
-streams = "".join(f"[{n}:v][{n}:a]" for n in range(len(parts)))
-subprocess.run(["ffmpeg", "-y", "-v", "error"] + [x for p in parts for x in ("-i", str(p))] + [
-    "-filter_complex", f"{streams}concat=n={len(parts)}:v=1:a=1[v][a]", "-map", "[v]", "-map", "[a]", *ENC,
-    "-movflags", "+faststart", str(d / "video.mp4")], check=True)
-# Chapters (each step's start, after the opening card), for the player and YouTube descriptions.
-intro = (durations.get("_intro", 0) + 1.4) if (d / "intro.png").exists() else 0
-intro = max(3.5, intro) if intro else 0
-(d / "chapters.json").write_text(json.dumps([{"id": s["id"], "start": round(intro + s["start"], 1)} for s in steps], indent=1))
-print("wrote", d / "video.mp4")
+def card_clip(name: str, minimum: float) -> Path | None:
+    """A still card with its spoken line, captioned, faded in and out (the music goes on later, over everything)."""
+    image, voice = d / f"{name}.png", d / "voice" / f"_{name}.wav"
+    if not image.exists():
+        return None
+    length = max(minimum, durations.get(f"_{name}", 0) + 1.6)
+    base = Image.open(image).convert("RGB").resize((W, H), Image.LANCZOS)
+    cs = spoken_cues(name, 0.4) if name == "outro" else []
+    clip = d / f"{name}.mp4"
+    audio = ["-i", str(voice)] if voice.exists() else ["-f", "lavfi", "-i", "anullsrc=r=48000:cl=mono"]
+    enc_ = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
+                             "-i", "-", *audio, "-filter_complex",
+                             f"[0:v]fade=in:st=0:d=0.5,fade=out:st={length - 0.5:.2f}:d=0.5[v];[1:a]adelay=400|400,apad,aresample=48000[a]",
+                             "-map", "[v]", "-map", "[a]", "-t", f"{length:.2f}", *ENC, str(clip)], stdin=subprocess.PIPE)
+    last, data = None, b""
+    for i in range(int(length * FPS)):
+        cue = next((c[2] for c in cs if c[0] <= i / FPS < c[1]), None)
+        if cue != last or not data:
+            im = base.copy()
+            if cue:
+                cap, at = caption(cue)
+                im.paste(cap, at, cap)
+            last, data = cue, im.tobytes()
+        enc_.stdin.write(data)
+    enc_.stdin.close()
+    if enc_.wait() != 0:
+        raise SystemExit(f"the {name} card did not encode")
+    return clip
+
+
+def seconds(path: Path) -> float:
+    return float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)],
+                                capture_output=True, text=True, check=True).stdout.strip())
+
+
+segments = [(k, p) for k, p in (("opening", opening_clip()), ("intro", card_clip("intro", 3.5)), ("main", main),
+                                ("outro", card_clip("outro", 5.0))) if p]
+spans, t0 = [], 0.0
+for kind, path in segments:
+    length = seconds(path)
+    spans.append((kind, t0, t0 + length))
+    t0 += length
+total = t0
+joined = d / "_joined.mp4"
+streams = "".join(f"[{n}:v][{n}:a]" for n in range(len(segments)))
+subprocess.run(["ffmpeg", "-y", "-v", "error"] + [x for _, p in segments for x in ("-i", str(p))] + [
+    "-filter_complex", f"{streams}concat=n={len(segments)}:v=1:a=1[v][a]", "-map", "[v]", "-map", "[a]", *ENC, str(joined)], check=True)
+if MUSIC:
+    # The music's level over time: each part's level, eased over 1.5 s into the next, and out over the last 2 s.
+    expr = f"{LEVEL[spans[0][0]]}"
+    for (kind, start, _end), (prev, *_rest) in zip(spans[1:], spans):
+        a, b = LEVEL[prev], LEVEL[kind]
+        expr = f"if(lt(t,{start - 0.75:.2f}),{expr},if(lt(t,{start + 0.75:.2f}),{a}+({b}-{a})*(t-{start - 0.75:.2f})/1.5,{b}))"
+    expr = f"({expr})*if(gt(t,{total - 2:.2f}),max(0,({total:.2f}-t)/2),1)"
+    # The track from its start under the opening (looped if the film is longer), and its own ending under the close.
+    end_len = (spans[-1][2] - spans[-1][1]) + 2.0 if spans[-1][0] == "outro" else 0
+    music_len = seconds(MUSIC)
+    if end_len and end_len < music_len:
+        head_len = total - end_len + 1.0
+        bed = (f"[1:a]atrim=0:{head_len:.2f},asetpts=PTS-STARTPTS[h];[2:a]asetpts=PTS-STARTPTS[e];"
+               f"[h][e]acrossfade=d=1.0:c1=tri:c2=tri,")
+        inputs_ = ["-stream_loop", "-1", "-i", str(MUSIC), "-sseof", f"-{end_len:.2f}", "-i", str(MUSIC)]
+    else:
+        bed, inputs_ = "[1:a]", ["-stream_loop", "-1", "-i", str(MUSIC)]
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(joined), *inputs_, "-filter_complex",
+                    f"{bed}aresample=48000,aformat=channel_layouts=mono,volume='{expr}':eval=frame,afade=t=in:st=0:d=0.3[m];"
+                    f"[0:a][m]amix=inputs=2:normalize=0:duration=first[a]",
+                    "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-ac", "1",
+                    "-t", f"{total:.2f}", "-movflags", "+faststart", str(d / "video.mp4")], check=True)
+else:
+    joined.rename(d / "video.mp4")
+joined.unlink(missing_ok=True)
+start_main = next(s for k, s, _ in spans if k == "main")
+titles = {s["id"]: s.get("title", "") for s in script.get("steps", [])}
+(d / "chapters.json").write_text(json.dumps([{"id": s["id"], "title": titles.get(s["id"], ""), "start": round(start_main + s["start"], 1)}
+                                             for s in steps], indent=1))
+print("wrote", d / "video.mp4", f"({total:.1f} s)")

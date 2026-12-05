@@ -59,6 +59,28 @@ const THEME = (process.env.THEME || JSON.parse(fs.readFileSync(process.env.SCRIP
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ready); else ready();
     new MutationObserver(ready).observe(document, { childList: true, subtree: true });
   });
+  // Sample data (sample_routes.js) for the Journal, the Trade log and the Social panel, with a "Sample data" tag in
+  // the corner whenever one of them is on screen, so nobody takes it for a real member's account.
+  if (script.sample) {
+    await require("./sample_routes.js")(ctx, process.env.SAMPLE || "out/sample.json");
+    await ctx.addInitScript(() => {
+      const tag = () => {
+        if (!document.body) return;
+        let t = document.getElementById("demo-sample");
+        if (!t) {
+          t = document.createElement("div"); t.id = "demo-sample"; t.textContent = "Sample data";
+          Object.assign(t.style, { position: "fixed", left: "16px", bottom: "16px", zIndex: 2147483640, pointerEvents: "none",
+            font: "600 12px/1 system-ui, sans-serif", letterSpacing: ".04em", textTransform: "uppercase", color: "#7a5a12",
+            background: "rgba(240,185,60,.22)", border: "1px solid rgba(240,185,60,.7)", borderRadius: "999px", padding: "6px 10px",
+            transition: "opacity .3s", opacity: "0" });
+          document.body.appendChild(t);
+        }
+        const on = /^#journal/.test(location.hash) || !!document.querySelector(".sidepanel.open [aria-selected='true']:not(.nav)");
+        t.style.opacity = on ? "1" : "0";
+      };
+      setInterval(tag, 250);
+    });
+  }
   const page = await ctx.newPage();
   page.on("pageerror", (e) => console.log(`page error: ${String(e).slice(0, 300)}`));
   const h = makeHelpers(page, SCALE);
@@ -98,6 +120,9 @@ const THEME = (process.env.THEME || JSON.parse(fs.readFileSync(process.env.SCRIP
     timeline.push({ id: step.id, start: t, say: step.say });
     const fn = actions[step.id];
     if (!fn) console.log(`step ${step.id}: no action (the screen stays as it is)`);
+    h.stepT = t;
+    // when each "|" part of the line starts, from the step's start (narrate.py leaves 0.35 s between parts)
+    h.parts = []; (durations[`${step.id}#parts`] || []).reduce((s, len) => { h.parts.push(s); return s + len + 0.35; }, 0);
     try { if (fn) await fn(h, durations[step.id]); } catch (e) { console.log(`step ${step.id}: ${String(e).split("\n")[0]}`); }
     const wanted = t + durations[step.id] + 0.8;
     if (h.now() < wanted) await page.waitForTimeout((wanted - h.now()) * 1000);

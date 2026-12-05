@@ -19,13 +19,13 @@ out = base / "voice"
 out.mkdir(parents=True, exist_ok=True)
 models = base / "voice_model"
 # The narrator: VOICE, else the script's own "voice", else its series' voice in video/training/series.json (6 Dec 2026:
-# Lily, Fable, Heart and Bella take a mini-series each), else Emma.
+# a voice per series is possible; Angus chose Emma for all of them), else Emma.
 _series = Path(__file__).resolve().parent / "training" / "series.json"
 _by_series = {s["name"]: s.get("voice") for s in json.loads(_series.read_text())["series"]} if _series.exists() else {}
 KOKORO_VOICE = os.environ.get("VOICE") or script.get("voice") or _by_series.get(script.get("series")) or "bf_emma"
 CLOSE_VOICE = "bf_emma"          # Emma always closes, as in the daily videos
 # The standard close (6 Dec 2026): no call to join the beta, so the videos outlast it.
-STANDARD_CLOSE = "That was {title}, brought to you by Market Navi. | You'll find every training video in Help, in the app."
+STANDARD_CLOSE = "That was {title}, brought to you by Market Navi. | Join us at Market Navi dot A-I. It's free to start."
 SAMPLES = {"af_heart": "US, female", "am_michael": "US, male", "bf_emma": "UK, female", "bm_george": "UK, male"}
 
 
@@ -95,10 +95,11 @@ for step in script["steps"]:
         durations[step["id"]] = wf.getnframes() / wf.getframerate()
 if script.get("close") == "standard":
     script["outro_say"] = STANDARD_CLOSE.format(title=script.get("spoken_title") or script["title"].replace("MarketNavi", "Market Navi"))
-for key in ("intro", "outro"):                 # spoken over the opening and closing cards
+for key in ("opening", "intro", "outro"):      # spoken over the opening scene and the title and closing cards
     if script.get(f"{key}_say"):
         path = out / f"_{key}.wav"
-        say(script[f"{key}_say"], path, CLOSE_VOICE if key == "outro" and script.get("close") == "standard" else None)
+        durations[f"_{key}#parts"] = say(script[f"{key}_say"], path, CLOSE_VOICE if key == "outro" and script.get("close") == "standard" else None)
+        durations[f"_{key}#text"] = script[f"{key}_say"]
         with wave.open(str(path)) as wf:
             durations[f"_{key}"] = wf.getnframes() / wf.getframerate()
 (base / "durations.json").write_text(json.dumps(durations, indent=1))

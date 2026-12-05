@@ -5,6 +5,13 @@ module.exports = function makeHelpers(page, scale) {
   const h = { page, zooms: [], t0: null };
   page.setDefaultTimeout(15000);
   h.wait = (ms) => page.waitForTimeout(ms);
+  // Wait for the k-th "|" part of the step's line to begin (so a movement lands on the words that name it).
+  h.part = async (k, lead = 0.2) => {
+    const at = (h.parts || [])[k];
+    if (at == null) return;
+    const left = h.stepT + at - lead - h.now();
+    if (left > 0) await page.waitForTimeout(left * 1000);
+  };
   h.loc = (sel) => (typeof sel === "string" ? page.locator(sel).first() : sel);
   h.now = () => (h.t0 == null ? 0 : (Date.now() - h.t0) / 1000);
   let at = { x: 640, y: 360 };

@@ -1,12 +1,40 @@
 {
- "_about": "The training videos (6 Dec 2026), recorded on the new app. Each mini-series has its own narrator; Emma closes every video. Order here is the order on the training page.",
+ "_about": "The training videos (6 Dec 2026), recorded on the new app. Emma narrates them all (Angus, 5 Dec 2026: one voice); the series file keeps a voice per series in case that changes. Order here is the order on the training page. Each series has one of four Pixabay tracks (video/music/README.md), loud over the opening and cards, right down under the tour.",
  "series": [
-  {"name": "Getting started", "voice": "bf_lily"},
-  {"name": "One asset", "voice": "bm_fable"},
-  {"name": "The markets", "voice": "af_heart"},
-  {"name": "Canvas", "voice": "af_bella"},
-  {"name": "Journal", "voice": "bf_lily"},
-  {"name": "Around the app", "voice": "bm_fable"},
-  {"name": "Worked examples", "voice": "af_heart"}
+  {
+   "name": "Getting started",
+   "voice": "bf_emma",
+   "music": "video/music/training_1.mp3"
+  },
+  {
+   "name": "One asset",
+   "voice": "bf_emma",
+   "music": "video/music/training_2.mp3"
+  },
+  {
+   "name": "The markets",
+   "voice": "bf_emma",
+   "music": "video/music/training_3.mp3"
+  },
+  {
+   "name": "Canvas",
+   "voice": "bf_emma",
+   "music": "video/music/training_4.mp3"
+  },
+  {
+   "name": "Journal",
+   "voice": "bf_emma",
+   "music": "video/music/training_1.mp3"
+  },
+  {
+   "name": "Around the app",
+   "voice": "bf_emma",
+   "music": "video/music/training_2.mp3"
+  },
+  {
+   "name": "Worked examples",
+   "voice": "bf_emma",
+   "music": "video/music/training_3.mp3"
+  }
  ]
 }

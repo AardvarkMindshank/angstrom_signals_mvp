@@ -1,7 +1,8 @@
 // What each training video does on the new app, step by step (6 Dec 2026). Each step runs while its line is spoken;
-// the recorder waits for the voice to finish before the next step. h is app_helpers.js. Steps only look and open
-// things: nothing in the demo account is saved or changed, and the Social panel is never opened (other members'
-// messages stay out of the films).
+// h.part(k) waits for the k-th "|" part of the line, so a movement lands on the words that name it. The recorder
+// waits for the voice to finish before the next step. h is app_helpers.js. Steps only look and open things: nothing
+// in the demo account is changed (a Navigator question is the one thing sent). Social and the Journal show sample
+// data (sample_routes.js), tagged "Sample data" on screen.
 
 // The once-a-day video pop-up, if it opens: closed before filming.
 async function closePopups(h) {
@@ -18,6 +19,9 @@ async function warm(h, keys) {
   }
 }
 
+const tab = (h, words) => h.page.locator("main nav.tabs a").filter({ hasText: words }).first();
+const panelBtn = (h, n) => h.page.locator("header .panelbtn").nth(n);
+
 module.exports = {
   "g1-welcome": {
     setup: async (h) => {
@@ -28,87 +32,152 @@ module.exports = {
       await closePopups(h);
       await h.page.evaluate(() => window.scrollTo(0, 0));
     },
-    hello: async (h) => {
-      await h.moveTo(640, 300, 900);
-      await h.wait(1500);
-      await h.glide("header .brand", 600);
-    },
     snapshot: async (h) => {
-      await h.glide('header .pages a[href="#snapshot"]', 500);
+      await h.glide('header .pages a[href="#snapshot"]', 300);
       await h.zoom([".snaptop > :first-child", ".snapcol"], 24, 1.6);
-      await h.wait(900);
-      await h.glide(".snaptop > :first-child", 900);
-      await h.glide(".snapcol", 600);
+      await h.part(1);
+      await h.glide(".snaptop > :first-child", 600);
+      await h.glide(".snapcol", 400);
     },
     tidescard: async (h) => {
       await h.unzoom();
       await h.spot(".tidecard");
       await h.glide(".tidecard .topen", 400);
-      await h.wait(1500);
+      await h.wait(1800);
       await h.unspot();
     },
     changed: async (h) => {
-      await h.scrollTo(".qsnap section.card", 1100);
-      await h.wait(1200);
-      const g = h.page.locator(".snapgrid").first();
-      if (await g.count()) { await h.scrollTo(".snapgrid", 1000); await h.glide(".snapgrid", 400); }
+      await h.scrollTo(".qsnap section.card", 1200);
+      await h.part(1);
+      if (await h.page.locator(".snapgrid").count()) { await h.scrollTo(".snapgrid", 1100); await h.glide(".snapgrid", 300); }
+    },
+    markets: async (h) => {
+      const f = h.page.locator(".qsnap h2").filter({ hasText: "Your funnels" }).first();
+      if (await f.count()) { await h.scrollTo(f, 1100); await h.glide(f, 300); }
+      await h.part(1);
+      if (await h.page.locator(".mkt").count()) { await h.scrollTo(".mkt", 1100); await h.glide(".mkt", 300); }
     },
     watchlists: async (h) => {
       await h.go("signals");
       const mine = h.page.locator("button").filter({ hasText: "My Watchlist" }).first();
       if (await mine.count() && (await mine.getAttribute("aria-pressed")) !== "true") await h.press(mine);
       await h.page.waitForSelector("table.sig", { timeout: 60000 }).catch(() => {});
-      await h.settle(800);
+      await h.settle(600);
       await h.scrollTo("table.sig", 900);
-      await h.glide("table.sig a.rcell", 500);
+      await h.glide("table.sig a.rcell", 300);
       await h.zoom("table.sig thead", 40, 1.6);
-      await h.wait(1800);
+      await h.part(1);
+      await h.wait(1200);
       await h.unzoom();
+      await h.part(2);
+      await h.glide("table.sig tbody tr:nth-child(3) a.rcell", 300);
     },
     asset: async (h) => {
-      const name = h.page.locator('table.sig a[href^="#asset/"]').first();
-      await h.press(name);
+      await h.press(h.page.locator('table.sig a[href^="#asset/"]').first());
       await h.page.waitForSelector("main nav.tabs", { timeout: 60000 }).catch(() => {});
-      await h.settle(1500);
-      await h.wait(1200);
-      const tabs = h.page.locator("main nav.tabs").first();
-      if (await tabs.count()) { await h.spot(tabs, 6); await h.glide(tabs, 1600); await h.unspot(); }
+      await h.settle(1200);
+      await h.moveTo(400, 240, 700);
+    },
+    assettabs: async (h) => {
+      await h.spot("main nav.tabs", 6);
+      await h.glide(tab(h, "Chart"), 200);
+      await h.unspot();
+      await h.scroll(380, 1200);                                   // the chart
+      await h.part(1);
+      await h.scroll(0, 600);
+      await h.press(tab(h, "Readings"));
+      await h.scroll(260, 1000);
+      await h.part(2);
+      await h.scroll(0, 500);
+      await h.press(tab(h, "News"));
+      await h.scroll(260, 1000);
+      await h.part(3);
+      await h.scroll(0, 500);
+      await h.press(tab(h, "Community"));
+      await h.scroll(240, 900);
     },
     tides: async (h) => {
       await h.go("tides");
-      await h.moveTo(700, 380, 900);
+      await h.moveTo(700, 360, 700);
+      await h.part(1);
+      const c = h.page.locator("main h2").filter({ hasText: "The currents" }).first();
+      if (await c.count()) { await h.scrollTo(c, 1400); await h.glide(c, 300); }
+      await h.part(2);
+      const s = h.page.locator("main h2").filter({ hasText: "Storm warnings" }).first();
+      if (await s.count()) { await h.scrollTo(s, 1400); await h.glide(s, 300); }
     },
     ripples: async (h) => {
       await h.go("ripples");
-      await h.moveTo(640, 420, 700);
+      await h.moveTo(560, 420, 900);
+      await h.moveTo(900, 470, 1200);
     },
     canvas: async (h) => {
       await h.go("canvas");
       const chips = h.page.locator("main .chips").first();
-      if (await chips.count()) { await h.spot(chips, 6); await h.glide(chips, 1800); await h.unspot(); }
+      if (await chips.count()) { await h.spot(chips, 6); await h.glide(chips, 300); }
+      await h.part(1);
+      await h.unspot();
+      await h.press(h.page.locator("main .chips button").filter({ hasText: "Radar Scan" }).first());
+      await h.part(2);
+      await h.press(h.page.locator("main .chips button").filter({ hasText: "Funnels" }).first());
+      await h.scroll(200, 900);
     },
     journal: async (h) => {
       await h.go("journal");
-      await h.wait(1200);
-      await h.moveTo(640, 360, 800);
+      await h.moveTo(640, 300, 700);
+      await h.part(1);
+      const m = h.page.locator("main h2").filter({ hasText: "Your month" }).first();
+      if (await m.count()) { await h.scrollTo(m, 1400); await h.glide(m, 300); }
+      await h.part(2);
+      const w = h.page.locator("main h2").filter({ hasText: "Mood and activity" }).first();
+      if (await w.count()) { await h.scrollTo(w, 1400); await h.glide(w, 300); }
+      const t = h.page.locator("main h2").filter({ hasText: "Your trades over time" }).first();
+      if (await t.count()) { await h.scrollTo(t, 1400); }
+    },
+    social: async (h) => {
+      await h.scroll(0, 600);
+      await h.go("snapshot");
+      await h.press(panelBtn(h, 0));
+      await h.page.waitForSelector(".sidepanel.open .comments", { timeout: 20000 }).catch(() => {});
+      await h.settle(500);
+      await h.glide(".sidepanel.open .comments li:nth-child(1)", 300);
+      await h.part(1);
+      await h.glide(".sidepanel.open .comments li:nth-child(3)", 300);
+    },
+    navigator: async (h) => {
+      await h.press(h.page.locator(".sidepanel.open [role=tab]").filter({ hasText: "AI Navigator" }).first());
+      await h.type(".sidepanel.open .navform textarea", "Is the Tide helping or hindering crypto right now?");
+      await h.page.locator(".sidepanel.open .navform textarea").press("Enter");
+    },
+    answer: async (h) => {
+      // let the answer stream in (up to half a minute), then scroll through it
+      await h.page.waitForFunction(() => {
+        const m = [...document.querySelectorAll(".sidepanel.open .navmsg.assistant")].pop();
+        return m && !m.classList.contains("m") && !document.querySelector(".sidepanel.open .navmsg.assistant.m");
+      }, null, { timeout: 30000 }).catch(() => {});
+      await h.page.evaluate(() => { const b = document.querySelector(".sidepanel.open .navbody"); if (b) b.scrollTo({ top: 0 }); });
+      await h.glide(".sidepanel.open .navmsg.assistant", 600);
+      for (let i = 0; i < 6; i++) {
+        await h.page.evaluate(() => { const b = document.querySelector(".sidepanel.open .navbody"); if (b) b.scrollBy({ top: 150, behavior: "smooth" }); });
+        await h.wait(900);
+      }
+      await h.press(panelBtn(h, 1), false);                      // close the panel
+      await h.wait(400);
     },
     search: async (h) => {
-      await h.go("snapshot");
       await h.spot("header .search", 4);
       await h.type("#mn-search", "XRP");
-      await h.wait(1200);
+      await h.wait(1000);
       await h.page.locator("#mn-search").fill("").catch(() => {});
       await h.page.keyboard.press("Escape").catch(() => {});
       await h.unspot();
       await h.page.waitForFunction(() => !document.querySelector(".search .sfield.on"), null, { timeout: 3000 }).catch(() => {});
-    },
-    right: async (h, said) => {
-      // One stop per pause in the line: Social, the Navigator, the bell, Help (pointed at, not opened).
-      const p = h.page;
-      const stops = [p.locator("header .panelbtn").nth(0), p.locator("header .panelbtn").nth(1), p.locator("header a.bell").first(), p.locator('header a[href="#help"]').first()];
-      const each = Math.max(1200, (said * 1000) / stops.length - 700);
+      await h.part(1);
       await h.zoom("header .right", 40, 1.8);
-      for (const s of stops) { await h.spot(s, 5); await h.glide(s, 0); await h.wait(each - 450); }
+      await h.spot("header a.bell", 5); await h.glide("header a.bell", 0);
+      await h.part(2);
+      await h.spot('header a[href="#help"]', 5); await h.glide('header a[href="#help"]', 0);
+      await h.wait(1500);
       await h.unspot();
       await h.unzoom();
     },
