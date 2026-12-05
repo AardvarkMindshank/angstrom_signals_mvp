@@ -2685,7 +2685,8 @@ html:not(.night) .rpscrollwrap { border-color: #d5dde8; background: rgba(20,40,8
 .afilt { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
 .afilt button { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 10px; border-radius: 10px;
   border: 1px solid var(--ang-border); background: transparent; color: var(--ang-text); cursor: pointer; }
-.afilt button:hover { background: var(--ang-field); }
+.afilt button:hover:not(:disabled) { background: var(--ang-field); }
+.afilt button:disabled { opacity: .4; cursor: default; }
 .afilt button.on { border-color: var(--ang-text); background: var(--ang-field); }
 .afilt button .n { font-size: 12px; color: var(--ang-muted); font-variant-numeric: tabular-nums; }
 .afilt button .ic[data-tone] { color: var(--tc); }

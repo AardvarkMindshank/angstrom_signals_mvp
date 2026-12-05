@@ -125,7 +125,8 @@ export default function Alerts() {
   const pickCat = (k) => { const v = cat === k ? "" : k; setCat(v); try { sessionStorage.setItem("mn_alert_cat", v); } catch (e) { /* private window */ } };
   const counts = {};
   list.forEach((n) => { const c = catOf(n.alert_type); if (c) counts[c] = (counts[c] || 0) + 1; });
-  const kinds = CATS.filter((c) => counts[c[0]]);
+  // every kind always shows, in the same place (a kind with no alerts now is greyed out), so the row never jumps
+  const kinds = CATS.filter((c) => c[0] !== "us" || counts.us);
   const inCat = (n) => !cat || !counts[cat] || catOf(n.alert_type) === cat;
   const shown = (hold ? list.filter((n) => !isAlert(n) || (hold === "clear" && !n.is_read)) : list).filter(inCat);
   const unread = list.filter((n) => isAlert(n) && !n.is_read).length;
@@ -142,12 +143,12 @@ export default function Alerts() {
         </div>
       </div>
       <p className="sub">{T("Alerts arrive here when a reading of a watchlist asset or a market's sentiment crosses a colour border you ticked, a Radar scan finds a match, a funnel has new Candidates, or a study you started finishes. Choose them in")} <a className="linkish" href="#settings/alerts"><Icon n="settings" size={15} /> {T("Settings")}</a>.</p>
-      {kinds.length > 1 && (
+      {rows !== null && (
         <div className="afilt" role="group" aria-label={T("Show")}>
           {kinds.map(([k, ic, label]) => (
-            <button key={k} type="button" className={cat === k ? "on" : ""} aria-pressed={cat === k}
+            <button key={k} type="button" className={cat === k ? "on" : ""} aria-pressed={cat === k} disabled={!counts[k] && cat !== k}
               title={T("{what} (tap to filter)", { what: label() })} aria-label={label()} onClick={() => pickCat(k)}>
-              <Icon n={ic} size={17} /><span className="n">{counts[k]}</span>
+              <Icon n={ic} size={17} /><span className="n">{counts[k] || 0}</span>
             </button>
           ))}
         </div>
