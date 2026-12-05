@@ -1,0 +1,87 @@
+1
+00:00:00,000 --> 00:00:04,673
+Market Navi reads current conditions for the crypto and equities you follow.
+
+2
+00:00:04,723 --> 00:00:09,567
+It describes the markets as they are now. It doesn't tell you what to buy or sell.
+
+3
+00:00:10,214 --> 00:00:12,775
+Snapshot is where the day starts.
+
+4
+00:00:12,825 --> 00:00:16,731
+The daily video, the Morning Outlook, and your own Passage Plan.
+
+5
+00:00:17,395 --> 00:00:23,156
+Beside them, the Tide: the big picture, and whether it's helping or hindering crypto and equities.
+
+6
+00:00:23,805 --> 00:00:27,177
+Scroll down for what changed since your last visit,
+
+7
+00:00:27,227 --> 00:00:30,450
+and how the news reads for each market today.
+
+8
+00:00:31,083 --> 00:00:35,586
+Watchlists shows your assets with three readings: Trend, Stretch and Flow.
+
+9
+00:00:35,636 --> 00:00:40,501
+Each runs from minus one hundred to plus one hundred, and zero is neutral.
+
+10
+00:00:41,667 --> 00:00:44,207
+Click a name to open its page.
+
+11
+00:00:44,257 --> 00:00:50,125
+Everything about that asset is here: the chart, its readings, the news, and what other members think.
+
+12
+00:00:50,721 --> 00:00:55,373
+Tides is the macro picture: where money is flowing, and the events ahead.
+
+13
+00:00:55,971 --> 00:01:00,644
+Ripples shows every news story as it lands, and which assets it touches.
+
+14
+00:01:03,477 --> 00:01:06,166
+Canvas is your research workspace.
+
+15
+00:01:06,216 --> 00:01:12,596
+Build signal groups and sets, scan the market with Radar, and set up funnels that narrow it to a short list.
+
+16
+00:01:13,193 --> 00:01:17,781
+The Journal holds your trading day: the daily log, your trades, and a review.
+
+17
+00:01:18,558 --> 00:01:21,653
+Search finds any asset, page or topic.
+
+18
+00:01:21,703 --> 00:01:24,179
+Press Control K from anywhere.
+
+19
+00:01:26,090 --> 00:01:29,206
+On the right: Social, to talk with other members,
+
+20
+00:01:29,256 --> 00:01:32,905
+the AI Navigator, to ask about anything you see,
+
+21
+00:01:32,955 --> 00:01:34,557
+your alerts,
+
+22
+00:01:34,607 --> 00:01:37,872
+and Help, with the guides and every one of these videos.
