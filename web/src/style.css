@@ -2660,3 +2660,13 @@ html:not(.night) .rpscrollwrap { border-color: #d5dde8; background: rgba(20,40,8
 .liqmap .line { fill: none; stroke-width: 2.5; } .liqmap .line.down { stroke: var(--bad); } .liqmap .line.up { stroke: var(--good); }
 .liqmap .now { stroke: var(--gold); stroke-width: 2; stroke-dasharray: 4 5; }
 .liqmap .nowlab { fill: var(--gold); font-size: 13px; font-weight: 600; }
+
+/* 📚 The order-book heatmap (pages/asset/OrderBookHeat.jsx), 5 Dec 2026 */
+.obbox { width: 100%; border-radius: 10px; overflow: hidden; }
+.obbox canvas { display: block; }
+.oblevels { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: end; background: var(--ang-raised);
+  border-radius: 12px; padding: 12px 16px; margin-top: 10px; }
+.oblevels > div { display: flex; flex-direction: column; gap: 2px; }
+.oblevels .c { align-items: center; text-align: center; } .oblevels .r { align-items: flex-end; text-align: right; }
+.oblevels b { font-size: 20px; }
+@media (max-width: 600px) { .oblevels { grid-template-columns: 1fr 1fr; } .oblevels .c { display: none; } }

@@ -4215,5 +4215,15 @@
   "shorts closed if it rises, added up: {v} by {p}": "가격 상승 시 청산되는 숏 누적: {p}까지 {v}",
   "Estimated from the last week of open interest on the main futures exchanges, split by the long/short ratio and a typical leverage mix, the way public liquidation maps are built: a rough guide, not part of any reading.": "주요 선물 거래소의 지난 1주 미결제약정을 롱/숏 비율과 일반적인 레버리지 구성으로 나눠 추정한 것으로, 공개 청산 맵을 만드는 방식과 같습니다. 대략적인 참고일 뿐 어떤 판독에도 포함되지 않습니다.",
   "Liquidation map": "청산 맵",
-  "Where leveraged positions would be forced to close, by price and by leverage. Bars below the price are longs (closed if it falls), above it are shorts (closed if it rises). The lines add them up away from the price: how much forced selling or buying a move in each direction would set off.": "레버리지 포지션이 강제 청산될 위치를 가격과 레버리지별로 보여 줍니다. 가격 아래 막대는 롱(하락 시 청산), 위는 숏(상승 시 청산)입니다. 선은 가격에서 멀어지며 누적한 값으로, 각 방향 움직임이 일으킬 강제 매도·매수 규모를 나타냅니다."
+  "Where leveraged positions would be forced to close, by price and by leverage. Bars below the price are longs (closed if it falls), above it are shorts (closed if it rises). The lines add them up away from the price: how much forced selling or buying a move in each direction would set off.": "레버리지 포지션이 강제 청산될 위치를 가격과 레버리지별로 보여 줍니다. 가격 아래 막대는 롱(하락 시 청산), 위는 숏(상승 시 청산)입니다. 선은 가격에서 멀어지며 누적한 값으로, 각 방향 움직임이 일으킬 강제 매도·매수 규모를 나타냅니다.",
+  "The order book is being recorded from now on; the heatmap fills in over the next hours.": "지금부터 호가창을 기록합니다. 히트맵은 앞으로 몇 시간에 걸쳐 채워집니다.",
+  "Waiting buy and sell orders by price over time, behind the 5-minute candles": "5분봉 뒤에 표시된 가격별 대기 매수·매도 주문의 시간 변화",
+  "Below · nearest buy wall": "아래 · 가장 가까운 매수 벽",
+  "No big buy wall within 3% below": "아래 3% 이내에 큰 매수 벽 없음",
+  "Above · nearest sell wall": "위 · 가장 가까운 매도 벽",
+  "No big sell wall within 3% above": "위 3% 이내에 큰 매도 벽 없음",
+  "Recorded for the last {n} hours so far; it fills in to a full day.": "지금까지 최근 {n}시간 기록됨. 하루치까지 채워집니다.",
+  "A wall is a price band with at least four times the money of the bands around it. Walls can be pulled at any moment: one that vanishes tells you as much as one that holds. Data: Binance futures order book, recorded by MarketNavi every minute.": "벽은 주변 가격대보다 4배 이상의 자금이 몰린 가격대입니다. 벽은 언제든 철회될 수 있으며, 사라진 벽도 버틴 벽만큼 많은 것을 알려 줍니다. 데이터: Binance 선물 호가창, MarketNavi가 매분 기록.",
+  "Order-book heatmap": "호가창 히트맵",
+  "The buy and sell orders waiting in Binance's futures order book at each price, over the last day. Brighter means more money waiting; a long streak means it sat there a long time. Price often stalls at a big wall.": "Binance 선물 호가창에서 지난 하루 동안 각 가격에 대기 중인 매수·매도 주문입니다. 밝을수록 대기 자금이 많고, 긴 줄은 오래 머물렀다는 뜻입니다. 가격은 큰 벽에서 자주 멈칫합니다."
 }

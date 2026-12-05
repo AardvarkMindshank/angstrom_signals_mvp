@@ -5,6 +5,7 @@ import { usd, compact, pct, tone, dayMonthYear, stamp, num } from "../../lib/for
 import { assetOptions, assetMaxPain, assetMaxPainStack } from "../../lib/service.js";
 import MaxPainStack from "./MaxPainStack.jsx";
 import LiqMap from "./LiqMap.jsx";
+import OrderBookHeat from "./OrderBookHeat.jsx";
 
 // Crypto: the futures market (funding, open interest, liquidations and where they cluster) and Max pain. Equities
 // ("Earnings & options"): the earnings dates, options positioning, Max pain and short interest.
@@ -92,6 +93,14 @@ function Futures({ row, symbol, price }) {
         </div>
         <p className="sub">{T("Updated {when}.", { when: stamp(row.liq_updated_at) })}{symbol && <> · <a className="linkish" href={`https://www.coinglass.com/pro/futures/LiquidationHeatMap?coin=${encodeURIComponent(symbol)}`} target="_blank" rel="noopener noreferrer" title={T("CoinGlass's own liquidation heatmap for this coin, in a new tab.")}>{T("CoinGlass liquidation heatmap")} ↗</a></>}</p>
       </section>
+      )}
+
+      {(row.asset_key === "Crypto|bitcoin" || row.asset_key === "Crypto|ethereum") && (
+        <section className="card">
+          <h2>{T("Order-book heatmap")}</h2>
+          <p className="sub">{T("The buy and sell orders waiting in Binance's futures order book at each price, over the last day. Brighter means more money waiting; a long streak means it sat there a long time. Price often stalls at a big wall.")}</p>
+          <OrderBookHeat assetKey={row.asset_key} />
+        </section>
       )}
 
       <MaxPain assetKey={row.asset_key} crypto price={price} />

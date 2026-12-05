@@ -4215,5 +4215,15 @@
   "shorts closed if it rises, added up: {v} by {p}": "Short ที่ถูกปิดหากราคาขึ้น รวมสะสม: {v} ถึง {p}",
   "Estimated from the last week of open interest on the main futures exchanges, split by the long/short ratio and a typical leverage mix, the way public liquidation maps are built: a rough guide, not part of any reading.": "ประมาณจากสัญญาคงค้างในสัปดาห์ที่ผ่านมาของกระดานฟิวเจอร์สหลัก แบ่งตามอัตราส่วน Long/Short และสัดส่วนเลเวอเรจทั่วไป แบบเดียวกับแผนที่การล้างพอร์ตสาธารณะ เป็นเพียงแนวทางคร่าว ๆ ไม่ได้เป็นส่วนหนึ่งของค่าการอ่านใด ๆ",
   "Liquidation map": "แผนที่การล้างพอร์ต",
-  "Where leveraged positions would be forced to close, by price and by leverage. Bars below the price are longs (closed if it falls), above it are shorts (closed if it rises). The lines add them up away from the price: how much forced selling or buying a move in each direction would set off.": "จุดที่สถานะที่ใช้เลเวอเรจจะถูกบังคับปิด ตามราคาและเลเวอเรจ แท่งที่ต่ำกว่าราคาคือ Long (ถูกปิดเมื่อราคาลง) ที่สูงกว่าคือ Short (ถูกปิดเมื่อราคาขึ้น) เส้นรวมสะสมจากราคาออกไป แสดงว่าการเคลื่อนไหวในแต่ละทิศจะก่อให้เกิดการขายหรือซื้อแบบบังคับมากเพียงใด"
+  "Where leveraged positions would be forced to close, by price and by leverage. Bars below the price are longs (closed if it falls), above it are shorts (closed if it rises). The lines add them up away from the price: how much forced selling or buying a move in each direction would set off.": "จุดที่สถานะที่ใช้เลเวอเรจจะถูกบังคับปิด ตามราคาและเลเวอเรจ แท่งที่ต่ำกว่าราคาคือ Long (ถูกปิดเมื่อราคาลง) ที่สูงกว่าคือ Short (ถูกปิดเมื่อราคาขึ้น) เส้นรวมสะสมจากราคาออกไป แสดงว่าการเคลื่อนไหวในแต่ละทิศจะก่อให้เกิดการขายหรือซื้อแบบบังคับมากเพียงใด",
+  "The order book is being recorded from now on; the heatmap fills in over the next hours.": "เริ่มบันทึกสมุดคำสั่งตั้งแต่ตอนนี้ ฮีตแมปจะค่อย ๆ เติมเต็มในอีกไม่กี่ชั่วโมง",
+  "Waiting buy and sell orders by price over time, behind the 5-minute candles": "คำสั่งซื้อและขายที่รออยู่ตามราคาในช่วงเวลา หลังแท่งเทียน 5 นาที",
+  "Below · nearest buy wall": "ด้านล่าง · กำแพงซื้อที่ใกล้ที่สุด",
+  "No big buy wall within 3% below": "ไม่มีกำแพงซื้อขนาดใหญ่ภายใน 3% ด้านล่าง",
+  "Above · nearest sell wall": "ด้านบน · กำแพงขายที่ใกล้ที่สุด",
+  "No big sell wall within 3% above": "ไม่มีกำแพงขายขนาดใหญ่ภายใน 3% ด้านบน",
+  "Recorded for the last {n} hours so far; it fills in to a full day.": "บันทึกแล้วในช่วง {n} ชั่วโมงล่าสุด จะเติมจนครบหนึ่งวัน",
+  "A wall is a price band with at least four times the money of the bands around it. Walls can be pulled at any moment: one that vanishes tells you as much as one that holds. Data: Binance futures order book, recorded by MarketNavi every minute.": "กำแพงคือช่วงราคาที่มีเงินอย่างน้อยสี่เท่าของช่วงราคาโดยรอบ กำแพงอาจถูกถอนได้ทุกเมื่อ กำแพงที่หายไปบอกอะไรได้มากพอ ๆ กับกำแพงที่ยังอยู่ ข้อมูล: สมุดคำสั่งฟิวเจอร์สของ Binance บันทึกโดย MarketNavi ทุกนาที",
+  "Order-book heatmap": "ฮีตแมปสมุดคำสั่ง",
+  "The buy and sell orders waiting in Binance's futures order book at each price, over the last day. Brighter means more money waiting; a long streak means it sat there a long time. Price often stalls at a big wall.": "คำสั่งซื้อและขายที่รออยู่ในสมุดคำสั่งฟิวเจอร์สของ Binance ในแต่ละราคา ตลอดวันที่ผ่านมา ยิ่งสว่างยิ่งมีเงินรออยู่มาก แถบยาวหมายถึงอยู่ตรงนั้นนาน ราคามักชะงักที่กำแพงใหญ่"
 }

@@ -81,6 +81,7 @@ export async function askStream(question, history, language, onScreen, onEvent) 
 }
 export const assetMatrix = (key) => call(`/asset/matrix?key=${encodeURIComponent(key)}`, { timeout: 90000 });
 export const readingsPast = (key) => call(`/asset/readings_past?key=${encodeURIComponent(key)}`, { timeout: 90000 });
+export const assetOrderBook = (key) => call(`/asset/orderbook?key=${encodeURIComponent(key)}`, { timeout: 30000 });
 export const assetMaxPainStack = (key, price) => call(`/asset/maxpain_stack?key=${encodeURIComponent(key)}&price=${encodeURIComponent(price || 0)}`, { timeout: 90000 });
 export const assetMaxPain = (key, expiry, price) => call(`/asset/maxpain?key=${encodeURIComponent(key)}&expiry=${encodeURIComponent(expiry || "")}&price=${encodeURIComponent(price || 0)}`, { timeout: 60000 });
 export const assetOptions = (key, price) => call(`/asset/options?key=${encodeURIComponent(key)}&price=${encodeURIComponent(price)}`, { timeout: 60000 });

@@ -4215,5 +4215,15 @@
   "shorts closed if it rises, added up: {v} by {p}": "価格上昇で清算されるショートの累計: {p} までに {v}",
   "Estimated from the last week of open interest on the main futures exchanges, split by the long/short ratio and a typical leverage mix, the way public liquidation maps are built: a rough guide, not part of any reading.": "主要な先物取引所の過去1週間の建玉から、ロング/ショート比率と一般的なレバレッジ構成で配分して推定したもので、公開されている清算マップと同じ作り方です。おおよその目安で、どの評価にも含まれません。",
   "Liquidation map": "清算マップ",
-  "Where leveraged positions would be forced to close, by price and by leverage. Bars below the price are longs (closed if it falls), above it are shorts (closed if it rises). The lines add them up away from the price: how much forced selling or buying a move in each direction would set off.": "レバレッジをかけたポジションが強制決済される価格を、価格とレバレッジ別に示します。価格より下の棒はロング（下落で決済）、上はショート（上昇で決済）。線は価格から離れる方向に累計したもので、各方向への動きがどれだけの強制売買を引き起こすかを表します。"
+  "Where leveraged positions would be forced to close, by price and by leverage. Bars below the price are longs (closed if it falls), above it are shorts (closed if it rises). The lines add them up away from the price: how much forced selling or buying a move in each direction would set off.": "レバレッジをかけたポジションが強制決済される価格を、価格とレバレッジ別に示します。価格より下の棒はロング（下落で決済）、上はショート（上昇で決済）。線は価格から離れる方向に累計したもので、各方向への動きがどれだけの強制売買を引き起こすかを表します。",
+  "The order book is being recorded from now on; the heatmap fills in over the next hours.": "板情報の記録をこれから開始します。ヒートマップは今後数時間で埋まっていきます。",
+  "Waiting buy and sell orders by price over time, behind the 5-minute candles": "価格別の待機中の買い・売り注文の推移（5分足の背後）",
+  "Below · nearest buy wall": "下 · 最も近い買いの壁",
+  "No big buy wall within 3% below": "下3%以内に大きな買いの壁はありません",
+  "Above · nearest sell wall": "上 · 最も近い売りの壁",
+  "No big sell wall within 3% above": "上3%以内に大きな売りの壁はありません",
+  "Recorded for the last {n} hours so far; it fills in to a full day.": "これまでに直近 {n} 時間分を記録。丸1日分まで埋まっていきます。",
+  "A wall is a price band with at least four times the money of the bands around it. Walls can be pulled at any moment: one that vanishes tells you as much as one that holds. Data: Binance futures order book, recorded by MarketNavi every minute.": "壁とは、周囲の価格帯の4倍以上の資金がある価格帯です。壁はいつでも取り消されることがあり、消えた壁も持ちこたえた壁と同じくらい多くを語ります。データ: Binance 先物の板情報（MarketNavi が毎分記録）。",
+  "Order-book heatmap": "板情報ヒートマップ",
+  "The buy and sell orders waiting in Binance's futures order book at each price, over the last day. Brighter means more money waiting; a long streak means it sat there a long time. Price often stalls at a big wall.": "Binance 先物の板で各価格に待機している買い・売り注文の過去1日分。明るいほど待機資金が多く、長い筋はそこに長くあったことを示します。価格は大きな壁で止まりやすい傾向があります。"
 }

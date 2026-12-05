@@ -142,6 +142,11 @@ def _warm_up():
                 print(f"warm-up: {name} failed ({type(exc).__name__})", flush=True)
         print(f"warm-up: modules loaded in {time.time() - started:.1f}s", flush=True)
     threading.Thread(target=warm, daemon=True).start()
+    try:                                   # 📚 the order-book heatmap's recorder (Bitcoin and Ethereum)
+        from service import orderbook
+        orderbook.start()
+    except Exception as exc:
+        print(f"orderbook recorder not started ({type(exc).__name__})", flush=True)
 
 
 @app.get("/health")
@@ -280,6 +285,32 @@ def asset_options(key: str = Query(...), price: float = Query(..., gt=0), who: M
             out["error"] = "Not enough options data to show positioning yet."
     print(f"options: {len(rows)} lines, {len(expiries)} expiries", flush=True)
     return _options_cache.put(aid.upper(), out) if out["summary"] else out
+
+
+_kline_cache = Cache(60, 20)
+
+
+@app.get("/asset/orderbook")
+def asset_orderbook(key: str = Query(...), who: Member = Depends(member)):
+    """📚 The order-book heatmap for Bitcoin or Ethereum (service/orderbook.py): the recorded order book over the
+    last 24 hours and the 5-minute candles from Binance futures for the same span."""
+    import requests
+    from service import orderbook
+
+    out = orderbook.heat(key)
+    if not out.get("available"):
+        return out
+    sym = out["symbol"]
+    candles = _kline_cache.get(sym)
+    if candles is None:
+        try:
+            r = requests.get(f"https://fapi.binance.com/fapi/v1/klines?symbol={sym}&interval=5m&limit=288", timeout=15)
+            candles = [[int(k[0]) // 1000, float(k[1]), float(k[2]), float(k[3]), float(k[4])] for k in r.json()]
+            _kline_cache.put(sym, candles)
+        except Exception:
+            candles = []
+    out["candles"] = candles
+    return out
 
 
 _stack_cache = Cache(900, 200)
