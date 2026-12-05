@@ -1,0 +1,102 @@
+{
+ "snapshot#parts": [
+  2.026666666666667,
+  4.608
+ ],
+ "snapshot": 6.984666666666667,
+ "tidescard#parts": [
+  5.226666666666667
+ ],
+ "tidescard": 5.226666666666667,
+ "changed#parts": [
+  2.517333333333333,
+  4.949333333333334
+ ],
+ "changed": 7.816666666666666,
+ "markets#parts": [
+  2.1973333333333334,
+  1.8346666666666667
+ ],
+ "markets": 4.382,
+ "watchlists#parts": [
+  3.925333333333333,
+  4.330666666666667,
+  4.16
+ ],
+ "watchlists": 13.116,
+ "asset#parts": [
+  4.245333333333333
+ ],
+ "asset": 4.245333333333333,
+ "assettabs#parts": [
+  1.024,
+  1.8346666666666667,
+  1.6426666666666667,
+  1.6426666666666667
+ ],
+ "assettabs": 7.194,
+ "tides#parts": [
+  1.856,
+  3.072,
+  2.0906666666666665
+ ],
+ "tides": 7.718666666666667,
+ "ripples#parts": [
+  4.117333333333334,
+  2.496,
+  3.008,
+  2.24
+ ],
+ "ripples": 12.911333333333333,
+ "canvas#parts": [
+  2.112,
+  3.264,
+  3.4133333333333336
+ ],
+ "canvas": 9.489333333333333,
+ "journal#parts": [
+  1.9413333333333334,
+  3.072,
+  3.541333333333333
+ ],
+ "journal": 9.254666666666667,
+ "social#parts": [
+  1.856,
+  3.1573333333333333
+ ],
+ "social": 5.363333333333333,
+ "navigator#parts": [
+  3.456
+ ],
+ "navigator": 3.456,
+ "answer#parts": [
+  4.288,
+  4.266666666666667
+ ],
+ "answer": 8.904666666666667,
+ "search#parts": [
+  4.288,
+  1.6,
+  2.7093333333333334
+ ],
+ "search": 9.297333333333333,
+ "_opening#parts": [
+  1.6213333333333333,
+  6.1866666666666665,
+  6.8693333333333335,
+  1.3653333333333333
+ ],
+ "_opening#text": "Markets never sit still. | Prices swing on the news, money flows between crypto, equities and gold, and the mood can turn in an instant. | Market Navi reads current conditions for the assets you follow, explains them in plain words, and alerts you when they change. | Now for a quick tour.",
+ "_opening": 17.092666666666666,
+ "_intro#parts": [
+  5.653333333333333
+ ],
+ "_intro#text": "Welcome aboard Market Navi: your AI-powered market navigator, with the community alongside.",
+ "_intro": 5.653333333333333,
+ "_outro#parts": [
+  2.7946666666666666,
+  3.1573333333333333
+ ],
+ "_outro#text": "That was the quick tour, brought to you by Market Navi. | Join us at Market Navi dot A-I. It's free to start.",
+ "_outro": 6.302
+}
