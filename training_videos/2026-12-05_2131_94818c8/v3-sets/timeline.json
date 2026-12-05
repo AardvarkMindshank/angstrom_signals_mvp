@@ -1,0 +1,40 @@
+{
+ "steps": [
+  {
+   "id": "what",
+   "start": 0,
+   "say": "A Signal Set asks one question about an asset, | such as: is this a pullback in an uptrend? | It answers Yes, No or Unknown, with the reason."
+  },
+  {
+   "id": "library",
+   "start": 9.454,
+   "say": "Market Navi provides Sets for common setups: | trend, pullbacks and rallies, breakouts, squeezes, ranges and Sonar. | Pick one to see how it's built."
+  },
+  {
+   "id": "parts",
+   "start": 19.287,
+   "say": "A Set holds Groups and signals, each with the answer it needs. | For example: the Trend Group is Bullish, and RSI has dipped."
+  },
+  {
+   "id": "decision",
+   "start": 27.563,
+   "say": "The decision says when the Set says Yes. | Lines that must all hold, boxes where any one will do, | and even sequences: first this, then that, within a few candles."
+  },
+  {
+   "id": "returns",
+   "start": 38.113,
+   "say": "And what it returns, for every asset it's asked about."
+  },
+  {
+   "id": "recap",
+   "start": 41.848,
+   "say": "One clear question, built from pieces you can see, | ready to scan the market with."
+  }
+ ],
+ "zooms": [],
+ "end": 48.788,
+ "size": [
+  1920,
+  1080
+ ]
+}

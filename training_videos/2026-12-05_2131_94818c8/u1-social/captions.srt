@@ -1,0 +1,47 @@
+1
+00:00:00,000 --> 00:00:03,244
+Social opens from the top bar, beside any page.
+
+2
+00:00:03,294 --> 00:00:05,706
+Pin it, and the page makes room for it.
+
+3
+00:00:06,342 --> 00:00:09,074
+Comments are members' short notes on the readings,
+
+4
+00:00:09,124 --> 00:00:11,707
+for the assets you follow, or for everything.
+
+5
+00:00:11,757 --> 00:00:15,769
+Each one says which reading it was about, and what price has done since.
+
+6
+00:00:16,394 --> 00:00:18,721
+Give a comment a thumbs up or down.
+
+7
+00:00:18,771 --> 00:00:23,060
+Members who post good calls build a reputation, shown beside their name.
+
+8
+00:00:23,682 --> 00:00:26,115
+And Chat is the live conversation,
+
+9
+00:00:26,165 --> 00:00:30,924
+with communities you can join or start, around a market or a style of trading.
+
+10
+00:00:31,536 --> 00:00:34,695
+Comments on every reading, a chat that's always on,
+
+11
+00:00:34,745 --> 00:00:37,434
+and a community alongside you while you work.
+
+12
+00:00:37,484 --> 00:00:40,643
+Tell us what would make it better: we're building it with you.

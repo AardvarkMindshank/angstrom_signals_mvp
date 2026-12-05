@@ -1,0 +1,35 @@
+{
+ "steps": [
+  {
+   "id": "what",
+   "start": 0,
+   "say": "Radar Scan asks a Set of every asset on your watchlist. | Now, at a past moment, or on a schedule, with alerts."
+  },
+  {
+   "id": "sets",
+   "start": 7.382,
+   "say": "Your Sets, and the ones Market Navi provides, are on the left. | Look inside any of them, | then drag it onto the scans, or tap the plus."
+  },
+  {
+   "id": "scans",
+   "start": 16.271,
+   "say": "Each scan shows which assets said Yes, and why. | Give it a schedule, and it runs by itself, | alerting you when an answer turns Yes."
+  },
+  {
+   "id": "builtin",
+   "start": 24.984,
+   "say": "A handful of scans come built in, for the readings' colour changes. | Turn them on or off as you like."
+  },
+  {
+   "id": "recap",
+   "start": 31.831,
+   "say": "Your question, asked of every asset you follow, | as often as you like."
+  }
+ ],
+ "zooms": [],
+ "end": 38.232,
+ "size": [
+  1920,
+  1080
+ ]
+}

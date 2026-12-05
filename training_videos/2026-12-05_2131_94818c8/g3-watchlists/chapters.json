@@ -1,0 +1,42 @@
+[
+ {
+  "id": "page",
+  "title": "Your watchlist",
+  "start": 4.3
+ },
+ {
+  "id": "readings",
+  "title": "Trend, Stretch and Flow",
+  "start": 10.7
+ },
+ {
+  "id": "scale",
+  "title": "One scale",
+  "start": 26.2
+ },
+ {
+  "id": "hover",
+  "title": "Hover and click",
+  "start": 39.2
+ },
+ {
+  "id": "sort",
+  "title": "Sort and filter",
+  "start": 48.7
+ },
+ {
+  "id": "sets",
+  "title": "Your Sets as columns",
+  "start": 63.9
+ },
+ {
+  "id": "markets",
+  "title": "Crypto and equities",
+  "start": 75.1
+ },
+ {
+  "id": "recap",
+  "title": "In short",
+  "start": 85.2
+ }
+]

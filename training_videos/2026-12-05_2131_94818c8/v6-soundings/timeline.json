@@ -1,0 +1,35 @@
+{
+ "steps": [
+  {
+   "id": "what",
+   "start": 0,
+   "say": "Soundings works backwards. | It starts from past rises and falls, and looks at what came before them."
+  },
+  {
+   "id": "how",
+   "start": 6.85,
+   "say": "The readings at the close before each move are compared with the same coin's usual chance of a move that year. | Anything found must also hold on later years the search never saw."
+  },
+  {
+   "id": "chart",
+   "start": 17.612,
+   "say": "Pick a coin, and the chart shows the price, with each signal's firings underneath, | so you can see what tended to come first."
+  },
+  {
+   "id": "results",
+   "start": 26.81,
+   "say": "Before rises and Before falls list what stood out, and how often it held."
+  },
+  {
+   "id": "recap",
+   "start": 31.82,
+   "say": "What came before past moves, tested honestly. | It describes the past. It's not a forecast."
+  }
+ ],
+ "zooms": [],
+ "end": 39.47,
+ "size": [
+  1920,
+  1080
+ ]
+}

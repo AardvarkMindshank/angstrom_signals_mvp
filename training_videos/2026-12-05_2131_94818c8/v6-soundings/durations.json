@@ -1,0 +1,37 @@
+{
+ "what#parts": [
+  1.7066666666666668,
+  3.904
+ ],
+ "what": 5.960666666666667,
+ "how#parts": [
+  5.589333333333333,
+  3.925333333333333
+ ],
+ "how": 9.864666666666666,
+ "chart#parts": [
+  4.288,
+  2.2613333333333334
+ ],
+ "chart": 6.899333333333334,
+ "results#parts": [
+  4.117333333333334
+ ],
+ "results": 4.117333333333334,
+ "recap#parts": [
+  2.6026666666666665,
+  2.6026666666666665
+ ],
+ "recap": 5.5553333333333335,
+ "_intro#parts": [
+  0.96
+ ],
+ "_intro#text": "Soundings.",
+ "_intro": 0.96,
+ "_outro#parts": [
+  2.624,
+  3.1573333333333333
+ ],
+ "_outro#text": "That was Soundings, brought to you by Market Navi. | Join us at Market Navi dot A-I. It's free to start.",
+ "_outro": 6.131333333333333
+}

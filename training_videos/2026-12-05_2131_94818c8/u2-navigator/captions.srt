@@ -1,0 +1,47 @@
+1
+00:00:00,000 --> 00:00:03,393
+The stars in the top bar open the AI Navigator.
+
+2
+00:00:03,443 --> 00:00:06,730
+Ask it about the app, a reading, an asset, or an idea.
+
+3
+00:00:07,336 --> 00:00:08,895
+Here's a question:
+
+4
+00:00:08,945 --> 00:00:10,951
+why is the Tide going out?
+
+5
+00:00:12,741 --> 00:00:15,366
+It answers from the app's own readings first,
+
+6
+00:00:15,416 --> 00:00:18,063
+and says which reading each point rests on,
+
+7
+00:00:18,113 --> 00:00:20,184
+so you can check it for yourself.
+
+8
+00:00:30,714 --> 00:00:34,065
+Open it from any page, and it knows what you're looking at.
+
+9
+00:00:34,115 --> 00:00:36,975
+And from search, ask it about anything you type.
+
+10
+00:00:42,141 --> 00:00:45,065
+An assistant that knows the whole app and your readings,
+
+11
+00:00:45,115 --> 00:00:46,844
+and shows its working.
+
+12
+00:00:46,894 --> 00:00:50,181
+We improve it every week: tell us where it falls short.

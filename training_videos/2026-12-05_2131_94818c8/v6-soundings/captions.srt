@@ -1,0 +1,35 @@
+1
+00:00:00,000 --> 00:00:02,007
+Soundings works backwards.
+
+2
+00:00:02,057 --> 00:00:06,261
+It starts from past rises and falls, and looks at what came before them.
+
+3
+00:00:06,850 --> 00:00:12,739
+The readings at the close before each move are compared with the same coin's usual chance of a move that year.
+
+4
+00:00:12,789 --> 00:00:17,015
+Anything found must also hold on later years the search never saw.
+
+5
+00:00:17,612 --> 00:00:22,200
+Pick a coin, and the chart shows the price, with each signal's firings underneath,
+
+6
+00:00:22,250 --> 00:00:24,811
+so you can see what tended to come first.
+
+7
+00:00:26,810 --> 00:00:31,227
+Before rises and Before falls list what stood out, and how often it held.
+
+8
+00:00:31,820 --> 00:00:34,723
+What came before past moves, tested honestly.
+
+9
+00:00:34,773 --> 00:00:37,675
+It describes the past. It's not a forecast.
