@@ -15,7 +15,7 @@
   {
    "id": "topic",
    "title": "Search a topic",
-   "say": "It works for topics too, such as ETFs. | Press Enter, and it gathers the headlines that mention it, | and your own Logbook entries too."
+   "say": "It works for topics too, such as ETFs. | Pick News, and it gathers the headlines that mention it, | and your own Logbook entries too."
   },
   {
    "id": "bell",

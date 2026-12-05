@@ -25,7 +25,7 @@ async function warm(h, keys) {
 async function bigStory(h) {
   return h.page.evaluate(() => {
     const vis = [...document.querySelectorAll("main .rpnode")].map((n) => [n, n.getBoundingClientRect()])
-      .filter(([, r]) => r.width >= 14 && r.left > innerWidth * 0.38 && r.right < innerWidth * 0.82 && r.top > 140 && r.bottom < innerHeight - 140);
+      .filter(([, r]) => r.width >= 10 && r.left > innerWidth * 0.17 && r.right < innerWidth * 0.9 && r.top > 110 && r.bottom < innerHeight - 160);
     const outlets = (n) => +((n.getAttribute("aria-label") || "").match(/(\d+) outlets/) || [0, 1])[1];
     vis.sort((a, b) => outlets(b[0]) - outlets(a[0]) || b[1].width - a[1].width);
     document.querySelectorAll("[data-demo-big]").forEach((n) => n.removeAttribute("data-demo-big"));
@@ -230,7 +230,7 @@ module.exports = {
       // picking it sends out the ripple, the outlets' icons fan out around it and lines run to its assets
       const big = await h.page.evaluate(() => {
         const vis = [...document.querySelectorAll("main .rpnode")].map((n) => [n, n.getBoundingClientRect()])
-          .filter(([, r]) => r.width >= 14 && r.left > innerWidth * 0.38 && r.right < innerWidth * 0.82 && r.top > 140 && r.bottom < innerHeight - 140);
+          .filter(([, r]) => r.width >= 10 && r.left > innerWidth * 0.17 && r.right < innerWidth * 0.9 && r.top > 110 && r.bottom < innerHeight - 160);
         const outlets = (n) => +((n.getAttribute("aria-label") || "").match(/(\d+) outlets/) || [0, 1])[1];
         vis.sort((a, b) => outlets(b[0]) - outlets(a[0]) || b[1].width - a[1].width);
         if (!vis.length) return false;
@@ -504,7 +504,13 @@ module.exports = {
       await h.unspot();
       await h.scroll(0, 1400);
       const cols = h.page.locator("main button").filter({ hasText: "Columns" }).first();
-      if (await cols.count()) { await h.press(cols, false); await h.wait(2400); await h.page.keyboard.press("Escape").catch(() => {}); await h.press(cols, false).catch(() => {}); }
+      if (await cols.count()) {
+        await h.press(cols, false);
+        await h.wait(2600);
+        const cancel = h.page.locator("[role=dialog] button, .modal button, dialog button").filter({ hasText: /^Cancel$/ }).first();
+        if (await cancel.count()) await h.press(cancel, false); else await h.page.keyboard.press("Escape").catch(() => {});
+        await h.wait(500);
+      }
     },
     markets: async (h) => {
       const eq = h.page.locator("main button").filter({ hasText: /^Equities$/ }).first();
@@ -550,7 +556,8 @@ module.exports = {
       await h.type("#mn-search", "ETF");
       await h.wait(1200);
       await h.part(1);
-      await h.page.locator("#mn-search").press("Enter");
+      const news = h.page.locator("header .search a.srow").filter({ hasText: "News and your Logbook" }).first();
+      if (await news.count()) await h.press(news); else await h.page.evaluate(() => { location.hash = "#search/ETF"; });
       await h.settle(1500);
       await h.page.locator("#mn-search").fill("").catch(() => {});
       await h.moveTo(500, 300, 700);
@@ -616,8 +623,8 @@ module.exports = {
       await h.moveTo(640, 200, 800);
       await poolInView(h, 1800);
       await h.part(1);
-      await h.moveTo(320, 360, 1400);
-      await h.moveTo(1020, 360, 2200);
+      await h.moveTo(320, 360, 900);
+      await h.moveTo(1020, 360, 1200);
       await h.part(2);
       const lbl = h.page.locator("main .rpraillbl");
       for (let i = 0; i < Math.min(3, await lbl.count()); i++) await h.glide(lbl.nth(i), 700);
