@@ -1,0 +1,37 @@
+[
+ {
+  "id": "days",
+  "title": "Day by day",
+  "start": 3.8
+ },
+ {
+  "id": "week",
+  "title": "This week",
+  "start": 9.2
+ },
+ {
+  "id": "checkin",
+  "title": "Check in",
+  "start": 15.2
+ },
+ {
+  "id": "course",
+  "title": "Chart today's course",
+  "start": 29.8
+ },
+ {
+  "id": "positions",
+  "title": "Positions and watchlist",
+  "start": 40.7
+ },
+ {
+  "id": "after",
+  "title": "At the end of the day",
+  "start": 48.5
+ },
+ {
+  "id": "recap",
+  "title": "In short",
+  "start": 54.4
+ }
+]

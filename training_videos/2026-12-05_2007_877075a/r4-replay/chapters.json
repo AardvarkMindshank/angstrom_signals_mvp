@@ -1,0 +1,32 @@
+[
+ {
+  "id": "live",
+  "title": "Live",
+  "start": 3.9
+ },
+ {
+  "id": "replay",
+  "title": "Replay",
+  "start": 17.7
+ },
+ {
+  "id": "controls",
+  "title": "Day and speed",
+  "start": 30.0
+ },
+ {
+  "id": "back",
+  "title": "Back to live",
+  "start": 67.2
+ },
+ {
+  "id": "popout",
+  "title": "Another screen",
+  "start": 76.0
+ },
+ {
+  "id": "recap",
+  "title": "In short",
+  "start": 84.6
+ }
+]

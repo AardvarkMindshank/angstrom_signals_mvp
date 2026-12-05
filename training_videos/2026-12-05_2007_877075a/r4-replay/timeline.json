@@ -1,0 +1,40 @@
+{
+ "steps": [
+  {
+   "id": "live",
+   "start": 0,
+   "say": "Ripples is live: new stories drop into the pool as they land."
+  },
+  {
+   "id": "replay",
+   "start": 13.817,
+   "say": "Missed the action? | Replay plays the day back, | and you watch the stories land, one by one, as they did."
+  },
+  {
+   "id": "controls",
+   "start": 26.131,
+   "say": "Pick the day, up to a week back, | and the speed. | Drag the slider to jump to any moment."
+  },
+  {
+   "id": "back",
+   "start": 63.357,
+   "say": "Live brings you back to now."
+  },
+  {
+   "id": "popout",
+   "start": 72.085,
+   "say": "And this button opens Ripples in its own window. | Put it on a second screen, and keep the news in view while you work."
+  },
+  {
+   "id": "recap",
+   "start": 80.705,
+   "say": "Live as it happens, | replay any of the last seven days, | and a window of its own for a second screen."
+  }
+ ],
+ "zooms": [],
+ "end": 90.479,
+ "size": [
+  1920,
+  1080
+ ]
+}

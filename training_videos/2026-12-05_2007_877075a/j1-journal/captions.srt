@@ -1,0 +1,75 @@
+1
+00:00:00,000 --> 00:00:01,921
+The Journal has four parts:
+
+2
+00:00:01,971 --> 00:00:04,618
+the Overview, the Daily log, the Trade log,
+
+3
+00:00:04,668 --> 00:00:07,485
+and Review, which writes up your week every Monday.
+
+4
+00:00:08,092 --> 00:00:10,739
+The Overview starts with this month so far:
+
+5
+00:00:10,789 --> 00:00:14,438
+trading days journaled, days traded, whether you kept your course,
+
+6
+00:00:14,488 --> 00:00:17,092
+trades with a purpose, and trades closed up.
+
+7
+00:00:17,142 --> 00:00:19,511
+Each one compared with last month.
+
+8
+00:00:20,108 --> 00:00:22,840
+Switch between the week, the month and the quarter.
+
+9
+00:00:27,258 --> 00:00:30,609
+Week by week shows the last eight weeks, one column each.
+
+10
+00:00:30,659 --> 00:00:35,332
+Every trading day or trade is one dot, so the mix of colours tells the story.
+
+11
+00:00:35,918 --> 00:00:38,031
+Your month puts it on a calendar:
+
+12
+00:00:38,081 --> 00:00:41,432
+whether you kept your course, your mood, and your trades, each day.
+
+13
+00:00:41,482 --> 00:00:43,425
+Tap a day to open it.
+
+14
+00:00:44,016 --> 00:00:46,385
+Then your mood beside your activity,
+
+15
+00:00:46,435 --> 00:00:49,295
+and every trade over time, asset by asset,
+
+16
+00:00:49,345 --> 00:00:52,291
+so you can see how you trade, not just how you did.
+
+17
+00:00:52,864 --> 00:00:54,188
+The Overview:
+
+18
+00:00:54,238 --> 00:00:57,119
+how often you journal, how well you keep your plan,
+
+19
+00:00:57,169 --> 00:00:59,667
+and how your trades turned out, at a glance.
