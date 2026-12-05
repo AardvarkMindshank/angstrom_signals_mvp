@@ -203,7 +203,7 @@ _series = json.loads((ROOT / "video" / "training" / "series.json").read_text())[
 _series_music = next((s.get("music") for s in _series if s["name"] == script.get("series")), None) or "-"
 MUSIC = next((m for m in (ROOT / script.get("music", "-"), ROOT / _series_music, ROOT / "video" / "music" / "training_1.mp3",
                           ROOT / "video" / "music" / "theme.mp3") if m.is_file()), None)
-LEVEL = {"opening": 0.30, "intro": 0.55, "main": 0.045, "outro": 0.40}
+LEVEL = {"opening": 0.38, "intro": 0.6, "main": 0.075, "outro": 0.45}
 
 
 def spoken_cues(key: str, offset: float) -> list[tuple[float, float, str]]:
