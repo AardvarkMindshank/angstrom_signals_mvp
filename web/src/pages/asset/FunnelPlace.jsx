@@ -19,7 +19,7 @@ export default function FunnelPlace({ assetKey }) {
   return (
     <section className="card">
       <h2>{T("Your funnels")}</h2>
-      <p className="sub">{T("Each stage is a Set the asset has to pass, from the first filter to the final check. Every time here is your own.")}</p>
+      <p className="sub">{T("Each stage is a Set the asset has to pass, from the first filter to the final check.")}</p>
       {!got ? <p className="sub">{T("Loading…")}</p>
         : got.error ? <p className="sub">{T("Your funnels couldn't be read just now.")} <button type="button" className="linkish" onClick={() => setRound(round + 1)}>{T("Try again")}</button></p>
         : !got.funnels.length ? <p className="sub">{T("This asset isn't in any of your funnels.")}</p>

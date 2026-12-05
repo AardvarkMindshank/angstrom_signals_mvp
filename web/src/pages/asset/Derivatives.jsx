@@ -2,12 +2,12 @@ import React, { useEffect, useState } from "react";
 import { T } from "../../lib/i18n.js";
 import { maxPain, earningsHistory } from "../../lib/assets.js";
 import { usd, compact, pct, tone, dayMonthYear, stamp, num } from "../../lib/format.js";
-import { assetOptions } from "../../lib/service.js";
+import { assetOptions, assetMaxPain } from "../../lib/service.js";
 
 // Crypto: the futures market (funding, open interest, liquidations and where they cluster) and Max pain. Equities
 // ("Earnings & options"): the earnings dates, options positioning, Max pain and short interest.
 export default function Derivatives({ row, crypto, who, price, symbol }) {
-  if (crypto) return <Futures row={row} symbol={symbol} />;
+  if (crypto) return <Futures row={row} symbol={symbol} price={price} />;
   return <EquityTab row={row} who={who} price={price} />;
 }
 
@@ -24,13 +24,13 @@ function EquityTab({ row, who, price }) {
     <div style={{ display: "flex", flexDirection: "column", gap: 30 }}>
       <Earnings row={row} who={who} />
       <Options opt={opt} price={price} />
-      <MaxPain assetKey={row.asset_key} crypto={false} />
+      <MaxPain assetKey={row.asset_key} crypto={false} price={price} />
       <ShortInterest opt={opt} />
     </div>
   );
 }
 
-function Futures({ row, symbol }) {
+function Futures({ row, symbol, price }) {
   const liq = row.liq_levels || {};
   if (liq.status !== "ok") return <div className="empty">{T("No futures data for this coin: it isn't traded on the futures markets MarketNavi follows.")}</div>;
   const s = liq.series || {};
@@ -83,7 +83,7 @@ function Futures({ row, symbol }) {
         <p className="sub">{T("Updated {when}.", { when: stamp(row.liq_updated_at) })}{symbol && <> · <a className="linkish" href={`https://www.coinglass.com/pro/futures/LiquidationHeatMap?coin=${encodeURIComponent(symbol)}`} target="_blank" rel="noopener noreferrer" title={T("CoinGlass's own liquidation heatmap for this coin, in a new tab.")}>{T("CoinGlass liquidation heatmap")} ↗</a></>}</p>
       </section>
 
-      <MaxPain assetKey={row.asset_key} crypto />
+      <MaxPain assetKey={row.asset_key} crypto price={price} />
     </div>
   );
 }
@@ -107,24 +107,80 @@ function Earnings({ row, who }) {
   );
 }
 
-function MaxPain({ assetKey, crypto }) {
-  const [pain, setPain] = useState(undefined);
-  useEffect(() => { let live = true; setPain(undefined); maxPain(assetKey).then((p) => live && setPain(p)); return () => { live = false; }; }, [assetKey]);
+// 🎯 Max pain, as the classic app showed it (5 Dec 2026): pick an expiry, see the open contracts by strike (calls and
+// puts) near the price, with the max pain strike (violet) and the price (orange); worked out live from the options
+// chain (Yahoo for stocks, Deribit for Bitcoin and Ethereum). The recorded snapshot is the fallback.
+function MaxPain({ assetKey, crypto, price }) {
+  const [expiry, setExpiry] = useState("");
+  const [d, setD] = useState(undefined);
+  const [snap, setSnap] = useState(undefined);
+  useEffect(() => { setExpiry(""); }, [assetKey]);
+  useEffect(() => {
+    let live = true;
+    setD(undefined);
+    assetMaxPain(assetKey, expiry, price).then((x) => live && setD(x)).catch(() => live && setD({ error: "unreachable" }));
+    return () => { live = false; };
+  }, [assetKey, expiry]);
+  useEffect(() => { let live = true; maxPain(assetKey).then((p) => live && setSnap(p)); return () => { live = false; }; }, [assetKey]);
+  const head = <h2>{T("Max pain")}</h2>;
+  const intro = <p className="sub">{T("The strike where the open options contracts would be worth the least at expiry: where option buyers as a group would lose the most. Some traders watch it as a pull on the price near expiry; it is not a price target, and it is not part of any reading.")}</p>;
+  if (d === undefined) return <section className="card">{head}{intro}<p className="sub">{T("Loading…")}</p></section>;
+  if (d.available === false) return <section className="card">{head}<p className="sub">{T("There is no options market MarketNavi records for this coin, so Max pain isn't available. It shows for Bitcoin and Ethereum.")}</p></section>;
+  const picker = (d.expiries || []).length > 0 && (
+    <label className="mpexp"><span className="m">{T("Expiry")}</span>
+      <select value={d.expiry || ""} onChange={(e) => setExpiry(e.target.value)}>
+        {d.expiries.map(([v]) => <option key={v} value={v}>{dayMonthYear(v)}</option>)}
+      </select>
+    </label>
+  );
+  const strikes = d.strikes || [];
+  if (d.max_pain == null || strikes.length < 2) {
+    const why = d.thin ? T("This expiry shows only {n} open contracts, too few for a meaningful max pain. The data source sometimes reports only a handful for a while (often outside US trading hours). Try another expiry, or check back later.", { n: num(Math.round(d.total || 0)) })
+      : d.empty ? T("This expiry shows no open interest right now. The data source sometimes reports none for a while (often outside US trading hours, and on an option's last day). Try a later expiry, or check back later.")
+        : T("The options figures couldn't be loaded just now. Try again in a minute or two.");
+    return (
+      <section className="card">{head}{intro}{picker}<p className="sub">{why}</p>
+        {snap && <p className="sub">{T("Last recorded: max pain {p} for the {d} expiry, with the price at {s} ({when}).", { p: usd(snap.max_pain), d: dayMonthYear(snap.expiry), s: usd(snap.spot), when: stamp(snap.recorded_at) })}</p>}
+      </section>
+    );
+  }
+  const spot = d.spot, level = d.max_pain;
+  const gap = spot ? (level / spot - 1) * 100 : null;
+  const most = Math.max(1, ...strikes.map((x) => Math.max(x[1], x[2])));
+  const lo = strikes[0][0], hi = strikes[strikes.length - 1][0];
+  const at = (v) => `${((strikes.findIndex((x) => x[0] >= v) === -1 ? strikes.length - 0.5 : Math.max(0, strikes.findIndex((x) => x[0] >= v)) + 0.5) / strikes.length) * 100}%`;
+  const unit = d.unit === "coins" ? T("open interest in coins") : T("open contracts");
   return (
-    <section className="card">
-      <h2>{T("Max pain")}</h2>
-      {pain === undefined ? <p className="sub">{T("Loading…")}</p> : pain ? (
-        <>
-          <p className="sub">{crypto ? T("The price at which the most options would expire worthless at the next expiry, from Deribit's open options.")
-            : T("The price at which the most options would expire worthless at the next expiry, from the open options contracts.")}</p>
-          <div className="facts">
-            <span>{T("Max pain")} <b>{usd(pain.max_pain)}</b></span>
-            <span>{T("Expiry")} <b>{dayMonthYear(pain.expiry)}</b></span>
-            <span>{T("Price then")} <b>{usd(pain.spot)}</b> <span className="m">{stamp(pain.recorded_at)}</span></span>
-          </div>
-        </>
-      ) : <p className="sub">{crypto ? T("There is no options market MarketNavi records for this coin, so Max pain isn't available. It shows for Bitcoin and Ethereum.")
-        : T("No options figures are recorded for this stock yet, so Max pain isn't available.")}</p>}
+    <section className="card mp">
+      {head}{intro}
+      <div className="mptop">
+        {picker}
+        <div className="otiles three">
+          <div className="otile"><span className="m">{d.spot_is_index ? T("Index") : T("Latest price")}</span><b>{spot ? usd(spot) : "—"}</b><span className="m">{stamp(d.at)}</span></div>
+          <div className="otile" title={T("Worked out from every strike of this expiry, not only the ones drawn.")}><span className="m">{T("Max pain")}</span><b>{usd(level)}</b>
+            <span className="m">{gap == null ? "" : gap >= 0 ? T("{g}% above the price", { g: Math.abs(gap).toFixed(1) }) : T("{g}% below the price", { g: Math.abs(gap).toFixed(1) })}</span></div>
+          <div className="otile"><span className="m">{T("Expiry")}</span><b>{dayMonthYear(d.expiry)}</b><span className="m">{num(Math.round(d.total || 0))} {unit}</span></div>
+        </div>
+      </div>
+      {d.kept_from && <p className="sub">{T("The data source is showing no contracts just now, so these are the last figures it gave ({when}).", { when: stamp(d.kept_from) })}</p>}
+      <div className="mpplot" role="img" aria-label={T("Open interest by strike, calls and puts, with max pain and the price")}>
+        {strikes.map(([k, c, p]) => (
+          <span key={k} className="mpcol" title={T("Strike {k}: calls {c} · puts {p}", { k: usd(k), c: num(Math.round(c)), p: num(Math.round(p)) })}>
+            <span className="c" style={{ height: `${(c / most) * 100}%` }} /><span className="p" style={{ height: `${(p / most) * 100}%` }} />
+          </span>
+        ))}
+        <span className="mppain" style={{ left: at(level) }} />
+        {spot >= lo && spot <= hi && <span className="mpnow" style={{ left: at(spot) }} />}
+      </div>
+      <div className="gexaxis m"><span>{usd(lo)}</span><span>{usd(strikes[Math.floor(strikes.length / 2)][0])}</span><span>{usd(hi)}</span></div>
+      <div className="gexkey m">
+        <span><i className="mpc" />{T("Calls")}</span>
+        <span><i className="mpp" />{T("Puts")}</span>
+        <span><i className="mppl" />{T("Max pain {p}", { p: usd(level) })}</span>
+        <span><i className="now" />{T("Price {p}", { p: usd(spot) })}</span>
+      </div>
+      {strikes.length < (d.all_strikes || 0) && <p className="sub">{T("The bars are the strikes nearest the price. Max pain is calculated from the full chain.")}</p>}
+      <p className="sub">{crypto ? T("Open interest is in coins. Data: Deribit's public options book.") : T("Open interest is in contracts; it updates once a day. Data: Yahoo Finance.")} {T("Sets can read it through the Max pain signal in Canvas (Positioning).")}</p>
     </section>
   );
 }

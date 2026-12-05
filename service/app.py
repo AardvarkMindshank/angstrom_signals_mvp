@@ -282,6 +282,83 @@ def asset_options(key: str = Query(...), price: float = Query(..., gt=0), who: M
     return _options_cache.put(aid.upper(), out) if out["summary"] else out
 
 
+_past_cache = Cache(6 * 3600, 600)
+
+
+@app.get("/asset/readings_past")
+def asset_readings_past(key: str = Query(...), days: int = Query(120, ge=10, le=200), who: Member = Depends(member)):
+    """📈 Trend, Stretch and Flow on each of the last days (5 Dec 2026), each worked out from the prices up to that day
+    (the Signal matrix's replay): the readings' four-month line on the asset page reaches back before the daily record
+    (readings_daily) began. The page uses the recorded day wherever there is one."""
+    import signal_matrix as sm
+    from service.matrix import _stored_frame
+
+    kind, aid = _parse_key(key)
+    day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    hit = _past_cache.get((key, days, day))
+    if hit is not None:
+        return hit
+    started = time.time()
+    frame = _stored_frame(who.db, kind, aid)
+    if frame is None:
+        return {"days": []}
+    m = sm.build_matrix(frame.tail(400 + days), kind, {}, 1, days)
+    ids = {"📈 Trend": "trend", "🎯 Stretch": "stretch", "🔊 Flow": "flow"}
+    rows = {ids[r["name"]]: r["values"] for r in m["rows"] if r["name"] in ids}
+    out = {"days": [{"day": d, **{k: (None if v[i] is None else round(v[i])) for k, v in rows.items()}}
+                    for i, d in enumerate(m["dates"])]}
+    print(f"readings past: {len(out['days'])} days in {time.time() - started:.1f}s", flush=True)
+    return _past_cache.put((key, days, day), out)
+
+
+_pain_cache = Cache(900, 400)
+
+
+@app.get("/asset/maxpain")
+def asset_maxpain(key: str = Query(...), expiry: str = Query(""), price: float = Query(0.0, ge=0),
+                  who: Member = Depends(member)):
+    """🎯 Max pain for one expiry, as the classic app showed it (5 Dec 2026): the expiries to choose from, open interest
+    by strike (calls and puts) near the price, the max pain strike from the full chain, and the price beside it.
+    Stocks from Yahoo, Bitcoin and Ethereum from Deribit (max_pain.py)."""
+    import max_pain as mp
+
+    kind, aid = _parse_key(key)
+    market = mp.options_market("Crypto" if kind == "crypto" else "Stock", aid)
+    if not market:
+        return {"available": False}
+    hit = _pain_cache.get((market, expiry))
+    if hit is not None:
+        return hit
+    pairs, error = mp.list_expiries(market)
+    out = {"available": True, "expiries": [list(x) for x in pairs], "error": error, "at": datetime.now(timezone.utc).isoformat()}
+    if error or not pairs:
+        return out
+    values = [v for v, _ in pairs]
+    today = datetime.now(timezone.utc).date().isoformat()
+    # the nearest expiry after today (on its last day a stock option often shows no open interest at all)
+    chosen = expiry if expiry in values else next((v for v in values if v > today), values[0])
+    calls, puts, underlying, chain_error = mp.load_open_interest(market, chosen)
+    out.update({"expiry": chosen, "error": chain_error})
+    if chain_error or (not calls and not puts):
+        out["empty"] = not chain_error
+        return out
+    total = sum(calls.values()) + sum(puts.values())
+    if market.startswith("stock:") and total < 500:
+        out.update({"thin": True, "total": total})
+        return out
+    level = mp.pain_strike(calls, puts)
+    spot = float(underlying) if underlying else (price or None)
+    shown = mp.window_strikes(list(calls) + list(puts), spot, level)
+    kept = mp.stale_since(market, chosen)
+    out.update({"max_pain": level, "spot": spot, "spot_is_index": bool(underlying), "total": total,
+                "strikes": [[s, float(calls.get(s, 0.0)), float(puts.get(s, 0.0))] for s in shown],
+                "all_strikes": len(set(calls) | set(puts)),
+                "kept_from": datetime.fromtimestamp(kept, timezone.utc).isoformat() if kept else None,
+                "unit": "coins" if market.startswith("crypto:") else "contracts"})
+    print(f"maxpain: {len(shown)} strikes shown of {out['all_strikes']}", flush=True)
+    return _pain_cache.put((market, chosen), _pain_cache.put((market, expiry), out))
+
+
 # ---- Sonar for the candles on screen ---------------------------------------------------------------------------------
 
 class Candles(BaseModel):

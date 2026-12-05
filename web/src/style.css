@@ -2618,3 +2618,19 @@ html:not(.night) .rpscrollwrap { border-color: #d5dde8; background: rgba(20,40,8
 .cearlier .comments li.old .cnote { opacity: .82; }
 .creading { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 14px 0 6px; padding: 6px 10px;
   background: var(--ang-track); border-radius: 8px; font-size: 12.5px; }
+
+/* 🎯 Max pain by strike (pages/asset/Derivatives.jsx), 5 Dec 2026: calls and puts side by side, max pain violet, price gold */
+.mptop { display: grid; gap: 12px; margin: 10px 0 14px; }
+.mpexp { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; }
+.mpexp select { min-height: 32px; border-radius: 8px; padding: 4px 8px; border: 1px solid var(--ang-border); background: var(--ang-field); color: var(--ang-text); }
+.otiles.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.mpplot { position: relative; height: 200px; display: flex; gap: 2px; align-items: flex-end; border-bottom: 1px solid var(--ang-border); margin-top: 6px; }
+.mpcol { flex: 1 1 0; display: flex; align-items: flex-end; justify-content: center; gap: 1px; height: 100%; min-width: 0; }
+.mpcol > span { flex: 1 1 0; min-height: 1px; border-radius: 2px 2px 0 0; }
+.mpcol .c { background: var(--good); } .mpcol .p { background: var(--bad); }
+.mpcol:hover > span { opacity: .75; }
+.mppain { position: absolute; top: -6px; bottom: 0; width: 0; border-left: 2px dashed #7c3aed; }
+.mpnow { position: absolute; top: -6px; bottom: 0; width: 0; border-left: 2px dotted var(--gold); }
+.gexkey i.mpc { background: var(--good); } .gexkey i.mpp { background: var(--bad); }
+.gexkey i.mppl { width: 0; border-left: 2px dashed #7c3aed; border-radius: 0; }
+@media (max-width: 760px) { .otiles.three { grid-template-columns: repeat(2, minmax(0, 1fr)); } .mpplot { height: 150px; } }

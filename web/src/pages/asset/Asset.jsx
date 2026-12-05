@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { sentStep } from "../../lib/sentiment.js";
 import { T } from "../../lib/i18n.js";
+import { readingsPast } from "../../lib/service.js";
 import { asset, universe, watchlists, readingsHistory, tide, parseKey, setWatched as saveWatch } from "../../lib/assets.js";
 import { usd, pct, signed, tone, dayMonthYear, stamp } from "../../lib/format.js";
 import { Logo, assetHref } from "../../components/Search.jsx";
@@ -36,7 +37,18 @@ export default function Asset({ assetKey, tab, account }) {
     setRow(undefined); setHist([]);
     asset(assetKey).then((r) => live && setRow(r)).catch(() => live && setRow(null));
     universe().then((u) => live && setMeta(u.find((a) => a.key === assetKey) || null)).catch(() => {});
-    readingsHistory(assetKey).then((h) => live && setHist(h)).catch(() => {});
+    // The four-month line: the daily record (readings_daily, kept since 1 Dec 2026), and before it began, each day
+    // worked out from the prices up to that day (the data service's replay), so the line always covers four months.
+    readingsHistory(assetKey).then((h) => {
+      if (!live) return;
+      setHist(h);
+      if (h.length >= 100) return;
+      readingsPast(assetKey).then((p) => {
+        if (!live || !p || !p.days) return;
+        const have = new Set(h.map((x) => x.day));
+        setHist([...p.days.filter((x) => !have.has(x.day)), ...h].sort((a, b) => (a.day < b.day ? -1 : 1)));
+      }).catch(() => {});
+    }).catch(() => {});
     tide().then((t) => live && setSea(t)).catch(() => {});
     watchlists().then((w) => live && who && setWatched(!!(who.kind === "crypto" ? w.crypto : w.equity)[who.id])).catch(() => {});
     window.scrollTo(0, 0);
