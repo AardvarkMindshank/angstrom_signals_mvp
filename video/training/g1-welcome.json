@@ -57,9 +57,14 @@
    "say": "Click a name to open its page: everything about that asset in one place."
   },
   {
+   "id": "prochart",
+   "title": "The Pro chart",
+   "say": "The chart opens simple, | but switch to Pro for the full technical chart. | Candles from fifteen minutes to a week, and every indicator one click away. | Below the price, the Sonar strip, with its markers on the chart. | Plus drawing tools that stay with the asset, and your Sets shown right on the chart. | The Pro chart has its own deep-dive video."
+  },
+  {
    "id": "assettabs",
    "title": "Its tabs",
-   "say": "The chart, | the readings and what's behind them, | the news and how it's scored, | and what other members think."
+   "say": "Then the readings and what's behind them, | the news and how it's scored, | and what other members think."
   },
   {
    "id": "tides",

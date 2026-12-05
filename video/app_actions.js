@@ -79,20 +79,46 @@ module.exports = {
       await h.settle(1200);
       await h.moveTo(400, 240, 700);
     },
-    assettabs: async (h) => {
+    // The Pro chart (Angus, 6 Dec 2026: show it, or people will think there is only the simple chart): switched on,
+    // left to load, then a slow look down it. The chart style the account had is put back afterwards.
+    prochart: async (h) => {
       await h.spot("main nav.tabs", 6);
       await h.glide(tab(h, "Chart"), 200);
       await h.unspot();
-      await h.scroll(380, 1200);                                   // the chart
+      const styles = h.page.locator('main .seg[aria-label="Chart style"] button');
+      await h.scrollTo('main .seg[aria-label="Chart style"]', 1200);
+      await h.glide(styles.nth(0), 400);
       await h.part(1);
+      h.chartStyle = 0;
+      for (let i = 0; i < 3; i++) if ((await styles.nth(i).getAttribute("aria-pressed").catch(() => null)) === "true") h.chartStyle = i;
+      if (h.chartStyle !== 2) await h.press(styles.nth(2), false);
+      await h.page.waitForSelector("main .prochart canvas", { timeout: 30000 }).catch(() => {});
+      await h.settle(1500);
+      await h.part(2);
+      await h.glide('main .pro .chips[aria-label="Candle size"]', 700);
+      await h.glide("main .pro .chips.ind", 700);
+      await h.part(3);
+      const down = async (by) => { const y0 = await h.page.evaluate(() => window.scrollY); await h.scroll(y0 + by); };
+      await down(360);
+      await h.moveTo(640, 430, 900);
+      await h.part(4);
+      const bar = h.page.locator("main .ang-lwc-drawbar");
+      if (await bar.count() && await bar.isVisible().catch(() => false)) { await h.scrollTo(bar, 1600); await h.glide(bar, 700); }
+      else await down(260);
+      await h.part(5);
+      await h.scrollTo('main .seg[aria-label="Chart style"]', 1600);
+    },
+    assettabs: async (h) => {
+      const styles = h.page.locator('main .seg[aria-label="Chart style"] button');
+      if (h.chartStyle != null && h.chartStyle !== 2) await h.press(styles.nth(h.chartStyle), false);   // as it was
       await h.scroll(0, 600);
       await h.press(tab(h, "Readings"));
       await h.scroll(260, 1000);
-      await h.part(2);
+      await h.part(1);
       await h.scroll(0, 500);
       await h.press(tab(h, "News"));
       await h.scroll(260, 1000);
-      await h.part(3);
+      await h.part(2);
       await h.scroll(0, 500);
       await h.press(tab(h, "Community"));
       await h.scroll(240, 900);
