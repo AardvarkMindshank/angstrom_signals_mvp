@@ -65,6 +65,15 @@ async function chartStyle(h, i) {
   if (await b.count() && (await b.getAttribute("aria-pressed")) !== "true") { await b.click().catch(() => {}); await h.wait(600); }
   if (i === 2) { await h.page.waitForSelector("main .prochart canvas", { timeout: 40000 }).catch(() => {}); await h.settle(1500); }
 }
+// daily candles over three months: enough candles to draw on, few enough to read
+async function proFrame(h) {
+  for (const [grp, re] of [["Candle size", /^1D$/i], ["Period", /^3M$/]]) {
+    const b = h.page.locator(`main .pro .chips[aria-label="${grp}"] button`).filter({ hasText: re }).first();
+    if (await b.count() && (await b.getAttribute("aria-pressed")) !== "true") { await b.click().catch(() => {}); await h.wait(500); }
+  }
+  await h.page.waitForSelector("main .prochart canvas", { timeout: 40000 }).catch(() => {});
+  await h.settle(1200);
+}
 async function proBox(h) { return h.page.locator("main .prochart").first().boundingBox().catch(() => null); }
 async function chip(h, re) { return h.page.locator("main .pro .chips.ind button").filter({ hasText: re }).first(); }
 async function setChip(h, re, on, film = true) {
@@ -79,6 +88,7 @@ const chartSetup = (style) => async (h) => {
   await h.settle(1200);
   await chartStyle(h, style);
   if (style === 2) for (const re of [/^\S*\s*RSI$/, /MACD/, /Liquidation levels/, /Fair value gaps/]) await setChip(h, re, false, false);
+  if (style === 2) await proFrame(h);
   await h.page.evaluate(() => window.scrollTo(0, 0));
 };
 // a drag on the chart, in fractions of the chart's box
@@ -1298,8 +1308,7 @@ module.exports = {
     },
     tiles: async (h) => {
       await h.scroll(200, 1600);
-      const t = h.page.locator("main .otiles, main .tiles").nth(1);
-      const tiles = h.page.locator("main .otile");
+      const tiles = h.page.locator("main .otiles").first().locator(".otile");
       await h.part(1);
       for (let i = 0; i < Math.min(4, await tiles.count()); i++) { if (i) await h.part(i + 1); await h.glide(tiles.nth(i), 400); }
     },
@@ -1330,7 +1339,12 @@ module.exports = {
       const slices = h.page.locator("main .mpslice");
       if (await slices.count() > 3) await h.glide(slices.nth(0), 500);
       await h.part(2);
-      if (await slices.count() > 3) { await h.press(slices.nth(3), false); await h.wait(1800); }
+      if (await slices.count() > 3) {
+        await h.glide(slices.nth(3), 400);
+        await h.page.mouse.down(); await h.page.mouse.up();
+        await slices.nth(3).evaluate((n) => n.dispatchEvent(new MouseEvent("click", { bubbles: true }))).catch(() => {});
+        await h.wait(1800);
+      }
       const plot = h.page.locator("main .mpplot").first();
       if (await plot.count()) { await h.scrollTo(plot, 1800); await h.glide(plot, 500); }
     },
@@ -1445,7 +1459,8 @@ module.exports = {
       await h.unspot();
       await h.part(1);
       const rg = h.page.locator('main .pro .chips[aria-label="Period"] button');
-      if (await rg.count()) { await h.spot('main .pro .chips[aria-label="Period"]', 5); await h.glide(rg.nth(1), 400); await h.wait(800); await h.unspot(); }
+      const m3 = rg.filter({ hasText: /^3M$/ }).first();
+      if (await m3.count()) { await h.spot('main .pro .chips[aria-label="Period"]', 5); await h.press(m3, false); await h.page.waitForSelector("main .prochart canvas").catch(() => {}); await h.wait(1000); await h.unspot(); }
     },
     move: async (h) => {
       const b = await proBox(h);
