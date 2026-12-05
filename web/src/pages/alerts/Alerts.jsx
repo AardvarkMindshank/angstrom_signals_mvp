@@ -84,7 +84,12 @@ export default function Alerts() {
       // the whole pond (a search would grey out everything else), with the story picked and, for an alert about an
       // asset, that asset selected so its links light up ("!SYM"; Angus, 5 Dec 2026). A topic or a saved search opens
       // Ripples searched for it.
-      const sym = m && /^(mine|spike|tone|quiet)$/.test(m[1]) ? m[2] : "";
+      // a big move with no news behind it: nothing to see in Ripples, so it opens the asset (its chart) instead
+      if (m && m[1] === "quiet") {
+        const e = Object.keys(wl.equity || {}).find((k) => k.toUpperCase() === m[2].toUpperCase());
+        return e ? assetHref(`Stock|${e}`, "chart") : "#search/" + encodeURIComponent(m[2]);
+      }
+      const sym = m && /^(mine|spike|tone)$/.test(m[1]) ? m[2] : "";
       if (story || sym) return "#ripples//" + encodeURIComponent(story) + (sym ? "!" + encodeURIComponent(sym) : "");
       return m ? "#ripples/" + encodeURIComponent(m[2]) : "#ripples";
     }
