@@ -174,20 +174,6 @@ export async function openPositions(key) {
   } catch (e) { return []; }
 }
 
-export async function funnelStatus(id) {
-  try {
-    const got = must(await supabase.from("funnel_coins").select("funnel_id,status,depth,updated_at,state").eq("coin_id", id)) || [];
-    if (!got.length) return [];
-    const names = must(await supabase.from("funnels").select("id,name,stages,direction").in("id", got.map((g) => g.funnel_id))) || [];
-    const by = Object.fromEntries(names.map((n) => [n.id, n]));
-    return got.filter((g) => by[g.funnel_id]).map((g) => {
-      const st = Array.isArray(by[g.funnel_id].stages) ? by[g.funnel_id].stages : [];
-      return { ...g, name: by[g.funnel_id].name, direction: by[g.funnel_id].direction, stages: st.length,
-        steps: st.map((x, i) => ({ label: x.label || "", timeframe: x.timeframe || "", ...((((g.state || {}).stages) || [])[i] || {}) })) };
-    });
-  } catch (e) { return []; }
-}
-
 // ---- intraday candles (crypto) ----------------------------------------------------------------------------------
 // Binance's public market-data address, read straight from the browser: no key, nothing about the member is sent.
 const BINANCE = "https://data-api.binance.vision/api/v3/klines";

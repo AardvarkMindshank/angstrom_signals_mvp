@@ -1,0 +1,119 @@
+import React, { useEffect, useState } from "react";
+import { T } from "../../lib/i18n.js";
+import { moment, ago, usd, pct } from "../../lib/format.js";
+import { call } from "../../lib/service.js";
+import Icon from "../../components/Icon.jsx";
+
+// 🔻 This asset in each of the member's funnels, with every moment spelled out (5 Dec 2026): when it reached its place,
+// the close each stage was checked at, when each began holding, whether a check is late, and when it is next checked.
+// A Candidate (or Flagged) gets a chart on the funnel's last timeframe with the moment it got there marked, so you can
+// see what has happened since. All times are the member's own (service/funnel_asset.py sends UTC).
+export default function FunnelPlace({ assetKey }) {
+  const [got, setGot] = useState(null);
+  const [round, setRound] = useState(0);
+  useEffect(() => {
+    let live = true; setGot(null);
+    call(`/funnels/asset?key=${encodeURIComponent(assetKey)}`, { timeout: 60000 }).then((g) => live && setGot(g)).catch(() => live && setGot({ error: true }));
+    return () => { live = false; };
+  }, [assetKey, round]);
+  return (
+    <section className="card">
+      <h2>{T("Your funnels")}</h2>
+      <p className="sub">{T("Each stage is a Set the asset has to pass, from the first filter to the final check. Every time here is your own.")}</p>
+      {!got ? <p className="sub">{T("Loading…")}</p>
+        : got.error ? <p className="sub">{T("Your funnels couldn't be read just now.")} <button type="button" className="linkish" onClick={() => setRound(round + 1)}>{T("Try again")}</button></p>
+        : !got.funnels.length ? <p className="sub">{T("This asset isn't in any of your funnels.")}</p>
+        : got.funnels.map((f) => <Funnel key={f.id} f={f} now={got.now} />)}
+    </section>
+  );
+}
+
+function Funnel({ f, now }) {
+  const n = f.stages.length;
+  const ANSWER = { yes: T("Yes"), no: T("No"), unknown: T("Not known yet") };
+  const STATUS = { pool: T("In the pool"), flagged: T("Flagged"), candidate: T("Candidate") };
+  const status = f.status === "stage" ? T("Passing stage {n} of {m}", { n: f.depth, m: n }) : STATUS[f.status] || f.status;
+  const at = (iso) => moment(iso);
+  // When it reached its place, and how long ago
+  const reached = f.since && f.status !== "pool" ? (f.since_floor
+    ? T("{status} since at least {when}", { status, when: at(f.since) })
+    : T("{status} since {when}", { status, when: at(f.since) })) : null;
+  const lastChecked = f.stages.filter((s) => s.checked_at).map((s) => s.checked_at).sort().slice(-1)[0];
+  const waitLong = f.next_close && new Date(f.next_close) - new Date(now) > 3 * 3600e3;
+  return (
+    <div className="funnel">
+      <div className="bar" style={{ alignItems: "baseline" }}>
+        <b style={{ fontSize: 16 }}>{f.name}</b>
+        <span className="m">{f.direction === "short" ? T("Shorts") : T("Longs")}</span>
+        <span className={"fstatus " + f.status}>{status}</span>
+        {f.paused && <span className="m"><Icon n="pause" size={14} /> {T("paused")}</span>}
+      </div>
+      {reached && <p className="fwhen"><b>{reached}</b> <span className="m">· {ago(f.since, new Date(now).getTime())}</span></p>}
+      <p className="m fasof">
+        {lastChecked ? T("Last checked at the {when} close.", { when: at(lastChecked) }) : T("Not checked yet.")}{" "}
+        {f.paused ? T("The funnel is paused, so nothing here is being checked.")
+          : f.next_close ? (waitLong ? T("The market is closed: the next check is after the {when} close.", { when: at(f.next_close) })
+            : T("Next check after the {when} close.", { when: at(f.next_close) })) : ""}
+      </p>
+      {f.late && <p className="note bad"><Icon n="triangle-exclamation-point" size={14} /> {T("A check is overdue, so an answer below may be out of date. It is marked.")}</p>}
+      <ol className="fsteps fsteps2">
+        {f.stages.map((s, i) => (
+          <li key={i} className={(s.answer || "none") + (s.late ? " late" : "")}>
+            <span className="fdot" aria-hidden="true" />
+            <span className="b">{s.label || T("Stage {n}", { n: i + 1 })}</span>
+            <span className="m">{s.timeframe}</span>
+            <span className="fans">{s.reachable ? ANSWER[s.answer] || "—" : <span className="m" title={T("Checked only once the stages before it hold")}>{T("not checked")}</span>}</span>
+            {s.reachable && (
+              <span className="m fline">
+                {s.checked_at ? T("At the {when} close", { when: at(s.checked_at) }) : T("Not checked yet")}
+                {s.held && s.since ? " · " + (s.since_floor ? T("holding since at least {when}", { when: at(s.since) }) : T("holding since {when}", { when: at(s.since) })) : ""}
+                {s.late ? " · " + T("overdue: the {when} close hasn't been checked yet", { when: at(s.newest_close) }) : ""}
+              </span>
+            )}
+            {s.line && <span className="m fline">{s.line}</span>}
+          </li>
+        ))}
+      </ol>
+      {f.chart && <SinceChart c={f.chart} since={f.since} floor={f.since_floor} status={status} />}
+    </div>
+  );
+}
+
+// The Simple chart on the funnel's last timeframe, with the moment it reached its place marked and the time since
+// shaded, and the price then against the price now.
+function SinceChart({ c, since, floor, status }) {
+  const k = c.candles;
+  if (!k || k.length < 2) return null;
+  const W = 900, H = 160, n = k.length;
+  const closes = k.map((x) => x[4]);
+  const lo = Math.min(...k.map((x) => x[3])), hi = Math.max(...k.map((x) => x[2])), span = hi - lo || 1;
+  const X = (i) => (i / (n - 1)) * W, Y = (v) => 6 + ((hi - v) / span) * (H - 12);
+  const pts = closes.map((v, i) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(" ");
+  const mi = c.mark ? k.findIndex((x) => x[0] === c.mark) : -1;
+  const then = mi >= 0 ? closes[mi] : null, last = closes[n - 1];
+  const change = then ? ((last - then) / then) * 100 : null;
+  const days = k.map((x) => x[0]);
+  const ticks = [];
+  days.forEach((d, i) => { if (i > 0 && new Date(d).toDateString() !== new Date(days[i - 1]).toDateString() && i / n > 0.04 && i / n < 0.96) ticks.push(i); });
+  const every = Math.ceil(ticks.length / 6) || 1;
+  const fmtDay = (iso) => moment(iso).replace(/,?\s*\d{1,2}:\d{2}.*$/, "");
+  return (
+    <div className="fsince">
+      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={T("Price on the funnel's last timeframe, with the moment it became {status} marked", { status })}>
+        {mi >= 0 && <rect x={X(mi)} y="0" width={W - X(mi)} height={H} className="fsshade" />}
+        <polyline points={pts} fill="none" className="fsprice" vectorEffect="non-scaling-stroke" />
+        {mi >= 0 && <line x1={X(mi)} x2={X(mi)} y1="0" y2={H} className="fsmark" vectorEffect="non-scaling-stroke" />}
+        {mi >= 0 && <circle cx={X(mi)} cy={Y(then)} r="5" className="fsdot" />}
+      </svg>
+      <div className="fsaxis m" aria-hidden="true">
+        {ticks.filter((_, j) => j % every === 0).map((i) => <span key={days[i]} style={{ left: `${(i / (n - 1)) * 100}%` }}>{fmtDay(days[i])}</span>)}
+      </div>
+      {mi >= 0 ? (
+        <p className="fsincenote">
+          <span className="fsflag"><span className="fsmarkkey" aria-hidden="true" />{floor ? T("{status} since at least {when}", { status, when: moment(since) }) : T("{status} since {when}", { status, when: moment(since) })}</span>
+          <span>{T("Since then: {a} → {b}", { a: usd(then), b: usd(last) })} <b className={change >= 0 ? "good" : "bad"}>({pct(change, 1)})</b></span>
+        </p>
+      ) : since ? <p className="m fsincenote">{T("It got there before the start of this chart.")}</p> : null}
+    </div>
+  );
+}

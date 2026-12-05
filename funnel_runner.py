@@ -117,6 +117,43 @@ def candidate_message(f: dict, coins: list[tuple[str, str]]) -> str:
                            "recommendation."))[:500]
 
 
+LOOKBACK = {"1W": 730, "1D": 400, "12h": 120}       # days of stored answers read to find when a stage began holding
+
+
+def backfill_since(store, f: dict, states: dict, market: str, now: pd.Timestamp) -> set:
+    """For stages that hold but were saved before held_since was kept (5 Dec 2026), work out when they began holding
+    from the Set's stored answers (fn.since_from_answers). Returns the coins changed. Without a store that keeps
+    answers (tests), nothing changes."""
+    if not hasattr(store, "answer_history"):
+        return set()
+    import what_followed
+
+    changed: set = set()
+    flicker = f.get("flicker", True)
+    prev: dict = {}                                  # coin -> (since, floor) of the stage before
+    for k, stage in enumerate(f["stages"]):
+        need = [c for c, st in states.items() if all(s.held for s in st.stages[:k + 1]) and not st.stages[k].held_since]
+        keep = {c: (st.stages[k].held_since, st.stages[k].since_floor) for c, st in states.items()
+                if st.stages[k].held and st.stages[k].held_since}
+        if need:
+            since = now - pd.Timedelta(days=LOOKBACK.get(stage["timeframe"], 60))
+            try:
+                hist = store.answer_history(what_followed.logic_hash(stage["set_body"]),
+                                            [f"{market}:{c}" for c in need], since)
+            except Exception:
+                hist = {}
+            for c in need:
+                before, floor_before = prev.get(c, (None, False))
+                when, floor = fn.since_from_answers(hist.get(f"{market}:{c}") or [], flicker, before)
+                if when:
+                    st = states[c].stages[k]
+                    st.held_since, st.since_floor = when, bool(floor or floor_before)
+                    keep[c] = (when, st.since_floor)
+                    changed.add(c)
+        prev = keep
+    return changed
+
+
 def run_funnel(store, f: dict, universe: dict[str, dict], evaluate, now: pd.Timestamp, log=print,
                out_of_time=lambda: False) -> dict:
     """One pass of one funnel. universe: coin id -> {symbol, name}. evaluate(set_body, assets, cutoff) -> rows.
@@ -145,6 +182,10 @@ def run_funnel(store, f: dict, universe: dict[str, dict], evaluate, now: pd.Time
         st.left_pool = False
     # A new or restarted version starts silently: its first pass sets every asset's place (and latches the Candidates
     # it finds) without a flood of "new Candidate" alerts (reviews of 10 Nov; ask "alert on first matches" to opt in).
+    filled = backfill_since(store, f, {c: st for c, st in states.items() if c in saved}, f.get("market") or "crypto", now)
+    if filled:
+        store.save_coins(f["id"], version, {c: states[c] for c in filled})
+        log(f"Funnel {f['name']}: when {len(filled)} assets began holding their stages, worked out from stored answers.")
     first_pass = not any(r.get("stages_version") == version for r in saved.values())
     summary = {"stages_run": 0, "failed": 0, "alerted": 0}
     keep = lambda: {c: st for c, st in states.items() if st.to_dict() != fn.CoinState.new(n).to_dict() or c in saved}
@@ -497,6 +538,25 @@ class SupabaseStore:
                     .execute().data or [])
             out.update({r["asset_key"]: r for r in rows})
         return out
+
+    def answer_history(self, logic_hash: str, asset_keys: list[str], since) -> dict[str, list[tuple[str, str]]]:
+        """{asset key: [(close ISO, answer), ...]} of a Set's stored answers since a time, oldest first (any code
+        version: an answer at a close doesn't change). For backfill_since."""
+        import pandas as pd
+
+        out: dict[str, dict] = {}
+        for i in range(0, len(asset_keys), 100):
+            start = 0
+            while True:
+                rows = (self.db.table("set_answers").select("asset_key, cutoff, answer").eq("logic_hash", logic_hash)
+                        .in_("asset_key", asset_keys[i:i + 100]).gte("cutoff", since.isoformat())
+                        .order("cutoff").range(start, start + 999).execute().data or [])
+                for r in rows:
+                    out.setdefault(r["asset_key"], {})[pd.Timestamp(r["cutoff"]).tz_convert("UTC").isoformat()] = r["answer"]
+                if len(rows) < 1000:
+                    break
+                start += 1000
+        return {k: sorted(v.items()) for k, v in out.items()}
 
     def put_answers(self, rows: list[dict]) -> None:
         for i in range(0, len(rows), 200):

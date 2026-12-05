@@ -43,6 +43,8 @@ class StageState:
     unknown_run: int = 0                 # Unknown answers in a row
     checked_at: str | None = None        # the close it was last checked at (ISO, UTC)
     line: str | None = None              # the deciding line, in words, from the Set's decision
+    held_since: str | None = None        # the close it began holding at, this time (ISO, UTC); None while not held
+    since_floor: bool = False            # held_since was worked out from stored answers that start there: "at least"
 
 
 @dataclass
@@ -62,7 +64,8 @@ class CoinState:
     def from_dict(cls, d: dict | None, n: int) -> "CoinState":
         if not d:
             return cls.new(n)
-        stages = [StageState(**s) for s in (d.get("stages") or [])][:n]
+        known = set(StageState.__dataclass_fields__)
+        stages = [StageState(**{k: v for k, v in s.items() if k in known}) for s in (d.get("stages") or [])][:n]
         stages += [StageState() for _ in range(n - len(stages))]
         return cls(stages=stages, latched=bool(d.get("latched")), left_pool=bool(d.get("left_pool")))
 
@@ -82,6 +85,8 @@ def record(state: CoinState, k: int, answer: str, at: str, line: str | None = No
         return state
     s.answer, s.checked_at, s.line = answer, at, line
     if answer == YES:
+        if not s.held:                              # begins holding now (5 Dec 2026: "Candidate since …")
+            s.held_since, s.since_floor = at, False
         s.held, s.no_run, s.unknown_run = True, 0, 0
     elif answer == NO:
         s.no_run, s.unknown_run = s.no_run + 1, 0
@@ -92,8 +97,10 @@ def record(state: CoinState, k: int, answer: str, at: str, line: str | None = No
         if s.unknown_run >= PENDING_CLOSES_TO_LEAVE:
             s.held = False
     if not s.held:                                  # (3) the stages after it drop at once
+        s.held_since, s.since_floor = None, False
         for later in state.stages[k + 1:]:
             later.held, later.answer, later.no_run, later.unknown_run = False, None, 0, 0
+            later.held_since, later.since_floor = None, False
     return state
 
 
@@ -156,3 +163,26 @@ def counts(states: dict[str, CoinState], n_stages: int) -> dict:
         elif p["status"] == FLAGGED:
             out["flagged"] += 1
     return out
+
+
+def since_from_answers(answers: list[tuple[str, str]], flicker: bool = True, not_before: str | None = None) -> tuple[str | None, bool]:
+    """(the close a held stage began holding at, "at least"?) from its stored answers [(close ISO, answer)], oldest
+    first, for stages saved before held_since was kept (5 Dec 2026). Walks back from the newest answer the way record()
+    walks forward: NO_CLOSES_TO_LEAVE No answers in a row (one without the flicker rule) or PENDING_CLOSES_TO_LEAVE
+    Unknowns in a row mean the stage was not holding then, so it began at the first Yes after them. Answers before
+    not_before (when the stage before it began holding) don't count. Running out of answers first gives the oldest
+    Yes as a floor ("at least since")."""
+    rows = [(c, a) for c, a in sorted(answers) if not_before is None or c >= not_before]
+    earliest, no_run, unknown_run = None, 0, 0
+    for close, answer in reversed(rows):
+        if answer == YES:
+            earliest, no_run, unknown_run = close, 0, 0
+        elif answer == NO:
+            no_run, unknown_run = no_run + 1, 0
+            if no_run >= (NO_CLOSES_TO_LEAVE if flicker else 1):
+                return earliest, False
+        else:
+            unknown_run += 1
+            if unknown_run >= PENDING_CLOSES_TO_LEAVE:
+                return earliest, False
+    return earliest, earliest is not None and not_before is None

@@ -1,4 +1,4 @@
-import { lang } from "./i18n.js";
+import { lang, T } from "./i18n.js";
 
 // Formatters follow the member's language (Thai with the Gregorian calendar, as elsewhere in MarketNavi).
 const loc = () => ({ "zh-CN": "zh-CN", "pt-BR": "pt-BR", th: "th-TH-u-ca-gregory" }[lang] || lang || "en");
@@ -42,3 +42,17 @@ export const usd = (v) => (v == null ? "—" : (v < 0 ? "−$" : "$") + fmt(Math
 export const compact = (v) => (v == null ? "—" : "$" + fmt("cp", { notation: "compact", maximumFractionDigits: 1 }).format(v));
 export const signed = (v) => (v == null ? "—" : (v > 0 ? "+" : v < 0 ? "−" : "") + nf0().format(Math.abs(Math.round(v))));
 export const weekday = (iso) => (iso ? dt("wd", { weekday: "short", day: "numeric", month: "short" }).format(new Date(iso)) : "—");
+
+// A moment that can change (a check, a close, when something began): always a time, in the member's own time zone,
+// with the day of the week (5 Dec 2026: a date alone, read in UTC, made Friday's US close look like "Dec 4" in Bangkok).
+// Never pass a timestamp to dayMonth / dayMonthYear, which are for calendar dates only.
+export const moment = (iso) => (iso ? dt("mo", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(iso)) : "—");
+export const clock = (iso) => (iso ? dt("ck", { hour: "2-digit", minute: "2-digit" }).format(new Date(iso)) : "—");
+export function ago(iso, now = Date.now()) {
+  if (!iso) return "";
+  const m = (now - new Date(iso).getTime()) / 6e4;
+  if (m < 0) return "";
+  return m < 90 ? T("{n} min ago", { n: Math.max(1, Math.round(m)) }) : m < 2880 ? T("{n} hours ago", { n: Math.round(m / 60) }) : T("{n} days ago", { n: Math.round(m / 1440) });
+}
+// The day a moment fell on, in the member's own time zone (for tables of trades: a timestamp, so not dayMonthYear).
+export const dayOf = (iso) => (iso ? dt("do", { day: "numeric", month: "short", year: "numeric" }).format(new Date(iso)) : "—");

@@ -270,7 +270,7 @@ def funnel_tiles(db, uid: str, settings: dict) -> tuple[list[dict], dict]:
                       "candidate_keys": [("Crypto|" + c) if market == "crypto" else ("Stock|" + str(c).upper()) for c in cands],
                       "new": [label.get(c, str(c).upper()) for c in new],
                       "gone": [str((uni.get(c) or {}).get("symbol") or c).upper() for c in gone],
-                      "seen": before is not None})
+                      "seen": before is not None, **_funnel_clock(db, f)})
         now_seen[str(f["id"])] = cands
     order = ({"crypto": 0, "equity": 1}, {"short": 0, "long": 1})
     tiles.sort(key=lambda x: (order[0].get(x["market"], 2), order[1].get(x.get("direction"), 2), str(x["name"])))
@@ -318,6 +318,24 @@ def markets(db, settings: dict) -> dict:
 
 
 # --------------------------------------------------------------------------------------------------------- together
+
+def _funnel_clock(db, f) -> dict:
+    """When a funnel was last checked (the newest close any stage was checked at) and when it is next checked, so the
+    Snapshot's tile says how current its Candidates are (5 Dec 2026)."""
+    import pandas as pd
+
+    import funnel_view as fv
+    from service.funnel_asset import next_close
+    try:
+        runs = [r for r in fv.last_runs(db, f["id"], len(f["stages"])) if r and r.get("status") == "ok" and r.get("cutoff")]
+        now = pd.Timestamp.now(tz="UTC")
+        nexts = [] if f.get("paused") else [x for x in (next_close(s["timeframe"], now, f.get("market") or "crypto")
+                                                     for s in f["stages"]) if x is not None]
+        return {"checked_close": max((pd.Timestamp(r["cutoff"]).isoformat() for r in runs), default=None),
+                "next_close": min(nexts).isoformat() if nexts else None, "now": now.isoformat()}
+    except Exception:
+        return {}
+
 
 def build(db, uid: str, lang: str, save: bool) -> dict:
     started = time.time()

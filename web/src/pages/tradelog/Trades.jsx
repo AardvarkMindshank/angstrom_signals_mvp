@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { T } from "../../lib/i18n.js";
 import { trades } from "../../lib/api.js";
-import { money, pct, dayMonthYear } from "../../lib/format.js";
+import { money, pct, dayOf } from "../../lib/format.js";
 import { LABEL } from "./Edge.jsx";
 import TradeCard from "./TradeCard.jsx";
 import TableFilter, { useTableFilter, useSettled, termsOf } from "../../components/TableFilter.jsx";
@@ -73,7 +73,7 @@ export default function Trades({ scope, whose, since, hideRewards }) {
                     onKeyDown={(e) => { if (e.key === "Enter") setOpen(open === r.id ? null : r.id); }}>
                     <td className="sticky"><FoldName name={r.name || r.symbol} ticker={r.symbol} logo={logo[r.asset_key]} />
                       {r.copied ? <span className="m foldaway">{T("Copied")}</span> : null}</td>
-                    <td className="m">{dayMonthYear(r.closed_at)}</td>
+                    <td className="m">{dayOf(r.closed_at)}</td>
                     {cls === null && <td className="m">{L[r.asset_class] || "—"}</td>}
                     <td>{r.direction === "short" ? T("Sell") : T("Buy")}</td>
                     <td className="r m">{held < 10 ? held.toFixed(1) : Math.round(held)}</td>

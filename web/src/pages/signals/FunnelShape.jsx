@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { T } from "../../lib/i18n.js";
 import { call } from "../../lib/service.js";
 import { logos as loadLogos } from "../../lib/assets.js";
-import { usd, pct, dayMonth } from "../../lib/format.js";
+import { usd, pct, dayMonth, moment, ago } from "../../lib/format.js";
 import { Logo, assetHref } from "../../components/Search.jsx";
 
 // 🔻 The funnel view (5 Dec 2026): the picked funnel drawn as a funnel on the left, top to bottom (the pool, each stage
@@ -67,6 +67,13 @@ export default function FunnelShape({ market, pick, onPick }) {
           ))}
         </div>
       )}
+      <p className="m fasof">
+        {shape.checked_close ? T("Last checked at the {when} close.", { when: moment(shape.checked_close) }) : T("Not checked yet.")}{" "}
+        {shape.paused ? T("The funnel is paused, so nothing here is being checked.")
+          : shape.next_close ? (new Date(shape.next_close) - new Date(shape.now) > 3 * 3600e3
+            ? T("The market is closed: the next check is after the {when} close.", { when: moment(shape.next_close) })
+            : T("Next check after the {when} close.", { when: moment(shape.next_close) })) : ""}
+      </p>
       <div className="fsgrid">
         <div className="fsfunnel" role="radiogroup" aria-label={T("Funnel stages")}>
           {bands.map((b, i) => (
@@ -120,6 +127,7 @@ function Charts({ rows, count, top, setTop, pics }) {
       </div>
       <Candles r={first} />
       <Axis days={first.candles.map((c) => c[0])} />
+      {first.since && <SinceNote r={first} />}
       {rest.map((r) => {
         const c = change(r);
         return (
@@ -133,6 +141,22 @@ function Charts({ rows, count, top, setTop, pics }) {
       {rest.length > 0 && <div className="fsstripaxis"><span /><Axis days={rest[0].candles.map((c) => c[0])} /><span /></div>}
       <p className="m fsfoot">{count > usable.length ? T("Largest by market cap first: showing {n} of {total}.", { n: usable.length, total: count }) : T("Largest by market cap first.")} {T("Each chart shows the last four months of daily candles.")}</p>
     </>
+  );
+}
+
+// When the asset on top reached its place, and how its price has moved since (the dashed line on the chart).
+function SinceNote({ r }) {
+  const status = r.status === "candidate" ? T("Candidate") : T("Flagged");
+  const day = r.since.slice(0, 10);
+  const c = r.candles;
+  let i = -1; for (let j = c.length - 1; j >= 0; j--) if (c[j][0].slice(0, 10) <= day) { i = j; break; }
+  const then = i >= 0 ? c[i][4] : null, now = c[c.length - 1][4];
+  const ch = then ? ((now - then) / then) * 100 : null;
+  return (
+    <p className="fsincenote">
+      <span className="fsflag"><span className="fsmarkkey" aria-hidden="true" />{r.since_floor ? T("{status} since at least {when}", { status, when: moment(r.since) }) : T("{status} since {when}", { status, when: moment(r.since) })} <span className="m">· {ago(r.since)}</span></span>
+      {ch != null && <span>{T("Since then: {a} → {b}", { a: usd(then), b: usd(now) })} <b className={ch >= 0 ? "good" : "bad"}>({pct(ch, 1)})</b></span>}
+    </p>
   );
 }
 
@@ -165,11 +189,15 @@ function yesBands(r, W) {
 
 function Candles({ r }) {
   const W = 900, H = 230, c = r.candles, step = W / c.length;
+  // the day it reached its place (Candidate or Flagged), in the candles' own days (UTC for crypto, New York for shares)
+  const sinceDay = r.since ? r.since.slice(0, 10) : null;
+  let mi = -1; if (sinceDay) { for (let i = c.length - 1; i >= 0; i--) if (c[i][0].slice(0, 10) <= sinceDay) { mi = i; break; } }
   const hi = Math.max(...c.map((x) => x[2])), lo = Math.min(...c.map((x) => x[3])), span = hi - lo || 1;
   const Y = (v) => 8 + ((hi - v) / span) * (H - 16);
   return (
     <svg className="fscandles" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={T("{name}: daily candles, with green bands on the days the stage said Yes", { name: r.name })}>
       {yesBands(r, W).map((b, i) => <rect key={i} x={b.x} y="0" width={b.w} height={H} className="fsyes" />)}
+      {mi >= 0 && <line x1={mi * step + step / 2} x2={mi * step + step / 2} y1="0" y2={H} className="fsmark" vectorEffect="non-scaling-stroke" />}
       {c.map((k, i) => {
         const up = k[4] >= k[1], x = i * step;
         return (

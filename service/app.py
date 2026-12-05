@@ -486,6 +486,16 @@ def funnels_charts(market: str = Query(...), stage: str = Query(...), pick: str 
     return _shape_charts.put(key, fs.charts(who.db, who.id, market, pick, stage))
 
 
+@app.get("/funnels/asset")
+def funnels_asset(key: str = Query(...), who: Member = Depends(member)):
+    """🔻 This asset in each of the member's funnels: every stage's answer and close, since when, what's next, and a
+    chart with the moment it reached its place (service/funnel_asset.py)."""
+    kind, aid = _parse_key(key)
+    from service import funnel_asset as fa
+
+    return fa.build(who.db, who.id, kind, aid)
+
+
 @app.get("/funnels/list")
 def funnels_list(lang: str = Query("en", max_length=8), who: Member = Depends(member)):
     from service import funnels_page as fp

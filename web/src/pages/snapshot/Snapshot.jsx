@@ -5,7 +5,7 @@ import { T, lang } from "../../lib/i18n.js";
 import { call } from "../../lib/service.js";
 import { SUPABASE_URL, supabase } from "../../lib/supabase.js";
 import { saveSettings } from "../../lib/account.js";
-import { usd, signed, weekday } from "../../lib/format.js";
+import { usd, signed, weekday, moment } from "../../lib/format.js";
 import { assetHref, Logo } from "../../components/Search.jsx";
 import Icon, { Arrow, Emo, Glyphs, Lead, plain, Tile } from "../../components/Icon.jsx";
 import GettingStarted from "../../components/GettingStarted.jsx";
@@ -328,6 +328,7 @@ function Funnels({ tiles }) {
                 {!f.new.length && !f.gone.length && f.seen && <span className="m">{T("no change")}</span>}
               </div>
               <div className="m" style={{ marginTop: 6 }}><Glyphs text={f.line} size={14} /></div>
+              {f.checked_close && <div className="m fasof" title={f.next_close ? T("Next check after the {when} close.", { when: moment(f.next_close) }) : ""}>{T("As of the {when} close", { when: moment(f.checked_close) })}{f.next_close && new Date(f.next_close) - new Date(f.now) > 3 * 3600e3 ? " · " + T("market closed") : ""}</div>}
               {open === f.id && f.candidate_keys.length > 0 && <div className="fcands">{f.candidate_keys.map((k, i) => <a key={k} className="tag" href={assetHref(k, "chart")}>{f.candidate_names[i]}</a>)}</div>}
             </div>
           ))}

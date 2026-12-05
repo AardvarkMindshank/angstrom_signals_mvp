@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { T } from "../../lib/i18n.js";
 import { alerts, trades } from "../../lib/assets.js";
 import { alertText } from "./words.js";
-import { money, pct, tone, dayMonthYear, stamp } from "../../lib/format.js";
+import { money, pct, tone, stamp, dayOf } from "../../lib/format.js";
 import { useFold } from "../../components/Fold.jsx";
 
 // What the member has to do with this asset: trades and alerts.
@@ -32,7 +32,7 @@ export default function Activity({ assetKey, who }) {
             <div className="scroll" onScroll={slide}><table className="t pin1" style={{ minWidth: 520 }}>
               <thead><tr><th>{T("Closed")}</th><th>{T("Direction")}</th><th className="r">{T("Result")}</th><th className="r">%</th><th /></tr></thead>
               <tbody>{tr.slice(0, 12).map((t) => (
-                <tr key={t.id}><td className="m">{dayMonthYear(t.closed_at)}</td><td>{t.direction === "short" ? T("Sell") : T("Buy")}</td>
+                <tr key={t.id}><td className="m">{dayOf(t.closed_at)}</td><td>{t.direction === "short" ? T("Sell") : T("Buy")}</td>
                   <td className={"r b " + tone(t.net_result_usd)}>{money(t.net_result_usd)}</td><td className={"r " + tone(t.result_pct)}>{pct(t.result_pct, 1)}</td>
                   <td className="m">{t.copied ? T("Copied") : ""}</td></tr>
               ))}</tbody>

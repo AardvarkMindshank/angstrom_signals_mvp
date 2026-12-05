@@ -14,8 +14,16 @@ UNI = {c: {"coin_id": c, "symbol": c[:3], "name": c.title(), "rank": r, "include
 DEPTH = {"ethereum": 1, "solana": 2, "chainlink": 3, "sui": 1}
 
 
+def _state(depth):
+    import funnel as fn
+    st = fn.CoinState.new(3)
+    for i, s in enumerate(st.stages[:depth]):
+        s.held, s.answer, s.held_since = True, "yes", f"2026-12-0{i + 1}T00:00:00+00:00"
+    return st
+
+
 def _fake(monkeypatch):
-    monkeypatch.setattr(fs, "_load", lambda db, uid, market, pick: (F, [F], UNI, {c: c for c in DEPTH}))
+    monkeypatch.setattr(fs, "_load", lambda db, uid, market, pick: (F, [F], UNI, {c: _state(d) for c, d in DEPTH.items()}))
     def coins_for(stage, states):
         if stage == "candidate":
             return [c for c in states if DEPTH[c] == 3]
@@ -47,4 +55,6 @@ def test_charts_use_the_daily_stage_for_the_bands(monkeypatch):
     assert len(out["rows"][0]["candles"]) == fs.CHART_DAYS
     assert out["rows"][0]["spans"] == [["2026-12-01", "2026-12-17", "yes"]]      # only spans inside the chart
     assert set(asked) == {"d"} and out["bands_from"] == "Daily trend"             # the 4-hour stage reads the daily Set
+    assert out["rows"][1]["since"] == "2026-12-03T00:00:00+00:00" and out["rows"][1]["status"] == "candidate"
+    assert out["rows"][0]["since"] == "2026-12-02T00:00:00+00:00" and out["rows"][0]["status"] == "flagged"
     assert fs._daily_stage(F, "pool") == 0 and fs._daily_stage(F, "candidate") == 0

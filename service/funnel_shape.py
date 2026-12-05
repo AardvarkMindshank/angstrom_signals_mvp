@@ -58,7 +58,21 @@ def bands(db, uid: str, market: str, pick: str | None) -> dict:
         members = _members(key, f, universe, states)
         out.append({"key": key, "label": stage["label"] if stage else None, "timeframe": stage["timeframe"] if stage else None,
                     "count": len(members), "assets": [_who(market, universe, c) for c in members[:BAND_LOGOS]]})
-    return {"funnels": [{"id": x["id"], "name": x["name"], "direction": x["direction"], "paused": bool(x.get("paused"))}
+    # when the funnel was last checked (the newest close any stage was checked at) and when it is next checked
+    import pandas as pd
+
+    from service.funnel_asset import next_close
+    try:
+        runs = [r for r in fv.last_runs(db, f["id"], len(stages)) if r and r.get("status") == "ok" and r.get("cutoff")]
+    except Exception:
+        runs = []
+    now = pd.Timestamp.now(tz="UTC")
+    market = f.get("market") or "crypto"
+    nexts = [next_close(s["timeframe"], now, market) for s in stages] if not f.get("paused") else []
+    nexts = [x for x in nexts if x is not None]
+    return {"checked_close": max((pd.Timestamp(r["cutoff"]).isoformat() for r in runs), default=None),
+            "next_close": min(nexts).isoformat() if nexts else None, "paused": bool(f.get("paused")), "now": now.isoformat(),
+            "funnels": [{"id": x["id"], "name": x["name"], "direction": x["direction"], "paused": bool(x.get("paused"))}
                         for x in funnels],
             "picked": f["id"], "name": f["name"], "direction": f["direction"], "entry": stages[-1]["label"], "bands": out}
 
@@ -117,6 +131,12 @@ def charts(db, uid: str, market: str, pick: str | None, stage: str, limit: int =
         if st is not None:
             view = fv.chart_view(f, st)
             row["chart"] = list(view) if view else None
+            place = fv.fn.place(st)
+            held = [s for s in st.stages[:place["depth"]] if s.held]
+            if place["status"] in ("candidate", "flagged") and held and all(s.held_since for s in held):
+                row["since"] = max(s.held_since for s in held)       # when it reached its place
+                row["since_floor"] = any(s.since_floor for s in held)
+                row["status"] = place["status"]
         rows.append(row)
     print(f"funnel charts: {len(rows)} assets in {time.time() - started:.1f}s", flush=True)
     return {"stage": stage, "count": len(members), "rows": rows,

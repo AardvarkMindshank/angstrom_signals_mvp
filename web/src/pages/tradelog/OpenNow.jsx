@@ -1,6 +1,6 @@
 import React from "react";
 import { T } from "../../lib/i18n.js";
-import { money, pct, tone, dayMonthYear } from "../../lib/format.js";
+import { money, pct, tone, moment } from "../../lib/format.js";
 import TableFilter, { useTableFilter, termsOf, bare } from "../../components/TableFilter.jsx";
 import { useFold, useLogos, FoldName } from "../../components/Fold.jsx";
 import { assetHref } from "../../components/Search.jsx";
@@ -54,7 +54,7 @@ export default function OpenNow({ d }) {
           </tbody>
         </table>
       </div>
-      <p className="sub" style={{ margin: "10px 0 0" }}>{T("The Now column is MarketNavi's reading for the asset today (trend and regime), for the assets MarketNavi follows. As at the last sync, {when}.", { when: dayMonthYear(o.as_at) })}</p>
+      <p className="sub" style={{ margin: "10px 0 0" }}>{T("The Now column is MarketNavi's reading for the asset today (trend and regime), for the assets MarketNavi follows. As at the last sync, {when}.", { when: moment(o.as_at) })}</p>
     </section>
   );
 }
