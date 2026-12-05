@@ -1,14 +1,14 @@
 {
- "about": "5 Dec 2026: first eye-catching clips for the training videos' opening and the marketing videos. Angus's own still (made with an image AI, invented people), with a real MarketNavi screen (Tides, night mode) fitted onto the monitor, animated on fal.ai: the same take in Kling 2.5 Turbo standard and pro, 10 s each, to compare. About $1.10 in all. Second take (5 Dec, Angus: the screen was at the wrong angle and overlapped the near edge): the screen refitted inside the bezel, pro only (about $0.70).",
+ "about": "5 Dec 2026: an eye-catching clip for the training videos' opening and the marketing videos. Angus's own still (made with an image AI, invented people) with a sharp night-mode Tides screen from the demo account fitted onto the monitor (corners measured from the original screen's edges, tones matched to it), approved by Angus before this run. Third take: he points at the screen with his left hand, the mouse moves only slowly, the globes rotate. Kling 2.5 Turbo pro, 10 s, about $0.70.",
  "jobs": [
   {
-   "id": "couple_push_pro_v2",
+   "id": "couple_point_pro",
    "model": "fal-ai/kling-video/v2.5-turbo/pro/image-to-video",
    "input": {
     "image_url": "repo:video/marketing/art/couple_app.png",
-    "prompt": "Photorealistic cinematic shot in a modern office at dusk. Slow, smooth camera dolly push-in from the left towards the two people. The man and the woman look at the computer screen with interest; the man moves the mouse slightly, the woman glances at him and smiles, then back at the screen. The holographic market charts and the glowing globe behind them drift and pulse gently, city lights twinkle through the window. The computer screen stays sharp and unchanged, showing the same app. Natural, subtle movement, shallow depth of field.",
+    "prompt": "Photorealistic cinematic shot in a modern office at dusk. Slow, smooth camera push-in towards the two people. The man keeps his right hand on the mouse, moving it only slightly and slowly. He lifts his left hand from the keyboard and points at the upper part of the computer screen, at the Tide banner, while explaining something, then lowers it back to the keyboard. The woman follows where he points, nods and smiles, then glances at him. The two holographic globes rotate slowly and steadily; the holographic charts pulse gently; city lights twinkle through the window. The computer screen stays sharp and unchanged. Natural, subtle movement, shallow depth of field.",
     "duration": "10",
-    "negative_prompt": "blur, distort, low quality, morphing faces, extra fingers, extra limbs, warped hands, changing screen, flicker, text distortion",
+    "negative_prompt": "blur, distort, low quality, morphing faces, extra fingers, extra limbs, warped hands, waving or shaking the mouse, fast hand movements, hands passing through the screen, changing screen, flicker, text distortion",
     "cfg_scale": 0.5
    }
   }
