@@ -4146,5 +4146,8 @@
   "Working out the charts… The first look each day can take up to half a minute.": "Đang chuẩn bị biểu đồ… Lần xem đầu tiên mỗi ngày có thể mất đến nửa phút.",
   "Lead": "Độ dẫn trước",
   "How closely each row lined up with the move that followed, from −1 to +1": "Mỗi hàng khớp với biến động theo sau đến mức nào, từ −1 đến +1",
-  "The price at which the most options would expire worthless at the next expiry, from the open options contracts.": "Mức giá mà nhiều quyền chọn nhất sẽ hết hạn vô giá trị vào kỳ đáo hạn tới, tính từ các hợp đồng quyền chọn đang mở."
+  "The price at which the most options would expire worthless at the next expiry, from the open options contracts.": "Mức giá mà nhiều quyền chọn nhất sẽ hết hạn vô giá trị vào kỳ đáo hạn tới, tính từ các hợp đồng quyền chọn đang mở.",
+  "The {n} assets in the pool": "{n} tài sản trong Nhóm",
+  "{pct} on {day}": "{pct} ngày {day}",
+  "Change on the last finished day": "Thay đổi trong ngày đã đóng gần nhất"
 }

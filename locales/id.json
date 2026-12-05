@@ -4146,5 +4146,8 @@
   "Working out the charts… The first look each day can take up to half a minute.": "Menyiapkan grafik… Tampilan pertama setiap hari bisa memakan waktu hingga setengah menit.",
   "Lead": "Lead",
   "How closely each row lined up with the move that followed, from −1 to +1": "Seberapa erat tiap baris sejalan dengan pergerakan setelahnya, dari −1 sampai +1",
-  "The price at which the most options would expire worthless at the next expiry, from the open options contracts.": "Harga saat paling banyak opsi akan kedaluwarsa tanpa nilai pada jatuh tempo berikutnya, dari kontrak opsi terbuka."
+  "The price at which the most options would expire worthless at the next expiry, from the open options contracts.": "Harga saat paling banyak opsi akan kedaluwarsa tanpa nilai pada jatuh tempo berikutnya, dari kontrak opsi terbuka.",
+  "The {n} assets in the pool": "{n} aset dalam kumpulan",
+  "{pct} on {day}": "{pct} pada {day}",
+  "Change on the last finished day": "Perubahan pada hari terakhir yang selesai"
 }

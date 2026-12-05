@@ -4146,5 +4146,8 @@
   "Working out the charts… The first look each day can take up to half a minute.": "Preparando los gráficos… La primera vez cada día puede tardar hasta medio minuto.",
   "Lead": "Anticipación",
   "How closely each row lined up with the move that followed, from −1 to +1": "Cuánto se alineó cada fila con el movimiento que siguió, de −1 a +1",
-  "The price at which the most options would expire worthless at the next expiry, from the open options contracts.": "El precio al que más opciones expirarían sin valor en el próximo vencimiento, según los contratos de opciones abiertos."
+  "The price at which the most options would expire worthless at the next expiry, from the open options contracts.": "El precio al que más opciones expirarían sin valor en el próximo vencimiento, según los contratos de opciones abiertos.",
+  "The {n} assets in the pool": "Los {n} activos del universo",
+  "{pct} on {day}": "{pct} el {day}",
+  "Change on the last finished day": "Variación en el último día cerrado"
 }

@@ -4146,5 +4146,8 @@
   "Working out the charts… The first look each day can take up to half a minute.": "正在生成图表…每天首次查看可能需要半分钟左右。",
   "Lead": "领先度",
   "How closely each row lined up with the move that followed, from −1 to +1": "每一行与随后走势的吻合程度，从 −1 到 +1",
-  "The price at which the most options would expire worthless at the next expiry, from the open options contracts.": "在下一个到期日使最多期权作废的价格，根据未平仓期权合约计算。"
+  "The price at which the most options would expire worthless at the next expiry, from the open options contracts.": "在下一个到期日使最多期权作废的价格，根据未平仓期权合约计算。",
+  "The {n} assets in the pool": "池中的 {n} 个资产",
+  "{pct} on {day}": "{day} {pct}",
+  "Change on the last finished day": "最近一个完整交易日的变化"
 }

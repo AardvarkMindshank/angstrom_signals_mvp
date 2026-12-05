@@ -4146,5 +4146,8 @@
   "Working out the charts… The first look each day can take up to half a minute.": "Grafikler hazırlanıyor… Her günün ilk açılışı yarım dakikaya kadar sürebilir.",
   "Lead": "Öncülük",
   "How closely each row lined up with the move that followed, from −1 to +1": "Her satırın ardından gelen hareketle ne kadar örtüştüğü, −1'den +1'e",
-  "The price at which the most options would expire worthless at the next expiry, from the open options contracts.": "Bir sonraki vadede en fazla opsiyonun değersiz sona ereceği fiyat; açık opsiyon sözleşmelerinden."
+  "The price at which the most options would expire worthless at the next expiry, from the open options contracts.": "Bir sonraki vadede en fazla opsiyonun değersiz sona ereceği fiyat; açık opsiyon sözleşmelerinden.",
+  "The {n} assets in the pool": "Havuzdaki {n} varlık",
+  "{pct} on {day}": "{day} günü {pct}",
+  "Change on the last finished day": "Son tamamlanan gündeki değişim"
 }

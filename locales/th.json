@@ -4146,5 +4146,8 @@
   "Working out the charts… The first look each day can take up to half a minute.": "กำลังเตรียมกราฟ… การเปิดครั้งแรกของแต่ละวันอาจใช้เวลาถึงครึ่งนาที",
   "Lead": "ค่านำ",
   "How closely each row lined up with the move that followed, from −1 to +1": "แต่ละแถวสอดคล้องกับการเคลื่อนไหวที่ตามมาแค่ไหน ตั้งแต่ −1 ถึง +1",
-  "The price at which the most options would expire worthless at the next expiry, from the open options contracts.": "ราคาที่ออปชันส่วนใหญ่จะหมดอายุโดยไร้ค่าในวันหมดอายุครั้งถัดไป คำนวณจากสัญญาออปชันที่เปิดอยู่"
+  "The price at which the most options would expire worthless at the next expiry, from the open options contracts.": "ราคาที่ออปชันส่วนใหญ่จะหมดอายุโดยไร้ค่าในวันหมดอายุครั้งถัดไป คำนวณจากสัญญาออปชันที่เปิดอยู่",
+  "The {n} assets in the pool": "สินทรัพย์ {n} รายการในกลุ่มสินทรัพย์ตั้งต้น",
+  "{pct} on {day}": "{pct} เมื่อ {day}",
+  "Change on the last finished day": "การเปลี่ยนแปลงในวันล่าสุดที่ปิดแล้ว"
 }

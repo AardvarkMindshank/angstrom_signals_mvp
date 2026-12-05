@@ -92,7 +92,7 @@ export default function FunnelShape({ market, pick, onPick }) {
         </div>
         <section className="card fscharts" ref={right}>
           <div className="fstitle">
-            <h2>{band.count === 1 ? T("The one asset at {stage}", { stage: title(band) }) : T("The {n} assets at {stage}", { n: band.count, stage: title(band) })}</h2>
+            <h2>{band.key === "pool" ? T("The {n} assets in the pool", { n: band.count }) : band.count === 1 ? T("The one asset at {stage}", { stage: title(band) }) : T("The {n} assets at {stage}", { n: band.count, stage: title(band) })}</h2>
             {got && got.bands_from && <span className="m">{T("Green bands: days {stage} said Yes", { stage: got.bands_from })}</span>}
           </div>
           {!band.count ? <p className="sub">{T("No assets hold this stage right now.")}</p>
@@ -116,7 +116,7 @@ function Charts({ rows, count, top, setTop, pics }) {
     <>
       <div className="fsfirst">
         <span className="fsname"><Logo a={first} src={pics[first.key]} size={24} /><b>{first.symbol}</b><span className="m">{first.name}</span></span>
-        <span className="m">{usd(first.candles[first.candles.length - 1][4])}{ch != null && <> · <span className={ch >= 0 ? "good" : "bad"}>{pct(ch, 1)}</span></>} · <a className="linkish" href={assetHref(first.key, "chart")}>{T("Open")} ›</a></span>
+        <span className="m">{usd(first.candles[first.candles.length - 1][4])}{ch != null && <> · <span className={ch >= 0 ? "good" : "bad"}>{T("{pct} on {day}", { pct: pct(ch, 1), day: dayMonth(first.candles[first.candles.length - 1][0]) })}</span></>} · <a className="linkish" href={assetHref(first.key, "chart")}>{T("Open")} ›</a></span>
       </div>
       <Candles r={first} />
       <Axis days={first.candles.map((c) => c[0])} />
@@ -126,7 +126,7 @@ function Charts({ rows, count, top, setTop, pics }) {
           <button key={r.key} type="button" className="fsstrip" onClick={() => setTop(r.key)} title={T("Put {name} on top", { name: r.name })}>
             <span className="fsname"><Logo a={r} src={pics[r.key]} size={18} /><b>{r.symbol}</b></span>
             <Strip r={r} />
-            <span className={"fschg " + (c == null ? "m" : c >= 0 ? "good" : "bad")}>{c == null ? "—" : pct(c, 1)}</span>
+            <span className={"fschg " + (c == null ? "m" : c >= 0 ? "good" : "bad")} title={T("Change on the last finished day")}>{c == null ? "—" : pct(c, 1)}</span>
           </button>
         );
       })}

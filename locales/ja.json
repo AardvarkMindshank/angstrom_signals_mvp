@@ -4146,5 +4146,8 @@
   "Working out the charts… The first look each day can take up to half a minute.": "チャートを準備中…その日最初の表示には最大30秒ほどかかることがあります。",
   "Lead": "リード",
   "How closely each row lined up with the move that followed, from −1 to +1": "各行がその後の値動きとどれだけ一致したか（−1〜+1）",
-  "The price at which the most options would expire worthless at the next expiry, from the open options contracts.": "次の満期で最も多くのオプションが無価値で満期を迎える価格。未決済のオプション契約から算出。"
+  "The price at which the most options would expire worthless at the next expiry, from the open options contracts.": "次の満期で最も多くのオプションが無価値で満期を迎える価格。未決済のオプション契約から算出。",
+  "The {n} assets in the pool": "プールの{n}銘柄",
+  "{pct} on {day}": "{day}は{pct}",
+  "Change on the last finished day": "直近の確定日の変化"
 }
