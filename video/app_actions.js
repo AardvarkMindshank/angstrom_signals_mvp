@@ -115,8 +115,12 @@ module.exports = {
       h.arrived();
       await h.moveTo(560, 420, 900);
       await h.part(1);
-      const pool = h.page.locator("main .rpscrollwrap, main .rpwide").first();
-      if (await pool.count()) await h.scrollTo(pool, 1200);
+      // down just far enough that the whole pool of story circles fills the screen (not on to the articles yet)
+      const poolTop = await h.page.evaluate(() => {
+        const tops = [...document.querySelectorAll("main .rpnode")].map((n) => n.getBoundingClientRect().top + window.scrollY);
+        return tops.length ? Math.min(...tops) : null;
+      });
+      if (poolTop != null) await h.scroll(Math.max(0, poolTop - 150), 1200);
       await h.moveTo(900, 470, 900);
       await h.part(2);
       // the biggest story circle in view
