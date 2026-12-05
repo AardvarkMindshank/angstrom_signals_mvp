@@ -66,7 +66,8 @@ def stage_clock(f: dict, state, now: pd.Timestamp) -> list[dict]:
         late = bool(reachable and newest is not None and not f.get("paused")
                     and (checked is None or checked < newest) and now - newest > LATE)
         nxt = next_close(stage["timeframe"], now, market) if reachable and not f.get("paused") else None
-        out.append({"label": stage.get("label") or "", "timeframe": stage["timeframe"], "reachable": reachable,
+        out.append({"label": stage.get("label") or "", "set": (stage.get("set_body") or {}).get("name") or "",
+                    "track": [list(x) for x in (s.track or [])], "timeframe": stage["timeframe"], "reachable": reachable,
                     "answer": s.answer if reachable else None, "held": bool(s.held), "line": s.line if reachable else None,
                     "checked_at": s.checked_at if reachable else None, "since": s.held_since if s.held else None,
                     "since_floor": bool(s.since_floor) if s.held else False,
@@ -139,7 +140,7 @@ def build(db, uid: str, kind: str, aid: str) -> dict:
         place = fn.place(state)
         stages = stage_clock(f, state, now)
         since, floor = reached(stages, place["depth"])
-        item = {"market_closed": _market_closed(market, now), "id": f["id"], "name": f["name"], "direction": f["direction"], "paused": bool(f.get("paused")),
+        item = {"market_closed": _market_closed(market, now), "tracked": bool(state.tracked), "id": f["id"], "name": f["name"], "direction": f["direction"], "paused": bool(f.get("paused")),
                 "status": place["status"], "depth": place["depth"], "pending": place["pending"],
                 "stages": stages, "since": since, "since_floor": floor, "saved_at": r.get("updated_at"),
                 "late": any(s["late"] for s in stages),

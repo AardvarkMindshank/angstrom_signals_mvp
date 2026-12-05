@@ -74,14 +74,14 @@ function Funnel({ f, now }) {
           </li>
         ))}
       </ol>
-      {f.chart && <SinceChart c={f.chart} since={f.since} floor={f.since_floor} status={status} />}
+      {f.chart && <SinceChart c={f.chart} since={f.since} floor={f.since_floor} status={status} stages={f.stages} tracked={f.tracked} />}
     </div>
   );
 }
 
 // The Simple chart on the funnel's last timeframe, with the moment it reached its place marked and the time since
 // shaded, and the price then against the price now.
-function SinceChart({ c, since, floor, status }) {
+function SinceChart({ c, since, floor, status, stages, tracked }) {
   const k = c.candles;
   if (!k || k.length < 2) return null;
   const W = 900, H = 160, n = k.length;
@@ -90,6 +90,15 @@ function SinceChart({ c, since, floor, status }) {
   const X = (i) => (i / (n - 1)) * W, Y = (v) => 6 + ((hi - v) / span) * (H - 12);
   const pts = closes.map((v, i) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(" ");
   const mi = c.mark ? k.findIndex((x) => x[0] === c.mark) : -1;
+  // A moment on the chart: the candle that closed at it (the last one that started before it); before the chart: -1.
+  const starts = k.map((x) => new Date(x[0]).getTime());
+  const at = (iso) => { const v = new Date(iso).getTime(); let i = -1; for (let j = 0; j < n; j++) { if (starts[j] < v) i = j; else break; } return i; };
+  const lanes = tracked && stages ? stages.map((s, si) => ({ s, si, parts: (s.track || []).map(([a, b]) => {
+    const ia = at(a), ib = b ? at(b) : n - 1;
+    if (b && ib < 0) return null;                         // ended before this chart
+    return { x0: ia < 0 ? 0 : X(ia), x1: X(Math.max(ib, 0)), from: a, to: b, before: ia < 0 };
+  }).filter(Boolean) })) : [];
+  const lines = lanes.flatMap((l) => l.parts.filter((p) => !p.before).map((p) => ({ x: p.x0, si: l.si, from: p.from })));
   const then = mi >= 0 ? closes[mi] : null, last = closes[n - 1];
   const change = then ? ((last - then) / then) * 100 : null;
   const days = k.map((x) => x[0]);
@@ -103,9 +112,33 @@ function SinceChart({ c, since, floor, status }) {
       <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={T("Price on the funnel's last timeframe, with the moment it became {status} marked", { status })}>
         {mi >= 0 && <rect x={X(mi)} y="0" width={W - X(mi)} height={H} className="fsshade" />}
         <polyline points={pts} fill="none" className="fsprice" vectorEffect="non-scaling-stroke" />
+        {lines.map((l, i) => <line key={i} x1={l.x} x2={l.x} y1="0" y2={H} className={"fsstage s" + Math.min(l.si, 3)} vectorEffect="non-scaling-stroke" />)}
         {mi >= 0 && <line x1={X(mi)} x2={X(mi)} y1="0" y2={H} className="fsmark" vectorEffect="non-scaling-stroke" />}
         {mi >= 0 && <circle cx={X(mi)} cy={Y(then)} r="5" className="fsdot" />}
       </svg>
+      {lines.length > 0 && (
+        <div className="fsbadges" aria-hidden="true">
+          {lines.map((l, i) => <span key={i} className={"fsbadge s" + Math.min(l.si, 3)} style={{ left: `${(l.x / W) * 100}%`, marginTop: l.si * 18 }}>{l.si + 1}</span>)}
+        </div>
+      )}
+      {lanes.length > 0 && (
+        <div className="fslanes">
+          {lanes.map(({ s, si, parts }) => (
+            <div key={si} className="fslane">
+              <div className="fslname"><span className={"fsbadge static s" + Math.min(si, 3)}>{si + 1}</span><b>{s.label}</b>{s.set && s.set !== s.label ? <span className="m"> · {s.set}</span> : null}</div>
+              <div className="fsltrack">
+                {parts.map((p, i) => (
+                  <span key={i} className={"fslpart s" + Math.min(si, 3) + (p.before ? " before" : "")}
+                    style={{ left: `${(p.x0 / W) * 100}%`, width: `${Math.max(0.6, ((p.x1 - p.x0) / W) * 100)}%` }}
+                    title={(p.before ? T("Holding from before this chart, since {when}", { when: moment(p.from) }) : T("Holding from {when}", { when: moment(p.from) }))
+                      + (p.to ? " · " + T("until {when}", { when: moment(p.to) }) : " · " + T("still holding"))} />
+                ))}
+                {!parts.length && <span className="m fslnone">{T("Not holding in this period")}</span>}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
       <div className="fsaxis m" aria-hidden="true">
         {ticks.filter((_, j) => j % every === 0).map((i) => <span key={days[i]} style={{ left: `${(i / (n - 1)) * 100}%` }}>{fmtDay(days[i])}</span>)}
       </div>

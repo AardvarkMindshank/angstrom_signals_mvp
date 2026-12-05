@@ -156,6 +156,37 @@ def backfill_since(store, f: dict, states: dict, market: str, now: pd.Timestamp)
     return changed
 
 
+def backfill_tracks(store, f: dict, states: dict, market: str, now: pd.Timestamp) -> set:
+    """Each stage's track (when it held, the last fn.TRACK_DAYS) for assets saved before tracks were kept (5 Dec 2026),
+    replayed from the Sets' stored answers (fn.track_from_answers). Only assets holding at least the first stage
+    need one (the chart that draws it is for Candidates and Flagged); the rest are left to be marked later."""
+    if not hasattr(store, "answer_history"):
+        return set()
+    import what_followed
+
+    need = [c for c, st in states.items() if not st.tracked and st.stages and st.stages[0].held]
+    if not need:
+        return set()
+    since = now - pd.Timedelta(days=fn.TRACK_DAYS)
+    per_stage = []
+    for stage in f["stages"]:
+        try:
+            per_stage.append(store.answer_history(what_followed.logic_hash(stage["set_body"]),
+                                                  [f"{market}:{c}" for c in need], since))
+        except Exception:
+            return set()
+    flicker = f.get("flicker", True)
+    for c in need:
+        st = states[c]
+        tracks = fn.track_from_answers([h.get(f"{market}:{c}") or [] for h in per_stage], flicker)
+        for s, track in zip(st.stages, tracks):
+            if s.held and not (track and track[-1][1] is None):   # holding now but the answers don't show it start
+                track = track + [[s.held_since or s.checked_at, None]]
+            s.track = track[-20:]
+        st.tracked = True
+    return set(need)
+
+
 def run_funnel(store, f: dict, universe: dict[str, dict], evaluate, now: pd.Timestamp, log=print,
                out_of_time=lambda: False) -> dict:
     """One pass of one funnel. universe: coin id -> {symbol, name}. evaluate(set_body, assets, cutoff) -> rows.
@@ -185,6 +216,7 @@ def run_funnel(store, f: dict, universe: dict[str, dict], evaluate, now: pd.Time
     # A new or restarted version starts silently: its first pass sets every asset's place (and latches the Candidates
     # it finds) without a flood of "new Candidate" alerts (reviews of 10 Nov; ask "alert on first matches" to opt in).
     filled = backfill_since(store, f, {c: st for c, st in states.items() if c in saved}, f.get("market") or "crypto", now)
+    filled |= backfill_tracks(store, f, {c: st for c, st in states.items() if c in saved}, f.get("market") or "crypto", now)
     if filled:
         store.save_coins(f["id"], version, {c: states[c] for c in filled})
         log(f"Funnel {f['name']}: when {len(filled)} assets began holding their stages, worked out from stored answers.")

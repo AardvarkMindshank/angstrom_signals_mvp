@@ -2585,3 +2585,22 @@ html:not(.night) .rpscrollwrap { border-color: #d5dde8; background: rgba(20,40,8
 .fsflag { display: inline-flex; align-items: center; gap: 8px; }
 .fsmarkkey { display: inline-block; width: 0; height: 14px; border-left: 2px dashed var(--ang-text); }
 @media (max-width: 640px) { .fsteps2 li { grid-template-columns: 14px 1fr auto; } .fsince svg { height: 130px; } }
+/* the funnel's stages across the chart: a lane each, a numbered line where each qualified */
+.fsince { position: relative; }
+.fsbadges { position: relative; height: 0; }
+.fsbadge { position: absolute; top: -166px; transform: translateX(-50%); width: 16px; height: 16px; border-radius: 50%;
+  font-size: 10px; font-weight: 700; line-height: 16px; text-align: center; color: #fff; }
+.fsbadge.static { position: static; transform: none; display: inline-block; margin-right: 6px; flex: none; }
+.fsbadge.s0, .fslpart.s0 { background: #3b82f6; } .fsbadge.s1, .fslpart.s1 { background: #8b5cf6; }
+.fsbadge.s2, .fslpart.s2 { background: #0d9488; } .fsbadge.s3, .fslpart.s3 { background: var(--gold); }
+.fsstage { stroke-width: 1; stroke-dasharray: 3 4; opacity: .8; }
+.fsstage.s0 { stroke: #3b82f6; } .fsstage.s1 { stroke: #8b5cf6; } .fsstage.s2 { stroke: #0d9488; } .fsstage.s3 { stroke: var(--gold); }
+.fslanes { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+.fslane { display: flex; flex-direction: column; gap: 3px; }
+.fslname { display: flex; align-items: center; font-size: 12.5px; min-width: 0; }
+.fslname b { font-weight: 600; } .fslname .m { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fsltrack { position: relative; height: 10px; background: var(--ang-track); border-radius: 99px; }
+.fslpart { position: absolute; top: 0; bottom: 0; border-radius: 99px; opacity: .85; }
+.fslpart.before { border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.fslnone { position: absolute; left: 8px; top: -2px; font-size: 11px; }
+@media (max-width: 640px) { .fsbadge { top: -136px; } }

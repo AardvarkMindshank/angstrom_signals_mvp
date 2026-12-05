@@ -4171,5 +4171,10 @@
   "Checked {when}, on the latest prices then.": "{when}にチェック（その時点の最新価格）。",
   "As of the {when} close": "{when}の終値時点",
   "market closed": "休場中",
-  "**Every moment is spelled out, in your own time.** On an asset's Sets & funnels tab, each funnel says when the asset reached its place (\"Candidate since Fri 5 Dec, 04:00\"), the close each stage was checked at, when each began holding, and when the next check is (or that the market is closed until then). A check that is more than two hours overdue is marked, so an old answer can't pass for a current one. A Candidate or Flagged asset also gets a chart on the funnel's last timeframe with that moment marked and the price then against now; the funnel view marks it on its large chart too.": "**すべての時点を、あなたの現地時刻で示します。** 銘柄の「セットとファネル」タブでは、各ファネルが、銘柄がその位置に到達した時点（「候補（12月5日(金) 04:00から）」）、各段階がチェックされた終値時点、各段階が維持され始めた時点、次のチェック時刻（または市場がそれまで休場であること）を示します。2時間以上遅れたチェックには印が付き、古い回答が最新のものと見誤られません。候補またはフラグ付きの銘柄には、ファネル最後の時間足のチャートも表示され、その時点に印が付き、当時の価格と現在の価格を比べられます。ファネル表示でも大きなチャートに印が付きます。"
+  "**Every moment is spelled out, in your own time.** On an asset's Sets & funnels tab, each funnel says when the asset reached its place (\"Candidate since Fri 5 Dec, 04:00\"), the close each stage was checked at, when each began holding, and when the next check is (or that the market is closed until then). A check that is more than two hours overdue is marked, so an old answer can't pass for a current one. A Candidate or Flagged asset also gets a chart on the funnel's last timeframe with that moment marked and the price then against now; the funnel view marks it on its large chart too.": "**すべての時点を、あなたの現地時刻で示します。** 銘柄の「セットとファネル」タブでは、各ファネルが、銘柄がその位置に到達した時点（「候補（12月5日(金) 04:00から）」）、各段階がチェックされた終値時点、各段階が維持され始めた時点、次のチェック時刻（または市場がそれまで休場であること）を示します。2時間以上遅れたチェックには印が付き、古い回答が最新のものと見誤られません。候補またはフラグ付きの銘柄には、ファネル最後の時間足のチャートも表示され、その時点に印が付き、当時の価格と現在の価格を比べられます。ファネル表示でも大きなチャートに印が付きます。",
+  "Holding from before this chart, since {when}": "このチャートより前から維持（{when}から）",
+  "Holding from {when}": "{when}から維持",
+  "until {when}": "{when}まで",
+  "still holding": "維持中",
+  "Not holding in this period": "この期間は維持されていません"
 }

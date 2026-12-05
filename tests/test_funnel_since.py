@@ -85,3 +85,36 @@ def test_a_floor_on_an_early_stage_does_not_blur_a_later_exact_one(monkeypatch):
     fr.backfill_since(S({}), f, {"URI": st}, "equity", pd.Timestamp("2026-12-05", tz="UTC"))
     assert st.stages[0].since_floor and not st.stages[1].since_floor
     assert st.stages[1].held_since == hourly[3][0]
+
+
+def test_record_keeps_each_stages_track():
+    st = fn.CoinState.new(2)
+    fn.record(st, 0, fn.YES, "2026-12-01T00:00:00+00:00")
+    fn.record(st, 1, fn.YES, "2026-12-01T04:00:00+00:00")
+    fn.record(st, 0, fn.NO, "2026-12-02T00:00:00+00:00")
+    fn.record(st, 0, fn.NO, "2026-12-03T00:00:00+00:00")       # stage 1 stops holding, and stage 2 with it
+    fn.record(st, 0, fn.YES, "2026-12-04T00:00:00+00:00")
+    assert st.stages[0].track == [["2026-12-01T00:00:00+00:00", "2026-12-03T00:00:00+00:00"],
+                                  ["2026-12-04T00:00:00+00:00", None]]
+    assert st.stages[1].track == [["2026-12-01T04:00:00+00:00", "2026-12-03T00:00:00+00:00"]]
+
+
+def test_track_from_answers_steps_back_and_requalifies():
+    daily = _closes("yes", "yes", "no", "no", "yes", start="2026-12-01T00:00:00+00:00")
+    hourly = _closes("yes", "yes", "yes", "no", "yes", start="2026-12-01T00:30:00+00:00")
+    d, h = fn.track_from_answers([daily, hourly])
+    assert d == [[daily[0][0], daily[3][0]], [daily[4][0], None]]
+    assert h == [[hourly[0][0], daily[3][0]], [hourly[4][0], None]]    # cut where the daily stopped; back at its own Yes
+
+
+def test_backfill_tracks_only_for_assets_holding_a_stage(monkeypatch):
+    monkeypatch.setattr("what_followed.logic_hash", lambda doc: doc["name"])
+    f = {"stages": [{"timeframe": "1D", "set_body": {"name": "d"}}, {"timeframe": "1h", "set_body": {"name": "h"}}]}
+    held = fn.CoinState.from_dict({"stages": [{"held": True, "answer": "yes", "held_since": "2026-12-04T00:00:00+00:00"}, {}]}, 2)
+    pool = fn.CoinState.from_dict({"stages": [{}, {}]}, 2)
+    class S(_Store):
+        def answer_history(self, lh, keys, since):
+            return {"crypto:a": _closes("yes", start="2026-12-04T00:00:00+00:00")} if lh == "d" else {}
+    changed = fr.backfill_tracks(S({}), f, {"a": held, "b": pool}, "crypto", pd.Timestamp("2026-12-05", tz="UTC"))
+    assert changed == {"a"} and held.tracked and not pool.tracked
+    assert held.stages[0].track == [["2026-12-04T00:00:00+00:00", None]] and held.stages[1].track == []

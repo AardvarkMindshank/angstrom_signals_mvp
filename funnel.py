@@ -45,6 +45,7 @@ class StageState:
     line: str | None = None              # the deciding line, in words, from the Set's decision
     held_since: str | None = None        # the close it began holding at, this time (ISO, UTC); None while not held
     since_floor: bool = False            # held_since was worked out from stored answers that start there: "at least"
+    track: list = field(default_factory=list)   # [[began, ended or None], ...]: when it held, the last TRACK_DAYS
 
 
 @dataclass
@@ -52,6 +53,7 @@ class CoinState:
     stages: list[StageState] = field(default_factory=list)
     latched: bool = False                # a Candidate alert went out and the coin is still a Candidate
     left_pool: bool = False              # no longer in the funnel's pool: not checked, never alerted, not a failure
+    tracked: bool = True                 # each stage's track is complete (False: saved before tracks were kept)
 
     @classmethod
     def new(cls, n: int) -> "CoinState":
@@ -67,7 +69,8 @@ class CoinState:
         known = set(StageState.__dataclass_fields__)
         stages = [StageState(**{k: v for k, v in s.items() if k in known}) for s in (d.get("stages") or [])][:n]
         stages += [StageState() for _ in range(n - len(stages))]
-        return cls(stages=stages, latched=bool(d.get("latched")), left_pool=bool(d.get("left_pool")))
+        return cls(stages=stages, latched=bool(d.get("latched")), left_pool=bool(d.get("left_pool")),
+                   tracked=bool(d.get("tracked", False)))
 
 
 def reachable(state: CoinState, k: int) -> bool:
@@ -84,9 +87,11 @@ def record(state: CoinState, k: int, answer: str, at: str, line: str | None = No
     if s.checked_at == at and s.answer == answer:  # the same close again (a re-run): counted once, not twice
         return state
     s.answer, s.checked_at, s.line = answer, at, line
+    was = s.held
     if answer == YES:
         if not s.held:                              # begins holding now (5 Dec 2026: "Candidate since …")
             s.held_since, s.since_floor = at, False
+            _open(s, at)
         s.held, s.no_run, s.unknown_run = True, 0, 0
     elif answer == NO:
         s.no_run, s.unknown_run = s.no_run + 1, 0
@@ -97,11 +102,80 @@ def record(state: CoinState, k: int, answer: str, at: str, line: str | None = No
         if s.unknown_run >= PENDING_CLOSES_TO_LEAVE:
             s.held = False
     if not s.held:                                  # (3) the stages after it drop at once
+        if was:
+            _close(s, at)
         s.held_since, s.since_floor = None, False
         for later in state.stages[k + 1:]:
+            if later.held:
+                _close(later, at)
             later.held, later.answer, later.no_run, later.unknown_run = False, None, 0, 0
             later.held_since, later.since_floor = None, False
     return state
+
+
+TRACK_DAYS = 60
+
+
+def _open(s: StageState, at: str) -> None:
+    s.track = _trim(list(s.track or []) + [[at, None]], at)
+
+
+def _close(s: StageState, at: str) -> None:
+    track = list(s.track or [])
+    if track and track[-1][1] is None:
+        track[-1] = [track[-1][0], at]
+    s.track = _trim(track, at)
+
+
+def _trim(track: list, now: str) -> list:
+    """Only the last TRACK_DAYS of a stage's track (an open span is always kept)."""
+    from datetime import datetime, timedelta
+
+    try:
+        cut = (datetime.fromisoformat(now) - timedelta(days=TRACK_DAYS)).isoformat()
+    except ValueError:
+        return track[-20:]
+    return [t for t in track if t[1] is None or t[1] >= cut][-20:]
+
+
+def track_from_answers(answers: list[list[tuple[str, str]]], flicker: bool = True) -> list[list]:
+    """Each stage's track ([[began, ended or None]]) replayed from its stored answers, oldest first, the way record()
+    builds it: a Yes starts holding, NO_CLOSES_TO_LEAVE Nos (one without the flicker rule) or PENDING_CLOSES_TO_LEAVE
+    Unknowns in a row end it, and a stage holds only while the stage before it holds: it ends when that one does, and
+    starts again only at its own next Yes after that one holds again. For stages saved before tracks were kept."""
+    out, prev = [], None
+    for rows in answers:
+        rows = sorted(rows)
+        windows = prev if prev is not None else [[None, None]]
+        spans = []
+        for oa, ob in windows:
+            inside = [(c, a) for c, a in rows if (oa is None or c >= oa) and (ob is None or c < ob)]
+            spans += _replay(inside, flicker, ob)
+        out.append(spans)
+        prev = spans
+    return out
+
+
+def _replay(rows: list, flicker: bool, cut: str | None) -> list:
+    spans, start, nos, unknowns = [], None, 0, 0
+    for close, answer in rows:
+        if answer == YES:
+            nos = unknowns = 0
+            if start is None:
+                start = close
+        elif answer == NO:
+            nos, unknowns = nos + 1, 0
+            if start is not None and nos >= (NO_CLOSES_TO_LEAVE if flicker else 1):
+                spans.append([start, close])
+                start = None
+        else:
+            unknowns += 1
+            if start is not None and unknowns >= PENDING_CLOSES_TO_LEAVE:
+                spans.append([start, close])
+                start = None
+    if start is not None:
+        spans.append([start, cut])
+    return spans
 
 
 def place(state: CoinState) -> dict:

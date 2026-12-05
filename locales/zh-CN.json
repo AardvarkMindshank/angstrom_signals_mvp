@@ -4171,5 +4171,10 @@
   "Checked {when}, on the latest prices then.": "于 {when} 检查，使用当时的最新价格。",
   "As of the {when} close": "截至 {when} 收盘",
   "market closed": "休市",
-  "**Every moment is spelled out, in your own time.** On an asset's Sets & funnels tab, each funnel says when the asset reached its place (\"Candidate since Fri 5 Dec, 04:00\"), the close each stage was checked at, when each began holding, and when the next check is (or that the market is closed until then). A check that is more than two hours overdue is marked, so an old answer can't pass for a current one. A Candidate or Flagged asset also gets a chart on the funnel's last timeframe with that moment marked and the price then against now; the funnel view marks it on its large chart too.": "**每个时刻都写明，按你的本地时间。** 在资产的“条件集与漏斗”标签页中，每个漏斗会说明资产何时到达当前位置（“候选，自 12月5日周五 04:00 起”）、每个阶段在哪次收盘时检查、每个阶段自何时起成立，以及下一次检查的时间（或市场在此之前休市）。逾期超过两小时的检查会被标记，避免旧答案被当作当前答案。候选或被标记的资产还会显示漏斗最后时间框架的图表，标出该时刻并对比当时与现在的价格；漏斗视图也会在大图上标出。"
+  "**Every moment is spelled out, in your own time.** On an asset's Sets & funnels tab, each funnel says when the asset reached its place (\"Candidate since Fri 5 Dec, 04:00\"), the close each stage was checked at, when each began holding, and when the next check is (or that the market is closed until then). A check that is more than two hours overdue is marked, so an old answer can't pass for a current one. A Candidate or Flagged asset also gets a chart on the funnel's last timeframe with that moment marked and the price then against now; the funnel view marks it on its large chart too.": "**每个时刻都写明，按你的本地时间。** 在资产的“条件集与漏斗”标签页中，每个漏斗会说明资产何时到达当前位置（“候选，自 12月5日周五 04:00 起”）、每个阶段在哪次收盘时检查、每个阶段自何时起成立，以及下一次检查的时间（或市场在此之前休市）。逾期超过两小时的检查会被标记，避免旧答案被当作当前答案。候选或被标记的资产还会显示漏斗最后时间框架的图表，标出该时刻并对比当时与现在的价格；漏斗视图也会在大图上标出。",
+  "Holding from before this chart, since {when}": "在本图表之前已成立，自 {when} 起",
+  "Holding from {when}": "自 {when} 起成立",
+  "until {when}": "直到 {when}",
+  "still holding": "仍成立",
+  "Not holding in this period": "此期间未成立"
 }

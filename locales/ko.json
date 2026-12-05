@@ -4171,5 +4171,10 @@
   "Checked {when}, on the latest prices then.": "{when}에 확인(당시 최신 가격 기준).",
   "As of the {when} close": "{when} 종가 기준",
   "market closed": "시장 마감",
-  "**Every moment is spelled out, in your own time.** On an asset's Sets & funnels tab, each funnel says when the asset reached its place (\"Candidate since Fri 5 Dec, 04:00\"), the close each stage was checked at, when each began holding, and when the next check is (or that the market is closed until then). A check that is more than two hours overdue is marked, so an old answer can't pass for a current one. A Candidate or Flagged asset also gets a chart on the funnel's last timeframe with that moment marked and the price then against now; the funnel view marks it on its large chart too.": "**모든 시점을 내 시간대로 보여줍니다.** 자산의 세트 및 퍼널 탭에서 각 퍼널은 자산이 그 자리에 도달한 시점(\"12월 5일(금) 04:00부터 후보\"), 각 단계가 확인된 종가 시점, 각 단계가 유지되기 시작한 시점, 다음 확인 시각(또는 그때까지 시장이 닫혀 있음)을 알려줍니다. 2시간 넘게 늦어진 확인은 표시되어 오래된 답이 최신처럼 보이지 않습니다. 후보 또는 표시된 자산에는 퍼널 마지막 시간 단위의 차트도 나오며, 그 순간이 표시되고 당시 가격과 현재 가격을 비교합니다. 퍼널 보기도 큰 차트에 표시합니다."
+  "**Every moment is spelled out, in your own time.** On an asset's Sets & funnels tab, each funnel says when the asset reached its place (\"Candidate since Fri 5 Dec, 04:00\"), the close each stage was checked at, when each began holding, and when the next check is (or that the market is closed until then). A check that is more than two hours overdue is marked, so an old answer can't pass for a current one. A Candidate or Flagged asset also gets a chart on the funnel's last timeframe with that moment marked and the price then against now; the funnel view marks it on its large chart too.": "**모든 시점을 내 시간대로 보여줍니다.** 자산의 세트 및 퍼널 탭에서 각 퍼널은 자산이 그 자리에 도달한 시점(\"12월 5일(금) 04:00부터 후보\"), 각 단계가 확인된 종가 시점, 각 단계가 유지되기 시작한 시점, 다음 확인 시각(또는 그때까지 시장이 닫혀 있음)을 알려줍니다. 2시간 넘게 늦어진 확인은 표시되어 오래된 답이 최신처럼 보이지 않습니다. 후보 또는 표시된 자산에는 퍼널 마지막 시간 단위의 차트도 나오며, 그 순간이 표시되고 당시 가격과 현재 가격을 비교합니다. 퍼널 보기도 큰 차트에 표시합니다.",
+  "Holding from before this chart, since {when}": "이 차트 이전부터 유지, {when}부터",
+  "Holding from {when}": "{when}부터 유지",
+  "until {when}": "{when}까지",
+  "still holding": "유지 중",
+  "Not holding in this period": "이 기간에는 유지되지 않음"
 }
