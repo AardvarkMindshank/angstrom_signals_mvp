@@ -116,7 +116,7 @@ function MaxPain({ assetKey, crypto }) {
       {pain === undefined ? <p className="sub">{T("Loading…")}</p> : pain ? (
         <>
           <p className="sub">{crypto ? T("The price at which the most options would expire worthless at the next expiry, from Deribit's open options.")
-            : T("The price at which the most options would expire worthless at the next monthly expiry, from the open options contracts.")}</p>
+            : T("The price at which the most options would expire worthless at the next expiry, from the open options contracts.")}</p>
           <div className="facts">
             <span>{T("Max pain")} <b>{usd(pain.max_pain)}</b></span>
             <span>{T("Expiry")} <b>{dayMonthYear(pain.expiry)}</b></span>

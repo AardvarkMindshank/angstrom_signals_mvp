@@ -4035,7 +4035,6 @@
   "Saved. It's kept with this reading and clears with it, like the thumbs.": "保存しました。この読み取りとともに保存され、親指の評価と同様に一緒に消えます。",
   "CoinGlass's own liquidation heatmap for this coin, in a new tab.": "このコインのCoinGlass清算ヒートマップを新しいタブで開きます。",
   "CoinGlass liquidation heatmap": "CoinGlass清算ヒートマップ",
-  "The price at which the most options would expire worthless at the next monthly expiry, from the open options contracts.": "次の月次満期で最も多くのオプションが無価値で満期を迎える価格。未決済のオプション契約から算出。",
   "No options figures are recorded for this stock yet, so Max pain isn't available.": "この株式のオプションデータはまだ記録されていないため、Max painは利用できません。",
   "The options figures couldn't be loaded just now. Try again in a minute or two.": "オプションのデータを今は読み込めませんでした。1〜2分後にもう一度お試しください。",
   "This stock has no options expiring in the next two months.": "この株式には今後2か月以内に満期を迎えるオプションがありません。",
@@ -4144,5 +4143,8 @@
   "The funnel drawn top to bottom, with charts of each stage's assets": "ファネルを上から下へ描き、各段階の銘柄をチャート表示",
   "**The funnel view.** On Watchlists, in Dynamic funnel, switch from **Table** to **Funnel** to see the funnel drawn top to bottom: the pool, each stage, then Candidates, with the assets' logos in each band. Click a band and its assets are charted beside it: the first large with daily candles, a thin strip for each of the rest, with green bands on the days the funnel's daily stage said Yes. Click a strip, or a logo in the funnel, to put that asset on top. Your choice of Table or Funnel is remembered for each market.": "**ファネル表示。** ウォッチリストのダイナミックファネルで**表**から**ファネル**に切り替えると、ファネルを上から下へ表示します：プール、各段階、そして候補。各帯には銘柄のロゴが並びます。帯をクリックすると、その銘柄が横にチャート表示されます：最初の銘柄は日足の大きなチャート、残りは細いライン。ファネルの日足段階が「はい」だった日は緑の帯です。ラインやファネル内のロゴをクリックすると、その銘柄が一番上に表示されます。表かファネルかの選択は市場ごとに記憶されます。",
   "Working out the last 30 days… The first look each day can take up to half a minute.": "直近30日を計算中…その日最初の表示には最大30秒ほどかかることがあります。",
-  "Working out the charts… The first look each day can take up to half a minute.": "チャートを準備中…その日最初の表示には最大30秒ほどかかることがあります。"
+  "Working out the charts… The first look each day can take up to half a minute.": "チャートを準備中…その日最初の表示には最大30秒ほどかかることがあります。",
+  "Lead": "リード",
+  "How closely each row lined up with the move that followed, from −1 to +1": "各行がその後の値動きとどれだけ一致したか（−1〜+1）",
+  "The price at which the most options would expire worthless at the next expiry, from the open options contracts.": "次の満期で最も多くのオプションが無価値で満期を迎える価格。未決済のオプション契約から算出。"
 }

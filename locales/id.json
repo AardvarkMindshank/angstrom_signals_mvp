@@ -4035,7 +4035,6 @@
   "Saved. It's kept with this reading and clears with it, like the thumbs.": "Tersimpan. Disimpan bersama pembacaan ini dan terhapus bersamanya, seperti jempol.",
   "CoinGlass's own liquidation heatmap for this coin, in a new tab.": "Peta panas likuidasi CoinGlass untuk koin ini, di tab baru.",
   "CoinGlass liquidation heatmap": "Peta panas likuidasi CoinGlass",
-  "The price at which the most options would expire worthless at the next monthly expiry, from the open options contracts.": "Harga saat paling banyak opsi akan kedaluwarsa tanpa nilai pada jatuh tempo bulanan berikutnya, dari kontrak opsi terbuka.",
   "No options figures are recorded for this stock yet, so Max pain isn't available.": "Belum ada data opsi yang tercatat untuk saham ini, jadi Max pain belum tersedia.",
   "The options figures couldn't be loaded just now. Try again in a minute or two.": "Data opsi tidak dapat dimuat saat ini. Coba lagi dalam satu atau dua menit.",
   "This stock has no options expiring in the next two months.": "Saham ini tidak punya opsi yang jatuh tempo dalam dua bulan ke depan.",
@@ -4144,5 +4143,8 @@
   "The funnel drawn top to bottom, with charts of each stage's assets": "Corong dari atas ke bawah, dengan grafik aset di tiap tahap",
   "**The funnel view.** On Watchlists, in Dynamic funnel, switch from **Table** to **Funnel** to see the funnel drawn top to bottom: the pool, each stage, then Candidates, with the assets' logos in each band. Click a band and its assets are charted beside it: the first large with daily candles, a thin strip for each of the rest, with green bands on the days the funnel's daily stage said Yes. Click a strip, or a logo in the funnel, to put that asset on top. Your choice of Table or Funnel is remembered for each market.": "**Tampilan corong.** Di Daftar pantau, pada Corong dinamis, ganti dari **Tabel** ke **Corong** untuk melihat corong dari atas ke bawah: kumpulan, tiap tahap, lalu Kandidat, dengan logo aset di setiap pita. Klik sebuah pita dan asetnya tampil dalam grafik di sampingnya: yang pertama besar dengan lilin harian, strip tipis untuk sisanya, dengan pita hijau pada hari tahap harian corong menjawab Ya. Klik strip, atau logo di corong, untuk menaruh aset itu di atas. Pilihan Tabel atau Corong diingat untuk tiap pasar.",
   "Working out the last 30 days… The first look each day can take up to half a minute.": "Menghitung 30 hari terakhir… Tampilan pertama setiap hari bisa memakan waktu hingga setengah menit.",
-  "Working out the charts… The first look each day can take up to half a minute.": "Menyiapkan grafik… Tampilan pertama setiap hari bisa memakan waktu hingga setengah menit."
+  "Working out the charts… The first look each day can take up to half a minute.": "Menyiapkan grafik… Tampilan pertama setiap hari bisa memakan waktu hingga setengah menit.",
+  "Lead": "Lead",
+  "How closely each row lined up with the move that followed, from −1 to +1": "Seberapa erat tiap baris sejalan dengan pergerakan setelahnya, dari −1 sampai +1",
+  "The price at which the most options would expire worthless at the next expiry, from the open options contracts.": "Harga saat paling banyak opsi akan kedaluwarsa tanpa nilai pada jatuh tempo berikutnya, dari kontrak opsi terbuka."
 }

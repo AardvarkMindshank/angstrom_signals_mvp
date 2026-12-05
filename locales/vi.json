@@ -4035,7 +4035,6 @@
   "Saved. It's kept with this reading and clears with it, like the thumbs.": "Đã lưu. Điểm được lưu cùng lần đánh giá này và bị xóa cùng nó, giống như nút ngón tay cái.",
   "CoinGlass's own liquidation heatmap for this coin, in a new tab.": "Bản đồ nhiệt thanh lý của CoinGlass cho đồng coin này, trong tab mới.",
   "CoinGlass liquidation heatmap": "Bản đồ nhiệt thanh lý CoinGlass",
-  "The price at which the most options would expire worthless at the next monthly expiry, from the open options contracts.": "Mức giá mà nhiều quyền chọn nhất sẽ hết hạn vô giá trị vào kỳ đáo hạn tháng tới, tính từ các hợp đồng quyền chọn đang mở.",
   "No options figures are recorded for this stock yet, so Max pain isn't available.": "Chưa có số liệu quyền chọn nào được ghi lại cho cổ phiếu này nên chưa có Max pain.",
   "The options figures couldn't be loaded just now. Try again in a minute or two.": "Hiện chưa tải được số liệu quyền chọn. Hãy thử lại sau một hai phút.",
   "This stock has no options expiring in the next two months.": "Cổ phiếu này không có quyền chọn nào đáo hạn trong hai tháng tới.",
@@ -4144,5 +4143,8 @@
   "The funnel drawn top to bottom, with charts of each stage's assets": "Phễu vẽ từ trên xuống, kèm biểu đồ tài sản của từng bước",
   "**The funnel view.** On Watchlists, in Dynamic funnel, switch from **Table** to **Funnel** to see the funnel drawn top to bottom: the pool, each stage, then Candidates, with the assets' logos in each band. Click a band and its assets are charted beside it: the first large with daily candles, a thin strip for each of the rest, with green bands on the days the funnel's daily stage said Yes. Click a strip, or a logo in the funnel, to put that asset on top. Your choice of Table or Funnel is remembered for each market.": "**Chế độ xem phễu.** Trong Danh sách theo dõi, ở Phễu động, chuyển từ **Bảng** sang **Phễu** để xem phễu từ trên xuống: Nhóm, từng bước, rồi Ứng viên, kèm logo tài sản trong mỗi dải. Nhấn vào một dải và các tài sản của nó hiện thành biểu đồ bên cạnh: tài sản đầu tiên là biểu đồ lớn với nến ngày, các tài sản còn lại là dải mảnh, có dải xanh vào những ngày bước hằng ngày của phễu trả lời Có. Nhấn vào một dải mảnh hoặc logo trong phễu để đưa tài sản đó lên đầu. Lựa chọn Bảng hay Phễu được ghi nhớ cho từng thị trường.",
   "Working out the last 30 days… The first look each day can take up to half a minute.": "Đang tính 30 ngày qua… Lần xem đầu tiên mỗi ngày có thể mất đến nửa phút.",
-  "Working out the charts… The first look each day can take up to half a minute.": "Đang chuẩn bị biểu đồ… Lần xem đầu tiên mỗi ngày có thể mất đến nửa phút."
+  "Working out the charts… The first look each day can take up to half a minute.": "Đang chuẩn bị biểu đồ… Lần xem đầu tiên mỗi ngày có thể mất đến nửa phút.",
+  "Lead": "Độ dẫn trước",
+  "How closely each row lined up with the move that followed, from −1 to +1": "Mỗi hàng khớp với biến động theo sau đến mức nào, từ −1 đến +1",
+  "The price at which the most options would expire worthless at the next expiry, from the open options contracts.": "Mức giá mà nhiều quyền chọn nhất sẽ hết hạn vô giá trị vào kỳ đáo hạn tới, tính từ các hợp đồng quyền chọn đang mở."
 }

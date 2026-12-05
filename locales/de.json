@@ -4035,7 +4035,6 @@
   "Saved. It's kept with this reading and clears with it, like the thumbs.": "Gespeichert. Er gehört zu dieser Auswertung und wird mit ihr gelöscht, wie die Daumen.",
   "CoinGlass's own liquidation heatmap for this coin, in a new tab.": "Die Liquidations-Heatmap von CoinGlass für diesen Coin, in einem neuen Tab.",
   "CoinGlass liquidation heatmap": "CoinGlass-Liquidations-Heatmap",
-  "The price at which the most options would expire worthless at the next monthly expiry, from the open options contracts.": "Der Preis, bei dem beim nächsten monatlichen Verfall die meisten Optionen wertlos verfallen würden, aus den offenen Optionskontrakten.",
   "No options figures are recorded for this stock yet, so Max pain isn't available.": "Für diese Aktie sind noch keine Optionsdaten erfasst, daher ist Max Pain nicht verfügbar.",
   "The options figures couldn't be loaded just now. Try again in a minute or two.": "Die Optionsdaten konnten gerade nicht geladen werden. Versuche es in ein, zwei Minuten erneut.",
   "This stock has no options expiring in the next two months.": "Diese Aktie hat keine Optionen, die in den nächsten zwei Monaten verfallen.",
@@ -4144,5 +4143,8 @@
   "The funnel drawn top to bottom, with charts of each stage's assets": "Der Funnel von oben nach unten, mit Charts der Assets jeder Stufe",
   "**The funnel view.** On Watchlists, in Dynamic funnel, switch from **Table** to **Funnel** to see the funnel drawn top to bottom: the pool, each stage, then Candidates, with the assets' logos in each band. Click a band and its assets are charted beside it: the first large with daily candles, a thin strip for each of the rest, with green bands on the days the funnel's daily stage said Yes. Click a strip, or a logo in the funnel, to put that asset on top. Your choice of Table or Funnel is remembered for each market.": "**Die Funnel-Ansicht.** Wechsle unter Watchlists im Dynamischen Funnel von **Tabelle** zu **Funnel**, um den Funnel von oben nach unten zu sehen: den Pool, jede Stufe, dann die Kandidaten, mit den Logos der Assets in jedem Band. Klicke auf ein Band, und seine Assets erscheinen daneben im Chart: das erste groß mit Tageskerzen, für jedes weitere ein schmaler Streifen, mit grünen Bändern an den Tagen, an denen die tägliche Stufe des Funnels Ja sagte. Klicke auf einen Streifen oder ein Logo im Funnel, um dieses Asset nach oben zu holen. Deine Wahl zwischen Tabelle und Funnel wird für jeden Markt gespeichert.",
   "Working out the last 30 days… The first look each day can take up to half a minute.": "Die letzten 30 Tage werden berechnet … Der erste Blick am Tag kann bis zu einer halben Minute dauern.",
-  "Working out the charts… The first look each day can take up to half a minute.": "Die Charts werden berechnet … Der erste Blick am Tag kann bis zu einer halben Minute dauern."
+  "Working out the charts… The first look each day can take up to half a minute.": "Die Charts werden berechnet … Der erste Blick am Tag kann bis zu einer halben Minute dauern.",
+  "Lead": "Vorlauf",
+  "How closely each row lined up with the move that followed, from −1 to +1": "Wie eng jede Zeile mit der folgenden Bewegung übereinstimmte, von −1 bis +1",
+  "The price at which the most options would expire worthless at the next expiry, from the open options contracts.": "Der Preis, bei dem beim nächsten Verfall die meisten Optionen wertlos verfallen würden, aus den offenen Optionskontrakten."
 }

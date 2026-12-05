@@ -2444,6 +2444,8 @@ html:not(.night) .rpscrollwrap { border-color: #d5dde8; background: rgba(20,40,8
 .mxc.no { background: rgba(194,51,63,.16); color: var(--bad); }
 .mxend { font-size: 13px; font-weight: 600; color: var(--ang-muted); }
 .mxend.clear { color: var(--good); font-weight: 700; }
+.mxend.mxhead { font-size: 12px; font-weight: 600; color: var(--ang-muted); text-transform: uppercase; letter-spacing: .04em; }
+.mxhead { min-height: 0; }
 .mxaxis { display: flex; justify-content: space-between; font-size: 12px; }
 .mxkey { display: flex; align-items: center; gap: 10px; font-size: 12px; flex-wrap: wrap; }
 .mxbar { width: 120px; height: 10px; border-radius: 99px; background: linear-gradient(90deg, #b3263a, #d98a2b, #8a94a3, #3c9f6a, #0b7a4f); }
@@ -2451,6 +2453,7 @@ html:not(.night) .rpscrollwrap { border-color: #d5dde8; background: rgba(20,40,8
 @media (max-width: 760px) {
   .mxgrid { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; grid-auto-flow: row dense; }
   .mxgrid > .mxname { grid-column: 1; }
+  .mxgrid > .mxhead:not(.mxend) { display: none; }
   .mxgrid > .mxend { grid-column: 2; text-align: right; }
   .mxgrid > .mxprice, .mxgrid > .mxcells, .mxgrid > .mxaxis { grid-column: 1 / -1; margin-bottom: 8px; }
   .mxcells { gap: 2px; }
@@ -2472,8 +2475,8 @@ html:not(.night) .rpscrollwrap { border-color: #d5dde8; background: rgba(20,40,8
 .evrow { display: grid; grid-template-columns: 74px minmax(0, 1fr) 56px; gap: 12px; align-items: center; font-size: 13px; }
 .evrow b { text-align: right; }
 .evtrack { position: relative; height: 14px; background: var(--ang-track); border-radius: 99px; }
-.evband { position: absolute; top: 0; bottom: 0; background: var(--ang-border); border-radius: 99px; opacity: .9; }
-.night .evband, :root.night .evband { background: rgba(255,255,255,.12); }
+.evband { position: absolute; top: 0; bottom: 0; background: rgba(91,102,117,.28); border-radius: 99px; min-width: 4px; }
+.night .evband, :root.night .evband { background: rgba(255,255,255,.18); }
 .evzero { position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--ang-muted); }
 .evfill { position: absolute; top: 3px; bottom: 3px; border-radius: 99px; background: var(--grey); }
 .evfill.clear { background: var(--good); }

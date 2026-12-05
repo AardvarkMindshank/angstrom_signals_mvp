@@ -49,6 +49,7 @@ export default function Matrix({ assetKey }) {
         </div>
       </div>
       <div className="mxgrid">
+        <div className="mxname mxhead" /><div className="mxhead" /><div className="mxend mxhead" title={T("How closely each row lined up with the move that followed, from −1 to +1")}>{T("Lead")}</div>
         <div className="mxname"><span>{T("Price")}</span></div>
         <svg className="mxprice" role="img" aria-label={T("Daily close over the last 30 days")} viewBox="0 0 900 60" preserveAspectRatio="none">
           <polyline points={pts} fill="none" stroke="var(--gold)" strokeWidth="2" vectorEffect="non-scaling-stroke" />

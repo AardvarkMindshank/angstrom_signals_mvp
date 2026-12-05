@@ -4035,7 +4035,6 @@
   "Saved. It's kept with this reading and clears with it, like the thumbs.": "Kaydedildi. Bu okumayla birlikte saklanır ve başparmaklar gibi onunla birlikte silinir.",
   "CoinGlass's own liquidation heatmap for this coin, in a new tab.": "Bu coin için CoinGlass'ın tasfiye ısı haritası, yeni sekmede.",
   "CoinGlass liquidation heatmap": "CoinGlass tasfiye ısı haritası",
-  "The price at which the most options would expire worthless at the next monthly expiry, from the open options contracts.": "Bir sonraki aylık vadede en fazla opsiyonun değersiz sona ereceği fiyat; açık opsiyon sözleşmelerinden.",
   "No options figures are recorded for this stock yet, so Max pain isn't available.": "Bu hisse için henüz opsiyon verisi kaydedilmedi, bu yüzden Max pain yok.",
   "The options figures couldn't be loaded just now. Try again in a minute or two.": "Opsiyon verileri şu anda yüklenemedi. Bir iki dakika sonra tekrar dene.",
   "This stock has no options expiring in the next two months.": "Bu hissenin önümüzdeki iki ay içinde vadesi dolan opsiyonu yok.",
@@ -4144,5 +4143,8 @@
   "The funnel drawn top to bottom, with charts of each stage's assets": "Yukarıdan aşağıya huni, her aşamanın varlıklarının grafikleriyle",
   "**The funnel view.** On Watchlists, in Dynamic funnel, switch from **Table** to **Funnel** to see the funnel drawn top to bottom: the pool, each stage, then Candidates, with the assets' logos in each band. Click a band and its assets are charted beside it: the first large with daily candles, a thin strip for each of the rest, with green bands on the days the funnel's daily stage said Yes. Click a strip, or a logo in the funnel, to put that asset on top. Your choice of Table or Funnel is remembered for each market.": "**Huni görünümü.** İzleme listelerinde, Dinamik hunide **Tablo**'dan **Huni**'ye geçerek huniyi yukarıdan aşağıya gör: havuz, her aşama, ardından Adaylar; her bantta varlıkların logolarıyla. Bir banda tıkla, varlıkları yanında grafiklerde gösterilir: ilki günlük mumlarla büyük, diğerleri birer ince şerit; hunin günlük aşamasının Evet dediği günler yeşil bantlarla. Bir şeride veya hunideki bir logoya tıklayarak o varlığı en üste al. Tablo ya da Huni seçimin her piyasa için hatırlanır.",
   "Working out the last 30 days… The first look each day can take up to half a minute.": "Son 30 gün hesaplanıyor… Her günün ilk açılışı yarım dakikaya kadar sürebilir.",
-  "Working out the charts… The first look each day can take up to half a minute.": "Grafikler hazırlanıyor… Her günün ilk açılışı yarım dakikaya kadar sürebilir."
+  "Working out the charts… The first look each day can take up to half a minute.": "Grafikler hazırlanıyor… Her günün ilk açılışı yarım dakikaya kadar sürebilir.",
+  "Lead": "Öncülük",
+  "How closely each row lined up with the move that followed, from −1 to +1": "Her satırın ardından gelen hareketle ne kadar örtüştüğü, −1'den +1'e",
+  "The price at which the most options would expire worthless at the next expiry, from the open options contracts.": "Bir sonraki vadede en fazla opsiyonun değersiz sona ereceği fiyat; açık opsiyon sözleşmelerinden."
 }

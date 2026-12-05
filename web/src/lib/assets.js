@@ -129,16 +129,25 @@ export const tide = once(async () => {
   return (((must(await supabase.from("tides_daily").select("day,body").order("day", { ascending: false }).limit(1)) || [])[0]) || {}).body || null;
 });
 
+// Max pain for the next expiry after today (as the classic app opens it): the latest snapshot's rows, one per expiry,
+// and of those the soonest expiry not yet past (5 Dec 2026: the latest row alone could be yesterday's expiry).
 export async function maxPain(key) {
   try {
-    return ((must(await supabase.from("options_pain").select("recorded_at,expiry,spot,max_pain,call_oi,put_oi,strikes,source")
-      .eq("asset_key", key).order("recorded_at", { ascending: false }).limit(1)) || [])[0]) || null;
+    const rows = must(await supabase.from("options_pain").select("recorded_at,expiry,spot,max_pain,call_oi,put_oi,strikes,source")
+      .eq("asset_key", key).order("recorded_at", { ascending: false }).limit(20)) || [];
+    if (!rows.length) return null;
+    const today = new Date().toISOString().slice(0, 10);
+    const latest = rows.filter((r) => String(r.recorded_at).slice(0, 10) === String(rows[0].recorded_at).slice(0, 10));
+    const ahead = rows.filter((r) => String(r.expiry) >= today).sort((a, b) => String(a.expiry).localeCompare(String(b.expiry))
+      || String(b.recorded_at).localeCompare(String(a.recorded_at)));
+    return ahead[0] || latest[0];
   } catch (e) { return null; }
 }
 
 export async function earningsHistory(ticker) {
   try {
-    return must(await supabase.from("earnings_history").select("report_date").eq("ticker", ticker)
+    const today = new Date().toISOString().slice(0, 10);       // past reports only (the table also holds the next one)
+    return must(await supabase.from("earnings_history").select("report_date").eq("ticker", ticker).lt("report_date", today)
       .order("report_date", { ascending: false }).limit(8)) || [];
   } catch (e) { return []; }
 }

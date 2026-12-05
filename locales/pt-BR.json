@@ -4035,7 +4035,6 @@
   "Saved. It's kept with this reading and clears with it, like the thumbs.": "Salvo. Fica com esta leitura e é apagado com ela, como os polegares.",
   "CoinGlass's own liquidation heatmap for this coin, in a new tab.": "O mapa de calor de liquidações da CoinGlass para esta moeda, numa nova aba.",
   "CoinGlass liquidation heatmap": "Mapa de calor de liquidações da CoinGlass",
-  "The price at which the most options would expire worthless at the next monthly expiry, from the open options contracts.": "O preço em que mais opções venceriam sem valor no próximo vencimento mensal, a partir dos contratos de opções em aberto.",
   "No options figures are recorded for this stock yet, so Max pain isn't available.": "Ainda não há dados de opções registrados para esta ação, então o Max pain não está disponível.",
   "The options figures couldn't be loaded just now. Try again in a minute or two.": "Não foi possível carregar os dados de opções agora. Tente de novo em um ou dois minutos.",
   "This stock has no options expiring in the next two months.": "Esta ação não tem opções vencendo nos próximos dois meses.",
@@ -4144,5 +4143,8 @@
   "The funnel drawn top to bottom, with charts of each stage's assets": "O funil de cima para baixo, com gráficos dos ativos de cada etapa",
   "**The funnel view.** On Watchlists, in Dynamic funnel, switch from **Table** to **Funnel** to see the funnel drawn top to bottom: the pool, each stage, then Candidates, with the assets' logos in each band. Click a band and its assets are charted beside it: the first large with daily candles, a thin strip for each of the rest, with green bands on the days the funnel's daily stage said Yes. Click a strip, or a logo in the funnel, to put that asset on top. Your choice of Table or Funnel is remembered for each market.": "**A visão em funil.** Em Listas, no Funil dinâmico, mude de **Tabela** para **Funil** para ver o funil de cima para baixo: o universo, cada etapa e depois os Candidatos, com os logotipos dos ativos em cada faixa. Clique numa faixa e seus ativos aparecem em gráficos ao lado: o primeiro grande com velas diárias e uma tira fina para cada um dos demais, com faixas verdes nos dias em que a etapa diária do funil disse Sim. Clique numa tira, ou num logotipo do funil, para colocar esse ativo no topo. Sua escolha entre Tabela e Funil é lembrada para cada mercado.",
   "Working out the last 30 days… The first look each day can take up to half a minute.": "Calculando os últimos 30 dias… A primeira vez a cada dia pode levar até meio minuto.",
-  "Working out the charts… The first look each day can take up to half a minute.": "Preparando os gráficos… A primeira vez a cada dia pode levar até meio minuto."
+  "Working out the charts… The first look each day can take up to half a minute.": "Preparando os gráficos… A primeira vez a cada dia pode levar até meio minuto.",
+  "Lead": "Antecipação",
+  "How closely each row lined up with the move that followed, from −1 to +1": "Quanto cada linha acompanhou o movimento seguinte, de −1 a +1",
+  "The price at which the most options would expire worthless at the next expiry, from the open options contracts.": "O preço em que mais opções venceriam sem valor no próximo vencimento, a partir dos contratos de opções em aberto."
 }

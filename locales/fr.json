@@ -4035,7 +4035,6 @@
   "Saved. It's kept with this reading and clears with it, like the thumbs.": "Enregistré. Il reste lié à cette lecture et s'efface avec elle, comme les pouces.",
   "CoinGlass's own liquidation heatmap for this coin, in a new tab.": "La carte thermique des liquidations de CoinGlass pour cette crypto, dans un nouvel onglet.",
   "CoinGlass liquidation heatmap": "Carte thermique des liquidations CoinGlass",
-  "The price at which the most options would expire worthless at the next monthly expiry, from the open options contracts.": "Le prix auquel le plus d'options expireraient sans valeur à la prochaine échéance mensuelle, d'après les contrats d'options ouverts.",
   "No options figures are recorded for this stock yet, so Max pain isn't available.": "Aucune donnée d'options n'est encore enregistrée pour cette action, donc Max pain n'est pas disponible.",
   "The options figures couldn't be loaded just now. Try again in a minute or two.": "Les données d'options n'ont pas pu être chargées pour l'instant. Réessayez dans une minute ou deux.",
   "This stock has no options expiring in the next two months.": "Cette action n'a pas d'options arrivant à échéance dans les deux prochains mois.",
@@ -4144,5 +4143,8 @@
   "The funnel drawn top to bottom, with charts of each stage's assets": "L'entonnoir de haut en bas, avec les graphiques des actifs de chaque étape",
   "**The funnel view.** On Watchlists, in Dynamic funnel, switch from **Table** to **Funnel** to see the funnel drawn top to bottom: the pool, each stage, then Candidates, with the assets' logos in each band. Click a band and its assets are charted beside it: the first large with daily candles, a thin strip for each of the rest, with green bands on the days the funnel's daily stage said Yes. Click a strip, or a logo in the funnel, to put that asset on top. Your choice of Table or Funnel is remembered for each market.": "**La vue en entonnoir.** Dans Listes, en Entonnoir dynamique, passez de **Tableau** à **Entonnoir** pour voir l'entonnoir de haut en bas : l'univers, chaque étape, puis les Candidats, avec les logos des actifs dans chaque bande. Cliquez sur une bande et ses actifs s'affichent en graphiques à côté : le premier en grand avec des bougies quotidiennes, une fine bande pour chacun des autres, avec des bandes vertes les jours où l'étape quotidienne de l'entonnoir a dit Oui. Cliquez sur une bande ou un logo de l'entonnoir pour mettre cet actif en haut. Votre choix entre Tableau et Entonnoir est mémorisé pour chaque marché.",
   "Working out the last 30 days… The first look each day can take up to half a minute.": "Calcul des 30 derniers jours… La première consultation de la journée peut prendre jusqu'à une demi-minute.",
-  "Working out the charts… The first look each day can take up to half a minute.": "Préparation des graphiques… La première consultation de la journée peut prendre jusqu'à une demi-minute."
+  "Working out the charts… The first look each day can take up to half a minute.": "Préparation des graphiques… La première consultation de la journée peut prendre jusqu'à une demi-minute.",
+  "Lead": "Avance",
+  "How closely each row lined up with the move that followed, from −1 to +1": "À quel point chaque ligne a suivi le mouvement qui a suivi, de −1 à +1",
+  "The price at which the most options would expire worthless at the next expiry, from the open options contracts.": "Le prix auquel le plus d'options expireraient sans valeur à la prochaine échéance, d'après les contrats d'options ouverts."
 }

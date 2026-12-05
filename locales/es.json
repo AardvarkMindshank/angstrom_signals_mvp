@@ -4035,7 +4035,6 @@
   "Saved. It's kept with this reading and clears with it, like the thumbs.": "Guardado. Se guarda con esta lectura y se borra con ella, como los pulgares.",
   "CoinGlass's own liquidation heatmap for this coin, in a new tab.": "El mapa de calor de liquidaciones de CoinGlass para esta moneda, en una pestaña nueva.",
   "CoinGlass liquidation heatmap": "Mapa de calor de liquidaciones de CoinGlass",
-  "The price at which the most options would expire worthless at the next monthly expiry, from the open options contracts.": "El precio al que más opciones expirarían sin valor en el próximo vencimiento mensual, según los contratos de opciones abiertos.",
   "No options figures are recorded for this stock yet, so Max pain isn't available.": "Aún no hay datos de opciones registrados para esta acción, así que Max pain no está disponible.",
   "The options figures couldn't be loaded just now. Try again in a minute or two.": "No se pudieron cargar los datos de opciones ahora mismo. Inténtalo de nuevo en uno o dos minutos.",
   "This stock has no options expiring in the next two months.": "Esta acción no tiene opciones que venzan en los próximos dos meses.",
@@ -4144,5 +4143,8 @@
   "The funnel drawn top to bottom, with charts of each stage's assets": "El embudo de arriba abajo, con gráficos de los activos de cada etapa",
   "**The funnel view.** On Watchlists, in Dynamic funnel, switch from **Table** to **Funnel** to see the funnel drawn top to bottom: the pool, each stage, then Candidates, with the assets' logos in each band. Click a band and its assets are charted beside it: the first large with daily candles, a thin strip for each of the rest, with green bands on the days the funnel's daily stage said Yes. Click a strip, or a logo in the funnel, to put that asset on top. Your choice of Table or Funnel is remembered for each market.": "**La vista del embudo.** En Listas, en Embudo dinámico, cambia de **Tabla** a **Embudo** para ver el embudo de arriba abajo: el universo, cada etapa y luego los Candidatos, con los logotipos de los activos en cada franja. Haz clic en una franja y sus activos aparecen en gráficos al lado: el primero grande con velas diarias y una tira fina para cada uno de los demás, con bandas verdes los días en que la etapa diaria del embudo dijo Sí. Haz clic en una tira o en un logotipo del embudo para poner ese activo arriba. Tu elección de Tabla o Embudo se recuerda para cada mercado.",
   "Working out the last 30 days… The first look each day can take up to half a minute.": "Calculando los últimos 30 días… La primera vez cada día puede tardar hasta medio minuto.",
-  "Working out the charts… The first look each day can take up to half a minute.": "Preparando los gráficos… La primera vez cada día puede tardar hasta medio minuto."
+  "Working out the charts… The first look each day can take up to half a minute.": "Preparando los gráficos… La primera vez cada día puede tardar hasta medio minuto.",
+  "Lead": "Anticipación",
+  "How closely each row lined up with the move that followed, from −1 to +1": "Cuánto se alineó cada fila con el movimiento que siguió, de −1 a +1",
+  "The price at which the most options would expire worthless at the next expiry, from the open options contracts.": "El precio al que más opciones expirarían sin valor en el próximo vencimiento, según los contratos de opciones abiertos."
 }

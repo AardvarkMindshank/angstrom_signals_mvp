@@ -4035,7 +4035,6 @@
   "Saved. It's kept with this reading and clears with it, like the thumbs.": "已保存。它随本次读数保存，并像点赞一样随之清除。",
   "CoinGlass's own liquidation heatmap for this coin, in a new tab.": "CoinGlass 对此币的清算热力图，在新标签页中打开。",
   "CoinGlass liquidation heatmap": "CoinGlass 清算热力图",
-  "The price at which the most options would expire worthless at the next monthly expiry, from the open options contracts.": "在下一个月度到期日使最多期权作废的价格，根据未平仓期权合约计算。",
   "No options figures are recorded for this stock yet, so Max pain isn't available.": "尚未记录此股票的期权数据，因此无法提供最大痛点。",
   "The options figures couldn't be loaded just now. Try again in a minute or two.": "暂时无法加载期权数据。请过一两分钟再试。",
   "This stock has no options expiring in the next two months.": "此股票在未来两个月内没有到期的期权。",
@@ -4144,5 +4143,8 @@
   "The funnel drawn top to bottom, with charts of each stage's assets": "自上而下绘制的漏斗，附各阶段资产的图表",
   "**The funnel view.** On Watchlists, in Dynamic funnel, switch from **Table** to **Funnel** to see the funnel drawn top to bottom: the pool, each stage, then Candidates, with the assets' logos in each band. Click a band and its assets are charted beside it: the first large with daily candles, a thin strip for each of the rest, with green bands on the days the funnel's daily stage said Yes. Click a strip, or a logo in the funnel, to put that asset on top. Your choice of Table or Funnel is remembered for each market.": "**漏斗视图。** 在关注列表的 动态漏斗中，从**表格**切换到**漏斗**，即可自上而下查看漏斗：池、每个阶段，然后是候选，每一层显示资产的图标。点击某一层，其资产会在旁边以图表显示：第一个为日 K 线大图，其余各为一条细线，漏斗日线阶段回答“是”的日子显示为绿色带。点击细线或漏斗中的图标，可将该资产置顶。表格或漏斗的选择会按市场记住。",
   "Working out the last 30 days… The first look each day can take up to half a minute.": "正在计算最近 30 天…每天首次查看可能需要半分钟左右。",
-  "Working out the charts… The first look each day can take up to half a minute.": "正在生成图表…每天首次查看可能需要半分钟左右。"
+  "Working out the charts… The first look each day can take up to half a minute.": "正在生成图表…每天首次查看可能需要半分钟左右。",
+  "Lead": "领先度",
+  "How closely each row lined up with the move that followed, from −1 to +1": "每一行与随后走势的吻合程度，从 −1 到 +1",
+  "The price at which the most options would expire worthless at the next expiry, from the open options contracts.": "在下一个到期日使最多期权作废的价格，根据未平仓期权合约计算。"
 }
