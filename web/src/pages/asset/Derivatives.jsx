@@ -4,6 +4,7 @@ import { maxPain, earningsHistory } from "../../lib/assets.js";
 import { usd, compact, pct, tone, dayMonthYear, stamp, num } from "../../lib/format.js";
 import { assetOptions, assetMaxPain, assetMaxPainStack } from "../../lib/service.js";
 import MaxPainStack from "./MaxPainStack.jsx";
+import LiqMap from "./LiqMap.jsx";
 
 // Crypto: the futures market (funding, open interest, liquidations and where they cluster) and Max pain. Equities
 // ("Earnings & options"): the earnings dates, options positioning, Max pain and short interest.
@@ -61,6 +62,14 @@ function Futures({ row, symbol, price }) {
           <div className="s">{ls == null ? "" : ls > 1 ? T("more traders long") : T("more traders short")}</div></div>
       </section>
 
+      {liq.map && (liq.map.rows || []).length > 2 ? (
+        <section className="card">
+          <h2>{T("Liquidation map")}</h2>
+          <p className="sub">{T("Where leveraged positions would be forced to close, by price and by leverage. Bars below the price are longs (closed if it falls), above it are shorts (closed if it rises). The lines add them up away from the price: how much forced selling or buying a move in each direction would set off.")}</p>
+          <LiqMap map={liq.map} price={p} updated={T("Updated {when}.", { when: stamp(row.liq_updated_at) })} />
+          {symbol && <p className="sub"><a className="linkish" href={`https://www.coinglass.com/pro/futures/LiquidationHeatMap?coin=${encodeURIComponent(symbol)}`} target="_blank" rel="noopener noreferrer" title={T("CoinGlass's own liquidation heatmap for this coin, in a new tab.")}>{T("CoinGlass liquidation heatmap")} ↗</a></p>}
+        </section>
+      ) : (
       <section className="card">
         <h2>{T("Where liquidations cluster")}</h2>
         <p className="sub">{T("Estimated prices where leveraged positions would be forced to close. Shorts above the price, longs below. Price now {p}.", { p: usd(p) })}</p>
@@ -83,6 +92,7 @@ function Futures({ row, symbol, price }) {
         </div>
         <p className="sub">{T("Updated {when}.", { when: stamp(row.liq_updated_at) })}{symbol && <> · <a className="linkish" href={`https://www.coinglass.com/pro/futures/LiquidationHeatMap?coin=${encodeURIComponent(symbol)}`} target="_blank" rel="noopener noreferrer" title={T("CoinGlass's own liquidation heatmap for this coin, in a new tab.")}>{T("CoinGlass liquidation heatmap")} ↗</a></>}</p>
       </section>
+      )}
 
       <MaxPain assetKey={row.asset_key} crypto price={price} />
     </div>

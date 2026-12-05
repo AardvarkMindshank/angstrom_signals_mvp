@@ -34,6 +34,8 @@ LEVELS_PER_SIDE = 5
 PREFERRED_EXCHANGES = ("binance", "bybit", "okx")
 MARKETS_PER_COIN = 3
 REFRESH_SECONDS = 60 * 60
+MAP_RANGE = 0.15               # the liquidation map shows buckets within 15% of the price
+MAP_MIN_USD = 1000             # and leaves out the specks
 
 
 class RateLimited(Exception):
@@ -60,8 +62,10 @@ def estimate_levels(bars: list[dict], oi: list[dict], ratios: list[dict] | None 
     """
     by_time_oi = {int(row["t"]): float(row["c"]) for row in oi if _ok(row.get("c"))}
     by_time_ratio = {int(row["t"]): float(row["r"]) for row in (ratios or []) if _ok(row.get("r"))}
-    longs: dict[int, float] = {}
-    shorts: dict[int, float] = {}
+    levs = list(LEVERAGE_MIX)
+    # bucket -> amount at each leverage (in LEVERAGE_MIX order), so the map can show the leverage mix
+    longs: dict[int, list[float]] = {}
+    shorts: dict[int, list[float]] = {}
     previous_oi = None
     last_close = None
     for bar in sorted(bars, key=lambda row: int(row["t"])):
@@ -86,32 +90,40 @@ def estimate_levels(bars: list[dict], oi: list[dict], ratios: list[dict] | None 
                 entry = (high + low + close) / 3
                 ratio = by_time_ratio.get(t)
                 long_share = ratio / (1 + ratio) if ratio and ratio > 0 else 0.5
-                for leverage, share in LEVERAGE_MIX.items():
+                for j, (leverage, share) in enumerate(LEVERAGE_MIX.items()):
                     amount = change * share
                     gap = 1 / leverage - MAINTENANCE_MARGIN
                     long_price = entry * (1 - gap)
                     short_price = entry * (1 + gap)
                     if long_price < low:
-                        key = _bucket(long_price)
-                        longs[key] = longs.get(key, 0.0) + amount * long_share
+                        longs.setdefault(_bucket(long_price), [0.0] * len(levs))[j] += amount * long_share
                     if short_price > high:
-                        key = _bucket(short_price)
-                        shorts[key] = shorts.get(key, 0.0) + amount * (1 - long_share)
+                        shorts.setdefault(_bucket(short_price), [0.0] * len(levs))[j] += amount * (1 - long_share)
             elif change < 0:
                 keep = max(0.0, current_oi / previous_oi)
                 for book in (longs, shorts):
                     for key in book:
-                        book[key] *= keep
+                        book[key] = [v * keep for v in book[key]]
         if current_oi is not None:
             previous_oi = current_oi
         last_close = close
 
-    def strongest(book: dict[int, float]) -> list[dict]:
-        merged = merge_nearby([(_bucket_price(k), v) for k, v in book.items() if v > 0])
+    def strongest(book: dict[int, list[float]]) -> list[dict]:
+        merged = merge_nearby([(_bucket_price(k), sum(v)) for k, v in book.items() if sum(v) > 0])
         rows = sorted(merged, key=lambda item: item[1], reverse=True)[:per_side]
         return [{"price": round(price, 8), "usd": round(usd, 2)} for price, usd in rows]
 
-    return {"price": last_close, "longs": strongest(longs), "shorts": strongest(shorts)}
+    def mapped(book: dict[int, list[float]], side: str) -> list[list]:
+        """Every bucket within MAP_RANGE of the price: [price, side, usd at each leverage] (the liquidation map)."""
+        out = []
+        for k, v in book.items():
+            price = _bucket_price(k)
+            if sum(v) >= MAP_MIN_USD and last_close and abs(price / last_close - 1) <= MAP_RANGE:
+                out.append([round(price, 8), side] + [round(x) for x in v])
+        return out
+
+    return {"price": last_close, "longs": strongest(longs), "shorts": strongest(shorts),
+            "map": {"leverage": levs, "rows": sorted(mapped(longs, "l") + mapped(shorts, "s"))}}
 
 
 def merge_nearby(levels: list[tuple[float, float]], gap: float = MERGE_GAP) -> list[tuple[float, float]]:

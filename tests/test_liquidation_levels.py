@@ -106,3 +106,21 @@ def test_switching_the_chart_levels_off_stays_off():
     block = source[source.index("liq_offered_before = "):][:600]
     assert "not liq_offered_before" in block
     assert 'st.session_state["_chart_liq_offered"] = LIQ_KEY in indicator_keys' in block
+
+
+def test_the_map_keeps_each_bucket_with_its_leverage_mix():
+    # open interest grows once at 100: every leverage adds a long bucket below and a short bucket above
+    bars = [{"t": 1, "h": 101, "l": 99, "c": 100}, {"t": 2, "h": 100.5, "l": 99.5, "c": 100}]
+    oi = [{"t": 1, "c": 1_000_000}, {"t": 2, "c": 2_000_000}]
+    result = liq.estimate_levels(bars, oi)
+    rows = result["map"]["rows"]
+    assert result["map"]["leverage"] == list(liq.LEVERAGE_MIX)
+    longs = [r for r in rows if r[1] == "l"]
+    shorts = [r for r in rows if r[1] == "s"]
+    assert longs and shorts
+    assert all(r[0] < 100 for r in longs) and all(r[0] > 100 for r in shorts)
+    # the 10x share sits furthest from the price, higher leverage nearer
+    furthest_long = min(longs, key=lambda r: r[0])
+    assert furthest_long[2 + list(liq.LEVERAGE_MIX).index(10)] > 0
+    nearest_long = max(longs, key=lambda r: r[0])
+    assert nearest_long[2 + list(liq.LEVERAGE_MIX).index(10)] == 0

@@ -4207,5 +4207,13 @@
   "Hide every marker": "すべてのマーカーを非表示",
   "Open interest by strike for each of the next expiries, with each one's max pain": "今後の各満期の権利行使価格別建玉と、それぞれのマックスペイン",
   "{d}: max pain {p} · {n} open · click to open it below": "{d}: マックスペイン {p} · 建玉 {n} · クリックで下に表示",
-  "Each slice is one expiry, the nearest in front: open contracts by strike, calls green and puts red. The violet line joins each expiry's max pain, the gold line is the price. Click a slice to open it below.": "各スライスが1つの満期で、最も近いものが手前です。権利行使価格別の建玉で、コールは緑、プットは赤。紫の線は各満期のマックスペインを結び、金色の線は価格です。スライスをクリックすると下に表示されます。"
+  "Each slice is one expiry, the nearest in front: open contracts by strike, calls green and puts red. The violet line joins each expiry's max pain, the gold line is the price. Click a slice to open it below.": "各スライスが1つの満期で、最も近いものが手前です。権利行使価格別の建玉で、コールは緑、プットは赤。紫の線は各満期のマックスペインを結び、金色の線は価格です。スライスをクリックすると下に表示されます。",
+  "Estimated liquidations by price and leverage": "価格とレバレッジ別の推定清算額",
+  "{p}: {v} of longs would be closed": "{p}: ロング {v} が清算される見込み",
+  "{p}: {v} of shorts would be closed": "{p}: ショート {v} が清算される見込み",
+  "longs closed if the price falls, added up: {v} by {p}": "価格下落で清算されるロングの累計: {p} までに {v}",
+  "shorts closed if it rises, added up: {v} by {p}": "価格上昇で清算されるショートの累計: {p} までに {v}",
+  "Estimated from the last week of open interest on the main futures exchanges, split by the long/short ratio and a typical leverage mix, the way public liquidation maps are built: a rough guide, not part of any reading.": "主要な先物取引所の過去1週間の建玉から、ロング/ショート比率と一般的なレバレッジ構成で配分して推定したもので、公開されている清算マップと同じ作り方です。おおよその目安で、どの評価にも含まれません。",
+  "Liquidation map": "清算マップ",
+  "Where leveraged positions would be forced to close, by price and by leverage. Bars below the price are longs (closed if it falls), above it are shorts (closed if it rises). The lines add them up away from the price: how much forced selling or buying a move in each direction would set off.": "レバレッジをかけたポジションが強制決済される価格を、価格とレバレッジ別に示します。価格より下の棒はロング（下落で決済）、上はショート（上昇で決済）。線は価格から離れる方向に累計したもので、各方向への動きがどれだけの強制売買を引き起こすかを表します。"
 }

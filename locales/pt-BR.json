@@ -4207,5 +4207,13 @@
   "Hide every marker": "Ocultar todos os marcadores",
   "Open interest by strike for each of the next expiries, with each one's max pain": "Open interest por strike para cada um dos próximos vencimentos, com o max pain de cada um",
   "{d}: max pain {p} · {n} open · click to open it below": "{d}: max pain {p} · {n} em aberto · clique para abrir abaixo",
-  "Each slice is one expiry, the nearest in front: open contracts by strike, calls green and puts red. The violet line joins each expiry's max pain, the gold line is the price. Click a slice to open it below.": "Cada fatia é um vencimento, o mais próximo na frente: contratos em aberto por strike, calls em verde e puts em vermelho. A linha violeta liga o max pain de cada vencimento; a dourada é o preço. Clique numa fatia para abri-la abaixo."
+  "Each slice is one expiry, the nearest in front: open contracts by strike, calls green and puts red. The violet line joins each expiry's max pain, the gold line is the price. Click a slice to open it below.": "Cada fatia é um vencimento, o mais próximo na frente: contratos em aberto por strike, calls em verde e puts em vermelho. A linha violeta liga o max pain de cada vencimento; a dourada é o preço. Clique numa fatia para abri-la abaixo.",
+  "Estimated liquidations by price and leverage": "Liquidações estimadas por preço e alavancagem",
+  "{p}: {v} of longs would be closed": "{p}: {v} em longs seriam fechados",
+  "{p}: {v} of shorts would be closed": "{p}: {v} em shorts seriam fechados",
+  "longs closed if the price falls, added up: {v} by {p}": "Longs fechados se o preço cair, somados: {v} até {p}",
+  "shorts closed if it rises, added up: {v} by {p}": "Shorts fechados se subir, somados: {v} até {p}",
+  "Estimated from the last week of open interest on the main futures exchanges, split by the long/short ratio and a typical leverage mix, the way public liquidation maps are built: a rough guide, not part of any reading.": "Estimado com o open interest da última semana nas principais corretoras de futuros, dividido pela razão longs/shorts e uma mistura típica de alavancagem, como os mapas públicos de liquidação são feitos: um guia aproximado, que não faz parte de nenhuma leitura.",
+  "Liquidation map": "Mapa de liquidações",
+  "Where leveraged positions would be forced to close, by price and by leverage. Bars below the price are longs (closed if it falls), above it are shorts (closed if it rises). The lines add them up away from the price: how much forced selling or buying a move in each direction would set off.": "Onde posições alavancadas seriam fechadas à força, por preço e por alavancagem. Barras abaixo do preço são longs (fechados se cair); acima, shorts (fechados se subir). As linhas os somam afastando-se do preço: quanta venda ou compra forçada um movimento em cada direção dispararia."
 }

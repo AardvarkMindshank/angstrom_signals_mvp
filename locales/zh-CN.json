@@ -4207,5 +4207,13 @@
   "Hide every marker": "隐藏所有标记",
   "Open interest by strike for each of the next expiries, with each one's max pain": "接下来各到期日按行权价的未平仓量，以及各自的最大痛点",
   "{d}: max pain {p} · {n} open · click to open it below": "{d}：最大痛点 {p} · 未平仓 {n} · 点击在下方打开",
-  "Each slice is one expiry, the nearest in front: open contracts by strike, calls green and puts red. The violet line joins each expiry's max pain, the gold line is the price. Click a slice to open it below.": "每一层是一个到期日，最近的在前：按行权价的未平仓合约，看涨为绿，看跌为红。紫线连接各到期日的最大痛点，金线是价格。点击某一层即可在下方打开。"
+  "Each slice is one expiry, the nearest in front: open contracts by strike, calls green and puts red. The violet line joins each expiry's max pain, the gold line is the price. Click a slice to open it below.": "每一层是一个到期日，最近的在前：按行权价的未平仓合约，看涨为绿，看跌为红。紫线连接各到期日的最大痛点，金线是价格。点击某一层即可在下方打开。",
+  "Estimated liquidations by price and leverage": "按价格和杠杆估算的清算",
+  "{p}: {v} of longs would be closed": "{p}：将有 {v} 多单被平仓",
+  "{p}: {v} of shorts would be closed": "{p}：将有 {v} 空单被平仓",
+  "longs closed if the price falls, added up: {v} by {p}": "价格下跌时被平仓的多单累计：到 {p} 为 {v}",
+  "shorts closed if it rises, added up: {v} by {p}": "价格上涨时被平仓的空单累计：到 {p} 为 {v}",
+  "Estimated from the last week of open interest on the main futures exchanges, split by the long/short ratio and a typical leverage mix, the way public liquidation maps are built: a rough guide, not part of any reading.": "根据主要期货交易所过去一周的未平仓量，按多空比和常见杠杆组合估算，与公开清算地图的构建方式相同：仅供粗略参考，不属于任何读数。",
+  "Liquidation map": "清算地图",
+  "Where leveraged positions would be forced to close, by price and by leverage. Bars below the price are longs (closed if it falls), above it are shorts (closed if it rises). The lines add them up away from the price: how much forced selling or buying a move in each direction would set off.": "按价格和杠杆显示杠杆仓位会被强制平仓的位置。价格下方的柱是多单（下跌时平仓），上方是空单（上涨时平仓）。曲线从价格向外累计：显示向各方向移动会引发多少被迫卖出或买入。"
 }

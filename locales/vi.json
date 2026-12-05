@@ -4207,5 +4207,13 @@
   "Hide every marker": "Ẩn mọi điểm đánh dấu",
   "Open interest by strike for each of the next expiries, with each one's max pain": "Khối lượng mở theo giá thực hiện cho từng kỳ đáo hạn sắp tới, kèm max pain của mỗi kỳ",
   "{d}: max pain {p} · {n} open · click to open it below": "{d}: max pain {p} · {n} mở · bấm để mở bên dưới",
-  "Each slice is one expiry, the nearest in front: open contracts by strike, calls green and puts red. The violet line joins each expiry's max pain, the gold line is the price. Click a slice to open it below.": "Mỗi lát là một kỳ đáo hạn, kỳ gần nhất ở phía trước: hợp đồng mở theo giá thực hiện, call màu xanh, put màu đỏ. Đường tím nối max pain của mỗi kỳ, đường vàng là giá. Bấm vào một lát để mở bên dưới."
+  "Each slice is one expiry, the nearest in front: open contracts by strike, calls green and puts red. The violet line joins each expiry's max pain, the gold line is the price. Click a slice to open it below.": "Mỗi lát là một kỳ đáo hạn, kỳ gần nhất ở phía trước: hợp đồng mở theo giá thực hiện, call màu xanh, put màu đỏ. Đường tím nối max pain của mỗi kỳ, đường vàng là giá. Bấm vào một lát để mở bên dưới.",
+  "Estimated liquidations by price and leverage": "Thanh lý ước tính theo giá và đòn bẩy",
+  "{p}: {v} of longs would be closed": "{p}: {v} vị thế long sẽ bị đóng",
+  "{p}: {v} of shorts would be closed": "{p}: {v} vị thế short sẽ bị đóng",
+  "longs closed if the price falls, added up: {v} by {p}": "Long bị đóng nếu giá giảm, cộng dồn: {v} đến {p}",
+  "shorts closed if it rises, added up: {v} by {p}": "Short bị đóng nếu giá tăng, cộng dồn: {v} đến {p}",
+  "Estimated from the last week of open interest on the main futures exchanges, split by the long/short ratio and a typical leverage mix, the way public liquidation maps are built: a rough guide, not part of any reading.": "Ước tính từ khối lượng mở tuần qua trên các sàn futures chính, chia theo tỷ lệ long/short và tổ hợp đòn bẩy thông dụng, giống cách các bản đồ thanh lý công khai được xây dựng: chỉ là hướng dẫn sơ bộ, không thuộc chỉ số nào.",
+  "Liquidation map": "Bản đồ thanh lý",
+  "Where leveraged positions would be forced to close, by price and by leverage. Bars below the price are longs (closed if it falls), above it are shorts (closed if it rises). The lines add them up away from the price: how much forced selling or buying a move in each direction would set off.": "Nơi các vị thế dùng đòn bẩy sẽ bị buộc đóng, theo giá và đòn bẩy. Cột dưới giá là long (đóng nếu giá giảm), trên giá là short (đóng nếu giá tăng). Các đường cộng dồn chúng khi đi xa khỏi giá: một biến động theo mỗi hướng sẽ kích hoạt bao nhiêu lệnh bán hoặc mua bắt buộc."
 }

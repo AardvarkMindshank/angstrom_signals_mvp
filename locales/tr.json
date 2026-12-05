@@ -4207,5 +4207,13 @@
   "Hide every marker": "Tüm işaretleri gizle",
   "Open interest by strike for each of the next expiries, with each one's max pain": "Sonraki her vade için kullanım fiyatına göre açık pozisyon ve her birinin max pain değeri",
   "{d}: max pain {p} · {n} open · click to open it below": "{d}: max pain {p} · {n} açık · aşağıda açmak için tıklayın",
-  "Each slice is one expiry, the nearest in front: open contracts by strike, calls green and puts red. The violet line joins each expiry's max pain, the gold line is the price. Click a slice to open it below.": "Her dilim bir vadedir, en yakını önde: kullanım fiyatına göre açık sözleşmeler, call yeşil, put kırmızı. Mor çizgi her vadenin max pain değerini birleştirir, altın çizgi fiyattır. Aşağıda açmak için bir dilime tıklayın."
+  "Each slice is one expiry, the nearest in front: open contracts by strike, calls green and puts red. The violet line joins each expiry's max pain, the gold line is the price. Click a slice to open it below.": "Her dilim bir vadedir, en yakını önde: kullanım fiyatına göre açık sözleşmeler, call yeşil, put kırmızı. Mor çizgi her vadenin max pain değerini birleştirir, altın çizgi fiyattır. Aşağıda açmak için bir dilime tıklayın.",
+  "Estimated liquidations by price and leverage": "Fiyata ve kaldıraca göre tahmini tasfiyeler",
+  "{p}: {v} of longs would be closed": "{p}: {v} long kapanırdı",
+  "{p}: {v} of shorts would be closed": "{p}: {v} short kapanırdı",
+  "longs closed if the price falls, added up: {v} by {p}": "Fiyat düşerse kapanacak longlar, toplam: {p}'e kadar {v}",
+  "shorts closed if it rises, added up: {v} by {p}": "Fiyat yükselirse kapanacak shortlar, toplam: {p}'e kadar {v}",
+  "Estimated from the last week of open interest on the main futures exchanges, split by the long/short ratio and a typical leverage mix, the way public liquidation maps are built: a rough guide, not part of any reading.": "Başlıca vadeli işlem borsalarındaki son bir haftalık açık pozisyondan, long/short oranına ve yaygın bir kaldıraç karışımına göre bölünerek, herkese açık tasfiye haritalarının yapıldığı şekilde tahmin edilir: kaba bir kılavuzdur, hiçbir okumanın parçası değildir.",
+  "Liquidation map": "Tasfiye haritası",
+  "Where leveraged positions would be forced to close, by price and by leverage. Bars below the price are longs (closed if it falls), above it are shorts (closed if it rises). The lines add them up away from the price: how much forced selling or buying a move in each direction would set off.": "Kaldıraçlı pozisyonların zorla kapatılacağı yerler, fiyata ve kaldıraca göre. Fiyatın altındaki çubuklar long (düşerse kapanır), üstündekiler short (yükselirse kapanır). Çizgiler fiyattan uzaklaştıkça toplar: her yöndeki bir hareketin ne kadar zorunlu satış ya da alım tetikleyeceğini."
 }

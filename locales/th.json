@@ -4207,5 +4207,13 @@
   "Hide every marker": "ซ่อนเครื่องหมายทั้งหมด",
   "Open interest by strike for each of the next expiries, with each one's max pain": "สัญญาคงค้างตามราคาใช้สิทธิของแต่ละวันหมดอายุถัดไป พร้อม Max pain ของแต่ละวัน",
   "{d}: max pain {p} · {n} open · click to open it below": "{d}: Max pain {p} · คงค้าง {n} · คลิกเพื่อเปิดด้านล่าง",
-  "Each slice is one expiry, the nearest in front: open contracts by strike, calls green and puts red. The violet line joins each expiry's max pain, the gold line is the price. Click a slice to open it below.": "แต่ละชั้นคือหนึ่งวันหมดอายุ ใกล้ที่สุดอยู่ด้านหน้า แสดงสัญญาคงค้างตามราคาใช้สิทธิ คอลสีเขียว พุตสีแดง เส้นสีม่วงเชื่อม Max pain ของแต่ละวันหมดอายุ เส้นสีทองคือราคา คลิกชั้นใดเพื่อเปิดด้านล่าง"
+  "Each slice is one expiry, the nearest in front: open contracts by strike, calls green and puts red. The violet line joins each expiry's max pain, the gold line is the price. Click a slice to open it below.": "แต่ละชั้นคือหนึ่งวันหมดอายุ ใกล้ที่สุดอยู่ด้านหน้า แสดงสัญญาคงค้างตามราคาใช้สิทธิ คอลสีเขียว พุตสีแดง เส้นสีม่วงเชื่อม Max pain ของแต่ละวันหมดอายุ เส้นสีทองคือราคา คลิกชั้นใดเพื่อเปิดด้านล่าง",
+  "Estimated liquidations by price and leverage": "การล้างพอร์ตโดยประมาณตามราคาและเลเวอเรจ",
+  "{p}: {v} of longs would be closed": "{p}: จะปิดสถานะ Long {v}",
+  "{p}: {v} of shorts would be closed": "{p}: จะปิดสถานะ Short {v}",
+  "longs closed if the price falls, added up: {v} by {p}": "Long ที่ถูกปิดหากราคาลง รวมสะสม: {v} ถึง {p}",
+  "shorts closed if it rises, added up: {v} by {p}": "Short ที่ถูกปิดหากราคาขึ้น รวมสะสม: {v} ถึง {p}",
+  "Estimated from the last week of open interest on the main futures exchanges, split by the long/short ratio and a typical leverage mix, the way public liquidation maps are built: a rough guide, not part of any reading.": "ประมาณจากสัญญาคงค้างในสัปดาห์ที่ผ่านมาของกระดานฟิวเจอร์สหลัก แบ่งตามอัตราส่วน Long/Short และสัดส่วนเลเวอเรจทั่วไป แบบเดียวกับแผนที่การล้างพอร์ตสาธารณะ เป็นเพียงแนวทางคร่าว ๆ ไม่ได้เป็นส่วนหนึ่งของค่าการอ่านใด ๆ",
+  "Liquidation map": "แผนที่การล้างพอร์ต",
+  "Where leveraged positions would be forced to close, by price and by leverage. Bars below the price are longs (closed if it falls), above it are shorts (closed if it rises). The lines add them up away from the price: how much forced selling or buying a move in each direction would set off.": "จุดที่สถานะที่ใช้เลเวอเรจจะถูกบังคับปิด ตามราคาและเลเวอเรจ แท่งที่ต่ำกว่าราคาคือ Long (ถูกปิดเมื่อราคาลง) ที่สูงกว่าคือ Short (ถูกปิดเมื่อราคาขึ้น) เส้นรวมสะสมจากราคาออกไป แสดงว่าการเคลื่อนไหวในแต่ละทิศจะก่อให้เกิดการขายหรือซื้อแบบบังคับมากเพียงใด"
 }

@@ -4207,5 +4207,13 @@
   "Hide every marker": "Masquer tous les repères",
   "Open interest by strike for each of the next expiries, with each one's max pain": "Intérêt ouvert par strike pour chacune des prochaines échéances, avec le max pain de chacune",
   "{d}: max pain {p} · {n} open · click to open it below": "{d} : max pain {p} · {n} ouverts · cliquez pour l'ouvrir ci-dessous",
-  "Each slice is one expiry, the nearest in front: open contracts by strike, calls green and puts red. The violet line joins each expiry's max pain, the gold line is the price. Click a slice to open it below.": "Chaque tranche est une échéance, la plus proche devant : contrats ouverts par strike, calls en vert et puts en rouge. La ligne violette relie le max pain de chaque échéance, la ligne dorée est le prix. Cliquez sur une tranche pour l'ouvrir ci-dessous."
+  "Each slice is one expiry, the nearest in front: open contracts by strike, calls green and puts red. The violet line joins each expiry's max pain, the gold line is the price. Click a slice to open it below.": "Chaque tranche est une échéance, la plus proche devant : contrats ouverts par strike, calls en vert et puts en rouge. La ligne violette relie le max pain de chaque échéance, la ligne dorée est le prix. Cliquez sur une tranche pour l'ouvrir ci-dessous.",
+  "Estimated liquidations by price and leverage": "Liquidations estimées par prix et par levier",
+  "{p}: {v} of longs would be closed": "{p} : {v} de longs seraient clôturés",
+  "{p}: {v} of shorts would be closed": "{p} : {v} de shorts seraient clôturés",
+  "longs closed if the price falls, added up: {v} by {p}": "Longs clôturés si le prix baisse, cumulés : {v} jusqu'à {p}",
+  "shorts closed if it rises, added up: {v} by {p}": "Shorts clôturés s'il monte, cumulés : {v} jusqu'à {p}",
+  "Estimated from the last week of open interest on the main futures exchanges, split by the long/short ratio and a typical leverage mix, the way public liquidation maps are built: a rough guide, not part of any reading.": "Estimé à partir de l'intérêt ouvert de la dernière semaine sur les principales plateformes de futures, réparti selon le ratio longs/shorts et un mélange de levier courant, comme les cartes de liquidation publiques : un repère approximatif, qui ne fait partie d'aucune lecture.",
+  "Liquidation map": "Carte des liquidations",
+  "Where leveraged positions would be forced to close, by price and by leverage. Bars below the price are longs (closed if it falls), above it are shorts (closed if it rises). The lines add them up away from the price: how much forced selling or buying a move in each direction would set off.": "Où les positions à effet de levier seraient clôturées de force, par prix et par levier. Les barres sous le prix sont des longs (clôturés s'il baisse), au-dessus des shorts (clôturés s'il monte). Les lignes les cumulent en s'éloignant du prix : combien de ventes ou d'achats forcés un mouvement déclencherait dans chaque sens."
 }

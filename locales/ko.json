@@ -4207,5 +4207,13 @@
   "Hide every marker": "모든 마커 숨기기",
   "Open interest by strike for each of the next expiries, with each one's max pain": "다음 만기별 행사가 미결제약정과 각 만기의 맥스 페인",
   "{d}: max pain {p} · {n} open · click to open it below": "{d}: 맥스 페인 {p} · 미결제 {n} · 클릭하면 아래에 열림",
-  "Each slice is one expiry, the nearest in front: open contracts by strike, calls green and puts red. The violet line joins each expiry's max pain, the gold line is the price. Click a slice to open it below.": "각 조각은 하나의 만기이며 가장 가까운 것이 앞에 있습니다. 행사가별 미결제 계약으로, 콜은 녹색, 풋은 빨간색입니다. 보라색 선은 각 만기의 맥스 페인을 잇고, 금색 선은 가격입니다. 조각을 클릭하면 아래에 열립니다."
+  "Each slice is one expiry, the nearest in front: open contracts by strike, calls green and puts red. The violet line joins each expiry's max pain, the gold line is the price. Click a slice to open it below.": "각 조각은 하나의 만기이며 가장 가까운 것이 앞에 있습니다. 행사가별 미결제 계약으로, 콜은 녹색, 풋은 빨간색입니다. 보라색 선은 각 만기의 맥스 페인을 잇고, 금색 선은 가격입니다. 조각을 클릭하면 아래에 열립니다.",
+  "Estimated liquidations by price and leverage": "가격·레버리지별 추정 청산",
+  "{p}: {v} of longs would be closed": "{p}: 롱 {v} 청산 예상",
+  "{p}: {v} of shorts would be closed": "{p}: 숏 {v} 청산 예상",
+  "longs closed if the price falls, added up: {v} by {p}": "가격 하락 시 청산되는 롱 누적: {p}까지 {v}",
+  "shorts closed if it rises, added up: {v} by {p}": "가격 상승 시 청산되는 숏 누적: {p}까지 {v}",
+  "Estimated from the last week of open interest on the main futures exchanges, split by the long/short ratio and a typical leverage mix, the way public liquidation maps are built: a rough guide, not part of any reading.": "주요 선물 거래소의 지난 1주 미결제약정을 롱/숏 비율과 일반적인 레버리지 구성으로 나눠 추정한 것으로, 공개 청산 맵을 만드는 방식과 같습니다. 대략적인 참고일 뿐 어떤 판독에도 포함되지 않습니다.",
+  "Liquidation map": "청산 맵",
+  "Where leveraged positions would be forced to close, by price and by leverage. Bars below the price are longs (closed if it falls), above it are shorts (closed if it rises). The lines add them up away from the price: how much forced selling or buying a move in each direction would set off.": "레버리지 포지션이 강제 청산될 위치를 가격과 레버리지별로 보여 줍니다. 가격 아래 막대는 롱(하락 시 청산), 위는 숏(상승 시 청산)입니다. 선은 가격에서 멀어지며 누적한 값으로, 각 방향 움직임이 일으킬 강제 매도·매수 규모를 나타냅니다."
 }
