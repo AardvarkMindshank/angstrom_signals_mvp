@@ -132,8 +132,7 @@ def backfill_since(store, f: dict, states: dict, market: str, now: pd.Timestamp)
     flicker = f.get("flicker", True)
     prev: dict = {}                                  # coin -> (since, floor) of the stage before
     for k, stage in enumerate(f["stages"]):
-        need = [c for c, st in states.items() if all(s.held for s in st.stages[:k + 1])
-                and (not st.stages[k].held_since or st.stages[k].since_floor)]
+        need = [c for c, st in states.items() if all(s.held for s in st.stages[:k + 1]) and not st.stages[k].held_since]
         keep = {c: (st.stages[k].held_since, st.stages[k].since_floor) for c, st in states.items()
                 if st.stages[k].held and st.stages[k].held_since}
         if need:
