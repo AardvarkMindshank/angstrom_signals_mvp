@@ -1,0 +1,71 @@
+1
+00:00:00,000 --> 00:00:01,537
+This is the pool.
+
+2
+00:00:01,587 --> 00:00:07,370
+Every circle is a story, placed by the time it landed, from earlier on the left to now on the right.
+
+3
+00:00:07,420 --> 00:00:11,261
+The rows sort them: crypto, stocks, and markets and policy.
+
+4
+00:00:27,797 --> 00:00:30,956
+The bigger the circle, the more outlets carry the story.
+
+5
+00:00:31,006 --> 00:00:35,210
+Its colour is its tone: green upbeat, red downbeat, grey mixed.
+
+6
+00:00:35,260 --> 00:00:37,906
+Heat adds a glow where the news is busiest.
+
+7
+00:00:50,074 --> 00:00:52,401
+Pick a story, and it sends out a ripple.
+
+8
+00:00:52,451 --> 00:00:55,119
+The outlets that carry it fan out around it,
+
+9
+00:00:55,169 --> 00:00:58,647
+and lines run down to every asset and topic it touches.
+
+10
+00:01:14,693 --> 00:01:17,233
+The story itself opens below the pool:
+
+11
+00:01:17,283 --> 00:01:20,399
+the headline, a short summary, the assets it names,
+
+12
+00:01:20,449 --> 00:01:23,266
+and who reported it, one click from each article.
+
+13
+00:01:27,842 --> 00:01:31,214
+Under the pool, the assets and topics in the news right now,
+
+14
+00:01:31,264 --> 00:01:33,548
+with how many stories each one has.
+
+15
+00:01:33,598 --> 00:01:36,458
+Pick one, and its stories light up across the pool.
+
+16
+00:01:47,002 --> 00:01:50,587
+So: circles are stories, size is reach and colour is tone.
+
+17
+00:01:50,637 --> 00:01:52,921
+Pick a story to see what it touches,
+
+18
+00:01:52,971 --> 00:01:55,063
+or an asset to see its news.

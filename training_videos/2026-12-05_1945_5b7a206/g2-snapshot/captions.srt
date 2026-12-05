@@ -1,0 +1,95 @@
+1
+00:00:00,000 --> 00:00:02,796
+Snapshot is the first page you see each day.
+
+2
+00:00:02,846 --> 00:00:05,087
+At the top, three ways to catch up:
+
+3
+00:00:05,137 --> 00:00:07,187
+the daily video with the Captain,
+
+4
+00:00:07,237 --> 00:00:09,990
+the Morning Outlook, the day ahead for the markets,
+
+5
+00:00:10,040 --> 00:00:13,369
+and your own Passage Plan, written for the assets you follow.
+
+6
+00:00:13,993 --> 00:00:15,488
+Prefer to read?
+
+7
+00:00:15,538 --> 00:00:18,142
+Read it opens the full text, right here.
+
+8
+00:00:22,593 --> 00:00:25,688
+Beside them, the Tides card sums up the big picture.
+
+9
+00:00:25,738 --> 00:00:29,238
+Is the tide coming in or going out, and how rough is the sea?
+
+10
+00:00:29,288 --> 00:00:32,852
+Is it a headwind or a tailwind for crypto and equity longs?
+
+11
+00:00:32,902 --> 00:00:35,292
+And the next big event on the calendar.
+
+12
+00:00:35,908 --> 00:00:40,347
+What changed lists the readings that crossed a border you alert on since your last visit.
+
+13
+00:00:40,397 --> 00:00:46,030
+Under it, today's news sentiment for each market, from minus one hundred to plus one hundred,
+
+14
+00:00:46,080 --> 00:00:49,047
+with a short summary of the headlines behind the number.
+
+15
+00:00:49,636 --> 00:00:54,181
+Then the highest and lowest Trend in your watchlist, for crypto and for equities.
+
+16
+00:00:54,231 --> 00:00:56,153
+Click a name to open it.
+
+17
+00:00:56,738 --> 00:00:59,854
+Your funnels show how many assets passed each stage,
+
+18
+00:00:59,904 --> 00:01:03,489
+down to the Candidates at the end, and any flagged for watching.
+
+19
+00:01:04,074 --> 00:01:09,835
+And Markets: crypto, sentiment and risk, the main stock indices, rates and the dollar, gold and oil.
+
+20
+00:01:09,885 --> 00:01:12,148
+Hover a card to see what it measures.
+
+21
+00:01:14,790 --> 00:01:16,285
+That's Snapshot:
+
+22
+00:01:16,335 --> 00:01:18,853
+a video, an outlook and your own plan,
+
+23
+00:01:18,903 --> 00:01:20,867
+the big picture, what changed,
+
+24
+00:01:20,917 --> 00:01:23,201
+and the markets, all on one page.

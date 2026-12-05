@@ -1,0 +1,57 @@
+{
+ "page#parts": [
+  2.2613333333333334,
+  2.816
+ ],
+ "page": 5.427333333333333,
+ "readings#parts": [
+  1.92,
+  5.1626666666666665,
+  3.029333333333333,
+  3.477333333333333
+ ],
+ "readings": 14.639333333333333,
+ "scale#parts": [
+  3.072,
+  4.2026666666666666,
+  4.16
+ ],
+ "scale": 12.134666666666666,
+ "hover#parts": [
+  1.984,
+  4.266666666666667
+ ],
+ "hover": 6.600666666666666,
+ "sort#parts": [
+  1.856,
+  2.048,
+  3.2853333333333334
+ ],
+ "sort": 7.889333333333333,
+ "sets#parts": [
+  4.032,
+  1.856
+ ],
+ "sets": 6.238,
+ "markets#parts": [
+  2.474666666666667,
+  6.421333333333333
+ ],
+ "markets": 9.246,
+ "recap#parts": [
+  2.1333333333333333,
+  3.392
+ ],
+ "recap": 5.875333333333334,
+ "_intro#parts": [
+  1.7066666666666668
+ ],
+ "_intro#text": "Watchlists and the readings.",
+ "_intro": 1.7066666666666668,
+ "_outro#parts": [
+  3.456,
+  3.1573333333333333
+ ],
+ "_outro#text": "That was Watchlists and the readings, brought to you by Market Navi. | Join us at Market Navi dot A-I. It's free to start.",
+ "_outro": 6.963333333333333
+}
