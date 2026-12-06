@@ -4513,7 +4513,6 @@
   "When the futures crowd in one of your coins is strongly one-sided (Crowding at −60 or below, or +60 or above), once a day at most. Off unless you switch it on.": "Coinlerinizden birinde vadeli kalabalık çok tek taraflı olduğunda (Crowding −60 veya altı ya da +60 veya üstü), günde en fazla bir kez. Siz açmadıkça kapalı.",
   "Where crypto money moved today": "Kripto parası bugün nereye gitti",
   "Each tile is a sector, the biggest first, coloured by its 24-hour change.": "Her kutu bir sektör, en büyüğü önce, 24 saatlik değişimine göre renklendirilmiş.",
-  "Bitcoin {p}% for comparison.": "Karşılaştırma için Bitcoin %{p}.",
   "{name}: market value {v}, {p}% in 24 hours": "{name}: piyasa değeri {v}, 24 saatte %{p}",
   "beats BTC by {p}": "BTC'yi {p} geçiyor",
   "Leading and lagging, last 7 days": "Önde ve geride, son 7 gün",
@@ -4529,5 +4528,7 @@
   "Company": "Şirket",
   "What are the people closest to the company doing?": "Şirkete en yakın kişiler ne yapıyor?",
   "Whether analysts are turning more positive, and how far the price is from their targets": "Analistlerin daha olumlu hale gelip gelmediği ve fiyatın hedeflerinden ne kadar uzak olduğu",
-  "Directors and senior staff buying their own company's shares": "Yöneticilerin kendi şirketlerinin hisselerini alması"
+  "Directors and senior staff buying their own company's shares": "Yöneticilerin kendi şirketlerinin hisselerini alması",
+  "Bitcoin {p}% over the same 24 hours.": "Aynı 24 saatte Bitcoin %{p}.",
+  "{name}: market value {v}. Its list of coins changed in the last 24 hours, so the change isn't a like-for-like move.": "{name}: piyasa değeri {v}. Son 24 saatte coin listesi değişti, bu yüzden değişim karşılaştırılabilir değil."
 }

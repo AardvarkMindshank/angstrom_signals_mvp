@@ -4513,7 +4513,6 @@
   "When the futures crowd in one of your coins is strongly one-sided (Crowding at −60 or below, or +60 or above), once a day at most. Off unless you switch it on.": "あなたのコインの先物の群衆が大きく偏ったとき（Crowdingが−60以下または+60以上）、1日1回まで。オンにしない限りオフです。",
   "Where crypto money moved today": "今日、暗号資産のお金はどこへ動いたか",
   "Each tile is a sector, the biggest first, coloured by its 24-hour change.": "各タイルはセクターで、大きい順に並び、24時間の変化で色分けしています。",
-  "Bitcoin {p}% for comparison.": "比較用にビットコイン {p}%。",
   "{name}: market value {v}, {p}% in 24 hours": "{name}：時価 {v}、24時間で{p}%",
   "beats BTC by {p}": "BTCを{p}上回る",
   "Leading and lagging, last 7 days": "先行と出遅れ、直近7日",
@@ -4529,5 +4528,7 @@
   "Company": "企業",
   "What are the people closest to the company doing?": "企業に最も近い人たちは何をしているか？",
   "Whether analysts are turning more positive, and how far the price is from their targets": "アナリストがより前向きになっているか、価格が目標からどれだけ離れているか",
-  "Directors and senior staff buying their own company's shares": "取締役や幹部が自社株を買っていること"
+  "Directors and senior staff buying their own company's shares": "取締役や幹部が自社株を買っていること",
+  "Bitcoin {p}% over the same 24 hours.": "同じ24時間のビットコインは{p}%。",
+  "{name}: market value {v}. Its list of coins changed in the last 24 hours, so the change isn't a like-for-like move.": "{name}：時価 {v}。過去24時間に構成コインが変わったため、変化率は比較できません。"
 }

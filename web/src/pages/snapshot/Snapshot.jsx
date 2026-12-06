@@ -390,22 +390,26 @@ export function Sectors({ data }) {
     watchlists().then((w) => live && setMine(w.crypto || {})).catch(() => {});
     return () => { live = false; };
   }, []);
+  // A sector's value can jump when CoinGecko adds coins to it (6 Dec 2026: RWA "+76.9%" in a day): beyond ±25% in a
+  // day (or ±40% in a week) the change is shown as not comparable rather than as a move.
+  const odd = (v, lim) => v != null && Math.abs(v) > lim;
   const secs = ((m && m.sectors) || []).filter((x) => x.market_cap && x.change_24h != null).slice(0, 8);
   if (secs.length < 4) return null;
   const btc = m.btc_24h, btc7 = m.btc_7d;
-  const lead = btc7 == null ? [] : secs.filter((x) => x.change_7d != null && x.id !== "stablecoins")
+  const lead = btc7 == null ? [] : secs.filter((x) => x.change_7d != null && !odd(x.change_7d, 40) && x.id !== "stablecoins")
     .map((x) => ({ ...x, vs: x.change_7d - btc7 })).sort((a, b) => b.vs - a.vs);
   const shown = lead.length > 4 ? [...lead.slice(0, 2), ...lead.slice(-2)] : lead;
   const peak = Math.max(1, ...shown.map((x) => Math.abs(x.vs)));
-  const best = secs.filter((x) => x.id !== "stablecoins").sort((a, b) => b.change_24h - a.change_24h)[0];
+  const best = secs.filter((x) => x.id !== "stablecoins" && !odd(x.change_24h, 25)).sort((a, b) => b.change_24h - a.change_24h)[0];
   return (
     <section className="card">
       <h2><Icon n="coins" /> {T("Where crypto money moved today")}</h2>
-      <p className="sub">{T("Each tile is a sector, the biggest first, coloured by its 24-hour change.")}{btc != null ? " " + T("Bitcoin {p}% for comparison.", { p: sgn(btc) }) : ""} {T("Updated {when}.", { when: moment(m.at || m.checked_at) })}</p>
+      <p className="sub">{T("Each tile is a sector, the biggest first, coloured by its 24-hour change.")}{btc != null ? " " + T("Bitcoin {p}% over the same 24 hours.", { p: sgn(btc) }) : ""} {T("Updated {when}.", { when: moment(m.at || m.checked_at) })}</p>
       <div className="secgrid">
         {secs.map((x, i) => (
-          <div key={x.id} className={"sectile " + secTone(x.change_24h) + (i === 0 ? " big" : i === 1 ? " wide" : "")} title={T("{name}: market value {v}, {p}% in 24 hours", { name: x.name, v: compact(x.market_cap), p: sgn(x.change_24h) })}>
-            <b>{x.name}</b><span>{sgn(x.change_24h)}%</span>
+          <div key={x.id} className={"sectile " + (odd(x.change_24h, 25) ? "flat" : secTone(x.change_24h)) + (i === 0 ? " big" : i === 1 ? " wide" : "")}
+            title={odd(x.change_24h, 25) ? T("{name}: market value {v}. Its list of coins changed in the last 24 hours, so the change isn't a like-for-like move.", { name: x.name, v: compact(x.market_cap) }) : T("{name}: market value {v}, {p}% in 24 hours", { name: x.name, v: compact(x.market_cap), p: sgn(x.change_24h) })}>
+            <b>{x.name}</b><span>{odd(x.change_24h, 25) ? "—" : sgn(x.change_24h) + "%"}</span>
             <i>{compact(x.market_cap)}{x === best && btc != null && x.change_24h - btc > 1 ? " · " + T("beats BTC by {p}", { p: (x.change_24h - btc).toFixed(1) }) : ""}</i>
           </div>
         ))}

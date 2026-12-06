@@ -4513,7 +4513,6 @@
   "When the futures crowd in one of your coins is strongly one-sided (Crowding at −60 or below, or +60 or above), once a day at most. Off unless you switch it on.": "Wenn die Futures-Masse bei einem Ihrer Coins stark einseitig ist (Crowding bei −60 oder darunter bzw. +60 oder darüber), höchstens einmal am Tag. Aus, außer Sie schalten es ein.",
   "Where crypto money moved today": "Wohin das Krypto-Geld heute floss",
   "Each tile is a sector, the biggest first, coloured by its 24-hour change.": "Jede Kachel ist ein Sektor, der größte zuerst, gefärbt nach seiner 24-Stunden-Änderung.",
-  "Bitcoin {p}% for comparison.": "Bitcoin {p} % zum Vergleich.",
   "{name}: market value {v}, {p}% in 24 hours": "{name}: Marktwert {v}, {p} % in 24 Stunden",
   "beats BTC by {p}": "schlägt BTC um {p}",
   "Leading and lagging, last 7 days": "Vorne und hinten, letzte 7 Tage",
@@ -4529,5 +4528,7 @@
   "Company": "Unternehmen",
   "What are the people closest to the company doing?": "Was tun die Menschen, die dem Unternehmen am nächsten stehen?",
   "Whether analysts are turning more positive, and how far the price is from their targets": "Ob Analysten positiver werden und wie weit der Kurs von ihren Kurszielen entfernt ist",
-  "Directors and senior staff buying their own company's shares": "Führungskräfte, die Aktien ihres eigenen Unternehmens kaufen"
+  "Directors and senior staff buying their own company's shares": "Führungskräfte, die Aktien ihres eigenen Unternehmens kaufen",
+  "Bitcoin {p}% over the same 24 hours.": "Bitcoin {p} % in denselben 24 Stunden.",
+  "{name}: market value {v}. Its list of coins changed in the last 24 hours, so the change isn't a like-for-like move.": "{name}: Marktwert {v}. Die Liste seiner Coins hat sich in den letzten 24 Stunden geändert, die Änderung ist also nicht vergleichbar."
 }

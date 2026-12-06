@@ -4513,7 +4513,6 @@
   "When the futures crowd in one of your coins is strongly one-sided (Crowding at −60 or below, or +60 or above), once a day at most. Off unless you switch it on.": "Saat kerumunan futures pada salah satu koin Anda sangat berat sebelah (Crowding −60 atau lebih rendah, atau +60 atau lebih tinggi), paling banyak sekali sehari. Mati kecuali Anda menyalakannya.",
   "Where crypto money moved today": "Ke mana uang kripto bergerak hari ini",
   "Each tile is a sector, the biggest first, coloured by its 24-hour change.": "Setiap kotak adalah sektor, yang terbesar lebih dulu, diwarnai menurut perubahan 24 jam.",
-  "Bitcoin {p}% for comparison.": "Bitcoin {p}% sebagai pembanding.",
   "{name}: market value {v}, {p}% in 24 hours": "{name}: nilai pasar {v}, {p}% dalam 24 jam",
   "beats BTC by {p}": "mengalahkan BTC {p}",
   "Leading and lagging, last 7 days": "Memimpin dan tertinggal, 7 hari terakhir",
@@ -4529,5 +4528,7 @@
   "Company": "Perusahaan",
   "What are the people closest to the company doing?": "Apa yang dilakukan orang-orang terdekat dengan perusahaan?",
   "Whether analysts are turning more positive, and how far the price is from their targets": "Apakah analis makin positif, dan seberapa jauh harga dari target mereka",
-  "Directors and senior staff buying their own company's shares": "Direksi dan staf senior membeli saham perusahaannya sendiri"
+  "Directors and senior staff buying their own company's shares": "Direksi dan staf senior membeli saham perusahaannya sendiri",
+  "Bitcoin {p}% over the same 24 hours.": "Bitcoin {p}% dalam 24 jam yang sama.",
+  "{name}: market value {v}. Its list of coins changed in the last 24 hours, so the change isn't a like-for-like move.": "{name}: nilai pasar {v}. Daftar koinnya berubah dalam 24 jam terakhir, jadi perubahannya tidak sebanding."
 }

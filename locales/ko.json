@@ -4513,7 +4513,6 @@
   "When the futures crowd in one of your coins is strongly one-sided (Crowding at −60 or below, or +60 or above), once a day at most. Off unless you switch it on.": "내 코인의 선물 군중이 크게 한쪽으로 쏠릴 때(Crowding −60 이하 또는 +60 이상), 하루 최대 1번. 켜지 않으면 꺼져 있습니다.",
   "Where crypto money moved today": "오늘 암호화폐 돈이 움직인 곳",
   "Each tile is a sector, the biggest first, coloured by its 24-hour change.": "각 타일은 섹터이며, 큰 순서로, 24시간 변화에 따라 색을 칠했습니다.",
-  "Bitcoin {p}% for comparison.": "비교용 비트코인 {p}%.",
   "{name}: market value {v}, {p}% in 24 hours": "{name}: 시장 가치 {v}, 24시간 {p}%",
   "beats BTC by {p}": "BTC보다 {p} 앞섬",
   "Leading and lagging, last 7 days": "앞선 섹터와 뒤처진 섹터, 최근 7일",
@@ -4529,5 +4528,7 @@
   "Company": "기업",
   "What are the people closest to the company doing?": "회사와 가장 가까운 사람들은 무엇을 하고 있나요?",
   "Whether analysts are turning more positive, and how far the price is from their targets": "애널리스트가 더 긍정적으로 바뀌는지, 가격이 목표가에서 얼마나 떨어져 있는지",
-  "Directors and senior staff buying their own company's shares": "이사와 고위 임원이 자기 회사 주식을 사는 것"
+  "Directors and senior staff buying their own company's shares": "이사와 고위 임원이 자기 회사 주식을 사는 것",
+  "Bitcoin {p}% over the same 24 hours.": "같은 24시간 동안 비트코인 {p}%.",
+  "{name}: market value {v}. Its list of coins changed in the last 24 hours, so the change isn't a like-for-like move.": "{name}: 시장 가치 {v}. 지난 24시간 동안 구성 코인이 바뀌어 변화율을 비교할 수 없습니다."
 }

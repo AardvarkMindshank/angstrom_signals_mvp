@@ -4513,7 +4513,6 @@
   "When the futures crowd in one of your coins is strongly one-sided (Crowding at −60 or below, or +60 or above), once a day at most. Off unless you switch it on.": "เมื่อกลุ่มคนในฟิวเจอร์สของเหรียญคุณเอียงข้างเดียวมาก (Crowding −60 หรือต่ำกว่า หรือ +60 หรือสูงกว่า) ไม่เกินวันละครั้ง ปิดอยู่จนกว่าคุณจะเปิด",
   "Where crypto money moved today": "วันนี้เงินคริปโตไหลไปที่ไหน",
   "Each tile is a sector, the biggest first, coloured by its 24-hour change.": "แต่ละช่องคือหนึ่งกลุ่ม เรียงจากใหญ่สุด ระบายสีตามการเปลี่ยนแปลง 24 ชั่วโมง",
-  "Bitcoin {p}% for comparison.": "Bitcoin {p}% ไว้เปรียบเทียบ",
   "{name}: market value {v}, {p}% in 24 hours": "{name}: มูลค่าตลาด {v} {p}% ใน 24 ชั่วโมง",
   "beats BTC by {p}": "ชนะ BTC {p}",
   "Leading and lagging, last 7 days": "นำและตามหลัง 7 วันล่าสุด",
@@ -4529,5 +4528,7 @@
   "Company": "บริษัท",
   "What are the people closest to the company doing?": "คนที่ใกล้ชิดบริษัทที่สุดกำลังทำอะไร?",
   "Whether analysts are turning more positive, and how far the price is from their targets": "นักวิเคราะห์กำลังมองบวกขึ้นหรือไม่ และราคาห่างจากเป้าหมายของพวกเขาแค่ไหน",
-  "Directors and senior staff buying their own company's shares": "กรรมการและผู้บริหารระดับสูงซื้อหุ้นบริษัทตัวเอง"
+  "Directors and senior staff buying their own company's shares": "กรรมการและผู้บริหารระดับสูงซื้อหุ้นบริษัทตัวเอง",
+  "Bitcoin {p}% over the same 24 hours.": "Bitcoin {p}% ใน 24 ชั่วโมงเดียวกัน",
+  "{name}: market value {v}. Its list of coins changed in the last 24 hours, so the change isn't a like-for-like move.": "{name}: มูลค่าตลาด {v} รายชื่อเหรียญในกลุ่มเปลี่ยนใน 24 ชั่วโมงที่ผ่านมา การเปลี่ยนแปลงจึงเทียบกันไม่ได้"
 }

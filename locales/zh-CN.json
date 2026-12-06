@@ -4513,7 +4513,6 @@
   "When the futures crowd in one of your coins is strongly one-sided (Crowding at −60 or below, or +60 or above), once a day at most. Off unless you switch it on.": "当您某个币的期货人群严重一边倒时（Crowding 在 −60 及以下或 +60 及以上），每天最多一次。除非您打开，否则关闭。",
   "Where crypto money moved today": "今天加密资金流向了哪里",
   "Each tile is a sector, the biggest first, coloured by its 24-hour change.": "每个方块是一个板块，最大的在前，按 24 小时变化着色。",
-  "Bitcoin {p}% for comparison.": "比特币 {p}%，供比较。",
   "{name}: market value {v}, {p}% in 24 hours": "{name}：市值 {v}，24 小时 {p}%",
   "beats BTC by {p}": "跑赢 BTC {p}",
   "Leading and lagging, last 7 days": "领先与落后，最近 7 天",
@@ -4529,5 +4528,7 @@
   "Company": "公司",
   "What are the people closest to the company doing?": "最接近公司的人在做什么？",
   "Whether analysts are turning more positive, and how far the price is from their targets": "分析师是否变得更积极，以及价格离他们的目标有多远",
-  "Directors and senior staff buying their own company's shares": "董事和高管买入本公司股票"
+  "Directors and senior staff buying their own company's shares": "董事和高管买入本公司股票",
+  "Bitcoin {p}% over the same 24 hours.": "同一 24 小时内比特币 {p}%。",
+  "{name}: market value {v}. Its list of coins changed in the last 24 hours, so the change isn't a like-for-like move.": "{name}：市值 {v}。过去 24 小时其成分币有变化，因此涨跌幅不可比较。"
 }

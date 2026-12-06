@@ -4513,7 +4513,6 @@
   "When the futures crowd in one of your coins is strongly one-sided (Crowding at −60 or below, or +60 or above), once a day at most. Off unless you switch it on.": "Khi đám đông hợp đồng tương lai của một đồng coin của bạn lệch mạnh về một phía (Crowding từ −60 trở xuống hoặc từ +60 trở lên), tối đa một lần mỗi ngày. Tắt trừ khi bạn bật.",
   "Where crypto money moved today": "Hôm nay tiền crypto chảy về đâu",
   "Each tile is a sector, the biggest first, coloured by its 24-hour change.": "Mỗi ô là một ngành, lớn nhất trước, tô màu theo thay đổi 24 giờ.",
-  "Bitcoin {p}% for comparison.": "Bitcoin {p}% để so sánh.",
   "{name}: market value {v}, {p}% in 24 hours": "{name}: giá trị thị trường {v}, {p}% trong 24 giờ",
   "beats BTC by {p}": "vượt BTC {p}",
   "Leading and lagging, last 7 days": "Dẫn đầu và tụt lại, 7 ngày qua",
@@ -4529,5 +4528,7 @@
   "Company": "Công ty",
   "What are the people closest to the company doing?": "Những người gần công ty nhất đang làm gì?",
   "Whether analysts are turning more positive, and how far the price is from their targets": "Nhà phân tích có đang tích cực hơn không, và giá cách mục tiêu của họ bao xa",
-  "Directors and senior staff buying their own company's shares": "Lãnh đạo và nhân sự cấp cao mua cổ phiếu công ty mình"
+  "Directors and senior staff buying their own company's shares": "Lãnh đạo và nhân sự cấp cao mua cổ phiếu công ty mình",
+  "Bitcoin {p}% over the same 24 hours.": "Bitcoin {p}% trong cùng 24 giờ.",
+  "{name}: market value {v}. Its list of coins changed in the last 24 hours, so the change isn't a like-for-like move.": "{name}: giá trị thị trường {v}. Danh sách coin của ngành đã thay đổi trong 24 giờ qua, nên mức thay đổi không so sánh được."
 }
