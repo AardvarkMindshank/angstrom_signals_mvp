@@ -2,7 +2,7 @@ import React from "react";
 import { T } from "../../lib/i18n.js";
 import { usd, pct, compact, dayMonthYear, monthYear, dateWeekday } from "../../lib/format.js";
 import { assetHref } from "../../components/Search.jsx";
-import { yearRange, typicalMove, athSpot, dilutionFlag, circulatingShare, RATING_TONE } from "../../lib/insights.js";
+import { yearRange, typicalMove, athSpot, dilutionFlag, circulatingShare, ratingSplit, RATING_TONE } from "../../lib/insights.js";
 
 // 🔎 The top of an asset page (6 Dec 2026, mock-ups 1 and 2 of "New asset insights"): the company's or project's own
 // links, then for a stock the 52-week range with the analysts' view and the next company event, and for a coin how
@@ -86,7 +86,7 @@ function AnalystChip({ ins, price, assetKey }) {
     <a className={"inchip " + (tone || "flat")} href={assetHref(assetKey, "earnings")} title={T("What analysts say: open the full card")}>
       <span className="l">{T("Analysts")}</span>
       <b>{RATING()[a.key] || a.key}</b>
-      <span className="s">{T("{n} analysts", { n: a.count })}{tgt ? ` · ${T("target {p}", { p: usd(tgt) })}${price ? ` (${pct((tgt / price - 1) * 100, 1)})` : ""}` : ""}</span>
+      <span className="s">{T("{n} analysts", { n: (ratingSplit(a.trend) || {}).total || a.count })}{tgt ? ` · ${T("target {p}", { p: usd(tgt) })}${price ? ` (${pct((tgt / price - 1) * 100, 1)})` : ""}` : ""}</span>
     </a>
   );
 }

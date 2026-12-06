@@ -54,7 +54,7 @@ export function Analysts({ ins, price }) {
     <section className="card incards">
       <h2>{T("What analysts say")}</h2>
       <div className="incard">
-        <div className="inrow"><span className="m">{T("Consensus of {n} analysts", { n: a.count || (split && split.total) })}</span><b className={"inbig " + ({ strong_buy: "good", buy: "good", underperform: "bad", sell: "bad" }[a.key] || "")}>{RATING()[a.key] || "—"}</b></div>
+        <div className="inrow"><span className="m">{T("Consensus of {n} analysts", { n: (split && split.total) || a.count })}</span><b className={"inbig " + ({ strong_buy: "good", buy: "good", underperform: "bad", sell: "bad" }[a.key] || "")}>{RATING()[a.key] || "—"}</b></div>
         {split && (<>
           <div className="instack" role="img" aria-label={names.map((n, i) => `${n} ${split.parts[i]}`).join(", ")}>
             {split.parts.map((v, i) => v ? <i key={i} className={colours[i]} style={{ width: (v / split.total) * 100 + "%" }} title={`${names[i]}: ${v}`}>{v / split.total >= 0.07 ? v : ""}</i> : null)}
@@ -110,7 +110,14 @@ export function Analysts({ ins, price }) {
 // ---- 5 · How it moves on earnings ----------------------------------------------------------------------------------
 
 const quarterLabel = (at) => { const d = new Date(String(at).slice(0, 10) + "T12:00:00Z"); return `${monthNames()[d.getUTCMonth()]} ${String(d.getUTCFullYear()).slice(2)}`; };
-const sessionWord = (at) => { const h = Number(String(at).slice(11, 13)); return isNaN(h) || !String(at).includes("T") ? "" : h >= 20 ? T("after the close") : h <= 14 ? T("before the open") : ""; };
+// Yahoo stamps a report in New York time: from 16:00 there it is after the close, before 09:30 before the open.
+const sessionWord = (at) => {
+  if (!String(at).includes("T")) return "";
+  const d = new Date(at);
+  if (isNaN(d)) return "";
+  const [h, m] = new Intl.DateTimeFormat("en-GB", { timeZone: "America/New_York", hour: "2-digit", minute: "2-digit", hour12: false }).format(d).split(":").map(Number);
+  return h >= 16 ? T("after the close") : h * 60 + m < 570 ? T("before the open") : "";
+};
 
 function Bars({ values, unit, colours, height }) {
   const top = Math.max(1, ...values.map((v) => Math.abs(v || 0)));
@@ -183,7 +190,7 @@ export function ExpectedMove({ ins, row, price, symbol }) {
   const em = ins && ins.expected_move;
   if (!em || !price) return null;
   const bars = (row.prices || []).slice(-44);
-  const report = ins.next_report || row.next_earnings;
+  const report = row.next_earnings || ins.next_report;       // the same report date as the rest of the page
   const days = Math.max(1, daysUntil(em.expiry) || 1);
   const W = 378, H = 190, X0 = 4, XN = 220, XE = 322;
   const cl = bars.map((b) => b.c);

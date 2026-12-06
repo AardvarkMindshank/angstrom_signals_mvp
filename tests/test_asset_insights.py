@@ -20,6 +20,9 @@ def test_earnings_reaction_after_the_close_uses_the_next_day():
     assert out[0]["move"] == 4.0
     before = ai.earnings_reactions([{"at": "2026-11-03T12:30:00+00:00", "actual": 2.1, "surprise": 5.8}], closes)
     assert before[0]["move"] == 4.0                       # before the open: 2 Nov close to 3 Nov close
+    ny = ai.earnings_reactions([{"at": "2026-11-02T16:30:00-05:00", "actual": 2.1, "surprise": 5.8}], closes)
+    assert ny[0]["move"] == 4.0                           # Yahoo's New York time: 16:30 is after the close
+    assert ai._session("2026-11-03T08:30:00-05:00") == ("2026-11-03", False)
 
 
 def test_analyst_momentum():

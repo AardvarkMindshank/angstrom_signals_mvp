@@ -19,6 +19,7 @@ import math
 import time
 from datetime import date, datetime, timedelta, timezone
 
+DATA_VERSION = 2                   # 2: earnings reactions in New York time (6 Dec 2026); older stocks are redone at once
 STOCK_SECONDS = 20 * 3600          # each stock once a day (a little under, so the daily slot doesn't drift)
 COIN_SECONDS = 20 * 3600
 MARKET_SECONDS = 30 * 60
@@ -70,6 +71,25 @@ def classify_insider(text: str) -> str:
     return ""
 
 
+def _session(when: str) -> tuple[str, bool]:
+    """(the New York trading day of a report, whether it came after the close). Yahoo stamps reports in New York
+    time (16:30-05:00 is after the close, 08:30-05:00 before the open); a stamp without a time counts as before the
+    open. 6 Dec 2026: the hour used to be read off the string as if it were UTC, so an after-close report was
+    measured on the day before it and Apple's usual move came out at ±0.7%."""
+    if not when[:10]:
+        return "", False
+    try:
+        from zoneinfo import ZoneInfo
+
+        t = datetime.fromisoformat(when.replace("Z", "+00:00"))
+        if t.tzinfo is None:
+            return when[:10], False
+        ny = t.astimezone(ZoneInfo("America/New_York"))
+        return ny.date().isoformat(), (ny.hour, ny.minute) >= (16, 0)
+    except ValueError:
+        return when[:10], False
+
+
 def earnings_reactions(reports: list[dict], closes: list[tuple[str, float]]) -> list[dict]:
     """The price move the trading day after each past report: a report after the close (from 20:00 UTC) is judged
     close-to-next-close, one before the open close-to-close across that day."""
@@ -79,12 +99,10 @@ def earnings_reactions(reports: list[dict], closes: list[tuple[str, float]]) -> 
     px = dict(closes)
     out = []
     for r in reports:
-        when = str(r.get("at") or "")
-        d = when[:10]
+        d, after = _session(str(r.get("at") or ""))
         if not d or r.get("actual") is None:
             out.append(r)
             continue
-        after = when[11:13].isdigit() and int(when[11:13]) >= 20
         try:
             i = next(k for k, x in enumerate(days) if x >= d)
         except StopIteration:
@@ -168,8 +186,8 @@ def expected_move(t, price: float | None, after: str | None) -> dict | None:
         return None
     try:
         exp = next((e for e in t.options if e >= after), None)
-        if not exp:
-            return None
+        if not exp or (date.fromisoformat(exp) - date.fromisoformat(after[:10])).days > 7:
+            return None                   # no expiry soon after the report: the straddle would price weeks of other news
         ch = t.option_chain(exp)
         calls, puts = ch.calls, ch.puts
         k = min(calls["strike"], key=lambda s: abs(s - price))
@@ -377,12 +395,14 @@ def market(session, before: dict | None) -> dict | None:
 
 # ---- the worker's pass ----------------------------------------------------------------------------------------------
 
-def _checked(supabase, keys: list[str]) -> dict:
-    out = {}
+def _checked(supabase, keys: list[str]) -> tuple[dict, set]:
+    """(when each asset was last checked, the stocks saved by an older DATA_VERSION)."""
+    out, old = {}, set()
     for i in range(0, len(keys), 150):
-        rows = supabase.table("asset_insights").select("asset_key, checked_at").in_("asset_key", keys[i:i + 150]).execute().data or []
+        rows = supabase.table("asset_insights").select("asset_key, checked_at, v:data->v").in_("asset_key", keys[i:i + 150]).execute().data or []
         out.update({r["asset_key"]: r.get("checked_at") for r in rows})
-    return out
+        old.update(r["asset_key"] for r in rows if r["asset_key"].startswith("Stock|") and (r.get("v") or 1) < DATA_VERSION)
+    return out, old
 
 
 def _age(stamp) -> float:
@@ -392,13 +412,14 @@ def _age(stamp) -> float:
         return 1e12
 
 
-def _save(supabase, key: str, kind: str, data: dict) -> None:
+def _save(supabase, key: str, kind: str, data: dict, redo: bool = False) -> None:
     now = datetime.now(timezone.utc)
+    data["v"] = DATA_VERSION
     supabase.table("asset_insights").upsert({"asset_key": key, "kind": kind, "data": data, "checked_at": now.isoformat()},
                                             on_conflict="asset_key").execute()
     rd = {k: v for k, v in (data.get("readings") or {}).items() if v is not None}
     if kind == "stock":
-        _backfill(supabase, key, data, now.date())
+        _backfill(supabase, key, data, now.date(), redo)
     if rd:
         supabase.table("insight_readings").upsert({"asset_key": key, "day": now.date().isoformat(), **rd},
                                                   on_conflict="asset_key,day").execute()
@@ -426,15 +447,16 @@ def backfill_rows(d: dict, today: date, days: int = BACKFILL_DAYS) -> list[dict]
     return out
 
 
-def _backfill(supabase, key: str, data: dict, today: date) -> None:
-    """Once per stock: when it has no readings yet, the rebuilt past days (they never overwrite a recorded day)."""
+def _backfill(supabase, key: str, data: dict, today: date, redo: bool = False) -> None:
+    """Once per stock: when it has no readings yet, the rebuilt past days. With redo (the stock's facts were saved by
+    an older version of this file), the rebuilt days replace the earlier rebuild; today's recorded row is never touched."""
     try:
         have = supabase.table("insight_readings").select("day").eq("asset_key", key).limit(1).execute().data
-        if have:
+        if have and not redo:
             return
         rows = [{"asset_key": key, **r} for r in backfill_rows(data, today)]
         for i in range(0, len(rows), 200):
-            supabase.table("insight_readings").upsert(rows[i:i + 200], on_conflict="asset_key,day", ignore_duplicates=True).execute()
+            supabase.table("insight_readings").upsert(rows[i:i + 200], on_conflict="asset_key,day", ignore_duplicates=not redo).execute()
     except Exception as exc:
         print(f"Insights: a backfill skipped ({type(exc).__name__})")
 
@@ -447,15 +469,15 @@ def refresh_due(supabase, catalog) -> str:
     stocks = sorted({str(a).upper() for k, a in catalog if k == "Stock"})
     coins = sorted({str(a).lower() for k, a in catalog if k == "Crypto"})
     keys = [asset_market_key("Stock", s) for s in stocks] + [asset_market_key("Crypto", c) for c in coins] + ["market:crypto"]
-    seen = _checked(supabase, keys)
+    seen, stale = _checked(supabase, keys)
     done = {"stocks": 0, "coins": 0, "market": 0, "failed": 0}
-    due = sorted((s for s in stocks if _age(seen.get(asset_market_key("Stock", s))) >= STOCK_SECONDS),
-                 key=lambda s: -_age(seen.get(asset_market_key("Stock", s))))[:STOCKS_PER_RUN]
+    due = sorted((s for s in stocks if asset_market_key("Stock", s) in stale or _age(seen.get(asset_market_key("Stock", s))) >= STOCK_SECONDS),
+                 key=lambda s: (asset_market_key("Stock", s) not in stale, -_age(seen.get(asset_market_key("Stock", s)))))[:STOCKS_PER_RUN]
     for s in due:
         try:
             d = stock(s)
             if d:
-                _save(supabase, asset_market_key("Stock", s), "stock", d)
+                _save(supabase, asset_market_key("Stock", s), "stock", d, redo=asset_market_key("Stock", s) in stale)
                 done["stocks"] += 1
         except Exception as exc:
             done["failed"] += 1
