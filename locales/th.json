@@ -3253,7 +3253,6 @@
   "I created this key with View permission only": "ฉันสร้างคีย์นี้ด้วยสิทธิ์ View เท่านั้น",
   "Connected. Your Coinbase trades will appear within about 5 minutes.": "เชื่อมต่อแล้ว รายการซื้อขาย Coinbase จะแสดงภายในราว 5 นาที",
   "Connect a platform (read-only)": "เชื่อมต่อแพลตฟอร์ม (อ่านอย่างเดียว)",
-  "The account growth chart uses eToro's daily account return, which Binance and Coinbase don't provide. The trade numbers below are worked out from your trades.": "กราฟการเติบโตของบัญชีใช้ผลตอบแทนรายวันของบัญชีจาก eToro ซึ่ง Binance และ Coinbase ไม่มีให้ ตัวเลขการซื้อขายด้านล่างคำนวณจากรายการซื้อขายของคุณ",
   "All rights reserved.": "สงวนลิขสิทธิ์",
   "MarketNavi, a product of Angstrom Signals.": "MarketNavi ผลิตภัณฑ์ของ Angstrom Signals",
   "Added to your watchlist from your open positions: {names}.": "เพิ่มลงในรายการเฝ้าดูจากสถานะที่เปิดอยู่ของคุณแล้ว: {names}",
@@ -4565,5 +4564,13 @@
   "members' own score {s} (from {n} members)": "คะแนนของสมาชิกเอง {s} (จาก {n} คน)",
   "Open this week": "เปิดสัปดาห์นี้",
   "8 weeks, one column each, the week in focus in gold (tap a column to open that week): one dot per trading day or trade, so every one counts and the mix of colours tells the story.": "8 สัปดาห์ สัปดาห์ละหนึ่งคอลัมน์ สัปดาห์ที่กำลังดูเป็นสีทอง (แตะคอลัมน์เพื่อเปิดสัปดาห์นั้น): หนึ่งจุดต่อวันซื้อขายหรือการเทรด ทุกจุดจึงนับ และสีที่ผสมกันบอกเรื่องราว",
-  "{p}: too few candles of this size for a proper chart. Pick smaller candles to see it.": "{p}: แท่งเทียนขนาดนี้น้อยเกินไปสำหรับกราฟที่ดี เลือกแท่งเล็กลงเพื่อดู"
+  "{p}: too few candles of this size for a proper chart. Pick smaller candles to see it.": "{p}: แท่งเทียนขนาดนี้น้อยเกินไปสำหรับกราฟที่ดี เลือกแท่งเล็กลงเพื่อดู",
+  "In Kraken (Kraken Pro, or kraken.com on a computer), open Settings, then API, and create a new key. Name it, for example, MarketNavi.": "ใน Kraken (Kraken Pro หรือ kraken.com บนคอมพิวเตอร์) เปิด Settings แล้ว API และสร้างคีย์ใหม่ ตั้งชื่อ เช่น MarketNavi",
+  "Tick only Query Funds and Query Closed Orders & Trades: never Deposit, Withdraw, Create & Modify Orders or Cancel/Close Orders.": "ติ๊กเฉพาะ Query Funds และ Query Closed Orders & Trades เท่านั้น ห้ามติ๊ก Deposit, Withdraw, Create & Modify Orders หรือ Cancel/Close Orders",
+  "Paste the API key and the Private key below. Kraken shows the Private key only once. MarketNavi reads your trades and balances; it can never trade or move funds.": "วางคีย์ API และ Private key ด้านล่าง Kraken แสดง Private key เพียงครั้งเดียว MarketNavi อ่านการเทรดและยอดคงเหลือของคุณเท่านั้น ไม่สามารถเทรดหรือโอนเงินได้",
+  "Kraken API key": "Kraken API key",
+  "Kraken Private key": "Private key ของ Kraken",
+  "I created this key with the two Query permissions only": "ฉันสร้างคีย์นี้ด้วยสิทธิ์ Query สองอย่างเท่านั้น",
+  "Connected. Your Kraken trades will appear within about 5 minutes.": "เชื่อมต่อแล้ว การเทรดใน Kraken จะแสดงภายในประมาณ 5 นาที",
+  "The account growth chart uses eToro's daily account return, which Binance, Coinbase and Kraken don't provide. The trade numbers below are worked out from your trades.": "กราฟการเติบโตของบัญชีใช้ผลตอบแทนรายวันของบัญชีจาก eToro ซึ่ง Binance, Coinbase และ Kraken ไม่มีให้ ตัวเลขการเทรดด้านล่างคำนวณจากการเทรดของคุณ"
 }

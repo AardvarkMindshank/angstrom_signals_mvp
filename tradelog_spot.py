@@ -1,4 +1,4 @@
-"""Trade Log for the spot exchanges, Coinbase and Binance (28 Nov 2026), beside eToro (tradelog.py).
+"""Trade Log for the spot exchanges, Coinbase and Binance (28 Nov 2026) and Kraken (7 Dec 2026), beside eToro (tradelog.py).
 
 eToro hands over finished positions. Spot exchanges list single buys and sells ("fills"), so trades are paired here:
 every sell closes the oldest coins still held (first in, first out), and becomes one round trip for the amount sold.
@@ -446,3 +446,109 @@ def merge(cache: dict | None, fresh: list[dict]) -> list[dict]:
     for f in fresh:
         by_id[str(f["id"])] = f
     return sorted(by_id.values(), key=lambda f: f["at"])
+
+
+# ---- Kraken (7 Dec 2026): a key with Query Funds and Query Closed Orders & Trades only -----------------------------
+
+KRAKEN = "https://api.kraken.com"
+# Kraken's own names for a few coins, and the suffixes it puts on balances held in Earn or staking
+KRAKEN_NAMES = {"XBT": "BTC", "XXBT": "BTC", "XDG": "DOGE", "XXDG": "DOGE", "XETH": "ETH", "XXRP": "XRP", "XLTC": "LTC",
+                "XXLM": "XLM", "XETC": "ETC", "XZEC": "ZEC", "XXMR": "XMR", "XREP": "REP", "XMLN": "MLN",
+                "ETH2": "ETH", "ZUSD": "USD", "ZEUR": "EUR", "ZGBP": "GBP", "ZCAD": "CAD", "ZJPY": "JPY", "ZAUD": "AUD", "ZCHF": "CHF"}
+
+
+def kraken_asset(code: str) -> str:
+    """'XXBT' or 'XBT.F' → 'BTC', 'ZUSD' → 'USD', 'SOL.S' → 'SOL'."""
+    c = str(code or "").upper().split(".")[0]
+    if c in KRAKEN_NAMES:
+        return KRAKEN_NAMES[c]
+    if len(c) == 4 and c[0] in "XZ" and c[1:] in KRAKEN_NAMES:
+        return KRAKEN_NAMES[c[1:]]
+    return c
+
+
+def kraken_sign(secret: str, path: str, nonce: str, body: str) -> str:
+    """Kraken's API-Sign: HMAC-SHA512 (key: the base64-decoded secret) of the path and SHA-256 of nonce + body."""
+    import base64
+    digest = hashlib.sha256((nonce + body).encode()).digest()
+    mac = hmac.new(base64.b64decode(secret), path.encode() + digest, hashlib.sha512)
+    return base64.b64encode(mac.digest()).decode()
+
+
+def _kraken_post(session, keys: dict, path: str, data: dict | None = None) -> dict:
+    key, secret = str(keys.get("api_key") or "").strip(), str(keys.get("api_secret") or "").strip()
+    if not key or not secret:
+        raise SpotError("The saved Kraken key is incomplete. Connect again.")
+    nonce = str(int(time.time() * 1000))
+    body = urlencode({"nonce": nonce, **(data or {})})
+    try:
+        sign = kraken_sign(secret, path, nonce, body)
+    except Exception:
+        raise SpotError("The saved Kraken private key isn't valid. Copy it again from Kraken and connect again.")
+    r = session.post(KRAKEN + path, data=body, timeout=30,
+                     headers={"API-Key": key, "API-Sign": sign, "Content-Type": "application/x-www-form-urlencoded"})
+    if r.status_code >= 500:
+        raise SpotError(f"Kraken answered {r.status_code}. It will try again later.")
+    j = r.json()
+    errs = [str(e) for e in j.get("error") or []]
+    if errs:
+        e = errs[0]
+        if "Invalid key" in e or "Invalid signature" in e:
+            raise SpotError("Kraken refused the key. Check it was pasted whole (both parts), then connect again.")
+        if "Permission denied" in e:
+            raise SpotError("Kraken says the key lacks a permission. It needs Query Funds and Query Closed Orders & Trades.")
+        if "Rate limit" in e or "Invalid nonce" in e:
+            raise SpotError("Kraken asked us to slow down. It will try again later.")
+        raise SpotError(f"Kraken answered: {e[:80]}. It will try again later.")
+    return j.get("result") or {}
+
+
+def kraken_pairs(session) -> dict[str, tuple[str, str]]:
+    """Every Kraken pair name (and its other spellings) → (base, quote) in common names, from public data."""
+    r = session.get(KRAKEN + "/0/public/AssetPairs", timeout=30)
+    r.raise_for_status()
+    out = {}
+    for name, p in (r.json().get("result") or {}).items():
+        base, quote = kraken_asset(p.get("base")), kraken_asset(p.get("quote"))
+        for k in (name, p.get("altname"), (p.get("wsname") or "").replace("/", "")):
+            if k:
+                out[k] = (base, quote)
+    return out
+
+
+def kraken_fills(session, keys: dict, since: str | None, prices: Prices) -> list[dict]:
+    """Every trade since `since` (ISO), or all of them, as pair_trades fills (50 a page, newest first)."""
+    pairs = kraken_pairs(session)
+    start = int(datetime.fromisoformat(since.replace("Z", "+00:00")).timestamp()) if since else None
+    out, ofs = [], 0
+    for _ in range(400):                                    # up to 20,000 trades
+        data = {"ofs": ofs}
+        if start:
+            data["start"] = start
+        got = _kraken_post(session, keys, "/0/private/TradesHistory", data)
+        trades = got.get("trades") or {}
+        for txid, t in trades.items():
+            base, quote = pairs.get(str(t.get("pair") or ""), (None, None))
+            price, vol = _num(t.get("price")), _num(t.get("vol"))
+            if not base or price <= 0 or vol <= 0:
+                continue
+            at = _iso(_num(t.get("time")) * 1000)
+            rate = prices.usd(quote, at)
+            if not rate:
+                continue
+            out.append({"id": txid, "asset": base, "side": "buy" if t.get("type") == "buy" else "sell", "qty": vol,
+                        "price_usd": price * rate, "fee_usd": _num(t.get("fee")) * rate, "at": at})
+        ofs += len(trades)
+        if not trades or ofs >= int(got.get("count") or 0):
+            break
+        time.sleep(2)                                        # Kraken's counter for history calls refills slowly
+    return out
+
+
+def kraken_balances(session, keys: dict) -> dict[str, float]:
+    out: dict[str, float] = {}
+    for code, amt in (_kraken_post(session, keys, "/0/private/Balance") or {}).items():
+        a, v = kraken_asset(code), _num(amt)
+        if a and v > 0:
+            out[a] = out.get(a, 0.0) + v
+    return out

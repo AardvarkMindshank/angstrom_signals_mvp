@@ -227,7 +227,7 @@ def _save_open(supabase, conn: dict, portfolio: dict, rows: list[dict], now: dat
 def sync_connection(supabase, conn: dict, session, inputs: Inputs, deadline: float, now: datetime) -> dict:
     """Import one connection's closed trades and as many missing snapshots as time allows. Counts only."""
     summary = {"trades": 0, "snapshots": 0, "failed": False}
-    if conn.get("platform") in ("coinbase", "binance"):
+    if conn.get("platform") in ("coinbase", "binance", "kraken"):
         return sync_spot(supabase, conn, session, inputs, deadline, now)
     if conn.get("platform") != "etoro":
         return summary
@@ -311,13 +311,17 @@ def sync_spot(supabase, conn: dict, session, inputs: Inputs, deadline: float, no
     prices = sp.Prices(session)
     more_to_read = False
     try:
-        if platform == "coinbase":
+        if platform in ("coinbase", "kraken"):
             known = cache.get("fills") or []
             since = (max(f["at"] for f in known)[:19] + "Z") if known else None
             if since:
                 since = (datetime.fromisoformat(since.replace("Z", "+00:00")) - timedelta(days=2)).strftime("%Y-%m-%dT%H:%M:%SZ")
-            fills = sp.merge(cache, sp.coinbase_fills(session, keys, since, prices))
-            balances = sp.coinbase_balances(session, keys)
+            if platform == "kraken":
+                fills = sp.merge(cache, sp.kraken_fills(session, keys, since, prices))
+                balances = sp.kraken_balances(session, keys)
+            else:
+                fills = sp.merge(cache, sp.coinbase_fills(session, keys, since, prices))
+                balances = sp.coinbase_balances(session, keys)
             cache = {"fills": fills}
         else:
             pairs = sp.binance_symbols(session)

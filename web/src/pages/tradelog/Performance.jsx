@@ -154,7 +154,7 @@ export default function Performance({ d, whose, names, etoro = true }) {
         </section>
       ) : (
         <section className="card"><div className="empty">{etoro ? T("eToro's daily return for the account isn't available yet: it arrives with the next full sync (press Refresh).")
-          : T("The account growth chart uses eToro's daily account return, which Binance and Coinbase don't provide. The trade numbers below are worked out from your trades.")}</div></section>
+          : T("The account growth chart uses eToro's daily account return, which Binance, Coinbase and Kraken don't provide. The trade numbers below are worked out from your trades.")}</div></section>
       )}
       <div className="row">
         {a && (

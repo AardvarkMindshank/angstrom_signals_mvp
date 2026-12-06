@@ -3253,7 +3253,6 @@
   "I created this key with View permission only": "Tôi đã tạo khóa này chỉ với quyền View",
   "Connected. Your Coinbase trades will appear within about 5 minutes.": "Đã kết nối. Giao dịch Coinbase sẽ xuất hiện trong khoảng 5 phút.",
   "Connect a platform (read-only)": "Kết nối nền tảng (chỉ đọc)",
-  "The account growth chart uses eToro's daily account return, which Binance and Coinbase don't provide. The trade numbers below are worked out from your trades.": "Biểu đồ tăng trưởng tài khoản dùng lợi nhuận hằng ngày của eToro, thứ Binance và Coinbase không cung cấp. Các con số giao dịch bên dưới được tính từ giao dịch của bạn.",
   "All rights reserved.": "Bảo lưu mọi quyền.",
   "MarketNavi, a product of Angstrom Signals.": "MarketNavi, một sản phẩm của Angstrom Signals.",
   "Added to your watchlist from your open positions: {names}.": "Đã thêm vào danh sách theo dõi từ các vị thế đang mở của bạn: {names}.",
@@ -4565,5 +4564,13 @@
   "members' own score {s} (from {n} members)": "điểm riêng của thành viên {s} (từ {n} thành viên)",
   "Open this week": "Mở tuần này",
   "8 weeks, one column each, the week in focus in gold (tap a column to open that week): one dot per trading day or trade, so every one counts and the mix of colours tells the story.": "8 tuần, mỗi tuần một cột, tuần đang xem màu vàng (chạm vào một cột để mở tuần đó): mỗi ngày giao dịch hoặc mỗi lệnh là một chấm, nên tất cả đều được tính và sự pha trộn màu sắc kể câu chuyện.",
-  "{p}: too few candles of this size for a proper chart. Pick smaller candles to see it.": "{p}: quá ít nến cỡ này để có biểu đồ tốt. Chọn nến nhỏ hơn để xem."
+  "{p}: too few candles of this size for a proper chart. Pick smaller candles to see it.": "{p}: quá ít nến cỡ này để có biểu đồ tốt. Chọn nến nhỏ hơn để xem.",
+  "In Kraken (Kraken Pro, or kraken.com on a computer), open Settings, then API, and create a new key. Name it, for example, MarketNavi.": "Trong Kraken (Kraken Pro, hoặc kraken.com trên máy tính), mở Settings, rồi API, và tạo khóa mới. Đặt tên, ví dụ MarketNavi.",
+  "Tick only Query Funds and Query Closed Orders & Trades: never Deposit, Withdraw, Create & Modify Orders or Cancel/Close Orders.": "Chỉ tích Query Funds và Query Closed Orders & Trades: không bao giờ chọn Deposit, Withdraw, Create & Modify Orders hay Cancel/Close Orders.",
+  "Paste the API key and the Private key below. Kraken shows the Private key only once. MarketNavi reads your trades and balances; it can never trade or move funds.": "Dán khóa API và khóa Private bên dưới. Kraken chỉ hiện khóa Private một lần. MarketNavi đọc giao dịch và số dư của bạn; không bao giờ có thể giao dịch hay chuyển tiền.",
+  "Kraken API key": "Kraken API key",
+  "Kraken Private key": "Khóa Private Kraken",
+  "I created this key with the two Query permissions only": "Tôi đã tạo khóa này chỉ với hai quyền Query",
+  "Connected. Your Kraken trades will appear within about 5 minutes.": "Đã kết nối. Giao dịch Kraken sẽ hiện trong khoảng 5 phút.",
+  "The account growth chart uses eToro's daily account return, which Binance, Coinbase and Kraken don't provide. The trade numbers below are worked out from your trades.": "Biểu đồ tăng trưởng tài khoản dùng lợi nhuận tài khoản hằng ngày của eToro, thứ Binance, Coinbase và Kraken không cung cấp. Các số liệu giao dịch bên dưới được tính từ giao dịch của bạn."
 }

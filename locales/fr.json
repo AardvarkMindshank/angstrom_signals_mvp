@@ -3253,7 +3253,6 @@
   "I created this key with View permission only": "J'ai créé cette clé avec l'autorisation View uniquement",
   "Connected. Your Coinbase trades will appear within about 5 minutes.": "Connecté. Vos trades Coinbase apparaîtront d'ici environ 5 minutes.",
   "Connect a platform (read-only)": "Connecter une plateforme (lecture seule)",
-  "The account growth chart uses eToro's daily account return, which Binance and Coinbase don't provide. The trade numbers below are worked out from your trades.": "Le graphique de croissance du compte utilise le rendement quotidien d'eToro, que Binance et Coinbase ne fournissent pas. Les chiffres ci-dessous sont calculés à partir de vos trades.",
   "All rights reserved.": "Tous droits réservés.",
   "MarketNavi, a product of Angstrom Signals.": "MarketNavi, un produit d'Angstrom Signals.",
   "Added to your watchlist from your open positions: {names}.": "Ajouté à ta liste de suivi depuis tes positions ouvertes : {names}.",
@@ -4565,5 +4564,13 @@
   "members' own score {s} (from {n} members)": "score propre des membres {s} (de {n} membres)",
   "Open this week": "Ouvrir cette semaine",
   "8 weeks, one column each, the week in focus in gold (tap a column to open that week): one dot per trading day or trade, so every one counts and the mix of colours tells the story.": "8 semaines, une colonne chacune, la semaine affichée en or (touchez une colonne pour ouvrir cette semaine) : un point par jour de trading ou par trade, pour que chacun compte et que le mélange de couleurs raconte l'histoire.",
-  "{p}: too few candles of this size for a proper chart. Pick smaller candles to see it.": "{p} : trop peu de bougies de cette taille pour un vrai graphique. Choisissez des bougies plus petites pour le voir."
+  "{p}: too few candles of this size for a proper chart. Pick smaller candles to see it.": "{p} : trop peu de bougies de cette taille pour un vrai graphique. Choisissez des bougies plus petites pour le voir.",
+  "In Kraken (Kraken Pro, or kraken.com on a computer), open Settings, then API, and create a new key. Name it, for example, MarketNavi.": "Dans Kraken (Kraken Pro, ou kraken.com sur un ordinateur), ouvrez Paramètres, puis API, et créez une nouvelle clé. Nommez-la, par exemple, MarketNavi.",
+  "Tick only Query Funds and Query Closed Orders & Trades: never Deposit, Withdraw, Create & Modify Orders or Cancel/Close Orders.": "Cochez seulement Query Funds et Query Closed Orders & Trades : jamais Deposit, Withdraw, Create & Modify Orders ni Cancel/Close Orders.",
+  "Paste the API key and the Private key below. Kraken shows the Private key only once. MarketNavi reads your trades and balances; it can never trade or move funds.": "Collez ci-dessous la clé API et la clé privée. Kraken n'affiche la clé privée qu'une fois. MarketNavi lit vos trades et soldes ; il ne peut jamais trader ni déplacer de fonds.",
+  "Kraken API key": "Kraken API key",
+  "Kraken Private key": "Clé privée Kraken",
+  "I created this key with the two Query permissions only": "J'ai créé cette clé avec seulement les deux permissions Query",
+  "Connected. Your Kraken trades will appear within about 5 minutes.": "Connecté. Vos trades Kraken apparaîtront d'ici 5 minutes environ.",
+  "The account growth chart uses eToro's daily account return, which Binance, Coinbase and Kraken don't provide. The trade numbers below are worked out from your trades.": "Le graphique de croissance du compte utilise le rendement quotidien d'eToro, que Binance, Coinbase et Kraken ne fournissent pas. Les chiffres ci-dessous sont calculés à partir de vos trades."
 }

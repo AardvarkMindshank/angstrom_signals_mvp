@@ -3253,7 +3253,6 @@
   "I created this key with View permission only": "이 키는 View 권한만으로 만들었습니다",
   "Connected. Your Coinbase trades will appear within about 5 minutes.": "연결되었습니다. Coinbase 거래는 약 5분 안에 나타납니다.",
   "Connect a platform (read-only)": "플랫폼 연결(읽기 전용)",
-  "The account growth chart uses eToro's daily account return, which Binance and Coinbase don't provide. The trade numbers below are worked out from your trades.": "계좌 성장 차트는 eToro의 일일 계좌 수익률을 사용하는데, Binance와 Coinbase는 이를 제공하지 않습니다. 아래 거래 수치는 거래 내역으로 계산합니다.",
   "All rights reserved.": "모든 권리 보유.",
   "MarketNavi, a product of Angstrom Signals.": "MarketNavi, Angstrom Signals의 제품.",
   "Added to your watchlist from your open positions: {names}.": "보유 중인 포지션에서 관심 목록에 추가했습니다: {names}.",
@@ -4565,5 +4564,13 @@
   "members' own score {s} (from {n} members)": "회원 자체 점수 {s} ({n}명)",
   "Open this week": "이 주 열기",
   "8 weeks, one column each, the week in focus in gold (tap a column to open that week): one dot per trading day or trade, so every one counts and the mix of colours tells the story.": "8주, 주마다 한 열, 보고 있는 주는 금색(열을 누르면 그 주가 열립니다): 거래일 또는 거래마다 점 하나, 그래서 모두 셈에 들어가고 색의 조합이 이야기를 들려줍니다.",
-  "{p}: too few candles of this size for a proper chart. Pick smaller candles to see it.": "{p}: 이 크기의 캔들이 너무 적어 제대로 된 차트가 안 됩니다. 더 작은 캔들을 고르면 볼 수 있습니다."
+  "{p}: too few candles of this size for a proper chart. Pick smaller candles to see it.": "{p}: 이 크기의 캔들이 너무 적어 제대로 된 차트가 안 됩니다. 더 작은 캔들을 고르면 볼 수 있습니다.",
+  "In Kraken (Kraken Pro, or kraken.com on a computer), open Settings, then API, and create a new key. Name it, for example, MarketNavi.": "Kraken(Kraken Pro 또는 컴퓨터의 kraken.com)에서 설정을 열고 API에서 새 키를 만드세요. 이름은 예를 들어 MarketNavi로 하세요.",
+  "Tick only Query Funds and Query Closed Orders & Trades: never Deposit, Withdraw, Create & Modify Orders or Cancel/Close Orders.": "Query Funds와 Query Closed Orders & Trades만 선택하세요. Deposit, Withdraw, Create & Modify Orders, Cancel/Close Orders는 절대 선택하지 마세요.",
+  "Paste the API key and the Private key below. Kraken shows the Private key only once. MarketNavi reads your trades and balances; it can never trade or move funds.": "아래에 API 키와 Private 키를 붙여 넣으세요. Kraken은 Private 키를 한 번만 보여 줍니다. MarketNavi는 거래와 잔고를 읽기만 하며, 거래하거나 자금을 옮길 수 없습니다.",
+  "Kraken API key": "Kraken API key",
+  "Kraken Private key": "Kraken Private 키",
+  "I created this key with the two Query permissions only": "이 키는 두 가지 Query 권한만으로 만들었습니다",
+  "Connected. Your Kraken trades will appear within about 5 minutes.": "연결되었습니다. Kraken 거래가 약 5분 안에 표시됩니다.",
+  "The account growth chart uses eToro's daily account return, which Binance, Coinbase and Kraken don't provide. The trade numbers below are worked out from your trades.": "계좌 성장 차트는 eToro의 일일 계좌 수익률을 사용하며, Binance, Coinbase, Kraken은 이를 제공하지 않습니다. 아래 거래 수치는 거래 내역으로 계산합니다."
 }

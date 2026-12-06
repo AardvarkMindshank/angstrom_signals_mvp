@@ -7,7 +7,7 @@ import { supabase, me } from "../../lib/supabase.js";
 import { watchlists } from "../../lib/assets.js";
 
 export const LIMIT = { free: 0, plus: 1, pro: 2, elite: 10 };
-export const PLATFORMS = { etoro: "eToro", binance: "Binance", coinbase: "Coinbase" };
+export const PLATFORMS = { etoro: "eToro", binance: "Binance", coinbase: "Coinbase", kraken: "Kraken" };
 const STATUS = () => ({ new: T("Importing"), importing: T("Importing"), ok: T("Connected"), failing: T("Needs attention"), paused: T("Paused") });
 
 // Each connection's name: the member's own label, else the platform, numbered when there are several.
@@ -21,7 +21,7 @@ export function names(conns) {
   return out;
 }
 
-// Connect a platform with a read-only key: eToro, Binance (spot and Convert) or Coinbase. Each has its own steps and
+// Connect a platform with a read-only key: eToro, Binance (spot and Convert), Coinbase or Kraken (7 Dec 2026). Each has its own steps and
 // fields; the keys go straight to the database, which keeps them encrypted, and only the background worker reads them.
 const GUIDE = () => ({
   etoro: {
@@ -48,6 +48,14 @@ const GUIDE = () => ({
     fields: [["api_key", T("Coinbase key name (organizations/…)"), "password"], ["api_secret", T("Coinbase private key"), "textarea"]],
     sure: T("I created this key with View permission only"),
     done: T("Connected. Your Coinbase trades will appear within about 5 minutes."),
+  },
+  kraken: {
+    steps: [T("In Kraken (Kraken Pro, or kraken.com on a computer), open Settings, then API, and create a new key. Name it, for example, MarketNavi."),
+      T("Tick only Query Funds and Query Closed Orders & Trades: never Deposit, Withdraw, Create & Modify Orders or Cancel/Close Orders."),
+      T("Paste the API key and the Private key below. Kraken shows the Private key only once. MarketNavi reads your trades and balances; it can never trade or move funds.")],
+    fields: [["api_key", T("Kraken API key"), "password"], ["api_secret", T("Kraken Private key"), "password"]],
+    sure: T("I created this key with the two Query permissions only"),
+    done: T("Connected. Your Kraken trades will appear within about 5 minutes."),
   },
 });
 

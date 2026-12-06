@@ -3253,7 +3253,6 @@
   "I created this key with View permission only": "このキーはView権限のみで作成しました",
   "Connected. Your Coinbase trades will appear within about 5 minutes.": "接続しました。Coinbaseの取引は約5分で表示されます。",
   "Connect a platform (read-only)": "プラットフォームを接続（読み取り専用）",
-  "The account growth chart uses eToro's daily account return, which Binance and Coinbase don't provide. The trade numbers below are worked out from your trades.": "口座の成長グラフはeToroの日次リターンを使いますが、BinanceとCoinbaseはこれを提供していません。下の取引の数値はあなたの取引から計算しています。",
   "All rights reserved.": "無断転載を禁じます。",
   "MarketNavi, a product of Angstrom Signals.": "MarketNavi（Angstrom Signals の製品）。",
   "Added to your watchlist from your open positions: {names}.": "保有中のポジションからウォッチリストに追加しました：{names}。",
@@ -4565,5 +4564,13 @@
   "members' own score {s} (from {n} members)": "メンバー独自のスコア {s}（{n}人）",
   "Open this week": "この週を開く",
   "8 weeks, one column each, the week in focus in gold (tap a column to open that week): one dot per trading day or trade, so every one counts and the mix of colours tells the story.": "8週間、1週1列。注目の週は金色（列をタップするとその週を開きます）。取引日または取引ごとに1つの点なので、すべてが数えられ、色の組み合わせが全体像を語ります。",
-  "{p}: too few candles of this size for a proper chart. Pick smaller candles to see it.": "{p}：このサイズのローソク足では本数が少なすぎます。小さい足を選ぶと表示できます。"
+  "{p}: too few candles of this size for a proper chart. Pick smaller candles to see it.": "{p}：このサイズのローソク足では本数が少なすぎます。小さい足を選ぶと表示できます。",
+  "In Kraken (Kraken Pro, or kraken.com on a computer), open Settings, then API, and create a new key. Name it, for example, MarketNavi.": "Kraken（Kraken Pro、またはパソコンでkraken.com）で設定を開き、APIから新しいキーを作成します。名前は例えばMarketNaviにします。",
+  "Tick only Query Funds and Query Closed Orders & Trades: never Deposit, Withdraw, Create & Modify Orders or Cancel/Close Orders.": "Query Funds と Query Closed Orders & Trades だけにチェックを入れます。Deposit、Withdraw、Create & Modify Orders、Cancel/Close Orders は絶対に選ばないでください。",
+  "Paste the API key and the Private key below. Kraken shows the Private key only once. MarketNavi reads your trades and balances; it can never trade or move funds.": "APIキーとプライベートキーを下に貼り付けます。プライベートキーは一度しか表示されません。MarketNaviは取引と残高を読むだけで、取引や資金移動は一切できません。",
+  "Kraken API key": "Kraken API key",
+  "Kraken Private key": "Kraken プライベートキー",
+  "I created this key with the two Query permissions only": "このキーは2つのQuery権限だけで作成しました",
+  "Connected. Your Kraken trades will appear within about 5 minutes.": "接続しました。Krakenの取引は約5分で表示されます。",
+  "The account growth chart uses eToro's daily account return, which Binance, Coinbase and Kraken don't provide. The trade numbers below are worked out from your trades.": "口座成長チャートはeToroの日次口座リターンを使います。Binance、Coinbase、Krakenはこれを提供していません。下の取引の数値はあなたの取引から計算しています。"
 }

@@ -118,3 +118,64 @@ def test_relay_needs_the_token_and_a_read_only_address(monkeypatch):
     assert c.post("/relay/binance", json=body, headers={"X-Relay-Token": "nope"}).status_code == 403
     bad = {**body, "path": "/api/v3/order"}
     assert c.post("/relay/binance", json=bad, headers={"X-Relay-Token": "tok"}).status_code == 400
+
+
+# ---- Kraken (7 Dec 2026) ----------------------------------------------------------------------------------------
+
+def test_kraken_sign_matches_krakens_documented_example():
+    secret = "kQH5HW/8p1uGOVjbgWA7FunAmGO8lsSUXNsu3eow76sz84Q18fWxnyRzBHCd3pd5nE9qa99HAZtuZuj6F1huXg=="
+    body = "nonce=1616492376594&ordertype=limit&pair=XBTUSD&price=37500&type=buy&volume=1.25"
+    assert sp.kraken_sign(secret, "/0/private/AddOrder", "1616492376594", body) == \
+        "4/dpxb3iT4tp/ZCVEwSnEsLxx0bqyhLpdfOpc6fn7OR8+UClSV5n9E6aSS8MPtnRfp32bAb0nmbRn6H8ndwLUQ=="
+
+
+def test_kraken_asset_names():
+    assert [sp.kraken_asset(x) for x in ["XXBT", "XBT.F", "ZUSD", "SOL.S", "USDT", "XXDG", "ETH2.S"]] == \
+        ["BTC", "BTC", "USD", "SOL", "USDT", "DOGE", "ETH"]
+
+
+class _KR:
+    def __init__(self, body):
+        self._b = body
+        self.status_code = 200
+
+    def json(self):
+        return self._b
+
+    def raise_for_status(self):
+        pass
+
+
+class _KrakenSession:
+    def get(self, url, timeout=None):
+        return _KR({"error": [], "result": {"XXBTZUSD": {"altname": "XBTUSD", "wsname": "XBT/USD", "base": "XXBT", "quote": "ZUSD"}}})
+
+    def post(self, url, data=None, timeout=None, headers=None):
+        assert headers["API-Key"] == "k" and headers["API-Sign"]
+        if url.endswith("/TradesHistory"):
+            return _KR({"error": [], "result": {"count": 1, "trades": {"T1": {"pair": "XXBTZUSD", "time": 1733400000.5,
+                                                                              "type": "buy", "price": "97000", "vol": "0.01", "fee": "2.5"}}}})
+        return _KR({"error": [], "result": {"XXBT": "0.01", "ZUSD": "15.5", "XBT.F": "0.002"}})
+
+
+class _P:
+    def usd(self, asset, when):
+        return 1.0 if asset == "USD" else None
+
+
+def test_kraken_fills_and_balances():
+    keys = {"api_key": "k", "api_secret": "a2V5"}
+    fills = sp.kraken_fills(_KrakenSession(), keys, None, _P())
+    assert fills == [{"id": "T1", "asset": "BTC", "side": "buy", "qty": 0.01, "price_usd": 97000.0, "fee_usd": 2.5,
+                      "at": fills[0]["at"]}]
+    bal = sp.kraken_balances(_KrakenSession(), keys)
+    assert round(bal["BTC"], 6) == 0.012 and bal["USD"] == 15.5
+
+
+def test_kraken_permission_error_is_plain_words():
+    class S(_KrakenSession):
+        def post(self, url, data=None, timeout=None, headers=None):
+            return _KR({"error": ["EGeneral:Permission denied"], "result": {}})
+    import pytest
+    with pytest.raises(sp.SpotError, match="Query Funds"):
+        sp.kraken_balances(S(), {"api_key": "k", "api_secret": "a2V5"})

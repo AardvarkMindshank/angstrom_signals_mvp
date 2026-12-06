@@ -3253,7 +3253,6 @@
   "I created this key with View permission only": "Saya membuat kunci ini hanya dengan izin View",
   "Connected. Your Coinbase trades will appear within about 5 minutes.": "Terhubung. Trade Coinbase-mu akan muncul dalam sekitar 5 menit.",
   "Connect a platform (read-only)": "Hubungkan platform (hanya-baca)",
-  "The account growth chart uses eToro's daily account return, which Binance and Coinbase don't provide. The trade numbers below are worked out from your trades.": "Grafik pertumbuhan akun memakai imbal hasil harian akun dari eToro, yang tidak disediakan Binance dan Coinbase. Angka trade di bawah dihitung dari trade-mu.",
   "All rights reserved.": "Hak cipta dilindungi undang-undang.",
   "MarketNavi, a product of Angstrom Signals.": "MarketNavi, produk dari Angstrom Signals.",
   "Added to your watchlist from your open positions: {names}.": "Ditambahkan ke daftar pantauanmu dari posisi terbukamu: {names}.",
@@ -4565,5 +4564,13 @@
   "members' own score {s} (from {n} members)": "skor anggota sendiri {s} (dari {n} anggota)",
   "Open this week": "Buka minggu ini",
   "8 weeks, one column each, the week in focus in gold (tap a column to open that week): one dot per trading day or trade, so every one counts and the mix of colours tells the story.": "8 minggu, satu kolom per minggu, minggu yang disorot berwarna emas (ketuk kolom untuk membuka minggu itu): satu titik per hari trading atau trade, jadi semuanya terhitung dan campuran warnanya bercerita.",
-  "{p}: too few candles of this size for a proper chart. Pick smaller candles to see it.": "{p}: terlalu sedikit candle seukuran ini untuk grafik yang layak. Pilih candle lebih kecil untuk melihatnya."
+  "{p}: too few candles of this size for a proper chart. Pick smaller candles to see it.": "{p}: terlalu sedikit candle seukuran ini untuk grafik yang layak. Pilih candle lebih kecil untuk melihatnya.",
+  "In Kraken (Kraken Pro, or kraken.com on a computer), open Settings, then API, and create a new key. Name it, for example, MarketNavi.": "Di Kraken (Kraken Pro, atau kraken.com di komputer), buka Settings, lalu API, dan buat kunci baru. Beri nama, misalnya MarketNavi.",
+  "Tick only Query Funds and Query Closed Orders & Trades: never Deposit, Withdraw, Create & Modify Orders or Cancel/Close Orders.": "Centang hanya Query Funds dan Query Closed Orders & Trades: jangan pernah Deposit, Withdraw, Create & Modify Orders atau Cancel/Close Orders.",
+  "Paste the API key and the Private key below. Kraken shows the Private key only once. MarketNavi reads your trades and balances; it can never trade or move funds.": "Tempel kunci API dan kunci Private di bawah. Kraken menampilkan kunci Private hanya sekali. MarketNavi membaca trade dan saldo Anda; tidak pernah bisa trading atau memindahkan dana.",
+  "Kraken API key": "Kraken API key",
+  "Kraken Private key": "Kunci Private Kraken",
+  "I created this key with the two Query permissions only": "Saya membuat kunci ini hanya dengan dua izin Query",
+  "Connected. Your Kraken trades will appear within about 5 minutes.": "Terhubung. Trade Kraken Anda akan muncul dalam sekitar 5 menit.",
+  "The account growth chart uses eToro's daily account return, which Binance, Coinbase and Kraken don't provide. The trade numbers below are worked out from your trades.": "Grafik pertumbuhan akun memakai imbal hasil harian akun dari eToro, yang tidak disediakan Binance, Coinbase dan Kraken. Angka trade di bawah dihitung dari trade Anda."
 }
