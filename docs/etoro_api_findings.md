@@ -56,6 +56,9 @@ Tests run with Angus in Admin → Demo trading lab, on the demo account. Each fi
 - $50 BTC buy with stopLossRate 39,000 (about 11% below), stopLossType fixed, takeProfitRate 46,000: 200, order
   398714021, opened at 44,009.68 with SL 39,000.00 and TP 46,000.00 exactly. A plan can open a protected position in
   one step (within the 10% stop rule).
+- The same with stopLossRate 42,000 (too close): 200, order 398714023, opened at 44,023.50 with SL 39,618.22, i.e.
+  10% below the price at the time (about 44,020). The 10% rule applies at opening too, again silently: the answer
+  doesn't say the stop was moved. Plans must re-read the position after opening.
 - Trailing stops: eToro's screen also shows the current trailed level once refreshed (38,137.22 on the first
   position), matching the API.
 
