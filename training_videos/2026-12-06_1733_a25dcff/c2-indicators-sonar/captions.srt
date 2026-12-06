@@ -1,0 +1,79 @@
+1
+00:00:00,000 --> 00:00:03,095
+In the Pro chart, every indicator is one click.
+
+2
+00:00:03,145 --> 00:00:06,303
+Moving averages and Ichimoku sit on the price.
+
+3
+00:00:06,353 --> 00:00:10,643
+RSI, MACD, Stochastic and the rest open in panels underneath.
+
+4
+00:00:11,285 --> 00:00:14,102
+Click RSI, and its panel opens below.
+
+5
+00:00:14,152 --> 00:00:16,095
+Click it again, and it's gone.
+
+6
+00:00:24,065 --> 00:00:26,840
+Sonar is a momentum strip under the price.
+
+7
+00:00:26,890 --> 00:00:30,176
+Scroll down to it: a wave that rises and falls,
+
+8
+00:00:30,226 --> 00:00:34,729
+with green dots where momentum turns up, and red dots where it turns down.
+
+9
+00:00:35,450 --> 00:00:38,011
+Switch on Dot build-up in More options,
+
+10
+00:00:38,061 --> 00:00:41,327
+and the strip shows momentum building towards the next dot,
+
+11
+00:00:41,377 --> 00:00:43,874
+so you can see one coming before it prints.
+
+12
+00:00:51,302 --> 00:00:55,527
+Below Sonar sits volume: green on up days, red on down days.
+
+13
+00:00:55,577 --> 00:00:58,864
+Big bars show where real conviction was behind a move.
+
+14
+00:00:59,496 --> 00:01:02,207
+Its markers sit on the candles themselves:
+
+15
+00:01:02,257 --> 00:01:05,586
+trend turns, green and red dots, crosses and diamonds.
+
+16
+00:01:05,636 --> 00:01:08,069
+More options picks which markers show.
+
+17
+00:01:11,849 --> 00:01:15,157
+More options also lays the oscillators over the price,
+
+18
+00:01:15,207 --> 00:01:18,600
+and marks Fed, inflation and jobs days on the chart.
+
+19
+00:01:19,354 --> 00:01:22,662
+Every indicator a click away, Sonar for momentum,
+
+20
+00:01:22,712 --> 00:01:24,996
+and your choices saved for next time.
