@@ -157,6 +157,13 @@ module.exports = {
     asset: async (h) => {
       // 6 Dec 2026 (Angus: the tour's chart looked a mess on a falling coin): open the watchlist asset in the
       // clearest uptrend (Trend between +25 and +85, highest first), so the Pro chart has a proper trend to show.
+      // When every coin is falling (as in early Dec 2026), the Equities watchlist is used instead.
+      const bestTrend = () => h.page.evaluate(() => Math.max(-999, ...[...document.querySelectorAll("table.sig tbody tr")].map((r) => r.querySelector("a.rcell")).filter(Boolean)
+        .map((c) => Number((c.textContent.match(/[−+-]?\d+/) || ["-999"])[0].replace("−", "-")))));
+      if ((await bestTrend()) < 15) {
+        const eq = h.page.locator('a[role="tab"]').filter({ hasText: /^Equities$/ }).first();
+        if (await eq.count()) { await h.press(eq); await h.page.waitForSelector("table.sig tbody tr", { timeout: 60000 }).catch(() => {}); await h.settle(1200); }
+      }
       const pick = await h.page.evaluate(() => {
         const rows = [...document.querySelectorAll("table.sig tbody tr")];
         let best = -1, at = 0;
