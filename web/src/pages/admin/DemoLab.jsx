@@ -30,6 +30,8 @@ const why = (e) => {
   }
   return WHY[d] || (d.startsWith("bad_") ? `Check the ${d.slice(4)}.` : d.startsWith("etoro_") ? `eToro answered HTTP ${d.slice(6)}.` : d || "That didn't work.");
 };
+// eToro's "no stop": a long's stop at 0.01 (far below any real price), as on the first demo trade (6 Dec 2026)
+const noStop = (sl, open) => sl == null || Number(sl) === 0 || (Number(sl) <= 0.01 && Number(open) > 1);
 const pick = (o, ...names) => { for (const n of names) if (o && o[n] != null) return o[n]; return null; };
 const fmt = (v, d = 2) => (v == null || v === "" ? "—" : Number(v).toLocaleString("en-GB", { maximumFractionDigits: d }));
 const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : "10000000-1000-4000-8000-100000000000".replace(/[018]/g, (c) => (c ^ (Math.random() * 16) >> (c / 4)).toString(16)));
@@ -164,7 +166,7 @@ function Lab({ when }) {
 function Result({ r }) {
   if (!r) return null;
   if (r.error) return <div className="note bad">{r.error}</div>;
-  return <details className="labreply" open><summary>eToro answered HTTP {r.status}{r.requestId ? ` · request ${r.requestId.slice(0, 8)}…` : ""}</summary><pre>{JSON.stringify(r.reply, null, 1)}</pre></details>;
+  return <details className="labreply" open><summary>eToro answered HTTP {r.status}{r.status === 202 ? " (accepted: eToro applies it in a moment; press Refresh to see it)" : ""}{r.requestId ? ` · request ${r.requestId.slice(0, 8)}…` : ""}</summary><pre>{JSON.stringify(r.reply, null, 1)}</pre></details>;
 }
 
 function Positions({ list, names, when, onDone }) {
@@ -187,8 +189,8 @@ function Positions({ list, names, when, onDone }) {
                   <td className="r">{fmt(pick(p, "units"), 6)}</td>
                   <td className="r">{fmt(pick(p, "openRate"), 5)}</td>
                   <td className="r">×{fmt(pick(p, "leverage"), 0)}</td>
-                  <td className="r">{fmt(pick(p, "stopLossRate"), 5)}{trailing ? " ↗ trailing" : ""}</td>
-                  <td className="r">{fmt(pick(p, "takeProfitRate"), 5)}</td>
+                  <td className="r" title={noStop(pick(p, "stopLossRate"), pick(p, "openRate")) ? "eToro stores 'no stop' as a stop at 0.01 (a long can't fall below it)" : ""}>{noStop(pick(p, "stopLossRate"), pick(p, "openRate")) ? "none" : fmt(pick(p, "stopLossRate"), 5)}{trailing ? " ↗ trailing" : ""}</td>
+                  <td className="r" title={!Number(pick(p, "takeProfitRate")) ? "eToro stores 'no target' as 0" : ""}>{!Number(pick(p, "takeProfitRate")) ? "none" : fmt(pick(p, "takeProfitRate"), 5)}</td>
                   <td>{when(pick(p, "openDateTime", "openDate"))}</td>
                   <td className="labacts">
                     <button type="button" className="ghost" onClick={() => setOpen([id, "edit"])}><Icon n="pencil" size={14} /> Stop / target</button>
