@@ -340,6 +340,14 @@ def market(session, before: dict | None) -> dict | None:
         btc, btc_24h = _f(b.get("usd")), _f(b.get("usd_24h_change"))
     except Exception:
         pass
+    if btc is None:                       # CoinGecko busy: Coinbase's last 24 hours instead
+        try:
+            st = session.get("https://api.exchange.coinbase.com/products/BTC-USD/stats", timeout=20).json()
+            o, last = _f(st.get("open")), _f(st.get("last"))
+            if o and last:
+                btc, btc_24h = last, (last / o - 1) * 100
+        except Exception:
+            pass
     day = date.today().isoformat()
     hist = dict((before or {}).get("history") or {})
     hist[day] = {s["id"]: s["market_cap"] for s in sectors if s["market_cap"]}

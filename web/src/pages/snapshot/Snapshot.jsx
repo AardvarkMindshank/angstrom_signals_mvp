@@ -378,7 +378,7 @@ function Markets({ m }) {
 // sector, against Bitcoin; which sectors led or lagged over the week; and the coins most searched for on CoinGecko.
 // The worker refreshes it every 30 minutes (asset_insights.market, kept as "market:crypto").
 const secTone = (v) => (v == null ? "flat" : v >= 5 ? "up3" : v >= 2 ? "up2" : v > 0.5 ? "up1" : v <= -8 ? "dn3" : v <= -4 ? "dn2" : v < -0.5 ? "dn1" : "flat");
-const sgn = (v, d = 1) => (v == null ? "—" : (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(d));
+const sgn = (v, d = 1) => { if (v == null) return "—"; const r = Number(v.toFixed(d)); return (r > 0 ? "+" : r < 0 ? "−" : "") + Math.abs(r).toFixed(d); };
 export function Sectors({ data }) {
   const [m, setM] = useState(data || null);
   const [known, setKnown] = useState({});
