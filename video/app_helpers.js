@@ -141,6 +141,10 @@ module.exports = function makeHelpers(page, scale) {
   // under the bullet). h.uncard() fades it away.
   h.card = async ({ kicker, title, lines = [], foot }) => {
     if (h.zoomed) await h.unzoom();
+    // 6 Dec 2026 (Angus: summaries vanished before anyone could read them): a card stays up at least as long as it
+    // takes to read: 2.5 seconds, plus a second for every 2.5 words on it.
+    const words = [kicker, title, ...lines, foot].filter(Boolean).join(" ").split(/\s+/).length;
+    h.cardUntil = h.now() + 2.5 + words / 2.5;
     await page.evaluate(([kicker, title, lines, foot]) => {
       document.getElementById("demo-card")?.remove();
       const dark = document.documentElement.classList.contains("night");
@@ -183,6 +187,8 @@ module.exports = function makeHelpers(page, scale) {
     await page.waitForTimeout(700);
   };
   h.uncard = async () => {
+    const left = (h.cardUntil || 0) - h.now();
+    if (left > 0) await page.waitForTimeout(left * 1000);
     await page.evaluate(() => { const v = document.getElementById("demo-card"); if (v) { v.style.opacity = "0"; setTimeout(() => v.remove(), 600); } });
     await page.waitForTimeout(650);
   };

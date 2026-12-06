@@ -1910,10 +1910,20 @@ module.exports = {
       await h.part(2);
       await h.moveTo(900, 430, 1400);
     },
+    // 6 Dec 2026 (Angus: the narration spoke of the 1- and 2-year view while the page had scrolled back up to
+    // Storm warnings): only the waves card's own range buttons, with the card kept in view.
     range: async (h) => {
-      for (const r of ["1Y", "2Y", "3M"]) { const b = h.page.locator("main button").filter({ hasText: new RegExp("^" + r + "$") }).first(); if (await b.count()) { await h.press(b, false); await h.wait(1000); } }
+      const w = h.page.locator("main section.card").nth(1);
+      await h.scrollTo(w, 1200);
+      for (const r of ["6M", "1Y", "2Y"]) {
+        const b = w.locator("button").filter({ hasText: new RegExp("^" + r + "$") }).first();
+        if (await b.count()) { await h.glide(b, 400); await b.click({ noWaitAfter: true }).catch(() => {}); await h.wait(1400); }
+      }
+      await h.scrollTo(w, 900);
       await h.part(1);
-      await h.moveTo(700, 450, 1500);
+      const bb = await h.box(w);
+      if (bb) { await h.moveTo(bb.x + bb.width * 0.35, bb.y + bb.height * 0.5, 1500); await h.moveTo(bb.x + bb.width * 0.75, bb.y + bb.height * 0.5, 1800); }
+      await h.wait(800);
     },
     recap: async (h) => {
       await h.card({ kicker: "Tides", title: "Storm warnings and the waves",
