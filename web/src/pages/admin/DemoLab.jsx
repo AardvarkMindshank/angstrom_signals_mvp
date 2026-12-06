@@ -345,7 +345,7 @@ function History({ log, when }) {
                   <span className={"labst " + (a.status >= 200 && a.status < 300 ? "good" : "bad")}>{a.status || "—"}</span>
                   <b>{a.action}</b> {a.symbol || (a.instrument_id ? `#${a.instrument_id}` : "")}
                   {a.order_id ? ` · order ${a.order_id}` : ""}{a.position_id ? ` · position ${a.position_id}` : ""}
-                  <span className="m"> · {when(a.at)}{a.note ? ` · ${a.note}` : ""}</span>
+                  <span className="m"> · {when(a.at)}{a.request_id ? ` · our request ${a.request_id.slice(0, 8)}` : ""}{a.note ? ` · ${a.note}` : ""}</span>
                 </summary>
                 <div className="labpair">
                   <div><span className="m">Sent{a.request_id ? ` · request ${a.request_id}` : ""}</span><pre>{JSON.stringify(a.sent, null, 1)}</pre></div>
