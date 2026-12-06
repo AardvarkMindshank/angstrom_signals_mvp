@@ -12,6 +12,11 @@ on:
         description: "Only rebuild the videos page (no video uploads)"
         type: boolean
         default: false
+      prune:
+        description: "Old training videos on marketnavi.ai: list (show them) or delete (remove them)"
+        type: choice
+        options: ["", list, delete]
+        default: ""
       remove_old:
         description: "Also remove the old copies from angstromsignals.com/videos/"
         type: boolean
@@ -24,8 +29,16 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
+      - name: Old training videos (not one of the new app's)
+        if: inputs.prune != ''
+        env:
+          HOSTGATOR_FTP_HOST: ${{ secrets.FTP_SERVER }}
+          HOSTGATOR_FTP_USER: ${{ secrets.MARKETNAVI_FTP_USERNAME }}
+          HOSTGATOR_FTP_PASSWORD: ${{ secrets.MARKETNAVI_FTP_PASSWORD }}
+          VIDEO_DIR: videos
+        run: python3 video/prune_videos.py ${{ inputs.prune == 'delete' && '--delete' || '' }} | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Upload to the website
-        if: ${{ !inputs.page_only }}
+        if: ${{ !inputs.page_only && inputs.prune == '' }}
         env:
           HOSTGATOR_FTP_HOST: ${{ secrets.FTP_SERVER }}
           HOSTGATOR_FTP_USER: ${{ secrets.MARKETNAVI_FTP_USERNAME }}
@@ -51,6 +64,7 @@ jobs:
             echo "$slug: $url (HTTP $code)" | tee -a "$GITHUB_STEP_SUMMARY"
           done
       - name: The training videos page (not linked from the menus)
+        if: inputs.prune == ''
         env:
           HOSTGATOR_FTP_HOST: ${{ secrets.FTP_SERVER }}
           HOSTGATOR_FTP_USER: ${{ secrets.MARKETNAVI_FTP_USERNAME }}
