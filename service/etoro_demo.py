@@ -265,12 +265,10 @@ def close(user_id: str, position_id: int, o: dict) -> dict:
         raise LabError("bad_instrument")
     units = _num(o.get("units"), "units", 0.000001)
     label = "MarketNavi demo lab"
+    # 6 Dec 2026: every shape below was refused (and the v2 close is "not supported yet"); the sweep is kept for the
+    # day eToro fixes it, but only the documented form with the text field is sent now, plus the v2 route.
     shapes = [
         ("pascal text", {"InstrumentID": inst, "UnitsToDeduct": units, "ExternalOperationData": label}, None),
-        ("guide casing", {"InstrumentId": inst, "UnitsToDeduct": units, "ExternalOperationData": label}, None),
-        ("camel text", {"InstrumentID": inst, "UnitsToDeduct": units, "externalOperationData": label}, None),
-        ("object", {"InstrumentID": inst, "UnitsToDeduct": units, "ExternalOperationData": {"Source": label}}, None),
-        ("query", {"InstrumentID": inst, "UnitsToDeduct": units}, {"ExternalOperationData": label}),
     ]
     first = True
     for name, body, params in shapes:
@@ -289,7 +287,7 @@ def close(user_id: str, position_id: int, o: dict) -> dict:
         # unified v2 order endpoint lists action "close" with positionIds: try that, with the same units.
         name = "v2 unified close"
         body = {"action": "close", "transaction": "sell", "orderType": "mkt", "instrumentId": inst,
-                "positionIds": [int(position_id)], **({"units": units} if units else {})}
+                "positionIds": [int(position_id)], **({"units": units} if units else {})}   # eToro: close not built yet
         rid = str(uuid.uuid4())
         status, data, rid = _call("POST", DEMO_PATHS["order"], keys, body=body, request_id=rid)
         record(user_id, "close", request_id=rid, instrument_id=inst, symbol=str(o.get("symbol") or ""), sent=body,
