@@ -328,12 +328,14 @@ module.exports = {
       await h.go("tides");
       h.arrived();
       await h.moveTo(700, 360, 700);
+      // in page order (6 Dec 2026: the words spoke of the currents while the screen showed Storm warnings)
       await h.part(1);
-      const c = h.page.locator("main h2").filter({ hasText: "The currents" }).first();
-      if (await c.count()) { await h.scrollTo(c, 1400); await h.glide(c, 300); }
-      await h.part(2);
       const s = h.page.locator("main h2").filter({ hasText: "Storm warnings" }).first();
       if (await s.count()) { await h.scrollTo(s, 1400); await h.glide(s, 300); }
+      await h.part(2);
+      const c = h.page.locator("main h2").filter({ hasText: "The currents" }).first();
+      if (await c.count()) { await h.scrollTo(c, 2200); await h.glide(c, 300); }
+      await h.wait(1200);
     },
     ripples: async (h) => {
       // The pool of stories, a big story picked so its lines run to the assets it touches, then the articles below
