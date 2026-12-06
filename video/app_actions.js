@@ -1611,16 +1611,16 @@ module.exports = {
       const pop = h.page.locator('main button[title^="Open this chart in its own window"]').first();
       if (await pop.count()) { await h.spot(pop, 6); await h.glide(pop, 300); await h.wait(2200); await h.unspot(); }    // pointed at only
       await h.wait(600);
-      // the chart back to its height, under the summary card that comes next (not spoken of)
-      await h.page.evaluate(() => { const b = document.querySelector("main .prodrag"); if (b) b.scrollIntoView({ block: "center" }); });
-      const b2 = await h.box(bar);
-      if (b2) { await h.page.mouse.move(b2.x + b2.width / 2, b2.y + b2.height / 2); await h.page.mouse.down(); await h.page.mouse.move(b2.x + b2.width / 2, b2.y + b2.height / 2 - 120, { steps: 8 }); await h.page.mouse.up(); }
-      await h.page.evaluate(() => window.scrollTo(0, 0));
     },
     recap: async (h) => {
       await h.card({ kicker: "Charts", title: "Three styles, one chart",
         lines: ["Simple: the closing price, quick to read", "Technical: candles, volume and indicators",
                 "Pro: every indicator, Sonar and the drawing tools", "Your choice is saved to your account"] });
+      // the chart back to its height, behind the card (not spoken of)
+      const bar = h.page.locator("main .prodrag").first();
+      await h.page.evaluate(() => { const b = document.querySelector("main .prodrag"); if (b) b.scrollIntoView({ block: "center" }); });
+      const b2 = await h.box(bar);
+      if (b2) { await h.page.mouse.move(b2.x + b2.width / 2, b2.y + b2.height / 2); await h.page.mouse.down(); await h.page.mouse.move(b2.x + b2.width / 2, b2.y + b2.height / 2 - 120, { steps: 8 }); await h.page.mouse.up(); }
       await h.part(1);
       await h.wait(1500);
       await h.uncard();
