@@ -97,9 +97,19 @@ def _call(method: str, path: str, keys: dict, *, body: dict | None = None, param
     return r.status_code, data, rid
 
 
+def _said(data) -> str:
+    """eToro's own words about a refusal, short and without anything that looks like a key."""
+    if isinstance(data, dict):
+        for k in ("errorMessage", "message", "error", "title", "detail", "errorCode", "text"):
+            v = data.get(k)
+            if isinstance(v, str) and v.strip():
+                return v.strip()[:160]
+    return ""
+
+
 def _check(status: int, data) -> None:
     if status in (401, 403):
-        raise LabError("refused", 401)
+        raise LabError(f"refused|{status}|{_said(data)}", 401)
     if status == 429:
         raise LabError("slow_down", 429)
     if status >= 500:
@@ -122,7 +132,9 @@ def _num(v, name: str, lo: float | None = None, hi: float | None = None):
 
 def portfolio(user_id: str) -> dict:
     keys = keys_for(user_id)
-    status, data, _ = _call("GET", DEMO_PATHS["portfolio"], keys)
+    status, data, rid = _call("GET", DEMO_PATHS["portfolio"], keys)
+    if status != 200:                                    # a failed check is worth keeping: eToro's answer explains it
+        record(user_id, "check", request_id=rid, sent={"path": DEMO_PATHS["portfolio"]}, status=status, reply=data)
     _check(status, data)
     if status != 200:
         raise LabError(f"etoro_{status}", 502)

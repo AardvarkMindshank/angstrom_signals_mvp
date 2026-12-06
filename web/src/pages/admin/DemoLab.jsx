@@ -24,6 +24,10 @@ const WHY = {
 };
 const why = (e) => {
   const d = (e && (e.detail || e.message)) || "";
+  if (d.startsWith("refused|")) {              // "refused|403|eToro's words": our advice plus what eToro said
+    const [, code, said] = d.split("|");
+    return `${WHY.refused} eToro answered HTTP ${code}${said ? `: “${said}”` : ""}.`;
+  }
   return WHY[d] || (d.startsWith("bad_") ? `Check the ${d.slice(4)}.` : d.startsWith("etoro_") ? `eToro answered HTTP ${d.slice(6)}.` : d || "That didn't work.");
 };
 const pick = (o, ...names) => { for (const n of names) if (o && o[n] != null) return o[n]; return null; };
