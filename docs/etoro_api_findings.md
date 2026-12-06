@@ -23,7 +23,12 @@ Tests run with Angus in Admin → Demo trading lab, on the demo account. Each fi
 - Rule for plans: after any order or change, re-read the position; if the stop or target isn't what the plan asked
   for, stop and tell the member, with the risk in money at the actual stop. Later: warn before sending.
 
+## Trailing stop (6 Dec 2026)
+- PATCH with stopLossType "trailing" and a stop rate: 202, then the stop follows the price up at a fixed distance
+  (set at 38,000 with BTC near 43,890; minutes later it read 38,004.24 as BTC edged up). The position reports it as
+  trailing (isTslEnabled); eToro's screen draws the SL box dashed. It only moves up for a long.
+
 ## Still to test
-- Trailing stop; the same request sent twice (same x-request-id); partial and full close; market-if-touched order
+- The same request sent twice (same x-request-id); partial and full close; market-if-touched order
   and cancel; a stock order while the market is shut; opening with stop and target in one go; the limit on a short
   and with leverage.
