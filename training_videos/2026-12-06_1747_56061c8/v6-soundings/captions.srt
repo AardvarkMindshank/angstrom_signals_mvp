@@ -1,0 +1,127 @@
+1
+00:00:00,000 --> 00:00:02,007
+Soundings works backwards.
+
+2
+00:00:02,057 --> 00:00:08,373
+Instead of starting from a signal and hoping, it starts from the moves themselves: every past rise and fall,
+
+3
+00:00:08,423 --> 00:00:11,539
+and looks at what the readings said just before each one.
+
+4
+00:00:12,123 --> 00:00:16,264
+Each reading is compared with the same coin's usual chance of a move that year,
+
+5
+00:00:16,284 --> 00:00:18,375
+so a good year doesn't flatter it.
+
+6
+00:00:18,425 --> 00:00:22,736
+And anything it finds must hold again on later years the search never saw.
+
+7
+00:00:22,786 --> 00:00:27,715
+The most recent stretch is kept aside altogether, as a test nobody has peeked at.
+
+8
+00:00:28,306 --> 00:00:30,419
+Open the chart and pick a coin.
+
+9
+00:00:30,469 --> 00:00:32,497
+The price runs along the top.
+
+10
+00:00:32,547 --> 00:00:36,602
+Each green triangle marks a close that was followed by a real rise:
+
+11
+00:00:36,652 --> 00:00:40,664
+about a day's usual move within six days, without dropping first.
+
+12
+00:00:40,714 --> 00:00:42,955
+A slow drift up doesn't count.
+
+13
+00:00:48,121 --> 00:00:53,669
+Underneath, every condition Soundings found gets its own row, with a dot on each day it held.
+
+14
+00:00:53,719 --> 00:00:57,752
+A green dot means a rise followed. A grey dot means it didn't.
+
+15
+00:00:57,802 --> 00:01:01,772
+The top row is the Tide, so you can see the market's mood at the time.
+
+16
+00:01:01,822 --> 00:01:06,260
+Point at a row to read its full name, and at a dot for that day's details.
+
+17
+00:01:08,015 --> 00:01:10,256
+Scroll over the chart to zoom in,
+
+18
+00:01:10,306 --> 00:01:12,761
+and drag it sideways to move through time.
+
+19
+00:01:12,811 --> 00:01:16,098
+Watch where the green dots crowd together just before a run,
+
+20
+00:01:16,148 --> 00:01:19,477
+and where a condition kept firing with nothing following it.
+
+21
+00:01:32,464 --> 00:01:35,004
+Switch to Falls, and it all turns round.
+
+22
+00:01:35,054 --> 00:01:38,191
+Red triangles mark the closes before a real fall,
+
+23
+00:01:38,241 --> 00:01:40,824
+and the dots turn red where a fall followed.
+
+24
+00:01:51,148 --> 00:01:53,816
+Below the chart, the same story in words:
+
+25
+00:01:53,866 --> 00:01:56,619
+how often a move followed any close for this coin,
+
+26
+00:01:56,669 --> 00:02:01,449
+and for each condition, how often it held, and how much better than usual that was.
+
+27
+00:02:02,048 --> 00:02:06,721
+Before rises and Before falls list everything that stood out across all the coins.
+
+28
+00:02:06,771 --> 00:02:11,807
+Each card says how it did in the years it was found in, and in the later years it never saw.
+
+29
+00:02:11,857 --> 00:02:16,957
+Open as Set turns one into a Signal Set, ready for a funnel, Radar or alerts.
+
+30
+00:02:20,636 --> 00:02:24,285
+Soundings shows what came before past moves, tested honestly.
+
+31
+00:02:24,335 --> 00:02:27,217
+It describes the past. It's not a forecast,
+
+32
+00:02:27,267 --> 00:02:29,977
+but it's a far better place to start than a hunch.
