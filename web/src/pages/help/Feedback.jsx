@@ -1,3 +1,4 @@
+import { versionLine } from "../../lib/release.js";
 import React, { useEffect, useRef, useState } from "react";
 import { T } from "../../lib/i18n.js";
 import { supabase, me } from "../../lib/supabase.js";
@@ -59,7 +60,8 @@ export default function Feedback() {
       if (failed) { problem = T("The screenshots could not be stored yet, so the note was saved without them."); paths = []; break; }
       paths.push(path);
     }
-    const note = { user_id: uid, user_email: u.user.email || "unknown", kind, body: text.slice(0, 4000), status: "submitted" };
+    // 🏷️ every note says which version it was written on, so a problem can be matched to the exact build
+    const note = { user_id: uid, user_email: u.user.email || "unknown", kind, body: `${text.slice(0, 3900)}\n\n— ${versionLine()}`, status: "submitted" };
     let { error } = await supabase.from("feedback_notes").insert(paths.length ? { ...note, images: paths } : note);
     if (error && paths.length) { ({ error } = await supabase.from("feedback_notes").insert(note)); problem = T("The screenshots could not be stored yet, so the note was saved without them."); }
     setBusy(false);

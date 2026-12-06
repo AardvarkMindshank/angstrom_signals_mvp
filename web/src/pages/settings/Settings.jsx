@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { TwoStepSettings } from "../../components/TwoStep.jsx";
 import Icon, { Lead, plain, Tile } from "../../components/Icon.jsx";
+import About from "./About.jsx";
 import { useDelayed, UndoButton } from "../../components/Confirm.jsx";
 import { T, lang } from "../../lib/i18n.js";
 import { applyTheme } from "../../lib/theme.js";
@@ -27,6 +28,7 @@ const SECTIONS = () => [
   ["privacy", T("Chat & communities"), "users"],
   ["canvas", T("Canvas"), "sailboat"],
   ["ripples", T("Ripples"), "radio"],
+  ["about", T("About & release notes"), "info"],
 ];
 
 export default function Settings({ account, section }) {
@@ -69,6 +71,7 @@ export default function Settings({ account, section }) {
         {on === "privacy" && <Privacy {...props} />}
         {on === "canvas" && <LatticeSet {...props} />}
         {on === "ripples" && <RipplesSet {...props} />}
+        {on === "about" && <About account={account} />}
       </div>
       <div className={"toast" + (saved ? " show" : "")} role="status" aria-live="polite">{saved}</div>
     </div>
