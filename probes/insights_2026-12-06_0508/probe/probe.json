@@ -1,0 +1,1348 @@
+{
+ "yf_info": {
+  "website": "https://www.apple.com",
+  "irWebsite": "http://investor.apple.com/",
+  "shortRatio": "3.04",
+  "sharesShort": "143471087",
+  "sharesShortPriorMonth": "131591865",
+  "dateShortInterest": "1794528000",
+  "shortPercentOfFloat": "0.0099",
+  "heldPercentInstitutions": "0.665",
+  "heldPercentInsiders": "0.01686",
+  "fiftyTwoWeekHigh": "360.83",
+  "fiftyTwoWeekLow": "243.42",
+  "recommendationKey": "buy",
+  "recommendationMean": "2.15909",
+  "numberOfAnalystOpinions": "38",
+  "targetLowPrice": "250.0",
+  "targetMeanPrice": "347.35843",
+  "targetHighPrice": "425.0",
+  "targetMedianPrice": "356.5",
+  "sector": "Technology",
+  "industry": "Consumer Electronics",
+  "longBusinessSummary": "Apple Inc. designs, manufactures, and markets smartphones, personal computers, tablets, wearables, and accessories. The company offers iPhone, a line of smartph",
+  "fullTimeEmployees": "167000",
+  "floatShares": "14507477291",
+  "sharesOutstanding": "14532182000"
+ },
+ "yf_recommendations": {
+  "columns": [
+   "index",
+   "period",
+   "strongBuy",
+   "buy",
+   "hold",
+   "sell",
+   "strongSell"
+  ],
+  "rows": [
+   {
+    "index": 0,
+    "period": "0m",
+    "strongBuy": 6,
+    "buy": 20,
+    "hold": 12,
+    "sell": 3,
+    "strongSell": 3
+   },
+   {
+    "index": 1,
+    "period": "-1m",
+    "strongBuy": 6,
+    "buy": 20,
+    "hold": 12,
+    "sell": 3,
+    "strongSell": 3
+   },
+   {
+    "index": 2,
+    "period": "-2m",
+    "strongBuy": 6,
+    "buy": 18,
+    "hold": 13,
+    "sell": 3,
+    "strongSell": 3
+   },
+   {
+    "index": 3,
+    "period": "-3m",
+    "strongBuy": 6,
+    "buy": 19,
+    "hold": 13,
+    "sell": 3,
+    "strongSell": 3
+   }
+  ]
+ },
+ "yf_upgrades_downgrades": {
+  "columns": [
+   "GradeDate",
+   "Firm",
+   "ToGrade",
+   "FromGrade",
+   "Action",
+   "priceTargetAction",
+   "currentPriceTarget",
+   "priorPriceTarget"
+  ],
+  "rows": [
+   {
+    "GradeDate": "2026-11-11T13:02:36.000",
+    "Firm": "China Renaissance",
+    "ToGrade": "Buy",
+    "FromGrade": "Hold",
+    "Action": "up",
+    "priceTargetAction": "Announces",
+    "currentPriceTarget": 425.0,
+    "priorPriceTarget": 0.0
+   },
+   {
+    "GradeDate": "2026-11-04T09:04:41.000",
+    "Firm": "Bernstein",
+    "ToGrade": "Buy",
+    "FromGrade": "Buy",
+    "Action": "main",
+    "priceTargetAction": "Raises",
+    "currentPriceTarget": 380.0,
+    "priorPriceTarget": 370.0
+   },
+   {
+    "GradeDate": "2026-11-03T18:16:44.000",
+    "Firm": "JP Morgan",
+    "ToGrade": "Overweight",
+    "FromGrade": "Overweight",
+    "Action": "main",
+    "priceTargetAction": "Lowers",
+    "currentPriceTarget": 355.0,
+    "priorPriceTarget": 360.0
+   },
+   {
+    "GradeDate": "2026-11-03T15:48:58.000",
+    "Firm": "UBS",
+    "ToGrade": "Neutral",
+    "FromGrade": "Neutral",
+    "Action": "main",
+    "priceTargetAction": "Raises",
+    "currentPriceTarget": 340.0,
+    "priorPriceTarget": 296.0
+   },
+   {
+    "GradeDate": "2026-11-03T14:17:08.000",
+    "Firm": "Argus Research",
+    "ToGrade": "Buy",
+    "FromGrade": "Buy",
+    "Action": "main",
+    "priceTargetAction": "Raises",
+    "currentPriceTarget": 400.0,
+    "priorPriceTarget": 375.0
+   },
+   {
+    "GradeDate": "2026-11-03T14:12:11.000",
+    "Firm": "Barclays",
+    "ToGrade": "Underweight",
+    "FromGrade": "Underweight",
+    "Action": "main",
+    "priceTargetAction": "Raises",
+    "currentPriceTarget": 261.0,
+    "priorPriceTarget": 245.0
+   },
+   {
+    "GradeDate": "2026-11-03T14:09:11.000",
+    "Firm": "TD Cowen",
+    "ToGrade": "Buy",
+    "FromGrade": "Buy",
+    "Action": "main",
+    "priceTargetAction": "Lowers",
+    "currentPriceTarget": 390.0,
+    "priorPriceTarget": 400.0
+   },
+   {
+    "GradeDate": "2026-11-03T13:59:23.000",
+    "Firm": "DA Davidson",
+    "ToGrade": "Neutral",
+    "FromGrade": "Neutral",
+    "Action": "main",
+    "priceTargetAction": "Raises",
+    "currentPriceTarget": 295.0,
+    "priorPriceTarget": 270.0
+   }
+  ]
+ },
+ "yf_price_targets": {
+  "current": 345.87,
+  "high": 425.0,
+  "low": 250.0,
+  "mean": 347.35843,
+  "median": 356.5
+ },
+ "yf_insider_transactions": {
+  "columns": [
+   "index",
+   "Shares",
+   "Value",
+   "URL",
+   "Text",
+   "Insider",
+   "Position",
+   "Transaction",
+   "Start Date",
+   "Ownership"
+  ],
+  "rows": [
+   {
+    "index": 0,
+    "Shares": 2398,
+    "Value": 841530.0,
+    "URL": "",
+    "Text": "Sale at price 350.93 per share.",
+    "Insider": "NEWSTEAD JENNIFER",
+    "Position": "General Counsel",
+    "Transaction": "",
+    "Start Date": "2026-12-01T00:00:00.000",
+    "Ownership": "D"
+   },
+   {
+    "index": 1,
+    "Shares": 110000,
+    "Value": 38810200.0,
+    "URL": "",
+    "Text": "Sale at price 349.38 - 356.26 per share.",
+    "Insider": "KHAN SABIH",
+    "Position": "Chief Operating Officer",
+    "Transaction": "",
+    "Start Date": "2026-11-27T00:00:00.000",
+    "Ownership": "D"
+   },
+   {
+    "index": 2,
+    "Shares": 2398,
+    "Value": 833449.0,
+    "URL": "",
+    "Text": "Sale at price 347.56 per share.",
+    "Insider": "NEWSTEAD JENNIFER",
+    "Position": "General Counsel",
+    "Transaction": "",
+    "Start Date": "2026-11-24T00:00:00.000",
+    "Ownership": "D"
+   },
+   {
+    "index": 3,
+    "Shares": 2398,
+    "Value": 845942.0,
+    "URL": "",
+    "Text": "Sale at price 352.77 per share.",
+    "Insider": "NEWSTEAD JENNIFER",
+    "Position": "Officer",
+    "Transaction": "",
+    "Start Date": "2026-11-17T00:00:00.000",
+    "Ownership": "D"
+   },
+   {
+    "index": 4,
+    "Shares": 90000,
+    "Value": 31765653.0,
+    "URL": "",
+    "Text": "Sale at price 352.26 - 353.43 per share.",
+    "Insider": "LEVINSON ARTHUR D",
+    "Position": "Director",
+    "Transaction": "",
+    "Start Date": "2026-11-16T00:00:00.000",
+    "Ownership": "D"
+   },
+   {
+    "index": 5,
+    "Shares": 50000,
+    "Value": 0.0,
+    "URL": "",
+    "Text": "Stock Gift at price 0.00 per share.",
+    "Insider": "LEVINSON ARTHUR D",
+    "Position": "Director",
+    "Transaction": "",
+    "Start Date": "2026-11-16T00:00:00.000",
+    "Ownership": "D"
+   }
+  ]
+ },
+ "yf_insider_purchases": {
+  "columns": [
+   "index",
+   "Insider Purchases Last 6m",
+   "Shares",
+   "Trans"
+  ],
+  "rows": [
+   {
+    "index": 0,
+    "Insider Purchases Last 6m": "Purchases",
+    "Shares": 823588.0,
+    "Trans": 11
+   },
+   {
+    "index": 1,
+    "Insider Purchases Last 6m": "Sales",
+    "Shares": 496562.0,
+    "Trans": 23
+   },
+   {
+    "index": 2,
+    "Insider Purchases Last 6m": "Net Shares Purchased (Sold)",
+    "Shares": 327026.0,
+    "Trans": 34
+   },
+   {
+    "index": 3,
+    "Insider Purchases Last 6m": "Total Insider Shares Held",
+    "Shares": 245012608.0,
+    "Trans": null
+   },
+   {
+    "index": 4,
+    "Insider Purchases Last 6m": "% Net Shares Purchased (Sold)",
+    "Shares": 0.001,
+    "Trans": null
+   },
+   {
+    "index": 5,
+    "Insider Purchases Last 6m": "% Buy Shares",
+    "Shares": 0.003,
+    "Trans": null
+   },
+   {
+    "index": 6,
+    "Insider Purchases Last 6m": "% Sell Shares",
+    "Shares": 0.002,
+    "Trans": null
+   }
+  ]
+ },
+ "yf_splits": {
+  "1987-06-16": 2.0,
+  "2000-06-21": 2.0,
+  "2005-02-28": 2.0,
+  "2014-06-09": 7.0,
+  "2020-08-31": 4.0
+ },
+ "yf_earnings_dates": {
+  "columns": [
+   "Earnings Date",
+   "EPS Estimate",
+   "Reported EPS",
+   "Surprise(%)"
+  ],
+  "rows": [
+   {
+    "Earnings Date": "2027-01-28T21:00:00.000Z",
+    "EPS Estimate": 2.91,
+    "Reported EPS": null,
+    "Surprise(%)": null
+   },
+   {
+    "Earnings Date": "2026-11-02T21:00:00.000Z",
+    "EPS Estimate": 1.98,
+    "Reported EPS": 2.1,
+    "Surprise(%)": 5.8
+   },
+   {
+    "Earnings Date": "2026-07-30T20:00:00.000Z",
+    "EPS Estimate": 1.89,
+    "Reported EPS": 2.02,
+    "Surprise(%)": 6.74
+   },
+   {
+    "Earnings Date": "2026-04-30T20:00:00.000Z",
+    "EPS Estimate": 1.94,
+    "Reported EPS": 2.01,
+    "Surprise(%)": 3.46
+   },
+   {
+    "Earnings Date": "2026-01-29T21:00:00.000Z",
+    "EPS Estimate": 2.67,
+    "Reported EPS": 2.84,
+    "Surprise(%)": 6.25
+   },
+   {
+    "Earnings Date": "2025-10-30T20:00:00.000Z",
+    "EPS Estimate": 1.77,
+    "Reported EPS": 1.85,
+    "Surprise(%)": 4.52
+   },
+   {
+    "Earnings Date": "2025-07-31T20:00:00.000Z",
+    "EPS Estimate": 1.43,
+    "Reported EPS": 1.57,
+    "Surprise(%)": 9.48
+   },
+   {
+    "Earnings Date": "2025-05-01T20:00:00.000Z",
+    "EPS Estimate": 1.62,
+    "Reported EPS": 1.65,
+    "Surprise(%)": 1.69
+   },
+   {
+    "Earnings Date": "2025-01-30T21:00:00.000Z",
+    "EPS Estimate": 2.35,
+    "Reported EPS": 2.4,
+    "Surprise(%)": 2.26
+   },
+   {
+    "Earnings Date": "2024-10-31T20:00:00.000Z",
+    "EPS Estimate": 0.95,
+    "Reported EPS": 0.97,
+    "Surprise(%)": 2.48
+   }
+  ]
+ },
+ "yf_earnings_history": {
+  "columns": [
+   "quarter",
+   "epsActual",
+   "epsEstimate",
+   "epsDifference",
+   "surprisePercent",
+   "methodology"
+  ],
+  "rows": [
+   {
+    "quarter": "2025-12-31T00:00:00.000",
+    "epsActual": 2.84,
+    "epsEstimate": 2.6708,
+    "epsDifference": 0.17,
+    "surprisePercent": 0.0634,
+    "methodology": "gaap"
+   },
+   {
+    "quarter": "2026-03-31T00:00:00.000",
+    "epsActual": 2.01,
+    "epsEstimate": 1.94275,
+    "epsDifference": 0.07,
+    "surprisePercent": 0.0346,
+    "methodology": "gaap"
+   },
+   {
+    "quarter": "2026-06-30T00:00:00.000",
+    "epsActual": 2.02,
+    "epsEstimate": 1.89243,
+    "epsDifference": 0.13,
+    "surprisePercent": 0.0674,
+    "methodology": "gaap"
+   },
+   {
+    "quarter": "2026-09-30T00:00:00.000",
+    "epsActual": 2.1,
+    "epsEstimate": 1.98483,
+    "epsDifference": 0.12,
+    "surprisePercent": 0.058000002,
+    "methodology": "gaap"
+   }
+  ]
+ },
+ "yf_institutional": {
+  "columns": [
+   "index",
+   "Value"
+  ],
+  "rows": [
+   {
+    "index": "insidersPercentHeld",
+    "Value": 0.01686
+   },
+   {
+    "index": "institutionsPercentHeld",
+    "Value": 0.665
+   },
+   {
+    "index": "institutionsFloatPercentHeld",
+    "Value": 0.6764
+   },
+   {
+    "index": "institutionsCount",
+    "Value": 7792.0
+   }
+  ]
+ },
+ "yf_options_expiries": [
+  "2026-12-07",
+  "2026-12-09",
+  "2026-12-11",
+  "2026-12-14",
+  "2026-12-16",
+  "2026-12-18"
+ ],
+ "fh_recommendation": {
+  "status": 200,
+  "body": {
+   "count": 4,
+   "first": [
+    {
+     "symbol": "AAPL",
+     "period": "2026-12-01",
+     "strongBuy": 12,
+     "buy": 21,
+     "hold": 13,
+     "sell": 3,
+     "strongSell": 2
+    },
+    {
+     "symbol": "AAPL",
+     "period": "2026-11-01",
+     "strongBuy": 11,
+     "buy": 19,
+     "hold": 15,
+     "sell": 3,
+     "strongSell": 1
+    },
+    {
+     "symbol": "AAPL",
+     "period": "2026-10-01",
+     "strongBuy": 11,
+     "buy": 20,
+     "hold": 14,
+     "sell": 3,
+     "strongSell": 1
+    },
+    {
+     "symbol": "AAPL",
+     "period": "2026-09-01",
+     "strongBuy": 12,
+     "buy": 22,
+     "hold": 15,
+     "sell": 3,
+     "strongSell": 1
+    }
+   ]
+  }
+ },
+ "fh_insider": {
+  "status": 200,
+  "body": {
+   "data": [
+    {
+     "name": "Newstead Jennifer",
+     "share": 20404,
+     "change": -2398,
+     "filingDate": "2026-12-03",
+     "transactionDate": "2026-12-01",
+     "transactionCode": "S",
+     "transactionPrice": 350.93,
+     "id": "0001140361-26-046868",
+     "symbol": "AAPL",
+     "source": "sec",
+     "isDerivative": false,
+     "currency": ""
+    },
+    {
+     "name": "Khan Sabih",
+     "share": 1010919,
+     "change": -55000,
+     "filingDate": "2026-11-30",
+     "transactionDate": "2026-11-27",
+     "transactionCode": "S",
+     "transactionPrice": 356.26,
+     "id": "0001140361-26-046128",
+     "symbol": "AAPL",
+     "source": "sec",
+     "isDerivative": false,
+     "currency": ""
+    },
+    {
+     "name": "Khan Sabih",
+     "share": 1065919,
+     "change": -55000,
+     "filingDate": "2026-11-30",
+     "transactionDate": "2026-11-25",
+     "transactionCode": "S",
+     "transactionPrice": 349.38,
+     "id": "0001140361-26-046128",
+     "symbol": "AAPL",
+     "source": "sec",
+     "isDerivative": false,
+     "currency": ""
+    },
+    {
+     "name": "Newstead Jennifer",
+     "share": 22802,
+     "change": -2398,
+     "filingDate": "2026-11-25",
+     "transactionDate": "2026-11-24",
+     "transactionCode": "S",
+     "transactionPrice": 347.56,
+     "id": "0001140361-26-045775",
+     "symbol": "AAPL",
+     "source": "sec",
+     "isDerivative": false,
+     "currency": ""
+    },
+    {
+     "name": "Newstead Jennifer",
+     "share": 25200,
+     "change": -2398,
+     "filingDate": "2026-11-19",
+     "transactionDate": "2026-11-17",
+     "transactionCode": "S",
+     "transactionPrice": 352.77,
+     "id": "0001140361-26-044952",
+     "symbol": "AAPL",
+     "source": "sec",
+     "isDerivative": false,
+     "currency": ""
+    }
+   ],
+   "symbol": "AAPL",
+   "data_count": 146
+  }
+ },
+ "fh_earnings": {
+  "status": 200,
+  "body": {
+   "count": 4,
+   "first": [
+    {
+     "symbol": "AAPL",
+     "estimate": 2.0263,
+     "actual": 2.1,
+     "period": "2026-09-30",
+     "surprise": 0.0737,
+     "surprisePercent": 3.6372,
+     "year": 2026,
+     "quarter": 4
+    },
+    {
+     "symbol": "AAPL",
+     "estimate": 1.9271,
+     "actual": 1.91,
+     "period": "2026-06-30",
+     "surprise": -0.0171,
+     "surprisePercent": -0.8873,
+     "year": 2026,
+     "quarter": 3
+    },
+    {
+     "symbol": "AAPL",
+     "estimate": 1.9884,
+     "actual": 2.01,
+     "period": "2026-03-31",
+     "surprise": 0.0216,
+     "surprisePercent": 1.0863,
+     "year": 2026,
+     "quarter": 2
+    },
+    {
+     "symbol": "AAPL",
+     "estimate": 2.7257,
+     "actual": 2.84,
+     "period": "2025-12-31",
+     "surprise": 0.1143,
+     "surprisePercent": 4.1934,
+     "year": 2026,
+     "quarter": 1
+    }
+   ]
+  }
+ },
+ "fh_profile": {
+  "status": 200,
+  "body": {
+   "ticker": "AAPL",
+   "name": "Apple Inc.",
+   "country": "US",
+   "currency": "USD",
+   "estimateCurrency": "USD",
+   "exchange": "NASDAQ NMS - GLOBAL MARKET",
+   "ipo": "1980-12-12",
+   "marketCapitalization": 5026245.75248958,
+   "logo": "https://static2.finnhub.io/file/publicdatany/finnhubimage/stock_logo/AAPL.png",
+   "shareOutstanding": 14594.18,
+   "finnhubIndustry": "Technology",
+   "phone": "14089961010",
+   "weburl": "https://www.apple.com/",
+   "floatingShare": 14352.36
+  }
+ },
+ "fh_price_target": {
+  "status": 403,
+  "body": {
+   "error": "You don't have access to this resource."
+  }
+ },
+ "fh_upgrade": {
+  "status": 403,
+  "body": {
+   "error": "You don't have access to this resource."
+  }
+ },
+ "cg_coin": {
+  "status": 200,
+  "links": {
+   "homepage": [
+    "https://www.ethereum.org/"
+   ],
+   "whitepaper": "https://ethereum.org/whitepaper/",
+   "blockchain_site": [
+    "https://etherscan.io/",
+    "https://platform.arkhamintelligence.com/explorer/token/ethereum",
+    "https://ethplorer.io/",
+    "https://blockchair.com/ethereum",
+    "https://eth.tokenview.io/",
+    "https://www.oklink.com/eth",
+    "https://3xpl.com/ethereum"
+   ],
+   "official_forum_url": [],
+   "chat_url": [],
+   "announcement_url": [],
+   "snapshot_url": null,
+   "twitter_screen_name": "ethereum",
+   "facebook_username": "",
+   "bitcointalk_thread_identifier": null,
+   "telegram_channel_identifier": "",
+   "subreddit_url": "https://www.reddit.com/r/ethereum",
+   "repos_url": {
+    "github": [
+     "https://github.com/ethereum/go-ethereum",
+     "https://github.com/paritytech/parity",
+     "https://github.com/ethereum/py-evm",
+     "https://github.com/ethereum/aleth",
+     "https://github.com/ethereum/web3.py",
+     "https://github.com/ethereum/solidity",
+     "https://github.com/ethereum/sharding",
+     "https://github.com/ethereum/casper"
+    ],
+    "bitbucket": []
+   }
+  },
+  "categories": [
+   "Smart Contract Platform",
+   "Layer 1 (L1)",
+   "Ethereum Ecosystem",
+   "FTX Holdings",
+   "Multicoin Capital Portfolio",
+   "Proof of Stake (PoS)",
+   "Alameda Research Portfolio",
+   "Andreessen Horowitz (a16z) Portfolio",
+   "GMCI Layer 1 Index",
+   "GMCI 30 Index",
+   "Delphi Ventures Portfolio",
+   "Galaxy Digital Portfolio",
+   "GMCI Index",
+   "World Liberty Financial Portfolio",
+   "Coinbase 50 Index"
+  ],
+  "genesis_date": "2015-07-30",
+  "market_data": {
+   "circulating_supply": 122279248.96971057,
+   "total_supply": 122279248.96971057,
+   "max_supply": null,
+   "market_cap": {
+    "usd": 169444401972
+   },
+   "fully_diluted_valuation": {
+    "usd": 169444401972
+   },
+   "ath": {
+    "usd": 4946.05
+   },
+   "ath_date": {
+    "usd": "2025-08-24T11:21:03.000Z"
+   },
+   "ath_change_percentage": {
+    "usd": -71.98338
+   },
+   "atl": {
+    "usd": 0.432979
+   },
+   "atl_date": {
+    "usd": "2015-10-19T16:00:00.000Z"
+   }
+  }
+ },
+ "cg_categories": [
+  {
+   "id": "smart-contract-platform",
+   "name": "Smart Contract Platform",
+   "market_cap": 1320257382361.8276,
+   "market_cap_change_24h": -0.7630736658111951,
+   "content": "Smart contract platforms are usually blockchains that host smart contracts or decentralized applications. Users can interact with different smart contracts on these platforms to perform various actions such as lending and borrowing funds, staking their assets or minting NFTs. Smart contracts are programs that are stored on the blockchain and are automatically executed when certain conditions are met.",
+   "top_3_coins_id": [
+    "bitcoin",
+    "ethereum",
+    "binancecoin"
+   ],
+   "top_3_coins": [
+    "https://coin-images.coingecko.com/coins/images/1/small/bitcoin.png",
+    "https://coin-images.coingecko.com/coins/images/279/small/ethereum.png",
+    "https://coin-images.coingecko.com/coins/images/825/small/bnb-icon2_2x.png"
+   ],
+   "volume_24h": 131852433059.97601,
+   "updated_at": "2026-12-06T05:00:40.000Z"
+  },
+  {
+   "id": "layer-1",
+   "name": "Layer 1 (L1)",
+   "market_cap": 1300518485590.493,
+   "market_cap_change_24h": -0.7743561604093707,
+   "content": "Layer 1 serves as the primary and autonomous chain on which transactions are directly executed and confirmed, as well as providing the essential infrastructure for the blockchain network.",
+   "top_3_coins_id": [
+    "bitcoin",
+    "ethereum",
+    "binancecoin"
+   ],
+   "top_3_coins": [
+    "https://coin-images.coingecko.com/coins/images/1/small/bitcoin.png",
+    "https://coin-images.coingecko.com/coins/images/279/small/ethereum.png",
+    "https://coin-images.coingecko.com/coins/images/825/small/bnb-icon2_2x.png"
+   ],
+   "volume_24h": 127951262667.13669,
+   "updated_at": "2026-12-06T05:00:40.000Z"
+  },
+  {
+   "id": "proof-of-work-pow",
+   "name": "Proof of Work (PoW)",
+   "market_cap": 920902139884.6212,
+   "market_cap_change_24h": -1.2385459312524998,
+   "content": "Proof of Work (PoW) is a blockchain consensus mechanism to validate transactions and create new blocks through computational efforts by miners.",
+   "top_3_coins_id": [
+    "bitcoin",
+    "zcash",
+    "dogecoin"
+   ],
+   "top_3_coins": [
+    "https://coin-images.coingecko.com/coins/images/1/small/bitcoin.png",
+    "https://coin-images.coingecko.com/coins/images/486/small/Brandmark-Yellow_(1).png",
+    "https://coin-images.coingecko.com/coins/images/5/small/dogecoin.png"
+   ],
+   "volume_24h": 78227576440.0724,
+   "updated_at": "2026-12-06T05:00:40.000Z"
+  },
+  {
+   "id": "world-liberty-financial-portfolio",
+   "name": "World Liberty Financial Portfolio",
+   "market_cap": 450583779679.43774,
+   "market_cap_change_24h": -0.36020854469401575,
+   "content": "The World Liberty Financial portfolio includes purchases made by the World Liberty Financial project. World Liberty Financial is a DeFi project associated with U.S. presidential candidate Donald Trump and his family members.",
+   "top_3_coins_id": [
+    "tether",
+    "ethereum",
+    "usd-coin"
+   ],
+   "top_3_coins": [
+    "https://coin-images.coingecko.com/coins/images/325/small/Tether.png",
+    "https://coin-images.coingecko.com/coins/images/279/small/ethereum.png",
+    "https://coin-images.coingecko.com/coins/images/6319/small/USDC.png"
+   ],
+   "volume_24h": 169495487249.78726,
+   "updated_at": "2026-12-06T05:00:40.000Z"
+  },
+  {
+   "id": "proof-of-stake-pos",
+   "name": "Proof of Stake (PoS)",
+   "market_cap": 323730352712.57544,
+   "market_cap_change_24h": 0.12659366260548072,
+   "content": "Proof of Stake (PoS) is a blockchain consensus mechanism where validators are selected to create new blocks based on the amount of cryptocurrency they hold and are willing to stake as collateral.",
+   "top_3_coins_id": [
+    "ethereum",
+    "binancecoin",
+    "solana"
+   ],
+   "top_3_coins": [
+    "https://coin-images.coingecko.com/coins/images/279/small/ethereum.png",
+    "https://coin-images.coingecko.com/coins/images/825/small/bnb-icon2_2x.png",
+    "https://coin-images.coingecko.com/coins/images/4128/small/solana.png"
+   ],
+   "volume_24h": 46307807297.1158,
+   "updated_at": "2026-12-06T05:00:40.000Z"
+  },
+  {
+   "id": "stablecoins",
+   "name": "Stablecoins",
+   "market_cap": 277428351705.403,
+   "market_cap_change_24h": -0.04988193419056595,
+   "content": "A stablecoin is a type of cryptocurrency that is designed to maintain a stable value by being pegged to an external reference, such as a fiat currency.",
+   "top_3_coins_id": [
+    "tether",
+    "usd-coin",
+    "usds"
+   ],
+   "top_3_coins": [
+    "https://coin-images.coingecko.com/coins/images/325/small/Tether.png",
+    "https://coin-images.coingecko.com/coins/images/6319/small/USDC.png",
+    "https://coin-images.coingecko.com/coins/images/39926/small/usds.webp"
+   ],
+   "volume_24h": 137201438899.86507,
+   "updated_at": "2026-12-06T05:00:40.000Z"
+  }
+ ],
+ "cg_trending": [
+  {
+   "id": "starknet",
+   "symbol": "STRK",
+   "data": {
+    "price_change_percentage_24h": {
+     "aed": 42.24026091697218,
+     "ars": 42.27625035991655,
+     "aud": 42.28343400914862,
+     "bch": 48.94018250099577,
+     "bdt": 42.196289778913,
+     "bhd": 42.193019455585976,
+     "bits": 43.100239272893035,
+     "bmd": 42.240260916972176,
+     "bnb": 40.89345060758503,
+     "brl": 42.240260916972176,
+     "btc": 43.10023927289302,
+     "cad": 42.240260916972176,
+     "chf": 42.24009391813108,
+     "clp": 42.24026091697216,
+     "cny": 42.240260916972176,
+     "czk": 42.240260916972176,
+     "dkk": 42.24026091697216,
+     "dot": 43.2746185622283,
+     "eos": 49.66696245986564,
+     "eth": 42.74799620673147,
+     "eur": 42.27322834080257,
+     "gbp": 42.24026091697219,
+     "gel": 42.240260916972176,
+     "hkd": 42.240260916972154,
+     "huf": 41.98134589137056,
+     "idr": 42.24026091697219,
+     "ils": 42.24026091697218,
+     "inr": 42.233447576071256,
+     "jpy": 42.240260916972176,
+     "krw": 42.28886089678497,
+     "kwd": 42.240260916972176,
+     "link": 43.37589017385547,
+     "lkr": 42.25102347740823,
+     "ltc": 48.09729695917201,
+     "mmk": 42.24026091697218,
+     "mxn": 42.243139327634985,
+     "myr": 42.24026091697217,
+     "ngn": 42.24026091697218,
+     "nok": 42.240260916972176,
+     "nzd": 42.21379056713996,
+     "php": 42.240260916972176,
+     "pkr": 41.89535621740383,
+     "pln": 42.24026091697218,
+     "rub": 42.240260916972176,
+     "sar": 42.587839360086036,
+     "sats": 43.100239272893006,
+     "sek": 42.240260916972176,
+     "sgd": 42.22928389421271,
+     "sol": 37.24395805875633,
+     "thb": 42.240265103225624,
+     "try": 42.240260916972176,
+     "twd": 42.24026091697218,
+     "uah": 42.24844000618147,
+     "usd": 42.240260916972176,
+     "vef": 42.24026091697217,
+     "vnd": 42.24026091697218,
+     "xag": 42.24026091697216,
+     "xau": 42.24026091697219,
+     "xdr": 42.24026091697217,
+     "xlm": 32.607973208160445,
+     "xrp": 40.19973781194459,
+     "yfi": 39.64268775087113,
+     "zar": 42.146295440124526
+    },
+    "market_cap": "$440,272,838"
+   }
+  },
+  {
+   "id": "bitcoin",
+   "symbol": "BTC",
+   "data": {
+    "price_change_percentage_24h": {
+     "aed": -0.40688871638573587,
+     "ars": -0.3816897989126591,
+     "aud": -0.3766599854633666,
+     "bch": 4.2842306024872885,
+     "bdt": -0.43767621928938905,
+     "bhd": -0.43996601876628216,
+     "bits": 0.19524685022938248,
+     "bmd": -0.40688871638574337,
+     "bnb": -1.349891971272975,
+     "brl": -0.4068887163857467,
+     "btc": 0.19524685022936597,
+     "cad": -0.40688871638575275,
+     "chf": -0.4070056448422658,
+     "clp": -0.4068887163857529,
+     "cny": -0.4068887163857464,
+     "czk": -0.40688871638574964,
+     "dkk": -0.4068887163857305,
+     "dot": 0.31734291400463066,
+     "eos": 4.793103947177518,
+     "eth": -0.051385029246609315,
+     "eur": -0.38380574192332584,
+     "gbp": -0.4068887163857537,
+     "gel": -0.4068887163857422,
+     "hkd": -0.4068887163857432,
+     "huf": -0.5881746110509278,
+     "idr": -0.4068887163857374,
+     "ils": -0.40688871638575025,
+     "inr": -0.4116592491039964,
+     "jpy": -0.406888716385744,
+     "krw": -0.372860213016349,
+     "kwd": -0.4068887163857441,
+     "link": 0.38825079073118707,
+     "lkr": -0.3993530378634108,
+     "ltc": 3.6940630013803024,
+     "mmk": -0.4068887163857553,
+     "mxn": -0.404873324459331,
+     "myr": -0.40688871638573343,
+     "ngn": -0.40688871638574475,
+     "nok": -0.4068887163857427,
+     "nzd": -0.42542260038989177,
+     "php": -0.4068887163857459,
+     "pkr": -0.6483824531442993,
+     "pln": -0.40688871638573254,
+     "rub": -0.406888716385739,
+     "sar": -0.16352289055230257,
+     "sats": 0.19524685022937271,
+     "sek": -0.40688871638574775,
+     "sgd": -0.4145745561205524,
+     "sol": -3.905176355603352,
+     "thb": -0.4068857852746503,
+     "try": -0.4068887163857359,
+     "twd": -0.40688871638573576,
+     "uah": -0.40116192049428867,
+     "usd": -0.40688871638574337,
+     "vef": -0.4068887163857442,
+     "vnd": -0.4068887163857381,
+     "xag": -0.4068887163857406,
+     "xau": -0.4068887163857421,
+     "xdr": -0.4068887163857415,
+     "xlm": -7.151178241131766,
+     "xrp": -1.8356125064413764,
+     "yfi": -2.2256451762732636,
+     "zar": -0.4726810183133076
+    },
+    "market_cap": "$889,709,862,422"
+   }
+  },
+  {
+   "id": "algorand",
+   "symbol": "ALGO",
+   "data": {
+    "price_change_percentage_24h": {
+     "aed": 13.618525131917822,
+     "ars": 13.64727274107783,
+     "aud": 13.65301088881148,
+     "bch": 18.97028140661004,
+     "bdt": 13.583401912778259,
+     "bhd": 13.580789647370947,
+     "bits": 14.305457733244612,
+     "bmd": 13.618525131917828,
+     "bnb": 12.542721417845955,
+     "brl": 13.618525131917814,
+     "btc": 14.305457733244623,
+     "cad": 13.618525131917828,
+     "chf": 13.618391736760213,
+     "clp": 13.618525131917824,
+     "cny": 13.618525131917824,
+     "czk": 13.618525131917819,
+     "dkk": 13.61852513191783,
+     "dot": 14.444748237494965,
+     "eos": 19.550817933257953,
+     "eth": 14.02409338951229,
+     "eur": 13.644858815847124,
+     "gbp": 13.618525131917835,
+     "gel": 13.618525131917833,
+     "hkd": 13.618525131917828,
+     "huf": 13.411709261687363,
+     "idr": 13.618525131917842,
+     "ils": 13.618525131917842,
+     "inr": 13.613082778681187,
+     "jpy": 13.618525131917847,
+     "krw": 13.657345772376244,
+     "kwd": 13.618525131917822,
+     "link": 14.525641868290023,
+     "lkr": 13.627122038556664,
+     "ltc": 18.29700218524432,
+     "mmk": 13.618525131917819,
+     "mxn": 13.620824345741847,
+     "myr": 13.618525131917833,
+     "ngn": 13.618525131917838,
+     "nok": 13.618525131917819,
+     "nzd": 13.597381173883209,
+     "php": 13.61852513191783,
+     "pkr": 13.343022520889173,
+     "pln": 13.61852513191783,
+     "rub": 13.618525131917808,
+     "sar": 13.89616347298707,
+     "sats": 14.30545773324462,
+     "sek": 13.618525131917817,
+     "sgd": 13.609756917291179,
+     "sol": 9.62758362067982,
+     "thb": 13.618528475808942,
+     "try": 13.618525131917828,
+     "twd": 13.61852513191783,
+     "uah": 13.62505841614334,
+     "usd": 13.618525131917828,
+     "vef": 13.618525131917822,
+     "vnd": 13.618525131917835,
+     "xag": 13.618525131917844,
+     "xau": 13.61852513191783,
+     "xdr": 13.618525131917835,
+     "xlm": 5.924456546369387,
+     "xrp": 11.988598244859013,
+     "yfi": 11.54363838640687,
+     "zar": 13.543467487732416
+    },
+    "market_cap": "$1,074,656,543"
+   }
+  },
+  {
+   "id": "quantus",
+   "symbol": "QTC",
+   "data": {
+    "price_change_percentage_24h": {
+     "aed": 10.747458144251256,
+     "ars": 10.775479319834204,
+     "aud": 10.781072468268569,
+     "bch": 15.96397898309824,
+     "bdt": 10.71322246624863,
+     "bhd": 10.710676211106497,
+     "bits": 11.41703240095837,
+     "bmd": 10.74745814425126,
+     "bnb": 9.698839297480696,
+     "brl": 10.747458144251246,
+     "btc": 11.417032400958343,
+     "cad": 10.747458144251256,
+     "chf": 10.747328119903408,
+     "clp": 10.74745814425125,
+     "cny": 10.74745814425126,
+     "czk": 10.747458144251256,
+     "dkk": 10.74745814425126,
+     "dot": 11.55280312383516,
+     "eos": 16.529845725440666,
+     "eth": 11.142777953062637,
+     "eur": 10.773126392940084,
+     "gbp": 10.747458144251247,
+     "gel": 10.74745814425125,
+     "hkd": 10.747458144251265,
+     "huf": 10.54586837792292,
+     "idr": 10.747458144251265,
+     "ils": 10.747458144251258,
+     "inr": 10.742153315777381,
+     "jpy": 10.747458144251274,
+     "krw": 10.78529781211626,
+     "kwd": 10.747458144251274,
+     "link": 11.63165262465566,
+     "lkr": 10.755837812593628,
+     "ltc": 15.30771309423005,
+     "mmk": 10.747458144251262,
+     "mxn": 10.749699258422096,
+     "myr": 10.74745814425127,
+     "ngn": 10.747458144251256,
+     "nok": 10.747458144251262,
+     "nzd": 10.726848480424655,
+     "php": 10.747458144251263,
+     "pkr": 10.478917306847315,
+     "pln": 10.747458144251262,
+     "rub": 10.747458144251272,
+     "sar": 11.018080743172561,
+     "sats": 11.417032400958355,
+     "sek": 10.747458144251269,
+     "sgd": 10.73891149676368,
+     "sol": 6.857365155816372,
+     "thb": 10.747461403644396,
+     "try": 10.747458144251251,
+     "twd": 10.747458144251258,
+     "uah": 10.753826336590242,
+     "usd": 10.74745814425126,
+     "vef": 10.747458144251246,
+     "vnd": 10.747458144251265,
+     "xag": 10.747458144251258,
+     "xau": 10.747458144251256,
+     "xdr": 10.747458144251276,
+     "xlm": 3.24781371876971,
+     "xrp": 9.158718460355946,
+     "yfi": 8.725002451082041,
+     "zar": 10.674297158415717
+    },
+    "market_cap": "$21,091,440"
+   }
+  },
+  {
+   "id": "pudgy-penguins",
+   "symbol": "PENGU",
+   "data": {
+    "price_change_percentage_24h": {
+     "aed": -0.4858184601533119,
+     "ars": -0.4606395133797612,
+     "aud": -0.4556136861688806,
+     "bch": 4.2015830428883945,
+     "bdt": -0.5165815632798522,
+     "bhd": -0.5188695480400113,
+     "bits": 0.11583990070556209,
+     "bmd": -0.48581846015331565,
+     "bnb": -1.4280743641010882,
+     "brl": -0.4858184601533166,
+     "btc": 0.11583990070556086,
+     "cad": -0.485818460153309,
+     "chf": -0.48593529594144447,
+     "clp": -0.48581846015331615,
+     "cny": -0.485818460153311,
+     "czk": -0.48581846015332647,
+     "dkk": -0.4858184601533073,
+     "dot": 0.2378392006494035,
+     "eos": 4.710053094196295,
+     "eth": -0.13059651755023832,
+     "eur": -0.4627537794587624,
+     "gbp": -0.4858184601533141,
+     "gel": -0.4858184601533113,
+     "hkd": -0.48581846015332564,
+     "huf": -0.666960681736803,
+     "idr": -0.4858184601533147,
+     "ils": -0.4858184601533036,
+     "inr": -0.4905852121188733,
+     "jpy": -0.48581846015332164,
+     "krw": -0.45181692512556865,
+     "kwd": -0.48581846015332353,
+     "link": 0.30869088131514244,
+     "lkr": -0.4782887538228825,
+     "ltc": 3.6118831626602366,
+     "mmk": -0.48581846015331687,
+     "mxn": -0.48380466546960016,
+     "myr": -0.48581846015332275,
+     "ngn": -0.485818460153312,
+     "nok": -0.48581846015332286,
+     "nzd": -0.5043376556444114,
+     "php": -0.4858184601533158,
+     "pkr": -0.7271208077834619,
+     "pln": -0.4858184601533044,
+     "rub": -0.485818460153314,
+     "sar": -0.24264550712028463,
+     "sats": 0.11583990070555335,
+     "sek": -0.48581846015332797,
+     "sgd": -0.4934982086901119,
+     "sol": -3.9813336290320627,
+     "thb": -0.4858155313651939,
+     "try": -0.4858184601533172,
+     "twd": -0.4858184601533209,
+     "uah": -0.48009620287428956,
+     "usd": -0.48581846015331565,
+     "vef": -0.48581846015333063,
+     "vnd": -0.4858184601533183,
+     "xag": -0.485818460153305,
+     "xau": -0.48581846015331115,
+     "xdr": -0.48581846015331176,
+     "xlm": -7.224762986262164,
+     "xrp": -1.9134099550008627,
+     "yfi": -2.303133515314119,
+     "zar": -0.5515586202262258
+    },
+    "market_cap": "$211,936,497"
+   }
+  },
+  {
+   "id": "solana",
+   "symbol": "SOL",
+   "data": {
+    "price_change_percentage_24h": {
+     "aed": 3.6404537794493477,
+     "ars": 3.666676750174925,
+     "aud": 3.6719109691042617,
+     "bch": 8.522214462244035,
+     "bdt": 3.608415110001805,
+     "bhd": 3.6060322558686977,
+     "bits": 4.267059400625524,
+     "bmd": 3.6404537794493477,
+     "bnb": 2.6591280231558967,
+     "brl": 3.640453779449335,
+     "btc": 4.267059400625525,
+     "cad": 3.640453779449339,
+     "chf": 3.640332099163045,
+     "clp": 3.6404537794493574,
+     "cny": 3.6404537794493463,
+     "czk": 3.640453779449346,
+     "dkk": 3.6404537794493375,
+     "dot": 4.394117299422514,
+     "eos": 9.051767798616584,
+     "eth": 4.01040470256534,
+     "eur": 3.664474817822704,
+     "gbp": 3.6404537794493512,
+     "gel": 3.64045377944935,
+     "hkd": 3.6404537794493366,
+     "huf": 3.45180064727229,
+     "idr": 3.640453779449341,
+     "ils": 3.640453779449357,
+     "inr": 3.6354893781035416,
+     "jpy": 3.6404537794493375,
+     "krw": 3.675865159666172,
+     "kwd": 3.6404537794493512,
+     "link": 4.467906785720924,
+     "lkr": 3.648295698750043,
+     "ltc": 7.908063170088128,
+     "mmk": 3.6404537794493432,
+     "mxn": 3.6425510744440057,
+     "myr": 3.64045377944935,
+     "ngn": 3.6404537794493326,
+     "nok": 3.6404537794493326,
+     "nzd": 3.62116670101863,
+     "php": 3.6404537794493432,
+     "pkr": 3.3891460319558706,
+     "pln": 3.6404537794493383,
+     "rub": 3.640453779449341,
+     "sar": 3.8937096954329515,
+     "sats": 4.267059400625515,
+     "sek": 3.6404537794493446,
+     "sgd": 3.632455596567772,
+     "sol": 1.1102230246251569e-14,
+     "thb": 3.6404568296772166,
+     "try": 3.640453779449341,
+     "twd": 3.6404537794493526,
+     "uah": 3.646413305336671,
+     "usd": 3.6404537794493477,
+     "vef": 3.6404537794493512,
+     "vnd": 3.640453779449352,
+     "xag": 3.64045377944935,
+     "xau": 3.64045377944934,
+     "xdr": 3.6404537794493526,
+     "xlm": -3.3779154406280814,
+     "xrp": 2.1536683982276905,
+     "yfi": 1.747785276702597,
+     "zar": 3.5719877586665483
+    },
+    "market_cap": "$34,961,900,155"
+   }
+  }
+ ],
+ "bn_global_ls": {
+  "status": 451,
+  "body": "{\n  \"code\": 0,\n  \"msg\": \"Service unavailable from a restricted location according to 'b. Eligibility' in https://www.binance.com/en/terms. Please contact customer service if you believe you received t"
+ },
+ "bn_top_ls_acct": {
+  "status": 451,
+  "body": "{\n  \"code\": 0,\n  \"msg\": \"Service unavailable from a restricted location according to 'b. Eligibility' in https://www.binance.com/en/terms. Please contact customer service if you believe you received t"
+ },
+ "bn_top_ls_pos": {
+  "status": 451,
+  "body": "{\n  \"code\": 0,\n  \"msg\": \"Service unavailable from a restricted location according to 'b. Eligibility' in https://www.binance.com/en/terms. Please contact customer service if you believe you received t"
+ },
+ "bn_taker": {
+  "status": 451,
+  "body": "{\n  \"code\": 0,\n  \"msg\": \"Service unavailable from a restricted location according to 'b. Eligibility' in https://www.binance.com/en/terms. Please contact customer service if you believe you received t"
+ },
+ "deribit_dvol": {
+  "last": [
+   [
+    1796526000000,
+    95.59,
+    95.74,
+    94.68,
+    94.68
+   ],
+   [
+    1796529600000,
+    94.68,
+    94.68,
+    93.58,
+    93.95
+   ],
+   [
+    1796533200000,
+    93.95,
+    94.18,
+    93.95,
+    94.17
+   ]
+  ]
+ }
+}
