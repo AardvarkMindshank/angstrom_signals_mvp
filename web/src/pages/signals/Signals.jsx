@@ -223,7 +223,7 @@ export default function Signals({ market: wanted, account }) {
                   {flags.period && <Th by="change_1d" cls="r" title={T("Change since the previous daily close")}>1d %</Th>}
                   {flags.extra && <Th by="change_7d" cls="r">7d %</Th>}
                   {flags.period && <Th by="change_30d" cls="r">30d %</Th>}
-                  {flags.extra && <><Th by="market_cap" cls="r">{T("Market Cap")}</Th><Th by="atr_pct" cls="r" title={T("Average daily range as a share of the price")}>ATR %</Th><Th by="volume_ratio" cls="r" title={T("Volume against its usual level")}>{T("Vol")}</Th></>}
+                  {flags.extra && <><Th by="market_cap" cls="r">{T("Market Cap")}</Th><Th by="atr_pct" cls="r" title={T("Average daily range as a share of the price")}>{T("Daily range")}</Th><Th by="volume_ratio" cls="r" title={T("Volume against its usual level")}>{T("Volume")}</Th></>}
                   <Th by="mood" cls="sentth">{T("Sentiment")}</Th>
                   <Th by="community">{T("Community")}</Th>
                   {showComments && <Th by="comments" cls="c">{T("Comments")}</Th>}
@@ -256,7 +256,7 @@ export default function Signals({ market: wanted, account }) {
                     {flags.period && <td className={"r num " + trendTone(r.change_30d)}>{r.change_30d == null ? "—" : `${r.change_30d > 0 ? "+" : ""}${r.change_30d.toFixed(1)}%`}</td>}
                     {flags.extra && <><td className="r num">{r.market_cap ? compact(r.market_cap) : "—"}</td><td className="r num">{r.atr_pct == null ? "—" : r.atr_pct.toFixed(2)}</td><td className="r num">{r.volume_ratio == null ? "—" : r.volume_ratio.toFixed(2)}</td></>}
                     <td className="r">{r.mood == null ? <span className="m">—</span> : <span className="sentcell">{sentHist[r.key] && <SentSpark points={sentHist[r.key]} />}<Pill v={r.mood} kind="sent" href={assetHref(r.key, "news")} title={T("Headline sentiment for this asset, -100 to +100")} /></span>}</td>
-                    <td><a className="crowdc" href={assetHref(r.key, "community")} title={T("Members who agree and disagree with this reading")}><Icon n="thumbs-up" size={14} /> {r.crowd.up || 0} · <Icon n="thumbs-down" size={14} /> {r.crowd.down || 0}{r.crowd.alt_count ? <Pill v={r.crowd.alt_avg} kind="sent" style={{ marginLeft: 6 }} title={T("members' own score {s} ({n})", { s: signed(r.crowd.alt_avg), n: r.crowd.alt_count })} /> : null}</a></td>
+                    <td><a className="crowdc" href={assetHref(r.key, "community")} title={T("Members who agree and disagree with this reading")}><Icon n="thumbs-up" size={14} /> {r.crowd.up || 0} · <Icon n="thumbs-down" size={14} /> {r.crowd.down || 0}{r.crowd.alt_count ? <Pill v={r.crowd.alt_avg} kind="sent" style={{ marginLeft: 6 }} title={T("members' own score {s} (from {n} members)", { s: signed(r.crowd.alt_avg), n: r.crowd.alt_count })} /> : null}</a></td>
                     {showComments && <td className="c">{r.comments ? <a href={assetHref(r.key, "community")} title={T("Open the comments")}><Icon n="message-circle" size={14} /> {r.comments}</a> : ""}</td>}
                   </tr>
                 ))}

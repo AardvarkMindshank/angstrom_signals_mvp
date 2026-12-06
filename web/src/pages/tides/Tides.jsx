@@ -168,7 +168,7 @@ function Take({ since, score, words }) {
               <div className="bar"><input type="range" min="-100" max="100" step="5" value={alt} onChange={(e) => setAlt(+e.target.value)} onMouseUp={() => vote(-1, alt)} onTouchEnd={() => vote(-1, alt)} aria-label={T("Your own Tide score")} style={{ flex: 1, accentColor: "var(--gold)" }} /><b className="num">{signed(alt)}</b></div>
             </div>
           )}
-          {c.alt_count > 0 && <p className="m" style={{ margin: "8px 0 0" }}>{T("members' own score {s} ({n})", { s: signed(c.alt_avg), n: c.alt_count })}</p>}
+          {c.alt_count > 0 && <p className="m" style={{ margin: "8px 0 0" }}>{T("members' own score {s} (from {n} members)", { s: signed(c.alt_avg), n: c.alt_count })}</p>}
           <form className="cform" onSubmit={comment} style={{ marginTop: 12 }}>
             <input type="text" maxLength={160} value={text} onChange={(e) => setText(e.target.value)} placeholder={T("Add a short comment…")} aria-label={T("Your comment")} />
             <Mic value={text} onChange={setText} max={160} />

@@ -61,7 +61,7 @@ export default function Evidence({ assetKey, name }) {
           {order.map((d) => {
             const ic = H[d].ic, clear = ic != null && H[d].noise != null && Math.abs(ic) >= H[d].noise;
             return (
-              <div key={d} className="evrow" title={T("Chance level ±{f}", { f: (H[d].noise || 0).toFixed(2) })}>
+              <div key={d} className="evrow" title={T("Differences within ±{f} could be chance", { f: (H[d].noise || 0).toFixed(2) })}>
                 <span className="m">{LABEL(d)}</span>
                 <span className="evtrack">
                   <span className="evband" style={{ left: `${50 - chance * 50}%`, width: `${chance * 100}%` }} />

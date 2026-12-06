@@ -285,7 +285,7 @@ function Change({ x }) {
         <span title={T("Price over the last 7 days")}><Spark values={x.closes} width={64} height={20} /></span>
         {days != null && days >= 0 && days <= 14 && <span className="tag" title={T("Earnings report {when} ({date})", { when: days === 0 ? T("today") : days === 1 ? T("tomorrow") : T("in {n} days", { n: days }), date: x.next_earnings })}><Icon n="calendar" size={14} /> {days === 0 ? T("today") : days === 1 ? T("tomorrow") : T("in {n} days", { n: days })}</span>}
         {x.mood != null && <Pill v={x.mood} kind="sent" title={T("Headline sentiment for this asset, -100 to +100")} />}
-        {near && <span className="tag" title={T("{gap} points from your Trend alert line ({line})", { gap: near[0].toFixed(1), line: near[1] })}><Icon n="target" size={14} /> {T("{gap} to {line}", { gap: Math.round(near[0]), line: near[1] })}</span>}
+        {near && <span className="tag" title={T("{gap} points from your Trend alert line ({line})", { gap: near[0].toFixed(1), line: near[1] })}><Icon n="target" size={14} /> {T("{gap} pts from your alert at {line}", { gap: Math.round(near[0]), line: near[1] })}</span>}
       </div>
     </a>
   );
@@ -304,7 +304,7 @@ function Mood({ m }) {
         <div className="moodfig"><div className="moodpill"><Pill v={m.score} kind="sent" size="huge" />{hist && <SentSpark points={hist} w={84} h={34} />}</div><div className={"m stext " + sentStep(m.score)}>{m.score == null ? T("Not scored yet") : m.coverage}</div></div>
         {m.summary && <p className="moodtext">{m.summary}</p>}
       </div>
-      {(c.up || c.down || c.alt_count) ? <div className="m" style={{ marginTop: 8 }} title={T("Members who agree and disagree with this reading")}><Icon n="thumbs-up" size={14} /> {c.up || 0} · <Icon n="thumbs-down" size={14} /> {c.down || 0}{c.alt_count ? ` · ${T("members' own score {s} ({n})", { s: signed(c.alt_avg), n: c.alt_count })}` : ""}</div> : null}
+      {(c.up || c.down || c.alt_count) ? <div className="m" style={{ marginTop: 8 }} title={T("Members who agree and disagree with this reading")}><Icon n="thumbs-up" size={14} /> {c.up || 0} · <Icon n="thumbs-down" size={14} /> {c.down || 0}{c.alt_count ? ` · ${T("members' own score {s} (from {n} members)", { s: signed(c.alt_avg), n: c.alt_count })}` : ""}</div> : null}
     </a>
   );
 }
@@ -354,7 +354,7 @@ function Funnels({ tiles }) {
                   <Icon n="circle-check" size={16} /> <b>{f.candidates}</b> {f.candidates === 1 ? T("Candidate") : T("Candidates")}</button>
                 <span><Icon n="flag" size={16} /> <b>{f.flagged}</b> <span className="m">{T("Flagged")}</span></span>
                 {f.new.length > 0 && <span className="good" title={T("New Candidates since your last visit: {names}", { names: f.new.join(", ") })}>＋{T("{n} new", { n: f.new.length })}</span>}
-                {f.gone.length > 0 && <span className="m" title={T("No longer Candidates since your last visit: {names}", { names: f.gone.join(", ") })}>－{T("{n} left", { n: f.gone.length })}</span>}
+                {f.gone.length > 0 && <span className="m" title={T("No longer Candidates since your last visit: {names}", { names: f.gone.join(", ") })}>{T("{n} dropped out", { n: f.gone.length })}</span>}
                 {!f.new.length && !f.gone.length && f.seen && <span className="m">{T("no change")}</span>}
               </div>
               <div className="m" style={{ marginTop: 6 }}><Glyphs text={f.line} size={14} /></div>

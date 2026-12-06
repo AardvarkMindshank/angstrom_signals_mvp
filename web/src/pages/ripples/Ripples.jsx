@@ -661,7 +661,7 @@ export default function Ripples({ screen, q: q0, story }) {    // screen: in a p
             {Array.from({ length: 7 }, (_, i) => <option key={i} value={i}>{i === 0 ? T("Today") : i === 1 ? T("Yesterday") : dayOf(Date.now() - i * 24 * HOUR)}</option>)}
           </select>
           <select value={speed} onChange={(e) => setSpeed(Number(e.target.value))} aria-label={T("Speed")}>
-            {SPEEDS.map((v) => <option key={v} value={v}>{T("{n} min a second", { n: v })}</option>)}
+            {SPEEDS.map((v) => <option key={v} value={v}>{T("{n} min of news a second", { n: v })}</option>)}
           </select>
           <button type="button" className="ghost bordered" onClick={() => setPlaying(!playing)} aria-label={playing ? T("Pause") : T("Play")} title={playing ? T("Pause") : T("Play")}><Icon n={playing ? "pause" : "play"} size={16} /></button>
           <input type="range" className="rpscrub" aria-label={T("Move through the day")} min={Math.round((Date.now() - day * 24 * HOUR) / MIN) - 0} max={Math.round(Date.now() / MIN)}

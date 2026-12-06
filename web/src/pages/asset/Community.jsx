@@ -70,7 +70,7 @@ export default function Community({ row, score, votes, about }) {
             <div><span className="m">MarketNavi</span><Pill v={score} kind="sent" /></div>
             <span className="ownsep" aria-hidden="true" />
             <div><span className="m">{T("Members' own scores")}</span>
-              {c.alt_count ? <span className="ownavg"><Pill v={c.alt_avg} kind="sent" /> <span className="m">{c.alt_count === 1 ? T("from 1 member") : T("from {n} members", { n: c.alt_count })}{c.alt_spread != null && c.alt_count > 1 ? " · " + T("spread ±{s}", { s: c.alt_spread }) : ""}</span></span>
+              {c.alt_count ? <span className="ownavg"><Pill v={c.alt_avg} kind="sent" /> <span className="m">{c.alt_count === 1 ? T("from 1 member") : T("from {n} members", { n: c.alt_count })}{c.alt_spread != null && c.alt_count > 1 ? " · " + T("their scores vary by ±{s}", { s: c.alt_spread }) : ""}</span></span>
                 : <span className="m">{T("None yet: members who disagree can give their own.")}</span>}
             </div>
           </div>

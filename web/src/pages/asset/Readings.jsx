@@ -81,7 +81,7 @@ function ReadingsNow({ f, hist, pick }) {
     if (id === "ichimoku") return ({ above: T("Price above the cloud"), below: T("Price below the cloud"), inside: T("Price inside the cloud") })[r.cloud] || "";
     if (id === "macd") return r.macd == null ? "" : T("MACD line {v}", { v: Number(r.macd).toPrecision(3) });
     if (id === "rsi") return r.rsi == null ? "" : T("RSI {v}", { v: Math.round(r.rsi) });
-    if (id === "stochastic") return r.stoch_k == null ? "" : T("%K {v}", { v: Math.round(r.stoch_k) });
+    if (id === "stochastic") return r.stoch_k == null ? "" : T("Stochastic {v} out of 100", { v: Math.round(r.stoch_k) });
     if (id === "bollinger") return r.bb_position == null ? "" : T("{p}% of the way from the lower to the upper band", { p: Math.round(r.bb_position * 100) });
     if (id === "momentum") return r.change_7d == null ? "" : r.atr_pct ? T("{m} in 7 days; it usually moves about {u} in a week", { m: pc(r.change_7d), u: Number(r.atr_pct * Math.sqrt(7)).toFixed(0) + "%" }) : T("{m} in 7 days", { m: pc(r.change_7d) });
     if (id === "macd_acceleration") return r.macd_histogram == null ? "" : T("Histogram {v}", { v: Number(r.macd_histogram).toPrecision(3) });
