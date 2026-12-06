@@ -32,7 +32,10 @@ Tests run with Angus in Admin → Demo trading lab, on the demo account. Each fi
 - eToro's documentation says x-request-id is "required for idempotency", but a $50 BTC buy resent with the same
   request ID opened a SECOND position (orders 398716006 and 398716007, positions 3654293987 and 3654293991, both
   200). eToro does not protect against a repeated order.
-- eToro echoes the request ID back as referenceId, and GET orders:lookup?referenceId=… finds the order sent with it.
+- Confirmed in the log: both sends carried request ID 20029c10-a3ee-4740-bb1c-4dab4bb884a3, eToro echoed it as
+  referenceId on both, and still created two orders with different order IDs and tokens.
+- GET orders:lookup?referenceId=… finds an order sent with a request ID. With two orders sharing one reference it can
+  only show one of them: another reason never to reuse a request ID.
 - Rule for plans: never resend an order. If an answer is lost, look the request ID up first; only if eToro has no
   order for it may a new order (with a new request ID) be sent. One order per plan step, recorded before sending.
 
