@@ -20,9 +20,9 @@ ICONS = (
     ("structure", "🧱", "Looks at support, resistance or structure"),
     ("volatility", "🌊", "Looks at volatility or regime"),
     ("other", "🔭", "Looks at another asset or the wider market"),
-    ("sentiment", "💬", "Looks at news sentiment"),
+    ("sentiment", "💬", "Looks at sentiment: news or analysts"),
     ("positioning", "🏦", "Looks at positioning or fund flows"),
-    ("company", "💼", "Looks at the company: analysts, insiders or earnings"),
+    ("company", "💼", "Looks at the company: insiders or earnings"),
 )
 ICON = {k: i for k, i, _ in ICONS}
 HOVER = {k: h for k, _, h in ICONS}

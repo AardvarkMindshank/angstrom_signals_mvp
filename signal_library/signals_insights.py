@@ -101,7 +101,7 @@ COMMON = dict(output=OBSERVATION, timeframes=("1D",), requires=("candles", "insi
                           "own history); not yet tested for what followed it. Missing when the asset hasn't been looked up.")
 
 
-@signal(id="insights.analyst_momentum", version=1, name="Analyst momentum", scope=SCOPE_ASSET, category="company", **COMMON,
+@signal(id="insights.analyst_momentum", version=1, name="Analyst momentum", scope=SCOPE_ASSET, category="sentiment", **COMMON,
         calculation=("Over the last 30 days: 20 points for each upgrade less each downgrade (at most ±60), plus 5 points "
                      "per 1% average change in the price targets set (at most ±40); −100..+100. Stocks only."),
         interpretation="Whether analysts' views are improving (+) or souring (−). Rising views, not high views.",
@@ -110,7 +110,7 @@ def analyst_momentum(ctx, timeframe, params):
     return _evaluate(ctx, "analyst_momentum")
 
 
-@signal(id="insights.target_room", version=1, name="Room to target", scope=SCOPE_ASSET, category="company", **COMMON,
+@signal(id="insights.target_room", version=1, name="Room to target", scope=SCOPE_ASSET, category="sentiment", **COMMON,
         calculation=("The average analyst price target against the price, in the stock's usual daily moves (30-day "
                      "standard deviation of daily returns), 10 points each; −100..+100. Stocks only."),
         interpretation="How far the price sits below (+) or above (−) the average target. Context more than a trigger.",

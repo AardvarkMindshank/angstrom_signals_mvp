@@ -2,14 +2,6 @@
 
 Generated from the registry (`signal_library.REGISTRY.catalogue()`) by `signal_catalogue_doc.py`. Regenerate after any definition change.
 
-### Analyst momentum — `insights.analyst_momentum@1`
-
-- **Category:** company · **Output:** observation · **Unit:** score · **Scope:** asset
-- **Timeframes:** 1D · **Data:** candles, insights
-- **Calculation:** Over the last 30 days: 20 points for each upgrade less each downgrade (at most ±60), plus 5 points per 1% average change in the price targets set (at most ±40); −100..+100. Stocks only.
-- **Interpretation:** Whether analysts' views are improving (+) or souring (−). Rising views, not high views.
-- **Limitations:** New in December 2026 and descriptive: recorded daily from then (some rebuilt from the feed's own history); not yet tested for what followed it. Missing when the asset hasn't been looked up.
-
 ### Earnings drift — `insights.earnings_drift@1`
 
 - **Category:** company · **Output:** observation · **Unit:** score · **Scope:** asset
@@ -24,14 +16,6 @@ Generated from the registry (`signal_library.REGISTRY.catalogue()`) by `signal_c
 - **Timeframes:** 1D · **Data:** candles, insights
 - **Calculation:** Open-market purchases by insiders in the last 90 days: 30 points for each insider who bought, plus up to 40 for the money (10 per tenfold above $10,000); 0..100. Selling never counts. US stocks.
 - **Interpretation:** Insiders buying their own company's shares with their own money. Higher is more and bigger buying.
-- **Limitations:** New in December 2026 and descriptive: recorded daily from then (some rebuilt from the feed's own history); not yet tested for what followed it. Missing when the asset hasn't been looked up.
-
-### Room to target — `insights.target_room@1`
-
-- **Category:** company · **Output:** observation · **Unit:** score · **Scope:** asset
-- **Timeframes:** 1D · **Data:** candles, insights
-- **Calculation:** The average analyst price target against the price, in the stock's usual daily moves (30-day standard deviation of daily returns), 10 points each; −100..+100. Stocks only.
-- **Interpretation:** How far the price sits below (+) or above (−) the average target. Context more than a trigger.
 - **Limitations:** New in December 2026 and descriptive: recorded daily from then (some rebuilt from the feed's own history); not yet tested for what followed it. Missing when the asset hasn't been looked up.
 
 ### Bitcoin spot ETF net flows — `flows.btc_etf@1`
@@ -302,6 +286,22 @@ Generated from the registry (`signal_library.REGISTRY.catalogue()`) by `signal_c
 - **Calculation:** On the last closed candle: atr = ATR(`length`) as TradingView's ta.atr (Wilder's average of the true range); atr_pct = ATR as % of the close; ratio = ATR / its simple average over `average` candles; expanding = yes when the ratio is above 1 (ATR above its average).
 - **Interpretation:** Whether the asset is moving more than it has lately (expanding) or less. Descriptive.
 - **Limitations:** A single large candle lifts ATR for a while; ratios near 1 flip back and forth.
+
+### Analyst momentum — `insights.analyst_momentum@1`
+
+- **Category:** sentiment · **Output:** observation · **Unit:** score · **Scope:** asset
+- **Timeframes:** 1D · **Data:** candles, insights
+- **Calculation:** Over the last 30 days: 20 points for each upgrade less each downgrade (at most ±60), plus 5 points per 1% average change in the price targets set (at most ±40); −100..+100. Stocks only.
+- **Interpretation:** Whether analysts' views are improving (+) or souring (−). Rising views, not high views.
+- **Limitations:** New in December 2026 and descriptive: recorded daily from then (some rebuilt from the feed's own history); not yet tested for what followed it. Missing when the asset hasn't been looked up.
+
+### Room to target — `insights.target_room@1`
+
+- **Category:** sentiment · **Output:** observation · **Unit:** score · **Scope:** asset
+- **Timeframes:** 1D · **Data:** candles, insights
+- **Calculation:** The average analyst price target against the price, in the stock's usual daily moves (30-day standard deviation of daily returns), 10 points each; −100..+100. Stocks only.
+- **Interpretation:** How far the price sits below (+) or above (−) the average target. Context more than a trigger.
+- **Limitations:** New in December 2026 and descriptive: recorded daily from then (some rebuilt from the feed's own history); not yet tested for what followed it. Missing when the asset hasn't been looked up.
 
 ### Asset headline sentiment — `sentiment.asset@1`
 
