@@ -3149,7 +3149,6 @@
   "**Your settings** are saved on your account and follow you to any device: language, day or night, your\nwatchlists, alerts and emails, the AI you prefer, and who can message you. Hover an icon or a reading for what\nit means.": "**設定** はアカウントに保存され、どの端末でも使えます：言語、昼か夜か、ウォッチリスト、アラートとメール、好みの AI、メッセージを送れる相手。アイコンや読みにカーソルを合わせると意味が表示されます。",
   "Training videos": "トレーニング動画",
   "Descriptive readings, not financial advice.": "説明的な読みであり、投資助言ではありません。",
-  "Short videos with captions, about a minute or two each. Recorded in the classic app, so some screens look different, but the ideas are the same.": "字幕付きの短い動画で、それぞれ 1〜2 分ほどです。クラシック版アプリで録画したため画面が違うところもありますが、考え方は同じです。",
   "🔻 Funnels": "🔻 ファネル",
   "Choose the markets you trade": "取引する市場を選ぶ",
   "Crypto, equities or both, in Settings › Markets & watchlists. The other market's pages and tables hide.": "設定 › 市場とウォッチリスト で、暗号資産・株式・両方から選びます。もう一方の市場のページと表は隠れます。",
@@ -4234,5 +4233,6 @@
   "Funnels: new Candidates": "ファネル: 新しい候補",
   "Studies": "スタディ",
   "Journal and watchlist": "ジャーナルとウォッチリスト",
-  "From MarketNavi": "MarketNavi から"
+  "From MarketNavi": "MarketNavi から",
+  "Short videos with captions, a minute or two each, recorded in this app. Start with Getting started, then pick any series.": "字幕付きの短い動画（各1〜2分）で、このアプリで録画しています。「はじめに」から始めて、好きなシリーズを選んでください。"
 }

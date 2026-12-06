@@ -36,3 +36,13 @@ def test_labels_and_positions():
 def test_unknown_video():
     with pytest.raises(KeyError):
         tv.find("nope")
+
+
+def test_the_new_apps_videos_have_scripts_in_viewing_order():
+    seen = set()
+    for _, (name, videos) in tv.APP_SERIES.items():
+        for slug, title, length in videos:
+            script = json.loads((Path("video/training") / f"{slug}.json").read_text())
+            assert script["slug"] == slug and script["title"] == title and script["series"] == name
+            assert length.count(":") == 1 and slug not in seen
+            seen.add(slug)

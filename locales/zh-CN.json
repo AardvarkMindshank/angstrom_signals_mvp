@@ -3149,7 +3149,6 @@
   "**Your settings** are saved on your account and follow you to any device: language, day or night, your\nwatchlists, alerts and emails, the AI you prefer, and who can message you. Hover an icon or a reading for what\nit means.": "**您的设置** 保存在您的账户中，可在任何设备上使用：语言、日间或夜间、自选列表、提醒和邮件、您偏好的 AI，以及谁可以给您发消息。将鼠标悬停在图标或读数上即可查看含义。",
   "Training videos": "培训视频",
   "Descriptive readings, not financial advice.": "描述性读数，不是投资建议。",
-  "Short videos with captions, about a minute or two each. Recorded in the classic app, so some screens look different, but the ideas are the same.": "带字幕的短视频，每个约一两分钟。在经典版应用中录制，因此部分界面看起来不同，但思路相同。",
   "🔻 Funnels": "🔻 漏斗",
   "Choose the markets you trade": "选择您交易的市场",
   "Crypto, equities or both, in Settings › Markets & watchlists. The other market's pages and tables hide.": "在 设置 › 市场与自选列表 中选择加密货币、股票或两者。另一个市场的页面和表格会隐藏。",
@@ -4234,5 +4233,6 @@
   "Funnels: new Candidates": "漏斗：新候选",
   "Studies": "研究",
   "Journal and watchlist": "日志与自选列表",
-  "From MarketNavi": "来自 MarketNavi"
+  "From MarketNavi": "来自 MarketNavi",
+  "Short videos with captions, a minute or two each, recorded in this app. Start with Getting started, then pick any series.": "带字幕的短视频，每个一到两分钟，在本应用中录制。从“入门”开始，然后任选一个系列。"
 }

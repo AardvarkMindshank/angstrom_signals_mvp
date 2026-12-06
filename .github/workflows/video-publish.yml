@@ -38,12 +38,13 @@ jobs:
             batch=${entry%/*}; slug=${entry##*/}
             [ "$batch" = "latest" ] && batch=$newest
             # The live-site videos sit under live_videos/ on the reports branch (written in full in publish.txt).
-            case "$batch" in live_videos/*) src="$batch/$slug" ;; *) src="videos/$batch/$slug" ;; esac
+            # The new app's videos sit under training_videos/ (also written in full).
+            case "$batch" in live_videos/*|training_videos/*) src="$batch/$slug" ;; *) src="videos/$batch/$slug" ;; esac
             echo "$slug from $src"
             mkdir -p "out/$slug"
             git show "origin/reports:$src/video.mp4" > "out/$slug/video.mp4"
             git show "origin/reports:$src/captions.srt" > "out/$slug/captions.srt"
-            section=$(python3 -c "import json;print(json.load(open('video/series/$slug.json')).get('section','training'))")
+            section=$(python3 -c "import json,os;f='video/series/$slug.json';print(json.load(open(f)).get('section','training') if os.path.exists(f) else 'training')")
             python3 video/upload.py "out/$slug" "$section" "$slug"
             url="https://marketnavi.ai/videos/$section/$slug.mp4"
             code=$(curl -s -o /dev/null -w "%{http_code}" -I "$url" || true)

@@ -11,6 +11,8 @@ video-publish workflow.
 from __future__ import annotations
 
 import html
+import json
+import re
 import shutil
 import sys
 from datetime import date
@@ -52,17 +54,25 @@ def published() -> dict[str, date]:
         if not line or line.startswith("#") or "/" not in line:
             continue
         folder, slug = line.rsplit("/", 1)
-        try:
-            out[slug] = date.fromisoformat(folder[:10])
-        except ValueError:
-            out[slug] = date.today()
+        m = re.search(r"\d{4}-\d{2}-\d{2}", folder)
+        out[slug] = date.fromisoformat(m.group(0)) if m else date.today()
     return out
+
+
+def about(slug: str) -> str:
+    """A line on what the video shows: the first thing its narration says (the new app's videos)."""
+    f = ROOT / "video" / "training" / f"{slug}.json"
+    if not f.is_file():
+        return ""
+    steps = json.loads(f.read_text()).get("steps") or []
+    say = " ".join(p.strip() for p in (steps[0].get("say", "") if steps else "").split("|"))
+    return say.replace("Market Navi", "MarketNavi")
 
 
 def page() -> str:
     dates = published()
     sections = []
-    for _, (series, videos) in tv.SERIES.items():
+    for _, (series, videos) in tv.APP_SERIES.items():
         rows = []
         for n, (slug, title, length) in enumerate(videos, 1):
             if slug not in dates:
@@ -72,7 +82,7 @@ def page() -> str:
                 "<tr>"
                 f"<td class='n'>{n}</td>"
                 f"<td><a href='{html.escape(slug)}.mp4'>{html.escape(title)}</a>"
-                f"<div class='d'>{html.escape(DESCRIPTIONS.get(slug, ''))}</div></td>"
+                f"<div class='d'>{html.escape(DESCRIPTIONS.get(slug) or about(slug))}</div></td>"
                 f"<td class='len'>{html.escape(length)}</td>"
                 f"<td class='when'><time datetime='{when.isoformat()}'>{when.day} {when:%b %Y}</time></td>"
                 "</tr>")
@@ -112,8 +122,8 @@ footer{{margin-top:40px;color:var(--muted);font-size:.85rem}}
 <body><main>
 <header><picture><source srcset="logo-dark.png" media="(prefers-color-scheme: dark)"><img src="logo.png" alt="">
 </picture><span class="brand">MarketNavi</span></header>
-<p class="lead">Training videos for the Lattice research workspace. Each opens in your browser; captions are
-part of the picture.</p>
+<p class="lead">Training videos for MarketNavi, a minute or two each, in viewing order. Each opens in your browser;
+captions are part of the picture.</p>
 {''.join(sections)}
 <footer>Descriptive readings, not forecasts or advice. For beta testers: please don't share this page.</footer>
 </main></body></html>

@@ -3149,7 +3149,6 @@
   "**Your settings** are saved on your account and follow you to any device: language, day or night, your\nwatchlists, alerts and emails, the AI you prefer, and who can message you. Hover an icon or a reading for what\nit means.": "**การตั้งค่าของคุณ** ถูกบันทึกในบัญชีและตามคุณไปทุกอุปกรณ์: ภาษา กลางวันหรือกลางคืน รายการเฝ้าดู การแจ้งเตือนและอีเมล AI ที่คุณชอบ และใครส่งข้อความถึงคุณได้ วางเมาส์บนไอคอนหรือค่าเพื่อดูความหมาย",
   "Training videos": "วิดีโอสอนใช้งาน",
   "Descriptive readings, not financial advice.": "เป็นค่าที่ใช้อธิบาย ไม่ใช่คำแนะนำทางการเงิน",
-  "Short videos with captions, about a minute or two each. Recorded in the classic app, so some screens look different, but the ideas are the same.": "วิดีโอสั้นพร้อมคำบรรยาย ยาวราวหนึ่งถึงสองนาที บันทึกในแอปแบบคลาสสิก บางหน้าจอจึงดูต่างไป แต่แนวคิดเหมือนกัน",
   "🔻 Funnels": "🔻 ฟันเนล",
   "Choose the markets you trade": "เลือกตลาดที่คุณเทรด",
   "Crypto, equities or both, in Settings › Markets & watchlists. The other market's pages and tables hide.": "คริปโต หุ้น หรือทั้งสองอย่าง ในการตั้งค่า › ตลาดและวอทช์ลิสต์ หน้าและตารางของอีกตลาดจะถูกซ่อน",
@@ -4234,5 +4233,6 @@
   "Funnels: new Candidates": "Funnel: ผู้เข้าเกณฑ์ใหม่",
   "Studies": "การศึกษา",
   "Journal and watchlist": "บันทึกและรายการเฝ้าดู",
-  "From MarketNavi": "จาก MarketNavi"
+  "From MarketNavi": "จาก MarketNavi",
+  "Short videos with captions, a minute or two each, recorded in this app. Start with Getting started, then pick any series.": "วิดีโอสั้นพร้อมคำบรรยาย ยาวราวหนึ่งถึงสองนาที บันทึกในแอปนี้ เริ่มจากเริ่มต้นใช้งาน แล้วเลือกชุดใดก็ได้"
 }

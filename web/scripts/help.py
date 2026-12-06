@@ -219,7 +219,7 @@ def videos() -> list:
     import training_videos as tv
 
     return [{"key": k, "name": name, "videos": [{"slug": s, "title": title, "length": length, "url": tv.BASE_URL + s + ".mp4"}
-                                                for s, title, length in vids]} for k, (name, vids) in tv.SERIES.items()]
+                                                for s, title, length in vids]} for k, (name, vids) in tv.APP_SERIES.items()]
 
 
 def main() -> None:

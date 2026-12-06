@@ -74,6 +74,59 @@ SERIES = {
         ("c6-chart-to-signals", "From the chart to your signals", "1:36"),
     ]),
 }
+# The new app's training videos (recorded 5-6 Dec 2026 with video/app_record.js), in viewing order: Help and
+# guides in the app and the videos page on the website list these.
+APP_SERIES = {
+    "start": ("Getting started", [
+        ("g1-welcome", "Welcome aboard: a quick tour", "3:53"),
+        ("g2-snapshot", "Snapshot: your day at a glance", "1:36"),
+        ("g3-watchlists", "Watchlists and the readings", "1:41"),
+        ("g4-search-alerts-help", "Search, alerts and help", "1:24"),
+    ]),
+    "ripples": ("Ripples", [
+        ("r1-ripples", "Ripples: the news as it lands", "2:07"),
+        ("r2-your-assets", "Your assets in the news", "1:16"),
+        ("r3-finding-stories", "Finding the stories that matter", "1:36"),
+        ("r4-replay", "Replaying the day", "1:16"),
+    ]),
+    "journal": ("Journal", [
+        ("j1-journal", "The Journal at a glance", "1:37"),
+        ("j2-daily-log", "Your Daily log", "1:13"),
+        ("j3-trade-log", "The Trade log and your platforms", "1:42"),
+    ]),
+    "asset": ("One asset", [
+        ("a1-asset-page", "One asset, one page", "1:32"),
+        ("a2-readings", "The readings explained", "1:18"),
+        ("a3-news-community", "The news and the community", "1:06"),
+        ("a4-derivatives", "Derivatives: where the money sits", "1:38"),
+        ("a5-conditions-activity", "Conditions, your Sets and your activity", "1:03"),
+    ]),
+    "charts": ("Charts", [
+        ("c1-charts", "Three charts: Simple, Technical and Pro", "1:53"),
+        ("c2-indicators-sonar", "Indicators and Sonar", "1:05"),
+        ("c3-drawing", "The drawing tools", "1:08"),
+        ("c4-levels-ladders", "Levels, Sets and ladders on the chart", "1:07"),
+    ]),
+    "markets": ("The markets", [
+        ("t1-tides", "Tides: the big picture", "1:20"),
+        ("t2-calendar-waves", "Storm warnings and the waves", "0:56"),
+        ("t3-currents", "The currents", "0:50"),
+        ("t4-market-sentiment", "Market sentiment", "1:18"),
+    ]),
+    "canvas": ("Canvas", [
+        ("v1-canvas", "Canvas: your research workspace", "1:28"),
+        ("v2-groups", "Signal Groups", "1:01"),
+        ("v3-sets", "Signal Sets", "1:00"),
+        ("v4-radar", "Radar Scan", "0:49"),
+        ("v5-funnels", "Funnels", "1:05"),
+        ("v6-soundings", "Soundings", "0:50"),
+    ]),
+    "around": ("Around the app", [
+        ("u1-social", "Social: the community alongside", "1:12"),
+        ("u2-navigator", "The AI Navigator", "1:04"),
+        ("u3-settings", "Settings: make it yours", "0:52"),
+    ]),
+}
 STATE = "training_video"
 
 

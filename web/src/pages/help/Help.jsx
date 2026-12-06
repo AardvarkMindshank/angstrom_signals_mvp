@@ -51,7 +51,7 @@ export default function Help({ topic, account }) {
 function Videos({ series, play }) {
   return (
     <>
-      <p className="sub">{T("Short videos with captions, about a minute or two each. Recorded in the classic app, so some screens look different, but the ideas are the same.")}</p>
+      <p className="sub">{T("Short videos with captions, a minute or two each, recorded in this app. Start with Getting started, then pick any series.")}</p>
       <div className="vgrid">
         {series.map((s) => (
           <section key={s.key} className="vseries">
