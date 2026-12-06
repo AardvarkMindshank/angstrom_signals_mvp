@@ -1,0 +1,62 @@
+{
+ "simple#parts": [
+  2.9226666666666667,
+  3.1786666666666665,
+  2.368
+ ],
+ "simple": 9.169333333333332,
+ "technical#parts": [
+  1.8133333333333332,
+  2.368
+ ],
+ "technical": 4.531333333333333,
+ "pro#parts": [
+  2.0906666666666665,
+  4.245333333333333
+ ],
+ "pro": 6.686,
+ "sizes#parts": [
+  2.8373333333333335,
+  1.728
+ ],
+ "sizes": 4.915333333333334,
+ "move#parts": [
+  2.538666666666667,
+  3.3493333333333335
+ ],
+ "move": 6.238,
+ "resize#parts": [
+  2.88
+ ],
+ "resize": 2.88,
+ "popout#parts": [
+  5.866666666666666
+ ],
+ "popout": 5.866666666666666,
+ "recap#parts": [
+  2.8373333333333335,
+  2.3466666666666667
+ ],
+ "recap": 5.534,
+ "_opening#parts": [
+  5.1626666666666665,
+  1.984,
+  2.2186666666666666,
+  2.026666666666667,
+  1.2373333333333334,
+  3.1146666666666665
+ ],
+ "_opening#text": "Some days a glance at the price is enough. Other days you want every candle and every line. | Market Navi's chart does both. | In this series: the three chart styles, | indicators and the Sonar strip, | the drawing tools, | and the levels, Sets and ladders you can put right on the chart.",
+ "_opening": 17.494,
+ "_intro#parts": [
+  2.624
+ ],
+ "_intro#text": "Charts: simple when you want it, deep when you need it.",
+ "_intro": 2.624,
+ "_outro#parts": [
+  2.6666666666666665,
+  3.1573333333333333
+ ],
+ "_outro#text": "That was three charts, brought to you by Market Navi. | Join us at Market Navi dot A-I. It's free to start.",
+ "_outro": 6.174
+}
