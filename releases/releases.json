@@ -1,0 +1,392 @@
+{
+ "_about": "MarketNavi's releases, newest first: the one place release notes are written (web/vite.config.js publishes it as releases.json and stamps the version). Each text is per language (en is the fallback). 'internal' is for admins only and is never shown to members. 'build' is the build number the release went out at.",
+ "releases": [
+  {
+   "version": "2026.12.1",
+   "date": "2026-12-06",
+   "first_build": 1,
+   "build": null,
+   "summary": {
+    "en": "Company facts, six new readings and more.",
+    "fr": "Faits sur les entreprises, six nouvelles mesures et plus.",
+    "de": "Unternehmensfakten, sechs neue Kennzahlen und mehr.",
+    "es": "Datos de empresas, seis nuevas lecturas y más.",
+    "pt-BR": "Dados das empresas, seis novas leituras e mais.",
+    "id": "Fakta perusahaan, enam bacaan baru, dan lainnya.",
+    "ja": "企業の情報、6つの新しい指標など。",
+    "ko": "기업 정보, 새 지표 6개 등.",
+    "th": "ข้อมูลบริษัท ค่าใหม่หกค่า และอื่น ๆ",
+    "tr": "Şirket bilgileri, altı yeni okuma ve daha fazlası.",
+    "vi": "Thông tin công ty, sáu chỉ số mới và hơn thế nữa.",
+    "zh-CN": "公司信息、六个新读数等。"
+   },
+   "highlights": [
+    {
+     "icon": "briefcase",
+     "tone": "ind",
+     "title": {
+      "en": "Company facts on every asset page",
+      "fr": "Les faits sur l'entreprise sur chaque page d'actif",
+      "de": "Unternehmensfakten auf jeder Asset-Seite",
+      "es": "Datos de la empresa en cada página de activo",
+      "pt-BR": "Dados da empresa em cada página de ativo",
+      "id": "Fakta perusahaan di setiap halaman aset",
+      "ja": "すべての資産ページに企業の情報",
+      "ko": "모든 자산 페이지에 기업 정보",
+      "th": "ข้อมูลบริษัทในทุกหน้าสินทรัพย์",
+      "tr": "Her varlık sayfasında şirket bilgileri",
+      "vi": "Thông tin công ty trên mọi trang tài sản",
+      "zh-CN": "每个资产页面都有公司信息"
+     },
+     "text": {
+      "en": "Links, the 52-week range, what analysts say, director dealings and short-squeeze risk.",
+      "fr": "Liens, fourchette sur 52 semaines, avis des analystes, transactions des dirigeants et risque de short squeeze.",
+      "de": "Links, 52-Wochen-Spanne, was Analysten sagen, Directors' Dealings und Short-Squeeze-Risiko.",
+      "es": "Enlaces, rango de 52 semanas, qué dicen los analistas, operaciones de directivos y riesgo de short squeeze.",
+      "pt-BR": "Links, faixa de 52 semanas, o que dizem os analistas, negociações de diretores e risco de short squeeze.",
+      "id": "Tautan, rentang 52 minggu, kata analis, transaksi direksi, dan risiko short squeeze.",
+      "ja": "リンク、52週の値幅、アナリストの見方、役員の売買、ショートスクイーズのリスク。",
+      "ko": "링크, 52주 범위, 애널리스트 의견, 임원 거래, 숏 스퀴즈 위험.",
+      "th": "ลิงก์ ช่วงราคา 52 สัปดาห์ ความเห็นนักวิเคราะห์ การซื้อขายของผู้บริหาร และความเสี่ยง short squeeze",
+      "tr": "Bağlantılar, 52 haftalık aralık, analistlerin görüşü, yönetici işlemleri ve short squeeze riski.",
+      "vi": "Liên kết, biên độ 52 tuần, ý kiến nhà phân tích, giao dịch của ban lãnh đạo và rủi ro short squeeze.",
+      "zh-CN": "链接、52 周区间、分析师怎么说、董事交易和轧空风险。"
+     }
+    },
+    {
+     "icon": "sparkles",
+     "tone": "vio",
+     "title": {
+      "en": "Six new readings for Groups and Sets",
+      "fr": "Six nouvelles mesures pour les Groups et Sets",
+      "de": "Sechs neue Kennzahlen für Groups und Sets",
+      "es": "Seis nuevas lecturas para Groups y Sets",
+      "pt-BR": "Seis novas leituras para Groups e Sets",
+      "id": "Enam bacaan baru untuk Groups dan Sets",
+      "ja": "GroupsとSetsのための6つの新しい指標",
+      "ko": "Groups와 Sets를 위한 새 지표 6개",
+      "th": "ค่าใหม่หกค่าสำหรับ Groups และ Sets",
+      "tr": "Groups ve Sets için altı yeni okuma",
+      "vi": "Sáu chỉ số mới cho Groups và Sets",
+      "zh-CN": "Groups 和 Sets 可用的六个新读数"
+     },
+     "text": {
+      "en": "Analyst momentum, Room to target, Insider buying, Squeeze setup, Earnings drift and Crowding.",
+      "fr": "Analyst momentum, Room to target, Insider buying, Squeeze setup, Earnings drift et Crowding.",
+      "de": "Analyst momentum, Room to target, Insider buying, Squeeze setup, Earnings drift und Crowding.",
+      "es": "Analyst momentum, Room to target, Insider buying, Squeeze setup, Earnings drift y Crowding.",
+      "pt-BR": "Analyst momentum, Room to target, Insider buying, Squeeze setup, Earnings drift e Crowding.",
+      "id": "Analyst momentum, Room to target, Insider buying, Squeeze setup, Earnings drift, dan Crowding.",
+      "ja": "Analyst momentum、Room to target、Insider buying、Squeeze setup、Earnings drift、Crowding。",
+      "ko": "Analyst momentum, Room to target, Insider buying, Squeeze setup, Earnings drift, Crowding.",
+      "th": "Analyst momentum, Room to target, Insider buying, Squeeze setup, Earnings drift และ Crowding",
+      "tr": "Analyst momentum, Room to target, Insider buying, Squeeze setup, Earnings drift ve Crowding.",
+      "vi": "Analyst momentum, Room to target, Insider buying, Squeeze setup, Earnings drift và Crowding.",
+      "zh-CN": "Analyst momentum、Room to target、Insider buying、Squeeze setup、Earnings drift 和 Crowding。"
+     }
+    },
+    {
+     "icon": "coins",
+     "tone": "good",
+     "title": {
+      "en": "Where crypto money moved today",
+      "fr": "Où l'argent crypto est allé aujourd'hui",
+      "de": "Wohin das Krypto-Geld heute floss",
+      "es": "Adónde fue hoy el dinero cripto",
+      "pt-BR": "Para onde foi o dinheiro cripto hoje",
+      "id": "Ke mana uang kripto bergerak hari ini",
+      "ja": "今日、暗号資産のお金はどこへ動いたか",
+      "ko": "오늘 암호화폐 돈이 움직인 곳",
+      "th": "วันนี้เงินคริปโตไหลไปที่ไหน",
+      "tr": "Kripto parası bugün nereye gitti",
+      "vi": "Hôm nay tiền crypto chảy về đâu",
+      "zh-CN": "今天加密资金流向了哪里"
+     },
+     "text": {
+      "en": "Crypto sectors and trending coins on Snapshot.",
+      "fr": "Secteurs crypto et cryptos tendance sur Snapshot.",
+      "de": "Krypto-Sektoren und Trend-Coins auf Snapshot.",
+      "es": "Sectores cripto y monedas en tendencia en Snapshot.",
+      "pt-BR": "Setores cripto e moedas em alta no Snapshot.",
+      "id": "Sektor kripto dan koin populer di Snapshot.",
+      "ja": "Snapshotに暗号資産のセクターと話題のコイン。",
+      "ko": "Snapshot에 암호화폐 섹터와 인기 코인.",
+      "th": "กลุ่มคริปโตและเหรียญยอดนิยมใน Snapshot",
+      "tr": "Snapshot'ta kripto sektörleri ve trend coinler.",
+      "vi": "Các ngành crypto và đồng coin thịnh hành trên Snapshot.",
+      "zh-CN": "Snapshot 上的加密板块和热门币。"
+     }
+    },
+    {
+     "icon": "bell",
+     "tone": "gold",
+     "title": {
+      "en": "New company-event alerts",
+      "fr": "Nouvelles alertes d'événements d'entreprise",
+      "de": "Neue Meldungen zu Unternehmensereignissen",
+      "es": "Nuevas alertas de eventos de empresa",
+      "pt-BR": "Novos alertas de eventos da empresa",
+      "id": "Peringatan baru untuk peristiwa perusahaan",
+      "ja": "企業イベントの新しいアラート",
+      "ko": "새 기업 일정 알림",
+      "th": "การแจ้งเตือนใหม่สำหรับเหตุการณ์ของบริษัท",
+      "tr": "Şirket olayları için yeni uyarılar",
+      "vi": "Cảnh báo mới về sự kiện công ty",
+      "zh-CN": "新的公司事件提醒"
+     },
+     "text": {
+      "en": "Ex-dividend dates, analyst changes, insider buying, crowded futures and share splits.",
+      "fr": "Dates de détachement, changements d'avis des analystes, achats d'initiés, contrats à terme déséquilibrés et divisions d'actions.",
+      "de": "Ex-Dividenden-Tage, Analystenänderungen, Insiderkäufe, überfüllte Futures und Aktiensplits.",
+      "es": "Fechas ex-dividendo, cambios de analistas, compras de directivos, futuros amontonados y splits.",
+      "pt-BR": "Datas ex-dividendo, mudanças de analistas, compras de insiders, futuros lotados e desdobramentos.",
+      "id": "Tanggal ex-dividen, perubahan analis, pembelian orang dalam, futures yang menumpuk, dan stock split.",
+      "ja": "権利落ち日、アナリストの変更、内部者の買い、混み合った先物、株式分割。",
+      "ko": "배당락일, 애널리스트 변경, 내부자 매수, 과밀한 선물, 주식 분할.",
+      "th": "วัน XD การเปลี่ยนความเห็นของนักวิเคราะห์ การซื้อของผู้บริหาร ฟิวเจอร์สแออัด และการแตกหุ้น",
+      "tr": "Temettü hak kullanım tarihleri, analist değişiklikleri, içeriden alımlar, yığılmış vadeliler ve hisse bölünmeleri.",
+      "vi": "Ngày không hưởng cổ tức, thay đổi của nhà phân tích, người nội bộ mua, hợp đồng tương lai quá đông và chia tách cổ phiếu.",
+      "zh-CN": "除息日、分析师变动、内部人士买入、拥挤的期货和拆股。"
+     }
+    }
+   ],
+   "new": [
+    {
+     "en": "Asset pages: the company's or project's own links (website, investor relations, filings, whitepaper, explorer), the 52-week range, the analysts' view and the next company event.",
+     "fr": "Pages d'actif : les liens de l'entreprise ou du projet (site, relations investisseurs, documents, livre blanc, explorateur), la fourchette sur 52 semaines, l'avis des analystes et le prochain événement de l'entreprise.",
+     "de": "Asset-Seiten: die eigenen Links des Unternehmens oder Projekts (Website, Investor Relations, Meldungen, Whitepaper, Explorer), die 52-Wochen-Spanne, die Sicht der Analysten und das nächste Unternehmensereignis.",
+     "es": "Páginas de activo: los enlaces propios de la empresa o el proyecto (web, relación con inversores, documentos, libro blanco, explorador), el rango de 52 semanas, la visión de los analistas y el próximo evento de la empresa.",
+     "pt-BR": "Páginas de ativo: os links da própria empresa ou projeto (site, relações com investidores, documentos, whitepaper, explorador), a faixa de 52 semanas, a visão dos analistas e o próximo evento da empresa.",
+     "id": "Halaman aset: tautan resmi perusahaan atau proyek (situs, hubungan investor, dokumen, whitepaper, penjelajah), rentang 52 minggu, pandangan analis, dan peristiwa perusahaan berikutnya.",
+     "ja": "資産ページ：企業やプロジェクト自身のリンク（ウェブサイト、IR、提出書類、ホワイトペーパー、エクスプローラー）、52週の値幅、アナリストの見方、次の企業イベント。",
+     "ko": "자산 페이지: 회사나 프로젝트의 공식 링크(웹사이트, 투자자 관계, 제출 서류, 백서, 탐색기), 52주 범위, 애널리스트 의견, 다음 기업 일정.",
+     "th": "หน้าสินทรัพย์: ลิงก์ของบริษัทหรือโปรเจกต์เอง (เว็บไซต์ นักลงทุนสัมพันธ์ เอกสารที่ยื่น ไวท์เปเปอร์ เอกซ์พลอเรอร์) ช่วงราคา 52 สัปดาห์ มุมมองของนักวิเคราะห์ และเหตุการณ์ถัดไปของบริษัท",
+     "tr": "Varlık sayfaları: şirketin veya projenin kendi bağlantıları (web sitesi, yatırımcı ilişkileri, belgeler, teknik doküman, gezgin), 52 haftalık aralık, analistlerin görüşü ve sıradaki şirket olayı.",
+     "vi": "Trang tài sản: các liên kết của chính công ty hoặc dự án (trang web, quan hệ nhà đầu tư, hồ sơ, sách trắng, trình khám phá), biên độ 52 tuần, quan điểm nhà phân tích và sự kiện tiếp theo của công ty.",
+     "zh-CN": "资产页面：公司或项目自己的链接（网站、投资者关系、申报文件、白皮书、浏览器）、52 周区间、分析师观点和下一个公司事件。"
+    },
+    {
+     "en": "Earnings & options: what analysts say, how the price moved after each of the last eight reports, the move options expect into the next one, director dealings, dividends, ownership and short-squeeze risk.",
+     "fr": "Résultats et options : l'avis des analystes, le mouvement du prix après chacune des huit dernières publications, le mouvement attendu par les options pour la prochaine, les transactions des dirigeants, les dividendes, l'actionnariat et le risque de short squeeze.",
+     "de": "Quartalszahlen & Optionen: was Analysten sagen, wie sich der Kurs nach jedem der letzten acht Berichte bewegte, die von Optionen erwartete Bewegung zum nächsten, Directors' Dealings, Dividenden, Eigentümer und Short-Squeeze-Risiko.",
+     "es": "Resultados y opciones: qué dicen los analistas, cómo se movió el precio tras cada uno de los últimos ocho informes, el movimiento que esperan las opciones para el próximo, operaciones de directivos, dividendos, accionariado y riesgo de short squeeze.",
+     "pt-BR": "Resultados e opções: o que dizem os analistas, como o preço se moveu depois de cada um dos últimos oito relatórios, o movimento que as opções esperam para o próximo, negociações de diretores, dividendos, composição acionária e risco de short squeeze.",
+     "id": "Laba & opsi: kata analis, pergerakan harga setelah masing-masing dari delapan laporan terakhir, pergerakan yang diperkirakan opsi untuk laporan berikutnya, transaksi direksi, dividen, kepemilikan, dan risiko short squeeze.",
+     "ja": "決算とオプション：アナリストの見方、直近8回の決算それぞれの後の値動き、次回に向けてオプションが予想する値動き、役員の売買、配当、保有構成、ショートスクイーズのリスク。",
+     "ko": "실적 및 옵션: 애널리스트 의견, 최근 8번의 실적 발표 각각 후의 가격 움직임, 다음 발표까지 옵션이 예상하는 움직임, 임원 거래, 배당, 지분 구조, 숏 스퀴즈 위험.",
+     "th": "ประกาศงบและออปชัน: นักวิเคราะห์ว่าอย่างไร ราคาเคลื่อนไหวอย่างไรหลังการประกาศงบแปดครั้งล่าสุด การเคลื่อนไหวที่ออปชันคาดไว้สำหรับครั้งถัดไป การซื้อขายของผู้บริหาร เงินปันผล โครงสร้างผู้ถือหุ้น และความเสี่ยง short squeeze",
+     "tr": "Bilanço ve opsiyonlar: analistlerin görüşü, son sekiz bilançonun her birinden sonra fiyatın hareketi, opsiyonların bir sonrakine kadar beklediği hareket, yönetici işlemleri, temettüler, sahiplik ve short squeeze riski.",
+     "vi": "Kết quả KD & quyền chọn: ý kiến nhà phân tích, giá biến động ra sao sau mỗi lần trong tám lần công bố gần nhất, biến động quyền chọn kỳ vọng cho lần tới, giao dịch của ban lãnh đạo, cổ tức, cơ cấu sở hữu và rủi ro short squeeze.",
+     "zh-CN": "财报与期权：分析师怎么说、最近八次财报后各自的价格变动、期权对下一次财报预期的波动、董事交易、股息、持股结构和轧空风险。"
+    },
+    {
+     "en": "Coins: distance from the all-time high, supply and dilution risk, how the futures crowd is leaning, and for Bitcoin and Ethereum the 30-day move options expect.",
+     "fr": "Cryptos : l'écart avec le plus haut historique, l'offre et le risque de dilution, l'orientation des traders de contrats à terme et, pour Bitcoin et Ethereum, le mouvement sur 30 jours attendu par les options.",
+     "de": "Coins: Abstand zum Allzeithoch, Angebot und Verwässerungsrisiko, wie sich die Futures-Masse neigt und für Bitcoin und Ethereum die von Optionen erwartete 30-Tage-Bewegung.",
+     "es": "Monedas: distancia al máximo histórico, oferta y riesgo de dilución, hacia dónde se inclina la masa de futuros y, para Bitcoin y Ethereum, el movimiento a 30 días que esperan las opciones.",
+     "pt-BR": "Moedas: distância da máxima histórica, oferta e risco de diluição, para onde pende a multidão de futuros e, para Bitcoin e Ethereum, o movimento de 30 dias esperado pelas opções.",
+     "id": "Koin: jarak dari tertinggi sepanjang masa, pasokan dan risiko dilusi, ke mana kerumunan futures condong, dan untuk Bitcoin dan Ethereum pergerakan 30 hari yang diperkirakan opsi.",
+     "ja": "コイン：史上最高値からの距離、供給量と希薄化リスク、先物の群衆の傾き、ビットコインとイーサリアムではオプションが予想する30日の値動き。",
+     "ko": "코인: 사상 최고가와의 거리, 공급량과 희석 위험, 선물 군중의 쏠림, 그리고 비트코인과 이더리움은 옵션이 예상하는 30일 움직임.",
+     "th": "เหรียญ: ระยะห่างจากจุดสูงสุดตลอดกาล อุปทานและความเสี่ยงการเจือจาง กลุ่มคนในฟิวเจอร์สเอียงไปทางไหน และสำหรับ Bitcoin และ Ethereum การเคลื่อนไหว 30 วันที่ออปชันคาดไว้",
+     "tr": "Coinler: tüm zamanların zirvesine uzaklık, arz ve sulanma riski, vadeli kalabalığın eğilimi ve Bitcoin ile Ethereum için opsiyonların beklediği 30 günlük hareket.",
+     "vi": "Coin: khoảng cách tới đỉnh mọi thời đại, nguồn cung và rủi ro pha loãng, đám đông hợp đồng tương lai nghiêng về đâu, và với Bitcoin, Ethereum là biến động 30 ngày quyền chọn kỳ vọng.",
+     "zh-CN": "币：距历史最高价的距离、供应与稀释风险、期货人群的倾向，以及比特币和以太坊期权预期的 30 天波动。"
+    },
+    {
+     "en": "Snapshot: where crypto money moved today, sector by sector, with trending coins.",
+     "fr": "Snapshot : où l'argent crypto est allé aujourd'hui, secteur par secteur, avec les cryptos tendance.",
+     "de": "Snapshot: wohin das Krypto-Geld heute floss, Sektor für Sektor, mit Trend-Coins.",
+     "es": "Snapshot: adónde fue hoy el dinero cripto, sector por sector, con las monedas en tendencia.",
+     "pt-BR": "Snapshot: para onde foi o dinheiro cripto hoje, setor por setor, com as moedas em alta.",
+     "id": "Snapshot: ke mana uang kripto bergerak hari ini, sektor demi sektor, dengan koin populer.",
+     "ja": "Snapshot：今日、暗号資産のお金がセクターごとにどこへ動いたか、話題のコインとともに。",
+     "ko": "Snapshot: 오늘 암호화폐 돈이 섹터별로 어디로 움직였는지, 인기 코인과 함께.",
+     "th": "Snapshot: วันนี้เงินคริปโตไหลไปที่ไหน ทีละกลุ่ม พร้อมเหรียญยอดนิยม",
+     "tr": "Snapshot: kripto parasının bugün sektör sektör nereye gittiği, trend coinlerle birlikte.",
+     "vi": "Snapshot: hôm nay tiền crypto chảy về đâu theo từng ngành, cùng các coin thịnh hành.",
+     "zh-CN": "Snapshot：今天加密资金按板块流向了哪里，附热门币。"
+    },
+    {
+     "en": "A seventh signal family, Company, with its own icon in the filter rows.",
+     "fr": "Une septième famille de signaux, Company, avec sa propre icône dans les filtres.",
+     "de": "Eine siebte Signalfamilie, Company, mit eigenem Symbol in den Filterzeilen.",
+     "es": "Una séptima familia de señales, Company, con su propio icono en las filas de filtro.",
+     "pt-BR": "Uma sétima família de sinais, Company, com seu próprio ícone nas linhas de filtro.",
+     "id": "Keluarga sinyal ketujuh, Company, dengan ikonnya sendiri di baris filter.",
+     "ja": "7つ目のシグナルファミリー Company、フィルター行に専用のアイコン付き。",
+     "ko": "일곱 번째 시그널 계열 Company, 필터 줄에 전용 아이콘.",
+     "th": "กลุ่มสัญญาณที่เจ็ด Company พร้อมไอคอนของตัวเองในแถวตัวกรอง",
+     "tr": "Yedinci sinyal ailesi Company, filtre satırlarında kendi simgesiyle.",
+     "vi": "Họ tín hiệu thứ bảy, Company, có biểu tượng riêng trong hàng bộ lọc.",
+     "zh-CN": "第七个信号家族 Company，在筛选行中有自己的图标。"
+    },
+    {
+     "en": "Two-step sign-in with an authenticator app (Settings → Account).",
+     "fr": "Connexion en deux étapes avec une application d'authentification (Réglages → Compte).",
+     "de": "Zweistufige Anmeldung mit einer Authenticator-App (Einstellungen → Konto).",
+     "es": "Inicio de sesión en dos pasos con una app de autenticación (Ajustes → Cuenta).",
+     "pt-BR": "Login em duas etapas com um app autenticador (Configurações → Conta).",
+     "id": "Masuk dua langkah dengan aplikasi autentikator (Pengaturan → Akun).",
+     "ja": "認証アプリによる2段階サインイン（設定 → アカウント）。",
+     "ko": "인증 앱을 이용한 2단계 로그인(설정 → 계정).",
+     "th": "การเข้าสู่ระบบสองขั้นตอนด้วยแอปยืนยันตัวตน (การตั้งค่า → บัญชี)",
+     "tr": "Kimlik doğrulayıcı uygulamayla iki adımlı giriş (Ayarlar → Hesap).",
+     "vi": "Đăng nhập hai bước bằng ứng dụng xác thực (Cài đặt → Tài khoản).",
+     "zh-CN": "使用身份验证器应用的两步登录（设置 → 账户）。"
+    }
+   ],
+   "improved": [
+    {
+     "en": "Max pain drawn as a wavetable across expiries, for day and night.",
+     "fr": "Le max pain dessiné en wavetable sur plusieurs échéances, de jour comme de nuit.",
+     "de": "Max pain als Wavetable über mehrere Verfallstermine, für Tag und Nacht.",
+     "es": "Max pain dibujado como wavetable entre vencimientos, de día y de noche.",
+     "pt-BR": "Max pain desenhado como wavetable entre vencimentos, de dia e de noite.",
+     "id": "Max pain digambar sebagai wavetable antar jatuh tempo, untuk siang dan malam.",
+     "ja": "Max painを満期をまたぐウェーブテーブルで表示、昼も夜も。",
+     "ko": "Max pain을 만기에 걸친 웨이브테이블로, 낮과 밤 모두.",
+     "th": "Max pain แสดงเป็นเวฟเทเบิลข้ามวันหมดอายุ ทั้งกลางวันและกลางคืน",
+     "tr": "Max pain vadeler boyunca wavetable olarak, gündüz ve gece.",
+     "vi": "Max pain vẽ dạng wavetable qua các kỳ đáo hạn, cho cả ngày và đêm.",
+     "zh-CN": "Max pain 以跨到期日的波表形式绘制，日间与夜间皆可。"
+    },
+    {
+     "en": "The order-book heatmap, liquidation map and storm calendar fit phone and iPad mini screens.",
+     "fr": "La carte du carnet d'ordres, la carte des liquidations et le calendrier des tempêtes s'adaptent aux téléphones et à l'iPad mini.",
+     "de": "Orderbuch-Heatmap, Liquidationskarte und Sturmkalender passen auf Telefon und iPad mini.",
+     "es": "El mapa de calor del libro de órdenes, el mapa de liquidaciones y el calendario de tormentas caben en teléfonos y en el iPad mini.",
+     "pt-BR": "O mapa de calor do livro de ofertas, o mapa de liquidações e o calendário de tempestades cabem no celular e no iPad mini.",
+     "id": "Peta panas order book, peta likuidasi, dan kalender badai pas di ponsel dan iPad mini.",
+     "ja": "板のヒートマップ、清算マップ、嵐カレンダーがスマートフォンとiPad miniに収まるように。",
+     "ko": "호가창 히트맵, 청산 지도, 폭풍 달력이 휴대폰과 iPad mini 화면에 맞습니다.",
+     "th": "แผนที่ความร้อนของออร์เดอร์บุ๊ก แผนที่การล้างพอร์ต และปฏิทินพายุ พอดีกับจอโทรศัพท์และ iPad mini",
+     "tr": "Emir defteri ısı haritası, likidasyon haritası ve fırtına takvimi telefona ve iPad mini'ye sığıyor.",
+     "vi": "Bản đồ nhiệt sổ lệnh, bản đồ thanh lý và lịch bão vừa với màn hình điện thoại và iPad mini.",
+     "zh-CN": "订单簿热图、清算图和风暴日历适配手机和 iPad mini。"
+    },
+    {
+     "en": "Share splits are marked on the chart and no longer trigger a \"moved with no news\" alert.",
+     "fr": "Les divisions d'actions sont marquées sur le graphique et ne déclenchent plus d'alerte « a bougé sans nouvelles ».",
+     "de": "Aktiensplits werden im Chart markiert und lösen keine Meldung „ohne Nachrichten bewegt“ mehr aus.",
+     "es": "Los splits se marcan en el gráfico y ya no disparan una alerta de «se movió sin noticias».",
+     "pt-BR": "Desdobramentos são marcados no gráfico e não disparam mais o alerta \"moveu sem notícias\".",
+     "id": "Stock split ditandai di grafik dan tidak lagi memicu peringatan \"bergerak tanpa berita\".",
+     "ja": "株式分割をチャートに表示し、「ニュースなしの値動き」アラートが出なくなりました。",
+     "ko": "주식 분할을 차트에 표시하며, 더 이상 \"뉴스 없이 움직임\" 알림이 뜨지 않습니다.",
+     "th": "การแตกหุ้นถูกทำเครื่องหมายบนกราฟ และไม่ทำให้เกิดการแจ้งเตือน \"เคลื่อนไหวโดยไม่มีข่าว\" อีก",
+     "tr": "Hisse bölünmeleri grafikte işaretleniyor ve artık \"haber olmadan hareket\" uyarısı tetiklemiyor.",
+     "vi": "Chia tách cổ phiếu được đánh dấu trên biểu đồ và không còn gây cảnh báo \"biến động không có tin\".",
+     "zh-CN": "拆股会在图表上标出，不再触发“无消息异动”提醒。"
+    },
+    {
+     "en": "eToro key forms ask for your key first, then eToro's public key, as eToro's own pop-up does.",
+     "fr": "Les formulaires de clé eToro demandent d'abord votre clé, puis la clé publique d'eToro, comme la fenêtre d'eToro.",
+     "de": "Die eToro-Schlüsselformulare fragen zuerst nach Ihrem Schlüssel, dann nach eToros öffentlichem Schlüssel, wie eToros eigenes Fenster.",
+     "es": "Los formularios de clave de eToro piden primero su clave y luego la clave pública de eToro, como la ventana de eToro.",
+     "pt-BR": "Os formulários de chave da eToro pedem primeiro a sua chave e depois a chave pública da eToro, como a janela da própria eToro.",
+     "id": "Formulir kunci eToro meminta kunci Anda dulu, lalu kunci publik eToro, seperti jendela eToro sendiri.",
+     "ja": "eToroのキーの入力欄は、eToro自身の画面と同じく、あなたのキー、次にeToroの公開キーの順に。",
+     "ko": "eToro 키 입력란은 eToro 자체 창처럼 내 키를 먼저, 그다음 eToro 공개 키를 묻습니다.",
+     "th": "แบบฟอร์มคีย์ eToro ถามคีย์ของคุณก่อน แล้วจึงถามคีย์สาธารณะของ eToro เหมือนหน้าต่างของ eToro เอง",
+     "tr": "eToro anahtar formları, eToro'nun kendi penceresi gibi önce sizin anahtarınızı, sonra eToro'nun genel anahtarını istiyor.",
+     "vi": "Các ô nhập khóa eToro hỏi khóa của bạn trước, rồi đến khóa công khai của eToro, giống cửa sổ của chính eToro.",
+     "zh-CN": "eToro 密钥表单先要您的密钥，再要 eToro 的公钥，与 eToro 自己的弹窗一致。"
+    }
+   ],
+   "fixed": [
+    {
+     "en": "Earnings figures are measured on the right trading day (reports are dated in New York time).",
+     "fr": "Les chiffres des résultats sont mesurés le bon jour de bourse (les publications sont datées à l'heure de New York).",
+     "de": "Quartalszahlen werden am richtigen Handelstag gemessen (Berichte sind in New Yorker Zeit datiert).",
+     "es": "Las cifras de resultados se miden el día de negociación correcto (los informes van con hora de Nueva York).",
+     "pt-BR": "Os números de resultados são medidos no dia de negociação certo (os relatórios vêm no horário de Nova York).",
+     "id": "Angka laba diukur pada hari perdagangan yang benar (laporan bertanggal waktu New York).",
+     "ja": "決算の数字は正しい取引日で測ります（決算はニューヨーク時間で日付が付きます）。",
+     "ko": "실적 수치를 올바른 거래일에 측정합니다(실적은 뉴욕 시간으로 날짜가 붙습니다).",
+     "th": "ตัวเลขผลประกอบการวัดในวันซื้อขายที่ถูกต้อง (ประกาศงบลงวันที่ตามเวลานิวยอร์ก)",
+     "tr": "Bilanço rakamları doğru işlem gününde ölçülüyor (bilançolar New York saatiyle tarihleniyor).",
+     "vi": "Số liệu kết quả kinh doanh được đo đúng ngày giao dịch (báo cáo ghi ngày theo giờ New York).",
+     "zh-CN": "财报数字在正确的交易日计算（财报按纽约时间标注日期）。"
+    },
+    {
+     "en": "A sector whose coin list changed shows \"—\" instead of a misleading jump.",
+     "fr": "Un secteur dont la liste de cryptos a changé affiche « — » au lieu d'un saut trompeur.",
+     "de": "Ein Sektor, dessen Coin-Liste sich geändert hat, zeigt „—“ statt eines irreführenden Sprungs.",
+     "es": "Un sector cuya lista de monedas cambió muestra «—» en vez de un salto engañoso.",
+     "pt-BR": "Um setor cuja lista de moedas mudou mostra \"—\" em vez de um salto enganoso.",
+     "id": "Sektor yang daftar koinnya berubah menampilkan \"—\", bukan lonjakan yang menyesatkan.",
+     "ja": "構成コインが変わったセクターは、誤解を招く急変ではなく「—」と表示します。",
+     "ko": "구성 코인이 바뀐 섹터는 오해를 부르는 급변 대신 \"—\"로 표시합니다.",
+     "th": "กลุ่มที่รายชื่อเหรียญเปลี่ยนแสดง \"—\" แทนการกระโดดที่ชวนเข้าใจผิด",
+     "tr": "Coin listesi değişen bir sektör, yanıltıcı bir sıçrama yerine \"—\" gösteriyor.",
+     "vi": "Một ngành có danh sách coin thay đổi hiển thị \"—\" thay vì một cú nhảy gây hiểu lầm.",
+     "zh-CN": "成分币有变化的板块显示“—”，而不是误导性的跳变。"
+    }
+   ],
+   "readings": {
+    "en": "Six readings added, recorded daily from 6 Dec 2026: Analyst momentum, Room to target, Insider buying and Earnings drift (stocks), Squeeze setup (stocks) and Crowding (coins). Analyst momentum, Insider buying and Earnings drift are rebuilt about six months back, Crowding about 30 days. They describe; they are not yet tested for what followed them. Trend, Stretch and Flow are unchanged.",
+    "fr": "Six mesures ajoutées, enregistrées chaque jour depuis le 6 déc. 2026 : Analyst momentum, Room to target, Insider buying et Earnings drift (actions), Squeeze setup (actions) et Crowding (cryptos). Analyst momentum, Insider buying et Earnings drift sont reconstituées sur environ six mois, Crowding sur environ 30 jours. Elles décrivent ; on n'a pas encore testé ce qui les a suivies. Trend, Stretch et Flow sont inchangés.",
+    "de": "Sechs Kennzahlen hinzugefügt, täglich erfasst seit 6. Dez. 2026: Analyst momentum, Room to target, Insider buying und Earnings drift (Aktien), Squeeze setup (Aktien) und Crowding (Coins). Analyst momentum, Insider buying und Earnings drift sind etwa sechs Monate zurück rekonstruiert, Crowding etwa 30 Tage. Sie beschreiben; was ihnen folgte, ist noch nicht getestet. Trend, Stretch und Flow sind unverändert.",
+    "es": "Seis lecturas añadidas, registradas a diario desde el 6 dic. 2026: Analyst momentum, Room to target, Insider buying y Earnings drift (acciones), Squeeze setup (acciones) y Crowding (monedas). Analyst momentum, Insider buying y Earnings drift se reconstruyen unos seis meses atrás, Crowding unos 30 días. Describen; aún no se ha probado qué las siguió. Trend, Stretch y Flow no cambian.",
+    "pt-BR": "Seis leituras adicionadas, registradas diariamente desde 6 dez. 2026: Analyst momentum, Room to target, Insider buying e Earnings drift (ações), Squeeze setup (ações) e Crowding (moedas). Analyst momentum, Insider buying e Earnings drift foram reconstruídas cerca de seis meses para trás, Crowding cerca de 30 dias. Elas descrevem; ainda não foi testado o que veio depois. Trend, Stretch e Flow não mudaram.",
+    "id": "Enam bacaan ditambahkan, dicatat harian sejak 6 Des 2026: Analyst momentum, Room to target, Insider buying, dan Earnings drift (saham), Squeeze setup (saham), dan Crowding (koin). Analyst momentum, Insider buying, dan Earnings drift dibangun ulang sekitar enam bulan ke belakang, Crowding sekitar 30 hari. Semuanya bersifat deskriptif; apa yang terjadi setelahnya belum diuji. Trend, Stretch, dan Flow tidak berubah.",
+    "ja": "6つの指標を追加し、2026年12月6日から毎日記録：Analyst momentum、Room to target、Insider buying、Earnings drift（株式）、Squeeze setup（株式）、Crowding（コイン）。Analyst momentum、Insider buying、Earnings driftは約6か月前まで、Crowdingは約30日前まで再構成しています。状況を表すもので、その後どうなったかはまだ検証していません。Trend、Stretch、Flowは変わりません。",
+    "ko": "지표 6개를 추가해 2026년 12월 6일부터 매일 기록: Analyst momentum, Room to target, Insider buying, Earnings drift(주식), Squeeze setup(주식), Crowding(코인). Analyst momentum, Insider buying, Earnings drift는 약 6개월 전까지, Crowding은 약 30일 전까지 재구성했습니다. 상황을 설명할 뿐이며, 그 뒤에 무슨 일이 있었는지는 아직 검증하지 않았습니다. Trend, Stretch, Flow는 그대로입니다.",
+    "th": "เพิ่มหกค่า บันทึกทุกวันตั้งแต่ 6 ธ.ค. 2026: Analyst momentum, Room to target, Insider buying และ Earnings drift (หุ้น), Squeeze setup (หุ้น) และ Crowding (เหรียญ) Analyst momentum, Insider buying และ Earnings drift สร้างย้อนหลังราวหกเดือน Crowding ราว 30 วัน เป็นค่าที่บรรยายสถานการณ์ ยังไม่ได้ทดสอบว่าเกิดอะไรตามมา Trend, Stretch และ Flow ไม่เปลี่ยน",
+    "tr": "Altı okuma eklendi, 6 Ara 2026'dan beri her gün kaydediliyor: Analyst momentum, Room to target, Insider buying ve Earnings drift (hisseler), Squeeze setup (hisseler) ve Crowding (coinler). Analyst momentum, Insider buying ve Earnings drift yaklaşık altı ay geriye, Crowding yaklaşık 30 gün geriye yeniden oluşturuldu. Durumu tarif ederler; ardından ne geldiği henüz test edilmedi. Trend, Stretch ve Flow değişmedi.",
+    "vi": "Thêm sáu chỉ số, ghi lại hằng ngày từ 6/12/2026: Analyst momentum, Room to target, Insider buying và Earnings drift (cổ phiếu), Squeeze setup (cổ phiếu) và Crowding (coin). Analyst momentum, Insider buying và Earnings drift được dựng lại khoảng sáu tháng trước, Crowding khoảng 30 ngày. Chúng mô tả tình hình; điều gì xảy ra sau đó chưa được kiểm chứng. Trend, Stretch và Flow không đổi.",
+    "zh-CN": "新增六个读数，自 2026 年 12 月 6 日起每天记录：Analyst momentum、Room to target、Insider buying 和 Earnings drift（股票）、Squeeze setup（股票）和 Crowding（币）。Analyst momentum、Insider buying 和 Earnings drift 回溯重建约六个月，Crowding 约 30 天。它们只是描述，其后的走势尚未检验。Trend、Stretch 和 Flow 不变。"
+   },
+   "internal": [
+    "eToro demo trading lab (Admin): orders, stops, trailing stops, closes and a log of every call; findings in docs/etoro_api_findings.md.",
+    "Coin insights and crypto sectors fetched by the data service (CoinGecko refuses GitHub's servers).",
+    "Layout audit workflow: every page at phone and iPad mini sizes, day and night."
+   ]
+  }
+ ],
+ "earlier": {
+  "title": {
+   "en": "MarketNavi beta",
+   "fr": "MarketNavi bêta",
+   "de": "MarketNavi Beta",
+   "es": "MarketNavi beta",
+   "pt-BR": "MarketNavi beta",
+   "id": "MarketNavi beta",
+   "ja": "MarketNavi ベータ",
+   "ko": "MarketNavi 베타",
+   "th": "MarketNavi เบต้า",
+   "tr": "MarketNavi beta",
+   "vi": "MarketNavi beta",
+   "zh-CN": "MarketNavi 测试版"
+  },
+  "when": {
+   "en": "Nov 2026 · before version numbers",
+   "fr": "Nov. 2026 · avant les numéros de version",
+   "de": "Nov. 2026 · vor den Versionsnummern",
+   "es": "Nov. 2026 · antes de los números de versión",
+   "pt-BR": "Nov. 2026 · antes dos números de versão",
+   "id": "Nov 2026 · sebelum ada nomor versi",
+   "ja": "2026年11月 · バージョン番号の前",
+   "ko": "2026년 11월 · 버전 번호 이전",
+   "th": "พ.ย. 2026 · ก่อนมีหมายเลขเวอร์ชัน",
+   "tr": "Kas 2026 · sürüm numaralarından önce",
+   "vi": "Thg 11/2026 · trước khi có số phiên bản",
+   "zh-CN": "2026 年 11 月 · 版本号之前"
+  },
+  "text": {
+   "en": "Before version numbers. The new app, Tides, Ripples, Canvas, the Journal and Trade log, funnels, the AI Navigator, the daily videos and the training videos.",
+   "fr": "Avant les numéros de version. La nouvelle app, Tides, Ripples, Canvas, le Journal et le Trade log, les funnels, le Navigator IA, les vidéos quotidiennes et les vidéos de formation.",
+   "de": "Vor den Versionsnummern. Die neue App, Tides, Ripples, Canvas, Journal und Trade log, Funnels, der KI-Navigator, die täglichen Videos und die Schulungsvideos.",
+   "es": "Antes de los números de versión. La nueva app, Tides, Ripples, Canvas, el Journal y el Trade log, los funnels, el Navigator con IA, los vídeos diarios y los vídeos de formación.",
+   "pt-BR": "Antes dos números de versão. O novo app, Tides, Ripples, Canvas, o Journal e o Trade log, os funnels, o Navigator com IA, os vídeos diários e os vídeos de treinamento.",
+   "id": "Sebelum ada nomor versi. Aplikasi baru, Tides, Ripples, Canvas, Journal dan Trade log, funnel, Navigator AI, video harian, dan video pelatihan.",
+   "ja": "バージョン番号の前。新しいアプリ、Tides、Ripples、Canvas、JournalとTrade log、funnel、AI Navigator、毎日の動画、トレーニング動画。",
+   "ko": "버전 번호 이전. 새 앱, Tides, Ripples, Canvas, Journal과 Trade log, funnel, AI Navigator, 일일 영상과 교육 영상.",
+   "th": "ก่อนมีหมายเลขเวอร์ชัน แอปใหม่ Tides, Ripples, Canvas, Journal และ Trade log, funnel, AI Navigator, วิดีโอรายวัน และวิดีโอสอนการใช้งาน",
+   "tr": "Sürüm numaralarından önce. Yeni uygulama, Tides, Ripples, Canvas, Journal ve Trade log, funnel'lar, yapay zekâ Navigator, günlük videolar ve eğitim videoları.",
+   "vi": "Trước khi có số phiên bản. Ứng dụng mới, Tides, Ripples, Canvas, Journal và Trade log, funnel, AI Navigator, video hằng ngày và video hướng dẫn.",
+   "zh-CN": "在版本号之前。新应用、Tides、Ripples、Canvas、Journal 和 Trade log、funnel、AI Navigator、每日视频和培训视频。"
+  }
+ }
+}
