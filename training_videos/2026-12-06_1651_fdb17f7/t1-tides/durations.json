@@ -1,0 +1,53 @@
+{
+ "tide#parts": [
+  1.4506666666666668,
+  4.544,
+  1.472
+ ],
+ "tide": 8.166666666666666,
+ "sea#parts": [
+  3.6053333333333333
+ ],
+ "sea": 3.6053333333333333,
+ "wind#parts": [
+  4.992
+ ],
+ "wind": 4.992,
+ "note#parts": [
+  4.48,
+  3.8826666666666667
+ ],
+ "note": 8.712666666666667,
+ "take#parts": [
+  2.944,
+  2.048
+ ],
+ "take": 5.342,
+ "recap#parts": [
+  2.752,
+  2.8586666666666667
+ ],
+ "recap": 5.960666666666667,
+ "_opening#parts": [
+  1.6213333333333333,
+  4.970666666666666,
+  3.712,
+  1.9626666666666666,
+  1.5146666666666666,
+  1.5146666666666666,
+  2.1546666666666665
+ ],
+ "_opening#text": "No asset trades alone. | Rates, the dollar, credit and fear move money in and out of risk, and every market feels it. | Tides reads those currents every day and sums them up in one picture. | In this series: the Tide and the sea, | the calendar and the waves, | the currents behind it, | and the news sentiment for each market.",
+ "_opening": 19.550666666666668,
+ "_intro#parts": [
+  1.5573333333333332
+ ],
+ "_intro#text": "Tides: the big picture.",
+ "_intro": 1.5573333333333332,
+ "_outro#parts": [
+  3.3066666666666666,
+  3.1573333333333333
+ ],
+ "_outro#text": "That was Tides, the big picture, brought to you by Market Navi. | Join us at Market Navi dot A-I. It's free to start.",
+ "_outro": 6.814
+}

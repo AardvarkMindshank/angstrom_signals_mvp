@@ -1,0 +1,39 @@
+1
+00:00:00,001 --> 00:00:04,760
+Storm warnings is the macro calendar: the next three weeks, in your own time zone.
+
+2
+00:00:04,810 --> 00:00:09,547
+Fed decisions, inflation and jobs figures, deadlines and market holidays.
+
+3
+00:00:10,199 --> 00:00:15,470
+Each event has a box: when it is, how long until it, and a link to its official schedule.
+
+4
+00:00:15,520 --> 00:00:19,596
+A box turns red inside its storm window, the day either side.
+
+5
+00:00:20,230 --> 00:00:22,983
+The waves show each current's pull over time,
+
+6
+00:00:23,033 --> 00:00:25,061
+and the Tide they make together.
+
+7
+00:00:25,111 --> 00:00:28,334
+Above the line pulls towards risk, below pulls away.
+
+8
+00:00:28,986 --> 00:00:31,569
+Look back three months, six, a year or two.
+
+9
+00:00:31,619 --> 00:00:37,764
+Dashed lines mark past Fed decisions, inflation and jobs reports, so you can see what moved the tide.
+
+10
+00:00:44,249 --> 00:00:47,024
+What's coming, and what has moved the tide before.

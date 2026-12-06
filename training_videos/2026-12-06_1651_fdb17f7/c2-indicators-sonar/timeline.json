@@ -1,0 +1,50 @@
+{
+ "steps": [
+  {
+   "id": "chips",
+   "start": 0,
+   "say": "In the Pro chart, every indicator is one click. | Moving averages and Ichimoku sit on the price. | RSI, MACD, Stochastic and the rest open in panels underneath."
+  },
+  {
+   "id": "on",
+   "start": 11.342,
+   "say": "Click RSI, and its panel opens below. | Click it again, and it's gone."
+  },
+  {
+   "id": "sonar",
+   "start": 20.277,
+   "say": "Sonar is a momentum strip under the price. | Scroll down to it: a wave that rises and falls, | with green dots where momentum turns up, and red dots where it turns down."
+  },
+  {
+   "id": "buildup",
+   "start": 33.583,
+   "say": "Switch on Dot build-up in More options, | and the strip shows momentum building towards the next dot, | so you can see one coming before it prints."
+  },
+  {
+   "id": "volume",
+   "start": 49.622,
+   "say": "Below Sonar sits volume: green on up days, red on down days. | Big bars show where real conviction was behind a move."
+  },
+  {
+   "id": "markers",
+   "start": 57.881,
+   "say": "Its markers sit on the candles themselves: | trend turns, green and red dots, crosses and diamonds. | More options picks which markers show."
+  },
+  {
+   "id": "more",
+   "start": 69.466,
+   "say": "More options also lays the oscillators over the price, | and marks Fed, inflation and jobs days on the chart."
+  },
+  {
+   "id": "recap",
+   "start": 77.073,
+   "say": "Every indicator a click away, Sonar for momentum, | and your choices saved for next time."
+  }
+ ],
+ "zooms": [],
+ "end": 94.411,
+ "size": [
+  1920,
+  1080
+ ]
+}

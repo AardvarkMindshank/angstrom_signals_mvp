@@ -1,0 +1,38 @@
+{
+ "calendar#parts": [
+  4.458666666666667,
+  4.437333333333333
+ ],
+ "calendar": 9.246,
+ "boxes#parts": [
+  4.970666666666666,
+  3.776
+ ],
+ "boxes": 9.096666666666666,
+ "waves#parts": [
+  2.453333333333333,
+  1.728,
+  2.9226666666666667
+ ],
+ "waves": 7.804,
+ "range#parts": [
+  2.2826666666666666,
+  5.8453333333333335
+ ],
+ "range": 8.478,
+ "recap#parts": [
+  2.474666666666667
+ ],
+ "recap": 2.474666666666667,
+ "_intro#parts": [
+  1.7493333333333334
+ ],
+ "_intro#text": "Storm warnings and the waves.",
+ "_intro": 1.7493333333333334,
+ "_outro#parts": [
+  3.648,
+  3.1573333333333333
+ ],
+ "_outro#text": "That was storm warnings and the waves, brought to you by Market Navi. | Join us at Market Navi dot A-I. It's free to start.",
+ "_outro": 7.155333333333333
+}

@@ -1,0 +1,27 @@
+[
+ {
+  "id": "liq",
+  "title": "Liquidation levels",
+  "start": 4.8
+ },
+ {
+  "id": "fvg",
+  "title": "Fair value gaps",
+  "start": 13.4
+ },
+ {
+  "id": "sets",
+  "title": "Your Set on the chart",
+  "start": 23.6
+ },
+ {
+  "id": "ladder",
+  "title": "The ladder helper",
+  "start": 34.7
+ },
+ {
+  "id": "recap",
+  "title": "In short",
+  "start": 58.6
+ }
+]
