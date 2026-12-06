@@ -4206,7 +4206,6 @@
   "Hide every marker": "Ẩn mọi điểm đánh dấu",
   "Open interest by strike for each of the next expiries, with each one's max pain": "Khối lượng mở theo giá thực hiện cho từng kỳ đáo hạn sắp tới, kèm max pain của mỗi kỳ",
   "{d}: max pain {p} · {n} open · click to open it below": "{d}: max pain {p} · {n} mở · bấm để mở bên dưới",
-  "Each slice is one expiry, the nearest in front: open contracts by strike, calls green and puts red. The violet line joins each expiry's max pain, the gold line is the price. Click a slice to open it below.": "Mỗi lát là một kỳ đáo hạn, kỳ gần nhất ở phía trước: hợp đồng mở theo giá thực hiện, call màu xanh, put màu đỏ. Đường tím nối max pain của mỗi kỳ, đường vàng là giá. Bấm vào một lát để mở bên dưới.",
   "Estimated liquidations by price and leverage": "Thanh lý ước tính theo giá và đòn bẩy",
   "{p}: {v} of longs would be closed": "{p}: {v} vị thế long sẽ bị đóng",
   "{p}: {v} of shorts would be closed": "{p}: {v} vị thế short sẽ bị đóng",
@@ -4234,5 +4233,7 @@
   "Studies": "Nghiên cứu",
   "Journal and watchlist": "Nhật ký và danh sách theo dõi",
   "From MarketNavi": "Từ MarketNavi",
-  "Short videos with captions, a minute or two each, recorded in this app. Start with Getting started, then pick any series.": "Video ngắn có phụ đề, mỗi video một đến hai phút, quay trong ứng dụng này. Hãy bắt đầu với Bắt đầu, rồi chọn bất kỳ loạt nào."
+  "Short videos with captions, a minute or two each, recorded in this app. Start with Getting started, then pick any series.": "Video ngắn có phụ đề, mỗi video một đến hai phút, quay trong ứng dụng này. Hãy bắt đầu với Bắt đầu, rồi chọn bất kỳ loạt nào.",
+  "Picked expiry:": "Kỳ hạn đã chọn:",
+  "Each ridge is one expiry, the nearest in front: open interest by strike, coloured by size (blue a little, yellow the most). The picked expiry opens up, calls above its line and puts below. The line through the dots joins each expiry's max pain. Slide or click a ridge to pick an expiry.": "Mỗi gợn là một kỳ hạn, kỳ gần nhất ở phía trước: hợp đồng mở theo giá thực hiện, tô màu theo quy mô (xanh lam ít, vàng nhiều nhất). Kỳ hạn đã chọn mở ra: call phía trên đường, put phía dưới. Đường đi qua các chấm nối max pain của từng kỳ hạn. Kéo thanh trượt hoặc bấm vào một gợn để chọn kỳ hạn."
 }

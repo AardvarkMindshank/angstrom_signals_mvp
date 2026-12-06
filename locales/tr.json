@@ -4206,7 +4206,6 @@
   "Hide every marker": "Tüm işaretleri gizle",
   "Open interest by strike for each of the next expiries, with each one's max pain": "Sonraki her vade için kullanım fiyatına göre açık pozisyon ve her birinin max pain değeri",
   "{d}: max pain {p} · {n} open · click to open it below": "{d}: max pain {p} · {n} açık · aşağıda açmak için tıklayın",
-  "Each slice is one expiry, the nearest in front: open contracts by strike, calls green and puts red. The violet line joins each expiry's max pain, the gold line is the price. Click a slice to open it below.": "Her dilim bir vadedir, en yakını önde: kullanım fiyatına göre açık sözleşmeler, call yeşil, put kırmızı. Mor çizgi her vadenin max pain değerini birleştirir, altın çizgi fiyattır. Aşağıda açmak için bir dilime tıklayın.",
   "Estimated liquidations by price and leverage": "Fiyata ve kaldıraca göre tahmini tasfiyeler",
   "{p}: {v} of longs would be closed": "{p}: {v} long kapanırdı",
   "{p}: {v} of shorts would be closed": "{p}: {v} short kapanırdı",
@@ -4234,5 +4233,7 @@
   "Studies": "Çalışmalar",
   "Journal and watchlist": "Günlük ve izleme listesi",
   "From MarketNavi": "MarketNavi'den",
-  "Short videos with captions, a minute or two each, recorded in this app. Start with Getting started, then pick any series.": "Altyazılı kısa videolar, her biri bir iki dakika, bu uygulamada kaydedildi. Başlarken ile başlayın, sonra istediğiniz seriyi seçin."
+  "Short videos with captions, a minute or two each, recorded in this app. Start with Getting started, then pick any series.": "Altyazılı kısa videolar, her biri bir iki dakika, bu uygulamada kaydedildi. Başlarken ile başlayın, sonra istediğiniz seriyi seçin.",
+  "Picked expiry:": "Seçilen vade:",
+  "Each ridge is one expiry, the nearest in front: open interest by strike, coloured by size (blue a little, yellow the most). The picked expiry opens up, calls above its line and puts below. The line through the dots joins each expiry's max pain. Slide or click a ridge to pick an expiry.": "Her sırt bir vadedir, en yakını öndedir: kullanım fiyatına göre açık pozisyonlar, büyüklüğe göre renklendirilmiş (mavi az, sarı en çok). Seçilen vade açılır: call'lar çizginin üstünde, put'lar altında. Noktalardan geçen çizgi her vadenin max pain düzeyini birleştirir. Bir vade seçmek için kaydırın ya da bir sırta tıklayın."
 }

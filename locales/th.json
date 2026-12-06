@@ -4206,7 +4206,6 @@
   "Hide every marker": "ซ่อนเครื่องหมายทั้งหมด",
   "Open interest by strike for each of the next expiries, with each one's max pain": "สัญญาคงค้างตามราคาใช้สิทธิของแต่ละวันหมดอายุถัดไป พร้อม Max pain ของแต่ละวัน",
   "{d}: max pain {p} · {n} open · click to open it below": "{d}: Max pain {p} · คงค้าง {n} · คลิกเพื่อเปิดด้านล่าง",
-  "Each slice is one expiry, the nearest in front: open contracts by strike, calls green and puts red. The violet line joins each expiry's max pain, the gold line is the price. Click a slice to open it below.": "แต่ละชั้นคือหนึ่งวันหมดอายุ ใกล้ที่สุดอยู่ด้านหน้า แสดงสัญญาคงค้างตามราคาใช้สิทธิ คอลสีเขียว พุตสีแดง เส้นสีม่วงเชื่อม Max pain ของแต่ละวันหมดอายุ เส้นสีทองคือราคา คลิกชั้นใดเพื่อเปิดด้านล่าง",
   "Estimated liquidations by price and leverage": "การล้างพอร์ตโดยประมาณตามราคาและเลเวอเรจ",
   "{p}: {v} of longs would be closed": "{p}: จะปิดสถานะ Long {v}",
   "{p}: {v} of shorts would be closed": "{p}: จะปิดสถานะ Short {v}",
@@ -4234,5 +4233,7 @@
   "Studies": "การศึกษา",
   "Journal and watchlist": "บันทึกและรายการเฝ้าดู",
   "From MarketNavi": "จาก MarketNavi",
-  "Short videos with captions, a minute or two each, recorded in this app. Start with Getting started, then pick any series.": "วิดีโอสั้นพร้อมคำบรรยาย ยาวราวหนึ่งถึงสองนาที บันทึกในแอปนี้ เริ่มจากเริ่มต้นใช้งาน แล้วเลือกชุดใดก็ได้"
+  "Short videos with captions, a minute or two each, recorded in this app. Start with Getting started, then pick any series.": "วิดีโอสั้นพร้อมคำบรรยาย ยาวราวหนึ่งถึงสองนาที บันทึกในแอปนี้ เริ่มจากเริ่มต้นใช้งาน แล้วเลือกชุดใดก็ได้",
+  "Picked expiry:": "วันหมดอายุที่เลือก:",
+  "Each ridge is one expiry, the nearest in front: open interest by strike, coloured by size (blue a little, yellow the most). The picked expiry opens up, calls above its line and puts below. The line through the dots joins each expiry's max pain. Slide or click a ridge to pick an expiry.": "แต่ละสันคือวันหมดอายุหนึ่งรายการ โดยวันที่ใกล้ที่สุดอยู่ด้านหน้า แสดงสัญญาคงค้างตามราคาใช้สิทธิ ระบายสีตามขนาด (สีน้ำเงินน้อย สีเหลืองมากที่สุด) วันหมดอายุที่เลือกจะเปิดออก คอลอยู่เหนือเส้นและพุตอยู่ใต้เส้น เส้นที่ลากผ่านจุดเชื่อม Max pain ของแต่ละวันหมดอายุ เลื่อนหรือคลิกที่สันเพื่อเลือกวันหมดอายุ"
 }

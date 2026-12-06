@@ -4206,7 +4206,6 @@
   "Hide every marker": "Ocultar todos os marcadores",
   "Open interest by strike for each of the next expiries, with each one's max pain": "Open interest por strike para cada um dos próximos vencimentos, com o max pain de cada um",
   "{d}: max pain {p} · {n} open · click to open it below": "{d}: max pain {p} · {n} em aberto · clique para abrir abaixo",
-  "Each slice is one expiry, the nearest in front: open contracts by strike, calls green and puts red. The violet line joins each expiry's max pain, the gold line is the price. Click a slice to open it below.": "Cada fatia é um vencimento, o mais próximo na frente: contratos em aberto por strike, calls em verde e puts em vermelho. A linha violeta liga o max pain de cada vencimento; a dourada é o preço. Clique numa fatia para abri-la abaixo.",
   "Estimated liquidations by price and leverage": "Liquidações estimadas por preço e alavancagem",
   "{p}: {v} of longs would be closed": "{p}: {v} em longs seriam fechados",
   "{p}: {v} of shorts would be closed": "{p}: {v} em shorts seriam fechados",
@@ -4234,5 +4233,7 @@
   "Studies": "Estudos",
   "Journal and watchlist": "Diário e lista de observação",
   "From MarketNavi": "Da MarketNavi",
-  "Short videos with captions, a minute or two each, recorded in this app. Start with Getting started, then pick any series.": "Vídeos curtos com legendas, de um ou dois minutos cada, gravados neste app. Comece por Primeiros passos e depois escolha qualquer série."
+  "Short videos with captions, a minute or two each, recorded in this app. Start with Getting started, then pick any series.": "Vídeos curtos com legendas, de um ou dois minutos cada, gravados neste app. Comece por Primeiros passos e depois escolha qualquer série.",
+  "Picked expiry:": "Vencimento escolhido:",
+  "Each ridge is one expiry, the nearest in front: open interest by strike, coloured by size (blue a little, yellow the most). The picked expiry opens up, calls above its line and puts below. The line through the dots joins each expiry's max pain. Slide or click a ridge to pick an expiry.": "Cada crista é um vencimento, o mais próximo na frente: contratos em aberto por strike, coloridos pelo tamanho (azul pouco, amarelo o máximo). O vencimento escolhido se abre: calls acima da linha e puts abaixo. A linha pelos pontos liga o max pain de cada vencimento. Deslize ou clique numa crista para escolher um vencimento."
 }

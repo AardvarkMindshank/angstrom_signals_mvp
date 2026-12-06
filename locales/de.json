@@ -4206,7 +4206,6 @@
   "Hide every marker": "Alle Markierungen ausblenden",
   "Open interest by strike for each of the next expiries, with each one's max pain": "Open Interest nach Strike für jeden der nächsten Verfälle, mit dem jeweiligen Max Pain",
   "{d}: max pain {p} · {n} open · click to open it below": "{d}: Max Pain {p} · {n} offen · klicken, um ihn unten zu öffnen",
-  "Each slice is one expiry, the nearest in front: open contracts by strike, calls green and puts red. The violet line joins each expiry's max pain, the gold line is the price. Click a slice to open it below.": "Jede Scheibe ist ein Verfall, der nächste vorne: offene Kontrakte nach Strike, Calls grün und Puts rot. Die violette Linie verbindet den Max Pain jedes Verfalls, die goldene Linie ist der Kurs. Klicke auf eine Scheibe, um sie unten zu öffnen.",
   "Estimated liquidations by price and leverage": "Geschätzte Liquidationen nach Preis und Hebel",
   "{p}: {v} of longs would be closed": "{p}: {v} an Longs würden geschlossen",
   "{p}: {v} of shorts would be closed": "{p}: {v} an Shorts würden geschlossen",
@@ -4234,5 +4233,7 @@
   "Studies": "Studien",
   "Journal and watchlist": "Journal und Watchlist",
   "From MarketNavi": "Von MarketNavi",
-  "Short videos with captions, a minute or two each, recorded in this app. Start with Getting started, then pick any series.": "Kurze Videos mit Untertiteln, je ein bis zwei Minuten, in dieser App aufgenommen. Beginne mit Erste Schritte und wähle dann eine beliebige Reihe."
+  "Short videos with captions, a minute or two each, recorded in this app. Start with Getting started, then pick any series.": "Kurze Videos mit Untertiteln, je ein bis zwei Minuten, in dieser App aufgenommen. Beginne mit Erste Schritte und wähle dann eine beliebige Reihe.",
+  "Picked expiry:": "Gewählter Verfall:",
+  "Each ridge is one expiry, the nearest in front: open interest by strike, coloured by size (blue a little, yellow the most). The picked expiry opens up, calls above its line and puts below. The line through the dots joins each expiry's max pain. Slide or click a ridge to pick an expiry.": "Jeder Kamm ist ein Verfall, der nächste vorne: offenes Interesse nach Strike, nach Größe eingefärbt (blau wenig, gelb am meisten). Der gewählte Verfall klappt auf: Calls über seiner Linie, Puts darunter. Die Linie durch die Punkte verbindet den Max pain jedes Verfalls. Schieben oder einen Kamm anklicken, um einen Verfall zu wählen."
 }

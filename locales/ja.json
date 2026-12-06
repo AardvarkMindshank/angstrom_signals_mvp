@@ -4206,7 +4206,6 @@
   "Hide every marker": "すべてのマーカーを非表示",
   "Open interest by strike for each of the next expiries, with each one's max pain": "今後の各満期の権利行使価格別建玉と、それぞれのマックスペイン",
   "{d}: max pain {p} · {n} open · click to open it below": "{d}: マックスペイン {p} · 建玉 {n} · クリックで下に表示",
-  "Each slice is one expiry, the nearest in front: open contracts by strike, calls green and puts red. The violet line joins each expiry's max pain, the gold line is the price. Click a slice to open it below.": "各スライスが1つの満期で、最も近いものが手前です。権利行使価格別の建玉で、コールは緑、プットは赤。紫の線は各満期のマックスペインを結び、金色の線は価格です。スライスをクリックすると下に表示されます。",
   "Estimated liquidations by price and leverage": "価格とレバレッジ別の推定清算額",
   "{p}: {v} of longs would be closed": "{p}: ロング {v} が清算される見込み",
   "{p}: {v} of shorts would be closed": "{p}: ショート {v} が清算される見込み",
@@ -4234,5 +4233,7 @@
   "Studies": "スタディ",
   "Journal and watchlist": "ジャーナルとウォッチリスト",
   "From MarketNavi": "MarketNavi から",
-  "Short videos with captions, a minute or two each, recorded in this app. Start with Getting started, then pick any series.": "字幕付きの短い動画（各1〜2分）で、このアプリで録画しています。「はじめに」から始めて、好きなシリーズを選んでください。"
+  "Short videos with captions, a minute or two each, recorded in this app. Start with Getting started, then pick any series.": "字幕付きの短い動画（各1〜2分）で、このアプリで録画しています。「はじめに」から始めて、好きなシリーズを選んでください。",
+  "Picked expiry:": "選択中の満期:",
+  "Each ridge is one expiry, the nearest in front: open interest by strike, coloured by size (blue a little, yellow the most). The picked expiry opens up, calls above its line and puts below. The line through the dots joins each expiry's max pain. Slide or click a ridge to pick an expiry.": "各稜線は1つの満期で、最も近いものが手前です。ストライク別の建玉を量で色分けしています（青は少なめ、黄色は最多）。選択中の満期は開いて表示され、コールは線の上、プットは線の下です。点を結ぶ線は各満期のMax painをつないでいます。スライドするか稜線をクリックして満期を選びます。"
 }

@@ -4206,7 +4206,6 @@
   "Hide every marker": "隐藏所有标记",
   "Open interest by strike for each of the next expiries, with each one's max pain": "接下来各到期日按行权价的未平仓量，以及各自的最大痛点",
   "{d}: max pain {p} · {n} open · click to open it below": "{d}：最大痛点 {p} · 未平仓 {n} · 点击在下方打开",
-  "Each slice is one expiry, the nearest in front: open contracts by strike, calls green and puts red. The violet line joins each expiry's max pain, the gold line is the price. Click a slice to open it below.": "每一层是一个到期日，最近的在前：按行权价的未平仓合约，看涨为绿，看跌为红。紫线连接各到期日的最大痛点，金线是价格。点击某一层即可在下方打开。",
   "Estimated liquidations by price and leverage": "按价格和杠杆估算的清算",
   "{p}: {v} of longs would be closed": "{p}：将有 {v} 多单被平仓",
   "{p}: {v} of shorts would be closed": "{p}：将有 {v} 空单被平仓",
@@ -4234,5 +4233,7 @@
   "Studies": "研究",
   "Journal and watchlist": "日志与自选列表",
   "From MarketNavi": "来自 MarketNavi",
-  "Short videos with captions, a minute or two each, recorded in this app. Start with Getting started, then pick any series.": "带字幕的短视频，每个一到两分钟，在本应用中录制。从“入门”开始，然后任选一个系列。"
+  "Short videos with captions, a minute or two each, recorded in this app. Start with Getting started, then pick any series.": "带字幕的短视频，每个一到两分钟，在本应用中录制。从“入门”开始，然后任选一个系列。",
+  "Picked expiry:": "所选到期日：",
+  "Each ridge is one expiry, the nearest in front: open interest by strike, coloured by size (blue a little, yellow the most). The picked expiry opens up, calls above its line and puts below. The line through the dots joins each expiry's max pain. Slide or click a ridge to pick an expiry.": "每道波峰代表一个到期日，最近的在最前面：按行权价显示的未平仓量，按规模着色（蓝色较少，黄色最多）。所选到期日会展开：看涨在线上方，看跌在线下方。穿过各点的线连接每个到期日的 Max pain。拖动滑块或点击波峰来选择到期日。"
 }
