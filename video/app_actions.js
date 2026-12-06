@@ -132,8 +132,8 @@ async function showcase(h) {
   h.showcaseKey = href ? href.replace(/^#/, "").split("/").slice(0, 2).join("/") + "/chart" : "asset/Crypto%7Cbitcoin/chart";
   return h.showcaseKey;
 }
-const chartSetup = (style) => async (h) => {
-  await warm(h, [await showcase(h)]);
+const chartSetup = (style, crypto = false) => async (h) => {
+  await warm(h, [crypto ? "asset/Crypto%7Cbitcoin/chart" : await showcase(h)]);
   await h.page.waitForSelector(STYLE, { timeout: 60000 }).catch(() => {});
   await h.settle(1200);
   // Pro is set to day candles over 3 months before anything is filmed, whatever the account last used
@@ -1739,7 +1739,7 @@ module.exports = {
     },
   },
   "c4-levels-ladders": {
-    setup: chartSetup(2),
+    setup: chartSetup(2, true),            // Bitcoin: liquidation levels are for crypto
     liq: async (h) => {
       await h.scrollTo("main .pro", 1400);
       await setChip(h, /Liquidation levels/, true);
@@ -1779,21 +1779,36 @@ module.exports = {
       await h.part(2);
       if (b) await h.moveTo(b.x + b.width * 0.85, b.y + b.height * 0.35, 1400);
     },
+    // 6 Dec 2026 (Angus: "you talk about showing the ladder on the chart and never show it"): the ladder is set up
+    // on Fibonacci levels of the last swing (the side the regime suggests), "Show on chart" ticked, and the chart
+    // shown with its orders, stop and average price drawn across it.
     ladder: async (h) => {
       const sel = h.page.locator('main select[aria-label="Show a Set on the chart"]').first();
       if (await sel.count()) await sel.selectOption("").catch(() => {});
+      const more = h.page.locator("main .promorebtn").first();
+      if (await more.count() && (await more.getAttribute("aria-expanded")) === "true") await more.click().catch(() => {});
       const sum = h.page.locator("main details summary").filter({ hasText: "Ladder helper" }).first();
-      if (await sum.count()) { await h.scrollTo(sum, 2000); await h.press(sum, false); await h.wait(900); }
+      if (await sum.count()) { await h.scrollTo(sum, 2000); await h.press(sum, false); await h.wait(1200); }
       await h.part(1);
-      const box = sum.locator("xpath=..");
-      if (await box.count()) await h.glide(box, 400);
+      const lad = h.page.locator("main details.ladder").first();
+      const side = lad.locator('.seg[aria-label="Side"]').first();
+      if (await side.count()) { await h.spot(side, 5); await h.glide(side, 500); await h.unspot(); }
+      const orders = lad.locator('input[type="number"]').first();
+      if (await orders.count()) await h.glide(orders, 400);
+      const fib = lad.locator('.seg[aria-label="Place the orders"] button').nth(1);
+      if (await fib.count()) { await h.press(fib, false); await h.wait(700); }
       await h.part(2);
-      const y0 = await h.page.evaluate(() => window.scrollY);
-      await h.scroll(y0 + 200, 1600);
-      await h.part(3);
+      const show = lad.locator("label.ptog").filter({ hasText: "Show on chart" }).locator("input").first();
+      if (await show.count() && !(await show.isChecked())) { await h.glide(show, 400); await show.click().catch(() => {}); await h.wait(900); }
+      // the whole price pane in view, with the plan's lines across it
       await h.scrollTo("main .prochart", 2000);
+      await h.wait(800);
       const b = await proBox(h);
-      if (b) await h.moveTo(b.x + b.width * 0.85, b.y + b.height * 0.4, 1400);
+      if (b) {
+        await h.moveTo(b.x + b.width * 0.86, Math.min(b.y + 200, 560), 1400);
+        await h.moveTo(b.x + b.width * 0.86, Math.min(b.y + 360, 700), 2000);
+      }
+      await h.wait(1500);
     },
     recap: async (h) => {
       await h.card({ kicker: "Charts", title: "Plan on the chart",
