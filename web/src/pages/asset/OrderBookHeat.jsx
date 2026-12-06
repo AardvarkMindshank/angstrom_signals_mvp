@@ -82,8 +82,15 @@ export default function OrderBookHeat({ assetKey }) {
     const last = candles.length ? candles[candles.length - 1][4] : mid;
     g.strokeStyle = "#f0b93c"; g.setLineDash([3, 4]); g.beginPath(); g.moveTo(0, Y(last)); g.lineTo(pw, Y(last)); g.stroke(); g.setLineDash([]);
     g.fillStyle = "#9ca3af"; g.font = "12px Inter, system-ui, sans-serif";
-    for (let k = 0; k <= 5; k++) { const p = lo + ((hi - lo) * k) / 5; g.fillText(usd(p), pw + 6, Y(p) + 4); }
-    for (let k = 0; k <= 4; k++) { const t = t0 + ((t1 - t0) * k) / 4; const s = clock(new Date(t * 1000).toISOString()); g.fillText(s, Math.min(pw - 40, X(t) + (k ? -16 : 2)), H - 6); }
+    for (let k = 0; k <= 5; k++) { const p = lo + ((hi - lo) * k) / 5; g.fillText(usd(p), pw + 6, Math.max(12, Math.min(ph - 2, Y(p) + 4))); }
+    // times along the bottom: fewer on a phone, the first from the left edge and the last ending at the right edge
+    const nT = w < 520 ? 2 : 4;
+    for (let k = 0; k <= nT; k++) {
+      const t = t0 + ((t1 - t0) * k) / nT;
+      g.textAlign = k === 0 ? "left" : k === nT ? "right" : "center";
+      g.fillText(clock(new Date(t * 1000).toISOString()), k === nT ? pw : X(t), H - 6);
+    }
+    g.textAlign = "left";
   }, [w, d]);
   if (d === undefined) return <p className="sub">{T("Loading…")}</p>;
   if (!d || !d.available) return null;
