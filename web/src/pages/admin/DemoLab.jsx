@@ -320,6 +320,8 @@ function NewOrder({ onDone, onName }) {
           <label className="wide">Note for the log (what this tests)<input type="text" maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. trailing stop on BTC, does it follow the peak?" /></label>
           <div className="labbtns wide">
             <button type="submit" className="primary" disabled={busy || !ready}><Icon n="send" size={15} /> Send demo order: {side} {inst.symbol}</button>
+            {last && <button type="button" className="ghost" disabled={busy} onClick={async () => { setBusy(true); try { setR(await call(`/demo/lookup?ref=${encodeURIComponent(last.requestId)}`)); } catch (x) { setR({ error: why(x) }); } setBusy(false); onDone(); }}
+              title="Asks eToro which order was sent with the last request ID: the safe check before ever sending again">Look up the last one by request ID</button>}
             {last && <button type="button" className="ghost" disabled={busy} onClick={() => send(true)} title="Sends the last order again with the same request ID, to see whether eToro opens it twice">Resend the last one (same request ID)</button>}
           </div>
           <div className="wide"><Result r={r} /></div>

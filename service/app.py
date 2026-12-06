@@ -1406,6 +1406,12 @@ def demo_lookup(order_id: int, who: Member = Depends(member)):
     return _lab(lambda lab: lab.lookup(who.id, order_id))
 
 
+@app.get("/demo/lookup")
+def demo_lookup_reference(ref: str = Query(..., max_length=40), who: Member = Depends(member)):
+    two_step(who)
+    return _lab(lambda lab: lab.lookup_reference(who.id, ref))
+
+
 @app.post("/demo/order")
 def demo_place(ask: DemoAsk, who: Member = Depends(member)):
     two_step(who)

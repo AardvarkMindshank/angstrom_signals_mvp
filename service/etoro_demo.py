@@ -177,6 +177,17 @@ def lookup(user_id: str, order_id: int) -> dict:
     return {"status": status, "reply": data}
 
 
+def lookup_reference(user_id: str, reference: str) -> dict:
+    """The order (and its positions) that was sent with this request ID: the safe way to learn whether an order went
+    through before sending it again (6 Dec 2026: eToro opened a resent order twice despite the same request ID)."""
+    ref = str(uuid.UUID(str(reference)))
+    keys = keys_for(user_id)
+    status, data, rid = _call("GET", DEMO_PATHS["lookup"], keys, params={"referenceId": ref})
+    record(user_id, "lookup", request_id=rid, sent={"referenceId": ref}, status=status, reply=data)
+    _check(status, data)
+    return {"status": status, "reply": data}
+
+
 # ---- changing (two-step checked by the caller) ----------------------------------------------------------------
 
 def place(user_id: str, o: dict) -> dict:

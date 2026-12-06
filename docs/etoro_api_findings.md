@@ -28,7 +28,15 @@ Tests run with Angus in Admin → Demo trading lab, on the demo account. Each fi
   (set at 38,000 with BTC near 43,890; minutes later it read 38,004.24 as BTC edged up). The position reports it as
   trailing (isTslEnabled); eToro's screen draws the SL box dashed. It only moves up for a long.
 
+## Sending the same order twice (6 Dec 2026)
+- eToro's documentation says x-request-id is "required for idempotency", but a $50 BTC buy resent with the same
+  request ID opened a SECOND position (orders 398716006 and 398716007, positions 3654293987 and 3654293991, both
+  200). eToro does not protect against a repeated order.
+- eToro echoes the request ID back as referenceId, and GET orders:lookup?referenceId=… finds the order sent with it.
+- Rule for plans: never resend an order. If an answer is lost, look the request ID up first; only if eToro has no
+  order for it may a new order (with a new request ID) be sent. One order per plan step, recorded before sending.
+
 ## Still to test
-- The same request sent twice (same x-request-id); partial and full close; market-if-touched order
+- Partial and full close; market-if-touched order
   and cancel; a stock order while the market is shut; opening with stop and target in one go; the limit on a short
   and with leverage.
