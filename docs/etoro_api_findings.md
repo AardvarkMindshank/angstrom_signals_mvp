@@ -1,0 +1,29 @@
+# eToro trading API: what the demo lab has shown (rule book for trade plans)
+
+Tests run with Angus in Admin → Demo trading lab, on the demo account. Each finding says when it was seen.
+
+## Keys and connection (6 Dec 2026)
+- Headers: x-api-key (eToro's public key), x-user-key (the key you create), x-request-id (a new UUID per call).
+- The IP allowlist takes single IPv4 addresses only (no ranges such as 74.220.52.0/24). Our data service runs on
+  Render, whose outbound address isn't fixed: leave the allowlist empty, or buy a dedicated Render IP for real money.
+- A refused key comes back as 401/403; the lab now shows eToro's own words.
+
+## Opening (6 Dec 2026)
+- Market buy of $50 BTC (instrument 100000) at 1×: HTTP 200, order 398714005, filled at once (crypto trades 24/7);
+  the position got a different number (3654293886). eToro files API trades under "Manual Trades": MarketNavi must
+  keep its own record of what it placed (plan, request ID, order ID, position ID).
+- A new position with no stop shows stopLossRate 0.01 and takeProfitRate 0 (eToro's "none").
+
+## Stop-loss and take-profit (6 Dec 2026, BTC long, 1×)
+- Changes (PATCH position) answer 202 Accepted with an operationId: queued, not done. Always re-read the position.
+- Take-profit is a price and is kept exactly (46,000 → 46,000.00).
+- Stop-loss is a price, but it can't be closer than 10% to the CURRENT price: 38,000 (13% away) was kept exactly;
+  42,000 became 39,483.76 and 41,000 became 39,527.37, each 90% of the price at that moment. eToro moves a too-close
+  stop to the limit without refusing it. The limit may differ by instrument, leverage and side (not yet tested).
+- Rule for plans: after any order or change, re-read the position; if the stop or target isn't what the plan asked
+  for, stop and tell the member, with the risk in money at the actual stop. Later: warn before sending.
+
+## Still to test
+- Trailing stop; the same request sent twice (same x-request-id); partial and full close; market-if-touched order
+  and cancel; a stock order while the market is shut; opening with stop and target in one go; the limit on a short
+  and with leverage.
