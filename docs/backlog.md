@@ -238,3 +238,12 @@ the domain is registered, trimming to 90 seconds, and the daily schedule with an
   For social media, after all the channels are connected. Kept clean and classy, like the rest of the crew.
 - Also occasional surprise moments inside a normal forecast: a cat screech as it shoots past the presenter's legs, the
   presenter looks startled, then carries on as if nothing happened (a short reaction clip plus a sound effect).
+
+### eToro Agent Portfolios for live trading (6 Dec 2026, Angus)
+- When the trade plan workflow trades for real, it should trade in an eToro **Agent Portfolio**, not the main account:
+  a separate portfolio for automated trading, funded with an amount Angus chooses, that agents can trade but not
+  withdraw from, and that leaves the main portfolio untouched. Stop or resize it any time in eToro.
+- The API gives each agent portfolio its own user token (POST /api/v1/agent-portfolios/{id}/user-tokens, scopes
+  real/demo read/write, optional IP allowlist and expiry). MarketNavi would hold that token (Vault, two-step required,
+  as the demo lab does) and the main account keeps its read-only key for the Trade log.
+- Before then: confirm in the demo lab how orders, stops and repeats behave; then a small real allocation first.
