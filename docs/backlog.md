@@ -2,6 +2,12 @@
 
 Agreed work that is not built yet, so nothing gets forgotten between sessions. Newest first.
 
+## Parked: an "Expert mode" for the UI (6 Dec 2026, Angus)
+
+- A display option that hides the many paragraphs of explanation and description across the app, leaving only a
+  one-line summary where one is needed. The full text stays for newer members (the default) and on hover or a "?".
+  Parked: come back to it after the trade plan workflow.
+
 ## Checks to repair (18 Nov 2026)
 
 - Three browser checks in the v2 CI fail since the "Lattice simplified" families: the Lattice editor check (looks for

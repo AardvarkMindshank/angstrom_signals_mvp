@@ -48,7 +48,7 @@ ORIGINS = [o.strip() for o in (os.environ.get("ALLOWED_ORIGINS") or "https://mar
 # the same site with "www." in front is a different origin to a browser: allow both, or a member who typed
 # www.marketnavi.ai gets "not reachable" on every page that uses this service
 ORIGINS += [o.replace("://", "://www.", 1) for o in ORIGINS if "://www." not in o]
-app.add_middleware(CORSMiddleware, allow_origins=ORIGINS, allow_methods=["GET", "POST"],
+app.add_middleware(CORSMiddleware, allow_origins=ORIGINS, allow_methods=["GET", "POST", "PATCH", "DELETE"],
                    allow_headers=["Authorization", "Content-Type"], max_age=3600)
 class _GZipButNotStreams(GZipMiddleware):
     """Compression holds a reply back until it is complete, so a streamed answer (/navigator/stream) is sent as is."""
@@ -101,6 +101,25 @@ def member(authorization: str = Header("")) -> Member:
         _seen.clear()
     _seen[token] = (uid, time.time())
     return Member(uid, db, token)
+
+
+def _claims(token: str) -> dict:
+    """The sign-in's own claims (the token was checked with Supabase in member(), so it is only read here)."""
+    import base64
+    import json as _json
+
+    try:
+        part = token.split(".")[1]
+        return _json.loads(base64.urlsafe_b64decode(part + "=" * (-len(part) % 4)))
+    except Exception:
+        return {}
+
+
+def two_step(who: Member) -> None:
+    """🔐 Trading needs a sign-in that passed two-step (6 Dec 2026, Angus: enforced for write access): the sign-in's
+    assurance level must be aal2, which Supabase only gives after a code from the member's authenticator app."""
+    if _claims(who.token).get("aal") != "aal2":
+        raise HTTPException(403, "two_step")
 
 
 def _parse_key(key: str) -> tuple[str, str]:
@@ -1299,3 +1318,75 @@ def navigator_stream(q: Question, who: Member = Depends(member)):
             yield _json.dumps(ev, ensure_ascii=False) + "\n"
 
     return StreamingResponse(out(), media_type="application/x-ndjson", headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+
+
+# ---- 🧪 eToro demo trading lab (service/etoro_demo.py), 6 Dec 2026 ------------------------------------------------
+# Demo money only. Everything here needs a sign-in that passed two-step; the key itself was saved (in Vault) by an
+# admin with two-step, and is read back here by the service role.
+
+class DemoAsk(BaseModel):
+    instrumentId: int | None = None
+    symbol: str = Field("", max_length=40)
+    transaction: str = Field("", max_length=10)
+    amount: float | None = None
+    units: float | None = None
+    leverage: int | None = None
+    orderType: str = Field("mkt", max_length=5)
+    triggerRate: float | None = None
+    stopLossRate: float | None = None
+    takeProfitRate: float | None = None
+    stopLossType: str = Field("", max_length=10)
+    clearTakeProfit: bool = False
+    requestId: str = Field("", max_length=40)
+    note: str = Field("", max_length=300)
+
+
+def _lab(fn, *args):
+    from service import etoro_demo as lab
+
+    try:
+        return fn(lab, *args)
+    except lab.LabError as exc:
+        raise HTTPException(exc.status, str(exc))
+
+
+@app.get("/demo/portfolio")
+def demo_portfolio(who: Member = Depends(member)):
+    two_step(who)
+    return _lab(lambda lab: lab.portfolio(who.id))
+
+
+@app.get("/demo/search")
+def demo_search(q: str = Query("", max_length=20), who: Member = Depends(member)):
+    two_step(who)
+    return {"items": _lab(lambda lab: lab.search(who.id, q))}
+
+
+@app.get("/demo/order/{order_id}")
+def demo_lookup(order_id: int, who: Member = Depends(member)):
+    two_step(who)
+    return _lab(lambda lab: lab.lookup(who.id, order_id))
+
+
+@app.post("/demo/order")
+def demo_place(ask: DemoAsk, who: Member = Depends(member)):
+    two_step(who)
+    return _lab(lambda lab: lab.place(who.id, ask.model_dump()))
+
+
+@app.patch("/demo/position/{position_id}")
+def demo_edit(position_id: int, ask: DemoAsk, who: Member = Depends(member)):
+    two_step(who)
+    return _lab(lambda lab: lab.edit(who.id, position_id, ask.model_dump()))
+
+
+@app.post("/demo/close/{position_id}")
+def demo_close(position_id: int, ask: DemoAsk, who: Member = Depends(member)):
+    two_step(who)
+    return _lab(lambda lab: lab.close(who.id, position_id, ask.model_dump()))
+
+
+@app.delete("/demo/order/{order_id}")
+def demo_cancel(order_id: int, who: Member = Depends(member)):
+    two_step(who)
+    return _lab(lambda lab: lab.cancel(who.id, order_id))

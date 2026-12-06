@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { TwoStepSettings } from "../../components/TwoStep.jsx";
 import Icon, { Lead, plain, Tile } from "../../components/Icon.jsx";
 import { useDelayed, UndoButton } from "../../components/Confirm.jsx";
 import { T, lang } from "../../lib/i18n.js";
@@ -151,6 +152,7 @@ function Account({ s, set, account, flash }) {
         <Row title={account.user.email} help={T("The email you sign in with.")}>
           <button type="button" className="ghost" onClick={() => supabase.auth.signOut()}>{T("Log out")}</button>
         </Row>
+        <TwoStepSettings flash={flash} />
       </Section>
     </>
   );

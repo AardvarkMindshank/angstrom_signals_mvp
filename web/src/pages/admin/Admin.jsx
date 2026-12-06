@@ -4,15 +4,16 @@ import { supabase } from "../../lib/supabase.js";
 import { call } from "../../lib/service.js";
 import Icon, { Tile } from "../../components/Icon.jsx";
 import { BrandMark } from "../alerts/Alerts.jsx";
+import DemoLab from "./DemoLab.jsx";
 
 // 🛡️ Admin: the classic admin panel's lists (Members, Feedback, Reported comments, Beta requests, Blacklist), shown
 // only to an account whose profile role is admin. English only, as in the classic app. Everything goes through the
 // admin database functions with the admin's own sign-in, and each of them checks the admin role itself, so nobody
 // else can read or change these lists even by opening #admin. The welcome and barred emails go from the background
 // worker (beta_worker.py). The NDA tools, AI provider choice and page timings stay in the classic app.
-export const ADMIN_ICONS = ["users", "message-square-text", "flag", "ticket", "ban", "shield", "check", "x", "trash", "image", "mail", "user-plus", "user-check", "pause", "play", "chevron-up", "chevron-down", "download", "eye", "server-cog", "external-link", "clapperboard", "link", "unlink", "send"];
+export const ADMIN_ICONS = ["users", "message-square-text", "flag", "ticket", "ban", "shield", "check", "x", "trash", "image", "mail", "user-plus", "user-check", "pause", "play", "chevron-up", "chevron-down", "download", "eye", "server-cog", "external-link", "clapperboard", "link", "unlink", "send", "flask-conical", "refresh-cw", "search", "pencil", "lock"];
 
-const SECTIONS = [["members", "users", "Members"], ["feedback", "message-square-text", "Feedback"], ["reports", "flag", "Reported comments"], ["beta", "ticket", "Beta requests"], ["blacklist", "ban", "Blacklist"], ["system", "server-cog", "System"], ["tiktok", "clapperboard", "TikTok"], ["bulletins", "megaphone", "Bulletins"], ["broadcast", "send", "Broadcast"]];
+const SECTIONS = [["members", "users", "Members"], ["feedback", "message-square-text", "Feedback"], ["reports", "flag", "Reported comments"], ["beta", "ticket", "Beta requests"], ["blacklist", "ban", "Blacklist"], ["system", "server-cog", "System"], ["tiktok", "clapperboard", "TikTok"], ["bulletins", "megaphone", "Bulletins"], ["broadcast", "send", "Broadcast"], ["lab", "flask-conical", "Demo trading lab"]];
 
 const FEEDBACK_STATUS = { submitted: "Submitted", under_review: "Under review", accepted: "Accepted", in_development: "In development", in_production: "In production", rejected: "Rejected", closed: "Closed" };
 const FEEDBACK_NEXT = { submitted: ["under_review"], under_review: ["accepted", "rejected"], accepted: ["in_development"], in_development: ["in_production"], in_production: ["closed"], rejected: ["closed"] };
@@ -69,6 +70,7 @@ export default function Admin({ section, account }) {
         {on === "tiktok" && <TikTok />}
         {on === "bulletins" && <Bulletins when={when} />}
         {on === "broadcast" && <Broadcast when={when} />}
+        {on === "lab" && <DemoLab when={when} />}
       </div>
     </div>
   );

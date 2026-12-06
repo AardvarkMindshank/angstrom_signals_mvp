@@ -6,6 +6,7 @@ import { T, loadWords, pickLanguage } from "./lib/i18n.js";
 import { applyTheme } from "./lib/theme.js";
 import * as api from "./lib/api.js";
 import SignIn, { SetPassword } from "./pages/SignIn.jsx";
+import { TwoStepSignIn, codeNeeded } from "./components/TwoStep.jsx";
 import Search from "./components/Search.jsx";
 import SidePanel from "./components/SidePanel.jsx";
 import { VideoHost } from "./components/VideoPlayer.jsx";
@@ -74,6 +75,7 @@ export default function App() {
   const [signed, setSigned] = useState(null);
   // 🔑 Arrived from a welcome or Forgot password link: choose a password first.
   const [needPassword, setNeedPassword] = useState(() => !!(arrival && arrival.access_token && ["invite", "recovery", "magiclink"].includes(arrival.type)));
+  const [needCode, setNeedCode] = useState(false), [stepDone, setStepDone] = useState(0);
   const page = route[0];
   const shownPage = askedPage || page;
   useEffect(() => { setAskedPage(null); }, [route]);
@@ -92,6 +94,9 @@ export default function App() {
     (async () => {
       if (!session) { await loadWords(pickLanguage(null)); if (live) setReady(true); return; }
       const user = session.user;
+      // 🔐 Two-step sign-in on this account and not yet given for this sign-in: the code comes first.
+      if (await codeNeeded()) { await loadWords(pickLanguage(null)); if (live) { setNeedCode(true); setReady(true); } return; }
+      if (live) setNeedCode(false);
       // A barred account is signed out here too, as in the classic app.
       try { if (await api.rpc("account_barred")) { await supabase.auth.signOut(); return; } } catch (e) { /* no check function: carry on */ }
       // ✍️ Whether this tester still has to sign the beta NDA (checked on the data service, nda.py's own rules).
@@ -105,7 +110,7 @@ export default function App() {
       settleZone().catch(() => { /* tried again next sign-in */ });
     })();
     return () => { live = false; };
-  }, [session && session.user && session.user.id, session === null]);
+  }, [session && session.user && session.user.id, session === null, stepDone]);
 
   // A new page keeps the one on screen until its code is ready (no flash of "Loading…"), and opens at the top.
   useEffect(() => {
@@ -138,6 +143,7 @@ export default function App() {
   if (!ready) return <Boot />;
   if (!configured) return <div className="boot">{T("The new app isn't set up yet.")}</div>;
   if (!session) return <SignIn />;
+  if (needCode && session) return <TwoStepSignIn onDone={() => { setNeedCode(false); setReady(false); setStepDone((n) => n + 1); }} />;
   if (needPassword) return <SetPassword type={arrival.type} email={session.user.email || ""} onDone={() => setNeedPassword(false)} />;
   if (account && account.nda && account.nda.needed && !signed) {
     return <div className="shell"><header className="top"><a className="brand" href="#snapshot" aria-label="MarketNavi"><img src={`${import.meta.env.BASE_URL}logo.png`} alt="" width="28" height="28" /><span>MarketNavi</span></a></header>
