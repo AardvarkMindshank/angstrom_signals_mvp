@@ -1596,16 +1596,18 @@ module.exports = {
         const b = await h.box(bar);
         if (b) {
           await h.moveTo(b.x + b.width / 2, b.y + b.height / 2, 600);
-          await h.page.mouse.down(); await h.moveTo(b.x + b.width / 2, b.y + b.height / 2 - 90, 1200); await h.page.mouse.up();
-          await h.wait(1200);
-          const b2 = await h.box(bar);
-          if (b2) { await h.moveTo(b2.x + b2.width / 2, b2.y + b2.height / 2, 500); await h.page.mouse.down(); await h.moveTo(b2.x + b2.width / 2, b2.y + b2.height / 2 + 90, 1000); await h.page.mouse.up(); }
+          await h.page.mouse.down(); await h.moveTo(b.x + b.width / 2, b.y + b.height / 2 + 120, 1400); await h.page.mouse.up();
+          await h.wait(600);
         }
       }
-      await h.part(1);
-      await h.scrollTo(STYLE, 1400);
+      // the pop-out button is shown while it's spoken of (6 Dec 2026: the picture used to lag behind the words)
+      await h.part(1, 0.9);
+      await h.scrollTo(STYLE, 900);
       const pop = h.page.locator('main button[title^="Open this chart in its own window"]').first();
-      if (await pop.count()) { await h.spot(pop, 6); await h.glide(pop, 300); await h.wait(1500); await h.unspot(); }    // pointed at only
+      if (await pop.count()) { await h.spot(pop, 6); await h.glide(pop, 300); await h.wait(2200); await h.unspot(); }    // pointed at only
+      // the chart back to its height (not spoken of)
+      const b2 = await h.box(bar);
+      if (b2) { await h.page.mouse.move(b2.x + b2.width / 2, b2.y + b2.height / 2); await h.page.mouse.down(); await h.page.mouse.move(b2.x + b2.width / 2, b2.y + b2.height / 2 - 120, { steps: 8 }); await h.page.mouse.up(); }
     },
     recap: async (h) => {
       await h.card({ kicker: "Charts", title: "Three styles, one chart",
@@ -1631,10 +1633,13 @@ module.exports = {
     on: async (h) => {
       await setChip(h, /^\S*\s*RSI$/, true);
       await h.page.waitForSelector("main .prochart canvas");
-      await h.wait(1200);
-      const b = await proBox(h);
-      if (b) await h.moveTo(b.x + b.width * 0.5, b.y + b.height * 0.85, 1200);
+      await h.wait(900);
+      await toPane(h, /^RSI/, 320, 1500);                 // the new panel shown, not just spoken of
+      const p = await paneBox(h, /^RSI/);
+      if (p) await h.moveTo(p.x + p.w * 0.6, p.y + p.h * 0.5, 1200);
       await h.part(1);
+      await h.wait(1200);
+      await h.scrollTo("main .pro", 1400);
       await setChip(h, /^\S*\s*RSI$/, false);
       await h.wait(800);
     },
