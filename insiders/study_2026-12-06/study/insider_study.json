@@ -1,0 +1,3805 @@
+{
+ "purchases": 329325,
+ "routine_share": 0.077,
+ "results": {
+  "10": {
+   "method": "what-followed-2",
+   "horizon": 10,
+   "gap": 5,
+   "family": 10,
+   "split_verdicts": true,
+   "sets": {
+    "insider:opportunistic": {
+     "type": "directional",
+     "verdict": "No clear difference",
+     "rests_on": null,
+     "episodes": 990,
+     "weeks": 370,
+     "assets": 144,
+     "coins": 0,
+     "shares": 990,
+     "coin_assets": 0,
+     "share_assets": 144,
+     "top_assets": [
+      [
+       "FAST",
+       0.036
+      ],
+      [
+       "CINF",
+       0.031
+      ],
+      [
+       "DAL",
+       0.027
+      ]
+     ],
+     "first": "2016-01-05",
+     "last": "2024-10-01",
+     "plain": {
+      "gain_first": 0.5232323232323233,
+      "gain_first_usual": 0.520676963420561,
+      "loss_first": 0.42727272727272725,
+      "loss_first_usual": 0.4453886621310676,
+      "move": 0.02546005507477145,
+      "move_usual": 0.19522900700778786,
+      "higher": 0.5666666666666667,
+      "higher_usual": 0.5557772127988092
+     },
+     "tests": {
+      "first": {
+       "estimate": 0.02067129467010247,
+       "ci95": [
+        -0.08452696933796443,
+        0.12586955867816937
+       ],
+       "p_two_sided": 0.6978086004518057,
+       "df": 114,
+       "block": 28,
+       "holm_passed": false,
+       "consistency": {
+        "checked": [
+         "before 2019",
+         "2019 to 2021",
+         "2022 to Oct 2024",
+         "shares"
+        ],
+        "same_way": [
+         "before 2019",
+         "2022 to Oct 2024",
+         "shares"
+        ],
+        "all_same": false
+       }
+      },
+      "move": {
+       "estimate": -0.1697689519330164,
+       "ci95": [
+        -0.7794802809651842,
+        0.43994237709915135
+       ],
+       "p_two_sided": 0.5823085358092469,
+       "df": 114,
+       "block": 28,
+       "holm_passed": false,
+       "consistency": {
+        "checked": [
+         "before 2019",
+         "2019 to 2021",
+         "2022 to Oct 2024",
+         "shares"
+        ],
+        "same_way": [
+         "2019 to 2021",
+         "2022 to Oct 2024",
+         "shares"
+        ],
+        "all_same": false
+       }
+      }
+     },
+     "parts": {
+      "equities": {
+       "episodes": 990,
+       "weeks": 370,
+       "assets": 144,
+       "verdict": "No clear difference",
+       "rests_on": null,
+       "plain": {
+        "gain_first": 0.5232323232323233,
+        "gain_first_usual": 0.520676963420561,
+        "loss_first": 0.42727272727272725,
+        "loss_first_usual": 0.4453886621310676,
+        "move": 0.02546005507477145,
+        "move_usual": 0.19522900700778786,
+        "higher": 0.5666666666666667,
+        "higher_usual": 0.5557772127988092
+       },
+       "tests": {
+        "first": {
+         "estimate": 0.02067129467010247,
+         "ci95": [
+          -0.08452696933796443,
+          0.12586955867816937
+         ],
+         "p_two_sided": 0.6978086004518057,
+         "df": 114,
+         "block": 28,
+         "holm_passed": false,
+         "consistency": {
+          "checked": [
+           "before 2019",
+           "2019 to 2021",
+           "2022 to Oct 2024",
+           "shares"
+          ],
+          "same_way": [
+           "before 2019",
+           "2022 to Oct 2024",
+           "shares"
+          ],
+          "all_same": false
+         }
+        },
+        "move": {
+         "estimate": -0.1697689519330164,
+         "ci95": [
+          -0.7794802809651842,
+          0.43994237709915135
+         ],
+         "p_two_sided": 0.5823085358092469,
+         "df": 114,
+         "block": 28,
+         "holm_passed": false,
+         "consistency": {
+          "checked": [
+           "before 2019",
+           "2019 to 2021",
+           "2022 to Oct 2024",
+           "shares"
+          ],
+          "same_way": [
+           "2019 to 2021",
+           "2022 to Oct 2024",
+           "shares"
+          ],
+          "all_same": false
+         }
+        }
+       }
+      }
+     },
+     "compare": null,
+     "periods": [
+      {
+       "name": "before 2019",
+       "episodes": 329,
+       "weeks": 119,
+       "plain": {
+        "gain_first": 0.513677811550152,
+        "gain_first_usual": 0.5127071989329726,
+        "loss_first": 0.43465045592705165,
+        "loss_first_usual": 0.45319437674871615,
+        "move": 0.2635937611689763,
+        "move_usual": 0.18325933369321257,
+        "higher": 0.5805471124620061,
+        "higher_usual": 0.5491908887326047
+       },
+       "difference": 0.019514533438843944
+      },
+      {
+       "name": "2019 to 2021",
+       "episodes": 395,
+       "weeks": 133,
+       "plain": {
+        "gain_first": 0.5189873417721519,
+        "gain_first_usual": 0.5341003766868672,
+        "loss_first": 0.43544303797468353,
+        "loss_first_usual": 0.4280872757023044,
+        "move": -0.21098119869196852,
+        "move_usual": 0.27826075168133907,
+        "higher": 0.5645569620253165,
+        "higher_usual": 0.5787296960561474
+       },
+       "difference": -0.022468797187094377
+      },
+      {
+       "name": "2022 to Oct 2024",
+       "episodes": 266,
+       "weeks": 118,
+       "plain": {
+        "gain_first": 0.5413533834586466,
+        "gain_first_usual": 0.5106010396469735,
+        "loss_first": 0.40601503759398494,
+        "loss_first_usual": 0.4614261340489436,
+        "move": 0.08203263376976719,
+        "move_usual": 0.08673458360343643,
+        "higher": 0.5526315789473685,
+        "higher_usual": 0.529839880960962
+       },
+       "difference": 0.08616344026663182
+      }
+     ],
+     "per_asset": [
+      {
+       "asset": "AAL",
+       "kind": "equity",
+       "episodes": 9
+      },
+      {
+       "asset": "AAP",
+       "kind": "equity",
+       "episodes": 13
+      },
+      {
+       "asset": "ADM",
+       "kind": "equity",
+       "episodes": 13
+      },
+      {
+       "asset": "ADT",
+       "kind": "equity",
+       "episodes": 3
+      },
+      {
+       "asset": "AEP",
+       "kind": "equity",
+       "episodes": 2
+      },
+      {
+       "asset": "AMAT",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "AME",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "AMT",
+       "kind": "equity",
+       "episodes": 4
+      },
+      {
+       "asset": "AMZN",
+       "kind": "equity",
+       "episodes": 6
+      },
+      {
+       "asset": "AN",
+       "kind": "equity",
+       "episodes": 8
+      },
+      {
+       "asset": "AON",
+       "kind": "equity",
+       "episodes": 13
+      },
+      {
+       "asset": "AVGO",
+       "kind": "equity",
+       "episodes": 11
+      },
+      {
+       "asset": "AVY",
+       "kind": "equity",
+       "episodes": 3
+      },
+      {
+       "asset": "BA",
+       "kind": "equity",
+       "episodes": 7
+      },
+      {
+       "asset": "BAX",
+       "kind": "equity",
+       "episodes": 2
+      },
+      {
+       "asset": "BBY",
+       "kind": "equity",
+       "episodes": 2
+      },
+      {
+       "asset": "BKNG",
+       "kind": "equity",
+       "episodes": 2
+      },
+      {
+       "asset": "BKR",
+       "kind": "equity",
+       "episodes": 9
+      },
+      {
+       "asset": "BLK",
+       "kind": "equity",
+       "episodes": 7
+      },
+      {
+       "asset": "BSX",
+       "kind": "equity",
+       "episodes": 3
+      },
+      {
+       "asset": "BWA",
+       "kind": "equity",
+       "episodes": 2
+      },
+      {
+       "asset": "CAH",
+       "kind": "equity",
+       "episodes": 2
+      },
+      {
+       "asset": "CB",
+       "kind": "equity",
+       "episodes": 6
+      },
+      {
+       "asset": "CBRE",
+       "kind": "equity",
+       "episodes": 3
+      },
+      {
+       "asset": "CINF",
+       "kind": "equity",
+       "episodes": 31,
+       "plain": {
+        "gain_first": 0.6774193548387096,
+        "gain_first_usual": 0.5354881023614467,
+        "loss_first": 0.25806451612903225,
+        "loss_first_usual": 0.4313355656345106,
+        "move": 0.04433457376656121,
+        "move_usual": 0.29741553701903933,
+        "higher": 0.4838709677419355,
+        "higher_usual": 0.5845605055948732
+       }
+      },
+      {
+       "asset": "CLX",
+       "kind": "equity",
+       "episodes": 2
+      },
+      {
+       "asset": "CMG",
+       "kind": "equity",
+       "episodes": 8
+      },
+      {
+       "asset": "CMI",
+       "kind": "equity",
+       "episodes": 2
+      },
+      {
+       "asset": "CMS",
+       "kind": "equity",
+       "episodes": 2
+      },
+      {
+       "asset": "COR",
+       "kind": "equity",
+       "episodes": 9
+      },
+      {
+       "asset": "COST",
+       "kind": "equity",
+       "episodes": 3
+      },
+      {
+       "asset": "CSX",
+       "kind": "equity",
+       "episodes": 8
+      },
+      {
+       "asset": "CVS",
+       "kind": "equity",
+       "episodes": 9
+      },
+      {
+       "asset": "CVX",
+       "kind": "equity",
+       "episodes": 6
+      },
+      {
+       "asset": "DAL",
+       "kind": "equity",
+       "episodes": 27,
+       "plain": {
+        "gain_first": 0.5185185185185185,
+        "gain_first_usual": 0.4971030400348188,
+        "loss_first": 0.4444444444444444,
+        "loss_first_usual": 0.467072643532022,
+        "move": -0.3617203030437689,
+        "move_usual": 0.20468478911573093,
+        "higher": 0.5555555555555556,
+        "higher_usual": 0.5560599665232296
+       }
+      },
+      {
+       "asset": "DG",
+       "kind": "equity",
+       "episodes": 8
+      },
+      {
+       "asset": "DOV",
+       "kind": "equity",
+       "episodes": 5
+      },
+      {
+       "asset": "DVN",
+       "kind": "equity",
+       "episodes": 6
+      },
+      {
+       "asset": "EBAY",
+       "kind": "equity",
+       "episodes": 5
+      },
+      {
+       "asset": "EIX",
+       "kind": "equity",
+       "episodes": 4
+      },
+      {
+       "asset": "EMN",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "EMR",
+       "kind": "equity",
+       "episodes": 4
+      },
+      {
+       "asset": "EOG",
+       "kind": "equity",
+       "episodes": 2
+      },
+      {
+       "asset": "EXC",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "EXPE",
+       "kind": "equity",
+       "episodes": 4
+      },
+      {
+       "asset": "F",
+       "kind": "equity",
+       "episodes": 20,
+       "plain": {
+        "gain_first": 0.35,
+        "gain_first_usual": 0.5229402280693303,
+        "loss_first": 0.55,
+        "loss_first_usual": 0.45644943658581577,
+        "move": -0.01399613930917989,
+        "move_usual": 0.1322386351795707,
+        "higher": 0.55,
+        "higher_usual": 0.5181567860826459
+       }
+      },
+      {
+       "asset": "FAST",
+       "kind": "equity",
+       "episodes": 36,
+       "plain": {
+        "gain_first": 0.5833333333333334,
+        "gain_first_usual": 0.545972136376411,
+        "loss_first": 0.3611111111111111,
+        "loss_first_usual": 0.4148394157141286,
+        "move": 0.10864124858007515,
+        "move_usual": 0.3940675200424974,
+        "higher": 0.6111111111111112,
+        "higher_usual": 0.5837095288250372
+       }
+      },
+      {
+       "asset": "FCX",
+       "kind": "equity",
+       "episodes": 10
+      },
+      {
+       "asset": "FE",
+       "kind": "equity",
+       "episodes": 4
+      },
+      {
+       "asset": "FLR",
+       "kind": "equity",
+       "episodes": 6
+      },
+      {
+       "asset": "FLS",
+       "kind": "equity",
+       "episodes": 3
+      },
+      {
+       "asset": "FOSL",
+       "kind": "equity",
+       "episodes": 11
+      },
+      {
+       "asset": "GIS",
+       "kind": "equity",
+       "episodes": 3
+      },
+      {
+       "asset": "GL",
+       "kind": "equity",
+       "episodes": 4
+      },
+      {
+       "asset": "GME",
+       "kind": "equity",
+       "episodes": 9
+      },
+      {
+       "asset": "GPC",
+       "kind": "equity",
+       "episodes": 9
+      },
+      {
+       "asset": "GWW",
+       "kind": "equity",
+       "episodes": 2
+      },
+      {
+       "asset": "HBAN",
+       "kind": "equity",
+       "episodes": 20,
+       "plain": {
+        "gain_first": 0.6,
+        "gain_first_usual": 0.4943580784785784,
+        "loss_first": 0.35,
+        "loss_first_usual": 0.4782683077643715,
+        "move": -0.25122513536829233,
+        "move_usual": 0.04672120275552778,
+        "higher": 0.55,
+        "higher_usual": 0.567344284210024
+       }
+      },
+      {
+       "asset": "HCA",
+       "kind": "equity",
+       "episodes": 2
+      },
+      {
+       "asset": "HON",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "HRL",
+       "kind": "equity",
+       "episodes": 5
+      },
+      {
+       "asset": "HUM",
+       "kind": "equity",
+       "episodes": 4
+      },
+      {
+       "asset": "HWM",
+       "kind": "equity",
+       "episodes": 11
+      },
+      {
+       "asset": "IBM",
+       "kind": "equity",
+       "episodes": 9
+      },
+      {
+       "asset": "IP",
+       "kind": "equity",
+       "episodes": 5
+      },
+      {
+       "asset": "IRM",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "ITW",
+       "kind": "equity",
+       "episodes": 9
+      },
+      {
+       "asset": "JBHT",
+       "kind": "equity",
+       "episodes": 9
+      },
+      {
+       "asset": "JCI",
+       "kind": "equity",
+       "episodes": 3
+      },
+      {
+       "asset": "JPM",
+       "kind": "equity",
+       "episodes": 17,
+       "plain": {
+        "gain_first": 0.47058823529411764,
+        "gain_first_usual": 0.5231011261866136,
+        "loss_first": 0.5294117647058824,
+        "loss_first_usual": 0.449249585833876,
+        "move": 1.041281584172664,
+        "move_usual": 0.38892160638982815,
+        "higher": 0.7058823529411765,
+        "higher_usual": 0.5730331882972624
+       }
+      },
+      {
+       "asset": "KEY",
+       "kind": "equity",
+       "episodes": 20,
+       "plain": {
+        "gain_first": 0.6,
+        "gain_first_usual": 0.49692725431948326,
+        "loss_first": 0.4,
+        "loss_first_usual": 0.46248811431754033,
+        "move": 0.4475695707865152,
+        "move_usual": 0.2221997524115876,
+        "higher": 0.6,
+        "higher_usual": 0.5424892588259226
+       }
+      },
+      {
+       "asset": "KHC",
+       "kind": "equity",
+       "episodes": 4
+      },
+      {
+       "asset": "KLAC",
+       "kind": "equity",
+       "episodes": 2
+      },
+      {
+       "asset": "KMI",
+       "kind": "equity",
+       "episodes": 24,
+       "plain": {
+        "gain_first": 0.5,
+        "gain_first_usual": 0.5014234025658755,
+        "loss_first": 0.4583333333333333,
+        "loss_first_usual": 0.47784206053902817,
+        "move": -0.8258970903502855,
+        "move_usual": 0.10086043044373277,
+        "higher": 0.5833333333333334,
+        "higher_usual": 0.5488508647544085
+       }
+      },
+      {
+       "asset": "KR",
+       "kind": "equity",
+       "episodes": 3
+      },
+      {
+       "asset": "LHX",
+       "kind": "equity",
+       "episodes": 5
+      },
+      {
+       "asset": "LLY",
+       "kind": "equity",
+       "episodes": 13
+      },
+      {
+       "asset": "LMT",
+       "kind": "equity",
+       "episodes": 9
+      },
+      {
+       "asset": "LRCX",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "LYB",
+       "kind": "equity",
+       "episodes": 10
+      },
+      {
+       "asset": "MAS",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "MCD",
+       "kind": "equity",
+       "episodes": 6
+      },
+      {
+       "asset": "MDLZ",
+       "kind": "equity",
+       "episodes": 10
+      },
+      {
+       "asset": "META",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "MO",
+       "kind": "equity",
+       "episodes": 5
+      },
+      {
+       "asset": "MOS",
+       "kind": "equity",
+       "episodes": 13
+      },
+      {
+       "asset": "MRK",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "MS",
+       "kind": "equity",
+       "episodes": 6
+      },
+      {
+       "asset": "MSI",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "MU",
+       "kind": "equity",
+       "episodes": 3
+      },
+      {
+       "asset": "MUR",
+       "kind": "equity",
+       "episodes": 5
+      },
+      {
+       "asset": "NOC",
+       "kind": "equity",
+       "episodes": 2
+      },
+      {
+       "asset": "NTAP",
+       "kind": "equity",
+       "episodes": 3
+      },
+      {
+       "asset": "NTRS",
+       "kind": "equity",
+       "episodes": 4
+      },
+      {
+       "asset": "O",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "OKE",
+       "kind": "equity",
+       "episodes": 8
+      },
+      {
+       "asset": "ORCL",
+       "kind": "equity",
+       "episodes": 7
+      },
+      {
+       "asset": "OXY",
+       "kind": "equity",
+       "episodes": 16,
+       "plain": {
+        "gain_first": 0.4375,
+        "gain_first_usual": 0.4758001406719061,
+        "loss_first": 0.5625,
+        "loss_first_usual": 0.49831682217602913,
+        "move": -0.8513612259926945,
+        "move_usual": -0.14332700239312834,
+        "higher": 0.4375,
+        "higher_usual": 0.47999407205271505
+       }
+      },
+      {
+       "asset": "PARA",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "PBI",
+       "kind": "equity",
+       "episodes": 16,
+       "plain": {
+        "gain_first": 0.25,
+        "gain_first_usual": 0.5021752714890537,
+        "loss_first": 0.5625,
+        "loss_first_usual": 0.4293079410912659,
+        "move": -0.9248065344121967,
+        "move_usual": 0.04780834472229861,
+        "higher": 0.375,
+        "higher_usual": 0.5037111982532962
+       }
+      },
+      {
+       "asset": "PCAR",
+       "kind": "equity",
+       "episodes": 3
+      },
+      {
+       "asset": "PFG",
+       "kind": "equity",
+       "episodes": 4
+      },
+      {
+       "asset": "PGR",
+       "kind": "equity",
+       "episodes": 4
+      },
+      {
+       "asset": "PLD",
+       "kind": "equity",
+       "episodes": 3
+      },
+      {
+       "asset": "PRGO",
+       "kind": "equity",
+       "episodes": 19,
+       "plain": {
+        "gain_first": 0.3157894736842105,
+        "gain_first_usual": 0.4845370519286158,
+        "loss_first": 0.631578947368421,
+        "loss_first_usual": 0.46284441410926863,
+        "move": 0.22362215438878116,
+        "move_usual": -0.11755264285010485,
+        "higher": 0.42105263157894735,
+        "higher_usual": 0.5097579618093222
+       }
+      },
+      {
+       "asset": "PWR",
+       "kind": "equity",
+       "episodes": 7
+      },
+      {
+       "asset": "QCOM",
+       "kind": "equity",
+       "episodes": 5
+      },
+      {
+       "asset": "RCL",
+       "kind": "equity",
+       "episodes": 9
+      },
+      {
+       "asset": "RF",
+       "kind": "equity",
+       "episodes": 5
+      },
+      {
+       "asset": "RIG",
+       "kind": "equity",
+       "episodes": 21,
+       "plain": {
+        "gain_first": 0.5238095238095238,
+        "gain_first_usual": 0.5015854300668288,
+        "loss_first": 0.47619047619047616,
+        "loss_first_usual": 0.4722443492038229,
+        "move": -0.4395552751509275,
+        "move_usual": -0.0013122968423868201,
+        "higher": 0.42857142857142855,
+        "higher_usual": 0.4649824931880934
+       }
+      },
+      {
+       "asset": "ROK",
+       "kind": "equity",
+       "episodes": 4
+      },
+      {
+       "asset": "ROST",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "RTX",
+       "kind": "equity",
+       "episodes": 10
+      },
+      {
+       "asset": "SO",
+       "kind": "equity",
+       "episodes": 5
+      },
+      {
+       "asset": "SPG",
+       "kind": "equity",
+       "episodes": 20,
+       "plain": {
+        "gain_first": 0.6,
+        "gain_first_usual": 0.5354112526012262,
+        "loss_first": 0.4,
+        "loss_first_usual": 0.44483145245488903,
+        "move": 0.7623643831130666,
+        "move_usual": 0.2498607240069292,
+        "higher": 0.8,
+        "higher_usual": 0.5638617332114368
+       }
+      },
+      {
+       "asset": "STX",
+       "kind": "equity",
+       "episodes": 9
+      },
+      {
+       "asset": "SW",
+       "kind": "equity",
+       "episodes": 14
+      },
+      {
+       "asset": "SYY",
+       "kind": "equity",
+       "episodes": 5
+      },
+      {
+       "asset": "T",
+       "kind": "equity",
+       "episodes": 15,
+       "plain": {
+        "gain_first": 0.6,
+        "gain_first_usual": 0.5345956441924982,
+        "loss_first": 0.26666666666666666,
+        "loss_first_usual": 0.40827819949432137,
+        "move": 0.4648806841937462,
+        "move_usual": 0.13666318749394485,
+        "higher": 0.6,
+        "higher_usual": 0.5190310544934488
+       }
+      },
+      {
+       "asset": "TAP",
+       "kind": "equity",
+       "episodes": 9
+      },
+      {
+       "asset": "TDC",
+       "kind": "equity",
+       "episodes": 6
+      },
+      {
+       "asset": "THC",
+       "kind": "equity",
+       "episodes": 4
+      },
+      {
+       "asset": "TMO",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "TXN",
+       "kind": "equity",
+       "episodes": 3
+      },
+      {
+       "asset": "UAA",
+       "kind": "equity",
+       "episodes": 2
+      },
+      {
+       "asset": "UNP",
+       "kind": "equity",
+       "episodes": 7
+      },
+      {
+       "asset": "UPS",
+       "kind": "equity",
+       "episodes": 6
+      },
+      {
+       "asset": "URI",
+       "kind": "equity",
+       "episodes": 10
+      },
+      {
+       "asset": "USB",
+       "kind": "equity",
+       "episodes": 3
+      },
+      {
+       "asset": "V",
+       "kind": "equity",
+       "episodes": 2
+      },
+      {
+       "asset": "VFC",
+       "kind": "equity",
+       "episodes": 20,
+       "plain": {
+        "gain_first": 0.45,
+        "gain_first_usual": 0.4800994016938175,
+        "loss_first": 0.5,
+        "loss_first_usual": 0.4994015289818382,
+        "move": -0.19720366204676404,
+        "move_usual": -0.30312662287645886,
+        "higher": 0.35,
+        "higher_usual": 0.4377733190616733
+       }
+      },
+      {
+       "asset": "VMC",
+       "kind": "equity",
+       "episodes": 3
+      },
+      {
+       "asset": "VZ",
+       "kind": "equity",
+       "episodes": 3
+      },
+      {
+       "asset": "WDC",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "WFC",
+       "kind": "equity",
+       "episodes": 9
+      },
+      {
+       "asset": "WU",
+       "kind": "equity",
+       "episodes": 5
+      },
+      {
+       "asset": "WY",
+       "kind": "equity",
+       "episodes": 9
+      },
+      {
+       "asset": "WYNN",
+       "kind": "equity",
+       "episodes": 4
+      },
+      {
+       "asset": "XEL",
+       "kind": "equity",
+       "episodes": 4
+      },
+      {
+       "asset": "XOM",
+       "kind": "equity",
+       "episodes": 9
+      },
+      {
+       "asset": "XYL",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "YUM",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "ZBH",
+       "kind": "equity",
+       "episodes": 9
+      },
+      {
+       "asset": "ZTS",
+       "kind": "equity",
+       "episodes": 3
+      }
+     ],
+     "spread": {
+      "days": 752,
+      "weeks": 370,
+      "top_week_share": 0.021
+     },
+     "luck": null,
+     "name": "Opportunistic insider purchase"
+    },
+    "insider:cluster": {
+     "type": "directional",
+     "verdict": "No clear difference",
+     "rests_on": null,
+     "episodes": 290,
+     "weeks": 183,
+     "assets": 84,
+     "coins": 0,
+     "shares": 290,
+     "coin_assets": 0,
+     "share_assets": 84,
+     "top_assets": [
+      [
+       "FAST",
+       0.069
+      ],
+      [
+       "SPG",
+       0.059
+      ],
+      [
+       "RIG",
+       0.045
+      ]
+     ],
+     "first": "2016-01-15",
+     "last": "2024-10-01",
+     "plain": {
+      "gain_first": 0.5206896551724138,
+      "gain_first_usual": 0.5134206587054241,
+      "loss_first": 0.4206896551724138,
+      "loss_first_usual": 0.4480046929443233,
+      "move": 0.07666228290775008,
+      "move_usual": 0.15569455224400602,
+      "higher": 0.5793103448275863,
+      "higher_usual": 0.5445654101910401
+     },
+     "tests": {
+      "first": {
+       "estimate": 0.03458403423889938,
+       "ci95": [
+        -0.14748746632590465,
+        0.21665553480370342
+       ],
+       "p_two_sided": 0.7073843999090932,
+       "df": 113,
+       "block": 28,
+       "holm_passed": false,
+       "consistency": {
+        "checked": [
+         "before 2019",
+         "2019 to 2021",
+         "2022 to Oct 2024",
+         "shares"
+        ],
+        "same_way": [
+         "before 2019",
+         "2022 to Oct 2024",
+         "shares"
+        ],
+        "all_same": false
+       }
+      },
+      "move": {
+       "estimate": -0.07903226933625593,
+       "ci95": [
+        -0.8612676613464002,
+        0.7032031226738883
+       ],
+       "p_two_sided": 0.8417103005608132,
+       "df": 113,
+       "block": 28,
+       "holm_passed": false,
+       "consistency": {
+        "checked": [
+         "before 2019",
+         "2019 to 2021",
+         "2022 to Oct 2024",
+         "shares"
+        ],
+        "same_way": [
+         "2019 to 2021",
+         "shares"
+        ],
+        "all_same": false
+       }
+      }
+     },
+     "parts": {
+      "equities": {
+       "episodes": 290,
+       "weeks": 183,
+       "assets": 84,
+       "verdict": "No clear difference",
+       "rests_on": null,
+       "plain": {
+        "gain_first": 0.5206896551724138,
+        "gain_first_usual": 0.5134206587054241,
+        "loss_first": 0.4206896551724138,
+        "loss_first_usual": 0.4480046929443233,
+        "move": 0.07666228290775008,
+        "move_usual": 0.15569455224400602,
+        "higher": 0.5793103448275863,
+        "higher_usual": 0.5445654101910401
+       },
+       "tests": {
+        "first": {
+         "estimate": 0.03458403423889938,
+         "ci95": [
+          -0.14748746632590465,
+          0.21665553480370342
+         ],
+         "p_two_sided": 0.7073843999090932,
+         "df": 113,
+         "block": 28,
+         "holm_passed": false,
+         "consistency": {
+          "checked": [
+           "before 2019",
+           "2019 to 2021",
+           "2022 to Oct 2024",
+           "shares"
+          ],
+          "same_way": [
+           "before 2019",
+           "2022 to Oct 2024",
+           "shares"
+          ],
+          "all_same": false
+         }
+        },
+        "move": {
+         "estimate": -0.07903226933625593,
+         "ci95": [
+          -0.8612676613464002,
+          0.7032031226738883
+         ],
+         "p_two_sided": 0.8417103005608132,
+         "df": 113,
+         "block": 28,
+         "holm_passed": false,
+         "consistency": {
+          "checked": [
+           "before 2019",
+           "2019 to 2021",
+           "2022 to Oct 2024",
+           "shares"
+          ],
+          "same_way": [
+           "2019 to 2021",
+           "shares"
+          ],
+          "all_same": false
+         }
+        }
+       }
+      }
+     },
+     "compare": null,
+     "periods": [
+      {
+       "name": "before 2019",
+       "episodes": 95,
+       "weeks": 56,
+       "plain": {
+        "gain_first": 0.5894736842105263,
+        "gain_first_usual": 0.4989540620196072,
+        "loss_first": 0.4,
+        "loss_first_usual": 0.46181758905521153,
+        "move": 0.34374768675903294,
+        "move_usual": 0.20776313254019096,
+        "higher": 0.5684210526315789,
+        "higher_usual": 0.5391959646307328
+       },
+       "difference": 0.15233721124613037
+      },
+      {
+       "name": "2019 to 2021",
+       "episodes": 123,
+       "weeks": 72,
+       "plain": {
+        "gain_first": 0.4634146341463415,
+        "gain_first_usual": 0.5288972019883934,
+        "loss_first": 0.45528455284552843,
+        "loss_first_usual": 0.428529900216417,
+        "move": -0.21026882505982264,
+        "move_usual": 0.18795965489163552,
+        "higher": 0.5691056910569106,
+        "higher_usual": 0.5643850926722205
+       },
+       "difference": -0.09223722047116333
+      },
+      {
+       "name": "2022 to Oct 2024",
+       "episodes": 72,
+       "weeks": 55,
+       "plain": {
+        "gain_first": 0.5277777777777778,
+        "gain_first_usual": 0.5060694345574704,
+        "loss_first": 0.3888888888888889,
+        "loss_first_usual": 0.46304878148596373,
+        "move": 0.21443190671524429,
+        "move_usual": 0.031873402885728395,
+        "higher": 0.6111111111111112,
+        "higher_usual": 0.5177914710666506
+       },
+       "difference": 0.09586823581738226
+      }
+     ],
+     "per_asset": [
+      {
+       "asset": "AAL",
+       "kind": "equity",
+       "episodes": 5
+      },
+      {
+       "asset": "AAP",
+       "kind": "equity",
+       "episodes": 5
+      },
+      {
+       "asset": "ADM",
+       "kind": "equity",
+       "episodes": 2
+      },
+      {
+       "asset": "ADT",
+       "kind": "equity",
+       "episodes": 2
+      },
+      {
+       "asset": "AMT",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "AN",
+       "kind": "equity",
+       "episodes": 2
+      },
+      {
+       "asset": "AON",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "AVGO",
+       "kind": "equity",
+       "episodes": 2
+      },
+      {
+       "asset": "BA",
+       "kind": "equity",
+       "episodes": 2
+      },
+      {
+       "asset": "BKR",
+       "kind": "equity",
+       "episodes": 4
+      },
+      {
+       "asset": "BWA",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "CINF",
+       "kind": "equity",
+       "episodes": 11
+      },
+      {
+       "asset": "CMG",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "CMI",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "COR",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "CSX",
+       "kind": "equity",
+       "episodes": 2
+      },
+      {
+       "asset": "CVS",
+       "kind": "equity",
+       "episodes": 3
+      },
+      {
+       "asset": "CVX",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "DAL",
+       "kind": "equity",
+       "episodes": 6
+      },
+      {
+       "asset": "DG",
+       "kind": "equity",
+       "episodes": 3
+      },
+      {
+       "asset": "DOV",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "DVN",
+       "kind": "equity",
+       "episodes": 2
+      },
+      {
+       "asset": "EMR",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "EXPE",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "F",
+       "kind": "equity",
+       "episodes": 3
+      },
+      {
+       "asset": "FAST",
+       "kind": "equity",
+       "episodes": 20,
+       "plain": {
+        "gain_first": 0.6,
+        "gain_first_usual": 0.56854405371474,
+        "loss_first": 0.4,
+        "loss_first_usual": 0.3859309341246056,
+        "move": 0.5759066247776775,
+        "move_usual": 0.5214019886364752,
+        "higher": 0.65,
+        "higher_usual": 0.6300924013991607
+       }
+      },
+      {
+       "asset": "FCX",
+       "kind": "equity",
+       "episodes": 3
+      },
+      {
+       "asset": "FE",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "FLR",
+       "kind": "equity",
+       "episodes": 3
+      },
+      {
+       "asset": "FLS",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "FOSL",
+       "kind": "equity",
+       "episodes": 8
+      },
+      {
+       "asset": "GL",
+       "kind": "equity",
+       "episodes": 2
+      },
+      {
+       "asset": "GME",
+       "kind": "equity",
+       "episodes": 5
+      },
+      {
+       "asset": "GPC",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "HBAN",
+       "kind": "equity",
+       "episodes": 10
+      },
+      {
+       "asset": "HCA",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "HRL",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "HWM",
+       "kind": "equity",
+       "episodes": 4
+      },
+      {
+       "asset": "IBM",
+       "kind": "equity",
+       "episodes": 2
+      },
+      {
+       "asset": "IP",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "ITW",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "JBHT",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "JCI",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "JPM",
+       "kind": "equity",
+       "episodes": 4
+      },
+      {
+       "asset": "KEY",
+       "kind": "equity",
+       "episodes": 11
+      },
+      {
+       "asset": "KHC",
+       "kind": "equity",
+       "episodes": 2
+      },
+      {
+       "asset": "KMI",
+       "kind": "equity",
+       "episodes": 11
+      },
+      {
+       "asset": "LHX",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "LLY",
+       "kind": "equity",
+       "episodes": 2
+      },
+      {
+       "asset": "LYB",
+       "kind": "equity",
+       "episodes": 4
+      },
+      {
+       "asset": "MCD",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "MDLZ",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "MO",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "MOS",
+       "kind": "equity",
+       "episodes": 6
+      },
+      {
+       "asset": "MUR",
+       "kind": "equity",
+       "episodes": 2
+      },
+      {
+       "asset": "NTRS",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "OKE",
+       "kind": "equity",
+       "episodes": 2
+      },
+      {
+       "asset": "ORCL",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "OXY",
+       "kind": "equity",
+       "episodes": 7
+      },
+      {
+       "asset": "PBI",
+       "kind": "equity",
+       "episodes": 7
+      },
+      {
+       "asset": "PCAR",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "PGR",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "PRGO",
+       "kind": "equity",
+       "episodes": 7
+      },
+      {
+       "asset": "PWR",
+       "kind": "equity",
+       "episodes": 2
+      },
+      {
+       "asset": "QCOM",
+       "kind": "equity",
+       "episodes": 2
+      },
+      {
+       "asset": "RCL",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "RF",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "RIG",
+       "kind": "equity",
+       "episodes": 13
+      },
+      {
+       "asset": "RTX",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "SPG",
+       "kind": "equity",
+       "episodes": 17,
+       "plain": {
+        "gain_first": 0.5294117647058824,
+        "gain_first_usual": 0.5357165705914096,
+        "loss_first": 0.47058823529411764,
+        "loss_first_usual": 0.4447385771866062,
+        "move": 0.7406267135112399,
+        "move_usual": 0.33491650472573464,
+        "higher": 0.8235294117647058,
+        "higher_usual": 0.5682541446876789
+       }
+      },
+      {
+       "asset": "STX",
+       "kind": "equity",
+       "episodes": 3
+      },
+      {
+       "asset": "SW",
+       "kind": "equity",
+       "episodes": 4
+      },
+      {
+       "asset": "SYY",
+       "kind": "equity",
+       "episodes": 2
+      },
+      {
+       "asset": "T",
+       "kind": "equity",
+       "episodes": 7
+      },
+      {
+       "asset": "TDC",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "THC",
+       "kind": "equity",
+       "episodes": 2
+      },
+      {
+       "asset": "URI",
+       "kind": "equity",
+       "episodes": 7
+      },
+      {
+       "asset": "USB",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "VFC",
+       "kind": "equity",
+       "episodes": 8
+      },
+      {
+       "asset": "WFC",
+       "kind": "equity",
+       "episodes": 5
+      },
+      {
+       "asset": "WY",
+       "kind": "equity",
+       "episodes": 2
+      },
+      {
+       "asset": "WYNN",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "XOM",
+       "kind": "equity",
+       "episodes": 3
+      },
+      {
+       "asset": "ZBH",
+       "kind": "equity",
+       "episodes": 4
+      }
+     ],
+     "spread": {
+      "days": 254,
+      "weeks": 183,
+      "top_week_share": 0.045
+     },
+     "luck": null,
+     "name": "Two or more insiders buying (opportunistic)"
+    },
+    "insider:routine": {
+     "type": "directional",
+     "verdict": "Too few to judge",
+     "rests_on": null,
+     "episodes": 5,
+     "weeks": 5,
+     "assets": 5,
+     "coins": 0,
+     "shares": 5,
+     "coin_assets": 0,
+     "share_assets": 5,
+     "top_assets": [
+      [
+       "CINF",
+       0.2
+      ],
+      [
+       "LYB",
+       0.2
+      ],
+      [
+       "OXY",
+       0.2
+      ]
+     ],
+     "first": "2016-06-07",
+     "last": "2024-10-01",
+     "plain": {
+      "gain_first": 0.4,
+      "gain_first_usual": 0.48557907478296586,
+      "loss_first": 0.6,
+      "loss_first_usual": 0.49081885049219853,
+      "move": -1.1835666329571952,
+      "move_usual": -0.2534129261393671,
+      "higher": 0.4,
+      "higher_usual": 0.5103770120697331
+     },
+     "tests": {
+      "first": {
+       "estimate": -0.19476022429076728,
+       "ci95": [
+        NaN,
+        NaN
+       ],
+       "p_two_sided": null,
+       "df": 108,
+       "block": 28,
+       "holm_passed": false,
+       "consistency": {
+        "checked": [],
+        "same_way": [],
+        "all_same": false
+       }
+      },
+      "move": {
+       "estimate": -0.9301537068178278,
+       "ci95": [
+        NaN,
+        NaN
+       ],
+       "p_two_sided": null,
+       "df": 108,
+       "block": 28,
+       "holm_passed": false,
+       "consistency": {
+        "checked": [],
+        "same_way": [],
+        "all_same": false
+       }
+      }
+     },
+     "parts": {
+      "equities": {
+       "episodes": 5,
+       "weeks": 5,
+       "assets": 5,
+       "verdict": "Too few to judge",
+       "rests_on": null,
+       "tests": {}
+      }
+     },
+     "compare": null,
+     "periods": [
+      {
+       "name": "before 2019",
+       "episodes": 1,
+       "weeks": 1
+      },
+      {
+       "name": "2019 to 2021",
+       "episodes": 1,
+       "weeks": 1
+      },
+      {
+       "name": "2022 to Oct 2024",
+       "episodes": 3,
+       "weeks": 3
+      }
+     ],
+     "per_asset": [
+      {
+       "asset": "CINF",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "LYB",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "OXY",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "PRGO",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "SPG",
+       "kind": "equity",
+       "episodes": 1
+      }
+     ],
+     "spread": {
+      "days": 5,
+      "weeks": 5,
+      "top_week_share": 0.2
+     },
+     "luck": null,
+     "name": "Routine insider purchase (control)"
+    }
+   },
+   "stocks": 161,
+   "stocks_with_purchases": 156,
+   "yes_days": {
+    "insider:opportunistic": 1402,
+    "insider:cluster": 503,
+    "insider:routine": 6
+   },
+   "through": "2024-10-29",
+   "start": "2016-01-01"
+  },
+  "21": {
+   "method": "what-followed-2",
+   "horizon": 21,
+   "gap": 5,
+   "family": 10,
+   "split_verdicts": true,
+   "sets": {
+    "insider:opportunistic": {
+     "type": "directional",
+     "verdict": "No clear difference",
+     "rests_on": null,
+     "episodes": 989,
+     "weeks": 369,
+     "assets": 144,
+     "coins": 0,
+     "shares": 989,
+     "coin_assets": 0,
+     "share_assets": 144,
+     "top_assets": [
+      [
+       "FAST",
+       0.036
+      ],
+      [
+       "CINF",
+       0.031
+      ],
+      [
+       "DAL",
+       0.027
+      ]
+     ],
+     "first": "2016-01-05",
+     "last": "2024-09-16",
+     "plain": {
+      "gain_first": 0.5460060667340748,
+      "gain_first_usual": 0.5346083001139854,
+      "loss_first": 0.44691607684529827,
+      "loss_first_usual": 0.45669140666903163,
+      "move": 0.28403802838079756,
+      "move_usual": 0.4176745904323848,
+      "higher": 0.5884732052578362,
+      "higher_usual": 0.5706021427447169
+     },
+     "tests": {
+      "first": {
+       "estimate": 0.021173096443822773,
+       "ci95": [
+        -0.09135345155863878,
+        0.13369964444628432
+       ],
+       "p_two_sided": 0.707284975300648,
+       "df": 52,
+       "block": 60,
+       "holm_passed": false,
+       "consistency": {
+        "checked": [
+         "before 2019",
+         "2019 to 2021",
+         "2022 to Oct 2024",
+         "shares"
+        ],
+        "same_way": [
+         "before 2019",
+         "2022 to Oct 2024",
+         "shares"
+        ],
+        "all_same": false
+       }
+      },
+      "move": {
+       "estimate": -0.13363656205158733,
+       "ci95": [
+        -1.0536595051735944,
+        0.7863863810704197
+       ],
+       "p_two_sided": 0.7718495559741037,
+       "df": 52,
+       "block": 60,
+       "holm_passed": false,
+       "consistency": {
+        "checked": [
+         "before 2019",
+         "2019 to 2021",
+         "2022 to Oct 2024",
+         "shares"
+        ],
+        "same_way": [
+         "2019 to 2021",
+         "shares"
+        ],
+        "all_same": false
+       }
+      }
+     },
+     "parts": {
+      "equities": {
+       "episodes": 989,
+       "weeks": 369,
+       "assets": 144,
+       "verdict": "No clear difference",
+       "rests_on": null,
+       "plain": {
+        "gain_first": 0.5460060667340748,
+        "gain_first_usual": 0.5346083001139854,
+        "loss_first": 0.44691607684529827,
+        "loss_first_usual": 0.45669140666903163,
+        "move": 0.28403802838079756,
+        "move_usual": 0.4176745904323848,
+        "higher": 0.5884732052578362,
+        "higher_usual": 0.5706021427447169
+       },
+       "tests": {
+        "first": {
+         "estimate": 0.021173096443822773,
+         "ci95": [
+          -0.09135345155863878,
+          0.13369964444628432
+         ],
+         "p_two_sided": 0.707284975300648,
+         "df": 52,
+         "block": 60,
+         "holm_passed": false,
+         "consistency": {
+          "checked": [
+           "before 2019",
+           "2019 to 2021",
+           "2022 to Oct 2024",
+           "shares"
+          ],
+          "same_way": [
+           "before 2019",
+           "2022 to Oct 2024",
+           "shares"
+          ],
+          "all_same": false
+         }
+        },
+        "move": {
+         "estimate": -0.13363656205158733,
+         "ci95": [
+          -1.0536595051735944,
+          0.7863863810704197
+         ],
+         "p_two_sided": 0.7718495559741037,
+         "df": 52,
+         "block": 60,
+         "holm_passed": false,
+         "consistency": {
+          "checked": [
+           "before 2019",
+           "2019 to 2021",
+           "2022 to Oct 2024",
+           "shares"
+          ],
+          "same_way": [
+           "2019 to 2021",
+           "shares"
+          ],
+          "all_same": false
+         }
+        }
+       }
+      }
+     },
+     "compare": null,
+     "periods": [
+      {
+       "name": "before 2019",
+       "episodes": 329,
+       "weeks": 119,
+       "plain": {
+        "gain_first": 0.541033434650456,
+        "gain_first_usual": 0.5272057492296996,
+        "loss_first": 0.45592705167173253,
+        "loss_first_usual": 0.4639660651057631,
+        "move": 0.8168289729327858,
+        "move_usual": 0.4226793678516677,
+        "higher": 0.6200607902735562,
+        "higher_usual": 0.5612154506775885
+       },
+       "difference": 0.021866698854786863
+      },
+      {
+       "name": "2019 to 2021",
+       "episodes": 395,
+       "weeks": 133,
+       "plain": {
+        "gain_first": 0.5392405063291139,
+        "gain_first_usual": 0.5507169038374543,
+        "loss_first": 0.45569620253164556,
+        "loss_first_usual": 0.4407706310975872,
+        "move": -0.20185894605003982,
+        "move_usual": 0.534544053157225,
+        "higher": 0.6025316455696202,
+        "higher_usual": 0.6053931813918936
+       },
+       "difference": -0.02640196894239876
+      },
+      {
+       "name": "2022 to Oct 2024",
+       "episodes": 265,
+       "weeks": 117,
+       "plain": {
+        "gain_first": 0.5622641509433962,
+        "gain_first_usual": 0.5197876992466637,
+        "loss_first": 0.4226415094339623,
+        "loss_first_usual": 0.47139081695218576,
+        "move": 0.34683457231504866,
+        "move_usual": 0.23725946006538118,
+        "higher": 0.5283018867924528,
+        "higher_usual": 0.5303974688747182
+       },
+       "difference": 0.09122575921495604
+      }
+     ],
+     "per_asset": [
+      {
+       "asset": "AAL",
+       "kind": "equity",
+       "episodes": 9
+      },
+      {
+       "asset": "AAP",
+       "kind": "equity",
+       "episodes": 13
+      },
+      {
+       "asset": "ADM",
+       "kind": "equity",
+       "episodes": 13
+      },
+      {
+       "asset": "ADT",
+       "kind": "equity",
+       "episodes": 3
+      },
+      {
+       "asset": "AEP",
+       "kind": "equity",
+       "episodes": 2
+      },
+      {
+       "asset": "AMAT",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "AME",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "AMT",
+       "kind": "equity",
+       "episodes": 4
+      },
+      {
+       "asset": "AMZN",
+       "kind": "equity",
+       "episodes": 6
+      },
+      {
+       "asset": "AN",
+       "kind": "equity",
+       "episodes": 8
+      },
+      {
+       "asset": "AON",
+       "kind": "equity",
+       "episodes": 13
+      },
+      {
+       "asset": "AVGO",
+       "kind": "equity",
+       "episodes": 11
+      },
+      {
+       "asset": "AVY",
+       "kind": "equity",
+       "episodes": 3
+      },
+      {
+       "asset": "BA",
+       "kind": "equity",
+       "episodes": 7
+      },
+      {
+       "asset": "BAX",
+       "kind": "equity",
+       "episodes": 2
+      },
+      {
+       "asset": "BBY",
+       "kind": "equity",
+       "episodes": 2
+      },
+      {
+       "asset": "BKNG",
+       "kind": "equity",
+       "episodes": 2
+      },
+      {
+       "asset": "BKR",
+       "kind": "equity",
+       "episodes": 9
+      },
+      {
+       "asset": "BLK",
+       "kind": "equity",
+       "episodes": 7
+      },
+      {
+       "asset": "BSX",
+       "kind": "equity",
+       "episodes": 3
+      },
+      {
+       "asset": "BWA",
+       "kind": "equity",
+       "episodes": 2
+      },
+      {
+       "asset": "CAH",
+       "kind": "equity",
+       "episodes": 2
+      },
+      {
+       "asset": "CB",
+       "kind": "equity",
+       "episodes": 6
+      },
+      {
+       "asset": "CBRE",
+       "kind": "equity",
+       "episodes": 3
+      },
+      {
+       "asset": "CINF",
+       "kind": "equity",
+       "episodes": 31,
+       "plain": {
+        "gain_first": 0.7096774193548387,
+        "gain_first_usual": 0.5506221600724689,
+        "loss_first": 0.25806451612903225,
+        "loss_first_usual": 0.44224677842970295,
+        "move": 0.25895719676880696,
+        "move_usual": 0.6322107926218096,
+        "higher": 0.5483870967741935,
+        "higher_usual": 0.5870927692039538
+       }
+      },
+      {
+       "asset": "CLX",
+       "kind": "equity",
+       "episodes": 2
+      },
+      {
+       "asset": "CMG",
+       "kind": "equity",
+       "episodes": 8
+      },
+      {
+       "asset": "CMI",
+       "kind": "equity",
+       "episodes": 2
+      },
+      {
+       "asset": "CMS",
+       "kind": "equity",
+       "episodes": 2
+      },
+      {
+       "asset": "COR",
+       "kind": "equity",
+       "episodes": 9
+      },
+      {
+       "asset": "COST",
+       "kind": "equity",
+       "episodes": 3
+      },
+      {
+       "asset": "CSX",
+       "kind": "equity",
+       "episodes": 8
+      },
+      {
+       "asset": "CVS",
+       "kind": "equity",
+       "episodes": 9
+      },
+      {
+       "asset": "CVX",
+       "kind": "equity",
+       "episodes": 6
+      },
+      {
+       "asset": "DAL",
+       "kind": "equity",
+       "episodes": 27,
+       "plain": {
+        "gain_first": 0.5185185185185185,
+        "gain_first_usual": 0.5076119113075751,
+        "loss_first": 0.48148148148148145,
+        "loss_first_usual": 0.4787054807964362,
+        "move": -0.2763550282051203,
+        "move_usual": 0.45879795352126596,
+        "higher": 0.5185185185185185,
+        "higher_usual": 0.5666932401154521
+       }
+      },
+      {
+       "asset": "DG",
+       "kind": "equity",
+       "episodes": 8
+      },
+      {
+       "asset": "DOV",
+       "kind": "equity",
+       "episodes": 5
+      },
+      {
+       "asset": "DVN",
+       "kind": "equity",
+       "episodes": 6
+      },
+      {
+       "asset": "EBAY",
+       "kind": "equity",
+       "episodes": 5
+      },
+      {
+       "asset": "EIX",
+       "kind": "equity",
+       "episodes": 4
+      },
+      {
+       "asset": "EMN",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "EMR",
+       "kind": "equity",
+       "episodes": 4
+      },
+      {
+       "asset": "EOG",
+       "kind": "equity",
+       "episodes": 2
+      },
+      {
+       "asset": "EXC",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "EXPE",
+       "kind": "equity",
+       "episodes": 4
+      },
+      {
+       "asset": "F",
+       "kind": "equity",
+       "episodes": 20,
+       "plain": {
+        "gain_first": 0.4,
+        "gain_first_usual": 0.5332710598746015,
+        "loss_first": 0.6,
+        "loss_first_usual": 0.4646094867019486,
+        "move": -0.0062268877486017175,
+        "move_usual": 0.15193816011434275,
+        "higher": 0.55,
+        "higher_usual": 0.5370318360840625
+       }
+      },
+      {
+       "asset": "FAST",
+       "kind": "equity",
+       "episodes": 36,
+       "plain": {
+        "gain_first": 0.6388888888888888,
+        "gain_first_usual": 0.5568797773135447,
+        "loss_first": 0.3611111111111111,
+        "loss_first_usual": 0.42487992618081166,
+        "move": 0.28412176157098323,
+        "move_usual": 0.8404564631038957,
+        "higher": 0.5277777777777778,
+        "higher_usual": 0.5839490316362398
+       }
+      },
+      {
+       "asset": "FCX",
+       "kind": "equity",
+       "episodes": 10
+      },
+      {
+       "asset": "FE",
+       "kind": "equity",
+       "episodes": 4
+      },
+      {
+       "asset": "FLR",
+       "kind": "equity",
+       "episodes": 6
+      },
+      {
+       "asset": "FLS",
+       "kind": "equity",
+       "episodes": 3
+      },
+      {
+       "asset": "FOSL",
+       "kind": "equity",
+       "episodes": 11
+      },
+      {
+       "asset": "GIS",
+       "kind": "equity",
+       "episodes": 3
+      },
+      {
+       "asset": "GL",
+       "kind": "equity",
+       "episodes": 4
+      },
+      {
+       "asset": "GME",
+       "kind": "equity",
+       "episodes": 9
+      },
+      {
+       "asset": "GPC",
+       "kind": "equity",
+       "episodes": 9
+      },
+      {
+       "asset": "GWW",
+       "kind": "equity",
+       "episodes": 2
+      },
+      {
+       "asset": "HBAN",
+       "kind": "equity",
+       "episodes": 20,
+       "plain": {
+        "gain_first": 0.6,
+        "gain_first_usual": 0.5063844569130354,
+        "loss_first": 0.35,
+        "loss_first_usual": 0.48771200686902255,
+        "move": -0.17603659783007447,
+        "move_usual": 0.37333716958253305,
+        "higher": 0.6,
+        "higher_usual": 0.5770665192750607
+       }
+      },
+      {
+       "asset": "HCA",
+       "kind": "equity",
+       "episodes": 2
+      },
+      {
+       "asset": "HON",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "HRL",
+       "kind": "equity",
+       "episodes": 5
+      },
+      {
+       "asset": "HUM",
+       "kind": "equity",
+       "episodes": 4
+      },
+      {
+       "asset": "HWM",
+       "kind": "equity",
+       "episodes": 11
+      },
+      {
+       "asset": "IBM",
+       "kind": "equity",
+       "episodes": 9
+      },
+      {
+       "asset": "IP",
+       "kind": "equity",
+       "episodes": 5
+      },
+      {
+       "asset": "IRM",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "ITW",
+       "kind": "equity",
+       "episodes": 9
+      },
+      {
+       "asset": "JBHT",
+       "kind": "equity",
+       "episodes": 9
+      },
+      {
+       "asset": "JCI",
+       "kind": "equity",
+       "episodes": 3
+      },
+      {
+       "asset": "JPM",
+       "kind": "equity",
+       "episodes": 17,
+       "plain": {
+        "gain_first": 0.47058823529411764,
+        "gain_first_usual": 0.5322581797078781,
+        "loss_first": 0.5294117647058824,
+        "loss_first_usual": 0.4631795920612119,
+        "move": 1.723218370223599,
+        "move_usual": 0.6909514429269349,
+        "higher": 0.7647058823529411,
+        "higher_usual": 0.6211858228786032
+       }
+      },
+      {
+       "asset": "KEY",
+       "kind": "equity",
+       "episodes": 20,
+       "plain": {
+        "gain_first": 0.6,
+        "gain_first_usual": 0.5198337228935332,
+        "loss_first": 0.4,
+        "loss_first_usual": 0.4750421328398806,
+        "move": 0.5357952962852038,
+        "move_usual": 0.5585643663071718,
+        "higher": 0.6,
+        "higher_usual": 0.6076395009688077
+       }
+      },
+      {
+       "asset": "KHC",
+       "kind": "equity",
+       "episodes": 4
+      },
+      {
+       "asset": "KLAC",
+       "kind": "equity",
+       "episodes": 2
+      },
+      {
+       "asset": "KMI",
+       "kind": "equity",
+       "episodes": 24,
+       "plain": {
+        "gain_first": 0.5,
+        "gain_first_usual": 0.5100176432089377,
+        "loss_first": 0.5,
+        "loss_first_usual": 0.48445749491260925,
+        "move": -0.505980303221711,
+        "move_usual": 0.16825587804920597,
+        "higher": 0.625,
+        "higher_usual": 0.5734532167581409
+       }
+      },
+      {
+       "asset": "KR",
+       "kind": "equity",
+       "episodes": 3
+      },
+      {
+       "asset": "LHX",
+       "kind": "equity",
+       "episodes": 5
+      },
+      {
+       "asset": "LLY",
+       "kind": "equity",
+       "episodes": 13
+      },
+      {
+       "asset": "LMT",
+       "kind": "equity",
+       "episodes": 9
+      },
+      {
+       "asset": "LRCX",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "LYB",
+       "kind": "equity",
+       "episodes": 10
+      },
+      {
+       "asset": "MAS",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "MCD",
+       "kind": "equity",
+       "episodes": 6
+      },
+      {
+       "asset": "MDLZ",
+       "kind": "equity",
+       "episodes": 10
+      },
+      {
+       "asset": "META",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "MO",
+       "kind": "equity",
+       "episodes": 5
+      },
+      {
+       "asset": "MOS",
+       "kind": "equity",
+       "episodes": 13
+      },
+      {
+       "asset": "MRK",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "MS",
+       "kind": "equity",
+       "episodes": 6
+      },
+      {
+       "asset": "MSI",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "MU",
+       "kind": "equity",
+       "episodes": 3
+      },
+      {
+       "asset": "MUR",
+       "kind": "equity",
+       "episodes": 5
+      },
+      {
+       "asset": "NOC",
+       "kind": "equity",
+       "episodes": 2
+      },
+      {
+       "asset": "NTAP",
+       "kind": "equity",
+       "episodes": 3
+      },
+      {
+       "asset": "NTRS",
+       "kind": "equity",
+       "episodes": 4
+      },
+      {
+       "asset": "O",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "OKE",
+       "kind": "equity",
+       "episodes": 8
+      },
+      {
+       "asset": "ORCL",
+       "kind": "equity",
+       "episodes": 7
+      },
+      {
+       "asset": "OXY",
+       "kind": "equity",
+       "episodes": 16,
+       "plain": {
+        "gain_first": 0.4375,
+        "gain_first_usual": 0.4931954648058059,
+        "loss_first": 0.5625,
+        "loss_first_usual": 0.5060265268954389,
+        "move": -0.15418801295350903,
+        "move_usual": -0.5461073419021907,
+        "higher": 0.5625,
+        "higher_usual": 0.4597266355717894
+       }
+      },
+      {
+       "asset": "PARA",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "PBI",
+       "kind": "equity",
+       "episodes": 16,
+       "plain": {
+        "gain_first": 0.4375,
+        "gain_first_usual": 0.5350169158549115,
+        "loss_first": 0.5625,
+        "loss_first_usual": 0.4480327942715742,
+        "move": -1.0192081772057007,
+        "move_usual": 0.11447356626375751,
+        "higher": 0.4375,
+        "higher_usual": 0.45356927400789393
+       }
+      },
+      {
+       "asset": "PCAR",
+       "kind": "equity",
+       "episodes": 3
+      },
+      {
+       "asset": "PFG",
+       "kind": "equity",
+       "episodes": 4
+      },
+      {
+       "asset": "PGR",
+       "kind": "equity",
+       "episodes": 4
+      },
+      {
+       "asset": "PLD",
+       "kind": "equity",
+       "episodes": 3
+      },
+      {
+       "asset": "PRGO",
+       "kind": "equity",
+       "episodes": 19,
+       "plain": {
+        "gain_first": 0.3684210526315789,
+        "gain_first_usual": 0.5099452169969417,
+        "loss_first": 0.631578947368421,
+        "loss_first_usual": 0.477695483639518,
+        "move": 0.5524838306961875,
+        "move_usual": -0.23516643719297758,
+        "higher": 0.47368421052631576,
+        "higher_usual": 0.4809563575172954
+       }
+      },
+      {
+       "asset": "PWR",
+       "kind": "equity",
+       "episodes": 7
+      },
+      {
+       "asset": "QCOM",
+       "kind": "equity",
+       "episodes": 5
+      },
+      {
+       "asset": "RCL",
+       "kind": "equity",
+       "episodes": 9
+      },
+      {
+       "asset": "RF",
+       "kind": "equity",
+       "episodes": 5
+      },
+      {
+       "asset": "RIG",
+       "kind": "equity",
+       "episodes": 21,
+       "plain": {
+        "gain_first": 0.5238095238095238,
+        "gain_first_usual": 0.5182830440934498,
+        "loss_first": 0.47619047619047616,
+        "loss_first_usual": 0.4781087361236743,
+        "move": -0.3282086029326892,
+        "move_usual": -0.035212590453794046,
+        "higher": 0.42857142857142855,
+        "higher_usual": 0.4758798114660382
+       }
+      },
+      {
+       "asset": "ROK",
+       "kind": "equity",
+       "episodes": 4
+      },
+      {
+       "asset": "ROST",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "RTX",
+       "kind": "equity",
+       "episodes": 10
+      },
+      {
+       "asset": "SO",
+       "kind": "equity",
+       "episodes": 5
+      },
+      {
+       "asset": "SPG",
+       "kind": "equity",
+       "episodes": 19,
+       "plain": {
+        "gain_first": 0.5789473684210527,
+        "gain_first_usual": 0.5444938129849473,
+        "loss_first": 0.42105263157894735,
+        "loss_first_usual": 0.4521863244326541,
+        "move": 1.3366998757348874,
+        "move_usual": 0.49337578048825104,
+        "higher": 0.5789473684210527,
+        "higher_usual": 0.5630618261571602
+       }
+      },
+      {
+       "asset": "STX",
+       "kind": "equity",
+       "episodes": 9
+      },
+      {
+       "asset": "SW",
+       "kind": "equity",
+       "episodes": 14
+      },
+      {
+       "asset": "SYY",
+       "kind": "equity",
+       "episodes": 5
+      },
+      {
+       "asset": "T",
+       "kind": "equity",
+       "episodes": 15,
+       "plain": {
+        "gain_first": 0.6,
+        "gain_first_usual": 0.5540714312184234,
+        "loss_first": 0.4,
+        "loss_first_usual": 0.43140894180734496,
+        "move": 0.6125111467509466,
+        "move_usual": 0.24965812445161212,
+        "higher": 0.8,
+        "higher_usual": 0.517072732166906
+       }
+      },
+      {
+       "asset": "TAP",
+       "kind": "equity",
+       "episodes": 9
+      },
+      {
+       "asset": "TDC",
+       "kind": "equity",
+       "episodes": 6
+      },
+      {
+       "asset": "THC",
+       "kind": "equity",
+       "episodes": 4
+      },
+      {
+       "asset": "TMO",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "TXN",
+       "kind": "equity",
+       "episodes": 3
+      },
+      {
+       "asset": "UAA",
+       "kind": "equity",
+       "episodes": 2
+      },
+      {
+       "asset": "UNP",
+       "kind": "equity",
+       "episodes": 7
+      },
+      {
+       "asset": "UPS",
+       "kind": "equity",
+       "episodes": 6
+      },
+      {
+       "asset": "URI",
+       "kind": "equity",
+       "episodes": 10
+      },
+      {
+       "asset": "USB",
+       "kind": "equity",
+       "episodes": 3
+      },
+      {
+       "asset": "V",
+       "kind": "equity",
+       "episodes": 2
+      },
+      {
+       "asset": "VFC",
+       "kind": "equity",
+       "episodes": 20,
+       "plain": {
+        "gain_first": 0.45,
+        "gain_first_usual": 0.4921662313949199,
+        "loss_first": 0.55,
+        "loss_first_usual": 0.5049856673392574,
+        "move": -1.3468854811065316,
+        "move_usual": -0.6616993775991706,
+        "higher": 0.4,
+        "higher_usual": 0.4582258998214792
+       }
+      },
+      {
+       "asset": "VMC",
+       "kind": "equity",
+       "episodes": 3
+      },
+      {
+       "asset": "VZ",
+       "kind": "equity",
+       "episodes": 3
+      },
+      {
+       "asset": "WDC",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "WFC",
+       "kind": "equity",
+       "episodes": 9
+      },
+      {
+       "asset": "WU",
+       "kind": "equity",
+       "episodes": 5
+      },
+      {
+       "asset": "WY",
+       "kind": "equity",
+       "episodes": 9
+      },
+      {
+       "asset": "WYNN",
+       "kind": "equity",
+       "episodes": 4
+      },
+      {
+       "asset": "XEL",
+       "kind": "equity",
+       "episodes": 4
+      },
+      {
+       "asset": "XOM",
+       "kind": "equity",
+       "episodes": 9
+      },
+      {
+       "asset": "XYL",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "YUM",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "ZBH",
+       "kind": "equity",
+       "episodes": 9
+      },
+      {
+       "asset": "ZTS",
+       "kind": "equity",
+       "episodes": 3
+      }
+     ],
+     "spread": {
+      "days": 751,
+      "weeks": 369,
+      "top_week_share": 0.021
+     },
+     "luck": null,
+     "name": "Opportunistic insider purchase"
+    },
+    "insider:cluster": {
+     "type": "directional",
+     "verdict": "No clear difference",
+     "rests_on": null,
+     "episodes": 289,
+     "weeks": 182,
+     "assets": 84,
+     "coins": 0,
+     "shares": 289,
+     "coin_assets": 0,
+     "share_assets": 84,
+     "top_assets": [
+      [
+       "FAST",
+       0.069
+      ],
+      [
+       "SPG",
+       0.055
+      ],
+      [
+       "RIG",
+       0.045
+      ]
+     ],
+     "first": "2016-01-15",
+     "last": "2024-09-16",
+     "plain": {
+      "gain_first": 0.5432525951557093,
+      "gain_first_usual": 0.529325462583761,
+      "loss_first": 0.4429065743944637,
+      "loss_first_usual": 0.460815309593765,
+      "move": 0.4578141808189785,
+      "move_usual": 0.3891546426995229,
+      "higher": 0.615916955017301,
+      "higher_usual": 0.5628950721885214
+     },
+     "tests": {
+      "first": {
+       "estimate": 0.03183586777124966,
+       "ci95": [
+        -0.16704156035212708,
+        0.2307132958946264
+       ],
+       "p_two_sided": 0.7493314755167332,
+       "df": 52,
+       "block": 60,
+       "holm_passed": false,
+       "consistency": {
+        "checked": [
+         "before 2019",
+         "2019 to 2021",
+         "2022 to Oct 2024",
+         "shares"
+        ],
+        "same_way": [
+         "before 2019",
+         "2022 to Oct 2024",
+         "shares"
+        ],
+        "all_same": false
+       }
+      },
+      "move": {
+       "estimate": 0.06865953811945555,
+       "ci95": [
+        -0.8398398823026239,
+        0.977158958541535
+       ],
+       "p_two_sided": 0.8800485256294259,
+       "df": 52,
+       "block": 60,
+       "holm_passed": false,
+       "consistency": {
+        "checked": [
+         "before 2019",
+         "2019 to 2021",
+         "2022 to Oct 2024",
+         "shares"
+        ],
+        "same_way": [
+         "before 2019",
+         "2022 to Oct 2024",
+         "shares"
+        ],
+        "all_same": false
+       }
+      }
+     },
+     "parts": {
+      "equities": {
+       "episodes": 289,
+       "weeks": 182,
+       "assets": 84,
+       "verdict": "No clear difference",
+       "rests_on": null,
+       "plain": {
+        "gain_first": 0.5432525951557093,
+        "gain_first_usual": 0.529325462583761,
+        "loss_first": 0.4429065743944637,
+        "loss_first_usual": 0.460815309593765,
+        "move": 0.4578141808189785,
+        "move_usual": 0.3891546426995229,
+        "higher": 0.615916955017301,
+        "higher_usual": 0.5628950721885214
+       },
+       "tests": {
+        "first": {
+         "estimate": 0.03183586777124966,
+         "ci95": [
+          -0.16704156035212708,
+          0.2307132958946264
+         ],
+         "p_two_sided": 0.7493314755167332,
+         "df": 52,
+         "block": 60,
+         "holm_passed": false,
+         "consistency": {
+          "checked": [
+           "before 2019",
+           "2019 to 2021",
+           "2022 to Oct 2024",
+           "shares"
+          ],
+          "same_way": [
+           "before 2019",
+           "2022 to Oct 2024",
+           "shares"
+          ],
+          "all_same": false
+         }
+        },
+        "move": {
+         "estimate": 0.06865953811945555,
+         "ci95": [
+          -0.8398398823026239,
+          0.977158958541535
+         ],
+         "p_two_sided": 0.8800485256294259,
+         "df": 52,
+         "block": 60,
+         "holm_passed": false,
+         "consistency": {
+          "checked": [
+           "before 2019",
+           "2019 to 2021",
+           "2022 to Oct 2024",
+           "shares"
+          ],
+          "same_way": [
+           "before 2019",
+           "2022 to Oct 2024",
+           "shares"
+          ],
+          "all_same": false
+         }
+        }
+       }
+      }
+     },
+     "compare": null,
+     "periods": [
+      {
+       "name": "before 2019",
+       "episodes": 95,
+       "weeks": 56,
+       "plain": {
+        "gain_first": 0.6,
+        "gain_first_usual": 0.5159701158640106,
+        "loss_first": 0.4,
+        "loss_first_usual": 0.47168356073352613,
+        "move": 0.8542749367892448,
+        "move_usual": 0.5376292193802594,
+        "higher": 0.6631578947368421,
+        "higher_usual": 0.5590670367790886
+       },
+       "difference": 0.15571344486951527
+      },
+      {
+       "name": "2019 to 2021",
+       "episodes": 123,
+       "weeks": 72,
+       "plain": {
+        "gain_first": 0.4878048780487805,
+        "gain_first_usual": 0.548208398486855,
+        "loss_first": 0.4878048780487805,
+        "loss_first_usual": 0.44306853116485,
+        "move": 0.2250754375286604,
+        "move_usual": 0.4134646135571073,
+        "higher": 0.6422764227642277,
+        "higher_usual": 0.5920880401405182
+       },
+       "difference": -0.10513986732200496
+      },
+      {
+       "name": "2022 to Oct 2024",
+       "episodes": 71,
+       "weeks": 54,
+       "plain": {
+        "gain_first": 0.5633802816901409,
+        "gain_first_usual": 0.5144826009259543,
+        "loss_first": 0.4225352112676056,
+        "loss_first_usual": 0.47701770238924723,
+        "move": 0.3305338090941026,
+        "move_usual": 0.1483770201621587,
+        "higher": 0.5070422535211268,
+        "higher_usual": 0.5174433581857116
+       },
+       "difference": 0.10338017188582828
+      }
+     ],
+     "per_asset": [
+      {
+       "asset": "AAL",
+       "kind": "equity",
+       "episodes": 5
+      },
+      {
+       "asset": "AAP",
+       "kind": "equity",
+       "episodes": 5
+      },
+      {
+       "asset": "ADM",
+       "kind": "equity",
+       "episodes": 2
+      },
+      {
+       "asset": "ADT",
+       "kind": "equity",
+       "episodes": 2
+      },
+      {
+       "asset": "AMT",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "AN",
+       "kind": "equity",
+       "episodes": 2
+      },
+      {
+       "asset": "AON",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "AVGO",
+       "kind": "equity",
+       "episodes": 2
+      },
+      {
+       "asset": "BA",
+       "kind": "equity",
+       "episodes": 2
+      },
+      {
+       "asset": "BKR",
+       "kind": "equity",
+       "episodes": 4
+      },
+      {
+       "asset": "BWA",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "CINF",
+       "kind": "equity",
+       "episodes": 11
+      },
+      {
+       "asset": "CMG",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "CMI",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "COR",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "CSX",
+       "kind": "equity",
+       "episodes": 2
+      },
+      {
+       "asset": "CVS",
+       "kind": "equity",
+       "episodes": 3
+      },
+      {
+       "asset": "CVX",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "DAL",
+       "kind": "equity",
+       "episodes": 6
+      },
+      {
+       "asset": "DG",
+       "kind": "equity",
+       "episodes": 3
+      },
+      {
+       "asset": "DOV",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "DVN",
+       "kind": "equity",
+       "episodes": 2
+      },
+      {
+       "asset": "EMR",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "EXPE",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "F",
+       "kind": "equity",
+       "episodes": 3
+      },
+      {
+       "asset": "FAST",
+       "kind": "equity",
+       "episodes": 20,
+       "plain": {
+        "gain_first": 0.6,
+        "gain_first_usual": 0.5890054679543322,
+        "loss_first": 0.4,
+        "loss_first_usual": 0.39508232993013664,
+        "move": 0.3408116005413664,
+        "move_usual": 1.1063613091717717,
+        "higher": 0.55,
+        "higher_usual": 0.6386789493921881
+       }
+      },
+      {
+       "asset": "FCX",
+       "kind": "equity",
+       "episodes": 3
+      },
+      {
+       "asset": "FE",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "FLR",
+       "kind": "equity",
+       "episodes": 3
+      },
+      {
+       "asset": "FLS",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "FOSL",
+       "kind": "equity",
+       "episodes": 8
+      },
+      {
+       "asset": "GL",
+       "kind": "equity",
+       "episodes": 2
+      },
+      {
+       "asset": "GME",
+       "kind": "equity",
+       "episodes": 5
+      },
+      {
+       "asset": "GPC",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "HBAN",
+       "kind": "equity",
+       "episodes": 10
+      },
+      {
+       "asset": "HCA",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "HRL",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "HWM",
+       "kind": "equity",
+       "episodes": 4
+      },
+      {
+       "asset": "IBM",
+       "kind": "equity",
+       "episodes": 2
+      },
+      {
+       "asset": "IP",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "ITW",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "JBHT",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "JCI",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "JPM",
+       "kind": "equity",
+       "episodes": 4
+      },
+      {
+       "asset": "KEY",
+       "kind": "equity",
+       "episodes": 11
+      },
+      {
+       "asset": "KHC",
+       "kind": "equity",
+       "episodes": 2
+      },
+      {
+       "asset": "KMI",
+       "kind": "equity",
+       "episodes": 11
+      },
+      {
+       "asset": "LHX",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "LLY",
+       "kind": "equity",
+       "episodes": 2
+      },
+      {
+       "asset": "LYB",
+       "kind": "equity",
+       "episodes": 4
+      },
+      {
+       "asset": "MCD",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "MDLZ",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "MO",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "MOS",
+       "kind": "equity",
+       "episodes": 6
+      },
+      {
+       "asset": "MUR",
+       "kind": "equity",
+       "episodes": 2
+      },
+      {
+       "asset": "NTRS",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "OKE",
+       "kind": "equity",
+       "episodes": 2
+      },
+      {
+       "asset": "ORCL",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "OXY",
+       "kind": "equity",
+       "episodes": 7
+      },
+      {
+       "asset": "PBI",
+       "kind": "equity",
+       "episodes": 7
+      },
+      {
+       "asset": "PCAR",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "PGR",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "PRGO",
+       "kind": "equity",
+       "episodes": 7
+      },
+      {
+       "asset": "PWR",
+       "kind": "equity",
+       "episodes": 2
+      },
+      {
+       "asset": "QCOM",
+       "kind": "equity",
+       "episodes": 2
+      },
+      {
+       "asset": "RCL",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "RF",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "RIG",
+       "kind": "equity",
+       "episodes": 13
+      },
+      {
+       "asset": "RTX",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "SPG",
+       "kind": "equity",
+       "episodes": 16,
+       "plain": {
+        "gain_first": 0.5,
+        "gain_first_usual": 0.5456367982654822,
+        "loss_first": 0.5,
+        "loss_first_usual": 0.451894856844557,
+        "move": 1.5273025947640186,
+        "move_usual": 0.7004476846856782,
+        "higher": 0.625,
+        "higher_usual": 0.5778264876650484
+       }
+      },
+      {
+       "asset": "STX",
+       "kind": "equity",
+       "episodes": 3
+      },
+      {
+       "asset": "SW",
+       "kind": "equity",
+       "episodes": 4
+      },
+      {
+       "asset": "SYY",
+       "kind": "equity",
+       "episodes": 2
+      },
+      {
+       "asset": "T",
+       "kind": "equity",
+       "episodes": 7
+      },
+      {
+       "asset": "TDC",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "THC",
+       "kind": "equity",
+       "episodes": 2
+      },
+      {
+       "asset": "URI",
+       "kind": "equity",
+       "episodes": 7
+      },
+      {
+       "asset": "USB",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "VFC",
+       "kind": "equity",
+       "episodes": 8
+      },
+      {
+       "asset": "WFC",
+       "kind": "equity",
+       "episodes": 5
+      },
+      {
+       "asset": "WY",
+       "kind": "equity",
+       "episodes": 2
+      },
+      {
+       "asset": "WYNN",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "XOM",
+       "kind": "equity",
+       "episodes": 3
+      },
+      {
+       "asset": "ZBH",
+       "kind": "equity",
+       "episodes": 4
+      }
+     ],
+     "spread": {
+      "days": 253,
+      "weeks": 182,
+      "top_week_share": 0.045
+     },
+     "luck": null,
+     "name": "Two or more insiders buying (opportunistic)"
+    },
+    "insider:routine": {
+     "type": "directional",
+     "verdict": "Too few to judge",
+     "rests_on": null,
+     "episodes": 4,
+     "weeks": 4,
+     "assets": 4,
+     "coins": 0,
+     "shares": 4,
+     "coin_assets": 0,
+     "share_assets": 4,
+     "top_assets": [
+      [
+       "CINF",
+       0.25
+      ],
+      [
+       "LYB",
+       0.25
+      ],
+      [
+       "OXY",
+       0.25
+      ]
+     ],
+     "first": "2016-06-07",
+     "last": "2023-03-07",
+     "plain": {
+      "gain_first": 0.25,
+      "gain_first_usual": 0.4613779702598195,
+      "loss_first": 0.75,
+      "loss_first_usual": 0.5335817071595353,
+      "move": 0.9903344327713626,
+      "move_usual": -0.9168744622311018,
+      "higher": 0.5,
+      "higher_usual": 0.46752676232052787
+     },
+     "tests": {
+      "first": {
+       "estimate": -0.4277962631002841,
+       "ci95": [
+        NaN,
+        NaN
+       ],
+       "p_two_sided": null,
+       "df": 41,
+       "block": 60,
+       "holm_passed": false,
+       "consistency": {
+        "checked": [],
+        "same_way": [],
+        "all_same": false
+       }
+      },
+      "move": {
+       "estimate": 1.9072088950024644,
+       "ci95": [
+        NaN,
+        NaN
+       ],
+       "p_two_sided": null,
+       "df": 41,
+       "block": 60,
+       "holm_passed": false,
+       "consistency": {
+        "checked": [],
+        "same_way": [],
+        "all_same": false
+       }
+      }
+     },
+     "parts": {
+      "equities": {
+       "episodes": 4,
+       "weeks": 4,
+       "assets": 4,
+       "verdict": "Too few to judge",
+       "rests_on": null,
+       "tests": {}
+      }
+     },
+     "compare": null,
+     "periods": [
+      {
+       "name": "before 2019",
+       "episodes": 1,
+       "weeks": 1
+      },
+      {
+       "name": "2019 to 2021",
+       "episodes": 1,
+       "weeks": 1
+      },
+      {
+       "name": "2022 to Oct 2024",
+       "episodes": 2,
+       "weeks": 2
+      }
+     ],
+     "per_asset": [
+      {
+       "asset": "CINF",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "LYB",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "OXY",
+       "kind": "equity",
+       "episodes": 1
+      },
+      {
+       "asset": "PRGO",
+       "kind": "equity",
+       "episodes": 1
+      }
+     ],
+     "spread": {
+      "days": 4,
+      "weeks": 4,
+      "top_week_share": 0.25
+     },
+     "luck": null,
+     "name": "Routine insider purchase (control)"
+    }
+   },
+   "stocks": 161,
+   "stocks_with_purchases": 156,
+   "yes_days": {
+    "insider:opportunistic": 1402,
+    "insider:cluster": 503,
+    "insider:routine": 6
+   },
+   "through": "2024-10-29",
+   "start": "2016-01-01"
+  }
+ }
+}
