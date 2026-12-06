@@ -153,10 +153,17 @@ def search(user_id: str, q: str) -> list[dict]:
     _check(status, data)
     items = (data or {}).get("items") or []
     out = []
+    def first(it: dict, word: str) -> str:              # eToro's field names vary: any text field naming it
+        for k, v in it.items():
+            if word in k.lower() and isinstance(v, str) and v.strip() and "symbol" not in k.lower():
+                return v.strip()
+        return ""
+
     for it in items[:20]:
         out.append({"id": it.get("instrumentId") or it.get("instrumentID"), "symbol": it.get("internalSymbolFull") or "",
-                    "name": it.get("instrumentDisplayName") or it.get("displayname") or it.get("name") or "",
-                    "type": it.get("instrumentTypeName") or it.get("instrumentType") or ""})
+                    "name": it.get("instrumentDisplayName") or it.get("displayname") or first(it, "name"),
+                    "type": it.get("instrumentTypeName") or first(it, "type") or first(it, "class"),
+                    "fields": sorted(it.keys())[:30] if not out else None})
     exact = [o for o in out if o["symbol"].upper() == q]
     return exact + [o for o in out if o not in exact]
 
