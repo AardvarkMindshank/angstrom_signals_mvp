@@ -34,7 +34,7 @@ def test_built_lists_are_included():
 def test_the_app_help_and_videos_are_in_the_briefing():
     shared, mine = advisor.system_parts([], "u", "app")
     assert "Help tabs:" in shared and "One scale for every score" in shared        # read from app.py's Help section
-    assert "Overextended rally" in shared                                          # the training videos
+    assert "training/v4-radar.mp4" in shared and "Overextended rally" not in shared  # the new app's videos only
     assert "top bar" in mine and "top bar" not in advisor.system_parts([], "u", "lattice")[1]
 
 
