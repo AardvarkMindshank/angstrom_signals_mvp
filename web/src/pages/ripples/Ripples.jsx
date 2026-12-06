@@ -348,18 +348,6 @@ export default function Ripples({ screen, q: q0, story }) {    // screen: in a p
     return { x: X(s.t), y: RAIL_Y[s.rail || "stocks"] + (hash(s.id) - 0.5) * (phone ? 60 : 100), r };
   };
   const sStory = sel != null ? shown.find((s) => s.id === sel) : null;
-  // a picked story's outlets, fanned out around it away from its label, each opening that outlet's article
-  const sats = [];
-  if (sStory && !focus) {
-    const s0 = sStory, { x, y, r } = pos(s0), up = s0.id % 2 === 0 && y - r > 90, src = (s0.sources || []).slice(0, 10), n = src.length;
-    src.forEach((o, i) => {
-      const a = (up ? 20 : -160) + (i + 0.5) * (140 / n), rad = a * Math.PI / 180, d = r + (n > 6 ? 34 + (i % 2) * 22 : 44);
-      const name = String(o.source || "?");
-      sats.push({ k: i, i, ox: x, oy: y, x: x + Math.cos(rad) * d, y: y + Math.sin(rad) * d, source: name, title: o.title || "", link: o.link,
-        ab: name.replace(/[^A-Za-z0-9 ]/g, "").split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase(),
-        c: outletColour(name) });
-    });
-  }
   const linkOf = (s) => {           // the stories a story or an asset is linked to
     if (focus) {                     // an asset's network: its stories, and the other stories in their threads
       const own = shown.filter((x) => x.tags.some((g) => g.sym === focus)), threads = new Set(own.map((x) => x.thread).filter(Boolean));
@@ -549,6 +537,20 @@ export default function Ripples({ screen, q: q0, story }) {    // screen: in a p
     }
   }
   const labelled = labelAt;
+  // a picked story's outlets, fanned out around it away from its label, each opening that outlet's article. 6 Dec 2026:
+  // the side comes from where the label was actually placed (a label moved to the other side to dodge another one
+  // used to land on top of its outlets, making it unreadable).
+  const sats = [];
+  if (sStory && !focus) {
+    const s0 = sStory, { x, y, r } = pos(s0), up = labelAt.has(s0.id) ? labelAt.get(s0.id) : s0.id % 2 === 0 && y - r > 90, src = (s0.sources || []).slice(0, 10), n = src.length;
+    src.forEach((o, i) => {
+      const a = (up ? 20 : -160) + (i + 0.5) * (140 / n), rad = a * Math.PI / 180, d = r + (n > 6 ? 34 + (i % 2) * 22 : 44);
+      const name = String(o.source || "?");
+      sats.push({ k: i, i, ox: x, oy: y, x: x + Math.cos(rad) * d, y: y + Math.sin(rad) * d, source: name, title: o.title || "", link: o.link,
+        ab: name.replace(/[^A-Za-z0-9 ]/g, "").split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase(),
+        c: outletColour(name) });
+    });
+  }
 
   const ticks = [];
   for (let h = Math.ceil((viewAt - SPAN) / HOUR) * HOUR; h <= viewAt; h += HOUR) ticks.push(h);
