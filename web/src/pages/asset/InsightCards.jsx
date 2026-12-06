@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { T } from "../../lib/i18n.js";
 import { usd, pct, compact, dayMonth, dayMonthYear, dateWeekday, monthNames, num } from "../../lib/format.js";
 import { assetCrowding, assetDvol } from "../../lib/service.js";
@@ -187,12 +187,13 @@ export function EarningsReaction({ ins, row }) {
 // ---- 6 · Expected move ---------------------------------------------------------------------------------------------
 
 export function ExpectedMove({ ins, row, price, symbol }) {
+  const [ref, Wm] = useWidth();
   const em = ins && ins.expected_move;
   if (!em || !price) return null;
   const bars = (row.prices || []).slice(-44);
   const report = row.next_earnings || ins.next_report;       // the same report date as the rest of the page
   const days = Math.max(1, daysUntil(em.expiry) || 1);
-  const W = 378, H = 190, X0 = 4, XN = 220, XE = 322;
+  const W = Wm || 378, H = W < 500 ? 190 : 230, X0 = 4, XN = Math.round(W * 0.58), XE = W - 56;
   const cl = bars.map((b) => b.c);
   const up = price * (1 + em.pct / 100), dn = price * (1 - em.pct / 100);
   const lo = Math.min(dn, ...cl) * 0.99, hi = Math.max(up, ...cl) * 1.01;
@@ -205,7 +206,7 @@ export function ExpectedMove({ ins, row, price, symbol }) {
       <p className="sub">{T("The range the options market is paying for. About two times in three the price ends inside it.")}</p>
       <div className="incard">
         <div className="inrow"><b>{T("{s} into earnings", { s: symbol })}</b><b className="inbig ind">±{em.pct.toFixed(1)}%</b></div>
-        <svg className="inem" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={T("The price over the last two months and a cone to {d}, from {lo} to {hi}.", { d: dayMonth(em.expiry), lo: usd(dn), hi: usd(up) })}>
+        <div ref={ref} className="indeals">{Wm > 0 && <svg width={W} height={H} style={{ display: "block" }} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={T("The price over the last two months and a cone to {d}, from {lo} to {hi}.", { d: dayMonth(em.expiry), lo: usd(dn), hi: usd(up) })}>
           <path d={`M${XN} ${y(price)} L${XE} ${y(up)} L${XE} ${y(dn)} Z`} className="incone" />
           <line x1={XN} y1={y(price)} x2={XE} y2={y(price)} className="inmid" />
           <line x1={XN} y1="8" x2={XN} y2={H - 14} className="ingrid" />
@@ -217,7 +218,7 @@ export function ExpectedMove({ ins, row, price, symbol }) {
           <text x={XE + 4} y={y(dn) + 4} className="intx ind">{usd(dn)}</text>
           <text x={X0} y={H - 2} className="intx m">{bars.length ? dayMonth(bars[0].t) : ""}</text>
           <text x={XN} y={H - 2} textAnchor="middle" className="intx m">{T("now")}</text>
-        </svg>
+        </svg>}</div>
         <span className="inp">{T("Options price a move of about {a} either way by {d} ({n} days).", { a: usd(price * em.pct / 100), d: dateWeekday(em.expiry), n: days })}{usual != null ? " " + (em.pct > usual * 1.1 ? T("That is more than its usual earnings move of ±{p}%, so the market expects a bigger reaction than normal.", { p: usual.toFixed(1) }) : em.pct < usual * 0.9 ? T("That is less than its usual earnings move of ±{p}%.", { p: usual.toFixed(1) }) : T("That is about its usual earnings move of ±{p}%.", { p: usual.toFixed(1) })) : ""} {T("A stop inside the range can be hit by the report alone.")}</span>
       </div>
       <p className="sub">{T("From the at-the-money call and put of the first expiry after the report (Yahoo Finance), checked daily.")}</p>
@@ -269,6 +270,60 @@ const ROLE = (r) => {
   return r || T("Insider");
 };
 
+// The width a box has on screen, kept up to date as the window changes, so a chart can be drawn at its real size
+// (6 Dec 2026, Angus: the dealings chart stopped at 560px on a wide screen).
+function useWidth() {
+  const ref = useRef(null);
+  const [w, setW] = useState(0);
+  useEffect(() => {
+    if (!ref.current) return undefined;
+    const ro = new ResizeObserver((e) => setW(Math.round(e[0].contentRect.width)));
+    ro.observe(ref.current);
+    return () => ro.disconnect();
+  }, []);
+  return [ref, w];
+}
+
+// The year's price as the asset's Simple chart draws it (a shaded line, green when the year is up, red when down),
+// with each dealing marked: buys below the line, sales above it, sized by value, on a faint line down to the day.
+function DealingsChart({ bars, deals, label }) {
+  const [ref, W] = useWidth();
+  const H = W < 500 ? 190 : 230;
+  const cl = bars.map((b) => b.c);
+  const lo = Math.min(...cl), hi = Math.max(...cl);
+  const up = cl[cl.length - 1] >= cl[0];
+  const X = (i) => 8 + (W - 16) * (i / Math.max(1, cl.length - 1));
+  const Y = (v) => 34 + (H - 74) * (1 - (v - lo) / Math.max(1e-9, hi - lo));
+  const at = (d) => { const i = bars.findIndex((b) => b.t >= d); return i < 0 ? cl.length - 1 : i; };
+  const big = Math.max(1, ...deals.map((i) => i.value || 0));
+  const size = (v) => 5 + 8 * Math.sqrt((v || 0) / big);
+  const line = cl.map((c, i) => `${i ? "L" : "M"}${X(i).toFixed(1)} ${Y(c).toFixed(1)}`).join(" ");
+  const tone = up ? "var(--good)" : "var(--bad)";
+  return (
+    <div ref={ref} className="indeals">
+      {W > 0 && (
+        <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} style={{ display: "block" }}>
+          <defs><linearGradient id="dealfill" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0" stopColor={tone} stopOpacity="0.18" /><stop offset="1" stopColor={tone} stopOpacity="0" />
+          </linearGradient></defs>
+          <path d={`${line} L${X(cl.length - 1)} ${H - 22} L${X(0)} ${H - 22} Z`} fill="url(#dealfill)" />
+          {deals.map((i, k) => { const cx = X(at(i.date)); return <line key={"g" + k} x1={cx} x2={cx} y1={i.kind === "buy" ? Y(cl[at(i.date)]) : 22} y2={i.kind === "buy" ? H - 30 : Y(cl[at(i.date)])} className="indealguide" />; })}
+          <path d={line} fill="none" stroke={tone} strokeWidth="2.2" strokeLinejoin="round" />
+          {deals.map((i, k) => {
+            const cx = X(at(i.date)), s = size(i.value);
+            const tip = `${ROLE(i.role)} · ${dayMonthYear(i.date)} · ${compact(i.value)}${i.kind === "planned" ? " · " + T("planned") : ""}`;
+            return i.kind === "buy"
+              ? <path key={k} d={`M${cx - s} ${H - 24} l${s} ${-s * 1.6} l${s} ${s * 1.6} z`} className="intri good"><title>{tip}</title></path>
+              : <path key={k} d={`M${cx - s} 8 l${s} ${s * 1.6} l${s} ${-s * 1.6} z`} className={"intri bad" + (i.kind === "planned" ? " faint" : "")}><title>{tip}</title></path>;
+          })}
+          <text x="8" y={H - 4} className="intx m">{dayMonthYear(bars[0].t)}</text>
+          <text x={W - 8} y={H - 4} textAnchor="end" className="intx m">{T("now")}</text>
+        </svg>
+      )}
+    </div>
+  );
+}
+
 export function Insiders({ ins, row }) {
   const list = ((ins && ins.insiders) || []).filter((i) => i.kind);
   if (!list.length) return null;
@@ -276,14 +331,6 @@ export function Insiders({ ins, row }) {
   const bars = (row.prices || []).filter((b) => b.t >= since);
   const yr = list.filter((i) => i.date >= since);
   const cluster = insiderCluster(list);
-  const W = 378, H = 170;
-  const cl = bars.map((b) => b.c);
-  const lo = Math.min(...cl), hi = Math.max(...cl);
-  const x = (d) => { const i = bars.findIndex((b) => b.t >= d); return 6 + (W - 12) * ((i < 0 ? bars.length - 1 : i) / Math.max(1, bars.length - 1)); };
-  const y = (v) => 30 + (H - 64) * (1 - (v - lo) / Math.max(1e-9, hi - lo));
-  const big = Math.max(1, ...yr.map((i) => i.value || 0));
-  const size = (v) => 5 + 8 * Math.sqrt((v || 0) / big);
-  const pts = cl.map((c, i) => `${(6 + (W - 12) * i / Math.max(1, cl.length - 1)).toFixed(1)},${y(c).toFixed(1)}`).join(" ");
   const planned = yr.filter((i) => i.kind === "planned").length, sells = yr.filter((i) => i.kind === "sell").length, buys = yr.filter((i) => i.kind === "buy").length;
   return (
     <section className="card incards">
@@ -298,17 +345,7 @@ export function Insiders({ ins, row }) {
       {bars.length > 30 && yr.length > 0 && (
         <div className="incard">
           <div className="inrow"><b>{T("Dealings against the price")}</b><span className="lbl"><span className="good">▲</span> {T("buy")} <span className="bad">▼</span> {T("sell")} · {T("size = value")}</span></div>
-          <svg className="inem" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={T("The price over 12 months with {b} buys and {s} sales marked.", { b: buys, s: sells + planned })}>
-            <polyline points={pts} className="inline2" />
-            {yr.map((i, k) => {
-              const cx = x(i.date), s = size(i.value);
-              return i.kind === "buy"
-                ? <path key={k} d={`M${cx - s} ${H - 22} l${s} ${-s * 1.6} l${s} ${s * 1.6} z`} className="intri good"><title>{`${ROLE(i.role)} · ${dayMonthYear(i.date)} · ${compact(i.value)}`}</title></path>
-                : <path key={k} d={`M${cx - s} 10 l${s} ${s * 1.6} l${s} ${-s * 1.6} z`} className={"intri bad" + (i.kind === "planned" ? " faint" : "")}><title>{`${ROLE(i.role)} · ${dayMonthYear(i.date)} · ${compact(i.value)}${i.kind === "planned" ? " · " + T("planned") : ""}`}</title></path>;
-            })}
-            <text x="6" y={H - 2} className="intx m">{bars.length ? dayMonth(bars[0].t) : ""}</text>
-            <text x={W - 6} y={H - 2} textAnchor="end" className="intx m">{T("now")}</text>
-          </svg>
+          <DealingsChart bars={bars} deals={yr} label={T("The price over 12 months with {b} buys and {s} sales marked.", { b: buys, s: sells + planned })} />
           <span className="inp">{planned ? T("Planned sales are set up months in advance, so they say little.") + " " : ""}{buys ? T("Buying with their own money is rarer, and the stronger sign.") : T("No open-market buys in the last 12 months.")}</span>
         </div>
       )}
