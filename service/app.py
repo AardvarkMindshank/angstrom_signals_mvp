@@ -769,7 +769,23 @@ def soundings_set(ask: SoundingSetAsk, who: Member = Depends(member)):
 def admin_status(who: Member = Depends(member)):
     from service import admin_status as st
 
-    return st.status(who.db)
+    out = st.status(who.db)
+    if isinstance(out, dict):
+        out["service_key"] = _service_key_works()
+    return out
+
+
+def _service_key_works() -> str:
+    """Whether the service role key on Render works (6 Dec 2026): a harmless read through it. Says nothing else."""
+    if not os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "").strip():
+        return "missing"
+    try:
+        from service import etoro_demo
+
+        etoro_demo._db().rpc("demo_key", {"p_user": "00000000-0000-0000-0000-000000000000"}).execute()
+        return "ok"
+    except Exception as exc:
+        return "refused" if "401" in str(exc) or "Invalid" in str(exc) or "JWT" in str(exc) else f"error {type(exc).__name__}"
 
 
 # ---- 🎵 Admin › TikTok: post the daily video to MarketNavi's own TikTok account (tiktok_post.py) ------------------------
