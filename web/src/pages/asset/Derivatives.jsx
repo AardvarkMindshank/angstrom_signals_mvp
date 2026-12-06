@@ -145,7 +145,7 @@ function Dividends({ row, price }) {
       {!div.pays ? <p className="sub">{T("{name} hasn't paid a dividend in the last two years.", { name: row.asset_id })}</p> : (<>
         <div className="facts" style={{ marginTop: 10 }}>
           <span>{T("Next ex-dividend date")} <b>{div.next_ex ? dayMonthYear(div.next_ex) : T("not announced yet")}</b>{days != null && days >= 0 ? <span className="m"> · {days === 0 ? T("today") : days === 1 ? T("tomorrow") : T("in {n} days", { n: days })}</span> : null}</span>
-          {amt ? <span>{T("Last dividend")} <b>${amt.toFixed(amt < 1 ? 3 : 2)}</b> <span className="m">{T("a share")}{pct != null ? ` · ${T("about {p}% of the price", { p: pct.toFixed(2) })}` : ""}</span></span> : null}
+          {amt ? <span>{T("Last dividend")} <b>${amt.toFixed(amt < 0.1 ? 3 : 2)}</b> <span className="m">{T("a share")}{pct != null ? ` · ${T("about {p}% of the price", { p: pct.toFixed(2) })}` : ""}</span></span> : null}
           {yld != null ? <span>{T("Last 12 months")} <b>${yr.toFixed(2)}</b> <span className="m">· {T("a yield of about {p}%", { p: yld.toFixed(1) })}</span></span> : null}
           {/* Yahoo's payment date can belong to the dividend just gone ex (Microsoft: ex 19 Nov, paid 10 Dec, next ex in
               February), so it is labelled as the next one's only when it falls on or after the next ex-date */}
