@@ -28,6 +28,7 @@ def _token(aal):
 
 
 def test_trading_needs_a_two_step_sign_in():
+    pytest.importorskip("fastapi")          # the data service's own packages (not installed in the main test job)
     from fastapi import HTTPException
 
     from service.app import Member, two_step
