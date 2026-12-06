@@ -74,6 +74,35 @@ async function proFrame(h) {
   await h.page.waitForSelector("main .prochart canvas", { timeout: 40000 }).catch(() => {});
   await h.settle(1200);
 }
+// A lower pane of the Pro chart, found by its title (Sonar, Volume…): its box on screen, and scrolling to it.
+async function paneBox(h, re) {
+  return h.page.evaluate((src) => {
+    const re = new RegExp(src);
+    const lab = [...document.querySelectorAll("main .prochart [data-pane]")].find((n) => re.test(n.textContent.trim()));
+    if (!lab) return null;
+    const host = lab.closest(".prochart"), hb = host.getBoundingClientRect(), lb = lab.getBoundingClientRect();
+    const next = [...document.querySelectorAll("main .prochart [data-pane]")].map((n) => n.getBoundingClientRect().top).filter((t) => t > lb.top + 5).sort((a, b) => a - b)[0];
+    const bottom = next || (hb.bottom - 30);
+    return { x: hb.left + 10, y: lb.top - 3, w: hb.width - 90, h: Math.max(40, bottom - lb.top) };
+  }, re.source).catch(() => null);
+}
+async function toPane(h, re, above = 280, ms = 1600) {
+  const y = await h.page.evaluate((src) => {
+    const re = new RegExp(src);
+    const lab = [...document.querySelectorAll("main .prochart [data-pane]")].find((n) => re.test(n.textContent.trim()));
+    return lab ? lab.getBoundingClientRect().top + window.scrollY : null;
+  }, re.source).catch(() => null);
+  if (y != null) await h.scroll(Math.max(0, y - above), ms);
+}
+async function setBuildup(h, on) {
+  const more = h.page.locator("main .promorebtn").first();
+  if (!(await more.count())) return;
+  const open = (await more.getAttribute("aria-expanded")) === "true";
+  if (!open) { await more.click().catch(() => {}); await h.wait(300); }
+  const box = h.page.locator("main .promore label.ptog").filter({ hasText: "Dot build-up" }).locator("input").first();
+  if (await box.count() && (await box.isChecked()) !== on) { await box.click().catch(() => {}); await h.wait(500); }
+  if (!open) { await more.click().catch(() => {}); await h.wait(300); }
+}
 async function proBox(h) { return h.page.locator("main .prochart").first().boundingBox().catch(() => null); }
 async function chip(h, re) { return h.page.locator("main .pro .chips.ind button").filter({ hasText: re }).first(); }
 async function setChip(h, re, on, film = true) {
@@ -82,10 +111,33 @@ async function setChip(h, re, on, film = true) {
   const is = (await c.getAttribute("aria-pressed")) === "true";
   if (is !== on) { if (film) await h.press(c, false); else await c.click().catch(() => {}); await h.wait(film ? 900 : 300); }
 }
+// 6 Dec 2026 (Angus: "we are not doing justice to our charts"): the chart videos film the Equities watchlist's
+// clearest uptrend (Trend +25 to +85), not whatever Bitcoin is doing that day; Bitcoin only if there is none.
+async function showcase(h) {
+  if (h.showcaseKey) return h.showcaseKey;
+  await warm(h, ["signals/equity"]);
+  await h.page.waitForSelector("table.sig tbody tr", { timeout: 60000 }).catch(() => {});
+  await h.settle(1500);
+  const href = await h.page.evaluate(() => {
+    let best = -1e9, out = null;
+    for (const r of document.querySelectorAll("table.sig tbody tr")) {
+      const a = r.querySelector('a[href^="#asset/"]'), c = r.querySelector("a.rcell");
+      if (!a || !c) continue;
+      const v = Number((c.textContent.match(/[−+-]?\d+/) || ["-999"])[0].replace("−", "-"));
+      const score = v >= 25 && v <= 85 ? 200 + v : v;
+      if (score > best) { best = score; out = a.getAttribute("href"); }
+    }
+    return best >= 225 ? out : null;
+  });
+  h.showcaseKey = href ? href.replace(/^#/, "").split("/").slice(0, 2).join("/") + "/chart" : "asset/Crypto%7Cbitcoin/chart";
+  return h.showcaseKey;
+}
 const chartSetup = (style) => async (h) => {
-  await warm(h, ["asset/Crypto%7Cbitcoin/chart"]);
+  await warm(h, [await showcase(h)]);
   await h.page.waitForSelector(STYLE, { timeout: 60000 }).catch(() => {});
   await h.settle(1200);
+  // Pro is set to day candles over 3 months before anything is filmed, whatever the account last used
+  if (style !== 2) { await chartStyle(h, 2); await proFrame(h); }
   await chartStyle(h, style);
   if (style === 2) for (const re of [/^\S*\s*RSI$/, /MACD/, /Liquidation levels/, /Fair value gaps/]) await setChip(h, re, false, false);
   if (style === 2) await proFrame(h);
@@ -106,7 +158,7 @@ const panelBtn = (h, n) => h.page.locator("header .panelbtn").nth(n);
 module.exports = {
   "g1-welcome": {
     setup: async (h) => {
-      await warm(h, ["signals", "tides", "ripples", "canvas", "journal", "snapshot"]);
+      await warm(h, ["signals/equity", "signals", "tides", "ripples", "canvas", "journal", "snapshot"]);
       await h.css(".gstart{display:none!important}");         // the Getting started list has its own video
       await h.page.waitForSelector(".tidecard", { timeout: 60000 }).catch(() => {});
       await h.settle(1500);
@@ -175,9 +227,10 @@ module.exports = {
         });
         return at;
       });
-      await h.press(h.page.locator("table.sig tbody tr").nth(pick).locator('a[href^="#asset/"]').first());
+      // not waiting for every card on the page to finish loading (that left 15 still seconds in the tour)
+      await h.press(h.page.locator("table.sig tbody tr").nth(pick).locator('a[href^="#asset/"]').first(), false);
       await h.page.waitForSelector("main nav.tabs", { timeout: 60000 }).catch(() => {});
-      await h.settle(1200);
+      await h.wait(1800);
       await h.moveTo(400, 240, 700);
     },
     // The Pro chart (Angus, 6 Dec 2026: show it, or people will think there is only the simple chart): switched on,
@@ -1530,7 +1583,7 @@ module.exports = {
     },
   },
   "c2-indicators-sonar": {
-    setup: chartSetup(2),
+    setup: async (h) => { await chartSetup(2)(h); await setBuildup(h, false); },
     chips: async (h) => {
       await h.scrollTo("main .pro", 1400);
       await h.spot("main .pro .chips.ind", 6);
@@ -1551,19 +1604,50 @@ module.exports = {
       await setChip(h, /^\S*\s*RSI$/, false);
       await h.wait(800);
     },
+    // 6 Dec 2026 (Angus: "you talk about Sonar and never actually show it"): the page scrolls down to the Sonar
+    // strip itself, runs along its dots, shows Dot build-up switched on, then the volume underneath.
     sonar: async (h) => {
       await setChip(h, /Sonar\s*$/, true);
       await setChip(h, /Sonar markers/, true);
-      const b = await proBox(h);
-      if (b) await h.moveTo(b.x + b.width * 0.3, b.y + b.height * 0.85, 1000);
+      await h.page.waitForSelector("main .prochart canvas").catch(() => {});
+      await h.wait(800);
       await h.part(1);
-      if (b) await h.moveTo(b.x + b.width * 0.8, b.y + b.height * 0.85, 1800);
+      await toPane(h, /^Sonar/, 300, 1800);
+      const p = await paneBox(h, /^Sonar/);
+      if (p) await h.moveTo(p.x + p.w * 0.15, p.y + p.h * 0.45, 900);
+      await h.part(2);
+      if (p) await h.moveTo(p.x + p.w * 0.55, p.y + p.h * 0.5, 2200);
+      if (p) await h.moveTo(p.x + p.w * 0.9, p.y + p.h * 0.45, 1800);
+    },
+    buildup: async (h) => {
+      const more = h.page.locator("main .promorebtn").first();
+      await h.scrollTo(more, 1400);
+      if (await more.count() && (await more.getAttribute("aria-expanded")) !== "true") await h.press(more, false);
+      await h.wait(500);
+      const tog = h.page.locator("main .promore label.ptog").filter({ hasText: "Dot build-up" }).first();
+      if (await tog.count()) { await h.spot(tog, 5); await h.glide(tog, 400); await h.part(1); await h.press(tog.locator("input"), false); await h.wait(600); await h.unspot(); }
+      if (await more.count()) await h.press(more, false);
+      await h.page.waitForSelector("main .prochart canvas").catch(() => {});
+      await h.wait(900);
+      await toPane(h, /^Sonar/, 300, 1800);
+      const p = await paneBox(h, /^Sonar/);
+      if (p) await h.moveTo(p.x + p.w * 0.6, p.y + p.h * 0.5, 1200);
+      await h.part(2);
+      if (p) await h.moveTo(p.x + p.w * 0.92, p.y + p.h * 0.5, 2000);
+    },
+    volume: async (h) => {
+      await toPane(h, /^Volume/, 260, 1600);
+      const p = await paneBox(h, /^Volume/);
+      if (p) await h.moveTo(p.x + p.w * 0.3, p.y + p.h * 0.6, 900);
+      await h.part(1);
+      if (p) await h.moveTo(p.x + p.w * 0.85, p.y + p.h * 0.6, 2200);
     },
     markers: async (h) => {
+      await h.scrollTo("main .prochart", 1800);
       const b = await proBox(h);
-      if (b) await h.moveTo(b.x + b.width * 0.5, b.y + b.height * 0.35, 1000);
+      if (b) await h.moveTo(b.x + b.width * 0.5, Math.min(b.y + 260, 700), 1000);
       await h.part(1);
-      if (b) await h.moveTo(b.x + b.width * 0.85, b.y + b.height * 0.3, 1400);
+      if (b) await h.moveTo(b.x + b.width * 0.85, Math.min(b.y + 300, 740), 1400);
       await h.part(2);
       const more = h.page.locator("main .promorebtn").first();
       if (await more.count()) { if ((await more.getAttribute("aria-expanded")) !== "true") await h.press(more, false); await h.wait(600); }

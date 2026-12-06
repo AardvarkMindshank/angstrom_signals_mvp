@@ -20,7 +20,17 @@
   {
    "id": "sonar",
    "title": "Sonar",
-   "say": "Sonar is a momentum strip under the price: | a wave that rises and falls, with dots where it turns."
+   "say": "Sonar is a momentum strip under the price. | Scroll down to it: a wave that rises and falls, | with green dots where momentum turns up, and red dots where it turns down."
+  },
+  {
+   "id": "buildup",
+   "title": "Dot build-up",
+   "say": "Switch on Dot build-up in More options, | and the strip shows momentum building towards the next dot, | so you can see one coming before it prints."
+  },
+  {
+   "id": "volume",
+   "title": "Volume",
+   "say": "Below Sonar sits volume: green on up days, red on down days. | Big bars show where real conviction was behind a move."
   },
   {
    "id": "markers",
