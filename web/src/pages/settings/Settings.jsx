@@ -375,6 +375,7 @@ function Alerts({ s, set, alerts, setAlert, account }) {
         {marketOn && <Borders reading="market" s={s} set={set} start={marketStart(a)} rows={MARKET_ROWS} />}
       </Section>
       <NewsAlerts s={s} set={set} />
+      <CompanyAlerts s={s} set={set} />
       <Sounds s={s} set={set} />
       <Section title={T("Other alerts")}>
         <Row title={<><Icon n="funnel" size={16} /> {T("Funnel alerts")}</>} help={T("A note when assets newly become Candidates in one of your funnels.")}>
@@ -589,6 +590,17 @@ function NewsAlerts({ s, set }) {
           )}
         </React.Fragment>
       ))}
+    </Section>
+  );
+}
+
+// 💵 Company events (dividend_alerts.py, 6 Dec 2026): off unless switched on (Angus).
+function CompanyAlerts({ s, set }) {
+  return (
+    <Section title={T("Company events")} sub={T("For the stocks on your watchlist and in your open positions.")}>
+      <Row title={<><Icon n="calendar" size={16} /> {T("Ex-dividend dates")}</>} help={T("The trading day before a stock goes ex-dividend: the dividend, and roughly how much lower the price usually opens. Off unless you switch it on.")}>
+        <Switch label={T("Ex-dividend dates")} on={s.dividend_alerts === true} onChange={(v) => set({ dividend_alerts: v })} />
+      </Row>
     </Section>
   );
 }

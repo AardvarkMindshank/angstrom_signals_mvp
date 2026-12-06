@@ -959,6 +959,69 @@ def _earnings_from_yahoo(symbol: str, today) -> tuple[str | None, bool]:
     return earliest_upcoming(dates, today), True
 
 
+def stock_dividend(symbol: str, today=None) -> dict | None:
+    """💵 A stock's dividend (6 Dec 2026), from Yahoo Finance: the next ex-dividend and payment dates when announced,
+    the last dividend per share and its ex-date, and the dividends of the last 12 months. {"pays": False} for a stock
+    that has paid none in two years; None when Yahoo couldn't be read (so a bad moment never wipes what is saved)."""
+    from datetime import date, datetime as _dt, timedelta as _td
+    today = today or date.today()
+
+    def day(v):
+        try:
+            if v is None:
+                return None
+            if isinstance(v, (list, tuple)):
+                v = v[0] if v else None
+            if isinstance(v, _dt):
+                return v.date()
+            if isinstance(v, date):
+                return v
+            return _dt.fromisoformat(str(v)[:10]).date()
+        except Exception:
+            return None
+    try:
+        t = _yahoo().Ticker(symbol)
+        divs = t.dividends
+        cal = t.calendar
+    except Exception:
+        return None
+    paid = []
+    try:
+        for when, amount in divs.items():
+            d = when.date() if hasattr(when, "date") else day(when)
+            if d and float(amount) > 0:
+                paid.append((d, float(amount)))
+    except Exception:
+        paid = []
+    paid.sort()
+    recent = [p for p in paid if p[0] >= today - _td(days=730)]
+    ex_next = day(cal.get("Ex-Dividend Date")) if isinstance(cal, dict) else None
+    pay_next = day(cal.get("Dividend Date")) if isinstance(cal, dict) else None
+    if not recent and not (ex_next and ex_next >= today):
+        return {"pays": False}
+    year = [a for d, a in paid if d > today - _td(days=365)]
+    last_d, last_a = (recent[-1] if recent else (None, None))
+    per_year = len(year) or None
+    out = {"pays": True, "last_ex": last_d.isoformat() if last_d else None,
+           "last_amount": round(last_a, 6) if last_a else None,
+           "year_total": round(sum(year), 6) if year else None, "per_year": per_year,
+           "next_ex": ex_next.isoformat() if ex_next and ex_next >= today else None,
+           "next_pay": pay_next.isoformat() if pay_next and pay_next >= today else None}
+    if out["next_ex"] and last_d and ex_next <= last_d:          # Yahoo's "next" is the one just paid
+        out["next_ex"] = None
+    return out
+
+
+def stock_dividends(tickers, today=None) -> dict[str, dict]:
+    """stock_dividend for each stock; a stock Yahoo couldn't answer for is left out."""
+    symbols = list(dict.fromkeys(str(x or "").strip().upper() for x in tickers or [] if str(x or "").strip()))
+    if not symbols:
+        return {}
+    with ThreadPoolExecutor(max_workers=min(4, len(symbols))) as pool:
+        got = dict(zip(symbols, pool.map(lambda s: stock_dividend(s, today), symbols)))
+    return {s: d for s, d in got.items() if d is not None}
+
+
 def stock_next_earnings(tickers, today=None) -> dict[str, str | None]:
     """Next report date for each stock, as YYYY-MM-DD, or None when the sources answered and none is known (an ETF, say).
     A stock whose lookup failed on every source is left out, so a bad moment never wipes a saved date."""

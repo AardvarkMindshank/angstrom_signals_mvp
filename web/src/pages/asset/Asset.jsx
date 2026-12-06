@@ -139,7 +139,7 @@ export default function Asset({ assetKey, tab, account }) {
         {on === "readings" && <Readings f={f} hist={hist} assetKey={assetKey} name={name} />}
         {on === "news" && <News rep={rep} score={m} at={row.sentiment_updated_at} subject={assetKey} bars={row.prices} ripplesQ={symbol} />}
         {(on === "derivatives" || on === "earnings") && <Derivatives row={row} crypto={crypto} who={who} price={f.latest_price ?? last.c} symbol={symbol} />}
-        {on === "conditions" && <Conditions sea={sea} crypto={crypto} />}
+        {on === "conditions" && <Conditions sea={sea} crypto={crypto} row={row} />}
         {on === "activity" && <Activity assetKey={assetKey} who={who} account={account} />}
         {on === "sets" && <Sets assetKey={assetKey} />}
         {on === "community" && <Community row={row} score={m} />}

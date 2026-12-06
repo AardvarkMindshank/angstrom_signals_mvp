@@ -707,6 +707,15 @@ def run_background_checks() -> None:
     except Exception as exc:
         print(f"News alerts skipped: {type(exc).__name__}: {str(exc)[:160]}")
 
+    # 💵 Ex-dividend alerts (dividend_alerts.py, off unless a member switches them on): once an hour.
+    if datetime.now(timezone.utc).minute < 10:
+        try:
+            import dividend_alerts
+
+            print(f"Ex-dividend alerts: {dividend_alerts.run(supabase)}")
+        except Exception as exc:
+            print(f"Ex-dividend alerts skipped: {type(exc).__name__}: {str(exc)[:160]}")
+
     # 🌊 Early re-reads (early_reread.py): when Ripples sees something big break about a watched asset or a market,
     # its balanced sentiment reading is made again now instead of waiting for its 12-hour turn.
     try:

@@ -342,6 +342,7 @@ table.t td { border-top-color: var(--ang-border); }
 .events li:first-child { border-top: 0; }
 .events .when { color: var(--ang-soft); font-variant-numeric: tabular-nums; text-align: right; }
 .tier { width: 9px; height: 9px; border-radius: 50%; background: var(--grey); }
+.tier.co { background: #7c3aed; border-radius: 2px; }   /* the company's own dates (earnings, ex-dividend) */
 .tier.t2, .tier.tflag, .tier.bad { background: var(--bad); } .tier.t1 { background: var(--gold); } .tier.good { background: var(--good); }
 @media (max-width: 640px) {
   .search { order: 3; flex-basis: 100%; max-width: none; }

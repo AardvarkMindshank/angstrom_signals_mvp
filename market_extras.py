@@ -9,6 +9,8 @@ from datetime import datetime, timezone
 
 EARNINGS_SECONDS = 12 * 3600          # as the classic app: a stock's report date is looked up twice a day
 EARNINGS_PER_RUN = 30
+DIVIDEND_SECONDS = 12 * 3600          # dividends (6 Dec 2026): looked up twice a day, as the report date
+DIVIDENDS_PER_RUN = 30
 STOCK_CAPS_PER_RUN = 40
 LOGOS_PER_RUN = 20
 
@@ -38,6 +40,21 @@ def earnings_due(catalog: dict, rows: dict, now: float | None = None) -> list[st
             continue
         checked = _stored_at((rows.get(asset_market_key(kind, aid)) or {}).get("earnings_checked_at"))
         if checked is None or now - checked >= EARNINGS_SECONDS:
+            due.append((checked or 0.0, str(aid).upper()))
+    return [t for _c, t in sorted(due)]
+
+
+def dividends_due(catalog: dict, rows: dict, now: float | None = None) -> list[str]:
+    """Stocks whose dividend was never looked up, or not in the last 12 hours; the oldest first."""
+    from market_store import _stored_at, asset_market_key
+
+    now = now or time.time()
+    due = []
+    for kind, aid in catalog:
+        if kind != "Stock":
+            continue
+        checked = _stored_at((rows.get(asset_market_key(kind, aid)) or {}).get("dividend_checked_at"))
+        if checked is None or now - checked >= DIVIDEND_SECONDS:
             due.append((checked or 0.0, str(aid).upper()))
     return [t for _c, t in sorted(due)]
 
@@ -80,6 +97,23 @@ def refresh_due(supabase, catalog: dict) -> None:
             print(f"Earnings dates: {len(found)} of {len(due)} stocks answered")
     except Exception as exc:
         print(f"Earnings dates skipped: {str(exc)[:160]}")
+    try:                               # 💵 dividends (6 Dec 2026)
+        from data_fetchers import stock_dividends
+        from market_store import save_dividends
+
+        # read on its own, so the earnings above keep working before sql/2027-01-08_dividends.sql is run
+        drows = {}
+        for i in range(0, len(keys), 150):
+            got = (supabase.table("asset_market").select("asset_key, dividend_checked_at")
+                   .in_("asset_key", keys[i:i + 150]).eq("kind", "Stock").execute().data or [])
+            drows.update({r["asset_key"]: r for r in got if isinstance(r, dict) and r.get("asset_key")})
+        due = dividends_due(catalog, drows)[:DIVIDENDS_PER_RUN]
+        if due:
+            found = stock_dividends(due)
+            save_dividends(supabase, found)
+            print(f"Dividends: {len(found)} of {len(due)} stocks answered")
+    except Exception as exc:
+        print(f"Dividends skipped: {str(exc)[:160]}")
     if minute % 30 < 5:                # market cap and rank, twice an hour (the classic app kept them 30 minutes)
         try:
             coins = [a for k, a in catalog if k == "Crypto"]

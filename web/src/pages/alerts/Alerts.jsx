@@ -29,6 +29,7 @@ const CATS = [
   ["radar", "radar", () => T("Radar scans"), (t) => t === "prism"],
   ["funnel", "funnel", () => T("Funnels: new Candidates"), (t) => t === "funnel"],
   ["study", "microscope", () => T("Studies"), (t) => t === "study"],
+  ["events", "calendar", () => T("Company events: ex-dividend dates"), (t) => t === "dividend"],
   ["journal", "notebook-pen", () => T("Journal and watchlist"), (t) => t === "journal_review" || t === "autowatch"],
   ["community", "users", () => T("Community"), (t) => [...QUIET, "chart_share"].includes(t)],
   ["us", "megaphone", () => T("From MarketNavi"), (t) => ["broadcast", "bulletin", "price_health"].includes(t)],
@@ -87,6 +88,10 @@ export default function Alerts() {
     if (n.alert_type === "price_health") return "#admin/system";
     if (n.alert_type === "bulletin") return "#admin/bulletins";
     if (n.alert_type === "broadcast") return null;
+    if (n.alert_type === "dividend") {                     // "div:SYM:date": the stock's Earnings & options tab
+      const sym = String(n.asset_symbol || "").split(":")[1] || n.asset_name || "";
+      return sym ? assetHref(`Stock|${sym.toUpperCase()}`, "earnings") : null;
+    }
     if (String(n.alert_type).startsWith("news_")) {        // a news alert opens Ripples, searched for what it is about
       // …and with the story it is about picked, when it names one (the key ends "@<story id>")
       const k = String(n.asset_symbol || ""), at = k.lastIndexOf("@"), id = at > 0 && /^\d+$/.test(k.slice(at + 1)) ? k.slice(at + 1) : "";

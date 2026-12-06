@@ -144,6 +144,15 @@ export async function maxPain(key) {
   } catch (e) { return null; }
 }
 
+// 💵 A stock's dividend facts (asset_market.dividend, kept by the worker from Yahoo; 6 Dec 2026). Read on its own, so a
+// missing column (before sql/2027-01-08_dividends.sql) never stops the asset page.
+export async function dividendOf(assetKey) {
+  try {
+    const { data, error } = await supabase.from("asset_market").select("dividend").eq("asset_key", assetKey).limit(1);
+    return error ? null : ((data && data[0] && data[0].dividend) || null);
+  } catch (e) { return null; }
+}
+
 export async function earningsHistory(ticker) {
   try {
     const today = new Date().toISOString().slice(0, 10);       // past reports only (the table also holds the next one)

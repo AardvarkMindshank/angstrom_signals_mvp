@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { T } from "../../lib/i18n.js";
-import { maxPain, earningsHistory } from "../../lib/assets.js";
+import { maxPain, earningsHistory, dividendOf } from "../../lib/assets.js";
 import { usd, compact, pct, tone, dayMonthYear, stamp, num } from "../../lib/format.js";
 import { assetOptions, assetMaxPain, assetMaxPainStack } from "../../lib/service.js";
 import MaxPainStack from "./MaxPainStack.jsx";
@@ -26,6 +26,7 @@ function EquityTab({ row, who, price }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 30 }}>
       <Earnings row={row} who={who} />
+      <Dividends row={row} price={price} />
       <Options opt={opt} price={price} />
       <MaxPain assetKey={row.asset_key} crypto={false} price={price} />
       <ShortInterest opt={opt} />
@@ -123,6 +124,33 @@ function Earnings({ row, who }) {
         <div className="facts">{past.map((p) => <span key={p.report_date}>{dayMonthYear(p.report_date)}</span>)}</div>
       </>)}
       <p className="sub" style={{ marginTop: 14 }}>{T("Prices often move sharply around an earnings report.")}</p>
+    </section>
+  );
+}
+
+// 💵 Dividends (6 Dec 2026, Angus): the next ex-dividend date matters to a trader: the price usually opens lower by about
+// the dividend that morning (a stop just under the price can be hit by it), and a long position held over it gets the
+// dividend while a short one pays it. The payment date is when the cash arrives; the price doesn't react to it.
+export const daysTo = (d) => (d ? Math.round((new Date(d + "T12:00:00Z") - Date.now()) / 864e5) : null);
+function Dividends({ row, price }) {
+  const [div, setDiv] = useState(undefined);
+  useEffect(() => { dividendOf(row.asset_key).then(setDiv); }, [row.asset_key]);
+  if (!div) return null;                                  // not looked up yet: nothing rather than a guess
+  const amt = div.last_amount, yr = div.year_total;
+  const pct = amt && price ? (amt / price) * 100 : null, yld = yr && price ? (yr / price) * 100 : null;
+  const days = daysTo(div.next_ex);
+  return (
+    <section className="card">
+      <h2>{T("Dividends")}</h2>
+      {!div.pays ? <p className="sub">{T("{name} hasn't paid a dividend in the last two years.", { name: row.asset_id })}</p> : (<>
+        <div className="facts" style={{ marginTop: 10 }}>
+          <span>{T("Next ex-dividend date")} <b>{div.next_ex ? dayMonthYear(div.next_ex) : T("not announced yet")}</b>{days != null && days >= 0 ? <span className="m"> · {days === 0 ? T("today") : days === 1 ? T("tomorrow") : T("in {n} days", { n: days })}</span> : null}</span>
+          {amt ? <span>{T("Last dividend")} <b>${amt.toFixed(amt < 1 ? 3 : 2)}</b> <span className="m">{T("a share")}{pct != null ? ` · ${T("about {p}% of the price", { p: pct.toFixed(2) })}` : ""}</span></span> : null}
+          {yld != null ? <span>{T("Last 12 months")} <b>${yr.toFixed(2)}</b> <span className="m">· {T("a yield of about {p}%", { p: yld.toFixed(1) })}</span></span> : null}
+          {div.next_pay ? <span>{T("Paid on")} <b>{dayMonthYear(div.next_pay)}</b></span> : div.last_ex ? <span>{T("Last ex-dividend date")} <b>{dayMonthYear(div.last_ex)}</b></span> : null}
+        </div>
+        <p className="sub" style={{ marginTop: 14 }}>{T("On the ex-dividend date the price usually opens lower by about the dividend, so a stop loss just under the price can be hit by it. A long position held over that date gets the dividend; a short one pays it.")}</p>
+      </>)}
     </section>
   );
 }

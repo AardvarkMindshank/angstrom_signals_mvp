@@ -1665,6 +1665,24 @@ def save_earnings(supabase, found: dict) -> None:
         _warn(exc)
 
 
+def save_dividends(supabase, found: dict) -> None:
+    """Store each stock's dividend facts (data_fetchers.stock_dividend), and that they were checked."""
+    now = datetime.now(timezone.utc).isoformat()
+    payload = []
+    for ticker, facts in (found or {}).items():
+        asset_id = _canonical_id("Stock", ticker)
+        if not asset_id or not isinstance(facts, dict):
+            continue
+        payload.append({"asset_key": asset_market_key("Stock", asset_id), "kind": "Stock", "asset_id": asset_id,
+                        "dividend": facts, "dividend_checked_at": now})
+    if not payload:
+        return
+    try:
+        supabase.table("asset_market").upsert(payload, on_conflict="asset_key", returning=MINIMAL).execute()
+    except Exception as exc:
+        _warn(exc)
+
+
 def earnings_status(rows, now=None) -> dict:
     """A plain summary of the saved earnings dates, for the Admin panel.
 
