@@ -252,3 +252,9 @@ the domain is registered, trimming to 90 seconds, and the daily schedule with an
   Journal tags the synced row "Placed by MarketNavi · plan …" by position ID. P&L, fees and dates always from the sync.
   Demo trades never reach the Journal; an Agent Portfolio is its own connection (check whether eToro also lists its
   trades under the main account).
+
+### Trading platforms after eToro (6 Dec 2026, Angus)
+- Order of work: finish the eToro demo rule book (docs/etoro_api_findings.md); then whichever exchange Drew moves to
+  from Binance (first priority, he will use it); then a Binance testnet lab; Kraken later (Angus has an account, not
+  yet used for trading). Kraken first needs a read-only connection for the Trade log, as Binance and Coinbase have.
+  Each platform gets its own lab and rule book; each trade plan names the platform whose rules it follows.
