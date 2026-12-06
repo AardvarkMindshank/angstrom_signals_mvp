@@ -1,0 +1,2050 @@
+{
+ "phone-day": {
+  "snapshot": {
+   "docW": 375,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "signals/crypto": {
+   "docW": 375,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "signals/equity": {
+   "docW": 375,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "tides": {
+   "docW": 375,
+   "over": [
+    "section.tnote \"Navigator · today's note, facts only, written from\" [16..379] y462",
+    "section.ttake \"Your take on the Tide's current reading Agree · 1 \" [16..379] y900"
+   ],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "alerts": {
+   "docW": 375,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "mood/crypto": {
+   "docW": 375,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "mood/equity": {
+   "docW": 375,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "journal": {
+   "docW": 375,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "journal/day": {
+   "docW": 375,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "journal/trades": {
+   "docW": 375,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "journal/review": {
+   "docW": 375,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "asset/Crypto%7Cbitcoin/chart": {
+   "docW": 375,
+   "over": [
+    "section.tiles.hero \"Price $43,494 +1.0% today · −27.5% week Trend −84 \" [-6..359] y320"
+   ],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "asset/Crypto%7Cbitcoin/readings": {
+   "docW": 375,
+   "over": [
+    "section.tiles.hero \"Price $43,494 +1.0% today · −27.5% week Trend −84 \" [-6..359] y320"
+   ],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "asset/Crypto%7Cbitcoin/sets": {
+   "docW": 375,
+   "over": [
+    "section.tiles.hero \"Price $43,494 +1.0% today · −27.5% week Trend −84 \" [-6..359] y320"
+   ],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "asset/Crypto%7Cbitcoin/news": {
+   "docW": 375,
+   "over": [
+    "section.tiles.hero \"Price $43,494 +1.0% today · −27.5% week Trend −84 \" [-6..359] y320"
+   ],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "asset/Crypto%7Cbitcoin/derivatives": {
+   "docW": 375,
+   "over": [
+    "section.tiles.hero \"Price $43,494 +1.0% today · −27.5% week Trend −84 \" [-6..359] y320",
+    "section.tiles.closed \"Open interest $9.3B −5.8% in 24 hours Funding rate\" [-6..359] y893"
+   ],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "asset/Crypto%7Cbitcoin/conditions": {
+   "docW": 375,
+   "over": [
+    "section.tiles.hero \"Price $43,494 +1.0% today · −27.5% week Trend −84 \" [-6..359] y320"
+   ],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "asset/Crypto%7Cbitcoin/activity": {
+   "docW": 375,
+   "over": [
+    "section.tiles.hero \"Price $43,494 +1.0% today · −27.5% week Trend −84 \" [-6..359] y320"
+   ],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "asset/Crypto%7Cbitcoin/community": {
+   "docW": 375,
+   "over": [
+    "section.tiles.hero \"Price $43,494 +1.0% today · −27.5% week Trend −84 \" [-6..359] y320"
+   ],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "asset/Stock%7CAAPL/earnings": {
+   "docW": 375,
+   "over": [
+    "section.tiles.hero \"Price $345.87 −0.3% today · −3.5% week Trend +27 U\" [-6..359] y320"
+   ],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "search/bitcoin": {
+   "docW": 375,
+   "over": [
+    "section.tiles.closed \"Headlines 36 in the last day or two News sentiment\" [-6..359] y248"
+   ],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "ripples": {
+   "docW": 375,
+   "over": [],
+   "clip": [],
+   "overlap": [
+    "span.rpraillbl \"TOPICS\" ⟷ button.rpchip.topic \"Economic Outlook\" y875",
+    "span.rpraillbl \"EQUITIES\" ⟷ button.rpchip \"NVDA×8\" y951",
+    "span.rpraillbl \"COMMODITIES\" ⟷ button.rpchip \"Gold\" y989",
+    "span.rptt \"Bitcoin fell 17% as spot ETFs saw $536 million in \" ⟷ span \"Upbeat news\" y2228",
+    "span.rpmeta \"SSBCrack · Sun 6 Dec · 08:07\" ⟷ span \"Downbeat news\" y2250",
+    "b \"SSBCrack\" ⟷ span \"Downbeat news\" y2250",
+    "span.rptt \"Exodus Movement CFO sells $19,345 in common stock \" ⟷ span.rpwide \"Bigger, brighter dot: more outlets carry it. Lines\" y2307",
+    "span.rpmeta \"Investing.com India +1 · Sun 6 Dec · 08:04\" ⟷ span.rpwide \"Bigger, brighter dot: more outlets carry it. Lines\" y2329",
+    "b \"Investing.com India\" ⟷ span.rpwide \"Bigger, brighter dot: more outlets carry it. Lines\" y2328"
+   ],
+   "errors": []
+  },
+  "canvas/groups": {
+   "docW": 375,
+   "over": [],
+   "clip": [],
+   "overlap": [
+    "span.t \"Momentum and stretch\" ⟷ h3 \"Rules: what the Group says\" y1194",
+    "span.s \"Has it run too far, or is it turning?\" ⟷ span.muted \"Checked top to bottom · first match wins · drag ⠿ \" y1215",
+    "div.what \"How far price has run\" ⟷ span.lbl \"Unknown\" y1274",
+    "button.on \"RSI (14)\" ⟷ span \"if a rule cannot be checked because a reading is m\" y1303",
+    "button \"Stochastic %K (14, 3)\" ⟷ span \"if a rule cannot be checked because a reading is m\" y1303",
+    "button \"Bollinger position (20, 2)\" ⟷ span \"if a rule cannot be checked because a reading is m\" y1335",
+    "button \"15m\" ⟷ span \"otherwise: every rule was checked and none matched\" y1437",
+    "button \"30m\" ⟷ span \"otherwise: every rule was checked and none matched\" y1437",
+    "button.on \"MACD line\" ⟷ h3 \"Confirmations and vetoes\" y1553",
+    "button \"MACD histogram\" ⟷ h3 \"Confirmations and vetoes\" y1553",
+    "button \"15m\" ⟷ span.muted \"Optional. A confirmation is reported as met or not\" y1591",
+    "button \"30m\" ⟷ span.muted \"Optional. A confirmation is reported as met or not\" y1591",
+    "button \"1h\" ⟷ span.muted \"Optional. A confirmation is reported as met or not\" y1591",
+    "button \"4h\" ⟷ span.muted \"Optional. A confirmation is reported as met or not\" y1591",
+    "button \"12h\" ⟷ span.muted \"Optional. A confirmation is reported as met or not\" y1591",
+    "button.on \"1D\" ⟷ span.muted \"Optional. A confirmation is reported as met or not\" y1591",
+    "button \"1W\" ⟷ span.muted \"Optional. A confirmation is reported as met or not\" y1591",
+    "div \"Price action\" ⟷ button \"+ Confirmation\" y1639",
+    "button \"7-candle move\" ⟷ h2 \"Checks\" y1731",
+    "button \"15m\" ⟷ p.note.bad \"Can't save: Add at least one signal.\" y1769"
+   ],
+   "errors": []
+  },
+  "canvas/sets": {
+   "docW": 375,
+   "over": [],
+   "clip": [],
+   "overlap": [
+    "button \"Moving average (EMA or SMA, any length)\" ⟷ h3 \"Decision: when does this Set say Yes?\" y1207",
+    "button \"Moving averages (50, 200)\" ⟷ span.lbl \"ALL · AND\" y1239",
+    "button \"15m\" ⟷ span.muted \"Every line in this box must hold. An ANY box insid\" y1277",
+    "button \"30m\" ⟷ span.muted \"Every line in this box must hold. An ANY box insid\" y1277",
+    "button \"1h\" ⟷ span.muted \"Every line in this box must hold. An ANY box insid\" y1277",
+    "button \"4h\" ⟷ span.muted \"Every line in this box must hold. An ANY box insid\" y1277",
+    "button \"12h\" ⟷ span.muted \"Every line in this box must hold. An ANY box insid\" y1277",
+    "button.on \"1D\" ⟷ span.muted \"Every line in this box must hold. An ANY box insid\" y1277",
+    "button \"1W\" ⟷ span.muted \"Every line in this box must hold. An ANY box insid\" y1277",
+    "div.muted \"condition only\" ⟷ span.muted \"Every line in this box must hold. An ANY box insid\" y1303",
+    "span.t \"Momentum and stretch\" ⟷ div.muted \"Add a Group or a Condition signal first; then its \" y1341",
+    "span.s \"Has it run too far, or is it turning?\" ⟷ button \"+ Line\" y1361",
+    "span.s \"Has it run too far, or is it turning?\" ⟷ button \"+ ANY (OR) box\" y1361",
+    "div \"Overbought / oversold\" ⟷ button \"+ ⏭ THEN box\" y1401",
+    "button \"Bollinger position (20, 2)\" ⟷ div.muted \"Yes: every line holds (an ANY box: at least one of\" y1482",
+    "button \"Stoch RSI pair (OHLC4)\" ⟷ div.muted \"Yes: every line holds (an ANY box: at least one of\" y1514",
+    "button \"Stochastic on OHLC4\" ⟷ div.muted \"No: at least one line fails, even if others are mi\" y1546",
+    "button.sq \"+\" ⟷ div.muted \"Yes: every line holds (an ANY box: at least one of\" y1495",
+    "button.on \"MACD line\" ⟷ h2 \"Checks\" y1699",
+    "button \"15m\" ⟷ p.note.bad \"Can't save: Add at least one Group or signal.\" y1737"
+   ],
+   "errors": []
+  },
+  "canvas/radar": {
+   "docW": 375,
+   "over": [],
+   "clip": [],
+   "overlap": [
+    "div \"EMA 20 vs EMA 50\" ⟷ h3 \"Radar Scans\" y924",
+    "div.line \"The 20-candle average above the 50-candle one for \" ⟷ span.muted \"1 of 5 scheduled · paused and Play-only scans don'\" y958",
+    "button \"Weekly\" ⟷ div.drop.newdrop.muted \"Drop a Set here to start a new scan. It scans your\" y1051",
+    "button.on \"Daily\" ⟷ div.drop.newdrop.muted \"Drop a Set here to start a new scan. It scans your\" y1051",
+    "button \"12h\" ⟷ div.drop.newdrop.muted \"Drop a Set here to start a new scan. It scans your\" y1051",
+    "button \"4h\" ⟷ div.drop.newdrop.muted \"Drop a Set here to start a new scan. It scans your\" y1051",
+    "span.m \"more…\" ⟷ div.drop.newdrop.muted \"Drop a Set here to start a new scan. It scans your\" y1088",
+    "div \"Bitcoin trend filter\" ⟷ span.nm \"Dip in my uptrend\" y1184",
+    "div \"Bitcoin trend filter\" ⟷ span.tag \"v1\" y1184",
+    "div \"Bitcoin trend filter\" ⟷ span.y \"Yes 0\" y1184",
+    "div \"Bitcoin trend filter\" ⟷ span.n \"No 14\" y1184",
+    "div \"Trend and Flow agree (demo)\" ⟷ p.sub \"Answers are descriptive readings, not forecasts or\" y1325",
+    "div.line \"Trend and Flow both Bullish (a teaching example).\" ⟷ p.sub \"Answers are descriptive readings, not forecasts or\" y1359"
+   ],
+   "errors": []
+  },
+  "canvas/funnels": {
+   "docW": 375,
+   "over": [],
+   "clip": [],
+   "overlap": [
+    "div \"EMA 20 vs EMA 50\" ⟷ span.muted \"Widest at the top: each stage checks only what pas\" y1468",
+    "div.line \"The 20-candle average above the 50-candle one for \" ⟷ span.muted \"Widest at the top: each stage checks only what pas\" y1485",
+    "summary \"Look inside\" ⟷ label \"Size All eligible Top 50 by market cap Top 100 by \" y1585",
+    "div \"Bitcoin trend filter\" ⟷ label \"Size All eligible Top 50 by market cap Top 100 by \" y1625",
+    "div \"Bitcoin trend filter\" ⟷ label \"Traded a day, at least No extra minimum $250k $1M \" y1644",
+    "div.line \"Bitcoin itself is in an uptrend.\" ⟷ label \"Traded a day, at least No extra minimum $250k $1M \" y1661",
+    "span.m \"more…\" ⟷ span.qq \"Is the big picture right?\" y1847",
+    "summary \"Look inside\" ⟷ span.setnm \"EMA 20 above EMA 50 (daily)\" y1884",
+    "div \"Higher timeframes agree\" ⟷ span.setnm \"Daily uptrend, WaveTrend turned up\" y2083",
+    "span.s \"Enter on a pause inside a trend\" ⟷ span.qo \"→ Watchlist\" y2260",
+    "div \"Pullback entry (1-hour)\" ⟷ span.qo \"→ Shortlist\" y2463",
+    "div.line \"On the 1-hour chart, price comes back to its avera\" ⟷ span.setnm \"EMA 20 above EMA 50 (4-hour)\" y2480",
+    "summary \"Look inside\" ⟷ button \"↑\" y2580",
+    "div \"Trend up, not overstretched (demo)\" ⟷ span.qq \"Is there an entry now?\" y2620",
+    "div \"Trend up, not overstretched (demo)\" ⟷ span.qo \"→ Candidate\" y2620",
+    "div \"Trend up, not overstretched (demo)\" ⟷ span.setnm \"Pullback entry (long, 1-hour)\" y2660",
+    "div.line \"Trend up, not overstretched, news not negative (a \" ⟷ div.spout \"Candidates\" y2694"
+   ],
+   "errors": []
+  },
+  "canvas/soundings": {
+   "docW": 375,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "help": {
+   "docW": 375,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "settings/account": {
+   "docW": 375,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "settings/display": {
+   "docW": 375,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "settings/markets": {
+   "docW": 375,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "settings/alerts": {
+   "docW": 375,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "settings/logbook": {
+   "docW": 375,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "settings/ai": {
+   "docW": 375,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "settings/privacy": {
+   "docW": 375,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "settings/canvas": {
+   "docW": 375,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "settings/ripples": {
+   "docW": 375,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  }
+ },
+ "phone-night": {
+  "snapshot": {
+   "docW": 375,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "signals/crypto": {
+   "docW": 375,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "signals/equity": {
+   "docW": 375,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "tides": {
+   "docW": 375,
+   "over": [
+    "section.tnote \"Navigator · today's note, facts only, written from\" [16..379] y462",
+    "section.ttake \"Your take on the Tide's current reading Agree · 1 \" [16..379] y900"
+   ],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "alerts": {
+   "docW": 375,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "mood/crypto": {
+   "docW": 375,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "mood/equity": {
+   "docW": 375,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "journal": {
+   "docW": 375,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "journal/day": {
+   "docW": 375,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "journal/trades": {
+   "docW": 375,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "journal/review": {
+   "docW": 375,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "asset/Crypto%7Cbitcoin/chart": {
+   "docW": 375,
+   "over": [
+    "section.tiles.hero \"Price $43,346 +0.6% today · −27.8% week Trend −84 \" [-6..359] y320"
+   ],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "asset/Crypto%7Cbitcoin/readings": {
+   "docW": 375,
+   "over": [
+    "section.tiles.hero \"Price $43,346 +0.6% today · −27.8% week Trend −84 \" [-6..359] y320"
+   ],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "asset/Crypto%7Cbitcoin/sets": {
+   "docW": 375,
+   "over": [
+    "section.tiles.hero \"Price $43,346 +0.6% today · −27.8% week Trend −84 \" [-6..359] y320"
+   ],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "asset/Crypto%7Cbitcoin/news": {
+   "docW": 375,
+   "over": [
+    "section.tiles.hero \"Price $43,346 +0.6% today · −27.8% week Trend −84 \" [-6..359] y320"
+   ],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "asset/Crypto%7Cbitcoin/derivatives": {
+   "docW": 375,
+   "over": [
+    "section.tiles.hero \"Price $43,346 +0.6% today · −27.8% week Trend −84 \" [-6..359] y320",
+    "section.tiles.closed \"Open interest $9.3B −5.8% in 24 hours Funding rate\" [-6..359] y893"
+   ],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "asset/Crypto%7Cbitcoin/conditions": {
+   "docW": 375,
+   "over": [
+    "section.tiles.hero \"Price $43,346 +0.6% today · −27.8% week Trend −84 \" [-6..359] y320"
+   ],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "asset/Crypto%7Cbitcoin/activity": {
+   "docW": 375,
+   "over": [
+    "section.tiles.hero \"Price $43,346 +0.6% today · −27.8% week Trend −84 \" [-6..359] y320"
+   ],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "asset/Crypto%7Cbitcoin/community": {
+   "docW": 375,
+   "over": [
+    "section.tiles.hero \"Price $43,346 +0.6% today · −27.8% week Trend −84 \" [-6..359] y320"
+   ],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "asset/Stock%7CAAPL/earnings": {
+   "docW": 375,
+   "over": [
+    "section.tiles.hero \"Price $345.87 −0.3% today · −3.5% week Trend +27 U\" [-6..359] y320"
+   ],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "search/bitcoin": {
+   "docW": 375,
+   "over": [
+    "section.tiles.closed \"Headlines 36 in the last day or two News sentiment\" [-6..359] y248"
+   ],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "ripples": {
+   "docW": 375,
+   "over": [],
+   "clip": [],
+   "overlap": [
+    "span.rpraillbl \"TOPICS\" ⟷ button.rpchip.topic \"Economic Outlook\" y875",
+    "span.rpraillbl \"EQUITIES\" ⟷ button.rpchip \"NVDA×7\" y951",
+    "span.rpraillbl \"COMMODITIES\" ⟷ button.rpchip \"Gold\" y989",
+    "span.rpmeta \"Simply Wall St · Sun 6 Dec · 08:10\" ⟷ p.rpsoft.rphint \"Tap a story or an asset to see what it touches.\" y2134",
+    "b \"Simply Wall St\" ⟷ p.rpsoft.rphint \"Tap a story or an asset to see what it touches.\" y2133",
+    "span.rptt \"Form 4 Core Laboratories NV: Sow Hang Teo (CAO & T\" ⟷ span \"Upbeat news\" y2190",
+    "span.rpmeta \"Investing.com Nigeria +1 · Sun 6 Dec · 08:09\" ⟷ span \"Downbeat news\" y2229",
+    "b \"Investing.com Nigeria\" ⟷ span \"Downbeat news\" y2211",
+    "span.rptt \"Bitcoin fell 17% as spot ETFs saw $536 million in \" ⟷ span.rpwide \"Bigger, brighter dot: more outlets carry it. Lines\" y2302"
+   ],
+   "errors": []
+  },
+  "canvas/groups": {
+   "docW": 375,
+   "over": [],
+   "clip": [],
+   "overlap": [
+    "span.t \"Momentum and stretch\" ⟷ h3 \"Rules: what the Group says\" y1194",
+    "span.s \"Has it run too far, or is it turning?\" ⟷ span.muted \"Checked top to bottom · first match wins · drag ⠿ \" y1215",
+    "div.what \"How far price has run\" ⟷ span.lbl \"Unknown\" y1274",
+    "button.on \"RSI (14)\" ⟷ span \"if a rule cannot be checked because a reading is m\" y1303",
+    "button \"Stochastic %K (14, 3)\" ⟷ span \"if a rule cannot be checked because a reading is m\" y1303",
+    "button \"Bollinger position (20, 2)\" ⟷ span \"if a rule cannot be checked because a reading is m\" y1335",
+    "button \"15m\" ⟷ span \"otherwise: every rule was checked and none matched\" y1437",
+    "button \"30m\" ⟷ span \"otherwise: every rule was checked and none matched\" y1437",
+    "button.on \"MACD line\" ⟷ h3 \"Confirmations and vetoes\" y1553",
+    "button \"MACD histogram\" ⟷ h3 \"Confirmations and vetoes\" y1553",
+    "button \"15m\" ⟷ span.muted \"Optional. A confirmation is reported as met or not\" y1591",
+    "button \"30m\" ⟷ span.muted \"Optional. A confirmation is reported as met or not\" y1591",
+    "button \"1h\" ⟷ span.muted \"Optional. A confirmation is reported as met or not\" y1591",
+    "button \"4h\" ⟷ span.muted \"Optional. A confirmation is reported as met or not\" y1591",
+    "button \"12h\" ⟷ span.muted \"Optional. A confirmation is reported as met or not\" y1591",
+    "button.on \"1D\" ⟷ span.muted \"Optional. A confirmation is reported as met or not\" y1591",
+    "button \"1W\" ⟷ span.muted \"Optional. A confirmation is reported as met or not\" y1591",
+    "div \"Price action\" ⟷ button \"+ Confirmation\" y1639",
+    "button \"7-candle move\" ⟷ h2 \"Checks\" y1731",
+    "button \"15m\" ⟷ p.note.bad \"Can't save: Add at least one signal.\" y1769"
+   ],
+   "errors": []
+  },
+  "canvas/sets": {
+   "docW": 375,
+   "over": [],
+   "clip": [],
+   "overlap": [
+    "button \"Moving average (EMA or SMA, any length)\" ⟷ h3 \"Decision: when does this Set say Yes?\" y1207",
+    "button \"Moving averages (50, 200)\" ⟷ span.lbl \"ALL · AND\" y1239",
+    "button \"15m\" ⟷ span.muted \"Every line in this box must hold. An ANY box insid\" y1277",
+    "button \"30m\" ⟷ span.muted \"Every line in this box must hold. An ANY box insid\" y1277",
+    "button \"1h\" ⟷ span.muted \"Every line in this box must hold. An ANY box insid\" y1277",
+    "button \"4h\" ⟷ span.muted \"Every line in this box must hold. An ANY box insid\" y1277",
+    "button \"12h\" ⟷ span.muted \"Every line in this box must hold. An ANY box insid\" y1277",
+    "button.on \"1D\" ⟷ span.muted \"Every line in this box must hold. An ANY box insid\" y1277",
+    "button \"1W\" ⟷ span.muted \"Every line in this box must hold. An ANY box insid\" y1277",
+    "div.muted \"condition only\" ⟷ span.muted \"Every line in this box must hold. An ANY box insid\" y1303",
+    "span.t \"Momentum and stretch\" ⟷ div.muted \"Add a Group or a Condition signal first; then its \" y1341",
+    "span.s \"Has it run too far, or is it turning?\" ⟷ button \"+ Line\" y1361",
+    "span.s \"Has it run too far, or is it turning?\" ⟷ button \"+ ANY (OR) box\" y1361",
+    "div \"Overbought / oversold\" ⟷ button \"+ ⏭ THEN box\" y1401",
+    "button \"Bollinger position (20, 2)\" ⟷ div.muted \"Yes: every line holds (an ANY box: at least one of\" y1482",
+    "button \"Stoch RSI pair (OHLC4)\" ⟷ div.muted \"Yes: every line holds (an ANY box: at least one of\" y1514",
+    "button \"Stochastic on OHLC4\" ⟷ div.muted \"No: at least one line fails, even if others are mi\" y1546",
+    "button.sq \"+\" ⟷ div.muted \"Yes: every line holds (an ANY box: at least one of\" y1495",
+    "button.on \"MACD line\" ⟷ h2 \"Checks\" y1699",
+    "button \"15m\" ⟷ p.note.bad \"Can't save: Add at least one Group or signal.\" y1737"
+   ],
+   "errors": []
+  },
+  "canvas/radar": {
+   "docW": 375,
+   "over": [],
+   "clip": [],
+   "overlap": [
+    "div \"EMA 20 vs EMA 50\" ⟷ h3 \"Radar Scans\" y924",
+    "div.line \"The 20-candle average above the 50-candle one for \" ⟷ span.muted \"1 of 5 scheduled · paused and Play-only scans don'\" y958",
+    "button \"Weekly\" ⟷ div.drop.newdrop.muted \"Drop a Set here to start a new scan. It scans your\" y1051",
+    "button.on \"Daily\" ⟷ div.drop.newdrop.muted \"Drop a Set here to start a new scan. It scans your\" y1051",
+    "button \"12h\" ⟷ div.drop.newdrop.muted \"Drop a Set here to start a new scan. It scans your\" y1051",
+    "button \"4h\" ⟷ div.drop.newdrop.muted \"Drop a Set here to start a new scan. It scans your\" y1051",
+    "span.m \"more…\" ⟷ div.drop.newdrop.muted \"Drop a Set here to start a new scan. It scans your\" y1088",
+    "div \"Bitcoin trend filter\" ⟷ span.nm \"Dip in my uptrend\" y1184",
+    "div \"Bitcoin trend filter\" ⟷ span.tag \"v1\" y1184",
+    "div \"Bitcoin trend filter\" ⟷ span.y \"Yes 0\" y1184",
+    "div \"Bitcoin trend filter\" ⟷ span.n \"No 14\" y1184",
+    "div \"Trend and Flow agree (demo)\" ⟷ p.sub \"Answers are descriptive readings, not forecasts or\" y1325",
+    "div.line \"Trend and Flow both Bullish (a teaching example).\" ⟷ p.sub \"Answers are descriptive readings, not forecasts or\" y1359"
+   ],
+   "errors": []
+  },
+  "canvas/funnels": {
+   "docW": 375,
+   "over": [],
+   "clip": [],
+   "overlap": [
+    "div \"EMA 20 vs EMA 50\" ⟷ span.muted \"Widest at the top: each stage checks only what pas\" y1468",
+    "div.line \"The 20-candle average above the 50-candle one for \" ⟷ span.muted \"Widest at the top: each stage checks only what pas\" y1485",
+    "summary \"Look inside\" ⟷ label \"Size All eligible Top 50 by market cap Top 100 by \" y1585",
+    "div \"Bitcoin trend filter\" ⟷ label \"Size All eligible Top 50 by market cap Top 100 by \" y1625",
+    "div \"Bitcoin trend filter\" ⟷ label \"Traded a day, at least No extra minimum $250k $1M \" y1644",
+    "div.line \"Bitcoin itself is in an uptrend.\" ⟷ label \"Traded a day, at least No extra minimum $250k $1M \" y1661",
+    "span.m \"more…\" ⟷ span.qq \"Is the big picture right?\" y1847",
+    "summary \"Look inside\" ⟷ span.setnm \"EMA 20 above EMA 50 (daily)\" y1884",
+    "div \"Higher timeframes agree\" ⟷ span.setnm \"Daily uptrend, WaveTrend turned up\" y2083",
+    "span.s \"Enter on a pause inside a trend\" ⟷ span.qo \"→ Watchlist\" y2260",
+    "div \"Pullback entry (1-hour)\" ⟷ span.qo \"→ Shortlist\" y2463",
+    "div.line \"On the 1-hour chart, price comes back to its avera\" ⟷ span.setnm \"EMA 20 above EMA 50 (4-hour)\" y2480",
+    "summary \"Look inside\" ⟷ button \"↑\" y2580",
+    "div \"Trend up, not overstretched (demo)\" ⟷ span.qq \"Is there an entry now?\" y2620",
+    "div \"Trend up, not overstretched (demo)\" ⟷ span.qo \"→ Candidate\" y2620",
+    "div \"Trend up, not overstretched (demo)\" ⟷ span.setnm \"Pullback entry (long, 1-hour)\" y2660",
+    "div.line \"Trend up, not overstretched, news not negative (a \" ⟷ div.spout \"Candidates\" y2694"
+   ],
+   "errors": []
+  },
+  "canvas/soundings": {
+   "docW": 375,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "help": {
+   "docW": 375,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "settings/account": {
+   "docW": 375,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "settings/display": {
+   "docW": 375,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "settings/markets": {
+   "docW": 375,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "settings/alerts": {
+   "docW": 375,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "settings/logbook": {
+   "docW": 375,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "settings/ai": {
+   "docW": 375,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "settings/privacy": {
+   "docW": 375,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "settings/canvas": {
+   "docW": 375,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "settings/ripples": {
+   "docW": 375,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  }
+ },
+ "phone-land-day": {
+  "snapshot": {
+   "docW": 812,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "signals/crypto": {
+   "docW": 812,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "signals/equity": {
+   "docW": 812,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "tides": {
+   "docW": 812,
+   "over": [],
+   "clip": [],
+   "overlap": [
+    "span.stday \"6\" ⟷ span.stday.strong \"Mon, Dec 7\" y1384",
+    "span.stday.strong \"Mon, Dec 7\" ⟷ span.stday \"8\" y1383",
+    "span.stday \"13\" ⟷ span.stday.strong \"Mon, Dec 14\" y1384",
+    "span.stday.strong \"Mon, Dec 14\" ⟷ span.stday \"15\" y1383",
+    "span.stday \"20\" ⟷ span.stday.strong \"Mon, Dec 21\" y1384",
+    "span.stday.strong \"Mon, Dec 21\" ⟷ span.stday \"22\" y1383",
+    "b \"US stock markets closed (Christmas Day)\" ⟷ span.stline \"Fri, Dec 25, 09:30 PM\" y1066"
+   ],
+   "errors": []
+  },
+  "alerts": {
+   "docW": 812,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "mood/crypto": {
+   "docW": 812,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "mood/equity": {
+   "docW": 812,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "journal": {
+   "docW": 812,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "journal/day": {
+   "docW": 812,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "journal/trades": {
+   "docW": 812,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "journal/review": {
+   "docW": 812,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "asset/Crypto%7Cbitcoin/chart": {
+   "docW": 812,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "asset/Crypto%7Cbitcoin/readings": {
+   "docW": 812,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "asset/Crypto%7Cbitcoin/sets": {
+   "docW": 812,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "asset/Crypto%7Cbitcoin/news": {
+   "docW": 812,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "asset/Crypto%7Cbitcoin/derivatives": {
+   "docW": 812,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "asset/Crypto%7Cbitcoin/conditions": {
+   "docW": 812,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "asset/Crypto%7Cbitcoin/activity": {
+   "docW": 812,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "asset/Crypto%7Cbitcoin/community": {
+   "docW": 812,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "asset/Stock%7CAAPL/earnings": {
+   "docW": 812,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "search/bitcoin": {
+   "docW": 812,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "ripples": {
+   "docW": 812,
+   "over": [],
+   "clip": [],
+   "overlap": [
+    "span.rpraillbl \"EQUITIES\" ⟷ button.rpchip \"MSFT×4\" y1068",
+    "span.rpraillbl \"EQUITIES\" ⟷ span \"×4\" y1068",
+    "span.rpyis \"quiet\" ⟷ span.rpkicker.gold \"FOR YOU\" y1197",
+    "span.rptt \"Form 4 Core Laboratories NV: Sow Hang Teo (CAO & T\" ⟷ span \"Upbeat news\" y2295",
+    "span.rptt \"Form 4 Core Laboratories NV: Sow Hang Teo (CAO & T\" ⟷ span.rpwide \"Bigger, brighter dot: more outlets carry it. Lines\" y2312"
+   ],
+   "errors": []
+  },
+  "canvas/groups": {
+   "docW": 812,
+   "over": [],
+   "clip": [],
+   "overlap": [
+    "div.what \"How far price has run\" ⟷ div.muted \"Drag signals here, or tap + in the list.\" y1352",
+    "button \"Stochastic on OHLC4\" ⟷ h3 \"Rules: what the Group says\" y1509",
+    "button \"15m\" ⟷ span.lbl \"Unknown\" y1547",
+    "button \"30m\" ⟷ span.lbl \"Unknown\" y1547",
+    "button \"1h\" ⟷ span \"if a rule cannot be checked because a reading is m\" y1547",
+    "button \"4h\" ⟷ span \"if a rule cannot be checked because a reading is m\" y1547",
+    "button \"12h\" ⟷ span \"if a rule cannot be checked because a reading is m\" y1547",
+    "button.on \"1D\" ⟷ span \"if a rule cannot be checked because a reading is m\" y1547",
+    "button \"1W\" ⟷ span \"if a rule cannot be checked because a reading is m\" y1547",
+    "button \"15m\" ⟷ span.muted \"Optional. A confirmation is reported as met or not\" y1750",
+    "button \"30m\" ⟷ span.muted \"Optional. A confirmation is reported as met or not\" y1750",
+    "button \"1h\" ⟷ span.muted \"Optional. A confirmation is reported as met or not\" y1750",
+    "button \"4h\" ⟷ span.muted \"Optional. A confirmation is reported as met or not\" y1750",
+    "button \"12h\" ⟷ span.muted \"Optional. A confirmation is reported as met or not\" y1750",
+    "button.on \"1D\" ⟷ span.muted \"Optional. A confirmation is reported as met or not\" y1750",
+    "button \"1W\" ⟷ span.muted \"Optional. A confirmation is reported as met or not\" y1750",
+    "div \"Price action\" ⟷ button \"+ Confirmation\" y1798",
+    "button.on \"RSI divergence\" ⟷ button.primary \"Save as a new Group\" y2110"
+   ],
+   "errors": []
+  },
+  "canvas/sets": {
+   "docW": 812,
+   "over": [],
+   "clip": [],
+   "overlap": [
+    "div.muted \"condition only\" ⟷ div.muted \"Drag Groups or signals here, or tap +.\" y1341",
+    "button \"Stochastic %K (14, 3)\" ⟷ span.lbl \"ALL · AND\" y1541",
+    "button \"Stochastic %K (14, 3)\" ⟷ span.muted \"Every line in this box must hold. An ANY box insid\" y1541",
+    "button \"Bollinger position (20, 2)\" ⟷ div.muted \"Add a Group or a Condition signal first; then its \" y1573",
+    "button \"Stoch RSI pair (OHLC4)\" ⟷ button \"+ Line\" y1605",
+    "button \"Stoch RSI pair (OHLC4)\" ⟷ button \"+ ANY (OR) box\" y1605",
+    "button \"15m\" ⟷ div.muted \"Yes: every line holds (an ANY box: at least one of\" y1675",
+    "button \"30m\" ⟷ div.muted \"Yes: every line holds (an ANY box: at least one of\" y1675",
+    "button \"1h\" ⟷ div.muted \"Yes: every line holds (an ANY box: at least one of\" y1675",
+    "button \"4h\" ⟷ div.muted \"Yes: every line holds (an ANY box: at least one of\" y1675",
+    "button \"12h\" ⟷ div.muted \"Yes: every line holds (an ANY box: at least one of\" y1675",
+    "button.on \"1D\" ⟷ div.muted \"Yes: every line holds (an ANY box: at least one of\" y1675",
+    "button \"1W\" ⟷ div.muted \"Yes: every line holds (an ANY box: at least one of\" y1675",
+    "button.sq \"+\" ⟷ div.muted \"Add a Group or a Condition signal first; then its \" y1559",
+    "div \"MACD\" ⟷ div.muted \"Unknown: nothing fails, but something needed is mi\" y1723",
+    "div.what \"Momentum from two averages and the gap between the\" ⟷ div.muted \"Unknown: nothing fails, but something needed is mi\" y1743",
+    "button \"15m\" ⟷ p.note.bad \"Can't save: Add at least one Group or signal.\" y1877",
+    "button \"30m\" ⟷ p.note.bad \"Can't save: Add at least one Group or signal.\" y1877",
+    "button \"1h\" ⟷ p.note.bad \"Can't save: Add at least one Group or signal.\" y1877",
+    "button \"4h\" ⟷ p.note.bad \"Can't save: Add at least one Group or signal.\" y1877"
+   ],
+   "errors": []
+  },
+  "canvas/radar": {
+   "docW": 812,
+   "over": [],
+   "clip": [],
+   "overlap": [
+    "div.line \"Bitcoin itself is in an uptrend.\" ⟷ h3 \"Radar Scans\" y1244",
+    "div.line \"Bitcoin itself is in an uptrend.\" ⟷ span.muted \"1 of 5 scheduled · paused and Play-only scans don'\" y1244",
+    "summary \"Look inside\" ⟷ div.drop.newdrop.muted \"Drop a Set here to start a new scan. It scans your\" y1309",
+    "button.sq \"+\" ⟷ span.muted \"1 of 5 scheduled · paused and Play-only scans don'\" y1257",
+    "div \"Trend and Flow agree (demo)\" ⟷ span.nm \"Dip in my uptrend\" y1389",
+    "span.m \"more…\" ⟷ p.sub \"Answers are descriptive readings, not forecasts or\" y1451",
+    "button.sq \"+\" ⟷ span \"next in 22h 11m\" y1417"
+   ],
+   "errors": []
+  },
+  "canvas/funnels": {
+   "docW": 812,
+   "over": [],
+   "clip": [],
+   "overlap": [
+    "summary \"Look inside\" ⟷ h3 \"Stages\" y1527",
+    "summary \"Look inside\" ⟷ span.muted \"Widest at the top: each stage checks only what pas\" y1526",
+    "div \"Trend and Flow agree (demo)\" ⟷ span.pk \"POOL\" y1586",
+    "div \"Trend and Flow agree (demo)\" ⟷ span.pq \"Which assets the funnel starts from\" y1586",
+    "div.line \"Trend and Flow both Bullish (a teaching example).\" ⟷ label \"Size All eligible Top 50 by market cap Top 100 by \" y1639",
+    "div \"Money flowing in / out (daily)\" ⟷ span.setnm \"EMA 20 above EMA 50 (daily)\" y1765",
+    "div.line \"The trend points the same way on at least 2 of the\" ⟷ span.setnm \"EMA 20 above EMA 50 (12-hour)\" y1997",
+    "div \"Pullback in a trend\" ⟷ span.qq \"Is there an entry now?\" y2213",
+    "summary \"Look inside\" ⟷ p.m \"No changes.\" y2336",
+    "div \"Pullback entry (1-hour)\" ⟷ button.primary \"Save and activate\" y2374"
+   ],
+   "errors": []
+  },
+  "canvas/soundings": {
+   "docW": 812,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "help": {
+   "docW": 812,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "settings/account": {
+   "docW": 812,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "settings/display": {
+   "docW": 812,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "settings/markets": {
+   "docW": 812,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "settings/alerts": {
+   "docW": 812,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "settings/logbook": {
+   "docW": 812,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "settings/ai": {
+   "docW": 812,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "settings/privacy": {
+   "docW": 812,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "settings/canvas": {
+   "docW": 812,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "settings/ripples": {
+   "docW": 812,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  }
+ },
+ "ipadmini-day": {
+  "snapshot": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "signals/crypto": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "signals/equity": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "tides": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [
+    "span.stday.strong \"Sat, Dec 5\" ⟷ span.stday \"6\" y1406",
+    "span.stday \"6\" ⟷ span.stday.strong \"Mon, Dec 7\" y1407",
+    "span.stday.strong \"Mon, Dec 7\" ⟷ span.stday \"8\" y1406",
+    "span.stday \"13\" ⟷ span.stday.strong \"Mon, Dec 14\" y1407",
+    "span.stday.strong \"Mon, Dec 14\" ⟷ span.stday \"15\" y1406",
+    "span.stday \"20\" ⟷ span.stday.strong \"Mon, Dec 21\" y1407",
+    "span.stday.strong \"Mon, Dec 21\" ⟷ span.stday \"22\" y1406",
+    "b \"US stock markets closed (Christmas Day)\" ⟷ span.stline \"Fri, Dec 25, 09:30 PM\" y1089"
+   ],
+   "errors": []
+  },
+  "alerts": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "mood/crypto": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "mood/equity": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "journal": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "journal/day": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "journal/trades": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "journal/review": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "asset/Crypto%7Cbitcoin/chart": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "asset/Crypto%7Cbitcoin/readings": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "asset/Crypto%7Cbitcoin/sets": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "asset/Crypto%7Cbitcoin/news": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "asset/Crypto%7Cbitcoin/derivatives": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "asset/Crypto%7Cbitcoin/conditions": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "asset/Crypto%7Cbitcoin/activity": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "asset/Crypto%7Cbitcoin/community": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "asset/Stock%7CAAPL/earnings": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "search/bitcoin": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "ripples": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [
+    "span.rpraillbl \"TOPICS\" ⟷ button.rpchip.topic \"Economic Outlook\" y858",
+    "span.rpraillbl \"CRYPTO\" ⟷ button.rpchip \"SOL\" y896",
+    "span.rpraillbl \"EQUITIES\" ⟷ button.rpchip \"AMD\" y934",
+    "span.rptt \"Bitcoin fell 17% as spot ETFs saw $536 million in \" ⟷ p.rpsoft.rphint \"Tap a story or an asset to see what it touches.\" y2053",
+    "span.rptt \"Exodus Movement CFO sells $19,345 in common stock \" ⟷ span \"Upbeat news\" y2114",
+    "span.rptt \"Exodus Movement CFO sells $19,345 in common stock \" ⟷ span \"Downbeat news\" y2114",
+    "span.rptt \"Exodus Movement CFO sells $19,345 in common stock \" ⟷ span \"Mixed\" y2114",
+    "span.rpmeta \"Investing.com India +1 · Sun 6 Dec · 08:04\" ⟷ span.rpwide \"Bigger, brighter dot: more outlets carry it. Lines\" y2136",
+    "b \"Investing.com India\" ⟷ span.rpwide \"Bigger, brighter dot: more outlets carry it. Lines\" y2135"
+   ],
+   "errors": []
+  },
+  "canvas/groups": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [
+    "div.what \"How far price has run\" ⟷ div.muted \"Drag signals here, or tap + in the list.\" y1352",
+    "button \"Stochastic on OHLC4\" ⟷ h3 \"Rules: what the Group says\" y1509",
+    "button \"15m\" ⟷ span.lbl \"Unknown\" y1547",
+    "button \"30m\" ⟷ span.lbl \"Unknown\" y1547",
+    "button \"1h\" ⟷ span \"if a rule cannot be checked because a reading is m\" y1547",
+    "button \"4h\" ⟷ span \"if a rule cannot be checked because a reading is m\" y1547",
+    "button \"12h\" ⟷ span \"if a rule cannot be checked because a reading is m\" y1547",
+    "button.on \"1D\" ⟷ span \"if a rule cannot be checked because a reading is m\" y1547",
+    "button \"1W\" ⟷ span \"if a rule cannot be checked because a reading is m\" y1547",
+    "button \"15m\" ⟷ span.muted \"Optional. A confirmation is reported as met or not\" y1750",
+    "button \"30m\" ⟷ span.muted \"Optional. A confirmation is reported as met or not\" y1750",
+    "button \"1h\" ⟷ span.muted \"Optional. A confirmation is reported as met or not\" y1750",
+    "button \"4h\" ⟷ span.muted \"Optional. A confirmation is reported as met or not\" y1750",
+    "button \"12h\" ⟷ span.muted \"Optional. A confirmation is reported as met or not\" y1750",
+    "button.on \"1D\" ⟷ span.muted \"Optional. A confirmation is reported as met or not\" y1750",
+    "button \"1W\" ⟷ span.muted \"Optional. A confirmation is reported as met or not\" y1750",
+    "div \"Price action\" ⟷ button \"+ Confirmation\" y1798",
+    "div.muted \"condition only\" ⟷ h2 \"What this Group returns\" y2003",
+    "div \"Divergence\" ⟷ li \"Label: Neutral, or Unknown if a rule can't be chec\" y2043",
+    "div \"Divergence\" ⟷ b \"Label\" y2043"
+   ],
+   "errors": []
+  },
+  "canvas/sets": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [
+    "div.muted \"condition only\" ⟷ div.muted \"Drag Groups or signals here, or tap +.\" y1341",
+    "button \"Stochastic %K (14, 3)\" ⟷ span.lbl \"ALL · AND\" y1541",
+    "button \"Stochastic %K (14, 3)\" ⟷ span.muted \"Every line in this box must hold. An ANY box insid\" y1541",
+    "button \"Bollinger position (20, 2)\" ⟷ div.muted \"Add a Group or a Condition signal first; then its \" y1573",
+    "button \"Stoch RSI pair (OHLC4)\" ⟷ button \"+ Line\" y1605",
+    "button \"Stoch RSI pair (OHLC4)\" ⟷ button \"+ ANY (OR) box\" y1605",
+    "button \"15m\" ⟷ div.muted \"Yes: every line holds (an ANY box: at least one of\" y1675",
+    "button \"30m\" ⟷ div.muted \"Yes: every line holds (an ANY box: at least one of\" y1675",
+    "button \"1h\" ⟷ div.muted \"Yes: every line holds (an ANY box: at least one of\" y1675",
+    "button \"4h\" ⟷ div.muted \"Yes: every line holds (an ANY box: at least one of\" y1675",
+    "button \"12h\" ⟷ div.muted \"Yes: every line holds (an ANY box: at least one of\" y1675",
+    "button.on \"1D\" ⟷ div.muted \"Yes: every line holds (an ANY box: at least one of\" y1675",
+    "button \"1W\" ⟷ div.muted \"Yes: every line holds (an ANY box: at least one of\" y1675",
+    "button.sq \"+\" ⟷ div.muted \"Add a Group or a Condition signal first; then its \" y1559",
+    "div \"MACD\" ⟷ div.muted \"No: at least one line fails, even if others are mi\" y1723",
+    "div.what \"Momentum from two averages and the gap between the\" ⟷ div.muted \"Unknown: nothing fails, but something needed is mi\" y1760",
+    "button \"MACD histogram\" ⟷ h2 \"Checks\" y1839",
+    "button \"15m\" ⟷ p.note.bad \"Can't save: Add at least one Group or signal.\" y1877",
+    "button \"30m\" ⟷ p.note.bad \"Can't save: Add at least one Group or signal.\" y1877",
+    "button \"1h\" ⟷ p.note.bad \"Can't save: Add at least one Group or signal.\" y1877"
+   ],
+   "errors": []
+  },
+  "canvas/radar": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [
+    "div.line \"Bitcoin itself is in an uptrend.\" ⟷ h3 \"Radar Scans\" y1244",
+    "div.line \"Bitcoin itself is in an uptrend.\" ⟷ span.muted \"1 of 5 scheduled · paused and Play-only scans don'\" y1244",
+    "summary \"Look inside\" ⟷ div.drop.newdrop.muted \"Drop a Set here to start a new scan. It scans your\" y1309",
+    "button.sq \"+\" ⟷ span.muted \"1 of 5 scheduled · paused and Play-only scans don'\" y1257",
+    "div \"Trend and Flow agree (demo)\" ⟷ span.nm \"Dip in my uptrend\" y1389",
+    "div.line \"Trend and Flow both Bullish (a teaching example).\" ⟷ span.y \"Yes 0\" y1423",
+    "div.line \"Trend and Flow both Bullish (a teaching example).\" ⟷ span.n \"No 14\" y1423",
+    "div.line \"Trend and Flow both Bullish (a teaching example).\" ⟷ span.u \"? 0\" y1405",
+    "summary \"Look inside\" ⟷ p.sub \"Answers are descriptive readings, not forecasts or\" y1488"
+   ],
+   "errors": []
+  },
+  "canvas/funnels": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [
+    "summary \"Look inside\" ⟷ h3 \"Stages\" y1669",
+    "summary \"Look inside\" ⟷ span.muted \"Widest at the top: each stage checks only what pas\" y1667",
+    "div \"Trend and Flow agree (demo)\" ⟷ span.pk \"POOL\" y1727",
+    "div \"Trend and Flow agree (demo)\" ⟷ span.pq \"Which assets the funnel starts from\" y1728",
+    "div.line \"Trend and Flow both Bullish (a teaching example).\" ⟷ label \"Size All eligible Top 50 by market cap Top 100 by \" y1781",
+    "div \"Money flowing in / out (daily)\" ⟷ span.setnm \"EMA 20 above EMA 50 (daily)\" y1906",
+    "div.line \"The trend points the same way on at least 2 of the\" ⟷ span.setnm \"EMA 20 above EMA 50 (12-hour)\" y2138",
+    "div \"Pullback in a trend\" ⟷ span.qq \"Is there an entry now?\" y2354",
+    "summary \"Look inside\" ⟷ p.m \"No changes.\" y2478",
+    "div \"Pullback entry (1-hour)\" ⟷ button.primary \"Save and activate\" y2516"
+   ],
+   "errors": []
+  },
+  "canvas/soundings": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "help": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "settings/account": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "settings/display": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "settings/markets": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "settings/alerts": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "settings/logbook": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "settings/ai": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "settings/privacy": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "settings/canvas": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "settings/ripples": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  }
+ },
+ "ipadmini-night": {
+  "snapshot": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "signals/crypto": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "signals/equity": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "tides": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [
+    "span.stday.strong \"Sat, Dec 5\" ⟷ span.stday \"6\" y1406",
+    "span.stday \"6\" ⟷ span.stday.strong \"Mon, Dec 7\" y1407",
+    "span.stday.strong \"Mon, Dec 7\" ⟷ span.stday \"8\" y1406",
+    "span.stday \"13\" ⟷ span.stday.strong \"Mon, Dec 14\" y1407",
+    "span.stday.strong \"Mon, Dec 14\" ⟷ span.stday \"15\" y1406",
+    "span.stday \"20\" ⟷ span.stday.strong \"Mon, Dec 21\" y1407",
+    "span.stday.strong \"Mon, Dec 21\" ⟷ span.stday \"22\" y1406",
+    "b \"US stock markets closed (Christmas Day)\" ⟷ span.stline \"Fri, Dec 25, 09:30 PM\" y1089"
+   ],
+   "errors": []
+  },
+  "alerts": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "mood/crypto": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "mood/equity": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "journal": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "journal/day": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "journal/trades": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "journal/review": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "asset/Crypto%7Cbitcoin/chart": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "asset/Crypto%7Cbitcoin/readings": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "asset/Crypto%7Cbitcoin/sets": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "asset/Crypto%7Cbitcoin/news": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "asset/Crypto%7Cbitcoin/derivatives": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "asset/Crypto%7Cbitcoin/conditions": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "asset/Crypto%7Cbitcoin/activity": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "asset/Crypto%7Cbitcoin/community": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "asset/Stock%7CAAPL/earnings": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "search/bitcoin": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "ripples": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [
+    "span.rpraillbl \"TOPICS\" ⟷ button.rpchip.topic \"Economic Outlook\" y858",
+    "span.rpraillbl \"CRYPTO\" ⟷ button.rpchip \"SOL\" y896",
+    "span.rptt \"Bitcoin fell 17% as spot ETFs saw $536 million in \" ⟷ p.rpsoft.rphint \"Tap a story or an asset to see what it touches.\" y2053",
+    "span.rptt \"Exodus Movement CFO sells $19,345 in common stock \" ⟷ span \"Upbeat news\" y2114",
+    "span.rptt \"Exodus Movement CFO sells $19,345 in common stock \" ⟷ span \"Downbeat news\" y2114",
+    "span.rptt \"Exodus Movement CFO sells $19,345 in common stock \" ⟷ span \"Mixed\" y2114",
+    "span.rpmeta \"Investing.com India +1 · Sun 6 Dec · 08:04\" ⟷ span.rpwide \"Bigger, brighter dot: more outlets carry it. Lines\" y2136",
+    "b \"Investing.com India\" ⟷ span.rpwide \"Bigger, brighter dot: more outlets carry it. Lines\" y2135"
+   ],
+   "errors": []
+  },
+  "canvas/groups": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [
+    "div.what \"How far price has run\" ⟷ div.muted \"Drag signals here, or tap + in the list.\" y1352",
+    "button \"Stochastic on OHLC4\" ⟷ h3 \"Rules: what the Group says\" y1509",
+    "button \"15m\" ⟷ span.lbl \"Unknown\" y1547",
+    "button \"30m\" ⟷ span.lbl \"Unknown\" y1547",
+    "button \"1h\" ⟷ span \"if a rule cannot be checked because a reading is m\" y1547",
+    "button \"4h\" ⟷ span \"if a rule cannot be checked because a reading is m\" y1547",
+    "button \"12h\" ⟷ span \"if a rule cannot be checked because a reading is m\" y1547",
+    "button.on \"1D\" ⟷ span \"if a rule cannot be checked because a reading is m\" y1547",
+    "button \"1W\" ⟷ span \"if a rule cannot be checked because a reading is m\" y1547",
+    "button \"15m\" ⟷ span.muted \"Optional. A confirmation is reported as met or not\" y1750",
+    "button \"30m\" ⟷ span.muted \"Optional. A confirmation is reported as met or not\" y1750",
+    "button \"1h\" ⟷ span.muted \"Optional. A confirmation is reported as met or not\" y1750",
+    "button \"4h\" ⟷ span.muted \"Optional. A confirmation is reported as met or not\" y1750",
+    "button \"12h\" ⟷ span.muted \"Optional. A confirmation is reported as met or not\" y1750",
+    "button.on \"1D\" ⟷ span.muted \"Optional. A confirmation is reported as met or not\" y1750",
+    "button \"1W\" ⟷ span.muted \"Optional. A confirmation is reported as met or not\" y1750",
+    "div \"Price action\" ⟷ button \"+ Confirmation\" y1798",
+    "div.muted \"condition only\" ⟷ h2 \"What this Group returns\" y2003",
+    "div \"Divergence\" ⟷ li \"Label: Neutral, or Unknown if a rule can't be chec\" y2043",
+    "div \"Divergence\" ⟷ b \"Label\" y2043"
+   ],
+   "errors": []
+  },
+  "canvas/sets": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [
+    "div.muted \"condition only\" ⟷ div.muted \"Drag Groups or signals here, or tap +.\" y1341",
+    "button \"Stochastic %K (14, 3)\" ⟷ span.lbl \"ALL · AND\" y1541",
+    "button \"Stochastic %K (14, 3)\" ⟷ span.muted \"Every line in this box must hold. An ANY box insid\" y1541",
+    "button \"Bollinger position (20, 2)\" ⟷ div.muted \"Add a Group or a Condition signal first; then its \" y1573",
+    "button \"Stoch RSI pair (OHLC4)\" ⟷ button \"+ Line\" y1605",
+    "button \"Stoch RSI pair (OHLC4)\" ⟷ button \"+ ANY (OR) box\" y1605",
+    "button \"15m\" ⟷ div.muted \"Yes: every line holds (an ANY box: at least one of\" y1675",
+    "button \"30m\" ⟷ div.muted \"Yes: every line holds (an ANY box: at least one of\" y1675",
+    "button \"1h\" ⟷ div.muted \"Yes: every line holds (an ANY box: at least one of\" y1675",
+    "button \"4h\" ⟷ div.muted \"Yes: every line holds (an ANY box: at least one of\" y1675",
+    "button \"12h\" ⟷ div.muted \"Yes: every line holds (an ANY box: at least one of\" y1675",
+    "button.on \"1D\" ⟷ div.muted \"Yes: every line holds (an ANY box: at least one of\" y1675",
+    "button \"1W\" ⟷ div.muted \"Yes: every line holds (an ANY box: at least one of\" y1675",
+    "button.sq \"+\" ⟷ div.muted \"Add a Group or a Condition signal first; then its \" y1559",
+    "div \"MACD\" ⟷ div.muted \"No: at least one line fails, even if others are mi\" y1723",
+    "div.what \"Momentum from two averages and the gap between the\" ⟷ div.muted \"Unknown: nothing fails, but something needed is mi\" y1760",
+    "button \"MACD histogram\" ⟷ h2 \"Checks\" y1839",
+    "button \"15m\" ⟷ p.note.bad \"Can't save: Add at least one Group or signal.\" y1877",
+    "button \"30m\" ⟷ p.note.bad \"Can't save: Add at least one Group or signal.\" y1877",
+    "button \"1h\" ⟷ p.note.bad \"Can't save: Add at least one Group or signal.\" y1877"
+   ],
+   "errors": []
+  },
+  "canvas/radar": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [
+    "div.line \"Bitcoin itself is in an uptrend.\" ⟷ h3 \"Radar Scans\" y1244",
+    "div.line \"Bitcoin itself is in an uptrend.\" ⟷ span.muted \"1 of 5 scheduled · paused and Play-only scans don'\" y1244",
+    "summary \"Look inside\" ⟷ div.drop.newdrop.muted \"Drop a Set here to start a new scan. It scans your\" y1309",
+    "button.sq \"+\" ⟷ span.muted \"1 of 5 scheduled · paused and Play-only scans don'\" y1257",
+    "div \"Trend and Flow agree (demo)\" ⟷ span.nm \"Dip in my uptrend\" y1389",
+    "div.line \"Trend and Flow both Bullish (a teaching example).\" ⟷ span.y \"Yes 0\" y1423",
+    "div.line \"Trend and Flow both Bullish (a teaching example).\" ⟷ span.n \"No 14\" y1423",
+    "div.line \"Trend and Flow both Bullish (a teaching example).\" ⟷ span.u \"? 0\" y1405",
+    "summary \"Look inside\" ⟷ p.sub \"Answers are descriptive readings, not forecasts or\" y1488"
+   ],
+   "errors": []
+  },
+  "canvas/funnels": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [
+    "summary \"Look inside\" ⟷ h3 \"Stages\" y1669",
+    "summary \"Look inside\" ⟷ span.muted \"Widest at the top: each stage checks only what pas\" y1667",
+    "div \"Trend and Flow agree (demo)\" ⟷ span.pk \"POOL\" y1727",
+    "div \"Trend and Flow agree (demo)\" ⟷ span.pq \"Which assets the funnel starts from\" y1728",
+    "div.line \"Trend and Flow both Bullish (a teaching example).\" ⟷ label \"Size All eligible Top 50 by market cap Top 100 by \" y1781",
+    "div \"Money flowing in / out (daily)\" ⟷ span.setnm \"EMA 20 above EMA 50 (daily)\" y1906",
+    "div.line \"The trend points the same way on at least 2 of the\" ⟷ span.setnm \"EMA 20 above EMA 50 (12-hour)\" y2138",
+    "div \"Pullback in a trend\" ⟷ span.qq \"Is there an entry now?\" y2354",
+    "summary \"Look inside\" ⟷ p.m \"No changes.\" y2478",
+    "div \"Pullback entry (1-hour)\" ⟷ button.primary \"Save and activate\" y2516"
+   ],
+   "errors": []
+  },
+  "canvas/soundings": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "help": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "settings/account": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "settings/display": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "settings/markets": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "settings/alerts": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "settings/logbook": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "settings/ai": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "settings/privacy": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "settings/canvas": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "settings/ripples": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  }
+ },
+ "ipadmini-land-day": {
+  "snapshot": {
+   "docW": 1118,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "signals/crypto": {
+   "docW": 1118,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "signals/equity": {
+   "docW": 1118,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "tides": {
+   "docW": 1118,
+   "over": [],
+   "clip": [],
+   "overlap": [
+    "b \"US stock markets closed (Christmas Day)\" ⟷ span.stline \"Fri, Dec 25, 09:30 PM\" y911"
+   ],
+   "errors": []
+  },
+  "alerts": {
+   "docW": 1118,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "mood/crypto": {
+   "docW": 1118,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "mood/equity": {
+   "docW": 1118,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "journal": {
+   "docW": 1118,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "journal/day": {
+   "docW": 1118,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "journal/trades": {
+   "docW": 1118,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "journal/review": {
+   "docW": 1118,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "asset/Crypto%7Cbitcoin/chart": {
+   "docW": 1118,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "asset/Crypto%7Cbitcoin/readings": {
+   "docW": 1118,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "asset/Crypto%7Cbitcoin/sets": {
+   "docW": 1118,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "asset/Crypto%7Cbitcoin/news": {
+   "docW": 1118,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "asset/Crypto%7Cbitcoin/derivatives": {
+   "docW": 1118,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "asset/Crypto%7Cbitcoin/conditions": {
+   "docW": 1118,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "asset/Crypto%7Cbitcoin/activity": {
+   "docW": 1118,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "asset/Crypto%7Cbitcoin/community": {
+   "docW": 1118,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "asset/Stock%7CAAPL/earnings": {
+   "docW": 1118,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "search/bitcoin": {
+   "docW": 1118,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "ripples": {
+   "docW": 1118,
+   "over": [],
+   "clip": [],
+   "overlap": [
+    "span.rpraillbl \"EQUITIES\" ⟷ button.rpchip \"MSFT×4\" y1031",
+    "span.rpraillbl \"EQUITIES\" ⟷ span \"×4\" y1031",
+    "span.rpyis \"quiet\" ⟷ span.rpkicker.gold \"FOR YOU\" y1159",
+    "span.rptt \"Bitcoin fell 17% as spot ETFs saw $536 million in \" ⟷ span \"Upbeat news\" y2233",
+    "span.rptt \"Bitcoin fell 17% as spot ETFs saw $536 million in \" ⟷ span \"Downbeat news\" y2233",
+    "span.rpmeta \"SSBCrack · Sun 6 Dec · 08:07\" ⟷ span.rpwide \"Bigger, brighter dot: more outlets carry it. Lines\" y2255",
+    "b \"SSBCrack\" ⟷ span.rpwide \"Bigger, brighter dot: more outlets carry it. Lines\" y2254"
+   ],
+   "errors": []
+  },
+  "canvas/groups": {
+   "docW": 1118,
+   "over": [],
+   "clip": [],
+   "overlap": [
+    "span.s \"Has it run too far, or is it turning?\" ⟷ h2 \"Checks\" y1210",
+    "div \"Overbought / oversold\" ⟷ p.note.bad \"Can't save: Add at least one signal.\" y1250",
+    "button \"Stoch RSI pair (OHLC4)\" ⟷ button.primary \"Save as a new Group\" y1416"
+   ],
+   "errors": []
+  },
+  "canvas/sets": {
+   "docW": 1118,
+   "over": [],
+   "clip": [],
+   "overlap": [
+    "button \"Moving averages (50, 200)\" ⟷ h2 \"Checks\" y1234",
+    "button \"15m\" ⟷ p.note.bad \"Can't save: Add at least one Group or signal.\" y1272",
+    "button \"30m\" ⟷ p.note.bad \"Can't save: Add at least one Group or signal.\" y1272",
+    "button \"1h\" ⟷ p.note.bad \"Can't save: Add at least one Group or signal.\" y1272",
+    "button \"4h\" ⟷ p.note.bad \"Can't save: Add at least one Group or signal.\" y1272",
+    "button \"12h\" ⟷ p.note.bad \"Can't save: Add at least one Group or signal.\" y1272",
+    "button.on \"1D\" ⟷ p.note.bad \"Can't save: Add at least one Group or signal.\" y1272",
+    "button \"1W\" ⟷ p.note.bad \"Can't save: Add at least one Group or signal.\" y1272",
+    "button.on \"RSI (14)\" ⟷ button.primary \"Save as a new Set\" y1467"
+   ],
+   "errors": []
+  },
+  "canvas/radar": {
+   "docW": 1118,
+   "over": [],
+   "clip": [],
+   "overlap": [
+    "div.line \"Bitcoin itself is in an uptrend.\" ⟷ p.sub \"Answers are descriptive readings, not forecasts or\" y1202",
+    "span.m \"more…\" ⟷ p.sub \"Answers are descriptive readings, not forecasts or\" y1230",
+    "button.sq \"+\" ⟷ p.sub \"Answers are descriptive readings, not forecasts or\" y1215"
+   ],
+   "errors": []
+  },
+  "canvas/funnels": {
+   "docW": 1118,
+   "over": [],
+   "clip": [],
+   "overlap": [
+    "div \"Trend and Flow agree (demo)\" ⟷ button.primary \"Save and activate\" y1524"
+   ],
+   "errors": []
+  },
+  "canvas/soundings": {
+   "docW": 1118,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "help": {
+   "docW": 1118,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "settings/account": {
+   "docW": 1118,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "settings/display": {
+   "docW": 1118,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "settings/markets": {
+   "docW": 1118,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "settings/alerts": {
+   "docW": 1118,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "settings/logbook": {
+   "docW": 1118,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "settings/ai": {
+   "docW": 1118,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "settings/privacy": {
+   "docW": 1118,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "settings/canvas": {
+   "docW": 1118,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "settings/ripples": {
+   "docW": 1118,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  }
+ }
+}
