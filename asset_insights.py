@@ -482,28 +482,6 @@ def refresh_due(supabase, catalog) -> str:
         except Exception as exc:
             done["failed"] += 1
             print(f"Insights: a stock skipped ({type(exc).__name__})")
-    session = requests.Session()
-    if _age(seen.get("market:crypto")) >= MARKET_SECONDS:
-        try:
-            before = (supabase.table("asset_insights").select("data").eq("asset_key", "market:crypto").limit(1).execute().data or [{}])[0].get("data")
-            d = market(session, before)
-            if d:
-                _save(supabase, "market:crypto", "market", d)
-                done["market"] = 1
-        except Exception as exc:
-            print(f"Insights: the crypto market skipped ({type(exc).__name__}: {str(exc)[:40]})")
-    due = sorted((c for c in coins if _age(seen.get(asset_market_key("Crypto", c))) >= COIN_SECONDS),
-                 key=lambda c: -_age(seen.get(asset_market_key("Crypto", c))))[:COINS_PER_RUN]
-    for c in due:
-        try:
-            d = coin(session, c)
-            if d:
-                _save(supabase, asset_market_key("Crypto", c), "coin", d)
-                done["coins"] += 1
-            time.sleep(1.5)
-        except Exception as exc:
-            done["failed"] += 1
-            print(f"Insights: a coin skipped ({type(exc).__name__}: {str(exc)[:40]})")
-            if "429" in str(exc):           # CoinGecko's free limit: the rest wait for the next run
-                break
-    return f"{done['stocks']} stocks, {done['coins']} coins, market {'yes' if done['market'] else 'no'}, {done['failed']} failed"
+    # Coins and the crypto sectors come from CoinGecko, which turns GitHub's shared servers away: the data service
+    # does those (service/insight_coins.py).
+    return f"{done['stocks']} stocks, {done['failed']} failed"

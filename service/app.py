@@ -166,6 +166,8 @@ def _warm_up():
         orderbook.start()
         from service import crowding
         crowding.start()
+        from service import insight_coins
+        insight_coins.start()
     except Exception as exc:
         print(f"orderbook recorder not started ({type(exc).__name__})", flush=True)
 
