@@ -43,6 +43,7 @@ export default function DemoLab({ when }) {
   return (
     <div className="lab">
       <p className="sub">Learn and test eToro's trading API on the <b>demo</b> portfolio (virtual money). Nothing here can touch a real account: the data service only calls eToro's demo endpoints. Every action is recorded below with what was sent and what eToro answered.</p>
+      {!(key && !key.missing) && <Outbound />}
       {!gate.two ? (
         <div className="note bad">Turn on two-step sign-in first: <a href="#settings/account">Settings → Account → Two-step sign-in</a>. A trading key can't be saved or used without it.</div>
       ) : !gate.passed ? (
@@ -55,6 +56,25 @@ export default function DemoLab({ when }) {
           <Lab when={when} />
         </>
       )}
+    </div>
+  );
+}
+
+// The address eToro will see the data service calling from, for the key's IP allowlist (eToro's form takes single
+// addresses, not Render's ranges).
+function Outbound() {
+  const [o, setO] = useState(null);
+  const [copied, setCopied] = useState(false);
+  useEffect(() => { call("/demo/outbound").then(setO).catch(() => setO({ error: true })); }, []);
+  const list = (o && o.addresses) || [];
+  return (
+    <div className="note">
+      <b>For eToro's IP allowlist:</b>{" "}
+      {!o ? "checking which address this service calls from…" : o.error || !list.length ? "couldn't check just now (the allowlist is optional; you can leave it empty for the demo key)." : (<>
+        paste <code>{list.join(",")}</code>{" "}
+        <button type="button" className="ghost sm" onClick={() => { try { navigator.clipboard.writeText(list.join(",")); setCopied(true); } catch (e) { /* no clipboard */ } }}>{copied ? "Copied" : "Copy"}</button>
+        <span className="m"> · seen in {o.checked} checks just now. Render can switch to another address in its Singapore range; if eToro then answers "forbidden", come back here and add the new one.</span>
+      </>)}
     </div>
   );
 }

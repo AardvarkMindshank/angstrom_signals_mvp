@@ -1370,6 +1370,24 @@ def _lab(fn, *args):
         raise HTTPException(exc.status, str(exc))
 
 
+@app.get("/demo/outbound")
+def demo_outbound(who: Member = Depends(member)):
+    """The address(es) this service calls out from, for eToro's key allowlist (6 Dec 2026: eToro's form takes single
+    addresses, not Render's ranges). Asked five times, since Render can use any address in its regional ranges."""
+    import requests
+
+    _tiktok_admin(who)
+    seen = []
+    for _ in range(5):
+        try:
+            ip = requests.get("https://api.ipify.org", params={"format": "json"}, timeout=10).json().get("ip")
+            if ip and ip not in seen:
+                seen.append(ip)
+        except Exception:
+            pass
+    return {"addresses": seen, "checked": 5, "at": datetime.now(timezone.utc).isoformat()}
+
+
 @app.get("/demo/portfolio")
 def demo_portfolio(who: Member = Depends(member)):
     two_step(who)
