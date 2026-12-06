@@ -284,6 +284,17 @@ def close(user_id: str, position_id: int, o: dict) -> dict:
                order_id=ofc.get("orderID"), position_id=int(position_id), note=f"shape: {name}")
         if not (status == 400 and "ExternalOperationData" in json.dumps(data)):
             break
+    else:
+        # Every v1 shape refused (6 Dec 2026: ExternalOperationData is a text field, yet any text is refused). eToro's
+        # unified v2 order endpoint lists action "close" with positionIds: try that, with the same units.
+        name = "v2 unified close"
+        body = {"action": "close", "transaction": "sell", "orderType": "mkt", "instrumentId": inst,
+                "positionIds": [int(position_id)], **({"units": units} if units else {})}
+        rid = str(uuid.uuid4())
+        status, data, rid = _call("POST", DEMO_PATHS["order"], keys, body=body, request_id=rid)
+        record(user_id, "close", request_id=rid, instrument_id=inst, symbol=str(o.get("symbol") or ""), sent=body,
+               status=status, reply=data, order_id=(data or {}).get("orderId") if isinstance(data, dict) else None,
+               position_id=int(position_id), note=f"shape: {name}")
     _touch(user_id, status)
     _check(status, data)
     return {"status": status, "reply": data, "requestId": rid, "shape": name}

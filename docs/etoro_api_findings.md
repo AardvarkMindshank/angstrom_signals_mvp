@@ -42,7 +42,9 @@ Tests run with Angus in Admin → Demo trading lab, on the demo account. Each fi
 ## Closing (6 Dec 2026)
 - POST market-close-orders/positions/{id} with InstrumentID and UnitsToDeduct was refused: 400 "ExternalOperationData
   should be not null or maximum 150 chars". The field isn't in eToro's documentation; it is now sent (a short label
-  with our request ID).
+  with our request ID). Still refused, in every shape: as text (any casing, with or without our request ID, in the
+  body or the address), and as an object ("Unexpected character … while parsing value: {", so it IS a text field).
+  Looks like a fault on eToro's side for demo closes; next try: the v2 unified order endpoint with action "close".
 
 ## Still to test
 - Partial and full close; market-if-touched order
