@@ -2,6 +2,17 @@
 
 Agreed work that is not built yet, so nothing gets forgotten between sessions. Newest first.
 
+## Trade: the trade flows board (agreed direction 6 Dec 2026, Angus)
+
+- A new top-level menu item **Trade**, to the LEFT of Journal.
+- The page is the process-flow board in the "Trade plan workflow" design (artboards 4 and 5): one row per idea
+  (candidate → Context → Plan → Check → Size & risk → Approve → Send to the platforms that can trade it), each step
+  done / your turn / waiting (says what for) / stopped; Potential trades inbox; Open positions rows to a close.
+- Still open (Angus "not sure of everything yet"): whether the old step-tab plan builder becomes the step detail;
+  stopped = archived (proposed, so the Journal can show what happened after passing); a per-playbook cap on open flows;
+  a hand-kept list of what each platform can trade.
+- Journal stays day-based; Trade is per trade, from candidate to its final close.
+
 ## Parked: an "Expert mode" for the UI (6 Dec 2026, Angus)
 
 - A display option that hides the many paragraphs of explanation and description across the app, leaving only a
