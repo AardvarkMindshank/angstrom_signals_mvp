@@ -3781,7 +3781,6 @@
   "week of {day}": "{day} 那一周",
   "Every trading day with a course answered is one dot": "每个已回答航向的交易日是一个点",
   "{n} of {of} ran past their time": "{of} 笔中 {n} 笔超过了时限",
-  "The last 8 weeks, one column each, the newest in gold: one dot per trading day or trade, so every one counts and the mix of colours tells the story.": "最近 8 周，每周一列，最新一周为金色：每个交易日或每笔交易一个点，每一个都算数，颜色的组合讲述其中的故事。",
   "Jump to today": "跳到今天",
   "**Reviews** are written for you at the end of each week (Monday morning) and each month (on the 1st), with the last 12 weeks and 6 months filled in. A week or month you didn't trade simply says so. Each shows only what your own numbers hold: trades that ran past their plan, the days you kept your course, how sure you were against how trades went, and tired days. It describes; it never tells you what to do. If you like, carry a point from it into today's course with one tap.": "**回顾**会在每周结束（周一早上）和每月结束（1 号）时自动为你写好，最近 12 周和 6 个月也会补齐。没有交易的周或月会直接说明。每份回顾只展示你自己的数字里有的内容：超出计划的交易、守住航向的日子、你的把握程度与交易结果的对照，以及疲惫的日子。它只做描述，从不告诉你该做什么。如果愿意，点一下就能把其中一点带进今天的航向。",
   "This week's review arrives Monday morning.": "本周的回顾将在周一早上送达。",
@@ -4563,5 +4562,7 @@
   "{gap} pts from your alert at {line}": "距您的提醒线 {line} 还有 {gap} 点",
   "{n} dropped out": "{n} 个退出",
   "{n} min of news a second": "每秒 {n} 分钟新闻",
-  "members' own score {s} (from {n} members)": "会员自评分 {s}（来自 {n} 位会员）"
+  "members' own score {s} (from {n} members)": "会员自评分 {s}（来自 {n} 位会员）",
+  "Open this week": "打开这一周",
+  "8 weeks, one column each, the week in focus in gold (tap a column to open that week): one dot per trading day or trade, so every one counts and the mix of colours tells the story.": "8 周，每周一列，当前查看的一周为金色（点击某列打开那一周）：每个交易日或每笔交易一个点，每一个都计入，颜色的组合讲述全貌。"
 }

@@ -3781,7 +3781,6 @@
   "week of {day}": "สัปดาห์ของ {day}",
   "Every trading day with a course answered is one dot": "แต่ละวันเทรดที่ตอบเรื่องเส้นทางแล้วคือหนึ่งจุด",
   "{n} of {of} ran past their time": "{n} จาก {of} เกินเวลาที่กำหนด",
-  "The last 8 weeks, one column each, the newest in gold: one dot per trading day or trade, so every one counts and the mix of colours tells the story.": "8 สัปดาห์ล่าสุด สัปดาห์ละคอลัมน์ ล่าสุดเป็นสีทอง: หนึ่งจุดต่อวันเทรดหรือเทรด ทุกอันจึงถูกนับ และส่วนผสมของสีบอกเรื่องราว",
   "Jump to today": "ไปที่วันนี้",
   "**Reviews** are written for you at the end of each week (Monday morning) and each month (on the 1st), with the last 12 weeks and 6 months filled in. A week or month you didn't trade simply says so. Each shows only what your own numbers hold: trades that ran past their plan, the days you kept your course, how sure you were against how trades went, and tired days. It describes; it never tells you what to do. If you like, carry a point from it into today's course with one tap.": "**รีวิว**จะถูกเขียนให้คุณเมื่อจบแต่ละสัปดาห์ (เช้าวันจันทร์) และแต่ละเดือน (วันที่ 1) พร้อม 12 สัปดาห์และ 6 เดือนล่าสุด สัปดาห์หรือเดือนที่คุณไม่ได้เทรดจะบอกไว้เท่านั้น แต่ละรีวิวแสดงเฉพาะสิ่งที่ตัวเลขของคุณเองบอก: เทรดที่เกินแผน วันที่คุณรักษาเส้นทางได้ ความมั่นใจเทียบกับผลของเทรด และวันที่เหนื่อย รีวิวเพียงอธิบาย ไม่เคยบอกว่าคุณควรทำอะไร ถ้าต้องการ แตะครั้งเดียวเพื่อนำข้อหนึ่งไปไว้ในเส้นทางของวันนี้",
   "This week's review arrives Monday morning.": "รีวิวของสัปดาห์นี้จะมาเช้าวันจันทร์",
@@ -4563,5 +4562,7 @@
   "{gap} pts from your alert at {line}": "ห่างจากการแจ้งเตือนที่ {line} อยู่ {gap} จุด",
   "{n} dropped out": "หลุดออก {n}",
   "{n} min of news a second": "ข่าว {n} นาทีต่อวินาที",
-  "members' own score {s} (from {n} members)": "คะแนนของสมาชิกเอง {s} (จาก {n} คน)"
+  "members' own score {s} (from {n} members)": "คะแนนของสมาชิกเอง {s} (จาก {n} คน)",
+  "Open this week": "เปิดสัปดาห์นี้",
+  "8 weeks, one column each, the week in focus in gold (tap a column to open that week): one dot per trading day or trade, so every one counts and the mix of colours tells the story.": "8 สัปดาห์ สัปดาห์ละหนึ่งคอลัมน์ สัปดาห์ที่กำลังดูเป็นสีทอง (แตะคอลัมน์เพื่อเปิดสัปดาห์นั้น): หนึ่งจุดต่อวันซื้อขายหรือการเทรด ทุกจุดจึงนับ และสีที่ผสมกันบอกเรื่องราว"
 }

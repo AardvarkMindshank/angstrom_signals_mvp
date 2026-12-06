@@ -3781,7 +3781,6 @@
   "week of {day}": "tuần của {day}",
   "Every trading day with a course answered is one dot": "Mỗi ngày giao dịch có trả lời hải trình là một chấm",
   "{n} of {of} ran past their time": "{n} trên {of} vượt quá thời hạn",
-  "The last 8 weeks, one column each, the newest in gold: one dot per trading day or trade, so every one counts and the mix of colours tells the story.": "8 tuần gần nhất, mỗi tuần một cột, tuần mới nhất màu vàng: một chấm cho mỗi ngày giao dịch hoặc giao dịch, để cái nào cũng được tính và sự pha trộn màu sắc kể câu chuyện.",
   "Jump to today": "Đến hôm nay",
   "**Reviews** are written for you at the end of each week (Monday morning) and each month (on the 1st), with the last 12 weeks and 6 months filled in. A week or month you didn't trade simply says so. Each shows only what your own numbers hold: trades that ran past their plan, the days you kept your course, how sure you were against how trades went, and tired days. It describes; it never tells you what to do. If you like, carry a point from it into today's course with one tap.": "Các **đánh giá** được viết cho bạn vào cuối mỗi tuần (sáng thứ Hai) và mỗi tháng (ngày 1), kèm 12 tuần và 6 tháng gần nhất. Tuần hay tháng bạn không giao dịch chỉ đơn giản ghi như vậy. Mỗi bản chỉ cho thấy những gì con số của chính bạn có: giao dịch vượt quá kế hoạch, những ngày bạn giữ hải trình, mức chắc chắn so với kết quả giao dịch, và những ngày mệt mỏi. Nó mô tả; không bao giờ bảo bạn phải làm gì. Nếu muốn, chạm một lần để mang một điểm vào hải trình hôm nay.",
   "This week's review arrives Monday morning.": "Đánh giá tuần này đến vào sáng thứ Hai.",
@@ -4563,5 +4562,7 @@
   "{gap} pts from your alert at {line}": "cách cảnh báo {line} của bạn {gap} điểm",
   "{n} dropped out": "{n} bị loại",
   "{n} min of news a second": "{n} phút tin mỗi giây",
-  "members' own score {s} (from {n} members)": "điểm riêng của thành viên {s} (từ {n} thành viên)"
+  "members' own score {s} (from {n} members)": "điểm riêng của thành viên {s} (từ {n} thành viên)",
+  "Open this week": "Mở tuần này",
+  "8 weeks, one column each, the week in focus in gold (tap a column to open that week): one dot per trading day or trade, so every one counts and the mix of colours tells the story.": "8 tuần, mỗi tuần một cột, tuần đang xem màu vàng (chạm vào một cột để mở tuần đó): mỗi ngày giao dịch hoặc mỗi lệnh là một chấm, nên tất cả đều được tính và sự pha trộn màu sắc kể câu chuyện."
 }

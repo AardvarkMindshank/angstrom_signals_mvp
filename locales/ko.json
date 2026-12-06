@@ -3781,7 +3781,6 @@
   "week of {day}": "{day} 주",
   "Every trading day with a course answered is one dot": "항로에 답한 거래일마다 점 하나",
   "{n} of {of} ran past their time": "{of}건 중 {n}건이 시간을 넘김",
-  "The last 8 weeks, one column each, the newest in gold: one dot per trading day or trade, so every one counts and the mix of colours tells the story.": "최근 8주, 주마다 한 열, 최신 주는 금색: 거래일이나 거래마다 점 하나라 하나하나가 모두 세어지고, 색의 조합이 이야기를 들려줍니다.",
   "Jump to today": "오늘로 이동",
   "**Reviews** are written for you at the end of each week (Monday morning) and each month (on the 1st), with the last 12 weeks and 6 months filled in. A week or month you didn't trade simply says so. Each shows only what your own numbers hold: trades that ran past their plan, the days you kept your course, how sure you were against how trades went, and tired days. It describes; it never tells you what to do. If you like, carry a point from it into today's course with one tap.": "**리뷰**는 매주 말(월요일 아침)과 매월 말(1일)에 자동으로 작성되며, 최근 12주와 6개월도 채워집니다. 거래하지 않은 주나 달은 그렇다고만 알려 줍니다. 각 리뷰는 내 숫자에 담긴 것만 보여 줍니다: 계획을 넘긴 거래, 항로를 지킨 날, 확신 정도와 거래 결과, 피곤했던 날. 설명할 뿐, 무엇을 하라고 말하지 않습니다. 원하면 한 번 탭으로 항목을 오늘의 항로에 가져갈 수 있습니다.",
   "This week's review arrives Monday morning.": "이번 주 리뷰는 월요일 아침에 도착합니다.",
@@ -4563,5 +4562,7 @@
   "{gap} pts from your alert at {line}": "알림 기준 {line}까지 {gap}점",
   "{n} dropped out": "{n}개 탈락",
   "{n} min of news a second": "초당 뉴스 {n}분",
-  "members' own score {s} (from {n} members)": "회원 자체 점수 {s} ({n}명)"
+  "members' own score {s} (from {n} members)": "회원 자체 점수 {s} ({n}명)",
+  "Open this week": "이 주 열기",
+  "8 weeks, one column each, the week in focus in gold (tap a column to open that week): one dot per trading day or trade, so every one counts and the mix of colours tells the story.": "8주, 주마다 한 열, 보고 있는 주는 금색(열을 누르면 그 주가 열립니다): 거래일 또는 거래마다 점 하나, 그래서 모두 셈에 들어가고 색의 조합이 이야기를 들려줍니다."
 }

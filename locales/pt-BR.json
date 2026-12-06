@@ -3781,7 +3781,6 @@
   "week of {day}": "semana de {day}",
   "Every trading day with a course answered is one dot": "Cada dia de trading com um rumo respondido é um ponto",
   "{n} of {of} ran past their time": "{n} de {of} passaram do tempo",
-  "The last 8 weeks, one column each, the newest in gold: one dot per trading day or trade, so every one counts and the mix of colours tells the story.": "As últimas 8 semanas, uma coluna cada, a mais recente em dourado: um ponto por dia de trading ou operação, assim cada um conta e a mistura de cores conta a história.",
   "Jump to today": "Ir para hoje",
   "**Reviews** are written for you at the end of each week (Monday morning) and each month (on the 1st), with the last 12 weeks and 6 months filled in. A week or month you didn't trade simply says so. Each shows only what your own numbers hold: trades that ran past their plan, the days you kept your course, how sure you were against how trades went, and tired days. It describes; it never tells you what to do. If you like, carry a point from it into today's course with one tap.": "As **revisões** são escritas para você no fim de cada semana (segunda de manhã) e de cada mês (no dia 1), com as últimas 12 semanas e 6 meses preenchidos. Uma semana ou mês em que você não operou simplesmente diz isso. Cada uma mostra só o que seus próprios números contêm: operações que passaram do plano, os dias em que você manteve seu rumo, o quanto estava seguro diante de como as operações foram, e dias de cansaço. Descreve; nunca diz o que fazer. Se quiser, leve um ponto para o rumo de hoje com um toque.",
   "This week's review arrives Monday morning.": "A revisão desta semana chega na segunda de manhã.",
@@ -4563,5 +4562,7 @@
   "{gap} pts from your alert at {line}": "a {gap} pts do seu alerta em {line}",
   "{n} dropped out": "{n} saíram",
   "{n} min of news a second": "{n} min de notícias por segundo",
-  "members' own score {s} (from {n} members)": "pontuação própria dos membros {s} (de {n} membros)"
+  "members' own score {s} (from {n} members)": "pontuação própria dos membros {s} (de {n} membros)",
+  "Open this week": "Abrir esta semana",
+  "8 weeks, one column each, the week in focus in gold (tap a column to open that week): one dot per trading day or trade, so every one counts and the mix of colours tells the story.": "8 semanas, uma coluna cada, a semana em foco em dourado (toque numa coluna para abrir essa semana): um ponto por dia de negociação ou operação, então cada um conta e a mistura de cores conta a história."
 }

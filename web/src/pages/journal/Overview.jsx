@@ -128,7 +128,11 @@ export default function Overview({ account, route }) {
   const [cal, setCal] = useState(base);
   useEffect(() => { setCal(base); }, [base, period]);
   const month = cal;
-  const weeksFrom = shiftDay(mondayOf(sp.end), -49);                       // 8 weeks, Monday to Sunday, ending this week
+  // Week by week shows 8 weeks. Looking at one week (6 Dec 2026: a click on a column opens it), the columns stay
+  // where they were, ending this week, with the picked one in gold, unless it is older than that, when it ends them.
+  const thisMonday = mondayOf(today);
+  const wEnd = period === "week" ? (sp.start >= shiftDay(thisMonday, -49) ? shiftDay(thisMonday, 6) : sp.full) : sp.end;
+  const weeksFrom = shiftDay(mondayOf(wEnd), -49);                          // 8 weeks, Monday to Sunday
   const ganttFrom = shiftDay(sp.end, -59);                                  // 60 days of trades
   const from = [sp.prevStart, weeksFrom, ganttFrom, month, shiftDay(today, -60)].sort()[0];
   const [days, setDays] = useState(null);
@@ -150,7 +154,8 @@ export default function Overview({ account, route }) {
     <div className={loading ? "switching" : ""}>
       <Rings days={days} trades={trades} traded={traded} sp={sp} period={period} plans={plans} today={today} />
       {trades.copies > 0 && <p className="m jcopynote"><Icon n="copy" size={14} /> {T("Copied trades aren't counted here: they follow someone else's decisions. You'll find them in the Trade log.")}</p>}
-      <WeekByWeek days={days} trades={trades} traded={traded} end={sp.end} plans={plans} today={today} />
+      <WeekByWeek days={days} trades={trades} traded={traded} end={period === "week" ? (wEnd < today ? wEnd : today) : sp.end} plans={plans} today={today}
+        pick={period === "week" ? sp.start : null} />
       <div className="jtwo">
         <Calendar days={days} trades={trades} traded={traded} month={month} today={today} setMonth={setCal}
           week={period === "week" ? [sp.start, sp.full] : null} />
@@ -238,7 +243,7 @@ function Rings({ days, trades, traded, sp, period, plans, today }) {
 }
 
 // ---- week by week, the last 8 weeks ------------------------------------------------------------------------------
-function WeekByWeek({ days, trades, traded, end, plans, today }) {
+function WeekByWeek({ days, trades, traded, end, plans, today, pick }) {
   const mondays = Array.from({ length: 8 }, (_, i) => shiftDay(mondayOf(end), (i - 7) * 7));
   const wk = (m) => between(m, shiftDay(m, 6));
   const label = (m) => T("{a} to {b}", { a: dayShort(m), b: dayShort(shiftDay(m, 6)) });
@@ -248,10 +253,11 @@ function WeekByWeek({ days, trades, traded, end, plans, today }) {
   const purposed = mondays.map((m) => collect(trades, m, shiftDay(m, 6)).opened.map((x) => (plans[planKey(x)] ? "y" : "o")));
   const timed = mondays.map((m) => collect(trades, m, shiftDay(m, 6)).closed.map((x) => ({ x, p: plans[planKey(x)] })).filter((r) => r.p && r.p.out_days)
     .map((r) => (ranPast(heldDays(r.x), r.p.out_days) ? "r" : "w")));
-  const last = 7;
+  const last = pick && mondays.includes(pick) ? mondays.indexOf(pick) : 7;        // the gold column
   // The headline is the newest week shown (the gold column): this week, or, looking back at a past month, the week
   // it ends in. A week with nothing in it says so rather than "0 of 0".
   const which = mondays[last] === mondayOf(today) ? T("this week") : T("week of {day}", { day: dayShort(mondays[last]) });
+  const open = (m) => href(m, "week", today);
   const head = (n, of) => ({ now: of ? T("{n} of {of}", { n, of }) : T("None"), share: (of ? Math.round((n / of) * 100) + "% · " : "") + which });
   // A busy week would overflow its column, so a column shows at most CAP dots, in the same mix of colours, with a
   // break at the top and the true number; the hover gives the exact counts.
@@ -282,13 +288,14 @@ function WeekByWeek({ days, trades, traded, end, plans, today }) {
   ];
   return (
     <section className="jwbw">
-      <div className="jsechead"><h2>{T("Week by week")}</h2><span className="m">{T("The last 8 weeks, one column each, the newest in gold: one dot per trading day or trade, so every one counts and the mix of colours tells the story.")}</span></div>
+      <div className="jsechead"><h2>{T("Week by week")}</h2><span className="m">{T("8 weeks, one column each, the week in focus in gold (tap a column to open that week): one dot per trading day or trade, so every one counts and the mix of colours tells the story.")}</span></div>
       <div className="jwbwgrid">
         {panels.map((p) => (
           <div key={p.label} className="jwbwp">
             <span className="jwbwtop"><span className="m">{p.label}</span><span><b>{p.now}</b> <span className="m">{p.share}</span></span></span>
             <span className="jdotcols">
-              {p.cols.map((c, i) => <span key={i} title={c.title} className={"jdotcol" + (c.last ? " last" : "") + (c.over ? " over" : "")}>{c.dots.map((x, j) => <i key={j} className={"jd-" + x} />)}{c.over ? <b className="jdover">{c.over}</b> : null}</span>)}
+              {p.cols.map((c, i) => <a key={i} href={open(mondays[i])} title={c.title + " · " + T("Open this week")} aria-label={c.title + " · " + T("Open this week")}
+                aria-current={c.last ? "true" : undefined} className={"jdotcol" + (c.last ? " last" : "") + (c.over ? " over" : "")}>{c.dots.map((x, j) => <i key={j} className={"jd-" + x} />)}{c.over ? <b className="jdover">{c.over}</b> : null}</a>)}
             </span>
             {p.kinds && <span className="jdotkey">{Object.entries(p.kinds).map(([k, v]) => <span key={k}><i className={"jd-" + k} />{v[1]}</span>)}</span>}
             {p.note && <span className={"jwbwnote " + p.tone}>{p.note}</span>}

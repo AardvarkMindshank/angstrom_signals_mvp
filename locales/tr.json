@@ -3781,7 +3781,6 @@
   "week of {day}": "{day} haftası",
   "Every trading day with a course answered is one dot": "Rotası yanıtlanan her işlem günü bir noktadır",
   "{n} of {of} ran past their time": "{of} işlemden {n} tanesi süresini aştı",
-  "The last 8 weeks, one column each, the newest in gold: one dot per trading day or trade, so every one counts and the mix of colours tells the story.": "Son 8 hafta, her biri bir sütun, en yenisi altın renginde: her işlem günü ya da işlem için bir nokta; böylece her biri sayılır ve renklerin karışımı hikâyeyi anlatır.",
   "Jump to today": "Bugüne git",
   "**Reviews** are written for you at the end of each week (Monday morning) and each month (on the 1st), with the last 12 weeks and 6 months filled in. A week or month you didn't trade simply says so. Each shows only what your own numbers hold: trades that ran past their plan, the days you kept your course, how sure you were against how trades went, and tired days. It describes; it never tells you what to do. If you like, carry a point from it into today's course with one tap.": "**Değerlendirmeler** her haftanın sonunda (pazartesi sabahı) ve her ayın sonunda (ayın 1'inde) sizin için yazılır; son 12 hafta ve 6 ay da doldurulur. İşlem yapmadığınız bir hafta ya da ay bunu söyler, o kadar. Her biri yalnızca kendi rakamlarınızda olanı gösterir: planını aşan işlemler, rotanıza uyduğunuz günler, ne kadar emin olduğunuz ile işlemlerin sonucu ve yorgun günler. Anlatır; size asla ne yapmanız gerektiğini söylemez. İsterseniz tek dokunuşla bir maddeyi bugünün rotasına taşıyın.",
   "This week's review arrives Monday morning.": "Bu haftanın değerlendirmesi pazartesi sabahı gelir.",
@@ -4563,5 +4562,7 @@
   "{gap} pts from your alert at {line}": "{line} uyarınıza {gap} puan",
   "{n} dropped out": "{n} çıktı",
   "{n} min of news a second": "saniyede {n} dk haber",
-  "members' own score {s} (from {n} members)": "üyelerin kendi puanı {s} ({n} üyeden)"
+  "members' own score {s} (from {n} members)": "üyelerin kendi puanı {s} ({n} üyeden)",
+  "Open this week": "Bu haftayı aç",
+  "8 weeks, one column each, the week in focus in gold (tap a column to open that week): one dot per trading day or trade, so every one counts and the mix of colours tells the story.": "8 hafta, her biri bir sütun, odaktaki hafta altın renkte (o haftayı açmak için bir sütuna dokunun): işlem günü veya işlem başına bir nokta; böylece her biri sayılır ve renklerin karışımı hikâyeyi anlatır."
 }

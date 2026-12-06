@@ -3781,7 +3781,6 @@
   "week of {day}": "{day}の週",
   "Every trading day with a course answered is one dot": "航路に答えたトレード日ごとに点1つ",
   "{n} of {of} ran past their time": "{of} 件中 {n} 件が期限を過ぎました",
-  "The last 8 weeks, one column each, the newest in gold: one dot per trading day or trade, so every one counts and the mix of colours tells the story.": "直近8週間、1週1列、最新は金色：トレード日やトレードごとに点1つ。すべてが数に入り、色の混ざり方が様子を語ります。",
   "Jump to today": "今日へ移動",
   "**Reviews** are written for you at the end of each week (Monday morning) and each month (on the 1st), with the last 12 weeks and 6 months filled in. A week or month you didn't trade simply says so. Each shows only what your own numbers hold: trades that ran past their plan, the days you kept your course, how sure you were against how trades went, and tired days. It describes; it never tells you what to do. If you like, carry a point from it into today's course with one tap.": "**レビュー**は毎週末（月曜の朝）と毎月末（1日）に自動で書かれ、直近12週間と6か月分も用意されます。トレードしなかった週や月は、そう表示されるだけです。それぞれ自分の数字に表れていることだけを示します：プランを過ぎたトレード、航路を守れた日、自信の度合いとトレードの結果、疲れていた日。説明するだけで、何をすべきかは決して言いません。よければ、ワンタップでポイントを今日の航路に持ち込めます。",
   "This week's review arrives Monday morning.": "今週のレビューは月曜の朝に届きます。",
@@ -4563,5 +4562,7 @@
   "{gap} pts from your alert at {line}": "アラート（{line}）まで{gap}ポイント",
   "{n} dropped out": "{n}件が脱落",
   "{n} min of news a second": "1秒あたりニュース{n}分",
-  "members' own score {s} (from {n} members)": "メンバー独自のスコア {s}（{n}人）"
+  "members' own score {s} (from {n} members)": "メンバー独自のスコア {s}（{n}人）",
+  "Open this week": "この週を開く",
+  "8 weeks, one column each, the week in focus in gold (tap a column to open that week): one dot per trading day or trade, so every one counts and the mix of colours tells the story.": "8週間、1週1列。注目の週は金色（列をタップするとその週を開きます）。取引日または取引ごとに1つの点なので、すべてが数えられ、色の組み合わせが全体像を語ります。"
 }

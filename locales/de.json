@@ -3781,7 +3781,6 @@
   "week of {day}": "Woche vom {day}",
   "Every trading day with a course answered is one dot": "Jeder Handelstag mit beantwortetem Kurs ist ein Punkt",
   "{n} of {of} ran past their time": "{n} von {of} liefen über ihre Zeit",
-  "The last 8 weeks, one column each, the newest in gold: one dot per trading day or trade, so every one counts and the mix of colours tells the story.": "Die letzten 8 Wochen, je eine Spalte, die neueste in Gold: ein Punkt pro Handelstag oder Trade, so zählt jeder einzelne und die Farbmischung erzählt die Geschichte.",
   "Jump to today": "Zu heute springen",
   "**Reviews** are written for you at the end of each week (Monday morning) and each month (on the 1st), with the last 12 weeks and 6 months filled in. A week or month you didn't trade simply says so. Each shows only what your own numbers hold: trades that ran past their plan, the days you kept your course, how sure you were against how trades went, and tired days. It describes; it never tells you what to do. If you like, carry a point from it into today's course with one tap.": "**Rückblicke** werden für dich am Ende jeder Woche (Montagmorgen) und jedes Monats (am 1.) geschrieben, mit den letzten 12 Wochen und 6 Monaten ergänzt. Eine Woche oder ein Monat ohne Handel sagt einfach das. Jeder zeigt nur, was deine eigenen Zahlen hergeben: Trades, die über ihren Plan hinausliefen, die Tage, an denen du deinen Kurs gehalten hast, wie sicher du warst gegenüber dem Ausgang der Trades, und müde Tage. Er beschreibt; er sagt dir nie, was du tun sollst. Wenn du magst, übernimm mit einem Tipp einen Punkt daraus in deinen heutigen Kurs.",
   "This week's review arrives Monday morning.": "Der Rückblick dieser Woche kommt am Montagmorgen.",
@@ -4563,5 +4562,7 @@
   "{gap} pts from your alert at {line}": "{gap} Pkt. von Ihrem Alarm bei {line}",
   "{n} dropped out": "{n} ausgeschieden",
   "{n} min of news a second": "{n} Min. Nachrichten pro Sekunde",
-  "members' own score {s} (from {n} members)": "eigener Wert der Mitglieder {s} (von {n} Mitgliedern)"
+  "members' own score {s} (from {n} members)": "eigener Wert der Mitglieder {s} (von {n} Mitgliedern)",
+  "Open this week": "Diese Woche öffnen",
+  "8 weeks, one column each, the week in focus in gold (tap a column to open that week): one dot per trading day or trade, so every one counts and the mix of colours tells the story.": "8 Wochen, je eine Spalte, die betrachtete Woche in Gold (tippen Sie auf eine Spalte, um diese Woche zu öffnen): ein Punkt pro Handelstag oder Trade, sodass jeder zählt und die Farbmischung die Geschichte erzählt."
 }

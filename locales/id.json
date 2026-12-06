@@ -3781,7 +3781,6 @@
   "week of {day}": "minggu {day}",
   "Every trading day with a course answered is one dot": "Tiap hari trading dengan haluan terjawab adalah satu titik",
   "{n} of {of} ran past their time": "{n} dari {of} melewati waktunya",
-  "The last 8 weeks, one column each, the newest in gold: one dot per trading day or trade, so every one counts and the mix of colours tells the story.": "8 minggu terakhir, satu kolom per minggu, yang terbaru berwarna emas: satu titik per hari trading atau trade, sehingga setiap satu dihitung dan campuran warnanya bercerita.",
   "Jump to today": "Lompat ke hari ini",
   "**Reviews** are written for you at the end of each week (Monday morning) and each month (on the 1st), with the last 12 weeks and 6 months filled in. A week or month you didn't trade simply says so. Each shows only what your own numbers hold: trades that ran past their plan, the days you kept your course, how sure you were against how trades went, and tired days. It describes; it never tells you what to do. If you like, carry a point from it into today's course with one tap.": "**Ulasan** ditulis untuk Anda di akhir setiap minggu (Senin pagi) dan setiap bulan (tanggal 1), dengan 12 minggu dan 6 bulan terakhir ikut diisi. Minggu atau bulan tanpa trading cukup mengatakannya. Masing-masing hanya menampilkan apa yang ada di angka Anda sendiri: trade yang melewati rencananya, hari-hari Anda menepati haluan, seberapa yakin Anda dibanding hasil trade, dan hari-hari lelah. Ulasan menggambarkan; tidak pernah memberi tahu apa yang harus dilakukan. Jika mau, bawa satu poin ke haluan hari ini dengan satu ketukan.",
   "This week's review arrives Monday morning.": "Ulasan minggu ini tiba Senin pagi.",
@@ -4563,5 +4562,7 @@
   "{gap} pts from your alert at {line}": "{gap} poin dari peringatan Anda di {line}",
   "{n} dropped out": "{n} keluar",
   "{n} min of news a second": "{n} menit berita per detik",
-  "members' own score {s} (from {n} members)": "skor anggota sendiri {s} (dari {n} anggota)"
+  "members' own score {s} (from {n} members)": "skor anggota sendiri {s} (dari {n} anggota)",
+  "Open this week": "Buka minggu ini",
+  "8 weeks, one column each, the week in focus in gold (tap a column to open that week): one dot per trading day or trade, so every one counts and the mix of colours tells the story.": "8 minggu, satu kolom per minggu, minggu yang disorot berwarna emas (ketuk kolom untuk membuka minggu itu): satu titik per hari trading atau trade, jadi semuanya terhitung dan campuran warnanya bercerita."
 }
