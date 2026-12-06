@@ -1,0 +1,55 @@
+{
+ "steps": [
+  {
+   "id": "what",
+   "start": 0,
+   "say": "A funnel narrows the top coins or equities down in stages, | from the longest timeframe to the hour, | and keeps the list up to date by itself."
+  },
+  {
+   "id": "pick",
+   "start": 9.419,
+   "say": "Start from one Market Navi provides, such as the Trend funnel, | then make it yours: long or short, crypto or equities."
+  },
+  {
+   "id": "stages",
+   "start": 17.304,
+   "say": "Each stage checks one Set, on its own timeframe: the day first, then four hours, then the hour. | Only the assets that held at the stage before move on to the next, | so each stage looks at fewer, and the list gets sharper. | Add, remove or reorder stages as you like."
+  },
+  {
+   "id": "rules",
+   "start": 33.571,
+   "say": "Choose how quickly an asset leaves a stage: on its first No, or after two in a row. | And whether to be alerted on new Candidates."
+  },
+  {
+   "id": "where",
+   "start": 46.010000000000005,
+   "say": "Your funnel shows as the Dynamic funnel on Watchlists: | each asset, with the stages it has passed."
+  },
+  {
+   "id": "shape",
+   "start": 55.186,
+   "say": "Switch to the Funnel view, and you see it as a real funnel. | Every asset it starts from at the top, | fewer at each stage, | and the Candidates at the bottom: the ones that passed them all."
+  },
+  {
+   "id": "charts",
+   "start": 76.056,
+   "say": "Click a stage to chart its assets, largest first. | The green bands mark the days that stage said Yes, | so you can see how long each has held, and what the price did while it did. | Click an asset to put it on top for a closer look."
+  },
+  {
+   "id": "candidates",
+   "start": 93.433,
+   "say": "Candidates also show on Snapshot, with any new ones since your last visit. | A Candidate matches your conditions. It's not a recommendation to trade, | but it's the best place to start looking."
+  },
+  {
+   "id": "recap",
+   "start": 105.364,
+   "say": "Hundreds of assets in, a handful of Candidates out, | checked again at every close."
+  }
+ ],
+ "zooms": [],
+ "end": 122.216,
+ "size": [
+  1920,
+  1080
+ ]
+}
