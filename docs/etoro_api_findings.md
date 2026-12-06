@@ -48,7 +48,9 @@ Tests run with Angus in Admin → Demo trading lab, on the demo account. Each fi
 - The v2 unified order endpoint with action "close" and positionIds is refused by design: "Only open action is
   currently supported. close action will be available in a future release"; sell/buyToCover and positionIds likewise.
 - So, today, the API cannot close a demo position directly. Exits that work: stop-loss and take-profit (both set
-  through the API). To test: a take-profit just past the current price as a "close now".
+  through the API).
+- "Close now" with a take-profit below the current price of a long (43,840 with BTC near 43,960, position
+  3654293987): 202 accepted, but the position kept no target at all: eToro silently dropped it. A 202 is not success.
 
 ## Still to test
 - Partial and full close; market-if-touched order
