@@ -13,6 +13,13 @@ Agreed work that is not built yet, so nothing gets forgotten between sessions. N
   a hand-kept list of what each platform can trade.
 - Journal stays day-based; Trade is per trade, from candidate to its final close.
 
+## Parked: KuCoin (7 Dec 2026, Angus has an account)
+
+- Parked by Angus: "better to focus on more popular and stable platforms". KuCoin Thailand (ERX) was suspended by the
+  Thai SEC in Jan 2026; KuCoin ended that partnership in Apr 2026. Revisit only if its Thai status settles.
+- When revisited: read-only like Kraken (key, secret and passphrase); trade history comes 7 days at a time
+  (/api/v1/hf/fills), so a year is read gradually; likely needs the Singapore relay (KuCoin left the US).
+
 ## Parked: an "Expert mode" for the UI (6 Dec 2026, Angus)
 
 - A display option that hides the many paragraphs of explanation and description across the app, leaving only a
