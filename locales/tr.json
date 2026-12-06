@@ -4523,9 +4523,11 @@
   "The coins people search for most on CoinGecko right now. Coins MarketNavi follows open their page; one on your watchlist has a gold ring.": "Şu anda CoinGecko'da en çok aranan coinler. MarketNavi'nin izlediği coinler sayfasını açar; izleme listenizdeki birinde altın halka vardır.",
   "After earnings": "Bilanço sonrası",
   "Whether the move after a report is still running": "Bilanço sonrası hareketin hâlâ sürüp sürmediği",
-  "Analysts and insiders": "Analistler ve içeriden kişiler",
-  "Whether analysts and company insiders are turning more positive": "Analistlerin ve şirket içinden kişilerin daha olumlu hale gelip gelmediği",
   "Squeeze and crowding": "Squeeze ve yığılma",
   "One-sided bets that can unwind fast": "Hızla çözülebilecek tek taraflı bahisler",
-  "Upgrades minus downgrades and the change in the average target over 30 days, scored −100 to +100 like Trend and Flow. Recorded daily, and usable in Groups and Sets.": "30 günde not artırımları eksi indirimleri ve ortalama hedefteki değişim, Trend ve Flow gibi −100 ile +100 arasında puanlanır. Her gün kaydedilir ve Groups ile Sets içinde kullanılabilir."
+  "Upgrades minus downgrades and the change in the average target over 30 days, scored −100 to +100 like Trend and Flow. Recorded daily, and usable in Groups and Sets.": "30 günde not artırımları eksi indirimleri ve ortalama hedefteki değişim, Trend ve Flow gibi −100 ile +100 arasında puanlanır. Her gün kaydedilir ve Groups ile Sets içinde kullanılabilir.",
+  "Company": "Şirket",
+  "What are the people closest to the company doing?": "Şirkete en yakın kişiler ne yapıyor?",
+  "Whether analysts are turning more positive, and how far the price is from their targets": "Analistlerin daha olumlu hale gelip gelmediği ve fiyatın hedeflerinden ne kadar uzak olduğu",
+  "Directors and senior staff buying their own company's shares": "Yöneticilerin kendi şirketlerinin hisselerini alması"
 }

@@ -4523,9 +4523,11 @@
   "The coins people search for most on CoinGecko right now. Coins MarketNavi follows open their page; one on your watchlist has a gold ring.": "现在 CoinGecko 上搜索最多的币。MarketNavi 跟踪的币会打开其页面；在您关注列表中的有金色圆环。",
   "After earnings": "财报之后",
   "Whether the move after a report is still running": "财报后的走势是否仍在延续",
-  "Analysts and insiders": "分析师与内部人士",
-  "Whether analysts and company insiders are turning more positive": "分析师和公司内部人士是否变得更积极",
   "Squeeze and crowding": "轧空与拥挤",
   "One-sided bets that can unwind fast": "可能迅速平仓的一边倒押注",
-  "Upgrades minus downgrades and the change in the average target over 30 days, scored −100 to +100 like Trend and Flow. Recorded daily, and usable in Groups and Sets.": "30 天内上调次数减下调次数，加上平均目标价的变化，像 Trend 和 Flow 一样按 −100 到 +100 打分。每天记录，可用于 Groups 和 Sets。"
+  "Upgrades minus downgrades and the change in the average target over 30 days, scored −100 to +100 like Trend and Flow. Recorded daily, and usable in Groups and Sets.": "30 天内上调次数减下调次数，加上平均目标价的变化，像 Trend 和 Flow 一样按 −100 到 +100 打分。每天记录，可用于 Groups 和 Sets。",
+  "Company": "公司",
+  "What are the people closest to the company doing?": "最接近公司的人在做什么？",
+  "Whether analysts are turning more positive, and how far the price is from their targets": "分析师是否变得更积极，以及价格离他们的目标有多远",
+  "Directors and senior staff buying their own company's shares": "董事和高管买入本公司股票"
 }

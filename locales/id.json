@@ -4523,9 +4523,11 @@
   "The coins people search for most on CoinGecko right now. Coins MarketNavi follows open their page; one on your watchlist has a gold ring.": "Koin yang paling banyak dicari di CoinGecko saat ini. Koin yang diikuti MarketNavi membuka halamannya; yang ada di daftar pantau Anda bercincin emas.",
   "After earnings": "Setelah laporan laba",
   "Whether the move after a report is still running": "Apakah pergerakan setelah laporan masih berlanjut",
-  "Analysts and insiders": "Analis dan orang dalam",
-  "Whether analysts and company insiders are turning more positive": "Apakah analis dan orang dalam perusahaan makin positif",
   "Squeeze and crowding": "Squeeze dan penumpukan",
   "One-sided bets that can unwind fast": "Taruhan sepihak yang bisa terurai dengan cepat",
-  "Upgrades minus downgrades and the change in the average target over 30 days, scored −100 to +100 like Trend and Flow. Recorded daily, and usable in Groups and Sets.": "Kenaikan dikurangi penurunan peringkat dan perubahan target rata-rata selama 30 hari, dinilai −100 sampai +100 seperti Trend dan Flow. Dicatat harian, dan bisa dipakai di Groups dan Sets."
+  "Upgrades minus downgrades and the change in the average target over 30 days, scored −100 to +100 like Trend and Flow. Recorded daily, and usable in Groups and Sets.": "Kenaikan dikurangi penurunan peringkat dan perubahan target rata-rata selama 30 hari, dinilai −100 sampai +100 seperti Trend dan Flow. Dicatat harian, dan bisa dipakai di Groups dan Sets.",
+  "Company": "Perusahaan",
+  "What are the people closest to the company doing?": "Apa yang dilakukan orang-orang terdekat dengan perusahaan?",
+  "Whether analysts are turning more positive, and how far the price is from their targets": "Apakah analis makin positif, dan seberapa jauh harga dari target mereka",
+  "Directors and senior staff buying their own company's shares": "Direksi dan staf senior membeli saham perusahaannya sendiri"
 }

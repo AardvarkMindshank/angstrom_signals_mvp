@@ -4523,9 +4523,11 @@
   "The coins people search for most on CoinGecko right now. Coins MarketNavi follows open their page; one on your watchlist has a gold ring.": "今CoinGeckoで最も検索されているコイン。MarketNaviが追うコインはそのページを開き、ウォッチリストのものには金色の輪が付きます。",
   "After earnings": "決算後",
   "Whether the move after a report is still running": "決算後の動きがまだ続いているか",
-  "Analysts and insiders": "アナリストと内部者",
-  "Whether analysts and company insiders are turning more positive": "アナリストと内部者がより前向きになっているか",
   "Squeeze and crowding": "スクイーズと混雑",
   "One-sided bets that can unwind fast": "急に巻き戻され得る一方向の賭け",
-  "Upgrades minus downgrades and the change in the average target over 30 days, scored −100 to +100 like Trend and Flow. Recorded daily, and usable in Groups and Sets.": "30日間の格上げ数から格下げ数を引いたものと平均目標の変化を、TrendやFlowと同じく−100から+100で採点。毎日記録し、GroupsとSetsで使えます。"
+  "Upgrades minus downgrades and the change in the average target over 30 days, scored −100 to +100 like Trend and Flow. Recorded daily, and usable in Groups and Sets.": "30日間の格上げ数から格下げ数を引いたものと平均目標の変化を、TrendやFlowと同じく−100から+100で採点。毎日記録し、GroupsとSetsで使えます。",
+  "Company": "企業",
+  "What are the people closest to the company doing?": "企業に最も近い人たちは何をしているか？",
+  "Whether analysts are turning more positive, and how far the price is from their targets": "アナリストがより前向きになっているか、価格が目標からどれだけ離れているか",
+  "Directors and senior staff buying their own company's shares": "取締役や幹部が自社株を買っていること"
 }

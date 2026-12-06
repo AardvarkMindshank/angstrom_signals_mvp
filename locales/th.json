@@ -4523,9 +4523,11 @@
   "The coins people search for most on CoinGecko right now. Coins MarketNavi follows open their page; one on your watchlist has a gold ring.": "เหรียญที่ถูกค้นหามากที่สุดบน CoinGecko ตอนนี้ เหรียญที่ MarketNavi ติดตามจะเปิดหน้าของมัน เหรียญในรายการเฝ้าดูของคุณมีวงสีทอง",
   "After earnings": "หลังประกาศงบ",
   "Whether the move after a report is still running": "การเคลื่อนไหวหลังประกาศงบยังไปต่อหรือไม่",
-  "Analysts and insiders": "นักวิเคราะห์และผู้บริหาร",
-  "Whether analysts and company insiders are turning more positive": "นักวิเคราะห์และผู้บริหารบริษัทกำลังมองบวกขึ้นหรือไม่",
   "Squeeze and crowding": "Squeeze และความแออัด",
   "One-sided bets that can unwind fast": "การเดิมพันข้างเดียวที่อาจคลายตัวเร็ว",
-  "Upgrades minus downgrades and the change in the average target over 30 days, scored −100 to +100 like Trend and Flow. Recorded daily, and usable in Groups and Sets.": "จำนวนปรับขึ้นลบปรับลงและการเปลี่ยนแปลงเป้าหมายเฉลี่ยใน 30 วัน ให้คะแนน −100 ถึง +100 เหมือน Trend และ Flow บันทึกทุกวัน และใช้ได้ใน Groups และ Sets"
+  "Upgrades minus downgrades and the change in the average target over 30 days, scored −100 to +100 like Trend and Flow. Recorded daily, and usable in Groups and Sets.": "จำนวนปรับขึ้นลบปรับลงและการเปลี่ยนแปลงเป้าหมายเฉลี่ยใน 30 วัน ให้คะแนน −100 ถึง +100 เหมือน Trend และ Flow บันทึกทุกวัน และใช้ได้ใน Groups และ Sets",
+  "Company": "บริษัท",
+  "What are the people closest to the company doing?": "คนที่ใกล้ชิดบริษัทที่สุดกำลังทำอะไร?",
+  "Whether analysts are turning more positive, and how far the price is from their targets": "นักวิเคราะห์กำลังมองบวกขึ้นหรือไม่ และราคาห่างจากเป้าหมายของพวกเขาแค่ไหน",
+  "Directors and senior staff buying their own company's shares": "กรรมการและผู้บริหารระดับสูงซื้อหุ้นบริษัทตัวเอง"
 }

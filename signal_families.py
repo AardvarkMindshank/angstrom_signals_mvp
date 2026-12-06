@@ -1,6 +1,6 @@
 """Signal families (18 Nov 2026, agreed in the "Lattice simplified" mockup): family → signal → variant.
 
-The 43 library signals are shown as 15 signals in 6 families, headed by the question each family answers. A
+The library signals are shown as a few signals in 7 families, headed by the question each family answers. A
 signal's variants are library signals in their own right (RSI and Stochastic are variants of Overbought /
 oversold), so nothing about how a Group or Set is stored changes: picking a variant adds that library signal.
 """
@@ -27,7 +27,6 @@ FAMILIES = (
          ["macd.level", "macd.acceleration"]),
         (mark("Price action"), mark("The latest candles and the recent move"),
          ["candle.shape", "move.seven_day", "momentum.direction"]),
-        (mark("After earnings"), mark("Whether the move after a report is still running"), ["insights.earnings_drift"]),
         (mark("Divergence"), mark("A new price extreme that momentum doesn't confirm"),
          ["ta.divergence.rsi", "ta.divergence.macd", "divergence.mtf"]),
         (mark("Sonar"), mark("WaveTrend, money flow and markers"),
@@ -55,9 +54,14 @@ FAMILIES = (
         (mark("Positioning and flows"), mark("Options, leverage and fund flows"),
          ["options.max_pain", "positioning.funding", "positioning.liquidation_levels", "positioning.liquidations",
           "positioning.long_short", "positioning.oi_price", "flows.btc_etf", "flows.stablecoin_supply"]),
-        (mark("Analysts and insiders"), mark("Whether analysts and company insiders are turning more positive"),
-         ["insights.analyst_momentum", "insights.target_room", "insights.insider_buying"]),
         (mark("Squeeze and crowding"), mark("One-sided bets that can unwind fast"), ["insights.squeeze", "insights.crowding"]),
+    ]),
+    # 🏢 The company (6 Dec 2026, Angus): what the people closest to a company are doing. Stocks only.
+    ("company", mark("Company"), mark("What are the people closest to the company doing?"), [
+        (mark("Analysts"), mark("Whether analysts are turning more positive, and how far the price is from their targets"),
+         ["insights.analyst_momentum", "insights.target_room"]),
+        (mark("Insiders"), mark("Directors and senior staff buying their own company's shares"), ["insights.insider_buying"]),
+        (mark("After earnings"), mark("Whether the move after a report is still running"), ["insights.earnings_drift"]),
     ]),
 )
 

@@ -4523,9 +4523,11 @@
   "The coins people search for most on CoinGecko right now. Coins MarketNavi follows open their page; one on your watchlist has a gold ring.": "Les cryptos les plus recherchées sur CoinGecko en ce moment. Celles que MarketNavi suit ouvrent leur page ; celles de votre liste ont un anneau doré.",
   "After earnings": "Après les résultats",
   "Whether the move after a report is still running": "Si le mouvement après une publication se poursuit",
-  "Analysts and insiders": "Analystes et initiés",
-  "Whether analysts and company insiders are turning more positive": "Si les analystes et les initiés deviennent plus positifs",
   "Squeeze and crowding": "Squeeze et entassement",
   "One-sided bets that can unwind fast": "Des paris à sens unique qui peuvent se dénouer vite",
-  "Upgrades minus downgrades and the change in the average target over 30 days, scored −100 to +100 like Trend and Flow. Recorded daily, and usable in Groups and Sets.": "Relèvements moins abaissements et variation de l'objectif moyen sur 30 jours, notés de −100 à +100 comme Trend et Flow. Enregistré chaque jour, et utilisable dans les Groups et Sets."
+  "Upgrades minus downgrades and the change in the average target over 30 days, scored −100 to +100 like Trend and Flow. Recorded daily, and usable in Groups and Sets.": "Relèvements moins abaissements et variation de l'objectif moyen sur 30 jours, notés de −100 à +100 comme Trend et Flow. Enregistré chaque jour, et utilisable dans les Groups et Sets.",
+  "Company": "Entreprise",
+  "What are the people closest to the company doing?": "Que font les personnes les plus proches de l'entreprise ?",
+  "Whether analysts are turning more positive, and how far the price is from their targets": "Si les analystes deviennent plus positifs, et à quelle distance le prix est de leurs objectifs",
+  "Directors and senior staff buying their own company's shares": "Des dirigeants et cadres supérieurs qui achètent des actions de leur propre entreprise"
 }

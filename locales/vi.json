@@ -4523,9 +4523,11 @@
   "The coins people search for most on CoinGecko right now. Coins MarketNavi follows open their page; one on your watchlist has a gold ring.": "Các đồng coin được tìm nhiều nhất trên CoinGecko lúc này. Đồng nào MarketNavi theo dõi sẽ mở trang của nó; đồng trong danh sách theo dõi của bạn có vòng vàng.",
   "After earnings": "Sau công bố kết quả",
   "Whether the move after a report is still running": "Biến động sau báo cáo có còn tiếp diễn không",
-  "Analysts and insiders": "Nhà phân tích và người nội bộ",
-  "Whether analysts and company insiders are turning more positive": "Nhà phân tích và người nội bộ có đang tích cực hơn không",
   "Squeeze and crowding": "Squeeze và quá đông",
   "One-sided bets that can unwind fast": "Những cược một chiều có thể đảo ngược nhanh",
-  "Upgrades minus downgrades and the change in the average target over 30 days, scored −100 to +100 like Trend and Flow. Recorded daily, and usable in Groups and Sets.": "Số lần nâng trừ hạ hạng và thay đổi mục tiêu trung bình trong 30 ngày, chấm từ −100 đến +100 như Trend và Flow. Ghi lại hằng ngày và dùng được trong Groups và Sets."
+  "Upgrades minus downgrades and the change in the average target over 30 days, scored −100 to +100 like Trend and Flow. Recorded daily, and usable in Groups and Sets.": "Số lần nâng trừ hạ hạng và thay đổi mục tiêu trung bình trong 30 ngày, chấm từ −100 đến +100 như Trend và Flow. Ghi lại hằng ngày và dùng được trong Groups và Sets.",
+  "Company": "Công ty",
+  "What are the people closest to the company doing?": "Những người gần công ty nhất đang làm gì?",
+  "Whether analysts are turning more positive, and how far the price is from their targets": "Nhà phân tích có đang tích cực hơn không, và giá cách mục tiêu của họ bao xa",
+  "Directors and senior staff buying their own company's shares": "Lãnh đạo và nhân sự cấp cao mua cổ phiếu công ty mình"
 }
