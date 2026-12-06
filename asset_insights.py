@@ -299,7 +299,7 @@ def coin(session, coin_id: str) -> dict | None:
     r = session.get(f"{CG}/coins/{coin_id}", params={"localization": "false", "tickers": "false", "market_data": "true",
                                                     "community_data": "false", "developer_data": "false"}, timeout=20)
     if r.status_code != 200:
-        return None
+        raise RuntimeError(f"CoinGecko {r.status_code}")
     j = r.json()
     ln = j.get("links") or {}
     md = j.get("market_data") or {}
@@ -329,7 +329,7 @@ SECTORS = {"layer-1": "Layer 1", "layer-2": "Layer 2", "decentralized-finance-de
 def market(session, before: dict | None) -> dict | None:
     r = session.get(f"{CG}/coins/categories", timeout=20)
     if r.status_code != 200:
-        return None
+        raise RuntimeError(f"CoinGecko {r.status_code}")
     cats = {c["id"]: c for c in r.json() if isinstance(c, dict) and c.get("id") in SECTORS}
     sectors = [{"id": k, "name": SECTORS[k], "market_cap": _f(c.get("market_cap")), "change_24h": _f(c.get("market_cap_change_24h"))}
                for k, c in cats.items()]
@@ -453,6 +453,15 @@ def refresh_due(supabase, catalog) -> str:
             done["failed"] += 1
             print(f"Insights: a stock skipped ({type(exc).__name__})")
     session = requests.Session()
+    if _age(seen.get("market:crypto")) >= MARKET_SECONDS:
+        try:
+            before = (supabase.table("asset_insights").select("data").eq("asset_key", "market:crypto").limit(1).execute().data or [{}])[0].get("data")
+            d = market(session, before)
+            if d:
+                _save(supabase, "market:crypto", "market", d)
+                done["market"] = 1
+        except Exception as exc:
+            print(f"Insights: the crypto market skipped ({type(exc).__name__}: {str(exc)[:40]})")
     due = sorted((c for c in coins if _age(seen.get(asset_market_key("Crypto", c))) >= COIN_SECONDS),
                  key=lambda c: -_age(seen.get(asset_market_key("Crypto", c))))[:COINS_PER_RUN]
     for c in due:
@@ -464,14 +473,7 @@ def refresh_due(supabase, catalog) -> str:
             time.sleep(1.5)
         except Exception as exc:
             done["failed"] += 1
-            print(f"Insights: a coin skipped ({type(exc).__name__})")
-    if _age(seen.get("market:crypto")) >= MARKET_SECONDS:
-        try:
-            before = (supabase.table("asset_insights").select("data").eq("asset_key", "market:crypto").limit(1).execute().data or [{}])[0].get("data")
-            d = market(session, before)
-            if d:
-                _save(supabase, "market:crypto", "market", d)
-                done["market"] = 1
-        except Exception as exc:
-            print(f"Insights: the crypto market skipped ({type(exc).__name__})")
+            print(f"Insights: a coin skipped ({type(exc).__name__}: {str(exc)[:40]})")
+            if "429" in str(exc):           # CoinGecko's free limit: the rest wait for the next run
+                break
     return f"{done['stocks']} stocks, {done['coins']} coins, market {'yes' if done['market'] else 'no'}, {done['failed']} failed"
