@@ -1,0 +1,59 @@
+1
+00:00:00,000 --> 00:00:03,223
+Every asset's Chart tab opens on one of three styles.
+
+2
+00:00:03,273 --> 00:00:06,751
+Simple: the closing price each day, clean and quick to read.
+
+3
+00:00:06,801 --> 00:00:09,469
+Pick how far back, from a month to all of it.
+
+4
+00:00:12,481 --> 00:00:14,594
+Technical: candles with volume,
+
+5
+00:00:14,644 --> 00:00:17,312
+and indicators you can add from the right.
+
+6
+00:00:17,940 --> 00:00:20,331
+And Pro: the full technical chart.
+
+7
+00:00:20,381 --> 00:00:24,926
+Every indicator, Sonar and its markers, chart shapes, and the drawing tools.
+
+8
+00:00:25,554 --> 00:00:28,691
+Choose the candle size, from fifteen minutes to a week,
+
+9
+00:00:28,741 --> 00:00:30,769
+and how much history to show.
+
+10
+00:00:35,085 --> 00:00:37,924
+Scroll to zoom, and drag to move back in time.
+
+11
+00:00:37,974 --> 00:00:41,623
+Point at any candle to see its open, high, low and close.
+
+12
+00:00:47,936 --> 00:00:51,116
+Drag the bar under the chart to make it taller or shorter.
+
+13
+00:00:51,166 --> 00:00:57,333
+And this button opens the chart in its own window, for a second screen: it follows whichever asset you open.
+
+14
+00:01:07,590 --> 00:01:10,727
+Simple, Technical or Pro: your choice is saved,
+
+15
+00:01:10,777 --> 00:01:13,424
+and the chart opens that way every time.
