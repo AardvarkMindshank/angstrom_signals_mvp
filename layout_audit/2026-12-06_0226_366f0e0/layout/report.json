@@ -1,0 +1,190 @@
+{
+ "phone-day": {
+  "tides": {
+   "docW": 375,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "journal": {
+   "docW": 375,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "journal/day": {
+   "docW": 375,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "mood/stock": {
+   "docW": 375,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  }
+ },
+ "phone-night": {
+  "tides": {
+   "docW": 375,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "journal": {
+   "docW": 375,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "journal/day": {
+   "docW": 375,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "mood/stock": {
+   "docW": 375,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  }
+ },
+ "phone-land-day": {
+  "tides": {
+   "docW": 812,
+   "over": [],
+   "clip": [],
+   "overlap": [
+    "b \"US stock markets closed (Christmas Day)\" ⟷ span.stline \"Fri, Dec 25, 09:30 PM\" y1069"
+   ],
+   "errors": []
+  },
+  "journal": {
+   "docW": 812,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "journal/day": {
+   "docW": 812,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "mood/stock": {
+   "docW": 812,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  }
+ },
+ "ipadmini-day": {
+  "tides": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [
+    "b \"US stock markets closed (Christmas Day)\" ⟷ span.stline \"Fri, Dec 25, 09:30 PM\" y1092"
+   ],
+   "errors": []
+  },
+  "journal": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "journal/day": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "mood/stock": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  }
+ },
+ "ipadmini-night": {
+  "tides": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [
+    "b \"US stock markets closed (Christmas Day)\" ⟷ span.stline \"Fri, Dec 25, 09:30 PM\" y1092"
+   ],
+   "errors": []
+  },
+  "journal": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "journal/day": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "mood/stock": {
+   "docW": 744,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  }
+ },
+ "ipadmini-land-day": {
+  "tides": {
+   "docW": 1118,
+   "over": [],
+   "clip": [],
+   "overlap": [
+    "b \"US stock markets closed (Christmas Day)\" ⟷ span.stline \"Fri, Dec 25, 09:30 PM\" y911"
+   ],
+   "errors": []
+  },
+  "journal": {
+   "docW": 1118,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "journal/day": {
+   "docW": 1118,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  },
+  "mood/stock": {
+   "docW": 1118,
+   "over": [],
+   "clip": [],
+   "overlap": [],
+   "errors": []
+  }
+ }
+}
