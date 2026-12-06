@@ -44,7 +44,11 @@ Tests run with Angus in Admin → Demo trading lab, on the demo account. Each fi
   should be not null or maximum 150 chars". The field isn't in eToro's documentation; it is now sent (a short label
   with our request ID). Still refused, in every shape: as text (any casing, with or without our request ID, in the
   body or the address), and as an object ("Unexpected character … while parsing value: {", so it IS a text field).
-  Looks like a fault on eToro's side for demo closes; next try: the v2 unified order endpoint with action "close".
+  Looks like a fault on eToro's side for demo closes.
+- The v2 unified order endpoint with action "close" and positionIds is refused by design: "Only open action is
+  currently supported. close action will be available in a future release"; sell/buyToCover and positionIds likewise.
+- So, today, the API cannot close a demo position directly. Exits that work: stop-loss and take-profit (both set
+  through the API). To test: a take-profit just past the current price as a "close now".
 
 ## Still to test
 - Partial and full close; market-if-touched order
