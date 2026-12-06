@@ -259,8 +259,11 @@ def close(user_id: str, position_id: int, o: dict) -> dict:
     inst = int(_num(o.get("instrumentId"), "instrument", 1) or 0)
     if not inst:
         raise LabError("bad_instrument")
-    body = {"InstrumentID": inst, "UnitsToDeduct": _num(o.get("units"), "units", 0.000001)}
     rid = _rid(o.get("requestId"))
+    # ExternalOperationData: not in eToro's documentation, but a close without it is refused (400 "should be not null
+    # or maximum 150 chars", 6 Dec 2026). A short label of who closed it and the request ID.
+    body = {"InstrumentID": inst, "UnitsToDeduct": _num(o.get("units"), "units", 0.000001),
+            "ExternalOperationData": f"MarketNavi demo lab {rid}"[:150]}
     status, data, rid = _call("POST", DEMO_PATHS["close"].format(id=int(position_id)), keys, body=body, request_id=rid)
     ofc = (data or {}).get("orderForClose") or {} if isinstance(data, dict) else {}
     record(user_id, "close", request_id=rid, instrument_id=inst, symbol=str(o.get("symbol") or ""), sent=body,

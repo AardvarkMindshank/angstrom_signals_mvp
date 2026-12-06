@@ -39,6 +39,11 @@ Tests run with Angus in Admin → Demo trading lab, on the demo account. Each fi
 - Rule for plans: never resend an order. If an answer is lost, look the request ID up first; only if eToro has no
   order for it may a new order (with a new request ID) be sent. One order per plan step, recorded before sending.
 
+## Closing (6 Dec 2026)
+- POST market-close-orders/positions/{id} with InstrumentID and UnitsToDeduct was refused: 400 "ExternalOperationData
+  should be not null or maximum 150 chars". The field isn't in eToro's documentation; it is now sent (a short label
+  with our request ID).
+
 ## Still to test
 - Partial and full close; market-if-touched order
   and cancel; a stock order while the market is shut; opening with stop and target in one go; the limit on a short
