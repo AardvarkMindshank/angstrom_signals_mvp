@@ -4279,5 +4279,6 @@
   "{name} hasn't paid a dividend in the last two years.": "{name}は過去2年間配当を支払っていません。",
   "on {d}": "{d}に",
   "{sym} goes ex-dividend {when}. The price usually opens lower by about the dividend; a long position gets the dividend, a short one pays it.": "{sym}は{when}権利落ちします。株価はふつう配当額ほど安く寄り付きます。ロングは配当を受け取り、ショートは支払います。",
-  "{sym} goes ex-dividend {when}: about ${amt} a share (last paid), about {pct}% of the price. The price usually opens lower by about that much; a long position gets the dividend, a short one pays it.": "{sym}は{when}権利落ちします：1株あたり約${amt}（直近の支払額）、株価の約{pct}%です。株価はふつうその分ほど安く寄り付きます。ロングは配当を受け取り、ショートは支払います。"
+  "{sym} goes ex-dividend {when}: about ${amt} a share (last paid), about {pct}% of the price. The price usually opens lower by about that much; a long position gets the dividend, a short one pays it.": "{sym}は{when}権利落ちします：1株あたり約${amt}（直近の支払額）、株価の約{pct}%です。株価はふつうその分ほど安く寄り付きます。ロングは配当を受け取り、ショートは支払います。",
+  "paid on {d}": "{d}支払い"
 }

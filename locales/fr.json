@@ -4279,5 +4279,6 @@
   "{name} hasn't paid a dividend in the last two years.": "{name} n'a pas versé de dividende ces deux dernières années.",
   "on {d}": "le {d}",
   "{sym} goes ex-dividend {when}. The price usually opens lower by about the dividend; a long position gets the dividend, a short one pays it.": "{sym} détache son dividende {when}. Le cours ouvre en général plus bas d'environ le dividende ; une position longue le reçoit, une courte le paie.",
-  "{sym} goes ex-dividend {when}: about ${amt} a share (last paid), about {pct}% of the price. The price usually opens lower by about that much; a long position gets the dividend, a short one pays it.": "{sym} détache son dividende {when} : environ ${amt} par action (dernier versé), soit environ {pct} % du cours. Le cours ouvre en général plus bas d'environ ce montant ; une position longue reçoit le dividende, une courte le paie."
+  "{sym} goes ex-dividend {when}: about ${amt} a share (last paid), about {pct}% of the price. The price usually opens lower by about that much; a long position gets the dividend, a short one pays it.": "{sym} détache son dividende {when} : environ ${amt} par action (dernier versé), soit environ {pct} % du cours. Le cours ouvre en général plus bas d'environ ce montant ; une position longue reçoit le dividende, une courte le paie.",
+  "paid on {d}": "versé le {d}"
 }

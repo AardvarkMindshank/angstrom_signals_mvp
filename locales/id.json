@@ -4279,5 +4279,6 @@
   "{name} hasn't paid a dividend in the last two years.": "{name} tidak membayar dividen dalam dua tahun terakhir.",
   "on {d}": "pada {d}",
   "{sym} goes ex-dividend {when}. The price usually opens lower by about the dividend; a long position gets the dividend, a short one pays it.": "{sym} ex-dividen {when}. Harga biasanya dibuka lebih rendah sekitar nilai dividen; posisi long menerima dividen, posisi short membayarnya.",
-  "{sym} goes ex-dividend {when}: about ${amt} a share (last paid), about {pct}% of the price. The price usually opens lower by about that much; a long position gets the dividend, a short one pays it.": "{sym} ex-dividen {when}: sekitar ${amt} per saham (terakhir dibayar), sekitar {pct}% dari harga. Harga biasanya dibuka lebih rendah sekitar itu; posisi long menerima dividen, posisi short membayarnya."
+  "{sym} goes ex-dividend {when}: about ${amt} a share (last paid), about {pct}% of the price. The price usually opens lower by about that much; a long position gets the dividend, a short one pays it.": "{sym} ex-dividen {when}: sekitar ${amt} per saham (terakhir dibayar), sekitar {pct}% dari harga. Harga biasanya dibuka lebih rendah sekitar itu; posisi long menerima dividen, posisi short membayarnya.",
+  "paid on {d}": "dibayar pada {d}"
 }

@@ -4279,5 +4279,6 @@
   "{name} hasn't paid a dividend in the last two years.": "{name}은(는) 최근 2년간 배당을 지급하지 않았습니다.",
   "on {d}": "{d}에",
   "{sym} goes ex-dividend {when}. The price usually opens lower by about the dividend; a long position gets the dividend, a short one pays it.": "{sym}이(가) {when} 배당락됩니다. 주가는 보통 배당금만큼 낮게 시작합니다. 롱 포지션은 배당을 받고, 숏 포지션은 지급합니다.",
-  "{sym} goes ex-dividend {when}: about ${amt} a share (last paid), about {pct}% of the price. The price usually opens lower by about that much; a long position gets the dividend, a short one pays it.": "{sym}이(가) {when} 배당락됩니다: 주당 약 ${amt}(최근 지급액), 주가의 약 {pct}%입니다. 주가는 보통 그만큼 낮게 시작합니다. 롱 포지션은 배당을 받고, 숏 포지션은 지급합니다."
+  "{sym} goes ex-dividend {when}: about ${amt} a share (last paid), about {pct}% of the price. The price usually opens lower by about that much; a long position gets the dividend, a short one pays it.": "{sym}이(가) {when} 배당락됩니다: 주당 약 ${amt}(최근 지급액), 주가의 약 {pct}%입니다. 주가는 보통 그만큼 낮게 시작합니다. 롱 포지션은 배당을 받고, 숏 포지션은 지급합니다.",
+  "paid on {d}": "{d} 지급"
 }

@@ -4279,5 +4279,6 @@
   "{name} hasn't paid a dividend in the last two years.": "{name} no ha pagado dividendos en los últimos dos años.",
   "on {d}": "el {d}",
   "{sym} goes ex-dividend {when}. The price usually opens lower by about the dividend; a long position gets the dividend, a short one pays it.": "{sym} cotiza ex-dividendo {when}. El precio suele abrir más bajo en aproximadamente el dividendo; una posición larga lo recibe y una corta lo paga.",
-  "{sym} goes ex-dividend {when}: about ${amt} a share (last paid), about {pct}% of the price. The price usually opens lower by about that much; a long position gets the dividend, a short one pays it.": "{sym} cotiza ex-dividendo {when}: aproximadamente ${amt} por acción (último pagado), aproximadamente {pct} % del precio. El precio suele abrir más bajo en aproximadamente esa cantidad; una posición larga recibe el dividendo y una corta lo paga."
+  "{sym} goes ex-dividend {when}: about ${amt} a share (last paid), about {pct}% of the price. The price usually opens lower by about that much; a long position gets the dividend, a short one pays it.": "{sym} cotiza ex-dividendo {when}: aproximadamente ${amt} por acción (último pagado), aproximadamente {pct} % del precio. El precio suele abrir más bajo en aproximadamente esa cantidad; una posición larga recibe el dividendo y una corta lo paga.",
+  "paid on {d}": "pagado el {d}"
 }

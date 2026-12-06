@@ -147,7 +147,10 @@ function Dividends({ row, price }) {
           <span>{T("Next ex-dividend date")} <b>{div.next_ex ? dayMonthYear(div.next_ex) : T("not announced yet")}</b>{days != null && days >= 0 ? <span className="m"> · {days === 0 ? T("today") : days === 1 ? T("tomorrow") : T("in {n} days", { n: days })}</span> : null}</span>
           {amt ? <span>{T("Last dividend")} <b>${amt.toFixed(amt < 1 ? 3 : 2)}</b> <span className="m">{T("a share")}{pct != null ? ` · ${T("about {p}% of the price", { p: pct.toFixed(2) })}` : ""}</span></span> : null}
           {yld != null ? <span>{T("Last 12 months")} <b>${yr.toFixed(2)}</b> <span className="m">· {T("a yield of about {p}%", { p: yld.toFixed(1) })}</span></span> : null}
-          {div.next_pay ? <span>{T("Paid on")} <b>{dayMonthYear(div.next_pay)}</b></span> : div.last_ex ? <span>{T("Last ex-dividend date")} <b>{dayMonthYear(div.last_ex)}</b></span> : null}
+          {/* Yahoo's payment date can belong to the dividend just gone ex (Microsoft: ex 19 Nov, paid 10 Dec, next ex in
+              February), so it is labelled as the next one's only when it falls on or after the next ex-date */}
+          {div.next_pay && div.next_ex && div.next_pay >= div.next_ex ? <span>{T("Paid on")} <b>{dayMonthYear(div.next_pay)}</b></span> : null}
+          {div.last_ex ? <span>{T("Last ex-dividend date")} <b>{dayMonthYear(div.last_ex)}</b>{div.next_pay && !(div.next_ex && div.next_pay >= div.next_ex) ? <span className="m"> · {T("paid on {d}", { d: dayMonthYear(div.next_pay) })}</span> : null}</span> : null}
         </div>
         <p className="sub" style={{ marginTop: 14 }}>{T("On the ex-dividend date the price usually opens lower by about the dividend, so a stop loss just under the price can be hit by it. A long position held over that date gets the dividend; a short one pays it.")}</p>
       </>)}

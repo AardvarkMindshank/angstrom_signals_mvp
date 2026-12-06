@@ -4279,5 +4279,6 @@
   "{name} hasn't paid a dividend in the last two years.": "{name} ไม่ได้จ่ายเงินปันผลในสองปีที่ผ่านมา",
   "on {d}": "วันที่ {d}",
   "{sym} goes ex-dividend {when}. The price usually opens lower by about the dividend; a long position gets the dividend, a short one pays it.": "{sym} ขึ้นเครื่องหมาย XD {when} ราคามักเปิดต่ำลงประมาณเท่าเงินปันผล สถานะซื้อได้รับเงินปันผล ส่วนสถานะขายชอร์ตต้องจ่าย",
-  "{sym} goes ex-dividend {when}: about ${amt} a share (last paid), about {pct}% of the price. The price usually opens lower by about that much; a long position gets the dividend, a short one pays it.": "{sym} ขึ้นเครื่องหมาย XD {when}: ประมาณ ${amt} ต่อหุ้น (จ่ายครั้งล่าสุด) ประมาณ {pct}% ของราคา ราคามักเปิดต่ำลงประมาณเท่านั้น สถานะซื้อได้รับเงินปันผล ส่วนสถานะขายชอร์ตต้องจ่าย"
+  "{sym} goes ex-dividend {when}: about ${amt} a share (last paid), about {pct}% of the price. The price usually opens lower by about that much; a long position gets the dividend, a short one pays it.": "{sym} ขึ้นเครื่องหมาย XD {when}: ประมาณ ${amt} ต่อหุ้น (จ่ายครั้งล่าสุด) ประมาณ {pct}% ของราคา ราคามักเปิดต่ำลงประมาณเท่านั้น สถานะซื้อได้รับเงินปันผล ส่วนสถานะขายชอร์ตต้องจ่าย",
+  "paid on {d}": "จ่ายวันที่ {d}"
 }
