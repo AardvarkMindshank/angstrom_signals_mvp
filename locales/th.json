@@ -4557,5 +4557,7 @@
   "Internal (admins only)": "ภายใน (เฉพาะผู้ดูแล)",
   "Updates between releases go live as soon as they're ready and are listed in the next release's notes. Questions about a change? Ask the Navigator or use Help.": "การอัปเดตระหว่างรุ่นจะใช้งานได้ทันทีที่พร้อม และจะอยู่ในบันทึกของรุ่นถัดไป มีคำถามเรื่องการเปลี่ยนแปลง? ถาม Navigator หรือใช้ความช่วยเหลือ",
   "About & release notes": "เกี่ยวกับและบันทึกการออกรุ่น",
-  "No trading since the last close: the last price is carried on": "ไม่มีการซื้อขายนับจากราคาปิดล่าสุด: แสดงราคาล่าสุดต่อไป"
+  "No trading since the last close: the last price is carried on": "ไม่มีการซื้อขายนับจากราคาปิดล่าสุด: แสดงราคาล่าสุดต่อไป",
+  "routine": "ตามปกติ",
+  "Out of this insider's usual pattern: the kind of buy research finds most telling": "นอกรูปแบบปกติของคนในรายนี้: การซื้อประเภทที่งานวิจัยพบว่าบ่งบอกได้มากที่สุด"
 }

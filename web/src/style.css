@@ -2962,3 +2962,4 @@ html:not(.night) .rpscrollwrap { border-color: #d5dde8; background: rgba(20,40,8
 .relint { border-top: 1px dashed var(--ang-border); padding-top: 10px; }
 .indeals { width: 100%; min-height: 190px; }
 .indealguide { stroke: var(--ang-border); stroke-width: 1; stroke-dasharray: 2 3; }
+.inotab { color: var(--in-vio, #7c3aed); cursor: help; font-size: 12px; }

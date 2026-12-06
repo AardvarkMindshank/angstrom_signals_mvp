@@ -138,16 +138,49 @@ def target_room(target: float | None, price: float | None, daily_vol: float | No
 
 
 def insider_buying(insiders: list[dict], today: date) -> int:
-    """Open-market buys over 90 days: 30 points for each insider who bought, plus up to 40 for the money (10 per
-    tenfold above $10,000). Selling alone never scores below 0: it is common and usually means little."""
+    """Open-market buys over 90 days: 30 points for each insider who bought out of their usual pattern, plus up to 40
+    for the money they put in (10 per tenfold above $10,000). 6 Dec 2026: a routine buyer (one who bought in the same
+    month in each of the 3 years before, marked by routine_marks) adds only 5 points and no money: research
+    (Cohen, Malloy & Pomorski) finds those buys predict almost nothing, while out-of-pattern ones carry the signal.
+    Selling alone never scores below 0: it is common and usually means little."""
     since = (today - timedelta(days=90)).isoformat()
     buys = [i for i in insiders if i.get("kind") == "buy" and str(i.get("date") or "") >= since]
     if not buys:
         return 0
-    people = len({i.get("name") for i in buys})
-    value = sum(_f(i.get("value")) or 0 for i in buys)
+    fresh = [i for i in buys if not i.get("routine")]
+    people = len({i.get("name") for i in fresh})
+    routine = len({i.get("name") for i in buys if i.get("routine")} - {i.get("name") for i in fresh})
+    value = sum(_f(i.get("value")) or 0 for i in fresh)
     money = max(0.0, min(40.0, 10 * math.log10(max(value, 1) / 1e4))) if value > 1e4 else 0.0
-    return _clamp(30 * people + money, 0, 100)
+    return _clamp(30 * people + 5 * routine + money, 0, 100)
+
+
+# The months each insider bought in, from the SEC's filings (insider_history.py, kept on the reports branch).
+INSIDER_MONTHS = "https://raw.githubusercontent.com/AardvarkMindshank/angstrom_signals_mvp/reports/data/insiders/months/{t}.json"
+
+
+def routine_marks(ticker: str, insiders: list[dict], get=None) -> bool:
+    """Marks each buy routine (True) or not (False) when the SEC history knows the company. False if the history
+    can't be read: then every buy counts as out of pattern, as before 6 Dec 2026."""
+    from insider_history import name_key
+
+    try:
+        if get is None:
+            import requests
+            get = lambda url: requests.get(url, timeout=10)  # noqa: E731
+        r = get(INSIDER_MONTHS.format(t=ticker.upper().replace(".", "-")))
+        if r.status_code != 200:
+            return False
+        owners = {k: set(v) for k, v in (r.json().get("owners") or {}).items()}
+    except Exception:
+        return False
+    for i in insiders:
+        if i.get("kind") != "buy" or not str(i.get("date") or "")[:7]:
+            continue
+        y, m = int(i["date"][:4]), i["date"][5:7]
+        had = owners.get(name_key(i.get("name")), set())
+        i["routine"] = all(f"{y - k}-{m}" in had for k in (1, 2, 3))
+    return True
 
 
 def squeeze_setup(short_pct: float | None, days_to_cover: float | None, change: float | None) -> int | None:
@@ -257,6 +290,7 @@ def stock(ticker: str, today: date | None = None) -> dict | None:
             ins.append({"date": d, "name": str(r.get("Insider") or "")[:40], "role": str(r.get("Position") or "")[:40],
                         "kind": kind, "shares": _f(r.get("Shares")), "value": _f(r.get("Value"))})
         out["insiders"] = ins[:80]
+        out["insiders_checked"] = routine_marks(ticker, out["insiders"])
     except Exception:
         out["insiders"] = []
     try:

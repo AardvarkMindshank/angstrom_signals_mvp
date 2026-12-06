@@ -1,0 +1,77 @@
+# 🕵️ Insider purchases from the SEC (insider_history.py): once a month, only the quarters not yet held are downloaded
+# (each about a month after its quarter ends; a quarter is final once published). Saved on the reports branch:
+# data/insiders/ (all purchases, and months/<TICKER>.json for the background worker's routine-or-not check).
+# Run by hand with "study" ticked: What followed insider buying (insider_study.py), saved to insiders/study/.
+name: insiders
+on:
+  schedule:
+    - cron: "37 4 18 * *"          # the 18th of each month, 04:37 UTC (11:37 in Bangkok)
+  workflow_dispatch:
+    inputs:
+      study:
+        description: "Also run the insider buying study"
+        type: boolean
+        default: false
+permissions:
+  contents: write
+jobs:
+  history:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install --no-deps -r requirements-research.lock
+      - name: Quarters already held
+        run: |
+          mkdir -p out
+          if git fetch -q --depth=1 origin reports && git cat-file -e FETCH_HEAD:data/insiders/quarters 2>/dev/null; then
+            git archive FETCH_HEAD data/insiders/quarters | tar -x -C out --strip-components=1
+          fi
+          ls out/insiders/quarters 2>/dev/null | wc -l
+      - name: New quarters from the SEC
+        env:
+          SEC_USER_AGENT: "MarketNavi research support@marketnavi.ai"
+        run: |
+          set -o pipefail
+          python insider_history.py out/insiders | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Save
+        run: bash .github/scripts/save_to_reports.sh data out/insiders
+      - uses: actions/upload-artifact@v5
+        if: ${{ github.event.inputs.study == 'true' }}
+        with:
+          name: purchases
+          path: out/insiders/purchases.csv.gz
+  study:
+    needs: history
+    if: ${{ github.event.inputs.study == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install --no-deps -r requirements-research.lock
+      - uses: actions/download-artifact@v5
+        with:
+          name: purchases
+          path: in
+      - name: Saved prices
+        run: |
+          git fetch -q --depth=1 origin reports
+          mkdir -p prices && git archive FETCH_HEAD data/prices_equity | tar -x -C prices
+      - name: Study
+        run: |
+          set -o pipefail
+          python insider_study.py in/purchases.csv.gz prices/data/prices_equity out/study | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Save
+        run: bash .github/scripts/save_to_reports.sh "insiders/study_$(date -u +%Y-%m-%d)" out/study

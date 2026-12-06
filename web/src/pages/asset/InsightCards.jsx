@@ -354,7 +354,7 @@ export function Insiders({ ins, row }) {
         {list.slice(0, 6).map((i, k) => (
           <div key={k} className="inli">
             <span className={i.kind === "buy" ? "good" : "bad"}>{i.kind === "buy" ? T("Buy") : T("Sell")}</span>
-            <span><b>{ROLE(i.role)}</b> <span className="m">· {dayMonthYear(i.date)}{i.shares ? ` · ${T("{n} shares", { n: num(i.shares) })}` : ""}{i.kind === "planned" ? ` · ${T("planned")}` : ""}</span></span>
+            <span><b>{ROLE(i.role)}</b> <span className="m">· {dayMonthYear(i.date)}{i.shares ? ` · ${T("{n} shares", { n: num(i.shares) })}` : ""}{i.kind === "planned" ? ` · ${T("planned")}` : ""}{i.routine ? ` · ${T("routine")}` : ""}</span>{i.routine === false ? <span className="inotab" title={T("Out of this insider's usual pattern: the kind of buy research finds most telling")}> ★</span> : null}</span>
             <b>{i.value ? compact(i.value) : "—"}</b>
           </div>
         ))}

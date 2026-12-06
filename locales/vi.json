@@ -4557,5 +4557,7 @@
   "Internal (admins only)": "Nội bộ (chỉ quản trị viên)",
   "Updates between releases go live as soon as they're ready and are listed in the next release's notes. Questions about a change? Ask the Navigator or use Help.": "Các cập nhật giữa hai lần phát hành được đưa lên ngay khi sẵn sàng và ghi trong ghi chú của lần phát hành sau. Có câu hỏi về một thay đổi? Hỏi Navigator hoặc dùng Trợ giúp.",
   "About & release notes": "Giới thiệu và ghi chú phát hành",
-  "No trading since the last close: the last price is carried on": "Không có giao dịch kể từ lần đóng cửa gần nhất: giá cuối được giữ nguyên"
+  "No trading since the last close: the last price is carried on": "Không có giao dịch kể từ lần đóng cửa gần nhất: giá cuối được giữ nguyên",
+  "routine": "định kỳ",
+  "Out of this insider's usual pattern: the kind of buy research finds most telling": "Ngoài thói quen thường lệ của người nội bộ này: loại giao dịch mua mà nghiên cứu cho là đáng chú ý nhất"
 }

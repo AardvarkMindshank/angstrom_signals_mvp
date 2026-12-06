@@ -4557,5 +4557,7 @@
   "Internal (admins only)": "社内向け（管理者のみ）",
   "Updates between releases go live as soon as they're ready and are listed in the next release's notes. Questions about a change? Ask the Navigator or use Help.": "リリースの間の更新は準備ができ次第公開され、次のリリースのノートに載ります。変更について質問は、Navigatorかヘルプへ。",
   "About & release notes": "概要とリリースノート",
-  "No trading since the last close: the last price is carried on": "前回の終値以降は取引なし：最後の価格をそのまま延長しています"
+  "No trading since the last close: the last price is carried on": "前回の終値以降は取引なし：最後の価格をそのまま延長しています",
+  "routine": "定例",
+  "Out of this insider's usual pattern: the kind of buy research finds most telling": "この内部者のいつものパターンから外れた買い：研究で最も示唆的とされる種類です"
 }

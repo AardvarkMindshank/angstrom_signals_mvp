@@ -4557,5 +4557,7 @@
   "Internal (admins only)": "Dahili (yalnızca yöneticiler)",
   "Updates between releases go live as soon as they're ready and are listed in the next release's notes. Questions about a change? Ask the Navigator or use Help.": "Sürümler arasındaki güncellemeler hazır olur olmaz yayına girer ve bir sonraki sürümün notlarında listelenir. Bir değişiklikle ilgili sorunuz mu var? Navigator'a sorun veya Yardım'ı kullanın.",
   "About & release notes": "Hakkında ve sürüm notları",
-  "No trading since the last close: the last price is carried on": "Son kapanıştan beri işlem yok: son fiyat devam ettiriliyor"
+  "No trading since the last close: the last price is carried on": "Son kapanıştan beri işlem yok: son fiyat devam ettiriliyor",
+  "routine": "rutin",
+  "Out of this insider's usual pattern: the kind of buy research finds most telling": "Bu içeriden kişinin olağan düzeninin dışında: araştırmaların en anlamlı bulduğu alım türü"
 }
