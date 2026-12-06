@@ -1,0 +1,69 @@
+{
+ "steps": [
+  {
+   "id": "what",
+   "start": 0,
+   "say": "Soundings works backwards. | Instead of starting from a signal and hoping, it starts from the moves themselves: every past rise and fall, | and looks at what the readings said just before each one."
+  },
+  {
+   "id": "how",
+   "start": 12.125,
+   "say": "Each reading is compared with the same coin's usual chance of a move that year, so a good year doesn't flatter it. | And anything it finds must hold again on later years the search never saw. | The most recent stretch is kept aside altogether, as a test nobody has peeked at."
+  },
+  {
+   "id": "chart",
+   "start": 28.306,
+   "say": "Open the chart and pick a coin. | The price runs along the top. | Each green triangle marks a close that was followed by a real rise: | about a day's usual move within six days, without dropping first. | A slow drift up doesn't count."
+  },
+  {
+   "id": "rows",
+   "start": 48.179,
+   "say": "Underneath, every condition Soundings found gets its own row, with a dot on each day it held. | A green dot means a rise followed. A grey dot means it didn't. | The top row is the Tide, so you can see the market's mood at the time. | Point at a row to read its full name, and at a dot for that day's details."
+  },
+  {
+   "id": "scroll",
+   "start": 68.084,
+   "say": "Scroll over the chart to zoom in, | and drag it sideways to move through time. | Watch where the green dots crowd together just before a run, | and where a condition kept firing with nothing following it."
+  },
+  {
+   "id": "falls",
+   "start": 92.525,
+   "say": "Switch to Falls, and it all turns round. | Red triangles mark the closes before a real fall, | and the dots turn red where a fall followed."
+  },
+  {
+   "id": "summary",
+   "start": 111.212,
+   "say": "Below the chart, the same story in words: | how often a move followed any close for this coin, | and for each condition, how often it held, and how much better than usual that was."
+  },
+  {
+   "id": "results",
+   "start": 122.106,
+   "say": "Before rises and Before falls list everything that stood out across all the coins. | Each card says how it did in the years it was found in, and in the later years it never saw. | Open as Set turns one into a Signal Set, ready for a funnel, Radar or alerts."
+  },
+  {
+   "id": "recap",
+   "start": 140.739,
+   "say": "Soundings shows what came before past moves, tested honestly. | It describes the past. It's not a forecast, | but it's a far better place to start than a hunch."
+  }
+ ],
+ "zooms": [
+  {
+   "t": 42.731,
+   "box": [
+    3,
+    0,
+    1914,
+    1076.625
+   ]
+  },
+  {
+   "t": 47.815,
+   "box": null
+  }
+ ],
+ "end": 164.815,
+ "size": [
+  1920,
+  1080
+ ]
+}

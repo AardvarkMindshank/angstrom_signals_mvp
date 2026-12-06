@@ -1,0 +1,42 @@
+[
+ {
+  "id": "open",
+  "title": "The pencil",
+  "start": 3.8
+ },
+ {
+  "id": "trend",
+  "title": "A trend line",
+  "start": 17.3
+ },
+ {
+  "id": "level",
+  "title": "A price level",
+  "start": 25.9
+ },
+ {
+  "id": "fib",
+  "title": "Fibonacci",
+  "start": 33.4
+ },
+ {
+  "id": "measure",
+  "title": "Measure",
+  "start": 44.5
+ },
+ {
+  "id": "keep",
+  "title": "Saved with the asset",
+  "start": 53.4
+ },
+ {
+  "id": "shapes",
+  "title": "Chart shapes",
+  "start": 63.5
+ },
+ {
+  "id": "recap",
+  "title": "In short",
+  "start": 80.8
+ }
+]
