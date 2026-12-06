@@ -6,7 +6,7 @@ import { call } from "../../../lib/service.js";
 import { supabase, me } from "../../../lib/supabase.js";
 import { saveSettings } from "../../../lib/account.js";
 import { drawingKey } from "../../../lib/assets.js";
-import { mount, startResize } from "./engine.js";
+import { mount, startResize, forgetPriceHeight } from "./engine.js";
 import { Busy } from "../../../components/Switch.jsx";
 
 // ⭐ Pro: the full classic chart. Every candle size from 5 minutes to a month, every indicator, Sonar and its
@@ -141,7 +141,7 @@ export default function Pro({ assetKey, who, title, account }) {
     // The chart itself grows or shrinks as the bar moves (the whole chart, not just a line), then it is drawn again
     // at the new size when the bar is let go.
     const move = (ev) => { last = Math.max(PRICE_MIN, Math.min(PRICE_MAX, Math.round(h0 + ev.clientY - y0))); if (live) live(last - h0); else setPxLive(last); };
-    const up = () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", up); setPxLive(null); if (last !== h0) { setPx(last); saveSettings({ chart_price_px: last }).catch(() => {}); } };
+    const up = () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", up); setPxLive(null); if (last !== h0) { forgetPriceHeight(); setPx(last); saveSettings({ chart_price_px: last }).catch(() => {}); } };
     window.addEventListener("pointermove", move); window.addEventListener("pointerup", up); window.addEventListener("pointercancel", up);
   };
   const [pxLive, setPxLive] = useState(null);

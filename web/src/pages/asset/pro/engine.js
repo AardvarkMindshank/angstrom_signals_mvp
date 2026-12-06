@@ -1233,6 +1233,15 @@ function draw(L, root, data) {
     return;
   }
 
+  // ↕️ Pane heights dragged on the dividers between panes, remembered on this device (6 Dec 2026, Angus: "I move some
+  // to make the chart how I like and when I navigate away and back, it resets"). Kept by pane name (the price pane,
+  // RSI, MACD…), so a pane keeps its height whichever asset or indicators are showing.
+  const keyOf = (i) => (i === 0 ? "__price" : String((data.panes[i] || {}).title || i));
+  if (!data.pane_keys) {
+    const mine = paneHeights();
+    data.panes = data.panes.map((p, i) => (mine[keyOf(i)] ? { ...p, height: mine[keyOf(i)] } : p));
+  }
+
   // 📱 On a phone the whole chart (price and every indicator pane) fits in about two-thirds of the screen, so there is
   // always page above or below it to scroll with: taller than the screen, a dark chart left nothing to grab and
   // looked like a black screen with no way back.
@@ -1396,6 +1405,19 @@ function draw(L, root, data) {
     } catch (e) { /* older library: equal panes */ }
   };
   sizePanes();
+  if (!data.pane_keys) {
+    // after a divider is let go, the panes' new heights are kept for this device
+    const keep = () => setTimeout(() => {
+      try {
+        const now = chart.panes().map((x) => x.getHeight()), mine = paneHeights();
+        let changed = false;
+        now.forEach((h, i) => { if (h > 20 && Math.abs(h - data.panes[i].height) > 3) { mine[keyOf(i)] = Math.round(h); data.panes[i].height = Math.round(h); changed = true; } });
+        if (changed) savePaneHeights(mine);
+      } catch (e) { /* older library */ }
+    }, 50);
+    host.addEventListener("pointerup", keep);
+    host.addEventListener("touchend", keep);
+  }
 
   // ---------------------------------------------------------------- what the chart opens on
   const extra = data.right_offset || 0;
@@ -1556,6 +1578,12 @@ function draw(L, root, data) {
 // 📏 Live resize while the bar under the chart is dragged: the chart grows or shrinks at once (the price pane takes the
 // change, the panes under it keep their heights), before the chart is drawn again at the new size. start() returns
 // a function taking the change in pixels.
+const PANES_KEY = "mn_pro_panes";
+export function paneHeights() { try { return JSON.parse(localStorage.getItem(PANES_KEY) || "{}") || {}; } catch (e) { return {}; } }
+function savePaneHeights(v) { try { localStorage.setItem(PANES_KEY, JSON.stringify(v)); } catch (e) { /* private window */ } }
+// The bar under the chart sets the price pane's height for the account: it then replaces this device's dragged one.
+export function forgetPriceHeight() { const v = paneHeights(); if (v.__price) { delete v.__price; savePaneHeights(v); } }
+
 export function startResize(parent) {
   const root = parent.querySelector(".ang-lwc"), chart = root && root.__chart, host = root && root.querySelector(".ang-lwc-host");
   if (!chart || !host) return null;
