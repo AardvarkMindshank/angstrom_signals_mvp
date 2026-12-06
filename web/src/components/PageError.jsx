@@ -7,7 +7,18 @@ import { T } from "../lib/i18n.js";
 export default class PageError extends React.Component {
   constructor(props) { super(props); this.state = { failed: false }; }
   static getDerivedStateFromError() { return { failed: true }; }
-  componentDidCatch(error, info) { console.error("Page error:", error, info && info.componentStack); }
+  componentDidCatch(error, info) {
+    console.error("Page error:", error, info && info.componentStack);
+    // 6 Dec 2026: after an update, an open app can ask for a piece of the old build that's no longer there. One
+    // automatic reload (at most once a minute) loads the new build instead of showing this card.
+    const msg = String((error && error.message) || error || "");
+    if (/dynamically imported module|Importing a module script failed|Loading chunk|ChunkLoadError|error loading dynamically/i.test(msg)) {
+      try {
+        const last = Number(sessionStorage.getItem("mn_chunk_reload") || 0);
+        if (Date.now() - last > 60000) { sessionStorage.setItem("mn_chunk_reload", String(Date.now())); window.location.reload(); }
+      } catch (e) { /* storage blocked: the card's Reload button still works */ }
+    }
+  }
   componentDidUpdate(prev) { if (prev.place !== this.props.place && this.state.failed) this.setState({ failed: false }); }
   render() {
     if (!this.state.failed) return this.props.children;

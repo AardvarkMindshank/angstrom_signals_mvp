@@ -62,6 +62,7 @@ export default function MaxPainStack({ data, selected, onPick }) {
   // the picked expiry glides to its place (a float between expiries while it moves)
   const [pos, setPos] = useState(want);
   const posRef = useRef(want);
+  useEffect(() => { posRef.current = want; setPos(want); }, [data]);   // a new stock starts at its own pick
   useEffect(() => {
     const from = posRef.current, to = want, t0 = performance.now(), dur = 380;
     if (from === to) return undefined;
@@ -104,7 +105,7 @@ export default function MaxPainStack({ data, selected, onPick }) {
     for (let i = 0; i < xs.length - 1; i++) if (f <= xs[i + 1]) { const a = (f - xs[i]) / ((xs[i + 1] - xs[i]) || 1); return arr[i] + (arr[i + 1] - arr[i]) * Math.max(0, a); }
     return arr[arr.length - 1];
   };
-  const tp = pos / (n - 1);
+  const tp = Math.min(n - 1, Math.max(0, pos)) / (n - 1);
   const narrow = px < 620;
   const u = VW / Math.max(280, px);                                  // view units per screen pixel
   const fs = (p) => p * Math.max(1, u * 0.95);                        // a text size that stays readable on a phone
@@ -116,7 +117,10 @@ export default function MaxPainStack({ data, selected, onPick }) {
     </linearGradient>
   );
   // the picked expiry, between two expiries while it glides
-  const i0 = Math.floor(pos), i1 = Math.min(n - 1, i0 + 1), fr = pos - i0;
+  // 6 Dec 2026: the chart stays mounted when you move to another stock, so the glide position can belong to a stock
+  // with more expiries than this one (Coca-Cola after Tesla crashed the page): kept within this stock's expiries.
+  const at = Math.min(n - 1, Math.max(0, Number.isFinite(pos) ? pos : 0));
+  const i0 = Math.floor(at), i1 = Math.min(n - 1, i0 + 1), fr = at - i0;
   const cSel = lerp(model.C[i0], model.C[i1], fr), pSel = lerp(model.P[i0], model.P[i1], fr);
   const showLab = () => !narrow;                                     // on a phone the slider names the dates
   const ticks = (() => {                                              // round prices along the front

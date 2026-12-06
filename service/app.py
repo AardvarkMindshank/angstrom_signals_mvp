@@ -1446,7 +1446,11 @@ def asset_crowding(key: str = Query(...), who: Member = Depends(member)):
     kind, aid = _parse_key(key)
     if kind != "crypto":
         return {"available": False}
-    return crowding.latest(who.db, aid.lower())
+    try:
+        return crowding.latest(who.db, aid.lower())
+    except Exception as exc:          # an error page has no CORS header, so the browser would only see "blocked"
+        print(f"Crowding: read failed ({type(exc).__name__})")
+        return {"available": False}
 
 
 _dvol_cache = Cache(1800, 10)
