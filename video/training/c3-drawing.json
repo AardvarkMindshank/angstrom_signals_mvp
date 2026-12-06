@@ -15,22 +15,22 @@
   {
    "id": "trend",
    "title": "A trend line",
-   "say": "A trend line: drag from one point to another."
+   "say": "A trend line: drag from one swing point to the next, | joining the lows of an uptrend, or the highs of a downtrend."
   },
   {
    "id": "level",
    "title": "A price level",
-   "say": "A horizontal line marks a price level right across the chart."
+   "say": "A horizontal line marks a price level right across the chart: | here the recent high, where sellers stepped in before."
   },
   {
    "id": "fib",
    "title": "Fibonacci",
-   "say": "Fibonacci: drag from a swing high to a swing low, | and the retracement levels appear between them."
+   "say": "Fibonacci: drag from the start of a move to its end, | and the retracement levels show where a pullback has often paused."
   },
   {
    "id": "measure",
    "title": "Measure",
-   "say": "Measure shows the percent change and the number of candles between two points."
+   "say": "Measure the same move: | the percent change, and how many candles it took."
   },
   {
    "id": "keep",
@@ -38,9 +38,14 @@
    "say": "Drawings are saved to your account. | They show on every candle size of the same asset, on any device. | The eye hides them for a clean view."
   },
   {
+   "id": "shapes",
+   "title": "Chart shapes",
+   "say": "Or let the chart find the patterns for you. | Switch on Chart shapes, and it looks for triangles, wedges, channels and double tops by itself, | and draws them right on the candles."
+  },
+  {
    "id": "recap",
    "title": "In short",
-   "say": "Draw your lines once, | and they're there whenever you come back."
+   "say": "Draw your lines once, and they're there whenever you come back. | And Chart shapes spots the patterns for you."
   }
  ]
 }

@@ -103,6 +103,40 @@ async function setBuildup(h, on) {
   if (await box.count() && (await box.isChecked()) !== on) { await box.click().catch(() => {}); await h.wait(500); }
   if (!open) { await more.click().catch(() => {}); await h.wait(300); }
 }
+// Points on the Pro chart's price pane that mean something (6 Dec 2026, Angus: "you are just drawing things
+// arbitrarily"): the swing lows (or highs, in a downtrend) for a trend line, the period's high for a level, and the
+// main move's start and end for Fibonacci and Measure. Screen coordinates, from the chart itself.
+async function chartPts(h) {
+  return h.page.evaluate(() => {
+    const root = document.querySelector("main .ang-lwc"), ch = root && root.__chart;
+    if (!ch) return null;
+    const pane = ch.panes()[0], all = pane.getSeries();
+    const s = all.find((x) => { try { return x.seriesType() === "Candlestick"; } catch (e) { return false; } }) || all[0];
+    const data = s.data(), r = ch.timeScale().getVisibleLogicalRange();
+    if (!data.length || !r) return null;
+    const a = Math.max(0, Math.ceil(r.from) + 1), b = Math.min(data.length - 2, Math.floor(r.to) - 1);
+    const box = pane.getHTMLElement().getBoundingClientRect();
+    const P = (i, price) => ({ x: box.left + ch.timeScale().logicalToCoordinate(i), y: box.top + s.priceToCoordinate(price) });
+    const bars = data.slice(a, b + 1).map((d, k) => ({ i: a + k, high: d.high, low: d.low }));
+    if (bars.length < 12) return null;
+    const lowest = (arr) => arr.reduce((m, x) => (x.low < m.low ? x : m));
+    const highest = (arr) => arr.reduce((m, x) => (x.high > m.high ? x : m));
+    const mid = Math.floor(bars.length / 2), late = bars.slice(mid, bars.length - 2);
+    const l1 = lowest(bars.slice(0, mid)), l2 = lowest(late), h1 = highest(bars.slice(0, mid)), h2 = highest(late);
+    const up = l2.low > l1.low;
+    const lo = lowest(bars), hi = highest(bars);
+    const from = lo.i < hi.i ? P(lo.i, lo.low) : P(hi.i, hi.high), to = lo.i < hi.i ? P(hi.i, hi.high) : P(lo.i, lo.low);
+    return { up, trend: up ? [P(l1.i, l1.low), P(l2.i, l2.low)] : [P(h1.i, h1.high), P(h2.i, h2.high)],
+      level: P(Math.round(a + (b - a) * 0.55), hi.high), move: [from, to] };
+  }).catch(() => null);
+}
+async function dragPts(h, p1, p2, ms = 1600) {
+  await h.moveTo(p1.x, p1.y, 600);
+  await h.page.mouse.down();
+  await h.moveTo(p2.x, p2.y, ms);
+  await h.page.mouse.up();
+  await h.wait(600);
+}
 async function proBox(h) { return h.page.locator("main .prochart").first().boundingBox().catch(() => null); }
 async function chip(h, re) { return h.page.locator("main .pro .chips.ind button").filter({ hasText: re }).first(); }
 async function setChip(h, re, on, film = true) {
@@ -1690,27 +1724,38 @@ module.exports = {
     trend: async (h) => {
       const t = h.page.locator('main .ang-lwc-drawbar button[aria-label^="Trend line"]').first();
       if (await t.count()) await h.press(t, false);
+      h.pts = await chartPts(h);
       const b = await proBox(h);
-      if (b) await dragOn(h, b, 0.25, 0.18, 0.7, 0.42, 1800);
+      if (h.pts) await dragPts(h, h.pts.trend[0], h.pts.trend[1], 2000);
+      else if (b) await dragOn(h, b, 0.25, 0.18, 0.7, 0.42, 1800);
+      await h.part(1);
+      await h.wait(1000);
     },
     level: async (h) => {
       const t = h.page.locator('main .ang-lwc-drawbar button[aria-label^="Horizontal line"]').first();
       if (await t.count()) await h.press(t, false);
-      const b = await proBox(h);
-      if (b) { await h.moveTo(b.x + b.width * 0.55, b.y + b.height * 0.33, 800); await h.page.mouse.down(); await h.page.mouse.up(); await h.wait(600); }
+      const p = h.pts && h.pts.level;
+      if (p) { await h.moveTo(p.x, p.y, 1000); await h.page.mouse.down(); await h.page.mouse.up(); await h.wait(600); }
+      await h.part(1);
+      if (p) await h.moveTo(p.x + 160, p.y + 40, 1400);
+      await h.wait(800);
     },
     fib: async (h) => {
       const t = h.page.locator('main .ang-lwc-drawbar button[aria-label^="Fibonacci"]').first();
       if (await t.count()) await h.press(t, false);
-      const b = await proBox(h);
+      const m = h.pts && h.pts.move;
+      if (m) await dragPts(h, m[0], m[1], 2200);
       await h.part(1);
-      if (b) await dragOn(h, b, 0.62, 0.12, 0.85, 0.45, 1800);
+      if (m) await h.moveTo((m[0].x + m[1].x) / 2 + 60, (m[0].y + m[1].y) / 2, 1600);
+      await h.wait(1200);
     },
     measure: async (h) => {
       const t = h.page.locator('main .ang-lwc-drawbar button[aria-label^="Measure"]').first();
       if (await t.count()) await h.press(t, false);
-      const b = await proBox(h);
-      if (b) await dragOn(h, b, 0.4, 0.25, 0.6, 0.4, 1600);
+      const m = h.pts && h.pts.move;
+      await h.part(1);
+      if (m) await dragPts(h, m[0], m[1], 2000);
+      await h.wait(1600);
     },
     keep: async (h) => {
       const pan = h.page.locator('main .ang-lwc-drawbar button[aria-label^="Move the chart"]').first();
@@ -1724,10 +1769,29 @@ module.exports = {
       const eye2 = h.page.locator('main .prochart button[title^="Drawings are hidden"]').first();
       if (await eye2.count()) { await h.press(eye2, false); await h.wait(600); }
     },
+    shapes: async (h) => {
+      const eye = h.page.locator('main .prochart button[title="Hide the drawings"]').first();
+      if (await eye.count()) { await eye.click().catch(() => {}); await h.wait(400); }       // a clean chart for the shapes
+      const d1 = h.page.locator('main .pro .chips[aria-label="Candle size"] button').filter({ hasText: /^1D$/i }).first();
+      if (await d1.count() && (await d1.getAttribute("aria-pressed")) !== "true") { await d1.click().catch(() => {}); await h.page.waitForSelector("main .prochart canvas").catch(() => {}); await h.wait(1200); }
+      await h.scrollTo("main .pro", 1400);
+      await h.part(1);
+      const c = await chip(h, /Chart shapes/);
+      if (await c.count()) { await h.spot(c, 5); await h.glide(c, 500); await h.unspot(); }
+      await setChip(h, /Chart shapes/, true);
+      await h.page.waitForSelector("main .prochart canvas").catch(() => {});
+      await h.wait(1500);
+      const b = await proBox(h);
+      await h.part(2);
+      if (b) { await h.moveTo(b.x + b.width * 0.45, b.y + 220, 1600); await h.moveTo(b.x + b.width * 0.8, b.y + 240, 2000); }
+      await h.wait(1500);
+      await setChip(h, /Chart shapes/, false, false);
+    },
     recap: async (h) => {
       await h.card({ kicker: "Charts", title: "The drawing tools",
         lines: ["Lines, levels, shapes, notes and the pen", "Fibonacci, measure, and long or short positions",
-                "Saved to your account, on every candle size", "Hide them with the eye for a clean view"] });
+                "Saved to your account, on every candle size", "Hide them with the eye for a clean view",
+                "Chart shapes: the patterns found and drawn for you"] });
       await h.part(1);
       await h.wait(1500);
       await h.uncard();
