@@ -19,7 +19,7 @@ import math
 import time
 from datetime import date, datetime, timedelta, timezone
 
-DATA_VERSION = 2                   # 2: earnings reactions in New York time (6 Dec 2026); older stocks are redone at once
+DATA_VERSION = 3                   # 3: insider buys marked routine or out of pattern (6 Dec 2026); 2: earnings in New York time. Older stocks are redone at once
 STOCK_SECONDS = 20 * 3600          # each stock once a day (a little under, so the daily slot doesn't drift)
 COIN_SECONDS = 20 * 3600
 MARKET_SECONDS = 30 * 60
