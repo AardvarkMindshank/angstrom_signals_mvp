@@ -85,3 +85,5 @@ export const assetOrderBook = (key) => call(`/asset/orderbook?key=${encodeURICom
 export const assetMaxPainStack = (key, price) => call(`/asset/maxpain_stack?key=${encodeURIComponent(key)}&price=${encodeURIComponent(price || 0)}`, { timeout: 90000 });
 export const assetMaxPain = (key, expiry, price) => call(`/asset/maxpain?key=${encodeURIComponent(key)}&expiry=${encodeURIComponent(expiry || "")}&price=${encodeURIComponent(price || 0)}`, { timeout: 60000 });
 export const assetOptions = (key, price) => call(`/asset/options?key=${encodeURIComponent(key)}&price=${encodeURIComponent(price)}`, { timeout: 60000 });
+export const assetCrowding = (key) => call(`/asset/crowding?key=${encodeURIComponent(key)}`, { timeout: 30000 });
+export const assetDvol = (key) => call(`/asset/dvol?key=${encodeURIComponent(key)}`, { timeout: 30000 });

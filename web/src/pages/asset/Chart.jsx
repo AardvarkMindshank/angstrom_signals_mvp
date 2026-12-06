@@ -15,7 +15,10 @@ const RANGES = [["1M", 22, 31], ["3M", 66, 92], ["6M", 130, 183], ["1Y", 252, 36
 
 // Simple: the closing price as one clean line. Technical: candles with volume and the 50- and 200-candle averages, and
 // for crypto the 1-hour, 4-hour and weekly candles from Binance.
-export default function Chart({ row, meta, crypto, who, assetKey, account, title }) {
+// ✂️ A share split's word for the chart ("1-for-10 reverse split", "4-for-1 split"), 6 Dec 2026 (mock-up 10).
+export const splitWord = (ratio) => (ratio >= 1 ? T("{a}-for-1 split", { a: +ratio.toFixed(2) }) : T("1-for-{b} reverse split", { b: +(1 / ratio).toFixed(2) }));
+
+export default function Chart({ row, meta, crypto, who, assetKey, account, title, splits }) {
   // Simple to start with; whichever style a member picks is kept for their account (any device), with this browser's
   // copy used at once while the account's is fetched (Angus, 4 Dec 2026).
   const MODES = ["simple", "technical", "pro"];
@@ -49,14 +52,14 @@ export default function Chart({ row, meta, crypto, who, assetKey, account, title
         <span className="m">{mode === "simple" ? T("The closing price each day.") : mode === "pro" ? T("Every indicator, Sonar and its markers, chart shapes and the drawing tools") : T("Candles with volume; add indicators on the right.")}</span>
       </div>
       {bars.length < 3 ? <div className="empty">{T("No price history yet.")}</div>
-        : mode === "simple" ? <Simple bars={bars} />
+        : mode === "simple" ? <Simple bars={bars} splits={splits} />
         : mode === "pro" && assetKey ? <Suspense fallback={<div className="empty" style={{ height: 520 }}>{T("Loading…")}</div>}><Pro assetKey={assetKey} who={who} title={title} account={account} /></Suspense>
-        : <Technical bars={bars} pair={crypto && meta ? meta.pair : null} assetKey={assetKey} crypto={crypto} />}
+        : <Technical bars={bars} pair={crypto && meta ? meta.pair : null} assetKey={assetKey} crypto={crypto} splits={splits} />}
     </section>
   );
 }
 
-function Simple({ bars }) {
+function Simple({ bars, splits }) {
   const [range, setRange] = useState("3M");
   const [hover, setHover] = useState(null);
   const box = useRef(null);
@@ -96,10 +99,16 @@ function Simple({ bars }) {
           </linearGradient></defs>
           <path d={area} fill="url(#sfill)" />
           <path d={line} fill="none" stroke={up ? "var(--good)" : "var(--bad)"} strokeWidth="2.2" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
+          {(splits || []).map((sp) => {
+            const i = data.findIndex((b) => b.t >= sp.date);
+            if (i <= 0) return null;
+            return <g key={sp.date}><line x1={X(i)} x2={X(i)} y1="0" y2={H} stroke="var(--in-vio)" strokeWidth="1.5" strokeDasharray="5 4" vectorEffect="non-scaling-stroke"><title>{`${splitWord(sp.ratio)} · ${dayMonthYear(sp.date)}`}</title></line></g>;
+          })}
           {h && <line x1={X(hover)} x2={X(hover)} y1="0" y2={H} stroke="var(--grey)" strokeDasharray="3 4" vectorEffect="non-scaling-stroke" />}
           {h && <circle cx={X(hover)} cy={Y(h.c)} r="5" fill={up ? "var(--good)" : "var(--bad)"} />}
         </svg>
       </div>
+      {(splits || []).filter((sp) => sp.date >= data[0].t).map((sp) => <p key={sp.date} className="splitnote"><i /> {T("{what} on {d}: the price changed because of the split, not trading.", { what: splitWord(sp.ratio), d: dayMonthYear(sp.date) })}</p>)}
       <div className="axis"><span>{dayMonthYear(data[0].t)}</span><span>{dayMonthYear(data[data.length - 1].t)}</span></div>
       <div className="facts">
         <span>{T("High")} <b>{usd(hi.c)}</b> <span className="m">{dayMonthYear(hi.t)}</span></span>
@@ -152,7 +161,7 @@ function bollinger(rows, n = 20, k = 2) {
 
 const IND = () => [["ma", T("Moving averages")], ["bb", T("Bollinger bands")], ["rsi", "RSI"], ["macd", "MACD"], ["sonar", "Sonar"], ["sent", T("News sentiment")]];
 
-function Technical({ bars, pair, assetKey, crypto }) {
+function Technical({ bars, pair, assetKey, crypto, splits }) {
   const frames = pair ? [["1h", T("1 hour")], ["4h", T("4 hours")], ["1d", T("Daily")], ["1w", T("Weekly")]] : [["1d", T("Daily")], ["1w", T("Weekly")]];
   const [tf, setTf] = useState("1d");
   const [rows, setRows] = useState(null);
@@ -211,6 +220,11 @@ function Technical({ bars, pair, assetKey, crypto }) {
     chart.priceScale("vol").applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
     v.setData(rows.map((r) => ({ time: r.time, value: r.volume || 0, color: r.close >= r.open ? "rgba(0,127,115,.28)" : "rgba(194,51,63,.28)" })));
     const line = (ch, color, data, w = 2, style = 0) => { const sr = ch.addSeries(LineSeries, { color, lineWidth: w, lineStyle: style, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }); sr.setData(data); return sr; };
+    if (splits && splits.length && (tf === "1d" || tf === "1w")) {      // ✂️ share splits, marked on their candle
+      const vio = css("--in-vio") || "#6d28d9";
+      const marks = splits.map((sp) => { const at = Math.floor(new Date(sp.date + "T00:00:00Z").getTime() / 1000); const r = rows.find((x) => x.time >= at - (tf === "1w" ? 6 * 86400 : 0)); return r ? { time: r.time, position: "aboveBar", color: vio, shape: "arrowDown", text: splitWord(sp.ratio) } : null; }).filter(Boolean);
+      if (marks.length) createSeriesMarkers(c, marks);
+    }
     if (on.ma) { line(chart, gold, sma(rows, 50)); line(chart, grey, sma(rows, 200)); }
     if (on.bb) { const b = bollinger(rows); const col = "rgba(41,98,255,.65)"; line(chart, col, b.map((x) => ({ time: x.time, value: x.up })), 1); line(chart, col, b.map((x) => ({ time: x.time, value: x.lo })), 1); line(chart, col, b.map((x) => ({ time: x.time, value: x.mid })), 1, 2); }
     if (on.rsi && rbox.current) {

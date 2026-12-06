@@ -153,6 +153,26 @@ export async function dividendOf(assetKey) {
   } catch (e) { return null; }
 }
 
+// 🔎 Asset insights (6 Dec 2026, the "New asset insights" mock-ups): the extra facts the worker keeps for watched and
+// funnel assets (asset_insights.py): links, the 52-week range, analysts, director dealings, earnings reactions, the
+// expected move, ownership and short interest; for coins the links, all-time high and supply. "market:crypto" holds
+// the crypto sectors and trending coins. Null when not looked up yet (or before sql/2027-01-09_asset_insights.sql).
+export async function insightsOf(assetKey) {
+  try {
+    const { data, error } = await supabase.from("asset_insights").select("data,checked_at").eq("asset_key", assetKey).limit(1);
+    return error || !data || !data[0] ? null : { ...data[0].data, checked_at: data[0].checked_at };
+  } catch (e) { return null; }
+}
+
+// The new readings, one row a day (insight_readings), oldest first.
+export async function insightReadings(assetKey, days = 120) {
+  try {
+    const { data, error } = await supabase.from("insight_readings").select("*").eq("asset_key", assetKey)
+      .order("day", { ascending: false }).limit(days);
+    return error ? [] : (data || []).reverse();
+  } catch (e) { return []; }
+}
+
 export async function earningsHistory(ticker) {
   try {
     const today = new Date().toISOString().slice(0, 10);       // past reports only (the table also holds the next one)

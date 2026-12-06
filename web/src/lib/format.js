@@ -60,3 +60,5 @@ export const dayOf = (iso) => (iso ? dt("do", { day: "numeric", month: "short", 
 export const dayMonthOf = (iso) => (iso ? dt("dmo", { day: "numeric", month: "short" }).format(new Date(iso)) : "—");
 // The weekday and day a moment fell on ("Fri, Dec 4"), in the member's own time zone: zoomed-in chart axes.
 export const weekdayOf = (iso) => (iso ? dt("wdo", { weekday: "short", day: "numeric", month: "short" }).format(new Date(iso)) : "—");
+// A calendar date with its weekday ("Thu 29 Jan"): for dates such as a report day, not timestamps.
+export const dateWeekday = (d) => (d ? dt("dwd", { weekday: "short", day: "numeric", month: "short" }).format(parse(d)) : "—");

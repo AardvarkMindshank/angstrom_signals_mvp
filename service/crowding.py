@@ -76,15 +76,17 @@ def record_once(limit: int = 3) -> int:
         return 0
     session = requests.Session()
     n = 0
-    today = datetime.now(timezone.utc).date().isoformat()
     for coin_id, symbol in COINS.items():
         try:
             rows = collect(session, symbol, limit)
             if rows:
                 db.table("crowding_hourly").upsert(rows, on_conflict="symbol,at").execute()
-                last = rows[-1]
-                if last.get("crowding") is not None:
-                    db.table("insight_readings").upsert({"asset_key": f"Crypto|{coin_id}", "day": today, "crowding": last["crowding"]},
+                days = {}                                   # each day's latest hour: today, and on the first fill the last 30 days
+                for r in rows:
+                    if r.get("crowding") is not None:
+                        days[r["at"][:10]] = r["crowding"]
+                for day, v in days.items():
+                    db.table("insight_readings").upsert({"asset_key": f"Crypto|{coin_id}", "day": day, "crowding": v},
                                                         on_conflict="asset_key,day").execute()
                 n += len(rows)
         except Exception as exc:

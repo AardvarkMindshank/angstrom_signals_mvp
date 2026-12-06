@@ -18,7 +18,9 @@ const ICON = { TREND_UP: "trending-up", TREND_DOWN: "trending-down", STRETCH_UP:
   funnel: "funnel", study: "microscope", chart_share: "share", group_invite: "users", invite_joined: "users", group_joined: "users", moderation_warning: "triangle-exclamation-point", report_update: "shield", autowatch: "star", price_health: "triangle-exclamation-point", bulletin: "megaphone",
   // 🌊 news alerts (news_alerts.py)
   news_mine: "newspaper", news_spike: "flame", news_tone: "activity", news_big: "megaphone", news_topic: "layers", news_quiet: "circle-question-mark",
-  news_search: "search", news_digest: "radio", journal_review: "notebook-pen", prism: "radar" };
+  news_search: "search", news_digest: "radio", journal_review: "notebook-pen", prism: "radar",
+  // 🔔 company events and positioning (dividend_alerts.py, insight_alerts.py)
+  dividend: "calendar", analyst: "user-check", insider: "users", crowding: "gauge", split: "arrow-up-down" };
 
 // The kinds of alert, each with its icon: a row of them at the top filters the list, as the icon filters of the Set
 // lists do (tap one to show only that kind, tap it again to show all). Only kinds with alerts in the list show.
@@ -29,7 +31,7 @@ const CATS = [
   ["radar", "radar", () => T("Radar scans"), (t) => t === "prism"],
   ["funnel", "funnel", () => T("Funnels: new Candidates"), (t) => t === "funnel"],
   ["study", "microscope", () => T("Studies"), (t) => t === "study"],
-  ["events", "calendar", () => T("Company events: ex-dividend dates"), (t) => t === "dividend"],
+  ["events", "calendar", () => T("Company events: ex-dividend dates, analysts, insiders, splits and crowded futures"), (t) => ["dividend", "analyst", "insider", "split", "crowding"].includes(t)],
   ["journal", "notebook-pen", () => T("Journal and watchlist"), (t) => t === "journal_review" || t === "autowatch"],
   ["community", "users", () => T("Community"), (t) => [...QUIET, "chart_share"].includes(t)],
   ["us", "megaphone", () => T("From MarketNavi"), (t) => ["broadcast", "bulletin", "price_health"].includes(t)],
@@ -88,9 +90,16 @@ export default function Alerts() {
     if (n.alert_type === "price_health") return "#admin/system";
     if (n.alert_type === "bulletin") return "#admin/bulletins";
     if (n.alert_type === "broadcast") return null;
-    if (n.alert_type === "dividend") {                     // "div:SYM:date": the stock's Earnings & options tab
+    if (["dividend", "analyst", "insider"].includes(n.alert_type)) {   // "div:SYM:date": the stock's Earnings & options tab
       const sym = String(n.asset_symbol || "").split(":")[1] || n.asset_name || "";
       return sym ? assetHref(`Stock|${sym.toUpperCase()}`, "earnings") : null;
+    }
+    if (n.alert_type === "split") {                        // the chart, where the split is marked
+      const sym = String(n.asset_symbol || "").split(":")[1] || "";
+      return sym ? assetHref(`Stock|${sym.toUpperCase()}`, "chart") : null;
+    }
+    if (n.alert_type === "crowding") {                     // the coin's Derivatives tab (asset_name holds the coin id)
+      return n.asset_name ? assetHref(`Crypto|${String(n.asset_name).toLowerCase()}`, "derivatives") : null;
     }
     if (String(n.alert_type).startsWith("news_")) {        // a news alert opens Ripples, searched for what it is about
       // …and with the story it is about picked, when it names one (the key ends "@<story id>")

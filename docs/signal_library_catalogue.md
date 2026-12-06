@@ -46,6 +46,14 @@ Generated from the registry (`signal_library.REGISTRY.catalogue()`) by `signal_c
 - **Interpretation:** How many timeframes show momentum disagreeing with price at once, the multi-timeframe divergence many traders look for. Regular divergence hints at exhaustion, hidden divergence at continuation. Descriptive; not a trade signal by itself.
 - **Limitations:** Swings are confirmed 5 candles late by design. A timeframe that cannot be read is left out of timeframes_read, never counted as no divergence. In strong trends regular divergence can repeat many times before any turn.
 
+### Earnings drift — `insights.earnings_drift@1`
+
+- **Category:** momentum · **Output:** observation · **Unit:** score · **Scope:** asset
+- **Timeframes:** 1D · **Data:** candles, insights
+- **Calculation:** After the latest report, when the earnings surprise and the next-day move agree: 5 points per 1% surprise plus 8 per 1% move (at most 100), signed by the move, fading to 0 over 60 days; 0 when they disagree. Stocks only.
+- **Interpretation:** Prices often keep drifting the way of a clear surprise for weeks after a report.
+- **Limitations:** New in December 2026 and descriptive: recorded daily from then (some rebuilt from the feed's own history); not yet tested for what followed it. Missing when the asset hasn't been looked up.
+
 ### MACD histogram — `macd.acceleration@1`
 
 - **Category:** momentum · **Output:** observation · **Unit:** price and ATRs · **Scope:** asset
@@ -148,6 +156,30 @@ Generated from the registry (`signal_library.REGISTRY.catalogue()`) by `signal_c
 - **Calculation:** Confirmed swing lows/highs (pivot rule, left/right bars). For consecutive swings of the same kind, min_gap..max_gap bars apart, take RSI(14)'s lowest/highest value within 2 bars of each swing (never past the confirmation bar). Regular bullish: lower price low, higher RSI low. Hidden bullish: higher price low, lower RSI low. Regular bearish: higher price high, lower RSI high. Hidden bearish: lower price high, higher RSI high. Confirmed when the second swing is confirmed; invalidated by a close beyond the second swing's price within the next active_bars candles, otherwise expired after active_bars candles (active until then).
 - **Interpretation:** Regular divergence: price makes a new extreme the indicator does not confirm (possible exhaustion). Hidden divergence: price holds a higher low / lower high while the indicator overshoots (possible continuation). Each event lists the price and indicator swing points, when it was confirmed, the confirmation delay and the price that invalidates it. Not a trade signal by itself.
 - **Limitations:** Confirmation needs `right` closed candles after the swing, so events arrive late by design. In strong trends regular divergences can repeat many times before any turn. Swing settings change what counts.
+
+### Crowding — `insights.crowding@1`
+
+- **Category:** positioning · **Output:** observation · **Unit:** score · **Scope:** crypto_asset
+- **Timeframes:** 1D · **Data:** candles, insights
+- **Calculation:** From Binance futures each hour: the share of all accounts long, the gap to the top traders' money, funding and aggressive buying and selling, combined to −100 (longs crowded) … +100 (shorts crowded); the day's latest. Twelve large coins.
+- **Interpretation:** How one-sided the futures crowd is. Strongly negative warns that longs are crowded; a veto in a Set.
+- **Limitations:** New in December 2026 and descriptive: recorded daily from then (some rebuilt from the feed's own history); not yet tested for what followed it. Missing when the asset hasn't been looked up.
+
+### Insider buying — `insights.insider_buying@1`
+
+- **Category:** positioning · **Output:** observation · **Unit:** score · **Scope:** asset
+- **Timeframes:** 1D · **Data:** candles, insights
+- **Calculation:** Open-market purchases by insiders in the last 90 days: 30 points for each insider who bought, plus up to 40 for the money (10 per tenfold above $10,000); 0..100. Selling never counts. US stocks.
+- **Interpretation:** Insiders buying their own company's shares with their own money. Higher is more and bigger buying.
+- **Limitations:** New in December 2026 and descriptive: recorded daily from then (some rebuilt from the feed's own history); not yet tested for what followed it. Missing when the asset hasn't been looked up.
+
+### Squeeze setup — `insights.squeeze@1`
+
+- **Category:** positioning · **Output:** observation · **Unit:** score · **Scope:** asset
+- **Timeframes:** 1D · **Data:** candles, insights
+- **Calculation:** 3 points per 1% of the free shares sold short, 5 per day to cover, 5 per 10% rise in short interest since the month before; 0..100. Short interest is published twice a month, about 2 weeks late.
+- **Interpretation:** Fuel for a short squeeze if the price rises. Pairs naturally with Trend turning up.
+- **Limitations:** New in December 2026 and descriptive: recorded daily from then (some rebuilt from the feed's own history); not yet tested for what followed it. Missing when the asset hasn't been looked up.
 
 ### Options max pain — `options.max_pain@1`
 
@@ -254,6 +286,22 @@ Generated from the registry (`signal_library.REGISTRY.catalogue()`) by `signal_c
 - **Calculation:** On the last closed candle: atr = ATR(`length`) as TradingView's ta.atr (Wilder's average of the true range); atr_pct = ATR as % of the close; ratio = ATR / its simple average over `average` candles; expanding = yes when the ratio is above 1 (ATR above its average).
 - **Interpretation:** Whether the asset is moving more than it has lately (expanding) or less. Descriptive.
 - **Limitations:** A single large candle lifts ATR for a while; ratios near 1 flip back and forth.
+
+### Analyst momentum — `insights.analyst_momentum@1`
+
+- **Category:** sentiment · **Output:** observation · **Unit:** score · **Scope:** asset
+- **Timeframes:** 1D · **Data:** candles, insights
+- **Calculation:** Over the last 30 days: 20 points for each upgrade less each downgrade (at most ±60), plus 5 points per 1% average change in the price targets set (at most ±40); −100..+100. Stocks only.
+- **Interpretation:** Whether analysts' views are improving (+) or souring (−). Rising views, not high views.
+- **Limitations:** New in December 2026 and descriptive: recorded daily from then (some rebuilt from the feed's own history); not yet tested for what followed it. Missing when the asset hasn't been looked up.
+
+### Room to target — `insights.target_room@1`
+
+- **Category:** sentiment · **Output:** observation · **Unit:** score · **Scope:** asset
+- **Timeframes:** 1D · **Data:** candles, insights
+- **Calculation:** The average analyst price target against the price, in the stock's usual daily moves (30-day standard deviation of daily returns), 10 points each; −100..+100. Stocks only.
+- **Interpretation:** How far the price sits below (+) or above (−) the average target. Context more than a trigger.
+- **Limitations:** New in December 2026 and descriptive: recorded daily from then (some rebuilt from the feed's own history); not yet tested for what followed it. Missing when the asset hasn't been looked up.
 
 ### Asset headline sentiment — `sentiment.asset@1`
 

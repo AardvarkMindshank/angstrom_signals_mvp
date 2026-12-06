@@ -12,6 +12,8 @@ import GettingStarted from "../../components/GettingStarted.jsx";
 import Pill from "../../components/Pill.jsx";
 import SentSpark from "../../components/SentSpark.jsx";
 import { sentimentHistory } from "../../lib/sentimentHistory.js";
+import { insightsOf, universe, watchlists } from "../../lib/assets.js";
+import { compact } from "../../lib/format.js";
 
 // 📸 Snapshot: where a member starts the day. The daily video and the two spoken briefings, the Tides card, what
 // changed since the last visit, the two market moods, the highest and lowest Trend in your watchlist, your funnels and
@@ -66,6 +68,7 @@ export default function Snapshot({ account }) {
           <Extremes x={snap.extremes} trade={snap.trade} />
           <Funnels tiles={snap.funnels} />
           <Markets m={snap.markets} />
+          {(!snap.trade || snap.trade.crypto) && <Sectors />}
         </>
       )}
     </div>
@@ -366,6 +369,76 @@ function Markets({ m }) {
             </div>
           );
         })}
+      </div>
+    </section>
+  );
+}
+
+// 🧭 Crypto sectors (6 Dec 2026, mock-up 3 of "New asset insights"): where crypto money moved today, sector by
+// sector, against Bitcoin; which sectors led or lagged over the week; and the coins most searched for on CoinGecko.
+// The worker refreshes it every 30 minutes (asset_insights.market, kept as "market:crypto").
+const secTone = (v) => (v == null ? "flat" : v >= 5 ? "up3" : v >= 2 ? "up2" : v > 0.5 ? "up1" : v <= -8 ? "dn3" : v <= -4 ? "dn2" : v < -0.5 ? "dn1" : "flat");
+const sgn = (v, d = 1) => (v == null ? "—" : (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(d));
+export function Sectors({ data }) {
+  const [m, setM] = useState(data || null);
+  const [known, setKnown] = useState({});
+  const [mine, setMine] = useState({});
+  useEffect(() => {
+    let live = true;
+    if (!data) insightsOf("market:crypto").then((x) => live && setM(x));
+    universe().then((u) => live && setKnown(Object.fromEntries(u.filter((a) => a.kind === "crypto").map((a) => [a.id, a.key])))).catch(() => {});
+    watchlists().then((w) => live && setMine(w.crypto || {})).catch(() => {});
+    return () => { live = false; };
+  }, []);
+  const secs = ((m && m.sectors) || []).filter((x) => x.market_cap && x.change_24h != null).slice(0, 8);
+  if (secs.length < 4) return null;
+  const btc = m.btc_24h, btc7 = m.btc_7d;
+  const lead = btc7 == null ? [] : secs.filter((x) => x.change_7d != null && x.id !== "stablecoins")
+    .map((x) => ({ ...x, vs: x.change_7d - btc7 })).sort((a, b) => b.vs - a.vs);
+  const shown = lead.length > 4 ? [...lead.slice(0, 2), ...lead.slice(-2)] : lead;
+  const peak = Math.max(1, ...shown.map((x) => Math.abs(x.vs)));
+  const best = secs.filter((x) => x.id !== "stablecoins").sort((a, b) => b.change_24h - a.change_24h)[0];
+  return (
+    <section className="card">
+      <h2><Icon n="coins" /> {T("Where crypto money moved today")}</h2>
+      <p className="sub">{T("Each tile is a sector, the biggest first, coloured by its 24-hour change.")}{btc != null ? " " + T("Bitcoin {p}% for comparison.", { p: sgn(btc) }) : ""} {T("Updated {when}.", { when: moment(m.at || m.checked_at) })}</p>
+      <div className="secgrid">
+        {secs.map((x, i) => (
+          <div key={x.id} className={"sectile " + secTone(x.change_24h) + (i === 0 ? " big" : i === 1 ? " wide" : "")} title={T("{name}: market value {v}, {p}% in 24 hours", { name: x.name, v: compact(x.market_cap), p: sgn(x.change_24h) })}>
+            <b>{x.name}</b><span>{sgn(x.change_24h)}%</span>
+            <i>{compact(x.market_cap)}{x === best && btc != null && x.change_24h - btc > 1 ? " · " + T("beats BTC by {p}", { p: (x.change_24h - btc).toFixed(1) }) : ""}</i>
+          </div>
+        ))}
+      </div>
+      <div className="secsplit">
+        {shown.length >= 2 && (
+          <div className="incard">
+            <div className="inrow"><b>{T("Leading and lagging, last 7 days")}</b><span className="lbl">{T("vs Bitcoin")}</span></div>
+            <div className="seclead">
+              {shown.map((x) => (
+                <React.Fragment key={x.id}>
+                  <span>{x.name}</span>
+                  <div className="secbar"><i className={x.vs >= 0 ? "up" : "dn"} style={{ width: (Math.abs(x.vs) / peak) * 48 + "%" }} /></div>
+                  <b className={x.vs >= 0 ? "good" : "bad"}>{sgn(x.vs)}</b>
+                </React.Fragment>
+              ))}
+            </div>
+            <span className="inp">{T("Points ahead of or behind Bitcoin over the week. A sector pulling ahead while Bitcoin falls is where money is rotating to.")}</span>
+          </div>
+        )}
+        {(m.trending || []).length > 0 && (
+          <div className="sectrend">
+            <b>{T("Trending searches")}</b>
+            <div>
+              {m.trending.slice(0, 8).map((c) => {
+                const body = <>{c.symbol} {c.change_24h != null && <span className={c.change_24h >= 0 ? "good" : "bad"}>{sgn(c.change_24h, 0)}%</span>}</>;
+                const cls = "secchip" + (mine[c.id] ? " mine" : "");
+                return known[c.id] ? <a key={c.id} className={cls} href={assetHref(known[c.id])} title={c.name}>{body}</a> : <span key={c.id} className={cls} title={c.name}>{body}</span>;
+              })}
+            </div>
+            <span className="inp m">{T("The coins people search for most on CoinGecko right now. Coins MarketNavi follows open their page; one on your watchlist has a gold ring.")}</span>
+          </div>
+        )}
       </div>
     </section>
   );

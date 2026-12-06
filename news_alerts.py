@@ -328,6 +328,18 @@ def run(db, minute: int | None = None, now: datetime | None = None) -> str:
             mv = daily_move(r.get("closes"))
             if mv:
                 moves[str(r["asset_key"]).split("|", 1)[-1].upper()] = mv
+    # a share split in the last 3 days is not a move (insight_alerts.py sends a split alert instead)
+    try:
+        import insight_alerts
+
+        today = now_dt.date()
+        stock_keys = [k for k in keys if k.startswith("Stock|")]
+        for i in range(0, len(stock_keys), 100):
+            for r in (db.table("asset_insights").select("asset_key,data").in_("asset_key", stock_keys[i:i + 100]).execute().data or []):
+                if insight_alerts.recent_split(r.get("data") or {}, today):
+                    moves.pop(str(r["asset_key"]).split("|", 1)[-1].upper(), None)
+    except Exception:
+        pass
     for sym, key in keys_by_sym.items():          # the symbol's move under the symbol (the key holds the coin id)
         mv = moves.get(str(key).split("|", 1)[-1].upper())
         if mv:

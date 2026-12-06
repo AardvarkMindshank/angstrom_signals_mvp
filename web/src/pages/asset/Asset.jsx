@@ -2,7 +2,8 @@ import React, { useEffect, useState } from "react";
 import { sentStep } from "../../lib/sentiment.js";
 import { T } from "../../lib/i18n.js";
 import { readingsPast } from "../../lib/service.js";
-import { asset, universe, watchlists, readingsHistory, tide, parseKey, setWatched as saveWatch } from "../../lib/assets.js";
+import { asset, universe, watchlists, readingsHistory, tide, parseKey, setWatched as saveWatch, insightsOf, dividendOf } from "../../lib/assets.js";
+import { HeadLinks, StockStrip, CoinStrip, coinMeta } from "./InsightsHead.jsx";
 import { usd, pct, signed, tone, dayMonthYear, stamp } from "../../lib/format.js";
 import { Logo, assetHref } from "../../components/Search.jsx";
 import { label, WIND, COVERAGE } from "./words.js";
@@ -30,11 +31,15 @@ export default function Asset({ assetKey, tab, account }) {
   const [sea, setSea] = useState(null);
   const [watched, setWatched] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [ins, setIns] = useState(null);      // 🔎 asset insights (asset_insights.py), null until looked up
+  const [div, setDiv] = useState(null);
   const later = useDelayed();
 
   useEffect(() => {
     let live = true;
-    setRow(undefined); setHist([]);
+    setRow(undefined); setHist([]); setIns(null); setDiv(null);
+    insightsOf(assetKey).then((x) => live && setIns(x));
+    if (assetKey.startsWith("Stock|")) dividendOf(assetKey).then((x) => live && setDiv(x));
     asset(assetKey).then((r) => live && setRow(r)).catch(() => live && setRow(null));
     universe().then((u) => live && setMeta(u.find((a) => a.key === assetKey) || null)).catch(() => {});
     // The four-month line: the daily record (readings_daily, kept since 1 Dec 2026), and before it began, each day
@@ -97,8 +102,9 @@ export default function Asset({ assetKey, tab, account }) {
         <Logo a={a} src={row.logo_url} size={48} />
         <div>
           <h1>{name} <span className="m">{symbol}</span></h1>
-          <div className="m">{crypto ? T("Crypto") : T("Equity")}{meta && meta.pair ? ` · Binance ${meta.pair}` : ""}{meta && meta.sector ? ` · ${meta.sector}` : ""}
+          <div className="m">{crypto ? T("Crypto") : T("Equity")}{meta && meta.pair ? ` · Binance ${meta.pair}` : ""}{meta && meta.sector ? ` · ${meta.sector}` : ""}{!crypto && ins && ins.profile && ins.profile.industry ? ` · ${ins.profile.industry}` : ""}{crypto && coinMeta(ins) ? ` · ${coinMeta(ins)}` : ""}
             {row.market_rank ? ` · #${row.market_rank}` : ""} · {T("Prices updated {when}", { when: stamp(row.prices_updated_at) })}</div>
+          <HeadLinks ins={ins} crypto={crypto} symbol={symbol} />
         </div>
         <div className="right">
           <button type="button" className={"watch" + (watched ? " on" : "")} aria-pressed={watched} disabled={busy}
@@ -123,6 +129,8 @@ export default function Asset({ assetKey, tab, account }) {
           s={sea ? T("held {n} trading days", { n: sea.tide_held }) : ""} />
       </section>
 
+      {crypto ? <CoinStrip ins={ins} price={f.latest_price ?? last.c} /> : <StockStrip row={row} ins={ins} div={div} price={f.latest_price ?? last.c} assetKey={assetKey} />}
+
       <p className="lede">
         {[label((cl.trend || {}).label), label((cl.stretch || {}).label), label((cl.flow || {}).label)].filter(Boolean).join(" · ")}
         {m != null ? " · " + T("news: {mood}", { mood: COVERAGE(m) }) : ""}
@@ -135,10 +143,10 @@ export default function Asset({ assetKey, tab, account }) {
         <Busy on={tabPending} />
       </nav>
       <div className={tabPending ? "switching" : ""}>
-        {on === "chart" && <Chart row={row} meta={meta} crypto={crypto} who={who} assetKey={assetKey} account={account} title={crypto ? name : `${name} (${symbol})`} />}
+        {on === "chart" && <Chart row={row} meta={meta} crypto={crypto} who={who} assetKey={assetKey} account={account} splits={ins && ins.splits} title={crypto ? name : `${name} (${symbol})`} />}
         {on === "readings" && <Readings f={f} hist={hist} assetKey={assetKey} name={name} />}
         {on === "news" && <News rep={rep} score={m} at={row.sentiment_updated_at} subject={assetKey} bars={row.prices} ripplesQ={symbol} />}
-        {(on === "derivatives" || on === "earnings") && <Derivatives row={row} crypto={crypto} who={who} price={f.latest_price ?? last.c} symbol={symbol} />}
+        {(on === "derivatives" || on === "earnings") && <Derivatives row={row} crypto={crypto} who={who} price={f.latest_price ?? last.c} symbol={symbol} ins={ins} div={div} />}
         {on === "conditions" && <Conditions sea={sea} crypto={crypto} row={row} />}
         {on === "activity" && <Activity assetKey={assetKey} who={who} account={account} />}
         {on === "sets" && <Sets assetKey={assetKey} />}

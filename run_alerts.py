@@ -724,6 +724,15 @@ def run_background_checks() -> None:
         except Exception as exc:
             print(f"Ex-dividend alerts skipped: {type(exc).__name__}: {str(exc)[:160]}")
 
+    # 🔔 Analyst changes, insider cluster buys, crowded futures and share splits (insight_alerts.py): once an hour.
+    if 10 <= datetime.now(timezone.utc).minute < 20:
+        try:
+            import insight_alerts
+
+            print(f"Insight alerts: {insight_alerts.run(supabase)}")
+        except Exception as exc:
+            print(f"Insight alerts skipped: {type(exc).__name__}: {str(exc)[:160]}")
+
     # 🌊 Early re-reads (early_reread.py): when Ripples sees something big break about a watched asset or a market,
     # its balanced sentiment reading is made again now instead of waiting for its 12-hour turn.
     try:

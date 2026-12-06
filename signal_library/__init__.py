@@ -15,3 +15,4 @@ from . import signals_sonar  # noqa: F401,E402  (Sonar markers on the price char
 from . import signals_shapes  # noqa: F401,E402  (chart shapes: head and shoulders, double tops and bottoms)
 from . import signals_tides  # noqa: F401,E402  (Tides: the tide, one current, storm warnings)
 from . import signals_levels  # noqa: F401,E402  (fair value gaps, anchored VWAP, volume profile)
+from . import signals_insights  # noqa: F401,E402  (asset insights: analysts, insiders, squeeze, earnings drift, crowding)

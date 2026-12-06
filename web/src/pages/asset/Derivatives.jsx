@@ -6,15 +6,16 @@ import { assetOptions, assetMaxPain, assetMaxPainStack } from "../../lib/service
 import MaxPainStack from "./MaxPainStack.jsx";
 import LiqMap from "./LiqMap.jsx";
 import OrderBookHeat from "./OrderBookHeat.jsx";
+import { Analysts, EarningsReaction, ExpectedMove, DvolCard, Insiders, Ownership, Crowd } from "./InsightCards.jsx";
 
 // Crypto: the futures market (funding, open interest, liquidations and where they cluster) and Max pain. Equities
 // ("Earnings & options"): the earnings dates, options positioning, Max pain and short interest.
-export default function Derivatives({ row, crypto, who, price, symbol }) {
-  if (crypto) return <Futures row={row} symbol={symbol} price={price} />;
-  return <EquityTab row={row} who={who} price={price} />;
+export default function Derivatives({ row, crypto, who, price, symbol, ins }) {
+  if (crypto) return <Futures row={row} symbol={symbol} price={price} who={who} />;
+  return <EquityTab row={row} who={who} price={price} ins={ins} symbol={symbol} />;
 }
 
-function EquityTab({ row, who, price }) {
+function EquityTab({ row, who, price, ins, symbol }) {
   const [opt, setOpt] = useState(undefined);
   useEffect(() => {
     let live = true;
@@ -25,18 +26,22 @@ function EquityTab({ row, who, price }) {
   }, [row.asset_key, price]);
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 30 }}>
-      <Earnings row={row} who={who} />
+      {ins && ins.analysts && ins.analysts.count ? <Analysts ins={ins} price={price} /> : null}
+      {ins && (ins.earnings || []).filter((r) => r.actual != null).length >= 3 ? <EarningsReaction ins={ins} row={row} /> : <Earnings row={row} who={who} />}
+      {ins && <ExpectedMove ins={ins} row={row} price={price} symbol={symbol} />}
+      {ins && <Insiders ins={ins} row={row} />}
       <Dividends row={row} price={price} />
       <Options opt={opt} price={price} />
       <MaxPain assetKey={row.asset_key} crypto={false} price={price} />
-      <ShortInterest opt={opt} />
+      {ins && ins.short && (ins.short.pct_float != null || ins.short.days_to_cover != null) ? <Ownership ins={ins} /> : <ShortInterest opt={opt} />}
     </div>
   );
 }
 
-function Futures({ row, symbol, price }) {
+function Futures({ row, symbol, price, who }) {
   const liq = row.liq_levels || {};
-  if (liq.status !== "ok") return <div className="empty">{T("No futures data for this coin: it isn't traded on the futures markets MarketNavi follows.")}</div>;
+  const vol = who && (who.id === "bitcoin" || who.id === "ethereum") ? <DvolCard assetKey={row.asset_key} name={who.id === "bitcoin" ? "Bitcoin" : "Ethereum"} /> : null;
+  if (liq.status !== "ok") return vol || <div className="empty">{T("No futures data for this coin: it isn't traded on the futures markets MarketNavi follows.")}</div>;
   const s = liq.series || {};
   const lastOf = (k) => (s[k] || []).filter((v) => v != null).slice(-1)[0];
   const dayAgo = (k) => { const v = s[k] || []; return v.length >= 25 ? v[v.length - 25] : null; };
@@ -63,6 +68,9 @@ function Futures({ row, symbol, price }) {
           <div className="l">{T("Long/short ratio")}</div><div className="v">{ls == null ? "—" : ls.toFixed(2)}</div>
           <div className="s">{ls == null ? "" : ls > 1 ? T("more traders long") : T("more traders short")}</div></div>
       </section>
+
+      <Crowd assetKey={row.asset_key} />
+      {vol}
 
       {liq.map && (liq.map.rows || []).length > 2 ? (
         <section className="card">

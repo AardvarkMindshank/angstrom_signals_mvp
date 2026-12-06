@@ -27,6 +27,7 @@ FAMILIES = (
          ["macd.level", "macd.acceleration"]),
         (mark("Price action"), mark("The latest candles and the recent move"),
          ["candle.shape", "move.seven_day", "momentum.direction"]),
+        (mark("After earnings"), mark("Whether the move after a report is still running"), ["insights.earnings_drift"]),
         (mark("Divergence"), mark("A new price extreme that momentum doesn't confirm"),
          ["ta.divergence.rsi", "ta.divergence.macd", "divergence.mtf"]),
         (mark("Sonar"), mark("WaveTrend, money flow and markers"),
@@ -54,6 +55,9 @@ FAMILIES = (
         (mark("Positioning and flows"), mark("Options, leverage and fund flows"),
          ["options.max_pain", "positioning.funding", "positioning.liquidation_levels", "positioning.liquidations",
           "positioning.long_short", "positioning.oi_price", "flows.btc_etf", "flows.stablecoin_supply"]),
+        (mark("Analysts and insiders"), mark("Whether analysts and company insiders are turning more positive"),
+         ["insights.analyst_momentum", "insights.target_room", "insights.insider_buying"]),
+        (mark("Squeeze and crowding"), mark("One-sided bets that can unwind fast"), ["insights.squeeze", "insights.crowding"]),
     ]),
 )
 

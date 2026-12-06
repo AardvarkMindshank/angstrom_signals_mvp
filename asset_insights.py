@@ -333,14 +333,25 @@ def market(session, before: dict | None) -> dict | None:
     cats = {c["id"]: c for c in r.json() if isinstance(c, dict) and c.get("id") in SECTORS}
     sectors = [{"id": k, "name": SECTORS[k], "market_cap": _f(c.get("market_cap")), "change_24h": _f(c.get("market_cap_change_24h"))}
                for k, c in cats.items()]
+    btc = btc_24h = None
+    try:
+        b = session.get(f"{CG}/simple/price", params={"ids": "bitcoin", "vs_currencies": "usd", "include_24hr_change": "true"},
+                        timeout=20).json().get("bitcoin") or {}
+        btc, btc_24h = _f(b.get("usd")), _f(b.get("usd_24h_change"))
+    except Exception:
+        pass
     day = date.today().isoformat()
     hist = dict((before or {}).get("history") or {})
     hist[day] = {s["id"]: s["market_cap"] for s in sectors if s["market_cap"]}
+    if btc:
+        hist[day]["_btc"] = btc
     hist = {d: v for d, v in sorted(hist.items())[-9:]}
     week = next((v for d, v in sorted(hist.items()) if d <= (date.today() - timedelta(days=7)).isoformat()), None)
     for s in sectors:
         old = (week or {}).get(s["id"])
         s["change_7d"] = round((s["market_cap"] / old - 1) * 100, 2) if old and s["market_cap"] else None
+    old_btc = (week or {}).get("_btc")
+    btc_7d = round((btc / old_btc - 1) * 100, 2) if btc and old_btc else None
     trending = []
     try:
         tr = session.get(f"{CG}/search/trending", timeout=20).json().get("coins", [])[:8]
@@ -352,6 +363,7 @@ def market(session, before: dict | None) -> dict | None:
     except Exception:
         pass
     return {"kind": "market", "sectors": sorted(sectors, key=lambda s: -(s["market_cap"] or 0)), "trending": trending,
+            "btc_24h": round(btc_24h, 2) if btc_24h is not None else None, "btc_7d": btc_7d,
             "history": hist, "at": datetime.now(timezone.utc).isoformat()}
 
 
@@ -377,9 +389,46 @@ def _save(supabase, key: str, kind: str, data: dict) -> None:
     supabase.table("asset_insights").upsert({"asset_key": key, "kind": kind, "data": data, "checked_at": now.isoformat()},
                                             on_conflict="asset_key").execute()
     rd = {k: v for k, v in (data.get("readings") or {}).items() if v is not None}
+    if kind == "stock":
+        _backfill(supabase, key, data, now.date())
     if rd:
         supabase.table("insight_readings").upsert({"asset_key": key, "day": now.date().isoformat(), **rd},
                                                   on_conflict="asset_key,day").execute()
+
+
+BACKFILL_DAYS = 180
+
+
+def backfill_rows(d: dict, today: date, days: int = BACKFILL_DAYS) -> list[dict]:
+    """The readings rebuilt for past days from the history the feeds keep: analyst momentum (Yahoo keeps the firms'
+    actions), insider buying (the filings) and earnings drift (reports and closes). The other readings depend on
+    figures with no history (the current target, short interest), so they start from the first day recorded."""
+    a = d.get("analysts") or {}
+    out = []
+    for back in range(days, 0, -1):
+        day = today - timedelta(days=back)
+        acts = [x for x in a.get("actions") or [] if str(x.get("date") or "") <= day.isoformat()]
+        ins = [x for x in d.get("insiders") or [] if str(x.get("date") or "") <= day.isoformat()]
+        reps = [x for x in d.get("earnings") or [] if str(x.get("at") or "")[:10] < day.isoformat()]
+        row = {"day": day.isoformat(), "analyst_momentum": analyst_momentum(acts, day) if a.get("actions") else None,
+               "insider_buying": insider_buying(ins, day) if d.get("insiders") is not None else None,
+               "earnings_drift": earnings_drift(reps, day) if reps else None}
+        if any(v is not None for k, v in row.items() if k != "day"):
+            out.append(row)
+    return out
+
+
+def _backfill(supabase, key: str, data: dict, today: date) -> None:
+    """Once per stock: when it has no readings yet, the rebuilt past days (they never overwrite a recorded day)."""
+    try:
+        have = supabase.table("insight_readings").select("day").eq("asset_key", key).limit(1).execute().data
+        if have:
+            return
+        rows = [{"asset_key": key, **r} for r in backfill_rows(data, today)]
+        for i in range(0, len(rows), 200):
+            supabase.table("insight_readings").upsert(rows[i:i + 200], on_conflict="asset_key,day", ignore_duplicates=True).execute()
+    except Exception as exc:
+        print(f"Insights: a backfill skipped ({type(exc).__name__})")
 
 
 def refresh_due(supabase, catalog) -> str:

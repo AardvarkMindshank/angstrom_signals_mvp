@@ -597,9 +597,18 @@ function NewsAlerts({ s, set }) {
 // 💵 Company events (dividend_alerts.py, 6 Dec 2026): off unless switched on (Angus).
 function CompanyAlerts({ s, set }) {
   return (
-    <Section title={T("Company events")} sub={T("For the stocks on your watchlist and in your open positions.")}>
+    <Section title={T("Company events")} sub={T("For the assets on your watchlist and in your open positions, at most one of each kind per asset a day. Share splits are always noted, so a jump in the price isn't mistaken for a move.")}>
       <Row title={<><Icon n="calendar" size={16} /> {T("Ex-dividend dates")}</>} help={T("The trading day before a stock goes ex-dividend: the dividend, and roughly how much lower the price usually opens. Off unless you switch it on.")}>
         <Switch label={T("Ex-dividend dates")} on={s.dividend_alerts === true} onChange={(v) => set({ dividend_alerts: v })} />
+      </Row>
+      <Row title={<><Icon n="user-check" size={16} /> {T("Analyst upgrades, downgrades and big target changes")}</>} help={T("When a firm upgrades or downgrades one of your stocks, or three or more change their price targets the same way in a week.")}>
+        <Switch label={T("Analyst upgrades, downgrades and big target changes")} on={s.analyst_alerts !== false} onChange={(v) => set({ analyst_alerts: v })} />
+      </Row>
+      <Row title={<><Icon n="users" size={16} /> {T("Insider cluster buys")}</>} help={T("When two or more directors or senior staff buy one of your stocks on the open market within two weeks.")}>
+        <Switch label={T("Insider cluster buys")} on={s.insider_alerts !== false} onChange={(v) => set({ insider_alerts: v })} />
+      </Row>
+      <Row title={<><Icon n="gauge" size={16} /> {T("Crowded futures (crypto)")}</>} help={T("When the futures crowd in one of your coins is strongly one-sided (Crowding at −60 or below, or +60 or above), once a day at most. Off unless you switch it on.")}>
+        <Switch label={T("Crowded futures (crypto)")} on={s.crowding_alerts === true} onChange={(v) => set({ crowding_alerts: v })} />
       </Row>
     </Section>
   );
