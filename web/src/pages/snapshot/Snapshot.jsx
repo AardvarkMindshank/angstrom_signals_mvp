@@ -152,7 +152,7 @@ function Grip({ size }) {
     if (!box || !video) return;
     e.preventDefault();
     try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) { /* older browser */ }
-    const W = box.clientWidth, x0 = e.clientX, w0 = video.getBoundingClientRect().width;
+    const W = box.clientWidth - (size.f != null && size.f > 0.6 ? 0 : 2 * (parseFloat(getComputedStyle(box).columnGap) || 0)), x0 = e.clientX, w0 = video.getBoundingClientRect().width;
     let f = size.f;
     const move = (ev) => { f = Math.max(0.25, Math.min(1, (w0 + ev.clientX - x0) / W)); size.set(Math.round(f * 100) / 100); };
     const up = () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", up); };
