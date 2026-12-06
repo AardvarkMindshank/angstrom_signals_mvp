@@ -41,7 +41,12 @@
   {
    "id": "resize",
    "title": "Taller or shorter",
-   "say": "Drag the bar under the chart to make it taller or shorter. | And this button opens the chart in its own window, for a second screen: it follows whichever asset you open."
+   "say": "Drag the bar under the chart to make it taller or shorter."
+  },
+  {
+   "id": "popout",
+   "title": "Its own window",
+   "say": "And this button opens the chart in its own window, for a second screen: it follows whichever asset you open."
   },
   {
    "id": "recap",

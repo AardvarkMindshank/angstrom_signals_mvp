@@ -1602,14 +1602,20 @@ module.exports = {
           await h.wait(600);
         }
       }
-      // the pop-out button is shown while it's spoken of (6 Dec 2026: the picture used to lag behind the words)
-      await h.part(1, 0.9);
+      await h.wait(800);
+    },
+    // its own step, so the button is on screen exactly when it's spoken of (7 Dec 2026)
+    popout: async (h) => {
+      const bar = h.page.locator("main .prodrag").first();
       await h.scrollTo(STYLE, 900);
       const pop = h.page.locator('main button[title^="Open this chart in its own window"]').first();
       if (await pop.count()) { await h.spot(pop, 6); await h.glide(pop, 300); await h.wait(2200); await h.unspot(); }    // pointed at only
-      // the chart back to its height (not spoken of)
+      await h.wait(600);
+      // the chart back to its height, under the summary card that comes next (not spoken of)
+      await h.page.evaluate(() => { const b = document.querySelector("main .prodrag"); if (b) b.scrollIntoView({ block: "center" }); });
       const b2 = await h.box(bar);
       if (b2) { await h.page.mouse.move(b2.x + b2.width / 2, b2.y + b2.height / 2); await h.page.mouse.down(); await h.page.mouse.move(b2.x + b2.width / 2, b2.y + b2.height / 2 - 120, { steps: 8 }); await h.page.mouse.up(); }
+      await h.page.evaluate(() => window.scrollTo(0, 0));
     },
     recap: async (h) => {
       await h.card({ kicker: "Charts", title: "Three styles, one chart",
