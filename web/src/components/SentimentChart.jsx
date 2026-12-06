@@ -49,20 +49,25 @@ export default function SentimentChart({ subject, bars, priceName }) {
     const Y = (v) => PAD + ((100 - v) / 200) * (H - 2 * PAD);
     const shown = pts.filter((p) => p.day >= first);
     const price = (bars || []).filter((b) => b && b.t >= first && b.c != null);
-    let pricePath = "";
+    let pricePath = "", priceHold = "";
     if (price.length > 1) {
-      const lo = Math.min(...price.map((b) => b.c)), hi = Math.max(...price.map((b) => b.c)), r = hi - lo || hi || 1;
+      // The price's scale spans at least 8% of the price, so a few days' small moves don't fill the whole height.
+      const lo0 = Math.min(...price.map((b) => b.c)), hi0 = Math.max(...price.map((b) => b.c));
+      const mid = (lo0 + hi0) / 2, r = Math.max(hi0 - lo0, mid * 0.08) || 1, lo = mid - r / 2;
       const PY = (c) => PAD + 6 + (1 - (c - lo) / r) * (H - 2 * PAD - 12);
       pricePath = price.map((b, i) => `${i ? "L" : "M"}${X(b.t).toFixed(1)} ${PY(b.c).toFixed(1)}`).join(" ");
+      // No trading since the last close (a weekend or holiday): the last price carries on, dotted, to today.
+      const last = price[price.length - 1];
+      if (last.t < today) priceHold = `M${X(last.t).toFixed(1)} ${PY(last.c).toFixed(1)} L${X(today).toFixed(1)} ${PY(last.c).toFixed(1)}`;
     }
-    return { first, today, X, Y, shown, price, pricePath };
+    return { first, today, X, Y, shown, price, pricePath, priceHold };
   }, [pts, bars, range]);
 
   if (pts === null) return <div className="sentchart"><div className="empty" style={{ height: H }}>{T("Loading…")}</div></div>;
   if (!view || view.shown.length < 1) {
     return <div className="sentchart"><h3>{T("Sentiment over time")}</h3><p className="sub">{T("Not enough history yet: it builds up as the news is scored each day.")}</p></div>;
   }
-  const { X, Y, shown, price, pricePath } = view;
+  const { X, Y, shown, price, pricePath, priceHold } = view;
   const move = (e) => {
     const r = box.current.getBoundingClientRect(), x = ((e.clientX - r.left) / r.width) * W;
     let best = null;
@@ -88,6 +93,7 @@ export default function SentimentChart({ subject, bars, priceName }) {
           {[50, -50].map((g) => <line key={g} x1="0" x2={W} y1={Y(g)} y2={Y(g)} stroke="var(--ang-border)" strokeDasharray="2 5" vectorEffect="non-scaling-stroke" />)}
           <line x1="0" x2={W} y1={Y(0)} y2={Y(0)} stroke="var(--ang-border)" vectorEffect="non-scaling-stroke" />
           {pricePath && <path d={pricePath} fill="none" stroke="var(--ang-muted)" strokeOpacity="0.4" strokeWidth="1.5" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />}
+          {priceHold && <path d={priceHold} fill="none" stroke="var(--ang-muted)" strokeOpacity="0.4" strokeWidth="1.5" strokeDasharray="2 4" vectorEffect="non-scaling-stroke"><title>{T("No trading since the last close: the last price is carried on")}</title></path>}
           {shown.slice(1).map((p, i) => { const a = shown[i]; return <line key={p.day} x1={X(a.day)} y1={Y(a.v)} x2={X(p.day)} y2={Y(p.v)} stroke={lineColour((a.v + p.v) / 2, night)} strokeWidth="2.4" strokeLinecap="round" vectorEffect="non-scaling-stroke" />; })}
           {h && <line x1={X(h.day)} x2={X(h.day)} y1="0" y2={H} stroke="var(--grey)" strokeDasharray="3 4" vectorEffect="non-scaling-stroke" />}
         </svg>

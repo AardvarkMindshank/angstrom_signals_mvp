@@ -4556,5 +4556,6 @@
   "Changes to readings and signals": "Mudanças em leituras e sinais",
   "Internal (admins only)": "Interno (só administradores)",
   "Updates between releases go live as soon as they're ready and are listed in the next release's notes. Questions about a change? Ask the Navigator or use Help.": "As atualizações entre versões entram no ar assim que ficam prontas e aparecem nas notas da versão seguinte. Dúvida sobre uma mudança? Pergunte ao Navigator ou use a Ajuda.",
-  "About & release notes": "Sobre e notas da versão"
+  "About & release notes": "Sobre e notas da versão",
+  "No trading since the last close: the last price is carried on": "Sem negociação desde o último fechamento: o último preço é mantido"
 }

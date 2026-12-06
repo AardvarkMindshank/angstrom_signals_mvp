@@ -4556,5 +4556,6 @@
   "Changes to readings and signals": "读数与信号的变化",
   "Internal (admins only)": "内部（仅管理员）",
   "Updates between releases go live as soon as they're ready and are listed in the next release's notes. Questions about a change? Ask the Navigator or use Help.": "两次发布之间的更新一准备好就上线，并列入下一次发布的说明。对某项变化有疑问？问问 Navigator 或查看帮助。",
-  "About & release notes": "关于与发行说明"
+  "About & release notes": "关于与发行说明",
+  "No trading since the last close: the last price is carried on": "自上次收盘以来无交易：沿用最后的价格"
 }

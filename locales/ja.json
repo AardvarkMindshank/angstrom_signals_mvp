@@ -4556,5 +4556,6 @@
   "Changes to readings and signals": "指標とシグナルの変更",
   "Internal (admins only)": "社内向け（管理者のみ）",
   "Updates between releases go live as soon as they're ready and are listed in the next release's notes. Questions about a change? Ask the Navigator or use Help.": "リリースの間の更新は準備ができ次第公開され、次のリリースのノートに載ります。変更について質問は、Navigatorかヘルプへ。",
-  "About & release notes": "概要とリリースノート"
+  "About & release notes": "概要とリリースノート",
+  "No trading since the last close: the last price is carried on": "前回の終値以降は取引なし：最後の価格をそのまま延長しています"
 }

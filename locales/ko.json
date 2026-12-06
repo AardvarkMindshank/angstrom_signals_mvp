@@ -4556,5 +4556,6 @@
   "Changes to readings and signals": "지표와 시그널 변경",
   "Internal (admins only)": "내부용(관리자 전용)",
   "Updates between releases go live as soon as they're ready and are listed in the next release's notes. Questions about a change? Ask the Navigator or use Help.": "릴리스 사이의 업데이트는 준비되는 대로 공개되며 다음 릴리스 노트에 실립니다. 변경 사항이 궁금하면 Navigator에게 묻거나 도움말을 보세요.",
-  "About & release notes": "정보 및 릴리스 노트"
+  "About & release notes": "정보 및 릴리스 노트",
+  "No trading since the last close: the last price is carried on": "마지막 종가 이후 거래 없음: 마지막 가격을 이어서 표시합니다"
 }
