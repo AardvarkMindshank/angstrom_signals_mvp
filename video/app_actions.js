@@ -2353,7 +2353,7 @@ module.exports = {
       if (await cr.count() && (await cr.getAttribute("aria-selected")) !== "true") { await h.press(cr); await h.settle(1200); }
       const dyn = h.page.locator("main button").filter({ hasText: "Dynamic funnel" }).first();
       if (await dyn.count()) { await h.press(dyn); await h.settle(1200); }
-      const tbl = h.page.locator("main button").filter({ hasText: /^Table$/ }).first();
+      const tbl = h.page.locator('main button[role="radio"]').filter({ hasText: /Table\s*$/ }).first();
       if (await tbl.count() && (await tbl.getAttribute("aria-checked")) !== "true") { await h.press(tbl); await h.settle(1000); }
       await h.part(1);
       await h.scroll(200, 1800);
@@ -2361,7 +2361,7 @@ module.exports = {
     },
     shape: async (h) => {
       await h.scroll(0, 1200);
-      const fv = h.page.locator("main button").filter({ hasText: /^Funnel$/ }).first();
+      const fv = h.page.locator('main button[role="radio"]').filter({ hasText: /Funnel\s*$/ }).first();    // not "Dynamic funnel"
       if (await fv.count()) { await h.spot(fv, 5); await h.glide(fv, 400); await h.press(fv, false); await h.unspot(); }
       await h.page.waitForSelector("main .fsfunnel", { timeout: 60000 }).catch(() => {});
       await h.settle(1500);
@@ -2424,8 +2424,18 @@ module.exports = {
       const b = h.page.locator("main .chips button").filter({ hasText: "Soundings" }).first();
       if (await b.count()) await b.click().catch(() => {});
       await h.settle(2000);
+      // the chart opened on Bitcoin beforehand, so it is drawn and ready when the words reach it
+      const c = h.page.locator("main .chips button").filter({ hasText: /Chart$/ }).first();
+      if (await c.count()) { await c.click().catch(() => {}); await h.settle(1500); }
+      const sel = h.page.locator("main .histbar select").first();
+      if (await sel.count()) {
+        const v = await sel.evaluate((n) => { const o = [...n.options].find((x) => /BTC · Bitcoin/.test(x.textContent)); return o ? o.value : null; });
+        if (v) await sel.selectOption(v);
+      }
       const rise = h.page.locator('main .histbar .seg[aria-label="Move"] button').first();
       if (await rise.count() && (await rise.getAttribute("aria-checked")) !== "true") await rise.click().catch(() => {});
+      await h.page.waitForSelector("main .sndchart canvas", { timeout: 90000 }).catch(() => {});
+      await h.settle(2500);
       await h.page.evaluate(() => window.scrollTo(0, 0));
     },
     what: async (h) => {
