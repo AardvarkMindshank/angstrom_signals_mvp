@@ -271,7 +271,6 @@ def close(user_id: str, position_id: int, o: dict) -> dict:
         ("camel text", {"InstrumentID": inst, "UnitsToDeduct": units, "externalOperationData": label}, None),
         ("object", {"InstrumentID": inst, "UnitsToDeduct": units, "ExternalOperationData": {"Source": label}}, None),
         ("query", {"InstrumentID": inst, "UnitsToDeduct": units}, {"ExternalOperationData": label}),
-        ("wrapped", {"request": {"InstrumentID": inst, "UnitsToDeduct": units}, "ExternalOperationData": label}, None),
     ]
     first = True
     for name, body, params in shapes:
