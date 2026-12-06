@@ -435,9 +435,9 @@ export function Sectors({ data }) {
       <div className="secgrid">
         {secs.map((x, i) => (
           <div key={x.id} className={"sectile " + (odd(x.change_24h, 25) ? "flat" : secTone(x.change_24h)) + (i === 0 ? " big" : i === 1 ? " wide" : "")}
-            title={odd(x.change_24h, 25) ? T("{name}: market value {v}. Its list of coins changed in the last 24 hours, so the change isn't a like-for-like move.", { name: x.name, v: compact(x.market_cap) }) : T("{name}: market value {v}, {p}% in 24 hours", { name: x.name, v: compact(x.market_cap), p: sgn(x.change_24h) })}>
+            title={odd(x.change_24h, 25) ? T("{name}: market value {v}. Its list of coins changed in the last 24 hours, so the change isn't a like-for-like move.", { name: x.name, v: compact(x.market_cap) }) : T("{name}: market value {v}, {p}% in 24 hours", { name: x.name, v: compact(x.market_cap), p: sgn(x.change_24h) }) + (x === best && btc != null && x.change_24h - btc > 1 ? " " + T("The best sector today: {a}% against Bitcoin's {b}%, so {p} percentage points better.", { a: sgn(x.change_24h), b: sgn(btc), p: (x.change_24h - btc).toFixed(1) }) : "")}>
             <b>{x.name}</b><span>{odd(x.change_24h, 25) ? "—" : sgn(x.change_24h) + "%"}</span>
-            <i>{compact(x.market_cap)}{x === best && btc != null && x.change_24h - btc > 1 ? " · " + T("beats BTC by {p}", { p: (x.change_24h - btc).toFixed(1) }) : ""}</i>
+            <i>{compact(x.market_cap)}{x === best && btc != null && x.change_24h - btc > 1 ? " · " + T("{p} pts ahead of Bitcoin", { p: (x.change_24h - btc).toFixed(1) }) : ""}</i>
           </div>
         ))}
       </div>

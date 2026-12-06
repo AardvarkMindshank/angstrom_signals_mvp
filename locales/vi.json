@@ -4514,7 +4514,6 @@
   "Where crypto money moved today": "Hôm nay tiền crypto chảy về đâu",
   "Each tile is a sector, the biggest first, coloured by its 24-hour change.": "Mỗi ô là một ngành, lớn nhất trước, tô màu theo thay đổi 24 giờ.",
   "{name}: market value {v}, {p}% in 24 hours": "{name}: giá trị thị trường {v}, {p}% trong 24 giờ",
-  "beats BTC by {p}": "vượt BTC {p}",
   "Leading and lagging, last 7 days": "Dẫn đầu và tụt lại, 7 ngày qua",
   "vs Bitcoin": "so với Bitcoin",
   "Points ahead of or behind Bitcoin over the week. A sector pulling ahead while Bitcoin falls is where money is rotating to.": "Số điểm hơn hoặc kém Bitcoin trong tuần. Một ngành bứt lên khi Bitcoin giảm là nơi dòng tiền đang chuyển tới.",
@@ -4560,5 +4559,7 @@
   "No trading since the last close: the last price is carried on": "Không có giao dịch kể từ lần đóng cửa gần nhất: giá cuối được giữ nguyên",
   "routine": "định kỳ",
   "Out of this insider's usual pattern: the kind of buy research finds most telling": "Ngoài thói quen thường lệ của người nội bộ này: loại giao dịch mua mà nghiên cứu cho là đáng chú ý nhất",
-  "Drag to make the video bigger or smaller (double-click for the usual size)": "Kéo để phóng to hoặc thu nhỏ video (nhấp đúp để về kích thước thường)"
+  "Drag to make the video bigger or smaller (double-click for the usual size)": "Kéo để phóng to hoặc thu nhỏ video (nhấp đúp để về kích thước thường)",
+  "{p} pts ahead of Bitcoin": "hơn Bitcoin {p} điểm",
+  "The best sector today: {a}% against Bitcoin's {b}%, so {p} percentage points better.": "Nhóm ngành tốt nhất hôm nay: {a}% so với {b}% của Bitcoin, tức tốt hơn {p} điểm phần trăm."
 }

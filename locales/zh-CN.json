@@ -4514,7 +4514,6 @@
   "Where crypto money moved today": "今天加密资金流向了哪里",
   "Each tile is a sector, the biggest first, coloured by its 24-hour change.": "每个方块是一个板块，最大的在前，按 24 小时变化着色。",
   "{name}: market value {v}, {p}% in 24 hours": "{name}：市值 {v}，24 小时 {p}%",
-  "beats BTC by {p}": "跑赢 BTC {p}",
   "Leading and lagging, last 7 days": "领先与落后，最近 7 天",
   "vs Bitcoin": "相对比特币",
   "Points ahead of or behind Bitcoin over the week. A sector pulling ahead while Bitcoin falls is where money is rotating to.": "一周内领先或落后比特币的点数。比特币下跌时冲在前面的板块，就是资金轮动去的地方。",
@@ -4560,5 +4559,7 @@
   "No trading since the last close: the last price is carried on": "自上次收盘以来无交易：沿用最后的价格",
   "routine": "例行",
   "Out of this insider's usual pattern: the kind of buy research finds most telling": "不同于该内部人士的惯常模式：研究认为最有参考价值的买入类型",
-  "Drag to make the video bigger or smaller (double-click for the usual size)": "拖动以放大或缩小视频（双击恢复默认大小）"
+  "Drag to make the video bigger or smaller (double-click for the usual size)": "拖动以放大或缩小视频（双击恢复默认大小）",
+  "{p} pts ahead of Bitcoin": "领先比特币 {p} 个百分点",
+  "The best sector today: {a}% against Bitcoin's {b}%, so {p} percentage points better.": "今日表现最好的板块：{a}%，比特币为 {b}%，高出 {p} 个百分点。"
 }

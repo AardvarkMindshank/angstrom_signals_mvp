@@ -4514,7 +4514,6 @@
   "Where crypto money moved today": "Ke mana uang kripto bergerak hari ini",
   "Each tile is a sector, the biggest first, coloured by its 24-hour change.": "Setiap kotak adalah sektor, yang terbesar lebih dulu, diwarnai menurut perubahan 24 jam.",
   "{name}: market value {v}, {p}% in 24 hours": "{name}: nilai pasar {v}, {p}% dalam 24 jam",
-  "beats BTC by {p}": "mengalahkan BTC {p}",
   "Leading and lagging, last 7 days": "Memimpin dan tertinggal, 7 hari terakhir",
   "vs Bitcoin": "vs Bitcoin",
   "Points ahead of or behind Bitcoin over the week. A sector pulling ahead while Bitcoin falls is where money is rotating to.": "Poin di depan atau di belakang Bitcoin selama seminggu. Sektor yang melaju saat Bitcoin turun adalah tujuan perpindahan uang.",
@@ -4560,5 +4559,7 @@
   "No trading since the last close: the last price is carried on": "Tidak ada perdagangan sejak penutupan terakhir: harga terakhir diteruskan",
   "routine": "rutin",
   "Out of this insider's usual pattern: the kind of buy research finds most telling": "Di luar pola biasa orang dalam ini: jenis pembelian yang menurut riset paling bermakna",
-  "Drag to make the video bigger or smaller (double-click for the usual size)": "Seret untuk memperbesar atau memperkecil video (klik dua kali untuk ukuran biasa)"
+  "Drag to make the video bigger or smaller (double-click for the usual size)": "Seret untuk memperbesar atau memperkecil video (klik dua kali untuk ukuran biasa)",
+  "{p} pts ahead of Bitcoin": "{p} poin di atas Bitcoin",
+  "The best sector today: {a}% against Bitcoin's {b}%, so {p} percentage points better.": "Sektor terbaik hari ini: {a}% dibanding Bitcoin {b}%, jadi {p} poin persentase lebih baik."
 }

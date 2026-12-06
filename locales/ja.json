@@ -4514,7 +4514,6 @@
   "Where crypto money moved today": "今日、暗号資産のお金はどこへ動いたか",
   "Each tile is a sector, the biggest first, coloured by its 24-hour change.": "各タイルはセクターで、大きい順に並び、24時間の変化で色分けしています。",
   "{name}: market value {v}, {p}% in 24 hours": "{name}：時価 {v}、24時間で{p}%",
-  "beats BTC by {p}": "BTCを{p}上回る",
   "Leading and lagging, last 7 days": "先行と出遅れ、直近7日",
   "vs Bitcoin": "ビットコイン比",
   "Points ahead of or behind Bitcoin over the week. A sector pulling ahead while Bitcoin falls is where money is rotating to.": "1週間でビットコインに対して何ポイント先行または出遅れたか。ビットコインが下がる中で伸びるセクターに、お金が移っています。",
@@ -4560,5 +4559,7 @@
   "No trading since the last close: the last price is carried on": "前回の終値以降は取引なし：最後の価格をそのまま延長しています",
   "routine": "定例",
   "Out of this insider's usual pattern: the kind of buy research finds most telling": "この内部者のいつものパターンから外れた買い：研究で最も示唆的とされる種類です",
-  "Drag to make the video bigger or smaller (double-click for the usual size)": "ドラッグで動画を拡大・縮小（ダブルクリックで標準サイズ）"
+  "Drag to make the video bigger or smaller (double-click for the usual size)": "ドラッグで動画を拡大・縮小（ダブルクリックで標準サイズ）",
+  "{p} pts ahead of Bitcoin": "ビットコインより{p}ポイント上",
+  "The best sector today: {a}% against Bitcoin's {b}%, so {p} percentage points better.": "本日最も好調なセクター：{a}%（ビットコインは{b}%）で、{p}ポイント上回っています。"
 }

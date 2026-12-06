@@ -4514,7 +4514,6 @@
   "Where crypto money moved today": "Adónde fue hoy el dinero cripto",
   "Each tile is a sector, the biggest first, coloured by its 24-hour change.": "Cada casilla es un sector, el mayor primero, coloreada según su cambio en 24 horas.",
   "{name}: market value {v}, {p}% in 24 hours": "{name}: valor de mercado {v}, {p} % en 24 horas",
-  "beats BTC by {p}": "supera a BTC en {p}",
   "Leading and lagging, last 7 days": "Por delante y por detrás, últimos 7 días",
   "vs Bitcoin": "frente a Bitcoin",
   "Points ahead of or behind Bitcoin over the week. A sector pulling ahead while Bitcoin falls is where money is rotating to.": "Puntos por delante o por detrás de Bitcoin en la semana. Un sector que se adelanta mientras Bitcoin cae es hacia donde rota el dinero.",
@@ -4560,5 +4559,7 @@
   "No trading since the last close: the last price is carried on": "Sin negociación desde el último cierre: se mantiene el último precio",
   "routine": "rutinaria",
   "Out of this insider's usual pattern: the kind of buy research finds most telling": "Fuera del patrón habitual de este directivo: el tipo de compra que la investigación considera más revelador",
-  "Drag to make the video bigger or smaller (double-click for the usual size)": "Arrastra para agrandar o reducir el vídeo (doble clic para el tamaño habitual)"
+  "Drag to make the video bigger or smaller (double-click for the usual size)": "Arrastra para agrandar o reducir el vídeo (doble clic para el tamaño habitual)",
+  "{p} pts ahead of Bitcoin": "{p} pts por delante de Bitcoin",
+  "The best sector today: {a}% against Bitcoin's {b}%, so {p} percentage points better.": "El mejor sector hoy: {a} % frente al {b} % de Bitcoin, es decir, {p} puntos porcentuales mejor."
 }

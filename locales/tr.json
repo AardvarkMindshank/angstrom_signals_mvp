@@ -4514,7 +4514,6 @@
   "Where crypto money moved today": "Kripto parası bugün nereye gitti",
   "Each tile is a sector, the biggest first, coloured by its 24-hour change.": "Her kutu bir sektör, en büyüğü önce, 24 saatlik değişimine göre renklendirilmiş.",
   "{name}: market value {v}, {p}% in 24 hours": "{name}: piyasa değeri {v}, 24 saatte %{p}",
-  "beats BTC by {p}": "BTC'yi {p} geçiyor",
   "Leading and lagging, last 7 days": "Önde ve geride, son 7 gün",
   "vs Bitcoin": "Bitcoin'e göre",
   "Points ahead of or behind Bitcoin over the week. A sector pulling ahead while Bitcoin falls is where money is rotating to.": "Hafta boyunca Bitcoin'in önünde veya gerisinde puan. Bitcoin düşerken öne geçen bir sektör, paranın yöneldiği yerdir.",
@@ -4560,5 +4559,7 @@
   "No trading since the last close: the last price is carried on": "Son kapanıştan beri işlem yok: son fiyat devam ettiriliyor",
   "routine": "rutin",
   "Out of this insider's usual pattern: the kind of buy research finds most telling": "Bu içeriden kişinin olağan düzeninin dışında: araştırmaların en anlamlı bulduğu alım türü",
-  "Drag to make the video bigger or smaller (double-click for the usual size)": "Videoyu büyütmek veya küçültmek için sürükleyin (olağan boyut için çift tıklayın)"
+  "Drag to make the video bigger or smaller (double-click for the usual size)": "Videoyu büyütmek veya küçültmek için sürükleyin (olağan boyut için çift tıklayın)",
+  "{p} pts ahead of Bitcoin": "Bitcoin'in {p} puan önünde",
+  "The best sector today: {a}% against Bitcoin's {b}%, so {p} percentage points better.": "Bugünün en iyi sektörü: Bitcoin'in %{b} değerine karşı %{a}, yani {p} yüzde puan daha iyi."
 }

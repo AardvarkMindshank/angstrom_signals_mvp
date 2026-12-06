@@ -4514,7 +4514,6 @@
   "Where crypto money moved today": "วันนี้เงินคริปโตไหลไปที่ไหน",
   "Each tile is a sector, the biggest first, coloured by its 24-hour change.": "แต่ละช่องคือหนึ่งกลุ่ม เรียงจากใหญ่สุด ระบายสีตามการเปลี่ยนแปลง 24 ชั่วโมง",
   "{name}: market value {v}, {p}% in 24 hours": "{name}: มูลค่าตลาด {v} {p}% ใน 24 ชั่วโมง",
-  "beats BTC by {p}": "ชนะ BTC {p}",
   "Leading and lagging, last 7 days": "นำและตามหลัง 7 วันล่าสุด",
   "vs Bitcoin": "เทียบกับ Bitcoin",
   "Points ahead of or behind Bitcoin over the week. A sector pulling ahead while Bitcoin falls is where money is rotating to.": "คะแนนที่นำหรือตามหลัง Bitcoin ในสัปดาห์ กลุ่มที่พุ่งนำขณะ Bitcoin ลงคือที่ที่เงินกำลังหมุนเข้าไป",
@@ -4560,5 +4559,7 @@
   "No trading since the last close: the last price is carried on": "ไม่มีการซื้อขายนับจากราคาปิดล่าสุด: แสดงราคาล่าสุดต่อไป",
   "routine": "ตามปกติ",
   "Out of this insider's usual pattern: the kind of buy research finds most telling": "นอกรูปแบบปกติของคนในรายนี้: การซื้อประเภทที่งานวิจัยพบว่าบ่งบอกได้มากที่สุด",
-  "Drag to make the video bigger or smaller (double-click for the usual size)": "ลากเพื่อขยายหรือย่อวิดีโอ (ดับเบิลคลิกเพื่อกลับเป็นขนาดปกติ)"
+  "Drag to make the video bigger or smaller (double-click for the usual size)": "ลากเพื่อขยายหรือย่อวิดีโอ (ดับเบิลคลิกเพื่อกลับเป็นขนาดปกติ)",
+  "{p} pts ahead of Bitcoin": "นำ Bitcoin {p} จุด",
+  "The best sector today: {a}% against Bitcoin's {b}%, so {p} percentage points better.": "กลุ่มที่ดีที่สุดวันนี้: {a}% เทียบกับ Bitcoin {b}% ดีกว่า {p} จุดเปอร์เซ็นต์"
 }
