@@ -1,0 +1,27 @@
+[
+ {
+  "id": "calendar",
+  "title": "Storm warnings",
+  "start": 4.4
+ },
+ {
+  "id": "boxes",
+  "title": "Each event",
+  "start": 14.5
+ },
+ {
+  "id": "waves",
+  "title": "The waves",
+  "start": 24.6
+ },
+ {
+  "id": "range",
+  "title": "Further back",
+  "start": 33.3
+ },
+ {
+  "id": "recap",
+  "title": "In short",
+  "start": 48.6
+ }
+]
