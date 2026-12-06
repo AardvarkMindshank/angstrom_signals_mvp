@@ -211,7 +211,7 @@ function Positions({ list, names, when, onDone }) {
 }
 
 function EditForm({ p, id, inst, sym, onDone, onCancel }) {
-  const [sl, setSl] = useState(pick(p, "stopLossRate") || ""), [tp, setTp] = useState(pick(p, "takeProfitRate") || "");
+  const [sl, setSl] = useState(noStop(pick(p, "stopLossRate"), pick(p, "openRate")) ? "" : pick(p, "stopLossRate") || ""), [tp, setTp] = useState(Number(pick(p, "takeProfitRate")) ? pick(p, "takeProfitRate") : "");
   const [type, setType] = useState(pick(p, "isTslEnabled") ? "trailing" : "fixed"), [clearTp, setClearTp] = useState(false);
   const [r, setR] = useState(null), [busy, setBusy] = useState(false);
   const send = async (e) => {
