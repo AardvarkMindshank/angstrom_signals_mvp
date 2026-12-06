@@ -247,3 +247,8 @@ the domain is registered, trimming to 90 seconds, and the daily schedule with an
   real/demo read/write, optional IP allowlist and expiry). MarketNavi would hold that token (Vault, two-step required,
   as the demo lab does) and the main account keeps its read-only key for the Trade log.
 - Before then: confirm in the demo lab how orders, stops and repeats behave; then a small real allocation first.
+- Journal: no double counting. The platform sync stays the one copy of each trade (keyed by connection and position
+  ID); MarketNavi keeps its own small record of what each plan placed (plan, request ID, order ID, position ID) and the
+  Journal tags the synced row "Placed by MarketNavi · plan …" by position ID. P&L, fees and dates always from the sync.
+  Demo trades never reach the Journal; an Agent Portfolio is its own connection (check whether eToro also lists its
+  trades under the main account).
