@@ -22,6 +22,7 @@ out of pattern), so nothing in the app breaks.
 <folder>/purchases.csv.gz           all quarters together
 <folder>/months/<TICKER>.json       {"cik", "owners": {name key: ["2023-03", ...]}} for the worker
 <folder>/manifest.json              quarters held, counts, when it was built
+<folder>/../OVERDUE                 quarters long overdue (the job then fails, after saving)
 
 The SEC asks every automated visitor to name itself with a contact address (SEC_USER_AGENT) and to stay under 10
 requests a second; this makes one request every couple of seconds.
@@ -42,7 +43,10 @@ from pathlib import Path
 
 import pandas as pd
 
-URL = "https://www.sec.gov/files/structureddata/data/form-345-data-sets/{q}_form345.zip"
+# The SEC has moved these files before (2026: newer quarters under datastandardsinnovation/), so each place is tried.
+URLS = ["https://www.sec.gov/files/datastandardsinnovation/data/insider-transactions-data-sets/{q}_form345.zip",
+        "https://www.sec.gov/files/structureddata/data/insider-transactions-data-sets/{q}_form345.zip"]
+OVERDUE_DAYS = 75                  # a quarter not found this long after it ended: the SEC probably moved it again
 AGENT = os.environ.get("SEC_USER_AGENT") or "MarketNavi research support@marketnavi.ai"
 COLUMNS = ["filed", "traded", "ticker", "cik", "owner", "owner_cik", "role", "shares", "price", "value"]
 
@@ -112,11 +116,22 @@ def purchases(raw: bytes) -> pd.DataFrame:
 
 
 def fetch(session, q: str) -> bytes | None:
-    r = session.get(URL.format(q=q), timeout=120)
-    if r.status_code == 404:
-        return None                                   # not published yet
-    r.raise_for_status()
-    return r.content
+    for url in URLS:
+        r = session.get(url.format(q=q), timeout=120)
+        if r.status_code == 404:
+            continue
+        r.raise_for_status()
+        if not r.content.startswith(b"PK"):
+            raise RuntimeError(f"{q}: not a zip file (status {r.status_code})")
+        return r.content
+    return None                                       # not published yet (or moved)
+
+
+def overdue(q: str, today: date | None = None) -> bool:
+    """A quarter that ended more than OVERDUE_DAYS ago."""
+    y, n = int(q[:4]), int(q[-1])
+    end = date(y + (n == 4), 1 if n == 4 else n * 3 + 1, 1)
+    return ((today or date.today()) - end).days > OVERDUE_DAYS
 
 
 def months_files(allp: pd.DataFrame, folder: Path) -> int:
@@ -174,6 +189,10 @@ def main(argv=None) -> int:
                 "purchases": int(len(allp)), "companies": companies,
                 "built": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")}
     (root / "manifest.json").write_text(json.dumps(manifest, indent=1))
+    late = [q for q in waiting if overdue(q)]
+    if late:   # the job's last step fails on this file, so a moved download gets noticed (after saving the rest)
+        Path(root.parent, "OVERDUE").write_text(", ".join(late))
+        print(f"Overdue at the SEC (moved?): {', '.join(late)}")
     print(f"{len(held)} quarters ({held[0]} to {held[-1]}), {len(new)} new, {len(allp)} purchases, {companies} companies; "
           f"not published yet: {', '.join(waiting) or 'none'}")
     return 0

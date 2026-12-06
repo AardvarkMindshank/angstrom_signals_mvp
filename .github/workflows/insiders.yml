@@ -47,6 +47,8 @@ jobs:
         with:
           name: purchases
           path: out/insiders/purchases.csv.gz
+      - name: Anything overdue at the SEC?
+        run: if [ -f out/OVERDUE ]; then echo "::error::Quarters overdue (has the SEC moved the files?): $(cat out/OVERDUE)"; exit 1; fi
   study:
     needs: history
     if: ${{ github.event.inputs.study == 'true' }}
