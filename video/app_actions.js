@@ -155,7 +155,20 @@ module.exports = {
       await h.glide("table.sig tbody tr:nth-child(3) a.rcell", 300);
     },
     asset: async (h) => {
-      await h.press(h.page.locator('table.sig a[href^="#asset/"]').first());
+      // 6 Dec 2026 (Angus: the tour's chart looked a mess on a falling coin): open the watchlist asset in the
+      // clearest uptrend (Trend between +25 and +85, highest first), so the Pro chart has a proper trend to show.
+      const pick = await h.page.evaluate(() => {
+        const rows = [...document.querySelectorAll("table.sig tbody tr")];
+        let best = -1, at = 0;
+        rows.forEach((r, i) => {
+          const cell = r.querySelector("a.rcell"); if (!cell || !r.querySelector('a[href^="#asset/"]')) return;
+          const v = Number((cell.textContent.match(/[−+-]?\d+/) || ["0"])[0].replace("−", "-"));
+          const score = v >= 25 && v <= 85 ? 200 + v : v;
+          if (score > best) { best = score; at = i; }
+        });
+        return at;
+      });
+      await h.press(h.page.locator("table.sig tbody tr").nth(pick).locator('a[href^="#asset/"]').first());
       await h.page.waitForSelector("main nav.tabs", { timeout: 60000 }).catch(() => {});
       await h.settle(1200);
       await h.moveTo(400, 240, 700);
@@ -174,6 +187,12 @@ module.exports = {
       for (let i = 0; i < 3; i++) if ((await styles.nth(i).getAttribute("aria-pressed").catch(() => null)) === "true") h.chartStyle = i;
       if (h.chartStyle !== 2) await h.press(styles.nth(2), false);
       await h.page.waitForSelector("main .prochart canvas", { timeout: 30000 }).catch(() => {});
+      // Day candles over 3 months: a full, readable chart edge to edge, whatever the demo account last used
+      // (a 7-day view left eight giant candles and an empty right half, 5 Dec 2026).
+      for (const [group, label] of [['main .pro .chips[aria-label="Candle size"] button', /^1D$/], ['main .pro .chips[aria-label="Period"] button', /^3M$/]]) {
+        const b = h.page.locator(group).filter({ hasText: label }).first();
+        if (await b.count() && (await b.getAttribute("aria-pressed")) !== "true") { await h.press(b, false); await h.page.waitForSelector("main .prochart canvas").catch(() => {}); await h.wait(900); }
+      }
       await h.settle(1500);
       await h.part(2);
       await h.glide('main .pro .chips[aria-label="Candle size"]', 700);
