@@ -1,0 +1,29 @@
+# A layout check of every page of the new app at phone and iPad mini sizes, day and night (video/layout_audit.js),
+# signed in as the demo account. Pictures and the list of problems go to the reports branch under layout_audit/.
+name: layout-audit
+on:
+  workflow_dispatch:
+    inputs:
+      routes:
+        description: "Pages to check, space-separated (empty: every page)"
+        type: string
+        default: ""
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install
+        run: npm install --no-save --silent playwright@1.63.0 && npx playwright install --with-deps chromium > /dev/null
+      - name: Check the pages
+        env:
+          DEMO_EMAIL: ${{ secrets.DEMO_EMAIL }}
+          DEMO_PASSWORD: ${{ secrets.DEMO_PASSWORD }}
+          ROUTES: ${{ inputs.routes }}
+        run: node video/layout_audit.js out/layout
+      - name: Save to reports branch
+        if: always()
+        run: bash .github/scripts/save_to_reports.sh "layout_audit/$(date -u +%Y-%m-%d_%H%M)_${GITHUB_SHA::7}" out/layout
