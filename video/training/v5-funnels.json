@@ -20,7 +20,7 @@
   {
    "id": "stages",
    "title": "The stages",
-   "say": "Each stage checks one Set, only for the assets that held at the stage before. | Add or remove stages as you like."
+   "say": "Each stage checks one Set, on its own timeframe: the day first, then four hours, then the hour. | Only the assets that held at the stage before move on to the next, | so each stage looks at fewer, and the list gets sharper. | Add, remove or reorder stages as you like."
   },
   {
    "id": "rules",
@@ -29,8 +29,23 @@
   },
   {
    "id": "where",
-   "title": "Where it shows",
-   "say": "Your funnel shows as the Dynamic funnel on Watchlists, and on Snapshot. | A Candidate matches your conditions. It's not a recommendation to trade."
+   "title": "On Watchlists",
+   "say": "Your funnel shows as the Dynamic funnel on Watchlists: | each asset, with the stages it has passed."
+  },
+  {
+   "id": "shape",
+   "title": "The funnel view",
+   "say": "Switch to the Funnel view, and you see it as a real funnel. | Every asset it starts from at the top, | fewer at each stage, | and the Candidates at the bottom: the ones that passed them all."
+  },
+  {
+   "id": "charts",
+   "title": "Each stage's charts",
+   "say": "Click a stage to chart its assets, largest first. | The green bands mark the days that stage said Yes, | so you can see how long each has held, and what the price did while it did. | Click an asset to put it on top for a closer look."
+  },
+  {
+   "id": "candidates",
+   "title": "Candidates",
+   "say": "Candidates also show on Snapshot, with any new ones since your last visit. | A Candidate matches your conditions. It's not a recommendation to trade, | but it's the best place to start looking."
   },
   {
    "id": "recap",
