@@ -703,7 +703,8 @@ table.t.sig th.c button { white-space: normal; text-align: center; }
 .tchip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; background: rgba(255,255,255,.86); color: #0f172a; cursor: help; white-space: nowrap; }
 .tchip.headwind { box-shadow: inset 0 0 0 1.5px #dc2626; } .tchip.tailwind { box-shadow: inset 0 0 0 1.5px #16a34a; }
 .tchip.warn { background: #fee2e2; color: #7f1d1d; }
-.tnoterow { display: grid; grid-template-columns: 3fr 2fr; gap: 40px; align-items: start; }
+.tnoterow { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 40px; align-items: start; }
+.tnoterow > * { min-width: 0; }
 .tnote ul { margin: 8px 0 0 18px; padding: 0; line-height: 1.6; font-size: 14.5px; }
 .tnote li { margin: 3px 0; }
 .ttake .bar .ghost { border: 1px solid var(--ang-border); }
@@ -720,7 +721,7 @@ table.t.sig th.c button { white-space: normal; text-align: center; }
 .tctop { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
 .tc .m { font-size: 12.5px; }
 .tspark { display: block; width: 100%; height: 28px; margin-top: 4px; }
-@media (max-width: 860px) { .tnoterow { grid-template-columns: 1fr; gap: 22px; } .tchips { align-items: flex-start; } }
+@media (max-width: 860px) { .tnoterow { grid-template-columns: minmax(0, 1fr); gap: 22px; } .tchips { align-items: flex-start; } }
 @media (max-width: 640px) { .tbig { font-size: 24px; } .tevents, .tcur { margin-left: 0; clip-path: none; } .tev, .tc { border-left: 0; padding-left: 0; border-top: 1px solid var(--ang-border); padding-top: 10px; } }
 .moodlink { text-decoration: none; display: block; } .moodlink:hover .rowtitle { text-decoration: underline; }
 
@@ -1338,6 +1339,7 @@ table.pick.foldt tbody tr:not(.detail):hover td.sticky { background: var(--ang-h
 .jhead { gap: 16px; }
 .jtabs { display: flex; background: var(--ang-track); border-radius: 999px; padding: 3px; flex-wrap: wrap; }
 .jtabs a { min-height: 34px; display: flex; align-items: center; padding: 0 16px; border-radius: 999px; font-size: 13.5px; font-weight: 600; color: var(--ang-muted); text-decoration: none; }
+@media (max-width: 480px) { .jtabs { flex-wrap: nowrap; width: 100%; justify-content: space-between; } .jtabs a { padding: 0 10px; flex: 1 1 auto; justify-content: center; white-space: nowrap; } }   /* all four on one line on a phone */
 .jtabs a.on { background: var(--ang-surface); color: var(--ang-text); box-shadow: 0 1px 2px rgba(6,26,50,.15); }
 .jsec { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .jsechead { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }

@@ -14,7 +14,7 @@ const SIZES = [
   ["ipadmini", 744, 1133, "light"], ["ipadmini", 744, 1133, "dark"], ["ipadmini-land", 1133, 744, "light"],
 ];
 const ROUTES = (process.env.ROUTES || [
-  "snapshot", "signals/crypto", "signals/equity", "tides", "alerts", "mood/crypto", "mood/equity",
+  "snapshot", "signals/crypto", "signals/equity", "tides", "alerts", "mood/crypto", "mood/stock",
   "journal", "journal/day", "journal/trades", "journal/review",
   "asset/Crypto%7Cbitcoin/chart", "asset/Crypto%7Cbitcoin/readings", "asset/Crypto%7Cbitcoin/sets",
   "asset/Crypto%7Cbitcoin/news", "asset/Crypto%7Cbitcoin/derivatives", "asset/Crypto%7Cbitcoin/conditions",

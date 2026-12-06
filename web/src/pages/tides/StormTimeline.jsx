@@ -92,6 +92,10 @@ export default function StormTimeline({ events, now }) {
   if (width && wide) {
     const X0 = 16, X1 = width - 16, BW = 204, BH = 136, GAP = 10, LANE_GAP = 12, NEAR = 60;
     const px = (d) => X0 + (d / SPAN) * (X1 - X0);
+    // On a narrower screen (an iPad mini, a phone on its side) the days sit closer: the week starts get their short
+    // name ("Mon 7"), and the plain day numbers right beside a week start are left out, so no labels overlap.
+    const step = (X1 - X0) / SPAN;
+    const dayShown = (d) => d.strong || step >= 52 || !days.some((o) => o.strong && Math.abs(o.i - d.i) * step < (step < 40 ? 44 : 34));
     const lanes = { up: [], down: [] };
     let side = "up";
     const placed = shown.map((e) => {
@@ -121,7 +125,7 @@ export default function StormTimeline({ events, now }) {
         {days.map((d) => (
           <React.Fragment key={d.i}>
             <div className={"sttick" + (d.strong ? " strong" : "")} style={line(px(d.i) - 0.5, LINE + 4, 1, d.strong ? 12 : 6)} />
-            <span className={"stday" + (d.strong ? " strong" : "")} style={{ left: px(d.i) - 45, top: LINE + 18, width: 90 }}>{d.label}</span>
+            {dayShown(d) && <span className={"stday" + (d.strong ? " strong" : "")} style={{ left: px(d.i) - 45, top: LINE + 18, width: 90 }}>{step < 52 ? d.short : d.label}</span>}
           </React.Fragment>
         ))}
         <div className="sttoday" style={line(px(tNow) - 1, LINE - 28, 2, 46)} />
