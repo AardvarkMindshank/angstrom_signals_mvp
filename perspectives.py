@@ -22,11 +22,13 @@ ICONS = (
     ("other", "🔭", "Looks at another asset or the wider market"),
     ("sentiment", "💬", "Looks at news sentiment"),
     ("positioning", "🏦", "Looks at positioning or fund flows"),
+    ("company", "💼", "Looks at the company: analysts, insiders or earnings"),
 )
 ICON = {k: i for k, i, _ in ICONS}
 HOVER = {k: h for k, _, h in ICONS}
 CATEGORY = {"trend": "trend", "momentum": "stretch", "volume": "volume", "structure": "structure",
-            "regime": "volatility", "sentiment": "sentiment", "positioning": "positioning", "flows": "positioning"}
+            "regime": "volatility", "sentiment": "sentiment", "positioning": "positioning", "flows": "positioning",
+            "company": "company"}
 
 EVIDENCE = {
     "untested": ("🔬", "Evidence: not yet studied. It describes conditions; nobody has checked what usually "
@@ -69,7 +71,8 @@ def icons(doc: dict | None) -> str:
 
 # The same areas in one or two words, as the signal list names its categories.
 WORD = {"trend": "Trend", "stretch": "Momentum", "volume": "Volume", "structure": "Structure", "volatility": "Regime",
-        "other": "Other assets", "sentiment": "Sentiment", "positioning": "Positioning"}
+        "other": "Other assets", "sentiment": "Sentiment", "positioning": "Positioning",
+        "company": "Company"}
 
 
 def chips(doc: dict | None) -> list[dict]:

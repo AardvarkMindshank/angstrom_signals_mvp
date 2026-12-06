@@ -202,7 +202,7 @@ FAMILY_JS = r"""
     families.forEach((f) => f.signals.forEach((g) => (g.icons || []).forEach((p) => {
       if (!kinds.some((k) => k.key === p.key)) kinds.push(p);
     })));
-    const ORDER = ["trend", "stretch", "volume", "structure", "volatility", "other", "sentiment", "positioning"];
+    const ORDER = ["trend", "stretch", "volume", "structure", "volatility", "other", "sentiment", "positioning", "company"];
     kinds.sort((a, b) => ORDER.indexOf(a.key) - ORDER.indexOf(b.key));
     const pvf = el("div", "pvf");
     kinds.forEach((p) => {

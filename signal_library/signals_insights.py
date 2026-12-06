@@ -101,7 +101,7 @@ COMMON = dict(output=OBSERVATION, timeframes=("1D",), requires=("candles", "insi
                           "own history); not yet tested for what followed it. Missing when the asset hasn't been looked up.")
 
 
-@signal(id="insights.analyst_momentum", version=1, name="Analyst momentum", scope=SCOPE_ASSET, category="sentiment", **COMMON,
+@signal(id="insights.analyst_momentum", version=1, name="Analyst momentum", scope=SCOPE_ASSET, category="company", **COMMON,
         calculation=("Over the last 30 days: 20 points for each upgrade less each downgrade (at most ±60), plus 5 points "
                      "per 1% average change in the price targets set (at most ±40); −100..+100. Stocks only."),
         interpretation="Whether analysts' views are improving (+) or souring (−). Rising views, not high views.",
@@ -110,7 +110,7 @@ def analyst_momentum(ctx, timeframe, params):
     return _evaluate(ctx, "analyst_momentum")
 
 
-@signal(id="insights.target_room", version=1, name="Room to target", scope=SCOPE_ASSET, category="sentiment", **COMMON,
+@signal(id="insights.target_room", version=1, name="Room to target", scope=SCOPE_ASSET, category="company", **COMMON,
         calculation=("The average analyst price target against the price, in the stock's usual daily moves (30-day "
                      "standard deviation of daily returns), 10 points each; −100..+100. Stocks only."),
         interpretation="How far the price sits below (+) or above (−) the average target. Context more than a trigger.",
@@ -119,7 +119,7 @@ def target_room(ctx, timeframe, params):
     return _evaluate(ctx, "target_room")
 
 
-@signal(id="insights.insider_buying", version=1, name="Insider buying", scope=SCOPE_ASSET, category="positioning", **COMMON,
+@signal(id="insights.insider_buying", version=1, name="Insider buying", scope=SCOPE_ASSET, category="company", **COMMON,
         calculation=("Open-market purchases by insiders in the last 90 days: 30 points for each insider who bought, plus "
                      "up to 40 for the money (10 per tenfold above $10,000); 0..100. Selling never counts. US stocks."),
         interpretation="Insiders buying their own company's shares with their own money. Higher is more and bigger buying.",
@@ -137,7 +137,7 @@ def squeeze(ctx, timeframe, params):
     return _evaluate(ctx, "squeeze")
 
 
-@signal(id="insights.earnings_drift", version=1, name="Earnings drift", scope=SCOPE_ASSET, category="momentum", **COMMON,
+@signal(id="insights.earnings_drift", version=1, name="Earnings drift", scope=SCOPE_ASSET, category="company", **COMMON,
         calculation=("After the latest report, when the earnings surprise and the next-day move agree: 5 points per 1% "
                      "surprise plus 8 per 1% move (at most 100), signed by the move, fading to 0 over 60 days; 0 when "
                      "they disagree. Stocks only."),

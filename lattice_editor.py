@@ -36,7 +36,8 @@ ROLE_HINT = {
     "context": mark("Shown alongside the result, but changes nothing."),
 }
 CATEGORY = {"trend": mark("Trend"), "momentum": mark("Momentum"), "regime": mark("Regime"), "structure": mark("Structure"),
-            "volume": mark("Volume"), "sentiment": mark("Sentiment"), "positioning": mark("Positioning")}
+            "volume": mark("Volume"), "sentiment": mark("Sentiment"), "positioning": mark("Positioning"),
+            "company": mark("Company")}
 CATEGORY_ICON = {"trend": "trend", "momentum": "momentum", "regime": "regime", "structure": "structure",
                  "volume": "volume", "sentiment": "sentiment"}
 DIRECTION_MAP = {"up": 1, "down": -1, "mixed": 0}
