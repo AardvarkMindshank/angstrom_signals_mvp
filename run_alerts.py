@@ -364,6 +364,14 @@ def refresh_extras(supabase, catalog, price_catalog) -> None:
     except Exception as exc:
         print(f"Market extras skipped: {str(exc)[:160]}")
     try:
+        # 🔎 Asset insights (asset_insights.py): analysts, director dealings, splits, earnings reactions, links, supply,
+        # crypto sectors; each asset once a day, a few per run, and the six new readings recorded daily.
+        import asset_insights
+
+        print(f"Asset insights: {asset_insights.refresh_due(supabase, price_catalog)}")
+    except Exception as exc:
+        print(f"Asset insights skipped: {str(exc)[:160]}")
+    try:
         # Crypto watchlist names in the one stored form, "Name (TICKER)" (watchlist_names.py), hourly.
         from datetime import datetime as _dt, timezone as _tz
 

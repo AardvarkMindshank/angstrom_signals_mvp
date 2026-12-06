@@ -164,6 +164,8 @@ def _warm_up():
     try:                                   # 📚 the order-book heatmap's recorder (Bitcoin and Ethereum)
         from service import orderbook
         orderbook.start()
+        from service import crowding
+        crowding.start()
     except Exception as exc:
         print(f"orderbook recorder not started ({type(exc).__name__})", flush=True)
 
@@ -1406,3 +1408,49 @@ def demo_close(position_id: int, ask: DemoAsk, who: Member = Depends(member)):
 def demo_cancel(order_id: int, who: Member = Depends(member)):
     two_step(who)
     return _lab(lambda lab: lab.cancel(who.id, order_id))
+
+
+
+# ---- 👥 Futures crowd (service/crowding.py) and 🌩️ Deribit's volatility index, 6 Dec 2026 ---------------------------------
+
+@app.get("/asset/crowding")
+def asset_crowding(key: str = Query(...), who: Member = Depends(member)):
+    from service import crowding
+
+    kind, aid = _parse_key(key)
+    if kind != "crypto":
+        return {"available": False}
+    return crowding.latest(who.db, aid.lower())
+
+
+_dvol_cache = Cache(1800, 10)
+
+
+@app.get("/asset/dvol")
+def asset_dvol(key: str = Query(...), who: Member = Depends(member)):
+    """Deribit's 30-day implied volatility index for Bitcoin or Ethereum: the latest value and the last 90 days (daily),
+    for the expected-move card. Annualised: the 30-day expected move is DVOL × √(30/365)."""
+    import requests
+
+    kind, aid = _parse_key(key)
+    cur = {"bitcoin": "BTC", "ethereum": "ETH"}.get(aid.lower()) if kind == "crypto" else None
+    if not cur:
+        return {"available": False}
+    hit = _dvol_cache.get(cur)
+    if hit:
+        return hit
+    now = int(time.time() * 1000)
+    try:
+        j = requests.get("https://www.deribit.com/api/v2/public/get_volatility_index_data",
+                         params={"currency": cur, "start_timestamp": now - 90 * 86400_000, "end_timestamp": now, "resolution": "1D"},
+                         timeout=20).json()
+        days = [[int(r[0] / 1000), float(r[4])] for r in (j.get("result") or {}).get("data", [])]
+        live = requests.get("https://www.deribit.com/api/v2/public/get_volatility_index_data",
+                            params={"currency": cur, "start_timestamp": now - 3 * 3600_000, "end_timestamp": now, "resolution": "3600"},
+                            timeout=20).json()
+        hours = (live.get("result") or {}).get("data", [])
+        value = float(hours[-1][4]) if hours else (days[-1][1] if days else None)
+    except Exception:
+        raise HTTPException(502, "Deribit isn't answering.")
+    return _dvol_cache.put(cur, {"available": value is not None, "currency": cur, "value": value, "days": days,
+                                 "at": datetime.now(timezone.utc).isoformat()})

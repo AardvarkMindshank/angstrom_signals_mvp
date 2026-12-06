@@ -1,0 +1,428 @@
+"""🔎 Asset insights (6 Dec 2026, Angus approved the "New asset insights" mock-ups): the extra facts a trader uses beside
+our readings, kept once a day for every watched and funnel asset by the background worker (run_alerts.py), and six
+new readings recorded every day so they can be tested in Soundings before they join the signal library.
+
+Stocks (Yahoo Finance, read through yfinance): official links, sector, the 52-week range, the analysts (rating split
+and its monthly trend, each firm's upgrade or downgrade with its old and new target, the target range), director
+dealings (Form 4: buys, sells, planned sales), share splits, earnings beats and misses with the next-day move worked
+out from the daily prices, the move the options market prices in before the next report, ownership and short interest.
+Coins (CoinGecko): links, sectors, supply and fully diluted value, the all-time high and low. The crypto market
+(CoinGecko): sector moves and trending coins, every 30 minutes, with a daily record for the 7-day comparison.
+
+Stored in asset_insights (asset_key → data, checked_at) and insight_readings (asset_key, day → the six readings),
+sql/2027-01-09_asset_insights.sql. Futures crowding (Binance) is recorded by the data service (service/crowding.py),
+which Binance doesn't refuse. Figures are descriptive, never advice. Logs print counts only.
+"""
+from __future__ import annotations
+
+import math
+import time
+from datetime import date, datetime, timedelta, timezone
+
+STOCK_SECONDS = 20 * 3600          # each stock once a day (a little under, so the daily slot doesn't drift)
+COIN_SECONDS = 20 * 3600
+MARKET_SECONDS = 30 * 60
+STOCKS_PER_RUN = 6                 # each stock is about 8 Yahoo calls; the worker runs every 5 minutes
+COINS_PER_RUN = 8                  # CoinGecko's free tier allows about 30 calls a minute
+CG = "https://api.coingecko.com/api/v3"
+
+
+def _f(v):
+    try:
+        x = float(v)
+        return x if math.isfinite(x) else None
+    except (TypeError, ValueError):
+        return None
+
+
+def _clamp(x, lo=-100, hi=100):
+    return int(round(max(lo, min(hi, x))))
+
+
+def _day(v) -> str | None:
+    try:
+        return str(v)[:10] if v is not None and str(v)[:4].isdigit() else None
+    except Exception:
+        return None
+
+
+def _rows(df, limit=None):
+    if df is None:
+        return []
+    try:
+        d = df.reset_index()
+        rows = d.to_dict("records")
+        return rows[:limit] if limit else rows
+    except Exception:
+        return []
+
+
+# ---- stocks --------------------------------------------------------------------------------------------------------
+
+def classify_insider(text: str) -> str:
+    """'buy' (open-market purchase), 'sell', 'planned' (a sale under a planned-sale scheme, shown but barely counted),
+    or '' (awards, gifts, option exercises: not a decision to buy or sell)."""
+    t = str(text or "").lower()
+    if t.startswith("purchase") or "purchase at price" in t:
+        return "buy"
+    if t.startswith("sale") or "sale at price" in t:
+        return "planned" if "10b5" in t or "planned" in t else "sell"
+    return ""
+
+
+def earnings_reactions(reports: list[dict], closes: list[tuple[str, float]]) -> list[dict]:
+    """The price move the trading day after each past report: a report after the close (from 20:00 UTC) is judged
+    close-to-next-close, one before the open close-to-close across that day."""
+    if not closes:
+        return reports
+    days = [d for d, _ in closes]
+    px = dict(closes)
+    out = []
+    for r in reports:
+        when = str(r.get("at") or "")
+        d = when[:10]
+        if not d or r.get("actual") is None:
+            out.append(r)
+            continue
+        after = when[11:13].isdigit() and int(when[11:13]) >= 20
+        try:
+            i = next(k for k, x in enumerate(days) if x >= d)
+        except StopIteration:
+            out.append(r)
+            continue
+        if after:
+            a, b = (days[i], days[i + 1]) if days[i] == d and i + 1 < len(days) else (None, None)
+        else:
+            a, b = (days[i - 1], days[i]) if i > 0 else (None, None)
+        move = (px[b] / px[a] - 1) * 100 if a and b and px.get(a) else None
+        out.append({**r, "move": round(move, 2) if move is not None else None})
+    return out
+
+
+def analyst_momentum(actions: list[dict], today: date) -> int | None:
+    """Upgrades minus downgrades over 30 days (20 points each, at most ±60) plus the average change in the price
+    targets set in that time (5 points per 1%, at most ±40). None when no firm acted."""
+    since = (today - timedelta(days=30)).isoformat()
+    recent = [a for a in actions if str(a.get("date") or "") >= since]
+    if not recent:
+        return None
+    net = sum(1 for a in recent if a.get("action") == "up") - sum(1 for a in recent if a.get("action") == "down")
+    moves = [(a["pt"] / a["prior_pt"] - 1) * 100 for a in recent if _f(a.get("pt")) and _f(a.get("prior_pt"))]
+    tgt = sum(moves) / len(moves) if moves else 0.0
+    return _clamp(max(-60, min(60, 20 * net)) + max(-40, min(40, 5 * tgt)))
+
+
+def target_room(target: float | None, price: float | None, daily_vol: float | None) -> int | None:
+    """How far the average target is from the price, in the stock's usual daily moves (10 points each)."""
+    if not target or not price or not daily_vol:
+        return None
+    return _clamp((target / price - 1) * 100 / daily_vol * 10)
+
+
+def insider_buying(insiders: list[dict], today: date) -> int:
+    """Open-market buys over 90 days: 30 points for each insider who bought, plus up to 40 for the money (10 per
+    tenfold above $10,000). Selling alone never scores below 0: it is common and usually means little."""
+    since = (today - timedelta(days=90)).isoformat()
+    buys = [i for i in insiders if i.get("kind") == "buy" and str(i.get("date") or "") >= since]
+    if not buys:
+        return 0
+    people = len({i.get("name") for i in buys})
+    value = sum(_f(i.get("value")) or 0 for i in buys)
+    money = max(0.0, min(40.0, 10 * math.log10(max(value, 1) / 1e4))) if value > 1e4 else 0.0
+    return _clamp(30 * people + money, 0, 100)
+
+
+def squeeze_setup(short_pct: float | None, days_to_cover: float | None, change: float | None) -> int | None:
+    """Short interest (3 points per 1% of the free shares), days to cover (5 points a day) and the rise since last
+    month (5 points per 10%), 0 to 100."""
+    if short_pct is None and days_to_cover is None:
+        return None
+    s = (short_pct or 0) * 100 * 3 + (days_to_cover or 0) * 5 + max(0.0, (change or 0) * 100) / 10 * 5
+    return _clamp(s, 0, 100)
+
+
+def earnings_drift(reports: list[dict], today: date) -> int | None:
+    """After the latest report (within 60 days): when the surprise and the first-day move agree, a score that fades
+    to 0 over 60 days; when they disagree, 0."""
+    past = [r for r in reports if r.get("actual") is not None and r.get("move") is not None]
+    if not past:
+        return None
+    last = max(past, key=lambda r: str(r.get("at")))
+    try:
+        age = (today - date.fromisoformat(str(last["at"])[:10])).days
+    except ValueError:
+        return None
+    if age > 60 or age < 0:
+        return 0
+    s, m = _f(last.get("surprise")) or 0.0, _f(last.get("move")) or 0.0
+    if s == 0 or m == 0 or (s > 0) != (m > 0):
+        return 0
+    size = min(100.0, abs(s) * 5 + abs(m) * 8)
+    return _clamp(math.copysign(size * (1 - age / 60), m))
+
+
+def expected_move(t, price: float | None, after: str | None) -> dict | None:
+    """The at-the-money straddle of the first expiry on or after `after` (the next report), as a share of the price:
+    the move the options market prices in up to that day."""
+    if not price or not after:
+        return None
+    try:
+        exp = next((e for e in t.options if e >= after), None)
+        if not exp:
+            return None
+        ch = t.option_chain(exp)
+        calls, puts = ch.calls, ch.puts
+        k = min(calls["strike"], key=lambda s: abs(s - price))
+
+        def mid(df):
+            row = df[df["strike"] == k].iloc[0]
+            b, a = _f(row.get("bid")), _f(row.get("ask"))
+            return (b + a) / 2 if b and a else _f(row.get("lastPrice"))
+        c, p = mid(calls), mid(puts)
+        if not c or not p:
+            return None
+        return {"expiry": exp, "pct": round((c + p) / price * 100, 2), "strike": float(k)}
+    except Exception:
+        return None
+
+
+def stock(ticker: str, today: date | None = None) -> dict | None:
+    import yfinance as yf
+
+    today = today or date.today()
+    t = yf.Ticker(ticker)
+    try:
+        info = t.info or {}
+    except Exception:
+        return None
+    out: dict = {"kind": "stock", "as_of": today.isoformat()}
+    out["links"] = {k: v for k, v in {"website": info.get("website"), "ir": info.get("irWebsite"),
+                                      "sec": f"https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK={ticker}&type=&dateb=&owner=include&count=40",
+                                      "news": None}.items() if v}
+    out["profile"] = {"sector": info.get("sector"), "industry": info.get("industry"),
+                      "employees": info.get("fullTimeEmployees"), "summary": str(info.get("longBusinessSummary") or "")[:400]}
+    price = _f(info.get("currentPrice")) or _f(info.get("regularMarketPrice"))
+    out["range52"] = {"high": _f(info.get("fiftyTwoWeekHigh")), "low": _f(info.get("fiftyTwoWeekLow")), "price": price}
+    out["analysts"] = {"key": info.get("recommendationKey"), "mean": _f(info.get("recommendationMean")),
+                       "count": info.get("numberOfAnalystOpinions"),
+                       "target": {"low": _f(info.get("targetLowPrice")), "mean": _f(info.get("targetMeanPrice")),
+                                  "median": _f(info.get("targetMedianPrice")), "high": _f(info.get("targetHighPrice"))}}
+    try:
+        trend = []
+        for r in _rows(t.recommendations):
+            trend.append({"period": r.get("period"), "sb": int(r.get("strongBuy") or 0), "b": int(r.get("buy") or 0),
+                          "h": int(r.get("hold") or 0), "s": int(r.get("sell") or 0), "ss": int(r.get("strongSell") or 0)})
+        out["analysts"]["trend"] = trend[:4]
+    except Exception:
+        pass
+    try:
+        since = (today - timedelta(days=200)).isoformat()
+        acts = []
+        for r in _rows(t.upgrades_downgrades):
+            d = _day(r.get("GradeDate"))
+            if not d or d < since:
+                continue
+            acts.append({"date": d, "firm": str(r.get("Firm") or "")[:40], "to": r.get("ToGrade"), "from": r.get("FromGrade"),
+                         "action": r.get("Action"), "pt_action": r.get("priceTargetAction"),
+                         "pt": _f(r.get("currentPriceTarget")) or None, "prior_pt": _f(r.get("priorPriceTarget")) or None})
+        out["analysts"]["actions"] = sorted(acts, key=lambda a: a["date"], reverse=True)[:60]
+    except Exception:
+        out["analysts"]["actions"] = []
+    try:
+        ins = []
+        since = (today - timedelta(days=370)).isoformat()
+        for r in _rows(t.insider_transactions):
+            d = _day(r.get("Start Date"))
+            kind = classify_insider(r.get("Text"))
+            if not d or d < since or not kind:
+                continue
+            ins.append({"date": d, "name": str(r.get("Insider") or "")[:40], "role": str(r.get("Position") or "")[:40],
+                        "kind": kind, "shares": _f(r.get("Shares")), "value": _f(r.get("Value"))})
+        out["insiders"] = ins[:80]
+    except Exception:
+        out["insiders"] = []
+    try:
+        out["splits"] = [{"date": str(k)[:10], "ratio": float(v)} for k, v in t.splits.items()][-6:]
+    except Exception:
+        out["splits"] = []
+    out["holders"] = {"institutions": _f(info.get("heldPercentInstitutions")), "insiders": _f(info.get("heldPercentInsiders"))}
+    short_date = info.get("dateShortInterest")
+    out["short"] = {"pct_float": _f(info.get("shortPercentOfFloat")), "days_to_cover": _f(info.get("shortRatio")),
+                    "shares": _f(info.get("sharesShort")), "prior": _f(info.get("sharesShortPriorMonth")),
+                    "as_of": datetime.fromtimestamp(int(short_date), timezone.utc).date().isoformat() if str(short_date or "").isdigit() else None}
+    closes = []
+    try:
+        hist = t.history(period="3y", interval="1d", auto_adjust=True)
+        closes = [(str(i)[:10], float(c)) for i, c in hist["Close"].items() if c == c]
+    except Exception:
+        pass
+    try:
+        reps = []
+        for r in _rows(t.earnings_dates, 14):
+            at = r.get("Earnings Date")
+            reps.append({"at": at.isoformat() if hasattr(at, "isoformat") else str(at), "estimate": _f(r.get("EPS Estimate")),
+                         "actual": _f(r.get("Reported EPS")), "surprise": _f(r.get("Surprise(%)"))})
+        out["earnings"] = earnings_reactions(sorted(reps, key=lambda r: r["at"]), closes)[-10:]
+    except Exception:
+        out["earnings"] = []
+    rets = [math.log(closes[i][1] / closes[i - 1][1]) * 100 for i in range(max(1, len(closes) - 30), len(closes)) if closes[i - 1][1]]
+    vol = (sum(x * x for x in rets) / len(rets)) ** 0.5 if len(rets) >= 10 else None
+    out["daily_vol"] = round(vol, 3) if vol else None
+    nxt = next((r["at"][:10] for r in out.get("earnings", []) if r.get("actual") is None and r["at"][:10] >= today.isoformat()), None)
+    out["next_report"] = nxt
+    out["expected_move"] = expected_move(t, price, nxt) if nxt else None
+    out["readings"] = readings_for_stock(out, today)
+    return out
+
+
+def readings_for_stock(d: dict, today: date) -> dict:
+    a = d.get("analysts") or {}
+    sh = d.get("short") or {}
+    change = (sh["shares"] / sh["prior"] - 1) if _f(sh.get("shares")) and _f(sh.get("prior")) else None
+    return {"analyst_momentum": analyst_momentum(a.get("actions") or [], today),
+            "target_room": target_room((a.get("target") or {}).get("mean"), (d.get("range52") or {}).get("price"), d.get("daily_vol")),
+            "insider_buying": insider_buying(d.get("insiders") or [], today),
+            "squeeze": squeeze_setup(sh.get("pct_float"), sh.get("days_to_cover"), change),
+            "earnings_drift": earnings_drift(d.get("earnings") or [], today)}
+
+
+# ---- coins and the crypto market ---------------------------------------------------------------------------------
+
+def dilution(mcap: float | None, fdv: float | None) -> int | None:
+    """How much of the coin is still to come: 0 when everything is out, 100 at a fully diluted value 3× the market cap."""
+    if not mcap or not fdv:
+        return None
+    return _clamp((fdv / mcap - 1) * 50, 0, 100)
+
+
+def coin(session, coin_id: str) -> dict | None:
+    r = session.get(f"{CG}/coins/{coin_id}", params={"localization": "false", "tickers": "false", "market_data": "true",
+                                                    "community_data": "false", "developer_data": "false"}, timeout=20)
+    if r.status_code != 200:
+        return None
+    j = r.json()
+    ln = j.get("links") or {}
+    md = j.get("market_data") or {}
+    usd = lambda k: _f((md.get(k) or {}).get("usd")) if isinstance(md.get(k), dict) else _f(md.get(k))  # noqa: E731
+    gh = ((ln.get("repos_url") or {}).get("github") or [])
+    links = {"website": next((u for u in ln.get("homepage") or [] if u), None), "whitepaper": ln.get("whitepaper") or None,
+             "explorer": next((u for u in ln.get("blockchain_site") or [] if u), None),
+             "x": f"https://x.com/{ln['twitter_screen_name']}" if ln.get("twitter_screen_name") else None,
+             "reddit": ln.get("subreddit_url") or None, "github": gh[0] if gh else None}
+    mcap, fdv = usd("market_cap"), usd("fully_diluted_valuation")
+    out = {"kind": "coin", "as_of": date.today().isoformat(), "links": {k: v for k, v in links.items() if v},
+           "categories": [c for c in (j.get("categories") or []) if c and "Portfolio" not in c and "Index" not in c][:4],
+           "genesis": j.get("genesis_date"),
+           "supply": {"circulating": _f(md.get("circulating_supply")), "total": _f(md.get("total_supply")), "max": _f(md.get("max_supply"))},
+           "market_cap": mcap, "fdv": fdv,
+           "ath": {"price": usd("ath"), "date": _day((md.get("ath_date") or {}).get("usd")), "change_pct": usd("ath_change_percentage")},
+           "atl": {"price": usd("atl"), "date": _day((md.get("atl_date") or {}).get("usd"))}}
+    out["readings"] = {"dilution": dilution(mcap, fdv)}
+    return out
+
+
+SECTORS = {"layer-1": "Layer 1", "layer-2": "Layer 2", "decentralized-finance-defi": "DeFi", "meme-token": "Memes",
+           "artificial-intelligence": "AI", "ai-agents": "AI agents", "real-world-assets-rwa": "RWA", "stablecoins": "Stablecoins",
+           "exchange-based-tokens": "Exchange", "gaming": "Gaming", "decentralized-exchange": "DEX", "liquid-staking": "Liquid staking"}
+
+
+def market(session, before: dict | None) -> dict | None:
+    r = session.get(f"{CG}/coins/categories", timeout=20)
+    if r.status_code != 200:
+        return None
+    cats = {c["id"]: c for c in r.json() if isinstance(c, dict) and c.get("id") in SECTORS}
+    sectors = [{"id": k, "name": SECTORS[k], "market_cap": _f(c.get("market_cap")), "change_24h": _f(c.get("market_cap_change_24h"))}
+               for k, c in cats.items()]
+    day = date.today().isoformat()
+    hist = dict((before or {}).get("history") or {})
+    hist[day] = {s["id"]: s["market_cap"] for s in sectors if s["market_cap"]}
+    hist = {d: v for d, v in sorted(hist.items())[-9:]}
+    week = next((v for d, v in sorted(hist.items()) if d <= (date.today() - timedelta(days=7)).isoformat()), None)
+    for s in sectors:
+        old = (week or {}).get(s["id"])
+        s["change_7d"] = round((s["market_cap"] / old - 1) * 100, 2) if old and s["market_cap"] else None
+    trending = []
+    try:
+        tr = session.get(f"{CG}/search/trending", timeout=20).json().get("coins", [])[:8]
+        for c in tr:
+            it = c.get("item") or {}
+            ch = ((it.get("data") or {}).get("price_change_percentage_24h") or {}).get("usd")
+            trending.append({"id": it.get("id"), "symbol": str(it.get("symbol") or "").upper(), "name": it.get("name"),
+                             "change_24h": round(ch, 2) if _f(ch) is not None else None})
+    except Exception:
+        pass
+    return {"kind": "market", "sectors": sorted(sectors, key=lambda s: -(s["market_cap"] or 0)), "trending": trending,
+            "history": hist, "at": datetime.now(timezone.utc).isoformat()}
+
+
+# ---- the worker's pass ----------------------------------------------------------------------------------------------
+
+def _checked(supabase, keys: list[str]) -> dict:
+    out = {}
+    for i in range(0, len(keys), 150):
+        rows = supabase.table("asset_insights").select("asset_key, checked_at").in_("asset_key", keys[i:i + 150]).execute().data or []
+        out.update({r["asset_key"]: r.get("checked_at") for r in rows})
+    return out
+
+
+def _age(stamp) -> float:
+    try:
+        return time.time() - datetime.fromisoformat(str(stamp).replace("Z", "+00:00")).timestamp()
+    except Exception:
+        return 1e12
+
+
+def _save(supabase, key: str, kind: str, data: dict) -> None:
+    now = datetime.now(timezone.utc)
+    supabase.table("asset_insights").upsert({"asset_key": key, "kind": kind, "data": data, "checked_at": now.isoformat()},
+                                            on_conflict="asset_key").execute()
+    rd = {k: v for k, v in (data.get("readings") or {}).items() if v is not None}
+    if rd:
+        supabase.table("insight_readings").upsert({"asset_key": key, "day": now.date().isoformat(), **rd},
+                                                  on_conflict="asset_key,day").execute()
+
+
+def refresh_due(supabase, catalog) -> str:
+    import requests
+
+    from market_store import asset_market_key
+
+    stocks = sorted({str(a).upper() for k, a in catalog if k == "Stock"})
+    coins = sorted({str(a).lower() for k, a in catalog if k == "Crypto"})
+    keys = [asset_market_key("Stock", s) for s in stocks] + [asset_market_key("Crypto", c) for c in coins] + ["market:crypto"]
+    seen = _checked(supabase, keys)
+    done = {"stocks": 0, "coins": 0, "market": 0, "failed": 0}
+    due = sorted((s for s in stocks if _age(seen.get(asset_market_key("Stock", s))) >= STOCK_SECONDS),
+                 key=lambda s: -_age(seen.get(asset_market_key("Stock", s))))[:STOCKS_PER_RUN]
+    for s in due:
+        try:
+            d = stock(s)
+            if d:
+                _save(supabase, asset_market_key("Stock", s), "stock", d)
+                done["stocks"] += 1
+        except Exception as exc:
+            done["failed"] += 1
+            print(f"Insights: a stock skipped ({type(exc).__name__})")
+    session = requests.Session()
+    due = sorted((c for c in coins if _age(seen.get(asset_market_key("Crypto", c))) >= COIN_SECONDS),
+                 key=lambda c: -_age(seen.get(asset_market_key("Crypto", c))))[:COINS_PER_RUN]
+    for c in due:
+        try:
+            d = coin(session, c)
+            if d:
+                _save(supabase, asset_market_key("Crypto", c), "coin", d)
+                done["coins"] += 1
+            time.sleep(1.5)
+        except Exception as exc:
+            done["failed"] += 1
+            print(f"Insights: a coin skipped ({type(exc).__name__})")
+    if _age(seen.get("market:crypto")) >= MARKET_SECONDS:
+        try:
+            before = (supabase.table("asset_insights").select("data").eq("asset_key", "market:crypto").limit(1).execute().data or [{}])[0].get("data")
+            d = market(session, before)
+            if d:
+                _save(supabase, "market:crypto", "market", d)
+                done["market"] = 1
+        except Exception as exc:
+            print(f"Insights: the crypto market skipped ({type(exc).__name__})")
+    return f"{done['stocks']} stocks, {done['coins']} coins, market {'yes' if done['market'] else 'no'}, {done['failed']} failed"
