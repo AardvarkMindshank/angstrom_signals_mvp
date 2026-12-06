@@ -1,0 +1,50 @@
+{
+ "steps": [
+  {
+   "id": "open",
+   "start": 0,
+   "say": "The pencil at the top of the Pro chart opens the drawing tools. | Pen and highlighter, lines, shapes, notes, Fibonacci, and more."
+  },
+  {
+   "id": "trend",
+   "start": 13.546,
+   "say": "A trend line: drag from one swing point to the next, | joining the lows of an uptrend, or the highs of a downtrend."
+  },
+  {
+   "id": "level",
+   "start": 22.131,
+   "say": "A horizontal line marks a price level right across the chart: | here the recent high, where sellers stepped in before."
+  },
+  {
+   "id": "fib",
+   "start": 29.612,
+   "say": "Fibonacci: drag from the start of a move to its end, | and the retracement levels show where a pullback has often paused."
+  },
+  {
+   "id": "measure",
+   "start": 40.668,
+   "say": "Measure the same move: | the percent change, and how many candles it took."
+  },
+  {
+   "id": "keep",
+   "start": 49.627,
+   "say": "Drawings are saved to your account. | They show on every candle size of the same asset, on any device. | The eye hides them for a clean view."
+  },
+  {
+   "id": "shapes",
+   "start": 59.713,
+   "say": "Or let the chart find the patterns for you. | Switch on Chart shapes, and it looks for triangles, wedges, channels and double tops by itself, | and draws them right on the candles."
+  },
+  {
+   "id": "recap",
+   "start": 76.997,
+   "say": "Draw your lines once, and they're there whenever you come back. | And Chart shapes spots the patterns for you."
+  }
+ ],
+ "zooms": [],
+ "end": 99.461,
+ "size": [
+  1920,
+  1080
+ ]
+}
