@@ -200,7 +200,7 @@ FIELDS: dict[str, dict[str, dict]] = {
                       "next": label("fed", "cpi", "jobs"), "days_to_fed": num("days", 0), "days_to_cpi": num("days", 0),
                       "days_to_jobs": num("days", 0), "released_today": YES_NO, "today": _other("label")},
     # ---- 🔎 asset insights (signals_insights.py, 6 Dec 2026)
-    **{f"insights.{k}@1": {"score": num(u, lo, hi), "change_7d": num("points", -200, 200), "age_days": num("days", 0),
+    **{f"insights.{k}@1": {"score": num(u, lo, hi), "standard_score": num("score ÷ 100", lo / 100, hi / 100), "change_7d": num("points", -200, 200), "age_days": num("days", 0),
                            "day": _other("date")}
        for k, u, lo, hi in (("analyst_momentum", "score, −100 to +100", -100, 100), ("target_room", "score, −100 to +100", -100, 100),
                             ("insider_buying", "score, 0 to 100", 0, 100), ("squeeze", "score, 0 to 100", 0, 100),

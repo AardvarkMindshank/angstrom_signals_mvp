@@ -87,7 +87,7 @@ def _evaluate(ctx, column: str, stocks_only: bool = True) -> SignalResult:
     day, v = pts[-1]
     week = [p for p in pts if p[0] <= day - pd.Timedelta(days=7)]
     age = (today - day).days
-    value = {"score": round(v, 2), "change_7d": round(v - week[-1][1], 2) if week else None, "age_days": age, "day": str(day.date()),
+    value = {"score": round(v, 2), "standard_score": round(v / 100, 4), "change_7d": round(v - week[-1][1], 2) if week else None, "age_days": age, "day": str(day.date()),
              "recent": [{"day": str(p[0].date()), "score": p[1]} for p in pts[-10:]]}
     stale = age > STALE_DAYS
     return SignalResult(ref={}, subject=ctx.subject, status=STALE if stale else OK, confirmation=CONFIRMED, value=value,
