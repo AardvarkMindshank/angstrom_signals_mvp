@@ -4564,5 +4564,6 @@
   "{n} min of news a second": "每秒 {n} 分钟新闻",
   "members' own score {s} (from {n} members)": "会员自评分 {s}（来自 {n} 位会员）",
   "Open this week": "打开这一周",
-  "8 weeks, one column each, the week in focus in gold (tap a column to open that week): one dot per trading day or trade, so every one counts and the mix of colours tells the story.": "8 周，每周一列，当前查看的一周为金色（点击某列打开那一周）：每个交易日或每笔交易一个点，每一个都计入，颜色的组合讲述全貌。"
+  "8 weeks, one column each, the week in focus in gold (tap a column to open that week): one dot per trading day or trade, so every one counts and the mix of colours tells the story.": "8 周，每周一列，当前查看的一周为金色（点击某列打开那一周）：每个交易日或每笔交易一个点，每一个都计入，颜色的组合讲述全貌。",
+  "{p}: too few candles of this size for a proper chart. Pick smaller candles to see it.": "{p}：这个尺寸的K线太少，无法形成像样的图表。选择更小的K线即可查看。"
 }

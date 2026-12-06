@@ -3004,3 +3004,4 @@ a.jdotcol:hover { box-shadow: inset 0 0 0 1.5px var(--ang-muted); }
 .jwbwtop > .m { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .jwbwtop > span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; line-height: 30px; }
 :root.night .jdotcol.last { background: var(--jp); }
+.pro .chips button:disabled { opacity: .38; cursor: not-allowed; }

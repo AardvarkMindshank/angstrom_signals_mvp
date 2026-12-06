@@ -4564,5 +4564,6 @@
   "{n} min of news a second": "{n} min de noticias por segundo",
   "members' own score {s} (from {n} members)": "puntuación propia de los miembros {s} (de {n} miembros)",
   "Open this week": "Abrir esta semana",
-  "8 weeks, one column each, the week in focus in gold (tap a column to open that week): one dot per trading day or trade, so every one counts and the mix of colours tells the story.": "8 semanas, una columna cada una, la semana en foco en dorado (toca una columna para abrir esa semana): un punto por día de trading u operación, así cada uno cuenta y la mezcla de colores cuenta la historia."
+  "8 weeks, one column each, the week in focus in gold (tap a column to open that week): one dot per trading day or trade, so every one counts and the mix of colours tells the story.": "8 semanas, una columna cada una, la semana en foco en dorado (toca una columna para abrir esa semana): un punto por día de trading u operación, así cada uno cuenta y la mezcla de colores cuenta la historia.",
+  "{p}: too few candles of this size for a proper chart. Pick smaller candles to see it.": "{p}: muy pocas velas de este tamaño para un gráfico útil. Elige velas más pequeñas para verlo."
 }

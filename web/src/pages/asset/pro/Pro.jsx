@@ -23,6 +23,14 @@ const SONAR_WORDS = () => ({ trend_turn_up: T("🔺 Trend turn up"), trend_turn_
 const PRICE_MIN = 220, PRICE_MAX = 1100, PRICE_DEFAULT = 460;
 const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
+// 6 Dec 2026 (the tour video showed 1-day candles over 7 days: seven giant candles and an empty half): a period that
+// would give fewer than 20 candles of the chosen size is greyed out, and picking such a candle size moves the period
+// on to the first one that gives a proper chart. Stocks trade about 6.5 hours, 5 days a week.
+const DAYS = { "7D": 7, "1M": 30, "3M": 91, "1Y": 365, All: 1e9 };
+const perDay = (iv, crypto) => ({ "15m": crypto ? 96 : 26, "1h": crypto ? 24 : 7, "4h": crypto ? 6 : 2, "1D": crypto ? 1 : 5 / 7, "1W": 1 / 7 }[iv] || 1);
+export const rangeFits = (iv, r, crypto) => (DAYS[r] || 1e9) * perDay(iv, crypto) >= 20;
+const fitRange = (iv, r, crypto, list = ["7D", "1M", "3M", "1Y", "All"]) => (rangeFits(iv, r, crypto) ? r : list.find((k) => rangeFits(iv, k, crypto)) || r);
+
 export default function Pro({ assetKey, who, title, account }) {
   const crypto = assetKey.startsWith("Crypto|");
   const saved = (account && account.settings) || {};
@@ -33,7 +41,7 @@ export default function Pro({ assetKey, who, title, account }) {
     if (saved.chart_single_prints) inds.push("single_prints");
     if (saved.chart_liq) inds.push("liq");
     return {
-      interval: saved.chart_interval || "1D", range: saved.chart_range || "3M", indicators: inds,
+      interval: saved.chart_interval || "1D", range: fitRange(saved.chart_interval || "1D", saved.chart_range || "3M", crypto), indicators: inds,
       overlay: !!saved.chart_overlay, earnings: saved.chart_earnings !== false, events: saved.chart_events !== false,
       sonar_marks: Array.isArray(saved.chart_sonar_marks) ? saved.chart_sonar_marks : null, dot_buildup: !!saved.chart_dot_buildup,
       band: "", band_no: false,
@@ -152,13 +160,14 @@ export default function Pro({ assetKey, who, title, account }) {
         <div className="chips" role="group" aria-label={T("Candle size")}>
           {(opts && opts.intervals ? opts.intervals : ["15m", "1h", "4h", "1D", "1W"]).map((k) => (
             <button key={k} type="button" className={pick.interval === k ? "on" : ""} aria-pressed={pick.interval === k} title={iv[k]}
-              onClick={() => set({ interval: k }, { chart_interval: k })}>{IV_SHORT[k] || k}</button>
+              onClick={() => { const r = fitRange(k, pick.range, crypto, opts && opts.ranges); set({ interval: k, range: r }, { chart_interval: k, chart_range: r }); }}>{IV_SHORT[k] || k}</button>
           ))}
           <Busy on={busy && !!got} label={T("Drawing the chart…")} />
         </div>
         <div className="chips right" role="group" aria-label={T("Period")}>
           {(opts && opts.ranges ? opts.ranges : ["7D", "1M", "3M", "1Y", "All"]).map((k) => (
-            <button key={k} type="button" className={pick.range === k ? "on" : ""} aria-pressed={pick.range === k} title={rw[k]}
+            <button key={k} type="button" className={pick.range === k ? "on" : ""} aria-pressed={pick.range === k} disabled={!rangeFits(pick.interval, k, crypto)}
+              title={rangeFits(pick.interval, k, crypto) ? rw[k] : T("{p}: too few candles of this size for a proper chart. Pick smaller candles to see it.", { p: rw[k] })}
               onClick={() => set({ range: k }, { chart_range: k })}>{k === "All" ? rw.All : k}</button>
           ))}
         </div>

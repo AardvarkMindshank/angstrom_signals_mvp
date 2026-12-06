@@ -4564,5 +4564,6 @@
   "{n} min of news a second": "{n} phút tin mỗi giây",
   "members' own score {s} (from {n} members)": "điểm riêng của thành viên {s} (từ {n} thành viên)",
   "Open this week": "Mở tuần này",
-  "8 weeks, one column each, the week in focus in gold (tap a column to open that week): one dot per trading day or trade, so every one counts and the mix of colours tells the story.": "8 tuần, mỗi tuần một cột, tuần đang xem màu vàng (chạm vào một cột để mở tuần đó): mỗi ngày giao dịch hoặc mỗi lệnh là một chấm, nên tất cả đều được tính và sự pha trộn màu sắc kể câu chuyện."
+  "8 weeks, one column each, the week in focus in gold (tap a column to open that week): one dot per trading day or trade, so every one counts and the mix of colours tells the story.": "8 tuần, mỗi tuần một cột, tuần đang xem màu vàng (chạm vào một cột để mở tuần đó): mỗi ngày giao dịch hoặc mỗi lệnh là một chấm, nên tất cả đều được tính và sự pha trộn màu sắc kể câu chuyện.",
+  "{p}: too few candles of this size for a proper chart. Pick smaller candles to see it.": "{p}: quá ít nến cỡ này để có biểu đồ tốt. Chọn nến nhỏ hơn để xem."
 }

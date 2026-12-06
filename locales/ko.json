@@ -4564,5 +4564,6 @@
   "{n} min of news a second": "초당 뉴스 {n}분",
   "members' own score {s} (from {n} members)": "회원 자체 점수 {s} ({n}명)",
   "Open this week": "이 주 열기",
-  "8 weeks, one column each, the week in focus in gold (tap a column to open that week): one dot per trading day or trade, so every one counts and the mix of colours tells the story.": "8주, 주마다 한 열, 보고 있는 주는 금색(열을 누르면 그 주가 열립니다): 거래일 또는 거래마다 점 하나, 그래서 모두 셈에 들어가고 색의 조합이 이야기를 들려줍니다."
+  "8 weeks, one column each, the week in focus in gold (tap a column to open that week): one dot per trading day or trade, so every one counts and the mix of colours tells the story.": "8주, 주마다 한 열, 보고 있는 주는 금색(열을 누르면 그 주가 열립니다): 거래일 또는 거래마다 점 하나, 그래서 모두 셈에 들어가고 색의 조합이 이야기를 들려줍니다.",
+  "{p}: too few candles of this size for a proper chart. Pick smaller candles to see it.": "{p}: 이 크기의 캔들이 너무 적어 제대로 된 차트가 안 됩니다. 더 작은 캔들을 고르면 볼 수 있습니다."
 }
