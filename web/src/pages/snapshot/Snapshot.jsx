@@ -47,13 +47,22 @@ export default function Snapshot({ account }) {
     return () => { live = false; clearInterval(timer); };
   }, []);
 
+  // ↘️ The daily video's size, dragged from its corner and kept on this device (6 Dec 2026): a share of the row's
+  // width. Up to 60% the other two columns share what's left; beyond that the video takes the row and they sit below.
+  const [vf, setVf] = useState(() => { try { const v = Number(localStorage.getItem("mn_snap_video")); return v >= 0.25 && v <= 1 ? v : null; } catch (e) { return null; } });
+  const top = useRef(null);
+  const sizeVideo = (f) => { setVf(f); try { if (f == null) localStorage.removeItem("mn_snap_video"); else localStorage.setItem("mn_snap_video", String(f)); } catch (e) { /* private window */ } };
+  const wide = vf != null && vf > 0.6;
+  const topStyle = vf == null ? undefined : wide ? { "--vidmax": `${Math.round(vf * 100)}%` }
+    : { gridTemplateColumns: `minmax(0, ${vf}fr) minmax(0, ${(1 - vf) / 2}fr) minmax(0, ${(1 - vf) / 2}fr)` };
+
   return (
     <div className="page qsnap">
       <h1 className="ptitle"><Tile n="camera" size={22} /> {T("Snapshot")}</h1>
       <Bulletin />
       <GettingStarted account={account} />
-      <div className="snaptop">
-        <Video account={account} />
+      <div className={"snaptop" + (wide ? " vidwide" : "")} ref={top} style={topStyle}>
+        <Video account={account} size={{ box: top, f: vf, set: sizeVideo }} />
         <div className="snapcol">
           <Outlook />
           <Passage account={account} />
@@ -77,7 +86,7 @@ export default function Snapshot({ account }) {
 
 // ---- 🎬 the daily video, and the once-a-day pop-up ---------------------------------------------------------------
 
-export function Video({ account, day: chosen }) {
+export function Video({ account, day: chosen, size }) {
   const [meta, setMeta] = useState(undefined);
   const [text, setText] = useState(null);
   const [pop, setPop] = useState(false);
@@ -107,6 +116,7 @@ export function Video({ account, day: chosen }) {
             <div className="dv">
               <video className="land" controls playsInline preload="none" poster={urls.lp}><source src={urls.land} type="video/mp4" /></video>
               <video className="port" controls playsInline preload="none" poster={urls.pp}><source src={urls.port} type="video/mp4" /></video>
+              {size && <Grip size={size} />}
             </div>
             <ReadIt text={text} load={() => fresh(`video/${day}.txt`).then((r) => (r.ok ? r.text() : "")).then(setText).catch(() => setText(""))} />
           </>
@@ -133,6 +143,23 @@ export function VideoPop({ urls, onClose }) {
       </div>
     </div>
   );
+}
+
+// The corner grip: drag to make the video bigger or smaller; double-click for the usual size.
+function Grip({ size }) {
+  const down = (e) => {
+    const box = size.box.current, video = e.currentTarget.parentElement;
+    if (!box || !video) return;
+    e.preventDefault();
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) { /* older browser */ }
+    const W = box.clientWidth, x0 = e.clientX, w0 = video.getBoundingClientRect().width;
+    let f = size.f;
+    const move = (ev) => { f = Math.max(0.25, Math.min(1, (w0 + ev.clientX - x0) / W)); size.set(Math.round(f * 100) / 100); };
+    const up = () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", up); };
+    window.addEventListener("pointermove", move); window.addEventListener("pointerup", up); window.addEventListener("pointercancel", up);
+  };
+  return <span className="dvgrip" onPointerDown={down} onDoubleClick={() => size.set(null)} role="separator" aria-orientation="vertical"
+    title={T("Drag to make the video bigger or smaller (double-click for the usual size)")} aria-label={T("Drag to make the video bigger or smaller (double-click for the usual size)")} />;
 }
 
 function ReadIt({ text, load, start = false }) {
