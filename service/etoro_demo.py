@@ -255,22 +255,39 @@ def edit(user_id: str, position_id: int, o: dict) -> dict:
 
 
 def close(user_id: str, position_id: int, o: dict) -> dict:
+    """Close a position, or part of it. eToro refuses a close without "ExternalOperationData" (400, 6 Dec 2026), a
+    field missing from its documentation, and the plain text field we sent first was refused too. Until we know the
+    shape it wants, each refused shape is followed by the next one: a 400 is a validation refusal before anything is
+    executed, so at most one shape can close the position. Every try is recorded."""
     keys = keys_for(user_id)
     inst = int(_num(o.get("instrumentId"), "instrument", 1) or 0)
     if not inst:
         raise LabError("bad_instrument")
-    rid = _rid(o.get("requestId"))
-    # ExternalOperationData: not in eToro's documentation, but a close without it is refused (400 "should be not null
-    # or maximum 150 chars", 6 Dec 2026). A short label of who closed it and the request ID.
-    body = {"InstrumentID": inst, "UnitsToDeduct": _num(o.get("units"), "units", 0.000001),
-            "ExternalOperationData": f"MarketNavi demo lab {rid}"[:150]}
-    status, data, rid = _call("POST", DEMO_PATHS["close"].format(id=int(position_id)), keys, body=body, request_id=rid)
-    ofc = (data or {}).get("orderForClose") or {} if isinstance(data, dict) else {}
-    record(user_id, "close", request_id=rid, instrument_id=inst, symbol=str(o.get("symbol") or ""), sent=body,
-           status=status, reply=data, order_id=ofc.get("orderID"), position_id=int(position_id))
+    units = _num(o.get("units"), "units", 0.000001)
+    label = "MarketNavi demo lab"
+    shapes = [
+        ("pascal text", {"InstrumentID": inst, "UnitsToDeduct": units, "ExternalOperationData": label}, None),
+        ("guide casing", {"InstrumentId": inst, "UnitsToDeduct": units, "ExternalOperationData": label}, None),
+        ("camel text", {"InstrumentID": inst, "UnitsToDeduct": units, "externalOperationData": label}, None),
+        ("object", {"InstrumentID": inst, "UnitsToDeduct": units, "ExternalOperationData": {"Source": label}}, None),
+        ("query", {"InstrumentID": inst, "UnitsToDeduct": units}, {"ExternalOperationData": label}),
+        ("wrapped", {"request": {"InstrumentID": inst, "UnitsToDeduct": units}, "ExternalOperationData": label}, None),
+    ]
+    first = True
+    for name, body, params in shapes:
+        rid = _rid(o.get("requestId")) if first else str(uuid.uuid4())
+        first = False
+        status, data, rid = _call("POST", DEMO_PATHS["close"].format(id=int(position_id)), keys, body=body,
+                                  params=params, request_id=rid)
+        ofc = (data or {}).get("orderForClose") or {} if isinstance(data, dict) else {}
+        record(user_id, "close", request_id=rid, instrument_id=inst, symbol=str(o.get("symbol") or ""),
+               sent={**body, **({"query": params} if params else {})}, status=status, reply=data,
+               order_id=ofc.get("orderID"), position_id=int(position_id), note=f"shape: {name}")
+        if not (status == 400 and "ExternalOperationData" in json.dumps(data)):
+            break
     _touch(user_id, status)
     _check(status, data)
-    return {"status": status, "reply": data, "requestId": rid}
+    return {"status": status, "reply": data, "requestId": rid, "shape": name}
 
 
 def cancel(user_id: str, order_id: int) -> dict:
