@@ -1,0 +1,21 @@
+# One-off look at what the feeds return for the new asset insights (.github/scripts/insights_probe.py).
+name: insights-probe
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r requirements.txt
+      - env:
+          FINNHUB_API_KEY: ${{ secrets.FINNHUB_API_KEY }}
+        run: python .github/scripts/insights_probe.py
+      - if: always()
+        run: bash .github/scripts/save_to_reports.sh "probes/insights_$(date -u +%Y-%m-%d_%H%M)" out/probe
