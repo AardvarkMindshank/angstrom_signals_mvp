@@ -52,6 +52,13 @@ Tests run with Angus in Admin → Demo trading lab, on the demo account. Each fi
 - "Close now" with a take-profit below the current price of a long (43,840 with BTC near 43,960, position
   3654293987): 202 accepted, but the position kept no target at all: eToro silently dropped it. A 202 is not success.
 
+## Opening with stop and target in one go (6 Dec 2026)
+- $50 BTC buy with stopLossRate 39,000 (about 11% below), stopLossType fixed, takeProfitRate 46,000: 200, order
+  398714021, opened at 44,009.68 with SL 39,000.00 and TP 46,000.00 exactly. A plan can open a protected position in
+  one step (within the 10% stop rule).
+- Trailing stops: eToro's screen also shows the current trailed level once refreshed (38,137.22 on the first
+  position), matching the API.
+
 ## Still to test
 - Partial and full close; market-if-touched order
   and cancel; a stock order while the market is shut; opening with stop and target in one go; the limit on a short
