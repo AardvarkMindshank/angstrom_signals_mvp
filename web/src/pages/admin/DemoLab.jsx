@@ -98,11 +98,11 @@ function KeyForm({ onSaved }) {
       <h3>Connect the eToro demo account</h3>
       <ol className="labsteps">
         <li>In eToro: Settings → Trading → API Key Management → Create New Key.</li>
-        <li>Environment <b>Demo</b>, Permissions <b>Write</b>. Optional: an expiry date and your IP whitelist (leave the whitelist empty: our server's address isn't fixed).</li>
+        <li>Environment <b>Demo</b>, Permissions <b>Write</b>. Optional: an expiry date. Leave the IP allowlist empty: our server's address isn't fixed.</li>
         <li>Confirm with the code eToro texts you, then copy the key from Generated Keys.</li>
       </ol>
-      <label>eToro public API key (x-api-key)<input type="password" autoComplete="off" value={api} onChange={(e) => setApi(e.target.value)} required /></label>
       <label>Your demo Write key (x-user-key)<input type="password" autoComplete="off" value={user} onChange={(e) => setUser(e.target.value)} required /></label>
+      <label>eToro public API key (x-api-key)<input type="password" autoComplete="off" value={api} onChange={(e) => setApi(e.target.value)} required /></label>
       <label>Name<input type="text" maxLength={60} value={label} onChange={(e) => setLabel(e.target.value)} /></label>
       <p className="m">The keys go straight into Supabase Vault (encrypted). Only the data service can read them back, and only to call eToro's demo endpoints.</p>
       {err && <div className="note bad">{err}</div>}

@@ -28,7 +28,8 @@ const GUIDE = () => ({
     steps: [T("In eToro, open Settings, then Trading, then API Key Management, and create a key."),
       T("Choose Read permission only (never Write) and your real account. Leave the IP list empty."),
       T("Paste the key below, with eToro's public key. MarketNavi stores them encrypted and can only read your trades. It can never place, change or close a trade.")],
-    fields: [["api_key", T("eToro public key"), "password"], ["user_key", T("Your eToro API key (Read)"), "password"]],
+    // the same order as eToro's own key pop-up: your key first, then eToro's public key (Angus, 6 Dec 2026)
+    fields: [["user_key", T("Your eToro API key (Read)"), "password"], ["api_key", T("eToro public key"), "password"]],
     sure: T("I created this key with Read permission only"),
     done: T("Connected. Your closed trades will appear within about 5 minutes."),
   },
