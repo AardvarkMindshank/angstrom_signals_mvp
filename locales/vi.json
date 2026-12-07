@@ -4600,5 +4600,22 @@
   "Assets with news in this stage: green agrees, amber a caution, grey a quiet move": "Tài sản có tin ở bước này: xanh cùng chiều, hổ phách thận trọng, xám biến động yên lặng",
   "Show all {n} assets at this stage on the right": "Hiện tất cả {n} tài sản ở bước này bên phải",
   "Every asset at this stage, news first": "Tất cả tài sản ở bước này, có tin trước",
-  "News from Ripples beside each asset: green when the news agrees with the funnel's direction, amber for a caution, a grey ring for a quiet move with no news behind it. Shown, never used to drop an asset.": "Tin tức từ Ripples cạnh mỗi tài sản: xanh khi cùng hướng với phễu, hổ phách để thận trọng, vòng xám cho biến động yên lặng không có tin phía sau. Chỉ hiển thị, không bao giờ dùng để loại tài sản."
+  "News from Ripples beside each asset: green when the news agrees with the funnel's direction, amber for a caution, a grey ring for a quiet move with no news behind it. Shown, never used to drop an asset.": "Tin tức từ Ripples cạnh mỗi tài sản: xanh khi cùng hướng với phễu, hổ phách để thận trọng, vòng xám cho biến động yên lặng không có tin phía sau. Chỉ hiển thị, không bao giờ dùng để loại tài sản.",
+  "Worth {v} at that day's close; you paid {p}": "Trị giá {v} lúc đóng cửa ngày đó; bạn đã trả {p}",
+  "Value of your open positions at each close this week, from {a} to {b}": "Giá trị các vị thế đang mở tại mỗi lần đóng cửa tuần này, từ {a} đến {b}",
+  "Open positions at each close:": "Vị thế đang mở tại mỗi lần đóng cửa:",
+  "(now)": "(bây giờ)",
+  "Green where your positions were worth more than you paid for them, red where less. The dashed line is what you paid, so a new buy isn't mistaken for a gain. Crypto closes at 00:00 UTC, shares at their market's close; cash isn't included.": "Xanh khi vị thế đáng giá hơn số bạn đã trả, đỏ khi kém hơn. Đường nét đứt là số bạn đã trả, nên lần mua mới không bị nhầm là lãi. Tiền mã hóa đóng cửa lúc 00:00 UTC, cổ phiếu theo giờ đóng cửa thị trường; không tính tiền mặt.",
+  "{n} open": "{n} đang mở",
+  "at the close on {day}": "lúc đóng cửa ngày {day}",
+  "on what you paid ({p})": "so với số bạn đã trả ({p})",
+  "{n} without a stored price, counted at what you paid": "{n} vị thế không có giá lưu, tính theo số bạn đã trả",
+  "Portfolio value": "Giá trị danh mục",
+  "Portfolio value · {from} to {to}": "Giá trị danh mục · {from} đến {to}",
+  "You paid": "Bạn đã trả",
+  "Portfolio value at each close from {a} to {b}": "Giá trị danh mục tại mỗi lần đóng cửa từ {a} đến {b}",
+  "at the close": "lúc đóng cửa",
+  "on the day": "trong ngày",
+  "{n} open · you paid {p}": "{n} đang mở · bạn đã trả {p}",
+  "The value of your open positions on your connected platforms at each close (crypto at 00:00 UTC, shares at their market's close); cash isn't included. Green where they were worth more than you paid, red where less; the dashed line is what you paid, so a new buy isn't mistaken for a gain. Tap a day to open its Daily log.": "Giá trị các vị thế đang mở trên các nền tảng đã kết nối tại mỗi lần đóng cửa (tiền mã hóa lúc 00:00 UTC, cổ phiếu theo giờ đóng cửa thị trường); không tính tiền mặt. Xanh khi đáng giá hơn số bạn đã trả, đỏ khi kém hơn; đường nét đứt là số bạn đã trả, nên lần mua mới không bị nhầm là lãi. Chạm vào một ngày để mở nhật ký ngày đó."
 }

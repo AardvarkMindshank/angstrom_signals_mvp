@@ -4600,5 +4600,22 @@
   "Assets with news in this stage: green agrees, amber a caution, grey a quiet move": "Bu aşamada haberi olan varlıklar: yeşil uyumlu, kehribar dikkat, gri sessiz hareket",
   "Show all {n} assets at this stage on the right": "Bu aşamadaki {n} varlığın tümünü sağda göster",
   "Every asset at this stage, news first": "Bu aşamadaki tüm varlıklar, haberi olanlar önce",
-  "News from Ripples beside each asset: green when the news agrees with the funnel's direction, amber for a caution, a grey ring for a quiet move with no news behind it. Shown, never used to drop an asset.": "Her varlığın yanında Ripples'tan haberler: huninin yönüyle aynıysa yeşil, dikkat için kehribar, arkasında haber olmayan sessiz bir hareket için gri halka. Gösterilir, asla bir varlığı elemek için kullanılmaz."
+  "News from Ripples beside each asset: green when the news agrees with the funnel's direction, amber for a caution, a grey ring for a quiet move with no news behind it. Shown, never used to drop an asset.": "Her varlığın yanında Ripples'tan haberler: huninin yönüyle aynıysa yeşil, dikkat için kehribar, arkasında haber olmayan sessiz bir hareket için gri halka. Gösterilir, asla bir varlığı elemek için kullanılmaz.",
+  "Worth {v} at that day's close; you paid {p}": "O günün kapanışında {v} değerindeydi; {p} ödediniz",
+  "Value of your open positions at each close this week, from {a} to {b}": "Bu hafta her kapanışta açık pozisyonlarınızın değeri, {a} ile {b} arası",
+  "Open positions at each close:": "Her kapanışta açık pozisyonlar:",
+  "(now)": "(şimdi)",
+  "Green where your positions were worth more than you paid for them, red where less. The dashed line is what you paid, so a new buy isn't mistaken for a gain. Crypto closes at 00:00 UTC, shares at their market's close; cash isn't included.": "Pozisyonlarınızın ödediğinizden fazla değerli olduğu yerler yeşil, az olduğu yerler kırmızı. Kesikli çizgi ödediğiniz tutardır; böylece yeni bir alım kazanç sanılmaz. Kripto 00:00 UTC'de, hisseler kendi piyasalarının kapanışında kapanır; nakit dahil değildir.",
+  "{n} open": "{n} açık",
+  "at the close on {day}": "{day} kapanışında",
+  "on what you paid ({p})": "ödediğinize göre ({p})",
+  "{n} without a stored price, counted at what you paid": "{n} tanesinin kayıtlı fiyatı yok, ödediğiniz tutarla sayıldı",
+  "Portfolio value": "Portföy değeri",
+  "Portfolio value · {from} to {to}": "Portföy değeri · {from} – {to}",
+  "You paid": "Ödediğiniz",
+  "Portfolio value at each close from {a} to {b}": "{a} ile {b} arasında her kapanışta portföy değeri",
+  "at the close": "kapanışta",
+  "on the day": "günde",
+  "{n} open · you paid {p}": "{n} açık · {p} ödediniz",
+  "The value of your open positions on your connected platforms at each close (crypto at 00:00 UTC, shares at their market's close); cash isn't included. Green where they were worth more than you paid, red where less; the dashed line is what you paid, so a new buy isn't mistaken for a gain. Tap a day to open its Daily log.": "Bağlı platformlarınızdaki açık pozisyonlarınızın her kapanıştaki değeri (kripto 00:00 UTC'de, hisseler kendi piyasalarının kapanışında); nakit dahil değildir. Ödediğinizden fazla değerli oldukları yerler yeşil, az oldukları yerler kırmızı; kesikli çizgi ödediğiniz tutardır, böylece yeni bir alım kazanç sanılmaz. Günlük kaydını açmak için bir güne dokunun."
 }

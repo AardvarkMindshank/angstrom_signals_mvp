@@ -3036,3 +3036,34 @@ a.jdotcol:hover { box-shadow: inset 0 0 0 1.5px var(--ang-muted); }
 .jwbwtop > span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; line-height: 30px; }
 :root.night .jdotcol.last { background: var(--jp); }
 .pro .chips button:disabled { opacity: .38; cursor: not-allowed; }
+
+/* 💼 Portfolio value (7 Dec 2026): ValueChart, the Daily log's week line and summary, the Overview chart */
+.vchart { width: 100%; height: 100%; display: block; overflow: visible; }
+.vchart .vcup { fill: rgba(0, 127, 115, .16); }
+.vchart .vcdown { fill: rgba(200, 40, 60, .14); }
+.vchart .vcpaid { fill: none; stroke: var(--grey); stroke-width: 1; stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; }
+.vchart .vcline { fill: none; stroke: var(--ang-text); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.vchart .vcdotted { stroke-dasharray: 3 4; }
+.vchart .vchover { stroke: var(--ang-text); stroke-width: 1; opacity: .35; vector-effect: non-scaling-stroke; }
+.vchart .vcdot { stroke: var(--gold); stroke-width: 11; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.jwvalue { display: flex; flex-direction: column; gap: 2px; cursor: pointer; }
+.jwvsum { font-size: 12.5px; }
+.jwvkey { margin-left: 6px; cursor: help; }
+.jheldsum { display: flex; flex-wrap: wrap; gap: 6px 20px; align-items: baseline; padding: 10px 14px; border-radius: 12px; background: var(--ang-track); font-size: 14px; margin-bottom: 4px; }
+.jheldsum b { font-size: 16px; }
+.jmkworth { font-size: 12.5px; margin-top: 2px; }
+.jmkworth b { font-weight: 700; }
+.pfcard { display: flex; flex-direction: column; gap: 10px; }
+.pfhead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; }
+.pfkicker { font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--ang-muted, var(--grey)); }
+.pfbig { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin-top: 4px; }
+.pfbig > b:first-child { font: 700 32px var(--font-head, inherit); }
+.pfbig > b:nth-child(2) { font-size: 17px; }
+.pfside { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; }
+.pfside b { color: var(--ang-text); }
+.pfchart { position: relative; height: 200px; cursor: crosshair; }
+.pftip { position: absolute; top: 8px; transform: translateX(-50%); background: var(--acc); color: #fff; border-radius: 10px; padding: 8px 12px;
+  font-size: 12.5px; line-height: 1.5; display: flex; flex-direction: column; pointer-events: none; min-width: 170px; z-index: 5; }
+.pftip .m { color: rgba(255,255,255,.75); } .pftip .good { color: #86efc4; } .pftip .bad { color: #fca5b0; }
+.pfnote { font-size: 12px; margin: 0; }
+@media (max-width: 760px) { .pfchart { height: 150px; } .pfbig > b:first-child { font-size: 26px; } }

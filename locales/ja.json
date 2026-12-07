@@ -4600,5 +4600,22 @@
   "Assets with news in this stage: green agrees, amber a caution, grey a quiet move": "このステージでニュースのある資産：緑は一致、琥珀色は注意、灰色は静かな動き",
   "Show all {n} assets at this stage on the right": "このステージの{n}資産すべてを右に表示",
   "Every asset at this stage, news first": "このステージのすべての資産（ニュースのあるものが先）",
-  "News from Ripples beside each asset: green when the news agrees with the funnel's direction, amber for a caution, a grey ring for a quiet move with no news behind it. Shown, never used to drop an asset.": "各資産の横にRipplesのニュース：ファネルの方向と一致すれば緑、注意は琥珀色、ニュースのない静かな動きは灰色のリング。表示するだけで、資産を外すためには使いません。"
+  "News from Ripples beside each asset: green when the news agrees with the funnel's direction, amber for a caution, a grey ring for a quiet move with no news behind it. Shown, never used to drop an asset.": "各資産の横にRipplesのニュース：ファネルの方向と一致すれば緑、注意は琥珀色、ニュースのない静かな動きは灰色のリング。表示するだけで、資産を外すためには使いません。",
+  "Worth {v} at that day's close; you paid {p}": "その日の終値で{v}の価値。支払額は{p}",
+  "Value of your open positions at each close this week, from {a} to {b}": "今週の各終値での保有ポジションの価値（{a}から{b}）",
+  "Open positions at each close:": "各終値での保有ポジション：",
+  "(now)": "（現在）",
+  "Green where your positions were worth more than you paid for them, red where less. The dashed line is what you paid, so a new buy isn't mistaken for a gain. Crypto closes at 00:00 UTC, shares at their market's close; cash isn't included.": "支払額より価値が高いところは緑、低いところは赤。破線は支払額なので、新しい買いが利益と見間違えられません。暗号資産は00:00 UTC、株式は各市場の終値。現金は含みません。",
+  "{n} open": "{n}件保有",
+  "at the close on {day}": "{day}の終値で",
+  "on what you paid ({p})": "支払額（{p}）に対して",
+  "{n} without a stored price, counted at what you paid": "{n}件は保存された価格がなく、支払額で計算",
+  "Portfolio value": "ポートフォリオの価値",
+  "Portfolio value · {from} to {to}": "ポートフォリオの価値 · {from}〜{to}",
+  "You paid": "支払額",
+  "Portfolio value at each close from {a} to {b}": "{a}から{b}までの各終値でのポートフォリオの価値",
+  "at the close": "終値で",
+  "on the day": "当日",
+  "{n} open · you paid {p}": "{n}件保有 · 支払額{p}",
+  "The value of your open positions on your connected platforms at each close (crypto at 00:00 UTC, shares at their market's close); cash isn't included. Green where they were worth more than you paid, red where less; the dashed line is what you paid, so a new buy isn't mistaken for a gain. Tap a day to open its Daily log.": "接続したプラットフォームの保有ポジションの各終値での価値（暗号資産は00:00 UTC、株式は各市場の終値）。現金は含みません。支払額より価値が高いところは緑、低いところは赤。破線は支払額なので、新しい買いが利益と見間違えられません。日をタップするとその日のデイリーログを開きます。"
 }

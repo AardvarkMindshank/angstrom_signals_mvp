@@ -625,6 +625,12 @@ def refresh_stale(supabase, conns: list[dict], inputs, now: datetime, progressed
         if mark and last is not None and user_id not in progressed and now - last < timedelta(hours=24):
             small = refresh_small(supabase, user_id, live, inputs, now, mark)
         written += small if small is not None else compute_for(supabase, user_id, live, inputs, now, mark)
+        try:                                       # 💼 the portfolio's value by day (portfolio_daily.py, 7 Dec 2026)
+            import portfolio_daily
+
+            portfolio_daily.refresh(supabase, user_id, inputs, now)
+        except Exception as exc:                   # never let it stop the summaries
+            print(f"Portfolio by day skipped: {type(exc).__name__}")
         for c in cs:
             supabase.table("trade_connections").update({"insights_at": now.isoformat()}).eq("id", c["id"]).execute()
     return written

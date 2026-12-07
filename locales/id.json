@@ -4600,5 +4600,22 @@
   "Assets with news in this stage: green agrees, amber a caution, grey a quiet move": "Aset dengan berita di tahap ini: hijau searah, kuning waspada, abu-abu pergerakan tenang",
   "Show all {n} assets at this stage on the right": "Tampilkan semua {n} aset di tahap ini di kanan",
   "Every asset at this stage, news first": "Semua aset di tahap ini, yang ada beritanya dulu",
-  "News from Ripples beside each asset: green when the news agrees with the funnel's direction, amber for a caution, a grey ring for a quiet move with no news behind it. Shown, never used to drop an asset.": "Berita dari Ripples di samping setiap aset: hijau bila searah dengan arah corong, kuning untuk waspada, cincin abu-abu untuk pergerakan tenang tanpa berita di baliknya. Hanya ditampilkan, tidak pernah dipakai untuk mencoret aset."
+  "News from Ripples beside each asset: green when the news agrees with the funnel's direction, amber for a caution, a grey ring for a quiet move with no news behind it. Shown, never used to drop an asset.": "Berita dari Ripples di samping setiap aset: hijau bila searah dengan arah corong, kuning untuk waspada, cincin abu-abu untuk pergerakan tenang tanpa berita di baliknya. Hanya ditampilkan, tidak pernah dipakai untuk mencoret aset.",
+  "Worth {v} at that day's close; you paid {p}": "Bernilai {v} saat penutupan hari itu; Anda membayar {p}",
+  "Value of your open positions at each close this week, from {a} to {b}": "Nilai posisi terbuka Anda di setiap penutupan minggu ini, dari {a} ke {b}",
+  "Open positions at each close:": "Posisi terbuka di setiap penutupan:",
+  "(now)": "(sekarang)",
+  "Green where your positions were worth more than you paid for them, red where less. The dashed line is what you paid, so a new buy isn't mistaken for a gain. Crypto closes at 00:00 UTC, shares at their market's close; cash isn't included.": "Hijau saat posisi Anda bernilai lebih dari yang Anda bayar, merah saat kurang. Garis putus-putus adalah yang Anda bayar, agar pembelian baru tidak dikira keuntungan. Kripto ditutup pukul 00:00 UTC, saham saat pasarnya tutup; uang tunai tidak dihitung.",
+  "{n} open": "{n} terbuka",
+  "at the close on {day}": "saat penutupan {day}",
+  "on what you paid ({p})": "atas yang Anda bayar ({p})",
+  "{n} without a stored price, counted at what you paid": "{n} tanpa harga tersimpan, dihitung sebesar yang Anda bayar",
+  "Portfolio value": "Nilai portofolio",
+  "Portfolio value · {from} to {to}": "Nilai portofolio · {from} sampai {to}",
+  "You paid": "Anda membayar",
+  "Portfolio value at each close from {a} to {b}": "Nilai portofolio di setiap penutupan dari {a} sampai {b}",
+  "at the close": "saat penutupan",
+  "on the day": "pada hari itu",
+  "{n} open · you paid {p}": "{n} terbuka · Anda membayar {p}",
+  "The value of your open positions on your connected platforms at each close (crypto at 00:00 UTC, shares at their market's close); cash isn't included. Green where they were worth more than you paid, red where less; the dashed line is what you paid, so a new buy isn't mistaken for a gain. Tap a day to open its Daily log.": "Nilai posisi terbuka Anda di platform yang terhubung pada setiap penutupan (kripto pukul 00:00 UTC, saham saat pasarnya tutup); uang tunai tidak dihitung. Hijau saat bernilai lebih dari yang Anda bayar, merah saat kurang; garis putus-putus adalah yang Anda bayar, agar pembelian baru tidak dikira keuntungan. Ketuk satu hari untuk membuka log hariannya."
 }

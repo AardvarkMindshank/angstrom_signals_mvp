@@ -150,3 +150,22 @@ export async function journalReviews() {
   return must(await supabase.from("trade_reviews").select("week_start,scope,review,created_at").like("scope", "journal:%")
     .order("week_start", { ascending: false }).limit(60)) || [];
 }
+
+// 💼 The portfolio's value at each day's close between two days (UTC dates; portfolio_daily.py works them out after
+// each sync): [{ day, value_usd, paid_usd, positions, unpriced, by_platform, by_asset }]. [] until the SQL is run.
+export async function portfolioDays(from, to) {
+  const r = await supabase.from("portfolio_daily").select("day,value_usd,paid_usd,positions,unpriced,by_platform,by_asset")
+    .gte("day", from).lte("day", to).order("day").limit(400);
+  if (r.error) return [];
+  return (r.data || []).map((x) => ({ ...x, day: String(x.day).slice(0, 10), value_usd: Number(x.value_usd), paid_usd: Number(x.paid_usd) }));
+}
+
+// The open positions' value now (today's point, still moving), as the Trade log shows it: { value, paid, n }.
+export async function portfolioNow() {
+  const r = await supabase.from("trade_open_positions").select("asset_class,symbol,direction,opened_at,invested_usd,value_usd,leverage,copied").limit(5000);
+  if (r.error) return null;
+  const own = (r.data || []).filter((p) => !p.copied && !rewardPosition(p));
+  if (!own.length) return null;
+  const n = (v) => Number(v || 0);
+  return { value: own.reduce((s, p) => s + n(p.value_usd != null ? p.value_usd : p.invested_usd), 0), paid: own.reduce((s, p) => s + n(p.invested_usd), 0), n: own.length };
+}

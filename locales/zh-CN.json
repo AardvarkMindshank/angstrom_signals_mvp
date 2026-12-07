@@ -4600,5 +4600,22 @@
   "Assets with news in this stage: green agrees, amber a caution, grey a quiet move": "此阶段有新闻的资产：绿色为一致，琥珀色为注意，灰色为安静的走势",
   "Show all {n} assets at this stage on the right": "在右侧显示此阶段的全部 {n} 个资产",
   "Every asset at this stage, news first": "此阶段的全部资产，有新闻的在前",
-  "News from Ripples beside each asset: green when the news agrees with the funnel's direction, amber for a caution, a grey ring for a quiet move with no news behind it. Shown, never used to drop an asset.": "每个资产旁的 Ripples 新闻：与漏斗方向一致为绿色，需要注意为琥珀色，没有新闻推动的安静走势为灰色圆环。只用于显示，从不用来剔除资产。"
+  "News from Ripples beside each asset: green when the news agrees with the funnel's direction, amber for a caution, a grey ring for a quiet move with no news behind it. Shown, never used to drop an asset.": "每个资产旁的 Ripples 新闻：与漏斗方向一致为绿色，需要注意为琥珀色，没有新闻推动的安静走势为灰色圆环。只用于显示，从不用来剔除资产。",
+  "Worth {v} at that day's close; you paid {p}": "当日收盘价值 {v}；您支付了 {p}",
+  "Value of your open positions at each close this week, from {a} to {b}": "本周每个收盘时您持仓的价值，从 {a} 到 {b}",
+  "Open positions at each close:": "每个收盘时的持仓：",
+  "(now)": "（现在）",
+  "Green where your positions were worth more than you paid for them, red where less. The dashed line is what you paid, so a new buy isn't mistaken for a gain. Crypto closes at 00:00 UTC, shares at their market's close; cash isn't included.": "持仓价值高于您支付金额的地方为绿色，低于的地方为红色。虚线是您支付的金额，这样新买入不会被误认为收益。加密货币按 00:00 UTC 收盘，股票按其市场收盘；不含现金。",
+  "{n} open": "持仓 {n} 个",
+  "at the close on {day}": "{day} 收盘时",
+  "on what you paid ({p})": "相对您支付的金额（{p}）",
+  "{n} without a stored price, counted at what you paid": "{n} 个没有存储价格，按您支付的金额计",
+  "Portfolio value": "组合价值",
+  "Portfolio value · {from} to {to}": "组合价值 · {from} 至 {to}",
+  "You paid": "您支付了",
+  "Portfolio value at each close from {a} to {b}": "{a} 至 {b} 每个收盘时的组合价值",
+  "at the close": "收盘时",
+  "on the day": "当日",
+  "{n} open · you paid {p}": "持仓 {n} 个 · 您支付了 {p}",
+  "The value of your open positions on your connected platforms at each close (crypto at 00:00 UTC, shares at their market's close); cash isn't included. Green where they were worth more than you paid, red where less; the dashed line is what you paid, so a new buy isn't mistaken for a gain. Tap a day to open its Daily log.": "您在已连接平台上的持仓在每个收盘时的价值（加密货币按 00:00 UTC，股票按其市场收盘）；不含现金。价值高于您支付金额为绿色，低于为红色；虚线是您支付的金额，这样新买入不会被误认为收益。点击某一天可打开当天的每日记录。"
 }

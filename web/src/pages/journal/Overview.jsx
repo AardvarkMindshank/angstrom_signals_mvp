@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from "react";
 import Icon from "../../components/Icon.jsx";
 import { T, lang } from "../../lib/i18n.js";
-import { pct } from "../../lib/format.js";
+import { pct, usd, tone, dayMonth } from "../../lib/format.js";
+import ValueChart from "../../components/ValueChart.jsx";
+import { portfolioDays, portfolioNow } from "../../lib/journal.js";
 import { Logo } from "../../components/Search.jsx";
 import { useLogos } from "../../components/Fold.jsx";
 import { journalDays, tradesByDay, todayIn, shiftDay, monthStart, monthDays, weekdayOf, mondayOf, isDay, dayIn, tradedOn, tradingDay, journaled, checkedIn,
@@ -152,6 +154,7 @@ export default function Overview({ account, route }) {
   // log and the Review tab hold them; a new review shows as a dot on the Review tab).
   return (
     <div className={loading ? "switching" : ""}>
+      <PortfolioCard sp={sp} today={today} />
       <Rings days={days} trades={trades} traded={traded} sp={sp} period={period} plans={plans} today={today} />
       {trades.copies > 0 && <p className="m jcopynote"><Icon n="copy" size={14} /> {T("Copied trades aren't counted here: they follow someone else's decisions. You'll find them in the Trade log.")}</p>}
       <WeekByWeek days={days} trades={trades} traded={traded} end={period === "week" ? (wEnd < today ? wEnd : today) : sp.end} plans={plans} today={today}
@@ -466,6 +469,60 @@ function ResultsByPurpose({ trades, end, plans }) {
           );
         })}
       </div>
+    </section>
+  );
+}
+
+// 💼 Portfolio value over the period (7 Dec 2026, mock-up "Portfolio value"): the open positions' value at each
+// close and what was paid for them, today's point dotted. Hover a day for its numbers; tap it to open its Daily log.
+function PortfolioCard({ sp, today }) {
+  const last = sp.end < today ? sp.end : today;
+  const [got, setGot] = useState(null);
+  const [hover, setHover] = useState(null);
+  useEffect(() => {
+    let live = true; setGot(null); setHover(null);
+    Promise.all([portfolioDays(sp.start, last).catch(() => []), last === today ? portfolioNow().catch(() => null) : null])
+      .then(([rows, now]) => live && setGot({ rows, now }));
+    return () => { live = false; };
+  }, [sp.start, last]);
+  if (!got) return null;
+  const rows = got.rows.filter((r) => r.day < today || !got.now);
+  const series = rows.map((r) => ({ d: r.day, v: r.value_usd, p: r.paid_usd, n: r.positions, live: false }));
+  if (got.now) series.push({ d: today, v: got.now.value, p: got.now.paid, n: got.now.n, live: true });
+  if (series.length < 2) return null;
+  const W = 1000, step = W / (series.length - 1);
+  const pts = series.map((q, i) => ({ x: i * step, v: q.v, p: q.p, dotted: q.live && i === series.length - 1 }));
+  const first = series[0], end = series[series.length - 1];
+  const change = end.v - first.v, changePct = first.v ? (end.v / first.v - 1) * 100 : null;
+  const hi = series.reduce((a, q) => (q.v > a.v ? q : a)), lo = series.reduce((a, q) => (q.v < a.v ? q : a));
+  const h = hover != null ? series[hover] : null;
+  const prev = hover ? series[hover - 1] : null;
+  return (
+    <section className="jsec pfcard" aria-label={T("Portfolio value")}>
+      <div className="pfhead">
+        <div>
+          <span className="pfkicker">{T("Portfolio value · {from} to {to}", { from: dayMonth(first.d), to: dayMonth(end.d) })}</span>
+          <div className="pfbig"><b>{usd(end.v)}</b>
+            <b className={tone(change)}>{(change > 0 ? "+" : "") + usd(change)}{changePct != null ? ` · ${pct(changePct, 1)}` : ""}</b>
+            <span className="m">{end.live ? T("now") : T("at the close on {day}", { day: dayMonth(end.d) })}</span></div>
+        </div>
+        <div className="pfside m">
+          <span>{T("Highest")} <b>{usd(hi.v)}</b> {dayMonth(hi.d)}</span>
+          <span>{T("Lowest")} <b>{usd(lo.v)}</b> {dayMonth(lo.d)}</span>
+          <span>{T("You paid")} <b>{usd(end.p)}</b></span>
+        </div>
+      </div>
+      <div className="pfchart">
+        <ValueChart pts={pts} width={W} height={200} label={T("Portfolio value at each close from {a} to {b}", { a: dayMonth(first.d), b: dayMonth(end.d) })}
+          hover={hover} setHover={setHover} onPick={(i) => { window.location.hash = series[i].d === today ? "#journal/day" : `#journal/day/${series[i].d}`; }} />
+        {h && <div className="pftip" style={{ left: `${Math.min(Math.max(hover / (series.length - 1) * 100, 12), 88)}%` }}>
+          <b>{dayMonth(h.d)}</b>
+          <span>{usd(h.v)} {h.live ? T("now") : T("at the close")}</span>
+          {prev && <span className={tone(h.v - prev.v)}>{(h.v - prev.v > 0 ? "+" : "") + usd(h.v - prev.v)} {T("on the day")}</span>}
+          <span className="m">{T("{n} open · you paid {p}", { n: h.n, p: usd(h.p) })}</span>
+        </div>}
+      </div>
+      <p className="m pfnote">{T("The value of your open positions on your connected platforms at each close (crypto at 00:00 UTC, shares at their market's close); cash isn't included. Green where they were worth more than you paid, red where less; the dashed line is what you paid, so a new buy isn't mistaken for a gain. Tap a day to open its Daily log.")}</p>
     </section>
   );
 }

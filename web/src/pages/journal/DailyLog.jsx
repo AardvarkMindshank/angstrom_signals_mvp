@@ -6,6 +6,8 @@ import { supabase, me } from "../../lib/supabase.js";
 import { closes, connections } from "../../lib/api.js";
 import { watchlists, keyFor } from "../../lib/assets.js";
 import { price as fmtPrice, pct, tone, usd } from "../../lib/format.js";
+import { portfolioDays, portfolioNow } from "../../lib/journal.js";
+import ValueChart from "../../components/ValueChart.jsx";
 import { journalDays, saveJournalDay, tradesByDay, readingsOn, heldOn, todayIn, shiftDay, mondayOf, blankDay, PLAN_MAX, tradedOn, tradingDay, checkedIn, lastTradingDay, streak } from "../../lib/journal.js";
 import { Video, Outlook, Passage } from "../snapshot/Snapshot.jsx";
 import { Rich } from "../../components/Navigator.jsx";
@@ -55,6 +57,14 @@ export default function DailyLog({ account, day: asked }) {
   const [plans, setPlans] = useState({});
   const [sheet, setSheet] = useState(null);          // the trade whose purpose is being set
   const [done, setDone] = useState(null);            // the trading day just checked in on this morning
+  // 💼 the portfolio's value at each close this week (portfolio_daily) and now (7 Dec 2026)
+  const [pf, setPf] = useState({ rows: [], now: null });
+  useEffect(() => {
+    let live = true;
+    Promise.all([portfolioDays(week[0], week[6]).catch(() => []), week.includes(today) ? portfolioNow().catch(() => null) : null])
+      .then(([rows, now]) => live && setPf({ rows, now }));
+    return () => { live = false; };
+  }, [monday]);
   useEffect(() => { connections().then(setConns).catch(() => setConns([])); loadPlans().then(setPlans).catch(() => setPlans({})); }, []);
   useEffect(() => {
     let live = true;
@@ -127,6 +137,7 @@ export default function DailyLog({ account, day: asked }) {
     return () => { live = false; };
   }, [day, cards.length]);
   const readOf = (market && market.traded) || {};
+  const pfRow = pf.rows.find((r) => r.day === day) || null;
 
   // the chosen day kept in sight when the strip scrolls sideways (phones)
   const strip = useRef(null);
@@ -169,6 +180,7 @@ export default function DailyLog({ account, day: asked }) {
         })}
         <button type="button" className="jwarrow" disabled={sunday >= today} onClick={() => go(shiftDay(day, 7) > today ? today : shiftDay(day, 7))} aria-label={T("The week after")} title={T("The week after")}><Icon n="chevron-right" size={16} /></button>
       </div>
+      <WeekValue strip={strip} week={week} pf={pf} today={today} shown={shownDay} go={go} />
       </div>
         <WeekRing week={week} days={days} today={today} traded={traded} run={streak(days, traded, today, since)} />
       </div>
@@ -211,7 +223,8 @@ export default function DailyLog({ account, day: asked }) {
           {market && market.held.length > 0 && (
             <section className="jsec">
               <div className="jsechead"><h2>{T("Open positions")}</h2><span className="m">{T("Held this day but not traded: MarketNavi's daily reading of each, and its news sentiment that day.")}</span></div>
-              <ByKind items={market.held} keyOf={(m) => m.key} nameOf={(m) => m.name} render={(list) => <div className="jmarket">{list.map((m) => <MarketTile key={m.key} m={m} />)}</div>} />
+              <HeldSum row={pfRow} now={day === today ? pf.now : null} day={day} />
+              <ByKind items={market.held} keyOf={(m) => m.key} nameOf={(m) => m.name} render={(list) => <div className="jmarket">{list.map((m) => <MarketTile key={m.key} m={m} worth={pfRow && pfRow.by_asset ? pfRow.by_asset[m.key] : null} />)}</div>} />
             </section>
           )}
 
@@ -301,12 +314,16 @@ function ByKind({ items, keyOf, nameOf, render }) {
 }
 
 // One asset's tile: MarketNavi's reading that day, and its news sentiment on the right.
-function MarketTile({ m }) {
+function MarketTile({ m, worth }) {
   const [word, way] = m.r ? readWord(m.r) : [T("No reading that day"), "side"];
+  const gain = worth && worth.p ? (worth.v / worth.p - 1) * 100 : null;
   return (
     <a className={"jmk " + way} href={assetHref(m.key, "chart")} title={T("Open {name}", { name: m.full && m.full !== m.name ? `${m.name} · ${m.full}` : m.name })}>
       <span className="jmkicon"><Icon n={ARROW[way]} size={18} tone={false} /></span>
-      <span className="jmktext"><b>{m.name}</b><span>{word}</span></span>
+      <span className="jmktext"><b>{m.name}</b><span>{word}</span>
+        {worth && <span className="jmkworth" title={T("Worth {v} at that day's close; you paid {p}", { v: usd(worth.v), p: usd(worth.p) })}>
+          <b>{usd(worth.v)}</b> {gain != null && <span className={tone(gain)}>{pct(gain, 1)}</span>}</span>}
+      </span>
       <span className="jmkside">
         {m.mood != null && <Pill v={m.mood} kind="sent" size="sm" className="jmkmood" title={T("News sentiment that day, -100 to +100")} />}
       </span>
@@ -546,6 +563,63 @@ function AgainstPlan({ trades, plans }) {
       <span className="jagt">{T("Trades against your plan")}</span>
       <span className="jagbar"><span className="in" style={{ width: pc("in") }} /><span className="past" style={{ width: pc("past") }} /><span className="none" style={{ width: pc("none") }} /></span>
       <span className="jagkey"><span>{T("{n} in the plan", { n: n.in })}</span><span>{T("{n} ran past", { n: n.past })}</span><span>{T("{n} no purpose", { n: n.none })}</span></span>
+    </div>
+  );
+}
+
+// 💼 The week's value line under the day strip: one point per day at its close, lined up with the day buttons
+// (measured), the day shown with a dot, today's point dotted (still moving). Tap a point to open that day.
+function WeekValue({ strip, week, pf, today, shown, go }) {
+  const box = useRef(null);
+  const [xs, setXs] = useState(null);
+  useEffect(() => {
+    const measure = () => {
+      const el = strip.current, me = box.current;
+      if (!el || !me) return;
+      const left = me.getBoundingClientRect().left, w = me.getBoundingClientRect().width;
+      const btns = [...el.querySelectorAll(".jwday")];
+      if (btns.length !== 7 || !w) return;
+      setXs({ w, at: btns.map((b) => { const r = b.getBoundingClientRect(); return r.left + r.width / 2 - left; }) });
+    };
+    measure();
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
+    if (ro && strip.current) ro.observe(strip.current);
+    return () => ro && ro.disconnect();
+  }, [strip, week[0]]);
+  const by = Object.fromEntries(pf.rows.map((r) => [r.day, r]));
+  const pts = [];
+  week.forEach((d, i) => {
+    const r = d === today && pf.now ? { value_usd: pf.now.value, paid_usd: pf.now.paid, live: true } : by[d];
+    if (r && xs) pts.push({ x: xs.at[i], v: r.value_usd, p: r.paid_usd, dot: d === shown, dotted: !!r.live, d });
+  });
+  const first = pts[0], last = pts[pts.length - 1];
+  const change = first && last && first.v ? (last.v / first.v - 1) * 100 : null;
+  return (
+    <div className="jwvalue" ref={box}>
+      {xs && pts.length >= 2 && <>
+        <div style={{ height: 46 }}>
+          <ValueChart pts={pts} width={xs.w} height={46} pad={6}
+            label={T("Value of your open positions at each close this week, from {a} to {b}", { a: usd(first.v), b: usd(last.v) })}
+            onPick={(i) => go(pts[i].d)} />
+        </div>
+        <span className="m jwvsum">{T("Open positions at each close:")} <b>{usd(first.v)} → {usd(last.v)}</b>{last.dotted ? " " + T("(now)") : ""}{change != null && <> · <b className={tone(change)}>{pct(change, 1)}</b></>}
+          <span className="jwvkey" title={T("Green where your positions were worth more than you paid for them, red where less. The dashed line is what you paid, so a new buy isn't mistaken for a gain. Crypto closes at 00:00 UTC, shares at their market's close; cash isn't included.")}>ⓘ</span></span>
+      </>}
+    </div>
+  );
+}
+
+// 💼 The open positions' total that day, above their cards.
+function HeldSum({ row, now, day }) {
+  const r = now ? { value_usd: now.value, paid_usd: now.paid, positions: now.n } : row;
+  if (!r) return null;
+  const gain = r.value_usd - r.paid_usd, p = r.paid_usd ? (r.value_usd / r.paid_usd - 1) * 100 : null;
+  return (
+    <div className="jheldsum">
+      <span><b>{T("{n} open", { n: r.positions })}</b></span>
+      <span><b>{usd(r.value_usd)}</b> {now ? T("now") : T("at the close on {day}", { day: longDay(day) })}</span>
+      <span><b className={tone(gain)}>{(gain > 0 ? "+" : "") + usd(gain)}{p != null ? ` · ${pct(p, 1)}` : ""}</b> {T("on what you paid ({p})", { p: usd(r.paid_usd) })}</span>
+      {row && row.unpriced > 0 && <span className="m">{T("{n} without a stored price, counted at what you paid", { n: row.unpriced })}</span>}
     </div>
   );
 }

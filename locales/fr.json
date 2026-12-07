@@ -4600,5 +4600,22 @@
   "Assets with news in this stage: green agrees, amber a caution, grey a quiet move": "Actifs avec des nouvelles à cette étape : vert favorable, ambre prudence, gris mouvement calme",
   "Show all {n} assets at this stage on the right": "Afficher les {n} actifs de cette étape à droite",
   "Every asset at this stage, news first": "Tous les actifs de cette étape, nouvelles d'abord",
-  "News from Ripples beside each asset: green when the news agrees with the funnel's direction, amber for a caution, a grey ring for a quiet move with no news behind it. Shown, never used to drop an asset.": "Les nouvelles de Ripples à côté de chaque actif : vert quand elles vont dans le sens de l'entonnoir, ambre pour une prudence, un anneau gris pour un mouvement calme sans nouvelle derrière. Affichées, jamais utilisées pour écarter un actif."
+  "News from Ripples beside each asset: green when the news agrees with the funnel's direction, amber for a caution, a grey ring for a quiet move with no news behind it. Shown, never used to drop an asset.": "Les nouvelles de Ripples à côté de chaque actif : vert quand elles vont dans le sens de l'entonnoir, ambre pour une prudence, un anneau gris pour un mouvement calme sans nouvelle derrière. Affichées, jamais utilisées pour écarter un actif.",
+  "Worth {v} at that day's close; you paid {p}": "Valait {v} à la clôture de ce jour ; vous avez payé {p}",
+  "Value of your open positions at each close this week, from {a} to {b}": "Valeur de vos positions ouvertes à chaque clôture cette semaine, de {a} à {b}",
+  "Open positions at each close:": "Positions ouvertes à chaque clôture :",
+  "(now)": "(maintenant)",
+  "Green where your positions were worth more than you paid for them, red where less. The dashed line is what you paid, so a new buy isn't mistaken for a gain. Crypto closes at 00:00 UTC, shares at their market's close; cash isn't included.": "Vert là où vos positions valaient plus que ce que vous avez payé, rouge là où elles valaient moins. La ligne en pointillés est ce que vous avez payé : un nouvel achat n'est donc pas pris pour un gain. Les cryptos clôturent à 00:00 UTC, les actions à la clôture de leur marché ; les liquidités ne sont pas comptées.",
+  "{n} open": "{n} ouvertes",
+  "at the close on {day}": "à la clôture du {day}",
+  "on what you paid ({p})": "sur ce que vous avez payé ({p})",
+  "{n} without a stored price, counted at what you paid": "{n} sans prix enregistré, comptées à ce que vous avez payé",
+  "Portfolio value": "Valeur du portefeuille",
+  "Portfolio value · {from} to {to}": "Valeur du portefeuille · du {from} au {to}",
+  "You paid": "Vous avez payé",
+  "Portfolio value at each close from {a} to {b}": "Valeur du portefeuille à chaque clôture du {a} au {b}",
+  "at the close": "à la clôture",
+  "on the day": "sur la journée",
+  "{n} open · you paid {p}": "{n} ouvertes · vous avez payé {p}",
+  "The value of your open positions on your connected platforms at each close (crypto at 00:00 UTC, shares at their market's close); cash isn't included. Green where they were worth more than you paid, red where less; the dashed line is what you paid, so a new buy isn't mistaken for a gain. Tap a day to open its Daily log.": "La valeur de vos positions ouvertes sur vos plateformes connectées à chaque clôture (cryptos à 00:00 UTC, actions à la clôture de leur marché) ; les liquidités ne sont pas comptées. Vert là où elles valaient plus que ce que vous avez payé, rouge là où elles valaient moins ; la ligne en pointillés est ce que vous avez payé, pour qu'un nouvel achat ne soit pas pris pour un gain. Touchez un jour pour ouvrir son journal."
 }

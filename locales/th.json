@@ -4600,5 +4600,22 @@
   "Assets with news in this stage: green agrees, amber a caution, grey a quiet move": "สินทรัพย์ที่มีข่าวในขั้นนี้: เขียวเห็นด้วย เหลืองอำพันระวัง เทาเคลื่อนไหวเงียบ",
   "Show all {n} assets at this stage on the right": "แสดงสินทรัพย์ทั้ง {n} ตัวในขั้นนี้ทางขวา",
   "Every asset at this stage, news first": "สินทรัพย์ทั้งหมดในขั้นนี้ ตัวที่มีข่าวก่อน",
-  "News from Ripples beside each asset: green when the news agrees with the funnel's direction, amber for a caution, a grey ring for a quiet move with no news behind it. Shown, never used to drop an asset.": "ข่าวจาก Ripples ข้างสินทรัพย์แต่ละตัว: เขียวเมื่อข่าวไปทางเดียวกับทิศทางของกรวย เหลืองอำพันเพื่อระวัง วงแหวนเทาเมื่อเคลื่อนไหวเงียบโดยไม่มีข่าว ใช้แสดงเท่านั้น ไม่เคยใช้คัดสินทรัพย์ออก"
+  "News from Ripples beside each asset: green when the news agrees with the funnel's direction, amber for a caution, a grey ring for a quiet move with no news behind it. Shown, never used to drop an asset.": "ข่าวจาก Ripples ข้างสินทรัพย์แต่ละตัว: เขียวเมื่อข่าวไปทางเดียวกับทิศทางของกรวย เหลืองอำพันเพื่อระวัง วงแหวนเทาเมื่อเคลื่อนไหวเงียบโดยไม่มีข่าว ใช้แสดงเท่านั้น ไม่เคยใช้คัดสินทรัพย์ออก",
+  "Worth {v} at that day's close; you paid {p}": "มูลค่า {v} ณ ราคาปิดวันนั้น คุณจ่ายไป {p}",
+  "Value of your open positions at each close this week, from {a} to {b}": "มูลค่าสถานะที่ถืออยู่ ณ ราคาปิดแต่ละวันในสัปดาห์นี้ จาก {a} เป็น {b}",
+  "Open positions at each close:": "สถานะที่ถืออยู่ ณ ราคาปิดแต่ละวัน:",
+  "(now)": "(ตอนนี้)",
+  "Green where your positions were worth more than you paid for them, red where less. The dashed line is what you paid, so a new buy isn't mistaken for a gain. Crypto closes at 00:00 UTC, shares at their market's close; cash isn't included.": "สีเขียวเมื่อสถานะมีมูลค่ามากกว่าที่คุณจ่าย สีแดงเมื่อน้อยกว่า เส้นประคือเงินที่คุณจ่าย การซื้อใหม่จึงไม่ถูกมองว่าเป็นกำไร คริปโตปิดเวลา 00:00 UTC หุ้นปิดตามตลาดของมัน ไม่รวมเงินสด",
+  "{n} open": "ถือ {n} ตัว",
+  "at the close on {day}": "ณ ราคาปิดวันที่ {day}",
+  "on what you paid ({p})": "เทียบกับที่คุณจ่าย ({p})",
+  "{n} without a stored price, counted at what you paid": "{n} ตัวไม่มีราคาที่บันทึกไว้ นับตามที่คุณจ่าย",
+  "Portfolio value": "มูลค่าพอร์ต",
+  "Portfolio value · {from} to {to}": "มูลค่าพอร์ต · {from} ถึง {to}",
+  "You paid": "คุณจ่าย",
+  "Portfolio value at each close from {a} to {b}": "มูลค่าพอร์ต ณ ราคาปิดแต่ละวันตั้งแต่ {a} ถึง {b}",
+  "at the close": "ณ ราคาปิด",
+  "on the day": "ในวันนั้น",
+  "{n} open · you paid {p}": "ถือ {n} ตัว · คุณจ่าย {p}",
+  "The value of your open positions on your connected platforms at each close (crypto at 00:00 UTC, shares at their market's close); cash isn't included. Green where they were worth more than you paid, red where less; the dashed line is what you paid, so a new buy isn't mistaken for a gain. Tap a day to open its Daily log.": "มูลค่าสถานะที่ถืออยู่บนแพลตฟอร์มที่เชื่อมต่อ ณ ราคาปิดแต่ละวัน (คริปโต 00:00 UTC หุ้นตามเวลาปิดตลาด) ไม่รวมเงินสด สีเขียวเมื่อมีมูลค่ามากกว่าที่คุณจ่าย สีแดงเมื่อน้อยกว่า เส้นประคือเงินที่คุณจ่าย การซื้อใหม่จึงไม่ถูกมองว่าเป็นกำไร แตะวันหนึ่งเพื่อเปิดบันทึกประจำวันของวันนั้น"
 }

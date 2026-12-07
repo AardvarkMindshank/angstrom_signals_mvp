@@ -4600,5 +4600,22 @@
   "Assets with news in this stage: green agrees, amber a caution, grey a quiet move": "이 단계에서 뉴스가 있는 자산: 초록은 일치, 호박색은 주의, 회색은 조용한 움직임",
   "Show all {n} assets at this stage on the right": "이 단계의 자산 {n}개 모두를 오른쪽에 표시",
   "Every asset at this stage, news first": "이 단계의 모든 자산, 뉴스 있는 것 먼저",
-  "News from Ripples beside each asset: green when the news agrees with the funnel's direction, amber for a caution, a grey ring for a quiet move with no news behind it. Shown, never used to drop an asset.": "각 자산 옆의 Ripples 뉴스: 퍼널 방향과 같으면 초록, 주의는 호박색, 뉴스 없는 조용한 움직임은 회색 고리. 보여 줄 뿐, 자산을 빼는 데 쓰지 않습니다."
+  "News from Ripples beside each asset: green when the news agrees with the funnel's direction, amber for a caution, a grey ring for a quiet move with no news behind it. Shown, never used to drop an asset.": "각 자산 옆의 Ripples 뉴스: 퍼널 방향과 같으면 초록, 주의는 호박색, 뉴스 없는 조용한 움직임은 회색 고리. 보여 줄 뿐, 자산을 빼는 데 쓰지 않습니다.",
+  "Worth {v} at that day's close; you paid {p}": "그날 종가 기준 {v}, 지불한 금액 {p}",
+  "Value of your open positions at each close this week, from {a} to {b}": "이번 주 각 종가 기준 보유 포지션 가치({a}에서 {b})",
+  "Open positions at each close:": "각 종가 기준 보유 포지션:",
+  "(now)": "(지금)",
+  "Green where your positions were worth more than you paid for them, red where less. The dashed line is what you paid, so a new buy isn't mistaken for a gain. Crypto closes at 00:00 UTC, shares at their market's close; cash isn't included.": "지불한 금액보다 가치가 높으면 초록, 낮으면 빨강입니다. 점선은 지불한 금액이라 새로 산 것이 이익으로 보이지 않습니다. 암호화폐는 00:00 UTC, 주식은 해당 시장 종가 기준이며 현금은 포함하지 않습니다.",
+  "{n} open": "{n}개 보유",
+  "at the close on {day}": "{day} 종가 기준",
+  "on what you paid ({p})": "지불한 금액({p}) 대비",
+  "{n} without a stored price, counted at what you paid": "{n}개는 저장된 가격이 없어 지불한 금액으로 계산",
+  "Portfolio value": "포트폴리오 가치",
+  "Portfolio value · {from} to {to}": "포트폴리오 가치 · {from}~{to}",
+  "You paid": "지불한 금액",
+  "Portfolio value at each close from {a} to {b}": "{a}부터 {b}까지 각 종가 기준 포트폴리오 가치",
+  "at the close": "종가 기준",
+  "on the day": "당일",
+  "{n} open · you paid {p}": "{n}개 보유 · 지불한 금액 {p}",
+  "The value of your open positions on your connected platforms at each close (crypto at 00:00 UTC, shares at their market's close); cash isn't included. Green where they were worth more than you paid, red where less; the dashed line is what you paid, so a new buy isn't mistaken for a gain. Tap a day to open its Daily log.": "연결된 플랫폼의 보유 포지션을 각 종가로 계산한 가치입니다(암호화폐 00:00 UTC, 주식은 해당 시장 종가). 현금은 포함하지 않습니다. 지불한 금액보다 가치가 높으면 초록, 낮으면 빨강이며, 점선은 지불한 금액이라 새로 산 것이 이익으로 보이지 않습니다. 날짜를 누르면 그날의 데일리 로그가 열립니다."
 }
