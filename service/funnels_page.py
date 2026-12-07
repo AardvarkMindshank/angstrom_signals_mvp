@@ -148,8 +148,10 @@ def save(db, uid: str, f: dict, lang: str) -> dict:
             res = db.rpc("funnel_save", fe.save_args(f)).execute()
         except Exception as exc:
             text = str(exc)
+            if "too_many_fast_funnels" in text:
+                return {"status": "error", "message": i18n.t("You already have 4 funnels checked every 15 minutes running: pause or delete one first.")}
             if "too_many_funnels" in text:
-                return {"status": "error", "message": i18n.t("You already have 6 funnels: delete one first.")}
+                return {"status": "error", "message": i18n.t("You already have as many funnels as your plan allows: delete one first.")}
             return {"status": "error", "message": i18n.t('Could not save it: {text_200}', text_200=text[:200])}
         new_id = getattr(res, "data", None)
         fid = new_id if isinstance(new_id, str) else f.get("id")

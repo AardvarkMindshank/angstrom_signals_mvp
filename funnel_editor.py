@@ -659,8 +659,10 @@ def _save(st, supabase, f: dict, pick: str | None, drafts: dict) -> None:
         res = supabase.rpc("funnel_save", args).execute()
     except Exception as exc:
         text = str(exc)
-        if "too_many_funnels" in text:
-            st.error(t("You already have 6 funnels: delete one first."))
+        if "too_many_fast_funnels" in text:
+            st.error(t("You already have 4 funnels checked every 15 minutes running: pause or delete one first."))
+        elif "too_many_funnels" in text:
+            st.error(t("You already have as many funnels as your plan allows: delete one first."))
         elif "p_pool" in text or ("funnel_save" in text and "function" in text.lower()):
             st.error(t("The database update for funnel pools hasn't been run yet (sql/2026-11-20_funnel_pools.sql)."))
         else:

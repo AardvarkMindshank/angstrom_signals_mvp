@@ -527,7 +527,6 @@
   "The funnel and its places are deleted for good.": "ฟันเนลและตำแหน่งของมันจะถูกลบถาวร",
   "Delete “{saved_name}”": "ลบ “{saved_name}”",
   "The stages board could not load here ({str_exc_120}).": "โหลดกระดานขั้นที่นี่ไม่ได้ ({str_exc_120})",
-  "You already have 6 funnels: delete one first.": "คุณมีฟันเนลครบ 6 อันแล้ว: ลบอันหนึ่งก่อน",
   "Funnel deleted.": "ลบฟันเนลแล้ว",
   "The database update for funnel pools hasn't been run yet (sql/2026-11-20_funnel_pools.sql).": "ยังไม่ได้รันการอัปเดตฐานข้อมูลสำหรับกลุ่มตั้งต้นของฟันเนล (sql/2026-11-20_funnel_pools.sql)",
   "Could not save it: {text_200}": "บันทึกไม่ได้: {text_200}",
@@ -4579,5 +4578,7 @@
   "Crypto only: the price swept through a band of estimated leveraged longs (shorts), confirmed by the liquidations actually reported and by open interest falling, the forced selling (buying) was one-sided and well above the coin's usual, then the price closes back above (below) the swept level.": "เฉพาะคริปโต: ราคากวาดผ่านช่วงประมาณการของสถานะซื้อ (ขาย) ที่ใช้เลเวอเรจ ยืนยันด้วยการล้างสถานะที่รายงานจริงและสัญญาคงค้างที่ลดลง การขาย (ซื้อ) แบบถูกบังคับเป็นทางเดียวและสูงกว่าปกติของเหรียญมาก แล้วราคาปิดกลับเหนือ (ใต้) ระดับที่ถูกกวาด",
   "A 4-hour trend with the Sonar band agreeing, a momentum reset on the 1-hour, then a 15-minute candle that pushes back the trend's way on at least usual volume.": "เทรนด์ 4 ชั่วโมงที่แถบ Sonar เห็นด้วย การรีเซ็ตโมเมนตัมบน 1 ชั่วโมง แล้วแท่ง 15 นาทีที่ดันกลับไปตามทางของเทรนด์ด้วยวอลุ่มอย่างน้อยเท่าปกติ",
   "News on the asset": "ข่าวของสินทรัพย์",
-  "How much news there is on the asset, which way it reads, and whether the price agrees. A quiet move is a price move with no story behind it (a flush or squeeze rather than news). Sell the news: good news that was already expected and already in the price can mark a top; bad news priced in can mark a bottom.": "มีข่าวเกี่ยวกับสินทรัพย์มากแค่ไหน อ่านไปทางไหน และราคาเห็นด้วยหรือไม่ การเคลื่อนไหวแบบเงียบคือราคาเคลื่อนโดยไม่มีข่าวอยู่เบื้องหลัง (เป็นการล้างหรือการบีบมากกว่าข่าว) ขายเมื่อข่าวออก: ข่าวดีที่คาดไว้แล้วและอยู่ในราคาแล้วอาจเป็นจุดสูงสุด ข่าวร้ายที่สะท้อนในราคาแล้วอาจเป็นจุดต่ำสุด"
+  "How much news there is on the asset, which way it reads, and whether the price agrees. A quiet move is a price move with no story behind it (a flush or squeeze rather than news). Sell the news: good news that was already expected and already in the price can mark a top; bad news priced in can mark a bottom.": "มีข่าวเกี่ยวกับสินทรัพย์มากแค่ไหน อ่านไปทางไหน และราคาเห็นด้วยหรือไม่ การเคลื่อนไหวแบบเงียบคือราคาเคลื่อนโดยไม่มีข่าวอยู่เบื้องหลัง (เป็นการล้างหรือการบีบมากกว่าข่าว) ขายเมื่อข่าวออก: ข่าวดีที่คาดไว้แล้วและอยู่ในราคาแล้วอาจเป็นจุดสูงสุด ข่าวร้ายที่สะท้อนในราคาแล้วอาจเป็นจุดต่ำสุด",
+  "You already have 4 funnels checked every 15 minutes running: pause or delete one first.": "คุณมีกรวยที่ตรวจทุก 15 นาทีทำงานอยู่แล้ว 4 อัน: หยุดชั่วคราวหรือลบหนึ่งอันก่อน",
+  "You already have as many funnels as your plan allows: delete one first.": "คุณมีกรวยครบตามที่แพ็กเกจอนุญาตแล้ว: ลบหนึ่งอันก่อน"
 }

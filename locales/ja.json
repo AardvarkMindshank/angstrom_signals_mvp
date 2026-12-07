@@ -957,7 +957,6 @@
   " Every asset starts again from the pool, quietly (no alerts for what already qualifies).": " すべての資産がプールから静かにやり直します（すでに条件を満たすものは通知しません）。",
   "This stage's Set": "このステージのSet",
   "Opened a copy of “{c_name}”: change it and save it as your own.": "「{c_name}」のコピーを開きました：変更して自分のものとして保存してください。",
-  "You already have 6 funnels: delete one first.": "すでに6つのファネルがあります：先に1つ削除してください。",
   "**If you save:**": "**保存すると：**",
   "Funnel deleted.": "ファネルを削除しました。",
   "The database update for funnel pools hasn't been run yet (sql/2026-11-20_funnel_pools.sql).": "ファネルのプール用のデータベース更新がまだ実行されていません（sql/2026-11-20_funnel_pools.sql）。",
@@ -4579,5 +4578,7 @@
   "Crypto only: the price swept through a band of estimated leveraged longs (shorts), confirmed by the liquidations actually reported and by open interest falling, the forced selling (buying) was one-sided and well above the coin's usual, then the price closes back above (below) the swept level.": "暗号資産のみ：価格が推定のレバレッジ・ロング（ショート）の帯を一掃し、実際に報告された清算と建玉の減少で確認され、強制的な売り（買い）が一方向でそのコインの通常を大きく上回り、その後価格が一掃された水準の上（下）で引ける形。",
   "A 4-hour trend with the Sonar band agreeing, a momentum reset on the 1-hour, then a 15-minute candle that pushes back the trend's way on at least usual volume.": "Sonarバンドが一致する4時間足のトレンド、1時間足でのモメンタムのリセット、そして少なくとも通常の出来高でトレンド方向へ押し返す15分足。",
   "News on the asset": "資産のニュース",
-  "How much news there is on the asset, which way it reads, and whether the price agrees. A quiet move is a price move with no story behind it (a flush or squeeze rather than news). Sell the news: good news that was already expected and already in the price can mark a top; bad news priced in can mark a bottom.": "その資産のニュースの量、内容の方向、そして価格が一致しているか。静かな動きとは、背後にニュースのない価格の動きです（ニュースではなく投げ売りやスクイーズ）。セル・ザ・ニュース：すでに予想され価格に織り込まれた好材料は天井を示すことがあり、織り込み済みの悪材料は底を示すことがあります。"
+  "How much news there is on the asset, which way it reads, and whether the price agrees. A quiet move is a price move with no story behind it (a flush or squeeze rather than news). Sell the news: good news that was already expected and already in the price can mark a top; bad news priced in can mark a bottom.": "その資産のニュースの量、内容の方向、そして価格が一致しているか。静かな動きとは、背後にニュースのない価格の動きです（ニュースではなく投げ売りやスクイーズ）。セル・ザ・ニュース：すでに予想され価格に織り込まれた好材料は天井を示すことがあり、織り込み済みの悪材料は底を示すことがあります。",
+  "You already have 4 funnels checked every 15 minutes running: pause or delete one first.": "15分ごとにチェックされる稼働中のファネルがすでに4つあります。先にどれかを一時停止または削除してください。",
+  "You already have as many funnels as your plan allows: delete one first.": "プランで使えるファネルの数に達しています。先にどれかを削除してください。"
 }

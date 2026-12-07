@@ -29,7 +29,7 @@ LIMITS = {
              "studies": 0, "navigator_per_day": 5},
     "plus": {"watchlist": 30, "groups": 5, "sets": 5, "scans": 3, "scan_schedule": True, "funnels": 1,
              "studies": 2, "navigator_per_day": 25},
-    "pro": {"watchlist": 100, "groups": 25, "sets": 25, "scans": 15, "scan_schedule": True, "funnels": 6,
+    "pro": {"watchlist": 100, "groups": 25, "sets": 25, "scans": 15, "scan_schedule": True, "funnels": 10,
             "studies": 10, "navigator_per_day": 60},
     "elite": {"watchlist": 250, "groups": None, "sets": None, "scans": 50, "scan_schedule": True, "funnels": 12,
               "studies": 30, "navigator_per_day": 150},

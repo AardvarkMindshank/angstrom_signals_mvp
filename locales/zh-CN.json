@@ -957,7 +957,6 @@
   " Every asset starts again from the pool, quietly (no alerts for what already qualifies).": " 所有资产会静默地从池重新开始（不会为已经符合条件的资产提醒）。",
   "This stage's Set": "此阶段的 Set",
   "Opened a copy of “{c_name}”: change it and save it as your own.": "已打开“{c_name}”的副本：修改后另存为您自己的。",
-  "You already have 6 funnels: delete one first.": "您已有 6 个漏斗：请先删除一个。",
   "**If you save:**": "**如果保存：**",
   "Funnel deleted.": "漏斗已删除。",
   "The database update for funnel pools hasn't been run yet (sql/2026-11-20_funnel_pools.sql).": "漏斗池的数据库更新尚未运行（sql/2026-11-20_funnel_pools.sql）。",
@@ -4579,5 +4578,7 @@
   "Crypto only: the price swept through a band of estimated leveraged longs (shorts), confirmed by the liquidations actually reported and by open interest falling, the forced selling (buying) was one-sided and well above the coin's usual, then the price closes back above (below) the swept level.": "仅限加密货币：价格扫过估算的杠杆多头（空头）区域，并由实际报告的清算和持仓量下降确认；被迫的卖出（买入）是单边的且远高于该币的平常水平，随后价格重新收在被扫过的水平之上（之下）。",
   "A 4-hour trend with the Sonar band agreeing, a momentum reset on the 1-hour, then a 15-minute candle that pushes back the trend's way on at least usual volume.": "Sonar 带同向的 4 小时趋势，1 小时上的动能重置，然后一根以至少平常成交量顺势推进的 15 分钟 K 线。",
   "News on the asset": "资产新闻",
-  "How much news there is on the asset, which way it reads, and whether the price agrees. A quiet move is a price move with no story behind it (a flush or squeeze rather than news). Sell the news: good news that was already expected and already in the price can mark a top; bad news priced in can mark a bottom.": "该资产有多少新闻、偏向哪个方向，以及价格是否认同。安静的走势是背后没有新闻的价格变动（是清洗或轧空，而非新闻）。利好出尽：早已预期并已反映在价格中的好消息可能标志着顶部；已被消化的坏消息可能标志着底部。"
+  "How much news there is on the asset, which way it reads, and whether the price agrees. A quiet move is a price move with no story behind it (a flush or squeeze rather than news). Sell the news: good news that was already expected and already in the price can mark a top; bad news priced in can mark a bottom.": "该资产有多少新闻、偏向哪个方向，以及价格是否认同。安静的走势是背后没有新闻的价格变动（是清洗或轧空，而非新闻）。利好出尽：早已预期并已反映在价格中的好消息可能标志着顶部；已被消化的坏消息可能标志着底部。",
+  "You already have 4 funnels checked every 15 minutes running: pause or delete one first.": "您已有 4 个每 15 分钟检查一次的运行中漏斗：请先暂停或删除一个。",
+  "You already have as many funnels as your plan allows: delete one first.": "您的漏斗数量已达到您的套餐上限：请先删除一个。"
 }
