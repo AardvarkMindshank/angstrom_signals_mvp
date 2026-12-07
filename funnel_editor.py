@@ -55,6 +55,14 @@ ABOUT.update({
     "pullback": mark("A 4-hour trend with the Sonar band agreeing, a momentum reset on the 1-hour, then a 15-minute "
                      "candle that pushes back the trend's way on at least usual volume."),
 })
+# What history said, per fast funnel (sweep_study.py, run 7 Dec 2026 on the hourly derivatives archive)
+FAST_TESTED = {
+    "flush": mark("Tested on 94 coins, hourly, 15 Sep to 6 Dec 2026, a falling market: 24 hours after a confirmed, "
+                  "reclaimed long flush the price was on average 0.9 points better than after an ordinary hour, and "
+                  "higher 55% of the time; after a confirmed, reclaimed short squeeze it was 2.4 points lower than "
+                  "after an ordinary hour, and lower 71% of the time. One market phase only, and the events cluster "
+                  "on the same days, so take it as a first look, not proof."),
+}
 NOTE = mark("Candidate means an asset matches your selected conditions. It is not a recommendation to trade.")
 
 # The stages themselves are drawn by funnel_stages_component.py (the Set list as in Prism, the funnel beside it).
@@ -610,7 +618,8 @@ def _provided_view(st, supabase, pick: str, funnels: list[dict], library: dict) 
                          format_func=lambda d: t("▲ Long") if d == "long" else t("▼ Short"))
     t_ = template(market, direction, kind)
     if kind in ABOUT:
-        st.caption(t(ABOUT[kind]) + (" " + t(FAST_ABOUT) if kind in ft.FAST_KINDS else ""))
+        st.caption(t(ABOUT[kind]) + (" " + t(FAST_ABOUT) if kind in ft.FAST_KINDS else "")
+                   + (" " + t(FAST_TESTED[kind]) if kind in FAST_TESTED else ""))
     st.markdown(t("**{market_words_market}** · {fn_direction_icons_direc} {long_if_direction_long_e} · *Provided by MarketNavi* · can't be changed or deleted", market_words_market=t(MARKET_WORDS[market]), fn_direction_icons_direc=fn.DIRECTION_ICONS[direction], long_if_direction_long_e='Long' if direction == 'long' else 'Short'))
     st.caption(t('{a_coin_if_market_crypto_} leaves a stage after two No closes in a row. Alerts on new Candidates.',
                  a_coin_if_market_crypto_='A coin' if market == 'crypto' else 'An equity'))

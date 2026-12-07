@@ -4580,5 +4580,6 @@
   "News on the asset": "资产新闻",
   "How much news there is on the asset, which way it reads, and whether the price agrees. A quiet move is a price move with no story behind it (a flush or squeeze rather than news). Sell the news: good news that was already expected and already in the price can mark a top; bad news priced in can mark a bottom.": "该资产有多少新闻、偏向哪个方向，以及价格是否认同。安静的走势是背后没有新闻的价格变动（是清洗或轧空，而非新闻）。利好出尽：早已预期并已反映在价格中的好消息可能标志着顶部；已被消化的坏消息可能标志着底部。",
   "You already have 4 funnels checked every 15 minutes running: pause or delete one first.": "您已有 4 个每 15 分钟检查一次的运行中漏斗：请先暂停或删除一个。",
-  "You already have as many funnels as your plan allows: delete one first.": "您的漏斗数量已达到您的套餐上限：请先删除一个。"
+  "You already have as many funnels as your plan allows: delete one first.": "您的漏斗数量已达到您的套餐上限：请先删除一个。",
+  "Tested on 94 coins, hourly, 15 Sep to 6 Dec 2026, a falling market: 24 hours after a confirmed, reclaimed long flush the price was on average 0.9 points better than after an ordinary hour, and higher 55% of the time; after a confirmed, reclaimed short squeeze it was 2.4 points lower than after an ordinary hour, and lower 71% of the time. One market phase only, and the events cluster on the same days, so take it as a first look, not proof.": "在 94 个币种的小时数据上检验，时间为 2026 年 9 月 15 日至 12 月 6 日（下跌市场）：在确认并收复的多头清洗之后 24 小时，价格平均比普通一小时之后好 0.9 个百分点，55% 的时候更高；在确认并被拒绝的空头轧空之后，价格比普通一小时之后低 2.4 个百分点，71% 的时候更低。只有一个市场阶段，且事件集中在相同的日子，因此只是初步参考，并非证明。"
 }

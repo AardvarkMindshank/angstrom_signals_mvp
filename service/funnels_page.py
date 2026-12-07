@@ -129,7 +129,8 @@ def provided(db, uid: str, kind: str, market: str, direction: str, lang: str) ->
         mine = [x["name"] for x in funnels if x.get("market") == market and x.get("direction") == direction
                 and ft.kind_of(x["stages"]) == kind and fe.provenance(x, library) == i18n.t("Your copy of a provided funnel")]
         plan, display, _ = _plan(db, uid)
-        return {"funnel": f, "board": board, "about": (i18n.t(fe.ABOUT[kind]) + (" " + i18n.t(fe.FAST_ABOUT) if kind in ft.FAST_KINDS else "")) if kind in fe.ABOUT else "",
+        return {"funnel": f, "board": board, "about": (i18n.t(fe.ABOUT[kind]) + (" " + i18n.t(fe.FAST_ABOUT) if kind in ft.FAST_KINDS else "")
+                          + (" " + i18n.t(fe.FAST_TESTED[kind]) if kind in fe.FAST_TESTED else "")) if kind in fe.ABOUT else "",
                 "copy": mine[0] if mine else None, "limit": _limit(plan), "count": len(funnels), "display": display,
                 "leave": i18n.t('{a_coin_if_market_crypto_} leaves a stage after two No closes in a row. Alerts on new Candidates.',
                                 a_coin_if_market_crypto_='A coin' if market == 'crypto' else 'An equity')}
