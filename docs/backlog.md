@@ -57,6 +57,19 @@ evidence" headings, which named videos it doesn't have.
   a hand-kept list of what each platform can trade.
 - Journal stays day-based; Trade is per trade, from candidate to its final close.
 
+
+### Positions tab: ideas agreed 7 Dec 2026 (moved here from the Daily log; the Daily log stays a simple record)
+- Each position as a small dashboard: value and profit/loss (at that close, dated), a 7-day sparkline, day change,
+  days held, the reading and news light, and plan status (distance to stop and target, past the planned exit date);
+  "Add a plan" when there is none.
+- Sorted by "worth a look" first, then size; switch to Size, Profit/loss or Name.
+- "Worth a look" flags with the reason in plain words: below (or within 2% of) your stop; past your planned exit
+  date; the reading against the position (Trending down on a long); most of the gain given back (e.g. -45% from its
+  high); news against it (caution light); no plan on a large position. Facts against the member's own plan and our
+  readings, never "sell" or "close" (not personal advice). They feed the Positions workflow's "best close" steps.
+- A summary line: "16 open · $3,420 in total · -12% overall · 5 worth a look".
+- Watchlist side: a chip when the asset holds a stage of one of your funnels or is a Candidate, with its news light.
+- Upkeep: all from data already loaded (Trade log positions, readings, news, plans) plus one read of 7-day closes.
 ## Parked: KuCoin (7 Dec 2026, Angus has an account)
 
 - Parked by Angus: "better to focus on more popular and stable platforms". KuCoin Thailand (ERX) was suspended by the
