@@ -138,6 +138,11 @@ def classic_blocks() -> dict:
             if not (isinstance(n, ast.Call) and getattr(n.func, "attr", None) in ("markdown", "caption") and n.args):
                 continue
             a = n.args[0]
+            # The classic site's video headings ("🎬 Worked examples", ...) name videos the new app doesn't have; its
+            # own videos are listed from training_videos.APP_SERIES (7 Dec 2026).
+            if isinstance(a, ast.Call) and a.args and isinstance(a.args[0], ast.Constant) \
+                    and str(a.args[0].value).startswith("**🎬"):
+                continue
             if isinstance(a, ast.Call) and getattr(a.func, "id", None) == "t" and a.args:
                 x = a.args[0]
                 if isinstance(x, ast.Constant) and isinstance(x.value, str):

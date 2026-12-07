@@ -20,6 +20,32 @@ Agreed work that is not built yet, so nothing gets forgotten between sessions. N
   stages with the timeframe and a mini picture each (the funnel view's shape as the main editor); "how close" bars per
   asset per condition.
 
+## Training videos: inventory (7 Dec 2026) and what's missing
+
+The new app has 33 videos (training_videos.APP_SERIES, recorded 5-6 Dec 2026): Getting started 4, Ripples 4,
+Journal 3, One asset 5, Charts 4, The markets 4, Canvas 6, Around the app 3. The classic site had 32
+(training_videos.SERIES; their files were deleted). Classic topics with no new-app video yet:
+
+- **PARKED: Worked examples** (classic w1-w4: Trend with volume behind it, Overextended rally, Breakout with
+  volume, Breakout fading: a THEN box). One recognisable setup each, built and scanned from start to finish. Redo
+  them, and add worked examples for funnels (none existed; e.g. copying a fast funnel and reading its news
+  lights), AFTER the parked picture-grid redesign of Signals, Sets and funnels (above), so they show the new screens.
+- **Reading the evidence** (classic 06-08: the provided library, a Set's answer on every past day, what followed
+  its Yes): v3 Signal Sets only touches it. Same timing as the worked examples.
+- **Day one walk-throughs** (classic d2-d5: make your first Group, Set, scan, funnel): the Canvas videos show each
+  page but don't build one from scratch. Same timing.
+- **Charts: planning an entry, and from the chart to your signals** (classic c5, c6): c4 shows ladders but not the
+  plan or "make a Set from the chart".
+
+New-app videos now out of date:
+- **v5 Funnels**: no fast funnels, news rings, +N or the 15-minute checks (7 Dec 2026). Re-record when the
+  funnel visuals settle (also part of the picture-grid redesign).
+- **j3 The Trade log** says "Binance, Coinbase and eToro"; Kraken was added on 6 Dec 2026. One-line narration
+  change and re-record.
+
+Fixed on 7 Dec 2026: the new app's Help no longer shows the classic "🎬 Worked examples" and "🎬 Reading the
+evidence" headings, which named videos it doesn't have.
+
 ## Trade: the trade flows board (agreed direction 6 Dec 2026, Angus)
 
 - A new top-level menu item **Trade**, to the LEFT of Journal.
