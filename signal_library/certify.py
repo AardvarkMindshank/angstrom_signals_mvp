@@ -63,6 +63,8 @@ class Dataset:
     options: list | None = None      # stored options max-pain snapshot rows (any subject key reads them)
     tides: list | None = None        # stored daily Tides rows (recorded_at, first_seen_at and the readings)
     tide_events: list | None = None  # scheduled release days [(kind, YYYY-MM-DD)]
+    derivatives: dict | None = None  # a stored derivatives record (hourly series with first-seen times, the usual hour)
+    news: dict | None = None         # stored news stories {"asset": [...], "market": [...]} (with candle histories)
     description: str = ""
 
     def candles(self, kind, asset_id, timeframe):
@@ -82,6 +84,20 @@ class Dataset:
         def load(subject_key, as_of):
             return {"rows": [dict(r) for r in rows]} if rows else {"error": "none"}
         return load if rows is not None else None
+
+    def derivatives_loader(self, record=None):
+        record = self.derivatives if record is None else record
+
+        def load(asset_id, as_of):
+            return json.loads(json.dumps(record)) if record else {"error": "none"}
+        return load if record is not None else None
+
+    def news_loader(self, news=None):
+        news = self.news if news is None else news
+
+        def load(kind, asset_id, as_of):
+            return json.loads(json.dumps(news)) if news else {"error": "none"}
+        return load if news is not None else None
 
     def tides_loader(self, rows=None):
         rows = self.tides if rows is None else rows
@@ -293,6 +309,14 @@ def _reference_worker(job: dict) -> list[dict]:
         feelings = step.get("sentiment")
         snaps = step.get("options")
         tide_rows = step.get("tides")
+        deriv = step.get("derivatives")
+        stories = step.get("news")
+
+        def news_loader(kind, asset, stories=stories):
+            return json.loads(json.dumps(stories)) if stories is not None else {"error": "none"}
+
+        def derivatives_loader(kind, asset, record=deriv):
+            return json.loads(json.dumps(record)) if record else {"error": "none"}
 
         def tides_loader(rows=tide_rows, events=step.get("tide_events")):
             return {"rows": [dict(r) for r in rows], "events": [list(e) for e in events or []]} if rows \
@@ -313,7 +337,9 @@ def _reference_worker(job: dict) -> list[dict]:
                             flows_loader=flows_loader if rows is not None else None, now=step["as_of"],
                             sentiment_loader=sentiment_loader if feelings is not None else None,
                             options_loader=options_loader if snaps is not None else None,
-                            tides_loader=tides_loader if tide_rows is not None else None)
+                            tides_loader=tides_loader if tide_rows is not None else None,
+                            derivatives_loader=derivatives_loader if "derivatives" in step else None,
+                            news_loader=news_loader if "news" in step else None)
         results = worker_engine.evaluate(refs, ctx)
         out.append({k: canonical(v) for k, v in results.items()})
     worker_engine.clear_cache()
@@ -546,6 +572,18 @@ def _refs_for(dataset: Dataset, timeframe: str, include=None, only=None) -> list
             continue
         if only and d.id not in only:
             continue
+        if dataset.news is not None:
+            if "news" in d.requires and timeframe in d.timeframes and d.scope == "asset":
+                refs.append(SignalRef.make(d, timeframe))
+            continue
+        if "news" in d.requires:
+            continue
+        if dataset.derivatives is not None:
+            if "derivatives" in d.requires and timeframe in d.timeframes and dataset.kind == "crypto":
+                refs.append(SignalRef.make(d, timeframe))
+            continue
+        if "derivatives" in d.requires:
+            continue
         if dataset.tides is not None:
             if "tides" in d.requires and timeframe in d.timeframes and d.scope == "asset" and dataset.kind != "market":
                 refs.append(SignalRef.make(d, timeframe))
@@ -582,7 +620,17 @@ def certify_dataset(dataset: Dataset, timeframe: str, *, cutoffs: int, pool, tal
         return
     keys = {r.instance_key: f"{r.id}@{r.version}" for r in refs}
     stored = not dataset.histories
-    if stored:
+    if dataset.derivatives is not None:
+        hours = dataset.derivatives["series"]["t"]
+        lo, hi = hours[len(hours) // 3], hours[-1] + 2 * 3600
+        rng = np.random.default_rng(seed)
+        points = set(pd.to_datetime(rng.uniform(lo, hi, cutoffs).astype("int64"), unit="s", utc=True))
+        seen = sorted(x for x in dataset.derivatives["series"]["seen"] if x is not None and lo <= x <= hi)
+        for x in seen[-10:]:
+            at = pd.Timestamp(x, unit="s", tz="UTC")
+            points.update({at, at - pd.Timedelta(seconds=1)})
+        times = sorted(points)
+    elif stored:
         rows = dataset.flows if dataset.flows is not None else (
             dataset.sentiment if dataset.sentiment is not None else
             dataset.options if dataset.options is not None else dataset.tides)
@@ -613,6 +661,10 @@ def certify_dataset(dataset: Dataset, timeframe: str, *, cutoffs: int, pool, tal
             step["sentiment"] = cut_sentiment_rows_reference(dataset.sentiment, t)
         if dataset.options is not None:
             step["options"] = cut_sentiment_rows_reference(dataset.options, t)
+        if dataset.derivatives is not None:
+            step["derivatives"] = cut_derivatives_reference(dataset.derivatives, t)
+        if dataset.news is not None:
+            step["news"] = cut_news_reference(dataset.news, t)
         if dataset.tides is not None:
             step["tides"] = cut_sentiment_rows_reference(dataset.tides, t)
             step["tide_events"] = [list(e) for e in dataset.tide_events or []]
@@ -629,10 +681,12 @@ def certify_dataset(dataset: Dataset, timeframe: str, *, cutoffs: int, pool, tal
     feeling = dataset.sentiment_loader()
     snaps = dataset.options_loader()
     tide = dataset.tides_loader()
+    deriv = dataset.derivatives_loader()
+    told = dataset.news_loader()
     clean_run = ReplayRun(CERTIFICATION, dataset.candles, flows=flows, sentiment=feeling, options=snaps, tides=tide,
-                          indicators=_INDICATORS["fn"])
+                          derivatives=deriv, news=told, indicators=_INDICATORS["fn"])
     slice_run = ReplayRun(CERTIFICATION, dataset.candles, flows=flows, sentiment=feeling, options=snaps, tides=tide,
-                          indicators=_INDICATORS["fn"], shortcut=True)
+                          derivatives=deriv, news=told, indicators=_INDICATORS["fn"], shortcut=True)
     # The clean replay visits the cutoffs in a shuffled order, so state carried between evaluations (a later
     # cutoff seen first) shows up as a difference from the independent reference.
     order = np.random.default_rng(seed + 1).permutation(len(times))
@@ -641,10 +695,14 @@ def certify_dataset(dataset: Dataset, timeframe: str, *, cutoffs: int, pool, tal
         got = engine.evaluate(refs, clean_run.context(dataset.kind, dataset.asset_id, t))
         sliced = engine.evaluate(refs, slice_run.context(dataset.kind, dataset.asset_id, t)) \
             if not stored else None
-        if not stored:
+        if not stored and dataset.news is not None:
+            variants = [POISONS[i % 5], NEWS_POISONS[i % 3]]
+        elif not stored:
             variants = [POISONS[(2 * i) % 5], POISONS[(2 * i + 1) % 5]]
         elif dataset.flows is not None:
             variants = [FLOW_POISONS[i % 3]]
+        elif dataset.derivatives is not None:
+            variants = [DERIVATIVES_POISONS[(2 * i) % 3], DERIVATIVES_POISONS[(2 * i + 1) % 3]]
         elif dataset.options is not None:
             variants = [OPTIONS_POISONS[(2 * i) % 3], OPTIONS_POISONS[(2 * i + 1) % 3]]
         elif dataset.tides is not None:
@@ -657,6 +715,9 @@ def certify_dataset(dataset: Dataset, timeframe: str, *, cutoffs: int, pool, tal
                 rows = poisoned_flows(dataset.flows, t, v, seed + i)
                 prun = ReplayRun(CERTIFICATION, dataset.candles, flows=dataset.flow_loader(rows),
                                  indicators=_INDICATORS["fn"])
+            elif dataset.derivatives is not None:
+                prun = ReplayRun(CERTIFICATION, dataset.candles, indicators=_INDICATORS["fn"],
+                                 derivatives=dataset.derivatives_loader(poisoned_derivatives(dataset.derivatives, t, v, seed + i)))
             elif stored and dataset.tides is not None:
                 rows = poisoned_tides(dataset.tides, t, v, seed + i)
                 prun = ReplayRun(CERTIFICATION, dataset.candles, tides=dataset.tides_loader(rows),
@@ -669,26 +730,30 @@ def certify_dataset(dataset: Dataset, timeframe: str, *, cutoffs: int, pool, tal
                 rows = poisoned_sentiment(dataset.sentiment, t, v, seed + i)
                 prun = ReplayRun(CERTIFICATION, dataset.candles, sentiment=dataset.sentiment_loader(rows),
                                  indicators=_INDICATORS["fn"])
+            elif v in NEWS_POISONS:
+                prun = ReplayRun(CERTIFICATION, dataset.candles, indicators=_INDICATORS["fn"],
+                                 news=dataset.news_loader(poisoned_news(dataset.news, t, v, seed + i)))
             else:
                 bad = {tf: poisoned(dataset.histories[tf], t, v, seed + i) for tf in needed}
                 prun = ReplayRun(CERTIFICATION, lambda k, a, tf, bad=bad: bad.get(tf) or dataset.candles(k, a, tf),
-                                 indicators=_INDICATORS["fn"])
+                                 news=dataset.news_loader(), indicators=_INDICATORS["fn"])
             poisoned_results.append((v, engine.evaluate(refs, prun.context(dataset.kind, dataset.asset_id, t))))
         cache_results = []
         if i % 5 == 0:
             later = [x for x in times if x > t][:2]
             warm = ReplayRun(CERTIFICATION, dataset.candles, flows=flows, sentiment=feeling, options=snaps, tides=tide,
-                             indicators=_INDICATORS["fn"])
+                             derivatives=deriv, news=told, indicators=_INDICATORS["fn"])
             for x in later:
                 engine.evaluate(refs, warm.context(dataset.kind, dataset.asset_id, x))
             cache_results.append(("warmed with later cutoffs",
                                   engine.evaluate(refs, warm.context(dataset.kind, dataset.asset_id, t))))
             if not stored:
                 live = DataContext(dataset.kind, dataset.asset_id, now=times[-1] + pd.Timedelta(days=1),
-                                   candle_loader=lambda k, a, tf: _live_frame(dataset, tf))
+                                   candle_loader=lambda k, a, tf: _live_frame(dataset, tf),
+                                   news_loader=(lambda k, a: json.loads(json.dumps(dataset.news))) if dataset.news else None)
                 engine.evaluate(refs, live)
                 size = len(engine._CACHE)
-                cold = ReplayRun(CERTIFICATION, dataset.candles, flows=flows, indicators=_INDICATORS["fn"])
+                cold = ReplayRun(CERTIFICATION, dataset.candles, flows=flows, news=told, indicators=_INDICATORS["fn"])
                 cache_results.append(("after the live cache was filled",
                                       engine.evaluate(refs, cold.context(dataset.kind, dataset.asset_id, t))))
                 if len(engine._CACHE) != size:
@@ -788,6 +853,182 @@ def synthetic_sentiment(seed: int = 9, days: int = 150, end="2024-06-28") -> lis
     return [Dataset(f"synthetic-sentiment-{kind}-{asset}", kind, asset, sentiment=rows, description=text)
             for kind, asset in (("market", "crypto"), ("market", "stocks"), ("crypto", "synthetic-coin"),
                                 ("equity", "SYNTH"))]
+
+
+NEWS_POISONS = ("later_stories", "late_tags", "late_outlets")
+
+
+def cut_news_reference(news: dict, as_of) -> dict:
+    """Independent version of signals_news.known for a strict replay: stories first seen and tagged by T, each with
+    only the outlets the wire had found by T (the first one is the story itself, first seen)."""
+    t = utc(as_of)
+
+    def ok(x):
+        return x is not None and pd.Timestamp(x) <= t
+    out = {}
+    for part in ("asset", "market"):
+        keep = []
+        for s in news.get(part) or []:
+            if not ok(s.get("first_seen")) or not ok(s.get("tagged_at")):
+                continue
+            srcs = [dict(x) for i, x in enumerate(s.get("sources") or [])
+                    if ok(x.get("seen") or (s.get("first_seen") if i == 0 else None))]
+            keep.append({**s, "sources": srcs, "outlets": len(srcs)})
+        out[part] = keep
+    return out
+
+
+def poisoned_news(news: dict, as_of, variant: str, seed: int) -> dict:
+    """Stories that must not count at T: stories first seen after T, stories first seen before T but tagged only
+    after T (with a loud mood), and outlets the wire found only after T."""
+    t = utc(as_of)
+    rng = np.random.default_rng(seed)
+    out = json.loads(json.dumps(news))
+    later = (t + pd.Timedelta(minutes=20)).isoformat()
+    if variant == "later_stories":
+        for k in range(1, 4):
+            when = (t + pd.Timedelta(minutes=30 * k)).isoformat()
+            out["asset"].append({"id": 900000 + k, "title": "later", "first_seen": when, "tagged_at": when,
+                                 "assets": ["SYN"], "sentiment": 1.0, "thread": f"later-{k}", "outlets": 30,
+                                 "sources": [{"source": f"x{j}", "seen": when} for j in range(30)], "expected": "expected"})
+    elif variant == "late_tags":
+        for k in range(1, 4):
+            when = (t - pd.Timedelta(hours=float(rng.uniform(0.2, 5)))).isoformat()
+            out["asset"].append({"id": 910000 + k, "title": "untagged by T", "first_seen": when, "tagged_at": later,
+                                 "assets": ["SYN"], "sentiment": -1.0, "thread": f"late-{k}", "outlets": 20,
+                                 "sources": [{"source": f"y{j}", "seen": when} for j in range(20)]})
+    elif variant == "late_outlets":
+        for s in out["asset"] + out["market"]:
+            if pd.Timestamp(s["first_seen"]) <= t:
+                s["sources"] = list(s.get("sources") or []) + [{"source": f"z{j}", "seen": later} for j in range(15)]
+                s["outlets"] = int(s.get("outlets") or 0) + 15
+    return out
+
+
+def synthetic_news(seed: int = 19, days: int = 60, end="2024-06-30 00:00") -> list[Dataset]:
+    """An hourly crypto price with run-ups and drops, and stored news stories like Ripples': events in threads (some
+    in the news for days before they land, some tagged expected or a surprise), moods, outlets found over the hours
+    after first sight, AI tagging minutes to hours later, scheduled dates, and a few market-wide shocks."""
+    rng = np.random.default_rng(seed)
+    index = pd.date_range(end=pd.Timestamp(end, tz="UTC"), periods=days * 24, freq="1h")
+    o, h, l, c, v = _walk(len(index), seed, vol=0.008)
+    raw = pd.DataFrame({"open": o, "high": h, "low": l, "close": c, "volume": v}, index=index)
+    src = {"provider": "synthetic crypto (1h random walk)", "quality": "reconstructed", "limitations": []}
+    hist = {"1h": CandleHistory(raw, "1h", "crypto", None, src)}
+
+    def make(i, when, mood, thread, outlets, expected=None, event_on=None, kind="asset"):
+        seen = [when + pd.Timedelta(minutes=int(m)) for m in np.sort(rng.uniform(0, 600, outlets))]
+        seen[0] = when
+        return {"id": i, "title": f"{kind} story {i}", "first_seen": when.isoformat(),
+                "tagged_at": (when + pd.Timedelta(minutes=int(rng.integers(5, 240)))).isoformat(),
+                "assets": ["SYN"] if kind == "asset" else [], "sentiment": round(float(mood), 2), "thread": thread,
+                "outlets": outlets, "sources": [{"source": f"o{j}", "seen": x.isoformat()} for j, x in enumerate(seen)],
+                "expected": expected, "event_on": event_on, "rail": "crypto"}
+    asset, market, n = [], [], 0
+    for k in range(days * 2):
+        when = index[0] + pd.Timedelta(hours=float(rng.uniform(0, days * 24)))
+        thread = f"thread-{k % 25}"
+        mood = float(np.clip(rng.normal(0, 0.5), -1, 1))
+        expected = rng.choice(["expected", "surprise", None], p=[0.3, 0.2, 0.5])
+        event_on = (when + pd.Timedelta(days=int(rng.integers(1, 6)))).date().isoformat() if rng.random() < 0.1 else None
+        asset.append(make(n, when, mood, thread, int(rng.integers(1, 14)), expected, event_on))
+        n += 1
+    for k in range(days // 4):
+        when = index[0] + pd.Timedelta(hours=float(rng.uniform(0, days * 24)))
+        market.append(make(n, when, rng.choice([-0.8, 0.7]), f"macro-{k}", int(rng.integers(8, 25)), kind="market"))
+        n += 1
+    news = {"asset": sorted(asset, key=lambda s: s["first_seen"]), "market": market, "ticker": "SYN"}
+    return [Dataset(f"synthetic-news-crypto-s{seed}", "crypto", "synthetic-coin", hist, news=news,
+                    description=f"{days} days of synthetic hourly crypto bars with stored news stories (seed {seed})")]
+
+
+DERIVATIVES_POISONS = ("later_hours", "unseen_hours", "future_usual")
+
+
+def cut_derivatives_reference(record: dict, as_of) -> dict:
+    """Independent version of signals_market.derivatives_at for a strict replay: hours closed by T and first seen
+    by T (an hour with no first-seen time is dropped), the last 168 of them, and the usual hour only when it was
+    worked out on a day before T's. The levels are left for the signal to rebuild from the hours."""
+    t = utc(as_of).timestamp()
+    sr = record["series"]
+    idx = [i for i in range(len(sr["t"])) if sr["t"][i] + 3600 <= t and sr["seen"][i] is not None and sr["seen"][i] <= t]
+    idx = idx[-168:]
+    out = {k: v for k, v in record.items() if k not in ("series", "usual", "usuals")}
+    out["series"] = {k: [v[i] for i in idx] for k, v in sr.items()}
+    day = utc(as_of).date().isoformat()
+    best = None
+    for u in [record.get("usual")] + list(record.get("usuals") or []):
+        if u and u["to"] < day and (best is None or u["to"] > best["to"]):
+            best = u
+    if best:
+        out["usual"] = dict(best)
+    return out
+
+
+def poisoned_derivatives(record: dict, as_of, variant: str, seed: int) -> dict:
+    """A record that must give the same answers at T: wild values in the hours after T, wild values in hours that
+    had closed by T but that we only had after T (or never stamped), and a usual hour worked out on T's own day or
+    later. (A stored hour's values never change once it is first seen: liquidation_levels.merge_series.)"""
+    t = utc(as_of).timestamp()
+    rng = np.random.default_rng(seed)
+    out = json.loads(json.dumps(record))
+    sr = out["series"]
+    if variant == "later_hours":
+        for i, x in enumerate(sr["t"]):
+            if x + 3600 > t:
+                sr["price"][i] *= float(rng.uniform(0.5, 1.5))
+                sr["low"][i] = sr["price"][i] * 0.6
+                sr["liq_long"][i] = 1e9
+                sr["oi"][i] = (sr["oi"][i] or 1.0) * 3
+    elif variant == "unseen_hours":
+        for i, x in enumerate(sr["t"]):
+            if x + 3600 <= t and (sr["seen"][i] is None or sr["seen"][i] > t):
+                sr["liq_short"][i] = 5e8
+                sr["low"][i] = sr["price"][i] * 0.7
+                sr["oi"][i] = 1.0
+    elif variant == "future_usual":
+        fake = {"to": utc(as_of).date().isoformat(), "hours": 720, "longs_usd_hour": 1.0, "shorts_usd_hour": 1.0,
+                "longs_pct_oi_hour": 1e-9, "shorts_pct_oi_hour": 1e-9}
+        out["usuals"] = [dict(u) for u in [out.get("usual")] + list(out.get("usuals") or []) if u]
+        out["usual"] = fake
+    return out
+
+
+def synthetic_derivatives(seed: int = 17, days: int = 40, end="2024-06-28") -> list[Dataset]:
+    """A coin's stored hourly derivatives like the worker's: price with wicks (some deep, through the estimated
+    levels), open interest building and flushing, the long/short ratio, funding, reported liquidations with spikes,
+    each hour stamped when first seen (minutes to an hour after it closed; a few never stamped, a few seen late),
+    and a usual hour worked out part-way through."""
+    rng = np.random.default_rng(seed)
+    hours = pd.date_range(end=pd.Timestamp(end, tz="UTC"), periods=days * 24, freq="1h")
+    t, price, high, low, oi, ls, funding, liq_l, liq_s, seen = ([] for _ in range(10))
+    p, o = 100.0, 5e8
+    for i, h in enumerate(hours):
+        p *= float(np.exp(rng.normal(0, 0.008)))
+        flush = rng.random() < 0.02
+        squeeze = rng.random() < 0.015
+        o = o * (0.92 if flush or squeeze else float(np.exp(rng.normal(0.002, 0.004))))
+        t.append(int(h.timestamp()))
+        price.append(round(p, 6))
+        high.append(round(p * (1.12 if squeeze else 1 + abs(rng.normal(0, 0.004))), 6))
+        low.append(round(p * (0.88 if flush else 1 - abs(rng.normal(0, 0.004))), 6))
+        oi.append(round(o, 2) if rng.random() > 0.02 else None)
+        ls.append(round(float(rng.uniform(0.7, 1.6)), 4) if rng.random() > 0.05 else None)
+        funding.append(round(float(rng.normal(0.0001, 0.0002)), 6))
+        liq_l.append(round(float(rng.gamma(2, 2e4)) * (40 if flush else 1), 2))
+        liq_s.append(round(float(rng.gamma(2, 2e4)) * (40 if squeeze else 1), 2) if rng.random() > 0.03 else None)
+        r = rng.random()
+        seen.append(None if r < 0.02 else t[-1] + 3600 + int(rng.integers(30, 3600)) + (6 * 3600 if r > 0.97 else 0))
+    mid = hours[len(hours) // 2].date().isoformat()
+    record = {"status": "ok", "markets": ["SYNTHUSDT_PERP.A"], "updated_at": hours[-1].isoformat(),
+              "series": {"t": t, "price": price, "high": high, "low": low, "oi": oi, "ls": ls, "funding": funding,
+                         "liq_long": liq_l, "liq_short": liq_s, "seen": seen},
+              "usual": {"to": hours[-24 * 3].date().isoformat(), "hours": 720, "longs_usd_hour": 5e4,
+                        "shorts_usd_hour": 5e4, "longs_pct_oi_hour": 0.01, "shorts_pct_oi_hour": 0.01},
+              "usuals": [{"to": mid, "hours": 480, "longs_usd_hour": 4e4, "shorts_usd_hour": 4e4,
+                          "longs_pct_oi_hour": 0.008, "shorts_pct_oi_hour": 0.008}]}
+    return [Dataset("synthetic-derivatives-crypto-synthetic-coin", "crypto", "synthetic-coin", derivatives=record,
+                    description=f"synthetic stored hourly derivatives with first-seen times (seed {seed})")]
 
 
 OPTIONS_POISONS = ("late_import", "later_snapshots", "future_first_seen")
@@ -988,7 +1229,8 @@ def run_suite(datasets: list[Dataset], *, indicators: str, cutoffs: int = 50, ti
         sys.modules["__main__"] = real_main
     with pool:
         for ds in datasets:
-            tfs = (["1D", "4h"] if ds.options is not None else ["1D"]) if not ds.histories else [tf for tf in ("15m", "30m", "1h", "4h", "12h", "1D", "1W") if tf in ds.histories]
+            tfs = (["1h"] if ds.derivatives is not None else ["1D", "4h"] if ds.options is not None else ["1D"]) \
+                if not ds.histories else [tf for tf in ("15m", "30m", "1h", "4h", "12h", "1D", "1W") if tf in ds.histories]
             for tf in tfs:
                 if timeframes and tf not in timeframes:
                     continue
@@ -1016,8 +1258,10 @@ def run_suite(datasets: list[Dataset], *, indicators: str, cutoffs: int = 50, ti
     for d in REGISTRY.latest():
         if "derivatives" in d.requires and not only:
             for tf in d.timeframes:
+                if tf in signals.get(d.key, {}):
+                    continue                # certified (or not) on the stored hourly dataset (7 Dec 2026, decision E)
                 signals.setdefault(d.key, {})[tf] = {
                     "algorithm": "not_certified", "slice_equivalent": False, "slice_reason": "not tested",
-                    "reason": "Derivatives have no stored history (live only); see decision E.",
+                    "reason": "The daily derivatives series have no first-seen times yet (live only); see decision E.",
                     "cutoffs": 0, "checks": {}, "failures": 0, "result_statuses": {}}
     return signals

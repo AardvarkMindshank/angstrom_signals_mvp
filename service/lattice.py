@@ -140,7 +140,8 @@ def group_try(db, model_raw, kind: str, aid: str, lang: str) -> dict:
 
     with i18n.using(lang):
         model = le.clean_model(model_raw)
-        ctx = sl.DataContext(kind, aid, sentiment_loader=loaders.sentiment_loader(db), options_loader=loaders.options_loader(db))
+        ctx = sl.DataContext(kind, aid, sentiment_loader=loaders.sentiment_loader(db), options_loader=loaders.options_loader(db),
+                             derivatives_loader=loaders.derivatives_loader(db), news_loader=loaders.news_loader(db))
         result = sg.evaluate_group(le.to_document(model), ctx)
         score = (result.get("score") or {}).get("value")
         outcome = result.get("outcome") or {}

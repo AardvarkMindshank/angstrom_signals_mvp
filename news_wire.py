@@ -188,7 +188,8 @@ def merge(stories: list[dict], headlines: list[dict], now: datetime) -> tuple[li
             story = {"story_key": news_filter.article_id(h), "title": h["title"], "link": h["link"], "source": h["source"],
                      "published_at": h["published"].isoformat(), "first_seen": now.isoformat(), "last_seen": now.isoformat(),
                      "rail": h["rail"], "words": sorted(words), "outlets": 1,
-                     "sources": [{"source": h["source"], "title": h["title"], "link": h["link"], "published": h["published"].isoformat()}],
+                     "sources": [{"source": h["source"], "title": h["title"], "link": h["link"], "published": h["published"].isoformat(),
+                                  "seen": now.isoformat()}],
                      "_words": words, "_new": True}
             pool.append(story)
             fresh.append(story)
@@ -199,7 +200,9 @@ def merge(stories: list[dict], headlines: list[dict], now: datetime) -> tuple[li
         story["outlets"] = int(story.get("outlets") or 1) + 1
         if len(story.get("sources") or []) < MAX_SOURCES:
             story["sources"] = list(story.get("sources") or []) + [
-                {"source": h["source"], "title": h["title"], "link": h["link"], "published": h["published"].isoformat()}]
+                {"source": h["source"], "title": h["title"], "link": h["link"], "published": h["published"].isoformat(),
+                 "seen": now.isoformat()}]     # seen (7 Dec 2026): when the wire found this outlet, so a replay can count
+                                               # the outlets a story had at any moment
         story["last_seen"] = now.isoformat()
         if not story.get("_new"):
             changed[story["id"]] = story
@@ -270,7 +273,13 @@ For each story (its headline and other outlets' headlines on the same event) giv
   when the story is about the same event; otherwise a new one.
 - "summary": only when asked for the story: two plain sentences of what happened and who reported it, from the
   headlines only; no advice, no forecasts. Otherwise "".
-Reply with JSON only: [{"i": <number>, "mood": <-1..1>, "assets": [...], "topics": [...], "thread": "...", "summary": "..."}]"""
+- "expected": "expected" when the story is about something that was announced or scheduled beforehand and has now
+  happened or been decided (an approval, a launch, an upgrade going live, a listing, earnings, a rate decision, a token
+  unlock); "surprise" when it came without warning (a hack, a sudden move, an unexpected ruling); "" when unclear.
+- "event_date": the date of a scheduled future event the story names (YYYY-MM-DD, e.g. an upgrade on a stated day),
+  only when the headline gives the date; otherwise "".
+Reply with JSON only: [{"i": <number>, "mood": <-1..1>, "assets": [...], "topics": [...], "thread": "...", "summary": "...",
+"expected": "...", "event_date": "..."}]"""
 
 
 def _json_list(text: str) -> list:
@@ -346,6 +355,7 @@ def tag(db, now: datetime | None = None, chat=None) -> str:
     except Exception as exc:
         return f"tagging failed ({str(exc)[:100]})"
     done = 0
+    state_cols: dict = {}
     for a in answer if isinstance(answer, list) else []:
         try:
             r = todo[int(a.get("i"))]
@@ -357,6 +367,16 @@ def tag(db, now: datetime | None = None, chat=None) -> str:
                  "tagged_at": now.isoformat()}
         if int(r.get("outlets") or 0) >= SUMMARY_MIN_OUTLETS:
             patch["summary"] = str(a.get("summary") or "")[:500]
+        # 7 Dec 2026, for the news signal's "sell the news": expected or a surprise, and a scheduled date it names
+        extra = {"expected": a.get("expected") if a.get("expected") in ("expected", "surprise") else None,
+                 "event_on": str(a.get("event_date"))[:10] if re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(a.get("event_date") or "")) else None}
+        if state_cols.get("extra", True):
+            try:
+                db.table("news_stories").update({**patch, **extra}).eq("id", r["id"]).execute()
+                done += 1
+                continue
+            except Exception:
+                state_cols["extra"] = False         # sql/2027-01-11_news_expected.sql not run yet: tag as before
         db.table("news_stories").update(patch).eq("id", r["id"]).execute()
         done += 1
     note = "" if done else f" (answer of {len(raw or '')} characters had no usable items)"

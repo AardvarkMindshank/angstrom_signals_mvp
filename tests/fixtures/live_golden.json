@@ -84,7 +84,8 @@
    "backfilled": false,
    "confirmation": "confirmed",
    "evidence": {
-    "hours_in_window": 24
+    "hours_in_window": 24,
+    "usual": null
    },
    "instance_key": "positioning.liquidations@1:1h:817b1e8797",
    "notes": [
@@ -109,10 +110,16 @@
    "value": {
     "largest_hour": "2026-11-02T10:00:00+00:00",
     "largest_hour_usd": 4000.0,
+    "longs_pct_oi": 0.0021,
     "longs_share_pct": 25.0,
     "longs_usd": 24000.0,
+    "longs_vs_usual": null,
+    "shorts_pct_oi": 0.0064,
     "shorts_usd": 72000.0,
+    "shorts_vs_usual": null,
+    "total_pct_oi": 0.0086,
     "total_usd": 96000.0,
+    "total_vs_usual": null,
     "window_hours": 24
    }
   },

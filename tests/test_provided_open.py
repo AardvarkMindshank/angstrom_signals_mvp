@@ -44,4 +44,6 @@ def test_the_sql_file_is_up_to_date():
 def test_provided_groups_show_once_without_versions():
     choices = ls.group_choices(_saved_like_the_database(), "me")
     names = [g["name"] for g in ls.state_for_screen(ls.empty_model(), choices)["groups"]]
-    assert names == ["Trend", "Stretch", "Flow", "Trend (weekly)", "Recent structure break"]
+    assert names == ["Trend", "Stretch", "Flow", "Trend (weekly)", "Recent structure break",
+                     "Recent bullish structure break (4-hour)", "Recent bearish structure break (4-hour)",
+                     "Recent bullish RSI divergence (1-hour)", "Recent bearish RSI divergence (1-hour)"]

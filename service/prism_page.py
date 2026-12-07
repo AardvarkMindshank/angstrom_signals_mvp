@@ -200,6 +200,7 @@ def _run(db, uid: str, scan: dict, obj: dict, op: str, act: dict) -> dict:
             obj["set"], picked,
             live_context=lambda kind, aid: sl.DataContext(
                 kind, aid, derivatives_loader=loaders.derivatives_loader(db), sentiment_loader=loaders.sentiment_loader(db),
+                news_loader=loaders.news_loader(db),
                 options_loader=loaders.options_loader(db)),
             market_context=lambda scope: sl.DataContext(
                 "market", scope.split(":", 1)[1], flows_loader=loaders.flows_loader(db), sentiment_loader=loaders.sentiment_loader(db)),

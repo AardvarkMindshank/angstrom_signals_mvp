@@ -57,8 +57,10 @@ def estimate_levels(bars: list[dict], oi: list[dict], ratios: list[dict] | None 
                     per_side: int = LEVELS_PER_SIDE) -> dict:
     """bars: [{t, h, l, c}], oi: [{t, c}] in USD, ratios: [{t, r}] longs per short.
 
-    Returns {"price", "longs": [{"price", "usd"}], "shorts": [...]} with the
-    strongest levels first. Longs sit below the price, shorts above.
+    Returns {"price", "longs": [{"price", "usd"}], "shorts": [...], "sweeps": [...], "map"} with the
+    strongest levels first. Longs sit below the price, shorts above. sweeps: each hour the price cleared estimated
+    levels, [{t, side, usd, price, book_usd}], oldest first (the first days of the window hold less, as the book
+    is still building).
     """
     by_time_oi = {int(row["t"]): float(row["c"]) for row in oi if _ok(row.get("c"))}
     by_time_ratio = {int(row["t"]): float(row["r"]) for row in (ratios or []) if _ok(row.get("r"))}
@@ -68,6 +70,7 @@ def estimate_levels(bars: list[dict], oi: list[dict], ratios: list[dict] | None 
     shorts: dict[int, list[float]] = {}
     previous_oi = None
     last_close = None
+    sweeps: list[dict] = []
     for bar in sorted(bars, key=lambda row: int(row["t"])):
         t = int(bar["t"])
         try:
@@ -76,12 +79,22 @@ def estimate_levels(bars: list[dict], oi: list[dict], ratios: list[dict] | None 
             continue
         if not (high > 0 and low > 0 and close > 0):
             continue
-        # The price traded through these levels this hour: those positions are gone.
+        # The price traded through these levels this hour: those positions are gone. Each hour that clears a band is
+        # kept as a sweep (7 Dec 2026): how much the model held there, at what money-weighted price, and how big that
+        # side's whole book was just before, so a sweep can be judged against the coin's own size.
         low_bucket, high_bucket = _bucket(low), _bucket(high)
-        for index in [k for k in longs if k >= low_bucket]:
-            del longs[index]
-        for index in [k for k in shorts if k <= high_bucket]:
-            del shorts[index]
+        for side, book, hit in (("longs", longs, [k for k in longs if k >= low_bucket]),
+                                ("shorts", shorts, [k for k in shorts if k <= high_bucket])):
+            if not hit:
+                continue
+            book_usd = sum(sum(v) for v in book.values())
+            usd = sum(sum(book[k]) for k in hit)
+            if usd >= MAP_MIN_USD:
+                price = sum(_bucket_price(k) * sum(book[k]) for k in hit) / usd
+                sweeps.append({"t": t, "side": side, "usd": round(usd, 2), "price": round(price, 8),
+                               "book_usd": round(book_usd, 2)})
+            for index in hit:
+                del book[index]
 
         current_oi = by_time_oi.get(t)
         if current_oi is not None and previous_oi:
@@ -122,7 +135,7 @@ def estimate_levels(bars: list[dict], oi: list[dict], ratios: list[dict] | None 
                 out.append([round(price, 8), side] + [round(x) for x in v])
         return out
 
-    return {"price": last_close, "longs": strongest(longs), "shorts": strongest(shorts),
+    return {"price": last_close, "longs": strongest(longs), "shorts": strongest(shorts), "sweeps": sweeps,
             "map": {"leverage": levs, "rows": sorted(mapped(longs, "l") + mapped(shorts, "s"))}}
 
 
@@ -236,11 +249,18 @@ def _series_value(row: dict, *names):
     return None
 
 
+SERIES_KEYS = ("price", "high", "low", "oi", "ls", "funding", "liq_long", "liq_short", "seen")
+# seen (7 Dec 2026): when we first fetched the hour after it had closed (epoch seconds), so a replay of a moment T can
+# use only the hours we really had by T (decision E, docs/design/point_in_time.md). None while the hour is forming.
+
+
 def build_series(bars, oi, ratios, funding, liquidations) -> dict:
     """Hourly series for the Leverage & liquidations section, lined up on the price bars.
 
     funding rows carry o/h/l/c (the close is used); liquidation rows carry l (longs
-    liquidated, USD) and s (shorts liquidated, USD), added up across markets.
+    liquidated, USD) and s (shorts liquidated, USD), added up across markets. liquidations=None means they could not
+    be fetched: those hours hold None (unknown), not 0. high and low (7 Dec 2026) let the levels be rebuilt from the
+    stored series alone, so an hourly update only fetches the newest hours.
     """
     oi_at = {int(r["t"]): float(r["c"]) for r in oi or [] if _ok(r.get("c"))}
     ratio_at = {int(r["t"]): _series_value(r, "r") for r in ratios or [] if r.get("t") is not None}
@@ -254,7 +274,8 @@ def build_series(bars, oi, ratios, funding, liquidations) -> dict:
             t = int(r["t"])
             longs_at[t] = longs_at.get(t, 0.0) + (_series_value(r, "l") or 0.0)
             shorts_at[t] = shorts_at.get(t, 0.0) + (_series_value(r, "s") or 0.0)
-    series = {"t": [], "price": [], "oi": [], "ls": [], "funding": [], "liq_long": [], "liq_short": []}
+    known = liquidations is not None
+    series = {"t": [], **{k: [] for k in SERIES_KEYS}}
     for bar in sorted(bars or [], key=lambda row: int(row["t"])):
         price = _series_value(bar, "c")
         if price is None:
@@ -262,12 +283,45 @@ def build_series(bars, oi, ratios, funding, liquidations) -> dict:
         t = int(bar["t"])
         series["t"].append(t)
         series["price"].append(price)
+        series["high"].append(_series_value(bar, "h"))
+        series["low"].append(_series_value(bar, "l"))
         series["oi"].append(oi_at.get(t))
         series["ls"].append(ratio_at.get(t))
         series["funding"].append(funding_at.get(t))
-        series["liq_long"].append(round(longs_at.get(t, 0.0), 2))
-        series["liq_short"].append(round(shorts_at.get(t, 0.0), 2))
+        series["liq_long"].append(round(longs_at.get(t, 0.0), 2) if known else None)
+        series["liq_short"].append(round(shorts_at.get(t, 0.0), 2) if known else None)
     return series
+
+
+def merge_series(old: dict | None, new: dict, since: int | None = None) -> dict:
+    """The stored hourly series with newly fetched hours laid over it, oldest first, keeping hours from `since`
+    (epoch seconds) on. An hour still forming (or not yet settled) takes the newest fetch, except where it has no value
+    and the stored one does; an hour already stamped "seen" keeps the values we had then, so the stored series is what
+    we knew at each moment and a replay can trust it (decision E)."""
+    rows: dict[int, dict] = {}
+    for src in (old or {}, new or {}):
+        for i, t in enumerate(src.get("t") or []):
+            row = rows.setdefault(int(t), {})
+            for k in SERIES_KEYS:
+                values = src.get(k) or []
+                v = values[i] if i < len(values) else None
+                if row.get("seen") is not None:
+                    continue                      # a closed hour we already had keeps what we had then (point in time)
+                if v is not None or k not in row:
+                    row[k] = v
+    keep = sorted(t for t in rows if since is None or t >= since)
+    return {"t": keep, **{k: [rows[t].get(k) for t in keep] for k in SERIES_KEYS}}
+
+
+def levels_from_series(series: dict) -> dict:
+    """The levels (and sweeps) rebuilt from a stored hourly series alone."""
+    t = series.get("t") or []
+    col = lambda k: series.get(k) or [None] * len(t)  # noqa: E731
+    bars = [{"t": x, "h": h, "l": lo, "c": c} for x, h, lo, c in zip(t, col("high"), col("low"), col("price"))
+            if h is not None and lo is not None and c is not None]
+    oi = [{"t": x, "c": v} for x, v in zip(t, col("oi")) if v is not None]
+    ratios = [{"t": x, "r": v} for x, v in zip(t, col("ls")) if v is not None]
+    return estimate_levels(bars, oi, ratios)
 
 
 DAILY_DAYS = 400               # a year of daily funding and long/short for the daily positioning signals
@@ -281,146 +335,247 @@ def build_daily(funding: list[dict], ratios: list[dict]) -> dict:
     return {"t": days, "funding": [f.get(t) for t in days], "ls": [r_at.get(t) for t in days]}
 
 
-def calls_for(markets: list[dict]) -> int:
-    """Coinalyze calls one coin costs: open interest and liquidations per market,
-    plus price, funding and the long/short ratio from one market each, and the
-    daily funding and long/short series."""
-    return 2 * len(markets) + 5
+SETTLE = 300                   # seconds after an hour closes before its numbers are taken as final
+INCREMENT_HOURS = 4            # an update fetches the last 4 hours (the newest is still forming) and keeps the rest
+DAILY_EVERY_HOURS = 20         # the daily funding and long/short series are fetched about once a day
 
 
-def levels_for_coin(client: Coinalyze, markets: list[dict], hours: int = LOOKBACK_HOURS) -> dict:
+def _incremental(previous: dict | None, symbols: list[str], now: float) -> bool:
+    """A stored record this update can build on: same markets, with highs and lows, and no gap of a day or more."""
+    series = (previous or {}).get("series") or {}
+    t = series.get("t") or []
+    return bool(previous and previous.get("status") == "ok" and previous.get("markets") == symbols
+                and t and series.get("high") and now - int(t[-1]) < 24 * 3600)
+
+
+def calls_for(markets: list[dict], previous: dict | None = None, now: float | None = None) -> int:
+    """Coinalyze calls one coin costs (each symbol is one call): open interest and liquidations per market, plus
+    price, funding and the long/short ratio from one market each, and the daily funding and long/short series when
+    they are due."""
+    now = now or time.time()
+    daily_due = now - float((previous or {}).get("daily_at") or 0) >= DAILY_EVERY_HOURS * 3600
+    return 2 * len(markets) + 3 + (2 if daily_due else 0)
+
+
+def levels_for_coin(client: Coinalyze, markets: list[dict], hours: int = LOOKBACK_HOURS,
+                    previous: dict | None = None, now: float | None = None, daily: bool = True) -> dict:
     """Fetch the coin's data from its chosen markets, estimate its levels, and keep
-    the hourly series behind them for the Leverage & liquidations section."""
+    the hourly series behind them for the Leverage & liquidations section.
+
+    With a usable stored record (7 Dec 2026) only the last INCREMENT_HOURS are fetched and laid over the stored
+    series, which then keeps its last `hours`; the levels are rebuilt from the whole series, so the answer is the
+    same as a full fetch. That keeps an hourly update of the top 100 coins inside Coinalyze's 40 calls a minute."""
+    now = now or time.time()
     symbols = [str(m["symbol"]) for m in markets]
-    oi_by_symbol = client.history("/open-interest-history", symbols, hours, convert_to_usd="true")
+    step = _incremental(previous, symbols, now)
+    span = INCREMENT_HOURS if step else hours
+    oi_by_symbol = client.history("/open-interest-history", symbols, span, convert_to_usd="true")
     lead = symbols[0]
-    bars = client.history("/ohlcv-history", [lead], hours).get(lead, [])
+    bars = client.history("/ohlcv-history", [lead], span).get(lead, [])
     ratio_market = next((m for m in markets if m.get("has_long_short_ratio_data")), None)
     ratios = []
     if ratio_market:
-        ratios = client.history("/long-short-ratio-history", [str(ratio_market["symbol"])], hours).get(
+        ratios = client.history("/long-short-ratio-history", [str(ratio_market["symbol"])], span).get(
             str(ratio_market["symbol"]), []
         )
     oi = combine_open_interest(oi_by_symbol.values())
-    result = estimate_levels(bars, oi, ratios)
-    result["markets"] = symbols
+    result: dict = {"markets": symbols}
     # The extras are for display. A failure here must not lose the levels.
-    funding, liquidations = [], []
+    funding, liquidations = [], None
     try:
-        funding = client.history("/funding-rate-history", [lead], hours).get(lead, [])
+        funding = client.history("/funding-rate-history", [lead], span).get(lead, [])
     except RateLimited:
         raise
     except Exception as exc:
         result["funding_error"] = str(exc)[:120]
     try:
         liquidations = list(
-            client.history("/liquidation-history", symbols, hours, convert_to_usd="true").values()
+            client.history("/liquidation-history", symbols, span, convert_to_usd="true").values()
         )
     except RateLimited:
         raise
     except Exception as exc:
         result["liquidation_error"] = str(exc)[:120]
-    result["series"] = build_series(bars, oi, ratios, funding, liquidations)
-    try:                                   # daily series for the daily positioning signals
-        funding_d = client.daily("/funding-rate-history", [lead], DAILY_DAYS).get(lead, [])
-        ratios_d = (client.daily("/long-short-ratio-history", [str(ratio_market["symbol"])], DAILY_DAYS)
-                    .get(str(ratio_market["symbol"]), []) if ratio_market else [])
-        result["daily"] = build_daily(funding_d, ratios_d)
-    except RateLimited:
-        raise
-    except Exception as exc:
-        result["daily_error"] = str(exc)[:120]
+    fresh = build_series(bars, oi, ratios, funding, liquidations)
+    # an hour counts as had once it closed SETTLE seconds ago (the exchanges' last reports for it are in by then)
+    fresh["seen"] = [int(now) if int(t) + 3600 + SETTLE <= now else None for t in fresh["t"]]
+    series = merge_series((previous or {}).get("series") if step else None, fresh, since=int(now) - hours * 3600)
+    result.update(levels_from_series(series))
+    result["series"] = series
+    if not daily:
+        pass
+    elif now - float((previous or {}).get("daily_at") or 0) < DAILY_EVERY_HOURS * 3600 and (previous or {}).get("daily"):
+        result["daily"], result["daily_at"] = previous["daily"], previous["daily_at"]
+    else:
+        try:                               # daily series for the daily positioning signals
+            funding_d = client.daily("/funding-rate-history", [lead], DAILY_DAYS).get(lead, [])
+            ratios_d = (client.daily("/long-short-ratio-history", [str(ratio_market["symbol"])], DAILY_DAYS)
+                        .get(str(ratio_market["symbol"]), []) if ratio_market else [])
+            result["daily"], result["daily_at"] = build_daily(funding_d, ratios_d), int(now)
+        except RateLimited:
+            raise
+        except Exception as exc:
+            result["daily_error"] = str(exc)[:120]
+            if (previous or {}).get("daily"):
+                result["daily"], result["daily_at"] = previous["daily"], previous.get("daily_at")
+    if (previous or {}).get("usual"):
+        result["usual"] = previous["usual"]          # the 30-day baselines, refreshed daily from the archive
+    if (previous or {}).get("usuals"):
+        result["usuals"] = previous["usuals"]
     return result
+
+
+USUALS_KEPT = 8                # earlier usual hours kept with a record, so a replay of the last week finds its own
+
+
+def with_usual(record: dict, usual: dict | None) -> dict:
+    """The record with today's usual hour, the one it replaces kept in "usuals" (newest first)."""
+    old = record.get("usual")
+    if usual and (not old or old.get("to") != usual.get("to")):
+        record["usuals"] = ([old] if old else []) + [u for u in record.get("usuals") or [] if u.get("to") != (old or {}).get("to")]
+        record["usuals"] = record["usuals"][:USUALS_KEPT]
+        record["usual"] = usual
+    return record
 
 
 # ---------------------------------------------------------------- worker step
 
-def refresh_due(supabase, catalog: dict, api_key: str, crypto_ticker, budget: int = 30) -> None:
-    """Update the stored levels of watched coins older than an hour, oldest first.
+CALLS_PER_MINUTE = 36          # Coinalyze allows 40 calls a minute per key; a little room for the clock's slack
+TOP_COINS = 100                # the top coins by market cap kept up to date (the fast funnels' pool), besides watched ones
 
-    Stays within Coinalyze's 40 calls a minute: a run spends at most `budget` calls,
-    and a 429 answer ends the step until the next run. crypto_ticker maps a watchlist
-    id to its ticker (SUI, BTC, ...).
+
+class Pacer:
+    """Keeps a run under CALLS_PER_MINUTE: before a coin's calls, waits until the last minute has room for them."""
+
+    def __init__(self, per_minute: int = CALLS_PER_MINUTE, clock=time.monotonic, sleep=time.sleep):
+        self.per_minute, self.clock, self.sleep = per_minute, clock, sleep
+        self.spent: list[tuple[float, int]] = []
+
+    def wait_for(self, calls: int) -> None:
+        while True:
+            now = self.clock()
+            self.spent = [(t, n) for t, n in self.spent if now - t < 60]
+            if sum(n for _t, n in self.spent) + calls <= self.per_minute or not self.spent:
+                self.spent.append((now, calls))
+                return
+            self.sleep(max(0.5, 60 - (now - self.spent[0][0]) + 0.2))
+
+
+def coins_to_refresh(supabase, catalog: dict, top: int = TOP_COINS) -> dict[str, str]:
+    """{coin id: ticker or ""} for the watched coins and the top `top` coins of the crypto universe."""
+    coins = {str(asset_id): "" for kind, asset_id in catalog if kind == "Crypto"}
+    try:
+        rows = (supabase.table("crypto_universe").select("coin_id, symbol, rank").eq("included", True)
+                .order("rank").limit(top).execute().data or [])
+    except Exception:
+        rows = []
+    for r in rows:
+        if r.get("coin_id"):
+            coins[str(r["coin_id"])] = str(r.get("symbol") or "").upper()
+    return coins
+
+
+def refresh_due(supabase, catalog: dict, api_key: str, crypto_ticker, budget: int = 30, top: int = 0,
+                pacer: Pacer | None = None, deadline: float | None = None, usual: dict | None = None) -> dict:
+    """Update the stored levels of coins older than an hour, oldest first, and return counts.
+
+    The hourly derivatives job (derivatives_job.py, 7 Dec 2026) passes top=100 and a Pacer: it covers the watched
+    coins and the top 100, fetching only each coin's newest hours (levels_for_coin), at most `budget` calls, stopping
+    at `deadline` (time.monotonic()). A 429 answer ends the run; the next one carries on. crypto_ticker maps a coin id
+    to its ticker (SUI, BTC, ...). usual: {asset_key: 30-day baselines} from the archive, stored with each record.
     """
     from market_store import asset_market_key
-
-    coins = [str(asset_id) for kind, asset_id in catalog if kind == "Crypto"]
+    counts = {"due": 0, "ok": 0, "no_market": 0, "error": 0, "calls": 0, "stopped": ""}
+    coins = coins_to_refresh(supabase, catalog, top) if top else {str(a): "" for k, a in catalog if k == "Crypto"}
     if not coins or not api_key:
         if coins and not api_key:
             print("Liquidation levels skipped: set the COINALYZE_API_KEY secret for the background worker.")
-        return
+        return counts
     keys = {asset_market_key("Crypto", coin): coin for coin in coins}
     try:
-        rows = (
-            supabase.table("asset_market")
-            .select("asset_key, liq_updated_at")
-            .in_("asset_key", list(keys))
-            .execute()
-            .data
-            or []
-        )
+        rows = []
+        listed = list(keys)
+        for i in range(0, len(listed), 100):
+            rows += (supabase.table("asset_market").select("asset_key, liq_updated_at, liq_levels")
+                     .in_("asset_key", listed[i:i + 100]).execute().data or [])
     except Exception as exc:
         print(f"Liquidation levels skipped. Run the latest supabase_rls.sql. {str(exc)[:160]}")
-        return
-    stamps = {str(row.get("asset_key")): _epoch(row.get("liq_updated_at")) for row in rows}
+        return counts
+    stored = {str(row.get("asset_key")): row for row in rows}
     now = time.time()
     due = sorted(
-        (stamps.get(key) or 0.0, key)
+        (_epoch((stored.get(key) or {}).get("liq_updated_at")) or 0.0, key)
         for key in keys
-        if key in stamps and now - (stamps.get(key) or 0.0) >= REFRESH_SECONDS
+        if now - (_epoch((stored.get(key) or {}).get("liq_updated_at")) or 0.0) >= REFRESH_SECONDS - 600
     )
+    counts["due"] = len(due)
     if not due:
-        return
-
+        return counts
     client = Coinalyze(api_key)
     try:
+        if pacer:
+            pacer.wait_for(2)
         markets = client.get("/future-markets")
         exchanges = client.get("/exchanges")
         client.calls += 2
     except RateLimited:
         print("Liquidation levels: Coinalyze rate limit reached; trying again next run.")
-        return
+        counts["stopped"] = "rate limit"
+        return counts
     except Exception as exc:
         print(f"Liquidation levels: Coinalyze market list failed: {str(exc)[:160]}")
-        return
+        counts["stopped"] = "market list"
+        return counts
 
     for _stamp, key in due:
         coin = keys[key]
-        ticker = (crypto_ticker(coin) or "").upper()
+        ticker = (coins.get(coin) or crypto_ticker(coin) or "").upper()
         chosen = pick_markets(markets, exchanges, ticker) if ticker else []
-        if client.calls + calls_for(chosen) > budget:
+        previous = (stored.get(key) or {}).get("liq_levels")
+        previous = previous if isinstance(previous, dict) else None
+        cost = calls_for(chosen, previous, now) if chosen else 0
+        if client.calls + cost > budget:
+            counts["stopped"] = "budget"
             break
+        if deadline is not None and time.monotonic() > deadline:
+            counts["stopped"] = "time"
+            break
+        if pacer and cost:
+            pacer.wait_for(cost)
         stored_at = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
         if not chosen:
             record = {"status": "no_market", "ticker": ticker}
         else:
             try:
-                record = levels_for_coin(client, chosen)
+                record = levels_for_coin(client, chosen, previous=previous)
                 record["status"] = "ok"
+                if usual and usual.get(key):
+                    with_usual(record, usual[key])
             except RateLimited:
                 print("Liquidation levels: Coinalyze rate limit reached; trying again next run.")
+                counts["stopped"] = "rate limit"
                 break
             except Exception as exc:
                 record = {"status": "error", "detail": str(exc)[:200]}
+        counts[record["status"]] = counts.get(record["status"], 0) + 1
         try:
-            (
-                supabase.table("asset_market")
-                .update({"liq_levels": record, "liq_updated_at": stored_at}, returning="minimal")
-                .eq("asset_key", key)
-                .execute()
-            )
-            print(f"Liquidation levels for {ticker or coin}: {record.get('status')}")
+            supabase.table("asset_market").upsert(
+                {"asset_key": key, "kind": "Crypto", "asset_id": coin, "liq_levels": record, "liq_updated_at": stored_at},
+                on_conflict="asset_key", returning="minimal").execute()
         except Exception as exc:
-            print(f"Liquidation levels for {ticker or coin} could not be saved: {str(exc)[:160]}")
+            print(f"Liquidation levels: one coin could not be saved: {str(exc)[:160]}")
         if record.get("status") == "ok":
             save_history(supabase, key, stored_at, record)
+    counts["calls"] = client.calls
+    return counts
 
 
-HISTORY_DAYS = 30
+HISTORY_DAYS = 2               # the classic app compares the last two snapshots; no more is read
 
 
 def save_history(supabase, key: str, stored_at: str, record: dict) -> None:
-    """Keep one snapshot per coin per update, for 30 days, so changes can be shown."""
+    """Keep one snapshot per coin per update, for HISTORY_DAYS, so the change since the last update can be shown. (Kept
+    short since 7 Dec 2026: the hourly series are archived on the reports branch instead, derivatives_archive.py.)"""
     series = record.get("series") or {}
 
     def last(name):

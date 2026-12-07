@@ -334,7 +334,23 @@ def provided_groups() -> dict[str, tuple[str, dict]]:
         "starter:flow": ("Flow", labelled_starter("starter:flow")),
         "starter:trend-weekly": ("Trend (weekly)", _weekly("starter:trend")),
         "starter:breakout": ("Recent structure break", _breakout_group()),
+        **_fast_groups(),
     }
+
+
+def _fast_groups() -> dict[str, tuple[str, dict]]:
+    """The recency Groups inside the fast funnels' Sets (funnel_templates, 7 Dec 2026): a structure break in the last
+    2 four-hour candles, an RSI divergence in the last 3 hourly candles, each way."""
+    import funnel_templates as ft
+
+    out = {}
+    for signal_id, label, tf, within in (("structure.breaks", "Structure break", "4h", 2),
+                                         ("ta.divergence.rsi", "RSI divergence", "1h", 3)):
+        for direction in ("bullish", "bearish"):
+            body = ft._recent_events_group(signal_id, label, tf, direction, within)["snapshot"]
+            alias = f"starter:recent-{signal_id.split('.')[-1]}-{tf}-{direction}"
+            out[alias] = (body["name"], body)
+    return out
 
 
 def sonar_confluence_sets() -> dict[str, dict]:

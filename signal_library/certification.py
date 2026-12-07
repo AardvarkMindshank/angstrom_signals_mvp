@@ -23,7 +23,7 @@ CODE_FILES = ("signal_library/core.py", "signal_library/context.py", "signal_lib
               "signal_library/signals_basic.py", "signal_library/signals_ta.py", "signal_library/signals_market.py",
               "signal_library/swings.py", "signal_library/replay.py", "signal_library/signals_components.py",
               "signal_library/signals_sentiment.py", "signal_library/signals_candles.py", "signal_library/signals_oscillators.py", "signal_library/signals_options.py", "signal_library/signals_sonar.py", "signal_library/signals_shapes.py", "signal_library/signals_levels.py", "signals_v2.py", "score_colours.py", "scoring.py", "regime.py",
-              "chart_data.py")
+              "chart_data.py", "liquidation_levels.py", "signal_library/signals_news.py")
 
 
 @lru_cache(maxsize=1)

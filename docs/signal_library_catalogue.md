@@ -165,6 +165,15 @@ Generated from the registry (`signal_library.REGISTRY.catalogue()`) by `signal_c
 - **Interpretation:** Regular divergence: price makes a new extreme the indicator does not confirm (possible exhaustion). Hidden divergence: price holds a higher low / lower high while the indicator overshoots (possible continuation). Each event lists the price and indicator swing points, when it was confirmed, the confirmation delay and the price that invalidates it. Not a trade signal by itself.
 - **Limitations:** Confirmation needs `right` closed candles after the swing, so events arrive late by design. In strong trends regular divergences can repeat many times before any turn. Swing settings change what counts.
 
+### News on the asset — `news.asset@1`
+
+- **Category:** news · **Output:** observation · **Unit:** counts, mood and labels · **Scope:** asset
+- **Timeframes:** 1h · **Data:** news, candles
+- **Parameters:** `hours` = 6 (the recent window, in hours)
+- **Calculation:** From the news wire's events about this asset that two or more outlets carried, as known at the time: how many events and outlets in the last `hours`, against the asset's usual (the 7 days before); their outlet-weighted mood (-1 to +1) and its swing from the `hours` before; whether a market-wide shock broke (a story 10 or more outlets carried within 3 hours, in the last `hours`, clearly good or bad); the price move over `hours` in usual moves (the mean hourly move of the last 30 days, scaled by the square root of the hours), and a quiet move: 2 or more usual moves with no event behind it. Sell the news: an event that was expected (tagged so, or in the news for 2 days or more) landed in the last day with clearly good news carried by 4 or more outlets, after the 7 days before it rose 1.5 or more usual weekly moves ('watch'), and the price is now below where it was when the news landed ('showing'). Bad news priced in mirrors it. Also: days to the next scheduled event a headline named for this asset.
+- **Interpretation:** How much news there is on the asset, which way it reads, and whether the price agrees. A quiet move is a price move with no story behind it (a flush or squeeze rather than news). Sell the news: good news that was already expected and already in the price can mark a top; bad news priced in can mark a bottom.
+- **Limitations:** AI-tagged headlines, not articles; tags can be wrong. Ripples' history starts on 3 Dec 2026 and outlets have been stamped with when the wire found them since 7 Dec 2026, so replays before then count fewer outlets. Small assets often have no news at all ('none'), which says nothing either way. Not tested for what followed.
+
 ### Crowding — `insights.crowding@1`
 
 - **Category:** positioning · **Output:** observation · **Unit:** score · **Scope:** crypto_asset
@@ -207,14 +216,23 @@ Generated from the registry (`signal_library.REGISTRY.catalogue()`) by `signal_c
 - **Interpretation:** Where leveraged positions would be forced closed if price got there, by estimate.
 - **Limitations:** An estimate from public open interest, not exchange order data: actual leverage and stops are unknown. Not a liquidation heatmap.
 
-### Liquidations (24h) — `positioning.liquidations@1`
+### Liquidation sweep — `positioning.liquidation_sweep@1`
+
+- **Category:** positioning · **Output:** observation · **Unit:** labels and US$ · **Scope:** crypto_asset
+- **Timeframes:** 1h · **Data:** derivatives
+- **Parameters:** `hours` = 6 (how far back a sweep counts, in hours); `confirm` = 2.0 (reported liquidations in the sweep hour, times the usual hour)
+- **Calculation:** From the liquidation-level estimate rebuilt each hour: the biggest hour in the window in which the price traded through estimated long levels (below) or short levels (above), how much the estimate held there (US$, and as a share of that side's whole estimated book just before), and its money-weighted price. Confirmed when the liquidations actually reported in that hour were at least `confirm` times the coin's usual hour and open interest fell in that hour (positions really closed). Reclaimed when the last close is back above the swept long level (below the swept short level).
+- **Interpretation:** A long sweep that is confirmed and reclaimed is the classic flush: leveraged longs forced out, sellers exhausted, price back above. The mirror for shorts is a squeeze.
+- **Limitations:** The levels are an estimate from public open interest and an assumed leverage mix, not exchange order data. Hourly: a sweep inside an hour is seen at that hour's close. Needs the record kept since 7 Dec 2026 (sweeps and the usual hour); older records give no answer.
+
+### Liquidations — `positioning.liquidations@1`
 
 - **Category:** positioning · **Output:** observation · **Unit:** USD · **Scope:** crypto_asset
 - **Timeframes:** 1h · **Data:** derivatives
 - **Parameters:** `hours` = 24 (window in hours)
-- **Calculation:** Sum of reported long and short liquidations (US$) over the window across the coin's markets, the longs' share of the total, and the largest single hour.
-- **Interpretation:** Which side has been forced out recently, and how much. Reported data.
-- **Limitations:** Exchanges under-report liquidations; totals are a floor, not the full amount.
+- **Calculation:** Sum of reported long and short liquidations (US$) over the window across the coin's markets, the longs' share of the total, and the largest single hour. Since 7 Dec 2026 also the same amounts as a share of the open interest at the start of the window (the same scale for Bitcoin and a small coin), and compared with the coin's usual window of that length over the last 30 days (1 = usual, 3 = three times usual), from the hourly archive.
+- **Interpretation:** Which side has been forced out recently, and how much, against the coin's own size and its usual. Reported data.
+- **Limitations:** Exchanges under-report liquidations; totals are a floor, not the full amount. 'Compared with usual' needs 3 days of archived hours for the coin, and is empty until then.
 
 ### Long/short account ratio (daily) — `positioning.long_short@1`
 

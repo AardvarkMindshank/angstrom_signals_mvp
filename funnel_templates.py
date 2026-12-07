@@ -152,6 +152,7 @@ def library() -> dict[str, dict]:
         out[library_key("wave", direction)] = wave_turn_set(direction)
         out[library_key("divergence", direction)] = divergence_set(direction)
     out.update(trader_library())
+    out.update(fast_library())
     return out
 
 
@@ -204,6 +205,7 @@ def explanations() -> dict[str, tuple[str, str, str, str]]:
             "Divergences are confirmed late (5 candles) and repeat in strong trends. Nobody has tested what followed "
             "these answers.")
     out.update(trader_explanations())
+    out.update(fast_explanations())
     return out
 
 
@@ -375,8 +377,231 @@ def top_funnel(direction: str, market: str = "crypto") -> dict:
             "market": market, "stages": stages}
 
 
-PROVIDED_FUNNELS = {"trend": trend_funnel, "dip": dip_funnel, "top": top_funnel}
-FUNNEL_NAMES = {"trend": "Trend funnel", "dip": "Dip / rally entry funnel", "top": "Top / bottom warning funnel"}
+# ------------------------------------------------------------------------------------------------ the fast funnels
+# For day traders (7 Dec 2026, agreed with Angus): they react within the hour, in both directions, on the 4-hour,
+# 1-hour and 15-minute candles (the daily chart is context, never a gate), checked every 15 minutes on the top 100
+# coins. Built only from library signals. News from Ripples is shown beside each candidate as a light (news.asset), not
+# used as a gate. The flush funnel is crypto only (liquidations).
+FAST_WORDS = {"15m": "15-minute", "1h": "1-hour", "4h": "4-hour"}
+FAST_KINDS = ("breakout", "capitulation", "flush", "pullback")
+FAST_POOL = {"top": 100}
+
+
+def _rule(member, field=None, **op):
+    return {"member": member, **({"field": field} if field else {}), **op}
+
+
+def _recent_events_group(signal_id: str, label: str, timeframe: str, direction: str, within: int) -> dict:
+    """A Group whose condition 'recent' is met when the signal printed a bullish (bearish) event in the last `within`
+    candles. Set rules can't say "within N candles" yet, so the recency lives in a Group condition (as prism's
+    "Breakout with volume")."""
+    import signal_groups as sg
+
+    word = FAST_WORDS.get(timeframe, timeframe)
+    thing = label[0].lower() + label[1:] if not label[:3].isupper() else label     # "structure break", "RSI divergence"
+    if signal_id == "structure.breaks":            # break events carry a kind and a direction
+        ways = {"up_kinds": ["BOS", "CHoCH", "break"], "down_kinds": ["BOS", "CHoCH", "break"]}
+        pick = {"direction": direction}
+    else:                                          # divergence events carry a type (regular/hidden, bullish/bearish)
+        ways = {"up_types": ["regular_bullish", "hidden_bullish"], "down_types": ["regular_bearish", "hidden_bearish"]}
+        pick = {"type_in": [f"regular_{direction}", f"hidden_{direction}"]}
+    body = {
+        "schema": "angstrom.group/1", "name": f"Recent {direction} {thing} ({word})", "lineage_version": 3,
+        "question": f"Was there a {direction} {thing} within the last {within} candles ({word})?",
+        "score": {"method": "weighted_mean", "range": [-1, 1], "min_coverage": {"num": 1, "den": 1},
+                  "meaning": f"+1: only upward events in the last {within} candles; -1: only downward; 0: none or both."},
+        "members": [{"key": "ev", "label": f"{word.capitalize()} {thing}", "role": "score", "category": "structure",
+                     "ref": {"id": signal_id, "version": 1, "timeframe": timeframe, "params": {}},
+                     "weight": 1, "when_unavailable": "exclude",
+                     "transform": {"kind": "events", "version": 1, "within_candles": within, **ways}}],
+        "conditions": [{"key": "recent", "label": f"A {direction} {thing} within the last {within} candles ({word})",
+                        "kind": "confirmation", "rule": {"member": "ev", "events": {**pick, "within_candles": within}}}],
+    }
+    return {"key": "recent", "snapshot": body,
+            "provenance": {"source_config": "provided", "note": f"a recent {direction} {thing}",
+                           "content_sha256": sg.content_sha256(body)}}
+
+
+RECENT = {"group": "recent", "condition": "recent", "state": {"eq": "met"}}
+
+
+def fast_set(kind: str, step: int, direction: str) -> dict:
+    """The Set of one fast funnel's stage (step 1, 2 or 3; 4-hour, 1-hour, 15-minute; the flush funnel: 1-hour,
+    1-hour, 15-minute). Long and short mirror each other."""
+    up = direction == "long"
+    side, other = ("bullish", "bearish") if up else ("bearish", "bullish")
+    anchor = "swing_low" if up else "swing_high"
+    if kind == "breakout":
+        if step == 1:
+            return {**BASE, "name": f"4-hour {'breakout' if up else 'breakdown'} on heavy volume",
+                    "purpose": f"On the 4-hour candles, a close {'above the last swing high' if up else 'below the last swing low'} "
+                               "(a structure break) in the last 2 candles, and the last candle traded at least 1.3 "
+                               "times its usual volume.",
+                    "groups": [_recent_events_group("structure.breaks", "Structure break", "4h", side, 2)],
+                    "standalone": [_item("vol", "Relative volume", "volume.relative", "4h")],
+                    "decision": {"version": 1, "rule": {"all": [RECENT, _rule("vol", gte=1.3)]}}}
+        if step == 2:
+            return {**BASE, "name": f"1-hour follow-through {'above' if up else 'below'} the VWAP",
+                    "purpose": f"On the 1-hour candles, the close is {'above' if up else 'below'} the VWAP anchored at "
+                               f"the last swing {'low' if up else 'high'}, and the last candle closed "
+                               f"{'higher' if up else 'lower'} than the one before: the move is carrying on.",
+                    "standalone": [_item("vwap", "Anchored VWAP", "level.avwap", "1h", anchor=anchor),
+                                   _item("candle", "Last candle", "candle.shape", "1h", average=10)],
+                    "decision": {"version": 1, "rule": {"all": [
+                        _rule("vwap", "position", eq="above" if up else "below"),
+                        _rule("candle", "close_vs_previous", eq="higher" if up else "lower")]}}}
+        return {**BASE, "name": f"15-minute retest {'holds' if up else 'fails'}",
+                "purpose": f"On the 15-minute candles, the price came back to the VWAP and closed "
+                           f"{'above' if up else 'below'} it, or has just crossed back {'above' if up else 'below'} it, "
+                           f"with the last candle {'green' if up else 'red'}.",
+                "standalone": [_item("vwap", "Anchored VWAP", "level.avwap", "15m", anchor=anchor),
+                               _item("candle", "Last candle", "candle.shape", "15m", average=10)],
+                "decision": {"version": 1, "rule": {"all": [
+                    {"any": [_rule("vwap", "retest_from_above" if up else "retest_from_below", eq=True),
+                             _rule("vwap", "crossed_up" if up else "crossed_down", eq=True)]},
+                    _rule("candle", "colour", eq="green" if up else "red")]}}}
+    if kind == "capitulation":
+        if step == 1:
+            return {**BASE, "name": f"4-hour {'capitulation' if up else 'blow-off'}",
+                    "purpose": f"On the 4-hour candles, the close is {'at or below the lower' if up else 'at or above the upper'} "
+                               f"Bollinger band, the last 7 candles {'fell' if up else 'rose'} at least 2 expected moves, "
+                               "and the last candle traded at least 1.5 times its usual volume: a stretched, "
+                               f"{'panicky' if up else 'euphoric'} move.",
+                    "standalone": [_item("bb", "Bollinger position", "bollinger.position", "4h"),
+                                   _item("move", "7-candle move", "move.seven_day", "4h"),
+                                   _item("vol", "Relative volume", "volume.relative", "4h")],
+                    "decision": {"version": 1, "rule": {"all": [
+                        _rule("bb", "position", **({"lte": 0.05} if up else {"gte": 0.95})),
+                        _rule("move", "move_in_expected_units", **({"lte": -2} if up else {"gte": 2})),
+                        _rule("vol", gte=1.5)]}}}
+        if step == 2:
+            dot = "big_green_dot_ago" if up else "big_red_dot_ago"
+            return {**BASE, "name": f"1-hour {'turn up' if up else 'turn down'}",
+                    "purpose": f"On the 1-hour candles, a sign the {'selling' if up else 'buying'} is spent: a big "
+                               f"{'green' if up else 'red'} Sonar dot in the last 3 candles, {'green' if up else 'red'} "
+                               f"dot pressure building, or a {side} RSI divergence in the last 3 candles.",
+                    "groups": [_recent_events_group("ta.divergence.rsi", "RSI divergence", "1h", side, 3)],
+                    "standalone": [_item("marks", "Sonar markers", "sonar.markers", "1h"),
+                                   _item("press", "Dot pressure", "osc.dot_pressure", "1h")],
+                    "decision": {"version": 1, "rule": {"any": [
+                        _rule("marks", dot, lte=2), _rule("press", "building", eq="green" if up else "red"), RECENT]}}}
+        return {**BASE, "name": f"15-minute VWAP {'reclaim' if up else 'loss'}",
+                "purpose": f"On the 15-minute candles, the price has crossed back {'above' if up else 'below'} the VWAP "
+                           f"anchored at the last swing {'low' if up else 'high'}, or retested it and held.",
+                "standalone": [_item("vwap", "Anchored VWAP", "level.avwap", "15m", anchor=anchor)],
+                "decision": {"version": 1, "rule": {"any": [
+                    _rule("vwap", "crossed_up" if up else "crossed_down", eq=True),
+                    _rule("vwap", "retest_from_above" if up else "retest_from_below", eq=True)]}}}
+    if kind == "flush":
+        w = "long" if up else "short"
+        if step == 1:
+            return {**BASE, "name": f"1-hour {'long flush' if up else 'short squeeze'}, confirmed",
+                    "purpose": f"In the last 6 hours the price traded through a band of estimated {w} liquidations, "
+                               f"and that hour the reported {w} liquidations were at least twice the coin's usual hour "
+                               "and open interest fell: leveraged positions were really forced out.",
+                    "standalone": [_item("sweep", "Liquidation sweep", "positioning.liquidation_sweep", "1h", hours=6)],
+                    "decision": {"version": 1, "rule": {"all": [
+                        _rule("sweep", f"{w}_swept", eq=True), _rule("sweep", f"{w}_confirmed", eq=True)]}}}
+        if step == 2:
+            return {**BASE, "name": f"One-sided {'selling' if up else 'buying'} forced out",
+                    "purpose": f"Over the last 6 hours, {'longs' if up else 'shorts'} were at least 65% of the "
+                               f"liquidations and the {w} liquidations were at least 3 times the coin's usual for 6 "
+                               "hours (as a share of open interest, so the same rule fits every coin).",
+                    "standalone": [_item("liq", "Liquidations", "positioning.liquidations", "1h", hours=6)],
+                    "decision": {"version": 1, "rule": {"all": [
+                        _rule("liq", "longs_share_pct", **({"gte": 65} if up else {"lte": 35})),
+                        _rule("liq", f"{'longs' if up else 'shorts'}_vs_usual", gte=3)]}}}
+        return {**BASE, "name": f"15-minute {'reclaim' if up else 'rejection'} of the swept level",
+                "purpose": f"The price has closed back {'above' if up else 'below'} the swept level, and on the "
+                           f"15-minute candles it is {'above' if up else 'below'} the VWAP anchored at the last swing "
+                           f"{'low' if up else 'high'}.",
+                "standalone": [_item("sweep", "Liquidation sweep", "positioning.liquidation_sweep", "1h", hours=6),
+                               _item("vwap", "Anchored VWAP", "level.avwap", "15m", anchor=anchor)],
+                "decision": {"version": 1, "rule": {"all": [
+                    _rule("sweep", f"{w}_reclaimed", eq=True), _rule("vwap", "position", eq="above" if up else "below")]}}}
+    if step == 1:
+        return {**BASE, "name": f"4-hour {'uptrend' if up else 'downtrend'}, Sonar band {'rising' if up else 'falling'}",
+                "purpose": f"On the 4-hour candles, the EMA 20 is {'above' if up else 'below'} the EMA 50 and the Sonar "
+                           f"trend band is {'rising' if up else 'falling'}.",
+                "standalone": [_item("emas", "EMA 20 vs 50", "ma.pair", "4h", kind="EMA", fast=20, slow=50),
+                               _item("marks", "Sonar markers", "sonar.markers", "4h")],
+                "decision": {"version": 1, "rule": {"all": [
+                    _rule("emas", "order", eq="fast_above" if up else "fast_below"),
+                    _rule("marks", "band_order", eq="rising" if up else "falling")]}}}
+    if step == 2:
+        return {**BASE, "name": f"1-hour {'pullback' if up else 'rally'}, momentum reset",
+                "purpose": f"On the 1-hour candles, the Stoch RSI curves are both {'low' if up else 'high'} or crossed "
+                           f"{'up from both low' if up else 'down from both high'} in the last 3 candles: a pause inside the "
+                           "4-hour trend.",
+                "standalone": [_item("srsi", "Stoch RSI pair", "osc.stoch_rsi", "1h")],
+                "decision": {"version": 1, "rule": {"any": [
+                    _rule("srsi", "pair", eq="both_low" if up else "both_high"),
+                    _rule("srsi", "cross_up_from_low_ago" if up else "cross_down_from_high_ago", lte=2)]}}}
+    return {**BASE, "name": f"15-minute {'push up' if up else 'push down'} on volume",
+            "purpose": f"On the 15-minute candles, the last candle closed {'green and higher' if up else 'red and lower'} "
+                       "than the one before, on at least its usual volume: the trend is resuming.",
+            "standalone": [_item("candle", "Last candle", "candle.shape", "15m", average=10),
+                           _item("vol", "Relative volume", "volume.relative", "15m")],
+            "decision": {"version": 1, "rule": {"all": [
+                _rule("candle", "colour", eq="green" if up else "red"),
+                _rule("candle", "close_vs_previous", eq="higher" if up else "lower"), _rule("vol", gte=1.0)]}}}
+
+
+FAST_TIMEFRAMES = {"breakout": ("4h", "1h", "15m"), "capitulation": ("4h", "1h", "15m"),
+                   "flush": ("1h", "1h", "15m"), "pullback": ("4h", "1h", "15m")}
+FAST_LABELS = {
+    "breakout": (("4-hour breakout", "4-hour breakdown"), ("1-hour follow-through", "1-hour follow-through"),
+                 ("15-minute retest", "15-minute retest")),
+    "capitulation": (("4-hour capitulation", "4-hour blow-off"), ("1-hour turn", "1-hour turn"),
+                     ("15-minute VWAP reclaim", "15-minute VWAP loss")),
+    "flush": (("Long flush (1-hour)", "Short squeeze (1-hour)"), ("Forced selling", "Forced buying"),
+              ("15-minute reclaim", "15-minute rejection")),
+    "pullback": (("4-hour uptrend", "4-hour downtrend"), ("1-hour pullback", "1-hour rally"),
+                 ("15-minute push", "15-minute push")),
+}
+FAST_NAMES = {"breakout": ("Breakout", "Breakdown"), "capitulation": ("Capitulation bounce", "Blow-off top"),
+              "flush": ("Liquidation flush", "Short squeeze"), "pullback": ("Fast trend pullback", "Fast trend rally")}
+
+
+def fast_key(kind: str, step: int, direction: str) -> str:
+    return f"fast:{kind}_{step}_{direction}"
+
+
+def fast_library() -> dict[str, dict]:
+    return {fast_key(k, n, d): fast_set(k, n, d) for k in FAST_KINDS for n in (1, 2, 3) for d in ("long", "short")}
+
+
+def fast_funnel(kind: str, direction: str, market: str = "crypto") -> dict:
+    up = direction == "long"
+    market = "crypto" if kind == "flush" else market
+    stages = [{"label": FAST_LABELS[kind][n - 1][0 if up else 1], "timeframe": FAST_TIMEFRAMES[kind][n - 1],
+               "set_body": fast_set(kind, n, direction), "set_source": {"provided": fast_key(kind, n, direction)}}
+              for n in (1, 2, 3)]
+    what = "equity" if market == "equity" else "crypto"
+    return {"name": f"{FAST_NAMES[kind][0 if up else 1]} {what} {'▲' if up else '▼'}", "direction": direction,
+            "market": market, "stages": stages, "pool": dict(FAST_POOL), "fast": True}
+
+
+def fast_explanations() -> dict[str, tuple[str, str, str, str]]:
+    caveat = ("Tested on hourly history only for the parts that history allows (see the funnel's description). A "
+              "fast setup finds charts worth a look within the hour; it is not a forecast.")
+    out = {}
+    for k in FAST_KINDS:
+        for n in (1, 2, 3):
+            for d in ("long", "short"):
+                doc = fast_set(k, n, d)
+                out[fast_key(k, n, d)] = (f"{doc['name']}: a stage of a fast funnel.", doc["purpose"],
+                                          "One stage of a fast funnel for day traders: the 4-hour sets the scene, the "
+                                          "1-hour confirms, the 15-minute times it.", caveat)
+    return out
+
+
+PROVIDED_FUNNELS = {"trend": trend_funnel, "dip": dip_funnel, "top": top_funnel,
+                    **{k: (lambda d, m="crypto", k=k: fast_funnel(k, d, m)) for k in FAST_KINDS}}
+FUNNEL_NAMES = {"trend": "Trend funnel", "dip": "Dip / rally entry funnel", "top": "Top / bottom warning funnel",
+                "breakout": "⚡ Breakout / breakdown (fast)", "capitulation": "⚡ Capitulation bounce / blow-off top (fast)",
+                "flush": "⚡ Liquidation flush / short squeeze (fast, crypto)",
+                "pullback": "⚡ Fast trend pullback / rally"}
 
 
 def provided_funnel(kind: str, direction: str, market: str = "crypto") -> dict:
@@ -386,6 +611,9 @@ def provided_funnel(kind: str, direction: str, market: str = "crypto") -> dict:
 def kind_of(stages: list[dict]) -> str:
     """Which provided funnel a funnel's stages came from (by their provided Set keys); trend when none matches."""
     keys = {str((s.get("set_source") or {}).get("provided") or "") for s in stages}
+    for k in FAST_KINDS:
+        if any(x.startswith(f"fast:{k}_") for x in keys):
+            return k
     trader = set(TRADER_KEYS.values())
     if keys & trader:
         top = {TRADER_KEYS[("extreme_1D", d)] for d in ("long", "short")} | \

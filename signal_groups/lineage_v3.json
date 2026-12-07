@@ -1,7 +1,7 @@
 {
   "schema": "angstrom.lineage/1",
   "version": 3,
-  "note": "Analytical inputs per Signal Library signal, recorded by input, not by provider (price is 'price' whether it comes from Yahoo or Coinalyze). Disjoint root sets mean separate sources only, not statistical independence. 'price' = OHLC prices; 'volume' = candle volume; 'derivatives' = Coinalyze open interest, funding, long/short and liquidations. Version 2 adds 'price' to positioning.oi_price (uses price change) and positioning.liquidation_levels (uses the current price). Groups and Sets pin the lineage version they were validated with. Not editable by users. Version 3 adds the ten component signals behind Trend, Stretch and Flow ('price', plus 'volume' for OBV and the heavy candle) and the headline-sentiment signals ('news_sentiment'). New signals are added to version 3 without changing existing entries: 'options_open_interest' = stored options open interest by strike (Deribit, Yahoo), used by options.max_pain with the underlying price. 'tides_macro' = the Tides record (market-wide macro closes and yields, tides.py); 'macro_calendar' = scheduled Fed, CPI and jobs-report release days. 'analyst_ratings' = analysts' ratings and price targets (Yahoo Finance); 'insider_filings' = insiders' Form 4 dealings; 'short_interest' = reported short interest; 'earnings_reports' = earnings forecasts and results; 'futures_positioning' = Binance futures long/short accounts, top traders, taker volume and funding.",
+  "note": "Analytical inputs per Signal Library signal, recorded by input, not by provider (price is 'price' whether it comes from Yahoo or Coinalyze). Disjoint root sets mean separate sources only, not statistical independence. 'price' = OHLC prices; 'volume' = candle volume; 'derivatives' = Coinalyze open interest, funding, long/short and liquidations. Version 2 adds 'price' to positioning.oi_price (uses price change) and positioning.liquidation_levels (uses the current price). Groups and Sets pin the lineage version they were validated with. Not editable by users. Version 3 adds the ten component signals behind Trend, Stretch and Flow ('price', plus 'volume' for OBV and the heavy candle) and the headline-sentiment signals ('news_sentiment'). New signals are added to version 3 without changing existing entries: 'options_open_interest' = stored options open interest by strike (Deribit, Yahoo), used by options.max_pain with the underlying price. 'tides_macro' = the Tides record (market-wide macro closes and yields, tides.py); 'macro_calendar' = scheduled Fed, CPI and jobs-report release days. 'analyst_ratings' = analysts' ratings and price targets (Yahoo Finance); 'insider_filings' = insiders' Form 4 dealings; 'short_interest' = reported short interest; 'earnings_reports' = earnings forecasts and results; 'futures_positioning' = Binance futures long/short accounts, top traders, taker volume and funding. 'news_wire' = Ripples' news wire stories (headlines grouped into events, AI-tagged), with the price for the reaction.",
   "roots": {
     "flows.btc_etf": [
       "tftc_btc_etf"
@@ -24,6 +24,14 @@
     ],
     "positioning.liquidations": [
       "derivatives"
+    ],
+    "news.asset": [
+      "news_wire",
+      "price"
+    ],
+    "positioning.liquidation_sweep": [
+      "derivatives",
+      "price"
     ],
     "positioning.funding": [
       "derivatives"

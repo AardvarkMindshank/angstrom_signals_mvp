@@ -143,6 +143,59 @@ def test_liquidation_sums():
     assert v["longs_usd"] == 24000.0 and v["shorts_usd"] == 72000.0 and v["longs_share_pct"] == 25.0
 
 
+def test_liquidations_against_open_interest_and_usual():
+    rec = _record()
+    rec["usual"] = {"to": "2026-11-02", "longs_pct_oi_hour": 1000.0 / 1e9 * 100 / 2, "shorts_pct_oi_hour": 3000.0 / 1e9 * 100}
+    ref = SignalRef.make(REGISTRY.get("positioning.liquidations"), "1h")
+    v = evaluate([ref], _deriv_ctx(rec))[ref.instance_key].value
+    assert 0 < v["longs_pct_oi"] < 0.01
+    # twice the usual hour in dollars, but open interest has grown about 12% since the usual was set, so as a share
+    # of open interest it is a little less than twice
+    assert 1.7 < v["longs_vs_usual"] < 1.85
+    assert 0.85 < v["shorts_vs_usual"] < 0.95
+    engine.clear_cache()
+    plain = evaluate([ref], _deriv_ctx(_record()))[ref.instance_key].value
+    assert plain["longs_vs_usual"] is None and plain["longs_pct_oi"] is not None
+
+
+def test_a_confirmed_reclaimed_long_sweep():
+    rec = _record()
+    sr = rec["series"]
+    sr["high"] = [p * 1.002 for p in sr["price"]]
+    sr["low"] = [p * 0.998 for p in sr["price"]]
+    i = len(sr["t"]) - 3                              # two hours before the last closed hour
+    sr["low"][i] = sr["price"][i] * 0.85              # a wick through the longs' estimated levels
+    sr["liq_long"][i] = 50000.0
+    sr["oi"][i] = sr["oi"][i - 1] * 0.97
+    rec["usual"] = {"to": "2026-11-02", "longs_pct_oi_hour": 1000.0 / 1e9 * 100, "shorts_pct_oi_hour": 3000.0 / 1e9 * 100}
+    ref = SignalRef.make(REGISTRY.get("positioning.liquidation_sweep"), "1h")
+    v = evaluate([ref], _deriv_ctx(rec))[ref.instance_key].value
+    assert v["long_swept"] and v["long_sweep_ago"] == 2 and v["long_swept_share_pct"] > 0
+    assert v["long_confirmed"] and v["long_reclaimed"] and v["long_reported_vs_usual"] > 2
+    assert v["long_sweep_price"] < sr["price"][i]
+
+
+def test_a_replay_only_uses_hours_seen_by_then():
+    from signal_library.signals_market import derivatives_at
+
+    rec = _record()
+    t = rec["series"]["t"]
+    rec["series"]["seen"] = [x + 3700 for x in t]
+    rec["series"]["seen"][-5] = None                   # an hour we never stamped: left out of a strict replay
+    rec["usual"] = {"to": "2026-11-03", "longs_pct_oi_hour": 1.0}
+    cut = derivatives_at(rec, NOW, strict=True)
+    assert cut["series"]["t"][-1] == t[-2]           # t[-1] closed at NOW but was first seen 100 s later
+    assert t[-5] not in cut["series"]["t"]
+    assert "usual" not in cut                         # worked out on NOW's own day: not known yet at NOW
+    live = derivatives_at(rec, NOW)
+    assert t[-5] in live["series"]["t"]
+
+
+def test_no_sweeps_in_an_old_record():
+    ref = SignalRef.make(REGISTRY.get("positioning.liquidation_sweep"), "1h")
+    assert evaluate([ref], _deriv_ctx(_record()))[ref.instance_key].status == MISSING
+
+
 def test_liquidation_levels_split_by_side_of_price():
     ref = SignalRef.make(REGISTRY.get("positioning.liquidation_levels"), "1h")
     result = evaluate([ref], _deriv_ctx(_record()))[ref.instance_key]

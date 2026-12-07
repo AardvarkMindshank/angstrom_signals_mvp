@@ -240,7 +240,7 @@ def asset_sets(key: str = Query(...), who: Member = Depends(member)):
     started = time.time()
     own = [c for c in saved_configs(who.db) if c.get("kind") == "set" and c.get("owner_id") == who.id]
     out = []
-    ctx = lambda k, i: sl.DataContext(k, i, derivatives_loader=loaders.derivatives_loader(who.db),     # noqa: E731
+    ctx = lambda k, i: sl.DataContext(k, i, derivatives_loader=loaders.derivatives_loader(who.db), news_loader=loaders.news_loader(who.db),     # noqa: E731
                                       sentiment_loader=loaders.sentiment_loader(who.db),
                                       options_loader=loaders.options_loader(who.db))
     market = lambda scope: sl.DataContext("market", scope.split(":", 1)[1],                             # noqa: E731

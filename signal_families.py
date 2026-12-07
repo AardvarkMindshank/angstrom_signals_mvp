@@ -44,7 +44,7 @@ FAMILIES = (
          ["level.fvg", "level.avwap", "level.volume_profile"]),
     ]),
     ("regime", mark("Regime and sentiment"), mark("What kind of market is it, and what is the news saying?"), [
-        (mark("Headline sentiment"), mark("What the news is saying"), ["sentiment.asset", "sentiment.market"]),
+        (mark("Headline sentiment"), mark("What the news is saying"), ["sentiment.asset", "sentiment.market", "news.asset"]),
         (mark("Regime and volatility"), mark("Trending or ranging, calm or wild"),
          ["regime.state", "volatility.atr_trend", "regime.observation"]),
         (mark("Tides"), mark("The macro backdrop: the Tide, one current, or a big release coming"),
@@ -52,7 +52,7 @@ FAMILIES = (
     ]),
     ("positioning", mark("Positioning and flows"), mark("Where are other traders betting, and where is money moving?"), [
         (mark("Positioning and flows"), mark("Options, leverage and fund flows"),
-         ["options.max_pain", "positioning.funding", "positioning.liquidation_levels", "positioning.liquidations",
+         ["options.max_pain", "positioning.funding", "positioning.liquidation_levels", "positioning.liquidations", "positioning.liquidation_sweep",
           "positioning.long_short", "positioning.oi_price", "flows.btc_etf", "flows.stablecoin_supply"]),
         (mark("Squeeze and crowding"), mark("One-sided bets that can unwind fast"), ["insights.squeeze", "insights.crowding"]),
     ]),

@@ -396,16 +396,7 @@ def refresh_extras(supabase, catalog, price_catalog) -> None:
         refresh_due_flows(supabase)
     except Exception as exc:
         print(f"Capital flows skipped: {str(exc)[:160]}")
-    try:
-        from data_fetchers import crypto_ticker
-        from liquidation_levels import refresh_due as refresh_liquidation_levels
-
-        refresh_liquidation_levels(
-            supabase, catalog, (os.getenv("COINALYZE_API_KEY") or "").strip(), crypto_ticker
-        )
-    except Exception as exc:
-        # Liquidation levels are a chart extra. They must never hold up the alert pass.
-        print(f"Liquidation levels skipped: {str(exc)[:160]}")
+    # Liquidation levels moved to their own hourly job on 7 Dec 2026 (derivatives_job.py, started above in alerts.yml).
     try:
         from market_overview import refresh_due as refresh_market_overview
 

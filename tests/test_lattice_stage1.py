@@ -301,7 +301,7 @@ def test_16_starter_and_example_members_are_described_and_real_values_sit_in_ran
             ctx = _frame_ctx(seed, days)
             for key in fields.FIELDS:
                 definition = REGISTRY.get(*key.split("@")[0:1], int(key.split("@")[1]))
-                if not definition.scope == "asset" or "sentiment" in definition.requires:
+                if not definition.scope == "asset" or "sentiment" in definition.requires or "1D" not in definition.timeframes:
                     continue
                 ref = SignalRef.make(definition, "1D")
                 res = evaluate([ref], ctx)[ref.instance_key]
@@ -326,7 +326,9 @@ def _fixed_range_cases():
 def _group_with(key, rule_field, rule):
     sid, version = key.split("@")
     doc = _rsi_group()
-    doc["members"].append({"key": "probe", "ref": {"id": sid, "version": int(version), "timeframe": "1D", "params": {}},
+    tfs = REGISTRY.get(sid, int(version)).timeframes
+    tf = "1D" if "1D" in tfs else tfs[0]          # news.asset reads 1-hour candles only
+    doc["members"].append({"key": "probe", "ref": {"id": sid, "version": int(version), "timeframe": tf, "params": {}},
                            "role": "condition"})
     doc["conditions"] = [{"key": "probe_rule", "kind": "confirmation", "label": "probe",
                           "rule": {"member": "probe", **({"field": rule_field} if rule_field else {}), **rule}}]

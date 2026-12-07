@@ -144,7 +144,8 @@ class ReplayRun:
     flows(source, series, subject, as_of) -> {"rows": [...]} or {"error": text}; rows must carry fetched_at
     """
 
-    def __init__(self, mode: str, candles, *, flows=None, sentiment=None, options=None, tides=None, indicators=None,
+    def __init__(self, mode: str, candles, *, flows=None, sentiment=None, options=None, tides=None, derivatives=None,
+                 news=None, indicators=None,
                  dataset: dict | None = None,
                  max_steps: int | None = None, shortcut: bool = False, check_certification: bool | None = None,
                  reuse_frames: bool = False, slice_allow: set | None = None,
@@ -160,6 +161,11 @@ class ReplayRun:
         self.flows_source = flows
         self.sentiment_source = sentiment
         self.options_source = options
+        # derivatives(asset_id, as_of) -> the coin's stored record (hourly series with first-seen times), cut at T by
+        # the signals themselves (signals_market.derivatives_at, strict). 7 Dec 2026, decision E.
+        self.derivatives_source = derivatives
+        # news(kind, asset_id, as_of) -> {"asset": stories, "market": stories}; cut at T by news.asset (strict)
+        self.news_source = news
         if tides is None and mode != CERTIFICATION:      # display and research replays read the saved Tides rows
             import tides_store
 
@@ -218,8 +224,11 @@ class ReplayRun:
     def permit(self, definition, ref, ctx) -> SignalResult | None:
         """None when the signal may run in this replay; otherwise the not-replayable result."""
         reason = None
-        if "derivatives" in definition.requires:
-            reason = "Derivatives data is live only: no stored history exists to replay."
+        if "derivatives" in definition.requires and (self.derivatives_source is None or "1h" not in definition.timeframes):
+            reason = ("Derivatives data is live only: no stored history exists to replay." if self.derivatives_source is None
+                      else "The daily derivatives series have no first-seen times yet, so they are live only.")
+        elif "news" in definition.requires and self.news_source is None:
+            reason = "No news source in this replay."
         elif "capital_flows" in definition.requires and not dict(ref.params).get("point_in_time"):
             reason = "Only point-in-time flows can be replayed (backfilled history has no known publication time)."
         elif self.check_certification:
@@ -328,7 +337,45 @@ class ReplayContext(DataContext):
                 "source_quality": history.source.get("quality"), "limitations": history.source.get("limitations", [])}
 
     def derivatives(self) -> dict:
-        return {"error": "Derivatives data is live only: no stored history exists to replay."}
+        if self.replay.derivatives_source is None:
+            return {"error": "Derivatives data is live only: no stored history exists to replay."}
+        key = ("derivatives",)
+        if key in self._memo:
+            return self._memo[key]
+        try:
+            got = self.replay.derivatives_source(self.asset_id, self.as_of)
+        except Exception as exc:
+            got = {"error": f"Could not load derivatives ({exc})"}
+        if got and not got.get("error"):
+            got = {**got, "strict": True}             # every hour must say when we first had it
+            series = got.get("series") or {}
+            digest = hashlib.sha256(json.dumps(series, sort_keys=True, default=str).encode()).hexdigest()
+            self.replay.inputs[(self.subject, "derivatives", self.as_of.value)] = {
+                "subject": self.subject, "source": "coinalyze hourly (stored)", "cutoff": self.as_of.isoformat(),
+                "rows": len(series.get("t") or []), "sha256": digest, "quality": POINT_IN_TIME}
+        self._memo[key] = got
+        return got
+
+    def news(self) -> dict:
+        if self.replay.news_source is None:
+            return {"error": "No news source in this replay."}
+        key = ("news",)
+        if key in self._memo:
+            return self._memo[key]
+        try:
+            got = self.replay.news_source(self.kind, self.asset_id, self.as_of)
+        except Exception as exc:
+            got = {"error": f"Could not load news ({exc})"}
+        if got and not got.get("error"):
+            got = {**got, "strict": True}             # outlets count only once the wire had found them
+            digest = hashlib.sha256(json.dumps({k: got.get(k) for k in ("asset", "market")}, sort_keys=True,
+                                               default=str).encode()).hexdigest()
+            self.replay.inputs[(self.subject, "news", self.as_of.value)] = {
+                "subject": self.subject, "source": "news_stories", "cutoff": self.as_of.isoformat(),
+                "rows": len(got.get("asset") or []) + len(got.get("market") or []), "sha256": digest,
+                "quality": POINT_IN_TIME}
+        self._memo[key] = got
+        return got
 
     def capital_flows(self, source: str, series: str, subject: str) -> dict:
         key = ("flows", source, series, subject)

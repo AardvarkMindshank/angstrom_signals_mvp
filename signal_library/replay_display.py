@@ -106,8 +106,27 @@ def options_as_of(supabase):
     return load
 
 
+def derivatives_as_of(supabase):
+    """The coin's stored derivatives record (asset_market.liq_levels, the last 7 days of hours); the signals keep only
+    the hours first seen by T (signals_market.derivatives_at). 7 Dec 2026: lets funnels use the liquidation signals."""
+    from .loaders import derivatives_loader
+
+    load = derivatives_loader(supabase)
+    return lambda asset_id, as_of: load("crypto", asset_id)
+
+
+def news_as_of(supabase):
+    """The asset's stories first seen up to T (signal_library.loaders.news_loader); news.asset keeps what was known."""
+    from .loaders import news_loader
+
+    load = news_loader(supabase)
+    return lambda kind, asset_id, as_of: load(kind, asset_id, utc(as_of))
+
+
 def display_run(supabase=None, *, max_steps: int = MAX_DISPLAY_STEPS, candles=None, **kwargs) -> ReplayRun:
     return ReplayRun(DISPLAY, candles or live_candles, flows=flows_as_of(supabase) if supabase is not None else None,
                      sentiment=sentiment_as_of(supabase) if supabase is not None else None,
                      options=options_as_of(supabase) if supabase is not None else None,
+                     derivatives=derivatives_as_of(supabase) if supabase is not None else None,
+                     news=news_as_of(supabase) if supabase is not None else None,
                      max_steps=min(max_steps, MAX_DISPLAY_STEPS), **kwargs)

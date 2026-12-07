@@ -51,14 +51,14 @@ SIGNAL_PLAN = {
     "volume.heavy_candle": "plus", "macd.level": "plus", "macd.acceleration": "plus", "obv.balance": "plus",
     "volume.cmf": "plus", "structure.swings": "plus", "shape.classic": "plus", "level.fvg": "plus", "level.avwap": "plus", "level.volume_profile": "plus", "regime.state": "plus",
     "volatility.atr_trend": "plus", "regime.observation": "plus", "candle.shape": "plus", "move.seven_day": "plus", "momentum.direction": "plus",
-    "tides.tide": "plus", "tides.current": "plus", "tides.storm": "plus",
+    "tides.tide": "plus", "tides.current": "plus", "tides.storm": "plus", "news.asset": "plus",
     "insights.analyst_momentum": "plus", "insights.target_room": "plus", "insights.insider_buying": "plus",
     "insights.earnings_drift": "plus",
     # Pro
     "osc.stoch_rsi": "pro", "osc.stoch_ohlc4": "pro", "structure.breaks": "pro",
     "divergence.mtf": "pro", "ta.divergence.rsi": "pro", "ta.divergence.macd": "pro", "osc.wavetrend": "pro",
     "flow.money": "pro", "sonar.markers": "pro", "osc.dot_pressure": "pro", "options.max_pain": "pro", "positioning.funding": "pro",
-    "positioning.liquidation_levels": "pro", "positioning.liquidations": "pro", "positioning.long_short": "pro",
+    "positioning.liquidation_levels": "pro", "positioning.liquidations": "pro", "positioning.liquidation_sweep": "pro", "positioning.long_short": "pro",
     "positioning.oi_price": "pro", "flows.btc_etf": "pro", "flows.stablecoin_supply": "pro",
     "insights.squeeze": "pro", "insights.crowding": "pro",
 }

@@ -36,6 +36,25 @@ ABOUT = {
                 "profit; for the other side, a possible entry. Tested as fixed rules: not followed by better moves "
                 "than usual on its own."),
 }
+FAST_ABOUT = mark("⚡ A fast funnel for day traders: the 4-hour candles set the scene, the 1-hour confirms and the "
+                  "15-minute times it, checked every 15 minutes on the top 100 coins (by market cap; change the pool "
+                  "in your copy). It comes as a long (▲) and a short (▼) version. News from Ripples shows beside each "
+                  "candidate as a light: green when the news agrees, amber for a caution, a grey ring for a quiet move "
+                  "with no news behind it. The news is shown, never used to drop a candidate.")
+ABOUT.update({
+    "breakout": mark("A break out of recent structure on the 4-hour candles with heavy volume, follow-through above "
+                     "(below) the VWAP on the 1-hour, then a 15-minute retest that holds. Catches the start of a move "
+                     "instead of waiting for a daily trend."),
+    "capitulation": mark("A panicky fall (euphoric rise) stretched past the Bollinger band on the 4-hour candles with "
+                         "heavy volume, a sign on the 1-hour that the selling (buying) is spent, then the price takes "
+                         "back (loses) the VWAP on the 15-minute."),
+    "flush": mark("Crypto only: the price swept through a band of estimated leveraged longs (shorts), confirmed by the "
+                  "liquidations actually reported and by open interest falling, the forced selling (buying) was "
+                  "one-sided and well above the coin's usual, then the price closes back above (below) the swept "
+                  "level."),
+    "pullback": mark("A 4-hour trend with the Sonar band agreeing, a momentum reset on the 1-hour, then a 15-minute "
+                     "candle that pushes back the trend's way on at least usual volume."),
+})
 NOTE = mark("Candidate means an asset matches your selected conditions. It is not a recommendation to trade.")
 
 # The stages themselves are drawn by funnel_stages_component.py (the Set list as in Prism, the funnel beside it).
@@ -43,14 +62,17 @@ NOTE = mark("Candidate means an asset matches your selected conditions. It is no
 
 # ----------------------------------------------------------------------------------------------- pure helpers
 
-KINDS = ("trend", "dip", "top")              # the provided funnels (funnel_templates.PROVIDED_FUNNELS)
-KIND_ICONS = {"trend": "🔻", "dip": "🪜", "top": "⚠️"}
+KINDS = ("trend", "dip", "top") + ft.FAST_KINDS   # the provided funnels (funnel_templates.PROVIDED_FUNNELS)
+KIND_ICONS = {"trend": "🔻", "dip": "🪜", "top": "⚠️", **{k: "⚡" for k in ft.FAST_KINDS}}
+CRYPTO_ONLY = ("flush",)                     # liquidations exist for crypto only
 
 
 def template(market: str, direction: str, kind: str = "trend") -> dict:
+    market = "crypto" if kind in CRYPTO_ONLY else market
     t_ = ft.provided_funnel(kind, direction, market)
     return {"id": None, "name": t_["name"], "direction": direction, "market": market, "stages": t_["stages"],
-            "flicker": True, "alerts": {"in_app": True, "email": False}, "pool": {}, "paused": False}
+            "flicker": True, "alerts": {"in_app": True, "email": False}, "pool": dict(t_.get("pool") or {}),
+            "paused": False}
 
 
 def provenance(f: dict, library: dict) -> str:
@@ -588,7 +610,7 @@ def _provided_view(st, supabase, pick: str, funnels: list[dict], library: dict) 
                          format_func=lambda d: t("▲ Long") if d == "long" else t("▼ Short"))
     t_ = template(market, direction, kind)
     if kind in ABOUT:
-        st.caption(t(ABOUT[kind]))
+        st.caption(t(ABOUT[kind]) + (" " + t(FAST_ABOUT) if kind in ft.FAST_KINDS else ""))
     st.markdown(t("**{market_words_market}** · {fn_direction_icons_direc} {long_if_direction_long_e} · *Provided by MarketNavi* · can't be changed or deleted", market_words_market=t(MARKET_WORDS[market]), fn_direction_icons_direc=fn.DIRECTION_ICONS[direction], long_if_direction_long_e='Long' if direction == 'long' else 'Short'))
     st.caption(t('{a_coin_if_market_crypto_} leaves a stage after two No closes in a row. Alerts on new Candidates.',
                  a_coin_if_market_crypto_='A coin' if market == 'crypto' else 'An equity'))

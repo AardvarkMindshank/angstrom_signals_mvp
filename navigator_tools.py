@@ -195,7 +195,7 @@ class ToolBox:
         if getattr(self, "_stored", None) is None:        # the app's own daily prices first (loaders.stored_candle_loader)
             self._stored = loaders.stored_candle_loader(self.db)
         return sl.DataContext(kind, aid, candle_loader=self._stored, derivatives_loader=loaders.derivatives_loader(self.db),
-                              sentiment_loader=loaders.sentiment_loader(self.db),
+                              sentiment_loader=loaders.sentiment_loader(self.db), news_loader=loaders.news_loader(self.db),
                               options_loader=loaders.options_loader(self.db))
 
     def asset_readings(self, asset: str, signals: list[str] | None = None, timeframe: str = "1D"):

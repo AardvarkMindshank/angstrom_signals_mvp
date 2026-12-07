@@ -124,3 +124,87 @@ def test_the_map_keeps_each_bucket_with_its_leverage_mix():
     assert furthest_long[2 + list(liq.LEVERAGE_MIX).index(10)] > 0
     nearest_long = max(longs, key=lambda r: r[0])
     assert nearest_long[2 + list(liq.LEVERAGE_MIX).index(10)] == 0
+
+
+# ---- 7 Dec 2026: sweeps, incremental updates, pacing
+
+
+def test_a_sweep_is_recorded_with_its_size_and_price():
+    bars = [bar(0, 101, 99, 100), bar(3600, 101, 99, 100), bar(7200, 100, 85, 88)]
+    oi = [{"t": 0, "c": 1_000_000}, {"t": 3600, "c": 2_000_000}, {"t": 7200, "c": 1_800_000}]
+    result = liq.estimate_levels(bars, oi)
+    longs = [s for s in result["sweeps"] if s["side"] == "longs"]
+    assert len(longs) == 1 and longs[0]["t"] == 7200
+    assert 85 < longs[0]["price"] < 99
+    assert 0 < longs[0]["usd"] <= longs[0]["book_usd"]
+
+
+class FakeClient:
+    """Coinalyze answers from one long made-up history, cut to the window asked for."""
+
+    def __init__(self, hours, now):
+        self.calls, self.now = 0, now
+        self.rows = []
+        price = 100.0
+        for i in range(hours):
+            t = now - (hours - i) * 3600
+            price *= 1.004 if i % 7 < 4 else 0.993
+            self.rows.append({"t": t, "o": price, "h": price * 1.01, "l": price * 0.985, "c": price,
+                              "oi": 1e6 + 5000 * (i % 13), "r": 1.2, "liq_l": 300.0 * (i % 5), "liq_s": 100.0})
+
+    def history(self, path, symbols, hours, **extra):
+        self.calls += len(symbols)
+        rows = [r for r in self.rows if r["t"] > self.now - hours * 3600 - 1]
+        pick = {"/open-interest-history": lambda r: {"t": r["t"], "c": r["oi"] / len(symbols)},
+                "/ohlcv-history": lambda r: {"t": r["t"], "h": r["h"], "l": r["l"], "c": r["c"]},
+                "/long-short-ratio-history": lambda r: {"t": r["t"], "r": r["r"]},
+                "/funding-rate-history": lambda r: {"t": r["t"], "c": 0.0001},
+                "/liquidation-history": lambda r: {"t": r["t"], "l": r["liq_l"] / len(symbols), "s": r["liq_s"] / len(symbols)}}[path]
+        return {s: [pick(r) for r in rows] for s in symbols}
+
+    def daily(self, path, symbols, days, **extra):
+        self.calls += len(symbols)
+        return {s: [] for s in symbols}
+
+
+MARKETS = [{"symbol": "AUSDT_PERP.A", "has_long_short_ratio_data": True}, {"symbol": "AUSDT.6"}]
+
+
+def test_an_hourly_update_fetches_only_new_hours_and_gives_the_same_levels():
+    now = 1_765_000_000
+    full = liq.levels_for_coin(FakeClient(400, now), MARKETS, now=now)
+    full["status"] = "ok"
+    later = now + 3600
+    client = FakeClient(401, later)
+    step = liq.levels_for_coin(client, MARKETS, previous=full, now=later)
+    again = liq.levels_for_coin(FakeClient(401, later), MARKETS, now=later)
+    assert step["longs"] == again["longs"] and step["shorts"] == again["shorts"]
+    assert step["series"]["t"] == again["series"]["t"]
+    assert len(step["series"]["t"]) <= liq.LOOKBACK_HOURS + 1
+    assert step["daily_at"] == full["daily_at"]            # the daily series isn't fetched again within the day
+    assert client.calls == 2 * len(MARKETS) + 3
+
+
+def test_merge_keeps_stored_values_when_the_new_fetch_has_none():
+    old = {"t": [1, 2], "price": [1.0, 2.0], "liq_long": [5.0, 6.0]}
+    new = {"t": [2, 3], "price": [2.5, 3.0], "liq_long": [None, 7.0]}
+    merged = liq.merge_series(old, new)
+    assert merged["t"] == [1, 2, 3]
+    assert merged["price"] == [1.0, 2.5, 3.0]
+    assert merged["liq_long"] == [5.0, 6.0, 7.0]
+
+
+def test_failed_liquidations_are_unknown_not_zero():
+    series = liq.build_series([bar(0, 2, 1, 1.5)], [], [], [], None)
+    assert series["liq_long"] == [None]
+
+
+def test_the_pacer_waits_when_a_minute_is_full():
+    clock = [0.0]
+    waited = []
+    pacer = liq.Pacer(per_minute=10, clock=lambda: clock[0], sleep=lambda s: (waited.append(s), clock.__setitem__(0, clock[0] + s)))
+    pacer.wait_for(6)
+    pacer.wait_for(4)
+    assert not waited
+    pacer.wait_for(3)
+    assert waited and clock[0] >= 60

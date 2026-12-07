@@ -51,7 +51,7 @@ class DataContext:
     def __init__(self, kind: str, asset_id: str, *, candle_loader: Callable | None = None,
                  derivatives_loader: Callable | None = None, flows_loader: Callable | None = None, now=None,
                  sentiment_loader: Callable | None = None, options_loader: Callable | None = None,
-                 tides_loader: Callable | None = None):
+                 tides_loader: Callable | None = None, news_loader: Callable | None = None):
         self.kind = kind
         self.asset_id = asset_id
         self.now = pd.Timestamp(now) if now is not None else pd.Timestamp.now(tz="UTC")
@@ -63,6 +63,7 @@ class DataContext:
         self._sentiment_loader = sentiment_loader
         self._options_loader = options_loader
         self._tides_loader = tides_loader
+        self._news_loader = news_loader
         self._memo: dict = {}
 
     @property
@@ -137,6 +138,18 @@ class DataContext:
             except Exception as exc:
                 self._memo["tides"] = {"error": f"Could not load Tides readings ({exc})"}
         return self._memo["tides"]
+
+    def news(self) -> dict:
+        """The asset's stories from Ripples' news wire, and the widely carried market stories (signals_news.py)."""
+        if "news" not in self._memo:
+            if self._news_loader is None:
+                self._memo["news"] = {"error": "No news source configured."}
+            else:
+                try:
+                    self._memo["news"] = self._news_loader(self.kind, self.asset_id)
+                except Exception as exc:
+                    self._memo["news"] = {"error": f"Could not load news ({exc})"}
+        return self._memo["news"]
 
     def fingerprint(self, requires: tuple, timeframe: str) -> str:
         """Changes when the data a signal depends on changes, so cached results expire correctly."""

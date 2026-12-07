@@ -127,3 +127,47 @@ def _stored_daily(supabase, key: str, kind: str):
     except Exception:
         return None
 
+
+
+NEWS_DAYS = 10           # days of an asset's stories read (the week before the recent window, and the run-up)
+NEWS_COLUMNS = "id, title, first_seen, tagged_at, assets, sentiment, thread, topics, outlets, sources, rail"
+NEWS_SHOCK_OUTLETS = 10
+
+
+def news_ticker(kind: str, asset_id: str) -> str | None:
+    """The ticker Ripples' AI tags stories with (BTC, ETH, AAPL)."""
+    if kind == "equity":
+        return str(asset_id).upper()
+    try:
+        from data_fetchers import crypto_ticker
+
+        return (crypto_ticker(asset_id) or "").upper() or None
+    except Exception:
+        return None
+
+
+def news_loader(supabase):
+    """The asset's tagged stories from the last NEWS_DAYS before `as_of` (now when None), and the widely carried
+    market stories of the last 2 days for its market. 7 Dec 2026, for news.asset."""
+    def load(kind: str, asset_id: str, as_of=None) -> dict:
+        ticker = news_ticker(kind, asset_id)
+        if not ticker:
+            return {"error": "No news ticker for this asset."}
+        end = (as_of if as_of is not None else datetime.now(timezone.utc))
+        end = end.isoformat() if hasattr(end, "isoformat") else str(end)
+        start = (datetime.fromisoformat(end.replace("Z", "+00:00")) - timedelta(days=NEWS_DAYS)).isoformat()
+        rails = ["crypto", "macro"] if kind == "crypto" else ["stocks", "macro"]
+        for cols in (NEWS_COLUMNS + ", expected, event_on", NEWS_COLUMNS):
+            try:
+                asset = (supabase.table("news_stories").select(cols).contains("assets", [ticker])
+                         .gte("first_seen", start).lte("first_seen", end).order("first_seen").limit(1000)
+                         .execute().data or [])
+                market = (supabase.table("news_stories").select(cols).in_("rail", rails)
+                          .gte("outlets", NEWS_SHOCK_OUTLETS)
+                          .gte("first_seen", (datetime.fromisoformat(end.replace("Z", "+00:00")) - timedelta(days=2)).isoformat())
+                          .lte("first_seen", end).limit(300).execute().data or [])
+                return {"asset": asset, "market": market, "ticker": ticker}
+            except Exception:
+                continue
+        return {"error": "The news wire could not be read."}
+    return load

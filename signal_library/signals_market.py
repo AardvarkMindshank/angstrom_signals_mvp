@@ -184,16 +184,57 @@ def flows_stablecoins(ctx, timeframe, params):
 
 # ============================================================================ derivatives positioning
 
+HOURS_KEPT = 7 * 24            # the hours the model and the signals look back over (liquidation_levels.LOOKBACK_HOURS)
+
+
+def derivatives_at(record: dict, now, strict: bool = False) -> dict:
+    """The record as it stood at `now` (7 Dec 2026, decision E): only hours that had closed by then, and, when an hour
+    says when we first had it ("seen"), only if that was by then; the last HOURS_KEPT of them. strict (replays): an
+    hour without "seen" is not known to have been there, so it is left out. The usual hour counts only when it was
+    worked out from days before `now`'s day (the newest such, from "usual" and the
+    earlier ones kept in "usuals"). updated_at becomes the last time an hour kept was first seen. Live and
+    replay both read the record through here, so a live answer and a replay of the same moment are the same."""
+    now = pd.Timestamp(now)
+    now = now.tz_localize("UTC") if now.tzinfo is None else now
+    end = now.timestamp()
+    series = record.get("series") or {}
+    t = series.get("t") or []
+    seen = series.get("seen") or [None] * len(t)
+    keep = [i for i, x in enumerate(t) if int(x) + 3600 <= end
+            and (seen[i] <= end if i < len(seen) and seen[i] is not None else not strict)]
+    keep = keep[-HOURS_KEPT:]
+    cut = {k: [v[i] if i < len(v) else None for i in keep] for k, v in series.items() if isinstance(v, list)}
+    out = {k: v for k, v in record.items() if k not in ("series", "usual", "usuals", "longs", "shorts", "sweeps", "map")}
+    out["series"] = cut
+    known = [u for u in [record.get("usual")] + list(record.get("usuals") or [])
+             if u and str(u.get("to") or "9999") < now.date().isoformat()]
+    if known:
+        out["usual"] = max(known, key=lambda u: str(u["to"]))
+    firsts = [x for x in cut.get("seen") or [] if x is not None]
+    if firsts:
+        out["updated_at"] = pd.Timestamp(max(firsts), unit="s", tz="UTC").isoformat()
+    elif strict:
+        out.pop("updated_at", None)
+    if cut.get("high") and any(h is not None for h in cut["high"]):
+        import liquidation_levels
+
+        out.update({k: v for k, v in liquidation_levels.levels_from_series(cut).items() if k in ("longs", "shorts", "sweeps")})
+    elif not strict:                       # a record from before 7 Dec 2026 (no highs and lows): its own levels
+        out.update({k: record[k] for k in ("longs", "shorts") if k in record})
+    return out
+
+
 def _derivatives(ctx):
     record = ctx.derivatives()
     if not record or record.get("error"):
         return None, None, SignalResult(ref={}, subject=ctx.subject, status=MISSING,
                                         notes=[(record or {}).get("error") or "No derivatives record."])
+    record = derivatives_at(record, ctx.now, strict=bool(record.get("strict")))
     series = record.get("series") or {}
     t = series.get("t") or []
     if len(t) < 25:
         return None, None, SignalResult(ref={}, subject=ctx.subject, status=INSUFFICIENT,
-                                        notes=["Fewer than 25 hourly points stored."])
+                                        notes=["Fewer than 25 closed hourly points known by then."])
     frame = pd.DataFrame({k: series.get(k) for k in ("price", "oi", "ls", "funding", "liq_long", "liq_short")},
                          index=pd.to_datetime([int(x) for x in t], unit="s", utc=True))
     frame = frame.apply(pd.to_numeric, errors="coerce").sort_index()
@@ -272,13 +313,18 @@ def positioning_oi_price(ctx, timeframe, params):
 
 
 @signal(
-    id="positioning.liquidations", version=1, name="Liquidations (24h)", category="positioning",
+    id="positioning.liquidations", version=1, name="Liquidations", category="positioning",
     output=OBSERVATION, unit="USD", scope=SCOPE_CRYPTO_ASSET, timeframes=("1h",), requires=("derivatives",),
     params={"hours": Param(24, "int", 1, 160, doc="window in hours")},
     calculation=("Sum of reported long and short liquidations (US$) over the window across the coin's markets, the longs' "
-                 "share of the total, and the largest single hour."),
-    interpretation="Which side has been forced out recently, and how much. Reported data.",
-    limitations="Exchanges under-report liquidations; totals are a floor, not the full amount.",
+                 "share of the total, and the largest single hour. Since 7 Dec 2026 also the same amounts as a share of "
+                 "the open interest at the start of the window (the same scale for Bitcoin and a small coin), and "
+                 "compared with the coin's usual window of that length over the last 30 days (1 = usual, 3 = three "
+                 "times usual), from the hourly archive."),
+    interpretation="Which side has been forced out recently, and how much, against the coin's own size and its usual. "
+                   "Reported data.",
+    limitations="Exchanges under-report liquidations; totals are a floor, not the full amount. 'Compared with usual' "
+                "needs 3 days of archived hours for the coin, and is empty until then.",
 )
 def positioning_liquidations(ctx, timeframe, params):
     record, frame, failed = _derivatives(ctx)
@@ -288,12 +334,85 @@ def positioning_liquidations(ctx, timeframe, params):
     longs, shorts = float(window["liq_long"].fillna(0).sum()), float(window["liq_short"].fillna(0).sum())
     total = longs + shorts
     biggest = (window["liq_long"].fillna(0) + window["liq_short"].fillna(0))
+    before = frame["oi"][frame.index <= window.index[0]].dropna() if len(window) else frame["oi"].iloc[:0]
+    oi = float(before.iloc[-1]) if len(before) else None
+    share = lambda usd: round(usd / oi * 100, 4) if oi else None  # noqa: E731
+    usual = record.get("usual") or {}
+    hours = len(window)
+
+    def vs_usual(usd, side):
+        per_hour = usual.get(f"{side}_pct_oi_hour")
+        if oi and per_hour and hours:
+            return round((usd / oi * 100) / (per_hour * hours), 2)
+        per_hour = usual.get(f"{side}_usd_hour")
+        return round(usd / (per_hour * hours), 2) if per_hour and hours else None
+
+    both = (usual.get("longs_pct_oi_hour") or 0) + (usual.get("shorts_pct_oi_hour") or 0)
     value = {"longs_usd": round(longs, 2), "shorts_usd": round(shorts, 2), "total_usd": round(total, 2),
              "longs_share_pct": None if not total else round(longs / total * 100, 2),
              "largest_hour_usd": round(float(biggest.max()), 2) if len(biggest) else None,
              "largest_hour": iso(biggest.idxmax()) if len(biggest) and biggest.max() > 0 else None,
-             "window_hours": params["hours"]}
-    return _base(ctx, record, frame, value, {"hours_in_window": len(window)}, ["Reported liquidations (a lower bound)."])
+             "window_hours": params["hours"],
+             "longs_pct_oi": share(longs), "shorts_pct_oi": share(shorts), "total_pct_oi": share(total),
+             "longs_vs_usual": vs_usual(longs, "longs"), "shorts_vs_usual": vs_usual(shorts, "shorts"),
+             "total_vs_usual": round((total / oi * 100) / (both * hours), 2) if oi and both and hours else None}
+    return _base(ctx, record, frame, value, {"hours_in_window": hours, "usual": usual or None},
+                 ["Reported liquidations (a lower bound)."])
+
+
+@signal(
+    id="positioning.liquidation_sweep", version=1, name="Liquidation sweep", category="positioning",
+    output=OBSERVATION, unit="labels and US$", scope=SCOPE_CRYPTO_ASSET, timeframes=("1h",), requires=("derivatives",),
+    params={"hours": Param(6, "int", 1, 48, doc="how far back a sweep counts, in hours"),
+            "confirm": Param(2.0, "float", 1.0, 20.0, doc="reported liquidations in the sweep hour, times the usual hour")},
+    calculation=("From the liquidation-level estimate rebuilt each hour: the biggest hour in the window in which the price "
+                 "traded through estimated long levels (below) or short levels (above), how much the estimate held "
+                 "there (US$, and as a share of that side's whole estimated book just before), and its money-weighted "
+                 "price. Confirmed when the liquidations actually reported in that hour were at least `confirm` times "
+                 "the coin's usual hour and open interest fell in that hour (positions really closed). Reclaimed when the "
+                 "last close is back above the swept long level (below the swept short level)."),
+    interpretation=("A long sweep that is confirmed and reclaimed is the classic flush: leveraged longs forced out, "
+                    "sellers exhausted, price back above. The mirror for shorts is a squeeze."),
+    limitations=("The levels are an estimate from public open interest and an assumed leverage mix, not exchange order "
+                 "data. Hourly: a sweep inside an hour is seen at that hour's close. Needs the record kept since "
+                 "7 Dec 2026 (sweeps and the usual hour); older records give no answer."),
+)
+def positioning_liquidation_sweep(ctx, timeframe, params):
+    record, frame, failed = _derivatives(ctx)
+    if failed:
+        return failed
+    if "sweeps" not in record:
+        return SignalResult(ref={}, subject=ctx.subject, status=MISSING, notes=["No sweeps in this coin's record yet."])
+    end = int(frame.index[-1].timestamp())
+    start = end - params["hours"] * 3600
+    usual = record.get("usual") or {}
+    close = float(frame["price"].dropna().iloc[-1])
+    value: dict = {"window_hours": params["hours"]}
+    for side, word in (("longs", "long"), ("shorts", "short")):
+        found = [w for w in record.get("sweeps") or [] if w.get("side") == side and start < int(w["t"]) <= end]
+        best = max(found, key=lambda w: w["usd"]) if found else None
+        out = {"swept": bool(best), "swept_usd": None, "swept_share_pct": None, "sweep_price": None,
+               "sweep_ago": None, "confirmed": False, "reclaimed": False, "reported_vs_usual": None}
+        if best:
+            at = pd.Timestamp(int(best["t"]), unit="s", tz="UTC")
+            row = frame.loc[frame.index == at]
+            prev = frame["oi"][frame.index < at].dropna()
+            reported = float(row[f"liq_{word}"].iloc[0]) if len(row) and pd.notna(row[f"liq_{word}"].iloc[0]) else None
+            oi_then = float(row["oi"].iloc[0]) if len(row) and pd.notna(row["oi"].iloc[0]) else None
+            oi_before = float(prev.iloc[-1]) if len(prev) else None
+            per_hour = usual.get(f"{side}_pct_oi_hour")
+            ratio = (round((reported / oi_before * 100) / per_hour, 2)
+                     if reported is not None and oi_before and per_hour else None)
+            out.update({"swept_usd": best["usd"],
+                        "swept_share_pct": round(best["usd"] / best["book_usd"] * 100, 2) if best.get("book_usd") else None,
+                        "sweep_price": best["price"], "sweep_ago": round((end - int(best["t"])) / 3600),
+                        "reported_vs_usual": ratio,
+                        "confirmed": bool(ratio is not None and ratio >= params["confirm"]
+                                          and oi_then is not None and oi_before is not None and oi_then < oi_before),
+                        "reclaimed": close > best["price"] if side == "longs" else close < best["price"]})
+        value.update({f"{word}_{k}": v for k, v in out.items()})
+    return _base(ctx, record, frame, value, {"close": close},
+                 ["Estimated levels; confirmed by reported liquidations and falling open interest."])
 
 
 @signal(

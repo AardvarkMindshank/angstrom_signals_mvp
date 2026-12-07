@@ -158,6 +158,33 @@ FIELDS: dict[str, dict[str, dict]] = {
     # ---- whole-value readings used by the provided library (agreed plan, Stage A)
     "regime.state@1": {"": label("trending", "ranging", "transitional")},
     # ---- daily positioning (crypto; Coinalyze daily series)
+    # ---- hourly positioning (crypto; Coinalyze hourly series and the liquidation-level estimate, 7 Dec 2026)
+    "positioning.liquidations@1": {
+        "longs_pct_oi": num("% of open interest", 0), "shorts_pct_oi": num("% of open interest", 0),
+        "total_pct_oi": num("% of open interest", 0),
+        "longs_vs_usual": num("times usual (1 = usual)", 0), "shorts_vs_usual": num("times usual (1 = usual)", 0),
+        "total_vs_usual": num("times usual (1 = usual)", 0),
+        "longs_usd": num("US$", 0), "shorts_usd": num("US$", 0), "total_usd": num("US$", 0),
+        "longs_share_pct": num("% of the total", 0, 100), "largest_hour_usd": num("US$", 0),
+        "window_hours": num("hours", 1, 160)},
+    "positioning.liquidation_sweep@1": {
+        "long_swept": YES_NO, "long_swept_usd": num("US$ (estimate)", 0), "long_swept_share_pct": num("% of that side's estimated book", 0, 100),
+        "long_sweep_price": num("price", 0), "long_sweep_ago": num("hours ago", 0), "long_confirmed": YES_NO,
+        "long_reclaimed": YES_NO, "long_reported_vs_usual": num("times the usual hour", 0),
+        "short_swept": YES_NO, "short_swept_usd": num("US$ (estimate)", 0), "short_swept_share_pct": num("% of that side's estimated book", 0, 100),
+        "short_sweep_price": num("price", 0), "short_sweep_ago": num("hours ago", 0), "short_confirmed": YES_NO,
+        "short_reclaimed": YES_NO, "short_reported_vs_usual": num("times the usual hour", 0),
+        "window_hours": num("hours", 1, 48)},
+    # ---- news on the asset (Ripples' news wire; signals_news.py, 7 Dec 2026)
+    "news.asset@1": {
+        "news_side": label("good", "bad", "mixed", "none"), "mood_recent": num("mood, -1 to +1", -1, 1),
+        "mood_swing": num("mood points", -2, 2), "stories_recent": num("events", 0),
+        "coverage_vs_usual": num("times usual (1 = usual)", 0), "outlets_recent": num("outlets", 0),
+        "market_shock": YES_NO, "market_shock_side": label("good", "bad", "mixed", "none"),
+        "quiet_move": YES_NO, "move_x_usual": num("usual moves"),
+        "sell_the_news": label("none", "watch", "showing"), "bad_news_priced_in": label("none", "watch", "showing"),
+        "event_in_days": num("days", 0), "mood_before": num("mood, -1 to +1", -1, 1),
+        "top_story": _other("story"), "landed": _other("story"), "window_hours": num("hours", 1, 48)},
     "positioning.funding@1": {
         "funding_latest": num("% per funding interval"), "funding_average": num("% per funding interval"),
         "average_rank": num("rank in the lookback, 0 to 100", 0, 100),
