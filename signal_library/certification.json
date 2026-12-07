@@ -1,5 +1,5 @@
 {
- "code_sha256": "0af7d3ea1148be7e29ad2e0aed5d70b16ad783455dac63071c30238337b09a2a",
+ "code_sha256": "a5e3e3f9e6efe18d422ad251b865a49ba0bf4b2ec2006fb4bf90ace1b526a00e",
  "cutoffs_per_dataset_minimum": 50,
  "datasets": [
   {
@@ -49,6 +49,14 @@
   {
    "description": "synthetic daily Tides rows (business days, gaps, late saves; seed 13)",
    "name": "synthetic-tides-equity-SYNTH"
+  },
+  {
+   "description": "synthetic stored hourly derivatives with first-seen times (seed 17)",
+   "name": "synthetic-derivatives-crypto-synthetic-coin"
+  },
+  {
+   "description": "60 days of synthetic hourly crypto bars with stored news stories (seed 19)",
+   "name": "synthetic-news-crypto-s19"
   },
   {
    "description": "frozen development daily data for BTC-USD, before 2024-10-30",
@@ -801,6 +809,171 @@
      "ok": 112
     },
     "slice_equivalent": true,
+    "slice_reason": null
+   }
+  },
+  "insights.analyst_momentum@1": {
+   "1D": {
+    "algorithm": "not_certified",
+    "checks": {
+     "cache": 142,
+     "poison": 684,
+     "reference": 342,
+     "slice": 342,
+     "timestamps": 342
+    },
+    "cutoffs": 342,
+    "cutoffs_per_dataset": {
+     "dev-AAPL": 66,
+     "dev-BTC-USD": 53,
+     "dev-JPM": 64,
+     "dev-SOL-USD": 50,
+     "synthetic-crypto-s11": 51,
+     "synthetic-equity-s23": 58
+    },
+    "failures": 0,
+    "reason": "never produced a reading on the test data",
+    "result_statuses": {
+     "missing_data": 342
+    },
+    "slice_equivalent": false,
+    "slice_reason": null
+   }
+  },
+  "insights.crowding@1": {
+   "1D": {
+    "algorithm": "not_certified",
+    "checks": {
+     "cache": 64,
+     "poison": 308,
+     "reference": 154,
+     "slice": 154,
+     "timestamps": 154
+    },
+    "cutoffs": 154,
+    "cutoffs_per_dataset": {
+     "dev-BTC-USD": 53,
+     "dev-SOL-USD": 50,
+     "synthetic-crypto-s11": 51
+    },
+    "failures": 0,
+    "reason": "never produced a reading on the test data",
+    "result_statuses": {
+     "missing_data": 154
+    },
+    "slice_equivalent": false,
+    "slice_reason": null
+   }
+  },
+  "insights.earnings_drift@1": {
+   "1D": {
+    "algorithm": "not_certified",
+    "checks": {
+     "cache": 142,
+     "poison": 684,
+     "reference": 342,
+     "slice": 342,
+     "timestamps": 342
+    },
+    "cutoffs": 342,
+    "cutoffs_per_dataset": {
+     "dev-AAPL": 66,
+     "dev-BTC-USD": 53,
+     "dev-JPM": 64,
+     "dev-SOL-USD": 50,
+     "synthetic-crypto-s11": 51,
+     "synthetic-equity-s23": 58
+    },
+    "failures": 0,
+    "reason": "never produced a reading on the test data",
+    "result_statuses": {
+     "missing_data": 342
+    },
+    "slice_equivalent": false,
+    "slice_reason": null
+   }
+  },
+  "insights.insider_buying@1": {
+   "1D": {
+    "algorithm": "not_certified",
+    "checks": {
+     "cache": 142,
+     "poison": 684,
+     "reference": 342,
+     "slice": 342,
+     "timestamps": 342
+    },
+    "cutoffs": 342,
+    "cutoffs_per_dataset": {
+     "dev-AAPL": 66,
+     "dev-BTC-USD": 53,
+     "dev-JPM": 64,
+     "dev-SOL-USD": 50,
+     "synthetic-crypto-s11": 51,
+     "synthetic-equity-s23": 58
+    },
+    "failures": 0,
+    "reason": "never produced a reading on the test data",
+    "result_statuses": {
+     "missing_data": 342
+    },
+    "slice_equivalent": false,
+    "slice_reason": null
+   }
+  },
+  "insights.squeeze@1": {
+   "1D": {
+    "algorithm": "not_certified",
+    "checks": {
+     "cache": 142,
+     "poison": 684,
+     "reference": 342,
+     "slice": 342,
+     "timestamps": 342
+    },
+    "cutoffs": 342,
+    "cutoffs_per_dataset": {
+     "dev-AAPL": 66,
+     "dev-BTC-USD": 53,
+     "dev-JPM": 64,
+     "dev-SOL-USD": 50,
+     "synthetic-crypto-s11": 51,
+     "synthetic-equity-s23": 58
+    },
+    "failures": 0,
+    "reason": "never produced a reading on the test data",
+    "result_statuses": {
+     "missing_data": 342
+    },
+    "slice_equivalent": false,
+    "slice_reason": null
+   }
+  },
+  "insights.target_room@1": {
+   "1D": {
+    "algorithm": "not_certified",
+    "checks": {
+     "cache": 142,
+     "poison": 684,
+     "reference": 342,
+     "slice": 342,
+     "timestamps": 342
+    },
+    "cutoffs": 342,
+    "cutoffs_per_dataset": {
+     "dev-AAPL": 66,
+     "dev-BTC-USD": 53,
+     "dev-JPM": 64,
+     "dev-SOL-USD": 50,
+     "synthetic-crypto-s11": 51,
+     "synthetic-equity-s23": 58
+    },
+    "failures": 0,
+    "reason": "never produced a reading on the test data",
+    "result_statuses": {
+     "missing_data": 342
+    },
+    "slice_equivalent": false,
     "slice_reason": null
    }
   },
@@ -2645,6 +2818,29 @@
     "slice_reason": null
    }
   },
+  "news.asset@1": {
+   "1h": {
+    "algorithm": "certified",
+    "checks": {
+     "cache": 20,
+     "poison": 100,
+     "reference": 50,
+     "slice": 50,
+     "timestamps": 50
+    },
+    "cutoffs": 50,
+    "cutoffs_per_dataset": {
+     "synthetic-news-crypto-s19": 50
+    },
+    "failures": 0,
+    "reason": null,
+    "result_statuses": {
+     "ok": 50
+    },
+    "slice_equivalent": true,
+    "slice_reason": null
+   }
+  },
   "obv.balance@1": {
    "12h": {
     "algorithm": "certified",
@@ -3522,7 +3718,7 @@
     "checks": {},
     "cutoffs": 0,
     "failures": 0,
-    "reason": "Derivatives have no stored history (live only); see decision E.",
+    "reason": "The daily derivatives series have no first-seen times yet (live only); see decision E.",
     "result_statuses": {},
     "slice_equivalent": false,
     "slice_reason": "not tested"
@@ -3530,24 +3726,69 @@
   },
   "positioning.liquidation_levels@1": {
    "1h": {
-    "algorithm": "not_certified",
-    "checks": {},
-    "cutoffs": 0,
+    "algorithm": "certified",
+    "checks": {
+     "cache": 14,
+     "poison": 140,
+     "reference": 70,
+     "slice": 0,
+     "timestamps": 70
+    },
+    "cutoffs": 70,
+    "cutoffs_per_dataset": {
+     "synthetic-derivatives-crypto-synthetic-coin": 70
+    },
     "failures": 0,
-    "reason": "Derivatives have no stored history (live only); see decision E.",
-    "result_statuses": {},
+    "reason": null,
+    "result_statuses": {
+     "ok": 70
+    },
+    "slice_equivalent": false,
+    "slice_reason": "not tested"
+   }
+  },
+  "positioning.liquidation_sweep@1": {
+   "1h": {
+    "algorithm": "certified",
+    "checks": {
+     "cache": 14,
+     "poison": 140,
+     "reference": 70,
+     "slice": 0,
+     "timestamps": 70
+    },
+    "cutoffs": 70,
+    "cutoffs_per_dataset": {
+     "synthetic-derivatives-crypto-synthetic-coin": 70
+    },
+    "failures": 0,
+    "reason": null,
+    "result_statuses": {
+     "ok": 70
+    },
     "slice_equivalent": false,
     "slice_reason": "not tested"
    }
   },
   "positioning.liquidations@1": {
    "1h": {
-    "algorithm": "not_certified",
-    "checks": {},
-    "cutoffs": 0,
+    "algorithm": "certified",
+    "checks": {
+     "cache": 14,
+     "poison": 140,
+     "reference": 70,
+     "slice": 0,
+     "timestamps": 70
+    },
+    "cutoffs": 70,
+    "cutoffs_per_dataset": {
+     "synthetic-derivatives-crypto-synthetic-coin": 70
+    },
     "failures": 0,
-    "reason": "Derivatives have no stored history (live only); see decision E.",
-    "result_statuses": {},
+    "reason": null,
+    "result_statuses": {
+     "ok": 70
+    },
     "slice_equivalent": false,
     "slice_reason": "not tested"
    }
@@ -3558,7 +3799,7 @@
     "checks": {},
     "cutoffs": 0,
     "failures": 0,
-    "reason": "Derivatives have no stored history (live only); see decision E.",
+    "reason": "The daily derivatives series have no first-seen times yet (live only); see decision E.",
     "result_statuses": {},
     "slice_equivalent": false,
     "slice_reason": "not tested"
@@ -3566,12 +3807,23 @@
   },
   "positioning.oi_price@1": {
    "1h": {
-    "algorithm": "not_certified",
-    "checks": {},
-    "cutoffs": 0,
+    "algorithm": "certified",
+    "checks": {
+     "cache": 14,
+     "poison": 140,
+     "reference": 70,
+     "slice": 0,
+     "timestamps": 70
+    },
+    "cutoffs": 70,
+    "cutoffs_per_dataset": {
+     "synthetic-derivatives-crypto-synthetic-coin": 70
+    },
     "failures": 0,
-    "reason": "Derivatives have no stored history (live only); see decision E.",
-    "result_statuses": {},
+    "reason": null,
+    "result_statuses": {
+     "ok": 70
+    },
     "slice_equivalent": false,
     "slice_reason": "not tested"
    }

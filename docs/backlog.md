@@ -8,6 +8,14 @@ Agreed work that is not built yet, so nothing gets forgotten between sessions. N
   at a glance (what each stage looks for, on which candles, and how close each asset is), and keep the exact
   rules, fields and thresholds "round the back", in the parked Expert mode below (or a "Details" flip).
 - Start after the fast funnels, the news signal and the liquidation work are done. Mock-ups first, as always.
+- Angus's picture of it (7 Dec 2026, by voice): on the left where the Signals and Sets are listed, a GRID of simple
+  pictures instead of a list of words: a small shaded chart with an overlay of what the item looks for (a trend
+  reversal drawn on the chart, a wick through a band for a sweep, a break through a line); news shown as something
+  like a newspaper. An eye icon on each tile opens today's detail (rule, fields, thresholds). The variants and options
+  stay behind the eye.
+- Agreed approach: the app draws each tile from the Set itself (its signals, rule and timeframes), never by hand, so
+  new Sets get tiles for free and they can't drift out of date. A Set = its signals' tiles joined by "and"/"or", with
+  the timeframe as a badge; green for long, red for short, mirror versions as one tile with a flip.
 - Ideas to explore then: each Set as a small picture of its rule (a chart sketch per condition); a funnel drawn as its
   stages with the timeframe and a mini picture each (the funnel view's shape as the main editor); "how close" bars per
   asset per condition.
