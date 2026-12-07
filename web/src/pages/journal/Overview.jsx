@@ -3,7 +3,7 @@ import Icon from "../../components/Icon.jsx";
 import { T, lang } from "../../lib/i18n.js";
 import { pct, usd, tone, dayMonth } from "../../lib/format.js";
 import ValueChart from "../../components/ValueChart.jsx";
-import { portfolioDays, portfolioNow } from "../../lib/journal.js";
+import { portfolioDays, portfolioNow, heldBetween } from "../../lib/journal.js";
 import { Logo } from "../../components/Search.jsx";
 import { useLogos } from "../../components/Fold.jsx";
 import { journalDays, tradesByDay, todayIn, shiftDay, monthStart, monthDays, weekdayOf, mondayOf, isDay, dayIn, tradedOn, tradingDay, journaled, checkedIn,
@@ -164,7 +164,7 @@ export default function Overview({ account, route }) {
           week={period === "week" ? [sp.start, sp.full] : null} />
         <MoodActivity days={days} trades={trades} month={month} today={today} />
       </div>
-      <TradesOverTime trades={trades} from={ganttFrom} end={sp.end} zone={zone} plans={plans} />
+      <TradesOverTime from={ganttFrom} end={sp.end} zone={zone} plans={plans} />
       <ResultsByPurpose trades={trades} end={sp.end} plans={plans} />
     </div>
   );
@@ -419,31 +419,54 @@ function MoodActivity({ days, trades, month, today }) {
 }
 
 // ---- your trades over time, the last 60 days ---------------------------------------------------------------------
-function TradesOverTime({ trades, from, end, zone, plans }) {
-  const { opened } = collect(trades, from, end);
-  const rows = opened.sort((a, b) => String(b.opened_at).localeCompare(String(a.opened_at))).slice(0, 8).reverse();
+// Every trade held at some point in the 60 days, not only those opened in them (7 Dec 2026: positions opened earlier
+// and still open had gone missing). One opened before the span runs in from the left edge, faded. Up to 10 shown:
+// open ones first, then the most recently closed.
+const GANTT_ROWS = 10;
+function TradesOverTime({ from, end, zone, plans }) {
+  const [held, setHeld] = useState(null);
+  useEffect(() => {
+    let live = true;
+    heldBetween(from, end, zone).then((l) => { if (live) setHeld(l); }).catch(() => { if (live) setHeld([]); });
+    return () => { live = false; };
+  }, [from, end, zone]);
+  const all = (held || []).slice().sort((a, b) => (b.live - a.live) || String(b.closed_at || "").localeCompare(String(a.closed_at || ""))
+    || String(b.opened_at).localeCompare(String(a.opened_at)));
+  const rows = all.slice(0, GANTT_ROWS).sort((a, b) => String(a.opened_at).localeCompare(String(b.opened_at)));
+  const more = all.length - rows.length;
   const logos = useLogos(rows.map((r) => r.asset_key));
+  const last = shiftDay(from, 59);
   const span = 60, pos = (d) => `${(Math.max(0, Math.min(span, (at(d) - at(from)) / 864e5)) / span) * 100}%`;
   const ticks = [0, 15, 30, 45, 59].map((i) => shiftDay(from, i));
   if (!rows.length) return null;
+  const outlines = rows.some((t) => { const p = plans[planKey(t)]; return p && p.out_days; });
   return (
     <section className="jsec jgantt">
-      <div className="jsechead"><h2>{T("Your trades over time")}</h2><span className="m">{T("The outline is how long you planned to hold; the bar is how long you did.")}</span></div>
+      <div className="jsechead"><h2>{T("Your trades, last 60 days")}</h2>
+        <span className="m">{outlines ? T("The outline is how long you planned to hold; the bar is how long you did.")
+          : T("Each bar runs from the day you opened a trade to the day you closed it, or to today if it's still open.")}</span></div>
       {rows.map((t) => {
         const o = t.day, c = t.closed_at ? dayIn(t.closed_at, zone) : end;
+        const early = o < from;
         const live = t.live || !t.closed_at;
         const res = live ? (t.live && t.invested_usd ? (t.pnl_usd / t.invested_usd) * 100 : null) : t.result_pct;
         const left = pos(o), width = `max(4px, calc(${pos(c > end ? end : c)} - ${left}))`;
-        const p = plans[planKey(t)], planW = p && p.out_days ? `calc(${pos(shiftDay(o, p.out_days) > shiftDay(from, 59) ? shiftDay(from, 59) : shiftDay(o, p.out_days))} - ${left})` : null;
+        const p = plans[planKey(t)], pe = p && p.out_days ? shiftDay(o, p.out_days) : null;
+        const planW = pe && pe >= from ? `calc(${pos(pe > last ? last : pe)} - ${left})` : null;
         return (
-          <a key={(t.live ? "p" : "t") + t.id} className="jgrow" href={`#journal/day/${o}`} title={`${tradeName(t)} · ${dayShort(o)}${t.closed_at ? " → " + dayShort(c) : ""}`}>
+          <a key={(t.live ? "p" : "t") + t.id} className="jgrow" href={early ? `#journal/trades/trade/${(t.live ? "p" : "t") + t.id}` : `#journal/day/${o}`}
+            title={`${tradeName(t)} · ${T("opened {d}", { d: dayShort(o) })}${t.closed_at ? " → " + dayShort(c) : ""}`}>
             <span className="jgname">{p ? <span className="jgpi"><PurposeIcon kind={p.kind} size={15} /></span> : <Logo a={{ symbol: tradeName(t) }} src={logos[t.asset_key]} size={28} />}<b>{tradeName(t)}</b><span className="m">{p ? PURPOSE()[p.kind][1] : t.direction === "short" ? T("Sell") : T("Buy")}</span></span>
-            <span className="jgtrack">{planW && <span className="jgplan" style={{ left, width: planW }} />}<span className={"jgbar" + (live ? " live" : res >= 0 ? " up" : " down")} style={{ left, width }} /></span>
+            <span className="jgtrack">{planW && <span className="jgplan" style={{ left, width: planW }} />}<span className={"jgbar" + (live ? " live" : res >= 0 ? " up" : " down") + (early ? " early" : "")} style={{ left, width }} /></span>
             <b className={"jgres" + (live ? " m" : res >= 0 ? " good" : " bad")}>{live ? T("open") : res == null ? "—" : pct(res, 1)}</b>
           </a>
         );
       })}
       <div className="jgrow jgaxis"><span /><span className="jaxis">{ticks.map((d, i) => <span key={d}>{i === 4 && d >= end ? T("Today") : dayShort(d)}</span>)}</span><span /></div>
+      {(more > 0 || rows.some((t) => t.day < from)) && <p className="m jgnote">
+        {rows.some((t) => t.day < from) && T("A faded start means the trade was opened before {d}.", { d: dayShort(from) })}
+        {more > 0 && <> <a className="linkish" href="#journal/trades">{T("{n} more in the Trade log", { n: more })} ›</a></>}
+      </p>}
     </section>
   );
 }

@@ -85,6 +85,27 @@ export async function tradesByDay(from, to, zone) {
   return out;
 }
 
+// Trades held at any point from `from` to `to` (their own: no copies or rewards), for the Overview's trades chart
+// (7 Dec 2026): closed trades that overlapped the span and every position still open, however long ago it was opened.
+export async function heldBetween(from, to, zone) {
+  const lo = new Date(shiftDay(from, -1) + "T00:00:00Z").toISOString(), hi = new Date(shiftDay(to, 2) + "T00:00:00Z").toISOString();
+  const [trips, open] = await Promise.all([
+    supabase.from("trade_round_trips").select(TRIP).eq("reward", false).not("copied", "is", true)
+      .lt("opened_at", hi).gte("closed_at", lo).order("closed_at", { ascending: false }).limit(2000),
+    supabase.from("trade_open_positions").select(OPEN).lt("opened_at", hi).limit(2000),
+  ]);
+  const out = [];
+  (must(trips) || []).forEach((t) => {
+    const o = dayIn(t.opened_at, zone), c = dayIn(t.closed_at, zone);
+    if (!t.copied && o <= to && c >= from) out.push({ ...t, live: false, day: o });
+  });
+  if (!open.error) (open.data || []).forEach((p) => {
+    const o = dayIn(p.opened_at, zone);
+    if (!p.copied && !rewardPosition(p) && o <= to) out.push({ ...p, live: true, day: o });
+  });
+  return out;
+}
+
 // Positions the member held at some point during `day` (their own: no copies or rewards), whether or not opened or
 // closed that day: closed trades that spanned it and positions still open that were opened by its end.
 export async function heldOn(day, zone) {

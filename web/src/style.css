@@ -1580,6 +1580,8 @@ a.jround { text-decoration: none; } .jround.off { opacity: .4; }
 .jgtrack { position: relative; height: 22px; background: var(--ang-field); border-radius: 6px; }
 .jgbar { position: absolute; top: 5px; bottom: 5px; border-radius: 4px; background: #8fa7c4; }
 .jgbar.up { background: var(--good); } .jgbar.down { background: var(--bad); }
+.jgbar.early { border-top-left-radius: 0; border-bottom-left-radius: 0; -webkit-mask-image: linear-gradient(90deg, transparent, #000 18px); mask-image: linear-gradient(90deg, transparent, #000 18px); }
+.jgnote { margin: 8px 0 0; font-size: 13px; }
 .jgres { text-align: right; font-size: 14px; }
 .jgaxis { margin-top: 4px; }
 @media (max-width: 640px) { .jobar { margin-left: 0; width: 100%; justify-content: space-between; } .jgrow { grid-template-columns: 110px minmax(0, 1fr) 54px; gap: 8px; } .jgname .m { display: none; } }

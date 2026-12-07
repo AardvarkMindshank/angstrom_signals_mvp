@@ -3487,7 +3487,6 @@
   "Trades opened": "开仓交易",
   "Tagged Tired": "标记为疲惫",
   "Tired days held {t} of the {all} trades you opened, on {d} days.": "在 {d} 个疲惫的日子里，你开了 {all} 笔交易中的 {t} 笔。",
-  "Your trades over time": "你的交易时间线",
   "open": "持有中",
   "{n} h ago": "{n} 小时前",
   "yesterday": "昨天",
@@ -4621,5 +4620,10 @@
   "Point at a ring, or tap it, for what it counts.": "指向或点击一个圆环，查看它统计的内容。",
   "Tested on 30 coins, 1 Mar 2021 to 29 Oct 2024, with 1-hour candles standing in for the 15-minute step, a mostly rising market: 24 hours after all three stages of the breakout funnel the price was on average 0.3 points better than after an ordinary hour, but higher only 48% of the time. The breakdown funnel showed no edge: 24 hours on, prices fell less than half the time (43%). A small edge for longs at best, so use it to shortlist, not to decide.": "在 30 个币种上检验，时间为 2021 年 3 月 1 日至 2024 年 10 月 29 日，以 1 小时 K 线代替 15 分钟步骤，市场以上涨为主：通过突破漏斗全部三个阶段 24 小时后，价格平均比普通一小时之后好 0.3 个百分点，但只有 48% 的时候更高。向下突破漏斗没有优势：24 小时后价格下跌的情况不到一半（43%）。对多头最多只是小优势，请用于初筛，而不是做决定。",
   "Tested on 30 coins, 1 Mar 2021 to 29 Oct 2024, with 1-hour candles standing in for the 15-minute step, a mostly rising market: the capitulation bounce passed its first two stages only 16 times (24 hours on, 0.9 points better than usual, higher 62% of the time), too few to judge. After the first two stages of the blow-off top (395 cases) the price was 2.3% lower 24 hours on, but lower only 54% of the time: a few big drops carry the average.": "在 30 个币种上检验，时间为 2021 年 3 月 1 日至 2024 年 10 月 29 日，以 1 小时 K 线代替 15 分钟步骤，市场以上涨为主：恐慌抛售后的反弹只有 16 次通过前两个阶段（24 小时后比平常好 0.9 个百分点，62% 的时候更高），数量太少，无法判断。冲顶回落的前两个阶段之后（395 例），24 小时后价格低 2.3%，但只有 54% 的时候更低：少数大跌撑起了平均值。",
-  "Tested on 30 coins, 1 Mar 2021 to 29 Oct 2024, with 1-hour candles standing in for the 15-minute step, a mostly rising market: 24 hours after the fast trend pullback the price was on average only 0.1 points better than after an ordinary hour, and higher 47% of the time. The fast trend rally (short side) showed no edge at all. Treat both as a way to find candidates, not as a signal on their own.": "在 30 个币种上检验，时间为 2021 年 3 月 1 日至 2024 年 10 月 29 日，以 1 小时 K 线代替 15 分钟步骤，市场以上涨为主：快速趋势回调 24 小时后，价格平均只比普通一小时之后好 0.1 个百分点，47% 的时候更高。快速趋势反弹（空头方向）完全没有优势。两者都应视为寻找候选的方法，而不是单独的信号。"
+  "Tested on 30 coins, 1 Mar 2021 to 29 Oct 2024, with 1-hour candles standing in for the 15-minute step, a mostly rising market: 24 hours after the fast trend pullback the price was on average only 0.1 points better than after an ordinary hour, and higher 47% of the time. The fast trend rally (short side) showed no edge at all. Treat both as a way to find candidates, not as a signal on their own.": "在 30 个币种上检验，时间为 2021 年 3 月 1 日至 2024 年 10 月 29 日，以 1 小时 K 线代替 15 分钟步骤，市场以上涨为主：快速趋势回调 24 小时后，价格平均只比普通一小时之后好 0.1 个百分点，47% 的时候更高。快速趋势反弹（空头方向）完全没有优势。两者都应视为寻找候选的方法，而不是单独的信号。",
+  "Your trades, last 60 days": "你的交易（最近 60 天）",
+  "Each bar runs from the day you opened a trade to the day you closed it, or to today if it's still open.": "每根条从你开仓的那天开始，到你平仓的那天结束；仍在持有的则延伸到今天。",
+  "opened {d}": "{d} 开仓",
+  "A faded start means the trade was opened before {d}.": "起点渐淡表示这笔交易在 {d} 之前开仓。",
+  "{n} more in the Trade log": "Trade Log 中还有 {n} 笔"
 }

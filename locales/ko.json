@@ -3487,7 +3487,6 @@
   "Trades opened": "진입한 거래",
   "Tagged Tired": "피곤함 태그",
   "Tired days held {t} of the {all} trades you opened, on {d} days.": "피곤한 날({d}일)에 진입한 거래 {all}건 중 {t}건이 몰렸습니다.",
-  "Your trades over time": "시간에 따른 거래",
   "open": "보유 중",
   "{n} h ago": "{n}시간 전",
   "yesterday": "어제",
@@ -4621,5 +4620,10 @@
   "Point at a ring, or tap it, for what it counts.": "링을 가리키거나 누르면 무엇을 세는지 볼 수 있습니다.",
   "Tested on 30 coins, 1 Mar 2021 to 29 Oct 2024, with 1-hour candles standing in for the 15-minute step, a mostly rising market: 24 hours after all three stages of the breakout funnel the price was on average 0.3 points better than after an ordinary hour, but higher only 48% of the time. The breakdown funnel showed no edge: 24 hours on, prices fell less than half the time (43%). A small edge for longs at best, so use it to shortlist, not to decide.": "30개 코인으로 검증(2021년 3월 1일~2024년 10월 29일, 15분 단계 대신 1시간 캔들 사용, 대체로 상승장): 돌파 퍼널의 세 단계를 모두 통과한 24시간 뒤 가격은 평범한 한 시간 뒤보다 평균 0.3포인트 좋았지만, 더 높았던 경우는 48%에 그쳤습니다. 하방 이탈 퍼널은 우위가 없었습니다. 24시간 뒤 가격이 내려간 경우가 절반이 안 됐습니다(43%). 롱에 대해 기껏해야 작은 우위이므로, 결정이 아니라 후보 추리기에 쓰세요.",
   "Tested on 30 coins, 1 Mar 2021 to 29 Oct 2024, with 1-hour candles standing in for the 15-minute step, a mostly rising market: the capitulation bounce passed its first two stages only 16 times (24 hours on, 0.9 points better than usual, higher 62% of the time), too few to judge. After the first two stages of the blow-off top (395 cases) the price was 2.3% lower 24 hours on, but lower only 54% of the time: a few big drops carry the average.": "30개 코인으로 검증(2021년 3월 1일~2024년 10월 29일, 15분 단계 대신 1시간 캔들 사용, 대체로 상승장): 투매 후 반등은 처음 두 단계를 16번만 통과해(24시간 뒤 평소보다 0.9포인트 좋음, 62%에서 상승) 판단하기엔 너무 적습니다. 블로오프 톱의 처음 두 단계 뒤(395건) 24시간 후 가격은 2.3% 낮았지만, 낮았던 경우는 54%뿐이었습니다. 몇 번의 큰 하락이 평균을 끌어내립니다.",
-  "Tested on 30 coins, 1 Mar 2021 to 29 Oct 2024, with 1-hour candles standing in for the 15-minute step, a mostly rising market: 24 hours after the fast trend pullback the price was on average only 0.1 points better than after an ordinary hour, and higher 47% of the time. The fast trend rally (short side) showed no edge at all. Treat both as a way to find candidates, not as a signal on their own.": "30개 코인으로 검증(2021년 3월 1일~2024년 10월 29일, 15분 단계 대신 1시간 캔들 사용, 대체로 상승장): 빠른 추세 눌림목 24시간 뒤 가격은 평범한 한 시간 뒤보다 평균 0.1포인트만 좋았고, 더 높았던 경우는 47%였습니다. 빠른 추세 반등(숏 방향)은 우위가 전혀 없었습니다. 둘 다 단독 신호가 아니라 후보를 찾는 방법으로 보세요."
+  "Tested on 30 coins, 1 Mar 2021 to 29 Oct 2024, with 1-hour candles standing in for the 15-minute step, a mostly rising market: 24 hours after the fast trend pullback the price was on average only 0.1 points better than after an ordinary hour, and higher 47% of the time. The fast trend rally (short side) showed no edge at all. Treat both as a way to find candidates, not as a signal on their own.": "30개 코인으로 검증(2021년 3월 1일~2024년 10월 29일, 15분 단계 대신 1시간 캔들 사용, 대체로 상승장): 빠른 추세 눌림목 24시간 뒤 가격은 평범한 한 시간 뒤보다 평균 0.1포인트만 좋았고, 더 높았던 경우는 47%였습니다. 빠른 추세 반등(숏 방향)은 우위가 전혀 없었습니다. 둘 다 단독 신호가 아니라 후보를 찾는 방법으로 보세요.",
+  "Your trades, last 60 days": "내 거래, 최근 60일",
+  "Each bar runs from the day you opened a trade to the day you closed it, or to today if it's still open.": "각 막대는 거래를 연 날부터 청산한 날까지, 아직 보유 중이면 오늘까지를 나타냅니다.",
+  "opened {d}": "{d} 진입",
+  "A faded start means the trade was opened before {d}.": "막대 시작이 흐리면 {d} 이전에 연 거래입니다.",
+  "{n} more in the Trade log": "Trade Log에 {n}건 더"
 }
