@@ -2,6 +2,16 @@
 
 Agreed work that is not built yet, so nothing gets forgotten between sessions. Newest first.
 
+## Parked, VERY IMPORTANT usability project: show Signals, Sets and funnels as pictures (7 Dec 2026, Angus)
+
+- Today Signals, Sets and funnels are described in words. Lead with a graphical display that a newer member can read
+  at a glance (what each stage looks for, on which candles, and how close each asset is), and keep the exact
+  rules, fields and thresholds "round the back", in the parked Expert mode below (or a "Details" flip).
+- Start after the fast funnels, the news signal and the liquidation work are done. Mock-ups first, as always.
+- Ideas to explore then: each Set as a small picture of its rule (a chart sketch per condition); a funnel drawn as its
+  stages with the timeframe and a mini picture each (the funnel view's shape as the main editor); "how close" bars per
+  asset per condition.
+
 ## Trade: the trade flows board (agreed direction 6 Dec 2026, Angus)
 
 - A new top-level menu item **Trade**, to the LEFT of Journal.
