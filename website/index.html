@@ -38,6 +38,47 @@
   </div>
 </section>
 
+<!-- Today on the markets (8 Dec 2026): the day's video from YouTube and the Morning Outlook, both read from the
+     public files the daily jobs publish (video/youtube.json, general/episodes.json), so nothing on this page needs
+     updating by hand. Hidden until loaded; stays hidden if they can't be read. -->
+<section class="today" id="today" hidden aria-labelledby="today-h">
+  <div class="wrap">
+    <div class="today-head">
+      <div>
+        <span class="kicker">Today on the markets</span>
+        <h2 id="today-h">Today</h2>
+        <span class="sub">New every morning, made from the app's own readings. Not advice.</span>
+      </div>
+      <span class="fresh" id="today-fresh"></span>
+    </div>
+    <div class="today-grid">
+      <figure class="tv" id="today-video" hidden>
+        <button type="button" class="tv-frame" id="tv-play" aria-label="Play today's video">
+          <img id="tv-thumb" alt="" loading="lazy">
+          <span class="tv-btn" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+        </button>
+        <figcaption><b id="tv-title"></b><span><a id="tv-link" target="_blank" rel="noopener">Watch on YouTube</a></span></figcaption>
+      </figure>
+      <article class="outlook" id="today-outlook" hidden aria-label="Morning Outlook">
+        <div class="ol-head">
+          <b>Morning Outlook</b>
+          <div class="ol-ed" role="group" aria-label="Edition">
+            <button type="button" data-ed="east">Asia &amp; Europe</button>
+            <button type="button" data-ed="west">Americas</button>
+          </div>
+        </div>
+        <span class="ol-when" id="ol-when"></span>
+        <audio id="ol-audio" controls preload="none"></audio>
+        <div class="ol-text" id="ol-text"></div>
+        <button type="button" class="btn quiet ol-more" id="ol-more" aria-expanded="false">Read the whole outlook</button>
+        <div class="ol-links"><a id="ol-feed">Podcast feed</a><span>Not advice</span></div>
+      </article>
+    </div>
+    <div class="today-social"><span>Follow the daily video</span><div class="socials" aria-label="MarketNavi on social media"><a href="https://x.com/marketnavi_ai" target="_blank" rel="noopener" aria-label="MarketNavi on X" title="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></a><a href="https://t.me/marketnavi_ai" target="_blank" rel="noopener" aria-label="MarketNavi on Telegram" title="Telegram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg></a></div></div>
+    <p class="today-foot">Members also get their own <b class="bt">Passage Plan</b> for their watchlist and funnels. <a href="beta.html">Request beta access ›</a></p>
+  </div>
+</section>
+
 <section class="band">
   <div class="wrap">
     <h2>See it</h2>
@@ -140,6 +181,7 @@
     <div>
       <strong style="color:#fff;font-family:var(--serif);font-size:1.2rem">MarketNavi</strong>
       <p style="margin:8px 0 0;max-width:24em">Navigate the markets with AI-guided analysis and alerts, with a community alongside.</p>
+      <div class="socials" aria-label="MarketNavi on social media"><a href="https://x.com/marketnavi_ai" target="_blank" rel="noopener" aria-label="MarketNavi on X" title="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></a><a href="https://t.me/marketnavi_ai" target="_blank" rel="noopener" aria-label="MarketNavi on Telegram" title="Telegram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg></a></div>
     </div>
     <div>
       <h4>Site</h4>
@@ -167,5 +209,105 @@
   </div>
 </footer>
 <script>document.querySelectorAll(".yr").forEach(function (e) { e.textContent = new Date().getFullYear(); });</script>
+<script>
+// Today on the markets: the newest daily video (YouTube) and Morning Outlook, from the public files the daily jobs
+// write. Times are shown in the visitor's own time zone.
+(function () {
+  var BASE = "https://gfmyljwchbwbjttwlijy.supabase.co/storage/v1/object/public/briefings/";
+  var box = document.getElementById("today");
+  if (!box || !window.fetch) return;
+  var get = function (path, kind) {
+    return fetch(BASE + path + "?t=" + Math.floor(Date.now() / 300000), { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return kind === "text" ? r.text() : r.json(); });
+  };
+  var at = function (iso) {
+    var d = new Date(iso);
+    return isNaN(d) ? "" : d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" }) + " your time";
+  };
+  var dayName = function (day) {
+    return new Date(day + "T12:00:00").toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
+  };
+  var idOk = function (v) { return /^[A-Za-z0-9_-]{11}$/.test(v || ""); };
+  var freshest = "";
+  var fresh = function (iso) {
+    if (!iso || (freshest && new Date(iso) <= new Date(freshest))) return;
+    freshest = iso;
+    var el = document.getElementById("today-fresh");
+    el.textContent = "Updated " + at(iso);
+  };
+
+  // The video: the wide one on a computer, the tall Short on a phone. Only a picture until pressed (nothing from
+  // YouTube loads before that).
+  get("video/youtube.json").then(function (index) {
+    var days = Object.keys(index || {}).filter(function (d) { return /^\d{4}-\d{2}-\d{2}$/.test(d); }).sort();
+    var day = days[days.length - 1], v = day && index[day];
+    if (!v || !idOk(v.wide) || !idOk(v.tall)) return;
+    var tall = window.matchMedia("(max-width: 640px)").matches, id = tall ? v.tall : v.wide;
+    var fig = document.getElementById("today-video");
+    fig.classList.toggle("tall", tall);
+    var thumb = document.getElementById("tv-thumb");
+    thumb.onerror = function () { thumb.hidden = true; };
+    thumb.src = "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg";
+    var title = String(v.title || "").replace(/^Morning Outlook [^:]*:\s*/, "");
+    document.getElementById("tv-title").textContent = title || "Today's video";
+    var link = document.getElementById("tv-link");
+    link.href = tall ? "https://www.youtube.com/shorts/" + id : "https://www.youtube.com/watch?v=" + id;
+    document.getElementById("tv-play").onclick = function () {
+      var f = document.createElement("iframe");
+      f.src = "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&rel=0&playsinline=1";
+      f.title = "Today's MarketNavi video";
+      f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+      f.allowFullscreen = true;
+      this.replaceWith(f);
+    };
+    document.getElementById("today-h").textContent = dayName(day);
+    fig.hidden = false; box.hidden = false;
+    fresh(v.at);
+  }).catch(function () {});
+
+  // The Morning Outlook: the newest of each edition; the one made most recently is shown first.
+  get("general/episodes.json").then(function (meta) {
+    var newest = {};
+    Object.keys(meta || {}).forEach(function (eid) {
+      var m = /^(\d{4}-\d{2}-\d{2})-(east|west)$/.exec(eid);
+      if (m && (!newest[m[2]] || eid > newest[m[2]])) newest[m[2]] = eid;
+    });
+    var eds = Object.keys(newest);
+    if (!eds.length) return;
+    var made = function (ed) { return (meta[newest[ed]] || {}).made_at || newest[ed].slice(0, 10); };
+    eds.sort(function (a, b) { return new Date(made(b)) - new Date(made(a)); });
+    var art = document.getElementById("today-outlook"), text = document.getElementById("ol-text");
+    var more = document.getElementById("ol-more"), paras = [];
+    var NAMES = { east: "Asia & Europe edition", west: "Americas edition" };
+    var draw = function () {
+      var open = more.getAttribute("aria-expanded") === "true";
+      text.textContent = "";
+      (open ? paras : paras.slice(0, 1)).forEach(function (p) { var e = document.createElement("p"); e.textContent = p; text.appendChild(e); });
+      more.hidden = paras.length < 2;
+      more.textContent = open ? "Show less" : "Read the whole outlook";
+    };
+    var show = function (ed) {
+      var eid = newest[ed], m = meta[eid] || {};
+      art.querySelectorAll(".ol-ed button").forEach(function (b) {
+        b.setAttribute("aria-pressed", String(b.dataset.ed === ed)); b.hidden = !newest[b.dataset.ed];
+      });
+      document.getElementById("ol-when").textContent = NAMES[ed] + " · " + dayName(eid.slice(0, 10)) + (m.made_at ? " · made " + at(m.made_at) : "");
+      document.getElementById("ol-audio").src = BASE + "general/" + eid + ".mp3";
+      paras = m.summary ? [m.summary] : []; more.setAttribute("aria-expanded", "false"); draw();
+      get("general/" + eid + ".txt", "text").then(function (t) {
+        var p = t.split(/\n\s*\n/).map(function (x) { return x.replace(/\s+/g, " ").trim(); }).filter(Boolean);
+        if (p.length) { paras = p; draw(); }
+      }).catch(function () {});
+    };
+    art.querySelectorAll(".ol-ed button").forEach(function (b) { b.onclick = function () { show(b.dataset.ed); }; });
+    more.onclick = function () { more.setAttribute("aria-expanded", String(more.getAttribute("aria-expanded") !== "true")); draw(); };
+    var feed = document.getElementById("ol-feed");
+    feed.href = BASE + "general/feed.xml"; feed.target = "_blank"; feed.rel = "noopener";
+    show(eds[0]);
+    art.hidden = false; box.hidden = false;
+    fresh(made(eds[0]));
+  }).catch(function () {});
+})();
+</script>
 </body>
 </html>

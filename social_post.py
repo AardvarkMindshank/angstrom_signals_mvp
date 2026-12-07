@@ -181,15 +181,47 @@ def _youtube_upload(token: str, video_url: str, title: str, description: str, ta
 
 
 def post_youtube(day: str, caps: dict, links: dict) -> str:
-    """The wide video as a normal upload and the tall one as a Short. Until YouTube approves the project (its API
-    audit), YouTube keeps uploads from it private."""
+    """The wide video as a normal upload and the tall one as a Short, both public, and their ids in the index the
+    website reads (record_youtube)."""
     token = _youtube_token()
     if not token:
         return "skipped (not connected)"
     tags = ["market outlook", "crypto", "stocks", "bitcoin", "trading", "MarketNavi"]
     wide = _youtube_upload(token, links["wide"], caps["youtube_title"], caps["youtube"], tags)
     tall = _youtube_upload(token, links["tall"], (caps["youtube_title"][:88] + " #Shorts"), caps["youtube"], tags)
+    if not day.startswith("special-"):
+        try:
+            record_youtube({day: {"wide": wide.split()[0], "tall": tall.split()[0], "title": caps["youtube_title"]}})
+        except Exception as exc:          # the posts are out; only the website's copy of the ids is missing
+            print(f"youtube: ids not recorded ({type(exc).__name__})", flush=True)
     return f"posted: video {wide}, Short {tall}"
+
+
+YT_INDEX = "video/youtube.json"            # {day: {wide, tall, title, at}}: the website shows the newest (8 Dec 2026)
+YT_KEEP = 60
+
+
+def record_youtube(days: dict) -> None:
+    """Add each day's YouTube ids (wide video and Short) to the public index the website reads, keeping the newest
+    YT_KEEP days."""
+    try:
+        index = _get(YT_INDEX).json()
+        index = index if isinstance(index, dict) else {}
+    except Exception:
+        index = {}
+    for day, ids in days.items():
+        if not (re.fullmatch(r"\d{4}-\d{2}-\d{2}", day) and all(re.fullmatch(r"[A-Za-z0-9_-]{11}", ids.get(k) or "")
+                                                             for k in ("wide", "tall"))):
+            raise ValueError(f"not a day and two YouTube ids: {day}")
+        index[day] = {**index.get(day, {}), **ids, "at": index.get(day, {}).get("at") or datetime.now().astimezone().isoformat()}
+    index = dict(sorted(index.items())[-YT_KEEP:])
+    key = os.getenv("SUPABASE_SERVICE_ROLE_KEY") or ""
+    r = requests.post(f"{_base().rstrip('/')}/storage/v1/object/{briefing.BUCKET}/{YT_INDEX}",
+                      headers={"Authorization": f"Bearer {key}", "apikey": key, "Content-Type": "application/json",
+                               "Cache-Control": "max-age=60", "x-upsert": "true"},
+                      data=json.dumps(index).encode(), timeout=30)
+    if r.status_code not in (200, 201):
+        raise RuntimeError(f"storage refused the index (HTTP {r.status_code})")
 
 
 def _x_auth(method: str, url: str, query: dict | None = None) -> str:
@@ -313,6 +345,15 @@ def claim(day: str) -> bool:
 
 def main() -> int:
     a = sys.argv
+    if "--record-youtube" in a:              # "2026-12-07=WIDEID,TALLID;…": ids posted before the index existed
+        pairs = {}
+        for part in a[a.index("--record-youtube") + 1].split(";"):
+            d, _, ids = part.strip().partition("=")
+            w, _, t = ids.partition(",")
+            pairs[d.strip()] = {"wide": w.strip(), "tall": t.strip()}
+        record_youtube(pairs)
+        print(f"Recorded {len(pairs)} days.")
+        return 0
     if "--due" in a:
         print(due() or "0")
         return 0

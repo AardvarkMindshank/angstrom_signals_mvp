@@ -17,6 +17,9 @@ on:
       special:
         description: "Instead of a day: a published breaking-news bulletin's number, to post its special video"
         default: ""
+      record_youtube:
+        description: "Only record YouTube ids for the website, nothing posted: DAY=WIDEID,TALLID;DAY=…"
+        default: ""
 jobs:
   post:
     runs-on: ubuntu-latest
@@ -43,6 +46,8 @@ jobs:
       - name: Post
         env:
           SPECIAL: ${{ inputs.special }}
+          RECORD: ${{ inputs.record_youtube }}
         run: |
+          if [ -n "$RECORD" ]; then python social_post.py --record-youtube "$RECORD"; exit 0; fi
           case "$SPECIAL" in ''|*[!0-9]*) [ -z "$SPECIAL" ] || { echo "Not a number"; exit 1; } ;; esac
           python social_post.py ${{ inputs.day && format('--day {0}', inputs.day) || '' }} ${{ inputs.only && format('--only {0}', inputs.only) || '' }} ${{ inputs.claim && '--claim' || '' }} ${SPECIAL:+--special $SPECIAL}

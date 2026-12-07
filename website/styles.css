@@ -258,3 +258,60 @@ figure.shot figcaption { font-size: .9rem; color: var(--muted, #5f6673); margin-
 .li { width: 1em; height: 1em; vertical-align: -0.14em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; color: var(--blue); flex: none; }
 .pillars .ico .li { width: 28px; height: 28px; }
 h2 .li, .prose h2 .li { width: 0.9em; height: 0.9em; }
+
+/* Today on the markets (8 Dec 2026): the day's video and Morning Outlook, under the hero */
+.today { background: var(--ink); color: var(--white); padding-block: 48px 52px; }
+.today[hidden] { display: none; }
+.today .wrap { display: flex; flex-direction: column; gap: 22px; }
+.today-head { display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+.today-head > div { flex: 1; min-width: 240px; display: flex; flex-direction: column; gap: 2px; }
+.today .kicker { font-size: 0.8rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #f3c766; }
+.today h2 { margin: 0; font-size: 1.9rem; line-height: 1.2; color: var(--white); }
+.today .sub { font-size: 0.92rem; color: #b9c6dd; }
+.today .fresh { display: inline-flex; align-items: center; gap: 8px; font-size: 0.85rem; color: #b9c6dd; border: 1px solid #2c3f66; border-radius: 999px; padding: 5px 12px; }
+.today .fresh:empty { display: none; }
+.today .fresh::before { content: ""; width: 8px; height: 8px; border-radius: 999px; background: #3fcf7f; }
+.today-grid { display: flex; flex-wrap: wrap; gap: 22px; align-items: flex-start; }
+.today .tv { margin: 0; flex: 3 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.today .tv[hidden], .today .outlook[hidden] { display: none; }
+.tv-frame, .today .tv iframe { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; padding: 0; border-radius: 16px; overflow: hidden; background: #0d2347; cursor: pointer; }
+.today .tv.tall .tv-frame, .today .tv.tall iframe { aspect-ratio: 9 / 16; max-height: 78vh; }
+.tv-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tv-frame img[hidden] { display: none; }
+.tv-btn { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 76px; height: 76px; border-radius: 999px; background: rgba(255,255,255,.95); display: grid; place-items: center; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+.tv-btn svg { width: 30px; height: 30px; fill: var(--ink); margin-left: 3px; }
+.tv-frame:hover .tv-btn { background: #fff; }
+.today .tv figcaption { display: flex; flex-direction: column; gap: 2px; }
+.today .tv figcaption b { font-size: 1.08rem; line-height: 1.35; }
+.today .tv figcaption a, .today-foot a { color: #9cc0ff; }
+.today .outlook { flex: 2 1 340px; min-width: 0; background: var(--white); color: var(--ink); border-radius: 16px; padding: 20px 22px; display: flex; flex-direction: column; gap: 12px; }
+.ol-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ol-head > b { font-size: 1.25rem; font-weight: 800; flex: 1; }
+.ol-ed { display: flex; background: var(--tint); border-radius: 999px; padding: 3px; }
+.ol-ed button { font: 600 0.82rem var(--sans); padding: 8px 12px; border-radius: 999px; border: 0; background: transparent; color: var(--muted); cursor: pointer; min-height: 36px; }
+.ol-ed button[aria-pressed="true"] { background: var(--white); color: var(--ink); font-weight: 800; box-shadow: 0 1px 3px rgba(12,27,58,.15); }
+.ol-ed button[hidden] { display: none; }
+.ol-when { font-size: 0.85rem; color: var(--muted); margin-top: -6px; }
+.today .outlook audio { width: 100%; }
+.ol-text { font-size: 0.97rem; line-height: 1.6; }
+.ol-text p { margin: 0 0 10px; }
+.ol-more { align-self: flex-start; font: 600 0.92rem var(--sans); cursor: pointer; }
+.ol-links { display: flex; gap: 16px; flex-wrap: wrap; font-size: 0.9rem; border-top: 1px solid #e3e8f1; padding-top: 12px; }
+.ol-links span { color: var(--muted); margin-left: auto; }
+.today-foot { margin: 0; font-size: 0.92rem; color: #b9c6dd; }
+.today-foot .bt { color: var(--white); }
+@media (max-width: 640px) {
+  .today { padding-block: 32px 36px; }
+  .today h2 { font-size: 1.5rem; }
+  .today .outlook { padding: 16px; }
+  .ol-ed { width: 100%; } .ol-ed button { flex: 1; min-height: 44px; }
+}
+
+/* links to MarketNavi's social accounts (8 Dec 2026): in every footer and under the daily video */
+.socials { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.socials a { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 999px; color: #c9d4e8; background: rgba(255,255,255,.06); }
+.socials a:hover, .socials a:focus-visible { color: #fff; background: rgba(255,255,255,.16); }
+.socials svg { width: 20px; height: 20px; fill: currentColor; }
+.today-social { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.today-social > span { font-size: 0.92rem; color: #b9c6dd; }
+.today-social .socials { margin-top: 0; }
