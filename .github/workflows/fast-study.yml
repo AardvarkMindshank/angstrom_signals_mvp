@@ -1,0 +1,60 @@
+# ⚡ What followed the fast funnels on the saved hourly history (fast_study.py, 7 Dec 2026). Run by hand; split across
+# 10 machines by coin, then one summary saved to the reports branch: data/fast_study_<date>/.
+name: fast-study
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: fast-study
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install --no-deps -r requirements-research.lock
+      - name: Saved hourly prices
+        run: |
+          git fetch -q --depth=1 origin reports
+          mkdir -p prices && git archive FETCH_HEAD data/prices_1h | tar -x -C prices
+      - name: Study
+        run: python -u fast_study.py run prices/data/prices_1h out ${{ matrix.shard }}/10
+      - uses: actions/upload-artifact@v5
+        with:
+          name: part-${{ matrix.shard }}
+          path: out/
+  summary:
+    needs: run
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install --no-deps -r requirements-research.lock
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: part-*
+          path: out
+          merge-multiple: true
+      - name: Summary
+        run: |
+          set -o pipefail
+          python fast_study.py summary out | tee -a "$GITHUB_STEP_SUMMARY"
+          bash .github/scripts/save_to_reports.sh "data/fast_study_$(date -u +%Y-%m-%d)" out/fast_study.md out/summary.json
