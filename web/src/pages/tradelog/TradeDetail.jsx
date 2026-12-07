@@ -162,7 +162,16 @@ function PriceChart({ series, a, b, planEnd, past, entry, exit, tp, sl, best, be
       {show(sl) && <><line x1={L} y1={Y(sl)} x2={R} y2={Y(sl)} className="tdsl" /><text x={L + 6} y={Y(sl) + 19} className="tdslt">{T("Stop {price}", { price: fmtPrice(sl) })}</text></>}
       {entry > 0 && <><line x1={L} y1={Y(entry)} x2={R} y2={Y(entry)} className="tden" /><text x={R - 4} y={Y(entry) - 6} textAnchor="end" className="tdent">{(short ? T("Sold {price}", { price: fmtPrice(entry) }) : T("Bought {price}", { price: fmtPrice(entry) }))}</text></>}
       {px != null && <><line x1={px} y1="10" x2={px} y2={bot} className="tdpl" /><text x={px} y={bot + 16} textAnchor="middle" className="tdplt">{T("Planned out by {day}", { day: dShort(planEnd) })}</text></>}
-      {area && <path d={area} className="tdarea" />}
+      {/* Shaded between the price and your entry: green where the trade was in profit, red where it was at a loss
+          (above the entry for a long, below it for a short). 7 Dec 2026: it was one green shape whichever way. */}
+      {area && <>
+        <defs>
+          <clipPath id="tdabove"><rect x="0" y="0" width={W} height={Math.max(0, Y(entry))} /></clipPath>
+          <clipPath id="tdbelow"><rect x="0" y={Y(entry)} width={W} height={Math.max(0, H - Y(entry))} /></clipPath>
+        </defs>
+        <path d={area} className="tdarea" clipPath={short ? "url(#tdbelow)" : "url(#tdabove)"} />
+        <path d={area} className="tdarea loss" clipPath={short ? "url(#tdabove)" : "url(#tdbelow)"} />
+      </>}
       <polyline points={line} className="tdline" />
       {hx != null && !live && exit && <><line x1={hx} y1={hy} x2={bx} y2={hy} className="tdgive" /><line x1={bx + 14} y1={hy} x2={bx + 14} y2={Y(exit)} className="tdgive2" /></>}
       {hx != null && <><circle cx={hx} cy={hy} r="6" className="tdhigh" /><text x={hx} y={hy - 14} textAnchor="middle" className="tdhight">{(short ? T("Low {price}", { price: fmtPrice(best) }) : T("High {price}", { price: fmtPrice(best) }))}</text></>}

@@ -1721,6 +1721,7 @@ a.jround { text-decoration: none; } .jround.off { opacity: .4; }
 .tden { stroke: #8a94a3; stroke-width: 1; } .tdent { font-size: 12px; fill: var(--ang-muted); }
 .tdpl { stroke: var(--ang-text); stroke-width: 1.5; stroke-dasharray: 3 4; } .tdplt { font-size: 12px; font-weight: 600; fill: var(--ang-text); }
 .tdarea { fill: rgba(0,127,115,.10); }
+.tdarea.loss { fill: rgba(200,40,60,.10); }
 .tdline { fill: none; stroke: var(--ang-text); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
 .tdgive { stroke: #9a4c05; stroke-width: 1.5; } .tdgive2 { stroke: #9a4c05; stroke-width: 2; }
 .tdhigh { fill: var(--ang-surface); stroke: #007f73; stroke-width: 3; } .tdhight { font-size: 12.5px; font-weight: 700; fill: var(--good-ink); }
