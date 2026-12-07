@@ -62,6 +62,9 @@ FAST_TESTED = {
                   "higher 55% of the time; after a confirmed, reclaimed short squeeze it was 2.4 points lower than "
                   "after an ordinary hour, and lower 71% of the time. One market phase only, and the events cluster "
                   "on the same days, so take it as a first look, not proof."),
+    "breakout": mark("Tested on 30 coins, 1 Mar 2021 to 29 Oct 2024, with 1-hour candles standing in for the 15-minute step, a mostly rising market: 24 hours after all three stages of the breakout funnel the price was on average 0.3 points better than after an ordinary hour, but higher only 48% of the time. The breakdown funnel showed no edge: 24 hours on, prices fell less than half the time (43%). A small edge for longs at best, so use it to shortlist, not to decide."),
+    "capitulation": mark("Tested on 30 coins, 1 Mar 2021 to 29 Oct 2024, with 1-hour candles standing in for the 15-minute step, a mostly rising market: the capitulation bounce passed its first two stages only 16 times (24 hours on, 0.9 points better than usual, higher 62% of the time), too few to judge. After the first two stages of the blow-off top (395 cases) the price was 2.3% lower 24 hours on, but lower only 54% of the time: a few big drops carry the average."),
+    "pullback": mark("Tested on 30 coins, 1 Mar 2021 to 29 Oct 2024, with 1-hour candles standing in for the 15-minute step, a mostly rising market: 24 hours after the fast trend pullback the price was on average only 0.1 points better than after an ordinary hour, and higher 47% of the time. The fast trend rally (short side) showed no edge at all. Treat both as a way to find candidates, not as a signal on their own."),
 }
 NOTE = mark("Candidate means an asset matches your selected conditions. It is not a recommendation to trade.")
 
