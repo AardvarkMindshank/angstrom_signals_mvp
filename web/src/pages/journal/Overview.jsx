@@ -184,6 +184,7 @@ function collect(trades, a, b) {
 
 // ---- the rings ----------------------------------------------------------------------------------------------------
 function Rings({ days, trades, traded, sp, period, plans, today }) {
+  const [open, setOpen] = useState(null);           // the ring whose explanation is shown (a tap on a phone)
   const count = (a, b) => {
     const list = between(a, b);
     const td = list.filter((d) => tradingDay(days[d], traded(d)));
@@ -222,23 +223,24 @@ function Rings({ days, trades, traded, sp, period, plans, today }) {
   const C = 2 * Math.PI * 40;
   return (
     <>
-    <div className="jsechead jringshead"><h2>{title}</h2></div>
+    <div className="jsechead jringshead"><h2>{title}</h2><span className="m">{T("Point at a ring, or tap it, for what it counts.")}</span></div>
     <div className="jrings">
+      {/* One row of six (7 Dec 2026, Angus): the ring, its name under it and last period's figure; what it counts on
+          hover, or a tap on a phone. */}
       {rings.map((r) => (
-        <div key={r.label} className="jringtile">
+        <button key={r.label} type="button" className={"jringtile" + (open === r.label ? " open" : "")} title={r.sub}
+          aria-expanded={open === r.label} onClick={() => setOpen(open === r.label ? null : r.label)}>
           <div className="jringsvg96">
-            <svg width="96" height="96" viewBox="0 0 96 96" role="img" aria-label={T("{label}: {n} of {of}", { label: r.label, n: r.n, of: r.of })}>
+            <svg width="84" height="84" viewBox="0 0 96 96" role="img" aria-label={T("{label}: {n} of {of}", { label: r.label, n: r.n, of: r.of })}>
               <circle cx="48" cy="48" r="40" fill="none" stroke="var(--ang-border)" strokeWidth="10" />
               {r.of > 0 && r.n > 0 && <circle cx="48" cy="48" r="40" fill="none" stroke={r.colour} strokeWidth="10" strokeLinecap="round" strokeDasharray={`${(r.n / r.of) * C} ${C}`} transform="rotate(-90 48 48)" />}
             </svg>
             <b>{r.of ? `${r.n}/${r.of}` : "—"}</b>
           </div>
-          <div className="jringtext">
-            <b>{r.label}</b>
-            <span className="m">{r.sub}</span>
-            <span className={r.better == null ? "m" : r.better ? "good" : "jwarn"}>{r.trend}</span>
-          </div>
-        </div>
+          <b className="jringname">{r.label}</b>
+          <span className={"jringtrend " + (r.better == null ? "m" : r.better ? "good" : "jwarn")}>{r.trend}</span>
+          {open === r.label && <span className="jringsub m">{r.sub}</span>}
+        </button>
       ))}
     </div>
     </>

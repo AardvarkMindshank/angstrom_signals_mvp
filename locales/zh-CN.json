@@ -4617,5 +4617,6 @@
   "at the close": "收盘时",
   "on the day": "当日",
   "{n} open · you paid {p}": "持仓 {n} 个 · 您支付了 {p}",
-  "The value of your open positions on your connected platforms at each close (crypto at 00:00 UTC, shares at their market's close); cash isn't included. Green where they were worth more than you paid, red where less; the dashed line is what you paid, so a new buy isn't mistaken for a gain. Tap a day to open its Daily log.": "您在已连接平台上的持仓在每个收盘时的价值（加密货币按 00:00 UTC，股票按其市场收盘）；不含现金。价值高于您支付金额为绿色，低于为红色；虚线是您支付的金额，这样新买入不会被误认为收益。点击某一天可打开当天的每日记录。"
+  "The value of your open positions on your connected platforms at each close (crypto at 00:00 UTC, shares at their market's close); cash isn't included. Green where they were worth more than you paid, red where less; the dashed line is what you paid, so a new buy isn't mistaken for a gain. Tap a day to open its Daily log.": "您在已连接平台上的持仓在每个收盘时的价值（加密货币按 00:00 UTC，股票按其市场收盘）；不含现金。价值高于您支付金额为绿色，低于为红色；虚线是您支付的金额，这样新买入不会被误认为收益。点击某一天可打开当天的每日记录。",
+  "Point at a ring, or tap it, for what it counts.": "指向或点击一个圆环，查看它统计的内容。"
 }

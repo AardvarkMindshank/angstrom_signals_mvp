@@ -4617,5 +4617,6 @@
   "at the close": "lúc đóng cửa",
   "on the day": "trong ngày",
   "{n} open · you paid {p}": "{n} đang mở · bạn đã trả {p}",
-  "The value of your open positions on your connected platforms at each close (crypto at 00:00 UTC, shares at their market's close); cash isn't included. Green where they were worth more than you paid, red where less; the dashed line is what you paid, so a new buy isn't mistaken for a gain. Tap a day to open its Daily log.": "Giá trị các vị thế đang mở trên các nền tảng đã kết nối tại mỗi lần đóng cửa (tiền mã hóa lúc 00:00 UTC, cổ phiếu theo giờ đóng cửa thị trường); không tính tiền mặt. Xanh khi đáng giá hơn số bạn đã trả, đỏ khi kém hơn; đường nét đứt là số bạn đã trả, nên lần mua mới không bị nhầm là lãi. Chạm vào một ngày để mở nhật ký ngày đó."
+  "The value of your open positions on your connected platforms at each close (crypto at 00:00 UTC, shares at their market's close); cash isn't included. Green where they were worth more than you paid, red where less; the dashed line is what you paid, so a new buy isn't mistaken for a gain. Tap a day to open its Daily log.": "Giá trị các vị thế đang mở trên các nền tảng đã kết nối tại mỗi lần đóng cửa (tiền mã hóa lúc 00:00 UTC, cổ phiếu theo giờ đóng cửa thị trường); không tính tiền mặt. Xanh khi đáng giá hơn số bạn đã trả, đỏ khi kém hơn; đường nét đứt là số bạn đã trả, nên lần mua mới không bị nhầm là lãi. Chạm vào một ngày để mở nhật ký ngày đó.",
+  "Point at a ring, or tap it, for what it counts.": "Trỏ vào một vòng, hoặc chạm vào, để xem nó đếm gì."
 }

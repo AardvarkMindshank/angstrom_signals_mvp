@@ -1529,10 +1529,20 @@ a.jround { text-decoration: none; } .jround.off { opacity: .4; }
 .jtoday { background: var(--ang-surface); border: 1px solid var(--ang-border); color: var(--ang-text); padding: 12px 16px; }
 .jtoday .jtodayicon { background: var(--note-bg); width: 38px; height: 38px; border-radius: 12px; }
 .jtoday .jtodayhead { color: var(--ang-muted); } .jtoday .jtodaygo { color: var(--gold); }
-.jrings { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
-.jringtile { border: 1px solid var(--ang-border); border-radius: 16px; padding: 16px 18px; display: flex; align-items: center; gap: 16px; }
-.jringsvg96 { position: relative; width: 96px; height: 96px; flex: none; }
-.jringsvg96 b { position: absolute; inset: 0; display: grid; place-items: center; font-family: Montserrat, Inter, sans-serif; font-size: 20px; }
+.jrings { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+.jringtile { border: 1px solid var(--ang-border); border-radius: 16px; padding: 14px 10px 12px; display: flex; flex-direction: column; align-items: center;
+  gap: 6px; text-align: center; background: var(--ang-surface); color: var(--ang-text); font: inherit; cursor: help; min-width: 0; }
+.jringtile.open { border-color: var(--gold); }
+.jringname { font-size: 14px; line-height: 1.3; }
+.jringtrend { font-size: 12px; font-weight: 600; line-height: 1.35; }
+.jringtile { position: relative; }
+/* the explanation opens over the tiles below (a tap on a phone), so nothing on the page moves */
+.jringsub { position: absolute; left: -1px; right: -1px; top: calc(100% + 6px); z-index: 10; font-size: 12.5px; line-height: 1.4;
+  background: var(--ang-surface); border: 1px solid var(--gold); border-radius: 12px; padding: 10px 12px; box-shadow: 0 8px 24px rgba(6, 26, 50, .14); }
+@media (max-width: 1100px) { .jrings { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .jrings { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }
+.jringsvg96 { position: relative; width: 84px; height: 84px; flex: none; }
+.jringsvg96 b { position: absolute; inset: 0; display: grid; place-items: center; font-family: Montserrat, Inter, sans-serif; font-size: 18px; }
 .jringtext { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .jringtext .m { font-size: 13px; color: var(--ang-muted); } .jringtext > span:last-child { font-size: 12.5px; font-weight: 600; }
 .jwarn { color: var(--warn); }

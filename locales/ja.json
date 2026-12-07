@@ -4617,5 +4617,6 @@
   "at the close": "終値で",
   "on the day": "当日",
   "{n} open · you paid {p}": "{n}件保有 · 支払額{p}",
-  "The value of your open positions on your connected platforms at each close (crypto at 00:00 UTC, shares at their market's close); cash isn't included. Green where they were worth more than you paid, red where less; the dashed line is what you paid, so a new buy isn't mistaken for a gain. Tap a day to open its Daily log.": "接続したプラットフォームの保有ポジションの各終値での価値（暗号資産は00:00 UTC、株式は各市場の終値）。現金は含みません。支払額より価値が高いところは緑、低いところは赤。破線は支払額なので、新しい買いが利益と見間違えられません。日をタップするとその日のデイリーログを開きます。"
+  "The value of your open positions on your connected platforms at each close (crypto at 00:00 UTC, shares at their market's close); cash isn't included. Green where they were worth more than you paid, red where less; the dashed line is what you paid, so a new buy isn't mistaken for a gain. Tap a day to open its Daily log.": "接続したプラットフォームの保有ポジションの各終値での価値（暗号資産は00:00 UTC、株式は各市場の終値）。現金は含みません。支払額より価値が高いところは緑、低いところは赤。破線は支払額なので、新しい買いが利益と見間違えられません。日をタップするとその日のデイリーログを開きます。",
+  "Point at a ring, or tap it, for what it counts.": "リングを指すかタップすると、何を数えているかが表示されます。"
 }

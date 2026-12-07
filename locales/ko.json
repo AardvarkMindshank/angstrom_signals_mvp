@@ -4617,5 +4617,6 @@
   "at the close": "종가 기준",
   "on the day": "당일",
   "{n} open · you paid {p}": "{n}개 보유 · 지불한 금액 {p}",
-  "The value of your open positions on your connected platforms at each close (crypto at 00:00 UTC, shares at their market's close); cash isn't included. Green where they were worth more than you paid, red where less; the dashed line is what you paid, so a new buy isn't mistaken for a gain. Tap a day to open its Daily log.": "연결된 플랫폼의 보유 포지션을 각 종가로 계산한 가치입니다(암호화폐 00:00 UTC, 주식은 해당 시장 종가). 현금은 포함하지 않습니다. 지불한 금액보다 가치가 높으면 초록, 낮으면 빨강이며, 점선은 지불한 금액이라 새로 산 것이 이익으로 보이지 않습니다. 날짜를 누르면 그날의 데일리 로그가 열립니다."
+  "The value of your open positions on your connected platforms at each close (crypto at 00:00 UTC, shares at their market's close); cash isn't included. Green where they were worth more than you paid, red where less; the dashed line is what you paid, so a new buy isn't mistaken for a gain. Tap a day to open its Daily log.": "연결된 플랫폼의 보유 포지션을 각 종가로 계산한 가치입니다(암호화폐 00:00 UTC, 주식은 해당 시장 종가). 현금은 포함하지 않습니다. 지불한 금액보다 가치가 높으면 초록, 낮으면 빨강이며, 점선은 지불한 금액이라 새로 산 것이 이익으로 보이지 않습니다. 날짜를 누르면 그날의 데일리 로그가 열립니다.",
+  "Point at a ring, or tap it, for what it counts.": "링을 가리키거나 누르면 무엇을 세는지 볼 수 있습니다."
 }

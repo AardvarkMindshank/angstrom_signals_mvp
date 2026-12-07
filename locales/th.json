@@ -4617,5 +4617,6 @@
   "at the close": "ณ ราคาปิด",
   "on the day": "ในวันนั้น",
   "{n} open · you paid {p}": "ถือ {n} ตัว · คุณจ่าย {p}",
-  "The value of your open positions on your connected platforms at each close (crypto at 00:00 UTC, shares at their market's close); cash isn't included. Green where they were worth more than you paid, red where less; the dashed line is what you paid, so a new buy isn't mistaken for a gain. Tap a day to open its Daily log.": "มูลค่าสถานะที่ถืออยู่บนแพลตฟอร์มที่เชื่อมต่อ ณ ราคาปิดแต่ละวัน (คริปโต 00:00 UTC หุ้นตามเวลาปิดตลาด) ไม่รวมเงินสด สีเขียวเมื่อมีมูลค่ามากกว่าที่คุณจ่าย สีแดงเมื่อน้อยกว่า เส้นประคือเงินที่คุณจ่าย การซื้อใหม่จึงไม่ถูกมองว่าเป็นกำไร แตะวันหนึ่งเพื่อเปิดบันทึกประจำวันของวันนั้น"
+  "The value of your open positions on your connected platforms at each close (crypto at 00:00 UTC, shares at their market's close); cash isn't included. Green where they were worth more than you paid, red where less; the dashed line is what you paid, so a new buy isn't mistaken for a gain. Tap a day to open its Daily log.": "มูลค่าสถานะที่ถืออยู่บนแพลตฟอร์มที่เชื่อมต่อ ณ ราคาปิดแต่ละวัน (คริปโต 00:00 UTC หุ้นตามเวลาปิดตลาด) ไม่รวมเงินสด สีเขียวเมื่อมีมูลค่ามากกว่าที่คุณจ่าย สีแดงเมื่อน้อยกว่า เส้นประคือเงินที่คุณจ่าย การซื้อใหม่จึงไม่ถูกมองว่าเป็นกำไร แตะวันหนึ่งเพื่อเปิดบันทึกประจำวันของวันนั้น",
+  "Point at a ring, or tap it, for what it counts.": "ชี้หรือแตะที่วงแหวนเพื่อดูว่ามันนับอะไร"
 }
