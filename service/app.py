@@ -673,6 +673,19 @@ def funnels_shape(market: str = Query(...), pick: str | None = Query(None), who:
     return fs.bands(who.db, who.id, market, pick)
 
 
+@app.get("/funnels/news")
+def funnels_news(market: str = Query(...), pick: str | None = Query(None), lang: str = Query("en", max_length=8),
+                 who: Member = Depends(member)):
+    """🚦 A news light for each asset holding a stage or a Candidate (service/funnel_news.py)."""
+    if market not in ("crypto", "equity"):
+        raise HTTPException(400, "Unknown market.")
+    import i18n
+    from service import funnel_news as fnw
+
+    with i18n.using(lang):
+        return fnw.lights(who.db, who.id, market, pick)
+
+
 @app.get("/funnels/charts")
 def funnels_charts(market: str = Query(...), stage: str = Query(...), pick: str | None = Query(None),
                    who: Member = Depends(member)):

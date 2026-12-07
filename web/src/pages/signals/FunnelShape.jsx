@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { T } from "../../lib/i18n.js";
+import { T, lang } from "../../lib/i18n.js";
 import { call } from "../../lib/service.js";
 import { logos as loadLogos } from "../../lib/assets.js";
 import { usd, pct, dayMonth, moment, ago } from "../../lib/format.js";
@@ -9,8 +9,49 @@ import { Logo, assetHref } from "../../components/Search.jsx";
 // reached, Candidates), with the assets' logos in each band. Click a band and its assets are charted on the right, as
 // the classic app's "Open in chart" did: the first large with candles, a thin strip for each of the rest, with green
 // bands on the days the funnel's daily Set said Yes. Click a strip, or a logo in the funnel, to put it on top.
+// 🚦 News lights (7 Dec 2026, Fast funnels mock-up board 3): a ring round each logo with news in Ripples (green: the
+// news agrees with the funnel's direction; amber: a caution; grey: a quiet move with no news behind it), ringed logos
+// first, at most two rows of logos a stage (they shrink a little first; the rest go on +N), and the story on hover (a
+// first tap on a phone).
+const LIGHT_ORDER = { agrees: 0, caution: 1, quiet: 2 };
+const LIGHT_WORD = () => ({ agrees: T("News agrees"), caution: T("Caution"), quiet: T("Quiet move") });
+
+function fit(width, count, pool) {
+  const inner = Math.max(120, width) - 28, gap = 10;
+  const sizes = pool ? [28, 24] : [34, 30, 26, 24];
+  for (const s of sizes) {
+    const per = Math.max(1, Math.floor((inner + gap) / (s + gap)));
+    if (count <= 2 * per) return { size: s, show: count };
+  }
+  const s = sizes[sizes.length - 1];
+  const per = Math.max(1, Math.floor((inner + gap) / (s + gap)));
+  const pill = Math.ceil((44 + gap) / (s + gap));            // the +N button is wider than a logo
+  return { size: s, show: Math.max(1, 2 * per - pill) };
+}
+
+function newsFirst(assets, lights) {
+  const rank = (a) => (lights[a.key] ? LIGHT_ORDER[lights[a.key].light] ?? 3 : 3);
+  return assets.map((a, i) => [a, i]).sort((x, y) => rank(x[0]) - rank(y[0]) || x[1] - y[1]).map((x) => x[0]);
+}
+
+function Story({ g }) {
+  return (
+    <>
+      <span className={"nlk nl-" + g.light}>{LIGHT_WORD()[g.light]}</span>
+      <span>{g.why}</span>
+      {g.title && <b>{g.title}</b>}
+      {(g.outlets || g.hours_ago != null) && <span className="m">{[g.outlets ? T("{n} outlets", { n: g.outlets }) : null, g.hours_ago != null ? T("{h} hours ago", { h: g.hours_ago }) : null].filter(Boolean).join(" · ")}</span>}
+    </>
+  );
+}
+
 export default function FunnelShape({ market, pick, onPick }) {
   const [shape, setShape] = useState(null);
+  const [lights, setLights] = useState({});
+  const [hover, setHover] = useState(null);
+  const [armed, setArmed] = useState(null);
+  const [width, setWidth] = useState(420);
+  const box = useRef(null);
   const [stage, setStage] = useState(null);
   const [charts, setCharts] = useState({});
   const [top, setTop] = useState(null);
@@ -19,7 +60,7 @@ export default function FunnelShape({ market, pick, onPick }) {
 
   useEffect(() => {
     let live = true;
-    setShape(null); setStage(null); setTop(null); setCharts({});
+    setShape(null); setStage(null); setTop(null); setCharts({}); setLights({}); setArmed(null);
     call(`/funnels/shape?market=${market}${pick ? `&pick=${encodeURIComponent(pick)}` : ""}`).then((s) => {
       if (!live) return;
       setShape(s);
@@ -29,9 +70,19 @@ export default function FunnelShape({ market, pick, onPick }) {
       if (first) setStage(first.key);
       const keys = [...new Set(bands.flatMap((b) => b.assets.map((a) => a.key)))];
       loadLogos(keys).then((l) => live && setPics(l || {})).catch(() => {});
+      call(`/funnels/news?market=${market}&lang=${lang}${s.picked ? `&pick=${encodeURIComponent(s.picked)}` : ""}`, { timeout: 90000 })
+        .then((n) => live && setLights((n && n.lights) || {})).catch(() => {});
     }).catch(() => live && setShape({ error: true }));
     return () => { live = false; };
   }, [market, pick]);
+
+  useEffect(() => {
+    if (!box.current || typeof ResizeObserver === "undefined") return undefined;
+    const ro = new ResizeObserver(() => box.current && setWidth(box.current.clientWidth));
+    ro.observe(box.current);
+    setWidth(box.current.clientWidth);
+    return () => ro.disconnect();
+  }, [shape]);
 
   useEffect(() => {
     if (!stage || !shape || !shape.picked || charts[stage]) return undefined;
@@ -75,26 +126,61 @@ export default function FunnelShape({ market, pick, onPick }) {
             : T("Next check after the {when} close.", { when: moment(shape.next_close) })) : ""}
       </p>
       <div className="fsgrid">
-        <div className="fsfunnel" role="radiogroup" aria-label={T("Funnel stages")}>
-          {bands.map((b, i) => (
-            <div key={b.key} role="radio" tabIndex={0} aria-checked={b.key === band.key} className={"fsband" + (b.key === band.key ? " on" : "") + (b.count ? "" : " empty")}
-              style={{ width: `${100 - (i * 60) / Math.max(1, n - 1)}%` }}
-              onClick={() => choose(b.key)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choose(b.key); } }}
-              title={b.key === "candidate" ? T("Passed every stage, ending with {stage}", { stage: b.label }) : b.timeframe ? T("Passed this stage ({tf} candles)", { tf: b.timeframe }) : T("Every asset the funnel starts from")}>
-              <div className="fshead"><b>{title(b)}</b><span className="m">{b.key === "pool" ? T("{n} assets", { n: b.count }) : b.count}</span></div>
-              {b.count > 0 && (
-                <div className="fslogos">
-                  {b.assets.map((a) => (
-                    <button key={a.key} type="button" className={"fscoin" + (b.key === band.key && top === a.key ? " top" : "")} title={`${a.name} (${a.symbol})`} aria-label={a.name}
-                      onClick={(e) => { e.stopPropagation(); choose(b.key, a.key); }}>
-                      <Logo a={a} src={pics[a.key]} size={b.key === "pool" ? 28 : 34} />
-                    </button>
-                  ))}
-                  {b.count > b.assets.length && <span className="m fsmore">+{b.count - b.assets.length}</span>}
+        <div className="fsfunnel" role="radiogroup" aria-label={T("Funnel stages")} ref={box}>
+          {bands.map((b, i) => {
+            const narrow = window.innerWidth <= 760;          // a phone: every stage full width, as in the mock-up
+            const pct = narrow ? 100 : 100 - (i * 60) / Math.max(1, n - 1);
+            const pool = b.key === "pool";
+            const ordered = pool ? b.assets : newsFirst(b.assets, lights);
+            const { size, show } = fit(Math.max(150, (width * pct) / 100), b.count, pool);
+            const shown = ordered.slice(0, Math.min(show, ordered.length));
+            const more = b.count - shown.length;
+            const counts = pool ? {} : b.assets.reduce((m, a) => { const g = lights[a.key]; if (g) m[g.light] = (m[g.light] || 0) + 1; return m; }, {});
+            const told = armed && armed.band === b.key ? lights[armed.key] : null;
+            const tip = hover && hover.band === b.key ? lights[hover.key] : null;
+            return (
+              <div key={b.key} role="radio" tabIndex={0} aria-checked={b.key === band.key} className={"fsband" + (b.key === band.key ? " on" : "") + (b.count ? "" : " empty")}
+                style={{ width: `${pct}%` }}
+                onClick={() => choose(b.key)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choose(b.key); } }}
+                title={b.key === "candidate" ? T("Passed every stage, ending with {stage}", { stage: b.label }) : b.timeframe ? T("Passed this stage ({tf} candles)", { tf: b.timeframe }) : T("Every asset the funnel starts from")}>
+                <div className="fshead"><b>{title(b)}</b>
+                  <span className="m fscount">
+                    {Object.keys(counts).length > 0 && (
+                      <span className="nlcount" title={T("Assets with news in this stage: green agrees, amber a caution, grey a quiet move")}>
+                        {["agrees", "caution", "quiet"].filter((k) => counts[k]).map((k) => <span key={k}><i className={"nldot nl-" + k} />{counts[k]}</span>)}
+                      </span>
+                    )}
+                    {pool ? T("{n} assets", { n: b.count }) : b.count}
+                  </span>
                 </div>
-              )}
-            </div>
-          ))}
+                {b.count > 0 && (
+                  <div className="fslogos">
+                    {shown.map((a) => {
+                      const g = pool ? null : lights[a.key];
+                      return (
+                        <button key={a.key} type="button" className={"fscoin" + (g ? " nl-" + g.light : "") + (b.key === band.key && top === a.key ? " top" : "")}
+                          title={g ? undefined : `${a.name} (${a.symbol})`} aria-label={g ? `${a.name}: ${LIGHT_WORD()[g.light]}` : a.name}
+                          onMouseEnter={() => g && setHover({ band: b.key, key: a.key })} onMouseLeave={() => setHover(null)}
+                          onFocus={() => g && setHover({ band: b.key, key: a.key })} onBlur={() => setHover(null)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            const touch = window.matchMedia && window.matchMedia("(hover: none)").matches;
+                            if (g && touch && !(armed && armed.key === a.key)) { setArmed({ band: b.key, key: a.key }); return; }
+                            setArmed(null); choose(b.key, a.key);
+                          }}>
+                          <Logo a={a} src={pics[a.key]} size={size} />
+                        </button>
+                      );
+                    })}
+                    {more > 0 && <button type="button" className="fsmore" style={{ height: size }} onClick={(e) => { e.stopPropagation(); choose(b.key); }}
+                      title={T("Show all {n} assets at this stage on the right", { n: b.count })}>+{more}</button>}
+                  </div>
+                )}
+                {tip && <div className="nltip" role="tooltip"><Story g={tip} /><span className="m">{(b.assets.find((a) => a.key === hover.key) || {}).name}</span></div>}
+                {told && <div className="nlstrip" onClick={(e) => e.stopPropagation()}><i className={"nldot nl-" + told.light} /><span><Story g={told} /></span></div>}
+              </div>
+            );
+          })}
           <p className="m fshint">{T("Click a stage to chart its assets. Click an asset to put it on top.")}</p>
         </div>
         <section className="card fscharts" ref={right}>
@@ -102,6 +188,17 @@ export default function FunnelShape({ market, pick, onPick }) {
             <h2>{band.key === "pool" ? T("The {n} assets in the pool", { n: band.count }) : band.count === 1 ? T("The one asset at {stage}", { stage: title(band) }) : T("The {n} assets at {stage}", { n: band.count, stage: title(band) })}</h2>
             {got && got.bands_from && <span className="m">{T("Green bands: days {stage} said Yes", { stage: got.bands_from })}</span>}
           </div>
+          {band.key !== "pool" && band.assets.length > 6 && (
+                <div className="nlall" aria-label={T("Every asset at this stage, news first")}>
+                  {newsFirst(band.assets, lights).map((a) => {
+                    const g = lights[a.key];
+                    return <button key={a.key} type="button" className={"fscoin" + (g ? " nl-" + g.light : "") + (top === a.key ? " top" : "")}
+                      title={g ? `${a.name}: ${LIGHT_WORD()[g.light]}. ${g.why}${g.title ? ` · ${g.title}` : ""}` : `${a.name} (${a.symbol})`}
+                      onClick={() => setTop(a.key)}><Logo a={a} src={pics[a.key]} size={24} /></button>;
+                  })}
+                  {band.count > band.assets.length && <span className="m fsmore">+{band.count - band.assets.length}</span>}
+                </div>
+              )}
           {!band.count ? <p className="sub">{T("No assets hold this stage right now.")}</p>
             : !got ? <p className="sub">{T("Working out the charts… The first look each day can take up to half a minute.")}</p>
             : got.error ? <p className="note bad">{T("The charts couldn't load just now. Please try again.")}</p>

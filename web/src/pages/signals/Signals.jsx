@@ -83,6 +83,17 @@ export default function Signals({ market: wanted, account }) {
   const crypto = market === "crypto";
   const [mk, goMarket] = useSwitch(market);
   const staged = got && got.rows.some((r) => r.stage);
+  // 🚦 News lights beside a funnel's assets (service/funnel_news.py): green agrees, amber a caution, grey a quiet move.
+  const lightPick = mode === "funnel" && got && got.funnel ? (view.pick || got.funnel.picked) : null;
+  const [lights, setLights] = useState({});
+  useEffect(() => {
+    if (!lightPick) { setLights({}); return undefined; }
+    let live = true;
+    call(`/funnels/news?market=${market}&lang=${lang}&pick=${encodeURIComponent(lightPick)}`, { timeout: 90000 })
+      .then((n) => live && setLights((n && n.lights) || {})).catch(() => {});
+    return () => { live = false; };
+  }, [market, lightPick, round]);
+  const lit = staged && Object.keys(lights).length > 0;
   const showComments = got && got.rows.some((r) => r.comments);
 
   const value = (r, by) => {
@@ -210,6 +221,7 @@ export default function Signals({ market: wanted, account }) {
                 <tr>
                   <Th by="name" cls="sticky">{T("Asset")}</Th>
                   {staged && <Th by="stage">{T("Stage")}</Th>}
+                  {lit && <th title={T("News from Ripples beside each asset: green when the news agrees with the funnel's direction, amber for a caution, a grey ring for a quiet move with no news behind it. Shown, never used to drop an asset.")}>{T("News")}</th>}
                   <Th by="holders" cls="phhide" title={T("How many members watch this asset")}>{T("Watching")}</Th>
                   {crypto && <Th by="rank" cls="phhide">{T("Rank")}</Th>}
                   {groups.length > 0 && (fold.g ? <th className="fold"><button type="button" onClick={() => toggleFold("g")} title={T("Show the {name} columns", { name: "Signal Groups" })}>▸ {T("Groups")}</button></th>
@@ -240,6 +252,8 @@ export default function Signals({ market: wanted, account }) {
                       {r.problem && <div className="m">{r.problem}</div>}
                     </td>
                     {staged && <td title={r.stage ? r.stage.tip : ""} className="help">{r.stage ? <Glyphs text={r.stage.icon} /> : "—"}</td>}
+                    {lit && <td className="nlcell" title={lights[r.key] ? [lights[r.key].why, lights[r.key].title].filter(Boolean).join(" · ") : ""}>
+                      {lights[r.key] ? <span className={"nlk nl-" + lights[r.key].light}><i className={"nldot nl-" + lights[r.key].light} /> {({ agrees: T("News agrees"), caution: T("Caution"), quiet: T("Quiet move") })[lights[r.key].light]}</span> : <span className="m">—</span>}</td>}
                     <td className="phhide">{r.holders ? <><Icon n="users" size={14} /> {r.holders}</> : <span className="m">—</span>}</td>
                     {crypto && <td className="phhide">{r.rank ? `#${r.rank}` : <span className="m">—</span>}</td>}
                     {groups.length > 0 && (fold.g ? <td className="c" title={groups.map((g) => { const v = g.cluster ? (r.clusters[g.cluster] || {}).value : (r.cells[g.key] || {}).value; return `${g.name}: ${v == null ? "—" : signed(v)}`; }).join("\n")}>

@@ -2545,6 +2545,36 @@ html:not(.night) .rpscrollwrap { border-color: #d5dde8; background: rgba(20,40,8
 .fscoin.top { outline: 3px solid var(--gold); outline-offset: 2px; }
 .fscoin:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .fsmore { font-size: 12px; }
+button.fsmore { border: 1px dashed var(--ang-border); background: var(--ang-surface); border-radius: 999px; padding: 0 10px;
+  color: var(--ind, var(--acc)); font-weight: 600; cursor: pointer; }
+/* 🚦 News lights (7 Dec 2026) */
+.fsband { position: relative; }
+.fscoin.nl-agrees { box-shadow: 0 0 0 2px var(--ang-surface), 0 0 0 4.5px var(--good); }
+.fscoin.nl-caution { box-shadow: 0 0 0 2px var(--ang-surface), 0 0 0 4.5px var(--warn); }
+.fscoin.nl-quiet { box-shadow: 0 0 0 2px var(--ang-surface), 0 0 0 4.5px var(--grey); }
+.fscoin.top.nl-agrees, .fscoin.top.nl-caution, .fscoin.top.nl-quiet { outline: 3px solid var(--gold); outline-offset: 5px; }
+.fscount { display: inline-flex; align-items: center; gap: 8px; }
+.fsband .fshead { flex-wrap: wrap; row-gap: 4px; }
+.fsband .fslogos { gap: 10px; }
+.nlcount { display: inline-flex; gap: 6px; padding: 1px 7px; border-radius: 999px; background: var(--ang-track); font-size: 11.5px; }
+.nlcount span { display: inline-flex; align-items: center; gap: 3px; }
+.nldot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
+.nldot.nl-agrees { background: var(--good); } .nldot.nl-caution { background: var(--warn); }
+.nldot.nl-quiet { background: transparent; box-shadow: inset 0 0 0 2px var(--grey); }
+.nlk { font-size: 10.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.nlk.nl-agrees { color: var(--good); } .nlk.nl-caution { color: var(--warn); } .nlk.nl-quiet { color: var(--grey); }
+.nltip { position: absolute; left: calc(100% + 14px); top: 0; width: 280px; z-index: 30; background: var(--acc); color: #fff;
+  border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; line-height: 1.45;
+  box-shadow: 0 10px 30px rgba(6, 26, 50, .25); pointer-events: none; }
+.nltip .m { color: rgba(255,255,255,.75); }
+.nltip .nlk.nl-agrees { color: #86efc4; } .nltip .nlk.nl-caution { color: #fcd29a; } .nltip .nlk.nl-quiet { color: #d3d8e0; }
+.nlstrip { display: flex; gap: 8px; align-items: flex-start; font-size: 12.5px; line-height: 1.45; background: var(--ang-surface);
+  border: 1px solid var(--ang-border); border-radius: 10px; padding: 8px 10px; cursor: default; }
+.nlstrip > span { display: flex; flex-direction: column; gap: 2px; }
+.nlstrip .nldot { margin-top: 5px; }
+.nlcell .nlk { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; text-transform: none; letter-spacing: 0; font-size: 12.5px; }
+.nlall { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 4px 2px 8px; border-bottom: 1px solid var(--ang-border); }
+@media (max-width: 760px) { .nltip { display: none; } }
 .fshint { font-size: 12px; text-align: center; margin: 6px 0 0; }
 .fscharts { display: flex; flex-direction: column; gap: 8px; min-width: 0; scroll-margin-top: 70px; }
 .fstitle { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }

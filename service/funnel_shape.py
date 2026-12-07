@@ -10,7 +10,8 @@ from __future__ import annotations
 
 import time
 
-BAND_LOGOS = 24          # logos drawn in a band; the rest are counted
+BAND_LOGOS = 24          # logos sent for the pool; the rest are counted
+STAGE_LOGOS = 80         # logos sent for a stage or Candidates (the page shows two rows, news first; 7 Dec 2026)
 CHART_DAYS = 120         # days of daily candles in each chart
 
 
@@ -57,7 +58,7 @@ def bands(db, uid: str, market: str, pick: str | None) -> dict:
     for key, stage in keys:
         members = _members(key, f, universe, states)
         out.append({"key": key, "label": stage["label"] if stage else None, "timeframe": stage["timeframe"] if stage else None,
-                    "count": len(members), "assets": [_who(market, universe, c) for c in members[:BAND_LOGOS]]})
+                    "count": len(members), "assets": [_who(market, universe, c) for c in members[:BAND_LOGOS if key == "pool" else STAGE_LOGOS]]})
     # when the funnel was last checked (the newest close any stage was checked at) and when it is next checked
     import pandas as pd
 
