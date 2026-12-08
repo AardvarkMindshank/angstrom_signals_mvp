@@ -4,8 +4,7 @@
 -- the same feed, 60 conversations at a time: p_before gives the ones before a time (the app loads them as you scroll
 -- back), and p_search only the conversations where a message contains the words typed (2+ characters), searched
 -- across the whole history. Same privacy rules as chat_feed: only what the member may read, minus people they
--- blocked. At today's size a plain search is quick; if the chat reaches hundreds of thousands of messages, add a
--- trigram index on body.
+-- blocked.
 
 create index if not exists chat_messages_root_time on public.chat_messages (created_at desc) where parent_id is null;
 

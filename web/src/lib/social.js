@@ -13,7 +13,7 @@ export async function stream(keys) {
 
 // The chat, 60 conversations at a time (8 Dec 2026): `before` gives the ones before a time (scrolling back), `search`
 // only those with a message containing the words (2+ letters), across the whole history. Falls back to the newest 60
-// before sql/2027-01-15_chat_history.sql is run.
+// before sql/2027-01-16_chat_history.sql is run.
 export const CHAT_PAGE = 60;
 export async function chat(before = null, search = "") {
   let rows;
