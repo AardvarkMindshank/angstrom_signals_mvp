@@ -9,6 +9,7 @@ import SignIn, { SetPassword } from "./pages/SignIn.jsx";
 import { TwoStepSignIn, codeNeeded } from "./components/TwoStep.jsx";
 import Search from "./components/Search.jsx";
 import SidePanel from "./components/SidePanel.jsx";
+import { MemberCardHost } from "./components/MemberCard.jsx";
 import { VideoHost } from "./components/VideoPlayer.jsx";
 import Icon, { TONE } from "./components/Icon.jsx";
 import Snapshot from "./pages/snapshot/Snapshot.jsx";
@@ -199,6 +200,7 @@ export default function App() {
             onClick={(e) => { if (e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) setAskedPage(k); }} style={{ "--pc": `var(--t-${TONE[icon] || "gold"})` }}><Icon n={icon} size={20} /><span>{label()}</span><NavDot k={k} /></a>)}
         </nav>
         <div className="right">
+          <MemberCardHost />
           <SidePanel onScreen={page === "asset" ? `The person is looking at the asset page for ${route[1]} (${route[2] || "chart"} tab).` : page === "search" ? `The person searched for “${route[1]}”.` : `The person is on the ${page} page.`} />
           <VideoHost />
           <Bell on={page === "alerts"} />

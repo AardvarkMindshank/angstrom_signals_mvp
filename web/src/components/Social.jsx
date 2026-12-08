@@ -13,6 +13,7 @@ import { signed } from "../lib/format.js";
 import { assetHref } from "./Search.jsx";
 import * as acct from "../lib/account.js";
 import { useCrew, useIsAdmin, removeCrewPost } from "../lib/crew.js";
+import { openMemberCard } from "./MemberCard.jsx";
 import { useUnread, seen, lastLooked, since } from "../lib/unread.js";
 import Rich from "./Rich.jsx";
 import { Suggest, Preview } from "./MentionHelp.jsx";
@@ -38,6 +39,8 @@ export default function Social({ visible }) {
   const [view, setView] = useState(() => { try { return localStorage.getItem("mn_social_view") || "comments"; } catch (e) { return "comments"; } });
   const pick = (v) => { setView(v); try { localStorage.setItem("mn_social_view", v); } catch (e) { /* private window */ } };
   const m = useUnread();
+  // 🪪 "Message" on a member card opens the chat with them (9 Dec 2026).
+  useEffect(() => { const f = () => pick("chat"); window.addEventListener("mn:message", f); return () => window.removeEventListener("mn:message", f); }, []);
   const chatN = (m.public || 0) + (m.group || 0) + (m.direct || 0);
   const chatKind = m.direct ? "direct" : m.group ? "group" : "general";
   return (
@@ -123,6 +126,13 @@ function Chat({ visible }) {
   // "all" · "public" · "g<community id>" · "d" (private, nobody picked yet) · "u<person id>" (one conversation).
   const [lane, setLane] = useState("all");
   const [pal, setPal] = useState({});           // {person id: name} for people picked by search
+  // 🪪 A member card's Message button (9 Dec 2026): that conversation, picked and ready to type in.
+  useEffect(() => {
+    const take = () => { const x = window.__mnMessage; if (!x || !x.id) return; window.__mnMessage = null; setPal((p) => ({ ...p, [String(x.id)]: x.name })); setLane(`u${x.id}`); };
+    take();
+    window.addEventListener("mn:message", take);
+    return () => window.removeEventListener("mn:message", take);
+  }, []);
   const m = useUnread();
   const [looked, setLooked] = useState(null);
   useEffect(() => { if (visible) lastLooked().then((p) => setLooked({ ...p })); else setLooked(null); }, [visible]);
@@ -160,7 +170,10 @@ function Chat({ visible }) {
   });
   useEffect(() => {
     social.communities().then(setGroups);
-    acct.preferences().then((p) => { const s = p.settings || {}; setHideCrew(!!s.hide_crew); setMine({ favourites: (s.favourites || []).map(String), blocked: (s.blocked || []).map(String), blocked_names: s.blocked_names || {} }); }).catch(() => {});
+    const prefs = () => acct.preferences().then((p) => { const s = p.settings || {}; setHideCrew(!!s.hide_crew); setMine({ favourites: (s.favourites || []).map(String), blocked: (s.blocked || []).map(String), blocked_names: s.blocked_names || {} }); }).catch(() => {});
+    prefs();
+    window.addEventListener("mn:prefs", prefs);             // changed on a member card (9 Dec 2026)
+    return () => window.removeEventListener("mn:prefs", prefs);
   }, []);
   // ⭐ a favourite (they can message you when "Only my favourites" is chosen) or 🚫 block (their messages disappear).
   const person = {
@@ -274,7 +287,9 @@ function Note({ n, kind, act, head, person: who, reply, onReply, fresh }) {
   if (crewKey) person = null;               // no invites, favourites or blocking for the crew
   return (
     <div className="cnote">
-      <span className="cav" aria-hidden="true">{n.avatar_url ? <img src={n.avatar_url} alt="" /> : String(n.author_name || "M").slice(0, 1)}</span>
+      {n.author_id && !n.mine
+        ? <button type="button" className="cav cavbtn" onClick={() => openMemberCard(n.author_id, crewKey)} title={T("About {name}", { name: n.author_name || T("Member") })} aria-label={T("About {name}", { name: n.author_name || T("Member") })}>{n.avatar_url ? <img src={n.avatar_url} alt="" /> : String(n.author_name || "M").slice(0, 1)}</button>
+        : <span className="cav" aria-hidden="true">{n.avatar_url ? <img src={n.avatar_url} alt="" /> : String(n.author_name || "M").slice(0, 1)}</span>}
       <div style={{ flex: 1, minWidth: 0 }}>
         <div className="chead"><b>{n.author_name || T("Member")}</b>{crewKey ? <CrewBadge /> : n.social_score != null && <Score n={n.social_score} />}{head}{fresh && <i className={"udot " + fresh} title={T("New since you last looked")} />}<span className="m">{ago(n.created_at)}</span></div>
         <div className="cbody"><Rich text={n.body} at={n.created_at} /></div>

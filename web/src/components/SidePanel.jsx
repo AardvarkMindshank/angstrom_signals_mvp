@@ -27,9 +27,11 @@ export default function SidePanel({ onScreen }) {
   useEffect(() => {
     const f = (e) => { show("navigator"); setIncoming({ ...(e.detail || {}), n: Date.now() }); };
     window.addEventListener("mn-navigator", f);
+    const msg = () => show("social");          // 🪪 a member card's Message button (9 Dec 2026)
+    window.addEventListener("mn:message", msg);
     const k = (e) => { if (e.key === "Escape" && !pinned) close(); };
     window.addEventListener("keydown", k);
-    return () => { window.removeEventListener("mn-navigator", f); window.removeEventListener("keydown", k); };
+    return () => { window.removeEventListener("mn-navigator", f); window.removeEventListener("mn:message", msg); window.removeEventListener("keydown", k); };
   }, [pinned]);
   useEffect(() => { document.body.classList.toggle("docked", open && pinned && wide); }, [open, pinned, wide]);
 

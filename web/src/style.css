@@ -3130,3 +3130,47 @@ nav.pages a { position: relative; }
 .mpreview { margin: 8px 0 0; padding-top: 8px; border-top: 1px dashed var(--ang-border); display: flex; flex-direction: column; gap: 4px; font-size: 14px; line-height: 1.7; }
 .mpreview > .m { font-size: 12px; }
 .mention.market { background: rgba(37,99,235,.1); padding-left: 5px; }
+
+/* ---- 🪪 The member card (9 Dec 2026, approved mock-up): a sheet from the bottom on a phone, a box on a computer ---- */
+.cavbtn { border: 0; padding: 0; cursor: pointer; color: inherit; }
+.cavbtn:hover { box-shadow: 0 0 0 2px var(--good); }
+.cavbtn:focus-visible { outline: 2px solid var(--good); outline-offset: 2px; }
+.mcard-back { position: fixed; inset: 0; z-index: 1200; background: rgba(4,10,20,.55); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.mcard { position: relative; background: var(--ang-page); color: var(--ang-text); border-radius: 20px; width: min(420px, 100%); max-height: 88vh; overflow-y: auto;
+  padding: 18px 20px 20px; box-shadow: 0 24px 80px rgba(0,0,0,.35); border: 1px solid var(--ang-border); }
+.mcard-grab { display: none; width: 40px; height: 5px; border-radius: 3px; background: var(--ang-border); margin: -4px auto 12px; }
+.mcard-x { position: absolute; top: 10px; right: 10px; }
+.mcard-top { display: flex; gap: 16px; align-items: center; padding-right: 30px; }
+.mcard-av { width: 88px; height: 88px; border-radius: 50%; flex: none; overflow: hidden; display: grid; place-items: center; font-size: 34px; font-weight: 700;
+  background: var(--ang-field); box-shadow: 0 0 0 3px var(--ang-page), 0 0 0 5px var(--good); }
+.mcard-av.crew { box-shadow: 0 0 0 3px var(--ang-page), 0 0 0 5px var(--gold); }
+.mcard-av img { width: 100%; height: 100%; object-fit: cover; }
+.mcard-name { font-family: Montserrat, Inter, sans-serif; font-size: 20px; font-weight: 700; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; line-height: 1.25; }
+.mcard-name .crewbadge { margin-left: 0; }
+.mcard-flag { font-size: 18px; }
+.mcard-top .m { font-size: 13.5px; margin-top: 2px; }
+.mcard-bio { margin: 14px 0 2px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.mcard-ai { font-size: 13px; margin: 6px 0 0; }
+.mcard-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 14px 0; }
+.mcard-stats > div { background: var(--ang-field); border-radius: 12px; padding: 9px 4px; text-align: center; min-width: 0; }
+.mcard-stats b { display: block; font-size: 18px; font-variant-numeric: tabular-nums; }
+.mcard-stats span { color: var(--ang-muted); font-size: 11.5px; display: inline-flex; align-items: center; gap: 3px; }
+.mcard-acts { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+.mcard-acts > button, .mcard-acts > .confirm { min-height: 42px; }
+.mcard-acts > button:first-child { flex: 1.5; }
+.mcard-acts > button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.mcard-acts > button.ghost.icon { flex: 0 0 52px; }
+.mcard-acts .on .filled, .mcard-acts .on svg { color: var(--gold); }
+.mcard-acts .confirm { flex: 1 1 100%; display: flex; align-items: center; gap: 8px; }
+.mcard-recent { margin-top: 16px; border-top: 1px solid var(--ang-border); padding-top: 10px; }
+.mcard-recent h4 { margin: 0 0 4px; font-size: 12px; color: var(--ang-muted); text-transform: uppercase; letter-spacing: .06em; }
+.mcard-post { font-size: 14px; padding: 7px 0; border-bottom: 1px solid var(--ang-border); overflow-wrap: anywhere; }
+.mcard-post:last-child { border-bottom: 0; }
+.mcard-post .m { font-size: 12px; white-space: nowrap; }
+@media (max-width: 640px) {
+  .mcard-back { align-items: flex-end; padding: 0; }
+  .mcard { width: 100%; border-radius: 22px 22px 0 0; max-height: 86vh; padding-bottom: calc(22px + env(safe-area-inset-bottom)); }
+  .mcard-grab { display: block; }
+}
+.mcard-acts .primary { background: var(--good); border-color: var(--good); color: #fff; font-weight: 600; }
+.mcard-score { white-space: nowrap; }

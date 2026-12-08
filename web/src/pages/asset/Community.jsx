@@ -2,6 +2,7 @@ import Rich from "../../components/Rich.jsx";
 import { Suggest, Preview } from "../../components/MentionHelp.jsx";
 import React, { useEffect, useState } from "react";
 import { useCrew, useIsAdmin, removeCrewPost } from "../../lib/crew.js";
+import { openMemberCard } from "../../components/MemberCard.jsx";
 import { CrewBadge } from "../../components/Social.jsx";
 import { ConfirmButton } from "../../components/Confirm.jsx";
 import Score from "../../components/Score.jsx";
@@ -164,7 +165,9 @@ function Note({ n, kind, act, asset, onReply }) {
   const [replying, setReplying] = useState(false);
   return (
     <div className="cnote">
-      <span className="cav" aria-hidden="true">{n.avatar_url ? <img src={n.avatar_url} alt="" /> : String(n.author_name || "M").slice(0, 1)}</span>
+      {n.author_id && !n.mine
+        ? <button type="button" className="cav cavbtn" onClick={() => openMemberCard(n.author_id, crewKey)} title={T("About {name}", { name: n.author_name || T("Member") })} aria-label={T("About {name}", { name: n.author_name || T("Member") })}>{n.avatar_url ? <img src={n.avatar_url} alt="" /> : String(n.author_name || "M").slice(0, 1)}</button>
+        : <span className="cav" aria-hidden="true">{n.avatar_url ? <img src={n.avatar_url} alt="" /> : String(n.author_name || "M").slice(0, 1)}</span>}
       <div style={{ flex: 1, minWidth: 0 }}>
         <div><b>{n.author_name || T("Member")}</b>{crewKey ? <CrewBadge /> : n.social_score != null && <> <Score n={n.social_score} /></>} <span className="m">· {ago(n.created_at)}</span>
           {n.responded_score != null && kind === "comment" && <span className="m"> · {T("at a sentiment of {s}", { s: signed(n.responded_score) })}</span>}</div>

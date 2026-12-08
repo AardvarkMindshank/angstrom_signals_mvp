@@ -1,3 +1,4 @@
+import { flagOf, countryName } from "../../components/MemberCard.jsx";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { TwoStepSettings } from "../../components/TwoStep.jsx";
 import Icon, { Lead, plain, Tile } from "../../components/Icon.jsx";
@@ -107,15 +108,24 @@ function Section({ title, sub, children }) {
 
 const PLAN_LABEL = () => ({ free: T("Free"), plus: "Plus", pro: "Pro", elite: "Elite" });
 
+// Every country, named in the app's language, A to Z (9 Dec 2026: an optional flag on the member card).
+const CC = "AD AE AF AG AI AL AM AO AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GT GU GW GY HK HN HR HT HU ID IE IL IM IN IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW".split(" ");
+let countries = null, countriesLang = "";
+const COUNTRIES = () => {
+  const lang = document.documentElement.lang || "en";
+  if (!countries || countriesLang !== lang) { countriesLang = lang; countries = CC.map((cc) => [cc, countryName(cc)]).sort((a, b) => a[1].localeCompare(b[1], lang)); }
+  return countries;
+};
+
 function Account({ s, set, account, flash }) {
   const [p, setP] = useState(null);
-  const [name, setName] = useState(""), [bio, setBio] = useState("");
+  const [name, setName] = useState(""), [bio, setBio] = useState(""), [country, setCountry] = useState("");
   const [busy, setBusy] = useState(false);
   const file = useRef(null);
-  useEffect(() => { acct.profile().then((x) => { setP(x); setName(x.display_name || ""); setBio(x.bio || ""); }); }, []);
+  useEffect(() => { acct.profile().then((x) => { setP(x); setName(x.display_name || ""); setBio(x.bio || ""); setCountry(x.country || ""); }); }, []);
   const save = async (e) => {
     e.preventDefault(); setBusy(true);
-    try { await acct.saveProfile({ display_name: name.trim() || null, bio: bio.trim() || null }); setP({ ...p, display_name: name.trim(), bio: bio.trim() }); flash(true); } catch (err) { flash(false); }
+    try { await acct.saveProfile({ display_name: name.trim() || null, bio: bio.trim() || null, country: country || null }); setP({ ...p, display_name: name.trim(), bio: bio.trim(), country }); flash(true); } catch (err) { flash(false); }
     setBusy(false);
   };
   const photo = async (f) => {
@@ -137,10 +147,22 @@ function Account({ s, set, account, flash }) {
               <div className="profscore"><Score n={p.social_score} /><span className="m">{T("Your social score: 5 points a comment, 1 a reply, 10 for each thumbs up from someone else, and 100 for each friend you invite who joins.")}</span></div>
               <label>{T("Display name")}<input type="text" maxLength={40} value={name} onChange={(e) => setName(e.target.value)} /></label>
               <label>{T("Short bio")}<textarea rows={2} maxLength={160} value={bio} onChange={(e) => setBio(e.target.value)} /></label>
+              <label>{T("Country (optional)")}
+                <select value={country} onChange={(e) => setCountry(e.target.value)}>
+                  <option value="">{T("Not shown")}</option>
+                  {COUNTRIES().map(([cc, n]) => <option key={cc} value={cc}>{flagOf(cc)} {n}</option>)}
+                </select>
+              </label>
               <div><button type="submit" className="primary" disabled={busy}>{T("Save profile")}</button></div>
             </div>
           </form>
         )}
+      </Section>
+      {/* 🪪 What other members see on your card when they tap your photo (9 Dec 2026). */}
+      <Section title={T("Your profile card")} sub={T("Members see your card when they tap your photo in Social: your name, photo, bio, member since, social score and counts. Choose what else it shows.")}>
+        <Row title={T("Show my country")} help={T("As a flag beside your name, if you chose a country above.")}><Switch label={T("Show my country")} on={s.card_country !== false} onChange={(v) => set({ card_country: v })} /></Row>
+        <Row title={T("Show what I trade")} help={T("Crypto, equities or both, from Markets & watchlists › Markets you trade.")}><Switch label={T("Show what I trade")} on={s.card_markets !== false} onChange={(v) => set({ card_markets: v })} /></Row>
+        <Row title={T("Show my recent posts")} help={T("Your last three public messages and comments. Private and community messages never show.")}><Switch label={T("Show my recent posts")} on={s.card_recent !== false} onChange={(v) => set({ card_recent: v })} /></Row>
       </Section>
       <Section title={T("Plan")}>
         <Row title={T("Account level: {plan}", { plan: PLAN_LABEL()[account.plan] || account.plan })} help={T("Free during the beta.")}>
