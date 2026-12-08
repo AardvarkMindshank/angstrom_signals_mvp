@@ -7,7 +7,11 @@ admin to publish or skip (Admin → Bulletins; a notification and an email say o
 It used to run its own news searches once an hour; it now reads Ripples' stories, so the app has one source of news,
 sees a story within minutes, and knows how widely it spread. A story counts only when all of these hold:
 - new and spreading: first seen in the last FRESH_HOURS, and already carried by at least MIN_OUTLETS different
-  outlets (a story that leaps from 2 to 15 outlets in an hour is the clearest sign of breaking news);
+  outlets (a story that leaps from 2 to 15 outlets in an hour is the clearest sign of breaking news). Big events are
+  often told in many differently worded stories instead, so Ripples' threads count too (8 Dec 2026): a thread whose
+  stories from the last FRESH_HOURS reach THREAD_OUTLETS different outlets is rated as one event, with its headlines
+  together (the quantum-computing scare of 3 Dec 2026 ran to 260 stories and 42 outlets in three hours, yet no single
+  story passed 21 outlets until a day later);
 - not drafted before (its key words don't match an earlier bulletin's);
 - very important: an AI rates it at least MIN_IMPORTANCE out of 10 for crypto and stock investors in general (9 to 10
   is kept for rare, market-wide events), or at least MOVE_IMPORTANCE when Bitcoin has moved hard at the same time
@@ -32,7 +36,8 @@ FRESH_HOURS = 3
 MIN_OUTLETS = 8
 MIN_IMPORTANCE = 9
 MOVE_IMPORTANCE = 7
-MOVE_1H, MOVE_24H = 5.0, 10.0          # Bitcoin, percent
+MOVE_1H, MOVE_24H = 5.0, 7.0           # Bitcoin, percent (24h was 10 until 8 Dec 2026)
+THREAD_OUTLETS, THREAD_STORIES = 20, 3  # a thread: outlets and stories within FRESH_HOURS
 MAX_PER_MONTH = 6
 CANDIDATES = 8                          # the most widely carried new stories looked at each round
 RERATE_GROWTH = 1.5                     # rate a story again once its outlets have grown by half
@@ -46,6 +51,10 @@ major powers, a landmark law or court ruling for crypto, a crash or surge across
 7 to 8 = big for one market or sector; 5 to 6 = notable; 0 to 4 = routine (price updates, opinions, forecasts,
 company results, scheduled data already expected, ads, listicles).
 Be strict: most stories, even widely reported ones, are 6 or below; political news matters only when it moves markets. Rate the event, not the wording; rumours and opinion pieces are 0 to 3.
+Some items are threads: one event told in many stories at once (their headlines are listed together with how many
+outlets carried them). Dozens of outlets on one event within hours is itself a sign of a big event. A fall or rise of
+10% or more in a day for Bitcoin or the whole crypto market, or 3% or more for the S&P 500, is a crash or surge across
+whole markets (9 to 10), not a routine price update; the market move now is given below the list.
 Reply with JSON only: [{"i": <number>, "importance": <0-10>, "market": "crypto"|"stock"|"both", "why": "<8 words>"}]"""
 
 WRITE = """Write a short MarketNavi news bulletin about this story, from the headlines given (nothing else).
@@ -102,6 +111,33 @@ def candidates(db, now: datetime) -> list[dict]:
                 for x in srcs if str(x.get("source") or "").strip().lower() != first][:6]
         out.append({"id": r.get("id"), "title": r["title"], "source": r.get("source"), "link": r.get("link"),
                     "published": r.get("first_seen"), "outlets": int(r.get("outlets") or 0), "also": also})
+    return sorted(out, key=lambda x: -x["outlets"])
+
+
+def thread_candidates(db, now: datetime) -> list[dict]:
+    """Ripples' threads spreading now: the stories first seen in the last FRESH_HOURS, grouped by thread, kept when
+    they reach THREAD_OUTLETS different outlets and THREAD_STORIES stories. Shaped like candidates(), plus "thread"
+    and "stories"; the widest story gives the title, the next ones go in "also"."""
+    rows = _rows(db.table("news_stories").select("id,title,link,source,first_seen,outlets,sources,thread")
+                 .gte("first_seen", (now - timedelta(hours=FRESH_HOURS)).isoformat()).order("first_seen", desc=True).limit(2000))
+    groups: dict[str, list[dict]] = {}
+    for r in rows:
+        if r.get("thread") and r.get("title"):
+            groups.setdefault(str(r["thread"]), []).append(r)
+    out = []
+    for slug, rs in groups.items():
+        names = {str(x.get("source") or "").strip().lower() for r in rs
+                 for x in [{"source": r.get("source")}] + [y for y in (r.get("sources") or []) if isinstance(y, dict)]}
+        names.discard("")
+        if len(names) < THREAD_OUTLETS or len(rs) < THREAD_STORIES:
+            continue
+        rs = sorted(rs, key=lambda r: -int(r.get("outlets") or 0))
+        top = rs[0]
+        out.append({"id": f"thread:{slug}", "thread": slug, "title": top["title"], "source": top.get("source"),
+                    "link": top.get("link"), "published": min(str(r.get("first_seen")) for r in rs),
+                    "outlets": len(names), "stories": len(rs),
+                    "also": [{"title": r.get("title"), "source": r.get("source"), "link": r.get("link"),
+                              "published": r.get("first_seen")} for r in rs[1:7]]})
     return sorted(out, key=lambda x: -x["outlets"])
 
 
@@ -165,7 +201,11 @@ def run(db, minute: int | None = None, now: datetime | None = None, chat=None, g
     if any((_when(r.get("created_at")) or 0) > (now - timedelta(hours=24)).timestamp() for r in recent):
         return "one already today"
     keys = [r.get("story_key") or "" for r in recent]
-    stories = [s for s in candidates(db, now) if not seen_before(s["title"], keys)]
+    threads = [t for t in thread_candidates(db, now) if not any(f"thread:{t['thread']}" in k for k in keys)
+               and not seen_before(t["title"], keys)]
+    in_threads = {a.get("title") for t in threads for a in [t] + t["also"]}
+    stories = threads + [s for s in candidates(db, now) if s["title"] not in in_threads and not seen_before(s["title"], keys)]
+    stories = sorted(stories, key=lambda x: -x["outlets"])[:CANDIDATES]
     if not stories:
         return f"no new story on {MIN_OUTLETS}+ outlets"
     log = load_log(db)
@@ -179,16 +219,17 @@ def run(db, minute: int | None = None, now: datetime | None = None, chat=None, g
     chat = chat or default_chat(db)
     if chat is None:
         return "no AI available"
+    move = bitcoin_move(get)
     try:
-        rated = rate(stories, chat)
+        rated = rate(stories, chat, move)
     except Exception as exc:
         return f"rating failed ({str(exc)[:80]})"
-    move = bitcoin_move(get)
     big_move = bool(move) and (abs(move.get("h1", 0)) >= MOVE_1H or abs(move.get("h24", 0)) >= MOVE_24H)
     bar = MOVE_IMPORTANCE if big_move else MIN_IMPORTANCE
     best = None
     for i, score, market, why in rated:
         log.append({"id": stories[i]["id"], "title": str(stories[i]["title"])[:160], "outlets": stories[i]["outlets"],
+                    "stories": stories[i].get("stories", 1),
                     "importance": score, "market": market, "why": str(why or "")[:80], "bar": bar, "at": now.isoformat()})
         if score >= bar and (best is None or score > best[1] or (score == best[1] and stories[i]["outlets"] > stories[best[0]]["outlets"])):
             best = (i, score, market)
@@ -232,9 +273,16 @@ def default_chat(db=None):
     return chat
 
 
-def rate(stories: list[dict], chat) -> list[tuple[int, float, str, str]]:
-    """The AI's ratings: [(story index, importance, market, why)]."""
-    listing = "\n".join(f"{i}. {s['title']} ({s['source']}; {s['outlets']} outlets)" for i, s in enumerate(stories))
+def rate(stories: list[dict], chat, move: dict | None = None) -> list[tuple[int, float, str, str]]:
+    """The AI's ratings: [(story index, importance, market, why)]. A thread is listed with its other headlines."""
+    def line(i, s):
+        if s.get("thread"):
+            heads = "; ".join(str(a.get("title") or "")[:110] for a in s["also"][:4])
+            return f"{i}. THREAD: {s['title']} ({s['stories']} stories, {s['outlets']} outlets in {FRESH_HOURS} hours; also: {heads})"
+        return f"{i}. {s['title']} ({s['source']}; {s['outlets']} outlets)"
+    listing = "\n".join(line(i, s) for i, s in enumerate(stories))
+    if move:
+        listing += f"\nMarket move now: Bitcoin {move.get('h1', 0):+.1f}% in the last hour, {move.get('h24', 0):+.1f}% in a day."
     rated = _json(chat(RATE, listing, 1200)) or []
     out = []
     for r in rated if isinstance(rated, list) else []:
@@ -259,7 +307,8 @@ def draft(db, story: dict, importance: float, market: str, move: dict, chat) -> 
     text = " ".join(str(words.get(k) or "") for k in ("title", "summary", "readings"))
     if not words.get("title") or not words.get("summary") or ADVICE.search(text):
         return None
-    return {"story_key": story_key(story["title"]), "market": market, "title": str(words["title"])[:120],
+    key = story_key(story["title"]) + (f" thread:{story['thread']}" if story.get("thread") else "")
+    return {"story_key": key[:400], "market": market, "title": str(words["title"])[:120],
             "summary": str(words["summary"])[:900], "readings": str(words.get("readings") or "")[:500],
             "sources": [{"title": story["title"], "source": story["source"], "link": story["link"],
                          "published": story["published"]}] + story["also"][:5],

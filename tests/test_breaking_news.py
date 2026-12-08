@@ -179,3 +179,43 @@ def test_admins_get_a_notification_that_opens_bulletins():
     assert db.inserted[0]["alert_type"] == "bulletin" and "Fed cuts rates" in db.inserted[0]["message"]
     p = push_notify.note_payload({"id": 9, "alert_type": "bulletin", "message": db.inserted[0]["message"]})
     assert p["url"] == "/#admin/bulletins" and p["title"].endswith("Breaking-news special")
+
+
+def _thread(n=25, per=2, slug="quantum-encryption-warning", when=None):
+    """One event told in many differently worded stories, none on more than a few outlets (the 3 Dec 2026 crash)."""
+    when = when or NOW - timedelta(hours=1)
+    rows = []
+    for i in range(n):
+        srcs = [{"title": f"Quantum scare story {i}", "source": f"outlet{i}-{j}", "published": when.isoformat()} for j in range(per)]
+        rows.append({"id": 100 + i, "title": f"Quantum computing warning hits crypto, version {i}", "link": f"https://x.example/{i}",
+                     "source": f"outlet{i}-0", "first_seen": when.isoformat(), "outlets": per, "sources": srcs, "thread": slug})
+    return rows
+
+
+def test_a_thread_of_many_small_stories_is_rated_as_one_event(monkeypatch):
+    _on(monkeypatch)
+    seen = {}
+
+    def chat(system, text, n):
+        if system == bn.RATE:
+            seen["listing"] = text
+            return json.dumps([{"i": 0, "importance": 9, "market": "crypto", "why": "quantum scare crashes crypto"}])
+        return json.dumps({"title": "A quantum-computing warning shook crypto markets",
+                           "summary": "Dozens of outlets report a sharp fall across crypto.", "readings": ""})
+    db = _Db({"news_stories": _thread()})
+    assert bn.run(db, 2, NOW, chat=chat) == "1 draft written"
+    assert "THREAD:" in seen["listing"] and "25 stories, 50 outlets" in seen["listing"] and "Market move now" in seen["listing"]
+    row = db.inserted[0]
+    assert "thread:quantum-encryption-warning" in row["story_key"] and len(row["sources"]) >= 3
+    # not drafted again once its thread has a bulletin
+    again = _Db({"news_stories": _thread(), "bulletins": [{"created_at": (NOW - timedelta(days=2)).isoformat(),
+                                                             "story_key": row["story_key"], "status": "published"}]})
+    assert bn.run(again, 2, NOW, chat=chat) == f"no new story on {bn.MIN_OUTLETS}+ outlets"
+
+
+def test_a_small_or_old_thread_is_not_a_candidate():
+    assert bn.thread_candidates(_Db({"news_stories": _thread(n=5)}), NOW) == []              # 10 outlets
+    assert bn.thread_candidates(_Db({"news_stories": _thread(n=2, per=12)}), NOW) == []      # 2 stories
+    assert bn.thread_candidates(_Db({"news_stories": _thread(when=NOW - timedelta(hours=5))}), NOW) == []
+    [t] = bn.thread_candidates(_Db({"news_stories": _thread()}), NOW)
+    assert t["outlets"] == 50 and t["stories"] == 25 and t["id"] == "thread:quantum-encryption-warning"
