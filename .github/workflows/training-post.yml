@@ -1,0 +1,49 @@
+# 🎬 Training videos on the socials (8 Dec 2026): Tuesday and Friday at 20:00 Bangkok (13:00 UTC), the next approved
+# video in video/training/posting.json (training_post.py). A second run half an hour later catches a missed one; the
+# storage marker means a video never goes out twice. By hand: pick a video, or "show" to print its posts only.
+name: training-post
+on:
+  schedule:
+    - cron: "7 13 * * 2,5"
+    - cron: "37 13 * * 2,5"
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: "A video to post now (e.g. g1-welcome); blank: the one due"
+        default: ""
+      show:
+        description: "Only print the posts, send nothing"
+        type: boolean
+        default: false
+concurrency: { group: training-post, cancel-in-progress: false }
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHANNEL: ${{ secrets.TELEGRAM_CHANNEL }}
+      YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+      YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+      YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+      X_API_KEY: ${{ secrets.X_API_KEY }}
+      X_API_SECRET: ${{ secrets.X_API_SECRET }}
+      X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
+      X_ACCESS_SECRET: ${{ secrets.X_ACCESS_SECRET }}
+      RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+      RESEND_FROM: ${{ secrets.RESEND_FROM }}
+      SOCIAL_PACK_TO: angus@marketnavi.ai
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -q -r requirements.txt
+      - name: Post
+        env:
+          SLUG: ${{ inputs.slug }}
+          SHOW: ${{ inputs.show }}
+        run: |
+          case "$SLUG" in ''|[a-z0-9-]*) ;; *) echo "Not a video name"; exit 1 ;; esac
+          if [ "$SHOW" = "true" ]; then python training_post.py --show ${SLUG:+--slug "$SLUG"}; exit 0; fi
+          python training_post.py ${SLUG:+--slug "$SLUG"}

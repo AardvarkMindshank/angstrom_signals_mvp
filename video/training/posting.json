@@ -1,0 +1,178 @@
+{
+ "_about": "Training videos on the socials (8 Dec 2026, Angus: start with the Welcome tour, the week of 15 Dec). Two a week, Tuesday and Friday at 20:00 Bangkok, in this order. A video goes out only when approved is true (Angus approves each caption). training_post.py posts it; the training videos themselves carry no beta call, the post does. Optional per video: lead (a paragraph before the caption, e.g. the series opener) and x (its own X text).",
+ "start": "2026-12-15",
+ "days": [
+  "Tue",
+  "Fri"
+ ],
+ "hour": 20,
+ "videos": [
+  {
+   "slug": "g1-welcome",
+   "text": "Markets never sit still. MarketNavi reads the conditions for the coins and stocks you follow, explains them in plain words, and tells you when they change.",
+   "approved": false,
+   "lead": "Trading is serious business. You may have met our crew in the daily videos: we believe trading can be fun too. Now it's time to show you the serious side of MarketNavi: what it does today, the capability we're building, and how you can get involved. Two short training videos a week, starting with a four-minute tour of the whole app.",
+   "x": "🎬 Trading can be fun (you may have met our crew), but money is serious business. Starting today: the serious side of MarketNavi, two short training videos a week. First, a four-minute tour of the app."
+  },
+  {
+   "slug": "j1-journal",
+   "text": "Good traders keep a journal. Most of us mean to, and don't. MarketNavi's Journal fills itself in from your trades (read-only) and asks only what it can't know.",
+   "approved": false
+  },
+  {
+   "slug": "t1-tides",
+   "text": "No asset trades alone. Rates, the dollar, credit and fear move money in and out of risk. Tides reads those currents every day and sums them up in one picture.",
+   "approved": false
+  },
+  {
+   "slug": "r1-ripples",
+   "text": "News moves markets, often within minutes. Ripples shows every story MarketNavi reads, the moment it lands, and which assets it touches.",
+   "approved": false
+  },
+  {
+   "slug": "a1-asset-page",
+   "text": "Before you trade an asset you want the whole picture: the chart, the readings, the news and what the big money is doing. In MarketNavi every asset has one page that holds all of it.",
+   "approved": false
+  },
+  {
+   "slug": "g2-snapshot",
+   "text": "Snapshot is the first page you see each day: the daily video, the Morning Outlook, your own Passage Plan for the assets you follow, and the big picture from Tides.",
+   "approved": false
+  },
+  {
+   "slug": "v5-funnels",
+   "text": "A funnel narrows the top coins or stocks down in stages, from the daily chart to the hourly, and keeps the list up to date by itself. Start from one of ours, then make it yours.",
+   "approved": false
+  },
+  {
+   "slug": "v6-soundings",
+   "text": "Soundings works backwards: it starts from every past rise and fall and looks at what the readings said just before each one. Anything it finds must hold again on years it never saw.",
+   "approved": false
+  },
+  {
+   "slug": "j3-trade-log",
+   "text": "The Trade log fills itself in. Link your platform once with a read-only key and every trade comes in by itself. MarketNavi can never place, change or close a trade.",
+   "approved": false
+  },
+  {
+   "slug": "g3-watchlists",
+   "text": "Every asset you follow gets three readings, Trend, Stretch and Flow, each from minus 100 to plus 100. They describe the market; they never tell you what to buy.",
+   "approved": false
+  },
+  {
+   "slug": "g4-search-alerts-help",
+   "text": "",
+   "approved": false
+  },
+  {
+   "slug": "j2-daily-log",
+   "text": "",
+   "approved": false
+  },
+  {
+   "slug": "t2-calendar-waves",
+   "text": "",
+   "approved": false
+  },
+  {
+   "slug": "t3-currents",
+   "text": "",
+   "approved": false
+  },
+  {
+   "slug": "t4-market-sentiment",
+   "text": "",
+   "approved": false
+  },
+  {
+   "slug": "r2-your-assets",
+   "text": "",
+   "approved": false
+  },
+  {
+   "slug": "r3-finding-stories",
+   "text": "",
+   "approved": false
+  },
+  {
+   "slug": "r4-replay",
+   "text": "",
+   "approved": false
+  },
+  {
+   "slug": "a2-readings",
+   "text": "",
+   "approved": false
+  },
+  {
+   "slug": "a3-news-community",
+   "text": "",
+   "approved": false
+  },
+  {
+   "slug": "a4-derivatives",
+   "text": "",
+   "approved": false
+  },
+  {
+   "slug": "a5-conditions-activity",
+   "text": "",
+   "approved": false
+  },
+  {
+   "slug": "c1-charts",
+   "text": "",
+   "approved": false
+  },
+  {
+   "slug": "c2-indicators-sonar",
+   "text": "",
+   "approved": false
+  },
+  {
+   "slug": "c3-drawing",
+   "text": "",
+   "approved": false
+  },
+  {
+   "slug": "c4-levels-ladders",
+   "text": "",
+   "approved": false
+  },
+  {
+   "slug": "v1-canvas",
+   "text": "",
+   "approved": false
+  },
+  {
+   "slug": "v2-groups",
+   "text": "",
+   "approved": false
+  },
+  {
+   "slug": "v3-sets",
+   "text": "",
+   "approved": false
+  },
+  {
+   "slug": "v4-radar",
+   "text": "",
+   "approved": false
+  },
+  {
+   "slug": "u1-social",
+   "text": "",
+   "approved": false
+  },
+  {
+   "slug": "u2-navigator",
+   "text": "",
+   "approved": false
+  },
+  {
+   "slug": "u3-settings",
+   "text": "",
+   "approved": false
+  }
+ ]
+}
