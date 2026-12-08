@@ -29,9 +29,13 @@ export default function SidePanel({ onScreen }) {
     window.addEventListener("mn-navigator", f);
     const msg = () => show("social");          // 🪪 a member card's Message button (9 Dec 2026)
     window.addEventListener("mn:message", msg);
+    // Going to another page from inside the panel (a member card's "Edit your profile"): on a phone, or whenever the
+    // panel floats over the page, it gets out of the way; docked beside the page on a wide screen, it stays.
+    const away = () => { if (!(pinned && window.matchMedia("(min-width: 1100px)").matches)) close(); };
+    window.addEventListener("mn:panel-away", away);
     const k = (e) => { if (e.key === "Escape" && !pinned) close(); };
     window.addEventListener("keydown", k);
-    return () => { window.removeEventListener("mn-navigator", f); window.removeEventListener("mn:message", msg); window.removeEventListener("keydown", k); };
+    return () => { window.removeEventListener("mn-navigator", f); window.removeEventListener("mn:message", msg); window.removeEventListener("mn:panel-away", away); window.removeEventListener("keydown", k); };
   }, [pinned]);
   useEffect(() => { document.body.classList.toggle("docked", open && pinned && wide); }, [open, pinned, wide]);
 

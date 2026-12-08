@@ -141,7 +141,7 @@ function MemberCard({ id, crewKey, onClose }) {
             )}
             {self && (
               <div className="mcard-acts">
-                <a className="ghost" href="#settings/account" onClick={onClose}><Icon n="settings" size={16} /> {T("Edit your profile and what this card shows")}</a>
+                <a className="ghost" href="#settings/account" onClick={() => { onClose(); window.dispatchEvent(new Event("mn:panel-away")); }}><Icon n="settings" size={16} /> {T("Edit your profile and what this card shows")}</a>
               </div>
             )}
             {err && <p className="note bad">{err}</p>}
