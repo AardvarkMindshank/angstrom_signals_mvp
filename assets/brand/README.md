@@ -2,6 +2,8 @@
 
 Tagline: AI-POWERED MARKET NAVIGATION
 
+**8 Dec 2026: option B2** (gold sails, a rising teal price line with an arrow, three candles behind it; the favicon and simple mark are the sail and arrow only). Every file here is made by `python build_logo.py`, which also copies them into the app, website and company site: change the shapes there, never by hand.
+
 These are clean vector redraws of the approved generated concept. Geometry and typography have been rebuilt; they are not a pixel-perfect trace. All SVG lettering is outlined into paths. No embedded bitmap, external font, texture or background is used in the full, horizontal, mark and standalone sail logos.
 
 ## Font
@@ -25,10 +27,10 @@ All artwork uses flat fills. These are the exact codes in this deliverable; gene
 
 ## File guide
 
-- full-dark / full-light: full compass, sail, waves, candle emblem, name and tagline. Transparent SVG and 1200 x 900 PNG.
+- full-dark / full-light: the mark, name and tagline (no compass ring since B2). Transparent SVG and 1200 x 900 PNG.
 - horizontal-dark / horizontal-light: sail and waves to left of name; no tagline. Transparent SVG, PNG at 40px high and @2x PNG at 80px high. Set CSS height:40px; width:auto. SVG canvas includes a small safety margin.
 - mark-dark / mark-light: full emblem with no text; transparent SVG and PNG.
-- sail-waves-dark / sail-waves-light: simple mark with no text, transparent SVG and 512px PNG.
+- sail-waves-dark / sail-waves-light: simple mark (sail, wave and arrow) with no text, transparent SVG and 512px PNG.
 - app-icon-dark / app-icon-light: 1024px SVG and PNG, rounded navy or white square; corners outside the shape are transparent.
 - favicon-dark / favicon-light: dedicated simplified 32-unit vector; transparent PNGs at 16, 32 and 48px. The unsuffixed PNG is 32px.
 - favicon.svg / favicon.ico / favicon-16.png / favicon-32.png / favicon-48.png: default navy-backed favicon, suitable for both browser themes. ICO contains 16, 32 and 48px entries.
@@ -48,3 +50,11 @@ Copy the selected assets into your public folder. Add:
 ```
 
 Use horizontal-light.svg for a light header and horizontal-dark.svg for a dark header. Set its height to 40px. Keep the tagline on larger placements; use the horizontal lockup for the navigation bar.
+
+
+## Added with B2
+
+- icon-maskable-512.png: full-bleed navy, artwork inside Android's safe circle.
+- badge-96.png: white silhouette for Android notification badges.
+- social/profile-1024.png: navy square for social profile pictures (artwork kept inside the circle crop).
+- Gaps round the line and candles are cut out (SVG mask), so the marks work on any background.
