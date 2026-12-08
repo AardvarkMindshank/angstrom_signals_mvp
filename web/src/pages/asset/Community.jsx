@@ -165,7 +165,7 @@ function Note({ n, kind, act, asset, onReply }) {
   const [replying, setReplying] = useState(false);
   return (
     <div className="cnote">
-      {n.author_id && !n.mine
+      {n.author_id
         ? <button type="button" className="cav cavbtn" onClick={() => openMemberCard(n.author_id, crewKey)} title={T("About {name}", { name: n.author_name || T("Member") })} aria-label={T("About {name}", { name: n.author_name || T("Member") })}>{n.avatar_url ? <img src={n.avatar_url} alt="" /> : String(n.author_name || "M").slice(0, 1)}</button>
         : <span className="cav" aria-hidden="true">{n.avatar_url ? <img src={n.avatar_url} alt="" /> : String(n.author_name || "M").slice(0, 1)}</span>}
       <div style={{ flex: 1, minWidth: 0 }}>

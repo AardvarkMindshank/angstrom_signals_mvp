@@ -3174,3 +3174,4 @@ nav.pages a { position: relative; }
 }
 .mcard-acts .primary { background: var(--good); border-color: var(--good); color: #fff; font-weight: 600; }
 .mcard-score { white-space: nowrap; }
+.mcard-acts > a.ghost { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 42px; text-decoration: none; text-align: center; }

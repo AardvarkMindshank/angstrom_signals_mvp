@@ -139,6 +139,11 @@ function MemberCard({ id, crewKey, onClose }) {
                 )}
               </div>
             )}
+            {self && (
+              <div className="mcard-acts">
+                <a className="ghost" href="#settings/account" onClick={onClose}><Icon n="settings" size={16} /> {T("Edit your profile and what this card shows")}</a>
+              </div>
+            )}
             {err && <p className="note bad">{err}</p>}
             {(c.recent || []).length > 0 && (
               <div className="mcard-recent">
