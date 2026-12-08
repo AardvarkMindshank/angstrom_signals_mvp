@@ -404,6 +404,11 @@ table.t td { border-top-color: var(--ang-border); }
   transform: translateX(105%); visibility: hidden; transition: transform .22s ease, visibility 0s linear .22s; }
 .sidepanel.open { transform: none; visibility: visible; transition: transform .22s ease; }
 .sidepanel.pinned { box-shadow: -1px 0 0 var(--ang-border); background: var(--ang-page); }
+/* on phones and tablets the panel opens as a full sheet over everything, its own header (Social / AI Navigator, close)
+   at the top, clear of the phone's notch (8 Dec 2026: it opened behind the app's header) */
+@media (max-width: 1099px) {
+  .sidepanel { z-index: 100; padding-top: env(safe-area-inset-top, 0px); }
+}
 body.docked .shell { padding-right: var(--panel-w, 420px); transition: padding-right .22s ease; }
 /* ↔ the panel's resize edge (wide screens): a thin grab line that shows on hover or while dragging */
 .spgrip { position: absolute; left: -4px; top: 0; bottom: 0; width: 9px; cursor: col-resize; z-index: 2; touch-action: none; }
