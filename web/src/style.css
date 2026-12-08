@@ -3111,3 +3111,21 @@ nav.pages a { position: relative; }
 @media (max-width: 1023px) { .ndot { top: 4px; right: calc(50% - 17px); } }
 .chips.lanes { gap: 4px; } .chips.lanes button { padding: 5px 8px; min-height: 30px; font-size: 12.5px; }
 .chips.lanes .ucount { margin-left: 4px; }
+/* 🔗 Live mentions (8 Dec 2026): pills in the line of text, the suggestions while typing, the preview */
+.mention { display: inline-flex; align-items: center; gap: 4px; padding: 0 8px 0 3px; margin: 0 1px; border-radius: 999px; background: var(--ang-chip, rgba(100,116,139,.12)); color: inherit; text-decoration: none; vertical-align: -1px; line-height: 1.5; white-space: nowrap; max-width: 100%; }
+.mention:hover { background: rgba(0,127,115,.14); }
+.mention img, .mention .mlogo { width: 16px; height: 16px; border-radius: 50%; flex: none; object-fit: cover; }
+.mlogo { display: inline-grid; place-items: center; background: var(--ang-muted); color: #fff; font-size: 9px; font-weight: 700; }
+.mlogo.big { width: 22px; height: 22px; border-radius: 50%; border-radius: 50%; font-size: 11px; background: rgba(100,116,139,.18); color: inherit; }
+.mention b { font-size: .93em; overflow: hidden; text-overflow: ellipsis; }
+.mention .mv { font-size: .88em; font-weight: 600; color: var(--ang-muted); }
+.mention .mv.up, .msuggest .mv.up { color: var(--good); } .mention .mv.down, .msuggest .mv.down { color: var(--bad); }
+.mention.tide { background: rgba(79,70,229,.1); padding-left: 5px; } .mention.event { background: rgba(217,119,6,.12); padding-left: 5px; }
+.mention.term { padding-left: 8px; padding-right: 5px; }
+.msuggest { display: flex; flex-direction: column; border: 1px solid var(--ang-border); border-radius: 12px; overflow: hidden; margin: 6px 0 0; background: var(--ang-surface); }
+.msuggest button { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border: 0; border-top: 1px solid var(--ang-border); background: transparent; font: inherit; text-align: left; min-height: 44px; color: inherit; cursor: pointer; }
+.msuggest button:first-child { border-top: 0; } .msuggest button:hover, .msuggest button:focus-visible { background: rgba(100,116,139,.1); }
+.msuggest img { border-radius: 50%; flex: none; } .msuggest .mname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.msuggest .mv { font-size: 13px; font-weight: 600; }
+.mpreview { margin: 8px 0 0; padding-top: 8px; border-top: 1px dashed var(--ang-border); display: flex; flex-direction: column; gap: 4px; font-size: 14px; line-height: 1.7; }
+.mpreview > .m { font-size: 12px; }

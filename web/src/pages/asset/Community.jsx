@@ -1,3 +1,5 @@
+import Rich from "../../components/Rich.jsx";
+import { Suggest, Preview } from "../../components/MentionHelp.jsx";
 import React, { useEffect, useState } from "react";
 import { useCrew, useIsAdmin, removeCrewPost } from "../../lib/crew.js";
 import { CrewBadge } from "../../components/Social.jsx";
@@ -82,6 +84,7 @@ export default function Community({ row, score, votes, about }) {
       <section className="card">
         <h2>{T("Comments")}</h2>
         <p className="sub">{market ? T("Short notes from members about this market's latest reading. Comments on earlier readings stay below, marked with the reading they were about.") : T("Short notes from members about this asset's latest reading. Comments on earlier readings stay below, marked with the reading they were about and what the price has done since.")}</p>
+        {score != null && <Suggest value={text} onPick={setText} />}
         {score != null && (
           <form className="cform" onSubmit={(e) => { e.preventDefault(); if (text.trim()) act(async () => { await postComment(key, at, text, score, report.summary); setText(""); }); }}>
             <input type="text" maxLength={COMMENT_LIMIT} value={text} onChange={(e) => setText(e.target.value)}
@@ -90,6 +93,7 @@ export default function Community({ row, score, votes, about }) {
             <button type="submit" className="primary" disabled={!text.trim()}>{T("Post")}</button>
           </form>
         )}
+        {score != null && <Preview value={text} />}
         {msg && <p className="note bad">{msg}</p>}
         {notes === null ? <p className="sub">{T("Loading…")}</p> : !current.length ? <p className="sub">{T("No comments on this reading yet. Be the first.")}</p> : (
           <ol className="comments">
@@ -164,7 +168,7 @@ function Note({ n, kind, act, asset, onReply }) {
       <div style={{ flex: 1, minWidth: 0 }}>
         <div><b>{n.author_name || T("Member")}</b>{crewKey ? <CrewBadge /> : n.social_score != null && <> <Score n={n.social_score} /></>} <span className="m">· {ago(n.created_at)}</span>
           {n.responded_score != null && kind === "comment" && <span className="m"> · {T("at a sentiment of {s}", { s: signed(n.responded_score) })}</span>}</div>
-        <div>{n.body}</div>
+        <div><Rich text={n.body} at={n.created_at} /></div>
         <div className="cacts">
           <button type="button" className={"linkish" + (v === 1 ? " on" : "")} onClick={() => act(() => voteNote(n.id, kind, v === 1 ? 0 : 1))} aria-label={T("Thumbs up")}><Icon n="thumbs-up" size={15} /> {+n.thumbs_up || 0}</button>
           <button type="button" className={"linkish" + (v === -1 ? " on" : "")} onClick={() => act(() => voteNote(n.id, kind, v === -1 ? 0 : -1))} aria-label={T("Thumbs down")}><Icon n="thumbs-down" size={15} /> {+n.thumbs_down || 0}</button>

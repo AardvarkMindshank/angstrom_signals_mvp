@@ -14,6 +14,8 @@ import { assetHref } from "./Search.jsx";
 import * as acct from "../lib/account.js";
 import { useCrew, useIsAdmin, removeCrewPost } from "../lib/crew.js";
 import { useUnread, seen, lastLooked, since } from "../lib/unread.js";
+import Rich from "./Rich.jsx";
+import { Suggest, Preview } from "./MentionHelp.jsx";
 
 // 🔴 A count on a tab or filter, coloured by the most personal thing in it: red private, gold community, teal general.
 const Count = ({ n, kind, tip }) => (n > 0 ? <b className={"ucount " + kind} title={tip}>{n > 99 ? "99+" : n}</b> : null);
@@ -225,11 +227,13 @@ function Chat({ visible }) {
       )}
       <form className="chatform" onSubmit={(e) => { e.preventDefault(); if (text.trim()) act(async () => { await social.post(text, to); setText(""); }); }}>
         <p className="chatto m" aria-live="polite">{toLine}</p>
+        <Suggest value={text} onPick={setText} />
         <div className="cform" style={{ margin: "6px 0 0" }}>
           <input type="text" maxLength={social.LIMIT} value={text} onChange={(e) => setText(e.target.value)} placeholder={T("Message {who}…", { who: audience || "" })} aria-label={T("Your message")} disabled={to.kind === "direct" && !to.id} />
           <Mic value={text} onChange={setText} max={social.LIMIT} disabled={to.kind === "direct" && !to.id} />
           <button type="submit" className="primary" disabled={!text.trim() || (to.kind === "direct" && !to.id)}>{T("Send")}</button>
         </div>
+        <Preview value={text} />
       </form>
       {err && <p className="note bad">{err}</p>}
       <div className="wladd chatfind">
@@ -273,7 +277,7 @@ function Note({ n, kind, act, head, person: who, reply, onReply, fresh }) {
       <span className="cav" aria-hidden="true">{n.avatar_url ? <img src={n.avatar_url} alt="" /> : String(n.author_name || "M").slice(0, 1)}</span>
       <div style={{ flex: 1, minWidth: 0 }}>
         <div className="chead"><b>{n.author_name || T("Member")}</b>{crewKey ? <CrewBadge /> : n.social_score != null && <Score n={n.social_score} />}{head}{fresh && <i className={"udot " + fresh} title={T("New since you last looked")} />}<span className="m">{ago(n.created_at)}</span></div>
-        <div className="cbody">{n.body}</div>
+        <div className="cbody"><Rich text={n.body} at={n.created_at} /></div>
         <div className="cacts">
           <button type="button" className={"linkish" + (v === 1 ? " on" : "")} onClick={() => act(() => thumb(v === 1 ? 0 : 1))} aria-label={T("Thumbs up")}><Icon n="thumbs-up" size={15} /> {+n.thumbs_up || 0}</button>
           <button type="button" className={"linkish" + (v === -1 ? " on" : "")} onClick={() => act(() => thumb(v === -1 ? 0 : -1))} aria-label={T("Thumbs down")}><Icon n="thumbs-down" size={15} /> {+n.thumbs_down || 0}</button>
