@@ -4632,5 +4632,11 @@
   "Crew posts are written by AI from the app's readings; hide them in Settings › Chat & privacy.": "船员的帖子由 AI 根据应用的数据撰写；可在 设置 › 聊天与隐私 中隐藏。",
   "The crew": "船员",
   "The Captain and his crew post now and then in Comments and Chat: a point from the app's readings with a little humour, written by AI. Not advice.": "船长和船员会不时在评论和聊天中发帖：从应用数据中挑一个要点，加点幽默，由 AI 撰写。不构成建议。",
-  "Show the crew's posts": "显示船员的帖子"
+  "Show the crew's posts": "显示船员的帖子",
+  "Search the chat": "搜索聊天",
+  "Conversations with “{q}”, newest first.": "包含“{q}”的对话，最新的在前。",
+  "Nothing in the chat mentions “{q}”.": "聊天中没有提到“{q}”的内容。",
+  "Show earlier messages": "显示更早的消息",
+  "That's every match.": "以上是全部匹配结果。",
+  "That's the start of the chat.": "这是聊天的开头。"
 }

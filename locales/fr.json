@@ -4632,5 +4632,11 @@
   "Crew posts are written by AI from the app's readings; hide them in Settings › Chat & privacy.": "Les messages de l'équipage sont écrits par une IA à partir des relevés de l'app ; masquez-les dans Réglages › Chat et confidentialité.",
   "The crew": "L'équipage",
   "The Captain and his crew post now and then in Comments and Chat: a point from the app's readings with a little humour, written by AI. Not advice.": "Le Capitaine et son équipage publient de temps en temps dans les Commentaires et le Chat : un point tiré des relevés de l'app, avec un peu d'humour, écrit par une IA. Pas un conseil.",
-  "Show the crew's posts": "Afficher les messages de l'équipage"
+  "Show the crew's posts": "Afficher les messages de l'équipage",
+  "Search the chat": "Rechercher dans le chat",
+  "Conversations with “{q}”, newest first.": "Conversations avec « {q} », les plus récentes d'abord.",
+  "Nothing in the chat mentions “{q}”.": "Rien dans le chat ne mentionne « {q} ».",
+  "Show earlier messages": "Afficher les messages précédents",
+  "That's every match.": "C'est tout ce qui correspond.",
+  "That's the start of the chat.": "C'est le début du chat."
 }

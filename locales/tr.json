@@ -4632,5 +4632,11 @@
   "Crew posts are written by AI from the app's readings; hide them in Settings › Chat & privacy.": "Mürettebat gönderilerini uygulamanın verilerinden yapay zekâ yazar; Ayarlar › Sohbet ve gizlilik bölümünden gizleyebilirsiniz.",
   "The crew": "Mürettebat",
   "The Captain and his crew post now and then in Comments and Chat: a point from the app's readings with a little humour, written by AI. Not advice.": "Kaptan ve mürettebatı Yorumlar ve Sohbet'te ara sıra paylaşım yapar: uygulamanın verilerinden bir nokta, biraz mizahla, yapay zekâ tarafından yazılır. Tavsiye değildir.",
-  "Show the crew's posts": "Mürettebatın gönderilerini göster"
+  "Show the crew's posts": "Mürettebatın gönderilerini göster",
+  "Search the chat": "Sohbette ara",
+  "Conversations with “{q}”, newest first.": "“{q}” geçen konuşmalar, en yeniler önce.",
+  "Nothing in the chat mentions “{q}”.": "Sohbette “{q}” geçen bir şey yok.",
+  "Show earlier messages": "Önceki mesajları göster",
+  "That's every match.": "Eşleşenlerin hepsi bu kadar.",
+  "That's the start of the chat.": "Sohbetin başı burası."
 }

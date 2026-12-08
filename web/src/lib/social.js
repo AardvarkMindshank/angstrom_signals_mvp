@@ -11,9 +11,17 @@ export async function stream(keys) {
   try { return must(await supabase.rpc("sentiment_comments", { asset_keys: keys })) || []; } catch (e) { return []; }
 }
 
-export async function chat() {
+// The chat, 60 conversations at a time (8 Dec 2026): `before` gives the ones before a time (scrolling back), `search`
+// only those with a message containing the words (2+ letters), across the whole history. Falls back to the newest 60
+// before sql/2027-01-15_chat_history.sql is run.
+export const CHAT_PAGE = 60;
+export async function chat(before = null, search = "") {
   let rows;
-  try { rows = must(await supabase.rpc("chat_feed")) || []; } catch (e) { return null; }
+  try { rows = must(await supabase.rpc("chat_feed_page", { p_before: before, p_search: search || null })) || []; }
+  catch (e) {
+    if (before || search) return [];
+    try { rows = must(await supabase.rpc("chat_feed")) || []; } catch (e2) { return null; }
+  }
   const roots = {}, out = [];
   rows.forEach((r) => { if (r.parent_id == null && r.body) { const n = { ...r, replies: [] }; roots[r.id] = n; out.push(n); } });
   rows.forEach((r) => { if (r.parent_id != null && roots[r.parent_id]) roots[r.parent_id].replies.push(r); });

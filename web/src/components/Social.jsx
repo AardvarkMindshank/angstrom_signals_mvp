@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Icon from "./Icon.jsx";
 import { ConfirmButton } from "./Confirm.jsx";
 import { ReportButton, ReportBox } from "./Report.jsx";
@@ -97,7 +97,39 @@ function Chat({ visible }) {
   const [mine, setMine] = useState({ favourites: [], blocked: [], blocked_names: {} });
   const crew = useCrew();
   const [hideCrew, setHideCrew] = useState(false);
-  const load = () => social.chat().then(setRows);
+  const [q, setQ] = useState(""), [find, setFind] = useState("");
+  const [more, setMore] = useState(false), [busy, setBusy] = useState(false);
+  const end = useRef(null);
+  // The newest page, keeping any older pages already loaded below it (refreshes come every minute and on new posts).
+  const load = () => social.chat(null, find).then((page) => {
+    if (page === null) { setRows(null); return; }
+    setRows((prev) => {
+      const ids = new Set(page.map((r) => r.id)), oldest = page.length ? page[page.length - 1].created_at : null;
+      const rest = (prev || []).filter((r) => !ids.has(r.id) && oldest && r.created_at < oldest);
+      if (!rest.length) setMore(page.length >= social.CHAT_PAGE);
+      return [...page, ...rest];
+    });
+  });
+  const earlier = async () => {
+    if (busy || !rows || !rows.length) return;
+    setBusy(true);
+    const page = await social.chat(rows[rows.length - 1].created_at, find);
+    setBusy(false);
+    if (!page) return;
+    setRows((prev) => [...(prev || []), ...page.filter((r) => !(prev || []).some((x) => x.id === r.id))]);
+    setMore(page.length >= social.CHAT_PAGE);
+  };
+  useEffect(() => { const t = setTimeout(() => setFind(q.trim().length >= 2 ? q.trim() : ""), 400); return () => clearTimeout(t); }, [q]);
+  const first = useRef(true);
+  useEffect(() => { if (first.current) { first.current = false; return; } if (visible) { setRows(undefined); load(); } }, [find]);
+  // Scrolling to the end of the list loads the conversations before.
+  useEffect(() => {
+    const el = end.current;
+    if (!el || !more || !window.IntersectionObserver) return;
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) earlier(); });
+    io.observe(el);
+    return () => io.disconnect();
+  });
   useEffect(() => {
     social.communities().then(setGroups);
     acct.preferences().then((p) => { const s = p.settings || {}; setHideCrew(!!s.hide_crew); setMine({ favourites: (s.favourites || []).map(String), blocked: (s.blocked || []).map(String), blocked_names: s.blocked_names || {} }); }).catch(() => {});
@@ -139,7 +171,11 @@ function Chat({ visible }) {
         </div>
       </form>
       {err && <p className="note bad">{err}</p>}
-      {rows === undefined ? <p className="sub">{T("Loading…")}</p> : rows === null ? <p className="sub">{T("The chat isn't available just now.")}</p> : !rows.length ? <p className="sub">{T("No messages yet. Say hello.")}</p> : (
+      <div className="wladd chatfind">
+        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={T("Search the chat")} aria-label={T("Search the chat")} />
+      </div>
+      {find && rows && <p className="m" role="status">{rows.length ? T("Conversations with “{q}”, newest first.", { q: find }) : T("Nothing in the chat mentions “{q}”.", { q: find })}</p>}
+      {rows === undefined ? <p className="sub">{T("Loading…")}</p> : rows === null ? <p className="sub">{T("The chat isn't available just now.")}</p> : !rows.length ? (find ? null : <p className="sub">{T("No messages yet. Say hello.")}</p>) : (
         <ol className="comments compact">
           {rows.filter((n) => !(hideCrew && crew[String(n.author_id)])).map((n) => (
             <li key={n.id}>
@@ -149,6 +185,9 @@ function Chat({ visible }) {
           ))}
         </ol>
       )}
+      {rows && rows.length > 0 && (more
+        ? <div ref={end} className="chatmore"><button type="button" className="linkish" onClick={earlier} disabled={busy}>{busy ? T("Loading…") : T("Show earlier messages")}</button></div>
+        : <p className="m chatmore">{find ? T("That's every match.") : T("That's the start of the chat.")}</p>)}
     </>
   );
 }

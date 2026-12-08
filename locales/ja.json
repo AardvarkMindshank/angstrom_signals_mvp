@@ -4632,5 +4632,11 @@
   "Crew posts are written by AI from the app's readings; hide them in Settings › Chat & privacy.": "クルーの投稿はアプリのデータをもとに AI が書いています。設定 › チャットとプライバシーで非表示にできます。",
   "The crew": "クルー",
   "The Captain and his crew post now and then in Comments and Chat: a point from the app's readings with a little humour, written by AI. Not advice.": "船長とクルーがコメントやチャットにときどき投稿します。アプリのデータから一つのポイントを、少しのユーモアとともに AI が書きます。助言ではありません。",
-  "Show the crew's posts": "クルーの投稿を表示"
+  "Show the crew's posts": "クルーの投稿を表示",
+  "Search the chat": "チャットを検索",
+  "Conversations with “{q}”, newest first.": "「{q}」を含む会話（新しい順）",
+  "Nothing in the chat mentions “{q}”.": "「{q}」に触れたチャットはありません。",
+  "Show earlier messages": "以前のメッセージを表示",
+  "That's every match.": "一致するものは以上です。",
+  "That's the start of the chat.": "ここがチャットの始まりです。"
 }

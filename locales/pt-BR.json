@@ -4632,5 +4632,11 @@
   "Crew posts are written by AI from the app's readings; hide them in Settings › Chat & privacy.": "As postagens da tripulação são escritas por IA a partir das leituras do app; oculte-as em Configurações › Chat e privacidade.",
   "The crew": "A tripulação",
   "The Captain and his crew post now and then in Comments and Chat: a point from the app's readings with a little humour, written by AI. Not advice.": "O Capitão e sua tripulação postam de vez em quando em Comentários e no Chat: um ponto das leituras do app com um pouco de humor, escrito por IA. Não é recomendação.",
-  "Show the crew's posts": "Mostrar as postagens da tripulação"
+  "Show the crew's posts": "Mostrar as postagens da tripulação",
+  "Search the chat": "Pesquisar no chat",
+  "Conversations with “{q}”, newest first.": "Conversas com “{q}”, as mais recentes primeiro.",
+  "Nothing in the chat mentions “{q}”.": "Nada no chat menciona “{q}”.",
+  "Show earlier messages": "Mostrar mensagens anteriores",
+  "That's every match.": "Esses são todos os resultados.",
+  "That's the start of the chat.": "Este é o início do chat."
 }
