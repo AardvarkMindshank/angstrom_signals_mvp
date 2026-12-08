@@ -123,9 +123,10 @@ function Account({ s, set, account, flash }) {
   const [busy, setBusy] = useState(false);
   const file = useRef(null);
   useEffect(() => { acct.profile().then((x) => { setP(x); setName(x.display_name || ""); setBio(x.bio || ""); setCountry(x.country || ""); }); }, []);
+  // The country goes only once it exists (sql/2027-01-20_member_card.sql adds the column; before that a save without it still works).
   const save = async (e) => {
     e.preventDefault(); setBusy(true);
-    try { await acct.saveProfile({ display_name: name.trim() || null, bio: bio.trim() || null, ...("country" in p || country ? { country: country || null } : {}) });   // no country column until sql/2027-01-20 runs setP({ ...p, display_name: name.trim(), bio: bio.trim(), country }); flash(true); } catch (err) { flash(false); }
+    try { await acct.saveProfile({ display_name: name.trim() || null, bio: bio.trim() || null, ...("country" in p || country ? { country: country || null } : {}) }); setP({ ...p, display_name: name.trim(), bio: bio.trim(), country }); flash(true); } catch (err) { flash(false); }
     setBusy(false);
   };
   const photo = async (f) => {
