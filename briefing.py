@@ -640,9 +640,29 @@ def for_voice(text: str) -> str:
     return _say_numbers(text)
 
 
+_CLOCK = "twelve one two three four five six seven eight nine ten eleven".split()
+
+
+def _say_clock(m) -> str:
+    """A 24-hour time as people say it (8 Dec 2026): 19:00 -> seven p.m., 13:30 -> one thirty p.m., 07:05 ->
+    seven oh five a.m., 00:00 -> midnight, 12:00 -> noon. The voice otherwise read "zero seven zero zero"."""
+    import numwords
+    h, mins = int(m.group(1)), int(m.group(2))
+    if mins == 0 and h in (0, 12):
+        return "midnight" if h == 0 else "noon"
+    words = {v: k for k, v in numwords.UNITS.items()}
+    words.update({v: k for k, v in numwords.TENS.items()})
+    def say(n):
+        return words[n] if n in words else f"{words[n - n % 10]} {words[n % 10]}"
+    minute = "" if mins == 0 else (" oh " + words[mins] if mins < 10 else " " + say(mins))
+    return f"{_CLOCK[h % 12]}{minute} {'a.m.' if h < 12 else 'p.m.'}"
+
+
 def _say_numbers(text: str) -> str:
     """Signs and symbols a voice reads badly, as words: +2.1% -> plus 2.1 percent, 62/100 -> 62 out of 100."""
     text = full_dates(text)
+    text = re.sub(r"\b([01]?\d|2[0-3]):([0-5]\d)\b", _say_clock, text)     # 19:00 UTC -> seven p.m. UTC
+    text = text.replace("m..", "m.")
     text = re.sub(r"(?<![\w.])\+(?=\d)", "plus ", text)
     text = re.sub(r"(?<![\w.])[-−–](?=\d)", "minus ", text)
     text = re.sub(r"(\d)\s*/\s*100\b", r"\1 out of 100", text)
