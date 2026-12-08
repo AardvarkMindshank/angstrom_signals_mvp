@@ -456,7 +456,7 @@ body.docked .top { padding-right: 24px; }
 .tag { font-size: 12px; font-weight: 600; color: var(--ang-soft); text-decoration: none; padding: 1px 8px; border-radius: 999px; background: var(--ang-field); }
 a.tag:hover { color: var(--ang-text); }
 .chatform { padding: 12px 0 14px; border-bottom: 1px solid var(--ang-border); margin: 10px 0 4px; }
-.chatto { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+.chatto { display: flex; align-items: center; gap: 10px; font-size: 13px; margin: 6px 0 0; }
 .chatto select { flex: 1; }
 @media (max-width: 640px) { .panelbtn span { display: none; } }
 

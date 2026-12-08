@@ -108,7 +108,6 @@ function Comments({ visible }) {
 function Chat({ visible }) {
   const [rows, setRows] = useState(undefined);
   const [groups, setGroups] = useState([]);
-  const [to, setTo] = useState({ kind: "public" });
   const [text, setText] = useState("");
   const [who, setWho] = useState(""), [people, setPeople] = useState([]);
   const [err, setErr] = useState("");
@@ -118,7 +117,10 @@ function Chat({ visible }) {
   const [q, setQ] = useState(""), [find, setFind] = useState("");
   const [more, setMore] = useState(false), [busy, setBusy] = useState(false);
   const end = useRef(null);
+  // One picker, as in the classic app: what you choose both filters the chat and is who your next message goes to.
+  // "all" · "public" · "g<community id>" · "d" (private, nobody picked yet) · "u<person id>" (one conversation).
   const [lane, setLane] = useState("all");
+  const [pal, setPal] = useState({});           // {person id: name} for people picked by search
   const m = useUnread();
   const [looked, setLooked] = useState(null);
   useEffect(() => { if (visible) lastLooked().then((p) => setLooked({ ...p })); else setLooked(null); }, [visible]);
@@ -173,35 +175,56 @@ function Chat({ visible }) {
     catch (e) { setErr(T("That didn't send. Please try again.")); }
     load();
   };
+  const kindOf = (l) => (l === "all" ? "all" : l === "public" ? "public" : l[0] === "g" ? "group" : "direct");
+  const lanes = kindOf(lane) === "all" ? Object.values(LANE) : [LANE[kindOf(lane)]];
   useEffect(() => {
     if (!visible || !rows || !looked) return undefined;
-    const t = setTimeout(() => seen(...(lane === "all" ? Object.values(LANE) : [LANE[lane]])), 1500);
+    const t = setTimeout(() => seen(...lanes), 1500);
     return () => clearTimeout(t);
   }, [visible, !!rows, !!looked, lane]);
   const fresh = (n) => !!looked && [n, ...(n.replies || [])].some((x) => !x.mine && x.created_at > since(looked, LANE[n.audience] || "chat:public"));
-  const lanes = lane === "all" ? Object.values(LANE) : [LANE[lane]];
   const newSince = looked && lanes.every((p) => looked[p]) ? hhmm(lanes.map((p) => looked[p]).sort()[0]) : "";
-  const listed = (rows || []).filter((n) => !(hideCrew && crew[String(n.author_id)]) && (lane === "all" || n.audience === lane));
-  const audience = to.kind === "group" ? (groups.find((g) => +g.id === +to.id) || {}).name : to.kind === "direct" ? to.name : T("Everyone");
+  const other = (n) => (n.mine ? { id: String(n.recipient_id), name: n.recipient_name } : { id: String(n.author_id), name: n.author_name });
+  // People you have a private conversation with (newest first), and anyone just picked by search.
+  const partners = [];
+  (rows || []).forEach((n) => { if (n.audience === "direct") { const o = other(n); if (o.id && !partners.some((x) => x.id === o.id)) partners.push(o); } });
+  Object.entries(pal).forEach(([id, name]) => { if (!partners.some((x) => x.id === id)) partners.unshift({ id, name }); });
+  const fits = (n) => (lane === "all" ? true : lane === "public" ? n.audience === "public" : lane[0] === "g" ? n.audience === "group" && String(n.group_id) === lane.slice(1)
+    : n.audience === "direct" && (lane === "d" || other(n).id === lane.slice(1)));
+  const listedAll = (rows || []).filter((n) => !(hideCrew && crew[String(n.author_id)]));
+  const listed = listedAll.filter(fits);
+  const groupFresh = (id) => listedAll.filter((n) => n.audience === "group" && String(n.group_id) === String(id) && fresh(n)).length;
+  const personFresh = (id) => listedAll.filter((n) => n.audience === "direct" && other(n).id === id && fresh(n)).length;
+  const group = lane[0] === "g" ? groups.find((g) => String(g.id) === lane.slice(1)) : null;
+  const pickedPerson = lane[0] === "u" ? partners.find((x) => x.id === lane.slice(1)) : null;
+  const to = group ? { kind: "group", id: group.id } : lane[0] === "u" ? { kind: "direct", id: lane.slice(1), name: (pickedPerson || {}).name || "" }
+    : lane === "d" ? { kind: "direct", id: "", name: "" } : { kind: "public" };
+  const audience = to.kind === "group" ? (group || {}).name : to.kind === "direct" ? to.name : T("Everyone");
+  const toLine = to.kind === "group" ? T("To {name} (community members only)", { name: (group || {}).name || "" })
+    : to.kind === "direct" ? (to.id ? T("To {name} (private, just the two of you)", { name: to.name || T("Member") }) : T("One person (private)"))
+    : T("To everyone (public)");
   return (
     <>
-      <form className="chatform" onSubmit={(e) => { e.preventDefault(); if (text.trim()) act(async () => { await social.post(text, to); setText(""); }); }}>
-        <div className="chatto">
-          <span className="m">{T("To")}</span>
-          <select value={to.kind === "group" ? `g${to.id}` : to.kind === "direct" ? "d" : "public"} aria-label={T("Who it's for")}
-            onChange={(e) => { const v = e.target.value; setTo(v === "public" ? { kind: "public" } : v === "d" ? { kind: "direct", id: "", name: "" } : { kind: "group", id: v.slice(1) }); }}>
-            <option value="public">{T("Everyone")}</option>
-            {groups.map((g) => <option key={g.id} value={`g${g.id}`}>{g.name}</option>)}
-            <option value="d">{T("One person (private)")}</option>
-          </select>
-        </div>
-        {to.kind === "direct" && !to.id && (
-          <div className="wladd" style={{ margin: "6px 0" }}>
+      <div className="chips lanes" role="group" aria-label={T("Who it's for")} style={{ margin: "10px 0 2px", flexWrap: "wrap" }}>
+        <button type="button" className={lane === "all" ? "on" : ""} aria-pressed={lane === "all"} onClick={() => setLane("all")}>{T("All")}</button>
+        <button type="button" className={lane === "public" ? "on" : ""} aria-pressed={lane === "public"} onClick={() => setLane("public")}>{T("Everyone")}<Count n={m.public} kind="general" /></button>
+        {groups.map((g) => <button key={g.id} type="button" className={lane === `g${g.id}` ? "on" : ""} aria-pressed={lane === `g${g.id}`} onClick={() => setLane(`g${g.id}`)}>
+          <Icon n="users" size={13} /> {g.name}<Count n={groupFresh(g.id)} kind="group" /></button>)}
+        <button type="button" className={kindOf(lane) === "direct" ? "on" : ""} aria-pressed={kindOf(lane) === "direct"} onClick={() => setLane("d")}><Icon n="lock" size={13} /> {T("Private")}<Count n={m.direct} kind="direct" /></button>
+      </div>
+      {kindOf(lane) === "direct" && (
+        <div className="chips lanes" role="group" aria-label={T("One person (private)")} style={{ margin: "4px 0 2px", flexWrap: "wrap" }}>
+          {partners.map((x) => <button key={x.id} type="button" className={lane === `u${x.id}` ? "on" : ""} aria-pressed={lane === `u${x.id}`} onClick={() => setLane(lane === `u${x.id}` ? "d" : `u${x.id}`)}>
+            {x.name || T("Member")}<Count n={personFresh(x.id)} kind="direct" /></button>)}
+          <div className="wladd" style={{ margin: "2px 0", flex: "1 1 180px" }}>
             <input type="search" value={who} onChange={(e) => setWho(e.target.value)} placeholder={T("Find a member by name")} aria-label={T("Find a member by name")} />
-            {who.trim().length >= 2 && <div className="wlhits">{people.map((p) => <button key={p.id} type="button" onClick={() => { setTo({ kind: "direct", id: p.id, name: p.name }); setWho(""); }}><b>{p.name}</b></button>)}
+            {who.trim().length >= 2 && <div className="wlhits">{people.map((x) => <button key={x.id} type="button" onClick={() => { setPal({ ...pal, [String(x.id)]: x.name }); setLane(`u${x.id}`); setWho(""); }}><b>{x.name}</b></button>)}
               {!people.length && <span className="m" style={{ padding: "8px 12px" }}>{T("No match.")}</span>}</div>}
           </div>
-        )}
+        </div>
+      )}
+      <form className="chatform" onSubmit={(e) => { e.preventDefault(); if (text.trim()) act(async () => { await social.post(text, to); setText(""); }); }}>
+        <p className="chatto m" aria-live="polite">{toLine}</p>
         <div className="cform" style={{ margin: "6px 0 0" }}>
           <input type="text" maxLength={social.LIMIT} value={text} onChange={(e) => setText(e.target.value)} placeholder={T("Message {who}…", { who: audience || "" })} aria-label={T("Your message")} disabled={to.kind === "direct" && !to.id} />
           <Mic value={text} onChange={setText} max={social.LIMIT} disabled={to.kind === "direct" && !to.id} />
@@ -209,10 +232,6 @@ function Chat({ visible }) {
         </div>
       </form>
       {err && <p className="note bad">{err}</p>}
-      <div className="chips lanes" role="group" aria-label={T("Show")} style={{ margin: "8px 0 2px", flexWrap: "wrap" }}>
-        {[["all", T("All")], ["public", T("Everyone")], ["group", T("Communities")], ["direct", T("Private")]].map(([k, l]) => (
-          <button key={k} type="button" className={lane === k ? "on" : ""} aria-pressed={lane === k} onClick={() => setLane(k)}>{l}{k !== "all" && <Count n={m[k]} kind={TONE[k]} />}</button>))}
-      </div>
       <div className="wladd chatfind">
         <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={T("Search the chat")} aria-label={T("Search the chat")} />
       </div>
