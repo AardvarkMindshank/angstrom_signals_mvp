@@ -69,7 +69,6 @@ described, or empty if none are given>"}"""
 
 
 # Advice wording that keeps a draft out (the Trade Log coach's list, less the words news reports use normally).
-ADVICE = re.compile("|".join(p for p in __import__("tradelog_coach").FORBIDDEN if "caused" not in p and "because" not in p), re.I)
 
 
 def _rows(query) -> list[dict]:
@@ -303,7 +302,9 @@ def rate(stories: list[dict], chat, move: dict | None = None) -> list[tuple[int,
 
 
 def draft(db, story: dict, importance: float, market: str, move: dict, chat) -> dict | None:
-    """The bulletin row for a story (None when the AI's words are unusable or sound like advice)."""
+    """The bulletin row for a story (None only when the AI gave no title or summary). Advice-like wording no longer
+    throws a bulletin away (8 Dec 2026): missing real news over "should" costs more, and every bulletin, video and
+    page already says it is not advice. The writing prompt still asks for descriptive wording."""
     heads = [story["title"]] + [a["title"] for a in story["also"]]
     readings = readings_text(db)
     moved = (f"Bitcoin {move['h1']:+.1f}% in the last hour, {move['h24']:+.1f}% in a day" if move else "")
@@ -312,7 +313,7 @@ def draft(db, story: dict, importance: float, market: str, move: dict, chat) -> 
                        + (f"\nMarket move now: {moved}" if moved else "")
                        + (f"\nMarketNavi's readings now: {readings}" if readings else ""), 800)) or {}
     text = " ".join(str(words.get(k) or "") for k in ("title", "summary", "readings"))
-    if not words.get("title") or not words.get("summary") or ADVICE.search(text):
+    if not words.get("title") or not words.get("summary"):
         return None
     key = story_key(story["title"]) + (f" thread:{story['thread']}" if story.get("thread") else "")
     return {"story_key": key[:400], "market": market, "title": str(words["title"])[:120],

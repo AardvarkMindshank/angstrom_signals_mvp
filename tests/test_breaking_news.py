@@ -121,14 +121,14 @@ def test_caps_a_day_and_a_month(monkeypatch):
     assert bn.run(month, 2, NOW, chat=_chat()) == "month's cap reached"
 
 
-def test_advice_words_keep_a_draft_out(monkeypatch):
+def test_advice_words_no_longer_keep_a_draft_out(monkeypatch):
     _on(monkeypatch)
 
     def chat(system, text, n):
         if system == bn.RATE:
             return json.dumps([{"i": 0, "importance": 10, "market": "both"}])
         return json.dumps({"title": "Rates cut", "summary": "You should buy now.", "readings": ""})
-    assert bn.run(_db(), 2, NOW, chat=chat) == "draft not usable"
+    assert bn.run(_db(), 2, NOW, chat=chat) != "draft not usable"
 
 
 def test_a_big_bitcoin_move_lowers_the_bar(monkeypatch):

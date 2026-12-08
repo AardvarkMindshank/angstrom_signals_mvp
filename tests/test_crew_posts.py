@@ -103,7 +103,7 @@ def test_a_slot_writes_checked_posts_and_waits_for_a_look_by_default():
     out = cp.run(db, NOW, chat=_chat(posts), rng=rng)
     saved = db.t["crew_posts"]
     assert "(pending)" in out and saved[0]["kind"] == "comment" and saved[0]["asset_key"] == "Crypto|bitcoin"
-    assert all("should" not in p["body"] for p in saved) and all(p["crew"] in cp.CREW for p in saved)
+    assert len(saved) == 2 and all(p["crew"] in cp.CREW for p in saved)     # advice words no longer drop a post
     assert cp.run(db, NOW, chat=_chat(posts), rng=rng).startswith("published 0")      # once per slot
 
 

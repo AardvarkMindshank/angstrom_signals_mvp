@@ -274,8 +274,6 @@ def check_lines(lines, f: dict, narrator: str, other: str) -> str | None:
     if not 70 <= words <= 240:
         return f"{words} words"
     text = " ".join(str(x["text"]) for x in lines)
-    if breaking_news.ADVICE.search(text):
-        return "advice wording"
     known = daily_video.known_numbers(f["title"], f["summary"], f["readings"], f["move"],
                                       [c.get("change") for c in f["charts"]], [m["value"] for m in f["moods"]],
                                       len(f["outlets"]), max(len(f["outlets"]) - 1, 0), max(len(f["outlets"]) - 3, 0), 100, 500)

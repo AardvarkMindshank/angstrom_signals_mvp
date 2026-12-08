@@ -67,7 +67,8 @@ REPLY = """You write one short reply from one MarketNavi crew character to anoth
 Cheeky and funny, in the replying character's voice, at most 160 characters; it may add one fact from the FACTS but
 never invents one, never advises, stays PG. Numbers as figures (1.5%, $47,700), never in words. Reply with JSON only: {"text": "..."}"""
 
-ADVICE = re.compile(r"\b(buy|sell|hold|should|must|target|entry|exit|go long|go short|load up|dump)\b", re.I)
+# No advice-word filter (8 Dec 2026): it threw away posts over ordinary words ("exit polls", "inflation target").
+# The prompts ask for descriptive wording, every post carries the AI badge, and the disclaimer covers the crew.
 
 
 # ---- the crew's accounts -------------------------------------------------------------------------------------------
@@ -185,7 +186,7 @@ def clean(text) -> str:
 
 
 def usable(text: str) -> bool:
-    return bool(text) and not ADVICE.search(text)
+    return bool(str(text or "").strip())
 
 
 # ---- writing -------------------------------------------------------------------------------------------------------

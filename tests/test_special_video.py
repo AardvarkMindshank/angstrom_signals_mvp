@@ -42,7 +42,7 @@ def test_checks_refuse_advice_unknown_numbers_and_the_wrong_opener():
     bad = good[:-1] + [{"who": "cap", "text": "Bitcoin could reach 250,000 by spring."}]
     assert "numbers" in sv.check_lines(bad, f, "cap", "cat")
     advice = good[:-1] + [{"who": "cap", "text": "You should buy now."}]
-    assert sv.check_lines(advice, f, "cap", "cat") == "advice wording"
+    assert sv.check_lines(advice, f, "cap", "cat") is None            # published, not thrown away (8 Dec 2026)
 
 
 def test_scenes_exist_and_start_with_the_headline():
