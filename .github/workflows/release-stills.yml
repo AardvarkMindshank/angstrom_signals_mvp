@@ -28,7 +28,7 @@ jobs:
           DEMO_EMAIL: ${{ secrets.DEMO_EMAIL }}
           DEMO_PASSWORD: ${{ secrets.DEMO_PASSWORD }}
           SHOTS: ${{ inputs.shots }}
-        run: node video/release_stills.js out/release_stills/phone $(ls -d out/release_stills/carousel 2>/dev/null)
+        run: node video/release_stills.js out/release_stills/phone
       - name: Carousel
         if: inputs.version != ''
         env:
