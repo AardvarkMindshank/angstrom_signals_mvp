@@ -1,0 +1,27 @@
+[
+ {
+  "id": "open",
+  "title": "The Social panel",
+  "start": 22.3
+ },
+ {
+  "id": "comments",
+  "title": "Comments",
+  "start": 28.7
+ },
+ {
+  "id": "vote",
+  "title": "Thumbs up or down",
+  "start": 38.8
+ },
+ {
+  "id": "chat",
+  "title": "Chat",
+  "start": 46.2
+ },
+ {
+  "id": "recap",
+  "title": "In short",
+  "start": 54.2
+ }
+]

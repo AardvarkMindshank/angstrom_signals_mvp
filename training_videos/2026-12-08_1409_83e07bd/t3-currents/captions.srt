@@ -1,0 +1,43 @@
+1
+00:00:00,000 --> 00:00:02,881
+The Tide is built from currents, in four families.
+
+2
+00:00:02,931 --> 00:00:04,426
+Money and rates,
+
+3
+00:00:04,476 --> 00:00:06,099
+growth and credit,
+
+4
+00:00:06,149 --> 00:00:07,601
+safe havens,
+
+5
+00:00:07,651 --> 00:00:09,167
+and rotation.
+
+6
+00:00:14,883 --> 00:00:19,940
+Each current shows its latest value, how high or low that is against its own past,
+
+7
+00:00:19,990 --> 00:00:23,256
+which way it's flowing, and its change over thirty days.
+
+8
+00:00:23,884 --> 00:00:26,680
+And its pull: towards risk, or away from it.
+
+9
+00:00:26,730 --> 00:00:30,998
+The family's pull is the average, and the Tide weighs the families together.
+
+10
+00:00:31,646 --> 00:00:33,759
+Every current behind the Tide,
+
+11
+00:00:33,809 --> 00:00:37,309
+with its number, its direction and its pull, all in the open.

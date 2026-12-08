@@ -1,0 +1,32 @@
+[
+ {
+  "id": "filters",
+  "title": "Show one market",
+  "start": 4.5
+ },
+ {
+  "id": "mine",
+  "title": "Only yours",
+  "start": 20.9
+ },
+ {
+  "id": "search",
+  "title": "Search the news",
+  "start": 32.5
+ },
+ {
+  "id": "alert",
+  "title": "Alert on a search",
+  "start": 48.3
+ },
+ {
+  "id": "list",
+  "title": "The stories in view",
+  "start": 58.1
+ },
+ {
+  "id": "recap",
+  "title": "In short",
+  "start": 74.1
+ }
+]

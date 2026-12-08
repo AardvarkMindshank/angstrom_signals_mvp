@@ -1,0 +1,44 @@
+{
+ "open#parts": [
+  2.1973333333333334,
+  2.1333333333333333
+ ],
+ "open": 4.680666666666666,
+ "display#parts": [
+  3.52
+ ],
+ "display": 3.52,
+ "markets#parts": [
+  4.074666666666666
+ ],
+ "markets": 4.074666666666666,
+ "alerts#parts": [
+  2.7093333333333334,
+  3.2213333333333334
+ ],
+ "alerts": 6.280666666666667,
+ "logbook#parts": [
+  3.8826666666666667
+ ],
+ "logbook": 3.8826666666666667,
+ "rest#parts": [
+  4.864
+ ],
+ "rest": 4.864,
+ "recap#parts": [
+  2.4106666666666667,
+  2.474666666666667
+ ],
+ "recap": 5.235333333333333,
+ "_intro#parts": [
+  1.536
+ ],
+ "_intro#text": "Settings: make it yours.",
+ "_intro": 1.536,
+ "_outro#parts": [
+  2.496,
+  3.1573333333333333
+ ],
+ "_outro#text": "That was Settings, brought to you by Market Navi. | Join us at Market Navi dot A-I. It's free to start.",
+ "_outro": 6.003333333333333
+}

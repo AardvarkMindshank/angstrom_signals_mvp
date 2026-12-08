@@ -1,0 +1,43 @@
+1
+00:00:05,132 --> 00:00:10,061
+Market sentiment reads the news for the crypto market and the stock market as a whole.
+
+2
+00:00:10,111 --> 00:00:12,971
+Open it from the sentiment cards on Snapshot.
+
+3
+00:00:13,610 --> 00:00:17,963
+It starts with the story of the day: what moved the market, and by how much.
+
+4
+00:00:18,612 --> 00:00:21,984
+Then the score, from minus one hundred to plus one hundred,
+
+5
+00:00:22,034 --> 00:00:26,281
+built from the public readings and the news articles, every dot one of them.
+
+6
+00:00:26,331 --> 00:00:28,359
+And a summary of what they say.
+
+7
+00:00:28,977 --> 00:00:33,864
+What the news treats as favourable, and what it treats as unfavourable, side by side.
+
+8
+00:00:34,523 --> 00:00:39,879
+Then the readings themselves: liquidity, currencies and yields, flows, and the general news.
+
+9
+00:00:48,006 --> 00:00:50,909
+And the same for the stock market, one click away.
+
+10
+00:00:57,526 --> 00:01:01,623
+The news for each whole market, scored, summed up and argued both ways,
+
+11
+00:01:01,673 --> 00:01:05,067
+refreshed twice a day, and straight away when big news breaks.

@@ -1,0 +1,55 @@
+1
+00:00:00,000 --> 00:00:02,583
+The buttons above the pool narrow it down.
+
+2
+00:00:02,633 --> 00:00:05,834
+All, or just crypto, stocks, or markets and policy.
+
+3
+00:00:16,407 --> 00:00:20,312
+Positions and Watchlist keep just the stories about your own assets.
+
+4
+00:00:28,044 --> 00:00:32,056
+The search box finds stories by asset, outlet, topic or word.
+
+5
+00:00:32,106 --> 00:00:36,353
+It only suggests what's in view, so every suggestion finds something.
+
+6
+00:00:36,403 --> 00:00:39,327
+Add several, and the pool keeps stories that match.
+
+7
+00:00:43,850 --> 00:00:45,281
+Like a search?
+
+8
+00:00:45,331 --> 00:00:47,892
+The bell next to it turns it into an alert,
+
+9
+00:00:47,942 --> 00:00:50,290
+so you hear when a new story matches.
+
+10
+00:00:53,643 --> 00:00:56,759
+Below everything, the stories in view, newest first.
+
+11
+00:00:56,809 --> 00:00:59,712
+Pick one to send out its ripple in the pool above.
+
+12
+00:01:09,671 --> 00:01:12,382
+Filter by market, keep only your assets,
+
+13
+00:01:12,432 --> 00:01:15,356
+search by asset, outlet, topic or word,
+
+14
+00:01:15,406 --> 00:01:17,818
+and set an alert on what matters to you.

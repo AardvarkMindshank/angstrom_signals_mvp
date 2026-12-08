@@ -1,0 +1,45 @@
+{
+ "open#parts": [
+  4.629333333333333,
+  2.56
+ ],
+ "open": 7.539333333333333,
+ "story#parts": [
+  4.053333333333334
+ ],
+ "story": 4.053333333333334,
+ "score#parts": [
+  3.072,
+  3.9466666666666668,
+  1.728
+ ],
+ "score": 9.446666666666667,
+ "sides#parts": [
+  4.586666666666667
+ ],
+ "sides": 4.586666666666667,
+ "sources#parts": [
+  5.056
+ ],
+ "sources": 5.056,
+ "switch#parts": [
+  2.6026666666666665
+ ],
+ "switch": 2.6026666666666665,
+ "recap#parts": [
+  3.7973333333333334,
+  3.0933333333333333
+ ],
+ "recap": 7.240666666666667,
+ "_intro#parts": [
+  1.344
+ ],
+ "_intro#text": "Market sentiment.",
+ "_intro": 1.344,
+ "_outro#parts": [
+  3.0933333333333333,
+  3.1573333333333333
+ ],
+ "_outro#text": "That was market sentiment, brought to you by Market Navi. | Join us at Market Navi dot A-I. It's free to start.",
+ "_outro": 6.600666666666666
+}
