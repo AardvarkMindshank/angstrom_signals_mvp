@@ -21,20 +21,27 @@ const { chromium } = require("playwright");
   await page.locator('form button[type="submit"]').first().click();
   await page.waitForSelector("header .pages", { timeout: 120000 });
   await page.waitForTimeout(3000);
-  const tidy = () => page.addStyleTag({ content: ".top .beta,.dvpop{display:none!important} html{scrollbar-width:none} ::-webkit-scrollbar{display:none}" });
+  const tidy = () => page.addStyleTag({ content: ".top .beta,.dvpop,.gstart{display:none!important} html{scrollbar-width:none} ::-webkit-scrollbar{display:none}" });
   const snap = async (name) => { await tidy(); await page.waitForTimeout(800); await page.screenshot({ path: path.join(out, `${name}.png`) }); console.log("still: " + name); };
-  const social = async () => {
+  const social = async (tab) => {
     const open = await page.locator("aside.sidepanel.open").count();
     if (!open) await page.locator("button.panelbtn", { hasText: "Social" }).first().click().catch(() => {});
+    await page.waitForTimeout(4000);
+    if (tab) await page.locator('aside.sidepanel [role="tab"]', { hasText: tab }).first().click().catch(() => {});
     await page.waitForTimeout(6000);
   };
   for (const key of (process.env.SHOTS || "snapshot,watchlists,social,mentions").split(",")) {
     try {
-      if (key === "social") {
-        await social();
-        await snap("social");
+      if (key === "social" || key === "chat") {
+        await social("Chat");
+        await snap(key);
+      } else if (key === "crew") {
+        await social("Comments");
+        await page.locator("aside.sidepanel button", { hasText: /^Crew$/ }).first().click().catch(() => {});
+        await page.waitForTimeout(5000);
+        await snap("crew");
       } else if (key === "mentions") {
-        await social();
+        await social("Chat");
         const m = page.locator("aside.sidepanel a.mention").last();
         if (await m.count()) await m.evaluate((el) => el.scrollIntoView({ block: "center" }));
         await snap("mentions");
@@ -42,6 +49,8 @@ const { chromium } = require("playwright");
         if (await page.locator("aside.sidepanel.open").count()) await page.locator('aside.sidepanel button[aria-label="Close"]').first().click().catch(() => {});
         await page.evaluate((k) => { location.hash = "#" + k; }, key);
         await page.waitForTimeout(8000);
+        await page.waitForSelector("main table tbody tr, main .card, main section", { timeout: 40000 }).catch(() => {});
+        await page.waitForTimeout(key === "watchlists" ? 12000 : 2000);
         await snap(key.replace(/\W+/g, "_"));
       }
     } catch (e) {
