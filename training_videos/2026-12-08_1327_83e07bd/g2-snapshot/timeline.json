@@ -1,0 +1,77 @@
+{
+ "steps": [
+  {
+   "id": "top",
+   "start": 0.001,
+   "say": "Snapshot is the first page you see each day. | At the top, three ways to catch up: | the daily video with the Captain, | the Morning Outlook, the day ahead for the markets, | and your own Passage Plan, written for the assets you follow."
+  },
+  {
+   "id": "readit",
+   "start": 14.124,
+   "say": "Prefer to read? | Read it opens the full text, right here."
+  },
+  {
+   "id": "tides",
+   "start": 22.704,
+   "say": "Beside them, the Tides card sums up the big picture. | Is the tide coming in or going out, and how rough is the sea? | Is it a headwind or a tailwind for crypto and equity longs? | And the next big event on the calendar."
+  },
+  {
+   "id": "changed",
+   "start": 36.047,
+   "say": "What changed lists the readings that crossed a border you alert on since your last visit. | Under it, today's news sentiment for each market, from minus one hundred to plus one hundred, | with a short summary of the headlines behind the number."
+  },
+  {
+   "id": "extremes",
+   "start": 49.803,
+   "say": "Then the highest and lowest Trend in your watchlist, for crypto and for equities. | Click a name to open it."
+  },
+  {
+   "id": "funnels",
+   "start": 56.928,
+   "say": "Your funnels show how many assets passed each stage, | down to the Candidates at the end, and any flagged for watching."
+  },
+  {
+   "id": "markets",
+   "start": 64.333,
+   "say": "And Markets: crypto, sentiment and risk, the main stock indices, rates and the dollar, gold and oil. | Hover a card to see what it measures."
+  },
+  {
+   "id": "recap",
+   "start": 74.952,
+   "say": "That's Snapshot: | a video, an outlook and your own plan, | the big picture, what changed, | and the markets, all on one page."
+  }
+ ],
+ "zooms": [
+  {
+   "t": 25.669,
+   "box": [
+    790.5882352941173,
+    158.52090992647055,
+    1129.4117647058827,
+    635.2941176470589
+   ]
+  },
+  {
+   "t": 33.615,
+   "box": null
+  },
+  {
+   "t": 59.918,
+   "box": [
+    3,
+    0,
+    1914,
+    1076.625
+   ]
+  },
+  {
+   "t": 62.321,
+   "box": null
+  }
+ ],
+ "end": 93.034,
+ "size": [
+  1920,
+  1080
+ ]
+}

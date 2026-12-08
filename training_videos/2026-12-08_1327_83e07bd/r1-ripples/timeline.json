@@ -1,0 +1,40 @@
+{
+ "steps": [
+  {
+   "id": "pool",
+   "start": 0,
+   "say": "This is the pool. | Every circle is a story, placed by the time it landed, from earlier on the left to now on the right. | The rows sort them: crypto, stocks, and markets and policy."
+  },
+  {
+   "id": "size",
+   "start": 15.843,
+   "say": "The bigger the circle, the more outlets carry the story. | Its colour is its tone: green upbeat, red downbeat, grey mixed. | Heat adds a glow where the news is busiest."
+  },
+  {
+   "id": "pick",
+   "start": 36.321,
+   "say": "Pick a story, and it sends out a ripple. | The outlets that carry it fan out around it, | and lines run down to every asset and topic it touches."
+  },
+  {
+   "id": "read",
+   "start": 47.599,
+   "say": "The story itself opens below the pool: | the headline, a short summary, the assets it names, | and who reported it, one click from each article."
+  },
+  {
+   "id": "chips",
+   "start": 58.953,
+   "say": "Under the pool, the assets and topics in the news right now, | with how many stories each one has. | Pick one, and its stories light up across the pool."
+  },
+  {
+   "id": "recap",
+   "start": 76.857,
+   "say": "So: circles are stories, size is reach and colour is tone. | Pick a story to see what it touches, | or an asset to see its news."
+  }
+ ],
+ "zooms": [],
+ "end": 94.212,
+ "size": [
+  1920,
+  1080
+ ]
+}

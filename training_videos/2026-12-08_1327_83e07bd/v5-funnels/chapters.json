@@ -1,0 +1,47 @@
+[
+ {
+  "id": "what",
+  "title": "From hundreds to a handful",
+  "start": 3.7
+ },
+ {
+  "id": "pick",
+  "title": "Pick a funnel",
+  "start": 13.1
+ },
+ {
+  "id": "stages",
+  "title": "The stages",
+  "start": 21.1
+ },
+ {
+  "id": "rules",
+  "title": "Leaving a stage",
+  "start": 37.5
+ },
+ {
+  "id": "where",
+  "title": "On Watchlists",
+  "start": 48.0
+ },
+ {
+  "id": "shape",
+  "title": "The funnel view",
+  "start": 60.4
+ },
+ {
+  "id": "charts",
+  "title": "Each stage's charts",
+  "start": 80.6
+ },
+ {
+  "id": "candidates",
+  "title": "Candidates",
+  "start": 97.8
+ },
+ {
+  "id": "recap",
+  "title": "In short",
+  "start": 109.7
+ }
+]

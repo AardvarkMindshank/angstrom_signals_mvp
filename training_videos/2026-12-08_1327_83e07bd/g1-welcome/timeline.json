@@ -1,0 +1,130 @@
+{
+ "steps": [
+  {
+   "id": "snapshot",
+   "start": 0,
+   "say": "Snapshot is where the day starts. | The daily video, the Morning Outlook, and your own Passage Plan, written for your watchlist."
+  },
+  {
+   "id": "tidescard",
+   "start": 7.947,
+   "say": "Beside them, the Tide: the big picture, and whether it's helping or hindering crypto and equities."
+  },
+  {
+   "id": "changed",
+   "start": 14.171,
+   "say": "Further down: what changed since your last visit, | and how today's news reads for each market, from minus one hundred to plus one hundred."
+  },
+  {
+   "id": "markets",
+   "start": 22.911,
+   "say": "Then your funnels, with any new candidates, | and the main markets at a glance."
+  },
+  {
+   "id": "watchlists",
+   "start": 32.032000000000004,
+   "say": "Watchlists shows your assets with three readings: Trend, Stretch and Flow. | Each runs from minus one hundred to plus one hundred, and zero is neutral. | They describe the market as it is now. They don't tell you what to buy or sell."
+  },
+  {
+   "id": "asset",
+   "start": 46.103,
+   "say": "Click a name to open its page: everything about that asset in one place."
+  },
+  {
+   "id": "prochart",
+   "start": 51.277,
+   "say": "The chart opens simple, | but switch to Pro for the full technical chart. | Candles from fifteen minutes to a week, and every indicator one click away. | Below the price, the Sonar strip, with its markers on the chart. | Plus drawing tools that stay with the asset, and your Sets shown right on the chart. | The charts have their own series of videos."
+  },
+  {
+   "id": "assettabs",
+   "start": 71.735,
+   "say": "Then the readings and what's behind them, | the news and how it's scored, | and what other members think."
+  },
+  {
+   "id": "tides",
+   "start": 86.912,
+   "say": "Tides is the macro picture. | The events ahead that could move it, | then the currents behind it, such as rates, the dollar and credit."
+  },
+  {
+   "id": "ripples",
+   "start": 100.013,
+   "say": "Ripples shows every news story as it lands, and which assets it touches. | The bigger the circle, the more the story is spreading. | Pick a story, and lines run to every asset it touches. | Further down are the articles themselves."
+  },
+  {
+   "id": "canvas",
+   "start": 130.22,
+   "say": "Canvas is your research workspace. | Build signal groups and sets, scan the market with Radar, | and set up funnels that narrow hundreds of assets to a short list."
+  },
+  {
+   "id": "journal",
+   "start": 144.35399999999998,
+   "say": "The Journal holds your trading day. | Chart today's course in the morning, check in at the end of the day, | and see how your trades, your mood and your plan line up, week by week."
+  },
+  {
+   "id": "social",
+   "start": 154.555,
+   "say": "Social is where members talk: | short comments on each reading, with a thumbs up or down."
+  },
+  {
+   "id": "navigator",
+   "start": 160.896,
+   "say": "And the AI Navigator answers questions about anything you see."
+  },
+  {
+   "id": "answer",
+   "start": 168.243,
+   "say": "It answers from the app's own readings, and says which reading each point rests on. | Ask it to explain a reading, compare two assets, or draft a Signal Set with you."
+  },
+  {
+   "id": "search",
+   "start": 182.358,
+   "say": "Search finds any asset, page or topic: press Control K from anywhere. | The bell holds your alerts, | and Help has the guides and every one of these videos."
+  }
+ ],
+ "zooms": [
+  {
+   "t": 1.375,
+   "box": [
+    12,
+    117.857666015625,
+    1273.9921875,
+    716.62060546875
+   ]
+  },
+  {
+   "t": 7.947,
+   "box": null
+  },
+  {
+   "t": 36.246,
+   "box": [
+    0,
+    0,
+    1920,
+    1080
+   ]
+  },
+  {
+   "t": 37.448,
+   "box": null
+  },
+  {
+   "t": 186.824,
+   "box": [
+    853.3333333333334,
+    0,
+    1066.6666666666665,
+    600
+   ]
+  },
+  {
+   "t": 191.841,
+   "box": null
+  }
+ ],
+ "end": 193.753,
+ "size": [
+  1920,
+  1080
+ ]
+}

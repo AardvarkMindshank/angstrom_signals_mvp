@@ -1,0 +1,64 @@
+{
+ "open#parts": [
+  3.989333333333333,
+  1.2373333333333334
+ ],
+ "open": 5.576666666666667,
+ "header#parts": [
+  1.92,
+  1.4933333333333334,
+  2.2613333333333334,
+  1.3653333333333333,
+  2.816
+ ],
+ "header": 11.256,
+ "words#parts": [
+  2.2826666666666666,
+  1.9413333333333334
+ ],
+ "words": 4.574,
+ "tabs#parts": [
+  1.088,
+  0.6613333333333333,
+  1.1946666666666668,
+  1.472,
+  1.0666666666666667,
+  1.1093333333333333,
+  1.024,
+  1.4293333333333333,
+  1.1946666666666668
+ ],
+ "tabs": 13.04,
+ "watch#parts": [
+  2.496,
+  2.944
+ ],
+ "watch": 5.79,
+ "recap#parts": [
+  4.010666666666666,
+  2.24
+ ],
+ "recap": 6.600666666666666,
+ "_opening#parts": [
+  2.6026666666666665,
+  3.4346666666666668,
+  3.6906666666666665,
+  1.92,
+  2.7093333333333334,
+  2.538666666666667,
+  1.664
+ ],
+ "_opening#text": "Before you trade an asset, you want the whole picture: | the chart, the readings, the news, and what the big money is doing. | In Market Navi, every asset has one page that holds all of it. | In this series: the page itself, | the readings explained, the news and the community, | the derivatives behind Bitcoin and Ethereum, | and the conditions around it.",
+ "_opening": 20.66,
+ "_intro#parts": [
+  1.6
+ ],
+ "_intro#text": "One asset, one page.",
+ "_intro": 1.6,
+ "_outro#parts": [
+  3.1786666666666665,
+  3.1573333333333333
+ ],
+ "_outro#text": "That was one asset, one page, brought to you by Market Navi. | Join us at Market Navi dot A-I. It's free to start.",
+ "_outro": 6.686
+}
