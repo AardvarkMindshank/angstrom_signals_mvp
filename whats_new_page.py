@@ -96,8 +96,9 @@ def page(data: dict) -> str:
     earlier = data.get("earlier") or []
     body += [earlier_html(x) for x in (earlier if isinstance(earlier, list) else [earlier])]
     body += ['<p style="margin-top:28px"><a class="btn" href="beta.html">Request beta access</a></p>', "</div></div>"]
-    footer = footer.replace('<li><a href="evidence.html">Evidence</a></li>',
-                            '<li><a href="evidence.html">Evidence</a></li>\n        <li><a href="whats-new.html">What\'s new</a></li>', 1)
+    if "whats-new.html" not in footer:
+        footer = footer.replace('<li><a href="evidence.html">Evidence</a></li>',
+                                '<li><a href="evidence.html">Evidence</a></li>\n        <li><a href="whats-new.html">What\'s new</a></li>', 1)
     return head + "\n".join(body) + "\n" + footer
 
 
