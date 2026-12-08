@@ -4638,5 +4638,15 @@
   "Nothing in the chat mentions “{q}”.": "채팅에 “{q}” 언급이 없습니다.",
   "Show earlier messages": "이전 메시지 보기",
   "That's every match.": "일치하는 항목은 여기까지입니다.",
-  "That's the start of the chat.": "채팅의 시작입니다."
+  "That's the start of the chat.": "채팅의 시작입니다.",
+  "{n} people sent you a private message": "{n}명이 비공개 메시지를 보냈습니다",
+  "New in one of your communities": "내 커뮤니티 중 한 곳에 새 글이 있습니다",
+  "New in the chat or on assets you follow": "채팅 또는 팔로우 중인 자산에 새 글이 있습니다",
+  "Private": "비공개",
+  "New since you last looked, {t}": "마지막 확인 이후 새 글, {t}",
+  "New since you last looked": "마지막 확인 이후 새 글",
+  "A Trend reading crossed a colour border you alert on since you last looked": "마지막 확인 이후 알림을 설정한 색 경계를 추세 수치가 넘었습니다",
+  "An exchange connection has stopped syncing. Open the Journal to fix it.": "거래소 연결 동기화가 멈췄습니다. 저널을 열어 해결하세요.",
+  "New trades or a new weekly review": "새 거래 또는 새 주간 리뷰",
+  "{n} new since you last looked": "마지막 확인 이후 새 글 {n}개"
 }

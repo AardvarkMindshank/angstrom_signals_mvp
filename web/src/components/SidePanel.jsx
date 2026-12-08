@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 import { T } from "../lib/i18n.js";
 import NavigatorChat, { Sparkle } from "./Navigator.jsx";
 import Social from "./Social.jsx";
+import { useUnread, lamp } from "../lib/unread.js";
 
 // One panel on the right for 💬 Social and ✨ the AI Navigator, switched by its two tabs (one place to look, and the
 // page keeps its width). It slides over the page, or, pinned, sits beside it and the page makes room.
@@ -61,13 +62,18 @@ export default function SidePanel({ onScreen }) {
     else if (e.key === "ArrowRight") { e.preventDefault(); setW(width - 20); }
   };
 
-  const btn = (t, icon, label, tip) => (
+  const marks = useUnread();
+  const lit = lamp(marks);
+  const litTip = !lit ? "" : lit.kind === "direct" ? T("{n} people sent you a private message", { n: lit.n })
+    : lit.kind === "group" ? T("New in one of your communities") : T("New in the chat or on assets you follow");
+  const btn = (t, icon, label, tip, extra) => (
     <button type="button" className={"panelbtn" + (open && tab === t ? " on" : "")} aria-pressed={open && tab === t} title={tip}
-      onClick={() => (open && tab === t ? close() : show(t))}>{icon}<span>{label}</span></button>
+      onClick={() => (open && tab === t ? close() : show(t))}>{icon}<span>{label}</span>{extra}</button>
   );
   return (
     <>
-      {btn("social", <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><path d="M4 5h16v11H9l-5 4z" /></svg>, T("Social"), T("Members' comments and the chat."))}
+      {btn("social", <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><path d="M4 5h16v11H9l-5 4z" /></svg>, T("Social"), lit ? `${T("Members' comments and the chat.")} ${litTip}` : T("Members' comments and the chat."),
+        lit && <b className={"lamp " + lit.kind} aria-label={litTip}>{lit.kind === "direct" ? lit.n : ""}</b>)}
       {btn("navigator", <Sparkle />, T("Navigator"), T("Ask the AI Navigator about the app, a reading, an asset or an idea."))}
       {createPortal(
         <aside className={"sidepanel" + (open ? " open" : "") + (pinned && wide ? " pinned" : "")} aria-label={tab === "social" ? T("Social") : T("AI Navigator")} aria-hidden={!open}>

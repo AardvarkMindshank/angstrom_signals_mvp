@@ -4638,5 +4638,15 @@
   "Nothing in the chat mentions “{q}”.": "Tidak ada di chat yang menyebut “{q}”.",
   "Show earlier messages": "Tampilkan pesan sebelumnya",
   "That's every match.": "Itu semua hasilnya.",
-  "That's the start of the chat.": "Ini awal chat."
+  "That's the start of the chat.": "Ini awal chat.",
+  "{n} people sent you a private message": "{n} orang mengirimi Anda pesan pribadi",
+  "New in one of your communities": "Baru di salah satu komunitas Anda",
+  "New in the chat or on assets you follow": "Baru di obrolan atau di aset yang Anda ikuti",
+  "Private": "Pribadi",
+  "New since you last looked, {t}": "Baru sejak terakhir Anda lihat, {t}",
+  "New since you last looked": "Baru sejak terakhir Anda lihat",
+  "A Trend reading crossed a colour border you alert on since you last looked": "Bacaan Tren melewati batas warna yang Anda beri peringatan sejak terakhir Anda lihat",
+  "An exchange connection has stopped syncing. Open the Journal to fix it.": "Koneksi bursa berhenti sinkron. Buka Jurnal untuk memperbaikinya.",
+  "New trades or a new weekly review": "Trade baru atau ulasan mingguan baru",
+  "{n} new since you last looked": "{n} baru sejak terakhir Anda lihat"
 }

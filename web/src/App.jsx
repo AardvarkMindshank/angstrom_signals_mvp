@@ -16,6 +16,27 @@ import Nda, { Signed } from "./components/Nda.jsx";
 import { call } from "./lib/service.js";
 import { settleZone, preferences } from "./lib/account.js";
 import { play as playSound, soundFor } from "./lib/sound.js";
+import { useUnread, seen, adminCount } from "./lib/unread.js";
+
+// 🔴 The dot on a page's button (8 Dec 2026): Snapshot when "What changed" has a Trend crossing since you last
+// looked; Journal when new trades or a weekly review came in (amber when an exchange connection stopped syncing).
+function NavDot({ k }) {
+  const m = useUnread();
+  if (k === "snapshot" && m.snapshot > 0) return <i className="ndot general" title={T("A Trend reading crossed a colour border you alert on since you last looked")} />;
+  if (k === "journal" && m.broken_connections > 0) return <i className="ndot warn" title={T("An exchange connection has stopped syncing. Open the Journal to fix it.")} />;
+  if (k === "journal" && (m.journal_trades > 0 || m.journal_review > 0)) return <i className="ndot general" title={T("New trades or a new weekly review")} />;
+  return null;
+}
+function AdminDot() {
+  const m = useUnread();
+  const n = adminCount(m);
+  return n > 0 ? <b className="lamp direct" title={`${n} waiting: reports, feedback, beta requests, crew posts or new bulletins`}>{n > 99 ? "99+" : n}</b> : null;
+}
+// Opening a page marks it as seen.
+function SeenPage({ page }) {
+  useEffect(() => { if (["snapshot", "journal", "admin"].includes(page)) { const t = setTimeout(() => seen(page), 2000); return () => clearTimeout(t); } }, [page]);
+  return null;
+}
 // Each page loads when first opened (the Snapshot, the usual first page, comes with the app).
 // Each page's code, fetched ahead once the app has opened (so moving between pages never waits on a download).
 const LOAD = {};
@@ -147,6 +168,7 @@ export default function App() {
   if (needPassword) return <SetPassword type={arrival.type} email={session.user.email || ""} onDone={() => setNeedPassword(false)} />;
   if (account && account.nda && account.nda.needed && !signed) {
     return <div className="shell"><header className="top"><a className="brand" href="#snapshot" aria-label="MarketNavi"><img src={`${import.meta.env.BASE_URL}logo.png?v=b2`} alt="" width="28" height="28" /><span>MarketNavi</span></a></header>
+      <SeenPage page={page} />
       <main className="main"><Nda info={account.nda} onDone={(copy) => { setSigned(copy); setAccount({ ...account, nda: { ...account.nda, needed: false } }); }} /></main><Copyright /></div>;
   }
   if (page === "ndapreview" && account && account.admin && account.nda && account.nda.title) {
@@ -170,13 +192,13 @@ export default function App() {
         <Search />
         <nav className="pages" aria-label={T("Pages")}>
           {PAGES.map(([k, label, icon]) => <a key={k} href={`#${k}`} className={shownPage === k ? "on" : ""} aria-current={shownPage === k ? "page" : undefined}
-            onClick={(e) => { if (e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) setAskedPage(k); }} style={{ "--pc": `var(--t-${TONE[icon] || "gold"})` }}><Icon n={icon} size={20} /><span>{label()}</span></a>)}
+            onClick={(e) => { if (e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) setAskedPage(k); }} style={{ "--pc": `var(--t-${TONE[icon] || "gold"})` }}><Icon n={icon} size={20} /><span>{label()}</span><NavDot k={k} /></a>)}
         </nav>
         <div className="right">
           <SidePanel onScreen={page === "asset" ? `The person is looking at the asset page for ${route[1]} (${route[2] || "chart"} tab).` : page === "search" ? `The person searched for “${route[1]}”.` : `The person is on the ${page} page.`} />
           <VideoHost />
           <Bell on={page === "alerts"} />
-          {account && account.admin && <a className={"ghost icon" + (page === "admin" ? " on" : "")} href="#admin" title="Admin" aria-label="Admin" aria-current={page === "admin" ? "page" : undefined}><Icon n="shield" /></a>}
+          {account && account.admin && <a className={"ghost icon" + (page === "admin" ? " on" : "")} href="#admin" title="Admin" aria-label="Admin" aria-current={page === "admin" ? "page" : undefined} style={{ position: "relative" }}><Icon n="shield" /><AdminDot /></a>}
           <a className={"ghost icon" + (page === "help" ? " on" : "")} href="#help" title={T("Help and guides")} aria-label={T("Help and guides")} aria-current={page === "help" ? "page" : undefined}><Icon n="circle-question-mark" /></a>
           <a className={"ghost icon" + (page === "settings" ? " on" : "")} href="#settings" title={T("Settings")} aria-label={T("Settings")} aria-current={page === "settings" ? "page" : undefined}>
             <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" /></svg>

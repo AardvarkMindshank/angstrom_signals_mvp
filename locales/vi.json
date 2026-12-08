@@ -4638,5 +4638,15 @@
   "Nothing in the chat mentions “{q}”.": "Không có gì trong trò chuyện nhắc đến “{q}”.",
   "Show earlier messages": "Hiện tin nhắn trước đó",
   "That's every match.": "Đó là tất cả kết quả.",
-  "That's the start of the chat.": "Đây là phần đầu của cuộc trò chuyện."
+  "That's the start of the chat.": "Đây là phần đầu của cuộc trò chuyện.",
+  "{n} people sent you a private message": "{n} người đã gửi tin nhắn riêng cho bạn",
+  "New in one of your communities": "Có tin mới trong một cộng đồng của bạn",
+  "New in the chat or on assets you follow": "Có tin mới trong trò chuyện hoặc ở tài sản bạn theo dõi",
+  "Private": "Riêng tư",
+  "New since you last looked, {t}": "Mới kể từ lần xem trước, {t}",
+  "New since you last looked": "Mới kể từ lần xem trước",
+  "A Trend reading crossed a colour border you alert on since you last looked": "Một chỉ số Xu hướng đã vượt ngưỡng màu bạn đặt cảnh báo kể từ lần xem trước",
+  "An exchange connection has stopped syncing. Open the Journal to fix it.": "Một kết nối sàn đã ngừng đồng bộ. Mở Nhật ký để khắc phục.",
+  "New trades or a new weekly review": "Giao dịch mới hoặc bản tổng kết tuần mới",
+  "{n} new since you last looked": "{n} mục mới kể từ lần xem trước"
 }

@@ -4638,5 +4638,15 @@
   "Nothing in the chat mentions “{q}”.": "「{q}」に触れたチャットはありません。",
   "Show earlier messages": "以前のメッセージを表示",
   "That's every match.": "一致するものは以上です。",
-  "That's the start of the chat.": "ここがチャットの始まりです。"
+  "That's the start of the chat.": "ここがチャットの始まりです。",
+  "{n} people sent you a private message": "{n}人から非公開メッセージが届いています",
+  "New in one of your communities": "参加しているコミュニティに新着があります",
+  "New in the chat or on assets you follow": "チャットまたはフォロー中の銘柄に新着があります",
+  "Private": "非公開",
+  "New since you last looked, {t}": "前回の確認以降の新着（{t}）",
+  "New since you last looked": "前回の確認以降の新着",
+  "A Trend reading crossed a colour border you alert on since you last looked": "前回の確認以降、アラート設定中の色の境界をトレンド値が越えました",
+  "An exchange connection has stopped syncing. Open the Journal to fix it.": "取引所との接続の同期が止まっています。ジャーナルを開いて修正してください。",
+  "New trades or a new weekly review": "新しい取引または新しい週次レビュー",
+  "{n} new since you last looked": "前回の確認以降 {n} 件の新着"
 }

@@ -13,6 +13,17 @@ import { signed } from "../lib/format.js";
 import { assetHref } from "./Search.jsx";
 import * as acct from "../lib/account.js";
 import { useCrew, useIsAdmin, removeCrewPost } from "../lib/crew.js";
+import { useUnread, seen, lastLooked, since } from "../lib/unread.js";
+
+// 🔴 A count on a tab or filter, coloured by the most personal thing in it: red private, gold community, teal general.
+const Count = ({ n, kind, tip }) => (n > 0 ? <b className={"ucount " + kind} title={tip}>{n > 99 ? "99+" : n}</b> : null);
+const LANE = { public: "chat:public", group: "chat:group", direct: "chat:direct" };
+const TONE = { public: "general", group: "group", direct: "direct" };
+const hhmm = (iso) => { try { return new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }); } catch (e) { return ""; } };
+// "New since you last looked" over the fresh ones and "Read" where the older ones start.
+function Divider({ read, at }) {
+  return <li className={"udiv" + (read ? " read" : "")} aria-hidden={read ? "true" : undefined}><span>{read ? T("Read") : at ? T("New since you last looked, {t}", { t: at }) : T("New since you last looked")}</span></li>;
+}
 
 const ago = (iso) => {
   if (!iso) return "";
@@ -24,11 +35,14 @@ const ago = (iso) => {
 export default function Social({ visible }) {
   const [view, setView] = useState(() => { try { return localStorage.getItem("mn_social_view") || "comments"; } catch (e) { return "comments"; } });
   const pick = (v) => { setView(v); try { localStorage.setItem("mn_social_view", v); } catch (e) { /* private window */ } };
+  const m = useUnread();
+  const chatN = (m.public || 0) + (m.group || 0) + (m.direct || 0);
+  const chatKind = m.direct ? "direct" : m.group ? "group" : "general";
   return (
     <div className="social">
       <div className="seg full" role="tablist" aria-label={T("Social")}>
-        <button type="button" role="tab" aria-selected={view === "comments"} className={view === "comments" ? "on" : ""} onClick={() => pick("comments")}>{T("Comments")}</button>
-        <button type="button" role="tab" aria-selected={view === "chat"} className={view === "chat" ? "on" : ""} onClick={() => pick("chat")}>{T("Chat")}</button>
+        <button type="button" role="tab" aria-selected={view === "comments"} className={view === "comments" ? "on" : ""} onClick={() => pick("comments")}>{T("Comments")}<Count n={m.comments} kind="general" /></button>
+        <button type="button" role="tab" aria-selected={view === "chat"} className={view === "chat" ? "on" : ""} onClick={() => pick("chat")}>{T("Chat")}<Count n={chatN} kind={chatKind} /></button>
       </div>
       {view === "comments" ? <Comments visible={visible} /> : <Chat visible={visible} />}
     </div>
@@ -57,6 +71,10 @@ function Comments({ visible }) {
     setRows(r.filter((x) => x.asset_key === "Tides|macro" || new Date(x.created_at).getTime() > since).sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))));
   });
   useEffect(() => { if (visible && keys.length) { load(); return social.realtime(load); } }, [visible, keys.join(",")]);
+  const [looked, setLooked] = useState(null);
+  useEffect(() => { if (visible) lastLooked().then((p) => setLooked({ ...p })); else setLooked(null); }, [visible]);
+  useEffect(() => { if (visible && rows && looked) { const t = setTimeout(() => seen("comments"), 1500); return () => clearTimeout(t); } }, [visible, !!rows, !!looked]);
+  const fresh = (n) => !!looked && [n, ...(reps[n.id] || [])].some((x) => !x.mine && x.created_at > since(looked, "comments"));
   const label = (k) => (k === "Mood|crypto" ? T("Crypto market") : k === "Mood|stock" ? T("Stock market") : k === "Tides|macro" ? T("Tides") : names[k] || k.split("|")[1]);
   // Five kinds: crypto assets, stocks, the two market moods (the Market sentiment page) and the Tides.
   const KIND = { crypto: /^Crypto\|/, equity: /^Stock\|/, mood: /^Mood\|/, tides: /^Tides\|/ };
@@ -76,7 +94,7 @@ function Comments({ visible }) {
         <ol className="comments compact">
           {shown.map((n) => (
             <li key={n.id}>
-              <Note n={n} kind="comment" act={act} person={person} onReply={(t) => act(() => postReply(n.id, t))}
+              <Note n={n} kind="comment" act={act} person={person} onReply={(t) => act(() => postReply(n.id, t))} fresh={fresh(n) ? "general" : ""}
                 head={n.asset_key.includes("|") && /^(Crypto|Stock)/.test(n.asset_key) ? <a className="tag" href={assetHref(n.asset_key, "community")}>{label(n.asset_key)}</a> : /^Tides\|/.test(n.asset_key) ? <a className="tag" href="#tides">{label(n.asset_key)}</a> : <span className="tag">{label(n.asset_key)}</span>} />
               {(reps[n.id] || []).map((r) => <div key={r.id} className="reply"><Note n={r} kind="reply" act={act} person={person} reply /></div>)}
             </li>
@@ -100,6 +118,10 @@ function Chat({ visible }) {
   const [q, setQ] = useState(""), [find, setFind] = useState("");
   const [more, setMore] = useState(false), [busy, setBusy] = useState(false);
   const end = useRef(null);
+  const [lane, setLane] = useState("all");
+  const m = useUnread();
+  const [looked, setLooked] = useState(null);
+  useEffect(() => { if (visible) lastLooked().then((p) => setLooked({ ...p })); else setLooked(null); }, [visible]);
   const gone = useRef(new Set());            // messages deleted here, never brought back from an older page
   // The newest page, keeping any older pages already loaded below it (refreshes come every minute and on new posts).
   const load = () => social.chat(null, find).then((page) => {
@@ -151,6 +173,15 @@ function Chat({ visible }) {
     catch (e) { setErr(T("That didn't send. Please try again.")); }
     load();
   };
+  useEffect(() => {
+    if (!visible || !rows || !looked) return undefined;
+    const t = setTimeout(() => seen(...(lane === "all" ? Object.values(LANE) : [LANE[lane]])), 1500);
+    return () => clearTimeout(t);
+  }, [visible, !!rows, !!looked, lane]);
+  const fresh = (n) => !!looked && [n, ...(n.replies || [])].some((x) => !x.mine && x.created_at > since(looked, LANE[n.audience] || "chat:public"));
+  const lanes = lane === "all" ? Object.values(LANE) : [LANE[lane]];
+  const newSince = looked && lanes.every((p) => looked[p]) ? hhmm(lanes.map((p) => looked[p]).sort()[0]) : "";
+  const listed = (rows || []).filter((n) => !(hideCrew && crew[String(n.author_id)]) && (lane === "all" || n.audience === lane));
   const audience = to.kind === "group" ? (groups.find((g) => +g.id === +to.id) || {}).name : to.kind === "direct" ? to.name : T("Everyone");
   return (
     <>
@@ -178,17 +209,25 @@ function Chat({ visible }) {
         </div>
       </form>
       {err && <p className="note bad">{err}</p>}
+      <div className="chips lanes" role="group" aria-label={T("Show")} style={{ margin: "8px 0 2px", flexWrap: "wrap" }}>
+        {[["all", T("All")], ["public", T("Everyone")], ["group", T("Communities")], ["direct", T("Private")]].map(([k, l]) => (
+          <button key={k} type="button" className={lane === k ? "on" : ""} aria-pressed={lane === k} onClick={() => setLane(k)}>{l}{k !== "all" && <Count n={m[k]} kind={TONE[k]} />}</button>))}
+      </div>
       <div className="wladd chatfind">
         <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={T("Search the chat")} aria-label={T("Search the chat")} />
       </div>
       {find && rows && <p className="m" role="status">{rows.length ? T("Conversations with “{q}”, newest first.", { q: find }) : T("Nothing in the chat mentions “{q}”.", { q: find })}</p>}
       {rows === undefined ? <p className="sub">{T("Loading…")}</p> : rows === null ? <p className="sub">{T("The chat isn't available just now.")}</p> : !rows.length ? (find ? null : <p className="sub">{T("No messages yet. Say hello.")}</p>) : (
-        <ol className="comments compact">
-          {rows.filter((n) => !(hideCrew && crew[String(n.author_id)])).map((n) => (
-            <li key={n.id}>
-              <Note n={n} kind="chat" act={act} person={person} onReply={(t) => act(() => social.post(t, null, n.id))} head={n.audience === "group" ? <span className="tag"><Icon n="users" size={13} /> {n.group_name}</span> : n.audience === "direct" ? <span className="tag"><Icon n="lock" size={13} /> {n.mine ? T("to {name}", { name: n.recipient_name || T("Member") }) : T("private")}</span> : null} />
+        !listed.length ? <p className="sub">{T("Nothing here yet.")}</p> : <ol className="comments compact">
+          {listed.map((n, i) => (
+            <React.Fragment key={n.id}>
+            {i === 0 && fresh(n) && !find && <Divider at={newSince} />}
+            {i > 0 && !fresh(n) && fresh(listed[i - 1]) && !find && <Divider read />}
+            <li>
+              <Note n={n} fresh={fresh(n) ? TONE[n.audience] || "general" : ""} kind="chat" act={act} person={person} onReply={(t) => act(() => social.post(t, null, n.id))} head={n.audience === "group" ? <span className="tag"><Icon n="users" size={13} /> {n.group_name}</span> : n.audience === "direct" ? <span className="tag"><Icon n="lock" size={13} /> {n.mine ? T("to {name}", { name: n.recipient_name || T("Member") }) : T("private")}</span> : null} />
               {n.replies.map((r) => <div key={r.id} className="reply"><Note n={r} kind="chat" act={act} person={person} reply /></div>)}
-                          </li>
+            </li>
+            </React.Fragment>
           ))}
         </ol>
       )}
@@ -199,7 +238,7 @@ function Chat({ visible }) {
   );
 }
 
-function Note({ n, kind, act, head, person: who, reply, onReply }) {
+function Note({ n, kind, act, head, person: who, reply, onReply, fresh }) {
   let person = who;
   const v = n.my_vote == null ? 0 : +n.my_vote;
   const [reporting, setReporting] = useState(false);
@@ -214,7 +253,7 @@ function Note({ n, kind, act, head, person: who, reply, onReply }) {
     <div className="cnote">
       <span className="cav" aria-hidden="true">{n.avatar_url ? <img src={n.avatar_url} alt="" /> : String(n.author_name || "M").slice(0, 1)}</span>
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div className="chead"><b>{n.author_name || T("Member")}</b>{crewKey ? <CrewBadge /> : n.social_score != null && <Score n={n.social_score} />}{head}<span className="m">{ago(n.created_at)}</span></div>
+        <div className="chead"><b>{n.author_name || T("Member")}</b>{crewKey ? <CrewBadge /> : n.social_score != null && <Score n={n.social_score} />}{head}{fresh && <i className={"udot " + fresh} title={T("New since you last looked")} />}<span className="m">{ago(n.created_at)}</span></div>
         <div className="cbody">{n.body}</div>
         <div className="cacts">
           <button type="button" className={"linkish" + (v === 1 ? " on" : "")} onClick={() => act(() => thumb(v === 1 ? 0 : 1))} aria-label={T("Thumbs up")}><Icon n="thumbs-up" size={15} /> {+n.thumbs_up || 0}</button>

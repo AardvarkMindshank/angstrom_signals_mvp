@@ -4638,5 +4638,15 @@
   "Nothing in the chat mentions “{q}”.": "Sohbette “{q}” geçen bir şey yok.",
   "Show earlier messages": "Önceki mesajları göster",
   "That's every match.": "Eşleşenlerin hepsi bu kadar.",
-  "That's the start of the chat.": "Sohbetin başı burası."
+  "That's the start of the chat.": "Sohbetin başı burası.",
+  "{n} people sent you a private message": "{n} kişi sana özel mesaj gönderdi",
+  "New in one of your communities": "Topluluklarından birinde yeni bir şey var",
+  "New in the chat or on assets you follow": "Sohbette veya takip ettiğin varlıklarda yeni bir şey var",
+  "Private": "Özel",
+  "New since you last looked, {t}": "Son bakışından beri yeni, {t}",
+  "New since you last looked": "Son bakışından beri yeni",
+  "A Trend reading crossed a colour border you alert on since you last looked": "Son bakışından beri bir Trend değeri, uyarı kurduğun bir renk sınırını geçti",
+  "An exchange connection has stopped syncing. Open the Journal to fix it.": "Bir borsa bağlantısı senkronize olmayı bıraktı. Düzeltmek için Günlüğü aç.",
+  "New trades or a new weekly review": "Yeni işlemler veya yeni bir haftalık değerlendirme",
+  "{n} new since you last looked": "Son bakışından beri {n} yeni"
 }

@@ -4638,5 +4638,15 @@
   "Nothing in the chat mentions “{q}”.": "聊天中没有提到“{q}”的内容。",
   "Show earlier messages": "显示更早的消息",
   "That's every match.": "以上是全部匹配结果。",
-  "That's the start of the chat.": "这是聊天的开头。"
+  "That's the start of the chat.": "这是聊天的开头。",
+  "{n} people sent you a private message": "{n} 人给你发了私信",
+  "New in one of your communities": "你的某个社区有新内容",
+  "New in the chat or on assets you follow": "聊天或你关注的资产有新内容",
+  "Private": "私密",
+  "New since you last looked, {t}": "自你上次查看以来的新内容，{t}",
+  "New since you last looked": "自你上次查看以来的新内容",
+  "A Trend reading crossed a colour border you alert on since you last looked": "自你上次查看以来，趋势读数越过了你设置提醒的颜色边界",
+  "An exchange connection has stopped syncing. Open the Journal to fix it.": "交易所连接已停止同步。打开日志进行修复。",
+  "New trades or a new weekly review": "新交易或新的每周回顾",
+  "{n} new since you last looked": "自上次查看以来新增 {n} 条"
 }

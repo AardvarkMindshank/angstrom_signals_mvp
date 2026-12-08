@@ -1,3 +1,4 @@
+import { useUnread } from "../../lib/unread.js";
 import React, { useEffect, useMemo, useState } from "react";
 import { useFold } from "../../components/Fold.jsx";
 import { supabase } from "../../lib/supabase.js";
@@ -47,6 +48,7 @@ const validEmail = (s) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s);
 
 export default function Admin({ section, account }) {
   const on = SECTIONS.some(([k]) => k === section) ? section : "members";
+  const waiting = useUnread().admin || {};        // what needs you in each section (8 Dec 2026)
   const cur = SECTIONS.find(([k]) => k === on);
   const zone = (account && account.zone) || "UTC";
   const when = (v) => {
@@ -57,7 +59,8 @@ export default function Admin({ section, account }) {
     <div className="settings admin">
       <nav className="snav" aria-label="Admin">
         <h1>Admin</h1>
-        {SECTIONS.map(([k, ic, l]) => <a key={k} href={`#admin/${k}`} className={on === k ? "on" : ""} aria-current={on === k ? "page" : undefined}><Tile n={ic} size={17} /> {l}</a>)}
+        {SECTIONS.map(([k, ic, l]) => <a key={k} href={`#admin/${k}`} className={on === k ? "on" : ""} aria-current={on === k ? "page" : undefined}><Tile n={ic} size={17} /> {l}
+          {waiting[k] > 0 && <b className="ucount direct" title={`${waiting[k]} waiting`}>{waiting[k]}</b>}</a>)}
       </nav>
       <div className="sbody">
         <h2 className="helph"><Tile n={cur[1]} size={18} /> {cur[2]}</h2>

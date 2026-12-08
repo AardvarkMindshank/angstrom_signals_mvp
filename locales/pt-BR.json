@@ -4638,5 +4638,15 @@
   "Nothing in the chat mentions “{q}”.": "Nada no chat menciona “{q}”.",
   "Show earlier messages": "Mostrar mensagens anteriores",
   "That's every match.": "Esses são todos os resultados.",
-  "That's the start of the chat.": "Este é o início do chat."
+  "That's the start of the chat.": "Este é o início do chat.",
+  "{n} people sent you a private message": "{n} pessoas enviaram uma mensagem privada para você",
+  "New in one of your communities": "Novidade em uma das suas comunidades",
+  "New in the chat or on assets you follow": "Novidade no chat ou em ativos que você segue",
+  "Private": "Privado",
+  "New since you last looked, {t}": "Novo desde a sua última visita, {t}",
+  "New since you last looked": "Novo desde a sua última visita",
+  "A Trend reading crossed a colour border you alert on since you last looked": "Uma leitura de Tendência cruzou um limite de cor com alerta desde a sua última visita",
+  "An exchange connection has stopped syncing. Open the Journal to fix it.": "Uma conexão com a corretora parou de sincronizar. Abra o Diário para corrigir.",
+  "New trades or a new weekly review": "Novas operações ou um novo resumo semanal",
+  "{n} new since you last looked": "{n} novos desde a sua última visita"
 }

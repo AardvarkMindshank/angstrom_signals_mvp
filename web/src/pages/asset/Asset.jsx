@@ -16,6 +16,7 @@ import Derivatives from "./Derivatives.jsx";
 import Conditions from "./Conditions.jsx";
 import Activity from "./Activity.jsx";
 import Community from "./Community.jsx";
+import { assetUnread, seen } from "../../lib/unread.js";
 import Sets from "./Sets.jsx";
 import Pill from "../../components/Pill.jsx";
 import { useSwitch, linkProps, Busy } from "../../components/Switch.jsx";
@@ -62,6 +63,10 @@ export default function Asset({ assetKey, tab, account }) {
   }, [assetKey]);
 
   const [askedTab, goTab, tabWaiting] = useSwitch(tab || "chart");    // ⚡ the tab answers first (before any early return)
+  // 🔴 New comments on this asset since you last opened its Community tab (8 Dec 2026); opening the tab clears it.
+  const [fresh, setFresh] = useState(0);
+  useEffect(() => { let live = true; assetUnread(assetKey).then((n) => live && setFresh(n)); return () => { live = false; }; }, [assetKey]);
+  useEffect(() => { if (askedTab === "community") { setFresh(0); seen(`asset:${assetKey}`); } }, [askedTab, assetKey]);
   if (!who) return <div className="empty">{T("That asset isn't one MarketNavi follows.")}</div>;
   if (row === undefined) return <div className="empty">{T("Loading…")}</div>;
   if (row === null) return <div className="empty">{T("MarketNavi has no data for this asset yet.")}</div>;
@@ -139,7 +144,7 @@ export default function Asset({ assetKey, tab, account }) {
       </p>
 
       <nav className="tabs" aria-label={T("Asset sections")}>
-        {tabs.map(([k, l]) => <a key={k} className={shownTab === k ? "on" : ""} aria-current={shownTab === k ? "page" : undefined} {...linkProps(k, assetHref(assetKey, k).slice(1), goTab)}>{l}</a>)}
+        {tabs.map(([k, l]) => <a key={k} className={shownTab === k ? "on" : ""} aria-current={shownTab === k ? "page" : undefined} {...linkProps(k, assetHref(assetKey, k).slice(1), goTab)}>{l}{k === "community" && fresh > 0 && <b className="ucount general" title={T("{n} new since you last looked", { n: fresh })}>{fresh > 99 ? "99+" : fresh}</b>}</a>)}
         <Busy on={tabPending} />
       </nav>
       <div className={tabPending ? "switching" : ""}>
