@@ -16,7 +16,7 @@ export default function About() {
   return (
     <div className="about">
       <div className="aboutbrand">
-        <img src={`${import.meta.env.BASE_URL}icons/icon-192.png`} alt="" width="56" height="56" />
+        <img src={`${import.meta.env.BASE_URL}icons/icon-192.png?v=b2`} alt="" width="56" height="56" />
         <div><b>MarketNavi</b><span className="m">{T("Navigate the markets with AI-guided analysis and alerts, with a community alongside.")}</span></div>
       </div>
       <p>{T("MarketNavi is a platform for traders who want aggregated signals for whole markets and for individual assets. Technical scores and market sentiment sit together and update as conditions change. A real-time social stream lets the community react alongside those signals.")}</p>

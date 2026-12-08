@@ -54,8 +54,8 @@ export default function SignIn() {
     <div className="signin">
       <div className="card signbox">
         {/* The full MarketNavi logo (compass, name and line), as on the classic sign-in page; night has its own. */}
-        <img className="logo-full day" src={import.meta.env.BASE_URL + "brand/full-light.png"} alt="MarketNavi" width="1003" height="800" />
-        <img className="logo-full night" src={import.meta.env.BASE_URL + "brand/full-dark.png"} alt="MarketNavi" width="1003" height="800" />
+        <img className="logo-full day" src={import.meta.env.BASE_URL + "brand/full-light.png?v=b2"} alt="MarketNavi" width="1003" height="800" />
+        <img className="logo-full night" src={import.meta.env.BASE_URL + "brand/full-dark.png?v=b2"} alt="MarketNavi" width="1003" height="800" />
         {view === "forgot" ? (
           <>
             <p className="sub">{T("Enter the email on the account.")}</p>
@@ -127,8 +127,8 @@ export function SetPassword({ type, email, onDone }) {
   return (
     <div className="signin">
       <div className="card signbox">
-        <img className="logo-full day" src={import.meta.env.BASE_URL + "brand/full-light.png"} alt="MarketNavi" width="1003" height="800" />
-        <img className="logo-full night" src={import.meta.env.BASE_URL + "brand/full-dark.png"} alt="MarketNavi" width="1003" height="800" />
+        <img className="logo-full day" src={import.meta.env.BASE_URL + "brand/full-light.png?v=b2"} alt="MarketNavi" width="1003" height="800" />
+        <img className="logo-full night" src={import.meta.env.BASE_URL + "brand/full-dark.png?v=b2"} alt="MarketNavi" width="1003" height="800" />
         <h2 className="signh">{welcome ? T("Welcome to MarketNavi") : T("Choose a new password")}</h2>
         {welcome && <p className="sub">{T("Choose a password for {email}, and you're in.", { email })}</p>}
         <form className="form" onSubmit={save}>

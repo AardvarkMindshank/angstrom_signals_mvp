@@ -28,7 +28,7 @@ export default function About({ account }) {
     <div className="about">
       <section className="aboutcard">
         <div className="aboutrow">
-          <div className="aboutbadge" aria-hidden="true"><img src={`${import.meta.env.BASE_URL}logo.png`} alt="" /></div>
+          <div className="aboutbadge" aria-hidden="true"><img src={`${import.meta.env.BASE_URL}logo.png?v=b2`} alt="" /></div>
           <div>
             <div className="aboutver">MarketNavi {VERSION || "—"}</div>
             <div className="m">{T("Build {n}", { n: BUILD_NO })}{latest && latest.version === VERSION ? ` · ${T("released {d}", { d: dayMonthYear(latest.date) })}` : ""}</div>

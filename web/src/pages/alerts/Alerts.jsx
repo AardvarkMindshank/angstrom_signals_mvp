@@ -198,7 +198,7 @@ export default function Alerts() {
 
 // 📣 A message from MarketNavi.ai (Admin → Broadcast): the logo in place of an icon, on the logo's gold.
 export function BrandMark() {
-  return <img className="bmark" src={`${import.meta.env.BASE_URL}icons/icon-192.png`} alt="" width="26" height="26" />;
+  return <img className="bmark" src={`${import.meta.env.BASE_URL}icons/icon-192.png?v=b2`} alt="" width="26" height="26" />;
 }
 
 // 👥 A community invitation: Accept or Dismiss (respond_group_invite, as the classic app).

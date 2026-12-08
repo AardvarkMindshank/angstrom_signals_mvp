@@ -64,8 +64,8 @@ export function TwoStepSignIn({ onDone }) {
   return (
     <div className="signin">
       <div className="card signbox">
-        <img className="logo-full day" src={import.meta.env.BASE_URL + "brand/full-light.png"} alt="MarketNavi" width="1003" height="800" />
-        <img className="logo-full night" src={import.meta.env.BASE_URL + "brand/full-dark.png"} alt="MarketNavi" width="1003" height="800" />
+        <img className="logo-full day" src={import.meta.env.BASE_URL + "brand/full-light.png?v=b2"} alt="MarketNavi" width="1003" height="800" />
+        <img className="logo-full night" src={import.meta.env.BASE_URL + "brand/full-dark.png?v=b2"} alt="MarketNavi" width="1003" height="800" />
         <h2 className="signh">{T("Two-step sign-in")}</h2>
         <p className="sub">{T("Enter the six-digit code from your authenticator app.")}</p>
         <form className="form" onSubmit={go}>

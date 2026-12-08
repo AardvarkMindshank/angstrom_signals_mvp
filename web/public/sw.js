@@ -12,8 +12,8 @@ self.addEventListener("push", (event) => {
   try { note = event.data ? event.data.json() : {}; } catch (e) { note = { body: event.data ? event.data.text() : "" }; }
   event.waitUntil(self.registration.showNotification(note.title || "MarketNavi", {
     body: note.body || "",
-    icon: HOME + "icons/icon-192.png",
-    badge: HOME + "icons/badge-96.png",
+    icon: HOME + "icons/icon-192.png?v=b2",
+    badge: HOME + "icons/badge-96.png?v=b2",
     tag: note.tag || undefined,
     renotify: !!note.tag,
     data: { url: HOME + "#alerts" },

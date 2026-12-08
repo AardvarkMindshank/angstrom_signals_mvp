@@ -43,7 +43,7 @@ export default function Screen({ kind, start, account }) {
   return (
     <div className={"screen" + (kind === "ripples" ? " dark" : "")}>
       <header className="screenbar">
-        <img src={`${import.meta.env.BASE_URL}logo.png`} alt="MarketNavi" width="24" height="24" />
+        <img src={`${import.meta.env.BASE_URL}logo.png?v=b2`} alt="MarketNavi" width="24" height="24" />
         <b>{kind === "chart" ? title : T("Ripples")}</b>
         {kind === "chart" && <span className="m">{T("Pro")}</span>}
         <span className="grow" />
