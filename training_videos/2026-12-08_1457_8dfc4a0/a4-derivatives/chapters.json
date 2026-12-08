@@ -1,0 +1,32 @@
+[
+ {
+  "id": "tiles",
+  "title": "The figures",
+  "start": 4.5
+ },
+ {
+  "id": "liq",
+  "title": "The liquidation map",
+  "start": 16.9
+ },
+ {
+  "id": "heat",
+  "title": "The order-book heatmap",
+  "start": 29.5
+ },
+ {
+  "id": "pain",
+  "title": "Max pain",
+  "start": 44.1
+ },
+ {
+  "id": "stocks",
+  "title": "For stocks",
+  "start": 73.1
+ },
+ {
+  "id": "recap",
+  "title": "In short",
+  "start": 81.5
+ }
+]

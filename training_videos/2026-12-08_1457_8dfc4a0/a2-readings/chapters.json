@@ -1,0 +1,37 @@
+[
+ {
+  "id": "stand",
+  "title": "Where they stand",
+  "start": 4.2
+ },
+ {
+  "id": "state",
+  "title": "Market state",
+  "start": 13.8
+ },
+ {
+  "id": "behind",
+  "title": "What's behind each one",
+  "start": 18.7
+ },
+ {
+  "id": "stretchflow",
+  "title": "Stretch and Flow",
+  "start": 30.3
+ },
+ {
+  "id": "context",
+  "title": "The raw figures",
+  "start": 38.1
+ },
+ {
+  "id": "views",
+  "title": "Now, 30 days and Evidence",
+  "start": 43.1
+ },
+ {
+  "id": "recap",
+  "title": "In short",
+  "start": 60.3
+ }
+]

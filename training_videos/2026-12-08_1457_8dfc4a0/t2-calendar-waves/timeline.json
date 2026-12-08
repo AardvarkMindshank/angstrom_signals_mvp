@@ -1,0 +1,35 @@
+{
+ "steps": [
+  {
+   "id": "calendar",
+   "start": 0,
+   "say": "Storm warnings is the macro calendar: the next three weeks, in your own time zone. | Fed decisions, inflation and jobs figures, deadlines and market holidays."
+  },
+  {
+   "id": "boxes",
+   "start": 10.186,
+   "say": "Each event has a box: when it is, how long until it, and a link to its official schedule. | A box turns red inside its storm window, the day either side."
+  },
+  {
+   "id": "waves",
+   "start": 20.313,
+   "say": "The waves show each current's pull over time, | and the Tide they make together. | Above the line pulls towards risk, below pulls away."
+  },
+  {
+   "id": "range",
+   "start": 29.113,
+   "say": "Look back three months, six, a year or two. | Dashed lines mark past Fed decisions, inflation and jobs reports, so you can see what moved the tide."
+  },
+  {
+   "id": "recap",
+   "start": 44.676,
+   "say": "What's coming, and what has moved the tide before."
+  }
+ ],
+ "zooms": [],
+ "end": 60.321,
+ "size": [
+  1920,
+  1080
+ ]
+}

@@ -1,0 +1,55 @@
+{
+ "days#parts": [
+  2.1546666666666665,
+  1.9413333333333334
+ ],
+ "days": 4.446,
+ "week#parts": [
+  2.026666666666667,
+  2.7946666666666666
+ ],
+ "week": 5.171333333333333,
+ "course#parts": [
+  1.664,
+  3.7973333333333334,
+  4.8
+ ],
+ "course": 10.961333333333334,
+ "trades#parts": [
+  3.392
+ ],
+ "trades": 3.392,
+ "positions#parts": [
+  3.968,
+  2.6026666666666665
+ ],
+ "positions": 6.9206666666666665,
+ "after#parts": [
+  2.432,
+  1.408,
+  3.925333333333333,
+  2.9013333333333335
+ ],
+ "after": 11.716666666666667,
+ "missed#parts": [
+  0.9813333333333333,
+  3.392
+ ],
+ "missed": 4.723333333333334,
+ "recap#parts": [
+  2.432,
+  2.688
+ ],
+ "recap": 5.47,
+ "_intro#parts": [
+  1.216
+ ],
+ "_intro#text": "Your Daily log.",
+ "_intro": 1.216,
+ "_outro#parts": [
+  2.8586666666666667,
+  3.1573333333333333
+ ],
+ "_outro#text": "That was your Daily log, brought to you by Market Navi. | Join us at Market Navi dot A-I. It's free to start.",
+ "_outro": 6.366
+}

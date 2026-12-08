@@ -1,0 +1,42 @@
+[
+ {
+  "id": "days",
+  "title": "Day by day",
+  "start": 3.8
+ },
+ {
+  "id": "week",
+  "title": "This week",
+  "start": 9.2
+ },
+ {
+  "id": "course",
+  "title": "Chart today's course",
+  "start": 15.4
+ },
+ {
+  "id": "trades",
+  "title": "Your trades this day",
+  "start": 27.3
+ },
+ {
+  "id": "positions",
+  "title": "Positions and watchlist",
+  "start": 31.8
+ },
+ {
+  "id": "after",
+  "title": "At the end of the day",
+  "start": 39.7
+ },
+ {
+  "id": "missed",
+  "title": "Missed a day?",
+  "start": 52.4
+ },
+ {
+  "id": "recap",
+  "title": "In short",
+  "start": 58.2
+ }
+]

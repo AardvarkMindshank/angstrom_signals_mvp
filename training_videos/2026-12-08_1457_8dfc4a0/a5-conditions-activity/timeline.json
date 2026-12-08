@@ -1,0 +1,40 @@
+{
+ "steps": [
+  {
+   "id": "conditions",
+   "start": 0,
+   "say": "Conditions puts the asset in the bigger picture. | The Tide, how long it has held, and whether it's a headwind or a tailwind for this asset."
+  },
+  {
+   "id": "pushing",
+   "start": 8.468,
+   "say": "What's pushing it: each current, from oil and the dollar to credit and fear, | helping or hurting."
+  },
+  {
+   "id": "events",
+   "start": 15.419,
+   "say": "And the events ahead that could change it."
+  },
+  {
+   "id": "sets",
+   "start": 23.181,
+   "say": "Sets and funnels shows how this asset fares in your own research. | Which stage of each funnel it has reached, | and the answer from each of your Signal Sets, with the reason."
+  },
+  {
+   "id": "activity",
+   "start": 35.987,
+   "say": "And Your activity: your own trades in this asset, and your alerts on it, all in one place."
+  },
+  {
+   "id": "recap",
+   "start": 44.089,
+   "say": "The big picture around the asset, | where it stands in your own research, | and your own history with it."
+  }
+ ],
+ "zooms": [],
+ "end": 56.81,
+ "size": [
+  1920,
+  1080
+ ]
+}

@@ -1,0 +1,71 @@
+1
+00:00:00,000 --> 00:00:02,348
+Search sits at the top of every page.
+
+2
+00:00:02,398 --> 00:00:04,362
+Type a name or a ticker,
+
+3
+00:00:04,412 --> 00:00:06,781
+and pick the asset to open its page.
+
+4
+00:00:21,097 --> 00:00:23,893
+It works for topics too, such as ETFs.
+
+5
+00:00:23,943 --> 00:00:26,995
+Pick News, and it gathers the headlines that mention it,
+
+6
+00:00:27,045 --> 00:00:29,201
+and your own Logbook entries too.
+
+7
+00:00:35,220 --> 00:00:37,120
+The bell holds your alerts.
+
+8
+00:00:37,170 --> 00:00:41,566
+A reading crossing a border you chose, a big story about an asset you follow,
+
+9
+00:00:41,616 --> 00:00:45,393
+a Radar scan finding a match, or new Candidates in a funnel.
+
+10
+00:00:46,040 --> 00:00:48,644
+You choose which alerts you get in Settings,
+
+11
+00:00:48,694 --> 00:00:50,850
+in the app, by email, or both.
+
+12
+00:01:00,600 --> 00:01:02,841
+And the question mark opens Help.
+
+13
+00:01:02,891 --> 00:01:05,090
+A guide for every part of the app,
+
+14
+00:01:05,140 --> 00:01:07,488
+and every training video, in order.
+
+15
+00:01:07,538 --> 00:01:10,249
+Feedback sends your ideas straight to the team.
+
+16
+00:01:10,299 --> 00:01:14,865
+We're building MarketNavi actively, and good ideas often ship within days.
+
+17
+00:01:16,644 --> 00:01:19,248
+Search to find anything, the bell to keep up,
+
+18
+00:01:19,298 --> 00:01:21,241
+and Help whenever you need it.

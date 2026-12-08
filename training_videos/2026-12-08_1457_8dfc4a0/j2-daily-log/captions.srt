@@ -1,0 +1,71 @@
+1
+00:00:00,000 --> 00:00:02,455
+The Daily log is one page per day.
+
+2
+00:00:02,505 --> 00:00:04,746
+Pick a day along the top, or Today.
+
+3
+00:00:05,387 --> 00:00:07,714
+Beside it, this week's trading days:
+
+4
+00:00:07,764 --> 00:00:10,858
+how many you checked in on, and whether you kept your course.
+
+5
+00:00:11,550 --> 00:00:13,514
+The day starts with the plan.
+
+6
+00:00:13,564 --> 00:00:17,661
+The Morning Outlook and your Passage Plan are here to watch, listen or read.
+
+7
+00:00:17,711 --> 00:00:22,811
+Then chart today's course: the points from your plan you mean to act on, and the limits you'll keep.
+
+8
+00:00:23,484 --> 00:00:27,176
+Your trades that day appear by themselves, from your linked platform.
+
+9
+00:00:27,970 --> 00:00:32,238
+Your open positions and your watchlist sit underneath, with today's readings,
+
+10
+00:00:32,288 --> 00:00:35,191
+so the plan and the market are side by side.
+
+11
+00:00:35,851 --> 00:00:38,583
+At the end of the day, the post-trading check-in.
+
+12
+00:00:38,633 --> 00:00:40,341
+Did you keep your course?
+
+13
+00:00:40,391 --> 00:00:44,616
+Pick a mood, and a few words that fit, such as patient, rushed or tired.
+
+14
+00:00:44,666 --> 00:00:47,868
+Add anything else in your own words, typed or spoken.
+
+15
+00:00:48,530 --> 00:00:49,811
+Missed one?
+
+16
+00:00:49,861 --> 00:00:53,553
+Next time, it asks you to check in on your last trading day first.
+
+17
+00:00:54,333 --> 00:00:57,065
+A minute in the morning, a minute in the evening,
+
+18
+00:00:57,115 --> 00:01:00,103
+and the Journal builds a true record of how you trade.

@@ -1,0 +1,71 @@
+1
+00:00:00,000 --> 00:00:03,564
+The pencil at the top of the Pro chart opens the drawing tools.
+
+2
+00:00:03,614 --> 00:00:07,413
+Pen and highlighter, lines, shapes, notes, Fibonacci, and more.
+
+3
+00:00:13,420 --> 00:00:16,600
+A trend line: drag from one swing point to the next,
+
+4
+00:00:16,650 --> 00:00:20,257
+joining the lows of an uptrend, or the highs of a downtrend.
+
+5
+00:00:23,220 --> 00:00:26,912
+A horizontal line marks a price level right across the chart:
+
+6
+00:00:26,962 --> 00:00:29,993
+here the recent high, where sellers stepped in before.
+
+7
+00:00:30,652 --> 00:00:33,939
+Fibonacci: drag from the start of a move to its end,
+
+8
+00:00:33,989 --> 00:00:37,489
+and the retracement levels show where a pullback has often paused.
+
+9
+00:00:43,194 --> 00:00:44,945
+Measure the same move:
+
+10
+00:00:44,995 --> 00:00:48,004
+the percent change, and how many candles it took.
+
+11
+00:00:53,498 --> 00:00:55,611
+Drawings are saved to your account.
+
+12
+00:00:55,661 --> 00:00:59,844
+They show on every candle size of the same asset, on any device.
+
+13
+00:00:59,894 --> 00:01:02,114
+The eye hides them for a clean view.
+
+14
+00:01:03,688 --> 00:01:06,036
+Or let the chart find the patterns for you.
+
+15
+00:01:06,086 --> 00:01:11,655
+Switch on Chart shapes, and it looks for triangles, wedges, channels and double tops by itself,
+
+16
+00:01:11,705 --> 00:01:13,989
+and draws them right on the candles.
+
+17
+00:01:20,053 --> 00:01:23,340
+Draw your lines once, and they're there whenever you come back.
+
+18
+00:01:23,390 --> 00:01:25,866
+And Chart shapes spots the patterns for you.

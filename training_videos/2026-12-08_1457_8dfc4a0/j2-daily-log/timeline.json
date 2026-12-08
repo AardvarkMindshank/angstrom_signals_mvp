@@ -1,0 +1,50 @@
+{
+ "steps": [
+  {
+   "id": "days",
+   "start": 0,
+   "say": "The Daily log is one page per day. | Pick a day along the top, or Today."
+  },
+  {
+   "id": "week",
+   "start": 5.387,
+   "say": "Beside it, this week's trading days: | how many you checked in on, and whether you kept your course."
+  },
+  {
+   "id": "course",
+   "start": 11.55,
+   "say": "The day starts with the plan. | The Morning Outlook and your Passage Plan are here to watch, listen or read. | Then chart today's course: the points from your plan you mean to act on, and the limits you'll keep."
+  },
+  {
+   "id": "trades",
+   "start": 23.484,
+   "say": "Your trades that day appear by themselves, from your linked platform."
+  },
+  {
+   "id": "positions",
+   "start": 27.97,
+   "say": "Your open positions and your watchlist sit underneath, with today's readings, | so the plan and the market are side by side."
+  },
+  {
+   "id": "after",
+   "start": 35.851,
+   "say": "At the end of the day, the post-trading check-in. | Did you keep your course? | Pick a mood, and a few words that fit, such as patient, rushed or tired. | Add anything else in your own words, typed or spoken."
+  },
+  {
+   "id": "missed",
+   "start": 48.53,
+   "say": "Missed one? | Next time, it asks you to check in on your last trading day first."
+  },
+  {
+   "id": "recap",
+   "start": 54.333,
+   "say": "A minute in the morning, a minute in the evening, | and the Journal builds a true record of how you trade."
+  }
+ ],
+ "zooms": [],
+ "end": 71.177,
+ "size": [
+  1920,
+  1080
+ ]
+}

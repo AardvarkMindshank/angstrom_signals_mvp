@@ -1,0 +1,42 @@
+[
+ {
+  "id": "simple",
+  "title": "Simple",
+  "start": 26.7
+ },
+ {
+  "id": "technical",
+  "title": "Technical",
+  "start": 38.9
+ },
+ {
+  "id": "pro",
+  "title": "Pro",
+  "start": 44.4
+ },
+ {
+  "id": "sizes",
+  "title": "Candles and periods",
+  "start": 52.0
+ },
+ {
+  "id": "move",
+  "title": "Zoom and move",
+  "start": 62.2
+ },
+ {
+  "id": "resize",
+  "title": "Taller or shorter",
+  "start": 75.3
+ },
+ {
+  "id": "popout",
+  "title": "Its own window",
+  "start": 88.5
+ },
+ {
+  "id": "recap",
+  "title": "In short",
+  "start": 95.8
+ }
+]
