@@ -375,6 +375,18 @@ function Reports({ when }) {
 // 🎟️ Beta requests from the website form. Choose Approve or Decline on any rows, then Apply: nothing changes (and
 // no email goes) until Apply. Approving lets that email create an account and sends the welcome email.
 // The NDA column (nda.admin_cell): whether an approved tester has signed the current version.
+// A quiet tester (8 Dec 2026): approved, but no sign-in 3 days after the welcome, or no visit for 10 days.
+const daysAgo = (t) => (t ? (Date.now() - new Date(t).getTime()) / 864e5 : null);
+function betaQuiet(r) {
+  if (!r || r.status !== "approved") return false;
+  if (r.last_seen_at) return daysAgo(r.last_seen_at) >= 10;
+  return r.welcomed_at ? daysAgo(r.welcomed_at) >= 3 : false;
+}
+function betaQuietWhy(r, when) {
+  if (r.last_seen_at) return `First seen ${when(r.first_seen_at)}, last seen ${when(r.last_seen_at)}, on ${r.active_days || 0} days.`;
+  return r.welcomed_at ? `Welcomed ${when(r.welcomed_at)}; not signed in yet. A reminder email goes on day 3.` : "Not welcomed yet.";
+}
+
 function ndaCell(r, nda) {
   if (!nda || !nda.version) return ["—", "No NDA is set up yet.", ""];
   if (r.account_admin) return ["Admin", "Admins don't sign the NDA.", ""];
@@ -405,6 +417,7 @@ function Beta({ when, nda }) {
   const [email, setEmail] = useState("");
   const [q, setQ] = useState("");
   const [decided, setDecided] = useState(false);
+  const [quiet, setQuiet] = useState(false);
   const [picks, setPicks] = useState({});
   const [note, setNote] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -441,8 +454,9 @@ function Beta({ when, nda }) {
     setPicks({}); setBusy(false); setNote([bad ? "bad" : "ok", notes.join(" ")]); load();
   };
   const find = q.trim().toLowerCase();
-  const shown = list.filter((r) => (decided || r.status === "pending") && (!find || ["name", "email", "phone", "markets", "years_trading", "activity", "tools", "why", "country", "conflict", "heard"].map((k) => r[k] || "").join(" ").toLowerCase().includes(find)));
+  const shown = list.filter((r) => (quiet ? betaQuiet(r) : decided || r.status === "pending") && (!find || ["name", "email", "phone", "markets", "years_trading", "activity", "tools", "why", "country", "conflict", "heard"].map((k) => r[k] || "").join(" ").toLowerCase().includes(find)));
   const pending = list.filter((r) => r.status === "pending").length;
+  const quietCount = list.filter(betaQuiet).length;
   const choose = (r, d) => setPicks((p) => { const n = { ...p }; if (n[r.id] === d || r.status === d) delete n[r.id]; else n[r.id] = d; return n; });
   const count = Object.keys(picks).length;
   const STATUS = { pending: "Pending", approved: "Approved", declined: "Declined" };
@@ -469,10 +483,10 @@ function Beta({ when, nda }) {
           <a className="ghost bordered btnlink" href="#ndapreview" title="See and try the signing page testers get. Nothing is recorded."><Icon n="eye" size={15} /> Preview the NDA page</a>
         </div>
       )}
-      <Find value={q} set={setQ} place="Search names, emails, tools or reasons"><label className="ptog"><input type="checkbox" checked={decided} onChange={(e) => setDecided(e.target.checked)} /> <span>Show decided</span></label></Find>
+      <Find value={q} set={setQ} place="Search names, emails, tools or reasons"><label className="ptog"><input type="checkbox" checked={decided} onChange={(e) => setDecided(e.target.checked)} /> <span>Show decided</span></label><label className="ptog" title="Approved testers who never signed in within 3 days of their welcome, or haven't been back for 10 days or more"><input type="checkbox" checked={quiet} onChange={(e) => setQuiet(e.target.checked)} /> <span>Quiet testers ({quietCount})</span></label></Find>
       <Note note={note} />
       {count > 0 && <div className="admapply"><button type="button" className="primary" disabled={busy} onClick={apply}>{busy ? "Applying…" : `Apply ${count} decision${count === 1 ? "" : "s"}`}</button><button type="button" className="ghost" onClick={() => setPicks({})}>Clear</button></div>}
-      {!shown.length ? <p className="sub">{decided || find ? "No request matches that search." : "Nothing pending."}</p> : (
+      {!shown.length ? <p className="sub">{quiet ? "No quiet testers: everyone approved has been in recently." : decided || find ? "No request matches that search." : "Nothing pending."}</p> : (
         <SortTable list={shown} first="date" lead="Decide" cols={[
           ["date", "Applied", (r) => r.created_at || "", (r) => when(r.created_at)],
           ["name", "Name", (r) => r.name || ""],
@@ -492,6 +506,11 @@ function Beta({ when, nda }) {
           ["nda", "NDA", (r) => ndaCell(r, nda)[0], (r) => { const [t, tip, tone] = ndaCell(r, nda); return (
             <span className={"admstat " + tone} title={tip}>{t}{r.nda_id ? <button type="button" className="ghost icon sm" onClick={async () => { if (!(await ndaCopy(r.nda_id))) setNote(["bad", "The signed copy could not be read."]); }} title="Download the signed copy" aria-label="Download the signed copy"><Icon n="download" size={15} /></button> : null}</span>); }],
           ["status", "Status", (r) => r.status || "", (r) => <span className={"admstat " + r.status}>{STATUS[r.status] || r.status}{r.has_account ? <span className="m"> · has an account</span> : null}</span>],
+          // Activity after approval (8 Dec 2026): who is using it, and who has gone quiet and might need a personal note.
+          ["seen", "Last seen", (r) => r.last_seen_at || "", (r) => r.status !== "approved" ? <span className="m">—</span>
+            : <span className={"admstat " + (betaQuiet(r) ? "warn" : r.last_seen_at ? "good" : "")} title={betaQuietWhy(r, when)}>{r.last_seen_at ? when(r.last_seen_at) : "Not yet"}{betaQuiet(r) ? " · quiet" : ""}</span>],
+          ["days", "Active days", (r) => Number(r.active_days) || 0, (r) => r.active_days ? String(r.active_days) : <span className="m">—</span>],
+          ["invited", "Invited by", (r) => r.invited_by || "", (r) => r.invited_by || <span className="m">—</span>],
         ]} extra={(r) => (
           <span className="admrow nowrap">
             <button type="button" className={"ghost icon" + (picks[r.id] === "approved" ? " on good" : "")} disabled={r.status === "approved"} aria-pressed={picks[r.id] === "approved"} onClick={() => choose(r, "approved")} title="Approve (sends the welcome email when you press Apply)" aria-label="Approve"><Icon n="check" /></button>

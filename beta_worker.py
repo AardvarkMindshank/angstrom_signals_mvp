@@ -248,6 +248,56 @@ def send_welcome_links(supabase, send=None, link=None, now=None) -> int:
     return sent
 
 
+FEEDBACK_URL = (os.getenv("FEEDBACK_URL") or "https://app.marketnavi.ai/#help/feedback").strip()
+REPLY_TO = (os.getenv("BETA_REPLY_TO") or "support@marketnavi.ai").strip()
+
+
+def send_beta_followups(supabase, send=None, link=None, now=None) -> int:
+    """The day-3 nudge (welcomed, never signed in) and the day-7 check-in (a week of use), each once per tester.
+    beta_followups_due() says who; each is claimed before sending and released if the send fails. Logs carry counts
+    only (8 Dec 2026)."""
+    from datetime import datetime, timezone
+
+    send = send or _send_resend
+    if send is _send_resend and not (os.getenv("RESEND_API_KEY") or "").strip():
+        return 0
+    link = link or welcome_link
+    stamp = (now or datetime.now(timezone.utc)).isoformat()
+    try:
+        rows = supabase.rpc("beta_followups_due").execute().data or []
+    except Exception as exc:
+        if "beta_followups_due" not in str(exc):
+            print(f"Beta follow-ups skipped: {str(exc)[:120]}")
+        return 0
+    sent = {"nudge": 0, "checkin": 0}
+    for row in rows:
+        address, kind = str(row.get("email") or "").strip().lower(), row.get("kind")
+        column = {"nudge": "nudged_at", "checkin": "checkin_at"}.get(kind)
+        if not address or not column:
+            continue
+        try:
+            claimed = (supabase.table("beta_access").update({column: stamp}).eq("email", address)
+                       .is_(column, "null").execute().data)
+        except Exception:
+            continue
+        if not claimed:
+            continue
+        if kind == "nudge":
+            subject, page, plain = beta_emails.nudge_email(row.get("name") or "", link(supabase, address), WELCOME_URL)
+        else:
+            subject, page, plain = beta_emails.checkin_email(row.get("name") or "", FEEDBACK_URL)
+        if send(address, subject, page, plain, reply_to=REPLY_TO):
+            sent[kind] += 1
+        else:
+            try:
+                supabase.table("beta_access").update({column: None}).eq("email", address).execute()
+            except Exception:
+                pass
+    if any(sent.values()):
+        print(f"Beta follow-ups sent: {sent['nudge']} nudges, {sent['checkin']} check-ins")
+    return sum(sent.values())
+
+
 def send_barred_notes(supabase, send=None, now=None) -> int:
     """Tell each newly barred address (email_blacklist rows not yet notified)."""
     from datetime import datetime, timezone
