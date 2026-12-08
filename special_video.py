@@ -650,14 +650,12 @@ def main() -> int:
             _set(db, bulletin["id"], video_status="ready", video_at=datetime.now(timezone.utc).isoformat(),
                  video_seconds=round(made["seconds"], 1))
             import breaking_news
-            print(f"App notifications: {breaking_news.notify_admins(db, bulletin, video=True)}")
-            print(f"Email: {breaking_news.tell_admin(bulletin, video=links)}")
+            print(f"Bulletin: {breaking_news.publish(db, bulletin, links)}")      # publishes itself (8 Dec 2026)
     except Exception as exc:
         if publish:
             _set(db, bulletin["id"], video_status="failed")
             import breaking_news
-            print(f"App notifications: {breaking_news.notify_admins(db, bulletin, video=False)}")
-            print(f"Email: {breaking_news.tell_admin(bulletin, video=None, failed=True)}")
+            print(f"Bulletin: {breaking_news.publish(db, bulletin, None)}")
         print(f"Special failed ({type(exc).__name__}: {str(exc)[:200]})")
         return 1
     return 0

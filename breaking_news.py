@@ -1,8 +1,11 @@
 """📢 Breaking-news bulletins (30 Nov 2026; from Ripples since 4 Dec 2026).
 
 Every 10 minutes, right after the news wire (news_wire.py, the stories Ripples shows), the background worker
-(run_alerts.py) looks for a massive market story, and on the rare round it finds one it writes a draft bulletin for an
-admin to publish or skip (Admin → Bulletins; a notification and an email say one is waiting).
+(run_alerts.py) looks for a massive market story, and on the rare round it finds one it writes a bulletin. Since
+8 Dec 2026 bulletins publish themselves (Angus: like the daily videos, no waiting for him): once its special video is
+made (special_video.py) the bulletin goes into the app, every member gets an alert, the video goes to the social
+channels, and the owner gets an email (and the posting pack for the channels posted by hand). If the video fails, or
+hasn't come after PUBLISH_AFTER_MIN minutes, the bulletin publishes on its own. Admin → Bulletins can withdraw one.
 
 It used to run its own news searches once an hour; it now reads Ripples' stories, so the app has one source of news,
 sees a story within minutes, and knows how widely it spread. A story counts only when all of these hold:
@@ -42,6 +45,7 @@ MAX_PER_MONTH = 6
 CANDIDATES = 8                          # the most widely carried new stories looked at each round
 RERATE_GROWTH = 1.5                     # rate a story again once its outlets have grown by half
 LOG_KEY, LOG_KEEP = "breaking_log", 60
+PUBLISH_AFTER_MIN = 60                  # a draft whose video hasn't come by then publishes without it
 
 RATE = """You rate news stories for MarketNavi, an app for people who follow crypto and US stocks.
 For each story give importance 0 to 10 for crypto and stock investors in general:
@@ -194,8 +198,11 @@ def run(db, minute: int | None = None, now: datetime | None = None, chat=None, g
     if minute is not None and minute % 10 >= 5:
         return "not this time"
     now = now or datetime.now(timezone.utc)
+    stale = publish_stale(db, now)
     recent = _rows(db.table("bulletins").select("created_at,story_key,status").gte(
         "created_at", (now - timedelta(days=31)).isoformat()).order("created_at", desc=True).limit(50))
+    if stale:
+        return f"published {stale} waiting too long for its video"
     if len(recent) >= MAX_PER_MONTH:
         return "month's cap reached"
     if any((_when(r.get("created_at")) or 0) > (now - timedelta(hours=24)).timestamp() for r in recent):
@@ -244,7 +251,7 @@ def run(db, minute: int | None = None, now: datetime | None = None, chat=None, g
     if row is None:
         return "draft not usable"
     db.table("bulletins").insert(row).execute()
-    # No email yet: the worker now makes the draft's video (special_video.py), and the email goes when it is ready.
+    # The worker now makes its video (special_video.py), which publishes it when ready (publish below).
     return "1 draft written"
 
 
@@ -315,6 +322,58 @@ def draft(db, story: dict, importance: float, market: str, move: dict, chat) -> 
             "importance": importance, "move": moved, "status": "draft"}
 
 
+def publish(db, row: dict, video: dict | None = None, now: datetime | None = None) -> str:
+    """Publish a bulletin without waiting for anyone (8 Dec 2026): into the app (Snapshot, Passage Plans), an alert
+    for every member, and an email to the owner. Its video, when ready, goes to the social channels on the worker's
+    next round (special_video.post_due). Only a draft is published, so a bulletin is never announced twice."""
+    now = now or datetime.now(timezone.utc)
+    current = _rows(db.table("bulletins").select("id,status").eq("id", row["id"]).limit(1))
+    if current and current[0].get("status") != "draft":
+        return "already decided"
+    try:
+        db.table("bulletins").update({"status": "published", "decided_at": now.isoformat(), "decided_by": None}).eq(
+            "id", row["id"]).execute()
+    except Exception as exc:
+        return f"not published ({type(exc).__name__})"
+    return f"published; members alerted {alert_members(db, row)}; email {tell_admin(row, video=video, failed=video is None)}"
+
+
+def publish_stale(db, now: datetime) -> int:
+    """Drafts still waiting for their video after PUBLISH_AFTER_MIN minutes publish without it. How many."""
+    rows = _rows(db.table("bulletins").select("*").eq("status", "draft").gte(
+        "created_at", (now - timedelta(days=2)).isoformat()).limit(5))
+    n = 0
+    for r in rows:
+        made = _when(r.get("created_at"))
+        if made and made < (now - timedelta(minutes=PUBLISH_AFTER_MIN)).timestamp():
+            n += publish(db, r, None, now).startswith("published")
+    return n
+
+
+def alert_members(db, row: dict) -> int:
+    """📢 An alert for every member (Alerts, and their phone if notifications are on), as Admin → Broadcast reaches
+    them: everyone but paused and barred accounts. Tapping it opens Quick Snapshot, where the bulletin shows."""
+    try:
+        ids = [r["user_id"] for r in (db.rpc("_broadcast_targets", {"p_audience": "all", "p_user": None}).execute().data or [])]
+    except Exception:
+        try:                               # the broadcast list isn't reachable: every profile, less paused ones
+            paused = {r["user_id"] for r in _rows(db.table("member_pauses").select("user_id"))}
+            ids = [r["user_id"] for r in _rows(db.table("profiles").select("user_id")) if r.get("user_id") not in paused]
+        except Exception:
+            return 0
+    msg = f"Breaking news: {row['title']}"[:300]
+    rows = [{"user_id": u, "alert_type": "breaking", "asset_name": "", "asset_symbol": "breaking", "message": msg}
+            for u in dict.fromkeys(ids)]
+    n = 0
+    for i in range(0, len(rows), 200):
+        try:
+            db.table("user_notifications").insert(rows[i:i + 200]).execute()
+            n += len(rows[i:i + 200])
+        except Exception:
+            pass
+    return n
+
+
 def notify_admins(db, row: dict, video: bool) -> int:
     """📱 A notification in the app (and on their phones, if push is on) for every admin: tapping it opens Admin →
     Bulletins, where the video plays and Publish or Skip are (Angus, 30 Nov 2026). Returns how many were written."""
@@ -336,8 +395,8 @@ def notify_admins(db, row: dict, video: bool) -> int:
 
 
 def tell_admin(row: dict, video: dict | None = None, failed: bool = False) -> str:
-    """The email that a draft is waiting, with its special video to check (to the address the posting pack goes to).
-    Publishing it in Admin → Bulletins puts it in the app and posts the video to the social channels."""
+    """The email that a bulletin was published (8 Dec 2026: they publish themselves), to the address the posting pack
+    goes to. The special's own posting pack follows from social_post.py once it is posted."""
     import os
 
     to = (os.getenv("BULLETIN_TO") or os.getenv("SOCIAL_PACK_TO") or "").strip()
@@ -347,22 +406,20 @@ def tell_admin(row: dict, video: dict | None = None, failed: bool = False) -> st
     from email_brand import render_email
 
     lines = [row["title"], row["summary"], f"Rated {float(row.get('importance') or 0):g} of 10, from "
-             f"{len(row.get('sources') or [])} outlets." + (f" {row['move']}." if row.get("move") else "")]
+             f"{len(row.get('sources') or [])} outlets." + (f" {row['move']}." if row.get("move") else ""),
+             "It's live: in Quick Snapshot and the next Passage Plans, and every member has an alert."]
     if video:
-        lines.append("Its special video is ready to check: watch it below, then Publish (the bulletin goes into the "
-                     "app and the video to the social channels) or Skip. If you tidy the words, you can ask for the "
-                     "video to be made again.")
+        lines.append("Its special video goes to the social channels within 5 minutes; the posting pack for the "
+                     "channels you post by hand follows by email.")
     elif failed:
-        lines.append("Its special video could not be made this time; you can still publish the bulletin on its own.")
-    foot = "Nothing reaches members or the social channels until you publish it."
+        lines.append("Its special video couldn't be made this time, so the bulletin went out on its own.")
+    foot = "If anything in it is wrong, withdraw it in Admin → Bulletins."
     if video:
         foot = f"Watch: tall {video.get('port', '')} · wide {video.get('land', '')}. " + foot
-    page, plain = render_email(
-        "A breaking-news special is waiting" if video else "A breaking-news bulletin is waiting", lines,
-        button=("Check it and publish or skip", "https://app.marketnavi.ai/#admin/bulletins"), tone="info",
-        footnote=foot, preheader=row["title"])
-    subject = ("Special ready to check: " if video else "Bulletin waiting: ") + row["title"]
-    return "sent" if beta_worker._send_resend(to, subject, page, plain) else "failed"
+    page, plain = render_email("Breaking news published", lines,
+                               button=("See it in Admin → Bulletins", "https://app.marketnavi.ai/#admin/bulletins"),
+                               tone="info", footnote=foot, preheader=row["title"])
+    return "sent" if beta_worker._send_resend(to, "Breaking news published: " + row["title"], page, plain) else "failed"
 
 
 def latest_published(db, hours: int = 24, now: datetime | None = None) -> dict | None:

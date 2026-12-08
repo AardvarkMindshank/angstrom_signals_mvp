@@ -777,10 +777,10 @@ function TikTok() {
   );
 }
 
-// 📢 Breaking-news bulletins (breaking_news.py): drafts the worker wrote when a massive story broke, each with its
-// special video (special_video.py) made automatically. Watch it, tidy the words if needed (and ask for the video again),
-// then Publish (the bulletin shows in the app and the next Passage Plans, and the video goes to the social channels)
-// or Skip. Nothing reaches members or the channels until it is published.
+// 📢 Breaking-news bulletins (breaking_news.py): written by the worker when a massive story broke. Since 8 Dec 2026 they
+// publish themselves once their special video (special_video.py) is made, or after an hour without it: the app, an alert
+// for every member, the social channels and an email to the owner. A draft can still be published early or skipped
+// here, and a published one withdrawn (it leaves the app; posts already on the channels stay up).
 const VIDEO_WORDS = { making: "The video is being made (about 15 minutes).", ready: "", failed: "The video couldn't be made; publishing posts the bulletin on its own.",
   remake: "A new video is being made with your words (it starts within 5 minutes)." };
 function specialUrl(id, kind) {
@@ -887,7 +887,8 @@ function Bulletins({ when }) {
     const { error } = await supabase.from("bulletins").update({ status, decided_at: new Date().toISOString(), decided_by: who && who.user ? who.user.id : null,
       title: e.title ?? r.title, summary: e.summary ?? r.summary, readings: e.readings ?? r.readings }).eq("id", r.id);
     setMsg({ ...msg, [r.id]: error ? "That could not be saved. Run the latest bulletins SQL, then try again." : status === "published"
-      ? (r.video_status === "ready" ? "Published. The video goes to the social channels within 5 minutes." : "Published.") : "Skipped." });
+      ? (r.video_status === "ready" ? "Published. The video goes to the social channels within 5 minutes." : "Published.")
+      : r.status === "published" ? "Withdrawn from the app. Posts already on the social channels stay up: delete them there if needed." : "Skipped." });
     if (!error) load();
   };
   const remake = async (r) => {
@@ -902,7 +903,7 @@ function Bulletins({ when }) {
   return (
     <>
       <TodayVideo />
-      <p className="m">Every 10 minutes the worker looks at Ripples' new stories already carried by 8 or more outlets, and an AI rates each one for crypto and stock investors. A draft appears here only when one is rated 9 of 10 or more (7 when Bitcoin is moving hard): at most one a day and six a month. Its special video is made straight away, and you get an email when it is ready to check.</p>
+      <p className="m">Every 10 minutes the worker looks at Ripples' new stories carried by 8 or more outlets, and at threads (one event told in many stories) carried by 20 or more in three hours, and an AI rates each for crypto and stock investors. A bulletin is written only when one is rated 9 of 10 or more (7 when Bitcoin has moved 5% in an hour or 7% in a day): at most one a day and six a month. Its special video is made straight away, then it publishes itself (or after an hour if the video doesn't come): into the app, an alert for every member, the video to the social channels, and an email to you. Withdraw one here if anything in it is wrong.</p>
       <BreakingLog when={when} />
       <RereadLog when={when} />
       {!rows.length && <p className="m">No bulletins yet.</p>}
@@ -922,6 +923,9 @@ function Bulletins({ when }) {
             <button type="button" className="primary" onClick={() => decide(r, "published")}>{r.video_status === "ready" ? "Publish and post the video" : "Publish"}</button>
             <button type="button" className="ghost" onClick={() => decide(r, "skipped")}>Skip</button>
             {["ready", "failed"].includes(r.video_status) && <button type="button" className="ghost" onClick={() => remake(r)}>Make the video again with my words</button>}
+          </div>}
+          {r.status === "published" && <div className="row" style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            <button type="button" className="ghost" onClick={() => decide(r, "skipped")}>Withdraw from the app</button>
           </div>}
           {msg[r.id] && <p className="m" role="status">{msg[r.id]}</p>}
         </section>

@@ -219,3 +219,50 @@ def test_a_small_or_old_thread_is_not_a_candidate():
     assert bn.thread_candidates(_Db({"news_stories": _thread(when=NOW - timedelta(hours=5))}), NOW) == []
     [t] = bn.thread_candidates(_Db({"news_stories": _thread()}), NOW)
     assert t["outlets"] == 50 and t["stories"] == 25 and t["id"] == "thread:quantum-encryption-warning"
+
+
+class _UpdDb(_Db):
+    """The fake database, plus update and rpc as the publish step uses them."""
+    def table(self, name):
+        q = _Q(self, name)
+        db = self
+
+        def update(cols):
+            q.f_update = cols
+            return q
+        q.update = update
+        orig = q.execute
+
+        def execute():
+            if getattr(q, "f_update", None) is not None:
+                for r in db.tables.get(name, []):
+                    if all(f(r) for f in q.f):
+                        r.update(q.f_update)
+                return type("R", (), {"data": []})()
+            return orig()
+        q.execute = execute
+        return q
+
+    def rpc(self, name, args):
+        return type("X", (), {"execute": lambda s: type("R", (), {"data": [{"user_id": "u1"}, {"user_id": "u2"}]})()})()
+
+
+def test_a_bulletin_publishes_itself_alerts_members_and_emails_the_owner(monkeypatch):
+    mails = []
+    monkeypatch.setattr(bn, "tell_admin", lambda row, video=None, failed=False: mails.append((video, failed)) or "sent")
+    row = {"id": 7, "title": "Quantum scare hits crypto", "status": "draft", "created_at": NOW.isoformat()}
+    db = _UpdDb({"bulletins": [row]})
+    out = bn.publish(db, row, {"port": "p", "land": "l"}, NOW)
+    assert out.startswith("published") and row["status"] == "published" and row["decided_at"] == NOW.isoformat()
+    alerts = [r for r in db.inserted if isinstance(r, list)][0]
+    assert {a["user_id"] for a in alerts} == {"u1", "u2"} and alerts[0]["alert_type"] == "breaking"
+    assert mails == [({"port": "p", "land": "l"}, False)]
+    assert bn.publish(db, row, None, NOW) == "already decided" and len(mails) == 1      # never announced twice
+
+
+def test_a_draft_without_its_video_after_an_hour_publishes_on_its_own(monkeypatch):
+    monkeypatch.setattr(bn, "tell_admin", lambda row, video=None, failed=False: "sent")
+    old = {"id": 1, "title": "Old", "status": "draft", "created_at": (NOW - timedelta(minutes=bn.PUBLISH_AFTER_MIN + 5)).isoformat()}
+    new = {"id": 2, "title": "New", "status": "draft", "created_at": (NOW - timedelta(minutes=10)).isoformat()}
+    db = _UpdDb({"bulletins": [old, new]})
+    assert bn.publish_stale(db, NOW) == 1 and old["status"] == "published" and new["status"] == "draft"

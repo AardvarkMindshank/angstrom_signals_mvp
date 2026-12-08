@@ -475,7 +475,7 @@ export function Sectors({ data }) {
   );
 }
 
-// 📢 A breaking-news bulletin MarketNavi published in the last day (breaking_news.py; an admin publishes each one).
+// 📢 A breaking-news bulletin MarketNavi published in the last day (breaking_news.py; they publish themselves since 8 Dec 2026).
 function Bulletin() {
   const [b, setB] = useState(null);
   const [open, setOpen] = useState(false);

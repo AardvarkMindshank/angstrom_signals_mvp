@@ -15,7 +15,7 @@ const OPEN = ["BULLISH_THRESHOLD", "BEARISH_THRESHOLD", "TREND_UP", "TREND_DOWN"
 const HELD = OPEN.map((k) => k + "_HELD");
 const QUIET = ["invite_joined", "group_invite", "group_joined", "moderation_warning", "report_update"];
 const ICON = { TREND_UP: "trending-up", TREND_DOWN: "trending-down", STRETCH_UP: "target", STRETCH_DOWN: "target", FLOW_UP: "audio-lines", FLOW_DOWN: "audio-lines", BULLISH_THRESHOLD: "globe", BEARISH_THRESHOLD: "globe",
-  funnel: "funnel", study: "microscope", chart_share: "share", group_invite: "users", invite_joined: "users", group_joined: "users", moderation_warning: "triangle-exclamation-point", report_update: "shield", autowatch: "star", price_health: "triangle-exclamation-point", bulletin: "megaphone",
+  funnel: "funnel", study: "microscope", chart_share: "share", group_invite: "users", invite_joined: "users", group_joined: "users", moderation_warning: "triangle-exclamation-point", report_update: "shield", autowatch: "star", price_health: "triangle-exclamation-point", bulletin: "megaphone", breaking: "megaphone",
   // 🌊 news alerts (news_alerts.py)
   news_mine: "newspaper", news_spike: "flame", news_tone: "activity", news_big: "megaphone", news_topic: "layers", news_quiet: "circle-question-mark",
   news_search: "search", news_digest: "radio", journal_review: "notebook-pen", prism: "radar",
@@ -34,7 +34,7 @@ const CATS = [
   ["events", "calendar", () => T("Company events: ex-dividend dates, analysts, insiders, splits and crowded futures"), (t) => ["dividend", "analyst", "insider", "split", "crowding"].includes(t)],
   ["journal", "notebook-pen", () => T("Journal and watchlist"), (t) => t === "journal_review" || t === "autowatch"],
   ["community", "users", () => T("Community"), (t) => [...QUIET, "chart_share"].includes(t)],
-  ["us", "megaphone", () => T("From MarketNavi"), (t) => ["broadcast", "bulletin", "price_health"].includes(t)],
+  ["us", "megaphone", () => T("From MarketNavi"), (t) => ["broadcast", "bulletin", "breaking", "price_health"].includes(t)],
 ];
 const catOf = (t) => (CATS.find((c) => c[3](String(t || ""))) || [""])[0];
 
@@ -75,6 +75,7 @@ export default function Alerts() {
     if (n.alert_type === "journal_review") return T("Journal review");
     if (n.alert_type === "price_health") return "Price health";      // admins only (Admin is English)
     if (n.alert_type === "bulletin") return "Breaking-news special";
+    if (n.alert_type === "breaking") return T("Breaking news");        // a published bulletin, for every member
     if (n.alert_type === "broadcast") return "MarketNavi.ai";        // a message from us (Admin → Broadcast)
     if (String(n.alert_type).startsWith("news_")) return n.asset_name || T("Ripples");
     const s = String(n.asset_symbol || "").trim();
@@ -89,6 +90,7 @@ export default function Alerts() {
     if (n.alert_type === "journal_review") return "#journal/review";
     if (n.alert_type === "price_health") return "#admin/system";
     if (n.alert_type === "bulletin") return "#admin/bulletins";
+    if (n.alert_type === "breaking") return "#snapshot";
     if (n.alert_type === "broadcast") return null;
     if (["dividend", "analyst", "insider"].includes(n.alert_type)) {   // "div:SYM:date": the stock's Earnings & options tab
       const sym = String(n.asset_symbol || "").split(":")[1] || n.asset_name || "";

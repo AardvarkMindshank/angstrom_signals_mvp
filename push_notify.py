@@ -36,10 +36,11 @@ TITLES = {                    # the notification's title by kind; anything else:
     "price_health": "⚠️ Price health",
     "bulletin": "📢 Breaking-news special",
     "broadcast": "MarketNavi.ai",          # a message from us to members (Admin → Broadcast)
+    "breaking": "📢 Breaking news",         # a published bulletin, for every member (breaking_news.alert_members)
     **{k: "🌊 Ripples" for k in ("news_mine", "news_spike", "news_tone", "news_big", "news_topic", "news_quiet",
                                 "news_search", "news_digest")},   # news alerts (news_alerts.py)
 }
-OPENS = {"bulletin": "/#admin/bulletins", "price_health": "/#admin/system", "broadcast": "/#alerts",
+OPENS = {"bulletin": "/#admin/bulletins", "price_health": "/#admin/system", "broadcast": "/#alerts", "breaking": "/#snapshot",
          **{k: "/#ripples" for k in ("news_mine", "news_spike", "news_tone", "news_big", "news_topic", "news_quiet",
                                      "news_search", "news_digest")}}     # admin notes open their Admin page
 
