@@ -8,7 +8,11 @@ on:
       shots:
         description: "Comma-separated: snapshot, watchlists, tides, journal, social, mentions"
         type: string
-        default: "snapshot,watchlists,social,mentions"
+        default: "snapshot,chat,crew"
+      version:
+        description: "Also make that release's Instagram carousel from the stills (e.g. 2026.12.2; blank: stills only)"
+        type: string
+        default: ""
 permissions:
   contents: write
 jobs:
@@ -24,7 +28,14 @@ jobs:
           DEMO_EMAIL: ${{ secrets.DEMO_EMAIL }}
           DEMO_PASSWORD: ${{ secrets.DEMO_PASSWORD }}
           SHOTS: ${{ inputs.shots }}
-        run: node video/release_stills.js out/release_stills/phone
+        run: node video/release_stills.js out/release_stills/phone $(ls -d out/release_stills/carousel 2>/dev/null)
+      - name: Carousel
+        if: inputs.version != ''
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          pip install -q pillow
+          python video/carousel.py --version "$VERSION" --stills out/release_stills/phone --out out/release_stills/carousel
       - name: Save to reports branch
         if: always()
-        run: bash .github/scripts/save_to_reports.sh "release_stills/$(date -u +%Y-%m-%d_%H%M)_${GITHUB_SHA::7}" out/release_stills/phone
+        run: bash .github/scripts/save_to_reports.sh "release_stills/$(date -u +%Y-%m-%d_%H%M)_${GITHUB_SHA::7}" out/release_stills/phone $(ls -d out/release_stills/carousel 2>/dev/null)
