@@ -4666,5 +4666,6 @@
   "Stretch: how far price has run up or down within its recent range (1 to 4 weeks). Stretched up is not a reason to sell.": "Stretch: seberapa jauh harga naik atau turun dalam rentang terbarunya (1 sampai 4 minggu). Teregang ke atas bukan alasan untuk menjual.",
   "Flow: whether volume is backing the rises or the falls, over days to weeks.": "Flow: apakah volume mendukung kenaikan atau penurunan, dalam hitungan hari hingga minggu.",
   "Sonar: chart markers over a band of moving averages that flag trend turns and momentum.": "Sonar: penanda pada grafik di atas pita rata-rata bergerak yang menandai pembalikan tren dan momentum.",
-  "Funnel: checks a pool of assets against your Sets step by step, from long timeframes down to the hour; what's left are the matches.": "Corong: memeriksa sekelompok aset terhadap Sets Anda selangkah demi selangkah, dari jangka panjang hingga per jam; yang tersisa adalah yang cocok."
+  "Funnel: checks a pool of assets against your Sets step by step, from long timeframes down to the hour; what's left are the matches.": "Corong: memeriksa sekelompok aset terhadap Sets Anda selangkah demi selangkah, dari jangka panjang hingga per jam; yang tersisa adalah yang cocok.",
+  "{name}, followed through the {fund} fund": "{name}, dipantau lewat dana {fund}"
 }

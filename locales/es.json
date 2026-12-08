@@ -4666,5 +4666,6 @@
   "Stretch: how far price has run up or down within its recent range (1 to 4 weeks). Stretched up is not a reason to sell.": "Stretch: cuánto ha subido o bajado el precio dentro de su rango reciente (1 a 4 semanas). Estirado al alza no es motivo para vender.",
   "Flow: whether volume is backing the rises or the falls, over days to weeks.": "Flow: si el volumen respalda las subidas o las bajadas, de días a semanas.",
   "Sonar: chart markers over a band of moving averages that flag trend turns and momentum.": "Sonar: marcadores en el gráfico sobre una banda de medias móviles que señalan giros de tendencia e impulso.",
-  "Funnel: checks a pool of assets against your Sets step by step, from long timeframes down to the hour; what's left are the matches.": "Embudo: comprueba un grupo de activos con tus Sets paso a paso, de plazos largos hasta la hora; lo que queda son las coincidencias."
+  "Funnel: checks a pool of assets against your Sets step by step, from long timeframes down to the hour; what's left are the matches.": "Embudo: comprueba un grupo de activos con tus Sets paso a paso, de plazos largos hasta la hora; lo que queda son las coincidencias.",
+  "{name}, followed through the {fund} fund": "{name}, seguido a través del fondo {fund}"
 }

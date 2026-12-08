@@ -21,6 +21,10 @@ const SUFFIX = /[,.]?\s+(inc\.?|incorporated|corp\.?|corporation|co\.?|company|l
 export const short = (name) => { let s = String(name || "").trim(), p; do { p = s; s = s.replace(SUFFIX, "").trim(); } while (s !== p); return s; };
 export const title = (s) => (s === s.toUpperCase() && s.length > 3 ? s.charAt(0) + s.slice(1).toLowerCase() : s);
 
+// Market names that aren't tickers, followed through the fund the app tracks for them (as the briefings do).
+const INDEXES = { "S&P 500": "SPY", "S&P": "SPY", "SP500": "SPY", "Nasdaq 100": "QQQ", "Nasdaq": "QQQ", "Dow Jones": "DIA", "Dow": "DIA",
+  "Russell 2000": "IWM" };
+const INDEX_NAME = { SPY: "S&P 500", QQQ: "Nasdaq 100", DIA: "Dow Jones", IWM: "Russell 2000" };
 const TIDES = { gold: ["gold"], oil: ["oil", "crude", "WTI"], inflation: ["inflation", "CPI"], dollar: ["the dollar", "US dollar", "DXY"],
   fear: ["VIX", "fear index"], curve: ["yield curve"], long_rates: ["10-year yield", "10-year yields", "bond yields", "long rates"],
   short_rates: ["2-year yield", "2-year yields", "short rates"] };
@@ -58,6 +62,10 @@ export function buildCatalog(list) {
       if (n.length >= 3 && !NAME_STOP.has(n) && (a.rank || 999) <= (a.kind === "crypto" ? 300 : 600) && !(n.toUpperCase() === n && STOP.has(n))) byName[n] = better(a, byName[n]);
     });
     const phrases = [];        // [text, kind, id, caseSensitive]
+    Object.entries(INDEXES).forEach(([w, sym]) => {
+      bySym[sym] = bySym[sym] || { key: `Stock|${sym}`, kind: "equity", id: sym, symbol: sym, name: INDEX_NAME[sym], rank: 1 };
+      phrases.push([w, "index", sym, true]);
+    });
     Object.keys(byName).forEach((n) => phrases.push([n, "asset", n, true]));
     Object.entries(TIDES).forEach(([k, ws]) => ws.forEach((w) => phrases.push([w, "tide", k, w === w.toUpperCase()])));
     Object.entries(EVENTS).forEach(([k, ws]) => ws.forEach((w) => phrases.push([w, "event", k, w === w.toUpperCase()])));
@@ -82,7 +90,11 @@ export function parse(text, cat) {
     let hit = null;
     if (m[1]) {                                   // a name or phrase (names keep their capital letter)
       const w = m[1], p = cat.exact.get(w) || cat.loose.get(w.toLowerCase());
-      if (p) hit = p[0] === "asset" ? { kind: "asset", id: cat.byName[p[1]].key, asset: cat.byName[p[1]] } : { kind: p[0], id: p[1] };
+      if (p && p[0] === "asset") hit = { kind: "asset", id: cat.byName[p[1]].key, asset: cat.byName[p[1]] };
+      else if (p && p[0] === "index") hit = { kind: "asset", id: cat.bySym[p[1]].key, asset: cat.bySym[p[1]], index: true };
+      else if (p) hit = { kind: p[0], id: p[1] };
+      // A name that is also its ticker, written in capitals ("SUI" for Sui): the ticker.
+      else if (w === w.toUpperCase() && /^[A-Z][A-Z0-9]{1,9}$/.test(w) && !STOP.has(w) && cat.bySym[w]) hit = { kind: "asset", id: cat.bySym[w].key, asset: cat.bySym[w] };
     } else if (m[2]) {                            // $TICKER
       const a = cat.bySym[m[2].toUpperCase()];
       if (a) hit = { kind: "asset", id: a.key, asset: a };

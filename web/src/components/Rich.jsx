@@ -28,8 +28,8 @@ function AssetPill({ m, row, at }) {
   const since = old ? sinceMove(row, at, a.kind === "crypto") : null;
   const move = since != null ? since : row ? row.change : null;
   const [bad, setBad] = useState(false);
-  const name = nameOf(a);
-  const tip = [`${a.name} (${a.symbol})`, row && row.price ? money(row.price) : "",
+  const name = m.index ? m.text : nameOf(a);     // "S&P 500" stays as written; its figures come from SPY
+  const tip = [m.index ? T("{name}, followed through the {fund} fund", { name: m.text, fund: a.symbol }) : `${a.name} (${a.symbol})`, row && row.price ? money(row.price) : "",
     since != null ? T("{move} since {day}, today {today}", { move: pctTxt(since), day: day(at), today: pctTxt(row && row.change) }) : row && row.change != null ? T("today {move}", { move: pctTxt(row.change) }) : ""].filter(Boolean).join(" · ");
   return (
     <a className="mention asset" href={assetHref(a.key)} title={tip}>

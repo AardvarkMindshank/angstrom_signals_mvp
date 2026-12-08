@@ -4666,5 +4666,6 @@
   "Stretch: how far price has run up or down within its recent range (1 to 4 weeks). Stretched up is not a reason to sell.": "Stretch：最近のレンジ（1〜4週間）の中で価格がどこまで上下に進んだか。上に伸びていても売る理由にはなりません。",
   "Flow: whether volume is backing the rises or the falls, over days to weeks.": "Flow：出来高が上昇と下落のどちらを支えているか。数日〜数週間の目安。",
   "Sonar: chart markers over a band of moving averages that flag trend turns and momentum.": "Sonar：移動平均の帯の上に表示され、トレンドの転換や勢いを示すチャートのマーカー。",
-  "Funnel: checks a pool of assets against your Sets step by step, from long timeframes down to the hour; what's left are the matches.": "ファネル：資産のグループを Sets で段階的に絞り込み、長い時間軸から1時間足まで確認します。残ったものが一致した銘柄です。"
+  "Funnel: checks a pool of assets against your Sets step by step, from long timeframes down to the hour; what's left are the matches.": "ファネル：資産のグループを Sets で段階的に絞り込み、長い時間軸から1時間足まで確認します。残ったものが一致した銘柄です。",
+  "{name}, followed through the {fund} fund": "{name}（{fund} ファンドで追跡）"
 }
