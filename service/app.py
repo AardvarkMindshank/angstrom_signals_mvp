@@ -138,6 +138,12 @@ class Cache:
             hit = self.data.get(key)
             return hit[1] if hit and time.time() - hit[0] < self.ttl else None
 
+    def drop(self, keep):
+        """Forget every entry whose key keep() rejects (e.g. one member's tables after they change a funnel)."""
+        with self.lock:
+            for k in [k for k in self.data if not keep(k)]:
+                self.data.pop(k, None)
+
     def put(self, key, value):
         with self.lock:
             if len(self.data) >= self.size:
@@ -734,10 +740,12 @@ def funnels_step(step: str, ask: FunnelAsk, who: Member = Depends(member)):
         return fp.apply(who.db, who.id, ask.funnel, ask.action or {}, ask.lang)
     if step == "provided":
         return fp.provided(who.db, who.id, ask.kind, ask.market, ask.direction, ask.lang)
-    if step == "save":
-        return fp.save(who.db, who.id, ask.funnel, ask.lang)
-    if step == "delete":
-        return fp.delete(who.db, who.id, ask.id or "", ask.lang)
+    if step in ("save", "delete"):
+        # The member's Watchlists tables and funnel overview were kept for a few minutes: start them afresh.
+        from service import signals as sig
+        sig.forget(who.id)
+        _signals_cache.drop(lambda k: k[0] != who.id)
+        return fp.save(who.db, who.id, ask.funnel, ask.lang) if step == "save" else fp.delete(who.db, who.id, ask.id or "", ask.lang)
     raise HTTPException(404, "Unknown step.")
 
 
@@ -1022,7 +1030,7 @@ def tides(lang: str = Query("en", max_length=8), range: str = Query("1Y", max_le
 
 # ---- ₿ 📈 the Signals tables ----------------------------------------------------------------------------------------------
 
-_signals_cache = Cache(60, 2000)
+_signals_cache = Cache(300, 2000)      # 5 minutes (8 Dec 2026, was 1); a watchlist change asks with fresh=true
 
 
 @app.get("/signals")

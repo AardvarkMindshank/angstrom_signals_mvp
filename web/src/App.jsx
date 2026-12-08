@@ -17,6 +17,7 @@ import { call } from "./lib/service.js";
 import { settleZone, preferences } from "./lib/account.js";
 import { play as playSound, soundFor } from "./lib/sound.js";
 import { useUnread, seen, adminCount } from "./lib/unread.js";
+import { warmAll } from "./lib/signalsCache.js";
 
 // 🔴 The dot on a page's button (8 Dec 2026): Snapshot when "What changed" has a Trend crossing since you last
 // looked; Journal when new trades or a weekly review came in (amber when an exchange connection stopped syncing).
@@ -159,6 +160,9 @@ export default function App() {
     if (!account) return;
     const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 1500));
     idle(() => Object.values(LOAD).forEach((load) => load().catch(() => {})));
+    // ⚡ The Watchlists tables, a few seconds after the app opens, so they open fresh (8 Dec 2026).
+    const t = setTimeout(() => idle(() => warmAll(account.settings)), 4000);
+    return () => clearTimeout(t);
   }, [!!account]);
 
   if (!ready) return <Boot />;

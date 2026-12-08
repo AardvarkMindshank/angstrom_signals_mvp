@@ -1,0 +1,35 @@
+// ⚡ The Watchlists tables kept in this browser (8 Dec 2026). Each table is stored with when it arrived:
+// under two minutes old it is shown as it is, with no refetch and no dimming; older, it shows at once and the fresh one
+// replaces it. warm() fetches the tables for crypto and equities in the background soon after the app opens, so
+// the first visit, and switching between crypto and equities, open on a fresh table.
+import { call } from "./service.js";
+import { lang } from "./i18n.js";
+
+export const FRESH_MS = 2 * 60000;
+export const keyOf = (market, mode, pick, stage) => `mn_sig_${market}_${mode || ""}_${pick || ""}_${stage || ""}`;
+
+export function kept(key) {
+  try { return JSON.parse(localStorage.getItem(key)) || null; } catch (e) { return null; }
+}
+export const fresh = (t) => !!(t && t._at && Date.now() - t._at < FRESH_MS);
+
+export function keep(key, table) {
+  try { localStorage.setItem(key, JSON.stringify({ ...table, _at: Date.now() })); } catch (e) { /* full or private window */ }
+}
+
+const pending = {};
+// One market's table in the member's saved view (their watchlist, or the funnel and stage they left it on).
+export function warm(market) {
+  const key = keyOf(market);
+  if (fresh(kept(key)) || pending[key]) return pending[key] || Promise.resolve();
+  pending[key] = call(`/signals?${new URLSearchParams({ market, lang })}`, { timeout: 60000 })
+    .then((g) => keep(key, g)).catch(() => {}).finally(() => { delete pending[key]; });
+  return pending[key];
+}
+
+// The markets this member trades, one after the other (gentle on the service).
+export async function warmAll(settings) {
+  const s = settings || {};
+  const markets = [s.trade_crypto !== false && "crypto", s.trade_equities !== false && "equity"].filter(Boolean);
+  for (const m of markets) await warm(m);
+}

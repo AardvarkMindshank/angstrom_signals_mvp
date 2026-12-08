@@ -10,8 +10,10 @@ columns(): what the column chooser can offer (the starter Groups, provided Sets,
 """
 from __future__ import annotations
 
+import json
 import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
 import i18n
@@ -19,6 +21,9 @@ import i18n
 _cells: dict = {}                # (asset key, column fingerprint, stamp) -> evaluated column cells
 _fields: dict = {}               # (asset key, stamp) -> readings worked out here
 _lock = threading.Lock()
+_funnels_seen: dict = {}         # (member, market, what they've seen) -> (time, the funnels with their states), kept briefly
+FUNNEL_KEEP = 120                # seconds: switching funnel or stage reuses them instead of reloading every funnel
+_pool = ThreadPoolExecutor(max_workers=8)    # the table's database reads, side by side (8 Dec 2026)
 KEYS = {"crypto": ("funnel_pick", "funnel_stage", "crypto_table"), "equity": ("eq_funnel_pick", "eq_funnel_stage", "equity_table")}
 
 
@@ -36,6 +41,25 @@ def _remember(store: dict, key, value, limit: int = 4000):
             store.clear()
         store[key] = value
     return value
+
+
+def forget(uid: str) -> None:
+    """Drop this member's kept funnel overviews (after they save or delete a funnel)."""
+    with _lock:
+        for k in [k for k in _funnels_seen if k[0] == uid]:
+            _funnels_seen.pop(k, None)
+
+
+def _both(*calls):
+    """Run independent reads at the same time; each answers its value, or its fallback when it fails."""
+    futures = [(_pool.submit(fn), fallback) for fn, fallback in calls]
+    out = []
+    for fut, fallback in futures:
+        try:
+            out.append(fut.result())
+        except Exception:
+            out.append(fallback)
+    return out
 
 
 def _prefs(db, uid: str) -> dict:
@@ -86,28 +110,37 @@ def funnel_view(db, uid: str, market: str, settings: dict, pick: str | None, sta
     import funnel_view as fv
     import snapshot_view as sv
 
-    funnels = [f for f in fv.load_funnels(db, uid) if (f.get("market") or "crypto") == market]
     out = {"funnels": [], "picked": None, "stage": None, "choices": [], "assets": {}, "states": {}, "f": None}
+    baseline = settings.get("funnel_seen") if isinstance(settings.get("funnel_seen"), dict) else {}
+    memo_key = (uid, market, json.dumps(baseline, sort_keys=True, default=str))
+    kept = _funnels_seen.get(memo_key)
+    if kept and time.time() - kept[0] < FUNNEL_KEEP:
+        funnels, universe, pool, rows, all_states = kept[1]
+    else:
+        funnels, universe = _both((lambda: [f for f in fv.load_funnels(db, uid) if (f.get("market") or "crypto") == market], []),
+                                  (lambda: fv.load_universe(db, market), {}))
+        if not funnels:
+            return out
+        pool = sum(1 for u in universe.values() if u.get("included"))
+        loaded = _both(*[((lambda f=f: (fv.load_coins(db, f["id"]), fv.last_runs(db, f["id"], len(f["stages"])))), None)
+                         for f in funnels])
+        rows, all_states = [], {}
+        for f, got in zip(funnels, loaded):
+            if got is None:
+                continue
+            coins, runs = got
+            states = fv.states(f, coins)
+            all_states[f["id"]] = (states, runs)
+            before = baseline.get(str(f["id"])) if str(f["id"]) in baseline else None
+            new, _ = sv.candidate_changes(before, fv.coins_for("candidate", states))
+            rows.append({"id": f["id"], "name": f["name"], "direction": f["direction"],
+                         "dir_icon": fv.fn.DIRECTION_ICONS.get(f["direction"], ""), "paused": bool(f.get("paused")),
+                         "checked": funnel_rows.status(f, runs), "line": fv.counts_line(f, states, pool),
+                         "chips": funnel_rows.chips(f, states, len(new), funnel_runner.hover(f))})
+        rows = funnel_rows.order(rows)
+        _remember(_funnels_seen, memo_key, (time.time(), (funnels, universe, pool, rows, all_states)), limit=400)
     if not funnels:
         return out
-    universe = fv.load_universe(db, market)
-    baseline = settings.get("funnel_seen") if isinstance(settings.get("funnel_seen"), dict) else {}
-    pool = sum(1 for u in universe.values() if u.get("included"))
-    rows, all_states = [], {}
-    for f in funnels:
-        try:
-            coins, runs = fv.load_coins(db, f["id"]), fv.last_runs(db, f["id"], len(f["stages"]))
-        except Exception:
-            continue
-        states = fv.states(f, coins)
-        all_states[f["id"]] = (states, runs)
-        before = baseline.get(str(f["id"])) if str(f["id"]) in baseline else None
-        new, _ = sv.candidate_changes(before, fv.coins_for("candidate", states))
-        rows.append({"id": f["id"], "name": f["name"], "direction": f["direction"],
-                     "dir_icon": fv.fn.DIRECTION_ICONS.get(f["direction"], ""), "paused": bool(f.get("paused")),
-                     "checked": funnel_rows.status(f, runs), "line": fv.counts_line(f, states, pool),
-                     "chips": funnel_rows.chips(f, states, len(new), funnel_runner.hover(f))})
-    rows = funnel_rows.order(rows)
     out["funnels"] = rows
     if not rows:
         return out
@@ -186,28 +219,18 @@ def rows_for(db, kind: str, watch: dict, specs: list[dict], fview: dict | None, 
     from scoring import calculate_indicators
 
     keys = [ms.asset_market_key(kind, aid) for aid in watch]
-    shared = ms.load_shared_market(db, keys)
-    counts, crowd, comments = {}, {}, {}
-    try:
-        counts = ms.holder_counts(db)
-    except Exception:
-        pass
-    try:
-        crowd = ms.sentiment_crowd(db, keys)
-    except Exception:
-        pass
-    try:
-        comments = ms.sentiment_comment_lists(db, keys)
-    except Exception:
-        pass
     extra = [c for c in specs if not c["cluster"]]
     fp = tc.fingerprint(specs)
     engine = "crypto" if kind == "Crypto" else "equity"
-    intraday = {}
     later = [c for c in extra if c["doc"] is not None and not tc.daily_only(c["doc"])]
-    if later:
-        intraday = column_answers.load(db, sorted({column_answers.def_hash(c["doc"]) for c in later}),
-                                       [f"{engine}:{a if kind == 'Crypto' else str(a).upper()}" for a in watch])
+    # The five reads don't depend on each other: run them side by side (8 Dec 2026, they ran one after another).
+    shared, counts, crowd, comments, intraday = _both(
+        (lambda: ms.load_shared_market(db, keys), {}),
+        (lambda: ms.holder_counts(db), {}),
+        (lambda: ms.sentiment_crowd(db, keys), {}),
+        (lambda: ms.sentiment_comment_lists(db, keys), {}),
+        (lambda: column_answers.load(db, sorted({column_answers.def_hash(c["doc"]) for c in later}),
+                                     [f"{engine}:{a if kind == 'Crypto' else str(a).upper()}" for a in watch]) if later else {}, {}))
     subject = _subject(db)
     hour = datetime.now(timezone.utc).strftime("%Y-%m-%d %H")
     out = []
@@ -285,8 +308,10 @@ def build(db, uid: str, market: str, lang: str, mode: str | None, pick: str | No
         mode = mode or ("funnel" if s.get(mode_key) == "funnel" else "watchlist")
         pick = pick or s.get(pick_key)
         stage = stage or s.get(stage_key)
-        specs = specs_for(db, s)
-        fview = funnel_view(db, uid, market, s, pick, stage) if mode == "funnel" else None
+        t1 = time.time()
+        specs, fview = _both((lambda: specs_for(db, s), []),
+                             ((lambda: funnel_view(db, uid, market, s, pick, stage)) if mode == "funnel" else (lambda: None), None))
+        t2 = time.time()
         watch = fview["assets"] if fview is not None else own
         rows = rows_for(db, kind, watch, specs, fview, own)
         out = {"market": market, "mode": mode, "columns": [_column_head(c) for c in specs], "rows": rows,
@@ -294,7 +319,8 @@ def build(db, uid: str, market: str, lang: str, mode: str | None, pick: str | No
                          "extra": s.get("show_extra_metrics", True) is not False}}
         if fview is not None:
             out["funnel"] = {k: fview.get(k) for k in ("funnels", "picked", "stage", "choices", "line", "health", "count", "more")}
-        print(f"signals: {market} {mode} {len(rows)} rows in {time.time() - started:.1f}s", flush=True)
+        print(f"signals: {market} {mode} {len(rows)} rows in {time.time() - started:.1f}s "
+              f"(prefs {t1 - started:.1f}s, columns and funnels {t2 - t1:.1f}s, rows {time.time() - t2:.1f}s)", flush=True)
         return out
 
 

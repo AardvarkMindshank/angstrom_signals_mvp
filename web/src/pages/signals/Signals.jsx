@@ -15,6 +15,7 @@ import SentSpark from "../../components/SentSpark.jsx";
 import { sentimentHistory } from "../../lib/sentimentHistory.js";
 import { useSwitch, linkProps, Busy } from "../../components/Switch.jsx";
 import FunnelShape from "./FunnelShape.jsx";
+import { keyOf, kept, keep, fresh, warm } from "../../lib/signalsCache.js";
 
 // ₿ Crypto Signals and 📈 Equity Signals: your watchlist (or a funnel's assets at one stage) with the readings you
 // choose as columns. The data service works every column out as the classic tables do (service/signals.py).
@@ -55,13 +56,24 @@ export default function Signals({ market: wanted, account }) {
   const box = useRef(null);
 
   // The last table seen opens at once (kept in this browser), then the fresh one replaces it.
-  const memoKey = `mn_sig_${market}_${view.mode || ""}_${view.pick || ""}_${view.stage || ""}`;
-  useEffect(() => { setView({}); const m = memo(market); setDraft(m.q || ""); setQuick(m.quick || {}); try { setGot(JSON.parse(localStorage.getItem(`mn_sig_${market}___`)) || null); } catch (e) { setGot(null); } }, [market]);
+  const memoKey = keyOf(market, view.mode, view.pick, view.stage);
+  useEffect(() => { setView({}); const m = memo(market); setDraft(m.q || ""); setQuick(m.quick || {}); setGot(kept(keyOf(market))); }, [market]);
   useEffect(() => {
-    let live = true; setBusy(true); setErr("");
-    if (view.mode) { try { const kept = JSON.parse(localStorage.getItem(memoKey)); if (kept) setGot(kept); } catch (e) { /* private window */ } }
+    let live = true; setErr("");
+    const have = kept(memoKey);
+    if (have) setGot(have);
+    // ⚡ Under two minutes old: shown as it is, nothing to wait for (8 Dec 2026). A watchlist change (round) always refetches.
+    if (have && fresh(have) && !round) { setBusy(false); return undefined; }
+    setBusy(true);
     const q = new URLSearchParams({ market, lang, ...(view.mode ? { mode: view.mode } : {}), ...(view.pick ? { pick: view.pick } : {}), ...(view.stage ? { stage: view.stage } : {}), ...(round ? { fresh: "true" } : {}) });
-    call(`/signals?${q}`, { timeout: 60000 }).then((g) => { if (live) { setGot(g); setBusy(false); try { localStorage.setItem(memoKey, JSON.stringify(g)); } catch (e) { /* full or private */ } } })
+    call(`/signals?${q}`, { timeout: 60000 }).then((g) => {
+      if (!live) return;
+      setGot(g); setBusy(false); keep(memoKey, g);
+      if (!view.mode) keep(keyOf(market), g);
+      // The other market, ready for the switch.
+      const other = market === "crypto" ? "equity" : "crypto";
+      if (trades[other]) setTimeout(() => warm(other), 1500);
+    })
       .catch((e) => { if (live) { setBusy(false); setErr(e.status === 0 ? T("The table service isn't reachable just now. Please try again in a minute.") : T("The table couldn't load just now. Please try again.")); } });
     return () => { live = false; };
   }, [market, view.mode, view.pick, view.stage, round]);
