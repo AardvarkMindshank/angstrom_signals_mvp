@@ -1,0 +1,49 @@
+{
+ "search#parts": [
+  2.048,
+  1.664,
+  2.0693333333333332
+ ],
+ "search": 6.481333333333334,
+ "topic#parts": [
+  2.496,
+  2.752,
+  1.856
+ ],
+ "topic": 7.804,
+ "bell#parts": [
+  1.6,
+  4.096,
+  3.477333333333333
+ ],
+ "bell": 9.873333333333333,
+ "settings#parts": [
+  2.304,
+  1.856
+ ],
+ "settings": 4.51,
+ "help#parts": [
+  1.9413333333333334,
+  1.8986666666666667,
+  2.048,
+  2.4106666666666667,
+  4.266666666666667
+ ],
+ "help": 13.965333333333334,
+ "recap#parts": [
+  2.304,
+  1.6426666666666667
+ ],
+ "recap": 4.296666666666667,
+ "_intro#parts": [
+  1.5573333333333332
+ ],
+ "_intro#text": "Search, alerts and help.",
+ "_intro": 1.5573333333333332,
+ "_outro#parts": [
+  3.328,
+  3.1573333333333333
+ ],
+ "_outro#text": "That was Search, alerts and help, brought to you by Market Navi. | Join us at Market Navi dot A-I. It's free to start.",
+ "_outro": 6.835333333333334
+}

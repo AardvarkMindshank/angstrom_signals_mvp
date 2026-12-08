@@ -1,0 +1,42 @@
+[
+ {
+  "id": "chips",
+  "title": "One click each",
+  "start": 4.3
+ },
+ {
+  "id": "on",
+  "title": "Adding one",
+  "start": 15.6
+ },
+ {
+  "id": "sonar",
+  "title": "Sonar",
+  "start": 28.7
+ },
+ {
+  "id": "buildup",
+  "title": "Dot build-up",
+  "start": 40.8
+ },
+ {
+  "id": "volume",
+  "title": "Volume",
+  "start": 56.7
+ },
+ {
+  "id": "markers",
+  "title": "Sonar markers",
+  "start": 65.0
+ },
+ {
+  "id": "more",
+  "title": "More options",
+  "start": 76.4
+ },
+ {
+  "id": "recap",
+  "title": "In short",
+  "start": 84.1
+ }
+]

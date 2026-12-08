@@ -1,0 +1,63 @@
+1
+00:00:00,000 --> 00:00:03,180
+The Readings tab starts with where the three readings stand,
+
+2
+00:00:03,230 --> 00:00:05,557
+from the last finished daily candle.
+
+3
+00:00:05,607 --> 00:00:08,979
+Each with a word for it, and a line showing how it got there.
+
+4
+00:00:09,616 --> 00:00:13,884
+Above them, the market state: trending up or down, or moving sideways.
+
+5
+00:00:14,508 --> 00:00:16,664
+Then what's behind each reading.
+
+6
+00:00:16,714 --> 00:00:21,963
+The Trend is the average of its parts: moving averages, and how far price sits from them.
+
+7
+00:00:22,013 --> 00:00:25,556
+Each part on the same scale, so you can see which one is pulling.
+
+8
+00:00:26,176 --> 00:00:28,417
+The same for Stretch and for Flow.
+
+9
+00:00:33,946 --> 00:00:38,363
+And at the bottom, the raw figures behind it all, for anyone who wants the numbers.
+
+10
+00:00:38,978 --> 00:00:40,473
+Now is today.
+
+11
+00:00:40,523 --> 00:00:43,489
+Last thirty days shows the readings day by day.
+
+12
+00:00:43,539 --> 00:00:47,551
+And Evidence shows how the readings have lined up with what price did next,
+
+13
+00:00:47,601 --> 00:00:49,907
+honestly, including when they didn't.
+
+14
+00:00:56,138 --> 00:00:59,105
+Three readings, each explained part by part,
+
+15
+00:00:59,155 --> 00:01:01,951
+with their history and the evidence behind them.
+
+16
+00:01:02,001 --> 00:01:05,117
+They describe the market now. They're not forecasts.

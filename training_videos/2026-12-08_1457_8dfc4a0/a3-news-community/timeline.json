@@ -1,0 +1,40 @@
+{
+ "steps": [
+  {
+   "id": "score",
+   "start": 0.001,
+   "say": "The News tab scores the latest articles about the asset, | from minus one hundred to plus one hundred. | Each dot is one article, and the summary says what the headlines have in common."
+  },
+  {
+   "id": "time",
+   "start": 11.512,
+   "say": "Sentiment over time shows how the tone has moved, over one month, three, or all of it."
+  },
+  {
+   "id": "stories",
+   "start": 17.163,
+   "say": "Then the stories themselves, with their outlets. | Click one to read it."
+  },
+  {
+   "id": "community",
+   "start": 26.221999999999998,
+   "say": "Community is where members have their say. | Agree or disagree with Market Navi's reading of the news, | or give your own score."
+  },
+  {
+   "id": "comments",
+   "start": 34.742,
+   "say": "And comments: short notes from members on the latest reading, | with a thumbs up or down. | Older comments stay, marked with the reading they were about and what price did since."
+  },
+  {
+   "id": "recap",
+   "start": 45.604,
+   "say": "The news, scored and summed up, | and the community's view beside it. | Disagree with a score? Say so: it helps everyone."
+  }
+ ],
+ "zooms": [],
+ "end": 60.532,
+ "size": [
+  1920,
+  1080
+ ]
+}

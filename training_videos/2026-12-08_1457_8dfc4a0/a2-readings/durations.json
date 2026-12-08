@@ -1,0 +1,50 @@
+{
+ "stand#parts": [
+  2.88,
+  2.026666666666667,
+  3.072
+ ],
+ "stand": 8.678666666666667,
+ "state#parts": [
+  3.968
+ ],
+ "state": 3.968,
+ "behind#parts": [
+  1.856,
+  4.949333333333334,
+  3.2426666666666666
+ ],
+ "behind": 10.748,
+ "stretchflow#parts": [
+  1.9413333333333334
+ ],
+ "stretchflow": 1.9413333333333334,
+ "context#parts": [
+  4.117333333333334
+ ],
+ "context": 4.117333333333334,
+ "views#parts": [
+  1.1946666666666668,
+  2.6666666666666665,
+  3.712,
+  2.005333333333333
+ ],
+ "views": 10.628666666666666,
+ "recap#parts": [
+  2.6666666666666665,
+  2.496,
+  2.816
+ ],
+ "recap": 8.678666666666667,
+ "_intro#parts": [
+  1.5573333333333332
+ ],
+ "_intro#text": "The readings explained.",
+ "_intro": 1.5573333333333332,
+ "_outro#parts": [
+  3.2213333333333334,
+  3.1573333333333333
+ ],
+ "_outro#text": "That was the readings explained, brought to you by Market Navi. | Join us at Market Navi dot A-I. It's free to start.",
+ "_outro": 6.728666666666666
+}

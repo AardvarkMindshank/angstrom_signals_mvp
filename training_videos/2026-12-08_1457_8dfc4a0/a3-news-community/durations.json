@@ -1,0 +1,46 @@
+{
+ "score#parts": [
+  3.1146666666666665,
+  2.517333333333333,
+  4.224
+ ],
+ "score": 10.556,
+ "time#parts": [
+  4.714666666666667
+ ],
+ "time": 4.714666666666667,
+ "stories#parts": [
+  2.4106666666666667,
+  1.4506666666666668
+ ],
+ "stories": 4.211333333333333,
+ "community#parts": [
+  2.24,
+  3.1573333333333333,
+  1.4506666666666668
+ ],
+ "community": 7.548,
+ "comments#parts": [
+  3.2,
+  1.6426666666666667,
+  4.352
+ ],
+ "comments": 9.894666666666666,
+ "recap#parts": [
+  1.7493333333333334,
+  1.8773333333333333,
+  2.7946666666666666
+ ],
+ "recap": 7.121333333333333,
+ "_intro#parts": [
+  1.6426666666666667
+ ],
+ "_intro#text": "The news and the community.",
+ "_intro": 1.6426666666666667,
+ "_outro#parts": [
+  3.541333333333333,
+  3.1573333333333333
+ ],
+ "_outro#text": "That was the news and the community, brought to you by Market Navi. | Join us at Market Navi dot A-I. It's free to start.",
+ "_outro": 7.048666666666667
+}
