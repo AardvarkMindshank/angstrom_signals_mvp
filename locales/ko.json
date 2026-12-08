@@ -4625,5 +4625,12 @@
   "Each bar runs from the day you opened a trade to the day you closed it, or to today if it's still open.": "각 막대는 거래를 연 날부터 청산한 날까지, 아직 보유 중이면 오늘까지를 나타냅니다.",
   "opened {d}": "{d} 진입",
   "A faded start means the trade was opened before {d}.": "막대 시작이 흐리면 {d} 이전에 연 거래입니다.",
-  "{n} more in the Trade log": "Trade Log에 {n}건 더"
+  "{n} more in the Trade log": "Trade Log에 {n}건 더",
+  "Crew": "크루",
+  "Crew · AI": "크루 · AI",
+  "A MarketNavi crew character. Written by AI from the app's own readings. Not advice.": "MarketNavi 크루 캐릭터입니다. 앱 자체 데이터를 바탕으로 AI가 작성합니다. 조언이 아닙니다.",
+  "Crew posts are written by AI from the app's readings; hide them in Settings › Chat & privacy.": "크루 게시물은 앱 데이터를 바탕으로 AI가 작성합니다. 설정 › 채팅 및 개인정보에서 숨길 수 있습니다.",
+  "The crew": "크루",
+  "The Captain and his crew post now and then in Comments and Chat: a point from the app's readings with a little humour, written by AI. Not advice.": "선장과 크루가 댓글과 채팅에 가끔 글을 올립니다. 앱 데이터의 한 가지 내용을 약간의 유머와 함께 AI가 작성합니다. 조언이 아닙니다.",
+  "Show the crew's posts": "크루 게시물 보기"
 }

@@ -13,7 +13,7 @@ import DemoLab from "./DemoLab.jsx";
 // worker (beta_worker.py). The NDA tools, AI provider choice and page timings stay in the classic app.
 export const ADMIN_ICONS = ["users", "message-square-text", "flag", "ticket", "ban", "shield", "check", "x", "trash", "image", "mail", "user-plus", "user-check", "pause", "play", "chevron-up", "chevron-down", "download", "eye", "server-cog", "external-link", "clapperboard", "link", "unlink", "send", "flask-conical", "refresh-cw", "search", "pencil", "lock"];
 
-const SECTIONS = [["members", "users", "Members"], ["feedback", "message-square-text", "Feedback"], ["reports", "flag", "Reported comments"], ["beta", "ticket", "Beta requests"], ["blacklist", "ban", "Blacklist"], ["system", "server-cog", "System"], ["tiktok", "clapperboard", "TikTok"], ["bulletins", "megaphone", "Bulletins"], ["broadcast", "send", "Broadcast"], ["lab", "flask-conical", "Demo trading lab"]];
+const SECTIONS = [["members", "users", "Members"], ["feedback", "message-square-text", "Feedback"], ["reports", "flag", "Reported comments"], ["beta", "ticket", "Beta requests"], ["blacklist", "ban", "Blacklist"], ["system", "server-cog", "System"], ["tiktok", "clapperboard", "TikTok"], ["bulletins", "megaphone", "Bulletins"], ["crew", "anchor", "Crew"], ["broadcast", "send", "Broadcast"], ["lab", "flask-conical", "Demo trading lab"]];
 
 const FEEDBACK_STATUS = { submitted: "Submitted", under_review: "Under review", accepted: "Accepted", in_development: "In development", in_production: "In production", rejected: "Rejected", closed: "Closed" };
 const FEEDBACK_NEXT = { submitted: ["under_review"], under_review: ["accepted", "rejected"], accepted: ["in_development"], in_development: ["in_production"], in_production: ["closed"], rejected: ["closed"] };
@@ -69,6 +69,7 @@ export default function Admin({ section, account }) {
         {on === "system" && <System when={when} />}
         {on === "tiktok" && <TikTok />}
         {on === "bulletins" && <Bulletins when={when} />}
+        {on === "crew" && <Crew when={when} />}
         {on === "broadcast" && <Broadcast when={when} />}
         {on === "lab" && <DemoLab when={when} />}
       </div>
@@ -773,6 +774,63 @@ function TikTok() {
           )}
         </section>
       )}
+    </>
+  );
+}
+
+// ⚓ The crew (crew_posts.py, 8 Dec 2026): the posts the crew wrote for Comments and Chat. "Check first" keeps new
+// ones waiting here for Publish or Remove; "Automatic" sends them out as they are written. Removing a published one
+// hides it from the list only: delete it in the chat or comments too if needed.
+const CREW_NAMES = { cap: "The Captain", mate: "The First Mate", nav: "The Navigator", deck: "The Deckhand", admiral: "The Admiral", cook: "The Ship's Cook", cat: "The Ship's Cat", rat: "The Ship's Rat" };
+function Crew({ when }) {
+  const [rows, setRows] = useState(null);
+  const [modeOn, setModeOn] = useState("check");
+  const [note, setNote] = useState("");
+  const load = () => supabase.from("crew_posts").select("*").order("created_at", { ascending: false }).limit(60)
+    .then(({ data, error }) => setRows(error ? { error: true } : data || []));
+  useEffect(() => {
+    load();
+    supabase.from("app_settings").select("value").eq("key", "crew_mode").limit(1)
+      .then(({ data }) => { const v = data && data[0] && data[0].value; setModeOn(v === "auto" || (v && v.mode === "auto") ? "auto" : "check"); });
+  }, []);
+  const setMode = async (m) => {
+    const { error } = await supabase.rpc("app_setting_set", { p_key: "crew_mode", p_patch: { mode: m } });
+    if (!error) setModeOn(m);
+    setNote(error ? "That could not be saved." : m === "auto" ? "Automatic: new crew posts go out as they are written." : "Check first: new crew posts wait here.");
+  };
+  const decide = async (r, status) => {
+    const { error } = await supabase.from("crew_posts").update({ status }).eq("id", r.id);
+    setNote(error ? "That could not be saved." : status === "published" ? "Published: it goes out within 5 minutes." : "Removed.");
+    load();
+  };
+  const pending = (rows || []).filter && (rows || []).filter((r) => r.status === "pending");
+  if (rows === null) return <p className="m">Loading…</p>;
+  if (rows.error) return <p className="m">The crew isn't set up yet. Run sql/2027-01-14_crew_posts.sql in the Supabase SQL editor.</p>;
+  return (
+    <>
+      <p className="m">The crew write a few posts a day (06:00, 09:00, 12:00, 15:00, 18:00 and 21:00 Bangkok) from the app's readings: the Morning Outlook, Ripples' busiest stories, the market sentiment and any breaking news. The Captain announces breaking news straight away.</p>
+      <div className="row" style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+        <b>New posts:</b>
+        <button type="button" className={modeOn === "check" ? "primary" : "ghost"} aria-pressed={modeOn === "check"} onClick={() => setMode("check")}>Check first</button>
+        <button type="button" className={modeOn === "auto" ? "primary" : "ghost"} aria-pressed={modeOn === "auto"} onClick={() => setMode("auto")}>Automatic</button>
+        {pending.length > 1 && <button type="button" className="ghost" onClick={async () => { for (const r of pending) await supabase.from("crew_posts").update({ status: "published" }).eq("id", r.id); setNote("All published: they go out within 5 minutes."); load(); }}>Publish all {pending.length}</button>}
+      </div>
+      {note && <p className="m" role="status">{note}</p>}
+      {!rows.length && <p className="m">No crew posts yet. The first are written at the next slot.</p>}
+      {rows.map((r) => (
+        <section key={r.id} className="admsec" style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
+          <img src={`${import.meta.env.BASE_URL}crew/${r.crew}.jpg`} alt="" width="44" height="44" style={{ borderRadius: 999, flex: "none" }} />
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <p className="m">{CREW_NAMES[r.crew] || r.crew} · {r.kind === "comment" ? `comment on ${r.asset_key}` : r.kind === "reply" ? "reply to the crew" : "chat"} · {when(r.created_at)} · <b>{r.status === "published" ? (r.target_id ? "out" : "going out") : r.status}</b></p>
+            <p style={{ margin: "4px 0" }}>{r.body}</p>
+            {r.why && <p className="m">From: {r.why}</p>}
+            {r.status === "pending" && <div className="row" style={{ display: "flex", gap: 8 }}>
+              <button type="button" className="primary" onClick={() => decide(r, "published")}>Publish</button>
+              <button type="button" className="ghost" onClick={() => decide(r, "removed")}>Remove</button>
+            </div>}
+          </div>
+        </section>
+      ))}
     </>
   );
 }

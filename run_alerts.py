@@ -698,6 +698,14 @@ def run_background_checks() -> None:
     except Exception as exc:
         print(f"Breaking news skipped: {str(exc)[:200]}")
 
+    # ⚓ The crew in Social (crew_posts.py): a few posts a day from the app's own readings, and any approved ones out.
+    try:
+        import crew_posts
+
+        print(f"Crew: {crew_posts.run(supabase)}")
+    except Exception as exc:
+        print(f"Crew skipped: {type(exc).__name__}: {str(exc)[:160]}")
+
     # 🌊 News alerts (news_alerts.py): right after the wire, each member's assets against the news (counts only).
     try:
         import news_alerts

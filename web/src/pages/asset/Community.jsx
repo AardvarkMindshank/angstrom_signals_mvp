@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from "react";
+import { useCrew } from "../../lib/crew.js";
+import { CrewBadge } from "../../components/Social.jsx";
 import { ConfirmButton } from "../../components/Confirm.jsx";
 import Score from "../../components/Score.jsx";
 import Pill from "../../components/Pill.jsx";
@@ -151,6 +153,7 @@ function OwnScore({ mine, score, onSave }) {
 }
 
 function Note({ n, kind, act, asset, onReply }) {
+  const crewKey = useCrew()[String(n.author_id)];
   const v = n.my_vote == null ? 0 : +n.my_vote;
   const [reporting, setReporting] = useState(false);
   const [replying, setReplying] = useState(false);
@@ -158,7 +161,7 @@ function Note({ n, kind, act, asset, onReply }) {
     <div className="cnote">
       <span className="cav" aria-hidden="true">{n.avatar_url ? <img src={n.avatar_url} alt="" /> : String(n.author_name || "M").slice(0, 1)}</span>
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div><b>{n.author_name || T("Member")}</b>{n.social_score != null && <> <Score n={n.social_score} /></>} <span className="m">· {ago(n.created_at)}</span>
+        <div><b>{n.author_name || T("Member")}</b>{crewKey ? <CrewBadge /> : n.social_score != null && <> <Score n={n.social_score} /></>} <span className="m">· {ago(n.created_at)}</span>
           {n.responded_score != null && kind === "comment" && <span className="m"> · {T("at a sentiment of {s}", { s: signed(n.responded_score) })}</span>}</div>
         <div>{n.body}</div>
         <div className="cacts">

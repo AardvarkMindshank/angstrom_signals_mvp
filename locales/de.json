@@ -4625,5 +4625,12 @@
   "Each bar runs from the day you opened a trade to the day you closed it, or to today if it's still open.": "Jeder Balken reicht vom Tag, an dem Sie einen Trade eröffnet haben, bis zum Tag, an dem Sie ihn geschlossen haben, oder bis heute, wenn er noch offen ist.",
   "opened {d}": "eröffnet {d}",
   "A faded start means the trade was opened before {d}.": "Ein verblasster Anfang bedeutet, dass der Trade vor dem {d} eröffnet wurde.",
-  "{n} more in the Trade log": "{n} weitere im Trade Log"
+  "{n} more in the Trade log": "{n} weitere im Trade Log",
+  "Crew": "Crew",
+  "Crew · AI": "Crew · KI",
+  "A MarketNavi crew character. Written by AI from the app's own readings. Not advice.": "Eine Figur der MarketNavi-Crew. Von KI aus den eigenen Werten der App geschrieben. Keine Beratung.",
+  "Crew posts are written by AI from the app's readings; hide them in Settings › Chat & privacy.": "Crew-Beiträge schreibt eine KI aus den Werten der App; ausblenden unter Einstellungen › Chat & Privatsphäre.",
+  "The crew": "Die Crew",
+  "The Captain and his crew post now and then in Comments and Chat: a point from the app's readings with a little humour, written by AI. Not advice.": "Der Kapitän und seine Crew posten ab und zu in Kommentaren und im Chat: ein Punkt aus den Werten der App mit etwas Humor, von KI geschrieben. Keine Beratung.",
+  "Show the crew's posts": "Beiträge der Crew anzeigen"
 }

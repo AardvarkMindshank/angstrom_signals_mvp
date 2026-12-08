@@ -4625,5 +4625,12 @@
   "Each bar runs from the day you opened a trade to the day you closed it, or to today if it's still open.": "Setiap batang berjalan dari hari Anda membuka trade hingga hari Anda menutupnya, atau hingga hari ini jika masih terbuka.",
   "opened {d}": "dibuka {d}",
   "A faded start means the trade was opened before {d}.": "Awal yang memudar berarti trade dibuka sebelum {d}.",
-  "{n} more in the Trade log": "{n} lainnya di Trade Log"
+  "{n} more in the Trade log": "{n} lainnya di Trade Log",
+  "Crew": "Kru",
+  "Crew · AI": "Kru · AI",
+  "A MarketNavi crew character. Written by AI from the app's own readings. Not advice.": "Karakter kru MarketNavi. Ditulis oleh AI dari data aplikasi sendiri. Bukan saran.",
+  "Crew posts are written by AI from the app's readings; hide them in Settings › Chat & privacy.": "Postingan kru ditulis oleh AI dari data aplikasi; sembunyikan di Pengaturan › Chat & privasi.",
+  "The crew": "Kru",
+  "The Captain and his crew post now and then in Comments and Chat: a point from the app's readings with a little humour, written by AI. Not advice.": "Kapten dan krunya sesekali memposting di Komentar dan Chat: satu poin dari data aplikasi dengan sedikit humor, ditulis oleh AI. Bukan saran.",
+  "Show the crew's posts": "Tampilkan postingan kru"
 }

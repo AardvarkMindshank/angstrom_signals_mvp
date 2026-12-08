@@ -3079,3 +3079,7 @@ a.jdotcol:hover { box-shadow: inset 0 0 0 1.5px var(--ang-muted); }
 .pftip .m { color: rgba(255,255,255,.75); } .pftip .good { color: #86efc4; } .pftip .bad { color: #fca5b0; }
 .pfnote { font-size: 12px; margin: 0; }
 @media (max-width: 760px) { .pfchart { height: 150px; } .pfbig > b:first-child { font-size: 26px; } }
+
+/* ⚓ the crew badge (8 Dec 2026) */
+.crewbadge { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 700; color: #7d5a0b; background: #fbf1d9; padding: 1px 7px; border-radius: 999px; margin-left: 6px; white-space: nowrap; }
+html.night .crewbadge { color: #f3d58a; background: rgba(243,199,102,.14); }

@@ -4625,5 +4625,12 @@
   "Each bar runs from the day you opened a trade to the day you closed it, or to today if it's still open.": "各バーは、トレードを開いた日から決済した日まで、まだ保有中なら今日までを示します。",
   "opened {d}": "{d} に開始",
   "A faded start means the trade was opened before {d}.": "バーの始まりが薄い場合、そのトレードは {d} より前に開かれています。",
-  "{n} more in the Trade log": "Trade Log にあと {n} 件"
+  "{n} more in the Trade log": "Trade Log にあと {n} 件",
+  "Crew": "クルー",
+  "Crew · AI": "クルー · AI",
+  "A MarketNavi crew character. Written by AI from the app's own readings. Not advice.": "MarketNavi のクルーのキャラクターです。アプリ自身のデータをもとに AI が書いています。助言ではありません。",
+  "Crew posts are written by AI from the app's readings; hide them in Settings › Chat & privacy.": "クルーの投稿はアプリのデータをもとに AI が書いています。設定 › チャットとプライバシーで非表示にできます。",
+  "The crew": "クルー",
+  "The Captain and his crew post now and then in Comments and Chat: a point from the app's readings with a little humour, written by AI. Not advice.": "船長とクルーがコメントやチャットにときどき投稿します。アプリのデータから一つのポイントを、少しのユーモアとともに AI が書きます。助言ではありません。",
+  "Show the crew's posts": "クルーの投稿を表示"
 }

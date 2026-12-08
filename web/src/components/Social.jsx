@@ -12,6 +12,7 @@ import { voteNote, deleteNote, postReply, replies } from "../lib/assets.js";
 import { signed } from "../lib/format.js";
 import { assetHref } from "./Search.jsx";
 import * as acct from "../lib/account.js";
+import { useCrew } from "../lib/crew.js";
 
 const ago = (iso) => {
   if (!iso) return "";
@@ -44,6 +45,9 @@ function Comments({ visible }) {
     universe().then((u) => setNames(Object.fromEntries(u.map((a) => [a.key, a.symbol])))).catch(() => {});
   }, []);
   const [reps, setReps] = useState({});
+  const crew = useCrew();
+  const [hideCrew, setHideCrew] = useState(false);
+  useEffect(() => { acct.preferences().then((p) => setHideCrew(!!(p.settings || {}).hide_crew)).catch(() => {}); }, []);
   const load = () => keys.length && Promise.all([social.stream(keys), replies()]).then(([r, rs]) => {
     const by = {}; rs.forEach((x) => { (by[x.comment_id] = by[x.comment_id] || []).push(x); });
     Object.values(by).forEach((l) => l.sort((a, b) => String(a.created_at).localeCompare(String(b.created_at))));
@@ -56,7 +60,8 @@ function Comments({ visible }) {
   const label = (k) => (k === "Mood|crypto" ? T("Crypto market") : k === "Mood|stock" ? T("Stock market") : k === "Tides|macro" ? T("Tides") : names[k] || k.split("|")[1]);
   // Five kinds: crypto assets, stocks, the two market moods (the Market sentiment page) and the Tides.
   const KIND = { crypto: /^Crypto\|/, equity: /^Stock\|/, mood: /^Mood\|/, tides: /^Tides\|/ };
-  const shown = (rows || []).filter((r) => scope === "all" || KIND[scope].test(r.asset_key));
+  const isCrew = (r) => !!crew[String(r.author_id)];
+  const shown = (rows || []).filter((r) => (scope === "crew" ? isCrew(r) : (scope === "all" || KIND[scope].test(r.asset_key)) && !(hideCrew && isCrew(r))));
   const act = async (fn) => { try { await fn(); } catch (e) { /* the row rules said no */ } load(); };
   const [groups, setGroups] = useState([]);
   useEffect(() => { if (visible) social.communities().then(setGroups); }, [visible]);
@@ -64,9 +69,9 @@ function Comments({ visible }) {
   return (
     <>
       <div className="chips" role="group" aria-label={T("Show")} style={{ margin: "10px 0 4px", flexWrap: "wrap" }}>
-        {[["all", T("All")], ["crypto", T("Crypto")], ["equity", T("Equities")], ["mood", T("Market sentiment")], ["tides", T("Tides")]].map(([k, l]) => <button key={k} type="button" className={scope === k ? "on" : ""} aria-pressed={scope === k} onClick={() => setScope(k)}>{l}</button>)}
+        {[["all", T("All")], ["crypto", T("Crypto")], ["equity", T("Equities")], ["mood", T("Market sentiment")], ["tides", T("Tides")], ["crew", T("Crew")]].map(([k, l]) => <button key={k} type="button" className={scope === k ? "on" : ""} aria-pressed={scope === k} onClick={() => setScope(k)}>{l}</button>)}
       </div>
-      <p className="sub" style={{ margin: "4px 0 10px" }}>{T("Members' comments on your watchlist, the markets and the Tides from the last 12 hours. Earlier ones stay on each asset's Community tab, marked with the reading they were about. Open an asset's Community tab to add yours.")}</p>
+      <p className="sub" style={{ margin: "4px 0 10px" }}>{T("Members' comments on your watchlist, the markets and the Tides from the last 12 hours. Earlier ones stay on each asset's Community tab, marked with the reading they were about. Open an asset's Community tab to add yours.")} {T("Crew posts are written by AI from the app's readings; hide them in Settings › Chat & privacy.")}</p>
       {rows === null ? <p className="sub">{T("Loading…")}</p> : !shown.length ? <p className="sub">{T("No comments on the current readings.")}</p> : (
         <ol className="comments compact">
           {shown.map((n) => (
@@ -90,10 +95,12 @@ function Chat({ visible }) {
   const [who, setWho] = useState(""), [people, setPeople] = useState([]);
   const [err, setErr] = useState("");
   const [mine, setMine] = useState({ favourites: [], blocked: [], blocked_names: {} });
+  const crew = useCrew();
+  const [hideCrew, setHideCrew] = useState(false);
   const load = () => social.chat().then(setRows);
   useEffect(() => {
     social.communities().then(setGroups);
-    acct.preferences().then((p) => { const s = p.settings || {}; setMine({ favourites: (s.favourites || []).map(String), blocked: (s.blocked || []).map(String), blocked_names: s.blocked_names || {} }); }).catch(() => {});
+    acct.preferences().then((p) => { const s = p.settings || {}; setHideCrew(!!s.hide_crew); setMine({ favourites: (s.favourites || []).map(String), blocked: (s.blocked || []).map(String), blocked_names: s.blocked_names || {} }); }).catch(() => {});
   }, []);
   // ⭐ a favourite (they can message you when "Only my favourites" is chosen) or 🚫 block (their messages disappear).
   const person = {
@@ -134,7 +141,7 @@ function Chat({ visible }) {
       {err && <p className="note bad">{err}</p>}
       {rows === undefined ? <p className="sub">{T("Loading…")}</p> : rows === null ? <p className="sub">{T("The chat isn't available just now.")}</p> : !rows.length ? <p className="sub">{T("No messages yet. Say hello.")}</p> : (
         <ol className="comments compact">
-          {rows.map((n) => (
+          {rows.filter((n) => !(hideCrew && crew[String(n.author_id)])).map((n) => (
             <li key={n.id}>
               <Note n={n} kind="chat" act={act} person={person} onReply={(t) => act(() => social.post(t, null, n.id))} head={n.audience === "group" ? <span className="tag"><Icon n="users" size={13} /> {n.group_name}</span> : n.audience === "direct" ? <span className="tag"><Icon n="lock" size={13} /> {n.mine ? T("to {name}", { name: n.recipient_name || T("Member") }) : T("private")}</span> : null} />
               {n.replies.map((r) => <div key={r.id} className="reply"><Note n={r} kind="chat" act={act} person={person} reply /></div>)}
@@ -146,18 +153,21 @@ function Chat({ visible }) {
   );
 }
 
-function Note({ n, kind, act, head, person, reply, onReply }) {
+function Note({ n, kind, act, head, person: who, reply, onReply }) {
+  let person = who;
   const v = n.my_vote == null ? 0 : +n.my_vote;
   const [reporting, setReporting] = useState(false);
   const [inviting, setInviting] = useState(false);
   const [replying, setReplying] = useState(false);
   const thumb = (x) => (kind === "chat" ? social.vote(n.id, x) : voteNote(n.id, kind, x));
   const del = () => (kind === "chat" ? social.remove(n.id) : deleteNote(n.id, kind));
+  const crewKey = useCrew()[String(n.author_id)];
+  if (crewKey) person = null;               // no invites, favourites or blocking for the crew
   return (
     <div className="cnote">
       <span className="cav" aria-hidden="true">{n.avatar_url ? <img src={n.avatar_url} alt="" /> : String(n.author_name || "M").slice(0, 1)}</span>
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div className="chead"><b>{n.author_name || T("Member")}</b>{n.social_score != null && <Score n={n.social_score} />}{head}<span className="m">{ago(n.created_at)}</span></div>
+        <div className="chead"><b>{n.author_name || T("Member")}</b>{crewKey ? <CrewBadge /> : n.social_score != null && <Score n={n.social_score} />}{head}<span className="m">{ago(n.created_at)}</span></div>
         <div className="cbody">{n.body}</div>
         <div className="cacts">
           <button type="button" className={"linkish" + (v === 1 ? " on" : "")} onClick={() => act(() => thumb(v === 1 ? 0 : 1))} aria-label={T("Thumbs up")}><Icon n="thumbs-up" size={15} /> {+n.thumbs_up || 0}</button>
@@ -184,6 +194,11 @@ function Note({ n, kind, act, head, person, reply, onReply }) {
       </div>
     </div>
   );
+}
+
+// ⚓ The crew badge: a MarketNavi character, written by AI from the app's readings.
+export function CrewBadge() {
+  return <span className="crewbadge" title={T("A MarketNavi crew character. Written by AI from the app's own readings. Not advice.")}><Icon n="anchor" size={12} />{T("Crew · AI")}</span>;
 }
 
 // The reply box opens right under the message whose reply arrow was pressed.

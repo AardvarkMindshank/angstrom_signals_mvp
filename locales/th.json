@@ -4625,5 +4625,12 @@
   "Each bar runs from the day you opened a trade to the day you closed it, or to today if it's still open.": "แต่ละแท่งเริ่มจากวันที่คุณเปิดเทรดจนถึงวันที่ปิด หรือถึงวันนี้หากยังเปิดอยู่",
   "opened {d}": "เปิดเมื่อ {d}",
   "A faded start means the trade was opened before {d}.": "จุดเริ่มที่จางหมายถึงเทรดนั้นเปิดก่อน {d}",
-  "{n} more in the Trade log": "อีก {n} รายการใน Trade Log"
+  "{n} more in the Trade log": "อีก {n} รายการใน Trade Log",
+  "Crew": "ลูกเรือ",
+  "Crew · AI": "ลูกเรือ · AI",
+  "A MarketNavi crew character. Written by AI from the app's own readings. Not advice.": "ตัวละครลูกเรือของ MarketNavi เขียนโดย AI จากข้อมูลของแอปเอง ไม่ใช่คำแนะนำ",
+  "Crew posts are written by AI from the app's readings; hide them in Settings › Chat & privacy.": "โพสต์ของลูกเรือเขียนโดย AI จากข้อมูลของแอป ซ่อนได้ที่ การตั้งค่า › แชทและความเป็นส่วนตัว",
+  "The crew": "ลูกเรือ",
+  "The Captain and his crew post now and then in Comments and Chat: a point from the app's readings with a little humour, written by AI. Not advice.": "กัปตันและลูกเรือจะโพสต์ในความคิดเห็นและแชทเป็นครั้งคราว: ประเด็นจากข้อมูลของแอปพร้อมอารมณ์ขันเล็กน้อย เขียนโดย AI ไม่ใช่คำแนะนำ",
+  "Show the crew's posts": "แสดงโพสต์ของลูกเรือ"
 }

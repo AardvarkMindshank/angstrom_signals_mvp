@@ -4625,5 +4625,12 @@
   "Each bar runs from the day you opened a trade to the day you closed it, or to today if it's still open.": "Mỗi thanh chạy từ ngày bạn mở giao dịch đến ngày bạn đóng nó, hoặc đến hôm nay nếu vẫn đang mở.",
   "opened {d}": "mở ngày {d}",
   "A faded start means the trade was opened before {d}.": "Phần đầu mờ nghĩa là giao dịch được mở trước {d}.",
-  "{n} more in the Trade log": "Thêm {n} trong Trade Log"
+  "{n} more in the Trade log": "Thêm {n} trong Trade Log",
+  "Crew": "Thủy thủ đoàn",
+  "Crew · AI": "Thủy thủ đoàn · AI",
+  "A MarketNavi crew character. Written by AI from the app's own readings. Not advice.": "Một nhân vật thủy thủ đoàn MarketNavi. Do AI viết từ dữ liệu của chính ứng dụng. Không phải lời khuyên.",
+  "Crew posts are written by AI from the app's readings; hide them in Settings › Chat & privacy.": "Bài đăng của thủy thủ đoàn do AI viết từ dữ liệu của ứng dụng; ẩn chúng trong Cài đặt › Trò chuyện & quyền riêng tư.",
+  "The crew": "Thủy thủ đoàn",
+  "The Captain and his crew post now and then in Comments and Chat: a point from the app's readings with a little humour, written by AI. Not advice.": "Thuyền trưởng và thủy thủ đoàn thỉnh thoảng đăng trong Bình luận và Trò chuyện: một điểm từ dữ liệu của ứng dụng kèm chút hài hước, do AI viết. Không phải lời khuyên.",
+  "Show the crew's posts": "Hiển thị bài đăng của thủy thủ đoàn"
 }

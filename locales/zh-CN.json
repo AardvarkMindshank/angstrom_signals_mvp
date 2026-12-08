@@ -4625,5 +4625,12 @@
   "Each bar runs from the day you opened a trade to the day you closed it, or to today if it's still open.": "每根条从你开仓的那天开始，到你平仓的那天结束；仍在持有的则延伸到今天。",
   "opened {d}": "{d} 开仓",
   "A faded start means the trade was opened before {d}.": "起点渐淡表示这笔交易在 {d} 之前开仓。",
-  "{n} more in the Trade log": "Trade Log 中还有 {n} 笔"
+  "{n} more in the Trade log": "Trade Log 中还有 {n} 笔",
+  "Crew": "船员",
+  "Crew · AI": "船员 · AI",
+  "A MarketNavi crew character. Written by AI from the app's own readings. Not advice.": "MarketNavi 的船员角色。由 AI 根据应用自身的数据撰写。不构成建议。",
+  "Crew posts are written by AI from the app's readings; hide them in Settings › Chat & privacy.": "船员的帖子由 AI 根据应用的数据撰写；可在 设置 › 聊天与隐私 中隐藏。",
+  "The crew": "船员",
+  "The Captain and his crew post now and then in Comments and Chat: a point from the app's readings with a little humour, written by AI. Not advice.": "船长和船员会不时在评论和聊天中发帖：从应用数据中挑一个要点，加点幽默，由 AI 撰写。不构成建议。",
+  "Show the crew's posts": "显示船员的帖子"
 }

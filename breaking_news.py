@@ -335,7 +335,13 @@ def publish(db, row: dict, video: dict | None = None, now: datetime | None = Non
             "id", row["id"]).execute()
     except Exception as exc:
         return f"not published ({type(exc).__name__})"
-    return f"published; members alerted {alert_members(db, row)}; email {tell_admin(row, video=video, failed=video is None)}"
+    try:
+        import crew_posts
+        captain = crew_posts.announce_breaking(db, row)     # the Captain tells the chat (8 Dec 2026)
+    except Exception as exc:
+        captain = f"skipped ({type(exc).__name__})"
+    return (f"published; members alerted {alert_members(db, row)}; captain {captain}; "
+            f"email {tell_admin(row, video=video, failed=video is None)}")
 
 
 def publish_stale(db, now: datetime) -> int:
@@ -358,6 +364,11 @@ def alert_members(db, row: dict) -> int:
     except Exception:
         try:                               # the broadcast list isn't reachable: every profile, less paused ones
             paused = {r["user_id"] for r in _rows(db.table("member_pauses").select("user_id"))}
+            try:
+                import crew_posts
+                paused |= {v.get("id") for v in crew_posts.accounts(db).values()}     # the crew get no alerts
+            except Exception:
+                pass
             ids = [r["user_id"] for r in _rows(db.table("profiles").select("user_id")) if r.get("user_id") not in paused]
         except Exception:
             return 0

@@ -503,6 +503,11 @@ function Privacy({ s, set }) {
       <Section title={T("Communities")} sub={T("A community is a small private circle in the chat: its members can post to each other. Invite people with the add-person icon beside their name in the chat or comments.")}>
         <Communities />
       </Section>
+      <Section title={T("The crew")} sub={T("The Captain and his crew post now and then in Comments and Chat: a point from the app's readings with a little humour, written by AI. Not advice.")}>
+        <Row title={T("Show the crew's posts")}>
+          <Switch label={T("Show the crew's posts")} on={!s.hide_crew} onChange={(v) => set({ hide_crew: !v })} />
+        </Row>
+      </Section>
       <Section title={T("Private messages")}>
         <Row title={T("Who can message me privately")} help={T("In the chat, a message to one person is private between the two of you.")}>
           <Seg label={T("Who can message me privately")} value={s.dm_from || "everyone"} options={[["everyone", T("Everyone")], ["favourites", T("Only my ⭐ favourites")], ["nobody", T("No one")]]} onChange={(v) => set({ dm_from: v })} />
