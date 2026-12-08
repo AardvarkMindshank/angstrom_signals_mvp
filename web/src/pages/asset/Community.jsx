@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useCrew } from "../../lib/crew.js";
+import { useCrew, useIsAdmin, removeCrewPost } from "../../lib/crew.js";
 import { CrewBadge } from "../../components/Social.jsx";
 import { ConfirmButton } from "../../components/Confirm.jsx";
 import Score from "../../components/Score.jsx";
@@ -154,6 +154,7 @@ function OwnScore({ mine, score, onSave }) {
 
 function Note({ n, kind, act, asset, onReply }) {
   const crewKey = useCrew()[String(n.author_id)];
+  const admin = useIsAdmin();
   const v = n.my_vote == null ? 0 : +n.my_vote;
   const [reporting, setReporting] = useState(false);
   const [replying, setReplying] = useState(false);
@@ -169,6 +170,7 @@ function Note({ n, kind, act, asset, onReply }) {
           <button type="button" className={"linkish" + (v === -1 ? " on" : "")} onClick={() => act(() => voteNote(n.id, kind, v === -1 ? 0 : -1))} aria-label={T("Thumbs down")}><Icon n="thumbs-down" size={15} /> {+n.thumbs_down || 0}</button>
           {onReply && <button type="button" className={"linkish" + (replying ? " on" : "")} onClick={() => setReplying(!replying)} title={T("Reply")} aria-label={T("Reply")} aria-expanded={replying}><Icon n="reply" size={15} /></button>}
           {n.mine && <ConfirmButton title={T("Delete")} onYes={() => act(() => deleteNote(n.id, kind))}><Icon n="trash" size={15} /></ConfirmButton>}
+          {!n.mine && crewKey && admin && <ConfirmButton title={T("Delete")} onYes={() => act(() => removeCrewPost(kind, n.id))}><Icon n="trash" size={15} /></ConfirmButton>}
           {!n.mine && <ReportButton onOpen={() => setReporting(true)} />}
         </div>
         {replying && <ReplyBox onSend={onReply} onClose={() => setReplying(false)} />}

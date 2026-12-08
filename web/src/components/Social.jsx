@@ -12,7 +12,7 @@ import { voteNote, deleteNote, postReply, replies } from "../lib/assets.js";
 import { signed } from "../lib/format.js";
 import { assetHref } from "./Search.jsx";
 import * as acct from "../lib/account.js";
-import { useCrew } from "../lib/crew.js";
+import { useCrew, useIsAdmin, removeCrewPost } from "../lib/crew.js";
 
 const ago = (iso) => {
   if (!iso) return "";
@@ -201,6 +201,7 @@ function Note({ n, kind, act, head, person: who, reply, onReply }) {
   const thumb = (x) => (kind === "chat" ? social.vote(n.id, x) : voteNote(n.id, kind, x));
   const del = () => (kind === "chat" ? social.remove(n.id) : deleteNote(n.id, kind));
   const crewKey = useCrew()[String(n.author_id)];
+  const admin = useIsAdmin();
   if (crewKey) person = null;               // no invites, favourites or blocking for the crew
   return (
     <div className="cnote">
@@ -214,6 +215,7 @@ function Note({ n, kind, act, head, person: who, reply, onReply }) {
           {n.responded_score != null && kind === "comment" && <span className="m">{T("at a sentiment of {s}", { s: signed(n.responded_score) })}</span>}
           {onReply && <button type="button" className={"linkish" + (replying ? " on" : "")} onClick={() => setReplying(!replying)} title={T("Reply")} aria-label={T("Reply")} aria-expanded={replying}><Icon n="reply" size={15} /></button>}
           {n.mine && <ConfirmButton title={T("Delete")} onYes={() => act(del)}><Icon n="trash" size={15} /></ConfirmButton>}
+          {!n.mine && crewKey && admin && <ConfirmButton title={T("Delete")} onYes={() => act(() => removeCrewPost(kind, n.id))}><Icon n="trash" size={15} /></ConfirmButton>}
           {!n.mine && <ReportButton onOpen={() => { setReporting(true); setInviting(false); }} />}
           {person && !n.mine && n.author_id && (
             <button type="button" className={"linkish" + (inviting ? " on" : "")} onClick={() => { setInviting(!inviting); setReporting(false); }}

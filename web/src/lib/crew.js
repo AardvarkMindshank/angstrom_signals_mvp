@@ -22,3 +22,20 @@ export function useCrew() {
   useEffect(() => { let live = true; crewMap().then((x) => live && setM(x)); return () => { live = false; }; }, []);
   return m;
 }
+
+// Admins can delete any crew post where they see it (8 Dec 2026), through admin_remove_comment.
+let adminCheck = null;
+export function useIsAdmin() {
+  const [a, setA] = useState(false);
+  useEffect(() => {
+    let live = true;
+    if (!adminCheck) adminCheck = supabase.rpc("is_admin").then(({ data }) => data === true).catch(() => false);
+    adminCheck.then((x) => live && setA(x));
+    return () => { live = false; };
+  }, []);
+  return a;
+}
+export async function removeCrewPost(kind, id) {
+  const { error } = await supabase.rpc("admin_remove_comment", { place: kind === "chat" ? "chat" : "comments", message_kind: kind === "reply" ? "reply" : "comment", message_id: id });
+  if (error) throw error;
+}
