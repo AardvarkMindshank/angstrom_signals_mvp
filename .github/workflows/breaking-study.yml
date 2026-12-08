@@ -1,0 +1,29 @@
+# Why big news did or didn't become a breaking-news draft (breaking_study.py). Run by hand; the report goes to the
+# reports branch at data/breaking_study_<date>/breaking_study.md.
+name: breaking-study
+on:
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "How many days back"
+        default: "8"
+permissions:
+  contents: write
+jobs:
+  study:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -q -r requirements.txt
+      - name: Study
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          DAYS: ${{ inputs.days }}
+        run: python breaking_study.py --out out --days "$DAYS"
+      - name: Save to the reports branch
+        run: bash .github/scripts/save_to_reports.sh "data/breaking_study_$(date -u +%Y-%m-%d)" out/breaking_study.md
