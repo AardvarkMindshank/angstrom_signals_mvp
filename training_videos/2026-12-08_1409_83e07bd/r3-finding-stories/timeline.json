@@ -1,0 +1,40 @@
+{
+ "steps": [
+  {
+   "id": "filters",
+   "start": 0,
+   "say": "The buttons above the pool narrow it down. | All, or just crypto, stocks, or markets and policy."
+  },
+  {
+   "id": "mine",
+   "start": 16.407,
+   "say": "Positions and Watchlist keep just the stories about your own assets."
+  },
+  {
+   "id": "search",
+   "start": 28.044,
+   "say": "The search box finds stories by asset, outlet, topic or word. | It only suggests what's in view, so every suggestion finds something. | Add several, and the pool keeps stories that match."
+  },
+  {
+   "id": "alert",
+   "start": 43.85,
+   "say": "Like a search? | The bell next to it turns it into an alert, | so you hear when a new story matches."
+  },
+  {
+   "id": "list",
+   "start": 53.643,
+   "say": "Below everything, the stories in view, newest first. | Pick one to send out its ripple in the pool above."
+  },
+  {
+   "id": "recap",
+   "start": 69.671,
+   "say": "Filter by market, keep only your assets, | search by asset, outlet, topic or word, | and set an alert on what matters to you."
+  }
+ ],
+ "zooms": [],
+ "end": 88.149,
+ "size": [
+  1920,
+  1080
+ ]
+}

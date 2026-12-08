@@ -1,0 +1,40 @@
+{
+ "steps": [
+  {
+   "id": "rail",
+   "start": 0,
+   "say": "On the left of the pool sits your own rail: | the assets on your watchlist, | and your open positions too, if you log your trades, | each with how many stories it has in view."
+  },
+  {
+   "id": "pickasset",
+   "start": 13.535,
+   "say": "Pick one, and the pool lights up its stories, | with a line from each to the asset. | Its latest story opens underneath."
+  },
+  {
+   "id": "foryou",
+   "start": 24.181,
+   "say": "Further down, For you sums up what the news means for your assets. | How many of them the news touched lately, | and whether much of your money rides on a single topic."
+  },
+  {
+   "id": "insights",
+   "start": 34.181,
+   "say": "Then four quick reads: | the asset with the most coverage, | the most downbeat and the most upbeat, | and the one whose news is changing fastest."
+  },
+  {
+   "id": "tone",
+   "start": 44.48,
+   "say": "And the tone of the news for each of your assets, | from downbeat on the left to upbeat on the right."
+  },
+  {
+   "id": "recap",
+   "start": 52.343,
+   "say": "Your rail, your assets lit up in the pool, | and For you, which reads the news for what you hold and watch."
+  }
+ ],
+ "zooms": [],
+ "end": 69.318,
+ "size": [
+  1920,
+  1080
+ ]
+}

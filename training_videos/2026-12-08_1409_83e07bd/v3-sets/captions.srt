@@ -1,0 +1,55 @@
+1
+00:00:00,000 --> 00:00:03,116
+A Signal Set asks one question about an asset,
+
+2
+00:00:03,166 --> 00:00:05,855
+such as: is this a pullback in an uptrend?
+
+3
+00:00:05,905 --> 00:00:08,808
+It answers Yes, No or Unknown, with the reason.
+
+4
+00:00:09,453 --> 00:00:12,377
+MarketNavi provides Sets for common setups:
+
+5
+00:00:12,427 --> 00:00:16,588
+trend, pullbacks and rallies, breakouts, squeezes, ranges and Sonar.
+
+6
+00:00:16,638 --> 00:00:18,709
+Pick one to see how it's built.
+
+7
+00:00:19,394 --> 00:00:23,150
+A Set holds Groups and signals, each with the answer it needs.
+
+8
+00:00:23,200 --> 00:00:27,063
+For example: the Trend Group is Bullish, and RSI has dipped.
+
+9
+00:00:27,751 --> 00:00:30,206
+The decision says when the Set says Yes.
+
+10
+00:00:30,256 --> 00:00:33,692
+Lines that must all hold, boxes where any one will do,
+
+11
+00:00:33,742 --> 00:00:37,732
+and even sequences: first this, then that, within a few candles.
+
+12
+00:00:38,435 --> 00:00:41,572
+And what it returns, for every asset it's asked about.
+
+13
+00:00:42,203 --> 00:00:45,298
+One clear question, built from pieces you can see,
+
+14
+00:00:45,348 --> 00:00:47,354
+ready to scan the market with.

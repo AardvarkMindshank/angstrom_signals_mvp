@@ -1,0 +1,27 @@
+[
+ {
+  "id": "open",
+  "title": "Ask anything",
+  "start": 4.2
+ },
+ {
+  "id": "ask",
+  "title": "A question",
+  "start": 11.6
+ },
+ {
+  "id": "answer",
+  "title": "The answer",
+  "start": 17.2
+ },
+ {
+  "id": "where",
+  "title": "From anywhere",
+  "start": 31.7
+ },
+ {
+  "id": "recap",
+  "title": "In short",
+  "start": 43.7
+ }
+]

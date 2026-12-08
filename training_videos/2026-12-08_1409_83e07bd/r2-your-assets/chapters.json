@@ -1,0 +1,32 @@
+[
+ {
+  "id": "rail",
+  "title": "Your rail",
+  "start": 4.2
+ },
+ {
+  "id": "pickasset",
+  "title": "One asset",
+  "start": 17.7
+ },
+ {
+  "id": "foryou",
+  "title": "For you",
+  "start": 28.3
+ },
+ {
+  "id": "insights",
+  "title": "Four quick reads",
+  "start": 38.3
+ },
+ {
+  "id": "tone",
+  "title": "Tone by asset",
+  "start": 48.6
+ },
+ {
+  "id": "recap",
+  "title": "In short",
+  "start": 56.5
+ }
+]

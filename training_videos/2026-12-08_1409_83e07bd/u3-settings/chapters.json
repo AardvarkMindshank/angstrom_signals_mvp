@@ -1,0 +1,37 @@
+[
+ {
+  "id": "open",
+  "title": "Settings",
+  "start": 4.1
+ },
+ {
+  "id": "display",
+  "title": "Display and language",
+  "start": 9.7
+ },
+ {
+  "id": "markets",
+  "title": "Markets and watchlists",
+  "start": 14.5
+ },
+ {
+  "id": "alerts",
+  "title": "Alerts and email",
+  "start": 20.7
+ },
+ {
+  "id": "logbook",
+  "title": "Logbook and podcasts",
+  "start": 27.9
+ },
+ {
+  "id": "rest",
+  "title": "And more",
+  "start": 32.7
+ },
+ {
+  "id": "recap",
+  "title": "In short",
+  "start": 38.6
+ }
+]

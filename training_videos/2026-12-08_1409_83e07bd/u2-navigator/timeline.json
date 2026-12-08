@@ -1,0 +1,35 @@
+{
+ "steps": [
+  {
+   "id": "open",
+   "start": 0,
+   "say": "The stars in the top bar open the AI Navigator. | Ask it about the app, a reading, an asset, or an idea."
+  },
+  {
+   "id": "ask",
+   "start": 7.374,
+   "say": "Here's a question: | why is the Tide going out?"
+  },
+  {
+   "id": "answer",
+   "start": 13.029,
+   "say": "It answers from the app's own readings first, | and says which reading each point rests on, | so you can check it for yourself."
+  },
+  {
+   "id": "where",
+   "start": 27.559,
+   "say": "Open it from any page, and it knows what you're looking at. | And from search, ask it about anything you type."
+  },
+  {
+   "id": "recap",
+   "start": 39.561,
+   "say": "An assistant that knows the whole app and your readings, | and shows its working. | We improve it every week: tell us where it falls short."
+  }
+ ],
+ "zooms": [],
+ "end": 55.22,
+ "size": [
+  1920,
+  1080
+ ]
+}

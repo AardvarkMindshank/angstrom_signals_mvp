@@ -1,0 +1,44 @@
+{
+ "steps": [
+  {
+   "id": "families",
+   "start": 0,
+   "say": "The Tide is built from currents, in four families. | Money and rates, | growth and credit, | safe havens, | and rotation."
+  },
+  {
+   "id": "one",
+   "start": 14.883,
+   "say": "Each current shows its latest value, how high or low that is against its own past, | which way it's flowing, and its change over thirty days."
+  },
+  {
+   "id": "pull",
+   "start": 23.884,
+   "say": "And its pull: towards risk, or away from it. | The family's pull is the average, and the Tide weighs the families together."
+  },
+  {
+   "id": "recap",
+   "start": 31.646,
+   "say": "Every current behind the Tide, | with its number, its direction and its pull, all in the open."
+  }
+ ],
+ "zooms": [
+  {
+   "t": 18.783,
+   "box": [
+    0,
+    0,
+    1066.6666666666665,
+    600
+   ]
+  },
+  {
+   "t": 21.293,
+   "box": null
+  }
+ ],
+ "end": 45.341,
+ "size": [
+  1920,
+  1080
+ ]
+}

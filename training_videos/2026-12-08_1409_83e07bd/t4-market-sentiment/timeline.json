@@ -1,0 +1,45 @@
+{
+ "steps": [
+  {
+   "id": "open",
+   "start": 5.132000000000001,
+   "say": "Market sentiment reads the news for the crypto market and the stock market as a whole. | Open it from the sentiment cards on Snapshot."
+  },
+  {
+   "id": "story",
+   "start": 13.61,
+   "say": "It starts with the story of the day: what moved the market, and by how much."
+  },
+  {
+   "id": "score",
+   "start": 18.612,
+   "say": "Then the score, from minus one hundred to plus one hundred, | built from the public readings and the news articles, every dot one of them. | And a summary of what they say."
+  },
+  {
+   "id": "sides",
+   "start": 28.977,
+   "say": "What the news treats as favourable, and what it treats as unfavourable, side by side."
+  },
+  {
+   "id": "sources",
+   "start": 34.523,
+   "say": "Then the readings themselves: liquidity, currencies and yields, flows, and the general news."
+  },
+  {
+   "id": "switch",
+   "start": 48.006,
+   "say": "And the same for the stock market, one click away."
+  },
+  {
+   "id": "recap",
+   "start": 57.526,
+   "say": "The news for each whole market, scored, summed up and argued both ways, | refreshed twice a day, and straight away when big news breaks."
+  }
+ ],
+ "zooms": [],
+ "end": 73.401,
+ "size": [
+  1920,
+  1080
+ ]
+}

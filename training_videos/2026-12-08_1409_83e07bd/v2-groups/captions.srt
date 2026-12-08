@@ -1,0 +1,43 @@
+1
+00:00:00,000 --> 00:00:05,889
+A Signal Group combines several signals into one reading, from minus one hundred to plus one hundred.
+
+2
+00:00:05,939 --> 00:00:09,439
+Start from a new Group, or from one MarketNavi provides.
+
+3
+00:00:10,067 --> 00:00:15,039
+On the left, every signal, sorted into families: trend, momentum, volume and more.
+
+4
+00:00:15,089 --> 00:00:19,912
+Each family asks a question, such as: which way is it going, and how firmly?
+
+5
+00:00:19,962 --> 00:00:23,504
+Hover a signal to see what it measures, and choose its timeframe.
+
+6
+00:00:24,216 --> 00:00:27,588
+Drag a signal into the Group, or tap the plus on a tablet.
+
+7
+00:00:29,486 --> 00:00:34,117
+Rules turn the score into labels you choose, such as Bullish above plus thirty.
+
+8
+00:00:34,167 --> 00:00:37,261
+Confirmations and vetoes can hold a label back.
+
+9
+00:00:37,918 --> 00:00:42,207
+And the checks say what's missing, or what contradicts itself, before you save.
+
+10
+00:00:42,899 --> 00:00:45,076
+Pick your signals, set the rules,
+
+11
+00:00:45,126 --> 00:00:48,840
+and the Group gives one clear reading, with the reasons behind it.

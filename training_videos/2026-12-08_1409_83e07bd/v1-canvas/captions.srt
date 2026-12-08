@@ -1,0 +1,55 @@
+1
+00:00:00,000 --> 00:00:03,031
+Canvas has five parts, one building on the next.
+
+2
+00:00:03,081 --> 00:00:06,133
+Signal Groups combine signals into one reading.
+
+3
+00:00:06,183 --> 00:00:09,576
+Signal Sets ask a yes or no question about an asset.
+
+4
+00:00:09,626 --> 00:00:12,614
+Radar Scan asks it of every asset you watch.
+
+5
+00:00:12,664 --> 00:00:16,868
+Funnels narrow hundreds of assets to a short list, stage by stage.
+
+6
+00:00:16,918 --> 00:00:20,183
+And Soundings looks back at what came before past moves.
+
+7
+00:00:26,268 --> 00:00:28,467
+You don't have to start from scratch.
+
+8
+00:00:28,517 --> 00:00:33,297
+MarketNavi provides a library of Groups, Sets and funnels for common setups,
+
+9
+00:00:33,347 --> 00:00:38,660
+each one built from the same pieces you use, so you can look inside, copy it and change it.
+
+10
+00:00:39,351 --> 00:00:42,147
+Everything in Canvas describes the market.
+
+11
+00:00:42,197 --> 00:00:46,700
+A Set saying yes means the conditions you chose are there, not that you should trade.
+
+12
+00:00:47,327 --> 00:00:49,910
+Signals into Groups, Groups into Sets,
+
+13
+00:00:49,960 --> 00:00:52,116
+Sets into scans and funnels.
+
+14
+00:00:52,166 --> 00:00:54,620
+The next videos take each one in turn.

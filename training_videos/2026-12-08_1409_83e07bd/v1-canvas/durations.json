@@ -1,0 +1,50 @@
+{
+ "parts#parts": [
+  2.7306666666666666,
+  2.752,
+  3.0933333333333333,
+  2.688,
+  3.904,
+  2.965333333333333
+ ],
+ "parts": 19.883333333333333,
+ "provided#parts": [
+  1.8986666666666667,
+  4.48,
+  5.013333333333334
+ ],
+ "provided": 12.092,
+ "plans#parts": [
+  2.496,
+  4.2026666666666666
+ ],
+ "plans": 7.048666666666667,
+ "recap#parts": [
+  2.2826666666666666,
+  1.856,
+  2.1546666666666665
+ ],
+ "recap": 6.993333333333333,
+ "_opening#parts": [
+  2.9013333333333335,
+  4.117333333333334,
+  1.8986666666666667,
+  1.1306666666666667,
+  1.1306666666666667,
+  1.088,
+  1.152
+ ],
+ "_opening#text": "Every trader has their own idea of a good setup. | Canvas lets you write yours down, test it on the market, and have it watch for you. | In this series: Signal Groups, | Signal Sets, | Radar Scan, | Funnels, | and Soundings.",
+ "_opening": 15.518666666666666,
+ "_intro#parts": [
+  2.005333333333333
+ ],
+ "_intro#text": "Canvas: your research workspace.",
+ "_intro": 2.005333333333333,
+ "_outro#parts": [
+  3.776,
+  3.1573333333333333
+ ],
+ "_outro#text": "That was Canvas, your research workspace, brought to you by Market Navi. | Join us at Market Navi dot A-I. It's free to start.",
+ "_outro": 7.283333333333333
+}
