@@ -1,0 +1,32 @@
+[
+ {
+  "id": "open",
+  "title": "Opening an asset",
+  "start": 28.9
+ },
+ {
+  "id": "header",
+  "title": "The top of the page",
+  "start": 38.9
+ },
+ {
+  "id": "words",
+  "title": "In plain words",
+  "start": 51.1
+ },
+ {
+  "id": "tabs",
+  "title": "The tabs",
+  "start": 56.6
+ },
+ {
+  "id": "watch",
+  "title": "Watch it",
+  "start": 70.6
+ },
+ {
+  "id": "recap",
+  "title": "In short",
+  "start": 77.3
+ }
+]

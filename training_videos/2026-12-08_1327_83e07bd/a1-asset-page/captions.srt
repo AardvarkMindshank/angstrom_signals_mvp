@@ -1,0 +1,87 @@
+1
+00:00:00,000 --> 00:00:04,289
+Open any asset from search, from your watchlist, or from anywhere it's named.
+
+2
+00:00:04,339 --> 00:00:05,877
+Here's Bitcoin.
+
+3
+00:00:10,068 --> 00:00:12,288
+The top of the page is the summary.
+
+4
+00:00:12,338 --> 00:00:14,131
+The price and its move,
+
+5
+00:00:14,181 --> 00:00:16,743
+the three readings, Trend, Stretch and Flow,
+
+6
+00:00:16,793 --> 00:00:18,458
+the news sentiment,
+
+7
+00:00:18,508 --> 00:00:21,624
+and whether the Tide is a headwind or a tailwind for it.
+
+8
+00:00:22,252 --> 00:00:24,835
+Underneath, the same thing in plain words,
+
+9
+00:00:24,885 --> 00:00:27,126
+so you can take it in at a glance.
+
+10
+00:00:27,785 --> 00:00:29,173
+Then the tabs.
+
+11
+00:00:29,223 --> 00:00:30,184
+Chart,
+
+12
+00:00:30,234 --> 00:00:31,729
+Readings,
+
+13
+00:00:31,779 --> 00:00:33,551
+your Sets and funnels,
+
+14
+00:00:33,601 --> 00:00:34,968
+News,
+
+15
+00:00:35,018 --> 00:00:36,427
+Derivatives,
+
+16
+00:00:36,477 --> 00:00:37,801
+Conditions,
+
+17
+00:00:37,851 --> 00:00:39,580
+your own activity,
+
+18
+00:00:39,630 --> 00:00:41,125
+and the Community.
+
+19
+00:00:41,751 --> 00:00:44,547
+And this button adds the asset to your watchlist,
+
+20
+00:00:44,597 --> 00:00:47,841
+so it appears in your tables, your plan and your alerts.
+
+21
+00:00:48,464 --> 00:00:52,775
+One page per asset: the summary at the top, everything else a tab away.
+
+22
+00:00:52,825 --> 00:00:55,365
+The next videos take the tabs in turn.

@@ -1,0 +1,32 @@
+[
+ {
+  "id": "tide",
+  "title": "The Tide",
+  "start": 27.7
+ },
+ {
+  "id": "sea",
+  "title": "The sea",
+  "start": 37.1
+ },
+ {
+  "id": "wind",
+  "title": "Headwind or tailwind",
+  "start": 41.6
+ },
+ {
+  "id": "note",
+  "title": "Today's note",
+  "start": 47.5
+ },
+ {
+  "id": "take",
+  "title": "Your take",
+  "start": 57.1
+ },
+ {
+  "id": "recap",
+  "title": "In short",
+  "start": 63.4
+ }
+]

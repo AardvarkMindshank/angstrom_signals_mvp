@@ -1,0 +1,83 @@
+1
+00:00:00,000 --> 00:00:02,177
+The Trade log fills itself in.
+
+2
+00:00:02,227 --> 00:00:06,453
+Link your trading platform once, and every trade comes in by itself,
+
+3
+00:00:06,503 --> 00:00:08,637
+your own and the ones you copy.
+
+4
+00:00:11,475 --> 00:00:13,439
+Manage is where you link them.
+
+5
+00:00:13,489 --> 00:00:16,349
+Today that's eToro, Binance and Coinbase,
+
+6
+00:00:16,399 --> 00:00:18,811
+and we're adding more as members ask for them.
+
+7
+00:00:22,380 --> 00:00:24,621
+Each one has its own short steps.
+
+8
+00:00:24,671 --> 00:00:28,214
+You create a read-only key on the platform and paste it here.
+
+9
+00:00:28,264 --> 00:00:32,169
+MarketNavi stores it encrypted, and can only read your trades.
+
+10
+00:00:32,219 --> 00:00:34,973
+It can never place, change or close a trade.
+
+11
+00:00:35,592 --> 00:00:37,791
+Back on the Trade log: Performance.
+
+12
+00:00:37,841 --> 00:00:41,341
+Your result, win rate, profit factor and the average trade,
+
+13
+00:00:41,391 --> 00:00:44,571
+over the last year, three years, five, or all of it.
+
+14
+00:00:50,381 --> 00:00:52,793
+Edge shows where your results come from.
+
+15
+00:00:52,843 --> 00:00:55,980
+Risk and exits, how you size and close your trades.
+
+16
+00:00:56,030 --> 00:00:58,378
+And Behaviour, the habits behind them.
+
+17
+00:01:07,474 --> 00:01:10,014
+Open now lists what you hold right now,
+
+18
+00:01:10,064 --> 00:01:14,481
+and Trades lists every trade, with the readings when you opened and closed it.
+
+19
+00:01:17,530 --> 00:01:19,835
+Link a platform once, read-only,
+
+20
+00:01:19,885 --> 00:01:23,236
+and your trades, results and habits are always up to date.
+
+21
+00:01:23,286 --> 00:01:28,301
+Want another platform? Tell us with Feedback in Help: we add what members ask for, fast.

@@ -1,0 +1,40 @@
+{
+ "steps": [
+  {
+   "id": "tide",
+   "start": 0.001,
+   "say": "At the top, the Tide. | Coming in means money is moving towards risk. Going out means it's moving away. | And how long it has held."
+  },
+  {
+   "id": "sea",
+   "start": 9.343,
+   "say": "The sea is how rough it is: volatility, from calm to storm."
+  },
+  {
+   "id": "wind",
+   "start": 13.867,
+   "say": "And what it means for you: a headwind or a tailwind, for crypto longs and for equity longs."
+  },
+  {
+   "id": "note",
+   "start": 19.802,
+   "say": "The Navigator writes a short note each day, facts only, from the readings below. | The strongest currents, what's pushing each market, and the next scheduled event."
+  },
+  {
+   "id": "take",
+   "start": 29.426,
+   "say": "Agree or disagree with the Tide's reading, and say why. | Every member's view shows beside it."
+  },
+  {
+   "id": "recap",
+   "start": 35.73,
+   "say": "In or out, calm or stormy, headwind or tailwind: | the big picture in one line, and the facts behind it."
+  }
+ ],
+ "zooms": [],
+ "end": 51.756,
+ "size": [
+  1920,
+  1080
+ ]
+}

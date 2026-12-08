@@ -1,0 +1,82 @@
+[
+ {
+  "id": "snapshot",
+  "title": "Snapshot",
+  "start": 29.3
+ },
+ {
+  "id": "tidescard",
+  "title": "The Tides card",
+  "start": 37.3
+ },
+ {
+  "id": "changed",
+  "title": "What changed and today's news",
+  "start": 43.5
+ },
+ {
+  "id": "markets",
+  "title": "Funnels and markets",
+  "start": 52.3
+ },
+ {
+  "id": "watchlists",
+  "title": "Watchlists",
+  "start": 61.4
+ },
+ {
+  "id": "asset",
+  "title": "An asset's page",
+  "start": 75.4
+ },
+ {
+  "id": "prochart",
+  "title": "The Pro chart",
+  "start": 80.6
+ },
+ {
+  "id": "assettabs",
+  "title": "Its tabs",
+  "start": 101.1
+ },
+ {
+  "id": "tides",
+  "title": "Tides",
+  "start": 116.3
+ },
+ {
+  "id": "ripples",
+  "title": "Ripples",
+  "start": 129.4
+ },
+ {
+  "id": "canvas",
+  "title": "Canvas",
+  "start": 159.6
+ },
+ {
+  "id": "journal",
+  "title": "Journal",
+  "start": 173.7
+ },
+ {
+  "id": "social",
+  "title": "Social",
+  "start": 183.9
+ },
+ {
+  "id": "navigator",
+  "title": "The AI Navigator",
+  "start": 190.2
+ },
+ {
+  "id": "answer",
+  "title": "Its answer",
+  "start": 197.6
+ },
+ {
+  "id": "search",
+  "title": "Search, alerts and help",
+  "start": 211.7
+ }
+]

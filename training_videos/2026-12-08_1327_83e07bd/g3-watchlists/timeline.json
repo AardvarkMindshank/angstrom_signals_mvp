@@ -1,0 +1,64 @@
+{
+ "steps": [
+  {
+   "id": "page",
+   "start": 0,
+   "say": "Watchlists lists every asset you follow, | with crypto and equities each on their own page."
+  },
+  {
+   "id": "readings",
+   "start": 6.356,
+   "say": "Every asset gets three readings. | Trend: is the price above or below its fifty- and two-hundred-day levels, and by how much? | Stretch: how far has the price run up or down lately? | And Flow: is trading volume backing the rises, or the falls?"
+  },
+  {
+   "id": "scale",
+   "start": 21.906,
+   "say": "Each runs from minus one hundred to plus one hundred. | Above zero is up, below zero is down, and the further from zero, the stronger. | They describe the market as it is now. They don't tell you what to buy or sell."
+  },
+  {
+   "id": "hover",
+   "start": 35.009,
+   "say": "Hover a reading to see what it means. | Click it, and the asset opens on its readings, with the breakdown behind the number."
+  },
+  {
+   "id": "sort",
+   "start": 45.214000000000006,
+   "say": "Click a column title to sort. | Type in the filter to find an asset, | or pick a quick filter, such as Uptrend or Positive news."
+  },
+  {
+   "id": "sets",
+   "start": 145.15,
+   "say": "Your own Signal Sets can sit beside the readings, as ticks and crosses. | Columns chooses which ones show."
+  },
+  {
+   "id": "markets",
+   "start": 167.165,
+   "say": "Switch between crypto and equities at the top. | And the Dynamic funnel shows a funnel's assets instead of your watchlist: there's a video on funnels in the Canvas series."
+  },
+  {
+   "id": "recap",
+   "start": 177.33,
+   "say": "So: your assets, three readings each, | sorted, filtered and explained, one click from the full picture."
+  }
+ ],
+ "zooms": [
+  {
+   "t": 8.169,
+   "box": [
+    0,
+    0,
+    1920,
+    1080
+   ]
+  },
+  {
+   "t": 19.198,
+   "box": null
+  }
+ ],
+ "end": 192.548,
+ "size": [
+  1920,
+  1080
+ ]
+}

@@ -1,0 +1,163 @@
+1
+00:00:00,000 --> 00:00:02,327
+Snapshot is where the day starts.
+
+2
+00:00:02,377 --> 00:00:07,285
+The daily video, the Morning Outlook, and your own Passage Plan, written for your watchlist.
+
+3
+00:00:07,947 --> 00:00:13,474
+Beside them, the Tide: the big picture, and whether it's helping or hindering crypto and equities.
+
+4
+00:00:14,171 --> 00:00:16,988
+Further down: what changed since your last visit,
+
+5
+00:00:17,038 --> 00:00:22,288
+and how today's news reads for each market, from minus one hundred to plus one hundred.
+
+6
+00:00:22,911 --> 00:00:25,408
+Then your funnels, with any new candidates,
+
+7
+00:00:25,458 --> 00:00:27,593
+and the main markets at a glance.
+
+8
+00:00:32,032 --> 00:00:36,257
+Watchlists shows your assets with three readings: Trend, Stretch and Flow.
+
+9
+00:00:36,307 --> 00:00:40,938
+Each runs from minus one hundred to plus one hundred, and zero is neutral.
+
+10
+00:00:40,988 --> 00:00:45,448
+They describe the market as it is now. They don't tell you what to buy or sell.
+
+11
+00:00:46,103 --> 00:00:50,648
+Click a name to open its page: everything about that asset in one place.
+
+12
+00:00:51,277 --> 00:00:53,134
+The chart opens simple,
+
+13
+00:00:53,184 --> 00:00:55,959
+but switch to Pro for the full technical chart.
+
+14
+00:00:56,009 --> 00:01:00,341
+Candles from fifteen minutes to a week, and every indicator one click away.
+
+15
+00:01:00,391 --> 00:01:03,955
+Below the price, the Sonar strip, with its markers on the chart.
+
+16
+00:01:04,005 --> 00:01:08,486
+Plus drawing tools that stay with the asset, and your Sets shown right on the chart.
+
+17
+00:01:08,536 --> 00:01:11,119
+The charts have their own series of videos.
+
+18
+00:01:11,735 --> 00:01:14,019
+Then the readings and what's behind them,
+
+19
+00:01:14,069 --> 00:01:16,012
+the news and how it's scored,
+
+20
+00:01:16,062 --> 00:01:18,004
+and what other members think.
+
+21
+00:01:26,912 --> 00:01:29,068
+Tides is the macro picture.
+
+22
+00:01:29,118 --> 00:01:31,317
+The events ahead that could move it,
+
+23
+00:01:31,367 --> 00:01:34,995
+then the currents behind it, such as rates, the dollar and credit.
+
+24
+00:01:40,013 --> 00:01:44,430
+Ripples shows every news story as it lands, and which assets it touches.
+
+25
+00:01:44,480 --> 00:01:47,276
+The bigger the circle, the more the story is spreading.
+
+26
+00:01:47,326 --> 00:01:50,634
+Pick a story, and lines run to every asset it touches.
+
+27
+00:01:50,684 --> 00:01:53,224
+Further down are the articles themselves.
+
+28
+00:02:10,220 --> 00:02:12,632
+Canvas is your research workspace.
+
+29
+00:02:12,682 --> 00:02:16,246
+Build signal groups and sets, scan the market with Radar,
+
+30
+00:02:16,296 --> 00:02:20,009
+and set up funnels that narrow hundreds of assets to a short list.
+
+31
+00:02:24,354 --> 00:02:26,595
+The Journal holds your trading day.
+
+32
+00:02:26,645 --> 00:02:30,017
+Chart today's course in the morning, check in at the end of the day,
+
+33
+00:02:30,067 --> 00:02:33,909
+and see how your trades, your mood and your plan line up, week by week.
+
+34
+00:02:34,555 --> 00:02:36,711
+Social is where members talk:
+
+35
+00:02:36,761 --> 00:02:40,218
+short comments on each reading, with a thumbs up or down.
+
+36
+00:02:40,896 --> 00:02:44,652
+And the AI Navigator answers questions about anything you see.
+
+37
+00:02:48,243 --> 00:02:52,831
+It answers from the app's own readings, and says which reading each point rests on.
+
+38
+00:02:52,881 --> 00:02:57,448
+Ask it to explain a reading, compare two assets, or draft a Signal Set with you.
+
+39
+00:03:02,358 --> 00:03:06,946
+Search finds any asset, page or topic: press Control K from anywhere.
+
+40
+00:03:06,996 --> 00:03:08,896
+The bell holds your alerts,
+
+41
+00:03:08,946 --> 00:03:11,955
+and Help has the guides and every one of these videos.

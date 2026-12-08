@@ -1,0 +1,37 @@
+[
+ {
+  "id": "tabs",
+  "title": "Four parts",
+  "start": 28.0
+ },
+ {
+  "id": "month",
+  "title": "This month so far",
+  "start": 36.2
+ },
+ {
+  "id": "period",
+  "title": "Week, month or quarter",
+  "start": 48.2
+ },
+ {
+  "id": "weeks",
+  "title": "Week by week",
+  "start": 55.4
+ },
+ {
+  "id": "calendar",
+  "title": "Your month",
+  "start": 64.1
+ },
+ {
+  "id": "trades",
+  "title": "Your trades over time",
+  "start": 72.3
+ },
+ {
+  "id": "recap",
+  "title": "In short",
+  "start": 81.1
+ }
+]

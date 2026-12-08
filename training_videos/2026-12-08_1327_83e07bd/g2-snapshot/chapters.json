@@ -1,0 +1,42 @@
+[
+ {
+  "id": "top",
+  "title": "Watch, read or listen",
+  "start": 4.5
+ },
+ {
+  "id": "readit",
+  "title": "Read it",
+  "start": 18.6
+ },
+ {
+  "id": "tides",
+  "title": "The Tides card",
+  "start": 27.2
+ },
+ {
+  "id": "changed",
+  "title": "What changed",
+  "start": 40.5
+ },
+ {
+  "id": "extremes",
+  "title": "Highest and lowest",
+  "start": 54.3
+ },
+ {
+  "id": "funnels",
+  "title": "Your funnels",
+  "start": 61.4
+ },
+ {
+  "id": "markets",
+  "title": "Markets",
+  "start": 68.8
+ },
+ {
+  "id": "recap",
+  "title": "Snapshot in short",
+  "start": 79.4
+ }
+]
