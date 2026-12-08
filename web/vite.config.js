@@ -26,6 +26,7 @@ function releases() {
     const first = git(`git log --reverse --format=%H -S "\\"version\\": \\"${x.version}\\"" -- ../releases/releases.json`).split("\n")[0];
     x.build = (first && Number(git(`git rev-list --count ${first}`))) || NUMBER;
   }
+  for (const x of r.releases || []) delete x.social;   // the socials' posts stay out of the app (release_post.py)
   delete r._about;
   return r;
 }
