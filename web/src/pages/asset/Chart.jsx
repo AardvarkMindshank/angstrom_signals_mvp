@@ -169,7 +169,7 @@ function Technical({ bars, pair, assetKey, crypto, splits }) {
   const [fetching, setFetching] = useState(false);
   const [on, setOn] = useState(() => { try { return JSON.parse(localStorage.getItem("mn_chart_ind")) || { ma: true, draw: true }; } catch (e) { return { ma: true, draw: true }; } });
   const flip = (k) => setOn((o) => { const n = { ...o, [k]: !o[k] }; try { localStorage.setItem("mn_chart_ind", JSON.stringify(n)); } catch (e) { /* private window */ } return n; });
-  const box = useRef(null), rbox = useRef(null), mbox = useRef(null), sbox = useRef(null), nbox = useRef(null), view = useRef(null);
+  const box = useRef(null), btns = useRef(null), rbox = useRef(null), mbox = useRef(null), sbox = useRef(null), nbox = useRef(null), view = useRef(null);
   const market = crypto ? "crypto" : "stock";
   // 📰 The asset's and its market's news sentiment, read once when the pane is first switched on.
   const [sent, setSent] = useState(null);
@@ -200,7 +200,7 @@ function Technical({ bars, pair, assetKey, crypto, splits }) {
     if (!rows || !box.current) return;
     const text = css("--ang-muted"), grid = css("--ang-border"), good = css("--good"), bad = css("--bad"), gold = css("--gold") || "#c69420", grey = css("--grey") || "#8a94a3";
     const base = (h, extra) => ({ height: h, layout: { background: { color: "transparent" }, textColor: text, fontFamily: "Inter, system-ui, sans-serif" },
-      grid: { vertLines: { color: grid }, horzLines: { color: grid } }, rightPriceScale: { borderColor: grid, minimumWidth: 64 },
+      grid: { vertLines: { color: grid }, horzLines: { color: grid } }, rightPriceScale: { borderColor: grid, minimumWidth: 0 },
       timeScale: { borderColor: grid, timeVisible: tf === "1h" || tf === "4h" }, crosshair: { mode: CrosshairMode.Normal }, autoSize: true, ...(extra || {}) });
     const charts = [];
     // Every chart can be dragged and zoomed, and all of them move together (Angus, 3 Dec 2026: a lower strip used to
@@ -214,12 +214,17 @@ function Technical({ bars, pair, assetKey, crypto, splits }) {
       return ch;
     };
     const chart = createChart(box.current, base(420)); charts.push(chart);
-    const c = chart.addSeries(CandlestickSeries, { upColor: good, downColor: bad, borderVisible: false, wickUpColor: good, wickDownColor: bad });
+    // Enough decimals for small prices (8 Dec 2026: a coin at 0.05 had every label read 0.05 or 0.04): about four
+    // significant figures below 1, two decimals from 1 up.
+    const last = rows.length ? Math.abs(rows[rows.length - 1].close) : 1;
+    const dp = last >= 1 || !last ? 2 : Math.min(8, Math.ceil(-Math.log10(last)) + 3);
+    const priceFormat = { type: "price", precision: dp, minMove: 10 ** -dp };
+    const c = chart.addSeries(CandlestickSeries, { upColor: good, downColor: bad, borderVisible: false, wickUpColor: good, wickDownColor: bad, priceFormat });
     c.setData(rows);
     const v = chart.addSeries(HistogramSeries, { priceFormat: { type: "volume" }, priceScaleId: "vol", color: grid });
     chart.priceScale("vol").applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
     v.setData(rows.map((r) => ({ time: r.time, value: r.volume || 0, color: r.close >= r.open ? "rgba(0,127,115,.28)" : "rgba(194,51,63,.28)" })));
-    const line = (ch, color, data, w = 2, style = 0) => { const sr = ch.addSeries(LineSeries, { color, lineWidth: w, lineStyle: style, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }); sr.setData(data); return sr; };
+    const line = (ch, color, data, w = 2, style = 0) => { const sr = ch.addSeries(LineSeries, { color, lineWidth: w, lineStyle: style, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, ...(ch === chart ? { priceFormat } : {}) }); sr.setData(data); return sr; };
     if (splits && splits.length && (tf === "1d" || tf === "1w")) {      // ✂️ share splits, marked on their candle
       const vio = css("--in-vio") || "#6d28d9";
       const marks = splits.map((sp) => { const at = Math.floor(new Date(sp.date + "T00:00:00Z").getTime() / 1000); const r = rows.find((x) => x.time >= at - (tf === "1w" ? 6 * 86400 : 0)); return r ? { time: r.time, position: "aboveBar", color: vio, shape: "arrowDown", text: splitWord(sp.ratio) } : null; }).filter(Boolean);
@@ -275,6 +280,16 @@ function Technical({ bars, pair, assetKey, crypto, splits }) {
       src.timeScale().subscribeVisibleLogicalRangeChange(fn);
       return [src, fn];
     });
+    // The price scale only as wide as its labels need, the same on every strip so they line up (8 Dec 2026, Angus: a
+    // fixed 64px left a gap at the right on a phone, so the chart stopped short of the page's margin).
+    let fitting = 0;
+    const widen = () => {              // the widest strip's labels set every strip's width
+      const w = Math.max(0, ...charts.map((ch) => ch.priceScale("right").width()));
+      charts.forEach((ch) => ch.applyOptions({ rightPriceScale: { minimumWidth: w } }));
+      if (btns.current) btns.current.style.right = `${w + 8}px`;
+    };
+    const fit = () => { cancelAnimationFrame(fitting); fitting = requestAnimationFrame(widen); };
+    charts.forEach((ch) => ch.timeScale().subscribeVisibleLogicalRangeChange(fit));
     const shown = tf === "1w" ? 104 : 160;
     const start = () => chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, rows.length - shown), to: rows.length + 2 });
     if (rows.length > shown) start();
@@ -283,7 +298,12 @@ function Technical({ bars, pair, assetKey, crypto, splits }) {
       const r = chart.timeScale().getVisibleLogicalRange(); const w = r ? r.to - r.from : shown;
       chart.timeScale().setVisibleLogicalRange({ from: rows.length + 2 - w, to: rows.length + 2 });
     } };
-    return () => { follows.forEach(([ch, fn]) => ch.timeScale().unsubscribeVisibleLogicalRangeChange(fn)); charts.forEach((ch) => ch.remove()); };
+    fitting = requestAnimationFrame(() => requestAnimationFrame(widen));
+    return () => {
+      cancelAnimationFrame(fitting);
+      follows.forEach(([ch, fn]) => ch.timeScale().unsubscribeVisibleLogicalRangeChange(fn));
+      charts.forEach((ch) => { ch.timeScale().unsubscribeVisibleLogicalRangeChange(fit); ch.remove(); });
+    };
   }, [rows, on, son, sent]);
 
   return (
@@ -302,7 +322,7 @@ function Technical({ bars, pair, assetKey, crypto, splits }) {
         <>
           <div className="chwrap">
             <div ref={box} style={{ height: 420 }} className={fetching ? "switching" : ""} />
-            <div className="chbtns">
+            <div className="chbtns" ref={btns}>
               <button type="button" className="ghost icon" onClick={() => view.current && view.current.reset()} title={T("Reset the chart's view")} aria-label={T("Reset the chart's view")}><Icon n="refresh-cw" size={15} /></button>
               <button type="button" className="ghost icon" onClick={() => view.current && view.current.latest()} title={T("Go to the latest candle")} aria-label={T("Go to the latest candle")}><Icon n="arrow-right" size={15} /></button>
             </div>
