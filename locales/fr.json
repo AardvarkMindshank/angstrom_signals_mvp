@@ -4628,7 +4628,6 @@
   "Crew": "Équipage",
   "Crew · AI": "Équipage · IA",
   "A MarketNavi crew character. Written by AI from the app's own readings. Not advice.": "Un personnage de l'équipage MarketNavi. Écrit par une IA à partir des relevés de l'app. Pas un conseil.",
-  "Crew posts are written by AI from the app's readings; hide them in Settings › Chat & privacy.": "Les messages de l'équipage sont écrits par une IA à partir des relevés de l'app ; masquez-les dans Réglages › Chat et confidentialité.",
   "The crew": "L'équipage",
   "The Captain and his crew post now and then in Comments and Chat: a point from the app's readings with a little humour, written by AI. Not advice.": "Le Capitaine et son équipage publient de temps en temps dans les Commentaires et le Chat : un point tiré des relevés de l'app, avec un peu d'humour, écrit par une IA. Pas un conseil.",
   "Show the crew's posts": "Afficher les messages de l'équipage",
@@ -4709,5 +4708,6 @@
   "Crypto, equities or both, from Markets & watchlists › Markets you trade.": "Crypto, actions ou les deux, d'après Marchés et listes de suivi › Marchés que vous tradez.",
   "Show my recent posts": "Afficher mes publications récentes",
   "Your last three public messages and comments. Private and community messages never show.": "Vos trois derniers messages et commentaires publics. Les messages privés et de communauté n'apparaissent jamais.",
-  "Edit your profile and what this card shows": "Modifier votre profil et ce que cette fiche affiche"
+  "Edit your profile and what this card shows": "Modifier votre profil et ce que cette fiche affiche",
+  "Crew posts are written by AI from the app's readings; hide them, or show them again, in Settings › Chat & communities.": "Les messages de l'équipage sont écrits par l'IA à partir des mesures de l'app ; masquez-les, ou réaffichez-les, dans Paramètres › Chat et communautés."
 }

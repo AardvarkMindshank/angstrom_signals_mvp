@@ -66,7 +66,12 @@ function Comments({ visible }) {
   const [reps, setReps] = useState({});
   const crew = useCrew();
   const [hideCrew, setHideCrew] = useState(false);
-  useEffect(() => { acct.preferences().then((p) => setHideCrew(!!(p.settings || {}).hide_crew)).catch(() => {}); }, []);
+  useEffect(() => {
+    const prefs = () => acct.preferences().then((p) => setHideCrew(!!(p.settings || {}).hide_crew)).catch(() => {});
+    prefs();
+    window.addEventListener("mn:prefs", prefs);             // changed on a member card (9 Dec 2026)
+    return () => window.removeEventListener("mn:prefs", prefs);
+  }, []);
   const load = () => keys.length && Promise.all([social.stream(keys), replies()]).then(([r, rs]) => {
     const by = {}; rs.forEach((x) => { (by[x.comment_id] = by[x.comment_id] || []).push(x); });
     Object.values(by).forEach((l) => l.sort((a, b) => String(a.created_at).localeCompare(String(b.created_at))));
@@ -94,7 +99,8 @@ function Comments({ visible }) {
       <div className="chips" role="group" aria-label={T("Show")} style={{ margin: "10px 0 4px", flexWrap: "wrap" }}>
         {[["all", T("All")], ["crypto", T("Crypto")], ["equity", T("Equities")], ["mood", T("Market sentiment")], ["tides", T("Tides")], ["crew", T("Crew")]].map(([k, l]) => <button key={k} type="button" className={scope === k ? "on" : ""} aria-pressed={scope === k} onClick={() => setScope(k)}>{l}</button>)}
       </div>
-      <p className="sub" style={{ margin: "4px 0 10px" }}>{T("Members' comments on your watchlist, the markets and the Tides from the last 12 hours. Earlier ones stay on each asset's Community tab, marked with the reading they were about. Open an asset's Community tab to add yours.")} {T("Crew posts are written by AI from the app's readings; hide them in Settings › Chat & privacy.")}</p>
+      <p className="sub" style={{ margin: "4px 0 10px" }}>{T("Members' comments on your watchlist, the markets and the Tides from the last 12 hours. Earlier ones stay on each asset's Community tab, marked with the reading they were about. Open an asset's Community tab to add yours.")} {T("Crew posts are written by AI from the app's readings; hide them, or show them again, in Settings › Chat & communities.")}
+        {hideCrew && <> <ShowCrew /></>}</p>
       {rows === null ? <p className="sub">{T("Loading…")}</p> : !shown.length ? <p className="sub">{T("No comments on the current readings.")}</p> : (
         <ol className="comments compact">
           {shown.map((n) => (
@@ -249,6 +255,7 @@ function Chat({ visible }) {
         <Preview value={text} />
       </form>
       {err && <p className="note bad">{err}</p>}
+      {hideCrew && <p className="m" style={{ margin: "6px 0 0" }}><ShowCrew /></p>}
       <div className="wladd chatfind">
         <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={T("Search the chat")} aria-label={T("Search the chat")} />
       </div>
@@ -319,6 +326,12 @@ function Note({ n, kind, act, head, person: who, reply, onReply, fresh }) {
       </div>
     </div>
   );
+}
+
+// The crew is hidden: one tap brings them back (9 Dec 2026), here and in Settings › Chat & communities.
+function ShowCrew() {
+  return <button type="button" className="linkish" onClick={() => acct.saveSettings({ hide_crew: false }).then(() => window.dispatchEvent(new Event("mn:prefs"))).catch(() => {})}>
+    <Icon n="anchor" size={13} /> {T("Show the crew's posts")}</button>;
 }
 
 // ⚓ The crew badge: a MarketNavi character, written by AI from the app's readings.

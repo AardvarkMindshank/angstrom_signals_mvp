@@ -4628,7 +4628,6 @@
   "Crew": "Mürettebat",
   "Crew · AI": "Mürettebat · YZ",
   "A MarketNavi crew character. Written by AI from the app's own readings. Not advice.": "Bir MarketNavi mürettebat karakteri. Uygulamanın kendi verilerinden yapay zekâ tarafından yazılır. Tavsiye değildir.",
-  "Crew posts are written by AI from the app's readings; hide them in Settings › Chat & privacy.": "Mürettebat gönderilerini uygulamanın verilerinden yapay zekâ yazar; Ayarlar › Sohbet ve gizlilik bölümünden gizleyebilirsiniz.",
   "The crew": "Mürettebat",
   "The Captain and his crew post now and then in Comments and Chat: a point from the app's readings with a little humour, written by AI. Not advice.": "Kaptan ve mürettebatı Yorumlar ve Sohbet'te ara sıra paylaşım yapar: uygulamanın verilerinden bir nokta, biraz mizahla, yapay zekâ tarafından yazılır. Tavsiye değildir.",
   "Show the crew's posts": "Mürettebatın gönderilerini göster",
@@ -4709,5 +4708,6 @@
   "Crypto, equities or both, from Markets & watchlists › Markets you trade.": "Kripto, hisse ya da ikisi, Piyasalar ve izleme listeleri › İşlem yaptığınız piyasalar ayarından.",
   "Show my recent posts": "Son gönderilerimi göster",
   "Your last three public messages and comments. Private and community messages never show.": "Son üç herkese açık mesajınız ve yorumunuz. Özel ve topluluk mesajları asla görünmez.",
-  "Edit your profile and what this card shows": "Profilinizi ve bu kartın gösterdiklerini düzenleyin"
+  "Edit your profile and what this card shows": "Profilinizi ve bu kartın gösterdiklerini düzenleyin",
+  "Crew posts are written by AI from the app's readings; hide them, or show them again, in Settings › Chat & communities.": "Mürettebat gönderileri uygulamanın okumalarından yapay zekâ tarafından yazılır; Ayarlar › Sohbet ve topluluklar bölümünden gizleyin ya da yeniden gösterin."
 }
