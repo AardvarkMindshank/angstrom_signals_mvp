@@ -100,12 +100,14 @@ function Chat({ visible }) {
   const [q, setQ] = useState(""), [find, setFind] = useState("");
   const [more, setMore] = useState(false), [busy, setBusy] = useState(false);
   const end = useRef(null);
+  const gone = useRef(new Set());            // messages deleted here, never brought back from an older page
   // The newest page, keeping any older pages already loaded below it (refreshes come every minute and on new posts).
   const load = () => social.chat(null, find).then((page) => {
     if (page === null) { setRows(null); return; }
     setRows((prev) => {
       const ids = new Set(page.map((r) => r.id)), oldest = page.length ? page[page.length - 1].created_at : null;
-      const rest = (prev || []).filter((r) => !ids.has(r.id) && oldest && r.created_at < oldest);
+      // A short page is the whole history: nothing older to keep (a message just deleted must not linger).
+      const rest = page.length < social.CHAT_PAGE ? [] : (prev || []).filter((r) => !ids.has(r.id) && !gone.current.has(r.id) && oldest && r.created_at < oldest);
       if (!rest.length) setMore(page.length >= social.CHAT_PAGE);
       return [...page, ...rest];
     });
@@ -143,7 +145,12 @@ function Chat({ visible }) {
   };
   useEffect(() => { if (visible) { load(); return social.realtime(load); } }, [visible]);
   useEffect(() => { let live = true; social.findPeople(who).then((p) => live && setPeople(p)); return () => { live = false; }; }, [who]);
-  const act = async (fn) => { setErr(""); try { await fn(); } catch (e) { setErr(T("That didn't send. Please try again.")); } load(); };
+  const act = async (fn, deleted) => {
+    setErr("");
+    try { await fn(); if (deleted) { gone.current.add(deleted); setRows((r) => (r || []).filter((x) => x.id !== deleted)); } }
+    catch (e) { setErr(T("That didn't send. Please try again.")); }
+    load();
+  };
   const audience = to.kind === "group" ? (groups.find((g) => +g.id === +to.id) || {}).name : to.kind === "direct" ? to.name : T("Everyone");
   return (
     <>
@@ -214,8 +221,8 @@ function Note({ n, kind, act, head, person: who, reply, onReply }) {
           <button type="button" className={"linkish" + (v === -1 ? " on" : "")} onClick={() => act(() => thumb(v === -1 ? 0 : -1))} aria-label={T("Thumbs down")}><Icon n="thumbs-down" size={15} /> {+n.thumbs_down || 0}</button>
           {n.responded_score != null && kind === "comment" && <span className="m">{T("at a sentiment of {s}", { s: signed(n.responded_score) })}</span>}
           {onReply && <button type="button" className={"linkish" + (replying ? " on" : "")} onClick={() => setReplying(!replying)} title={T("Reply")} aria-label={T("Reply")} aria-expanded={replying}><Icon n="reply" size={15} /></button>}
-          {n.mine && <ConfirmButton title={T("Delete")} onYes={() => act(del)}><Icon n="trash" size={15} /></ConfirmButton>}
-          {!n.mine && crewKey && admin && <ConfirmButton title={T("Delete")} onYes={() => act(() => removeCrewPost(kind, n.id))}><Icon n="trash" size={15} /></ConfirmButton>}
+          {n.mine && <ConfirmButton title={T("Delete")} onYes={() => act(del, n.id)}><Icon n="trash" size={15} /></ConfirmButton>}
+          {!n.mine && crewKey && admin && <ConfirmButton title={T("Delete")} onYes={() => act(() => removeCrewPost(kind, n.id), n.id)}><Icon n="trash" size={15} /></ConfirmButton>}
           {!n.mine && <ReportButton onOpen={() => { setReporting(true); setInviting(false); }} />}
           {person && !n.mine && n.author_id && (
             <button type="button" className={"linkish" + (inviting ? " on" : "")} onClick={() => { setInviting(!inviting); setReporting(false); }}
