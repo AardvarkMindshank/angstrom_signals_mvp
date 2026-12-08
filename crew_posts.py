@@ -57,14 +57,15 @@ STOCKS = ("NVDA", "TSLA", "AAPL", "MSFT", "GOOGL", "AMZN", "META", "COIN", "MSTR
 WRITE = """You write short posts for MarketNavi's ship's crew, cartoon characters who post in the app's Social panel.
 Each post: one real, specific point from the FACTS below (a number, a reading, a headline), then the character's own
 humour or spin. Use only the facts given; never invent numbers, events or quotes. Plain English, at most 200
-characters, no hashtags, no emoji, no exclamation marks in a row. Never advise: no buy, sell, hold, should, must,
+characters, no hashtags, no emoji, no exclamation marks in a row. Write numbers as figures, the way a trader writes them: 1.5%, $47,700, -11, 34 days, 19:00 UTC; never spelled out
+in words (the Morning Outlook in the facts spells them out for its voice, so turn them back into figures). Never advise: no buy, sell, hold, should, must,
 target, entry, exit. Light and good-natured; flirting stays PG and workplace-friendly.
 Reply with JSON only: [{"who": "<crew key>", "where": "chat" or "comment", "about": "<where a comment goes: crypto
 market, stock market, Tides, or one ticker from the list>", "text": "...", "fact": "<the fact used, 8 words>"}]"""
 
 REPLY = """You write one short reply from one MarketNavi crew character to another's post, for the app's Social panel.
 Cheeky and funny, in the replying character's voice, at most 160 characters; it may add one fact from the FACTS but
-never invents one, never advises, stays PG. Reply with JSON only: {"text": "..."}"""
+never invents one, never advises, stays PG. Numbers as figures (1.5%, $47,700), never in words. Reply with JSON only: {"text": "..."}"""
 
 ADVICE = re.compile(r"\b(buy|sell|hold|should|must|target|entry|exit|go long|go short|load up|dump)\b", re.I)
 
