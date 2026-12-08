@@ -1,0 +1,30 @@
+# Phone-size stills of the app for a release's Instagram carousel (8 Dec 2026): signs in as the demo account (read only)
+# and saves the pictures to the reports branch (release_stills/<date>_<commit>/). Its own workflow so it never waits
+# behind, or cancels, a training-video recording.
+name: release-stills
+on:
+  workflow_dispatch:
+    inputs:
+      shots:
+        description: "Comma-separated: snapshot, watchlists, tides, journal, social, mentions"
+        type: string
+        default: "snapshot,watchlists,social,mentions"
+permissions:
+  contents: write
+jobs:
+  stills:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install
+        run: npm install --no-save --silent playwright@1.63.0 && npx playwright install --with-deps chromium > /dev/null
+      - name: Stills
+        env:
+          DEMO_EMAIL: ${{ secrets.DEMO_EMAIL }}
+          DEMO_PASSWORD: ${{ secrets.DEMO_PASSWORD }}
+          SHOTS: ${{ inputs.shots }}
+        run: node video/release_stills.js out/release_stills/phone
+      - name: Save to reports branch
+        if: always()
+        run: bash .github/scripts/save_to_reports.sh "release_stills/$(date -u +%Y-%m-%d_%H%M)_${GITHUB_SHA::7}" out/release_stills/phone

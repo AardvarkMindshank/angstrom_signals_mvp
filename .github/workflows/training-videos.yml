@@ -70,12 +70,7 @@ jobs:
           DEMO_PASSWORD: ${{ secrets.DEMO_PASSWORD }}
           PAGE: ${{ inputs.still }}
           THEME: ${{ inputs.theme }}
-        # "phone:snapshot,social,…" (8 Dec 2026): phone-size stills for a release's Instagram carousel
-        run: |
-          case "$PAGE" in
-            phone:*) SHOTS="${PAGE#phone:}" node video/release_stills.js out/video/phone ;;
-            *) node video/app_still.js out/video/still ;;
-          esac
+        run: node video/app_still.js out/video/still
       - name: Record
         if: inputs.still == ''
         env:
