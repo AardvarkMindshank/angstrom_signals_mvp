@@ -2,7 +2,8 @@
 
 The release notes are written once; this turns the newest (or a named) release into posts in the pattern Angus approved
 on 8 Dec 2026: a short post (X, Threads), a longer one (Telegram, Facebook) and Instagram carousel captions.
-Telegram and X are posted automatically; Facebook, Instagram and Threads come to Angus by email to post by hand.
+Telegram and X are posted automatically; Facebook, YouTube, Instagram and Threads come to Angus by email to post by hand
+(YouTube's posts API is a closed pilot until 2027, checked 8 Dec 2026).
 
     python release_post.py --show [--version 2026.12.2]           # print the posts, send nothing
     python release_post.py [--version 2026.12.2] [--only telegram,x,email]
@@ -104,9 +105,9 @@ def post_email(rel: dict, p: dict) -> str:
     page, plain = render_email(
         f"Release {rel['version']}: posts to share",
         ["Telegram and X are posted already. These are for posting by hand:",
-         box("Facebook (the longer post)", p["long"]), box("Threads", p["short"]),
+         box("Facebook and YouTube posts (the longer post; on YouTube, add the carousel slides as images)", p["long"]), box("Threads", p["short"]),
          box("Instagram carousel", p["instagram"])],
-        tone="info", preheader=f"What's new in MarketNavi {rel['version']}: posts for Facebook, Threads and Instagram.")
+        tone="info", preheader=f"What's new in MarketNavi {rel['version']}: posts for Facebook, YouTube, Threads and Instagram.")
     return "sent" if beta_worker._send_resend(to, f"MarketNavi {rel['version']}: release posts", page, plain) else "failed"
 
 
