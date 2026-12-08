@@ -4666,6 +4666,5 @@
   "Stretch: how far price has run up or down within its recent range (1 to 4 weeks). Stretched up is not a reason to sell.": "Stretch：价格在近期区间（1 到 4 周）内上涨或下跌了多远。向上拉伸并不是卖出的理由。",
   "Flow: whether volume is backing the rises or the falls, over days to weeks.": "Flow：成交量是在支撑上涨还是下跌，周期为数天到数周。",
   "Sonar: chart markers over a band of moving averages that flag trend turns and momentum.": "Sonar：画在均线带上方的图表标记，提示趋势转折和动能。",
-  "Funnel: checks a pool of assets against your Sets step by step, from long timeframes down to the hour; what's left are the matches.": "漏斗：用你的 Sets 一步步筛选一组资产，从长周期一直到小时级；剩下的就是匹配结果。",
-  "{name}, followed through the {fund} fund": "{name}，通过 {fund} 基金跟踪"
+  "Funnel: checks a pool of assets against your Sets step by step, from long timeframes down to the hour; what's left are the matches.": "漏斗：用你的 Sets 一步步筛选一组资产，从长周期一直到小时级；剩下的就是匹配结果。"
 }

@@ -8,8 +8,9 @@ import { universe, match } from "../lib/assets.js";
 import { catalog, parse, assetFigures, nameOf } from "../lib/mentions.js";
 
 let list = null;
-const OTHER = [["gold", "tide"], ["oil", "tide"], ["inflation", "tide"], ["the dollar", "tide"], ["VIX", "tide"], ["yield curve", "tide"],
-  ["bond yields", "tide"], ["Fed decision", "event"], ["CPI day", "event"], ["PPI", "event"], ["jobs report", "event"],
+const OTHER = [["S&P 500", "market"], ["Nasdaq", "market"], ["Dow Jones", "market"], ["FTSE 100", "market"], ["DAX", "market"],
+  ["Nikkei 225", "market"], ["Hang Seng", "market"], ["gold", "market"], ["oil", "market"], ["the dollar", "market"], ["VIX", "market"],
+  ["bond yields", "market"], ["inflation", "tide"], ["yield curve", "tide"], ["Fed decision", "event"], ["CPI day", "event"], ["PPI", "event"], ["jobs report", "event"],
   ["Trend", "term"], ["Stretch", "term"], ["Flow", "term"], ["Sonar", "term"], ["Funnel", "term"]];
 
 // The word at the end of what's typed, and what it could be.
@@ -35,8 +36,8 @@ export function Suggest({ value, onPick }) {
         </button>); })}
       {others.map(([w, kind]) => (
         <button key={w} type="button" role="option" aria-selected="false" onMouseDown={(e) => e.preventDefault()} onClick={() => put(w)}>
-          <span className="mlogo big"><Icon n={kind === "tide" ? "waves-horizontal" : kind === "event" ? "calendar-days" : "circle-question-mark"} size={14} /></span>
-          <span className="mname"><b>{w}</b> <span className="m">{kind === "tide" ? T("Tides") : kind === "event" ? T("Storm warnings") : T("Help")}</span></span>
+          <span className="mlogo big"><Icon n={kind === "market" ? "chart-line" : kind === "tide" ? "waves-horizontal" : kind === "event" ? "calendar-days" : "circle-question-mark"} size={14} /></span>
+          <span className="mname"><b>{w}</b> <span className="m">{kind === "market" ? T("Snapshot") : kind === "tide" ? T("Tides") : kind === "event" ? T("Storm warnings") : T("Help")}</span></span>
         </button>))}
     </div>
   );

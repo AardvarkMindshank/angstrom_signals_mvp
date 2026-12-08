@@ -4666,6 +4666,5 @@
   "Stretch: how far price has run up or down within its recent range (1 to 4 weeks). Stretched up is not a reason to sell.": "Stretch: fiyatın son aralığı (1 ile 4 hafta) içinde ne kadar yukarı ya da aşağı gittiği. Yukarı gerilmiş olmak satmak için bir neden değildir.",
   "Flow: whether volume is backing the rises or the falls, over days to weeks.": "Flow: hacmin yükselişleri mi düşüşleri mi desteklediği, günler ile haftalar arasında.",
   "Sonar: chart markers over a band of moving averages that flag trend turns and momentum.": "Sonar: hareketli ortalamalar bandının üzerinde, trend dönüşlerini ve momentumu gösteren grafik işaretleri.",
-  "Funnel: checks a pool of assets against your Sets step by step, from long timeframes down to the hour; what's left are the matches.": "Huni: bir varlık havuzunu Sets'lerinle adım adım kontrol eder, uzun zaman dilimlerinden saatliğe kadar; geriye kalanlar eşleşmelerdir.",
-  "{name}, followed through the {fund} fund": "{name}, {fund} fonu üzerinden izleniyor"
+  "Funnel: checks a pool of assets against your Sets step by step, from long timeframes down to the hour; what's left are the matches.": "Huni: bir varlık havuzunu Sets'lerinle adım adım kontrol eder, uzun zaman dilimlerinden saatliğe kadar; geriye kalanlar eşleşmelerdir."
 }

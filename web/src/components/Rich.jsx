@@ -4,7 +4,7 @@
 import React, { useEffect, useState } from "react";
 import Icon from "./Icon.jsx";
 import { T } from "../lib/i18n.js";
-import { catalog, parse, assetFigures, tideFigures, nextEvent, sinceMove, TERM_LINE, nameOf } from "../lib/mentions.js";
+import { catalog, parse, assetFigures, tideFigures, marketFigures, nextEvent, sinceMove, TERM_LINE, nameOf } from "../lib/mentions.js";
 import { lang } from "../lib/i18n.js";
 import { assetHref } from "./Search.jsx";
 
@@ -28,8 +28,8 @@ function AssetPill({ m, row, at }) {
   const since = old ? sinceMove(row, at, a.kind === "crypto") : null;
   const move = since != null ? since : row ? row.change : null;
   const [bad, setBad] = useState(false);
-  const name = m.index ? m.text : nameOf(a);     // "S&P 500" stays as written; its figures come from SPY
-  const tip = [m.index ? T("{name}, followed through the {fund} fund", { name: m.text, fund: a.symbol }) : `${a.name} (${a.symbol})`, row && row.price ? money(row.price) : "",
+  const name = nameOf(a);
+  const tip = [`${a.name} (${a.symbol})`, row && row.price ? money(row.price) : "",
     since != null ? T("{move} since {day}, today {today}", { move: pctTxt(since), day: day(at), today: pctTxt(row && row.change) }) : row && row.change != null ? T("today {move}", { move: pctTxt(row.change) }) : ""].filter(Boolean).join(" · ");
   return (
     <a className="mention asset" href={assetHref(a.key)} title={tip}>
@@ -61,6 +61,26 @@ function TidePill({ m, cur }) {
   );
 }
 
+// A market from Snapshot's overview: the words as written, today's move (the move since, for an older post).
+const MARKET_NAME = { spx: "S&P 500", ndx: "Nasdaq", dji: "Dow Jones", ftse: "FTSE 100", dax: "DAX", n225: "Nikkei 225", hsi: "Hang Seng",
+  gold: "Gold", oil: "Oil (WTI)", dxy: "US dollar", vix: "VIX", us10y: "US 10-year" };
+function MarketPill({ m, mk, at }) {
+  const it = (mk && mk.items && mk.items[m.id]) || null;
+  const yieldy = m.id === "us10y";
+  const old = at && Date.now() - Date.parse(at) > 24 * 3600e3;
+  const since = old && it && !yieldy ? sinceMove({ closes: it.spark, price: it.value, closesAt: mk.at ? mk.at * 1000 : null }, at, false) : null;
+  const move = since != null ? since : it ? it.change : null;
+  const txt = move == null ? "" : yieldy ? `${move > 0 ? "+" : move < 0 ? "−" : ""}${Math.abs(move).toFixed(2)} ${T("pts")}` : pctTxt(move);
+  const val = !it ? "" : m.id === "us10y" ? `${it.value.toFixed(2)}%` : m.id === "gold" || m.id === "oil" ? money(it.value) : Math.round(it.value).toLocaleString("en-US");
+  const tip = [MARKET_NAME[m.id], val, since != null ? T("{move} since {day}, today {today}", { move: pctTxt(since), day: day(at), today: pctTxt(it.change) }) : it && it.change != null ? T("today {move}", { move: txt }) : "",
+    mk && mk.at ? T("as of {day}", { day: when(new Date(mk.at * 1000).toISOString()) }) : ""].filter(Boolean).join(" · ");
+  return (
+    <a className="mention market" href="#snapshot" title={tip}>
+      <Icon n="chart-line" size={14} /><b>{m.text}</b>{txt && <span className={"mv " + tone(m.id === "vix" ? -move : move)}>{txt}{since != null ? ` ${T("since")}` : ""}</span>}
+    </a>
+  );
+}
+
 function EventPill({ m, ev }) {
   return (
     <a className="mention event" href="#tides" title={ev ? `${ev.reference || ""} · ${when(ev.at)} ${T("Bangkok time")}` : T("Storm warnings")}>
@@ -79,11 +99,12 @@ export default function Rich({ text, at }) {
   const c = useCatalog();
   const parts = React.useMemo(() => (c ? parse(String(text || ""), c) : [String(text || "")]), [c, text]);
   const keys = parts.filter((p) => p.kind === "asset").map((p) => p.id);
-  const [rows, setRows] = useState({}), [tides, setTides] = useState({}), [evs, setEvs] = useState({});
+  const [rows, setRows] = useState({}), [tides, setTides] = useState({}), [evs, setEvs] = useState({}), [mk, setMk] = useState(null);
   useEffect(() => {
     let live = true;
     if (keys.length) assetFigures(keys).then((r) => live && setRows(r));
     if (parts.some((p) => p.kind === "tide")) tideFigures().then((t) => live && setTides(t));
+    if (parts.some((p) => p.kind === "market")) marketFigures().then((x) => live && setMk(x));
     parts.filter((p) => p.kind === "event").forEach((p) => nextEvent(p.id).then((e) => live && setEvs((x) => ({ ...x, [p.id]: e }))));
     return () => { live = false; };
   }, [parts]);
@@ -91,6 +112,7 @@ export default function Rich({ text, at }) {
   return parts.map((p, i) => (typeof p === "string" ? <React.Fragment key={i}>{p}</React.Fragment>
     : p.kind === "asset" ? <AssetPill key={i} m={p} row={rows[p.id]} at={at} />
       : p.kind === "tide" ? <TidePill key={i} m={p} cur={tides[p.id]} />
+        : p.kind === "market" ? <MarketPill key={i} m={p} mk={mk} at={at} />
         : p.kind === "event" ? <EventPill key={i} m={p} ev={evs[p.id]} />
           : <TermPill key={i} m={p} />));
 }

@@ -3129,3 +3129,4 @@ nav.pages a { position: relative; }
 .msuggest .mv { font-size: 13px; font-weight: 600; }
 .mpreview { margin: 8px 0 0; padding-top: 8px; border-top: 1px dashed var(--ang-border); display: flex; flex-direction: column; gap: 4px; font-size: 14px; line-height: 1.7; }
 .mpreview > .m { font-size: 12px; }
+.mention.market { background: rgba(37,99,235,.1); padding-left: 5px; }

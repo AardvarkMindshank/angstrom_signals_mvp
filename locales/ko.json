@@ -4666,6 +4666,5 @@
   "Stretch: how far price has run up or down within its recent range (1 to 4 weeks). Stretched up is not a reason to sell.": "Stretch: 최근 범위(1~4주) 안에서 가격이 위아래로 얼마나 움직였는지. 위로 늘어났다고 해서 팔 이유가 되지는 않습니다.",
   "Flow: whether volume is backing the rises or the falls, over days to weeks.": "Flow: 거래량이 상승을 받치는지 하락을 받치는지, 며칠에서 몇 주 단위.",
   "Sonar: chart markers over a band of moving averages that flag trend turns and momentum.": "Sonar: 이동평균 띠 위에 표시되어 추세 전환과 모멘텀을 알려 주는 차트 표시.",
-  "Funnel: checks a pool of assets against your Sets step by step, from long timeframes down to the hour; what's left are the matches.": "퍼널: 자산 묶음을 내 Sets로 단계별로 걸러 냅니다. 긴 시간대부터 1시간 단위까지 확인하고, 남은 것이 일치 항목입니다.",
-  "{name}, followed through the {fund} fund": "{name}, {fund} 펀드로 추적"
+  "Funnel: checks a pool of assets against your Sets step by step, from long timeframes down to the hour; what's left are the matches.": "퍼널: 자산 묶음을 내 Sets로 단계별로 걸러 냅니다. 긴 시간대부터 1시간 단위까지 확인하고, 남은 것이 일치 항목입니다."
 }

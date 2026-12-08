@@ -4666,6 +4666,5 @@
   "Stretch: how far price has run up or down within its recent range (1 to 4 weeks). Stretched up is not a reason to sell.": "Stretch: ราคาวิ่งขึ้นหรือลงไปไกลแค่ไหนในกรอบล่าสุด (1 ถึง 4 สัปดาห์) การยืดขึ้นไม่ใช่เหตุผลให้ขาย",
   "Flow: whether volume is backing the rises or the falls, over days to weeks.": "Flow: ปริมาณการซื้อขายหนุนการขึ้นหรือการลง ในช่วงหลายวันถึงหลายสัปดาห์",
   "Sonar: chart markers over a band of moving averages that flag trend turns and momentum.": "Sonar: เครื่องหมายบนกราฟเหนือแถบเส้นค่าเฉลี่ยเคลื่อนที่ ที่บอกการกลับตัวของเทรนด์และโมเมนตัม",
-  "Funnel: checks a pool of assets against your Sets step by step, from long timeframes down to the hour; what's left are the matches.": "ฟันเนล: คัดกลุ่มสินทรัพย์ด้วย Sets ของคุณทีละขั้น จากกรอบเวลายาวลงไปถึงรายชั่วโมง ที่เหลืออยู่คือรายการที่ตรงเงื่อนไข",
-  "{name}, followed through the {fund} fund": "{name} ติดตามผ่านกองทุน {fund}"
+  "Funnel: checks a pool of assets against your Sets step by step, from long timeframes down to the hour; what's left are the matches.": "ฟันเนล: คัดกลุ่มสินทรัพย์ด้วย Sets ของคุณทีละขั้น จากกรอบเวลายาวลงไปถึงรายชั่วโมง ที่เหลืออยู่คือรายการที่ตรงเงื่อนไข"
 }

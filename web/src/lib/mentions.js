@@ -21,13 +21,13 @@ const SUFFIX = /[,.]?\s+(inc\.?|incorporated|corp\.?|corporation|co\.?|company|l
 export const short = (name) => { let s = String(name || "").trim(), p; do { p = s; s = s.replace(SUFFIX, "").trim(); } while (s !== p); return s; };
 export const title = (s) => (s === s.toUpperCase() && s.length > 3 ? s.charAt(0) + s.slice(1).toLowerCase() : s);
 
-// Market names that aren't tickers, followed through the fund the app tracks for them (as the briefings do).
-const INDEXES = { "S&P 500": "SPY", "S&P": "SPY", "SP500": "SPY", "Nasdaq 100": "QQQ", "Nasdaq": "QQQ", "Dow Jones": "DIA", "Dow": "DIA",
-  "Russell 2000": "IWM" };
-const INDEX_NAME = { SPY: "S&P 500", QQQ: "Nasdaq 100", DIA: "Dow Jones", IWM: "Russell 2000" };
-const TIDES = { gold: ["gold"], oil: ["oil", "crude", "WTI"], inflation: ["inflation", "CPI"], dollar: ["the dollar", "US dollar", "DXY"],
-  fear: ["VIX", "fear index"], curve: ["yield curve"], long_rates: ["10-year yield", "10-year yields", "bond yields", "long rates"],
-  short_rates: ["2-year yield", "2-year yields", "short rates"] };
+// The markets on Snapshot's overview (market_overview, refreshed with every run): today's move. [phrase, case-sensitive]
+const MARKETS = { spx: [["S&P 500", 1], ["S&P", 1], ["SP500", 1]], ndx: [["Nasdaq", 1], ["Nasdaq 100", 1]], dji: [["Dow Jones", 1], ["Dow", 1]],
+  ftse: [["FTSE 100", 1], ["FTSE", 1], ["Footsie", 1]], dax: [["DAX", 1]], n225: [["Nikkei 225", 1], ["Nikkei", 1]], hsi: [["Hang Seng", 1]],
+  gold: [["gold", 0]], oil: [["oil", 0], ["crude", 0], ["WTI", 1]], dxy: [["the dollar", 0], ["US dollar", 0], ["DXY", 1]],
+  vix: [["VIX", 1], ["fear index", 0]], us10y: [["10-year yield", 0], ["10-year yields", 0], ["bond yields", 0], ["US 10-year", 0]] };
+// Tides topics with no market price: the latest reading.
+const TIDES = { inflation: ["inflation", "CPI"], curve: ["yield curve"], short_rates: ["2-year yield", "2-year yields", "short rates"] };
 const EVENTS = { fomc: ["Fed decision", "Fed meeting", "FOMC", "rate decision", "Fed rate decision"], cpi: ["CPI day", "CPI release", "CPI report"],
   ppi: ["PPI"], jobs: ["jobs report", "payrolls", "non-farm payrolls", "NFP"] };
 const TERMS = { Trend: "signals", Stretch: "signals", Flow: "signals", Sonar: "chart", Funnel: "funnels", Funnels: "funnels" };
@@ -62,10 +62,7 @@ export function buildCatalog(list) {
       if (n.length >= 3 && !NAME_STOP.has(n) && (a.rank || 999) <= (a.kind === "crypto" ? 300 : 600) && !(n.toUpperCase() === n && STOP.has(n))) byName[n] = better(a, byName[n]);
     });
     const phrases = [];        // [text, kind, id, caseSensitive]
-    Object.entries(INDEXES).forEach(([w, sym]) => {
-      bySym[sym] = bySym[sym] || { key: `Stock|${sym}`, kind: "equity", id: sym, symbol: sym, name: INDEX_NAME[sym], rank: 1 };
-      phrases.push([w, "index", sym, true]);
-    });
+    Object.entries(MARKETS).forEach(([k, ws]) => ws.forEach(([w, cs]) => phrases.push([w, "market", k, !!cs])));
     Object.keys(byName).forEach((n) => phrases.push([n, "asset", n, true]));
     Object.entries(TIDES).forEach(([k, ws]) => ws.forEach((w) => phrases.push([w, "tide", k, w === w.toUpperCase()])));
     Object.entries(EVENTS).forEach(([k, ws]) => ws.forEach((w) => phrases.push([w, "event", k, w === w.toUpperCase()])));
@@ -91,7 +88,6 @@ export function parse(text, cat) {
     if (m[1]) {                                   // a name or phrase (names keep their capital letter)
       const w = m[1], p = cat.exact.get(w) || cat.loose.get(w.toLowerCase());
       if (p && p[0] === "asset") hit = { kind: "asset", id: cat.byName[p[1]].key, asset: cat.byName[p[1]] };
-      else if (p && p[0] === "index") hit = { kind: "asset", id: cat.bySym[p[1]].key, asset: cat.bySym[p[1]], index: true };
       else if (p) hit = { kind: p[0], id: p[1] };
       // A name that is also its ticker, written in capitals ("SUI" for Sui): the ticker.
       else if (w === w.toUpperCase() && /^[A-Z][A-Z0-9]{1,9}$/.test(w) && !STOP.has(w) && cat.bySym[w]) hit = { kind: "asset", id: cat.bySym[w].key, asset: cat.bySym[w] };
@@ -140,6 +136,17 @@ export function assetFigures(keys) {
       done.forEach((f) => f());
     }, 60);
   });
+}
+
+let marketsAt = 0, marketsP = null;
+export function marketFigures() {
+  if (!marketsP || Date.now() - marketsAt > FRESH) {
+    marketsAt = Date.now();
+    marketsP = supabase.from("market_overview").select("data").eq("id", "latest").limit(1)
+      .then(({ data }) => { const d = (data && data[0] && data[0].data) || {}; return { items: d.items || {}, at: d.fetched_at || null }; })
+      .catch(() => ({ items: {}, at: null }));
+  }
+  return marketsP;
 }
 
 let tidesAt = 0, tidesP = null;

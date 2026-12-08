@@ -4666,6 +4666,5 @@
   "Stretch: how far price has run up or down within its recent range (1 to 4 weeks). Stretched up is not a reason to sell.": "Stretch: giá đã đi lên hoặc xuống bao xa trong vùng gần đây (1 đến 4 tuần). Bị kéo căng lên không phải lý do để bán.",
   "Flow: whether volume is backing the rises or the falls, over days to weeks.": "Flow: khối lượng đang ủng hộ đà tăng hay đà giảm, trong vài ngày đến vài tuần.",
   "Sonar: chart markers over a band of moving averages that flag trend turns and momentum.": "Sonar: các dấu trên biểu đồ phía trên dải đường trung bình động, báo hiệu đảo chiều xu hướng và động lượng.",
-  "Funnel: checks a pool of assets against your Sets step by step, from long timeframes down to the hour; what's left are the matches.": "Phễu: lọc một nhóm tài sản theo các Sets của bạn từng bước, từ khung thời gian dài xuống đến từng giờ; những gì còn lại là kết quả khớp.",
-  "{name}, followed through the {fund} fund": "{name}, theo dõi qua quỹ {fund}"
+  "Funnel: checks a pool of assets against your Sets step by step, from long timeframes down to the hour; what's left are the matches.": "Phễu: lọc một nhóm tài sản theo các Sets của bạn từng bước, từ khung thời gian dài xuống đến từng giờ; những gì còn lại là kết quả khớp."
 }
