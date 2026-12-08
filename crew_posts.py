@@ -93,7 +93,8 @@ def ensure_accounts(db) -> dict:
             made = db.auth.admin.create_user({"email": email, "email_confirm": True,
                                               "user_metadata": {"crew": key, "display_name": name}})
             uid = str(made.user.id)
-        except Exception:
+        except Exception as exc:
+            print(f"Crew account {key} not made: {type(exc).__name__}: {str(exc)[:160]}")
             uid = _find_user(db, email)
         if not uid:
             continue
@@ -390,3 +391,27 @@ def announce_breaking(db, bulletin: dict) -> str:
     n = save(db, [{"crew": "cap", "kind": "chat", "asset_key": None, "body": title, "why": "breaking news", "reply_to": None}],
              "published")
     return f"queued {n}" if n else "not saved"
+
+
+def main() -> int:
+    """By hand (crew.yml): --setup makes the accounts; --now also writes a slot of posts straight away."""
+    import os
+    import sys
+
+    from supabase import create_client
+
+    db = create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SERVICE_ROLE_KEY"])
+    print(f"Crew accounts: {len(ensure_accounts(db))} of {len(CREW)}")
+    if "--now" in sys.argv:
+        import breaking_news
+        chat = breaking_news.default_chat(db)
+        now = datetime.now(timezone.utc)
+        posts = write_slot(db, chat, now) if chat else []
+        reply = write_reply(db, chat, now) if chat else None
+        status = "published" if mode(db) == "auto" else "pending"
+        print(f"Wrote {save(db, posts + ([reply] if reply else []), status)} ({status})")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

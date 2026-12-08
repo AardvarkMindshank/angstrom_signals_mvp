@@ -1,0 +1,28 @@
+# ⚓ The crew by hand (crew_posts.py): make their accounts, and optionally write a slot of posts now.
+name: crew
+on:
+  workflow_dispatch:
+    inputs:
+      now:
+        description: "Also write a slot of posts now"
+        type: boolean
+        default: false
+jobs:
+  crew:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install -q supabase requests anthropic openai
+      - name: Crew
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          NOW: ${{ inputs.now }}
+        run: python crew_posts.py --setup $([ "$NOW" = "true" ] && echo --now)
