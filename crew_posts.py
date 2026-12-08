@@ -141,7 +141,8 @@ def facts(db, now: datetime) -> str:
         meta = json.loads(db.storage.from_(briefing.BUCKET).download("general/episodes.json"))
         eid = max(k for k in meta if re.fullmatch(r"\d{4}-\d{2}-\d{2}-(east|west)", k))
         text = db.storage.from_(briefing.BUCKET).download(f"general/{eid}.txt").decode("utf-8", "replace")
-        lines.append("From today's Morning Outlook: " + " ".join(text.split())[:1800])
+        import numwords
+        lines.append("From today's Morning Outlook: " + numwords.figures(" ".join(text.split()))[:1800])
     except Exception:
         pass
     try:
@@ -178,7 +179,8 @@ def comment_key(about: str) -> str | None:
 
 
 def clean(text) -> str:
-    t = " ".join(str(text or "").split())
+    import numwords
+    t = numwords.figures(" ".join(str(text or "").split()))         # 54.4%, never "fifty four point four percent"
     return t if len(t) <= MAX_CHARS else t[:MAX_CHARS - 1].rsplit(" ", 1)[0] + "…"
 
 

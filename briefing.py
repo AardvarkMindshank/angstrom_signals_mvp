@@ -542,11 +542,11 @@ GENERAL_SYSTEM = (
     "is called Tides. Style it like the shipping forecast sailors listen to at dawn: calm, measured, a steady rhythm, "
     "each area of the market given in turn (the tide, the sea state, the winds, storm warnings on the horizon), with a "
     "light nautical flavour that stays perfectly clear to a newcomer. Never let the metaphor hide a fact: say plainly "
-    "what moved and by how much. It will be read aloud by a text-to-speech voice, so write for the ear: short "
-    "sentences, plain words, numbers rounded and said naturally (\"about 3 percent\", \"sixty-two thousand "
-    "dollars\"), no lists, no headings, no symbols, no emoji, no markdown, no URLs. Round every price to a natural "
-    "spoken figure (\"about sixty-two thousand dollars\", \"just under one dollar\") and changes to one decimal at "
-    "most. Use only the facts given; never "
+    "what moved and by how much. It is read aloud by a text-to-speech voice and also shown as text, so write for the ear in short "
+    "sentences and plain words, but write every number as a figure, the way a reader expects (\"about 3%\", "
+    "\"about $62,000\", \"54.4%\", \"-11\", \"19:00 UTC\"); it is turned into speech automatically. No lists, no "
+    "headings, no other symbols, no emoji, no markdown, no URLs. Round every price to a natural figure (\"about "
+    "$62,000\", \"just under $1\") and changes to one decimal at most. Use only the facts given; never "
     "invent prices, news or events, and say nothing about a section that has no facts. Changes are percent unless "
     "marked as points. " + "Each market's 1-day change covers exactly the period in its one_day_change_covers: name that period "
     "(\"on Friday\", \"over the last 24 hours\") and never call it today's move unless it says today. Describe; never tell the listener to buy, sell or hold, and give no price targets. Trend, "
@@ -581,7 +581,7 @@ def plain_general(facts: dict, edition: str, day: datetime) -> str:
         move = a.get("change_1d") if a.get("change_1d") is not None else a.get("change_7d")
         if move is not None:
             span = move_span(a) if a.get("change_1d") is not None else "over the week"
-            out.append(f"{a['name']} moved {move:+.1f} percent {span}.")
+            out.append(f"{a['name']} moved {move:+.1f}% {span}.")
     out += [str(x) for x in (facts.get("tide") or [])[:3]]
     for e in (facts.get("events") or [])[:4]:
         out.append(f"{e['what']}, {e['when_utc']} UTC.")
@@ -626,6 +626,18 @@ def no_money(text: str, all_amounts: bool = False) -> str:
     if all_amounts:
         text = _MONEY.sub("", text)
     return re.sub(r"\s+([.,;:!?])", r"\1", re.sub(r"\s{2,}", " ", text)).strip()
+
+
+def outlook_text(script: str) -> str:
+    """The Morning Outlook as people read it (8 Dec 2026): figures, not words ("54.4%", "$47,700"), whatever the
+    writer did. The voice gets for_voice() of the same text."""
+    import numwords
+    return numwords.figures(script)
+
+
+def for_voice(text: str) -> str:
+    """Text written with figures, ready for the text-to-speech voice (as the spoken Passage Plan does)."""
+    return _say_numbers(text)
 
 
 def _say_numbers(text: str) -> str:

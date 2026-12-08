@@ -359,10 +359,11 @@ def make_general(db, url: str, edition: str, eid: str, now: datetime) -> bool:
             facts = briefing.general_facts(db, now)
         notes = freshness.problems(db, facts, now)
     script, writer = briefing.write_general(db, facts, edition, day)
+    script = briefing.outlook_text(script)          # figures for readers (website, crew); the voice gets words
     weather = briefing.weather(facts)
     with tempfile.TemporaryDirectory() as tmp:
         mp3 = Path(tmp) / f"{eid}.mp3"
-        seconds = briefing_audio.make(script, mp3, "bf_emma", Path(tmp), weather=weather,
+        seconds = briefing_audio.make(briefing.for_voice(script), mp3, "bf_emma", Path(tmp), weather=weather,
                                       tag=briefing.tag_line("general", day))
         data = mp3.read_bytes()
     _upload(db, f"{folder}/{eid}.mp3", data, "audio/mpeg")
@@ -425,8 +426,10 @@ def sample(out: str, kind: str = "general") -> int:
         script, writer = briefing.write_general(db, facts, edition, briefing.local_now(
             briefing.EDITIONS[edition]["zone"], now + timedelta(hours=6)))
         Path(out).with_suffix(".facts.json").write_text(json.dumps(facts, default=str, indent=1))
+    if kind != "passage":
+        script = briefing.outlook_text(script)
     Path(out).with_suffix(".txt").write_text(script)
-    seconds = briefing_audio.make(script, Path(out), voice, weather=briefing.weather(facts),
+    seconds = briefing_audio.make(briefing.for_voice(script) if kind != "passage" else script, Path(out), voice, weather=briefing.weather(facts),
                                   tag=briefing.tag_line(kind, now))
     print(f"Sample made ({kind}): {round(seconds)} s, script by {writer}, weather {briefing.weather(facts)}")
     return 0
