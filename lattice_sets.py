@@ -9,7 +9,7 @@ Set model:
     {"name", "purpose",
      "groups": [{"key", "source"}],                 # source: "saved:<config id>:<version>"
      "standalone": [{"key", "id", "version", "timeframe", "role"}],   # role: condition or context
-     "lines": [ line | {"any": [line, ...]} | {"seq": {"first": [line, ...], "then": [line, ...], "within": N,
+     "lines": [ line | {"any": [line, ...]} | {"none": [line, ...]} | {"seq": {"first": [line, ...], "then": [line, ...], "within": N,
                                                        "cancel": [line, ...]}} ]}
     # all lines must hold (ALL); an ANY box holds if any line holds; a THEN box (docs/design/sequences.md): its
     # First lines all held on an earlier close, then its Then lines all hold, within N closes; Cancel is optional
@@ -24,6 +24,7 @@ from __future__ import annotations
 
 from i18n import t
 
+import canvas_tiles
 import copy
 import re
 
@@ -182,6 +183,11 @@ def clean_model(raw, choices: dict) -> dict:
             inner = [x for x in (_clean_line(l, gkeys, mkeys) for l in line["any"][:MAX_LINES]) if x]
             if inner:
                 model["lines"].append({"any": inner})
+        elif isinstance(line, dict) and isinstance(line.get("none"), list):
+            # the NONE box (10 Dec 2026): "…but NONE of these"; one line holding is enough to make the answer No
+            inner = [x for x in (_clean_line(l, gkeys, mkeys) for l in line["none"][:MAX_LINES]) if x]
+            if inner and not any("none" in x for x in model["lines"]):
+                model["lines"].append({"none": inner})
         else:
             x = _clean_line(line, gkeys, mkeys)
             if x:
@@ -253,6 +259,10 @@ def to_document(model: dict, choices: dict) -> dict:
         elif "any" in line:
             preds = [_predicate(l) for l in line["any"]]
             lines.append(preds[0] if len(preds) == 1 else {"any": preds})
+        elif "none" in line:
+            # always NOT(ANY(...)), even for one line, so it reads back as a NONE box and never as an "is not" line;
+            # a NONE line that can't be read makes the answer Unknown, never Yes (rules.evaluate)
+            lines.append({"not": {"any": [_predicate(l) for l in line["none"]]}})
         else:
             lines.append(_predicate(line))
     if lines:
@@ -363,7 +373,7 @@ def _flat(line: dict) -> list[dict]:
     """The plain lines inside a line, an ANY box or a THEN box."""
     if "seq" in line:
         return [l for p in SEQ_PARTS for l in line["seq"].get(p) or []]
-    return line.get("any", [line])
+    return line.get("any") or line.get("none") or [line]
 
 
 def _shared(model: dict, choices: dict) -> list[str]:
@@ -426,6 +436,8 @@ def describe(model: dict, choices: dict) -> str:
             parts.append(text)
         elif "any" in line:
             parts.append("any of (" + "; ".join(_line_text(l, model, choices) for l in line["any"]) + ")")
+        elif "none" in line:
+            parts.append("none of (" + "; ".join(_line_text(l, model, choices) for l in line["none"]) + ")")
         else:
             parts.append(_line_text(line, model, choices))
     return (f"{name} says Yes when " + ", and ".join(parts) + ". If any line fails it says No, even with missing "
@@ -447,12 +459,18 @@ def _newest_starters(choices: dict) -> set:
 
 def state_for_screen(model: dict, choices: dict) -> dict:
     found = checks(model, choices)
-    return {"model": copy.deepcopy(model), "targets": targets(model, choices), "checks": found,
+    # each line's picture: the Group's signals' tiles, or the signal's own tile (canvas_tiles.py)
+    gtiles = {g["key"]: canvas_tiles.tiles_of_doc(choices[g["source"]]["body"]) for g in model.get("groups") or []
+              if g["source"] in choices}
+    mtiles = {m["key"]: [canvas_tiles.tile_of(m["id"])] for m in model.get("standalone") or [] if canvas_tiles.tile_of(m["id"])}
+    tgts = [{**x, "tiles": gtiles.get(x.get("group")) or mtiles.get(x.get("member")) or []} for x in targets(model, choices)]
+    return {"model": copy.deepcopy(model), "targets": tgts, "checks": found,
             "description": describe(model, choices), "can_save": not found["blocks"],
             "scannable": bool(model.get("lines")) and not found["blocks"],
             "groups": [{"source": k, "name": v["name"], "owner": v["owner"], "labels": [l for _, l in v["labels"]],
                         "has_score": v["has_score"], "members": v["members"][:6],
-                        "icons": perspectives.chips(v["body"])} for k, v in choices.items()
+                        "icons": perspectives.chips(v["body"]), "tiles": canvas_tiles.tiles_of_doc(v["body"])}
+                       for k, v in choices.items()
                        if v["owner"] != "starter" or k in _newest_starters(choices)],
             "member_tags": {m["key"]: le.member_tag(m) for m in model.get("standalone") or []}}
 
@@ -530,6 +548,11 @@ def from_document(doc: dict, choices: dict) -> tuple[dict | None, str | None]:
                 if None in inner:
                     return None, t("The decision is more complex than the editor can show yet.")
                 model["lines"].append({"any": inner})
+            elif "not" in item and isinstance(item["not"], dict) and "any" in item["not"]:
+                inner = [_line(p) for p in item["not"]["any"]]
+                if None in inner:
+                    return None, t("The decision is more complex than the editor can show yet.")
+                model["lines"].append({"none": inner})
             else:
                 line = _line(item)
                 if line is None:

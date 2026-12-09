@@ -13,6 +13,7 @@ from __future__ import annotations
 
 from i18n import mark, t
 
+import canvas_tiles
 import copy
 
 import funnel as fn
@@ -547,11 +548,11 @@ def board_data(f: dict, choices: dict, library: dict, saved_sets: dict, show_pro
         stages.append({"label": stage.get("label") or "", "timeframe": stage["timeframe"],
                        "question": question, "outcome": outcome,
                        "icon": fn.STAGE_ICONS[min(i, len(fn.STAGE_ICONS) - 1)],
-                       "set_name": doc.get("name") or t("This stage's Set"), "set_line": str(doc.get("purpose") or ""),
+                       "set_name": doc.get("name") or t("This stage's Set"), "set_line": str(doc.get("purpose") or ""), "tiles": canvas_tiles.tiles_of_doc(doc),
                        "icons": perspectives.chips(doc), "upgrade": up[0] if up else None})
     listed = {"sets": [], "cards": None} if readonly else pb.set_list(choices, plan or "pro", display or "hide")
     return {"library": {"sets": listed["sets"], "cards": listed["cards"],
-                        "perspectives": [{"key": k, "icon": i, "hover": h} for k, i, h in perspectives.ICONS]},
+                        "perspectives": [{"key": k, "icon": i, "hover": h} for k, i, h in perspectives.ICONS], "family_names": canvas_tiles.family_names()},
             "show_provided": show_provided, "stages": stages, "scope": scope, "readonly": readonly,
             "pool": pool_data(f, readonly),
             "timeframes": [[tf, TF_LABELS[tf]] for tf in fs.TIMEFRAMES],

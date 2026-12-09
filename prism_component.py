@@ -9,11 +9,14 @@ open is remembered in the browser for the session. Data comes from prism_board.p
 
 from __future__ import annotations
 
+import canvas_tiles
 import i18n
 import lattice_component
 
 CSS = lattice_component.CSS + """
 
+.lat .chip .nm>.cttiles{display:flex;width:100% !important;height:auto !important;aspect-ratio:212/92;margin-bottom:6px}
+.lat .chip .nm>.cttiles.grid{display:grid}
 .lat.prism .pv{display:inline-flex;gap:2px;margin-left:6px;font-size:13px;vertical-align:middle}
 .lat.prism .pv span{cursor:help}
 .lat.prism .ev{margin-left:6px;font-size:13px;opacity:.75;cursor:help}
@@ -69,6 +72,37 @@ CSS = lattice_component.CSS + """
 .lat.prism .dot.yes{background:#10b981}.lat.prism .dot.no{background:#f97316}
 .lat.prism .dot.failed{background:transparent;border:2px solid #dc2626;width:8px;height:8px}
 .lat.prism .ctl{display:flex;gap:6px;margin-left:auto}
+.lat.prism .head{flex-wrap:wrap;row-gap:6px}
+.lat.prism .chevsp{width:32px;flex:none}
+.lat.prism .nmb{display:flex;flex-direction:column;gap:2px;width:238px;flex:none;min-width:0}
+.lat.prism .nmt{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.lat.prism .nmt .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.lat.prism .scanning{font-size:12px;color:#9ca3af}
+.lat.prism .lk{display:inline-flex;align-items:center;color:#6b7280}
+.lat.prism button.bell{width:32px;height:32px;min-height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center;
+  border-radius:8px;border:1px solid rgba(127,127,127,.35);background:transparent;color:#9ca3af}
+.lat.prism button.bell.lit{color:#a8780f;background:#fdf6e3;border-color:#ecd9a6}
+.lat.prism .figs{display:flex;align-items:center;gap:2px;flex:none}
+.lat.prism .fig{display:inline-flex;flex-direction:column;align-items:center;gap:1px}
+.lat.prism .fig.y,.lat.prism .fig.n{width:40px}.lat.prism .fig.u{width:60px}.lat.prism .fig.r{width:144px}.lat.prism .fig.t{width:110px}
+.lat.prism .fh{font-size:11px;font-weight:600;color:#9ca3af;white-space:nowrap}
+.lat.prism .fv{font-size:15px;font-weight:700;height:20px;display:flex;align-items:center;white-space:nowrap}
+.lat.prism .fig.y .fv{color:#14866d}.lat.prism .fig.n .fv{color:#c8414b}
+.lat.prism .fig.t .fv{font-size:13px;font-weight:500}
+.lat.prism .nx{display:inline-flex;align-items:center;gap:3px}.lat.prism .nx svg{width:13px;height:13px}
+.lat.prism .rdots{display:inline-flex;align-items:center;gap:1px}
+.lat.prism .rcell{width:14px;height:14px;display:inline-flex;align-items:center;justify-content:center}
+.lat.prism .rdot{display:block;width:9px;height:9px;border-radius:50%;background:#9ca3af}
+.lat.prism .rdot.yes{background:#14866d}.lat.prism .rdot.no{background:#c8414b}
+.lat.prism .rcell.last .rdot{width:11px;height:11px;box-shadow:0 0 0 2px #fff,0 0 0 3.5px #9ca3af}
+.lat.prism .rcell svg{width:9px;height:9px;display:block}.lat.prism .rcell.last svg{width:11px;height:11px}
+.lat.prism .rcell svg path{stroke:#c8414b;stroke-width:2.4;stroke-linecap:round;fill:none}
+.lat.prism details.sfold{margin:6px 0 10px}
+.lat.prism details.sfold>summary{cursor:pointer;display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid rgba(127,127,127,.25);margin-bottom:8px;flex-wrap:wrap}
+.lat.prism details.sfold>summary .muted{margin-left:auto;font-size:12px}
+.lat.prism .scan.provided{margin-bottom:8px}
+@media (max-width:900px){.lat.prism .head{flex-wrap:wrap}.lat.prism .nmb{width:auto;flex:1 1 180px}.lat.prism .figs{order:5;width:100%;justify-content:space-between}
+  .lat.prism .fig.r{width:auto}}
 .lat.prism .ctl button{width:40px;padding:0;display:inline-flex;align-items:center;justify-content:center;color:#fff;
   border:1px solid #4a6a95;border-radius:8px;background:linear-gradient(180deg,#86a5cc,#557aa6);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 1px 2px rgba(0,0,0,.18)}
@@ -139,19 +173,15 @@ SET_LIBRARY_JS = r"""
     libCol.appendChild(el("div", "muted", opts.hint || ""));
   const fs = el("input", "wide"); fs.placeholder = T("Filter Sets"); fs.setAttribute("aria-label", T("Filter Sets")); fs.value = M.q || "";
   libCol.appendChild(fs);
-  // Filter by what a Set looks at: tap an icon, tap it again to show all.
-  const pvf = el("div", "pvf");
-  (opts.perspectives || []).forEach((p) => {
-    const b = button(p.icon, T("{what} (tap to filter)", {what: p.hover}), () => {
-      M.pv = M.pv === p.key ? "" : p.key;
-      pvf.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x.dataset.k === M.pv));
-      drawSets();
-    });
-    b.dataset.k = p.key; b.setAttribute("aria-label", p.hover);
-    if (M.pv === p.key) b.classList.add("on");
-    pvf.appendChild(b);
-  });
-  libCol.appendChild(pvf);
+  // The family filter (10 Dec 2026) sits under the list's title ("Provided by MarketNavi · n"): seven small family
+  // tiles; a Set shows under a family when it looks at that family's signals.
+  const famOf = (s) => {
+    const out = [];
+    (s.tiles || []).forEach((t) => { const f = CT.fam[t]; if (f && out.indexOf(f) < 0) out.push(f); });
+    (s.icons || []).forEach((p) => { const f = CT.perspective[p.key]; if (f && out.indexOf(f) < 0) out.push(f); });
+    return out;
+  };
+  const famFilter = () => ctFamilyFilter(M.fam || "", (f) => { M.fam = f; drawSets(); }, opts.familyNames);
   const setList = el("div", "");
   libCol.appendChild(setList);
   function planTag(item) {             // a small PLUS or PRO label, only on what this account's plan doesn't include
@@ -166,10 +196,8 @@ SET_LIBRARY_JS = r"""
       c.draggable = !s.locked;
       if (!s.locked) c.addEventListener("dragstart", (e) => e.dataTransfer.setData("text/plain", JSON.stringify({type: "set", key: s.key})));
       const nm = el("div", "nm" + (s.locked ? " dim" : ""));
-      const title = el("div", "", s.name);
-      const pv = el("span", "pv");
-      (s.icons || []).forEach((p) => { const i = el("span", "", p.icon); if (p.key) i.dataset.k = p.key; i.title = p.hover; i.setAttribute("aria-label", p.hover); pv.appendChild(i); });
-      title.appendChild(pv);
+      if ((s.tiles || []).length) nm.appendChild(ctTiles(s.tiles, 212, 92));      // its signals' pictures, on top
+      const title = el("div", "sname", s.name);
       if (s.evidence) { const ev = el("span", "ev", s.evidence.icon); ev.title = s.evidence.hover; ev.setAttribute("aria-label", s.evidence.hover); title.appendChild(ev); }
       nm.appendChild(title);
       if (s.line) nm.appendChild(el("div", "line", s.line));
@@ -217,16 +245,8 @@ SET_LIBRARY_JS = r"""
       c.draggable = !card.locked;
       if (!card.locked) c.addEventListener("dragstart", (e) => e.dataTransfer.setData("text/plain", JSON.stringify({type: "set", key: member.key})));
       const nm = el("div", "nm");
-      const top = el("div", card.locked ? "dim" : "", card.name);
-      const kinds = [];                     // what the card's Sets look at, as on every other Set
-      card.members.forEach((m) => ((bySet[m.key] || {}).icons || []).forEach((p) => {
-        if (!kinds.some((k) => k.key === p.key)) kinds.push(p);
-      }));
-      if (kinds.length) {
-        const pv = el("span", "pv");
-        kinds.forEach((p) => { const i = el("span", "", p.icon); if (p.key) i.dataset.k = p.key; i.title = p.hover; i.setAttribute("aria-label", p.hover); pv.appendChild(i); });
-        top.appendChild(pv);
-      }
+      if ((s.tiles || []).length) nm.appendChild(ctTiles(s.tiles, 212, 92));      // its signals' pictures, on top
+      const top = el("div", (card.locked ? "dim " : "") + "sname", card.name);
       const ev = s.evidence;
       if (ev) { const x = el("span", "ev", ev.icon); x.title = ev.hover; x.setAttribute("aria-label", ev.hover); top.appendChild(x); }
       nm.appendChild(top);
@@ -314,9 +334,9 @@ SET_LIBRARY_JS = r"""
     const showProvided = opts.showProvided !== false;
     const focus = (opts.focus || {}).key || "";          // Open in Canvas on a provided Set
     const usable = (opts.sets || []).filter((s) => showProvided || !s.provided || s.key === focus);
-    const pick = M.pv || "";
+    const pick = M.fam || "";
     const shown = usable.filter((s) => (!q || (s.name + " " + s.meta + " " + (s.line || "")).toLowerCase().includes(q))
-      && (!pick || (s.icons || []).some((p) => p.key === pick)));
+      && (!pick || famOf(s).indexOf(pick) >= 0));
     const given = shown.filter((s) => s.provided), mine = shown.filter((s) => !s.provided);
     if (opts.cards && showProvided) {                 // the card view: trading ideas, twins on one card
       const bySet = {}; (opts.sets || []).forEach((s) => { bySet[s.key] = s; });
@@ -332,6 +352,7 @@ SET_LIBRARY_JS = r"""
         head.appendChild(lab);
         head.appendChild(ecButtons((open) => { ideas.forEach((i) => { M.ideaShut[i.key] = !open; }); drawSets(); }));
         setList.appendChild(head);
+        setList.appendChild(famFilter());
         ideas.forEach((i) => {
           const box = el("details", "idea");
           box.open = !!q || !!pick || !M.ideaShut[i.key] || i.cards.some((c) => c.members.some((m) => m.key === focus));
@@ -349,6 +370,12 @@ SET_LIBRARY_JS = r"""
       loose.forEach((s) => setList.appendChild(setChip(s)));
       const own = mine.filter((s) => (opts.cards.mine || []).indexOf(s.key) >= 0);
       if (own.length) { setList.appendChild(el("div", "cat", T("Your Sets"))); own.forEach((s) => setList.appendChild(setChip(s))); }
+      if (!n) {                                         // nothing provided matches: keep the filter so it can be undone
+        const head = el("div", "provhead");
+        head.appendChild(el("span", "", T("Provided by MarketNavi · {n}", {n: 0})));
+        setList.insertBefore(head, setList.firstChild);
+        head.after(famFilter());
+      }
       if (!n && !loose.length && !own.length) setList.appendChild(el("div", "muted", usable.length ? T("No Set matches.") : (opts.empty || T("No Sets with a decision yet: make one in Signal Sets."))));
       return;
     }
@@ -360,9 +387,10 @@ SET_LIBRARY_JS = r"""
       const sum = el("summary", "", T("Provided by MarketNavi · {n}", {n: given.length}));
       sum.title = T("Example Sets made by MarketNavi. Hide them in ⚙️ Settings → Show provided starters and examples.");
       box.appendChild(sum);
+      box.appendChild(famFilter());
       given.forEach((s) => box.appendChild(setChip(s)));
       setList.appendChild(box);
-    }
+    } else if (pick) setList.appendChild(famFilter());
     if (given.length && mine.length) setList.appendChild(el("div", "cat", T("Your Sets")));
     mine.forEach((s) => setList.appendChild(setChip(s)));
     if (!shown.length) setList.appendChild(el("div", "muted", usable.length ? T("No Set matches.") : (opts.empty || T("No Sets with a decision yet: make one in Signal Sets."))));
@@ -392,7 +420,7 @@ export default function(component) {
   Array.from(parentElement.children).filter((c) => c.classList && c.classList.contains("lat")).forEach((c) => c.remove());
   const root = el("div", "lat prism");
   parentElement.appendChild(root);
-""" + lattice_component.SPLITTER_JS + SET_LIBRARY_JS + r"""
+""" + lattice_component.SPLITTER_JS + SET_LIBRARY_JS + canvas_tiles.js() + r"""
 
   function el(tag, cls, text) {
     const n = document.createElement(tag);
@@ -418,6 +446,7 @@ export default function(component) {
       del: '<path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
       chev: '<path d="M9 6l6 6-6 6"/>',
       timer: '<path d="M6 3h12M6 21h12M7 3c0 5 10 5 10 9s-10 4-10 9M17 3c0 5-10 5-10 9"/>',
+      gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
     };
     const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("width", "18"); s.setAttribute("height", "18");
@@ -440,7 +469,7 @@ export default function(component) {
   const libCol = el("div", "col lib");
   root.appendChild(libCol);
   window.__prismLib = window.__prismLib || {q: window.__prismQS || ""};
-  setLibrary(libCol, {sets: lib.sets, cards: lib.cards, perspectives: lib.perspectives, showProvided: state.show_provided,
+  setLibrary(libCol, {sets: lib.sets, cards: lib.cards, perspectives: lib.perspectives, familyNames: lib.family_names, showProvided: state.show_provided,
     focus: state.focus_set, mem: window.__prismLib, title: T("Saved Sets"),
     hint: T("Drag a Set onto the scans, or tap + to start a scan."),
     addTitle: (s) => T("Start a scan with {name}", {name: s.name}), onAdd: (s) => act("create", {set: s.key}),
@@ -518,12 +547,114 @@ export default function(component) {
     e.preventDefault(); drop.classList.remove("over");
     try { const d = JSON.parse(e.dataTransfer.getData("text/plain")); if (d.type === "set") act("create", {set: d.key}); } catch (err) {}
   });
-  mid.appendChild(drop);
+  // MarketNavi's provided scans (the built-in alerts) fold above yours, as provided Groups and Sets do (10 Dec 2026)
+  const provided = state.provided || [];
+  window.__prismProvShut = window.__prismProvShut || false;
+  if (provided.length) {
+    const pf = el("details", "sfold");
+    pf.open = !window.__prismProvShut;
+    pf.addEventListener("toggle", () => { window.__prismProvShut = !pf.open; });
+    const ps = el("summary", "");
+    ps.appendChild(lockIcon());
+    ps.appendChild(el("b", "", T("Provided by MarketNavi · {n}", {n: provided.length})));
+    ps.appendChild(el("span", "muted", T("built-in alerts, on your whole Watchlist at each daily close")));
+    pf.appendChild(ps);
+    provided.forEach((p) => pf.appendChild(providedRow(p)));
+    mid.appendChild(pf);
+  }
+  const yf = el("details", "sfold");
+  yf.open = true;
+  const ys = el("summary", "");
+  ys.appendChild(el("b", "", T("Your scans · {n}", {n: scans.length})));
+  yf.appendChild(ys);
+  yf.appendChild(drop);
+  mid.appendChild(yf);
 
   const list = el("div", "scans");
-  mid.appendChild(list);
+  yf.appendChild(list);
   if (!scans.length) list.appendChild(el("div", "muted", T("No scans yet.")));
   scans.forEach((s) => list.appendChild(card(s)));
+
+  function lockIcon() {
+    const sp = el("span", "lk");
+    sp.appendChild(ctParse('<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>'));
+    return sp;
+  }
+  // 🔔 A scan's (or a provided alert's) one alert switch: gold when on, struck through when off. How alerts arrive
+  // is set once, in Settings › Alerts & email.
+  function bell(on, title, onClick) {
+    const b = button("", title, (e) => { e.stopPropagation(); onClick(); }, "bell" + (on ? " lit" : ""));
+    b.setAttribute("role", "switch"); b.setAttribute("aria-checked", on ? "true" : "false");
+    b.appendChild(ctParse('<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="' + (on ? "currentColor" : "none") + '" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path>' + (on ? "" : '<path d="M3 3l18 18"></path>') + '</svg>'));
+    return b;
+  }
+  // Every run in the same small box, centred both ways: green had a Yes, red all No, grey mostly Unknown, a red ×
+  // failed; the latest (on the right) is a little larger with a ring.
+  function runDots(dots) {
+    const d = el("span", "rdots"); d.setAttribute("role", "img");
+    d.setAttribute("aria-label", T("Last {n} scheduled runs", {n: dots.length}));
+    d.title = T("Last {n} scheduled runs, oldest on the left, the latest ringed: green had a Yes, red all No, grey mostly Unknown, red × failed", {n: dots.length});
+    dots.forEach((x, i) => {
+      const cell = el("span", "rcell" + (i === dots.length - 1 ? " last" : ""));
+      if (x === "failed") cell.appendChild(ctParse('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 1.5 L8.5 8.5 M8.5 1.5 L1.5 8.5"></path></svg>'));
+      else cell.appendChild(el("span", "rdot " + x));
+      d.appendChild(cell);
+    });
+    return d;
+  }
+  // The figures, each under a light grey heading, in fixed columns so every row lines up underneath the others.
+  function figures(s) {
+    const f = el("span", "figs");
+    const cell = (cls, label, value) => {
+      const c = el("span", "fig " + cls);
+      c.appendChild(el("span", "fh", label));
+      const v = el("span", "fv"); if (typeof value === "string") v.textContent = value; else v.appendChild(value);
+      c.appendChild(v); f.appendChild(c);
+    };
+    cell("y", T("Yes"), String(s.counts.yes));
+    cell("n", T("No"), String(s.counts.no));
+    cell("u", T("Unknown"), String(s.counts.unknown));
+    cell("r", T("Last 10 runs"), s.dots.length ? runDots(s.dots) : el("span", "muted", "–"));
+    const nx = el("span", "nx"); nx.appendChild(icon("timer")); nx.appendChild(el("span", "", s.next_short || s.next_text));
+    cell("t", T("Next run"), nx);
+    return f;
+  }
+  function nameBlock(s, extra) {
+    const nb = el("span", "nmb");
+    const top = el("span", "nmt");
+    top.appendChild(el("span", "nm", s.name));
+    extra.forEach((x) => top.appendChild(x));
+    nb.appendChild(top);
+    nb.appendChild(el("span", "scanning", T("Scanning {n} assets", {n: s.asset_count})));
+    return nb;
+  }
+  function providedRow(p) {
+    const c = el("article", "scan provided");
+    const head = el("div", "head");
+    head.appendChild(el("span", "chevsp"));
+    head.appendChild(ctTiles(p.tiles || [], 72, 42));
+    const lk = lockIcon(); lk.title = T("Provided by MarketNavi: change its colour borders in Settings › Alerts");
+    head.appendChild(nameBlock(p, [lk, bell(p.on, p.on ? T("Alerts on: tap to switch off") : T("Alerts off: tap to switch on"),
+      () => act("builtin_bell", {reading: p.id, on: !p.on}))]));
+    head.appendChild(figures(p));
+    const ctl = el("div", "ctl");
+    if (p.inside) {
+      const ib = iconButton("inside", T("Look inside: what this alert checks"), () => { window.__prismInside["b:" + p.id] = !window.__prismInside["b:" + p.id]; redraw(); });
+      if (window.__prismInside["b:" + p.id]) ib.classList.add("on");
+      ctl.appendChild(ib);
+    }
+    const st = iconButton("gear", T("Change its colour borders in Settings › Alerts"), () => act("goto_alerts", {}));
+    ctl.appendChild(st);
+    head.appendChild(ctl);
+    c.appendChild(head);
+    if (window.__prismInside["b:" + p.id]) {
+      const body = el("div", "body");
+      body.appendChild(el("div", "muted", p.line || ""));
+      if (p.inside) { const box = insideBlock({inside: p.inside}, () => {}); box.open = true; box.classList.add("scan"); body.appendChild(box); }
+      c.appendChild(body);
+    }
+    return c;
+  }
 
   function card(s) {
     const open = !!window.__prismOpen[s.id];
@@ -541,28 +672,17 @@ export default function(component) {
     const chev = iconButton("chev", open ? T("Hide details") : T("Show details"), (e) => { e.stopPropagation(); window.__prismOpen[s.id] = !open; window.__prismSel = s.id; redraw(); }, "chev" + (open ? " open" : ""));
     chev.setAttribute("aria-expanded", open ? "true" : "false");
     head.appendChild(chev);
-    const sum = el("div", "sum");
-    sum.appendChild(el("span", "nm", s.name));
-    sum.appendChild(el("span", "tag", s.version));
+    head.appendChild(ctTiles(s.tiles || [], 72, 42));
+    const extra = [el("span", "tag", s.version)];
     if (s.update) {
-      const u = button(T("v{v} available", {v: s.update.version}), T("Switch this scan to version {v} of its Set", {v: s.update.version}), (e) => { e.stopPropagation(); act("update_set", {scan: s.id, key: s.update.key}); }, "pill upd");
-      sum.appendChild(u);
+      extra.push(button(T("v{v} available", {v: s.update.version}), T("Switch this scan to version {v} of its Set", {v: s.update.version}), (e) => { e.stopPropagation(); act("update_set", {scan: s.id, key: s.update.key}); }, "pill upd"));
     }
-    if (s.paused) sum.appendChild(el("span", "pill", T("Paused")));
-    const counts = el("span", "row");
-    counts.appendChild(el("span", "y", T("Yes {n}", {n: s.counts.yes})));
-    counts.appendChild(el("span", "n", T("No {n}", {n: s.counts.no})));
-    counts.appendChild(el("span", "u", "? " + s.counts.unknown));
-    sum.appendChild(counts);
-    if (s.dots.length) {
-      const d = el("span", "dots"); d.setAttribute("role", "img"); d.setAttribute("aria-label", T("Last {n} scheduled runs", {n: s.dots.length}));
-      d.title = T("Last {n} scheduled runs: green had a Yes, orange all No, grey mostly Unknown, red ring failed", {n: s.dots.length});
-      s.dots.forEach((x) => d.appendChild(el("span", "dot " + x)));
-      sum.appendChild(d);
-    }
-    const nx = el("span", "muted row"); nx.appendChild(icon("timer")); nx.appendChild(el("span", "", s.next_text));
-    sum.appendChild(nx);
-    head.appendChild(sum);
+    if (s.paused) extra.push(el("span", "pill", T("Paused")));
+    const on = s.notify.channel !== "off";
+    extra.push(bell(on, on ? T("Alerts on: tap to switch off (how they arrive: Settings › Alerts & email)") : T("Alerts off: tap to switch on"),
+      () => act("alerts", {scan: s.id, channel: on ? "off" : "settings", on_yes: s.notify.on_yes, on_no: s.notify.on_no, on_fail: s.notify.on_fail})));
+    head.appendChild(nameBlock(s, extra));
+    head.appendChild(figures(s));
 
     const ctl = el("div", "ctl");
     ctl.addEventListener("click", (e) => e.stopPropagation());
@@ -664,13 +784,11 @@ export default function(component) {
     body.appendChild(rr);
     if (s.warning) body.appendChild(el("div", "muted", T("Note: {text}", {text: s.warning})));
 
+    // Whether it alerts is its 🔔 bell; how alerts arrive is set once in Settings › Alerts & email (10 Dec 2026).
+    // What it alerts on stays here.
     const al = el("div", "row");
     al.appendChild(el("b", "", T("Alerts")));
-    const ch = el("select"); ch.setAttribute("aria-label", T("Where alerts go"));
-    const chans = [["instant", T("Instant (app and email)")], ["digest", T("Daily digest")], ["app", T("App only")], ["off", T("Off")]];
-    if (s.notify.channel === "account") chans.unshift(["account", T("As my alert settings")]);
-    chans.forEach(([v, l]) => { const o = el("option", "", l); o.value = v; if (v === s.notify.channel) o.selected = true; ch.appendChild(o); });
-    al.appendChild(ch);
+    al.appendChild(el("span", "muted", T("when:")));
     const boxes = {};
     [["on_yes", T("Turns Yes")], ["on_no", T("Turns No")], ["on_fail", T("Can't run")]].forEach(([k, l]) => {
       const lab = el("label", "row"); lab.style.gap = "4px";
@@ -679,11 +797,9 @@ export default function(component) {
       lab.title = {on_yes: T("The first Yes for an asset; not again until it has said No"), on_no: T("When an asset that was Yes turns No"), on_fail: T("When a run fails, or at least half its answers are Unknown")}[k];
       al.appendChild(lab);
     });
-    function sendAlerts() { act("alerts", {scan: s.id, channel: ch.value, on_yes: boxes.on_yes.checked, on_no: boxes.on_no.checked, on_fail: boxes.on_fail.checked}); }
-    ch.addEventListener("change", sendAlerts);
+    function sendAlerts() { act("alerts", {scan: s.id, channel: s.notify.channel, on_yes: boxes.on_yes.checked, on_no: boxes.on_no.checked, on_fail: boxes.on_fail.checked}); }
     Object.values(boxes).forEach((b) => b.addEventListener("change", sendAlerts));
     body.appendChild(al);
-    if (s.notify.channel === "digest") body.appendChild(el("div", "muted", T("Daily digest alerts arrive with your daily summary email (switch it on in your alert settings).")));
 
     const yr = el("div", "row");
     yr.appendChild(el("b", "", T("Yes now")));

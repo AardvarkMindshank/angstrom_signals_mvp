@@ -19,6 +19,7 @@ from __future__ import annotations
 
 from i18n import mark, t
 
+import canvas_tiles
 import copy
 import re
 
@@ -83,6 +84,7 @@ def catalogue() -> list[dict]:
             "category_label": t(CATEGORY.get(d.category, d.category.title())), "icon": CATEGORY_ICON.get(d.category, "trend"),
             "timeframes": list(d.timeframes), "hint": t(d.interpretation or d.calculation or "")[:220],
             "badge": badge, "can_score": _score_transform(d.key) is not None, "operands": operands,
+            "tile": canvas_tiles.tile_of(d.id),           # its picture (canvas_tiles.py)
             # Settings a person may change (such as an EMA's length): shown on the signal's card in the editors.
             "params": {name: {"default": p.default, "kind": p.kind, "min": p.minimum, "max": p.maximum,
                               "choices": list(p.choices), "doc": p.doc} for name, p in d.params.items()},

@@ -15,6 +15,7 @@ Like the Prism board, the board only draws and reports: every press goes to Pyth
 
 from __future__ import annotations
 
+import canvas_tiles
 import i18n
 import lattice_component
 import prism_component
@@ -28,6 +29,8 @@ CSS = prism_component.CSS + """
 .lat.fun .stage.sel{border-color:#0f766e;box-shadow:0 0 0 1px #0f766e inset}
 .lat.fun .stage.over,.lat.fun .addstage.over{background:rgba(15,118,110,.12);border-color:#0f766e}
 .lat.fun .stage .top{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.lat.fun .stage .ctl button.bin{width:34px;min-height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:#fff !important;color:#9a2a33 !important;border:1px solid rgba(127,127,127,.35) !important}
+.lat.fun .stage .setrow .cttiles{flex:none}
 .lat.fun .stage .grip{min-width:28px;min-height:36px;display:inline-flex;align-items:center;justify-content:center;margin-left:-4px}
 .lat.fun .stage.dragging{z-index:3;box-shadow:0 8px 24px rgba(0,0,0,.18);opacity:1}
 .lat.fun .stage{transition:transform .12s ease}.lat.fun .stage.dragging{transition:none}
@@ -64,7 +67,7 @@ CSS = prism_component.CSS + """
 @media (max-width:640px){.lat.fun .pool .ctrls{flex-direction:column;align-items:stretch}.lat.fun .pool select{min-height:44px}
   .lat.fun .stage{margin-left:0 !important;margin-right:0 !important}
   .lat.fun .stage .setrow,.lat.fun .stage.grab .setrow,.lat.fun .stage.grab .q{padding-left:0}.lat.fun .stage .ctl button{min-height:44px;width:44px}
-  .lat.fun .stage .grip{min-width:40px;min-height:44px}}
+  .lat.fun .stage .grip{min-width:40px;min-height:44px}.lat.fun .stage .ctl button.bin{width:44px;min-height:44px}}
 """
 
 JS = r"""
@@ -83,7 +86,7 @@ export default function funnelStages(component) {
   const ro = !!state.readonly;            // a provided funnel: shown the same way, nothing can be changed
   const root = el("div", "lat prism fun" + (ro ? " ro" : ""));
   parentElement.appendChild(root);
-""" + lattice_component.SPLITTER_JS + prism_component.SET_LIBRARY_JS + r"""
+""" + lattice_component.SPLITTER_JS + prism_component.SET_LIBRARY_JS + canvas_tiles.js() + r"""
 
   function el(tag, cls, text) {
     const n = document.createElement(tag);
@@ -123,7 +126,7 @@ export default function funnelStages(component) {
   if (!ro) {
   root.appendChild(libCol);
   window.__funLib = window.__funLib || {};
-  setLibrary(libCol, {sets: lib.sets, cards: lib.cards, noOptions: true, perspectives: lib.perspectives, showProvided: state.show_provided,
+  setLibrary(libCol, {sets: lib.sets, cards: lib.cards, noOptions: true, perspectives: lib.perspectives, familyNames: lib.family_names, showProvided: state.show_provided,
     mem: window.__funLib, title: T("What should each stage check?"),
     hint: T("Drag a Set onto a stage, or select a stage and tap +. Direction and timeframe come from the funnel and the stage."),
     addTitle: (s) => sel !== null ? T("Use {name} in stage {n}", {name: s.name, n: sel + 1})
@@ -263,7 +266,11 @@ export default function funnelStages(component) {
     tf.addEventListener("change", () => act("tf", {stage: i, tf: tf.value}));
     top.appendChild(tf);
     const ctl = el("div", "ctl");
-    if (n > (state.min_stages || 3)) ctl.appendChild(button("✖", T("Remove this stage"), () => { window.__funSel[scope] = null; act("remove", {stage: i}); }, "del"));
+    if (n > (state.min_stages || 3)) {           // a quiet bin (10 Dec 2026), as on the agreed board
+      const rm = button("", T("Remove this stage"), () => { window.__funSel[scope] = null; act("remove", {stage: i}); }, "bin");
+      rm.appendChild(ctParse('<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>'));
+      ctl.appendChild(rm);
+    }
     top.appendChild(ctl);
     }
     card.appendChild(top);
@@ -274,12 +281,15 @@ export default function funnelStages(component) {
       card.appendChild(q);
     }
     const row = el("div", "setrow");
+    if ((st.tiles || []).length) row.appendChild(ctTiles(st.tiles, (st.tiles.length < 3 ? 84 : 72), 42));   // the Set's pictures
     const nm = el("span", "setnm", st.set_name || T("No Set"));
     if (st.set_line) nm.title = st.set_line;
     row.appendChild(nm);
-    const pv = el("span", "pv");
-    (st.icons || []).forEach((p) => { const x = el("span", "", p.icon); x.title = p.hover; x.setAttribute("aria-label", p.hover); pv.appendChild(x); });
-    row.appendChild(pv);
+    if (!(st.tiles || []).length) {          // no pictures (an empty stage): the little icons, as before
+      const pv = el("span", "pv");
+      (st.icons || []).forEach((p) => { const x = el("span", "", p.icon); x.title = p.hover; x.setAttribute("aria-label", p.hover); pv.appendChild(x); });
+      row.appendChild(pv);
+    }
     if (st.upgrade && !ro) {
       const up = button(st.upgrade, T("Use the newer version of this Set. Saving then starts every asset again."),
                         () => act("upgrade", {stage: i}), "pill upd");

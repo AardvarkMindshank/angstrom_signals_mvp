@@ -76,9 +76,11 @@ def build(catalogue: list[dict], user_plan: str, display: str) -> list[dict]:
     out when display is "hide", or marked locked for "grey"; a signal with no variant left is left out."""
     have = {s["id"]: s for s in catalogue}
     out = []
+    n = 0
     for key, title, question, sigs in FAMILIES:
         signals = []
         for name, what, ids in sigs:
+            n += 1
             variants = []
             for vid in ids:
                 s = have.get(vid)
@@ -99,6 +101,7 @@ def build(catalogue: list[dict], user_plan: str, display: str) -> list[dict]:
             best = min((v["plan"] for v in variants), key=lambda p: plans.RANK[p])
             locked = not plans.includes(user_plan, best)
             signals.append({"name": t(name), "what": t(what), "variants": variants, "plan": best, "locked": locked,
+                            "tile": f"{n:02d}",           # its picture (canvas_tiles.py, tools/build_tiles.py)
                             "icons": icons,
                             "tag": t(plans.LABEL[best]) if locked else "", "tag_colour": plans.COLOUR.get(best, ""),
                             "tag_hover": t(plans.WHY.get(best, "")) if locked else ""})

@@ -198,7 +198,10 @@ def message(scan_name: str, row: dict, ended: bool = False) -> str:
     return (t("Radar: “{name}” says Yes.", name=scan_name) + f" {row['reason']}")[:500]
 
 
-CHANNELS = ("instant", "digest", "app", "off")
+CHANNELS = ("instant", "digest", "app", "off", "settings")
+# "settings" (10 Dec 2026): the scan's bell is on, and its alerts arrive as the account's Settings › Alerts & email
+# says for funnels and Radar scans (canvas_alert_channel: instant, digest or app; instant unless changed)
+SETTINGS_CHANNELS = ("instant", "digest", "app")
 UNKNOWN_SHARE = 0.5                     # "can't run" also covers a run where at least half the answers are Unknown
 
 
@@ -304,6 +307,15 @@ class SupabaseStore:
 
     def touch(self, scan_id, when) -> None:
         self.db.table("prism_scans").update({"last_run_at": when.isoformat()}).eq("id", scan_id).execute()
+
+    def never_ran(self, scan_id) -> bool:
+        """No finished run before this one (the run being made now is still "running")."""
+        try:
+            got = (self.db.table("prism_scan_runs").select("id").eq("scan_id", scan_id).eq("status", "ok").limit(1)
+                   .execute().data or [])
+            return not got
+        except Exception:
+            return False
 
     def clear_quiet(self, scan_id) -> None:
         self.db.table("prism_scans").update({"quiet_next": False}).eq("id", scan_id).execute()
@@ -425,7 +437,11 @@ def run_due_scans(store, *, watchlists: dict, prefs: dict, evaluate, now=None, b
             store.release_latches(scan["id"], releases)
             by_key = {f"{r['kind']}:{r['id']}": r for r in rows}
             settings = alert_settings(scan)
-            quiet = bool(scan.get("quiet_next")) or settings["channel"] == "off"
+            # a new scan's first run records its answers quietly unless Settings › Alerts & email says to alert
+            # (10 Dec 2026); built-in scans set quiet_next themselves
+            first = (not scan.get("builtin") and getattr(store, "never_ran", lambda _i: False)(scan["id"])
+                     and not (prefs.get(scan["owner_id"]) or {}).get("canvas_first_alerts"))
+            quiet = bool(scan.get("quiet_next")) or settings["channel"] == "off" or first
             muted = snoozed(scan, now)
             notes = []
             if not quiet:
@@ -482,6 +498,8 @@ def _deliver(store, scan, settings, notes, pref, send_email, email_of, now, log)
     if not notes:
         return
     channel = settings["channel"]
+    if channel == "settings":
+        channel = pref.get("canvas_alert_channel") if pref.get("canvas_alert_channel") in SETTINGS_CHANNELS else "instant"
     if channel == "account":
         _instant_emails(store, scan, notes, pref, send_email, email_of, now, log)
         return
@@ -520,6 +538,13 @@ def run_from_worker(supabase, user_prefs: list[dict], alert_rows: dict, send_ema
         stocks = p.get("stock_watchlist") if isinstance(p.get("stock_watchlist"), dict) else {}
         watchlists[p["user_id"]] = (crypto, stocks)
     store = SupabaseStore(supabase)
+    alert_rows = dict(alert_rows or {})
+    for p in user_prefs:                 # Settings › Alerts & email: how a scan with its bell on sends its alerts
+        st = p.get("settings") if isinstance(p.get("settings"), dict) else {}
+        if st.get("canvas_alert_channel") or st.get("canvas_first_alerts"):
+            alert_rows[p["user_id"]] = {**(alert_rows.get(p["user_id"]) or {}),
+                                        "canvas_alert_channel": st.get("canvas_alert_channel"),
+                                        "canvas_first_alerts": bool(st.get("canvas_first_alerts"))}
     try:
         return run_due_scans(store, watchlists=watchlists, prefs=alert_rows, evaluate=default_evaluate(supabase),
                              send_email=send_email, email_of=email_of, log=log, languages=languages)

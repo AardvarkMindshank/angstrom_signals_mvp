@@ -141,15 +141,15 @@ function Editor({ kind, start: first }) {
           }}><Icon n="undo-2" size={16} /> {T("Undo")}</button>
         </div>
       )}
-      <div className="latstart">
-        <label className="m" htmlFor={`lat-start-${kind}`}>{T("Start from")}</label>
-        <select id={`lat-start-${kind}`} value={start} onChange={(e) => fresh(e.target.value)} disabled={!sources}>
-          {(sources || [["new", "…"]]).map(([k, v]) => <option key={k} value={k}>{noEmoji(v)}</option>)}
-        </select>
-      </div>
       <p className="sub">{kind === "group"
         ? T("Drag signals in, or tap + on a tablet. Rules give the Group labels such as Bullish; the checks below say what blocks saving and what is only a warning.")
         : T("Combine saved Groups and single signals, then say when the Set answers Yes. A Group goes in exactly as saved; save a Group with labels in Signal Groups first to test its label here.")}</p>
+      <div className="latstart">
+        <label className="m" htmlFor={`lat-start-${kind}`}>{T("Open")}</label>
+        <select title={kind === "group" ? T("A new Group, one of yours, or one of MarketNavi's (opened as your copy)") : T("A new Set, one of yours, or one of MarketNavi's (opened as your copy)")} id={`lat-start-${kind}`} value={start} onChange={(e) => fresh(e.target.value)} disabled={!sources}>
+          {(sources || [["new", "…"]]).map(([k, v]) => <option key={k} value={k}>{noEmoji(v)}</option>)}
+        </select>
+      </div>
       {err && <p className="note bad">{err}</p>}
       {!data ? <div className="empty" style={{ height: 360 }}>{T("Loading…")}</div>
         : <ClassicComponent fn={kind === "group" ? latticeGroup : latticeSet} css={kind === "group" ? groupCss : setCss} data={data} onTrigger={onTrigger} className="latedit" />}

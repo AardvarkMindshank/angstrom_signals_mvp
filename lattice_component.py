@@ -9,6 +9,7 @@ is inserted with textContent, never as HTML.
 
 from __future__ import annotations
 
+import canvas_tiles
 import i18n
 
 # The left panel (signals, Groups, Sets, Watchlist) can be dragged wider or narrower on a computer; the width is
@@ -175,6 +176,13 @@ html.angstrom-night .lat select option{color:#f3f4f6;background:#1f2937}
   background:rgba(127,127,127,.04)}
 .lat details.prov>summary{cursor:pointer;font-size:12px;letter-spacing:.04em;opacity:.8;padding:6px 0;min-height:28px}
 @media (max-width:640px){.lat .lib{max-width:none;flex-basis:100%;max-height:380px}.lat .mid{flex-basis:100%}.lat .split{display:none}}
+""" + canvas_tiles.CSS + """
+.lat .nonebox{border:1.5px solid #9a2a33 !important;background:rgba(154,42,51,.05)}
+.lat .nonebox .lbl{background:#9a2a33;color:#fff}
+.lat .inhead{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin:10px 0 0;font-size:13px}
+.lat .card,.lat .chip,.lat .clause{align-items:center}
+.lat .card>.ctpic,.lat .card>.cttiles,.lat .chip>.cttiles,.lat .rule>.ctpic,.lat .rule>.cttiles{flex:none}
+.lat .chip .nm .cardpic{display:block;width:100% !important;height:auto !important;aspect-ratio:200/104;margin-bottom:6px}
 """
 
 FAMILY_JS = r"""
@@ -197,29 +205,13 @@ FAMILY_JS = r"""
     outer.appendChild(list);
     const byId = {}; catalogue.forEach((s) => { byId[s.id] = s; });
     mem.v = mem.v || {}; mem.tf = mem.tf || {}; mem.shut = mem.shut || {};
-    // Filter by what a signal looks at, as the Set lists do: tap an icon, tap it again to show all.
-    const kinds = [];
-    families.forEach((f) => f.signals.forEach((g) => (g.icons || []).forEach((p) => {
-      if (!kinds.some((k) => k.key === p.key)) kinds.push(p);
-    })));
-    const ORDER = ["trend", "stretch", "volume", "structure", "volatility", "other", "sentiment", "positioning", "company"];
-    kinds.sort((a, b) => ORDER.indexOf(a.key) - ORDER.indexOf(b.key));
-    const pvf = el("div", "pvf");
-    kinds.forEach((p) => {
-      const b = button(p.icon, T("{what} (tap to filter)", {what: p.hover}), () => {
-        mem.pv = mem.pv === p.key ? "" : p.key;
-        const fresh = el("div", ""); list.replaceWith(fresh); drawFamilies(fresh, families, catalogue, q, mem, onAdd, payload);
-      });
-      b.dataset.k = p.key; b.setAttribute("aria-label", p.hover);
-      if (mem.pv === p.key) b.classList.add("on");
-      pvf.appendChild(b);
-    });
-    if (kinds.length) list.appendChild(pvf);
-    const pick = mem.pv || "";
-    const fams = families.map((f) => ({...f, signals: f.signals.filter((g) => (!q
-      || (f.title + " " + f.question + " " + g.name + " " + g.what + " " + g.variants.map((v) => v.name).join(" ")).toLowerCase().indexOf(q) >= 0)
-      && (!pick || (g.icons || []).some((p) => p.key === pick)))}))
-      .filter((f) => f.signals.length);
+    // The family filter (10 Dec 2026): seven small family tiles under the list's title; tap one to show only that
+    // family, tap it again for all. The family's name shows on hover or a long press.
+    const pick = families.some((f) => f.key === mem.fam) ? mem.fam : "";
+    const famNames = {}; families.forEach((f) => { famNames[f.key] = f.title; });
+    const fams = families.map((f) => ({...f, signals: f.signals.filter((g) => !q
+      || (f.title + " " + f.question + " " + g.name + " " + g.what + " " + g.variants.map((v) => v.name).join(" ")).toLowerCase().indexOf(q) >= 0)}))
+      .filter((f) => f.signals.length && (!pick || f.key === pick));
     const head = el("div", "provhead");
     head.appendChild(el("span", "", T("Signals · {f} families · {n} signals", {f: fams.length, n: fams.reduce((a, f) => a + f.signals.length, 0)})));
     const ec = el("span", "ec");
@@ -231,6 +223,10 @@ FAMILY_JS = r"""
     });
     head.appendChild(ec);
     list.appendChild(head);
+    list.appendChild(ctFamilyFilter(pick, (f) => {
+      mem.fam = f;
+      const fresh = el("div", ""); list.replaceWith(fresh); drawFamilies(fresh, families, catalogue, q, mem, onAdd, payload);
+    }, famNames));
     const holder = el("div", "");
     list.appendChild(holder);
     function tag(item) {
@@ -262,12 +258,8 @@ FAMILY_JS = r"""
           c.title = s.hint || "";
           if (!g.locked) c.addEventListener("dragstart", (e) => e.dataTransfer.setData("text/plain", payload(vid, tf)));
           const nm = el("div", "nm");
-          const top = el("div", g.locked ? "dim" : "", g.name);
-          if ((g.icons || []).length) {
-            const pv = el("span", "pv");
-            g.icons.forEach((p) => { const i = el("span", "", p.icon); i.title = p.hover; i.setAttribute("aria-label", p.hover); pv.appendChild(i); });
-            top.appendChild(pv);
-          }
+          if (g.tile) nm.appendChild(ctPic(g.tile, 212, "", "cardpic"));   // its picture, on top
+          const top = el("div", (g.locked ? "dim " : "") + "sname", g.name);
           if (s.badge) top.appendChild(el("span", "badge", " " + s.badge));
           nm.appendChild(top);
           const body = el("div", g.locked ? "dim" : "");
@@ -322,7 +314,7 @@ export default function(component) {
 
   Array.from(parentElement.children).filter((c) => c.classList && c.classList.contains("lat")).forEach((c) => c.remove());
   const root = el("div", "lat");
-""" + SPLITTER_JS + FAMILY_JS + r"""
+""" + SPLITTER_JS + FAMILY_JS + canvas_tiles.js() + r"""
   parentElement.appendChild(root);
 
   function el(tag, cls, text) {
@@ -417,12 +409,11 @@ export default function(component) {
   name.addEventListener("change", () => { model.name = name.value; send(); });
   head.appendChild(name);
   group.appendChild(head);
-  const question = el("input", "wide");
-  question.value = model.question || "";
-  question.placeholder = T("The question it answers (optional), e.g. Is the trend up and not overstretched?");
-  question.setAttribute("aria-label", T("Question"));
-  question.addEventListener("change", () => { model.question = question.value; send(); });
-  group.appendChild(question);
+  // The question it answers is written automatically from what is inside (10 Dec 2026: the optional box went).
+  const inHead = el("div", "inhead");
+  inHead.appendChild(el("b", "", T("In this Group")));
+  inHead.appendChild(el("span", "muted", T("the signals its rules can use")));
+  group.appendChild(inHead);
 
   const drop = el("div", "drop");
   drop.style.marginTop = "10px";
@@ -479,6 +470,7 @@ export default function(component) {
   (model.members || []).forEach((m, i) => {
     const s = byId[m.id] || {name: m.id, timeframes: [m.timeframe], can_score: false};
     const card = el("div", "card");
+    if (s.tile) card.appendChild(ctPic(s.tile, 72, m.timeframe));
     const nm = el("div", "nm", s.name);
     nm.title = s.hint || "";
     if (s.category_label) nm.appendChild(el("div", "sub", s.category_label));
@@ -576,6 +568,8 @@ export default function(component) {
         cl.appendChild(j);
       }
       cl.appendChild(button("✕", T("Remove this condition"), () => { r.clauses.splice(ci, 1); send(); }, "sq del"));
+      const mem = (model.members || []).find((x) => x.key === String(c.operand || "").split(":")[0]);
+      if (mem && (byId[mem.id] || {}).tile) cl.appendChild(ctPic(byId[mem.id].tile, 48, "", "small"));
       const o = opByKey[c.operand] || {type: "number", scale: "", labels: []};
       const pick = el("select");
       pick.setAttribute("aria-label", T("Reading"));
@@ -748,6 +742,7 @@ export default function(component) {
         return (q.first.length || q.then.length) ? {seq: q} : null;
       }
       if (l.any) { const a = l.any.filter((x) => !gone(x)); return a.length ? {any: a} : null; }
+      if (l.none) { const a = l.none.filter((x) => !gone(x)); return a.length ? {none: a} : null; }
       return gone(l) ? null : l;
     }).filter((l) => l);
   }
@@ -755,7 +750,7 @@ export default function(component) {
 
   Array.from(parentElement.children).filter((c) => c.classList && c.classList.contains("lat")).forEach((c) => c.remove());
   const root = el("div", "lat");
-""" + SPLITTER_JS + FAMILY_JS + r"""
+""" + SPLITTER_JS + FAMILY_JS + canvas_tiles.js() + r"""
   parentElement.appendChild(root);
 
   function el(tag, cls, text) {
@@ -875,18 +870,14 @@ export default function(component) {
   lib.appendChild(search);
   const list = el("div");
   lib.appendChild(list);
-  function chip(label, sub, hint, payload, onAdd, addTitle, icons) {
+  function chip(label, sub, hint, payload, onAdd, addTitle, icons, tiles) {
     const c = el("div", "chip");
     c.draggable = true;
     c.title = hint || "";
     c.addEventListener("dragstart", (e) => { e.dataTransfer.setData("text/plain", payload); });
+    if (tiles && tiles.length) c.appendChild(ctTiles(tiles, 84, 48));     // a Group: its signals' pictures
     const nm = el("div", "nm");
     const top = el("div", "", label);
-    if (icons && icons.length) {
-      const pv = el("span", "pv");
-      icons.forEach((p) => { const i = el("span", "", p.icon); i.title = p.hover; i.setAttribute("aria-label", p.hover); pv.appendChild(i); });
-      top.appendChild(pv);
-    }
     nm.appendChild(top);
     if (sub) nm.appendChild(el("div", "muted", sub));
     c.appendChild(nm);
@@ -899,7 +890,7 @@ export default function(component) {
     const gs = groupsAvail.filter((g) => !q || g.name.toLowerCase().indexOf(q) >= 0);
     const groupChip = (g) => {
       const sub = (g.owner === "starter" ? "starter" : g.owner) + " · " + (g.labels.length ? "labels: " + g.labels.join(", ") : (g.has_score ? "score only" : "no score"));
-      return chip(g.name, sub, "Members: " + g.members.join(", "), "group|" + g.source, () => addGroup(g.source), "Add " + g.name + " to the Set", g.icons);
+      return chip(g.name, sub, "Members: " + g.members.join(", "), "group|" + g.source, () => addGroup(g.source), "Add " + g.name + " to the Set", g.icons, g.tiles);
     };
     // What MarketNavi provides (the starter Groups) sits in its own folded section at the top; the setting
     // in ⚙️ Settings hides it. A starter already in this Set stays usable either way.
@@ -950,11 +941,11 @@ export default function(component) {
   name.value = model.name || ""; name.placeholder = T("Set name"); name.setAttribute("aria-label", T("Set name"));
   name.addEventListener("change", () => { model.name = name.value; send(); });
   box.appendChild(name);
-  const purpose = el("input", "wide");
-  purpose.value = model.purpose || ""; purpose.placeholder = T("What it looks for (optional)");
-  purpose.setAttribute("aria-label", T("Purpose"));
-  purpose.addEventListener("change", () => { model.purpose = purpose.value; send(); });
-  box.appendChild(purpose);
+  // What it looks for is written automatically from what is inside (10 Dec 2026: the optional box went).
+  const inHead = el("div", "inhead");
+  inHead.appendChild(el("b", "", T("In this Set")));
+  inHead.appendChild(el("span", "muted", T("the Groups and signals the Decision can use")));
+  box.appendChild(inHead);
   const drop = el("div", "drop");
   drop.style.marginTop = "10px";
   drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("over"); });
@@ -965,6 +956,7 @@ export default function(component) {
   (model.groups || []).forEach((g, i) => {
     const info = bySource[g.source] || {name: T("(no longer readable)"), labels: [], has_score: false};
     const card = el("div", "card");
+    if ((info.tiles || []).length) card.appendChild(ctTiles(info.tiles, 72, 42));
     card.appendChild(el("span", "tag", "Group"));
     const gName = el("div", "nm", info.name);          // what it looks at, in small text, as in the signal list
     const words = (info.icons || []).map((c) => c.word).filter(Boolean);
@@ -1025,6 +1017,7 @@ export default function(component) {
   (model.standalone || []).forEach((m, i) => {
     const s = byId[m.id] || {name: m.id, timeframes: [m.timeframe]};
     const card = el("div", "card");
+    if (s.tile) card.appendChild(ctPic(s.tile, 72, m.timeframe));
     card.appendChild(el("span", "tag", "Signal"));
     const sName = el("div", "nm", s.name);
     if (s.category_label) sName.appendChild(el("div", "sub", s.category_label));
@@ -1072,6 +1065,7 @@ export default function(component) {
   function lineRow(l, onRemove) {
     const row = el("div", "rule");
     const t = tByKey[tkey(l)] || {type: "number", values: [], scale: ""};
+    if ((t.tiles || []).length) row.appendChild(t.tiles.length > 1 || t.target !== "member" ? ctTiles(t.tiles, 72, 42) : ctPic(t.tiles[0], 64, ""));
     const pick = el("select");
     pick.setAttribute("aria-label", T("Reading"));
     targets.forEach((x) => { const o = el("option", "", x.label); o.value = x.key; if (x.key === tkey(l)) o.selected = true; pick.appendChild(o); });
@@ -1157,6 +1151,8 @@ export default function(component) {
       line.any.forEach((l, j) => anyBox.appendChild(lineRow(l, () => { line.any.splice(j, 1); if (!line.any.length) model.lines.splice(i, 1); send(); })));
       anyBox.appendChild(button(T("+ line in this box"), T("Add a line to this ANY box"), () => { const f = fresh(); if (f) { line.any.push(f); send(); } }));
       all.appendChild(anyBox);
+    } else if (line.none) {
+      // drawn in its own red box under ALL (below)
     } else {
       all.appendChild(lineRow(line, () => { model.lines.splice(i, 1); send(); }));
     }
@@ -1169,16 +1165,34 @@ export default function(component) {
                         : T("A then B: First on an earlier close, then Then within N daily closes"),
                         () => { const f = fresh(), g = fresh(); if (f) { model.lines = model.lines || [];
                                 model.lines.push({seq: {first: [f], then: [g], within: 5, cancel: []}}); send(); } });
+  const hasNone = (model.lines || []).some((l) => l.none);
+  const addNone = button(T("+ NONE box"), T("Add a box of red flags: if any one of its lines holds, the answer is No"),
+                         () => { const f = fresh(); if (f) { model.lines = model.lines || []; model.lines.push({none: [f]}); send(); } });
   addLine.disabled = addAny.disabled = !targets.length;
   addSeq.disabled = !targets.length || seqCount >= 2;
-  adds.appendChild(addLine); adds.appendChild(addAny); adds.appendChild(addSeq);
+  addNone.disabled = !targets.length || hasNone;
+  adds.appendChild(addLine); adds.appendChild(addAny); adds.appendChild(addNone); adds.appendChild(addSeq);
   all.appendChild(adds);
   dec.appendChild(all);
+  // 🚩 The NONE box (10 Dec 2026): "…but NONE of these". One of its lines holding is enough to make the answer No;
+  // a line that can't be read makes it Unknown, never Yes.
+  (model.lines || []).forEach((line, i) => {
+    if (!line.none) return;
+    const nb = el("div", "col nonebox");
+    const nh = el("div", "hd");
+    nh.appendChild(el("span", "lbl", T("…but NONE of these")));
+    nh.appendChild(el("span", "muted", T("One of these is enough to make the answer No.")));
+    nh.appendChild(button("🗑", T("Remove the NONE box"), () => { model.lines.splice(i, 1); send(); }, "sq"));
+    nb.appendChild(nh);
+    line.none.forEach((l, j) => nb.appendChild(lineRow(l, () => { line.none.splice(j, 1); if (!line.none.length) model.lines.splice(i, 1); send(); })));
+    nb.appendChild(button(T("+ Line"), T("Add a red flag to this box"), () => { const f = fresh(); if (f) { line.none.push(f); send(); } }));
+    dec.appendChild(nb);
+  });
   const how = el("div", "fixed");
   how.style.flexDirection = "column"; how.style.alignItems = "flex-start";
   how.appendChild(el("div", "", T("🔒 How the answer is decided (fixed)")));
-  how.appendChild(el("div", "muted", T("Yes: every line holds (an ANY box: at least one of its lines; a THEN box: First on an earlier close, then Then, in time).")));
-  how.appendChild(el("div", "muted", T("No: at least one line fails, even if others are missing: missing data cannot rescue it.")));
+  how.appendChild(el("div", "muted", T("Yes: every line holds (an ANY box: at least one of its lines; a THEN box: First on an earlier close, then Then, in time), and no NONE line holds.")));
+  how.appendChild(el("div", "muted", T("No: at least one line fails, or a NONE line holds, even if others are missing: missing data cannot rescue it.")));
   how.appendChild(el("div", "muted", T("Unknown: nothing fails, but something needed is missing; it names what.")));
   dec.appendChild(how);
 }

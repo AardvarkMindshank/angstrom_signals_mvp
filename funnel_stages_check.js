@@ -36,10 +36,10 @@ const { chromium, devices } = require("playwright");
     check("an older Set shows ⬆", (await page.$$(".stage .pill.upd")).length === 1);
     await page.screenshot({ path: path.join(dir, "stages_desktop.png"), fullPage: true });
 
-    await drag(".lib > div > .chip", ".stage:nth-of-type(2)");
+    await drag(".lib .cat ~ .chip", ".stage:nth-of-type(2)");
     let a = await last();
     check("dragging a Set onto a stage puts it there", a && a.op === "set" && a.stage === 1 && a.set === "saved:cfg1:1", JSON.stringify(a));
-    await drag(".lib > div > .chip", ".addstage");
+    await drag(".lib .cat ~ .chip", ".addstage");
     a = await last();
     check("dragging a Set onto Add a stage adds one", a && a.op === "add" && a.set === "saved:cfg1:1");
 
@@ -59,9 +59,9 @@ const { chromium, devices } = require("playwright");
     await page.press(".stage:nth-of-type(1) input.lab", "Tab");
     a = await last();
     check("a stage can be renamed", a && a.op === "label" && a.label === "Weekly trend");
-    await page.click('.stage:nth-of-type(2) button[aria-label="Move this stage down"]');
+    await page.focus('.stage:nth-of-type(2) .grip'); await page.keyboard.press("ArrowDown");   // ⠿ handle (10 Dec 2026)
     a = await last();
-    check("a stage moves", a && a.op === "move" && a.stage === 1 && a.dir === 1);
+    check("a stage moves", a && a.op === "moveto" && a.stage === 1 && a.to === 2);
     await page.click('.stage:nth-of-type(4) button[aria-label="Remove this stage"]');
     a = await last();
     check("a stage can be removed", a && a.op === "remove" && a.stage === 3);

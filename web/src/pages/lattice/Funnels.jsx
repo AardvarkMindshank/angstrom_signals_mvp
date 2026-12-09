@@ -30,19 +30,23 @@ export default function Funnels() {
   if (err) return <p className="note bad" style={{ marginTop: 16 }}>{err}</p>;
   if (!list) return <div className="empty" style={{ height: 300, marginTop: 16 }}>{T("Loading…")}</div>;
   const mine = list.own.find((x) => x.key === pick);
+  const opener = (
+    <>
+      <label className="m funlab" htmlFor="fun-pick">{T("Open")}</label>
+      <select id="fun-pick" value={pick} onChange={(e) => setPick(e.target.value)}
+        title={T("Your own funnels first, then the provided ones (marked provided). As with provided Groups and Sets, a provided funnel can't be changed or deleted: make your own copy to use it.")}>
+        {list.own.map((x) => <option key={x.key} value={x.key}>{x.name} ({T("yours")}){x.paused ? ` (${T("paused")})` : ""}</option>)}
+        {list.provided.map((x) => <option key={x.key} value={x.key}>{x.name} ({T("provided")})</option>)}
+      </select>
+    </>
+  );
   return (
     <div className="funp">
       <p className="sub">{T("🔻 A funnel narrows the top coins, equities, commodities or currency pairs down in stages, from the longest timeframe to the hour, and keeps the list up to date by itself. It shows as **Dynamic funnel** above each market's table.").replace(/\*\*/g, "")} {NOTE()}</p>
-      <div className="latstart">
-        <label className="m" htmlFor="fun-pick">{T("Funnel")}</label>
-        <select id="fun-pick" value={pick} onChange={(e) => setPick(e.target.value)}
-          title={T("Your own funnels first, then the provided ones (marked provided). As with provided Groups and Sets, a provided funnel can't be changed or deleted: make your own copy to use it.")}>
-          {list.own.map((x) => <option key={x.key} value={x.key}>{x.name}{x.paused ? ` (${T("paused")})` : ""}</option>)}
-          {list.provided.map((x) => <option key={x.key} value={x.key}>{x.name} ({T("provided")})</option>)}
-        </select>
-      </div>
-      {mine ? <Editor key={pick} id={pick} count={list.own.length} limit={list.limit} onSaved={(id) => load(id)} onDeleted={() => load()} />
-        : <Provided key={pick} kind={pick.split(":")[1] || "trend"} list={list} onMade={(id) => load(id)} />}
+      {/* Open (10 Dec 2026): the same control, in the same place, as on Signal Groups and Signal Sets */}
+      {mine ? <Editor key={pick} id={pick} count={list.own.length} limit={list.limit} onSaved={(id) => load(id)} onDeleted={() => load()} opener={opener} />
+        : <><div className="funform"><div className="funcell">{opener}</div></div>
+          <Provided key={pick} kind={pick.split(":")[1] || "trend"} list={list} onMade={(id) => load(id)} /></>}
     </div>
   );
 }
@@ -108,7 +112,7 @@ function Provided({ kind, list, onMade }) {
 }
 
 // Your own funnel: the working copy, changed here and on the stages board, saved when you choose.
-function Editor({ id, count, limit, onSaved, onDeleted }) {
+function Editor({ id, count, limit, onSaved, onDeleted, opener }) {
   const [saved, setSaved] = useState(null);
   const [f, setF] = useState(null);
   const [sc, setSc] = useState(null);
@@ -177,27 +181,29 @@ function Editor({ id, count, limit, onSaved, onDeleted }) {
       {restored && (
         <p className="note"><Icon n="clock-arrow-up" size={15} /> {T("Your unsaved changes from {when} are back.", { when: new Date(restored).toLocaleString() })} {T("Save to use them, or Discard changes to go back to the saved funnel.")}</p>
       )}
-      {sc && (
-        <p className="m"><b>{marketLabel(market)}</b> · {f.direction === "long" ? T("Long") : T("Short")} · <i>{sc.badge}</i>{sc.reviewed ? "" : T(" · not reviewed or tested by MarketNavi")}</p>
-      )}
+      {/* The funnel on the left (Open, Name and its bell), its options together on the right, labels in one column
+          (10 Dec 2026). How alerts arrive, and whether a first run alerts, are in Settings › Alerts & email. */}
+      <div className="funform">
+        <div className="funcell">{opener}</div>
+        <div className="funcell" />
+        <p className="m funcell funsub">{sc ? <><b>{marketLabel(market)}</b> · {f.direction === "long" ? T("Long") : T("Short")} · <i>{sc.badge}</i>{sc.reviewed ? "" : T(" · not reviewed or tested by MarketNavi")}</> : null}</p>
+        <div className="funcell fo4"><span className="m funlab" title={T("For every stage: provided Sets switch to their long or short version with it.")}>{T("Direction")}</span>
+          <Seg label={T("Direction")} value={f.direction} onChange={(v) => v !== f.direction && apply({ op: "direction", direction: v })} options={DIRS()} /></div>
+        <label className="funcell fo3"><span className="m funlab">{T("Name")}</span>
+          <input type="text" maxLength={80} value={f.name} onChange={(e) => set("name", e.target.value)} />
+          <button type="button" className={"funbell" + (alerts.in_app !== false ? " lit" : "")} role="switch" aria-checked={alerts.in_app !== false}
+            title={alerts.in_app !== false ? T("Alert me on new Candidates: on (tap to switch off)") : T("Alert me on new Candidates: off (tap to switch on)")}
+            aria-label={T("Alert me on new Candidates")} onClick={(e) => { e.preventDefault(); setAlert("in_app", alerts.in_app === false); }}>
+            <Icon n={alerts.in_app !== false ? "bell" : "bell-off"} size={18} /></button></label>
+        <div className="funcell fo5"><span className="m funlab" title={T("Two in a row stops coins flickering in and out near a threshold (recommended).")}>{sc ? sc.leave_words : ""}</span>
+          <Seg label={sc ? sc.leave_words : ""} value={f.flicker === false ? "one" : "two"} onChange={(v) => set("flicker", v === "two")}
+            options={[["two", T("after 2 No closes in a row")], ["one", T("on the first No")]]} /></div>
+      </div>
       {sc && sc.earlier && (
         <button type="button" className="ghost bordered" onClick={() => apply({ op: "latest" })}
           title={T("MarketNavi's provided funnel has changed since you made your copy (its daily stage reads WaveTrend turning back from an extreme; crypto funnels now start with a wider daily-trend stage). This takes its stages; your name, pool and alerts stay. Then Save and activate: every asset starts again from the pool, quietly.")}>
           <Icon n="arrow-up-right" size={16} /> {T("⬆ Update to the latest provided version")}</button>
       )}
-      <div className="fungrid">
-        <label className="funfield"><span className="m">{T("Name")}</span>
-          <input type="text" maxLength={80} value={f.name} onChange={(e) => set("name", e.target.value)} /></label>
-        <div className="funfield"><span className="m" title={T("For every stage: provided Sets switch to their long or short version with it.")}>{T("Direction")}</span>
-          <Seg label={T("Direction")} value={f.direction} onChange={(v) => v !== f.direction && apply({ op: "direction", direction: v })} options={DIRS()} /></div>
-        <div className="funfield"><span className="m" title={T("Two in a row stops coins flickering in and out near a threshold (recommended).")}>{sc ? sc.leave_words : ""}</span>
-          <Seg label={sc ? sc.leave_words : ""} value={f.flicker === false ? "one" : "two"} onChange={(v) => set("flicker", v === "two")}
-            options={[["two", T("after 2 No closes in a row")], ["one", T("on the first No")]]} /></div>
-        <div className="funfield">
-          <label className="ptog" title={T("One message per hourly run, only for new Candidates.")}><input type="checkbox" checked={alerts.in_app !== false} onChange={(e) => setAlert("in_app", e.target.checked)} /> <span>{T("Alert me on new Candidates")}</span></label>
-          <label className="ptog" title={T("Off (recommended): a new or changed funnel starts quietly, without alerts for everything that already qualifies.")}><input type="checkbox" checked={!!alerts.first_matches} onChange={(e) => setAlert("first_matches", e.target.checked)} /> <span>{T("…including the first run")}</span></label>
-        </div>
-      </div>
       {f.paused && <p className="m">{T("⏸ Paused: not checked until resumed on the Dynamic funnel page.")}</p>}
       <p className="sub">{T("Each stage checks one Set, only for the assets that hold every stage before it. The timeframe is **when the stage is checked**; the Set's readings keep their own timeframes. To change a threshold, edit a copy of the Set in Signal Sets, then pick it here.").replace(/\*\*/g, "")}</p>
       {msg && msg[0] !== "ok" && <p className="note bad">{msg[1]}</p>}

@@ -24,8 +24,8 @@ const { chromium } = require("playwright");
 
     check("three scans, all collapsed at first", (await page.$$(".scan")).length === 3 && (await bodies()) === 0);
     const summary = await page.$eval(".scan", (c) => c.querySelector(".head").innerText);
-    check("a collapsed scan shows its summary", /Yes \d+\s+No \d+/.test(summary) && /next in/.test(summary) && /v2 available/.test(summary), summary.replace(/\n/g, " "));
-    check("the last runs show as dots", (await page.$$('.scan[data-scan="s1"] .dot')).length === 6);
+    check("a collapsed scan shows its summary", /Yes\s*\d+\s*No\s*\d+\s*Unknown\s*\d+/.test(summary) && /Next run/.test(summary) && /Scanning \d+ assets/.test(summary) && /v2 available/.test(summary), summary.replace(/\n/g, " "));
+    check("the last runs show as dots", (await page.$$('.scan[data-scan="s1"] .rcell')).length === 6);
     await page.click('.scanec button[title^="Expand all"]');
     check("Expand all opens every scan", (await bodies()) === 3);
     await page.screenshot({ path: path.join(dir, "board_desktop_open.png"), fullPage: true });
@@ -92,9 +92,9 @@ const { chromium } = require("playwright");
     a = await last();
     check("✕ pressed twice deletes", a && a.op === "delete" && a.scan === "s2");
 
-    await page.selectOption('.scan[data-scan="s1"] select[aria-label="Where alerts go"]', "digest");
+    await page.click('.scan[data-scan="s1"] button.bell');
     a = await last();
-    check("the alert channel saves", a && a.op === "alerts" && a.channel === "digest" && a.on_yes === true);
+    check("the bell switches the scan's alerts", a && a.op === "alerts" && (a.channel === "off" || a.channel === "settings") && a.on_yes === true);
     await page.check('.scan[data-scan="s1"] label:has-text("Turns No") input');
     a = await last();
     check("Turns No can be ticked", a && a.op === "alerts" && a.on_no === true);

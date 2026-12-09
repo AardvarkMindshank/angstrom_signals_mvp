@@ -3202,3 +3202,15 @@ nav.pages a { position: relative; }
 .draglist .dl { flex: 1; min-width: 0; font-size: 14px; }
 .draglist .dlx { width: 32px; height: 32px; }
 @media (max-width: 640px) { .draglist .grip { min-width: 44px; min-height: 44px; } }
+
+/* Funnels (10 Dec 2026): Open, Name and the funnel's options in two columns, labels in one column on the left */
+.funform { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 24px; margin: 10px 0 14px; align-items: center; }
+.funcell { display: flex; align-items: center; gap: 8px; min-width: 0; margin: 0; }
+.funcell .funlab { width: 150px; flex: none; }
+.funcell select, .funcell input[type=text] { flex: 1; min-width: 0; max-width: 380px; min-height: 38px; border-radius: 10px; border: 1px solid var(--ang-border); background: var(--ang-field); color: var(--ang-text); padding: 6px 10px; font: inherit; }
+.funsub { padding-left: 158px; }
+.funbell { width: 38px; height: 38px; flex: none; border-radius: 10px; border: 1px solid var(--ang-border); background: var(--ang-surface); color: var(--ang-muted); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+.funbell.lit { color: #a8780f; background: #fdf6e3; border-color: #ecd9a6; }
+html.night .funbell.lit { background: rgba(224,165,38,.15); border-color: rgba(224,165,38,.4); color: #e0a526; }
+@media (max-width: 760px) { .funform { grid-template-columns: 1fr; } .funform > .funcell:empty { display: none; } .funsub { padding-left: 0; } .funcell .funlab { width: 110px; }
+  .funform .fo3 { order: 3; } .funform .fo4 { order: 4; } .funform .fo5 { order: 5; } }

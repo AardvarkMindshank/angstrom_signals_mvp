@@ -281,7 +281,9 @@ def run_funnel(store, f: dict, universe: dict[str, dict], evaluate, now: pd.Time
             store.finish(run_id, {"status": "failed", "error": str(exc)[:500],
                                   "finished_at": datetime.now(timezone.utc).isoformat()})
     new = [c for c, st in states.items() if fn.alert_due(st)]
-    if first_pass and not (f.get("alerts") or {}).get("first_matches"):
+    # a first run alerts only when asked: Settings › Alerts & email (10 Dec 2026), or the funnel's own older switch
+    first_ok = (f.get("alerts") or {}).get("first_matches") or getattr(store, "first_run_alerts", lambda _o: False)(f["owner_id"])
+    if first_pass and not first_ok:
         summary["bootstrap"] = len(new)
         log(f"Funnel {f['name']}: first pass of this version; {len(new)} Candidates set without alerts.")
         new = []
@@ -566,6 +568,14 @@ class SupabaseStore:
                 self.db.table("user_notifications").update({
                     "asset_name": new, "message": str(n.get("message") or "").replace(f"“{old}”", f"“{new}”")
                 }).eq("id", n["id"]).execute()
+
+    def first_run_alerts(self, owner_id: str) -> bool:
+        """Settings › Alerts & email: "A new funnel or scan's first run" (canvas_first_alerts; off unless chosen)."""
+        try:
+            rows = (self.db.table("user_preferences").select("settings").eq("user_id", owner_id).execute().data or [])
+            return bool(((rows[0].get("settings") if rows else None) or {}).get("canvas_first_alerts"))
+        except Exception:
+            return False
 
     def alerts_on(self, owner_id: str) -> bool:
         """The account's 🔻 Funnel alerts switch (Notifications → Configure Alert Rules); on unless switched off.

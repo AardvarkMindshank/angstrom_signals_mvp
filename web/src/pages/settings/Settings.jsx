@@ -414,9 +414,18 @@ function Alerts({ s, set, alerts, setAlert, account }) {
       <NewsAlerts s={s} set={set} />
       <CompanyAlerts s={s} set={set} />
       <Sounds s={s} set={set} />
-      <Section title={T("Other alerts")}>
+      {/* 🔔 One place for how funnels and Radar scans alert (10 Dec 2026); each funnel and scan has just its bell */}
+      <Section title={T("Funnels and Radar scans")} sub={T("Each funnel and scan switches its own alerts on or off with its bell. These settings apply to all of them.")}>
         <Row title={<><Icon n="funnel" size={16} /> {T("Funnel alerts")}</>} help={T("A note when assets newly become Candidates in one of your funnels.")}>
           <Switch label={T("Funnel alerts")} on={s.funnel_alerts !== false} onChange={(v) => set({ funnel_alerts: v })} />
+        </Row>
+        <Row title={<><Icon n="send" size={16} /> {T("How alerts arrive")}</>} help={T("For every Radar scan whose bell is on. Funnel alerts arrive in the app.")}>
+          <Seg label={T("How alerts arrive")} value={["digest", "app"].includes(s.canvas_alert_channel) ? s.canvas_alert_channel : "instant"}
+            options={[["instant", T("Instant")], ["digest", T("Daily digest")], ["app", T("App only")]]} onChange={(v) => set({ canvas_alert_channel: v })} />
+        </Row>
+        <Row title={<><Icon n="sparkles" size={16} /> {T("A new funnel or scan's first run")}</>} help={T("Its first answers are mostly old news, so by default they are noted quietly.")}>
+          <Seg label={T("A new funnel or scan's first run")} value={s.canvas_first_alerts ? "alert" : "quiet"}
+            options={[["quiet", T("Don't alert")], ["alert", T("Alert")]]} onChange={(v) => set({ canvas_first_alerts: v === "alert" })} />
         </Row>
       </Section>
       <Section title={T("Emails")}>

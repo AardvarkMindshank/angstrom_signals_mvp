@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from i18n import mark, t
 
+import canvas_tiles
 import copy
 from datetime import timedelta
 
@@ -79,16 +80,31 @@ def _set_entry(key: str, c: dict) -> dict:
     "more…" explanation and evidence status (perspectives.py)."""
     doc = c.get("doc") or {}
     more = perspectives.explain(key) if c.get("provided") else None
-    line = more["line"] if more else str(doc.get("purpose") or "")
+    line = more["line"] if more else _auto_line(doc)
     icon, words = perspectives.evidence(doc, key)
     return {"key": key, "name": c["name"], "meta": c["meta"], "provided": bool(c.get("provided")),
             "icons": perspectives.chips(doc), "line": line,
+            "tiles": canvas_tiles.tiles_of_doc(doc),       # its signals' pictures (canvas_tiles.py)
             "more": ({k: more[k] for k in ("measures", "why", "not_proven")} if more else None),
             "followed": perspectives.followed_card(doc, key),
             "evidence": {"icon": icon, "hover": words},
             "inside": _inside(doc),
             # Provided Sets open in Signal Sets as your own copy; yours open as they are.
             "open": "copy" if c.get("provided") else ("open" if c.get("config") and c.get("mine") else None)}
+
+
+def _auto_line(doc: dict) -> str:
+    """Your own Set's line in the lists: when it says Yes, written from its decision (10 Dec 2026: the optional
+    "What it looks for" box went, so the line can never be out of step with what the Set does)."""
+    import set_inside
+
+    rule = (doc.get("decision") or {}).get("rule")
+    try:
+        text = set_inside.decision_words(doc, rule) if rule else ""
+    except Exception:
+        text = ""
+    text = text or str(doc.get("purpose") or "")
+    return text if len(text) <= 160 else text[:157].rsplit(" ", 1)[0] + "…"
 
 
 def _inside(doc: dict) -> dict | None:
@@ -115,6 +131,7 @@ def library(choices: dict, assets: list[tuple[str, str, str]], user_plan: str = 
     return {
         "sets": listed["sets"], "cards": listed["cards"],
         "perspectives": [{"key": k, "icon": i, "hover": h} for k, i, h in perspectives.ICONS],
+        "family_names": canvas_tiles.family_names(),
         "groups": [{"group": "watchlist", "name": t(GROUPS["watchlist"]), "count": len(crypto) + len(stocks)},
                    {"group": "crypto", "name": t(GROUPS["crypto"]), "count": len(crypto)},
                    {"group": "shares", "name": t(GROUPS["shares"]), "count": len(stocks)}],
@@ -245,14 +262,15 @@ def next_run(schedule: dict, markets: list[str], now) -> pd.Timestamp | None:
     return best
 
 
-def _until(when, now) -> str:
+def _until(when, now, short: bool = False) -> str:
+    """"next in 3h 05m", or under a "Next run" heading (short) just "in 3h 05m"."""
     mins = max(0, int((pd.Timestamp(when) - pd.Timestamp(now)).total_seconds() // 60))
     if mins < 60:
-        return t("next in {mins} min", mins=mins)
+        return t("in {mins} min", mins=mins) if short else t("next in {mins} min", mins=mins)
     hours, mins = divmod(mins, 60)
     if hours < 48:
-        return t("next in {hours}h {mins}m", hours=hours, mins=f"{mins:02d}")
-    return t("next in {days} days", days=hours // 24)
+        return t("in {hours}h {mins}m", hours=hours, mins=f"{mins:02d}") if short else t("next in {hours}h {mins}m", hours=hours, mins=f"{mins:02d}")
+    return t("in {days} days", days=hours // 24) if short else t("next in {days} days", days=hours // 24)
 
 
 def _ago(when, now) -> str:
@@ -291,6 +309,8 @@ def view(scan: dict, runs: list[dict], latched: list[str], choices: dict, assets
         next_text = t("paused")
     else:
         next_text = _until(when, now) if when is not None else t("no assets to scan")
+    next_short = (t("when you press Play") if sched.get("kind") == "manual" else next_text if paused or when is None
+                  else _until(when, now, short=True))
 
     runs = sorted(runs, key=lambda r: str(r.get("cutoff")), reverse=True)
     latest, seen = [], set()
@@ -328,7 +348,7 @@ def view(scan: dict, runs: list[dict], latched: list[str], choices: dict, assets
         "id": scan["id"], "name": obj["name"],
         "version": f"v{source['version']}" if source.get("version") else t("example"),
         "update": update, "paused": paused, "scheduled": sched.get("kind") != "manual",
-        "schedule": sched, "schedule_text": ps.describe_schedule(sched), "next_text": next_text,
+        "schedule": sched, "schedule_text": ps.describe_schedule(sched), "next_text": next_text, "next_short": next_short,
         "notify": {"channel": notify.get("channel", "instant"), "on_yes": notify.get("on_yes", True),
                    "on_no": bool(notify.get("on_no")), "on_fail": bool(notify.get("on_fail"))},
         "assets": [{"label": asset_label(a, names), "group": bool(a.get("group")),
@@ -340,6 +360,7 @@ def view(scan: dict, runs: list[dict], latched: list[str], choices: dict, assets
         "set_open": ("copy" if (choices.get(source.get("key")) or {}).get("provided") else "open")
         if source.get("key") in choices else None,
         "counts": counts, "dots": [run_dot(r) for r in reversed(runs[:10])], "last_text": last_text,
+        "tiles": canvas_tiles.tiles_of_doc(obj["set"]),            # its Set's pictures (canvas_tiles.py)
         "yes_now": [{"key": k, "name": names.get(k) or k.split(":", 1)[-1]} for k in sorted(latched)],
         "snoozes": [{"key": k, "name": names.get(k) or k.split(":", 1)[-1], "until": u} for k, u in snoozes.items()],
         "results_title": results_title,
@@ -384,7 +405,8 @@ def schedule_from(raw: dict) -> tuple[dict | None, str | None]:
 
 
 def notify_from(raw: dict) -> dict:
-    channel = raw.get("channel") if raw.get("channel") in ("instant", "digest", "app", "off") else "instant"
+    # "settings": the bell is on and alerts arrive as Settings › Alerts & email says (10 Dec 2026)
+    channel = raw.get("channel") if raw.get("channel") in ("instant", "digest", "app", "off", "settings") else "instant"
     return {"channel": channel, "on_yes": raw.get("on_yes", True) is not False, "on_no": bool(raw.get("on_no")),
             "on_fail": bool(raw.get("on_fail"))}
 

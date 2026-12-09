@@ -35,6 +35,14 @@ def _context(db, uid: str):
     return pb.set_choices(_saved(db), uid), plan, display, settings
 
 
+def _safe(fn, default=None):
+    try:
+        return fn()
+    except Exception as exc:          # the board still shows everything else
+        print(f"Radar: provided scans not shown: {type(exc).__name__}: {str(exc)[:160]}")
+        return default if default is not None else []
+
+
 def _scans(db) -> tuple[list, list]:
     rows = db.table("prism_scans").select("*").order("created_at").execute().data or []
     return [r for r in rows if not r.get("builtin")], [r for r in rows if r.get("builtin")]
@@ -60,6 +68,53 @@ def _builtin_rows(db, builtins: list) -> list[dict]:
                      "goes": i18n.t(pv.CHANNEL_WORDS.get(channel, channel)),
                      "past": len(latches.get(b["id"], [])) if channel != "off" else None})
     return rows
+
+
+def _provided_rows(db, uid: str, builtins: list, settings: dict, assets, choices, now) -> list[dict]:
+    """The built-in alerts as provided scans (10 Dec 2026, the Radar board): one row per reading (Trend, Stretch,
+    Flow), turning up and turning down together. Its bell is the reading's alert switch (the same one as Settings ›
+    Alerts); its figures add up its two scans' latest runs."""
+    import alerts as al
+    import builtin_alerts as ba
+    import canvas_tiles
+    import prism
+    import prism_board as pb
+    import prism_view as pv
+
+    try:
+        row = (db.table("alert_preferences").select("*").eq("user_id", uid).limit(1).execute().data or [{}])[0]
+    except Exception:
+        row = {}
+    config = {**row, **{k: settings.get(k) for k in al.SETTINGS_KEYS if k in settings}}
+    runs, latches = pv._history(db, [b["id"] for b in builtins])
+    by = {b.get("builtin"): b for b in builtins}
+    names = {"trend": i18n.t("Trend turns up / down"), "stretch": i18n.t("Stretch turns up / down"),
+             "flow": i18n.t("Flow turns up / down")}
+    out = []
+    for reading in ("trend", "stretch", "flow"):
+        pair = [by.get(f"{reading}_up"), by.get(f"{reading}_down")]
+        views = [pb.view(b, runs.get(b["id"], []), latches.get(b["id"], []), choices, assets, now) for b in pair if b]
+        counts = {"yes": 0, "no": 0, "unknown": 0}
+        if views:                                    # an asset says Yes when it turned either way
+            total = max(sum(v["counts"].values()) for v in views)
+            counts["yes"] = sum(v["counts"]["yes"] for v in views)
+            counts["unknown"] = max(v["counts"]["unknown"] for v in views)
+            counts["no"] = max(0, total - counts["yes"] - counts["unknown"])
+        dots = []
+        if views:
+            n = max(len(v["dots"]) for v in views)
+            for i in range(n):
+                got = [v["dots"][i - n + len(v["dots"])] for v in views if i - n + len(v["dots"]) >= 0]
+                dots.append("failed" if "failed" in got else "yes" if "yes" in got else "unknown" if "unknown" in got else "no")
+        starter = prism.labelled_starter(ba.READINGS[reading])
+        out.append({"id": reading, "name": names[reading], "on": al.reading_alert_on(config, reading),
+                    "tiles": canvas_tiles.tiles_of_doc(starter), "counts": counts, "dots": dots[-10:],
+                    "next_text": views[0]["next_text"] if views else "", "next_short": views[0]["next_short"] if views else "",
+                    "asset_count": views[0]["asset_count"] if views else 0,
+                    "inside": views[0]["inside"] if views else None,
+                    "line": i18n.t("An alert when an asset's {reading} reading crosses a colour border you tick in Settings › Alerts, once the new colour holds.",
+                                   reading=i18n.t(al.READING_ALERTS[reading]["name"]))})
+    return out
 
 
 def board(db, uid: str, lang: str, results: dict | None = None, open_new: str | None = None,
@@ -88,6 +143,8 @@ def board(db, uid: str, lang: str, results: dict | None = None, open_new: str | 
                 "open_new": open_new, "focus_set": focus_set,
                 "scans": [{**pb.view(s, runs.get(s["id"], []), latches.get(s["id"], []), choices, assets, now,
                                      results.get(s["id"])), "history": s["id"] == history or None} for s in scans],
+                # the built-in alerts, shown as MarketNavi's provided scans above yours (10 Dec 2026)
+                "provided": _safe(lambda: _provided_rows(db, uid, builtins, settings, assets, choices, now)) if shown else [],
             },
             "builtins": _builtin_rows(db, builtins) if shown else [],
             "max_scans": pv.MAX_SCANS_TEXT,

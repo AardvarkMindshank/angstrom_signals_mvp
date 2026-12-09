@@ -21,15 +21,16 @@ const { chromium, devices } = require("playwright");
     await page.screenshot({ path: path.join(dir, "editor_desktop.png"), fullPage: true });
     const last = async () => { await page.waitForTimeout(80); return page.evaluate(() => (window.sent.length ? window.sent[window.sent.length - 1][1] : null)); };
 
-    await page.click('button[aria-label="Add Stochastic %K (14, 3) to the Group"]');
+    await page.click('.vars button:text-is("Stochastic %K (14, 3)")');      // pick the variant, then its +
+    await page.click('button[aria-label^="Add Stochastic %K (14, 3)"]');
     let m = await last();
     check("tap + adds a signal", m && m.members.some((x) => x.id === "stochastic.level"));
 
-    await page.locator(".card").first().locator("button[aria-pressed]").nth(1).click();
+    await page.locator(".drop .card").first().locator("button[aria-pressed]").nth(1).click();
     m = await last();
     check("a role button changes the role", m && m.members[0].role === "condition");
 
-    const disabled = await page.$eval('button[aria-label="Add RSI divergence to the Group"]', (b) => !!b);
+    const disabled = await page.$eval('button[aria-label^="Add RSI divergence"]', (b) => !!b);
     check("signals without a standard score are listed", disabled);
 
     {   // drag the second rule's ⠿ handle above the first
@@ -72,7 +73,7 @@ const { chromium, devices } = require("playwright");
     const instant = await page.evaluate(() => {
       // the harness, like Streamlit, only answers later; the editor must show the change in the same moment
       const before = document.querySelectorAll(".lat .card").length;
-      const add = document.querySelector('button[aria-label="Add MACD line to the Group"]');
+      const add = document.querySelector('button[aria-label^="Add MACD line"]');
       if (!add) return "no button";
       add.click();
       return document.querySelectorAll(".lat .card").length - before;
@@ -96,10 +97,10 @@ const { chromium, devices } = require("playwright");
     const slast = async () => { await sp.waitForTimeout(80); return sp.evaluate(() => (window.sent.length ? window.sent[window.sent.length - 1][1] : null)); };
     check("Set: the saved decision line is shown", (await sp.$$(".rule")).length === 1);
     for (const s of await sp.locator("details.prov:not([open]) > summary").all()) await s.click();   // provided starters are folded
-    await sp.click('button[aria-label="Add Flow to the Set"]');
+    await sp.click('button[aria-label^="Add Flow"]');
     let s = await slast();
     check("Set: tap + adds a Group", s && s.groups.length === 2);
-    await sp.click('button[aria-label="Add RSI (14) to the Set"]');
+    await sp.click('button[aria-label^="Add RSI (14)"]');
     s = await slast();
     check("Set: tap + adds a single signal as a Condition", s && s.standalone.length === 1 && s.standalone[0].role === "condition");
     await sp.waitForTimeout(80);
