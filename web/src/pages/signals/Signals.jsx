@@ -257,7 +257,7 @@ export default function Signals({ market: wanted, account }) {
                     : groups.map((c, i) => <Th key={c.key} by={c.cluster || c.key} title={c.hint} cls={i === 0 ? "secfirst" : ""}>{i === 0 && <span className="foldbtn" role="button" tabIndex={0} onClick={(e) => { e.stopPropagation(); toggleFold("g"); }} title={T("Fold the {name} columns", { name: "Signal Groups" })}>◂ </span>}{c.icon ? <><Glyphs text={c.icon} size={14} /> </> : ""}{c.name}</Th>))}
                   {sets.length > 0 && (fold.s ? <th className="fold"><button type="button" onClick={() => toggleFold("s")} title={T("Show the {name} columns", { name: "Signal Sets" })}>▸ {T("Sets")}</button></th>
                     : sets.map((c, i) => <Th key={c.key} by={c.key} title={c.hint} cls={"c" + (i === 0 ? " secfirst" : "")}>{i === 0 && <span className="foldbtn" role="button" tabIndex={0} onClick={(e) => { e.stopPropagation(); toggleFold("s"); }} title={T("Fold the {name} columns", { name: "Signal Sets" })}>◂ </span>}{c.name}</Th>))}
-                  {fx && <th className="c" title={T("Trading sessions open now: Asia, London and New York. Forex trades 24 hours a day, Sunday evening to Friday evening (UTC).")}><Icon n="clock" size={14} /> {T("Open now")}</th>}
+                  {fx && <th className="c" title={T("Trading sessions open now: Asia, London and New York. Forex trades 24 hours a day, Sunday evening to Friday evening (UTC).")}><Icon n="clock" size={14} /> {T("Sessions open")}</th>}
                   <Th by="price" cls="r">{T("Price")}</Th>
                   <Th by="change_30d" cls="r">{T("30-day trend")}</Th>
                   <Th by="rsi" cls="r">RSI</Th>

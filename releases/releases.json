@@ -2,6 +2,277 @@
  "_about": "MarketNavi's releases, newest first: the one place release notes are written (web/vite.config.js publishes it as releases.json and stamps the version). Each text is per language (en is the fallback). 'internal' is for admins only and is never shown to members. 'build' is the build number the release went out at.",
  "releases": [
   {
+   "version": "2026.12.3",
+   "date": "2026-12-09",
+   "build": null,
+   "summary": {
+    "en": "Commodities and Forex: two new markets, plus member cards in Social.",
+    "fr": "Matières premières et Forex : deux nouveaux marchés, et des fiches membres dans Social.",
+    "de": "Rohstoffe und Forex: zwei neue Märkte, dazu Mitgliederkarten in Social.",
+    "es": "Materias primas y Forex: dos mercados nuevos, y fichas de miembro en Social.",
+    "pt-BR": "Commodities e Forex: dois novos mercados, e cartões de membro no Social.",
+    "id": "Komoditas dan Forex: dua pasar baru, plus kartu anggota di Social.",
+    "ja": "コモディティとFX：2つの新しい市場と、Socialのメンバーカード。",
+    "ko": "원자재와 외환: 두 개의 새 시장, 그리고 Social의 회원 카드.",
+    "th": "สินค้าโภคภัณฑ์และ Forex: สองตลาดใหม่ พร้อมการ์ดสมาชิกใน Social",
+    "tr": "Emtia ve Forex: iki yeni piyasa, ayrıca Social'da üye kartları.",
+    "vi": "Hàng hóa và Forex: hai thị trường mới, cùng thẻ thành viên trong Social.",
+    "zh-CN": "大宗商品和外汇：两个新市场，以及 Social 中的成员卡片。"
+   },
+   "highlights": [
+    {
+     "icon": "flame",
+     "tone": "gold",
+     "title": {
+      "en": "Commodities: 16 futures",
+      "fr": "Matières premières : 16 contrats à terme",
+      "de": "Rohstoffe: 16 Futures",
+      "es": "Materias primas: 16 futuros",
+      "pt-BR": "Commodities: 16 contratos futuros",
+      "id": "Komoditas: 16 kontrak berjangka",
+      "ja": "コモディティ：16の先物",
+      "ko": "원자재: 16개 선물",
+      "th": "สินค้าโภคภัณฑ์: ฟิวเจอร์ส 16 รายการ",
+      "tr": "Emtia: 16 vadeli kontrat",
+      "vi": "Hàng hóa: 16 hợp đồng tương lai",
+      "zh-CN": "大宗商品：16 种期货"
+     },
+     "text": {
+      "en": "Gold, silver, oil, natural gas, copper, wheat, coffee and more. Each has Trend, Stretch and Flow, charts, alerts and funnels.",
+      "fr": "Or, argent, pétrole, gaz naturel, cuivre, blé, café et plus. Chacun a Trend, Stretch et Flow, des graphiques, des alertes et des funnels.",
+      "de": "Gold, Silber, Öl, Erdgas, Kupfer, Weizen, Kaffee und mehr. Jeder hat Trend, Stretch und Flow, Charts, Alarme und Funnels.",
+      "es": "Oro, plata, petróleo, gas natural, cobre, trigo, café y más. Cada uno con Trend, Stretch y Flow, gráficos, alertas y funnels.",
+      "pt-BR": "Ouro, prata, petróleo, gás natural, cobre, trigo, café e mais. Cada um com Trend, Stretch e Flow, gráficos, alertas e funnels.",
+      "id": "Emas, perak, minyak, gas alam, tembaga, gandum, kopi, dan lainnya. Masing-masing dengan Trend, Stretch, dan Flow, grafik, peringatan, dan funnel.",
+      "ja": "金、銀、原油、天然ガス、銅、小麦、コーヒーなど。それぞれにTrend・Stretch・Flow、チャート、アラート、Funnelがあります。",
+      "ko": "금, 은, 원유, 천연가스, 구리, 밀, 커피 등. 각각 Trend, Stretch, Flow와 차트, 알림, Funnel이 있습니다.",
+      "th": "ทองคำ เงิน น้ำมัน ก๊าซธรรมชาติ ทองแดง ข้าวสาลี กาแฟ และอื่นๆ แต่ละตัวมี Trend, Stretch และ Flow กราฟ การแจ้งเตือน และ Funnel",
+      "tr": "Altın, gümüş, petrol, doğal gaz, bakır, buğday, kahve ve daha fazlası. Her birinde Trend, Stretch ve Flow, grafikler, uyarılar ve funnel'lar var.",
+      "vi": "Vàng, bạc, dầu, khí tự nhiên, đồng, lúa mì, cà phê và nhiều hơn nữa. Mỗi loại có Trend, Stretch và Flow, biểu đồ, cảnh báo và funnel.",
+      "zh-CN": "黄金、白银、原油、天然气、铜、小麦、咖啡等。每种都有 Trend、Stretch 和 Flow、图表、提醒和 Funnel。"
+     }
+    },
+    {
+     "icon": "arrow-left-right",
+     "tone": "ind",
+     "title": {
+      "en": "Forex: 16 currency pairs",
+      "fr": "Forex : 16 paires de devises",
+      "de": "Forex: 16 Währungspaare",
+      "es": "Forex: 16 pares de divisas",
+      "pt-BR": "Forex: 16 pares de moedas",
+      "id": "Forex: 16 pasangan mata uang",
+      "ja": "FX：16の通貨ペア",
+      "ko": "외환: 16개 통화쌍",
+      "th": "Forex: 16 คู่สกุลเงิน",
+      "tr": "Forex: 16 döviz çifti",
+      "vi": "Forex: 16 cặp tiền tệ",
+      "zh-CN": "外汇：16 个货币对"
+     },
+     "text": {
+      "en": "The majors, the yen crosses, the yuan, rupee, peso and baht, and the US dollar index. A Sessions open column shows which of the Asia, London and New York sessions are trading. Forex has no Flow, because currencies have no central trading volume.",
+      "fr": "Les majeures, les croisées du yen, le yuan, la roupie, le peso et le baht, et l'indice du dollar américain. Une colonne Sessions ouvertes montre lesquelles des sessions Asie, Londres et New York sont actives. Le Forex n'a pas de Flow : les devises n'ont pas de volume central.",
+      "de": "Die Majors, die Yen-Crosses, Yuan, Rupie, Peso und Baht sowie der US-Dollar-Index. Eine Spalte Offene Sitzungen zeigt, welche der Sitzungen Asien, London und New York gerade handeln. Forex hat kein Flow, denn Währungen haben kein zentrales Handelsvolumen.",
+      "es": "Las principales, los cruces del yen, el yuan, la rupia, el peso y el baht, y el índice del dólar. Una columna Sesiones abiertas muestra cuáles de las sesiones de Asia, Londres y Nueva York están activas. Forex no tiene Flow: las divisas no tienen volumen central.",
+      "pt-BR": "As principais, os cruzamentos do iene, o yuan, a rupia, o peso e o baht, e o índice do dólar. Uma coluna Sessões abertas mostra quais das sessões da Ásia, Londres e Nova York estão ativas. Forex não tem Flow: moedas não têm volume central.",
+      "id": "Mata uang utama, silang yen, yuan, rupee, peso, dan baht, serta indeks dolar AS. Kolom Sesi buka menunjukkan sesi Asia, London, dan New York mana yang sedang berjalan. Forex tidak punya Flow karena mata uang tidak punya volume perdagangan terpusat.",
+      "ja": "主要通貨、円クロス、人民元・ルピー・ペソ・バーツ、そして米ドル指数。「取引中のセッション」列で、アジア・ロンドン・ニューヨークのどのセッションが開いているかがわかります。通貨には中央の取引量がないため、FXにFlowはありません。",
+      "ko": "주요 통화, 엔 크로스, 위안·루피·페소·바트, 그리고 미국 달러 지수. '열린 세션' 열에서 아시아·런던·뉴욕 중 어느 세션이 열려 있는지 볼 수 있습니다. 통화에는 중앙 거래량이 없어 외환에는 Flow가 없습니다.",
+      "th": "คู่เงินหลัก คู่เงินเยน หยวน รูปี เปโซ และบาท รวมถึงดัชนีดอลลาร์สหรัฐ คอลัมน์ช่วงตลาดที่เปิดบอกว่าช่วงเอเชีย ลอนดอน หรือนิวยอร์กใดกำลังเปิดอยู่ Forex ไม่มี Flow เพราะสกุลเงินไม่มีปริมาณซื้อขายจากศูนย์กลาง",
+      "tr": "Majörler, yen çaprazları, yuan, rupi, peso ve baht ile ABD doları endeksi. Açık seanslar sütunu Asya, Londra ve New York seanslarından hangilerinin açık olduğunu gösterir. Dövizlerin merkezi işlem hacmi olmadığı için Forex'te Flow yoktur.",
+      "vi": "Các cặp chính, cặp chéo yên, nhân dân tệ, rupee, peso và baht, cùng chỉ số đô la Mỹ. Cột Phiên đang mở cho biết phiên châu Á, London hay New York nào đang giao dịch. Forex không có Flow vì tiền tệ không có khối lượng giao dịch tập trung.",
+      "zh-CN": "主要货币对、日元交叉盘、人民币、卢比、比索和泰铢，以及美元指数。“开市时段”一栏显示亚洲、伦敦和纽约哪些时段正在交易。货币没有集中的交易量，因此外汇没有 Flow。"
+     }
+    },
+    {
+     "icon": "funnel",
+     "tone": "up",
+     "title": {
+      "en": "Funnels and Radar for the new markets",
+      "fr": "Funnels et Radar pour les nouveaux marchés",
+      "de": "Funnels und Radar für die neuen Märkte",
+      "es": "Funnels y Radar para los nuevos mercados",
+      "pt-BR": "Funnels e Radar para os novos mercados",
+      "id": "Funnel dan Radar untuk pasar baru",
+      "ja": "新市場のFunnelとRadar",
+      "ko": "새 시장을 위한 Funnel과 Radar",
+      "th": "Funnel และ Radar สำหรับตลาดใหม่",
+      "tr": "Yeni piyasalar için Funnel ve Radar",
+      "vi": "Funnel và Radar cho các thị trường mới",
+      "zh-CN": "新市场的 Funnel 和 Radar"
+     },
+     "text": {
+      "en": "Ready-made Trend commodity and Trend forex funnels, plus Radar scans and Trend, Stretch and Flow alerts. They pause over the weekend while these markets are shut.",
+      "fr": "Des funnels prêts à l'emploi Trend commodity et Trend forex, plus les scans Radar et les alertes Trend, Stretch et Flow. Ils font une pause le week-end, quand ces marchés sont fermés.",
+      "de": "Fertige Funnels Trend commodity und Trend forex, dazu Radar-Scans und Trend-, Stretch- und Flow-Alarme. Sie pausieren am Wochenende, wenn diese Märkte geschlossen sind.",
+      "es": "Funnels listos Trend commodity y Trend forex, además de escaneos Radar y alertas de Trend, Stretch y Flow. Se pausan el fin de semana, mientras estos mercados están cerrados.",
+      "pt-BR": "Funnels prontos Trend commodity e Trend forex, além de varreduras Radar e alertas de Trend, Stretch e Flow. Eles pausam no fim de semana, quando esses mercados fecham.",
+      "id": "Funnel siap pakai Trend commodity dan Trend forex, ditambah pemindaian Radar serta peringatan Trend, Stretch, dan Flow. Semuanya jeda di akhir pekan saat pasar ini tutup.",
+      "ja": "既製のTrend commodity・Trend forex Funnel、Radarスキャン、Trend・Stretch・Flowアラート。これらの市場が閉まる週末は休止します。",
+      "ko": "기본 제공 Trend commodity·Trend forex Funnel, Radar 스캔, Trend·Stretch·Flow 알림. 이 시장이 닫히는 주말에는 쉽니다.",
+      "th": "Funnel สำเร็จรูป Trend commodity และ Trend forex พร้อมการสแกน Radar และการแจ้งเตือน Trend, Stretch และ Flow หยุดพักช่วงสุดสัปดาห์ที่ตลาดเหล่านี้ปิด",
+      "tr": "Hazır Trend commodity ve Trend forex funnel'ları, ayrıca Radar taramaları ve Trend, Stretch, Flow uyarıları. Bu piyasalar kapalıyken hafta sonu dururlar.",
+      "vi": "Funnel dựng sẵn Trend commodity và Trend forex, cùng quét Radar và cảnh báo Trend, Stretch, Flow. Chúng tạm dừng vào cuối tuần khi các thị trường này đóng cửa.",
+      "zh-CN": "现成的 Trend commodity 和 Trend forex Funnel，以及 Radar 扫描和 Trend、Stretch、Flow 提醒。周末这些市场休市时会暂停。"
+     }
+    },
+    {
+     "icon": "user",
+     "tone": "ind",
+     "title": {
+      "en": "Member cards",
+      "fr": "Fiches membres",
+      "de": "Mitgliederkarten",
+      "es": "Fichas de miembro",
+      "pt-BR": "Cartões de membro",
+      "id": "Kartu anggota",
+      "ja": "メンバーカード",
+      "ko": "회원 카드",
+      "th": "การ์ดสมาชิก",
+      "tr": "Üye kartları",
+      "vi": "Thẻ thành viên",
+      "zh-CN": "成员卡片"
+     },
+     "text": {
+      "en": "Tap a photo in Social or Community to see the member's card: bio, member since, score and what they trade, with Message and Favourite buttons.",
+      "fr": "Touchez une photo dans Social ou Community pour voir la fiche du membre : bio, membre depuis, score et ce qu'il trade, avec les boutons Message et Favori.",
+      "de": "Tippen Sie auf ein Foto in Social oder Community, um die Karte des Mitglieds zu sehen: Bio, Mitglied seit, Punktzahl und was es handelt, mit den Knöpfen Nachricht und Favorit.",
+      "es": "Toca una foto en Social o Community para ver la ficha del miembro: bio, miembro desde, puntuación y qué opera, con los botones Mensaje y Favorito.",
+      "pt-BR": "Toque numa foto no Social ou Community para ver o cartão do membro: bio, membro desde, pontuação e o que opera, com os botões Mensagem e Favorito.",
+      "id": "Ketuk foto di Social atau Community untuk melihat kartu anggota: bio, anggota sejak, skor, dan apa yang ia tradingkan, dengan tombol Pesan dan Favorit.",
+      "ja": "SocialやCommunityで写真をタップすると、メンバーカード（自己紹介、登録日、スコア、取引対象）が開き、メッセージとお気に入りのボタンがあります。",
+      "ko": "Social이나 Community에서 사진을 누르면 회원 카드(소개, 가입일, 점수, 거래 대상)가 열리고 메시지와 즐겨찾기 버튼이 있습니다.",
+      "th": "แตะรูปใน Social หรือ Community เพื่อดูการ์ดสมาชิก: ประวัติ สมาชิกตั้งแต่ คะแนน และสิ่งที่เทรด พร้อมปุ่มข้อความและรายการโปรด",
+      "tr": "Social ya da Community'de bir fotoğrafa dokunun, üyenin kartını görün: biyografi, üyelik tarihi, puan ve neyle işlem yaptığı, Mesaj ve Favori düğmeleriyle.",
+      "vi": "Chạm vào ảnh trong Social hoặc Community để xem thẻ thành viên: tiểu sử, ngày tham gia, điểm và thứ họ giao dịch, kèm nút Nhắn tin và Yêu thích.",
+      "zh-CN": "在 Social 或 Community 中点按头像即可查看成员卡片：简介、加入时间、积分和交易品种，并有“消息”和“收藏”按钮。"
+     }
+    }
+   ],
+   "new": [
+    {
+     "en": "All 32 new assets start on your watchlist; remove any you don't want. You can switch either market off in Settings › Markets.",
+     "fr": "Les 32 nouveaux actifs démarrent dans votre watchlist ; retirez ceux que vous ne voulez pas. Vous pouvez désactiver chaque marché dans Paramètres › Marchés.",
+     "de": "Alle 32 neuen Assets stehen zu Beginn auf Ihrer Watchlist; entfernen Sie, was Sie nicht wollen. Jeden Markt können Sie unter Einstellungen › Märkte ausschalten.",
+     "es": "Los 32 activos nuevos empiezan en tu watchlist; quita los que no quieras. Puedes desactivar cada mercado en Ajustes › Mercados.",
+     "pt-BR": "Os 32 novos ativos começam na sua watchlist; remova os que não quiser. Você pode desligar cada mercado em Configurações › Mercados.",
+     "id": "Ke-32 aset baru langsung ada di watchlist Anda; hapus yang tidak Anda inginkan. Anda bisa mematikan pasar mana pun di Pengaturan › Pasar.",
+     "ja": "新しい32銘柄は最初からウォッチリストに入っています。不要なものは外してください。各市場は設定 › マーケットでオフにできます。",
+     "ko": "새 자산 32개가 처음부터 관심 목록에 들어 있습니다. 원하지 않는 것은 빼세요. 각 시장은 설정 › 시장에서 끌 수 있습니다.",
+     "th": "สินทรัพย์ใหม่ทั้ง 32 รายการอยู่ในรายการเฝ้าดูของคุณตั้งแต่แรก ลบตัวที่ไม่ต้องการได้ และปิดตลาดใดก็ได้ที่ การตั้งค่า › ตลาด",
+     "tr": "32 yeni varlığın hepsi izleme listenizde başlar; istemediklerinizi çıkarın. Her iki piyasayı da Ayarlar › Piyasalar'dan kapatabilirsiniz.",
+     "vi": "Cả 32 tài sản mới đều có sẵn trong danh sách theo dõi; bỏ những cái bạn không cần. Bạn có thể tắt từng thị trường trong Cài đặt › Thị trường.",
+     "zh-CN": "全部 32 个新资产默认都在您的自选列表中，不需要的可以移除。可在 设置 › 市场 中关闭任一市场。"
+    },
+    {
+     "en": "Journal: eToro trades in gold, oil and currencies now get readings.",
+     "fr": "Journal : les trades eToro sur l'or, le pétrole et les devises ont maintenant des lectures.",
+     "de": "Journal: eToro-Trades in Gold, Öl und Währungen bekommen jetzt Werte.",
+     "es": "Journal: las operaciones de eToro en oro, petróleo y divisas ya tienen lecturas.",
+     "pt-BR": "Journal: as operações da eToro em ouro, petróleo e moedas agora têm leituras.",
+     "id": "Journal: trade eToro pada emas, minyak, dan mata uang kini punya bacaan.",
+     "ja": "Journal：eToroの金・原油・通貨の取引にも指標が付くようになりました。",
+     "ko": "Journal: 금, 원유, 통화의 eToro 거래에도 이제 지표가 붙습니다.",
+     "th": "Journal: การเทรดทองคำ น้ำมัน และสกุลเงินจาก eToro มีค่าอ่านแล้ว",
+     "tr": "Journal: altın, petrol ve dövizdeki eToro işlemleri artık okumalar alıyor.",
+     "vi": "Journal: giao dịch vàng, dầu và tiền tệ trên eToro giờ có chỉ số.",
+     "zh-CN": "Journal：eToro 的黄金、原油和货币交易现在也有读数了。"
+    },
+    {
+     "en": "Mentions: EUR/USD, Silver, Brent and the other new assets turn into links with today's move.",
+     "fr": "Mentions : EUR/USD, Silver, Brent et les autres nouveaux actifs deviennent des liens avec le mouvement du jour.",
+     "de": "Erwähnungen: EUR/USD, Silver, Brent und die anderen neuen Assets werden zu Links mit der heutigen Bewegung.",
+     "es": "Menciones: EUR/USD, Silver, Brent y los demás activos nuevos se convierten en enlaces con el movimiento del día.",
+     "pt-BR": "Menções: EUR/USD, Silver, Brent e os outros novos ativos viram links com o movimento do dia.",
+     "id": "Sebutan: EUR/USD, Silver, Brent, dan aset baru lainnya menjadi tautan dengan pergerakan hari ini.",
+     "ja": "メンション：EUR/USD、Silver、Brentなど新しい銘柄が、今日の値動き付きのリンクになります。",
+     "ko": "멘션: EUR/USD, Silver, Brent 등 새 자산이 오늘의 움직임이 담긴 링크가 됩니다.",
+     "th": "การกล่าวถึง: EUR/USD, Silver, Brent และสินทรัพย์ใหม่อื่นๆ กลายเป็นลิงก์พร้อมการเคลื่อนไหวของวันนี้",
+     "tr": "Anmalar: EUR/USD, Silver, Brent ve diğer yeni varlıklar bugünkü hareketiyle bağlantıya dönüşür.",
+     "vi": "Nhắc đến: EUR/USD, Silver, Brent và các tài sản mới khác thành liên kết kèm biến động hôm nay.",
+     "zh-CN": "提及：EUR/USD、Silver、Brent 等新资产会变成带今日涨跌的链接。"
+    }
+   ],
+   "improved": [
+    {
+     "en": "A Show the crew's posts link wherever you have hidden them.",
+     "fr": "Un lien Afficher les messages de l'équipage partout où vous les avez masqués.",
+     "de": "Ein Link Beiträge der Crew anzeigen überall dort, wo Sie sie ausgeblendet haben.",
+     "es": "Un enlace Mostrar las publicaciones de la tripulación donde las hayas ocultado.",
+     "pt-BR": "Um link Mostrar as postagens da tripulação onde você as ocultou.",
+     "id": "Tautan Tampilkan postingan kru di mana pun Anda menyembunyikannya.",
+     "ja": "クルーの投稿を非表示にした場所に「クルーの投稿を表示」リンク。",
+     "ko": "크루 게시물을 숨긴 곳마다 '크루 게시물 보기' 링크.",
+     "th": "ลิงก์ แสดงโพสต์ของลูกเรือ ในทุกที่ที่คุณซ่อนไว้",
+     "tr": "Mürettebatın gönderilerini gizlediğiniz her yerde bir Mürettebatın gönderilerini göster bağlantısı.",
+     "vi": "Liên kết Hiển thị bài đăng của thủy thủ đoàn ở mọi nơi bạn đã ẩn chúng.",
+     "zh-CN": "在您隐藏船员帖子的地方都有“显示船员的帖子”链接。"
+    },
+    {
+     "en": "Daily video: the guests are louder.",
+     "fr": "Vidéo du jour : les invités sont plus forts.",
+     "de": "Tagesvideo: die Gäste sind lauter.",
+     "es": "Vídeo diario: los invitados suenan más fuerte.",
+     "pt-BR": "Vídeo diário: os convidados estão mais altos.",
+     "id": "Video harian: suara tamu lebih keras.",
+     "ja": "デイリー動画：ゲストの音量が大きくなりました。",
+     "ko": "데일리 영상: 게스트 소리가 더 커졌습니다.",
+     "th": "วิดีโอประจำวัน: เสียงแขกรับเชิญดังขึ้น",
+     "tr": "Günlük video: konukların sesi daha yüksek.",
+     "vi": "Video hằng ngày: khách mời nói to hơn.",
+     "zh-CN": "每日视频：嘉宾的声音更响了。"
+    }
+   ],
+   "fixed": [
+    {
+     "en": "Your own photo opens your card.",
+     "fr": "Votre propre photo ouvre votre fiche.",
+     "de": "Ihr eigenes Foto öffnet Ihre Karte.",
+     "es": "Tu propia foto abre tu ficha.",
+     "pt-BR": "Sua própria foto abre seu cartão.",
+     "id": "Foto Anda sendiri membuka kartu Anda.",
+     "ja": "自分の写真で自分のカードが開きます。",
+     "ko": "내 사진을 누르면 내 카드가 열립니다.",
+     "th": "รูปของคุณเองเปิดการ์ดของคุณ",
+     "tr": "Kendi fotoğrafınız kartınızı açar.",
+     "vi": "Ảnh của chính bạn mở thẻ của bạn.",
+     "zh-CN": "点按自己的头像会打开自己的卡片。"
+    },
+    {
+     "en": "On a phone, Edit your profile also closes Social.",
+     "fr": "Sur téléphone, Modifier votre profil ferme aussi Social.",
+     "de": "Auf dem Handy schließt Profil bearbeiten auch Social.",
+     "es": "En el móvil, Editar tu perfil también cierra Social.",
+     "pt-BR": "No celular, Editar seu perfil também fecha o Social.",
+     "id": "Di ponsel, Edit profil Anda juga menutup Social.",
+     "ja": "スマホでは「プロフィールを編集」でSocialも閉じます。",
+     "ko": "휴대폰에서 '프로필 편집'을 누르면 Social도 닫힙니다.",
+     "th": "บนโทรศัพท์ แก้ไขโปรไฟล์ จะปิด Social ด้วย",
+     "tr": "Telefonda Profilini düzenle Social'ı da kapatır.",
+     "vi": "Trên điện thoại, Sửa hồ sơ cũng đóng Social.",
+     "zh-CN": "在手机上，“编辑个人资料”也会关闭 Social。"
+    }
+   ],
+   "internal": [
+    "Commodities and Forex: 32 Yahoo tickers stored as Stock keys (cf_markets.py, web/src/data/cf_assets.json); round-the-clock candles in UTC blocks; funnels and Radar on the equity data engine with weekend-aware closes.",
+    "SQL: 2027-01-21_cf_markets (market checks) and 2027-01-22_cf_starter_watchlists (all 32 on every watchlist, once).",
+    "Certification re-run: code fingerprint only."
+   ],
+   "social": {
+    "_about": "Notes approved by Angus 9 Dec 2026; the posts wait for his check before they go out. short: Threads; x: X; long: Telegram and Facebook; instagram: carousel captions.",
+    "short": "⚓ MarketNavi 2026.12.3 is out.\n\nTwo new markets: Commodities (gold, oil, gas, copper, grains, softs) and Forex (16 currency pairs), each with Trend, Stretch and Flow readings, alerts and ready-made funnels. Plus member cards in Social.\n\nWhat's new: marketnavi.ai/whats-new.html\nFree during the beta, 30 founding seats: marketnavi.ai/beta.html",
+    "x": "New in MarketNavi 2026.12.3: Commodities and Forex. 16 futures (gold, oil, gas, copper, grains, softs) and 16 currency pairs, each with Trend, Stretch and Flow readings, alerts and ready-made funnels. Plus member cards in Social. Readings, not advice. marketnavi.ai",
+    "long": "⚓ MarketNavi 2026.12.3 is out, and it adds two new markets: Commodities and Forex.\n\n🔥 Commodities: 16 futures. Gold, silver, oil, natural gas, copper, wheat, coffee and more, each with Trend, Stretch and Flow readings, charts, alerts and funnels.\n\n⇄ Forex: 16 currency pairs. The majors, the yen crosses, the yuan, rupee, peso and baht, and the US dollar index, with a column showing which of the Asia, London and New York sessions are trading.\n\n🔻 Funnels and Radar for both: ready-made Trend commodity and Trend forex funnels narrow each market down to the assets where the daily, 4-hour and 1-hour pictures line up.\n\n👤 Member cards: tap a photo in Social to see who you're talking to, and message or favourite them.\n\nAll 32 new assets start on your watchlist, so the tabs are full from day one. Remove any you don't follow.\n\nFull notes: marketnavi.ai/whats-new.html\nMarketNavi is free during the beta, and founding testers get 50% off their first year. 30 seats: marketnavi.ai/beta.html\n\nMarketNavi is a research tool, not financial advice.",
+    "instagram": "Slide 1: MarketNavi 2026.12.3 — what's new\nSlide 2: Commodities. 16 futures, from gold and oil to coffee and cotton.\nSlide 3: Forex. 16 currency pairs, with the sessions that are trading now.\nSlide 4: Funnels for both. The assets where daily, 4-hour and 1-hour line up.\nSlide 5: Member cards. Tap a photo to see who you're talking to.\nSlide 6: Free during the beta. 30 founding seats. Link in bio.\n\nCaption: MarketNavi 2026.12.3 is out ⚓ Two new markets, Commodities and Forex: 32 assets with Trend, Stretch and Flow readings, alerts and ready-made funnels. Plus member cards in Social. Free during the beta, 30 founding seats: link in bio. Research tool, not financial advice. #trading #forex #commodities #gold #swingtrading",
+    "carousel": [
+     "commodities",
+     "forex",
+     "funnel_cf",
+     "card"
+    ]
+   }
+  },
+  {
    "version": "2026.12.2",
    "date": "2026-12-08",
    "build": null,

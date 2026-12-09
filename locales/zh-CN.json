@@ -4743,5 +4743,6 @@
   "Prices are the front futures contracts from Yahoo, with their exchange volume; each daily candle closes when the exchange closes in New York.": "价格为 Yahoo 的近月期货合约及其交易所成交量；每根日线在纽约交易所收盘时收盘。",
   "🔻 A funnel narrows the top coins, equities, commodities or currency pairs down in stages, from the longest timeframe to the hour, and keeps the list up to date by itself. It shows as **Dynamic funnel** above each market's table.": "🔻 漏斗将排名靠前的币种、股票、大宗商品或货币对从最长周期到小时线分阶段缩小，并自动保持列表最新。它以**动态漏斗**的形式显示在每个市场的表格上方。",
   "the {n} commodities on MarketNavi's list": "MarketNavi 列表中的 {n} 种大宗商品",
-  "the {n} currency pairs on MarketNavi's list": "MarketNavi 列表中的 {n} 个货币对"
+  "the {n} currency pairs on MarketNavi's list": "MarketNavi 列表中的 {n} 个货币对",
+  "Sessions open": "开市时段"
 }

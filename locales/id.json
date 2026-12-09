@@ -4743,5 +4743,6 @@
   "Prices are the front futures contracts from Yahoo, with their exchange volume; each daily candle closes when the exchange closes in New York.": "Harga kontrak berjangka terdekat dari Yahoo, dengan volume bursanya; tiap candle harian ditutup saat bursa di New York tutup.",
   "🔻 A funnel narrows the top coins, equities, commodities or currency pairs down in stages, from the longest timeframe to the hour, and keeps the list up to date by itself. It shows as **Dynamic funnel** above each market's table.": "🔻 Corong mempersempit koin, saham, komoditas, atau pasangan mata uang teratas secara bertahap, dari timeframe terpanjang hingga per jam, dan menjaga daftar tetap terbaru dengan sendirinya. Tampil sebagai **Corong dinamis** di atas tabel setiap pasar.",
   "the {n} commodities on MarketNavi's list": "{n} komoditas di daftar MarketNavi",
-  "the {n} currency pairs on MarketNavi's list": "{n} pasangan mata uang di daftar MarketNavi"
+  "the {n} currency pairs on MarketNavi's list": "{n} pasangan mata uang di daftar MarketNavi",
+  "Sessions open": "Sesi buka"
 }

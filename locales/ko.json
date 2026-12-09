@@ -4743,5 +4743,6 @@
   "Prices are the front futures contracts from Yahoo, with their exchange volume; each daily candle closes when the exchange closes in New York.": "가격은 Yahoo의 최근월 선물과 거래소 거래량이며, 일봉은 뉴욕 거래소 마감 시 확정됩니다.",
   "🔻 A funnel narrows the top coins, equities, commodities or currency pairs down in stages, from the longest timeframe to the hour, and keeps the list up to date by itself. It shows as **Dynamic funnel** above each market's table.": "🔻 퍼널은 상위 코인, 주식, 원자재, 통화쌍을 가장 긴 시간대에서 1시간까지 단계별로 좁히고 목록을 스스로 최신으로 유지합니다. 각 시장 표 위에 **동적 퍼널**로 나타납니다.",
   "the {n} commodities on MarketNavi's list": "MarketNavi 목록의 원자재 {n}개",
-  "the {n} currency pairs on MarketNavi's list": "MarketNavi 목록의 통화쌍 {n}개"
+  "the {n} currency pairs on MarketNavi's list": "MarketNavi 목록의 통화쌍 {n}개",
+  "Sessions open": "열린 세션"
 }

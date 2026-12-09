@@ -4743,5 +4743,6 @@
   "Prices are the front futures contracts from Yahoo, with their exchange volume; each daily candle closes when the exchange closes in New York.": "Fiyatlar Yahoo'dan en yakın vadeli kontratlar, borsa hacmiyle; her günlük mum New York'ta borsa kapanınca kapanır.",
   "🔻 A funnel narrows the top coins, equities, commodities or currency pairs down in stages, from the longest timeframe to the hour, and keeps the list up to date by itself. It shows as **Dynamic funnel** above each market's table.": "🔻 Bir huni en büyük coin'leri, hisseleri, emtiaları ya da döviz çiftlerini en uzun zaman diliminden saate kadar aşamalar halinde daraltır ve listeyi kendi kendine güncel tutar. Her piyasanın tablosunun üstünde **Dinamik huni** olarak görünür.",
   "the {n} commodities on MarketNavi's list": "MarketNavi listesindeki {n} emtia",
-  "the {n} currency pairs on MarketNavi's list": "MarketNavi listesindeki {n} döviz çifti"
+  "the {n} currency pairs on MarketNavi's list": "MarketNavi listesindeki {n} döviz çifti",
+  "Sessions open": "Açık seanslar"
 }

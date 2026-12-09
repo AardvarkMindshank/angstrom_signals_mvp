@@ -4743,5 +4743,6 @@
   "Prices are the front futures contracts from Yahoo, with their exchange volume; each daily candle closes when the exchange closes in New York.": "Cours des contrats à terme les plus proches, depuis Yahoo, avec leur volume en bourse ; chaque bougie journalière clôture à la fermeture de la bourse à New York.",
   "🔻 A funnel narrows the top coins, equities, commodities or currency pairs down in stages, from the longest timeframe to the hour, and keeps the list up to date by itself. It shows as **Dynamic funnel** above each market's table.": "🔻 Un entonnoir resserre par étapes les principales cryptos, actions, matières premières ou paires de devises, de l'unité de temps la plus longue jusqu'à l'heure, et tient la liste à jour tout seul. Il apparaît comme **Entonnoir dynamique** au-dessus du tableau de chaque marché.",
   "the {n} commodities on MarketNavi's list": "les {n} matières premières de la liste de MarketNavi",
-  "the {n} currency pairs on MarketNavi's list": "les {n} paires de devises de la liste de MarketNavi"
+  "the {n} currency pairs on MarketNavi's list": "les {n} paires de devises de la liste de MarketNavi",
+  "Sessions open": "Sessions ouvertes"
 }

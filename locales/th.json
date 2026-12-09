@@ -4743,5 +4743,6 @@
   "Prices are the front futures contracts from Yahoo, with their exchange volume; each daily candle closes when the exchange closes in New York.": "ราคาสัญญาฟิวเจอร์สเดือนใกล้จาก Yahoo พร้อมปริมาณซื้อขายในตลาด แท่งเทียนรายวันปิดเมื่อตลาดในนิวยอร์กปิด",
   "🔻 A funnel narrows the top coins, equities, commodities or currency pairs down in stages, from the longest timeframe to the hour, and keeps the list up to date by itself. It shows as **Dynamic funnel** above each market's table.": "🔻 ฟันเนลจะคัดเหรียญ หุ้น สินค้าโภคภัณฑ์ หรือคู่สกุลเงินอันดับต้นๆ ให้แคบลงเป็นขั้นๆ จากกรอบเวลายาวที่สุดลงไปถึงรายชั่วโมง และอัปเดตรายการให้เองตลอด แสดงเป็น **ฟันเนลอัตโนมัติ** เหนือตารางของแต่ละตลาด",
   "the {n} commodities on MarketNavi's list": "สินค้าโภคภัณฑ์ {n} รายการในรายชื่อของ MarketNavi",
-  "the {n} currency pairs on MarketNavi's list": "คู่สกุลเงิน {n} คู่ในรายชื่อของ MarketNavi"
+  "the {n} currency pairs on MarketNavi's list": "คู่สกุลเงิน {n} คู่ในรายชื่อของ MarketNavi",
+  "Sessions open": "ช่วงตลาดที่เปิด"
 }

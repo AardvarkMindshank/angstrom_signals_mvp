@@ -135,7 +135,7 @@ export default function Asset({ assetKey, tab, account }) {
         {!fx && <Tile l={T("Flow")} v={<Pill v={f.flow} size="big" href={assetHref(assetKey, "readings")} />} s={label((cl.flow || {}).label)} s2={arrow(delta("flow"))}
           tip={T("Whether volume is backing rises (+) or falls (−).")} />}
         <Tile l={T("News sentiment")} v={<Pill v={m} kind="sent" size="big" href={assetHref(assetKey, "news")} />} s={rep.ok ? T("{n} articles", { n: rep.scored || (rep.headlines || []).length }) : T("Not scored yet")} />
-        {fx && <Tile l={T("Open now")} v={<span className="sessions big">{sessionsOpen().map(([k, o]) => <i key={k} className={o ? "on" : ""} title={`${sessionNames()[k]}: ${o ? T("open") : T("closed")}`} />)}</span>}
+        {fx && <Tile l={T("Sessions open")} v={<span className="sessions big">{sessionsOpen().map(([k, o]) => <i key={k} className={o ? "on" : ""} title={`${sessionNames()[k]}: ${o ? T("open") : T("closed")}`} />)}</span>}
           s={sessionsOpen().filter(([, o]) => o).map(([k]) => sessionNames()[k]).join(" · ") || T("Closed for the weekend")} tip={T("Trading sessions open now: Asia, London and New York. Forex trades 24 hours a day, Sunday evening to Friday evening (UTC).")} />}
         {!cf && <Tile l={crypto ? T("Tide for crypto") : T("Tide for equities")} v={wind ? WIND()[wind] || wind : "—"} cls={wind === "headwind" ? "bad" : wind === "tailwind" ? "good" : ""}
           s={sea ? T("held {n} trading days", { n: sea.tide_held }) : ""} />}
