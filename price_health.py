@@ -312,7 +312,8 @@ def main() -> None:
     now = datetime.now(timezone.utc)
     r = run(supabase, now=now, dry="--dry" in sys.argv)
     if "--dry" not in sys.argv:
-        tell_admins(supabase, only_new(to_tell(r, now), told_before(supabase, now)))
+        # No email or bell (9 Dec 2026, Angus): what the repair can't fix goes to the daily admin check, which fixes it
+        # in the code and notes the fix in Admin › System (ops/self_heal.json). tell_admins stays for a manual run.
         if now.hour < SECOND_PASS_HOUR and any(only_late(p, now) for p in r["problems"]):
             print(f"Newest session not yet published for some stocks: checked again after 0{SECOND_PASS_HOUR}:20 UTC before anyone is told")
     print(f"Price health: {r['checked']} watched assets checked ({r['not_watched']} stored but not watched, so not kept fresh), "

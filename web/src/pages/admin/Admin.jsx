@@ -1,4 +1,5 @@
 import { useUnread } from "../../lib/unread.js";
+import FIXES from "../../../../ops/self_heal.json";
 import React, { useEffect, useMemo, useState } from "react";
 import { useFold } from "../../components/Fold.jsx";
 import { supabase } from "../../lib/supabase.js";
@@ -599,9 +600,28 @@ function PriceHealth() {
               ["asset", "Asset", (r) => r.asset_key],
               ["issues", "What is wrong", (r) => r.issues.join("; ")],
             ]} />}
-            <p className="sub">Every day: crypto must have every calendar day, stocks every New York trading day (weekends and holidays excluded), over the last 30 days; readings must be dated on the last finished day; prices saved within a day. Problems are fetched again (Binance first for crypto) before anything is listed here.</p>
+            <p className="sub">Every day: crypto must have every calendar day, stocks every New York trading day (weekends and holidays excluded), over the last 30 days; readings must be dated on the last finished day; prices saved within a day. Problems are fetched again (Binance first for crypto) before anything is listed here; what is left is fixed by the daily admin check and noted under Self-healing fixes.</p>
           </>
         )}
+    </section>
+  );
+}
+
+// 🩹 Self-healing fixes (ops/self_heal.json): what the automatic repairs couldn't fix, fixed in the code by the daily
+// admin check, one note each, for Angus to look over now and then (no emails).
+function Fixes() {
+  const list = (FIXES.fixes || []);
+  return (
+    <section className="admsec">
+      <h3>Self-healing fixes</h3>
+      <p className="sub">Problems the automatic repairs couldn't fix, found by the daily check and fixed in the code. Nothing here needs you.</p>
+      {!list.length ? <p className="sub">None yet.</p> : <SortTable list={list} first="date" desc={true} rowKey={(r) => r.date + r.what} cols={[
+        ["date", "Fixed", (r) => r.date],
+        ["area", "Area", (r) => r.area],
+        ["what", "What was wrong", (r) => r.what],
+        ["cause", "Why", (r) => r.cause],
+        ["fix", "Fix", (r) => r.fix],
+      ]} />}
     </section>
   );
 }
@@ -643,6 +663,7 @@ function System() {
         </table></div>
       </section>
       <PriceHealth />
+      <Fixes />
       <section className="admsec">
         <h3>Market overview strip</h3>
         {st === undefined ? <p className="sub">Loading…</p> : !o ? <p className="sub">The status could not be read just now.</p> : (

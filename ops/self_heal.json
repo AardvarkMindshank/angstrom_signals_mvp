@@ -1,0 +1,13 @@
+{
+ "_about": "Self-healing fixes (9 Dec 2026, Angus: the app's data heals itself; a note per fix in Admin › System, no emails). Newest first. Written by the daily admin check (and by hand) when something the automatic repair couldn't fix is fixed in the code. Public repository: market data and code only, never member details.",
+ "fixes": [
+  {
+   "date": "2026-12-09",
+   "area": "Prices",
+   "what": "Canaan (CAN): 2 and 3 Dec missing, and its history jumped from $0.12 to $2.54 overnight.",
+   "cause": "A 1-for-25 ADS ratio change on 4 Dec 2026 that Yahoo hasn't adjusted for, and Yahoo has no bars for the two days before it.",
+   "fix": "Earlier prices restated in today's shares (data_fetchers.SHARE_CHANGES); the two days accepted as a known source gap (price_health.KNOWN_GAPS).",
+   "commit": "9623a784"
+  }
+ ]
+}
