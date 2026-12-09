@@ -4746,5 +4746,10 @@
   "Drag to check this stage earlier or later": "Ziehen, um diese Stufe früher oder später zu prüfen",
   "Drag to reorder stage {n}": "Ziehen, um Stufe {n} umzuordnen",
   "Public": "Öffentlich",
-  "The public conversation every member sees": "Das öffentliche Gespräch, das jedes Mitglied sieht"
+  "The public conversation every member sees": "Das öffentliche Gespräch, das jedes Mitglied sieht",
+  "Drag to move it earlier or later": "Ziehen, um es nach vorn oder hinten zu verschieben",
+  "Drag to move {name}": "Ziehen, um {name} zu verschieben",
+  "Column order": "Spaltenreihenfolge",
+  "Remove this column": "Diese Spalte entfernen",
+  "Drag ⠿ to put your columns in order.": "Ziehe ⠿, um deine Spalten zu ordnen."
 }

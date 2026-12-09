@@ -4746,5 +4746,10 @@
   "Drag to check this stage earlier or later": "Arraste para verificar esta etapa antes ou depois",
   "Drag to reorder stage {n}": "Arraste para reordenar a etapa {n}",
   "Public": "Público",
-  "The public conversation every member sees": "A conversa pública que todo membro vê"
+  "The public conversation every member sees": "A conversa pública que todo membro vê",
+  "Drag to move it earlier or later": "Arraste para mover antes ou depois",
+  "Drag to move {name}": "Arraste para mover {name}",
+  "Column order": "Ordem das colunas",
+  "Remove this column": "Remover esta coluna",
+  "Drag ⠿ to put your columns in order.": "Arraste ⠿ para ordenar suas colunas."
 }

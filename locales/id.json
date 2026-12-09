@@ -4746,5 +4746,10 @@
   "Drag to check this stage earlier or later": "Seret untuk memeriksa tahap ini lebih awal atau lebih akhir",
   "Drag to reorder stage {n}": "Seret untuk mengubah urutan tahap {n}",
   "Public": "Publik",
-  "The public conversation every member sees": "Percakapan publik yang dilihat setiap anggota"
+  "The public conversation every member sees": "Percakapan publik yang dilihat setiap anggota",
+  "Drag to move it earlier or later": "Seret untuk memindahkannya lebih awal atau lebih akhir",
+  "Drag to move {name}": "Seret untuk memindahkan {name}",
+  "Column order": "Urutan kolom",
+  "Remove this column": "Hapus kolom ini",
+  "Drag ⠿ to put your columns in order.": "Seret ⠿ untuk mengurutkan kolom Anda."
 }

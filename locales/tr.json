@@ -4746,5 +4746,10 @@
   "Drag to check this stage earlier or later": "Bu aşamayı daha önce veya sonra kontrol etmek için sürükle",
   "Drag to reorder stage {n}": "{n}. aşamayı yeniden sıralamak için sürükle",
   "Public": "Herkese açık",
-  "The public conversation every member sees": "Her üyenin gördüğü herkese açık sohbet"
+  "The public conversation every member sees": "Her üyenin gördüğü herkese açık sohbet",
+  "Drag to move it earlier or later": "Öne veya arkaya taşımak için sürükle",
+  "Drag to move {name}": "{name} öğesini taşımak için sürükle",
+  "Column order": "Sütun sırası",
+  "Remove this column": "Bu sütunu kaldır",
+  "Drag ⠿ to put your columns in order.": "Sütunlarını sıralamak için ⠿ simgesini sürükle."
 }

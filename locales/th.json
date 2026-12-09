@@ -4746,5 +4746,10 @@
   "Drag to check this stage earlier or later": "ลากเพื่อตรวจขั้นนี้ก่อนหรือหลัง",
   "Drag to reorder stage {n}": "ลากเพื่อจัดลำดับขั้นที่ {n}",
   "Public": "สาธารณะ",
-  "The public conversation every member sees": "บทสนทนาสาธารณะที่สมาชิกทุกคนเห็น"
+  "The public conversation every member sees": "บทสนทนาสาธารณะที่สมาชิกทุกคนเห็น",
+  "Drag to move it earlier or later": "ลากเพื่อย้ายไปก่อนหรือหลัง",
+  "Drag to move {name}": "ลากเพื่อย้าย {name}",
+  "Column order": "ลำดับคอลัมน์",
+  "Remove this column": "นำคอลัมน์นี้ออก",
+  "Drag ⠿ to put your columns in order.": "ลาก ⠿ เพื่อจัดลำดับคอลัมน์ของคุณ"
 }

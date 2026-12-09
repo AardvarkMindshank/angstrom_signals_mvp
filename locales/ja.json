@@ -4746,5 +4746,10 @@
   "Drag to check this stage earlier or later": "ドラッグしてこのステージを前後に移動",
   "Drag to reorder stage {n}": "ドラッグしてステージ {n} を並べ替え",
   "Public": "公開",
-  "The public conversation every member sees": "すべてのメンバーが見る公開の会話"
+  "The public conversation every member sees": "すべてのメンバーが見る公開の会話",
+  "Drag to move it earlier or later": "ドラッグして前後に移動",
+  "Drag to move {name}": "ドラッグして {name} を移動",
+  "Column order": "列の順序",
+  "Remove this column": "この列を外す",
+  "Drag ⠿ to put your columns in order.": "⠿ をドラッグして列を並べ替えます。"
 }

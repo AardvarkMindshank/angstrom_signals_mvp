@@ -4746,5 +4746,10 @@
   "Drag to check this stage earlier or later": "Faites glisser pour vérifier cette étape plus tôt ou plus tard",
   "Drag to reorder stage {n}": "Faites glisser pour réordonner l’étape {n}",
   "Public": "Public",
-  "The public conversation every member sees": "La conversation publique que voit chaque membre"
+  "The public conversation every member sees": "La conversation publique que voit chaque membre",
+  "Drag to move it earlier or later": "Faites glisser pour l’avancer ou le reculer",
+  "Drag to move {name}": "Faites glisser pour déplacer {name}",
+  "Column order": "Ordre des colonnes",
+  "Remove this column": "Retirer cette colonne",
+  "Drag ⠿ to put your columns in order.": "Faites glisser ⠿ pour ordonner vos colonnes."
 }

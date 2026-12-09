@@ -4746,5 +4746,10 @@
   "Drag to check this stage earlier or later": "드래그하여 이 단계를 앞뒤로 옮기기",
   "Drag to reorder stage {n}": "드래그하여 단계 {n} 순서 바꾸기",
   "Public": "공개",
-  "The public conversation every member sees": "모든 회원이 보는 공개 대화"
+  "The public conversation every member sees": "모든 회원이 보는 공개 대화",
+  "Drag to move it earlier or later": "드래그하여 앞뒤로 옮기기",
+  "Drag to move {name}": "드래그하여 {name} 옮기기",
+  "Column order": "열 순서",
+  "Remove this column": "이 열 제거",
+  "Drag ⠿ to put your columns in order.": "⠿를 드래그해 열 순서를 정하세요."
 }

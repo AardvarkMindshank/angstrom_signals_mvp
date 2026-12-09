@@ -4746,5 +4746,10 @@
   "Drag to check this stage earlier or later": "Kéo để kiểm tra giai đoạn này sớm hơn hoặc muộn hơn",
   "Drag to reorder stage {n}": "Kéo để sắp xếp lại giai đoạn {n}",
   "Public": "Công khai",
-  "The public conversation every member sees": "Cuộc trò chuyện công khai mà mọi thành viên đều thấy"
+  "The public conversation every member sees": "Cuộc trò chuyện công khai mà mọi thành viên đều thấy",
+  "Drag to move it earlier or later": "Kéo để di chuyển lên trước hoặc ra sau",
+  "Drag to move {name}": "Kéo để di chuyển {name}",
+  "Column order": "Thứ tự cột",
+  "Remove this column": "Bỏ cột này",
+  "Drag ⠿ to put your columns in order.": "Kéo ⠿ để sắp xếp các cột của bạn."
 }

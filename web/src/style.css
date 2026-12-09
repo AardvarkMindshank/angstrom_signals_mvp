@@ -3190,3 +3190,15 @@ nav.pages a { position: relative; }
 .sessions i { width: 9px; height: 9px; border-radius: 50%; background: var(--ang-border); display: inline-block; }
 .sessions i.on { background: var(--good); }
 .sessions.big { gap: 7px; } .sessions.big i { width: 16px; height: 16px; }
+
+/* ⠿ DragList (10 Dec 2026): rows that move by their handle; the handle has a finger-sized touch area */
+.draglist { list-style: none; margin: 6px 0 10px; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.draglist li { display: flex; align-items: center; gap: 6px; padding: 2px 4px 2px 0; border: 1px solid var(--ang-border); border-radius: 10px;
+  background: var(--ang-surface); transition: transform .12s ease; }
+.draglist li.dragging { position: relative; z-index: 3; transition: none; box-shadow: 0 6px 18px rgba(0,0,0,.18); }
+.draglist .grip { cursor: grab; touch-action: none; user-select: none; font-size: 18px; line-height: 1; min-width: 36px; min-height: 36px;
+  display: inline-flex; align-items: center; justify-content: center; color: var(--ang-muted); }
+.draglist .grip:active { cursor: grabbing; }
+.draglist .dl { flex: 1; min-width: 0; font-size: 14px; }
+.draglist .dlx { width: 32px; height: 32px; }
+@media (max-width: 640px) { .draglist .grip { min-width: 44px; min-height: 44px; } }

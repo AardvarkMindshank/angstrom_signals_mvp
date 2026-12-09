@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import DragList from "../../components/DragList.jsx";
 import { sentStep } from "../../lib/sentiment.js";
 import { trendTone, toneColour } from "../../lib/trend.js";
 import Icon, { Glyphs, Lead, plain, Tile } from "../../components/Icon.jsx";
@@ -374,12 +375,15 @@ function ColumnChooser({ onClose }) {
     <div className="dvpop" role="dialog" aria-modal="true" aria-label={T("Choose table columns")} onClick={(e) => { if (e.target === e.currentTarget) onClose(false); }}>
       <div className="modal">
         <div className="bar"><h2 style={{ margin: 0 }}>{T("Choose table columns")}</h2><button type="button" className="ghost icon" style={{ marginLeft: "auto" }} onClick={() => onClose(false)} aria-label={T("Close")}>✕</button></div>
-        <p className="sub">{T("Pick up to {n} Signal Groups and {n} Signal Sets. Both tables show the same columns.", { n: o && o.max ? o.max : 12 })}</p>
+        <p className="sub">{T("Pick up to {n} Signal Groups and {n} Signal Sets. Both tables show the same columns.", { n: o && o.max ? o.max : 12 })} {T("Drag ⠿ to put your columns in order.")}</p>
         {!o ? <p className="sub">{T("Loading…")}</p> : o.down ? <p className="note bad">{T("The choices couldn't load just now.")}</p> : (
           <div className="choose">
             {[["groups", T("Signal Groups")], ["sets", T("Signal Sets")]].map(([part, title]) => (
               <div key={part}>
                 <div className="rowtitle">{title} <span className="m">{pick[part].length}/{o.max}</span></div>
+                {pick[part].length > 0 && <DragList name={T("Column order")} items={pick[part].map((k) => ({ key: k, label: (o[part].find((x) => x[0] === k) || [k, k])[1] }))}
+                  onMove={(a, b) => setPick((p) => { const l = [...p[part]]; l.splice(b, 0, l.splice(a, 1)[0]); return { ...p, [part]: l }; })}
+                  extra={(it) => <button type="button" className="ghost icon dlx" title={T("Remove this column")} aria-label={T("Remove this column")} onClick={() => flip(part, it.key)}>✕</button>} />}
                 <div className="chklist">
                   {o[part].map(([k, l]) => <label key={k} className="ptog"><input type="checkbox" checked={pick[part].includes(k)} onChange={() => flip(part, k)} /><span>{l}</span></label>)}
                 </div>

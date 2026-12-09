@@ -4746,5 +4746,10 @@
   "Drag to check this stage earlier or later": "拖动以提前或推后检查此阶段",
   "Drag to reorder stage {n}": "拖动以重新排列第 {n} 阶段",
   "Public": "公开",
-  "The public conversation every member sees": "每位成员都能看到的公开对话"
+  "The public conversation every member sees": "每位成员都能看到的公开对话",
+  "Drag to move it earlier or later": "拖动以前移或后移",
+  "Drag to move {name}": "拖动以移动 {name}",
+  "Column order": "列的顺序",
+  "Remove this column": "移除此列",
+  "Drag ⠿ to put your columns in order.": "拖动 ⠿ 来排列你的列。"
 }
