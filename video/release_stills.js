@@ -25,7 +25,7 @@ const { chromium } = require("playwright");
   const snap = async (name) => { await tidy(); await page.waitForTimeout(800); await page.screenshot({ path: path.join(out, `${name}.png`) }); console.log("still: " + name); };
   const social = async (tab) => {
     const open = await page.locator("aside.sidepanel.open").count();
-    if (!open) await page.locator("button.panelbtn", { hasText: "Social" }).first().click().catch(() => {});
+    if (!open) await page.locator("button.panelbtn").first().click().catch(() => {});   // Social (icon only on a phone)
     await page.waitForTimeout(4000);
     if (tab) await page.locator('aside.sidepanel [role="tab"]', { hasText: tab }).first().click().catch(() => {});
     await page.waitForTimeout(6000);
@@ -56,11 +56,14 @@ const { chromium } = require("playwright");
         await page.waitForSelector("main table tbody tr", { timeout: 60000 });
         await page.waitForTimeout(10000);
         await page.evaluate(() => { const t = document.querySelector("main table"); window.scrollBy(0, t.getBoundingClientRect().top - 70); });
+        await page.mouse.move(2, 2);                  // no row lit up as if hovered
         await snap(key);
       } else if (key === "funnel_cf") {              // the provided trend funnel, Commodities chosen
         if (await page.locator("aside.sidepanel.open").count()) await page.locator('aside.sidepanel button[aria-label="Close"]').first().click().catch(() => {});
         await page.evaluate(() => { location.hash = "#canvas/funnels"; });
         await page.waitForTimeout(6000);
+        await page.locator("main select").first().selectOption("new:trend").catch(() => {});   // the provided one, not an own funnel
+        await page.waitForTimeout(5000);
         await page.locator('[role="radio"]', { hasText: "Commodities" }).first().click();
         await page.waitForTimeout(6000);
         await page.evaluate(() => { const t = document.querySelector(".funrow"); window.scrollBy(0, t.getBoundingClientRect().top - 60); });
