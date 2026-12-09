@@ -112,8 +112,6 @@ def _provided_rows(db, uid: str, builtins: list, settings: dict, assets, choices
                     counts["yes"] += 1
                 else:
                     counts["no"] += 1
-        if ok and views:                  # an asset the run kept no zone for is Unknown too, so the figures add up
-            counts["unknown"] += max(0, views[0]["asset_count"] - sum(counts.values()))
         dots, prev = [], None
         for r in mine[-11:]:
             if r.get("status") != "ok":
@@ -128,7 +126,8 @@ def _provided_rows(db, uid: str, builtins: list, settings: dict, assets, choices
         out.append({"id": reading, "name": names[reading], "on": al.reading_alert_on(config, reading),
                     "tiles": canvas_tiles.tiles_of_doc(starter), "counts": counts, "dots": dots[-10:],
                     "next_text": views[0]["next_text"] if views else "", "next_short": views[0]["next_short"] if views else "",
-                    "asset_count": views[0]["asset_count"] if views else 0,
+                    # what its latest run actually read (assets with a stored daily reading), so the figures add up
+                    "asset_count": len(ok[-1].get("results") or []) if ok else (views[0]["asset_count"] if views else 0),
                     "inside": views[0]["inside"] if views else None,
                     "line": i18n.t("An alert when an asset's {reading} reading crosses a colour border you tick in Settings › Alerts, once the new colour holds.",
                                    reading=i18n.t(al.READING_ALERTS[reading]["name"]))})
