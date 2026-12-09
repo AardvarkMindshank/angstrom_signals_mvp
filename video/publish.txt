@@ -26,11 +26,11 @@ training_videos/2026-12-08_1327_83e07bd/t1-tides
 training_videos/2026-12-08_1457_8dfc4a0/t2-calendar-waves
 training_videos/2026-12-08_1409_83e07bd/t3-currents
 training_videos/2026-12-08_1409_83e07bd/t4-market-sentiment
-training_videos/2026-12-08_1409_83e07bd/v1-canvas
-training_videos/2026-12-08_1409_83e07bd/v2-groups
-training_videos/2026-12-08_1409_83e07bd/v3-sets
-training_videos/2026-12-08_1409_83e07bd/v4-radar
-training_videos/2026-12-08_1327_83e07bd/v5-funnels
+training_videos/2026-12-09_1854_39a4053/v1-canvas
+training_videos/2026-12-09_1854_39a4053/v2-groups
+training_videos/2026-12-09_1854_39a4053/v3-sets
+training_videos/2026-12-09_1854_39a4053/v4-radar
+training_videos/2026-12-09_1854_39a4053/v5-funnels
 training_videos/2026-12-08_1327_83e07bd/v6-soundings
 training_videos/2026-12-08_1409_83e07bd/u1-social
 training_videos/2026-12-08_1409_83e07bd/u2-navigator
