@@ -57,6 +57,22 @@ def report(db, now: datetime | None = None) -> list[str]:
                                                        for k, v in st.items() if k != "lines"))
     except Exception as exc:
         out.append(f"EARNINGS DATES: not read ({type(exc).__name__})")
+    # Radar scans whose run failed in the last day: how many, and what went wrong (quoted text blanked, since an error
+    # can quote a member's own Set or Group name)
+    try:
+        import re
+
+        since = (now - timedelta(days=1)).isoformat()
+        runs = (db.table("prism_scan_runs").select("error").eq("status", "failed").gte("started_at", since).limit(500)
+                .execute().data or [])
+        kinds: dict[str, int] = {}
+        for r in runs:
+            k = re.sub(r"(['\"]).*?\1", "'…'", str(r.get("error") or "no message"))[:120]
+            kinds[k] = kinds.get(k, 0) + 1
+        out.append(f"RADAR RUNS FAILED (last 24 h): {len(runs)}")
+        out += [f"  {n} × {k}" for k, n in sorted(kinds.items(), key=lambda x: -x[1])[:12]]
+    except Exception as exc:
+        out.append(f"RADAR RUNS FAILED: not read ({type(exc).__name__})")
     # queues waiting for an admin (counts only)
     out.append(f"WAITING IN ADMIN: reported comments {_count(db, 'comment_reports', 'status', ['reported', 'under_review'])}, "
                f"beta requests {_count(db, 'beta_requests', 'status', ['pending'])}")
