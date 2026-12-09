@@ -103,8 +103,11 @@ def _provided_rows(db, uid: str, builtins: list, settings: dict, assets, choices
         def held(run):
             return {f"{x.get('kind')}:{x.get('id')}": x.get("held") for x in run.get("results") or []}
         counts = {"yes": 0, "no": 0, "unknown": 0}
-        if ok:
-            now_z, before = held(ok[-1]), (held(ok[-2]) if len(ok) > 1 else {})
+        read = 0
+        for market in {r.get("market") for r in ok}:        # each market runs at its own close
+            mk = [r for r in ok if r.get("market") == market]
+            now_z, before = held(mk[-1]), (held(mk[-2]) if len(mk) > 1 else {})
+            read += len(now_z)
             for k, z in now_z.items():
                 if z is None:
                     counts["unknown"] += 1
@@ -112,22 +115,23 @@ def _provided_rows(db, uid: str, builtins: list, settings: dict, assets, choices
                     counts["yes"] += 1
                 else:
                     counts["no"] += 1
-        dots, prev = [], None
-        for r in mine[-11:]:
+        dots, prev = [], {}
+        for r in mine:
             if r.get("status") != "ok":
                 dots.append("failed")
                 continue
             z = held(r)
-            if prev is not None:
-                changed = any(prev.get(k) is not None and v is not None and prev.get(k) != v for k, v in z.items())
+            p = prev.get(r.get("market"))
+            if p is not None:
+                changed = any(p.get(k) is not None and v is not None and p.get(k) != v for k, v in z.items())
                 dots.append("yes" if changed else "unknown" if z and all(v is None for v in z.values()) else "no")
-            prev = z
+            prev[r.get("market")] = z
         starter = prism.labelled_starter(ba.READINGS[reading])
         out.append({"id": reading, "name": names[reading], "on": al.reading_alert_on(config, reading),
                     "tiles": canvas_tiles.tiles_of_doc(starter), "counts": counts, "dots": dots[-10:],
                     "next_text": views[0]["next_text"] if views else "", "next_short": views[0]["next_short"] if views else "",
                     # what its latest run actually read (assets with a stored daily reading), so the figures add up
-                    "asset_count": len(ok[-1].get("results") or []) if ok else (views[0]["asset_count"] if views else 0),
+                    "asset_count": read if ok else (views[0]["asset_count"] if views else 0),
                     "inside": views[0]["inside"] if views else None,
                     "line": i18n.t("An alert when an asset's {reading} reading crosses a colour border you tick in Settings › Alerts, once the new colour holds.",
                                    reading=i18n.t(al.READING_ALERTS[reading]["name"]))})
