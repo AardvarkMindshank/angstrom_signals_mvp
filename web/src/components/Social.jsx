@@ -15,6 +15,7 @@ import * as acct from "../lib/account.js";
 import { useCrew, useIsAdmin, removeCrewPost } from "../lib/crew.js";
 import { openMemberCard } from "./MemberCard.jsx";
 import { useUnread, seen, lastLooked, since } from "../lib/unread.js";
+import { CF, marketOfKey } from "../lib/markets.js";
 import Rich from "./Rich.jsx";
 import { Suggest, Preview } from "./MentionHelp.jsx";
 
@@ -56,11 +57,14 @@ export default function Social({ visible }) {
 
 function Comments({ visible }) {
   const [rows, setRows] = useState(null);
-  const [scope, setScope] = useState("all");
+  // The kinds shown: any mix of them, each switched on or off by its chip (10 Dec 2026); "All" switches every kind on.
+  const KINDS = ["crypto", "equity", "commodity", "forex", "mood", "tides", "crew"];
+  const [picked, setPicked] = useState(KINDS);
   const [names, setNames] = useState({});
   const [keys, setKeys] = useState([]);
   useEffect(() => {
-    watchlists().then((w) => setKeys([...Object.keys(w.crypto || {}).map((id) => keyFor("crypto", id)), ...Object.keys(w.equity || {}).map((id) => keyFor("equity", id)), "Mood|crypto", "Mood|stock", "Tides|macro"])).catch(() => {});
+    watchlists().then((w) => setKeys([...Object.keys(w.crypto || {}).map((id) => keyFor("crypto", id)), ...Object.keys(w.equity || {}).map((id) => keyFor("equity", id)),
+      ...CF.map((a) => "Stock|" + a.ticker), "Mood|crypto", "Mood|stock", "Tides|macro"])).catch(() => {});
     universe().then((u) => setNames(Object.fromEntries(u.map((a) => [a.key, a.symbol])))).catch(() => {});
   }, []);
   const [reps, setReps] = useState({});
@@ -86,10 +90,20 @@ function Comments({ visible }) {
   useEffect(() => { if (visible && rows && looked) { const t = setTimeout(() => seen("comments"), 1500); return () => clearTimeout(t); } }, [visible, !!rows, !!looked]);
   const fresh = (n) => !!looked && [n, ...(reps[n.id] || [])].some((x) => !x.mine && x.created_at > since(looked, "comments"));
   const label = (k) => (k === "Mood|crypto" ? T("Crypto market") : k === "Mood|stock" ? T("Stock market") : k === "Tides|macro" ? T("Tides") : names[k] || k.split("|")[1]);
-  // Five kinds: crypto assets, stocks, the two market moods (the Market sentiment page) and the Tides.
-  const KIND = { crypto: /^Crypto\|/, equity: /^Stock\|/, mood: /^Mood\|/, tides: /^Tides\|/ };
+  // What a comment is about: one of the four markets, the two market moods (the Market sentiment page) or the Tides.
+  const topicOf = (k) => (/^Mood\|/.test(k) ? "mood" : /^Tides\|/.test(k) ? "tides" : marketOfKey(k));
   const isCrew = (r) => !!crew[String(r.author_id)];
-  const shown = (rows || []).filter((r) => (scope === "crew" ? isCrew(r) : (scope === "all" || KIND[scope].test(r.asset_key)) && !(hideCrew && isCrew(r))));
+  // A comment shows when its topic's chip is on; a crew post also needs Crew on. Crew alone (no topic on) shows just
+  // the crew's posts. With every chip on, the setting to hide the crew still applies.
+  const topics = picked.filter((k) => k !== "crew");
+  const all = picked.length === KINDS.length;
+  const shown = (rows || []).filter((r) => {
+    if (all) return !(hideCrew && isCrew(r));
+    if (!topics.length) return picked.includes("crew") && isCrew(r);
+    return topics.includes(topicOf(r.asset_key)) && (!isCrew(r) || picked.includes("crew"));
+  });
+  const CHIPS = [["crypto", T("Crypto")], ["equity", T("Equities")], ["commodity", T("Commodities")], ["forex", T("Forex")], ["mood", T("Market sentiment")], ["tides", T("Tides")], ["crew", T("Crew")]];
+  const flip = (k) => setPicked((p) => (p.includes(k) ? (p.length > 1 ? p.filter((x) => x !== k) : p) : [...p, k]));   // one stays on
   const act = async (fn) => { try { await fn(); } catch (e) { /* the row rules said no */ } load(); };
   const [groups, setGroups] = useState([]);
   useEffect(() => { if (visible) social.communities().then(setGroups); }, [visible]);
@@ -97,7 +111,8 @@ function Comments({ visible }) {
   return (
     <>
       <div className="chips" role="group" aria-label={T("Show")} style={{ margin: "10px 0 4px", flexWrap: "wrap" }}>
-        {[["all", T("All")], ["crypto", T("Crypto")], ["equity", T("Equities")], ["mood", T("Market sentiment")], ["tides", T("Tides")], ["crew", T("Crew")]].map(([k, l]) => <button key={k} type="button" className={scope === k ? "on" : ""} aria-pressed={scope === k} onClick={() => setScope(k)}>{l}</button>)}
+        <button type="button" className={all ? "on" : ""} aria-pressed={all} onClick={() => setPicked(KINDS)}>{T("All")}</button>
+        {CHIPS.map(([k, l]) => <button key={k} type="button" className={picked.includes(k) ? "on" : ""} aria-pressed={picked.includes(k)} onClick={() => flip(k)}>{l}</button>)}
       </div>
       <p className="sub" style={{ margin: "4px 0 10px" }}>{T("Members' comments on your watchlist, the markets and the Tides from the last 12 hours. Earlier ones stay on each asset's Community tab, marked with the reading they were about. Open an asset's Community tab to add yours.")} {T("Crew posts are written by AI from the app's readings; hide them, or show them again, in Settings › Chat & communities.")}
         {hideCrew && <> <ShowCrew /></>}</p>
