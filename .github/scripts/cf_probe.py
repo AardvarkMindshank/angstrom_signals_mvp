@@ -32,3 +32,15 @@ for t, a in cf_markets.assets().items():
             except Exception as exc:
                 line.append(f"{host} err {str(exc)[:60]}")
     print("  ".join(line), flush=True)
+
+# The app's own candle builder (chart_data, 9 Dec 2026): intraday candles for these markets are UTC blocks.
+import sys
+sys.path.insert(0, ".")
+import chart_data  # noqa: E402
+
+for t in ("GC=F", "CL=F", "EURUSD=X", "USDJPY=X"):
+    for tf, rng in (("1h", "1M"), ("4h", "3M"), ("1D", "1Y")):
+        got = chart_data.load_candles("equity", t, tf, rng)
+        c = got["candles"]
+        print(f"chart_data {t} {tf}: {len(c)} candles, error {got['error']}, last {c.index[-1] if len(c) else '-'}, "
+              f"{got['source']}", flush=True)
