@@ -4744,5 +4744,7 @@
   "the {n} currency pairs on MarketNavi's list": "คู่สกุลเงิน {n} คู่ในรายชื่อของ MarketNavi",
   "Sessions open": "ช่วงตลาดที่เปิด",
   "Drag to check this stage earlier or later": "ลากเพื่อตรวจขั้นนี้ก่อนหรือหลัง",
-  "Drag to reorder stage {n}": "ลากเพื่อจัดลำดับขั้นที่ {n}"
+  "Drag to reorder stage {n}": "ลากเพื่อจัดลำดับขั้นที่ {n}",
+  "Public": "สาธารณะ",
+  "The public conversation every member sees": "บทสนทนาสาธารณะที่สมาชิกทุกคนเห็น"
 }

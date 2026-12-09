@@ -4744,5 +4744,7 @@
   "the {n} currency pairs on MarketNavi's list": "MarketNavi listesindeki {n} döviz çifti",
   "Sessions open": "Açık seanslar",
   "Drag to check this stage earlier or later": "Bu aşamayı daha önce veya sonra kontrol etmek için sürükle",
-  "Drag to reorder stage {n}": "{n}. aşamayı yeniden sıralamak için sürükle"
+  "Drag to reorder stage {n}": "{n}. aşamayı yeniden sıralamak için sürükle",
+  "Public": "Herkese açık",
+  "The public conversation every member sees": "Her üyenin gördüğü herkese açık sohbet"
 }

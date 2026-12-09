@@ -4744,5 +4744,7 @@
   "the {n} currency pairs on MarketNavi's list": "MarketNaviのリストにある{n}の通貨ペア",
   "Sessions open": "取引中のセッション",
   "Drag to check this stage earlier or later": "ドラッグしてこのステージを前後に移動",
-  "Drag to reorder stage {n}": "ドラッグしてステージ {n} を並べ替え"
+  "Drag to reorder stage {n}": "ドラッグしてステージ {n} を並べ替え",
+  "Public": "公開",
+  "The public conversation every member sees": "すべてのメンバーが見る公開の会話"
 }

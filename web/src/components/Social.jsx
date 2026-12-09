@@ -243,7 +243,7 @@ function Chat({ visible }) {
     <>
       <div className="chips lanes" role="group" aria-label={T("Who it's for")} style={{ margin: "10px 0 2px", flexWrap: "wrap" }}>
         <button type="button" className={lane === "all" ? "on" : ""} aria-pressed={lane === "all"} onClick={() => setLane("all")}>{T("All")}</button>
-        <button type="button" className={lane === "public" ? "on" : ""} aria-pressed={lane === "public"} onClick={() => setLane("public")}>{T("Everyone")}<Count n={m.public} kind="general" /></button>
+        <button type="button" className={lane === "public" ? "on" : ""} aria-pressed={lane === "public"} onClick={() => setLane("public")} title={T("The public conversation every member sees")}><Icon n="globe" size={13} /> {T("Public")}<Count n={m.public} kind="general" /></button>
         {groups.map((g) => <button key={g.id} type="button" className={lane === `g${g.id}` ? "on" : ""} aria-pressed={lane === `g${g.id}`} onClick={() => setLane(`g${g.id}`)}>
           <Icon n="users" size={13} /> {g.name}<Count n={groupFresh(g.id)} kind="group" /></button>)}
         <button type="button" className={kindOf(lane) === "direct" ? "on" : ""} aria-pressed={kindOf(lane) === "direct"} onClick={() => setLane("d")}><Icon n="lock" size={13} /> {T("Private")}<Count n={m.direct} kind="direct" /></button>

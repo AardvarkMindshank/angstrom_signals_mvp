@@ -4744,5 +4744,7 @@
   "the {n} currency pairs on MarketNavi's list": "MarketNavi 列表中的 {n} 个货币对",
   "Sessions open": "开市时段",
   "Drag to check this stage earlier or later": "拖动以提前或推后检查此阶段",
-  "Drag to reorder stage {n}": "拖动以重新排列第 {n} 阶段"
+  "Drag to reorder stage {n}": "拖动以重新排列第 {n} 阶段",
+  "Public": "公开",
+  "The public conversation every member sees": "每位成员都能看到的公开对话"
 }

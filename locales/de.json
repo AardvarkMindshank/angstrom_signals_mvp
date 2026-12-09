@@ -4744,5 +4744,7 @@
   "the {n} currency pairs on MarketNavi's list": "die {n} Währungspaare auf der Liste von MarketNavi",
   "Sessions open": "Offene Sitzungen",
   "Drag to check this stage earlier or later": "Ziehen, um diese Stufe früher oder später zu prüfen",
-  "Drag to reorder stage {n}": "Ziehen, um Stufe {n} umzuordnen"
+  "Drag to reorder stage {n}": "Ziehen, um Stufe {n} umzuordnen",
+  "Public": "Öffentlich",
+  "The public conversation every member sees": "Das öffentliche Gespräch, das jedes Mitglied sieht"
 }

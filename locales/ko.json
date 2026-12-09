@@ -4744,5 +4744,7 @@
   "the {n} currency pairs on MarketNavi's list": "MarketNavi 목록의 통화쌍 {n}개",
   "Sessions open": "열린 세션",
   "Drag to check this stage earlier or later": "드래그하여 이 단계를 앞뒤로 옮기기",
-  "Drag to reorder stage {n}": "드래그하여 단계 {n} 순서 바꾸기"
+  "Drag to reorder stage {n}": "드래그하여 단계 {n} 순서 바꾸기",
+  "Public": "공개",
+  "The public conversation every member sees": "모든 회원이 보는 공개 대화"
 }

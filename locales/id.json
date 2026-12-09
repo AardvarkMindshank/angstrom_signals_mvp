@@ -4744,5 +4744,7 @@
   "the {n} currency pairs on MarketNavi's list": "{n} pasangan mata uang di daftar MarketNavi",
   "Sessions open": "Sesi buka",
   "Drag to check this stage earlier or later": "Seret untuk memeriksa tahap ini lebih awal atau lebih akhir",
-  "Drag to reorder stage {n}": "Seret untuk mengubah urutan tahap {n}"
+  "Drag to reorder stage {n}": "Seret untuk mengubah urutan tahap {n}",
+  "Public": "Publik",
+  "The public conversation every member sees": "Percakapan publik yang dilihat setiap anggota"
 }
