@@ -41,10 +41,9 @@ const { chromium } = require("playwright");
         await page.waitForTimeout(5000);
         await snap("crew");
       } else if (key === "card") {                   // a crew member's card (AI characters: no real member is shown)
-        await social("Comments");
-        await page.locator("aside.sidepanel button", { hasText: /^Crew$/ }).first().click().catch(() => {});
-        await page.waitForTimeout(5000);
-        await page.locator("aside.sidepanel button.cavbtn").first().click();
+        await social("Chat");
+        const crew = page.locator('aside.sidepanel button.cavbtn[aria-label="About The Captain"]');
+        await (await crew.count() ? crew : page.locator('aside.sidepanel button.cavbtn[aria-label^="About The "]')).first().click();
         await page.waitForSelector(".mcard", { timeout: 20000 });
         await page.waitForTimeout(4000);
         await snap("card");
