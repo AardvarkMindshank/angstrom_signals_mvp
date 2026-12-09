@@ -16,6 +16,7 @@ import { sentimentHistory } from "../../lib/sentimentHistory.js";
 import { useSwitch, linkProps, Busy } from "../../components/Switch.jsx";
 import FunnelShape from "./FunnelShape.jsx";
 import { keyOf, kept, keep, fresh, warm } from "../../lib/signalsCache.js";
+import { MARKETS, marketLabel, marketTitle, marketIcon, GROUPS, groupsOf, cfPrice, unitHint, sessionsOpen, sessionNames } from "../../lib/markets.js";
 
 // ₿ Crypto Signals and 📈 Equity Signals: your watchlist (or a funnel's assets at one stage) with the readings you
 // choose as columns. The data service works every column out as the classic tables do (service/signals.py).
@@ -38,8 +39,11 @@ function Spark({ values, tone }) {
 
 export default function Signals({ market: wanted, account }) {
   const settings = (account && account.settings) || {};
-  const trades = { crypto: settings.trade_crypto !== false, equity: settings.trade_equities !== false };
-  const market = wanted === "equity" || (!trades.crypto && wanted !== "crypto") ? "equity" : "crypto";
+  // 🛢️💱 Four markets (9 Dec 2026): Commodities and Forex beside Crypto and Equities, each on unless switched off in Settings.
+  const trades = { crypto: settings.trade_crypto !== false, equity: settings.trade_equities !== false,
+    commodity: settings.trade_commodities !== false, forex: settings.trade_forex !== false };
+  const traded = MARKETS.filter((m) => trades[m]);
+  const market = MARKETS.includes(wanted) && trades[wanted] ? wanted : (traded[0] || "equity");
   const onSlide = useFold();          // the asset column folds as the table scrolls sideways (components/Fold.jsx)
   const [got, setGot] = useState(null);
   const [busy, setBusy] = useState(true);
@@ -71,16 +75,16 @@ export default function Signals({ market: wanted, account }) {
       setGot(g); setBusy(false); keep(memoKey, g);
       if (!view.mode) keep(keyOf(market), g);
       // The other market, ready for the switch.
-      const other = market === "crypto" ? "equity" : "crypto";
-      if (trades[other]) setTimeout(() => warm(other), 1500);
+      traded.filter((m) => m !== market).forEach((other, i) => setTimeout(() => warm(other), 1500 + 1500 * i));
     })
       .catch((e) => { if (live) { setBusy(false); setErr(e.status === 0 ? T("The table service isn't reachable just now. Please try again in a minute.") : T("The table couldn't load just now. Please try again.")); } });
     return () => { live = false; };
   }, [market, view.mode, view.pick, view.stage, round]);
 
-  const keys = market === "crypto" ? ["funnel_pick", "funnel_stage", "crypto_table"] : ["eq_funnel_pick", "eq_funnel_stage", "equity_table"];
+  const keys = { crypto: ["funnel_pick", "funnel_stage", "crypto_table"], equity: ["eq_funnel_pick", "eq_funnel_stage", "equity_table"],
+    commodity: ["co_funnel_pick", "co_funnel_stage", "commodity_table"], forex: ["fx_funnel_pick", "fx_funnel_stage", "forex_table"] }[market];
   // 🔻 A funnel as a table, or drawn as a funnel with its charts (FunnelShape.jsx); remembered for each market.
-  const lookKey = market === "crypto" ? "crypto_funnel_look" : "equity_funnel_look";
+  const lookKey = `${market}_funnel_look`;
   const [looks, setLooks] = useState({});
   const look = looks[lookKey] || settings[lookKey] || "table";
   const setLook = (v) => { setLooks((x) => ({ ...x, [lookKey]: v })); saveSettings({ [lookKey]: v }).catch(() => {}); };
@@ -90,7 +94,9 @@ export default function Signals({ market: wanted, account }) {
   // ⚡ The switch shows what was pressed straight away (the table follows when it arrives).
   const mode = view.mode || (got && got.mode) || "watchlist";
   const cols = got ? got.columns : [];
-  const groups = cols.filter((c) => c.part === "groups"), sets = cols.filter((c) => c.part === "sets");
+  const fx = market === "forex", cf = fx || market === "commodity";
+  // Currencies have no real trading volume: Forex leaves Flow out (it would only ever say Unknown).
+  const groups = cols.filter((c) => c.part === "groups" && !(fx && c.cluster === "flow")), sets = cols.filter((c) => c.part === "sets");
   const flags = (got && got.flags) || { period: true, extra: true };
   const crypto = market === "crypto";
   const [mk, goMarket] = useSwitch(market);
@@ -135,7 +141,7 @@ export default function Signals({ market: wanted, account }) {
     ["up", T("Uptrend"), T("Trend +20 or more"), (r) => cv(r, "trend") >= 20, "down"],
     ["down", T("Downtrend"), T("Trend −20 or less"), (r) => cv(r, "trend") <= -20, "up"],
     ["stretched", T("Stretched"), T("Stretch beyond ±20: run up or down a long way lately"), (r) => Math.abs(cv(r, "stretch") ?? 0) >= 20 && cv(r, "stretch") != null],
-    ["volume", T("Volume backing rises"), T("Flow +20 or more"), (r) => cv(r, "flow") >= 20],
+    ...(fx ? [] : [["volume", T("Volume backing rises"), T("Flow +20 or more"), (r) => cv(r, "flow") >= 20]]),
     ["pos", T("Positive news"), T("News sentiment +6 or more"), (r) => r.mood != null && r.mood >= 6, "neg"],
     ["neg", T("Negative news"), T("News sentiment −7 or less"), (r) => r.mood != null && r.mood < -6, "pos"],
   ];
@@ -145,7 +151,14 @@ export default function Signals({ market: wanted, account }) {
   const [sentHist, setSentHist] = useState({});
   const sentKeys = got ? got.rows.map((r) => r.key).join(",") : "";
   useEffect(() => { let live = true; if (sentKeys) sentimentHistory(sentKeys.split(","), 8).then((h) => live && setSentHist(h)).catch(() => {}); return () => { live = false; }; }, [sentKeys]);
-  const shown = !filtering ? rows : rows.filter((r) => (!terms.length || terms.some((t) => bare(r.symbol + " " + r.id).includes(t))) && active.every((x) => x[3](r)));
+  // 🛢️💱 Commodities and Forex add their groups (Precious metals, Energy … Majors, Crosses) as one-at-a-time chips.
+  const [grp, setGrp] = useState("");
+  useEffect(() => setGrp(""), [market]);
+  const inGroup = (r) => !grp || (r.cf && r.cf.group === grp);
+  const shown = !filtering && !grp ? rows : rows.filter((r) => inGroup(r) && (!terms.length || terms.some((t) => bare(r.symbol + " " + r.id).includes(t))) && active.every((x) => x[3](r)));
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => { if (!fx) return undefined; const t = setInterval(() => setNow(new Date()), 60000); return () => clearInterval(t); }, [fx]);
+  const open = fx ? sessionsOpen(now) : [];
   const remember = (q, qk) => { try { sessionStorage.setItem(`mn_sig_filter_${market}`, JSON.stringify({ q, quick: qk })); } catch (e) { /* private mode */ } };
   const type = (q) => { setDraft(q); remember(q, quick); };
   const toggle = (k, other) => { const next = { ...quick, [k]: !quick[k] }; if (other) next[other] = false; setQuick(next); remember(draft, next); };
@@ -175,12 +188,11 @@ export default function Signals({ market: wanted, account }) {
   return (
     <div className="page sigs">
       <div className="bar">
-        <h1 className="ptitle"><Tile n={crypto ? "bitcoin" : "trending-up"} size={22} /> {crypto ? T("Crypto Watchlist & Signals") : T("Equity Watchlist & Signals")}</h1>
+        <h1 className="ptitle"><Tile n={marketIcon(market)} size={22} /> {marketTitle(market)}</h1>
         <div className="right">
-          {trades.crypto && trades.equity && (
+          {traded.length > 1 && (
             <div className="seg" role="tablist" aria-label={T("Market")}>
-              <a role="tab" aria-selected={mk === "crypto"} className={"segl" + (mk === "crypto" ? " on" : "")} {...linkProps("crypto", "signals/crypto", goMarket)}>{T("Crypto")}</a>
-              <a role="tab" aria-selected={mk === "equity"} className={"segl" + (mk === "equity" ? " on" : "")} {...linkProps("equity", "signals/equity", goMarket)}>{T("Equities")}</a>
+              {traded.map((m) => <a key={m} role="tab" aria-selected={mk === m} className={"segl" + (mk === m ? " on" : "")} {...linkProps(m, `signals/${m}`, goMarket)}>{marketLabel(m)}</a>)}
             </div>
           )}
         </div>
@@ -213,7 +225,8 @@ export default function Signals({ market: wanted, account }) {
       {got && !rows.length && !(mode === "funnel" && got.funnel && !got.funnel.funnels.length) && <p className="sub">{mode === "funnel" ? T("No assets hold this stage right now.") : T("This watchlist is empty. Add assets in ⚙️ Settings.")}</p>}
       {got && rows.length > 0 && (
         <>
-          <p className="sub">{T("Click a column title to sort. 📈 Trend, 🎯 Stretch and 🔊 Flow each run from -100 to +100 (positive means up); they describe the market and are not forecasts. Hover a reading for what it means, click it for the breakdown. Click a name to open the asset.")}</p>
+          <p className="sub">{T("Click a column title to sort. 📈 Trend, 🎯 Stretch and 🔊 Flow each run from -100 to +100 (positive means up); they describe the market and are not forecasts. Hover a reading for what it means, click it for the breakdown. Click a name to open the asset.")}
+            {cf && <> {fx ? T("Forex has no Flow: currencies have no central trading volume. Prices come from Yahoo; each daily candle closes at midnight London time.") : T("Prices are the front futures contracts from Yahoo, with their exchange volume; each daily candle closes when the exchange closes in New York.")}</>}</p>
           <form className="tfilter" role="search" onSubmit={(e) => { e.preventDefault(); box.current && box.current.blur(); }}>
             <span className="tfbox"><Icon n="search" size={16} />
               <input ref={box} type="search" value={draft} onChange={(e) => type(e.target.value)} placeholder={T("Filter: name or ticker, several with commas")}
@@ -222,11 +235,15 @@ export default function Signals({ market: wanted, account }) {
             </span>
             {filtering && <button type="button" className="ghost sm" onClick={clearFilter}><Icon n="x" size={14} /> {T("Reset")}</button>}
             {filtering && <span className="m">{T("{n} of {total} assets", { n: shown.length, total: rows.length })}</span>}
+            {cf && <div className="chips tfchips" role="radiogroup" aria-label={T("Groups")}>
+              <button type="button" role="radio" aria-checked={!grp} className={!grp ? "on" : ""} onClick={() => setGrp("")}>{T("All")}</button>
+              {groupsOf(market).map((g) => <button key={g} type="button" role="radio" aria-checked={grp === g} className={grp === g ? "on" : ""} onClick={() => setGrp(grp === g ? "" : g)}>{GROUPS()[g]}</button>)}
+            </div>}
             <div className="chips tfchips" role="group" aria-label={T("Quick filters")}>
               {QUICK.map(([k, name, tip, , other]) => <button key={k} type="button" className={quick[k] ? "on" : ""} aria-pressed={!!quick[k]} title={tip} onClick={() => toggle(k, other)}>{name}</button>)}
             </div>
           </form>
-          {filtering && !shown.length && <p className="sub">{T("No asset matches this filter.")}</p>}
+          {(filtering || grp) && !shown.length && <p className="sub">{T("No asset matches this filter.")}</p>}
           <div className="tscroll" style={{ opacity: busy ? 0.6 : 1 }} onScroll={onSlide}>
             <table className="t sig foldt">
               <thead>
@@ -240,14 +257,15 @@ export default function Signals({ market: wanted, account }) {
                     : groups.map((c, i) => <Th key={c.key} by={c.cluster || c.key} title={c.hint} cls={i === 0 ? "secfirst" : ""}>{i === 0 && <span className="foldbtn" role="button" tabIndex={0} onClick={(e) => { e.stopPropagation(); toggleFold("g"); }} title={T("Fold the {name} columns", { name: "Signal Groups" })}>◂ </span>}{c.icon ? <><Glyphs text={c.icon} size={14} /> </> : ""}{c.name}</Th>))}
                   {sets.length > 0 && (fold.s ? <th className="fold"><button type="button" onClick={() => toggleFold("s")} title={T("Show the {name} columns", { name: "Signal Sets" })}>▸ {T("Sets")}</button></th>
                     : sets.map((c, i) => <Th key={c.key} by={c.key} title={c.hint} cls={"c" + (i === 0 ? " secfirst" : "")}>{i === 0 && <span className="foldbtn" role="button" tabIndex={0} onClick={(e) => { e.stopPropagation(); toggleFold("s"); }} title={T("Fold the {name} columns", { name: "Signal Sets" })}>◂ </span>}{c.name}</Th>))}
+                  {fx && <th className="c" title={T("Trading sessions open now: Asia, London and New York. Forex trades 24 hours a day, Sunday evening to Friday evening (UTC).")}><Icon n="clock" size={14} /> {T("Open now")}</th>}
                   <Th by="price" cls="r">{T("Price")}</Th>
                   <Th by="change_30d" cls="r">{T("30-day trend")}</Th>
                   <Th by="rsi" cls="r">RSI</Th>
-                  {!crypto && <Th by="next_earnings">{T("Earnings")}</Th>}
+                  {!crypto && !cf && <Th by="next_earnings">{T("Earnings")}</Th>}
                   {flags.period && <Th by="change_1d" cls="r" title={T("Change since the previous daily close")}>1d %</Th>}
                   {flags.extra && <Th by="change_7d" cls="r">7d %</Th>}
                   {flags.period && <Th by="change_30d" cls="r">30d %</Th>}
-                  {flags.extra && <><Th by="market_cap" cls="r">{T("Market Cap")}</Th><Th by="atr_pct" cls="r" title={T("Average daily range as a share of the price")}>{T("Daily range")}</Th><Th by="volume_ratio" cls="r" title={T("Volume against its usual level")}>{T("Volume")}</Th></>}
+                  {flags.extra && <>{!cf && <Th by="market_cap" cls="r">{T("Market Cap")}</Th>}<Th by="atr_pct" cls="r" title={T("Average daily range as a share of the price")}>{T("Daily range")}</Th>{!fx && <Th by="volume_ratio" cls="r" title={T("Volume against its usual level")}>{T("Volume")}</Th>}</>}
                   <Th by="mood" cls="sentth">{T("Sentiment")}</Th>
                   <Th by="community">{T("Community")}</Th>
                   {showComments && <Th by="comments" cls="c">{T("Comments")}</Th>}
@@ -257,10 +275,11 @@ export default function Signals({ market: wanted, account }) {
                 {shown.map((r) => (
                   <tr key={r.key}>
                     <td className="sticky">
-                      <FoldName name={r.symbol} logo={r.logo} href={assetHref(r.key, "chart")}>
+                      <FoldName name={r.symbol} logo={r.logo} icon={r.cf && r.cf.icon} href={assetHref(r.key, "chart")}>
                         {!r.own && <button type="button" className="ghost icon addw" title={T("Add {symbol} to My Watchlist", { symbol: r.symbol })} aria-label={T("Add {symbol} to My Watchlist", { symbol: r.symbol })} onClick={() => add(r)}>＋</button>}
                         {r.own && <ConfirmPop className="ghost icon addw" title={T("Remove {symbol} from My Watchlist", { symbol: r.symbol })}
                           ask={T("Remove {symbol} from My Watchlist?", { symbol: r.symbol })} yes={T("Remove")} onYes={() => drop(r)}>−</ConfirmPop>}</FoldName>
+                      {r.cf && <div className="m cfgrp">{GROUPS()[r.cf.group]}</div>}
                       {r.problem && <div className="m">{r.problem}</div>}
                     </td>
                     {staged && <td title={r.stage ? r.stage.tip : ""} className="help">{r.stage ? <Glyphs text={r.stage.icon} /> : "—"}</td>}
@@ -273,14 +292,16 @@ export default function Signals({ market: wanted, account }) {
                       : groups.map((g) => <GroupCell key={g.key} r={r} g={g} />))}
                     {sets.length > 0 && (fold.s ? <td className="c"><b className={sets.some((s) => (r.cells[s.key] || {}).answer === "yes") ? "good" : "m"} title={T("{n} of {total} Sets say Yes", { n: sets.filter((s) => (r.cells[s.key] || {}).answer === "yes").length, total: sets.length })}>{sets.filter((s) => (r.cells[s.key] || {}).answer === "yes").length}✓</b></td>
                       : sets.map((s) => <SetCell key={s.key} r={r} s={s} />))}
-                    <td className="r num">{r.price == null ? "—" : usd(r.price)}</td>
+                    {fx && <td className="c" title={open.map(([k, on]) => `${sessionNames()[k]}: ${on ? T("open") : T("closed")}`).join("\n")}>
+                      <span className="sessions">{open.map(([k, on]) => <i key={k} className={on ? "on" : ""} />)}</span></td>}
+                    <td className="r num" title={r.cf ? unitHint(r.cf) : undefined}>{r.price == null ? "—" : r.cf ? cfPrice(r.cf, r.price) : usd(r.price)}</td>
                     <td className="r"><Spark values={r.closes} tone={trendTone(r.change_30d)} /></td>
                     <td className="r num">{r.rsi == null ? "—" : r.rsi.toFixed(1)}</td>
-                    {!crypto && <td>{r.next_earnings || <span className="m">—</span>}</td>}
+                    {!crypto && !cf && <td>{r.next_earnings || <span className="m">—</span>}</td>}
                     {flags.period && <td className={"r num " + pctTone(r.change_1d)}>{r.change_1d == null ? "—" : `${r.change_1d > 0 ? "+" : ""}${r.change_1d.toFixed(1)}%`}</td>}
                     {flags.extra && <td className={"r num " + pctTone(r.change_7d)}>{r.change_7d == null ? "—" : `${r.change_7d > 0 ? "+" : ""}${r.change_7d.toFixed(1)}%`}</td>}
                     {flags.period && <td className={"r num " + trendTone(r.change_30d)}>{r.change_30d == null ? "—" : `${r.change_30d > 0 ? "+" : ""}${r.change_30d.toFixed(1)}%`}</td>}
-                    {flags.extra && <><td className="r num">{r.market_cap ? compact(r.market_cap) : "—"}</td><td className="r num">{r.atr_pct == null ? "—" : r.atr_pct.toFixed(2)}</td><td className="r num">{r.volume_ratio == null ? "—" : r.volume_ratio.toFixed(2)}</td></>}
+                    {flags.extra && <>{!cf && <td className="r num">{r.market_cap ? compact(r.market_cap) : "—"}</td>}<td className="r num">{r.atr_pct == null ? "—" : r.atr_pct.toFixed(2)}</td>{!fx && <td className="r num">{r.volume_ratio == null ? "—" : r.volume_ratio.toFixed(2)}</td>}</>}
                     <td className="r">{r.mood == null ? <span className="m">—</span> : <span className="sentcell">{sentHist[r.key] && <SentSpark points={sentHist[r.key]} />}<Pill v={r.mood} kind="sent" href={assetHref(r.key, "news")} title={T("Headline sentiment for this asset, -100 to +100")} /></span>}</td>
                     <td><a className="crowdc" href={assetHref(r.key, "community")} title={T("Members who agree and disagree with this reading")}><Icon n="thumbs-up" size={14} /> {r.crowd.up || 0} · <Icon n="thumbs-down" size={14} /> {r.crowd.down || 0}{r.crowd.alt_count ? <Pill v={r.crowd.alt_avg} kind="sent" style={{ marginLeft: 6 }} title={T("members' own score {s} (from {n} members)", { s: signed(r.crowd.alt_avg), n: r.crowd.alt_count })} /> : null}</a></td>
                     {showComments && <td className="c">{r.comments ? <a href={assetHref(r.key, "community")} title={T("Open the comments")}><Icon n="message-circle" size={14} /> {r.comments}</a> : ""}</td>}

@@ -75,8 +75,9 @@ export function moved(hash) {
 }
 // Watchlists remembers Crypto or Equities (this browser): the menu's plain #signals opens the one last chosen.
 function watchMarket(asked) {
-  if (asked === "crypto" || asked === "equity") { try { localStorage.setItem("mn_watch_market", asked); } catch (e) { /* private mode */ } return asked; }
-  try { const m = localStorage.getItem("mn_watch_market"); if (m === "crypto" || m === "equity") return m; } catch (e) { /* private mode */ }
+  const ok = (m) => ["crypto", "equity", "commodity", "forex"].includes(m);
+  if (ok(asked)) { try { localStorage.setItem("mn_watch_market", asked); } catch (e) { /* private mode */ } return asked; }
+  try { const m = localStorage.getItem("mn_watch_market"); if (ok(m)) return m; } catch (e) { /* private mode */ }
   return "crypto";
 }
 function readRoute() {

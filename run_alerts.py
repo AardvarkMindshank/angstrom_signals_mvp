@@ -469,6 +469,13 @@ def run_background_checks() -> None:
         price_catalog.update({k: v for k, v in funnel_view.watched_by_funnels(supabase).items() if k not in catalog})
     except Exception as exc:          # funnel tables not installed, or unreadable: watchlists only, as before
         print(f"Funnel assets skipped for prices: {str(exc)[:160]}")
+    try:      # 🛢️💱 the 32 Commodities and Forex assets are always priced, watched or not (9 Dec 2026), so their tabs
+        import cf_markets   # and asset pages are never empty. Watched ones every pass like any asset; the rest on the
+        from datetime import datetime as _dt, timezone as _tz   # first pass of each hour, to keep the writes small.
+        if _dt.now(_tz.utc).minute < 6:
+            price_catalog.update({("Stock", t): a["name"] for t, a in cf_markets.assets().items() if ("Stock", t) not in price_catalog})
+    except Exception as exc:
+        print(f"Commodities and Forex skipped for prices: {str(exc)[:160]}")
     frames = refresh_price_catalog(supabase, price_catalog, max_days)
     try:      # 🌐 the AI text is also written in each language an account has chosen (sentiment.set_languages)
         import i18n

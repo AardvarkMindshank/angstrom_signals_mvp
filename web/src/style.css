@@ -3175,3 +3175,12 @@ nav.pages a { position: relative; }
 .mcard-acts .primary { background: var(--good); border-color: var(--good); color: #fff; font-weight: 600; }
 .mcard-score { white-space: nowrap; }
 .mcard-acts > a.ghost { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 42px; text-decoration: none; text-align: center; }
+
+/* ---- 🛢️💱 Commodities and Forex (9 Dec 2026) ---- */
+.alogo.cficon { display: inline-grid; place-items: center; background: var(--ang-field); line-height: 1; letter-spacing: -2px; }
+.cfgrp { font-size: 11.5px; margin-top: 1px; }
+.sig .aname + .cfgrp { padding-left: 32px; }
+.sessions { display: inline-flex; gap: 4px; }
+.sessions i { width: 9px; height: 9px; border-radius: 50%; background: var(--ang-border); display: inline-block; }
+.sessions i.on { background: var(--good); }
+.sessions.big { gap: 7px; } .sessions.big i { width: 16px; height: 16px; }

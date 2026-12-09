@@ -178,6 +178,10 @@ def sentiment_query(kind: str, label: str, ticker: str | None) -> str:
     """Search text for one asset: '<name> [TICKER] cryptocurrency|stock'. The ticker is always included
     (unless the name is the ticker), so a headline that only says "ETH" is found too. The extra word keeps
     the name from matching the wrong thing."""
+    import cf_markets
+    cf = cf_markets.assets().get(str(ticker or "").strip().upper()) if kind != "Crypto" else None
+    if cf:      # 🛢️💱 commodities and forex (9 Dec 2026): "Gold price", "EUR/USD exchange rate", never Yahoo's GC=F
+        return f"{cf['name']} exchange rate" if cf["market"] == "forex" and "/" in cf["name"] else f"{cf['name']} price"
     name = " ".join((label or "").replace("(", " ").replace(")", " ").split())
     symbol = (ticker or "").strip().upper()
     parts = [name]

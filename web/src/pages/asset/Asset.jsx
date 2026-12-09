@@ -20,6 +20,8 @@ import { assetUnread, seen } from "../../lib/unread.js";
 import Sets from "./Sets.jsx";
 import Pill from "../../components/Pill.jsx";
 import { useSwitch, linkProps, Busy } from "../../components/Switch.jsx";
+import { cfOf, kindLine, cfPrice, unitHint, sessionsOpen, sessionNames } from "../../lib/markets.js";
+import { Range52 } from "./InsightsHead.jsx";
 
 // One page per asset: everything MarketNavi knows about it, reached from the search (and later from any table).
 export const mood = (s) => (s == null ? null : Math.round((Number(s) - 50) * 2));   // stored 0..100, shown −100..+100
@@ -39,8 +41,9 @@ export default function Asset({ assetKey, tab, account }) {
   useEffect(() => {
     let live = true;
     setRow(undefined); setHist([]); setIns(null); setDiv(null);
-    insightsOf(assetKey).then((x) => live && setIns(x));
-    if (assetKey.startsWith("Stock|")) dividendOf(assetKey).then((x) => live && setDiv(x));
+    // 🛢️💱 Commodities and Forex have no company insights or dividends to look up.
+    if (!cfOf(assetKey)) insightsOf(assetKey).then((x) => live && setIns(x));
+    if (assetKey.startsWith("Stock|") && !cfOf(assetKey)) dividendOf(assetKey).then((x) => live && setDiv(x));
     asset(assetKey).then((r) => live && setRow(r)).catch(() => live && setRow(null));
     universe().then((u) => live && setMeta(u.find((a) => a.key === assetKey) || null)).catch(() => {});
     // The four-month line: the daily record (readings_daily, kept since 1 Dec 2026), and before it began, each day
@@ -72,6 +75,7 @@ export default function Asset({ assetKey, tab, account }) {
   if (row === null) return <div className="empty">{T("MarketNavi has no data for this asset yet.")}</div>;
 
   const crypto = who.kind === "crypto";
+  const cf = cfOf(assetKey), fx = cf && cf.market === "forex";
   const f = (row.readings && row.readings.fields) || {};
   const sig = f.signals || {};
   const cl = sig.clusters || {};
@@ -79,14 +83,14 @@ export default function Asset({ assetKey, tab, account }) {
   const last = bars[bars.length - 1] || {};
   const name = (meta && meta.name) || (sig.name) || who.id;
   const symbol = (meta && meta.symbol) || who.id.toUpperCase();
-  const a = { symbol, name };
+  const a = { symbol, name, icon: cf && cf.icon };
   const weekAgo = hist.length > 5 ? hist[Math.max(0, hist.length - 8)] : null;
   const delta = (k) => (weekAgo && weekAgo[k] != null && f[k] != null ? f[k] - weekAgo[k] : null);
   const m = mood(row.sentiment_score);
   const rep = row.sentiment_report || {};
   const wind = sea ? sea[crypto ? "wind_crypto" : "wind_equity"] : null;
   const tabs = [["chart", T("Chart")], ["readings", T("Readings")], ["sets", T("Sets & funnels")], ["news", T("News")],
-    [crypto ? "derivatives" : "earnings", crypto ? T("Derivatives") : T("Earnings & options")], ["conditions", T("Conditions")],
+    ...(cf ? [] : [[crypto ? "derivatives" : "earnings", crypto ? T("Derivatives") : T("Earnings & options")], ["conditions", T("Conditions")]]),
     ["activity", T("Your activity")], ["community", T("Community")]];
   const on = tabs.some((x) => x[0] === tab) ? tab : "chart";
   const shownTab = tabs.some((x) => x[0] === askedTab) ? askedTab : on, tabPending = tabWaiting && shownTab !== on;
@@ -107,9 +111,10 @@ export default function Asset({ assetKey, tab, account }) {
         <Logo a={a} src={row.logo_url} size={48} />
         <div>
           <h1>{name} <span className="m">{symbol}</span></h1>
-          <div className="m">{crypto ? T("Crypto") : T("Equity")}{meta && meta.pair ? ` · Binance ${meta.pair}` : ""}{meta && meta.sector ? ` · ${meta.sector}` : ""}{!crypto && ins && ins.profile && ins.profile.industry ? ` · ${ins.profile.industry}` : ""}{crypto && coinMeta(ins) ? ` · ${coinMeta(ins)}` : ""}
-            {row.market_rank ? ` · #${row.market_rank}` : ""} · {T("Prices updated {when}", { when: stamp(row.prices_updated_at) })}</div>
-          <HeadLinks ins={ins} crypto={crypto} symbol={symbol} />
+          {cf ? <div className="m">{kindLine(cf)}{cf.unit ? ` · ${unitHint(cf)}` : ""} · {T("Prices updated {when}", { when: stamp(row.prices_updated_at) })}</div>
+          : <div className="m">{crypto ? T("Crypto") : T("Equity")}{meta && meta.pair ? ` · Binance ${meta.pair}` : ""}{meta && meta.sector ? ` · ${meta.sector}` : ""}{!crypto && ins && ins.profile && ins.profile.industry ? ` · ${ins.profile.industry}` : ""}{crypto && coinMeta(ins) ? ` · ${coinMeta(ins)}` : ""}
+            {row.market_rank ? ` · #${row.market_rank}` : ""} · {T("Prices updated {when}", { when: stamp(row.prices_updated_at) })}</div>}
+          {!cf && <HeadLinks ins={ins} crypto={crypto} symbol={symbol} />}
         </div>
         <div className="right">
           <button type="button" className={"watch" + (watched ? " on" : "")} aria-pressed={watched} disabled={busy}
@@ -122,24 +127,27 @@ export default function Asset({ assetKey, tab, account }) {
       </div>
 
       <section className="tiles hero" aria-label={T("Key figures")}>
-        <Tile l={T("Price")} v={usd(f.latest_price ?? last.c)} s={<><span className={tone(f.change_1d)}>{pct(f.change_1d, 1)}</span> {T("today")} · <span className={tone(f.change_7d)}>{pct(f.change_7d, 1)}</span> {T("week")}</>} />
+        <Tile l={T("Price")} v={cf ? cfPrice(cf, f.latest_price ?? last.c) : usd(f.latest_price ?? last.c)} s={<><span className={tone(f.change_1d)}>{pct(f.change_1d, 1)}</span> {T("today")} · <span className={tone(f.change_7d)}>{pct(f.change_7d, 1)}</span> {T("week")}</>} />
         <Tile l={T("Trend")} v={<Pill v={f.trend} size="big" href={assetHref(assetKey, "readings")} />} s={label((cl.trend || {}).label)} s2={arrow(delta("trend"))}
           tip={T("Direction and firmness of the move, from −100 (strong downtrend) to +100 (strong uptrend). Horizon: weeks to months.")} />
         <Tile l={T("Stretch")} v={<Pill v={f.stretch} size="big" href={assetHref(assetKey, "readings")} />} s={label((cl.stretch || {}).label)} s2={arrow(delta("stretch"))}
           tip={T("How far the price has run from its usual range: near −100 very stretched down (oversold), near +100 very stretched up.")} />
-        <Tile l={T("Flow")} v={<Pill v={f.flow} size="big" href={assetHref(assetKey, "readings")} />} s={label((cl.flow || {}).label)} s2={arrow(delta("flow"))}
-          tip={T("Whether volume is backing rises (+) or falls (−).")} />
+        {!fx && <Tile l={T("Flow")} v={<Pill v={f.flow} size="big" href={assetHref(assetKey, "readings")} />} s={label((cl.flow || {}).label)} s2={arrow(delta("flow"))}
+          tip={T("Whether volume is backing rises (+) or falls (−).")} />}
         <Tile l={T("News sentiment")} v={<Pill v={m} kind="sent" size="big" href={assetHref(assetKey, "news")} />} s={rep.ok ? T("{n} articles", { n: rep.scored || (rep.headlines || []).length }) : T("Not scored yet")} />
-        <Tile l={crypto ? T("Tide for crypto") : T("Tide for equities")} v={wind ? WIND()[wind] || wind : "—"} cls={wind === "headwind" ? "bad" : wind === "tailwind" ? "good" : ""}
-          s={sea ? T("held {n} trading days", { n: sea.tide_held }) : ""} />
+        {fx && <Tile l={T("Open now")} v={<span className="sessions big">{sessionsOpen().map(([k, o]) => <i key={k} className={o ? "on" : ""} title={`${sessionNames()[k]}: ${o ? T("open") : T("closed")}`} />)}</span>}
+          s={sessionsOpen().filter(([, o]) => o).map(([k]) => sessionNames()[k]).join(" · ") || T("Closed for the weekend")} tip={T("Trading sessions open now: Asia, London and New York. Forex trades 24 hours a day, Sunday evening to Friday evening (UTC).")} />}
+        {!cf && <Tile l={crypto ? T("Tide for crypto") : T("Tide for equities")} v={wind ? WIND()[wind] || wind : "—"} cls={wind === "headwind" ? "bad" : wind === "tailwind" ? "good" : ""}
+          s={sea ? T("held {n} trading days", { n: sea.tide_held }) : ""} />}
       </section>
 
-      {crypto ? <CoinStrip ins={ins} price={f.latest_price ?? last.c} /> : <StockStrip row={row} ins={ins} div={div} price={f.latest_price ?? last.c} assetKey={assetKey} />}
+      {cf ? <section className="instrip" aria-label={T("The year's range")}><Range52 bars={row.prices} price={f.latest_price ?? last.c} fmt={(v) => cfPrice(cf, v)} /></section>
+        : crypto ? <CoinStrip ins={ins} price={f.latest_price ?? last.c} /> : <StockStrip row={row} ins={ins} div={div} price={f.latest_price ?? last.c} assetKey={assetKey} />}
 
       <p className="lede">
         {[label((cl.trend || {}).label), label((cl.stretch || {}).label), label((cl.flow || {}).label)].filter(Boolean).join(" · ")}
         {m != null ? " · " + T("news: {mood}", { mood: COVERAGE(m) }) : ""}
-        {wind && wind !== "neither" ? " · " + (wind === "headwind" ? T("the Tide is a headwind") : T("the Tide is a tailwind")) : ""}
+        {!cf && wind && wind !== "neither" ? " · " + (wind === "headwind" ? T("the Tide is a headwind") : T("the Tide is a tailwind")) : ""}
         {!crypto && row.next_earnings ? " · " + T("next earnings {d}", { d: dayMonthYear(row.next_earnings) }) : ""}
       </p>
 
@@ -157,7 +165,7 @@ export default function Asset({ assetKey, tab, account }) {
         {on === "sets" && <Sets assetKey={assetKey} />}
         {on === "community" && <Community row={row} score={m} />}
       </div>
-      <p className="sub" style={{ marginTop: 8 }}>{crypto ? T("Prices from Binance; derivatives from Coinalyze.") : T("Prices from Yahoo Finance.")} {T("Readings, news sentiment and Tides from MarketNavi, the same numbers as the rest of the app. Descriptive readings, not financial advice.")}</p>
+      <p className="sub" style={{ marginTop: 8 }}>{crypto ? T("Prices from Binance; derivatives from Coinalyze.") : fx ? T("Prices from Yahoo Finance.") : cf ? T("Prices from Yahoo Finance: the front futures contract.") : T("Prices from Yahoo Finance.")} {T("Readings, news sentiment and Tides from MarketNavi, the same numbers as the rest of the app. Descriptive readings, not financial advice.")}</p>
     </div>
   );
 }

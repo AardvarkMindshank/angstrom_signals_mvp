@@ -23,11 +23,11 @@ export function useFold() {
 export const tickerOf = (name, symbol) => symbol || (/\(([^()]+)\)\s*$/.exec(name || "") || [])[1] || name || "";
 
 // The asset cell's inside: logo, then the full name that turns into the ticker as the column folds.
-export function FoldName({ name, ticker, logo, href, title, children }) {
+export function FoldName({ name, ticker, logo, icon, href, title, children }) {
   const inner = <><b className="afull">{name}</b><b className="atick">{tickerOf(name, ticker)}</b></>;
   return (
     <span className="aname">
-      <Logo a={{ symbol: ticker || name }} src={logo} size={24} />
+      <Logo a={{ symbol: ticker || name, icon }} src={logo} size={24} />
       {href ? <a href={href} title={title || name}>{inner}</a> : <span className="atxt" title={title || name}>{inner}</span>}
       {children}
     </span>

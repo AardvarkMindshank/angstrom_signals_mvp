@@ -30,6 +30,7 @@ export function warm(market) {
 // The markets this member trades, one after the other (gentle on the service).
 export async function warmAll(settings) {
   const s = settings || {};
-  const markets = [s.trade_crypto !== false && "crypto", s.trade_equities !== false && "equity"].filter(Boolean);
+  const markets = [s.trade_crypto !== false && "crypto", s.trade_equities !== false && "equity",
+    s.trade_commodities !== false && "commodity", s.trade_forex !== false && "forex"].filter(Boolean);
   for (const m of markets) await warm(m);
 }

@@ -1034,7 +1034,7 @@ _signals_cache = Cache(300, 2000)      # 5 minutes (8 Dec 2026, was 1); a watchl
 
 
 @app.get("/signals")
-def signals(market: str = Query(..., pattern="^(crypto|equity)$"), lang: str = Query("en", max_length=8),
+def signals(market: str = Query(..., pattern="^(crypto|equity|commodity|forex)$"), lang: str = Query("en", max_length=8),
             mode: str | None = Query(None, pattern="^(watchlist|funnel)$"), pick: str | None = Query(None, max_length=60),
             stage: str | None = Query(None, max_length=30), fresh: bool = Query(False), who: Member = Depends(member)):
     from service import signals as sig

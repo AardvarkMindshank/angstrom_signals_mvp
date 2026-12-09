@@ -2,6 +2,7 @@
 // app and the background worker fill (asset_market, the crypto and equity universes, readings_daily, tides_daily),
 // so every number matches the rest of MarketNavi. Member rows (alerts, trades, watchlists) go through the row rules.
 import { supabase, me } from "./supabase.js";
+import { cfSearchList, cfOf } from "./markets.js";
 
 const must = ({ data, error }) => { if (error) throw error; return data; };
 const once = (fn) => { let p = null; const get = () => (p = p || fn().catch((e) => { p = null; throw e; })); get.reset = () => { p = null; }; return get; };
@@ -23,7 +24,7 @@ export const universe = once(async () => {
     name: r.name, rank: r.rank, pair: r.pair }));
   const equity = (e.data || []).map((r) => ({ key: keyFor("equity", r.ticker), kind: "equity", id: r.ticker, symbol: r.ticker,
     name: r.name, rank: r.rank, sector: r.sector }));
-  return [...crypto, ...equity];
+  return [...crypto, ...cfSearchList(), ...equity.filter((a) => !cfOf(a.id))];
 });
 
 export const watchlists = once(async () => {

@@ -53,7 +53,8 @@ export function HeadLinks({ ins, crypto, symbol }) {
   return <LinkRow links={ins.links} stock={!crypto} symbol={symbol} />;
 }
 
-function Range52({ bars, price }) {
+export function Range52({ bars, price, fmt }) {
+  const money = fmt || usd;
   const r = yearRange(bars, price);
   if (!r) return null;
   const at = Math.round(r.pos * 100);
@@ -66,7 +67,7 @@ function Range52({ bars, price }) {
         <i className="innow" style={{ left: at + "%" }} />
         <span className="innowl" style={{ left: Math.max(4, Math.min(96, at)) + "%" }}>{T("now")}</span>
       </div>
-      <div className="inrow ends"><span><b>{usd(r.low)}</b> <span className="m">{T("low")} · {dayMonthYear(r.lowDay)}</span></span><span><b>{usd(r.high)}</b> <span className="m">{T("high")} · {dayMonthYear(r.highDay)}</span></span></div>
+      <div className="inrow ends"><span><b>{money(r.low)}</b> <span className="m">{T("low")} · {dayMonthYear(r.lowDay)}</span></span><span><b>{money(r.high)}</b> <span className="m">{T("high")} · {dayMonthYear(r.highDay)}</span></span></div>
       <span className="inp">
         {r.belowHigh < 0.5 ? T("At the year's high.") : r.pos >= 0.5 ? T("{p}% below the year's high.", { p: r.belowHigh.toFixed(1) }) : T("{p}% above the year's low.", { p: r.aboveLow.toFixed(1) })}
         {" "}{T("The shaded part is where the price spent most of the year.")}

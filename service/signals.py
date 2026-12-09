@@ -24,7 +24,17 @@ _lock = threading.Lock()
 _funnels_seen: dict = {}         # (member, market, what they've seen) -> (time, the funnels with their states), kept briefly
 FUNNEL_KEEP = 120                # seconds: switching funnel or stage reuses them instead of reloading every funnel
 _pool = ThreadPoolExecutor(max_workers=8)    # the table's database reads, side by side (8 Dec 2026)
-KEYS = {"crypto": ("funnel_pick", "funnel_stage", "crypto_table"), "equity": ("eq_funnel_pick", "eq_funnel_stage", "equity_table")}
+KEYS = {"crypto": ("funnel_pick", "funnel_stage", "crypto_table"), "equity": ("eq_funnel_pick", "eq_funnel_stage", "equity_table"),
+        "commodity": ("co_funnel_pick", "co_funnel_stage", "commodity_table"), "forex": ("fx_funnel_pick", "fx_funnel_stage", "forex_table")}
+
+
+def own_for(p: dict, market: str) -> dict:
+    """🛢️💱 A market's watchlist (9 Dec 2026). Commodities and Forex are Yahoo tickers kept in the stock watchlist
+    (cf_markets.py): the Equities tab leaves them out, their own tabs take only theirs."""
+    import cf_markets
+    if market == "crypto":
+        return p["crypto"]
+    return {a: n for a, n in (p["stock"] or {}).items() if cf_markets.market_of(a) == market}
 
 
 def _num(v):
@@ -209,6 +219,7 @@ def _cell_out(spec: dict, cell: dict | None) -> dict | None:
 
 
 def rows_for(db, kind: str, watch: dict, specs: list[dict], fview: dict | None, own: dict) -> list[dict]:
+    import cf_markets
     import column_answers
     import funnel_view as fv
     import market_store as ms
@@ -239,7 +250,11 @@ def rows_for(db, kind: str, watch: dict, specs: list[dict], fview: dict | None, 
         row = shared.get(key) or {}
         frame = ms.frame_from_row(row)
         symbol = (name if isinstance(name, str) else aid) if kind == "Crypto" else f"{name if isinstance(name, str) else aid} ({aid})"
-        r = {"key": f"{kind}|{aid}", "id": aid, "symbol": symbol, "logo": row.get("logo_url") or "",
+        cf = cf_markets.assets().get(str(aid).upper()) if kind == "Stock" else None
+        if cf:                         # 🛢️💱 "Gold (XAU)", "EUR/USD": the list's own names, never Yahoo's tickers
+            symbol = cf["name"] if cf["market"] == "forex" else f"{cf['name']} ({cf['symbol']})"
+        r = {"key": f"{kind}|{aid}", "id": aid, "symbol": symbol, "logo": "" if cf else (row.get("logo_url") or ""),
+             **({"cf": {k: cf.get(k) for k in ("market", "group", "icon", "unit", "decimals")}} if cf else {}),
              "own": aid in own or str(aid).upper() in own, "cells": {}, "clusters": {}}
         if frame is not None and len(frame) >= 15:
             stamp = (len(frame), float(frame["close"].iloc[-1]), hour)
@@ -303,7 +318,7 @@ def build(db, uid: str, market: str, lang: str, mode: str | None, pick: str | No
         p = _prefs(db, uid)
         s = p["settings"]
         kind = "Crypto" if market == "crypto" else "Stock"
-        own = p["crypto"] if market == "crypto" else p["stock"]
+        own = own_for(p, market)
         pick_key, stage_key, mode_key = KEYS[market]
         mode = mode or ("funnel" if s.get(mode_key) == "funnel" else "watchlist")
         pick = pick or s.get(pick_key)

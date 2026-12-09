@@ -1,4 +1,5 @@
 import { flagOf, countryName } from "../../components/MemberCard.jsx";
+import { MARKETS, marketLabel, marketOfKey, cfOf } from "../../lib/markets.js";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { TwoStepSettings } from "../../components/TwoStep.jsx";
 import Icon, { Lead, plain, Tile } from "../../components/Icon.jsx";
@@ -274,35 +275,45 @@ function Display({ s, set }) {
 
 // ---- Markets & watchlists ---------------------------------------------------------------------------------------------
 
+// 🛢️💱 Four markets (9 Dec 2026): each one on or off. At least one stays on. Commodities and Forex live in the equity
+// watchlist (they are priced like equities), so their lists here are that watchlist's entries for their market.
+const MARKET_KEYS = { crypto: "trade_crypto", equity: "trade_equities", commodity: "trade_commodities", forex: "trade_forex" };
 function Markets({ s, set, prefs, setPrefs, flash }) {
-  const crypto = s.trade_crypto !== false, equity = s.trade_equities !== false;
-  const markets = crypto && equity ? "both" : crypto ? "crypto" : "equity";
+  const on = (m) => s[MARKET_KEYS[m]] !== false;
+  const count = MARKETS.filter(on).length;
+  const helps = { crypto: T("Coins, from Binance and CoinGecko."), equity: T("US shares, from Yahoo."),
+    commodity: T("Metals, energy, grains and softs: 16 futures markets."), forex: T("Currency pairs and the US dollar index: 16 markets.") };
+  const only = (m) => Object.fromEntries(Object.entries(prefs.equity || {}).filter(([id]) => marketOfKey(keyFor("equity", id)) === m));
+  const setOnly = (m) => (l) => setPrefs((p) => ({ ...p, equity: { ...Object.fromEntries(Object.entries(p.equity || {}).filter(([id]) => marketOfKey(keyFor("equity", id)) !== m)), ...l } }));
   return (
     <>
-      <Section title={T("Markets you trade")}>
-        <Row title="" help={T("Which markets the app shows: tables, alerts and the daily summary.")}>
-          <Seg label={T("Markets you trade")} value={markets} options={[["crypto", T("Crypto")], ["equity", T("Equities")], ["both", T("Both")]]}
-            onChange={(v) => set({ trade_crypto: v !== "equity", trade_equities: v !== "crypto" })} />
-        </Row>
+      <Section title={T("Markets you trade")} sub={T("Which markets the app shows: tables, alerts and the daily summary.")}>
+        {MARKETS.map((m) => (
+          <Row key={m} title={marketLabel(m)} help={helps[m]}>
+            <Switch label={marketLabel(m)} on={on(m)} onChange={(v) => { if (v || count > 1) set({ [MARKET_KEYS[m]]: v }); }} />
+          </Row>
+        ))}
       </Section>
       <Watchlist kind="crypto" title={T("Crypto watchlist")} list={prefs.crypto} setList={(l) => setPrefs((p) => ({ ...p, crypto: l }))} flash={flash} />
-      <Watchlist kind="equity" title={T("Equity watchlist")} list={prefs.equity} setList={(l) => setPrefs((p) => ({ ...p, equity: l }))} flash={flash} />
+      <Watchlist kind="equity" market="equity" title={T("Equity watchlist")} list={only("equity")} setList={setOnly("equity")} flash={flash} />
+      <Watchlist kind="equity" market="commodity" title={T("Commodities watchlist")} list={only("commodity")} setList={setOnly("commodity")} flash={flash} />
+      <Watchlist kind="equity" market="forex" title={T("Forex watchlist")} list={only("forex")} setList={setOnly("forex")} flash={flash} />
     </>
   );
 }
 
-function Watchlist({ kind, title, list, setList, flash }) {
+function Watchlist({ kind, market, title, list, setList, flash }) {
   const later = useDelayed();
   const latest = useRef(list);
   latest.current = list;
   const [all, setAll] = useState([]);
   const [q, setQ] = useState("");
-  useEffect(() => { universe().then((u) => setAll(u.filter((a) => a.kind === kind))).catch(() => {}); }, [kind]);
+  useEffect(() => { universe().then((u) => setAll(u.filter((a) => a.kind === (market || kind)))).catch(() => {}); }, [kind, market]);
   const ids = Object.keys(list || {});
   const hits = useMemo(() => match(all, q, new Set(), 6).filter((a) => !ids.includes(a.id)), [all, q, ids.join(",")]);
   // Each add or remove is saved on its own (acct.watchSet), so it never undoes an asset added meanwhile elsewhere.
   const change = async (next, id, name) => { setList(next); try { await acct.watchSet(kind, id, name); watchlists.reset(); flash(true); } catch (e) { flash(false); } };
-  const label = (id) => { const v = list[id]; return typeof v === "string" ? v : id; };
+  const label = (id) => { const c = cfOf(id); if (c) return c.name; const v = list[id]; return typeof v === "string" ? v : id; };
   return (
     <Section title={title} sub={T("The app's tables, alerts and daily summary follow these.")}>
       <div className="wl">
@@ -317,7 +328,7 @@ function Watchlist({ kind, title, list, setList, flash }) {
         {!ids.length && <span className="m">{T("Nothing here yet.")}</span>}
       </div>
       <div className="wladd">
-        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={kind === "crypto" ? T("Add a coin, e.g. Solana") : T("Add a company, e.g. Microsoft")} aria-label={T("Add to watchlist")} />
+        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={kind === "crypto" ? T("Add a coin, e.g. Solana") : market === "commodity" ? T("Add a commodity, e.g. Gold") : market === "forex" ? T("Add a currency pair, e.g. EUR/USD") : T("Add a company, e.g. Microsoft")} aria-label={T("Add to watchlist")} />
         {q.trim() && (
           <div className="wlhits">
             {hits.map((a) => <button key={a.id} type="button" onClick={() => { const nm = kind === "crypto" ? coinLabel(a.name, a.symbol) : a.name; change({ ...list, [a.id]: nm }, a.id, nm); setQ(""); }}><b>{a.symbol}</b> <span className="m">{a.name}</span> <span className="add">+ {T("Add")}</span></button>)}
