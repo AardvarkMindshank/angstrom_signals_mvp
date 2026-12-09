@@ -1,5 +1,5 @@
 {
- "built_at": "2026-12-09T01:15:36.055678+00:00",
+ "built_at": "2026-12-09T12:45:27.643945+00:00",
  "rules": {
   "top": 500,
   "min_volume_usd": 250000,
@@ -95,7 +95,7 @@
    "name": "Monero",
    "rank": 15,
    "pair": "yahoo:XMR-USD",
-   "volume_usd": 42284934,
+   "volume_usd": 41655378,
    "listed_since": "2017-11-09",
    "days": 3317
   },
@@ -130,24 +130,24 @@
    "days": 3114
   },
   {
-   "id": "near",
-   "symbol": "NEAR",
-   "name": "NEAR Protocol",
-   "rank": 22,
-   "pair": "NEARUSDT",
-   "volume_usd": 74915972,
-   "listed_since": "2020-10-14",
-   "days": 2247
-  },
-  {
    "id": "bitcoin-cash",
    "symbol": "BCH",
    "name": "Bitcoin Cash",
-   "rank": 23,
+   "rank": 22,
    "pair": "BCHUSDT",
    "volume_usd": 6408107,
    "listed_since": "2019-11-28",
    "days": 2568
+  },
+  {
+   "id": "near",
+   "symbol": "NEAR",
+   "name": "NEAR Protocol",
+   "rank": 23,
+   "pair": "NEARUSDT",
+   "volume_usd": 74915972,
+   "listed_since": "2020-10-14",
+   "days": 2247
   },
   {
    "id": "litecoin",
@@ -183,7 +183,7 @@
    "id": "uniswap",
    "symbol": "UNI",
    "name": "Uniswap",
-   "rank": 33,
+   "rank": 32,
    "pair": "UNIUSDT",
    "volume_usd": 34093547,
    "listed_since": "2020-09-17",
@@ -193,7 +193,7 @@
    "id": "hedera-hashgraph",
    "symbol": "HBAR",
    "name": "Hedera",
-   "rank": 38,
+   "rank": 37,
    "pair": "HBARUSDT",
    "volume_usd": 6623180,
    "listed_since": "2019-09-29",
@@ -203,7 +203,7 @@
    "id": "shiba-inu",
    "symbol": "SHIB",
    "name": "Shiba Inu",
-   "rank": 40,
+   "rank": 39,
    "pair": "SHIBUSDT",
    "volume_usd": 2179755,
    "listed_since": "2021-05-10",
@@ -243,7 +243,7 @@
    "id": "ethena",
    "symbol": "ENA",
    "name": "Ethena",
-   "rank": 48,
+   "rank": 50,
    "pair": "ENAUSDT",
    "volume_usd": 23068104,
    "listed_since": "2024-04-02",
@@ -253,7 +253,7 @@
    "id": "aave",
    "symbol": "AAVE",
    "name": "Aave",
-   "rank": 53,
+   "rank": 52,
    "pair": "AAVEUSDT",
    "volume_usd": 12068095,
    "listed_since": "2020-10-15",
@@ -273,9 +273,9 @@
    "id": "pieverse",
    "symbol": "PIEVERSE",
    "name": "Pieverse",
-   "rank": 59,
+   "rank": 58,
    "pair": "yahoo:PIEVERSE-USD",
-   "volume_usd": 34474979,
+   "volume_usd": 22944863,
    "listed_since": "2025-11-14",
    "days": 390
   },
@@ -370,40 +370,40 @@
    "days": 1234
   },
   {
-   "id": "kaspa",
-   "symbol": "KAS",
-   "name": "Kaspa",
-   "rank": 76,
-   "pair": "yahoo:KAS-USD",
-   "volume_usd": 11419831,
-   "listed_since": "2022-06-01",
-   "days": 1652
-  },
-  {
-   "id": "midnight-3",
-   "symbol": "NIGHT",
-   "name": "Midnight",
-   "rank": 75,
-   "pair": "NIGHTUSDT",
-   "volume_usd": 4609831,
-   "listed_since": "2026-03-11",
-   "days": 273
-  },
-  {
    "id": "ethereum-classic",
    "symbol": "ETC",
    "name": "Ethereum Classic",
-   "rank": 77,
+   "rank": 75,
    "pair": "ETCUSDT",
    "volume_usd": 1452858,
    "listed_since": "2018-06-12",
    "days": 3102
   },
   {
+   "id": "midnight-3",
+   "symbol": "NIGHT",
+   "name": "Midnight",
+   "rank": 77,
+   "pair": "NIGHTUSDT",
+   "volume_usd": 4609831,
+   "listed_since": "2026-03-11",
+   "days": 273
+  },
+  {
+   "id": "kaspa",
+   "symbol": "KAS",
+   "name": "Kaspa",
+   "rank": 78,
+   "pair": "yahoo:KAS-USD",
+   "volume_usd": 9977338,
+   "listed_since": "2022-06-01",
+   "days": 1652
+  },
+  {
    "id": "arbitrum",
    "symbol": "ARB",
    "name": "Arbitrum",
-   "rank": 78,
+   "rank": 80,
    "pair": "ARBUSDT",
    "volume_usd": 6644696,
    "listed_since": "2023-03-23",
@@ -423,7 +423,7 @@
    "id": "polygon-ecosystem-token",
    "symbol": "POL",
    "name": "POL (ex-MATIC)",
-   "rank": 82,
+   "rank": 83,
    "pair": "POLUSDT",
    "volume_usd": 2685729,
    "listed_since": "2024-09-13",
@@ -443,7 +443,7 @@
    "id": "cosmos",
    "symbol": "ATOM",
    "name": "Cosmos Hub",
-   "rank": 87,
+   "rank": 88,
    "pair": "ATOMUSDT",
    "volume_usd": 1618585,
    "listed_since": "2019-04-29",
@@ -453,9 +453,9 @@
    "id": "beldex",
    "symbol": "BDX",
    "name": "Beldex",
-   "rank": 88,
+   "rank": 89,
    "pair": "yahoo:BDX-USD",
-   "volume_usd": 5243113,
+   "volume_usd": 5390042,
    "listed_since": "2019-06-07",
    "days": 2742
   },
@@ -463,7 +463,7 @@
    "id": "nexo",
    "symbol": "NEXO",
    "name": "NEXO",
-   "rank": 91,
+   "rank": 90,
    "pair": "NEXOUSDT",
    "volume_usd": 692755,
    "listed_since": "2022-04-29",
@@ -480,44 +480,44 @@
    "days": 2240
   },
   {
-   "id": "xdce-crowd-sale",
-   "symbol": "XDC",
-   "name": "XDC Network",
-   "rank": 94,
-   "pair": "yahoo:XDC-USD",
-   "volume_usd": 13863269,
-   "listed_since": "2018-04-13",
-   "days": 3162
-  },
-  {
    "id": "bianrensheng",
    "symbol": "\u5e01\u5b89\u4eba\u751f",
    "name": "\u5e01\u5b89\u4eba\u751f (BinanceLife)",
-   "rank": 97,
+   "rank": 96,
    "pair": "\u5e01\u5b89\u4eba\u751fUSDT",
    "volume_usd": 1594824,
    "listed_since": "2026-01-07",
    "days": 336
   },
   {
-   "id": "pancakeswap-token",
-   "symbol": "CAKE",
-   "name": "PancakeSwap",
-   "rank": 99,
-   "pair": "CAKEUSDT",
-   "volume_usd": 1952632,
-   "listed_since": "2021-02-19",
-   "days": 2119
+   "id": "xdce-crowd-sale",
+   "symbol": "XDC",
+   "name": "XDC Network",
+   "rank": 97,
+   "pair": "yahoo:XDC-USD",
+   "volume_usd": 9688563,
+   "listed_since": "2018-04-13",
+   "days": 3162
   },
   {
    "id": "layerzero",
    "symbol": "ZRO",
    "name": "LayerZero",
-   "rank": 100,
+   "rank": 99,
    "pair": "ZROUSDT",
    "volume_usd": 6936392,
    "listed_since": "2024-06-20",
    "days": 902
+  },
+  {
+   "id": "pancakeswap-token",
+   "symbol": "CAKE",
+   "name": "PancakeSwap",
+   "rank": 100,
+   "pair": "CAKEUSDT",
+   "volume_usd": 1952632,
+   "listed_since": "2021-02-19",
+   "days": 2119
   },
   {
    "id": "blockstack",
@@ -530,20 +530,10 @@
    "days": 2602
   },
   {
-   "id": "starknet",
-   "symbol": "STRK",
-   "name": "Starknet",
-   "rank": 102,
-   "pair": "STRKUSDT",
-   "volume_usd": 3139327,
-   "listed_since": "2024-02-20",
-   "days": 1023
-  },
-  {
    "id": "dash",
    "symbol": "DASH",
    "name": "Dash",
-   "rank": 103,
+   "rank": 102,
    "pair": "DASHUSDT",
    "volume_usd": 2879045,
    "listed_since": "2019-03-28",
@@ -553,7 +543,7 @@
    "id": "ether-fi",
    "symbol": "ETHFI",
    "name": "Ether.fi",
-   "rank": 104,
+   "rank": 103,
    "pair": "ETHFIUSDT",
    "volume_usd": 2773654,
    "listed_since": "2024-03-18",
@@ -563,9 +553,9 @@
    "id": "flare-networks",
    "symbol": "FLR",
    "name": "Flare",
-   "rank": 106,
+   "rank": 104,
    "pair": "yahoo:FLR-USD",
-   "volume_usd": 1668503,
+   "volume_usd": 1647138,
    "listed_since": "2023-01-10",
    "days": 1429
   },
@@ -573,7 +563,7 @@
    "id": "vechain",
    "symbol": "VET",
    "name": "VeChain",
-   "rank": 107,
+   "rank": 105,
    "pair": "VETUSDT",
    "volume_usd": 618507,
    "listed_since": "2018-07-25",
@@ -590,14 +580,34 @@
    "days": 2246
   },
   {
+   "id": "starknet",
+   "symbol": "STRK",
+   "name": "Starknet",
+   "rank": 109,
+   "pair": "STRKUSDT",
+   "volume_usd": 3139327,
+   "listed_since": "2024-02-20",
+   "days": 1023
+  },
+  {
    "id": "pyth-network",
    "symbol": "PYTH",
    "name": "Pyth Network",
-   "rank": 113,
+   "rank": 112,
    "pair": "PYTHUSDT",
    "volume_usd": 1960674,
    "listed_since": "2024-02-02",
    "days": 1041
+  },
+  {
+   "id": "bittorrent",
+   "symbol": "BTT",
+   "name": "BitTorrent",
+   "rank": 113,
+   "pair": "yahoo:BTT-USD",
+   "volume_usd": 22223325,
+   "listed_since": "2019-01-31",
+   "days": 2869
   },
   {
    "id": "raydium",
@@ -610,64 +620,54 @@
    "days": 1947
   },
   {
-   "id": "bitcoin-cash-sv",
-   "symbol": "BSV",
-   "name": "Bitcoin SV",
-   "rank": 115,
-   "pair": "yahoo:BSV-USD",
-   "volume_usd": 15656721,
-   "listed_since": "2018-11-09",
-   "days": 2952
-  },
-  {
    "id": "aptos",
    "symbol": "APT",
    "name": "Aptos",
-   "rank": 116,
+   "rank": 115,
    "pair": "APTUSDT",
    "volume_usd": 2932573,
    "listed_since": "2022-10-19",
    "days": 1512
   },
   {
-   "id": "bittorrent",
-   "symbol": "BTT",
-   "name": "BitTorrent",
+   "id": "bitcoin-cash-sv",
+   "symbol": "BSV",
+   "name": "Bitcoin SV",
    "rank": 117,
-   "pair": "yahoo:BTT-USD",
-   "volume_usd": 13835957,
-   "listed_since": "2019-01-31",
-   "days": 2869
+   "pair": "yahoo:BSV-USD",
+   "volume_usd": 15037615,
+   "listed_since": "2018-11-09",
+   "days": 2952
   },
   {
    "id": "sun-token",
    "symbol": "SUN",
    "name": "Sun Token",
-   "rank": 123,
+   "rank": 124,
    "pair": "SUNUSDT",
    "volume_usd": 319158,
    "listed_since": "2020-09-21",
    "days": 2270
   },
   {
-   "id": "celestia",
-   "symbol": "TIA",
-   "name": "Celestia",
-   "rank": 127,
-   "pair": "TIAUSDT",
-   "volume_usd": 2815021,
-   "listed_since": "2023-10-31",
-   "days": 1135
-  },
-  {
    "id": "kite-2",
    "symbol": "KITE",
    "name": "Kite",
-   "rank": 130,
+   "rank": 126,
    "pair": "KITEUSDT",
    "volume_usd": 2040944,
    "listed_since": "2025-11-03",
    "days": 401
+  },
+  {
+   "id": "celestia",
+   "symbol": "TIA",
+   "name": "Celestia",
+   "rank": 128,
+   "pair": "TIAUSDT",
+   "volume_usd": 2815021,
+   "listed_since": "2023-10-31",
+   "days": 1135
   },
   {
    "id": "official-trump",
@@ -680,24 +680,24 @@
    "days": 689
   },
   {
+   "id": "falcon-finance-ff",
+   "symbol": "FF",
+   "name": "Falcon Finance",
+   "rank": 134,
+   "pair": "FFUSDT",
+   "volume_usd": 1406311,
+   "listed_since": "2025-09-29",
+   "days": 436
+  },
+  {
    "id": "tezos",
    "symbol": "XTZ",
    "name": "Tezos",
-   "rank": 134,
+   "rank": 138,
    "pair": "XTZUSDT",
    "volume_usd": 348375,
    "listed_since": "2019-09-24",
    "days": 2633
-  },
-  {
-   "id": "pudgy-penguins",
-   "symbol": "PENGU",
-   "name": "Pudgy Penguins",
-   "rank": 137,
-   "pair": "PENGUUSDT",
-   "volume_usd": 3353481,
-   "listed_since": "2024-12-17",
-   "days": 722
   },
   {
    "id": "terra-luna",
@@ -710,10 +710,20 @@
    "days": 1552
   },
   {
+   "id": "pudgy-penguins",
+   "symbol": "PENGU",
+   "name": "Pudgy Penguins",
+   "rank": 140,
+   "pair": "PENGUUSDT",
+   "volume_usd": 3353481,
+   "listed_since": "2024-12-17",
+   "days": 722
+  },
+  {
    "id": "sei-network",
    "symbol": "SEI",
    "name": "Sei",
-   "rank": 140,
+   "rank": 141,
    "pair": "SEIUSDT",
    "volume_usd": 1984416,
    "listed_since": "2023-08-15",
@@ -730,16 +740,6 @@
    "days": 2307
   },
   {
-   "id": "fetch-ai",
-   "symbol": "FET",
-   "name": "Artificial Superintelligence Alliance",
-   "rank": 143,
-   "pair": "FETUSDT",
-   "volume_usd": 7022380,
-   "listed_since": "2019-02-28",
-   "days": 2841
-  },
-  {
    "id": "world-liberty-financial",
    "symbol": "WLFI",
    "name": "World Liberty Financial",
@@ -750,44 +750,44 @@
    "days": 464
   },
   {
-   "id": "falcon-finance-ff",
-   "symbol": "FF",
-   "name": "Falcon Finance",
-   "rank": 149,
-   "pair": "FFUSDT",
-   "volume_usd": 1406311,
-   "listed_since": "2025-09-29",
-   "days": 436
-  },
-  {
    "id": "beam-2",
    "symbol": "BEAM",
    "name": "Beam",
-   "rank": 150,
+   "rank": 149,
    "pair": "yahoo:BEAM-USD",
-   "volume_usd": 4169227,
+   "volume_usd": 4330548,
    "listed_since": "2019-01-17",
    "days": 2883
   },
   {
-   "id": "virtual-protocol",
-   "symbol": "VIRTUAL",
-   "name": "Virtuals Protocol",
-   "rank": 155,
-   "pair": "VIRTUALUSDT",
-   "volume_usd": 1628744,
-   "listed_since": "2025-04-11",
-   "days": 607
+   "id": "fetch-ai",
+   "symbol": "FET",
+   "name": "Artificial Superintelligence Alliance",
+   "rank": 150,
+   "pair": "FETUSDT",
+   "volume_usd": 7022380,
+   "listed_since": "2019-02-28",
+   "days": 2841
   },
   {
    "id": "sentient",
    "symbol": "SENT",
    "name": "Sentient",
-   "rank": 156,
+   "rank": 155,
    "pair": "SENTUSDT",
    "volume_usd": 1871161,
    "listed_since": "2026-01-22",
    "days": 321
+  },
+  {
+   "id": "virtual-protocol",
+   "symbol": "VIRTUAL",
+   "name": "Virtuals Protocol",
+   "rank": 156,
+   "pair": "VIRTUALUSDT",
+   "volume_usd": 1628744,
+   "listed_since": "2025-04-11",
+   "days": 607
   },
   {
    "id": "pendle",
@@ -813,7 +813,7 @@
    "id": "the-graph",
    "symbol": "GRT",
    "name": "The Graph",
-   "rank": 165,
+   "rank": 164,
    "pair": "GRTUSDT",
    "volume_usd": 440670,
    "listed_since": "2020-12-17",
@@ -823,7 +823,7 @@
    "id": "lido-dao",
    "symbol": "LDO",
    "name": "Lido DAO",
-   "rank": 164,
+   "rank": 166,
    "pair": "LDOUSDT",
    "volume_usd": 1376075,
    "listed_since": "2022-05-09",
@@ -833,31 +833,31 @@
    "id": "kaia",
    "symbol": "KAIA",
    "name": "Kaia",
-   "rank": 168,
+   "rank": 167,
    "pair": "KAIAUSDT",
    "volume_usd": 557735,
    "listed_since": "2024-10-31",
    "days": 769
   },
   {
-   "id": "conflux-token",
-   "symbol": "CFX",
-   "name": "Conflux",
-   "rank": 170,
-   "pair": "CFXUSDT",
-   "volume_usd": 648046,
-   "listed_since": "2021-03-29",
-   "days": 2081
-  },
-  {
    "id": "thorchain",
    "symbol": "RUNE",
    "name": "THORChain",
-   "rank": 171,
+   "rank": 170,
    "pair": "RUNEUSDT",
    "volume_usd": 992127,
    "listed_since": "2020-09-04",
    "days": 2287
+  },
+  {
+   "id": "conflux-token",
+   "symbol": "CFX",
+   "name": "Conflux",
+   "rank": 172,
+   "pair": "CFXUSDT",
+   "volume_usd": 648046,
+   "listed_since": "2021-03-29",
+   "days": 2081
   },
   {
    "id": "optimism",
@@ -873,7 +873,7 @@
    "id": "floki",
    "symbol": "FLOKI",
    "name": "FLOKI",
-   "rank": 179,
+   "rank": 178,
    "pair": "FLOKIUSDT",
    "volume_usd": 598166,
    "listed_since": "2023-05-05",
@@ -883,9 +883,9 @@
    "id": "zebec-network",
    "symbol": "ZBCN",
    "name": "Zebec Network",
-   "rank": 184,
+   "rank": 185,
    "pair": "yahoo:ZBCN-USD",
-   "volume_usd": 7449511,
+   "volume_usd": 7524468,
    "listed_since": "2024-04-06",
    "days": 977
   },
@@ -893,67 +893,57 @@
    "id": "gmt-token",
    "symbol": "GOMINING",
    "name": "GoMining Token",
-   "rank": 186,
+   "rank": 182,
    "pair": "yahoo:GOMINING-USD",
-   "volume_usd": 11323785,
+   "volume_usd": 10990254,
    "listed_since": "2024-04-28",
    "days": 955
-  },
-  {
-   "id": "usdai",
-   "symbol": "USDAI",
-   "name": "USDai",
-   "rank": 191,
-   "pair": "yahoo:USDAI-USD",
-   "volume_usd": 3616141,
-   "listed_since": "2025-10-03",
-   "days": 432
   },
   {
    "id": "iota",
    "symbol": "IOTA",
    "name": "IOTA",
-   "rank": 188,
+   "rank": 187,
    "pair": "IOTAUSDT",
    "volume_usd": 344227,
    "listed_since": "2018-05-31",
    "days": 3114
   },
   {
-   "id": "akash-network",
-   "symbol": "AKT",
-   "name": "Akash Network",
-   "rank": 192,
-   "pair": "yahoo:AKT-USD",
-   "volume_usd": 2274000,
-   "listed_since": "2020-10-20",
-   "days": 2241
-  },
-  {
    "id": "arweave",
    "symbol": "AR",
    "name": "Arweave",
-   "rank": 193,
+   "rank": 190,
    "pair": "ARUSDT",
    "volume_usd": 1362525,
    "listed_since": "2021-05-14",
    "days": 2035
   },
   {
-   "id": "dogwifcoin",
-   "symbol": "WIF",
-   "name": "dogwifhat",
-   "rank": 198,
-   "pair": "WIFUSDT",
-   "volume_usd": 1084959,
-   "listed_since": "2024-03-05",
-   "days": 1009
+   "id": "usdai",
+   "symbol": "USDAI",
+   "name": "USDai",
+   "rank": 192,
+   "pair": "yahoo:USDAI-USD",
+   "volume_usd": 3654339,
+   "listed_since": "2025-10-03",
+   "days": 432
+  },
+  {
+   "id": "akash-network",
+   "symbol": "AKT",
+   "name": "Akash Network",
+   "rank": 195,
+   "pair": "yahoo:AKT-USD",
+   "volume_usd": 1403504,
+   "listed_since": "2020-10-20",
+   "days": 2241
   },
   {
    "id": "plasma",
    "symbol": "XPL",
    "name": "Plasma",
-   "rank": 196,
+   "rank": 197,
    "pair": "XPLUSDT",
    "volume_usd": 4584230,
    "listed_since": "2025-09-25",
@@ -970,30 +960,40 @@
    "days": 1855
   },
   {
-   "id": "kamino",
-   "symbol": "KMNO",
-   "name": "Kamino",
-   "rank": 203,
-   "pair": "KMNOUSDT",
-   "volume_usd": 360745,
-   "listed_since": "2025-05-06",
-   "days": 582
-  },
-  {
    "id": "theta-token",
    "symbol": "THETA",
    "name": "Theta Network",
-   "rank": 205,
+   "rank": 204,
    "pair": "THETAUSDT",
    "volume_usd": 452333,
    "listed_since": "2019-04-10",
    "days": 2800
   },
   {
+   "id": "kamino",
+   "symbol": "KMNO",
+   "name": "Kamino",
+   "rank": 205,
+   "pair": "KMNOUSDT",
+   "volume_usd": 360745,
+   "listed_since": "2025-05-06",
+   "days": 582
+  },
+  {
+   "id": "dogwifcoin",
+   "symbol": "WIF",
+   "name": "dogwifhat",
+   "rank": 206,
+   "pair": "WIFUSDT",
+   "volume_usd": 1084959,
+   "listed_since": "2024-03-05",
+   "days": 1009
+  },
+  {
    "id": "sonic-3",
    "symbol": "S",
    "name": "Sonic",
-   "rank": 213,
+   "rank": 214,
    "pair": "SUSDT",
    "volume_usd": 953814,
    "listed_since": "2025-01-16",
@@ -1013,41 +1013,31 @@
    "id": "zama",
    "symbol": "ZAMA",
    "name": "Zama",
-   "rank": 217,
+   "rank": 223,
    "pair": "ZAMAUSDT",
    "volume_usd": 2279883,
    "listed_since": "2026-02-02",
    "days": 310
   },
   {
-   "id": "zetachain",
-   "symbol": "ZETA",
-   "name": "ZetaChain",
-   "rank": 222,
-   "pair": "yahoo:ZETA-USD",
-   "volume_usd": 144942814,
-   "listed_since": "2023-11-29",
-   "days": 1106
+   "id": "trust-wallet-token",
+   "symbol": "TWT",
+   "name": "Trust Wallet",
+   "rank": 224,
+   "pair": "TWTUSDT",
+   "volume_usd": 432529,
+   "listed_since": "2021-01-27",
+   "days": 2142
   },
   {
    "id": "sosovalue",
    "symbol": "SOSO",
    "name": "SoSoValue",
-   "rank": 223,
+   "rank": 227,
    "pair": "yahoo:SOSO-USD",
-   "volume_usd": 3758838,
+   "volume_usd": 3543692,
    "listed_since": "2025-04-01",
    "days": 617
-  },
-  {
-   "id": "trust-wallet-token",
-   "symbol": "TWT",
-   "name": "Trust Wallet",
-   "rank": 225,
-   "pair": "TWTUSDT",
-   "volume_usd": 432529,
-   "listed_since": "2021-01-27",
-   "days": 2142
   },
   {
    "id": "decentraland",
@@ -1063,71 +1053,71 @@
    "id": "neo",
    "symbol": "NEO",
    "name": "NEO",
-   "rank": 230,
+   "rank": 229,
    "pair": "NEOUSDT",
    "volume_usd": 322432,
    "listed_since": "2017-11-20",
    "days": 3306
   },
   {
-   "id": "instadapp",
-   "symbol": "FLUID",
-   "name": "Fluid",
-   "rank": 234,
-   "pair": "yahoo:FLUID-USD",
-   "volume_usd": 1323398,
-   "listed_since": "2021-11-16",
-   "days": 1849
-  },
-  {
-   "id": "vaulta",
-   "symbol": "A",
-   "name": "Vaulta",
-   "rank": 235,
-   "pair": "AUSDT",
-   "volume_usd": 366536,
-   "listed_since": "2025-05-28",
-   "days": 560
-  },
-  {
    "id": "meteora",
    "symbol": "MET",
    "name": "Meteora",
-   "rank": 236,
+   "rank": 232,
    "pair": "METUSDT",
    "volume_usd": 951331,
    "listed_since": "2025-11-13",
    "days": 391
   },
   {
+   "id": "syrup",
+   "symbol": "SYRUP",
+   "name": "Maple Finance",
+   "rank": 234,
+   "pair": "SYRUPUSDT",
+   "volume_usd": 1344879,
+   "listed_since": "2025-05-06",
+   "days": 582
+  },
+  {
+   "id": "vaulta",
+   "symbol": "A",
+   "name": "Vaulta",
+   "rank": 237,
+   "pair": "AUSDT",
+   "volume_usd": 366536,
+   "listed_since": "2025-05-28",
+   "days": 560
+  },
+  {
    "id": "axie-infinity",
    "symbol": "AXS",
    "name": "Axie Infinity",
-   "rank": 237,
+   "rank": 238,
    "pair": "AXSUSDT",
    "volume_usd": 515139,
    "listed_since": "2020-11-04",
    "days": 2226
   },
   {
-   "id": "origintrail",
-   "symbol": "TRAC",
-   "name": "OriginTrail",
-   "rank": 239,
-   "pair": "yahoo:TRAC-USD",
-   "volume_usd": 1793014,
-   "listed_since": "2018-01-25",
-   "days": 3240
-  },
-  {
    "id": "prometeus",
    "symbol": "PROM",
    "name": "Prom",
-   "rank": 241,
+   "rank": 239,
    "pair": "PROMUSDT",
    "volume_usd": 2325278,
    "listed_since": "2023-03-17",
    "days": 1363
+  },
+  {
+   "id": "instadapp",
+   "symbol": "FLUID",
+   "name": "Fluid",
+   "rank": 240,
+   "pair": "yahoo:FLUID-USD",
+   "volume_usd": 1197471,
+   "listed_since": "2021-11-16",
+   "days": 1849
   },
   {
    "id": "build-on",
@@ -1135,27 +1125,17 @@
    "name": "BUILDon",
    "rank": 242,
    "pair": "yahoo:B-USD",
-   "volume_usd": 3484175,
+   "volume_usd": 3079797,
    "listed_since": "2025-05-16",
    "days": 572
-  },
-  {
-   "id": "syrup",
-   "symbol": "SYRUP",
-   "name": "Maple Finance",
-   "rank": 243,
-   "pair": "SYRUPUSDT",
-   "volume_usd": 1344879,
-   "listed_since": "2025-05-06",
-   "days": 582
   },
   {
    "id": "ultima",
    "symbol": "ULTIMA",
    "name": "Ultima",
-   "rank": 245,
+   "rank": 243,
    "pair": "yahoo:ULTIMA-USD",
-   "volume_usd": 3802405,
+   "volume_usd": 4608612,
    "listed_since": "2023-10-26",
    "days": 1140
   },
@@ -1170,42 +1150,62 @@
    "days": 2837
   },
   {
-   "id": "the-sandbox",
-   "symbol": "SAND",
-   "name": "The Sandbox",
-   "rank": 250,
-   "pair": "SANDUSDT",
-   "volume_usd": 913595,
-   "listed_since": "2020-08-14",
-   "days": 2308
-  },
-  {
    "id": "jito-governance-token",
    "symbol": "JTO",
    "name": "Jito",
-   "rank": 251,
+   "rank": 252,
    "pair": "JTOUSDT",
    "volume_usd": 960596,
    "listed_since": "2023-12-07",
    "days": 1098
   },
   {
+   "id": "the-sandbox",
+   "symbol": "SAND",
+   "name": "The Sandbox",
+   "rank": 253,
+   "pair": "SANDUSDT",
+   "volume_usd": 913595,
+   "listed_since": "2020-08-14",
+   "days": 2308
+  },
+  {
    "id": "convex-finance",
    "symbol": "CVX",
    "name": "Convex Finance",
-   "rank": 258,
+   "rank": 259,
    "pair": "CVXUSDT",
    "volume_usd": 498867,
    "listed_since": "2021-12-23",
    "days": 1812
   },
   {
+   "id": "gmx",
+   "symbol": "GMX",
+   "name": "GMX",
+   "rank": 264,
+   "pair": "GMXUSDT",
+   "volume_usd": 276910,
+   "listed_since": "2022-10-05",
+   "days": 1526
+  },
+  {
+   "id": "kinetiq",
+   "symbol": "KNTQ",
+   "name": "Kinetiq",
+   "rank": 271,
+   "pair": "yahoo:KNTQ-USD",
+   "volume_usd": 9323625,
+   "listed_since": "2025-11-30",
+   "days": 374
+  },
+  {
    "id": "aioz-network",
    "symbol": "AIOZ",
    "name": "AIOZ Network",
-   "rank": 273,
+   "rank": 272,
    "pair": "yahoo:AIOZ-USD",
-   "volume_usd": 4342855,
+   "volume_usd": 3781283,
    "listed_since": "2021-04-02",
    "days": 2077
   },
@@ -1213,117 +1213,107 @@
    "id": "chiliz",
    "symbol": "CHZ",
    "name": "Chiliz",
-   "rank": 274,
+   "rank": 273,
    "pair": "CHZUSDT",
    "volume_usd": 643174,
    "listed_since": "2019-09-06",
    "days": 2651
   },
   {
-   "id": "gmx",
-   "symbol": "GMX",
-   "name": "GMX",
-   "rank": 278,
-   "pair": "GMXUSDT",
-   "volume_usd": 276910,
-   "listed_since": "2022-10-05",
-   "days": 1526
-  },
-  {
-   "id": "nervos-network",
-   "symbol": "CKB",
-   "name": "Nervos Network",
-   "rank": 283,
-   "pair": "CKBUSDT",
-   "volume_usd": 309089,
-   "listed_since": "2021-01-26",
-   "days": 2143
-  },
-  {
-   "id": "eigenlayer",
-   "symbol": "EIGEN",
-   "name": "EigenCloud (prev. EigenLayer)",
-   "rank": 285,
-   "pair": "EIGENUSDT",
-   "volume_usd": 1307697,
-   "listed_since": "2024-10-01",
-   "days": 799
-  },
-  {
    "id": "doublezero",
    "symbol": "2Z",
    "name": "DoubleZero",
-   "rank": 289,
+   "rank": 280,
    "pair": "2ZUSDT",
    "volume_usd": 691994,
    "listed_since": "2025-10-02",
    "days": 433
   },
   {
-   "id": "espresso",
-   "symbol": "ESP",
-   "name": "Espresso",
-   "rank": 292,
-   "pair": "ESPUSDT",
-   "volume_usd": 436490,
-   "listed_since": "2026-02-12",
-   "days": 300
-  },
-  {
    "id": "impossible-cloud-network-token",
    "symbol": "ICNT",
    "name": "Impossible Cloud Network Token",
-   "rank": 291,
+   "rank": 282,
    "pair": "yahoo:ICNT-USD",
-   "volume_usd": 7978359,
+   "volume_usd": 19172243,
    "listed_since": "2025-07-03",
    "days": 524
   },
   {
-   "id": "kinetiq",
-   "symbol": "KNTQ",
-   "name": "Kinetiq",
-   "rank": 293,
-   "pair": "yahoo:KNTQ-USD",
-   "volume_usd": 7746313,
-   "listed_since": "2025-11-30",
-   "days": 374
-  },
-  {
-   "id": "zksync",
-   "symbol": "ZK",
-   "name": "ZKsync",
-   "rank": 294,
-   "pair": "ZKUSDT",
-   "volume_usd": 1083400,
-   "listed_since": "2024-06-17",
-   "days": 905
+   "id": "eigenlayer",
+   "symbol": "EIGEN",
+   "name": "EigenCloud (prev. EigenLayer)",
+   "rank": 291,
+   "pair": "EIGENUSDT",
+   "volume_usd": 1307697,
+   "listed_since": "2024-10-01",
+   "days": 799
   },
   {
    "id": "1inch",
    "symbol": "1INCH",
    "name": "1INCH",
-   "rank": 297,
+   "rank": 292,
    "pair": "1INCHUSDT",
    "volume_usd": 385519,
    "listed_since": "2020-12-25",
    "days": 2175
   },
   {
+   "id": "espresso",
+   "symbol": "ESP",
+   "name": "Espresso",
+   "rank": 297,
+   "pair": "ESPUSDT",
+   "volume_usd": 436490,
+   "listed_since": "2026-02-12",
+   "days": 300
+  },
+  {
+   "id": "zksync",
+   "symbol": "ZK",
+   "name": "ZKsync",
+   "rank": 298,
+   "pair": "ZKUSDT",
+   "volume_usd": 1083400,
+   "listed_since": "2024-06-17",
+   "days": 905
+  },
+  {
    "id": "havven",
    "symbol": "SNX",
    "name": "Synthetix",
-   "rank": 298,
+   "rank": 299,
    "pair": "SNXUSDT",
    "volume_usd": 271409,
    "listed_since": "2020-07-09",
    "days": 2344
   },
   {
+   "id": "reserve-rights-token",
+   "symbol": "RSR",
+   "name": "Reserve Rights",
+   "rank": 302,
+   "pair": "RSRUSDT",
+   "volume_usd": 372337,
+   "listed_since": "2020-08-27",
+   "days": 2295
+  },
+  {
+   "id": "nervos-network",
+   "symbol": "CKB",
+   "name": "Nervos Network",
+   "rank": 303,
+   "pair": "CKBUSDT",
+   "volume_usd": 309089,
+   "listed_since": "2021-01-26",
+   "days": 2143
+  },
+  {
    "id": "superfarm",
    "symbol": "SUPER",
    "name": "SuperVerse",
-   "rank": 312,
+   "rank": 308,
    "pair": "SUPERUSDT",
    "volume_usd": 549133,
    "listed_since": "2021-03-25",
@@ -1333,27 +1323,17 @@
    "id": "orca",
    "symbol": "ORCA",
    "name": "Orca",
-   "rank": 313,
+   "rank": 319,
    "pair": "ORCAUSDT",
    "volume_usd": 593314,
    "listed_since": "2024-12-06",
    "days": 733
   },
   {
-   "id": "reserve-rights-token",
-   "symbol": "RSR",
-   "name": "Reserve Rights",
-   "rank": 316,
-   "pair": "RSRUSDT",
-   "volume_usd": 372337,
-   "listed_since": "2020-08-27",
-   "days": 2295
-  },
-  {
    "id": "zencash",
    "symbol": "ZEN",
    "name": "Horizen",
-   "rank": 320,
+   "rank": 325,
    "pair": "ZENUSDT",
    "volume_usd": 1072858,
    "listed_since": "2020-07-06",
@@ -1363,7 +1343,7 @@
    "id": "gala",
    "symbol": "GALA",
    "name": "GALA",
-   "rank": 325,
+   "rank": 328,
    "pair": "GALAUSDT",
    "volume_usd": 816282,
    "listed_since": "2021-09-13",
@@ -1373,231 +1353,221 @@
    "id": "plume",
    "symbol": "PLUME",
    "name": "Plume",
-   "rank": 331,
+   "rank": 330,
    "pair": "PLUMEUSDT",
    "volume_usd": 1335041,
    "listed_since": "2025-08-18",
    "days": 478
   },
   {
-   "id": "fartcoin",
-   "symbol": "FARTCOIN",
-   "name": "Fartcoin",
-   "rank": 336,
-   "pair": "yahoo:FARTCOIN-USD",
-   "volume_usd": 8274329,
-   "listed_since": "2024-10-23",
-   "days": 777
-  },
-  {
    "id": "elrond-erd-2",
    "symbol": "EGLD",
    "name": "MultiversX",
-   "rank": 337,
+   "rank": 335,
    "pair": "EGLDUSDT",
    "volume_usd": 272635,
    "listed_since": "2020-09-03",
    "days": 2288
   },
   {
-   "id": "numeraire",
-   "symbol": "NMR",
-   "name": "Numeraire",
+   "id": "fartcoin",
+   "symbol": "FARTCOIN",
+   "name": "Fartcoin",
    "rank": 338,
-   "pair": "NMRUSDT",
-   "volume_usd": 259778,
-   "listed_since": "2020-08-19",
-   "days": 2303
-  },
-  {
-   "id": "peaq-2",
-   "symbol": "PEAQ",
-   "name": "peaq",
-   "rank": 346,
-   "pair": "yahoo:PEAQ-USD",
-   "volume_usd": 1450950,
-   "listed_since": "2024-11-13",
-   "days": 756
-  },
-  {
-   "id": "walrus-2",
-   "symbol": "WAL",
-   "name": "Walrus",
-   "rank": 352,
-   "pair": "WALUSDT",
-   "volume_usd": 258868,
-   "listed_since": "2025-10-10",
-   "days": 425
-  },
-  {
-   "id": "holotoken",
-   "symbol": "HOT",
-   "name": "Holo",
-   "rank": 356,
-   "pair": "HOTUSDT",
-   "volume_usd": 456991,
-   "listed_since": "2019-02-18",
-   "days": 2851
-  },
-  {
-   "id": "newton-project",
-   "symbol": "AB",
-   "name": "AB",
-   "rank": 357,
-   "pair": "yahoo:AB-USD",
-   "volume_usd": 2431389,
-   "listed_since": "2024-04-29",
-   "days": 954
-  },
-  {
-   "id": "mina-protocol",
-   "symbol": "MINA",
-   "name": "Mina Protocol",
-   "rank": 363,
-   "pair": "MINAUSDT",
-   "volume_usd": 439547,
-   "listed_since": "2021-08-10",
-   "days": 1947
-  },
-  {
-   "id": "wink",
-   "symbol": "WIN",
-   "name": "WINkLink",
-   "rank": 373,
-   "pair": "WINUSDT",
-   "volume_usd": 291063,
-   "listed_since": "2019-08-01",
-   "days": 2687
-  },
-  {
-   "id": "zero-gravity",
-   "symbol": "0G",
-   "name": "0G",
-   "rank": 379,
-   "pair": "0GUSDT",
-   "volume_usd": 603700,
-   "listed_since": "2025-09-22",
-   "days": 443
-  },
-  {
-   "id": "wormhole",
-   "symbol": "W",
-   "name": "Wormhole",
-   "rank": 380,
-   "pair": "WUSDT",
-   "volume_usd": 1017830,
-   "listed_since": "2024-04-03",
-   "days": 980
+   "pair": "yahoo:FARTCOIN-USD",
+   "volume_usd": 8367251,
+   "listed_since": "2024-10-23",
+   "days": 777
   },
   {
    "id": "allora",
    "symbol": "ALLO",
    "name": "Allora",
-   "rank": 384,
+   "rank": 350,
    "pair": "ALLOUSDT",
    "volume_usd": 651863,
    "listed_since": "2025-11-11",
    "days": 393
   },
   {
+   "id": "holotoken",
+   "symbol": "HOT",
+   "name": "Holo",
+   "rank": 355,
+   "pair": "HOTUSDT",
+   "volume_usd": 456991,
+   "listed_since": "2019-02-18",
+   "days": 2851
+  },
+  {
+   "id": "walrus-2",
+   "symbol": "WAL",
+   "name": "Walrus",
+   "rank": 357,
+   "pair": "WALUSDT",
+   "volume_usd": 258868,
+   "listed_since": "2025-10-10",
+   "days": 425
+  },
+  {
+   "id": "newton-project",
+   "symbol": "AB",
+   "name": "AB",
+   "rank": 359,
+   "pair": "yahoo:AB-USD",
+   "volume_usd": 2023384,
+   "listed_since": "2024-04-29",
+   "days": 954
+  },
+  {
+   "id": "okzoo",
+   "symbol": "AIOT",
+   "name": "OKZOO",
+   "rank": 361,
+   "pair": "yahoo:AIOT-USD",
+   "volume_usd": 1166464,
+   "listed_since": "2025-04-25",
+   "days": 593
+  },
+  {
+   "id": "numeraire",
+   "symbol": "NMR",
+   "name": "Numeraire",
+   "rank": 368,
+   "pair": "NMRUSDT",
+   "volume_usd": 259778,
+   "listed_since": "2020-08-19",
+   "days": 2303
+  },
+  {
+   "id": "mina-protocol",
+   "symbol": "MINA",
+   "name": "Mina Protocol",
+   "rank": 371,
+   "pair": "MINAUSDT",
+   "volume_usd": 439547,
+   "listed_since": "2021-08-10",
+   "days": 1947
+  },
+  {
+   "id": "wormhole",
+   "symbol": "W",
+   "name": "Wormhole",
+   "rank": 372,
+   "pair": "WUSDT",
+   "volume_usd": 1017830,
+   "listed_since": "2024-04-03",
+   "days": 980
+  },
+  {
    "id": "redstone-oracles",
    "symbol": "RED",
    "name": "RedStone",
-   "rank": 387,
+   "rank": 378,
    "pair": "REDUSDT",
    "volume_usd": 294232,
    "listed_since": "2025-02-28",
    "days": 649
   },
   {
-   "id": "ordinals",
-   "symbol": "ORDI",
-   "name": "ORDI",
-   "rank": 388,
-   "pair": "ORDIUSDT",
-   "volume_usd": 1024692,
-   "listed_since": "2023-11-07",
-   "days": 1128
+   "id": "zero-gravity",
+   "symbol": "0G",
+   "name": "0G",
+   "rank": 384,
+   "pair": "0GUSDT",
+   "volume_usd": 603700,
+   "listed_since": "2025-09-22",
+   "days": 443
   },
   {
    "id": "four",
    "symbol": "FORM",
    "name": "Four",
-   "rank": 390,
+   "rank": 391,
    "pair": "FORMUSDT",
    "volume_usd": 358015,
    "listed_since": "2025-03-19",
    "days": 630
   },
   {
+   "id": "ordinals",
+   "symbol": "ORDI",
+   "name": "ORDI",
+   "rank": 393,
+   "pair": "ORDIUSDT",
+   "volume_usd": 1024692,
+   "listed_since": "2023-11-07",
+   "days": 1128
+  },
+  {
+   "id": "wink",
+   "symbol": "WIN",
+   "name": "WINkLink",
+   "rank": 394,
+   "pair": "WINUSDT",
+   "volume_usd": 291063,
+   "listed_since": "2019-08-01",
+   "days": 2687
+  },
+  {
    "id": "dydx-chain",
    "symbol": "DYDX",
    "name": "dYdX",
-   "rank": 397,
+   "rank": 402,
    "pair": "DYDXUSDT",
    "volume_usd": 386902,
    "listed_since": "2021-09-09",
    "days": 1917
   },
   {
-   "id": "linea",
-   "symbol": "LINEA",
-   "name": "Linea",
-   "rank": 396,
-   "pair": "LINEAUSDT",
-   "volume_usd": 617883,
-   "listed_since": "2025-09-10",
-   "days": 455
-  },
-  {
    "id": "megaeth",
    "symbol": "MEGA",
    "name": "MegaETH",
-   "rank": 400,
+   "rank": 403,
    "pair": "MEGAUSDT",
    "volume_usd": 2181762,
    "listed_since": "2026-04-30",
    "days": 223
   },
   {
-   "id": "magma-finance",
-   "symbol": "MAGMA",
-   "name": "Magma Finance",
+   "id": "proton",
+   "symbol": "XPR",
+   "name": "XPR Network",
    "rank": 407,
-   "pair": "yahoo:MAGMA-USD",
-   "volume_usd": 2033649,
-   "listed_since": "2025-12-16",
-   "days": 358
+   "pair": "yahoo:XPR-USD",
+   "volume_usd": 1994646,
+   "listed_since": "2020-04-06",
+   "days": 2438
   },
   {
-   "id": "jelly-my-jelly",
-   "symbol": "JELLYJELLY",
-   "name": "Jelly-My-Jelly",
-   "rank": 408,
-   "pair": "yahoo:JELLYJELLY-USD",
-   "volume_usd": 2983419,
-   "listed_since": "2025-03-18",
-   "days": 631
+   "id": "apecoin",
+   "symbol": "APE",
+   "name": "ApeCoin",
+   "rank": 411,
+   "pair": "APEUSDT",
+   "volume_usd": 998458,
+   "listed_since": "2022-03-17",
+   "days": 1728
   },
   {
    "id": "goplus-security",
    "symbol": "GPS",
    "name": "GoPlus Security",
-   "rank": 410,
+   "rank": 414,
    "pair": "GPSUSDT",
    "volume_usd": 274439,
    "listed_since": "2025-03-04",
    "days": 645
   },
   {
-   "id": "proton",
-   "symbol": "XPR",
-   "name": "XPR Network",
-   "rank": 412,
-   "pair": "yahoo:XPR-USD",
-   "volume_usd": 1760677,
-   "listed_since": "2020-04-06",
-   "days": 2438
+   "id": "linea",
+   "symbol": "LINEA",
+   "name": "Linea",
+   "rank": 415,
+   "pair": "LINEAUSDT",
+   "volume_usd": 617883,
+   "listed_since": "2025-09-10",
+   "days": 455
   },
   {
    "id": "amp-token",
@@ -1610,120 +1580,140 @@
    "days": 1842
   },
   {
+   "id": "magma-finance",
+   "symbol": "MAGMA",
+   "name": "Magma Finance",
+   "rank": 417,
+   "pair": "yahoo:MAGMA-USD",
+   "volume_usd": 1655752,
+   "listed_since": "2025-12-16",
+   "days": 358
+  },
+  {
+   "id": "jelly-my-jelly",
+   "symbol": "JELLYJELLY",
+   "name": "Jelly-My-Jelly",
+   "rank": 422,
+   "pair": "yahoo:JELLYJELLY-USD",
+   "volume_usd": 2560241,
+   "listed_since": "2025-03-18",
+   "days": 631
+  },
+  {
    "id": "arkham",
    "symbol": "ARKM",
    "name": "Arkham",
-   "rank": 417,
+   "rank": 423,
    "pair": "ARKMUSDT",
    "volume_usd": 300704,
    "listed_since": "2023-07-18",
    "days": 1240
   },
   {
-   "id": "apecoin",
-   "symbol": "APE",
-   "name": "ApeCoin",
-   "rank": 418,
-   "pair": "APEUSDT",
-   "volume_usd": 998458,
-   "listed_since": "2022-03-17",
-   "days": 1728
-  },
-  {
    "id": "spark-2",
    "symbol": "SPK",
    "name": "Spark",
-   "rank": 422,
+   "rank": 427,
    "pair": "SPKUSDT",
    "volume_usd": 648374,
    "listed_since": "2025-06-17",
    "days": 540
   },
   {
+   "id": "zignaly",
+   "symbol": "ZIG",
+   "name": "ZIG Finance",
+   "rank": 431,
+   "pair": "yahoo:ZIG-USD",
+   "volume_usd": 1044477,
+   "listed_since": "2021-04-16",
+   "days": 2063
+  },
+  {
    "id": "chip-2",
    "symbol": "CHIP",
    "name": "USD.AI",
-   "rank": 432,
+   "rank": 435,
    "pair": "CHIPUSDT",
    "volume_usd": 1661213,
    "listed_since": "2026-04-21",
    "days": 232
   },
   {
-   "id": "helium",
-   "symbol": "HNT",
-   "name": "Helium",
-   "rank": 435,
-   "pair": "yahoo:HNT-USD",
-   "volume_usd": 1937705,
-   "listed_since": "2020-06-08",
-   "days": 2375
-  },
-  {
    "id": "merlin-chain",
    "symbol": "MERL",
    "name": "Merlin Chain",
-   "rank": 445,
+   "rank": 437,
    "pair": "yahoo:MERL-USD",
-   "volume_usd": 1206199,
+   "volume_usd": 2401899,
    "listed_since": "2024-04-19",
    "days": 964
+  },
+  {
+   "id": "helium",
+   "symbol": "HNT",
+   "name": "Helium",
+   "rank": 440,
+   "pair": "yahoo:HNT-USD",
+   "volume_usd": 1625431,
+   "listed_since": "2020-06-08",
+   "days": 2375
   },
   {
    "id": "skyai",
    "symbol": "SKYAI",
    "name": "SkyAI",
-   "rank": 447,
+   "rank": 448,
    "pair": "yahoo:SKYAI-USD",
-   "volume_usd": 8590279,
+   "volume_usd": 10849892,
    "listed_since": "2025-04-20",
    "days": 598
-  },
-  {
-   "id": "velo",
-   "symbol": "VELO",
-   "name": "Velo",
-   "rank": 452,
-   "pair": "yahoo:VELO-USD",
-   "volume_usd": 3137399,
-   "listed_since": "2020-09-21",
-   "days": 2270
-  },
-  {
-   "id": "opengradient",
-   "symbol": "OPG",
-   "name": "OpenGradient",
-   "rank": 459,
-   "pair": "OPGUSDT",
-   "volume_usd": 1320801,
-   "listed_since": "2026-05-22",
-   "days": 201
-  },
-  {
-   "id": "velvet",
-   "symbol": "VELVET",
-   "name": "Velvet",
-   "rank": 462,
-   "pair": "yahoo:VELVET-USD",
-   "volume_usd": 1208175,
-   "listed_since": "2025-07-10",
-   "days": 517
   },
   {
    "id": "dodo",
    "symbol": "DODO",
    "name": "DODO",
-   "rank": 463,
+   "rank": 461,
    "pair": "DODOUSDT",
    "volume_usd": 1912507,
    "listed_since": "2021-02-19",
    "days": 2119
   },
   {
+   "id": "velvet",
+   "symbol": "VELVET",
+   "name": "Velvet",
+   "rank": 467,
+   "pair": "yahoo:VELVET-USD",
+   "volume_usd": 2765649,
+   "listed_since": "2025-07-10",
+   "days": 517
+  },
+  {
+   "id": "opengradient",
+   "symbol": "OPG",
+   "name": "OpenGradient",
+   "rank": 468,
+   "pair": "OPGUSDT",
+   "volume_usd": 1320801,
+   "listed_since": "2026-05-22",
+   "days": 201
+  },
+  {
+   "id": "velo",
+   "symbol": "VELO",
+   "name": "Velo",
+   "rank": 469,
+   "pair": "yahoo:VELO-USD",
+   "volume_usd": 1392897,
+   "listed_since": "2020-09-21",
+   "days": 2270
+  },
+  {
    "id": "sushi",
    "symbol": "SUSHI",
    "name": "Sushi",
-   "rank": 468,
+   "rank": 473,
    "pair": "SUSHIUSDT",
    "volume_usd": 264279,
    "listed_since": "2020-09-01",
@@ -1733,7 +1723,7 @@
    "id": "tellor",
    "symbol": "TRB",
    "name": "Tellor Tributes",
-   "rank": 472,
+   "rank": 475,
    "pair": "TRBUSDT",
    "volume_usd": 533588,
    "listed_since": "2020-08-29",
@@ -1743,31 +1733,41 @@
    "id": "aztec",
    "symbol": "AZTEC",
    "name": "Aztec",
-   "rank": 474,
+   "rank": 485,
    "pair": "yahoo:AZTEC-USD",
-   "volume_usd": 10929624,
+   "volume_usd": 4384672,
    "listed_since": "2026-02-11",
    "days": 301
-  },
-  {
-   "id": "dexe",
-   "symbol": "DEXE",
-   "name": "DeXe",
-   "rank": 497,
-   "pair": "DEXEUSDT",
-   "volume_usd": 635299,
-   "listed_since": "2021-07-23",
-   "days": 1965
   },
   {
    "id": "initia",
    "symbol": "INIT",
    "name": "Initia",
-   "rank": 498,
+   "rank": 491,
    "pair": "INITUSDT",
    "volume_usd": 5710895,
    "listed_since": "2025-04-24",
    "days": 594
+  },
+  {
+   "id": "elsa",
+   "symbol": "ELSA",
+   "name": "HeyElsa",
+   "rank": 494,
+   "pair": "yahoo:ELSA-USD",
+   "volume_usd": 28732962,
+   "listed_since": "2026-01-20",
+   "days": 323
+  },
+  {
+   "id": "space-and-time",
+   "symbol": "SXT",
+   "name": "Space and Time",
+   "rank": 499,
+   "pair": "SXTUSDT",
+   "volume_usd": 558266,
+   "listed_since": "2025-05-08",
+   "days": 580
   }
  ],
  "excluded": [
@@ -1873,8 +1873,15 @@
    "id": "ondo-us-dollar-yield",
    "symbol": "USDY",
    "name": "Ondo US Dollar Yield",
-   "rank": 32,
+   "rank": 33,
    "reason": "not on Binance or Yahoo Finance"
+  },
+  {
+   "id": "the-open-network",
+   "symbol": "GRAM",
+   "name": "Gram (prev. Toncoin)",
+   "rank": 35,
+   "reason": "only 160 days on Binance (needs 200)"
   },
   {
    "id": "hashnote-usyc",
@@ -1887,28 +1894,21 @@
    "id": "spiko-amundi-overnight-swap-fund-eur",
    "symbol": "EURSAFO",
    "name": "Spiko Amundi Overnight Swap Fund (EUR)",
-   "rank": 35,
-   "reason": "not on Binance, and thin trading elsewhere (about $0k a day)"
-  },
-  {
-   "id": "the-open-network",
-   "symbol": "GRAM",
-   "name": "Gram (prev. Toncoin)",
    "rank": 36,
-   "reason": "only 160 days on Binance (needs 200)"
+   "reason": "not on Binance, and thin trading elsewhere (about $0k a day)"
   },
   {
    "id": "usd1-wlfi",
    "symbol": "USD1",
    "name": "USD1",
-   "rank": 37,
+   "rank": 38,
    "reason": "stablecoin (follows a currency)"
   },
   {
    "id": "blackrock-usd-institutional-digital-liquidity-fund",
    "symbol": "BUIDL",
    "name": "BlackRock USD Institutional Digital Liquidity Fund",
-   "rank": 39,
+   "rank": 40,
    "reason": "not on Binance, and thin trading elsewhere (about $0k a day)"
   },
   {
@@ -1943,43 +1943,43 @@
    "id": "open-usd",
    "symbol": "OUSD",
    "name": "Open USD",
-   "rank": 49,
+   "rank": 48,
    "reason": "stablecoin (follows a currency)"
   },
   {
    "id": "falcon-finance",
    "symbol": "USDF",
    "name": "Falcon USD",
-   "rank": 50,
-   "reason": "stablecoin (follows a currency)"
-  },
-  {
-   "id": "memecore",
-   "symbol": "M",
-   "name": "MemeCore",
-   "rank": 51,
-   "reason": "not on Binance, and Yahoo's M-USD is another coin (different price)"
-  },
-  {
-   "id": "usdd",
-   "symbol": "USDD",
-   "name": "USDD",
-   "rank": 52,
-   "reason": "stablecoin (follows a currency)"
-  },
-  {
-   "id": "bfusd",
-   "symbol": "BFUSD",
-   "name": "BFUSD",
-   "rank": 54,
+   "rank": 49,
    "reason": "stablecoin (follows a currency)"
   },
   {
    "id": "bitway",
    "symbol": "BTW",
    "name": "Bitway",
-   "rank": 55,
+   "rank": 51,
    "reason": "not on Binance or Yahoo Finance"
+  },
+  {
+   "id": "usdd",
+   "symbol": "USDD",
+   "name": "USDD",
+   "rank": 53,
+   "reason": "stablecoin (follows a currency)"
+  },
+  {
+   "id": "memecore",
+   "symbol": "M",
+   "name": "MemeCore",
+   "rank": 54,
+   "reason": "not on Binance, and Yahoo's M-USD is another coin (different price)"
+  },
+  {
+   "id": "bfusd",
+   "symbol": "BFUSD",
+   "name": "BFUSD",
+   "rank": 55,
+   "reason": "stablecoin (follows a currency)"
   },
   {
    "id": "rain",
@@ -1992,7 +1992,7 @@
    "id": "htx-dao",
    "symbol": "HTX",
    "name": "HTX DAO",
-   "rank": 58,
+   "rank": 59,
    "reason": "not traded on Binance against USDT (another exchange's own token)"
   },
   {
@@ -2041,21 +2041,21 @@
    "id": "gatechain-token",
    "symbol": "GT",
    "name": "Gate",
-   "rank": 79,
+   "rank": 76,
    "reason": "not traded on Binance against USDT (another exchange's own token)"
   },
   {
    "id": "sofiusd",
    "symbol": "SOFID",
    "name": "SoFiUSD",
-   "rank": 80,
+   "rank": 79,
    "reason": "stablecoin (follows a currency)"
   },
   {
    "id": "kucoin-shares",
    "symbol": "KCS",
    "name": "KuCoin",
-   "rank": 83,
+   "rank": 82,
    "reason": "not traded on Binance against USDT (another exchange's own token)"
   },
   {
@@ -2066,24 +2066,24 @@
    "reason": "not on Binance, and thin trading elsewhere (about $0k a day)"
   },
   {
-   "id": "pi-network",
-   "symbol": "PI",
-   "name": "Pi Network",
+   "id": "pearl-2",
+   "symbol": "PEARL",
+   "name": "Pearl",
    "rank": 86,
    "reason": "not on Binance or Yahoo Finance"
   },
   {
-   "id": "pearl-2",
-   "symbol": "PEARL",
-   "name": "Pearl",
-   "rank": 89,
+   "id": "pi-network",
+   "symbol": "PI",
+   "name": "Pi Network",
+   "rank": 87,
    "reason": "not on Binance or Yahoo Finance"
   },
   {
    "id": "usual-usd",
    "symbol": "USD0",
    "name": "Usual USD",
-   "rank": 90,
+   "rank": 91,
    "reason": "stablecoin (follows a currency)"
   },
   {
@@ -2097,14 +2097,14 @@
    "id": "true-usd",
    "symbol": "TUSD",
    "name": "TrueUSD",
-   "rank": 95,
+   "rank": 94,
    "reason": "stablecoin (follows a currency)"
   },
   {
    "id": "eutbl",
    "symbol": "EUTBL",
    "name": "Spiko EU T-Bills Money Market Fund",
-   "rank": 96,
+   "rank": 95,
    "reason": "not on Binance, and thin trading elsewhere (about $0k a day)"
   },
   {
@@ -2118,22 +2118,22 @@
    "id": "hash-2",
    "symbol": "HASH",
    "name": "Provenance Blockchain",
-   "rank": 105,
+   "rank": 106,
    "reason": "not on Binance, and thin trading elsewhere (about $1k a day)"
-  },
-  {
-   "id": "kinesis-gold",
-   "symbol": "KAU",
-   "name": "Kinesis Gold",
-   "rank": 109,
-   "reason": "tracks gold"
   },
   {
    "id": "derive",
    "symbol": "DRV",
    "name": "Derive",
-   "rank": 110,
+   "rank": 107,
    "reason": "not on Binance or Yahoo Finance"
+  },
+  {
+   "id": "kinesis-gold",
+   "symbol": "KAU",
+   "name": "Kinesis Gold",
+   "rank": 110,
+   "reason": "tracks gold"
   },
   {
    "id": "ape-and-pepe",
@@ -2143,39 +2143,39 @@
    "reason": "not on Binance or Yahoo Finance"
   },
   {
-   "id": "stable-2",
-   "symbol": "STABLE",
-   "name": "\u200b\u200bStable",
-   "rank": 112,
-   "reason": "not on Binance or Yahoo Finance"
-  },
-  {
    "id": "ousg",
    "symbol": "OUSG",
    "name": "Ondo Short-Term U.S. Government Bond Fund",
-   "rank": 118,
+   "rank": 116,
    "reason": "not on Binance, and thin trading elsewhere (about $0k a day)"
+  },
+  {
+   "id": "stable-2",
+   "symbol": "STABLE",
+   "name": "\u200b\u200bStable",
+   "rank": 119,
+   "reason": "not on Binance or Yahoo Finance"
   },
   {
    "id": "re-protocol-reusd",
    "symbol": "REUSD",
    "name": "Re Protocol reUSD",
-   "rank": 119,
-   "reason": "stablecoin (follows a currency)"
-  },
-  {
-   "id": "ylds",
-   "symbol": "YLDS",
-   "name": "YLDS",
-   "rank": 120,
+   "rank": 118,
    "reason": "stablecoin (follows a currency)"
   },
   {
    "id": "safo",
    "symbol": "SAFO",
    "name": "Spiko Amundi Overnight Swap Fund",
-   "rank": 121,
+   "rank": 120,
    "reason": "not on Binance, and thin trading elsewhere (about $0k a day)"
+  },
+  {
+   "id": "ylds",
+   "symbol": "YLDS",
+   "name": "YLDS",
+   "rank": 121,
+   "reason": "stablecoin (follows a currency)"
   },
   {
    "id": "first-digital-usd",
@@ -2188,35 +2188,35 @@
    "id": "apxusd",
    "symbol": "APXUSD",
    "name": "apxUSD",
-   "rank": 124,
+   "rank": 123,
    "reason": "stablecoin (follows a currency)"
-  },
-  {
-   "id": "onyc",
-   "symbol": "ONYC",
-   "name": "OnRe Tokenized Reinsurance",
-   "rank": 125,
-   "reason": "not on Binance or Yahoo Finance"
   },
   {
    "id": "aero",
    "symbol": "AERO",
    "name": "Aero",
-   "rank": 126,
+   "rank": 125,
    "reason": "only 145 days on Binance (needs 200)"
+  },
+  {
+   "id": "onyc",
+   "symbol": "ONYC",
+   "name": "OnRe Tokenized Reinsurance",
+   "rank": 127,
+   "reason": "not on Binance or Yahoo Finance"
   },
   {
    "id": "midas-fasanara-global-open",
    "symbol": "MGLO",
    "name": "Midas Fasanara Global Open",
-   "rank": 128,
+   "rank": 129,
    "reason": "not on Binance, and thin trading elsewhere (about $0k a day)"
   },
   {
    "id": "spx6900",
    "symbol": "SPX",
    "name": "SPX6900",
-   "rank": 129,
+   "rank": 130,
    "reason": "bridged copy of another coin"
   },
   {
@@ -2227,53 +2227,53 @@
    "reason": "not on Binance, and thin trading elsewhere (about $0k a day)"
   },
   {
-   "id": "unibase",
-   "symbol": "UB",
-   "name": "Unibase",
-   "rank": 133,
-   "reason": "not on Binance or Yahoo Finance"
-  },
-  {
    "id": "frax",
    "symbol": "FRAX",
    "name": "Legacy Frax Dollar",
-   "rank": 135,
+   "rank": 133,
    "reason": "stablecoin (follows a currency)"
   },
   {
    "id": "usa",
    "symbol": "USAT",
    "name": "USAT",
-   "rank": 136,
+   "rank": 135,
    "reason": "stablecoin (follows a currency)"
   },
   {
    "id": "olympus",
    "symbol": "OHM",
    "name": "Olympus",
-   "rank": 138,
-   "reason": "not on Binance, and thin trading elsewhere (about $149k a day)"
+   "rank": 136,
+   "reason": "not on Binance, and thin trading elsewhere (about $145k a day)"
+  },
+  {
+   "id": "unibase",
+   "symbol": "UB",
+   "name": "Unibase",
+   "rank": 137,
+   "reason": "not on Binance or Yahoo Finance"
   },
   {
    "id": "grass",
    "symbol": "GRASS",
    "name": "Grass",
-   "rank": 141,
+   "rank": 143,
    "reason": "not on Binance or Yahoo Finance"
-  },
-  {
-   "id": "ozone-chain",
-   "symbol": "OZO",
-   "name": "Ozone Chain",
-   "rank": 144,
-   "reason": "not on Binance, and thin trading elsewhere (about $504k a day)"
   },
   {
    "id": "btse-token",
    "symbol": "BTSE",
    "name": "BTSE Token",
-   "rank": 145,
+   "rank": 144,
    "reason": "not traded on Binance against USDT (another exchange's own token)"
+  },
+  {
+   "id": "ozone-chain",
+   "symbol": "OZO",
+   "name": "Ozone Chain",
+   "rank": 145,
+   "reason": "not on Binance, and thin trading elsewhere (about $499k a day)"
   },
   {
    "id": "gnosis",
@@ -2283,18 +2283,18 @@
    "reason": "thin trading on Binance (about $90k a day; needs $250k)"
   },
   {
-   "id": "monad",
-   "symbol": "MON",
-   "name": "Monad",
-   "rank": 148,
-   "reason": "only 7 days on Binance (needs 200)"
-  },
-  {
    "id": "nvidia-bstocks",
    "symbol": "NVDAB",
    "name": "NVIDIA (bStocks Tokenized Stock)",
-   "rank": 151,
+   "rank": 148,
    "reason": "only 181 days on Binance (needs 200)"
+  },
+  {
+   "id": "monad",
+   "symbol": "MON",
+   "name": "Monad",
+   "rank": 151,
+   "reason": "only 7 days on Binance (needs 200)"
   },
   {
    "id": "societe-generale-forge-eurcv",
@@ -2325,25 +2325,25 @@
    "reason": "thin trading on Binance (about $107k a day; needs $250k)"
   },
   {
+   "id": "nest-blackopal-liquidstone-ii-vault",
+   "symbol": "NOPAL",
+   "name": "Nest BlackOpal LiquidStone II Vault",
+   "rank": 160,
+   "reason": "not on Binance, and thin trading elsewhere (about $0k a day)"
+  },
+  {
    "id": "apenft",
    "symbol": "NFT",
    "name": "AINFT",
-   "rank": 160,
+   "rank": 161,
    "reason": "not on Binance or Yahoo Finance"
   },
   {
    "id": "kinesis-silver",
    "symbol": "KAG",
    "name": "Kinesis Silver",
-   "rank": 161,
-   "reason": "not on Binance, and thin trading elsewhere (about $6k a day)"
-  },
-  {
-   "id": "nest-blackopal-liquidstone-ii-vault",
-   "symbol": "NOPAL",
-   "name": "Nest BlackOpal LiquidStone II Vault",
    "rank": 162,
-   "reason": "not on Binance, and thin trading elsewhere (about $0k a day)"
+   "reason": "not on Binance, and thin trading elsewhere (about $23k a day)"
   },
   {
    "id": "tradable-apac-diversified-finance-provider-sstn",
@@ -2353,46 +2353,46 @@
    "reason": "not on Binance, and thin trading elsewhere (about $0k a day)"
   },
   {
-   "id": "bnb48-club-token",
-   "symbol": "KOGE",
-   "name": "KOGE",
-   "rank": 166,
-   "reason": "not on Binance, and thin trading elsewhere (about $14k a day)"
-  },
-  {
    "id": "backpack",
    "symbol": "BP",
    "name": "Backpack",
-   "rank": 167,
+   "rank": 165,
    "reason": "not traded on Binance against USDT (another exchange's own token)"
   },
   {
-   "id": "gusd",
-   "symbol": "GUSD",
-   "name": "GUSD",
-   "rank": 169,
-   "reason": "stablecoin (follows a currency)"
+   "id": "bnb48-club-token",
+   "symbol": "KOGE",
+   "name": "KOGE",
+   "rank": 168,
+   "reason": "not on Binance, and thin trading elsewhere (about $12k a day)"
   },
   {
    "id": "shuffle-2",
    "symbol": "SHFL",
    "name": "Shuffle",
-   "rank": 172,
-   "reason": "not on Binance, and thin trading elsewhere (about $417k a day)"
+   "rank": 169,
+   "reason": "not on Binance, and thin trading elsewhere (about $441k a day)"
   },
   {
-   "id": "agora-dollar",
-   "symbol": "AUSD",
-   "name": "AUSD",
-   "rank": 173,
+   "id": "gusd",
+   "symbol": "GUSD",
+   "name": "GUSD",
+   "rank": 171,
    "reason": "stablecoin (follows a currency)"
   },
   {
    "id": "soon-2",
    "symbol": "SOON",
    "name": "SOON",
-   "rank": 174,
+   "rank": 173,
    "reason": "not on Binance or Yahoo Finance"
+  },
+  {
+   "id": "agora-dollar",
+   "symbol": "AUSD",
+   "name": "AUSD",
+   "rank": 174,
+   "reason": "stablecoin (follows a currency)"
   },
   {
    "id": "jasmycoin",
@@ -2402,18 +2402,18 @@
    "reason": "thin trading on Binance (about $237k a day; needs $250k)"
   },
   {
-   "id": "o1-exchange",
-   "symbol": "O",
-   "name": "o1.exchange",
-   "rank": 177,
-   "reason": "not on Binance, and Yahoo's O-USD is another coin (different price)"
-  },
-  {
    "id": "vision-3",
    "symbol": "VSN",
    "name": "Vision",
-   "rank": 178,
+   "rank": 177,
    "reason": "not on Binance or Yahoo Finance"
+  },
+  {
+   "id": "o1-exchange",
+   "symbol": "O",
+   "name": "o1.exchange",
+   "rank": 179,
+   "reason": "not on Binance, and Yahoo's O-USD is another coin (different price)"
   },
   {
    "id": "cash-4",
@@ -2423,52 +2423,59 @@
    "reason": "stablecoin (follows a currency)"
   },
   {
+   "id": "cap-4",
+   "symbol": "CAP",
+   "name": "Cap",
+   "rank": 181,
+   "reason": "not on Binance or Yahoo Finance"
+  },
+  {
    "id": "geodnet",
    "symbol": "GEOD",
    "name": "Geodnet",
-   "rank": 181,
-   "reason": "not on Binance, and thin trading elsewhere (about $325k a day)"
-  },
-  {
-   "id": "quack-ai",
-   "symbol": "Q",
-   "name": "Quack AI",
-   "rank": 182,
-   "reason": "not on Binance or Yahoo Finance"
+   "rank": 183,
+   "reason": "not on Binance, and thin trading elsewhere (about $320k a day)"
   },
   {
    "id": "tradable-latam-fintech-sstn",
    "symbol": "PC0000097",
    "name": "Tradable LatAm Fintech SSTN",
-   "rank": 183,
+   "rank": 184,
    "reason": "not on Binance, and thin trading elsewhere (about $0k a day)"
   },
   {
    "id": "mx-token",
    "symbol": "MX",
    "name": "MX",
-   "rank": 185,
+   "rank": 186,
    "reason": "not traded on Binance against USDT (another exchange's own token)"
   },
   {
-   "id": "cap-4",
-   "symbol": "CAP",
-   "name": "Cap",
-   "rank": 187,
+   "id": "quack-ai",
+   "symbol": "Q",
+   "name": "Quack AI",
+   "rank": 188,
    "reason": "not on Binance or Yahoo Finance"
+  },
+  {
+   "id": "quantum-resistant-ledger",
+   "symbol": "QRL",
+   "name": "Quantum Resistant Ledger",
+   "rank": 189,
+   "reason": "not on Binance, and thin trading elsewhere (about $100k a day)"
   },
   {
    "id": "crvusd",
    "symbol": "CRVUSD",
    "name": "crvUSD",
-   "rank": 189,
+   "rank": 191,
    "reason": "stablecoin (follows a currency)"
   },
   {
    "id": "jpysc",
    "symbol": "JPYSC",
    "name": "JPYSC",
-   "rank": 190,
+   "rank": 193,
    "reason": "stablecoin (follows a currency)"
   },
   {
@@ -2479,32 +2486,32 @@
    "reason": "not traded on Binance against USDT (tokenised share)"
   },
   {
-   "id": "quantum-resistant-ledger",
-   "symbol": "QRL",
-   "name": "Quantum Resistant Ledger",
-   "rank": 195,
-   "reason": "not on Binance, and thin trading elsewhere (about $73k a day)"
+   "id": "collector-crypt",
+   "symbol": "CARDS",
+   "name": "Collector Crypt",
+   "rank": 196,
+   "reason": "not on Binance or Yahoo Finance"
+  },
+  {
+   "id": "swissborg",
+   "symbol": "BORG",
+   "name": "SwissBorg",
+   "rank": 198,
+   "reason": "not on Binance, and thin trading elsewhere (about $128k a day)"
   },
   {
    "id": "astherus-usdf",
    "symbol": "USDF",
    "name": "Aster USDF",
-   "rank": 197,
+   "rank": 200,
    "reason": "stablecoin (follows a currency)"
   },
   {
-   "id": "spacex-bstocks-tokenized-stock",
-   "symbol": "SPCXB",
-   "name": "SpaceX (bStocks Tokenized Stock)",
-   "rank": 200,
-   "reason": "only 180 days on Binance (needs 200)"
-  },
-  {
-   "id": "collector-crypt",
-   "symbol": "CARDS",
-   "name": "Collector Crypt",
+   "id": "circle-internet-group-bstock",
+   "symbol": "CRCLB",
+   "name": "Circle Internet Group (bStocks Tokenized Stock)",
    "rank": 201,
-   "reason": "not on Binance or Yahoo Finance"
+   "reason": "only 181 days on Binance (needs 200)"
   },
   {
    "id": "theo-short-duration-us-treasury-fund",
@@ -2514,25 +2521,18 @@
    "reason": "not on Binance, and thin trading elsewhere (about $0k a day)"
   },
   {
-   "id": "circle-internet-group-bstock",
-   "symbol": "CRCLB",
-   "name": "Circle Internet Group (bStocks Tokenized Stock)",
-   "rank": 204,
-   "reason": "only 181 days on Binance (needs 200)"
-  },
-  {
    "id": "apyusd",
    "symbol": "APYUSD",
    "name": "apyUSD",
-   "rank": 206,
-   "reason": "not on Binance, and thin trading elsewhere (about $143k a day)"
+   "rank": 203,
+   "reason": "not on Binance, and thin trading elsewhere (about $93k a day)"
   },
   {
-   "id": "swissborg",
-   "symbol": "BORG",
-   "name": "SwissBorg",
+   "id": "coco-2",
+   "symbol": "COCO",
+   "name": "coco",
    "rank": 207,
-   "reason": "not on Binance, and thin trading elsewhere (about $133k a day)"
+   "reason": "not on Binance, and thin trading elsewhere (about $24k a day)"
   },
   {
    "id": "tradable-singapore-fintech-ssl-2",
@@ -2545,113 +2545,113 @@
    "id": "alpha-bulgaria-warrants",
    "symbol": "ALFW",
    "name": "Alpha Bulgaria Warrants",
-   "rank": 209,
-   "reason": "not on Binance, and thin trading elsewhere (about $0k a day)"
-  },
-  {
-   "id": "coco-2",
-   "symbol": "COCO",
-   "name": "coco",
    "rank": 210,
-   "reason": "not on Binance, and thin trading elsewhere (about $18k a day)"
-  },
-  {
-   "id": "3jane-usd3",
-   "symbol": "USD3",
-   "name": "3Jane USD3",
-   "rank": 211,
-   "reason": "not on Binance, and thin trading elsewhere (about $456k a day)"
-  },
-  {
-   "id": "tradable-latam-middle-market-lender-sstl",
-   "symbol": "PC0000085",
-   "name": "Tradable LatAm Middle-Market Lender SSTL",
-   "rank": 212,
    "reason": "not on Binance, and thin trading elsewhere (about $0k a day)"
+  },
+  {
+   "id": "spacex-bstocks-tokenized-stock",
+   "symbol": "SPCXB",
+   "name": "SpaceX (bStocks Tokenized Stock)",
+   "rank": 209,
+   "reason": "only 180 days on Binance (needs 200)"
   },
   {
    "id": "dgrid-ai",
    "symbol": "DGAI",
    "name": "DGrid AI",
-   "rank": 214,
+   "rank": 211,
    "reason": "not on Binance, and only 107 days on Yahoo (needs 200)"
   },
   {
-   "id": "hastra-auto",
-   "symbol": "AUTO",
-   "name": "Hastra AUTO",
-   "rank": 216,
-   "reason": "not on Binance, and thin trading elsewhere (about $73k a day)"
+   "id": "3jane-usd3",
+   "symbol": "USD3",
+   "name": "3Jane USD3",
+   "rank": 212,
+   "reason": "not on Binance, and thin trading elsewhere (about $243k a day)"
   },
   {
-   "id": "chain-2",
-   "symbol": "XCN",
-   "name": "Onyxcoin",
-   "rank": 218,
-   "reason": "not on Binance, and Yahoo's XCN-USD is another coin (different price)"
-  },
-  {
-   "id": "securitize-tokenized-aaa-clo-fund",
-   "symbol": "STAC",
-   "name": "Securitize Tokenized AAA CLO Fund",
-   "rank": 219,
-   "reason": "not on Binance, and thin trading elsewhere (about $0k a day)"
-  },
-  {
-   "id": "tradable-na-third-party-online-merchant-sstn",
-   "symbol": "PC0000015",
-   "name": "Tradable NA Third Party Online Merchant SSTN",
-   "rank": 220,
+   "id": "tradable-latam-middle-market-lender-sstl",
+   "symbol": "PC0000085",
+   "name": "Tradable LatAm Middle-Market Lender SSTL",
+   "rank": 213,
    "reason": "not on Binance, and thin trading elsewhere (about $0k a day)"
   },
   {
    "id": "mimblewimblecoin",
    "symbol": "MWC",
    "name": "MimbleWimbleCoin",
-   "rank": 221,
-   "reason": "not on Binance, and thin trading elsewhere (about $30k a day)"
+   "rank": 216,
+   "reason": "not on Binance, and thin trading elsewhere (about $28k a day)"
+  },
+  {
+   "id": "hastra-auto",
+   "symbol": "AUTO",
+   "name": "Hastra AUTO",
+   "rank": 217,
+   "reason": "not on Binance, and thin trading elsewhere (about $58k a day)"
+  },
+  {
+   "id": "securitize-tokenized-aaa-clo-fund",
+   "symbol": "STAC",
+   "name": "Securitize Tokenized AAA CLO Fund",
+   "rank": 218,
+   "reason": "not on Binance, and thin trading elsewhere (about $0k a day)"
+  },
+  {
+   "id": "tradable-na-third-party-online-merchant-sstn",
+   "symbol": "PC0000015",
+   "name": "Tradable NA Third Party Online Merchant SSTN",
+   "rank": 219,
+   "reason": "not on Binance, and thin trading elsewhere (about $0k a day)"
   },
   {
    "id": "circle-xstock",
    "symbol": "CRCLX",
    "name": "Circle xStock",
-   "rank": 224,
+   "rank": 220,
    "reason": "not traded on Binance against USDT (tokenised share)"
+  },
+  {
+   "id": "chain-2",
+   "symbol": "XCN",
+   "name": "Onyxcoin",
+   "rank": 221,
+   "reason": "not on Binance, and Yahoo's XCN-USD is another coin (different price)"
+  },
+  {
+   "id": "rollbit-coin",
+   "symbol": "RLB",
+   "name": "Rollbit Coin",
+   "rank": 222,
+   "reason": "not on Binance, and thin trading elsewhere (about $365k a day)"
   },
   {
    "id": "tradable-singapore-fintech-ssl",
    "symbol": "PC0000077",
    "name": "Tradable Singapore Fintech SSL",
-   "rank": 226,
+   "rank": 225,
    "reason": "not on Binance, and thin trading elsewhere (about $0k a day)"
   },
   {
    "id": "unity-usd",
    "symbol": "UUSD",
    "name": "Unity USD",
-   "rank": 227,
+   "rank": 226,
    "reason": "stablecoin (follows a currency)"
-  },
-  {
-   "id": "rollbit-coin",
-   "symbol": "RLB",
-   "name": "Rollbit Coin",
-   "rank": 229,
-   "reason": "not on Binance, and thin trading elsewhere (about $458k a day)"
   },
   {
    "id": "strategy-pp-variable-xstock",
    "symbol": "STRCX",
    "name": "Strategy PP Variable xStock",
-   "rank": 231,
+   "rank": 230,
    "reason": "not traded on Binance against USDT (tokenised share)"
   },
   {
    "id": "bc-token",
    "symbol": "BC",
    "name": "BCGame Coin",
-   "rank": 232,
-   "reason": "not on Binance, and thin trading elsewhere (about $102k a day)"
+   "rank": 231,
+   "reason": "not on Binance, and thin trading elsewhere (about $74k a day)"
   },
   {
    "id": "ecash",
@@ -2661,193 +2661,193 @@
    "reason": "thin trading on Binance (about $168k a day; needs $250k)"
   },
   {
+   "id": "origintrail",
+   "symbol": "TRAC",
+   "name": "OriginTrail",
+   "rank": 235,
+   "reason": "not on Binance, and thin trading elsewhere (about $724k a day)"
+  },
+  {
    "id": "genius-3",
    "symbol": "GENIUS",
    "name": "Genius",
-   "rank": 238,
+   "rank": 236,
    "reason": "thin trading on Binance (about $242k a day; needs $250k)"
   },
   {
    "id": "allunity-chf",
    "symbol": "CHFAU",
    "name": "AllUnity CHF",
-   "rank": 240,
+   "rank": 241,
    "reason": "stablecoin (follows a currency)"
-  },
-  {
-   "id": "ritual",
-   "symbol": "RITUAL",
-   "name": "Ritual",
-   "rank": 244,
-   "reason": "not on Binance, and only 43 days on Yahoo (needs 200)"
   },
   {
    "id": "yzy",
    "symbol": "YZY",
    "name": "YZY",
-   "rank": 246,
+   "rank": 244,
    "reason": "not on Binance, and thin trading elsewhere (about $0k a day)"
   },
   {
-   "id": "usd-infra",
-   "symbol": "USD.INFRA",
-   "name": "USD.infra",
-   "rank": 248,
-   "reason": "stablecoin (follows a currency)"
-  },
-  {
-   "id": "frax-usd",
-   "symbol": "FRXUSD",
-   "name": "Frax USD",
-   "rank": 249,
+   "id": "jpycoin",
+   "symbol": "JPYC",
+   "name": "JPY Coin",
+   "rank": 245,
    "reason": "stablecoin (follows a currency)"
   },
   {
    "id": "ozapay",
    "symbol": "OZA",
    "name": "Ozapay",
-   "rank": 252,
+   "rank": 246,
    "reason": "not on Binance, and thin trading elsewhere (about $1k a day)"
   },
   {
-   "id": "celium",
-   "symbol": "SN51",
-   "name": "lium",
-   "rank": 253,
-   "reason": "not on Binance, and thin trading elsewhere (about $483k a day)"
+   "id": "pons",
+   "symbol": "PONS",
+   "name": "Pons",
+   "rank": 248,
+   "reason": "not on Binance, and only 142 days on Yahoo (needs 200)"
   },
   {
-   "id": "avant-usd",
-   "symbol": "AVUSD",
-   "name": "Avant USD",
-   "rank": 254,
+   "id": "usd-infra",
+   "symbol": "USD.INFRA",
+   "name": "USD.infra",
+   "rank": 249,
    "reason": "stablecoin (follows a currency)"
   },
   {
-   "id": "debridge",
-   "symbol": "DBR",
-   "name": "deBridge",
-   "rank": 255,
-   "reason": "not on Binance, and Yahoo's DBR-USD is another coin (different price)"
-  },
-  {
-   "id": "pharos-network",
-   "symbol": "PROS",
-   "name": "Pharos",
-   "rank": 256,
-   "reason": "not on Binance or Yahoo Finance"
-  },
-  {
-   "id": "sp500-xstock",
-   "symbol": "SPYX",
-   "name": "SP500 xStock",
-   "rank": 257,
-   "reason": "not traded on Binance against USDT (tokenised share)"
-  },
-  {
-   "id": "cheems-token",
-   "symbol": "CHEEMS",
-   "name": "Cheems Token",
-   "rank": 259,
-   "reason": "not on Binance, and thin trading elsewhere (about $925k a day)"
-  },
-  {
-   "id": "jpycoin",
-   "symbol": "JPYC",
-   "name": "JPY Coin",
-   "rank": 260,
+   "id": "frax-usd",
+   "symbol": "FRXUSD",
+   "name": "Frax USD",
+   "rank": 250,
    "reason": "stablecoin (follows a currency)"
   },
   {
    "id": "microstrategy-xstock",
    "symbol": "MSTRX",
    "name": "MicroStrategy xStock",
-   "rank": 261,
+   "rank": 251,
+   "reason": "not traded on Binance against USDT (tokenised share)"
+  },
+  {
+   "id": "debridge",
+   "symbol": "DBR",
+   "name": "deBridge",
+   "rank": 254,
+   "reason": "not on Binance, and Yahoo's DBR-USD is another coin (different price)"
+  },
+  {
+   "id": "celium",
+   "symbol": "SN51",
+   "name": "lium",
+   "rank": 255,
+   "reason": "not on Binance, and thin trading elsewhere (about $496k a day)"
+  },
+  {
+   "id": "avant-usd",
+   "symbol": "AVUSD",
+   "name": "Avant USD",
+   "rank": 256,
+   "reason": "stablecoin (follows a currency)"
+  },
+  {
+   "id": "useless-3",
+   "symbol": "USELESS",
+   "name": "Useless Coin",
+   "rank": 257,
+   "reason": "not on Binance or Yahoo Finance"
+  },
+  {
+   "id": "pharos-network",
+   "symbol": "PROS",
+   "name": "Pharos",
+   "rank": 258,
+   "reason": "not on Binance or Yahoo Finance"
+  },
+  {
+   "id": "sp500-xstock",
+   "symbol": "SPYX",
+   "name": "SP500 xStock",
+   "rank": 260,
    "reason": "not traded on Binance against USDT (tokenised share)"
   },
   {
    "id": "tradable-north-america-pos-lender-sstn",
    "symbol": "PC0000019",
    "name": "Tradable North America PoS Lender SSTN",
-   "rank": 262,
+   "rank": 261,
    "reason": "not on Binance, and thin trading elsewhere (about $0k a day)"
   },
   {
    "id": "nasdaq-xstock",
    "symbol": "QQQX",
    "name": "Nasdaq xStock",
-   "rank": 263,
+   "rank": 262,
    "reason": "not traded on Binance against USDT (tokenised share)"
-  },
-  {
-   "id": "semicon-bull-3x-etf-bstocks-tokenized-stock",
-   "symbol": "SOXLB",
-   "name": "Semicon Bull 3X ETF (bStocks Tokenized ETF)",
-   "rank": 265,
-   "reason": "leveraged token"
-  },
-  {
-   "id": "useless-3",
-   "symbol": "USELESS",
-   "name": "Useless Coin",
-   "rank": 264,
-   "reason": "not on Binance or Yahoo Finance"
   },
   {
    "id": "stp-network",
    "symbol": "AWE",
    "name": "AWE Network",
-   "rank": 266,
+   "rank": 263,
    "reason": "thin trading on Binance (about $170k a day; needs $250k)"
-  },
-  {
-   "id": "bedrock-token",
-   "symbol": "BR",
-   "name": "Bedrock",
-   "rank": 267,
-   "reason": "not on Binance, and Yahoo's BR-USD is another coin (different price)"
   },
   {
    "id": "golem",
    "symbol": "GLM",
    "name": "Golem",
-   "rank": 268,
+   "rank": 265,
    "reason": "thin trading on Binance (about $134k a day; needs $250k)"
+  },
+  {
+   "id": "semicon-bull-3x-etf-bstocks-tokenized-stock",
+   "symbol": "SOXLB",
+   "name": "Semicon Bull 3X ETF (bStocks Tokenized ETF)",
+   "rank": 266,
+   "reason": "leveraged token"
   },
   {
    "id": "goldfish-gold",
    "symbol": "GGBR",
    "name": "Goldfish Gold",
-   "rank": 269,
+   "rank": 267,
    "reason": "tracks gold"
+  },
+  {
+   "id": "bedrock-token",
+   "symbol": "BR",
+   "name": "Bedrock",
+   "rank": 268,
+   "reason": "not on Binance, and Yahoo's BR-USD is another coin (different price)"
   },
   {
    "id": "na-post-settlement-legal-financing-receivables",
    "symbol": "PC0000101",
    "name": "Tradable NA Post-Settlement Legal Financing Receivables",
-   "rank": 270,
+   "rank": 269,
    "reason": "not on Binance, and thin trading elsewhere (about $0k a day)"
   },
   {
    "id": "apollo-diversified-credit-securitize-fund",
    "symbol": "ACRED",
    "name": "Apollo Diversified Credit Securitize Fund",
-   "rank": 271,
+   "rank": 270,
    "reason": "not on Binance, and thin trading elsewhere (about $0k a day)"
-  },
-  {
-   "id": "spacex-xstocks",
-   "symbol": "SPCXX",
-   "name": "SpaceX xStock",
-   "rank": 272,
-   "reason": "not traded on Binance against USDT (tokenised share)"
   },
   {
    "id": "usda-3",
    "symbol": "USDA",
    "name": "USDA",
-   "rank": 275,
+   "rank": 274,
    "reason": "stablecoin (follows a currency)"
+  },
+  {
+   "id": "spacex-xstocks",
+   "symbol": "SPCXX",
+   "name": "SpaceX xStock",
+   "rank": 275,
+   "reason": "not traded on Binance against USDT (tokenised share)"
   },
   {
    "id": "felix-feusd",
@@ -2860,8 +2860,15 @@
    "id": "cygnus-finance-global-usd",
    "symbol": "CGUSD",
    "name": "Cygnus Finance Global USD",
-   "rank": 277,
+   "rank": 278,
    "reason": "stablecoin (follows a currency)"
+  },
+  {
+   "id": "ritual",
+   "symbol": "RITUAL",
+   "name": "Ritual",
+   "rank": 277,
+   "reason": "not on Binance, and only 43 days on Yahoo (needs 200)"
   },
   {
    "id": "helio-protocol-hay",
@@ -2874,36 +2881,36 @@
    "id": "alphabet-bstocks-tokenized-stock",
    "symbol": "GOOGLB",
    "name": "Alphabet (bStocks Tokenized Stock)",
-   "rank": 280,
-   "reason": "only 155 days on Binance (needs 200)"
-  },
-  {
-   "id": "pleasing-gold",
-   "symbol": "PGOLD",
-   "name": "Pleasing Gold",
    "rank": 281,
-   "reason": "tracks gold"
-  },
-  {
-   "id": "ondo-u-s-dollar-token",
-   "symbol": "USDON",
-   "name": "Ondo U.S. Dollar Token",
-   "rank": 282,
-   "reason": "stablecoin (follows a currency)"
-  },
-  {
-   "id": "tori-trusd",
-   "symbol": "TRUSD",
-   "name": "Tori trUSD",
-   "rank": 284,
-   "reason": "stablecoin (follows a currency)"
+   "reason": "only 155 days on Binance (needs 200)"
   },
   {
    "id": "safepal",
    "symbol": "SFP",
    "name": "SafePal",
-   "rank": 286,
+   "rank": 284,
    "reason": "thin trading on Binance (about $53k a day; needs $250k)"
+  },
+  {
+   "id": "pleasing-gold",
+   "symbol": "PGOLD",
+   "name": "Pleasing Gold",
+   "rank": 283,
+   "reason": "tracks gold"
+  },
+  {
+   "id": "tori-trusd",
+   "symbol": "TRUSD",
+   "name": "Tori trUSD",
+   "rank": 285,
+   "reason": "stablecoin (follows a currency)"
+  },
+  {
+   "id": "ondo-u-s-dollar-token",
+   "symbol": "USDON",
+   "name": "Ondo U.S. Dollar Token",
+   "rank": 286,
+   "reason": "stablecoin (follows a currency)"
   },
   {
    "id": "spiko-amundi-overnight-swap-fund-gbp",
@@ -2920,32 +2927,46 @@
    "reason": "not on Binance, and thin trading elsewhere (about $0k a day)"
   },
   {
-   "id": "pons",
-   "symbol": "PONS",
-   "name": "Pons",
-   "rank": 290,
-   "reason": "not on Binance, and only 142 days on Yahoo (needs 200)"
-  },
-  {
    "id": "non-playable-coin",
    "symbol": "NPC",
    "name": "Non-Playable Coin",
-   "rank": 295,
+   "rank": 289,
    "reason": "not on Binance or Yahoo Finance"
+  },
+  {
+   "id": "cheems-token",
+   "symbol": "CHEEMS",
+   "name": "Cheems Token",
+   "rank": 290,
+   "reason": "not on Binance, and thin trading elsewhere (about $794k a day)"
   },
   {
    "id": "wrappedm-by-m0",
    "symbol": "WM",
    "name": "WrappedM by M0",
-   "rank": 296,
+   "rank": 293,
    "reason": "wrapped copy of another coin"
+  },
+  {
+   "id": "bitget-wrapped-btc",
+   "symbol": "BGBTC",
+   "name": "Bitget Wrapped BTC",
+   "rank": 294,
+   "reason": "wrapped copy of another coin"
+  },
+  {
+   "id": "nxm",
+   "symbol": "NXM",
+   "name": "Nexus Mutual",
+   "rank": 295,
+   "reason": "not on Binance, and thin trading elsewhere (about $0k a day)"
   },
   {
    "id": "diem",
    "symbol": "DIEM",
    "name": "Diem",
-   "rank": 299,
-   "reason": "not on Binance, and thin trading elsewhere (about $695k a day)"
+   "rank": 296,
+   "reason": "not on Binance, and thin trading elsewhere (about $712k a day)"
   },
   {
    "id": "midas-mf-one",
@@ -2955,46 +2976,32 @@
    "reason": "not on Binance, and thin trading elsewhere (about $0k a day)"
   },
   {
-   "id": "nxm",
-   "symbol": "NXM",
-   "name": "Nexus Mutual",
+   "id": "zetachain",
+   "symbol": "ZETA",
+   "name": "ZetaChain",
    "rank": 301,
-   "reason": "not on Binance, and thin trading elsewhere (about $0k a day)"
+   "reason": "not on Binance, and Yahoo's ZETA-USD is another coin (different price)"
   },
   {
    "id": "seeker",
    "symbol": "SKR",
    "name": "Seeker",
-   "rank": 302,
+   "rank": 304,
    "reason": "not on Binance or Yahoo Finance"
-  },
-  {
-   "id": "immutable-x",
-   "symbol": "IMX",
-   "name": "Immutable",
-   "rank": 303,
-   "reason": "thin trading on Binance (about $228k a day; needs $250k)"
   },
   {
    "id": "saturn-dollar",
    "symbol": "USDAT",
    "name": "Saturn Dollar",
-   "rank": 304,
+   "rank": 306,
    "reason": "stablecoin (follows a currency)"
   },
   {
-   "id": "bitget-wrapped-btc",
-   "symbol": "BGBTC",
-   "name": "Bitget Wrapped BTC",
+   "id": "matrixdock-gold",
+   "symbol": "XAUM",
+   "name": "Matrixdock Gold",
    "rank": 305,
-   "reason": "wrapped copy of another coin"
-  },
-  {
-   "id": "tagger",
-   "symbol": "TAG",
-   "name": "TAGGER",
-   "rank": 306,
-   "reason": "not on Binance, and Yahoo's TAG-USD is another coin (different price)"
+   "reason": "tracks gold"
   },
   {
    "id": "axis-usd",
@@ -3004,17 +3011,17 @@
    "reason": "stablecoin (follows a currency)"
   },
   {
-   "id": "matrixdock-gold",
-   "symbol": "XAUM",
-   "name": "Matrixdock Gold",
-   "rank": 308,
-   "reason": "tracks gold"
+   "id": "tagger",
+   "symbol": "TAG",
+   "name": "TAGGER",
+   "rank": 309,
+   "reason": "not on Binance, and Yahoo's TAG-USD is another coin (different price)"
   },
   {
    "id": "alphabet-xstock",
    "symbol": "GOOGLX",
    "name": "Alphabet xStock",
-   "rank": 309,
+   "rank": 311,
    "reason": "not traded on Binance against USDT (tokenised share)"
   },
   {
@@ -3022,98 +3029,105 @@
    "symbol": "ELG",
    "name": "Escoin",
    "rank": 310,
-   "reason": "not on Binance, and thin trading elsewhere (about $579k a day)"
+   "reason": "not on Binance, and thin trading elsewhere (about $667k a day)"
   },
   {
    "id": "crown-brlv",
    "symbol": "BRLV",
    "name": "Crown BRLV",
-   "rank": 311,
+   "rank": 312,
    "reason": "stablecoin (follows a currency)"
   },
   {
-   "id": "usdsui",
-   "symbol": "USDSUI",
-   "name": "USDsui",
-   "rank": 314,
-   "reason": "stablecoin (follows a currency)"
-  },
-  {
-   "id": "infinifi-usd",
-   "symbol": "IUSD",
-   "name": "InfiniFi USD",
-   "rank": 315,
-   "reason": "not on Binance, and thin trading elsewhere (about $1k a day)"
+   "id": "immutable-x",
+   "symbol": "IMX",
+   "name": "Immutable",
+   "rank": 313,
+   "reason": "thin trading on Binance (about $228k a day; needs $250k)"
   },
   {
    "id": "aerodrome-finance",
    "symbol": "AERO",
    "name": "Aerodrome Finance",
-   "rank": 317,
+   "rank": 314,
    "reason": "only 145 days on Binance (needs 200)"
   },
   {
    "id": "circle-internet-group-ondo-tokenized-stock",
    "symbol": "CRCLON",
    "name": "Circle Internet Group (Ondo Tokenized Stock)",
-   "rank": 318,
+   "rank": 315,
    "reason": "not traded on Binance against USDT (tokenised asset)"
   },
   {
-   "id": "brz",
-   "symbol": "BRZ",
-   "name": "Brazilian Digital",
-   "rank": 319,
+   "id": "usdsui",
+   "symbol": "USDSUI",
+   "name": "USDsui",
+   "rank": 316,
    "reason": "stablecoin (follows a currency)"
   },
   {
-   "id": "cross-2",
-   "symbol": "ONE",
-   "name": "ONEchain",
-   "rank": 321,
-   "reason": "Binance's coin with this ticker has a different price (another coin)"
+   "id": "infinifi-usd",
+   "symbol": "IUSD",
+   "name": "InfiniFi USD",
+   "rank": 317,
+   "reason": "not on Binance, and thin trading elsewhere (about $0k a day)"
   },
   {
    "id": "dog-go-to-the-moon-rune",
    "symbol": "DOG",
    "name": "Dog (Bitcoin)",
-   "rank": 324,
-   "reason": "not on Binance, and thin trading elsewhere (about $368k a day)"
+   "rank": 318,
+   "reason": "not on Binance, and thin trading elsewhere (about $304k a day)"
+  },
+  {
+   "id": "cross-2",
+   "symbol": "ONE",
+   "name": "ONEchain",
+   "rank": 320,
+   "reason": "Binance's coin with this ticker has a different price (another coin)"
+  },
+  {
+   "id": "brz",
+   "symbol": "BRZ",
+   "name": "Brazilian Digital",
+   "rank": 321,
+   "reason": "stablecoin (follows a currency)"
   },
   {
    "id": "vaneck-treasury-fund",
    "symbol": "VBILL",
    "name": "VanEck Treasury Fund",
-   "rank": 322,
-   "reason": "not on Binance, and thin trading elsewhere (about $0k a day)"
-  },
-  {
-   "id": "ishares-core-s-p-500-etf-ondo-tokenized-etf",
-   "symbol": "IVVON",
-   "name": "iShares Core S&P 500 ETF (Ondo Tokenized ETF)",
    "rank": 323,
-   "reason": "not traded on Binance against USDT (tokenised asset)"
-  },
-  {
-   "id": "stronghold-token",
-   "symbol": "SHX",
-   "name": "Stronghold",
-   "rank": 326,
-   "reason": "not on Binance, and thin trading elsewhere (about $414k a day)"
+   "reason": "not on Binance, and thin trading elsewhere (about $0k a day)"
   },
   {
    "id": "adi-token",
    "symbol": "ADI",
    "name": "ADI",
-   "rank": 328,
+   "rank": 324,
    "reason": "not on Binance or Yahoo Finance"
+  },
+  {
+   "id": "ishares-core-s-p-500-etf-ondo-tokenized-etf",
+   "symbol": "IVVON",
+   "name": "iShares Core S&P 500 ETF (Ondo Tokenized ETF)",
+   "rank": 322,
+   "reason": "not traded on Binance against USDT (tokenised asset)"
   },
   {
    "id": "qtum",
    "symbol": "QTUM",
    "name": "Qtum",
-   "rank": 327,
+   "rank": 326,
    "reason": "thin trading on Binance (about $127k a day; needs $250k)"
+  },
+  {
+   "id": "stronghold-token",
+   "symbol": "SHX",
+   "name": "Stronghold",
+   "rank": 327,
+   "reason": "not on Binance, and thin trading elsewhere (about $401k a day)"
   },
   {
    "id": "tradable-latam-bnpl-sstn",
@@ -3123,177 +3137,177 @@
    "reason": "not on Binance, and thin trading elsewhere (about $0k a day)"
   },
   {
+   "id": "anvil",
+   "symbol": "ANVL",
+   "name": "Anvil",
+   "rank": 331,
+   "reason": "not on Binance, and thin trading elsewhere (about $70k a day)"
+  },
+  {
    "id": "brla-digital-brla",
    "symbol": "BRLA",
    "name": "BRLA Digital BRLA",
-   "rank": 330,
+   "rank": 332,
    "reason": "stablecoin (follows a currency)"
   },
   {
    "id": "tradable-na-legal-receivables-ssl",
    "symbol": "PC0000081",
    "name": "Tradable NA Legal Receivables SSL",
-   "rank": 332,
+   "rank": 333,
    "reason": "not on Binance, and thin trading elsewhere (about $0k a day)"
   },
   {
    "id": "na-capital-as-a-service-sstn",
    "symbol": "PC0016245",
    "name": "NA Capital-as-a-Service SSTN",
-   "rank": 333,
+   "rank": 334,
    "reason": "not on Binance, and thin trading elsewhere (about $0k a day)"
+  },
+  {
+   "id": "edgex",
+   "symbol": "EDGE",
+   "name": "edgeX",
+   "rank": 337,
+   "reason": "not traded on Binance against USDT (another exchange's own token)"
   },
   {
    "id": "tesla-xstock",
    "symbol": "TSLAX",
    "name": "Tesla xStock",
-   "rank": 335,
+   "rank": 336,
    "reason": "not traded on Binance against USDT (tokenised share)"
-  },
-  {
-   "id": "anvil",
-   "symbol": "ANVL",
-   "name": "Anvil",
-   "rank": 334,
-   "reason": "not on Binance, and thin trading elsewhere (about $75k a day)"
-  },
-  {
-   "id": "aethir",
-   "symbol": "ATH",
-   "name": "Aethir",
-   "rank": 340,
-   "reason": "not on Binance or Yahoo Finance"
   },
   {
    "id": "chutes",
    "symbol": "SN64",
    "name": "Chutes",
    "rank": 339,
-   "reason": "not on Binance, and thin trading elsewhere (about $44k a day)"
+   "reason": "not on Binance, and thin trading elsewhere (about $258k a day)"
   },
   {
    "id": "swop-2",
    "symbol": "SWOP",
    "name": "Swop",
-   "rank": 341,
+   "rank": 340,
    "reason": "not on Binance, and thin trading elsewhere (about $0k a day)"
+  },
+  {
+   "id": "aethir",
+   "symbol": "ATH",
+   "name": "Aethir",
+   "rank": 342,
+   "reason": "not on Binance or Yahoo Finance"
+  },
+  {
+   "id": "cap-usd",
+   "symbol": "CUSD",
+   "name": "Cap USD",
+   "rank": 341,
+   "reason": "stablecoin (follows a currency)"
   },
   {
    "id": "railgun",
    "symbol": "RAIL",
    "name": "Railgun",
    "rank": 343,
-   "reason": "not on Binance, and thin trading elsewhere (about $129k a day)"
+   "reason": "not on Binance, and thin trading elsewhere (about $122k a day)"
   },
   {
    "id": "0x",
    "symbol": "ZRX",
    "name": "0x Protocol",
-   "rank": 342,
-   "reason": "thin trading on Binance (about $109k a day; needs $250k)"
-  },
-  {
-   "id": "cap-usd",
-   "symbol": "CUSD",
-   "name": "Cap USD",
    "rank": 344,
-   "reason": "stablecoin (follows a currency)"
-  },
-  {
-   "id": "meet48",
-   "symbol": "IDOL",
-   "name": "MEET48",
-   "rank": 345,
-   "reason": "not on Binance or Yahoo Finance"
+   "reason": "thin trading on Binance (about $109k a day; needs $250k)"
   },
   {
    "id": "gas",
    "symbol": "GAS",
    "name": "Gas",
-   "rank": 348,
+   "rank": 345,
    "reason": "thin trading on Binance (about $180k a day; needs $250k)"
   },
   {
-   "id": "livepeer",
-   "symbol": "LPT",
-   "name": "Livepeer",
-   "rank": 347,
-   "reason": "thin trading on Binance (about $240k a day; needs $250k)"
-  },
-  {
-   "id": "edgex",
-   "symbol": "EDGE",
-   "name": "edgeX",
-   "rank": 349,
-   "reason": "not traded on Binance against USDT (another exchange's own token)"
+   "id": "peaq-2",
+   "symbol": "PEAQ",
+   "name": "peaq",
+   "rank": 346,
+   "reason": "not on Binance, and thin trading elsewhere (about $975k a day)"
   },
   {
    "id": "temple",
    "symbol": "TEMPLE",
    "name": "TempleDAO",
-   "rank": 350,
-   "reason": "not on Binance, and thin trading elsewhere (about $2k a day)"
+   "rank": 348,
+   "reason": "not on Binance, and thin trading elsewhere (about $4k a day)"
   },
   {
-   "id": "dola-usd",
-   "symbol": "DOLA",
-   "name": "DOLA",
-   "rank": 351,
-   "reason": "stablecoin (follows a currency)"
+   "id": "openeden",
+   "symbol": "EDEN",
+   "name": "OpenEden",
+   "rank": 347,
+   "reason": "Binance's coin with this ticker has a different price (another coin)"
   },
   {
    "id": "infinity-gaming",
    "symbol": "$INF8",
    "name": "Infinity Gaming",
-   "rank": 353,
-   "reason": "not on Binance, and thin trading elsewhere (about $202k a day)"
+   "rank": 351,
+   "reason": "not on Binance, and thin trading elsewhere (about $187k a day)"
   },
   {
-   "id": "okzoo",
-   "symbol": "AIOT",
-   "name": "OKZOO",
-   "rank": 354,
-   "reason": "not on Binance, and thin trading elsewhere (about $196k a day)"
+   "id": "comedian",
+   "symbol": "BAN",
+   "name": "Comedian",
+   "rank": 349,
+   "reason": "not on Binance, and Yahoo's BAN-USD is another coin (different price)"
+  },
+  {
+   "id": "dola-usd",
+   "symbol": "DOLA",
+   "name": "DOLA",
+   "rank": 352,
+   "reason": "stablecoin (follows a currency)"
   },
   {
    "id": "mag7-ssi",
    "symbol": "MAG7.SSI",
    "name": "MAG7.ssi",
-   "rank": 355,
-   "reason": "not on Binance, and thin trading elsewhere (about $449k a day)"
+   "rank": 353,
+   "reason": "not on Binance, and thin trading elsewhere (about $537k a day)"
   },
   {
-   "id": "wemix-token",
-   "symbol": "WEMIX",
-   "name": "WEMIX",
+   "id": "livepeer",
+   "symbol": "LPT",
+   "name": "Livepeer",
+   "rank": 354,
+   "reason": "thin trading on Binance (about $240k a day; needs $250k)"
+  },
+  {
+   "id": "numa-x",
+   "symbol": "CRX",
+   "name": "NUMA-X",
+   "rank": 356,
+   "reason": "not on Binance, and thin trading elsewhere (about $160k a day)"
+  },
+  {
+   "id": "meet48",
+   "symbol": "IDOL",
+   "name": "MEET48",
    "rank": 358,
-   "reason": "not on Binance, and thin trading elsewhere (about $306k a day)"
+   "reason": "not on Binance or Yahoo Finance"
   },
   {
-   "id": "apex-4",
-   "symbol": "AP3X",
-   "name": "APEX",
-   "rank": 359,
-   "reason": "not on Binance, and thin trading elsewhere (about $1k a day)"
-  },
-  {
-   "id": "yearn-finance",
-   "symbol": "YFI",
-   "name": "yearn.finance",
-   "rank": 361,
-   "reason": "thin trading on Binance (about $237k a day; needs $250k)"
+   "id": "fight-2",
+   "symbol": "FIGHT",
+   "name": "FIGHT",
+   "rank": 360,
+   "reason": "not on Binance, and Yahoo's FIGHT-USD is another coin (different price)"
   },
   {
    "id": "anemoy-tokenized-apollo-diversified-credit-fund",
    "symbol": "ACRDX",
    "name": "Anemoy Tokenized Apollo Diversified Credit Fund",
-   "rank": 360,
-   "reason": "not on Binance, and thin trading elsewhere (about $0k a day)"
-  },
-  {
-   "id": "midas-fasanara-global",
-   "symbol": "MGLOBAL",
-   "name": "Midas Fasanara Global",
    "rank": 362,
    "reason": "not on Binance, and thin trading elsewhere (about $0k a day)"
   },
@@ -3301,232 +3315,260 @@
    "id": "reental",
    "symbol": "RNT",
    "name": "Rnt",
+   "rank": 363,
+   "reason": "not on Binance, and thin trading elsewhere (about $17k a day)"
+  },
+  {
+   "id": "yearn-finance",
+   "symbol": "YFI",
+   "name": "yearn.finance",
    "rank": 364,
-   "reason": "not on Binance, and thin trading elsewhere (about $26k a day)"
+   "reason": "thin trading on Binance (about $237k a day; needs $250k)"
+  },
+  {
+   "id": "midas-fasanara-global",
+   "symbol": "MGLOBAL",
+   "name": "Midas Fasanara Global",
+   "rank": 365,
+   "reason": "not on Binance, and thin trading elsewhere (about $0k a day)"
+  },
+  {
+   "id": "wemix-token",
+   "symbol": "WEMIX",
+   "name": "WEMIX",
+   "rank": 366,
+   "reason": "not on Binance, and thin trading elsewhere (about $374k a day)"
   },
   {
    "id": "blackrock-daily-reinvestment-stablecoin-reserve-vehicle",
    "symbol": "BRSRV",
    "name": "BlackRock Daily Reinvestment Stablecoin Reserve Vehicle",
-   "rank": 365,
+   "rank": 367,
    "reason": "not on Binance, and thin trading elsewhere (about $0k a day)"
   },
   {
    "id": "midas-mtbill",
    "symbol": "MTBILL",
    "name": "Midas mTBILL",
-   "rank": 366,
+   "rank": 369,
    "reason": "not on Binance, and thin trading elsewhere (about $0k a day)"
   },
   {
    "id": "fidelity-digital-dollar",
    "symbol": "FIDD",
    "name": "Fidelity Digital Dollar",
-   "rank": 367,
+   "rank": 370,
    "reason": "stablecoin (follows a currency)"
-  },
-  {
-   "id": "numa-x",
-   "symbol": "CRX",
-   "name": "NUMA-X",
-   "rank": 368,
-   "reason": "not on Binance, and thin trading elsewhere (about $151k a day)"
   },
   {
    "id": "spdr-s-p-500-etf-ondo-tokenized-etf",
    "symbol": "SPYON",
    "name": "SPDR S&P 500 ETF (Ondo Tokenized ETF)",
-   "rank": 369,
+   "rank": 373,
    "reason": "not traded on Binance against USDT (tokenised asset)"
   },
   {
-   "id": "fight-2",
-   "symbol": "FIGHT",
-   "name": "FIGHT",
-   "rank": 370,
-   "reason": "not on Binance, and Yahoo's FIGHT-USD is another coin (different price)"
+   "id": "apex-4",
+   "symbol": "AP3X",
+   "name": "APEX",
+   "rank": 374,
+   "reason": "not on Binance, and thin trading elsewhere (about $2k a day)"
   },
   {
    "id": "safe",
    "symbol": "SAFE",
    "name": "Safe",
-   "rank": 372,
-   "reason": "not on Binance, and thin trading elsewhere (about $728k a day)"
-  },
-  {
-   "id": "novachargex-coin",
-   "symbol": "NCX",
-   "name": "NovaChargeX Coin",
-   "rank": 371,
-   "reason": "not on Binance, and thin trading elsewhere (about $926k a day)"
+   "rank": 375,
+   "reason": "not on Binance, and thin trading elsewhere (about $667k a day)"
   },
   {
    "id": "stader-sftmx",
    "symbol": "SFTMX",
    "name": "BeethovenX sFTMX",
-   "rank": 374,
-   "reason": "not on Binance, and thin trading elsewhere (about $0k a day)"
-  },
-  {
-   "id": "lido-earnusd",
-   "symbol": "EARNUSD",
-   "name": "Lido EarnUSD",
-   "rank": 375,
+   "rank": 376,
    "reason": "not on Binance, and thin trading elsewhere (about $0k a day)"
   },
   {
    "id": "manadia",
    "symbol": "UMXM",
    "name": "Manadia",
-   "rank": 376,
-   "reason": "not on Binance, and thin trading elsewhere (about $55k a day)"
+   "rank": 377,
+   "reason": "not on Binance, and thin trading elsewhere (about $25k a day)"
   },
   {
    "id": "sygnum-fiusd-liquidity-fund",
    "symbol": "FIUSD",
    "name": "Sygnum FIUSD Liquidity Fund",
-   "rank": 377,
+   "rank": 379,
    "reason": "not on Binance, and thin trading elsewhere (about $0k a day)"
-  },
-  {
-   "id": "folks",
-   "symbol": "FOLKS",
-   "name": "FOLKS",
-   "rank": 378,
-   "reason": "not on Binance, and thin trading elsewhere (about $779k a day)"
-  },
-  {
-   "id": "dai-on-pulsechain",
-   "symbol": "DAI",
-   "name": "DAI on PulseChain",
-   "rank": 381,
-   "reason": "bridged copy of another coin"
-  },
-  {
-   "id": "cow-protocol",
-   "symbol": "COW",
-   "name": "CoW Protocol",
-   "rank": 382,
-   "reason": "thin trading on Binance (about $206k a day; needs $250k)"
-  },
-  {
-   "id": "comedian",
-   "symbol": "BAN",
-   "name": "Comedian",
-   "rank": 383,
-   "reason": "not on Binance, and Yahoo's BAN-USD is another coin (different price)"
-  },
-  {
-   "id": "capybobo",
-   "symbol": "PYBOBO",
-   "name": "Capybobo",
-   "rank": 385,
-   "reason": "not on Binance, and thin trading elsewhere (about $517k a day)"
-  },
-  {
-   "id": "targon",
-   "symbol": "SN4",
-   "name": "Targon",
-   "rank": 386,
-   "reason": "not on Binance, and thin trading elsewhere (about $88k a day)"
-  },
-  {
-   "id": "marscat-token",
-   "symbol": "MCAT",
-   "name": "Marscat Token",
-   "rank": 389,
-   "reason": "not on Binance, and thin trading elsewhere (about $455k a day)"
-  },
-  {
-   "id": "mindwavedao",
-   "symbol": "NILA",
-   "name": "MindWaveDAO",
-   "rank": 391,
-   "reason": "not on Binance, and thin trading elsewhere (about $481k a day)"
-  },
-  {
-   "id": "moolah",
-   "symbol": "MOOLAH",
-   "name": "Moolah",
-   "rank": 392,
-   "reason": "not on Binance or Yahoo Finance"
-  },
-  {
-   "id": "metal-blockchain",
-   "symbol": "METAL",
-   "name": "Metal Blockchain",
-   "rank": 393,
-   "reason": "not on Binance, and thin trading elsewhere (about $389k a day)"
   },
   {
    "id": "banana-for-scale-2",
    "symbol": "BANANAS31",
    "name": "Banana For Scale",
-   "rank": 394,
+   "rank": 381,
    "reason": "thin trading on Binance (about $242k a day; needs $250k)"
   },
   {
-   "id": "digibyte",
-   "symbol": "DGB",
-   "name": "DigiByte",
-   "rank": 395,
-   "reason": "thin trading on Binance (about $126k a day; needs $250k)"
+   "id": "dai-on-pulsechain",
+   "symbol": "DAI",
+   "name": "DAI on PulseChain",
+   "rank": 380,
+   "reason": "bridged copy of another coin"
   },
   {
-   "id": "micron-technology-bstock",
-   "symbol": "MUB",
-   "name": "Micron Technology (bStocks Tokenized Stock)",
+   "id": "novachargex-coin",
+   "symbol": "NCX",
+   "name": "NovaChargeX Coin",
+   "rank": 382,
+   "reason": "not on Binance, and thin trading elsewhere (about $913k a day)"
+  },
+  {
+   "id": "cash-cat",
+   "symbol": "CASHCAT",
+   "name": "Cash Cat",
+   "rank": 385,
+   "reason": "not on Binance, and only 161 days on Yahoo (needs 200)"
+  },
+  {
+   "id": "lido-earnusd",
+   "symbol": "EARNUSD",
+   "name": "Lido EarnUSD",
+   "rank": 383,
+   "reason": "not on Binance, and thin trading elsewhere (about $0k a day)"
+  },
+  {
+   "id": "cow-protocol",
+   "symbol": "COW",
+   "name": "CoW Protocol",
+   "rank": 386,
+   "reason": "thin trading on Binance (about $206k a day; needs $250k)"
+  },
+  {
+   "id": "targon",
+   "symbol": "SN4",
+   "name": "Targon",
+   "rank": 388,
+   "reason": "not on Binance, and thin trading elsewhere (about $44k a day)"
+  },
+  {
+   "id": "capybobo",
+   "symbol": "PYBOBO",
+   "name": "Capybobo",
+   "rank": 389,
+   "reason": "not on Binance, and thin trading elsewhere (about $532k a day)"
+  },
+  {
+   "id": "folks",
+   "symbol": "FOLKS",
+   "name": "FOLKS",
+   "rank": 390,
+   "reason": "not on Binance, and thin trading elsewhere (about $804k a day)"
+  },
+  {
+   "id": "mindwavedao",
+   "symbol": "NILA",
+   "name": "MindWaveDAO",
+   "rank": 392,
+   "reason": "not on Binance, and thin trading elsewhere (about $515k a day)"
+  },
+  {
+   "id": "aria-chain",
+   "symbol": "ARIAX",
+   "name": "ARIA NETWORK",
+   "rank": 395,
+   "reason": "not on Binance, and thin trading elsewhere (about $695k a day)"
+  },
+  {
+   "id": "iotex",
+   "symbol": "IOTX",
+   "name": "IoTeX",
+   "rank": 387,
+   "reason": "thin trading on Binance (about $89k a day; needs $250k)"
+  },
+  {
+   "id": "stonk-3",
+   "symbol": "STONK",
+   "name": "STONK",
+   "rank": 397,
+   "reason": "not on Binance or Yahoo Finance"
+  },
+  {
+   "id": "marscat-token",
+   "symbol": "MCAT",
+   "name": "Marscat Token",
+   "rank": 396,
+   "reason": "not on Binance, and thin trading elsewhere (about $300k a day)"
+  },
+  {
+   "id": "metal-blockchain",
+   "symbol": "METAL",
+   "name": "Metal Blockchain",
    "rank": 398,
-   "reason": "only 181 days on Binance (needs 200)"
+   "reason": "not on Binance, and thin trading elsewhere (about $391k a day)"
   },
   {
    "id": "ai-analysis-token",
    "symbol": "AIAT",
    "name": "AI Analysis Token",
    "rank": 399,
-   "reason": "not on Binance, and thin trading elsewhere (about $36k a day)"
+   "reason": "not on Binance, and thin trading elsewhere (about $38k a day)"
   },
   {
-   "id": "ebtc-2",
-   "symbol": "EBTC",
-   "name": "eBTC",
-   "rank": 401,
-   "reason": "not on Binance, and thin trading elsewhere (about $0k a day)"
-  },
-  {
-   "id": "acurast",
-   "symbol": "ACU",
-   "name": "Acurast",
-   "rank": 402,
+   "id": "moolah",
+   "symbol": "MOOLAH",
+   "name": "Moolah",
+   "rank": 400,
    "reason": "not on Binance or Yahoo Finance"
-  },
-  {
-   "id": "melania-meme",
-   "symbol": "MELANIA",
-   "name": "Melania Meme",
-   "rank": 403,
-   "reason": "not on Binance, and Yahoo's MELANIA-USD is another coin (different price)"
   },
   {
    "id": "meta-2-2",
    "symbol": "META",
    "name": "MetaDAO",
-   "rank": 404,
-   "reason": "not on Binance, and thin trading elsewhere (about $558k a day)"
+   "rank": 401,
+   "reason": "not on Binance, and thin trading elsewhere (about $601k a day)"
   },
   {
-   "id": "cash-cat",
-   "symbol": "CASHCAT",
-   "name": "Cash Cat",
+   "id": "ebtc-2",
+   "symbol": "EBTC",
+   "name": "eBTC",
+   "rank": 404,
+   "reason": "not on Binance, and thin trading elsewhere (about $0k a day)"
+  },
+  {
+   "id": "digibyte",
+   "symbol": "DGB",
+   "name": "DigiByte",
    "rank": 405,
-   "reason": "not on Binance, and only 161 days on Yahoo (needs 200)"
+   "reason": "thin trading on Binance (about $126k a day; needs $250k)"
+  },
+  {
+   "id": "acurast",
+   "symbol": "ACU",
+   "name": "Acurast",
+   "rank": 406,
+   "reason": "not on Binance or Yahoo Finance"
   },
   {
    "id": "flying-tulip",
    "symbol": "FT",
    "name": "Flying Tulip",
-   "rank": 406,
-   "reason": "not on Binance, and thin trading elsewhere (about $6k a day)"
+   "rank": 408,
+   "reason": "not on Binance, and thin trading elsewhere (about $3k a day)"
+  },
+  {
+   "id": "melania-meme",
+   "symbol": "MELANIA",
+   "name": "Melania Meme",
+   "rank": 410,
+   "reason": "not on Binance, and Yahoo's MELANIA-USD is another coin (different price)"
+  },
+  {
+   "id": "micron-technology-bstock",
+   "symbol": "MUB",
+   "name": "Micron Technology (bStocks Tokenized Stock)",
+   "rank": 412,
+   "reason": "only 181 days on Binance (needs 200)"
   },
   {
    "id": "invesco-qqq-etf-ondo-tokenized-etf",
@@ -3536,13 +3578,6 @@
    "reason": "not traded on Binance against USDT (tokenised asset)"
   },
   {
-   "id": "aria-chain",
-   "symbol": "ARIAX",
-   "name": "ARIA NETWORK",
-   "rank": 411,
-   "reason": "not on Binance, and thin trading elsewhere (about $661k a day)"
-  },
-  {
    "id": "theta-fuel",
    "symbol": "TFUEL",
    "name": "Theta Fuel",
@@ -3550,86 +3585,79 @@
    "reason": "thin trading on Binance (about $112k a day; needs $250k)"
   },
   {
-   "id": "stonk-3",
-   "symbol": "STONK",
-   "name": "STONK",
-   "rank": 414,
-   "reason": "not on Binance or Yahoo Finance"
+   "id": "prize-protocol",
+   "symbol": "PRIZE",
+   "name": "Prize Protocol",
+   "rank": 420,
+   "reason": "not on Binance, and thin trading elsewhere (about $113k a day)"
   },
   {
    "id": "main-street-usd",
    "symbol": "MSUSD",
    "name": "Main Street USD",
-   "rank": 415,
+   "rank": 418,
    "reason": "stablecoin (follows a currency)"
   },
   {
-   "id": "unitas",
-   "symbol": "UP",
-   "name": "Unitas",
+   "id": "ore",
+   "symbol": "ORE",
+   "name": "ORE",
    "rank": 419,
-   "reason": "not on Binance or Yahoo Finance"
+   "reason": "not on Binance, and thin trading elsewhere (about $570k a day)"
   },
   {
-   "id": "prize-protocol",
-   "symbol": "PRIZE",
-   "name": "Prize Protocol",
-   "rank": 420,
-   "reason": "not on Binance, and thin trading elsewhere (about $109k a day)"
-  },
-  {
-   "id": "zignaly",
-   "symbol": "ZIG",
-   "name": "ZIG Finance",
+   "id": "qubic-network",
+   "symbol": "QUBIC",
+   "name": "Qubic",
    "rank": 421,
-   "reason": "not on Binance, and thin trading elsewhere (about $903k a day)"
-  },
-  {
-   "id": "fastx-network-token",
-   "symbol": "FXNW",
-   "name": "FastX Network Token",
-   "rank": 423,
-   "reason": "not on Binance, and thin trading elsewhere (about $213k a day)"
+   "reason": "not on Binance, and thin trading elsewhere (about $719k a day)"
   },
   {
    "id": "fonq",
    "symbol": "FONQ",
    "name": "FONQ",
    "rank": 424,
-   "reason": "not on Binance, and thin trading elsewhere (about $84k a day)"
+   "reason": "not on Binance, and thin trading elsewhere (about $79k a day)"
   },
   {
-   "id": "meme-horse",
-   "symbol": "MHORSE",
-   "name": "MEME HORSE",
+   "id": "fastx-network-token",
+   "symbol": "FXNW",
+   "name": "FastX Network Token",
+   "rank": 425,
+   "reason": "not on Binance, and thin trading elsewhere (about $245k a day)"
+  },
+  {
+   "id": "extended-2",
+   "symbol": "XTEN",
+   "name": "Extended",
    "rank": 426,
-   "reason": "not on Binance, and thin trading elsewhere (about $0k a day)"
+   "reason": "not on Binance, and only 42 days on Yahoo (needs 200)"
   },
   {
    "id": "kusama",
    "symbol": "KSM",
    "name": "Kusama",
-   "rank": 425,
+   "rank": 432,
    "reason": "thin trading on Binance (about $128k a day; needs $250k)"
+  },
+  {
+   "id": "meme-horse",
+   "symbol": "MHORSE",
+   "name": "MEME HORSE",
+   "rank": 428,
+   "reason": "not on Binance, and thin trading elsewhere (about $0k a day)"
+  },
+  {
+   "id": "ecomi",
+   "symbol": "OMI",
+   "name": "ECOMI",
+   "rank": 430,
+   "reason": "not on Binance, and thin trading elsewhere (about $611k a day)"
   },
   {
    "id": "metamask-usd",
    "symbol": "MUSD",
    "name": "MetaMask USD",
-   "rank": 427,
-   "reason": "stablecoin (follows a currency)"
-  },
-  {
-   "id": "qubic-network",
-   "symbol": "QUBIC",
-   "name": "Qubic",
-   "rank": 428,
-   "reason": "not on Binance, and thin trading elsewhere (about $868k a day)"
-  },
-  {
-   "id": "jupusd",
-   "symbol": "JUPUSD",
-   "name": "JupUSD",
    "rank": 429,
    "reason": "stablecoin (follows a currency)"
   },
@@ -3637,64 +3665,43 @@
    "id": "baby-doge-coin",
    "symbol": "BABYDOGE",
    "name": "Baby Doge Coin",
-   "rank": 430,
+   "rank": 433,
    "reason": "not on Binance, and Yahoo's hourly candles are gappy (100% of the last week missing)"
-  },
-  {
-   "id": "ore",
-   "symbol": "ORE",
-   "name": "ORE",
-   "rank": 431,
-   "reason": "not on Binance, and thin trading elsewhere (about $525k a day)"
   },
   {
    "id": "unitywallet-token",
    "symbol": "UNT",
    "name": "UnityWallet Token",
-   "rank": 433,
+   "rank": 434,
    "reason": "not on Binance, and thin trading elsewhere (about $1k a day)"
   },
   {
-   "id": "aria-ai",
-   "symbol": "ARIA",
-   "name": "Aria.AI",
-   "rank": 434,
-   "reason": "not on Binance or Yahoo Finance"
-  },
-  {
-   "id": "extended-2",
-   "symbol": "XTEN",
-   "name": "Extended",
+   "id": "jupusd",
+   "symbol": "JUPUSD",
+   "name": "JupUSD",
    "rank": 436,
-   "reason": "not on Binance, and only 42 days on Yahoo (needs 200)"
+   "reason": "stablecoin (follows a currency)"
   },
   {
-   "id": "ecomi",
-   "symbol": "OMI",
-   "name": "ECOMI",
-   "rank": 437,
-   "reason": "not on Binance, and thin trading elsewhere (about $607k a day)"
-  },
-  {
-   "id": "mbg-by-multibank-group",
-   "symbol": "MBG",
-   "name": "MBG By Multibank Group",
+   "id": "pentagon-chain",
+   "symbol": "PC",
+   "name": "Pentagon Chain",
    "rank": 438,
-   "reason": "not traded on Binance against USDT (another exchange's own token)"
+   "reason": "not on Binance, and thin trading elsewhere (about $0k a day)"
+  },
+  {
+   "id": "strategy-stretch-preferred-ondo-tokenized",
+   "symbol": "STRCON",
+   "name": "Strategy Stretch Preferred (Ondo Tokenized)",
+   "rank": 439,
+   "reason": "not traded on Binance against USDT (tokenised asset)"
   },
   {
    "id": "ondo-high-growth-powered-by-blackrock",
    "symbol": "BLKGRWON",
    "name": "Ondo High Growth Powered by BlackRock",
-   "rank": 439,
+   "rank": 442,
    "reason": "not traded on Binance against USDT (tokenised asset)"
-  },
-  {
-   "id": "noon-usn",
-   "symbol": "USN",
-   "name": "Noon USN",
-   "rank": 440,
-   "reason": "stablecoin (follows a currency)"
   },
   {
    "id": "nebius-bstocks-tokenized-stock",
@@ -3704,39 +3711,46 @@
    "reason": "only 155 days on Binance (needs 200)"
   },
   {
-   "id": "strategy-stretch-preferred-ondo-tokenized",
-   "symbol": "STRCON",
-   "name": "Strategy Stretch Preferred (Ondo Tokenized)",
+   "id": "mbg-by-multibank-group",
+   "symbol": "MBG",
+   "name": "MBG By Multibank Group",
    "rank": 443,
-   "reason": "not traded on Binance against USDT (tokenised asset)"
+   "reason": "not traded on Binance against USDT (another exchange's own token)"
   },
   {
-   "id": "nesa",
-   "symbol": "NES",
-   "name": "Nesa",
-   "rank": 442,
-   "reason": "not on Binance, and only 168 days on Yahoo (needs 200)"
-  },
-  {
-   "id": "pentagon-chain",
-   "symbol": "PC",
-   "name": "Pentagon Chain",
+   "id": "noon-usn",
+   "symbol": "USN",
+   "name": "Noon USN",
    "rank": 444,
-   "reason": "not on Binance, and thin trading elsewhere (about $0k a day)"
+   "reason": "stablecoin (follows a currency)"
   },
   {
-   "id": "zano",
-   "symbol": "ZANO",
-   "name": "Zano",
+   "id": "aria-ai",
+   "symbol": "ARIA",
+   "name": "Aria.AI",
+   "rank": 445,
+   "reason": "not on Binance or Yahoo Finance"
+  },
+  {
+   "id": "spacecoin-2",
+   "symbol": "SPACE",
+   "name": "Spacecoin",
    "rank": 446,
-   "reason": "not on Binance, and thin trading elsewhere (about $187k a day)"
+   "reason": "not on Binance or Yahoo Finance"
   },
   {
    "id": "straitsx-xusd",
    "symbol": "XUSD",
    "name": "StraitsX XUSD",
-   "rank": 448,
+   "rank": 447,
    "reason": "stablecoin (follows a currency)"
+  },
+  {
+   "id": "arcium",
+   "symbol": "ARX",
+   "name": "Arcium",
+   "rank": 450,
+   "reason": "not on Binance, and Yahoo's ARX-USD is another coin (different price)"
   },
   {
    "id": "latam-residential-sstl",
@@ -3746,214 +3760,221 @@
    "reason": "not on Binance, and thin trading elsewhere (about $0k a day)"
   },
   {
+   "id": "unitas",
+   "symbol": "UP",
+   "name": "Unitas",
+   "rank": 454,
+   "reason": "not on Binance or Yahoo Finance"
+  },
+  {
+   "id": "vethor-token",
+   "symbol": "VTHO",
+   "name": "VeThor",
+   "rank": 451,
+   "reason": "thin trading on Binance (about $198k a day; needs $250k)"
+  },
+  {
    "id": "pathusd",
    "symbol": "PATHUSD",
    "name": "pathUSD",
-   "rank": 450,
+   "rank": 452,
    "reason": "stablecoin (follows a currency)"
   },
   {
    "id": "splendor",
    "symbol": "SPLD",
    "name": "Splendor",
-   "rank": 451,
-   "reason": "not on Binance, and thin trading elsewhere (about $26k a day)"
-  },
-  {
-   "id": "abey",
-   "symbol": "ABEY",
-   "name": "Abey",
    "rank": 453,
-   "reason": "not on Binance, and thin trading elsewhere (about $7k a day)"
-  },
-  {
-   "id": "snowbank",
-   "symbol": "SB",
-   "name": "Snowbank",
-   "rank": 454,
-   "reason": "not on Binance, and thin trading elsewhere (about $0k a day)"
-  },
-  {
-   "id": "marscoin-4",
-   "symbol": "MARSCOIN",
-   "name": "MarsCoin",
-   "rank": 455,
-   "reason": "only 96 days on Binance (needs 200)"
-  },
-  {
-   "id": "frankencoin",
-   "symbol": "ZCHF",
-   "name": "Frankencoin",
-   "rank": 456,
-   "reason": "stablecoin (follows a currency)"
-  },
-  {
-   "id": "spacecoin-2",
-   "symbol": "SPACE",
-   "name": "Spacecoin",
-   "rank": 457,
-   "reason": "not on Binance or Yahoo Finance"
-  },
-  {
-   "id": "metronome-synth-usd",
-   "symbol": "MSUSD",
-   "name": "Metronome Synth USD",
-   "rank": 458,
-   "reason": "stablecoin (follows a currency)"
-  },
-  {
-   "id": "vethor-token",
-   "symbol": "VTHO",
-   "name": "VeThor",
-   "rank": 460,
-   "reason": "thin trading on Binance (about $198k a day; needs $250k)"
-  },
-  {
-   "id": "opcode",
-   "symbol": "OPCODE",
-   "name": "Opcode",
-   "rank": 461,
-   "reason": "not on Binance, and thin trading elsewhere (about $0k a day)"
-  },
-  {
-   "id": "hydradx",
-   "symbol": "HDX",
-   "name": "Hydration",
-   "rank": 464,
-   "reason": "not traded on Binance against USDT (another exchange's own token)"
-  },
-  {
-   "id": "threshold-network-token",
-   "symbol": "T",
-   "name": "Threshold Network",
-   "rank": 465,
-   "reason": "thin trading on Binance (about $209k a day; needs $250k)"
-  },
-  {
-   "id": "emerald-security-token",
-   "symbol": "EMRL.D",
-   "name": "Emerald Security Token",
-   "rank": 466,
-   "reason": "not on Binance, and thin trading elsewhere (about $0k a day)"
-  },
-  {
-   "id": "usdu",
-   "symbol": "USDU",
-   "name": "USDu",
-   "rank": 467,
-   "reason": "not on Binance, and thin trading elsewhere (about $65k a day)"
-  },
-  {
-   "id": "aegis-yusd",
-   "symbol": "YUSD",
-   "name": "Aegis YUSD",
-   "rank": 469,
-   "reason": "stablecoin (follows a currency)"
-  },
-  {
-   "id": "arcium",
-   "symbol": "ARX",
-   "name": "Arcium",
-   "rank": 470,
-   "reason": "not on Binance, and Yahoo's ARX-USD is another coin (different price)"
-  },
-  {
-   "id": "gemini-dollar",
-   "symbol": "GUSD",
-   "name": "Gemini Dollar",
-   "rank": 471,
-   "reason": "stablecoin (follows a currency)"
-  },
-  {
-   "id": "turbo",
-   "symbol": "TURBO",
-   "name": "Turbo",
-   "rank": 473,
-   "reason": "thin trading on Binance (about $189k a day; needs $250k)"
-  },
-  {
-   "id": "venus",
-   "symbol": "XVS",
-   "name": "Venus",
-   "rank": 475,
-   "reason": "thin trading on Binance (about $91k a day; needs $250k)"
-  },
-  {
-   "id": "cortex-2",
-   "symbol": "CX",
-   "name": "Cortex",
-   "rank": 476,
-   "reason": "not on Binance, and thin trading elsewhere (about $0k a day)"
-  },
-  {
-   "id": "wojak-8",
-   "symbol": "WOJAK",
-   "name": "wojak",
-   "rank": 480,
-   "reason": "not on Binance, and thin trading elsewhere (about $587k a day)"
+   "reason": "not on Binance, and thin trading elsewhere (about $29k a day)"
   },
   {
    "id": "rif-token",
    "symbol": "RIF",
    "name": "Rootstock Infrastructure Framework",
-   "rank": 477,
+   "rank": 455,
    "reason": "thin trading on Binance (about $156k a day; needs $250k)"
+  },
+  {
+   "id": "snowbank",
+   "symbol": "SB",
+   "name": "Snowbank",
+   "rank": 456,
+   "reason": "not on Binance, and thin trading elsewhere (about $0k a day)"
+  },
+  {
+   "id": "frankencoin",
+   "symbol": "ZCHF",
+   "name": "Frankencoin",
+   "rank": 457,
+   "reason": "stablecoin (follows a currency)"
+  },
+  {
+   "id": "marscoin-4",
+   "symbol": "MARSCOIN",
+   "name": "MarsCoin",
+   "rank": 458,
+   "reason": "only 96 days on Binance (needs 200)"
+  },
+  {
+   "id": "jl-jupusd",
+   "symbol": "JLJUPUSD",
+   "name": "Jupiter Lend JUPUSD",
+   "rank": 459,
+   "reason": "stablecoin (follows a currency)"
+  },
+  {
+   "id": "abey",
+   "symbol": "ABEY",
+   "name": "Abey",
+   "rank": 460,
+   "reason": "not on Binance, and thin trading elsewhere (about $6k a day)"
+  },
+  {
+   "id": "metronome-synth-usd",
+   "symbol": "MSUSD",
+   "name": "Metronome Synth USD",
+   "rank": 462,
+   "reason": "stablecoin (follows a currency)"
+  },
+  {
+   "id": "opcode",
+   "symbol": "OPCODE",
+   "name": "Opcode",
+   "rank": 463,
+   "reason": "not on Binance, and thin trading elsewhere (about $0k a day)"
+  },
+  {
+   "id": "threshold-network-token",
+   "symbol": "T",
+   "name": "Threshold Network",
+   "rank": 464,
+   "reason": "thin trading on Binance (about $209k a day; needs $250k)"
+  },
+  {
+   "id": "venus",
+   "symbol": "XVS",
+   "name": "Venus",
+   "rank": 466,
+   "reason": "thin trading on Binance (about $91k a day; needs $250k)"
+  },
+  {
+   "id": "hydradx",
+   "symbol": "HDX",
+   "name": "Hydration",
+   "rank": 465,
+   "reason": "not traded on Binance against USDT (another exchange's own token)"
+  },
+  {
+   "id": "zano",
+   "symbol": "ZANO",
+   "name": "Zano",
+   "rank": 471,
+   "reason": "not on Binance, and thin trading elsewhere (about $200k a day)"
+  },
+  {
+   "id": "usdu",
+   "symbol": "USDU",
+   "name": "USDu",
+   "rank": 470,
+   "reason": "not on Binance, and thin trading elsewhere (about $210k a day)"
+  },
+  {
+   "id": "emerald-security-token",
+   "symbol": "EMRL.D",
+   "name": "Emerald Security Token",
+   "rank": 472,
+   "reason": "not on Binance, and thin trading elsewhere (about $0k a day)"
+  },
+  {
+   "id": "aegis-yusd",
+   "symbol": "YUSD",
+   "name": "Aegis YUSD",
+   "rank": 474,
+   "reason": "stablecoin (follows a currency)"
   },
   {
    "id": "purr-2",
    "symbol": "PURR",
    "name": "Purr",
-   "rank": 478,
-   "reason": "not on Binance, and thin trading elsewhere (about $751k a day)"
+   "rank": 476,
+   "reason": "not on Binance, and thin trading elsewhere (about $632k a day)"
   },
   {
-   "id": "lista",
-   "symbol": "LISTA",
-   "name": "Lista DAO",
+   "id": "gemini-dollar",
+   "symbol": "GUSD",
+   "name": "Gemini Dollar",
+   "rank": 477,
+   "reason": "stablecoin (follows a currency)"
+  },
+  {
+   "id": "nesa",
+   "symbol": "NES",
+   "name": "Nesa",
+   "rank": 478,
+   "reason": "not on Binance, and only 168 days on Yahoo (needs 200)"
+  },
+  {
+   "id": "turbo",
+   "symbol": "TURBO",
+   "name": "Turbo",
    "rank": 479,
-   "reason": "staked copy of another coin"
+   "reason": "thin trading on Binance (about $189k a day; needs $250k)"
   },
   {
    "id": "niu-lai",
    "symbol": "\u725b\u6765",
    "name": "\u725b\u6765 (Niu Lai)",
-   "rank": 481,
-   "reason": "only 91 days on Binance (needs 200)"
-  },
-  {
-   "id": "project-galaxy",
-   "symbol": "GAL",
-   "name": "GAL (migrated to Gravity - G)",
-   "rank": 482,
-   "reason": "not on Binance, and thin trading elsewhere (about $0k a day)"
-  },
-  {
-   "id": "intel-tokenized-bstocks",
-   "symbol": "INTCB",
-   "name": "Intel (bStocks Tokenized Stock)",
    "rank": 483,
-   "reason": "only 169 days on Binance (needs 200)"
-  },
-  {
-   "id": "binance-usd",
-   "symbol": "BUSD",
-   "name": "BUSD",
-   "rank": 484,
-   "reason": "stablecoin (follows a currency)"
+   "reason": "only 91 days on Binance (needs 200)"
   },
   {
    "id": "dusk-network",
    "symbol": "DUSK",
    "name": "DUSK",
-   "rank": 485,
+   "rank": 480,
    "reason": "thin trading on Binance (about $225k a day; needs $250k)"
+  },
+  {
+   "id": "lista",
+   "symbol": "LISTA",
+   "name": "Lista DAO",
+   "rank": 482,
+   "reason": "staked copy of another coin"
   },
   {
    "id": "xpin-network",
    "symbol": "XPIN",
    "name": "XPIN Network",
+   "rank": 481,
+   "reason": "not on Binance, and thin trading elsewhere (about $898k a day)"
+  },
+  {
+   "id": "cortex-2",
+   "symbol": "CX",
+   "name": "Cortex",
+   "rank": 484,
+   "reason": "not on Binance, and thin trading elsewhere (about $0k a day)"
+  },
+  {
+   "id": "project-galaxy",
+   "symbol": "GAL",
+   "name": "GAL (migrated to Gravity - G)",
    "rank": 486,
-   "reason": "not on Binance, and thin trading elsewhere (about $972k a day)"
+   "reason": "not on Binance, and thin trading elsewhere (about $0k a day)"
+  },
+  {
+   "id": "binance-usd",
+   "symbol": "BUSD",
+   "name": "BUSD",
+   "rank": 487,
+   "reason": "stablecoin (follows a currency)"
+  },
+  {
+   "id": "intel-tokenized-bstocks",
+   "symbol": "INTCB",
+   "name": "Intel (bStocks Tokenized Stock)",
+   "rank": 489,
+   "reason": "only 169 days on Binance (needs 200)"
   },
   {
    "id": "nvidia-ondo-tokenized-stock",
@@ -3963,45 +3984,17 @@
    "reason": "not traded on Binance against USDT (tokenised asset)"
   },
   {
-   "id": "openeden",
-   "symbol": "EDEN",
-   "name": "OpenEden",
-   "rank": 487,
-   "reason": "Binance's coin with this ticker has a different price (another coin)"
-  },
-  {
    "id": "astar",
    "symbol": "ASTR",
    "name": "Astar",
-   "rank": 489,
+   "rank": 490,
    "reason": "thin trading on Binance (about $147k a day; needs $250k)"
   },
   {
    "id": "ustbl-tokenized-u-s-treasury-bill",
    "symbol": "USTBL",
    "name": "USTBL",
-   "rank": 490,
-   "reason": "not on Binance, and thin trading elsewhere (about $1k a day)"
-  },
-  {
-   "id": "exod",
-   "symbol": "EXOD",
-   "name": "EXOD",
-   "rank": 491,
-   "reason": "not on Binance, and thin trading elsewhere (about $0k a day)"
-  },
-  {
-   "id": "nano",
-   "symbol": "XNO",
-   "name": "Nano",
    "rank": 492,
-   "reason": "thin trading on Binance (about $69k a day; needs $250k)"
-  },
-  {
-   "id": "wintermute-usdc-select",
-   "symbol": "ARMUSDCS",
-   "name": "Wintermute USDC Select",
-   "rank": 494,
    "reason": "not on Binance, and thin trading elsewhere (about $0k a day)"
   },
   {
@@ -4009,35 +4002,42 @@
    "symbol": "VANTA",
    "name": "Vanta Network",
    "rank": 493,
-   "reason": "not on Binance, and thin trading elsewhere (about $198k a day)"
+   "reason": "not on Binance, and thin trading elsewhere (about $222k a day)"
   },
   {
-   "id": "mango-markets",
-   "symbol": "MNGO",
-   "name": "Mango",
+   "id": "exod",
+   "symbol": "EXOD",
+   "name": "EXOD",
    "rank": 495,
    "reason": "not on Binance, and thin trading elsewhere (about $0k a day)"
-  },
-  {
-   "id": "aleo",
-   "symbol": "ALEO",
-   "name": "ALEO",
-   "rank": 496,
-   "reason": "not on Binance, and thin trading elsewhere (about $936k a day)"
-  },
-  {
-   "id": "hermez-network-token",
-   "symbol": "HEZ",
-   "name": "Hermez Network",
-   "rank": 500,
-   "reason": "not on Binance, and thin trading elsewhere (about $26k a day)"
   },
   {
    "id": "pirate-chain",
    "symbol": "ARRR",
    "name": "Pirate Chain",
-   "rank": 499,
-   "reason": "not on Binance, and thin trading elsewhere (about $356k a day)"
+   "rank": 496,
+   "reason": "not on Binance, and thin trading elsewhere (about $354k a day)"
+  },
+  {
+   "id": "hermez-network-token",
+   "symbol": "HEZ",
+   "name": "Hermez Network",
+   "rank": 497,
+   "reason": "not on Binance, and thin trading elsewhere (about $35k a day)"
+  },
+  {
+   "id": "wintermute-usdc-select",
+   "symbol": "ARMUSDCS",
+   "name": "Wintermute USDC Select",
+   "rank": 498,
+   "reason": "not on Binance, and thin trading elsewhere (about $0k a day)"
+  },
+  {
+   "id": "mango-markets",
+   "symbol": "MNGO",
+   "name": "Mango",
+   "rank": 500,
+   "reason": "not on Binance, and thin trading elsewhere (about $0k a day)"
   }
  ]
 }
