@@ -998,8 +998,6 @@
   "Name of stage {i}": "Tên giai đoạn {i}",
   "Stage {i}": "Giai đoạn {i}",
   "When this stage is checked: at each close of this candle (the Set’s readings keep their own timeframes)": "Khi nào giai đoạn này được kiểm tra: ở mỗi lần đóng cửa của nến này (các chỉ số của Set giữ khung thời gian riêng)",
-  "Move this stage up": "Chuyển giai đoạn này lên",
-  "Move this stage down": "Chuyển giai đoạn này xuống",
   "Remove this stage": "Xóa giai đoạn này",
   "No Set": "Không có Set",
   "Use the newer version of this Set. Saving then starts every asset again.": "Dùng phiên bản mới hơn của Set này. Khi lưu, mọi tài sản sẽ bắt đầu lại.",
@@ -4744,5 +4742,7 @@
   "🔻 A funnel narrows the top coins, equities, commodities or currency pairs down in stages, from the longest timeframe to the hour, and keeps the list up to date by itself. It shows as **Dynamic funnel** above each market's table.": "🔻 Một phễu thu hẹp các đồng, cổ phiếu, hàng hóa hoặc cặp tiền tệ hàng đầu theo từng giai đoạn, từ khung thời gian dài nhất đến khung giờ, và tự giữ danh sách luôn cập nhật. Nó hiển thị là **Phễu động** phía trên bảng của từng thị trường.",
   "the {n} commodities on MarketNavi's list": "{n} hàng hóa trong danh sách của MarketNavi",
   "the {n} currency pairs on MarketNavi's list": "{n} cặp tiền tệ trong danh sách của MarketNavi",
-  "Sessions open": "Phiên đang mở"
+  "Sessions open": "Phiên đang mở",
+  "Drag to check this stage earlier or later": "Kéo để kiểm tra giai đoạn này sớm hơn hoặc muộn hơn",
+  "Drag to reorder stage {n}": "Kéo để sắp xếp lại giai đoạn {n}"
 }

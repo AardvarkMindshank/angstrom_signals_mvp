@@ -998,8 +998,6 @@
   "Name of stage {i}": "第 {i} 阶段的名称",
   "Stage {i}": "第 {i} 阶段",
   "When this stage is checked: at each close of this candle (the Set’s readings keep their own timeframes)": "此阶段何时检查：在此K线每次收盘时（Set 的读数保留各自的周期）",
-  "Move this stage up": "上移此阶段",
-  "Move this stage down": "下移此阶段",
   "Remove this stage": "移除此阶段",
   "No Set": "无 Set",
   "Use the newer version of this Set. Saving then starts every asset again.": "使用此 Set 的较新版本。保存后所有资产都会重新开始。",
@@ -4744,5 +4742,7 @@
   "🔻 A funnel narrows the top coins, equities, commodities or currency pairs down in stages, from the longest timeframe to the hour, and keeps the list up to date by itself. It shows as **Dynamic funnel** above each market's table.": "🔻 漏斗将排名靠前的币种、股票、大宗商品或货币对从最长周期到小时线分阶段缩小，并自动保持列表最新。它以**动态漏斗**的形式显示在每个市场的表格上方。",
   "the {n} commodities on MarketNavi's list": "MarketNavi 列表中的 {n} 种大宗商品",
   "the {n} currency pairs on MarketNavi's list": "MarketNavi 列表中的 {n} 个货币对",
-  "Sessions open": "开市时段"
+  "Sessions open": "开市时段",
+  "Drag to check this stage earlier or later": "拖动以提前或推后检查此阶段",
+  "Drag to reorder stage {n}": "拖动以重新排列第 {n} 阶段"
 }

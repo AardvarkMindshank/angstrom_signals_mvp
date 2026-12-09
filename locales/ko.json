@@ -998,8 +998,6 @@
   "Name of stage {i}": "{i}단계 이름",
   "Stage {i}": "{i}단계",
   "When this stage is checked: at each close of this candle (the Set’s readings keep their own timeframes)": "이 단계를 확인하는 시점: 이 캔들의 종가마다(Set의 지표는 자체 시간대를 유지)",
-  "Move this stage up": "이 단계를 위로",
-  "Move this stage down": "이 단계를 아래로",
   "Remove this stage": "이 단계 제거",
   "No Set": "Set 없음",
   "Use the newer version of this Set. Saving then starts every asset again.": "이 Set의 새 버전을 씁니다. 저장하면 모든 자산이 다시 시작합니다.",
@@ -4744,5 +4742,7 @@
   "🔻 A funnel narrows the top coins, equities, commodities or currency pairs down in stages, from the longest timeframe to the hour, and keeps the list up to date by itself. It shows as **Dynamic funnel** above each market's table.": "🔻 퍼널은 상위 코인, 주식, 원자재, 통화쌍을 가장 긴 시간대에서 1시간까지 단계별로 좁히고 목록을 스스로 최신으로 유지합니다. 각 시장 표 위에 **동적 퍼널**로 나타납니다.",
   "the {n} commodities on MarketNavi's list": "MarketNavi 목록의 원자재 {n}개",
   "the {n} currency pairs on MarketNavi's list": "MarketNavi 목록의 통화쌍 {n}개",
-  "Sessions open": "열린 세션"
+  "Sessions open": "열린 세션",
+  "Drag to check this stage earlier or later": "드래그하여 이 단계를 앞뒤로 옮기기",
+  "Drag to reorder stage {n}": "드래그하여 단계 {n} 순서 바꾸기"
 }

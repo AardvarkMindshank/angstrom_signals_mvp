@@ -998,8 +998,6 @@
   "Name of stage {i}": "Nama tahap {i}",
   "Stage {i}": "Tahap {i}",
   "When this stage is checked: at each close of this candle (the Set’s readings keep their own timeframes)": "Kapan tahap ini diperiksa: pada setiap penutupan candle ini (pembacaan Set mempertahankan timeframe-nya sendiri)",
-  "Move this stage up": "Pindahkan tahap ini ke atas",
-  "Move this stage down": "Pindahkan tahap ini ke bawah",
   "Remove this stage": "Hapus tahap ini",
   "No Set": "Tanpa Set",
   "Use the newer version of this Set. Saving then starts every asset again.": "Gunakan versi Set yang lebih baru. Menyimpan lalu membuat setiap aset mulai lagi.",
@@ -4744,5 +4742,7 @@
   "🔻 A funnel narrows the top coins, equities, commodities or currency pairs down in stages, from the longest timeframe to the hour, and keeps the list up to date by itself. It shows as **Dynamic funnel** above each market's table.": "🔻 Corong mempersempit koin, saham, komoditas, atau pasangan mata uang teratas secara bertahap, dari timeframe terpanjang hingga per jam, dan menjaga daftar tetap terbaru dengan sendirinya. Tampil sebagai **Corong dinamis** di atas tabel setiap pasar.",
   "the {n} commodities on MarketNavi's list": "{n} komoditas di daftar MarketNavi",
   "the {n} currency pairs on MarketNavi's list": "{n} pasangan mata uang di daftar MarketNavi",
-  "Sessions open": "Sesi buka"
+  "Sessions open": "Sesi buka",
+  "Drag to check this stage earlier or later": "Seret untuk memeriksa tahap ini lebih awal atau lebih akhir",
+  "Drag to reorder stage {n}": "Seret untuk mengubah urutan tahap {n}"
 }

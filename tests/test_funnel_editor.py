@@ -165,6 +165,14 @@ def test_stages_board_drop_add_move_remove_and_settings():
     first = f["stages"][0]
     fe.apply_action(f, {"op": "move", "stage": 0, "dir": 1}, choices, lib, {})
     assert f["stages"][1] is first
+    # dragged by its ⠿ handle: to any place, and a place outside the list changes nothing
+    order = list(f["stages"])
+    assert fe.apply_action(f, {"op": "moveto", "stage": 1, "to": 3}, choices, lib, {}) is None
+    assert f["stages"][3] is first and f["stages"][1] is order[2] and len(f["stages"]) == len(order)
+    fe.apply_action(f, {"op": "moveto", "stage": 3, "to": 99}, choices, lib, {})
+    assert f["stages"][3] is first
+    fe.apply_action(f, {"op": "moveto", "stage": 3, "to": 1}, choices, lib, {})
+    assert f["stages"] == order
     fe.apply_action(f, {"op": "tf", "stage": 1, "tf": "4h"}, choices, lib, {})
     fe.apply_action(f, {"op": "label", "stage": 1, "label": "  Mine first " + "x" * 50}, choices, lib, {})
     assert f["stages"][1]["timeframe"] == "4h" and f["stages"][1]["label"].startswith("Mine first") \

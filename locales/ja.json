@@ -998,8 +998,6 @@
   "Name of stage {i}": "ステージ{i}の名前",
   "Stage {i}": "ステージ{i}",
   "When this stage is checked: at each close of this candle (the Set’s readings keep their own timeframes)": "このステージを確認するタイミング：このローソク足の確定ごと（Setの指標は独自の時間足を保ちます）",
-  "Move this stage up": "このステージを上へ",
-  "Move this stage down": "このステージを下へ",
   "Remove this stage": "このステージを削除",
   "No Set": "Setなし",
   "Use the newer version of this Set. Saving then starts every asset again.": "このSetの新しいバージョンを使います。保存すると、すべての資産がやり直します。",
@@ -4744,5 +4742,7 @@
   "🔻 A funnel narrows the top coins, equities, commodities or currency pairs down in stages, from the longest timeframe to the hour, and keeps the list up to date by itself. It shows as **Dynamic funnel** above each market's table.": "🔻 ファネルは上位のコイン、株式、コモディティ、通貨ペアを、最も長い時間足から1時間足まで段階的に絞り込み、リストを自動で最新に保ちます。各市場の表の上に**ダイナミックファネル**として表示されます。",
   "the {n} commodities on MarketNavi's list": "MarketNaviのリストにある{n}のコモディティ",
   "the {n} currency pairs on MarketNavi's list": "MarketNaviのリストにある{n}の通貨ペア",
-  "Sessions open": "取引中のセッション"
+  "Sessions open": "取引中のセッション",
+  "Drag to check this stage earlier or later": "ドラッグしてこのステージを前後に移動",
+  "Drag to reorder stage {n}": "ドラッグしてステージ {n} を並べ替え"
 }

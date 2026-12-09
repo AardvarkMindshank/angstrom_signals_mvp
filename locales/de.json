@@ -998,8 +998,6 @@
   "Name of stage {i}": "Name der Stufe {i}",
   "Stage {i}": "Stufe {i}",
   "When this stage is checked: at each close of this candle (the Set’s readings keep their own timeframes)": "Wann diese Stufe geprüft wird: bei jedem Schluss dieser Kerze (die Werte des Sets behalten ihre eigenen Zeitebenen)",
-  "Move this stage up": "Diese Stufe nach oben verschieben",
-  "Move this stage down": "Diese Stufe nach unten verschieben",
   "Remove this stage": "Diese Stufe entfernen",
   "No Set": "Kein Set",
   "Use the newer version of this Set. Saving then starts every asset again.": "Die neuere Version dieses Sets nutzen. Beim Speichern beginnt dann jeder Wert neu.",
@@ -4744,5 +4742,7 @@
   "🔻 A funnel narrows the top coins, equities, commodities or currency pairs down in stages, from the longest timeframe to the hour, and keeps the list up to date by itself. It shows as **Dynamic funnel** above each market's table.": "🔻 Ein Funnel grenzt die größten Coins, Aktien, Rohstoffe oder Währungspaare in Stufen ein, von der längsten Zeitebene bis zur Stunde, und hält die Liste selbst aktuell. Er erscheint als **Dynamischer Funnel** über der Tabelle jedes Markts.",
   "the {n} commodities on MarketNavi's list": "die {n} Rohstoffe auf der Liste von MarketNavi",
   "the {n} currency pairs on MarketNavi's list": "die {n} Währungspaare auf der Liste von MarketNavi",
-  "Sessions open": "Offene Sitzungen"
+  "Sessions open": "Offene Sitzungen",
+  "Drag to check this stage earlier or later": "Ziehen, um diese Stufe früher oder später zu prüfen",
+  "Drag to reorder stage {n}": "Ziehen, um Stufe {n} umzuordnen"
 }

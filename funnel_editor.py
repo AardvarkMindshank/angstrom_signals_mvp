@@ -439,7 +439,7 @@ def apply_action(f: dict, action: dict, choices: dict, library: dict, saved_sets
     i = action.get("stage")
     if op == "pool":
         return set_pool(f, action)
-    if op in ("set", "move", "remove", "tf", "label", "upgrade") and not (isinstance(i, int) and 0 <= i < len(stages)):
+    if op in ("set", "move", "moveto", "remove", "tf", "label", "upgrade") and not (isinstance(i, int) and 0 <= i < len(stages)):
         return t("That stage no longer exists.")
     if op in ("set", "add"):
         got = _from_choice(str(action.get("set")), choices)
@@ -454,6 +454,11 @@ def apply_action(f: dict, action: dict, choices: dict, library: dict, saved_sets
         stages.append({"label": f"Stage {len(stages) + 1}", "timeframe": next_timeframe(stages[-1]["timeframe"]),
                        "set_body": got[0], "set_source": got[1]})
         follow(stages[-1], f.get("direction") or "long", library)
+        return None
+    if op == "moveto":                     # dragged by its ⠿ handle to another place
+        j = action.get("to")
+        if isinstance(j, int) and 0 <= j < len(stages) and j != i:
+            stages.insert(j, stages.pop(i))
         return None
     if op == "move":
         j = i + (1 if action.get("dir") == 1 else -1)

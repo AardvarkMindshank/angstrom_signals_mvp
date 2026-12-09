@@ -998,8 +998,6 @@
   "Name of stage {i}": "Nome da etapa {i}",
   "Stage {i}": "Etapa {i}",
   "When this stage is checked: at each close of this candle (the Set’s readings keep their own timeframes)": "Quando esta etapa é verificada: a cada fechamento deste candle (as leituras do Set mantêm seus próprios tempos gráficos)",
-  "Move this stage up": "Mover esta etapa para cima",
-  "Move this stage down": "Mover esta etapa para baixo",
   "Remove this stage": "Remover esta etapa",
   "No Set": "Sem Set",
   "Use the newer version of this Set. Saving then starts every asset again.": "Use a versão mais nova deste Set. Ao salvar, todos os ativos começam de novo.",
@@ -4744,5 +4742,7 @@
   "🔻 A funnel narrows the top coins, equities, commodities or currency pairs down in stages, from the longest timeframe to the hour, and keeps the list up to date by itself. It shows as **Dynamic funnel** above each market's table.": "🔻 Um funil reduz em etapas as principais criptos, ações, commodities ou pares de moedas, do tempo gráfico mais longo até a hora, e mantém a lista atualizada sozinho. Ele aparece como **Funil dinâmico** acima da tabela de cada mercado.",
   "the {n} commodities on MarketNavi's list": "as {n} commodities da lista da MarketNavi",
   "the {n} currency pairs on MarketNavi's list": "os {n} pares de moedas da lista da MarketNavi",
-  "Sessions open": "Sessões abertas"
+  "Sessions open": "Sessões abertas",
+  "Drag to check this stage earlier or later": "Arraste para verificar esta etapa antes ou depois",
+  "Drag to reorder stage {n}": "Arraste para reordenar a etapa {n}"
 }

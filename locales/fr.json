@@ -998,8 +998,6 @@
   "Name of stage {i}": "Nom de l'étape {i}",
   "Stage {i}": "Étape {i}",
   "When this stage is checked: at each close of this candle (the Set’s readings keep their own timeframes)": "Quand cette étape est vérifiée : à chaque clôture de cette bougie (les lectures du Set gardent leurs propres unités de temps)",
-  "Move this stage up": "Monter cette étape",
-  "Move this stage down": "Descendre cette étape",
   "Remove this stage": "Retirer cette étape",
   "No Set": "Aucun Set",
   "Use the newer version of this Set. Saving then starts every asset again.": "Utiliser la version plus récente de ce Set. L'enregistrement fait alors repartir chaque actif.",
@@ -4744,5 +4742,7 @@
   "🔻 A funnel narrows the top coins, equities, commodities or currency pairs down in stages, from the longest timeframe to the hour, and keeps the list up to date by itself. It shows as **Dynamic funnel** above each market's table.": "🔻 Un entonnoir resserre par étapes les principales cryptos, actions, matières premières ou paires de devises, de l'unité de temps la plus longue jusqu'à l'heure, et tient la liste à jour tout seul. Il apparaît comme **Entonnoir dynamique** au-dessus du tableau de chaque marché.",
   "the {n} commodities on MarketNavi's list": "les {n} matières premières de la liste de MarketNavi",
   "the {n} currency pairs on MarketNavi's list": "les {n} paires de devises de la liste de MarketNavi",
-  "Sessions open": "Sessions ouvertes"
+  "Sessions open": "Sessions ouvertes",
+  "Drag to check this stage earlier or later": "Faites glisser pour vérifier cette étape plus tôt ou plus tard",
+  "Drag to reorder stage {n}": "Faites glisser pour réordonner l’étape {n}"
 }

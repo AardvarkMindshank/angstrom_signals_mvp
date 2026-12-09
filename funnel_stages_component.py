@@ -6,7 +6,8 @@ same way with "readonly": no Set list, nothing to change.
 
 Each stage holds one Set. Drag a Set onto a stage to put it there (it replaces the one before), or onto "Add a stage"
 to add one. On a phone, tap a stage to select it, then + on a Set; with no stage selected, + adds a new stage.
-Each stage card keeps its name, the close it is checked at, ⬆ when its Set has a newer version, and move / remove.
+Each stage card keeps its name, the close it is checked at, ⬆ when its Set has a newer version, and remove; a ⠿ handle
+moves it (drag by mouse, pen or finger, or arrow keys), as a Group's rules do (10 Dec 2026, replacing ↑ ↓).
 
 Like the Prism board, the board only draws and reports: every press goes to Python as one action
 ({op, stage, ...} with a fresh nonce); funnel_editor applies it to the working copy and redraws.
@@ -27,10 +28,14 @@ CSS = prism_component.CSS + """
 .lat.fun .stage.sel{border-color:#0f766e;box-shadow:0 0 0 1px #0f766e inset}
 .lat.fun .stage.over,.lat.fun .addstage.over{background:rgba(15,118,110,.12);border-color:#0f766e}
 .lat.fun .stage .top{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.lat.fun .stage .grip{min-width:28px;min-height:36px;display:inline-flex;align-items:center;justify-content:center;margin-left:-4px}
+.lat.fun .stage.dragging{z-index:3;box-shadow:0 8px 24px rgba(0,0,0,.18);opacity:1}
+.lat.fun .stage{transition:transform .12s ease}.lat.fun .stage.dragging{transition:none}
 .lat.fun .stage .num{font-size:16px;min-width:26px;text-align:center;cursor:help}
 .lat.fun .stage input.lab{flex:1 1 140px;min-width:0;font-weight:600}
 .lat.fun .stage select{min-height:32px}
 .lat.fun .stage .q{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;padding-left:34px;margin:2px 0 4px}
+.lat.fun .stage.grab .q,.lat.fun .stage.grab .setrow{padding-left:66px}
 .lat.fun .stage .q .qq{font-weight:700}
 .lat.fun .stage .q .qo{font-size:.85em;opacity:.75}
 .lat.fun .stage .setrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-left:34px}
@@ -40,7 +45,7 @@ CSS = prism_component.CSS + """
 .lat.fun .stage .ctl button.del{border-color:rgba(220,38,38,.6);color:#dc2626}
 .lat.fun .addstage{position:relative;z-index:1;border:1px dashed rgba(127,127,127,.55);border-radius:12px;padding:12px;
   text-align:center;font-size:13px;opacity:.85;background:transparent}
-.lat.fun .spout{position:relative;z-index:1;align-self:center;font-size:13px;padding:4px 12px;border-radius:999px;
+.lat.fun .spout{position:relative;z-index:1;align-self:center;font-size:15px;font-weight:600;padding:7px 18px;border-radius:999px;
   border:1px solid rgba(127,127,127,.4);background:rgba(16,185,129,.12);cursor:help}
 .lat.fun .pool{position:relative;z-index:1;border:1px solid rgba(127,127,127,.35);border-radius:12px 12px 4px 4px;
   background:rgba(127,127,127,.10);padding:8px 12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
@@ -58,7 +63,8 @@ CSS = prism_component.CSS + """
 .lat.fun .stage .labro{flex:1 1 140px;font-weight:600}
 @media (max-width:640px){.lat.fun .pool .ctrls{flex-direction:column;align-items:stretch}.lat.fun .pool select{min-height:44px}
   .lat.fun .stage{margin-left:0 !important;margin-right:0 !important}
-  .lat.fun .stage .setrow{padding-left:0}.lat.fun .stage .ctl button{min-height:44px;width:44px}}
+  .lat.fun .stage .setrow,.lat.fun .stage.grab .setrow,.lat.fun .stage.grab .q{padding-left:0}.lat.fun .stage .ctl button{min-height:44px;width:44px}
+  .lat.fun .stage .grip{min-width:40px;min-height:44px}}
 """
 
 JS = r"""
@@ -174,6 +180,58 @@ export default function funnelStages(component) {
     box.appendChild(pb);
   }
 
+  // ⠿ Move a stage by dragging its handle (mouse, pen or finger: only the handle starts a drag, so touching the rest
+  // of the card still scrolls the page), or with the arrow keys. The other stages slide apart to show where it lands;
+  // near the top or bottom of the screen the page scrolls so every stage can be reached.
+  function grip(card, from) {
+    const h = el("span", "grip", "⠿");
+    h.title = T("Drag to check this stage earlier or later");
+    h.setAttribute("aria-label", T("Drag to reorder stage {n}", {n: from + 1}));
+    h.setAttribute("role", "button"); h.tabIndex = 0;
+    const go = (to) => { window.__funSel[scope] = null; act("moveto", {stage: from, to: to}); };
+    h.addEventListener("keydown", (e) => {
+      const to = e.key === "ArrowUp" ? from - 1 : e.key === "ArrowDown" ? from + 1 : -1;
+      if (to < 0 || to >= n) return;
+      e.preventDefault(); go(to);
+    });
+    h.addEventListener("click", (e) => e.stopPropagation());
+    h.addEventListener("pointerdown", (e) => {
+      e.preventDefault(); e.stopPropagation();
+      h.setPointerCapture(e.pointerId);
+      const cards = [...box.querySelectorAll(":scope > .stage")];
+      const startScroll = window.scrollY;
+      const tops = cards.map((x) => { const b = x.getBoundingClientRect(); return b.top + window.scrollY + b.height / 2; });
+      const startY = e.clientY;
+      let to = from, lastY = e.clientY, timer = null;
+      card.classList.add("dragging");
+      const place = () => {
+        const dy = lastY - startY + (window.scrollY - startScroll);
+        card.style.transform = "translateY(" + dy + "px)";
+        const y = tops[from] + dy;
+        to = tops.filter((m, i) => i !== from && m < y).length;
+        cards.forEach((x, i) => {
+          if (i === from) return;
+          const shift = from < to && i > from && i <= to ? -1 : from > to && i < from && i >= to ? 1 : 0;
+          x.style.transform = shift ? "translateY(" + shift * (card.offsetHeight + 8) + "px)" : "";
+        });
+      };
+      const edge = () => {                      // keep scrolling while held near the top or bottom edge
+        const step = lastY < 70 ? -12 : lastY > window.innerHeight - 70 ? 12 : 0;
+        if (step) { window.scrollBy(0, step); place(); }
+      };
+      const move = (ev) => { lastY = ev.clientY; place(); };
+      const up = () => {
+        clearInterval(timer);
+        h.removeEventListener("pointermove", move); h.removeEventListener("pointerup", up); h.removeEventListener("pointercancel", up);
+        cards.forEach((x) => { x.style.transform = ""; }); card.classList.remove("dragging");
+        if (to !== from) go(to);
+      };
+      timer = setInterval(edge, 30);
+      h.addEventListener("pointermove", move); h.addEventListener("pointerup", up); h.addEventListener("pointercancel", up);
+    });
+    return h;
+  }
+
   stages.forEach((st, i) => {
     const card = el("div", "stage" + (sel === i ? " sel" : ""));
     const inset = Math.round(i * 4 * (5 / Math.max(n, 3)));            // narrower down the funnel
@@ -185,6 +243,7 @@ export default function funnelStages(component) {
     dropZone(card, (key) => act("set", {stage: i, set: key}));
     }
     const top = el("div", "top");
+    if (!ro && n > 1) { top.appendChild(grip(card, i)); card.classList.add("grab"); }
     const num = el("span", "num", st.icon || String(i + 1));
     num.title = T("Stage {i} of {n}", {i: i + 1, n: n}); num.setAttribute("aria-label", num.title);
     top.appendChild(num);
@@ -204,8 +263,6 @@ export default function funnelStages(component) {
     tf.addEventListener("change", () => act("tf", {stage: i, tf: tf.value}));
     top.appendChild(tf);
     const ctl = el("div", "ctl");
-    if (i > 0) ctl.appendChild(button("↑", T("Move this stage up"), () => { window.__funSel[scope] = null; act("move", {stage: i, dir: -1}); }));
-    if (i < n - 1) ctl.appendChild(button("↓", T("Move this stage down"), () => { window.__funSel[scope] = null; act("move", {stage: i, dir: 1}); }));
     if (n > (state.min_stages || 3)) ctl.appendChild(button("✖", T("Remove this stage"), () => { window.__funSel[scope] = null; act("remove", {stage: i}); }, "del"));
     top.appendChild(ctl);
     }

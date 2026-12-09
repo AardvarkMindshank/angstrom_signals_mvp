@@ -998,8 +998,6 @@
   "Name of stage {i}": "{i}. aşamanın adı",
   "Stage {i}": "Aşama {i}",
   "When this stage is checked: at each close of this candle (the Set’s readings keep their own timeframes)": "Bu aşamanın kontrol edildiği zaman: bu mumun her kapanışında (Set'in okumaları kendi zaman dilimlerini korur)",
-  "Move this stage up": "Bu aşamayı yukarı taşı",
-  "Move this stage down": "Bu aşamayı aşağı taşı",
   "Remove this stage": "Bu aşamayı kaldır",
   "No Set": "Set yok",
   "Use the newer version of this Set. Saving then starts every asset again.": "Bu Set'in daha yeni sürümünü kullanın. Kaydetmek ardından her varlığı yeniden başlatır.",
@@ -4744,5 +4742,7 @@
   "🔻 A funnel narrows the top coins, equities, commodities or currency pairs down in stages, from the longest timeframe to the hour, and keeps the list up to date by itself. It shows as **Dynamic funnel** above each market's table.": "🔻 Bir huni en büyük coin'leri, hisseleri, emtiaları ya da döviz çiftlerini en uzun zaman diliminden saate kadar aşamalar halinde daraltır ve listeyi kendi kendine güncel tutar. Her piyasanın tablosunun üstünde **Dinamik huni** olarak görünür.",
   "the {n} commodities on MarketNavi's list": "MarketNavi listesindeki {n} emtia",
   "the {n} currency pairs on MarketNavi's list": "MarketNavi listesindeki {n} döviz çifti",
-  "Sessions open": "Açık seanslar"
+  "Sessions open": "Açık seanslar",
+  "Drag to check this stage earlier or later": "Bu aşamayı daha önce veya sonra kontrol etmek için sürükle",
+  "Drag to reorder stage {n}": "{n}. aşamayı yeniden sıralamak için sürükle"
 }
