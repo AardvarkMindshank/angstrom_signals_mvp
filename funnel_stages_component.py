@@ -67,7 +67,8 @@ CSS = prism_component.CSS + """
 @media (max-width:640px){.lat.fun .pool .ctrls{flex-direction:column;align-items:stretch}.lat.fun .pool select{min-height:44px}
   .lat.fun .stage{margin-left:0 !important;margin-right:0 !important}
   .lat.fun .stage .setrow,.lat.fun .stage.grab .setrow,.lat.fun .stage.grab .q{padding-left:0}.lat.fun .stage .ctl button{min-height:44px;width:44px}
-  .lat.fun .stage .grip{min-width:40px;min-height:44px}.lat.fun .stage .ctl button.bin{width:44px;min-height:44px}}
+  .lat.fun .stage .grip{min-width:40px;min-height:44px}.lat.fun .stage .ctl{width:auto;margin-left:auto}
+  .lat.fun .stage .ctl button.bin{width:44px;min-height:44px;flex:none}}
 """
 
 JS = r"""

@@ -74,7 +74,9 @@ CSS = lattice_component.CSS + """
 .lat.prism .ctl{display:flex;gap:6px;margin-left:auto}
 .lat.prism .head{flex-wrap:wrap;row-gap:6px}
 .lat.prism .chevsp{width:32px;flex:none}
-.lat.prism .nmb{display:flex;flex-direction:column;gap:2px;width:238px;flex:none;min-width:0}
+.lat.prism .nmb{display:flex;flex-direction:column;gap:2px;width:212px;flex:none;min-width:0}
+.lat.prism .head>button.chev,.lat.prism .chevsp{width:32px;min-width:32px;flex:none}
+.lat.prism .ctl{align-items:center}.lat.prism .ctl button{width:38px}
 .lat.prism .nmt{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
 .lat.prism .nmt .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .lat.prism .scanning{font-size:12px;color:#9ca3af}
@@ -84,14 +86,14 @@ CSS = lattice_component.CSS + """
 .lat.prism button.bell.lit{color:#a8780f;background:#fdf6e3;border-color:#ecd9a6}
 .lat.prism .figs{display:flex;align-items:center;gap:2px;flex:none}
 .lat.prism .fig{display:inline-flex;flex-direction:column;align-items:center;gap:1px}
-.lat.prism .fig.y,.lat.prism .fig.n{width:40px}.lat.prism .fig.u{width:60px}.lat.prism .fig.r{width:144px}.lat.prism .fig.t{width:110px}
+.lat.prism .fig.y,.lat.prism .fig.n{width:38px}.lat.prism .fig.u{width:58px}.lat.prism .fig.r{width:132px}.lat.prism .fig.t{width:96px}
 .lat.prism .fh{font-size:11px;font-weight:600;color:#9ca3af;white-space:nowrap}
 .lat.prism .fv{font-size:15px;font-weight:700;height:20px;display:flex;align-items:center;white-space:nowrap}
 .lat.prism .fig.y .fv{color:#14866d}.lat.prism .fig.n .fv{color:#c8414b}
 .lat.prism .fig.t .fv{font-size:13px;font-weight:500}
 .lat.prism .nx{display:inline-flex;align-items:center;gap:3px}.lat.prism .nx svg{width:13px;height:13px}
 .lat.prism .rdots{display:inline-flex;align-items:center;gap:1px}
-.lat.prism .rcell{width:14px;height:14px;display:inline-flex;align-items:center;justify-content:center}
+.lat.prism .rcell{width:12px;height:14px;display:inline-flex;align-items:center;justify-content:center}
 .lat.prism .rdot{display:block;width:9px;height:9px;border-radius:50%;background:#9ca3af}
 .lat.prism .rdot.yes{background:#14866d}.lat.prism .rdot.no{background:#c8414b}
 .lat.prism .rcell.last .rdot{width:11px;height:11px;box-shadow:0 0 0 2px #fff,0 0 0 3.5px #9ca3af}
@@ -101,8 +103,9 @@ CSS = lattice_component.CSS + """
 .lat.prism details.sfold>summary{cursor:pointer;display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid rgba(127,127,127,.25);margin-bottom:8px;flex-wrap:wrap}
 .lat.prism details.sfold>summary .muted{margin-left:auto;font-size:12px}
 .lat.prism .scan.provided{margin-bottom:8px}
-@media (max-width:900px){.lat.prism .head{flex-wrap:wrap}.lat.prism .nmb{width:auto;flex:1 1 180px}.lat.prism .figs{order:5;width:100%;justify-content:space-between}
-  .lat.prism .fig.r{width:auto}}
+@media (max-width:900px){.lat.prism .head{flex-wrap:wrap}.lat.prism .nmb{width:auto;flex:1 1 160px}.lat.prism .figs{order:5;width:100%;justify-content:space-between}
+  .lat.prism .head>.ctl{order:6}.lat.prism .fig.r,.lat.prism .fig.t,.lat.prism .fig.u{width:auto}.lat.prism .fig.y,.lat.prism .fig.n{width:30px}
+  .lat.prism .chevsp{display:none}}
 .lat.prism .ctl button{width:40px;padding:0;display:inline-flex;align-items:center;justify-content:center;color:#fff;
   border:1px solid #4a6a95;border-radius:8px;background:linear-gradient(180deg,#86a5cc,#557aa6);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 1px 2px rgba(0,0,0,.18)}

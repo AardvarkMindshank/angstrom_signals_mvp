@@ -94,18 +94,34 @@ def _provided_rows(db, uid: str, builtins: list, settings: dict, assets, choices
     for reading in ("trend", "stretch", "flow"):
         pair = [by.get(f"{reading}_up"), by.get(f"{reading}_down")]
         views = [pb.view(b, runs.get(b["id"], []), latches.get(b["id"], []), choices, assets, now) for b in pair if b]
+        # A built-in run keeps each asset's colour zone at the close (its "held" zone), not Yes / No answers: an asset
+        # says Yes when its held zone changed since the run before (it turned up or down), No when it held, and
+        # Unknown when it has no zone. The dots do the same for each of the last ten runs.
+        mine = sorted((runs.get(pair[0]["id"], []) if pair[0] else []), key=lambda r: str(r.get("cutoff")))
+        ok = [r for r in mine if r.get("status") == "ok"]
+
+        def held(run):
+            return {f"{x.get('kind')}:{x.get('id')}": x.get("held") for x in run.get("results") or []}
         counts = {"yes": 0, "no": 0, "unknown": 0}
-        if views:                                    # an asset says Yes when it turned either way
-            total = max(sum(v["counts"].values()) for v in views)
-            counts["yes"] = sum(v["counts"]["yes"] for v in views)
-            counts["unknown"] = max(v["counts"]["unknown"] for v in views)
-            counts["no"] = max(0, total - counts["yes"] - counts["unknown"])
-        dots = []
-        if views:
-            n = max(len(v["dots"]) for v in views)
-            for i in range(n):
-                got = [v["dots"][i - n + len(v["dots"])] for v in views if i - n + len(v["dots"]) >= 0]
-                dots.append("failed" if "failed" in got else "yes" if "yes" in got else "unknown" if "unknown" in got else "no")
+        if ok:
+            now_z, before = held(ok[-1]), (held(ok[-2]) if len(ok) > 1 else {})
+            for k, z in now_z.items():
+                if z is None:
+                    counts["unknown"] += 1
+                elif k in before and before[k] is not None and before[k] != z:
+                    counts["yes"] += 1
+                else:
+                    counts["no"] += 1
+        dots, prev = [], None
+        for r in mine[-11:]:
+            if r.get("status") != "ok":
+                dots.append("failed")
+                continue
+            z = held(r)
+            if prev is not None:
+                changed = any(prev.get(k) is not None and v is not None and prev.get(k) != v for k, v in z.items())
+                dots.append("yes" if changed else "unknown" if z and all(v is None for v in z.values()) else "no")
+            prev = z
         starter = prism.labelled_starter(ba.READINGS[reading])
         out.append({"id": reading, "name": names[reading], "on": al.reading_alert_on(config, reading),
                     "tiles": canvas_tiles.tiles_of_doc(starter), "counts": counts, "dots": dots[-10:],
