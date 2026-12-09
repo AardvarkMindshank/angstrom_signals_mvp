@@ -20,12 +20,12 @@
   {
    "id": "parts",
    "title": "Groups and signals",
-   "say": "A Set holds Groups and signals, each with the answer it needs. | For example: the Trend Group is Bullish, and RSI has dipped."
+   "say": "In this Set: the Groups and signals its decision can use, each with its pictures. | For example: the Trend Group is Bullish, and RSI has dipped."
   },
   {
    "id": "decision",
    "title": "The decision",
-   "say": "The decision says when the Set says Yes. | Lines that must all hold, boxes where any one will do, | and even sequences: first this, then that, within a few candles."
+   "say": "The decision says when the Set says Yes. | Lines that must all hold, boxes where any one will do, | and even sequences: first this, then that, within a few candles. | And a NONE box for red flags: if any one of them holds, the answer is No."
   },
   {
    "id": "returns",

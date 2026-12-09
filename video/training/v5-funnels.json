@@ -14,18 +14,18 @@
   },
   {
    "id": "pick",
-   "title": "Pick a funnel",
-   "say": "Start from one Market Navi provides, such as the Trend funnel, | then make it yours: long or short, crypto or equities."
+   "title": "Open a funnel",
+   "say": "Open one Market Navi provides, such as the Trend funnel, | then make it yours: long or short, crypto, equities, commodities or forex."
   },
   {
    "id": "stages",
    "title": "The stages",
-   "say": "Each stage checks one Set, on its own timeframe: the day first, then four hours, then the hour. | Only the assets that held at the stage before move on to the next, | so each stage looks at fewer, and the list gets sharper. | Add, remove or reorder stages as you like."
+   "say": "Each stage checks one Set, shown by its pictures, on its own timeframe: the day first, then four hours, then the hour. | Only the assets that held at the stage before move on to the next, | so each stage looks at fewer, and the list gets sharper. | In your own copy, add or remove stages, and drag one by its handle to move it."
   },
   {
    "id": "rules",
    "title": "Leaving a stage",
-   "say": "Choose how quickly an asset leaves a stage: on its first No, or after two in a row. | And whether to be alerted on new Candidates."
+   "say": "Choose how quickly an asset leaves a stage: on its first No, or after two in a row. | The bell beside its name says whether you're alerted on new Candidates."
   },
   {
    "id": "where",

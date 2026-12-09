@@ -9,18 +9,18 @@
  "steps": [
   {
    "id": "start",
-   "title": "Start from",
-   "say": "A Signal Group combines several signals into one reading, from minus one hundred to plus one hundred. | Start from a new Group, or from one Market Navi provides."
+   "title": "Open",
+   "say": "A Signal Group combines several signals into one reading, from minus one hundred to plus one hundred. | Open a new Group, one of yours, or one Market Navi provides."
   },
   {
    "id": "signals",
    "title": "The signals",
-   "say": "On the left, every signal, sorted into families: trend, momentum, volume and more. | Each family asks a question, such as: which way is it going, and how firmly? | Hover a signal to see what it measures, and choose its timeframe."
+   "say": "On the left, every signal, with its picture, sorted into families: trend, momentum, volume and more. | Each family asks a question, such as: which way is it going, and how firmly? | Tap a family's picture to show just that family, and choose each signal's timeframe."
   },
   {
    "id": "drag",
    "title": "Into the Group",
-   "say": "Drag a signal into the Group, or tap the plus on a tablet."
+   "say": "Drag a signal into the Group, or tap the plus. | Each one shows its picture, its timeframe, and the part it plays."
   },
   {
    "id": "rules",

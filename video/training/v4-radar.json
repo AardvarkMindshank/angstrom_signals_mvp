@@ -15,17 +15,17 @@
   {
    "id": "sets",
    "title": "Saved Sets",
-   "say": "Your Sets, and the ones Market Navi provides, are on the left. | Look inside any of them, | then drag it onto the scans, or tap the plus."
+   "say": "Your Sets, and the ones Market Navi provides, are on the left, each shown by its signals' pictures. | Look inside any of them, | then drag it onto the scans, or tap the plus."
   },
   {
    "id": "scans",
    "title": "Your scans",
-   "say": "Each scan shows which assets said Yes, and why. | Give it a schedule, and it runs by itself, | alerting you when an answer turns Yes."
+   "say": "Each scan shows how many assets said Yes, No or Unknown, | and its last ten runs: green had a Yes, red was all No, the latest is ringed. | Give it a schedule and it runs by itself; its bell says whether it alerts you."
   },
   {
    "id": "builtin",
-   "title": "Built-in alerts",
-   "say": "A handful of scans come built in, for the readings' colour changes. | Turn them on or off as you like."
+   "title": "Provided by Market Navi",
+   "say": "At the top, the scans Market Navi provides: the built-in alerts for the Trend, Stretch and Flow colour changes. | Switch each on or off with its bell. How alerts arrive is set once, in Settings."
   },
   {
    "id": "recap",

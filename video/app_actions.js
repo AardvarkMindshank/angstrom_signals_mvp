@@ -2120,6 +2120,20 @@ module.exports = {
         if (await b.count()) { await h.unspot(); await h.press(b, false); await h.settle(600); await h.moveTo(640, 420, 700); }
       }
     },
+    pictures: async (h) => {
+      const b = h.page.locator("main .chips button").filter({ hasText: "Signal Groups" }).first();
+      if (await b.count()) { await h.press(b, false); await h.settle(1000); }
+      const pic = h.page.locator("main .chip.card .cardpic").first();
+      if (await pic.count()) { await h.scrollTo(pic, 1400); await h.spot(pic, 6); await h.glide(pic, 500); }
+      await h.part(1);
+      await h.unspot();
+      const filt = h.page.locator("main .ctfilter").first();
+      if (await filt.count()) { await h.spot(filt, 6); await h.glide(filt, 400); }
+      await h.part(2);
+      const f = h.page.locator("main .ctfilter .ctf").nth(1);
+      if (await f.count()) { await h.press(f, false); await h.settle(800); await h.wait(900); await h.press(f, false); await h.settle(600); }
+      await h.unspot();
+    },
     provided: async (h) => {
       const b = h.page.locator("main .chips button").filter({ hasText: "Signal Sets" }).first();
       if (await b.count()) { await h.press(b, false); await h.settle(800); }
@@ -2172,6 +2186,13 @@ module.exports = {
       const q = h.page.locator("main details.fam summary").first();
       if (await q.count()) await h.glide(q, 500);
       await h.part(2);
+      const filt = h.page.locator("main .ctfilter").first();
+      if (await filt.count()) {
+        await h.spot(filt, 6); await h.glide(filt, 400);
+        const f = filt.locator(".ctf").nth(2);
+        if (await f.count()) { await h.press(f, false); await h.settle(700); await h.wait(800); await h.press(f, false); await h.settle(600); }
+        await h.unspot();
+      }
       const card = h.page.locator("main .chip.card").first();
       if (await card.count()) await h.glide(card, 600);
     },
@@ -2182,6 +2203,9 @@ module.exports = {
       if (await plus.count()) { await h.press(plus, false); await h.wait(900); }
       const plus2 = h.page.locator("main .chip.card button").filter({ hasText: /^\+$/ }).nth(1);
       if (await plus2.count()) { await h.press(plus2, false); await h.wait(900); }
+      await h.part(1);
+      const mem = h.page.locator("main .drop .card").first();
+      if (await mem.count()) { await h.spot(mem, 6); await h.glide(mem, 500); await h.wait(900); await h.unspot(); }
     },
     rules: async (h) => {
       const r = h.page.locator("main h3").filter({ hasText: "Rules" }).first();
@@ -2242,6 +2266,11 @@ module.exports = {
       await h.part(2);
       const then = h.page.locator("main button").filter({ hasText: /THEN|Then/ }).first();
       if (await then.count()) await h.glide(then, 500);
+      await h.part(3);
+      const none = h.page.locator("main .nonebox").first();
+      const add = h.page.locator("main button").filter({ hasText: "NONE box" }).first();
+      if (await none.count()) { await h.scrollTo(none, 1400); await h.spot(none, 6); await h.glide(none, 500); await h.wait(900); await h.unspot(); }
+      else if (await add.count()) { await h.spot(add, 6); await h.glide(add, 500); await h.wait(900); await h.unspot(); }
     },
     returns: async (h) => {
       const r = h.page.locator("main h2").filter({ hasText: "What this Set returns" }).first();
@@ -2273,8 +2302,8 @@ module.exports = {
       const s = h.page.locator("main h2, main h3").filter({ hasText: "Saved Sets" }).first();
       if (await s.count()) { await h.scrollTo(s, 1600); await h.glide(s, 400); }
       await h.part(1);
-      const look = h.page.locator("main button, main a").filter({ hasText: /^Look inside$/ }).first();
-      if (await look.count()) { await h.press(look, false); await h.wait(1800); await h.page.keyboard.press("Escape").catch(() => {}); }
+      const look = h.page.locator("main .lib details.inside > summary").first();
+      if (await look.count()) { await h.press(look, false); await h.wait(1800); await h.press(look, false); await h.wait(400); }
       await h.part(2);
       const plus = h.page.locator("main button").filter({ hasText: /^\+$/ }).first();
       if (await plus.count()) await h.glide(plus, 500);
@@ -2282,16 +2311,24 @@ module.exports = {
     scans: async (h) => {
       const r = h.page.locator("main h2, main h3").filter({ hasText: "Radar Scans" }).first();
       if (await r.count()) { await h.scrollTo(r, 2000); await h.glide(r, 400); }
+      const mine = h.page.locator("main .scan:not(.provided)").first();
+      const figs = mine.locator(".figs");
+      if (await figs.count()) { await h.scrollTo(mine, 1400); await h.spot(figs, 6); await h.glide(figs.locator(".fig.y"), 500); await h.glide(figs.locator(".fig.u"), 600); }
       await h.part(1);
-      const y0 = await h.page.evaluate(() => window.scrollY);
-      await h.scroll(y0 + 220, 1600);
+      if (await figs.count()) await h.glide(figs.locator(".rdots"), 700);
       await h.part(2);
-      await h.moveTo(700, 420, 1000);
+      await h.unspot();
+      const bell = mine.locator("button.bell");
+      if (await bell.count()) { await h.spot(bell, 4); await h.glide(bell, 500); await h.wait(700); await h.unspot(); }
     },
     builtin: async (h) => {
-      await h.scroll(0, 1600);
-      const b = h.page.locator("main").getByText("built-in alerts", { exact: false }).first();
-      if (await b.count()) { await h.spot(b, 6); await h.glide(b, 400); await h.press(b, false).catch(() => {}); await h.wait(1500); await h.unspot(); }
+      const f = h.page.locator("main details.sfold").first();
+      if (await f.count()) { await h.scrollTo(f, 1600); await h.spot(f, 8); await h.glide(f.locator("summary"), 400); }
+      await h.part(1);
+      const bell = h.page.locator("main .scan.provided button.bell").first();
+      if (await bell.count()) await h.glide(bell, 600);
+      await h.wait(900);
+      await h.unspot();
     },
     recap: async (h) => {
       await h.card({ kicker: "Canvas", title: "Radar Scan",
@@ -2338,15 +2375,22 @@ module.exports = {
       await h.part(2);
       await h.scroll(y0 + 440, 2200);
       await h.part(3);
-      await h.wait(1200);
+      // a provided funnel can't be changed: show the handles on the demo account's own copy
+      const sel = h.page.locator("main select#fun-pick").first();
+      if (await sel.count()) {
+        const v = await sel.evaluate((n) => { const o = [...n.options].find((x) => !/\(provided\)/.test(x.textContent)); return o ? o.value : null; });
+        if (v) { await h.scroll(0, 1200); await sel.selectOption(v); await h.settle(1500); }
+      }
+      const grip = h.page.locator("main .stage .grip").first();
+      if (await grip.count()) { await h.scrollTo(grip, 1400); await h.spot(grip, 4); await h.glide(grip, 600); await h.wait(900); await h.unspot(); }
     },
     rules: async (h) => {
       await h.scroll(0, 1600);
       const leave = h.page.locator("main").getByText("leaves a stage", { exact: false }).first();
       if (await leave.count()) { await h.scrollTo(leave, 1400); await h.spot(leave.locator("xpath=.."), 6); await h.glide(leave, 400); }
       await h.part(1);
-      const al = h.page.locator("main").getByText("Alert me on new Candidates", { exact: false }).first();
-      if (await al.count()) await h.glide(al, 400);
+      const al = h.page.locator("main .funbell").first();
+      if (await al.count()) { await h.unspot(); await h.spot(al, 4); await h.glide(al, 400); }
       await h.wait(800);
       await h.unspot();
     },

@@ -166,7 +166,7 @@ async function dayMode(ctx) {
 
   // Today's Canvas pages, whole and with every fold as the account left it: the "before" pictures for the
   // layout-first redesign boards. Only when asked for by name (ONLY=today_canvas).
-  const TODAY = [["groups", "lattice/groups"], ["sets", "lattice/sets"], ["radar", "lattice/prism"], ["funnels", "lattice/funnels"]];
+  const TODAY = [["groups", "lattice/groups"], ["sets", "lattice/sets"], ["radar", "lattice/prism"], ["funnels", "lattice/funnels"], ["alerts", "settings/alerts"]];
   if (ONLY.includes("today_canvas")) {
     ONLY.push(...TODAY.map(([n]) => "today_" + n), ...TODAY.map(([n]) => "today_phone_" + n));
     for (const [n, h] of TODAY) await shot(desk, "today_" + n, { hash: h, wait: 8000, full: true });
