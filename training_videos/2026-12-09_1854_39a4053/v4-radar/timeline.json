@@ -1,0 +1,35 @@
+{
+ "steps": [
+  {
+   "id": "what",
+   "start": 0,
+   "say": "Radar Scan asks a Set of every asset on your watchlist. | Now, at a past moment, or on a schedule, with alerts."
+  },
+  {
+   "id": "sets",
+   "start": 7.454,
+   "say": "Your Sets, and the ones Market Navi provides, are on the left, each shown by its signals' pictures. | Look inside any of them, | then drag it onto the scans, or tap the plus."
+  },
+  {
+   "id": "scans",
+   "start": 18.758,
+   "say": "Each scan shows how many assets said Yes, No or Unknown, | and its last ten runs: green had a Yes, red was all No, the latest is ringed. | Give it a schedule and it runs by itself; its bell says whether it alerts you."
+  },
+  {
+   "id": "builtin",
+   "start": 32.419,
+   "say": "At the top, the scans Market Navi provides: the built-in alerts for the Trend, Stretch and Flow colour changes. | Switch each on or off with its bell. How alerts arrive is set once, in Settings."
+  },
+  {
+   "id": "recap",
+   "start": 44.463,
+   "say": "Your question, asked of every asset you follow, | as often as you like."
+  }
+ ],
+ "zooms": [],
+ "end": 58.498,
+ "size": [
+  1920,
+  1080
+ ]
+}

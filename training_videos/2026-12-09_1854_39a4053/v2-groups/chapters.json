@@ -1,0 +1,32 @@
+[
+ {
+  "id": "start",
+  "title": "Open",
+  "start": 3.8
+ },
+ {
+  "id": "signals",
+  "title": "The signals",
+  "start": 14.1
+ },
+ {
+  "id": "drag",
+  "title": "Into the Group",
+  "start": 33.2
+ },
+ {
+  "id": "rules",
+  "title": "Rules and labels",
+  "start": 41.5
+ },
+ {
+  "id": "checks",
+  "title": "Checks",
+  "start": 49.9
+ },
+ {
+  "id": "recap",
+  "title": "In short",
+  "start": 54.9
+ }
+]

@@ -1,0 +1,27 @@
+[
+ {
+  "id": "what",
+  "title": "Ask every asset",
+  "start": 3.8
+ },
+ {
+  "id": "sets",
+  "title": "Saved Sets",
+  "start": 11.2
+ },
+ {
+  "id": "scans",
+  "title": "Your scans",
+  "start": 22.5
+ },
+ {
+  "id": "builtin",
+  "title": "Provided by Market Navi",
+  "start": 36.2
+ },
+ {
+  "id": "recap",
+  "title": "In short",
+  "start": 48.2
+ }
+]

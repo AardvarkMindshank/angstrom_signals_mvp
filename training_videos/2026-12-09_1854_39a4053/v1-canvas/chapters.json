@@ -1,0 +1,27 @@
+[
+ {
+  "id": "parts",
+  "title": "Five parts",
+  "start": 24.1
+ },
+ {
+  "id": "pictures",
+  "title": "Every signal has a picture",
+  "start": 47.9
+ },
+ {
+  "id": "provided",
+  "title": "Ready-made",
+  "start": 63.8
+ },
+ {
+  "id": "plans",
+  "title": "Descriptions, not advice",
+  "start": 76.8
+ },
+ {
+  "id": "recap",
+  "title": "In short",
+  "start": 84.9
+ }
+]

@@ -1,0 +1,40 @@
+{
+ "steps": [
+  {
+   "id": "start",
+   "start": 0,
+   "say": "A Signal Group combines several signals into one reading, from minus one hundred to plus one hundred. | Open a new Group, one of yours, or one Market Navi provides."
+  },
+  {
+   "id": "signals",
+   "start": 10.293,
+   "say": "On the left, every signal, with its picture, sorted into families: trend, momentum, volume and more. | Each family asks a question, such as: which way is it going, and how firmly? | Tap a family's picture to show just that family, and choose each signal's timeframe."
+  },
+  {
+   "id": "drag",
+   "start": 29.459,
+   "say": "Drag a signal into the Group, or tap the plus. | Each one shows its picture, its timeframe, and the part it plays."
+  },
+  {
+   "id": "rules",
+   "start": 37.674,
+   "say": "Rules turn the score into labels you choose, such as Bullish above plus thirty. | Confirmations and vetoes can hold a label back."
+  },
+  {
+   "id": "checks",
+   "start": 46.142,
+   "say": "And the checks say what's missing, or what contradicts itself, before you save."
+  },
+  {
+   "id": "recap",
+   "start": 51.111,
+   "say": "Pick your signals, set the rules, | and the Group gives one clear reading, with the reasons behind it."
+  }
+ ],
+ "zooms": [],
+ "end": 65.704,
+ "size": [
+  1920,
+  1080
+ ]
+}
