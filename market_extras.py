@@ -35,8 +35,10 @@ def earnings_due(catalog: dict, rows: dict, now: float | None = None) -> list[st
 
     now = now or time.time()
     due = []
+    import cf_markets
+
     for kind, aid in catalog:
-        if kind != "Stock":
+        if kind != "Stock" or cf_markets.market_of(aid) != "equity":    # futures and currencies have no reports
             continue
         checked = _stored_at((rows.get(asset_market_key(kind, aid)) or {}).get("earnings_checked_at"))
         if checked is None or now - checked >= EARNINGS_SECONDS:
@@ -50,8 +52,10 @@ def dividends_due(catalog: dict, rows: dict, now: float | None = None) -> list[s
 
     now = now or time.time()
     due = []
+    import cf_markets
+
     for kind, aid in catalog:
-        if kind != "Stock":
+        if kind != "Stock" or cf_markets.market_of(aid) != "equity":    # futures and currencies have no reports
             continue
         checked = _stored_at((rows.get(asset_market_key(kind, aid)) or {}).get("dividend_checked_at"))
         if checked is None or now - checked >= DIVIDEND_SECONDS:

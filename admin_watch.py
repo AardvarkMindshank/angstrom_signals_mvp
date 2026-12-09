@@ -49,20 +49,16 @@ def report(db, now: datetime | None = None) -> list[str]:
         import market_store as ms
 
         st = ms.load_earnings_status(db)
-        out.append(f"EARNINGS DATES: {st}" if st is not None else "EARNINGS DATES: not read")
+        if st is None:
+            out.append("EARNINGS DATES: not read")
+        else:
+            out.append("EARNINGS DATES: " + ", ".join(f"{k} {round(v / 86400, 1) if k.endswith('_ago') and v else v}"
+                                                       + (" days" if k.endswith("_ago") else "")
+                                                       for k, v in st.items() if k != "lines"))
     except Exception as exc:
         out.append(f"EARNINGS DATES: not read ({type(exc).__name__})")
-    # today's briefings (the daily video and the Morning Outlook)
-    try:
-        since = (now - timedelta(hours=26)).isoformat()
-        rows = db.table("briefings").select("*").gte("created_at", since).limit(20).execute().data or []
-        out.append(f"BRIEFINGS in the last 26 hours: {len(rows)}"
-                   + (f" ({', '.join(sorted({str(r.get('kind') or r.get('edition') or '?') for r in rows}))})" if rows else " (none: check the daily video)"))
-    except Exception as exc:
-        out.append(f"BRIEFINGS: not read ({type(exc).__name__})")
     # queues waiting for an admin (counts only)
-    out.append(f"WAITING IN ADMIN: feedback submitted {_count(db, 'feedback', 'status', ['submitted'])}, "
-               f"reported comments {_count(db, 'comment_reports', 'status', ['reported', 'under_review'])}, "
+    out.append(f"WAITING IN ADMIN: reported comments {_count(db, 'comment_reports', 'status', ['reported', 'under_review'])}, "
                f"beta requests {_count(db, 'beta_requests', 'status', ['pending'])}")
     return out
 
