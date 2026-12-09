@@ -112,6 +112,8 @@ def _provided_rows(db, uid: str, builtins: list, settings: dict, assets, choices
                     counts["yes"] += 1
                 else:
                     counts["no"] += 1
+        if ok and views:                  # an asset the run kept no zone for is Unknown too, so the figures add up
+            counts["unknown"] += max(0, views[0]["asset_count"] - sum(counts.values()))
         dots, prev = [], None
         for r in mine[-11:]:
             if r.get("status") != "ok":
