@@ -164,11 +164,19 @@ async function dayMode(ctx) {
   }
   CHART.now = null;
 
+  // Today's Canvas pages, whole and with every fold as the account left it: the "before" pictures for the
+  // layout-first redesign boards. Only when asked for by name (ONLY=today_canvas).
+  const TODAY = [["groups", "lattice/groups"], ["sets", "lattice/sets"], ["radar", "lattice/prism"], ["funnels", "lattice/funnels"]];
+  if (ONLY.includes("today_canvas")) {
+    ONLY.push(...TODAY.map(([n]) => "today_" + n), ...TODAY.map(([n]) => "today_phone_" + n));
+    for (const [n, h] of TODAY) await shot(desk, "today_" + n, { hash: h, wait: 8000, full: true });
+  }
   const phone = await make({ ...devices["iPhone 13"] });
   await shot(phone, "phone_snapshot", { hash: "snapshot" });
   await shot(phone, "phone_chart", { hash: "asset/Crypto%7Cbitcoin/chart", wait: 8000 });
   await shot(phone, "phone_tradelog", { hash: "tradelog", wait: 5000, sample: true });
   if (ONLY.includes("dbg_phone_waves")) await shot(phone, "dbg_phone_waves", { hash: "tides", wait: 7000, before: (p) => p.evaluate(() => { const e = document.querySelector(".wvp"); if (e) window.scrollTo(0, e.getBoundingClientRect().top + window.scrollY - 120); }) });
+  if (ONLY.includes("today_canvas")) for (const [n, h] of TODAY) await shot(phone, "today_phone_" + n, { hash: h, wait: 8000, full: true });
   if (ONLY.includes("dbg_phone_storm")) await shot(phone, "dbg_phone_storm", { hash: "tides", wait: 7000, before: toStorm, full: true });
   await browser.close();
 })();
