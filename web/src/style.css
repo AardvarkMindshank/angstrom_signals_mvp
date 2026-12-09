@@ -399,7 +399,8 @@ table.t td { border-top-color: var(--ang-border); }
 .panelbtn:hover { background: var(--ang-field); color: var(--ang-text); }
 .panelbtn.on { background: var(--ang-field); color: var(--ang-text); }
 .panelbtn:nth-of-type(2), .panelbtn:nth-of-type(2).on { color: var(--gold); }
-.sidepanel { position: fixed; top: 0; right: 0; bottom: 0; width: min(var(--panel-w, 420px), 100vw); z-index: 40; background: var(--ang-raised);
+/* above the sticky header (z-index 60 since 3 Dec), or the header hides the panel's own Pin and Close row */
+.sidepanel { position: fixed; top: 0; right: 0; bottom: 0; width: min(var(--panel-w, 420px), 100vw); z-index: 70; background: var(--ang-raised);
   box-shadow: -18px 0 50px rgba(11,18,32,.16), -1px 0 0 var(--ang-border); display: flex; flex-direction: column;
   transform: translateX(105%); visibility: hidden; transition: transform .22s ease, visibility 0s linear .22s; }
 .sidepanel.open { transform: none; visibility: visible; transition: transform .22s ease; }
