@@ -14,6 +14,7 @@ import SentSpark from "../../components/SentSpark.jsx";
 import { sentimentHistory } from "../../lib/sentimentHistory.js";
 import { insightsOf, universe, watchlists } from "../../lib/assets.js";
 import { compact } from "../../lib/format.js";
+import { marketIcon } from "../../lib/markets.js";
 
 // 📸 Snapshot: where a member starts the day. The daily video and the two spoken briefings, the Tides card, what
 // changed since the last visit, the two market moods, the highest and lowest Trend in your watchlist, your funnels and
@@ -338,7 +339,8 @@ function Extremes({ x, trade }) {
 function Funnels({ tiles }) {
   const [open, setOpen] = useState(null);
   if (!tiles) return null;
-  const MARK = { crypto: <><Icon n="coins" size={14} /> {T("Crypto")}</>, equity: <><Icon n="landmark" size={14} /> {T("Equities")}</> };
+  const MARK = { crypto: <><Icon n="coins" size={14} /> {T("Crypto")}</>, equity: <><Icon n="landmark" size={14} /> {T("Equities")}</>,
+    commodity: <><Icon n={marketIcon("commodity")} size={14} /> {T("Commodities")}</>, forex: <><Icon n={marketIcon("forex")} size={14} /> {T("Forex")}</> };
   const DIR = { long: T("longs"), short: T("shorts") };
   return (
     <section className="card">

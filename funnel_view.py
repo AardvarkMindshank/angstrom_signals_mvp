@@ -35,6 +35,10 @@ def load_coins(supabase, funnel_id) -> dict[str, dict]:
 
 
 def load_universe(supabase, market: str = "crypto") -> dict[str, dict]:
+    import cf_markets
+
+    if market in cf_markets.MARKETS:
+        return cf_markets.universe(market)
     try:
         if market == "equity":
             rows = (supabase.table("equity_universe").select("ticker, name, sector, rank, included, reason, "
@@ -210,7 +214,7 @@ def watched_by_funnels(supabase) -> dict[tuple[str, str], str]:
     Dynamic funnel table fills in quickly. News sentiment stays with Candidates only (funnel_runner)."""
     funnels = supabase.table("funnels").select("id, market, stages, stages_version").execute().data or []
     out: dict[tuple[str, str], str] = {}
-    names = {"crypto": None, "equity": None}
+    names: dict = {}
     for f in funnels:
         market = f.get("market") or "crypto"
         shortlist = max(1, len(f.get("stages") or []) - 2)       # holding the shortlist stage and those before it
@@ -220,7 +224,7 @@ def watched_by_funnels(supabase) -> dict[tuple[str, str], str]:
         if not rows:
             continue
         if market == "equity":       # just these tickers' names and ranks, not the whole universe (17 Nov 2026)
-            names[market] = names[market] or {}
+            names[market] = names.get(market) or {}
             wanted = [r["coin_id"] for r in rows if r["coin_id"] not in names[market]]
             try:
                 for i in range(0, len(wanted), 200):
@@ -229,7 +233,7 @@ def watched_by_funnels(supabase) -> dict[tuple[str, str], str]:
                         names[market][v["ticker"]] = (v.get("name") or v["ticker"], v.get("rank") or 10**6)
             except Exception:
                 pass
-        elif names[market] is None:
+        elif names.get(market) is None:
             uni = load_universe(supabase, market)
             names[market] = {k: (v.get("name") or k, v.get("rank") or 10**6) for k, v in uni.items()}
         n = len(f.get("stages") or [])

@@ -244,7 +244,9 @@ def funnel_tiles(db, uid: str, settings: dict) -> tuple[list[dict], dict]:
     import snapshot_view as sv
 
     trading = {"crypto": settings.get("trade_crypto", True) is not False,
-               "equity": settings.get("trade_equities", True) is not False}
+               "equity": settings.get("trade_equities", True) is not False,
+               "commodity": settings.get("trade_commodities", True) is not False,
+               "forex": settings.get("trade_forex", True) is not False}
     funnels = [f for f in fv.load_funnels(db, uid) if trading.get(f.get("market") or "crypto")]
     baseline = settings.get("funnel_seen") if isinstance(settings.get("funnel_seen"), dict) else {}
     universes, tiles, now_seen = {}, [], {}
@@ -259,7 +261,7 @@ def funnel_tiles(db, uid: str, settings: dict) -> tuple[list[dict], dict]:
             continue
         pool = sum(1 for u in uni.values() if u.get("included"))
         cands = sorted(fv.coins_for("candidate", states), key=lambda c: (uni.get(c) or {}).get("rank") or 10**6)
-        label = {c: str((uni.get(c) or {}).get("symbol") or c).upper() if market == "crypto" else str(c).upper() for c in cands}
+        label = {c: str((uni.get(c) or {}).get("symbol") or c).upper() if market != "equity" else str(c).upper() for c in cands}
         before = baseline.get(str(f["id"])) if str(f["id"]) in baseline else None
         new, gone = sv.candidate_changes(before, cands)
         k = fn.counts(states, len(f["stages"]))
@@ -272,7 +274,7 @@ def funnel_tiles(db, uid: str, settings: dict) -> tuple[list[dict], dict]:
                       "gone": [str((uni.get(c) or {}).get("symbol") or c).upper() for c in gone],
                       "seen": before is not None, **_funnel_clock(db, f)})
         now_seen[str(f["id"])] = cands
-    order = ({"crypto": 0, "equity": 1}, {"short": 0, "long": 1})
+    order = ({"crypto": 0, "equity": 1, "commodity": 2, "forex": 3}, {"short": 0, "long": 1})
     tiles.sort(key=lambda x: (order[0].get(x["market"], 2), order[1].get(x.get("direction"), 2), str(x["name"])))
     return tiles, now_seen
 

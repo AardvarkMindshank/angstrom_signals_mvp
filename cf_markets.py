@@ -39,3 +39,56 @@ def listed(market: str) -> dict[str, dict]:
 def display_name(ticker) -> str:
     a = assets().get(str(ticker or "").upper())
     return a["name"] if a else str(ticker or "")
+
+
+def engine(market: str | None) -> str:
+    """The data engine a market's assets are read with: Commodities and Forex are Yahoo tickers, so 'equity' (their
+    candles are UTC blocks: chart_data.round_the_clock); crypto and equity are themselves."""
+    return "equity" if market in MARKETS else (market or "crypto")
+
+
+def universe(market: str) -> dict[str, dict]:
+    """A funnel's universe for Commodities or Forex: the whole list, ranked in its order (no volume figures: currency
+    volume is not reported, and a futures contract's volume isn't comparable across contracts)."""
+    return {t: {"ticker": t, "symbol": a["symbol"], "name": a["name"], "rank": n + 1, "included": True,
+                "group": a["group"]}
+            for n, (t, a) in enumerate(listed(market).items())}
+
+
+def shut(at) -> bool:
+    """Commodities and Forex are shut from Friday 22:00 to Sunday 22:00 UTC (at: a UTC pandas Timestamp or datetime)."""
+    h = at.hour + at.minute / 60
+    return at.weekday() == 5 or (at.weekday() == 4 and h >= 22) or (at.weekday() == 6 and h < 22)
+
+
+# 💼 Journal (eToro trades): eToro's own symbols for the commodities (its CFDs follow the same futures), with words
+# from its display names as a fallback. Currencies are matched by the pair itself (EURUSD, EUR/USD); eToro's offshore
+# yuan (USDCNH) is read as USD/CNY, the pair this list follows.
+ETORO_COMMODITIES = {
+    "GC=F": ("GOLD", "XAUUSD"), "SI=F": ("SILVER", "XAGUSD"), "PL=F": ("PLATINUM", "XPTUSD"),
+    "PA=F": ("PALLADIUM", "XPDUSD"), "HG=F": ("COPPER",), "CL=F": ("OIL", "USOIL", "WTI", "CRUDEOIL"),
+    "BZ=F": ("OIL.BRENT", "BRENT", "UKOIL", "BRENTOIL"), "NG=F": ("NATGAS", "NATURALGAS", "NGAS"),
+    "RB=F": ("GASOLINE", "RBOB"), "ZW=F": ("WHEAT",), "ZC=F": ("CORN",), "ZS=F": ("SOYBEANS", "SOYBEAN", "SOY"),
+    "KC=F": ("COFFEE",), "SB=F": ("SUGAR",), "CC=F": ("COCOA",), "CT=F": ("COTTON",),
+}
+_WORDS = (("brent", "BZ=F"), ("natural gas", "NG=F"), ("gasoline", "RB=F"), ("crude", "CL=F"), ("oil", "CL=F"),
+          ("gold", "GC=F"), ("silver", "SI=F"), ("platinum", "PL=F"), ("palladium", "PA=F"), ("copper", "HG=F"),
+          ("wheat", "ZW=F"), ("corn", "ZC=F"), ("soybean", "ZS=F"), ("coffee", "KC=F"), ("sugar", "SB=F"),
+          ("cocoa", "CC=F"), ("cotton", "CT=F"))
+
+
+def etoro_ticker(asset_class: str, symbol: str, display_name: str = "") -> str | None:
+    """The list's ticker for an eToro commodity or currency instrument, or None when it isn't on the list."""
+    sym = "".join(ch for ch in str(symbol or "").upper() if ch.isalnum() or ch == ".")
+    if asset_class == "commodities":
+        for ticker, names in ETORO_COMMODITIES.items():
+            if sym in names:
+                return ticker
+        name = str(display_name or "").lower()
+        return next((ticker for word, ticker in _WORDS if word in name), None)
+    if asset_class == "currencies":
+        pair = sym.replace(".", "")
+        pair = {"USDCNH": "USDCNY"}.get(pair, pair)
+        ticker = f"{pair}=X"
+        return ticker if len(pair) == 6 and market_of(ticker) == "forex" else None
+    return None

@@ -37,12 +37,13 @@ from zoneinfo import ZoneInfo
 
 import pandas as pd
 
+import cf_markets
 import prism
 import signal_groups as sg
 
 ALERT_TYPE = "prism"
 TIMEFRAMES = ("4H", "1D", "1W")
-MARKETS = ("crypto", "equity")
+MARKETS = ("crypto", "equity", "commodity", "forex")    # Commodities and Forex: 9 Dec 2026 (cf_markets)
 SETTLE = timedelta(minutes=10)          # a candle that just closed may take a few minutes to reach the provider
 BUDGET_SECONDS = 240
 MAX_ACTIVE_SCANS = 5
@@ -96,6 +97,10 @@ def validate_schedule(schedule) -> list[str]:
 
 def _close_cutoff(timeframe: str, market: str, now: pd.Timestamp) -> pd.Timestamp:
     ready = now - SETTLE
+    if market in cf_markets.MARKETS:        # round the clock on weekdays (funnel_runner.cf_close)
+        from funnel_runner import cf_close
+
+        return cf_close({"4H": "4h"}.get(timeframe, timeframe), ready)
     if market == "crypto":
         if timeframe == "4H":
             return ready.floor("4h")
@@ -316,10 +321,19 @@ class SupabaseStore:
 # ----------------------------------------------------------------------------------------------- worker
 
 def _assets(watchlist: tuple[dict, dict], market: str) -> list[tuple[str, str, str]]:
+    """(kind, id, name) of one market's watchlist assets. Commodities and Forex live in the stock watchlist and are
+    read as equities (kind "equity": Yahoo tickers), named by their own list (cf_markets)."""
     crypto, stocks = watchlist
     if market == "crypto":
         return [("crypto", str(k), str(v)) for k, v in crypto.items()]
-    return [("equity", str(k).upper(), f"{v} ({str(k).upper()})") for k, v in stocks.items()]
+    return [("equity", str(k).upper(), _name(k, v)) for k, v in stocks.items() if cf_markets.market_of(k) == market]
+
+
+def _name(ticker, name) -> str:
+    t = str(ticker).upper()
+    if cf_markets.market_of(t) != "equity":
+        return cf_markets.display_name(t)
+    return f"{name} ({t})" if name else t
 
 
 def scan_assets(scan: dict, watchlist: tuple[dict, dict], market: str) -> list[tuple[str, str, str]]:
@@ -332,12 +346,13 @@ def scan_assets(scan: dict, watchlist: tuple[dict, dict], market: str) -> list[t
             out.update({f"crypto:{a[1]}": a for a in _assets(watchlist, "crypto")})
         elif market == "equity" and group in ("watchlist", "shares"):
             out.update({f"equity:{a[1]}": a for a in _assets(watchlist, "equity")})
+        elif market in cf_markets.MARKETS and group in ("watchlist", market):
+            out.update({f"equity:{a[1]}": a for a in _assets(watchlist, market)})
         elif market == "crypto" and kind == "crypto" and aid:
             out.setdefault(f"crypto:{aid}", ("crypto", aid, str(crypto.get(aid) or aid.replace("-", " ").title())))
-        elif market == "equity" and kind == "equity" and aid:
+        elif market != "crypto" and kind == "equity" and aid and cf_markets.market_of(aid) == market:
             t = aid.upper()
-            name = stocks.get(t) or stocks.get(aid)
-            out.setdefault(f"equity:{t}", ("equity", t, f"{name} ({t})" if name else t))
+            out.setdefault(f"equity:{t}", ("equity", t, _name(t, stocks.get(t) or stocks.get(aid))))
     return list(out.values())
 
 

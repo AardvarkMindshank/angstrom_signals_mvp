@@ -187,7 +187,8 @@ def status(f: dict, runs: list, now: datetime | None = None) -> str:
         if pd.Timestamp(first["cutoff"]) < newest:
             return words                         # a newer close is waiting for the next pass
         parts = [t("✓ up to date")]
-        if market == "equity" and clock - latest_close("1h", clock, "equity") > pd.Timedelta(minutes=75):
+        if (market == "equity" and clock - latest_close("1h", clock, "equity") > pd.Timedelta(minutes=75)) or (
+                market in ("commodity", "forex") and __import__("cf_markets").shut(clock.tz_convert("UTC"))):
             parts.append(t("market shut"))       # no hourly close for over an hour: outside New York trading
         return " · ".join(parts + [words])
     except Exception:

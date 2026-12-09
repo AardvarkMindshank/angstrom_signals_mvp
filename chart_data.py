@@ -306,6 +306,16 @@ def yahoo_symbol(kind: str, asset_id: str) -> str | None:
     return symbol or None
 
 
+def round_the_clock(symbol: str | None) -> bool:
+    """A commodity future or currency pair from cf_markets (traded about 23-24 hours on weekdays)."""
+    try:
+        import cf_markets
+
+        return bool(symbol) and cf_markets.market_of(symbol) in ("commodity", "forex")
+    except Exception:
+        return False
+
+
 def _warmup_days(interval: str, kind: str) -> int:
     step = _SOURCE[interval][2]
     if interval == "1W":
@@ -453,21 +463,24 @@ def load_candles(kind: str, asset_id: str, interval: str, range_key: str, now=No
         out["error"] = f"Yahoo Finance returned no {INTERVAL_LABELS[interval]} candles for {symbol}."
         return out
 
-    candles, session = build_candles(raw, interval, kind, meta)
+    # Commodities and Forex (cf_markets): futures and currencies trade round the clock on weekdays, so their candles
+    # are UTC blocks like crypto's, not New York sessions (9 Dec 2026). The weekend simply has no bars.
+    grid = "crypto" if kind != "crypto" and round_the_clock(symbol) else kind
+    candles, session = build_candles(raw, interval, grid, meta)
     if interval in ("4h", "12h"):
         hours = interval[:-1]
-        how = f"fixed {hours}-hour UTC blocks" if kind == "crypto" else f"{hours}-hour blocks from the session open"
+        how = f"fixed {hours}-hour UTC blocks" if grid == "crypto" else f"{hours}-hour blocks from the session open"
         source = f"Yahoo Finance 1-hour candles grouped into {how}"
     elif interval == "30m":
-        how = "fixed 30-minute UTC blocks" if kind == "crypto" else "30-minute blocks from the session open"
+        how = "fixed 30-minute UTC blocks" if grid == "crypto" else "30-minute blocks from the session open"
         source = f"Yahoo Finance 15-minute candles grouped into {how}"
     elif interval == "1W":
         source = "Yahoo Finance daily candles grouped into Monday-to-Sunday weeks"
     else:
         source = f"Yahoo Finance {INTERVAL_LABELS[interval]} candles"
-    if kind != "crypto" and interval not in ("1D", "1W"):
+    if grid != "crypto" and interval not in ("1D", "1W"):
         source += ", regular trading hours only"
-    return _finish(out, candles, session, symbol, source, interval, kind, range_key, now)
+    return _finish(out, candles, session, symbol, source, interval, grid, range_key, now)
 
 
 def _binance_candles(kind, asset_id, yahoo_ticker, interval, range_key, fetch=None):

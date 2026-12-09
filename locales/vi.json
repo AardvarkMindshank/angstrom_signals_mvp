@@ -4740,5 +4740,8 @@
   "Add a commodity, e.g. Gold": "Thêm hàng hóa, ví dụ Vàng",
   "Add a currency pair, e.g. EUR/USD": "Thêm cặp tiền tệ, ví dụ EUR/USD",
   "Forex has no Flow: currencies have no central trading volume. Prices come from Yahoo; each daily candle closes at midnight London time.": "Forex không có Flow: tiền tệ không có khối lượng giao dịch tập trung. Giá từ Yahoo; mỗi nến ngày đóng lúc nửa đêm theo giờ London.",
-  "Prices are the front futures contracts from Yahoo, with their exchange volume; each daily candle closes when the exchange closes in New York.": "Giá các hợp đồng tương lai gần nhất từ Yahoo, kèm khối lượng trên sàn; mỗi nến ngày đóng khi sàn New York đóng cửa."
+  "Prices are the front futures contracts from Yahoo, with their exchange volume; each daily candle closes when the exchange closes in New York.": "Giá các hợp đồng tương lai gần nhất từ Yahoo, kèm khối lượng trên sàn; mỗi nến ngày đóng khi sàn New York đóng cửa.",
+  "🔻 A funnel narrows the top coins, equities, commodities or currency pairs down in stages, from the longest timeframe to the hour, and keeps the list up to date by itself. It shows as **Dynamic funnel** above each market's table.": "🔻 Một phễu thu hẹp các đồng, cổ phiếu, hàng hóa hoặc cặp tiền tệ hàng đầu theo từng giai đoạn, từ khung thời gian dài nhất đến khung giờ, và tự giữ danh sách luôn cập nhật. Nó hiển thị là **Phễu động** phía trên bảng của từng thị trường.",
+  "the {n} commodities on MarketNavi's list": "{n} hàng hóa trong danh sách của MarketNavi",
+  "the {n} currency pairs on MarketNavi's list": "{n} cặp tiền tệ trong danh sách của MarketNavi"
 }

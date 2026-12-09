@@ -23,6 +23,7 @@ from datetime import datetime, timedelta, timezone
 
 import pandas as pd
 
+import cf_markets
 import funnel as fn
 
 SETTLE = timedelta(minutes=8)
@@ -74,6 +75,8 @@ def latest_close(timeframe: str, now: pd.Timestamp, market: str = "crypto") -> p
     """The moment the newest closed (and settled) candle closed. Crypto: UTC blocks, weeks from Monday. Equities: New
     York sessions, holidays skipped; a week closes on its last trading day."""
     ready = now - SETTLE
+    if market in ("commodity", "forex"):
+        return cf_close(timeframe, ready)
     if market != "equity":
         if timeframe == "1W":
             day = ready.floor("1D")
@@ -91,6 +94,25 @@ def latest_close(timeframe: str, now: pd.Timestamp, market: str = "crypto") -> p
                 continue
         return closes[-1].tz_convert("UTC")
     raise ValueError("no New York close in the last two weeks")
+
+
+def cf_close(timeframe: str, ready: pd.Timestamp) -> pd.Timestamp:
+    """Commodities and Forex (9 Dec 2026): UTC blocks like crypto (chart_data.round_the_clock), but nothing trades from
+    Friday 22:00 to Sunday 22:00 UTC, so a weekend close falls back to the last one before Friday 22:00 and the same
+    close isn't checked again all weekend."""
+    if timeframe == "1W":
+        day = ready.floor("1D")
+        return day - pd.Timedelta(days=day.weekday())
+    if timeframe == "1D":
+        day = ready.floor("1D")
+        while day.weekday() in (6, 0):          # Sunday or Monday 00:00: Friday's candle is still the newest
+            day -= pd.Timedelta(days=1)
+        return day
+    cut = ready.floor(FREQ[timeframe])
+    friday = (ready - pd.Timedelta(days=(ready.weekday() - 4) % 7)).normalize() + pd.Timedelta(hours=22)
+    if friday <= ready < friday + pd.Timedelta(days=2):
+        return friday.floor(FREQ[timeframe])
+    return cut
 
 
 def hover(f: dict) -> dict:
@@ -139,12 +161,12 @@ def backfill_since(store, f: dict, states: dict, market: str, now: pd.Timestamp)
             since = now - pd.Timedelta(days=LOOKBACK.get(stage["timeframe"], 60))
             try:
                 hist = store.answer_history(what_followed.logic_hash(stage["set_body"]),
-                                            [f"{market}:{c}" for c in need], since)
+                                            [f"{cf_markets.engine(market)}:{c}" for c in need], since)
             except Exception:
                 hist = {}
             for c in need:
                 before, floor_before = prev.get(c, (None, False))
-                when, ran_out = fn.since_from_answers(hist.get(f"{market}:{c}") or [], flicker, before)
+                when, ran_out = fn.since_from_answers(hist.get(f"{cf_markets.engine(market)}:{c}") or [], flicker, before)
                 if when:
                     st = states[c].stages[k]
                     # a break in its answers dates it exactly; running out of them gives "at least", unless they ran
@@ -172,13 +194,13 @@ def backfill_tracks(store, f: dict, states: dict, market: str, now: pd.Timestamp
     for stage in f["stages"]:
         try:
             per_stage.append(store.answer_history(what_followed.logic_hash(stage["set_body"]),
-                                                  [f"{market}:{c}" for c in need], since))
+                                                  [f"{cf_markets.engine(market)}:{c}" for c in need], since))
         except Exception:
             return set()
     flicker = f.get("flicker", True)
     for c in need:
         st = states[c]
-        tracks = fn.track_from_answers([h.get(f"{market}:{c}") or [] for h in per_stage], flicker)
+        tracks = fn.track_from_answers([h.get(f"{cf_markets.engine(market)}:{c}") or [] for h in per_stage], flicker)
         for s, track in zip(st.stages, tracks):
             if s.held and not (track and track[-1][1] is None):   # holding now but the answers don't show it start
                 track = track + [[s.held_since or s.checked_at, None]]
@@ -240,7 +262,7 @@ def run_funnel(store, f: dict, universe: dict[str, dict], evaluate, now: pd.Time
         try:
             tally = {"yes": 0, "no": 0, "unknown": 0}
             for i in range(0, len(coins), CHUNK):
-                part = [(market, c, universe[c].get("name") or c) for c in coins[i:i + CHUNK]]
+                part = [(cf_markets.engine(market), c, universe[c].get("name") or c) for c in coins[i:i + CHUNK]]
                 log(f"Funnel {f['name']} · stage {k + 1} ({stage['timeframe']}, close {cutoff:%d %b %H:%M} UTC): "
                     f"{i}/{len(coins)} checked, {time.monotonic() - began:.0f}s")
                 for row in shared_evaluate(store, evaluate, stage["set_body"], part, cutoff, summary):
@@ -445,6 +467,8 @@ class SupabaseStore:
         self.db = supabase
 
     def universe(self, market: str = "crypto") -> dict[str, dict]:
+        if market in cf_markets.MARKETS:
+            return cf_markets.universe(market)
         if market == "equity":
             rows = (self.db.table("equity_universe").select("ticker, name, rank, sector, next_earnings, volume_usd")
                     .eq("included", True).order("rank").execute().data or [])
@@ -562,7 +586,10 @@ class SupabaseStore:
         if not rows:
             return set()
         lists = rows[0].get("crypto_watchlist" if market == "crypto" else "stock_watchlist") or {}
-        return {str(k) for k in (lists.keys() if isinstance(lists, dict) else lists)}
+        keys = {str(k) for k in (lists.keys() if isinstance(lists, dict) else lists)}
+        if market == "crypto":
+            return keys
+        return {k for k in keys if cf_markets.market_of(k) == market}
 
     def get_answers(self, logic_hash: str, code_id: str, asset_keys: list[str], cutoff) -> dict[str, dict]:
         out: dict[str, dict] = {}

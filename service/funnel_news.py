@@ -26,7 +26,9 @@ def reading(db, market: str, aid: str) -> dict | None:
 
     value = None
     try:
-        ctx = sl.DataContext(market, aid, news_loader=loaders.news_loader(db))
+        import cf_markets
+
+        ctx = sl.DataContext(cf_markets.engine(market), aid, news_loader=loaders.news_loader(db))
         ref = sl.SignalRef.make(sl.REGISTRY.get("news.asset"), "1h")
         res = sl.evaluate([ref], ctx)[ref.instance_key]
         value = res.value if res.status == "ok" else None

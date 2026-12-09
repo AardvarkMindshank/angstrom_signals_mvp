@@ -672,7 +672,7 @@ _shape_charts = Cache(900, 200)
 @app.get("/funnels/shape")
 def funnels_shape(market: str = Query(...), pick: str | None = Query(None), who: Member = Depends(member)):
     """🔻 One funnel drawn as a funnel: the pool, each stage and Candidates, with their assets (service/funnel_shape.py)."""
-    if market not in ("crypto", "equity"):
+    if market not in ("crypto", "equity", "commodity", "forex"):
         raise HTTPException(400, "Unknown market.")
     from service import funnel_shape as fs
 
@@ -683,7 +683,7 @@ def funnels_shape(market: str = Query(...), pick: str | None = Query(None), who:
 def funnels_news(market: str = Query(...), pick: str | None = Query(None), lang: str = Query("en", max_length=8),
                  who: Member = Depends(member)):
     """🚦 A news light for each asset holding a stage or a Candidate (service/funnel_news.py)."""
-    if market not in ("crypto", "equity"):
+    if market not in ("crypto", "equity", "commodity", "forex"):
         raise HTTPException(400, "Unknown market.")
     import i18n
     from service import funnel_news as fnw
@@ -696,7 +696,7 @@ def funnels_news(market: str = Query(...), pick: str | None = Query(None), lang:
 def funnels_charts(market: str = Query(...), stage: str = Query(...), pick: str | None = Query(None),
                    who: Member = Depends(member)):
     """🔻 One band's assets in charts: daily candles with the funnel's daily Set's Yes days."""
-    if market not in ("crypto", "equity") or not re.fullmatch(r"pool|candidate|stage:\d{1,2}", stage):
+    if market not in ("crypto", "equity", "commodity", "forex") or not re.fullmatch(r"pool|candidate|stage:\d{1,2}", stage):
         raise HTTPException(400, "Unknown stage.")
     key = (who.id, market, pick, stage)
     hit = _shape_charts.get(key)

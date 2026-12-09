@@ -31,7 +31,7 @@ export function Suggest({ value, onPick }) {
       {assets.map((a) => { const r = moves[a.key]; return (
         <button key={a.key} type="button" role="option" aria-selected="false" onMouseDown={(e) => e.preventDefault()} onClick={() => put("$" + String(a.symbol).toUpperCase())}>
           {r && r.logo ? <img src={r.logo} alt="" width="22" height="22" /> : <span className="mlogo big">{String(a.symbol || "?").slice(0, 1)}</span>}
-          <span className="mname"><b>{nameOf(a)}</b> <span className="m">{String(a.symbol).toUpperCase()} · {a.kind === "crypto" ? T("crypto") : T("share")}</span></span>
+          <span className="mname"><b>{nameOf(a)}</b> <span className="m">{String(a.symbol).toUpperCase()} · {a.kind === "crypto" ? T("crypto") : a.kind === "commodity" ? T("Commodity") : a.kind === "forex" ? T("Forex") : T("share")}</span></span>
           {r && r.change != null && <span className={"mv " + (r.change > 0 ? "up" : r.change < 0 ? "down" : "")}>{pct(r.change)}</span>}
         </button>); })}
       {others.map(([w, kind]) => (

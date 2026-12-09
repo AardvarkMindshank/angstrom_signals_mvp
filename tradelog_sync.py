@@ -14,6 +14,7 @@ from __future__ import annotations
 import time
 from datetime import datetime, timedelta, timezone
 
+import cf_markets
 import tradelog
 import tradelog_snapshots
 
@@ -135,6 +136,10 @@ def asset_keys_for(supabase, instruments: dict, types: dict) -> dict:
             out[(cls, symbol)] = f"Crypto|{coins[symbol][0]}"
         elif cls in ("stocks", "etfs") and symbol and symbol.replace("-", "").isalnum():
             out[(cls, symbol)] = f"Stock|{symbol}"
+        elif cls in ("commodities", "currencies"):       # Commodities and Forex (9 Dec 2026): the list's ticker
+            ticker = cf_markets.etoro_ticker(cls, symbol, info.get("instrumentDisplayName") or "")
+            if ticker:
+                out[(cls, symbol)] = f"Stock|{ticker}"
     return out
 
 

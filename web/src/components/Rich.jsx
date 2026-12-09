@@ -7,6 +7,7 @@ import { T } from "../lib/i18n.js";
 import { catalog, parse, assetFigures, tideFigures, marketFigures, nextEvent, sinceMove, TERM_LINE, nameOf } from "../lib/mentions.js";
 import { lang } from "../lib/i18n.js";
 import { assetHref } from "./Search.jsx";
+import { cfOf, cfPrice } from "../lib/markets.js";
 
 let cat = null;
 const useCatalog = () => {
@@ -29,11 +30,12 @@ function AssetPill({ m, row, at }) {
   const move = since != null ? since : row ? row.change : null;
   const [bad, setBad] = useState(false);
   const name = nameOf(a);
-  const tip = [`${a.name} (${a.symbol})`, row && row.price ? money(row.price) : "",
+  const cf = cfOf(a.key);
+  const tip = [a.name === a.symbol ? a.name : `${a.name} (${a.symbol})`, row && row.price ? (cf ? cfPrice(cf, row.price) : money(row.price)) : "",
     since != null ? T("{move} since {day}, today {today}", { move: pctTxt(since), day: day(at), today: pctTxt(row && row.change) }) : row && row.change != null ? T("today {move}", { move: pctTxt(row.change) }) : ""].filter(Boolean).join(" · ");
   return (
     <a className="mention asset" href={assetHref(a.key)} title={tip}>
-      {row && row.logo && !bad ? <img src={row.logo} alt="" width="16" height="16" onError={() => setBad(true)} /> : <span className="mlogo">{(a.symbol || "?").slice(0, 1)}</span>}
+      {cf ? <span className="mlogo" aria-hidden="true" style={{ fontSize: cf.icon.length > 2 ? 8 : 11 }}>{cf.icon}</span> : row && row.logo && !bad ? <img src={row.logo} alt="" width="16" height="16" onError={() => setBad(true)} /> : <span className="mlogo">{(a.symbol || "?").slice(0, 1)}</span>}
       <b>{name || m.text}</b>
       {move != null && <span className={"mv " + tone(move)}>{pctTxt(move)}{since != null ? ` ${T("since")}` : ""}</span>}
     </a>

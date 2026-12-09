@@ -1,6 +1,7 @@
 // 🔗 Live mentions (8 Dec 2026): what a message names becomes a pill with the live figure beside it, worked out when
 // the message is shown (nothing is stored), so it is never out of date. Four kinds:
-//   asset    any coin or share the app tracks: $SOL, SOL or NVDA in capitals, or its name (Solana, Nvidia)
+//   asset    any coin, share, commodity or currency pair the app tracks: $SOL, SOL or NVDA in capitals, or its name
+//            (Solana, Nvidia, Silver, EUR/USD)
 //   tide     a Tides topic: gold, oil, inflation, the dollar, VIX, the yield curve, bond yields
 //   event    the next date on the Storm warnings calendar: the Fed decision, CPI, PPI, the jobs report
 //   term     an app word with a capital letter: Trend, Stretch, Flow, Sonar, Funnel
@@ -17,6 +18,7 @@ const STOP = new Set(("A AI ALL AM AN AND ANY ARE AS AT ATH BE BIG BUY BY CAN CE
 const NAME_STOP = new Set(["Flow", "Near", "Gas", "Sun", "Core", "Maker", "Magic", "Render", "Hype", "One", "Target", "Block", "Gap",
   "Box", "Live", "Ice", "Rose", "Beam", "Mask", "Stacks", "Theta", "Pepe", "Bonk", "Gold", "Oil", "Global", "General", "First",
   "Union", "Energy", "Ocean", "Wave", "Moon", "Safe", "Celo", "Ankr", "Origin", "Space", "Echo", "Harmony", "Kava", "Pi"]);
+const CF_NAMES = { "BZ=F": ["Brent"], "NG=F": ["Natgas"], "CL=F": ["WTI crude"], "ZS=F": ["Soybean"] };
 const SUFFIX = /[,.]?\s+(inc\.?|incorporated|corp\.?|corporation|co\.?|company|ltd\.?|limited|plc|holdings?|group|n\.v\.|s\.a\.|ag|se|class [a-c]|ordinary shares?|common stock|adr|the)$/i;
 export const short = (name) => { let s = String(name || "").trim(), p; do { p = s; s = s.replace(SUFFIX, "").trim(); } while (s !== p); return s; };
 export const title = (s) => (s === s.toUpperCase() && s.length > 3 ? s.charAt(0) + s.slice(1).toLowerCase() : s);
@@ -32,7 +34,7 @@ const EVENTS = { fomc: ["Fed decision", "Fed meeting", "FOMC", "rate decision", 
   ppi: ["PPI"], jobs: ["jobs report", "payrolls", "non-farm payrolls", "NFP"] };
 const TERMS = { Trend: "signals", Stretch: "signals", Flow: "signals", Sonar: "chart", Funnel: "funnels", Funnels: "funnels" };
 // How an asset is named in a pill or a suggestion: "Nvidia", "Apple", "SolarEdge Technologies" (no Inc., no shouting).
-export const nameOf = (a) => (a.kind === "crypto" ? a.name : title(short(a.name))) || a.symbol;
+export const nameOf = (a) => (a.kind === "crypto" || a.kind === "forex" ? a.name : title(short(a.name))) || a.symbol;
 export const TERM_LINE = () => {
   const funnel = T("Funnel: checks a pool of assets against your Sets step by step, from long timeframes down to the hour; what's left are the matches.");
   return {
@@ -58,8 +60,11 @@ export function buildCatalog(list) {
     list.forEach((a) => {
       const s = String(a.symbol || "").toUpperCase();
       if (s) bySym[s] = better(a, bySym[s]);
-      const n = title(short(a.name));
+      const n = a.kind === "forex" ? a.name : title(short(a.name));
       if (n.length >= 3 && !NAME_STOP.has(n) && (a.rank || 999) <= (a.kind === "crypto" ? 300 : 600) && !(n.toUpperCase() === n && STOP.has(n))) byName[n] = better(a, byName[n]);
+      // 🛢️💱 Commodities and Forex: a pair also without its slash ($EURUSD, EURUSD), and the everyday short names
+      if (a.kind === "forex" && s.includes("/")) bySym[s.replace("/", "")] = a;
+      if (a.kind === "commodity" && CF_NAMES[a.id]) CF_NAMES[a.id].forEach((w) => { byName[w] = a; });
     });
     const phrases = [];        // [text, kind, id, caseSensitive]
     Object.entries(MARKETS).forEach(([k, ws]) => ws.forEach(([w, cs]) => phrases.push([w, "market", k, !!cs])));

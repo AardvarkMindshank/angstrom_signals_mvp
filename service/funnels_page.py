@@ -76,7 +76,7 @@ def screen(db, uid: str, f: dict, saved: dict | None, scope: str, lang: str) -> 
                 "earlier": badge_en.startswith("Your copy of an earlier version"),
                 "blocks": blocks, "warnings": warns, "changes": [i18n.t(w) for w in what], "reset": reset,
                 "unchanged": bool(saved) and not what, "market": market,
-                "leave_words": i18n.t('{a_coin_if_market_crypto_} leaves a stage', a_coin_if_market_crypto_='A coin' if market == 'crypto' else 'An equity'),
+                "leave_words": i18n.t('{a_coin_if_market_crypto_} leaves a stage', a_coin_if_market_crypto_=_one(market)),
                 "kind": ft.kind_of(f["stages"])}
 
 
@@ -108,6 +108,10 @@ def apply(db, uid: str, f: dict, act: dict, lang: str) -> dict:
         return {"funnel": f, "problem": problem}
 
 
+def _one(market: str) -> str:
+    return {"crypto": "A coin", "equity": "An equity"}.get(market, "An asset")
+
+
 def provided(db, uid: str, kind: str, market: str, direction: str, lang: str) -> dict:
     """A provided funnel, read-only, with whether you already have an unchanged copy and may make one."""
     import funnel_editor as fe
@@ -117,7 +121,9 @@ def provided(db, uid: str, kind: str, market: str, direction: str, lang: str) ->
 
     with i18n.using(lang):
         kind = kind if kind in fe.KINDS else "trend"
-        market = "equity" if market == "equity" else "crypto"
+        market = market if market in ("equity", "commodity", "forex") else "crypto"
+        if market in ("commodity", "forex") and kind != "trend":     # phase 1: the trend funnel only (9 Dec 2026)
+            market = "crypto"
         direction = "short" if direction == "short" else "long"
         f = fe.template(market, direction, kind)
         market = f["market"]                          # the flush funnel is crypto only
@@ -133,7 +139,7 @@ def provided(db, uid: str, kind: str, market: str, direction: str, lang: str) ->
                           + (" " + i18n.t(fe.FAST_TESTED[kind]) if kind in fe.FAST_TESTED else "")) if kind in fe.ABOUT else "",
                 "copy": mine[0] if mine else None, "limit": _limit(plan), "count": len(funnels), "display": display,
                 "leave": i18n.t('{a_coin_if_market_crypto_} leaves a stage after two No closes in a row. Alerts on new Candidates.',
-                                a_coin_if_market_crypto_='A coin' if market == 'crypto' else 'An equity')}
+                                a_coin_if_market_crypto_=_one(market))}
 
 
 def save(db, uid: str, f: dict, lang: str) -> dict:

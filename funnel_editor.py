@@ -495,7 +495,10 @@ def pool_data(f: dict, readonly: bool = False) -> dict:
     market = f.get("market") or "crypto"
     pool = dict(f.get("pool") or {})
     top, vol, only = int(pool.get("top") or 0), int(pool.get("min_volume") or 0), bool(pool.get("watchlist_only"))
-    whole = t("the top 500 coins") if market == "crypto" else t("the S&P 500")
+    cf = market in ("commodity", "forex")
+    whole = (t("the top 500 coins") if market == "crypto" else t("the S&P 500") if market == "equity"
+             else t("the {n} commodities on MarketNavi's list", n=16) if market == "commodity"
+             else t("the {n} currency pairs on MarketNavi's list", n=16))
     floors = sorted(set(POOL_FLOORS) | {vol})
     size_words = lambda n: t("All eligible") if n == 0 else t("Top {n} by market cap", n=n)
     vol_words = lambda v: t("No extra minimum") if v == 0 else _money(v)
@@ -506,10 +509,12 @@ def pool_data(f: dict, readonly: bool = False) -> dict:
     if readonly:
         summary = t("All eligible = {whole} that pass MarketNavi's data checks.", whole=whole)
     return {"top": top, "min_volume": vol, "watchlist_only": only, "summary": summary,
-            "sizes": [[n, size_words(n)] for n in POOL_SIZES], "floors": [[v, vol_words(v)] for v in floors],
+            # Commodities and Forex: 16 assets each and no comparable volume, so the whole list or your watchlist
+            "sizes": [[n, size_words(n)] for n in ((0,) if cf else POOL_SIZES)],
+            "floors": [[v, vol_words(v)] for v in ((0,) if cf else floors)],
             "help": t("All eligible = {whole} that pass MarketNavi's data checks. Narrow it by size, by how much trades a day (on the coin's venue: Binance, or across exchanges for Yahoo coins; equities in New York), or to your own watchlist. Changing the pool starts every asset again from the pool.", whole=whole),
             "watch_help": t("The funnel checks only your own watchlist's eligible {coins_if_market_crypto_e}, not the market.",
-                            coins_if_market_crypto_e='coins' if market == 'crypto' else 'equities')}
+                            coins_if_market_crypto_e={'crypto': 'coins', 'equity': 'equities'}.get(market, 'assets'))}
 
 
 def set_pool(f: dict, action: dict) -> str | None:

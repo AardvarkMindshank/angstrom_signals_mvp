@@ -3,6 +3,7 @@ import { T, lang } from "../../lib/i18n.js";
 import { call } from "../../lib/service.js";
 import ClassicComponent from "../../components/ClassicComponent.jsx";
 import Icon from "../../components/Icon.jsx";
+import { marketIcon, marketLabel } from "../../lib/markets.js";
 import funnelStages, { css as funnelCss } from "../../generated/funnel_stages.js";
 
 // 🔻 Funnels: start from a provided funnel (read-only; make your own copy) or one of your own → change it → save and
@@ -31,7 +32,7 @@ export default function Funnels() {
   const mine = list.own.find((x) => x.key === pick);
   return (
     <div className="funp">
-      <p className="sub">{T("🔻 A funnel narrows the top coins or equities down in stages, from the longest timeframe to the hour, and keeps the list up to date by itself. It shows as **Dynamic funnel** above the crypto and equity tables.").replace(/\*\*/g, "")} {NOTE()}</p>
+      <p className="sub">{T("🔻 A funnel narrows the top coins, equities, commodities or currency pairs down in stages, from the longest timeframe to the hour, and keeps the list up to date by itself. It shows as **Dynamic funnel** above each market's table.").replace(/\*\*/g, "")} {NOTE()}</p>
       <div className="latstart">
         <label className="m" htmlFor="fun-pick">{T("Funnel")}</label>
         <select id="fun-pick" value={pick} onChange={(e) => setPick(e.target.value)}
@@ -62,6 +63,7 @@ function Provided({ kind, list, onMade }) {
   const [d, setD] = useState(null);
   const [msg, setMsg] = useState(null);
   const [busy, setBusy] = useState(false);
+  useEffect(() => { if (kind !== "trend" && (market === "commodity" || market === "forex")) setMarket("crypto"); }, [kind]);
   useEffect(() => {
     setD(null);
     call("/funnels/provided", { method: "POST", body: { kind, market, direction: dir, lang } }).then(setD).catch(() => setMsg(["error", T("That didn't work just now. Please try again.")]));
@@ -78,13 +80,15 @@ function Provided({ kind, list, onMade }) {
   return (
     <>
       <div className="funrow">
-        <Seg label={T("Market")} value={market} onChange={setMarket} options={[["crypto", <><Icon n="coins" size={15} /> {T("Crypto")}</>], ["equity", <><Icon n="landmark" size={15} /> {T("Equities")}</>]]} />
+        <Seg label={T("Market")} value={market} onChange={setMarket} options={[["crypto", <><Icon n="coins" size={15} /> {T("Crypto")}</>], ["equity", <><Icon n="landmark" size={15} /> {T("Equities")}</>],
+          // Commodities and Forex: the trend funnel for now (9 Dec 2026)
+          ...(kind === "trend" ? [["commodity", <><Icon n={marketIcon("commodity")} size={15} /> {T("Commodities")}</>], ["forex", <><Icon n={marketIcon("forex")} size={15} /> {T("Forex")}</>]] : [])]} />
         <Seg label={T("Direction")} value={dir} onChange={setDir} options={DIRS()} />
       </div>
       {!d ? <div className="empty" style={{ height: 280 }}>{T("Loading…")}</div> : (
         <>
           {d.about && <p className="sub">{d.about}</p>}
-          <p className="m"><b>{market === "crypto" ? T("Crypto") : T("Equities")}</b> · {dir === "long" ? T("Long") : T("Short")} · <i>{T("Provided by MarketNavi")}</i> · {T("can't be changed or deleted")}</p>
+          <p className="m"><b>{marketLabel(market)}</b> · {dir === "long" ? T("Long") : T("Short")} · <i>{T("Provided by MarketNavi")}</i> · {T("can't be changed or deleted")}</p>
           <p className="sub">{d.leave}</p>
           <ClassicComponent fn={funnelStages} css={funnelCss} data={d.board} onTrigger={() => {}} className="funboard" />
           <p className="sub">{NOTE()}</p>
@@ -174,7 +178,7 @@ function Editor({ id, count, limit, onSaved, onDeleted }) {
         <p className="note"><Icon n="clock-arrow-up" size={15} /> {T("Your unsaved changes from {when} are back.", { when: new Date(restored).toLocaleString() })} {T("Save to use them, or Discard changes to go back to the saved funnel.")}</p>
       )}
       {sc && (
-        <p className="m"><b>{market === "crypto" ? T("Crypto") : T("Equities")}</b> · {f.direction === "long" ? T("Long") : T("Short")} · <i>{sc.badge}</i>{sc.reviewed ? "" : T(" · not reviewed or tested by MarketNavi")}</p>
+        <p className="m"><b>{marketLabel(market)}</b> · {f.direction === "long" ? T("Long") : T("Short")} · <i>{sc.badge}</i>{sc.reviewed ? "" : T(" · not reviewed or tested by MarketNavi")}</p>
       )}
       {sc && sc.earlier && (
         <button type="button" className="ghost bordered" onClick={() => apply({ op: "latest" })}

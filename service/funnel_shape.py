@@ -44,7 +44,7 @@ def _members(stage: str, f: dict, universe: dict, states: dict) -> list[str]:
 
 def _who(market: str, universe: dict, c: str) -> dict:
     u = universe.get(c) or {}
-    symbol = (u.get("symbol") or c).upper() if market == "crypto" else str(c).upper()
+    symbol = (u.get("symbol") or c).upper() if market in ("crypto", "commodity", "forex") else str(c).upper()
     return {"key": _key(market, c), "id": c, "symbol": symbol, "name": u.get("name") or symbol}
 
 

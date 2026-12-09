@@ -41,7 +41,7 @@ BUILTINS = {
 TITLES = {"trend": "Trend", "stretch": "Stretch", "flow": "Flow"}
 SCHEDULE = {"kind": "close", "timeframe": "1D"}
 ASSETS = [{"group": "watchlist"}]
-MARKETS = ("crypto", "equity")
+MARKETS = ("crypto", "equity", "commodity", "forex")      # Commodities and Forex: 9 Dec 2026
 WAIT_FOR_BARS = timedelta(hours=2)     # after this, a close runs with whatever bars have arrived
 
 
@@ -194,7 +194,7 @@ def bars_ready(last_bar: pd.Timestamp, market: str, cutoff: pd.Timestamp) -> boo
     D+1; a share's bar for day D closes at 16:00 New York on day D."""
     last = pd.Timestamp(last_bar)
     last = last.tz_localize("UTC") if last.tzinfo is None else last.tz_convert("UTC")
-    if market == "crypto":
+    if market in ("crypto", "commodity", "forex"):     # Commodities and Forex: the day's bar, closed by midnight UTC
         return last.date() >= (cutoff - pd.Timedelta(days=1)).tz_convert("UTC").date()
     return last.date() >= cutoff.tz_convert("America/New_York").date()
 

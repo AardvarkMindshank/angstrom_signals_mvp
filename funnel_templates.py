@@ -211,7 +211,12 @@ def explanations() -> dict[str, tuple[str, str, str, str]]:
 
 # The check timeframes of earlier provided funnels, so a copy of one is still recognised (and offered Update to the
 # latest provided version) after the provided funnel gains or loses a stage.
-EARLIER_SHAPES = {"crypto": [("1D", "12h", "4h", "1h")], "equity": []}
+EARLIER_SHAPES = {"crypto": [("1D", "12h", "4h", "1h")], "equity": [], "commodity": [], "forex": []}
+
+
+def market_word(market: str) -> str:
+    """The market in a provided funnel's name: "Trend crypto longs", "Trend commodity longs", "Trend forex longs"."""
+    return market if market in ("equity", "commodity", "forex") else "crypto"
 
 
 def trend_funnel(direction: str, market: str = "crypto") -> dict:
@@ -235,7 +240,7 @@ def trend_funnel(direction: str, market: str = "crypto") -> dict:
     stages.append({"label": "Entry (1-hour)", "timeframe": ENTRY_TIMEFRAME, "set_body": entry_set(direction),
                    "set_source": {"provided": library_key(None, direction)}})
     arrow = "▲" if direction == "long" else "▼"
-    what = "equity" if market == "equity" else "crypto"
+    what = market_word(market)
     return {"name": f"Trend {what} {'longs' if direction == 'long' else 'shorts'} {arrow}",
             "direction": direction, "market": market, "stages": stages}
 
@@ -359,7 +364,7 @@ def dip_funnel(direction: str, market: str = "crypto") -> dict:
               _stage("Higher timeframes agree", "1D", "htf", direction),
               _stage(f"4-hour {'dip' if up else 'rally'}", "4h", "extreme_4h", direction),
               _stage("Entry (1-hour confluence)", "1h", "confluence", direction)]
-    what = "equity" if market == "equity" else "crypto"
+    what = market_word(market)
     return {"name": f"{'Dip' if up else 'Rally'} entry {what} {'▲' if up else '▼'}", "direction": direction,
             "market": market, "stages": stages}
 
@@ -372,7 +377,7 @@ def top_funnel(direction: str, market: str = "crypto") -> dict:
     stages = [_stage(f"Daily momentum {'high' if top else 'low'}", "1D", "extreme_1D", direction),
               _stage(f"Divergence or {'M' if top else 'W'} shape", "4h", "shape", direction),
               _stage(f"{'Top' if top else 'Bottom'} confluence (1-hour)", "1h", "confluence", direction)]
-    what = "equity" if market == "equity" else "crypto"
+    what = market_word(market)
     return {"name": f"{'Top' if top else 'Bottom'} warning {what} {'▼' if top else '▲'}", "direction": direction,
             "market": market, "stages": stages}
 
@@ -577,7 +582,7 @@ def fast_funnel(kind: str, direction: str, market: str = "crypto") -> dict:
     stages = [{"label": FAST_LABELS[kind][n - 1][0 if up else 1], "timeframe": FAST_TIMEFRAMES[kind][n - 1],
                "set_body": fast_set(kind, n, direction), "set_source": {"provided": fast_key(kind, n, direction)}}
               for n in (1, 2, 3)]
-    what = "equity" if market == "equity" else "crypto"
+    what = market_word(market)
     return {"name": f"{FAST_NAMES[kind][0 if up else 1]} {what} {'▲' if up else '▼'}", "direction": direction,
             "market": market, "stages": stages, "pool": dict(FAST_POOL), "fast": True}
 

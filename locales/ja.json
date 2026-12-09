@@ -4740,5 +4740,8 @@
   "Add a commodity, e.g. Gold": "コモディティを追加（例：金）",
   "Add a currency pair, e.g. EUR/USD": "通貨ペアを追加（例：EUR/USD）",
   "Forex has no Flow: currencies have no central trading volume. Prices come from Yahoo; each daily candle closes at midnight London time.": "FX に Flow はありません：通貨には集中した取引量がないためです。価格は Yahoo より、日足はロンドン時間の深夜0時に確定します。",
-  "Prices are the front futures contracts from Yahoo, with their exchange volume; each daily candle closes when the exchange closes in New York.": "価格は Yahoo の期近先物で、取引所の出来高付き。日足はニューヨークの取引所の終了時に確定します。"
+  "Prices are the front futures contracts from Yahoo, with their exchange volume; each daily candle closes when the exchange closes in New York.": "価格は Yahoo の期近先物で、取引所の出来高付き。日足はニューヨークの取引所の終了時に確定します。",
+  "🔻 A funnel narrows the top coins, equities, commodities or currency pairs down in stages, from the longest timeframe to the hour, and keeps the list up to date by itself. It shows as **Dynamic funnel** above each market's table.": "🔻 ファネルは上位のコイン、株式、コモディティ、通貨ペアを、最も長い時間足から1時間足まで段階的に絞り込み、リストを自動で最新に保ちます。各市場の表の上に**ダイナミックファネル**として表示されます。",
+  "the {n} commodities on MarketNavi's list": "MarketNaviのリストにある{n}のコモディティ",
+  "the {n} currency pairs on MarketNavi's list": "MarketNaviのリストにある{n}の通貨ペア"
 }

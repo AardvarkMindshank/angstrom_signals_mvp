@@ -39,7 +39,12 @@ def next_close(timeframe: str, now: pd.Timestamp, market: str) -> pd.Timestamp |
 
 
 def _market_closed(market: str, now: pd.Timestamp) -> bool:
-    """Shares only: no hourly New York close for over 75 minutes means the market is shut (as funnel_rows.status)."""
+    """Shares: no hourly New York close for over 75 minutes means the market is shut (as funnel_rows.status).
+    Commodities and Forex: shut from Friday 22:00 to Sunday 22:00 UTC."""
+    if market in ("commodity", "forex"):
+        import cf_markets
+
+        return cf_markets.shut(now.tz_convert("UTC") if now.tzinfo else now.tz_localize("UTC"))
     if market != "equity":
         return False
     from funnel_runner import latest_close
@@ -121,7 +126,9 @@ def build(db, uid: str, kind: str, aid: str) -> dict:
     import funnel_view as fv
 
     started = time.time()
-    market = "crypto" if kind == "crypto" else "equity"
+    import cf_markets
+
+    market = "crypto" if kind == "crypto" else cf_markets.market_of(aid)      # equity, commodity or forex
     coin = aid if kind == "crypto" else str(aid).upper()
     funnels = {f["id"]: f for f in fv.load_funnels(db, uid) if (f.get("market") or "crypto") == market}
     if not funnels:
@@ -148,7 +155,7 @@ def build(db, uid: str, kind: str, aid: str) -> dict:
         if place["status"] in ("candidate", "flagged"):
             key = (f["stages"][-1]["timeframe"], since)
             if key not in charts:
-                charts[key] = _chart(market, aid, key[0], since)
+                charts[key] = _chart(cf_markets.engine(market), aid, key[0], since)
             item["chart"] = charts[key]
         out.append(item)
     out.sort(key=lambda x: (-x["depth"], x["name"]))

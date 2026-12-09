@@ -375,7 +375,7 @@ def _history_strip(st, scan, obj, assets) -> tuple[str, str]:
     import set_history
 
     markets = pb.scan_markets(obj, assets)
-    picked = [(k if k == "crypto" else "equity", i, n) for m in ("crypto", "equity") for k, i, n in markets[m]]
+    picked = [(k if k == "crypto" else "equity", i, n) for m in markets for k, i, n in markets[m]]
     if not picked:
         return "error", t("This scan has no assets on your Watchlist right now.")
     bar = st.progress(0.0, text=t("Working out the last year…"))
@@ -407,7 +407,7 @@ def _run(st, scan, obj, op, action, assets) -> tuple[str, str]:
     if time.time() - st.session_state.get("prism_last_run", 0.0) < COOLDOWN_SECONDS:
         return "error", t('Please wait a few seconds between runs (at most one every {COOLDOWN_SECONDS} seconds).', COOLDOWN_SECONDS=COOLDOWN_SECONDS)
     markets = pb.scan_markets(obj, assets)
-    picked = [(k if k == "crypto" else "equity", i, n) for m in ("crypto", "equity") for k, i, n in markets[m]]
+    picked = [(k if k == "crypto" else "equity", i, n) for m in markets for k, i, n in markets[m]]
     if not picked:
         return "error", t("This scan has no assets on your Watchlist right now.")
     if len(picked) > prism.MAX_ASSETS:
