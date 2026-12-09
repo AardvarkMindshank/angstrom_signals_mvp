@@ -264,11 +264,41 @@ def _yahoo():
     return yf
 
 
+# Share changes the price source has not adjusted for: an ADS ratio change (a reverse split for a US-listed foreign
+# share) is often missed, so the history jumps (9 Dec 2026: Canaan's 1-for-25 on 4 Dec 2026, $0.12 -> $2.54 overnight,
+# which made its Trend and Stretch meaningless). ticker -> [(first day at the new ratio, how many old shares make one
+# new)]. Applied only while the jump is still in the source's data, so it stops by itself once the source adjusts.
+SHARE_CHANGES = {"CAN": [("2026-12-04", 25.0)]}
+
+
+def adjust_share_changes(ticker: str, df: pd.DataFrame) -> pd.DataFrame:
+    """Earlier bars of a SHARE_CHANGES ticker restated in today's shares (prices times the ratio, volume divided)."""
+    changes = SHARE_CHANGES.get(str(ticker or "").upper())
+    if not changes or df is None or df.empty or "close" not in df.columns:
+        return df
+    out = df.copy()
+    days = pd.DatetimeIndex(out.index)
+    days = (days.tz_localize(None) if days.tz is not None else days).normalize()
+    for day, ratio in changes:
+        before, after = out[days < pd.Timestamp(day)], out[days >= pd.Timestamp(day)]
+        if before.empty or after.empty:
+            continue
+        jump = float(after["close"].iloc[:3].median()) / max(float(before["close"].iloc[-3:].median()), 1e-12)
+        if jump < ratio / 3:                      # the source has adjusted already
+            continue
+        mask = days < pd.Timestamp(day)
+        for c in ("open", "high", "low", "close"):
+            out.loc[mask, c] = out.loc[mask, c] * ratio
+        if "volume" in out.columns:
+            out.loc[mask, "volume"] = out.loc[mask, "volume"] / ratio
+    return out
+
+
 def _history_from_yahoo(ticker: str, period: str) -> pd.DataFrame:
     df = _yahoo().Ticker(ticker).history(period=period)
     if df is None or df.empty:
         return pd.DataFrame()
-    return _ohlcv(df)
+    return adjust_share_changes(ticker, _ohlcv(df))
 
 
 def _coingecko_symbol(coin_id: str) -> str | None:

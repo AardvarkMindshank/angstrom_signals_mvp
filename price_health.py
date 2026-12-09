@@ -98,6 +98,11 @@ def expected_days(kind: str, last: date, window: int = WINDOW_DAYS, us: bool = T
     return sorted(d for d in days if kind == "Crypto" or (trading_day(d) if us else d.weekday() < 5))
 
 
+# Days the price source has no bars for and never will, so they aren't reported every day for a month.
+# asset key -> {day: why}
+KNOWN_GAPS = {"Stock|CAN": {"2026-12-02": "the ADS ratio change", "2026-12-03": "the ADS ratio change"}}
+
+
 def check(row: dict, now: datetime) -> list[str]:
     """What is wrong with one asset's stored prices: [] when healthy. Pure: the row is what the database returned."""
     kind = row.get("kind") or ("Crypto" if str(row.get("asset_key", "")).startswith("Crypto|") else "Stock")
@@ -115,7 +120,8 @@ def check(row: dict, now: datetime) -> list[str]:
     us = kind == "Crypto" or "." not in str(row.get("asset_key", "")).split("|", 1)[-1]
     if not us:                                   # another exchange: its last weekday, not New York's session
         last = max(d for d in days if d <= now.date()) if any(d <= now.date() for d in days) else last
-    missing = [d for d in expected_days(kind, last, us=us) if d >= first_held and d not in days]
+    known = KNOWN_GAPS.get(str(row.get("asset_key", "")), {})
+    missing = [d for d in expected_days(kind, last, us=us) if d >= first_held and d not in days and d.isoformat() not in known]
     if last not in days and last not in missing and last >= first_held:
         missing.append(last)
     if missing:
@@ -206,6 +212,24 @@ def run(supabase, now: datetime | None = None, dry: bool = False) -> dict:
     return report
 
 
+def told_before(supabase, now: datetime) -> set[tuple[str, str]]:
+    """(asset key, problem) pairs already found by a check on the day before (UTC): told then, so not told again
+    (9 Dec 2026: the same gap was emailed every day). They stay listed in Admin › System › Price health."""
+    start = datetime.combine(now.astimezone(timezone.utc).date(), time(0), tzinfo=timezone.utc)
+    try:
+        rows = (supabase.table("price_health_runs").select("problems").gte("at", (start - timedelta(days=1)).isoformat())
+                .lt("at", start.isoformat()).execute().data or [])
+    except Exception:
+        return set()
+    return {(p.get("asset_key"), i) for r in rows for p in (r.get("problems") or []) for i in (p.get("issues") or [])}
+
+
+def only_new(report: dict, seen: set[tuple[str, str]]) -> dict:
+    """The report with only the problems not already told (an asset stays in if any of its problems is new)."""
+    probs = [p for p in report.get("problems") or [] if any((p["asset_key"], i) not in seen for i in p.get("issues") or [])]
+    return {**report, "problems": probs}
+
+
 def tell_admins(supabase, report: dict, send=None, admins=None) -> int:
     """When problems are left after mending: a notification under each admin's bell (and on their phone, when they
     have phone notifications on), and an email. Nothing when all is healthy. Returns how many admins were told."""
@@ -275,7 +299,7 @@ def probe(supabase, ticker: str) -> None:
     print(raw.tail(5)[["Open", "Close", "Volume"]].to_string())
     key = asset_market_key("Stock", ticker)
     frame = frame_from_row(load_shared_market(supabase, [key]).get(key))
-    print(f"Stored rows: {len(frame)}; last 5 dates: {[str(i)[:10] for i in frame.index[-5:]]}")
+    print(f"Stored rows: {len(frame)}; last 8: {[(str(i)[:10], round(float(c), 4)) for i, c in zip(frame.index[-8:], frame['close'].iloc[-8:])]}")
 
 
 def main() -> None:
@@ -288,7 +312,7 @@ def main() -> None:
     now = datetime.now(timezone.utc)
     r = run(supabase, now=now, dry="--dry" in sys.argv)
     if "--dry" not in sys.argv:
-        tell_admins(supabase, to_tell(r, now))
+        tell_admins(supabase, only_new(to_tell(r, now), told_before(supabase, now)))
         if now.hour < SECOND_PASS_HOUR and any(only_late(p, now) for p in r["problems"]):
             print(f"Newest session not yet published for some stocks: checked again after 0{SECOND_PASS_HOUR}:20 UTC before anyone is told")
     print(f"Price health: {r['checked']} watched assets checked ({r['not_watched']} stored but not watched, so not kept fresh), "

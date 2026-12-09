@@ -401,7 +401,9 @@ def _yahoo_fetch(symbol: str, yahoo_interval: str, start: str | None, period: st
         meta = {}
     if raw is None or raw.empty:
         return _empty(), meta
-    bars = _ohlcv(raw)
+    from data_fetchers import adjust_share_changes
+
+    bars = adjust_share_changes(symbol, _ohlcv(raw))      # ADS ratio changes the source missed (data_fetchers)
     return bars, meta
 
 
