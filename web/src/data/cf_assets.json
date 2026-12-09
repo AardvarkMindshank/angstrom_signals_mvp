@@ -1,0 +1,309 @@
+{
+ "_about": "Commodities and Forex (9 Dec 2026): the 32 assets of the two markets added beside crypto and equities. One list read by the data service (cf_markets.py) and the web app (src/lib/markets.js). Prices are Yahoo tickers, stored like equities (asset key Stock|<ticker>); binance = Binance's USDT perpetual for the same commodity, for its Derivatives tab. unit = how the price is quoted.",
+ "assets": [
+  {
+   "ticker": "GC=F",
+   "market": "commodity",
+   "name": "Gold",
+   "symbol": "XAU",
+   "group": "metals_precious",
+   "icon": "🥇",
+   "unit": "$/oz",
+   "binance": "XAUUSDT"
+  },
+  {
+   "ticker": "SI=F",
+   "market": "commodity",
+   "name": "Silver",
+   "symbol": "XAG",
+   "group": "metals_precious",
+   "icon": "🥈",
+   "unit": "$/oz",
+   "binance": "XAGUSDT"
+  },
+  {
+   "ticker": "PL=F",
+   "market": "commodity",
+   "name": "Platinum",
+   "symbol": "XPT",
+   "group": "metals_precious",
+   "icon": "⚪",
+   "unit": "$/oz",
+   "binance": null
+  },
+  {
+   "ticker": "PA=F",
+   "market": "commodity",
+   "name": "Palladium",
+   "symbol": "XPD",
+   "group": "metals_precious",
+   "icon": "🔘",
+   "unit": "$/oz",
+   "binance": null
+  },
+  {
+   "ticker": "HG=F",
+   "market": "commodity",
+   "name": "Copper",
+   "symbol": "HG",
+   "group": "metals_industrial",
+   "icon": "🟤",
+   "unit": "$/lb",
+   "binance": null
+  },
+  {
+   "ticker": "CL=F",
+   "market": "commodity",
+   "name": "WTI crude oil",
+   "symbol": "WTI",
+   "group": "energy",
+   "icon": "🛢️",
+   "unit": "$/barrel",
+   "binance": "CLUSDT"
+  },
+  {
+   "ticker": "BZ=F",
+   "market": "commodity",
+   "name": "Brent crude oil",
+   "symbol": "BRENT",
+   "group": "energy",
+   "icon": "🛢️",
+   "unit": "$/barrel",
+   "binance": "BZUSDT"
+  },
+  {
+   "ticker": "NG=F",
+   "market": "commodity",
+   "name": "Natural gas",
+   "symbol": "NATGAS",
+   "group": "energy",
+   "icon": "🔥",
+   "unit": "$/MMBtu",
+   "binance": "NATGASUSDT"
+  },
+  {
+   "ticker": "RB=F",
+   "market": "commodity",
+   "name": "Gasoline",
+   "symbol": "RBOB",
+   "group": "energy",
+   "icon": "⛽",
+   "unit": "$/gallon",
+   "binance": null
+  },
+  {
+   "ticker": "ZW=F",
+   "market": "commodity",
+   "name": "Wheat",
+   "symbol": "WHEAT",
+   "group": "grains",
+   "icon": "🌾",
+   "unit": "¢/bushel",
+   "binance": null
+  },
+  {
+   "ticker": "ZC=F",
+   "market": "commodity",
+   "name": "Corn",
+   "symbol": "CORN",
+   "group": "grains",
+   "icon": "🌽",
+   "unit": "¢/bushel",
+   "binance": null
+  },
+  {
+   "ticker": "ZS=F",
+   "market": "commodity",
+   "name": "Soybeans",
+   "symbol": "SOY",
+   "group": "grains",
+   "icon": "🫘",
+   "unit": "¢/bushel",
+   "binance": null
+  },
+  {
+   "ticker": "KC=F",
+   "market": "commodity",
+   "name": "Coffee",
+   "symbol": "COFFEE",
+   "group": "softs",
+   "icon": "☕",
+   "unit": "¢/lb",
+   "binance": null
+  },
+  {
+   "ticker": "SB=F",
+   "market": "commodity",
+   "name": "Sugar",
+   "symbol": "SUGAR",
+   "group": "softs",
+   "icon": "🍬",
+   "unit": "¢/lb",
+   "binance": null
+  },
+  {
+   "ticker": "CC=F",
+   "market": "commodity",
+   "name": "Cocoa",
+   "symbol": "COCOA",
+   "group": "softs",
+   "icon": "🍫",
+   "unit": "$/tonne",
+   "binance": null
+  },
+  {
+   "ticker": "CT=F",
+   "market": "commodity",
+   "name": "Cotton",
+   "symbol": "COTTON",
+   "group": "softs",
+   "icon": "☁️",
+   "unit": "¢/lb",
+   "binance": null
+  },
+  {
+   "ticker": "EURUSD=X",
+   "market": "forex",
+   "name": "EUR/USD",
+   "symbol": "EUR/USD",
+   "group": "majors",
+   "icon": "🇪🇺🇺🇸",
+   "decimals": 4
+  },
+  {
+   "ticker": "USDJPY=X",
+   "market": "forex",
+   "name": "USD/JPY",
+   "symbol": "USD/JPY",
+   "group": "majors",
+   "icon": "🇺🇸🇯🇵",
+   "decimals": 2
+  },
+  {
+   "ticker": "GBPUSD=X",
+   "market": "forex",
+   "name": "GBP/USD",
+   "symbol": "GBP/USD",
+   "group": "majors",
+   "icon": "🇬🇧🇺🇸",
+   "decimals": 4
+  },
+  {
+   "ticker": "AUDUSD=X",
+   "market": "forex",
+   "name": "AUD/USD",
+   "symbol": "AUD/USD",
+   "group": "majors",
+   "icon": "🇦🇺🇺🇸",
+   "decimals": 4
+  },
+  {
+   "ticker": "USDCHF=X",
+   "market": "forex",
+   "name": "USD/CHF",
+   "symbol": "USD/CHF",
+   "group": "majors",
+   "icon": "🇺🇸🇨🇭",
+   "decimals": 4
+  },
+  {
+   "ticker": "USDCAD=X",
+   "market": "forex",
+   "name": "USD/CAD",
+   "symbol": "USD/CAD",
+   "group": "majors",
+   "icon": "🇺🇸🇨🇦",
+   "decimals": 4
+  },
+  {
+   "ticker": "NZDUSD=X",
+   "market": "forex",
+   "name": "NZD/USD",
+   "symbol": "NZD/USD",
+   "group": "majors",
+   "icon": "🇳🇿🇺🇸",
+   "decimals": 4
+  },
+  {
+   "ticker": "EURGBP=X",
+   "market": "forex",
+   "name": "EUR/GBP",
+   "symbol": "EUR/GBP",
+   "group": "crosses",
+   "icon": "🇪🇺🇬🇧",
+   "decimals": 4
+  },
+  {
+   "ticker": "EURJPY=X",
+   "market": "forex",
+   "name": "EUR/JPY",
+   "symbol": "EUR/JPY",
+   "group": "crosses",
+   "icon": "🇪🇺🇯🇵",
+   "decimals": 2
+  },
+  {
+   "ticker": "GBPJPY=X",
+   "market": "forex",
+   "name": "GBP/JPY",
+   "symbol": "GBP/JPY",
+   "group": "crosses",
+   "icon": "🇬🇧🇯🇵",
+   "decimals": 2
+  },
+  {
+   "ticker": "AUDJPY=X",
+   "market": "forex",
+   "name": "AUD/JPY",
+   "symbol": "AUD/JPY",
+   "group": "crosses",
+   "icon": "🇦🇺🇯🇵",
+   "decimals": 2
+  },
+  {
+   "ticker": "USDCNY=X",
+   "market": "forex",
+   "name": "USD/CNY",
+   "symbol": "USD/CNY",
+   "group": "world",
+   "icon": "🇺🇸🇨🇳",
+   "decimals": 4
+  },
+  {
+   "ticker": "USDMXN=X",
+   "market": "forex",
+   "name": "USD/MXN",
+   "symbol": "USD/MXN",
+   "group": "world",
+   "icon": "🇺🇸🇲🇽",
+   "decimals": 3
+  },
+  {
+   "ticker": "USDINR=X",
+   "market": "forex",
+   "name": "USD/INR",
+   "symbol": "USD/INR",
+   "group": "world",
+   "icon": "🇺🇸🇮🇳",
+   "decimals": 2
+  },
+  {
+   "ticker": "USDTHB=X",
+   "market": "forex",
+   "name": "USD/THB",
+   "symbol": "USD/THB",
+   "group": "world",
+   "icon": "🇺🇸🇹🇭",
+   "decimals": 2
+  },
+  {
+   "ticker": "DX-Y.NYB",
+   "market": "forex",
+   "name": "US dollar index",
+   "symbol": "DXY",
+   "group": "dollar",
+   "icon": "💵",
+   "decimals": 2
+  }
+ ]
+}

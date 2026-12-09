@@ -1,0 +1,14 @@
+# Commodities and Forex: can GitHub fetch the 32 assets (Yahoo daily and intraday, Binance perpetuals)? Run by hand.
+name: cf-probe
+on:
+  workflow_dispatch:
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q yfinance requests pandas
+      - run: python .github/scripts/cf_probe.py | tee -a "$GITHUB_STEP_SUMMARY"
