@@ -252,7 +252,10 @@ def rows_for(db, kind: str, watch: dict, specs: list[dict], fview: dict | None, 
         symbol = (name if isinstance(name, str) else aid) if kind == "Crypto" else f"{name if isinstance(name, str) else aid} ({aid})"
         cf = cf_markets.assets().get(str(aid).upper()) if kind == "Stock" else None
         if cf:                         # 🛢️💱 "Gold (XAU)", "EUR/USD": the list's own names, never Yahoo's tickers
-            symbol = cf["name"] if cf["market"] == "forex" else f"{cf['name']} ({cf['symbol']})"
+            # the code only where it says something the name doesn't: "Gold (XAU)", "Copper (HG)", but "Cotton"
+            # and "Natural gas", not "Cotton (COTTON)" (9 Dec 2026: the repeat cut the names short on a phone)
+            plain = cf["market"] == "forex" or cf["symbol"].lower()[:3] == cf["name"].lower()[:3]
+            symbol = cf["name"] if plain else f"{cf['name']} ({cf['symbol']})"
         r = {"key": f"{kind}|{aid}", "id": aid, "symbol": symbol, "logo": "" if cf else (row.get("logo_url") or ""),
              **({"cf": {k: cf.get(k) for k in ("market", "group", "icon", "unit", "decimals")}} if cf else {}),
              "own": aid in own or str(aid).upper() in own, "cells": {}, "clusters": {}}

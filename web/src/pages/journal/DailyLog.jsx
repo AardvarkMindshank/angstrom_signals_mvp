@@ -361,7 +361,7 @@ function TradeTile({ c, day, zone, where, plan, onPlan, read }) {
   const inner = (
     <>
       <span className="jttop">
-        <Logo a={{ symbol: tradeName(t) }} src={logos[t.asset_key]} size={36} />
+        <Logo a={{ symbol: tradeName(t), key: t.asset_key }} src={logos[t.asset_key]} size={36} />
         <span className="jtname"><b>{tradeName(t)}</b>{where && <span className="m"> {where}</span>}</span>
         <span className={"jttag " + (t.live ? "live" : c.closed ? "closed" : "opened")}>{tag}</span>
       </span>

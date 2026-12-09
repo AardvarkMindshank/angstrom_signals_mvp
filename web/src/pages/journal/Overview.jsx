@@ -456,7 +456,7 @@ function TradesOverTime({ from, end, zone, plans }) {
         return (
           <a key={(t.live ? "p" : "t") + t.id} className="jgrow" href={early ? `#journal/trades/trade/${(t.live ? "p" : "t") + t.id}` : `#journal/day/${o}`}
             title={`${tradeName(t)} · ${T("opened {d}", { d: dayShort(o) })}${t.closed_at ? " → " + dayShort(c) : ""}`}>
-            <span className="jgname">{p ? <span className="jgpi"><PurposeIcon kind={p.kind} size={15} /></span> : <Logo a={{ symbol: tradeName(t) }} src={logos[t.asset_key]} size={28} />}<b>{tradeName(t)}</b><span className="m">{p ? PURPOSE()[p.kind][1] : t.direction === "short" ? T("Sell") : T("Buy")}</span></span>
+            <span className="jgname">{p ? <span className="jgpi"><PurposeIcon kind={p.kind} size={15} /></span> : <Logo a={{ symbol: tradeName(t), key: t.asset_key }} src={logos[t.asset_key]} size={28} />}<b>{tradeName(t)}</b><span className="m">{p ? PURPOSE()[p.kind][1] : t.direction === "short" ? T("Sell") : T("Buy")}</span></span>
             <span className="jgtrack">{planW && <span className="jgplan" style={{ left, width: planW }} />}<span className={"jgbar" + (live ? " live" : res >= 0 ? " up" : " down") + (early ? " early" : "")} style={{ left, width }} /></span>
             <b className={"jgres" + (live ? " m" : res >= 0 ? " good" : " bad")}>{live ? T("open") : res == null ? "—" : pct(res, 1)}</b>
           </a>

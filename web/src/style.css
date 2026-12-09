@@ -3178,6 +3178,11 @@ nav.pages a { position: relative; }
 
 /* ---- 🛢️💱 Commodities and Forex (9 Dec 2026) ---- */
 .alogo.cficon { display: inline-grid; place-items: center; background: var(--ang-field); line-height: 1; letter-spacing: -2px; }
+/* a currency pair: the base currency's flag top left, the quote's bottom right, overlapping */
+.cficon.flags { position: relative; display: inline-block; background: none; flex: none; }
+.cficon.flags img { position: absolute; width: 68%; height: 68%; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1.5px var(--ang-surface, #fff); }
+.cficon.flags img:first-child { left: 0; top: 0; }
+.cficon.flags img:last-child { right: 0; bottom: 0; }
 .cfgrp { font-size: 11.5px; margin-top: 1px; }
 .sig .aname + .cfgrp { padding-left: 32px; }
 .sessions { display: inline-flex; gap: 4px; }

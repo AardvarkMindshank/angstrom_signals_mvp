@@ -11,10 +11,26 @@ const go = (href) => { window.location.hash = href.slice(1); };
 
 const PAGES = () => [{ href: "#signals/crypto", icon: "bitcoin", label: T("Crypto Watchlist & Signals"), words: "crypto signals table watchlist coins trend stretch flow funnel" }, { href: "#signals/equity", icon: "trending-up", label: T("Equity Watchlist & Signals"), words: "equity stock signals table watchlist shares trend stretch flow funnel" }, { href: "#signals/commodity", icon: "flame", label: T("Commodities Watchlist & Signals"), words: "commodities commodity gold silver oil gas copper wheat coffee signals table watchlist" }, { href: "#signals/forex", icon: "arrow-left-right", label: T("Forex Watchlist & Signals"), words: "forex currencies currency fx dollar euro yen pound pairs signals table watchlist" }, { href: "#mood/crypto", icon: "coins", label: T("Market sentiment") + " · " + T("Crypto market"), words: "market sentiment mood crypto news headlines" }, { href: "#mood/stock", icon: "trending-up", label: T("Market sentiment") + " · " + T("Stock market"), words: "market sentiment mood stocks equities news headlines" }, { href: "#journal", icon: "book-open", label: T("Journal"), words: "journal overview calendar month days mood plan kept check-in streak trading days traded day off" }, { href: "#journal/day", icon: "notebook", label: T("Journal") + " · " + T("Daily log"), words: "daily log logbook day video morning outlook passage plan podcast diary check-in mood evening tags note" }, { href: "#alerts", icon: "bell", label: T("Alerts"), words: "alerts notifications inbox bell" }, { href: "#tides", icon: "waves-horizontal", label: T("Tides"), words: "tides macro tide sea wind currents rates dollar fed cpi jobs storm calendar" }, { href: "#snapshot", icon: "camera", label: T("Snapshot"), words: "snapshot home start today video briefing outlook passage plan tides funnels markets what changed" }, { href: "#canvas/groups", icon: "sailboat", label: T("Canvas") + " · " + T("Signal Groups"), words: "canvas lattice signal groups editor build reading labels bullish score" }, { href: "#canvas/sets", icon: "sailboat", label: T("Canvas") + " · " + T("Signal Sets"), words: "canvas lattice signal sets editor yes no decision study what followed" }, { href: "#canvas/radar", icon: "radar", label: T("Canvas") + " · " + T("Radar Scan"), words: "radar prism scan scans watchlist schedule alerts yes match" }, { href: "#help", icon: "circle-question-mark", label: T("Help and guides"), words: "help guides how to explain tutorial training videos faq manual start" }, { href: "#journal/trades", icon: "book-open", label: T("Journal") + " · " + T("Trade log"), words: "trade log trades etoro binance coinbase open positions performance edge risk behaviour" }, { href: "#journal/review", icon: "compass", label: T("Journal") + " · " + T("Review"), words: "review weekly review week ai coach pattern question" }];
 
+// A currency pair's two flags, read from its icon ("🇪🇺🇺🇸" → eu, us). Drawn as pictures (web/public/flags/1x1), because
+// Windows shows flag emoji as bare letters.
+export function flagsOf(icon) {
+  const cps = [...String(icon || "")].map((c) => c.codePointAt(0));
+  if (cps.length < 2 || cps.length % 2 || !cps.every((c) => c >= 0x1f1e6 && c <= 0x1f1ff)) return null;
+  const out = [];
+  for (let i = 0; i < cps.length; i += 2) out.push(String.fromCharCode(97 + cps[i] - 0x1f1e6, 97 + cps[i + 1] - 0x1f1e6));
+  return out;
+}
+const flagSrc = (cc) => `${import.meta.env.BASE_URL}flags/1x1/${cc}.svg`;
+export function CfIcon({ icon, size = 24, className = "alogo" }) {
+  const flags = flagsOf(icon);
+  if (flags) return <span className={className + " cficon flags"} style={{ width: size, height: size }} aria-hidden="true">{flags.slice(0, 2).map((cc) => <img key={cc} src={flagSrc(cc)} alt="" />)}</span>;
+  return <span className={className + " letter cficon"} style={{ width: size, height: size, fontSize: Math.round(size * (icon.length > 2 ? 0.36 : 0.58)) }} aria-hidden="true">{icon}</span>;
+}
+
 function Logo({ a, src, size = 36 }) {
   const [bad, setBad] = useState(false);
   const cf = a && (a.icon ? a : cfOf(a.key || a.id));        // 🛢️💱 commodities and forex show their own icon
-  if (cf && cf.icon) return <span className="alogo letter cficon" style={{ width: size, height: size, fontSize: Math.round(size * (cf.icon.length > 2 ? 0.36 : 0.58)) }} aria-hidden="true">{cf.icon}</span>;
+  if (cf && cf.icon) return <CfIcon icon={cf.icon} size={size} />;
   if (src && !bad) return <img className="alogo" src={src} alt="" width={size} height={size} onError={() => setBad(true)} />;
   return <span className="alogo letter" style={{ width: size, height: size }}>{(a.symbol || a.name || "?").slice(0, 1)}</span>;
 }
