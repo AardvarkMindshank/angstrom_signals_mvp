@@ -40,6 +40,31 @@ const { chromium } = require("playwright");
         await page.locator("aside.sidepanel button", { hasText: /^Crew$/ }).first().click().catch(() => {});
         await page.waitForTimeout(5000);
         await snap("crew");
+      } else if (key === "card") {                   // a crew member's card (AI characters: no real member is shown)
+        await social("Comments");
+        await page.locator("aside.sidepanel button", { hasText: /^Crew$/ }).first().click().catch(() => {});
+        await page.waitForTimeout(5000);
+        await page.locator("aside.sidepanel button.cavbtn").first().click();
+        await page.waitForSelector(".mcard", { timeout: 20000 });
+        await page.waitForTimeout(4000);
+        await snap("card");
+        await page.keyboard.press("Escape").catch(() => {});
+        await page.locator(".mcard-back").first().click({ position: { x: 5, y: 5 } }).catch(() => {});
+      } else if (key === "commodities" || key === "forex") {   // the market's table, its first rows at the top
+        if (await page.locator("aside.sidepanel.open").count()) await page.locator('aside.sidepanel button[aria-label="Close"]').first().click().catch(() => {});
+        await page.evaluate((k) => { location.hash = "#signals/" + k; }, key === "forex" ? "forex" : "commodity");
+        await page.waitForSelector("main table tbody tr", { timeout: 60000 });
+        await page.waitForTimeout(10000);
+        await page.evaluate(() => { const t = document.querySelector("main table"); window.scrollBy(0, t.getBoundingClientRect().top - 70); });
+        await snap(key);
+      } else if (key === "funnel_cf") {              // the provided trend funnel, Commodities chosen
+        if (await page.locator("aside.sidepanel.open").count()) await page.locator('aside.sidepanel button[aria-label="Close"]').first().click().catch(() => {});
+        await page.evaluate(() => { location.hash = "#canvas/funnels"; });
+        await page.waitForTimeout(6000);
+        await page.locator('[role="radio"]', { hasText: "Commodities" }).first().click();
+        await page.waitForTimeout(6000);
+        await page.evaluate(() => { const t = document.querySelector(".funrow"); window.scrollBy(0, t.getBoundingClientRect().top - 60); });
+        await snap("funnel_cf");
       } else if (key === "mentions") {
         await social("Chat");
         const m = page.locator("aside.sidepanel a.mention").last();
