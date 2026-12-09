@@ -1,0 +1,35 @@
+{
+ "steps": [
+  {
+   "id": "parts",
+   "start": 0,
+   "say": "Canvas has five parts, one building on the next. | Signal Groups combine signals into one reading. | Signal Sets ask a yes or no question about an asset. | Radar Scan asks it of every asset you watch. | Funnels narrow hundreds of assets to a short list, stage by stage. | And Soundings looks back at what came before past moves."
+  },
+  {
+   "id": "pictures",
+   "start": 23.747,
+   "say": "Every signal has its own picture, coloured by its family: blue for trend, purple for momentum, teal for volume, and so on. | So a Group or a Set shows at a glance what it's made of. | Tap a family's picture above a list to show just that family."
+  },
+  {
+   "id": "provided",
+   "start": 39.621,
+   "say": "You don't have to start from scratch. | Market Navi provides a library of Groups, Sets and funnels for common setups, | each one built from the same pieces you use, so you can look inside, copy it and change it."
+  },
+  {
+   "id": "plans",
+   "start": 52.717,
+   "say": "Everything in Canvas describes the market. | A Set saying yes means the conditions you chose are there, not that you should trade."
+  },
+  {
+   "id": "recap",
+   "start": 60.721,
+   "say": "Signals into Groups, Groups into Sets, | Sets into scans and funnels. | The next videos take each one in turn."
+  }
+ ],
+ "zooms": [],
+ "end": 75.976,
+ "size": [
+  1920,
+  1080
+ ]
+}

@@ -1,0 +1,32 @@
+[
+ {
+  "id": "what",
+  "title": "A yes or no question",
+  "start": 3.8
+ },
+ {
+  "id": "library",
+  "title": "The library",
+  "start": 13.2
+ },
+ {
+  "id": "parts",
+  "title": "Groups and signals",
+  "start": 23.1
+ },
+ {
+  "id": "decision",
+  "title": "The decision",
+  "start": 32.3
+ },
+ {
+  "id": "returns",
+  "title": "What it returns",
+  "start": 47.4
+ },
+ {
+  "id": "recap",
+  "title": "In short",
+  "start": 51.1
+ }
+]

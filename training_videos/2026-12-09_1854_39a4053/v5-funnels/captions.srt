@@ -1,0 +1,107 @@
+1
+00:00:00,000 --> 00:00:03,692
+A funnel narrows the top coins or equities down in stages,
+
+2
+00:00:03,742 --> 00:00:06,133
+from the longest timeframe to the hour,
+
+3
+00:00:06,183 --> 00:00:08,829
+and keeps the list up to date by itself.
+
+4
+00:00:09,489 --> 00:00:13,032
+Open one MarketNavi provides, such as the Trend funnel,
+
+5
+00:00:13,082 --> 00:00:17,819
+then make it yours: long or short, crypto, equities, commodities or forex.
+
+6
+00:00:18,621 --> 00:00:22,562
+Each stage checks one Set, shown by its pictures, on its own timeframe:
+
+7
+00:00:22,582 --> 00:00:25,449
+the day first, then four hours, then the hour.
+
+8
+00:00:25,499 --> 00:00:29,170
+Only the assets that held at the stage before move on to the next,
+
+9
+00:00:29,220 --> 00:00:32,592
+so each stage looks at fewer, and the list gets sharper.
+
+10
+00:00:32,642 --> 00:00:37,742
+In your own copy, add or remove stages, and drag one by its handle to move it.
+
+11
+00:00:43,169 --> 00:00:48,248
+Choose how quickly an asset leaves a stage: on its first No, or after two in a row.
+
+12
+00:00:48,298 --> 00:00:52,288
+The bell beside its name says whether you're alerted on new Candidates.
+
+13
+00:00:54,685 --> 00:00:57,929
+Your funnel shows as the Dynamic funnel on Watchlists:
+
+14
+00:00:57,979 --> 00:01:00,562
+each asset, with the stages it has passed.
+
+15
+00:01:08,924 --> 00:01:12,232
+Switch to the Funnel view, and you see it as a real funnel.
+
+16
+00:01:12,282 --> 00:01:14,609
+Every asset it starts from at the top,
+
+17
+00:01:14,659 --> 00:01:16,452
+fewer at each stage,
+
+18
+00:01:16,502 --> 00:01:19,917
+and the Candidates at the bottom: the ones that passed them all.
+
+19
+00:01:33,675 --> 00:01:36,770
+Click a stage to chart its assets, largest first.
+
+20
+00:01:36,820 --> 00:01:39,850
+The green bands mark the days that stage said Yes,
+
+21
+00:01:39,900 --> 00:01:44,104
+so you can see how long each has held, and what the price did while it did.
+
+22
+00:01:44,154 --> 00:01:47,100
+Click an asset to put it on top for a closer look.
+
+23
+00:01:51,078 --> 00:01:55,474
+Candidates also show on Snapshot, with any new ones since your last visit.
+
+24
+00:01:55,524 --> 00:02:00,048
+A Candidate matches your conditions. It's not a recommendation to trade,
+
+25
+00:02:00,098 --> 00:02:02,403
+but it's the best place to start looking.
+
+26
+00:02:03,088 --> 00:02:06,481
+Hundreds of assets in, a handful of Candidates out,
+
+27
+00:02:06,531 --> 00:02:08,559
+checked again at every close.

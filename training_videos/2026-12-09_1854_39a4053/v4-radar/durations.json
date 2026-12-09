@@ -1,0 +1,40 @@
+{
+ "what#parts": [
+  3.2,
+  2.944
+ ],
+ "what": 6.494,
+ "sets#parts": [
+  5.184,
+  1.536,
+  2.474666666666667
+ ],
+ "sets": 9.894666666666666,
+ "scans#parts": [
+  3.3066666666666666,
+  4.416,
+  4.309333333333333
+ ],
+ "scans": 12.732,
+ "builtin#parts": [
+  6.101333333333334,
+  4.650666666666667
+ ],
+ "builtin": 11.102,
+ "recap#parts": [
+  2.496,
+  1.472
+ ],
+ "recap": 4.318,
+ "_intro#parts": [
+  1.152
+ ],
+ "_intro#text": "Radar Scan.",
+ "_intro": 1.152,
+ "_outro#parts": [
+  2.944,
+  3.1573333333333333
+ ],
+ "_outro#text": "That was Radar Scan, brought to you by Market Navi. | Join us at Market Navi dot A-I. It's free to start.",
+ "_outro": 6.451333333333333
+}

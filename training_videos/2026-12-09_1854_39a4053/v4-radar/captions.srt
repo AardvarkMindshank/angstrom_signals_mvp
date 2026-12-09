@@ -1,0 +1,47 @@
+1
+00:00:00,000 --> 00:00:03,500
+Radar Scan asks a Set of every asset on your watchlist.
+
+2
+00:00:03,550 --> 00:00:06,794
+Now, at a past moment, or on a schedule, with alerts.
+
+3
+00:00:07,454 --> 00:00:12,938
+Your Sets, and the ones MarketNavi provides, are on the left, each shown by its signals' pictures.
+
+4
+00:00:12,988 --> 00:00:14,824
+Look inside any of them,
+
+5
+00:00:14,874 --> 00:00:17,649
+then drag it onto the scans, or tap the plus.
+
+6
+00:00:18,758 --> 00:00:22,365
+Each scan shows how many assets said Yes, No or Unknown,
+
+7
+00:00:22,415 --> 00:00:27,131
+and its last ten runs: green had a Yes, red was all No, the latest is ringed.
+
+8
+00:00:27,181 --> 00:00:31,790
+Give it a schedule and it runs by itself; its bell says whether it alerts you.
+
+9
+00:00:32,419 --> 00:00:38,820
+At the top, the scans MarketNavi provides: the built-in alerts for the Trend, Stretch and Flow colour changes.
+
+10
+00:00:38,870 --> 00:00:43,821
+Switch each on or off with its bell. How alerts arrive is set once, in Settings.
+
+11
+00:00:44,463 --> 00:00:47,259
+Your question, asked of every asset you follow,
+
+12
+00:00:47,309 --> 00:00:49,081
+as often as you like.

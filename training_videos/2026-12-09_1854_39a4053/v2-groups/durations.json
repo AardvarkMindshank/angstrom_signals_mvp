@@ -1,0 +1,43 @@
+{
+ "start#parts": [
+  5.589333333333333,
+  3.392
+ ],
+ "start": 9.331333333333333,
+ "signals#parts": [
+  5.525333333333333,
+  4.522666666666667,
+  4.586666666666667
+ ],
+ "signals": 15.334666666666667,
+ "drag#parts": [
+  2.474666666666667,
+  3.541333333333333
+ ],
+ "drag": 6.366,
+ "rules#parts": [
+  4.330666666666667,
+  2.7946666666666666
+ ],
+ "rules": 7.475333333333333,
+ "checks#parts": [
+  3.989333333333333
+ ],
+ "checks": 3.989333333333333,
+ "recap#parts": [
+  1.8773333333333333,
+  3.4133333333333336
+ ],
+ "recap": 5.640666666666666,
+ "_intro#parts": [
+  1.1946666666666668
+ ],
+ "_intro#text": "Signal Groups.",
+ "_intro": 1.1946666666666668,
+ "_outro#parts": [
+  2.7306666666666666,
+  3.1573333333333333
+ ],
+ "_outro#text": "That was Signal Groups, brought to you by Market Navi. | Join us at Market Navi dot A-I. It's free to start.",
+ "_outro": 6.238
+}
