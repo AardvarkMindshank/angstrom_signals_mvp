@@ -93,6 +93,7 @@ def blooper_for(day: datetime, who: str, library: Path | None, sections, weather
 # 🎁 Guests on special days: a cameo (their own welcome and sign-off; the day's presenter does the rest).
 GUESTS = {"santa": "Father Christmas", "ghost": "The Ghost Captain", "bunny": "The Easter Bunny",
           "neptune": "King Neptune"}
+GUEST_GAIN = 1.15   # guests 15% louder than the presenters: they need impact (Angus, 9 Dec 2026, after Neptune's first day)
 FIXED_DAYS = {(12, 24): "santa", (12, 25): "santa", (10, 31): "ghost"}
 SET_LINES = ("welcome", "welcome_weekend", "weather_sunny", "weather_fair", "weather_changeable", "weather_rough",
              "weather_stormy", "sign_story", "sign_tides", "sign_equities", "sign_crypto", "sign_horizon", "signoff")
@@ -1001,7 +1002,8 @@ def render_layout(layout: str, spec: dict, segs: list[dict], library: Path, musi
         last = f"[v{i}]"
     voices = []
     for i, s in enumerate(caps):
-        gain = PRESENTERS.get(Path(s["clip"]).name.split("_")[0], {}).get("gain", 1.0)     # the Cat's clips: 10% louder
+        who = Path(s["clip"]).name.split("_")[0]
+        gain = GUEST_GAIN if who in GUESTS else PRESENTERS.get(who, {}).get("gain", 1.0)   # the Cat's clips: 10% louder
         f.append(f"[{2 + i}:a]aresample=48000,aformat=channel_layouts=stereo,volume={gain},"
                  f"adelay={int(s['start'] * 1000)}:all=1[ac{i}]")
         voices.append(f"[ac{i}]")
