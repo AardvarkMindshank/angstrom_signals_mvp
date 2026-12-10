@@ -7,6 +7,13 @@ Agreed work that is not built yet, so nothing gets forgotten between sessions. N
 - Built: every 4 hours, market state per market → ready-made funnels for that state → Ready now / Almost ready, with
   what else the app sees (news, analysts, crowding, drivers, earnings), the Tides and storm warnings, a laddered entry
   at zone edges, liquidation clusters and max pain, wrong-if, targets; exit ladder function for held positions.
+- Design (10 Dec 2026 afternoon, with Angus and Drew): the first Trade page was too busy and is admins-only. Current
+  direction in the "AI Analyst mock-up", board "George: two rows": George's read and warnings on top; row 1 New ideas
+  (the 3 strongest, each with potential against risk, click to drop the plan below: enter in 3 steps / wrong if /
+  take profit); row 2 Your positions sorted by what is worth a look (take profit? trim? add? hold), click for the plan,
+  rotation shows where the money goes and the risk before and after; "Let George do it" (demo, within limits).
+  Claude's additions to review: George's record (scorecard) in the header; ideas sized so a loss costs 1% of capital;
+  position actions phrased as questions. Not built yet: review together first, then build to match.
 - Next, all agreed ("All of them"): (1) a public scorecard: log every call and how it turned out (Target 1 before
   wrong-if, after N days); (2) position sizing to a risk budget the member sets (e.g. 1% of capital per idea, across
   platforms); (3) storm awareness: hold off around big releases and say why (the banner is in; an option to hide new
