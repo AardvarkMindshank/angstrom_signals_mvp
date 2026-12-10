@@ -4939,5 +4939,9 @@
   "George, your autopilot": "George, seu piloto automático",
   "Storm warning: {name}, {when}": "Alerta de tempestade: {name}, {when}",
   "Big releases can move prices sharply in either direction, whatever the charts say. Many traders wait until it has passed, or trade smaller.": "Grandes divulgações podem mexer forte nos preços em qualquer direção, não importa o que os gráficos digam. Muitos traders esperam passar, ou operam menor.",
-  "What else the app sees": "O que mais o app vê"
+  "What else the app sees": "O que mais o app vê",
+  "Ready now · {n}": "Prontos agora · {n}",
+  "Almost ready · {n}": "Quase prontos · {n}",
+  "Passed every stage except the last one, the entry trigger. Worth watching; not ready yet.": "Passou em cada etapa menos a última, o gatilho de entrada. Vale acompanhar; ainda não está pronto.",
+  "Almost ready: passed {stages}; waiting for {last}.": "Quase pronto: passou {stages}; aguardando {last}."
 }

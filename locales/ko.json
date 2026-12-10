@@ -4939,5 +4939,9 @@
   "George, your autopilot": "당신의 자동조종 장치, George",
   "Storm warning: {name}, {when}": "폭풍 경보: {name}, {when}",
   "Big releases can move prices sharply in either direction, whatever the charts say. Many traders wait until it has passed, or trade smaller.": "큰 발표는 차트가 무엇을 말하든 가격을 어느 방향으로든 크게 움직일 수 있습니다. 많은 트레이더가 지나갈 때까지 기다리거나 규모를 줄입니다.",
-  "What else the app sees": "앱이 보는 다른 것들"
+  "What else the app sees": "앱이 보는 다른 것들",
+  "Ready now · {n}": "지금 준비됨 · {n}",
+  "Almost ready · {n}": "거의 준비됨 · {n}",
+  "Passed every stage except the last one, the entry trigger. Worth watching; not ready yet.": "마지막 단계인 진입 신호만 빼고 모두 통과했습니다. 지켜볼 만하지만 아직 준비되지 않았습니다.",
+  "Almost ready: passed {stages}; waiting for {last}.": "거의 준비됨: {stages} 통과, {last} 대기 중."
 }

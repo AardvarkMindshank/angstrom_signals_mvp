@@ -4939,5 +4939,9 @@
   "George, your autopilot": "George, autopilot Anda",
   "Storm warning: {name}, {when}": "Peringatan badai: {name}, {when}",
   "Big releases can move prices sharply in either direction, whatever the charts say. Many traders wait until it has passed, or trade smaller.": "Rilis besar bisa menggerakkan harga tajam ke arah mana pun, apa pun kata grafik. Banyak trader menunggu sampai lewat, atau trading lebih kecil.",
-  "What else the app sees": "Hal lain yang dilihat aplikasi"
+  "What else the app sees": "Hal lain yang dilihat aplikasi",
+  "Ready now · {n}": "Siap sekarang · {n}",
+  "Almost ready · {n}": "Hampir siap · {n}",
+  "Passed every stage except the last one, the entry trigger. Worth watching; not ready yet.": "Lolos setiap tahap kecuali yang terakhir, pemicu masuk. Layak dipantau; belum siap.",
+  "Almost ready: passed {stages}; waiting for {last}.": "Hampir siap: lolos {stages}; menunggu {last}."
 }

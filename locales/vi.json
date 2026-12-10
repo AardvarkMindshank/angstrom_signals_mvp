@@ -4939,5 +4939,9 @@
   "George, your autopilot": "George, lái tự động của bạn",
   "Storm warning: {name}, {when}": "Cảnh báo bão: {name}, {when}",
   "Big releases can move prices sharply in either direction, whatever the charts say. Many traders wait until it has passed, or trade smaller.": "Các đợt công bố lớn có thể làm giá biến động mạnh theo bất kỳ hướng nào, dù biểu đồ nói gì. Nhiều trader chờ qua rồi mới giao dịch, hoặc giao dịch nhỏ hơn.",
-  "What else the app sees": "Ứng dụng còn thấy gì"
+  "What else the app sees": "Ứng dụng còn thấy gì",
+  "Ready now · {n}": "Sẵn sàng · {n}",
+  "Almost ready · {n}": "Gần sẵn sàng · {n}",
+  "Passed every stage except the last one, the entry trigger. Worth watching; not ready yet.": "Đã qua mọi giai đoạn trừ giai đoạn cuối, tín hiệu vào lệnh. Đáng theo dõi; chưa sẵn sàng.",
+  "Almost ready: passed {stages}; waiting for {last}.": "Gần sẵn sàng: đã qua {stages}; đang chờ {last}."
 }

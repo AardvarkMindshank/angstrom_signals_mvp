@@ -4939,5 +4939,9 @@
   "George, your autopilot": "George，你的自动驾驶",
   "Storm warning: {name}, {when}": "风暴警报：{name}，{when}",
   "Big releases can move prices sharply in either direction, whatever the charts say. Many traders wait until it has passed, or trade smaller.": "重大数据发布可能让价格朝任一方向剧烈波动，不管图表怎么说。很多交易者会等它过去，或减小仓位。",
-  "What else the app sees": "应用还看到了什么"
+  "What else the app sees": "应用还看到了什么",
+  "Ready now · {n}": "现在就绪 · {n}",
+  "Almost ready · {n}": "即将就绪 · {n}",
+  "Passed every stage except the last one, the entry trigger. Worth watching; not ready yet.": "除最后一关（入场触发）外都已通过。值得关注，但还没就绪。",
+  "Almost ready: passed {stages}; waiting for {last}.": "即将就绪：已通过 {stages}；等待 {last}。"
 }

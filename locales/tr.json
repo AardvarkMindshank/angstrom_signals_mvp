@@ -4939,5 +4939,9 @@
   "George, your autopilot": "George, otopilotunuz",
   "Storm warning: {name}, {when}": "Fırtına uyarısı: {name}, {when}",
   "Big releases can move prices sharply in either direction, whatever the charts say. Many traders wait until it has passed, or trade smaller.": "Büyük açıklamalar, grafikler ne derse desin fiyatları her iki yönde sert hareket ettirebilir. Birçok trader geçmesini bekler ya da daha küçük işlem yapar.",
-  "What else the app sees": "Uygulamanın gördüğü diğer şeyler"
+  "What else the app sees": "Uygulamanın gördüğü diğer şeyler",
+  "Ready now · {n}": "Şimdi hazır · {n}",
+  "Almost ready · {n}": "Neredeyse hazır · {n}",
+  "Passed every stage except the last one, the entry trigger. Worth watching; not ready yet.": "Sonuncusu, yani giriş tetikleyicisi hariç her aşamayı geçti. İzlemeye değer; henüz hazır değil.",
+  "Almost ready: passed {stages}; waiting for {last}.": "Neredeyse hazır: {stages} geçti; {last} bekleniyor."
 }

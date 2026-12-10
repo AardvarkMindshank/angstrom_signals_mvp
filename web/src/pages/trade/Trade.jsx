@@ -72,6 +72,7 @@ export default function Trade() {
   if (d === undefined) return <div className="page trade">{hero(T("Loading…"))}</div>;
   if (!d.available) return <div className="page trade">{hero(d.error ? T("George's list couldn't be loaded just now. Please try again in a minute.") : T("George hasn't finished his first watch yet. The list appears here within 4 hours."))}</div>;
   const opps = d.opportunities || [];
+  const ready = opps.filter((o) => !o.almost), almost = opps.filter((o) => o.almost);
   const sel = opps.find((o) => o.key + o.direction === pick) || opps[0];
   const cx = d.context || {};
   const st = STATE();
@@ -95,24 +96,31 @@ export default function Trade() {
       {opps.length === 0 ? <p className="sub">{T("Nothing passed every stage on this watch. That is an answer too: no setup fits right now.")}</p> : (
         <div className="trgrid">
           <section className="trlist" aria-label={T("Possible trades · {n}", { n: opps.length })}>
-            <b className="trh">{T("Possible trades · {n}", { n: opps.length })}</b>
-            {opps.map((o) => {
-              const on = sel && o.key === sel.key && o.direction === sel.direction;
-              const [dw, dc] = dir(o);
-              return (
-                <button key={o.key + o.direction} type="button" className={"tropp" + (on ? " on" : "")} aria-pressed={on} onClick={() => setPick(o.key + o.direction)}>
-                  <span className="inrow"><b>{o.name}</b><span className={"inpill " + dc}>{dw}</span></span>
-                  <span className="lbl">{MARKET()[o.market]} · {T(o.setup)}</span>
-                  <span className="trlean"><span className="good">✓ {o.with || 0}</span> <span className="bad">✗ {o.against || 0}</span></span>
-                </button>
-              );
-            })}
+            {ready.length > 0 && <b className="trh">{T("Ready now · {n}", { n: ready.length })}</b>}
+            {ready.map((o) => <Opp key={o.key + o.direction} o={o} sel={sel} setPick={setPick} />)}
+            {almost.length > 0 && <>
+              <b className="trh">{T("Almost ready · {n}", { n: almost.length })}</b>
+              <span className="lbl">{T("Passed every stage except the last one, the entry trigger. Worth watching; not ready yet.")}</span>
+            </>}
+            {almost.map((o) => <Opp key={o.key + o.direction} o={o} sel={sel} setPick={setPick} />)}
           </section>
           {sel && <Detail o={sel} />}
         </div>
       )}
       <p className="inp m">{T("George describes which assets fit tested rules and where conditions change. It is not financial advice, and nothing here places an order.")}</p>
     </div>
+  );
+}
+
+function Opp({ o, sel, setPick }) {
+  const on = sel && o.key === sel.key && o.direction === sel.direction;
+  const [dw, dc] = dir(o);
+  return (
+    <button type="button" className={"tropp" + (on ? " on" : "") + (o.almost ? " almost" : "")} aria-pressed={on} onClick={() => setPick(o.key + o.direction)}>
+      <span className="inrow"><b>{o.name}</b><span className={"inpill " + dc}>{dw}</span></span>
+      <span className="lbl">{MARKET()[o.market]} · {T(o.setup)}</span>
+      <span className="trlean"><span className="good">✓ {o.with || 0}</span> <span className="bad">✗ {o.against || 0}</span></span>
+    </button>
   );
 }
 
@@ -123,7 +131,9 @@ function Detail({ o }) {
   return (
     <section className="incard trdetail">
       <div className="inrow"><b className="trh">{o.name}</b><span className={"inpill " + dc}>{dw}</span></div>
-      <p className="lbl">{T("Passed every stage of {setup}:", { setup: T(o.setup) })} {(o.stages || []).map((s) => `${T(s.stage)} (${s.timeframe})`).join(" → ")}</p>
+      {o.almost
+        ? <p className="lbl">{T("Almost ready: passed {stages}; waiting for {last}.", { stages: (o.stages || []).map((s) => `${T(s.stage)} (${s.timeframe})`).join(" → "), last: T(o.waiting_for || "") })}</p>
+        : <p className="lbl">{T("Passed every stage of {setup}:", { setup: T(o.setup) })} {(o.stages || []).map((s) => `${T(s.stage)} (${s.timeframe})`).join(" → ")}</p>}
       {(o.context || []).length > 0 && <>
         <b className="trsub">{T("What else the app sees")}</b>
         <div className="trctx">

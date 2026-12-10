@@ -43,6 +43,7 @@ PLAYBOOK = {
 }
 STOP_ATR, ENTRY_NEAR_ATR = 0.5, 1.5
 BUDGET_SECONDS = 40 * 60
+MAX_ALMOST = 16         # "almost ready" (all but the entry trigger) kept per run
 
 
 def market_state(share_up: float | None) -> str:
@@ -75,7 +76,7 @@ def breadth(store, evaluate, market: str, members: dict[str, dict], now) -> dict
             "close": cutoff.isoformat()}
 
 
-def run_through(store, evaluate, funnel: dict, members: dict[str, dict], now, log=print) -> list[dict]:
+def run_through(store, evaluate, funnel: dict, members: dict[str, dict], now, log=print, near: list | None = None) -> list[dict]:
     """The assets that pass every stage of `funnel` now, each with the reasons its stages gave."""
     market = funnel.get("market") or "crypto"
     alive = {i: [] for i in members}
@@ -93,6 +94,9 @@ def run_through(store, evaluate, funnel: dict, members: dict[str, dict], now, lo
                                                               "close": cutoff.isoformat(),
                                                               "reason": (row.get("reason") or "")[:240]}]
         log(f"George · {funnel['name']} · stage {k + 1} ({stage['timeframe']}): {len(passed)} of {len(alive)} pass")
+        if k == len(funnel["stages"]) - 1 and near is not None:
+            # passed every stage but the last (the entry trigger): "almost ready"
+            near.extend({"id": i, "stages": alive[i], "waiting_for": stage["label"]} for i in alive if i not in passed)
         alive = passed
     return [{"id": i, "stages": s} for i, s in alive.items()]
 
@@ -389,19 +393,22 @@ def build(store, evaluate, db=None, now=None, log=print, clock=time.monotonic, s
                 break
             f = ft.provided_funnel(kind, direction, market)
             markets[market]["playbook"].append({"kind": kind, "direction": direction, "name": f["name"]})
+            almost = []
             try:
-                found = run_through(store, evaluate, f, members, now, log)
+                found = run_through(store, evaluate, f, members, now, log, near=almost)
             except Exception as exc:
                 log(f"George · {f['name']} failed: {str(exc)[:200]}")
                 continue
-            for hit in found:
+            for hit in found + [{**a, "almost": True} for a in almost]:
                 m = members[hit["id"]]
                 opps.append({"market": market, "kind": fr.cf_markets.engine(market), "id": hit["id"],
                              "name": m.get("name") or hit["id"], "symbol": m.get("symbol") or m.get("ticker") or hit["id"],
                              "direction": direction, "setup": f["name"], "setup_kind": kind, "stages": hit["stages"],
+                             "almost": bool(hit.get("almost")), "waiting_for": hit.get("waiting_for"),
                              "_member": {"next_earnings": m.get("next_earnings")}})
     # one entry per asset and direction (two setups can find the same one): keep the first, note the others
     seen: dict[tuple, dict] = {}
+    opps.sort(key=lambda o: o["almost"])                     # the ready ones first, so they win a tie
     for o in opps:
         key = (o["market"], o["id"], o["direction"])
         if key in seen:
@@ -423,7 +430,7 @@ def build(store, evaluate, db=None, now=None, log=print, clock=time.monotonic, s
         o["with"] = sum(1 for c in o["context"] if c["lean"] == "with")
         o["against"] = sum(1 for c in o["context"] if c["lean"] == "against")
     # the strongest first: most context with the idea, least against
-    opps.sort(key=lambda o: (o["against"] - o["with"], o["market"], o["name"]))
+    opps.sort(key=lambda o: (o["almost"], o["against"] - o["with"], o["market"], o["name"]))
     context = market_context(db, now) if db is not None else {}
     for o in opps:
         o.pop("_member", None)

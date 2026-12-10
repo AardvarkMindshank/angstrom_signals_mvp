@@ -4939,5 +4939,9 @@
   "George, your autopilot": "George ระบบนำร่องอัตโนมัติของคุณ",
   "Storm warning: {name}, {when}": "เตือนพายุ: {name}, {when}",
   "Big releases can move prices sharply in either direction, whatever the charts say. Many traders wait until it has passed, or trade smaller.": "การประกาศตัวเลขสำคัญอาจทำให้ราคาเคลื่อนไหวรุนแรงได้ทั้งสองทาง ไม่ว่ากราฟจะบอกอะไร เทรดเดอร์หลายคนรอให้ผ่านไปก่อน หรือเทรดขนาดเล็กลง",
-  "What else the app sees": "แอปเห็นอะไรอีกบ้าง"
+  "What else the app sees": "แอปเห็นอะไรอีกบ้าง",
+  "Ready now · {n}": "พร้อมแล้ว · {n}",
+  "Almost ready · {n}": "เกือบพร้อม · {n}",
+  "Passed every stage except the last one, the entry trigger. Worth watching; not ready yet.": "ผ่านทุกขั้นยกเว้นขั้นสุดท้าย คือสัญญาณเข้า น่าจับตา แต่ยังไม่พร้อม",
+  "Almost ready: passed {stages}; waiting for {last}.": "เกือบพร้อม: ผ่าน {stages} แล้ว กำลังรอ {last}"
 }

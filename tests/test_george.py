@@ -46,7 +46,7 @@ def test_build_runs_the_playbook_and_keeps_only_assets_through_every_stage():
                         summarise=lambda m, o, c=None: {"text": "ok", "tr": {}})
     assert data["markets"]["crypto"]["state"] == "uptrend"
     assert [p["direction"] for p in data["markets"]["crypto"]["playbook"]] == ["long", "long", "short"]
-    ids = {(o["id"], o["direction"]) for o in data["opportunities"]}
+    ids = {(o["id"], o["direction"]) for o in data["opportunities"] if not o["almost"]}
     assert ids == {("c1", "long"), ("c1", "short")}
     long = next(o for o in data["opportunities"] if o["direction"] == "long")
     assert long.get("also")                     # found by the dip and the trend funnels: one entry

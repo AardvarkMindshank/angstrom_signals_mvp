@@ -3262,6 +3262,7 @@ html.night .funbell.lit { background: rgba(224,165,38,.15); border-color: rgba(2
 .tropp:hover { border-color: var(--ang-muted); }
 .tropp.on { border-color: var(--t-blue, #1d4ed8); box-shadow: 0 0 0 1px var(--t-blue, #1d4ed8); }
 .tropp .inrow { align-items: center; }
+.tropp.almost { border-style: dashed; }
 .trlean { font-size: 12px; display: flex; gap: 10px; }
 .trlean .good { color: var(--good); } .trlean .bad { color: var(--bad); }
 .trdetail { gap: 12px; }
