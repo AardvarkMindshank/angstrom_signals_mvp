@@ -100,6 +100,18 @@ def expected_days(kind: str, last: date, window: int = WINDOW_DAYS, us: bool = T
 
 # Days the price source has no bars for and never will, so they aren't reported every day for a month.
 # asset key -> {day: why}
+# Yahoo suffixes that are New York markets despite the dot, so they keep New York's calendar: .NYB is ICE Futures US
+# (the old New York Board of Trade), home of the US dollar index DX-Y.NYB, which has no bar on Thanksgiving.
+NEW_YORK_SUFFIXES = (".NYB",)
+
+
+def new_york(asset_key: str) -> bool:
+    """Does this stock trade on New York's calendar? Plain tickers do; a suffix means another exchange, unless it is
+    one of NEW_YORK_SUFFIXES."""
+    t = str(asset_key).split("|", 1)[-1].upper()
+    return "." not in t or t.endswith(NEW_YORK_SUFFIXES)
+
+
 KNOWN_GAPS = {"Stock|CAN": {"2026-12-02": "the ADS ratio change", "2026-12-03": "the ADS ratio change"}}
 
 
@@ -117,7 +129,7 @@ def check(row: dict, now: datetime) -> list[str]:
     last = last_finished(kind, now)
     problems = []
     first_held = min(days)
-    us = kind == "Crypto" or "." not in str(row.get("asset_key", "")).split("|", 1)[-1]
+    us = kind == "Crypto" or new_york(row.get("asset_key", ""))
     if not us:                                   # another exchange: its last weekday, not New York's session
         last = max(d for d in days if d <= now.date()) if any(d <= now.date() for d in days) else last
     known = KNOWN_GAPS.get(str(row.get("asset_key", "")), {})

@@ -90,3 +90,16 @@ def test_a_late_newest_session_waits_for_the_second_check():
     assert ph.only_late(late, first) and not ph.only_late(gap, first) and not ph.only_late(coin, first)
     assert ph.to_tell(report, first)["problems"] == [gap, coin]        # told now; AAPL waits
     assert ph.to_tell(report, second)["problems"] == [late]           # still missing at 06:20: told then, once
+
+
+def test_the_dollar_index_keeps_new_yorks_calendar():
+    # DX-Y.NYB (ICE Futures US, New York) has no Thanksgiving bar, and its bar for today appears before the day ends.
+    now = datetime(2026, 12, 10, 6, 21, tzinfo=timezone.utc)
+    assert ph.new_york("Stock|DX-Y.NYB") and ph.new_york("Stock|AAPL") and not ph.new_york("Stock|SAP.DE")
+    days = [d.isoformat() for d in ph.expected_days("Stock", date(2026, 12, 9))] + ["2026-12-10"]
+    assert "2026-11-26" not in days
+    row = {"asset_key": "Stock|DX-Y.NYB", "kind": "Stock", "days": days, "as_of": "2026-12-09",
+           "prices_updated_at": "2026-12-10T06:00:00+00:00"}
+    assert ph.check(row, now) == []
+    row["asset_key"] = "Stock|SAP.DE"                                  # a European listing still expects every weekday
+    assert any("missing 2026-11-26" in x for x in ph.check(row, now))
