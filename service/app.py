@@ -130,13 +130,29 @@ def _parse_key(key: str) -> tuple[str, str]:
 
 
 class Cache:
+    """Answers kept for ttl seconds, at most size of them. Expired answers are let go as soon as they expire (10 Dec
+    2026: they used to stay until the cache was full, e.g. 2,000 snapshots kept 45 seconds each, so the service's
+    memory climbed for hours until Render restarted it at its 512 MB limit)."""
+
     def __init__(self, ttl: float, size: int = 500):
         self.ttl, self.size, self.data, self.lock = ttl, size, {}, threading.Lock()
+        self.swept = time.time()
 
     def get(self, key):
         with self.lock:
             hit = self.data.get(key)
-            return hit[1] if hit and time.time() - hit[0] < self.ttl else None
+            if hit and time.time() - hit[0] >= self.ttl:
+                self.data.pop(key, None)
+                return None
+            return hit[1] if hit else None
+
+    def _sweep(self, now: float) -> None:
+        """Let go of every expired answer, at most once every few seconds (the caller holds the lock)."""
+        if now - self.swept < min(self.ttl, 30):
+            return
+        self.swept = now
+        for k in [k for k, (at, _) in self.data.items() if now - at >= self.ttl]:
+            self.data.pop(k, None)
 
     def drop(self, keep):
         """Forget every entry whose key keep() rejects (e.g. one member's tables after they change a funnel)."""
@@ -146,6 +162,8 @@ class Cache:
 
     def put(self, key, value):
         with self.lock:
+            self._sweep(time.time())
+            self.data.pop(key, None)              # a refreshed answer goes to the back of the line
             if len(self.data) >= self.size:
                 self.data.pop(next(iter(self.data)))
             self.data[key] = (time.time(), value)

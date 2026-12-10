@@ -442,3 +442,23 @@ def test_the_navigator_stream_is_not_held_back_by_compression():
     mw = _GZipButNotStreams(inner, minimum_size=1)
     asyncio.run(mw({"type": "http", "path": "/navigator/stream", "headers": [(b"accept-encoding", b"gzip")]}, None, None))
     assert seen == ["/navigator/stream"]
+
+
+def test_expired_answers_are_let_go(monkeypatch):
+    """10 Dec 2026: expired answers stayed in memory until the cache was full; the service ran out of memory."""
+    import service.app as svc
+
+    clock = [1000.0]
+    monkeypatch.setattr(svc.time, "time", lambda: clock[0])
+    c = svc.Cache(45, 2000)
+    for i in range(50):
+        c.put(("snap", i), "x" * 100)
+    assert len(c.data) == 50
+    clock[0] += 60                                  # all expired
+    assert c.get(("snap", 0)) is None and ("snap", 0) not in c.data
+    c.put(("snap", "new"), "y")
+    assert list(c.data) == [("snap", "new")]        # the other 49 let go
+    assert c.get(("snap", "new")) == "y"
+    clock[0] += 10
+    c.put(("snap", "new"), "z")                     # replaced, still one entry
+    assert len(c.data) == 1 and c.get(("snap", "new")) == "z"
