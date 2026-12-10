@@ -198,7 +198,7 @@ export default function App() {
         </a>
         <Search />
         <nav className="pages" aria-label={T("Pages")}>
-          {PAGES.map(([k, label, icon]) => <a key={k} href={`#${k}`} className={shownPage === k ? "on" : ""} aria-current={shownPage === k ? "page" : undefined}
+          {PAGES.filter(([k]) => k !== "trade" || (account && account.admin)).map(([k, label, icon]) => <a key={k} href={`#${k}`} className={shownPage === k ? "on" : ""} aria-current={shownPage === k ? "page" : undefined}
             onClick={(e) => { if (e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) setAskedPage(k); }} style={{ "--pc": `var(--t-${TONE[icon] || "gold"})` }}><Icon n={icon} size={20} /><span>{label()}</span><NavDot k={k} /></a>)}
         </nav>
         <div className="right">
@@ -229,7 +229,7 @@ export default function App() {
         {page === "ripples" && account && <Ripples key={route[2] || "r"} q={route[1]} story={route[2]} />}
         {page === "canvas" && account && <Lattice section={route[1]} start={route[2]} />}
         {page === "help" && account && <Help topic={route[1]} account={account} />}
-        {page === "trade" && account && <Trade />}
+        {page === "trade" && account && (account.admin ? <Trade /> : <Snapshot account={account} />)}     {/* admins only until the wizard (10 Dec 2026) */}
         {page === "admin" && account && (account.admin ? <Admin section={route[1]} account={account} /> : <Snapshot account={account} />)}
         </Suspense>
         </PageError>
