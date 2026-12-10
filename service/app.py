@@ -71,13 +71,34 @@ class Member:
 _seen: dict = {}            # token → (user id, when checked); a token is re-checked every 5 minutes
 
 
+_http = None
+_http_lock = threading.Lock()
+
+
+def _shared_http():
+    """One pool of HTTP/1.1 connections to the database for every request (10 Dec 2026). Each member's client used to
+    open its own HTTP/2 connection, which its table's reads then shared across 8 threads; HTTP/2 connections aren't
+    safe for that and reads failed now and then ("Received pseudo-header in trailer", "Resource temporarily
+    unavailable"), leaving gaps in a page. HTTP/1.1 connections are safe across threads, and kept open between
+    requests. The pool holds no sign-in: each request carries its member's own token."""
+    global _http
+    with _http_lock:
+        if _http is None:
+            import httpx
+
+            _http = httpx.Client(http2=False, follow_redirects=True, timeout=httpx.Timeout(120, connect=10),
+                                 limits=httpx.Limits(max_connections=60, max_keepalive_connections=20))
+        return _http
+
+
 def _client(token: str):
     from supabase import create_client
+    from supabase.lib.client_options import SyncClientOptions
 
     url, key = os.environ.get("SUPABASE_URL", ""), os.environ.get("SUPABASE_ANON_KEY", "")
     if not url or not key:
         raise HTTPException(503, "The service isn't set up yet.")
-    db = create_client(url, key)
+    db = create_client(url, key, options=SyncClientOptions(httpx_client=_shared_http()))
     db.postgrest.auth(token)          # read as the member: the row rules apply
     return db
 

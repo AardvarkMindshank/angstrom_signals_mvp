@@ -462,3 +462,29 @@ def test_expired_answers_are_let_go(monkeypatch):
     clock[0] += 10
     c.put(("snap", "new"), "z")                     # replaced, still one entry
     assert len(c.data) == 1 and c.get(("snap", "new")) == "z"
+
+
+def test_members_share_connections_but_never_a_sign_in(monkeypatch):
+    """10 Dec 2026: one HTTP/1.1 pool for all requests; each request still carries only its own member's token."""
+    import threading
+    from collections import Counter
+
+    import httpx
+    import service.app as svc
+
+    seen = []
+
+    def handler(req):
+        seen.append(req.headers.get("authorization"))
+        return httpx.Response(200, json=[])
+
+    monkeypatch.setenv("SUPABASE_URL", "https://abc.supabase.co")
+    monkeypatch.setenv("SUPABASE_ANON_KEY", "anon")
+    monkeypatch.setattr(svc, "_http", httpx.Client(transport=httpx.MockTransport(handler)))
+    a, b = svc._client("TOKEN_A"), svc._client("TOKEN_B")
+    assert a.postgrest.session is b.postgrest.session is svc._http
+    work = [threading.Thread(target=lambda d=d: [d.table("t").select("*").execute() for _ in range(25)]) for d in (a, b)]
+    [t.start() for t in work]
+    [t.join() for t in work]
+    assert Counter(seen) == {"Bearer TOKEN_A": 25, "Bearer TOKEN_B": 25}
+    assert "authorization" not in svc._http.headers
