@@ -60,6 +60,7 @@ async function signIn(page) {
           if (s.sel) {
             // the part of the page the tab is about: of everything matching, the smallest visible box (the card itself,
             // not the page around it), photographed on its own
+            await page.waitForSelector(s.sel, { timeout: 30000 }).catch(() => {});   // a tab's content can come after the page
             const all = page.locator(s.sel);
             let best = null;
             for (let i = 0; i < Math.min(await all.count(), 30); i++) {

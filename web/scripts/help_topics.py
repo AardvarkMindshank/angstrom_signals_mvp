@@ -93,16 +93,16 @@ TOPICS = {
                 mark("Trend, Stretch and Flow, each broken into its parts."),
                 mark("Last 30 days: each reading beside the price, and how closely it lined up with what followed."),
                 mark("Evidence: the long-run test of the Trend reading on this asset."),
-            ], mark("A plain verdict comes first, the figures under it."), ("asset/Crypto%7Cbitcoin/readings", None), "a2-readings"),
+            ], mark("A plain verdict comes first, the figures under it."), ("asset/Crypto%7Cbitcoin/readings", 'section:has-text("Where the readings stand")'), "a2-readings"),
             ("news", mark("News and community"), [
                 mark("The asset's news sentiment, its headlines and how it changed over time."),
                 mark("What members think, and your own score if you disagree."),
-            ], mark("See the Sentiment topic for how the score is made."), ("asset/Crypto%7Cbitcoin/news", None), "a3-news-community"),
+            ], mark("See the Sentiment topic for how the score is made."), ("asset/Crypto%7Cbitcoin/news", 'section.card:has-text("General News")'), "a3-news-community"),
             ("derivatives", mark("Derivatives and conditions"), [
                 mark("For coins: funding, open interest, liquidations and where they cluster."),
                 mark("For stocks: earnings dates, options positioning, max pain and short interest."),
                 mark("Conditions: the market regime and volatility now."),
-            ], mark("These describe positioning; none is a timing signal on its own."), ("asset/Crypto%7Cbitcoin/derivatives", None), "a4-derivatives"),
+            ], mark("These describe positioning; none is a timing signal on its own."), ("asset/Crypto%7Cbitcoin/derivatives", 'section:has-text("Liquidation map")'), "a4-derivatives"),
         ],
     },
     "chart": {
@@ -120,7 +120,7 @@ TOPICS = {
                 mark("Sonar draws a wave and markers where something happened: turns, dots and crosses."),
                 mark("Hover any marker for what it means."),
             ], mark("Sonar's markers: a triangle is a trend turn, green and red dots bigger turns, a yellow cross a warning of a sharp flush."),
-                ("asset/Crypto%7Cbitcoin", ".prochart", 'button:has-text("Technical")'), "c2-indicators-sonar"),
+                ("asset/Crypto%7Cbitcoin", ":is(.prochart, .lwchart)", 'button:has-text("Technical")'), "c2-indicators-sonar"),
             ("drawing", mark("Drawing"), [
                 mark("Lines, shapes, a pen and a highlighter, from the drawing bar."),
                 mark("Your drawings are saved for each asset."),
@@ -298,11 +298,11 @@ TOPICS = {
                 mark("The bell at the top, in the app."),
                 mark("Push notifications and email, if you switch them on."),
                 mark("A sound while the app is open, if you choose one."),
-            ], mark("Browsers only allow sound after you have clicked once on the page."), ("alerts", "header"), None),
+            ], mark("Browsers only allow sound after you have clicked once on the page."), ("settings/alerts", 'section.sgroup:has-text("Notifications on this device")'), None),
             ("settings", mark("Choosing them"), [
                 mark("Settings → Alerts & email: each kind on or off."),
                 mark("Which borders, which news, how often."),
-            ], mark("A saved search stays quiet for 3 hours after an alert."), ("settings/alerts", None), None),
+            ], mark("A saved search stays quiet for 3 hours after an alert."), ("settings/alerts", 'section.sgroup:has-text("Reading alerts")'), None),
         ],
     },
     "social": {
@@ -327,7 +327,7 @@ TOPICS["navigator"] = {
             mark("Open it with the Navigator button at the top right of any page."),
             mark("Or type a question in Search (Ctrl K) and choose Ask the AI Navigator."),
             mark("It knows which page you're on, so a short \"why?\" is about what you see."),
-        ], mark("Your recent questions are kept on this device; open one again, or forget them."), ("tides", "aside.sidepanel.open", 'button.panelbtn:has-text("Navigator")'), None),
+        ], mark("Your recent questions are kept on this device; open one again, or forget them."), ("tides", "aside.sidepanel.open", 'button.panelbtn:has-text("Navigator")', "aside.sidepanel.open .sptabs button.nav"), None),
         ("can", mark("What it can do"), [
             mark("Explain an asset's readings, the Tides and the calendar, from the app's own figures."),
             mark("Check which of your Sets say Yes on an asset, or draft a new Set from an idea."),
