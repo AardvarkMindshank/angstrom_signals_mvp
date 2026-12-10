@@ -45,6 +45,7 @@ const LOAD = {};
 const Journal = lazy(LOAD.Journal = () => import("./pages/journal/Journal.jsx"));
 LOAD.TradeLog = () => import("./pages/tradelog/TradeLog.jsx");
 const Asset = lazy(LOAD.Asset = () => import("./pages/asset/Asset.jsx"));
+const FeedbackTab = lazy(() => import("./components/FeedbackTab.jsx"));
 const Settings = lazy(LOAD.Settings = () => import("./pages/settings/Settings.jsx"));
 const SearchPage = lazy(LOAD.SearchPage = () => import("./pages/SearchPage.jsx"));
 const Signals = lazy(LOAD.Signals = () => import("./pages/signals/Signals.jsx"));
@@ -205,6 +206,7 @@ export default function App() {
           <MemberCardHost />
           <SidePanel onScreen={page === "asset" ? `The person is looking at the asset page for ${route[1]} (${route[2] || "chart"} tab).` : page === "search" ? `The person searched for “${route[1]}”.` : `The person is on the ${page} page.`} />
           <VideoHost />
+          {account && <Suspense fallback={null}><FeedbackTab /></Suspense>}
           <Bell on={page === "alerts"} />
           {account && account.admin && <a className={"ghost icon" + (page === "admin" ? " on" : "")} href="#admin" title="Admin" aria-label="Admin" aria-current={page === "admin" ? "page" : undefined} style={{ position: "relative" }}><Icon n="shield" /><AdminDot /></a>}
           <a className={"ghost icon" + (page === "help" ? " on" : "")} href="#help" title={T("Help and guides")} aria-label={T("Help and guides")} aria-current={page === "help" ? "page" : undefined}><Icon n="circle-question-mark" /></a>

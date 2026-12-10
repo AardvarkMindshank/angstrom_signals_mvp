@@ -29,7 +29,11 @@ export default function Help({ topic, account }) {
     <div className="settings help">
       <nav className="snav" aria-label={T("Help and guides")}>
         <h1>{T("Help and guides")}</h1>
-        {all.map((x) => (
+        {/* Feedback: on desktop and tablet the tab on the left edge; on a phone, first here (10 Dec 2026) */}
+        <a {...linkProps("feedback", "help/feedback", go)} className={"fbfirst" + (on === "feedback" ? " on" : "")}>
+          <Tile n="message-square-text" size={17} /> {T("Send feedback")}
+        </a>
+        {all.filter((x) => x.key !== "feedback").map((x) => (
           <a key={x.key} {...linkProps(x.key, `help/${x.key}`, go)} className={(all.some((y) => y.key === shown) ? shown : on) === x.key ? "on" : ""} aria-current={on === x.key ? "page" : undefined}>
             <Tile n={x.icon} size={17} /> {noEmoji(x.title)}
           </a>

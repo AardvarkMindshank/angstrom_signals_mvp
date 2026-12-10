@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { T } from "../../lib/i18n.js";
 import { supabase, me } from "../../lib/supabase.js";
 import Icon from "../../components/Icon.jsx";
+import { pageBefore, theme } from "../../lib/pagepicture.js";
 
 // 💬 Feedback: an issue or an idea, with up to three screenshots (made smaller here, as the classic app does: JPEG,
 // at most 1600 px on the long side), saved to feedback_notes and the private feedback store. The admins see it in
@@ -27,7 +28,14 @@ function shrink(file) {
   });
 }
 
-export default function Feedback() {
+// picture: the page with the member's red dot (the Feedback tab, desktop); where: the page it is about (default: the
+// page they were on before Help, as phones open Feedback from Help); onRepoint: point again.
+export default function Feedback({ picture = null, where = null, onRepoint = null, onSent = null }) {
+  const [pic, setPic] = useState(picture);
+  useEffect(() => { setPic(picture); }, [picture]);              // pointed again: the new picture, the words kept
+  const picUrl = React.useMemo(() => (pic ? URL.createObjectURL(pic) : null), [pic]);
+  useEffect(() => () => { if (picUrl) URL.revokeObjectURL(picUrl); }, [picUrl]);
+  const place = where || pageBefore();
   const [kind, setKind] = useState("issue");
   const [body, setBody] = useState("");
   const [files, setFiles] = useState([]);
@@ -50,7 +58,7 @@ export default function Feedback() {
     const u = await me();
     const uid = u.user.id;
     let problem = "", paths = [];
-    for (const f of files) {
+    for (const f of [...(pic ? [pic] : []), ...files]) {
       let blob = null;
       try { blob = await shrink(f); } catch (e) { problem = T("A picture could not be read, so it was left out."); continue; }
       const day = new Date().toISOString().slice(0, 10).replace(/-/g, "");
@@ -61,18 +69,27 @@ export default function Feedback() {
       paths.push(path);
     }
     // 🏷️ every note says which version it was written on, so a problem can be matched to the exact build
-    const note = { user_id: uid, user_email: u.user.email || "unknown", kind, body: `${text.slice(0, 3900)}\n\n— ${versionLine()}`, status: "submitted" };
+    const note = { user_id: uid, user_email: u.user.email || "unknown", kind, body: `${text.slice(0, 3900)}\n\n— ${versionLine()} · #${place} · ${theme()}`, status: "submitted" };
     let { error } = await supabase.from("feedback_notes").insert(paths.length ? { ...note, images: paths } : note);
     if (error && paths.length) { ({ error } = await supabase.from("feedback_notes").insert(note)); problem = T("The screenshots could not be stored yet, so the note was saved without them."); }
     setBusy(false);
     if (error) { setMsg(["bad", T("That could not be saved. Please try again.")]); return; }
-    setBody(""); setFiles([]);
+    setBody(""); setFiles([]); setPic(null);
+    if (onSent) onSent();
     setMsg(["ok", (T("Sent. Thank you: it's with the MarketNavi team, and you'll be told as it moves along.") + " " + problem).trim()]);
     load();
   };
   return (
     <div className="fbk">
-      <p className="sub">{T("An issue or an idea. It is stored as submitted, with your account and the date.")}</p>
+      {pic && (
+        <figure className="fbpic">
+          <img src={picUrl} alt={T("A picture of the page, with your red dot")} />
+          <figcaption>
+            {onRepoint && <button type="button" className="linkish" onClick={onRepoint}>{T("Point again")}</button>}
+            <button type="button" className="linkish" onClick={() => setPic(null)}>{T("Remove the picture")}</button>
+          </figcaption>
+        </figure>
+      )}
       <div className="seg" role="radiogroup" aria-label={T("Type")}>
         {[["issue", "triangle-exclamation-point", T("Issue")], ["enhancement", "lightbulb", T("Enhancement")]].map(([k, ic, l]) => (
           <button key={k} type="button" role="radio" aria-checked={kind === k} className={kind === k ? "on" : ""} onClick={() => setKind(k)}><Icon n={ic} size={15} /> {l}</button>
@@ -92,6 +109,7 @@ export default function Feedback() {
             <button type="button" className="ghost icon" onClick={() => setFiles(files.filter((_, j) => j !== i))} title={T("Remove")} aria-label={T("Remove")}><Icon n="x" size={14} /></button></span>
         ))}
       </div>
+      <p className="m fbwith">{T("Sent with it: where you were ({page}), the build, day or night, your account and the date.", { page: decodeURIComponent(place).replace("|", " ") })}</p>
       {msg && <p className={"note " + (msg[0] === "ok" ? "good" : "bad")}>{msg[1]}</p>}
       <div><button type="button" className="primary" disabled={busy} onClick={submit}>{busy ? T("Sending…") : T("Submit")}</button></div>
       {mine && mine.length > 0 && (
