@@ -1,0 +1,18 @@
+# Prints a published daily video's spoken text (the app's "Read it" file), for checking what was said.
+name: video-text
+on:
+  workflow_dispatch:
+    inputs:
+      day:
+        description: "Video day YYYY-MM-DD"
+        required: true
+jobs:
+  show:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          DAY: ${{ inputs.day }}
+        run: |
+          case "$DAY" in [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]) ;; *) echo "Not a day"; exit 1 ;; esac
+          curl -sSf "$SUPABASE_URL/storage/v1/object/public/briefings/video/$DAY.txt"
