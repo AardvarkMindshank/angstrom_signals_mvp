@@ -1,0 +1,34 @@
+name: Canvas end-to-end check
+# video/canvas_e2e.js on the live app, signed in as the demo account: Canvas pages and Settings › Alerts at five screen
+# sizes (day and night), then the new behaviour really used (NONE box, Radar bells, Settings choices, dragging a funnel
+# stage). Everything it makes is deleted and every setting put back. Saved to the reports branch (canvas_e2e/<time>/).
+# Secrets: DEMO_EMAIL, DEMO_PASSWORD.
+on:
+  workflow_dispatch:
+    inputs:
+      parts:
+        description: "sizes, flows, or both (comma-separated)"
+        type: string
+        default: "sizes,flows"
+permissions:
+  contents: write
+concurrency:
+  group: canvas-e2e
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save --silent playwright@1.63.0 && npx playwright install --with-deps chromium > /dev/null
+      - name: Check
+        env:
+          DEMO_EMAIL: ${{ secrets.DEMO_EMAIL }}
+          DEMO_PASSWORD: ${{ secrets.DEMO_PASSWORD }}
+          PARTS: ${{ inputs.parts }}
+        run: node video/canvas_e2e.js out/canvas_e2e
+      - name: Save to reports branch
+        if: always()
+        run: |
+          [ -d out/canvas_e2e ] && bash .github/scripts/save_to_reports.sh "canvas_e2e/$(date -u +%Y-%m-%d_%H%M)_${GITHUB_SHA::7}" out/canvas_e2e || echo "nothing to save"
