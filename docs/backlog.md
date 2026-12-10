@@ -19,6 +19,11 @@ Agreed work that is not built yet, so nothing gets forgotten between sessions. N
   CPI" note). The alert carries the plan (direction, entry steps, wrong-if, targets, why) with "Prepare order" / "Prepare
   the exit": opens the order filled in and sized; nothing is sent until Confirm (no one-tap trading from a
   notification). "Fewer alerts like this" to tune. Mock-up board "George's alert (phone)".
+- George's settings (10 Dec 2026, mock-up board "George's settings"): one risk appetite (Cautious / Balanced / Bold) fills
+  the numbers (loss per idea 0.5/1/2% of capital, total at risk 3/6/10%, low/medium/high split, open ideas and new per
+  day, cap per market, a losing-month brake), adjustable under "Adjust the numbers"; markets, long/short, pace (day,
+  swing, longer), around big releases (pause, smaller, carry on); accounts read, core holdings never to sell, exit
+  style; how much George does (Off, Suggest, Prepare orders, Trade the demo); alerts (where, quiet hours, a day max).
 - Next, all agreed ("All of them"): (1) a public scorecard: log every call and how it turned out (Target 1 before
   wrong-if, after N days); (2) position sizing to a risk budget the member sets (e.g. 1% of capital per idea, across
   platforms); (3) storm awareness: hold off around big releases and say why (the banner is in; an option to hide new
