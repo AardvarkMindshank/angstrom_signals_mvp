@@ -122,7 +122,7 @@ function History({ scan, onClose }) {
       .then((d) => { if (!gone) { setView(d); if (d.top && d.top !== top) setTop(d.top); } })
       .catch(() => !gone && setMsg(T("That didn't work just now. Please try again.")));
     return () => { gone = true; };
-  }, [sum && sum.scan, top, years, showNo, readyKey]);
+  }, [sum && sum.scan, top, years, showNo, readyKey, sum && sum.assets.length]);   // assets joining after the first look are drawn too
   useEffect(() => {                                       // draw with the Pro chart's engine; a tapped pane goes on top
     if (!view || !view.chart || !host.current) return;
     let stop = null, gone = false;

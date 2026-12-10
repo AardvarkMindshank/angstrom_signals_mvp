@@ -315,6 +315,8 @@ def _run(db, uid: str, scan: dict, obj: dict, op: str, act: dict) -> dict:
 # ---- 🕰️ Visualize History: the scan's Set on every past day, for each asset (prism_view._history_*) -------------------
 
 _strips: dict = {}               # (member, scan) -> the strip being worked out; kept while the service runs
+# Seconds of work per request, well inside the web's 100-second limit (Cloudflare): the rest follows in /history/more.
+HISTORY_BUDGET = 35
 
 
 def _scan_and_obj(db, scan_id: str):
@@ -348,7 +350,7 @@ def history_start(db, uid: str, scan_id: str, lang: str) -> dict:
         picked = [(k if k == "crypto" else "equity", i, n) for m in markets for k, i, n in markets[m]]
         if not picked:
             return {"status": "error", "message": i18n.t("This scan has no assets on your Watchlist right now.")}
-        strip = set_history.quick_rows(db, obj["set"], picked)
+        strip = set_history.quick_rows(db, obj["set"], picked, budget=HISTORY_BUDGET)
         _strips[(uid, scan_id)] = strip
         if len(_strips) > 300:
             _strips.pop(next(iter(_strips)))
@@ -366,7 +368,10 @@ def history_more(db, uid: str, scan_id: str, lang: str) -> dict:
         scan, obj = _scan_and_obj(db, scan_id)
         if not scan:
             return {"status": "error", "message": i18n.t("That scan no longer exists.")}
-        set_history.complete_row(db, obj["set"], strip)
+        t0 = time.monotonic()
+        while set_history.complete_row(db, obj["set"], strip) and any(r.get("todo") for r in strip["rows"]) \
+                and time.monotonic() - t0 < HISTORY_BUDGET:
+            pass                                    # assets not started yet: as many as fit in one request
         return {"status": "ok", **_summary(scan, obj, strip)}
 
 

@@ -352,6 +352,9 @@ QUICK_DAYS = 400       # the last year, plus a little: the chart can open on 1Y 
 STEPS = (3, 10)            # Visualize History fills in older years in these steps (then all), for every asset in turn
 
 
+FIRST_BATCH = 12          # assets downloaded before the first look when there's a time budget
+
+
 def bounds(strip: dict) -> dict:
     firsts = [r["spans"][0][0] for r in strip["rows"] if r["spans"]]
     lasts = [r["spans"][-1][1] for r in strip["rows"] if r["spans"]]
@@ -359,7 +362,7 @@ def bounds(strip: dict) -> dict:
     strip["end"] = max(lasts) if lasts else None
     strip["pending"] = sum(1 for r in strip["rows"] if not r.get("full"))
     # How many years every asset has worked out so far (0 = all of them): a Years button opens once it is covered.
-    open_rows = [r.get("years") or 1 for r in strip["rows"] if not r.get("full")]
+    open_rows = [r.get("years") or 1 for r in strip["rows"] if not r.get("full") and not r.get("todo")]
     strip["covered"] = 0 if not open_rows else min(open_rows)
     return strip
 
@@ -387,21 +390,32 @@ def prefetch(frames, pairs, workers: int = 6) -> None:
         list(pool.map(one, list(dict.fromkeys(pairs))))
 
 
-def quick_rows(supabase, doc: dict, assets: list[tuple[str, str, str]], progress=None, frames=full_daily) -> dict:
+def quick_rows(supabase, doc: dict, assets: list[tuple[str, str, str]], progress=None, frames=full_daily,
+               budget: float | None = None) -> dict:
     """Visualize History, first look: assets whose history is saved come back whole (brought up to date with the new
-    days); the others get just their last year, marked not "full" (complete_row does the rest, one at a time)."""
+    days); the others get just their last year, marked not "full" (complete_row does the rest, one at a time).
+    With a budget (seconds), assets not reached in time are left to do ("todo") and complete_row starts them first
+    (10 Dec 2026: a new 46-asset scan's first year took longer than the web's 100-second limit, so the page said
+    "That didn't work")."""
+    import time
+
     from column_answers import def_hash
 
+    t0 = time.monotonic()
     h = def_hash(doc)
     keys = [asset_key(k, i) for k, i, _ in assets]
     stored = load(supabase, [h], keys)
-    prefetch(frames, [(k, i) for k, i, _ in assets] + list(subjects_of(doc)))
+    first = assets if budget is None else assets[:FIRST_BATCH]
+    prefetch(frames, [(k, i) for k, i, _ in first] + list(subjects_of(doc)))
     rows = []
     for n, (kind, asset_id, name) in enumerate(assets):
         if progress:
             progress(n, len(assets), name)
         key = asset_key(kind, asset_id)
         row = {"key": key, "kind": kind, "id": asset_id, "name": name, "spans": [], "full": True}
+        if budget is not None and rows and time.monotonic() - t0 > budget and (h, key) not in stored:
+            rows.append({**row, "full": False, "todo": True})
+            continue
         try:
             frame = frames(kind, asset_id)
             if frame is None or frame.empty:
@@ -428,6 +442,23 @@ def complete_row(supabase, doc: dict, strip: dict, frames=full_daily) -> str | N
     """One step of filling in older years: the asset with the fewest years so far gets its next step (3 years, then 10,
     then all of them, when it is saved like any whole history), so every asset reaches 3 years before any goes to 10,
     and the chart's 3Y, 10Y and All open one after another. Returns the asset's name (None when all are done)."""
+    todo = [r for r in strip["rows"] if r.get("todo")]
+    if todo:                                               # not started yet: its last year first, like quick_rows
+        row = todo[0]
+        row.pop("todo", None)
+        row["full"] = True
+        try:
+            frame = frames(row["kind"], row["id"])
+            if frame is not None and not frame.empty:
+                subjects = {(sk, sid): frames(sk, sid) for sk, sid in subjects_of(doc)}
+                subjects = {k: v for k, v in subjects.items() if v is not None}
+                start = frame.index[-1] - pd.Timedelta(days=QUICK_DAYS)
+                row["spans"] = spans(daily_answers(doc, frame, row["kind"], row["id"], start=start, subjects=subjects))
+                row["full"], row["years"] = False, 1
+        except Exception:
+            pass
+        bounds(strip)
+        return row["name"]
     open_rows = [r for r in strip["rows"] if not r.get("full")]
     if not open_rows:
         return None
