@@ -1,0 +1,251 @@
+1
+00:00:00,000 --> 00:00:02,689
+Here's a question traders ask every day.
+
+2
+00:00:02,739 --> 00:00:05,642
+A coin or a share has been going up for a while.
+
+3
+00:00:05,692 --> 00:00:09,469
+Is the trend worth riding, or is it about to run out of steam?
+
+4
+00:00:10,099 --> 00:00:14,602
+In this video, we'll turn that question into something MarketNavi can answer for us.
+
+5
+00:00:14,652 --> 00:00:17,085
+First, we build it as a Signal Set.
+
+6
+00:00:17,135 --> 00:00:19,952
+Then we test it, on years of past prices.
+
+7
+00:00:20,002 --> 00:00:24,036
+If it holds up, we put it on Radar, to check our Watchlist every day.
+
+8
+00:00:24,086 --> 00:00:28,268
+And finally, we use it in a funnel, from the daily chart down to the hour.
+
+9
+00:00:28,896 --> 00:00:31,927
+So, what makes a trend worth riding? Four things.
+
+10
+00:00:31,977 --> 00:00:33,770
+The daily trend is up.
+
+11
+00:00:33,820 --> 00:00:37,064
+The weekly trend agrees, so the bigger picture is with us.
+
+12
+00:00:37,114 --> 00:00:40,251
+Money is flowing in, so buyers are behind the move.
+
+13
+00:00:40,301 --> 00:00:44,356
+And it isn't already stretched too far, so we're not buying right at the top.
+
+14
+00:00:47,271 --> 00:00:51,475
+Let's build it. In Canvas, open Signal Sets, and start a new Set.
+
+15
+00:00:51,525 --> 00:00:54,129
+We'll call it: Trend with money behind it.
+
+16
+00:01:02,397 --> 00:01:08,180
+On the left are the Groups MarketNavi provides. Each one turns several signals into one reading.
+
+17
+00:01:08,230 --> 00:01:11,666
+First, Trend: the direction and strength of the daily trend.
+
+18
+00:01:11,716 --> 00:01:15,258
+Then Trend, weekly: the same reading on weekly candles.
+
+19
+00:01:15,308 --> 00:01:18,168
+Then Flow: whether volume is buying or selling.
+
+20
+00:01:18,218 --> 00:01:21,548
+And Stretch: how far the price has run from its averages.
+
+21
+00:01:21,598 --> 00:01:25,012
+All four are now in the Set, each shown with its pictures.
+
+22
+00:01:43,563 --> 00:01:48,514
+Now the decision: when should this Set say Yes? Every line in this box must hold.
+
+23
+00:01:48,564 --> 00:01:50,656
+Line one: Trend is Bullish.
+
+24
+00:01:50,706 --> 00:01:53,459
+Line two: Trend, weekly, is Bullish too.
+
+25
+00:01:53,509 --> 00:01:55,580
+Line three: Flow is Buying.
+
+26
+00:02:20,870 --> 00:02:25,309
+And one red flag. A NONE box: if anything in it holds, the answer is No.
+
+27
+00:02:25,359 --> 00:02:29,925
+Stretch is Stretched up. So a trend that has already run too far is left out.
+
+28
+00:02:36,393 --> 00:02:42,261
+MarketNavi writes out how the answer is decided, in plain words, so you can check it says what you meant.
+
+29
+00:02:42,311 --> 00:02:44,104
+Save it as a new Set.
+
+30
+00:02:50,272 --> 00:02:56,140
+Before we trust it, let's test it. What followed shows what happened after this Set turned Yes in the past,
+
+31
+00:02:56,190 --> 00:03:02,532
+on twenty-five major coins and sixty-one large US equities, from twenty fourteen to twenty twenty-four.
+
+32
+00:03:02,552 --> 00:03:05,322
+It turned Yes over eleven hundred times.
+
+33
+00:03:05,372 --> 00:03:10,392
+And here's the honest answer: afterwards, price did a little worse than on comparable days.
+
+34
+00:03:10,412 --> 00:03:16,637
+Ten candles on, it had finished higher fifty-three percent of the time, against fifty-nine percent usually.
+
+35
+00:03:16,687 --> 00:03:20,835
+On coins there was no clear difference; on equities it was slightly worse.
+
+36
+00:03:20,855 --> 00:03:24,646
+The table by period lets you check it isn't one lucky stretch.
+
+37
+00:03:24,696 --> 00:03:28,613
+So a trend that looks healthy on every count has often already made its move.
+
+38
+00:03:28,633 --> 00:03:34,404
+This Set tells you what to look at, not when to get in. That's what the shorter charts in a funnel are for.
+
+39
+00:03:41,709 --> 00:03:44,825
+Now let's put it to work. Open Radar Scan.
+
+40
+00:03:44,875 --> 00:03:49,015
+Our new Set is in the list on the left. Tap plus, or drag it across.
+
+41
+00:03:49,065 --> 00:03:54,293
+It becomes a scan of the whole Watchlist, with Yes, No and Unknown, and the last ten runs.
+
+42
+00:03:54,343 --> 00:03:57,678
+The bell says whether you're alerted when an asset turns Yes.
+
+43
+00:03:57,698 --> 00:04:02,067
+Give it a daily schedule, and MarketNavi checks for you after every close.
+
+44
+00:04:02,663 --> 00:04:06,270
+To see the answers for yourself, open Visualize History.
+
+45
+00:04:06,320 --> 00:04:10,396
+Each asset's chart, with a green band on every day this Set said Yes.
+
+46
+00:04:10,446 --> 00:04:11,496
+Look along the chart:
+
+47
+00:04:11,516 --> 00:04:16,762
+the bands sit inside the climbs, and drop away when the price gets stretched or the money leaves.
+
+48
+00:04:16,812 --> 00:04:21,400
+It's the quickest way to check the Set does what you meant, before you trust its alerts.
+
+49
+00:08:17,394 --> 00:08:21,157
+So let's use it where it's strongest: as the first stage of a funnel.
+
+50
+00:08:21,177 --> 00:08:24,329
+Open Funnels, and your own copy of the Trend funnel.
+
+51
+00:08:24,379 --> 00:08:28,305
+Its first stage checks the daily chart. Tap it to select it.
+
+52
+00:08:28,355 --> 00:08:31,642
+Then tap plus on our Set, to use it in stage one.
+
+53
+00:08:31,692 --> 00:08:36,788
+Now only coins with a healthy trend go on to the twelve-hour, four-hour and one-hour stages,
+
+54
+00:08:36,808 --> 00:08:38,499
+where the entry is timed.
+
+55
+00:08:38,549 --> 00:08:42,475
+When you're happy, Save and activate. We'll leave this one as it was.
+
+56
+00:08:48,594 --> 00:08:50,217
+So, what did we do?
+
+57
+00:08:50,267 --> 00:08:55,921
+We turned a trader's question into a Set: trend, weekly trend, money flowing in, and not stretched.
+
+58
+00:08:55,971 --> 00:08:59,548
+We tested it on ten years of prices, and learned something useful:
+
+59
+00:08:59,568 --> 00:09:02,757
+it's a filter for what to watch, not a signal to buy.
+
+60
+00:09:02,807 --> 00:09:08,909
+So we put it to work on Radar, and as the first stage of a funnel, with the entry timed on shorter charts.
+
+61
+00:09:08,959 --> 00:09:09,492
+Your turn:
+
+62
+00:09:09,512 --> 00:09:14,414
+try the twelve-hour trend instead of the weekly, or add Flow is Selling to the red flags,
+
+63
+00:09:14,434 --> 00:09:16,171
+and compare what followed.
