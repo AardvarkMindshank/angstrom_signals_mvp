@@ -2,6 +2,21 @@
 
 Agreed work that is not built yet, so nothing gets forgotten between sessions. Newest first.
 
+## George, the autopilot: built 10 Dec 2026 (george.py, Trade page); next steps agreed with Angus and Drew
+
+- Built: every 4 hours, market state per market → ready-made funnels for that state → Ready now / Almost ready, with
+  what else the app sees (news, analysts, crowding, drivers, earnings), the Tides and storm warnings, a laddered entry
+  at zone edges, liquidation clusters and max pain, wrong-if, targets; exit ladder function for held positions.
+- Next, all agreed ("All of them"): (1) a public scorecard: log every call and how it turned out (Target 1 before
+  wrong-if, after N days); (2) position sizing to a risk budget the member sets (e.g. 1% of capital per idea, across
+  platforms); (3) storm awareness: hold off around big releases and say why (the banner is in; an option to hide new
+  calls inside a storm window); (4) paper mode first: George trades the eToro demo for a few weeks before real money.
+- Then: Prepare on eToro (laddered orders, demo first), My positions and rotation with laddered exits and a trailing
+  stop on the rest; let George draw on more of the app (each setup's own What followed result, Ripples stories).
+- George is a cheeky little robot. Agreed: an alternative universe where he pilots a spaceship navigating the stars
+  (the autopilot mode), while the crew stays at sea (the hands-on way). Start with George alone; add space characters
+  only if members love him. Artwork is a paid generation: show Angus the exact picture first.
+
 ## Idea: an AI market analyst that builds Sets and funnels (10 Dec 2026, Angus and Drew)
 
 - In the app: read the market (trending, consolidating, a dead-cat bounce, rising, falling), then build a full Signal
