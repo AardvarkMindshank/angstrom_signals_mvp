@@ -3280,7 +3280,8 @@ html.night .funbell.lit { background: rgba(224,165,38,.15); border-color: rgba(2
 .hv2vid { flex: 0 1 300px; position: relative; aspect-ratio: 16 / 9; border: 0; border-radius: 16px; overflow: hidden; background: #0f172a; padding: 0; cursor: pointer; }
 .hv2vid video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .85; pointer-events: none; }
 .hv2play { position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%); width: 56px; height: 56px; border-radius: 50%; background: rgba(255,255,255,.95); color: #0b1220; display: flex; align-items: center; justify-content: center; }
-.hv2vt { position: absolute; left: 12px; right: 12px; bottom: 10px; color: #fff; font-size: 13px; font-weight: 600; text-align: left; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+/* the title sits on its own dark band, so it reads on any frame (light title cards included) and hides the card's own small print */
+.hv2vt { position: absolute; left: 0; right: 0; bottom: 0; padding: 9px 12px 10px; background: rgba(15, 23, 42, .88); color: #fff; font-size: 13px; font-weight: 600; text-align: left; line-height: 1.35; }
 .hv2tabs { display: flex; gap: 4px; flex-wrap: wrap; border-bottom: 1px solid var(--ang-border); }
 .hv2tabs button { min-height: 44px; padding: 0 16px; border: 0; border-bottom: 3px solid transparent; background: none; font: 600 14px inherit; font-family: inherit; color: var(--ang-muted); cursor: pointer; }
 .hv2tabs button.on { color: var(--ang-text); border-bottom-color: var(--t-blue, #1d4ed8); }
