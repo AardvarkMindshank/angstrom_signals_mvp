@@ -1,0 +1,67 @@
+[
+ {
+  "id": "question",
+  "title": "The question",
+  "start": 5.1
+ },
+ {
+  "id": "plan",
+  "title": "What we'll do",
+  "start": 15.3
+ },
+ {
+  "id": "idea",
+  "title": "The idea",
+  "start": 34.1
+ },
+ {
+  "id": "newset",
+  "title": "A new Set",
+  "start": 52.6
+ },
+ {
+  "id": "parts",
+  "title": "The ingredients",
+  "start": 68.5
+ },
+ {
+  "id": "lines",
+  "title": "The decision",
+  "start": 110.4
+ },
+ {
+  "id": "none",
+  "title": "The red flag",
+  "start": 148.3
+ },
+ {
+  "id": "save",
+  "title": "Save it",
+  "start": 164.0
+ },
+ {
+  "id": "test",
+  "title": "Test it",
+  "start": 177.9
+ },
+ {
+  "id": "radar",
+  "title": "On Radar",
+  "start": 229.9
+ },
+ {
+  "id": "history",
+  "title": "See it on a chart",
+  "start": 250.8
+ },
+ {
+  "id": "funnel",
+  "title": "In a funnel",
+  "start": 390.5
+ },
+ {
+  "id": "recap",
+  "title": "In short",
+  "start": 423.0
+ }
+]
