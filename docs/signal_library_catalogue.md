@@ -174,6 +174,30 @@ Generated from the registry (`signal_library.REGISTRY.catalogue()`) by `signal_c
 - **Interpretation:** How much news there is on the asset, which way it reads, and whether the price agrees. A quiet move is a price move with no story behind it (a flush or squeeze rather than news). Sell the news: good news that was already expected and already in the price can mark a top; bad news priced in can mark a bottom.
 - **Limitations:** AI-tagged headlines, not articles; tags can be wrong. Ripples' history starts on 3 Dec 2026 and outlets have been stamped with when the wire found them since 7 Dec 2026, so replays before then count fewer outlets. Small assets often have no news at all ('none'), which says nothing either way. Not tested for what followed.
 
+### Speculator positioning — `drivers.positioning@1`
+
+- **Category:** positioning · **Output:** observation · **Unit:** score · **Scope:** asset
+- **Timeframes:** 1D · **Data:** drivers
+- **Calculation:** Big speculators' net position (long minus short contracts, CFTC Commitments of Traders) as a percentile of its last 3 years, turned into −100 (most short) .. +100 (most long). Weekly, as of Tuesday. For a pair quoted against the dollar the other way round (USD/JPY), the future is read upside down.
+- **Interpretation:** How one-sided speculators are. Near +100 or −100 is often read as a crowded trade.
+- **Limitations:** New in December 2026: the newest value only, recorded daily from then; not yet tested for what followed it. Commodities and currencies only.
+
+### Rate gap trend — `drivers.rate_gap@1`
+
+- **Category:** positioning · **Output:** observation · **Unit:** score · **Scope:** asset
+- **Timeframes:** 1D · **Data:** drivers
+- **Calculation:** The interest-rate gap between a pair's two currencies (base minus quote: the Fed's target, the ECB's deposit rate, others the 3-month interbank rate, from FRED) and its change over 3 months: one point of widening = +100, narrowing = −100.
+- **Interpretation:** Whether the rates are moving in the pair's favour (+) or against it (−). Currency pairs only.
+- **Limitations:** New in December 2026: the newest value only, recorded daily from then; not yet tested for what followed it. Commodities and currencies only.
+
+### Stocks against normal — `drivers.stocks@1`
+
+- **Category:** positioning · **Output:** observation · **Unit:** score · **Scope:** asset
+- **Timeframes:** 1D · **Data:** drivers
+- **Calculation:** US crude, gasoline or natural gas stocks (EIA, weekly) against the same week of the 5 years before: 10% above normal = −100, 10% below = +100.
+- **Interpretation:** Comfortable supply (−) or tight supply (+). Oil, gasoline and natural gas only.
+- **Limitations:** New in December 2026: the newest value only, recorded daily from then; not yet tested for what followed it. Commodities and currencies only.
+
 ### Crowding — `insights.crowding@1`
 
 - **Category:** positioning · **Output:** observation · **Unit:** score · **Scope:** crypto_asset
@@ -251,6 +275,14 @@ Generated from the registry (`signal_library.REGISTRY.catalogue()`) by `signal_c
 - **Calculation:** From the stored hourly series: open interest (US$, summed across the coin's main perpetual markets) and price now versus `hours` ago, as % changes; the inferred positioning reading from their combination; latest and average funding over the window; long/short account ratio now and its change.
 - **Interpretation:** Rising open interest with rising price suggests new longs (build-up); with falling price, new shorts. Falling open interest with rising price suggests shorts closing; with falling price, longs closing (unwinding). These readings are inferences from two reported numbers, not observed trades.
 - **Limitations:** Covers the markets Coinalyze reports for the coin, not every venue. Open interest in US$ also moves with price itself. Funding is shown as reported per funding interval.
+
+### Seasonal tendency — `drivers.seasonal@1`
+
+- **Category:** regime · **Output:** observation · **Unit:** score · **Scope:** asset
+- **Timeframes:** 1D · **Data:** candles
+- **Calculation:** From the asset's own weekly closes: in each of the years before this one, did this calendar month end higher than it began? The share of years it rose, as −100 (fell every year) .. +100 (rose every year). At least 5 years needed; up to the last 15 are used.
+- **Interpretation:** A tendency for this time of year, not a rule. Best as context beside a trend reading.
+- **Limitations:** Months with very few years of history read Insufficient. Past seasons can change.
 
 ### Regime evidence — `regime.observation@1`
 

@@ -61,6 +61,7 @@ SIGNAL_PLAN = {
     "positioning.liquidation_levels": "pro", "positioning.liquidations": "pro", "positioning.liquidation_sweep": "pro", "positioning.long_short": "pro",
     "positioning.oi_price": "pro", "flows.btc_etf": "pro", "flows.stablecoin_supply": "pro",
     "insights.squeeze": "pro", "insights.crowding": "pro",
+    "drivers.positioning": "pro", "drivers.rate_gap": "pro", "drivers.stocks": "pro", "drivers.seasonal": "pro",
 }
 
 
