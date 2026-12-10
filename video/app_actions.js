@@ -2759,6 +2759,93 @@ module.exports = {
   // on Radar and in a funnel, slowly, telling them what you'll tell them, telling them, then what you told them).
   // The Set is built for real on screen; its study was worked out beforehand from an identical Set (a study belongs
   // to what a Set checks, not its name), so What followed is already there when it's saved.
+  "n1-george": {
+    setup: async (h) => {
+      await warm(h, ["trade"]);
+      await h.page.waitForSelector("main .trhero", { timeout: 90000 }).catch(() => {});
+      await h.page.waitForSelector("main .tropp", { timeout: 60000 }).catch(() => {});
+      await h.settle(1500);
+      await h.page.evaluate(() => window.scrollTo(0, 0));
+    },
+    hero: async (h) => {
+      await h.spot("main .trhero", 8);
+      await h.glide("main .trhero h1", 500);
+      await h.part(1);
+      await h.glide("main .trhero p", 900);
+      await h.part(2);
+      await h.glide("main .trhero .lbl", 500);
+      await h.unspot();
+    },
+    markets: async (h) => {
+      await h.spot("main .trmarkets", 6);
+      const c = h.page.locator("main .trchip");
+      for (let i = 0; i < Math.min(4, await c.count()); i++) await h.glide(c.nth(i), 600);
+      await h.part(1);
+      await h.wait(800);
+      await h.part(2);
+      await h.unspot();
+      const storm = h.page.locator("main .trstorm").first();
+      if (await storm.count()) { await h.spot(storm, 6); await h.glide(storm, 500); }
+      await h.wait(1200);
+      await h.unspot();
+    },
+    list: async (h) => {
+      const list = h.page.locator("main .trlist").first();
+      await h.scrollTo(list, 1500);
+      await h.spot(list, 6);
+      await h.part(1);
+      const ready = h.page.locator("main .tropp:not(.almost)").first();
+      if (await ready.count()) await h.glide(ready, 600);
+      await h.part(2);
+      const almost = h.page.locator("main .tropp.almost").first();
+      if (await almost.count()) { await h.scrollTo(almost, 1200); await h.glide(almost, 600); }
+      await h.part(3);
+      const lean = h.page.locator("main .tropp .trlean").first();
+      if (await lean.count()) await h.glide(lean, 600);
+      await h.unspot();
+    },
+    why: async (h) => {
+      const first = h.page.locator("main .tropp").first();
+      await h.scrollTo(first, 1200);
+      await h.press(first, false);
+      await h.settle(800);
+      const d = h.page.locator("main .trdetail").first();
+      await h.scrollTo(d, 1400);
+      await h.spot(d.locator("p.lbl").first(), 6);
+      await h.part(1);
+      const ctx = d.locator(".trctx").first();
+      if (await ctx.count()) { await h.spot(ctx, 6); await h.glide(ctx, 900); }
+      await h.wait(800);
+      await h.unspot();
+    },
+    levels: async (h) => {
+      const lad = h.page.locator("main .trladder").first();
+      if (await lad.count()) { await h.scrollTo(lad, 1400); await h.spot(lad, 6); await h.glide(lad, 700); }
+      await h.part(1);
+      await h.wait(600);
+      await h.part(2);
+      const lv = h.page.locator("main .trlv").first();
+      if (await lv.count()) { await h.spot(lv, 6); await h.glide(lv, 900); }
+      await h.wait(800);
+      await h.unspot();
+    },
+    chart: async (h) => {
+      const b = h.page.locator("main .trdetail a.btn").first();
+      if (await b.count()) { await h.scrollTo(b, 1200); await h.spot(b, 4); await h.glide(b, 600); }   // not opened
+      await h.part(1);
+      await h.wait(1200);
+      await h.unspot();
+    },
+    recap: async (h) => {
+      await h.scroll(0, 1600);
+      await h.card({ kicker: "George", title: "Your autopilot",
+        lines: ["Reads every market every 4 hours", "Runs the funnels that suit each market",
+                "Ready now, and almost ready, long and short", "Why, what else agrees, and the levels to watch"] });
+      await h.part(1);
+      await h.wait(1500);
+      await h.uncard();
+    },
+  },
   "x1-trend-worth-riding": {
     setup: async (h) => {
       const page = h.page;

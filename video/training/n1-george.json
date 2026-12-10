@@ -1,0 +1,47 @@
+{
+ "series": "Around the app",
+ "close": "standard",
+ "title": "Meet George, the autopilot",
+ "spoken_title": "Meet George, the autopilot",
+ "next": "Next: a worked example, is this trend worth riding?",
+ "slug": "n1-george",
+ "intro_say": "Meet George, the autopilot.",
+ "opening_say": "Building Sets and funnels by hand takes time. | So we gave the app an autopilot, and his name is George. | In this video: how George reads the markets, | how he finds possible trades, long and short, | and what he hands you, so you can check the chart and decide.",
+ "steps": [
+  {
+   "id": "hero",
+   "title": "George's read",
+   "say": "This is the Trade page. | Every four hours, George reads every market and sums it up in a few plain sentences. | It says when he last looked, and when he looks again."
+  },
+  {
+   "id": "markets",
+   "title": "The state of each market",
+   "say": "For each market, he works out its state: an uptrend, a downtrend, or mixed. | That decides which ready-made funnels he uses: dips to buy in an uptrend, rallies to sell in a downtrend, both sides when it's mixed. | And when a big release like the Fed is close, he puts up a storm warning, because prices can swing whatever the charts say."
+  },
+  {
+   "id": "list",
+   "title": "Ready now, and almost ready",
+   "say": "Then he runs those funnels on the biggest assets in each market. | Ready now means it passed every stage. | Almost ready means everything except the last step, the entry trigger. Worth watching, not ready yet. | The ticks and crosses count what else in the app agrees, or disagrees."
+  },
+  {
+   "id": "why",
+   "title": "Why it's here",
+   "say": "Pick one, and George shows why it's here: the stages it passed. | And what else the app sees: the news mood from Ripples, analysts for stocks, crowding and funding for coins, the drivers for commodities and forex, and any earnings coming up."
+  },
+  {
+   "id": "levels",
+   "title": "Levels to watch",
+   "say": "Then the levels. | A laddered entry in three steps, each at a level that matters: a Sonar zone, a liquidation cluster, or options max pain. | Where the idea would be wrong, two targets, and the reward against the risk."
+  },
+  {
+   "id": "chart",
+   "title": "You decide",
+   "say": "George does the heavy lifting. | You open the chart, check it, and make the decision. | Nothing here places an order, and none of it is financial advice."
+  },
+  {
+   "id": "recap",
+   "title": "Recap",
+   "say": "So, George reads every market every four hours, | runs the funnels that suit it, | and hands you the possible trades, with why, what else agrees, and the levels to watch. | Your autopilot, while you keep your hands on the wheel."
+  }
+ ]
+}
