@@ -64,7 +64,7 @@ def test_levels_long_and_short():
     sh = george.plan_levels("short", 100, 4, sup, res, liq={"largest_short_level": {"price": 113}})
     assert sh["entry"]["from"] == "price"         # resistance 11 away: more than 1.5 ATR
     assert sh["wrong_if"]["price"] == 103         # half an ATR above the entry band (99-101)
-    assert sh["target_1"]["price"] == 96
+    assert sh["target_1"]["price"] == 96.5        # one ATR below the average entry (100 and 101)
     assert george.plan_levels("long", 100, None, [], [])["note"]
 
 
@@ -79,3 +79,21 @@ def test_ladder_steps_across_the_entry_zone_nearest_first():
     assert [s["price"] for s in lv["ladder"]] == [97, 96, 95] and sum(s["share"] for s in lv["ladder"]) == 1.0
     sh = george.plan_levels("short", 100, 4, [], [{"low": 101, "high": 103, "mid": 102, "touches": 2}])
     assert [s["price"] for s in sh["ladder"]] == [101, 102, 103]
+
+
+def test_ladder_uses_liquidation_clusters_and_max_pain():
+    sup = [{"low": 95, "high": 97, "mid": 96, "touches": 4}]
+    liq = {"largest_long_level": {"price": 93, "usd_estimate": 9e6}}
+    lv = george.plan_levels("long", 100, 4, sup, [], liq=liq, max_pain=96)
+    whys = [s["why"] for s in lv["ladder"]]
+    assert lv["ladder"][2]["price"] == 93 * 1.003 and "liquidation" in whys[2]   # the cluster beats max pain
+    assert lv["wrong_if"]["price"] == min(s["price"] for s in lv["ladder"]) - 2
+    lv2 = george.plan_levels("long", 100, 4, sup, [], max_pain=95.8)
+    assert any(s["why"] == "options max pain" for s in lv2["ladder"])
+
+
+def test_exit_ladder_for_a_held_long_mirrors_a_short_entry():
+    res = [{"low": 108, "high": 110, "mid": 109, "touches": 3}]
+    ex = george.exit_ladder("long", 100, 4, [], res, liq={"largest_short_level": {"price": 112, "usd_estimate": 5e6}})
+    assert [round(s["price"], 2) for s in ex] == [108, 110, 111.66]    # zone edges, then the short cluster
+    assert abs(sum(s["share"] for s in ex) - 1) < 1e-9

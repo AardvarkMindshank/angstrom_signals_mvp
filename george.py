@@ -108,11 +108,12 @@ def _zone(z) -> dict | None:
 
 
 def plan_levels(direction: str, price: float, atr: float | None, support: list, resistance: list,
-                liq: dict | None = None, max_pain: float | None = None) -> dict:
-    """Entry zone, where the idea is wrong, two targets and reward : risk, from zones, ATR and liquidation clusters.
-    Long: enter at the nearest support zone if it is within 1.5 ATR (else around today's price), wrong below it by
-    half an ATR (or just past the biggest long-liquidation cluster if that is closer), targets one ATR up and the
-    nearest resistance zone (or the biggest short-liquidation cluster above). Short is the mirror."""
+                liq: dict | None = None, max_pain: float | None = None, near_atr: float = ENTRY_NEAR_ATR) -> dict:
+    """Entry zone, a laddered entry, where the idea is wrong, two targets and reward : risk. Long: the entry zone is
+    the nearest support zone if it is within 1.5 ATR (else around today's price); the ladder's steps sit at the zone's
+    edges and the strongest liquidation cluster or max pain in reach; wrong half an ATR beyond the deepest step;
+    targets one ATR above the average entry and the nearest resistance zone (or the biggest short-liquidation cluster
+    above, if nearer). Short is the mirror."""
     if not price or not atr:
         return {"price": price, "atr": atr, "note": "Not enough candles for levels."}
     long = direction == "long"
@@ -120,19 +121,17 @@ def plan_levels(direction: str, price: float, atr: float | None, support: list, 
     near = nearest(support if long else resistance)
     far = nearest(resistance if long else support)
     z = _zone(near[0]) if near else None
-    if z and abs(((z["low"] + z["high"]) / 2) - price) <= ENTRY_NEAR_ATR * atr:
+    if z and abs(((z["low"] + z["high"]) / 2) - price) <= near_atr * atr:
         entry = {"low": z["low"], "high": z["high"], "from": "zone", "touches": z["touches"]}
     else:
         entry = {"low": price - 0.25 * atr, "high": price + 0.25 * atr, "from": "price"}
-    mid = (entry["low"] + entry["high"]) / 2
-    stop = entry["low"] - STOP_ATR * atr if long else entry["high"] + STOP_ATR * atr
-    stop_from = "zone_atr"
     liq = liq or {}
-    cluster = (liq.get("largest_long_level") if long else liq.get("largest_short_level")) or {}
-    if cluster.get("price"):
-        past = float(cluster["price"]) * (0.995 if long else 1.005)
-        if (long and stop < past < mid) or (not long and mid < past < stop):
-            stop, stop_from = past, "liquidation"
+    ladder = ladder_steps(long, price, atr, entry, liq, max_pain)
+    total = sum(x["share"] for x in ladder)
+    mid = sum(x["price"] * x["share"] for x in ladder) / total            # the average entry if every step fills
+    deepest = min(x["price"] for x in ladder) if long else max(x["price"] for x in ladder)
+    stop = deepest - STOP_ATR * atr if long else deepest + STOP_ATR * atr
+    stop_from = "beyond the deepest step"
     t1 = mid + atr if long else mid - atr
     t2, t2_from = None, None
     fz = _zone(far[0]) if far else None
@@ -145,13 +144,60 @@ def plan_levels(direction: str, price: float, atr: float | None, support: list, 
     if t2 is not None and ((long and t2 <= t1) or (not long and t2 >= t1)):
         t2, t2_from = None, None
     risk = abs(mid - stop)
-    # A laddered entry: three steps across the entry zone, nearest price first (30% / 40% / 30% of the amount).
-    edge_near, edge_far = (entry["high"], entry["low"]) if long else (entry["low"], entry["high"])
-    ladder = [{"price": edge_near, "share": 0.3}, {"price": mid, "share": 0.4}, {"price": edge_far, "share": 0.3}]
-    return {"ladder": ladder, "price": price, "atr": round(atr, 6), "entry": entry, "wrong_if": {"price": stop, "from": stop_from},
+    return {"ladder": ladder, "average_entry": mid, "price": price, "atr": round(atr, 6), "entry": entry,
+            "wrong_if": {"price": stop, "from": stop_from},
             "target_1": {"price": t1, "from": "atr"},
             "target_2": None if t2 is None else {"price": t2, "from": t2_from},
             "max_pain": max_pain, "reward_risk": round(abs(t1 - mid) / risk, 2) if risk else None}
+
+
+LADDER_DEPTH_ATR = 1.0       # how far past the entry zone a ladder may reach for a liquidation cluster or max pain
+
+
+def ladder_steps(long: bool, price: float, atr: float, entry: dict, liq: dict, max_pain) -> list[dict]:
+    """Three entry steps at the levels that matter (Angus and Drew, 10 Dec 2026): the near edge of the entry zone,
+    then the strongest "magnet" in reach (a liquidation cluster, just before it, or options max pain), then the far
+    edge, each with why. Reach: from the near edge to one ATR past the far edge. Shares 30% / 40% / 30%; steps
+    closer than a quarter ATR are merged."""
+    near_edge, far_edge = (entry["high"], entry["low"]) if long else (entry["low"], entry["high"])
+    near_edge = min(near_edge, price) if long else max(near_edge, price)
+    reach = far_edge - LADDER_DEPTH_ATR * atr if long else far_edge + LADDER_DEPTH_ATR * atr
+    inside = lambda p: (reach <= p <= near_edge) if long else (near_edge <= p <= reach)  # noqa: E731
+    magnets = []
+    for key, why in (("largest_long_level", "just before the biggest long-liquidation cluster"),
+                     ("nearest_long_level", "just before the nearest long-liquidation cluster"),
+                     ("largest_short_level", "just before the biggest short-liquidation cluster"),
+                     ("nearest_short_level", "just before the nearest short-liquidation cluster")):
+        lvl = liq.get(key) or {}
+        if lvl.get("price") and (("long" in key) == long):
+            p = float(lvl["price"]) * (1.003 if long else 0.997)       # fill before the cascade, not in it
+            if inside(p):
+                magnets.append((p, why, float(lvl.get("usd_estimate") or 0)))
+    if max_pain and inside(float(max_pain)):
+        magnets.append((float(max_pain), "options max pain", -1.0))
+    magnets.sort(key=lambda m: -m[2])
+    middle = magnets[0][:2] if magnets else ((near_edge + far_edge) / 2, "the middle of the entry zone")
+    far = (far_edge, "the far edge of the Sonar zone" if entry.get("from") == "zone" else "half a daily range away")
+    steps = [(near_edge, "the near edge of the Sonar zone" if entry.get("from") == "zone" else "around today's price"),
+             middle, far]
+    steps.sort(key=lambda s: -s[0] if long else s[0])               # nearest to price first
+    out = []
+    for p, why in steps:
+        if out and abs(p - out[-1]["price"]) < 0.25 * atr:
+            continue
+        out.append({"price": p, "why": why})
+    shares = {1: [1.0], 2: [0.5, 0.5], 3: [0.3, 0.4, 0.3]}[len(out)]
+    return [{**s, "share": sh} for s, sh in zip(out, shares)]
+
+
+def exit_ladder(held: str, price: float, atr: float, support: list, resistance: list, liq: dict | None = None,
+                max_pain: float | None = None) -> list[dict]:
+    """A laddered exit for a position already held (the rotation, Angus 10 Dec 2026): for a long, steps at the next
+    resistance zone, the liquidation cluster or max pain in reach above, nearest first; a short is the mirror. The
+    same rule as an entry the other way round."""
+    opposite = "short" if held == "long" else "long"
+    lv = plan_levels(opposite, price, atr, support, resistance, liq, max_pain, near_atr=float("inf"))
+    return lv.get("ladder") or []
 
 
 def levels_for(kind: str, asset_id: str, direction: str, db=None) -> dict:
