@@ -6,7 +6,7 @@ const fs = require("fs");
 const path = require("path");
 const { chromium, devices } = require("playwright");
 
-const HIDE = ".top .beta,.dvpop,.gstart,.toast{display:none!important} html{scrollbar-width:none} ::-webkit-scrollbar{display:none} header a.bell .badge,header a.bell sup,header a.bell b{display:none!important}";
+const HIDE = "header.top{position:static!important} .top .beta,.dvpop,.gstart,.toast{display:none!important} html{scrollbar-width:none} ::-webkit-scrollbar{display:none} header a.bell .badge,header a.bell sup,header a.bell b{display:none!important}";
 
 async function signIn(page) {
   await page.goto(process.env.APP_URL || "https://app.marketnavi.ai/", { waitUntil: "domcontentloaded" });

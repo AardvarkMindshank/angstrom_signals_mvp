@@ -129,7 +129,7 @@ TOPICS = {
             ("levels", mark("Levels and ladders"), [
                 mark("Support and resistance zones drawn from where price turned before."),
                 mark("Ladders: planned entries or exits in steps."),
-            ], mark("Zones are estimates from past swings; price can break through them."), ("asset/Crypto%7Cbitcoin", ".chartbox", 'button:has-text("Technical")'), "c4-levels-ladders"),
+            ], mark("Zones are estimates from past swings; price can break through them."), ("asset/Crypto%7Cbitcoin", 'section.card:has(.seg[aria-label="Chart style"])', 'button:has-text("Technical")'), "c4-levels-ladders"),
         ],
     },
     "sentiment": {
