@@ -19,6 +19,10 @@ Recorded as ideas, not yet agreed in detail. Mock-ups first, as always.
 - **Over time, general trading courses** beyond how to use the app: the things people learning to trade need (for
   example Fibonacci levels), ideally shown with the app's own charts and signals.
 - **Certification earns a benefit**, such as a discount on the subscription.
+- **The shape (Angus, 10 Dec 2026):** courses are recommended at each plan level, to help members get the most out of
+  the system at their level. Passing gives a certificate, a badge and a **discount on the next level's
+  subscription**. Possibly a short course and test each year to keep the certification and so the discount for the
+  next year. **No friction on renewal**: renewal must never wait on a course or test.
 - **Courses as a tree**, a bit like Ripples: the network of courses and videos is shown above and the chosen video
   plays below, so a member can move through the courses along the tree.
 - Upkeep to weigh (Claude's note): the help screenshots and course checks go out of date whenever a screen changes,
