@@ -86,10 +86,13 @@ const errors = [];
       await nameBox.fill(NAME); await nameBox.press("Tab");
       await page.waitForTimeout(1200);
       // a Group from Your Groups (or the provided fold), then a signal from the families list
-      let plus = page.locator(".lat .lib .chip:not(.card) button").filter({ hasText: /^\+$/ }).first();
-      if (!(await plus.count())) { await page.locator(".lat .lib details summary").first().click(); plus = page.locator(".lat .lib .chip:not(.card) button").filter({ hasText: /^\+$/ }).first(); }
-      await plus.click(); await page.waitForTimeout(2000);
-      await page.locator(".lat .lib .chip.card button").filter({ hasText: /^\+$/ }).nth(2).click(); await page.waitForTimeout(2000);
+      let plus = page.locator(".lat .lib .chip:not(.card) button.sq").filter({ visible: true }).first();
+      if (!(await plus.count())) {          // no Group of its own: open the provided Groups
+        await page.locator(".lat .lib details summary").first().click(); await page.waitForTimeout(600);
+        plus = page.locator(".lat .lib .chip:not(.card) button.sq").filter({ visible: true }).first();
+      }
+      await plus.click(); await page.waitForTimeout(2500);
+      await page.locator(".lat .lib .chip.card:not(.locked) button.sq").filter({ visible: true }).nth(2).click(); await page.waitForTimeout(2500);
       check("Sets: the ingredients box shows what was added, with pictures", (await page.locator(".lat .drop .card").count()) >= 2 && (await page.locator(".lat .drop .card .cttiles, .lat .drop .card .ctpic").count()) >= 2,
         `${await page.locator(".lat .drop .card").count()} cards`);
       await page.locator(".lat button").filter({ hasText: "+ Line" }).first().click(); await page.waitForTimeout(1500);
@@ -118,7 +121,8 @@ const errors = [];
       const before = await page.locator(".lat.prism .scan:not(.provided)").count();
       const mine = page.locator(".lat.prism .lib .chip").filter({ hasText: NAME }).first();
       if (await mine.count()) {
-        await mine.locator("button").filter({ hasText: /^\+$/ }).first().click(); await page.waitForTimeout(5000);
+        await mine.scrollIntoViewIfNeeded().catch(() => {});
+        await mine.locator("button.sq, button").filter({ hasText: /^\+$/ }).filter({ visible: true }).first().click(); await page.waitForTimeout(6000);
       }
       const card = page.locator(".lat.prism .scan:not(.provided)").filter({ hasText: NAME }).first();
       check("Radar: the Set becomes a scan", (await card.count()) === 1, `${before} scans before`);
