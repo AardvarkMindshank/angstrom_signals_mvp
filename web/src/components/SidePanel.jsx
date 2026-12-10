@@ -33,12 +33,15 @@ export default function SidePanel({ onScreen }) {
     // panel floats over the page, it gets out of the way; docked beside the page on a wide screen, it stays.
     const away = () => { if (!(pinned && window.matchMedia("(min-width: 1100px)").matches)) close(); };
     window.addEventListener("mn:panel-away", away);
-    // Any link in the panel that goes to a page of the app (an asset, a page, a person's mention), or anything that
-    // changes the page while it floats over it: the panel gets out of the way so you see where you went (10 Dec 2026).
-    window.addEventListener("hashchange", away);
+    // On a phone the panel covers the whole page, so following a link in it (an asset, a page, a mention) looked like
+    // nothing happened: there it closes so you see where you went. On a tablet or desktop it stays open; the page
+    // beside it changes (Angus, 10 Dec 2026).
+    const phone = () => window.matchMedia("(max-width: 699px)").matches;
+    const went = () => { if (phone()) close(); };
+    window.addEventListener("hashchange", went);
     const k = (e) => { if (e.key === "Escape" && !pinned) close(); };
     window.addEventListener("keydown", k);
-    return () => { window.removeEventListener("mn-navigator", f); window.removeEventListener("mn:message", msg); window.removeEventListener("mn:panel-away", away); window.removeEventListener("hashchange", away); window.removeEventListener("keydown", k); };
+    return () => { window.removeEventListener("mn-navigator", f); window.removeEventListener("mn:message", msg); window.removeEventListener("mn:panel-away", away); window.removeEventListener("hashchange", went); window.removeEventListener("keydown", k); };
   }, [pinned]);
   useEffect(() => { document.body.classList.toggle("docked", open && pinned && wide); }, [open, pinned, wide]);
 
@@ -86,7 +89,7 @@ export default function SidePanel({ onScreen }) {
       {btn("navigator", <Sparkle />, T("Navigator"), T("Ask the AI Navigator about the app, a reading, an asset or an idea."))}
       {createPortal(
         <aside className={"sidepanel" + (open ? " open" : "") + (pinned && wide ? " pinned" : "")} aria-label={tab === "social" ? T("Social") : T("AI Navigator")} aria-hidden={!open}
-          onClick={(e) => { const a = e.target.closest && e.target.closest("a[href]"); if (a && a.target !== "_blank" && !(pinned && wide)) close(); }}>
+          onClick={(e) => { const a = e.target.closest && e.target.closest("a[href]"); if (a && a.target !== "_blank" && window.matchMedia("(max-width: 699px)").matches) close(); }}>
           {wide && <div className="spgrip" role="separator" aria-orientation="vertical" tabIndex={0} aria-label={T("Resize the panel")}
             aria-valuenow={clampW(width)} title={T("Drag to resize · double-click to reset")} onPointerDown={drag} onKeyDown={keys}
             onDoubleClick={() => setW(DEFAULT_W)} />}
