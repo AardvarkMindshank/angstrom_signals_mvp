@@ -115,8 +115,13 @@ const errors = [];
       check("example: the Set is saved", !!val);
       if (val) {
         await page.selectOption("#lat-start-set", val); await page.waitForTimeout(4000);
-        const ask = page.locator("button").filter({ hasText: /^Study this Set/ }).first();
-        if (await ask.count()) { await ask.click(); await page.waitForTimeout(4000); }
+        const ask = page.locator("button").filter({ hasText: /Study this Set/ }).first();
+        await ask.waitFor({ timeout: 30000 }).catch(() => {});
+        if (await ask.count()) {
+          await ask.scrollIntoViewIfNeeded().catch(() => {});
+          await ask.click();
+          await page.waitForFunction(() => /waiting its turn|being worked out|Last try|Could not|already have/.test(document.querySelector("main").innerText), null, { timeout: 30000 }).catch(() => {});
+        }
         const st = page.locator("section.card").filter({ hasText: "What followed" }).first();
         note.push("study: " + (await st.innerText().catch(() => "no study section")));
         note.push("returns: " + (await page.locator("main").innerText()).split("What this Set returns")[1]?.slice(0, 600));
