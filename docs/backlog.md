@@ -12,6 +12,8 @@ Recorded as ideas, not yet agreed in detail. Mock-ups first, as always.
 - **Certification by topic**: a short check at the end of each course. Passing gives a **badge** on the member's
   profile, at **levels 1 → 2 → 3**.
 - **Moderator status** can come with the top levels.
+- **Plans unlock course levels**: each subscription plan gives access to certain levels of the training programme;
+  **Elite gives all the courses**.
 - Upkeep to weigh (Claude's note): the help screenshots and course checks go out of date whenever a screen changes,
   so take them automatically, as the training videos are recorded, rather than by hand. A moderator role needs
   moderation tools and rules: what moderators can do, and who checks them.
