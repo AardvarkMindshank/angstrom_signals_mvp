@@ -1,0 +1,76 @@
+{
+ "series": "Worked examples",
+ "close": "standard",
+ "title": "Is this trend worth riding?",
+ "spoken_title": "Is this trend worth riding?",
+ "next": "Next worked example: a dip in an uptrend, or a falling knife?",
+ "slug": "x1-trend-worth-riding",
+ "intro_say": "Worked example. Is this trend worth riding?",
+ "steps": [
+  {
+   "id": "question",
+   "title": "The question",
+   "say": "Here's a question traders ask every day. | A coin or a share has been going up for a while. | Is the trend worth riding, or is it about to run out of steam?"
+  },
+  {
+   "id": "plan",
+   "title": "What we'll do",
+   "say": "In this video, we'll turn that question into something Market Navi can answer for us. | First, we build it as a Signal Set. | Then we test it, on years of past prices. | If it holds up, we put it on Radar, to check our Watchlist every day. | And finally, we use it in a funnel, from the daily chart down to the hour."
+  },
+  {
+   "id": "idea",
+   "title": "The idea",
+   "say": "So, what makes a trend worth riding? Four things. | The daily trend is up. | The weekly trend agrees, so the bigger picture is with us. | Money is flowing in, so buyers are behind the move. | And it isn't already stretched too far, so we're not buying right at the top."
+  },
+  {
+   "id": "newset",
+   "title": "A new Set",
+   "say": "Let's build it. In Canvas, open Signal Sets, and start a new Set. | We'll call it: Trend with money behind it."
+  },
+  {
+   "id": "parts",
+   "title": "The ingredients",
+   "say": "On the left are the Groups Market Navi provides. Each one turns several signals into one reading. | First, Trend: the direction and strength of the daily trend. | Then Trend, weekly: the same reading on weekly candles. | Then Flow: whether volume is buying or selling. | And Stretch: how far the price has run from its averages. | All four are now in the Set, each shown with its pictures."
+  },
+  {
+   "id": "lines",
+   "title": "The decision",
+   "say": "Now the decision: when should this Set say Yes? Every line in this box must hold. | Line one: Trend is Bullish. | Line two: Trend, weekly, is Bullish too. | Line three: Flow is Buying."
+  },
+  {
+   "id": "none",
+   "title": "The red flag",
+   "say": "And one red flag. A NONE box: if anything in it holds, the answer is No. | Stretch is Stretched up. So a trend that has already run too far is left out."
+  },
+  {
+   "id": "save",
+   "title": "Save it",
+   "say": "Market Navi writes out how the answer is decided, in plain words, so you can check it says what you meant. | Save it as a new Set."
+  },
+  {
+   "id": "test",
+   "title": "Test it",
+   "say": "RESULT_1 | RESULT_2 | RESULT_3 | RESULT_4 | RESULT_5"
+  },
+  {
+   "id": "radar",
+   "title": "On Radar",
+   "say": "Now let's put it to work. Open Radar Scan. | Our new Set is in the list on the left. Tap plus, or drag it across. | It becomes a scan of the whole Watchlist, with Yes, No and Unknown, and the last ten runs. | The bell says whether you're alerted when an asset turns Yes. Give it a daily schedule, and Market Navi checks for you after every close."
+  },
+  {
+   "id": "history",
+   "title": "See it on a chart",
+   "say": "To see the answers for yourself, open Visualize History. | Each asset's chart, with a green band on every day this Set said Yes. | Look along the chart: the bands sit on the steady climbs, and they drop away when the move gets stretched or the money leaves. | It's the quickest way to check the Set does what you meant, before you trust its alerts."
+  },
+  {
+   "id": "funnel",
+   "title": "In a funnel",
+   "say": "Last, the funnel. Open Funnels, and your own copy of the Trend funnel. | Its first stage checks the daily chart. Tap it to select it. | Then tap plus on our Set, to use it in stage one. | Now only coins with a trend worth riding go on to the twelve-hour, four-hour and one-hour stages, where the entry is timed. | When you're happy, Save and activate. We'll leave this one as it was."
+  },
+  {
+   "id": "recap",
+   "title": "In short",
+   "say": "So, what did we do? | We turned a trader's question into a Set: trend, weekly trend, money flowing in, and not stretched. | We tested it on years of past prices, against ordinary days. | And we put it to work, on Radar and in a funnel. | Your turn: try the twelve-hour trend instead of the weekly, or add Flow is Selling to the red flags, and compare what followed."
+  }
+ ]
+}
