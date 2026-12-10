@@ -14,6 +14,11 @@ Agreed work that is not built yet, so nothing gets forgotten between sessions. N
   rotation shows where the money goes and the risk before and after; "Let George do it" (demo, within limits).
   Claude's additions to review: George's record (scorecard) in the header; ideas sized so a loss costs 1% of capital;
   position actions phrased as questions. Not built yet: review together first, then build to match.
+- George's alerts (Angus, 10 Dec 2026): alert when a new idea reaches Ready now or a held position changes its action
+  (e.g. hold → take profit?). One grouped alert per watch (up to 3 items), quiet in a storm window (one "back after
+  CPI" note). The alert carries the plan (direction, entry steps, wrong-if, targets, why) with "Prepare order" / "Prepare
+  the exit": opens the order filled in and sized; nothing is sent until Confirm (no one-tap trading from a
+  notification). "Fewer alerts like this" to tune. Mock-up board "George's alert (phone)".
 - Next, all agreed ("All of them"): (1) a public scorecard: log every call and how it turned out (Target 1 before
   wrong-if, after N days); (2) position sizing to a risk budget the member sets (e.g. 1% of capital per idea, across
   platforms); (3) storm awareness: hold off around big releases and say why (the banner is in; an option to hide new
