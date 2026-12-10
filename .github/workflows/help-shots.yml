@@ -11,6 +11,10 @@ on:
         description: "Instead: photograph every Help topic (each tab and the full guide) for review"
         type: boolean
         default: false
+      audit:
+        description: "Instead: list icon buttons that can't be seen (hidden or too faint), night and day, desktop and phone"
+        type: boolean
+        default: false
 concurrency:
   group: live-videos
   cancel-in-progress: false
@@ -35,15 +39,21 @@ jobs:
           DEMO_EMAIL: ${{ secrets.DEMO_EMAIL }}
           DEMO_PASSWORD: ${{ secrets.DEMO_PASSWORD }}
         run: node video/help_check.js out/help_shots
+      - name: Audit the icon buttons
+        if: inputs.audit
+        env:
+          DEMO_EMAIL: ${{ secrets.DEMO_EMAIL }}
+          DEMO_PASSWORD: ${{ secrets.DEMO_PASSWORD }}
+        run: node video/ui_audit.js out/help_shots
       - name: Take the screenshots
-        if: ${{ !inputs.check }}
+        if: ${{ !inputs.check && !inputs.audit }}
         env:
           DEMO_EMAIL: ${{ secrets.DEMO_EMAIL }}
           DEMO_PASSWORD: ${{ secrets.DEMO_PASSWORD }}
           ONLY: ${{ inputs.only }}
         run: node video/help_shots.js out/help_shots
       - name: Put them in storage
-        if: ${{ !inputs.check }}
+        if: ${{ !inputs.check && !inputs.audit }}
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
