@@ -78,7 +78,7 @@ CSS = lattice_component.CSS + """
 .lat.prism .head>button.chev,.lat.prism .chevsp{width:32px;min-width:32px;flex:none}
 .lat.prism .ctl{align-items:center}.lat.prism .ctl button{width:38px}
 .lat.prism .nmt{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;min-width:0}
-.lat.prism .nmt .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}.lat.prism .nmt>*:not(.nm){flex:none}
+.lat.prism .nmt .nm{white-space:normal;overflow-wrap:anywhere;min-width:0;flex:0 1 auto}.lat.prism .nmt>*:not(.nm){flex:none}
 .lat.prism .scanning{font-size:12px;color:#9ca3af}
 .lat.prism .lk{display:inline-flex;align-items:center;color:#6b7280}
 .lat.prism button.bell{width:32px;height:32px;min-height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center;
@@ -627,7 +627,7 @@ export default function(component) {
   function nameBlock(s, extra) {
     const nb = el("span", "nmb");
     const top = el("span", "nmt");
-    const nm = el("span", "nm", s.name); nm.title = s.name;    // one line, so the bell always sits beside the name
+    const nm = el("span", "nm", s.name); nm.title = s.name;    // the name wraps inside its column, so the lock and bell always sit beside it, centred
     top.appendChild(nm);
     extra.forEach((x) => top.appendChild(x));
     nb.appendChild(top);

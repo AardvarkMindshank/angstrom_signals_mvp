@@ -5,6 +5,8 @@
 // data (sample_routes.js), tagged "Sample data" on screen.
 
 // The once-a-day video pop-up, if it opens: closed before filming.
+const X1 = "Trend with money behind it";
+
 async function closePopups(h) {
   const x = h.page.locator(".dvpop .dvclose").first();
   if (await x.count()) await x.click().catch(() => {});
@@ -2748,6 +2750,264 @@ module.exports = {
                 "Which alerts, and how they reach you", "Your Passage Plan, and how you hear it"] });
       await h.part(1);
       await h.wait(1500);
+      await h.uncard();
+    },
+  },
+
+  // ------------------------------------------------------------------------------------------ Worked examples
+  // x1 (10 Dec 2026, Angus: examples that start from the trader's question, then build it as a Set, test it, put it
+  // on Radar and in a funnel, slowly, telling them what you'll tell them, telling them, then what you told them).
+  // The Set is built for real on screen; its study was worked out beforehand from an identical Set (a study belongs
+  // to what a Set checks, not its name), so What followed is already there when it's saved.
+  "x1-trend-worth-riding": {
+    setup: async (h) => {
+      const page = h.page;
+      // Tidy earlier takes: the example's scans and Sets, and any unsaved funnel change.
+      await warm(h, ["lattice/prism"]);
+      for (let i = 0; i < 4; i++) {
+        const c = page.locator("main .scan:not(.provided)").filter({ hasText: X1 });
+        if (!(await c.count())) break;
+        await c.first().locator('button[title="Delete this scan"]').first().click().catch(() => {}); await h.wait(700);
+        await page.locator("main .scan:not(.provided)").filter({ hasText: X1 }).first().locator("button.del.arm").first().click().catch(() => {});
+        await h.settle(3500); await warm(h, ["lattice/prism"]);
+      }
+      await warm(h, ["lattice/sets"]);
+      for (let i = 0; i < 4; i++) {
+        const v = await page.locator("#lat-start-set option").filter({ hasText: X1 }).first().getAttribute("value").catch(() => null);
+        if (!v) break;
+        await page.selectOption("#lat-start-set", v); await h.settle(2500);
+        await page.locator('button[aria-label="Delete this Set"]').first().click().catch(() => {}); await h.wait(1500);
+        await page.locator("button.danger-btn").first().click().catch(() => {}); await h.settle(3000);
+        await page.reload({ waitUntil: "domcontentloaded" }); await page.waitForSelector("header.top", { timeout: 120000 }); await warm(h, ["lattice/sets"]);
+      }
+      await warm(h, ["lattice/funnels"]);
+      const undo = page.locator('main button[aria-label="Discard changes"]').first();
+      if (await undo.count() && await undo.isEnabled()) { await undo.click().catch(() => {}); await h.settle(1500); }
+      await warm(h, ["snapshot"]);
+      await page.evaluate(() => window.scrollTo(0, 0));
+    },
+    question: async (h) => {
+      await h.card({ kicker: "Worked example", title: "Is this trend worth riding?",
+        lines: ["A question traders ask every day"] });
+      await h.part(3);
+      await h.wait(800);
+      await h.uncard();
+    },
+    plan: async (h) => {
+      await h.card({ kicker: "In this video", title: "From a question to an alert",
+        lines: ["1 · Build the question as a Signal Set", "2 · Test it on years of past prices", "3 · Put it on Radar, on your Watchlist",
+                "4 · Use it in a funnel, down to the hour"] });
+      await h.part(5);
+      await h.wait(900);
+      await h.uncard();
+    },
+    idea: async (h) => {
+      await h.card({ kicker: "The idea", title: "A trend worth riding",
+        lines: ["The daily trend is up", "The weekly trend agrees", "Money is flowing in", "…and it isn't stretched too far"] });
+      await h.part(5);
+      await h.wait(900);
+      await h.uncard();
+    },
+    newset: async (h) => {
+      await h.go("canvas");
+      h.arrived();
+      const b = h.page.locator("main .chips button").filter({ hasText: "Signal Sets" }).first();
+      if (await b.count()) { await h.press(b, false); await h.settle(1200); }
+      await h.part(1);
+      const sel = h.page.locator("#lat-start-set");
+      await h.spot(sel, 5); await h.glide(sel, 500);
+      await sel.selectOption("new"); await h.settle(2000);
+      await h.unspot();
+      await h.part(2);
+      const nm = h.page.locator(".lat input[aria-label='Set name']").first();
+      await h.scrollTo(nm, 1200);
+      await nm.fill("");
+      await h.type(nm, X1);
+      await nm.press("Tab"); await h.settle(1000);
+    },
+    parts: async (h) => {
+      const lib = h.page.locator(".lat .lib").first();
+      await h.scrollTo(lib, 1400);
+      const prov = h.page.locator(".lat .lib details.prov > summary").first();
+      if (await prov.count()) { await h.spot(prov, 5); await h.glide(prov, 400); }
+      await h.part(1);
+      const open = await h.page.locator(".lat .lib details.prov").first().evaluate((d) => d.open).catch(() => true);
+      if (!open && await prov.count()) { await h.press(prov, false); await h.settle(800); }
+      await h.unspot();
+      const add = async (g, k) => {
+        const b = h.page.locator(`.lat button[aria-label="Add ${g} to the Set"]`).first();
+        await h.part(k);
+        const chip = b.locator("xpath=..");
+        if (await chip.count()) { await h.scrollTo(lib, 600); await h.spot(chip, 5); await h.glide(chip, 600); }
+        await h.press(b, false); await h.settle(2200); await h.unspot();
+      };
+      await add("Trend", 2);
+      await add("Trend (weekly)", 3);
+      await add("Flow", 4);
+      await add("Stretch", 5);
+      const drop = h.page.locator(".lat .drop").first();
+      if (await drop.count()) { await h.scrollTo(drop, 1600); await h.spot(drop, 6); await h.wait(1500); await h.unspot(); }
+    },
+    lines: async (h) => {
+      const dec = h.page.locator(".lat h3").filter({ hasText: "Decision" }).first();
+      await h.scrollTo(dec, 1800); await h.glide(dec, 400);
+      await h.part(1);
+      const pick = async (row, re, value) => {
+        const sel = row.locator("select[aria-label='Reading']");
+        const v = await sel.evaluate((s, src) => { const o = [...s.options].find((x) => new RegExp(src, "i").test(x.textContent)); return o ? o.value : null; }, re);
+        await h.glide(sel, 500);
+        if (v) { await sel.selectOption(v); await h.settle(1400); }
+        const val = row.locator("select[aria-label='Value']");
+        if (await val.count()) {
+          const w = await val.evaluate((s, src) => { const o = [...s.options].find((x) => new RegExp(src, "i").test(x.textContent)); return o ? o.value : null; }, value);
+          await h.glide(val, 500);
+          if (w) { await val.selectOption(w); await h.settle(1400); }
+        }
+      };
+      const line = async (re, value, k) => {
+        await h.part(k);
+        const add = h.page.locator(".lat button").filter({ hasText: /^\+ Line$/ }).first();
+        await h.press(add, false); await h.settle(1500);
+        const rows = h.page.locator(".lat .rule:not(.nonebox .rule)");
+        const row = rows.nth((await rows.count()) - 1);
+        await h.spot(row, 5);
+        await pick(row, re, value);
+        await h.wait(600); await h.unspot();
+      };
+      await line("^Trend(?!.*weekly).*label", "Bullish", 2);
+      await line("Trend \\(weekly\\).*label", "Bullish", 3);
+      await line("^Flow.*label", "Buying", 4);
+    },
+    none: async (h) => {
+      const add = h.page.locator(".lat button").filter({ hasText: "+ NONE box" }).first();
+      await h.glide(add, 400);
+      await h.part(1);
+      await h.press(add, false); await h.settle(1800);
+      const nb = h.page.locator(".lat .nonebox").first();
+      await h.scrollTo(nb, 1200); await h.spot(nb, 6);
+      const row = nb.locator(".rule").first();
+      const sel = row.locator("select[aria-label='Reading']");
+      const v = await sel.evaluate((s) => { const o = [...s.options].find((x) => /^Stretch.*label/i.test(x.textContent)); return o ? o.value : null; });
+      await h.glide(sel, 500);
+      if (v) { await sel.selectOption(v); await h.settle(1400); }
+      const val = row.locator("select[aria-label='Value']");
+      if (await val.count()) {
+        const w = await val.evaluate((s) => { const o = [...s.options].find((x) => /Stretched up/i.test(x.textContent)); return o ? o.value : null; });
+        await h.glide(val, 500);
+        if (w) { await val.selectOption(w); await h.settle(1400); }
+      }
+      await h.part(2);
+      await h.unspot();
+    },
+    save: async (h) => {
+      const how = h.page.locator(".lat summary").filter({ hasText: /How the answer is decided/ }).first();
+      if (await how.count()) { await h.scrollTo(how, 1200); await h.glide(how, 400); }
+      await h.part(1);
+      const save = h.page.locator("button").filter({ hasText: "Save as a new Set" }).first();
+      await h.scrollTo(save, 1600);
+      await h.press(save, false); await h.settle(5000);
+      await h.part(2);
+    },
+    test: async (h) => {
+      const st = h.page.locator("main section.card").filter({ hasText: "What followed" }).first();
+      await h.page.waitForSelector("main details.latdet", { timeout: 60000 }).catch(() => {});
+      await h.settle(1000);
+      if (await st.count()) { await h.scrollTo(st, 2000); await h.spot(st.locator("summary").first(), 6); await h.glide(st.locator("summary").first(), 500); }
+      await h.part(1);
+      await h.unspot();
+      const lines = st.locator("ul li");
+      if (await lines.count()) { await h.spot(lines.first(), 4); await h.glide(lines.first(), 600); }
+      await h.part(2);
+      await h.unspot();
+      const parts = st.locator(".rowtitle").filter({ hasText: "Coins and equities" }).first();
+      if (await parts.count()) { await h.scrollTo(parts, 1400); await h.glide(parts, 500); }
+      await h.part(3);
+      const per = st.locator(".rowtitle").filter({ hasText: "By period" }).first();
+      if (await per.count()) { await h.scrollTo(per, 1400); await h.spot(per.locator("xpath=following-sibling::*[1]"), 6); await h.glide(per, 500); }
+      await h.part(4);
+      await h.unspot();
+      await h.part(5);
+    },
+    radar: async (h) => {
+      await h.scroll(0, 1400);
+      const b = h.page.locator("main .chips button").filter({ hasText: "Radar Scan" }).first();
+      await h.press(b, false); await h.settle(2000);
+      h.arrived();
+      await h.part(1);
+      const chip = h.page.locator(".lat.prism .lib .chip").filter({ hasText: X1 }).first();
+      if (await chip.count()) {
+        await h.scrollTo(chip, 1400); await h.spot(chip, 5);
+        await h.part(2);
+        const plus = chip.locator("button.sq, button").filter({ hasText: /^\+$/ }).filter({ visible: true }).first();
+        await h.press(plus, false); await h.settle(6000); await h.unspot();
+      }
+      const card = h.page.locator(".lat.prism .scan:not(.provided)").filter({ hasText: X1 }).first();
+      if (await card.count()) { await h.scrollTo(card, 1600); await h.spot(card, 6); }
+      await h.part(3);
+      await h.unspot();
+      const bell = card.locator("button.bell");
+      if (await bell.count()) { await h.spot(bell, 4); await h.glide(bell, 500); }
+      await h.part(4);
+      await h.unspot();
+    },
+    history: async (h) => {
+      const card = h.page.locator(".lat.prism .scan:not(.provided)").filter({ hasText: X1 }).first();
+      const hb = card.locator("button.hist").first();
+      if (await hb.count()) { await h.spot(hb, 4); await h.press(hb, false); await h.unspot(); }
+      await h.part(1);
+      await h.page.waitForSelector("main .histchart .ang-lwc", { timeout: 240000 }).catch(() => {});
+      await h.settle(2500);
+      const ch = h.page.locator("main section.vhist").first();
+      if (await ch.count()) { await h.scrollTo(ch, 1800); }
+      await h.part(2);
+      const chart = h.page.locator("main .histchart").first();
+      if (await chart.count()) { const b = await chart.boundingBox(); if (b) { await h.moveTo(b.x + b.width * 0.3, b.y + b.height * 0.35, 1400); await h.moveTo(b.x + b.width * 0.75, b.y + b.height * 0.35, 2400); } }
+      await h.part(3);
+      await h.part(4);
+    },
+    funnel: async (h) => {
+      await h.scroll(0, 1400);
+      const b = h.page.locator("main .chips button").filter({ hasText: "Funnels" }).first();
+      await h.press(b, false); await h.settle(2000);
+      h.arrived();
+      const sel = h.page.locator("main select#fun-pick").first();
+      const v = await sel.evaluate((n) => { const o = [...n.options].find((x) => /\(yours\)/.test(x.textContent) && /trend/i.test(x.textContent)); return o ? o.value : null; }).catch(() => null);
+      if (v) { await h.glide(sel, 400); await sel.selectOption(v); await h.settle(2500); }
+      await h.part(1);
+      const stage = h.page.locator(".lat.fun .stage").first();
+      await h.scrollTo(stage, 1600);
+      await h.spot(stage, 6);
+      await h.part(2);
+      await h.press(stage.locator(".num").first(), false); await h.settle(800);
+      await h.unspot();
+      const use = h.page.locator(`.lat.fun button[aria-label="Use ${X1} in stage 1"]`).first();
+      if (await use.count()) {
+        const chip = use.locator("xpath=..");
+        await h.scrollTo(chip, 1400); await h.spot(chip, 5);
+        await h.part(3);
+        await h.press(use, false); await h.settle(3000); await h.unspot();
+      } else await h.part(3);
+      await h.scrollTo(stage, 1400); await h.spot(h.page.locator(".lat.fun .stage").first(), 6);
+      await h.part(4);
+      await h.unspot();
+      const save = h.page.locator("main button").filter({ hasText: "Save and activate" }).first();
+      if (await save.count()) { await h.scroll(0, 1400); await h.spot(save, 5); await h.glide(save, 500); }
+      await h.part(5);
+      await h.unspot();
+      const undo = h.page.locator('main button[aria-label="Discard changes"]').first();   // the film never changes the demo funnel
+      if (await undo.count() && await undo.isEnabled()) { await undo.click().catch(() => {}); await h.settle(1500); }
+    },
+    recap: async (h) => {
+      await h.card({ kicker: "In short", title: "Is this trend worth riding?",
+        lines: ["One question, built as a Set: trend, weekly trend, money in, not stretched", "Tested on years of past prices, against ordinary days",
+                "On Radar: your Watchlist checked every day, with alerts", "In a funnel: from the daily chart down to the hour"] });
+      await h.part(4);
+      await h.wait(900);
+      await h.uncard();
+      await h.card({ kicker: "Your turn", title: "Try a variation",
+        lines: ["Swap the weekly trend for the 12-hour", "Put Flow in the NONE box: Selling", "Then compare what followed"] });
+      await h.part(5);
+      await h.wait(1200);
       await h.uncard();
     },
   },
