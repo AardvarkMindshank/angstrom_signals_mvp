@@ -5233,5 +5233,9 @@
   "Ask about any reading, page or idea.": "任何读数、页面或想法,都可以来问。",
   "Language, day or night, alerts and emails.": "语言、日间或夜间模式、提醒和邮件。",
   "Founding member {no}": "创始会员 {no}",
-  "One route through the whole app, a minute or two a stop. Tap a stop to watch it; press and hold for what it covers.": "一条路线走遍整个应用，每站一两分钟。轻点一站即可观看；长按可查看它讲什么。"
+  "One route through the whole app, a minute or two a stop. Tap a stop to watch it; press and hold for what it covers.": "一条路线走遍整个应用，每站一两分钟。轻点一站即可观看；长按可查看它讲什么。",
+  "Out": "退",
+  "In": "涨",
+  "updated {when}": "更新于 {when}",
+  "Where the Tide sits, from fully out (−1) to fully in (+1).": "潮汐所处位置，从完全退潮（−1）到完全涨潮（+1）。"
 }

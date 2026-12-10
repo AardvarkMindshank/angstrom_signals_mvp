@@ -5233,5 +5233,9 @@
   "Ask about any reading, page or idea.": "어떤 지표, 페이지, 아이디어든 물어보세요.",
   "Language, day or night, alerts and emails.": "언어, 주간·야간 모드, 알림과 이메일을 설정해요.",
   "Founding member {no}": "창립 회원 {no}",
-  "One route through the whole app, a minute or two a stop. Tap a stop to watch it; press and hold for what it covers.": "앱 전체를 도는 하나의 경로, 정류장마다 1~2분. 정류장을 탭하면 재생되고, 길게 누르면 내용을 볼 수 있습니다."
+  "One route through the whole app, a minute or two a stop. Tap a stop to watch it; press and hold for what it covers.": "앱 전체를 도는 하나의 경로, 정류장마다 1~2분. 정류장을 탭하면 재생되고, 길게 누르면 내용을 볼 수 있습니다.",
+  "Out": "썰물",
+  "In": "밀물",
+  "updated {when}": "업데이트 {when}",
+  "Where the Tide sits, from fully out (−1) to fully in (+1).": "조류의 위치: 완전한 썰물(−1)부터 완전한 밀물(+1)까지."
 }

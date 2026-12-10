@@ -5233,5 +5233,9 @@
   "Ask about any reading, page or idea.": "ถามได้ทุกเรื่อง ทั้งค่าอ่าน หน้าต่าง ๆ หรือไอเดีย",
   "Language, day or night, alerts and emails.": "ภาษา โหมดกลางวันหรือกลางคืน การแจ้งเตือน และอีเมล",
   "Founding member {no}": "สมาชิกผู้ก่อตั้ง {no}",
-  "One route through the whole app, a minute or two a stop. Tap a stop to watch it; press and hold for what it covers.": "เส้นทางเดียวทั่วทั้งแอป จุดละหนึ่งถึงสองนาที แตะจุดเพื่อดู กดค้างเพื่อดูว่ามีเนื้อหาอะไร"
+  "One route through the whole app, a minute or two a stop. Tap a stop to watch it; press and hold for what it covers.": "เส้นทางเดียวทั่วทั้งแอป จุดละหนึ่งถึงสองนาที แตะจุดเพื่อดู กดค้างเพื่อดูว่ามีเนื้อหาอะไร",
+  "Out": "ลง",
+  "In": "ขึ้น",
+  "updated {when}": "อัปเดต {when}",
+  "Where the Tide sits, from fully out (−1) to fully in (+1).": "ตำแหน่งของกระแสน้ำ ตั้งแต่ลงสุด (−1) ถึงขึ้นสุด (+1)"
 }

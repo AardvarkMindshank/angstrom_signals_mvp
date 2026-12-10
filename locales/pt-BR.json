@@ -5233,5 +5233,9 @@
   "Ask about any reading, page or idea.": "Pergunte sobre qualquer leitura, página ou ideia.",
   "Language, day or night, alerts and emails.": "Idioma, modo claro ou escuro, alertas e e-mails.",
   "Founding member {no}": "Membro fundador {no}",
-  "One route through the whole app, a minute or two a stop. Tap a stop to watch it; press and hold for what it covers.": "Uma rota por todo o app, um ou dois minutos por parada. Toque em uma parada para assistir; mantenha pressionado para ver do que se trata."
+  "One route through the whole app, a minute or two a stop. Tap a stop to watch it; press and hold for what it covers.": "Uma rota por todo o app, um ou dois minutos por parada. Toque em uma parada para assistir; mantenha pressionado para ver do que se trata.",
+  "Out": "Vazante",
+  "In": "Enchente",
+  "updated {when}": "atualizado {when}",
+  "Where the Tide sits, from fully out (−1) to fully in (+1).": "Onde a Maré está, de totalmente vazante (−1) a totalmente enchente (+1)."
 }

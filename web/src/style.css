@@ -3400,3 +3400,46 @@ html.night .funbell.lit { background: rgba(224,165,38,.15); border-color: rgba(2
   background: linear-gradient(180deg, #ffe7a3, #f5c84c); border: 1px solid #d9a521; padding: 0 7px 0 5px; border-radius: 999px; margin-left: 6px; white-space: nowrap; line-height: 18px; vertical-align: 1px; }
 .fndbadge .ic { color: #8a5d00; }
 .mcard-name .fndbadge { margin-left: 2px; font-size: 12px; line-height: 20px; }
+/* 🌊 The Tides header (10 Dec 2026, approved mock-up; pages/tides/TidesHero.jsx): the daily video's sea */
+.thero2 { position: relative; border-radius: 22px; overflow: hidden; min-height: 250px; border: 1px solid rgba(148,163,184,.16); color: #e6edf3; }
+.th2grid { position: absolute; inset: 0; opacity: .07; background-image: linear-gradient(rgba(255,255,255,.6) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.6) 1px, transparent 1px); background-size: 40px 40px; }
+.th2glow { position: absolute; right: -80px; top: -120px; width: 420px; height: 420px; border-radius: 50%; filter: blur(10px); }
+.th2sea { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.th2body { position: relative; z-index: 1; display: flex; justify-content: space-between; gap: 20px 24px; padding: 24px 28px 70px; flex-wrap: wrap; }
+.th2main { display: flex; flex-direction: column; gap: 10px; min-width: 0; flex: 1 1 360px; }
+.th2kick { font-size: 11.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #9fb3c8; }
+.th2kick span { font-weight: 500; letter-spacing: 0; text-transform: none; color: #7d8fa5; }
+.th2title { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.th2title h2 { margin: 0; font: 800 34px/1.1 Montserrat, Inter, sans-serif; letter-spacing: -.02em; -webkit-background-clip: text; background-clip: text; color: transparent; }
+.th2arrow { width: 44px; height: 44px; flex: none; border-radius: 14px; display: flex; align-items: center; justify-content: center; color: #fff; }
+.th2arrow .ic { stroke-width: 2.6; }
+.th2arrow.out { background: linear-gradient(135deg,#dc2626,#9f1239); box-shadow: 0 0 24px rgba(239,68,68,.5); } .th2arrow.out .ic { transform: rotate(180deg); }
+.th2arrow.in { background: linear-gradient(135deg,#16a34a,#0d9488); box-shadow: 0 0 24px rgba(34,197,94,.5); }
+.th2arrow.slack { background: linear-gradient(135deg,#475569,#334155); box-shadow: 0 0 24px rgba(148,163,184,.3); } .th2arrow.slack .ic { transform: rotate(90deg); }
+.th2plain { font-size: 12.5px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18); color: #e2e8f0; }
+.th2held { font-size: 14px; color: #c7d2e0; }
+.th2gauge { display: flex; align-items: center; gap: 10px; font-size: 11.5px; color: #9fb3c8; cursor: help; }
+.th2gauge b { font-size: 13px; color: #fff; margin-left: 4px; }
+.th2bar { position: relative; width: 260px; max-width: 50vw; height: 8px; border-radius: 4px; background: linear-gradient(90deg,#ef4444,#475569 50%,#22c55e); }
+.th2bar .mid { position: absolute; left: 50%; top: -3px; width: 1px; height: 14px; background: rgba(255,255,255,.4); }
+.th2bar .dot { position: absolute; top: -5px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: #fff; }
+.th2pills { display: flex; flex-direction: column; gap: 8px; align-items: flex-end; }
+.th2pill, .th2warn { display: inline-flex; align-items: center; gap: 8px; padding: 7px 13px; border-radius: 999px; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: help; }
+.th2pill { background: rgba(15,23,42,.55); border: 1px solid rgba(255,255,255,.14); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: #e6edf3; }
+.th2pill .ic { color: #93c5fd; }
+.th2dot { width: 9px; height: 9px; border-radius: 50%; background: #94a3b8; box-shadow: 0 0 8px #94a3b8; }
+.th2dot.headwind { background: #ef4444; box-shadow: 0 0 8px #ef4444; } .th2dot.tailwind { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
+.th2warn { font-weight: 700; color: #fff; background: rgba(120,53,15,.75); border: 1px solid rgba(251,191,36,.55); }
+.th2warn .ic { color: #fde047; fill: #fde047; }
+.th2warn.major { background: linear-gradient(90deg, rgba(194,65,12,.88), rgba(185,28,28,.88)); border-color: rgba(251,146,60,.8); animation: th2beacon 1.6s ease-out infinite; }
+.th2warn.past { opacity: .8; }
+@keyframes th2beacon { 0%, 100% { box-shadow: 0 0 0 0 rgba(251,146,60,.55); } 50% { box-shadow: 0 0 0 7px rgba(251,146,60,0); } }
+@media (prefers-reduced-motion: reduce) { .th2warn.major { animation: none; } }
+@media (max-width: 700px) {
+  .th2body { padding: 18px 18px 100px; }
+  .th2title h2 { font-size: 26px; } .th2arrow { width: 38px; height: 38px; border-radius: 12px; }
+  .th2pills { flex-direction: row; flex-wrap: wrap; align-items: flex-start; gap: 6px; }
+  .th2pill, .th2warn { font-size: 12.5px; padding: 6px 11px; white-space: normal; }
+  .th2glow { width: 260px; height: 260px; right: -90px; top: -90px; }
+  .th2bar { flex: 1; width: auto; max-width: none; }
+}

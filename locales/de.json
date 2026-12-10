@@ -5233,5 +5233,9 @@
   "Ask about any reading, page or idea.": "Frag nach jedem Messwert, jeder Seite oder jeder Idee.",
   "Language, day or night, alerts and emails.": "Sprache, Tag- oder Nachtmodus, Alarme und E-Mails.",
   "Founding member {no}": "Gründungsmitglied {no}",
-  "One route through the whole app, a minute or two a stop. Tap a stop to watch it; press and hold for what it covers.": "Eine Route durch die ganze App, ein bis zwei Minuten pro Station. Tippe auf eine Station, um sie anzusehen; halte sie gedrückt, um zu sehen, worum es geht."
+  "One route through the whole app, a minute or two a stop. Tap a stop to watch it; press and hold for what it covers.": "Eine Route durch die ganze App, ein bis zwei Minuten pro Station. Tippe auf eine Station, um sie anzusehen; halte sie gedrückt, um zu sehen, worum es geht.",
+  "Out": "Ebbe",
+  "In": "Flut",
+  "updated {when}": "aktualisiert {when}",
+  "Where the Tide sits, from fully out (−1) to fully in (+1).": "Wo die Gezeit steht, von ganz ablaufend (−1) bis ganz auflaufend (+1)."
 }

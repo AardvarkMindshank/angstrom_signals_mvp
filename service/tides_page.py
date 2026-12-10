@@ -48,7 +48,10 @@ def build(db, lang: str, range_key: str = "1Y") -> dict:
                             if tide.get("pending") else ""),
                 "score": t("score {s:+.2f}", s=tide["score"]),
                 "sea": (t("Sea {state}", state=t(sea["state"])), t(sea["plain"])) if sea.get("status") == "ok" else None,
-                "winds": [], "warning": None}
+                "winds": [], "warning": None,
+                # for the drawn header (10 Dec 2026): the Tide as a number (-1 out … +1 in), the sea's state and when
+                "value": round(float(tide.get("score") or 0.0), 3), "state": state,
+                "at": snap.get("computed_at") or ""}
         for w in (snap.get("winds") or {}).values():
             word = {"headwind": t("headwind (risk against)"), "tailwind": t("tailwind (risk with)"), "neither": t("no clear wind")}[w["wind"]]
             why = ", ".join(t(td.SPEC[k]["name"]) for k in w["drivers"]) or t("no single current")
@@ -60,6 +63,7 @@ def build(db, lang: str, range_key: str = "1Y") -> dict:
                                   "word": t(w["wind"]) if w["wind"] != "neither" else t("no clear wind"), "tip": tip})
         if warning:
             hero["warning"] = {"flags": mc.pennants(warning["tier"]), "short": t(warning["short"]),
+                               "tier": warning["tier"], "past": warning["at"] < now,
                                "when": mc.when_words(warning["at"], now),
                                "tip": t("{warning_name} ({warning_reference}): {warning_why} A scheduled event, not a forecast.",
                                         warning_name=t(warning["name"]), warning_reference=warning["reference"],

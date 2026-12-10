@@ -9,6 +9,7 @@ import { postComment } from "../../lib/assets.js";
 import { signed } from "../../lib/format.js";
 import StormTimeline from "./StormTimeline.jsx";
 import Waves from "./WavesPhone.jsx";
+import TidesHero from "./TidesHero.jsx";
 
 // 🌊 Tides: the macro picture. The sky and sea are drawn from the readings (calm to storm, the water level from the
 // Tide's score); then the Navigator's factual note, your take, the storm-warnings calendar, the waves and the
@@ -34,20 +35,7 @@ export default function Tides({ account }) {
   return (
     <div className="page tidesp">
       <h1 className="ptitle"><Tile n="waves-horizontal" size={22} /> {T("Tides")}</h1>
-      <section className={"thero" + (h.dark ? " dark" : "")}>
-        <img className="tsea" src={h.src} alt="" />
-        <div className="tover">
-          <div>
-            <div className="tbig">{h.name}<span className="tplain">{h.plain}</span></div>
-            <div className="tsub">{h.held}{h.pending ? ` · ${h.pending}` : ""} · {h.score}</div>
-            {h.sea && <div className="tsub">{h.sea[0]} <span className="tplain">{h.sea[1]}</span></div>}
-          </div>
-          <div className="tchips">
-            {h.winds.map((w) => <span key={w.name} className={"tchip " + w.wind} title={w.tip}><Emo e={w.icon} size={15} /> {plain(w.name)}: {w.word}</span>)}
-            {h.warning && <span className="tchip warn" title={h.warning.tip}><Flags f={h.warning.flags} /> {T("Storm warning:")} {h.warning.short} {h.warning.when}</span>}
-          </div>
-        </div>
-      </section>
+      <TidesHero h={h} />
 
       <div className="tnoterow">
         <section className="tnote">

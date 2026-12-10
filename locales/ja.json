@@ -5233,5 +5233,9 @@
   "Ask about any reading, page or idea.": "指標、ページ、アイデアなど、何でも質問できます。",
   "Language, day or night, alerts and emails.": "言語、昼夜の表示、アラート、メールを設定できます。",
   "Founding member {no}": "創設メンバー {no}",
-  "One route through the whole app, a minute or two a stop. Tap a stop to watch it; press and hold for what it covers.": "アプリ全体を巡る1本のルート、1か所1〜2分。タップで再生、長押しで内容を表示します。"
+  "One route through the whole app, a minute or two a stop. Tap a stop to watch it; press and hold for what it covers.": "アプリ全体を巡る1本のルート、1か所1〜2分。タップで再生、長押しで内容を表示します。",
+  "Out": "引き",
+  "In": "満ち",
+  "updated {when}": "更新 {when}",
+  "Where the Tide sits, from fully out (−1) to fully in (+1).": "潮の位置。完全な引き潮（−1）から完全な満ち潮（+1）まで。"
 }

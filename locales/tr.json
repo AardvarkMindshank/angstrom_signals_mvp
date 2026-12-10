@@ -5233,5 +5233,9 @@
   "Ask about any reading, page or idea.": "Herhangi bir okuma, sayfa veya fikir hakkında sor.",
   "Language, day or night, alerts and emails.": "Dil, gündüz veya gece modu, uyarılar ve e-postalar.",
   "Founding member {no}": "Kurucu üye {no}",
-  "One route through the whole app, a minute or two a stop. Tap a stop to watch it; press and hold for what it covers.": "Tüm uygulama boyunca tek bir rota, durak başına bir iki dakika. İzlemek için bir durağa dokunun; neyi anlattığını görmek için basılı tutun."
+  "One route through the whole app, a minute or two a stop. Tap a stop to watch it; press and hold for what it covers.": "Tüm uygulama boyunca tek bir rota, durak başına bir iki dakika. İzlemek için bir durağa dokunun; neyi anlattığını görmek için basılı tutun.",
+  "Out": "Çekiliyor",
+  "In": "Yükseliyor",
+  "updated {when}": "güncellendi {when}",
+  "Where the Tide sits, from fully out (−1) to fully in (+1).": "Gelgitin konumu: tamamen çekilmeden (−1) tamamen yükselmeye (+1)."
 }
