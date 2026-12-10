@@ -1,0 +1,1 @@
+Radar: + on a provided Set makes a scan
