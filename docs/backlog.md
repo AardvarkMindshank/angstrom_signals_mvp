@@ -12,8 +12,10 @@ Recorded as ideas, not yet agreed in detail. Mock-ups first, as always.
 - **Certification by topic**: a short check at the end of each course. Passing gives a **badge** on the member's
   profile, at **levels 1 → 2 → 3**.
 - **Moderator status** can come with the top levels.
-- **Plans unlock course levels**: each subscription plan gives access to certain levels of the training programme;
-  **Elite gives all the courses**.
+- **Plans unlock course levels**: courses cost nothing extra, they are part of the subscription. Level 1 courses come
+  with the lower plans, and the advanced levels with the higher tiers; **Elite gives all the courses**.
+- **A PDF certificate** for each pass, certifying the member reached a level in a topic (e.g. "Elite level in xyz"),
+  **valid for 3 years**. **Badges** show against their name in the app.
 - **Over time, general trading courses** beyond how to use the app: the things people learning to trade need (for
   example Fibonacci levels), ideally shown with the app's own charts and signals.
 - **Certification earns a benefit**, such as a discount on the subscription.
