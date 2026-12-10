@@ -456,3 +456,9 @@ the domain is registered, trimming to 90 seconds, and the daily schedule with an
 - Both ends: near the top it flags held positions ("near the top of its cycle") and suggests selling in steps; George never buys near the top; a short only if the member allows shorts and 3 signals agree. Canvas filters for both: "Cyclicals near the bottom" and "Cyclicals near the top".
 - Mock-up: Cycle reading board and the Cycle watch strip on George's page (11 Dec).
 - See the reply of 11 Dec for method and guards (needs at least 3 full cycles, sector-cycle based, weekly data, computed once a week).
+
+## George: "How the money moves" (Sankey), 11 Dec 2026
+- Replaces the "money can flow up" arrow between New ideas and Your positions. Three columns: what George would sell plus cash → the platform it sits on (eToro, Binance) → the ideas chosen, plus "Stays as cash". Band width = amount, colour = trading style.
+- Include chips per idea: unticking sends that money back to cash, with smooth transitions; a warning when the choice is over the risk limit. Hover or tap a band for the plain-words line.
+- Moving dots along each band (like Ripples), off for reduced motion. Across on desktop and iPad, top to bottom on phones.
+- Drawn in the browser from George's own numbers: no extra server or database load. At most about 6 sources and 5 destinations; smaller moves group as "other".
