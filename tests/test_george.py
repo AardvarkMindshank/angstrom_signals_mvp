@@ -72,3 +72,10 @@ def test_template_summary():
     text = george.template_summary({"crypto": {"state": "downtrend", "checked": 40}},
                                    [{"direction": "short"}, {"direction": "long"}])
     assert "Crypto is in a downtrend" in text and "2 possible trades: 1 long and 1 short" in text
+
+
+def test_ladder_steps_across_the_entry_zone_nearest_first():
+    lv = george.plan_levels("long", 100, 4, [{"low": 95, "high": 97, "mid": 96, "touches": 4}], [])
+    assert [s["price"] for s in lv["ladder"]] == [97, 96, 95] and sum(s["share"] for s in lv["ladder"]) == 1.0
+    sh = george.plan_levels("short", 100, 4, [], [{"low": 101, "high": 103, "mid": 102, "touches": 2}])
+    assert [s["price"] for s in sh["ladder"]] == [101, 102, 103]

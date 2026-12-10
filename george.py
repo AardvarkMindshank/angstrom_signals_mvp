@@ -145,7 +145,10 @@ def plan_levels(direction: str, price: float, atr: float | None, support: list, 
     if t2 is not None and ((long and t2 <= t1) or (not long and t2 >= t1)):
         t2, t2_from = None, None
     risk = abs(mid - stop)
-    return {"price": price, "atr": round(atr, 6), "entry": entry, "wrong_if": {"price": stop, "from": stop_from},
+    # A laddered entry: three steps across the entry zone, nearest price first (30% / 40% / 30% of the amount).
+    edge_near, edge_far = (entry["high"], entry["low"]) if long else (entry["low"], entry["high"])
+    ladder = [{"price": edge_near, "share": 0.3}, {"price": mid, "share": 0.4}, {"price": edge_far, "share": 0.3}]
+    return {"ladder": ladder, "price": price, "atr": round(atr, 6), "entry": entry, "wrong_if": {"price": stop, "from": stop_from},
             "target_1": {"price": t1, "from": "atr"},
             "target_2": None if t2 is None else {"price": t2, "from": t2_from},
             "max_pain": max_pain, "reward_risk": round(abs(t1 - mid) / risk, 2) if risk else None}
