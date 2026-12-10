@@ -4,7 +4,6 @@ import Icon, { Tile } from "../../components/Icon.jsx";
 import Markdown from "../../components/Markdown.jsx";
 import { showAgain } from "../../components/GettingStarted.jsx";
 import Feedback from "./Feedback.jsx";
-import About from "./About.jsx";
 import { Player, helpData } from "../../components/VideoPlayer.jsx";
 import { useSwitch, linkProps } from "../../components/Switch.jsx";
 import { SUPABASE_URL } from "../../lib/supabase.js";
@@ -20,8 +19,10 @@ export default function Help({ topic, account }) {
   const [video, setVideo] = useState(null);
   const [shown, go, pending] = useSwitch(topic || "start");     // ⚡ the topic lights up at once (before the early return)
   useEffect(() => { load().then(setD); }, []);
+  // About moved to Settings › About & release notes (10 Dec 2026); old #help/about links go there
+  useEffect(() => { if (topic === "about") window.location.replace("#settings/about"); }, [topic]);
   if (!d) return <div className="page"><div className="empty" style={{ height: 300 }}>{T("Loading…")}</div></div>;
-  const all = [...d.topics, { key: "videos", title: T("Training videos"), icon: "clapperboard" }, { key: "feedback", title: T("Feedback"), icon: "message-square-text" }, { key: "about", title: T("About"), icon: "info" }];
+  const all = [...d.topics, { key: "videos", title: T("Training videos"), icon: "clapperboard" }, { key: "feedback", title: T("Feedback"), icon: "message-square-text" }];
   const on = all.some((x) => x.key === topic) ? topic : "start";
   const cur = all.find((x) => x.key === on);
   return (
@@ -36,14 +37,14 @@ export default function Help({ topic, account }) {
       </nav>
       <div className={"sbody" + (pending ? " switching" : "")}>
         {!cur.tabs && <h2 className="helph"><Tile n={cur.icon} size={18} /> {noEmoji(cur.title)}</h2>}
-        {on === "about" ? <About /> : on === "feedback" ? <Feedback /> : on === "videos" ? <Videos series={d.videos} play={setVideo} />
+        {on === "feedback" ? <Feedback /> : on === "videos" ? <Videos series={d.videos} play={setVideo} />
           : cur.tabs ? <Topic key={on} t={cur} series={d.videos} play={setVideo} />
           : cur.blocks.map((b, i) => <Markdown key={i} text={b} />)}
         {on === "start" && (
           <button type="button" className="ghost bordered" onClick={async () => { await showAgain(account); window.location.hash = "snapshot"; window.location.reload(); }}
             title={T("Brings back the checklist at the top of the page.")}><Icon n="rocket" size={16} /> {T("🚀 Show the getting-started checklist")}</button>
         )}
-        {!["feedback", "about"].includes(on) && <p className="sub">{T("Descriptive readings, not financial advice.")}</p>}
+        {on !== "feedback" && <p className="sub">{T("Descriptive readings, not financial advice.")}</p>}
       </div>
       {video && <Player video={video} series={d.videos} onClose={() => setVideo(null)} onPick={setVideo} />}
     </div>

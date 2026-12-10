@@ -3,6 +3,7 @@ import { T } from "../../lib/i18n.js";
 import { dayMonthYear, moment } from "../../lib/format.js";
 import { call } from "../../lib/service.js";
 import Icon from "../../components/Icon.jsx";
+import AboutUs from "../help/About.jsx";
 import { VERSION, BUILD_NO, COMMIT, BUILT_AT, releases, published, txt, versionLine } from "../../lib/release.js";
 
 // 🏷️ Settings → About & release notes (6 Dec 2026, the approved "Release notes" mock-up): exactly what is running and
@@ -44,6 +45,8 @@ export default function About({ account }) {
           <b><button type="button" className="linkish aboutcopy" onClick={copy} title={T("Copies the version and build, for a question or a problem report")}>{versionLine()} <Icon n={copied ? "check" : "copy"} size={13} /></button></b>
         </div>
       </section>
+
+      <AboutUs brand={false} />
 
       <h2>{T("Release notes")}</h2>
       {!rel ? <p className="sub">{T("Loading…")}</p> : (

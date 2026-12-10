@@ -12,13 +12,15 @@ export const LEGAL = () => [
   ["refund.html", T("Refund policy"), "receipt"],
 ];
 
-export default function About() {
+// Shown in Settings › About & release notes (10 Dec 2026: moved from Help, so "About" lives in one place). brand=false
+// leaves out the logo line there, as the version card above already has it.
+export default function About({ brand = true }) {
   return (
     <div className="about">
-      <div className="aboutbrand">
+      {brand && <div className="aboutbrand">
         <img src={`${import.meta.env.BASE_URL}icons/icon-192.png?v=b2`} alt="" width="56" height="56" />
         <div><b>MarketNavi</b><span className="m">{T("Navigate the markets with AI-guided analysis and alerts, with a community alongside.")}</span></div>
-      </div>
+      </div>}
       <p>{T("MarketNavi is a platform for traders who want aggregated signals for whole markets and for individual assets. Technical scores and market sentiment sit together and update as conditions change. A real-time social stream lets the community react alongside those signals.")}</p>
       <div className="contacts">
         <span><Icon n="mail" size={15} /> {T("General")}: <a href="mailto:info@marketnavi.ai">info@marketnavi.ai</a></span>
