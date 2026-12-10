@@ -2,6 +2,14 @@
 
 Agreed work that is not built yet, so nothing gets forgotten between sessions. Newest first.
 
+## Idea: an AI market analyst that builds Sets and funnels (10 Dec 2026, Angus and Drew)
+
+- In the app: read the market (trending, consolidating, a dead-cat bounce, rising, falling), then build a full Signal
+  Set through to a funnel from the library's signals, and point out candidates that fit the system's rules.
+- Not agreed in detail yet. Claude's notes: it should write Sets and funnels as documents the editors already check,
+  test each on history (Study) before offering it, and need the member's OK to deploy. Candidates are described as
+  "fits these rules", never as advice. Each build is an AI call, so it costs per use: limit it by plan.
+
 ## Ideas: simpler Help, training courses, certification and badges (10 Dec 2026, Angus)
 
 Recorded as ideas, not yet agreed in detail. Mock-ups first, as always.
