@@ -3,6 +3,14 @@
  "fixes": [
   {
    "date": "2026-12-10",
+   "area": "Database",
+   "what": "Supabase warned the database was using up its disk budget, with memory and CPU near their limits.",
+   "cause": "Every 5 minutes the background worker saved each watched asset's whole price history again, about 500 days of bars, even when nothing had changed (a stock outside trading hours or at the weekend). Those rewrites were most of the database's disk writing.",
+   "fix": "The worker now compares the prices it fetched with the stored ones and, when they are the same, only records the time it checked. Every history is still saved in full once an hour.",
+   "commit": "26e41150"
+  },
+  {
+   "date": "2026-12-10",
    "area": "Prices",
    "what": "US dollar index (DX-Y.NYB): reported as missing 26 Nov, with its readings a day behind its prices.",
    "cause": "Nothing was wrong with the prices. The check treated the dollar index as a foreign listing because of the dot in its symbol, so it expected a bar on Thanksgiving, when the New York market is closed and Yahoo has none, and it counted today's unfinished bar as the latest day.",
