@@ -2954,9 +2954,26 @@ module.exports = {
       const card = h.page.locator(".lat.prism .scan:not(.provided)").filter({ hasText: X1 }).first();
       const hb = card.locator("button.hist").first();
       if (await hb.count()) { await h.spot(hb, 4); await h.press(hb, false); await h.unspot(); }
+      await h.card({ kicker: "Visualize History", title: "Every past day, on a chart", lines: ["Green: the days this Set said Yes"] });
       await h.part(1);
       await h.page.waitForSelector("main .histchart .ang-lwc", { timeout: 240000 }).catch(() => {});
       await h.settle(2500);
+      // Put the asset with the most Yes days this year on top (behind the card), so the bands can be seen: in a
+      // falling market most assets have none.
+      const top = h.page.locator("main .vhist .histbar select").first();
+      const opts = await top.evaluate((n) => [...n.options].map((o) => [o.value, o.textContent])).catch(() => []);
+      let best = null, most = -1;
+      const t0 = Date.now();
+      for (const [v, name] of opts) {
+        if (Date.now() - t0 > 25000) break;               // at most ~25 seconds behind the card
+        await top.selectOption(v).catch(() => {});
+        await h.page.waitForFunction((nm) => { const c = [...document.querySelectorAll("main .vhist p.sub")].pop(); return c && c.innerText.includes(nm + ": Yes"); }, name, { timeout: 8000 }).catch(() => {});
+        const cap = await h.page.locator("main .vhist p.sub").last().innerText().catch(() => "");
+        const n = cap.includes(name + ": Yes") ? +((cap.match(/Yes (\d+) times/) || [0, -1])[1]) : -1;
+        if (n > most) { most = n; best = v; }
+      }
+      if (best) { await top.selectOption(best).catch(() => {}); await h.settle(2500); }
+      await h.uncard();
       const ch = h.page.locator("main section.vhist").first();
       if (await ch.count()) { await h.scrollTo(ch, 1800); }
       await h.part(2);
