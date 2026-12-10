@@ -21,7 +21,8 @@ jobs:
           python-version: "3.12"
       - run: fc-list | grep -qi "Noto Color Emoji" || (sudo apt-get -o Acquire::Retries=3 update -q && sudo apt-get install -y -q --no-install-recommends fonts-noto-color-emoji)
       - run: npm install --no-save --silent playwright@1.63.0 && npx playwright install --with-deps chromium > /dev/null
-      - run: pip install -q supabase
+      - run: pip install -q -r requirements.txt
+      - run: python web/scripts/help.py              # writes web/public/help/shots.json
       - name: Take the screenshots
         env:
           DEMO_EMAIL: ${{ secrets.DEMO_EMAIL }}
