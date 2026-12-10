@@ -4781,5 +4781,6 @@
   "Instant": "すぐに",
   "A new funnel or scan's first run": "新しいファネルやスキャンの初回実行",
   "Its first answers are mostly old news, so by default they are noted quietly.": "最初の答えはほとんどが古い情報なので、初期設定では静かに記録します。",
-  "Don't alert": "通知しない"
+  "Don't alert": "通知しない",
+  "checked the first {n} of {total} assets (▶ checks {n} at a time; its schedule checks them all)": "{total}銘柄のうち最初の{n}銘柄をチェック（▶は一度に{n}銘柄まで。スケジュール実行ではすべてチェック）"
 }

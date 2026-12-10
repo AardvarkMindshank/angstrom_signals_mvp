@@ -4781,5 +4781,6 @@
   "Instant": "即时",
   "A new funnel or scan's first run": "新漏斗或扫描的首次运行",
   "Its first answers are mostly old news, so by default they are noted quietly.": "首次答案大多是旧消息，所以默认会安静记录。",
-  "Don't alert": "不提醒"
+  "Don't alert": "不提醒",
+  "checked the first {n} of {total} assets (▶ checks {n} at a time; its schedule checks them all)": "已检查 {total} 个资产中的前 {n} 个（▶ 每次最多检查 {n} 个；定时运行会检查全部）"
 }

@@ -4781,5 +4781,6 @@
   "Instant": "Al instante",
   "A new funnel or scan's first run": "La primera ejecución de un embudo o escaneo nuevo",
   "Its first answers are mostly old news, so by default they are noted quietly.": "Sus primeras respuestas suelen ser noticias viejas, así que por defecto se anotan en silencio.",
-  "Don't alert": "No avisar"
+  "Don't alert": "No avisar",
+  "checked the first {n} of {total} assets (▶ checks {n} at a time; its schedule checks them all)": "se revisaron los primeros {n} de {total} activos (▶ revisa {n} a la vez; su programación los revisa todos)"
 }

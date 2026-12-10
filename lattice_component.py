@@ -106,7 +106,7 @@ CSS = """
 .lat .split:hover::after,.lat .split.on::after{background:#111827}
 html.angstrom-night .lat .split::after{background:#6b7280}
 html.angstrom-night .lat .split:hover::after,html.angstrom-night .lat .split.on::after{background:#e5e7eb}
-.lat .mid{flex:999 1 480px;min-width:0;display:flex;flex-direction:column;gap:14px}
+.lat .mid{flex:999 1 360px;min-width:0;display:flex;flex-direction:column;gap:14px}
 .lat .cat{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.7;margin:10px 0 4px}
 .lat .chip{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 10px;margin-bottom:4px;border-radius:8px;
   border:1px solid rgba(127,127,127,.3);background:rgba(127,127,127,.06);cursor:grab}

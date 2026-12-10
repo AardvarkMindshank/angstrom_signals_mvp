@@ -4781,5 +4781,6 @@
   "Instant": "Langsung",
   "A new funnel or scan's first run": "Jalannya pertama corong atau pindaian baru",
   "Its first answers are mostly old news, so by default they are noted quietly.": "Jawaban pertamanya kebanyakan berita lama, jadi secara bawaan dicatat diam-diam.",
-  "Don't alert": "Jangan beri peringatan"
+  "Don't alert": "Jangan beri peringatan",
+  "checked the first {n} of {total} assets (▶ checks {n} at a time; its schedule checks them all)": "memeriksa {n} aset pertama dari {total} (▶ memeriksa {n} sekaligus; jadwalnya memeriksa semuanya)"
 }

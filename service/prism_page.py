@@ -265,8 +265,11 @@ def _run(db, uid: str, scan: dict, obj: dict, op: str, act: dict) -> dict:
     picked = [(k if k == "crypto" else "equity", i, n) for m in markets for k, i, n in markets[m]]
     if not picked:
         return {"status": "error", "message": i18n.t("This scan has no assets on your Watchlist right now.")}
-    if len(picked) > prism.MAX_ASSETS:
-        return {"status": "error", "message": i18n.t('This scan covers {len_picked} assets; ▶ checks up to {prism_max_assets} at a time. Narrow its assets (for example All crypto), or let its schedule run them all.', len_picked=len(picked), prism_max_assets=prism.MAX_ASSETS)}
+    # ▶ and ⏪ check at most MAX_ASSETS. A bigger scan used to be refused, so a new scan on a 46-asset Watchlist showed
+    # 0 / 0 / 0 after ▶ with the reason at the top of the page (10 Dec 2026 browser test). Now it checks the first
+    # MAX_ASSETS and says so in the results title; its schedule still checks them all.
+    left_out = max(0, len(picked) - prism.MAX_ASSETS)
+    picked = picked[:prism.MAX_ASSETS]
     _last_run[uid] = time.time()
     if op == "run":
         earlier = None
@@ -298,6 +301,9 @@ def _run(db, uid: str, scan: dict, obj: dict, op: str, act: dict) -> dict:
         run = display_run(db, max_steps=prism.steps_needed(obj["set"]), shortcut=True)
         rows = prism.run_now(obj["set"], picked, live_context=None, replay=(run, as_of))
         title = i18n.t("Reconstruction at {as_of:%d %b %Y %H:%M} UTC: today's data providers, not a record of what was shown", as_of=as_of)
+    if left_out:
+        title += " · " + i18n.t("checked the first {n} of {total} assets (▶ checks {n} at a time; its schedule checks them all)",
+                                n=prism.MAX_ASSETS, total=prism.MAX_ASSETS + left_out)
     counts = {a: sum(r["answer"] == a for r in rows) for a in ("yes", "no", "unknown")}
     value = {"title": f"{title} · Yes {counts['yes']} · No {counts['no']} · ? {counts['unknown']}",
              "rows": [{"asset": r["asset"], "answer": r["answer"], "reason": r["reason"],

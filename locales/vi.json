@@ -4781,5 +4781,6 @@
   "Instant": "Ngay lập tức",
   "A new funnel or scan's first run": "Lần chạy đầu của phễu hoặc lượt quét mới",
   "Its first answers are mostly old news, so by default they are noted quietly.": "Câu trả lời đầu tiên phần lớn là tin cũ, nên mặc định được ghi lại lặng lẽ.",
-  "Don't alert": "Không cảnh báo"
+  "Don't alert": "Không cảnh báo",
+  "checked the first {n} of {total} assets (▶ checks {n} at a time; its schedule checks them all)": "đã kiểm tra {n} tài sản đầu tiên trong {total} (▶ kiểm tra {n} mỗi lần; lịch chạy kiểm tra tất cả)"
 }

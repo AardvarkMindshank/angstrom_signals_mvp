@@ -4781,5 +4781,6 @@
   "Instant": "ทันที",
   "A new funnel or scan's first run": "รอบแรกของฟันเนลหรือสแกนใหม่",
   "Its first answers are mostly old news, so by default they are noted quietly.": "คำตอบแรกส่วนใหญ่เป็นข่าวเก่า จึงบันทึกเงียบ ๆ เป็นค่าเริ่มต้น",
-  "Don't alert": "ไม่ต้องแจ้งเตือน"
+  "Don't alert": "ไม่ต้องแจ้งเตือน",
+  "checked the first {n} of {total} assets (▶ checks {n} at a time; its schedule checks them all)": "ตรวจ {n} สินทรัพย์แรกจาก {total} (▶ ตรวจได้ครั้งละ {n} ส่วนตามกำหนดเวลาจะตรวจทั้งหมด)"
 }

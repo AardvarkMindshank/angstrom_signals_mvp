@@ -77,8 +77,8 @@ CSS = lattice_component.CSS + """
 .lat.prism .nmb{display:flex;flex-direction:column;gap:2px;width:212px;flex:none;min-width:0}
 .lat.prism .head>button.chev,.lat.prism .chevsp{width:32px;min-width:32px;flex:none}
 .lat.prism .ctl{align-items:center}.lat.prism .ctl button{width:38px}
-.lat.prism .nmt{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
-.lat.prism .nmt .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.lat.prism .nmt{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;min-width:0}
+.lat.prism .nmt .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}.lat.prism .nmt>*:not(.nm){flex:none}
 .lat.prism .scanning{font-size:12px;color:#9ca3af}
 .lat.prism .lk{display:inline-flex;align-items:center;color:#6b7280}
 .lat.prism button.bell{width:32px;height:32px;min-height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center;
@@ -614,9 +614,11 @@ export default function(component) {
       const v = el("span", "fv"); if (typeof value === "string") v.textContent = value; else v.appendChild(value);
       c.appendChild(v); f.appendChild(c);
     };
-    cell("y", T("Yes"), String(s.counts.yes));
-    cell("n", T("No"), String(s.counts.no));
-    cell("u", T("Unknown"), String(s.counts.unknown));
+    // Never run (no answers and no runs yet): dashes, not a row of 0s that reads like an answer.
+    const none = !s.dots.length && !(s.counts.yes + s.counts.no + s.counts.unknown);
+    cell("y", T("Yes"), none ? "–" : String(s.counts.yes));
+    cell("n", T("No"), none ? "–" : String(s.counts.no));
+    cell("u", T("Unknown"), none ? "–" : String(s.counts.unknown));
     cell("r", T("Last 10 runs"), s.dots.length ? runDots(s.dots) : el("span", "muted", "–"));
     const nx = el("span", "nx"); nx.appendChild(icon("timer")); nx.appendChild(el("span", "", s.next_short || s.next_text));
     cell("t", T("Next run"), nx);
@@ -625,7 +627,8 @@ export default function(component) {
   function nameBlock(s, extra) {
     const nb = el("span", "nmb");
     const top = el("span", "nmt");
-    top.appendChild(el("span", "nm", s.name));
+    const nm = el("span", "nm", s.name); nm.title = s.name;    // one line, so the bell always sits beside the name
+    top.appendChild(nm);
     extra.forEach((x) => top.appendChild(x));
     nb.appendChild(top);
     nb.appendChild(el("span", "scanning", T("Scanning {n} assets", {n: s.asset_count})));

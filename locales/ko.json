@@ -4781,5 +4781,6 @@
   "Instant": "즉시",
   "A new funnel or scan's first run": "새 퍼널이나 스캔의 첫 실행",
   "Its first answers are mostly old news, so by default they are noted quietly.": "첫 답은 대부분 지난 소식이라 기본적으로 조용히 기록합니다.",
-  "Don't alert": "알리지 않음"
+  "Don't alert": "알리지 않음",
+  "checked the first {n} of {total} assets (▶ checks {n} at a time; its schedule checks them all)": "{total}개 자산 중 처음 {n}개를 확인했습니다(▶는 한 번에 {n}개까지 확인하며, 일정 실행은 모두 확인합니다)"
 }

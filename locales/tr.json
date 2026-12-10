@@ -4781,5 +4781,6 @@
   "Instant": "Anında",
   "A new funnel or scan's first run": "Yeni bir huninin veya taramanın ilk çalışması",
   "Its first answers are mostly old news, so by default they are noted quietly.": "İlk cevapları çoğunlukla eski haberdir, bu yüzden varsayılan olarak sessizce kaydedilir.",
-  "Don't alert": "Uyarma"
+  "Don't alert": "Uyarma",
+  "checked the first {n} of {total} assets (▶ checks {n} at a time; its schedule checks them all)": "{total} varlığın ilk {n} tanesi kontrol edildi (▶ bir seferde {n} tanesini kontrol eder; zamanlama hepsini kontrol eder)"
 }

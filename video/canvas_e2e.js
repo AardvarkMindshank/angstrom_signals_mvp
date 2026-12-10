@@ -220,10 +220,12 @@ const errors = [];
       check("Funnels: each stage has a ⠿ handle", (await grips.count()) >= 3, `${await grips.count()} handles`);
       if ((await grips.count()) >= 3) {
         const order0 = await page.locator(".lat.fun .stage").evaluateAll((s) => s.map((x) => x.querySelector("input")?.value || x.innerText.split("\n")[1] || ""));
-        const g = await grips.nth(0).boundingBox(), t = await page.locator(".lat.fun .stage").nth(2).boundingBox();
+        // Bring the first two stages on screen first: a drop point below the window gets no pointer events.
+        await page.locator(".lat.fun .stage").nth(0).evaluate((x) => x.scrollIntoView({ block: "start" })); await page.evaluate(() => window.scrollBy(0, -90)); await page.waitForTimeout(500);
+        const g = await grips.nth(0).boundingBox(), t = await page.locator(".lat.fun .stage").nth(1).boundingBox();
         await page.mouse.move(g.x + g.width / 2, g.y + g.height / 2); await page.mouse.down();
         for (let i = 1; i <= 12; i++) await page.mouse.move(g.x + g.width / 2, g.y + (t.y + t.height / 2 + 6 - g.y) * i / 12);
-        await page.mouse.up(); await page.waitForTimeout(2500);
+        await page.mouse.up(); await page.waitForTimeout(4500);
         const order1 = await page.locator(".lat.fun .stage").evaluateAll((s) => s.map((x) => x.querySelector("input")?.value || x.innerText.split("\n")[1] || ""));
         check("Funnels: dragging the first stage's handle moves it", JSON.stringify(order0) !== JSON.stringify(order1), `${order0.join(" / ")}  ->  ${order1.join(" / ")}`);
         await shot(page, "flow_5_funnel_dragged");
