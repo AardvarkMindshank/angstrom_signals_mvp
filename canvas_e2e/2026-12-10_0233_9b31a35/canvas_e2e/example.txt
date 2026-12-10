@@ -1,0 +1,127 @@
+study:  What followed · what happened after this Set turned Yes in the past
+Some difference, not established Sep 2014 to Oct 2024
+In short: after it turned Yes, price did a little worse than on comparable days.
+Studied on 25 major coins and 61 large US equities.
+Turned Yes 1,145 separate times, on 767 different days in 317 different weeks.
+Rose a typical move before falling one: 50% of the time (comparable days 55%); fell one first: 47% (42%).
+After 10 daily candles: +0.4 typical moves on average (comparable days +0.5); finished higher 53% of the time (59%).
+From 195 coin and 950 equity episodes, spread across assets (none above 2%).
+That difference pointed the same way in 3 of 3 periods, but not in both coins and equities.
+Coins and equities
+🪙 Coins (25 assets): 195 episodes in 103 weeks · ⚖️ No clear difference. Rose first 52% (usual 48%), fell first 44% (44%), after 10 candles +0.9 (+0.7).
+🏛️ Equities (61 assets): 950 episodes in 309 weeks · 🧭 Consistent difference. Rose first 50% (usual 56%), fell first 47% (42%), after 10 candles +0.3 (+0.5).
+Coins and equities: no clear difference between them.
+By period
+Period	Episodes	What followed
+before 2019	224	rose first 52% (usual 57%), fell first 45% (40%), after 10 candles +0.2 (+0.6)
+2019 to 2021	560	rose first 51% (usual 54%), fell first 45% (42%), after 10 candles +0.6 (+0.5)
+2022 to Oct 2024	361	rose first 47% (usual 54%), fell first 50% (43%), after 10 candles +0.2 (+0.5)
+Asset by asset (a guide only)
+
+6 of the 42 assets with enough episodes look unusual for this Set; luck alone typically makes about 2 look this way (up to 4).
+
+A guide only, in name order. An asset that looks unusual is a place to look closer, not proof that the Set works on it: with many assets, some always look unusual.
+
+Asset	Episodes	What followed
+AAPL	10	too few to compare
+ABBV	22	rose first 50% (usual 59%), fell first 50% (37%), after 10 candles +0.3 (+0.7)
+ADA	12	too few to compare
+ADBE	15	rose first 47% (usual 58%), fell first 47% (39%), after 10 candles +0.2 (+0.5)
+ALGO	1	too few to compare
+AMD	7	too few to compare
+AMGN	13	too few to compare
+AMT	8	too few to compare
+AMZN	22	rose first 50% (usual 54%), fell first 45% (42%), after 10 candles +1.2 (+0.6)
+ATOM	6	too few to compare
+AVAX	10	too few to compare
+AXP	22	rose first 36% (usual 59%), fell first 59% (39%), after 10 candles -0.3 (+0.6)
+BA	10	too few to compare
+BAC	14	too few to compare
+BCH	4	too few to compare
+BNB	16	rose first 44% (usual 49%), fell first 50% (47%), after 10 candles +1.1 (+0.8)
+BTC	15	rose first 60% (usual 52%), fell first 33% (45%), after 10 candles +0.5 (+0.8)
+C	9	too few to compare
+CAT	19	rose first 79% (usual 60%), fell first 21% (38%), after 10 candles +1.4 (+1.0)
+COP	16	rose first 56% (usual 57%), fell first 44% (42%), after 10 candles -0.2 (+0.4)
+COST	19	rose first 74% (usual 55%), fell first 26% (43%), after 10 candles +1.4 (+0.8)
+CRM	20	rose first 35% (usual 56%), fell first 65% (42%), after 10 candles +0.9 (+0.4)
+CSCO	17	rose first 47% (usual 56%), fell first 53% (42%), after 10 candles +1.3 (+0.6)
+CVX	16	rose first 56% (usual 54%), fell first 44% (44%), after 10 candles +0.5 (+0.4)
+DASH	3	too few to compare
+DE	18	rose first 44% (usual 56%), fell first 56% (41%), after 10 candles -0.1 (+0.5)
+DIS	9	too few to compare
+DOGE	8	too few to compare
+DOT	4	too few to compare
+DUK	16	rose first 62% (usual 55%), fell first 25% (43%), after 10 candles +0.3 (+0.1)
+EOS	1	too few to compare
+ETC	6	too few to compare
+ETH	9	too few to compare
+FCX	7	too few to compare
+FIL	3	too few to compare
+GE	19	rose first 37% (usual 61%), fell first 63% (35%), after 10 candles +1.4 (+1.1)
+GOOGL	24	rose first 58% (usual 55%), fell first 38% (44%), after 10 candles +1.2 (+0.5)
+GS	10	too few to compare
+HD	19	rose first 63% (usual 58%), fell first 37% (40%), after 10 candles +0.3 (+0.5)
+HON	19	rose first 37% (usual 56%), fell first 63% (42%), after 10 candles -0.1 (+0.2)
+IBM	17	rose first 41% (usual 55%), fell first 59% (43%), after 10 candles +0.2 (+0.3)
+INTC	8	too few to compare
+JNJ	18	rose first 50% (usual 49%), fell first 50% (49%), after 10 candles -0.7 (-0.3)
+JPM	21	rose first 19% (usual 57%), fell first 76% (40%), after 10 candles -0.5 (+0.5)
+KO	19	rose first 26% (usual 55%), fell first 74% (43%), after 10 candles -1.2 (+0.3)
+LIN	15	rose first 33% (usual 54%), fell first 60% (44%), after 10 candles -0.6 (+0.4)
+LINK	14	too few to compare
+LLY	22	rose first 68% (usual 57%), fell first 27% (41%), after 10 candles +0.6 (+0.8)
+LMT	19	rose first 42% (usual 54%), fell first 58% (43%), after 10 candles -0.2 (+0.5)
+LTC	8	too few to compare
+MCD	22	rose first 55% (usual 60%), fell first 45% (36%), after 10 candles +0.9 (+0.3)
+META	18	rose first 44% (usual 57%), fell first 50% (40%), after 10 candles +0.1 (+0.6)
+MRK	29	rose first 52% (usual 55%), fell first 45% (43%), after 10 candles +0.2 (+0.4)
+MS	10	too few to compare
+MSFT	22	rose first 50% (usual 58%), fell first 41% (39%), after 10 candles +0.5 (+0.9)
+NEE	21	rose first 33% (usual 62%), fell first 48% (36%), after 10 candles -0.5 (+0.6)
+NEM	9	too few to compare
+NEO	7	too few to compare
+NFLX	20	rose first 55% (usual 55%), fell first 40% (43%), after 10 candles -0.1 (+0.5)
+NKE	15	rose first 60% (usual 58%), fell first 33% (41%), after 10 candles +0.4 (+0.6)
+NVDA	17	rose first 47% (usual 55%), fell first 53% (43%), after 10 candles -0.3 (+0.9)
+ORCL	15	rose first 40% (usual 55%), fell first 60% (42%), after 10 candles +0.9 (+0.6)
+PEP	19	rose first 42% (usual 52%), fell first 53% (44%), after 10 candles -0.0 (+0.0)
+PFE	7	too few to compare
+PG	21	rose first 33% (usual 55%), fell first 67% (42%), after 10 candles -0.6 (+0.3)
+QCOM	11	too few to compare
+SBUX	8	too few to compare
+SLB	5	too few to compare
+SOL	12	too few to compare
+SPG	15	rose first 47% (usual 57%), fell first 47% (42%), after 10 candles -0.3 (+0.6)
+T	14	too few to compare
+TRX	18	rose first 72% (usual 52%), fell first 28% (41%), after 10 candles +1.5 (+0.7)
+TSLA	11	too few to compare
+TXN	16	rose first 50% (usual 60%), fell first 50% (38%), after 10 candles +0.6 (+0.8)
+UNH	20	rose first 30% (usual 55%), fell first 60% (40%), after 10 candles -0.2 (+0.3)
+UPS	10	too few to compare
+VET	8	too few to compare
+VZ	15	rose first 60% (usual 52%), fell first 33% (44%), after 10 candles +0.4 (+0.2)
+WFC	5	too few to compare
+WMT	22	rose first 50% (usual 58%), fell first 50% (38%), after 10 candles -0.2 (+0.9)
+XLM	7	too few to compare
+XMR	9	too few to compare
+XOM	14	too few to compare
+XRP	3	too few to compare
+XTZ	8	too few to compare
+ZEC	3	too few to compare
+
+ Studied once, on every studied asset and year. Choosing assets or years isn't offered, so a lucky slice can't be picked out.
+
+Past patterns, measured from the close after each Yes, before costs. Not a forecast. A typical move is the asset's average daily range over the 20 candles before the Yes, so Bitcoin and Apple can be compared.
+
+returns: 
+Answer: Yes, No, or Unknown when a needed reading is missing.
+Lines: each line's reading, and the deciding reason.
+Data available: Complete or Partial, separate from how sure the answer is.
+No combined Set score.
+Description · written automatically
+
+Trend with money behind it says Yes when Trend label is Bullish, and Trend (weekly) label is Bullish, and Flow label is Buying, and none of (Stretch label is Stretched up). If any line fails it says No, even with missing data; if nothing fails but something needed is missing, it says Unknown and names it.
+
+Save as a new Set
+Save as version 2 of Tr
