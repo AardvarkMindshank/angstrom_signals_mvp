@@ -14,6 +14,7 @@ Recorded as ideas, not yet agreed in detail. Mock-ups first, as always.
 - **Moderator status** can come with the top levels.
 - **Plans unlock course levels**: courses cost nothing extra, they are part of the subscription. Level 1 courses come
   with the lower plans, and the advanced levels with the higher tiers; **Elite gives all the courses**.
+- **A certification exam** for each level: online, multiple choice and similar question types.
 - **A PDF certificate** for each pass, certifying the member reached a level in a topic (e.g. "Elite level in xyz"),
   **valid for 3 years**. **Badges** show against their name in the app.
 - **Over time, general trading courses** beyond how to use the app: the things people learning to trade need (for
