@@ -12,7 +12,11 @@ Agreed work that is not built yet, so nothing gets forgotten between sessions. N
 - For each candidate, long or short: levels to watch from Sonar zones, the liquidation heat map, options max pain
   and the daily range (entry zone, where it's wrong, targets, reward : risk). Then, through the eToro connection,
   prepare the order with its stop and take-profit for the member to review and confirm (demo first).
-- Mock-up: the "AI Analyst mock-up" Design artifact (4 phone screens: ask and read, proposed Set, tested, deploy).
+- A Trade page in two parts (Angus and Drew): (1) the analyst finding new trades and positions to ladder into;
+  (2) watching current positions across the platforms (eToro, plus read-only exchange connections) and suggesting
+  rotations: out of overbought positions with money leaving, into oversold candidates, keeping the same total risk,
+  with the whole portfolio's concentration shown. The member confirms every order.
+- Mock-up: the "AI Analyst mock-up" Design artifact (5 phone screens: ask and read, proposed Set, tested, deploy, positions and rotation).
 
 ## Ideas: simpler Help, training courses, certification and badges (10 Dec 2026, Angus)
 
