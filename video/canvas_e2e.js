@@ -58,6 +58,38 @@ const errors = [];
   const reload = async (page, hash) => { await page.reload({ waitUntil: "domcontentloaded" }); await page.waitForSelector("header.top", { timeout: 120000 }); await go(page, hash); };
   const shot = (page, name) => page.screenshot({ path: path.join(OUT, name + ".png"), fullPage: true }).catch(() => {});
 
+  // Delete every scan with the test name: the bin turns into "Delete / Cancel", so look the card up again after the first click.
+  const deleteScans = async (page) => {
+    for (let i = 0; i < 5; i++) {
+      const cards = page.locator(".lat.prism .scan:not(.provided)").filter({ hasText: NAME });
+      if (!(await cards.count())) break;
+      await cards.first().locator('button[title="Delete this scan"], button[aria-label="Delete this scan"]').first().click(); await page.waitForTimeout(800);
+      await page.locator(".lat.prism .scan:not(.provided)").filter({ hasText: NAME }).first().locator("button.del.arm").first().click(); await page.waitForTimeout(4000);
+      await go(page, "lattice/prism");
+    }
+  };
+
+  // ---------------------------------------------------------------- 0. tidy (anything an earlier run left behind)
+  if (PARTS.includes("tidy")) {
+    const page = await make({ viewport: { width: 1440, height: 900 } }, "day");
+    try {
+      await go(page, "lattice/prism");
+      await deleteScans(page);
+      check("tidy first: no leftover test scans", (await page.locator(".lat.prism .scan").filter({ hasText: NAME }).count()) === 0);
+      await go(page, "lattice/sets");
+      for (let i = 0; i < 5; i++) {
+        const val = await page.locator("#lat-start-set option").filter({ hasText: NAME }).first().getAttribute("value").catch(() => null);
+        if (!val) break;
+        await page.selectOption("#lat-start-set", val); await page.waitForTimeout(3000);
+        await page.locator('button[aria-label="Delete this Set"]').first().click(); await page.waitForTimeout(2500);
+        await page.locator("button.danger-btn").first().click(); await page.waitForTimeout(4000);
+        await reload(page, "lattice/sets");
+      }
+      check("tidy first: no leftover test Sets", (await page.locator("#lat-start-set option").filter({ hasText: NAME }).count()) === 0);
+    } catch (e) { check("tidy first", false, e.message.slice(0, 200)); }
+    await page.context().close();
+  }
+
   // ---------------------------------------------------------------- 1. sizes
   if (PARTS.includes("sizes")) {
     const runs = SIZES.map(([n, o]) => [n, o, "day"]).concat([["phone", devices["iPhone 13"], "night"], ["desktop", { viewport: { width: 1440, height: 900 } }, "night"]]);
@@ -130,11 +162,11 @@ const errors = [];
         restore.push(["scan", NAME]);
         check("Radar: the new scan shows its pictures and 'Scanning n assets'", (await card.locator(".cttiles").count()) === 1 && /Scanning \d+ assets/.test(await card.innerText()));
         await card.locator('button[title^="Run now"], button[aria-label^="Run now"]').first().click();
-        await page.waitForFunction((n) => { const c = [...document.querySelectorAll(".lat.prism .scan")].find((x) => x.innerText.includes(n)); return c && /Yes\s*\d+[\s\S]*No\s*\d+/.test(c.innerText) && !/Running/.test(document.body.innerText); }, NAME, { timeout: 180000 }).catch(() => {});
+        await page.waitForFunction((n) => { const c = [...document.querySelectorAll(".lat.prism .scan")].find((x) => x.innerText.includes(n)); if (!c) return false; const m = (c.querySelector(".figs")?.innerText || "").match(/\d+/g) || []; return m.slice(0, 3).reduce((a, b) => a + +b, 0) > 0; }, NAME, { timeout: 240000 }).catch(() => {});
         await page.waitForTimeout(2000);
         const c2 = page.locator(".lat.prism .scan:not(.provided)").filter({ hasText: NAME }).first();
         const figs = (await c2.locator(".figs").innerText().catch(() => "")).replace(/\s+/g, " ");
-        check("Radar: Run now gives Yes / No / Unknown figures", /Yes \d+ No \d+ Unknown \d+/.test(figs), figs);
+        check("Radar: Run now gives Yes / No / Unknown figures that add up to more than 0", /Yes \d+ No \d+ Unknown \d+/.test(figs) && (figs.match(/\d+/g) || []).slice(0, 3).reduce((a, b) => a + +b, 0) > 0, figs);
         await shot(page, "flow_3_radar_ran");
         const bell = c2.locator("button.bell");
         const was = await bell.getAttribute("aria-checked");
@@ -208,11 +240,7 @@ const errors = [];
         try {
           if (kind === "scan") {
             await go(page, "lattice/prism");
-            const c = page.locator(".lat.prism .scan:not(.provided)").filter({ hasText: NAME }).first();
-            if (await c.count()) {
-              await c.locator('button[aria-label="Delete this scan"], button[title="Delete this scan"]').first().click(); await page.waitForTimeout(800);
-              await c.locator("button.arm, button").filter({ hasText: /^Delete$/ }).first().click(); await page.waitForTimeout(4000);
-            }
+            await deleteScans(page);
             check("tidy: the test scan is deleted", (await page.locator(".lat.prism .scan").filter({ hasText: NAME }).count()) === 0);
           } else if (kind === "set") {
             await go(page, "lattice/sets");
