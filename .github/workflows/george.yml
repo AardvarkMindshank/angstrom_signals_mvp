@@ -1,0 +1,32 @@
+# ⛵ George, the autopilot (george.py): every 4 hours, reads each market's state, runs the ready-made funnels that suit
+# it on the biggest assets, works out levels to watch and publishes briefings/george/opportunities.json for the Trade
+# page. Starts at :23, after the hourly funnel job (:09) has stored most of the same answers.
+name: george
+on:
+  schedule:
+    - cron: "23 */4 * * *"
+  workflow_dispatch:
+concurrency:
+  group: george
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Run George
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          XAI_API_KEY: ${{ secrets.XAI_API_KEY }}           # the one shared summary
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python -u george.py

@@ -1,0 +1,292 @@
+"""
+⛵ George, the autopilot (10 Dec 2026, Angus and Drew): the app finds the trades itself.
+
+Members who want the AI to do the heavy lifting get a list of possible long and short trades without building
+anything. Every 4 hours George:
+
+1. reads each market's state from its breadth: the share of its assets in a daily uptrend (EMA 20 above EMA 50).
+   60% or more is an uptrend, 40% or less a downtrend, anything between is mixed (consolidating);
+2. picks the ready-made funnels that suit that state (PLAYBOOK);
+3. runs them on the market's assets (the biggest by rank: POOL), stage by stage at each stage's latest close, sharing
+   the answers the funnel runner already stores;
+4. for every asset that passes every stage, works out levels to watch from the app's own data: the nearest Sonar
+   support and resistance zones, the daily range (ATR 14), the estimated liquidation clusters (coins) and options
+   max pain (where an options market is recorded);
+5. writes one short summary with an AI call (one per run, shared by every member; a plain template if it fails);
+6. publishes it all as briefings/george/opportunities.json for the Trade page.
+
+Members still decide: George describes what fits tested rules and where conditions change, never what to buy.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import time
+from datetime import datetime, timezone
+
+import pandas as pd
+
+import funnel_runner as fr
+import funnel_templates as ft
+
+BUCKET, PATH = "briefings", "george/opportunities.json"
+MARKETS = ("crypto", "equity", "commodity", "forex")
+POOL = {"crypto": 40, "equity": 25, "commodity": 30, "forex": 30}
+UP, DOWN = 0.6, 0.4
+STATES = ("uptrend", "downtrend", "mixed")
+# The ready-made funnels for each state: (kind, direction). Kinds are funnel_templates.PROVIDED_FUNNELS.
+PLAYBOOK = {
+    "uptrend": [("dip", "long"), ("trend", "long"), ("top", "short")],
+    "downtrend": [("dip", "short"), ("trend", "short"), ("top", "long")],
+    "mixed": [("dip", "long"), ("dip", "short"), ("top", "short"), ("top", "long")],
+}
+STOP_ATR, ENTRY_NEAR_ATR = 0.5, 1.5
+BUDGET_SECONDS = 40 * 60
+
+
+def market_state(share_up: float | None) -> str:
+    if share_up is None:
+        return "mixed"
+    return "uptrend" if share_up >= UP else "downtrend" if share_up <= DOWN else "mixed"
+
+
+def pool(universe: dict[str, dict], market: str) -> dict[str, dict]:
+    return fr.pool_members(universe, {"top": POOL[market]})
+
+
+def assets_of(market: str, members: dict[str, dict], ids) -> list[tuple]:
+    kind = fr.cf_markets.engine(market)
+    return [(kind, i, members[i].get("name") or i) for i in ids]
+
+
+def breadth(store, evaluate, market: str, members: dict[str, dict], now) -> dict:
+    """{share_up, up, down, checked}: the share of answers that are Yes for the daily EMA uptrend Set."""
+    doc = ft.trend_set("1D", "long")
+    cutoff = fr.latest_close("1D", now, market)
+    rows = []
+    ids = list(members)
+    for i in range(0, len(ids), fr.CHUNK):
+        rows += fr.shared_evaluate(store, evaluate, doc, assets_of(market, members, ids[i:i + fr.CHUNK]), cutoff)
+    up = sum(1 for r in rows if r.get("answer") == "yes")
+    down = sum(1 for r in rows if r.get("answer") == "no")
+    share = up / (up + down) if up + down else None
+    return {"share_up": None if share is None else round(share, 3), "up": up, "down": down, "checked": len(rows),
+            "close": cutoff.isoformat()}
+
+
+def run_through(store, evaluate, funnel: dict, members: dict[str, dict], now, log=print) -> list[dict]:
+    """The assets that pass every stage of `funnel` now, each with the reasons its stages gave."""
+    market = funnel.get("market") or "crypto"
+    alive = {i: [] for i in members}
+    for k, stage in enumerate(funnel["stages"]):
+        if not alive:
+            break
+        cutoff = fr.latest_close(stage["timeframe"], now, market)
+        ids = list(alive)
+        passed = {}
+        for i in range(0, len(ids), fr.CHUNK):
+            for row in fr.shared_evaluate(store, evaluate, stage["set_body"],
+                                          assets_of(market, members, ids[i:i + fr.CHUNK]), cutoff):
+                if row.get("answer") == "yes":
+                    passed[row["id"]] = alive[row["id"]] + [{"stage": stage["label"], "timeframe": stage["timeframe"],
+                                                              "close": cutoff.isoformat(),
+                                                              "reason": (row.get("reason") or "")[:240]}]
+        log(f"George · {funnel['name']} · stage {k + 1} ({stage['timeframe']}): {len(passed)} of {len(alive)} pass")
+        alive = passed
+    return [{"id": i, "stages": s} for i, s in alive.items()]
+
+
+# ------------------------------------------------------------------------------------------------- levels to watch
+def _zone(z) -> dict | None:
+    if not z:
+        return None
+    lo, hi = z.get("low"), z.get("high")
+    if lo is None or hi is None:
+        return None
+    return {"low": float(lo), "high": float(hi), "touches": z.get("touches")}
+
+
+def plan_levels(direction: str, price: float, atr: float | None, support: list, resistance: list,
+                liq: dict | None = None, max_pain: float | None = None) -> dict:
+    """Entry zone, where the idea is wrong, two targets and reward : risk, from zones, ATR and liquidation clusters.
+    Long: enter at the nearest support zone if it is within 1.5 ATR (else around today's price), wrong below it by
+    half an ATR (or just past the biggest long-liquidation cluster if that is closer), targets one ATR up and the
+    nearest resistance zone (or the biggest short-liquidation cluster above). Short is the mirror."""
+    if not price or not atr:
+        return {"price": price, "atr": atr, "note": "Not enough candles for levels."}
+    long = direction == "long"
+    nearest = lambda zs: sorted((z for z in zs or [] if _zone(z)), key=lambda z: abs(float(z.get("mid") or z["low"]) - price))  # noqa: E731
+    near = nearest(support if long else resistance)
+    far = nearest(resistance if long else support)
+    z = _zone(near[0]) if near else None
+    if z and abs(((z["low"] + z["high"]) / 2) - price) <= ENTRY_NEAR_ATR * atr:
+        entry = {"low": z["low"], "high": z["high"], "from": "zone", "touches": z["touches"]}
+    else:
+        entry = {"low": price - 0.25 * atr, "high": price + 0.25 * atr, "from": "price"}
+    mid = (entry["low"] + entry["high"]) / 2
+    stop = entry["low"] - STOP_ATR * atr if long else entry["high"] + STOP_ATR * atr
+    stop_from = "zone_atr"
+    liq = liq or {}
+    cluster = (liq.get("largest_long_level") if long else liq.get("largest_short_level")) or {}
+    if cluster.get("price"):
+        past = float(cluster["price"]) * (0.995 if long else 1.005)
+        if (long and stop < past < mid) or (not long and mid < past < stop):
+            stop, stop_from = past, "liquidation"
+    t1 = mid + atr if long else mid - atr
+    t2, t2_from = None, None
+    fz = _zone(far[0]) if far else None
+    if fz:
+        t2, t2_from = (fz["low"], "zone") if long else (fz["high"], "zone")
+    opposite = (liq.get("largest_short_level") if long else liq.get("largest_long_level")) or {}
+    if opposite.get("price") and (t2 is None or (long and float(opposite["price"]) < t2) or
+                                  (not long and float(opposite["price"]) > t2)):
+        t2, t2_from = float(opposite["price"]), "liquidation"
+    if t2 is not None and ((long and t2 <= t1) or (not long and t2 >= t1)):
+        t2, t2_from = None, None
+    risk = abs(mid - stop)
+    return {"price": price, "atr": round(atr, 6), "entry": entry, "wrong_if": {"price": stop, "from": stop_from},
+            "target_1": {"price": t1, "from": "atr"},
+            "target_2": None if t2 is None else {"price": t2, "from": t2_from},
+            "max_pain": max_pain, "reward_risk": round(abs(t1 - mid) / risk, 2) if risk else None}
+
+
+def levels_for(kind: str, asset_id: str, direction: str, db=None) -> dict:
+    import signal_library as sl
+    from signal_library import REGISTRY, SignalRef, loaders
+    from signal_library.engine import evaluate as run_refs
+
+    ctx = sl.DataContext(kind, asset_id,
+                         derivatives_loader=loaders.derivatives_loader(db) if db else None,
+                         options_loader=loaders.options_loader(db) if db else None)
+    refs = {"zones": SignalRef.make(REGISTRY.get("levels.zones", 1), "1D")}
+    if kind == "crypto":
+        refs["liq"] = SignalRef.make(REGISTRY.get("positioning.liquidation_levels", 1), "1h")
+    refs["pain"] = SignalRef.make(REGISTRY.get("options.max_pain", 1), "1D")
+    got = run_refs(list(refs.values()), ctx)
+    val = lambda k: (getattr(got.get(refs[k].instance_key), "value", None) or {}) if k in refs else {}  # noqa: E731
+    ok = lambda k: k in refs and str(getattr(got.get(refs[k].instance_key), "status", "")).lower() in ("ok", "stale")  # noqa: E731
+    zones = val("zones") if ok("zones") else {}
+    return plan_levels(direction, zones.get("close"), zones.get("atr"), zones.get("support") or [],
+                       zones.get("resistance") or [], val("liq") if ok("liq") else None,
+                       (val("pain") or {}).get("max_pain") if ok("pain") else None)
+
+
+# ------------------------------------------------------------------------------------------------------ the summary
+def template_summary(markets: dict, opps: list[dict]) -> str:
+    words = {"uptrend": "in an uptrend", "downtrend": "in a downtrend", "mixed": "mixed, without a clear trend"}
+    parts = [f"{ft.market_word(m).title() if m != 'crypto' else 'Crypto'} is {words[v['state']]}"
+             for m, v in markets.items() if v.get("checked")]
+    longs = sum(1 for o in opps if o["direction"] == "long")
+    head = "; ".join(parts) + "." if parts else ""
+    return (f"{head} George found {len(opps)} possible trade{'s' if len(opps) != 1 else ''}: {longs} long and "
+            f"{len(opps) - longs} short.").strip()
+
+
+def ai_summary(markets: dict, opps: list[dict]) -> dict:
+    """{"text", "tr"}: two or three plain sentences on the state of the markets and what George found. One call."""
+    import ai_providers
+    import i18n
+    import sentiment
+
+    langs = [x["code"] for x in i18n.LANGUAGES if x.get("status") == "live" and x["code"] != "en"]
+    facts = {"markets": {m: {k: v.get(k) for k in ("state", "share_up", "checked")} for m, v in markets.items()},
+             "opportunities": [{"name": o["name"], "market": o["market"], "direction": o["direction"],
+                                "setup": o["setup"]} for o in opps[:12]]}
+    ask = ("Write 2 or 3 short plain sentences for traders new to markets: the state of each market (from share_up, "
+           "the share of assets in a daily uptrend) and what was found. Never advise buying or selling; say "
+           "'fits' or 'possible'. Facts only from this JSON:\n" + json.dumps(facts) +
+           f'\nReply as JSON: {{"text": "...", "tr": {{{", ".join(f"{json.dumps(l)}: " + chr(34) + "..." + chr(34) for l in langs)}}}}}')
+    try:
+        text, _ = ai_providers.chat(sentiment.scoring_provider(), "You summarise market facts. Reply with JSON only.",
+                                    [{"role": "user", "content": ask}], max_tokens=2500, json_only=True, timeout=90)
+        got = json.loads(text[text.find("{"): text.rfind("}") + 1])
+        if got.get("text"):
+            return {"text": str(got["text"])[:700],
+                    "tr": {k: str(v)[:900] for k, v in (got.get("tr") or {}).items() if k in langs and v}}
+    except Exception as exc:
+        print(f"George: summary by template ({str(exc)[:120]})")
+    return {"text": template_summary(markets, opps), "tr": {}}
+
+
+# --------------------------------------------------------------------------------------------------------- the run
+def build(store, evaluate, db=None, now=None, log=print, clock=time.monotonic, summarise=ai_summary) -> dict:
+    now = pd.Timestamp(now or datetime.now(timezone.utc))
+    now = now.tz_localize("UTC") if now.tzinfo is None else now.tz_convert("UTC")
+    started = clock()
+    markets, opps = {}, []
+    for market in MARKETS:
+        if clock() - started > BUDGET_SECONDS:
+            log(f"George: out of time before {market}.")
+            break
+        try:
+            members = pool(store.universe(market), market)
+        except Exception as exc:
+            log(f"George: the {market} universe could not be read: {str(exc)[:160]}")
+            continue
+        if not members:
+            continue
+        b = breadth(store, evaluate, market, members, now)
+        state = market_state(b["share_up"])
+        markets[market] = {**b, "state": state, "assets": len(members), "playbook": []}
+        log(f"George · {market}: {state} ({b['up']} up, {b['down']} down of {b['checked']})")
+        for kind, direction in PLAYBOOK[state]:
+            if clock() - started > BUDGET_SECONDS:
+                break
+            f = ft.provided_funnel(kind, direction, market)
+            markets[market]["playbook"].append({"kind": kind, "direction": direction, "name": f["name"]})
+            try:
+                found = run_through(store, evaluate, f, members, now, log)
+            except Exception as exc:
+                log(f"George · {f['name']} failed: {str(exc)[:200]}")
+                continue
+            for hit in found:
+                m = members[hit["id"]]
+                opps.append({"market": market, "kind": fr.cf_markets.engine(market), "id": hit["id"],
+                             "name": m.get("name") or hit["id"], "symbol": m.get("symbol") or m.get("ticker") or hit["id"],
+                             "direction": direction, "setup": f["name"], "setup_kind": kind, "stages": hit["stages"]})
+    # one entry per asset and direction (two setups can find the same one): keep the first, note the others
+    seen: dict[tuple, dict] = {}
+    for o in opps:
+        key = (o["market"], o["id"], o["direction"])
+        if key in seen:
+            seen[key].setdefault("also", []).append(o["setup"])
+        else:
+            seen[key] = o
+    opps = list(seen.values())
+    for o in opps:
+        try:
+            o["levels"] = levels_for(o["kind"], o["id"], o["direction"], db)
+        except Exception as exc:
+            o["levels"] = {"note": f"Levels unavailable ({str(exc)[:80]})"}
+    summary = summarise(markets, opps) if opps or markets else {"text": "", "tr": {}}
+    return {"schema": "george/1", "generated_at": now.isoformat(), "markets": markets, "opportunities": opps,
+            "summary": summary, "every_hours": 4}
+
+
+def publish(db, data: dict) -> None:
+    body = json.dumps(data, default=str).encode()
+    opts = {"content-type": "application/json", "upsert": "true", "cache-control": "300"}
+    db.storage.from_(BUCKET).upload(PATH, body, opts)
+    stamp = pd.Timestamp(data["generated_at"]).strftime("%Y-%m-%d_%H%M")
+    db.storage.from_(BUCKET).upload(f"george/history/{stamp}.json", body, opts)
+
+
+def main() -> int:
+    from supabase import create_client
+
+    db = create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SERVICE_ROLE_KEY"])
+    data = build(fr.SupabaseStore(db), fr.default_evaluate(db), db, log=lambda m: print(m, flush=True))
+    print(f"George: {len(data['opportunities'])} opportunities across {len(data['markets'])} markets")
+    publish(db, data)
+    return 0
+
+
+if __name__ == "__main__":
+    import db_meter
+
+    db_meter.install()
+    try:
+        raise SystemExit(main())
+    finally:
+        db_meter.report("george")

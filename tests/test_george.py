@@ -1,0 +1,74 @@
+"""George, the autopilot: market state, playbook, running funnels through, levels (10 Dec 2026)."""
+
+import pandas as pd
+
+import george
+
+
+def test_market_state_from_breadth():
+    assert george.market_state(0.7) == "uptrend"
+    assert george.market_state(0.6) == "uptrend"
+    assert george.market_state(0.4) == "downtrend"
+    assert george.market_state(0.5) == "mixed"
+    assert george.market_state(None) == "mixed"
+
+
+def test_every_playbook_funnel_exists_in_every_market():
+    import funnel_templates as ft
+
+    for state in george.STATES:
+        for kind, direction in george.PLAYBOOK[state]:
+            for market in george.MARKETS:
+                f = ft.provided_funnel(kind, direction, market)
+                assert f["direction"] == direction and f["stages"]
+
+
+class Store:
+    def __init__(self, universe):
+        self._u = universe
+
+    def universe(self, market):
+        return self._u.get(market, {})
+
+
+def test_build_runs_the_playbook_and_keeps_only_assets_through_every_stage():
+    uni = {"crypto": {f"c{i}": {"name": f"Coin {i}", "symbol": f"C{i}", "rank": i} for i in range(5)}}
+    calls = []
+
+    def evaluate(doc, assets, cutoff):
+        calls.append(doc.get("name"))
+        # c0..c3 in a daily uptrend (80%: uptrend); only c1 passes every other stage
+        if doc.get("name", "").startswith("EMA 20 above EMA 50 (daily)") and len(calls) == 1:
+            return [{"id": a[1], "answer": "yes" if a[1] != "c4" else "no"} for a in assets]
+        return [{"id": a[1], "answer": "yes" if a[1] == "c1" else "no"} for a in assets]
+
+    data = george.build(Store(uni), evaluate, now=pd.Timestamp("2026-12-10T08:30Z"), log=lambda m: None,
+                        summarise=lambda m, o: {"text": "ok", "tr": {}})
+    assert data["markets"]["crypto"]["state"] == "uptrend"
+    assert [p["direction"] for p in data["markets"]["crypto"]["playbook"]] == ["long", "long", "short"]
+    ids = {(o["id"], o["direction"]) for o in data["opportunities"]}
+    assert ids == {("c1", "long"), ("c1", "short")}
+    long = next(o for o in data["opportunities"] if o["direction"] == "long")
+    assert long.get("also")                     # found by the dip and the trend funnels: one entry
+    assert data["summary"]["text"] == "ok"
+
+
+def test_levels_long_and_short():
+    sup = [{"low": 95, "high": 97, "mid": 96, "touches": 4}, {"low": 80, "high": 82, "mid": 81, "touches": 5}]
+    res = [{"low": 110, "high": 112, "mid": 111, "touches": 3}]
+    lv = george.plan_levels("long", 100, 4, sup, res)
+    assert lv["entry"] == {"low": 95, "high": 97, "from": "zone", "touches": 4}
+    assert lv["wrong_if"]["price"] == 93          # half an ATR under the zone
+    assert lv["target_1"]["price"] == 100         # one ATR above the middle of the entry
+    assert lv["target_2"]["price"] == 110 and lv["reward_risk"] == round(4 / 3, 2)
+    sh = george.plan_levels("short", 100, 4, sup, res, liq={"largest_short_level": {"price": 113}})
+    assert sh["entry"]["from"] == "price"         # resistance 11 away: more than 1.5 ATR
+    assert sh["wrong_if"]["price"] == 103         # half an ATR above the entry band (99-101)
+    assert sh["target_1"]["price"] == 96
+    assert george.plan_levels("long", 100, None, [], [])["note"]
+
+
+def test_template_summary():
+    text = george.template_summary({"crypto": {"state": "downtrend", "checked": 40}},
+                                   [{"direction": "short"}, {"direction": "long"}])
+    assert "Crypto is in a downtrend" in text and "2 possible trades: 1 long and 1 short" in text
