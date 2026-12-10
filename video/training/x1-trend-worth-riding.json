@@ -50,7 +50,7 @@
   {
    "id": "test",
    "title": "Test it",
-   "say": "RESULT_1 | RESULT_2 | RESULT_3 | RESULT_4 | RESULT_5"
+   "say": "Before we trust it, let's test it. What followed shows what happened after this Set turned Yes in the past, | on twenty-five major coins and sixty-one large US equities, from twenty fourteen to twenty twenty-four. It turned Yes over eleven hundred times. | And here's the honest answer: afterwards, price did a little worse than on comparable days. Ten candles on, it had finished higher fifty-three percent of the time, against fifty-nine percent usually. | On coins there was no clear difference; on equities it was slightly worse. The table by period lets you check it isn't one lucky stretch. | So a trend that looks healthy on every count has often already made its move. This Set tells you what to look at, not when to get in. That's what the shorter charts in a funnel are for."
   },
   {
    "id": "radar",
@@ -60,17 +60,17 @@
   {
    "id": "history",
    "title": "See it on a chart",
-   "say": "To see the answers for yourself, open Visualize History. | Each asset's chart, with a green band on every day this Set said Yes. | Look along the chart: the bands sit on the steady climbs, and they drop away when the move gets stretched or the money leaves. | It's the quickest way to check the Set does what you meant, before you trust its alerts."
+   "say": "To see the answers for yourself, open Visualize History. | Each asset's chart, with a green band on every day this Set said Yes. | Look along the chart: the bands sit inside the climbs, and drop away when the price gets stretched or the money leaves. | It's the quickest way to check the Set does what you meant, before you trust its alerts."
   },
   {
    "id": "funnel",
    "title": "In a funnel",
-   "say": "Last, the funnel. Open Funnels, and your own copy of the Trend funnel. | Its first stage checks the daily chart. Tap it to select it. | Then tap plus on our Set, to use it in stage one. | Now only coins with a trend worth riding go on to the twelve-hour, four-hour and one-hour stages, where the entry is timed. | When you're happy, Save and activate. We'll leave this one as it was."
+   "say": "So let's use it where it's strongest: as the first stage of a funnel. Open Funnels, and your own copy of the Trend funnel. | Its first stage checks the daily chart. Tap it to select it. | Then tap plus on our Set, to use it in stage one. | Now only coins with a healthy trend go on to the twelve-hour, four-hour and one-hour stages, where the entry is timed. | When you're happy, Save and activate. We'll leave this one as it was."
   },
   {
    "id": "recap",
    "title": "In short",
-   "say": "So, what did we do? | We turned a trader's question into a Set: trend, weekly trend, money flowing in, and not stretched. | We tested it on years of past prices, against ordinary days. | And we put it to work, on Radar and in a funnel. | Your turn: try the twelve-hour trend instead of the weekly, or add Flow is Selling to the red flags, and compare what followed."
+   "say": "So, what did we do? | We turned a trader's question into a Set: trend, weekly trend, money flowing in, and not stretched. | We tested it on ten years of prices, and learned something useful: it's a filter for what to watch, not a signal to buy. | So we put it to work on Radar, and as the first stage of a funnel, with the entry timed on shorter charts. | Your turn: try the twelve-hour trend instead of the weekly, or add Flow is Selling to the red flags, and compare what followed."
   }
  ]
 }

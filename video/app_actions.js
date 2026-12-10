@@ -2999,8 +2999,8 @@ module.exports = {
     },
     recap: async (h) => {
       await h.card({ kicker: "In short", title: "Is this trend worth riding?",
-        lines: ["One question, built as a Set: trend, weekly trend, money in, not stretched", "Tested on years of past prices, against ordinary days",
-                "On Radar: your Watchlist checked every day, with alerts", "In a funnel: from the daily chart down to the hour"] });
+        lines: ["One question, built as a Set: trend, weekly trend, money in, not stretched", "Tested on ten years of prices: a filter, not an entry signal",
+                "On Radar: your Watchlist checked every day, with alerts", "In a funnel: the entry timed on shorter charts"] });
       await h.part(4);
       await h.wait(900);
       await h.uncard();
