@@ -1,7 +1,7 @@
 """⚓ The crew in Social (crew_posts.py, 8 Dec 2026)."""
 import json
 import random
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import crew_posts as cp
 
@@ -93,17 +93,22 @@ def test_comment_keys():
     assert cp.comment_key("NVDA") == "Stock|NVDA" and cp.comment_key("Gold") is None
 
 
-def test_a_slot_writes_checked_posts_and_waits_for_a_look_by_default():
+def _due_now(day="2026-12-08"):
+    """A moment when someone's time has come: the latest planned time that day."""
+    return max(cp.day_plan(day).values()).astimezone(timezone.utc) + timedelta(minutes=1)
+
+
+def test_whoever_is_due_writes_one_checked_post_and_waits_for_a_look_by_default():
     db = _db()
-    rng = random.Random(1)
-    who = cp.pick(random.Random(1), cp.POSTS_PER_SLOT, 9)
-    posts = [{"who": who[0], "where": "comment", "about": "BTC", "text": "Bitcoin fell 22.5% this week. Lifejackets on.", "fact": "BTC -22.5% week"},
+    now = _due_now()
+    k = cp.due(db, now)[0]
+    posts = [{"who": k, "where": "comment", "about": "BTC", "text": "Bitcoin fell 22.5% this week. Lifejackets on.", "fact": "BTC -22.5% week"},
              {"who": "nobody", "where": "chat", "text": "Not one of ours."}]
-    out = cp.run(db, NOW, chat=_chat(posts), rng=rng)
+    out = cp.run(db, now, chat=_chat(posts), rng=random.Random(1))        # random 0.13 < 0.4: a reply, but none to answer
     saved = db.t["crew_posts"]
-    assert "(pending)" in out and saved[0]["kind"] == "comment" and saved[0]["asset_key"] == "Crypto|bitcoin"
-    assert len(saved) == 1 and all(p["crew"] in cp.CREW for p in saved)     # one post a slot
-    assert cp.run(db, NOW, chat=_chat(posts), rng=rng).startswith("published 0")      # once per slot
+    assert "(pending)" in out and len(saved) == 1 and saved[0]["crew"] == k
+    assert saved[0]["kind"] == "comment" and saved[0]["asset_key"] == "Crypto|bitcoin"
+    assert k not in cp.due(db, now)                                       # once a day
 
 
 def test_approved_posts_go_out_as_the_crew_member():
@@ -130,16 +135,25 @@ def test_approved_posts_go_out_as_the_crew_member():
 def test_automatic_mode_publishes_at_once_and_the_captain_announces_breaking_news():
     db = _db()
     db.t["app_settings"].append({"key": cp.MODE_KEY, "value": "auto"})
-    who = cp.pick(random.Random(2), cp.POSTS_PER_SLOT, 9)
-    out = cp.run(db, NOW, chat=_chat([{"who": who[0], "where": "chat", "text": "The Tide is out, crew."}]), rng=random.Random(2))
+    now = _due_now()
+    k = cp.due(db, now)[0]
+    out = cp.run(db, now, chat=_chat([{"who": k, "where": "chat", "text": "The Tide is out, crew."}]), rng=random.Random(2))
     assert "(published)" in out and db.t["crew_posts"][0]["status"] == "published"
     assert cp.announce_breaking(db, {"title": "A quantum scare shook crypto"}) == "queued 1"
     assert db.t["crew_posts"][-1]["crew"] == "cap" and "Breaking news" in db.t["crew_posts"][-1]["body"]
 
 
-def test_outside_a_slot_nothing_is_written():
+def test_before_anyone_is_due_nothing_is_written():
     db = _db()
-    assert cp.run(db, datetime(2026, 12, 8, 3, 30, tzinfo=timezone.utc), chat=_chat([])) == "published 0"
+    early = datetime(2026, 12, 8, 23, 30, tzinfo=timezone.utc)           # 06:30 Bangkok on the 9th: before 07:00
+    assert cp.due(db, early) == [] and cp.run(db, early, chat=_chat([])) == "published 0"
+
+
+def test_not_every_crew_member_posts_every_day_and_times_are_spread():
+    plans = [cp.day_plan(f"2027-01-{d:02d}") for d in range(1, 29)]
+    assert all(len(p) < len(cp.CREW) for p in plans) and 2 <= sum(map(len, plans)) / len(plans) <= 5
+    hours = {t.hour for p in plans for t in p.values()}
+    assert min(hours) >= cp.DAY_FROM and max(hours) < cp.DAY_TO and len(hours) > 8
 
 
 def test_each_crew_member_writes_at_most_once_a_day():
@@ -157,10 +171,3 @@ def test_each_crew_member_writes_at_most_once_a_day():
     db2.t["crew_posts"] = [{"id": 1, "crew": "cap", "kind": "chat", "body": "b", "status": "published", "why": "breaking news", "created_at": today},
                            {"id": 2, "crew": "mate", "kind": "chat", "body": "m", "status": "rejected", "why": "", "created_at": today}]
     assert cp.posted_today(db2, NOW) == set()
-
-
-def test_a_slot_waits_for_its_random_minute():
-    db = _db()
-    early = datetime(2026, 12, 8, 2, 0, tzinfo=timezone.utc)
-    minute = random.Random("2026-12-08 09").randrange(0, 50)
-    assert (cp.slot_due(db, early) is None) == (minute > 0)
