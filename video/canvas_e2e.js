@@ -285,6 +285,31 @@ const errors = [];
     fs.writeFileSync(path.join(OUT, "deep_failures.txt"), bad.join("\n"));
   }
 
+  // ---------------------------------------------------------------- drivers: the Drivers tab of commodities and forex
+  // (phase 2, 10 Dec 2026): each asset shows the cards that fit it, with content, at desktop and phone width.
+  if (PARTS.includes("drivers")) {
+    const want = { "GC=F": ["Who is betting which way", "How it usually moves by month", "Moving with other markets"],
+      "CL=F": ["Who is betting which way", "US crude oil in storage", "How it usually moves by month"],
+      "NG=F": ["US natural gas in storage"], "USDJPY=X": ["Who is betting which way", "The rate gap", "Moving with other markets"],
+      "EURUSD=X": ["The rate gap"], "ZW=F": ["Who is betting which way"], "USDTHB=X": ["Moving with other markets"] };
+    for (const [size, opts] of [["desktop", { viewport: { width: 1440, height: 900 } }], ["phone", devices["iPhone 13"]]]) {
+      const page = await make(opts, "day");
+      for (const [ticker, cards] of Object.entries(want)) {
+        await go(page, `asset/${encodeURIComponent("Stock|" + ticker)}/drivers`, 3000);
+        await page.waitForFunction(() => !document.querySelector("main .drivers") ? !/Working out what drives it/.test(document.querySelector("main")?.innerText || "") : true, null, { timeout: 120000 }).catch(() => {});
+        await page.waitForTimeout(1500);
+        const text = await page.locator("main").innerText().catch(() => "");
+        const missing = cards.filter((c) => !text.includes(c));
+        const n = await page.locator("main .drivers .incard").count();
+        check(`drivers · ${size} · ${ticker}: the cards that fit it`, !missing.length && n >= cards.length && !/couldn't be loaded/.test(text), `${n} cards${missing.length ? " · missing " + missing.join(", ") : ""}`);
+        const wide = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+        check(`drivers · ${size} · ${ticker}: no sideways scrolling`, wide <= 2, wide > 2 ? `${wide}px` : "");
+        if (ticker === "GC=F" || ticker === "USDJPY=X") await shot(page, `drivers_${size}_${ticker.replace(/[^A-Z]/g, "")}`);
+      }
+      await page.context().close();
+    }
+  }
+
   // ---------------------------------------------------------------- 0. tidy (anything an earlier run left behind)
   if (PARTS.includes("tidy")) {
     const page = await make({ viewport: { width: 1440, height: 900 } }, "day");
