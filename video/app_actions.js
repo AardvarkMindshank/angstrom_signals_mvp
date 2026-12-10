@@ -2957,6 +2957,23 @@ module.exports = {
       await h.part(1);
       await h.page.waitForSelector("main .histchart .ang-lwc", { timeout: 240000 }).catch(() => {});
       await h.settle(2500);
+      // The bands must show (10 Dec 2026: two takes showed SUI with no Yes while the other assets were still being
+      // worked out). Wait for a top asset with Yes days; if none comes, try each asset in turn, then the 3 years.
+      const yesOnTop = async () => {
+        const t = await h.page.locator("main section.vhist").first().innerText().catch(() => "");
+        const m = t.match(/Yes (\d+) times/); return m ? Number(m[1]) : 0;
+      };
+      for (let i = 0; i < 30 && !(await yesOnTop()); i++) await h.wait(2000);
+      for (const span of ["", "3Y"]) {
+        if (await yesOnTop()) break;
+        if (span) { await h.page.locator("main section.vhist button").filter({ hasText: span }).first().click().catch(() => {}); await h.settle(4000); }
+        const sel = h.page.locator("main section.vhist select").first();
+        const keys = await sel.locator("option").evaluateAll((os) => os.map((o) => o.value)).catch(() => []);
+        for (const k of keys.slice(0, 46)) {
+          if (await yesOnTop()) break;
+          await sel.selectOption(k).catch(() => {}); await h.settle(2500);
+        }
+      }
       const ch = h.page.locator("main section.vhist").first();
       if (await ch.count()) { await h.scrollTo(ch, 1800); }
       await h.part(2);
