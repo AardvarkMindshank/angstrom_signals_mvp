@@ -1,0 +1,28 @@
+Set "1-hour long flush, confirmed" opens with its parts and decision
+Set "1-hour short squeeze, confirmed" opens with its parts and decision
+Set "One-sided selling forced out" opens with its parts and decision
+Set "One-sided buying forced out" opens with its parts and decision
+Radar: Visualize History draws its chart
+Funnel "Trend funnel" · Crypto · Short: stages each with a Set
+Funnel "Trend funnel" · Equities · Short: stages each with a Set
+Funnel "Trend funnel" · Commodities · Short: stages each with a Set
+Funnel "Trend funnel" · Forex · Short: stages each with a Set
+Funnel "Dip / rally entry funnel" · Crypto · Short: stages each with a Set
+Funnel "Dip / rally entry funnel" · Equities · Short: stages each with a Set
+Funnel "Top / bottom warning funnel" · Crypto · Short: stages each with a Set
+Funnel "⚡ Breakout / breakdown (fast)" · Crypto · Short: stages each with a Set
+Funnel "⚡ Capitulation bounce / blow-off top (fast)" · Crypto · Long: stages each with a Set
+Funnel "⚡ Capitulation bounce / blow-off top (fast)" · Crypto · Short: stages each with a Set
+Funnel "⚡ Capitulation bounce / blow-off top (fast)" · Equities · Long: stages each with a Set
+Funnel "⚡ Capitulation bounce / blow-off top (fast)" · Equities · Short: stages each with a Set
+Funnel "⚡ Liquidation flush / short squeeze (fast, crypto)" · Crypto · Short: stages each with a Set
+no failed requests to Canvas
+Set "1-hour long flush, confirmed" opens with its parts and decision
+Set "1-hour short squeeze, confirmed" opens with its parts and decision
+Set "One-sided selling forced out" opens with its parts and decision
+Set "One-sided buying forced out" opens with its parts and decision
+Funnel "⚡ Capitulation bounce / blow-off top (fast)" · Crypto · Long: stages each with a Set
+Funnel "⚡ Capitulation bounce / blow-off top (fast)" · Crypto · Short: stages each with a Set
+Funnel "⚡ Capitulation bounce / blow-off top (fast)" · Equities · Long: stages each with a Set
+Funnel "⚡ Capitulation bounce / blow-off top (fast)" · Equities · Short: stages each with a Set
+no failed requests to Canvas
