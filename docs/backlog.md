@@ -14,6 +14,8 @@ Recorded as ideas, not yet agreed in detail. Mock-ups first, as always.
 - **Moderator status** can come with the top levels.
 - **Plans unlock course levels**: each subscription plan gives access to certain levels of the training programme;
   **Elite gives all the courses**.
+- **Courses as a tree**, a bit like Ripples: the network of courses and videos is shown above and the chosen video
+  plays below, so a member can move through the courses along the tree.
 - Upkeep to weigh (Claude's note): the help screenshots and course checks go out of date whenever a screen changes,
   so take them automatically, as the training videos are recorded, rather than by hand. A moderator role needs
   moderation tools and rules: what moderators can do, and who checks them.
