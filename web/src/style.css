@@ -3366,6 +3366,7 @@ html.night .funbell.lit { background: rgba(224,165,38,.15); border-color: rgba(2
 .voystop { position: absolute; width: 50px; height: 50px; border-radius: 50%; padding: 0; display: flex; align-items: center; justify-content: center; cursor: pointer;
   background: #161f2c; border: 1.5px solid #3b4a60; color: #c9d3dd; transition: transform .15s; }
 .voystop:hover, .voystop:focus-visible { transform: scale(1.1); z-index: 2; }
+.voystop { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
 .voystop.done { background: #123524; border: 2px solid #22c55e; color: #86efac; }
 .voystop.next { background: #2a2410; border: 2px solid #e0b341; color: #f5cf6a; box-shadow: 0 0 0 6px rgba(224, 179, 65, .18); }
 .voytick { position: absolute; right: -4px; bottom: -4px; width: 20px; height: 20px; border-radius: 50%; background: #22c55e; border: 2px solid #0b1422; color: #0b1422;

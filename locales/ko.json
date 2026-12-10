@@ -5186,7 +5186,6 @@
   "Remove the picture": "이미지 삭제",
   "Sent with it: where you were ({page}), the build, day or night, your account and the date.": "함께 전송되는 정보: 보고 있던 위치({page}), 빌드, 낮/밤 모드, 계정, 날짜예요.",
   "Send feedback": "피드백 보내기",
-  "One route through the whole app, a minute or two a stop. Tap a stop for what it covers.": "앱 전체를 도는 코스예요. 한 단계에 1~2분이면 돼요. 단계를 탭하면 어떤 내용인지 볼 수 있어요.",
   "One route through the whole app, a minute or two a stop. Hover a stop for what it covers; click to watch.": "앱 전체를 도는 코스예요. 한 단계에 1~2분이면 돼요. 단계 위에 마우스를 올리면 내용을 볼 수 있고, 클릭하면 영상을 시청해요.",
   "{n} of {total} watched": "{total}개 중 {n}개 시청함",
   "about {n} min left": "약 {n}분 남음",
@@ -5233,5 +5232,6 @@
   "Comments, the chat and the crew.": "댓글, 채팅, 그리고 크루를 만나 보세요.",
   "Ask about any reading, page or idea.": "어떤 지표, 페이지, 아이디어든 물어보세요.",
   "Language, day or night, alerts and emails.": "언어, 주간·야간 모드, 알림과 이메일을 설정해요.",
-  "Founding member {no}": "창립 회원 {no}"
+  "Founding member {no}": "창립 회원 {no}",
+  "One route through the whole app, a minute or two a stop. Tap a stop to watch it; press and hold for what it covers.": "앱 전체를 도는 하나의 경로, 정류장마다 1~2분. 정류장을 탭하면 재생되고, 길게 누르면 내용을 볼 수 있습니다."
 }

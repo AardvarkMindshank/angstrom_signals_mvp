@@ -5186,7 +5186,6 @@
   "Remove the picture": "Hapus gambar",
   "Sent with it: where you were ({page}), the build, day or night, your account and the date.": "Ikut terkirim: posisi Anda ({page}), versi aplikasi, mode siang atau malam, akun Anda, dan tanggal.",
   "Send feedback": "Kirim masukan",
-  "One route through the whole app, a minute or two a stop. Tap a stop for what it covers.": "Satu rute melewati seluruh aplikasi, satu atau dua menit per pemberhentian. Ketuk satu pemberhentian untuk melihat isinya.",
   "One route through the whole app, a minute or two a stop. Hover a stop for what it covers; click to watch.": "Satu rute melewati seluruh aplikasi, satu atau dua menit per pemberhentian. Arahkan kursor ke satu pemberhentian untuk melihat isinya; klik untuk menonton.",
   "{n} of {total} watched": "{n} dari {total} sudah ditonton",
   "about {n} min left": "sekitar {n} menit lagi",
@@ -5233,5 +5232,6 @@
   "Comments, the chat and the crew.": "Komentar, obrolan, dan kru.",
   "Ask about any reading, page or idea.": "Tanyakan tentang bacaan, halaman, atau ide apa pun.",
   "Language, day or night, alerts and emails.": "Bahasa, mode siang atau malam, peringatan, dan email.",
-  "Founding member {no}": "Anggota pendiri {no}"
+  "Founding member {no}": "Anggota pendiri {no}",
+  "One route through the whole app, a minute or two a stop. Tap a stop to watch it; press and hold for what it covers.": "Satu rute melintasi seluruh aplikasi, satu atau dua menit per perhentian. Ketuk perhentian untuk menontonnya; tekan dan tahan untuk melihat isinya."
 }

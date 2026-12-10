@@ -5186,7 +5186,6 @@
   "Remove the picture": "Quitar la captura",
   "Sent with it: where you were ({page}), the build, day or night, your account and the date.": "Se envía con ello: dónde estabas ({page}), la versión, modo día o noche, tu cuenta y la fecha.",
   "Send feedback": "Enviar comentarios",
-  "One route through the whole app, a minute or two a stop. Tap a stop for what it covers.": "Una ruta por toda la app, de uno o dos minutos por parada. Toca una parada para ver qué cubre.",
   "One route through the whole app, a minute or two a stop. Hover a stop for what it covers; click to watch.": "Una ruta por toda la app, de uno o dos minutos por parada. Pasa el cursor por una parada para ver qué cubre; haz clic para verla.",
   "{n} of {total} watched": "{n} de {total} vistos",
   "about {n} min left": "faltan unos {n} min",
@@ -5233,5 +5232,6 @@
   "Comments, the chat and the crew.": "Comentarios, el chat y el equipo.",
   "Ask about any reading, page or idea.": "Pregunta sobre cualquier lectura, página o idea.",
   "Language, day or night, alerts and emails.": "Idioma, día o noche, alertas y correos.",
-  "Founding member {no}": "Miembro fundador {no}"
+  "Founding member {no}": "Miembro fundador {no}",
+  "One route through the whole app, a minute or two a stop. Tap a stop to watch it; press and hold for what it covers.": "Una ruta por toda la app, uno o dos minutos por parada. Toca una parada para verla; mantenla pulsada para ver de qué trata."
 }

@@ -5186,7 +5186,6 @@
   "Remove the picture": "ลบภาพ",
   "Sent with it: where you were ({page}), the build, day or night, your account and the date.": "ส่งไปพร้อมกัน: หน้าที่คุณอยู่ ({page}), เวอร์ชันของแอป, โหมดกลางวันหรือกลางคืน, บัญชีของคุณ และวันที่",
   "Send feedback": "ส่งความคิดเห็น",
-  "One route through the whole app, a minute or two a stop. Tap a stop for what it covers.": "เส้นทางเดียวพาชมทั้งแอป จุดละประมาณหนึ่งถึงสองนาที แตะที่จุดเพื่อดูว่ามีอะไรบ้าง",
   "One route through the whole app, a minute or two a stop. Hover a stop for what it covers; click to watch.": "เส้นทางเดียวพาชมทั้งแอป จุดละประมาณหนึ่งถึงสองนาที วางเมาส์เหนือจุดเพื่อดูว่ามีอะไรบ้าง คลิกเพื่อดูวิดีโอ",
   "{n} of {total} watched": "ดูแล้ว {n} จาก {total}",
   "about {n} min left": "เหลืออีกประมาณ {n} นาที",
@@ -5233,5 +5232,6 @@
   "Comments, the chat and the crew.": "คอมเมนต์ แชต และทีมงาน",
   "Ask about any reading, page or idea.": "ถามได้ทุกเรื่อง ทั้งค่าอ่าน หน้าต่าง ๆ หรือไอเดีย",
   "Language, day or night, alerts and emails.": "ภาษา โหมดกลางวันหรือกลางคืน การแจ้งเตือน และอีเมล",
-  "Founding member {no}": "สมาชิกผู้ก่อตั้ง {no}"
+  "Founding member {no}": "สมาชิกผู้ก่อตั้ง {no}",
+  "One route through the whole app, a minute or two a stop. Tap a stop to watch it; press and hold for what it covers.": "เส้นทางเดียวทั่วทั้งแอป จุดละหนึ่งถึงสองนาที แตะจุดเพื่อดู กดค้างเพื่อดูว่ามีเนื้อหาอะไร"
 }

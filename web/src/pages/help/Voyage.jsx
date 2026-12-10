@@ -39,7 +39,16 @@ export default function Voyage({ series, play }) {
     return () => o.disconnect();
   }, [narrow]);
   const go = (s) => { if (s.kind === "video") play(s.video); };
-  const open = (s) => (narrow ? setPicked(s) : go(s));
+  // A tap (or click) plays; on a phone, press and hold a stop for its card, as hovering shows it on a desktop.
+  const hold = useRef(null);
+  const press = (s) => (e) => {
+    if (!narrow) return;
+    const x = e.clientX, y = e.clientY;
+    hold.current = { fired: false, x, y, t: setTimeout(() => { hold.current.fired = true; setPicked(s); if (navigator.vibrate) navigator.vibrate(10); }, 450) };
+  };
+  const moved = (e) => { const h = hold.current; if (h && !h.fired && Math.hypot(e.clientX - h.x, e.clientY - h.y) > 10) { clearTimeout(h.t); hold.current = null; } };
+  const lift = () => { const h = hold.current; if (h && !h.fired) { clearTimeout(h.t); hold.current = null; } };
+  const open = (s) => { const h = hold.current; if (h && h.fired) { hold.current = null; return; } go(s); };
 
   // Where everything sits: across (desktop) or down (phone).
   const layout = useMemo(() => {
@@ -90,7 +99,7 @@ export default function Voyage({ series, play }) {
   return (
     <div className="voy">
       <div className="voyhead">
-        <p className="sub">{narrow ? T("One route through the whole app, a minute or two a stop. Tap a stop for what it covers.") : T("One route through the whole app, a minute or two a stop. Hover a stop for what it covers; click to watch.")}</p>
+        <p className="sub">{narrow ? T("One route through the whole app, a minute or two a stop. Tap a stop to watch it; press and hold for what it covers.") : T("One route through the whole app, a minute or two a stop. Hover a stop for what it covers; click to watch.")}</p>
         <div className="voyprog">
           <div className="voyprogtxt"><b>{T("{n} of {total} watched", { n: doneN, total: stops.length })}</b>
             <span className="m">{leftMin > 0 ? T("about {n} min left", { n: leftMin }) : T("All done")}</span></div>
@@ -116,7 +125,8 @@ export default function Voyage({ series, play }) {
               return (
                 <button key={key(s)} type="button" className={"voystop" + (d ? " done" : nx ? " next" : "")} style={{ left: cx - 25, top: cy - 25 }}
                   aria-label={`${s.title}${d ? " · " + T("watched") : nx ? " · " + T("up next") : ""}`}
-                  onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)} onFocus={() => setHover(i)} onBlur={() => setHover(null)} onClick={() => open(s)}>
+                  onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)} onFocus={() => setHover(i)} onBlur={() => setHover(null)} onClick={() => open(s)}
+                  onPointerDown={press(s)} onPointerMove={moved} onPointerUp={lift} onPointerCancel={lift} onContextMenu={(e) => narrow && e.preventDefault()}>
                   <Icon n={s.icon} size={21} tone={false} />
                   {d && <span className="voytick" aria-hidden="true"><Icon n="check" size={11} tone={false} /></span>}
                   {nx && <span className="voyboat" aria-hidden="true"><Icon n="sailboat" size={24} tone={false} /></span>}

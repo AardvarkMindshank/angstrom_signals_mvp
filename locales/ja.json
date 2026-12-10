@@ -5186,7 +5186,6 @@
   "Remove the picture": "画像を削除",
   "Sent with it: where you were ({page}), the build, day or night, your account and the date.": "一緒に送られる情報：いた場所（{page}）、ビルド、昼か夜か、アカウント、日付。",
   "Send feedback": "フィードバックを送る",
-  "One route through the whole app, a minute or two a stop. Tap a stop for what it covers.": "アプリ全体を巡る1本のルートです。1ステップ1〜2分。ステップをタップすると内容が分かります。",
   "One route through the whole app, a minute or two a stop. Hover a stop for what it covers; click to watch.": "アプリ全体を巡る1本のルートです。1ステップ1〜2分。ステップにカーソルを合わせると内容が分かります。クリックで視聴できます。",
   "{n} of {total} watched": "{total}件中{n}件を視聴済み",
   "about {n} min left": "残り約{n}分",
@@ -5233,5 +5232,6 @@
   "Comments, the chat and the crew.": "コメント、チャット、仲間たちが集まる場所です。",
   "Ask about any reading, page or idea.": "指標、ページ、アイデアなど、何でも質問できます。",
   "Language, day or night, alerts and emails.": "言語、昼夜の表示、アラート、メールを設定できます。",
-  "Founding member {no}": "創設メンバー {no}"
+  "Founding member {no}": "創設メンバー {no}",
+  "One route through the whole app, a minute or two a stop. Tap a stop to watch it; press and hold for what it covers.": "アプリ全体を巡る1本のルート、1か所1〜2分。タップで再生、長押しで内容を表示します。"
 }

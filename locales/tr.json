@@ -5186,7 +5186,6 @@
   "Remove the picture": "Görüntüyü kaldır",
   "Sent with it: where you were ({page}), the build, day or night, your account and the date.": "Bununla birlikte gönderilenler: nerede olduğun ({page}), sürüm, gündüz ya da gece modu, hesabın ve tarih.",
   "Send feedback": "Geri bildirim gönder",
-  "One route through the whole app, a minute or two a stop. Tap a stop for what it covers.": "Tüm uygulamayı gezen tek bir rota; her durak bir iki dakika. Neleri kapsadığını görmek için bir durağa dokun.",
   "One route through the whole app, a minute or two a stop. Hover a stop for what it covers; click to watch.": "Tüm uygulamayı gezen tek bir rota; her durak bir iki dakika. Neleri kapsadığını görmek için durağın üzerine gel; izlemek için tıkla.",
   "{n} of {total} watched": "{total} duraktan {n} tanesi izlendi",
   "about {n} min left": "yaklaşık {n} dk kaldı",
@@ -5233,5 +5232,6 @@
   "Comments, the chat and the crew.": "Yorumlar, sohbet ve ekip.",
   "Ask about any reading, page or idea.": "Herhangi bir okuma, sayfa veya fikir hakkında sor.",
   "Language, day or night, alerts and emails.": "Dil, gündüz veya gece modu, uyarılar ve e-postalar.",
-  "Founding member {no}": "Kurucu üye {no}"
+  "Founding member {no}": "Kurucu üye {no}",
+  "One route through the whole app, a minute or two a stop. Tap a stop to watch it; press and hold for what it covers.": "Tüm uygulama boyunca tek bir rota, durak başına bir iki dakika. İzlemek için bir durağa dokunun; neyi anlattığını görmek için basılı tutun."
 }

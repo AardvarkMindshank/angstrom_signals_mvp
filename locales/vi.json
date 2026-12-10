@@ -5186,7 +5186,6 @@
   "Remove the picture": "Xóa ảnh",
   "Sent with it: where you were ({page}), the build, day or night, your account and the date.": "Gửi kèm: bạn đang ở đâu ({page}), phiên bản ứng dụng, chế độ sáng hay tối, tài khoản và ngày gửi.",
   "Send feedback": "Gửi phản hồi",
-  "One route through the whole app, a minute or two a stop. Tap a stop for what it covers.": "Một lộ trình đi qua cả ứng dụng, mỗi chặng một hai phút. Chạm vào một chặng để xem nội dung.",
   "One route through the whole app, a minute or two a stop. Hover a stop for what it covers; click to watch.": "Một lộ trình đi qua cả ứng dụng, mỗi chặng một hai phút. Rê chuột vào một chặng để xem nội dung; bấm để xem video.",
   "{n} of {total} watched": "Đã xem {n}/{total}",
   "about {n} min left": "còn khoảng {n} phút",
@@ -5233,5 +5232,6 @@
   "Comments, the chat and the crew.": "Bình luận, trò chuyện và cả nhóm.",
   "Ask about any reading, page or idea.": "Hỏi về bất kỳ chỉ số, trang hay ý tưởng nào.",
   "Language, day or night, alerts and emails.": "Ngôn ngữ, chế độ sáng hoặc tối, cảnh báo và email.",
-  "Founding member {no}": "Thành viên sáng lập {no}"
+  "Founding member {no}": "Thành viên sáng lập {no}",
+  "One route through the whole app, a minute or two a stop. Tap a stop to watch it; press and hold for what it covers.": "Một lộ trình xuyên suốt ứng dụng, mỗi điểm dừng một hai phút. Chạm vào điểm dừng để xem; nhấn giữ để biết nội dung."
 }

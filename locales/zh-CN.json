@@ -5186,7 +5186,6 @@
   "Remove the picture": "删除图片",
   "Sent with it: where you were ({page}), the build, day or night, your account and the date.": "随反馈一起发送：你所在的位置（{page}）、版本、日间或夜间模式、你的账户和日期。",
   "Send feedback": "发送反馈",
-  "One route through the whole app, a minute or two a stop. Tap a stop for what it covers.": "一条贯穿整个应用的路线，每站一两分钟。点按站点，查看内容。",
   "One route through the whole app, a minute or two a stop. Hover a stop for what it covers; click to watch.": "一条贯穿整个应用的路线，每站一两分钟。把鼠标悬停在站点上查看内容，点击即可观看。",
   "{n} of {total} watched": "已观看 {n} / {total}",
   "about {n} min left": "还剩约 {n} 分钟",
@@ -5233,5 +5232,6 @@
   "Comments, the chat and the crew.": "评论、聊天和团队。",
   "Ask about any reading, page or idea.": "任何读数、页面或想法,都可以来问。",
   "Language, day or night, alerts and emails.": "语言、日间或夜间模式、提醒和邮件。",
-  "Founding member {no}": "创始会员 {no}"
+  "Founding member {no}": "创始会员 {no}",
+  "One route through the whole app, a minute or two a stop. Tap a stop to watch it; press and hold for what it covers.": "一条路线走遍整个应用，每站一两分钟。轻点一站即可观看；长按可查看它讲什么。"
 }
