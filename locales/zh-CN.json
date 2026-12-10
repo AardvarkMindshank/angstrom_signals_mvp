@@ -5022,7 +5022,6 @@
   "The funnel view": "漏斗视图",
   "A check more than two hours overdue is marked, so an old answer can't pass for a current one.": "超过两小时未更新的检查会被标记,这样旧结果就不会被当成最新结果。",
   "Days you don't trade are days off; they never count against you.": "不交易的日子算休息日,绝不会对你不利。",
-  "Copied trades are left out, as they follow someone else's decisions.": "复制的交易不计入,因为它们是跟随他人的决定。",
   "Overview and Review": "概览与回顾",
   "Carry a point from a review into today's course with one tap.": "轻点一下,就能把回顾中的一个要点带入今天的航线。",
   "Kinds of alert": "提醒类型",
@@ -5142,9 +5141,6 @@
   "Each day's video, Morning Outlook and Passage Plan.": "每天的视频、晨间展望和 Passage Plan。",
   "Chart today's course: a few points to keep to.": "规划今天的航线：几个要坚持的要点。",
   "Check in that evening: your mood, a few tags and a line about the day.": "当天晚上来打卡：记下你的心情、几个标签和一句话总结这一天。",
-  "Your own trades from the platforms you connect.": "来自你所连接平台的你自己的交易。",
-  "Give each a purpose and a plan: take-profit, stop and how long to hold.": "为每笔交易设定目的和计划：止盈、止损和持有多久。",
-  "Each trade shows against its plan.": "每笔交易都会与它的计划对照显示。",
   "How your weeks and months are going, on the days you trade.": "按你的交易日,看看你每周和每月的表现。",
   "A review each week and month, from your own numbers.": "每周和每月的回顾,依据你自己的数据生成。",
   "It describes; it never tells you what to do.": "它只做说明,从不告诉你该怎么做。",
@@ -5165,7 +5161,6 @@
   "Open {name} →": "打开 {name} →",
   "Play the video: {title}": "播放视频:{title}",
   "Watch: {title}": "观看:{title}",
-  "More detail": "更多详情",
   "{tab}: a screenshot": "{tab}:截图",
   "The full guide": "完整指南"
 }

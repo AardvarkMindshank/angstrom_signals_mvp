@@ -18,17 +18,17 @@ TOPICS = {
                 mark("Tides shows the big picture behind every chart; Ripples shows the news as it lands."),
                 mark("Canvas is your workspace for building and testing your own signals."),
             ], mark("A research tool, not financial advice: the readings describe conditions now, and none has been shown to predict which way price goes next."),
-                ("snapshot", None), None),
+                ("signals/crypto", None), None),
             ("scores", mark("One scale"), [
                 mark("Every score runs from −100 to +100."),
                 mark("0 is neutral or mixed; above 0 is up or positive, below 0 down or negative."),
                 mark("The further from 0, the stronger. Different scores are never added together."),
-            ], mark("Hover any reading or icon in the app for what it means."), ("signals/crypto", None), None),
+            ], mark("Hover any reading or icon in the app for what it means."), ("asset/Crypto%7Cbitcoin/readings", 'section:has-text("Where the readings stand")'), None),
             ("way", mark("Finding your way"), [
                 mark("The top menu: Snapshot, Watchlists, Tides, Ripples, Canvas and the Journal."),
                 mark("Search (Ctrl K) finds any asset, page or topic."),
                 mark("The bell holds your alerts; the gear opens Settings; Social and the Navigator open on the right."),
-            ], mark("Pin the right-hand panel to keep it beside the page on a wide screen."), ("snapshot", "header"), "g4-search-alerts-help"),
+            ], mark("Pin the right-hand panel to keep it beside the page on a wide screen."), ("snapshot", None), "g4-search-alerts-help"),
             ("settings", mark("Your settings"), [
                 mark("Language, day or night, watchlists, alerts and emails, the AI you prefer."),
                 mark("They're saved on your account and follow you to any device."),
@@ -44,12 +44,12 @@ TOPICS = {
                 mark("A short narrated forecast each morning, by one of the crew."),
                 mark("The Tides, the markets' mood, the story of the day and what's coming up."),
                 mark("Read or listen to the full Morning Outlook and your Passage Plan below it."),
-            ], mark("Each day's video and outlook are kept in the Journal's Daily log."), ("snapshot", None), None),
+            ], mark("Each day's video and outlook are kept in the Journal's Daily log."), ("snapshot", 'section.media:has-text("Daily video")'), None),
             ("changes", mark("What changed"), [
                 mark("What moved on your watchlist since your last visit."),
                 mark("Readings that crossed a colour border, and new funnel Candidates."),
                 mark("Click anything to open it."),
-            ], mark("The changes are counted from your last visit, on finished daily candles."), ("snapshot", ".changes"), None),
+            ], mark("The changes are counted from your last visit, on finished daily candles."), ("snapshot", 'section.card:has(.changes)'), None),
             ("markets", mark("Markets and funnels"), [
                 mark("Each market's news mood, with a 7-day line showing whether it's improving."),
                 mark("The Tides card: the Tide, the sea and the next storm warning."),
@@ -66,7 +66,7 @@ TOPICS = {
                 mark("Stretch (1 to 4 weeks): how far price has run up or down within its recent range."),
                 mark("Flow (days to weeks): whether volume backs the move."),
             ], mark("Each is built from classic indicators and runs from −100 to +100. Stretched up is not a reason to sell: strong trends can stay stretched for weeks."),
-                ("signals/crypto", None), "a2-readings"),
+                ("asset/Crypto%7Cbitcoin/readings", 'section:has-text("The last 30 days")'), "a2-readings"),
             ("table", mark("The table"), [
                 mark("Click a column title to sort; hover a reading to read it."),
                 mark("Click a reading for Why these readings, part by part."),
@@ -77,7 +77,7 @@ TOPICS = {
                 mark("Switch the list to a funnel's assets instead of your watchlist."),
                 mark("Table or Funnel view: the funnel drawn top to bottom, stage by stage."),
                 mark("Your choice is remembered for each market."),
-            ], mark("See the Funnels topic for how funnels work."), ("signals/crypto", None), None),
+            ], mark("See the Funnels topic for how funnels work."), ("snapshot", 'section:has-text("Your funnels")'), None),
         ],
     },
     "asset": {
@@ -120,16 +120,16 @@ TOPICS = {
                 mark("Sonar draws a wave and markers where something happened: turns, dots and crosses."),
                 mark("Hover any marker for what it means."),
             ], mark("Sonar's markers: a triangle is a trend turn, green and red dots bigger turns, a yellow cross a warning of a sharp flush."),
-                ("asset/Crypto%7Cbitcoin", ".prochart"), "c2-indicators-sonar"),
+                ("asset/Crypto%7Cbitcoin", ".prochart", 'button:has-text("Technical")'), "c2-indicators-sonar"),
             ("drawing", mark("Drawing"), [
                 mark("Lines, shapes, a pen and a highlighter, from the drawing bar."),
                 mark("Your drawings are saved for each asset."),
             ], mark("Zoom with the wheel or a pinch; drag sideways to go back in time; double-click the price scale to reset."),
-                ("asset/Crypto%7Cbitcoin", ".prochart"), "c3-drawing"),
+                ("asset/Crypto%7Cbitcoin", ".prochart", 'button:has-text("Pro")'), "c3-drawing"),
             ("levels", mark("Levels and ladders"), [
                 mark("Support and resistance zones drawn from where price turned before."),
                 mark("Ladders: planned entries or exits in steps."),
-            ], mark("Zones are estimates from past swings; price can break through them."), ("asset/Crypto%7Cbitcoin", ".prochart"), "c4-levels-ladders"),
+            ], mark("Zones are estimates from past swings; price can break through them."), ("asset/Crypto%7Cbitcoin/derivatives", 'section:has-text("Where liquidations cluster")'), "c4-levels-ladders"),
         ],
     },
     "sentiment": {
@@ -146,12 +146,12 @@ TOPICS = {
                 mark("Sentiment over time: one point a day, with the price faintly behind."),
                 mark("A small 7-day line shows whether it's improving or worsening."),
                 mark("Hollow dots mark days with thin news."),
-            ], mark("Choose 1M, 3M or All, and point at a day for its score and articles."), ("mood/crypto", None), None),
+            ], mark("Choose 1M, 3M or All, and point at a day for its score and articles."), ("mood/crypto", 'section:has-text("Sentiment over time")'), None),
             ("how", mark("How it's made"), [
                 mark("The same steps for every asset: find the news, clean the list, score each headline."),
                 mark("Promotional and duplicate headlines are removed first."),
                 mark("Nothing is weighted by hand."),
-            ], mark("The full method, step by step, is in the full guide below."), ("mood/crypto", None), None),
+            ], mark("The full method, step by step, is in the full guide below."), ("asset/Crypto%7Cbitcoin/news", 'section:has-text("General News")'), None),
         ],
     },
     "tides": {
@@ -173,17 +173,17 @@ TOPICS = {
                 mark("The sea is how rough the water is: calm, moderate, rough or storm."),
                 mark("A tailwind helps a market and direction; a headwind works against it."),
                 mark("A rising tide in a rough sea means a helpful backdrop with big swings."),
-            ], mark("The sea averages the VIX's and Bitcoin's 30-day volatility, each scored against its last 5 years."), ("tides", ".thero"), None),
+            ], mark("The sea averages the VIX's and Bitcoin's 30-day volatility, each scored against its last 5 years."), ("tides", ".tnote"), None),
             ("storms", mark("Storm warnings"), [
                 mark("Flags the big scheduled releases: Fed decisions, inflation and jobs."),
                 mark("Two flags means major: prices can swing hard around it, whatever the charts say."),
                 mark("The warning shows from a day before to a day after."),
-            ], mark("The waves draw each current over time with past Fed, inflation and jobs days as dashed lines."), ("tides", ".tnote"), "t2-calendar-waves"),
+            ], mark("The waves draw each current over time with past Fed, inflation and jobs days as dashed lines."), ("tides", 'section.card:has-text("Storm warnings: the macro calendar")'), "t2-calendar-waves"),
             ("currents", mark("The currents"), [
                 mark("Each current shows where it sits against its last 5 years, from very low to very high."),
                 mark("And which way it is pulling: rising, falling or flat."),
                 mark("Rising rates or a rising dollar pull risk down; rising credit appetite pulls it up."),
-            ], mark("Nine currents vote in the Tide; gold, oil and the yield curve are shown for context only."), ("tides", ".tfam"), "t3-currents"),
+            ], mark("Nine currents vote in the Tide; gold, oil and the yield curve are shown for context only."), ("tides", 'section.card:has-text("The currents")'), "t3-currents"),
         ],
     },
     "ripples": {
@@ -231,6 +231,12 @@ TOPICS = {
                 mark("Alerts when an asset turns Yes."),
                 mark("Visualize History shows every Yes day as green bands on the chart."),
             ], mark("Drop assets or groups (Whole Watchlist, All crypto, All equities) onto a scan."), ("canvas/radar", None), "v4-radar"),
+            ("funnels", mark("Funnels"), [
+                mark("A funnel narrows a market down in stages, from the long timeframe to the hour. What's left are the Candidates."),
+                mark("Each stage checks a Set; only the survivors go on. It reruns every hour."),
+                mark("Ready-made funnels for trends, dips, rallies, tops and bottoms; fast ones (⚡) for day traders."),
+                mark("On Watchlists, switch a funnel list to Funnel to see it drawn stage by stage."),
+            ], mark("A Candidate matches your conditions. It is not a recommendation to trade."), ("canvas/funnels", None), "v5-funnels"),
             ("soundings", mark("Soundings"), [
                 mark("Tests which conditions held up on history across many assets."),
                 mark("The rules are fixed before a run, never loosened after."),
@@ -250,7 +256,7 @@ TOPICS = {
                 mark("Trend, dip or rally entry, and top or bottom warnings."),
                 mark("Fast funnels (⚡) for day traders: 4-hour, 1-hour and 15-minute stages."),
                 mark("Open one, change it, save it as your own."),
-            ], mark("Fast funnels check the top 100 coins every 15 minutes."), ("canvas/funnels", None), None),
+            ], mark("Fast funnels check the top 100 coins every 15 minutes."), ("snapshot", 'section:has-text("Your funnels")'), None),
             ("view", mark("The funnel view"), [
                 mark("On Watchlists, switch a funnel list to Funnel to see it drawn stage by stage."),
                 mark("Click a band to chart its assets."),
@@ -268,10 +274,10 @@ TOPICS = {
                 mark("Check in that evening: your mood, a few tags and a line about the day."),
             ], mark("Days you don't trade are days off; they never count against you."), ("journal/day", None), "j2-daily-log"),
             ("trades", mark("Trade log"), [
-                mark("Your own trades from the platforms you connect."),
-                mark("Give each a purpose and a plan: take-profit, stop and how long to hold."),
-                mark("Each trade shows against its plan."),
-            ], mark("Copied trades are left out, as they follow someone else's decisions."), ("journal/trades", None), "j3-trade-log"),
+                mark("Connect eToro, Binance, Coinbase or Kraken with a read-only API key, and your trades arrive by themselves."),
+                mark("The key can only read: MarketNavi can never place, change or close a trade. It is stored encrypted."),
+                mark("Give each trade a purpose and a plan (take-profit, stop and how long to hold), and see it against that plan."),
+            ], mark("Copied trades are left out, as they follow someone else's decisions. MarketNavi will never ask for a key by email or message."), ("journal/trades", None), "j3-trade-log"),
             ("review", mark("Overview and Review"), [
                 mark("How your weeks and months are going, on the days you trade."),
                 mark("A review each week and month, from your own numbers."),
@@ -292,7 +298,7 @@ TOPICS = {
                 mark("The bell at the top, in the app."),
                 mark("Push notifications and email, if you switch them on."),
                 mark("A sound while the app is open, if you choose one."),
-            ], mark("Browsers only allow sound after you have clicked once on the page."), ("alerts", None), None),
+            ], mark("Browsers only allow sound after you have clicked once on the page."), ("alerts", "header"), None),
             ("settings", mark("Choosing them"), [
                 mark("Settings → Alerts & email: each kind on or off."),
                 mark("Which borders, which news, how often."),
@@ -307,16 +313,19 @@ TOPICS = {
                 mark("Comments on sentiment scores, newest first."),
                 mark("Chat with everyone, your communities, or one person privately."),
                 mark("Your social score grows with each thumbs up from others."),
-            ], mark("Open it with the arrow on the right edge; Pin keeps it open beside the page."), ("snapshot", None), None),
+            ], mark("Open it with the arrow on the right edge; Pin keeps it open beside the page."), ("asset/Crypto%7Cbitcoin/news", 'section:has-text("Comments")'), None),
             ("navigator", mark("The Navigator"), [
                 mark("Ask about any reading, the Tides or the calendar."),
                 mark("It answers from the app's own readings and explains them."),
                 mark("It can open the training video that shows the answer."),
-            ], mark("It describes conditions; it doesn't give advice."), ("snapshot", None), "u2-navigator"),
+            ], mark("It describes conditions; it doesn't give advice."), ("tides", ".tnote"), "u2-navigator"),
         ],
     },
 }
 
-ORDER = ["start", "snapshot", "signals", "asset", "chart", "sentiment", "tides", "ripples", "lattice", "funnels",
+ORDER = ["start", "snapshot", "signals", "asset", "chart", "sentiment", "tides", "ripples", "lattice",
          "journal", "alerts", "social"]
 TITLES = {"snapshot": (mark("📷 Snapshot"), "camera"), "asset": (mark("🔎 An asset's page"), "search")}
+NO_FULL_GUIDE = {"start"}
+# Funnels live on the Canvas page, so their Help is the Canvas topic's Funnels tab; the old Funnels guide joins Canvas's full guide.
+MERGED = {"lattice": ["funnels"]}

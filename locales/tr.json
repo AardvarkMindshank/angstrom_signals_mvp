@@ -5022,7 +5022,6 @@
   "The funnel view": "Huni görünümü",
   "A check more than two hours overdue is marked, so an old answer can't pass for a current one.": "İki saatten fazla gecikmiş bir kontrol işaretlenir. Böylece eski bir yanıt güncel gibi görünmez.",
   "Days you don't trade are days off; they never count against you.": "İşlem yapmadığınız günler tatil günüdür. Aleyhinize sayılmaz.",
-  "Copied trades are left out, as they follow someone else's decisions.": "Kopyalanan işlemler dışarıda bırakılır, çünkü başkasının kararlarını izler.",
   "Overview and Review": "Genel bakış ve Değerlendirme",
   "Carry a point from a review into today's course with one tap.": "Değerlendirmedeki bir noktayı tek dokunuşla bugünkü rotanıza taşıyın.",
   "Kinds of alert": "Uyarı türleri",
@@ -5142,9 +5141,6 @@
   "Each day's video, Morning Outlook and Passage Plan.": "Her günün videosu, Sabah Görünümü ve Passage Plan.",
   "Chart today's course: a few points to keep to.": "Bugünün rotasını çiz: uyman gereken birkaç nokta.",
   "Check in that evening: your mood, a few tags and a line about the day.": "O akşam kontrol et: ruh halin, birkaç etiket ve gün hakkında bir satır.",
-  "Your own trades from the platforms you connect.": "Bağladığın platformlardan kendi işlemlerin.",
-  "Give each a purpose and a plan: take-profit, stop and how long to hold.": "Her birine bir amaç ve bir plan ver: kâr al, stop ve ne kadar tutacağın.",
-  "Each trade shows against its plan.": "Her işlem kendi planıyla birlikte gösterilir.",
   "How your weeks and months are going, on the days you trade.": "İşlem yaptığınız günlere göre haftalarınızın ve aylarınızın nasıl gittiği.",
   "A review each week and month, from your own numbers.": "Kendi rakamlarınızdan çıkan haftalık ve aylık bir değerlendirme.",
   "It describes; it never tells you what to do.": "Durumu anlatır; asla ne yapmanız gerektiğini söylemez.",
@@ -5165,7 +5161,6 @@
   "Open {name} →": "{name} aç →",
   "Play the video: {title}": "Videoyu oynat: {title}",
   "Watch: {title}": "İzle: {title}",
-  "More detail": "Daha fazla ayrıntı",
   "{tab}: a screenshot": "{tab}: bir ekran görüntüsü",
   "The full guide": "Tam kılavuz"
 }

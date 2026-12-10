@@ -5022,7 +5022,6 @@
   "The funnel view": "La vista del embudo",
   "A check more than two hours overdue is marked, so an old answer can't pass for a current one.": "Se marca una revisión con más de dos horas de retraso, para que una respuesta vieja no pase por actual.",
   "Days you don't trade are days off; they never count against you.": "Los días en que no operas son días libres; nunca cuentan en tu contra.",
-  "Copied trades are left out, as they follow someone else's decisions.": "Las operaciones copiadas se dejan fuera, porque siguen las decisiones de otra persona.",
   "Overview and Review": "Resumen y Repaso",
   "Carry a point from a review into today's course with one tap.": "Lleva un punto de un repaso al rumbo de hoy con un solo toque.",
   "Kinds of alert": "Tipos de alerta",
@@ -5142,9 +5141,6 @@
   "Each day's video, Morning Outlook and Passage Plan.": "El video de cada día, el Panorama matinal y el Passage Plan.",
   "Chart today's course: a few points to keep to.": "Traza el rumbo de hoy: unos pocos puntos que seguir.",
   "Check in that evening: your mood, a few tags and a line about the day.": "Haz tu registro esa noche: tu ánimo, algunas etiquetas y una línea sobre el día.",
-  "Your own trades from the platforms you connect.": "Tus propias operaciones de las plataformas que conectes.",
-  "Give each a purpose and a plan: take-profit, stop and how long to hold.": "Dale a cada una un propósito y un plan: toma de ganancias, stop y cuánto tiempo mantenerla.",
-  "Each trade shows against its plan.": "Cada operación se muestra frente a su plan.",
   "How your weeks and months are going, on the days you trade.": "Cómo van tus semanas y tus meses, en los días en que operas.",
   "A review each week and month, from your own numbers.": "Un repaso cada semana y cada mes, con tus propios números.",
   "It describes; it never tells you what to do.": "Describe; nunca te dice qué hacer.",
@@ -5165,7 +5161,6 @@
   "Open {name} →": "Abrir {name} →",
   "Play the video: {title}": "Reproducir el vídeo: {title}",
   "Watch: {title}": "Ver: {title}",
-  "More detail": "Más detalle",
   "{tab}: a screenshot": "{tab}: una captura de pantalla",
   "The full guide": "La guía completa"
 }

@@ -56,6 +56,12 @@ export default function Help({ topic, account }) {
 const SHOT = (id, night, phone) => `${SUPABASE_URL.replace(/\/$/, "")}/storage/v1/object/public/briefings/help/shots/${id}_${night ? "night" : "day"}_${phone ? "phone" : "desktop"}.jpg`;
 const findVideo = (series, slug) => { for (const s of series || []) { const v = s.videos.find((x) => x.slug === slug); if (v) return { ...v, series: s.key }; } return null; };
 
+const LINKS = () => ({ [T("Snapshot")]: "#snapshot", [T("Watchlists")]: "#signals/crypto", [T("Tides")]: "#tides", [T("Ripples")]: "#ripples",
+  [T("Canvas")]: "#canvas", [T("Journal")]: "#journal", [T("Settings")]: "#settings", [T("Signal Groups")]: "#canvas/groups",
+  [T("Signal Sets")]: "#canvas/sets", [T("Radar Scan")]: "#canvas/radar", [T("Funnels")]: "#canvas/funnels", [T("Soundings")]: "#canvas/soundings",
+  [T("Daily log")]: "#journal/day", [T("Trade log")]: "#journal/trades", [T("Review")]: "#journal/review", [T("Market sentiment")]: "#mood/crypto",
+  [T("Alerts & email")]: "#settings/alerts", [T("Training videos")]: "#help/videos" });
+
 function Topic({ t, series, play }) {
   const [tab, setTab] = useState(0);
   const [noShot, setNoShot] = useState({});
@@ -88,18 +94,23 @@ function Topic({ t, series, play }) {
       <div className="hv2body" role="tabpanel">
         <div className="hv2text">
           <ol className="hv2pts">{cur.points.map((p, i) => <li key={i}>{p}</li>)}</ol>
-          {cur.more && <details className="hv2more"><summary>{T("More detail")}</summary><Markdown text={cur.more} /></details>}
+          {cur.more && <div className="hv2note"><Markdown text={cur.more} links={LINKS()} /></div>}
           {tabVideo && <button type="button" className="linkish hv2watch" onClick={() => play(tabVideo)}><Icon n="play" size={15} /> {T("Watch: {title}", { title: tabVideo.title })} · {tabVideo.length}</button>}
         </div>
         {!noShot[cur.shot] && (
+          // Every tab's picture loads when the topic opens and stays in the page; a tab click only swaps which one shows,
+          // so nothing reloads (10 Dec 2026).
           <figure className="hv2shot">
-            <img key={cur.shot} src={SHOT(cur.shot, night, phone)} alt={T("{tab}: a screenshot", { tab: cur.title })} loading="lazy"
-              onError={() => setNoShot((m) => ({ ...m, [cur.shot]: true }))} />
+            {t.tabs.map((x) => x.shot && !noShot[x.shot] && (
+              <img key={x.shot} src={SHOT(x.shot, night, phone)} alt={T("{tab}: a screenshot", { tab: x.title })}
+                className={x.shot === cur.shot ? "on" : ""} aria-hidden={x.shot !== cur.shot}
+                onError={() => setNoShot((m) => ({ ...m, [x.shot]: true }))} />
+            ))}
           </figure>
         )}
       </div>
       {t.blocks && t.blocks.length > 0 && (
-        <details className="hv2full"><summary>{T("The full guide")}</summary>{t.blocks.map((b, i) => <Markdown key={i} text={b} />)}</details>
+        <details className="hv2full"><summary>{T("The full guide")}</summary>{t.blocks.map((b, i) => <Markdown key={i} text={b} links={LINKS()} />)}</details>
       )}
     </div>
   );

@@ -5022,7 +5022,6 @@
   "The funnel view": "퍼널 보기",
   "A check more than two hours overdue is marked, so an old answer can't pass for a current one.": "확인이 2시간 넘게 늦어지면 표시해요. 오래된 결과가 최신 결과처럼 보이지 않게 하려는 거예요.",
   "Days you don't trade are days off; they never count against you.": "거래하지 않은 날은 쉬는 날이에요. 불리하게 계산되지 않아요.",
-  "Copied trades are left out, as they follow someone else's decisions.": "따라 한 거래는 다른 사람의 결정을 따른 것이라 제외돼요.",
   "Overview and Review": "개요와 리뷰",
   "Carry a point from a review into today's course with one tap.": "리뷰에서 얻은 포인트를 한 번의 탭으로 오늘의 항로에 반영해 보세요.",
   "Kinds of alert": "알림 종류",
@@ -5142,9 +5141,6 @@
   "Each day's video, Morning Outlook and Passage Plan.": "매일의 영상, 모닝 아웃룩, Passage Plan이에요.",
   "Chart today's course: a few points to keep to.": "오늘의 항로를 그려요. 지킬 점 몇 가지예요.",
   "Check in that evening: your mood, a few tags and a line about the day.": "그날 저녁에 체크인해요. 기분, 태그 몇 개, 하루를 한 줄로 적어요.",
-  "Your own trades from the platforms you connect.": "연결한 플랫폼에서 가져온 내 거래예요.",
-  "Give each a purpose and a plan: take-profit, stop and how long to hold.": "각 거래에 목적과 계획을 정해요. 익절, 손절, 보유 기간이에요.",
-  "Each trade shows against its plan.": "각 거래가 계획과 함께 표시돼요.",
   "How your weeks and months are going, on the days you trade.": "거래한 날을 기준으로, 주간과 월간 성과가 어떤지 보여줘요.",
   "A review each week and month, from your own numbers.": "매주, 매월 내 수치를 바탕으로 한 리뷰를 보여줘요.",
   "It describes; it never tells you what to do.": "상황을 설명해 줄 뿐, 무엇을 하라고 알려주지는 않아요.",
@@ -5165,7 +5161,6 @@
   "Open {name} →": "{name} 열기 →",
   "Play the video: {title}": "영상 재생: {title}",
   "Watch: {title}": "시청하기: {title}",
-  "More detail": "자세히 보기",
   "{tab}: a screenshot": "{tab}: 스크린샷",
   "The full guide": "전체 가이드"
 }

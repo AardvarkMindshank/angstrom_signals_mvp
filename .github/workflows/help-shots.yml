@@ -7,6 +7,10 @@ on:
       only:
         description: "Only these shots, comma-separated (empty: all)"
         default: ""
+      check:
+        description: "Instead: photograph every Help topic (each tab and the full guide) for review"
+        type: boolean
+        default: false
 concurrency:
   group: live-videos
   cancel-in-progress: false
@@ -25,13 +29,21 @@ jobs:
       - run: npm install --no-save --silent playwright@1.63.0 && npx playwright install --with-deps chromium > /dev/null
       - run: pip install -q -r requirements.txt
       - run: python web/scripts/help.py              # writes web/public/help/shots.json
+      - name: Check the Help pages
+        if: inputs.check
+        env:
+          DEMO_EMAIL: ${{ secrets.DEMO_EMAIL }}
+          DEMO_PASSWORD: ${{ secrets.DEMO_PASSWORD }}
+        run: node video/help_check.js out/help_shots
       - name: Take the screenshots
+        if: ${{ !inputs.check }}
         env:
           DEMO_EMAIL: ${{ secrets.DEMO_EMAIL }}
           DEMO_PASSWORD: ${{ secrets.DEMO_PASSWORD }}
           ONLY: ${{ inputs.only }}
         run: node video/help_shots.js out/help_shots
       - name: Put them in storage
+        if: ${{ !inputs.check }}
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}

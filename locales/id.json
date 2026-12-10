@@ -5022,7 +5022,6 @@
   "The funnel view": "Tampilan corong",
   "A check more than two hours overdue is marked, so an old answer can't pass for a current one.": "Pemeriksaan yang terlambat lebih dari dua jam diberi tanda, sehingga jawaban lama tidak bisa dianggap sebagai jawaban terkini.",
   "Days you don't trade are days off; they never count against you.": "Hari saat Anda tidak trading adalah hari libur; hari itu tidak pernah dihitung merugikan Anda.",
-  "Copied trades are left out, as they follow someone else's decisions.": "Trade hasil salinan tidak disertakan, karena mengikuti keputusan orang lain.",
   "Overview and Review": "Ringkasan dan Ulasan",
   "Carry a point from a review into today's course with one tap.": "Bawa satu poin dari ulasan ke rute hari ini hanya dengan satu ketukan.",
   "Kinds of alert": "Jenis peringatan",
@@ -5142,9 +5141,6 @@
   "Each day's video, Morning Outlook and Passage Plan.": "Video harian, Prospek Pagi, dan Passage Plan.",
   "Chart today's course: a few points to keep to.": "Rancang arah hari ini: beberapa poin untuk dipegang.",
   "Check in that evening: your mood, a few tags and a line about the day.": "Isi di malam harinya: suasana hati Anda, beberapa tag, dan satu kalimat tentang hari itu.",
-  "Your own trades from the platforms you connect.": "Trade Anda sendiri dari platform yang Anda hubungkan.",
-  "Give each a purpose and a plan: take-profit, stop and how long to hold.": "Beri setiap trade tujuan dan rencana: take-profit, stop, dan berapa lama menahannya.",
-  "Each trade shows against its plan.": "Setiap trade ditampilkan beserta rencananya.",
   "How your weeks and months are going, on the days you trade.": "Bagaimana perkembangan minggu dan bulan Anda, pada hari-hari Anda trading.",
   "A review each week and month, from your own numbers.": "Ulasan setiap minggu dan bulan, dari angka Anda sendiri.",
   "It describes; it never tells you what to do.": "Ini hanya menjelaskan; tidak pernah menyuruh Anda melakukan apa pun.",
@@ -5165,7 +5161,6 @@
   "Open {name} →": "Buka {name} →",
   "Play the video: {title}": "Putar video: {title}",
   "Watch: {title}": "Tonton: {title}",
-  "More detail": "Detail lebih lanjut",
   "{tab}: a screenshot": "{tab}: tangkapan layar",
   "The full guide": "Panduan lengkap"
 }

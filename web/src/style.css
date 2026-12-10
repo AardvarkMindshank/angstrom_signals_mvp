@@ -3289,14 +3289,18 @@ html.night .funbell.lit { background: rgba(224,165,38,.15); border-color: rgba(2
 .hv2pts { margin: 0; padding: 0; list-style: none; counter-reset: hv2; display: flex; flex-direction: column; gap: 14px; }
 .hv2pts li { counter-increment: hv2; position: relative; padding-left: 36px; font-size: 15.5px; line-height: 1.55; }
 .hv2pts li::before { content: counter(hv2); position: absolute; left: 0; top: 1px; width: 24px; height: 24px; border-radius: 50%; background: var(--ang-field); color: var(--ang-text); font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.hv2note { padding: 10px 14px; border-radius: 12px; background: var(--ang-field); }
+.hv2note .md { font-size: 14px; } .hv2note .md p { margin: 0; }
 .hv2more, .hv2full { padding: 12px 14px; border-radius: 12px; border: 1px solid var(--ang-border); background: var(--ang-surface); }
 .hv2more summary, .hv2full summary { cursor: pointer; font-weight: 600; color: var(--t-blue, #1d4ed8); }
 .hv2watch { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; }
 .hv2shot { flex: 1 1 360px; margin: 0; min-width: 0; }
-.hv2shot img { width: 100%; border-radius: 14px; border: 1px solid var(--ang-border); display: block; }
+.hv2shot img { width: 100%; border-radius: 14px; border: 1px solid var(--ang-border); display: none; }
+.hv2shot img.on { display: block; }
 @media (max-width: 700px) {
   .hv2vid { flex-basis: 100%; }
   .hv2tabs { flex-wrap: nowrap; overflow-x: auto; border-bottom: 0; gap: 6px; }
   .hv2tabs button { flex: none; min-height: 40px; border: 1px solid var(--ang-border); border-radius: 999px; }
   .hv2tabs button.on { background: var(--ang-text); color: var(--ang-surface); border-color: var(--ang-text); }
 }
+.md a.mdlink { color: var(--t-blue, #1d4ed8); text-decoration: none; } .md a.mdlink b { color: inherit; } .md a.mdlink:hover { text-decoration: underline; }

@@ -5022,7 +5022,6 @@
   "The funnel view": "ファネル表示",
   "A check more than two hours overdue is marked, so an old answer can't pass for a current one.": "2時間以上遅れているチェックには印がつきます。古い答えが最新の答えに見えることはありません。",
   "Days you don't trade are days off; they never count against you.": "取引しない日は休みの日です。あなたに不利には数えられません。",
-  "Copied trades are left out, as they follow someone else's decisions.": "コピーした取引は、他の人の判断に従ったものなので、除かれます。",
   "Overview and Review": "概要とレビュー",
   "Carry a point from a review into today's course with one tap.": "レビューのポイントを、ワンタップで今日の方針に取り入れられます。",
   "Kinds of alert": "アラートの種類",
@@ -5142,9 +5141,6 @@
   "Each day's video, Morning Outlook and Passage Plan.": "毎日の動画、モーニング・アウトルック、Passage Planです。",
   "Chart today's course: a few points to keep to.": "今日の進路を描きます。守るべきポイントがいくつかあります。",
   "Check in that evening: your mood, a few tags and a line about the day.": "その夜に記録します。気分、いくつかのタグ、その日についてのひと言です。",
-  "Your own trades from the platforms you connect.": "連携したプラットフォームからの、あなた自身の取引です。",
-  "Give each a purpose and a plan: take-profit, stop and how long to hold.": "それぞれに目的とプランを設定します。利確、損切り、保有期間です。",
-  "Each trade shows against its plan.": "各トレードは、その計画と並べて表示されます。",
   "How your weeks and months are going, on the days you trade.": "トレードした日をもとに、週ごと・月ごとの調子がわかります。",
   "A review each week and month, from your own numbers.": "あなた自身の数字から、毎週・毎月のレビューが届きます。",
   "It describes; it never tells you what to do.": "状況を説明するだけです。何をすべきかは指示しません。",
@@ -5165,7 +5161,6 @@
   "Open {name} →": "{name} を開く →",
   "Play the video: {title}": "動画を再生:{title}",
   "Watch: {title}": "動画を見る:{title}",
-  "More detail": "さらに詳しく",
   "{tab}: a screenshot": "{tab}:スクリーンショット",
   "The full guide": "完全ガイド"
 }

@@ -242,10 +242,10 @@ def main() -> None:
 
 
 def shots() -> dict:
-    """{shot id: {page, sel}}: each tab's screenshot, taken by video/help_shots.js (day and night, desktop and phone)."""
+    """{shot id: {page, sel, click}}: each tab's screenshot, taken by video/help_shots.js (day and night, desktop and phone)."""
     import help_topics as ht
 
-    return {f"{key}_{tab[0]}": {"page": tab[4][0], "sel": tab[4][1]}
+    return {f"{key}_{tab[0]}": {"page": tab[4][0], "sel": tab[4][1], "click": list(tab[4][2:])}
             for key in ht.ORDER for tab in ht.TOPICS[key]["tabs"]}
 
 
@@ -261,6 +261,11 @@ def topics_v2(code: str, old: list) -> list:
         for key in ht.ORDER:
             spec = ht.TOPICS[key]
             base = by_key.get(key) or {"key": key, "title": t(ht.TITLES[key][0]), "icon": ht.TITLES[key][1], "blocks": []}
+            for other in ht.MERGED.get(key, []):         # e.g. the old Funnels guide, now under Canvas
+                if other in by_key:
+                    base = {**base, "blocks": list(base.get("blocks") or []) + list(by_key[other].get("blocks") or [])}
+            if key in ht.NO_FULL_GUIDE:                   # its tabs say it all; the old text would only repeat them
+                base = {**base, "blocks": []}
             out.append({**base, "lead": t(spec["lead"]), "open": spec["open"], "video": spec["video"],
                         "tabs": [{"key": k, "title": t(title), "points": [t(p) for p in points], "more": t(more),
                                   "shot": f"{key}_{k}", "video": video}

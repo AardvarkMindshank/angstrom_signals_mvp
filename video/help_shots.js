@@ -37,19 +37,52 @@ async function signIn(page) {
         const s = shots[id];
         try {
           if (s.page !== last) {
-            await page.evaluate((k) => { location.hash = "#" + k; }, s.page);
-            await page.waitForTimeout(9000);
+            if (await page.evaluate((k) => location.hash === "#" + k, s.page)) await page.reload();   // clicked before: start fresh
+            else await page.evaluate((k) => { location.hash = "#" + k; }, s.page);
+            await page.waitForTimeout(3000);
+            // wait until the page has drawn: no "Loading…" left in the main area (up to 60 s), then let charts settle
+            await page.waitForFunction(() => { const m = document.querySelector("main") || document.body;
+              return m.innerText.length > 200 && !/Loading…|Loading\.\.\./.test(m.innerText); }, null, { timeout: 60000 })
+              .catch(() => console.log(`still loading: ${s.page}`));
+            await page.waitForTimeout(4000);
             last = s.page;
           }
           await page.addStyleTag({ content: HIDE });
-          await page.evaluate(() => window.scrollTo(0, 0));
-          if (s.sel) {
-            const el = page.locator(s.sel).first();
-            if (await el.count()) { await el.scrollIntoViewIfNeeded().catch(() => {}); await page.evaluate(() => window.scrollBy(0, -70)); }
+          for (const c of s.click || []) {                       // e.g. the chart's Technical or Pro button
+            const b = page.locator(c).first();
+            if (await b.count()) { await b.click({ timeout: 5000 }).catch(() => {}); await page.waitForTimeout(2500); }
+            else console.log(`click missing: ${id} ${c}`);
+            last = null;                                          // the page has changed: reload it for the next shot
           }
+          await page.evaluate(() => window.scrollTo(0, 0));
           await page.mouse.move(5, 5);
+          let clip = null;
+          if (s.sel) {
+            // the part of the page the tab is about: of everything matching, the smallest visible box (the card itself,
+            // not the page around it), photographed on its own
+            const all = page.locator(s.sel);
+            let best = null;
+            for (let i = 0; i < Math.min(await all.count(), 30); i++) {
+              const el = all.nth(i);
+              if (!(await el.isVisible())) continue;
+              const b = await el.boundingBox();
+              if (b && b.width > 40 && b.height > 20 && (!best || b.width * b.height < best.a)) best = { el, a: b.width * b.height };
+            }
+            if (best) {
+              await best.el.scrollIntoViewIfNeeded().catch(() => {});
+              await page.waitForTimeout(1200);
+              const b = await best.el.boundingBox();
+              b.y += await page.evaluate(() => window.scrollY);        // the clip is on the whole page, not the window
+              const vp = page.viewportSize();
+              const pad = 12, top = Math.max(0, b.y - pad);
+              const maxH = Math.round(vp.height * 1.4);
+              clip = { x: Math.max(0, b.x - pad), y: top, width: Math.min(vp.width - Math.max(0, b.x - pad), b.width + 2 * pad),
+                       height: Math.min(maxH, b.height + 2 * pad) };
+            } else console.log(`sel missing: ${id} ${s.sel}`);
+          }
           await page.waitForTimeout(900);
-          await page.screenshot({ path: path.join(out, `${id}_${theme}_${device}.jpg`), type: "jpeg", quality: 80 });
+          await page.screenshot({ path: path.join(out, `${id}_${theme}_${device}.jpg`), type: "jpeg", quality: 80,
+                                  ...(clip ? { clip, fullPage: true } : {}) });
           done++;
         } catch (e) {
           failed++;

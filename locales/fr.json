@@ -5022,7 +5022,6 @@
   "The funnel view": "La vue de l'entonnoir",
   "A check more than two hours overdue is marked, so an old answer can't pass for a current one.": "Une vérification en retard de plus de deux heures est signalée, pour qu'une vieille réponse ne passe pas pour une réponse actuelle.",
   "Days you don't trade are days off; they never count against you.": "Les jours où vous ne tradez pas sont des jours de repos ; ils ne comptent jamais contre vous.",
-  "Copied trades are left out, as they follow someone else's decisions.": "Les trades copiés sont exclus, car ils suivent les décisions de quelqu'un d'autre.",
   "Overview and Review": "Aperçu et Revue",
   "Carry a point from a review into today's course with one tap.": "Reprenez un point d'une revue dans votre route du jour d'un seul toucher.",
   "Kinds of alert": "Types d'alertes",
@@ -5142,9 +5141,6 @@
   "Each day's video, Morning Outlook and Passage Plan.": "La vidéo de chaque jour, les Perspectives du matin et le Passage Plan.",
   "Chart today's course: a few points to keep to.": "Tracez la route du jour : quelques points à respecter.",
   "Check in that evening: your mood, a few tags and a line about the day.": "Faites le point le soir : votre humeur, quelques tags et une ligne sur la journée.",
-  "Your own trades from the platforms you connect.": "Vos propres trades des plateformes que vous connectez.",
-  "Give each a purpose and a plan: take-profit, stop and how long to hold.": "Donnez à chacun un but et un plan : prise de profit, stop et durée de détention.",
-  "Each trade shows against its plan.": "Chaque trade est comparé à son plan.",
   "How your weeks and months are going, on the days you trade.": "Comment se passent vos semaines et vos mois, les jours où vous tradez.",
   "A review each week and month, from your own numbers.": "Une revue chaque semaine et chaque mois, à partir de vos propres chiffres.",
   "It describes; it never tells you what to do.": "Il décrit ; il ne vous dit jamais quoi faire.",
@@ -5165,7 +5161,6 @@
   "Open {name} →": "Ouvrir {name} →",
   "Play the video: {title}": "Lire la vidéo : {title}",
   "Watch: {title}": "Regarder : {title}",
-  "More detail": "Plus de détails",
   "{tab}: a screenshot": "{tab} : une capture d'écran",
   "The full guide": "Le guide complet"
 }

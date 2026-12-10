@@ -5022,7 +5022,6 @@
   "The funnel view": "Chế độ xem phễu",
   "A check more than two hours overdue is marked, so an old answer can't pass for a current one.": "Lần kiểm tra trễ hơn hai giờ sẽ được đánh dấu, để một kết quả cũ không bị nhầm là kết quả hiện tại.",
   "Days you don't trade are days off; they never count against you.": "Những ngày bạn không giao dịch là ngày nghỉ; chúng không bao giờ bị tính chống lại bạn.",
-  "Copied trades are left out, as they follow someone else's decisions.": "Các lệnh sao chép bị loại ra, vì chúng làm theo quyết định của người khác.",
   "Overview and Review": "Tổng quan và Đánh giá",
   "Carry a point from a review into today's course with one tap.": "Chỉ một chạm để đưa một điểm từ phần Đánh giá vào lộ trình hôm nay.",
   "Kinds of alert": "Các loại cảnh báo",
@@ -5142,9 +5141,6 @@
   "Each day's video, Morning Outlook and Passage Plan.": "Video mỗi ngày, Triển vọng buổi sáng và Passage Plan.",
   "Chart today's course: a few points to keep to.": "Vạch ra lộ trình hôm nay: vài điểm cần bám theo.",
   "Check in that evening: your mood, a few tags and a line about the day.": "Ghi lại vào buổi tối: tâm trạng của bạn, vài thẻ và một dòng về ngày hôm đó.",
-  "Your own trades from the platforms you connect.": "Các giao dịch của chính bạn từ những nền tảng bạn kết nối.",
-  "Give each a purpose and a plan: take-profit, stop and how long to hold.": "Đặt cho mỗi giao dịch một mục đích và một kế hoạch: chốt lời, cắt lỗ và thời gian nắm giữ.",
-  "Each trade shows against its plan.": "Mỗi giao dịch được so sánh với kế hoạch của nó.",
   "How your weeks and months are going, on the days you trade.": "Các tuần và các tháng của bạn đang diễn ra thế nào, tính theo những ngày bạn giao dịch.",
   "A review each week and month, from your own numbers.": "Một bản đánh giá mỗi tuần và mỗi tháng, dựa trên số liệu của chính bạn.",
   "It describes; it never tells you what to do.": "Nó chỉ mô tả; không bao giờ bảo bạn phải làm gì.",
@@ -5165,7 +5161,6 @@
   "Open {name} →": "Mở {name} →",
   "Play the video: {title}": "Phát video: {title}",
   "Watch: {title}": "Xem: {title}",
-  "More detail": "Xem chi tiết hơn",
   "{tab}: a screenshot": "{tab}: ảnh chụp màn hình",
   "The full guide": "Hướng dẫn đầy đủ"
 }

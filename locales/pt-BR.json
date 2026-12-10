@@ -5022,7 +5022,6 @@
   "The funnel view": "A visão do funil",
   "A check more than two hours overdue is marked, so an old answer can't pass for a current one.": "Uma verificação atrasada em mais de duas horas é marcada, para que uma resposta antiga não passe por atual.",
   "Days you don't trade are days off; they never count against you.": "Dias em que você não opera são dias de folga; eles nunca contam contra você.",
-  "Copied trades are left out, as they follow someone else's decisions.": "Operações copiadas ficam de fora, pois seguem as decisões de outra pessoa.",
   "Overview and Review": "Visão geral e Revisão",
   "Carry a point from a review into today's course with one tap.": "Leve um ponto de uma revisão para o rumo de hoje com um toque.",
   "Kinds of alert": "Tipos de alerta",
@@ -5142,9 +5141,6 @@
   "Each day's video, Morning Outlook and Passage Plan.": "O vídeo de cada dia, o Panorama da manhã e o Passage Plan.",
   "Chart today's course: a few points to keep to.": "Trace o rumo de hoje: alguns pontos a seguir.",
   "Check in that evening: your mood, a few tags and a line about the day.": "Volte à noite: seu humor, algumas tags e uma linha sobre o dia.",
-  "Your own trades from the platforms you connect.": "Seus próprios trades das plataformas que você conecta.",
-  "Give each a purpose and a plan: take-profit, stop and how long to hold.": "Dê a cada um um propósito e um plano: take-profit, stop e por quanto tempo manter.",
-  "Each trade shows against its plan.": "Cada trade aparece comparado com o seu plano.",
   "How your weeks and months are going, on the days you trade.": "Como estão suas semanas e meses, nos dias em que você opera.",
   "A review each week and month, from your own numbers.": "Uma revisão por semana e por mês, feita com os seus próprios números.",
   "It describes; it never tells you what to do.": "Ele descreve; nunca diz o que você deve fazer.",
@@ -5165,7 +5161,6 @@
   "Open {name} →": "Abrir {name} →",
   "Play the video: {title}": "Reproduzir o vídeo: {title}",
   "Watch: {title}": "Assista: {title}",
-  "More detail": "Mais detalhes",
   "{tab}: a screenshot": "{tab}: uma captura de tela",
   "The full guide": "O guia completo"
 }

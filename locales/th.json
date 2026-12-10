@@ -5022,7 +5022,6 @@
   "The funnel view": "มุมมองฟันเนล",
   "A check more than two hours overdue is marked, so an old answer can't pass for a current one.": "การตรวจที่เลยกำหนดเกินสองชั่วโมงจะมีเครื่องหมายกำกับ เพื่อไม่ให้คำตอบเก่าถูกเข้าใจผิดว่าเป็นคำตอบปัจจุบัน",
   "Days you don't trade are days off; they never count against you.": "วันที่คุณไม่เทรดคือวันหยุด และจะไม่ถูกนับเป็นข้อเสียของคุณ",
-  "Copied trades are left out, as they follow someone else's decisions.": "เทรดที่คัดลอกมาจะไม่ถูกนับรวม เพราะเป็นไปตามการตัดสินใจของคนอื่น",
   "Overview and Review": "ภาพรวมและรีวิว",
   "Carry a point from a review into today's course with one tap.": "นำข้อสังเกตจากรีวิวมาใช้ในแผนของวันนี้ได้ด้วยการแตะครั้งเดียว",
   "Kinds of alert": "ประเภทของการแจ้งเตือน",
@@ -5142,9 +5141,6 @@
   "Each day's video, Morning Outlook and Passage Plan.": "วิดีโอของแต่ละวัน มุมมองยามเช้า และ Passage Plan",
   "Chart today's course: a few points to keep to.": "วางเส้นทางของวันนี้: ไม่กี่ข้อที่ควรยึดไว้",
   "Check in that evening: your mood, a few tags and a line about the day.": "เช็กอินตอนเย็นวันนั้น: อารมณ์ของคุณ แท็กสองสามอัน และสรุปวันสั้น ๆ หนึ่งบรรทัด",
-  "Your own trades from the platforms you connect.": "เทรดของคุณเองจากแพลตฟอร์มที่คุณเชื่อมต่อ",
-  "Give each a purpose and a plan: take-profit, stop and how long to hold.": "ตั้งเป้าหมายและแผนให้แต่ละรายการ: จุดทำกำไร จุดตัดขาดทุน และระยะเวลาที่จะถือ",
-  "Each trade shows against its plan.": "แต่ละเทรดจะแสดงเทียบกับแผนของคุณ",
   "How your weeks and months are going, on the days you trade.": "ดูว่าสัปดาห์และเดือนของคุณเป็นอย่างไร ในวันที่คุณเทรด",
   "A review each week and month, from your own numbers.": "รีวิวทุกสัปดาห์และทุกเดือน จากตัวเลขของคุณเอง",
   "It describes; it never tells you what to do.": "แค่อธิบายให้ฟัง ไม่เคยบอกว่าคุณควรทำอะไร",
@@ -5165,7 +5161,6 @@
   "Open {name} →": "เปิด {name} →",
   "Play the video: {title}": "เล่นวิดีโอ: {title}",
   "Watch: {title}": "ดู: {title}",
-  "More detail": "รายละเอียดเพิ่มเติม",
   "{tab}: a screenshot": "{tab}: ภาพหน้าจอ",
   "The full guide": "คู่มือฉบับเต็ม"
 }
