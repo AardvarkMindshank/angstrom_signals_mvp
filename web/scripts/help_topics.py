@@ -306,26 +306,38 @@ TOPICS = {
         ],
     },
     "social": {
-        "lead": mark("Social and the Navigator open on the right: members' comments, chat, and an AI that answers questions about the app's readings."),
+        "lead": mark("Social opens on the right of every page: members' comments and the chat."),
         "open": "snapshot", "video": "u1-social",
         "tabs": [
             ("social", mark("Social"), [
                 mark("Comments on sentiment scores, newest first."),
                 mark("Chat with everyone, your communities, or one person privately."),
                 mark("Your social score grows with each thumbs up from others."),
-            ], mark("Open it with the arrow on the right edge; Pin keeps it open beside the page."), ("asset/Crypto%7Cbitcoin/news", 'section:has-text("Comments")'), None),
-            ("navigator", mark("The Navigator"), [
-                mark("Ask about any reading, the Tides or the calendar."),
-                mark("It answers from the app's own readings and explains them."),
-                mark("It can open the training video that shows the answer."),
-            ], mark("It describes conditions; it doesn't give advice."), ("tides", ".tnote"), "u2-navigator"),
+            ], mark("Open it with the arrow on the right edge; Pin keeps it open beside the page."), ("snapshot", "aside.sidepanel.open", 'button.panelbtn:has-text("Social")'), None),
         ],
     },
 }
 
+# The AI Navigator, its own topic (10 Dec 2026): it was hidden inside Social.
+TOPICS["navigator"] = {
+    "lead": mark("The AI Navigator answers questions about MarketNavi: what a reading means, where to find something, or how to test an idea."),
+    "open": "snapshot", "video": "u2-navigator",
+    "tabs": [
+        ("ask", mark("Asking"), [
+            mark("Open it with the Navigator button at the top right of any page."),
+            mark("Or type a question in Search (Ctrl K) and choose Ask the AI Navigator."),
+            mark("It knows which page you're on, so a short \"why?\" is about what you see."),
+        ], mark("Your recent questions are kept on this device; open one again, or forget them."), ("tides", "aside.sidepanel.open", 'button.panelbtn:has-text("Navigator")'), None),
+        ("can", mark("What it can do"), [
+            mark("Explain an asset's readings, the Tides and the calendar, from the app's own figures."),
+            mark("Check which of your Sets say Yes on an asset, or draft a new Set from an idea."),
+            mark("Open the training video that shows the answer."),
+        ], mark("It describes conditions; it never gives buy or sell calls. There is a daily limit on questions."), ("tides", ".tnote"), "u2-navigator"),
+    ],
+}
 ORDER = ["start", "snapshot", "signals", "asset", "chart", "sentiment", "tides", "ripples", "lattice",
-         "journal", "alerts", "social"]
-TITLES = {"snapshot": (mark("📷 Snapshot"), "camera"), "asset": (mark("🔎 An asset's page"), "search")}
+         "journal", "alerts", "social", "navigator"]
+TITLES = {"navigator": (mark("✨ AI Navigator"), "sparkles"), "snapshot": (mark("📷 Snapshot"), "camera"), "asset": (mark("🔎 An asset's page"), "search")}
 NO_FULL_GUIDE = {"start"}
 # Funnels live on the Canvas page, so their Help is the Canvas topic's Funnels tab; the old Funnels guide joins Canvas's full guide.
 MERGED = {"lattice": ["funnels"]}

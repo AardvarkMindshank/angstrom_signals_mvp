@@ -12,7 +12,7 @@ import { SUPABASE_URL } from "../../lib/supabase.js";
 // 📖 Help and guides: the topics down the left (as Settings), each the same explanation the classic app gives, in
 // the member's language (web/scripts/help.py writes them at build time), and the training videos.
 // The topics' icons (named in web/scripts/help.py), listed so web/scripts/icons.py copies them.
-export const HELP_ICONS = ["mail", "life-buoy", "info", "file-text", "lock", "triangle-exclamation-point", "receipt", "external-link", "message-square-text", "lightbulb", "image", "rocket", "trending-up", "chart-column", "newspaper", "waves-horizontal", "puzzle", "funnel", "bell", "message-circle", "clapperboard", "radio", "camera", "search", "play"];
+export const HELP_ICONS = ["mail", "life-buoy", "info", "file-text", "lock", "triangle-exclamation-point", "receipt", "external-link", "message-square-text", "lightbulb", "image", "rocket", "trending-up", "chart-column", "newspaper", "waves-horizontal", "puzzle", "funnel", "bell", "message-circle", "clapperboard", "radio", "camera", "search", "play", "sparkles"];
 const load = helpData;
 
 export default function Help({ topic, account }) {
