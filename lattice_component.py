@@ -175,7 +175,7 @@ html.angstrom-night .lat select option{color:#f3f4f6;background:#1f2937}
 .lat details.prov{border:1px solid rgba(127,127,127,.3);border-radius:10px;padding:4px 8px;margin:6px 0 8px;
   background:rgba(127,127,127,.04)}
 .lat details.prov>summary{cursor:pointer;font-size:12px;letter-spacing:.04em;opacity:.8;padding:6px 0;min-height:28px}
-@media (max-width:640px){.lat .lib{max-width:none;flex-basis:100%;max-height:380px}.lat .mid{flex-basis:100%}.lat .split{display:none}}
+@media (max-width:640px){.lat .lib{max-width:none;flex-basis:100%;max-height:380px}.lat:not(.prism):not(.fun) .lib{max-height:none;overflow:visible}.lat .mid{flex-basis:100%}.lat .split{display:none}}
 """ + canvas_tiles.CSS + """
 .lat .nonebox{border:1.5px solid #9a2a33 !important;background:rgba(154,42,51,.05)}
 .lat .nonebox .lbl{background:#9a2a33;color:#fff}
@@ -239,7 +239,9 @@ FAMILY_JS = r"""
       holder.replaceChildren();
       fams.forEach((f) => {
         const box = el("details", "idea fam");
-        box.open = !!q || !!pick || !mem.shut[f.key];
+        // On a phone the families start folded (their headings make a short list) until opened (10 Dec 2026).
+        const shut = f.key in mem.shut ? mem.shut[f.key] : window.innerWidth <= 640;
+        box.open = !!q || !!pick || !shut;
         box.addEventListener("toggle", () => { if (!q && !pick) mem.shut[f.key] = !box.open; });
         const sum = el("summary", "");
         sum.appendChild(el("span", "cnt", String(f.signals.length)));
