@@ -119,7 +119,7 @@ function History({ scan, onClose }) {
     let gone = false;
     call("/prism/history/chart", { method: "POST", timeout: 120000,
       body: { scan, top, years, show_no: showNo, dark: document.documentElement.classList.contains("night"), lang } })
-      .then((d) => { if (!gone) { setView(d); if (d.top && d.top !== top) setTop(d.top); } })
+      .then((d) => { if (!gone) setView(d); })            // "top" stays the member's own pick; until then the service chooses
       .catch(() => !gone && setMsg(T("That didn't work just now. Please try again.")));
     return () => { gone = true; };
   }, [sum && sum.scan, top, years, showNo, readyKey, sum && sum.assets.length]);   // assets joining after the first look are drawn too

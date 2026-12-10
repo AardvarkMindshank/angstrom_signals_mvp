@@ -392,7 +392,9 @@ def history_chart(db, uid: str, scan_id: str, top: str, years: str, dark: bool, 
         if not rows:
             return {"status": "ok", "chart": None, "message": i18n.t("No long daily history was available for these assets.")}
         names = {r["key"]: r for r in rows}
-        top = top if top in names else rows[0]["key"]
+        # Until a member picks one, the asset that said Yes on the most days is on top, so the bands can be seen
+        # (10 Dec 2026: the first asset, often with no Yes at all, showed an empty chart).
+        top = top if top in names else max(rows, key=lambda r: sum(1 for x in r["spans"] if x[2] == "yes"))["key"]
         summary = _summary(scan, obj, strip)
         span = years if years in summary["ready"] else "1Y"
         note = ""
