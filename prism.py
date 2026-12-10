@@ -18,6 +18,7 @@ import pandas as pd
 import signal_groups as sg
 
 MAX_ASSETS = 40
+LIVE_WORKERS = 8           # assets checked side by side by ▶ Run now
 ANSWER_TEXT = {"yes": "Yes", "no": "No", "unknown": "Unknown"}
 ANSWER_ICON = {"yes": "✅", "no": "⛔", "unknown": "❔"}
 VALUE_ICON = {"true": "✓", "false": "✗", "unknown": "?"}
@@ -240,6 +241,28 @@ def run_now(doc: dict, assets: list[tuple[str, str, str]], *, live_context, mark
         raise ValueError("This Set is not valid: " + "; ".join(errors[:3]))
     if len(assets) > MAX_ASSETS:
         raise ValueError(f"At most {MAX_ASSETS} assets per run.")
+    if replay is None and len(assets) > 1:
+        # Live: each asset fetches its own candles and readings, so they are checked side by side (10 Dec 2026: one
+        # after another, ▶ on 40 assets took over four minutes). Answers come back in the assets' order.
+        from concurrent.futures import ThreadPoolExecutor
+
+        done = [0]
+
+        def one(item):
+            kind, asset_id, name = item
+            try:
+                result = sg.evaluate_set(doc, live_context(kind, asset_id), market_context=market_context,
+                                         subject_context=live_context,
+                                         earlier=earlier_from(earlier_run, kind, asset_id) if earlier_run else None)
+            except Exception as exc:   # one asset's failure is reported for that asset only
+                result = {"status": "unsupported", "reason": str(exc)[:200]}
+            done[0] += 1
+            if progress:
+                progress(done[0], len(assets))
+            return {**row(name, result, "Live"), "kind": kind, "id": asset_id}
+
+        with ThreadPoolExecutor(max_workers=LIVE_WORKERS) as pool:
+            return list(pool.map(one, assets))
     rows = []
     for n, (kind, asset_id, name) in enumerate(assets):
         if replay is None:
