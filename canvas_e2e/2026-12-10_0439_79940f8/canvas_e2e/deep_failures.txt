@@ -1,0 +1,3 @@
+Radar: the scan is deleted
+Soundings: the page shows its results
+Funnels: your own funnel shows its stages
