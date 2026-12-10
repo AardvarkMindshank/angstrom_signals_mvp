@@ -24,6 +24,13 @@ Agreed work that is not built yet, so nothing gets forgotten between sessions. N
   day, cap per market, a losing-month brake), adjustable under "Adjust the numbers"; markets, long/short, pace (day,
   swing, longer), around big releases (pause, smaller, carry on); accounts read, core holdings never to sell, exit
   style; how much George does (Off, Suggest, Prepare orders, Trade the demo); alerts (where, quiet hours, a day max).
+- Money and platforms (Angus, 10 Dec 2026): show $ value and % of portfolio big on position cards, a portfolio strip
+  (total, growth, split by risk, at risk if every stop is hit vs the limit); each idea shows a suggested amount sized
+  from the risk appetite and the trade's risk, with loss-if-wrong and could-make; cash on hand per platform. Never rely
+  on moving money between platforms: a setting says where each market is traded (e.g. stocks, commodities, forex on
+  eToro; crypto on Binance), and George funds each idea from that platform's cash or from a position on the same
+  platform ("needs $930 more: trim Gold?"). Shorts need a platform that allows them (futures or CFDs). Transfers by a
+  write API: maybe later.
 - Next, all agreed ("All of them"): (1) a public scorecard: log every call and how it turned out (Target 1 before
   wrong-if, after N days); (2) position sizing to a risk budget the member sets (e.g. 1% of capital per idea, across
   platforms); (3) storm awareness: hold off around big releases and say why (the banner is in; an option to hide new
