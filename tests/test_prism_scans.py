@@ -263,3 +263,52 @@ def test_sql_is_rerunnable_owner_only_and_claims_once():
     for line in re.findall(r"create policy[^\n]+", sql):
         assert "drop policy if exists" in sql.split(line)[0].rsplit("\n", 3)[-2]
     assert "if active >= 5" in sql
+
+
+# ----------------------------------------------------------------------------- the bell and Settings (10 Dec 2026)
+
+def _bell_scan():
+    s = _scan()
+    s["notify"] = {"channel": "settings", "on_yes": True, "on_no": False, "on_fail": True}
+    return s
+
+
+def test_a_scan_with_its_bell_on_alerts_the_way_settings_says():
+    sent = []
+    send = lambda to, name, msg: sent.append(to) or True
+    for chosen, emails in (("instant", 1), ("digest", 0), ("app", 0), (None, 1)):
+        sent.clear()
+        store = FakeStore([_bell_scan()])
+        pref = {"instant_email": True, **({"canvas_alert_channel": chosen} if chosen else {})}
+        out = ps.run_due_scans(store, watchlists=WATCH, prefs={"u1": pref}, evaluate=_evaluator([{"bitcoin": "yes", "solana": "no"}]),
+                               now=T("2026-11-05 00:30"), send_email=send, email_of=lambda uid: "drew@example.com")
+        assert out["notified"] == 1 and len(store.notes) == 1, chosen          # always a note in the app
+        assert len(sent) == emails, chosen                                       # instant (the default) emails at once
+        kept_out = len(getattr(store, "digested", []))                           # instant / app: kept out of the digest
+        assert kept_out == (0 if chosen == "digest" else 1), chosen
+        assert all(n.get("alert_type") == "prism" for n in store.notes)
+
+
+def test_a_scan_with_its_bell_off_records_but_never_alerts():
+    s = _bell_scan()
+    s["notify"]["channel"] = "off"
+    store = FakeStore([s])
+    out = ps.run_due_scans(store, watchlists=WATCH, prefs={}, evaluate=_evaluator([{"bitcoin": "yes", "solana": "no"}]), now=T("2026-11-05 00:30"))
+    assert out["notified"] == 0 and store.notes == []
+
+
+class FirstRunStore(FakeStore):
+    def never_ran(self, scan_id):
+        return not any(r.get("status") == "ok" for r in self.runs.values())
+
+
+def test_a_new_scans_first_run_is_quiet_unless_settings_says_alert():
+    for first_alerts, expect in ((False, [0, 1]), (True, [1, 1])):
+        store = FirstRunStore([_bell_scan()])
+        pref = {"u1": {"canvas_first_alerts": first_alerts}}
+        got = []
+        for day, answers in enumerate(({"bitcoin": "yes", "solana": "no"}, {"bitcoin": "no", "solana": "yes"})):
+            out = ps.run_due_scans(store, watchlists=WATCH, prefs=pref, evaluate=_evaluator([answers]),
+                                   now=T("2026-11-05 00:30") + pd.Timedelta(days=day))
+            got.append(out["notified"])
+        assert got == expect, first_alerts

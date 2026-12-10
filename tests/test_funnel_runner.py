@@ -249,3 +249,12 @@ def test_the_same_close_twice_counts_once():
     assert st.stages[0].held and st.stages[0].no_run == 1
     fn.record(st, 0, fn.NO, "2026-11-12T00:00:00+00:00")
     assert not st.stages[0].held
+
+
+def test_settings_can_make_a_new_funnels_first_run_alert():
+    """Settings › Alerts & email (10 Dec 2026): "A new funnel or scan's first run": Alert."""
+    store = Store()                                              # the first pass of this version
+    store.first_run_alerts = lambda owner: True
+    ev, _ = _evaluate({0: {"bitcoin": "yes"}, 1: {"bitcoin": "yes"}, 2: {"bitcoin": "yes"}, 3: {"bitcoin": "yes"}})
+    out = fr.run_all(store, ev, now=pd.Timestamp("2026-11-10 00:20", tz="UTC"), log=lambda *_: None)
+    assert len(store.notes) == 1 and "bootstrap" not in out["f1"]
