@@ -271,7 +271,10 @@ def top_story(views: dict, weekend: bool = False) -> dict | None:
     keys = ("crypto",) if weekend else ("stock", "crypto")
     best = max(keys, key=lambda k: _lead_size((views.get(k) or {}).get("lead")))
     lead = (views.get(best) or {}).get("lead")
-    return {"market": best, **lead} if _lead_size(lead) else None
+    if not _lead_size(lead):
+        return None
+    # Some feeds number their titles ("1. Crypto Market Today, …"): the number isn't part of the headline (10 Dec 2026).
+    return {"market": best, **lead, "title": re.sub(r"^\s*\d{1,2}[.)]\s+", "", str(lead.get("title") or ""))}
 
 
 def strip_svg(report: dict | None, width: int) -> str:

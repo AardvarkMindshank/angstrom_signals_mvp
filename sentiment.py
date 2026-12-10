@@ -368,7 +368,8 @@ def lead_story(spec: dict, headlines: list[dict], moves: list[dict] | None = Non
     if not lead["explains_moves"] or not 1 <= index <= len(headlines):
         return {**lead, "quiet": True}
     row = headlines[index - 1]
-    return {**lead, "id": row.get("id"), "title": row.get("title"), "source": outlet_name(row.get("source")),
+    title = re.sub(r"^\s*\d{1,2}[.)]\s+", "", str(row.get("title") or ""))   # "1. Crypto Market Today…" (10 Dec 2026)
+    return {**lead, "id": row.get("id"), "title": title, "source": outlet_name(row.get("source")),
             "link": row.get("link")}
 
 
