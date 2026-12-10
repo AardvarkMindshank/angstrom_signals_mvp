@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import os
 import time
+from datetime import datetime, timezone
 
 import pandas as pd
 
@@ -22,6 +23,7 @@ from market_store import (
     save_market_mood,
     save_price_frame,
     price_payload,
+    recent_closes,
     save_price_payloads,
     save_sentiment,
     sentiment_from_row,
@@ -137,7 +139,10 @@ def refresh_price_catalog(supabase, catalog: dict, days: int) -> dict:
     # Only the save times are read here. A stored history is downloaded only for an asset that isn't refreshed on
     # this pass (StoredFrames, on first use): reading every history every 5 minutes used most of the database's
     # monthly egress allowance.
-    stamps = load_market_columns(supabase, keys, "prices_updated_at") if keys else {}
+    # With the save times come the sparkline closes, to tell whether fetched prices differ from the stored ones.
+    stamps = load_market_columns(supabase, keys, "prices_updated_at, closes_updated_at, closes") if keys else {}
+    now = datetime.now(timezone.utc)
+    touched: list = []
     frames = StoredFrames(supabase)
     refreshed = 0
     batch: list = []
@@ -158,9 +163,11 @@ def refresh_price_catalog(supabase, catalog: dict, days: int) -> dict:
             if err:
                 print(err)
             elif fetched is not None and len(fetched) >= 15:
-                row = price_payload(kind, asset_id, fetched)          # saved together below, a few per request
-                if row:
-                    batch.append(row)
+                payload = price_payload(kind, asset_id, fetched)      # saved together below, a few per request
+                if payload and unchanged(row, payload, now):
+                    touched.append(payload)
+                elif payload:
+                    batch.append(payload)
                 frame = fetched
         if frame is not None and len(frame) >= 15:
             frames[(kind, identity)] = frame
@@ -169,10 +176,37 @@ def refresh_price_catalog(supabase, catalog: dict, days: int) -> dict:
     refreshed += save_price_payloads(supabase, batch)
     import stored_readings
 
+    if touched:
+        refreshed += save_price_payloads(supabase, [checked_only(p) for p in touched])
+        for p in touched:
+            stored_readings.remember_daily(p["asset_key"], p.get("readings"))
+
     recorded = stored_readings.flush_daily(supabase)
-    print(f"Shared prices: {refreshed} refreshed, {len(frames)} fetched, {len(frames.pending)} stored if needed; "
+    print(f"Shared prices: {refreshed} refreshed ({len(touched)} unchanged, only marked checked), {len(frames)} fetched, "
+          f"{len(frames.pending)} stored if needed; "
           f"{recorded} daily readings offered to the record.")
     return frames
+
+
+def unchanged(stored: dict | None, payload: dict, now: datetime) -> bool:
+    """Are freshly fetched prices the same as the stored ones? (10 Dec 2026: Supabase warned the Disk IO budget was
+    running low. Every 5 minutes the worker rewrote each asset's whole history, about 500 bars, though for a stock
+    outside its session and at weekends nothing had changed; those rewrites were most of the database's writing.)
+    The stored sparkline closes stand for the stored prices only when both were saved in the same write (the app saves
+    closes on their own, at another time); the newest close moves with almost any trade. Once an hour, in the first
+    few minutes, every history is saved in full anyway, so nothing a closes match could miss stays for long."""
+    if not stored or now.minute < 5:
+        return False
+    saved = stored.get("prices_updated_at")
+    if not saved or stored.get("closes_updated_at") != saved:
+        return False
+    stored_closes = recent_closes(stored.get("closes") or [])
+    return len(stored_closes) >= 2 and stored_closes == payload.get("closes")
+
+
+def checked_only(payload: dict) -> dict:
+    """The small write for unchanged prices: only the save times move, so the stored history isn't rewritten."""
+    return {key: payload[key] for key in ("asset_key", "kind", "asset_id", "prices_updated_at", "closes_updated_at")}
 
 
 class StoredFrames(dict):
