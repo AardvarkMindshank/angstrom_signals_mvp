@@ -15,8 +15,15 @@ export async function call(path, opts = {}) {
     // only when the request surely did nothing: no connection at all, or the service answered 502/503 (not up yet);
     // never after a time-out, which may have saved something
     if (!(e instanceof ServiceError) || !(e.detail === "unreachable" || e.status === 502 || e.status === 503)) throw e;
-    await new Promise((r) => setTimeout(r, 4000));
-    return once(path, opts);
+    // A read (GET) waits out a short restart: tried again at 4, 10 and 20 seconds (10 Dec 2026: Soundings said "isn't
+    // reachable" during an update and never tried again). Anything else once, after 4 seconds.
+    const waits = (opts.method || "GET") === "GET" ? [4000, 6000, 10000] : [4000];
+    for (let i = 0; ; i++) {
+      await new Promise((r) => setTimeout(r, waits[i]));
+      try { return await once(path, opts); } catch (e2) {
+        if (i === waits.length - 1 || !(e2 instanceof ServiceError) || !(e2.detail === "unreachable" || e2.status === 502 || e2.status === 503)) throw e2;
+      }
+    }
   }
 }
 
