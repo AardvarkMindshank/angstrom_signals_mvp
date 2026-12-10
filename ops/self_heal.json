@@ -4,6 +4,14 @@
   {
    "date": "2026-12-10",
    "area": "Data service",
+   "what": "Reads from the database failed now and then in the new app's data service, leaving gaps on a page.",
+   "cause": "Several parts of a page were read at once over one connection of a kind that can't safely be shared that way.",
+   "fix": "The service now uses a shared set of connections that can, kept open between requests (which also saves time on each request).",
+   "commit": "af104e47"
+  },
+  {
+   "date": "2026-12-10",
+   "area": "Data service",
    "what": "The data service behind the new app ran out of memory and was restarted three times today, briefly unavailable each time.",
    "cause": "It keeps recent answers (snapshots, signal tables, charts) for a short while to answer faster, but only let old ones go once it held thousands, so its memory grew for hours until it hit Render's 512 MB limit.",
    "fix": "Answers are now let go as soon as they expire, so memory stays level.",
