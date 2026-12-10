@@ -235,8 +235,37 @@ def main() -> None:
     codes = ["en"] + [x["code"] for x in i18n.LANGUAGES if x.get("status") == "live" and x["code"] != "en"]
     for code in codes:
         with open(os.path.join(out_dir, f"{code}.json"), "w", encoding="utf-8") as fh:
-            json.dump({"topics": topics(code, blocks), "videos": vids}, fh, ensure_ascii=False)
+            json.dump({"topics": topics_v2(code, topics(code, blocks)), "videos": vids}, fh, ensure_ascii=False)
+    with open(os.path.join(out_dir, "shots.json"), "w", encoding="utf-8") as fh:     # for video/help_shots.js
+        json.dump(shots(), fh, ensure_ascii=False, indent=1)
     print("help written for", len(codes), "languages")
+
+
+def shots() -> dict:
+    """{shot id: {page, sel}}: each tab's screenshot, taken by video/help_shots.js (day and night, desktop and phone)."""
+    import help_topics as ht
+
+    return {f"{key}_{tab[0]}": {"page": tab[4][0], "sel": tab[4][1]}
+            for key in ht.ORDER for tab in ht.TOPICS[key]["tabs"]}
+
+
+def topics_v2(code: str, old: list) -> list:
+    """Help v2 (10 Dec 2026): each topic's lead, video and tabs (help_topics.py), in the topics' new order, with the old
+    long text kept as the topic's full guide ("blocks")."""
+    import help_topics as ht
+
+    by_key = {x["key"]: x for x in old}
+    out = []
+    with i18n.using(code):
+        t = i18n.t
+        for key in ht.ORDER:
+            spec = ht.TOPICS[key]
+            base = by_key.get(key) or {"key": key, "title": t(ht.TITLES[key][0]), "icon": ht.TITLES[key][1], "blocks": []}
+            out.append({**base, "lead": t(spec["lead"]), "open": spec["open"], "video": spec["video"],
+                        "tabs": [{"key": k, "title": t(title), "points": [t(p) for p in points], "more": t(more),
+                                  "shot": f"{key}_{k}", "video": video}
+                                 for k, title, points, more, _shot, video in spec["tabs"]]})
+    return out
 
 
 if __name__ == "__main__":

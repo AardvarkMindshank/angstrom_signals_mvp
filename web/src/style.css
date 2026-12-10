@@ -3271,3 +3271,32 @@ html.night .funbell.lit { background: rgba(224,165,38,.15); border-color: rgba(2
 .trctx .good { color: var(--good); font-weight: 700; } .trctx .bad { color: var(--bad); font-weight: 700; } .trctx .warn { color: var(--warn); font-weight: 700; } .trctx .m { color: var(--ang-muted); }
 .trlv .inrow { align-items: center; justify-content: flex-start; }
 .trdetail .btn { align-self: flex-start; }
+/* 📖 Help v2 (10 Dec 2026): one line and a video, then tabs of short points with a screenshot; the rest folded */
+.hv2 { display: flex; flex-direction: column; gap: 18px; max-width: 980px; }
+.hv2top { display: flex; gap: 22px; align-items: center; flex-wrap: wrap; }
+.hv2lead { flex: 1 1 340px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.hv2lead h2 { margin: 0; font-size: 26px; display: flex; align-items: center; gap: 10px; }
+.hv2lead p { margin: 0; font-size: 16.5px; line-height: 1.55; color: var(--ang-soft); }
+.hv2vid { flex: 0 1 300px; position: relative; aspect-ratio: 16 / 9; border: 0; border-radius: 16px; overflow: hidden; background: #0f172a; padding: 0; cursor: pointer; }
+.hv2vid video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .85; pointer-events: none; }
+.hv2play { position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%); width: 56px; height: 56px; border-radius: 50%; background: rgba(255,255,255,.95); color: #0b1220; display: flex; align-items: center; justify-content: center; }
+.hv2vt { position: absolute; left: 12px; right: 12px; bottom: 10px; color: #fff; font-size: 13px; font-weight: 600; text-align: left; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+.hv2tabs { display: flex; gap: 4px; flex-wrap: wrap; border-bottom: 1px solid var(--ang-border); }
+.hv2tabs button { min-height: 44px; padding: 0 16px; border: 0; border-bottom: 3px solid transparent; background: none; font: 600 14px inherit; font-family: inherit; color: var(--ang-muted); cursor: pointer; }
+.hv2tabs button.on { color: var(--ang-text); border-bottom-color: var(--t-blue, #1d4ed8); }
+.hv2body { display: flex; gap: 26px; flex-wrap: wrap; align-items: flex-start; }
+.hv2text { flex: 1 1 340px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.hv2pts { margin: 0; padding: 0; list-style: none; counter-reset: hv2; display: flex; flex-direction: column; gap: 14px; }
+.hv2pts li { counter-increment: hv2; position: relative; padding-left: 36px; font-size: 15.5px; line-height: 1.55; }
+.hv2pts li::before { content: counter(hv2); position: absolute; left: 0; top: 1px; width: 24px; height: 24px; border-radius: 50%; background: var(--ang-field); color: var(--ang-text); font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.hv2more, .hv2full { padding: 12px 14px; border-radius: 12px; border: 1px solid var(--ang-border); background: var(--ang-surface); }
+.hv2more summary, .hv2full summary { cursor: pointer; font-weight: 600; color: var(--t-blue, #1d4ed8); }
+.hv2watch { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; }
+.hv2shot { flex: 1 1 360px; margin: 0; min-width: 0; }
+.hv2shot img { width: 100%; border-radius: 14px; border: 1px solid var(--ang-border); display: block; }
+@media (max-width: 700px) {
+  .hv2vid { flex-basis: 100%; }
+  .hv2tabs { flex-wrap: nowrap; overflow-x: auto; border-bottom: 0; gap: 6px; }
+  .hv2tabs button { flex: none; min-height: 40px; border: 1px solid var(--ang-border); border-radius: 999px; }
+  .hv2tabs button.on { background: var(--ang-text); color: var(--ang-surface); border-color: var(--ang-text); }
+}

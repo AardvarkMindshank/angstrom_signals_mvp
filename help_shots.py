@@ -1,0 +1,22 @@
+"""📖 Puts the Help screenshots (video/help_shots.js) in storage: briefings/help/shots/<id>_<theme>_<device>.jpg."""
+import os
+import sys
+
+from supabase import create_client
+
+
+def main(folder: str) -> int:
+    db = create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SERVICE_ROLE_KEY"])
+    n = 0
+    for name in sorted(os.listdir(folder)):
+        if name.endswith(".jpg"):
+            with open(os.path.join(folder, name), "rb") as fh:
+                db.storage.from_("briefings").upload(f"help/shots/{name}", fh.read(),
+                                                     {"content-type": "image/jpeg", "upsert": "true", "cache-control": "3600"})
+            n += 1
+    print(f"help shots uploaded: {n}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1] if len(sys.argv) > 1 else "out/help_shots"))

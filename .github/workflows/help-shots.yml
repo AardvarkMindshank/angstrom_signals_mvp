@@ -1,0 +1,38 @@
+# 📖 Help v2 screenshots (video/help_shots.js → help_shots.py): every Help tab's picture, day and night, desktop and
+# phone, from the live app on the demo account. Run after a screen changes; "only" retakes some (ids from shots.json).
+name: help-shots
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Only these shots, comma-separated (empty: all)"
+        default: ""
+concurrency:
+  group: live-videos
+  cancel-in-progress: false
+jobs:
+  shots:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: fc-list | grep -qi "Noto Color Emoji" || (sudo apt-get -o Acquire::Retries=3 update -q && sudo apt-get install -y -q --no-install-recommends fonts-noto-color-emoji)
+      - run: npm install --no-save --silent playwright@1.63.0 && npx playwright install --with-deps chromium > /dev/null
+      - run: pip install -q supabase
+      - name: Take the screenshots
+        env:
+          DEMO_EMAIL: ${{ secrets.DEMO_EMAIL }}
+          DEMO_PASSWORD: ${{ secrets.DEMO_PASSWORD }}
+          ONLY: ${{ inputs.only }}
+        run: node video/help_shots.js out/help_shots
+      - name: Put them in storage
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: python help_shots.py out/help_shots
+      - name: Keep a copy on the reports branch
+        if: always()
+        run: bash .github/scripts/save_to_reports.sh "help_shots/$(date -u +%Y-%m-%d_%H%M)" out/help_shots || true

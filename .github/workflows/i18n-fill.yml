@@ -1,0 +1,29 @@
+# 🌐 Fill in missing translations with the AI (i18n_fill.py). The filled locale files go to the reports branch
+# (i18n_fill/<time>/locales); they are reviewed and committed from there, never pushed to main by this job.
+name: i18n-fill
+on:
+  workflow_dispatch:
+    inputs:
+      langs:
+        description: "Languages, space-separated (empty: every live language)"
+        default: ""
+jobs:
+  fill:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -q -r requirements.txt
+      - name: Fill
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python -u i18n_fill.py ${{ inputs.langs }}
+      - name: Save to reports branch
+        if: always()
+        run: |
+          mkdir -p out/i18n && cp locales/*.json out/i18n/
+          bash .github/scripts/save_to_reports.sh "i18n_fill/$(date -u +%Y-%m-%d_%H%M)" out/i18n
