@@ -22,9 +22,11 @@ import re
 from datetime import datetime, timedelta, timezone
 
 BANGKOK = timezone(timedelta(hours=7))
-SLOTS = (6, 9, 12, 15, 18, 21)          # Bangkok hours a slot of posts is written
-POSTS_PER_SLOT = 2
+SLOTS = (6, 9, 12, 15, 18, 21)          # Bangkok hours a slot of posts may be written, each at its own random minute
+POSTS_PER_SLOT = 1
 REPLY_CHANCE = 0.5                      # a crew-to-crew reply in a slot
+# At most one post or reply per crew member per Bangkok day (Angus, 10 Dec 2026: "reduce the posting by the crew…
+# 1 post or reply per day per crew member as a maximum"). The Captain's breaking-news announcement doesn't count.
 MAX_CHARS = 240
 APP = "https://app.marketnavi.ai"
 SETTINGS_KEY, MODE_KEY, SLOT_KEY = "crew", "crew_mode", "crew_last_slot"
@@ -190,10 +192,24 @@ def usable(text: str) -> bool:
 
 
 # ---- writing -------------------------------------------------------------------------------------------------------
-def pick(rng: random.Random, n: int, slot: int) -> list[str]:
-    keys = list(CREW)
+def posted_today(db, now: datetime) -> set[str]:
+    """Crew members who already wrote a post or reply today (Bangkok), whatever its status but rejected."""
+    start = now.astimezone(BANGKOK).replace(hour=0, minute=0, second=0, microsecond=0)
+    try:
+        rows = (db.table("crew_posts").select("crew,status,why").gte("created_at", start.isoformat()).execute().data or [])
+    except Exception:
+        return set(CREW)                                  # can't tell: write nothing rather than too much
+    return {r["crew"] for r in rows if r.get("status") != "rejected" and r.get("why") != "breaking news"}
+
+
+def pick(rng: random.Random, n: int, slot: int, done: set | None = None) -> list[str]:
+    done = done or set()
+    keys = [k for k in CREW if k not in done]
+    if not keys:
+        return []
     weights = [CREW[k][2] for k in keys]
-    out = ["cap"] if slot == SLOTS[0] else []           # the Captain opens the day
+    out = ["cap"] if slot == SLOTS[0] and "cap" in keys else []           # the Captain opens the day
+    n = min(n, len(keys))
     while len(out) < n:
         k = rng.choices(keys, weights)[0]
         if k not in out:
@@ -208,7 +224,9 @@ def write_slot(db, chat, now: datetime, rng: random.Random | None = None) -> lis
     if not known:
         return []
     slot = now.astimezone(BANGKOK).hour
-    who = pick(rng, POSTS_PER_SLOT, slot)
+    who = pick(rng, POSTS_PER_SLOT, slot, posted_today(db, now))
+    if not who:
+        return []
     cast = "\n".join(f"{k}: {CREW[k][0]}, {CREW[k][1]}" for k in who)
     tickers = ", ".join([*COINS, *STOCKS])
     ask = (f"Write one post for each of these characters:\n{cast}\n\nTickers for comments: {tickers}\n"
@@ -230,9 +248,11 @@ def write_slot(db, chat, now: datetime, rng: random.Random | None = None) -> lis
     return out
 
 
-def write_reply(db, chat, now: datetime, rng: random.Random | None = None) -> dict | None:
-    """Now and then one crew member answers another's recent published post (their rival, most often)."""
+def write_reply(db, chat, now: datetime, rng: random.Random | None = None, done: set | None = None) -> dict | None:
+    """Now and then one crew member answers another's recent published post (their rival, most often), never one who
+    has already written today."""
     rng = rng or random.Random()
+    done = posted_today(db, now) if done is None else done
     try:
         recent = (db.table("crew_posts").select("id,crew,body,kind").eq("status", "published").gte(
             "published_at", (now - timedelta(hours=6)).isoformat()).order("published_at", desc=True).limit(6).execute().data or [])
@@ -242,7 +262,10 @@ def write_reply(db, chat, now: datetime, rng: random.Random | None = None) -> di
     if not recent:
         return None
     to = rng.choice(recent)
-    k = RIVALS.get(to["crew"]) if rng.random() < 0.7 else rng.choice([c for c in CREW if c != to["crew"]])
+    free = [c for c in CREW if c != to["crew"] and c not in done]
+    if not free:
+        return None
+    k = RIVALS.get(to["crew"]) if rng.random() < 0.7 and RIVALS.get(to["crew"]) in free else rng.choice(free)
     ask = (f"{CREW[k][0]} ({CREW[k][1]}) replies to {CREW[to['crew']][0]}, who posted: \"{to['body']}\"\n\n"
            f"FACTS:\n{facts(db, now)[:1500]}")
     try:
@@ -355,6 +378,9 @@ def slot_due(db, now: datetime) -> str | None:
     if local.hour not in SLOTS:
         return None
     tag = f"{local:%Y-%m-%d %H}"
+    # A random minute in the hour, the same all day for this slot, so posts don't land on the hour.
+    if local.minute < random.Random(tag).randrange(0, 50):
+        return None
     try:
         rows = db.table("app_settings").select("value").eq("key", SLOT_KEY).limit(1).execute().data or []
         if rows and rows[0].get("value") == tag:
@@ -381,7 +407,8 @@ def run(db, now: datetime | None = None, chat=None, rng: random.Random | None = 
         return out + "; no AI available"
     rng = rng or random.Random()
     posts = write_slot(db, chat, now, rng)
-    reply = write_reply(db, chat, now, rng) if rng.random() < REPLY_CHANCE else None
+    reply = (write_reply(db, chat, now, rng, posted_today(db, now) | {p["crew"] for p in posts})
+             if rng.random() < REPLY_CHANCE else None)
     status = "published" if mode(db) == "auto" else "pending"
     n = save(db, posts + ([reply] if reply else []), status)
     return out + f"; wrote {n} ({status})"

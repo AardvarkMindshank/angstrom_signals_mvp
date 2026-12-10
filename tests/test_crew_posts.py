@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 
 import crew_posts as cp
 
-NOW = datetime(2026, 12, 8, 2, 3, tzinfo=timezone.utc)          # 09:03 Bangkok: a slot
+NOW = datetime(2026, 12, 8, 2, 55, tzinfo=timezone.utc)         # 09:55 Bangkok: a slot, past its random minute
 
 
 class _Q:
@@ -98,12 +98,11 @@ def test_a_slot_writes_checked_posts_and_waits_for_a_look_by_default():
     rng = random.Random(1)
     who = cp.pick(random.Random(1), cp.POSTS_PER_SLOT, 9)
     posts = [{"who": who[0], "where": "comment", "about": "BTC", "text": "Bitcoin fell 22.5% this week. Lifejackets on.", "fact": "BTC -22.5% week"},
-             {"who": who[1], "where": "chat", "about": "", "text": "You should buy the dip, darling.", "fact": "x"},
              {"who": "nobody", "where": "chat", "text": "Not one of ours."}]
     out = cp.run(db, NOW, chat=_chat(posts), rng=rng)
     saved = db.t["crew_posts"]
     assert "(pending)" in out and saved[0]["kind"] == "comment" and saved[0]["asset_key"] == "Crypto|bitcoin"
-    assert len(saved) == 2 and all(p["crew"] in cp.CREW for p in saved)     # advice words no longer drop a post
+    assert len(saved) == 1 and all(p["crew"] in cp.CREW for p in saved)     # one post a slot
     assert cp.run(db, NOW, chat=_chat(posts), rng=rng).startswith("published 0")      # once per slot
 
 
@@ -141,3 +140,27 @@ def test_automatic_mode_publishes_at_once_and_the_captain_announces_breaking_new
 def test_outside_a_slot_nothing_is_written():
     db = _db()
     assert cp.run(db, datetime(2026, 12, 8, 3, 30, tzinfo=timezone.utc), chat=_chat([])) == "published 0"
+
+
+def test_each_crew_member_writes_at_most_once_a_day():
+    db = _db()
+    today = "2026-12-08T00:30:00+00:00"                     # 07:30 Bangkok, the same day as NOW
+    db.t["crew_posts"] = [{"id": i + 1, "crew": k, "kind": "chat", "body": "x", "status": "published", "why": "",
+                           "created_at": today} for i, k in enumerate(cp.CREW) if k != "rat"]
+    assert cp.posted_today(db, NOW) == set(cp.CREW) - {"rat"}
+    assert cp.pick(random.Random(3), 2, 9, cp.posted_today(db, NOW)) == ["rat"]
+    db.t["crew_posts"].append({"id": 99, "crew": "rat", "kind": "reply", "body": "y", "status": "pending", "why": "reply",
+                               "created_at": today})
+    assert cp.pick(random.Random(3), 1, 9, cp.posted_today(db, NOW)) == []
+    # the Captain's breaking news doesn't use up his post; a rejected post doesn't count
+    db2 = _db()
+    db2.t["crew_posts"] = [{"id": 1, "crew": "cap", "kind": "chat", "body": "b", "status": "published", "why": "breaking news", "created_at": today},
+                           {"id": 2, "crew": "mate", "kind": "chat", "body": "m", "status": "rejected", "why": "", "created_at": today}]
+    assert cp.posted_today(db2, NOW) == set()
+
+
+def test_a_slot_waits_for_its_random_minute():
+    db = _db()
+    early = datetime(2026, 12, 8, 2, 0, tzinfo=timezone.utc)
+    minute = random.Random("2026-12-08 09").randrange(0, 50)
+    assert (cp.slot_due(db, early) is None) == (minute > 0)
