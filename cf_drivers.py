@@ -1,0 +1,229 @@
+"""🧭 What drives commodities and currencies (phase 2 of Commodities and Forex, 10 Dec 2026; mock-up "Commodities and
+Forex: Drivers (phase 2)"). Once a day, from free public sources:
+
+- Positioning: the CFTC's weekly Commitments of Traders (legacy, futures only): how many contracts big speculators
+  ("non-commercial") hold long and short, for each commodity future and the major currency futures. A currency pair
+  quoted against the dollar the other way round (USD/JPY) reads the yen future upside down.
+- Interest rates: each currency's 3-month interbank rate from FRED (OECD, monthly), and for a pair the gap between
+  its two currencies and how that gap has changed.
+- US oil stocks: the EIA's weekly crude and gasoline stocks through FRED, against the five years before for the same
+  week of the year.
+
+Written to the public briefings bucket as drivers/cf_drivers.json (public government data, nothing personal), which
+the data service reads for the asset page's Drivers tab and the driver signals. Seasonality and the links to Bitcoin,
+the S&P 500 and the dollar are worked out from prices by the data service itself (cf_drivers_view.py).
+
+  python cf_drivers.py            # fetch and publish
+  python cf_drivers.py --probe    # fetch and print counts only (series names and dates), nothing published
+Logs print counts, names of public series and dates only.
+"""
+from __future__ import annotations
+
+import json
+import os
+import sys
+from datetime import date, datetime, timedelta, timezone
+
+BUCKET, PATH = "briefings", "drivers/cf_drivers.json"     # the public bucket the briefings use
+COT_URL = "https://publicreporting.cftc.gov/resource/6dca-aqww.json"     # legacy report, futures only
+FRED_URL = "https://api.stlouisfed.org/fred/series/observations"
+COT_WEEKS = 156                       # three years
+
+# ticker -> (CFTC contract market code, sign): sign -1 when the pair is quoted the other way round from the future
+COT = {
+    "GC=F": ("088691", 1), "SI=F": ("084691", 1), "PL=F": ("076651", 1), "PA=F": ("075651", 1),
+    "HG=F": ("085692", 1), "CL=F": ("067651", 1), "BZ=F": ("06765T", 1), "NG=F": ("023651", 1),
+    "RB=F": ("111659", 1), "ZW=F": ("001602", 1), "ZC=F": ("002602", 1), "ZS=F": ("005602", 1),
+    "KC=F": ("083731", 1), "SB=F": ("080732", 1), "CC=F": ("073732", 1), "CT=F": ("033661", 1),
+    "EURUSD=X": ("099741", 1), "GBPUSD=X": ("096742", 1), "AUDUSD=X": ("232741", 1), "NZDUSD=X": ("112741", 1),
+    "USDJPY=X": ("097741", -1), "USDCHF=X": ("092741", -1), "USDCAD=X": ("090741", -1), "USDMXN=X": ("095741", -1),
+    "DX-Y.NYB": ("098662", 1),
+}
+# currency -> FRED 3-month interbank rate (OECD, monthly, percent)
+RATES = {"USD": "IR3TIB01USM156N", "EUR": "IR3TIB01EZM156N", "JPY": "IR3TIB01JPM156N", "GBP": "IR3TIB01GBM156N",
+         "AUD": "IR3TIB01AUM156N", "CAD": "IR3TIB01CAM156N", "CHF": "IR3TIB01CHM156N", "NZD": "IR3TIB01NZM156N",
+         "MXN": "IR3TIB01MXM156N", "INR": "IR3TIB01INM156N", "CNY": "IR3TIB01CNM156N"}
+PAIRS = {"EURUSD=X": ("EUR", "USD"), "USDJPY=X": ("USD", "JPY"), "GBPUSD=X": ("GBP", "USD"), "AUDUSD=X": ("AUD", "USD"),
+         "USDCHF=X": ("USD", "CHF"), "USDCAD=X": ("USD", "CAD"), "NZDUSD=X": ("NZD", "USD"), "EURGBP=X": ("EUR", "GBP"),
+         "EURJPY=X": ("EUR", "JPY"), "GBPJPY=X": ("GBP", "JPY"), "AUDJPY=X": ("AUD", "JPY"), "USDCNY=X": ("USD", "CNY"),
+         "USDMXN=X": ("USD", "MXN"), "USDINR=X": ("USD", "INR")}
+# ticker -> FRED weekly stocks series (thousand barrels), the EIA's
+STOCKS = {"CL=F": ("WCESTUS1", "crude"), "BZ=F": ("WCESTUS1", "crude"), "RB=F": ("WGTSTUS1", "gasoline")}
+
+
+def clamp(v: float, lo: float = -100, hi: float = 100) -> float:
+    return max(lo, min(hi, v))
+
+
+# ---------------------------------------------------------------------------------------------------- positioning
+
+def fetch_cot(codes: list[str], since: date, get=None) -> dict[str, list[dict]]:
+    """code -> [{date, long, short, name}] oldest first."""
+    import requests
+
+    get = get or requests.get
+    quoted = ",".join(f"'{c}'" for c in codes)
+    r = get(COT_URL, timeout=90, params={
+        "$select": "cftc_contract_market_code,market_and_exchange_names,report_date_as_yyyy_mm_dd,"
+                   "noncomm_positions_long_all,noncomm_positions_short_all",
+        "$where": f"cftc_contract_market_code in ({quoted}) and report_date_as_yyyy_mm_dd >= '{since.isoformat()}'",
+        "$order": "report_date_as_yyyy_mm_dd", "$limit": 50000})
+    r.raise_for_status()
+    out: dict[str, list[dict]] = {}
+    for row in r.json():
+        try:
+            out.setdefault(row["cftc_contract_market_code"], []).append({
+                "date": row["report_date_as_yyyy_mm_dd"][:10], "name": row.get("market_and_exchange_names", ""),
+                "long": float(row["noncomm_positions_long_all"]), "short": float(row["noncomm_positions_short_all"])})
+        except (KeyError, TypeError, ValueError):
+            continue
+    return out
+
+
+def positioning(rows: list[dict], sign: int = 1) -> dict | None:
+    """The Positioning card and reading from a contract's weekly rows: net (long minus short) against its own last three
+    years, as a percentile and a reading from -100 (most short) to +100 (most long)."""
+    rows = sorted(rows, key=lambda r: r["date"])[-COT_WEEKS:]
+    if len(rows) < 26:
+        return None
+    if sign < 0:
+        rows = [{**r, "long": r["short"], "short": r["long"]} for r in rows]
+    nets = [r["long"] - r["short"] for r in rows]
+    now = nets[-1]
+    pct = 100 * sum(1 for n in nets if n <= now) / len(nets)
+    total = rows[-1]["long"] + rows[-1]["short"]
+    up = nets[-1] > nets[-2]
+    streak = 0                                 # weeks in a row the net has moved the way it moved this week
+    for i in range(len(nets) - 1, 0, -1):
+        if nets[i] != nets[i - 1] and (nets[i] > nets[i - 1]) == up:
+            streak += 1
+        else:
+            break
+    return {"as_of": rows[-1]["date"], "net": now, "long_pct": round(100 * rows[-1]["long"] / total, 1) if total else None,
+            "percentile": round(pct), "reading": round(clamp(2 * pct - 100)), "change_week": nets[-1] - nets[-2],
+            "streak": streak, "rising": nets[-1] > nets[-2],
+            "four_weeks_ago_percentile": round(100 * sum(1 for n in nets if n <= nets[-5]) / len(nets)) if len(nets) > 5 else None,
+            "weeks": [{"date": r["date"], "net": n} for r, n in zip(rows[-12:], nets[-12:])], "contract": rows[-1].get("name", "")}
+
+
+# ------------------------------------------------------------------------------------------------------ FRED series
+
+def fetch_fred(series_id: str, key: str, start: str, get=None) -> list[tuple[str, float]]:
+    import requests
+
+    get = get or requests.get
+    r = get(FRED_URL, timeout=60, params={"series_id": series_id, "api_key": key, "file_type": "json",
+                                          "observation_start": start})
+    r.raise_for_status()
+    out = []
+    for o in r.json().get("observations", []):
+        try:
+            out.append((o["date"], float(o["value"])))
+        except (KeyError, ValueError):
+            continue
+    return out
+
+
+def rate_gap(base: list[tuple[str, float]], quote: list[tuple[str, float]]) -> dict | None:
+    """The gap between two monthly rate series (base minus quote): now, its last 24 months, and its 3-month change as a
+    reading (a point of widening in 3 months = +100)."""
+    q = dict(quote)
+    joint = [(d, b, q[d]) for d, b in base if d in q]
+    if len(joint) < 6:
+        return None
+    gaps = [(d, round(b - c, 2)) for d, b, c in joint]
+    change = gaps[-1][1] - gaps[-4][1]
+    return {"as_of": gaps[-1][0], "base_rate": joint[-1][1], "quote_rate": joint[-1][2], "gap": gaps[-1][1],
+            "change_3m": round(change, 2), "reading": round(clamp(100 * change)),
+            "months": [{"date": d, "gap": g} for d, g in gaps[-24:]]}
+
+
+def stocks_vs_normal(obs: list[tuple[str, float]], kind: str) -> dict | None:
+    """Weekly stocks against the five years before for the same week of the year: the latest level, its weekly change,
+    the percent above or below normal, this year's line and the 5-year range by week. Reading: 10% above normal = -100
+    (ample supply weighs on price), 10% below = +100."""
+    if len(obs) < 300:
+        return None
+    rows = [(datetime.fromisoformat(d).date(), v) for d, v in obs]
+    last_day, last = rows[-1]
+    week = last_day.isocalendar()[1]
+    years = range(last_day.year - 5, last_day.year)
+    past = [v for d, v in rows if d.year in years and abs(d.isocalendar()[1] - week) <= 0]
+    if len(past) < 3:
+        return None
+    normal = sum(past) / len(past)
+    vs = 100 * (last - normal) / normal
+    by_week: dict[int, list[float]] = {}
+    for d, v in rows:
+        if d.year in years:
+            by_week.setdefault(d.isocalendar()[1], []).append(v)
+    band = [{"week": w, "low": min(v), "high": max(v), "avg": sum(v) / len(v)} for w, v in sorted(by_week.items()) if v]
+    this_year = [{"week": d.isocalendar()[1], "value": v} for d, v in rows if d.year == last_day.year]
+    return {"as_of": last_day.isoformat(), "kind": kind, "level": last, "change_week": last - rows[-2][1],
+            "vs_normal_pct": round(vs, 1), "reading": round(clamp(-10 * vs)), "band": band, "this_year": this_year}
+
+
+# ------------------------------------------------------------------------------------------------------------- run
+
+def build(key: str, today: date | None = None, log=print) -> dict:
+    today = today or datetime.now(timezone.utc).date()
+    out: dict = {"made_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "assets": {}}
+    try:
+        cot = fetch_cot(sorted({c for c, _ in COT.values()}), today - timedelta(weeks=COT_WEEKS + 4))
+        log(f"Positioning: {len(cot)} of {len(set(c for c, _ in COT.values()))} contracts")
+    except Exception as exc:
+        cot = {}
+        log(f"Positioning skipped: {type(exc).__name__}")
+    for ticker, (code, sign) in COT.items():
+        p = positioning(cot.get(code) or [], sign)
+        if p:
+            out["assets"].setdefault(ticker, {})["positioning"] = p
+        else:
+            log(f"Positioning: none for {ticker} ({code})")
+    rates = {}
+    for cur, sid in RATES.items():
+        try:
+            rates[cur] = fetch_fred(sid, key, (today - timedelta(days=4 * 365)).isoformat())
+        except Exception as exc:
+            log(f"Rates: {cur} skipped ({type(exc).__name__})")
+    log(f"Rates: {sum(1 for v in rates.values() if v)} of {len(RATES)} currencies, latest "
+        f"{max((v[-1][0] for v in rates.values() if v), default='-')}")
+    for ticker, (b, q) in PAIRS.items():
+        g = rate_gap(rates.get(b) or [], rates.get(q) or []) if b in rates and q in rates else None
+        if g:
+            out["assets"].setdefault(ticker, {})["rates"] = {"base": b, "quote": q, **g}
+    series = {}
+    for ticker, (sid, kind) in STOCKS.items():
+        try:
+            series[sid] = series.get(sid) or fetch_fred(sid, key, (today - timedelta(days=7 * 365)).isoformat())
+        except Exception as exc:
+            log(f"Stocks: {sid} skipped ({type(exc).__name__})")
+            continue
+        s = stocks_vs_normal(series[sid], kind)
+        if s:
+            out["assets"].setdefault(ticker, {})["stocks"] = s
+    log(f"Stocks: {sum(1 for a in out['assets'].values() if 'stocks' in a)} assets")
+    log(f"Drivers: {len(out['assets'])} assets with at least one driver")
+    return out
+
+
+def main() -> int:
+    key = os.environ.get("FRED_API_KEY", "")
+    data = build(key)
+    if "--probe" in sys.argv:
+        for t, a in sorted(data["assets"].items()):
+            p = a.get("positioning") or {}
+            print(f"{t}: " + ", ".join(f"{k} {v.get('as_of')}" for k, v in a.items())
+                  + (f" · {p.get('contract')} · {p.get('percentile')}th pct" if p else ""))
+        return 0
+    from supabase import create_client
+
+    db = create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SERVICE_ROLE_KEY"])
+    db.storage.from_(BUCKET).upload(PATH, json.dumps(data).encode(), {"content-type": "application/json",
+                                                                               "upsert": "true", "cache-control": "600"})
+    print(f"Published {PATH}: {len(data['assets'])} assets")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

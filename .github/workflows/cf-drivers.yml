@@ -1,0 +1,28 @@
+# 🧭 Commodities and Forex drivers (cf_drivers.py): CFTC positioning, FRED interest rates and US oil stocks, once a day
+# (the positioning report comes out Friday evenings, US time). "probe" prints what was found and publishes nothing.
+name: cf-drivers
+on:
+  schedule:
+    - cron: "17 23 * * *"
+  workflow_dispatch:
+    inputs:
+      probe:
+        description: "Only print what was found (counts, series names, dates); publish nothing"
+        type: boolean
+        default: false
+jobs:
+  drivers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -q requests supabase
+      - run: python cf_drivers.py ${{ inputs.probe && '--probe' || '' }}
