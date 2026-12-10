@@ -4782,5 +4782,15 @@
   "Its first answers are mostly old news, so by default they are noted quietly.": "Jawaban pertamanya kebanyakan berita lama, jadi secara bawaan dicatat diam-diam.",
   "Don't alert": "Jangan beri peringatan",
   "checked the first {n} of {total} assets (▶ checks {n} at a time; its schedule checks them all)": "memeriksa {n} aset pertama dari {total} (▶ memeriksa {n} sekaligus; jadwalnya memeriksa semuanya)",
-  "kept as provided: more than this editor can change yet": "dipertahankan seperti yang disediakan: lebih dari yang bisa diubah editor ini saat ini"
+  "kept as provided: more than this editor can change yet": "dipertahankan seperti yang disediakan: lebih dari yang bisa diubah editor ini saat ini",
+  "Crypto only": "Khusus kripto",
+  "How one-sided the futures crowd is. Strongly negative warns that longs are crowded; a veto in a Set.": "Seberapa berat sebelah kerumunan futures. Sangat negatif memperingatkan posisi long terlalu padat; sebuah veto dalam Set.",
+  "Funding rate (daily)": "Funding rate (harian)",
+  "Funding is what traders betting on a rise pay those betting on a fall (or the other way round when negative) to keep their futures open. Unusually high funding means many are betting the same way; crowded markets can unwind sharply. It is a reading of positioning, not a forecast.": "Funding adalah yang dibayar trader yang bertaruh naik kepada yang bertaruh turun (atau sebaliknya saat negatif) agar futures mereka tetap terbuka. Funding yang luar biasa tinggi berarti banyak yang bertaruh ke arah yang sama; pasar yang padat bisa berbalik tajam. Ini bacaan posisi, bukan perkiraan.",
+  "Liquidation sweep": "Sapuan likuidasi",
+  "A long sweep that is confirmed and reclaimed is the classic flush: leveraged longs forced out, sellers exhausted, price back above. The mirror for shorts is a squeeze.": "Sapuan long yang terkonfirmasi dan direbut kembali adalah flush klasik: long berleverage terpaksa keluar, penjual kehabisan tenaga, harga kembali di atas. Cerminannya untuk short adalah squeeze.",
+  "Liquidations": "Likuidasi",
+  "Which side has been forced out recently, and how much, against the coin's own size and its usual. Reported data.": "Sisi mana yang baru-baru ini terpaksa keluar, dan seberapa banyak, dibanding ukuran koin dan kebiasaannya. Data yang dilaporkan.",
+  "Long/short account ratio (daily)": "Rasio akun long/short (harian)",
+  "Counts accounts, not money: many small accounts betting one way can sit against a few large ones. Traders often read an unusually long-heavy crowd as a sign of fragile positioning.": "Menghitung akun, bukan uang: banyak akun kecil yang bertaruh satu arah bisa berhadapan dengan sedikit akun besar. Trader sering membaca kerumunan yang luar biasa condong long sebagai tanda posisi yang rapuh."
 }

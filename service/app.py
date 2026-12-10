@@ -659,7 +659,7 @@ class FunnelAsk(BaseModel):
     saved: dict | None = None
     scope: str = Field("", max_length=120)
     action: dict | None = None
-    kind: str = Field("trend", max_length=10)
+    kind: str = Field("trend", max_length=24)   # "capitulation" is 12 (10 Dec 2026: its provided funnel answered 422)
     market: str = Field("crypto", max_length=10)
     direction: str = Field("long", max_length=10)
     id: str | None = Field(None, max_length=60)

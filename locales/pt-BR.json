@@ -4782,5 +4782,15 @@
   "Its first answers are mostly old news, so by default they are noted quietly.": "As primeiras respostas costumam ser notícia velha, então por padrão são registradas em silêncio.",
   "Don't alert": "Não avisar",
   "checked the first {n} of {total} assets (▶ checks {n} at a time; its schedule checks them all)": "verificou os primeiros {n} de {total} ativos (▶ verifica {n} por vez; o agendamento verifica todos)",
-  "kept as provided: more than this editor can change yet": "mantido como fornecido: mais do que este editor consegue alterar por enquanto"
+  "kept as provided: more than this editor can change yet": "mantido como fornecido: mais do que este editor consegue alterar por enquanto",
+  "Crypto only": "Só cripto",
+  "How one-sided the futures crowd is. Strongly negative warns that longs are crowded; a veto in a Set.": "O quanto a multidão de futuros está de um lado só. Muito negativo avisa que os comprados estão lotados; um veto num Set.",
+  "Funding rate (daily)": "Taxa de financiamento (diária)",
+  "Funding is what traders betting on a rise pay those betting on a fall (or the other way round when negative) to keep their futures open. Unusually high funding means many are betting the same way; crowded markets can unwind sharply. It is a reading of positioning, not a forecast.": "O financiamento é o que quem aposta na alta paga a quem aposta na queda (ou o contrário, quando negativo) para manter os futuros abertos. Um financiamento incomumente alto significa que muitos apostam no mesmo sentido; mercados lotados podem se desfazer de forma brusca. É uma leitura de posicionamento, não uma previsão.",
+  "Liquidation sweep": "Varredura de liquidações",
+  "A long sweep that is confirmed and reclaimed is the classic flush: leveraged longs forced out, sellers exhausted, price back above. The mirror for shorts is a squeeze.": "Uma varredura de comprados confirmada e recuperada é a limpeza clássica: comprados alavancados forçados a sair, vendedores esgotados, preço de volta acima. O espelho para os vendidos é um squeeze.",
+  "Liquidations": "Liquidações",
+  "Which side has been forced out recently, and how much, against the coin's own size and its usual. Reported data.": "Qual lado foi forçado a sair recentemente, e quanto, frente ao tamanho da moeda e ao seu habitual. Dados reportados.",
+  "Long/short account ratio (daily)": "Razão de contas compradas/vendidas (diária)",
+  "Counts accounts, not money: many small accounts betting one way can sit against a few large ones. Traders often read an unusually long-heavy crowd as a sign of fragile positioning.": "Conta contas, não dinheiro: muitas contas pequenas apostando num sentido podem estar contra poucas grandes. Traders costumam ler uma multidão incomumente comprada como sinal de posicionamento frágil."
 }

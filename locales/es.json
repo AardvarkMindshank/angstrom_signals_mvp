@@ -4782,5 +4782,15 @@
   "Its first answers are mostly old news, so by default they are noted quietly.": "Sus primeras respuestas suelen ser noticias viejas, así que por defecto se anotan en silencio.",
   "Don't alert": "No avisar",
   "checked the first {n} of {total} assets (▶ checks {n} at a time; its schedule checks them all)": "se revisaron los primeros {n} de {total} activos (▶ revisa {n} a la vez; su programación los revisa todos)",
-  "kept as provided: more than this editor can change yet": "se mantiene como se proporcionó: más de lo que este editor puede cambiar por ahora"
+  "kept as provided: more than this editor can change yet": "se mantiene como se proporcionó: más de lo que este editor puede cambiar por ahora",
+  "Crypto only": "Solo cripto",
+  "How one-sided the futures crowd is. Strongly negative warns that longs are crowded; a veto in a Set.": "Lo unilateral que está la masa de futuros. Muy negativo advierte que los largos están saturados; un veto en un Set.",
+  "Funding rate (daily)": "Tasa de financiación (diaria)",
+  "Funding is what traders betting on a rise pay those betting on a fall (or the other way round when negative) to keep their futures open. Unusually high funding means many are betting the same way; crowded markets can unwind sharply. It is a reading of positioning, not a forecast.": "La financiación es lo que pagan quienes apuestan al alza a quienes apuestan a la baja (o al revés cuando es negativa) para mantener abiertos sus futuros. Una financiación inusualmente alta indica que muchos apuestan en la misma dirección; los mercados saturados pueden deshacerse bruscamente. Describe el posicionamiento, no es un pronóstico.",
+  "Liquidation sweep": "Barrido de liquidaciones",
+  "A long sweep that is confirmed and reclaimed is the classic flush: leveraged longs forced out, sellers exhausted, price back above. The mirror for shorts is a squeeze.": "Un barrido de largos confirmado y recuperado es la purga clásica: largos apalancados forzados a salir, vendedores agotados y el precio de nuevo por encima. Su reflejo para los cortos es un squeeze.",
+  "Liquidations": "Liquidaciones",
+  "Which side has been forced out recently, and how much, against the coin's own size and its usual. Reported data.": "Qué lado ha sido forzado a salir recientemente y cuánto, frente al tamaño de la moneda y lo habitual. Datos reportados.",
+  "Long/short account ratio (daily)": "Ratio de cuentas largas/cortas (diario)",
+  "Counts accounts, not money: many small accounts betting one way can sit against a few large ones. Traders often read an unusually long-heavy crowd as a sign of fragile positioning.": "Cuenta cuentas, no dinero: muchas cuentas pequeñas apostando en un sentido pueden enfrentarse a unas pocas grandes. Los traders suelen ver una masa inusualmente cargada en largos como señal de posicionamiento frágil."
 }

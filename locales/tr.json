@@ -4782,5 +4782,15 @@
   "Its first answers are mostly old news, so by default they are noted quietly.": "İlk cevapları çoğunlukla eski haberdir, bu yüzden varsayılan olarak sessizce kaydedilir.",
   "Don't alert": "Uyarma",
   "checked the first {n} of {total} assets (▶ checks {n} at a time; its schedule checks them all)": "{total} varlığın ilk {n} tanesi kontrol edildi (▶ bir seferde {n} tanesini kontrol eder; zamanlama hepsini kontrol eder)",
-  "kept as provided: more than this editor can change yet": "sağlandığı gibi korunur: bu düzenleyicinin henüz değiştirebileceğinden fazlası"
+  "kept as provided: more than this editor can change yet": "sağlandığı gibi korunur: bu düzenleyicinin henüz değiştirebileceğinden fazlası",
+  "Crypto only": "Yalnızca kripto",
+  "How one-sided the futures crowd is. Strongly negative warns that longs are crowded; a veto in a Set.": "Vadeli işlem kalabalığının ne kadar tek taraflı olduğu. Güçlü negatif, uzun pozisyonların kalabalıklaştığını uyarır; bir Set'te veto.",
+  "Funding rate (daily)": "Fonlama oranı (günlük)",
+  "Funding is what traders betting on a rise pay those betting on a fall (or the other way round when negative) to keep their futures open. Unusually high funding means many are betting the same way; crowded markets can unwind sharply. It is a reading of positioning, not a forecast.": "Fonlama, yükselişe bahis yapanların düşüşe bahis yapanlara (negatifken tersi) vadeli pozisyonlarını açık tutmak için ödediği tutardır. Olağandışı yüksek fonlama, birçok kişinin aynı yöne bahis yaptığı anlamına gelir; kalabalık piyasalar sert biçimde çözülebilir. Bu bir pozisyon okumasıdır, tahmin değil.",
+  "Liquidation sweep": "Tasfiye süpürmesi",
+  "A long sweep that is confirmed and reclaimed is the classic flush: leveraged longs forced out, sellers exhausted, price back above. The mirror for shorts is a squeeze.": "Onaylanan ve geri alınan bir uzun süpürmesi klasik temizliktir: kaldıraçlı uzunlar zorla çıkarılır, satıcılar tükenir, fiyat yeniden yukarıya çıkar. Kısalar için aynası bir sıkıştırmadır.",
+  "Liquidations": "Tasfiyeler",
+  "Which side has been forced out recently, and how much, against the coin's own size and its usual. Reported data.": "Son zamanlarda hangi tarafın ne kadar zorla çıkarıldığını, coinin kendi büyüklüğüne ve olağan düzeyine göre gösterir. Bildirilen veriler.",
+  "Long/short account ratio (daily)": "Uzun/kısa hesap oranı (günlük)",
+  "Counts accounts, not money: many small accounts betting one way can sit against a few large ones. Traders often read an unusually long-heavy crowd as a sign of fragile positioning.": "Parayı değil hesapları sayar: tek yöne bahis yapan çok sayıda küçük hesap, birkaç büyük hesabın karşısında olabilir. Yatırımcılar olağandışı uzun ağırlıklı bir kalabalığı genellikle kırılgan pozisyonlanmanın işareti olarak okur."
 }

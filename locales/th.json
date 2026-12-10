@@ -4782,5 +4782,15 @@
   "Its first answers are mostly old news, so by default they are noted quietly.": "คำตอบแรกส่วนใหญ่เป็นข่าวเก่า จึงบันทึกเงียบ ๆ เป็นค่าเริ่มต้น",
   "Don't alert": "ไม่ต้องแจ้งเตือน",
   "checked the first {n} of {total} assets (▶ checks {n} at a time; its schedule checks them all)": "ตรวจ {n} สินทรัพย์แรกจาก {total} (▶ ตรวจได้ครั้งละ {n} ส่วนตามกำหนดเวลาจะตรวจทั้งหมด)",
-  "kept as provided: more than this editor can change yet": "คงไว้ตามที่ให้มา: ซับซ้อนเกินกว่าที่ตัวแก้ไขนี้จะเปลี่ยนได้ในตอนนี้"
+  "kept as provided: more than this editor can change yet": "คงไว้ตามที่ให้มา: ซับซ้อนเกินกว่าที่ตัวแก้ไขนี้จะเปลี่ยนได้ในตอนนี้",
+  "Crypto only": "คริปโตเท่านั้น",
+  "How one-sided the futures crowd is. Strongly negative warns that longs are crowded; a veto in a Set.": "กลุ่มผู้เทรดฟิวเจอร์สเอนไปข้างเดียวมากแค่ไหน ค่าติดลบมากเตือนว่าฝั่งลองแออัด ใช้เป็นข้อห้ามใน Set ได้",
+  "Funding rate (daily)": "อัตราฟันดิง (รายวัน)",
+  "Funding is what traders betting on a rise pay those betting on a fall (or the other way round when negative) to keep their futures open. Unusually high funding means many are betting the same way; crowded markets can unwind sharply. It is a reading of positioning, not a forecast.": "ฟันดิงคือสิ่งที่ผู้เทรดที่เดิมพันขาขึ้นจ่ายให้ผู้ที่เดิมพันขาลง (หรือกลับกันเมื่อติดลบ) เพื่อถือสัญญาฟิวเจอร์สต่อ ฟันดิงที่สูงผิดปกติหมายถึงหลายคนเดิมพันไปทางเดียวกัน ตลาดที่แออัดอาจคลายตัวอย่างรุนแรง เป็นการอ่านสถานะการถือครอง ไม่ใช่การพยากรณ์",
+  "Liquidation sweep": "การกวาดการล้างพอร์ต",
+  "A long sweep that is confirmed and reclaimed is the classic flush: leveraged longs forced out, sellers exhausted, price back above. The mirror for shorts is a squeeze.": "การกวาดฝั่งลองที่ได้รับการยืนยันและราคากลับขึ้นมาได้คือการล้างพอร์ตแบบคลาสสิก: ลองที่ใช้เลเวอเรจถูกบังคับปิด ผู้ขายหมดแรง ราคากลับขึ้นไปเหนือระดับเดิม ภาพสะท้อนของฝั่งชอร์ตคือการบีบชอร์ต",
+  "Liquidations": "การล้างพอร์ต",
+  "Which side has been forced out recently, and how much, against the coin's own size and its usual. Reported data.": "ฝั่งไหนถูกบังคับปิดเมื่อเร็ว ๆ นี้ และมากเพียงใด เทียบกับขนาดของเหรียญและระดับปกติ เป็นข้อมูลที่มีการรายงาน",
+  "Long/short account ratio (daily)": "อัตราส่วนบัญชีลอง/ชอร์ต (รายวัน)",
+  "Counts accounts, not money: many small accounts betting one way can sit against a few large ones. Traders often read an unusually long-heavy crowd as a sign of fragile positioning.": "นับจำนวนบัญชี ไม่ใช่เงิน: บัญชีเล็กจำนวนมากที่เดิมพันทางเดียวอาจอยู่ตรงข้ามกับบัญชีใหญ่ไม่กี่บัญชี ผู้เทรดมักมองว่ากลุ่มที่เอนไปทางลองผิดปกติเป็นสัญญาณของสถานะที่เปราะบาง"
 }

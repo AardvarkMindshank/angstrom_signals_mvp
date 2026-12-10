@@ -245,8 +245,10 @@ const errors = [];
             for (const dir of ["Long", "Short"]) {
               await page.locator('main .seg[aria-label="Market"] button').filter({ hasText: m.trim() }).first().click(); await page.waitForTimeout(400);
               await page.locator('main .seg[aria-label="Direction"] button').filter({ hasText: dir }).first().click();
-              await page.waitForFunction(() => !document.querySelector("main .empty"), null, { timeout: 30000 }).catch(() => {});
-              await page.waitForTimeout(1200);
+              await page.waitForTimeout(800);       // the board is swapped for "Loading…" first; then wait for stages
+              await page.waitForFunction(() => !document.querySelector("main .empty") && (document.querySelectorAll(".lat.fun .stage").length > 0
+                || /didn't work|isn't reachable/.test(document.querySelector("main").innerText)), null, { timeout: 30000 }).catch(() => {});
+              await page.waitForTimeout(600);
               const st = page.locator(".lat.fun .stage");
               const n = await st.count();
               let withSet = 0;

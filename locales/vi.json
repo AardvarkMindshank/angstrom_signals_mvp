@@ -4782,5 +4782,15 @@
   "Its first answers are mostly old news, so by default they are noted quietly.": "Câu trả lời đầu tiên phần lớn là tin cũ, nên mặc định được ghi lại lặng lẽ.",
   "Don't alert": "Không cảnh báo",
   "checked the first {n} of {total} assets (▶ checks {n} at a time; its schedule checks them all)": "đã kiểm tra {n} tài sản đầu tiên trong {total} (▶ kiểm tra {n} mỗi lần; lịch chạy kiểm tra tất cả)",
-  "kept as provided: more than this editor can change yet": "giữ nguyên như được cung cấp: vượt quá những gì trình chỉnh sửa này có thể thay đổi hiện nay"
+  "kept as provided: more than this editor can change yet": "giữ nguyên như được cung cấp: vượt quá những gì trình chỉnh sửa này có thể thay đổi hiện nay",
+  "Crypto only": "Chỉ tiền mã hóa",
+  "How one-sided the futures crowd is. Strongly negative warns that longs are crowded; a veto in a Set.": "Đám đông hợp đồng tương lai nghiêng về một phía đến mức nào. Âm mạnh cảnh báo phe mua đang quá đông; một điều kiện loại trừ trong Set.",
+  "Funding rate (daily)": "Tỷ lệ funding (ngày)",
+  "Funding is what traders betting on a rise pay those betting on a fall (or the other way round when negative) to keep their futures open. Unusually high funding means many are betting the same way; crowded markets can unwind sharply. It is a reading of positioning, not a forecast.": "Funding là khoản mà người đặt cược tăng trả cho người đặt cược giảm (hoặc ngược lại khi âm) để giữ hợp đồng tương lai. Funding cao bất thường nghĩa là nhiều người cược cùng một hướng; thị trường quá đông có thể đảo chiều mạnh. Đây là chỉ số về vị thế, không phải dự báo.",
+  "Liquidation sweep": "Quét thanh lý",
+  "A long sweep that is confirmed and reclaimed is the classic flush: leveraged longs forced out, sellers exhausted, price back above. The mirror for shorts is a squeeze.": "Một đợt quét phe mua được xác nhận và giá lấy lại được là cú xả kinh điển: các lệnh mua dùng đòn bẩy bị buộc đóng, người bán cạn sức, giá quay lại phía trên. Hình ảnh phản chiếu với phe bán là short squeeze.",
+  "Liquidations": "Thanh lý",
+  "Which side has been forced out recently, and how much, against the coin's own size and its usual. Reported data.": "Phe nào gần đây bị buộc đóng lệnh, và bao nhiêu, so với quy mô của đồng coin và mức thông thường. Dữ liệu được báo cáo.",
+  "Long/short account ratio (daily)": "Tỷ lệ tài khoản mua/bán (ngày)",
+  "Counts accounts, not money: many small accounts betting one way can sit against a few large ones. Traders often read an unusually long-heavy crowd as a sign of fragile positioning.": "Đếm tài khoản, không phải tiền: nhiều tài khoản nhỏ cược một hướng có thể đối đầu với vài tài khoản lớn. Nhà giao dịch thường xem đám đông nghiêng về phe mua bất thường là dấu hiệu vị thế mong manh."
 }

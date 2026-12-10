@@ -4782,5 +4782,15 @@
   "Its first answers are mostly old news, so by default they are noted quietly.": "最初の答えはほとんどが古い情報なので、初期設定では静かに記録します。",
   "Don't alert": "通知しない",
   "checked the first {n} of {total} assets (▶ checks {n} at a time; its schedule checks them all)": "{total}銘柄のうち最初の{n}銘柄をチェック（▶は一度に{n}銘柄まで。スケジュール実行ではすべてチェック）",
-  "kept as provided: more than this editor can change yet": "提供されたまま保持：このエディターではまだ変更できない内容です"
+  "kept as provided: more than this editor can change yet": "提供されたまま保持：このエディターではまだ変更できない内容です",
+  "Crypto only": "暗号資産のみ",
+  "How one-sided the futures crowd is. Strongly negative warns that longs are crowded; a veto in a Set.": "先物の参加者がどれだけ一方に偏っているか。大きくマイナスならロングが混み合っている警告で、Set の拒否条件になります。",
+  "Funding rate (daily)": "資金調達率（日足）",
+  "Funding is what traders betting on a rise pay those betting on a fall (or the other way round when negative) to keep their futures open. Unusually high funding means many are betting the same way; crowded markets can unwind sharply. It is a reading of positioning, not a forecast.": "資金調達率は、上昇に賭けるトレーダーが下落に賭ける側に（マイナスなら逆に）先物を保有し続けるために支払うものです。異常に高い資金調達率は多くが同じ方向に賭けていることを示し、混み合った市場は急激に巻き戻ることがあります。ポジションの状況を示すもので、予測ではありません。",
+  "Liquidation sweep": "清算スイープ",
+  "A long sweep that is confirmed and reclaimed is the classic flush: leveraged longs forced out, sellers exhausted, price back above. The mirror for shorts is a squeeze.": "確認され、その後価格が戻ったロングのスイープは典型的なフラッシュです。レバレッジのロングが強制決済され、売り手が出尽くし、価格が再び上に戻ります。ショートでの逆のパターンはスクイーズです。",
+  "Liquidations": "清算",
+  "Which side has been forced out recently, and how much, against the coin's own size and its usual. Reported data.": "最近どちらの側がどれだけ強制決済されたかを、その銘柄の規模や通常と比べて示します。報告データです。",
+  "Long/short account ratio (daily)": "ロング/ショート口座比率（日足）",
+  "Counts accounts, not money: many small accounts betting one way can sit against a few large ones. Traders often read an unusually long-heavy crowd as a sign of fragile positioning.": "金額ではなく口座数を数えます。一方に賭ける多くの小口口座が、少数の大口と逆の立場にいることがあります。トレーダーは異常にロングに偏った状態を脆いポジションの兆候と見ることが多いです。"
 }

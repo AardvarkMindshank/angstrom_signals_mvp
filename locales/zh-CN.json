@@ -4782,5 +4782,15 @@
   "Its first answers are mostly old news, so by default they are noted quietly.": "首次答案大多是旧消息，所以默认会安静记录。",
   "Don't alert": "不提醒",
   "checked the first {n} of {total} assets (▶ checks {n} at a time; its schedule checks them all)": "已检查 {total} 个资产中的前 {n} 个（▶ 每次最多检查 {n} 个；定时运行会检查全部）",
-  "kept as provided: more than this editor can change yet": "按提供的原样保留：超出了此编辑器目前能修改的范围"
+  "kept as provided: more than this editor can change yet": "按提供的原样保留：超出了此编辑器目前能修改的范围",
+  "Crypto only": "仅限加密货币",
+  "How one-sided the futures crowd is. Strongly negative warns that longs are crowded; a veto in a Set.": "期货参与者有多一边倒。大幅为负表示多头过于拥挤；可作为 Set 中的否决条件。",
+  "Funding rate (daily)": "资金费率（日线）",
+  "Funding is what traders betting on a rise pay those betting on a fall (or the other way round when negative) to keep their futures open. Unusually high funding means many are betting the same way; crowded markets can unwind sharply. It is a reading of positioning, not a forecast.": "资金费率是押注上涨的交易者为保持期货持仓而支付给押注下跌一方的费用（为负时则相反）。异常高的资金费率意味着许多人押注同一方向；拥挤的市场可能会急剧平仓。这是对持仓状况的读数，不是预测。",
+  "Liquidation sweep": "清算扫荡",
+  "A long sweep that is confirmed and reclaimed is the classic flush: leveraged longs forced out, sellers exhausted, price back above. The mirror for shorts is a squeeze.": "经确认且价格收复的多头扫荡是典型的清洗：杠杆多头被迫平仓，卖方力竭，价格重新回到上方。空头方面的镜像是轧空。",
+  "Liquidations": "清算",
+  "Which side has been forced out recently, and how much, against the coin's own size and its usual. Reported data.": "最近哪一方被迫平仓、规模多大，并与该币自身体量和平常水平比较。报告数据。",
+  "Long/short account ratio (daily)": "多空账户比（日线）",
+  "Counts accounts, not money: many small accounts betting one way can sit against a few large ones. Traders often read an unusually long-heavy crowd as a sign of fragile positioning.": "统计的是账户数而非资金：许多押注同一方向的小账户可能与少数大账户相对。交易者常把异常偏多的人群视为持仓脆弱的迹象。"
 }

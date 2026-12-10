@@ -4782,5 +4782,15 @@
   "Its first answers are mostly old news, so by default they are noted quietly.": "첫 답은 대부분 지난 소식이라 기본적으로 조용히 기록합니다.",
   "Don't alert": "알리지 않음",
   "checked the first {n} of {total} assets (▶ checks {n} at a time; its schedule checks them all)": "{total}개 자산 중 처음 {n}개를 확인했습니다(▶는 한 번에 {n}개까지 확인하며, 일정 실행은 모두 확인합니다)",
-  "kept as provided: more than this editor can change yet": "제공된 그대로 유지: 이 편집기에서 아직 바꿀 수 없는 내용입니다"
+  "kept as provided: more than this editor can change yet": "제공된 그대로 유지: 이 편집기에서 아직 바꿀 수 없는 내용입니다",
+  "Crypto only": "암호화폐 전용",
+  "How one-sided the futures crowd is. Strongly negative warns that longs are crowded; a veto in a Set.": "선물 참여자가 얼마나 한쪽으로 쏠렸는지. 크게 마이너스이면 롱이 과밀하다는 경고이며, Set의 거부 조건입니다.",
+  "Funding rate (daily)": "펀딩비 (일봉)",
+  "Funding is what traders betting on a rise pay those betting on a fall (or the other way round when negative) to keep their futures open. Unusually high funding means many are betting the same way; crowded markets can unwind sharply. It is a reading of positioning, not a forecast.": "펀딩비는 상승에 베팅한 트레이더가 하락에 베팅한 쪽에(마이너스일 때는 반대로) 선물 포지션을 유지하기 위해 내는 금액입니다. 비정상적으로 높은 펀딩비는 많은 이가 같은 방향에 베팅하고 있다는 뜻이며, 과밀한 시장은 급격히 풀릴 수 있습니다. 포지션 상태를 나타낼 뿐 예측이 아닙니다.",
+  "Liquidation sweep": "청산 스윕",
+  "A long sweep that is confirmed and reclaimed is the classic flush: leveraged longs forced out, sellers exhausted, price back above. The mirror for shorts is a squeeze.": "확인되고 다시 회복된 롱 스윕은 전형적인 플러시입니다: 레버리지 롱이 강제 청산되고 매도세가 소진되어 가격이 다시 위로 돌아옵니다. 숏의 경우 반대 현상은 스퀴즈입니다.",
+  "Liquidations": "청산",
+  "Which side has been forced out recently, and how much, against the coin's own size and its usual. Reported data.": "최근 어느 쪽이 얼마나 강제 청산되었는지를 코인의 규모와 평소 수준에 비해 보여 줍니다. 보고된 데이터입니다.",
+  "Long/short account ratio (daily)": "롱/숏 계정 비율 (일봉)",
+  "Counts accounts, not money: many small accounts betting one way can sit against a few large ones. Traders often read an unusually long-heavy crowd as a sign of fragile positioning.": "돈이 아니라 계정 수를 셉니다: 한쪽에 베팅한 많은 소액 계정이 소수의 대형 계정과 반대편에 있을 수 있습니다. 트레이더들은 비정상적으로 롱에 쏠린 상태를 취약한 포지션의 신호로 보곤 합니다."
 }

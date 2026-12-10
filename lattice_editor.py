@@ -55,7 +55,10 @@ SUGGESTED_LABELS = [("bullish", "Bullish"), ("bearish", "Bearish"), ("stretched_
 # ----------------------------------------------------------------------------------------------- catalogue
 
 def _usable(definition) -> bool:
-    return definition.scope == "asset" and fields.described(definition.key)
+    # Crypto-only signals (funding, open interest, liquidations) too (10 Dec 2026: they were left out, so the four
+    # provided liquidation Sets opened empty and none of them could be used in your own Groups or Sets). On an equity
+    # they answer Unknown, said on their card.
+    return definition.scope in ("asset", "crypto_asset") and fields.described(definition.key)
 
 
 def catalogue() -> list[dict]:
@@ -79,7 +82,7 @@ def catalogue() -> list[dict]:
             operands.append({"field": path, "type": kind, "label": label, "scale": fields.scale_text(desc),
                              "labels": desc.get("labels") or [], "range": desc.get("range")})
         badge = (t("History from Nov 2026") if ("sentiment" in d.requires or "options" in d.requires) else
-                 t("Market-wide") if "tides" in d.requires else "")
+                 t("Market-wide") if "tides" in d.requires else t("Crypto only") if d.scope == "crypto_asset" else "")
         out.append({
             "id": d.id, "version": d.version, "name": t(d.name), "category": d.category,
             "category_label": t(CATEGORY.get(d.category, d.category.title())), "icon": CATEGORY_ICON.get(d.category, "trend"),

@@ -4782,5 +4782,15 @@
   "Its first answers are mostly old news, so by default they are noted quietly.": "Ses premières réponses sont surtout de vieilles nouvelles, elles sont donc notées discrètement par défaut.",
   "Don't alert": "Ne pas alerter",
   "checked the first {n} of {total} assets (▶ checks {n} at a time; its schedule checks them all)": "les {n} premiers actifs sur {total} vérifiés (▶ en vérifie {n} à la fois ; sa planification les vérifie tous)",
-  "kept as provided: more than this editor can change yet": "conservé tel que fourni : plus que ce que cet éditeur peut encore modifier"
+  "kept as provided: more than this editor can change yet": "conservé tel que fourni : plus que ce que cet éditeur peut encore modifier",
+  "Crypto only": "Crypto uniquement",
+  "How one-sided the futures crowd is. Strongly negative warns that longs are crowded; a veto in a Set.": "À quel point la foule des contrats à terme est unilatérale. Très négatif signale que les positions longues sont saturées ; un veto dans un Set.",
+  "Funding rate (daily)": "Taux de financement (quotidien)",
+  "Funding is what traders betting on a rise pay those betting on a fall (or the other way round when negative) to keep their futures open. Unusually high funding means many are betting the same way; crowded markets can unwind sharply. It is a reading of positioning, not a forecast.": "Le financement est ce que paient ceux qui parient sur une hausse à ceux qui parient sur une baisse (ou l'inverse quand il est négatif) pour garder leurs contrats à terme ouverts. Un financement inhabituellement élevé signifie que beaucoup parient dans le même sens ; les marchés saturés peuvent se dénouer brutalement. C'est une lecture du positionnement, pas une prévision.",
+  "Liquidation sweep": "Balayage de liquidations",
+  "A long sweep that is confirmed and reclaimed is the classic flush: leveraged longs forced out, sellers exhausted, price back above. The mirror for shorts is a squeeze.": "Un balayage des longs confirmé puis repris est la purge classique : longs à effet de levier forcés de sortir, vendeurs épuisés, prix de nouveau au-dessus. Le miroir pour les shorts est un squeeze.",
+  "Liquidations": "Liquidations",
+  "Which side has been forced out recently, and how much, against the coin's own size and its usual. Reported data.": "Quel camp a été forcé de sortir récemment, et dans quelle mesure, par rapport à la taille de la crypto et à son habitude. Données déclarées.",
+  "Long/short account ratio (daily)": "Ratio de comptes long/short (quotidien)",
+  "Counts accounts, not money: many small accounts betting one way can sit against a few large ones. Traders often read an unusually long-heavy crowd as a sign of fragile positioning.": "Compte les comptes, pas l'argent : de nombreux petits comptes pariant dans un sens peuvent faire face à quelques gros. Les traders voient souvent une foule inhabituellement acheteuse comme un signe de positionnement fragile."
 }
