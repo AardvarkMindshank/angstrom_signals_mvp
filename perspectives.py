@@ -164,6 +164,24 @@ EXPLAIN = {
         "Most coins tend to move with Bitcoin, so many crypto traders check Bitcoin first. Copy it into your own Sets "
         "as a market filter.",
         "Some coins move on their own news regardless of Bitcoin."),
+    "demo:gold_not_crowded": (
+        "An uptrend that the speculators have not already piled into.",
+        "Yes when the daily Trend is Bullish and speculator positioning (CFTC, weekly) is +59 or under.",
+        "When nearly everyone who wanted to buy has bought, a trend has fewer new buyers left; traders like a trend "
+        "with room to run.",
+        "Positioning is weekly and a few days old, and a crowded trade can stay crowded for months."),
+    "demo:oil_tight_supply": (
+        "An uptrend while US stocks are running low.",
+        "Yes when the daily Trend is Bullish and US stocks (EIA, weekly) are below the 5-year normal for that week.",
+        "Low stocks mean less spare supply, which can support prices; energy traders watch the weekly report.",
+        "US stocks are one part of a world market, and a single week's report can swing."),
+    "demo:fx_rates_behind": (
+        "A currency uptrend with the interest rates moving its way.",
+        "Yes when the daily Trend is Bullish and the rate gap between the two currencies has widened in the pair's "
+        "favour over 3 months.",
+        "Money tends to flow toward the currency that pays more, so many forex traders check that rates agree with "
+        "the trend.",
+        "Rate expectations move before the rates themselves, and the data is monthly for some currencies."),
     "demo:overextended": (
         "Price has run far up within its recent range.",
         "Yes when the Stretch is +50 or more.",

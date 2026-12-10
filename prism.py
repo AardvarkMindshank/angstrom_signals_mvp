@@ -408,6 +408,34 @@ def sonar_confluence_sets() -> dict[str, dict]:
     }
 
 
+def driver_sets() -> dict[str, dict]:
+    """Commodities and Forex phase 2 (10 Dec 2026): the daily Trend with the driver that matters most for each market
+    beside it. The driver signals read nothing for other assets, so these Sets answer only for commodities and pairs."""
+    base = {"schema": "angstrom.set/1", "lineage_version": 3, "score": None, "market_context": []}
+    trend = lambda: [_group("trend", "starter:trend")]
+    up = {"group": "trend", "outcome": {"eq": "bullish"}}
+    return {
+        "demo:gold_not_crowded": {
+            **base, "name": "Gold trend, not crowded",
+            "purpose": "The daily Trend is Bullish and speculators are not already crowded long (positioning "
+                       "+59 or under). Made for gold; it works on any commodity or currency with positioning data.",
+            "groups": trend(), "standalone": [_item("pos", "Speculator positioning", "drivers.positioning")],
+            "decision": {"version": 1, "rule": {"all": [up, {"member": "pos", "field": "score", "lte": 59}]}}},
+        "demo:oil_tight_supply": {
+            **base, "name": "Oil trend with tightening supply",
+            "purpose": "The daily Trend is Bullish and US stocks are below their 5-year normal for the week (a "
+                       "reading of +20 or more). Crude oil, Brent, gasoline and natural gas only.",
+            "groups": trend(), "standalone": [_item("stocks", "Stocks against normal", "drivers.stocks")],
+            "decision": {"version": 1, "rule": {"all": [up, {"member": "stocks", "field": "score", "gte": 20}]}}},
+        "demo:fx_rates_behind": {
+            **base, "name": "Forex trend with the rates behind it",
+            "purpose": "The daily Trend is Bullish and the interest-rate gap has moved in the pair's favour over 3 "
+                       "months (+20 or more). Currency pairs only.",
+            "groups": trend(), "standalone": [_item("gap", "Rate gap trend", "drivers.rate_gap")],
+            "decision": {"version": 1, "rule": {"all": [up, {"member": "gap", "field": "score", "gte": 20}]}}},
+    }
+
+
 def library_sets() -> dict[str, dict]:
     base = {"schema": "angstrom.set/1", "lineage_version": 3, "score": None, "market_context": []}
     weekly = _weekly("starter:trend")
@@ -475,6 +503,7 @@ def library_sets() -> dict[str, dict]:
             "groups": [_group("stretch", "starter:stretch")], "standalone": [],
             "decision": {"version": 1, "rule": {"group": "stretch", "outcome": {"eq": "stretched_up"}}}},
     }
+    out.update(driver_sets())
     out.update(sonar_confluence_sets())
     import funnel_templates                     # the ready-made funnels' stage Sets (EMA trends, 1-hour entry)
 
