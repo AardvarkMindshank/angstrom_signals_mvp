@@ -1,0 +1,15 @@
+study:  What followed · what happened after this Set turned Yes in the past
+
+ The study of version 1 is waiting its turn. Studies run in the background, usually within an hour; you can leave this page.
+
+returns: 
+Answer: Yes, No, or Unknown when a needed reading is missing.
+Lines: each line's reading, and the deciding reason.
+Data available: Complete or Partial, separate from how sure the answer is.
+No combined Set score.
+Description · written automatically
+
+Trend with money behind it says Yes when Trend label is Bullish, and Trend (weekly) label is Bullish, and Flow label is Buying, and none of (Stretch label is Stretched up). If any line fails it says No, even with missing data; if nothing fails but something needed is missing, it says Unknown and names it.
+
+Save as a new Set
+Save as version 2 of Tr
