@@ -445,3 +445,33 @@ def test_tide_currents_must_move_the_way_their_week_did():
     assert dv.direction_problems("Gold and oil both falling this week.", km) == ["gold: said falling, +4.8% on the week"]
     assert dv.direction_problems("Gold climbed this week while oil slid.", km) == []
     assert dv.direction_problems("The dollar edged lower.", km) == []          # too small a move to judge
+
+
+def test_since_yesterday_tells_a_recent_event_with_its_result_from_the_headlines(monkeypatch):
+    from datetime import timedelta, timezone
+    import macro_calendar
+
+    now = datetime(2026, 12, 10, 2, 0, tzinfo=timezone.utc)
+    fed = {"kind": "fomc", "name": "Fed rate decision", "tier": 2, "at": now - timedelta(hours=8)}
+    old = {"kind": "cpi", "name": "CPI inflation", "tier": 2, "at": now - timedelta(days=5)}
+    soon = {"kind": "cpi", "name": "CPI inflation", "tier": 2, "at": now + timedelta(hours=11)}
+    monkeypatch.setattr(macro_calendar, "events", lambda: [old, fed, soon])
+
+    class Q:
+        def __init__(self, rows): self.rows = rows
+        def select(self, *a): return self
+        def gte(self, c, v): self.rows = [r for r in self.rows if r[c] >= v]; return self
+        def order(self, *a, **k): return self
+        def limit(self, n): return self
+        def execute(self): return type("R", (), {"data": self.rows})()
+
+    stories = [{"title": "Fed holds rates at 3.75%, Powell signals patience", "outlets": 12, "first_seen": "2026-12-09T19:30:00+00:00"},
+               {"title": "Bitcoin climbs back above $50,000", "outlets": 20, "first_seen": "2026-12-09T20:00:00+00:00"},
+               {"title": "Fed chatter ahead of the decision", "outlets": 30, "first_seen": "2026-12-09T10:00:00+00:00"}]
+    db = type("D", (), {"table": lambda self, n: Q(list(stories))})()
+    import briefing
+    got = briefing.recent_events(db, now)
+    assert len(got) == 1 and got[0]["what"] == "Fed rate decision"
+    assert got[0]["headlines"] == ["Fed holds rates at 3.75%, Powell signals patience"]      # after the event only
+    plain = dv._template({"recent_events": got}, {"since": 22})
+    assert "Fed rate decision" in plain["since"] and "Powell" in plain["since"]

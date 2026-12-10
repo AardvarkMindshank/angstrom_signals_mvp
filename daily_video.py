@@ -163,6 +163,10 @@ HORIZON_SHOWN = 3                 # the events "On the horizon" shows, at most
 HORIZON_WORDS = 14                # words for each one (1 Dec 2026: two were shown but one was named, in 5 seconds)
 
 
+# 🧾 "Since yesterday": briefing.recent_events (the Morning Outlook tells them too), SINCE_LEN words for each.
+SINCE_LEN = 22
+
+
 def sections_for(day: datetime, events: int = 1) -> dict:
     """Each section's words. "On the horizon" gets HORIZON_WORDS for every event it shows, so each is named and
     stays on screen long enough to read."""
@@ -300,6 +304,9 @@ ASK = {
     "crypto_mood": "\"crypto_mood\": about %d words on crypto_market_sentiment the same way. If its story differs "
                    "from the story of the day and is not a quiet day, open with it",
     "crypto": "\"crypto\": about %d words on Bitcoin, Ether and the other top coins, the day's and the week's moves",
+    "since": "\"since\": about %d words on recent_events, the scheduled events that have just happened: name each and "
+             "its day, then say what the result was, only from its headlines (the decision, the figure, or how it was "
+             "taken), in plain words; never guess a result the headlines don't give",
     "horizon": "\"horizon\": about %d words on the next scheduled events: name every one of the first three in the "
                "facts' events (they are all on screen), in that order, each with its day",
 }
@@ -355,8 +362,9 @@ def _template(facts: dict, sections: dict = SECTIONS, views: dict | None = None,
             return f"No {label} sentiment reading today."
         return f"{label.capitalize()} news reads {v['words']}, {v['score']:+d}. {v['summary']}"
 
+    since = " ".join(f"{e['what']}, {e['when_utc']} UTC: {e['headlines'][0]}." for e in facts.get("recent_events") or [])
     out = {"headline": "Your Morning Outlook", "story": story_out, "tides": tide, "equities": eq, "crypto": cr,
-           "horizon": hz, "stock_mood": mood_line("stock", "stock-market"), "crypto_mood": mood_line("crypto", "crypto")}
+           "horizon": hz, "since": since, "stock_mood": mood_line("stock", "stock-market"), "crypto_mood": mood_line("crypto", "crypto")}
     return {k: out[k] for k in ("headline", *sections)}
 
 
@@ -535,7 +543,7 @@ def write_sections(supabase, facts: dict, chat=None, sections: dict = SECTIONS, 
     if not ai_providers.available(provider):
         print(f"Video script: the AI for briefings ({provider}) is not available; using the template.", flush=True)
     if ai_providers.available(provider):
-        data = {k: briefing.for_ai(facts).get(k) for k in ("conditions", "tide", "key_markets", "cryptos", "events")}
+        data = {k: briefing.for_ai(facts).get(k) for k in ("conditions", "tide", "key_markets", "cryptos", "events", "recent_events")}
         data["overall_weather"] = briefing.weather(facts)
         data["story_of_the_day"] = ({k: story.get(k) for k in ("market", "title", "source", "why", "moves")}
                                     if story else None)
@@ -696,6 +704,7 @@ def graphics_data(facts: dict, sections: dict, day: datetime, load=None, views: 
         "tide": {"state": cond.get("tide") or "", "sea": cond.get("sea") or "", "days": int(days.group(1)) if days else None},
         "currents": currents, "stocks": stocks, "stock_mood": moods.get("stock market"),
         "coins": coins, "crypto_mood": moods.get("crypto"), "events": events,
+        "since": [{"what": e["what"], "when": e["when_utc"], "headline": e["headlines"][0]} for e in facts.get("recent_events") or []],
         "story": {"title": story.get("title", ""), "asset": None if story_lead else hit},
         "lead": ({k: story_lead.get(k) for k in ("market", "title", "source", "why", "moves")} if story_lead else None),
         # Each Market sentiment card as the app shows it: score, words, colour, its strip and its summary.
@@ -867,7 +876,7 @@ def timeline(caps: dict, narr: dict) -> list[dict]:
     """Segments [{kind, start, end, clip?, audio?}] from the clip and voice lengths (seconds)."""
     # The Morning Outlook's order (24 Nov 2026): the Tide, the story of the day, then each market's sentiment card
     # and its numbers.
-    order = [("cap", "welcome"), ("narr", "date"), ("cap", "weather"), ("cap", "sign_tides"), ("narr", "tides"),
+    order = [("cap", "welcome"), ("narr", "date"), ("narr", "since"), ("cap", "weather"), ("cap", "sign_tides"), ("narr", "tides"),
              ("cap", "sign_story"), ("narr", "story"), ("cap", "sign_equities"), ("narr", "stock_mood"),
              ("narr", "equities"), ("cap", "sign_crypto"), ("narr", "crypto_mood"), ("narr", "crypto"),
              ("cap", "sign_horizon"), ("narr", "horizon"),
@@ -1102,6 +1111,10 @@ def build(supabase, library: Path, music_dir: Path, out_dir: Path, models: Path,
     views = {key: mood_view(report) for key, report in reports.items()}
     weekend = day.weekday() >= 5
     plan = sections_for(day, len(facts.get("events") or []))
+    facts.setdefault("recent_events", [])
+    if facts["recent_events"]:
+        plan = {"since": SINCE_LEN * len(facts["recent_events"]), **plan}
+    print(f"Since yesterday: {len(facts['recent_events'])} event(s) with headlines", flush=True)
     lead = top_story(views, weekend)
     t0 = time.time()
     sections, writer = write_sections(supabase, facts, sections=plan, weekend=weekend, views=views, story=lead)

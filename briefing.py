@@ -301,8 +301,10 @@ EDITIONS = {
 }
 EDITION_WINDOW_HOURS = 8                    # a missed edition is still made this long after its time, then skipped
 KEEP_GENERAL = 14                           # a week of both editions (21 Nov 2026)
-GENERAL_SECTIONS = ("markets", "key_markets", "cryptos", "tides", "events")
-GENERAL_SECTION_NAMES = {"markets": "market sentiment", "key_markets": "the main markets",
+GENERAL_SECTIONS = ("recent_events", "markets", "key_markets", "cryptos", "tides", "events")
+GENERAL_SECTION_NAMES = {"recent_events": "since yesterday: scheduled events that have just happened, and their result from "
+                                          "the headlines (say only what the headlines say)",
+                         "markets": "market sentiment", "key_markets": "the main markets",
                          "cryptos": "the top five coins", "tides": "the Tide", "events": "the week's events"}
 KEY_STOCKS = {"SPY": "S&P 500 (the SPY fund)", "QQQ": "Nasdaq 100 (the QQQ fund)"}
 TOP_COINS = {"bitcoin": "Bitcoin", "ethereum": "Ether", "solana": "Solana", "ripple": "XRP", "binancecoin": "BNB"}
@@ -474,6 +476,38 @@ def session_word(last_day: str | None) -> str:
     return datetime.fromisoformat(last_day).strftime("%a") if last_day else "Last session"
 
 
+# 🧾 "Since yesterday" (Drew, 10 Dec 2026: after the Fed decision the video never said what happened): a notable event
+# from the calendar that happened in the last day and a half, told with its result from Ripples' own headlines since.
+SINCE_HOURS = 36
+SINCE_WORDS = {"fomc": ("fed", "fomc", "powell", "rate", "rates", "federal reserve"),
+               "cpi": ("cpi", "inflation", "consumer price"),
+               "jobs": ("payroll", "payrolls", "jobs", "unemployment", "nonfarm", "labor market"),
+               "ppi": ("ppi", "producer price", "wholesale"),
+               "deadline": ()}
+
+
+def recent_events(db, now: datetime) -> list[dict]:
+    """[{what, when_utc, headlines}] for notable events in the last SINCE_HOURS with at least one Ripples headline
+    about them since they happened (the result, in the news's own words)."""
+    import macro_calendar
+
+    out = []
+    for e in macro_calendar.events():
+        if e["tier"] == 0 or not (now - timedelta(hours=SINCE_HOURS) <= e["at"] <= now):
+            continue
+        words = SINCE_WORDS.get(e["kind"]) or tuple(w.lower() for w in re.findall(r"[A-Za-z]{4,}", e["name"]))
+        try:
+            rows = (db.table("news_stories").select("title,outlets,first_seen").gte("first_seen", e["at"].isoformat())
+                    .order("outlets", desc=True).limit(80).execute().data or [])
+        except Exception:
+            rows = []
+        hits = [r["title"] for r in rows if r.get("title") and any(
+            re.search(rf"\b{re.escape(w)}\b", r["title"].lower()) for w in words)][:3]
+        if hits:
+            out.append({"what": e["name"], "when_utc": e["at"].strftime("%A %d %B, %H:%M"), "headlines": hits})
+    return out[:2]
+
+
 def general_facts(supabase, now: datetime | None = None, load=None) -> dict:
     """The facts for the Morning Outlook, the same for everyone: the markets' mood, the main markets, the top five
     coins, the Tide (with a storm warning) and the week's events."""
@@ -524,6 +558,11 @@ def general_facts(supabase, now: datetime | None = None, load=None) -> dict:
         print(f"Tides markets skipped in the forecast: {str(exc)[:120]}")
     facts["key_markets"] = stocks + tides_markets
     facts["cryptos"] = coins
+    try:
+        facts["recent_events"] = recent_events(supabase, now)
+    except Exception as exc:
+        print(f"Recent events skipped: {type(exc).__name__}")
+        facts["recent_events"] = []
     if not facts.get("events"):                           # a quiet week: name the next big release instead
         try:
             import macro_calendar

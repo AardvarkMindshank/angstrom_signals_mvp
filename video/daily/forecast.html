@@ -295,6 +295,14 @@ function narrContent(seg) {
     return heading("🪙", "The top coins", 26) + `
       <div class="grid" style="gap:${z(14, 18)}px">${head}${rows}</div>`;
   }
+  if (seg.kind === "since") {
+    // 🧾 Since yesterday: a scheduled event that has just happened, with the headline that gave its result (10 Dec 2026).
+    const cards = (d.since || []).map((e) =>
+      `<div class="it card" style="padding:${z("30px 36px", "40px 44px")};border-left:14px solid var(--amber)"><div style="font-size:${z(36, 46)}px;color:var(--amber);font-weight:800">✅ ${esc(e.when)} UTC</div>
+       <div style="font-size:${z(60, 80)}px;font-weight:800;margin-top:12px;line-height:1.05">${esc(e.what)}</div>
+       <div class="sub" style="font-size:${z(40, 50)}px;margin-top:16px;color:#fff">“${esc(e.headline)}”</div></div>`).join("");
+    return `<div class="it kicker" style="font-size:${z(96, 116)}px;margin-bottom:36px">Since yesterday</div><div class="grid" style="gap:28px">${cards}</div>`;
+  }
   if (seg.kind === "horizon") {
     const cards = (d.events.length ? d.events : [{ what: "A quiet week", when: "", why: "No big scheduled releases." }]).map((e) =>
       `<div class="it card" style="padding:${z("30px 36px", "40px 44px")}"><div style="font-size:${z(36, 46)}px;color:var(--amber);font-weight:800">📅 ${esc(e.when)}${e.when ? " UTC" : ""}</div>
@@ -321,7 +329,7 @@ function narrContent(seg) {
 // 🖥️ The matching app screen behind each section: angled and drifting slowly. Taken from the live app just before
 // the video (video/daily_screens.js), so the numbers behind match the ones in front; a stored copy when a capture
 // fails. 20% (24 Nov 2026: 13% was too faint to recognise the app).
-const SCREEN_OF = { welcome: "dashboard", date: "dashboard", weather: "dashboard", sign_tides: "tides", tides: "tides",
+const SCREEN_OF = { welcome: "dashboard", date: "dashboard", since: "calendar", weather: "dashboard", sign_tides: "tides", tides: "tides",
   sign_story: "stock_card", story: "stock_card", sign_equities: "stock_card", stock_mood: "stock_card",
   equities: "snapshot", sign_crypto: "crypto_card", crypto_mood: "crypto_card", crypto: "btc_chart",
   sign_horizon: "calendar", horizon: "calendar", signoff: "dashboard", tag: "dashboard", reveal: "dashboard",
