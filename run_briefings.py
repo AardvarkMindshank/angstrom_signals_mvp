@@ -373,7 +373,7 @@ def make_general(db, url: str, edition: str, eid: str, now: datetime) -> bool:
                  "writer": writer, "edition": edition, "weather": weather,
                  "made_at": datetime.now(timezone.utc).isoformat(),
                  # the scores it told, so the daily video can check it tells the same (freshness gate)
-                 "scores": {str(m.get("name")): m.get("score_0_to_100") for m in facts.get("markets") or []},
+                 "scores": {str(m.get("market") or m.get("name")): m.get("score_0_to_100") for m in facts.get("markets") or []},
                  "stale": notes}
     episodes = _episodes(db, url, folder)
     old = [e["day"] for e in episodes[briefing.KEEP_GENERAL:]]

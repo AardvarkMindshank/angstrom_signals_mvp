@@ -205,9 +205,12 @@ const errors = [];
         if (size === "desktop") {
           const before = await page.locator(".lat.prism .scan:not(.provided)").count();
           const chip = page.locator(".lat.prism .lib .chip.card").filter({ hasText: "Trend alignment" }).first();
-          await chip.locator("button.sq, button").filter({ hasText: /^\+$/ }).filter({ visible: true }).first().click(); await page.waitForTimeout(6000);
+          await chip.locator("button.sq, button").filter({ hasText: /^\+$/ }).filter({ visible: true }).first().click();
+          const t1 = Date.now();
+          await page.waitForFunction((n) => document.querySelectorAll(".lat.prism .scan:not(.provided)").length > n, before, { timeout: 30000 }).catch(() => {});
+          const madeIn = Math.round((Date.now() - t1) / 1000);
           const after = await page.locator(".lat.prism .scan:not(.provided)").count();
-          C("Radar: + on a provided Set makes a scan", after === before + 1, `${before} -> ${after}`);
+          C("Radar: + on a provided Set makes a scan, within 15 seconds", after === before + 1 && madeIn <= 15, `${before} -> ${after} in ${madeIn} s`);
           const card = page.locator(".lat.prism .scan:not(.provided)").filter({ hasText: "Trend alignment" }).last();
           await card.locator('button[title^="Run now"]').first().click();
           const t0 = Date.now();

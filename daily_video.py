@@ -1198,9 +1198,12 @@ def gate_notes(db, facts: dict, edition: str, now: datetime) -> list[str]:
         _at, eid = briefing.edition_slot(edition, now)
         told = (run_briefings._meta(db, briefing.GENERAL).get(eid) or {}).get("scores") or {}
         for m in facts.get("markets") or []:
-            was, now_ = told.get(str(m.get("name"))), m.get("score_0_to_100")
+            # Keyed by market (10 Dec 2026: both were keyed by a missing "name", so the note said "None sentiment" and
+            # compared each market with whichever was stored last).
+            market = str(m.get("market") or m.get("name"))
+            was, now_ = told.get(market), m.get("score_0_to_100")
             if was is not None and now_ is not None and abs(float(was) - float(now_)) >= 3:
-                notes.append(f"{m.get('name')} sentiment differs from the Outlook's ({now_:.0f} against {was:.0f} of 100)")
+                notes.append(f"{market.capitalize()} sentiment differs from the Outlook's ({now_:.0f} against {was:.0f} of 100)")
     except Exception as exc:
         notes.append(f"Couldn't compare with the Outlook ({type(exc).__name__})")
     if notes:
