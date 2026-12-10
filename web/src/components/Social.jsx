@@ -247,6 +247,12 @@ function Chat({ visible }) {
         {groups.map((g) => <button key={g.id} type="button" className={lane === `g${g.id}` ? "on" : ""} aria-pressed={lane === `g${g.id}`} onClick={() => setLane(`g${g.id}`)}>
           <Icon n="users" size={13} /> {g.name}<Count n={groupFresh(g.id)} kind="group" /></button>)}
         <button type="button" className={kindOf(lane) === "direct" ? "on" : ""} aria-pressed={kindOf(lane) === "direct"} onClick={() => setLane("d")}><Icon n="lock" size={13} /> {T("Private")}<Count n={m.direct} kind="direct" /></button>
+        {/* ⚓ Crew on or off (10 Dec 2026): a switch, not a lane, so it sits apart at the end; it is the same setting
+            as Settings › Chat & communities, so the choice holds everywhere */}
+        <button type="button" className={"crewtoggle" + (hideCrew ? "" : " on")} aria-pressed={!hideCrew}
+          title={hideCrew ? T("Show the crew's posts") : T("Hide the crew's posts")}
+          onClick={() => { const v = !hideCrew; setHideCrew(v); acct.saveSettings({ hide_crew: v }).then(() => window.dispatchEvent(new Event("mn:prefs"))).catch(() => setHideCrew(!v)); }}>
+          <Icon n="anchor" size={13} /> {T("Crew")}</button>
       </div>
       {kindOf(lane) === "direct" && (
         <div className="chips lanes" role="group" aria-label={T("One person (private)")} style={{ margin: "4px 0 2px", flexWrap: "wrap" }}>
@@ -270,7 +276,6 @@ function Chat({ visible }) {
         <Preview value={text} />
       </form>
       {err && <p className="note bad">{err}</p>}
-      {hideCrew && <p className="m" style={{ margin: "6px 0 0" }}><ShowCrew /></p>}
       <div className="wladd chatfind">
         <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={T("Search the chat")} aria-label={T("Search the chat")} />
       </div>

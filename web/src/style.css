@@ -3305,3 +3305,8 @@ html.night .funbell.lit { background: rgba(224,165,38,.15); border-color: rgba(2
   .hv2tabs button.on { background: var(--ang-text); color: var(--ang-surface); border-color: var(--ang-text); }
 }
 .md a.mdlink { color: var(--t-blue, #1d4ed8); text-decoration: none; } .md a.mdlink b { color: inherit; } .md a.mdlink:hover { text-decoration: underline; }
+/* ⚓ the Crew switch at the end of the chat's lanes: set apart by a thin line; when on, an outline (lanes fill when picked) */
+.chips.lanes .crewtoggle { margin-left: auto; position: relative; }
+.chips.lanes .crewtoggle::before { content: ""; position: absolute; left: -7px; top: 20%; bottom: 20%; border-left: 1px solid var(--ang-border); }
+.chips.lanes .crewtoggle.on { background: transparent; color: var(--ang-text, inherit); box-shadow: inset 0 0 0 1.5px var(--t-gold, #d4a017); }
+.chips.lanes .crewtoggle:not(.on) { opacity: .6; }
