@@ -28,7 +28,10 @@ Agreed work that is not built yet, so nothing gets forgotten between sessions. N
   (total, growth, split by risk, at risk if every stop is hit vs the limit); each idea shows a suggested amount sized
   from the risk appetite and the trade's risk, with loss-if-wrong and could-make; cash on hand per platform. Never rely
   on moving money between platforms: a setting says where each market is traded (e.g. stocks, commodities, forex on
-  eToro; crypto on Binance), and George funds each idea from that platform's cash or from a position on the same
+  eToro; crypto on Binance). Refined: a matrix of checkboxes, each connected platform against the 4 markets (greyed
+  where the platform doesn't offer it); a star marks the preferred one where a market has several. One platform (or a
+  preferred one): George shows it and prepares the trade without asking; several and none preferred: the member picks
+  per trade. Autopilot needs one or a preferred platform for every market it trades. George funds each idea from that platform's cash or from a position on the same
   platform ("needs $930 more: trim Gold?"). Shorts need a platform that allows them (futures or CFDs). Transfers by a
   write API: maybe later.
 - Next, all agreed ("All of them"): (1) a public scorecard: log every call and how it turned out (Target 1 before
