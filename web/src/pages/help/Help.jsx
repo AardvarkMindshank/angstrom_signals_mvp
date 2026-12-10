@@ -15,7 +15,7 @@ import { SUPABASE_URL } from "../../lib/supabase.js";
 export const HELP_ICONS = ["mail", "life-buoy", "info", "file-text", "lock", "triangle-exclamation-point", "receipt", "external-link", "message-square-text", "lightbulb", "image", "rocket", "trending-up", "chart-column", "newspaper", "waves-horizontal", "puzzle", "funnel", "bell", "message-circle", "clapperboard", "radio", "camera", "search", "play", "sparkles"];
 const load = helpData;
 
-export default function Help({ topic, account }) {
+export default function Help({ topic, tab, account }) {
   const [d, setD] = useState(null);
   const [video, setVideo] = useState(null);
   const [shown, go, pending] = useSwitch(topic || "start");     // ⚡ the topic lights up at once (before the early return)
@@ -43,7 +43,7 @@ export default function Help({ topic, account }) {
       <div className={"sbody" + (pending ? " switching" : "")}>
         {!cur.tabs && <h2 className="helph"><Tile n={cur.icon} size={18} /> {noEmoji(cur.title)}</h2>}
         {on === "feedback" ? <Feedback /> : on === "videos" ? <Videos series={d.videos} play={setVideo} />
-          : cur.tabs ? <Topic key={on} t={cur} series={d.videos} play={setVideo} />
+          : cur.tabs ? <Topic key={`${on}/${tab || ""}`} t={cur} start={tab} series={d.videos} play={setVideo} />
           : cur.blocks.map((b, i) => <Markdown key={i} text={b} />)}
         {on === "start" && (
           <button type="button" className="ghost bordered" onClick={async () => { await showAgain(account); window.location.hash = "snapshot"; window.location.reload(); }}
@@ -68,8 +68,9 @@ const LINKS = () => ({ [T("Snapshot")]: "#snapshot", [T("Watchlists")]: "#signal
   [T("Daily log")]: "#journal/day", [T("Trade log")]: "#journal/trades", [T("Review")]: "#journal/review", [T("Market sentiment")]: "#mood/crypto",
   [T("Alerts & email")]: "#settings/alerts", [T("Training videos")]: "#help/videos" });
 
-function Topic({ t, series, play }) {
-  const [tab, setTab] = useState(0);
+function Topic({ t, start, series, play }) {
+  // #help/<topic>/<tab> opens on that tab (the help icon passes the one for the page you were on)
+  const [tab, setTab] = useState(() => Math.max(0, t.tabs.findIndex((x) => x.key === start)));
   const [noShot, setNoShot] = useState({});
   const cur = t.tabs[Math.min(tab, t.tabs.length - 1)];
   const video = findVideo(series, t.video);

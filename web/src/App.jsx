@@ -44,6 +44,19 @@ function SeenPage({ page }) {
 const LOAD = {};
 const Journal = lazy(LOAD.Journal = () => import("./pages/journal/Journal.jsx"));
 LOAD.TradeLog = () => import("./pages/tradelog/TradeLog.jsx");
+// ❓ The help icon opens the Help topic and tab for the page you're on (10 Dec 2026, Angus): #help/<topic>/<tab>.
+function helpFor(route) {
+  const [p, a, b] = route;
+  const sub = (b || "").toLowerCase();
+  if (p === "help") return route.join("/");
+  if (p === "asset") return sub === "readings" ? "help/asset/readings" : sub === "news" || sub === "community" ? "help/asset/news"
+    : sub === "derivatives" || sub === "earnings" || sub === "conditions" || sub === "drivers" ? "help/asset/derivatives" : "help/asset/page";
+  if (p === "canvas") return `help/lattice/${{ groups: "groups", sets: "sets", radar: "radar", funnels: "funnels", soundings: "soundings" }[a] || "groups"}`;
+  if (p === "journal") return `help/journal/${a === "day" ? "day" : a === "trades" ? "trades" : "review"}`;
+  if (p === "settings") return a === "alerts" ? "help/alerts/settings" : a === "about" ? "help/start" : "help/start/settings";
+  return { snapshot: "help/snapshot", signals: "help/signals", mood: "help/sentiment", tides: "help/tides", ripples: "help/ripples",
+    alerts: "help/alerts", trade: "help/start" }[p] || "help/start";
+}
 const Asset = lazy(LOAD.Asset = () => import("./pages/asset/Asset.jsx"));
 const FeedbackTab = lazy(() => import("./components/FeedbackTab.jsx"));
 const Settings = lazy(LOAD.Settings = () => import("./pages/settings/Settings.jsx"));
@@ -209,7 +222,7 @@ export default function App() {
           {account && <Suspense fallback={null}><FeedbackTab /></Suspense>}
           <Bell on={page === "alerts"} />
           {account && account.admin && <a className={"ghost icon" + (page === "admin" ? " on" : "")} href="#admin" title="Admin" aria-label="Admin" aria-current={page === "admin" ? "page" : undefined} style={{ position: "relative" }}><Icon n="shield" /><AdminDot /></a>}
-          <a className={"ghost icon" + (page === "help" ? " on" : "")} href="#help" title={T("Help and guides")} aria-label={T("Help and guides")} aria-current={page === "help" ? "page" : undefined}><Icon n="circle-question-mark" /></a>
+          <a className={"ghost icon" + (page === "help" ? " on" : "")} href={`#${helpFor(route)}`} title={T("Help and guides")} aria-label={T("Help and guides")} aria-current={page === "help" ? "page" : undefined}><Icon n="circle-question-mark" /></a>
           <a className={"ghost icon" + (page === "settings" ? " on" : "")} href="#settings" title={T("Settings")} aria-label={T("Settings")} aria-current={page === "settings" ? "page" : undefined}>
             <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" /></svg>
           </a>
@@ -230,7 +243,7 @@ export default function App() {
         {page === "settings" && account && <Settings account={account} section={route[1]} />}
         {page === "ripples" && account && <Ripples key={route[2] || "r"} q={route[1]} story={route[2]} />}
         {page === "canvas" && account && <Lattice section={route[1]} start={route[2]} />}
-        {page === "help" && account && <Help topic={route[1]} account={account} />}
+        {page === "help" && account && <Help topic={route[1]} tab={route[2]} account={account} />}
         {page === "trade" && account && (account.admin ? <Trade /> : <Snapshot account={account} />)}     {/* admins only until the wizard (10 Dec 2026) */}
         {page === "admin" && account && (account.admin ? <Admin section={route[1]} account={account} /> : <Snapshot account={account} />)}
         </Suspense>
