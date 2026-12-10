@@ -1,0 +1,18 @@
+readings: none
+
+decision: In this Set the Groups and signals the Decision can use Group Trend Trend gives label and score the scanned asset fixed crypto fixed equity ✕ Group Trend (weekly) Trend gives label and score the scanned asset fixed crypto fixed equity ✕ Group Flow Volume gives label and score the scanned asset fixed crypto fixed equity ✕ Group Stretch Momentum gives label and score the scanned asset fixed crypto fixed equity ✕
+
+study:  What followed · what happened after this Set turned Yes in the past
+Study this Set (version 1)
+
+returns: 
+Answer: Yes, No, or Unknown when a needed reading is missing.
+Lines: each line's reading, and the deciding reason.
+Data available: Complete or Partial, separate from how sure the answer is.
+No combined Set score.
+Description · written automatically
+
+Trend with money behind it says Yes when Trend label is Bullish, and Trend (weekly) label is Bullish, and Flow label is Buying, and none of (Stretch label is Stretched up). If any line fails it says No, even with missing data; if nothing fails but something needed is missing, it says Unknown and names it.
+
+Save as a new Set
+Save as version 2 of Tr
