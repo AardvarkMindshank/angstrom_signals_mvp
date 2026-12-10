@@ -4883,5 +4883,12 @@
   "from Tides": "Tides'tan",
   "Open Tides": "Tides'ı aç",
   "Coming up": "Yaklaşanlar",
-  "scheduled releases that move it": "onu hareket ettiren planlı açıklamalar"
+  "scheduled releases that move it": "onu hareket ettiren planlı açıklamalar",
+  "Commodity and currency drivers": "Emtia ve döviz etkenleri",
+  "Speculator positioning, the rate gap, US stocks and the time of year": "Spekülatör pozisyonlanması, faiz farkı, ABD stokları ve yılın zamanı",
+  "Speculator positioning": "Spekülatör pozisyonlanması",
+  "How one-sided speculators are. Near +100 or −100 is often read as a crowded trade.": "Spekülatörlerin ne kadar tek taraflı olduğu. +100 veya −100 yakını genellikle kalabalık işlem sayılır.",
+  "Whether the rates are moving in the pair's favour (+) or against it (−). Currency pairs only.": "Faizlerin pariteyi destekleyecek (+) mi yoksa aleyhine (−) mi hareket ettiği. Yalnızca döviz pariteleri.",
+  "Comfortable supply (−) or tight supply (+). Oil, gasoline and natural gas only.": "Rahat arz (−) veya sıkı arz (+). Yalnızca petrol, benzin ve doğal gaz.",
+  "A tendency for this time of year, not a rule. Best as context beside a trend reading.": "Yılın bu zamanına ait bir eğilim, kural değil. En iyi, bir trend okumasının yanında bağlam olarak kullanılır."
 }

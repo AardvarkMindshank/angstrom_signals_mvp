@@ -4883,5 +4883,12 @@
   "from Tides": "Tidesより",
   "Open Tides": "Tidesを開く",
   "Coming up": "今後の予定",
-  "scheduled releases that move it": "値動きにつながる予定の発表"
+  "scheduled releases that move it": "値動きにつながる予定の発表",
+  "Commodity and currency drivers": "コモディティと通貨のドライバー",
+  "Speculator positioning, the rate gap, US stocks and the time of year": "投機筋のポジション、金利差、米国在庫、季節性",
+  "Speculator positioning": "投機筋のポジション",
+  "How one-sided speculators are. Near +100 or −100 is often read as a crowded trade.": "投機筋の偏りの度合い。+100 や −100 に近いと混み合ったトレードと見なされがちです。",
+  "Whether the rates are moving in the pair's favour (+) or against it (−). Currency pairs only.": "金利がペアに有利 (+) か不利 (−) に動いているか。通貨ペアのみ。",
+  "Comfortable supply (−) or tight supply (+). Oil, gasoline and natural gas only.": "供給に余裕 (−) か逼迫 (+) か。原油、ガソリン、天然ガスのみ。",
+  "A tendency for this time of year, not a rule. Best as context beside a trend reading.": "この時期の傾向であり、ルールではありません。トレンドの読みと並べる背景情報として最適です。"
 }

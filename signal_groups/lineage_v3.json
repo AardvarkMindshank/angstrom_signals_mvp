@@ -188,6 +188,18 @@
     ],
     "insights.crowding": [
       "futures_positioning"
+    ],
+    "drivers.positioning": [
+      "futures_positioning"
+    ],
+    "drivers.rate_gap": [
+      "interest_rates"
+    ],
+    "drivers.stocks": [
+      "inventory_reports"
+    ],
+    "drivers.seasonal": [
+      "price"
     ]
   }
 }

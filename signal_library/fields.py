@@ -232,6 +232,16 @@ FIELDS: dict[str, dict[str, dict]] = {
        for k, u, lo, hi in (("analyst_momentum", "score, −100 to +100", -100, 100), ("target_room", "score, −100 to +100", -100, 100),
                             ("insider_buying", "score, 0 to 100", 0, 100), ("squeeze", "score, 0 to 100", 0, 100),
                             ("earnings_drift", "score, −100 to +100", -100, 100), ("crowding", "score, −100 to +100", -100, 100))},
+    # ---- 🧭 commodity and currency drivers (signals_drivers.py, 10 Dec 2026)
+    "drivers.positioning@1": {"score": num("score, −100 (most short) to +100 (most long)", -100, 100), "standard_score": num("score ÷ 100", -1, 1),
+                              "percentile": num("percentile of 3 years", 0, 100), "long_pct": num("% of speculators' contracts long", 0, 100),
+                              "age_days": num("days", 0), "day": _other("date")},
+    "drivers.rate_gap@1": {"score": num("score, −100 to +100", -100, 100), "standard_score": num("score ÷ 100", -1, 1),
+                           "gap": num("percentage points"), "change_3m": num("percentage points"), "age_days": num("days", 0), "day": _other("date")},
+    "drivers.stocks@1": {"score": num("score, −100 to +100", -100, 100), "standard_score": num("score ÷ 100", -1, 1),
+                         "vs_normal_pct": num("% against the 5-year normal"), "age_days": num("days", 0), "day": _other("date")},
+    "drivers.seasonal@1": {"score": num("score, −100 to +100", -100, 100), "standard_score": num("score ÷ 100", -1, 1),
+                           "years": num("years", 0), "rose": num("years it rose", 0), "middle_pct": num("%")},
 }
 
 

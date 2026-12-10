@@ -4883,5 +4883,12 @@
   "from Tides": "Tides에서",
   "Open Tides": "Tides 열기",
   "Coming up": "예정",
-  "scheduled releases that move it": "움직임을 주는 예정된 발표"
+  "scheduled releases that move it": "움직임을 주는 예정된 발표",
+  "Commodity and currency drivers": "원자재 및 통화 동인",
+  "Speculator positioning, the rate gap, US stocks and the time of year": "투기 세력 포지션, 금리차, 미국 재고, 계절성",
+  "Speculator positioning": "투기 세력 포지션",
+  "How one-sided speculators are. Near +100 or −100 is often read as a crowded trade.": "투기 세력이 얼마나 한쪽으로 쏠려 있는지. +100 또는 −100 근처는 흔히 과밀 거래로 봅니다.",
+  "Whether the rates are moving in the pair's favour (+) or against it (−). Currency pairs only.": "금리가 통화쌍에 유리하게 (+) 또는 불리하게 (−) 움직이는지. 통화쌍만 해당.",
+  "Comfortable supply (−) or tight supply (+). Oil, gasoline and natural gas only.": "공급 여유 (−) 또는 공급 부족 (+). 원유, 휘발유, 천연가스만 해당.",
+  "A tendency for this time of year, not a rule. Best as context beside a trend reading.": "이 시기의 경향일 뿐 규칙은 아닙니다. 추세 판독과 함께 보는 맥락으로 가장 좋습니다."
 }

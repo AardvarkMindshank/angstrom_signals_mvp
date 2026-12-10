@@ -4883,5 +4883,12 @@
   "from Tides": "de Tides",
   "Open Tides": "Ouvrir Tides",
   "Coming up": "À venir",
-  "scheduled releases that move it": "publications prévues qui le font bouger"
+  "scheduled releases that move it": "publications prévues qui le font bouger",
+  "Commodity and currency drivers": "Moteurs des matières premières et des devises",
+  "Speculator positioning, the rate gap, US stocks and the time of year": "Positionnement des spéculateurs, écart de taux, stocks américains et période de l'année",
+  "Speculator positioning": "Positionnement des spéculateurs",
+  "How one-sided speculators are. Near +100 or −100 is often read as a crowded trade.": "À quel point les spéculateurs sont d'un seul côté. Près de +100 ou −100, on parle souvent de position encombrée.",
+  "Whether the rates are moving in the pair's favour (+) or against it (−). Currency pairs only.": "Si les taux évoluent en faveur de la paire (+) ou contre elle (−). Paires de devises uniquement.",
+  "Comfortable supply (−) or tight supply (+). Oil, gasoline and natural gas only.": "Offre confortable (−) ou tendue (+). Pétrole, essence et gaz naturel uniquement.",
+  "A tendency for this time of year, not a rule. Best as context beside a trend reading.": "Une tendance pour cette période de l'année, pas une règle. Idéal comme contexte à côté d'une lecture de tendance."
 }

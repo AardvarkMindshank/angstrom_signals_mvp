@@ -55,6 +55,9 @@ FAMILIES = (
          ["options.max_pain", "positioning.funding", "positioning.liquidation_levels", "positioning.liquidations", "positioning.liquidation_sweep",
           "positioning.long_short", "positioning.oi_price", "flows.btc_etf", "flows.stablecoin_supply"]),
         (mark("Squeeze and crowding"), mark("One-sided bets that can unwind fast"), ["insights.squeeze", "insights.crowding"]),
+        # 🧭 commodities and currencies (10 Dec 2026)
+        (mark("Commodity and currency drivers"), mark("Speculator positioning, the rate gap, US stocks and the time of year"),
+         ["drivers.positioning", "drivers.rate_gap", "drivers.stocks", "drivers.seasonal"]),
     ]),
     # 🏢 The company (6 Dec 2026, Angus): what the people closest to a company are doing. Stocks only.
     ("company", mark("Company"), mark("What are the people closest to the company doing?"), [
