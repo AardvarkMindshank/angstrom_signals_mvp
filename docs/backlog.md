@@ -14,6 +14,9 @@ Recorded as ideas, not yet agreed in detail. Mock-ups first, as always.
 - **Moderator status** can come with the top levels.
 - **Plans unlock course levels**: courses cost nothing extra, they are part of the subscription. Level 1 courses come
   with the lower plans, and the advanced levels with the higher tiers; **Elite gives all the courses**.
+- **Training & Certification as a top-level item** in the app's menu (beside Snapshot, Canvas, Journal…). Its page
+  shows the member's subscription position and journey (their plan, what the next plan adds) together with their
+  training and certification status and progress (courses done, badges, levels, certificates and their expiry).
 - **A certification exam** for each level: online, multiple choice and similar question types.
 - **A PDF certificate** for each pass, certifying the member reached a level in a topic (e.g. "Elite level in xyz"),
   **valid for 3 years**. **Badges** show against their name in the app.
