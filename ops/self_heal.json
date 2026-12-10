@@ -3,6 +3,14 @@
  "fixes": [
   {
    "date": "2026-12-10",
+   "area": "Data service",
+   "what": "The data service behind the new app ran out of memory and was restarted three times today, briefly unavailable each time.",
+   "cause": "It keeps recent answers (snapshots, signal tables, charts) for a short while to answer faster, but only let old ones go once it held thousands, so its memory grew for hours until it hit Render's 512 MB limit.",
+   "fix": "Answers are now let go as soon as they expire, so memory stays level.",
+   "commit": "0a55dc41"
+  },
+  {
+   "date": "2026-12-10",
    "area": "Database",
    "what": "Supabase warned the database was using up its disk budget, with memory and CPU near their limits.",
    "cause": "Every 5 minutes the background worker saved each watched asset's whole price history again, about 500 days of bars, even when nothing had changed (a stock outside trading hours or at the weekend). Those rewrites were most of the database's disk writing.",
