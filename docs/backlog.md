@@ -14,6 +14,14 @@ Agreed work that is not built yet, so nothing gets forgotten between sessions. N
   rotation shows where the money goes and the risk before and after; "Let George do it" (demo, within limits).
   Claude's additions to review: George's record (scorecard) in the header; ideas sized so a loss costs 1% of capital;
   position actions phrased as questions. Not built yet: review together first, then build to match.
+- George's ladders (Angus, 11 Dec 2026): George works out every price himself, never the member: a laddered entry
+  for each new idea and a laddered exit for each held position, with a safety exit (stop-loss) and take-profit steps.
+  Use ONE ladder engine shared with the Pro chart's Ladder (web/src/pages/asset/pro/Ladder.jsx and the server's ladder
+  context): the regime decides the shape (trending: smallest step nearest, biggest furthest; ranging: equal steps close
+  to the price), the steps go where Sonar zones, Fibonacci levels of the last move and liquidation clusters line up, the
+  stop just past the last step or the swing. Settings › "How George ladders": shape (Auto / Equal / Bigger further away),
+  where (Auto / By daily move / Fibonacci / Support and resistance), steps 2–6, exits (take profit in steps, trailing stop,
+  Fibonacci extensions). Plain words: "Safety exit (stop-loss)", not "wrong if". Mock-up updated 11 Dec 2026.
 - George's alerts (Angus, 10 Dec 2026): alert when a new idea reaches Ready now or a held position changes its action
   (e.g. hold → take profit?). One grouped alert per watch (up to 3 items), quiet in a storm window (one "back after
   CPI" note). The alert carries the plan (direction, entry steps, wrong-if, targets, why) with "Prepare order" / "Prepare
