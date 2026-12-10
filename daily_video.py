@@ -284,7 +284,8 @@ def strip_svg(report: dict | None, width: int) -> str:
 
 ASK = {
     "tides": "\"tides\": about %d words on the Tide over recent weeks: risk-on or defensive and for how long, the sea "
-             "state and the strongest currents (dollar, gold, oil, fear index). These are weeks-long readings: say "
+             "state and the strongest currents (dollar, gold, oil, fear index), each by its change_7d, the 1-week move shown on "
+             "screen (never its 1-day move). These are weeks-long readings: say "
              "\"over the past month\" or \"this week\", never \"today\"",
     "story": "\"story\": {\"title\": at most 6 words, \"text\": about %d words, \"asset\": \"\" or a market name} for "
              "the story of the day. When story_of_the_day is given, tell it: what happened (from its headline and "
@@ -364,6 +365,38 @@ def today_words(out: dict) -> list[str]:
     "today" is wrong in them (the headline, the Tide's levels and the horizon may use it)."""
     texts = {k: out.get(k) for k in ("equities", "crypto")} | {"story": (out.get("story") or {}).get("text")}
     return [k for k, v in texts.items() if isinstance(v, str) and re.search(r"\btoday\b|\bthis morning\b", v, re.I)]
+
+
+# ↕️ The Tide section talks about weeks, and the screen shows each current's 1-week change (10 Dec 2026: "gold and oil
+# both falling" was spoken over gold +4.8% on the week). A current named in a sentence that says it fell when its week
+# was up, or rose when its week was down, is sent back.
+_UP = re.compile(r"\b(ris\w*|rose|up|higher|climb\w*|gain\w*|firm\w*|rall\w*|jump\w*|surg\w*|strengthen\w*)\b", re.I)
+_DOWN = re.compile(r"\b(fall\w*|fell|down|lower|drop\w*|slid\w*|slip\w*|declin\w*|weak\w*|sank|sink\w*|eas\w*|retreat\w*|los\w*)\b", re.I)
+_CURRENT_WORDS = {"gold": ("gold",), "oil": ("oil", "crude"), "dollar": ("dollar",), "fear": ("fear", "vix", "volatility")}
+
+
+def direction_problems(text: str, key_markets: list[dict]) -> list[str]:
+    """Currents the text moves the wrong way for their 1-week change, e.g. ["gold: said falling, +4.8% on the week"]."""
+    weeks = {}
+    for a in key_markets or []:
+        if a.get("value") is None or a.get("change_7d") is None:
+            continue
+        name = a["name"].lower()
+        for key, words in _CURRENT_WORDS.items():
+            if any(w in name for w in words):
+                weeks[key] = (a["change_7d"], words)
+    out = []
+    for sentence in re.split(r"(?<=[.!?;])\s+", text or ""):
+        low = sentence.lower()
+        for key, (week, words) in weeks.items():
+            if not any(re.search(rf"\b{w}\b", low) for w in words) or abs(week) < 0.3:
+                continue
+            up, down = bool(_UP.search(sentence)), bool(_DOWN.search(sentence))
+            if week > 0 and down and not up:
+                out.append(f"{key}: said falling, {week:+.1f}% on the week")
+            elif week < 0 and up and not down:
+                out.append(f"{key}: said rising, {week:+.1f}% on the week")
+    return out
 
 
 # 🔢 Every number in the script must be one of the app's (24 Nov 2026): the facts and the two cards, as given or
@@ -540,9 +573,14 @@ def write_sections(supabase, facts: dict, chat=None, sections: dict = SECTIONS, 
                             "text": briefing.clean(str(story_got["text"])), "asset": str(story_got.get("asset") or "")}
             wrong = today_words(out)
             numbers = script_numbers_problems(out, known)
-            if not wrong and not numbers:
+            turned = direction_problems(out.get("tides") or "", data.get("key_markets") or [])
+            if not wrong and not numbers and not turned:
                 return out, provider
             ask = []
+            if turned:
+                ask.append("In tides, these currents move the wrong way for their 1-week change, which is what the "
+                           "screen shows: " + "; ".join(turned) + ". Describe each current by its change_7d.")
+                print(f"Video script: Tide currents the wrong way round, asking again: {json.dumps(turned)}")
             if wrong:
                 # A move called "today" when it is Friday's session or the last 24 hours (feedback 23 Nov 2026).
                 ask.append("These parts call a move today's, but every change covers the period in its "
@@ -554,7 +592,7 @@ def write_sections(supabase, facts: dict, chat=None, sections: dict = SECTIONS, 
                 print(f"Video script: numbers not in the app's data, asking again: {json.dumps(numbers)}")
             messages = messages + [{"role": "assistant", "content": text},
                                    {"role": "user", "content": " ".join(ask) + " Write it again, JSON only."}]
-            last = (out, numbers, wrong)
+            last = (out, numbers, list(wrong) + (["tides"] if turned else []))
         if "last" in locals():
             # Three tries and still a stray number or "today" somewhere: keep every section that passed and use the
             # plain template only for the ones that didn't (26 Nov 2026: one number in the story section had thrown

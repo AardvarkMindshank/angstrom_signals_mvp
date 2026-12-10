@@ -437,3 +437,11 @@ def test_the_cover_still_skips_a_blink(tmp_path):
                     "-vf", "format=yuv420p", str(clip)], check=True)
     out = dv.typical_frame(clip, tmp_path / "face.jpg", tmp_path / "frames", start=0.0)
     assert sum(Image.open(out).convert("L").getpixel((32, 32)) for _ in [0]) > 150
+
+
+def test_tide_currents_must_move_the_way_their_week_did():
+    km = [{"name": "Gold", "value": 3858, "change_7d": 4.8}, {"name": "Oil", "value": 82.35, "change_7d": -5.3},
+          {"name": "US dollar", "value": 105, "change_7d": -0.2}, {"name": "S&P 500 (the SPY fund)", "value": None}]
+    assert dv.direction_problems("Gold and oil both falling this week.", km) == ["gold: said falling, +4.8% on the week"]
+    assert dv.direction_problems("Gold climbed this week while oil slid.", km) == []
+    assert dv.direction_problems("The dollar edged lower.", km) == []          # too small a move to judge
