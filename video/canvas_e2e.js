@@ -69,6 +69,64 @@ const errors = [];
     }
   };
 
+  // ---------------------------------------------------------------- example: "Trend with money behind it" (prep for
+  // the first Canvas worked-example video). Kept on the demo account: builds the Set once (if it isn't there), asks
+  // for its study, and writes what the study says to example.txt so the narration can say what really followed.
+  if (PARTS.includes("example")) {
+    const EX = "Trend with money behind it";
+    const page = await make({ viewport: { width: 1440, height: 900 } }, "day");
+    const note = [];
+    try {
+      await go(page, "lattice/sets");
+      let val = await page.locator("#lat-start-set option").filter({ hasText: EX }).first().getAttribute("value").catch(() => null);
+      if (!val) {
+        await page.selectOption("#lat-start-set", "new"); await page.waitForTimeout(2500);
+        const nameBox = page.locator(".lat input[aria-label='Set name']").first();
+        await nameBox.fill(EX); await nameBox.press("Tab"); await page.waitForTimeout(1000);
+        for (const g of ["Trend", "Trend (weekly)", "Flow", "Stretch"]) {
+          const b = page.locator(`.lat button[aria-label="Add ${g} to the Set"], .lat button[title="Add ${g} to the Set"]`).first();
+          if (!(await b.isVisible().catch(() => false))) { await page.locator(".lat .lib details.prov > summary").first().click().catch(() => {}); await page.waitForTimeout(600); }
+          await b.click(); await page.waitForTimeout(2200);
+        }
+        note.push("readings: " + (await page.locator(".lat select[aria-label='Reading']").first().evaluate((s) => [...s.options].map((o) => o.value + " = " + o.textContent).join(" ; ")).catch(() => "none")));
+        const pick = async (row, re, value) => {
+          const sel = row.locator("select[aria-label='Reading']");
+          const v = await sel.evaluate((s, src) => { const o = [...s.options].find((x) => new RegExp(src, "i").test(x.textContent)); return o ? o.value : null; }, re);
+          if (v) { await sel.selectOption(v); await page.waitForTimeout(1500); }
+          const val2 = row.locator("select[aria-label='Value']");
+          if (await val2.count()) {
+            const w = await val2.evaluate((s, src) => { const o = [...s.options].find((x) => new RegExp(src, "i").test(x.textContent)); return o ? o.value : null; }, value);
+            if (w) { await val2.selectOption(w); await page.waitForTimeout(1500); }
+          }
+        };
+        for (const [re, value] of [["^Trend(?!.*weekly).*label", "Bullish"], ["Trend \\(weekly\\).*label", "Bullish"], ["^Flow.*label", "Buying"]]) {
+          await page.locator(".lat button").filter({ hasText: /^\+ Line$/ }).first().click(); await page.waitForTimeout(1500);
+          const rows = page.locator(".lat .rule:not(.nonebox .rule)");
+          await pick(rows.nth((await rows.count()) - 1), re, value);
+        }
+        await page.locator(".lat button").filter({ hasText: "+ NONE box" }).first().click(); await page.waitForTimeout(1800);
+        await pick(page.locator(".lat .nonebox .rule").first(), "^Stretch.*label", "Stretched up");
+        await shot(page, "example_built");
+        note.push("decision: " + (await page.locator(".lat .col").filter({ hasText: "Decision" }).first().innerText().catch(() => "")).replace(/\s+/g, " ").slice(0, 600));
+        await page.locator("button").filter({ hasText: "Save as a new Set" }).first().click(); await page.waitForTimeout(5000);
+        await reload(page, "lattice/sets");
+        val = await page.locator("#lat-start-set option").filter({ hasText: EX }).first().getAttribute("value").catch(() => null);
+      }
+      check("example: the Set is saved", !!val);
+      if (val) {
+        await page.selectOption("#lat-start-set", val); await page.waitForTimeout(4000);
+        const ask = page.locator("button").filter({ hasText: /^Study this Set/ }).first();
+        if (await ask.count()) { await ask.click(); await page.waitForTimeout(4000); }
+        const st = page.locator("section.card").filter({ hasText: "What followed" }).first();
+        note.push("study: " + (await st.innerText().catch(() => "no study section")));
+        note.push("returns: " + (await page.locator("main").innerText()).split("What this Set returns")[1]?.slice(0, 600));
+        await shot(page, "example_study");
+      }
+    } catch (e) { check("example", false, e.message.slice(0, 250)); }
+    fs.writeFileSync(path.join(OUT, "example.txt"), note.join("\n\n"));
+    await page.context().close();
+  }
+
   // ---------------------------------------------------------------- 0. tidy (anything an earlier run left behind)
   if (PARTS.includes("tidy")) {
     const page = await make({ viewport: { width: 1440, height: 900 } }, "day");
