@@ -21,10 +21,12 @@ const PAGES = ["snapshot", "signals/crypto", "asset/Crypto%7Cbitcoin", "asset/Cr
 
 // In the page: every visible button or link with no words of its own, and whether its icon can be seen.
 const SCAN = () => {
-  const lum = (c) => { const m = c.match(/[\d.]+/g); if (!m) return null; const [r, g, b, a] = m.map(Number);
+  const lum = (c) => { const m = c.match(/[\d.]+/g); if (!m) return null; let [r, g, b, a] = m.map(Number);
+    if (/^color\(srgb/.test(c)) { r *= 255; g *= 255; b *= 255; }                  // color-mix() answers in 0…1
     if (a === 0) return null; const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
     return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
   const alpha = (c) => { const m = c.match(/[\d.]+/g); return !m ? 0 : m.length > 3 ? Number(m[3]) : 1; };
+  const hasWords = (el) => (el.getAttribute("aria-label") || "").length > 40;   // a story bubble or a row named in full, not an icon button
   const bg = (el) => { for (let e = el; e; e = e.parentElement) { const c = getComputedStyle(e).backgroundColor; if (alpha(c) > 0.5) return lum(c); } return 1; };
   const out = [];
   for (const el of document.querySelectorAll("button, a[href], [role=button]")) {
@@ -35,7 +37,7 @@ const SCAN = () => {
     if ((el.innerText || "").trim()) continue;                       // has words: readable on its own
     const name = el.getAttribute("aria-label") || el.getAttribute("title") || el.className || el.tagName;
     const svg = el.querySelector("svg, img");
-    if (!svg) { out.push(["no icon", name]); continue; }
+    if (!svg) { if (!hasWords(el) && !el.matches("[role=switch], input, .switch, [aria-checked]")) out.push(["no icon", name]); continue; }
     const b = svg.getBoundingClientRect(), ss = getComputedStyle(svg);
     if (b.width < 6 || b.height < 6 || ss.display === "none" || ss.visibility === "hidden" || Number(ss.opacity) < 0.25) { out.push(["icon hidden", name]); continue; }
     if (svg.tagName === "IMG") continue;
