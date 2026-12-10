@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { T, lang } from "../lib/i18n.js";
 import Icon from "./Icon.jsx";
+import { markDone } from "../lib/training.js";
 
 // 🎬 The training-video player: in Help › Training videos, and from anywhere (29 Nov 2026: the AI Navigator's video
 // links) with playVideo("s1-soundings"). Small on purpose: the Help page itself loads only when opened.
@@ -88,7 +89,8 @@ export function Player({ video, series, onClose, onPick }) {
           <Icon n={size === "l" ? "minimize-2" : "maximize-2"} size={16} tone={false} /></button>
         <button type="button" className="ghost icon" onClick={onClose} aria-label={T("Close")} title={T("Close")}><Icon n="x" size={18} tone={false} /></button>
       </header>
-      <video key={video.slug} src={video.url} controls autoPlay playsInline onEnded={() => setEnded(true)} />
+      <video key={video.slug} src={video.url} controls autoPlay playsInline onEnded={() => { setEnded(true); markDone(`video:${video.slug}`); }}
+        onTimeUpdate={(e) => { const v = e.currentTarget; if (v.duration && v.currentTime / v.duration >= 0.8) markDone(`video:${video.slug}`); }} />
       <div className="vctl">
         <button type="button" className="ghost icon" disabled={i <= 0} onClick={() => go(i - 1)} aria-label={T("Back")} title={T("Back")}><Icon n="chevron-left" tone={false} /></button>
         <button type="button" className={"ghost" + (ended && i < list.length - 1 ? " vnext" : "")} disabled={i >= list.length - 1} onClick={() => go(i + 1)}>{T("Next")} <Icon n="chevron-right" size={16} tone={false} /></button>

@@ -91,6 +91,14 @@ Recorded as ideas, not yet agreed in detail. Mock-ups first, as always.
   next year. **No friction on renewal**: renewal must never wait on a course or test.
 - **Courses as a tree**, a bit like Ripples: the network of courses and videos is shown above and the chosen video
   plays below, so a member can move through the courses along the tree.
+- **Built 10 Dec 2026: the training voyage** (Help › Training videos, pages/help/Voyage.jsx, voyage.js, lib/training.js).
+  Every video is a stop on one route, grouped by series; done stops are ticked (saved in the account's settings,
+  `training_done`, as "<kind>:<id>"). Stops have a **kind**, so other objects can join the route later.
+- **Next (Angus, 10 Dec 2026, for later, not now): quizzes on the route.** A short quiz at the end of each leg
+  (kind "quiz"), and an **award** in the app when the training is complete (kind "award": a badge on the profile).
+  **Certification needs more**: the member has to *do* things in the app (kind "task", checked from what they did,
+  e.g. "build a Set", "run a Radar Scan"). Plan: quiz questions kept in a file beside voyage.js, translated like the
+  rest; a pass saved as "quiz:<leg>"; tasks checked by the app from the member's own data, never self-ticked.
 - Upkeep to weigh (Claude's note): the help screenshots and course checks go out of date whenever a screen changes,
   so take them automatically, as the training videos are recorded, rather than by hand. A moderator role needs
   moderation tools and rules: what moderators can do, and who checks them.

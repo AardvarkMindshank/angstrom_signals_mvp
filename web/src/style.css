@@ -3341,3 +3341,56 @@ html.night .funbell.lit { background: rgba(224,165,38,.15); border-color: rgba(2
   background: color-mix(in srgb, var(--t-gold, #d4a017) 14%, transparent); border: 1px solid color-mix(in srgb, var(--t-gold, #d4a017) 40%, transparent); font-weight: 600; }
   .snav a.fbfirst .itile { display: inline-flex; } .snav a.fbfirst svg { display: inline; } .snav a.fbfirst::after { content: "›"; margin-left: auto; font-size: 18px; } }
 .fbpic img { max-height: 230px; object-position: center top; }
+/* 🧭 Help › Training videos as a voyage (10 Dec 2026, approved mock-up) */
+.voy { display: flex; flex-direction: column; gap: 16px; }
+.voyhead { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; }
+.voyhead .sub { flex: 1 1 320px; margin: 0; }
+.voyprog { display: flex; flex-direction: column; gap: 6px; flex: 0 1 240px; }
+.voyprogtxt { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; }
+.voybar { height: 8px; border-radius: 4px; background: var(--ang-field); overflow: hidden; }
+.voybar i { display: block; height: 100%; background: #22c55e; border-radius: 4px; transition: width .4s; }
+.voygo { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.voywrap { position: relative; border-radius: 18px; background: linear-gradient(180deg, #0f1b2e, #0b1422); border: 1px solid #1f2a3a; color: #e6edf3; }
+.voywrap.down { padding: 12px; }
+.voymap { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; border-radius: 18px; }
+.voymap::-webkit-scrollbar { display: none; }
+.voywrap.down .voymap { overflow: visible; }
+.voyinner { position: relative; }
+.voyinner > svg { position: absolute; left: 0; top: 0; }
+.voyroute { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.voyroute.done { stroke: #22c55e; stroke-width: 3; opacity: .75; }
+.voyroute.ahead { stroke: #3b4a60; stroke-width: 2.5; stroke-dasharray: 2 9; }
+.voyleg { position: absolute; box-sizing: border-box; border-radius: 16px; border: 1px solid #26354a; background: rgba(30, 45, 68, .35); padding: 10px 14px;
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; font-size: 12.5px; scroll-margin-top: 80px; }
+.voyleg b { color: #c9d3dd; } .voyleg .m { color: #8b98a8; }
+.voystop { position: absolute; width: 50px; height: 50px; border-radius: 50%; padding: 0; display: flex; align-items: center; justify-content: center; cursor: pointer;
+  background: #161f2c; border: 1.5px solid #3b4a60; color: #c9d3dd; transition: transform .15s; }
+.voystop:hover, .voystop:focus-visible { transform: scale(1.1); z-index: 2; }
+.voystop.done { background: #123524; border: 2px solid #22c55e; color: #86efac; }
+.voystop.next { background: #2a2410; border: 2px solid #e0b341; color: #f5cf6a; box-shadow: 0 0 0 6px rgba(224, 179, 65, .18); }
+.voytick { position: absolute; right: -4px; bottom: -4px; width: 20px; height: 20px; border-radius: 50%; background: #22c55e; border: 2px solid #0b1422; color: #0b1422;
+  display: flex; align-items: center; justify-content: center; }
+.voytick .ic { stroke-width: 3.5; }
+.voyboat { position: absolute; left: 12px; top: -30px; color: #e0b341; pointer-events: none; }
+.voynav { position: absolute; top: calc(50% - 22px); width: 44px; height: 44px; border-radius: 50%; border: 1px solid #2f3a48; background: #161b22; color: #e6edf3;
+  display: flex; align-items: center; justify-content: center; z-index: 3; }
+.voynav.l { left: 12px; } .voynav.r { right: 12px; }
+.voycard { position: absolute; z-index: 4; width: 290px; background: #161b22; border: 1px solid #2f3a48; border-radius: 14px; overflow: hidden; box-shadow: 0 14px 40px rgba(0,0,0,.5); pointer-events: none; }
+.voycard video, .voysheet video { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #0f172a; }
+.voycardbody { padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 1.45; color: #c9d3dd; }
+.voycardbody b { font-size: 15px; color: #e6edf3; } .voycardbody .m { font-size: 11.5px; color: #8b98a8; }
+.voystate { font-weight: 600; color: #e0b341; font-size: 12.5px; } .voystate.done { color: #86efac; }
+.voylegs { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+.voylegcard { text-align: left; background: var(--ang-surface); border: 1px solid var(--ang-border); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; cursor: pointer; color: inherit; font: inherit; }
+.voylegtop { display: flex; justify-content: space-between; gap: 8px; font-size: 13.5px; }
+.voydots { display: flex; gap: 5px; flex-wrap: wrap; }
+.voydots i { width: 18px; height: 6px; border-radius: 3px; background: var(--ang-field); }
+.voydots i.done { background: #22c55e; } .voydots i.next { background: #e0b341; }
+.voysheetback { position: fixed; inset: 0; z-index: 1000; background: rgba(2, 6, 12, .55); display: flex; align-items: flex-end; }
+.voysheet { position: relative; width: 100%; box-sizing: border-box; background: var(--ang-surface); border-radius: 20px 20px 0 0; padding: 16px 16px calc(20px + env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; gap: 8px; max-height: 85vh; overflow: auto; }
+.voysheet video { border-radius: 12px; }
+.voysheet p { margin: 0; line-height: 1.45; }
+.voysheett { font-size: 17px; }
+.voyx { position: absolute; right: 10px; top: 10px; z-index: 1; background: var(--ang-surface); border-radius: 50%; }
+.voysheet .primary { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 14px; }

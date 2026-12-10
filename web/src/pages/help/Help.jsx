@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { T, lang, noEmoji } from "../../lib/i18n.js";
+import Voyage from "./Voyage.jsx";
 import Icon, { Tile } from "../../components/Icon.jsx";
 import Markdown from "../../components/Markdown.jsx";
 import { showAgain } from "../../components/GettingStarted.jsx";
@@ -122,22 +123,6 @@ function Topic({ t, series, play }) {
 }
 
 function Videos({ series, play }) {
-  return (
-    <>
-      <p className="sub">{T("Short videos with captions, a minute or two each, recorded in this app. Start with Getting started, then pick any series.")}</p>
-      <div className="vgrid">
-        {series.map((s) => (
-          <section key={s.key} className="vseries">
-            <div className="rowtitle">{s.name}</div>
-            {s.videos.map((v) => (
-              <button key={v.slug} type="button" className="vlink" onClick={() => play({ ...v, series: s.key })}>
-                <Icon n="play" size={15} /> <span>{v.title}</span> <span className="m">{v.length}</span>
-              </button>
-            ))}
-          </section>
-        ))}
-      </div>
-    </>
-  );
+  return <Voyage series={series} play={play} />;
 }
 
