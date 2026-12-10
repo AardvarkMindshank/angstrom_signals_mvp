@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { useFold } from "../../components/Fold.jsx";
 import { supabase } from "../../lib/supabase.js";
 import { call } from "../../lib/service.js";
+import { useFounders, founderNo } from "../../lib/founders.js";
 import Icon, { Tile } from "../../components/Icon.jsx";
 import { BrandMark } from "../alerts/Alerts.jsx";
 import DemoLab from "./DemoLab.jsx";
@@ -211,18 +212,20 @@ function Members({ when }) {
 const PLANS = ["free", "plus", "pro", "elite"];
 const ACTION_WHY = { forbidden: "This account can't do that.", self: "Not on your own account.", admin: "Not on another admin's account.",
   missing: "That account is no longer there.", confirm: "The email typed doesn't match.", linked: "Something still points at this account, so it can't be deleted yet.",
-  plan: "That plan isn't one we offer.", exists: "Already approved.", failed: "That didn't work. Run sql/2026-12-30_admin_member_actions.sql in Supabase, then try again." };
+  plan: "That plan isn't one we offer.", taken: "Another founding member already has that number.", number: "Founding numbers run from 1 to 999.", exists: "Already approved.", failed: "That didn't work. Run sql/2026-12-30_admin_member_actions.sql in Supabase, then try again." };
 function MemberActions({ r, reload, say }) {
   const [ask, setAsk] = useState("");                         // "", "ban", "delete", "unbeta"
   const [typed, setTyped] = useState("");
   const [busy, setBusy] = useState(false);
   const locked = r.role === "admin";
+  const founder = useFounders()[String(r.id)];
+  const [fno, setFno] = useState("");
   const run = async (fn, args, done) => {
     setBusy(true);
     const c = await code(fn, args);
     setBusy(false); setAsk(""); setTyped("");
     say(c === "ok" ? ["ok", done] : ["bad", `${r.email}: ${ACTION_WHY[c] || ACTION_WHY.failed}`]);
-    if (c === "ok") reload();
+    if (c === "ok") { reload(); if (fn === "admin_set_founder") window.dispatchEvent(new Event("mn:founders")); }
   };
   const approve = () => (r.beta_request && r.beta !== "approved"
     ? run("review_beta_request", { request_id: Number(r.beta_request), decision: "approved" }, `${r.email} is approved for the beta.`)
@@ -239,6 +242,12 @@ function MemberActions({ r, reload, say }) {
       <input type="email" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={r.email} aria-label="Type the account's email to confirm" style={{ width: 200 }} />
       <button type="button" className="danger-btn sm" disabled={busy || typed.trim().toLowerCase() !== String(r.email || "").toLowerCase()} onClick={() => run("admin_delete_member", { p_user: r.id, p_confirm: typed.trim() }, `${r.email} is deleted.`)}>Delete</button>
       <button type="button" className="ghost sm" onClick={() => { setAsk(""); setTyped(""); }}>Cancel</button></span>);
+  if (ask === "founder") return (
+    <span className="admrow nowrap"><span className="m">Founding member number for {r.email}:</span>
+      <input type="number" min="1" max="999" value={fno} onChange={(e) => setFno(e.target.value)} placeholder={founder ? String(founder) : "e.g. 3"} aria-label="Founding member number" style={{ width: 80 }} />
+      <button type="button" className="primary sm" disabled={busy || !(Number(fno) >= 1)} onClick={() => run("admin_set_founder", { p_user: r.id, p_number: Number(fno) }, `${r.email} is founding member ${founderNo(Number(fno))}.`)}>Save</button>
+      {founder && <button type="button" className="ghost sm" disabled={busy} onClick={() => run("admin_set_founder", { p_user: r.id, p_number: null }, `${r.email} is no longer a founding member.`)}>Remove</button>}
+      <button type="button" className="ghost sm" onClick={() => { setAsk(""); setFno(""); }}>Cancel</button></span>);
   if (ask === "unbeta") return (
     <span className="admrow nowrap"><span className="m">Take back {r.email}'s beta approval?</span>
       <button type="button" className="primary sm" disabled={busy} onClick={unapprove}>Take back</button>
@@ -251,6 +260,8 @@ function MemberActions({ r, reload, say }) {
       <select value={r.plan || "pro"} disabled={busy} onChange={(e) => run("admin_set_plan", { p_user: r.id, p_plan: e.target.value }, `${r.email} is now on ${e.target.value[0].toUpperCase() + e.target.value.slice(1)}.`)} aria-label="Plan" title="Change the plan">
         {PLANS.map((p) => <option key={p} value={p}>{p[0].toUpperCase() + p.slice(1)}</option>)}
       </select>
+      <button type="button" className={"ghost icon" + (founder ? " on good" : "")} disabled={busy} onClick={() => { setFno(founder ? String(founder) : ""); setAsk("founder"); }}
+        title={founder ? `Founding member ${founderNo(founder)}. Click to change.` : "Make a founding member (numbered badge)"} aria-label="Founding member"><Icon n="crown" /></button>
       {locked && <><i className="admslot" /><i className="admslot" /><i className="admslot" /></>}
       {!locked && (r.paused
         ? <button type="button" className="ghost icon on warn" disabled={busy} onClick={() => run("admin_pause_member", { p_user: r.id, p_pause: false }, `${r.email} can sign in again.`)} title="Paused. Click to resume access." aria-label="Resume"><Icon n="play" /></button>

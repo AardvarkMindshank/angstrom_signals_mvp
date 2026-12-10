@@ -66,7 +66,7 @@ TOPICS = {
                 mark("Stretch (1 to 4 weeks): how far price has run up or down within its recent range."),
                 mark("Flow (days to weeks): whether volume backs the move."),
             ], mark("Each is built from classic indicators and runs from −100 to +100. Stretched up is not a reason to sell: strong trends can stay stretched for weeks."),
-                ("asset/Crypto%7Cbitcoin/readings", 'section:has-text("The last 30 days")'), "a2-readings"),
+                ("asset/Crypto%7Cbitcoin/readings", "section.mx", 'button:has-text("Last 30 days")'), "a2-readings"),
             ("table", mark("The table"), [
                 mark("Click a column title to sort; hover a reading to read it."),
                 mark("Click a reading for Why these readings, part by part."),
@@ -97,7 +97,7 @@ TOPICS = {
             ("news", mark("News and community"), [
                 mark("The asset's news sentiment, its headlines and how it changed over time."),
                 mark("What members think, and your own score if you disagree."),
-            ], mark("See the Sentiment topic for how the score is made."), ("asset/Crypto%7Cbitcoin/news", 'section.card:has-text("General News")'), "a3-news-community"),
+            ], mark("See the Sentiment topic for how the score is made."), ("asset/Crypto%7Cbitcoin/news", 'section.card:has-text("Newest first")'), "a3-news-community"),
             ("derivatives", mark("Derivatives and conditions"), [
                 mark("For coins: funding, open interest, liquidations and where they cluster."),
                 mark("For stocks: earnings dates, options positioning, max pain and short interest."),
@@ -120,7 +120,7 @@ TOPICS = {
                 mark("Sonar draws a wave and markers where something happened: turns, dots and crosses."),
                 mark("Hover any marker for what it means."),
             ], mark("Sonar's markers: a triangle is a trend turn, green and red dots bigger turns, a yellow cross a warning of a sharp flush."),
-                ("asset/Crypto%7Cbitcoin", ":is(.prochart, .lwchart)", 'button:has-text("Technical")'), "c2-indicators-sonar"),
+                ("asset/Crypto%7Cbitcoin", ".pro", 'button:has-text("Pro")'), "c2-indicators-sonar"),
             ("drawing", mark("Drawing"), [
                 mark("Lines, shapes, a pen and a highlighter, from the drawing bar."),
                 mark("Your drawings are saved for each asset."),
@@ -129,7 +129,7 @@ TOPICS = {
             ("levels", mark("Levels and ladders"), [
                 mark("Support and resistance zones drawn from where price turned before."),
                 mark("Ladders: planned entries or exits in steps."),
-            ], mark("Zones are estimates from past swings; price can break through them."), ("asset/Crypto%7Cbitcoin/derivatives", 'section:has-text("Where liquidations cluster")'), "c4-levels-ladders"),
+            ], mark("Zones are estimates from past swings; price can break through them."), ("asset/Crypto%7Cbitcoin", ".chartbox", 'button:has-text("Technical")'), "c4-levels-ladders"),
         ],
     },
     "sentiment": {
@@ -151,7 +151,7 @@ TOPICS = {
                 mark("The same steps for every asset: find the news, clean the list, score each headline."),
                 mark("Promotional and duplicate headlines are removed first."),
                 mark("Nothing is weighted by hand."),
-            ], mark("The full method, step by step, is in the full guide below."), ("asset/Crypto%7Cbitcoin/news", 'section:has-text("General News")'), None),
+            ], mark("The full method, step by step, is in the full guide below."), ("asset/Crypto%7Cbitcoin/news", 'section.card:has-text("Newest first")'), None),
         ],
     },
     "tides": {

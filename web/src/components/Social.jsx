@@ -13,6 +13,7 @@ import { signed } from "../lib/format.js";
 import { assetHref } from "./Search.jsx";
 import * as acct from "../lib/account.js";
 import { useCrew, useIsAdmin, removeCrewPost } from "../lib/crew.js";
+import { useFounders, founderNo } from "../lib/founders.js";
 import { openMemberCard } from "./MemberCard.jsx";
 import { useUnread, seen, lastLooked, since } from "../lib/unread.js";
 import { CF, marketOfKey } from "../lib/markets.js";
@@ -318,7 +319,7 @@ function Note({ n, kind, act, head, person: who, reply, onReply, fresh }) {
         ? <button type="button" className="cav cavbtn" onClick={() => openMemberCard(n.author_id, crewKey)} title={T("About {name}", { name: n.author_name || T("Member") })} aria-label={T("About {name}", { name: n.author_name || T("Member") })}>{n.avatar_url ? <img src={n.avatar_url} alt="" /> : String(n.author_name || "M").slice(0, 1)}</button>
         : <span className="cav" aria-hidden="true">{n.avatar_url ? <img src={n.avatar_url} alt="" /> : String(n.author_name || "M").slice(0, 1)}</span>}
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div className="chead"><b>{n.author_name || T("Member")}</b>{crewKey ? <CrewBadge /> : n.social_score != null && <Score n={n.social_score} />}{head}{fresh && <i className={"udot " + fresh} title={T("New since you last looked")} />}<span className="m">{ago(n.created_at)}</span></div>
+        <div className="chead"><b>{n.author_name || T("Member")}</b>{crewKey ? <CrewBadge /> : <><FounderBadge id={n.author_id} />{n.social_score != null && <Score n={n.social_score} />}</>}{head}{fresh && <i className={"udot " + fresh} title={T("New since you last looked")} />}<span className="m">{ago(n.created_at)}</span></div>
         <div className="cbody"><Rich text={n.body} at={n.created_at} /></div>
         <div className="cacts">
           <button type="button" className={"linkish" + (v === 1 ? " on" : "")} onClick={() => act(() => thumb(v === 1 ? 0 : 1))} aria-label={T("Thumbs up")}><Icon n="thumbs-up" size={15} /> {+n.thumbs_up || 0}</button>
@@ -355,6 +356,14 @@ function ShowCrew() {
 }
 
 // ⚓ The crew badge: a MarketNavi character, written by AI from the app's readings.
+// 🏅 A founding member's numbered badge (10 Dec 2026, Angus): beside the name, before the social score.
+export function FounderBadge({ id }) {
+  const n = useFounders()[String(id)];
+  if (!n) return null;
+  return <span className="fndbadge" title={T("Founding member {no}", { no: founderNo(n) })} aria-label={T("Founding member {no}", { no: founderNo(n) })}>
+    <Icon n="crown" size={12} tone={false} />{founderNo(n)}</span>;
+}
+
 export function CrewBadge() {
   return <span className="crewbadge" title={T("A MarketNavi crew character. Written by AI from the app's own readings. Not advice.")}><Icon n="anchor" size={12} />{T("Crew · AI")}</span>;
 }

@@ -3394,3 +3394,8 @@ html.night .funbell.lit { background: rgba(224,165,38,.15); border-color: rgba(2
 .voysheett { font-size: 17px; }
 .voyx { position: absolute; right: 10px; top: 10px; z-index: 1; background: var(--ang-surface); border-radius: 50%; }
 .voysheet .primary { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 14px; }
+/* 🏅 Founding member badge (10 Dec 2026): a gold numbered pill beside the name, before the social score */
+.fndbadge { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 800; letter-spacing: .02em; color: #6b4a00;
+  background: linear-gradient(180deg, #ffe7a3, #f5c84c); border: 1px solid #d9a521; padding: 0 7px 0 5px; border-radius: 999px; margin-left: 6px; white-space: nowrap; line-height: 18px; vertical-align: 1px; }
+.fndbadge .ic { color: #8a5d00; }
+.mcard-name .fndbadge { margin-left: 2px; font-size: 12px; line-height: 20px; }

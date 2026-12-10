@@ -6,7 +6,7 @@ import { supabase } from "../lib/supabase.js";
 import Icon from "./Icon.jsx";
 import Rich from "./Rich.jsx";
 import { ConfirmButton } from "./Confirm.jsx";
-import { CrewBadge } from "./Social.jsx";
+import { CrewBadge, FounderBadge } from "./Social.jsx";
 import { shortScore } from "./Score.jsx";
 
 // 🪪 The member card (9 Dec 2026, approved mock-up "profile-card-mockup-2"): tap a photo in Social to see who someone
@@ -102,7 +102,7 @@ function MemberCard({ id, crewKey, onClose }) {
             <div className="mcard-top">
               <span className={"mcard-av" + (crewKey ? " crew" : "")}>{c.avatar_url ? <img src={c.avatar_url} alt="" /> : name.slice(0, 1)}</span>
               <div style={{ minWidth: 0 }}>
-                <div className="mcard-name">{name}{flag && <span className="mcard-flag" title={countryName(c.country)} aria-label={countryName(c.country)}>{flag}</span>}{crewKey && <CrewBadge />}</div>
+                <div className="mcard-name">{name}{flag && <span className="mcard-flag" title={countryName(c.country)} aria-label={countryName(c.country)}>{flag}</span>}{crewKey ? <CrewBadge /> : <FounderBadge id={id} />}</div>
                 <div className="m">
                   {crewKey ? T("On board since {when}", { when: since(c.member_since) }) : T("Member since {when}", { when: since(c.member_since) })}
                 </div>
