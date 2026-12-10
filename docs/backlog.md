@@ -442,3 +442,15 @@ the domain is registered, trimming to 90 seconds, and the daily schedule with an
   from Binance (first priority, he will use it); then a Binance testnet lab; Kraken later (Angus has an account, not
   yet used for trading). Kraken first needs a read-only connection for the Trade log, as Binance and Coinbase have.
   Each platform gets its own lab and rule book; each trade plan names the platform whose rules it follows.
+
+## George: trading styles (11 Dec 2026, agreed with Angus)
+- Three styles plus cash: Day (hours, closed by night), Swing (days to weeks), Long-term (months). No scalping.
+- Presets Patient / Balanced / Active; "Adjust" sets each share and a band George may move it within.
+- Tides moves the mix within the bands, at most 5% a week, for new ideas only (nothing is sold to rebalance); every change is stated in George's read.
+- One workflow, not swim lanes: each idea and position carries a style colour band and chip (Day violet, Swing blue, Long-term teal), risk shown as a 3-square meter; filter chips All / Day / Swing / Long-term; portfolio bar split by style against this week's targets.
+- Server cost: Day ideas come from one shared hourly scan per market (JSON output in storage), not per-member runs; members' views are a cheap filter of that list. Swing and Long-term stay on the daily run.
+
+## Cycle sounding (idea, 11 Dec 2026, to discuss)
+- A Soundings reading per equity/commodity: how cyclical it is (strength), where in its cycle it is now (phase), and the usual swing from trough to peak.
+- Feeds George's Long-term style as candidates when near a trough and the cycle is reliable; never alone, always with the other signals.
+- See the reply of 11 Dec for method and guards (needs at least 3 full cycles, sector-cycle based, weekly data, computed once a week).
