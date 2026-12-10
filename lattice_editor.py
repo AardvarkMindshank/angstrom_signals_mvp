@@ -21,6 +21,7 @@ from i18n import mark, t
 
 import canvas_tiles
 import copy
+import json
 import re
 
 import signal_groups as sg
@@ -229,7 +230,9 @@ def to_document(model: dict) -> dict:
            "question": (model.get("question") or "").strip() or "What do these readings say together?",
            "lineage_version": LINEAGE, "members": members,
            "conditions": [{"key": c["key"], "label": c["label"], "kind": c["kind"], "rule": _when(c)}
-                          for c in model.get("conditions") or [] if c.get("clauses")],
+                          for c in model.get("conditions") or [] if c.get("clauses")]
+                         + [{"key": c["key"], "label": c["label"], "kind": c["kind"], "rule": c["rule"]}
+                            for c in model.get("kept") or []],
            "notes": "Built in the Canvas editor."}
     doc["score"] = {"method": "weighted_mean", "range": [-1, 1],
                     "meaning": "The average of the score members' standard scores (−1 to +1), shown as −100 to +100. "
@@ -295,11 +298,14 @@ def _category_of(signal_id: str) -> str:
 
 def from_document(doc: dict) -> tuple[dict | None, str | None]:
     """(model, None) or (None, reason) when the Group uses something the editor cannot show yet."""
-    conditions = []
+    conditions, kept = [], []
     for c in doc.get("conditions") or []:
         parsed = _clauses(c["rule"])
         if parsed is None:
-            return None, t('The {c_kind} {c_get_label_or_c_key!r} is more complex than the editor can show yet.', c_kind=c['kind'], c_get_label_or_c_key=c.get('label') or c['key'])
+            # More than the editor can build (recent events, "at least 2 of"): kept exactly as it is and shown
+            # read-only, so the Group still opens with all its signals (10 Dec 2026: six provided Groups opened empty).
+            kept.append({"key": c["key"], "label": c.get("label") or c["key"], "kind": c["kind"], "rule": c["rule"]})
+            continue
         joiner, clauses = parsed
         conditions.append({"key": c["key"], "label": c.get("label") or c["key"], "kind": c["kind"], "joiner": joiner,
                            "clauses": clauses})
@@ -316,6 +322,8 @@ def from_document(doc: dict) -> tuple[dict | None, str | None]:
                         **({"transform": dict(m["transform"])} if m["role"] == "score" and m.get("transform") else {})})
     model = {"name": doc.get("name") or "", "question": doc.get("question") or "", "members": members, "rules": [],
              "conditions": conditions, "otherwise": {"id": "neutral", "label": "Neutral"}}
+    if kept:
+        model["kept"] = kept
     spec = doc.get("outcomes")
     if spec:
         model["otherwise"] = dict(spec["otherwise"])
@@ -377,7 +385,7 @@ def checks(model: dict) -> dict:
         if not m.get("transform") and _score_transform(_signal_key(m)) is None:
             blocks.append(f"{_name_of(m['id'])} has no standard score, so it cannot be a Score member. "
                           "Use it as a Condition.")
-    if members and not score and not model.get("rules"):
+    if members and not score and not model.get("rules") and not model.get("kept") and not model.get("conditions"):
         blocks.append(t("Add a Score member, or a rule, so the Group says something."))
     rule_ids = [r["id"] for r in model.get("rules") or []]
     if len(set(rule_ids)) != len(rule_ids):
@@ -527,6 +535,9 @@ def describe(model: dict) -> str:
             joint = " and " if c.get("joiner") != "any" else " or "
             what = "Veto" if c["kind"] == "veto" else "Confirmation"
             parts.append(f"{what} “{c['label']}”: " + joint.join(_clause_text(x, members) for x in c["clauses"]) + ".")
+    for c in model.get("kept") or []:
+        what = "Veto" if c["kind"] == "veto" else "Confirmation"
+        parts.append(f"{what} “{c['label']}” (kept as provided).")
     if score:
         parts.append(t('A score is given when at least 1 of its {len_score} readings is available.', len_score=len(score)))
     return " ".join(parts)
@@ -642,6 +653,20 @@ def clean_model(raw) -> dict:
                    for x in (c.get("clauses") or [])[:MAX_CLAUSES] if isinstance(x, dict) and x.get("op") in OPS]
         model["conditions"].append({"key": key, "label": label, "kind": "veto" if c.get("kind") == "veto" else "confirmation",
                                     "joiner": "any" if c.get("joiner") == "any" else "all", "clauses": clauses})
+    # Checks kept as they were (more than the editor builds): passed back unchanged, only if still well formed and
+    # small; save runs the full Group validation on them like everything else.
+    kept = []
+    for c in (raw.get("kept") or [])[:MAX_RULES]:
+        if not isinstance(c, dict) or not isinstance(c.get("rule"), dict) or len(json.dumps(c["rule"])) > 6000:
+            continue
+        key = str(c.get("key") or "")
+        if not re.match(r"^[a-z0-9_]{1,40}$", key) or key in ckeys:
+            continue
+        ckeys.add(key)
+        kept.append({"key": key, "label": str(c.get("label") or key)[:200],
+                     "kind": "veto" if c.get("kind") == "veto" else "confirmation", "rule": c["rule"]})
+    if kept:
+        model["kept"] = kept
     other = raw.get("otherwise") if isinstance(raw.get("otherwise"), dict) else {}
     olabel = str(other.get("label") or "Neutral").strip()[:24] or "Neutral"
     oid = str(other.get("id") or "")

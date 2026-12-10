@@ -1177,7 +1177,6 @@
   "If a rule cannot be checked, the label is Unknown. If none match, {model_get_otherwise_or_g}.": "ルールを確認できない場合、ラベルは不明です。どれにも一致しない場合は{model_get_otherwise_or_g}。",
   "A score is given when at least 1 of its {len_score} readings is available.": "{len_score}つの指標のうち少なくとも1つがあればスコアが付きます。",
   " · custom settings": " · カスタム設定",
-  "The {c_kind} {c_get_label_or_c_key!r} is more complex than the editor can show yet.": "{c_kind} {c_get_label_or_c_key!r}は、エディターが現在表示できるより複雑です。",
   "{m_key} ({ref_id}) is not in the editor's signal list yet.": "{m_key}（{ref_id}）はまだエディターのシグナル一覧にありません。",
   "The {c_kind} {c_label!r} has no condition yet.": "{c_kind} {c_label!r}にはまだ条件がありません。",
   "Rule {i_1} ({r_label}) has no condition yet.": "ルール{i_1}（{r_label}）にはまだ条件がありません。",
@@ -4782,5 +4781,6 @@
   "A new funnel or scan's first run": "新しいファネルやスキャンの初回実行",
   "Its first answers are mostly old news, so by default they are noted quietly.": "最初の答えはほとんどが古い情報なので、初期設定では静かに記録します。",
   "Don't alert": "通知しない",
-  "checked the first {n} of {total} assets (▶ checks {n} at a time; its schedule checks them all)": "{total}銘柄のうち最初の{n}銘柄をチェック（▶は一度に{n}銘柄まで。スケジュール実行ではすべてチェック）"
+  "checked the first {n} of {total} assets (▶ checks {n} at a time; its schedule checks them all)": "{total}銘柄のうち最初の{n}銘柄をチェック（▶は一度に{n}銘柄まで。スケジュール実行ではすべてチェック）",
+  "kept as provided: more than this editor can change yet": "提供されたまま保持：このエディターではまだ変更できない内容です"
 }

@@ -1177,7 +1177,6 @@
   "If a rule cannot be checked, the label is Unknown. If none match, {model_get_otherwise_or_g}.": "Se uma regra não pode ser verificada, o rótulo é Desconhecido. Se nenhuma corresponder, {model_get_otherwise_or_g}.",
   "A score is given when at least 1 of its {len_score} readings is available.": "Uma pontuação é dada quando pelo menos 1 das suas {len_score} leituras está disponível.",
   " · custom settings": " · configurações personalizadas",
-  "The {c_kind} {c_get_label_or_c_key!r} is more complex than the editor can show yet.": "O {c_kind} {c_get_label_or_c_key!r} é mais complexo do que o editor consegue mostrar por enquanto.",
   "{m_key} ({ref_id}) is not in the editor's signal list yet.": "{m_key} ({ref_id}) ainda não está na lista de sinais do editor.",
   "The {c_kind} {c_label!r} has no condition yet.": "O {c_kind} {c_label!r} ainda não tem condição.",
   "Rule {i_1} ({r_label}) has no condition yet.": "A regra {i_1} ({r_label}) ainda não tem condição.",
@@ -4782,5 +4781,6 @@
   "A new funnel or scan's first run": "A primeira execução de um funil ou scan novo",
   "Its first answers are mostly old news, so by default they are noted quietly.": "As primeiras respostas costumam ser notícia velha, então por padrão são registradas em silêncio.",
   "Don't alert": "Não avisar",
-  "checked the first {n} of {total} assets (▶ checks {n} at a time; its schedule checks them all)": "verificou os primeiros {n} de {total} ativos (▶ verifica {n} por vez; o agendamento verifica todos)"
+  "checked the first {n} of {total} assets (▶ checks {n} at a time; its schedule checks them all)": "verificou os primeiros {n} de {total} ativos (▶ verifica {n} por vez; o agendamento verifica todos)",
+  "kept as provided: more than this editor can change yet": "mantido como fornecido: mais do que este editor consegue alterar por enquanto"
 }

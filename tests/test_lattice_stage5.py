@@ -41,9 +41,14 @@ def test_trend_confirmation_now_opens_in_the_editor_and_saves_back_exactly():
     assert 'Veto “Daily regime is ranging' in le.describe(model)
 
 
-def test_reversal_evidence_is_still_refused_with_a_reason():
-    model, why = le.from_document(sg.starter("starter:reversal-evidence"))
-    assert model is None and "more complex than the editor can show yet" in why
+def test_reversal_evidence_opens_with_its_checks_kept():
+    # 10 Dec 2026: it opens with all its signals; the counting checks are kept exactly as they were, read-only
+    doc = sg.starter("starter:reversal-evidence")
+    model, why = le.from_document(doc)
+    assert why is None and len(model["members"]) == len(doc["members"]) and len(model["kept"]) == 2
+    back = le.to_document(le.clean_model(model))
+    assert [c["rule"] for c in back["conditions"]] == [c["rule"] for c in doc["conditions"]]
+    assert not le.checks(le.clean_model(model))["blocks"]
 
 
 def test_condition_checks():

@@ -628,6 +628,16 @@ export function latticeGroup(component) {
     row.appendChild(button("🗑", c.kind === "veto" ? T("Remove this veto") : T("Remove this confirmation"), () => { model.conditions.splice(ci, 1); send(); }, "sq"));
     checksBox.appendChild(row);
   });
+  // Checks kept as provided (recent events, "at least 2 of"): shown read-only with their own wording; they stay in
+  // the Group exactly as they were, and can be removed.
+  (model.kept || []).forEach((c, ci) => {
+    const row = el("div", "rule kept");
+    row.appendChild(el("span", "lbl", c.kind === "veto" ? T("⛔ Veto") : T("✅ Confirmation")));
+    row.appendChild(el("span", "", c.label));
+    row.appendChild(el("span", "muted", T("kept as provided: more than this editor can change yet")));
+    row.appendChild(button("🗑", c.kind === "veto" ? T("Remove this veto") : T("Remove this confirmation"), () => { model.kept.splice(ci, 1); send(); }, "sq"));
+    checksBox.appendChild(row);
+  });
   const addChecks = el("div", "hd");
   addChecks.appendChild(button(T("+ Confirmation"), T("Add a confirmation (reported as met or not met)"), () => {
     model.conditions = model.conditions || [];

@@ -1177,7 +1177,6 @@
   "If a rule cannot be checked, the label is Unknown. If none match, {model_get_otherwise_or_g}.": "규칙을 확인할 수 없으면 라벨은 알 수 없음입니다. 맞는 것이 없으면 {model_get_otherwise_or_g}.",
   "A score is given when at least 1 of its {len_score} readings is available.": "{len_score}개 지표 중 적어도 1개가 있으면 점수를 매깁니다.",
   " · custom settings": " · 사용자 설정",
-  "The {c_kind} {c_get_label_or_c_key!r} is more complex than the editor can show yet.": "{c_kind} {c_get_label_or_c_key!r}은(는) 편집기가 아직 보여 줄 수 있는 것보다 복잡합니다.",
   "{m_key} ({ref_id}) is not in the editor's signal list yet.": "{m_key}({ref_id})은(는) 아직 편집기의 신호 목록에 없습니다.",
   "The {c_kind} {c_label!r} has no condition yet.": "{c_kind} {c_label!r}에 아직 조건이 없습니다.",
   "Rule {i_1} ({r_label}) has no condition yet.": "규칙 {i_1}({r_label})에 아직 조건이 없습니다.",
@@ -4782,5 +4781,6 @@
   "A new funnel or scan's first run": "새 퍼널이나 스캔의 첫 실행",
   "Its first answers are mostly old news, so by default they are noted quietly.": "첫 답은 대부분 지난 소식이라 기본적으로 조용히 기록합니다.",
   "Don't alert": "알리지 않음",
-  "checked the first {n} of {total} assets (▶ checks {n} at a time; its schedule checks them all)": "{total}개 자산 중 처음 {n}개를 확인했습니다(▶는 한 번에 {n}개까지 확인하며, 일정 실행은 모두 확인합니다)"
+  "checked the first {n} of {total} assets (▶ checks {n} at a time; its schedule checks them all)": "{total}개 자산 중 처음 {n}개를 확인했습니다(▶는 한 번에 {n}개까지 확인하며, 일정 실행은 모두 확인합니다)",
+  "kept as provided: more than this editor can change yet": "제공된 그대로 유지: 이 편집기에서 아직 바꿀 수 없는 내용입니다"
 }

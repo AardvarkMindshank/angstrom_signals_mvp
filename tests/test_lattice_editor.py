@@ -57,9 +57,14 @@ def test_starters_round_trip_through_the_editor(alias):
         assert back.get("outcomes") == doc.get("outcomes")
 
 
-def test_groups_the_editor_cannot_show_yet_are_refused_with_a_reason():
-    model, why = le.from_document(sg.starter("starter:reversal-evidence"))       # counting rules and events
-    assert model is None and "more complex than the editor can show yet" in why
+def test_groups_the_editor_cannot_show_yet_open_with_their_checks_kept():
+    # 10 Dec 2026: it opens with all its signals; the counting checks are kept exactly as they were, read-only
+    doc = sg.starter("starter:reversal-evidence")
+    model, why = le.from_document(doc)
+    assert why is None and len(model["members"]) == len(doc["members"]) and len(model["kept"]) == 2
+    back = le.to_document(le.clean_model(model))
+    assert [c["rule"] for c in back["conditions"]] == [c["rule"] for c in doc["conditions"]]
+    assert not le.checks(le.clean_model(model))["blocks"]
 
 
 def test_the_screen_can_only_hand_back_what_the_editor_offers():
@@ -224,3 +229,21 @@ def test_set_screen_input_is_cleaned():
            "standalone": [{"id": "evil"}], "lines": [{"target": "drop"}, {"any": [{"target": "outcome", "group": "nope"}]}]}
     model = ls.clean_model(raw, choices)
     assert [g["key"] for g in model["groups"]] == ["trend_with_labels"] and model["standalone"] == [] and model["lines"] == []
+
+
+def test_every_provided_group_opens_with_its_signals():
+    import lattice_view as lv
+    for alias, name, doc in lv.provided_groups():
+        model, why = le.from_document(dict(doc, name=name))
+        assert why is None and len(model["members"]) == len(doc["members"]), alias
+        clean = le.clean_model(model)
+        assert not le.checks(clean)["blocks"], alias
+        assert len(le.to_document(clean)["conditions"]) == len(doc.get("conditions") or []), alias
+
+
+def test_kept_checks_from_the_screen_must_be_small_and_well_formed():
+    raw = {"name": "G", "members": [_m("rsi_level_1d", "rsi.level", "score")],
+           "kept": [{"key": "ok", "label": "Fine", "kind": "confirmation", "rule": {"member": "rsi_level_1d", "gte": 1}},
+                    {"key": "BAD KEY", "rule": {}}, {"key": "big", "rule": {"x": "y" * 7000}}, "junk"]}
+    model = le.clean_model(raw)
+    assert [c["key"] for c in model["kept"]] == ["ok"]

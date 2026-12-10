@@ -1177,7 +1177,6 @@
   "If a rule cannot be checked, the label is Unknown. If none match, {model_get_otherwise_or_g}.": "Bir kural kontrol edilemezse etiket Bilinmiyor olur. Hiçbiri eşleşmezse {model_get_otherwise_or_g}.",
   "A score is given when at least 1 of its {len_score} readings is available.": "{len_score} okumasından en az 1'i mevcut olduğunda bir puan verilir.",
   " · custom settings": " · özel ayarlar",
-  "The {c_kind} {c_get_label_or_c_key!r} is more complex than the editor can show yet.": "{c_kind} {c_get_label_or_c_key!r}, düzenleyicinin henüz gösterebileceğinden daha karmaşık.",
   "{m_key} ({ref_id}) is not in the editor's signal list yet.": "{m_key} ({ref_id}) henüz düzenleyicinin sinyal listesinde değil.",
   "The {c_kind} {c_label!r} has no condition yet.": "{c_kind} {c_label!r} öğesinin henüz koşulu yok.",
   "Rule {i_1} ({r_label}) has no condition yet.": "{i_1}. kuralın ({r_label}) henüz koşulu yok.",
@@ -4782,5 +4781,6 @@
   "A new funnel or scan's first run": "Yeni bir huninin veya taramanın ilk çalışması",
   "Its first answers are mostly old news, so by default they are noted quietly.": "İlk cevapları çoğunlukla eski haberdir, bu yüzden varsayılan olarak sessizce kaydedilir.",
   "Don't alert": "Uyarma",
-  "checked the first {n} of {total} assets (▶ checks {n} at a time; its schedule checks them all)": "{total} varlığın ilk {n} tanesi kontrol edildi (▶ bir seferde {n} tanesini kontrol eder; zamanlama hepsini kontrol eder)"
+  "checked the first {n} of {total} assets (▶ checks {n} at a time; its schedule checks them all)": "{total} varlığın ilk {n} tanesi kontrol edildi (▶ bir seferde {n} tanesini kontrol eder; zamanlama hepsini kontrol eder)",
+  "kept as provided: more than this editor can change yet": "sağlandığı gibi korunur: bu düzenleyicinin henüz değiştirebileceğinden fazlası"
 }

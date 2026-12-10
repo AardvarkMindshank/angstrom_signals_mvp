@@ -1049,7 +1049,6 @@
   "If a rule cannot be checked, the label is Unknown. If none match, {model_get_otherwise_or_g}.": "ถ้ากฎตรวจไม่ได้ ป้ายจะเป็น Unknown ถ้าไม่มีข้อใดตรง จะเป็น {model_get_otherwise_or_g}",
   "A score is given when at least 1 of its {len_score} readings is available.": "ให้คะแนนเมื่อมีค่าอย่างน้อย 1 จาก {len_score} ค่า",
   " · custom settings": " · ตั้งค่าเอง",
-  "The {c_kind} {c_get_label_or_c_key!r} is more complex than the editor can show yet.": "{c_kind} {c_get_label_or_c_key!r} ซับซ้อนเกินกว่าที่ตัวแก้ไขจะแสดงได้ในตอนนี้",
   "{m_key} ({ref_id}) is not in the editor's signal list yet.": "{m_key} ({ref_id}) ยังไม่อยู่ในรายการสัญญาณของตัวแก้ไข",
   "The {c_kind} {c_label!r} has no condition yet.": "{c_kind} {c_label!r} ยังไม่มีเงื่อนไข",
   "Rule {i_1} ({r_label}) has no condition yet.": "กฎข้อที่ {i_1} ({r_label}) ยังไม่มีเงื่อนไข",
@@ -4782,5 +4781,6 @@
   "A new funnel or scan's first run": "รอบแรกของฟันเนลหรือสแกนใหม่",
   "Its first answers are mostly old news, so by default they are noted quietly.": "คำตอบแรกส่วนใหญ่เป็นข่าวเก่า จึงบันทึกเงียบ ๆ เป็นค่าเริ่มต้น",
   "Don't alert": "ไม่ต้องแจ้งเตือน",
-  "checked the first {n} of {total} assets (▶ checks {n} at a time; its schedule checks them all)": "ตรวจ {n} สินทรัพย์แรกจาก {total} (▶ ตรวจได้ครั้งละ {n} ส่วนตามกำหนดเวลาจะตรวจทั้งหมด)"
+  "checked the first {n} of {total} assets (▶ checks {n} at a time; its schedule checks them all)": "ตรวจ {n} สินทรัพย์แรกจาก {total} (▶ ตรวจได้ครั้งละ {n} ส่วนตามกำหนดเวลาจะตรวจทั้งหมด)",
+  "kept as provided: more than this editor can change yet": "คงไว้ตามที่ให้มา: ซับซ้อนเกินกว่าที่ตัวแก้ไขนี้จะเปลี่ยนได้ในตอนนี้"
 }

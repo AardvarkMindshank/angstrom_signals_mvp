@@ -1177,7 +1177,6 @@
   "If a rule cannot be checked, the label is Unknown. If none match, {model_get_otherwise_or_g}.": "Nếu một quy tắc không thể kiểm tra, nhãn là Không rõ. Nếu không quy tắc nào khớp, {model_get_otherwise_or_g}.",
   "A score is given when at least 1 of its {len_score} readings is available.": "Điểm được đưa ra khi có ít nhất 1 trong {len_score} chỉ số của nó.",
   " · custom settings": " · cài đặt tùy chỉnh",
-  "The {c_kind} {c_get_label_or_c_key!r} is more complex than the editor can show yet.": "{c_kind} {c_get_label_or_c_key!r} phức tạp hơn mức trình chỉnh sửa có thể hiển thị hiện nay.",
   "{m_key} ({ref_id}) is not in the editor's signal list yet.": "{m_key} ({ref_id}) chưa có trong danh sách tín hiệu của trình chỉnh sửa.",
   "The {c_kind} {c_label!r} has no condition yet.": "{c_kind} {c_label!r} chưa có điều kiện.",
   "Rule {i_1} ({r_label}) has no condition yet.": "Quy tắc {i_1} ({r_label}) chưa có điều kiện.",
@@ -4782,5 +4781,6 @@
   "A new funnel or scan's first run": "Lần chạy đầu của phễu hoặc lượt quét mới",
   "Its first answers are mostly old news, so by default they are noted quietly.": "Câu trả lời đầu tiên phần lớn là tin cũ, nên mặc định được ghi lại lặng lẽ.",
   "Don't alert": "Không cảnh báo",
-  "checked the first {n} of {total} assets (▶ checks {n} at a time; its schedule checks them all)": "đã kiểm tra {n} tài sản đầu tiên trong {total} (▶ kiểm tra {n} mỗi lần; lịch chạy kiểm tra tất cả)"
+  "checked the first {n} of {total} assets (▶ checks {n} at a time; its schedule checks them all)": "đã kiểm tra {n} tài sản đầu tiên trong {total} (▶ kiểm tra {n} mỗi lần; lịch chạy kiểm tra tất cả)",
+  "kept as provided: more than this editor can change yet": "giữ nguyên như được cung cấp: vượt quá những gì trình chỉnh sửa này có thể thay đổi hiện nay"
 }
