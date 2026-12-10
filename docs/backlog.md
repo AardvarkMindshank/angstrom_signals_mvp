@@ -453,4 +453,6 @@ the domain is registered, trimming to 90 seconds, and the daily schedule with an
 ## Cycle sounding (idea, 11 Dec 2026, to discuss)
 - A Soundings reading per equity/commodity: how cyclical it is (strength), where in its cycle it is now (phase), and the usual swing from trough to peak.
 - Feeds George's Long-term style as candidates when near a trough and the cycle is reliable; never alone, always with the other signals.
+- Both ends: near the top it flags held positions ("near the top of its cycle") and suggests selling in steps; George never buys near the top; a short only if the member allows shorts and 3 signals agree. Canvas filters for both: "Cyclicals near the bottom" and "Cyclicals near the top".
+- Mock-up: Cycle reading board and the Cycle watch strip on George's page (11 Dec).
 - See the reply of 11 Dec for method and guards (needs at least 3 full cycles, sector-cycle based, weekly data, computed once a week).
