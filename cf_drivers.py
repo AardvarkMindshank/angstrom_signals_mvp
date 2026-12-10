@@ -28,6 +28,7 @@ BUCKET, PATH = "briefings", "drivers/cf_drivers.json"     # the public bucket th
 COT_URL = "https://publicreporting.cftc.gov/resource/6dca-aqww.json"     # legacy report, futures only
 FRED_URL = "https://api.stlouisfed.org/fred/series/observations"
 COT_WEEKS = 156                       # three years
+RATES_STALE_DAYS = 150
 
 # ticker -> (CFTC contract market code, sign): sign -1 when the pair is quoted the other way round from the future
 COT = {
@@ -39,16 +40,37 @@ COT = {
     "USDJPY=X": ("097741", -1), "USDCHF=X": ("092741", -1), "USDCAD=X": ("090741", -1), "USDMXN=X": ("095741", -1),
     "DX-Y.NYB": ("098662", 1),
 }
-# currency -> FRED 3-month interbank rate (OECD, monthly, percent)
-RATES = {"USD": "IR3TIB01USM156N", "EUR": "IR3TIB01EZM156N", "JPY": "IR3TIB01JPM156N", "GBP": "IR3TIB01GBM156N",
+# currency -> FRED rate series (percent): the Fed's target top and the ECB's deposit rate daily, the others the OECD's
+# monthly 3-month interbank rate. A series older than RATES_STALE_DAYS is left out rather than shown as current.
+RATES = {"USD": "DFEDTARU", "EUR": "ECBDFR", "JPY": "IR3TIB01JPM156N", "GBP": "IR3TIB01GBM156N",
          "AUD": "IR3TIB01AUM156N", "CAD": "IR3TIB01CAM156N", "CHF": "IR3TIB01CHM156N", "NZD": "IR3TIB01NZM156N",
          "MXN": "IR3TIB01MXM156N", "INR": "IR3TIB01INM156N", "CNY": "IR3TIB01CNM156N"}
 PAIRS = {"EURUSD=X": ("EUR", "USD"), "USDJPY=X": ("USD", "JPY"), "GBPUSD=X": ("GBP", "USD"), "AUDUSD=X": ("AUD", "USD"),
          "USDCHF=X": ("USD", "CHF"), "USDCAD=X": ("USD", "CAD"), "NZDUSD=X": ("NZD", "USD"), "EURGBP=X": ("EUR", "GBP"),
          "EURJPY=X": ("EUR", "JPY"), "GBPJPY=X": ("GBP", "JPY"), "AUDJPY=X": ("AUD", "JPY"), "USDCNY=X": ("USD", "CNY"),
          "USDMXN=X": ("USD", "MXN"), "USDINR=X": ("USD", "INR")}
-# ticker -> FRED weekly stocks series (thousand barrels), the EIA's
-STOCKS = {"CL=F": ("WCESTUS1", "crude"), "BZ=F": ("WCESTUS1", "crude"), "RB=F": ("WGTSTUS1", "gasoline")}
+# ticker -> the EIA's weekly stocks series and what it is: crude (excluding the strategic reserve) and gasoline in
+# thousand barrels, natural gas in working storage in billion cubic feet. Read from the EIA's public history files.
+STOCKS = {"CL=F": ("WCESTUS1", "crude"), "BZ=F": ("WCESTUS1", "crude"), "RB=F": ("WGTSTUS1", "gasoline"),
+          "NG=F": ("NW2_EPG0_SWO_R48_BCF", "gas")}
+EIA_XLS = {"WCESTUS1": "https://www.eia.gov/dnav/pet/hist_xls/WCESTUS1w.xls",
+           "WGTSTUS1": "https://www.eia.gov/dnav/pet/hist_xls/WGTSTUS1w.xls",
+           "NW2_EPG0_SWO_R48_BCF": "https://www.eia.gov/dnav/ng/hist_xls/NW2_EPG0_SWO_R48_BCFw.xls"}
+
+
+def fetch_eia(series_id: str, start: str) -> list[tuple[str, float]]:
+    """(date, value) from the EIA's weekly history file for a series (sheet "Data 1": dates, then the values)."""
+    import io
+
+    import pandas as pd
+    import requests
+
+    r = requests.get(EIA_XLS[series_id], timeout=90, headers={"User-Agent": "MarketNavi data"})
+    r.raise_for_status()
+    frame = pd.read_excel(io.BytesIO(r.content), sheet_name="Data 1", skiprows=2)
+    frame = frame.iloc[:, :2].dropna()
+    out = [(pd.Timestamp(d).date().isoformat(), float(v)) for d, v in frame.itertuples(index=False)]
+    return [x for x in out if x[0] >= start]
 
 
 def clamp(v: float, lo: float = -100, hi: float = 100) -> float:
@@ -183,9 +205,18 @@ def build(key: str, today: date | None = None, log=print) -> dict:
     rates = {}
     for cur, sid in RATES.items():
         try:
-            rates[cur] = fetch_fred(sid, key, (today - timedelta(days=4 * 365)).isoformat())
+            obs = fetch_fred(sid, key, (today - timedelta(days=4 * 365)).isoformat())
         except Exception as exc:
             log(f"Rates: {cur} skipped ({type(exc).__name__})")
+            continue
+        monthly = {}
+        for d, v in obs:                                   # one value a month (a daily series' last), dated the 1st
+            monthly[d[:7] + "-01"] = v
+        obs = sorted(monthly.items())
+        if obs and (today - date.fromisoformat(obs[-1][0])).days > RATES_STALE_DAYS:
+            log(f"Rates: {cur} left out, last value {obs[-1][0]}")
+            continue
+        rates[cur] = obs
     log(f"Rates: {sum(1 for v in rates.values() if v)} of {len(RATES)} currencies, latest "
         f"{max((v[-1][0] for v in rates.values() if v), default='-')}")
     for ticker, (b, q) in PAIRS.items():
@@ -195,9 +226,9 @@ def build(key: str, today: date | None = None, log=print) -> dict:
     series = {}
     for ticker, (sid, kind) in STOCKS.items():
         try:
-            series[sid] = series.get(sid) or fetch_fred(sid, key, (today - timedelta(days=7 * 365)).isoformat())
+            series[sid] = series.get(sid) or fetch_eia(sid, (today - timedelta(days=7 * 365)).isoformat())
         except Exception as exc:
-            log(f"Stocks: {sid} skipped ({type(exc).__name__})")
+            log(f"Stocks: {sid} skipped ({type(exc).__name__}: {str(exc)[:80]})")
             continue
         s = stocks_vs_normal(series[sid], kind)
         if s:
@@ -214,7 +245,10 @@ def main() -> int:
         for t, a in sorted(data["assets"].items()):
             p = a.get("positioning") or {}
             print(f"{t}: " + ", ".join(f"{k} {v.get('as_of')}" for k, v in a.items())
-                  + (f" · {p.get('contract')} · {p.get('percentile')}th pct" if p else ""))
+                  + (f" · {p.get('contract')} · {p.get('percentile')}th pct · net {p.get('net'):.0f} · "
+                     f"12 weeks {[round(w['net']) for w in p.get('weeks', [])]}" if p else "")
+                  + (f" · gap {a['rates']['gap']} ({a['rates']['base']} {a['rates']['base_rate']} − {a['rates']['quote']} {a['rates']['quote_rate']})" if a.get("rates") else "")
+                  + (f" · stocks {a['stocks']['level']:.0f}, {a['stocks']['vs_normal_pct']}% vs normal" if a.get("stocks") else ""))
         return 0
     from supabase import create_client
 
