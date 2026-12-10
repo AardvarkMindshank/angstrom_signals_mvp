@@ -132,6 +132,154 @@ const errors = [];
     await page.context().close();
   }
 
+  // ---------------------------------------------------------------- deep: every provided thing really opens with
+  // content, at desktop and phone width (10 Dec 2026, after six provided Groups were found opening empty and the
+  // phone signal list hidden in a short scrolling box: the earlier checks proved pages loaded, not that they worked).
+  if (PARTS.includes("deep")) {
+    const bad = [];
+    for (const [size, opts] of [["desktop", { viewport: { width: 1440, height: 900 } }], ["phone", devices["iPhone 13"]]]) {
+      const page = await make(opts, "day");
+      const apiFails = [];
+      page.on("response", (r) => { if (r.status() >= 400 && /\/(lattice|prism|funnels|soundings|settings)\//.test(r.url())) apiFails.push(`${r.status()} ${r.url().replace(/^https?:\/\/[^/]+/, "").split("?")[0]}`); });
+      const notes = async () => (await page.locator("main .note.bad, main .note.warn").allInnerTexts().catch(() => [])).filter((t) => !/^\s*$/.test(t)).join(" · ").slice(0, 200);
+      const C = (name, ok, seen) => { check(`deep · ${size} · ${name}`, ok, seen); if (!ok) bad.push(name); };
+      const listOk = async (label) => {        // the list on the left: nothing hidden in a box that scrolls inside itself
+        const r = await page.locator(".lat .lib").first().evaluate((n) => ({ sh: n.scrollHeight, ch: n.clientHeight })).catch(() => null);
+        if (size === "phone" && r) C(`${label}: the list isn't hidden in an inner scroll box`, r.sh <= r.ch + 4, `${r.sh}px of list in a ${r.ch}px box`);
+      };
+      try {
+        // --- Signal Groups: every provided Group opens with its signals
+        await go(page, "lattice/groups");
+        await listOk("Groups");
+        const gopts = await page.locator("#lat-start-group option").evaluateAll((os) => os.map((o) => [o.value, o.textContent]));
+        const gprov = gopts.filter(([, t]) => /\(provided\)/.test(t));
+        C("Groups: provided Groups are listed", gprov.length >= 11, `${gprov.length}`);
+        for (const [v, t] of gprov) {
+          await page.selectOption("#lat-start-group", v); await page.waitForTimeout(3500);
+          const n = await page.locator(".lat .drop .card").count();
+          const blocks = (await page.locator("main .note.bad").allInnerTexts().catch(() => [])).join(" ").slice(0, 160);
+          C(`Group "${t.replace(/\s*\(provided\)/, "").trim()}" opens with its signals`, n > 0 && !/can't be opened|isn't reachable|didn't work|Starting a new Group/.test(blocks + (await notes())), `${n} signals ${blocks}`);
+        }
+        // a signal can be added from the list (on the phone: open a family, then +)
+        await page.selectOption("#lat-start-group", "new"); await page.waitForTimeout(2500);
+        const fam = page.locator(".lat .lib details:not(.prov) > summary").first();
+        if (await fam.count() && !(await fam.evaluate((s) => s.parentElement.open))) { await fam.click(); await page.waitForTimeout(600); }
+        const add = page.locator(".lat .lib .chip.card:not(.locked) button.sq").filter({ visible: true }).first();
+        if (await add.count()) { await add.scrollIntoViewIfNeeded(); await add.click(); await page.waitForTimeout(2500); }
+        C("Groups: + on a signal puts it in the Group", (await page.locator(".lat .drop .card").count()) === 1);
+        await shot(page, `deep_${size}_groups`);
+
+        // --- Signal Sets: every provided Set opens with its parts and decision
+        await go(page, "lattice/sets");
+        await listOk("Sets");
+        const sopts = await page.locator("#lat-start-set option").evaluateAll((os) => os.map((o) => [o.value, o.textContent]));
+        const sprov = sopts.filter(([, t]) => /\(provided\)/.test(t));
+        C("Sets: provided Sets are listed", sprov.length >= 20, `${sprov.length}`);
+        for (const [v, t] of sprov) {
+          await page.selectOption("#lat-start-set", v); await page.waitForTimeout(3500);
+          const parts = await page.locator(".lat .drop .card").count();
+          const lines = await page.locator(".lat .rule").count();
+          const msg = await notes();
+          C(`Set "${t.replace(/\s*\(provided\)/, "").trim()}" opens with its parts and decision`, parts > 0 && lines > 0 && !/can't be opened|isn't reachable|didn't work|Starting a new/.test(msg), `${parts} parts, ${lines} lines ${msg}`);
+        }
+        await page.selectOption("#lat-start-set", "new"); await page.waitForTimeout(2500);
+        const gplus = page.locator(".lat .lib .chip:not(.card) button.sq").filter({ visible: true }).first();
+        if (!(await gplus.count())) { await page.locator(".lat .lib details.prov > summary").first().click().catch(() => {}); await page.waitForTimeout(600); }
+        await page.locator(".lat .lib .chip:not(.card) button.sq").filter({ visible: true }).first().click().catch(() => {}); await page.waitForTimeout(2500);
+        C("Sets: + on a Group puts it in the Set", (await page.locator(".lat .drop .card").count()) >= 1);
+        await shot(page, `deep_${size}_sets`);
+
+        // --- Radar: the Set list, the provided rows, and a scan really used
+        await go(page, "lattice/prism", 6000);
+        const cards = await page.locator(".lat.prism .lib .chip.card").count();
+        C("Radar: the Set list shows the provided Sets", cards >= 10, `${cards} cards`);
+        const prov = page.locator(".lat.prism .scan.provided");
+        C("Radar: three provided scans", (await prov.count()) === 3);
+        for (let i = 0; i < (await prov.count()); i++) {
+          const ib = prov.nth(i).locator('button[title^="Look inside"], button[aria-label^="Look inside"]').first();
+          if (await ib.count()) { await ib.click(); await page.waitForTimeout(1500);
+            const txt = (await prov.nth(i).innerText()).length;
+            C(`Radar: provided scan ${i + 1} Look inside shows what it checks`, txt > 200, `${txt} characters`);
+            await ib.click().catch(() => {}); await page.waitForTimeout(600); }
+        }
+        if (size === "desktop") {
+          const before = await page.locator(".lat.prism .scan:not(.provided)").count();
+          const chip = page.locator(".lat.prism .lib .chip.card").filter({ hasText: "Trend alignment" }).first();
+          await chip.locator("button.sq, button").filter({ hasText: /^\+$/ }).filter({ visible: true }).first().click(); await page.waitForTimeout(6000);
+          const after = await page.locator(".lat.prism .scan:not(.provided)").count();
+          C("Radar: + on a provided Set makes a scan", after === before + 1, `${before} -> ${after}`);
+          const card = page.locator(".lat.prism .scan:not(.provided)").filter({ hasText: "Trend alignment" }).last();
+          await card.locator('button[title^="Run now"]').first().click();
+          const t0 = Date.now();
+          await page.waitForFunction(() => !/Checking the scan/.test(document.querySelector(".prismp")?.innerText || ""), null, { timeout: 300000 }).catch(() => {});
+          const secs = Math.round((Date.now() - t0) / 1000);
+          const figs = (await card.locator(".figs").innerText().catch(() => "")).replace(/\s+/g, " ");
+          const nums = (figs.match(/\d+/g) || []).slice(0, 3).reduce((a, b) => a + +b, 0);
+          C("Radar: ▶ Run now answers in under 90 seconds, with figures", secs < 90 && nums > 0, `${secs} s · ${figs} · ${await page.locator(".prismp > .note").first().innerText().catch(() => "")}`);
+          const rows = await card.locator("table tr, .res tr, .rrow").count();
+          C("Radar: the results list shows assets", rows > 0 || /Yes now|No now|BTC|ETH/i.test(await card.innerText()), `${rows} rows`);
+          await shot(page, `deep_${size}_radar_run`);
+          // Visualize History draws a chart
+          await card.locator("button.hist").first().click(); 
+          await page.waitForSelector("main .histchart .ang-lwc, main .vhist .note.bad", { timeout: 240000 }).catch(() => {});
+          C("Radar: Visualize History draws its chart", (await page.locator("main .histchart .ang-lwc").count()) === 1, await notes());
+          await shot(page, `deep_${size}_radar_history`);
+          await page.locator('main button[aria-label="Close Visualize History"]').first().click().catch(() => {}); await page.waitForTimeout(2000);
+          // delete it again
+          await card.locator('button[title="Delete this scan"]').first().click(); await page.waitForTimeout(700);
+          await page.locator(".lat.prism .scan:not(.provided)").filter({ hasText: "Trend alignment" }).last().locator("button.del.arm").first().click().catch(() => {}); await page.waitForTimeout(4000);
+          await go(page, "lattice/prism");
+          C("Radar: the scan is deleted", (await page.locator(".lat.prism .scan:not(.provided)").count()) === before);
+        }
+        await shot(page, `deep_${size}_radar`);
+
+        // --- Funnels: every provided funnel, every market and direction, shows stages with their Sets
+        await go(page, "lattice/funnels", 5000);
+        const fopts = await page.locator("#fun-pick option").evaluateAll((os) => os.map((o) => [o.value, o.textContent]));
+        const fprov = fopts.filter(([, t]) => /\(provided\)/.test(t));
+        C("Funnels: provided funnels are listed", fprov.length >= 7, `${fprov.length}`);
+        for (const [v, t] of fprov) {
+          await page.selectOption("#fun-pick", v); await page.waitForTimeout(3000);
+          const markets = await page.locator('main .seg[aria-label="Market"] button').allInnerTexts();
+          for (const m of markets) {
+            for (const dir of ["Long", "Short"]) {
+              await page.locator('main .seg[aria-label="Market"] button').filter({ hasText: m.trim() }).first().click(); await page.waitForTimeout(400);
+              await page.locator('main .seg[aria-label="Direction"] button').filter({ hasText: dir }).first().click();
+              await page.waitForFunction(() => !document.querySelector("main .empty"), null, { timeout: 30000 }).catch(() => {});
+              await page.waitForTimeout(1200);
+              const st = page.locator(".lat.fun .stage");
+              const n = await st.count();
+              let withSet = 0;
+              for (let i = 0; i < n; i++) if ((await st.nth(i).locator(".cttiles, .ctpic").count()) > 0) withSet++;
+              const msg = await notes();
+              C(`Funnel "${t.replace(/\s*\(provided\)/, "").trim()}" · ${m.trim()} · ${dir}: stages each with a Set`, n >= 2 && withSet === n && !/didn't work|isn't reachable/.test(msg), `${n} stages, ${withSet} with a Set ${msg}`);
+            }
+          }
+        }
+        await shot(page, `deep_${size}_funnels`);
+        // own funnel: select a stage and put a Set in it (thrown away after)
+        const own = fopts.find(([, t]) => /\(yours\)/.test(t));
+        if (own) {
+          await page.selectOption("#fun-pick", own[0]); await page.waitForTimeout(3500);
+          C("Funnels: your own funnel shows its stages", (await page.locator(".lat.fun .stage").count()) >= 2);
+          await page.locator(".lat.fun .stage .num").first().click(); await page.waitForTimeout(700);
+          const use = page.locator('.lat.fun .lib button[aria-label^="Use "]').filter({ visible: true }).first();
+          C("Funnels: a selected stage offers 'Use … in stage 1' on the Sets", (await use.count()) === 1);
+          await page.locator('main button[aria-label="Discard changes"]').first().click().catch(() => {}); await page.waitForTimeout(1500);
+        }
+        // --- Soundings loads
+        await go(page, "lattice/soundings", 8000);
+        await page.waitForFunction(() => !document.querySelector("main .sndp .empty"), null, { timeout: 90000 }).catch(() => {});
+        const snd = (await page.locator("main .sndp").innerText().catch(() => "")).length;
+        C("Soundings: the page shows its results", snd > 400 && !/didn't work|isn't reachable/.test(await notes()), `${snd} characters`);
+        await shot(page, `deep_${size}_soundings`);
+      } catch (e) { C("ran to the end", false, e.message.slice(0, 250)); }
+      C("no failed requests to Canvas", !apiFails.length, [...new Set(apiFails)].slice(0, 6).join(" · "));
+      await page.context().close();
+    }
+    fs.writeFileSync(path.join(OUT, "deep_failures.txt"), bad.join("\n"));
+  }
+
   // ---------------------------------------------------------------- 0. tidy (anything an earlier run left behind)
   if (PARTS.includes("tidy")) {
     const page = await make({ viewport: { width: 1440, height: 900 } }, "day");
