@@ -34,6 +34,10 @@ Agreed work that is not built yet, so nothing gets forgotten between sessions. N
   per trade. Autopilot needs one or a preferred platform for every market it trades. George funds each idea from that platform's cash or from a position on the same
   platform ("needs $930 more: trim Gold?"). Shorts need a platform that allows them (futures or CFDs). Transfers by a
   write API: maybe later.
+- Leverage (10 Dec 2026): with stop-based sizing, leverage never changes the loss if wrong, only the cash tied up. So
+  George uses none by default and suggests the smallest leverage that fits a trade into the platform's cash, capped by
+  the appetite (Cautious 1x, Balanced 2x, Bold 5x) and the platform's own limits; he shows the overnight/funding cost
+  and checks the forced-close price sits well beyond his exit. Never leverage to make positions bigger.
 - Next, all agreed ("All of them"): (1) a public scorecard: log every call and how it turned out (Target 1 before
   wrong-if, after N days); (2) position sizing to a risk budget the member sets (e.g. 1% of capital per idea, across
   platforms); (3) storm awareness: hold off around big releases and say why (the banner is in; an option to hide new
