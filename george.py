@@ -221,18 +221,120 @@ def levels_for(kind: str, asset_id: str, direction: str, db=None) -> dict:
                        (val("pain") or {}).get("max_pain") if ok("pain") else None)
 
 
+# ----------------------------------------------------------------------------------------------------- the context
+# What the charts don't show (Angus and Drew, 10 Dec 2026): the Tides and the macro calendar for everyone, and for each
+# candidate the app's other readings, each marked as with the idea, against it or neutral. (signal, timeframe, label,
+# sign): sign +1 when a positive reading supports a long, -1 when it supports a short.
+CONTEXT = {
+    "all": [("sentiment.asset", "1D", "News mood", 1), ("drivers.seasonal", "1D", "Time of year", 1)],
+    "crypto": [("insights.crowding", "1D", "Futures crowding", 1), ("positioning.funding", "1D", "Funding", 0)],
+    "equity": [("insights.analyst_momentum", "1D", "Analysts", 1), ("insights.target_room", "1D", "Room to the analysts' target", 1),
+               ("insights.earnings_drift", "1D", "After earnings", 1)],
+    "commodity": [("drivers.positioning", "1D", "Speculators", -1), ("drivers.stocks", "1D", "US stocks", 1)],
+    "forex": [("drivers.positioning", "1D", "Speculators", -1), ("drivers.rate_gap", "1D", "Rate gap", 1)],
+}
+LEAN = 20          # a reading of +20 or more (or -20 or less) counts as leaning
+EARNINGS_DAYS = 7
+
+
+def lean(score, sign: int, direction: str) -> str:
+    if score is None or abs(score) < LEAN or not sign:
+        return "neutral"
+    good = (score > 0) == (sign > 0)
+    return "with" if good == (direction == "long") else "against"
+
+
+def candidate_context(o: dict, member: dict, db=None, now=None) -> list[dict]:
+    """[{label, score, lean, note}] for one candidate, from the signal library (live), plus an earnings date."""
+    import signal_library as sl
+    from signal_library import REGISTRY, SignalRef, loaders
+    from signal_library.engine import evaluate as run_refs
+
+    now = now or pd.Timestamp.now(tz="UTC")
+    items = CONTEXT["all"] + CONTEXT.get(o["market"], [])
+    ctx = sl.DataContext(o["kind"], o["id"],
+                         derivatives_loader=loaders.derivatives_loader(db) if db else None,
+                         sentiment_loader=loaders.sentiment_loader(db) if db else None)
+    refs = []
+    for sid, tf, label, sign in items:
+        try:
+            refs.append((SignalRef.make(REGISTRY.get(sid, 1), tf), label, sign))
+        except Exception:
+            continue
+    got = run_refs([r for r, _, _ in refs], ctx)
+    out = []
+    for ref, label, sign in refs:
+        res = got.get(ref.instance_key)
+        if res is None or str(getattr(res, "status", "")).lower() not in ("ok", "stale"):
+            continue
+        v = res.value or {}
+        score = v.get("score")
+        if score is None and v.get("standard_score") is not None:
+            score = 100 * float(v["standard_score"])
+        if ref.id == "positioning.funding":
+            word = v.get("reading")
+            out.append({"label": label, "score": None, "note": word,
+                        "lean": "against" if (word == "crowded longs" and o["direction"] == "long") or
+                        (word == "crowded shorts" and o["direction"] == "short") else
+                        "with" if word in ("crowded longs", "crowded shorts") else "neutral"})
+            continue
+        if score is None:
+            continue
+        out.append({"label": label, "score": round(float(score)), "lean": lean(float(score), sign, o["direction"])})
+    nxt = member.get("next_earnings")
+    if nxt:
+        try:
+            days = (pd.Timestamp(str(nxt)[:10], tz="UTC") - now.normalize()).days
+            if 0 <= days <= EARNINGS_DAYS:
+                out.append({"label": "Earnings", "score": None, "lean": "caution", "note": f"in {days} days", "days": days,
+                            "day": str(nxt)[:10]})
+        except Exception:
+            pass
+    return out
+
+
+def market_context(db, now) -> dict:
+    """{tide, sea, storm, soon}: the Tides tide and sea state, a storm warning (a big release within a day) and the
+    big releases in the next 2 days."""
+    out = {"tide": None, "sea": None, "storm": None, "soon": []}
+    try:
+        import tides
+
+        snap = tides.latest(db) if db else None
+        t, sea = (snap or {}).get("tide") or {}, (snap or {}).get("sea") or {}
+        if t.get("status") == "ok":
+            out["tide"] = {"label": t.get("label"), "days": t.get("held_days")}
+        if sea.get("status") == "ok":
+            out["sea"] = sea.get("state")
+    except Exception as exc:
+        print(f"George: Tides not read ({str(exc)[:80]})")
+    try:
+        import macro_calendar as mc
+
+        pick = lambda e: {"name": e["name"], "at": e["at"].isoformat(), "tier": e["tier"], "why": e.get("why")}  # noqa: E731
+        storm = mc.storm_warning(now.to_pydatetime())
+        out["storm"] = pick(storm) if storm else None
+        out["soon"] = [pick(e) for e in mc.upcoming(now.to_pydatetime(), days=2)
+                       if e["tier"] in (2, "flag") and e["at"] >= now.to_pydatetime()][:4]
+    except Exception as exc:
+        print(f"George: calendar not read ({str(exc)[:80]})")
+    return out
+
+
 # ------------------------------------------------------------------------------------------------------ the summary
-def template_summary(markets: dict, opps: list[dict]) -> str:
+def template_summary(markets: dict, opps: list[dict], context: dict | None = None) -> str:
     words = {"uptrend": "in an uptrend", "downtrend": "in a downtrend", "mixed": "mixed, without a clear trend"}
     parts = [f"{ft.market_word(m).title() if m != 'crypto' else 'Crypto'} is {words[v['state']]}"
              for m, v in markets.items() if v.get("checked")]
     longs = sum(1 for o in opps if o["direction"] == "long")
     head = "; ".join(parts) + "." if parts else ""
+    storm = (context or {}).get("storm")
+    tail = f" Storm warning: {storm['name']} is within a day, so moves can be sharp." if storm else ""
     return (f"{head} George found {len(opps)} possible trade{'s' if len(opps) != 1 else ''}: {longs} long and "
-            f"{len(opps) - longs} short.").strip()
+            f"{len(opps) - longs} short.{tail}").strip()
 
 
-def ai_summary(markets: dict, opps: list[dict]) -> dict:
+def ai_summary(markets: dict, opps: list[dict], context: dict | None = None) -> dict:
     """{"text", "tr"}: two or three plain sentences on the state of the markets and what George found. One call."""
     import ai_providers
     import i18n
@@ -241,9 +343,12 @@ def ai_summary(markets: dict, opps: list[dict]) -> dict:
     langs = [x["code"] for x in i18n.LANGUAGES if x.get("status") == "live" and x["code"] != "en"]
     facts = {"markets": {m: {k: v.get(k) for k in ("state", "share_up", "checked")} for m, v in markets.items()},
              "opportunities": [{"name": o["name"], "market": o["market"], "direction": o["direction"],
-                                "setup": o["setup"]} for o in opps[:12]]}
+                                "setup": o["setup"], "context_with": o.get("with"), "context_against": o.get("against")}
+                               for o in opps[:12]],
+             "tides_and_calendar": context or {}}
     ask = ("Write 2 or 3 short plain sentences for traders new to markets: the state of each market (from share_up, "
-           "the share of assets in a daily uptrend) and what was found. Never advise buying or selling; say "
+           "the share of assets in a daily uptrend), the Tides and any storm warning (a big release within a day: say moves "
+           "can be sharp around it), and what was found. Never advise buying or selling; say "
            "'fits' or 'possible'. Facts only from this JSON:\n" + json.dumps(facts) +
            f'\nReply as JSON: {{"text": "...", "tr": {{{", ".join(f"{json.dumps(l)}: " + chr(34) + "..." + chr(34) for l in langs)}}}}}')
     try:
@@ -255,7 +360,7 @@ def ai_summary(markets: dict, opps: list[dict]) -> dict:
                     "tr": {k: str(v)[:900] for k, v in (got.get("tr") or {}).items() if k in langs and v}}
     except Exception as exc:
         print(f"George: summary by template ({str(exc)[:120]})")
-    return {"text": template_summary(markets, opps), "tr": {}}
+    return {"text": template_summary(markets, opps, context), "tr": {}}
 
 
 # --------------------------------------------------------------------------------------------------------- the run
@@ -293,7 +398,8 @@ def build(store, evaluate, db=None, now=None, log=print, clock=time.monotonic, s
                 m = members[hit["id"]]
                 opps.append({"market": market, "kind": fr.cf_markets.engine(market), "id": hit["id"],
                              "name": m.get("name") or hit["id"], "symbol": m.get("symbol") or m.get("ticker") or hit["id"],
-                             "direction": direction, "setup": f["name"], "setup_kind": kind, "stages": hit["stages"]})
+                             "direction": direction, "setup": f["name"], "setup_kind": kind, "stages": hit["stages"],
+                             "_member": {"next_earnings": m.get("next_earnings")}})
     # one entry per asset and direction (two setups can find the same one): keep the first, note the others
     seen: dict[tuple, dict] = {}
     for o in opps:
@@ -303,14 +409,27 @@ def build(store, evaluate, db=None, now=None, log=print, clock=time.monotonic, s
         else:
             seen[key] = o
     opps = list(seen.values())
+    members_of = {}
     for o in opps:
         try:
             o["levels"] = levels_for(o["kind"], o["id"], o["direction"], db)
         except Exception as exc:
             o["levels"] = {"note": f"Levels unavailable ({str(exc)[:80]})"}
-    summary = summarise(markets, opps) if opps or markets else {"text": "", "tr": {}}
+        try:
+            o["context"] = candidate_context(o, o.pop("_member", {}), db, now)
+        except Exception as exc:
+            o["context"] = []
+            log(f"George: context for {o['name']} failed: {str(exc)[:120]}")
+        o["with"] = sum(1 for c in o["context"] if c["lean"] == "with")
+        o["against"] = sum(1 for c in o["context"] if c["lean"] == "against")
+    # the strongest first: most context with the idea, least against
+    opps.sort(key=lambda o: (o["against"] - o["with"], o["market"], o["name"]))
+    context = market_context(db, now) if db is not None else {}
+    for o in opps:
+        o.pop("_member", None)
+    summary = summarise(markets, opps, context) if opps or markets else {"text": "", "tr": {}}
     return {"schema": "george/1", "generated_at": now.isoformat(), "markets": markets, "opportunities": opps,
-            "summary": summary, "every_hours": 4}
+            "context": context, "summary": summary, "every_hours": 4}
 
 
 def publish(db, data: dict) -> None:
@@ -339,3 +458,40 @@ if __name__ == "__main__":
         raise SystemExit(main())
     finally:
         db_meter.report("george")
+
+
+# ------------------------------------------------------------------------------------------ what the Trade page reads
+_READ = {"at": 0.0, "data": None}
+READ_SECONDS = 300
+
+
+def latest(db) -> dict | None:
+    """The newest published run (kept for 5 minutes)."""
+    if _READ["data"] is not None and time.time() - _READ["at"] < READ_SECONDS:
+        return _READ["data"]
+    try:
+        _READ.update(at=time.time(), data=json.loads(db.storage.from_(BUCKET).download(PATH)))
+    except Exception as exc:
+        print(f"George file not read: {type(exc).__name__}")
+        _READ.update(at=time.time(), data=_READ["data"])
+    return _READ["data"]
+
+
+def asset_key(o: dict) -> str:
+    return f"{'Crypto' if o.get('kind') == 'crypto' else 'Stock'}|{o['id']}"
+
+
+def view(db, lang: str = "en") -> dict:
+    """{available, generated_at, next_at, summary, markets, opportunities}: the page's data in the member's language
+    (the summary's translation when there is one; the page translates its own words)."""
+    data = latest(db)
+    if not data:
+        return {"available": False}
+    s = data.get("summary") or {}
+    text = (s.get("tr") or {}).get(lang) or s.get("text") or ""
+    at = pd.Timestamp(data["generated_at"])
+    opps = [{**o, "key": asset_key(o)} for o in data.get("opportunities") or []]
+    return {"available": True, "generated_at": data["generated_at"],
+            "next_at": (at + pd.Timedelta(hours=data.get("every_hours") or 4)).isoformat(),
+            "summary": text, "markets": data.get("markets") or {}, "opportunities": opps,
+            "context": data.get("context") or {}}

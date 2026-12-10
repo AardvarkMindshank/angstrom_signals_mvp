@@ -3243,3 +3243,30 @@ nav.pages a { position: relative; }
 html.night .funbell.lit { background: rgba(224,165,38,.15); border-color: rgba(224,165,38,.4); color: #e0a526; }
 @media (max-width: 760px) { .funform { grid-template-columns: 1fr; } .funform > .funcell:empty { display: none; } .funsub { padding-left: 0; } .funcell .funlab { width: 110px; }
   .funform .fo3 { order: 3; } .funform .fo4 { order: 4; } .funform .fo5 { order: 5; } }
+/* ⛵ Trade › George, the autopilot (10 Dec 2026): his read on top, then the list and the chosen trade side by side */
+.trade { display: flex; flex-direction: column; gap: 14px; }
+.trhero { display: flex; gap: 16px; align-items: center; padding: 18px; border-radius: 16px; background: var(--ang-field); }
+.trhero .george { flex: none; color: var(--ang-text); }
+.trhero-t { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.trhero h1 { margin: 0; font-size: 22px; }
+.trhero p { margin: 0; font-size: 14px; line-height: 1.55; color: var(--ang-soft); }
+.trstorm { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 12px; background: var(--in-warn-bg); color: var(--in-warn-ink); font-size: 13px; line-height: 1.5; }
+.trmarkets { display: flex; gap: 8px; flex-wrap: wrap; }
+.trchip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 6px 6px 12px; border: 1px solid var(--ang-border); border-radius: 999px; font-size: 13px; font-weight: 600; }
+.trade .trgrid { display: grid; grid-template-columns: minmax(260px, 360px) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 760px) { .trade .trgrid { grid-template-columns: minmax(0, 1fr); } .trhero { align-items: flex-start; } }
+.trlist { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.trade .trh { font-size: 15px; }
+.trade .trsub { font-size: 13.5px; }
+.tropp { display: flex; flex-direction: column; gap: 4px; text-align: left; padding: 12px 14px; min-height: 44px; border: 1px solid var(--ang-border); border-radius: 14px; background: var(--ang-surface); color: inherit; font: inherit; cursor: pointer; }
+.tropp:hover { border-color: var(--ang-muted); }
+.tropp.on { border-color: var(--t-blue, #1d4ed8); box-shadow: 0 0 0 1px var(--t-blue, #1d4ed8); }
+.tropp .inrow { align-items: center; }
+.trlean { font-size: 12px; display: flex; gap: 10px; }
+.trlean .good { color: var(--good); } .trlean .bad { color: var(--bad); }
+.trdetail { gap: 12px; }
+.trctx, .trladder, .trlv { display: flex; flex-direction: column; gap: 6px; }
+.trctx .inrow, .trladder .inrow { padding: 8px 10px; border: 1px solid var(--ang-border); border-radius: 10px; align-items: center; }
+.trctx .good { color: var(--good); font-weight: 700; } .trctx .bad { color: var(--bad); font-weight: 700; } .trctx .warn { color: var(--warn); font-weight: 700; } .trctx .m { color: var(--ang-muted); }
+.trlv .inrow { align-items: center; justify-content: flex-start; }
+.trdetail .btn { align-self: flex-start; }

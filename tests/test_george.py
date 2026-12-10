@@ -43,7 +43,7 @@ def test_build_runs_the_playbook_and_keeps_only_assets_through_every_stage():
         return [{"id": a[1], "answer": "yes" if a[1] == "c1" else "no"} for a in assets]
 
     data = george.build(Store(uni), evaluate, now=pd.Timestamp("2026-12-10T08:30Z"), log=lambda m: None,
-                        summarise=lambda m, o: {"text": "ok", "tr": {}})
+                        summarise=lambda m, o, c=None: {"text": "ok", "tr": {}})
     assert data["markets"]["crypto"]["state"] == "uptrend"
     assert [p["direction"] for p in data["markets"]["crypto"]["playbook"]] == ["long", "long", "short"]
     ids = {(o["id"], o["direction"]) for o in data["opportunities"]}
@@ -97,3 +97,14 @@ def test_exit_ladder_for_a_held_long_mirrors_a_short_entry():
     ex = george.exit_ladder("long", 100, 4, [], res, liq={"largest_short_level": {"price": 112, "usd_estimate": 5e6}})
     assert [round(s["price"], 2) for s in ex] == [108, 110, 111.66]    # zone edges, then the short cluster
     assert abs(sum(s["share"] for s in ex) - 1) < 1e-9
+
+
+def test_lean_with_or_against_the_idea():
+    assert george.lean(40, 1, "long") == "with" and george.lean(40, 1, "short") == "against"
+    assert george.lean(70, -1, "long") == "against"           # speculators crowded long: against a long
+    assert george.lean(10, 1, "long") == "neutral" and george.lean(None, 1, "long") == "neutral"
+
+
+def test_storm_warning_reaches_the_summary():
+    text = george.template_summary({}, [], {"storm": {"name": "US CPI"}})
+    assert "Storm warning: US CPI" in text

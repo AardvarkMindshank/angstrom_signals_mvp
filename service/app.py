@@ -1463,6 +1463,18 @@ def demo_cancel(order_id: int, who: Member = Depends(member)):
 _drivers_cache = Cache(1800, 100)
 
 
+@app.get("/trade/george")
+def trade_george(lang: str = Query("en", max_length=8), who: Member = Depends(member)):
+    """⛵ George, the autopilot (george.py): the latest list of possible trades, every 4 hours."""
+    import george
+
+    try:
+        return george.view(who.db, lang)
+    except Exception as exc:
+        print(f"George: failed ({type(exc).__name__})")
+        return {"available": False}
+
+
 @app.get("/asset/drivers")
 def asset_drivers(key: str = Query(..., max_length=90), lang: str = Query("en", max_length=8), who: Member = Depends(member)):
     """🧭 The Drivers tab of a commodity or currency (cf_drivers_view.py): positioning, rates, stocks, seasonality,

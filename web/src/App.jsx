@@ -56,9 +56,10 @@ const Help = lazy(LOAD.Help = () => import("./pages/help/Help.jsx"));
 const Ripples = lazy(LOAD.Ripples = () => import("./pages/ripples/Ripples.jsx"));
 const Screen = lazy(() => import("./pages/screen/Screen.jsx"));
 const Admin = lazy(LOAD.Admin = () => import("./pages/admin/Admin.jsx"));
+const Trade = lazy(LOAD.Trade = () => import("./pages/trade/Trade.jsx"));
 
 // The MarketNavi app. Every page has moved across from the classic (Streamlit) app, which is being retired.
-const PAGES = [["snapshot", () => T("Snapshot"), "camera"], ["signals", () => T("Watchlists"), "activity"], ["tides", () => T("Tides"), "waves-horizontal"], ["ripples", () => T("Ripples"), "radio"], ["canvas", () => T("Canvas"), "sailboat"], ["journal", () => T("Journal"), "book-open"]];
+const PAGES = [["snapshot", () => T("Snapshot"), "camera"], ["signals", () => T("Watchlists"), "activity"], ["tides", () => T("Tides"), "waves-horizontal"], ["ripples", () => T("Ripples"), "radio"], ["canvas", () => T("Canvas"), "sailboat"], ["trade", () => T("Trade"), "ship"], ["journal", () => T("Journal"), "book-open"]];
 
 // The address after # picks the page: #journal/day, or #asset/<asset key>/<tab>.
 // The Logbook and the Trade Log moved into the Journal (29 Nov 2026): their old addresses (in alerts, emails, guides and
@@ -228,6 +229,7 @@ export default function App() {
         {page === "ripples" && account && <Ripples key={route[2] || "r"} q={route[1]} story={route[2]} />}
         {page === "canvas" && account && <Lattice section={route[1]} start={route[2]} />}
         {page === "help" && account && <Help topic={route[1]} account={account} />}
+        {page === "trade" && account && <Trade />}
         {page === "admin" && account && (account.admin ? <Admin section={route[1]} account={account} /> : <Snapshot account={account} />)}
         </Suspense>
         </PageError>
