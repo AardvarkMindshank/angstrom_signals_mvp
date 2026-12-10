@@ -18,6 +18,7 @@ import Activity from "./Activity.jsx";
 import Community from "./Community.jsx";
 import { assetUnread, seen } from "../../lib/unread.js";
 import Sets from "./Sets.jsx";
+import Drivers from "./Drivers.jsx";
 import Pill from "../../components/Pill.jsx";
 import { useSwitch, linkProps, Busy } from "../../components/Switch.jsx";
 import { cfOf, kindLine, cfPrice, unitHint, sessionsOpen, sessionNames } from "../../lib/markets.js";
@@ -90,7 +91,7 @@ export default function Asset({ assetKey, tab, account }) {
   const rep = row.sentiment_report || {};
   const wind = sea ? sea[crypto ? "wind_crypto" : "wind_equity"] : null;
   const tabs = [["chart", T("Chart")], ["readings", T("Readings")], ["sets", T("Sets & funnels")], ["news", T("News")],
-    ...(cf ? [] : [[crypto ? "derivatives" : "earnings", crypto ? T("Derivatives") : T("Earnings & options")], ["conditions", T("Conditions")]]),
+    ...(cf ? [["drivers", T("Drivers")]] : [[crypto ? "derivatives" : "earnings", crypto ? T("Derivatives") : T("Earnings & options")], ["conditions", T("Conditions")]]),
     ["activity", T("Your activity")], ["community", T("Community")]];
   const on = tabs.some((x) => x[0] === tab) ? tab : "chart";
   const shownTab = tabs.some((x) => x[0] === askedTab) ? askedTab : on, tabPending = tabWaiting && shownTab !== on;
@@ -161,6 +162,7 @@ export default function Asset({ assetKey, tab, account }) {
         {on === "news" && <News rep={rep} score={m} at={row.sentiment_updated_at} subject={assetKey} bars={row.prices} ripplesQ={symbol} />}
         {(on === "derivatives" || on === "earnings") && <Derivatives row={row} crypto={crypto} who={who} price={f.latest_price ?? last.c} symbol={symbol} ins={ins} div={div} />}
         {on === "conditions" && <Conditions sea={sea} crypto={crypto} row={row} />}
+        {on === "drivers" && <Drivers assetKey={assetKey} />}
         {on === "activity" && <Activity assetKey={assetKey} who={who} account={account} />}
         {on === "sets" && <Sets assetKey={assetKey} />}
         {on === "community" && <Community row={row} score={m} />}

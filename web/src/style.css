@@ -2853,6 +2853,35 @@ button.fsmore { border: 1px dashed var(--ang-border); background: var(--ang-surf
 .innote { padding: 10px 12px; border-radius: 10px; font-size: 13px; line-height: 1.5; display: flex; flex-direction: column; gap: 4px; }
 .innote.some, .innote.high { background: var(--in-warn-bg); color: var(--in-warn-ink); } .innote.plain { background: var(--ang-field); color: var(--ang-soft); }
 .innote.plain b { color: var(--ang-text); }
+/* 🧭 the Drivers tab (commodities and forex) */
+.drivers .drgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; align-items: start; }
+.drls { display: flex; height: 26px; border-radius: 8px; overflow: hidden; font-size: 11px; font-weight: 700; color: #fff; }
+.drls i { font-style: normal; display: flex; align-items: center; justify-content: center; white-space: nowrap; overflow: hidden; }
+.drls .l { background: var(--good); } .drls .s { background: var(--bad); }
+.drgauge { position: relative; height: 24px; }
+.drgauge .track { position: absolute; left: 0; right: 0; top: 9px; height: 8px; border-radius: 999px; background: linear-gradient(90deg, var(--bad-bg), var(--ang-track) 35%, var(--ang-track) 65%, var(--in-warn-bg)); }
+.drgauge .now { position: absolute; top: 2px; width: 4px; height: 22px; margin-left: -2px; border-radius: 2px; background: var(--ang-text); }
+.drgauge .was { position: absolute; top: 6px; width: 2px; height: 14px; margin-left: -1px; background: var(--grey); }
+.drbars { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; align-items: end; height: 70px; }
+.drbars i { display: block; border-radius: 3px 3px 0 0; } .drbars .pos { background: var(--good); opacity: .75; } .drbars .neg { background: var(--bad); opacity: .75; }
+.drthree { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-items: end; }
+.drthree > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.drthree .hl { padding: 8px; border-radius: 10px; background: var(--ang-field); }
+.drline { width: 100%; height: 90px; } .drline polyline { fill: none; stroke: var(--in-ind); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+.drstock { width: 100%; height: 100px; } .drstock polygon { fill: var(--ang-track); } .drstock polyline { fill: none; stroke: var(--warn); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+.drmonths { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; height: 120px; }
+.drmonths > div { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; font-size: 11px; color: var(--ang-muted); }
+.drmonths i { display: block; width: 100%; border-radius: 3px 3px 0 0; } .drmonths .up { background: var(--good); opacity: .7; }
+.drmonths .down { background: var(--bad); opacity: .7; } .drmonths .even { background: var(--ang-track); }
+.drmonths .now i { outline: 2px solid var(--ang-text); outline-offset: 1px; } .drmonths .now span { color: var(--ang-text); font-weight: 700; }
+.drlink { display: grid; grid-template-columns: 90px minmax(0, 1fr) 104px; gap: 10px; align-items: center; font-size: 13px; }
+.drlink .bar { position: relative; height: 10px; border-radius: 999px; background: var(--ang-track); }
+.drlink .bar i { position: absolute; top: 0; bottom: 0; } .drlink .bar .pos { background: var(--in-ind); border-radius: 0 999px 999px 0; }
+.drlink .bar .neg { background: var(--warn); border-radius: 999px 0 0 999px; }
+.drlink .bar em { position: absolute; left: 50%; top: -3px; width: 2px; height: 16px; background: var(--grey); }
+.drlink b { text-align: right; font-size: 12.5px; }
+.drevents { display: flex; flex-direction: column; gap: 6px; padding-top: 6px; border-top: 1px solid var(--ang-border); }
+@media (max-width: 640px) { .drivers .drgrid { grid-template-columns: 1fr; } .drlink { grid-template-columns: 74px minmax(0, 1fr) 92px; } }
 /* the violet "new reading" box */
 .inread { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 14px; background: var(--in-vio-bg); color: var(--in-vio); font-size: 12.5px; line-height: 1.45; }
 .inread .inrow b { font-size: 13px; } .inrv { font: 800 15px Montserrat, Inter, sans-serif; color: var(--ang-text); }

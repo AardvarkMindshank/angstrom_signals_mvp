@@ -1460,6 +1460,26 @@ def demo_cancel(order_id: int, who: Member = Depends(member)):
 
 # ---- 👥 Futures crowd (service/crowding.py) and 🌩️ Deribit's volatility index, 6 Dec 2026 ---------------------------------
 
+_drivers_cache = Cache(1800, 100)
+
+
+@app.get("/asset/drivers")
+def asset_drivers(key: str = Query(..., max_length=90), lang: str = Query("en", max_length=8), who: Member = Depends(member)):
+    """🧭 The Drivers tab of a commodity or currency (cf_drivers_view.py): positioning, rates, stocks, seasonality,
+    links to other markets, Tides currents and the next events."""
+    import cf_drivers_view
+
+    kind, aid = _parse_key(key)
+    hit = _drivers_cache.get((aid.upper(), lang))
+    if hit is not None:
+        return hit
+    try:
+        return _drivers_cache.put((aid.upper(), lang), cf_drivers_view.drivers(who.db, aid, lang))
+    except Exception as exc:          # an error page has no CORS header, so the browser would only see "blocked"
+        print(f"Drivers: failed ({type(exc).__name__})")
+        return {"available": False}
+
+
 @app.get("/asset/crowding")
 def asset_crowding(key: str = Query(...), who: Member = Depends(member)):
     from service import crowding
