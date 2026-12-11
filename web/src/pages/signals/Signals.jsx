@@ -265,10 +265,11 @@ export default function Signals({ market: wanted, account }) {
                     : sets.map((c, i) => <Th key={c.key} by={c.key} title={c.hint} cls={"c" + (i === 0 ? " secfirst" : "")}>{i === 0 && <span className="foldbtn" role="button" tabIndex={0} onClick={(e) => { e.stopPropagation(); toggleFold("s"); }} title={T("Fold the {name} columns", { name: "Signal Sets" })}>◂ </span>}{c.name}</Th>))}
                   {fx && <th className="c" title={T("Trading sessions open now: Asia, London and New York. Forex trades 24 hours a day, Sunday evening to Friday evening (UTC).")}><Icon n="clock" size={14} /> {T("Sessions open")}</th>}
                   <Th by="price" cls="r">{T("Price")}</Th>
+                  {rows.some((r) => r.line) && <Th by="change_1d" cls="r" title={crypto ? T("Price over the last 24 hours") : T("Price in the latest session")}>{crypto ? T("24h") : T("Latest session")}</Th>}
                   <Th by="change_30d" cls="r">{T("30-day trend")}</Th>
                   <Th by="rsi" cls="r">RSI</Th>
                   {!crypto && !cf && <Th by="next_earnings">{T("Earnings")}</Th>}
-                  {flags.period && <Th by="change_1d" cls="r" title={T("Shares: change since the previous close. Crypto: the last 24 hours.")}>1d %</Th>}
+                  {flags.period && <Th by="change_1d" cls="r" title={T("Shares: change since the previous close. Crypto: the last 24 hours.")}>{crypto ? "24h %" : "1d %"}</Th>}
                   {flags.extra && <Th by="change_7d" cls="r">7d %</Th>}
                   {flags.period && <Th by="change_30d" cls="r">30d %</Th>}
                   {flags.extra && <>{!cf && <Th by="market_cap" cls="r">{T("Market Cap")}</Th>}<Th by="atr_pct" cls="r" title={T("Average daily range as a share of the price")}>{T("Daily range")}</Th>{!fx && <Th by="volume_ratio" cls="r" title={T("Volume against its usual level")}>{T("Volume")}</Th>}</>}
@@ -301,6 +302,7 @@ export default function Signals({ market: wanted, account }) {
                     {fx && <td className="c" title={open.map(([k, on]) => `${sessionNames()[k]}: ${on ? T("open") : T("closed")}`).join("\n")}>
                       <span className="sessions">{open.map(([k, on]) => <i key={k} className={on ? "on" : ""} />)}</span></td>}
                     <td className="r num" title={r.cf ? unitHint(r.cf) : undefined}>{r.price == null ? "—" : r.cf ? cfPrice(r.cf, r.price) : usd(r.price)}</td>
+                    {rows.some((x) => x.line) && <td className="r" title={r.line ? (r.line_span === "24h" ? T("Price over the last 24 hours") : T("Price in the latest session")) + (r.line_at ? " · " + T("as of") + " " + new Date(r.line_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "") : undefined}>{r.line ? <Spark values={r.line} tone={pctTone(r.change_1d) === "good" ? 1 : pctTone(r.change_1d) === "bad" ? -1 : 0} /> : <span className="m">—</span>}</td>}
                     <td className="r"><Spark values={r.closes} tone={trendTone(r.change_30d)} /></td>
                     <td className="r num">{r.rsi == null ? "—" : r.rsi.toFixed(1)}</td>
                     {!crypto && !cf && <td>{r.next_earnings || <span className="m">—</span>}</td>}

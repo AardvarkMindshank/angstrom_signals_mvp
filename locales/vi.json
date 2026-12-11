@@ -5243,5 +5243,6 @@
   "Shares: change since the previous close. Crypto: the last 24 hours.": "Cổ phiếu: thay đổi so với giá đóng cửa trước. Tiền mã hóa: 24 giờ qua.",
   "Price over the last 24 hours": "Giá trong 24 giờ qua",
   "Price in the latest session": "Giá trong phiên gần nhất",
-  "as of": "lúc"
+  "as of": "lúc",
+  "Latest session": "Phiên gần nhất"
 }

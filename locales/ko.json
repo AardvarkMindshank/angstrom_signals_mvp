@@ -5243,5 +5243,6 @@
   "Shares: change since the previous close. Crypto: the last 24 hours.": "주식: 직전 종가 대비 변동. 암호화폐: 지난 24시간.",
   "Price over the last 24 hours": "지난 24시간 가격",
   "Price in the latest session": "최근 거래 세션의 가격",
-  "as of": "기준"
+  "as of": "기준",
+  "Latest session": "최근 거래 세션"
 }
