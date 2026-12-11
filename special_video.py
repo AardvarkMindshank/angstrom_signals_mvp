@@ -226,7 +226,8 @@ def story_facts(bulletin: dict, db=None, get=None) -> dict:
 # --------------------------------------------------------------------------------------------------------- the words
 
 def _clean(text: str) -> str:
-    return re.sub(r"\s+", " ", str(text or "").replace("MarketNavi", SPOKEN_NAME)).strip()
+    text = re.sub(r"\b(news)?papers\b", "outlets", str(text or ""), flags=re.IGNORECASE)   # Angus: "outlets", never "papers"
+    return re.sub(r"\s+", " ", text.replace("MarketNavi", SPOKEN_NAME)).strip()
 
 
 def facts_text(f: dict) -> str:
@@ -234,7 +235,7 @@ def facts_text(f: dict) -> str:
             f"Reported by: {', '.join(f['outlets'][:3]) or 'several outlets'} and {max(f['outlets_total'] - 3, 0)} more, "
             f"{f['outlets_total']} outlets in all (say it this way: the first three by name and how many more"
             + (f"; {', '.join(f['majors'])} {'is a' if len(f['majors']) == 1 else 'are'} major outlet{'s' if len(f['majors']) > 1 else ''}, "
-               "the rest mostly regional: lead with the major ones" if f["majors"] else "") + ")",
+               "the rest mostly regional outlets: lead with the major ones; call them outlets, never papers" if f["majors"] else "") + ")",
             f"When: {f['when']}"]
     for c in f["charts"]:
         if c.get("change") is not None:
