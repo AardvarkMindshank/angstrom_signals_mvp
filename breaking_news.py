@@ -18,7 +18,9 @@ sees a story within minutes, and knows how widely it spread. A story counts only
 - not drafted before (its key words don't match an earlier bulletin's);
 - very important: an AI rates it at least MIN_IMPORTANCE out of 10 for crypto and stock investors in general (9 to 10
   is kept for rare, market-wide events), or at least MOVE_IMPORTANCE when Bitcoin has moved hard at the same time
-  (MOVE_1H in an hour or MOVE_24H in a day). Wide coverage alone isn't enough: big political news can be small
+  (MOVE_1H in an hour or MOVE_24H in a day) or the S&P 500 has (MOVE_SPX in its latest session; added 11 Dec 2026
+  after the 3.3% fall of 10 Dec: the rater was told only Bitcoin's move, rated the sell-off 7, and no bulletin came).
+  Wide coverage alone isn't enough: big political news can be small
   market news, and the rating tells those apart;
 - and the caps allow it: at most one draft a day and MAX_PER_MONTH a month (drafts that were skipped count too).
 
@@ -40,6 +42,8 @@ MIN_OUTLETS = 8
 MIN_IMPORTANCE = 9
 MOVE_IMPORTANCE = 7
 MOVE_1H, MOVE_24H = 5.0, 7.0           # Bitcoin, percent (24h was 10 until 8 Dec 2026)
+MOVE_SPX = 2.5                          # the S&P 500 (SPY) in its latest session, percent (11 Dec 2026)
+SPX_FRESH_H = 20                        # a session counts only while this recent (hours since it started)
 THREAD_OUTLETS, THREAD_STORIES = 20, 3  # a thread: outlets and stories within FRESH_HOURS
 MAX_PER_MONTH = 6
 CANDIDATES = 8                          # the most widely carried new stories looked at each round
@@ -192,7 +196,7 @@ def readings_text(db) -> str:
     return "; ".join(bits)
 
 
-def run(db, minute: int | None = None, now: datetime | None = None, chat=None, get=None) -> str:
+def run(db, minute: int | None = None, now: datetime | None = None, chat=None, get=None, spx_load=None) -> str:
     """Every 10 minutes, right after the news wire (minute % 10 < 5, as the worker runs every 5). Returns a count."""
     if minute is not None and minute % 10 >= 5:
         return "not this time"
@@ -225,12 +229,16 @@ def run(db, minute: int | None = None, now: datetime | None = None, chat=None, g
     chat = chat or default_chat(db)
     if chat is None:
         return "no AI available"
-    move = bitcoin_move(get)
+    move = dict(bitcoin_move(get))
+    spx = sp500_move(spx_load, now)
+    if spx is not None:
+        move["spx"] = spx
     try:
         rated = rate(stories, chat, move)
     except Exception as exc:
         return f"rating failed ({str(exc)[:80]})"
-    big_move = bool(move) and (abs(move.get("h1", 0)) >= MOVE_1H or abs(move.get("h24", 0)) >= MOVE_24H)
+    big_move = (abs(move.get("h1", 0)) >= MOVE_1H or abs(move.get("h24", 0)) >= MOVE_24H
+                or abs(move.get("spx") or 0) >= MOVE_SPX)
     bar = MOVE_IMPORTANCE if big_move else MIN_IMPORTANCE
     best = None
     for i, score, market, why in rated:
@@ -279,6 +287,39 @@ def default_chat(db=None):
     return chat
 
 
+def sp500_move(load=None, now: datetime | None = None) -> float | None:
+    """The S&P 500's move in its latest session (SPY daily candles, the forming one included), percent; None when
+    unknown or when that session is older than SPX_FRESH_H hours."""
+    try:
+        if load is None:
+            import chart_data
+
+            load = chart_data.load_candles
+        c = load("equity", "SPY", "1D", "1M")["candles"].dropna(subset=["close"])
+        if len(c) < 2:
+            return None
+        now = now or datetime.now(timezone.utc)
+        start = c.index[-1]
+        start = start.tz_localize("UTC") if getattr(start, "tzinfo", None) is None else start
+        if (now - start.to_pydatetime()).total_seconds() > SPX_FRESH_H * 3600:
+            return None
+        return round((float(c["close"].iloc[-1]) / float(c["close"].iloc[-2]) - 1) * 100, 2)
+    except Exception:
+        return None
+
+
+def move_words(move: dict | None) -> str:
+    """The market move in words for the AI and the bulletin."""
+    if not move:
+        return ""
+    bits = []
+    if "h1" in move:
+        bits.append(f"Bitcoin {move.get('h1', 0):+.1f}% in the last hour, {move.get('h24', 0):+.1f}% in a day")
+    if move.get("spx") is not None:
+        bits.append(f"the S&P 500 {move['spx']:+.1f}% in its latest session")
+    return "; ".join(bits)
+
+
 def rate(stories: list[dict], chat, move: dict | None = None) -> list[tuple[int, float, str, str]]:
     """The AI's ratings: [(story index, importance, market, why)]. A thread is listed with its other headlines."""
     def line(i, s):
@@ -287,8 +328,8 @@ def rate(stories: list[dict], chat, move: dict | None = None) -> list[tuple[int,
             return f"{i}. THREAD: {s['title']} ({s['stories']} stories, {s['outlets']} outlets in {FRESH_HOURS} hours; also: {heads})"
         return f"{i}. {s['title']} ({s['source']}; {s['outlets']} outlets)"
     listing = "\n".join(line(i, s) for i, s in enumerate(stories))
-    if move:
-        listing += f"\nMarket move now: Bitcoin {move.get('h1', 0):+.1f}% in the last hour, {move.get('h24', 0):+.1f}% in a day."
+    if move_words(move):
+        listing += f"\nMarket move now: {move_words(move)}."
     rated = _json(chat(RATE, listing, 1200)) or []
     out = []
     for r in rated if isinstance(rated, list) else []:
@@ -307,7 +348,7 @@ def draft(db, story: dict, importance: float, market: str, move: dict, chat) -> 
     page already says it is not advice. The writing prompt still asks for descriptive wording."""
     heads = [story["title"]] + [a["title"] for a in story["also"]]
     readings = readings_text(db)
-    moved = (f"Bitcoin {move['h1']:+.1f}% in the last hour, {move['h24']:+.1f}% in a day" if move else "")
+    moved = move_words(move)
     words = _json(chat(WRITE, "Headlines:\n- " + "\n- ".join(h for h in heads if h)
                        + f"\nSources: {story['source']} and {story['outlets'] - 1} more"
                        + (f"\nMarket move now: {moved}" if moved else "")

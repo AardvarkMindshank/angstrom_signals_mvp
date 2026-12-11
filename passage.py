@@ -95,7 +95,7 @@ def facts(supabase, user_id: str, row: dict, now: datetime | None = None, load=N
         moves = briefing._candle_moves(market, asset_id, load, now)
         item = {"name": name, "market": "crypto" if market == "crypto" else "stocks"}
         if moves:
-            item["one_day_change_covers"] = briefing.one_day_covers(market, moves.get("last_day"), now)
+            item["one_day_change_covers"] = briefing.one_day_covers(market, moves.get("last_day"), now, moves.get("so_far"))
             item.update({k: moves[k] for k in ("latest_price", "change_1d", "change_7d") if moves.get(k) is not None})
         r = stored.get(key) or {}
         now_read = _clusters(r.get("readings"))

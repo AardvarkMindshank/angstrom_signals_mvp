@@ -425,6 +425,7 @@ def _candle_moves(kind: str, asset_id: str, load=None, now: datetime | None = No
             load = chart_data.load_candles
         got = load(kind, asset_id, "1D", "3M")
         c = got["candles"]
+        forming = c[c["forming"]].dropna(subset=["close"]) if "forming" in c else c.iloc[0:0]
         c = c[~c["forming"]] if "forming" in c else c
         c = c.dropna(subset=["close"])
         closes = [float(x) for x in c["close"].tolist()]
@@ -438,16 +439,30 @@ def _candle_moves(kind: str, asset_id: str, load=None, now: datetime | None = No
             closes.append(late[1])
             days.append(late[0])
             last_day = late[0]
+    so_far = None
+    # Crypto, late in the UTC day (11 Dec 2026: the after-US-close video at 04:37 Bangkok told Wednesday's crypto
+    # move while Thursday's 6% fall was under way, beside Thursday's S&P session): count today's forming candle, so
+    # crypto covers the same day as the shares. Early in the UTC day the last full day still tells more.
+    now_utc = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
+    if kind == "crypto" and len(forming) and now_utc.hour >= SO_FAR_AFTER_H:
+        closes.append(float(forming["close"].iloc[-1]))
+        f_day = forming.index[-1]
+        days.append(f_day.date().isoformat() if hasattr(f_day, "date") else "")
+        last_day = days[-1] or last_day
+        so_far = now_utc.strftime("%H:%M")
     if len(closes) < 8:
         return {}
     week = -8 if kind == "crypto" else -6
     return {"latest_price": round(closes[-1], 4), "change_1d": _pct(closes[-1], closes[-2]),
-            "change_7d": _pct(closes[-1], closes[week]), "last_day": last_day,
+            "change_7d": _pct(closes[-1], closes[week]), "last_day": last_day, "so_far": so_far,
             "week_closes": [round(x, 6) for x in closes[week:]],         # the closes the week's change spans
             "week_days": days[week:]}
 
 
-def one_day_covers(kind: str, last_day: str | None, now: datetime) -> str:
+SO_FAR_AFTER_H = 12   # UTC hour from which crypto's 1-day move is "today so far" rather than the last full day
+
+
+def one_day_covers(kind: str, last_day: str | None, now: datetime, so_far: str | None = None) -> str:
     """What a market's 1-day change covers, in words the script can say (feedback 23 Nov 2026: on a Monday morning
     the S&P 500's "today" was really Friday). Shares: the last finished US session, named by its day. Crypto: the
     last full day, which ends at midnight UTC."""
@@ -458,6 +473,10 @@ def one_day_covers(kind: str, last_day: str | None, now: datetime) -> str:
         when = "today" if d.date() >= now.astimezone(timezone.utc).date() else "not today"
         return f"the US trading session of {d.strftime('%A')} {d.day} {d.strftime('%B')} ({when})"
     end = now.astimezone(timezone.utc).date()
+    if so_far:
+        bkk = now.astimezone(timezone(timedelta(hours=7)))
+        return (f"{end.strftime('%A')} so far: from midnight UTC to {so_far} UTC ({bkk.strftime('%H:%M')} Bangkok time), "
+                "the same day as the latest US session")
     first = end - timedelta(days=1)
     return f"the 24 hours to midnight UTC at the start of {end.strftime('%A')} (all of {first.strftime('%A')} UTC)"
 
@@ -468,6 +487,8 @@ def move_span(a: dict) -> str:
         return "on " + datetime.fromisoformat(a["session_day"]).strftime("%A")
     if a.get("kind") == "stock" or "fund" in str(a.get("name", "")):
         return "in the last trading session"
+    if a.get("so_far"):
+        return "so far today"
     return "over the last 24 hours"
 
 
@@ -538,7 +559,9 @@ def general_facts(supabase, now: datetime | None = None, load=None) -> dict:
                         item[k] = moves[k]
             if kind == "equity":
                 item["session_day"] = moves.get("last_day")
-            item["one_day_change_covers"] = one_day_covers(kind, moves.get("last_day"), now)
+            item["one_day_change_covers"] = one_day_covers(kind, moves.get("last_day"), now, moves.get("so_far"))
+            if moves.get("so_far"):
+                item["so_far"] = True
             if kind == "equity":
                 item.pop("latest_price", None)            # a fund's price means little to a listener; its moves do
             out.append(item)

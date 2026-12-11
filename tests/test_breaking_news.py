@@ -75,6 +75,7 @@ def _chat(importance=9.5):
 
 def _on(monkeypatch):
     monkeypatch.setattr(bn, "bitcoin_move", lambda get=None: {"h1": 1.0, "h24": 2.0})
+    monkeypatch.setattr(bn, "sp500_move", lambda load=None, now=None: None)
     import ai_providers
     monkeypatch.setattr(ai_providers, "available", lambda p: True)
     monkeypatch.setattr(bn, "tell_admin", lambda row: "sent")
@@ -135,6 +136,27 @@ def test_a_big_bitcoin_move_lowers_the_bar(monkeypatch):
     _on(monkeypatch)
     monkeypatch.setattr(bn, "bitcoin_move", lambda get=None: {"h1": -6.0, "h24": -8.0})
     assert bn.run(_db(), 2, NOW, chat=_chat(bn.MOVE_IMPORTANCE)) == "1 draft written"
+
+
+def test_a_big_sp500_session_lowers_the_bar_and_is_told_to_the_ai(monkeypatch):
+    _on(monkeypatch)
+    monkeypatch.setattr(bn, "sp500_move", lambda load=None, now=None: -3.3)
+    seen = []
+
+    def chat(system, text, n):
+        seen.append(text)
+        return _chat(7)(system, text, n)
+    assert bn.run(_db(), 2, NOW, chat=chat) == "1 draft written"
+    assert "S&P 500 -3.3% in its latest session" in seen[0]
+
+
+def test_sp500_move_reads_the_latest_fresh_session():
+    import pandas as pd
+    idx = pd.to_datetime(["2026-12-09 14:30", "2026-12-10 14:30"]).tz_localize("UTC")
+    c = pd.DataFrame({"close": [100.0, 96.7]}, index=idx)
+    load = lambda *a: {"candles": c}  # noqa: E731
+    assert bn.sp500_move(load, datetime(2026, 12, 10, 21, 40, tzinfo=timezone.utc)) == -3.3
+    assert bn.sp500_move(load, datetime(2026, 12, 12, 21, 40, tzinfo=timezone.utc)) is None
 
 
 def test_when_one_ai_fails_the_next_is_asked(monkeypatch):
