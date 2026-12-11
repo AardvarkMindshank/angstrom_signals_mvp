@@ -473,3 +473,5 @@ the domain is registered, trimming to 90 seconds, and the daily schedule with an
 - Every Saturday 09:39 Bangkok a scheduled task reviews the week (George's scorecard, studies, data health, failures, the market) and the week's AI releases, and opens a pull request "Weekly review <date>: proposals": what to change, the evidence, how it is proven first (history, then unseen data, then a paper trial), risk and cost. Nothing changes without approval.
 - Build George's scorecard so the loop has outcomes to learn from; a "What George learned this week" log, later shown to members.
 - Website and the 90-second ad: "MarketNavi gets better every week": self-checking, learning from its own results, using the latest AI. Say it honestly: changes are tested and approved, not automatic.
+
+- Sea state for commodities: oil and gold get their own fear gauges (OVX, GVZ) instead of the shares reading (trader review of brief v3, 12 Dec 2026).
