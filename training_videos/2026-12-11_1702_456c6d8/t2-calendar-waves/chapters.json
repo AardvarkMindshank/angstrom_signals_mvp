@@ -1,0 +1,27 @@
+[
+ {
+  "id": "calendar",
+  "title": "Rocks ahead",
+  "start": 4.2
+ },
+ {
+  "id": "boxes",
+  "title": "Each event",
+  "start": 14.1
+ },
+ {
+  "id": "waves",
+  "title": "The waves",
+  "start": 24.1
+ },
+ {
+  "id": "range",
+  "title": "Further back",
+  "start": 32.8
+ },
+ {
+  "id": "recap",
+  "title": "In short",
+  "start": 48.7
+ }
+]
