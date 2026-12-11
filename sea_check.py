@@ -54,10 +54,10 @@ def main() -> int:
     check("Mar 2023 at least rough", w["state"].isin(["rough", "storm"]).any(),
           f"states {w['state'].value_counts().to_dict()}, VIX max {w['vix'].max():.1f}, "
           f"stepped days {int(w['stepped'].sum())}")
-    y = shares["2017"]
+    y = shares.loc["2017"]
     share = (y["state"] == "storm").mean()
     check("2017 storm under 5% of days", share < 0.05, f"{(y['state'] == 'storm').sum()} of {len(y)} ({share:.1%})")
-    y = shares["2021"]
+    y = shares.loc["2021"]
     print(f"- REPORT  2021: {(y['state'] == 'storm').sum()} storm days of {len(y)} "
           f"({(y['state'] == 'storm').mean():.1%}), of which {int((y['stepped'] & (y['state'] == 'storm')).sum())} "
           f"through the VIX3M step")
@@ -67,7 +67,7 @@ def main() -> int:
     check("Mar 2020 storm", (w["state"] == "storm").any(),
           f"{(w['state'] == 'storm').sum()} storm days ({w['measure'].dropna().unique().tolist()}), "
           f"max {w['value'].max():.0f}")
-    y = crypto["2023"]
+    y = crypto.loc["2023"]
     share = (y["state"] == "storm").mean()
     check("2023 storm under 5% of days", share < 0.05, f"{(y['state'] == 'storm').sum()} of {len(y)} ({share:.1%})")
     for label, a, z in (("May 2021", "2021-05-01", "2021-05-31"), ("Jun 2022", "2022-06-01", "2022-06-30"),
