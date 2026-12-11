@@ -128,7 +128,7 @@ export default function Asset({ assetKey, tab, account }) {
       </div>
 
       <section className="tiles hero" aria-label={T("Key figures")}>
-        <Tile l={T("Price")} v={cf ? cfPrice(cf, f.latest_price ?? last.c) : usd(f.latest_price ?? last.c)} s={<><span className={tone(f.change_1d)}>{pct(f.change_1d, 1)}</span> {T("today")} · <span className={tone(f.change_7d)}>{pct(f.change_7d, 1)}</span> {T("week")}</>} />
+        <Tile l={T("Price")} v={cf ? cfPrice(cf, f.latest_price ?? last.c) : usd(f.latest_price ?? last.c)} s={<><span className={tone(f.change_1d)}>{pct(f.change_1d, 1)}</span> {f.change_1d_span === "24h" ? T("24h") : T("today")} · <span className={tone(f.change_7d)}>{pct(f.change_7d, 1)}</span> {T("week")}</>} />
         <Tile l={T("Trend")} v={<Pill v={f.trend} size="big" href={assetHref(assetKey, "readings")} />} s={label((cl.trend || {}).label)} s2={arrow(delta("trend"))}
           tip={T("Direction and firmness of the move, from −100 (strong downtrend) to +100 (strong uptrend). Horizon: weeks to months.")} />
         <Tile l={T("Stretch")} v={<Pill v={f.stretch} size="big" href={assetHref(assetKey, "readings")} />} s={label((cl.stretch || {}).label)} s2={arrow(delta("stretch"))}

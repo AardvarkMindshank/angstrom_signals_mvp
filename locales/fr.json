@@ -5237,5 +5237,8 @@
   "Out": "Sortant",
   "In": "Montant",
   "updated {when}": "mis à jour {when}",
-  "Where the Tide sits, from fully out (−1) to fully in (+1).": "Où se situe la Marée, de complètement descendante (−1) à complètement montante (+1)."
+  "Where the Tide sits, from fully out (−1) to fully in (+1).": "Où se situe la Marée, de complètement descendante (−1) à complètement montante (+1).",
+  "24h": "24 h",
+  "Change over the last 24 hours": "Variation sur les dernières 24 heures",
+  "Shares: change since the previous close. Crypto: the last 24 hours.": "Actions : variation depuis la clôture précédente. Crypto : les dernières 24 heures."
 }

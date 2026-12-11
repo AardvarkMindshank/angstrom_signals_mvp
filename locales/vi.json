@@ -5237,5 +5237,8 @@
   "Out": "Rút",
   "In": "Lên",
   "updated {when}": "cập nhật {when}",
-  "Where the Tide sits, from fully out (−1) to fully in (+1).": "Vị trí của Thủy triều, từ rút hẳn (−1) đến lên hẳn (+1)."
+  "Where the Tide sits, from fully out (−1) to fully in (+1).": "Vị trí của Thủy triều, từ rút hẳn (−1) đến lên hẳn (+1).",
+  "24h": "24 giờ",
+  "Change over the last 24 hours": "Thay đổi trong 24 giờ qua",
+  "Shares: change since the previous close. Crypto: the last 24 hours.": "Cổ phiếu: thay đổi so với giá đóng cửa trước. Tiền mã hóa: 24 giờ qua."
 }

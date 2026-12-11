@@ -5237,5 +5237,8 @@
   "Out": "썰물",
   "In": "밀물",
   "updated {when}": "업데이트 {when}",
-  "Where the Tide sits, from fully out (−1) to fully in (+1).": "조류의 위치: 완전한 썰물(−1)부터 완전한 밀물(+1)까지."
+  "Where the Tide sits, from fully out (−1) to fully in (+1).": "조류의 위치: 완전한 썰물(−1)부터 완전한 밀물(+1)까지.",
+  "24h": "24시간",
+  "Change over the last 24 hours": "지난 24시간 변동",
+  "Shares: change since the previous close. Crypto: the last 24 hours.": "주식: 직전 종가 대비 변동. 암호화폐: 지난 24시간."
 }

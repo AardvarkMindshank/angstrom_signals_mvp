@@ -5237,5 +5237,8 @@
   "Out": "Surut",
   "In": "Pasang",
   "updated {when}": "diperbarui {when}",
-  "Where the Tide sits, from fully out (−1) to fully in (+1).": "Posisi Pasang, dari surut penuh (−1) hingga pasang penuh (+1)."
+  "Where the Tide sits, from fully out (−1) to fully in (+1).": "Posisi Pasang, dari surut penuh (−1) hingga pasang penuh (+1).",
+  "24h": "24 jam",
+  "Change over the last 24 hours": "Perubahan dalam 24 jam terakhir",
+  "Shares: change since the previous close. Crypto: the last 24 hours.": "Saham: perubahan sejak penutupan sebelumnya. Kripto: 24 jam terakhir."
 }

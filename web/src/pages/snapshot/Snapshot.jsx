@@ -282,7 +282,7 @@ function Change({ x }) {
       <div className="cname"><Logo a={sym} src={x.logo} size={24} /><div><b className={x.delta > 0 ? "good" : x.delta < 0 ? "bad" : ""}>{x.title}</b><div className="m">{x.detail}</div></div></div>
       <div className="cctx">
         <span className="rpair" title={T("📈 Trend reading at your last visit, and now (-100 to +100)")}><Pill v={x.was} /><span className="m">→</span><Pill v={x.now} /></span>
-        {x.price != null && <span className="cprice">{usd(x.price)} {x.change_1d != null && <span className={x.change_1d > 0.05 ? "good" : x.change_1d < -0.05 ? "bad" : "m"} title={T("Change since the previous daily close")}>{x.change_1d > 0.05 ? "▲" : x.change_1d < -0.05 ? "▼" : ""} {Math.abs(x.change_1d).toFixed(1)}%</span>}</span>}
+        {x.price != null && <span className="cprice">{usd(x.price)} {x.change_1d != null && <span className={x.change_1d > 0.05 ? "good" : x.change_1d < -0.05 ? "bad" : "m"} title={x.type === "Crypto" ? T("Change over the last 24 hours") : T("Change since the previous daily close")}>{x.change_1d > 0.05 ? "▲" : x.change_1d < -0.05 ? "▼" : ""} {Math.abs(x.change_1d).toFixed(1)}%</span>}</span>}
         <span title={T("Price over the last 7 days")}><Spark values={x.closes} width={64} height={20} /></span>
         {days != null && days >= 0 && days <= 14 && <span className="tag" title={T("Earnings report {when} ({date})", { when: days === 0 ? T("today") : days === 1 ? T("tomorrow") : T("in {n} days", { n: days }), date: x.next_earnings })}><Icon n="calendar" size={14} /> {days === 0 ? T("today") : days === 1 ? T("tomorrow") : T("in {n} days", { n: days })}</span>}
         {x.mood != null && <Pill v={x.mood} kind="sent" title={T("Headline sentiment for this asset, -100 to +100")} />}

@@ -5237,5 +5237,8 @@
   "Out": "ลง",
   "In": "ขึ้น",
   "updated {when}": "อัปเดต {when}",
-  "Where the Tide sits, from fully out (−1) to fully in (+1).": "ตำแหน่งของกระแสน้ำ ตั้งแต่ลงสุด (−1) ถึงขึ้นสุด (+1)"
+  "Where the Tide sits, from fully out (−1) to fully in (+1).": "ตำแหน่งของกระแสน้ำ ตั้งแต่ลงสุด (−1) ถึงขึ้นสุด (+1)",
+  "24h": "24 ชม.",
+  "Change over the last 24 hours": "การเปลี่ยนแปลงใน 24 ชั่วโมงที่ผ่านมา",
+  "Shares: change since the previous close. Crypto: the last 24 hours.": "หุ้น: การเปลี่ยนแปลงจากราคาปิดครั้งก่อน คริปโต: 24 ชั่วโมงที่ผ่านมา"
 }

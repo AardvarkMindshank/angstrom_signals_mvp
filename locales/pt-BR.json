@@ -5237,5 +5237,8 @@
   "Out": "Vazante",
   "In": "Enchente",
   "updated {when}": "atualizado {when}",
-  "Where the Tide sits, from fully out (−1) to fully in (+1).": "Onde a Maré está, de totalmente vazante (−1) a totalmente enchente (+1)."
+  "Where the Tide sits, from fully out (−1) to fully in (+1).": "Onde a Maré está, de totalmente vazante (−1) a totalmente enchente (+1).",
+  "24h": "24h",
+  "Change over the last 24 hours": "Variação nas últimas 24 horas",
+  "Shares: change since the previous close. Crypto: the last 24 hours.": "Ações: variação desde o fechamento anterior. Cripto: as últimas 24 horas."
 }

@@ -5237,5 +5237,8 @@
   "Out": "退",
   "In": "涨",
   "updated {when}": "更新于 {when}",
-  "Where the Tide sits, from fully out (−1) to fully in (+1).": "潮汐所处位置，从完全退潮（−1）到完全涨潮（+1）。"
+  "Where the Tide sits, from fully out (−1) to fully in (+1).": "潮汐所处位置，从完全退潮（−1）到完全涨潮（+1）。",
+  "24h": "24小时",
+  "Change over the last 24 hours": "过去24小时的变化",
+  "Shares: change since the previous close. Crypto: the last 24 hours.": "股票：相对上一收盘价的变化。加密货币：过去24小时。"
 }

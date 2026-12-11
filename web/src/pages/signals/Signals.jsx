@@ -263,7 +263,7 @@ export default function Signals({ market: wanted, account }) {
                   <Th by="change_30d" cls="r">{T("30-day trend")}</Th>
                   <Th by="rsi" cls="r">RSI</Th>
                   {!crypto && !cf && <Th by="next_earnings">{T("Earnings")}</Th>}
-                  {flags.period && <Th by="change_1d" cls="r" title={T("Change since the previous daily close")}>1d %</Th>}
+                  {flags.period && <Th by="change_1d" cls="r" title={T("Shares: change since the previous close. Crypto: the last 24 hours.")}>1d %</Th>}
                   {flags.extra && <Th by="change_7d" cls="r">7d %</Th>}
                   {flags.period && <Th by="change_30d" cls="r">30d %</Th>}
                   {flags.extra && <>{!cf && <Th by="market_cap" cls="r">{T("Market Cap")}</Th>}<Th by="atr_pct" cls="r" title={T("Average daily range as a share of the price")}>{T("Daily range")}</Th>{!fx && <Th by="volume_ratio" cls="r" title={T("Volume against its usual level")}>{T("Volume")}</Th>}</>}
