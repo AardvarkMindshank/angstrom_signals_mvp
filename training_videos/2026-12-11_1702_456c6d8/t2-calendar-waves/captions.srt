@@ -1,0 +1,39 @@
+1
+00:00:00,000 --> 00:00:04,524
+Rocks ahead is the macro calendar: the next three weeks, in your own time zone.
+
+2
+00:00:04,574 --> 00:00:09,311
+Fed decisions, inflation and jobs figures, deadlines and market holidays.
+
+3
+00:00:09,911 --> 00:00:15,182
+Each event has a box: when it is, how long until it, and a link to its official schedule.
+
+4
+00:00:15,232 --> 00:00:18,540
+The big releases are marked Rocks ahead in the day before them.
+
+5
+00:00:19,914 --> 00:00:22,667
+The waves show each current's pull over time,
+
+6
+00:00:22,717 --> 00:00:24,745
+and the Tide they make together.
+
+7
+00:00:24,795 --> 00:00:28,018
+Above the line pulls towards risk, below pulls away.
+
+8
+00:00:28,663 --> 00:00:31,246
+Look back three months, six, a year or two.
+
+9
+00:00:31,296 --> 00:00:37,441
+Dashed lines mark past Fed decisions, inflation and jobs reports, so you can see what moved the tide.
+
+10
+00:00:44,493 --> 00:00:47,268
+What's coming, and what has moved the tide before.

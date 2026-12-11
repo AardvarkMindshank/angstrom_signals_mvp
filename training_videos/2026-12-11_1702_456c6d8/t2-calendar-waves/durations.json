@@ -1,0 +1,38 @@
+{
+ "calendar#parts": [
+  4.224,
+  4.437333333333333
+ ],
+ "calendar": 9.011333333333333,
+ "boxes#parts": [
+  4.970666666666666,
+  3.008
+ ],
+ "boxes": 8.328666666666667,
+ "waves#parts": [
+  2.453333333333333,
+  1.728,
+  2.9226666666666667
+ ],
+ "waves": 7.804,
+ "range#parts": [
+  2.2826666666666666,
+  5.8453333333333335
+ ],
+ "range": 8.478,
+ "recap#parts": [
+  2.474666666666667
+ ],
+ "recap": 2.474666666666667,
+ "_intro#parts": [
+  1.5786666666666667
+ ],
+ "_intro#text": "Rocks ahead and the waves.",
+ "_intro": 1.5786666666666667,
+ "_outro#parts": [
+  3.3493333333333335,
+  3.1573333333333333
+ ],
+ "_outro#text": "That was rocks ahead and the waves, brought to you by Market Navi. | Join us at Market Navi dot A-I. It's free to start.",
+ "_outro": 6.8566666666666665
+}
