@@ -45,6 +45,17 @@ C. Can the economy's phase time them?
 
 D. Today: the phase, and the 30 most cyclical shares and funds (whole history).
 
+Revised the same evening after an independent quant review, before any result was read:
+- Must-pass first: the cyclical industry funds (steel, chips, homebuilders, energy, materials) must show more economy
+  sensitivity than staples and utilities; reported at the top, PASS or FAIL.
+- Sensitivity also measured with prices LEADING the economy by 3 months (shares move before the data); part C ranks by
+  that lead measure, using only pairs published by the month-end.
+- Part C beta fixed (each asset fitted only on months where it has prices); CFNAI one month late (2 months as a check,
+  with how often the phase differs); costs 0.1% per unit of basket turnover and 0.2% per switch between baskets;
+  basket returns from simple returns; the number of separate phase spells reported; the unfinished latest month dropped.
+- Part A chance level from fat-tailed random walks only (an asset's own shuffled moves used later prices).
+- Finer industries for shares (GICS sub-industry from the index lists).
+
     python business_cycle.py fetch <folder>          downloads (GitHub runner)
     python business_cycle.py study <folder> <out>    writes report.md, summary.json, today.json
 """
@@ -77,16 +88,16 @@ BUY, SELL = (225, 315), (45, 135)
 
 # ------------------------------------------------------------------------------------------------ data
 
-def sp400() -> list[dict]:
+def wiki_list(url: str) -> list[dict]:
     import requests
-    html = requests.get("https://en.wikipedia.org/wiki/List_of_S%26P_400_companies",
-                        headers={"User-Agent": "AngstromSignals/1.0 (market research)"}, timeout=30).text
+    html = requests.get(url, headers={"User-Agent": "AngstromSignals/1.0 (market research)"}, timeout=30).text
     for t in pd.read_html(io.StringIO(html)):
         cols = {c.lower(): c for c in map(str, t.columns)}
         sym = next((cols[c] for c in cols if "symbol" in c or "ticker" in c), None)
         sec = next((cols[c] for c in cols if "sector" in c), None)
+        sub = next((cols[c] for c in cols if "sub-industry" in c or "sub industry" in c), None)
         if sym and sec and len(t) > 300:
-            return [{"ticker": str(r[sym]), "sector": str(r[sec])} for _, r in t.iterrows()]
+            return [{"ticker": str(r[sym]), "sector": str(r[sec]), "sub": str(r[sub]) if sub else ""} for _, r in t.iterrows()]
     return []
 
 
@@ -97,16 +108,16 @@ def fetch(folder: Path) -> None:
 
     folder.mkdir(parents=True, exist_ok=True)
     meta = {}
-    try:
+    for grp, url in (("S&P 500", "https://en.wikipedia.org/wiki/List_of_S%26P_500_companies"),
+                     ("S&P 400", "https://en.wikipedia.org/wiki/List_of_S%26P_400_companies")):
+        try:
+            for x in wiki_list(url):
+                meta.setdefault(eu.yahoo_ticker(x["ticker"]), {"group": grp, "sector": x["sector"], "sub": x["sub"]})
+        except Exception as exc:
+            print(f"{grp} list failed: {exc}")
+    if not any(m["group"] == "S&P 500" for m in meta.values()):
         for x in eu.constituents():
-            meta[eu.yahoo_ticker(x["ticker"])] = {"group": "S&P 500", "sector": x.get("sector") or ""}
-    except Exception as exc:
-        print(f"S&P 500 list failed: {exc}")
-    try:
-        for x in sp400():
-            meta.setdefault(eu.yahoo_ticker(x["ticker"]), {"group": "S&P 400", "sector": x["sector"]})
-    except Exception as exc:
-        print(f"S&P 400 list failed: {exc}")
+            meta[eu.yahoo_ticker(x["ticker"])] = {"group": "S&P 500", "sector": x.get("sector") or "", "sub": ""}
     for s, n in FUNDS.items():
         meta[s] = {"group": "fund", "sector": n}
     for s, n in FUTURES.items():
@@ -205,17 +216,17 @@ def zone(ph):
     return "buy" if BUY[0] <= ph < BUY[1] else "sell" if SELL[0] <= ph < SELL[1] else "between"
 
 
-def boot(df: pd.DataFrame, stat, key="month"):
+def boot(df: pd.DataFrame, stat, key="month", block=BLOCK):
     months = np.array(sorted(df[key].unique()))
     if len(months) < 12:
         return (float("nan"),) * 3
     est = stat(df)
     groups = {m: g for m, g in df.groupby(key)}
     rng, vals = np.random.default_rng(SEED), []
-    nb = int(np.ceil(len(months) / BLOCK))
+    nb = int(np.ceil(len(months) / block))
     for _ in range(BOOT):
         st = rng.integers(0, len(months), nb)
-        pick = [months[(s + k) % len(months)] for s in st for k in range(BLOCK)][:len(months)]
+        pick = [months[(s + k) % len(months)] for s in st for k in range(block)][:len(months)]
         v = stat(pd.concat([groups[m] for m in pick], ignore_index=True))
         if np.isfinite(v):
             vals.append(v)
@@ -236,6 +247,7 @@ def study(folder: Path, out: Path) -> None:
     px = {s: monthly(folder, s) for s in meta}
     px = {s: p for s, p in px.items() if p is not None and len(p) >= 60}
     lp = pd.DataFrame({s: np.log(p) for s, p in px.items()}).sort_index()
+    lp = lp[lp.index < pd.Timestamp.today().to_period("M").to_timestamp("M")]      # drop the unfinished month
     rets = lp.diff()
     mkt = rets.mean(axis=1)
     rel = rets.sub(mkt, axis=0)
@@ -253,7 +265,7 @@ def study(folder: Path, out: Path) -> None:
 
     # ---- A
     rng = np.random.default_rng(SEED)
-    walk = chance(rng.standard_normal(5000) * 0.07, 2000, 200, rng)
+    walk = chance(rng.standard_t(4, 20000) * 0.05, 2000, 200, rng)
     rows = []
     months = lp.index
     for s in lp.columns:
@@ -261,8 +273,7 @@ def study(folder: Path, out: Path) -> None:
         r = rets[s].dropna().values
         if len(r) < 120:
             continue
-        own = chance(r, 200, min(len(r), 200), rng)
-        level = max(walk, own)
+        level = walk
         for i in range(len(months)):
             y = y_all.iloc[:i + 1].dropna().values
             if len(y) < 1.5 * PERIODS[0] + 24:
@@ -280,7 +291,7 @@ def study(folder: Path, out: Path) -> None:
     A = pd.DataFrame(rows)
     counted = lp.notna().sum().sum()
     L += ["## A. Long price cycles (1 to 8 years)", "",
-          f"Chance level from random walks: {walk:.2f}; each asset must also beat its own shuffled moves. "
+          f"Chance level from fat-tailed random walks: {walk:.2f}. "
           f"Cyclic asset-months: {len(A)} of about {int(counted)} ({len(A) / counted * 100:.1f}%; chance alone gives about 5%).", ""]
     summary["A"] = {"cyclic_months": int(len(A)), "asset_months": int(counted), "walk_level": walk}
     if len(A):
@@ -292,8 +303,8 @@ def study(folder: Path, out: Path) -> None:
         L += ["", "| Window | Cyclic asset-months | Buy minus sell, points over the next quarter cycle | Projected move vs outcome (rank correlation) |",
               "| --- | --- | --- | --- |"]
         for name, part in (("Development", done[done["month"] < pd.Timestamp(SPLIT)]), ("Evaluation", done[done["month"] >= pd.Timestamp(SPLIT)])):
-            g = boot(part, gap)
-            c = boot(part, lambda d: d["proj"].rank().corr(d["out"].rank()) if len(d) > 20 else float("nan"))
+            g = boot(part, gap, block=24)
+            c = boot(part, lambda d: d["proj"].rank().corr(d["out"].rank()) if len(d) > 20 else float("nan"), block=24)
             L.append(f"| {name} | {len(part)} | {fmt(g)} | {fmt(c, 1)} |")
             summary["A"][name] = {"gap": g, "corr": c, "n": int(len(part))}
     L.append("")
@@ -303,83 +314,129 @@ def study(folder: Path, out: Path) -> None:
     if cf is None:
         L += ["The economy series (FRED) could not be downloaded; B and C are skipped.", ""]
     else:
-        dcf = cf.diff()
-        slopes = {}
-        for win, m in (("dev", rel.index < pd.Timestamp(SPLIT)), ("eval", rel.index >= pd.Timestamp(SPLIT))):
-            x = dcf.reindex(rel.index)[m]
-            sl = {}
-            for s in rel.columns:
-                d = pd.concat([rel[s][m], x], axis=1).dropna()
-                if len(d) >= 48 and d.iloc[:, 1].std() > 0:
-                    sl[s] = float(np.polyfit(d.iloc[:, 1], d.iloc[:, 0], 1)[0])
-            slopes[win] = pd.Series(sl)
-        both = pd.concat(slopes, axis=1).dropna()
-        rho = both["dev"].rank().corr(both["eval"].rank())
-        L += [f"Cycle sensitivity = extra monthly return against the list for each 1-point change in CFNAIMA3. "
-              f"Assets with both windows: {len(both)}. Does it last? Rank correlation between the windows: {rho:+.2f} "
-              "(0 = no link, 1 = the same order).", ""]
-        summary["B"] = {"persistence": float(rho), "n": int(len(both))}
-        sec = pd.DataFrame({"slope": both.mean(axis=1), "sector": [meta[s]["sector"] if meta[s]["group"] != "commodity" else "Commodities" for s in both.index],
-                            "group": [meta[s]["group"] for s in both.index]})
-        shares = sec[sec["group"].isin(["S&P 500", "S&P 400"])]
-        L += ["By sector (shares, average of both windows, percentage points per point of CFNAIMA3):", "",
-              "| Sector | Shares | Sensitivity, dev | Sensitivity, eval |", "| --- | --- | --- | --- |"]
-        for g in shares.groupby("sector")["slope"].mean().sort_values(ascending=False).index:
-            ids = shares.index[shares["sector"] == g]
-            L.append(f"| {g} | {len(ids)} | {both.loc[ids, 'dev'].mean() * 100:+.2f} | {both.loc[ids, 'eval'].mean() * 100:+.2f} |")
-        L += ["", "Industry funds and commodities:", "", "| Asset | Sensitivity, dev | Sensitivity, eval |", "| --- | --- | --- |"]
-        for s in sec[~sec["group"].isin(["S&P 500", "S&P 400"])].sort_values("slope", ascending=False).index:
-            L.append(f"| {meta[s]['sector']} ({s}) | {both.loc[s, 'dev'] * 100:+.2f} | {both.loc[s, 'eval'] * 100:+.2f} |")
-        top = sec.sort_values("slope", ascending=False).head(30)
-        L += ["", "The 30 most cyclical (both windows averaged):", "", "| Asset | Group | Sector | Dev | Eval |", "| --- | --- | --- | --- | --- |"]
-        for s in top.index:
-            L.append(f"| {s} | {meta[s]['group']} | {meta[s]['sector']} | {both.loc[s, 'dev'] * 100:+.2f} | {both.loc[s, 'eval'] * 100:+.2f} |")
+        dcf = cf.diff().reindex(rel.index)
+
+        def slope(y, x):
+            d = pd.concat([y, x], axis=1).dropna()
+            if len(d) < 48 or d.iloc[:, 1].std() == 0:
+                return np.nan
+            return float(np.polyfit(d.iloc[:, 1], d.iloc[:, 0], 1)[0])
+        sl = {}
+        for lead in (0, 3):
+            x = dcf.shift(-lead)                         # lead 3: this month's price move against the economy 3 months on
+            for win, m in (("dev", rel.index < pd.Timestamp(SPLIT)), ("eval", rel.index >= pd.Timestamp(SPLIT))):
+                sl[(lead, win)] = pd.Series({s_: slope(rel[s_][m], x[m]) for s_ in rel.columns})
+        S = pd.DataFrame({f"{l}|{w}": v for (l, w), v in sl.items()})
+        S["all0"] = pd.Series({s_: slope(rel[s_], dcf) for s_ in rel.columns})
+        S["all3"] = pd.Series({s_: slope(rel[s_], dcf.shift(-3)) for s_ in rel.columns})
+        # must-pass
+        cyc_funds, def_funds = ["SLX", "SMH", "SOXX", "XHB", "ITB", "XLE", "XLB", "XME"], ["XLP", "XLU"]
+        mp = []
+        for col, lab in (("all0", "same month"), ("all3", "prices 3 months ahead of the economy")):
+            cv = S.loc[[f for f in cyc_funds if f in S.index], col].dropna()
+            dv = S.loc[[f for f in def_funds if f in S.index], col].dropna()
+            ok = len(cv) >= 4 and len(dv) == 2 and cv.median() > dv.max()
+            mp.append((lab, ok, cv, dv))
+        L += ["### Must-pass: known cyclicals above known defensives", ""]
+        for lab, ok, cv, dv in mp:
+            L.append(f"- {'PASS' if ok else 'FAIL'} ({lab}): cyclical funds median {cv.median() * 100:+.2f}, staples/utilities "
+                     + ", ".join(f"{k} {v * 100:+.2f}" for k, v in dv.items()) + "; each: "
+                     + ", ".join(f"{k} {v * 100:+.2f}" for k, v in cv.items()))
+        L.append("")
+        summary["B"] = {"must_pass": {lab: bool(ok) for lab, ok, _, _ in mp}}
+        for lead in (0, 3):
+            both = S[[f"{lead}|dev", f"{lead}|eval"]].dropna()
+            rho = both.iloc[:, 0].rank().corr(both.iloc[:, 1].rank())
+            summary["B"][f"persistence_lead{lead}"] = float(rho)
+            L.append(f"- Does it last ({'same month' if lead == 0 else 'prices 3 months ahead'})? Rank correlation of the "
+                     f"development and evaluation sensitivities across {len(both)} assets: {rho:+.2f} (0 = no link, 1 = same order).")
+        L += ["", "Sensitivity = extra monthly return against the list, in percentage points, per 1-point change in CFNAIMA3 "
+              "(the economy's activity index). 'Lead' = the price move 3 months before the economic change.", ""]
+        S["group"] = [meta[x]["group"] for x in S.index]
+        S["sector"] = [meta[x]["sector"] if meta[x]["group"] != "commodity" else "Commodities" for x in S.index]
+        S["sub"] = [meta[x].get("sub", "") for x in S.index]
+        shares = S[S["group"].isin(["S&P 500", "S&P 400"])]
+        L += ["By sector (shares):", "", "| Sector | Shares | Same month, dev / eval | Lead 3 months, dev / eval |", "| --- | --- | --- | --- |"]
+        for g in shares.groupby("sector")["all3"].mean().sort_values(ascending=False).index:
+            d = shares[shares["sector"] == g]
+            L.append(f"| {g} | {len(d)} | {d['0|dev'].mean() * 100:+.2f} / {d['0|eval'].mean() * 100:+.2f} | {d['3|dev'].mean() * 100:+.2f} / {d['3|eval'].mean() * 100:+.2f} |")
+        subs = shares[shares["sub"] != ""].groupby("sub").filter(lambda d: len(d) >= 4).groupby("sub")["all3"].agg(["mean", "count"])
+        if len(subs):
+            subs = subs.sort_values("mean", ascending=False)
+            L += ["", "Industries (at least 4 shares), most and least cyclical by the lead measure:", "", "| Industry | Shares | Lead 3 months, whole history |", "| --- | --- | --- |"]
+            for g, r in pd.concat([subs.head(15), subs.tail(10)]).iterrows():
+                L.append(f"| {g} | {int(r['count'])} | {r['mean'] * 100:+.2f} |")
+        L += ["", "Industry funds and commodities:", "", "| Asset | Same month, whole history | Lead 3 months, whole history |", "| --- | --- | --- |"]
+        for x in S[~S["group"].isin(["S&P 500", "S&P 400"])].sort_values("all3", ascending=False).index:
+            L.append(f"| {meta[x]['sector']} ({x}) | {S.loc[x, 'all0'] * 100:+.2f} | {S.loc[x, 'all3'] * 100:+.2f} |")
+        top = S.dropna(subset=["all3"]).sort_values("all3", ascending=False).head(30)
+        L += ["", "The 30 most cyclical (lead measure, whole history):", "", "| Asset | Group | Sector | Industry | Lead 3 months |", "| --- | --- | --- | --- | --- |"]
+        for x in top.index:
+            L.append(f"| {x} | {meta[x]['group']} | {meta[x]['sector']} | {meta[x].get('sub', '')} | {S.loc[x, 'all3'] * 100:+.2f} |")
         L.append("")
 
         # ---- C
-        known = cf.shift(1)                                     # last month's figure is what's known at month-end
-        phase = pd.Series(index=rel.index, dtype=object)
-        lvl, chg = known.reindex(rel.index), known.diff(3).reindex(rel.index)
-        phase[(lvl < 0) & (chg > 0)] = "recovery"
-        phase[(lvl >= 0) & (chg > 0)] = "expansion"
-        phase[(lvl >= 0) & (chg <= 0)] = "slowdown"
-        phase[(lvl < 0) & (chg <= 0)] = "contraction"
-        steep = curve.diff(3).reindex(rel.index) > 0 if curve is not None else None
+        def phases(lag):
+            known = cf.shift(lag).reindex(rel.index)
+            lvl, chg = known, known.diff(3)
+            ph = pd.Series(index=rel.index, dtype=object)
+            ph[(lvl < 0) & (chg > 0)] = "recovery"
+            ph[(lvl >= 0) & (chg > 0)] = "expansion"
+            ph[(lvl >= 0) & (chg <= 0)] = "slowdown"
+            ph[(lvl < 0) & (chg <= 0)] = "contraction"
+            return ph
+        phase, phase2 = phases(1), phases(2)
+        both_ok = phase.notna() & phase2.notna()
+        agree = float((phase[both_ok] == phase2[both_ok]).mean())
+        spells = int((phase.dropna() != phase.dropna().shift()).sum())
+        steep = (curve.resample("ME").last().diff(3).reindex(rel.index) > 0) if curve is not None else None
         cgu = (cg > cg.rolling(12).mean()).reindex(rel.index) if cg is not None else None
-        recs = []
-        R = rets.values
-        for i in range(120, len(rel) - 1):
-            m = rel.index[i]
-            x = dcf.reindex(rel.index).iloc[i - 119:i + 1].values
-            win = rel.iloc[i - 119:i + 1]
-            ok = np.isfinite(x)
-            if ok.sum() < 60:
+        simple = np.expm1(rets.values)                 # simple monthly returns
+        X = dcf.values
+        recs, prev = [], {"cyc": set(), "def": set()}
+        for i in range(124, len(rel) - 1):
+            # pairs (relative return at t, CFNAI change at t+3), all published by month-end i: t + 3 <= i - 1
+            t_hi = i - 4
+            t_lo = t_hi - 119
+            if t_lo < 1:
                 continue
-            xs = x[ok] - x[ok].mean()
-            ys = win.values[ok]
-            have = np.isfinite(ys).sum(axis=0) >= 60
-            ysz = np.where(np.isfinite(ys), ys, 0) - np.nanmean(np.where(np.isfinite(ys), ys, np.nan), axis=0)
-            beta = (xs @ np.nan_to_num(ysz)) / (xs @ xs)
-            cols = np.where(have & np.isfinite(R[i + 1]))[0]
+            x = X[t_lo + 3:t_hi + 4]
+            Y = rel.values[t_lo:t_hi + 1]
+            betas = np.full(Y.shape[1], np.nan)
+            for j in range(Y.shape[1]):
+                ok = np.isfinite(Y[:, j]) & np.isfinite(x)
+                if ok.sum() >= 60:
+                    xc = x[ok] - x[ok].mean()
+                    if xc @ xc > 0:
+                        betas[j] = (xc @ (Y[ok, j] - Y[ok, j].mean())) / (xc @ xc)
+            cols = np.where(np.isfinite(betas) & np.isfinite(simple[i + 1]))[0]
             if len(cols) < 50:
                 continue
-            b = beta[cols]
-            q_hi, q_lo = np.quantile(b, 0.8), np.quantile(b, 0.2)
-            cyc, dfn = cols[b >= q_hi], cols[b <= q_lo]
-            row = {"month": m, "phase": phase.iloc[i], "steep": bool(steep.iloc[i]) if steep is not None and pd.notna(steep.iloc[i]) else None,
-                   "cg_up": bool(cgu.iloc[i]) if cgu is not None and pd.notna(cgu.iloc[i]) else None}
+            b = betas[cols]
+            cyc = set(cols[b >= np.quantile(b, 0.8)])
+            dfn = set(cols[b <= np.quantile(b, 0.2)])
+            turn = {k: (len(v ^ prev[k]) / max(len(v), 1)) if prev[k] else 1.0 for k, v in (("cyc", cyc), ("def", dfn))}
+            prev = {"cyc": cyc, "def": dfn}
+            row = {"month": rel.index[i], "phase": phase.iloc[i],
+                   "steep": bool(steep.iloc[i]) if steep is not None and pd.notna(steep.iloc[i]) else None,
+                   "cg_up": bool(cgu.iloc[i]) if cgu is not None and pd.notna(cgu.iloc[i]) else None,
+                   "turn_cyc": turn["cyc"], "turn_def": turn["def"]}
             for h in (1, 3, 6):
                 if i + h < len(rel):
-                    fr = np.nansum(R[i + 1:i + 1 + h], axis=0)
-                    row[f"cyc{h}"], row[f"def{h}"] = float(np.nanmean(fr[cyc])), float(np.nanmean(fr[dfn]))
+                    g = np.nanprod(1 + simple[i + 1:i + 1 + h], axis=0) - 1
+                    row[f"cyc{h}"] = float(np.nanmean(g[list(cyc)]))
+                    row[f"def{h}"] = float(np.nanmean(g[list(dfn)]))
                     row[f"s{h}"] = row[f"cyc{h}"] - row[f"def{h}"]
             recs.append(row)
         C = pd.DataFrame(recs)
         L += ["## C. Can the economy's phase time them?", "",
-              "Each month, the most cyclical fifth (by the last 10 years) minus the least cyclical fifth: average "
-              "spread over the next 3 months, in percentage points, by the phase known at the time.", "",
+              f"Phase from CFNAIMA3 one month late (with two months late, the phase is the same in {agree * 100:.0f}% of months). "
+              f"{spells} separate phase spells in all; the evidence rests on few recessions (2001, 2008, 2020). "
+              "CFNAI is the revised series, a little kinder than what was known at the time.", "",
+              "Each month: the most cyclical fifth (prices 3 months ahead of the economy, last 10 years, published data only) "
+              "minus the least cyclical fifth. Average spread over the next 3 months, in percentage points, by the phase known then.", "",
               "| Phase | Months (dev / eval) | Spread next 3 months, dev | Spread next 3 months, eval |", "| --- | --- | --- | --- |"]
-        summary["C"] = {}
+        summary["C"] = {"phase_agree_2m": agree, "spells": spells}
         dv, ev = C[C["month"] < pd.Timestamp(SPLIT)], C[C["month"] >= pd.Timestamp(SPLIT)]
         mean3 = lambda d: d["s3"].mean() if len(d) > 5 else float("nan")
         for ph in ("recovery", "expansion", "slowdown", "contraction"):
@@ -387,35 +444,42 @@ def study(folder: Path, out: Path) -> None:
             ga, gb = boot(a, mean3), boot(b, mean3)
             L.append(f"| {ph} | {len(a)} / {len(b)} | {fmt(ga)} | {fmt(gb)} |")
             summary["C"][ph] = {"dev": ga, "eval": gb, "n": [int(len(a)), int(len(b))]}
-        for label, col in (("Yield curve steepening", "steep"), ("Copper/gold above its 12-month average", "cg_up")):
+        for label_, col in (("Yield curve steepening", "steep"), ("Copper/gold above its 12-month average", "cg_up")):
             for val in (True, False):
                 a = dv[dv[col] == val].dropna(subset=["s3"])
                 b = ev[ev[col] == val].dropna(subset=["s3"])
-                L.append(f"| {label}: {'yes' if val else 'no'} | {len(a)} / {len(b)} | {fmt(boot(a, mean3))} | {fmt(boot(b, mean3))} |")
-        # the rule
-        C["rule"] = np.where(C["phase"].isin(["recovery", "expansion"]), C["cyc1"], C["def1"])
-        C["both"] = (C["cyc1"] + C["def1"]) / 2
-        L += ["", "Rule: cyclical basket in recovery and expansion, defensive basket otherwise; against holding both equally (monthly).", "",
-              "| Window | Growth a year (rule / both) | Worst fall (rule / both) |", "| --- | --- | --- |"]
-        for name, part in (("Development", C[C["month"] < pd.Timestamp(SPLIT)]), ("Evaluation", C[C["month"] >= pd.Timestamp(SPLIT)])):
-            part = part.dropna(subset=["rule", "both"])
+                L.append(f"| {label_}: {'yes' if val else 'no'} | {len(a)} / {len(b)} | {fmt(boot(a, mean3))} | {fmt(boot(b, mean3))} |")
+        # the rule, with costs
+        C = C.dropna(subset=["cyc1", "def1"]).reset_index(drop=True)
+        on = C["phase"].isin(["recovery", "expansion"]).values
+        rule = np.where(on, C["cyc1"] - C["turn_cyc"] * 0.002, C["def1"] - C["turn_def"] * 0.002)
+        switch = np.r_[False, on[1:] != on[:-1]]
+        rule = rule - switch * 0.002
+        both_ = (C["cyc1"] + C["def1"]) / 2 - (C["turn_cyc"] + C["turn_def"]) / 2 * 0.002
+        C["rule"], C["both"] = rule, both_.values
+        L += ["", "Rule: cyclical basket in recovery and expansion, defensive basket otherwise; against holding both equally. "
+              "Costs: 0.1% each way on the names that change, 0.2% on every switch.", "",
+              "| Window | Growth a year (rule / both) | Worst fall (rule / both) | Switches |", "| --- | --- | --- | --- |"]
+        for name, m in (("Development", C["month"] < pd.Timestamp(SPLIT)), ("Evaluation", C["month"] >= pd.Timestamp(SPLIT))):
+            part = C[m]
             if len(part) < 12:
                 continue
             res = []
             for col in ("rule", "both"):
-                w = np.exp(part[col].cumsum())
+                w = (1 + part[col]).cumprod()
                 yrs = len(part) / 12
                 res.append((float(w.iloc[-1] ** (1 / yrs) - 1), float((w / w.cummax() - 1).min())))
-            L.append(f"| {name} | {res[0][0] * 100:+.1f}% / {res[1][0] * 100:+.1f}% | {res[0][1] * 100:.1f}% / {res[1][1] * 100:.1f}% |")
+            L.append(f"| {name} | {res[0][0] * 100:+.1f}% / {res[1][0] * 100:+.1f}% | {res[0][1] * 100:.1f}% / {res[1][1] * 100:.1f}% | {int(switch[m.values].sum())} |")
             summary["C"][f"rule_{name}"] = res
         L.append("")
         # ---- D
+        known = cf.shift(1)
         now_phase = phase.dropna().iloc[-1] if phase.notna().any() else "unknown"
-        L += ["## D. Today", "", f"Phase (CFNAIMA3 for {known.dropna().index[-1]:%b %Y}: {known.dropna().iloc[-1]:+.2f}, "
-              f"3-month change {known.diff(3).dropna().iloc[-1]:+.2f}): **{now_phase}**.", ""]
-        (out / "today.json").write_text(json.dumps({"phase": now_phase, "cfnai": float(known.dropna().iloc[-1]),
-                                                    "most_cyclical": [{"asset": s, "group": meta[s]["group"], "sector": meta[s]["sector"],
-                                                                       "sensitivity": float(sec.loc[s, "slope"])} for s in top.index]}, indent=1))
+        L += ["## D. Today", "", f"Phase (CFNAIMA3 for {cf.dropna().index[-1]:%b %Y}: {cf.dropna().iloc[-1]:+.2f}, "
+              f"3-month change {cf.diff(3).dropna().iloc[-1]:+.2f}): **{now_phase}**.", ""]
+        (out / "today.json").write_text(json.dumps({"phase": now_phase, "cfnai": float(cf.dropna().iloc[-1]),
+                                                    "most_cyclical": [{"asset": x, "group": meta[x]["group"], "sector": meta[x]["sector"],
+                                                                       "industry": meta[x].get("sub", ""), "lead3": float(S.loc[x, "all3"])} for x in top.index]}, indent=1))
     (out / "report.md").write_text("\n".join(L))
     (out / "summary.json").write_text(json.dumps(summary, indent=1, default=float))
     print("\n".join(L[:30]))

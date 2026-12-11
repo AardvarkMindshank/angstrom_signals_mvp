@@ -7,7 +7,7 @@ The standard: work as a senior quantitative researcher at a systematic fund woul
 the quant. He should never have to correct the framing, the definitions or the method. If he has to, the study failed
 review.
 
-## Before any study: the brief (must be written, then reviewed by the quant-reviewer agent)
+## Before any study: the brief (must be written, then reviewed by the quant-reviewer and trader-reviewer agents)
 
 1. The trading question in one sentence, and the decision it changes ("George sells / buys back / sizes ...").
 2. How practitioners already handle it (literature and industry practice, below). Start from that, don't reinvent.

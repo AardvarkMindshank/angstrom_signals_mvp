@@ -6,8 +6,8 @@ expertise it needs and long mixed threads don't dilute it. Every stream also has
 
 | Stream | Charter | Owns | Reviewer before it reaches Angus |
 | --- | --- | --- | --- |
-| 1. Modelling and research | [research.md](research.md) | Studies that decide how George and the app behave | quant-reviewer (design before running, results before reporting) |
-| 2. Architecture and code | [architecture.md](architecture.md) | Server, data, George's engine, integrations (eToro, socials) | code-reviewer |
+| 1. Modelling and research | [research.md](research.md) | Studies that decide how George and the app behave | quant-reviewer (method) and trader-reviewer (real-world trading across shares, crypto, commodities, forex), both before running and before reporting |
+| 2. Architecture and code | [architecture.md](architecture.md) | Server, data, George's engine, integrations (eToro, socials) | code-reviewer; trader-reviewer for anything George does with trades |
 | 3. UI and design | [ui.md](ui.md) | Mock-ups, the app's look, the websites | ui-reviewer |
 | 4. Testing | [testing.md](testing.md) | End-to-end checks as a member would use the app, desktop and phone | (is itself the check) qa-tester |
 | 5. Marketing | [marketing.md](marketing.md) | Videos, socials, the George story series, ads, pricing pages | none (Angus decides) |
