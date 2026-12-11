@@ -1,0 +1,216 @@
+{
+ "phase": "contraction",
+ "cfnai": -0.05,
+ "most_cyclical": [
+  {
+   "asset": "EQT",
+   "group": "S&P 500",
+   "sector": "Energy",
+   "industry": "Oil & Gas Exploration & Production",
+   "lead3": 0.07456564785311755
+  },
+  {
+   "asset": "RRC",
+   "group": "S&P 400",
+   "sector": "Energy",
+   "industry": "Oil & Gas Exploration & Production",
+   "lead3": 0.06667367889529689
+  },
+  {
+   "asset": "CNX",
+   "group": "S&P 400",
+   "sector": "Energy",
+   "industry": "Oil & Gas Exploration & Production",
+   "lead3": 0.05055203574297016
+  },
+  {
+   "asset": "ARWR",
+   "group": "S&P 400",
+   "sector": "Health Care",
+   "industry": "Biotechnology",
+   "lead3": 0.04182130586564053
+  },
+  {
+   "asset": "NG=F",
+   "group": "commodity",
+   "sector": "Natural gas",
+   "industry": "",
+   "lead3": 0.041393522842125066
+  },
+  {
+   "asset": "PPC",
+   "group": "S&P 400",
+   "sector": "Consumer Staples",
+   "industry": "Packaged Foods & Meats",
+   "lead3": 0.03448011386479599
+  },
+  {
+   "asset": "GME",
+   "group": "S&P 400",
+   "sector": "Consumer Discretionary",
+   "industry": "Computer & Electronics Retail",
+   "lead3": 0.03348992643202884
+  },
+  {
+   "asset": "KC=F",
+   "group": "commodity",
+   "sector": "Coffee",
+   "industry": "",
+   "lead3": 0.031446317993566925
+  },
+  {
+   "asset": "EXEL",
+   "group": "S&P 400",
+   "sector": "Health Care",
+   "industry": "Biotechnology",
+   "lead3": 0.029293881424687095
+  },
+  {
+   "asset": "INCY",
+   "group": "S&P 500",
+   "sector": "Health Care",
+   "industry": "Biotechnology",
+   "lead3": 0.026054333188882072
+  },
+  {
+   "asset": "CDE",
+   "group": "S&P 400",
+   "sector": "Materials",
+   "industry": "Gold",
+   "lead3": 0.024201385165545066
+  },
+  {
+   "asset": "FFIV",
+   "group": "S&P 500",
+   "sector": "Information Technology",
+   "industry": "Communications Equipment",
+   "lead3": 0.02118152381255254
+  },
+  {
+   "asset": "WMB",
+   "group": "S&P 500",
+   "sector": "Energy",
+   "industry": "Oil & Gas Storage & Transportation",
+   "lead3": 0.021090885682786026
+  },
+  {
+   "asset": "HG=F",
+   "group": "commodity",
+   "sector": "Copper",
+   "industry": "",
+   "lead3": 0.0207014999596458
+  },
+  {
+   "asset": "GC=F",
+   "group": "commodity",
+   "sector": "Gold",
+   "industry": "",
+   "lead3": 0.02032069772287744
+  },
+  {
+   "asset": "DD",
+   "group": "S&P 500",
+   "sector": "Industrials",
+   "industry": "Industrial Conglomerates",
+   "lead3": 0.020197264307131244
+  },
+  {
+   "asset": "OVV",
+   "group": "S&P 400",
+   "sector": "Energy",
+   "industry": "Oil & Gas Exploration & Production",
+   "lead3": 0.01985077160489883
+  },
+  {
+   "asset": "XOP",
+   "group": "fund",
+   "sector": "Oil & gas producers",
+   "industry": "",
+   "lead3": 0.019005118866451048
+  },
+  {
+   "asset": "TKO",
+   "group": "S&P 500",
+   "sector": "Communication Services",
+   "industry": "Movies & Entertainment",
+   "lead3": 0.018914763972513737
+  },
+  {
+   "asset": "MOH",
+   "group": "S&P 400",
+   "sector": "Health Care",
+   "industry": "Managed Health Care",
+   "lead3": 0.018108931820512892
+  },
+  {
+   "asset": "LOPE",
+   "group": "S&P 400",
+   "sector": "Consumer Discretionary",
+   "industry": "Education Services",
+   "lead3": 0.01733665212462983
+  },
+  {
+   "asset": "MRVL",
+   "group": "S&P 500",
+   "sector": "Information Technology",
+   "industry": "Semiconductors",
+   "lead3": 0.01723604087638238
+  },
+  {
+   "asset": "CMI",
+   "group": "S&P 500",
+   "sector": "Industrials",
+   "industry": "Construction Machinery & Heavy Transportation Equipment",
+   "lead3": 0.01722164973099191
+  },
+  {
+   "asset": "HUM",
+   "group": "S&P 500",
+   "sector": "Health Care",
+   "industry": "Managed Health Care",
+   "lead3": 0.016963967167837622
+  },
+  {
+   "asset": "BIO",
+   "group": "S&P 400",
+   "sector": "Health Care",
+   "industry": "Life Sciences Tools & Services",
+   "lead3": 0.016629601986922437
+  },
+  {
+   "asset": "AN",
+   "group": "S&P 400",
+   "sector": "Consumer Discretionary",
+   "industry": "Automotive Retail",
+   "lead3": 0.016602574897262704
+  },
+  {
+   "asset": "VLO",
+   "group": "S&P 500",
+   "sector": "Energy",
+   "industry": "Oil & Gas Refining & Marketing",
+   "lead3": 0.016444912494506775
+  },
+  {
+   "asset": "CGNX",
+   "group": "S&P 400",
+   "sector": "Information Technology",
+   "industry": "Electronic Equipment & Instruments",
+   "lead3": 0.016414229418745326
+  },
+  {
+   "asset": "ELV",
+   "group": "S&P 500",
+   "sector": "Health Care",
+   "industry": "Managed Health Care",
+   "lead3": 0.016388802080594532
+  },
+  {
+   "asset": "RGLD",
+   "group": "S&P 400",
+   "sector": "Materials",
+   "industry": "Gold",
+   "lead3": 0.016378038047564762
+  }
+ ]
+}
