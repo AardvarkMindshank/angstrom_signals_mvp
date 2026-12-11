@@ -1,0 +1,3167 @@
+{
+ "chosen": "Plain 20%, bounce 5%",
+ "score": {
+  "dev|Smart 1.5x, bounce 0.5x": [
+   -0.02984728817164342,
+   1,
+   13
+  ],
+  "dev|Smart 1.5x, bounce 1x": [
+   -0.037246510309758535,
+   1,
+   13
+  ],
+  "dev|Smart 2x, bounce 0.5x": [
+   -0.022962046545790538,
+   1,
+   13
+  ],
+  "dev|Smart 2x, bounce 1x": [
+   -0.03239939836434037,
+   2,
+   13
+  ],
+  "dev|Smart 3x, bounce 0.5x": [
+   -0.01750191341802107,
+   4,
+   13
+  ],
+  "dev|Smart 3x, bounce 1x": [
+   -0.01859400362878126,
+   4,
+   13
+  ],
+  "dev|Plain 10%, bounce 5%": [
+   -0.031951334454137656,
+   3,
+   13
+  ],
+  "dev|Plain 20%, bounce 5%": [
+   -0.01470678959496545,
+   1,
+   13
+  ],
+  "eval|Smart 1.5x, bounce 0.5x": [
+   0.011541543275485016,
+   7,
+   14
+  ],
+  "eval|Smart 1.5x, bounce 1x": [
+   0.02818779847757431,
+   8,
+   14
+  ],
+  "eval|Smart 2x, bounce 0.5x": [
+   -0.011931624701409427,
+   7,
+   14
+  ],
+  "eval|Smart 2x, bounce 1x": [
+   -0.030500988305407144,
+   4,
+   14
+  ],
+  "eval|Smart 3x, bounce 0.5x": [
+   0.003185115613572183,
+   8,
+   14
+  ],
+  "eval|Smart 3x, bounce 1x": [
+   0.004389703073591249,
+   8,
+   14
+  ],
+  "eval|Plain 10%, bounce 5%": [
+   -0.008778081683418216,
+   6,
+   14
+  ],
+  "eval|Plain 20%, bounce 5%": [
+   -0.0050511025990203125,
+   7,
+   14
+  ]
+ },
+ "assets": {
+  "US stocks (S&P 500 TR)": {
+   "dev": {
+    "Hold": {
+     "growth": 0.10046404323036517,
+     "worst_fall": -0.5525024106969603,
+     "worst_12m": -0.4749598055064713,
+     "longest_under": 1541,
+     "invested": 1.0,
+     "switches_yr": 0.0,
+     "buybacks": 0,
+     "cheaper_share": NaN,
+     "median_saving": NaN,
+     "median_days_out": NaN
+    },
+    "Smart 1.5x, bounce 0.5x": {
+     "growth": 0.08916971796992046,
+     "worst_fall": -0.5175428764747033,
+     "worst_12m": -0.4658411728372067,
+     "longest_under": 1691,
+     "invested": 0.961687306501548,
+     "switches_yr": 5.267090973829446,
+     "buybacks": 81,
+     "cheaper_share": 0.345679012345679,
+     "median_saving": -0.002452059018878572,
+     "median_days_out": 2.0
+    },
+    "Smart 1.5x, bounce 1x": {
+     "growth": 0.0785137338356916,
+     "worst_fall": -0.5430166856909635,
+     "worst_12m": -0.47753145810227016,
+     "longest_under": 1802,
+     "invested": 0.9544633642930856,
+     "switches_yr": 5.267090973829446,
+     "buybacks": 81,
+     "cheaper_share": 0.2962962962962963,
+     "median_saving": -0.007775479281910025,
+     "median_days_out": 2.0
+    },
+    "Smart 2x, bounce 0.5x": {
+     "growth": 0.08354456680583744,
+     "worst_fall": -0.5501057436276631,
+     "worst_12m": -0.4973109900090993,
+     "longest_under": 1571,
+     "invested": 0.977296181630547,
+     "switches_yr": 3.576419797044686,
+     "buybacks": 55,
+     "cheaper_share": 0.2727272727272727,
+     "median_saving": -0.012488268053034934,
+     "median_days_out": 2.0
+    },
+    "Smart 2x, bounce 1x": {
+     "growth": 0.08297539745783689,
+     "worst_fall": -0.5501057436276631,
+     "worst_12m": -0.49731099000909873,
+     "longest_under": 1457,
+     "invested": 0.9714912280701754,
+     "switches_yr": 3.5113939825529643,
+     "buybacks": 54,
+     "cheaper_share": 0.2962962962962963,
+     "median_saving": -0.012464684610028698,
+     "median_days_out": 2.0
+    },
+    "Smart 3x, bounce 0.5x": {
+     "growth": 0.09724533841163896,
+     "worst_fall": -0.5917590278447044,
+     "worst_12m": -0.49756874132556084,
+     "longest_under": 1415,
+     "invested": 0.9882610939112487,
+     "switches_yr": 1.5606195478013174,
+     "buybacks": 24,
+     "cheaper_share": 0.3333333333333333,
+     "median_saving": -0.008941196160712872,
+     "median_days_out": 3.0
+    },
+    "Smart 3x, bounce 1x": {
+     "growth": 0.09111266591958889,
+     "worst_fall": -0.5917590278447048,
+     "worst_12m": -0.49756874132556106,
+     "longest_under": 1460,
+     "invested": 0.9841331269349846,
+     "switches_yr": 1.5606195478013174,
+     "buybacks": 24,
+     "cheaper_share": 0.25,
+     "median_saving": -0.01288567489329906,
+     "median_days_out": 3.0
+    },
+    "Plain 10%, bounce 5%": {
+     "growth": 0.09104600435819132,
+     "worst_fall": -0.6123787189918966,
+     "worst_12m": -0.550599855000887,
+     "longest_under": 1495,
+     "invested": 0.9829721362229102,
+     "switches_yr": 2.1458518782268117,
+     "buybacks": 33,
+     "cheaper_share": 0.30303030303030304,
+     "median_saving": -0.012441101167022461,
+     "median_days_out": 2.0
+    },
+    "Plain 20%, bounce 5%": {
+     "growth": 0.10286718887328017,
+     "worst_fall": -0.5668520299503376,
+     "worst_12m": -0.5028535941826922,
+     "longest_under": 1327,
+     "invested": 0.9938080495356038,
+     "switches_yr": 0.4551807014420509,
+     "buybacks": 7,
+     "cheaper_share": 0.42857142857142855,
+     "median_saving": -0.008376123386158119,
+     "median_days_out": 8.0
+    }
+   },
+   "eval": {
+    "Hold": {
+     "growth": 0.15664519931426324,
+     "worst_fall": -0.33790463651871716,
+     "worst_12m": -0.19654990835289288,
+     "longest_under": 488,
+     "invested": 1.0,
+     "switches_yr": 0.0,
+     "buybacks": 0,
+     "cheaper_share": NaN,
+     "median_saving": NaN,
+     "median_days_out": NaN
+    },
+    "Smart 1.5x, bounce 0.5x": {
+     "growth": 0.1560151936907801,
+     "worst_fall": -0.23324667115637565,
+     "worst_12m": -0.18413268318950637,
+     "longest_under": 496,
+     "invested": 0.9654481722583875,
+     "switches_yr": 6.299586064160056,
+     "buybacks": 25,
+     "cheaper_share": 0.36,
+     "median_saving": -0.011994949076318262,
+     "median_days_out": 2.0
+    },
+    "Smart 1.5x, bounce 1x": {
+     "growth": 0.13471782852575975,
+     "worst_fall": -0.24996697483359198,
+     "worst_12m": -0.18413268318950538,
+     "longest_under": 496,
+     "invested": 0.9584376564847271,
+     "switches_yr": 6.299586064160056,
+     "buybacks": 25,
+     "cheaper_share": 0.36,
+     "median_saving": -0.011994949076318262,
+     "median_days_out": 2.0
+    },
+    "Smart 2x, bounce 0.5x": {
+     "growth": 0.15817969307212199,
+     "worst_fall": -0.3132925458041991,
+     "worst_12m": -0.2693058549436623,
+     "longest_under": 541,
+     "invested": 0.9749624436654982,
+     "switches_yr": 3.779751638496033,
+     "buybacks": 15,
+     "cheaper_share": 0.26666666666666666,
+     "median_saving": -0.013755424102728231,
+     "median_days_out": 3.0
+    },
+    "Smart 2x, bounce 1x": {
+     "growth": 0.13919825411072106,
+     "worst_fall": -0.3132925458041995,
+     "worst_12m": -0.26930585494366266,
+     "longest_under": 541,
+     "invested": 0.970956434651978,
+     "switches_yr": 3.779751638496033,
+     "buybacks": 15,
+     "cheaper_share": 0.26666666666666666,
+     "median_saving": -0.013755424102728231,
+     "median_days_out": 3.0
+    },
+    "Smart 3x, bounce 0.5x": {
+     "growth": 0.1600004977620424,
+     "worst_fall": -0.24892553768610248,
+     "worst_12m": -0.20081585140676084,
+     "longest_under": 492,
+     "invested": 0.9819729594391587,
+     "switches_yr": 2.26785098309762,
+     "buybacks": 9,
+     "cheaper_share": 0.4444444444444444,
+     "median_saving": -0.012999296630593404,
+     "median_days_out": 2.0
+    },
+    "Smart 3x, bounce 1x": {
+     "growth": 0.14508545411185647,
+     "worst_fall": -0.2742953677695309,
+     "worst_12m": -0.20081585140676073,
+     "longest_under": 492,
+     "invested": 0.9809714571857787,
+     "switches_yr": 2.26785098309762,
+     "buybacks": 9,
+     "cheaper_share": 0.3333333333333333,
+     "median_saving": -0.012999296630593404,
+     "median_days_out": 2.0
+    },
+    "Plain 10%, bounce 5%": {
+     "growth": 0.15376059109842966,
+     "worst_fall": -0.28769993711380903,
+     "worst_12m": -0.24207392493835023,
+     "longest_under": 518,
+     "invested": 0.9834752128192289,
+     "switches_yr": 2.519834425664022,
+     "buybacks": 10,
+     "cheaper_share": 0.4,
+     "median_saving": -0.01585403973642141,
+     "median_days_out": 2.0
+    },
+    "Plain 20%, bounce 5%": {
+     "growth": 0.1768037242095979,
+     "worst_fall": -0.2663919167247314,
+     "worst_12m": -0.18313900687325735,
+     "longest_under": 480,
+     "invested": 0.9974962443665498,
+     "switches_yr": 0.5039668851328044,
+     "buybacks": 2,
+     "cheaper_share": 1.0,
+     "median_saving": 0.0668058599481523,
+     "median_days_out": 2.5
+    }
+   }
+  },
+  "Nasdaq": {
+   "dev": {
+    "Hold": {
+     "growth": 0.09850555581285403,
+     "worst_fall": -0.7793238628593402,
+     "worst_12m": -0.6283002823685084,
+     "longest_under": 3801,
+     "invested": 1.0,
+     "switches_yr": 0.0,
+     "buybacks": 0,
+     "cheaper_share": NaN,
+     "median_saving": NaN,
+     "median_days_out": NaN
+    },
+    "Smart 1.5x, bounce 0.5x": {
+     "growth": 0.08100212119116201,
+     "worst_fall": -0.8087858329986333,
+     "worst_12m": -0.714092095351774,
+     "longest_under": 4494,
+     "invested": 0.9443008225616921,
+     "switches_yr": 6.6942259346362825,
+     "buybacks": 113,
+     "cheaper_share": 0.3274336283185841,
+     "median_saving": -0.00632622628639079,
+     "median_days_out": 2.0
+    },
+    "Smart 1.5x, bounce 1x": {
+     "growth": 0.07896452382304164,
+     "worst_fall": -0.8220169003817062,
+     "worst_12m": -0.7140920953517735,
+     "longest_under": 4494,
+     "invested": 0.9277320799059929,
+     "switches_yr": 6.427641716000324,
+     "buybacks": 108,
+     "cheaper_share": 0.2962962962962963,
+     "median_saving": -0.008748078183583807,
+     "median_days_out": 2.5
+    },
+    "Smart 2x, bounce 0.5x": {
+     "growth": 0.08262752106752225,
+     "worst_fall": -0.79882212757684,
+     "worst_12m": -0.6070014979788176,
+     "longest_under": 4471,
+     "invested": 0.9654524089306697,
+     "switches_yr": 4.561552185548617,
+     "buybacks": 77,
+     "cheaper_share": 0.2987012987012987,
+     "median_saving": -0.007799596955411436,
+     "median_days_out": 2.0
+    },
+    "Smart 2x, bounce 1x": {
+     "growth": 0.0761519553089014,
+     "worst_fall": -0.8217216820194562,
+     "worst_12m": -0.6284013246844702,
+     "longest_under": 4731,
+     "invested": 0.9581668625146886,
+     "switches_yr": 4.50231124807396,
+     "buybacks": 76,
+     "cheaper_share": 0.2631578947368421,
+     "median_saving": -0.011079753528330016,
+     "median_days_out": 2.0
+    },
+    "Smart 3x, bounce 0.5x": {
+     "growth": 0.08487579161146419,
+     "worst_fall": -0.8264920639515085,
+     "worst_12m": -0.6872537049819347,
+     "longest_under": 4731,
+     "invested": 0.9834312573443008,
+     "switches_yr": 2.3696374989862945,
+     "buybacks": 40,
+     "cheaper_share": 0.225,
+     "median_saving": -0.011503119013917762,
+     "median_days_out": 2.0
+    },
+    "Smart 3x, bounce 1x": {
+     "growth": 0.08907804733789293,
+     "worst_fall": -0.8264920639515083,
+     "worst_12m": -0.6872537049819347,
+     "longest_under": 4731,
+     "invested": 0.9788484136310224,
+     "switches_yr": 2.310396561511637,
+     "buybacks": 39,
+     "cheaper_share": 0.28205128205128205,
+     "median_saving": -0.012544149507842661,
+     "median_days_out": 2.0
+    },
+    "Plain 10%, bounce 5%": {
+     "growth": 0.06771549419193201,
+     "worst_fall": -0.8226190885777447,
+     "worst_12m": -0.6854191176187272,
+     "longest_under": 4731,
+     "invested": 0.9656874265569918,
+     "switches_yr": 4.561552185548617,
+     "buybacks": 77,
+     "cheaper_share": 0.2727272727272727,
+     "median_saving": -0.015423601061623993,
+     "median_days_out": 2.0
+    },
+    "Plain 20%, bounce 5%": {
+     "growth": 0.08607090327644551,
+     "worst_fall": -0.8220528958515799,
+     "worst_12m": -0.6609431037325952,
+     "longest_under": 4436,
+     "invested": 0.9917743830787309,
+     "switches_yr": 1.1848187494931472,
+     "buybacks": 20,
+     "cheaper_share": 0.2,
+     "median_saving": -0.022417446569995447,
+     "median_days_out": 3.0
+    }
+   },
+   "eval": {
+    "Hold": {
+     "growth": 0.17099865075177134,
+     "worst_fall": -0.3639527990912025,
+     "worst_12m": -0.35284048785429145,
+     "longest_under": 569,
+     "invested": 1.0,
+     "switches_yr": 0.0,
+     "buybacks": 0,
+     "cheaper_share": NaN,
+     "median_saving": NaN,
+     "median_days_out": NaN
+    },
+    "Smart 1.5x, bounce 0.5x": {
+     "growth": 0.14523870886926638,
+     "worst_fall": -0.3903948590209575,
+     "worst_12m": -0.37539810798326034,
+     "longest_under": 654,
+     "invested": 0.9559339008512769,
+     "switches_yr": 7.0555363918592615,
+     "buybacks": 28,
+     "cheaper_share": 0.2857142857142857,
+     "median_saving": -0.014399911431080437,
+     "median_days_out": 2.0
+    },
+    "Smart 1.5x, bounce 1x": {
+     "growth": 0.1438311121233533,
+     "worst_fall": -0.3934156862111231,
+     "worst_12m": -0.37849324982442467,
+     "longest_under": 654,
+     "invested": 0.9419128693039559,
+     "switches_yr": 6.80355294929286,
+     "buybacks": 27,
+     "cheaper_share": 0.2962962962962963,
+     "median_saving": -0.012616435632453182,
+     "median_days_out": 2.0
+    },
+    "Smart 2x, bounce 0.5x": {
+     "growth": 0.18138992720730496,
+     "worst_fall": -0.38109759212498384,
+     "worst_12m": -0.37028481569619964,
+     "longest_under": 622,
+     "invested": 0.9699549323985979,
+     "switches_yr": 3.5277681959296308,
+     "buybacks": 14,
+     "cheaper_share": 0.5,
+     "median_saving": 0.0022104748630952797,
+     "median_days_out": 3.5
+    },
+    "Smart 2x, bounce 1x": {
+     "growth": 0.165067765754477,
+     "worst_fall": -0.38416449083710047,
+     "worst_12m": -0.37340529586103266,
+     "longest_under": 625,
+     "invested": 0.9609414121181773,
+     "switches_yr": 3.5277681959296308,
+     "buybacks": 14,
+     "cheaper_share": 0.35714285714285715,
+     "median_saving": -0.002405634005708146,
+     "median_days_out": 3.5
+    },
+    "Smart 3x, bounce 0.5x": {
+     "growth": 0.156642501182076,
+     "worst_fall": -0.371812986902061,
+     "worst_12m": -0.36083800014863165,
+     "longest_under": 570,
+     "invested": 0.9874812218327491,
+     "switches_yr": 2.26785098309762,
+     "buybacks": 9,
+     "cheaper_share": 0.3333333333333333,
+     "median_saving": -0.013623752092645214,
+     "median_days_out": 2.0
+    },
+    "Smart 3x, bounce 1x": {
+     "growth": 0.14708542387827772,
+     "worst_fall": -0.3718129869020631,
+     "worst_12m": -0.36083800014863376,
+     "longest_under": 570,
+     "invested": 0.9829744616925388,
+     "switches_yr": 2.26785098309762,
+     "buybacks": 9,
+     "cheaper_share": 0.2222222222222222,
+     "median_saving": -0.013623752092645214,
+     "median_days_out": 2.0
+    },
+    "Plain 10%, bounce 5%": {
+     "growth": 0.16472153642587384,
+     "worst_fall": -0.3740556213019772,
+     "worst_12m": -0.36311981536941584,
+     "longest_under": 629,
+     "invested": 0.9624436654982473,
+     "switches_yr": 4.787685408761642,
+     "buybacks": 19,
+     "cheaper_share": 0.2631578947368421,
+     "median_saving": -0.01503714410017043,
+     "median_days_out": 3.0
+    },
+    "Plain 20%, bounce 5%": {
+     "growth": 0.17854746434095592,
+     "worst_fall": -0.3738668426932824,
+     "worst_12m": -0.3629277386302494,
+     "longest_under": 583,
+     "invested": 0.9929894842263395,
+     "switches_yr": 1.259917212832011,
+     "buybacks": 5,
+     "cheaper_share": 0.6,
+     "median_saving": 0.0063794503773657585,
+     "median_days_out": 3.0
+    }
+   }
+  },
+  "Japan (Nikkei)": {
+   "dev": {
+    "Hold": {
+     "growth": 0.04341851982782097,
+     "worst_fall": -0.8187120117786122,
+     "worst_12m": -0.5660329518229035,
+     "longest_under": 7129,
+     "invested": 1.0,
+     "switches_yr": 0.0,
+     "buybacks": 0,
+     "cheaper_share": NaN,
+     "median_saving": NaN,
+     "median_days_out": NaN
+    },
+    "Smart 1.5x, bounce 0.5x": {
+     "growth": 0.01591927278185401,
+     "worst_fall": -0.8945490265354034,
+     "worst_12m": -0.5880681064352542,
+     "longest_under": 7129,
+     "invested": 0.9432736359850062,
+     "switches_yr": 7.180671796888165,
+     "buybacks": 175,
+     "cheaper_share": 0.28,
+     "median_saving": -0.010688662860349307,
+     "median_days_out": 2.0
+    },
+    "Smart 1.5x, bounce 1x": {
+     "growth": 0.01610951933662208,
+     "worst_fall": -0.8672827361958438,
+     "worst_12m": -0.5084886684589038,
+     "longest_under": 7129,
+     "invested": 0.929612661391087,
+     "switches_yr": 6.996025950682469,
+     "buybacks": 170,
+     "cheaper_share": 0.2647058823529412,
+     "median_saving": -0.011001507534664112,
+     "median_days_out": 2.0
+    },
+    "Smart 2x, bounce 0.5x": {
+     "growth": 0.03098661035285133,
+     "worst_fall": -0.8581173567901348,
+     "worst_12m": -0.5925154081201593,
+     "longest_under": 7129,
+     "invested": 0.9623490212411495,
+     "switches_yr": 4.4725327192046285,
+     "buybacks": 109,
+     "cheaper_share": 0.3669724770642202,
+     "median_saving": -0.007362518824912234,
+     "median_days_out": 3.0
+    },
+    "Smart 2x, bounce 1x": {
+     "growth": 0.03216938450927964,
+     "worst_fall": -0.8473618210766248,
+     "worst_12m": -0.5756266013586196,
+     "longest_under": 7129,
+     "invested": 0.9418575593502707,
+     "switches_yr": 4.328919283266865,
+     "buybacks": 105,
+     "cheaper_share": 0.3333333333333333,
+     "median_saving": -0.010688662860349307,
+     "median_days_out": 3.0
+    },
+    "Smart 3x, bounce 0.5x": {
+     "growth": 0.030446536134179025,
+     "worst_fall": -0.8836452662000058,
+     "worst_12m": -0.6114574792378265,
+     "longest_under": 7129,
+     "invested": 0.9806747188671386,
+     "switches_yr": 2.585041846879739,
+     "buybacks": 63,
+     "cheaper_share": 0.3492063492063492,
+     "median_saving": -0.008088348151185532,
+     "median_days_out": 2.0
+    },
+    "Smart 3x, bounce 1x": {
+     "growth": 0.029978269820450487,
+     "worst_fall": -0.8704817819087471,
+     "worst_12m": -0.6114574792378262,
+     "longest_under": 7129,
+     "invested": 0.9730112453144523,
+     "switches_yr": 2.5440094366118067,
+     "buybacks": 62,
+     "cheaper_share": 0.2903225806451613,
+     "median_saving": -0.008154958360940379,
+     "median_days_out": 2.0
+    },
+    "Plain 10%, bounce 5%": {
+     "growth": 0.0191651666417767,
+     "worst_fall": -0.9091040155541661,
+     "worst_12m": -0.5319223492433456,
+     "longest_under": 7129,
+     "invested": 0.9626822157434403,
+     "switches_yr": 4.185305847329102,
+     "buybacks": 102,
+     "cheaper_share": 0.35294117647058826,
+     "median_saving": -0.010004172152419999,
+     "median_days_out": 2.0
+    },
+    "Plain 20%, bounce 5%": {
+     "growth": 0.025227267773014317,
+     "worst_fall": -0.8958663463030184,
+     "worst_12m": -0.6038884770919413,
+     "longest_under": 7129,
+     "invested": 0.9885880882965431,
+     "switches_yr": 1.3130371285738358,
+     "buybacks": 32,
+     "cheaper_share": 0.3125,
+     "median_saving": -0.01992329938122095,
+     "median_days_out": 2.0
+    }
+   },
+   "eval": {
+    "Hold": {
+     "growth": 0.1457190605277623,
+     "worst_fall": -0.312690291439528,
+     "worst_12m": -0.2346340235223835,
+     "longest_under": 408,
+     "invested": 1.0,
+     "switches_yr": 0.0,
+     "buybacks": 0,
+     "cheaper_share": NaN,
+     "median_saving": NaN,
+     "median_days_out": NaN
+    },
+    "Smart 1.5x, bounce 0.5x": {
+     "growth": 0.11673756483315234,
+     "worst_fall": -0.30456090719989537,
+     "worst_12m": -0.24600833788220822,
+     "longest_under": 710,
+     "invested": 0.9462532299741602,
+     "switches_yr": 5.7976190476190474,
+     "buybacks": 23,
+     "cheaper_share": 0.2608695652173913,
+     "median_saving": -0.013470271513154053,
+     "median_days_out": 3.0
+    },
+    "Smart 1.5x, bounce 1x": {
+     "growth": 0.10833248176946975,
+     "worst_fall": -0.30456090719989515,
+     "worst_12m": -0.24562974425993644,
+     "longest_under": 710,
+     "invested": 0.9416020671834625,
+     "switches_yr": 5.7976190476190474,
+     "buybacks": 23,
+     "cheaper_share": 0.2608695652173913,
+     "median_saving": -0.013470271513154053,
+     "median_days_out": 4.0
+    },
+    "Smart 2x, bounce 0.5x": {
+     "growth": 0.1266104420099632,
+     "worst_fall": -0.29358058488707484,
+     "worst_12m": -0.27112357549301813,
+     "longest_under": 426,
+     "invested": 0.9705426356589147,
+     "switches_yr": 4.033126293995859,
+     "buybacks": 16,
+     "cheaper_share": 0.125,
+     "median_saving": -0.015713128945137766,
+     "median_days_out": 2.0
+    },
+    "Smart 2x, bounce 1x": {
+     "growth": 0.1276327512818678,
+     "worst_fall": -0.29358058488707484,
+     "worst_12m": -0.27112357549301813,
+     "longest_under": 426,
+     "invested": 0.9700258397932816,
+     "switches_yr": 4.033126293995859,
+     "buybacks": 16,
+     "cheaper_share": 0.1875,
+     "median_saving": -0.015713128945137766,
+     "median_days_out": 2.0
+    },
+    "Smart 3x, bounce 0.5x": {
+     "growth": 0.142642947284205,
+     "worst_fall": -0.2849784461295978,
+     "worst_12m": -0.2409175519720218,
+     "longest_under": 414,
+     "invested": 0.9870801033591732,
+     "switches_yr": 1.260351966873706,
+     "buybacks": 5,
+     "cheaper_share": 0.4,
+     "median_saving": -0.013517087670855243,
+     "median_days_out": 2.0
+    },
+    "Smart 3x, bounce 1x": {
+     "growth": 0.13446305065382513,
+     "worst_fall": -0.28473980196830373,
+     "worst_12m": -0.24053640216886008,
+     "longest_under": 414,
+     "invested": 0.986046511627907,
+     "switches_yr": 1.260351966873706,
+     "buybacks": 5,
+     "cheaper_share": 0.4,
+     "median_saving": -0.013517087670855243,
+     "median_days_out": 2.0
+    },
+    "Plain 10%, bounce 5%": {
+     "growth": 0.13180641633067847,
+     "worst_fall": -0.27272626738430505,
+     "worst_12m": -0.22121533941819327,
+     "longest_under": 708,
+     "invested": 0.9757105943152454,
+     "switches_yr": 3.528985507246377,
+     "buybacks": 14,
+     "cheaper_share": 0.21428571428571427,
+     "median_saving": -0.016341874324871886,
+     "median_days_out": 2.0
+    },
+    "Plain 20%, bounce 5%": {
+     "growth": 0.11942967664078563,
+     "worst_fall": -0.3414941684607785,
+     "worst_12m": -0.27270714887753833,
+     "longest_under": 408,
+     "invested": 0.992764857881137,
+     "switches_yr": 1.0082815734989647,
+     "buybacks": 4,
+     "cheaper_share": 0.0,
+     "median_saving": -0.02971695188099499,
+     "median_days_out": 2.5
+    }
+   }
+  },
+  "UK (FTSE 100)": {
+   "dev": {
+    "Hold": {
+     "growth": 0.05342444697502979,
+     "worst_fall": -0.5256991273898133,
+     "worst_12m": -0.42174704023784815,
+     "longest_under": 3826,
+     "invested": 1.0,
+     "switches_yr": 0.0,
+     "buybacks": 0,
+     "cheaper_share": NaN,
+     "median_saving": NaN,
+     "median_days_out": NaN
+    },
+    "Smart 1.5x, bounce 0.5x": {
+     "growth": 0.03209905301506599,
+     "worst_fall": -0.6057631935045971,
+     "worst_12m": -0.45911966164885265,
+     "longest_under": 4800,
+     "invested": 0.9472785242541563,
+     "switches_yr": 6.96152634480586,
+     "buybacks": 121,
+     "cheaper_share": 0.32231404958677684,
+     "median_saving": -0.004618588586467576,
+     "median_days_out": 2.0
+    },
+    "Smart 1.5x, bounce 1x": {
+     "growth": 0.045191814140718156,
+     "worst_fall": -0.48741758351229325,
+     "worst_12m": -0.4323175854546776,
+     "longest_under": 2917,
+     "invested": 0.9132316101115919,
+     "switches_yr": 6.414960226825235,
+     "buybacks": 111,
+     "cheaper_share": 0.3063063063063063,
+     "median_saving": -0.005305120277393938,
+     "median_days_out": 2.0
+    },
+    "Smart 2x, bounce 0.5x": {
+     "growth": 0.034440406059488504,
+     "worst_fall": -0.5060059223861219,
+     "worst_12m": -0.4491963141836659,
+     "longest_under": 4800,
+     "invested": 0.9711910726485994,
+     "switches_yr": 4.113629203748918,
+     "buybacks": 71,
+     "cheaper_share": 0.2676056338028169,
+     "median_saving": -0.008209598658619477,
+     "median_days_out": 2.0
+    },
+    "Smart 2x, bounce 1x": {
+     "growth": 0.0371529742461596,
+     "worst_fall": -0.5179536122725912,
+     "worst_12m": -0.46329530817116804,
+     "longest_under": 2917,
+     "invested": 0.9565019357777271,
+     "switches_yr": 4.0560959281720095,
+     "buybacks": 70,
+     "cheaper_share": 0.24285714285714285,
+     "median_saving": -0.008062404077375351,
+     "median_days_out": 2.0
+    },
+    "Smart 3x, bounce 0.5x": {
+     "growth": 0.04747679721112119,
+     "worst_fall": -0.5520959571599706,
+     "worst_12m": -0.4090842043452798,
+     "longest_under": 4348,
+     "invested": 0.9865634251878843,
+     "switches_yr": 1.9561313696148699,
+     "buybacks": 34,
+     "cheaper_share": 0.4117647058823529,
+     "median_saving": -0.0031743086909581386,
+     "median_days_out": 3.0
+    },
+    "Smart 3x, bounce 1x": {
+     "growth": 0.051068722848714554,
+     "worst_fall": -0.4826268394143527,
+     "worst_12m": -0.40133491742714467,
+     "longest_under": 2420,
+     "invested": 0.975518105215213,
+     "switches_yr": 1.8985980940379619,
+     "buybacks": 33,
+     "cheaper_share": 0.3939393939393939,
+     "median_saving": -0.0034856024592104795,
+     "median_days_out": 3.0
+    },
+    "Plain 10%, bounce 5%": {
+     "growth": 0.03306657883816211,
+     "worst_fall": -0.5849769514978997,
+     "worst_12m": -0.46980294649757703,
+     "longest_under": 5166,
+     "invested": 0.9809838305625143,
+     "switches_yr": 2.876663778845397,
+     "buybacks": 50,
+     "cheaper_share": 0.22,
+     "median_saving": -0.012271799576453413,
+     "median_days_out": 2.0
+    },
+    "Plain 20%, bounce 5%": {
+     "growth": 0.05382126451118974,
+     "worst_fall": -0.5353352595172735,
+     "worst_12m": -0.445298245460506,
+     "longest_under": 4542,
+     "invested": 0.9960145752675928,
+     "switches_yr": 0.5753327557690794,
+     "buybacks": 10,
+     "cheaper_share": 0.3,
+     "median_saving": -0.017199401452119734,
+     "median_days_out": 3.0
+    }
+   },
+   "eval": {
+    "Hold": {
+     "growth": 0.06095541425457096,
+     "worst_fall": -0.35031095166945647,
+     "worst_12m": -0.30713415912632847,
+     "longest_under": 867,
+     "invested": 1.0,
+     "switches_yr": 0.0,
+     "buybacks": 0,
+     "cheaper_share": NaN,
+     "median_saving": NaN,
+     "median_days_out": NaN
+    },
+    "Smart 1.5x, bounce 0.5x": {
+     "growth": 0.05628878544580895,
+     "worst_fall": -0.25825503072926825,
+     "worst_12m": -0.24551076747891898,
+     "longest_under": 668,
+     "invested": 0.9487051792828686,
+     "switches_yr": 6.549310344827586,
+     "buybacks": 26,
+     "cheaper_share": 0.2692307692307692,
+     "median_saving": -0.0060594311023883796,
+     "median_days_out": 2.0
+    },
+    "Smart 1.5x, bounce 1x": {
+     "growth": 0.05607393665167626,
+     "worst_fall": -0.182132904172008,
+     "worst_12m": -0.1680807514714937,
+     "longest_under": 432,
+     "invested": 0.9372509960159362,
+     "switches_yr": 6.297413793103448,
+     "buybacks": 25,
+     "cheaper_share": 0.2,
+     "median_saving": -0.007618064931418367,
+     "median_days_out": 2.0
+    },
+    "Smart 2x, bounce 0.5x": {
+     "growth": 0.05389233255052406,
+     "worst_fall": -0.25388451886389674,
+     "worst_12m": -0.22986861574994177,
+     "longest_under": 567,
+     "invested": 0.9795816733067729,
+     "switches_yr": 3.274655172413793,
+     "buybacks": 13,
+     "cheaper_share": 0.46153846153846156,
+     "median_saving": -0.006292248273219947,
+     "median_days_out": 2.0
+    },
+    "Smart 2x, bounce 1x": {
+     "growth": 0.04930394097130253,
+     "worst_fall": -0.27023713887517486,
+     "worst_12m": -0.24674759253544498,
+     "longest_under": 614,
+     "invested": 0.9750996015936255,
+     "switches_yr": 3.274655172413793,
+     "buybacks": 13,
+     "cheaper_share": 0.38461538461538464,
+     "median_saving": -0.006292248273219947,
+     "median_days_out": 2.0
+    },
+    "Smart 3x, bounce 0.5x": {
+     "growth": 0.051473078855636345,
+     "worst_fall": -0.3045308132868134,
+     "worst_12m": -0.28214510888967037,
+     "longest_under": 887,
+     "invested": 0.9865537848605578,
+     "switches_yr": 1.7632758620689655,
+     "buybacks": 7,
+     "cheaper_share": 0.2857142857142857,
+     "median_saving": -0.010203989988462725,
+     "median_days_out": 3.0
+    },
+    "Smart 3x, bounce 1x": {
+     "growth": 0.07866684260959267,
+     "worst_fall": -0.1482280538588736,
+     "worst_12m": -0.12081128922806617,
+     "longest_under": 303,
+     "invested": 0.9830677290836654,
+     "switches_yr": 1.5113793103448276,
+     "buybacks": 6,
+     "cheaper_share": 0.3333333333333333,
+     "median_saving": -0.006865840300129933,
+     "median_days_out": 2.5
+    },
+    "Plain 10%, bounce 5%": {
+     "growth": 0.05716435864410041,
+     "worst_fall": -0.27965844786139227,
+     "worst_12m": -0.256472153832518,
+     "longest_under": 640,
+     "invested": 0.9895418326693227,
+     "switches_yr": 1.2594827586206896,
+     "buybacks": 5,
+     "cheaper_share": 0.2,
+     "median_saving": -0.011099118036118183,
+     "median_days_out": 3.0
+    },
+    "Plain 20%, bounce 5%": {
+     "growth": 0.06695841318991569,
+     "worst_fall": -0.2631831449152513,
+     "worst_12m": -0.23946654520403787,
+     "longest_under": 579,
+     "invested": 0.9945219123505976,
+     "switches_yr": 0.25189655172413794,
+     "buybacks": 1,
+     "cheaper_share": 1.0,
+     "median_saving": 0.04563605098599188,
+     "median_days_out": 11.0
+    }
+   }
+  },
+  "Germany (DAX)": {
+   "dev": {
+    "Hold": {
+     "growth": 0.07837591662327736,
+     "worst_fall": -0.7268483450958194,
+     "worst_12m": -0.5824413812341285,
+     "longest_under": 1852,
+     "invested": 1.0,
+     "switches_yr": 0.0,
+     "buybacks": 0,
+     "cheaper_share": NaN,
+     "median_saving": NaN,
+     "median_days_out": NaN
+    },
+    "Smart 1.5x, bounce 0.5x": {
+     "growth": 0.06201119972885838,
+     "worst_fall": -0.7061910090866852,
+     "worst_12m": -0.6251755559949654,
+     "longest_under": 3357,
+     "invested": 0.9504440725962158,
+     "switches_yr": 6.503739316239316,
+     "buybacks": 100,
+     "cheaper_share": 0.4,
+     "median_saving": -0.008977830267124731,
+     "median_days_out": 2.0
+    },
+    "Smart 1.5x, bounce 1x": {
+     "growth": 0.0654184640642177,
+     "worst_fall": -0.7224580221156938,
+     "worst_12m": -0.6251755559949655,
+     "longest_under": 3060,
+     "invested": 0.9357703694169134,
+     "switches_yr": 6.37366452991453,
+     "buybacks": 98,
+     "cheaper_share": 0.3877551020408163,
+     "median_saving": -0.008977830267124731,
+     "median_days_out": 2.0
+    },
+    "Smart 2x, bounce 0.5x": {
+     "growth": 0.07168034033797022,
+     "worst_fall": -0.6985522576000811,
+     "worst_12m": -0.5694133238428982,
+     "longest_under": 1817,
+     "invested": 0.973741794310722,
+     "switches_yr": 3.967280982905983,
+     "buybacks": 61,
+     "cheaper_share": 0.3442622950819672,
+     "median_saving": -0.005217788769005471,
+     "median_days_out": 2.0
+    },
+    "Smart 2x, bounce 1x": {
+     "growth": 0.07177856443497821,
+     "worst_fall": -0.7196725928275196,
+     "worst_12m": -0.5698343431931768,
+     "longest_under": 1839,
+     "invested": 0.9595829579096409,
+     "switches_yr": 3.9022435897435894,
+     "buybacks": 60,
+     "cheaper_share": 0.35,
+     "median_saving": -0.005096283369607102,
+     "median_days_out": 2.0
+    },
+    "Smart 3x, bounce 0.5x": {
+     "growth": 0.0677396188477466,
+     "worst_fall": -0.7261047823717053,
+     "worst_12m": -0.6056305700255229,
+     "longest_under": 3443,
+     "invested": 0.9795340455657099,
+     "switches_yr": 2.1787526709401708,
+     "buybacks": 33,
+     "cheaper_share": 0.42424242424242425,
+     "median_saving": -0.006982824066143145,
+     "median_days_out": 3.0
+    },
+    "Smart 3x, bounce 1x": {
+     "growth": 0.07247106183948948,
+     "worst_fall": -0.7220480855483591,
+     "worst_12m": -0.6056305700255238,
+     "longest_under": 1849,
+     "invested": 0.9671772428884027,
+     "switches_yr": 2.1787526709401708,
+     "buybacks": 33,
+     "cheaper_share": 0.42424242424242425,
+     "median_saving": -0.006982824066143145,
+     "median_days_out": 3.0
+    },
+    "Plain 10%, bounce 5%": {
+     "growth": 0.04577439713063014,
+     "worst_fall": -0.7730275496476464,
+     "worst_12m": -0.6724828661511049,
+     "longest_under": 4775,
+     "invested": 0.9633157420517441,
+     "switches_yr": 5.04039797008547,
+     "buybacks": 77,
+     "cheaper_share": 0.24675324675324675,
+     "median_saving": -0.013652829939991395,
+     "median_days_out": 2.0
+    },
+    "Plain 20%, bounce 5%": {
+     "growth": 0.07250728519503125,
+     "worst_fall": -0.712334296930716,
+     "worst_12m": -0.5926801916233515,
+     "longest_under": 1832,
+     "invested": 0.9903462479083537,
+     "switches_yr": 1.3007478632478633,
+     "buybacks": 20,
+     "cheaper_share": 0.3,
+     "median_saving": -0.0168068089607859,
+     "median_days_out": 2.5
+    }
+   },
+   "eval": {
+    "Hold": {
+     "growth": 0.11542455849653455,
+     "worst_fall": -0.38779389651624485,
+     "worst_12m": -0.2838975019492459,
+     "longest_under": 350,
+     "invested": 1.0,
+     "switches_yr": 0.0,
+     "buybacks": 0,
+     "cheaper_share": NaN,
+     "median_saving": NaN,
+     "median_days_out": NaN
+    },
+    "Smart 1.5x, bounce 0.5x": {
+     "growth": 0.14620681139123648,
+     "worst_fall": -0.2546061796513692,
+     "worst_12m": -0.20266386953403293,
+     "longest_under": 647,
+     "invested": 0.9515331355093967,
+     "switches_yr": 6.297413793103448,
+     "buybacks": 25,
+     "cheaper_share": 0.36,
+     "median_saving": -0.008019460050686655,
+     "median_days_out": 2.0
+    },
+    "Smart 1.5x, bounce 1x": {
+     "growth": 0.11263070955906529,
+     "worst_fall": -0.3035581478909779,
+     "worst_12m": -0.2550270255856989,
+     "longest_under": 699,
+     "invested": 0.9376854599406528,
+     "switches_yr": 6.297413793103448,
+     "buybacks": 25,
+     "cheaper_share": 0.32,
+     "median_saving": -0.011980686801917884,
+     "median_days_out": 2.0
+    },
+    "Smart 2x, bounce 0.5x": {
+     "growth": 0.15728908684008847,
+     "worst_fall": -0.2663186652396835,
+     "worst_12m": -0.2338432966667835,
+     "longest_under": 403,
+     "invested": 0.9757665677546983,
+     "switches_yr": 3.0227586206896553,
+     "buybacks": 12,
+     "cheaper_share": 0.4166666666666667,
+     "median_saving": -0.008997709996974024,
+     "median_days_out": 2.0
+    },
+    "Smart 2x, bounce 1x": {
+     "growth": 0.13979299260007272,
+     "worst_fall": -0.2624619788997071,
+     "worst_12m": -0.2298158995503068,
+     "longest_under": 383,
+     "invested": 0.9589515331355094,
+     "switches_yr": 3.0227586206896553,
+     "buybacks": 12,
+     "cheaper_share": 0.4166666666666667,
+     "median_saving": -0.008997709996974024,
+     "median_days_out": 2.0
+    },
+    "Smart 3x, bounce 0.5x": {
+     "growth": 0.12509403978764522,
+     "worst_fall": -0.34985417185537715,
+     "worst_12m": -0.23438012334450242,
+     "longest_under": 277,
+     "invested": 0.9846686449060337,
+     "switches_yr": 1.7632758620689655,
+     "buybacks": 7,
+     "cheaper_share": 0.42857142857142855,
+     "median_saving": -0.006179426583786896,
+     "median_days_out": 3.0
+    },
+    "Smart 3x, bounce 1x": {
+     "growth": 0.09851693662810912,
+     "worst_fall": -0.36917209830505615,
+     "worst_12m": -0.2757146538044851,
+     "longest_under": 493,
+     "invested": 0.9812067260138477,
+     "switches_yr": 1.7632758620689655,
+     "buybacks": 7,
+     "cheaper_share": 0.2857142857142857,
+     "median_saving": -0.011470890524081456,
+     "median_days_out": 3.0
+    },
+    "Plain 10%, bounce 5%": {
+     "growth": 0.11666965215529546,
+     "worst_fall": -0.3153663551704553,
+     "worst_12m": -0.2697146028542473,
+     "longest_under": 559,
+     "invested": 0.9718100890207715,
+     "switches_yr": 2.518965517241379,
+     "buybacks": 10,
+     "cheaper_share": 0.3,
+     "median_saving": -0.015715842311315398,
+     "median_days_out": 2.5
+    },
+    "Plain 20%, bounce 5%": {
+     "growth": 0.13392528688501937,
+     "worst_fall": -0.2988427891396598,
+     "worst_12m": -0.257477727766968,
+     "longest_under": 542,
+     "invested": 0.9945598417408507,
+     "switches_yr": 0.5037931034482759,
+     "buybacks": 2,
+     "cheaper_share": 0.5,
+     "median_saving": 0.05898824837207417,
+     "median_days_out": 5.5
+    }
+   }
+  },
+  "Hong Kong (Hang Seng)": {
+   "dev": {
+    "Hold": {
+     "growth": 0.07355719397401361,
+     "worst_fall": -0.6518186042408528,
+     "worst_12m": -0.6376990665087388,
+     "longest_under": 2516,
+     "invested": 1.0,
+     "switches_yr": 0.0,
+     "buybacks": 0,
+     "cheaper_share": NaN,
+     "median_saving": NaN,
+     "median_days_out": NaN
+    },
+    "Smart 1.5x, bounce 0.5x": {
+     "growth": 0.07724887921613899,
+     "worst_fall": -0.6977037266921936,
+     "worst_12m": -0.6877855087980106,
+     "longest_under": 2752,
+     "invested": 0.9347188575800076,
+     "switches_yr": 6.550439730988101,
+     "buybacks": 104,
+     "cheaper_share": 0.375,
+     "median_saving": -0.0053680438450949275,
+     "median_days_out": 2.0
+    },
+    "Smart 1.5x, bounce 1x": {
+     "growth": 0.061353837581845205,
+     "worst_fall": -0.7127297908753005,
+     "worst_12m": -0.7033045720413749,
+     "longest_under": 2752,
+     "invested": 0.9078158867780186,
+     "switches_yr": 6.487454733574754,
+     "buybacks": 103,
+     "cheaper_share": 0.32038834951456313,
+     "median_saving": -0.006812837535507876,
+     "median_days_out": 2.0
+    },
+    "Smart 2x, bounce 0.5x": {
+     "growth": 0.052462595041738336,
+     "worst_fall": -0.7074788842670418,
+     "worst_12m": -0.6630991514286999,
+     "longest_under": 2752,
+     "invested": 0.9644268774703557,
+     "switches_yr": 4.471934816347646,
+     "buybacks": 71,
+     "cheaper_share": 0.30985915492957744,
+     "median_saving": -0.006896060152871808,
+     "median_days_out": 2.0
+    },
+    "Smart 2x, bounce 1x": {
+     "growth": 0.04473468223480115,
+     "worst_fall": -0.6875039768250768,
+     "worst_12m": -0.6444907666272274,
+     "longest_under": 2752,
+     "invested": 0.9515491521101619,
+     "switches_yr": 4.471934816347646,
+     "buybacks": 71,
+     "cheaper_share": 0.2535211267605634,
+     "median_saving": -0.008321789072823549,
+     "median_days_out": 2.0
+    },
+    "Smart 3x, bounce 0.5x": {
+     "growth": 0.05887817725834865,
+     "worst_fall": -0.7271063866598548,
+     "worst_12m": -0.6944519902360624,
+     "longest_under": 2752,
+     "invested": 0.9789621318373072,
+     "switches_yr": 2.7713398861872736,
+     "buybacks": 44,
+     "cheaper_share": 0.25,
+     "median_saving": -0.015081209481398461,
+     "median_days_out": 2.0
+    },
+    "Smart 3x, bounce 1x": {
+     "growth": 0.053260914047546404,
+     "worst_fall": -0.7271063866598553,
+     "worst_12m": -0.6944519902360626,
+     "longest_under": 2752,
+     "invested": 0.9727145225041438,
+     "switches_yr": 2.7713398861872736,
+     "buybacks": 44,
+     "cheaper_share": 0.22727272727272727,
+     "median_saving": -0.015081209481398461,
+     "median_days_out": 2.0
+    },
+    "Plain 10%, bounce 5%": {
+     "growth": 0.05762443212066937,
+     "worst_fall": -0.6113291327872106,
+     "worst_12m": -0.5498623408247593,
+     "longest_under": 2511,
+     "invested": 0.94377151600153,
+     "switches_yr": 5.605664769787894,
+     "buybacks": 89,
+     "cheaper_share": 0.2696629213483146,
+     "median_saving": -0.011816139273855164,
+     "median_days_out": 2.0
+    },
+    "Plain 20%, bounce 5%": {
+     "growth": 0.06523503039137712,
+     "worst_fall": -0.6646978045438079,
+     "worst_12m": -0.6182862046429075,
+     "longest_under": 2752,
+     "invested": 0.9878872880275404,
+     "switches_yr": 1.7005949301603724,
+     "buybacks": 27,
+     "cheaper_share": 0.3333333333333333,
+     "median_saving": -0.014738417974058171,
+     "median_days_out": 2.0
+    }
+   },
+   "eval": {
+    "Hold": {
+     "growth": -0.01534126174604622,
+     "worst_fall": -0.5275197639230563,
+     "worst_12m": -0.4212522955370236,
+     "longest_under": 1431,
+     "invested": 1.0,
+     "switches_yr": 0.0,
+     "buybacks": 0,
+     "cheaper_share": NaN,
+     "median_saving": NaN,
+     "median_days_out": NaN
+    },
+    "Smart 1.5x, bounce 0.5x": {
+     "growth": -0.03625761680226447,
+     "worst_fall": -0.5883668061468781,
+     "worst_12m": -0.42565946806958954,
+     "longest_under": 1431,
+     "invested": 0.9330265848670757,
+     "switches_yr": 8.060689655172414,
+     "buybacks": 32,
+     "cheaper_share": 0.25,
+     "median_saving": -0.012997243794991675,
+     "median_days_out": 2.0
+    },
+    "Smart 1.5x, bounce 1x": {
+     "growth": -0.052343122992947744,
+     "worst_fall": -0.58665284958561,
+     "worst_12m": -0.42326803137836955,
+     "longest_under": 1431,
+     "invested": 0.9233128834355828,
+     "switches_yr": 8.060689655172414,
+     "buybacks": 32,
+     "cheaper_share": 0.21875,
+     "median_saving": -0.012997243794991675,
+     "median_days_out": 2.0
+    },
+    "Smart 2x, bounce 0.5x": {
+     "growth": -0.03631130409593086,
+     "worst_fall": -0.6079008298077233,
+     "worst_12m": -0.4369446559557265,
+     "longest_under": 1431,
+     "invested": 0.9473415132924335,
+     "switches_yr": 6.045517241379311,
+     "buybacks": 24,
+     "cheaper_share": 0.16666666666666666,
+     "median_saving": -0.009937220885907094,
+     "median_days_out": 2.0
+    },
+    "Smart 2x, bounce 1x": {
+     "growth": -0.04871797751245721,
+     "worst_fall": -0.6062682089320162,
+     "worst_12m": -0.4346002084823619,
+     "longest_under": 1431,
+     "invested": 0.9376278118609407,
+     "switches_yr": 6.045517241379311,
+     "buybacks": 24,
+     "cheaper_share": 0.20833333333333334,
+     "median_saving": -0.008359462752104307,
+     "median_days_out": 2.0
+    },
+    "Smart 3x, bounce 0.5x": {
+     "growth": -0.0052522771314279515,
+     "worst_fall": -0.5322099310297808,
+     "worst_12m": -0.3923370288342486,
+     "longest_under": 1431,
+     "invested": 0.971881390593047,
+     "switches_yr": 2.7708620689655175,
+     "buybacks": 11,
+     "cheaper_share": 0.45454545454545453,
+     "median_saving": -0.0011042044999651779,
+     "median_days_out": 3.0
+    },
+    "Smart 3x, bounce 1x": {
+     "growth": -0.010118243545326089,
+     "worst_fall": -0.4884816608621778,
+     "worst_12m": -0.3557529705597293,
+     "longest_under": 1431,
+     "invested": 0.9529652351738241,
+     "switches_yr": 2.7708620689655175,
+     "buybacks": 11,
+     "cheaper_share": 0.36363636363636365,
+     "median_saving": -0.002655621897889038,
+     "median_days_out": 3.0
+    },
+    "Plain 10%, bounce 5%": {
+     "growth": -0.044766180692162205,
+     "worst_fall": -0.6008724587177313,
+     "worst_12m": -0.42757173969158957,
+     "longest_under": 1431,
+     "invested": 0.9279141104294478,
+     "switches_yr": 6.549310344827586,
+     "buybacks": 26,
+     "cheaper_share": 0.3076923076923077,
+     "median_saving": -0.011820724968252372,
+     "median_days_out": 2.5
+    },
+    "Plain 20%, bounce 5%": {
+     "growth": -0.02230738616268768,
+     "worst_fall": -0.5280842966757572,
+     "worst_12m": -0.3970351565723754,
+     "longest_under": 1431,
+     "invested": 0.9923312883435583,
+     "switches_yr": 1.7632758620689655,
+     "buybacks": 7,
+     "cheaper_share": 0.42857142857142855,
+     "median_saving": -0.012632764439455713,
+     "median_days_out": 2.0
+    }
+   }
+  },
+  "Emerging markets (EEM)": {
+   "dev": {
+    "Hold": {
+     "growth": 0.088243520094619,
+     "worst_fall": -0.6643429280875046,
+     "worst_12m": -0.6361058761724605,
+     "longest_under": 2486,
+     "invested": 1.0,
+     "switches_yr": 0.0,
+     "buybacks": 0,
+     "cheaper_share": NaN,
+     "median_saving": NaN,
+     "median_days_out": NaN
+    },
+    "Smart 1.5x, bounce 0.5x": {
+     "growth": 0.05695223280349748,
+     "worst_fall": -0.6895704702581413,
+     "worst_12m": -0.6634556778679819,
+     "longest_under": 2810,
+     "invested": 0.9512445470875032,
+     "switches_yr": 6.20272421722979,
+     "buybacks": 48,
+     "cheaper_share": 0.4166666666666667,
+     "median_saving": -0.00812299548193729,
+     "median_days_out": 3.0
+    },
+    "Smart 1.5x, bounce 1x": {
+     "growth": 0.05213631935470886,
+     "worst_fall": -0.6895704702581409,
+     "worst_12m": -0.6634556778679817,
+     "longest_under": 2810,
+     "invested": 0.9355914806261226,
+     "switches_yr": 6.073500796037502,
+     "buybacks": 47,
+     "cheaper_share": 0.3829787234042553,
+     "median_saving": -0.008093054508551134,
+     "median_days_out": 3.0
+    },
+    "Smart 2x, bounce 0.5x": {
+     "growth": 0.08071438679060505,
+     "worst_fall": -0.6697525773822481,
+     "worst_12m": -0.6419706106143976,
+     "longest_under": 2532,
+     "invested": 0.968437259430331,
+     "switches_yr": 3.747479214576331,
+     "buybacks": 29,
+     "cheaper_share": 0.4827586206896552,
+     "median_saving": -0.002572214235990966,
+     "median_days_out": 3.0
+    },
+    "Smart 2x, bounce 1x": {
+     "growth": 0.06726249387750838,
+     "worst_fall": -0.6697525773822481,
+     "worst_12m": -0.6419706106143976,
+     "longest_under": 2810,
+     "invested": 0.9599692070823711,
+     "switches_yr": 3.747479214576331,
+     "buybacks": 29,
+     "cheaper_share": 0.3793103448275862,
+     "median_saving": -0.009038960857110201,
+     "median_days_out": 3.0
+    },
+    "Smart 3x, bounce 0.5x": {
+     "growth": 0.060665650589845965,
+     "worst_fall": -0.7084492217623699,
+     "worst_12m": -0.6594873736646674,
+     "longest_under": 2810,
+     "invested": 0.985116756479343,
+     "switches_yr": 2.326021581461171,
+     "buybacks": 18,
+     "cheaper_share": 0.3333333333333333,
+     "median_saving": -0.021049035811899208,
+     "median_days_out": 3.0
+    },
+    "Smart 3x, bounce 1x": {
+     "growth": 0.059676994311250287,
+     "worst_fall": -0.7084492217623699,
+     "worst_12m": -0.6594873736646674,
+     "longest_under": 2810,
+     "invested": 0.9846035411855273,
+     "switches_yr": 2.326021581461171,
+     "buybacks": 18,
+     "cheaper_share": 0.2777777777777778,
+     "median_saving": -0.021049035811899208,
+     "median_days_out": 3.0
+    },
+    "Plain 10%, bounce 5%": {
+     "growth": 0.08445264877990177,
+     "worst_fall": -0.5598277738649382,
+     "worst_12m": -0.5043335431297417,
+     "longest_under": 813,
+     "invested": 0.9481652553246087,
+     "switches_yr": 5.68583053246064,
+     "buybacks": 44,
+     "cheaper_share": 0.4318181818181818,
+     "median_saving": -0.01312429813716609,
+     "median_days_out": 2.0
+    },
+    "Plain 20%, bounce 5%": {
+     "growth": 0.07329069326511406,
+     "worst_fall": -0.6735137475423401,
+     "worst_12m": -0.6488013199627394,
+     "longest_under": 2810,
+     "invested": 0.9876828329484219,
+     "switches_yr": 1.809127896692022,
+     "buybacks": 14,
+     "cheaper_share": 0.35714285714285715,
+     "median_saving": -0.018815261418793416,
+     "median_days_out": 3.0
+    }
+   },
+   "eval": {
+    "Hold": {
+     "growth": 0.0706872684210118,
+     "worst_fall": -0.39822312501775115,
+     "worst_12m": -0.33268782342997716,
+     "longest_under": 1148,
+     "invested": 1.0,
+     "switches_yr": 0.0,
+     "buybacks": 0,
+     "cheaper_share": NaN,
+     "median_saving": NaN,
+     "median_days_out": NaN
+    },
+    "Smart 1.5x, bounce 0.5x": {
+     "growth": 0.05536438298713353,
+     "worst_fall": -0.45683292519170016,
+     "worst_12m": -0.36157889161722223,
+     "longest_under": 1296,
+     "invested": 0.9454181271907862,
+     "switches_yr": 7.307519834425664,
+     "buybacks": 29,
+     "cheaper_share": 0.3103448275862069,
+     "median_saving": -0.011479785193971637,
+     "median_days_out": 2.0
+    },
+    "Smart 1.5x, bounce 1x": {
+     "growth": 0.036321688999717994,
+     "worst_fall": -0.4336996845407791,
+     "worst_12m": -0.3617521853615635,
+     "longest_under": 1309,
+     "invested": 0.9173760640961443,
+     "switches_yr": 7.307519834425664,
+     "buybacks": 29,
+     "cheaper_share": 0.2413793103448276,
+     "median_saving": -0.013844661673536152,
+     "median_days_out": 2.0
+    },
+    "Smart 2x, bounce 0.5x": {
+     "growth": 0.046876281185085134,
+     "worst_fall": -0.4039819528133193,
+     "worst_12m": -0.32703119195805963,
+     "longest_under": 1225,
+     "invested": 0.9689534301452178,
+     "switches_yr": 5.039668851328044,
+     "buybacks": 20,
+     "cheaper_share": 0.45,
+     "median_saving": -0.00840198983907281,
+     "median_days_out": 2.0
+    },
+    "Smart 2x, bounce 1x": {
+     "growth": 0.04252481522068985,
+     "worst_fall": -0.42046291629075716,
+     "worst_12m": -0.34563998140520247,
+     "longest_under": 1237,
+     "invested": 0.957436154231347,
+     "switches_yr": 5.039668851328044,
+     "buybacks": 20,
+     "cheaper_share": 0.4,
+     "median_saving": -0.011364911773742548,
+     "median_days_out": 2.0
+    },
+    "Smart 3x, bounce 0.5x": {
+     "growth": 0.08439113375414853,
+     "worst_fall": -0.3651311851354633,
+     "worst_12m": -0.2960945141828041,
+     "longest_under": 1161,
+     "invested": 0.9834752128192289,
+     "switches_yr": 3.0238013107968267,
+     "buybacks": 12,
+     "cheaper_share": 0.4166666666666667,
+     "median_saving": -0.005935701377948854,
+     "median_days_out": 2.0
+    },
+    "Smart 3x, bounce 1x": {
+     "growth": 0.07019121030701503,
+     "worst_fall": -0.38268644172565325,
+     "worst_12m": -0.31555875802253386,
+     "longest_under": 1178,
+     "invested": 0.9774661992989484,
+     "switches_yr": 3.0238013107968267,
+     "buybacks": 12,
+     "cheaper_share": 0.4166666666666667,
+     "median_saving": -0.005935701377948854,
+     "median_days_out": 2.0
+    },
+    "Plain 10%, bounce 5%": {
+     "growth": 0.033349380462817324,
+     "worst_fall": -0.5060473802656873,
+     "worst_12m": -0.4182860997717872,
+     "longest_under": 1339,
+     "invested": 0.971457185778668,
+     "switches_yr": 4.787685408761642,
+     "buybacks": 19,
+     "cheaper_share": 0.10526315789473684,
+     "median_saving": -0.01887530041223573,
+     "median_days_out": 2.0
+    },
+    "Plain 20%, bounce 5%": {
+     "growth": 0.07741376572625347,
+     "worst_fall": -0.4287314357928381,
+     "worst_12m": -0.3665185804981992,
+     "longest_under": 1178,
+     "invested": 0.9924887330996495,
+     "switches_yr": 1.0079337702656088,
+     "buybacks": 4,
+     "cheaper_share": 0.25,
+     "median_saving": -0.024865140515499595,
+     "median_days_out": 2.5
+    }
+   }
+  },
+  "Long Treasuries (VUSTX)": {
+   "dev": {
+    "Hold": {
+     "growth": 0.0727971679838777,
+     "worst_fall": -0.18421732346272524,
+     "worst_12m": -0.15436085125351062,
+     "longest_under": 624,
+     "invested": 1.0,
+     "switches_yr": 0.0,
+     "buybacks": 0,
+     "cheaper_share": NaN,
+     "median_saving": NaN,
+     "median_days_out": NaN
+    },
+    "Smart 1.5x, bounce 0.5x": {
+     "growth": 0.05876494321294867,
+     "worst_fall": -0.24526864322131825,
+     "worst_12m": -0.19873343967451207,
+     "longest_under": 629,
+     "invested": 0.9573215599705666,
+     "switches_yr": 5.68819297503174,
+     "buybacks": 92,
+     "cheaper_share": 0.33695652173913043,
+     "median_saving": -0.0026706667679865514,
+     "median_days_out": 2.0
+    },
+    "Smart 1.5x, bounce 1x": {
+     "growth": 0.06158831585894142,
+     "worst_fall": -0.24526864322131725,
+     "worst_12m": -0.19873343967451096,
+     "longest_under": 629,
+     "invested": 0.9448123620309051,
+     "switches_yr": 5.626364790520524,
+     "buybacks": 91,
+     "cheaper_share": 0.34065934065934067,
+     "median_saving": -0.002618177773846986,
+     "median_days_out": 2.0
+    },
+    "Smart 2x, bounce 0.5x": {
+     "growth": 0.06938011131054123,
+     "worst_fall": -0.20219410505416724,
+     "worst_12m": -0.16468196541523883,
+     "longest_under": 624,
+     "invested": 0.9666421388275693,
+     "switches_yr": 3.4005501481168006,
+     "buybacks": 55,
+     "cheaper_share": 0.4,
+     "median_saving": -0.002726560910549347,
+     "median_days_out": 2.0
+    },
+    "Smart 2x, bounce 1x": {
+     "growth": 0.07028088040448033,
+     "worst_fall": -0.20219410505416768,
+     "worst_12m": -0.16468196541524027,
+     "longest_under": 624,
+     "invested": 0.9598969830757911,
+     "switches_yr": 3.4005501481168006,
+     "buybacks": 55,
+     "cheaper_share": 0.4,
+     "median_saving": -0.002726560910549347,
+     "median_days_out": 2.0
+    },
+    "Smart 3x, bounce 0.5x": {
+     "growth": 0.07238426398821307,
+     "worst_fall": -0.17937282121720677,
+     "worst_12m": -0.14583856912581905,
+     "longest_under": 624,
+     "invested": 0.9825852342408634,
+     "switches_yr": 1.669360981802793,
+     "buybacks": 27,
+     "cheaper_share": 0.48148148148148145,
+     "median_saving": 0.0,
+     "median_days_out": 3.0
+    },
+    "Smart 3x, bounce 1x": {
+     "growth": 0.07304484062295757,
+     "worst_fall": -0.17937282121720766,
+     "worst_12m": -0.14583856912581916,
+     "longest_under": 624,
+     "invested": 0.9667647780230562,
+     "switches_yr": 1.669360981802793,
+     "buybacks": 27,
+     "cheaper_share": 0.48148148148148145,
+     "median_saving": 0.0,
+     "median_days_out": 3.0
+    },
+    "Plain 10%, bounce 5%": {
+     "growth": 0.07241913414863577,
+     "worst_fall": -0.18786006940943079,
+     "worst_12m": -0.15813691646066508,
+     "longest_under": 624,
+     "invested": 0.9952170713760118,
+     "switches_yr": 0.8037663986457892,
+     "buybacks": 13,
+     "cheaper_share": 0.5384615384615384,
+     "median_saving": 0.0008194587284472421,
+     "median_days_out": 2.0
+    },
+    "Plain 20%, bounce 5%": {
+     "growth": 0.0727971679838777,
+     "worst_fall": -0.18421732346272524,
+     "worst_12m": -0.15436085125351062,
+     "longest_under": 624,
+     "invested": 1.0,
+     "switches_yr": 0.0,
+     "buybacks": 0,
+     "cheaper_share": NaN,
+     "median_saving": NaN,
+     "median_days_out": NaN
+    }
+   },
+   "eval": {
+    "Hold": {
+     "growth": -0.014255584480658445,
+     "worst_fall": -0.46198872845212,
+     "worst_12m": -0.34608465135648014,
+     "longest_under": 1596,
+     "invested": 1.0,
+     "switches_yr": 0.0,
+     "buybacks": 0,
+     "cheaper_share": NaN,
+     "median_saving": NaN,
+     "median_days_out": NaN
+    },
+    "Smart 1.5x, bounce 0.5x": {
+     "growth": -0.024107108005522404,
+     "worst_fall": -0.4807603867804453,
+     "worst_12m": -0.33553625242430396,
+     "longest_under": 1596,
+     "invested": 0.9198798197295944,
+     "switches_yr": 7.0555363918592615,
+     "buybacks": 28,
+     "cheaper_share": 0.39285714285714285,
+     "median_saving": -0.004912839091485988,
+     "median_days_out": 3.0
+    },
+    "Smart 1.5x, bounce 1x": {
+     "growth": 0.0006872273024165487,
+     "worst_fall": -0.3183437562647279,
+     "worst_12m": -0.16031603799844674,
+     "longest_under": 1596,
+     "invested": 0.8477716574862293,
+     "switches_yr": 6.299586064160056,
+     "buybacks": 25,
+     "cheaper_share": 0.4,
+     "median_saving": -0.0050313985226471125,
+     "median_days_out": 3.0
+    },
+    "Smart 2x, bounce 0.5x": {
+     "growth": -0.03117384491667885,
+     "worst_fall": -0.512306933358667,
+     "worst_12m": -0.3687512793365316,
+     "longest_under": 1699,
+     "invested": 0.9684526790185278,
+     "switches_yr": 5.039668851328044,
+     "buybacks": 20,
+     "cheaper_share": 0.4,
+     "median_saving": -0.0032169407514325288,
+     "median_days_out": 2.0
+    },
+    "Smart 2x, bounce 1x": {
+     "growth": -0.03159919499818453,
+     "worst_fall": -0.512306933358667,
+     "worst_12m": -0.3687512793365316,
+     "longest_under": 1699,
+     "invested": 0.9674511767651477,
+     "switches_yr": 5.039668851328044,
+     "buybacks": 20,
+     "cheaper_share": 0.4,
+     "median_saving": -0.0032169407514325288,
+     "median_days_out": 2.0
+    },
+    "Smart 3x, bounce 0.5x": {
+     "growth": -0.01329564639947689,
+     "worst_fall": -0.45949708072383055,
+     "worst_12m": -0.3325977763910293,
+     "longest_under": 1596,
+     "invested": 0.9704556835252879,
+     "switches_yr": 2.519834425664022,
+     "buybacks": 10,
+     "cheaper_share": 0.4,
+     "median_saving": -0.003298364988291058,
+     "median_days_out": 3.0
+    },
+    "Smart 3x, bounce 1x": {
+     "growth": -0.012586742409370855,
+     "worst_fall": -0.4497203692064794,
+     "worst_12m": -0.3283271999766795,
+     "longest_under": 1596,
+     "invested": 0.9359038557836755,
+     "switches_yr": 2.519834425664022,
+     "buybacks": 10,
+     "cheaper_share": 0.4,
+     "median_saving": -0.006793223418266381,
+     "median_days_out": 3.0
+    },
+    "Plain 10%, bounce 5%": {
+     "growth": -0.019344311448234563,
+     "worst_fall": -0.47508031061302813,
+     "worst_12m": -0.3080756112325279,
+     "longest_under": 1699,
+     "invested": 0.9419128693039559,
+     "switches_yr": 3.0238013107968267,
+     "buybacks": 12,
+     "cheaper_share": 0.4166666666666667,
+     "median_saving": -0.002409465361530083,
+     "median_days_out": 3.5
+    },
+    "Plain 20%, bounce 5%": {
+     "growth": -0.024681856050707496,
+     "worst_fall": -0.5021776905198143,
+     "worst_12m": -0.37208781712867134,
+     "longest_under": 1596,
+     "invested": 0.9949924887330996,
+     "switches_yr": 1.0079337702656088,
+     "buybacks": 4,
+     "cheaper_share": 0.0,
+     "median_saving": -0.020324027294853275,
+     "median_days_out": 2.5
+    }
+   }
+  },
+  "REITs (VGSIX)": {
+   "dev": {
+    "Hold": {
+     "growth": 0.09448178252001305,
+     "worst_fall": -0.731259472004245,
+     "worst_12m": -0.618663834244313,
+     "longest_under": 1411,
+     "invested": 1.0,
+     "switches_yr": 0.0,
+     "buybacks": 0,
+     "cheaper_share": NaN,
+     "median_saving": NaN,
+     "median_days_out": NaN
+    },
+    "Smart 1.5x, bounce 0.5x": {
+     "growth": 0.0614553904547972,
+     "worst_fall": -0.8129405751783187,
+     "worst_12m": -0.7712117977106471,
+     "longest_under": 2995,
+     "invested": 0.9448790896159317,
+     "switches_yr": 6.802842788873913,
+     "buybacks": 76,
+     "cheaper_share": 0.3157894736842105,
+     "median_saving": -0.005618216730337133,
+     "median_days_out": 2.0
+    },
+    "Smart 1.5x, bounce 1x": {
+     "growth": 0.05513729386440569,
+     "worst_fall": -0.8147273457917884,
+     "worst_12m": -0.7712117977106474,
+     "longest_under": 2995,
+     "invested": 0.9317211948790897,
+     "switches_yr": 6.5790650655556915,
+     "buybacks": 73,
+     "cheaper_share": 0.273972602739726,
+     "median_saving": -0.006240126872171459,
+     "median_days_out": 2.0
+    },
+    "Smart 2x, bounce 0.5x": {
+     "growth": 0.07054000205834221,
+     "worst_fall": -0.7844432461480757,
+     "worst_12m": -0.6908947386217604,
+     "longest_under": 1990,
+     "invested": 0.957325746799431,
+     "switches_yr": 4.6545766450189925,
+     "buybacks": 52,
+     "cheaper_share": 0.3269230769230769,
+     "median_saving": -0.007476807492155069,
+     "median_days_out": 3.0
+    },
+    "Smart 2x, bounce 1x": {
+     "growth": 0.06459065163548439,
+     "worst_fall": -0.7844432461480757,
+     "worst_12m": -0.6908947386217605,
+     "longest_under": 1995,
+     "invested": 0.9482574679943101,
+     "switches_yr": 4.6545766450189925,
+     "buybacks": 52,
+     "cheaper_share": 0.2692307692307692,
+     "median_saving": -0.009213532657345702,
+     "median_days_out": 3.0
+    },
+    "Smart 3x, bounce 0.5x": {
+     "growth": 0.07671660475646247,
+     "worst_fall": -0.7379286545791339,
+     "worst_12m": -0.6407755354611506,
+     "longest_under": 1566,
+     "invested": 0.9834637268847796,
+     "switches_yr": 2.6853326798186496,
+     "buybacks": 30,
+     "cheaper_share": 0.23333333333333334,
+     "median_saving": -0.009670049087297627,
+     "median_days_out": 2.0
+    },
+    "Smart 3x, bounce 1x": {
+     "growth": 0.07743184758530886,
+     "worst_fall": -0.7379286545791335,
+     "worst_12m": -0.6407755354611502,
+     "longest_under": 1566,
+     "invested": 0.9813300142247511,
+     "switches_yr": 2.6853326798186496,
+     "buybacks": 30,
+     "cheaper_share": 0.23333333333333334,
+     "median_saving": -0.009670049087297627,
+     "median_days_out": 2.0
+    },
+    "Plain 10%, bounce 5%": {
+     "growth": 0.06161308879991245,
+     "worst_fall": -0.7248164652851459,
+     "worst_12m": -0.5772606914062831,
+     "longest_under": 2365,
+     "invested": 0.9591038406827881,
+     "switches_yr": 4.565065555691705,
+     "buybacks": 51,
+     "cheaper_share": 0.35294117647058826,
+     "median_saving": -0.018591263094215327,
+     "median_days_out": 2.0
+    },
+    "Plain 20%, bounce 5%": {
+     "growth": 0.10080315978945698,
+     "worst_fall": -0.6746564351730946,
+     "worst_12m": -0.5219606762858456,
+     "longest_under": 1021,
+     "invested": 0.9900426742532006,
+     "switches_yr": 0.8951108932728832,
+     "buybacks": 10,
+     "cheaper_share": 0.5,
+     "median_saving": -0.0057763284460249364,
+     "median_days_out": 4.5
+    }
+   },
+   "eval": {
+    "Hold": {
+     "growth": 0.072313800397801,
+     "worst_fall": -0.42352668015386896,
+     "worst_12m": -0.3114426309945838,
+     "longest_under": 1123,
+     "invested": 1.0,
+     "switches_yr": 0.0,
+     "buybacks": 0,
+     "cheaper_share": NaN,
+     "median_saving": NaN,
+     "median_days_out": NaN
+    },
+    "Smart 1.5x, bounce 0.5x": {
+     "growth": 0.09386526712142884,
+     "worst_fall": -0.33897462389186084,
+     "worst_12m": -0.2436939354669586,
+     "longest_under": 1240,
+     "invested": 0.9459188783174762,
+     "switches_yr": 6.047602621593653,
+     "buybacks": 24,
+     "cheaper_share": 0.375,
+     "median_saving": -0.007954537094803427,
+     "median_days_out": 2.5
+    },
+    "Smart 1.5x, bounce 1x": {
+     "growth": 0.08291150003153636,
+     "worst_fall": -0.3457233266788885,
+     "worst_12m": -0.25406308282703816,
+     "longest_under": 1240,
+     "invested": 0.927391086629945,
+     "switches_yr": 6.047602621593653,
+     "buybacks": 24,
+     "cheaper_share": 0.375,
+     "median_saving": -0.00702026704596137,
+     "median_days_out": 2.5
+    },
+    "Smart 2x, bounce 0.5x": {
+     "growth": 0.08364621638794212,
+     "worst_fall": -0.3820938492775724,
+     "worst_12m": -0.2619539902605358,
+     "longest_under": 677,
+     "invested": 0.9629444166249375,
+     "switches_yr": 3.5277681959296308,
+     "buybacks": 14,
+     "cheaper_share": 0.42857142857142855,
+     "median_saving": -0.006248684134237958,
+     "median_days_out": 2.5
+    },
+    "Smart 2x, bounce 1x": {
+     "growth": 0.08156917106560435,
+     "worst_fall": -0.3820938492775724,
+     "worst_12m": -0.2619539902605358,
+     "longest_under": 1076,
+     "invested": 0.9494241362043064,
+     "switches_yr": 3.5277681959296308,
+     "buybacks": 14,
+     "cheaper_share": 0.42857142857142855,
+     "median_saving": -0.006248684134237958,
+     "median_days_out": 2.5
+    },
+    "Smart 3x, bounce 0.5x": {
+     "growth": 0.08473210404488674,
+     "worst_fall": -0.3724301739758714,
+     "worst_12m": -0.281834303703582,
+     "longest_under": 1240,
+     "invested": 0.9814722083124687,
+     "switches_yr": 2.519834425664022,
+     "buybacks": 10,
+     "cheaper_share": 0.3,
+     "median_saving": -0.008227801959580061,
+     "median_days_out": 2.5
+    },
+    "Smart 3x, bounce 1x": {
+     "growth": 0.07355158767042114,
+     "worst_fall": -0.381034314957871,
+     "worst_12m": -0.2916805369721853,
+     "longest_under": 1240,
+     "invested": 0.971457185778668,
+     "switches_yr": 2.519834425664022,
+     "buybacks": 10,
+     "cheaper_share": 0.3,
+     "median_saving": -0.008227801959580061,
+     "median_days_out": 2.5
+    },
+    "Plain 10%, bounce 5%": {
+     "growth": 0.06755359012205187,
+     "worst_fall": -0.3705543717822365,
+     "worst_12m": -0.2844066037770918,
+     "longest_under": 1240,
+     "invested": 0.9664496745117677,
+     "switches_yr": 4.031735081062435,
+     "buybacks": 16,
+     "cheaper_share": 0.375,
+     "median_saving": -0.008548557920794342,
+     "median_days_out": 2.0
+    },
+    "Plain 20%, bounce 5%": {
+     "growth": 0.10622093168919267,
+     "worst_fall": -0.340588801717877,
+     "worst_12m": -0.2633768801062252,
+     "longest_under": 1114,
+     "invested": 0.9939909864797196,
+     "switches_yr": 1.0079337702656088,
+     "buybacks": 4,
+     "cheaper_share": 1.0,
+     "median_saving": 0.0057858978994659305,
+     "median_days_out": 2.5
+    }
+   }
+  },
+  "Gold": {
+   "dev": {
+    "Hold": {
+     "growth": 0.08972238140145183,
+     "worst_fall": -0.4436384412589528,
+     "worst_12m": -0.2913264769127287,
+     "longest_under": 1848,
+     "invested": 1.0,
+     "switches_yr": 0.0,
+     "buybacks": 0,
+     "cheaper_share": NaN,
+     "median_saving": NaN,
+     "median_days_out": NaN
+    },
+    "Smart 1.5x, bounce 0.5x": {
+     "growth": 0.07675690937142599,
+     "worst_fall": -0.445239024978329,
+     "worst_12m": -0.3054224554878531,
+     "longest_under": 1848,
+     "invested": 0.9314373897707231,
+     "switches_yr": 7.296156174334141,
+     "buybacks": 66,
+     "cheaper_share": 0.30303030303030304,
+     "median_saving": -0.005171588872410315,
+     "median_days_out": 2.0
+    },
+    "Smart 1.5x, bounce 1x": {
+     "growth": 0.068168503767146,
+     "worst_fall": -0.48433795185937567,
+     "worst_12m": -0.33587533279098036,
+     "longest_under": 1848,
+     "invested": 0.9087301587301587,
+     "switches_yr": 7.075060532687652,
+     "buybacks": 64,
+     "cheaper_share": 0.265625,
+     "median_saving": -0.005697245487490399,
+     "median_days_out": 2.0
+    },
+    "Smart 2x, bounce 0.5x": {
+     "growth": 0.07389584450222597,
+     "worst_fall": -0.4964674221766029,
+     "worst_12m": -0.33346221509414165,
+     "longest_under": 1848,
+     "invested": 0.9620811287477954,
+     "switches_yr": 4.090269370460049,
+     "buybacks": 37,
+     "cheaper_share": 0.2702702702702703,
+     "median_saving": -0.005430105543375641,
+     "median_days_out": 2.0
+    },
+    "Smart 2x, bounce 1x": {
+     "growth": 0.07520797581976457,
+     "worst_fall": -0.508018535731696,
+     "worst_12m": -0.33346221509414165,
+     "longest_under": 1848,
+     "invested": 0.9543650793650794,
+     "switches_yr": 3.979721549636804,
+     "buybacks": 36,
+     "cheaper_share": 0.2777777777777778,
+     "median_saving": -0.005870982599376462,
+     "median_days_out": 2.0
+    },
+    "Smart 3x, bounce 0.5x": {
+     "growth": 0.08911125785356844,
+     "worst_fall": -0.41410005596235777,
+     "worst_12m": -0.2947395494068066,
+     "longest_under": 1848,
+     "invested": 0.9759700176366843,
+     "switches_yr": 1.768765133171913,
+     "buybacks": 16,
+     "cheaper_share": 0.375,
+     "median_saving": -0.006637767984957299,
+     "median_days_out": 3.0
+    },
+    "Smart 3x, bounce 1x": {
+     "growth": 0.08614915247452037,
+     "worst_fall": -0.4316928393987661,
+     "worst_12m": -0.2947395494068066,
+     "longest_under": 1848,
+     "invested": 0.9737654320987654,
+     "switches_yr": 1.768765133171913,
+     "buybacks": 16,
+     "cheaper_share": 0.375,
+     "median_saving": -0.006637767984957299,
+     "median_days_out": 3.0
+    },
+    "Plain 10%, bounce 5%": {
+     "growth": 0.08156801022176041,
+     "worst_fall": -0.4973021694668077,
+     "worst_12m": -0.3148038733805173,
+     "longest_under": 1848,
+     "invested": 0.9713403880070547,
+     "switches_yr": 2.8742433414043584,
+     "buybacks": 26,
+     "cheaper_share": 0.38461538461538464,
+     "median_saving": -0.0066199867021726755,
+     "median_days_out": 2.0
+    },
+    "Plain 20%, bounce 5%": {
+     "growth": 0.08543256057525705,
+     "worst_fall": -0.4499059908051002,
+     "worst_12m": -0.3037927730628631,
+     "longest_under": 1848,
+     "invested": 0.9971340388007055,
+     "switches_yr": 0.5527391041162227,
+     "buybacks": 5,
+     "cheaper_share": 0.2,
+     "median_saving": -0.013989867711672987,
+     "median_days_out": 2.0
+    }
+   },
+   "eval": {
+    "Hold": {
+     "growth": 0.1447259949778379,
+     "worst_fall": -0.3390117390769054,
+     "worst_12m": -0.15137547559678788,
+     "longest_under": 836,
+     "invested": 1.0,
+     "switches_yr": 0.0,
+     "buybacks": 0,
+     "cheaper_share": NaN,
+     "median_saving": NaN,
+     "median_days_out": NaN
+    },
+    "Smart 1.5x, bounce 0.5x": {
+     "growth": 0.10569372285475898,
+     "worst_fall": -0.36094266983199863,
+     "worst_12m": -0.1862346419946621,
+     "longest_under": 921,
+     "invested": 0.9590204897551224,
+     "switches_yr": 6.549310344827586,
+     "buybacks": 26,
+     "cheaper_share": 0.34615384615384615,
+     "median_saving": -0.0055338794060739716,
+     "median_days_out": 2.0
+    },
+    "Smart 1.5x, bounce 1x": {
+     "growth": 0.09698076125269806,
+     "worst_fall": -0.3618648192140229,
+     "worst_12m": -0.21296260852323712,
+     "longest_under": 922,
+     "invested": 0.9545227386306847,
+     "switches_yr": 6.549310344827586,
+     "buybacks": 26,
+     "cheaper_share": 0.3076923076923077,
+     "median_saving": -0.0055338794060739716,
+     "median_days_out": 2.0
+    },
+    "Smart 2x, bounce 0.5x": {
+     "growth": 0.13156752864577204,
+     "worst_fall": -0.34578018718814263,
+     "worst_12m": -0.16818992914026987,
+     "longest_under": 899,
+     "invested": 0.9735132433783108,
+     "switches_yr": 4.030344827586207,
+     "buybacks": 16,
+     "cheaper_share": 0.375,
+     "median_saving": -0.004839283310067333,
+     "median_days_out": 2.0
+    },
+    "Smart 2x, bounce 1x": {
+     "growth": 0.12556781602858402,
+     "worst_fall": -0.34578018718814174,
+     "worst_12m": -0.16818992914026987,
+     "longest_under": 917,
+     "invested": 0.9715142428785607,
+     "switches_yr": 4.030344827586207,
+     "buybacks": 16,
+     "cheaper_share": 0.3125,
+     "median_saving": -0.006945844448740579,
+     "median_days_out": 2.0
+    },
+    "Smart 3x, bounce 0.5x": {
+     "growth": 0.12606328095069697,
+     "worst_fall": -0.3960048619485147,
+     "worst_12m": -0.22454736782317686,
+     "longest_under": 901,
+     "invested": 0.9810094952523738,
+     "switches_yr": 1.7632758620689655,
+     "buybacks": 7,
+     "cheaper_share": 0.42857142857142855,
+     "median_saving": -0.01160714801813545,
+     "median_days_out": 3.0
+    },
+    "Smart 3x, bounce 1x": {
+     "growth": 0.12343203417797466,
+     "worst_fall": -0.3960048619485149,
+     "worst_12m": -0.2245473678231773,
+     "longest_under": 916,
+     "invested": 0.9790104947526237,
+     "switches_yr": 1.7632758620689655,
+     "buybacks": 7,
+     "cheaper_share": 0.14285714285714285,
+     "median_saving": -0.014626637791664399,
+     "median_days_out": 3.0
+    },
+    "Plain 10%, bounce 5%": {
+     "growth": 0.10363215257869562,
+     "worst_fall": -0.3926627568673122,
+     "worst_12m": -0.2509469247674134,
+     "longest_under": 903,
+     "invested": 0.9715142428785607,
+     "switches_yr": 2.7708620689655175,
+     "buybacks": 11,
+     "cheaper_share": 0.18181818181818182,
+     "median_saving": -0.012381237484727192,
+     "median_days_out": 4.0
+    },
+    "Plain 20%, bounce 5%": {
+     "growth": 0.12958038679621464,
+     "worst_fall": -0.3526926197357696,
+     "worst_12m": -0.20165017164649623,
+     "longest_under": 898,
+     "invested": 0.9930034982508745,
+     "switches_yr": 0.7556896551724138,
+     "buybacks": 3,
+     "cheaper_share": 0.0,
+     "median_saving": -0.026536439785137755,
+     "median_days_out": 2.0
+    }
+   }
+  },
+  "Oil": {
+   "dev": {
+    "Hold": {
+     "growth": 0.01439235151351892,
+     "worst_fall": -0.8196021729255987,
+     "worst_12m": -0.6538346346125813,
+     "longest_under": 2639,
+     "invested": 1.0,
+     "switches_yr": 0.0,
+     "buybacks": 0,
+     "cheaper_share": NaN,
+     "median_saving": NaN,
+     "median_days_out": NaN
+    },
+    "Smart 1.5x, bounce 0.5x": {
+     "growth": 0.035012083861783116,
+     "worst_fall": -0.6737441372217843,
+     "worst_12m": -0.5401567966835912,
+     "longest_under": 1256,
+     "invested": 0.9192519251925193,
+     "switches_yr": 6.456300045324067,
+     "buybacks": 58,
+     "cheaper_share": 0.3793103448275862,
+     "median_saving": -0.007533131978269436,
+     "median_days_out": 3.0
+    },
+    "Smart 1.5x, bounce 1x": {
+     "growth": 0.06223160200738098,
+     "worst_fall": -0.6142865933998578,
+     "worst_12m": -0.5401567966835912,
+     "longest_under": 927,
+     "invested": 0.891969196919692,
+     "switches_yr": 6.014843631968575,
+     "buybacks": 54,
+     "cheaper_share": 0.2962962962962963,
+     "median_saving": -0.0107556648981737,
+     "median_days_out": 3.0
+    },
+    "Smart 2x, bounce 0.5x": {
+     "growth": 0.013776640431806264,
+     "worst_fall": -0.7768762231079213,
+     "worst_12m": -0.655954193174086,
+     "longest_under": 2639,
+     "invested": 0.9522552255225523,
+     "switches_yr": 4.304200030216045,
+     "buybacks": 39,
+     "cheaper_share": 0.28205128205128205,
+     "median_saving": -0.011504832271812981,
+     "median_days_out": 2.0
+    },
+    "Smart 2x, bounce 1x": {
+     "growth": 0.042124697007333456,
+     "worst_fall": -0.6904169207700569,
+     "worst_12m": -0.5479147191852487,
+     "longest_under": 1928,
+     "invested": 0.932013201320132,
+     "switches_yr": 4.028289771868862,
+     "buybacks": 36,
+     "cheaper_share": 0.2777777777777778,
+     "median_saving": -0.011404793143180325,
+     "median_days_out": 2.0
+    },
+    "Smart 3x, bounce 0.5x": {
+     "growth": 0.022577497640406285,
+     "worst_fall": -0.7866094907153861,
+     "worst_12m": -0.653559931464059,
+     "longest_under": 2639,
+     "invested": 0.9790979097909791,
+     "switches_yr": 1.986553860099713,
+     "buybacks": 18,
+     "cheaper_share": 0.5,
+     "median_saving": 0.005908110820933676,
+     "median_days_out": 3.5
+    },
+    "Smart 3x, bounce 1x": {
+     "growth": 0.050635007120248154,
+     "worst_fall": -0.811135326418966,
+     "worst_12m": -0.7195503730058098,
+     "longest_under": 2639,
+     "invested": 0.954015401540154,
+     "switches_yr": 1.7106436017525306,
+     "buybacks": 15,
+     "cheaper_share": 0.3333333333333333,
+     "median_saving": -0.011740553287183708,
+     "median_days_out": 2.0
+    },
+    "Plain 10%, bounce 5%": {
+     "growth": -0.007857628853435217,
+     "worst_fall": -0.7272813466771485,
+     "worst_12m": -0.6390706873609786,
+     "longest_under": 2639,
+     "invested": 0.8794279427942794,
+     "switches_yr": 11.25713854056504,
+     "buybacks": 102,
+     "cheaper_share": 0.2647058823529412,
+     "median_saving": -0.01673030898522543,
+     "median_days_out": 3.0
+    },
+    "Plain 20%, bounce 5%": {
+     "growth": -0.00010616456664347407,
+     "worst_fall": -0.8371430945420816,
+     "worst_12m": -0.6436904255906692,
+     "longest_under": 2639,
+     "invested": 0.9687568756875687,
+     "switches_yr": 3.476469255174498,
+     "buybacks": 31,
+     "cheaper_share": 0.2903225806451613,
+     "median_saving": -0.018996560578773636,
+     "median_days_out": 3.0
+    }
+   },
+   "eval": {
+    "Hold": {
+     "growth": 0.0669249590297678,
+     "worst_fall": -0.8490196113404787,
+     "worst_12m": -0.8476407809155969,
+     "longest_under": 1198,
+     "invested": 1.0,
+     "switches_yr": 0.0,
+     "buybacks": 0,
+     "cheaper_share": NaN,
+     "median_saving": NaN,
+     "median_days_out": NaN
+    },
+    "Smart 1.5x, bounce 0.5x": {
+     "growth": -0.0843964940730918,
+     "worst_fall": -0.8835041131552372,
+     "worst_12m": -0.882440212905799,
+     "longest_under": 1922,
+     "invested": 0.943471735867934,
+     "switches_yr": 7.808793103448276,
+     "buybacks": 31,
+     "cheaper_share": 0.16129032258064516,
+     "median_saving": -0.03730801914682269,
+     "median_days_out": 2.0
+    },
+    "Smart 1.5x, bounce 1x": {
+     "growth": -0.09189533882165613,
+     "worst_fall": -0.8863859614776037,
+     "worst_12m": -0.8853483797466304,
+     "longest_under": 1922,
+     "invested": 0.9404702351175588,
+     "switches_yr": 7.808793103448276,
+     "buybacks": 31,
+     "cheaper_share": 0.12903225806451613,
+     "median_saving": -0.03730801914682269,
+     "median_days_out": 2.0
+    },
+    "Smart 2x, bounce 0.5x": {
+     "growth": 0.02281612121918908,
+     "worst_fall": -0.7637042675047994,
+     "worst_12m": -0.7615462935578066,
+     "longest_under": 1198,
+     "invested": 0.9584792396198099,
+     "switches_yr": 6.045517241379311,
+     "buybacks": 24,
+     "cheaper_share": 0.125,
+     "median_saving": -0.018084206712720596,
+     "median_days_out": 2.0
+    },
+    "Smart 2x, bounce 1x": {
+     "growth": 0.026481115025444035,
+     "worst_fall": -0.8017911132280192,
+     "worst_12m": -0.7999809679105405,
+     "longest_under": 1198,
+     "invested": 0.951975987993997,
+     "switches_yr": 5.793620689655173,
+     "buybacks": 23,
+     "cheaper_share": 0.13043478260869565,
+     "median_saving": -0.016739667767776023,
+     "median_days_out": 2.0
+    },
+    "Smart 3x, bounce 0.5x": {
+     "growth": 0.007555922407431304,
+     "worst_fall": -0.8527419749347249,
+     "worst_12m": -0.8513971390453043,
+     "longest_under": 1198,
+     "invested": 0.983991995997999,
+     "switches_yr": 2.7708620689655175,
+     "buybacks": 11,
+     "cheaper_share": 0.2727272727272727,
+     "median_saving": -0.033787161957010925,
+     "median_days_out": 2.0
+    },
+    "Smart 3x, bounce 1x": {
+     "growth": 0.007555922407431304,
+     "worst_fall": -0.8527419749347249,
+     "worst_12m": -0.8513971390453043,
+     "longest_under": 1198,
+     "invested": 0.983991995997999,
+     "switches_yr": 2.7708620689655175,
+     "buybacks": 11,
+     "cheaper_share": 0.2727272727272727,
+     "median_saving": -0.033787161957010925,
+     "median_days_out": 2.0
+    },
+    "Plain 10%, bounce 5%": {
+     "growth": -0.032078978544103576,
+     "worst_fall": -0.7304262815324727,
+     "worst_12m": -0.6718858011511657,
+     "longest_under": 1198,
+     "invested": 0.8839419709854928,
+     "switches_yr": 14.61,
+     "buybacks": 58,
+     "cheaper_share": 0.3103448275862069,
+     "median_saving": -0.01711951275185475,
+     "median_days_out": 2.0
+    },
+    "Plain 20%, bounce 5%": {
+     "growth": -0.005321752515963563,
+     "worst_fall": -0.7904466988411473,
+     "worst_12m": -0.7823933318320095,
+     "longest_under": 1198,
+     "invested": 0.9639819909954978,
+     "switches_yr": 4.534137931034483,
+     "buybacks": 18,
+     "cheaper_share": 0.2777777777777778,
+     "median_saving": -0.02825589163043052,
+     "median_days_out": 2.0
+    }
+   }
+  },
+  "Copper": {
+   "dev": {
+    "Hold": {
+     "growth": 0.06462013625232088,
+     "worst_fall": -0.6940527324027205,
+     "worst_12m": -0.6289200711157501,
+     "longest_under": 1979,
+     "invested": 1.0,
+     "switches_yr": 0.0,
+     "buybacks": 0,
+     "cheaper_share": NaN,
+     "median_saving": NaN,
+     "median_days_out": NaN
+    },
+    "Smart 1.5x, bounce 0.5x": {
+     "growth": 0.04805133028049369,
+     "worst_fall": -0.7522429287319669,
+     "worst_12m": -0.6585822153071978,
+     "longest_under": 3172,
+     "invested": 0.9165198237885462,
+     "switches_yr": 6.9645127118644075,
+     "buybacks": 63,
+     "cheaper_share": 0.4126984126984127,
+     "median_saving": -0.007342934024008985,
+     "median_days_out": 2.0
+    },
+    "Smart 1.5x, bounce 1x": {
+     "growth": 0.038623820833259215,
+     "worst_fall": -0.7696431301929569,
+     "worst_12m": -0.6825602927264018,
+     "longest_under": 3172,
+     "invested": 0.8854625550660793,
+     "switches_yr": 6.632869249394673,
+     "buybacks": 60,
+     "cheaper_share": 0.3333333333333333,
+     "median_saving": -0.008417523775087754,
+     "median_days_out": 2.0
+    },
+    "Smart 2x, bounce 0.5x": {
+     "growth": 0.051486260569789444,
+     "worst_fall": -0.7114901125061122,
+     "worst_12m": -0.6037626279490873,
+     "longest_under": 1979,
+     "invested": 0.9607929515418502,
+     "switches_yr": 4.200817191283293,
+     "buybacks": 38,
+     "cheaper_share": 0.3684210526315789,
+     "median_saving": -0.0032944839606676712,
+     "median_days_out": 2.0
+    },
+    "Smart 2x, bounce 1x": {
+     "growth": 0.07028683483253872,
+     "worst_fall": -0.6291407799832868,
+     "worst_12m": -0.4345810488067604,
+     "longest_under": 1979,
+     "invested": 0.9491189427312775,
+     "switches_yr": 3.979721549636804,
+     "buybacks": 36,
+     "cheaper_share": 0.3333333333333333,
+     "median_saving": -0.006014574579465526,
+     "median_days_out": 2.0
+    },
+    "Smart 3x, bounce 0.5x": {
+     "growth": 0.06306883885527204,
+     "worst_fall": -0.6648348866621895,
+     "worst_12m": -0.5699848406385313,
+     "longest_under": 1979,
+     "invested": 0.9777533039647577,
+     "switches_yr": 2.210956416464891,
+     "buybacks": 20,
+     "cheaper_share": 0.4,
+     "median_saving": -0.006723359819730934,
+     "median_days_out": 2.0
+    },
+    "Smart 3x, bounce 1x": {
+     "growth": 0.0746502243440943,
+     "worst_fall": -0.5922501315890205,
+     "worst_12m": -0.4768589639350599,
+     "longest_under": 1979,
+     "invested": 0.9759911894273128,
+     "switches_yr": 2.1004085956416465,
+     "buybacks": 19,
+     "cheaper_share": 0.3684210526315789,
+     "median_saving": -0.007936563626580018,
+     "median_days_out": 2.0
+    },
+    "Plain 10%, bounce 5%": {
+     "growth": 0.06916575044263396,
+     "worst_fall": -0.6144385537141054,
+     "worst_12m": -0.4570227605581506,
+     "longest_under": 1979,
+     "invested": 0.9341409691629956,
+     "switches_yr": 6.30122578692494,
+     "buybacks": 57,
+     "cheaper_share": 0.40350877192982454,
+     "median_saving": -0.00629026060099469,
+     "median_days_out": 3.0
+    },
+    "Plain 20%, bounce 5%": {
+     "growth": 0.052127306763739334,
+     "worst_fall": -0.7312144223136587,
+     "worst_12m": -0.5975094366489568,
+     "longest_under": 3172,
+     "invested": 0.9865638766519824,
+     "switches_yr": 1.8793129539951574,
+     "buybacks": 17,
+     "cheaper_share": 0.35294117647058826,
+     "median_saving": -0.012771007281998648,
+     "median_days_out": 2.0
+    }
+   },
+   "eval": {
+    "Hold": {
+     "growth": 0.098239242549222,
+     "worst_fall": -0.34865082846225504,
+     "worst_12m": -0.2871234754285745,
+     "longest_under": 551,
+     "invested": 1.0,
+     "switches_yr": 0.0,
+     "buybacks": 0,
+     "cheaper_share": NaN,
+     "median_saving": NaN,
+     "median_days_out": NaN
+    },
+    "Smart 1.5x, bounce 0.5x": {
+     "growth": 0.11276782686915943,
+     "worst_fall": -0.31184046496885287,
+     "worst_12m": -0.2575537576681419,
+     "longest_under": 756,
+     "invested": 0.960519740129935,
+     "switches_yr": 5.037931034482758,
+     "buybacks": 20,
+     "cheaper_share": 0.35,
+     "median_saving": -0.004266044342272068,
+     "median_days_out": 2.0
+    },
+    "Smart 1.5x, bounce 1x": {
+     "growth": 0.11425679011190937,
+     "worst_fall": -0.29272907212922505,
+     "worst_12m": -0.226183774648554,
+     "longest_under": 757,
+     "invested": 0.9435282358820589,
+     "switches_yr": 4.91198275862069,
+     "buybacks": 19,
+     "cheaper_share": 0.3684210526315789,
+     "median_saving": -0.007190337083318177,
+     "median_days_out": 2.0
+    },
+    "Smart 2x, bounce 0.5x": {
+     "growth": 0.0855654121187126,
+     "worst_fall": -0.35875625765081,
+     "worst_12m": -0.3099394500369691,
+     "longest_under": 973,
+     "invested": 0.9750124937531235,
+     "switches_yr": 4.030344827586207,
+     "buybacks": 16,
+     "cheaper_share": 0.375,
+     "median_saving": -0.006846855137034313,
+     "median_days_out": 2.0
+    },
+    "Smart 2x, bounce 1x": {
+     "growth": 0.09025982338736038,
+     "worst_fall": -0.3587562576508112,
+     "worst_12m": -0.3099394500369699,
+     "longest_under": 973,
+     "invested": 0.9710144927536232,
+     "switches_yr": 3.904396551724138,
+     "buybacks": 15,
+     "cheaper_share": 0.4,
+     "median_saving": -0.006327920895974559,
+     "median_days_out": 2.0
+    },
+    "Smart 3x, bounce 0.5x": {
+     "growth": 0.08584388413121191,
+     "worst_fall": -0.35339629077164925,
+     "worst_12m": -0.3008202712336878,
+     "longest_under": 554,
+     "invested": 0.9820089955022488,
+     "switches_yr": 2.0151724137931035,
+     "buybacks": 8,
+     "cheaper_share": 0.25,
+     "median_saving": -0.013245606146902289,
+     "median_days_out": 2.0
+    },
+    "Smart 3x, bounce 1x": {
+     "growth": 0.08710915408360753,
+     "worst_fall": -0.3533962907716488,
+     "worst_12m": -0.2925825372776021,
+     "longest_under": 554,
+     "invested": 0.9795102448775612,
+     "switches_yr": 2.0151724137931035,
+     "buybacks": 8,
+     "cheaper_share": 0.25,
+     "median_saving": -0.008245496152532339,
+     "median_days_out": 2.0
+    },
+    "Plain 10%, bounce 5%": {
+     "growth": 0.10756160607992515,
+     "worst_fall": -0.3044718717035534,
+     "worst_12m": -0.28098016016545824,
+     "longest_under": 756,
+     "invested": 0.9500249875062469,
+     "switches_yr": 4.7860344827586205,
+     "buybacks": 19,
+     "cheaper_share": 0.47368421052631576,
+     "median_saving": -0.004447730972249042,
+     "median_days_out": 2.0
+    },
+    "Plain 20%, bounce 5%": {
+     "growth": 0.0858290682515459,
+     "worst_fall": -0.3539893758036825,
+     "worst_12m": -0.2929663094127367,
+     "longest_under": 554,
+     "invested": 0.9940029985007496,
+     "switches_yr": 1.5113793103448276,
+     "buybacks": 6,
+     "cheaper_share": 0.16666666666666666,
+     "median_saving": -0.010134310510847011,
+     "median_days_out": 2.0
+    }
+   }
+  },
+  "Bitcoin": {
+   "dev": {
+    "Hold": {
+     "growth": 0.732874614681706,
+     "worst_fall": -0.8339900882218974,
+     "worst_12m": -0.8331654966221959,
+     "longest_under": 380,
+     "invested": 1.0,
+     "switches_yr": 0.0,
+     "buybacks": 0,
+     "cheaper_share": NaN,
+     "median_saving": NaN,
+     "median_days_out": NaN
+    },
+    "Smart 1.5x, bounce 0.5x": {
+     "growth": 0.5259514646873709,
+     "worst_fall": -0.7997775890217516,
+     "worst_12m": -0.7993763417051618,
+     "longest_under": 564,
+     "invested": 0.9455872594558726,
+     "switches_yr": 9.701195219123505,
+     "buybacks": 20,
+     "cheaper_share": 0.25,
+     "median_saving": -0.03169612638697683,
+     "median_days_out": 2.0
+    },
+    "Smart 1.5x, bounce 1x": {
+     "growth": 0.5768936740574253,
+     "worst_fall": -0.7637009549216079,
+     "worst_12m": -0.7475685975381463,
+     "longest_under": 564,
+     "invested": 0.9309887193098872,
+     "switches_yr": 9.21613545816733,
+     "buybacks": 19,
+     "cheaper_share": 0.21052631578947367,
+     "median_saving": -0.03743102764166162,
+     "median_days_out": 2.0
+    },
+    "Smart 2x, bounce 0.5x": {
+     "growth": 0.6763150670513385,
+     "worst_fall": -0.7797689773038932,
+     "worst_12m": -0.778675062793827,
+     "longest_under": 389,
+     "invested": 0.9608493696084937,
+     "switches_yr": 5.820717131474103,
+     "buybacks": 12,
+     "cheaper_share": 0.3333333333333333,
+     "median_saving": -0.013760789850188582,
+     "median_days_out": 3.0
+    },
+    "Smart 2x, bounce 1x": {
+     "growth": 0.6434186136511819,
+     "worst_fall": -0.7653196691983976,
+     "worst_12m": -0.7492978229564695,
+     "longest_under": 393,
+     "invested": 0.9296615792966157,
+     "switches_yr": 5.820717131474103,
+     "buybacks": 12,
+     "cheaper_share": 0.25,
+     "median_saving": -0.019150505205023705,
+     "median_days_out": 3.0
+    },
+    "Smart 3x, bounce 0.5x": {
+     "growth": 0.6908607527314741,
+     "worst_fall": -0.8372339239240085,
+     "worst_12m": -0.8364254448542284,
+     "longest_under": 380,
+     "invested": 0.9880557398805574,
+     "switches_yr": 3.395418326693227,
+     "buybacks": 7,
+     "cheaper_share": 0.2857142857142857,
+     "median_saving": -0.01687056361099315,
+     "median_days_out": 2.0
+    },
+    "Smart 3x, bounce 1x": {
+     "growth": 0.6908607527314741,
+     "worst_fall": -0.8372339239240085,
+     "worst_12m": -0.8364254448542284,
+     "longest_under": 380,
+     "invested": 0.9880557398805574,
+     "switches_yr": 3.395418326693227,
+     "buybacks": 7,
+     "cheaper_share": 0.2857142857142857,
+     "median_saving": -0.01687056361099315,
+     "median_days_out": 2.0
+    },
+    "Plain 10%, bounce 5%": {
+     "growth": 0.7816676126106332,
+     "worst_fall": -0.6007383017263014,
+     "worst_12m": -0.5777527099573228,
+     "longest_under": 573,
+     "invested": 0.8699402786994028,
+     "switches_yr": 24.010458167330675,
+     "buybacks": 49,
+     "cheaper_share": 0.40816326530612246,
+     "median_saving": -0.009438622597101709,
+     "median_days_out": 3.0
+    },
+    "Plain 20%, bounce 5%": {
+     "growth": 0.5084026579949312,
+     "worst_fall": -0.7941367189365947,
+     "worst_12m": -0.7931141707620089,
+     "longest_under": 567,
+     "invested": 0.9243530192435302,
+     "switches_yr": 12.126494023904382,
+     "buybacks": 25,
+     "cheaper_share": 0.36,
+     "median_saving": -0.015340289422749454,
+     "median_days_out": 2.0
+    }
+   },
+   "eval": {
+    "Hold": {
+     "growth": 0.3694419383486076,
+     "worst_fall": -0.7663456370856908,
+     "worst_12m": -0.7628737229063433,
+     "longest_under": 846,
+     "invested": 1.0,
+     "switches_yr": 0.0,
+     "buybacks": 0,
+     "cheaper_share": NaN,
+     "median_saving": NaN,
+     "median_days_out": NaN
+    },
+    "Smart 1.5x, bounce 0.5x": {
+     "growth": 0.40921533607940974,
+     "worst_fall": -0.780271567624492,
+     "worst_12m": -0.7614579140601916,
+     "longest_under": 1100,
+     "invested": 0.9500344589937973,
+     "switches_yr": 7.806101344364013,
+     "buybacks": 31,
+     "cheaper_share": 0.4838709677419355,
+     "median_saving": -0.005375421381706769,
+     "median_days_out": 3.0
+    },
+    "Smart 1.5x, bounce 1x": {
+     "growth": 0.39438240853076856,
+     "worst_fall": -0.780271567624492,
+     "worst_12m": -0.7614579140601917,
+     "longest_under": 1100,
+     "invested": 0.9159200551343901,
+     "switches_yr": 7.806101344364013,
+     "buybacks": 31,
+     "cheaper_share": 0.4838709677419355,
+     "median_saving": -0.005375421381706769,
+     "median_days_out": 3.0
+    },
+    "Smart 2x, bounce 0.5x": {
+     "growth": 0.48556582759193967,
+     "worst_fall": -0.7818994082881602,
+     "worst_12m": -0.763225134184101,
+     "longest_under": 1098,
+     "invested": 0.9638180565127499,
+     "switches_yr": 4.784384694932782,
+     "buybacks": 19,
+     "cheaper_share": 0.42105263157894735,
+     "median_saving": -0.006255271839188614,
+     "median_days_out": 3.0
+    },
+    "Smart 2x, bounce 1x": {
+     "growth": 0.5026472307680085,
+     "worst_fall": -0.7186697278615949,
+     "worst_12m": -0.6945815831461353,
+     "longest_under": 841,
+     "invested": 0.8990351481736734,
+     "switches_yr": 4.532574974146846,
+     "buybacks": 18,
+     "cheaper_share": 0.3888888888888889,
+     "median_saving": -0.018663500918168152,
+     "median_days_out": 2.5
+    },
+    "Smart 3x, bounce 0.5x": {
+     "growth": 0.3399102894227011,
+     "worst_fall": -0.7822082568057309,
+     "worst_12m": -0.7789720482799851,
+     "longest_under": 1098,
+     "invested": 0.9803583735354927,
+     "switches_yr": 3.2735263702171666,
+     "buybacks": 13,
+     "cheaper_share": 0.23076923076923078,
+     "median_saving": -0.02734179845088769,
+     "median_days_out": 2.0
+    },
+    "Smart 3x, bounce 1x": {
+     "growth": 0.34179692523212934,
+     "worst_fall": -0.7822082568057309,
+     "worst_12m": -0.7789720482799851,
+     "longest_under": 1098,
+     "invested": 0.9793246037215714,
+     "switches_yr": 3.2735263702171666,
+     "buybacks": 13,
+     "cheaper_share": 0.23076923076923078,
+     "median_saving": -0.02734179845088769,
+     "median_days_out": 2.0
+    },
+    "Plain 10%, bounce 5%": {
+     "growth": 0.341016269558152,
+     "worst_fall": -0.7188559709965328,
+     "worst_12m": -0.6944439801870161,
+     "longest_under": 872,
+     "invested": 0.8773259820813232,
+     "switches_yr": 19.641158221302998,
+     "buybacks": 78,
+     "cheaper_share": 0.38461538461538464,
+     "median_saving": -0.010697388376410322,
+     "median_days_out": 2.0
+    },
+    "Plain 20%, bounce 5%": {
+     "growth": 0.3702113933168687,
+     "worst_fall": -0.7936682737174278,
+     "worst_12m": -0.7918351540225467,
+     "longest_under": 1098,
+     "invested": 0.9638180565127499,
+     "switches_yr": 7.302481902792141,
+     "buybacks": 29,
+     "cheaper_share": 0.41379310344827586,
+     "median_saving": -0.015635887364934264,
+     "median_days_out": 2.0
+    }
+   }
+  },
+  "Ether": {
+   "eval": {
+    "Hold": {
+     "growth": 0.3412572457278762,
+     "worst_fall": -0.7935123166505245,
+     "worst_12m": -0.7676549517650108,
+     "longest_under": 1382,
+     "invested": 1.0,
+     "switches_yr": 0.0,
+     "buybacks": 0,
+     "cheaper_share": NaN,
+     "median_saving": NaN,
+     "median_days_out": NaN
+    },
+    "Smart 1.5x, bounce 0.5x": {
+     "growth": 0.5415617529114347,
+     "worst_fall": -0.6950941644337705,
+     "worst_12m": -0.665035287423941,
+     "longest_under": 845,
+     "invested": 0.9362508614748449,
+     "switches_yr": 8.309720785935884,
+     "buybacks": 33,
+     "cheaper_share": 0.5151515151515151,
+     "median_saving": 0.0017054182509262938,
+     "median_days_out": 3.0
+    },
+    "Smart 1.5x, bounce 1x": {
+     "growth": 0.4686048363748194,
+     "worst_fall": -0.7133555909120018,
+     "worst_12m": -0.659572973443501,
+     "longest_under": 848,
+     "invested": 0.8728463128876637,
+     "switches_yr": 7.680196483971045,
+     "buybacks": 30,
+     "cheaper_share": 0.4,
+     "median_saving": -0.006784513060623998,
+     "median_days_out": 3.0
+    },
+    "Smart 2x, bounce 0.5x": {
+     "growth": 0.36888796286602954,
+     "worst_fall": -0.7745273145708054,
+     "worst_12m": -0.7135788390953623,
+     "longest_under": 1530,
+     "invested": 0.9648518263266712,
+     "switches_yr": 5.539813857290589,
+     "buybacks": 22,
+     "cheaper_share": 0.6363636363636364,
+     "median_saving": 0.005363692025561029,
+     "median_days_out": 2.5
+    },
+    "Smart 2x, bounce 1x": {
+     "growth": 0.32633732590697817,
+     "worst_fall": -0.7745273145708058,
+     "worst_12m": -0.7135788390953628,
+     "longest_under": 1550,
+     "invested": 0.9458993797381117,
+     "switches_yr": 5.539813857290589,
+     "buybacks": 22,
+     "cheaper_share": 0.5454545454545454,
+     "median_saving": 0.002287837576783025,
+     "median_days_out": 2.5
+    },
+    "Smart 3x, bounce 0.5x": {
+     "growth": 0.35139992983935153,
+     "worst_fall": -0.8087313480047794,
+     "worst_12m": -0.7940161394750846,
+     "longest_under": 1859,
+     "invested": 0.9796691936595452,
+     "switches_yr": 3.0217166494312306,
+     "buybacks": 12,
+     "cheaper_share": 0.4166666666666667,
+     "median_saving": -0.01688803576726583,
+     "median_days_out": 3.5
+    },
+    "Smart 3x, bounce 1x": {
+     "growth": 0.36998769822291355,
+     "worst_fall": -0.8087313480047794,
+     "worst_12m": -0.7940161394750846,
+     "longest_under": 1859,
+     "invested": 0.9703652653342523,
+     "switches_yr": 2.895811789038263,
+     "buybacks": 11,
+     "cheaper_share": 0.36363636363636365,
+     "median_saving": -0.024475226127556038,
+     "median_days_out": 3.0
+    },
+    "Plain 10%, bounce 5%": {
+     "growth": 0.29036587814591885,
+     "worst_fall": -0.7869110502841031,
+     "worst_12m": -0.7101278293030252,
+     "longest_under": 1923,
+     "invested": 0.8580289455547898,
+     "switches_yr": 27.950879007238886,
+     "buybacks": 111,
+     "cheaper_share": 0.3333333333333333,
+     "median_saving": -0.013852498333028596,
+     "median_days_out": 3.0
+    },
+    "Plain 20%, bounce 5%": {
+     "growth": 0.45959348370757813,
+     "worst_fall": -0.7000544075504107,
+     "worst_12m": -0.6763497011930253,
+     "longest_under": 843,
+     "invested": 0.9417643004824259,
+     "switches_yr": 10.827817993795243,
+     "buybacks": 43,
+     "cheaper_share": 0.5813953488372093,
+     "median_saving": 0.0034465561380960796,
+     "median_days_out": 2.0
+    }
+   }
+  }
+ },
+ "shares": {
+  "dev|Smart 1.5x, bounce 0.5x": {
+   "n": 468,
+   "better": 79,
+   "smaller_fall": 214
+  },
+  "dev|Smart 1.5x, bounce 1x": {
+   "n": 468,
+   "better": 101,
+   "smaller_fall": 236
+  },
+  "dev|Smart 2x, bounce 0.5x": {
+   "n": 468,
+   "better": 106,
+   "smaller_fall": 193
+  },
+  "dev|Smart 2x, bounce 1x": {
+   "n": 468,
+   "better": 91,
+   "smaller_fall": 186
+  },
+  "dev|Smart 3x, bounce 0.5x": {
+   "n": 468,
+   "better": 122,
+   "smaller_fall": 183
+  },
+  "dev|Smart 3x, bounce 1x": {
+   "n": 468,
+   "better": 112,
+   "smaller_fall": 167
+  },
+  "dev|Plain 10%, bounce 5%": {
+   "n": 468,
+   "better": 88,
+   "smaller_fall": 247
+  },
+  "dev|Plain 20%, bounce 5%": {
+   "n": 468,
+   "better": 137,
+   "smaller_fall": 215
+  },
+  "eval|Smart 1.5x, bounce 0.5x": {
+   "n": 498,
+   "better": 260,
+   "smaller_fall": 308
+  },
+  "eval|Smart 1.5x, bounce 1x": {
+   "n": 498,
+   "better": 224,
+   "smaller_fall": 301
+  },
+  "eval|Smart 2x, bounce 0.5x": {
+   "n": 498,
+   "better": 281,
+   "smaller_fall": 320
+  },
+  "eval|Smart 2x, bounce 1x": {
+   "n": 498,
+   "better": 252,
+   "smaller_fall": 309
+  },
+  "eval|Smart 3x, bounce 0.5x": {
+   "n": 498,
+   "better": 276,
+   "smaller_fall": 273
+  },
+  "eval|Smart 3x, bounce 1x": {
+   "n": 498,
+   "better": 236,
+   "smaller_fall": 262
+  },
+  "eval|Plain 10%, bounce 5%": {
+   "n": 498,
+   "better": 186,
+   "smaller_fall": 295
+  },
+  "eval|Plain 20%, bounce 5%": {
+   "n": 498,
+   "better": 293,
+   "smaller_fall": 295
+  }
+ }
+}
