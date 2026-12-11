@@ -1,0 +1,102 @@
+{
+ "title": "S&P 500 Drops 2.5% as Dow Falls 1,300 on Inflation",
+ "pair": "bridge",
+ "narrator": "cat",
+ "source": "ai",
+ "lines": [
+  {
+   "who": "cat",
+   "text": "The S&P 500 fell 2.5 percent and the Dow dropped 1,300 points as inflation stayed high.",
+   "scene": "headline",
+   "cont": false
+  },
+  {
+   "who": "cat",
+   "text": "Reports came from Go Skagit and 22 other sources.",
+   "scene": "headline",
+   "cont": true
+  },
+  {
+   "who": "cap",
+   "text": "Sounds like the deck just tilted.",
+   "scene": "headline",
+   "cont": false
+  },
+  {
+   "who": "cat",
+   "text": "Go Skagit, The Journal, LancasterOnline, Idaho State Journal, Oskaloosa Herald and Boston Herald carried the story among the six outlets listed.",
+   "scene": "sources",
+   "cont": false
+  },
+  {
+   "who": "cap",
+   "text": "Six voices and still the same note.",
+   "scene": "sources",
+   "cont": false
+  },
+  {
+   "who": "cat",
+   "text": "Since the news the S&P 500 tracking SPY is down 0.8 percent.",
+   "scene": "chart",
+   "cont": false
+  },
+  {
+   "who": "cat",
+   "text": "Crypto market sentiment sits at minus 22 and stock market sentiment at minus 41.",
+   "scene": "chart",
+   "cont": true
+  },
+  {
+   "who": "cap",
+   "text": "Your sunny spot just went behind a cloud.",
+   "scene": "chart",
+   "cont": false
+  },
+  {
+   "who": "cat",
+   "text": "Market Navi now shows the stock market news sentiment at minus 41 and crypto market news sentiment at minus 21.",
+   "scene": "readings",
+   "cont": false
+  }
+ ],
+ "opening": "open3",
+ "ending": "end1",
+ "seconds": 83.322,
+ "rejected": [
+  {
+   "why": "numbers not in the facts: ['10']",
+   "lines": [
+    {
+     "who": "cat",
+     "text": "The S&P 500 fell 2.5 percent and the Dow Jones industrial average dropped 1,300 points. The moves came as inflation remained high. Reports were issued by Go Skagit and 22 other sources.",
+     "scene": "headline"
+    },
+    {
+     "who": "cap",
+     "text": "You always pick the sunniest spot for the bad news.",
+     "scene": "headline"
+    },
+    {
+     "who": "cat",
+     "text": "Go Skagit, The Journal, LancasterOnline, Idaho State Journal, Oskaloosa Herald and Boston Herald reported it at 10 Dec 2026 16:39 UTC. The S&P 500 is down another 0.8 percent since the news broke.",
+     "scene": "sources"
+    },
+    {
+     "who": "cap",
+     "text": "At least the biscuits are still where you left them.",
+     "scene": "sources"
+    },
+    {
+     "who": "cat",
+     "text": "Market Navi shows stock market news sentiment at minus 41 and crypto market news sentiment at minus 21. Those are the readings right now.",
+     "scene": "readings"
+    },
+    {
+     "who": "cap",
+     "text": "You do like to keep the deck fully inventoried.",
+     "scene": "readings"
+    }
+   ]
+  }
+ ]
+}
