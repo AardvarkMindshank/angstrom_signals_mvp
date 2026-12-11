@@ -188,3 +188,14 @@ def test_phone_waves_leave_the_names_to_the_page():
         assert "The Tide</text>" not in svg and "Credit" not in svg and svg.count("<path") == len(lanes["rows"])
     assert lanes["rows"][0]["name"] == "The Tide" and lanes["rows"][0]["bold"]
     assert [r["y"] for r in lanes["rows"]] == sorted(r["y"] for r in lanes["rows"])
+
+
+def test_next_event_in_the_note_is_never_one_that_has_passed():
+    snap = td.snapshot(_raw(), btc_dominance=57.3, fear_greed=32)
+    now = datetime(2026, 12, 11, 16, 0, tzinfo=timezone.utc)
+    past = {"name": "Deadline", "reference": "Deadline", "at": now - timedelta(hours=11), "tier": "flag"}
+    soon = {"name": "Producer prices", "reference": "November 2026", "at": now + timedelta(days=4), "tier": 1}
+    lines = td.summary(snap, [past, soon], now)
+    nxt = [ln for ln in lines if ln.startswith("Next scheduled event")]
+    assert nxt and "Producer prices" in nxt[0] and "ago" not in nxt[0]
+    assert not [ln for ln in td.summary(snap, [past], now) if ln.startswith("Next scheduled event")]

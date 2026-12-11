@@ -438,10 +438,11 @@ def summary(snap: dict, upcoming: list[dict] | None = None, now: datetime | None
                 line += tr("; pushing the other way: {what}",
                            what=", ".join(mid(tr(SPEC[k]["name"])) for k in w["against"]))
             lines.append(line + ".")
-    if upcoming:
+    ahead = [e for e in (upcoming or []) if e["at"] >= now]      # "next" is never one that has passed (11 Dec 2026)
+    if ahead:
         import macro_calendar as mc
 
-        e = upcoming[0]
+        e = ahead[0]
         ref = str(e.get("reference") or "").strip()
         if not ref or ref.lower() == str(e["name"]).strip().lower():     # a one-off event has no other reference:
             lines.append(tr("Next scheduled event: {name}, {when}.", name=tr(e["name"]),   # don't say its name twice

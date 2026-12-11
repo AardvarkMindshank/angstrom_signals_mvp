@@ -600,7 +600,7 @@ def general_facts(supabase, now: datetime | None = None, load=None) -> dict:
         try:
             import macro_calendar
 
-            nxt = [e for e in macro_calendar.upcoming(now, days=35) if e["tier"] != 0][:1]
+            nxt = [e for e in macro_calendar.upcoming(now, days=35) if e["tier"] != 0 and e["at"] >= now][:1]   # the next one ahead
             facts["events"] = [{"what": e["name"], "when_utc": e["at"].strftime("%A %d %B, %H:%M"), "why": e["why"],
                                 "note": "nothing scheduled this week; this is the next one"} for e in nxt]
         except Exception:
