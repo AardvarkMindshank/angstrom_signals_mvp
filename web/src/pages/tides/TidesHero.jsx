@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { Rock } from "../../components/Rock.jsx";
 import Icon, { plain } from "../../components/Icon.jsx";
 import { T } from "../../lib/i18n.js";
 import { moment } from "../../lib/format.js";
@@ -7,7 +8,7 @@ import { moment } from "../../lib/format.js";
 // drawing weak): the daily video's look, a deep navy sea with a faint grid and glowing waves that mix two swells.
 // A rougher sea makes taller, faster waves; the water stands high when the Tide is coming in and low when it's going
 // out. An arrow tile and a gauge (fully out −1 … fully in +1) show the Tide as a number; winds are glass pills with a
-// coloured dot; a storm warning is a beacon pill, pulsing for the major ones.
+// coloured dot; "Rocks ahead" (a major release within 24 hours) is a beacon pill, pulsing for the major ones.
 const ROUGH = { calm: 0.5, moderate: 1.0, rough: 1.4, storm: 1.9 };
 const LOOK = {   // sky, corner glow, water, accent
   out: ["linear-gradient(160deg,#0a1630 0%,#101a3a 55%,#2a1030 100%)", "rgba(239,68,68,.28)", "#38bdf8", "#f87171"],
@@ -94,7 +95,7 @@ export default function TidesHero({ h }) {
           {h.winds.map((x) => <span key={x.name} className="th2pill" title={x.tip}><i className={"th2dot " + x.wind} /> {plain(x.name)}: {x.word}</span>)}
           {warn && (
             <span className={"th2warn" + (major ? " major" : "") + (warn.past ? " past" : "")} title={warn.tip}>
-              <Icon n="zap" size={15} tone={false} /> {T("Storm warning:")} {warn.short} {warn.when}</span>
+              <Rock size={15} /> {T("Rocks ahead:")} {warn.short} {warn.when}</span>
           )}
         </div>
       </div>

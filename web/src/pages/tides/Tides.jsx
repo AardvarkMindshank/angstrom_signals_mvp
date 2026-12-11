@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { Rock, Rocks, rockCount } from "../../components/Rock.jsx";
 import Icon, { Arrow, Emo, Lead, plain, Tile } from "../../components/Icon.jsx";
 import { T, lang } from "../../lib/i18n.js";
 import { call } from "../../lib/service.js";
@@ -47,7 +48,7 @@ export default function Tides({ account }) {
 
       {(d.timeline || []).length > 0 && (
         <section className="card">
-          <h2><Icon n="flag-triangle-right" /> {T("Storm warnings: the macro calendar")}</h2>
+          <h2><Rock size={16} /> {T("Rocks ahead: the macro calendar")}</h2>
           <p className="sub">{T("The next three weeks, placed by date, in your time zone.")}</p>
           <StormTimeline events={d.timeline} now={d.now} />
         </section>
@@ -96,12 +97,11 @@ export default function Tides({ account }) {
   );
 }
 
-// The calendar's pennants (macro_calendar.pennants): one or two flags for notable and major, a square for extreme.
+// The calendar's markers (macro_calendar.pennants): one or two rocks for notable and major, a square for extreme.
 function Flags({ f }) {
   const s = String(f || "");
   if (s.includes("🟥")) return <Icon n="square" size={15} className="flagx" />;
-  const n = (s.match(/🚩/gu) || []).length;
-  return <>{Array.from({ length: n }, (_, i) => <Icon key={i} n="flag" size={15} />)}</>;
+  return <Rocks count={rockCount(s)} size={14} />;
 }
 
 // The last 30 days (the same days as the change shown above it), coloured like the card's reading: green when it

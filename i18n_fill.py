@@ -21,7 +21,7 @@ GLOSSARY = ["Snapshot", "Watchlists", "Tides", "Ripples", "Canvas", "Journal", "
             "Signal Groups", "Signal Sets", "Radar Scan", "Funnels", "Soundings", "Candidates", "Navigator",
             "Passage Plan", "Morning Outlook", "Daily log", "Trade log", "Review", "Market sentiment", "Settings",
             "Alerts & email", "Visualize History", "Max pain", "Drivers", "Bullish", "Bearish", "Tide", "Sea state",
-            "Storm warning", "tailwind", "headwind", "Yes", "No", "Unknown", "Pro", "Technical", "Simple"]
+            "Rocks ahead", "tailwind", "headwind", "Yes", "No", "Unknown", "Pro", "Technical", "Simple"]
 PLACEHOLDER = re.compile(r"\{[^{}]*\}")
 
 

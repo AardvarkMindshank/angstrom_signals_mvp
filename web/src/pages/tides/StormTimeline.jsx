@@ -1,11 +1,12 @@
 import React, { useEffect, useRef, useState } from "react";
+import { Rocks } from "../../components/Rock.jsx";
 import Icon from "../../components/Icon.jsx";
 import { T, lang } from "../../lib/i18n.js";
 
-// ⛈️ Storm warnings as a timeline (approved design, 2 Dec 2026): a line across the next three weeks, each scheduled
+// 🪨 Rocks ahead as a timeline (approved design, 2 Dec 2026; "Rocks ahead" with rock markers 11 Dec 2026): a line across the next three weeks, each scheduled
 // event a dot at its date and time (the member's own time zone), joined to a box above or below the line. Boxes that
 // would overlap slide along (or out a lane) and an angled connector keeps each tied to its true date. A gold band shows
-// each warning's storm window (24 hours either side); a box inside its window turns red. On a phone the line runs down
+// each warning's rocks window (the 24 hours before it); a box inside its window turns stone-grey. On a phone the line runs down
 // the page. Data: service/tides_page.py (timeline), from macro_calendar.py.
 
 const DAY = 86400000;
@@ -13,13 +14,8 @@ const SPAN = 22;                       // days shown after the start (yesterday 
 const KIND_ICON = { fomc: "landmark", cpi: "shopping-cart", jobs: "hard-hat", ppi: "factory",
   deadline: "triangle-exclamation-point", market: "calendar-clock", holiday: "lock", early: "alarm-clock" };
 
-function Pennant({ tone }) {
-  return <svg width="10" height="14" viewBox="0 0 10 14" aria-hidden="true" className={"stpen " + tone}><path d="M1.5 1v12" /><path d="M1.5 1.5 9 4.5 1.5 7.5z" /></svg>;
-}
-
 export function Pennants({ tier }) {
-  if (tier === 2) return <span className="stpens" title={T("Major")}><Pennant tone="major" /><Pennant tone="major" /></span>;
-  if (tier === 1) return <span className="stpens" title={T("Notable")}><Pennant tone="notable" /></span>;
+  if (tier === 2 || tier === 1) return <Rocks tier={tier} size={13} />;
   if (tier === "flag") return <span className="stpens" title={T("Extreme")}><svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true" className="stpen extreme"><path d="M1.5 1v12" /><rect x="1.5" y="1.5" width="9" height="6" /></svg></span>;
   return null;
 }
@@ -31,7 +27,7 @@ function Legend() {
       <span><Pennants tier={1} /> {T("Notable")}</span>
       <span><Pennants tier="flag" /> {T("Extreme")}</span>
       <span><i className="sthollow" /> {T("Market dates")}</span>
-      <span><i className="stband" /> {T("Storm window (24 hours either side)")}</span>
+      <span><i className="stband" /> {T("Rocks window (the 24 hours before)")}</span>
     </div>
   );
 }
@@ -46,8 +42,8 @@ function Box({ e, style, when, stack }) {
       </div>
       {e.ref ? <span className="stline">{e.ref}</span> : null}
       {stack
-        ? <><span className="stline">{when}</span><span className={"stline " + (e.storm ? "stnow" : "m")}>{e.storm ? `${T("Storm warning:")} ${e.when}` : e.when}</span></>
-        : <span className="stline">{when} · <span className={e.storm ? "stnow" : "m"}>{e.storm ? `${T("Storm warning:")} ${e.when}` : e.when}</span></span>}
+        ? <><span className="stline">{when}</span><span className={"stline " + (e.storm ? "stnow" : "m")}>{e.storm ? `${T("Rocks ahead:")} ${e.when}` : e.when}</span></>
+        : <span className="stline">{when} · <span className={e.storm ? "stnow" : "m"}>{e.storm ? `${T("Rocks ahead:")} ${e.when}` : e.when}</span></span>}
       {e.link
         ? <a className="stlink" href={e.link} target="_blank" rel="noopener noreferrer">{e.source} <Icon n="external-link" size={12} /></a>
         : <span className="m stlinkless">{T("No official schedule")}</span>}
@@ -84,7 +80,7 @@ export default function StormTimeline({ events, now }) {
     return { i, strong, label: strong ? fmtStrong.format(day) : fmtDay.format(day), short: strong ? `${fmtWeekday.format(day)} ${fmtDay.format(day)}` : fmtDay.format(day) };
   });
   const tNow = at(now);
-  const ink = (e) => (e.past || e.tier === 0 ? "var(--grey)" : e.storm ? "var(--bad)" : "var(--ang-text)");
+  const ink = (e) => (e.past || e.tier === 0 ? "var(--grey)" : e.storm ? "#a8a29e" : "var(--ang-text)");
   const dotClass = (e) => "stdot" + (e.tier === 2 ? " major" : e.tier === "flag" ? " extreme" : e.tier === 0 ? " market" : "") + (e.storm ? " storm" : "") + (e.past ? " past" : "");
 
   const wide = width >= 640;
@@ -119,7 +115,7 @@ export default function StormTimeline({ events, now }) {
         <div className="stpast" style={{ left: X0, top: LINE - 14, width: Math.max(0, px(tNow) - X0) }} />
         <div className="staxis" style={line(X0, LINE - 1, X1 - X0, 2)} />
         {shown.filter((e) => e.tier === 2 || e.tier === "flag").map((e) => {
-          const l = px(Math.max(0, e.d - 1)), r = px(Math.min(SPAN, e.d + 1));
+          const l = px(Math.max(0, e.d - 1)), r = px(Math.min(SPAN, e.d));       // the 24 hours before (11 Dec 2026)
           return <div key={"b" + e.at + e.kind} className="stwindow" style={line(l, LINE - 5, r - l, 10)} />;
         })}
         {days.map((d) => (
@@ -175,7 +171,7 @@ export default function StormTimeline({ events, now }) {
         <div className="stpast v" style={{ left: LX - 14, top: Y0, height: Math.max(0, py(tNow) - Y0) }} />
         <div className="staxis" style={line(LX - 1, Y0, 2, SPAN * PER)} />
         {shown.filter((e) => e.tier === 2 || e.tier === "flag").map((e) => {
-          const a = py(Math.max(0, e.d - 1)), b = py(Math.min(SPAN, e.d + 1));
+          const a = py(Math.max(0, e.d - 1)), b = py(Math.min(SPAN, e.d));
           return <div key={"b" + e.at + e.kind} className="stwindow" style={line(LX - 5, a, 10, b - a)} />;
         })}
         {days.map((d) => (
@@ -206,8 +202,8 @@ export default function StormTimeline({ events, now }) {
       <Legend />
       <div ref={host} className="sthost">{body}</div>
       <p className="m stfoot">{wide || !width
-        ? T("Scheduled events, not forecasts. Hover a box for what the event is and why it matters; the link opens its official schedule. A box turns red inside its storm window.")
-        : T("Scheduled events, not forecasts. Each link opens the event's official schedule. A box turns red inside its storm window.")}</p>
+        ? T("Scheduled events, not forecasts. Hover a box for what the event is and why it matters; the link opens its official schedule. A box is marked Rocks ahead in the 24 hours before its release.")
+        : T("Scheduled events, not forecasts. Each link opens the event's official schedule. A box is marked Rocks ahead in the 24 hours before its release.")}</p>
     </div>
   );
 }

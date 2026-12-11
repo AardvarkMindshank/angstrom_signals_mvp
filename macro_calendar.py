@@ -10,7 +10,9 @@ when one is near. Dates come from the official schedules (checked 12 Nov 2026):
 
 GDP, retail sales and Treasury auctions are the next to add (BEA, Census and TreasuryDirect schedules).
 
-Tiers (pennants): 2 = major (Fed, CPI, jobs), 1 = notable (PPI), "flag" = an extreme or unusual event.
+Tiers (rocks; pennants before 11 Dec 2026): 2 = major (Fed, CPI, jobs), 1 = notable (PPI), "flag" = extreme or unusual.
+The warning is shown to members as "Rocks ahead" (Angus, 11 Dec 2026): a charted hazard on the route; "storm" is kept
+for real measured stress (the sea state).
 A storm warning means "a scheduled event is near"; it never forecasts what the event will do.
 11 Dec 2026 (trader review, docs/fix_plan.md): it fired on about 11 of 16 December days (24 hours either side of any
 Fed, CPI, jobs or PPI release). Now: only in the 24 hours BEFORE a major event (Fed, CPI, jobs; a hand-added flag) and
@@ -234,8 +236,9 @@ def storm_warning(now: datetime | None = None, majors_only: bool = True) -> dict
 
 
 def pennants(tier) -> str:
-    """Maritime warning flags: one pennant notable, two major, a square flag extreme."""
-    return {1: "🚩", 2: "🚩🚩", "flag": "🟥"}.get(tier, "")
+    """The calendar's markers: one rock notable, two rocks major, a square flag extreme ("Rocks ahead", 11 Dec 2026;
+    they were pennants). The app draws each 🪨 as its rock icon (web/src/components/Rock.jsx)."""
+    return {1: "🪨", 2: "🪨🪨", "flag": "🟥"}.get(tier, "")
 
 
 def when_words(at: datetime, now: datetime | None = None) -> str:

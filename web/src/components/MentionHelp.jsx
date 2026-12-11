@@ -37,7 +37,7 @@ export function Suggest({ value, onPick }) {
       {others.map(([w, kind]) => (
         <button key={w} type="button" role="option" aria-selected="false" onMouseDown={(e) => e.preventDefault()} onClick={() => put(w)}>
           <span className="mlogo big"><Icon n={kind === "market" ? "chart-line" : kind === "tide" ? "waves-horizontal" : kind === "event" ? "calendar-days" : "circle-question-mark"} size={14} /></span>
-          <span className="mname"><b>{w}</b> <span className="m">{kind === "market" ? T("Snapshot") : kind === "tide" ? T("Tides") : kind === "event" ? T("Storm warnings") : T("Help")}</span></span>
+          <span className="mname"><b>{w}</b> <span className="m">{kind === "market" ? T("Snapshot") : kind === "tide" ? T("Tides") : kind === "event" ? T("Rocks ahead") : T("Help")}</span></span>
         </button>))}
     </div>
   );

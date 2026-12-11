@@ -141,7 +141,7 @@ FPS = 30
 MUSIC = {"sunny": "1-Sunshine.mp3", "fair": "2-Springtime.mp3", "changeable": "3-Cloudy.mp3",
          "rough": "4-Rainy.mp3", "stormy": "5-Stormy.mp3"}
 WEATHER_WORDS = {"sunny": ("☀️", "Fair and sunny"), "fair": ("🌤️", "Fair"), "changeable": ("⛅", "Changeable"),
-                 "rough": ("🌧️", "Rough seas"), "stormy": ("⛈️", "Storm warning")}
+                 "rough": ("🌧️", "Rough seas"), "stormy": ("⛈️", "Stormy seas")}
 DOLLAR_CURRENTS = ("Gold", "Oil")                # prices in dollars: shown with a $
 INVERSE_WORDS = ("fear", "vix", "volatility")    # metrics where up is bad: their rises show red, falls green
 SPARK = {"SPY": ("equity", "SPY"), "QQQ": ("equity", "QQQ"), "Bitcoin": ("crypto", "bitcoin"),

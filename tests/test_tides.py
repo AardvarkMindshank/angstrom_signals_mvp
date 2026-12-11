@@ -94,7 +94,7 @@ def test_calendar_and_storm_warning():
     ppi = next(e for e in ev if e["kind"] == "ppi" and e["reference"] == "October 2026")
     assert mc.storm_warning(ppi["at"] - timedelta(hours=2)) is None               # PPI raises no warning (11 Dec 2026)
     soon = mc.upcoming(datetime(2026, 11, 12, tzinfo=timezone.utc))
-    assert [e["kind"] for e in soon][:1] == ["ppi"] and mc.pennants(2) == "🚩🚩"
+    assert [e["kind"] for e in soon][:1] == ["ppi"] and mc.pennants(2) == "🪨🪨"
     assert mc.when_words(cpi["at"], cpi["at"] - timedelta(hours=5)) == "in 5 hours"
 
 

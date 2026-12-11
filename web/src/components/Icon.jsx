@@ -1,4 +1,5 @@
 import React from "react";
+import { Rocks, rockCount } from "./Rock.jsx";
 import PATHS from "../generated/icons.js";
 import { EMOJI_RE, noEmoji } from "../lib/i18n.js";
 
@@ -72,6 +73,7 @@ export function Lead({ text, size = 16 }) {
 }
 // One emoji from the data (a Tides current's icon, a family's icon) as its icon; anything unknown is left out.
 export function Emo({ e, size = 16 }) {
+  if (rockCount(e)) return <Rocks count={rockCount(e)} size={size - 1} />;   // 🪨 Rocks ahead (11 Dec 2026)
   const k = String(e || "").replace(/️/g, "");
   const n = EMOJI[e] || EMOJI[k] || EMOJI[k + "️"];
   return n ? <Icon n={n} size={size} /> : null;
