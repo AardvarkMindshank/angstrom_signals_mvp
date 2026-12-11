@@ -207,7 +207,7 @@ def hero(snap: dict, warning: dict | None, now: datetime) -> str:
                      f"{esc(t(w['wind']) if w['wind'] != 'neither' else t('no clear wind'))}</span>")
     if warning:
         tip = t('{warning_name} ({warning_reference}): {warning_why} A scheduled event, not a forecast.', warning_name=t(warning['name']), warning_reference=warning['reference'], warning_why=t(warning['why']))
-        chips.append(f"<span class='chip warn' title='{esc(tip)}'>{mc.pennants(warning['tier'])} {esc(t('Storm warning:'))} "
+        chips.append(f"<span class='chip warn' title='{esc(tip)}'>{mc.pennants(warning['tier'])} {esc(t('Rocks ahead:'))} "
                      f"{esc(t(warning['short']))} {esc(mc.when_words(warning['at'], now))}</span>")
     dark = " dark" if state in ("rough", "storm") else ""
     sea_img = img(svg, "sea", f"Sea {state}, tide {t_.get('label', '')}")
@@ -236,8 +236,8 @@ def strip(upcoming: list[dict], now: datetime) -> str:
         cards.append(f"<div class='ev {cls}' title='{esc(tip)}'><div class='flag'>{mc.pennants(e['tier'])} {e['icon']}</div>"
                      f"<div class='nm'>{esc(t(e['short']))} · {esc(e['reference'])}</div>"
                      f"<div class='wh'>{local:%a %d %b} · {esc(mc.when_words(e['at'], now))}</div></div>")
-    return ("<div class='card storm'><h4>" + t("⚑ Storm warnings: the macro calendar") + " <span style='font-weight:400;"
-            "font-size:12px'>" + t("(two pennants: major, one: notable, square flag: extreme)") + "</span></h4><div class='strip'>"
+    return ("<div class='card storm'><h4>" + t("🪨 Rocks ahead: the macro calendar") + " <span style='font-weight:400;"
+            "font-size:12px'>" + t("(two rocks: major, one: notable, square flag: extreme)") + "</span></h4><div class='strip'>"
             + "".join(cards) + "</div></div>")
 
 

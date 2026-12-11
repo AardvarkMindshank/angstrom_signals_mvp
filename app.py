@@ -7777,7 +7777,7 @@ def _paint_tides_header(snap: dict) -> None:
     text = words + (f" · {SEA_HEADER[state]}" if state in SEA_HEADER else "")
     name, plain, _icon = tides.TIDE_WORDS.get(tide.get("label"), ("Tide", "", ""))
     title = f"{name} ({plain})" + (f"; sea {state} ({sea.get('plain')})" if state else "")
-    try:                                        # a storm warning is up: its flag(s) at the end, no words
+    try:                                        # rocks ahead: the rock(s) at the end, no words
         import macro_calendar as mc
 
         warning = mc.storm_warning(datetime.now(timezone.utc))
@@ -7785,7 +7785,7 @@ def _paint_tides_header(snap: dict) -> None:
         warning = None
     if warning:
         text += f" {mc.pennants(warning['tier'])}"
-        title += f". Storm warning: {warning['name']} ({warning['reference']}), {mc.when_words(warning['at'])}."
+        title += f". Rocks ahead: {warning['name']} ({warning['reference']}), {mc.when_words(warning['at'])}."
     _header_score(key="section_score_tides", data={"score": 0, "text": text, "color": colour,
                                                     "background": background, "title": title})
 
@@ -8675,8 +8675,8 @@ because they measure different things and are never added together.
    against gold, oil, credit, equities against bonds, crypto rotation), each scored against its own last 5 years.
    Together they give the **Tide** (coming in = risk-supportive, slack = mixed, going out = risk-defensive; a change
    counts after 5 daily closes) and, separately, the **Sea state** (calm to storm = low to extreme volatility).
-   Headwind or tailwind is shown per market. Storm warnings flag scheduled events (Fed, CPI, jobs, producer prices)
-   from 24 hours before to 24 hours after: an event is near, not a forecast. The waves show each current over time
+   Headwind or tailwind is shown per market. Rocks ahead marks a major scheduled release (Fed, CPI, jobs) in the
+   24 hours before it: an event is near, not a forecast. The waves show each current over time
    (3M to 2Y), with past Fed, CPI and jobs dates as dashed lines. The **✨ AI** panel answers questions about the
    currents from the readings; **Today's AI Passage Plan** (in Snapshot and the Logbook) charts
    today's conditions, the week's events and the winds for your own watchlist and funnels, with things to watch:
@@ -8932,9 +8932,9 @@ It describes conditions; it does not time trades and it never says buy or sell.
   against its last 5 years. A rising tide in a rough sea means a helpful backdrop with big swings.
 - **🧭 Winds** apply the currents to each market: a **tailwind** helps that market and direction, a **headwind**
   works against it. Hover a wind for the currents behind it and those pushing the other way.
-- **🚩 Storm warnings** flag scheduled events from the official calendars: 🚩🚩 Fed decisions, CPI (inflation) and
-  the jobs report, 🚩 producer prices, 🟥 deadlines (such as a government funding date). A warning shows from 24
-  hours before to 24 hours after: an event is near, not a forecast of what it will do.
+- **🪨 Rocks ahead** marks scheduled events from the official calendars: 🪨🪨 Fed decisions, CPI (inflation) and
+  the jobs report, 🪨 producer prices, 🟥 deadlines (such as a government funding date). The warning shows in the 24
+  hours before a major release: an event is near, not a forecast of what it will do.
 """))
         st.markdown(t("**The twelve currents**"))
         # A plain table (not a data grid): it follows the light or dark theme, shows every row without scrolling,

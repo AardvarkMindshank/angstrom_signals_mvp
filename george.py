@@ -333,7 +333,7 @@ def template_summary(markets: dict, opps: list[dict], context: dict | None = Non
     longs = sum(1 for o in opps if o["direction"] == "long")
     head = "; ".join(parts) + "." if parts else ""
     storm = (context or {}).get("storm")
-    tail = f" Storm warning: {storm['name']} is within a day, so moves can be sharp." if storm else ""
+    tail = f" Rocks ahead: {storm['name']} is within a day, so moves can be sharp." if storm else ""
     return (f"{head} George found {len(opps)} possible trade{'s' if len(opps) != 1 else ''}: {longs} long and "
             f"{len(opps) - longs} short.{tail}").strip()
 
@@ -351,7 +351,7 @@ def ai_summary(markets: dict, opps: list[dict], context: dict | None = None) -> 
                                for o in opps[:12]],
              "tides_and_calendar": context or {}}
     ask = ("Write 2 or 3 short plain sentences for traders new to markets: the state of each market (from share_up, "
-           "the share of assets in a daily uptrend), the Tides and any storm warning (a big release within a day: say moves "
+           "the share of assets in a daily uptrend), the Tides and any rocks ahead (a big release within a day: say moves "
            "can be sharp around it), and what was found. Never advise buying or selling; say "
            "'fits' or 'possible'. Facts only from this JSON:\n" + json.dumps(facts) +
            f'\nReply as JSON: {{"text": "...", "tr": {{{", ".join(f"{json.dumps(l)}: " + chr(34) + "..." + chr(34) for l in langs)}}}}}')

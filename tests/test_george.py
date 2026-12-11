@@ -107,4 +107,4 @@ def test_lean_with_or_against_the_idea():
 
 def test_storm_warning_reaches_the_summary():
     text = george.template_summary({}, [], {"storm": {"name": "US CPI"}})
-    assert "Storm warning: US CPI" in text
+    assert "Rocks ahead: US CPI" in text

@@ -3,7 +3,7 @@
 //   asset    any coin, share, commodity or currency pair the app tracks: $SOL, SOL or NVDA in capitals, or its name
 //            (Solana, Nvidia, Silver, EUR/USD)
 //   tide     a Tides topic: gold, oil, inflation, the dollar, VIX, the yield curve, bond yields
-//   event    the next date on the Storm warnings calendar: the Fed decision, CPI, PPI, the jobs report
+//   event    the next date on the Rocks ahead calendar: the Fed decision, CPI, PPI, the jobs report
 //   term     an app word with a capital letter: Trend, Stretch, Flow, Sonar, Funnel
 // Only the first mention of each thing in a message becomes a pill, so a long post doesn't turn into a wall of them.
 import { supabase } from "./supabase.js";

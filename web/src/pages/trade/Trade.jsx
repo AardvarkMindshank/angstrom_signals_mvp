@@ -82,7 +82,7 @@ export default function Trade() {
         T("Last watch {when} · next about {next}", { when: moment(d.generated_at), next: moment(d.next_at) }))}
       {cx.storm && (
         <div className="trstorm" role="status">
-          <b>⚑ {T("Storm warning: {name}, {when}", { name: cx.storm.name, when: moment(cx.storm.at) })}</b>
+          <b>{T("Rocks ahead: {name}, {when}", { name: cx.storm.name, when: moment(cx.storm.at) })}</b>
           <span>{T("Big releases can move prices sharply in either direction, whatever the charts say. Many traders wait until it has passed, or trade smaller.")}</span>
         </div>
       )}
