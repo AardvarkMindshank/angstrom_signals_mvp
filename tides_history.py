@@ -99,6 +99,8 @@ def fetch(end: str, log=print) -> dict:
     for sid in sorted(fred - {"CPIAUCSL"}):
         raw[f"fred:{sid}"] = td.fetch_fred(sid)
         log(f"FRED {sid}: {len(raw[f'fred:{sid}'])} values")
+    raw["DVOL"] = td.fetch_dvol("2021-03-24", end)
+    log(f"DVOL: {len(raw['DVOL'])} closes")
     key = os.environ.get("FRED_API_KEY", "")
     if not key:
         raise SystemExit("FRED_API_KEY is needed for the first-release dates (ALFRED)")
@@ -199,20 +201,30 @@ def build(raw: dict, end: str) -> tuple[pd.DataFrame, pd.DataFrame]:
     for f in fam:
         out[f"family_{f}"] = fam[f].round(3)
 
-    # Sea state (tides.sea_state): VIX and Bitcoin's 30-day volatility, each against its own 5 years.
-    parts = []
-    vix = raw.get("^VIX")
-    if vix is not None and len(vix):
-        pv = rolling_percentile(vix.dropna())
-        parts.append(pv.reindex(pv.index.union(days)).ffill(limit=5).reindex(days))
+    # Sea state (tides.sea_state, brief v3): fixed levels. "sea" is the shares reading (VIX, one band rougher when the
+    # VIX is above its 3-month future and at least 20), used for shares, commodities and forex; "sea_crypto" reads
+    # Deribit's DVOL, else Bitcoin's 30-day realised volatility. DVOL's daily close is at 00:00 UTC, after the US
+    # close, so a day uses the previous day's DVOL (no look-ahead).
+    def on_days(s):
+        if s is None or not len(s.dropna()):
+            return pd.Series(np.nan, index=days)
+        s = s.dropna()
+        return s.reindex(s.index.union(days)).ffill(limit=5).reindex(days)
+
+    vix, vix3m = on_days(raw.get("^VIX")), on_days(raw.get("^VIX3M"))
     btc = raw.get("BTC-USD")
-    if btc is not None and len(btc):
-        vol = td.realised_vol(btc).dropna()
-        pv = rolling_percentile(vol)
-        parts.append(pv.reindex(pv.index.union(days)).ffill(limit=5).reindex(days))
-    sea = pd.concat(parts, axis=1).mean(axis=1, skipna=True)
-    out["sea_score"] = sea.round(1)
-    out["sea"] = sea.apply(lambda v: None if pd.isna(v) else next(n for top, n, _ in td.SEA_BANDS if v < top))
+    rv = on_days(td.realised_vol(btc.dropna()) * 100) if btc is not None and len(btc.dropna()) else on_days(None)
+    dv = raw.get("DVOL")
+    dvol = on_days(dv.shift(1, freq="D") if dv is not None and len(dv) else None)
+    shares = [td.shares_sea(v, m) for v, m in zip(vix, vix3m)]
+    crypto = [td.crypto_sea(d, r) for d, r in zip(dvol, rv)]
+    out["sea"] = [x["state"] if x else None for x in shares]
+    out["sea_stepped"] = [bool(x and x["stepped"]) for x in shares]
+    out["sea_crypto"] = [x["state"] if x else None for x in crypto]
+    out["sea_crypto_measure"] = [x["measure"] if x else None for x in crypto]
+    out["vix"] = vix.round(2)
+    out["btc_vol"] = rv.round(1)
+    out["dvol"] = dvol.round(1)
 
     # Winds (tides.winds): the average contribution of the currents declared for each market.
     for market, (_, keys) in td.MARKETS.items():
@@ -278,6 +290,10 @@ def refresh_daily(supabase, log=print, now=None) -> int:
     raw = {sym: fetch_yahoo(sym, LIVE_START, (now + pd.Timedelta(days=1)).strftime("%Y-%m-%d")) for sym in sorted(yahoo)}
     for sid in sorted(fred - {"CPIAUCSL"}):
         raw[f"fred:{sid}"] = td.fetch_fred(sid)
+    try:
+        raw["DVOL"] = td.fetch_dvol("2021-03-24", (now + pd.Timedelta(days=1)).strftime("%Y-%m-%d"))
+    except Exception as exc:
+        log(f"Tides daily: DVOL not read, crypto sea uses realised volatility ({str(exc)[:80]})")
     key = os.environ.get("FRED_API_KEY", "")
     if not key:
         log("Tides daily skipped: FRED_API_KEY is not set (needed for inflation's release dates)")
@@ -317,6 +333,7 @@ def main() -> int:
         "tide_days": table["tide"].value_counts().to_dict(),
         "tide_spells": int((table["tide"] != table["tide"].shift()).sum()),
         "sea_days": table["sea"].value_counts().to_dict(),
+        "sea_crypto_days": table["sea_crypto"].value_counts().to_dict(),
         "events": events["kind"].value_counts().to_dict(),
         "first_full_tide": str(table["tide"].dropna().index.min().date()),
         "missing_by_current": {k: int(table[f"{k}_contrib"].isna().sum()) for k in td.CURRENT_KEYS},

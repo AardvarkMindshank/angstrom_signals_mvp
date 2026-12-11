@@ -88,8 +88,15 @@ def tides_context(snap: dict | None, now: datetime | None = None) -> str:
                 if t.get("pending") else "") + ".",
              "Family pulls: " + ", ".join(f"{td.FAMILIES[f][0]} {v:+.2f}" for f, v in (t.get("families") or {}).items())]
     if sea.get("status") == "ok":
-        lines.append(f"Sea state: {sea['state']} ({sea['plain']}), score {sea['score']:.0f}/100 (VIX score "
-                     f"{sea.get('vix_score') or 0:.0f}, Bitcoin volatility score {sea.get('btc_vol_score') or 0:.0f}).")
+        sh, cr = sea.get("shares"), sea.get("crypto")
+        if sh:
+            lines.append(f"Sea state for shares, commodities and forex: {sh['state']} ({sh['plain']}), VIX {sh['vix']:.1f}"
+                         + (f", above its 3-month future {sh['vix3m']:.1f}, so one band rougher" if sh["stepped"] else "")
+                         + ".")
+        if cr:
+            what = "DVOL (Bitcoin's forward-looking volatility index)" if cr["measure"] == "dvol" else \
+                "Bitcoin's 30-day realised volatility"
+            lines.append(f"Sea state for crypto: {cr['state']} ({cr['plain']}), {what} {cr['value']:.0f}%.")
     for w in (snap.get("winds") or {}).values():
         lines.append(f"Wind for {w['name']}: {w['wind']} (score {w['score']:+.2f}), led by "
                      + ", ".join(td.SPEC[k]["name"] for k in w["drivers"])

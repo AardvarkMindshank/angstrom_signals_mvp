@@ -38,8 +38,15 @@ MOMENTUM_DAYS = 30              # trading days
 FLAT = 0.5                      # |momentum| below this = flat
 TIDE_IN, TIDE_OUT = 0.20, -0.20
 PERSIST = 5                     # daily closes a new Tide label must hold
-SEA_BANDS = ((40, "calm", "low volatility"), (65, "moderate", "normal volatility"),
-             (85, "rough", "high volatility"), (101, "storm", "extreme volatility"))
+# Sea state (brief v3, 12 Dec 2026): fixed levels, one reading for shares and one for crypto. Each band runs from
+# its lower edge up to, but not including, the next. Commodities and forex use the shares reading (macro stress).
+SEA_NAMES = ("calm", "moderate", "rough", "storm")
+SEA_PLAIN = {"calm": "low volatility", "moderate": "normal volatility", "rough": "high volatility",
+             "storm": "extreme volatility"}
+SEA_VIX = (15, 20, 30)          # VIX close
+SEA_VIX_STEP = 20               # VIX above its 3-month future and at least this: one band rougher
+SEA_DVOL = (61, 76, 97)         # Deribit DVOL (from 24 Mar 2021), same 2021-22 percentiles as the realised bands
+SEA_BTC_RV = (40, 60, 90)       # Bitcoin 30-day realised volatility, % a year (365 days)
 BANDS = ((20, "very low"), (40, "low"), (60, "normal"), (80, "high"), (101, "very high"))
 
 FAMILIES = {   # key: (name, weight, icon)
@@ -99,7 +106,7 @@ MARKETS = {
     "equity": ("Equity longs", ("long_rates", "fear", "credit", "copper_gold", "equity_rotation")),
 }
 
-EXTRA_SYMBOLS = ("BTC-USD", "XLY", "XLP", "IWM", "^TYX", "HG=F")
+EXTRA_SYMBOLS = ("BTC-USD", "XLY", "XLP", "IWM", "^TYX", "HG=F", "^VIX3M")
 
 
 # ------------------------------------------------------------------------------------------------ data
@@ -158,6 +165,32 @@ def fetch_fred(series_id: str, session=None) -> pd.Series:
     return s.astype(float)
 
 
+def fetch_dvol(start: str = "2021-03-24", end: str | None = None, session=None) -> pd.Series:
+    """Deribit's Bitcoin volatility index (DVOL), daily closes. Public, no key. Empty if Deribit can't be read."""
+    import requests
+
+    get = (session or requests).get
+    lo = int(pd.Timestamp(start).timestamp() * 1000)
+    hi = int((pd.Timestamp(end) if end else pd.Timestamp.now()).timestamp() * 1000)
+    rows = []
+    for _ in range(40):                       # pages of up to ~1000 days, newest first
+        r = get("https://www.deribit.com/api/v2/public/get_volatility_index_data",
+                params={"currency": "BTC", "start_timestamp": lo, "end_timestamp": hi, "resolution": "1D"},
+                timeout=20)
+        r.raise_for_status()
+        res = r.json().get("result") or {}
+        data = res.get("data") or []
+        rows += data
+        cont = res.get("continuation")
+        if not data or not cont or cont >= hi:
+            break
+        hi = cont
+    if not rows:
+        return pd.Series(dtype=float)
+    s = pd.Series({pd.to_datetime(row[0], unit="ms").normalize(): float(row[4]) for row in rows}).sort_index()
+    return s[~s.index.duplicated(keep="last")]
+
+
 def fetch_all(log=print) -> dict[str, pd.Series]:
     yahoo, fred = symbols_needed()
     out = {}
@@ -171,6 +204,11 @@ def fetch_all(log=print) -> dict[str, pd.Series]:
             out[f"fred:{sid}"] = fetch_fred(sid)
         except Exception as exc:
             log(f"Tides: FRED {sid} not read ({str(exc)[:80]})")
+    try:
+        start = (pd.Timestamp.now() - pd.Timedelta(days=90)).strftime("%Y-%m-%d")
+        out["DVOL"] = fetch_dvol(start)
+    except Exception as exc:
+        log(f"Tides: DVOL not read ({str(exc)[:80]})")
     return out
 
 
@@ -327,24 +365,66 @@ def realised_vol(prices: pd.Series, days: int = 30) -> pd.Series:
     return np.log(prices).diff().rolling(days).std() * math.sqrt(365)
 
 
+def sea_band(value: float | None, edges: tuple) -> int | None:
+    """0 calm .. 3 storm; each band from its lower edge up to, but not including, the next."""
+    if value is None or pd.isna(value):
+        return None
+    return sum(value >= e for e in edges)
+
+
+def shares_sea(vix: float | None, vix3m: float | None = None) -> dict | None:
+    band = sea_band(vix, SEA_VIX)
+    if band is None:
+        return None
+    stepped = bool(vix3m is not None and not pd.isna(vix3m) and vix > vix3m and vix >= SEA_VIX_STEP and band < 3)
+    state = SEA_NAMES[band + stepped]
+    return {"state": state, "plain": SEA_PLAIN[state], "vix": round(float(vix), 2),
+            "vix3m": None if vix3m is None or pd.isna(vix3m) else round(float(vix3m), 2), "stepped": stepped}
+
+
+def crypto_sea(dvol: float | None, realised: float | None) -> dict | None:
+    """DVOL when there is one, else Bitcoin's realised volatility; each against its own bands."""
+    if dvol is not None and not pd.isna(dvol):
+        measure, value, band = "dvol", float(dvol), sea_band(dvol, SEA_DVOL)
+    elif realised is not None and not pd.isna(realised):
+        measure, value, band = "realised", float(realised), sea_band(realised, SEA_BTC_RV)
+    else:
+        return None
+    state = SEA_NAMES[band]
+    return {"state": state, "plain": SEA_PLAIN[state], "measure": measure, "value": round(value, 1)}
+
+
+def _last(s: pd.Series | None, max_age_days: int = 5) -> float | None:
+    if s is None or not len(s.dropna()):
+        return None
+    s = s.dropna()
+    if (pd.Timestamp.now().normalize() - pd.Timestamp(s.index[-1])).days > max_age_days + 3:
+        return None
+    return float(s.iloc[-1])
+
+
 def sea_state(raw: dict[str, pd.Series]) -> dict:
-    parts = {}
+    """Two readings at fixed levels: shares (VIX, VIX3M step) and crypto (DVOL, else realised). The top-level state is
+    the shares reading, which commodities and forex also use; a crypto asset reads sea_for(sea, "crypto")."""
     vix = raw.get("^VIX")
-    if vix is not None and len(vix) > 300:
-        parts["vix"] = percentile(vix)
+    shares = shares_sea(_last(vix), _last(raw.get("^VIX3M")))
     btc = raw.get("BTC-USD")
-    if btc is not None and len(btc) > 330:
-        vol = realised_vol(btc).dropna()
-        parts["btc_vol"] = percentile(vol)
-        parts["btc_vol_now"] = float(vol.iloc[-1]) * 100
-    scores = [v for k, v in parts.items() if k in ("vix", "btc_vol") and v is not None]
-    if not scores:
+    rv = None
+    if btc is not None and len(btc.dropna()) > 31:
+        rv = float(realised_vol(btc.dropna()).iloc[-1]) * 100
+    crypto = crypto_sea(_last(raw.get("DVOL"), 3), rv)
+    if not shares and not crypto:
         return {"status": "missing"}
-    score = float(np.mean(scores))
-    name, plain = next((n, p) for top, n, p in SEA_BANDS if score < top)
-    return {"status": "ok", "score": round(score, 1), "state": name, "plain": plain,
-            "vix_score": parts.get("vix"), "btc_vol_score": parts.get("btc_vol"),
-            "btc_vol": parts.get("btc_vol_now")}
+    top = shares or crypto
+    return {"status": "ok", "state": top["state"], "plain": top["plain"], "of": "shares" if shares else "crypto",
+            "shares": shares, "crypto": crypto, "btc_vol": None if rv is None else round(rv, 1)}
+
+
+def sea_for(sea: dict | None, market: str) -> dict | None:
+    """The reading for one market: crypto reads crypto, everything else reads shares."""
+    if not sea or sea.get("status") != "ok":
+        return None
+    return sea.get("crypto" if market == "crypto" else "shares") or None
 
 
 def winds(readings: dict[str, dict]) -> dict[str, dict]:

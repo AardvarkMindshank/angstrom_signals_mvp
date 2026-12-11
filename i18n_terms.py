@@ -43,7 +43,7 @@ def terms() -> list[str]:
     try:
         import tides as td                            # Tides words (tides_view shows them through t())
 
-        for _top, name, plain in td.SEA_BANDS:
+        for name, plain in td.SEA_PLAIN.items():
             add(name, plain)
         for _top, word in td.BANDS:
             add(word)

@@ -113,6 +113,7 @@ def test_daily_record_adds_only_finished_days(monkeypatch):
     monkeypatch.setenv("FRED_API_KEY", "test")
     monkeypatch.setattr(th, "fetch_yahoo", lambda sym, a, b: raw[sym])
     monkeypatch.setattr(td, "fetch_fred", lambda sid: raw[f"fred:{sid}"])
+    monkeypatch.setattr(td, "fetch_dvol", lambda *a, **k: pd.Series(dtype=float))   # offline: realised volatility
     monkeypatch.setattr(th, "fetch_first_releases", lambda sid, key: raw["cpi"] if sid == "CPIAUCNS" else raw["jobs"])
     monkeypatch.setattr(th, "LIVE_FROM", pd.Timestamp("2021-06-01"))
     db = _Db()
@@ -122,3 +123,21 @@ def test_daily_record_adds_only_finished_days(monkeypatch):
     assert days[0] == "2021-06-01" and days[-1] == "2021-06-28"
     assert th.refresh_daily(db, now=now) == 0                # nothing new until the next day is final
     assert db.saved[-1]["body"]["tide"] in ("in", "slack", "out")
+
+
+def test_sea_columns_match_live_and_dvol_is_lagged():
+    """Sea state in the history uses the live functions, and a day reads the previous day's DVOL (its 00:00 UTC close
+    comes after the US close)."""
+    raw = _raw(seed=5)
+    days = pd.bdate_range("2008-01-01", END)
+    raw["^VIX"] = pd.Series(np.where(np.arange(len(days)) % 50 < 5, 26.5, 16.0), index=days)
+    raw["^VIX3M"] = pd.Series(25.0, index=days)
+    cal = pd.date_range("2021-03-24", END)
+    raw["DVOL"] = pd.Series(np.where(cal == pd.Timestamp("2021-06-29"), 120.0, 70.0), index=cal)
+    table, _ = th.build(raw, END)
+    hot = table[table["vix"] == 26.5]
+    assert len(hot) and (hot["sea"] == "storm").all() and hot["sea_stepped"].all()     # 26.5 above VIX3M: one band up
+    assert (table.loc[table["vix"] == 16.0, "sea"] == "moderate").all()
+    assert table.loc["2021-06-29", "sea_crypto"] == "moderate"   # its own 120 is not known until after the close
+    assert table.loc["2021-06-30", "sea_crypto"] == "storm" and table.loc["2021-06-30", "sea_crypto_measure"] == "dvol"
+    assert table.loc["2020-06-30", "sea_crypto_measure"] == "realised"

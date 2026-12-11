@@ -76,7 +76,38 @@ def test_missing_sources_degrade_honestly():
     snap = td.snapshot(raw)
     assert snap["currents"]["short_rates"]["status"] == "missing" and snap["currents"]["fear"]["status"] == "missing"
     assert snap["tide"]["status"] == "ok"                   # the other families still vote
-    assert snap["sea"]["status"] == "ok" and snap["sea"]["vix_score"] is None   # Bitcoin's volatility alone
+    sea = snap["sea"]                                       # Bitcoin's volatility alone
+    assert sea["status"] == "ok" and sea["shares"] is None and sea["of"] == "crypto"
+    assert sea["crypto"]["measure"] == "realised"
+
+
+def test_sea_state_fixed_levels_and_their_examples():
+    """Brief v3, section 3: each band from its lower edge up to, but not including, the next."""
+    s = td.shares_sea
+    assert [s(v)["state"] for v in (14.9, 15, 19.99, 20, 29.9, 30)] == \
+        ["calm", "moderate", "moderate", "rough", "rough", "storm"]
+    assert s(26.5, 25.0)["state"] == "storm" and s(26.5, 25.0)["stepped"]   # Mar 2023: VIX above VIX3M, at least 20
+    assert s(26.5, 27.0)["state"] == "rough"                               # same level, normal curve
+    assert s(19.0, 18.0)["state"] == "moderate"                            # under 20: no step
+    assert s(48, 40)["state"] == "storm" and not s(48, 40)["stepped"]       # already storm
+    for v in (37, 40, 48, 82):                                             # Feb 2018, Aug 2015, Aug 2011, Mar 2020
+        assert s(v)["state"] == "storm"
+    c = td.crypto_sea
+    assert [c(d, None)["state"] for d in (60.9, 61, 75.9, 76, 96.9, 97)] == \
+        ["calm", "moderate", "moderate", "rough", "rough", "storm"]
+    assert [c(None, r)["state"] for r in (39.9, 40, 60, 90)] == ["calm", "moderate", "rough", "storm"]
+    assert c(81, 120)["measure"] == "dvol" and c(81, 120)["state"] == "rough"   # DVOL wins when present
+    assert c(None, None) is None and s(None) is None
+
+
+def test_sea_for_each_market():
+    raw = _raw()
+    raw["^VIX"] = pd.Series([31.0] * 40, index=pd.bdate_range(end=pd.Timestamp.now().normalize(), periods=40))
+    sea = td.snapshot(raw)["sea"]
+    assert sea["state"] == "storm" and sea["of"] == "shares"
+    assert td.sea_for(sea, "equity")["state"] == "storm" and td.sea_for(sea, "commodity")["state"] == "storm"
+    assert td.sea_for(sea, "crypto")["measure"] in ("dvol", "realised")
+    assert td.sea_for({"status": "missing"}, "crypto") is None
 
 
 def test_calendar_and_storm_warning():

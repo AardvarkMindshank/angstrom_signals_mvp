@@ -309,7 +309,8 @@ def market_context(db, now) -> dict:
         if t.get("status") == "ok":
             out["tide"] = {"label": t.get("label"), "days": t.get("held_days")}
         if sea.get("status") == "ok":
-            out["sea"] = sea.get("state")
+            out["sea"] = sea.get("state")                              # shares, commodities, forex
+            out["sea_crypto"] = (sea.get("crypto") or {}).get("state")
     except Exception as exc:
         print(f"George: Tides not read ({str(exc)[:80]})")
     try:

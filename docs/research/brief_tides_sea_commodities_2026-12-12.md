@@ -17,15 +17,15 @@ adjusted at each switch, so a member's result follows a back-adjusted series, no
 Method (no statistics test):
 - Switch dates: from each contract's calendar (CL and NG 12 a year, GC 6, HG 5, SI 5, grains and softs per their
   months). Rule: start from the calendar date; if Yahoo's jump falls within 3 trading days either side, the switch is
-  the day in that window with the largest futures-minus-fund gap. A jump outside every window is never a switch.
+  the day in that window with the largest futures-minus-fund gap; with no jump in the window, the calendar date itself.
+  A jump outside every window is never a switch.
 - Gap on each switch date = the future's return minus its reference fund's return that day (split-adjusted closes;
   references: GLD gold, SLV silver, CPER copper, USO oil, UNG natural gas, BNO Brent, UGA gasoline; CORN, WEAT, SOYB,
   CANE are rough references only (they hold several months); JO is delisted and is dropped). History before the
   switch is scaled by the gap, so today's price stays exactly as Yahoo shows it.
 - Normal carry, written down: a gap is accepted up to 3% for metals, 10% for oil and gasoline, 20% for natural gas
-  (winter-month switches and steep contango) and 6% for grains and softs. A larger gap is not applied automatically;
-  it goes to Claude's fix routine (price-health), not to Angus. Until it is looked at, the measured gap is applied
-  anyway, so members never see the jump; the bound only flags a possible data error.
+  (winter-month switches and steep contango) and 6% for grains and softs. A larger gap is still applied (members never see
+  the jump) and is also flagged to Claude's fix routine (price-health), not to Angus, as a possible data error.
 - Timing: the fund closes at 4pm New York and Yahoo's futures settle at another time, so historical gaps carry some
   noise; the daily next-contract record (below) removes it going forward.
 - April 2020 oil: CL=F closed at -37.63 on 20 Apr; 20 and 21 Apr take USO's returns (no ratio can cross a negative).
@@ -39,8 +39,9 @@ Method (no statistics test):
 - Before George trades any commodity: check whether eToro moves a member's stop-loss and take-profit at a switch. If
   it does, George's stored stops must move with it.
 Must-pass: every calendar switch over 5 years has its gap removed, and daily returns are unchanged on every
-non-switch date; after adjustment no day off the switch dates has a futures-minus-fund gap above its carry bound
-(catches switches the calendar misses); gaps within the written carry bounds, or listed; April 2020 has no negative or broken prices;
+non-switch date; after adjustment, any day off the switch dates with a futures-minus-fund gap above its carry bound goes to
+price-health as a possible data error: listed, not adjusted, not a failure (expected: some Apr-May 2020 oil days, when
+USO held several months, and closing-time noise on volatile days); gaps within the written carry bounds, or listed; April 2020 has no negative or broken prices;
 causality: a rebuild with an earlier end date matches the full rebuild on the overlap up to one constant factor.
 
 ## 2. The Tide's inputs
@@ -83,6 +84,10 @@ as the shown label for at least 5 straight trading days):
   and fear; rates vote 0 under the rule above; the VIX peaked about 26.5), Aug 2024; and on the falling legs of 2022
   (Jan-Jun, Aug-Oct);
 - "coming in" at some point in 2013, 2017 and the second half of 2023 (so an always-out Tide fails);
+- the shown label needs 5 closes and the must-pass then 5 more days (about 10 trading days): Mar 2023 and Aug 2024
+  were 2-3 week episodes, so a failure caused only by this delay is reported, not retuned. The Tide reads the regime;
+  it does not time the turn, and member text says so;
+- if the Baa fail rule is used, both results are reported (with the level voting and without);
 - false alarms: "out" on under 25% of 2017's trading days (so an always-flipping Tide fails);
 - Apr 2025 (one look): expected "going out";
 - reported: share of days in, slack and out each year, and how often a reading flips within 10 days.
@@ -104,7 +109,8 @@ Must-pass: shares storm at some point in Oct 2008, Aug 2011, Aug 2015, Feb 2018,
 (storm only through the VIX3M step); shares storm on under 5% of days in 2017; 2021 is report-only (about 10-13 days
 expected, against a 5% line of 12.6: the exact count is reported, nothing is tuned); crypto storm in Mar 2020, and
 crypto storm on under 5% of days in 2023; May 2021 computed and reported
-(DVOL peaked 156); storm days per year per market reported. Apr 2025 and today: looked at once, after the thresholds
+(DVOL peaked 156), Jun 2022 (Celsius, 3AC) and Nov 2022 (FTX), all marked in-sample (the DVOL bands came from
+2021-22); storm days per year per market reported. Apr 2025 and today: looked at once, after the thresholds
 are fixed.
 
 ## Downstream (must change together)
