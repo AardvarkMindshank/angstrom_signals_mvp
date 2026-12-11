@@ -67,8 +67,10 @@ Reply with JSON only: [{"i": <number>, "importance": <0-10>, "market": "crypto"|
 
 WRITE = """Write a short MarketNavi news bulletin about this story, from the headlines given (nothing else).
 Plain, calm words for everyday readers; no hype, no exclamation marks; never say what to buy, sell or do.
-Call a one-day fall a "sharp fall" or "sell-off", never a "crash" (a crash is a fall of 15-20% or more within weeks),
-unless the headlines themselves are about such a fall.
+Name a fall by its size, whether it took one day or several: for the S&P 500 or another major index, 7% or more is a
+"crash" (the level that halts US trading), less is a "sharp fall" or "sell-off"; for Bitcoin or the whole crypto
+market, 20% or more is a "crash", less is a "sharp fall" or "sell-off". Use the market move given below, not the
+headlines' own wording.
 Reply with JSON only: {"title": "<at most 70 characters>", "summary": "<two or three sentences: what happened, when,
 who reported it: name the first outlets given (the best-known, in that order), then how many more outlets carried it,
 e.g. "Reported by Reuters, CNBC and Bloomberg, and 20 more outlets"; always "outlets", never "sources" or "papers">", "readings": "<one or two sentences: what MarketNavi's readings given below show right now,
