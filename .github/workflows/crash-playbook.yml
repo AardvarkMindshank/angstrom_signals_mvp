@@ -1,0 +1,28 @@
+# crash_playbook.py study: downloads daily prices from Yahoo, writes the report. Prices go to reports/data/crash_playbook/,
+# the report to reports/research/crash_playbook/<time>/.
+name: crash-playbook
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  study:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install --no-deps -r requirements-research.lock
+      - name: Fetch
+        run: python crash_playbook.py fetch out/prices | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Study
+        run: python crash_playbook.py study out/prices out/study | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Save
+        run: |
+          bash .github/scripts/save_to_reports.sh data/crash_playbook out/prices/.
+          bash .github/scripts/save_to_reports.sh "research/crash_playbook/$(date -u +%Y-%m-%d_%H%M)" out/study/.
