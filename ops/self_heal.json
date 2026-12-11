@@ -2,6 +2,22 @@
  "_about": "Self-healing fixes (9 Dec 2026, Angus: the app's data heals itself; a note per fix in Admin › System, no emails). Newest first. Written by the daily admin check (and by hand) when something the automatic repair couldn't fix is fixed in the code. Public repository: market data and code only, never member details.",
  "fixes": [
   {
+   "date": "2026-12-11",
+   "area": "Prices",
+   "what": "Stacks (STX) and Midnight (NIGHT): the 5-minute price refresh failed for both on every pass (Midnight since 10 Dec), so their prices were only brought up to date by the daily check or when someone opened them.",
+   "cause": "To find a coin's price source the worker asked CoinGecko for its symbol. CoinGecko often turns the worker away for asking too often, and its empty answer replaced the symbol the worker already had, so no exchange was tried at all.",
+   "fix": "A refusal now keeps the symbol already known, and before fetching the worker reads each coin's checked exchange pair and symbol from the app's own list of top coins, so it no longer depends on CoinGecko answering.",
+   "commit": "356a7229"
+  },
+  {
+   "date": "2026-12-11",
+   "area": "Freshness watch",
+   "what": "The new freshness watch listed some assets as days out of date (e.g. Pfizer at about 6 days, GoPlus Security at about 6 days).",
+   "cause": "It treated every asset saved in the last week as one the app keeps fresh, including assets that were opened once or have since been taken off every watchlist and funnel, which the app deliberately stops updating.",
+   "fix": "It now checks only the assets the background worker actually prices on that pass, so a listed asset is a real problem.",
+   "commit": "356a7229"
+  },
+  {
    "date": "2026-12-10",
    "area": "Data service",
    "what": "Reads from the database failed now and then in the new app's data service, leaving gaps on a page.",
