@@ -2,7 +2,8 @@
 
 Every case needs the SHOWN label (5 closes to change) to hold for at least 5 straight trading days inside its window.
 Runs twice: as specified, and with the Baa level not voting (the brief's fixed fail rule), and reports both.
-Anything after 29 Oct 2024 (Apr 2025, today) is one look, reported. Prints a report; nothing is saved.
+Nothing from 30 Oct 2024 on is read (12 Dec 2026: an earlier run printed Apr 2025, today and
+2025-26 shares; the hold-out is spent for the Tide, see the brief). Prints a report; nothing is saved.
 """
 from __future__ import annotations
 
@@ -61,12 +62,6 @@ def report(table: pd.DataFrame, name: str) -> list[str]:
     if not ok:
         fails.append("2017 false alarms")
 
-    print("\nOne look after 29 Oct 2024 (expected Apr 2025: going out):")
-    w = table.loc["2025-04-01":"2025-04-30"]
-    print(f"- Apr 2025: longest shown 'out' run {longest_run(w['tide'], 'out')} days; "
-          f"states {w['tide'].value_counts().to_dict()}")
-    print(f"- latest ({table.index[-1].date()}): {table['tide'].iloc[-1]} ({table['tide_score'].iloc[-1]:+.2f})")
-
     print("\nShare of days per year (in / slack / out), and flips back within 10 days:")
     for year, g in table.groupby(table.index.year):
         sh = g["tide"].value_counts(normalize=True)
@@ -84,8 +79,10 @@ def report(table: pd.DataFrame, name: str) -> list[str]:
 
 
 def main() -> int:
-    end = (pd.Timestamp.now() + pd.Timedelta(days=1)).strftime("%Y-%m-%d")
-    raw = th.fetch(end, log=lambda m: None)
+    end = "2024-10-29"                         # nothing from the hold-out (30 Oct 2024 on) is read or printed
+    raw = {k: (v[v.index <= pd.Timestamp(end)] if isinstance(v, pd.Series) else
+               v[v["released"] <= pd.Timestamp(end)] if isinstance(v, pd.DataFrame) and "released" in v else v)
+           for k, v in th.fetch(end, log=lambda m: None).items()}
     for sym in ("HYG", "IEI", "XLI", "XLB", "XLY", "XLP", "XLU", "SPY", "ETH-USD", "^VIX3M"):
         s = raw.get(sym)
         print(f"- {sym}: from {s.index.min().date() if s is not None and len(s) else 'none'}")

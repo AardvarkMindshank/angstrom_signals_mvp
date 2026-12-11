@@ -2,7 +2,8 @@
 
 Shares: storm at some point in Oct 2008, Aug 2011, Aug 2015, Feb 2018, Mar 2020; Mar 2023 at least rough; storm on under
 5% of 2017's trading days; 2021 report-only. Crypto: storm in Mar 2020; storm on under 5% of 2023's days; May 2021,
-Jun 2022 and Nov 2022 reported (in-sample for the DVOL bands). Apr 2025 and today: one look, reported.
+Jun 2022 and Nov 2022 reported (in-sample for the DVOL bands). Nothing from 30 Oct 2024 on is read (12 Dec 2026: earlier runs printed Apr 2025, today and
+2025-26 counts; the hold-out is spent for the sea state, see the brief).
 Prints a report; exits 1 if a must-pass case fails.
 """
 from __future__ import annotations
@@ -15,7 +16,7 @@ import pandas as pd
 import tides as td
 import tides_history as th
 
-END = (pd.Timestamp.now() + pd.Timedelta(days=1)).strftime("%Y-%m-%d")
+END = "2024-10-30"   # exclusive: nothing from the hold-out (30 Oct 2024 on) is read or printed
 
 
 def main() -> int:
@@ -27,9 +28,7 @@ def main() -> int:
           f"(used from {td.VIX3M_FROM.date()}, CBOE's start), "
           f"BTC from {btc.index[0].date()}, DVOL {len(dvol)} days from {dvol.index[0].date() if len(dvol) else '-'}")
 
-    now = pd.Timestamp.now(tz="UTC").tz_localize(None)
-    if now.hour < 22:                          # today's VIX close isn't final until after the US close
-        vix = vix[vix.index < now.normalize()]
+    vix, v3m, btc, dvol = (x[x.index < pd.Timestamp(END)] for x in (vix, v3m, btc, dvol))
     print(f"VIX3M rows before CBOE's start ({td.VIX3M_FROM.date()}) dropped: {(v3m.index < td.VIX3M_FROM).sum()}")
     v3m = v3m[v3m.index >= td.VIX3M_FROM]
     days = vix.index
@@ -89,13 +88,6 @@ def main() -> int:
         w = crypto[a:z]
         print(f"- REPORT (in-sample)  {label}: {w['state'].value_counts().to_dict()}, max {w['value'].max():.0f} "
               f"({w['measure'].dropna().unique().tolist()})")
-
-    print("\n## One look: Apr 2025 and today")
-    for name, frame in (("shares", shares), ("crypto", crypto)):
-        w = frame["2025-04-01":"2025-04-30"]
-        print(f"- {name} Apr 2025: {w['state'].value_counts().to_dict()}")
-        last = frame.dropna(subset=["state"]).iloc[-1]
-        print(f"- {name} today ({frame.dropna(subset=['state']).index[-1].date()}): {last['state']}")
 
     print("\n## Storm days per year")
     for name, frame in (("shares", shares), ("crypto", crypto)):

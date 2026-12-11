@@ -141,3 +141,10 @@ are fixed.
   The trader recommends showing it only; the quant says switching after seeing results is a post-hoc choice, so it
   is labelled v3.2 "made after seeing the 2002-2024 results" and judged only on data after 12 Dec 2026.
 - Backlog: strong bull years read mostly "slack" (2021 "in" on 16% of days, 2024 13%), with or without the level.
+
+## Hold-out: spent for the Tide and the sea state (12 Dec 2026)
+The sea-check and tide-check runs above printed readings from after 29 Oct 2024: Apr 2025 and that day, plus
+per-year storm-day counts and in/slack/out shares for 2025 and 2026. Nothing was set from them, but they were seen,
+so the period from 30 Oct 2024 is no longer an unseen test for the Tide or the sea state. The honest final test is
+the data from 12 Dec 2026 on, recorded as it comes. Both check scripts now stop at 29 Oct 2024. The strategy-research
+hold-out (research.yml, holdout/attempts.json) was not run.
