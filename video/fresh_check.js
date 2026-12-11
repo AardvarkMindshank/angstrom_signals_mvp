@@ -15,7 +15,7 @@ const report = { at: new Date().toISOString(), checks: [] };
 const check = (name, ok, detail) => { report.checks.push({ name, ok, detail }); console.log(`${ok ? "PASS" : "FAIL"}  ${name}  ${detail}`); };
 
 async function binanceBTC() {
-  const r = await fetch("https://api.binance.com/api/v3/ticker/24hr?symbol=BTCUSDT");
+  const r = await fetch("https://data-api.binance.vision/api/v3/ticker/24hr?symbol=BTCUSDT");
   const j = await r.json();
   return { price: Number(j.lastPrice), change: Number(j.priceChangePercent) };
 }
