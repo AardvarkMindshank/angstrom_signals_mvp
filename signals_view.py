@@ -92,6 +92,12 @@ def row_fields(frame, kind: str, now=None) -> dict:
         out["latest_price"] = round(close, 4) if close < 1 else round(close, 2)
     for name in ("change_1d", "change_7d", "change_30d", "rsi"):
         out[name] = num(name, 1)
+    # Crypto's day is the last 24 hours to the latest price (11 Dec 2026; binance_data.day_tickers): "p24" is the price
+    # 24 hours before. The certified scoring keeps its own daily change; only the shown figure differs.
+    p24 = num("p24", 10)
+    if close is not None and p24:
+        out["change_1d"] = round((close / p24 - 1) * 100, 1)
+        out["change_1d_span"] = "24h"
     # The week and month shown are calendar ones (23 Nov 2026): the readings' own 7- and 30-bar changes count trading
     # days for shares (about 9 and 42 calendar days), so the table works these out by date instead.
     for name, days in (("change_7d", 7), ("change_30d", 30)):

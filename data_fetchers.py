@@ -428,6 +428,25 @@ def _fill_from_coingecko(df: pd.DataFrame, coin_id: str, now: pd.Timestamp | Non
     return pd.concat([df, add[df.columns.intersection(add.columns)]]).sort_index()
 
 
+def with_day_ticker(frame: pd.DataFrame, tick: dict | None) -> pd.DataFrame:
+    """The latest price on today's (forming) daily bar, and the price 24 hours earlier beside it ("p24"), so the
+    day's change is the last 24 hours (binance_data.day_tickers). Unchanged when the last bar isn't today's."""
+    if not tick or frame is None or frame.empty:
+        return frame
+    last = frame.index[-1]
+    today = pd.Timestamp(tick["at"]).tz_convert(None).normalize()
+    if pd.Timestamp(last).normalize() != today:
+        return frame
+    out = frame.copy()
+    i = out.index[-1]
+    out.loc[i, "close"] = tick["last"]
+    out.loc[i, "high"] = max(float(out.loc[i, "high"]), tick["last"])
+    out.loc[i, "low"] = min(float(out.loc[i, "low"]), tick["last"])
+    out["p24"] = float("nan")
+    out.loc[i, "p24"] = tick["open"]
+    return out
+
+
 def fetch_crypto_data(coin_id: str, days: int = 200, symbol: str | None = None) -> tuple[pd.DataFrame, str | None]:
     df, err = _fetch_crypto(coin_id, days, symbol)
     if err is None and not df.empty:
@@ -474,7 +493,7 @@ def _fetch_crypto(coin_id: str, days: int = 200, symbol: str | None = None) -> t
             raw = bn.klines(pair, "1D", pd.Timestamp.now(tz="UTC") - pd.Timedelta(days=int(days) + 2))
             if raw is not None and len(raw) >= 16:
                 raw.index = raw.index.tz_convert(None)
-                recent = _ohlcv(raw)
+                recent = with_day_ticker(_ohlcv(raw), bn.day_ticker(pair))
                 if len(recent) >= min(int(days) - 5, 500):
                     return recent, None
     except Exception as exc:

@@ -54,6 +54,37 @@ def _get(path: str, params: dict | None = None, timeout: float = 15):
     return r.json()
 
 
+# ----------------------------------------------------------------------------------------------- the last 24 hours
+# Crypto's day is the last 24 hours to the latest price, as Binance, CoinGecko and eToro show it (Angus, 11 Dec 2026:
+# the app and the videos must agree, and a day that resets at midnight UTC, 07:00 Bangkok, is no day for a market that
+# never closes). One request gives every pair's figures; they are kept a minute.
+
+_DAY = _Timed(60)
+
+
+def day_tickers(get=_get) -> dict[str, dict]:
+    """{pair: {"last": price now, "open": price 24 hours earlier, "at": when "last" was (UTC)}} for every pair."""
+    def make():
+        try:
+            rows = get("/api/v3/ticker/24hr", {"type": "MINI"}, timeout=20)
+        except Exception:
+            return None
+        out = {}
+        for r in rows if isinstance(rows, list) else []:
+            try:
+                last, opn = float(r["lastPrice"]), float(r["openPrice"])
+            except (KeyError, TypeError, ValueError):
+                continue
+            if last > 0 and opn > 0:
+                out[r.get("symbol")] = {"last": last, "open": opn, "at": pd.Timestamp(int(r.get("closeTime") or 0), unit="ms", tz="UTC")}
+        return out or None
+    return _DAY.get(make) or {}
+
+
+def day_ticker(pair: str | None, get=_get) -> dict | None:
+    return day_tickers(get).get(pair) if pair else None
+
+
 # ----------------------------------------------------------------------------------------------- pairs
 
 _PAIRS = _Timed(6 * 3600)

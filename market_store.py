@@ -1022,6 +1022,9 @@ def records_from_frame(frame) -> list[dict]:
             "c": prices[3],
             "v": 0.0 if volume is None else volume,
         })
+        p24 = _finite(row["p24"]) if "p24" in frame.columns else None
+        if p24:                                    # crypto's price 24 hours before this (today's) bar's close
+            records[-1]["p24"] = p24
     return records
 
 
@@ -1057,6 +1060,8 @@ def frame_from_records(records) -> pd.DataFrame:
             "close": prices[3],
             "volume": 0.0 if volume is None else volume,
         })
+        if _finite(item.get("p24")):
+            rows[-1]["p24"] = _finite(item.get("p24"))
     if len(rows) < 15:
         return pd.DataFrame()
     frame = pd.DataFrame(rows, index=pd.DatetimeIndex(index))
