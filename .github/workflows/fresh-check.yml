@@ -1,0 +1,27 @@
+# 🔎 Freshness check (video/fresh_check.js): the live app used as a member would, on a phone and a desktop, signed in
+# as the demo account: 24h crypto changes, intraday watchlist lines, Bitcoin against Binance, and the 5-minute
+# refresh. Read-only. Screenshots and report.json go to the reports branch. Secrets: DEMO_EMAIL, DEMO_PASSWORD.
+name: fresh-check
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-save --silent playwright@1.63.0 && npx playwright install --with-deps chromium > /dev/null
+      - name: Check
+        env:
+          DEMO_EMAIL: ${{ secrets.DEMO_EMAIL }}
+          DEMO_PASSWORD: ${{ secrets.DEMO_PASSWORD }}
+        run: node video/fresh_check.js out/fresh_check
+      - name: Save to reports branch
+        if: always()
+        run: |
+          [ -d out/fresh_check ] && bash .github/scripts/save_to_reports.sh "fresh_check/$(date -u +%Y-%m-%d_%H%M)_${GITHUB_SHA::7}" out/fresh_check || echo "nothing to save"
