@@ -1,0 +1,105 @@
+{
+ "at": "2026-12-11T11:39:24.200Z",
+ "checks": [
+  {
+   "name": "desktop: Snapshot loads",
+   "ok": true,
+   "detail": "3529 characters on the page"
+  },
+  {
+   "name": "desktop: Snapshot says 24h for crypto",
+   "ok": true,
+   "detail": "looked for the 24h label (Markets: Bitcoin, Ether)"
+  },
+  {
+   "name": "desktop: Snapshot Bitcoin change matches Binance 24h",
+   "ok": false,
+   "detail": "Snapshot 2.6%, Binance NaN%"
+  },
+  {
+   "name": "desktop: crypto watchlist lines are the last 24 hours",
+   "ok": false,
+   "detail": "0 of 0 lines"
+  },
+  {
+   "name": "desktop: Bitcoin price matches Binance",
+   "ok": false,
+   "detail": "app 46894, Binance NaN, gap NaN%"
+  },
+  {
+   "name": "desktop: Bitcoin 24h change matches Binance",
+   "ok": false,
+   "detail": "app -2.6%, Binance NaN%"
+  },
+  {
+   "name": "desktop: share watchlist lines are the latest session",
+   "ok": false,
+   "detail": "0 of 0 lines"
+  },
+  {
+   "name": "desktop: Bitcoin page shows the 24h change",
+   "ok": true,
+   "detail": "looked for 24h near the price"
+  },
+  {
+   "name": "desktop: no sideways scrolling on the Bitcoin page",
+   "ok": true,
+   "detail": "fits"
+  },
+  {
+   "name": "desktop: watchlist refreshes itself within 6 minutes",
+   "ok": true,
+   "detail": "20 data requests: /rest/v1/rpc/unread_marks, /rest/v1/user_notifications, /rest/v1/rpc/touch_activity, /rest/v1/user_preferences, /signals"
+  },
+  {
+   "name": "desktop: Bitcoin row changed after the wait",
+   "ok": true,
+   "detail": "row updated"
+  },
+  {
+   "name": "phone: Snapshot loads",
+   "ok": true,
+   "detail": "3529 characters on the page"
+  },
+  {
+   "name": "phone: Snapshot says 24h for crypto",
+   "ok": true,
+   "detail": "looked for the 24h label (Markets: Bitcoin, Ether)"
+  },
+  {
+   "name": "phone: Snapshot Bitcoin change matches Binance 24h",
+   "ok": false,
+   "detail": "Snapshot 2.6%, Binance NaN%"
+  },
+  {
+   "name": "phone: crypto watchlist lines are the last 24 hours",
+   "ok": false,
+   "detail": "0 of 0 lines"
+  },
+  {
+   "name": "phone: Bitcoin price matches Binance",
+   "ok": false,
+   "detail": "app 46920, Binance NaN, gap NaN%"
+  },
+  {
+   "name": "phone: Bitcoin 24h change matches Binance",
+   "ok": false,
+   "detail": "app -2.6%, Binance NaN%"
+  },
+  {
+   "name": "phone: share watchlist lines are the latest session",
+   "ok": false,
+   "detail": "0 of 0 lines"
+  },
+  {
+   "name": "phone: Bitcoin page shows the 24h change",
+   "ok": true,
+   "detail": "looked for 24h near the price"
+  },
+  {
+   "name": "phone: no sideways scrolling on the Bitcoin page",
+   "ok": true,
+   "detail": "fits"
+  }
+ ]
+}
