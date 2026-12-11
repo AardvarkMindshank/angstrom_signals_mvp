@@ -1,0 +1,186 @@
+{
+ "phase": "slowdown",
+ "cfnai": 0.01,
+ "most_cyclical": [
+  {
+   "asset": "JAZZ",
+   "group": "S&P 400",
+   "sector": "Health Care",
+   "sensitivity": 0.25741087381126804
+  },
+  {
+   "asset": "CROX",
+   "group": "S&P 400",
+   "sector": "Consumer Discretionary",
+   "sensitivity": 0.16348222680185157
+  },
+  {
+   "asset": "CELH",
+   "group": "S&P 400",
+   "sector": "Consumer Staples",
+   "sensitivity": 0.11687151034081233
+  },
+  {
+   "asset": "CNO",
+   "group": "S&P 400",
+   "sector": "Financials",
+   "sensitivity": 0.11242669342733248
+  },
+  {
+   "asset": "SIRI",
+   "group": "S&P 400",
+   "sector": "Communication Services",
+   "sensitivity": 0.10456109732038299
+  },
+  {
+   "asset": "NXST",
+   "group": "S&P 400",
+   "sector": "Communication Services",
+   "sensitivity": 0.0926667065321919
+  },
+  {
+   "asset": "SKYD",
+   "group": "S&P 500",
+   "sector": "Communication Services",
+   "sensitivity": 0.09031903933809753
+  },
+  {
+   "asset": "LVS",
+   "group": "S&P 500",
+   "sector": "Consumer Discretionary",
+   "sensitivity": 0.0874789215207841
+  },
+  {
+   "asset": "LAD",
+   "group": "S&P 400",
+   "sector": "Consumer Discretionary",
+   "sensitivity": 0.08714616551965895
+  },
+  {
+   "asset": "LULU",
+   "group": "S&P 500",
+   "sector": "Consumer Discretionary",
+   "sensitivity": 0.08491833069981
+  },
+  {
+   "asset": "TNL",
+   "group": "S&P 400",
+   "sector": "Consumer Discretionary",
+   "sensitivity": 0.08372848641059845
+  },
+  {
+   "asset": "BC",
+   "group": "S&P 400",
+   "sector": "Consumer Discretionary",
+   "sensitivity": 0.08326869020710367
+  },
+  {
+   "asset": "WYNN",
+   "group": "S&P 500",
+   "sector": "Consumer Discretionary",
+   "sensitivity": 0.08298562172835164
+  },
+  {
+   "asset": "FITB",
+   "group": "S&P 500",
+   "sector": "Financials",
+   "sensitivity": 0.08249683176789618
+  },
+  {
+   "asset": "DAL",
+   "group": "S&P 500",
+   "sector": "Industrials",
+   "sensitivity": 0.08061906114389666
+  },
+  {
+   "asset": "RCL",
+   "group": "S&P 500",
+   "sector": "Consumer Discretionary",
+   "sensitivity": 0.0798263884866189
+  },
+  {
+   "asset": "URI",
+   "group": "S&P 500",
+   "sector": "Industrials",
+   "sensitivity": 0.076798442766289
+  },
+  {
+   "asset": "JBL",
+   "group": "S&P 500",
+   "sector": "Information Technology",
+   "sensitivity": 0.07430935285348358
+  },
+  {
+   "asset": "BX",
+   "group": "S&P 500",
+   "sector": "Financials",
+   "sensitivity": 0.07012613199576438
+  },
+  {
+   "asset": "PPC",
+   "group": "S&P 400",
+   "sector": "Consumer Staples",
+   "sensitivity": 0.06913893172490432
+  },
+  {
+   "asset": "BYD",
+   "group": "S&P 400",
+   "sector": "Consumer Discretionary",
+   "sensitivity": 0.06913471152573819
+  },
+  {
+   "asset": "ON",
+   "group": "S&P 500",
+   "sector": "Information Technology",
+   "sensitivity": 0.06874479055909835
+  },
+  {
+   "asset": "ISRG",
+   "group": "S&P 500",
+   "sector": "Health Care",
+   "sensitivity": 0.06838504946709018
+  },
+  {
+   "asset": "AAL",
+   "group": "S&P 400",
+   "sector": "Industrials",
+   "sensitivity": 0.06715083360015883
+  },
+  {
+   "asset": "AVNT",
+   "group": "S&P 400",
+   "sector": "Materials",
+   "sensitivity": 0.06623517904608218
+  },
+  {
+   "asset": "CAR",
+   "group": "S&P 400",
+   "sector": "Industrials",
+   "sensitivity": 0.06613009835405108
+  },
+  {
+   "asset": "CBRE",
+   "group": "S&P 500",
+   "sector": "Real Estate",
+   "sensitivity": 0.06533562683041955
+  },
+  {
+   "asset": "TEX",
+   "group": "S&P 400",
+   "sector": "Industrials",
+   "sensitivity": 0.06500921417199093
+  },
+  {
+   "asset": "TTMI",
+   "group": "S&P 400",
+   "sector": "Information Technology",
+   "sensitivity": 0.06491776239922001
+  },
+  {
+   "asset": "ASH",
+   "group": "S&P 400",
+   "sector": "Materials",
+   "sensitivity": 0.0644731591558003
+  }
+ ]
+}
