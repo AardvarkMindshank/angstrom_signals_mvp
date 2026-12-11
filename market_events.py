@@ -88,26 +88,34 @@ def label(close: pd.Series, e: dict) -> dict:
             "back": str(idx[e["back"]].date()) if e["back"] is not None else None}
 
 
-def must_pass_sp500(close: pd.Series) -> list[tuple[str, bool]]:
-    """The checks on the S&P 500 that any study using these events reports first."""
+def must_pass_sp500(close: pd.Series) -> list[tuple[str, str]]:
+    """The checks on the S&P 500 that any study using these events reports first: PASS, FAIL or not covered (the
+    data starts after the event)."""
     cr = [label(close, e) for e in crashes(close)]
     be = [label(close, e) for e in bears(close)]
+    start = close.index[0] + pd.Timedelta(days=400)        # needs a year of history before an event
 
-    def trap_near(day):
+    def crash_near(day, trap=False):
         d = pd.Timestamp(day)
-        return any(abs((pd.Timestamp(x["low"]) - d).days) <= 45 and x["went_lower"] for x in cr)
-
-    def crash_near(day):
-        d = pd.Timestamp(day)
-        return any(abs((pd.Timestamp(x["low"]) - d).days) <= 45 and not x["went_lower"] for x in cr)
+        return any(abs((pd.Timestamp(x["low"]) - d).days) <= 45 and x["went_lower"] == trap for x in cr)
 
     def bear_over(day):
         d = pd.Timestamp(day)
         return any(pd.Timestamp(x["peak"]) <= d <= pd.Timestamp(x["back"] or "2100-01-01") for x in be)
-    checks = [("Aug 1998 is a crash", crash_near("1998-08-31")), ("Dec 2018 is a crash", crash_near("2018-12-24")),
-              ("Mar 2020 is a crash", crash_near("2020-03-23")), ("Apr 2025 is a crash", crash_near("2025-04-08")),
-              ("2000-02 is a bear market", bear_over("2001-09-01")), ("2007-09 is a bear market", bear_over("2008-11-01")),
-              ("2022 is a bear market", bear_over("2022-07-01")),
-              ("Mar 2020 is not a bear market", not bear_over("2020-03-23")),
-              ("Sep 2001 crash low was a trap", trap_near("2001-09-21")), ("Nov 2008 crash low was a trap", trap_near("2008-11-20"))]
-    return [(name, ok) for name, ok in checks if close.index[0] <= pd.Timestamp("1998-01-01") or "1998" not in name]
+    checks = [("Aug 1998 is a crash", "1998-07-01", lambda: crash_near("1998-08-31")),
+              ("Dec 2018 is a crash", "2018-09-01", lambda: crash_near("2018-12-24")),
+              ("Mar 2020 is a crash", "2020-02-01", lambda: crash_near("2020-03-23")),
+              ("Apr 2025 is a crash", "2025-02-01", lambda: crash_near("2025-04-08")),
+              ("2000-02 is a bear market", "2000-08-01", lambda: bear_over("2001-09-01")),
+              ("2007-09 is a bear market", "2007-09-01", lambda: bear_over("2008-11-01")),
+              ("2022 is a bear market", "2021-12-01", lambda: bear_over("2022-07-01")),
+              ("Mar 2020 is not a bear market", "2020-02-01", lambda: not bear_over("2020-03-23")),
+              ("Sep 2001 crash low was a trap", "2001-07-01", lambda: crash_near("2001-09-21", trap=True)),
+              ("Nov 2008 crash low was a trap", "2008-07-01", lambda: crash_near("2008-11-20", trap=True))]
+    out = []
+    for name, need_from, test in checks:
+        if pd.Timestamp(need_from) < start or pd.Timestamp(need_from) > close.index[-1]:
+            out.append((name, "not covered"))
+        else:
+            out.append((name, "PASS" if test() else "FAIL"))
+    return out

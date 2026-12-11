@@ -314,7 +314,7 @@ def study(folder: Path, out: Path) -> None:
     # ---- A
     rng = np.random.default_rng(SEED)
     walk = chance(rng.standard_t(4, 20000) * 0.05, 2000, 200, rng)
-    rows = []
+    rows, scanned = [], 0
     months = lp.index
     for s in lp.columns:
         y_all = lp[s]
@@ -326,6 +326,7 @@ def study(folder: Path, out: Path) -> None:
             y = y_all.iloc[:i + 1].dropna().values
             if len(y) < 1.5 * PERIODS[0] + 24:
                 continue
+            scanned += 1
             b = best(y)
             if not b or b[0] <= level:
                 continue
@@ -337,10 +338,10 @@ def study(folder: Path, out: Path) -> None:
             rows.append({"month": months[i], "asset": s, "strength": b[0], "phase": b[1], "proj": b[2], "period": b[3],
                          "zone": zone(b[1]), "out": o})
     A = pd.DataFrame(rows)
-    counted = lp.notna().sum().sum()
+    counted = max(scanned, 1)
     L += ["## A. Long price cycles (1 to 8 years)", "",
           f"Chance level from fat-tailed random walks: {walk:.2f}. "
-          f"Cyclic asset-months: {len(A)} of about {int(counted)} ({len(A) / counted * 100:.1f}%; chance alone gives about 5%).", ""]
+          f"Cyclic asset-months: {len(A)} of {int(counted)} scanned ({len(A) / counted * 100:.1f}%; chance alone gives about 5%).", ""]
     summary["A"] = {"cyclic_months": int(len(A)), "asset_months": int(counted), "walk_level": walk}
     if len(A):
         A["group"] = A["asset"].map(lambda s: meta[s]["group"])
@@ -383,9 +384,9 @@ def study(folder: Path, out: Path) -> None:
         for col, lab in (("all0", "same month"), ("all3", "prices 3 months ahead of the economy")):
             cv = S.loc[[f for f in cyc_funds if f in S.index], col].dropna()
             dv = S.loc[[f for f in def_funds if f in S.index], col].dropna()
-            ok = len(cv) >= 4 and len(dv) == 2 and cv.median() > dv.max()
+            ok = len(cv) >= 4 and len(dv) == 2 and bool((cv > dv.max()).all())     # charter: EACH above both
             mp.append((lab, ok, cv, dv))
-        L += ["### Must-pass: known cyclicals above known defensives", ""]
+        L += ["### Must-pass: known cyclicals above known defensives (each cyclical fund above both staples and utilities)", ""]
         for lab, ok, cv, dv in mp:
             L.append(f"- {'PASS' if ok else 'FAIL'} ({lab}): cyclical funds median {cv.median() * 100:+.2f}, staples/utilities "
                      + ", ".join(f"{k} {v * 100:+.2f}" for k, v in dv.items()) + "; each: "
@@ -417,8 +418,9 @@ def study(folder: Path, out: Path) -> None:
         L += ["", "Industry funds and commodities:", "", "| Asset | Same month, whole history | Lead 3 months, whole history |", "| --- | --- | --- |"]
         for x in S[~S["group"].isin(["S&P 500", "S&P 400"])].sort_values("all3", ascending=False).index:
             L.append(f"| {meta[x]['sector']} ({x}) | {S.loc[x, 'all0'] * 100:+.2f} | {S.loc[x, 'all3'] * 100:+.2f} |")
-        top = S.dropna(subset=["all3"]).sort_values("all3", ascending=False).head(30)
-        L += ["", "The 30 most cyclical (lead measure, whole history):", "", "| Asset | Group | Sector | Industry | Lead 3 months |", "| --- | --- | --- | --- | --- |"]
+        long_hist = [x for x in S.index if lp[x].notna().sum() >= 180]
+        top = S.loc[long_hist].dropna(subset=["all3"]).sort_values("all3", ascending=False).head(30)
+        L += ["", "The 30 most cyclical with at least 15 years of prices (lead measure, whole history; research only, not for members):", "", "| Asset | Group | Sector | Industry | Lead 3 months |", "| --- | --- | --- | --- | --- |"]
         for x in top.index:
             L.append(f"| {x} | {meta[x]['group']} | {meta[x]['sector']} | {meta[x].get('sub', '')} | {S.loc[x, 'all3'] * 100:+.2f} |")
         L.append("")
@@ -523,7 +525,7 @@ def study(folder: Path, out: Path) -> None:
             mean3 = lambda d: d["s3"].mean() if len(d) > 5 else float("nan")
             L += ["Each month: the most cyclical fifth of industries (last 10 years, published data only) minus the least "
                   "cyclical fifth. Average spread over the next 3 months, percentage points, by the phase known then. "
-                  "Development 1977-2005, evaluation 2006 on.", "",
+                  f"Development {C['month'].min():%b %Y} to Dec 2005, evaluation 2006 on." if len(C) else "", "",
                   "| Phase | Months (dev / eval) | Spread next 3 months, dev | Spread next 3 months, eval |", "| --- | --- | --- | --- |"]
             for ph in ("recovery", "expansion", "slowdown", "contraction"):
                 a_, b_ = dv[dv["phase"] == ph].dropna(subset=["s3"]), ev[ev["phase"] == ph].dropna(subset=["s3"])
@@ -558,8 +560,12 @@ def study(folder: Path, out: Path) -> None:
         # ---- D
         known = cf.shift(1)
         now_phase = phase.dropna().iloc[-1] if len(phase.dropna()) else "unknown"
-        L += ["## D. Today", "", f"Phase (CFNAIMA3 for {cf.dropna().index[-1]:%b %Y}: {cf.dropna().iloc[-1]:+.2f}, "
-              f"3-month change {cf.diff(3).dropna().iloc[-1]:+.2f}): **{now_phase}**.", ""]
+        lv = float(cf.dropna().iloc[-1])
+        plain = ("growth near its normal pace" if abs(lv) < 0.2 else "growth above its normal pace" if lv >= 0.2
+                 else "growth below its normal pace" if lv > -0.7 else "recession risk (below -0.7)")
+        L += ["## D. Today", "", f"CFNAIMA3 for {cf.dropna().index[-1]:%b %Y}: {lv:+.2f} ({plain}; 0 = normal growth, below -0.7 = "
+              f"recession risk), 3-month change {cf.diff(3).dropna().iloc[-1]:+.2f}. The study's confirmed phase (with its dead band "
+              f"and two-month rule, built from the month before): {now_phase}. Data to {lp.index[-1]:%b %Y}.", ""]
         (out / "today.json").write_text(json.dumps({"phase": now_phase, "cfnai": float(cf.dropna().iloc[-1]),
                                                     "most_cyclical": [{"asset": x, "group": meta[x]["group"], "sector": meta[x]["sector"],
                                                                        "industry": meta[x].get("sub", ""), "lead3": float(S.loc[x, "all3"])} for x in top.index]}, indent=1))

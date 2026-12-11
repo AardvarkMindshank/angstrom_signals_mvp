@@ -20,7 +20,7 @@ What a member could actually hold (eToro-style, real assets, no leverage)
 The stop (George would place a resting stop order)
 - Move size u: standard deviation of daily returns over the previous 60 days x sqrt(21) (crypto x sqrt(30)).
 - Floor: the stop gap is never tighter than 2 x the median of u over the previous year (no selling on ordinary dips).
-- Staged stop: half the position at gap1 = max(k x u, floor) below the highest close since fully invested, the rest at
+- Staged stop: half the position at gap1 = max(k x u, floor) below the highest close since the last buy, the rest at
   gap2 = 2 x gap1. Stops only move up. A stop fills at the stop price, or at the open if the price opens below it
   (gaps show); it is checked against the day's low.
 - All-or-nothing stop (for comparison): the whole position at gap1.
@@ -37,13 +37,18 @@ Angus's rule and is removed.)
 - All-or-nothing: everything at the bounce with fear easing, below the sale price. Plain: everything at a 5% bounce,
   below the sale price.
 - False alarm (Angus: "If there's no crash it's a different situation. The stop was too close. You didn't lose your
-  shirt, so you look for another attractive entry"): once the price closes back above the sale price, the sale is
-  treated as a false alarm and the money looks for a fresh entry: everything back in on the first pullback of 1 x u
-  from the highest close since the sale, while the close is above its 200-day average (still an uptrend). A dip is
-  bought; a spike is not chased. Reported: false alarms per stop width and how long the money waited.
+  shirt, so you look for another attractive entry"): once the price closes back above the average sale price, the
+  sale is a false alarm and the money looks for a fresh entry: everything back in on the first pullback of 1 x u from
+  the highest close since then, while the close is above its 200-day average; and, so it never waits too long, at the
+  latest 21 trading days after the false alarm began. Reported: false alarms per stop and how long the money waited.
+- Stress-armed variant (from the trader review): the staged stop rests only while the market is stressed: armed at a
+  close below the 200-day average, or with 20-day volatility above 2 x its 252-day median; disarmed after 10 closes
+  in a row above the 200-day average with the volatility test off. While disarmed no stop rests.
 - A stop can fire again on the part bought back (a failed rebound is sold again).
 
-Grid: staged k = 1.5, 2, 3 with m = 0.5, 1; all-or-nothing k = 1.5, 2, 3 with m = 0.5; plain 10%, 20%.
+Grid (revised after review, before any run of this version: k = 1.5 dropped as too tight): staged k = 2, 3, 4 with
+m = 0.5, 1; staged and stress-armed k = 2, 3, 4 with m = 0.5; all-or-nothing k = 2, 3, 4 with m = 0.5; plain 10%, 20%.
+A half position is in effect rebalanced daily for free (a small bias in the stops' favour).
 Chosen in development by the median across assets of (growth a year / worst fall) minus Hold's (95% interval by
 resampling assets); the evaluation reports it as it is.
 
@@ -81,10 +86,12 @@ US = {"SPY", "QQQ", "IWM", "TLT", "VNQ"}
 COST = {"crypto": 0.01, "forex": 0.0005}
 DEFAULT_COST = 0.0015
 RULES = {"Hold": None}
-for k in (1.5, 2, 3):
+for k in (2, 3, 4):
     for m in (0.5, 1):
         RULES[f"Staged {k}x, bounce {m}x"] = ("staged", k, m)
-for k in (1.5, 2, 3):
+for k in (2, 3, 4):
+    RULES[f"Staged {k}x, stress-armed"] = ("stress", k, 0.5)
+for k in (2, 3, 4):
     RULES[f"All-or-nothing {k}x + fear easing"] = ("all", k, 0.5)
 RULES["Plain 10%"] = ("plain", 0.10, 0.05)
 RULES["Plain 20%"] = ("plain", 0.20, 0.05)
@@ -154,7 +161,21 @@ def simulate(d: pd.DataFrame, cash_r: np.ndarray, calm: np.ndarray, rule, cost: 
     u = (pd.Series(r).rolling(60, min_periods=60).std() * np.sqrt(30 if crypto else 21)).values
     ma50 = pd.Series(c).rolling(50, min_periods=50).mean().values
     ma200 = pd.Series(c).rolling(200, min_periods=200).mean().values
-    hi_after = None
+    v20 = pd.Series(r).rolling(20, min_periods=20).std()
+    hot = (v20 > 2 * v20.rolling(252, min_periods=120).median()).values
+    armed = np.ones(n, bool)
+    if rule is not None and rule[0] == "stress":
+        state, calm_run = False, 0
+        for t in range(n):
+            below = np.isfinite(ma200[t]) and c[t] < ma200[t]
+            if below or hot[t]:
+                state, calm_run = True, 0
+            elif state:
+                calm_run += 1
+                if calm_run >= 10:
+                    state = False
+            armed[t] = state
+    hi_after, fa_start, false_alarms = None, None, []
     floor = 2 * pd.Series(u).rolling(252, min_periods=120).median().values
     wealth, expo = np.ones(n), np.ones(n)
     e, val = 1.0, 1.0
@@ -174,21 +195,22 @@ def simulate(d: pd.DataFrame, cash_r: np.ndarray, calm: np.ndarray, rule, cost: 
                 val *= 1 + e_new * (c[t] / o[t] - 1)                # open to close on the new exposure
                 e = e_new
                 pending = None
+                if fa_start is not None:
+                    false_alarms.append((fa_start, t))
+                    fa_start = None
+                high, s1, s2, hi_after = c[t], -np.inf, -np.inf, None      # stops rebuilt from the buy-back price
                 if e >= 0.999:
-                    high, s1, s2, sale_val, sale_amt, low_since, first_sale, tranche = c[t], -np.inf, -np.inf, 0.0, 0.0, None, None, 0
-                    hi_after = None
-                else:
-                    high = max(c[t], high if s1 > -np.inf else c[t])
+                    sale_val, sale_amt, low_since, first_sale, tranche = 0.0, 0.0, None, None, 0
             else:
                 pending = None
                 # 2) stops resting during the day
                 start_e = e
                 fills = []
-                if rule is not None and np.isfinite(s1):
-                    if e > 0.5 + 1e-9 and rule[0] == "staged" and l[t] <= s1:
+                if rule is not None and np.isfinite(s1) and armed[t - 1]:
+                    if e > 0.5 + 1e-9 and rule[0] in ("staged", "stress") and l[t] <= s1:
                         fills.append((min(o[t], s1), e - 0.5))
                         e = 0.5
-                    if rule[0] == "staged" and e > 0 and l[t] <= s2:
+                    if rule[0] in ("staged", "stress") and e > 0 and l[t] <= s2:
                         fills.append((min(o[t], s2), e))
                         e = 0.0
                     if rule[0] in ("all", "plain") and e > 0 and l[t] <= s1:
@@ -205,7 +227,11 @@ def simulate(d: pd.DataFrame, cash_r: np.ndarray, calm: np.ndarray, rule, cost: 
                     v += val * e * c[t] / c[t - 1]
                     val = v + val * (1 - start_e) * cash_r[t]
                     if first_sale is None:
-                        first_sale, low_since = t, c[t]
+                        first_sale = t
+                    low_since, hi_after = c[t], None                  # a new sale starts a fresh watch
+                    if fa_start is not None:
+                        false_alarms.append((fa_start, t))
+                        fa_start = None
                 else:
                     val *= 1 + e * r[t] + (1 - e) * cash_r[t]
         wealth[t], expo[t] = val, e
@@ -223,13 +249,16 @@ def simulate(d: pd.DataFrame, cash_r: np.ndarray, calm: np.ndarray, rule, cost: 
             low_since = min(low_since, c[t])
             ref = sale_val / sale_amt
             if c[t] > ref:                                   # false alarm: no crash followed; look for a fresh entry
+                if fa_start is None:
+                    fa_start = t
                 hi_after = c[t] if hi_after is None else max(hi_after, c[t])
-            if hi_after is not None and c[t] <= hi_after * (1 - u[t]) and np.isfinite(ma200[t]) and c[t] > ma200[t]:
+            if hi_after is not None and ((c[t] <= hi_after * (1 - u[t]) and np.isfinite(ma200[t]) and c[t] > ma200[t])
+                                         or t - fa_start >= 21):
                 pending, hi_after = 1.0, None
                 continue
             bounce = c[t] >= low_since * (1 + (m * u[t] if kind != "plain" else m))
             cheap = c[t] < ref and t - first_sale >= 5
-            if kind == "staged":
+            if kind in ("staged", "stress"):
                 if tranche == 0 and cheap and bounce:
                     pending, tranche = min(1.0, e + 1 / 3), 1
                 elif tranche == 1 and cheap and calm[t]:
@@ -240,7 +269,9 @@ def simulate(d: pd.DataFrame, cash_r: np.ndarray, calm: np.ndarray, rule, cost: 
                 pending = 1.0
             elif kind == "plain" and cheap and bounce:
                 pending = 1.0
-    return wealth, expo, trades
+    if fa_start is not None:
+        false_alarms.append((fa_start, None))
+    return wealth, expo, trades, false_alarms
 
 
 # ------------------------------------------------------------------------------------------------ scoring
@@ -301,7 +332,7 @@ def run(d: pd.DataFrame, cls: str, tbill: pd.Series | None, vix: pd.Series | Non
     masks = {"dev": idx < SPLIT, "eval": idx >= SPLIT}
     out = {"crashes": [me.label(close, e) for e in crashes], "bears": [me.label(close, e) for e in bears], "rules": {}, "paths": {}}
     for name, rule in RULES.items():
-        w, expo, trades = simulate(d, cash, calm, rule, cost, crypto)
+        w, expo, trades, fals = simulate(d, cash, calm, rule, cost, crypto)
         res = {}
         for win, m in masks.items():
             if m.sum() < 400:
@@ -312,19 +343,9 @@ def run(d: pd.DataFrame, cls: str, tbill: pd.Series | None, vix: pd.Series | Non
             buys = [x for x in tr if x[1] == "buy"]
             s["sells"], s["buys"] = len(sells), len(buys)
             res[win] = s
-        # false alarms: after the sale the price never fell even 5% further before closing above the sale price again
-        # (no crash followed); the money then waits for a dip back below the sale price
-        fa, waits = 0, []
         sells_ = [x for x in trades if x[1] == "sell"]
-        for x in sells_:
-            nxt = next((y for y in trades if y[0] > x[0] and y[1] == "buy"), None)
-            stop_t = nxt[0] if nxt else len(c) - 1
-            seg = c[x[0]:stop_t + 1]
-            above = np.where(seg > x[3])[0]
-            first_above = above[0] if len(above) else len(seg)
-            if len(above) and seg[:first_above + 1].min() > x[3] * 0.95:
-                fa += 1
-                waits.append(stop_t - x[0])
+        waits = [(e_ - s_) for s_, e_ in fals if e_ is not None]
+        fa = len(fals)
         res["false_alarms"] = {"sales": len(sells_), "false": fa, "median_wait_days": float(np.median(waits)) if waits else float("nan"),
                                "still_out": bool(expo[-1] < 0.999)}
         res["crash_scores"] = event_scores(c, expo, crashes)
@@ -355,11 +376,12 @@ def study(folder: Path, out: Path) -> None:
          "seen, after independent quant and trader reviews (see trailing_stop.py). Assets are what a member can hold: "
          "funds, crypto and currency pairs, with eToro-like costs (crypto 1% each way). Stops fill at the stop or at a worse "
          "opening price when the market gaps through. Prices are dividend-adjusted, so they are lower than the price on "
-         "a chart for older dates. 1987 is not covered (the funds start in 1993).", ""]
+         "a chart for older dates. 1987 is not covered (the funds start in 1993). Forex overnight financing is left out "
+         "(it would change carry pairs such as AUD/JPY), for holding and stops alike.", ""]
     spy = load(folder, "SPY")
     if spy is not None:
         L += ["## Must-pass checks (crash and bear-market detection, on SPY from 1993)", ""]
-        L += [f"- {'PASS' if ok else 'FAIL'}: {n}" for n, ok in me.must_pass_sp500(spy["close"])]
+        L += [f"- {st}: {n}" for n, st in me.must_pass_sp500(spy["close"])]
         qqq = load(folder, "QQQ")
         if qqq is not None:
             qb = [me.label(qqq["close"], e) for e in me.bears(qqq["close"])]
@@ -421,9 +443,9 @@ def study(folder: Path, out: Path) -> None:
         fal = sum(v["rules"][k]["false_alarms"]["false"] for v in res.values())
         L.append(f"| {k} | {tot} | {fal} | {fal / tot * 100:.0f}% |" if tot else f"| {k} | 0 | 0 | - |")
     # false alarms
-    L += ["", f"## False alarms (chosen stop: {chosen})", "", "A false alarm is a sale after which the price never fell even 5% "
-          "further before rising back above the sale price: no crash followed. Under the rule the money then waits for a "
-          "dip back below the sale price.", "", "| Asset | Sales | False alarms | Median days the money waited | Still out today |", "| --- | --- | --- | --- | --- |"]
+    L += ["", f"## False alarms (chosen stop: {chosen})", "", "A false alarm: after a sale the price closed back above the average "
+          "sale price (no crash followed). The money then buys back on the first pullback in an uptrend, or after 21 trading "
+          "days at the latest. 'Waited' counts trading days from the false alarm to that buy.", "", "| Asset | Sales | False alarms | Median days the money waited | Still out today |", "| --- | --- | --- | --- | --- |"]
     for name, v in res.items():
         fa = v["rules"][chosen]["false_alarms"]
         if fa["sales"]:
