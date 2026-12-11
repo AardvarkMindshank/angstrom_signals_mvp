@@ -63,8 +63,13 @@ const rows = new Map();
 const ROW = "asset_key,kind,asset_id,closes,prices,prices_updated_at,readings,sentiment_score,sentiment_report,"
   + "sentiment_updated_at,logo_url,market_cap,market_rank,next_earnings,liq_levels,liq_updated_at";
 
-export function asset(key) {
-  if (!rows.has(key)) {
+// Kept 4 minutes (11 Dec 2026: kept for the whole visit, an open asset page showed prices from hours before).
+const ROW_MS = 4 * 60000;
+const rowAt = new Map();
+
+export function asset(key, { fresh = false } = {}) {
+  if (fresh || !rows.has(key) || Date.now() - (rowAt.get(key) || 0) > ROW_MS) {
+    rowAt.set(key, Date.now());
     rows.set(key, supabase.from("asset_market").select(ROW).eq("asset_key", key).limit(1)
       .then((r) => (must(r) || [])[0] || null).catch((e) => { rows.delete(key); throw e; }));
   }

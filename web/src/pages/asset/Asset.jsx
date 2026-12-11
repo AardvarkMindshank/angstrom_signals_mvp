@@ -23,6 +23,7 @@ import Pill from "../../components/Pill.jsx";
 import { useSwitch, linkProps, Busy } from "../../components/Switch.jsx";
 import { cfOf, kindLine, cfPrice, unitHint, sessionsOpen, sessionNames } from "../../lib/markets.js";
 import { Range52 } from "./InsightsHead.jsx";
+import { useLiveTick } from "../../lib/live.js";
 
 // One page per asset: everything MarketNavi knows about it, reached from the search (and later from any table).
 export const mood = (s) => (s == null ? null : Math.round((Number(s) - 50) * 2));   // stored 0..100, shown −100..+100
@@ -65,6 +66,15 @@ export default function Asset({ assetKey, tab, account }) {
     announce(assetKey);              // 🖥️ a chart screen in another window follows this asset
     return () => { live = false; };
   }, [assetKey]);
+
+  // ⟳ Kept live while open: the price, today's change and readings come again every 5 minutes, quietly.
+  const tick = useLiveTick();
+  useEffect(() => {
+    if (!tick) return undefined;
+    let live = true;
+    asset(assetKey, { fresh: true }).then((r) => live && r && setRow(r)).catch(() => {});
+    return () => { live = false; };
+  }, [tick]);
 
   const [askedTab, goTab, tabWaiting] = useSwitch(tab || "chart");    // ⚡ the tab answers first (before any early return)
   // 🔴 New comments on this asset since you last opened its Community tab (8 Dec 2026); opening the tab clears it.
@@ -128,7 +138,7 @@ export default function Asset({ assetKey, tab, account }) {
       </div>
 
       <section className="tiles hero" aria-label={T("Key figures")}>
-        <Tile l={T("Price")} v={cf ? cfPrice(cf, f.latest_price ?? last.c) : usd(f.latest_price ?? last.c)} s={<><span className={tone(f.change_1d)}>{pct(f.change_1d, 1)}</span> {f.change_1d_span === "24h" ? T("24h") : T("today")} · <span className={tone(f.change_7d)}>{pct(f.change_7d, 1)}</span> {T("week")}</>} />
+        <Tile l={T("Price")} v={<span title={row.prices_updated_at ? T("as of") + " " + new Date(row.prices_updated_at).toLocaleString([], { weekday: "short", hour: "2-digit", minute: "2-digit" }) : undefined}>{cf ? cfPrice(cf, f.latest_price ?? last.c) : usd(f.latest_price ?? last.c)}</span>} s={<><span className={tone(f.change_1d)}>{pct(f.change_1d, 1)}</span> {f.change_1d_span === "24h" ? T("24h") : T("today")} · <span className={tone(f.change_7d)}>{pct(f.change_7d, 1)}</span> {T("week")}</>} />
         <Tile l={T("Trend")} v={<Pill v={f.trend} size="big" href={assetHref(assetKey, "readings")} />} s={label((cl.trend || {}).label)} s2={arrow(delta("trend"))}
           tip={T("Direction and firmness of the move, from −100 (strong downtrend) to +100 (strong uptrend). Horizon: weeks to months.")} />
         <Tile l={T("Stretch")} v={<Pill v={f.stretch} size="big" href={assetHref(assetKey, "readings")} />} s={label((cl.stretch || {}).label)} s2={arrow(delta("stretch"))}

@@ -18,6 +18,7 @@ import { useSwitch, linkProps, Busy } from "../../components/Switch.jsx";
 import FunnelShape from "./FunnelShape.jsx";
 import { keyOf, kept, keep, fresh, warm } from "../../lib/signalsCache.js";
 import { MARKETS, marketLabel, marketTitle, marketIcon, GROUPS, groupsOf, cfPrice, unitHint, sessionsOpen, sessionNames } from "../../lib/markets.js";
+import { useLiveTick } from "../../lib/live.js";
 
 // ₿ Crypto Signals and 📈 Equity Signals: your watchlist (or a funnel's assets at one stage) with the readings you
 // choose as columns. The data service works every column out as the classic tables do (service/signals.py).
@@ -63,13 +64,17 @@ export default function Signals({ market: wanted, account }) {
   // The last table seen opens at once (kept in this browser), then the fresh one replaces it.
   const memoKey = keyOf(market, view.mode, view.pick, view.stage);
   useEffect(() => { setView({}); const m = memo(market); setDraft(m.q || ""); setQuick(m.quick || {}); setGot(kept(keyOf(market))); }, [market]);
+  const tick = useLiveTick();                         // ⟳ fetched again every 5 minutes while on screen (11 Dec 2026)
+  const lastTick = useRef(0);
   useEffect(() => {
     let live = true; setErr("");
     const have = kept(memoKey);
+    const quiet = tick !== lastTick.current && !!have; // a live refresh: keep showing what's there, no spinner
+    lastTick.current = tick;
     if (have) setGot(have);
     // ⚡ Under two minutes old: shown as it is, nothing to wait for (8 Dec 2026). A watchlist change (round) always refetches.
     if (have && fresh(have) && !round) { setBusy(false); return undefined; }
-    setBusy(true);
+    setBusy(!quiet);
     const q = new URLSearchParams({ market, lang, ...(view.mode ? { mode: view.mode } : {}), ...(view.pick ? { pick: view.pick } : {}), ...(view.stage ? { stage: view.stage } : {}), ...(round ? { fresh: "true" } : {}) });
     call(`/signals?${q}`, { timeout: 60000 }).then((g) => {
       if (!live) return;
@@ -80,7 +85,7 @@ export default function Signals({ market: wanted, account }) {
     })
       .catch((e) => { if (live) { setBusy(false); setErr(e.status === 0 ? T("The table service isn't reachable just now. Please try again in a minute.") : T("The table couldn't load just now. Please try again.")); } });
     return () => { live = false; };
-  }, [market, view.mode, view.pick, view.stage, round]);
+  }, [market, view.mode, view.pick, view.stage, round, tick]);
 
   const keys = { crypto: ["funnel_pick", "funnel_stage", "crypto_table"], equity: ["eq_funnel_pick", "eq_funnel_stage", "equity_table"],
     commodity: ["co_funnel_pick", "co_funnel_stage", "commodity_table"], forex: ["fx_funnel_pick", "fx_funnel_stage", "forex_table"] }[market];
