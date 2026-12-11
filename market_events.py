@@ -28,25 +28,31 @@ def _need(c: np.ndarray, crypto: bool) -> np.ndarray:
 
 
 def bears(close: pd.Series, crypto: bool = False) -> list[dict]:
+    """Bear markets the standard way (alternating peaks and troughs): a fall of `depth` from a peak starts a bear;
+    it ends at the low that is followed by a rise of `depth` with no new low in the following year (so bear-market
+    rallies such as 2001 don't split 2000-02 in pieces). Only slow falls count (low more than 60
+    trading days after the peak); fast ones are crashes. Finds bears that start below an old all-time high (the Nasdaq
+    in 2007-09, inside the long climb back from 2000)."""
     c, n = close.values, len(close)
     depth, slow = (0.50 if crypto else 0.20), 60
-    out, pk, i = [], 0, 0
-    while i < n:
-        if c[i] >= c[pk]:
-            pk, i = i, i + 1
-            continue
-        if c[i] / c[pk] - 1 <= -depth:
-            j, tr = i, i
-            while j < n and c[j] < c[pk]:
-                if c[j] < c[tr]:
-                    tr = j
-                j += 1
-            if tr - pk > slow:
-                out.append({"kind": "bear", "peak": pk, "low": tr, "back": j if j < n else None,
-                            "fall": float(c[tr] / c[pk] - 1)})
-            pk, i = (j, j) if j < n else (pk, n)
-            continue
-        i += 1
+    out, state, pk, tr = [], "bull", 0, 0
+    for i in range(n):
+        if state == "bull":
+            if c[i] > c[pk]:
+                pk = i
+            elif c[i] / c[pk] - 1 <= -depth:
+                state, tr = "bear", i
+        else:
+            if c[i] < c[tr]:
+                tr = i
+            elif c[i] / c[tr] - 1 >= depth and not (c[i + 1:i + 251] < c[tr]).any():
+                # a rally of `depth` that sets no new low for a year ends the bear (hindsight: for scoring events)
+                if tr - pk > slow:
+                    back = next((t for t in range(tr, n) if c[t] >= c[pk]), None)
+                    out.append({"kind": "bear", "peak": pk, "low": tr, "back": back, "fall": float(c[tr] / c[pk] - 1)})
+                state, pk = "bull", i
+    if state == "bear" and tr - pk > slow:
+        out.append({"kind": "bear", "peak": pk, "low": tr, "back": None, "fall": float(c[tr] / c[pk] - 1)})
     return out
 
 

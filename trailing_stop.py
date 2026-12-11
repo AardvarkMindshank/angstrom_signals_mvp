@@ -26,12 +26,18 @@ The stop (George would place a resting stop order)
 - All-or-nothing stop (for comparison): the whole position at gap1.
 - Plain stops (comparison): fixed 10% / 20% trailing stop, all or nothing.
 
-Buying back cheaper (signals at the close, filled at the next open)
+Buying back cheaper (signals at the close, filled at the next open). Angus's rule exactly: only ever below the price
+we sold at, once the crash has turned; "don't wait too long" = on the first confirmed turn, never chasing the price
+back up. (11 Dec 2026: an earlier version also bought back when the price rose above the sale price; that was not
+Angus's rule and is removed.)
 - Staged: a third when the close is below the average sale price and has bounced m x u off the lowest close since
-  selling (at least 5 trading days after the first sale); a third when, also below the sale price, fear has eased (own
-  20-day volatility below 60-day; for US assets also the VIX below its 63-day average); the rest by the safety valve.
-- All-or-nothing and plain: everything at the bounce (with fear easing for all-or-nothing; plain: a 5% bounce).
-- Safety valve (all rules): a close above the average sale price buys back everything (the stop was a false alarm).
+  selling (at least 5 trading days after the first sale); a third when, still below the sale price, fear has eased
+  (own 20-day volatility below 60-day; for US assets also the VIX below its 63-day average); the last third when, still
+  below the sale price, the close is back above its 50-day average (the trend has turned).
+- All-or-nothing: everything at the bounce with fear easing, below the sale price. Plain: everything at a 5% bounce,
+  below the sale price.
+- If the price never comes back below the sale price (a false alarm: no crash followed), the money stays out until it
+  does. Reported: how many sales were false alarms, how long the money waited, and what the price did meanwhile.
 - A stop can fire again on the part bought back (a failed rebound is sold again).
 
 Grid: staged k = 1.5, 2, 3 with m = 0.5, 1; all-or-nothing k = 1.5, 2, 3 with m = 0.5; plain 10%, 20%.
@@ -143,6 +149,7 @@ def simulate(d: pd.DataFrame, cash_r: np.ndarray, calm: np.ndarray, rule, cost: 
     n = len(c)
     r = pd.Series(c).pct_change().values
     u = (pd.Series(r).rolling(60, min_periods=60).std() * np.sqrt(30 if crypto else 21)).values
+    ma50 = pd.Series(c).rolling(50, min_periods=50).mean().values
     floor = 2 * pd.Series(u).rolling(252, min_periods=120).median().values
     wealth, expo = np.ones(n), np.ones(n)
     e, val = 1.0, 1.0
@@ -211,13 +218,13 @@ def simulate(d: pd.DataFrame, cash_r: np.ndarray, calm: np.ndarray, rule, cost: 
             ref = sale_val / sale_amt
             bounce = c[t] >= low_since * (1 + (m * u[t] if kind != "plain" else m))
             cheap = c[t] < ref and t - first_sale >= 5
-            if c[t] > ref:
-                pending = 1.0
-            elif kind == "staged":
+            if kind == "staged":
                 if tranche == 0 and cheap and bounce:
                     pending, tranche = min(1.0, e + 1 / 3), 1
                 elif tranche == 1 and cheap and calm[t]:
                     pending, tranche = min(1.0, e + 1 / 3), 2
+                elif tranche == 2 and cheap and c[t] > ma50[t]:
+                    pending, tranche = 1.0, 3
             elif kind == "all" and cheap and bounce and calm[t]:
                 pending = 1.0
             elif kind == "plain" and cheap and bounce:
@@ -254,7 +261,7 @@ def event_scores(c: np.ndarray, expo: np.ndarray, events: list[dict]) -> list[di
         end = b if b is not None else len(c) - 1
         down, up = lr[p + 1:lo + 1], lr[lo + 1:end + 1]
         dodged = float(-((1 - held[p + 1:lo + 1]) * down).sum() / -down.sum()) if down.sum() < 0 else float("nan")
-        caught = float((held[lo + 1:end + 1] * up).sum() / up.sum()) if up.sum() > 0 else float("nan")
+        caught = float((held[lo + 1:end + 1] * up).sum() / up.sum()) if (b is not None and up.sum() > 0) else float("nan")
         sold = bool((expo[p:lo + 1] < 0.999).any())
         back_in = next((t for t in range(lo, end + 1) if expo[t] >= 0.999), None) if sold else None
         out.append({"dodged": dodged, "caught": caught, "sold": sold,
@@ -294,11 +301,27 @@ def run(d: pd.DataFrame, cls: str, tbill: pd.Series | None, vix: pd.Series | Non
             buys = [x for x in tr if x[1] == "buy"]
             s["sells"], s["buys"] = len(sells), len(buys)
             res[win] = s
+        # false alarms: after the sale the price never fell even 5% further before closing above the sale price again
+        # (no crash followed); the money then waits for a dip back below the sale price
+        fa, waits = 0, []
+        sells_ = [x for x in trades if x[1] == "sell"]
+        for x in sells_:
+            nxt = next((y for y in trades if y[0] > x[0] and y[1] == "buy"), None)
+            stop_t = nxt[0] if nxt else len(c) - 1
+            seg = c[x[0]:stop_t + 1]
+            above = np.where(seg > x[3])[0]
+            first_above = above[0] if len(above) else len(seg)
+            if len(above) and seg[:first_above + 1].min() > x[3] * 0.95:
+                fa += 1
+                waits.append(stop_t - x[0])
+        res["false_alarms"] = {"sales": len(sells_), "false": fa, "median_wait_days": float(np.median(waits)) if waits else float("nan"),
+                               "still_out": bool(expo[-1] < 0.999)}
         res["crash_scores"] = event_scores(c, expo, crashes)
         res["bear_scores"] = event_scores(c, expo, bears)
         res["_trades"] = [(str(idx[t].date()), k, round(f, 3), float(p)) for t, k, f, p in trades]
         out["rules"][name] = res
         out["paths"][name] = pd.Series(expo, idx)
+        out.setdefault("wealth", {})[name] = pd.Series(w, idx)
     out["close"] = close
     return out
 
@@ -320,11 +343,19 @@ def study(folder: Path, out: Path) -> None:
          f"Development before {SPLIT.date()}; evaluation after (one look). Rules fixed before any result of this version was "
          "seen, after independent quant and trader reviews (see trailing_stop.py). Assets are what a member can hold: "
          "funds, crypto and currency pairs, with eToro-like costs (crypto 1% each way). Stops fill at the stop or at a worse "
-         "opening price when the market gaps through.", ""]
+         "opening price when the market gaps through. Prices are dividend-adjusted, so they are lower than the price on "
+         "a chart for older dates. 1987 is not covered (the funds start in 1993).", ""]
     spy = load(folder, "SPY")
     if spy is not None:
         L += ["## Must-pass checks (crash and bear-market detection, on SPY from 1993)", ""]
-        L += [f"- {'PASS' if ok else 'FAIL'}: {n}" for n, ok in me.must_pass_sp500(spy["close"])] + [""]
+        L += [f"- {'PASS' if ok else 'FAIL'}: {n}" for n, ok in me.must_pass_sp500(spy["close"])]
+        qqq = load(folder, "QQQ")
+        if qqq is not None:
+            qb = [me.label(qqq["close"], e) for e in me.bears(qqq["close"])]
+            ok = any(pd.Timestamp(x["peak"]) <= pd.Timestamp("2008-06-01") <= pd.Timestamp(x["back"] or "2100-01-01") and x["peak"] >= "2007-01-01" for x in qb)
+            L.append(f"- {'PASS' if ok else 'FAIL'}: 2007-09 is its own bear market on QQQ (not hidden inside 2000-02)")
+        L.append(f"- Data to {spy.index[-1].date()}.")
+        L.append("")
     res = {}
     for sym, (name, cls) in ASSETS.items():
         sides = [(name, False)] if cls != "forex" else [(f"{name} long", False), (f"{name} short", True)]
@@ -341,7 +372,7 @@ def study(folder: Path, out: Path) -> None:
                       if win in v["rules"][k] and (subset is None or v["class"] in subset)])
         d = d[np.isfinite(d)]
         if len(d) < 3:
-            return (float("nan"),) * 3 + (0, len(d))
+            return (float(np.median(d)) if len(d) else float("nan"), float("nan"), float("nan"), int((d > 0).sum()), len(d))
         bs = [np.median(rng.choice(d, len(d))) for _ in range(BOOT)]
         return float(np.median(d)), float(np.percentile(bs, 2.5)), float(np.percentile(bs, 97.5)), int((d > 0).sum()), len(d)
     sc = {(w, k): score(w, k) for w in ("dev", "eval") for k in names}
@@ -359,7 +390,7 @@ def study(folder: Path, out: Path) -> None:
     for cls in ("shares", "bonds", "property", "commodities", "crypto", "forex"):
         a, b = score("dev", chosen, {cls}), score("eval", chosen, {cls})
         summary["classes"][cls] = {"dev": a, "eval": b}
-        fm = lambda t: f"{t[0]:+.3f} ({t[3]} of {t[4]})" if t[4] else "-"
+        fm = lambda t: (f"{t[0]:+.3f} ({t[3]} of {t[4]})" + (" (too few assets for an interval)" if t[4] < 3 else "")) if t[4] else "-"
         L.append(f"| {cls} | {fm(a)} | {fm(b)} |")
     L += ["", f"## Each asset: Hold against the chosen stop ({chosen})", "",
           "| Asset | Window | Growth a year (hold / stop) | Worst fall (hold / stop) | Worst 12 months (hold / stop) | Average invested | Sales / buy-backs a window |",
@@ -372,6 +403,14 @@ def study(folder: Path, out: Path) -> None:
             L.append(f"| {name} | {win} | {pct(h['growth'], True)} / {pct(s['growth'], True)} | {pct(h['worst_fall'])} / {pct(s['worst_fall'])} | "
                      f"{pct(h['worst_12m'], True)} / {pct(s['worst_12m'], True)} | {pct(s['invested'])} | {s['sells']} / {s['buys']} |")
         summary["assets"][name] = {k: {w: x for w, x in r.items() if w in ("dev", "eval")} for k, r in v["rules"].items()}
+    # false alarms
+    L += ["", f"## False alarms (chosen stop: {chosen})", "", "A false alarm is a sale after which the price never fell even 5% "
+          "further before rising back above the sale price: no crash followed. Under the rule the money then waits for a "
+          "dip back below the sale price.", "", "| Asset | Sales | False alarms | Median days the money waited | Still out today |", "| --- | --- | --- | --- | --- |"]
+    for name, v in res.items():
+        fa = v["rules"][chosen]["false_alarms"]
+        if fa["sales"]:
+            L.append(f"| {name} | {fa['sales']} | {fa['false']} | {fa['median_wait_days']:.0f} | {'yes' if fa['still_out'] else 'no'} |")
     # events
     for kind, key, lab in (("crashes", "crash_scores", "Crashes (fast falls)"), ("bears", "bear_scores", "Bear markets (slow falls)")):
         L += ["", f"## {lab}, chosen stop", "", "Dodged = share of the fall avoided; caught = share of the climb back "
@@ -393,7 +432,11 @@ def study(folder: Path, out: Path) -> None:
             seg = cl[a:b]
             if seg.empty:
                 continue
-            L.append(f"**{title}** (SPY high {seg.max():.0f} on {seg.idxmax().date()}, low {seg.min():.0f} on {seg.idxmin().date()}):")
+            evs = [e for e in v["crashes"] + v["bears"] if a <= e["peak"] <= b]
+            ev = max(evs, key=lambda e: -e["fall"]) if evs else None
+            head = (f"peak {cl[ev['peak']]:.2f} on {ev['peak']}, low {cl[ev['low']]:.2f} on {ev['low']} ({ev['fall'] * 100:.0f}%)"
+                    if ev else f"highest {seg.max():.2f}, lowest {seg.min():.2f}")
+            L.append(f"**{title}** (SPY {head}; dividend-adjusted prices):")
             L += [f"- {x[0]}: {'sold' if x[1] == 'sell' else 'bought back'} {x[2] * 100:.0f}% of the position at {x[3]:.2f}" for x in tr] or ["- no trades"]
             L.append("")
     # portfolio
@@ -412,12 +455,11 @@ def study(folder: Path, out: Path) -> None:
         pr = np.zeros(len(idx))
         cash_share = np.zeros(len(idx))
         for p, wgt in parts.items():
-            cl = lookup[p]["close"].reindex(idx)
-            r = cl.pct_change().fillna(0).values
+            wh_ = lookup[p]["wealth"]["Hold"].reindex(idx).ffill()
+            wr_ = lookup[p]["wealth"][chosen].reindex(idx).ffill()
+            ph += wgt * wh_.pct_change().fillna(0).values
+            pr += wgt * wr_.pct_change().fillna(0).values          # the stop's own path: costs, fills and cash included
             ex = lookup[p]["paths"][chosen].reindex(idx).ffill().fillna(1).values
-            exl = np.r_[1.0, ex[:-1]]
-            ph += wgt * r
-            pr += wgt * (exl * r + (1 - exl) * (0 if p == "BTC-USD" else 1) * tbr)
             cash_share += wgt * (1 - ex)
         for win, m in (("dev", idx < SPLIT), ("eval", idx >= SPLIT)):
             if m.sum() < 250:
