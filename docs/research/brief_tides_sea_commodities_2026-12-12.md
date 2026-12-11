@@ -69,7 +69,8 @@ causality: a rebuild with an earlier end date matches the full rebuild on the ov
   becomes cyclicals against defensives: an equal-weight basket of XLI, XLB and XLY against XLP and XLU (total return;
   XLY alone is about 35-40% Amazon and Tesla; each basket rebalanced to equal weights daily), with crypto rotation (ETH/BTC) at half its old weight.
 - Rates (both the 2-year and the 10-year): falling yields count as supportive only when credit is not worsening and
-  SPY's 21-trading-day price change is above -2%; otherwise they vote 0 (a growth scare, not easier money).
+  SPY's 21-trading-day change is above -2% (total return, as every fund in the Tide; about 0.1 points from
+  the price change over 21 days); otherwise they vote 0 (a growth scare, not easier money).
 - Fear (VIX) by level as well: its contribution is no higher than 0 from a VIX of 25, falling linearly to no higher than
   -0.5 at 30 and above (no cliff).
 - Missing inputs: when a family has no data yet (ETH/BTC before Nov 2017 on Yahoo; HYG before Apr 2007), its weight
@@ -126,3 +127,17 @@ are fixed.
 1. Sea state — backend and history, then the visible two-reading wording as a mock-up for Angus.
 2. Tide inputs — backend, history rebuild, must-pass report to the reviewers, then to Angus.
 3. Commodity back-adjustment — backend, must-pass report, then live.
+
+## Results (12 Dec 2026)
+- Sea state (sea-check, run 48841137684): every must-pass case passes. 2021 had 6 shares storm days, not the 10-13
+  the brief expected: the VIX stayed just under VIX3M in late Nov 2021 and Mar 2023. Mar 2023 reached only rough, so
+  that case rests on the Tide. Quant and trader: GO.
+- Tide inputs (tide-check, run 48845886489): every must-pass case passes, as specified and with the Baa level not
+  voting; Apr 2025 (one look) reads out. Thin margins: 2013 holds "in" for 6 days, Aug 2024 "out" for 9 (minimum 5).
+  No look-ahead found (quant). The "2020" line twice in the saved report was from joining two log extracts, not the
+  table.
+- Open decision for Angus (not the fail rule, which did not trigger): the Baa level changes no "going out" case but
+  holds the Tide down in recoveries ("in" on 12% vs 39% of 2009's days, 4% vs 32% of 2013's, 23% vs 44% of 2020's).
+  The trader recommends showing it only; the quant says switching after seeing results is a post-hoc choice, so it
+  is labelled v3.2 "made after seeing the 2002-2024 results" and judged only on data after 12 Dec 2026.
+- Backlog: strong bull years read mostly "slack" (2021 "in" on 16% of days, 2024 13%), with or without the level.

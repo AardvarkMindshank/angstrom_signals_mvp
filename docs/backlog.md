@@ -475,3 +475,4 @@ the domain is registered, trimming to 90 seconds, and the daily schedule with an
 - Website and the 90-second ad: "MarketNavi gets better every week": self-checking, learning from its own results, using the latest AI. Say it honestly: changes are tested and approved, not automatic.
 
 - Sea state for commodities: oil and gold get their own fear gauges (OVX, GVZ) instead of the shares reading (trader review of brief v3, 12 Dec 2026).
+- The Tide reads mostly "slack" in strong bull years (2021 "in" on 16% of days, 2024 13%): find out why (rising yields voting against shares on growth?), as a new study, not a retune (trader review of tide-check, 12 Dec 2026).
