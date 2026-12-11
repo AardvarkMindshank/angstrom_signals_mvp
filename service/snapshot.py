@@ -61,6 +61,9 @@ def _asset_rows(db, settings: dict, crypto: dict, stock: dict) -> list[dict]:
     if settings.get("trade_equities", True) is not False:
         wanted += [("Stock", k, f"{v if isinstance(v, str) else k} ({k})") for k, v in stock.items()]
     shared = ms.load_shared_market(db, [ms.asset_market_key(kind, aid) for kind, aid, _ in wanted])
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=8) as pool:          # the line charts, fetched together (kept 5 minutes)
+        list(pool.map(lambda w: recent_line("crypto" if w[0] == "Crypto" else "equity", w[1]), wanted))
     out = []
     hour = datetime.now(timezone.utc).strftime("%Y-%m-%d %H")
     for kind, aid, name in wanted:
@@ -89,13 +92,69 @@ def _asset_rows(db, settings: dict, crypto: dict, stock: dict) -> list[dict]:
         report, _ = ms.sentiment_from_row(row)
         from score_colours import sentiment_shown       # stored 0..100, shown -100..+100
         closes = [float(x) for x in (frame["close"].tail(8).tolist() if frame is not None and not frame.empty else [])]
+        line = recent_line("crypto" if kind == "Crypto" else "equity", aid)
         out.append({"type": kind, "key": aid, "symbol": name, "logo": row.get("logo_url") or "",
+                    "line": line.get("closes"), "line_span": line.get("span"), "line_at": line.get("at"),
                     "trend": _num(fields.get("trend")), "trend_parts": fields.get("trend_parts") or {},
                     "price": _num(fields.get("latest_price")), "change_1d": _num(fields.get("change_1d")),
                     "closes": closes[-6:] if kind == "Stock" else closes,
                     "mood": sentiment_shown((report or {}).get("score")),
                     "next_earnings": str(row.get("next_earnings") or "")[:10] if kind == "Stock" else ""})
     return out
+
+
+# ------------------------------------------------------------------------------------------ the little line charts
+# Angus, 11 Dec 2026: the watchlist's little lines must show the latest movement, not one point a day. Crypto: the
+# last 24 hours in hourly steps to the latest price (the same span as its 24h change). Shares: the latest session in
+# 15-minute steps, from the previous close. Kept 5 minutes and shared by every account, so a busy watchlist costs one
+# request per asset every 5 minutes at most; nothing is written to the database.
+
+LINE_TTL = 300
+_lines: dict = {}
+_lines_lock = threading.Lock()
+
+
+def _fetch_line(kind: str, aid: str) -> dict:
+    import pandas as pd
+
+    import chart_data
+
+    if kind == "crypto":
+        c = chart_data.load_candles("crypto", aid, "1h", "7D")["candles"].dropna(subset=["close"])
+        if len(c) < 6:
+            return {}
+        c = c.tail(25)
+        return {"closes": [round(float(x), 8) for x in c["close"]], "span": "24h",
+                "at": pd.Timestamp(c.index[-1]).isoformat()}
+    c = chart_data.load_candles("equity", aid, "15m", "7D")["candles"].dropna(subset=["close"])
+    if len(c) < 3:
+        return {}
+    idx = pd.DatetimeIndex(c.index)
+    local = idx.tz_convert("America/New_York") if idx.tz is not None else idx
+    day = local[-1].date()
+    today = c[[d.date() == day for d in local]]
+    before = c[[d.date() < day for d in local]]
+    closes = ([float(before["close"].iloc[-1])] if len(before) else []) + [float(x) for x in today["close"]]
+    return {"closes": [round(x, 6) for x in closes], "span": "session", "at": pd.Timestamp(c.index[-1]).isoformat()}
+
+
+def recent_line(kind: str, aid: str, fetch=None) -> dict:
+    """{"closes", "span" ("24h" or "session"), "at"}, or {} when it can't be had (the page falls back to the days)."""
+    key = (kind, aid)
+    now = time.time()
+    with _lines_lock:
+        hit = _lines.get(key)
+        if hit and now - hit[0] < LINE_TTL:
+            return hit[1]
+    try:
+        got = (fetch or _fetch_line)(kind, aid) or {}
+    except Exception:
+        got = {}
+    with _lines_lock:
+        if len(_lines) > 2000:
+            _lines.clear()
+        _lines[key] = (now, got)
+    return got
 
 
 def _visit_key(kind, aid) -> str:

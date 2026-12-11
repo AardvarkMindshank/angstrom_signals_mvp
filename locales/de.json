@@ -5240,5 +5240,8 @@
   "Where the Tide sits, from fully out (−1) to fully in (+1).": "Wo die Gezeit steht, von ganz ablaufend (−1) bis ganz auflaufend (+1).",
   "24h": "24 Std.",
   "Change over the last 24 hours": "Veränderung in den letzten 24 Stunden",
-  "Shares: change since the previous close. Crypto: the last 24 hours.": "Aktien: Veränderung seit dem letzten Schlusskurs. Krypto: die letzten 24 Stunden."
+  "Shares: change since the previous close. Crypto: the last 24 hours.": "Aktien: Veränderung seit dem letzten Schlusskurs. Krypto: die letzten 24 Stunden.",
+  "Price over the last 24 hours": "Kurs der letzten 24 Stunden",
+  "Price in the latest session": "Kurs in der letzten Handelssitzung",
+  "as of": "Stand"
 }

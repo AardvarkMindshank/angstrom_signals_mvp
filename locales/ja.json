@@ -5240,5 +5240,8 @@
   "Where the Tide sits, from fully out (−1) to fully in (+1).": "潮の位置。完全な引き潮（−1）から完全な満ち潮（+1）まで。",
   "24h": "24時間",
   "Change over the last 24 hours": "過去24時間の変化",
-  "Shares: change since the previous close. Crypto: the last 24 hours.": "株式：前回の終値からの変化。暗号資産：過去24時間。"
+  "Shares: change since the previous close. Crypto: the last 24 hours.": "株式：前回の終値からの変化。暗号資産：過去24時間。",
+  "Price over the last 24 hours": "過去24時間の価格",
+  "Price in the latest session": "直近の取引時間の価格",
+  "as of": "時点"
 }

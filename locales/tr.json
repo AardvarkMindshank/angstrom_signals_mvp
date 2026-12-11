@@ -5240,5 +5240,8 @@
   "Where the Tide sits, from fully out (−1) to fully in (+1).": "Gelgitin konumu: tamamen çekilmeden (−1) tamamen yükselmeye (+1).",
   "24h": "24 sa",
   "Change over the last 24 hours": "Son 24 saatteki değişim",
-  "Shares: change since the previous close. Crypto: the last 24 hours.": "Hisseler: önceki kapanıştan bu yana değişim. Kripto: son 24 saat."
+  "Shares: change since the previous close. Crypto: the last 24 hours.": "Hisseler: önceki kapanıştan bu yana değişim. Kripto: son 24 saat.",
+  "Price over the last 24 hours": "Son 24 saatteki fiyat",
+  "Price in the latest session": "Son seanstaki fiyat",
+  "as of": "itibarıyla"
 }

@@ -30,3 +30,20 @@ def test_an_old_last_bar_is_left_alone():
     tick = {"last": 50.0, "open": 60.0, "at": pd.Timestamp("2026-12-11 04:30", tz="UTC")}
     f = f.iloc[:-5]
     assert data_fetchers.with_day_ticker(f, tick) is f
+
+
+def test_line_charts_are_kept_five_minutes_and_fall_back_quietly():
+    from service import snapshot
+    snapshot._lines.clear()
+    calls = []
+
+    def fetch(kind, aid):
+        calls.append(aid)
+        return {"closes": [1.0, 2.0, 3.0], "span": "24h", "at": "2026-12-11T04:00:00+00:00"}
+    assert snapshot.recent_line("crypto", "bitcoin", fetch)["span"] == "24h"
+    snapshot.recent_line("crypto", "bitcoin", fetch)
+    assert calls == ["bitcoin"]
+
+    def broken(kind, aid):
+        raise RuntimeError("down")
+    assert snapshot.recent_line("equity", "SPY", broken) == {}
