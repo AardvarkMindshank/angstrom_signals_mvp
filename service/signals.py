@@ -244,6 +244,19 @@ def rows_for(db, kind: str, watch: dict, specs: list[dict], fview: dict | None, 
                                      [f"{engine}:{a if kind == 'Crypto' else str(a).upper()}" for a in watch]) if later else {}, {}))
     subject = _subject(db)
     hour = datetime.now(timezone.utc).strftime("%Y-%m-%d %H")
+    # 📈 The price line over the last 24 hours (crypto) or the latest session (shares), as on Snapshot, for a
+    # watchlist-sized list (11 Dec 2026: the table only had the 30-day line). Kept 5 minutes, fetched side by side.
+    lines = {}
+    if len(watch) <= LINE_ROWS:
+        from concurrent.futures import ThreadPoolExecutor
+        from service.snapshot import recent_line
+        line_ids = [a for a in watch if not (kind == "Stock" and cf_markets.assets().get(str(a).upper()))]
+        try:
+            with ThreadPoolExecutor(max_workers=8) as pool:
+                got = list(pool.map(lambda a: recent_line("crypto" if kind == "Crypto" else "equity", a), line_ids))
+            lines = dict(zip(line_ids, got))
+        except Exception:
+            lines = {}
     out = []
     for aid, name in watch.items():
         key = ms.asset_market_key(kind, aid)
@@ -273,6 +286,9 @@ def rows_for(db, kind: str, watch: dict, specs: list[dict], fview: dict | None, 
                 r[k] = _num(fields.get(k))
             r["price"] = _num(fields.get("latest_price"))
             r["closes"] = [float(x) for x in (signals_view.closes_since(frame, 30) or frame["close"].tail(30).tolist())]
+            ln = lines.get(aid) or {}
+            if ln.get("closes"):
+                r["line"], r["line_span"], r["line_at"] = ln["closes"], ln.get("span"), ln.get("at")
             if extra:
                 hit = _cells.get((key, fp, stamp))
                 if hit is None:
@@ -313,6 +329,9 @@ def rows_for(db, kind: str, watch: dict, specs: list[dict], fview: dict | None, 
         out.append(r)
     out.sort(key=lambda x: -((x["clusters"].get("trend") or {}).get("value") if (x["clusters"].get("trend") or {}).get("value") is not None else -1e9))
     return out
+
+
+LINE_ROWS = 60                     # the recent-price line only for a watchlist-sized table
 
 
 def build(db, uid: str, market: str, lang: str, mode: str | None, pick: str | None, stage: str | None) -> dict:
