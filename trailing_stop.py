@@ -1,41 +1,46 @@
 """
 Smart trailing stop study (11 Dec 2026), Angus's design: no attempt to call the top or the bottom.
 "A smart trailing stop on all positions. With a significant crash they all get sold. Then buy only at a lower price
-after a rebound and don't wait too long." Revised the same evening after an independent quant review (see
-docs/workstreams/research.md): crashes and bear markets told apart (market_events.py), a fair comparison with holding,
-a fear-easing buy-back, results per event, intervals.
+after a rebound and don't wait too long."
 
-Every rule below was written down before any result was seen, and is not to be tuned on the results.
+Revised the same evening after two independent reviews (quant and senior multi-asset trader; see
+docs/workstreams/research.md), before any result of this version was seen. Every rule below is fixed and not to be
+tuned on the results.
 
-Assets: the 14 asset classes of crash_playbook.py, and every share in today's S&P 500 (survivors only, so flattered:
-a breadth check). Daily closes. Each asset is simulated once over its whole history; development (before 2019) and
-evaluation (2019 on, looked at once) are read off that one run.
+What a member could actually hold (eToro-style, real assets, no leverage)
+- Shares: SPY, QQQ, IWM (US), EWJ (Japan), EWU (UK), EWG (Germany), EWH (Hong Kong), EEM (emerging); bonds: TLT;
+  property: VNQ; commodities: GLD, SLV, USO, CPER, DBA (funds, so roll costs are in the price); crypto: BTC, ETH;
+  forex: EURUSD, GBPUSD, USDJPY, AUDJPY, tested both ways (long and short), since a crash depends on the side held.
+- Breadth check: every share in today's S&P 500 (survivors only, so flattered).
+- Daily open, high, low, close, dividend-adjusted. Cash earns the T-bill rate (crypto: nothing).
+- Costs per trade, each way: crypto 1.0%; shares and funds 0.15%; forex 0.05%. Forex holding costs (overnight
+  financing) are left out for holding and stops alike, and said so.
+- Development before 2019, evaluation 2019 on (looked at once). One continuous run per asset.
 
-Fair comparison: income is earned while invested, the same for holding and for every stop: price-only indices get
-their typical dividend (Nasdaq 1%, Nikkei 1.5%, FTSE 100 3.5%, Hang Seng 3%; the S&P 500 and DAX series already include
-dividends; funds and shares are dividend-adjusted); futures (gold, oil, copper) earn the T-bill rate on the cash behind
-them. While out, cash earns the T-bill rate (crypto: nothing).
+The stop (George would place a resting stop order)
+- Move size u: standard deviation of daily returns over the previous 60 days x sqrt(21) (crypto x sqrt(30)).
+- Floor: the stop gap is never tighter than 2 x the median of u over the previous year (no selling on ordinary dips).
+- Staged stop: half the position at gap1 = max(k x u, floor) below the highest close since fully invested, the rest at
+  gap2 = 2 x gap1. Stops only move up. A stop fills at the stop price, or at the open if the price opens below it
+  (gaps show); it is checked against the day's low.
+- All-or-nothing stop (for comparison): the whole position at gap1.
+- Plain stops (comparison): fixed 10% / 20% trailing stop, all or nothing.
 
-Rules (a signal at a close is acted on at the NEXT close, at that close's price)
-- Move size u: standard deviation of daily returns over the previous 60 days x sqrt(21) (crypto: x sqrt(30)): a
-  typical month's move, from past prices only.
-- Smart stop (k = 1.5, 2 or 3): while invested, the stop sits k x u below the highest close since buying, and only
-  ever moves up. Close below it: sell.
-- Buy back cheaper, bounce only (m = 0.5 or 1): while out, buy back when the close is below the sale price AND has
-  bounced m x u off the lowest close since selling, at least 5 trading days after selling.
-- Buy back cheaper, bounce and fear easing: the same, and fear has eased: the asset's own 20-day volatility is below
-  its 60-day volatility, and for US shares and US indices also the VIX is below its 63-day average.
-- Don't wait too long (all rules): a close above the sale price buys back anyway (the stop was a false alarm).
-- Plain stops for comparison: fixed 10% / 20% trailing stop, buy back on a 5% bounce below the sale price.
-- Cost 0.1% of the amount moved per trade (crypto 0.2%). Daily closes cannot show overnight gaps through a stop: a real
-  stop can fill worse.
-- Chosen in development: median across the asset classes of (growth a year / worst fall) minus Hold's; 95% interval
-  by resampling the asset classes.
+Buying back cheaper (signals at the close, filled at the next open)
+- Staged: a third when the close is below the average sale price and has bounced m x u off the lowest close since
+  selling (at least 5 trading days after the first sale); a third when, also below the sale price, fear has eased (own
+  20-day volatility below 60-day; for US assets also the VIX below its 63-day average); the rest by the safety valve.
+- All-or-nothing and plain: everything at the bounce (with fear easing for all-or-nothing; plain: a 5% bounce).
+- Safety valve (all rules): a close above the average sale price buys back everything (the stop was a false alarm).
+- A stop can fire again on the part bought back (a failed rebound is sold again).
 
-Reported: per rule and window, the score; per asset, growth, worst fall, worst 12 months, invested, trades; buy-backs
-split into cheaper (the rule worked) and safety valve (bought back higher); and per event, crashes and bear markets
-separately (market_events.py): share of the fall dodged, share of the climb back caught, days after the low back in
-(only when the rule did sell), whether the crash low was a trap.
+Grid: staged k = 1.5, 2, 3 with m = 0.5, 1; all-or-nothing k = 1.5, 2, 3 with m = 0.5; plain 10%, 20%.
+Chosen in development by the median across assets of (growth a year / worst fall) minus Hold's (95% interval by
+resampling assets); the evaluation reports it as it is.
+
+Also reported: a portfolio (SPY 25%, TLT 25%, GLD 25%, BTC 25%, rebalanced daily) with each part under its own
+stop, to show stop-outs arriving together; per event, crashes and bear markets separately (market_events.py), with
+whether the crash low was a trap; and a plain walk-through of 2008 and 2020 on SPY: every sale and buy-back.
 
     python trailing_stop.py fetch <folder>          downloads (GitHub runner)
     python trailing_stop.py study <folder> <out>    writes <out>/report.md and <out>/summary.json
@@ -50,32 +55,57 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-import crash_playbook as cp
 import market_events as me
 
 SPLIT = pd.Timestamp("2019-01-01")
-DIVIDEND = {"^IXIC": 0.010, "^N225": 0.015, "^FTSE": 0.035, "^HSI": 0.030}
-FUTURES = {"GC=F", "CL=F", "HG=F"}
-US = {"^SP500TR", "^IXIC"}
+ASSETS = {  # symbol: (name, class)
+    "SPY": ("US shares (S&P 500 fund)", "shares"), "QQQ": ("Nasdaq 100 fund", "shares"), "IWM": ("US small caps", "shares"),
+    "EWJ": ("Japan", "shares"), "EWU": ("UK", "shares"), "EWG": ("Germany", "shares"), "EWH": ("Hong Kong", "shares"),
+    "EEM": ("Emerging markets", "shares"), "TLT": ("Long Treasuries", "bonds"), "VNQ": ("REITs", "property"),
+    "GLD": ("Gold", "commodities"), "SLV": ("Silver", "commodities"), "USO": ("Oil", "commodities"),
+    "CPER": ("Copper", "commodities"), "DBA": ("Farm commodities", "commodities"),
+    "BTC-USD": ("Bitcoin", "crypto"), "ETH-USD": ("Ether", "crypto"),
+    "EURUSD=X": ("EUR/USD", "forex"), "GBPUSD=X": ("GBP/USD", "forex"), "USDJPY=X": ("USD/JPY", "forex"),
+    "AUDJPY=X": ("AUD/JPY", "forex"),
+}
+US = {"SPY", "QQQ", "IWM", "TLT", "VNQ"}
+COST = {"crypto": 0.01, "forex": 0.0005}
+DEFAULT_COST = 0.0015
 RULES = {"Hold": None}
 for k in (1.5, 2, 3):
     for m in (0.5, 1):
-        RULES[f"Smart {k}x, bounce {m}x"] = ("smart", k, m, False)
-        RULES[f"Smart {k}x, bounce {m}x + fear easing"] = ("smart", k, m, True)
-RULES["Plain 10%, bounce 5%"] = ("plain", 0.10, 0.05, False)
-RULES["Plain 20%, bounce 5%"] = ("plain", 0.20, 0.05, False)
+        RULES[f"Staged {k}x, bounce {m}x"] = ("staged", k, m)
+for k in (1.5, 2, 3):
+    RULES[f"All-or-nothing {k}x + fear easing"] = ("all", k, 0.5)
+RULES["Plain 10%"] = ("plain", 0.10, 0.05)
+RULES["Plain 20%"] = ("plain", 0.20, 0.05)
 SEED, BOOT = 21, 2000
+
+
+# ------------------------------------------------------------------------------------------------ data
+
+def _save_ohlc(frame: pd.DataFrame, path: Path) -> int:
+    f = frame[["Open", "High", "Low", "Close"]].dropna()
+    idx = pd.to_datetime(f.index)
+    f.index = (idx.tz_localize(None) if idx.tz is not None else idx).normalize()
+    f = f[~f.index.duplicated(keep="last")]
+    f.columns = ["open", "high", "low", "close"]
+    f.to_csv(path, index_label="date")
+    return len(f)
 
 
 def fetch(folder: Path) -> None:
     import yfinance as yf
     import equity_universe as eu
 
-    cp.fetch(folder)
-    try:
-        cp._save(yf.Ticker("^VIX").history(start="1990-01-01", interval="1d", auto_adjust=False), folder / "^VIX.csv.gz")
-    except Exception as exc:
-        print(f"VIX failed: {exc}")
+    folder.mkdir(parents=True, exist_ok=True)
+    for sym in list(ASSETS) + ["^VIX", "^IRX"]:
+        try:
+            n = _save_ohlc(yf.Ticker(sym).history(start="1990-01-01", interval="1d", auto_adjust=not sym.startswith("^")),
+                           folder / f"{sym}.csv.gz")
+            print(f"{sym}: {n} days")
+        except Exception as exc:
+            print(f"{sym}: failed ({str(exc)[:80]})")
     try:
         members = [eu.yahoo_ticker(x["ticker"]) for x in eu.constituents()]
     except Exception as exc:
@@ -83,199 +113,331 @@ def fetch(folder: Path) -> None:
         members = []
     (folder / "sp500.json").write_text(json.dumps(members))
     for sym in members:
-        if (folder / f"{sym}.csv.gz").exists():
-            continue
         try:
-            cp._save(yf.Ticker(sym).history(start="1990-01-01", interval="1d", auto_adjust=True), folder / f"{sym}.csv.gz")
+            _save_ohlc(yf.Ticker(sym).history(start="1990-01-01", interval="1d", auto_adjust=True), folder / f"{sym}.csv.gz")
         except Exception as exc:
             print(f"{sym}: failed ({str(exc)[:80]})")
-    print(f"S&P 500 shares: {len(members)}")
 
 
-def simulate(c: np.ndarray, income: np.ndarray, cash_r: np.ndarray, calm: np.ndarray, u: np.ndarray, rule, cost: float):
+def load(folder: Path, sym: str, invert: bool = False) -> pd.DataFrame | None:
+    p = folder / f"{sym}.csv.gz"
+    if not p.exists():
+        return None
+    d = pd.read_csv(p, parse_dates=["date"]).set_index("date").sort_index()
+    d = d[(d[["open", "high", "low", "close"]] > 0).all(axis=1)]
+    # bad ticks: one-day moves over 50% that fully reverse
+    r = d["close"].pct_change()
+    d = d[~((r.abs() > 0.5) & (r.shift(-1).abs() > 0.3))]
+    d["high"] = d[["open", "high", "close"]].max(axis=1)
+    d["low"] = d[["open", "low", "close"]].min(axis=1)
+    if invert:                                     # short side of a currency pair
+        d = pd.DataFrame({"open": 1 / d["open"], "high": 1 / d["low"], "low": 1 / d["high"], "close": 1 / d["close"]}, d.index)
+    return d
+
+
+# ------------------------------------------------------------------------------------------------ the stop
+
+def simulate(d: pd.DataFrame, cash_r: np.ndarray, calm: np.ndarray, rule, cost: float, crypto: bool):
+    """Exposure path and wealth. Returns wealth, exposure at each close, trades [(day, kind, fraction, price)]."""
+    o, h, l, c = (d[k].values for k in ("open", "high", "low", "close"))
     n = len(c)
-    r = np.r_[0.0, c[1:] / c[:-1] - 1]
-    wealth, inv = np.ones(n), np.ones(n, bool)
-    invested, want, val = True, True, 1.0
-    high, stop, sold_at, low, sold_day = c[0], -np.inf, None, None, 0
-    trades, back = 0, []
+    r = pd.Series(c).pct_change().values
+    u = (pd.Series(r).rolling(60, min_periods=60).std() * np.sqrt(30 if crypto else 21)).values
+    floor = 2 * pd.Series(u).rolling(252, min_periods=120).median().values
+    wealth, expo = np.ones(n), np.ones(n)
+    e, val = 1.0, 1.0
+    high, s1, s2 = c[0], -np.inf, -np.inf
+    sale_val, sale_amt, low_since, first_sale = 0.0, 0.0, None, None
+    tranche, pending = 0, None           # pending: target exposure to buy at the next open
+    trades = []
     for t in range(n):
         if t > 0:
-            val *= 1 + (r[t] + income[t] if invested else cash_r[t])
-            if want != invested:
-                val *= 1 - cost
-                invested, trades = want, trades + 1
-                if invested:
-                    back.append((sold_at, c[t], t - sold_day, t))
-                    high, stop = c[t], -np.inf
+            # 1) buy order from yesterday's close fills at today's open
+            if pending is not None and pending > e:
+                gap_r = o[t] / c[t - 1] - 1
+                val *= 1 + e * gap_r + (1 - e) * cash_r[t]          # overnight to the open on the old exposure
+                val *= 1 - (pending - e) * cost
+                trades.append((t, "buy", pending - e, o[t]))
+                e_new = pending
+                val *= 1 + e_new * (c[t] / o[t] - 1)                # open to close on the new exposure
+                e = e_new
+                pending = None
+                if e >= 0.999:
+                    high, s1, s2, sale_val, sale_amt, low_since, first_sale, tranche = c[t], -np.inf, -np.inf, 0.0, 0.0, None, None, 0
                 else:
-                    sold_at, low, sold_day = c[t], c[t], t
-        wealth[t], inv[t] = val, invested
+                    high = max(c[t], high if s1 > -np.inf else c[t])
+            else:
+                pending = None
+                # 2) stops resting during the day
+                start_e = e
+                fills = []
+                if rule is not None and np.isfinite(s1):
+                    if e > 0.5 + 1e-9 and rule[0] == "staged" and l[t] <= s1:
+                        fills.append((min(o[t], s1), e - 0.5))
+                        e = 0.5
+                    if rule[0] == "staged" and e > 0 and l[t] <= s2:
+                        fills.append((min(o[t], s2), e))
+                        e = 0.0
+                    if rule[0] in ("all", "plain") and e > 0 and l[t] <= s1:
+                        fills.append((min(o[t], s1), e))
+                        e = 0.0
+                if fills:
+                    # value: held part runs to the fill price, sold part to cash
+                    v = val * (1 - start_e)
+                    for price, frac in fills:
+                        v += val * frac * price / c[t - 1] * (1 - cost)
+                        sale_val += frac * price
+                        sale_amt += frac
+                        trades.append((t, "sell", frac, price))
+                    v += val * e * c[t] / c[t - 1]
+                    val = v + val * (1 - start_e) * cash_r[t]
+                    if first_sale is None:
+                        first_sale, low_since = t, c[t]
+                else:
+                    val *= 1 + e * r[t] + (1 - e) * cash_r[t]
+        wealth[t], expo[t] = val, e
         if rule is None or not np.isfinite(u[t]):
             continue
-        kind, a, b, fear = rule
-        if invested and want:
+        kind, a, m = rule
+        # 3) move the stops up (they protect whatever is held)
+        if e > 0:
             high = max(high, c[t])
-            stop = max(stop, high * (1 - (a * u[t] if kind == "smart" else a)))
-            if c[t] < stop:
-                want = False
-        elif not invested and not want:
-            low = min(low, c[t])
-            bounce = b * u[t] if kind == "smart" else b
-            cheap = c[t] < sold_at and c[t] >= low * (1 + bounce) and t - sold_day >= 5 and (calm[t] or not fear)
-            if cheap or c[t] > sold_at:
-                want = True
-    return wealth, inv, trades, back
+            g1 = a if kind == "plain" else max(a * u[t], floor[t] if np.isfinite(floor[t]) else 0)
+            s1 = max(s1, high * (1 - g1))
+            s2 = max(s2, high * (1 - 2 * g1))
+        # 4) buy-back signals for the next open
+        if e < 0.999 and sale_amt > 0:
+            low_since = min(low_since, c[t])
+            ref = sale_val / sale_amt
+            bounce = c[t] >= low_since * (1 + (m * u[t] if kind != "plain" else m))
+            cheap = c[t] < ref and t - first_sale >= 5
+            if c[t] > ref:
+                pending = 1.0
+            elif kind == "staged":
+                if tranche == 0 and cheap and bounce:
+                    pending, tranche = min(1.0, e + 1 / 3), 1
+                elif tranche == 1 and cheap and calm[t]:
+                    pending, tranche = min(1.0, e + 1 / 3), 2
+            elif kind == "all" and cheap and bounce and calm[t]:
+                pending = 1.0
+            elif kind == "plain" and cheap and bounce:
+                pending = 1.0
+    return wealth, expo, trades
 
 
-def window_stats(wealth, inv, idx, trades_mask, mask) -> dict:
-    w = wealth[mask] / wealth[mask][0]
-    s = cp.stats(w, inv[mask], idx[mask], int(trades_mask[mask].sum()))
-    return s
+# ------------------------------------------------------------------------------------------------ scoring
+
+def stats(w: np.ndarray, expo: np.ndarray, idx: pd.DatetimeIndex, ntrades: int) -> dict:
+    w = pd.Series(w / w[0], idx)
+    years = max((idx[-1] - idx[0]).days / 365.25, 1e-9)
+    dd = w / w.cummax() - 1
+    under = longest = 0
+    for x in (dd < 0).values:
+        under = under + 1 if x else 0
+        longest = max(longest, under)
+    yr = w.resample("D").last().ffill()
+    worst12 = float((yr / yr.shift(365) - 1).min()) if len(yr) > 365 else float("nan")
+    return {"growth": float(w.iloc[-1] ** (1 / years) - 1), "worst_fall": float(dd.min()), "worst_12m": worst12,
+            "longest_under": int(longest), "invested": float(expo.mean()), "trades_yr": ntrades / years}
 
 
-def event_scores(c: np.ndarray, inv: np.ndarray, events: list[dict]) -> list[dict]:
+def calmar(s: dict) -> float:
+    return s["growth"] / abs(s["worst_fall"]) if s["worst_fall"] < 0 else float("nan")
+
+
+def event_scores(c: np.ndarray, expo: np.ndarray, events: list[dict]) -> list[dict]:
     lr = np.r_[0.0, np.diff(np.log(c))]
-    held = np.r_[True, inv[:-1]]
+    held = np.r_[1.0, expo[:-1]]
     out = []
     for e in events:
         p, lo, b = e["peak"], e["low"], e["back"]
         end = b if b is not None else len(c) - 1
         down, up = lr[p + 1:lo + 1], lr[lo + 1:end + 1]
-        dodged = float(-(down[~held[p + 1:lo + 1]]).sum() / -down.sum()) if down.sum() < 0 else float("nan")
-        caught = float(up[held[lo + 1:end + 1]].sum() / up.sum()) if up.sum() > 0 else float("nan")
-        sold = bool((~inv[p:lo + 1]).any())
-        back_in = next((t for t in range(lo, end + 1) if inv[t]), None) if sold else None
+        dodged = float(-((1 - held[p + 1:lo + 1]) * down).sum() / -down.sum()) if down.sum() < 0 else float("nan")
+        caught = float((held[lo + 1:end + 1] * up).sum() / up.sum()) if up.sum() > 0 else float("nan")
+        sold = bool((expo[p:lo + 1] < 0.999).any())
+        back_in = next((t for t in range(lo, end + 1) if expo[t] >= 0.999), None) if sold else None
         out.append({"dodged": dodged, "caught": caught, "sold": sold,
                     "days_after_low": (back_in - lo) if back_in is not None else None})
     return out
 
 
-def run(close: pd.Series, sym: str, tbill, vix, crypto: bool, us: bool = False) -> dict:
-    close = close.dropna()
-    if len(close) < 600:
+def run(d: pd.DataFrame, cls: str, tbill: pd.Series | None, vix: pd.Series | None, us: bool) -> dict:
+    if d is None or len(d) < 600:
         return {}
-    idx, c = close.index, close.values
-    rr = pd.Series(np.r_[np.nan, c[1:] / c[:-1] - 1], idx)
-    u = (rr.rolling(60, min_periods=60).std() * np.sqrt(30 if crypto else 21)).values
-    tb = (tbill.reindex(idx).ffill().values / 100 / 252) if tbill is not None else np.zeros(len(c))
-    tb = np.nan_to_num(tb)
+    idx, c = d.index, d["close"].values
+    crypto = cls == "crypto"
+    tb = np.nan_to_num(tbill.reindex(idx).ffill().values / 100 / 252) if tbill is not None else np.zeros(len(c))
     cash = np.zeros(len(c)) if crypto else tb
-    income = tb if sym in FUTURES else np.full(len(c), DIVIDEND.get(sym, 0.0) / 252)
+    rr = d["close"].pct_change()
     calm = (rr.rolling(20).std() < rr.rolling(60).std()).values
-    if (us or sym in US) and vix is not None and not crypto:     # US index or US share
+    if us and vix is not None:
         v = vix.reindex(idx).ffill()
         calm = calm & (v < v.rolling(63, min_periods=40).mean()).fillna(False).values
-    cost = 0.002 if crypto else 0.001
-    start = int(np.argmax(np.isfinite(u)))
-    c, idx, u, cash, income, calm = c[start:], idx[start:], u[start:], cash[start:], income[start:], calm[start:]
-    crashes, bears = me.crashes(pd.Series(c, idx), crypto), me.bears(pd.Series(c, idx), crypto)
+    cost = COST.get(cls, DEFAULT_COST)
+    start = 61
+    d, cash, calm = d.iloc[start:], cash[start:], calm[start:]
+    idx, c = d.index, d["close"].values
+    close = pd.Series(c, idx)
+    crashes, bears = me.crashes(close, crypto), me.bears(close, crypto)
     masks = {"dev": idx < SPLIT, "eval": idx >= SPLIT}
-    out = {"crashes": [me.label(pd.Series(c, idx), e) for e in crashes],
-           "bears": [me.label(pd.Series(c, idx), e) for e in bears], "rules": {}}
+    out = {"crashes": [me.label(close, e) for e in crashes], "bears": [me.label(close, e) for e in bears], "rules": {}, "paths": {}}
     for name, rule in RULES.items():
-        w, inv, tr, back = simulate(c, income, cash, calm, u, rule, cost)
-        tmask = np.zeros(len(c), bool)
-        for x in back:
-            tmask[x[3]] = True
+        w, expo, trades = simulate(d, cash, calm, rule, cost, crypto)
         res = {}
         for win, m in masks.items():
             if m.sum() < 400:
                 continue
-            s = window_stats(w, inv, idx, tmask, m)
-            bk = [x for x in back if m[x[3]]]
-            cheap = [x for x in bk if x[1] < x[0]]
-            s.update({"buybacks": len(bk), "cheaper": len(cheap), "valve": len(bk) - len(cheap),
-                      "median_saving": float(np.median([1 - x[1] / x[0] for x in cheap])) if cheap else float("nan"),
-                      "median_valve_cost": float(np.median([x[1] / x[0] - 1 for x in bk if x[1] >= x[0]])) if len(bk) > len(cheap) else float("nan"),
-                      "median_days_out": float(np.median([x[2] for x in bk])) if bk else float("nan")})
+            tr = [x for x in trades if m[x[0]]]
+            s = stats(w[m], expo[m], idx[m], len(tr))
+            sells = [x for x in tr if x[1] == "sell"]
+            buys = [x for x in tr if x[1] == "buy"]
+            s["sells"], s["buys"] = len(sells), len(buys)
             res[win] = s
-        res["crash_scores"] = event_scores(c, inv, crashes)
-        res["bear_scores"] = event_scores(c, inv, bears)
+        res["crash_scores"] = event_scores(c, expo, crashes)
+        res["bear_scores"] = event_scores(c, expo, bears)
+        res["_trades"] = [(str(idx[t].date()), k, round(f, 3), float(p)) for t, k, f, p in trades]
         out["rules"][name] = res
-    out["masks_from"] = {"dev": str(idx[0].date()), "eval": str(SPLIT.date())}
+        out["paths"][name] = pd.Series(expo, idx)
+    out["close"] = close
     return out
 
 
+def pct(x, signed=False):
+    if x is None or (isinstance(x, float) and not np.isfinite(x)):
+        return "-"
+    return f"{x * 100:+.1f}%" if signed else f"{x * 100:.1f}%"
+
+
+# ------------------------------------------------------------------------------------------------ study
+
 def study(folder: Path, out: Path) -> None:
     out.mkdir(parents=True, exist_ok=True)
-    tbill, vix = cp.load(folder, "^IRX"), cp.load(folder, "^VIX")
-    P = cp.pct
-    L = ["# Smart trailing stop study", "", f"Development before {SPLIT.date()}; evaluation after (one look). Rules fixed "
-         "before any result was seen (see trailing_stop.py). Revised after an independent quant review.", ""]
-    sp = cp.load(folder, "^SP500TR")
-    if sp is not None:
-        checks = me.must_pass_sp500(sp)
-        L += ["## Must-pass checks (crash and bear-market detection on the S&P 500)", ""]
-        L += [f"- {'PASS' if ok else 'FAIL'}: {name}" for name, ok in checks] + [""]
+    tb, vx = load(folder, "^IRX"), load(folder, "^VIX")
+    tbill = tb["close"] if tb is not None else None
+    vix = vx["close"] if vx is not None else None
+    L = ["# Smart trailing stop study", "",
+         f"Development before {SPLIT.date()}; evaluation after (one look). Rules fixed before any result of this version was "
+         "seen, after independent quant and trader reviews (see trailing_stop.py). Assets are what a member can hold: "
+         "funds, crypto and currency pairs, with eToro-like costs (crypto 1% each way). Stops fill at the stop or at a worse "
+         "opening price when the market gaps through.", ""]
+    spy = load(folder, "SPY")
+    if spy is not None:
+        L += ["## Must-pass checks (crash and bear-market detection, on SPY from 1993)", ""]
+        L += [f"- {'PASS' if ok else 'FAIL'}: {n}" for n, ok in me.must_pass_sp500(spy["close"])] + [""]
     res = {}
-    for name, (sym, _, group) in cp.ASSETS.items():
-        s = cp.load(folder, sym)
-        if s is not None:
-            r = run(s, sym, tbill, vix, group == "crypto")
+    for sym, (name, cls) in ASSETS.items():
+        sides = [(name, False)] if cls != "forex" else [(f"{name} long", False), (f"{name} short", True)]
+        for label_, inv in sides:
+            r = run(load(folder, sym, invert=inv), cls, tbill, vix, sym in US)
             if r:
-                res[name] = r
+                r["class"], r["sym"] = cls, sym
+                res[label_] = r
     names = [k for k in RULES if k != "Hold"]
     rng = np.random.default_rng(SEED)
 
-    def score(win, k):
-        d = np.array([cp.calmar(v["rules"][k][win]) - cp.calmar(v["rules"]["Hold"][win]) for v in res.values()
-                      if win in v["rules"][k]])
+    def score(win, k, subset=None):
+        d = np.array([calmar(v["rules"][k][win]) - calmar(v["rules"]["Hold"][win]) for n_, v in res.items()
+                      if win in v["rules"][k] and (subset is None or v["class"] in subset)])
         d = d[np.isfinite(d)]
         if len(d) < 3:
-            return (float("nan"),) * 3 + (0, 0)
+            return (float("nan"),) * 3 + (0, len(d))
         bs = [np.median(rng.choice(d, len(d))) for _ in range(BOOT)]
         return float(np.median(d)), float(np.percentile(bs, 2.5)), float(np.percentile(bs, 97.5)), int((d > 0).sum()), len(d)
     sc = {(w, k): score(w, k) for w in ("dev", "eval") for k in names}
     chosen = sorted(names, key=lambda k: -sc[("dev", k)][0])[0]
-    L += ["## Which stop", "", "Score: growth a year / worst fall, minus Hold's; median across asset classes, 95% interval.", "",
-          "| Stop | Score vs Hold, dev | Beat Hold, dev | Score vs Hold, eval | Beat Hold, eval |", "| --- | --- | --- | --- | --- |"]
     f3 = lambda t: f"{t[0]:+.3f} [{t[1]:+.3f}, {t[2]:+.3f}]"
+    L += ["## Which stop", "", "Score = growth a year divided by the worst fall (more growth per unit of pain), minus Hold's. "
+          "Median across all assets, with a 95% interval; then how many assets it beat Hold on.", "",
+          "| Stop | Score vs Hold, dev | Beat Hold, dev | Score vs Hold, eval | Beat Hold, eval |", "| --- | --- | --- | --- | --- |"]
     for k in sorted(names, key=lambda k: -sc[("dev", k)][0]):
         a, b = sc[("dev", k)], sc[("eval", k)]
         L.append(f"| {k}{' **(chosen)**' if k == chosen else ''} | {f3(a)} | {a[3]} of {a[4]} | {f3(b)} | {b[3]} of {b[4]} |")
-    L += ["", f"## Each asset class: Hold against the chosen stop ({chosen})", "",
-          "| Asset | Window | Growth (hold / stop) | Worst fall (hold / stop) | Worst 12 months (hold / stop) | Invested | Trades a year | Bought back cheaper / safety valve | Median saving / valve cost |",
-          "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
-    summary = {"chosen": chosen, "score": {f"{w}|{k}": v for (w, k), v in sc.items()}, "assets": {}}
+    L += ["", "By asset class, chosen stop (score vs Hold, median; assets beating Hold):", "",
+          "| Class | Dev | Eval |", "| --- | --- | --- |"]
+    summary = {"chosen": chosen, "score": {f"{w}|{k}": v for (w, k), v in sc.items()}, "assets": {}, "classes": {}}
+    for cls in ("shares", "bonds", "property", "commodities", "crypto", "forex"):
+        a, b = score("dev", chosen, {cls}), score("eval", chosen, {cls})
+        summary["classes"][cls] = {"dev": a, "eval": b}
+        fm = lambda t: f"{t[0]:+.3f} ({t[3]} of {t[4]})" if t[4] else "-"
+        L.append(f"| {cls} | {fm(a)} | {fm(b)} |")
+    L += ["", f"## Each asset: Hold against the chosen stop ({chosen})", "",
+          "| Asset | Window | Growth a year (hold / stop) | Worst fall (hold / stop) | Worst 12 months (hold / stop) | Average invested | Sales / buy-backs a window |",
+          "| --- | --- | --- | --- | --- | --- | --- |"]
     for name, v in res.items():
         for win in ("dev", "eval"):
             if win not in v["rules"]["Hold"]:
                 continue
             h, s = v["rules"]["Hold"][win], v["rules"][chosen][win]
-            L.append(f"| {name} | {win} | {P(h['growth'], True)} / {P(s['growth'], True)} | {P(h['worst_fall'])} / {P(s['worst_fall'])} | "
-                     f"{P(h['worst_12m'], True)} / {P(s['worst_12m'], True)} | {P(s['invested'])} | {s['switches_yr']:.1f} | "
-                     f"{s['cheaper']} / {s['valve']} | {P(s['median_saving'])} / {P(s['median_valve_cost'])} |")
+            L.append(f"| {name} | {win} | {pct(h['growth'], True)} / {pct(s['growth'], True)} | {pct(h['worst_fall'])} / {pct(s['worst_fall'])} | "
+                     f"{pct(h['worst_12m'], True)} / {pct(s['worst_12m'], True)} | {pct(s['invested'])} | {s['sells']} / {s['buys']} |")
         summary["assets"][name] = {k: {w: x for w, x in r.items() if w in ("dev", "eval")} for k, r in v["rules"].items()}
     # events
     for kind, key, lab in (("crashes", "crash_scores", "Crashes (fast falls)"), ("bears", "bear_scores", "Bear markets (slow falls)")):
-        L += ["", f"## {lab}, chosen stop and the best fear-easing stop", ""]
-        fear = sorted([k for k in names if "fear" in k], key=lambda k: -sc[("dev", k)][0])[0]
-        cols = [chosen] if "fear" in chosen else [chosen, fear]
-        L += ["| Asset | Peak | Low | Fall | Low was a trap | " + " | ".join(f"{c}: dodged / caught / back in (days after low)" for c in cols) + " |",
-              "| --- | --- | --- | --- | --- | " + " | ".join("---" for _ in cols) + " |"]
+        L += ["", f"## {lab}, chosen stop", "", "Dodged = share of the fall avoided; caught = share of the climb back "
+              "to the old high that was held; back in = trading days after the low until fully invested again.", "",
+              "| Asset | Peak | Low | Fall | Low was a trap | Dodged | Caught | Back in |", "| --- | --- | --- | --- | --- | --- | --- | --- |"]
         for name, v in res.items():
             for i, e in enumerate(v[kind]):
-                cells = []
-                for c_ in cols:
-                    x = v["rules"][c_][key][i]
-                    cells.append(f"{P(x['dodged'])} / {P(x['caught'])} / {x['days_after_low'] if x['days_after_low'] is not None else ('never sold' if not x['sold'] else 'not yet')}")
+                x = v["rules"][chosen][key][i]
+                back = x["days_after_low"] if x["days_after_low"] is not None else ("never sold" if not x["sold"] else "not yet")
                 trap = ("yes" if e.get("went_lower") else "no") if kind == "crashes" else "-"
-                L.append(f"| {name} | {e['peak']} | {e['low']} | {P(e['fall'])} | {trap} | " + " | ".join(cells) + " |")
+                L.append(f"| {name} | {e['peak']} | {e['low']} | {pct(e['fall'])} | {trap} | {pct(x['dodged'])} | {pct(x['caught'])} | {back} |")
+    # walk-through
+    if "US shares (S&P 500 fund)" in res:
+        v = res["US shares (S&P 500 fund)"]
+        L += ["", f"## Walk-through on SPY, chosen stop ({chosen})", ""]
+        for title, a, b in (("2008", "2007-10-01", "2010-06-30"), ("2020", "2020-01-15", "2020-12-31"), ("2022", "2022-01-01", "2023-12-31")):
+            tr = [x for x in v["rules"][chosen]["_trades"] if a <= x[0] <= b]
+            cl = v["close"]
+            seg = cl[a:b]
+            if seg.empty:
+                continue
+            L.append(f"**{title}** (SPY high {seg.max():.0f} on {seg.idxmax().date()}, low {seg.min():.0f} on {seg.idxmin().date()}):")
+            L += [f"- {x[0]}: {'sold' if x[1] == 'sell' else 'bought back'} {x[2] * 100:.0f}% of the position at {x[3]:.2f}" for x in tr] or ["- no trades"]
+            L.append("")
+    # portfolio
+    parts = {"SPY": 0.25, "TLT": 0.25, "GLD": 0.25, "BTC-USD": 0.25}
+    lookup = {v["sym"]: v for v in res.values() if v["class"] != "forex"}
+    if all(p in lookup for p in parts):
+        idx = lookup["SPY"]["close"].index
+        for p in parts:
+            idx = idx.intersection(lookup[p]["close"].index)
+        L += ["## Portfolio: SPY, TLT, GLD, BTC, 25% each", "",
+              f"From {idx[0].date()}. Each part under the chosen stop; daily rebalanced; idle cash earns the T-bill rate.", "",
+              "| Window | Growth a year (hold / stop) | Worst fall (hold / stop) | Largest share in cash on one day | Days with half or more in cash |",
+              "| --- | --- | --- | --- | --- |"]
+        tbr = np.nan_to_num(tbill.reindex(idx).ffill().values / 100 / 252) if tbill is not None else np.zeros(len(idx))
+        ph = np.zeros(len(idx))
+        pr = np.zeros(len(idx))
+        cash_share = np.zeros(len(idx))
+        for p, wgt in parts.items():
+            cl = lookup[p]["close"].reindex(idx)
+            r = cl.pct_change().fillna(0).values
+            ex = lookup[p]["paths"][chosen].reindex(idx).ffill().fillna(1).values
+            exl = np.r_[1.0, ex[:-1]]
+            ph += wgt * r
+            pr += wgt * (exl * r + (1 - exl) * (0 if p == "BTC-USD" else 1) * tbr)
+            cash_share += wgt * (1 - ex)
+        for win, m in (("dev", idx < SPLIT), ("eval", idx >= SPLIT)):
+            if m.sum() < 250:
+                continue
+            wh, wr = np.cumprod(1 + ph[m]), np.cumprod(1 + pr[m])
+            sh, sr = stats(wh, np.ones(m.sum()), idx[m], 0), stats(wr, 1 - cash_share[m], idx[m], 0)
+            L.append(f"| {win} | {pct(sh['growth'], True)} / {pct(sr['growth'], True)} | {pct(sh['worst_fall'])} / {pct(sr['worst_fall'])} | "
+                     f"{pct(cash_share[m].max())} | {int((cash_share[m] >= 0.5).sum())} |")
+        L.append("")
     # shares
     members = json.loads((folder / "sp500.json").read_text()) if (folder / "sp500.json").exists() else []
     agg = {w: {k: [] for k in RULES} for w in ("dev", "eval")}
     for sym in members:
-        s = cp.load(folder, sym)
-        if s is None:
-            continue
-        r = run(s, sym, tbill, vix, False, us=True)
+        r = run(load(folder, sym), "shares", tbill, vix, True)
         for win in agg:
             if r and win in r["rules"]["Hold"]:
                 for k in RULES:
                     agg[win][k].append(r["rules"][k][win])
-    L += ["", f"## Today's S&P 500 shares (breadth check; {len(members)} listed, survivors only)", "",
-          "| Window | Stop | Shares | Better score than holding | Smaller worst fall | Median growth (hold / stop) |",
+    L += [f"## Today's S&P 500 shares (breadth check; {len(members)} listed, survivors only, so flattered)", "",
+          "| Window | Stop | Shares | Better score than holding | Smaller worst fall | Median growth a year (hold / stop) |",
           "| --- | --- | --- | --- | --- | --- |"]
     summary["shares"] = {}
     for win in agg:
@@ -284,14 +446,14 @@ def study(folder: Path, out: Path) -> None:
             rs = agg[win][k]
             if not rs:
                 continue
-            better = sum(cp.calmar(a) > cp.calmar(h) for a, h in zip(rs, hold))
+            better = sum(calmar(a) > calmar(h) for a, h in zip(rs, hold))
             smaller = sum(a["worst_fall"] > h["worst_fall"] for a, h in zip(rs, hold))
             L.append(f"| {win} | {k}{' **(chosen)**' if k == chosen else ''} | {len(rs)} | {better} | {smaller} | "
-                     f"{P(np.median([h['growth'] for h in hold]), True)} / {P(np.median([a['growth'] for a in rs]), True)} |")
+                     f"{pct(np.median([h['growth'] for h in hold]), True)} / {pct(np.median([a['growth'] for a in rs]), True)} |")
             summary["shares"][f"{win}|{k}"] = {"n": len(rs), "better": better, "smaller_fall": smaller}
     (out / "report.md").write_text("\n".join(L))
     (out / "summary.json").write_text(json.dumps(summary, indent=1, default=float))
-    print("\n".join(L[:30]))
+    print("\n".join(L[:12]))
 
 
 def main(argv=None) -> int:

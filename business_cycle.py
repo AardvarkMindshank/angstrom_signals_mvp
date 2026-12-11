@@ -56,6 +56,18 @@ Revised the same evening after an independent quant review, before any result wa
 - Part A chance level from fat-tailed random walks only (an asset's own shuffled moves used later prices).
 - Finer industries for shares (GICS sub-industry from the index lists).
 
+Revised again after an independent senior-trader review, before any result was read:
+- Part C is run on the 49 industry portfolios of Fama and French (Ken French's data library, monthly since 1926,
+  including companies that later failed, so no survivor bias), from 1967 (when CFNAI starts): rolling 10-year lead
+  sensitivity; development 1977-2005, evaluation 2006 on (2008 and 2020 in it). Benchmark: the whole US market
+  (total return). A member would trade it with industry funds.
+- The phase has a dead band (CFNAIMA3 must pass +0.2 / -0.2 to change side) and must hold two months running before
+  a switch.
+- Must-pass on the industries too: steel, mining, chips, autos, building materials and machinery above utilities,
+  food, tobacco, beer and drugs.
+- Forex pairs (AUDJPY, AUDUSD, NZDUSD, USDCAD, USDJPY, USDCHF) and Bitcoin added to part B as descriptive rows.
+- Part A (price sine-fitting) is research only and not for members.
+
     python business_cycle.py fetch <folder>          downloads (GitHub runner)
     python business_cycle.py study <folder> <out>    writes report.md, summary.json, today.json
 """
@@ -80,6 +92,12 @@ FUNDS = {"XME": "Metals & mining", "SLX": "Steel", "SMH": "Semiconductors", "SOX
          "PKB": "Building & construction", "XTN": "Transport (equal weight)", "IYM": "Basic materials", "IGE": "Natural resources"}
 FUTURES = {"GC=F": "Gold", "SI=F": "Silver", "CL=F": "Oil", "NG=F": "Natural gas", "HG=F": "Copper", "ZC=F": "Corn",
            "ZW=F": "Wheat", "ZS=F": "Soybeans", "KC=F": "Coffee", "SB=F": "Sugar", "CT=F": "Cotton", "LE=F": "Cattle"}
+FOREX = {"AUDJPY=X": "AUD/JPY", "AUDUSD=X": "AUD/USD", "NZDUSD=X": "NZD/USD", "USDCAD=X": "USD/CAD",
+         "USDJPY=X": "USD/JPY", "USDCHF=X": "USD/CHF", "BTC-USD": "Bitcoin"}
+FF = {"ind49": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/49_Industry_Portfolios_CSV.zip",
+      "factors": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Research_Data_Factors_CSV.zip"}
+FF_CYC = ["Steel", "Mines", "Chips", "Autos", "BldMt", "Mach"]
+FF_DEF = ["Util", "Food", "Smoke", "Beer", "Drugs"]
 FRED = ("CFNAIMA3", "T10Y3M")
 PERIODS = np.unique(np.round(np.geomspace(12, 96, 15)).astype(int))
 SEED, BOOT, BLOCK = 13, 2000, 6
@@ -122,6 +140,14 @@ def fetch(folder: Path) -> None:
         meta[s] = {"group": "fund", "sector": n}
     for s, n in FUTURES.items():
         meta[s] = {"group": "commodity", "sector": n}
+    for s, n in FOREX.items():
+        meta[s] = {"group": "forex" if s.endswith("=X") else "crypto", "sector": n}
+    for key, url in FF.items():
+        try:
+            (folder / f"ff_{key}.zip").write_bytes(requests.get(url, timeout=60).content)
+            print(f"Fama-French {key}: saved")
+        except Exception as exc:
+            print(f"Fama-French {key}: failed ({exc})")
     got = 0
     for sym in meta:
         try:
@@ -165,6 +191,28 @@ def fred(folder: Path, sid: str) -> pd.Series | None:
     d["v"] = pd.to_numeric(d["v"], errors="coerce")
     s = d.dropna().set_index(pd.to_datetime(d.dropna()["date"]))["v"]
     return s.resample("ME").last()
+
+
+def ff_monthly(folder: Path, key: str) -> pd.DataFrame | None:
+    """The first (monthly) table of a Ken French CSV zip, as decimal returns indexed by month-end."""
+    import zipfile
+    p = folder / f"ff_{key}.zip"
+    if not p.exists():
+        return None
+    with zipfile.ZipFile(p) as z:
+        txt = z.read(z.namelist()[0]).decode("latin-1").splitlines()
+    head = next(i for i, ln in enumerate(txt) if ln.strip().startswith(",") and len(ln.split(",")) > 2)
+    cols = [c.strip() for c in txt[head].split(",")][1:]
+    rows = []
+    for ln in txt[head + 1:]:
+        parts = [x.strip() for x in ln.split(",")]
+        if len(parts[0]) != 6 or not parts[0].isdigit():
+            break
+        rows.append([parts[0]] + parts[1:len(cols) + 1])
+    d = pd.DataFrame(rows, columns=["ym"] + cols)
+    d.index = pd.to_datetime(d.pop("ym"), format="%Y%m") + pd.offsets.MonthEnd(0)
+    d = d.apply(pd.to_numeric, errors="coerce").replace([-99.99, -999], np.nan) / 100
+    return d
 
 
 # ------------------------------------------------------------------------------------------------ A: long cycles
@@ -375,106 +423,141 @@ def study(folder: Path, out: Path) -> None:
             L.append(f"| {x} | {meta[x]['group']} | {meta[x]['sector']} | {meta[x].get('sub', '')} | {S.loc[x, 'all3'] * 100:+.2f} |")
         L.append("")
 
-        # ---- C
-        def phases(lag):
-            known = cf.shift(lag).reindex(rel.index)
-            lvl, chg = known, known.diff(3)
-            ph = pd.Series(index=rel.index, dtype=object)
-            ph[(lvl < 0) & (chg > 0)] = "recovery"
-            ph[(lvl >= 0) & (chg > 0)] = "expansion"
-            ph[(lvl >= 0) & (chg <= 0)] = "slowdown"
-            ph[(lvl < 0) & (chg <= 0)] = "contraction"
-            return ph
-        phase, phase2 = phases(1), phases(2)
-        both_ok = phase.notna() & phase2.notna()
-        agree = float((phase[both_ok] == phase2[both_ok]).mean())
-        spells = int((phase.dropna() != phase.dropna().shift()).sum())
-        steep = (curve.resample("ME").last().diff(3).reindex(rel.index) > 0) if curve is not None else None
-        cgu = (cg > cg.rolling(12).mean()).reindex(rel.index) if cg is not None else None
-        simple = np.expm1(rets.values)                 # simple monthly returns
-        X = dcf.values
-        recs, prev = [], {"cyc": set(), "def": set()}
-        for i in range(124, len(rel) - 1):
-            # pairs (relative return at t, CFNAI change at t+3), all published by month-end i: t + 3 <= i - 1
-            t_hi = i - 4
-            t_lo = t_hi - 119
-            if t_lo < 1:
-                continue
-            x = X[t_lo + 3:t_hi + 4]
-            Y = rel.values[t_lo:t_hi + 1]
-            betas = np.full(Y.shape[1], np.nan)
-            for j in range(Y.shape[1]):
-                ok = np.isfinite(Y[:, j]) & np.isfinite(x)
-                if ok.sum() >= 60:
-                    xc = x[ok] - x[ok].mean()
-                    if xc @ xc > 0:
-                        betas[j] = (xc @ (Y[ok, j] - Y[ok, j].mean())) / (xc @ xc)
-            cols = np.where(np.isfinite(betas) & np.isfinite(simple[i + 1]))[0]
-            if len(cols) < 50:
-                continue
-            b = betas[cols]
-            cyc = set(cols[b >= np.quantile(b, 0.8)])
-            dfn = set(cols[b <= np.quantile(b, 0.2)])
-            turn = {k: (len(v ^ prev[k]) / max(len(v), 1)) if prev[k] else 1.0 for k, v in (("cyc", cyc), ("def", dfn))}
-            prev = {"cyc": cyc, "def": dfn}
-            row = {"month": rel.index[i], "phase": phase.iloc[i],
-                   "steep": bool(steep.iloc[i]) if steep is not None and pd.notna(steep.iloc[i]) else None,
-                   "cg_up": bool(cgu.iloc[i]) if cgu is not None and pd.notna(cgu.iloc[i]) else None,
-                   "turn_cyc": turn["cyc"], "turn_def": turn["def"]}
-            for h in (1, 3, 6):
-                if i + h < len(rel):
-                    g = np.nanprod(1 + simple[i + 1:i + 1 + h], axis=0) - 1
-                    row[f"cyc{h}"] = float(np.nanmean(g[list(cyc)]))
-                    row[f"def{h}"] = float(np.nanmean(g[list(dfn)]))
-                    row[f"s{h}"] = row[f"cyc{h}"] - row[f"def{h}"]
-            recs.append(row)
-        C = pd.DataFrame(recs)
-        L += ["## C. Can the economy's phase time them?", "",
-              f"Phase from CFNAIMA3 one month late (with two months late, the phase is the same in {agree * 100:.0f}% of months). "
-              f"{spells} separate phase spells in all; the evidence rests on few recessions (2001, 2008, 2020). "
-              "CFNAI is the revised series, a little kinder than what was known at the time.", "",
-              "Each month: the most cyclical fifth (prices 3 months ahead of the economy, last 10 years, published data only) "
-              "minus the least cyclical fifth. Average spread over the next 3 months, in percentage points, by the phase known then.", "",
-              "| Phase | Months (dev / eval) | Spread next 3 months, dev | Spread next 3 months, eval |", "| --- | --- | --- | --- |"]
-        summary["C"] = {"phase_agree_2m": agree, "spells": spells}
-        dv, ev = C[C["month"] < pd.Timestamp(SPLIT)], C[C["month"] >= pd.Timestamp(SPLIT)]
-        mean3 = lambda d: d["s3"].mean() if len(d) > 5 else float("nan")
-        for ph in ("recovery", "expansion", "slowdown", "contraction"):
-            a, b = dv[dv["phase"] == ph].dropna(subset=["s3"]), ev[ev["phase"] == ph].dropna(subset=["s3"])
-            ga, gb = boot(a, mean3), boot(b, mean3)
-            L.append(f"| {ph} | {len(a)} / {len(b)} | {fmt(ga)} | {fmt(gb)} |")
-            summary["C"][ph] = {"dev": ga, "eval": gb, "n": [int(len(a)), int(len(b))]}
-        for label_, col in (("Yield curve steepening", "steep"), ("Copper/gold above its 12-month average", "cg_up")):
-            for val in (True, False):
-                a = dv[dv[col] == val].dropna(subset=["s3"])
-                b = ev[ev[col] == val].dropna(subset=["s3"])
-                L.append(f"| {label_}: {'yes' if val else 'no'} | {len(a)} / {len(b)} | {fmt(boot(a, mean3))} | {fmt(boot(b, mean3))} |")
-        # the rule, with costs
-        C = C.dropna(subset=["cyc1", "def1"]).reset_index(drop=True)
-        on = C["phase"].isin(["recovery", "expansion"]).values
-        rule = np.where(on, C["cyc1"] - C["turn_cyc"] * 0.002, C["def1"] - C["turn_def"] * 0.002)
-        switch = np.r_[False, on[1:] != on[:-1]]
-        rule = rule - switch * 0.002
-        both_ = (C["cyc1"] + C["def1"]) / 2 - (C["turn_cyc"] + C["turn_def"]) / 2 * 0.002
-        C["rule"], C["both"] = rule, both_.values
-        L += ["", "Rule: cyclical basket in recovery and expansion, defensive basket otherwise; against holding both equally. "
-              "Costs: 0.1% each way on the names that change, 0.2% on every switch.", "",
-              "| Window | Growth a year (rule / both) | Worst fall (rule / both) | Switches |", "| --- | --- | --- | --- |"]
-        for name, m in (("Development", C["month"] < pd.Timestamp(SPLIT)), ("Evaluation", C["month"] >= pd.Timestamp(SPLIT))):
-            part = C[m]
-            if len(part) < 12:
-                continue
-            res = []
-            for col in ("rule", "both"):
-                w = (1 + part[col]).cumprod()
-                yrs = len(part) / 12
-                res.append((float(w.iloc[-1] ** (1 / yrs) - 1), float((w / w.cummax() - 1).min())))
-            L.append(f"| {name} | {res[0][0] * 100:+.1f}% / {res[1][0] * 100:+.1f}% | {res[0][1] * 100:.1f}% / {res[1][1] * 100:.1f}% | {int(switch[m.values].sum())} |")
-            summary["C"][f"rule_{name}"] = res
-        L.append("")
+        # ---- C (on the Fama-French 49 industries)
+        ind, fac = ff_monthly(folder, "ind49"), ff_monthly(folder, "factors")
+        cfm = cf.copy()
+        steep = (curve.resample("ME").last().diff(3) > 0) if curve is not None else None
+        cgu = (cg > cg.rolling(12).mean()) if cg is not None else None
+
+        def confirmed_phase(lag):
+            known = cfm.shift(lag).dropna()
+            side, raw = None, {}
+            for t, v in known.items():
+                if side is None:
+                    side = "up" if v >= 0 else "down"
+                elif side == "down" and v > 0.2:
+                    side = "up"
+                elif side == "up" and v < -0.2:
+                    side = "down"
+                chg = v - known.shift(3).get(t, np.nan)
+                if not np.isfinite(chg):
+                    continue
+                raw[t] = {"down": {True: "recovery", False: "contraction"}, "up": {True: "expansion", False: "slowdown"}}[side][chg > 0]
+            raw = pd.Series(raw)
+            conf, cur, cand, n = {}, None, None, 0
+            for t, ph in raw.items():
+                if cur is None:
+                    cur = ph
+                elif ph != cur:
+                    cand, n = (ph, n + 1) if ph == cand else (ph, 1)
+                    if n >= 2:
+                        cur, cand, n = ph, None, 0
+                else:
+                    cand, n = None, 0
+                conf[t] = cur
+            return pd.Series(conf)
+        if ind is None or fac is None:
+            L += ["## C. Can the economy's phase time cyclical industries?", "", "The Fama-French industry data could not be downloaded; C is skipped.", ""]
+            phase = confirmed_phase(1)
+        else:
+            mkt = (fac["Mkt-RF"] + fac["RF"]).rename("mkt")
+            ind = ind.loc["1960-01-01":]
+            phase, phase2 = confirmed_phase(1), confirmed_phase(2)
+            common = phase.index.intersection(phase2.index)
+            agree = float((phase[common] == phase2[common]).mean())
+            spells = int((phase != phase.shift()).sum())
+            relind = ind.sub(mkt.reindex(ind.index), axis=0)
+            dcfm = cfm.diff().reindex(ind.index)
+            # must-pass on industries: whole-history lead-3 sensitivity
+            lead = pd.Series({k: slope(relind[k], dcfm.shift(-3)) for k in ind.columns})
+            cy = lead.reindex([k for k in FF_CYC if k in lead.index]).dropna()
+            de = lead.reindex([k for k in FF_DEF if k in lead.index]).dropna()
+            ok_ind = len(cy) >= 4 and len(de) >= 3 and cy.median() > de.median() and (cy > de.median()).sum() >= 4
+            L += ["## C. Can the economy's phase time cyclical industries?", "",
+                  "### Must-pass: cyclical industries above defensive ones (Fama-French 49, prices 3 months ahead of the economy)", "",
+                  f"- {'PASS' if ok_ind else 'FAIL'}: cyclical " + ", ".join(f"{k} {v * 100:+.2f}" for k, v in cy.items())
+                  + "; defensive " + ", ".join(f"{k} {v * 100:+.2f}" for k, v in de.items()), "",
+                  "Industries ranked (whole history, lead measure): most cyclical " + ", ".join(lead.sort_values(ascending=False).head(10).index)
+                  + "; least cyclical " + ", ".join(lead.sort_values().head(10).index) + ".", "",
+                  f"Phase from CFNAIMA3 one month late, with a dead band (must pass +/-0.2 to change side) and two months running "
+                  f"before a switch. With two months late the phase agrees {agree * 100:.0f}% of the time. {spells} separate phase spells "
+                  "since 1967. CFNAI is the revised series (a little kinder than what was known at the time).", ""]
+            summary["C"] = {"must_pass_industries": bool(ok_ind), "phase_agree_2m": agree, "spells": spells}
+            R = ind.values
+            X = dcfm.values
+            recs, prev = [], {"cyc": set(), "def": set()}
+            for i in range(124, len(ind) - 1):
+                t_hi, t_lo = i - 4, i - 4 - 119
+                if t_lo < 0:
+                    continue
+                x = X[t_lo + 3:t_hi + 4]
+                Y = relind.values[t_lo:t_hi + 1]
+                betas = np.full(Y.shape[1], np.nan)
+                for j in range(Y.shape[1]):
+                    ok = np.isfinite(Y[:, j]) & np.isfinite(x)
+                    if ok.sum() >= 60:
+                        xc = x[ok] - x[ok].mean()
+                        if xc @ xc > 0:
+                            betas[j] = (xc @ (Y[ok, j] - Y[ok, j].mean())) / (xc @ xc)
+                cols = np.where(np.isfinite(betas) & np.isfinite(R[i + 1]))[0]
+                if len(cols) < 30:
+                    continue
+                b = betas[cols]
+                cyc, dfn = set(cols[b >= np.quantile(b, 0.8)]), set(cols[b <= np.quantile(b, 0.2)])
+                turn = {k: (len(v ^ prev[k]) / max(len(v), 1)) if prev[k] else 1.0 for k, v in (("cyc", cyc), ("def", dfn))}
+                prev = {"cyc": cyc, "def": dfn}
+                m_ = ind.index[i]
+                row = {"month": m_, "phase": phase.get(m_), "turn_cyc": turn["cyc"], "turn_def": turn["def"],
+                       "steep": bool(steep.get(m_)) if steep is not None and pd.notna(steep.get(m_)) else None,
+                       "cg_up": bool(cgu.get(m_)) if cgu is not None and pd.notna(cgu.get(m_)) else None}
+                for h in (1, 3, 6):
+                    if i + h < len(ind):
+                        g = np.nanprod(1 + R[i + 1:i + 1 + h], axis=0) - 1
+                        row[f"cyc{h}"], row[f"def{h}"] = float(np.nanmean(g[list(cyc)])), float(np.nanmean(g[list(dfn)]))
+                        row[f"s{h}"] = row[f"cyc{h}"] - row[f"def{h}"]
+                        row[f"mkt{h}"] = float(np.prod(1 + mkt.reindex(ind.index).values[i + 1:i + 1 + h]) - 1)
+                recs.append(row)
+            C = pd.DataFrame(recs)
+            split_c = pd.Timestamp("2006-01-01")
+            dv, ev = C[C["month"] < split_c], C[C["month"] >= split_c]
+            mean3 = lambda d: d["s3"].mean() if len(d) > 5 else float("nan")
+            L += ["Each month: the most cyclical fifth of industries (last 10 years, published data only) minus the least "
+                  "cyclical fifth. Average spread over the next 3 months, percentage points, by the phase known then. "
+                  "Development 1977-2005, evaluation 2006 on.", "",
+                  "| Phase | Months (dev / eval) | Spread next 3 months, dev | Spread next 3 months, eval |", "| --- | --- | --- | --- |"]
+            for ph in ("recovery", "expansion", "slowdown", "contraction"):
+                a_, b_ = dv[dv["phase"] == ph].dropna(subset=["s3"]), ev[ev["phase"] == ph].dropna(subset=["s3"])
+                ga, gb = boot(a_, mean3), boot(b_, mean3)
+                L.append(f"| {ph} | {len(a_)} / {len(b_)} | {fmt(ga)} | {fmt(gb)} |")
+                summary["C"][ph] = {"dev": ga, "eval": gb, "n": [int(len(a_)), int(len(b_))]}
+            for label_, col in (("Yield curve steepening", "steep"), ("Copper/gold above its 12-month average", "cg_up")):
+                for val in (True, False):
+                    a_ = dv[dv[col] == val].dropna(subset=["s3"])
+                    b_ = ev[ev[col] == val].dropna(subset=["s3"])
+                    L.append(f"| {label_}: {'yes' if val else 'no'} | {len(a_)} / {len(b_)} | {fmt(boot(a_, mean3))} | {fmt(boot(b_, mean3))} |")
+            C = C.dropna(subset=["cyc1", "def1", "mkt1"]).reset_index(drop=True)
+            on = C["phase"].isin(["recovery", "expansion"]).values
+            rule = np.where(on, C["cyc1"] - C["turn_cyc"] * 0.002, C["def1"] - C["turn_def"] * 0.002)
+            switch = np.r_[False, on[1:] != on[:-1]]
+            C["rule"] = rule - switch * 0.002
+            C["market"] = C["mkt1"]
+            L += ["", "Rule: hold the cyclical industries in recovery and expansion, the defensive ones otherwise; against "
+                  "simply holding the whole US market. Costs: 0.1% each way on industries that change, 0.2% per switch.", "",
+                  "| Window | Growth a year (rule / market) | Worst fall (rule / market) | Switches |", "| --- | --- | --- | --- |"]
+            for name, m in (("Development", C["month"] < split_c), ("Evaluation", C["month"] >= split_c)):
+                part = C[m]
+                if len(part) < 12:
+                    continue
+                res = []
+                for col in ("rule", "market"):
+                    w = (1 + part[col]).cumprod()
+                    res.append((float(w.iloc[-1] ** (12 / len(part)) - 1), float((w / w.cummax() - 1).min())))
+                L.append(f"| {name} | {res[0][0] * 100:+.1f}% / {res[1][0] * 100:+.1f}% | {res[0][1] * 100:.1f}% / {res[1][1] * 100:.1f}% | {int(switch[m.values].sum())} |")
+                summary["C"][f"rule_{name}"] = res
+            L.append("")
         # ---- D
         known = cf.shift(1)
-        now_phase = phase.dropna().iloc[-1] if phase.notna().any() else "unknown"
+        now_phase = phase.dropna().iloc[-1] if len(phase.dropna()) else "unknown"
         L += ["## D. Today", "", f"Phase (CFNAIMA3 for {cf.dropna().index[-1]:%b %Y}: {cf.dropna().iloc[-1]:+.2f}, "
               f"3-month change {cf.diff(3).dropna().iloc[-1]:+.2f}): **{now_phase}**.", ""]
         (out / "today.json").write_text(json.dumps({"phase": now_phase, "cfnai": float(cf.dropna().iloc[-1]),
