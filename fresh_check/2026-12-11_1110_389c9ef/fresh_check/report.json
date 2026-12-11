@@ -1,0 +1,95 @@
+{
+ "at": "2026-12-11T11:00:36.640Z",
+ "checks": [
+  {
+   "name": "desktop: Snapshot loads",
+   "ok": true,
+   "detail": "3456 characters on the page"
+  },
+  {
+   "name": "desktop: Snapshot says 24h for crypto",
+   "ok": false,
+   "detail": "looked for the 24h label"
+  },
+  {
+   "name": "desktop: crypto watchlist lines are the last 24 hours",
+   "ok": false,
+   "detail": "0 of 0 lines"
+  },
+  {
+   "name": "desktop: Bitcoin price matches Binance",
+   "ok": false,
+   "detail": "Bitcoin row or price not found: "
+  },
+  {
+   "name": "desktop: Bitcoin 24h change matches Binance",
+   "ok": false,
+   "detail": "change not found"
+  },
+  {
+   "name": "desktop: share watchlist lines are the latest session",
+   "ok": false,
+   "detail": "0 of 0 lines"
+  },
+  {
+   "name": "desktop: Bitcoin page shows the 24h change",
+   "ok": true,
+   "detail": "looked for 24h near the price"
+  },
+  {
+   "name": "desktop: no sideways scrolling on the Bitcoin page",
+   "ok": true,
+   "detail": "fits"
+  },
+  {
+   "name": "desktop: watchlist refreshes itself within 6 minutes",
+   "ok": true,
+   "detail": "20 data requests: /rest/v1/rpc/unread_marks, /rest/v1/user_notifications, /rest/v1/rpc/touch_activity, /rest/v1/user_preferences, /signals"
+  },
+  {
+   "name": "desktop: Bitcoin row changed after the wait",
+   "ok": false,
+   "detail": "row text identical (price may simply not have moved)"
+  },
+  {
+   "name": "phone: Snapshot loads",
+   "ok": true,
+   "detail": "3456 characters on the page"
+  },
+  {
+   "name": "phone: Snapshot says 24h for crypto",
+   "ok": false,
+   "detail": "looked for the 24h label"
+  },
+  {
+   "name": "phone: crypto watchlist lines are the last 24 hours",
+   "ok": false,
+   "detail": "0 of 0 lines"
+  },
+  {
+   "name": "phone: Bitcoin price matches Binance",
+   "ok": false,
+   "detail": "Bitcoin row or price not found: "
+  },
+  {
+   "name": "phone: Bitcoin 24h change matches Binance",
+   "ok": false,
+   "detail": "change not found"
+  },
+  {
+   "name": "phone: share watchlist lines are the latest session",
+   "ok": false,
+   "detail": "0 of 0 lines"
+  },
+  {
+   "name": "phone: Bitcoin page shows the 24h change",
+   "ok": true,
+   "detail": "looked for 24h near the price"
+  },
+  {
+   "name": "phone: no sideways scrolling on the Bitcoin page",
+   "ok": true,
+   "detail": "fits"
+  }
+ ]
+}
