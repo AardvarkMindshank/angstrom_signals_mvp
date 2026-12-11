@@ -1,0 +1,1442 @@
+{
+ "S&P 500": {
+  "development": {
+   "from": "1990-01-02",
+   "to": "2024-10-29",
+   "days": 8774,
+   "best10_near_worst": [
+    7,
+    0.1
+   ],
+   "best20_near_worst": [
+    12,
+    0.5
+   ],
+   "after_big_down": {
+    "1": {
+     "mean": -0.0002370606993206624,
+     "all": 0.00046141363924881754,
+     "diff": -0.0006984743385694799,
+     "lo": -0.004228743911224958,
+     "hi": 0.0028551265716181204,
+     "up": 0.5384615384615384,
+     "up_all": 0.5411442899475724
+    },
+    "5": {
+     "mean": 0.002994675231057624,
+     "all": 0.002274959500750022,
+     "diff": 0.0007197157303076018,
+     "lo": -0.005380164818617164,
+     "hi": 0.006194208595419618,
+     "up": 0.6282051282051282,
+     "up_all": 0.5847959881467973
+    },
+    "20": {
+     "mean": 0.011486799805089539,
+     "all": 0.009156960071124242,
+     "diff": 0.0023298397339652967,
+     "lo": -0.010671326411535495,
+     "hi": 0.01340359777886529,
+     "up": 0.6730769230769231,
+     "up_all": 0.650900387508548
+    },
+    "60": {
+     "mean": 0.037129285832451,
+     "all": 0.02750632363676123,
+     "diff": 0.009622962195689772,
+     "lo": -0.009556765880493992,
+     "hi": 0.024901374244791774,
+     "up": 0.7692307692307693,
+     "up_all": 0.7246409847276043
+    }
+   },
+   "split": {
+    "in a storm": {
+     "n": 18,
+     "diff": -0.03881272065400549,
+     "lo": -0.11034098101482494,
+     "hi": 0.02070432094040308
+    },
+    "not in a storm": {
+     "n": 138,
+     "diff": 0.007696260654135404,
+     "lo": -0.003586963407017721,
+     "hi": 0.017451201985080374
+    },
+    "above its 200-day average": {
+     "n": 104,
+     "diff": 0.008772231783267385,
+     "lo": -0.0035481067820821196,
+     "hi": 0.019582822058853804
+    },
+    "below its 200-day average": {
+     "n": 52,
+     "diff": -0.01055494436463887,
+     "lo": -0.041306712453371815,
+     "hi": 0.015318667218408523
+    }
+   },
+   "next5_size": [
+    0.013267870917944976,
+    0.0076154096830488155
+   ],
+   "episodes": [
+    {
+     "peak": "1990-01-02",
+     "trough": "1990-01-30",
+     "depth": -10.0,
+     "days_down": 20,
+     "recovered": "1990-05-21",
+     "days_to_recover": 77,
+     "big_down_days": 3,
+     "storm_first": null
+    },
+    {
+     "peak": "1990-07-16",
+     "trough": "1990-10-11",
+     "depth": -19.2,
+     "days_down": 62,
+     "recovered": "1991-02-11",
+     "days_to_recover": 84,
+     "big_down_days": 2,
+     "storm_first": "1990-08-28"
+    },
+    {
+     "peak": "1997-10-07",
+     "trough": "1997-10-27",
+     "depth": -10.8,
+     "days_down": 14,
+     "recovered": "1997-12-05",
+     "days_to_recover": 28,
+     "big_down_days": 1,
+     "storm_first": null
+    },
+    {
+     "peak": "1998-07-17",
+     "trough": "1998-08-31",
+     "depth": -19.2,
+     "days_down": 31,
+     "recovered": "1998-11-23",
+     "days_to_recover": 59,
+     "big_down_days": 3,
+     "storm_first": "1998-08-27"
+    },
+    {
+     "peak": "1999-07-16",
+     "trough": "1999-10-15",
+     "depth": -11.8,
+     "days_down": 64,
+     "recovered": "1999-11-16",
+     "days_to_recover": 22,
+     "big_down_days": 0,
+     "storm_first": null
+    },
+    {
+     "peak": "2000-03-24",
+     "trough": "2000-04-14",
+     "depth": -11.1,
+     "days_down": 15,
+     "recovered": "2000-09-01",
+     "days_to_recover": 97,
+     "big_down_days": 1,
+     "storm_first": "2000-04-14"
+    },
+    {
+     "peak": "2000-09-01",
+     "trough": "2002-10-09",
+     "depth": -47.4,
+     "days_down": 525,
+     "recovered": "2006-10-23",
+     "days_to_recover": 1017,
+     "big_down_days": 8,
+     "storm_first": "2000-12-01"
+    },
+    {
+     "peak": "2007-10-09",
+     "trough": "2009-03-09",
+     "depth": -55.3,
+     "days_down": 355,
+     "recovered": "2012-04-02",
+     "days_to_recover": 774,
+     "big_down_days": 8,
+     "storm_first": "2007-11-09"
+    },
+    {
+     "peak": "2015-07-20",
+     "trough": "2016-02-11",
+     "depth": -13.0,
+     "days_down": 143,
+     "recovered": "2016-04-18",
+     "days_to_recover": 45,
+     "big_down_days": 6,
+     "storm_first": "2015-08-25"
+    },
+    {
+     "peak": "2018-01-26",
+     "trough": "2018-02-08",
+     "depth": -10.1,
+     "days_down": 9,
+     "recovered": "2018-07-25",
+     "days_to_recover": 115,
+     "big_down_days": 4,
+     "storm_first": null
+    },
+    {
+     "peak": "2018-09-20",
+     "trough": "2018-12-24",
+     "depth": -19.4,
+     "days_down": 65,
+     "recovered": "2019-04-12",
+     "days_to_recover": 75,
+     "big_down_days": 4,
+     "storm_first": "2018-11-02"
+    },
+    {
+     "peak": "2020-02-19",
+     "trough": "2020-03-23",
+     "depth": -33.8,
+     "days_down": 23,
+     "recovered": "2020-08-10",
+     "days_to_recover": 97,
+     "big_down_days": 7,
+     "storm_first": "2020-03-03"
+    },
+    {
+     "peak": "2022-01-03",
+     "trough": "2022-10-12",
+     "depth": -24.5,
+     "days_down": 195,
+     "recovered": "2023-12-13",
+     "days_to_recover": 294,
+     "big_down_days": 2,
+     "storm_first": "2022-02-18"
+    }
+   ],
+   "rules": {
+    "hold": {
+     "growth_pa": 10.57,
+     "worst_fall": -55.3,
+     "longest_under_water_days": 1541,
+     "worst_12m": -47.5,
+     "held_on_best_10_days": 100.0,
+     "average_cash": 0.0
+    },
+    "fixed": {
+     "growth_pa": 9.58,
+     "worst_fall": -48.7,
+     "longest_under_water_days": 1515,
+     "worst_12m": -41.4,
+     "held_on_best_10_days": 85.0,
+     "average_cash": 15.0
+    },
+    "storm": {
+     "growth_pa": 9.54,
+     "worst_fall": -40.1,
+     "longest_under_water_days": 1387,
+     "worst_12m": -32.6,
+     "held_on_best_10_days": 66.5,
+     "average_cash": 18.1
+    },
+    "buy_fall": {
+     "growth_pa": 9.78,
+     "worst_fall": -53.4,
+     "longest_under_water_days": 1513,
+     "worst_12m": -46.5,
+     "held_on_best_10_days": 98.0,
+     "average_cash": 10.5
+    },
+    "redeploy": {
+     "growth_pa": 9.76,
+     "worst_fall": -43.5,
+     "longest_under_water_days": 1386,
+     "worst_12m": -32.9,
+     "held_on_best_10_days": 66.5,
+     "average_cash": 14.2
+    },
+    "storm_fall": {
+     "growth_pa": 9.73,
+     "worst_fall": -53.0,
+     "longest_under_water_days": 1423,
+     "worst_12m": -46.3,
+     "held_on_best_10_days": 98.0,
+     "average_cash": 11.8
+    },
+    "gold": {
+     "growth_pa": 8.08,
+     "worst_fall": -34.7,
+     "longest_under_water_days": 968,
+     "worst_12m": -28.5,
+     "held_on_best_10_days": 57.2,
+     "average_cash": 19.1
+    }
+   }
+  },
+  "evaluation": {
+   "from": "2024-10-30",
+   "to": "2026-12-10",
+   "days": 530,
+   "best10_near_worst": [
+    5,
+    2.7
+   ],
+   "best20_near_worst": [
+    12,
+    7.1
+   ],
+   "after_big_down": {
+    "1": {
+     "mean": 0.0021429313213040756,
+     "all": 0.0005067998635460731,
+     "diff": 0.0016361314577580024,
+     "lo": -0.004396888588432234,
+     "hi": 0.009566639847016134,
+     "up": 0.5,
+     "up_all": 0.553030303030303
+    },
+    "5": {
+     "mean": 0.02489969870886801,
+     "all": 0.0026163462776842747,
+     "diff": 0.022283352431183737,
+     "lo": 0.008572571048058024,
+     "hi": 0.03923566228763821,
+     "up": 1.0,
+     "up_all": 0.5687022900763359
+    },
+    "20": {
+     "mean": 0.017476064943704225,
+     "all": 0.010045070595846506,
+     "diff": 0.00743099434785772,
+     "lo": -0.041430489776815814,
+     "hi": 0.052028553209830956,
+     "up": 0.5,
+     "up_all": 0.6385068762278978
+    },
+    "60": {
+     "mean": 0.09055959483095512,
+     "all": 0.03561835525905727,
+     "diff": 0.054941239571897844,
+     "lo": -0.02644151997125013,
+     "hi": 0.11469408551921363,
+     "up": 0.6,
+     "up_all": 0.744136460554371
+    }
+   },
+   "split": {
+    "in a storm": {
+     "n": 0,
+     "diff": NaN,
+     "lo": NaN,
+     "hi": NaN
+    },
+    "not in a storm": {
+     "n": 10,
+     "diff": 0.00743099434785772,
+     "lo": -0.041430489776815814,
+     "hi": 0.052028553209830956
+    },
+    "above its 200-day average": {
+     "n": 6,
+     "diff": -0.0034774106098164293,
+     "lo": -0.02418541717850328,
+     "hi": 0.02087039092971657
+    },
+    "below its 200-day average": {
+     "n": 4,
+     "diff": 0.02924780426320602,
+     "lo": -0.11904113134899547,
+     "hi": 0.1052983139138851
+    }
+   },
+   "next5_size": [
+    0.015140131793769931,
+    0.007076368958690303
+   ],
+   "episodes": [
+    {
+     "peak": "2025-02-19",
+     "trough": "2025-04-08",
+     "depth": -18.7,
+     "days_down": 34,
+     "recovered": "2025-06-26",
+     "days_to_recover": 54,
+     "big_down_days": 3,
+     "storm_first": "2025-04-07"
+    },
+    {
+     "peak": "2026-10-06",
+     "trough": "2026-11-20",
+     "depth": -11.5,
+     "days_down": 33,
+     "recovered": null,
+     "days_to_recover": null,
+     "big_down_days": 3,
+     "storm_first": null
+    }
+   ],
+   "rules": {
+    "hold": {
+     "growth_pa": 10.91,
+     "worst_fall": -18.7,
+     "longest_under_water_days": 87,
+     "worst_12m": 4.2,
+     "held_on_best_10_days": 100.0,
+     "average_cash": 0.0
+    },
+    "fixed": {
+     "growth_pa": 10.05,
+     "worst_fall": -16.0,
+     "longest_under_water_days": 85,
+     "worst_12m": 4.3,
+     "held_on_best_10_days": 85.0,
+     "average_cash": 15.0
+    },
+    "storm": {
+     "growth_pa": 9.17,
+     "worst_fall": -16.0,
+     "longest_under_water_days": 91,
+     "worst_12m": 4.3,
+     "held_on_best_10_days": 81.0,
+     "average_cash": 15.9
+    },
+    "buy_fall": {
+     "growth_pa": 10.21,
+     "worst_fall": -16.5,
+     "longest_under_water_days": 85,
+     "worst_12m": 4.3,
+     "held_on_best_10_days": 87.0,
+     "average_cash": 14.6
+    },
+    "redeploy": {
+     "growth_pa": 9.17,
+     "worst_fall": -16.0,
+     "longest_under_water_days": 91,
+     "worst_12m": 4.3,
+     "held_on_best_10_days": 81.0,
+     "average_cash": 15.9
+    },
+    "storm_fall": {
+     "growth_pa": 9.82,
+     "worst_fall": -16.5,
+     "longest_under_water_days": 87,
+     "worst_12m": 4.3,
+     "held_on_best_10_days": 85.5,
+     "average_cash": 14.9
+    },
+    "gold": {
+     "growth_pa": 8.84,
+     "worst_fall": -16.0,
+     "longest_under_water_days": 92,
+     "worst_12m": 4.3,
+     "held_on_best_10_days": 79.0,
+     "average_cash": 15.9
+    }
+   }
+  }
+ },
+ "Nasdaq": {
+  "development": {
+   "from": "1990-01-02",
+   "to": "2024-10-29",
+   "days": 8774,
+   "best10_near_worst": [
+    5,
+    0.2
+   ],
+   "best20_near_worst": [
+    11,
+    0.6
+   ],
+   "after_big_down": {
+    "1": {
+     "mean": -0.0009606885574491088,
+     "all": 0.0005243881579596831,
+     "diff": -0.0014850767154087918,
+     "lo": -0.005768026017086725,
+     "hi": 0.0024641194772730734,
+     "up": 0.5454545454545454,
+     "up_all": 0.5498062457260087
+    },
+    "5": {
+     "mean": 0.0025264597301746946,
+     "all": 0.0025954420579579448,
+     "diff": -6.898232778325018e-05,
+     "lo": -0.006127940724406867,
+     "hi": 0.005300559814842597,
+     "up": 0.5874125874125874,
+     "up_all": 0.5751082744472304
+    },
+    "20": {
+     "mean": 0.006911765228629265,
+     "all": 0.010550060389462,
+     "diff": -0.0036382951608327357,
+     "lo": -0.016449180047795966,
+     "hi": 0.007670067316507558,
+     "up": 0.6363636363636364,
+     "up_all": 0.6324367449281969
+    },
+    "60": {
+     "mean": 0.0416132100013503,
+     "all": 0.03246317559985107,
+     "diff": 0.009150034401499231,
+     "lo": -0.013081109971696665,
+     "hi": 0.029078295616091817,
+     "up": 0.7202797202797203,
+     "up_all": 0.6831547754729884
+    }
+   },
+   "split": {
+    "in a storm": {
+     "n": 16,
+     "diff": -0.014136986747492832,
+     "lo": -0.08311546630727519,
+     "hi": 0.04105026849820918
+    },
+    "not in a storm": {
+     "n": 127,
+     "diff": -0.0023156253546393387,
+     "lo": -0.014878780490008668,
+     "hi": 0.008495802715723517
+    },
+    "above its 200-day average": {
+     "n": 98,
+     "diff": -0.0017171675702940849,
+     "lo": -0.0159714460471358,
+     "hi": 0.011109907183576202
+    },
+    "below its 200-day average": {
+     "n": 45,
+     "diff": -0.007822084135783575,
+     "lo": -0.03651368366435791,
+     "hi": 0.018272589861873544
+    }
+   },
+   "next5_size": [
+    0.014033162660726864,
+    0.009948912219551569
+   ],
+   "episodes": [
+    {
+     "peak": "1990-01-03",
+     "trough": "1990-01-30",
+     "depth": -10.9,
+     "days_down": 19,
+     "recovered": "1990-06-01",
+     "days_to_recover": 85,
+     "big_down_days": 3,
+     "storm_first": "1990-01-15"
+    },
+    {
+     "peak": "1990-07-16",
+     "trough": "1990-10-16",
+     "depth": -30.7,
+     "days_down": 65,
+     "recovered": "1991-03-05",
+     "days_to_recover": 96,
+     "big_down_days": 4,
+     "storm_first": "1990-08-06"
+    },
+    {
+     "peak": "1992-02-12",
+     "trough": "1992-06-26",
+     "depth": -15.1,
+     "days_down": 94,
+     "recovered": "1992-11-24",
+     "days_to_recover": 105,
+     "big_down_days": 2,
+     "storm_first": null
+    },
+    {
+     "peak": "1994-03-18",
+     "trough": "1994-06-24",
+     "depth": -13.7,
+     "days_down": 67,
+     "recovered": "1995-03-14",
+     "days_to_recover": 181,
+     "big_down_days": 2,
+     "storm_first": "1994-04-26"
+    },
+    {
+     "peak": "1996-06-05",
+     "trough": "1996-07-24",
+     "depth": -16.6,
+     "days_down": 34,
+     "recovered": "1996-10-07",
+     "days_to_recover": 52,
+     "big_down_days": 4,
+     "storm_first": "1996-07-15"
+    },
+    {
+     "peak": "1997-01-22",
+     "trough": "1997-04-02",
+     "depth": -13.5,
+     "days_down": 48,
+     "recovered": "1997-05-23",
+     "days_to_recover": 37,
+     "big_down_days": 0,
+     "storm_first": "1997-03-31"
+    },
+    {
+     "peak": "1997-10-09",
+     "trough": "1997-12-24",
+     "depth": -14.1,
+     "days_down": 53,
+     "recovered": "1998-02-23",
+     "days_to_recover": 39,
+     "big_down_days": 1,
+     "storm_first": null
+    },
+    {
+     "peak": "1998-04-22",
+     "trough": "1998-06-15",
+     "depth": -10.5,
+     "days_down": 37,
+     "recovered": "1998-07-08",
+     "days_to_recover": 16,
+     "big_down_days": 1,
+     "storm_first": null
+    },
+    {
+     "peak": "1998-07-20",
+     "trough": "1998-10-08",
+     "depth": -29.5,
+     "days_down": 57,
+     "recovered": "1998-11-27",
+     "days_to_recover": 35,
+     "big_down_days": 3,
+     "storm_first": "1998-08-27"
+    },
+    {
+     "peak": "1999-02-01",
+     "trough": "1999-02-17",
+     "depth": -10.4,
+     "days_down": 11,
+     "recovered": "1999-04-05",
+     "days_to_recover": 32,
+     "big_down_days": 0,
+     "storm_first": null
+    },
+    {
+     "peak": "1999-04-26",
+     "trough": "1999-05-25",
+     "depth": -10.2,
+     "days_down": 21,
+     "recovered": "1999-06-30",
+     "days_to_recover": 25,
+     "big_down_days": 0,
+     "storm_first": null
+    },
+    {
+     "peak": "1999-07-16",
+     "trough": "1999-08-10",
+     "depth": -13.1,
+     "days_down": 17,
+     "recovered": "1999-09-10",
+     "days_to_recover": 22,
+     "big_down_days": 0,
+     "storm_first": null
+    },
+    {
+     "peak": "2000-03-10",
+     "trough": "2002-10-09",
+     "depth": -77.9,
+     "days_down": 647,
+     "recovered": "2015-04-23",
+     "days_to_recover": 3155,
+     "big_down_days": 4,
+     "storm_first": "2000-04-14"
+    },
+    {
+     "peak": "2015-07-20",
+     "trough": "2016-02-11",
+     "depth": -18.2,
+     "days_down": 143,
+     "recovered": "2016-08-05",
+     "days_to_recover": 122,
+     "big_down_days": 5,
+     "storm_first": "2015-08-27"
+    },
+    {
+     "peak": "2018-08-29",
+     "trough": "2018-12-24",
+     "depth": -23.6,
+     "days_down": 80,
+     "recovered": "2019-04-23",
+     "days_to_recover": 81,
+     "big_down_days": 3,
+     "storm_first": "2018-10-25"
+    },
+    {
+     "peak": "2019-05-03",
+     "trough": "2019-06-03",
+     "depth": -10.2,
+     "days_down": 20,
+     "recovered": "2019-07-03",
+     "days_to_recover": 22,
+     "big_down_days": 2,
+     "storm_first": null
+    },
+    {
+     "peak": "2020-02-19",
+     "trough": "2020-03-23",
+     "depth": -30.1,
+     "days_down": 23,
+     "recovered": "2020-06-08",
+     "days_to_recover": 53,
+     "big_down_days": 6,
+     "storm_first": "2020-03-09"
+    },
+    {
+     "peak": "2020-09-02",
+     "trough": "2020-09-23",
+     "depth": -11.8,
+     "days_down": 14,
+     "recovered": "2020-11-25",
+     "days_to_recover": 45,
+     "big_down_days": 2,
+     "storm_first": null
+    },
+    {
+     "peak": "2021-02-12",
+     "trough": "2021-03-08",
+     "depth": -10.5,
+     "days_down": 15,
+     "recovered": "2021-04-26",
+     "days_to_recover": 34,
+     "big_down_days": 2,
+     "storm_first": null
+    },
+    {
+     "peak": "2021-11-19",
+     "trough": "2022-12-28",
+     "depth": -36.4,
+     "days_down": 277,
+     "recovered": "2024-02-29",
+     "days_to_recover": 293,
+     "big_down_days": 3,
+     "storm_first": "2022-02-01"
+    },
+    {
+     "peak": "2024-07-10",
+     "trough": "2024-08-07",
+     "depth": -13.1,
+     "days_down": 20,
+     "recovered": "2024-10-29",
+     "days_to_recover": 58,
+     "big_down_days": 3,
+     "storm_first": null
+    }
+   ],
+   "rules": {
+    "hold": {
+     "growth_pa": 11.23,
+     "worst_fall": -77.9,
+     "longest_under_water_days": 3801,
+     "worst_12m": -62.9,
+     "held_on_best_10_days": 100.0,
+     "average_cash": 0.0
+    },
+    "fixed": {
+     "growth_pa": 10.28,
+     "worst_fall": -71.0,
+     "longest_under_water_days": 3597,
+     "worst_12m": -56.0,
+     "held_on_best_10_days": 85.0,
+     "average_cash": 15.0
+    },
+    "storm": {
+     "growth_pa": 10.45,
+     "worst_fall": -67.5,
+     "longest_under_water_days": 3399,
+     "worst_12m": -49.4,
+     "held_on_best_10_days": 69.0,
+     "average_cash": 18.5
+    },
+    "buy_fall": {
+     "growth_pa": 10.49,
+     "worst_fall": -76.8,
+     "longest_under_water_days": 3721,
+     "worst_12m": -62.9,
+     "held_on_best_10_days": 98.5,
+     "average_cash": 7.1
+    },
+    "redeploy": {
+     "growth_pa": 10.88,
+     "worst_fall": -68.4,
+     "longest_under_water_days": 3352,
+     "worst_12m": -49.4,
+     "held_on_best_10_days": 76.0,
+     "average_cash": 11.2
+    },
+    "storm_fall": {
+     "growth_pa": 10.28,
+     "worst_fall": -76.7,
+     "longest_under_water_days": 3753,
+     "worst_12m": -62.7,
+     "held_on_best_10_days": 98.5,
+     "average_cash": 7.7
+    }
+   }
+  },
+  "evaluation": {
+   "from": "2024-10-30",
+   "to": "2026-12-10",
+   "days": 530,
+   "best10_near_worst": [
+    5,
+    3.0
+   ],
+   "best20_near_worst": [
+    13,
+    7.5
+   ],
+   "after_big_down": {
+    "1": {
+     "mean": 4.533760407305909e-05,
+     "all": 0.0005852447707197282,
+     "diff": -0.0005399071666466692,
+     "lo": -0.008877561472875316,
+     "hi": 0.009992004746595827,
+     "up": 0.5,
+     "up_all": 0.5492424242424242
+    },
+    "5": {
+     "mean": 0.02673409726434024,
+     "all": 0.002930366969305357,
+     "diff": 0.02380373029503488,
+     "lo": 0.005803603849443479,
+     "hi": 0.04552855179349005,
+     "up": 0.9,
+     "up_all": 0.5591603053435115
+    },
+    "20": {
+     "mean": 0.01587820663875159,
+     "all": 0.011338442166861785,
+     "diff": 0.004539764471889805,
+     "lo": -0.05671421581670823,
+     "hi": 0.06046763084418499,
+     "up": 0.4,
+     "up_all": 0.5952848722986247
+    },
+    "60": {
+     "mean": 0.08060365026428004,
+     "all": 0.041053532039713916,
+     "diff": 0.039550118224566125,
+     "lo": -0.09841948052968406,
+     "hi": 0.1416185106857651,
+     "up": 0.5,
+     "up_all": 0.6631130063965884
+    }
+   },
+   "split": {
+    "in a storm": {
+     "n": 0,
+     "diff": NaN,
+     "lo": NaN,
+     "hi": NaN
+    },
+    "not in a storm": {
+     "n": 10,
+     "diff": 0.004539764471889805,
+     "lo": -0.05671421581670823,
+     "hi": 0.06046763084418499
+    },
+    "above its 200-day average": {
+     "n": 5,
+     "diff": -0.007451940498455023,
+     "lo": -0.03895416002904229,
+     "hi": 0.020210253875448052
+    },
+    "below its 200-day average": {
+     "n": 5,
+     "diff": 0.019529395684820837,
+     "lo": -0.13692261640897194,
+     "hi": 0.1260375631332262
+    }
+   },
+   "next5_size": [
+    0.01990375446609494,
+    0.00995188802233452
+   ],
+   "episodes": [
+    {
+     "peak": "2024-12-16",
+     "trough": "2025-04-08",
+     "depth": -24.3,
+     "days_down": 76,
+     "recovered": "2025-06-27",
+     "days_to_recover": 55,
+     "big_down_days": 5,
+     "storm_first": null
+    },
+    {
+     "peak": "2025-10-29",
+     "trough": "2026-03-30",
+     "depth": -13.2,
+     "days_down": 103,
+     "recovered": "2026-04-15",
+     "days_to_recover": 11,
+     "big_down_days": 0,
+     "storm_first": null
+    },
+    {
+     "peak": "2026-10-06",
+     "trough": "2026-11-20",
+     "depth": -18.1,
+     "days_down": 33,
+     "recovered": null,
+     "days_to_recover": null,
+     "big_down_days": 3,
+     "storm_first": null
+    }
+   ],
+   "rules": {
+    "hold": {
+     "growth_pa": 11.32,
+     "worst_fall": -24.3,
+     "longest_under_water_days": 130,
+     "worst_12m": -1.0,
+     "held_on_best_10_days": 100.0,
+     "average_cash": 0.0
+    },
+    "fixed": {
+     "growth_pa": 10.55,
+     "worst_fall": -20.8,
+     "longest_under_water_days": 129,
+     "worst_12m": -0.0,
+     "held_on_best_10_days": 85.0,
+     "average_cash": 15.0
+    },
+    "storm": {
+     "growth_pa": 9.32,
+     "worst_fall": -20.8,
+     "longest_under_water_days": 134,
+     "worst_12m": -0.0,
+     "held_on_best_10_days": 82.0,
+     "average_cash": 15.9
+    },
+    "buy_fall": {
+     "growth_pa": 10.68,
+     "worst_fall": -21.5,
+     "longest_under_water_days": 129,
+     "worst_12m": 0.0,
+     "held_on_best_10_days": 88.5,
+     "average_cash": 14.2
+    },
+    "redeploy": {
+     "growth_pa": 9.32,
+     "worst_fall": -20.8,
+     "longest_under_water_days": 134,
+     "worst_12m": -0.0,
+     "held_on_best_10_days": 82.0,
+     "average_cash": 15.9
+    },
+    "storm_fall": {
+     "growth_pa": 10.84,
+     "worst_fall": -21.5,
+     "longest_under_water_days": 129,
+     "worst_12m": 0.3,
+     "held_on_best_10_days": 88.5,
+     "average_cash": 14.2
+    }
+   }
+  }
+ },
+ "Bitcoin": {
+  "development": {
+   "from": "2015-01-01",
+   "to": "2024-10-29",
+   "days": 3590,
+   "best10_near_worst": [
+    3,
+    0.5
+   ],
+   "best20_near_worst": [
+    5,
+    2.0
+   ],
+   "after_big_down": {
+    "1": {
+     "mean": 0.008499771288434183,
+     "all": 0.0021751633079452543,
+     "diff": 0.006324607980488928,
+     "lo": -0.005730843172533299,
+     "hi": 0.01933700486043427,
+     "up": 0.53125,
+     "up_all": 0.53008356545961
+    },
+    "5": {
+     "mean": -0.00198018310216423,
+     "all": 0.011014615589960556,
+     "diff": -0.012994798692124786,
+     "lo": -0.0394375322682195,
+     "hi": 0.014178955540529621,
+     "up": 0.5,
+     "up_all": 0.5545961002785516
+    },
+    "20": {
+     "mean": 0.044290608065740505,
+     "all": 0.048035632231743154,
+     "diff": -0.0037450241660026487,
+     "lo": -0.052690527627911085,
+     "hi": 0.0473399456407111,
+     "up": 0.65625,
+     "up_all": 0.5782729805013928
+    },
+    "60": {
+     "mean": 0.18816054531264786,
+     "all": 0.16141529876547647,
+     "diff": 0.026745246547171392,
+     "lo": -0.06999387605120491,
+     "hi": 0.13094939452290807,
+     "up": 0.609375,
+     "up_all": 0.6064066852367688
+    }
+   },
+   "split": {
+    "in a storm": {
+     "n": 0,
+     "diff": NaN,
+     "lo": NaN,
+     "hi": NaN
+    },
+    "not in a storm": {
+     "n": 64,
+     "diff": -0.0037450241660026487,
+     "lo": -0.052690527627911085,
+     "hi": 0.0473399456407111
+    },
+    "above its 200-day average": {
+     "n": 34,
+     "diff": 0.03887581672288672,
+     "lo": -0.018647912462910945,
+     "hi": 0.10468515147670145
+    },
+    "below its 200-day average": {
+     "n": 26,
+     "diff": -0.06167625025837009,
+     "lo": -0.1351923787338123,
+     "hi": 0.016071971549635727
+    }
+   },
+   "next5_size": [
+    0.03624461558232775,
+    0.023863070501491074
+   ],
+   "episodes": [
+    {
+     "peak": "2015-01-02",
+     "trough": "2015-01-14",
+     "depth": -43.5,
+     "days_down": 12,
+     "recovered": "2015-10-30",
+     "days_to_recover": 289,
+     "big_down_days": 3,
+     "storm_first": null
+    },
+    {
+     "peak": "2015-11-04",
+     "trough": "2015-11-11",
+     "depth": -24.4,
+     "days_down": 7,
+     "recovered": "2015-12-08",
+     "days_to_recover": 27,
+     "big_down_days": 1,
+     "storm_first": null
+    },
+    {
+     "peak": "2015-12-15",
+     "trough": "2016-01-15",
+     "depth": -21.7,
+     "days_down": 31,
+     "recovered": "2016-04-26",
+     "days_to_recover": 102,
+     "big_down_days": 1,
+     "storm_first": null
+    },
+    {
+     "peak": "2016-06-16",
+     "trough": "2016-08-02",
+     "depth": -28.6,
+     "days_down": 47,
+     "recovered": "2016-12-02",
+     "days_to_recover": 122,
+     "big_down_days": 3,
+     "storm_first": null
+    },
+    {
+     "peak": "2017-01-04",
+     "trough": "2017-01-11",
+     "depth": -32.6,
+     "days_down": 7,
+     "recovered": "2017-02-23",
+     "days_to_recover": 43,
+     "big_down_days": 3,
+     "storm_first": null
+    },
+    {
+     "peak": "2017-03-03",
+     "trough": "2017-03-24",
+     "depth": -26.5,
+     "days_down": 21,
+     "recovered": "2017-04-26",
+     "days_to_recover": 33,
+     "big_down_days": 3,
+     "storm_first": null
+    },
+    {
+     "peak": "2017-05-24",
+     "trough": "2017-05-27",
+     "depth": -16.6,
+     "days_down": 3,
+     "recovered": "2017-06-02",
+     "days_to_recover": 6,
+     "big_down_days": 1,
+     "storm_first": null
+    },
+    {
+     "peak": "2017-06-11",
+     "trough": "2017-07-16",
+     "depth": -34.8,
+     "days_down": 35,
+     "recovered": "2017-08-05",
+     "days_to_recover": 20,
+     "big_down_days": 2,
+     "storm_first": null
+    },
+    {
+     "peak": "2017-09-01",
+     "trough": "2017-09-14",
+     "depth": -35.5,
+     "days_down": 13,
+     "recovered": "2017-10-12",
+     "days_to_recover": 28,
+     "big_down_days": 1,
+     "storm_first": null
+    },
+    {
+     "peak": "2017-11-08",
+     "trough": "2017-11-12",
+     "depth": -20.2,
+     "days_down": 4,
+     "recovered": "2017-11-16",
+     "days_to_recover": 4,
+     "big_down_days": 0,
+     "storm_first": null
+    },
+    {
+     "peak": "2017-12-07",
+     "trough": "2017-12-09",
+     "depth": -15.2,
+     "days_down": 2,
+     "recovered": "2017-12-16",
+     "days_to_recover": 7,
+     "big_down_days": 0,
+     "storm_first": null
+    },
+    {
+     "peak": "2017-12-16",
+     "trough": "2018-12-15",
+     "depth": -83.4,
+     "days_down": 364,
+     "recovered": "2020-11-30",
+     "days_to_recover": 716,
+     "big_down_days": 7,
+     "storm_first": "2018-02-05"
+    },
+    {
+     "peak": "2021-01-08",
+     "trough": "2021-01-27",
+     "depth": -25.4,
+     "days_down": 19,
+     "recovered": "2021-02-08",
+     "days_to_recover": 12,
+     "big_down_days": 1,
+     "storm_first": null
+    },
+    {
+     "peak": "2021-02-21",
+     "trough": "2021-02-28",
+     "depth": -21.6,
+     "days_down": 7,
+     "recovered": "2021-03-11",
+     "days_to_recover": 11,
+     "big_down_days": 0,
+     "storm_first": null
+    },
+    {
+     "peak": "2021-03-13",
+     "trough": "2021-03-25",
+     "depth": -15.6,
+     "days_down": 12,
+     "recovered": "2021-04-13",
+     "days_to_recover": 19,
+     "big_down_days": 0,
+     "storm_first": null
+    },
+    {
+     "peak": "2021-04-13",
+     "trough": "2021-07-20",
+     "depth": -53.1,
+     "days_down": 98,
+     "recovered": "2021-10-19",
+     "days_to_recover": 91,
+     "big_down_days": 2,
+     "storm_first": "2021-06-10"
+    },
+    {
+     "peak": "2021-10-20",
+     "trough": "2021-10-27",
+     "depth": -11.4,
+     "days_down": 7,
+     "recovered": "2021-11-08",
+     "days_to_recover": 12,
+     "big_down_days": 0,
+     "storm_first": null
+    },
+    {
+     "peak": "2021-11-08",
+     "trough": "2022-11-21",
+     "depth": -76.6,
+     "days_down": 378,
+     "recovered": "2024-03-04",
+     "days_to_recover": 469,
+     "big_down_days": 10,
+     "storm_first": null
+    },
+    {
+     "peak": "2024-03-13",
+     "trough": "2024-09-06",
+     "depth": -26.2,
+     "days_down": 177,
+     "recovered": null,
+     "days_to_recover": null,
+     "big_down_days": 3,
+     "storm_first": null
+    }
+   ],
+   "rules": {
+    "hold": {
+     "growth_pa": 74.03,
+     "worst_fall": -83.4,
+     "longest_under_water_days": 1079,
+     "worst_12m": -69.5,
+     "held_on_best_10_days": 100.0,
+     "average_cash": 0.0
+    },
+    "fixed": {
+     "growth_pa": 65.28,
+     "worst_fall": -77.2,
+     "longest_under_water_days": 1066,
+     "worst_12m": -62.8,
+     "held_on_best_10_days": 85.0,
+     "average_cash": 15.0
+    },
+    "storm": {
+     "growth_pa": 63.54,
+     "worst_fall": -76.5,
+     "longest_under_water_days": 1069,
+     "worst_12m": -62.8,
+     "held_on_best_10_days": 84.5,
+     "average_cash": 16.2
+    },
+    "buy_fall": {
+     "growth_pa": 68.86,
+     "worst_fall": -82.5,
+     "longest_under_water_days": 1069,
+     "worst_12m": -68.5,
+     "held_on_best_10_days": 94.5,
+     "average_cash": 3.3
+    },
+    "redeploy": {
+     "growth_pa": 70.15,
+     "worst_fall": -79.1,
+     "longest_under_water_days": 1054,
+     "worst_12m": -68.2,
+     "held_on_best_10_days": 89.5,
+     "average_cash": 6.0
+    },
+    "storm_fall": {
+     "growth_pa": 67.45,
+     "worst_fall": -82.5,
+     "longest_under_water_days": 1069,
+     "worst_12m": -68.5,
+     "held_on_best_10_days": 94.0,
+     "average_cash": 3.8
+    }
+   }
+  },
+  "evaluation": {
+   "from": "2024-10-30",
+   "to": "2026-12-11",
+   "days": 772,
+   "best10_near_worst": [
+    4,
+    1.7
+   ],
+   "best20_near_worst": [
+    6,
+    6.2
+   ],
+   "after_big_down": {
+    "1": {
+     "mean": 0.0016570916752743402,
+     "all": -0.0002274314941726441,
+     "diff": 0.0018845231694469844,
+     "lo": -0.01323642643399964,
+     "hi": 0.017066669710150643,
+     "up": 0.5384615384615384,
+     "up_all": 0.4922077922077922
+    },
+    "5": {
+     "mean": -0.03360368993614028,
+     "all": -0.0009608213504862358,
+     "diff": -0.032642868585654045,
+     "lo": -0.07665413754448389,
+     "hi": 0.014219967634545467,
+     "up": 0.15384615384615385,
+     "up_all": 0.4869451697127937
+    },
+    "20": {
+     "mean": -0.1170931632139781,
+     "all": -0.0040590398303347475,
+     "diff": -0.11303412338364335,
+     "lo": -0.1893715972972576,
+     "hi": -0.036340745393482886,
+     "up": 0.07692307692307693,
+     "up_all": 0.45539280958721706
+    },
+    "60": {
+     "mean": -0.0713021382318077,
+     "all": -0.008373700268111385,
+     "diff": -0.06292843796369631,
+     "lo": -0.14575756729722492,
+     "hi": 0.040898851908911966,
+     "up": 0.23076923076923078,
+     "up_all": 0.4781997187060478
+    }
+   },
+   "split": {
+    "in a storm": {
+     "n": 0,
+     "diff": NaN,
+     "lo": NaN,
+     "hi": NaN
+    },
+    "not in a storm": {
+     "n": 13,
+     "diff": -0.11303412338364335,
+     "lo": -0.1893715972972576,
+     "hi": -0.036340745393482886
+    },
+    "above its 200-day average": {
+     "n": 4,
+     "diff": -0.0625251793118624,
+     "lo": -0.18495662057830423,
+     "hi": 0.0079516645999776
+    },
+    "below its 200-day average": {
+     "n": 9,
+     "diff": -0.14189637713894676,
+     "lo": -0.26510730438184477,
+     "hi": -0.037497914082443386
+    }
+   },
+   "next5_size": [
+    0.026512135667517363,
+    0.01667074146672519
+   ],
+   "episodes": [
+    {
+     "peak": "2024-12-17",
+     "trough": "2025-01-09",
+     "depth": -12.9,
+     "days_down": 23,
+     "recovered": "2025-01-21",
+     "days_to_recover": 12,
+     "big_down_days": 0,
+     "storm_first": null
+    },
+    {
+     "peak": "2025-01-21",
+     "trough": "2025-04-08",
+     "depth": -28.1,
+     "days_down": 77,
+     "recovered": "2025-05-18",
+     "days_to_recover": 40,
+     "big_down_days": 1,
+     "storm_first": null
+    },
+    {
+     "peak": "2025-08-13",
+     "trough": "2025-08-31",
+     "depth": -12.2,
+     "days_down": 18,
+     "recovered": "2025-10-05",
+     "days_to_recover": 35,
+     "big_down_days": 1,
+     "storm_first": null
+    },
+    {
+     "peak": "2025-10-06",
+     "trough": "2026-12-05",
+     "depth": -65.5,
+     "days_down": 425,
+     "recovered": null,
+     "days_to_recover": null,
+     "big_down_days": 11,
+     "storm_first": "2026-02-07"
+    }
+   ],
+   "rules": {
+    "hold": {
+     "growth_pa": -18.65,
+     "worst_fall": -65.5,
+     "longest_under_water_days": 430,
+     "worst_12m": -48.3,
+     "held_on_best_10_days": 100.0,
+     "average_cash": 0.0
+    },
+    "fixed": {
+     "growth_pa": -14.9,
+     "worst_fall": -58.8,
+     "longest_under_water_days": 430,
+     "worst_12m": -42.4,
+     "held_on_best_10_days": 85.0,
+     "average_cash": 15.0
+    },
+    "storm": {
+     "growth_pa": -16.34,
+     "worst_fall": -60.0,
+     "longest_under_water_days": 430,
+     "worst_12m": -44.0,
+     "held_on_best_10_days": 84.0,
+     "average_cash": 17.2
+    },
+    "buy_fall": {
+     "growth_pa": -18.72,
+     "worst_fall": -64.1,
+     "longest_under_water_days": 430,
+     "worst_12m": -46.4,
+     "held_on_best_10_days": 95.5,
+     "average_cash": 6.2
+    },
+    "redeploy": {
+     "growth_pa": -18.38,
+     "worst_fall": -63.8,
+     "longest_under_water_days": 430,
+     "worst_12m": -46.1,
+     "held_on_best_10_days": 96.0,
+     "average_cash": 6.1
+    },
+    "storm_fall": {
+     "growth_pa": -18.89,
+     "worst_fall": -64.1,
+     "longest_under_water_days": 430,
+     "worst_12m": -46.5,
+     "held_on_best_10_days": 95.5,
+     "average_cash": 6.4
+    }
+   }
+  }
+ }
+}
