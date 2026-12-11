@@ -1,0 +1,26 @@
+{
+ "about": "George's look, round 2 (11 Dec 2026): B2 (glass dome, brass body, compass porthole) with B1's single large porthole eye, and a ship's wheel with a smooth rim and no handles sticking out, so his hands can turn it in animation.",
+ "jobs": [
+  {
+   "id": "george_r2_mix",
+   "model": "fal-ai/flux-pro/kontext/max/multi",
+   "input": {
+    "image_urls": ["reports:avatar_lab/2026-12-11_1016_r48761213839/avatar_lab/george_B2_brass_porthole_2.png", "reports:avatar_lab/2026-12-11_1016_r48761213839/avatar_lab/george_B1_brass_teak_2.png"],
+    "prompt": "Keep the robot from the first picture exactly as he is (the clear glass dome head, the polished brass body with rivets, the glowing teal compass-rose porthole in his chest, the small anchor badge, his brass arms and hands), but replace his two eyes with the single large round glowing teal porthole eye from the robot in the second picture, centred inside his glass dome. Also change the ship's wheel he holds into a smooth round wooden wheel with a plain rim and spokes inside it, and no handles sticking out beyond the rim; his brass hands rest on the smooth rim. Keep the wooden sailing ship, the mast, the sails, the sea, the warm golden light and the 3D animated style exactly the same. No text.",
+    "num_images": 2,
+    "output_format": "png",
+    "aspect_ratio": "3:4"
+   }
+  },
+  {
+   "id": "george_r2_edit",
+   "model": "fal-ai/flux-pro/kontext",
+   "input": {
+    "image_url": "reports:avatar_lab/2026-12-11_1016_r48761213839/avatar_lab/george_B2_brass_porthole_2.png",
+    "prompt": "Replace the robot's two eyes with one single large round eye in the middle of his face, glowing soft teal like a ship's porthole with a thin brass ring around it, still inside his clear glass dome head. Change the ship's wheel into a smooth round wooden wheel with a plain rim and spokes inside it, and no handles sticking out beyond the rim; his brass hands rest on the smooth rim. Keep everything else exactly the same: his brass body, rivets, the glowing compass-rose porthole on his chest, the anchor badge, the ship, the sails, the sea, the warm light and the 3D animated style. No text.",
+    "num_images": 2,
+    "output_format": "png"
+   }
+  }
+ ]
+}
