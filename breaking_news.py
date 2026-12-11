@@ -102,6 +102,37 @@ def seen_before(title: str, keys: list[str]) -> bool:
     return any(news_filter.same_event(words, frozenset(k.split())) for k in keys if k)
 
 
+# The best-known outlets, named first in a bulletin and its video (11 Dec 2026, Angus: leading with small regional
+# papers looks less credible). Lower is better; matched on the outlet's name, case and punctuation aside.
+MAJOR_OUTLETS = ["Reuters", "Bloomberg", "Associated Press", "AP News", "The Wall Street Journal", "Wall Street Journal",
+                 "Financial Times", "CNBC", "The New York Times", "New York Times", "BBC", "The Washington Post",
+                 "Washington Post", "MarketWatch", "Barron's", "Yahoo Finance", "CNN", "Fox Business", "The Economist",
+                 "Fortune", "Forbes", "Business Insider", "Axios", "The Guardian", "Nikkei Asia", "CoinDesk", "The Block",
+                 "Cointelegraph", "Decrypt", "Investing.com", "Politico", "NPR", "CBS News", "ABC News", "NBC News",
+                 "Los Angeles Times", "USA Today", "The Hill", "Benzinga", "Motley Fool", "The Motley Fool", "Kiplinger"]
+_MAJOR = {re.sub(r"[^a-z0-9]", "", n.lower()): i for i, n in enumerate(MAJOR_OUTLETS)}
+
+
+def outlet_rank(name) -> int:
+    """Where an outlet stands: its place in MAJOR_OUTLETS, or a large number for the rest (kept in their order)."""
+    return _MAJOR.get(re.sub(r"[^a-z0-9]", "", str(name or "").lower()), 999)
+
+
+def is_major(name) -> bool:
+    return outlet_rank(name) < 999
+
+
+def lead_with_majors(items: list[dict]) -> list[dict]:
+    """[{source, title, ...}] with one entry per outlet, the best-known first (the rest keep their order)."""
+    seen, out = set(), []
+    for x in sorted(items, key=lambda x: outlet_rank(x.get("source"))):
+        k = str(x.get("source") or "").strip().lower()
+        if k and k not in seen and x.get("title"):
+            seen.add(k)
+            out.append(x)
+    return out
+
+
 def candidates(db, now: datetime, hours: float = FRESH_HOURS) -> list[dict]:
     """New stories Ripples already sees spreading: [{id, title, source, link, published, outlets, also}], the most
     widely carried first."""
@@ -113,11 +144,15 @@ def candidates(db, now: datetime, hours: float = FRESH_HOURS) -> list[dict]:
         if int(r.get("outlets") or 0) < MIN_OUTLETS or not r.get("title"):
             continue
         srcs = [x for x in (r.get("sources") or []) if isinstance(x, dict)]
-        first = str(r.get("source") or "").strip().lower()
-        also = [{"title": x.get("title"), "source": x.get("source"), "link": x.get("link"), "published": x.get("published")}
-                for x in srcs if str(x.get("source") or "").strip().lower() != first][:6]
-        out.append({"id": r.get("id"), "title": r["title"], "source": r.get("source"), "link": r.get("link"),
-                    "published": r.get("first_seen"), "outlets": int(r.get("outlets") or 0), "also": also})
+        every = lead_with_majors([{"title": r["title"], "source": r.get("source"), "link": r.get("link"),
+                                   "published": r.get("first_seen")}]
+                                 + [{"title": x.get("title"), "source": x.get("source"), "link": x.get("link"),
+                                     "published": x.get("published")} for x in srcs])
+        lead = every[0] if every else {"title": r["title"], "source": r.get("source"), "link": r.get("link")}
+        out.append({"id": r.get("id"), "title": r["title"], "source": lead.get("source"), "link": lead.get("link"),
+                    "published": r.get("first_seen"), "outlets": int(r.get("outlets") or 0), "also": every[1:7],
+                    "lead_title": lead.get("title"),
+                    "majors": sum(1 for x in every if is_major(x.get("source")))})
     return sorted(out, key=lambda x: -x["outlets"])
 
 
@@ -140,11 +175,16 @@ def thread_candidates(db, now: datetime, hours: float = FRESH_HOURS) -> list[dic
             continue
         rs = sorted(rs, key=lambda r: -int(r.get("outlets") or 0))
         top = rs[0]
-        out.append({"id": f"thread:{slug}", "thread": slug, "title": top["title"], "source": top.get("source"),
-                    "link": top.get("link"), "published": min(str(r.get("first_seen")) for r in rs),
-                    "outlets": len(names), "stories": len(rs),
-                    "also": [{"title": r.get("title"), "source": r.get("source"), "link": r.get("link"),
-                              "published": r.get("first_seen")} for r in rs[1:7]]})
+        every = lead_with_majors([{"title": r.get("title"), "source": r.get("source"), "link": r.get("link"),
+                                   "published": r.get("first_seen")} for r in rs]
+                                 + [{"title": y.get("title"), "source": y.get("source"), "link": y.get("link"),
+                                     "published": y.get("published")} for r in rs for y in (r.get("sources") or [])
+                                    if isinstance(y, dict)])
+        lead = every[0] if every else {"source": top.get("source"), "link": top.get("link")}
+        out.append({"id": f"thread:{slug}", "thread": slug, "title": top["title"], "source": lead.get("source"),
+                    "link": lead.get("link"), "published": min(str(r.get("first_seen")) for r in rs),
+                    "outlets": len(names), "stories": len(rs), "also": every[1:7], "lead_title": lead.get("title"),
+                    "majors": sum(1 for x in every if is_major(x.get("source")))})
     return sorted(out, key=lambda x: -x["outlets"])
 
 
@@ -393,8 +433,9 @@ def draft(db, story: dict, importance: float, market: str, move: dict, chat) -> 
             "summary": str(words["summary"])[:900], "readings": str(words.get("readings") or "")[:500],
             # "outlets" on the first source: how many outlets carried it in all (only 6 are listed; 11 Dec 2026 the
             # video said 6 on screen and 23 in words)
-            "sources": [{"title": story["title"], "source": story["source"], "link": story["link"],
-                         "published": story["published"], "outlets": story["outlets"]}] + story["also"][:5],
+            "sources": [{"title": story.get("lead_title") or story["title"], "source": story["source"], "link": story["link"],
+                         "published": story["published"], "outlets": story["outlets"],
+                         "majors": story.get("majors", 0)}] + story["also"][:5],
             "importance": importance, "move": moved, "status": "draft"}
 
 

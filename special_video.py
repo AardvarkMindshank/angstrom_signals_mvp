@@ -30,6 +30,8 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+import breaking_news
+
 HERE = Path(__file__).resolve().parent
 PAGE = HERE / "video" / "special" / "special.html"
 RENDER = HERE / "video" / "daily" / "render.js"
@@ -197,7 +199,7 @@ def story_facts(bulletin: dict, db=None, get=None) -> dict:
     charts = [c for c in charts if c]
     mood_list = moods(db) if db is not None else []
     outlets = []
-    for s in bulletin.get("sources") or []:
+    for s in sorted(bulletin.get("sources") or [], key=lambda s: breaking_news.outlet_rank(s.get("source"))):
         name = str(s.get("source") or "").strip()
         if name and name.lower() not in {o.lower() for o in outlets}:
             outlets.append(name)
@@ -215,6 +217,7 @@ def story_facts(bulletin: dict, db=None, get=None) -> dict:
         # How many carried it in all: the story's count when the bulletin has it, else the outlets listed. One number
         # for the screen and the words (11 Dec 2026: "and 3 more" on screen, "and 22 other sources" said).
         "outlets_total": max(len(outlets), int(((bulletin.get("sources") or [{}])[0] or {}).get("outlets") or 0)),
+        "majors": [o for o in outlets if breaking_news.is_major(o)],
         "sources": [{"source": s.get("source"), "title": s.get("title")} for s in (bulletin.get("sources") or [])[:6]],
         "charts": charts, "moods": mood_list,
     }
@@ -229,7 +232,9 @@ def _clean(text: str) -> str:
 def facts_text(f: dict) -> str:
     bits = [f"Headline: {f['title']}", f"What happened: {f['summary']}",
             f"Reported by: {', '.join(f['outlets'][:3]) or 'several outlets'} and {max(f['outlets_total'] - 3, 0)} more, "
-            f"{f['outlets_total']} outlets in all (say it this way: the first three by name and how many more)",
+            f"{f['outlets_total']} outlets in all (say it this way: the first three by name and how many more"
+            + (f"; {', '.join(f['majors'])} {'is a' if len(f['majors']) == 1 else 'are'} major outlet{'s' if len(f['majors']) > 1 else ''}, "
+               "the rest mostly regional: lead with the major ones" if f["majors"] else "") + ")",
             f"When: {f['when']}"]
     for c in f["charts"]:
         if c.get("change") is not None:

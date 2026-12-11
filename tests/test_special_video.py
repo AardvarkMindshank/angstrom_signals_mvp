@@ -174,3 +174,14 @@ def test_one_count_of_outlets_for_the_screen_and_the_words(monkeypatch):
     src = [{"source": f"Outlet {i}", "title": "t", **({"outlets": 23} if i == 0 else {})} for i in range(6)]
     f = sv.story_facts({"title": "T", "summary": "S", "market": "stock", "sources": src})
     assert f["outlets_total"] == 23 and "and 20 more, 23 outlets in all" in sv.facts_text(f)
+
+
+def test_major_outlets_are_named_first():
+    import breaking_news as bn
+    import special_video as sv
+    rows = [{"source": "Go Skagit", "title": "a"}, {"source": "Reuters", "title": "b"}, {"source": "The Journal", "title": "c"},
+            {"source": "CNBC", "title": "d"}, {"source": "go skagit", "title": "e"}]
+    assert [x["source"] for x in bn.lead_with_majors(rows)] == ["Reuters", "CNBC", "Go Skagit", "The Journal"]
+    f = sv.story_facts({"title": "T", "summary": "S", "market": "stock",
+                        "sources": [{"source": "Go Skagit", "title": "a", "outlets": 23}, {"source": "Reuters", "title": "b"}]})
+    assert f["outlets"][0] == "Reuters" and "lead with the major ones" in sv.facts_text(f)
