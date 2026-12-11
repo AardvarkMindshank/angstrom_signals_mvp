@@ -48,7 +48,10 @@ Angus's rule and is removed.)
 
 Grid (revised after review, before any run of this version: k = 1.5 dropped as too tight): staged k = 2, 3, 4 with
 m = 0.5, 1; staged and stress-armed k = 2, 3, 4 with m = 0.5; all-or-nothing k = 2, 3, 4 with m = 0.5; plain 10%, 20%.
-A half position is in effect rebalanced daily for free (a small bias in the stops' favour).
+A half position is in effect rebalanced daily for free (a small bias in the stops' favour). On a buy-back day the stop
+is not checked on the part already held (a fall later that day can't sell it).
+The 21-day cap only buys back if the close is above the sale price or above its 200-day average; otherwise the false
+alarm is cancelled (a real fall began) and the staged buy-back applies, with bounces measured from that day.
 Chosen in development by the median across assets of (growth a year / worst fall) minus Hold's (95% interval by
 resampling assets); the evaluation reports it as it is.
 
@@ -248,14 +251,19 @@ def simulate(d: pd.DataFrame, cash_r: np.ndarray, calm: np.ndarray, rule, cost: 
         if e < 0.999 and sale_amt > 0:
             low_since = min(low_since, c[t])
             ref = sale_val / sale_amt
+            up_trend = np.isfinite(ma200[t]) and c[t] > ma200[t]
             if c[t] > ref:                                   # false alarm: no crash followed; look for a fresh entry
                 if fa_start is None:
-                    fa_start = t
+                    fa_start, low_since = t, c[t]            # bounces are measured from here on, not the old low
                 hi_after = c[t] if hi_after is None else max(hi_after, c[t])
-            if hi_after is not None and ((c[t] <= hi_after * (1 - u[t]) and np.isfinite(ma200[t]) and c[t] > ma200[t])
-                                         or t - fa_start >= 21):
-                pending, hi_after = 1.0, None
-                continue
+            if hi_after is not None:
+                dip = c[t] <= hi_after * (1 - u[t]) and up_trend
+                timed = t - fa_start >= 21
+                if dip or (timed and (c[t] > ref or up_trend)):
+                    pending, hi_after = 1.0, None
+                    continue
+                if timed:                                    # it turned into a real fall: back to the staged buy-back
+                    fa_start, hi_after, low_since = None, None, c[t]
             bounce = c[t] >= low_since * (1 + (m * u[t] if kind != "plain" else m))
             cheap = c[t] < ref and t - first_sale >= 5
             if kind in ("staged", "stress"):
