@@ -1,9 +1,9 @@
 """
-🌊 Tides on the page: the sea-state header, the Navigator's factual note, storm warnings, the waves view
+🌊 Tides on the page: the sea-state header, the Navigator's factual note, rocks ahead (the macro calendar), the waves view
 and the current cards. Pure HTML and SVG from a snapshot (tides.snapshot), so it is tested without Streamlit.
 
 The header is a drawing driven by the readings: the sky and the waves follow the Sea state (calm, moderate, rough,
-storm), the water level follows the Tide's score, and a pennant flies when a storm warning is on. Plain trading words
+storm), the water level follows the Tide's score, and a rock shows when a major release is due (Rocks ahead). Plain trading words
 always sit beside the sailing words (decision 6). Motion is gentle and stops for people who turn motion off.
 """
 
@@ -442,7 +442,7 @@ def side_readings(snap: dict) -> str:
 
 
 def top_part(snap: dict, now: datetime | None = None) -> str:
-    """Header, note and storm warnings (then the app puts its range picker above the waves)."""
+    """Header, note and rocks ahead (then the app puts its range picker above the waves)."""
     now = now or datetime.now(timezone.utc)
     upcoming = mc.upcoming(now, days=35)
     return (CSS + "<div class='tides'>" + hero(snap, mc.storm_warning(now), now) + note(snap, upcoming, now)

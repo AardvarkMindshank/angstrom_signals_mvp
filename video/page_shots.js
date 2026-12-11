@@ -35,8 +35,6 @@ const PAGES = (process.env.PAGES || "tides").split(/\s+/).filter(Boolean);
         await page.screenshot({ path: file, fullPage: true, type: "jpeg", quality: 85 });
         const wide = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 2);
         if (wide) notes.push(`${theme} ${label} ${p}: scrolls sideways`);
-        const text = await page.evaluate(() => document.querySelector(".main")?.innerText || "");
-        if (/Storm warning/i.test(text)) notes.push(`${theme} ${label} ${p}: still says "Storm warning"`);
         notes.push(`${theme} ${label} ${p}: shot`);
       }
       await ctx.close();

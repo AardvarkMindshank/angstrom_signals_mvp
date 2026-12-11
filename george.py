@@ -298,7 +298,7 @@ def candidate_context(o: dict, member: dict, db=None, now=None) -> list[dict]:
 
 
 def market_context(db, now) -> dict:
-    """{tide, sea, storm, soon}: the Tides tide and sea state, a storm warning (a big release within a day) and the
+    """{tide, sea, storm, soon}: the Tides tide and sea state, rocks ahead (a big release within a day) and the
     big releases in the next 2 days."""
     out = {"tide": None, "sea": None, "storm": None, "soon": []}
     try:

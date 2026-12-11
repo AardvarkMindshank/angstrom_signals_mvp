@@ -332,7 +332,7 @@ module.exports = {
       await h.moveTo(700, 360, 700);
       // in page order (6 Dec 2026: the words spoke of the currents while the screen showed Storm warnings)
       await h.part(1);
-      const s = h.page.locator("main h2").filter({ hasText: "Storm warnings" }).first();
+      const s = h.page.locator("main h2").filter({ hasText: "Rocks ahead" }).first();       // was "Storm warnings" (renamed 11 Dec 2026)
       if (await s.count()) { await h.scrollTo(s, 1400); await h.glide(s, 300); }
       await h.part(2);
       const c = h.page.locator("main h2").filter({ hasText: "The currents" }).first();

@@ -63,7 +63,7 @@ const DEADLINE = Date.now() + 6 * 60 * 1000;
     await step("tides", async () => {
       const s = await expand("Tides"); await settle(2500); await toTop(s); await shot("tides");
       // The macro calendar, under the Tides: scrolled to the top of the picture.
-      const cal = page.getByText("Storm warnings: the macro calendar", { exact: false }).last();
+      const cal = page.getByText("Rocks ahead: the macro calendar", { exact: false }).last();
       await cal.evaluate((n) => { n.scrollIntoView({ block: "start" }); window.scrollBy(0, -60); });
       await page.waitForTimeout(900); await shot("calendar");
       await fold("Tides");
