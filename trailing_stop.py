@@ -36,8 +36,11 @@ Angus's rule and is removed.)
   below the sale price, the close is back above its 50-day average (the trend has turned).
 - All-or-nothing: everything at the bounce with fear easing, below the sale price. Plain: everything at a 5% bounce,
   below the sale price.
-- If the price never comes back below the sale price (a false alarm: no crash followed), the money stays out until it
-  does. Reported: how many sales were false alarms, how long the money waited, and what the price did meanwhile.
+- False alarm (Angus: "If there's no crash it's a different situation. The stop was too close. You didn't lose your
+  shirt, so you look for another attractive entry"): once the price closes back above the sale price, the sale is
+  treated as a false alarm and the money looks for a fresh entry: everything back in on the first pullback of 1 x u
+  from the highest close since the sale, while the close is above its 200-day average (still an uptrend). A dip is
+  bought; a spike is not chased. Reported: false alarms per stop width and how long the money waited.
 - A stop can fire again on the part bought back (a failed rebound is sold again).
 
 Grid: staged k = 1.5, 2, 3 with m = 0.5, 1; all-or-nothing k = 1.5, 2, 3 with m = 0.5; plain 10%, 20%.
@@ -150,6 +153,8 @@ def simulate(d: pd.DataFrame, cash_r: np.ndarray, calm: np.ndarray, rule, cost: 
     r = pd.Series(c).pct_change().values
     u = (pd.Series(r).rolling(60, min_periods=60).std() * np.sqrt(30 if crypto else 21)).values
     ma50 = pd.Series(c).rolling(50, min_periods=50).mean().values
+    ma200 = pd.Series(c).rolling(200, min_periods=200).mean().values
+    hi_after = None
     floor = 2 * pd.Series(u).rolling(252, min_periods=120).median().values
     wealth, expo = np.ones(n), np.ones(n)
     e, val = 1.0, 1.0
@@ -171,6 +176,7 @@ def simulate(d: pd.DataFrame, cash_r: np.ndarray, calm: np.ndarray, rule, cost: 
                 pending = None
                 if e >= 0.999:
                     high, s1, s2, sale_val, sale_amt, low_since, first_sale, tranche = c[t], -np.inf, -np.inf, 0.0, 0.0, None, None, 0
+                    hi_after = None
                 else:
                     high = max(c[t], high if s1 > -np.inf else c[t])
             else:
@@ -216,6 +222,11 @@ def simulate(d: pd.DataFrame, cash_r: np.ndarray, calm: np.ndarray, rule, cost: 
         if e < 0.999 and sale_amt > 0:
             low_since = min(low_since, c[t])
             ref = sale_val / sale_amt
+            if c[t] > ref:                                   # false alarm: no crash followed; look for a fresh entry
+                hi_after = c[t] if hi_after is None else max(hi_after, c[t])
+            if hi_after is not None and c[t] <= hi_after * (1 - u[t]) and np.isfinite(ma200[t]) and c[t] > ma200[t]:
+                pending, hi_after = 1.0, None
+                continue
             bounce = c[t] >= low_since * (1 + (m * u[t] if kind != "plain" else m))
             cheap = c[t] < ref and t - first_sale >= 5
             if kind == "staged":
@@ -403,6 +414,12 @@ def study(folder: Path, out: Path) -> None:
             L.append(f"| {name} | {win} | {pct(h['growth'], True)} / {pct(s['growth'], True)} | {pct(h['worst_fall'])} / {pct(s['worst_fall'])} | "
                      f"{pct(h['worst_12m'], True)} / {pct(s['worst_12m'], True)} | {pct(s['invested'])} | {s['sells']} / {s['buys']} |")
         summary["assets"][name] = {k: {w: x for w, x in r.items() if w in ("dev", "eval")} for k, r in v["rules"].items()}
+    # false alarms by stop width (all assets)
+    L += ["", "## False alarms by stop", "", "| Stop | Sales | False alarms | Share |", "| --- | --- | --- | --- |"]
+    for k in names:
+        tot = sum(v["rules"][k]["false_alarms"]["sales"] for v in res.values())
+        fal = sum(v["rules"][k]["false_alarms"]["false"] for v in res.values())
+        L.append(f"| {k} | {tot} | {fal} | {fal / tot * 100:.0f}% |" if tot else f"| {k} | 0 | 0 | - |")
     # false alarms
     L += ["", f"## False alarms (chosen stop: {chosen})", "", "A false alarm is a sale after which the price never fell even 5% "
           "further before rising back above the sale price: no crash followed. Under the rule the money then waits for a "
