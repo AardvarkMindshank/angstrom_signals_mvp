@@ -86,8 +86,8 @@ def test_sea_state_fixed_levels_and_their_examples():
     s = td.shares_sea
     assert [s(v)["state"] for v in (14.9, 15, 19.99, 20, 29.9, 30)] == \
         ["calm", "moderate", "moderate", "rough", "rough", "storm"]
-    assert s(26.5, 25.0)["state"] == "storm" and s(26.5, 25.0)["stepped"]   # Mar 2023: VIX above VIX3M, at least 20
-    assert s(26.5, 27.0)["state"] == "rough"                               # same level, normal curve
+    assert s(26.5, 25.0)["state"] == "storm" and s(26.5, 25.0)["stepped"]   # VIX above VIX3M and at least 20 (made up)
+    assert s(26.52, 26.64)["state"] == "rough"                             # 13 Mar 2023 real closes: no step
     assert s(19.0, 18.0)["state"] == "moderate"                            # under 20: no step
     assert s(48, 40)["state"] == "storm" and not s(48, 40)["stepped"]       # already storm
     for v in (37, 40, 48, 82):                                             # Feb 2018, Aug 2015, Aug 2011, Mar 2020
