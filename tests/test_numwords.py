@@ -25,5 +25,10 @@ def test_crew_posts_use_figures():
 
 def test_clock_times_spoken_naturally():
     said = briefing.for_voice("Fed at 19:00 UTC, jobs at 13:30 UTC, Tokyo 07:05 UTC, then 00:00 UTC. Close 21:45.")
-    assert said == ("Fed at seven p.m. UTC, jobs at one thirty p.m. UTC, Tokyo seven oh five a.m. UTC, "
-                    "then midnight UTC. Close nine forty five p.m.")
+    assert said == ("Fed at seven PM UTC, jobs at one thirty PM UTC, Tokyo seven oh five AM UTC, "
+                    "then midnight UTC. Close nine forty five PM.")
+
+
+def test_am_and_pm_said_without_a_pause_between_the_letters():
+    said = briefing.for_voice("The Fed speaks at 2 p.m. Eastern, then 8 a.m. Then lunch at 9 A.M. sharp.")
+    assert said == "The Fed speaks at 2 PM Eastern, then 8 AM. Then lunch at 9 AM sharp."

@@ -716,8 +716,9 @@ _CLOCK = "twelve one two three four five six seven eight nine ten eleven".split(
 
 
 def _say_clock(m) -> str:
-    """A 24-hour time as people say it (8 Dec 2026): 19:00 -> seven p.m., 13:30 -> one thirty p.m., 07:05 ->
-    seven oh five a.m., 00:00 -> midnight, 12:00 -> noon. The voice otherwise read "zero seven zero zero"."""
+    """A 24-hour time as people say it (8 Dec 2026): 19:00 -> seven PM, 13:30 -> one thirty PM, 07:05 -> seven oh five
+    AM, 00:00 -> midnight, 12:00 -> noon. The voice otherwise read "zero seven zero zero". AM and PM are written
+    without dots (11 Dec 2026): the voice paused at each dot of "a.m.", between the two letters."""
     import numwords
     h, mins = int(m.group(1)), int(m.group(2))
     if mins == 0 and h in (0, 12):
@@ -727,14 +728,28 @@ def _say_clock(m) -> str:
     def say(n):
         return words[n] if n in words else f"{words[n - n % 10]} {words[n % 10]}"
     minute = "" if mins == 0 else (" oh " + words[mins] if mins < 10 else " " + say(mins))
-    return f"{_CLOCK[h % 12]}{minute} {'a.m.' if h < 12 else 'p.m.'}"
+    return f"{_CLOCK[h % 12]}{minute} {'AM' if h < 12 else 'PM'}"
+
+
+_ZONES = {"UTC", "GMT", "ET", "EST", "EDT", "Eastern", "Pacific", "Central", "London", "New", "Bangkok", "Tokyo", "BST",
+          "CET", "Hong", "Singapore", "Sydney", "time"}
+
+
+def _say_ampm(m) -> str:
+    """ "a.m." / "p.m." as AM / PM (the voice paused at each dot); its full stop kept when it also ended the sentence
+    (the next word starts with a capital and isn't a time zone)."""
+    word = "AM" if m.group(1).lower() == "a" else "PM"
+    nxt = m.group(4)
+    ends = m.group(2) == "." and (nxt is None or (nxt[:1].isupper() and nxt not in _ZONES))
+    return word + ("." if ends else "")
 
 
 def _say_numbers(text: str) -> str:
     """Signs and symbols a voice reads badly, as words: +2.1% -> plus 2.1 percent, 62/100 -> 62 out of 100."""
     text = full_dates(text)
-    text = re.sub(r"\b([01]?\d|2[0-3]):([0-5]\d)\b", _say_clock, text)     # 19:00 UTC -> seven p.m. UTC
+    text = re.sub(r"\b([01]?\d|2[0-3]):([0-5]\d)\b", _say_clock, text)     # 19:00 UTC -> seven PM UTC
     text = text.replace("m..", "m.")
+    text = re.sub(r"\b([aApP])\.\s?[mM]\b(\.?)(?=(\s+(\w+))?)", _say_ampm, text)
     text = re.sub(r"(?<![\w.])\+(?=\d)", "plus ", text)
     text = re.sub(r"(?<![\w.])[-−–](?=\d)", "minus ", text)
     text = re.sub(r"(\d)\s*/\s*100\b", r"\1 out of 100", text)
