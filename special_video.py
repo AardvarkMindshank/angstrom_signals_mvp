@@ -90,8 +90,9 @@ markets. Two characters present it as a double act: {narrator_is} tells the stor
 - In all about 130 to 180 words.
 - Cover: the news in plain words; who reported it and when; the move in prices, if given; what MarketNavi's readings
   show now, if given.
-- Use only the facts given. Every number must be one of the numbers given, said exactly as given, with the same
-  decimals (never rounded or "almost"): the viewer sees the same numbers on screen while you speak.
+- Use only the facts given. Every number must be one of the numbers given. The viewer sees them on screen while you
+  speak, so say each as given, or rounded with a word that says so ("almost 1 percent" for 0.8), never a different
+  number on its own.
 - Numbers in the headline and "What happened" were true when the reports came out: say them that way ("when the
   reports came out, the S&P 500 was down 2.5 percent"), so they aren't mistaken for the move on the chart now.
 - Describe; never say or hint what anyone should buy, sell or do, and never predict prices.

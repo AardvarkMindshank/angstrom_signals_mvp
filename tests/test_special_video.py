@@ -151,8 +151,10 @@ def test_a_pair_is_picked_from_those_in_the_library(tmp_path, monkeypatch):
 def test_said_numbers_must_match_the_screen_exactly():
     import daily_video
     assert daily_video.unknown_numbers("down 1 percent", [0.8], exact=True) == ["1"]
+    assert daily_video.unknown_numbers("down almost 1 percent", [0.8], exact=True) == []
     assert daily_video.unknown_numbers("down 0.8 percent", [0.8], exact=True) == []
-    assert daily_video.unknown_numbers("down 1 percent", [0.8]) == []
+    assert daily_video.unknown_numbers("sentiment at minus 22", [21], exact=True) == ["22"]
+    assert daily_video.unknown_numbers("sentiment at about minus 22", [21], exact=True) == ["22"]
 
 
 def test_one_source_for_the_readings(monkeypatch):

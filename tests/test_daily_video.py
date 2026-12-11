@@ -381,6 +381,7 @@ def test_numbers_said_in_words_are_checked_too():
     assert dv.script_numbers_problems({"x": text}, known) == {}
     # 11 Dec 2026: said as shown on screen, so a price rounded further than the screen's is caught
     assert dv.script_numbers_problems({"x": text}, dv.known_numbers({"a": 7.0, "b": 4.71, "c": -25, "d": 60354})) == {"x": ["60400"]}
+    assert dv.script_numbers_problems({"x": "about sixty thousand four hundred dollars"}, dv.known_numbers({"d": 60354})) == {}
     assert dv.script_numbers_problems({"x": "It rose nine point nine percent."}, known) == {"x": ["9.9"]}
 
 
