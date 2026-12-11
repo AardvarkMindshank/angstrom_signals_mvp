@@ -185,7 +185,7 @@ def gather(supabase, user_id: str, prefs: dict, b: dict, now: datetime | None = 
         ok = sea.get("status") == "ok"
         facts["conditions"] = {"tide": tide.get("label") if tide.get("status") == "ok" else None,
                                "sea": sea.get("state") if ok else None,     # shares, commodities, forex
-                               "sea_crypto": ((sea.get("crypto") or {}).get("state")) if ok else None}
+                               "sea_crypto": (sea.get("crypto") or {}).get("state")}
     except Exception:
         facts["conditions"] = {}
 
