@@ -204,16 +204,19 @@ def build(raw: dict, end: str) -> tuple[pd.DataFrame, pd.DataFrame]:
     # Sea state (tides.sea_state, brief v3): fixed levels. "sea" is the shares reading (VIX, one band rougher when the
     # VIX is above its 3-month future and at least 20), used for shares, commodities and forex; "sea_crypto" reads
     # Deribit's DVOL, else Bitcoin's 30-day realised volatility. DVOL's daily close is at 00:00 UTC, after the US
-    # close, so a day uses the previous day's DVOL (no look-ahead).
+    # close, so a day uses the previous day's DVOL and the previous day's Bitcoin close for realised volatility (no
+    # look-ahead). VIX3M is used only from CBOE's own start (tides.VIX3M_FROM).
     def on_days(s):
         if s is None or not len(s.dropna()):
             return pd.Series(np.nan, index=days)
         s = s.dropna()
         return s.reindex(s.index.union(days)).ffill(limit=5).reindex(days)
 
-    vix, vix3m = on_days(raw.get("^VIX")), on_days(raw.get("^VIX3M"))
+    v3 = raw.get("^VIX3M")
+    vix, vix3m = on_days(raw.get("^VIX")), on_days(v3[v3.index >= td.VIX3M_FROM] if v3 is not None else None)
     btc = raw.get("BTC-USD")
-    rv = on_days(td.realised_vol(btc.dropna()) * 100) if btc is not None and len(btc.dropna()) else on_days(None)
+    rv = on_days((td.realised_vol(btc.dropna()) * 100).shift(1, freq="D")) if btc is not None and len(btc.dropna()) \
+        else on_days(None)
     dv = raw.get("DVOL")
     dvol = on_days(dv.shift(1, freq="D") if dv is not None and len(dv) else None)
     shares = [td.shares_sea(v, m) for v, m in zip(vix, vix3m)]

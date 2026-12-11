@@ -26,12 +26,21 @@ def main() -> int:
     print(f"VIX {vix.index[0].date()}..{vix.index[-1].date()}, VIX3M from {v3m.index[0].date()}, "
           f"BTC from {btc.index[0].date()}, DVOL {len(dvol)} days from {dvol.index[0].date() if len(dvol) else '-'}")
 
+    now = pd.Timestamp.now(tz="UTC").tz_localize(None)
+    if now.hour < 22:                          # today's VIX close isn't final until after the US close
+        vix = vix[vix.index < now.normalize()]
+    print(f"VIX3M rows before CBOE's start ({td.VIX3M_FROM.date()}) dropped: {(v3m.index < td.VIX3M_FROM).sum()}")
+    v3m = v3m[v3m.index >= td.VIX3M_FROM]
     days = vix.index
     v3 = v3m.reindex(days.union(v3m.index)).ffill(limit=5).reindex(days)
+    print("\n## VIX and VIX3M closes on spot-check days")
+    for a, z in (("2023-03-09", "2023-03-17"), ("2021-11-24", "2021-12-03"), ("2024-08-01", "2024-08-09")):
+        for d in vix[a:z].index:
+            print(f"- {d.date()}: VIX {vix[d]:.2f}, VIX3M {v3[d]:.2f}" + ("  (VIX above)" if vix[d] > v3[d] else ""))
     shares = pd.DataFrame([td.shares_sea(a, b) for a, b in zip(vix, v3)], index=days)
 
     cdays = btc.index
-    rv = td.realised_vol(btc) * 100
+    rv = (td.realised_vol(btc) * 100).shift(1, freq="D").reindex(cdays)      # previous day's close, as in history
     dv = dvol.shift(1, freq="D").reindex(cdays) if len(dvol) else pd.Series(np.nan, index=cdays)
     crypto = pd.DataFrame([td.crypto_sea(d, r) if (pd.notna(d) or pd.notna(r)) else
                            {"state": None, "measure": None, "value": None} for d, r in zip(dv, rv)], index=cdays)
@@ -87,6 +96,8 @@ def main() -> int:
     for name, frame in (("shares", shares), ("crypto", crypto)):
         per = frame.groupby(frame.index.year)["state"].apply(lambda s: int((s == "storm").sum()))
         print(f"- {name}: " + ", ".join(f"{y} {n}" for y, n in per.items()))
+    st = shares.groupby(shares.index.year)["stepped"].sum()
+    print("- shares days stepped up by the VIX3M rule: " + ", ".join(f"{y} {int(n)}" for y, n in st.items()))
 
     print(f"\n{'ALL MUST-PASS CASES PASS' if not fails else 'FAILED: ' + ', '.join(fails)}")
     return 1 if fails else 0

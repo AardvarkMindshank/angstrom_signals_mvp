@@ -828,10 +828,7 @@ def weather(facts: dict) -> str:
     level = 0 if mood >= 65 else 1 if mood >= 55 else 2 if mood >= 45 else 3 if mood >= 35 else 4
     cond = facts.get("conditions") or {}
     level += {"in": -1, "out": 1}.get(cond.get("tide"), 0)
-    # The briefing covers every market, so the rougher of the two sea states counts (brief v3, 12 Dec 2026).
-    seas = [x for x in (cond.get("sea"), cond.get("sea_crypto")) if x in ("calm", "moderate", "rough", "storm")]
-    rough = max(seas, key=("calm", "moderate", "rough", "storm").index) if seas else None
-    level += {"calm": -1, "rough": 1, "storm": 2}.get(rough, 0)
+    level += {"calm": -1, "rough": 1, "storm": 2}.get(cond.get("sea"), 0)    # the shares sea state (macro stress)
     level = max(0, min(4, level))
     # 11 Dec 2026 (trader review): a scheduled release no longer forces the weather to rough; the warning is still read
     # out in the briefing, but the weather follows the measured conditions (tide, sea state) and the market readings.

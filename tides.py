@@ -45,6 +45,7 @@ SEA_PLAIN = {"calm": "low volatility", "moderate": "normal volatility", "rough":
              "storm": "extreme volatility"}
 SEA_VIX = (15, 20, 30)          # VIX close
 SEA_VIX_STEP = 20               # VIX above its 3-month future and at least this: one band rougher
+VIX3M_FROM = pd.Timestamp("2007-12-04")   # CBOE's first VIX3M (then VXV) value; earlier Yahoo rows are not used
 SEA_DVOL = (61, 76, 97)         # Deribit DVOL (from 24 Mar 2021), same 2021-22 percentiles as the realised bands
 SEA_BTC_RV = (40, 60, 90)       # Bitcoin 30-day realised volatility, % a year (365 days)
 BANDS = ((20, "very low"), (40, "low"), (60, "normal"), (80, "high"), (101, "very high"))
@@ -405,7 +406,8 @@ def _last(s: pd.Series | None, max_age_days: int = 5) -> float | None:
 
 def sea_state(raw: dict[str, pd.Series]) -> dict:
     """Two readings at fixed levels: shares (VIX, VIX3M step) and crypto (DVOL, else realised). The top-level state is
-    the shares reading, which commodities and forex also use; a crypto asset reads sea_for(sea, "crypto")."""
+    the shares reading, which commodities and forex also use; a crypto asset reads sea_for(sea, "crypto"). With no
+    shares reading the top level is missing (crypto's reading is still in sea["crypto"])."""
     vix = raw.get("^VIX")
     shares = shares_sea(_last(vix), _last(raw.get("^VIX3M")))
     btc = raw.get("BTC-USD")
@@ -413,16 +415,16 @@ def sea_state(raw: dict[str, pd.Series]) -> dict:
     if btc is not None and len(btc.dropna()) > 31:
         rv = float(realised_vol(btc.dropna()).iloc[-1]) * 100
     crypto = crypto_sea(_last(raw.get("DVOL"), 3), rv)
-    if not shares and not crypto:
-        return {"status": "missing"}
-    top = shares or crypto
-    return {"status": "ok", "state": top["state"], "plain": top["plain"], "of": "shares" if shares else "crypto",
+    # The top level is the shares reading only: never crypto's weather under a shares, commodity or forex heading.
+    if not shares:
+        return {"status": "missing", "shares": None, "crypto": crypto, "btc_vol": None if rv is None else round(rv, 1)}
+    return {"status": "ok", "state": shares["state"], "plain": shares["plain"], "of": "shares",
             "shares": shares, "crypto": crypto, "btc_vol": None if rv is None else round(rv, 1)}
 
 
 def sea_for(sea: dict | None, market: str) -> dict | None:
     """The reading for one market: crypto reads crypto, everything else reads shares."""
-    if not sea or sea.get("status") != "ok":
+    if not sea:
         return None
     return sea.get("crypto" if market == "crypto" else "shares") or None
 

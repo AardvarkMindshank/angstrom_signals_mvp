@@ -76,9 +76,9 @@ def test_missing_sources_degrade_honestly():
     snap = td.snapshot(raw)
     assert snap["currents"]["short_rates"]["status"] == "missing" and snap["currents"]["fear"]["status"] == "missing"
     assert snap["tide"]["status"] == "ok"                   # the other families still vote
-    sea = snap["sea"]                                       # Bitcoin's volatility alone
-    assert sea["status"] == "ok" and sea["shares"] is None and sea["of"] == "crypto"
-    assert sea["crypto"]["measure"] == "realised"
+    sea = snap["sea"]                     # no VIX: no shares reading, and crypto's never stands in for it
+    assert sea["status"] == "missing" and sea["shares"] is None and "state" not in sea
+    assert td.sea_for(sea, "crypto")["measure"] == "realised" and td.sea_for(sea, "equity") is None
 
 
 def test_sea_state_fixed_levels_and_their_examples():
@@ -107,7 +107,7 @@ def test_sea_for_each_market():
     assert sea["state"] == "storm" and sea["of"] == "shares"
     assert td.sea_for(sea, "equity")["state"] == "storm" and td.sea_for(sea, "commodity")["state"] == "storm"
     assert td.sea_for(sea, "crypto")["measure"] in ("dvol", "realised")
-    assert td.sea_for({"status": "missing"}, "crypto") is None
+    assert td.sea_for({"status": "missing"}, "crypto") is None and td.sea_for(None, "equity") is None
 
 
 def test_calendar_and_storm_warning():
