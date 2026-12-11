@@ -90,7 +90,10 @@ markets. Two characters present it as a double act: {narrator_is} tells the stor
 - In all about 130 to 180 words.
 - Cover: the news in plain words; who reported it and when; the move in prices, if given; what MarketNavi's readings
   show now, if given.
-- Use only the facts given. Every number must be one of the numbers given (rounding is fine). No other numbers.
+- Use only the facts given. Every number must be one of the numbers given, said exactly as given, with the same
+  decimals (never rounded or "almost"): the viewer sees the same numbers on screen while you speak.
+- Numbers in the headline and "What happened" were true when the reports came out: say them that way ("when the
+  reports came out, the S&P 500 was down 2.5 percent"), so they aren't mistaken for the move on the chart now.
 - Describe; never say or hint what anyone should buy, sell or do, and never predict prices.
 - The jokes are about the two of them and life on the ship, never about people hurt by the news.
   Say "Market Navi" for MarketNavi.
@@ -191,6 +194,7 @@ def story_facts(bulletin: dict, db=None, get=None) -> dict:
     if market in ("stock", "both"):
         charts.append(chart_for("S&P 500 (SPY)", hourly_spy(get), broke))
     charts = [c for c in charts if c]
+    mood_list = moods(db) if db is not None else []
     outlets = []
     for s in bulletin.get("sources") or []:
         name = str(s.get("source") or "").strip()
@@ -198,13 +202,17 @@ def story_facts(bulletin: dict, db=None, get=None) -> dict:
             outlets.append(name)
     when = (broke or datetime.now(timezone.utc)).strftime("%-d %b %Y · %H:%M UTC")
     return {
-        "title": bulletin["title"], "summary": bulletin.get("summary") or "", "readings": bulletin.get("readings") or "",
-        "move": (bulletin.get("move") or "") if market != "stock" else "",    # Bitcoin's move: not on a stocks story
+        "title": bulletin["title"], "summary": bulletin.get("summary") or "",
+        # One source for each number, the one on screen (11 Dec 2026, Angus: what's said differed from what's shown,
+        # crypto sentiment -22 on screen and -21 in the bulletin's words, written 15 minutes earlier). The readings
+        # and the move written with the bulletin are used only when there is nothing fresher to show.
+        "readings": "" if mood_list else (bulletin.get("readings") or ""),
+        "move": "" if (charts or market == "stock") else (bulletin.get("move") or ""),
         "market": market,
         "market_words": {"crypto": "Crypto markets", "stock": "US stock markets"}.get(market, "Crypto and stock markets"),
         "when": when, "outlets": outlets,
         "sources": [{"source": s.get("source"), "title": s.get("title")} for s in (bulletin.get("sources") or [])[:6]],
-        "charts": charts, "moods": moods(db) if db is not None else [],
+        "charts": charts, "moods": mood_list,
     }
 
 
@@ -277,7 +285,7 @@ def check_lines(lines, f: dict, narrator: str, other: str) -> str | None:
     known = daily_video.known_numbers(f["title"], f["summary"], f["readings"], f["move"],
                                       [c.get("change") for c in f["charts"]], [m["value"] for m in f["moods"]],
                                       len(f["outlets"]), max(len(f["outlets"]) - 1, 0), max(len(f["outlets"]) - 3, 0), 100, 500)
-    bad = daily_video.unknown_numbers(daily_video.digits_for_words(text), known)
+    bad = daily_video.unknown_numbers(daily_video.digits_for_words(text), known, exact=True)
     return f"numbers not in the facts: {bad[:4]}" if bad else None
 
 

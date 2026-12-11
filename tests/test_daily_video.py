@@ -377,8 +377,10 @@ def test_numbers_said_in_words_are_checked_too():
             "sixty thousand four hundred dollars; one regulatory note; the twenty-fourth of November.")
     assert dv.digits_for_words(text) == ("Nasdaq jumped nearly 7 percent and the S&P rose 4.7 percent; minus 25; "
                                          "60400 dollars; one regulatory note; the twenty-fourth of November.")
-    known = dv.known_numbers({"a": 7.0, "b": 4.71, "c": -25, "d": 60354})
+    known = dv.known_numbers({"a": 7.0, "b": 4.71, "c": -25, "d": 60400})
     assert dv.script_numbers_problems({"x": text}, known) == {}
+    # 11 Dec 2026: said as shown on screen, so a price rounded further than the screen's is caught
+    assert dv.script_numbers_problems({"x": text}, dv.known_numbers({"a": 7.0, "b": 4.71, "c": -25, "d": 60354})) == {"x": ["60400"]}
     assert dv.script_numbers_problems({"x": "It rose nine point nine percent."}, known) == {"x": ["9.9"]}
 
 

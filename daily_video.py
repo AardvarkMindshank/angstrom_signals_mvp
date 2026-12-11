@@ -321,10 +321,11 @@ def system_prompt(sections: dict, weekend: bool) -> str:
         "You write the narration for a two-minute daily market video, the Morning Outlook, in the style of the "
         "shipping forecast: calm, clear, a light nautical flavour that never hides a fact. A crew member introduces "
         "each section; you write only what is said inside each section. Write for the ear: short sentences, plain "
-        "words, no lists, no brand or app names. Write numbers as digits and round them for the ear: percentages to "
-        "one decimal place (\"4.7 percent\", never \"4.71\"), prices to about three figures (\"60,100 dollars\"), "
-        "scores as whole numbers (\"plus 19\"); a check compares every number you write with the facts, so use only "
-        "numbers in the facts and never work new ones out. Keep each section to its word count, but write it as flowing "
+        "words, no lists, no brand or app names. Write numbers as digits, exactly as the screen shows them while "
+        "you speak: percentages to one decimal place (\"4.7 percent\", never \"4.71\" or \"about 5\"), prices "
+        "over 1,000 dollars in whole dollars (\"60,137 dollars\"), smaller prices to the cent, scores as whole numbers "
+        "(\"plus 19\"); a check compares every number you write with the facts, so use only numbers in the facts, "
+        "never round them further, and never work new ones out. Keep each section to its word count, but write it as flowing "
         "spoken sentences that join naturally, like a presenter talking, never clipped notes (\"The Tide has been going "
         "out for 25 trading days\", not \"Tide out, 25 days\"). Use only the facts given; never invent "
         "prices, news or events. Describe; never tell anyone to buy, sell or hold. Each 1-day change covers exactly "
@@ -439,9 +440,9 @@ def known_numbers(*sources) -> list[float]:
     return out
 
 
-def unknown_numbers(text: str, known: list[float]) -> list[str]:
+def unknown_numbers(text: str, known: list[float], exact: bool = False) -> list[str]:
     """The numbers in the text that are not in `known`, as given or rounded (to a whole number or 1 decimal place),
-    or in thousands, millions or billions."""
+    or in thousands, millions or billions. exact: no rounding to a whole number (what's said must match what's shown)."""
     bad = []
     for m in _NUM.finditer(text):
         token = m.group(0).rstrip(",")
@@ -463,7 +464,8 @@ def unknown_numbers(text: str, known: list[float]) -> list[str]:
         for scale in (1, 1e3, 1e6, 1e9):
             x = value * scale
             for k in known:
-                if abs(x - k) <= max(0.051 * scale, 0.006 * k) or (scale == 1 and abs(x - k) < 0.5 and x == round(x)):
+                near = 0.051 * scale if exact else max(0.051 * scale, 0.006 * k)
+                if abs(x - k) <= near or (not exact and scale == 1 and abs(x - k) < 0.5 and x == round(x)):
                     ok = True
                     break
             if ok:
@@ -529,7 +531,7 @@ def script_numbers_problems(out: dict, known: list[float]) -> dict:
     for k, v in out.items():
         text = v.get("text") if isinstance(v, dict) else v
         if isinstance(text, str):
-            bad = unknown_numbers(digits_for_words(text), known)
+            bad = unknown_numbers(digits_for_words(text), known, exact=True)
             if bad:
                 problems[k] = bad
     return problems
@@ -599,7 +601,7 @@ def write_sections(supabase, facts: dict, chat=None, sections: dict = SECTIONS, 
             if numbers:
                 ask.append("These numbers are not in the facts: " + "; ".join(f"{k}: {', '.join(v)}"
                                                                                for k, v in numbers.items())
-                           + ". Use only the facts' numbers, as given or rounded.")
+                           + ". Use only the facts' numbers, exactly as given (as they are on screen).")
                 print(f"Video script: numbers not in the app's data, asking again: {json.dumps(numbers)}")
             messages = messages + [{"role": "assistant", "content": text},
                                    {"role": "user", "content": " ".join(ask) + " Write it again, JSON only."}]

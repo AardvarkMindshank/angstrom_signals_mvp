@@ -146,3 +146,20 @@ def test_a_pair_is_picked_from_those_in_the_library(tmp_path, monkeypatch):
     assert all(n == "deck" for p, n in picks if p == "galley")            # the Cook never tells the story
     assert sv.pick_pair(tmp_path, "x", "galley", "cook") == ("galley", "cook")      # asked for by hand
     assert sv.pick_pair(tmp_path, "x", "chartroom")[0] in ("bridge", "galley")      # not in the library yet
+
+
+def test_said_numbers_must_match_the_screen_exactly():
+    import daily_video
+    assert daily_video.unknown_numbers("down 1 percent", [0.8], exact=True) == ["1"]
+    assert daily_video.unknown_numbers("down 0.8 percent", [0.8], exact=True) == []
+    assert daily_video.unknown_numbers("down 1 percent", [0.8]) == []
+
+
+def test_one_source_for_the_readings(monkeypatch):
+    import special_video as sv
+    monkeypatch.setattr(sv, "moods", lambda db: [{"key": "crypto", "label": "Crypto market news sentiment", "value": -22, "words": ""}])
+    monkeypatch.setattr(sv, "hourly_btc", lambda get=None: [])
+    monkeypatch.setattr(sv, "hourly_spy", lambda get=None: [])
+    f = sv.story_facts({"title": "T", "summary": "S", "readings": "crypto sentiment at minus 21", "market": "both",
+                        "move": "Bitcoin -6.0% in a day", "sources": []}, db=object())
+    assert f["readings"] == "" and f["moods"][0]["value"] == -22
