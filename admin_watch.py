@@ -33,6 +33,15 @@ def report(db, now: datetime | None = None) -> list[str]:
         out.append(f"PRICE HEALTH {str(run['at'])[:16]} UTC: {run.get('checked')} checked, {run.get('mended')} fetched again, "
                    f"{len(probs)} with problems")
         out += [f"  {p.get('asset_key')}: {'; '.join(p.get('issues') or [])}" for p in probs[:40]]
+    # the freshness watch (freshness.watch, every 15 minutes)
+    try:
+        rows = db.table("app_settings").select("value").eq("key", "freshness_watch").limit(1).execute().data or []
+        v = (rows[0].get("value") if rows else None) or {}
+        probs = v.get("problems") or []
+        out.append(f"FRESHNESS {str(v.get('at') or 'never')[:16]} UTC: {'all fresh' if not probs else f'{len(probs)} stale'}")
+        out += [f"  {p}" for p in probs[:12]]
+    except Exception as exc:
+        out.append(f"FRESHNESS: not read ({type(exc).__name__})")
     # market overview strip
     try:
         import market_overview as mo

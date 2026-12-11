@@ -704,6 +704,13 @@ def run_background_checks() -> None:
         print(f"Breaking news: {breaking_news.run(supabase, datetime.now(timezone.utc).minute)}")
     except Exception as exc:
         print(f"Breaking news skipped: {str(exc)[:200]}")
+    # 🚦 The freshness watch (freshness.watch): every 15 minutes, each kind of shared data against how old it may be.
+    try:
+        import freshness
+
+        print(f"Freshness: {freshness.watch(supabase, datetime.now(timezone.utc).minute)}")
+    except Exception as exc:
+        print(f"Freshness watch skipped: {type(exc).__name__}")
 
     # ⚓ The crew in Social (crew_posts.py): a few posts a day from the app's own readings, and any approved ones out.
     try:

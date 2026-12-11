@@ -618,6 +618,28 @@ function PriceHealth() {
   );
 }
 
+// 🚦 The freshness watch (freshness.watch, every 15 minutes): each kind of shared data against how old it may be.
+function FreshnessWatch() {
+  const [v, setV] = useState(undefined);
+  useEffect(() => {
+    supabase.from("app_settings").select("value").eq("key", "freshness_watch").limit(1)
+      .then(({ data }) => setV((data && data[0] && data[0].value) || null)).catch(() => setV(null));
+  }, []);
+  const probs = (v && v.problems) || [];
+  return (
+    <section className="admsec">
+      <h3>Freshness</h3>
+      {v === undefined ? <p className="sub">Loading…</p> : v === null ? <p className="sub">The first check runs within 15 minutes.</p> : (
+        <>
+          <p className={"note " + (probs.length ? "bad" : "good")}>Checked {ago((Date.now() - new Date(v.at)) / 1000)}: {probs.length ? `${probs.length} stale.` : "everything fresh."}</p>
+          {probs.length > 0 && <ul>{probs.map((p) => <li key={p}>{p}</li>)}</ul>}
+          <p className="sub">Prices within 15 minutes, news within 30, the markets strip within 75, market sentiment within 13 hours, the Tides after the last US close. Stale data is refreshed straight away; what stays stale is fixed by the daily admin check and noted under Self-healing fixes.</p>
+        </>
+      )}
+    </section>
+  );
+}
+
 // 🩹 Self-healing fixes (ops/self_heal.json): what the automatic repairs couldn't fix, fixed in the code by the daily
 // admin check, one note each, for Angus to look over now and then (no emails).
 function Fixes() {
@@ -674,6 +696,7 @@ function System() {
         </table></div>
       </section>
       <PriceHealth />
+      <FreshnessWatch />
       <Fixes />
       <section className="admsec">
         <h3>Market overview strip</h3>

@@ -111,3 +111,88 @@ def tell(subject: str, lines: list[str], button: tuple[str, str] | None = None, 
     except Exception as exc:
         print(f"Email to the owner failed: {type(exc).__name__}: {str(exc)[:160]}")
         return "failed"
+
+
+# ------------------------------------------------------------------------------------------------ the standing watch
+# 🚦 11 Dec 2026 (Angus: "a freshness check across everything, to make everything as live as possible"). Every 15
+# minutes the background worker checks each kind of shared data against how old it may be. What is stale is refreshed
+# at once where a refresh exists (the Tides, the Market sentiment); what is still stale is kept in app_settings
+# "freshness_watch", shown in Admin › System and read by the daily admin check (admin_watch.py), which fixes the cause
+# in the code. Nobody is emailed. Market data and counts only.
+
+PRICE_MAX_MIN = 15          # prices and the readings worked out from them (refreshed every 5 minutes)
+NEWS_MAX_MIN = 30           # the news wire (every 10 minutes)
+MOOD_MAX_HOURS = 13         # Market sentiment (a 12-hour clock)
+OVERVIEW_MAX_MIN = 75       # the markets strip (hourly)
+WATCH_KEY = "freshness_watch"
+
+
+def _ts(v) -> float | None:
+    try:
+        return datetime.fromisoformat(str(v).replace("Z", "+00:00")).timestamp()
+    except (TypeError, ValueError):
+        return None
+
+
+def watch_problems(db, now: datetime | None = None) -> list[str]:
+    """Each stale kind of data as one plain line (empty: everything is fresh)."""
+    now = now or datetime.now(timezone.utc)
+    t, out = now.timestamp(), []
+    try:      # prices: rows refreshed in the last week (the ones being kept fresh) that have now fallen behind
+        rows = (db.table("asset_market").select("asset_key, prices_updated_at").gte(
+            "prices_updated_at", datetime.fromtimestamp(t - 7 * 86400, timezone.utc).isoformat()).limit(5000).execute().data or [])
+        late = sorted((r["asset_key"], (t - (_ts(r.get("prices_updated_at")) or t)) / 60) for r in rows)
+        late = [(k, m) for k, m in late if m > PRICE_MAX_MIN]
+        if late:
+            out.append(f"Prices: {len(late)} of {len(rows)} assets older than {PRICE_MAX_MIN} minutes ("
+                       + ", ".join(f"{k} {m:.0f} min" for k, m in late[:8]) + ")")
+    except Exception as exc:
+        out.append(f"Prices couldn't be checked ({type(exc).__name__})")
+    try:
+        rows = db.table("news_stories").select("first_seen").order("first_seen", desc=True).limit(1).execute().data or []
+        age = (t - (_ts(rows[0]["first_seen"]) or 0)) / 60 if rows else None
+        if age is None or age > NEWS_MAX_MIN:
+            out.append(f"News: the newest story is {'missing' if age is None else f'{age:.0f} minutes old'}")
+    except Exception as exc:
+        out.append(f"News couldn't be checked ({type(exc).__name__})")
+    try:
+        for label, age in _mood_ages(db).items():
+            if age is None or age > MOOD_MAX_HOURS:
+                out.append(f"{label} market sentiment is {'missing' if age is None else f'{age:.0f} hours old'}")
+    except Exception as exc:
+        out.append(f"Market sentiment couldn't be checked ({type(exc).__name__})")
+    try:
+        import tides
+
+        made = _tides_made(db)
+        if made is None or made < tides.last_close(now):
+            out.append("Tides: from before the last US close")
+    except Exception as exc:
+        out.append(f"Tides couldn't be checked ({type(exc).__name__})")
+    try:
+        import market_overview as mo
+
+        saved = mo.load_overview(db) or {}
+        age = (t - float(saved.get("fetched_at") or 0)) / 60
+        if age > OVERVIEW_MAX_MIN:
+            out.append(f"Markets strip: {age:.0f} minutes old")
+    except Exception as exc:
+        out.append(f"Markets strip couldn't be checked ({type(exc).__name__})")
+    return out
+
+
+def watch(db, minute: int | None = None, now: datetime | None = None) -> str:
+    """The worker's step (every 15 minutes): check, refresh what can be refreshed, check again, keep the result."""
+    if minute is not None and minute % 15 >= 5:
+        return "not this time"
+    now = now or datetime.now(timezone.utc)
+    first = watch_problems(db, now)
+    if any(p.startswith(("Tides", "Crypto market", "Stock market")) or "market sentiment" in p for p in first):
+        gather(db, now, sentiment_hours=MOOD_MAX_HOURS)
+        first = watch_problems(db, now)
+    try:
+        db.table("app_settings").upsert({"key": WATCH_KEY, "value": {"at": now.isoformat(), "problems": first},
+                                         "updated_at": now.isoformat()}).execute()
+    except Exception:
+        pass
+    return "all fresh" if not first else f"{len(first)} stale: " + " | ".join(first)[:400]
