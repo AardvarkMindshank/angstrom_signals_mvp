@@ -41,7 +41,8 @@ Angus's rule and is removed.)
   sale is a false alarm and the money looks for a fresh entry: everything back in on the first pullback of 1 x u from
   the highest close since then, while the close is above its 200-day average; and, so it never waits too long, at the
   latest 21 trading days after the false alarm began. Reported: false alarms per stop and how long the money waited.
-- Stress-armed variant (from the trader review): the staged stop rests only while the market is stressed: armed at a
+- Stress-armed variant (in practice: once armed, a stop that had drifted above the price fills at the next open, so
+  it acts like selling when the close goes below its 200-day average) (from the trader review): the staged stop rests only while the market is stressed: armed at a
   close below the 200-day average, or with 20-day volatility above 2 x its 252-day median; disarmed after 10 closes
   in a row above the 200-day average with the volatility test off. While disarmed no stop rests.
 - A stop can fire again on the part bought back (a failed rebound is sold again).
@@ -229,11 +230,9 @@ def simulate(d: pd.DataFrame, cash_r: np.ndarray, calm: np.ndarray, rule, cost: 
                         trades.append((t, "sell", frac, price))
                     v += val * e * c[t] / c[t - 1]
                     val = v + val * (1 - start_e) * cash_r[t]
-                    if first_sale is None:
-                        first_sale = t
-                    low_since, hi_after = c[t], None                  # a new sale starts a fresh watch
+                    low_since, hi_after, tranche, first_sale = c[t], None, 0, t   # a new sale starts a fresh watch and ladder
                     if fa_start is not None:
-                        false_alarms.append((fa_start, t))
+                        false_alarms.append((fa_start, -t))          # ended by another sale (negative = re-sold)
                         fa_start = None
                 else:
                     val *= 1 + e * r[t] + (1 - e) * cash_r[t]
@@ -352,7 +351,7 @@ def run(d: pd.DataFrame, cls: str, tbill: pd.Series | None, vix: pd.Series | Non
             s["sells"], s["buys"] = len(sells), len(buys)
             res[win] = s
         sells_ = [x for x in trades if x[1] == "sell"]
-        waits = [(e_ - s_) for s_, e_ in fals if e_ is not None]
+        waits = [(e_ - s_) for s_, e_ in fals if e_ is not None and e_ > 0]
         fa = len(fals)
         res["false_alarms"] = {"sales": len(sells_), "false": fa, "median_wait_days": float(np.median(waits)) if waits else float("nan"),
                                "still_out": bool(expo[-1] < 0.999)}
@@ -453,7 +452,7 @@ def study(folder: Path, out: Path) -> None:
     # false alarms
     L += ["", f"## False alarms (chosen stop: {chosen})", "", "A false alarm: after a sale the price closed back above the average "
           "sale price (no crash followed). The money then buys back on the first pullback in an uptrend, or after 21 trading "
-          "days at the latest. 'Waited' counts trading days from the false alarm to that buy.", "", "| Asset | Sales | False alarms | Median days the money waited | Still out today |", "| --- | --- | --- | --- | --- |"]
+          "days at the latest. 'Waited' counts trading days from the false alarm to that buy (false alarms ended by another sale are counted but not in the wait).", "", "| Asset | Sales | False alarms | Median days the money waited | Still out today |", "| --- | --- | --- | --- | --- |"]
     for name, v in res.items():
         fa = v["rules"][chosen]["false_alarms"]
         if fa["sales"]:
