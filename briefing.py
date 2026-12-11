@@ -744,12 +744,16 @@ def _say_ampm(m) -> str:
     return word + ("." if ends else "")
 
 
+def say_ampm(text: str) -> str:
+    return re.sub(r"\b([aApP])\.\s?[mM]\b(\.?)(?=(\s+(\w+))?)", _say_ampm, text)
+
+
 def _say_numbers(text: str) -> str:
     """Signs and symbols a voice reads badly, as words: +2.1% -> plus 2.1 percent, 62/100 -> 62 out of 100."""
     text = full_dates(text)
     text = re.sub(r"\b([01]?\d|2[0-3]):([0-5]\d)\b", _say_clock, text)     # 19:00 UTC -> seven PM UTC
     text = text.replace("m..", "m.")
-    text = re.sub(r"\b([aApP])\.\s?[mM]\b(\.?)(?=(\s+(\w+))?)", _say_ampm, text)
+    text = say_ampm(text)
     text = re.sub(r"(?<![\w.])\+(?=\d)", "plus ", text)
     text = re.sub(r"(?<![\w.])[-−–](?=\d)", "minus ", text)
     text = re.sub(r"(\d)\s*/\s*100\b", r"\1 out of 100", text)

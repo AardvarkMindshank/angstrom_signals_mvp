@@ -63,6 +63,7 @@ def speak(text: str, path: Path, voice: str = "bf_emma", models: Path = MODELS, 
     import briefing
 
     text, tag = briefing.full_dates(text), briefing.full_dates(tag)        # "4 December", never "4 Dec" (25 Nov 2026)
+    text = briefing.say_ampm(text)                                          # AM, PM: no pause between the letters
     kokoro = Kokoro(str(models / "kokoro-v1.0.onnx"), str(models / "voices-v1.0.bin"))
     lang = "en-gb" if voice.startswith("b") else "en-us"
     pieces, rate = [], 24000
