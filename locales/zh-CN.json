@@ -2152,7 +2152,6 @@
   "By the Tide, all years": "按潮汐划分，全部年份",
   "Tides: one current": "Tides：单一潮流",
   "Which way one macro input is moving and how unusual its level is. Descriptive.": "某个宏观指标的走向，以及其水平有多不寻常。描述性。",
-  "Tides: storm warning": "Tides：风暴预警",
   "That a scheduled market-moving release is close. It says nothing about what it will show.": "一项会影响市场的预定发布即将到来。不说明其内容。",
   "Tides: tide and sea state": "Tides：潮汐与海况",
   "Whether broad conditions support risk-taking, how turbulent they are, and whether they push for or against this market. Descriptive; it does not forecast.": "整体环境是否支持承担风险、波动有多大，以及对这个市场是顺风还是逆风。描述性，不是预测。",
@@ -5244,5 +5243,6 @@
   "Scheduled events, not forecasts. Hover a box for what the event is and why it matters; the link opens its official schedule. A box is marked Rocks ahead in the 24 hours before its release.": "这些是定期事件，不是预测。把鼠标悬停在方框上，可查看事件是什么以及为什么重要；点击链接可打开官方日程。方框会在发布前 24 小时内标为前方礁石。",
   "Scheduled events, not forecasts. Each link opens the event's official schedule. A box is marked Rocks ahead in the 24 hours before its release.": "这些是定期事件，不是预测。每个链接都会打开该事件的官方日程。方框会在发布前 24 小时内标为前方礁石。",
   "Rocks ahead: the macro calendar": "前方礁石：宏观日历",
-  "Rocks ahead: {name}, {when}": "前方礁石：{name}，{when}"
+  "Rocks ahead: {name}, {when}": "前方礁石：{name}，{when}",
+  "Tides: rocks ahead": "Tides：前方礁石"
 }

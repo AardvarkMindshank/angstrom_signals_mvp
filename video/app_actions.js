@@ -330,7 +330,7 @@ module.exports = {
       await h.go("tides");
       h.arrived();
       await h.moveTo(700, 360, 700);
-      // in page order (6 Dec 2026: the words spoke of the currents while the screen showed Storm warnings)
+      // in page order (6 Dec 2026: the words spoke of the currents while the screen showed the macro calendar)
       await h.part(1);
       const s = h.page.locator("main h2").filter({ hasText: "Rocks ahead" }).first();       // was "Storm warnings" (renamed 11 Dec 2026)
       if (await s.count()) { await h.scrollTo(s, 1400); await h.glide(s, 300); }
@@ -1990,7 +1990,7 @@ module.exports = {
       await h.moveTo(900, 430, 1400);
     },
     // 6 Dec 2026 (Angus: the narration spoke of the 1- and 2-year view while the page had scrolled back up to
-    // Storm warnings): only the waves card's own range buttons, with the card kept in view.
+    // Rocks ahead): only the waves card's own range buttons, with the card kept in view.
     range: async (h) => {
       const w = h.page.locator("main section.card").nth(1);
       await h.scrollTo(w, 1200);
@@ -2005,7 +2005,7 @@ module.exports = {
       await h.wait(800);
     },
     recap: async (h) => {
-      await h.card({ kicker: "Tides", title: "Storm warnings and the waves",
+      await h.card({ kicker: "Tides", title: "Rocks ahead and the waves",
         lines: ["The macro calendar, three weeks ahead, in your time zone", "A link to every official schedule",
                 "Each current's pull, and the Tide they make", "Past Fed, inflation and jobs days marked"] });
       await h.wait(2500);

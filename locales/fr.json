@@ -2152,7 +2152,6 @@
   "By the Tide, all years": "Selon la marée, toutes les années",
   "Tides: one current": "Tides : un courant",
   "Which way one macro input is moving and how unusual its level is. Descriptive.": "Dans quel sens évolue un indicateur macro et à quel point son niveau est inhabituel. Descriptif.",
-  "Tides: storm warning": "Tides : avis de tempête",
   "That a scheduled market-moving release is close. It says nothing about what it will show.": "Qu'une publication programmée capable de faire bouger le marché approche. Rien sur ce qu'elle montrera.",
   "Tides: tide and sea state": "Tides : marée et état de la mer",
   "Whether broad conditions support risk-taking, how turbulent they are, and whether they push for or against this market. Descriptive; it does not forecast.": "Si le contexte favorise la prise de risque, à quel point il est agité et s'il pousse pour ou contre ce marché. Descriptif ; ce n'est pas une prévision.",
@@ -5244,5 +5243,6 @@
   "Scheduled events, not forecasts. Hover a box for what the event is and why it matters; the link opens its official schedule. A box is marked Rocks ahead in the 24 hours before its release.": "Des événements programmés, pas des prévisions. Survolez une case pour voir ce qu'est l'événement et pourquoi il compte ; le lien ouvre son calendrier officiel. Une case est marquée Écueils en vue dans les 24 heures avant sa publication.",
   "Scheduled events, not forecasts. Each link opens the event's official schedule. A box is marked Rocks ahead in the 24 hours before its release.": "Des événements programmés, pas des prévisions. Chaque lien ouvre le calendrier officiel de l'événement. Une case est marquée Écueils en vue dans les 24 heures avant sa publication.",
   "Rocks ahead: the macro calendar": "Écueils en vue : le calendrier macro",
-  "Rocks ahead: {name}, {when}": "Écueils en vue : {name}, {when}"
+  "Rocks ahead: {name}, {when}": "Écueils en vue : {name}, {when}",
+  "Tides: rocks ahead": "Tides : écueils en vue"
 }

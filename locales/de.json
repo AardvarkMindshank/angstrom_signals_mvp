@@ -2152,7 +2152,6 @@
   "By the Tide, all years": "Nach der Tide, alle Jahre",
   "Tides: one current": "Tides: eine Strömung",
   "Which way one macro input is moving and how unusual its level is. Descriptive.": "In welche Richtung sich eine Makrogröße bewegt und wie ungewöhnlich ihr Niveau ist. Beschreibend.",
-  "Tides: storm warning": "Tides: Sturmwarnung",
   "That a scheduled market-moving release is close. It says nothing about what it will show.": "Dass eine geplante, marktbewegende Veröffentlichung bevorsteht. Es sagt nichts darüber, was sie zeigen wird.",
   "Tides: tide and sea state": "Tides: Tide und Seegang",
   "Whether broad conditions support risk-taking, how turbulent they are, and whether they push for or against this market. Descriptive; it does not forecast.": "Ob das Umfeld Risikobereitschaft stützt, wie unruhig es ist und ob es für oder gegen diesen Markt drückt. Beschreibend; keine Prognose.",
@@ -5244,5 +5243,6 @@
   "Scheduled events, not forecasts. Hover a box for what the event is and why it matters; the link opens its official schedule. A box is marked Rocks ahead in the 24 hours before its release.": "Geplante Ereignisse, keine Prognosen. Fahre über ein Feld, um zu sehen, was das Ereignis ist und warum es wichtig ist. Der Link öffnet den offiziellen Terminplan. Ein Feld wird in den 24 Stunden vor der Veröffentlichung als Klippen voraus markiert.",
   "Scheduled events, not forecasts. Each link opens the event's official schedule. A box is marked Rocks ahead in the 24 hours before its release.": "Geplante Ereignisse, keine Prognosen. Jeder Link öffnet den offiziellen Terminplan des Ereignisses. Ein Feld wird in den 24 Stunden vor der Veröffentlichung als Klippen voraus markiert.",
   "Rocks ahead: the macro calendar": "Klippen voraus: der Makrokalender",
-  "Rocks ahead: {name}, {when}": "Klippen voraus: {name}, {when}"
+  "Rocks ahead: {name}, {when}": "Klippen voraus: {name}, {when}",
+  "Tides: rocks ahead": "Tides: Klippen voraus"
 }

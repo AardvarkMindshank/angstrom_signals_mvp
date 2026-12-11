@@ -146,7 +146,7 @@ def tides_current(ctx, timeframe, params):
     return _result(ctx, row, day, value, (f"{key}_contrib", f"{key}_score"))
 
 
-@signal(id="tides.storm", version=1, name="Tides: storm warning", unit="days", **COMMON,
+@signal(id="tides.storm", version=1, name="Tides: rocks ahead", unit="days", **COMMON,   # renamed 11 Dec 2026 (was "Tides: storm warning")
         params={"days": Param(2, "int", minimum=1, maximum=14,
                               doc="A warning when a major release is this many days away or fewer")},
         calculation=("Days from this close to the next scheduled major release (Fed rate decision, CPI inflation, "

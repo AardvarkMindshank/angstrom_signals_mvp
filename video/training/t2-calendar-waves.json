@@ -2,21 +2,21 @@
  "series": "The markets",
  "close": "standard",
  "sample": true,
- "title": "Storm warnings and the waves",
- "spoken_title": "storm warnings and the waves",
+ "title": "Rocks ahead and the waves",
+ "spoken_title": "rocks ahead and the waves",
  "next": "Next: the currents",
  "slug": "t2-calendar-waves",
- "intro_say": "Storm warnings and the waves.",
+ "intro_say": "Rocks ahead and the waves.",
  "steps": [
   {
    "id": "calendar",
-   "title": "Storm warnings",
-   "say": "Storm warnings is the macro calendar: the next three weeks, in your own time zone. | Fed decisions, inflation and jobs figures, deadlines and market holidays."
+   "title": "Rocks ahead",
+   "say": "Rocks ahead is the macro calendar: the next three weeks, in your own time zone. | Fed decisions, inflation and jobs figures, deadlines and market holidays."
   },
   {
    "id": "boxes",
    "title": "Each event",
-   "say": "Each event has a box: when it is, how long until it, and a link to its official schedule. | A box turns red inside its storm window, the day either side."
+   "say": "Each event has a box: when it is, how long until it, and a link to its official schedule. | The big releases are marked Rocks ahead in the day before them."
   },
   {
    "id": "waves",

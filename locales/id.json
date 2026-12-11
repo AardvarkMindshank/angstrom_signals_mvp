@@ -2152,7 +2152,6 @@
   "By the Tide, all years": "Menurut Tide, semua tahun",
   "Tides: one current": "Tides: satu arus",
   "Which way one macro input is moving and how unusual its level is. Descriptive.": "Ke arah mana satu input makro bergerak dan seberapa tidak biasa levelnya. Deskriptif.",
-  "Tides: storm warning": "Tides: peringatan badai",
   "That a scheduled market-moving release is close. It says nothing about what it will show.": "Bahwa rilis terjadwal yang menggerakkan pasar sudah dekat. Tidak menyatakan apa isinya.",
   "Tides: tide and sea state": "Tides: tide dan kondisi laut",
   "Whether broad conditions support risk-taking, how turbulent they are, and whether they push for or against this market. Descriptive; it does not forecast.": "Apakah kondisi umum mendukung pengambilan risiko, seberapa bergejolak, dan apakah mendorong searah atau melawan pasar ini. Deskriptif; bukan prakiraan.",
@@ -5244,5 +5243,6 @@
   "Scheduled events, not forecasts. Hover a box for what the event is and why it matters; the link opens its official schedule. A box is marked Rocks ahead in the 24 hours before its release.": "Peristiwa terjadwal, bukan ramalan. Arahkan kursor ke kotak untuk melihat apa peristiwanya dan mengapa penting; tautannya membuka jadwal resminya. Sebuah kotak ditandai Karang di depan pada 24 jam sebelum rilisnya.",
   "Scheduled events, not forecasts. Each link opens the event's official schedule. A box is marked Rocks ahead in the 24 hours before its release.": "Peristiwa terjadwal, bukan ramalan. Setiap tautan membuka jadwal resmi peristiwanya. Sebuah kotak ditandai Karang di depan pada 24 jam sebelum rilisnya.",
   "Rocks ahead: the macro calendar": "Karang di depan: kalender makro",
-  "Rocks ahead: {name}, {when}": "Karang di depan: {name}, {when}"
+  "Rocks ahead: {name}, {when}": "Karang di depan: {name}, {when}",
+  "Tides: rocks ahead": "Tides: karang di depan"
 }

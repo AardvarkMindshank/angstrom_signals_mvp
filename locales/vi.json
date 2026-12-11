@@ -2152,7 +2152,6 @@
   "By the Tide, all years": "Theo con nước, mọi năm",
   "Tides: one current": "Tides: một dòng chảy",
   "Which way one macro input is moving and how unusual its level is. Descriptive.": "Một yếu tố vĩ mô đang đi theo hướng nào và mức của nó bất thường ra sao. Mang tính mô tả.",
-  "Tides: storm warning": "Tides: cảnh báo bão",
   "That a scheduled market-moving release is close. It says nothing about what it will show.": "Một công bố theo lịch có thể làm thị trường biến động đang đến gần. Không nói gì về nội dung của nó.",
   "Tides: tide and sea state": "Tides: con nước và trạng thái biển",
   "Whether broad conditions support risk-taking, how turbulent they are, and whether they push for or against this market. Descriptive; it does not forecast.": "Điều kiện chung có ủng hộ việc chấp nhận rủi ro không, biến động đến đâu, và đang đẩy thuận hay ngược thị trường này. Mang tính mô tả; không phải dự báo.",
@@ -5244,5 +5243,6 @@
   "Scheduled events, not forecasts. Hover a box for what the event is and why it matters; the link opens its official schedule. A box is marked Rocks ahead in the 24 hours before its release.": "Đây là các sự kiện đã lên lịch, không phải dự báo. Di chuột vào một ô để xem sự kiện là gì và vì sao quan trọng; liên kết mở lịch chính thức của nó. Một ô được đánh dấu Đá ngầm phía trước trong 24 giờ trước khi công bố.",
   "Scheduled events, not forecasts. Each link opens the event's official schedule. A box is marked Rocks ahead in the 24 hours before its release.": "Đây là các sự kiện đã lên lịch, không phải dự báo. Mỗi liên kết mở lịch chính thức của sự kiện. Một ô được đánh dấu Đá ngầm phía trước trong 24 giờ trước khi công bố.",
   "Rocks ahead: the macro calendar": "Đá ngầm phía trước: lịch vĩ mô",
-  "Rocks ahead: {name}, {when}": "Đá ngầm phía trước: {name}, {when}"
+  "Rocks ahead: {name}, {when}": "Đá ngầm phía trước: {name}, {when}",
+  "Tides: rocks ahead": "Tides: đá ngầm phía trước"
 }

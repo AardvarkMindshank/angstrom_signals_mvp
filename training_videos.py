@@ -109,7 +109,7 @@ APP_SERIES = {
     ]),
     "markets": ("The markets", [
         ("t1-tides", "Tides: the big picture", "1:20"),
-        ("t2-calendar-waves", "Storm warnings and the waves", "0:56"),
+        ("t2-calendar-waves", "Rocks ahead and the waves", "0:56"),
         ("t3-currents", "The currents", "0:50"),
         ("t4-market-sentiment", "Market sentiment", "1:18"),
     ]),

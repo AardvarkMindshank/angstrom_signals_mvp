@@ -2152,7 +2152,6 @@
   "By the Tide, all years": "潮別、全期間",
   "Tides: one current": "Tides：ひとつの流れ",
   "Which way one macro input is moving and how unusual its level is. Descriptive.": "ひとつのマクロ指標の方向と、その水準がどれほど異例か。記述的です。",
-  "Tides: storm warning": "Tides：嵐の警報",
   "That a scheduled market-moving release is close. It says nothing about what it will show.": "市場を動かす予定の発表が近いこと。その内容については何も示しません。",
   "Tides: tide and sea state": "Tides：潮と海の状態",
   "Whether broad conditions support risk-taking, how turbulent they are, and whether they push for or against this market. Descriptive; it does not forecast.": "全体の状況がリスクテイクを支えているか、どれほど荒れているか、この市場に追い風か向かい風か。記述的で、予測ではありません。",
@@ -5244,5 +5243,6 @@
   "Scheduled events, not forecasts. Hover a box for what the event is and why it matters; the link opens its official schedule. A box is marked Rocks ahead in the 24 hours before its release.": "予定されたイベントで、予測ではありません。ボックスにカーソルを合わせると、イベントの内容と重要な理由が見られます。リンクから公式スケジュールが開きます。ボックスは、発表の24時間前に「前方に岩礁」の印が付きます。",
   "Scheduled events, not forecasts. Each link opens the event's official schedule. A box is marked Rocks ahead in the 24 hours before its release.": "予定されたイベントで、予測ではありません。各リンクから、そのイベントの公式スケジュールが開きます。ボックスは、発表の24時間前に「前方に岩礁」の印が付きます。",
   "Rocks ahead: the macro calendar": "前方に岩礁：マクロカレンダー",
-  "Rocks ahead: {name}, {when}": "前方に岩礁：{name}、{when}"
+  "Rocks ahead: {name}, {when}": "前方に岩礁：{name}、{when}",
+  "Tides: rocks ahead": "Tides：前方に岩礁"
 }

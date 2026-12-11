@@ -311,7 +311,7 @@ Generated from the registry (`signal_library.REGISTRY.catalogue()`) by `signal_c
 - **Interpretation:** Which way one macro input is moving and how unusual its level is. Descriptive.
 - **Limitations:** Market-wide, not about this asset. Daily: reflects the previous US close. The history to Oct 2024 is reconstructed from data that is not revised later (closes, yields, unadjusted CPI), each value dated when it was first known; afterwards each day is recorded as it happens. The Tide's rules are fixed in advance, not fitted to returns. Few Tide turns per year, so studies of it rest on few spells.
 
-### Tides: storm warning — `tides.storm@1`
+### Tides: rocks ahead — `tides.storm@1`
 
 - **Category:** regime · **Output:** observation · **Unit:** days · **Scope:** asset
 - **Timeframes:** 1D · **Data:** tides
