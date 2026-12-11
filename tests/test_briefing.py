@@ -78,7 +78,9 @@ def test_chunks_and_mix_command(tmp_path):
 def test_weather_from_market_mood():
     assert briefing.weather({"markets": [{"score_0_to_100": 70}, {"score_0_to_100": 66}]}) == "sunny"
     assert briefing.weather({"markets": [{"score_0_to_100": 30}]}) == "stormy"
-    assert briefing.weather({"markets": [{"score_0_to_100": 60}], "tide": ["Storm warning: CPI"]}) == "rough"
+    # a scheduled release no longer forces rough weather (11 Dec 2026): the weather follows the readings
+    assert briefing.weather({"markets": [{"score_0_to_100": 60}], "tide": ["Storm warning: CPI"]}) == \
+        briefing.weather({"markets": [{"score_0_to_100": 60}]})
     assert briefing.weather({}) == "changeable"
 
 

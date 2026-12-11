@@ -12,6 +12,9 @@ GDP, retail sales and Treasury auctions are the next to add (BEA, Census and Tre
 
 Tiers (pennants): 2 = major (Fed, CPI, jobs), 1 = notable (PPI), "flag" = an extreme or unusual event.
 A storm warning means "a scheduled event is near"; it never forecasts what the event will do.
+11 Dec 2026 (trader review, docs/fix_plan.md): it fired on about 11 of 16 December days (24 hours either side of any
+Fed, CPI, jobs or PPI release). Now: only in the 24 hours BEFORE a major event (Fed, CPI, jobs; a hand-added flag) and
+never after it has happened; PPI is listed but no longer raises a warning.
 """
 
 from __future__ import annotations
@@ -222,12 +225,12 @@ def upcoming(now: datetime | None = None, days: int = 21) -> list[dict]:
     return [e for e in events() if now - WINDOW_AFTER <= e["at"] <= now + timedelta(days=days)]
 
 
-def storm_warning(now: datetime | None = None, majors_only: bool = False) -> dict | None:
-    """The nearest event whose window (24 hours before to 24 hours after) contains now, or None."""
+def storm_warning(now: datetime | None = None, majors_only: bool = True) -> dict | None:
+    """The next major event (Fed, CPI, jobs, or a hand-added flag) due within the next 24 hours, or None. Nothing
+    once it has happened (11 Dec 2026: the warning used to run on for a day after the event)."""
     now = now or datetime.now(timezone.utc)
-    near = [e for e in events() if e["tier"] != 0 and e["at"] - WINDOW_BEFORE <= now <= e["at"] + WINDOW_AFTER
-            and (not majors_only or e["tier"] in (2, "flag"))]
-    return min(near, key=lambda e: abs((e["at"] - now).total_seconds())) if near else None
+    near = [e for e in events() if e["tier"] in (2, "flag") and e["at"] - WINDOW_BEFORE <= now < e["at"]]
+    return min(near, key=lambda e: (e["at"] - now).total_seconds()) if near else None
 
 
 def pennants(tier) -> str:

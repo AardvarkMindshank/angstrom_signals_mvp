@@ -61,6 +61,31 @@ def test_exit_facts_real_stop_r_and_ending():
     assert target["exit_kind"] == "take_profit"
 
 
+def test_exit_facts_trailing_stop_in_profit_and_gap_fill():
+    first = {"openRate": 100.0, "isBuy": True, "leverage": 1}
+    trailed = tradelog.exit_facts(first, {"closeRate": 129.9, "stopLossRate": 130.0, "takeProfitRate": 0,
+                                          "trailingStopLoss": True}, 1000.0, 299.0)
+    assert trailed["exit_kind"] == "trailing_stop" and trailed["stop_loss"] == 130.0
+    assert trailed["risk_r"] is None                 # the stop was moved into profit: no honest R from it
+    gapped = tradelog.exit_facts(first, {"closeRate": 85.0, "stopLossRate": 90.0, "takeProfitRate": 0}, 1000.0, -150.0)
+    assert gapped["exit_kind"] == "stop_loss" and gapped["risk_r"] == round(-150.0 / 100.0, 2)
+    manual = tradelog.exit_facts(first, {"closeRate": 95.0, "stopLossRate": 90.0, "takeProfitRate": 0}, 1000.0, -50.0)
+    assert manual["exit_kind"] == "by_hand"
+    split = tradelog.exit_facts(first, {"closeRate": 20.0, "stopLossRate": 90.0, "takeProfitRate": 0}, 1000.0, -800.0)
+    assert split["exit_kind"] == "by_hand"           # 78% past the stop: a data error, not a gap fill
+    at_entry = tradelog.exit_facts(first, {"closeRate": 100.0, "stopLossRate": 100.0, "takeProfitRate": 0}, 1000.0, -1.0)
+    assert at_entry["exit_kind"] == "stop_loss" and at_entry["risk_r"] is None       # break-even stop
+    lev = {"openRate": 100.0, "isBuy": True, "leverage": 5}
+    lv = tradelog.exit_facts(lev, {"closeRate": 95.0, "stopLossRate": 95.0, "takeProfitRate": 0}, 100.0, -25.0)
+    assert lv["exit_kind"] == "stop_loss" and lv["risk_r"] == round(-25.0 / (100.0 * 5 * 0.05), 2)
+    blank = tradelog.exit_facts({"openRate": 100.0, "isBuy": None, "leverage": 1},
+                                {"closeRate": 120.0, "stopLossRate": 0.01, "takeProfitRate": 0}, 1000.0, 200.0)
+    assert blank["exit_kind"] == "by_hand" and blank["stop_loss"] is None   # missing side read as long; eToro's default stop
+    short = {"openRate": 100.0, "isBuy": False, "leverage": 1}
+    s_trail = tradelog.exit_facts(short, {"closeRate": 80.1, "stopLossRate": 80.0, "takeProfitRate": 0}, 1000.0, 199.0)
+    assert s_trail["exit_kind"] == "stop_loss" and s_trail["risk_r"] is None
+
+
 def test_trade_moves_kept_and_after():
     candles = [["2026-01-%02d" % d, 0, 100 + d, 100, 100 + d] for d in range(1, 31)] + \
               [["2026-02-%02d" % d, 0, 140, 120, 140.0] for d in range(1, 26)]

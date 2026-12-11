@@ -828,8 +828,8 @@ def weather(facts: dict) -> str:
     level += {"in": -1, "out": 1}.get(cond.get("tide"), 0)
     level += {"calm": -1, "rough": 1, "storm": 2}.get(cond.get("sea"), 0)
     level = max(0, min(4, level))
-    if any(str(x).startswith("Storm warning") for x in facts.get("tide") or []):
-        level = max(level, 3)
+    # 11 Dec 2026 (trader review): a scheduled release no longer forces the weather to rough; the warning is still read
+    # out in the briefing, but the weather follows the measured conditions (tide, sea state) and the market readings.
     return WEATHERS[level]
 
 

@@ -88,11 +88,11 @@ def test_calendar_and_storm_warning():
     assert fed["at"].hour == 19 and fed["tier"] == 2                            # 14:00 New York
     jobs = next(e for e in ev if e["kind"] == "jobs" and e["reference"] == "November 2026")
     assert mc.storm_warning(jobs["at"] - timedelta(hours=23))["kind"] == "jobs"
-    assert mc.storm_warning(jobs["at"] + timedelta(hours=23))["kind"] == "jobs"
+    assert mc.storm_warning(jobs["at"] + timedelta(hours=23)) is None              # never after the event (11 Dec 2026)
     assert mc.storm_warning(cpi["at"] - timedelta(hours=20))["kind"] == "fomc"   # the Fed (9 Dec) is nearer
     assert mc.storm_warning(datetime(2026, 11, 20, tzinfo=timezone.utc)) is None
     ppi = next(e for e in ev if e["kind"] == "ppi" and e["reference"] == "October 2026")
-    assert mc.storm_warning(ppi["at"], majors_only=True) is None                  # PPI is one pennant
+    assert mc.storm_warning(ppi["at"] - timedelta(hours=2)) is None               # PPI raises no warning (11 Dec 2026)
     soon = mc.upcoming(datetime(2026, 11, 12, tzinfo=timezone.utc))
     assert [e["kind"] for e in soon][:1] == ["ppi"] and mc.pennants(2) == "🚩🚩"
     assert mc.when_words(cpi["at"], cpi["at"] - timedelta(hours=5)) == "in 5 hours"

@@ -54,19 +54,21 @@ PUBLISH_AFTER_MIN = 60                  # a draft whose video hasn't come by the
 RATE = """You rate news stories for MarketNavi, an app for people who follow crypto and US stocks.
 For each story give importance 0 to 10 for crypto and stock investors in general:
 10 = rare, market-wide and historic (an emergency Fed move, a major exchange collapsing, war breaking out between
-major powers, a landmark law or court ruling for crypto, a crash or surge across whole markets);
+major powers, a landmark law or court ruling for crypto, a sharp sell-off or surge across whole markets);
 9 = very rare and market-wide (an unscheduled policy shock, a top-five coin or mega-cap company in crisis);
 7 to 8 = big for one market or sector; 5 to 6 = notable; 0 to 4 = routine (price updates, opinions, forecasts,
 company results, scheduled data already expected, ads, listicles).
 Be strict: most stories, even widely reported ones, are 6 or below; political news matters only when it moves markets. Rate the event, not the wording; rumours and opinion pieces are 0 to 3.
 Some items are threads: one event told in many stories at once (their headlines are listed together with how many
 outlets carried them). Dozens of outlets on one event within hours is itself a sign of a big event. A fall or rise of
-10% or more in a day for Bitcoin or the whole crypto market, or 3% or more for the S&P 500, is a crash or surge across
-whole markets (9 to 10), not a routine price update; the market move now is given below the list.
+10% or more in a day for Bitcoin or the whole crypto market, or 3% or more for the S&P 500, is a sharp sell-off or surge
+across whole markets (9 to 10), not a routine price update; the market move now is given below the list.
 Reply with JSON only: [{"i": <number>, "importance": <0-10>, "market": "crypto"|"stock"|"both", "why": "<8 words>"}]"""
 
 WRITE = """Write a short MarketNavi news bulletin about this story, from the headlines given (nothing else).
 Plain, calm words for everyday readers; no hype, no exclamation marks; never say what to buy, sell or do.
+Call a one-day fall a "sharp fall" or "sell-off", never a "crash" (a crash is a fall of 15-20% or more within weeks),
+unless the headlines themselves are about such a fall.
 Reply with JSON only: {"title": "<at most 70 characters>", "summary": "<two or three sentences: what happened, when,
 who reported it: name the first outlets given (the best-known, in that order), then how many more outlets carried it,
 e.g. "Reported by Reuters, CNBC and Bloomberg, and 20 more outlets"; always "outlets", never "sources" or "papers">", "readings": "<one or two sentences: what MarketNavi's readings given below show right now,
