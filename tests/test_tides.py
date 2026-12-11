@@ -31,9 +31,9 @@ def _raw():
 def test_snapshot_is_complete_and_json_ready():
     snap = td.snapshot(_raw(), btc_dominance=57.3, fear_greed=32)
     json.dumps(snap)
-    assert set(snap["currents"]) == set(td.CURRENT_KEYS) and len(td.CURRENT_KEYS) == 12
+    assert set(snap["currents"]) == set(td.CURRENT_KEYS) and len(td.CURRENT_KEYS) == 13
     ok = [c for c in snap["currents"].values() if c["status"] == "ok"]
-    assert len(ok) == 12, [c["key"] for c in snap["currents"].values() if c["status"] != "ok"]
+    assert len(ok) == 13, [c["key"] for c in snap["currents"].values() if c["status"] != "ok"]
     for c in ok:
         assert 0 <= c["score"] <= 100 and c["band"] and c["direction"] in ("rising", "falling", "flat")
         assert -1 <= c["contribution"] <= 1 and len(c["wave"]) > 100
@@ -230,3 +230,38 @@ def test_next_event_in_the_note_is_never_one_that_has_passed():
     nxt = [ln for ln in lines if ln.startswith("Next scheduled event")]
     assert nxt and "Producer prices" in nxt[0] and "ago" not in nxt[0]
     assert not [ln for ln in td.summary(snap, [past], now) if ln.startswith("Next scheduled event")]
+
+
+def test_tide_rules_frozen_levels():
+    """Brief v3, section 2: credit capped by the Baa spread, fear capped by the VIX level, falling yields only help
+    while credit holds and SPY isn't falling. Levels frozen before any must-pass run."""
+    assert td.baa_cap(2.56) is None and td.baa_cap(2.57) == -0.5 and td.baa_cap(3.04) == -1.0
+    assert td.baa_cap(3.39) == -1.0 and td.baa_cap(2.42) is None          # Aug 2011 peak; the 2022 peak
+    assert td.fear_cap(24.9) is None and td.fear_cap(25) == 0.0 and td.fear_cap(30) == -0.5 and td.fear_cap(80) == -0.5
+    assert abs(td.fear_cap(26.5) + 0.15) < 1e-9                             # Mar 2023 peak: -0.15
+    days = pd.bdate_range("2024-01-01", periods=60)
+    up = pd.Series(0.6, index=days)
+    inp = {"baa": pd.Series(2.8, index=days), "vix": pd.Series(27.5, index=days),
+           "spy": pd.Series(100.0, index=days), "hyg_iei": pd.Series(1.0, index=days)}
+    out, why = td.apply_rules({"credit": up, "fear": up, "long_rates": up, "short_rates": -up}, inp)
+    assert (out["credit"] == -0.5).all() and (why["credit"] == "baa_cap").all()
+    assert (out["fear"] == -0.25).all()
+    assert (out["long_rates"] == 0.6).all()                                 # calm credit, flat SPY: yields may help
+    assert (out["short_rates"] == -0.6).all()                               # rising yields are never softened
+    spy = pd.Series(np.r_[np.full(30, 100.0), np.full(30, 97.0)], index=days)   # a 3% fall
+    out, why = td.apply_rules({"long_rates": up}, dict(inp, spy=spy))
+    assert out["long_rates"].iloc[45] == 0 and why["long_rates"].iloc[45] == "growth_scare"
+    assert out["long_rates"].iloc[-1] == 0.6                                # 21 days on, SPY is flat again
+    hyg = pd.Series(np.r_[np.full(30, 1.0), np.full(30, 0.985)], index=days)    # HYG/IEI down 1.5%
+    out, _ = td.apply_rules({"long_rates": up}, dict(inp, hyg_iei=hyg))
+    assert out["long_rates"].iloc[35] == 0 and out["long_rates"].iloc[5] == 0.6
+
+
+def test_cyclicals_basket_equal_weight_daily():
+    days = pd.bdate_range("2024-01-01", periods=3)
+    raw = {s: pd.Series([100.0, 110.0, 110.0], index=days) for s in ("XLI", "XLB")}
+    raw["XLY"] = pd.Series([100.0, 100.0, 100.0], index=days)
+    raw.update({s: pd.Series([100.0, 100.0, 100.0], index=days) for s in ("XLP", "XLU")})
+    r = td.basket_ratio(raw, ("XLI", "XLB", "XLY"), ("XLP", "XLU"))
+    assert abs(r.iloc[0] - (1 + 0.2 / 3)) < 1e-9 and abs(r.iloc[1] - r.iloc[0]) < 1e-12
+    assert td.SPEC["crypto_rotation"]["weight"] == 0.5 and td.SPEC["equity_rotation"]["weight"] == 0

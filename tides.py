@@ -87,13 +87,18 @@ CURRENTS = (
     ("oil", "Oil", "growth", "🛢️", ("yahoo", "CL=F"), 1, 0, "%",
      "WTI crude oil: demand (when copper agrees) or a supply shock (when it does not)",
      "oil rising", "oil falling"),
-    ("credit", "Credit", "growth", "🏛️", ("ratio", "HYG", "IEF"), 1, 1, "%",
-     "Riskier company bonds against safe Treasuries (HYG vs IEF); falls when stress builds",
+    ("credit", "Credit", "growth", "🏛️", ("ratio", "HYG", "IEI"), 1, 1, "%",
+     "Riskier company bonds against Treasuries of the same length (HYG vs IEI, with payouts); falls when stress "
+     "builds. The company-bond spread (Moody's Baa) caps it when wide",
      "credit calm, risk appetite healthy", "credit stress building"),
-    ("equity_rotation", "Equities vs bonds", "rotation", "📈", ("ratio", "SPY", "TLT"), 1, 1, "%",
-     "US equities against long Treasury bonds (SPY vs TLT)",
+    ("cyclicals", "Cyclicals vs defensives", "rotation", "🏭", ("basket", ("XLI", "XLB", "XLY"), ("XLP", "XLU")),
+     1, 1, "%",
+     "Industrials, materials and consumer discretionary against staples and utilities (equal weights, with payouts)",
+     "money moving into economy-sensitive shares", "money moving into defensive shares"),
+    ("equity_rotation", "Equities vs bonds", "rotation", "📈", ("ratio", "SPY", "TLT"), 1, 0, "%",
+     "US equities against long Treasury bonds (SPY vs TLT, with payouts). Shown, not voting: in 2022 both fell",
      "money rotating into equities", "money rotating into bonds"),
-    ("crypto_rotation", "Crypto rotation", "rotation", "🪙", ("ratio", "ETH-USD", "BTC-USD"), 1, 1, "%",
+    ("crypto_rotation", "Crypto rotation", "rotation", "🪙", ("ratio", "ETH-USD", "BTC-USD"), 1, 0.5, "%",
      "Ether against Bitcoin: money moving out along the crypto risk curve",
      "money moving from Bitcoin towards altcoins", "money retreating to Bitcoin"),
 )
@@ -104,10 +109,19 @@ SPEC = {c[0]: dict(zip(("key", "name", "family", "icon", "source", "sign", "weig
 # Which currents bear on which market, declared (decision 7: headwind or tailwind is per market and direction).
 MARKETS = {
     "crypto": ("Crypto longs", ("dollar", "long_rates", "fear", "credit", "crypto_rotation")),
-    "equity": ("Equity longs", ("long_rates", "fear", "credit", "copper_gold", "equity_rotation")),
+    "equity": ("Equity longs", ("long_rates", "fear", "credit", "copper_gold", "cyclicals")),
 }
 
-EXTRA_SYMBOLS = ("BTC-USD", "XLY", "XLP", "IWM", "^TYX", "HG=F", "^VIX3M")
+EXTRA_SYMBOLS = ("BTC-USD", "IWM", "^TYX", "HG=F", "^VIX3M", "SPY")
+EXTRA_FRED = ("BAA10Y",)
+
+# The Tide's rules on top of momentum (brief v3, 12 Dec 2026; frozen before any must-pass run).
+BAA_CAPS = ((3.04, -1.0), (2.57, -0.5))   # Moody's Baa spread, % (1997-2006 90th / 70th percentiles): credit's cap
+FEAR_CAP_FROM, FEAR_CAP_FULL, FEAR_CAP_MIN = 25.0, 30.0, -0.5   # VIX: fear's vote capped at 0 from 25, -0.5 from 30
+WORSE_DAYS = 20                 # trading days for "credit worsening"
+WORSE_HYG = -0.01               # HYG/IEI total-return change below this, or
+WORSE_BAA = 0.25                # the Baa spread this many points higher
+SPY_DAYS, SPY_FALL = 21, -0.02  # falling yields don't help while SPY's 21-day price change is below -2%
 
 
 # ------------------------------------------------------------------------------------------------ data
@@ -126,13 +140,15 @@ def mid(name: str) -> str:
     return s[:1].lower() + s[1:] if len(s) > 1 and s[1:2].islower() else s
 
 def symbols_needed() -> tuple[set[str], set[str]]:
-    yahoo, fred = set(EXTRA_SYMBOLS), set()
+    yahoo, fred = set(EXTRA_SYMBOLS), set(EXTRA_FRED)
     for c in CURRENTS:
         src = c[4]
         if src[0] == "yahoo":
             yahoo.add(src[1])
         elif src[0] == "ratio":
             yahoo.update(src[1:])
+        elif src[0] == "basket":
+            yahoo.update(src[1] + src[2])
         else:
             fred.add(src[1])
     return yahoo, fred
@@ -144,10 +160,32 @@ def fetch_yahoo(symbol: str, years: int = YEARS + 1) -> pd.Series:
     frame = yf.Ticker(symbol).history(period=f"{years}y", interval="1d", auto_adjust=False)
     if frame is None or frame.empty:
         return pd.Series(dtype=float)
-    s = frame["Close"].dropna()
+    s = total_return_close(frame)
     s.index = pd.to_datetime(s.index).tz_localize(None).normalize() if s.index.tz is not None else \
         pd.to_datetime(s.index).normalize()
     return s[~s.index.duplicated(keep="last")].astype(float)
+
+
+def total_return_close(frame: pd.DataFrame) -> pd.Series:
+    """Closes with payouts reinvested (Yahoo's adjusted close) where Yahoo gives one; the plain close otherwise (an
+    index or a future has no payouts, so the two are the same)."""
+    col = "Adj Close" if "Adj Close" in frame and frame["Adj Close"].notna().any() else "Close"
+    return frame[col].dropna()
+
+
+def basket_ratio(raw: dict, up: tuple, down: tuple) -> pd.Series | None:
+    """Equal-weight basket against equal-weight basket, rebalanced daily: each side's average daily return,
+    compounded; the ratio of the two. Days count only when every fund has a close."""
+    legs = [raw.get(x) for x in up + down]
+    if any(x is None or x.empty for x in legs):
+        return None
+    frame = pd.concat(legs, axis=1, join="inner").dropna()
+    if len(frame) < 2:
+        return None
+    rets = frame.pct_change().iloc[1:]
+    a = (1 + rets.iloc[:, :len(up)].mean(axis=1)).cumprod()
+    b = (1 + rets.iloc[:, len(up):].mean(axis=1)).cumprod()
+    return (a / b).rename(None)
 
 
 def fetch_fred(series_id: str, session=None) -> pd.Series:
@@ -226,6 +264,8 @@ def series_for(key: str, raw: dict[str, pd.Series]) -> pd.Series:
         if s is not None:
             s = s.copy()
             s.index = s.index + pd.offsets.MonthEnd(1) + pd.Timedelta(days=12)   # roughly when it is released
+    elif src[0] == "basket":
+        s = basket_ratio(raw, src[1], src[2])
     else:
         a, b = raw.get(src[1]), raw.get(src[2])
         s = None if a is None or b is None or a.empty or b.empty else (a / b).dropna()
@@ -299,6 +339,81 @@ def read_current(key: str, s: pd.Series) -> dict:
     }
 
 
+def rule_inputs(get) -> dict[str, pd.Series]:
+    """What the Tide's rules read, from `get(symbol)` (a daily series known at each day's close, or None): the VIX,
+    the Baa spread, HYG against IEI (total return) and SPY."""
+    hyg, iei = get("HYG"), get("IEI")
+    return {"vix": get("^VIX"), "baa": get("fred:BAA10Y"), "spy": get("SPY"),
+            "hyg_iei": None if hyg is None or iei is None else (hyg / iei)}
+
+
+def credit_worsening(inp: dict, index) -> pd.Series:
+    """True where HYG/IEI fell more than 1% over 20 trading days, or the Baa spread rose 0.25 points or more."""
+    def on(x):
+        return x.reindex(x.index.union(index)).ffill(limit=5).reindex(index).fillna(False).astype(bool)
+    out = pd.Series(False, index=index)
+    r = inp.get("hyg_iei")
+    if r is not None and len(r.dropna()):
+        r = r.dropna()
+        out |= on(r / r.shift(WORSE_DAYS) - 1 < WORSE_HYG)
+    baa = inp.get("baa")
+    if baa is not None and len(baa.dropna()):
+        baa = baa.dropna()
+        out |= on(baa - baa.shift(WORSE_DAYS) >= WORSE_BAA)
+    return out
+
+
+def baa_cap(baa: float | None) -> float | None:
+    if baa is None or pd.isna(baa):
+        return None
+    return next((cap for level, cap in BAA_CAPS if baa >= level), None)
+
+
+def fear_cap(vix: float | None) -> float | None:
+    if vix is None or pd.isna(vix) or vix < FEAR_CAP_FROM:
+        return None
+    return FEAR_CAP_MIN * min(1.0, (vix - FEAR_CAP_FROM) / (FEAR_CAP_FULL - FEAR_CAP_FROM))
+
+
+def apply_rules(contrib: dict[str, pd.Series], inp: dict[str, pd.Series]) -> tuple[dict, dict]:
+    """The Tide's rules on top of each current's momentum vote, day by day (live and history use this one function):
+    - credit: the lower of its momentum vote and the Baa spread's cap (-0.5 from 2.57%, -1 from 3.04%);
+    - fear: no higher than 0 from a VIX of 25, falling linearly to no higher than -0.5 at 30;
+    - short and long rates: falling yields count as supportive only while credit is not worsening and SPY's 21-day
+      price change is above -2%; otherwise they vote 0 (a growth scare, not easier money).
+    Returns (adjusted votes, the rule that bit on each day per current)."""
+    out, why = dict(contrib), {}
+    def on(series, index):
+        return None if series is None else series.reindex(series.index.union(index)).ffill(limit=5).reindex(index)
+    if "credit" in contrib and inp.get("baa") is not None:
+        c = contrib["credit"]
+        caps = on(inp["baa"], c.index).apply(baa_cap).astype(float)
+        bit = caps.notna() & (c > caps)
+        out["credit"] = c.where(~bit, caps)
+        why["credit"] = bit.map({True: "baa_cap", False: None})
+    if "fear" in contrib and inp.get("vix") is not None:
+        c = contrib["fear"]
+        caps = on(inp["vix"], c.index).apply(fear_cap).astype(float)
+        bit = caps.notna() & (c > caps)
+        out["fear"] = c.where(~bit, caps)
+        why["fear"] = bit.map({True: "vix_cap", False: None})
+    for key in ("short_rates", "long_rates"):
+        if key not in contrib:
+            continue
+        c = contrib[key]
+        # measured on each input's own full series, then read on the vote's days (no edge at the window's start)
+        worse = credit_worsening({k: v.dropna() if v is not None else None for k, v in inp.items()}, c.index)
+        spy = inp.get("spy")
+        falling = pd.Series(False, index=c.index)
+        if spy is not None and len(spy.dropna()):
+            sp = spy.dropna()
+            falling = on((sp / sp.shift(SPY_DAYS) - 1) < SPY_FALL, c.index).fillna(False).astype(bool)
+        bit = (c > 0) & (worse | falling)
+        out[key] = c.where(~bit, 0.0)
+        why[key] = bit.map({True: "growth_scare", False: None})
+    return out, why
+
+
 def label_for(score: float) -> str:
     return "in" if score > TIDE_IN else "out" if score < TIDE_OUT else "slack"
 
@@ -332,6 +447,15 @@ def since(snap: dict | None) -> str | None:
     return shown.index[-held].date().isoformat()
 
 
+def family_mean(votes: dict[str, pd.Series]) -> pd.Series:
+    """A family's vote each day: its voting currents' weighted average (crypto rotation counts half), over the
+    currents that have a vote that day (a missing one's weight is shared out among the rest)."""
+    frame = pd.concat(votes, axis=1)
+    w = pd.DataFrame({k: frame[k].notna() * SPEC[k]["weight"] for k in frame})
+    return (frame.fillna(0) * pd.DataFrame({k: SPEC[k]["weight"] for k in frame}, index=frame.index)).sum(axis=1) \
+        / w.sum(axis=1).replace(0, np.nan)
+
+
 def tide(readings: dict[str, dict]) -> dict:
     """Family scores, the Tide's score history, its shown label (with persistence) and how long it has held."""
     fam_hist, fam_now = {}, {}
@@ -339,9 +463,9 @@ def tide(readings: dict[str, dict]) -> dict:
         members = [r for r in readings.values() if r.get("status") == "ok" and r["family"] == fam and r["weight"]]
         if not members:
             continue
-        frame = pd.concat([r["history"] for r in members], axis=1)
-        fam_hist[fam] = frame.mean(axis=1, skipna=True)
-        fam_now[fam] = float(np.nanmean([r["contribution"] for r in members if r["contribution"] is not None]))
+        fam_hist[fam] = family_mean({r["key"]: r["history"] for r in members})
+        now = [(r["contribution"], r["weight"]) for r in members if r["contribution"] is not None]
+        fam_now[fam] = float(sum(c * w for c, w in now) / sum(w for _, w in now)) if now else float("nan")
     if not fam_hist:
         return {"status": "missing"}
     weights = {f: FAMILIES[f][1] for f in fam_hist}
@@ -454,17 +578,42 @@ def extras(raw: dict[str, pd.Series]) -> dict:
         s = raw.get(sym)
         if s is not None and len(s) > 30:
             out[key] = {"value": float(s.iloc[-1]), "change_30": change(s, 21, unit)}
-    for key, a, b in (("cyclical_defensive", "XLY", "XLP"), ("small_large", "IWM", "SPY")):
+    for key, a, b in (("small_large", "IWM", "SPY"),):    # cyclicals vs defensives now votes (CURRENTS)
         if raw.get(a) is not None and raw.get(b) is not None and len(raw[a]) > 30:
             r = (raw[a] / raw[b]).dropna()
             out[key] = {"change_30": change(r, 21, "%"), "score": percentile(r)}
     return out
 
 
+def apply_rules_to_readings(readings: dict[str, dict], raw: dict[str, pd.Series]) -> None:
+    """The Tide's rules (apply_rules) on the live readings: each vote's history and today's vote, in place."""
+    ok = {k: r for k, r in readings.items() if r.get("status") == "ok" and r.get("history") is not None
+          and len(r["history"])}
+    if not ok:
+        return
+    def get(sym):
+        s = raw.get(sym)
+        if s is None or not sym.startswith("fred:"):
+            return s
+        s = s.copy()
+        s.index = s.index + pd.offsets.BDay(1)      # a FRED value is posted the next business day (as in history)
+        return s
+    inp = rule_inputs(get)
+    votes, why = apply_rules({k: r["history"] for k, r in ok.items()}, inp)
+    for k, r in ok.items():
+        r["history"] = votes[k]
+        last = votes[k].iloc[-1]
+        if r.get("contribution") is not None and pd.notna(last):
+            r["contribution"] = round(float(last), 3)
+        rule = why.get(k)
+        r["rule"] = None if rule is None or not len(rule) else rule.iloc[-1]
+
+
 def snapshot(raw: dict[str, pd.Series], btc_dominance: float | None = None, fear_greed: float | None = None,
              now: datetime | None = None) -> dict:
     """Everything the panel shows, from the raw series. JSON-ready (the histories are cut to lists)."""
     readings = {k: read_current(k, series_for(k, raw)) for k in CURRENT_KEYS}
+    apply_rules_to_readings(readings, raw)
     t = tide(readings)
     out = {"computed_at": (now or datetime.now(timezone.utc)).isoformat(), "version": VERSION, "tide": t,
            "sea": sea_state(raw), "winds": winds(readings), "extras": extras(raw),

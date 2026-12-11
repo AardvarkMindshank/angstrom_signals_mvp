@@ -38,8 +38,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import tides as td  # noqa: E402
 
-START = "2008-01-01"                 # 5 years of warm-up before the first reading used (2015)
-FIRST = pd.Timestamp("2013-01-01")   # rows kept from here
+START = "2002-01-01"                 # brief v3: early enough for Oct 2008 (HYG from Apr 2007, a shorter window then)
+FIRST = pd.Timestamp("2007-01-01")   # rows kept from here
 WINDOW = td.YEARS * 252
 MIN = 252
 HELP = 0.2                           # a contribution beyond +-0.2 is "helping" / "hurting" (as the winds' threshold)
@@ -68,7 +68,7 @@ def fetch_yahoo(symbol: str, start: str, end: str) -> pd.Series:
     frame = yf.Ticker(symbol).history(start=start, end=end, interval="1d", auto_adjust=False)
     if frame is None or frame.empty:
         return pd.Series(dtype=float)
-    s = frame["Close"].dropna()
+    s = td.total_return_close(frame)
     idx = pd.to_datetime(s.index)
     s.index = (idx.tz_localize(None) if idx.tz is not None else idx).normalize()
     return s[~s.index.duplicated(keep="last")].astype(float)
@@ -134,6 +134,8 @@ def known_series(key: str, raw: dict, days: pd.DatetimeIndex) -> pd.Series:
             s.index = s.index + pd.offsets.BDay(1)        # FRED posts a day's value on the next business day
     elif src[0] == "fred_yoy":
         s, limit = inflation_known(raw["cpi"]), 40
+    elif src[0] == "basket":
+        s = td.basket_ratio(raw, src[1], src[2])
     else:
         a, b = raw.get(src[1]), raw.get(src[2])
         s = None if a is None or b is None or a.empty or b.empty else (a / b).dropna()
@@ -181,12 +183,31 @@ def build(raw: dict, end: str) -> tuple[pd.DataFrame, pd.DataFrame]:
         out[f"{key}_effect"] = c.apply(lambda v: None if pd.isna(v) else
                                        "helping" if v > HELP else "hurting" if v < -HELP else "neutral")
 
-    # The Tide: each family averages its voting currents, then the families' weighted average (tides.tide).
+    # The Tide's rules (tides.apply_rules), on what was known each day; then each family's weighted average of its
+    # voting currents, then the families' weighted average (tides.tide).
+    def known(sym):
+        s = raw.get(sym)
+        if s is None or s.empty:
+            return None
+        s = s[~s.index.duplicated(keep="last")].sort_index()
+        if sym.startswith("fred:"):
+            s = s.copy()
+            s.index = s.index + pd.offsets.BDay(1)        # published the next business day
+        return s[s.index <= days[-1]]                     # its own trading days, as live reads it
+
+    contrib, why = td.apply_rules(contrib, td.rule_inputs(known))
+    for key in td.CURRENT_KEYS:
+        c = contrib[key]
+        out[f"{key}_contrib"] = c.round(3)
+        out[f"{key}_effect"] = c.apply(lambda v: None if pd.isna(v) else
+                                       "helping" if v > HELP else "hurting" if v < -HELP else "neutral")
+        if key in why:
+            out[f"{key}_rule"] = why[key]
     fam = {}
     for f in td.FAMILIES:
         members = [k for k in td.CURRENT_KEYS if td.SPEC[k]["family"] == f and td.SPEC[k]["weight"]]
         if members:
-            fam[f] = pd.concat([contrib[k] for k in members], axis=1).mean(axis=1, skipna=True)
+            fam[f] = td.family_mean({k: contrib[k] for k in members})
     frame = pd.DataFrame(fam).dropna(how="all")
     weights = {f: td.FAMILIES[f][1] for f in frame}
     w = pd.DataFrame({f: frame[f].notna() * weights[f] for f in frame})

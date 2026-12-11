@@ -47,6 +47,9 @@ def test_same_maths_as_tides():
         assert r["direction"] == row[f"{key}_dir"], key
         assert math.isclose(r["contribution"], row[f"{key}_contrib"], abs_tol=1e-3), key
         assert math.isclose(r["score"], row[f"{key}_score"], abs_tol=0.11), key
+    td.apply_rules_to_readings(readings, raw)           # the Tide's rules, as snapshot() applies them
+    for key in td.CURRENT_KEYS:
+        assert math.isclose(readings[key]["contribution"], table[f"{key}_contrib"].iloc[-1], abs_tol=1e-3), key
     t = td.tide(readings)
     assert math.isclose(t["score"], table["tide_score"].iloc[-1], abs_tol=1e-3)
     assert t["label"] == table["tide"].iloc[-1]
