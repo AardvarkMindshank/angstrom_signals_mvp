@@ -1,0 +1,55 @@
+{
+ "about": "George's look, round 1 (11 Dec 2026): the new navigator robot at the ship's wheel, from the Captain's helm scene. Mostly look B (brass and teak, from the future), plus one each of A (superyacht modern) and C (racing yacht). Stills only; Angus picks before anything is animated.",
+ "jobs": [
+  {
+   "id": "george_B1_brass_teak",
+   "model": "fal-ai/flux-pro/kontext",
+   "input": {
+    "image_url": "repo:video/avatar_lab/picks/special/bridge_cap_crop.png",
+    "prompt": "Replace the captain with George, a friendly high-tech navigation robot standing at the same ship's wheel. His body is panelled in warm varnished teak wood with polished brass trims and rivets, and a soft teal light glows from the seams. His head is a rounded brass helmet with one large round glass eye that glows soft teal, like a ship's porthole. On the left of his chest is a gold embroidered sailing badge: a compass rose with a small anchor in the middle. Slim brass arms with neat jointed fingers rest on the wheel. He looks kind, clever and slightly comical, never menacing. Keep the wooden sailing ship, the wheel, the mast, the sails, the sea and the warm golden light exactly the same, in the same 3D animated style as the picture. No text.",
+    "num_images": 2,
+    "output_format": "png"
+   }
+  },
+  {
+   "id": "george_B2_brass_porthole",
+   "model": "fal-ai/flux-pro/kontext",
+   "input": {
+    "image_url": "repo:video/avatar_lab/picks/special/bridge_cap_crop.png",
+    "prompt": "Replace the captain with George, a friendly high-tech navigation robot standing at the same ship's wheel. He has a clear glass dome head with softly glowing teal circuits and a small spinning brass compass inside, and two round teal eyes. His chest has a round brass porthole window showing glowing teal circuitry, with a gold embroidered sailing badge of a compass rose and anchor just above it. His shoulders are polished brass with small rope-coil trims, and his body is dark varnished teak with brass rivets. He looks kind, clever and slightly comical, never menacing. Keep the wooden sailing ship, the wheel, the mast, the sails, the sea and the warm golden light exactly the same, in the same 3D animated style as the picture. No text.",
+    "num_images": 2,
+    "output_format": "png"
+   }
+  },
+  {
+   "id": "george_B3_brass_officer",
+   "model": "fal-ai/flux-pro/kontext",
+   "input": {
+    "image_url": "repo:video/avatar_lab/picks/special/bridge_cap_crop.png",
+    "prompt": "Replace the captain with George, a friendly high-tech navigation robot standing at the same ship's wheel, built like a smart ship's officer. His sleek body is navy blue enamel with polished brass trims and brass buttons like an officer's jacket, small brass epaulettes on his shoulders that glow faintly teal, and a gold embroidered sailing badge on his chest: a compass rose with a small anchor. His head is smooth brass with a wide curved visor that glows soft teal, showing two friendly eyes. A thin teal light runs along his seams. He looks kind, clever and slightly comical, never menacing. Keep the wooden sailing ship, the wheel, the mast, the sails, the sea and the warm golden light exactly the same, in the same 3D animated style as the picture. No text.",
+    "num_images": 2,
+    "output_format": "png"
+   }
+  },
+  {
+   "id": "george_A_superyacht",
+   "model": "fal-ai/flux-pro/kontext",
+   "input": {
+    "image_url": "repo:video/avatar_lab/picks/special/bridge_cap_crop.png",
+    "prompt": "Replace the captain with George, a friendly high-tech navigation robot standing at the same ship's wheel, styled like a modern luxury superyacht. His body is gloss white with navy blue panels and thin brass trims, his head is a smooth white rounded shape with a wide visor that glows soft teal, and small light-up epaulettes sit on his shoulders. On his chest is a gold embroidered sailing badge: a compass rose with a small anchor. He looks kind, clever and slightly comical, never menacing. Keep the wooden sailing ship, the wheel, the mast, the sails, the sea and the warm golden light exactly the same, in the same 3D animated style as the picture. No text.",
+    "num_images": 2,
+    "output_format": "png"
+   }
+  },
+  {
+   "id": "george_C_racing",
+   "model": "fal-ai/flux-pro/kontext",
+   "input": {
+    "image_url": "repo:video/avatar_lab/picks/special/bridge_cap_crop.png",
+    "prompt": "Replace the captain with George, a friendly high-tech navigation robot standing at the same ship's wheel, styled like a racing yacht. His body is woven carbon fibre and brushed stainless steel, his shoulder and elbow joints look like polished sailing winches, and white sailcloth panels cover his chest. His head is rounded carbon with one large round eye glowing soft teal. On his chest is a gold embroidered sailing badge: a compass rose with a small anchor. He looks kind, clever and slightly comical, never menacing. Keep the wooden sailing ship, the wheel, the mast, the sails, the sea and the warm golden light exactly the same, in the same 3D animated style as the picture. No text.",
+    "num_images": 2,
+    "output_format": "png"
+   }
+  }
+ ]
+}
