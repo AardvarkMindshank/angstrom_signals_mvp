@@ -102,11 +102,11 @@ def seen_before(title: str, keys: list[str]) -> bool:
     return any(news_filter.same_event(words, frozenset(k.split())) for k in keys if k)
 
 
-def candidates(db, now: datetime) -> list[dict]:
+def candidates(db, now: datetime, hours: float = FRESH_HOURS) -> list[dict]:
     """New stories Ripples already sees spreading: [{id, title, source, link, published, outlets, also}], the most
     widely carried first."""
     rows = _rows(db.table("news_stories").select("id,title,link,source,first_seen,outlets,sources")
-                 .gte("first_seen", (now - timedelta(hours=FRESH_HOURS)).isoformat()).gte("outlets", MIN_OUTLETS)
+                 .gte("first_seen", (now - timedelta(hours=hours)).isoformat()).gte("outlets", MIN_OUTLETS)
                  .order("outlets", desc=True).limit(CANDIDATES))
     out = []
     for r in rows:
@@ -121,12 +121,12 @@ def candidates(db, now: datetime) -> list[dict]:
     return sorted(out, key=lambda x: -x["outlets"])
 
 
-def thread_candidates(db, now: datetime) -> list[dict]:
+def thread_candidates(db, now: datetime, hours: float = FRESH_HOURS) -> list[dict]:
     """Ripples' threads spreading now: the stories first seen in the last FRESH_HOURS, grouped by thread, kept when
     they reach THREAD_OUTLETS different outlets and THREAD_STORIES stories. Shaped like candidates(), plus "thread"
     and "stories"; the widest story gives the title, the next ones go in "also"."""
     rows = _rows(db.table("news_stories").select("id,title,link,source,first_seen,outlets,sources,thread")
-                 .gte("first_seen", (now - timedelta(hours=FRESH_HOURS)).isoformat()).order("first_seen", desc=True).limit(2000))
+                 .gte("first_seen", (now - timedelta(hours=hours)).isoformat()).order("first_seen", desc=True).limit(2000))
     groups: dict[str, list[dict]] = {}
     for r in rows:
         if r.get("thread") and r.get("title"):
@@ -196,11 +196,16 @@ def readings_text(db) -> str:
     return "; ".join(bits)
 
 
-def run(db, minute: int | None = None, now: datetime | None = None, chat=None, get=None, spx_load=None) -> str:
-    """Every 10 minutes, right after the news wire (minute % 10 < 5, as the worker runs every 5). Returns a count."""
+def run(db, minute: int | None = None, now: datetime | None = None, chat=None, get=None, spx_load=None,
+        force_hours: float | None = None) -> str:
+    """Every 10 minutes, right after the news wire (minute % 10 < 5, as the worker runs every 5). Returns a count.
+    force_hours (by hand only, Angus 11 Dec 2026): the most important story of that many hours becomes a draft now,
+    whatever the bar, the caps and earlier ratings (the market move is today's)."""
     if minute is not None and minute % 10 >= 5:
         return "not this time"
     now = now or datetime.now(timezone.utc)
+    if force_hours:
+        return _forced(db, now, force_hours, chat, get, spx_load)
     stale = publish_stale(db, now)
     recent = _rows(db.table("bulletins").select("created_at,story_key,status").gte(
         "created_at", (now - timedelta(days=31)).isoformat()).order("created_at", desc=True).limit(50))
@@ -263,6 +268,33 @@ def run(db, minute: int | None = None, now: datetime | None = None, chat=None, g
 
 
 FALLBACK = ("claude", "grok", "chatgpt", "gemini")
+
+
+def _forced(db, now: datetime, hours: float, chat, get, spx_load) -> str:
+    keys = [r.get("story_key") or "" for r in _rows(db.table("bulletins").select("story_key").gte(
+        "created_at", (now - timedelta(days=31)).isoformat()).limit(50))]
+    threads = [t for t in thread_candidates(db, now, hours) if not seen_before(t["title"], keys)]
+    in_threads = {a.get("title") for t in threads for a in [t] + t["also"]}
+    stories = threads + [s for s in candidates(db, now, hours) if s["title"] not in in_threads and not seen_before(s["title"], keys)]
+    stories = sorted(stories, key=lambda x: -x["outlets"])[:CANDIDATES]
+    if not stories:
+        return f"no story on {MIN_OUTLETS}+ outlets in {hours:g} hours"
+    chat = chat or default_chat(db)
+    if chat is None:
+        return "no AI available"
+    move = dict(bitcoin_move(get))
+    spx = sp500_move(spx_load, now)
+    if spx is not None:
+        move["spx"] = spx
+    rated = rate(stories, chat, move)
+    if not rated:
+        return "rating failed"
+    i, score, market, _ = max(rated, key=lambda r: (r[1], stories[r[0]]["outlets"]))
+    row = draft(db, stories[i], score, market, move, chat)
+    if row is None:
+        return "draft not usable"
+    db.table("bulletins").insert(row).execute()
+    return f"1 draft written by hand ({score:g} of 10, {stories[i]['outlets']} outlets)"
 
 
 def default_chat(db=None):
@@ -481,3 +513,14 @@ def latest_published(db, hours: int = 24, now: datetime | None = None) -> dict |
     rows = _rows(db.table("bulletins").select("title,summary,readings,decided_at,market").eq("status", "published")
                  .gte("decided_at", (now - timedelta(hours=hours)).isoformat()).order("decided_at", desc=True).limit(1))
     return rows[0] if rows else None
+
+
+if __name__ == "__main__":   # by hand: python breaking_news.py --force <hours>
+    import sys
+
+    from supabase import create_client
+    import os
+
+    if len(sys.argv) == 3 and sys.argv[1] == "--force":
+        client = create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SERVICE_ROLE_KEY"])
+        print(f"Breaking news: {run(client, force_hours=float(sys.argv[2]))}")

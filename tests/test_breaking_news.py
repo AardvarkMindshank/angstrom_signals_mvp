@@ -288,3 +288,10 @@ def test_a_draft_without_its_video_after_an_hour_publishes_on_its_own(monkeypatc
     new = {"id": 2, "title": "New", "status": "draft", "created_at": (NOW - timedelta(minutes=10)).isoformat()}
     db = _UpdDb({"bulletins": [old, new]})
     assert bn.publish_stale(db, NOW) == 1 and old["status"] == "published" and new["status"] == "draft"
+
+
+def test_forced_by_hand_ignores_the_bar_and_freshness(monkeypatch):
+    _on(monkeypatch)
+    db = _db(when=NOW - timedelta(hours=10))
+    assert bn.run(db, 2, NOW, chat=_chat(7), force_hours=24).startswith("1 draft written by hand")
+    assert len(db.inserted) == 1
