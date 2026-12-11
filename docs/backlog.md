@@ -464,3 +464,7 @@ the domain is registered, trimming to 90 seconds, and the daily schedule with an
 - Drawn in the browser from George's own numbers: no extra server or database load. At most about 6 sources and 5 destinations; smaller moves group as "other".
 - Shows only what changes. The rest of the portfolio is one small, still, hatched row along the bottom, not to scale, with its amount shown clearly ("Rest of your portfolio $37,210 · 77% of it" → "Not traded now"). A true-scale bar above shows Not traded now / Cash / Being sold.
 - Folds: the heading collapses it to one line ("$6,220 freed · $8,850 into 2 ideas · 77% of your portfolio untouched"); the page remembers the choice. Hidden when there is nothing to move. Phone cap: 4 sources.
+
+## George: risk dial and crash rules (11 Dec 2026)
+- One risk dial (Cautious / Balanced / Adventurous) sets a target mix: Cash / Defensive / Core / Day; Tides nudges it within the member's bands; George proposes the trades, shown in the money-flow chart. Members can change it any time; after a big fall George warns before lowering risk ("sleep on it, or do it in steps").
+- First crash study done: docs/research/crash_study_2026-12-11.md. Firm: size down and widen exits in rough seas. Stocks: storm cash plus gold, then redeploy after a deep fall. Crypto: needs its own storm signal (next study).
