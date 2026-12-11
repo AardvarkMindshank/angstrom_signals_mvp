@@ -23,7 +23,8 @@ def main() -> int:
     v3m = th.fetch_yahoo("^VIX3M", "2007-01-01", END)
     btc = th.fetch_yahoo("BTC-USD", "2014-01-01", END)
     dvol = td.fetch_dvol("2021-03-24", END)
-    print(f"VIX {vix.index[0].date()}..{vix.index[-1].date()}, VIX3M from {v3m.index[0].date()}, "
+    print(f"VIX {vix.index[0].date()}..{vix.index[-1].date()}, VIX3M on Yahoo from {v3m.index[0].date()} "
+          f"(used from {td.VIX3M_FROM.date()}, CBOE's start), "
           f"BTC from {btc.index[0].date()}, DVOL {len(dvol)} days from {dvol.index[0].date() if len(dvol) else '-'}")
 
     now = pd.Timestamp.now(tz="UTC").tz_localize(None)
@@ -63,6 +64,8 @@ def main() -> int:
     check("Mar 2023 at least rough", w["state"].isin(["rough", "storm"]).any(),
           f"states {w['state'].value_counts().to_dict()}, VIX max {w['vix'].max():.1f}, "
           f"stepped days {int(w['stepped'].sum())}")
+    print("  Note: the VIX stayed just under VIX3M all month, so the sea reached only rough; the 'going out' signal in"
+          " Mar 2023 rests on the Tide (credit momentum and fear), not the sea state.")
     y = shares.loc["2017"]
     share = (y["state"] == "storm").mean()
     check("2017 storm under 5% of days", share < 0.05, f"{(y['state'] == 'storm').sum()} of {len(y)} ({share:.1%})")
@@ -70,6 +73,8 @@ def main() -> int:
     print(f"- REPORT  2021: {(y['state'] == 'storm').sum()} storm days of {len(y)} "
           f"({(y['state'] == 'storm').mean():.1%}), of which {int((y['stepped'] & (y['state'] == 'storm')).sum())} "
           f"through the VIX3M step")
+    print("  Note: the brief expected about 10-13 (both reviewers accepted it); that estimate was wrong. The VIX stayed"
+          " under VIX3M through late Nov 2021 and was already 30+ on 1 Dec, so the real count is the one above.")
 
     print("\n## Crypto")
     w = crypto["2020-03-01":"2020-03-31"]
