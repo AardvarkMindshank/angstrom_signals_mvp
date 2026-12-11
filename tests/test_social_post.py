@@ -63,3 +63,11 @@ def test_links_carry_the_video_version():
 def test_the_email_button_downloads():
     assert s.download_link("https://x/video/d_port.mp4?v=1", "a.mp4") == "https://x/video/d_port.mp4?v=1&download=a.mp4"
     assert s.download_link("https://x/video/d_port.mp4", "a.mp4") == "https://x/video/d_port.mp4?download=a.mp4"
+
+
+def test_post_ids_read_from_each_platforms_result():
+    import social_post as sp
+    assert sp.post_ids("youtube", "posted: video WUZBd5grdJI (public), Short zoZ2b7GXUBg (public)") == ["WUZBd5grdJI", "zoZ2b7GXUBg"]
+    assert sp.post_ids("x", "posted (2131193382890270961)") == ["2131193382890270961"]
+    assert sp.post_ids("telegram", "posted (msg 412)") == ["412"]
+    assert sp.post_ids("x", "failed (HTTP 403)") == []

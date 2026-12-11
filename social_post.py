@@ -106,7 +106,9 @@ def post_telegram(day: str, caps: dict, links: dict) -> str:
         "chat_id": chat, "video": links["tall"], "caption": caps["telegram"][:1000], "supports_streaming": "true",
         "thumbnail": links["tall_poster"]})
     ok = r.ok and r.json().get("ok")
-    return "posted" if ok else f"failed (HTTP {r.status_code}: {r.json().get('description', '')[:120] if r.headers.get('content-type','').startswith('application/json') else ''})"
+    if ok:
+        return f"posted (msg {r.json().get('result', {}).get('message_id')})"
+    return f"failed (HTTP {r.status_code}: {r.json().get('description', '')[:120] if r.headers.get('content-type','').startswith('application/json') else ''})"
 
 
 def download_link(url: str, name: str) -> str:
@@ -289,6 +291,81 @@ def post_x(day: str, caps: dict, links: dict) -> str:
 PLATFORMS = {"telegram": post_telegram, "youtube": post_youtube, "x": post_x, "email": post_email}
 
 
+# ------------------------------------------------------------------------------------------------ replacing a day's posts
+# Angus, 11 Dec 2026: when a day's video is re-made and posted again (an error or issue), delete that day's earlier
+# posts once the new ones are up. Every post's id is kept in POSTS_INDEX so they can be found again.
+
+POSTS_INDEX = "video/posts.json"           # {day: [{"platform", "ids", "at"}]}
+POSTS_KEEP = 60
+
+
+def post_ids(platform: str, result: str) -> list[str]:
+    """The ids a platform's result line names: Telegram's message, YouTube's video and Short, X's post."""
+    if not str(result).startswith("posted"):
+        return []
+    pats = {"telegram": r"msg (\d+)", "youtube": r"([A-Za-z0-9_-]{11}) \(", "x": r"\((\d+)\)"}
+    return re.findall(pats[platform], result) if platform in pats else []
+
+
+def _put_json(path: str, value) -> None:
+    key = os.getenv("SUPABASE_SERVICE_ROLE_KEY") or ""
+    r = requests.post(f"{_base().rstrip('/')}/storage/v1/object/{briefing.BUCKET}/{path}",
+                      headers={"Authorization": f"Bearer {key}", "apikey": key, "Content-Type": "application/json",
+                               "Cache-Control": "max-age=60", "x-upsert": "true"},
+                      data=json.dumps(value).encode(), timeout=30)
+    if r.status_code not in (200, 201):
+        raise RuntimeError(f"storage refused {path} (HTTP {r.status_code})")
+
+
+def load_posts() -> dict:
+    try:
+        got = _get(POSTS_INDEX).json()
+        return got if isinstance(got, dict) else {}
+    except Exception:
+        return {}
+
+
+def record_posts(day: str, done: dict[str, list[str]], index: dict | None = None) -> None:
+    """Replace the day's recorded posts with these (platform: ids)."""
+    index = load_posts() if index is None else index
+    index[day] = [{"platform": p, "ids": ids, "at": datetime.now().astimezone().isoformat()} for p, ids in done.items() if ids]
+    _put_json(POSTS_INDEX, dict(sorted(index.items())[-POSTS_KEEP:]))
+
+
+def earlier_posts(day: str, extra: str = "") -> dict[str, list[str]]:
+    """The day's posts before this run: the posts index, YouTube's index (kept since 8 Dec), and ids given by hand
+    ("x=ID;youtube=ID,ID;telegram=ID")."""
+    old: dict[str, list[str]] = {}
+    for e in load_posts().get(day, []):
+        old.setdefault(e.get("platform"), []).extend(e.get("ids") or [])
+    try:
+        yt = (_get(YT_INDEX).json() or {}).get(day) or {}
+        old.setdefault("youtube", []).extend(v for v in (yt.get("wide"), yt.get("tall")) if v)
+    except Exception:
+        pass
+    for part in filter(None, (extra or "").split(";")):
+        p, _, ids = part.partition("=")
+        old.setdefault(p.strip(), []).extend(i.strip() for i in ids.split(",") if i.strip())
+    return {p: list(dict.fromkeys(ids)) for p, ids in old.items() if p}
+
+
+def delete_post(platform: str, pid: str) -> str:
+    if platform == "telegram":
+        token, chat = os.getenv("TELEGRAM_BOT_TOKEN", "").strip(), os.getenv("TELEGRAM_CHANNEL", "").strip()
+        r = requests.post(f"https://api.telegram.org/bot{token}/deleteMessage", timeout=30,
+                          data={"chat_id": chat, "message_id": pid})
+        return "deleted" if r.ok and r.json().get("ok") else f"not deleted (HTTP {r.status_code}: {r.text[:120]})"
+    if platform == "youtube":
+        r = requests.delete("https://www.googleapis.com/youtube/v3/videos", params={"id": pid}, timeout=30,
+                            headers={"Authorization": f"Bearer {_youtube_token()}"})
+        return "deleted" if r.status_code == 204 else f"not deleted (HTTP {r.status_code}: {r.text[:160]})"
+    if platform == "x":
+        url = f"https://api.x.com/2/tweets/{pid}"
+        r = requests.delete(url, timeout=30, headers={"Authorization": _x_auth("DELETE", url)})
+        return "deleted" if r.ok else f"not deleted (HTTP {r.status_code}: {r.text[:160]})"
+    return "not a platform with posts"
+
+
 POST_AT_HOUR = 8                           # 08:00 Bangkok (Angus, 23 Nov 2026): the video is made earlier, posted then
 POST_ZONE = "Asia/Bangkok"
 POST_FROM = "2026-11-24"                   # the first day posted this way (Monday 23 Nov was handled by hand)
@@ -371,13 +448,37 @@ def main() -> int:
     else:
         day, entry, words = latest(day)
         caps, links = captions(day, entry, words), urls(day, entry.get("made_at"))
+    replace = "--replace" in a and not day.startswith("special-")
+    old = earlier_posts(day, a[a.index("--old") + 1] if "--old" in a else "") if replace else {}
+    done: dict[str, list[str]] = {}
     for name, post in PLATFORMS.items():
         if name not in only:
             continue
         try:
-            print(f"{name}: {post(day, caps, links)}", flush=True)
+            result = post(day, caps, links)
+            print(f"{name}: {result}", flush=True)
+            done[name] = post_ids(name, result)
         except Exception as exc:
             print(f"{name}: failed ({type(exc).__name__}: {str(exc)[:240]})", flush=True)
+    if not day.startswith("special-"):
+        try:
+            index = load_posts()
+            kept = {e["platform"]: e["ids"] for e in index.get(day, []) if e.get("platform") not in done or not done[e["platform"]]}
+            record_posts(day, {**({} if replace else kept), **{p: i for p, i in done.items() if i}}, index)
+        except Exception as exc:
+            print(f"post ids not recorded ({type(exc).__name__})", flush=True)
+    for platform, ids in old.items():            # only where the new post went out
+        if not done.get(platform):
+            if ids:
+                print(f"{platform}: earlier post kept (no new post)", flush=True)
+            continue
+        for pid in ids:
+            if pid in done[platform]:
+                continue
+            try:
+                print(f"{platform}: earlier post {pid} {delete_post(platform, pid)}", flush=True)
+            except Exception as exc:
+                print(f"{platform}: earlier post {pid} not deleted ({type(exc).__name__})", flush=True)
     return 0
 
 
