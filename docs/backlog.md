@@ -462,3 +462,5 @@ the domain is registered, trimming to 90 seconds, and the daily schedule with an
 - Include chips per idea: unticking sends that money back to cash, with smooth transitions; a warning when the choice is over the risk limit. Hover or tap a band for the plain-words line.
 - Moving dots along each band (like Ripples), off for reduced motion. Across on desktop and iPad, top to bottom on phones.
 - Drawn in the browser from George's own numbers: no extra server or database load. At most about 6 sources and 5 destinations; smaller moves group as "other".
+- Shows only what changes. The rest of the portfolio is one small, still, hatched row along the bottom, not to scale, with its amount shown clearly ("Rest of your portfolio $37,210 · 77% of it" → "Not traded now"). A true-scale bar above shows Not traded now / Cash / Being sold.
+- Folds: the heading collapses it to one line ("$6,220 freed · $8,850 into 2 ideas · 77% of your portfolio untouched"); the page remembers the choice. Hidden when there is nothing to move. Phone cap: 4 sources.
