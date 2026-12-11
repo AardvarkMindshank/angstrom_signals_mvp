@@ -9,6 +9,10 @@ review.
 
 ## Before any study: the brief (must be written, then reviewed by the quant-reviewer and trader-reviewer agents)
 
+0. Angus's own words, quoted verbatim, kept separate from Claude's interpretation. Reviewers judge the question and the
+   interpretation first, and stop at NO-GO if either is wrong (11 Dec 2026: a stop study tested 'buy the same asset
+   back cheaper'; Angus meant that a sold asset goes back into the pool and is judged like any other).
+
 1. The trading question in one sentence, and the decision it changes ("George sells / buys back / sizes ...").
 2. How practitioners already handle it (literature and industry practice, below). Start from that, don't reinvent.
 3. Definitions, in plain words, matching how traders use the terms.
