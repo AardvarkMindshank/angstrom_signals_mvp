@@ -60,16 +60,16 @@ major powers, a landmark law or court ruling for crypto, a sharp sell-off or sur
 company results, scheduled data already expected, ads, listicles).
 Be strict: most stories, even widely reported ones, are 6 or below; political news matters only when it moves markets. Rate the event, not the wording; rumours and opinion pieces are 0 to 3.
 Some items are threads: one event told in many stories at once (their headlines are listed together with how many
-outlets carried them). Dozens of outlets on one event within hours is itself a sign of a big event. A fall or rise of
-10% or more in a day for Bitcoin or the whole crypto market, or 3% or more for the S&P 500, is a sharp sell-off or surge
-across whole markets (9 to 10), not a routine price update; the market move now is given below the list.
+outlets carried them). Dozens of outlets on one event within hours is itself a sign of a big event. A fall of
+10% or more within 24 hours for Bitcoin or the whole crypto market is a crash, a rise of that size a surge; a move of 3%
+or more in a day for the S&P 500 is a sharp sell-off or surge (7% or more down: a crash); each is market-wide (9 to 10), not a routine price update; the market move now is given below the list.
 Reply with JSON only: [{"i": <number>, "importance": <0-10>, "market": "crypto"|"stock"|"both", "why": "<8 words>"}]"""
 
 WRITE = """Write a short MarketNavi news bulletin about this story, from the headlines given (nothing else).
 Plain, calm words for everyday readers; no hype, no exclamation marks; never say what to buy, sell or do.
 Name a fall by its size and always give the percentage and period. Call it a "crash" only for: the S&P 500 or another
-major index down 7% or more in one day or 15% or more within about 8 weeks; Bitcoin or the whole crypto market down 15%
-or more in one day or 40% or more within about 8 weeks. Anything smaller is a "sharp fall" or "sell-off". For one
+major index down 7% or more in one day or 15% or more within about 8 weeks; Bitcoin or the whole crypto market down 10%
+or more within any 24 hours or 40% or more within about 8 weeks. Anything smaller is a "sharp fall" or "sell-off". For one
 company, one coin, a commodity or a currency, say "plunge" with the percentage, never "crash". Use the market move given
 below, not the headlines' own wording.
 Reply with JSON only: {"title": "<at most 70 characters>", "summary": "<two or three sentences: what happened, when,
