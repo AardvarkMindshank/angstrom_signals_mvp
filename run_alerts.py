@@ -708,7 +708,8 @@ def run_background_checks() -> None:
     try:
         import freshness
 
-        print(f"Freshness: {freshness.watch(supabase, datetime.now(timezone.utc).minute)}")
+        kept = [asset_market_key(k, a) for k, a in price_catalog]      # only what this worker prices
+        print(f"Freshness: {freshness.watch(supabase, datetime.now(timezone.utc).minute, kept=kept)}")
     except Exception as exc:
         print(f"Freshness watch skipped: {type(exc).__name__}")
 

@@ -140,3 +140,18 @@ def test_stock_logo_keeps_finnhub_and_rejects_non_pictures(monkeypatch):
     assert df.stock_logo_url("ZZZZ.XX") == ""
     assert "ZZZZ.XX" in df._LOGO_MISS
     df._LOGO_MISS.clear()
+
+
+def test_a_coingecko_refusal_keeps_the_symbol_we_were_given(monkeypatch):
+    # 11 Dec 2026: CoinGecko's 429 wiped the watchlist's symbol, so no Binance pair was tried (Stacks, Midnight).
+    import binance_data as bn
+    import data_fetchers as df
+    monkeypatch.setattr(df, "_coingecko_symbol", lambda coin_id: None)
+    monkeypatch.setattr(df, "_coingecko_ohlc", lambda *a, **k: (_ for _ in ()).throw(AssertionError("not needed")))
+    monkeypatch.setattr(bn, "KNOWN_PAIRS", {})
+    asked = []
+    monkeypatch.setattr(bn, "pair_for", lambda kind, cid, sym, cg: asked.append(sym) or ("STXUSDT" if sym == "STX-USD" else None))
+    monkeypatch.setattr(bn, "klines", lambda *a, **k: _bars("2025-01-01", 700, tz="UTC", price=1.0))
+    monkeypatch.setattr(bn, "day_ticker", lambda pair: None)
+    got, err = df.fetch_crypto_data("blockstack-test", 600, "STX")
+    assert err is None and len(got) == 700 and "STX-USD" in asked

@@ -468,12 +468,15 @@ def _fetch_crypto(coin_id: str, days: int = 200, symbol: str | None = None) -> t
     yahoo_error = None
 
     if ticker is None:
+        # 11 Dec 2026: CoinGecko often turns the worker away (429, too many requests from shared GitHub machines).
+        # Its answer used to replace the symbol we were given, so a refusal left no symbol at all, no Binance pair was
+        # tried, and Stacks and Midnight went unpriced on every pass. A refusal now keeps the symbol we already had.
         try:
-            symbol = _coingecko_symbol(coin_id)
-            if symbol:
-                ticker = f"{symbol}-USD"
+            symbol = _coingecko_symbol(coin_id) or symbol
         except Exception as exc:
             yahoo_error = str(exc)
+        if symbol:
+            ticker = f"{symbol}-USD"
 
     # Binance's own daily candles first (29 Nov 2026): exact UTC days, as the app says ("Prices from Binance"). Yahoo's
     # crypto days can lose a day for some hours after midnight UTC (28 Nov 2026: Bitcoin's bars went 27, 29, so the

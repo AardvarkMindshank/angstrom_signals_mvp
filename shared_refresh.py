@@ -71,6 +71,38 @@ def symbol_of(label: str | None) -> str | None:
     return m.group(1).upper() if m else None
 
 
+def with_crypto_sources(supabase, catalog: dict) -> dict:
+    """The catalog with each coin's checked price source known before fetching (11 Dec 2026). The crypto universe
+    table holds every top coin's Binance pair (or Yahoo ticker) and symbol, but the candle loaders only learned them
+    when a funnel happened to load the universe on that pass; otherwise each coin's symbol was asked of CoinGecko, which
+    often refuses the worker (429), and the coin went unpriced. Now the universe rows for just the catalog's coins are
+    read (a small request), their sources registered, and a symbol added to any coin's name that lacks one ("Stacks"
+    -> "Stacks (STX)") so the fetch has it without CoinGecko. Anything going wrong leaves the catalog as it was."""
+    try:
+        import binance_data as bn
+
+        ids = sorted({str(a) for k, a in catalog if k == "Crypto" and a not in bn.KNOWN_PAIRS})
+        if not ids:
+            return catalog
+        rows = []
+        for i in range(0, len(ids), 200):
+            rows += (supabase.table("crypto_universe").select("coin_id, symbol, pair, included")
+                     .in_("coin_id", ids[i:i + 200]).execute().data or [])
+        import crypto_universe
+
+        crypto_universe.register([r for r in rows if r.get("included") and r.get("pair")])
+        symbols = {r["coin_id"]: str(r.get("symbol") or "").upper() for r in rows}
+        out = dict(catalog)
+        for (kind, aid), name in catalog.items():
+            sym = symbols.get(str(aid)) if kind == "Crypto" else None
+            if sym and sym.isalnum() and len(sym) <= 12 and not symbol_of(name):
+                out[(kind, aid)] = f"{name or aid} ({sym})"
+        return out
+    except Exception as exc:
+        print(f"Crypto sources not read: {type(exc).__name__}")
+        return catalog
+
+
 def fetch_bars(kind: str, asset_id: str, days: int, label: str | None = None):
     """One price download. The same bars are then stored for every account."""
     span = max(15, min(int(days or 200), PRICE_HISTORY_CAP))
@@ -142,6 +174,11 @@ def refresh_price_catalog(supabase, catalog: dict, days: int) -> dict:
     # With the save times come the sparkline closes, to tell whether fetched prices differ from the stored ones.
     stamps = load_market_columns(supabase, keys, "prices_updated_at, closes_updated_at, closes") if keys else {}
     now = datetime.now(timezone.utc)
+    # (A minute's margin, see below.) Only the coins fetched on this pass have their sources looked up.
+    due_now = {ka for ka in catalog if stamps.get(asset_market_key(*ka)) is None
+               or technical_refresh_due(row_timestamp(stamps.get(asset_market_key(*ka)), "prices_updated_at"), margin=60)}
+    if due_now:
+        catalog = {**catalog, **with_crypto_sources(supabase, {ka: catalog[ka] for ka in due_now})}
     touched: list = []
     frames = StoredFrames(supabase)
     refreshed = 0
@@ -153,8 +190,7 @@ def refresh_price_catalog(supabase, catalog: dict, days: int) -> dict:
         # A minute's margin (29 Nov 2026): the worker starts every 5 minutes but saves partway through a run, so prices
         # were a few seconds short of 5 minutes at the next start, skipped, and read back from the database instead
         # (about 2.5 MB), refreshing only every 10 minutes. Now each pass refreshes them.
-        due = technical_refresh_due(row_timestamp(row, "prices_updated_at"), margin=60)
-        if due or row is None:
+        if (kind, asset_id) in due_now:
             try:
                 fetched, err = fetch_bars(kind, asset_id, days, catalog.get((kind, asset_id)))
             except Exception as exc:

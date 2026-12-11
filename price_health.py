@@ -203,6 +203,12 @@ def mend(supabase, row: dict, label: str | None = None) -> bool:
 def run(supabase, now: datetime | None = None, dry: bool = False) -> dict:
     now = now or datetime.now(timezone.utc)
     keep = watched(supabase)
+    try:
+        import shared_refresh as sr
+
+        keep = sr.with_crypto_sources(supabase, keep)     # each coin's checked source and symbol, not CoinGecko's word
+    except Exception:
+        pass
     every = [r for r in _rows(supabase) if r.get("kind") in ("Crypto", "Stock")]
     rows = [r for r in every if (r["kind"], r["asset_id"] if r["kind"] == "Crypto" else str(r["asset_id"]).upper()) in keep]
     bad = {r["asset_key"]: check(r, now) for r in rows}

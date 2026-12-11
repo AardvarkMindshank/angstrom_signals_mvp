@@ -134,13 +134,19 @@ def _ts(v) -> float | None:
         return None
 
 
-def watch_problems(db, now: datetime | None = None) -> list[str]:
-    """Each stale kind of data as one plain line (empty: everything is fresh)."""
+def watch_problems(db, now: datetime | None = None, kept=None) -> list[str]:
+    """Each stale kind of data as one plain line (empty: everything is fresh). kept: the asset keys the worker priced
+    on this pass (run_alerts.py). 11 Dec 2026: rows saved in the last week by anything (a member opening a chart, an
+    asset since taken off every watchlist or funnel) were counted as kept fresh, so assets the worker no longer prices
+    by design were listed as stale for a week (a stock at 9,200 minutes). Only the worker's own assets are checked now."""
     now = now or datetime.now(timezone.utc)
     t, out = now.timestamp(), []
     try:      # prices: rows refreshed in the last week (the ones being kept fresh) that have now fallen behind
         rows = (db.table("asset_market").select("asset_key, prices_updated_at").gte(
             "prices_updated_at", datetime.fromtimestamp(t - 7 * 86400, timezone.utc).isoformat()).limit(5000).execute().data or [])
+        if kept is not None:
+            kept = set(kept)
+            rows = [r for r in rows if r.get("asset_key") in kept]
         late = sorted((r["asset_key"], (t - (_ts(r.get("prices_updated_at")) or t)) / 60) for r in rows)
         late = [(k, m) for k, m in late if m > PRICE_MAX_MIN]
         if late:
@@ -181,15 +187,15 @@ def watch_problems(db, now: datetime | None = None) -> list[str]:
     return out
 
 
-def watch(db, minute: int | None = None, now: datetime | None = None) -> str:
+def watch(db, minute: int | None = None, now: datetime | None = None, kept=None) -> str:
     """The worker's step (every 15 minutes): check, refresh what can be refreshed, check again, keep the result."""
     if minute is not None and minute % 15 >= 5:
         return "not this time"
     now = now or datetime.now(timezone.utc)
-    first = watch_problems(db, now)
+    first = watch_problems(db, now, kept)
     if any(p.startswith(("Tides", "Crypto market", "Stock market")) or "market sentiment" in p for p in first):
         gather(db, now, sentiment_hours=MOOD_MAX_HOURS)
-        first = watch_problems(db, now)
+        first = watch_problems(db, now, kept)
     try:
         db.table("app_settings").upsert({"key": WATCH_KEY, "value": {"at": now.isoformat(), "problems": first},
                                          "updated_at": now.isoformat()}).execute()
