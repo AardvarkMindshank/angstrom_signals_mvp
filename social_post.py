@@ -165,6 +165,21 @@ def _youtube_token() -> str:
     return r.json()["access_token"]
 
 
+def check_youtube() -> str:
+    """🔑 A read-only test of the YouTube sign-in (11 Dec 2026): gets a fresh access token, lists the permissions it
+    carries and reads the channel's video count. Nothing is posted or deleted; no token is printed."""
+    token = _youtube_token()
+    if not token:
+        return "YouTube: not connected (a client id, secret or refresh token is missing)"
+    scopes = requests.get("https://oauth2.googleapis.com/tokeninfo", params={"access_token": token}, timeout=30).json().get("scope", "")
+    can_delete = any(s.endswith("/auth/youtube") or s.endswith("/auth/youtube.force-ssl") for s in scopes.split())
+    r = requests.get("https://www.googleapis.com/youtube/v3/channels", params={"part": "statistics", "mine": "true"},
+                     headers={"Authorization": f"Bearer {token}"}, timeout=30)
+    videos = r.json().get("items", [{}])[0].get("statistics", {}).get("videoCount", "?") if r.ok else f"HTTP {r.status_code}"
+    return (f"YouTube: signed in; permissions: {', '.join(x.rsplit('/', 1)[-1] for x in scopes.split())}; "
+            f"can delete: {'yes' if can_delete else 'NO'}; channel videos: {videos}")
+
+
 def _youtube_upload(token: str, video_url: str, title: str, description: str, tags: list[str]) -> str:
     data = requests.get(video_url, timeout=120).content
     meta = {"snippet": {"title": title, "description": description, "tags": tags, "categoryId": "27"},   # Education
@@ -430,6 +445,9 @@ def main() -> int:
             pairs[d.strip()] = {"wide": w.strip(), "tall": t.strip()}
         record_youtube(pairs)
         print(f"Recorded {len(pairs)} days.")
+        return 0
+    if "--check-youtube" in a:
+        print(check_youtube())
         return 0
     if "--due" in a:
         print(due() or "0")

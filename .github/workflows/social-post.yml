@@ -27,6 +27,10 @@ on:
       old:
         description: "With replace: earlier post ids not on record, e.g. x=ID;youtube=ID,ID;telegram=ID"
         default: ""
+      check_youtube:
+        description: "Only test the YouTube sign-in (read-only): permissions and channel video count"
+        type: boolean
+        default: false
       record_youtube:
         description: "Only record YouTube ids for the website, nothing posted: DAY=WIDEID,TALLID;DAY=…"
         default: ""
@@ -60,6 +64,7 @@ jobs:
           RELEASE: ${{ inputs.release }}
           OLD: ${{ inputs.old }}
         run: |
+          if [ "${{ inputs.check_youtube }}" = "true" ]; then python social_post.py --check-youtube; exit 0; fi
           if [ -n "$RELEASE" ]; then python release_post.py --version "$RELEASE"; exit 0; fi
           if [ -n "$RECORD" ]; then python social_post.py --record-youtube "$RECORD"; exit 0; fi
           case "$SPECIAL" in ''|*[!0-9]*) [ -z "$SPECIAL" ] || { echo "Not a number"; exit 1; } ;; esac
