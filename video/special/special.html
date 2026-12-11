@@ -91,7 +91,8 @@ function area() {                     // where the story's scenes go
 function sceneHtml(sc) {
   const a = area(), d = S.story;
   if (sc.kind === "headline") {
-    const src = d.outlets.length ? `Reported by ${esc(d.outlets.slice(0, 3).join(", "))}${d.outlets.length > 3 ? ` and ${d.outlets.length - 3} more` : ""}` : "";
+    const all = Math.max(d.outlets.length, d.outlets_total || 0);     // one count for the screen and the words
+    const src = d.outlets.length ? `Reported by ${esc(d.outlets.slice(0, 3).join(", "))}${all > 3 ? ` and ${all - 3} more` : ""}` : "";
     return `<div class="scene" data-k="headline" style="left:${a.x}px;top:${a.y}px;width:${a.w}px;height:${a.h}px;display:flex;flex-direction:column;justify-content:center;gap:${z(28, 40)}px">
       <div class="soft" style="font-size:${z(30, 38)}px;text-transform:uppercase;letter-spacing:3px">${esc(d.market_words)}</div>
       <div class="title" style="font-size:${z(d.title.length > 60 ? 84 : 96, d.title.length > 60 ? 84 : 96)}px">${esc(d.title)}</div>

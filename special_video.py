@@ -212,6 +212,9 @@ def story_facts(bulletin: dict, db=None, get=None) -> dict:
         "market": market,
         "market_words": {"crypto": "Crypto markets", "stock": "US stock markets"}.get(market, "Crypto and stock markets"),
         "when": when, "outlets": outlets,
+        # How many carried it in all: the story's count when the bulletin has it, else the outlets listed. One number
+        # for the screen and the words (11 Dec 2026: "and 3 more" on screen, "and 22 other sources" said).
+        "outlets_total": max(len(outlets), int(((bulletin.get("sources") or [{}])[0] or {}).get("outlets") or 0)),
         "sources": [{"source": s.get("source"), "title": s.get("title")} for s in (bulletin.get("sources") or [])[:6]],
         "charts": charts, "moods": mood_list,
     }
@@ -225,7 +228,8 @@ def _clean(text: str) -> str:
 
 def facts_text(f: dict) -> str:
     bits = [f"Headline: {f['title']}", f"What happened: {f['summary']}",
-            f"Reported by: {', '.join(f['outlets'][:6]) or 'several outlets'} ({len(f['outlets'])} outlets)",
+            f"Reported by: {', '.join(f['outlets'][:3]) or 'several outlets'} and {max(f['outlets_total'] - 3, 0)} more, "
+            f"{f['outlets_total']} outlets in all (say it this way: the first three by name and how many more)",
             f"When: {f['when']}"]
     for c in f["charts"]:
         if c.get("change") is not None:
@@ -251,7 +255,7 @@ def template_lines(f: dict, narrator: str, other: str) -> list[dict]:
     lines += [
              {"who": other, "text": quips[0], "scene": "sources"},
              {"who": narrator, "text": f"It was reported by {', '.join(f['outlets'][:3])}"
-                                       + (f" and {len(f['outlets']) - 3} more." if len(f["outlets"]) > 3 else "."),
+                                       + (f" and {f['outlets_total'] - 3} more." if f["outlets_total"] > 3 else "."),
               "scene": "sources"}]
     c = next((c for c in f["charts"] if c.get("change") is not None), None)
     if c:
@@ -285,7 +289,7 @@ def check_lines(lines, f: dict, narrator: str, other: str) -> str | None:
     text = " ".join(str(x["text"]) for x in lines)
     known = daily_video.known_numbers(f["title"], f["summary"], f["readings"], f["move"],
                                       [c.get("change") for c in f["charts"]], [m["value"] for m in f["moods"]],
-                                      len(f["outlets"]), max(len(f["outlets"]) - 1, 0), max(len(f["outlets"]) - 3, 0), 100, 500)
+                                      f["outlets_total"], max(f["outlets_total"] - 3, 0), 100, 500)
     bad = daily_video.unknown_numbers(daily_video.digits_for_words(text), known, exact=True)
     return f"numbers not in the facts: {bad[:4]}" if bad else None
 
@@ -498,7 +502,7 @@ def build(bulletin: dict, library: Path, music: Path, out_dir: Path, models: Pat
     narrator = narrator if narrator in members else members[0]
     other = next(m for m in members if m != narrator)
     f = story_facts(bulletin, db, get)
-    print(f"Story facts: {len(f['outlets'])} outlets, {len(f['charts'])} chart(s), {len(f['moods'])} reading(s)")
+    print(f"Story facts: {f['outlets_total']} outlets, {len(f['charts'])} chart(s), {len(f['moods'])} reading(s)")
     lines, source = write_lines(f, narrator, other, chat)
     fix_scenes(lines, f)
     print(f"Script: {len(lines)} lines, {sum(len(x['text'].split()) for x in lines)} words ({source})")

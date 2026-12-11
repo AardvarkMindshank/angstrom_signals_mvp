@@ -165,3 +165,12 @@ def test_one_source_for_the_readings(monkeypatch):
     f = sv.story_facts({"title": "T", "summary": "S", "readings": "crypto sentiment at minus 21", "market": "both",
                         "move": "Bitcoin -6.0% in a day", "sources": []}, db=object())
     assert f["readings"] == "" and f["moods"][0]["value"] == -22
+
+
+def test_one_count_of_outlets_for_the_screen_and_the_words(monkeypatch):
+    import special_video as sv
+    monkeypatch.setattr(sv, "hourly_btc", lambda get=None: [])
+    monkeypatch.setattr(sv, "hourly_spy", lambda get=None: [])
+    src = [{"source": f"Outlet {i}", "title": "t", **({"outlets": 23} if i == 0 else {})} for i in range(6)]
+    f = sv.story_facts({"title": "T", "summary": "S", "market": "stock", "sources": src})
+    assert f["outlets_total"] == 23 and "and 20 more, 23 outlets in all" in sv.facts_text(f)

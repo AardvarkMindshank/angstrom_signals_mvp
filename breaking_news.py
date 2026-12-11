@@ -391,8 +391,10 @@ def draft(db, story: dict, importance: float, market: str, move: dict, chat) -> 
     key = story_key(story["title"]) + (f" thread:{story['thread']}" if story.get("thread") else "")
     return {"story_key": key[:400], "market": market, "title": str(words["title"])[:120],
             "summary": str(words["summary"])[:900], "readings": str(words.get("readings") or "")[:500],
+            # "outlets" on the first source: how many outlets carried it in all (only 6 are listed; 11 Dec 2026 the
+            # video said 6 on screen and 23 in words)
             "sources": [{"title": story["title"], "source": story["source"], "link": story["link"],
-                         "published": story["published"]}] + story["also"][:5],
+                         "published": story["published"], "outlets": story["outlets"]}] + story["also"][:5],
             "importance": importance, "move": moved, "status": "draft"}
 
 
