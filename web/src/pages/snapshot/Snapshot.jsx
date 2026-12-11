@@ -389,7 +389,7 @@ function Markets({ m }) {
                 {cards.map((c) => (
                   <div key={c.key} className="mktc" title={c.hint}>
                     <div className="m mktl">{c.open != null && <i className={"dot" + (c.open ? " on" : "")} title={c.place_state} />}{c.label}</div>
-                    <div className="mktv"><b>{c.value}</b>{c.change && <span className={c.tone === "up" ? "good" : c.tone === "down" ? "bad" : "m"}>{c.rising == null ? "" : c.rising ? "▲ " : "▼ "}{c.change.replace(/^[+-]/, c.rising == null ? "$&" : "")}</span>}</div>
+                    <div className="mktv"><b>{c.value}</b>{c.change && <span className={c.tone === "up" ? "good" : c.tone === "down" ? "bad" : "m"}>{c.rising == null ? "" : c.rising ? "▲ " : "▼ "}{c.change.replace(/^[+-]/, c.rising == null ? "$&" : "")}</span>}{c.change && c.span && <span className="m" title={T("Change over the last 24 hours")}> {T("24h")}</span>}</div>
                     {c.word && <div className="m">{c.word}</div>}
                     <Spark values={c.spark} invert={c.invert} />
                   </div>

@@ -356,7 +356,8 @@ def markets(db, settings: dict) -> dict:
                            else i18n.t("{place} is closed now (public holidays are not shown).", place=place))
         if key in mo.CRYPTO_KEYS:
             hint += " " + (i18n.t("The change is over the last 24 hours.") if key == "crypto_cap"
-                           else i18n.t("The change is since 00:00 UTC.") if key in ("btc", "eth") else "")
+                           else (i18n.t("The change is over the last 24 hours.") if c.get("span") == "24h"
+                                 else i18n.t("The change is since 00:00 UTC.")) if key in ("btc", "eth") else "")
         else:
             hint += " " + i18n.t("The change is since the previous close; while the market is closed it is the last "
                                  "trading session's move.")
@@ -372,6 +373,7 @@ def markets(db, settings: dict) -> dict:
                       "rising": None if small else change > 0,
                       "spark": [v for v in (_num(x) for x in c.get("spark") or []) if v is not None],
                       "invert": bool(c["invert"]), "open": c.get("open"),
+                      "span": "24h" if key == "crypto_cap" or c.get("span") == "24h" else "",
                       "place_state": (i18n.t("{place} is open", place=place) if c.get("open") else i18n.t("{place} is closed", place=place)) if place else "",
                       "word": i18n.t(mo._fng_word(c["value"])) if key == "fng" else ""})
     return {"groups": [[g, i18n.t(h)] for g, h in mo.GROUPS], "cards": cards,

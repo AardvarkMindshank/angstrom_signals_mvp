@@ -172,6 +172,20 @@ def fetch_overview() -> dict:
         item = series_item(closes.get(symbol), unit, SPARK_POINTS if group == "crypto" else TRADING_DAY_POINTS)
         if item:
             items[key] = item
+    # Crypto trades all day: Bitcoin and Ether are told over the last 24 hours to the latest price (Binance's own
+    # ticker), like the watchlist and the videos, not from a daily close that resets at midnight (11 Dec 2026).
+    try:
+        import binance_data
+        for key, pair in (("btc", "BTCUSDT"), ("eth", "ETHUSDT")):
+            tick = binance_data.day_ticker(pair)
+            if tick and tick.get("last") and tick.get("open"):
+                item = items.get(key) or {"spark": []}
+                item["value"], item["change"] = tick["last"], (tick["last"] / tick["open"] - 1) * 100
+                item["span"] = "24h"
+                item["spark"] = (item.get("spark") or [])[:-1] + [round(tick["last"], 6)] if item.get("spark") else []
+                items[key] = item
+    except Exception as exc:
+        errors.append(f"Binance: {str(exc)[:160]}")
     try:
         crypto = _crypto_global()
         if crypto.get("cap"):

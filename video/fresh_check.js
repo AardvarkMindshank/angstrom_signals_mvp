@@ -45,6 +45,14 @@ const num = (s) => Number(String(s).replace(/[^0-9.\-]/g, ""));
     await page.waitForTimeout(1500);
   };
   const sparkTitles = (page) => page.evaluate(() => [...document.querySelectorAll(".main span[title] > svg.spark")].map((s) => s.parentElement.getAttribute("title")));
+  // The watchlist as a table (the demo account may have the Dynamic funnel or Funnel view open).
+  const tableView = async (page) => {
+    for (const label of ["My Watchlist", "Table"]) {
+      const b = page.locator(".main button", { hasText: label }).first();
+      if (await b.count()) { await b.click().catch(() => {}); await page.waitForTimeout(2500); }
+    }
+    await page.waitForTimeout(3000);
+  };
   const btcRow = async (page) => {
     const row = page.locator(".main tr", { hasText: /Bitcoin|BTC/ }).first();
     return (await row.count()) ? (await row.innerText()).replace(/\s+/g, " ") : "";
@@ -59,9 +67,12 @@ const num = (s) => Number(String(s).replace(/[^0-9.\-]/g, ""));
       await page.screenshot({ path: path.join(OUT, `${label}_snapshot.png`), fullPage: true });
       const snapText = await page.locator(".main").innerText();
       check(`${label}: Snapshot loads`, snapText.length > 200, `${snapText.length} characters on the page`);
-      check(`${label}: Snapshot says 24h for crypto`, /24h/i.test(snapText), "looked for the 24h label");
+      check(`${label}: Snapshot says 24h for crypto`, /24h/i.test(snapText), "looked for the 24h label (Markets: Bitcoin, Ether)");
+      const mk = snapText.match(/Bitcoin\s*\$?([0-9,]+(?:\.[0-9]+)?)[\s▲▼]*([+\-−]?[0-9.]+)%/);
+      if (mk) { const c = num(mk[2].replace("−", "-")); check(`${label}: Snapshot Bitcoin change matches Binance 24h`, Math.abs(Math.abs(c) - Math.abs(bx.change)) < 0.6, `Snapshot ${mk[2]}%, Binance ${bx.change.toFixed(2)}%`); }
 
       await go(page, "signals/crypto", 8000);
+      await tableView(page);
       await page.screenshot({ path: path.join(OUT, `${label}_signals_crypto.png`), fullPage: false });
       const ct = await sparkTitles(page);
       const c24 = ct.filter((t) => /last 24 hours/.test(t)).length;
@@ -78,6 +89,7 @@ const num = (s) => Number(String(s).replace(/[^0-9.\-]/g, ""));
       } else check(`${label}: Bitcoin 24h change matches Binance`, false, "change not found");
 
       await go(page, "signals/stocks", 8000);
+      await tableView(page);
       await page.screenshot({ path: path.join(OUT, `${label}_signals_stocks.png`), fullPage: false });
       const st = await sparkTitles(page);
       const sSess = st.filter((t) => /latest session/.test(t)).length;
@@ -94,6 +106,7 @@ const num = (s) => Number(String(s).replace(/[^0-9.\-]/g, ""));
       if (label === "desktop") {
         // Live refresh: stay on the crypto watchlist, count data requests made after it settled.
         await go(page, "signals/crypto", 8000);
+        await tableView(page);
         const before = await btcRow(page);
         const seen = [];
         page.on("request", (r) => { const u = r.url(); if (!/\.(js|css|png|svg|woff2?)(\?|$)/.test(u) && !/fonts\./.test(u)) seen.push(new URL(u).pathname); });

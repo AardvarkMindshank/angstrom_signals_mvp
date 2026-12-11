@@ -68,7 +68,8 @@ Reply with JSON only: [{"i": <number>, "importance": <0-10>, "market": "crypto"|
 WRITE = """Write a short MarketNavi news bulletin about this story, from the headlines given (nothing else).
 Plain, calm words for everyday readers; no hype, no exclamation marks; never say what to buy, sell or do.
 Reply with JSON only: {"title": "<at most 70 characters>", "summary": "<two or three sentences: what happened, when,
-who reported it>", "readings": "<one or two sentences: what MarketNavi's readings given below show right now,
+who reported it: name the first outlets given (the best-known, in that order), then how many more outlets carried it,
+e.g. "Reported by Reuters, CNBC and Bloomberg, and 20 more outlets"; always "outlets", never "sources" or "papers">", "readings": "<one or two sentences: what MarketNavi's readings given below show right now,
 described, or empty if none are given>"}"""
 
 
@@ -422,7 +423,9 @@ def draft(db, story: dict, importance: float, market: str, move: dict, chat) -> 
     readings = readings_text(db)
     moved = move_words(move)
     words = _json(chat(WRITE, "Headlines:\n- " + "\n- ".join(h for h in heads if h)
-                       + f"\nSources: {story['source']} and {story['outlets'] - 1} more"
+                       + "\nOutlets, best-known first: " + ", ".join(dict.fromkeys(
+                           [n for n in [story.get("source")] + [x.get("source") for x in story.get("also") or []] if n]))[:300]
+                       + f" ({story['outlets']} outlets in all)"
                        + (f"\nMarket move now: {moved}" if moved else "")
                        + (f"\nMarketNavi's readings now: {readings}" if readings else ""), 800)) or {}
     text = " ".join(str(words.get(k) or "") for k in ("title", "summary", "readings"))
