@@ -5,6 +5,7 @@ from closed beta to launch. Advisers: compliance-advisor (not a lawyer: prepares
 commercial-analyst. Security is audited across everything by security-reviewer.
 
 Where things stand (Angus, 11 Dec 2026):
+- Angus is a tax resident of Singapore (not Thailand). A Singapore company is the natural first option to assess.
 - No company yet. Closed beta (Angus, Drew, more beta users to be added); no charges. No commercial launch until the
   site is stable, the UI is as Angus wants, and George is built, tested and evaluated properly.
 - Data: free sources during the free beta; pay for the data that is needed when charging starts (Yahoo Finance's
