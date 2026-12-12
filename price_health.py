@@ -355,6 +355,20 @@ def probe_crypto(supabase, coin_id: str) -> None:
     print(f"Worker catalog entries for it: {[(repr(k), repr(v)) for k, v in mine.items()]}")
     bn.KNOWN_PAIRS.clear()
     print(f"Worker names after sources: {[(repr(k), repr(v)) for k, v in sr.with_crypto_sources(supabase, mine).items()]}")
+    import data_fetchers
+    real = data_fetchers._fetch_crypto
+    def traced(cid, days=200, symbol=None):
+        if str(cid).lower() == coin_id:
+            print(f"TRACE fetch {cid!r} days={days} symbol={symbol!r} known={bn.KNOWN_PAIRS.get(coin_id, 'absent')}")
+        out = real(cid, days, symbol)
+        if str(cid).lower() == coin_id:
+            print(f"TRACE result rows={len(out[0])} err={out[1]!r}")
+        return out
+    data_fetchers._fetch_crypto = traced
+    bn.KNOWN_PAIRS.clear()
+    full = {k: v for k, v in cat.items() if k[0] == "Crypto"}
+    print(f"Replaying the worker's crypto pass: {len(full)} coins")
+    sr.refresh_price_catalog(supabase, full, 500)
     key = asset_market_key("Crypto", coin_id)
     row = load_shared_market(supabase, [key]).get(key) or {}
     stored = frame_from_row(row)
