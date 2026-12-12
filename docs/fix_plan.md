@@ -13,8 +13,10 @@ mock-up first for anything visible; qa-tester (desktop and phone) before Angus i
 1. **Funnels find nothing, by design.** The trend funnel's stages contradict each other (a daily dip deep enough to be
    oversold turns the 12-hour and 4-hour trends down), and George needs every stage true at one 4-hourly snapshot,
    including the latest 1-hour candle. Redesign: a daily setup scan per market after its close (trend, pullback, room
-   to the next zone), ideas kept with dates until invalidated, a ranked watch-list (Setting up / Ready / Invalidated),
-   and the 1-hour trigger as an alert or resting order, not a filter. No counter-trend playbook by default; forex
+   to the next zone), ideas kept with dates until invalidated, a ranked watch-list (Setting up / Ready / Invalidated).
+   Every stage stays a filter, the 1-hour entry included (Angus, 12 Dec 2026: a funnel is a series of gates). The fix
+   is that the stages must agree with each other, and the 1-hour gate looks at the candles since George's last run,
+   not only the latest one. No counter-trend playbook by default; forex
    "breadth" replaced (it depends on how pairs are quoted). funnel_templates.py:98-117, 222-245; george.py:39-43, 79-101.
 2. **Scheduled jobs don't run.** GitHub skips most timed runs on this repo (George ran once today, alerts about twice).
    Move the timing to the app's own server (Render cron) triggering the jobs.
