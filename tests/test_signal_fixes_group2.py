@@ -309,3 +309,8 @@ def test_study_only_settings_never_reach_the_editors():
     for sid in ("insights.squeeze", "insights.crowding", "flows.btc_etf"):
         if sid in cat:
             assert "recorded_only" not in cat[sid]["params"] and "point_in_time" not in cat[sid]["params"]
+
+
+def test_study_only_settings_are_dropped_by_the_set_editor_too():
+    import lattice_sets as ls
+    assert ls._clean_params({"recorded_only": "0", "length": 20}) == {"length": 20}

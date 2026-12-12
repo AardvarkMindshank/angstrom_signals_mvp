@@ -120,6 +120,8 @@ def _clean_params(raw) -> dict:
         return {}
     out = {}
     for k, v in list(raw.items())[:10]:
+        if str(k) in le.STUDY_ONLY:              # research-only settings never come from the editors
+            continue
         if re.match(r"^[a-z_][a-z0-9_]{0,30}$", str(k)) and (isinstance(v, (int, float, str, bool)) and
                                                             len(str(v)) <= 40):
             out[str(k)] = v
