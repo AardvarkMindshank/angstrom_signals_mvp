@@ -17,3 +17,8 @@
 - quant-reviewer: GO WITH CHANGES. Exact definitions (EMA 50 rising, 20-day high, ATR 14, "today", earliest touch,
   Stoch RSI settings, 13:30 block, 20-candle volume); data delays as numbers; cap tie-break; settings with ranges;
   exact must-pass dates and "fix the rule, not the case". Taken in (v2.2).
+
+## v2.2 (12 Dec 2026)
+- trader-reviewer: GO WITH CHANGES (wording): status line; forex gate-4 window in trading hours. Taken in.
+- quant-reviewer: GO WITH CHANGES: exact rules for gates 2, 3, 4, 6 and the must-pass cap. Taken in (v2.3). Both said
+  the logic is otherwise ready.

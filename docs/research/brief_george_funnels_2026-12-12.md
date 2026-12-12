@@ -1,7 +1,7 @@
 # George's funnels: logic brief (fix-plan #1), 12 Dec 2026
 
-Status: v2.2. v1 reviewed by trader-reviewer and quant-reviewer (both GO WITH CHANGES); all their changes are taken in
-below, plus both reviewers' v2 changes (v2.2). Logic only: no funnel code changes until v2 has a GO from both and Angus has confirmed the points in section 0.
+Status: v2.3. v1 reviewed by trader-reviewer and quant-reviewer (both GO WITH CHANGES); all their changes are taken in
+below, plus both reviewers' v2 changes (v2.2). Logic only: no funnel code changes until v2.3 has a GO from both and Angus has confirmed the points in section 0.
 
 ## 0. Angus's words, and what still needs his yes
 
@@ -46,13 +46,21 @@ below, plus both reviewers' v2 changes (v2.2). Logic only: no funnel code change
 | 1 Direction | daily | Is it in an uptrend? | EMA 20 above EMA 50, and close above EMA 50 |
 | 2 Bigger picture | weekly | Does the weekly agree? | weekly EMA 20 above EMA 50 (same definition as gate 1). Mixed market: also the daily EMA 50 rising (EMA 50 today above EMA 50 five daily closes ago) |
 | 3 Pullback | daily | Has it really pulled back, without breaking the trend? | within the last 10 daily closes, a close at or above the highest close of the 20 daily closes before it (a 20-day high), and since then the low has fallen at least 1 ATR below that highest close; and on or after the day of that high, within the last 5 daily candles (today included), the low was at or below EMA 20 + 0.5 ATR; and today's close is above EMA 50 |
-| 4 Turn | 4-hour | Has the pullback started to turn up? | after the earliest gate-3 touch in its 5-candle window: Stoch RSI (14, 14, 3, 3) crossed up with %K below 50 at the cross, or a 4-hour close above the previous 4-hour high; within the last 24 hours (crypto, forex) or the last 2 sessions (equities) |
+| 4 Turn | 4-hour | Has the pullback started to turn up? | after the earliest gate-3 touch in its 5-candle window: Stoch RSI (14, 14, 3, 3) crossed up with %K below 50 at the cross, or a 4-hour close above the previous 4-hour high; within the last 24 hours (crypto); 24 trading hours (forex, weekend excluded) or the last 2 sessions (equities) |
 | 5 Entry | 1-hour | Is there an entry now? | today's entry rule (back above the 1-hour EMA 20, a higher close or a full-sized green candle, 1-hour EMA 20 above EMA 50). Volume at least 0.7× its 20-candle average (volume.relative), except: no volume test for forex; for equities, not applied to the first and last bar of the session |
 | 6 Room | levels | Is there room? | room to the nearest resistance zone ÷ risk from the average entry to "wrong if" is at least 1.5; with no resistance zone within 3 ATR, room counts as 3 ATR and the 1.5 still applies (so risk can be at most 2 ATR). Target 1 stays at +1 ATR for taking part of the profit |
 
 - Definitions: "today" is the latest closed daily candle under the check-time rule. ATR is ATR 14 on the daily
   candles, from the latest closed candle. EMAs are on closes. The equities' 13:30 4-hour block (2.5 hours) counts
   as a full block.
+- Precise rules (quant final check):
+  - Gate 2: the weekly gate is EMA 20 above EMA 50 only (no weekly close test). Forex has no mixed-market rule; each
+    pair uses gate 2 as written.
+  - Gate 3: measured from the most recent 20-day high in the 10-close window; the touch uses that day's EMA 20 and ATR.
+  - Gate 4: only 4-hour candles that open on or after the open of the touch day count. Stoch RSI on OHLC4, as the
+    library (signals_sonar.py); a cross up is %K crossing above %D.
+  - Gate 6: room is from the average entry to the near edge of the nearest Sonar resistance zone; liquidation clusters
+    don't count. In the replay the ladder has no liquidation or max-pain steps (no history of them before the cut).
 - Gates 1–4 passed: **Setting up** (the watch-list). Gates 5 and 6 passed: **Ready** (a candidate).
 - Money flow (Sonar) is shown as a confirming tag on each candidate, not used as a gate (none for forex, noisy for coins).
 - Gates 3 and 4 need fields the signal library doesn't have: the low's distance from an average, "a close at a 20-day
@@ -98,7 +106,7 @@ monitoring (the next brief).
   - Gate 2 "EMA 50 rising": 5 closes (3–10).
   - Gate 3: 20-day high (20, fixed) within 10 closes (5–15); drop from the high 1 ATR (0.75–1.5); touch within
     5 candles (3–7) at EMA 20 + 0.5 ATR (0.25–1.0).
-  - Gate 4: %K below 50 (40–50) at the cross; window 24 hours / 2 sessions (12–48 hours / 1–3 sessions).
+  - Gate 4: %K below 50 (40–50) at the cross; window 24 hours crypto / 24 trading hours forex / 2 sessions equities (12–48 hours / 1–3 sessions).
   - Gate 5: volume 0.7× (0.5–1.0) of the 20-candle average.
   - Gate 6: room 1.5 (1.2–2.0); no-zone room 3 ATR (2–4).
   - Expiry: entry zone not reached in 5 daily closes (3–10). Earnings: 3 trading days before (2–5).
@@ -108,7 +116,7 @@ monitoring (the next brief).
   gate 6's pass rate on its own.
 - **Must-pass cases (before the hold-out):** no crypto long Ready between 1 May and 30 Sep 2022; Bitcoin reaches
   Ready (not only Setting up) at least once between 1 Oct 2023 and 31 Mar 2024. If a case fails, the rule is fixed,
-  not the case.
+  not the case. Bitcoin counts as Ready before the crypto cap is applied.
 - **Survivorship:** today's pools flatter long pass rates; the report says so.
 - Aim: per market, a few assets Setting up and roughly 1–5 Ready in a typical week; no gate that passes almost
   everything or almost nothing.
