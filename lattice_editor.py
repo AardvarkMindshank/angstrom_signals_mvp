@@ -61,6 +61,11 @@ def _usable(definition) -> bool:
     return definition.scope in ("asset", "crypto_asset") and fields.described(definition.key)
 
 
+# Settings for research replays only (13 Dec 2026): never shown on a signal's card or kept from the editors.
+# recorded_only (insights.*: leave out days rebuilt from a feed's history), point_in_time (flows: leave out backfill).
+STUDY_ONLY = {"recorded_only", "point_in_time"}
+
+
 def catalogue() -> list[dict]:
     """Every signal the editor offers, with what the screen needs to show and check it."""
     out = []
@@ -91,7 +96,8 @@ def catalogue() -> list[dict]:
             "tile": canvas_tiles.tile_of(d.id),           # its picture (canvas_tiles.py)
             # Settings a person may change (such as an EMA's length): shown on the signal's card in the editors.
             "params": {name: {"default": p.default, "kind": p.kind, "min": p.minimum, "max": p.maximum,
-                              "choices": list(p.choices), "doc": p.doc} for name, p in d.params.items()},
+                              "choices": list(p.choices), "doc": p.doc} for name, p in d.params.items()
+                       if name not in STUDY_ONLY},
         })
     order = list(CATEGORY)
     english = {d.id: d.name for d in sl.REGISTRY.latest()}       # the same order in every language
@@ -611,6 +617,8 @@ def clean_model(raw) -> dict:
         role = m.get("role") if m.get("role") in ROLES else ("score" if s["can_score"] else "condition")
         member = {"key": key, "id": s["id"], "version": s["version"], "timeframe": tf, "role": role}
         params = m.get("params")
+        if isinstance(params, dict):
+            params = {k: v for k, v in params.items() if k not in STUDY_ONLY}
         if isinstance(params, dict) and params:
             try:   # settings saved with the Group are kept as they are, if the signal accepts them
                 sl.SignalRef.make(sl.REGISTRY.get(s["id"], s["version"]), tf, **params)

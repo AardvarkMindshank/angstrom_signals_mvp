@@ -301,3 +301,11 @@ def test_a_new_stock_gets_its_rebuilt_days():
     rebuilt = [r for r in db.rows.values() if r.get("rebuilt") is True]
     today = [r for r in db.rows.values() if r.get("rebuilt") is False]
     assert len(today) == 1 and len(rebuilt) >= 170
+
+
+def test_study_only_settings_never_reach_the_editors():
+    import lattice_editor as le
+    cat = {s["id"]: s for s in le.catalogue()}
+    for sid in ("insights.squeeze", "insights.crowding", "flows.btc_etf"):
+        if sid in cat:
+            assert "recorded_only" not in cat[sid]["params"] and "point_in_time" not in cat[sid]["params"]
