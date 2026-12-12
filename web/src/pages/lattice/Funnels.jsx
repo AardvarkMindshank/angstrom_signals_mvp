@@ -213,7 +213,7 @@ function Editor({ id, count, limit, onSaved, onDeleted, opener }) {
           {sc.blocks.map((b, i) => <p key={"b" + i} className="note bad">{b}</p>)}
           {sc.warnings.map((w, i) => <p key={"w" + i} className="note warn">{w}</p>)}
           {sc.unchanged ? <p className="m">{T("No changes.")}</p>
-            : <p className="m"><b>{T("If you save:")}</b> {sc.changes.join(" ")}{sc.reset ? T(" Every asset starts again from the pool, quietly (no alerts for what already qualifies).") : ""}</p>}
+            : <p className="m"><b>{T("If you save:")}</b> {sc.changes.join(" ")}{sc.reset ? " " + T(" Every asset starts again from the pool, quietly (no alerts for what already qualifies).").trim() : ""}</p>}
         </div>
       )}
       <div className="latacts">

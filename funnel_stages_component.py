@@ -339,7 +339,7 @@ export default function funnelStages(component) {
     tf.title = T("When this stage is checked: at each close of this candle (the Set’s readings keep their own timeframes)");
     tf.setAttribute("aria-label", tf.title);
     tfs.forEach(([k, words, no]) => {         // a timeframe this market has no candles for is shown, greyed, with why
-      const o = el("option", "", "⏱ " + words + (no ? " · " + no : "")); o.value = k; if (no) o.title = no;
+      const o = el("option", "", "⏱ " + words + (no && k !== st.timeframe ? " · " + no : "")); o.value = k; if (no) o.title = no;
       if (k === st.timeframe) o.selected = true; else if (no) o.disabled = true;
       tf.appendChild(o);
     });
