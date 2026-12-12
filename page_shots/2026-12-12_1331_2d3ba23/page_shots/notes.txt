@@ -1,0 +1,6 @@
+day desktop canvas/funnels: shot
+day phone canvas/funnels: shot
+day phone-landscape canvas/funnels: shot
+night desktop canvas/funnels: shot
+night phone canvas/funnels: shot
+night phone-landscape canvas/funnels: shot
