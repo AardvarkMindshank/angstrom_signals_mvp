@@ -22,7 +22,7 @@ const SCREENS = [
   ["calendar", "tides", "Rocks ahead: the macro calendar"],
   ["stock_card", "mood/stock"],
   ["crypto_card", "mood/crypto"],
-  ["btc_chart", "asset/Crypto%7Cbitcoin/chart", null, ".chartbox svg, .chartbox canvas"],
+  ["btc_chart", "asset/Crypto%7Cbitcoin/chart", null, ".main canvas, .main .chartbox svg"],
 ];
 
 (async () => {
