@@ -61,6 +61,21 @@ CSS = prism_component.CSS + """
 .lat.fun .pool select{min-height:32px}
 .lat.fun .pool input[type=checkbox]{width:18px;height:18px;accent-color:#0f766e}
 .lat.fun .pool .ro{font-size:13px;opacity:.85}
+.lat.fun .pool .mkt{display:inline-flex;align-items:center;gap:6px;font-size:13px;flex:none}
+.lat.fun .pool .mkt .seg{display:inline-flex;flex-wrap:nowrap;background:var(--ang-track,#f1f3f7);border-radius:999px;padding:3px;gap:0;flex:none}
+.lat.fun .pool .mkt .seg button{border:0;background:transparent;border-radius:999px;padding:5px 11px;min-height:30px;font-size:13px;font-weight:600;color:var(--ang-muted,#5b6675);white-space:nowrap;width:auto}
+.lat.fun .pool .mkt .seg button.on{background:var(--ang-surface,#fff);color:var(--ang-text,#061a32);box-shadow:0 1px 2px rgba(6,26,50,.15)}
+.lat.fun .stage.refused{outline:1.5px dashed var(--warn,#c2620a);outline-offset:-1px;background:rgba(127,127,127,.07)}
+.lat.fun .stage .refuse,.lat.fun .addstage .refuse{display:none}
+.lat.fun .stage.refused .refuse,.lat.fun .addstage.refused .refuse{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--bad-ink,#7e1f28);padding-left:34px}
+.lat.fun .addstage.refused{border-color:var(--warn,#c2620a)}
+.lat.fun .stage.fix{box-shadow:inset 3px 0 0 var(--warn,#c2620a)}
+.lat.fun .stage .setrow.off{opacity:.5}
+.lat.fun .stage.grab .fixnote{margin-left:66px}
+.lat.fun .stage .fixnote{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-left:34px;padding:8px 10px;border-radius:10px;background:var(--ang-surface,#fff);border:1px solid var(--ang-border,#eef1f5)}
+.lat.fun .stage .fixnote .w{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--bad-ink,#7e1f28)}
+.lat.fun .stage .fixnote .w svg{color:var(--warn,#c2620a);flex:none}
+.lat.fun .stage .fixnote button.swap{margin-left:auto;display:inline-flex;gap:6px;align-items:center;width:auto;min-height:36px;padding:6px 14px;border-radius:999px;font-weight:600;font-size:13px;white-space:normal;text-align:left}
 .lat.fun.ro .stage{cursor:default}
 .lat.fun .stage .tfro{font-size:13px;opacity:.8}
 .lat.fun .stage .labro{flex:1 1 140px;font-weight:600}
@@ -68,7 +83,11 @@ CSS = prism_component.CSS + """
   .lat.fun .stage{margin-left:0 !important;margin-right:0 !important}
   .lat.fun .stage .setrow,.lat.fun .stage.grab .setrow,.lat.fun .stage.grab .q{padding-left:0}.lat.fun .stage .ctl button{min-height:44px;width:44px}
   .lat.fun .stage .grip{min-width:40px;min-height:44px}.lat.fun .stage .ctl{width:auto;margin-left:auto}
-  .lat.fun .stage .ctl button.bin{width:44px;min-height:44px;flex:none}}
+  .lat.fun .stage .ctl button.bin{width:44px;min-height:44px;flex:none}
+  .lat.fun .stage .fixnote,.lat.fun .stage.grab .fixnote{margin-left:0}.lat.fun .stage .fixnote button.swap{margin-left:0;min-height:44px}
+  .lat.fun .stage.refused .refuse{padding-left:0}
+  .lat.fun .pool .mkt{width:100%;flex:none}.lat.fun .pool .mkt .seg{flex:1 1 auto;min-width:0;overflow-x:auto}
+  .lat.fun .pool .mkt .seg button{min-height:36px;padding:5px 8px}}
 """
 
 JS = r"""
@@ -111,11 +130,28 @@ export default function funnelStages(component) {
     try { const d = JSON.parse(e.dataTransfer.getData("text/plain") || "{}"); return d.type === "set" ? d.key : null; }
     catch (err) { return null; }
   }
+  // A Set this market can't use (12 Dec 2026): the stage shows a dashed amber outline and one line saying why, the
+  // pointer shows "not allowed", and the drop does nothing. Nothing else moves (the line sits in its own row).
+  function refuseNote(node, why) {
+    let r = node.querySelector(":scope > .refuse");
+    if (!r) { r = el("div", "refuse"); r.appendChild(ctParse('<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m4.9 4.9 14.2 14.2"></path></svg>')); r.appendChild(el("span", "", "")); node.appendChild(r); }
+    r.lastChild.textContent = why;
+  }
   function dropZone(node, onSet) {
-    node.addEventListener("dragover", (e) => { e.preventDefault(); node.classList.add("over"); });
-    node.addEventListener("dragleave", () => node.classList.remove("over"));
+    node.addEventListener("dragover", (e) => {
+      const d = window.__dragSet;
+      if (d && d.misfit) {                       // no preventDefault: the browser shows "not allowed" and won't drop
+        e.dataTransfer.dropEffect = "none";
+        node.classList.add("refused"); refuseNote(node, d.misfit);
+        return;
+      }
+      e.preventDefault(); node.classList.add("over");
+    });
+    node.addEventListener("dragleave", () => { node.classList.remove("over"); node.classList.remove("refused"); });
     node.addEventListener("drop", (e) => {
-      e.preventDefault(); node.classList.remove("over");
+      e.preventDefault(); node.classList.remove("over"); node.classList.remove("refused");
+      const d = window.__dragSet;
+      if (d && d.misfit) return;
       const key = dropped(e);
       if (key) onSet(key);
     });
@@ -171,6 +207,17 @@ export default function funnelStages(component) {
         lab.appendChild(sel_); ctrls.appendChild(lab);
         return sel_;
       };
+      if ((pl.markets || []).length) {            // the pool's market (12 Dec 2026): changing it is never blocked
+        const lab = el("span", "mkt"); lab.appendChild(el("span", "", T("Market")));
+        const seg = el("div", "seg"); seg.setAttribute("role", "radiogroup"); seg.setAttribute("aria-label", T("Market"));
+        pl.markets.forEach(([k, words]) => {
+          const b = button(words, "", () => { if (k !== pl.market) act("market", {market: k}); });
+          b.setAttribute("role", "radio"); b.setAttribute("aria-checked", k === pl.market ? "true" : "false");
+          if (k === pl.market) b.classList.add("on");
+          seg.appendChild(b);
+        });
+        lab.appendChild(seg); ctrls.appendChild(lab);
+      }
       const size = pick(T("Size"), pl.sizes || [], pl.top || 0);
       const vol = pick(T("Traded a day, at least"), pl.floors || [], pl.min_volume || 0);
       const wlab = el("label", "");
@@ -237,7 +284,7 @@ export default function funnelStages(component) {
   }
 
   stages.forEach((st, i) => {
-    const card = el("div", "stage" + (sel === i ? " sel" : ""));
+    const card = el("div", "stage" + (sel === i ? " sel" : "") + (st.misfit && !ro ? " fix" : ""));
     const inset = Math.round(i * 4 * (5 / Math.max(n, 3)));            // narrower down the funnel
     card.style.marginLeft = inset + "%"; card.style.marginRight = inset + "%";
     if (!ro) {
@@ -297,6 +344,17 @@ export default function funnelStages(component) {
       row.appendChild(up);
     }
     card.appendChild(row);
+    if (st.misfit && !ro) {                  // can't work for the pool's market: the reason and the fix, if there is one
+      row.classList.add("off");
+      const fx = el("div", "fixnote");
+      const w = el("span", "w"); w.appendChild(ctParse('<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg>')); w.appendChild(el("span", "", st.misfit)); fx.appendChild(w);
+      if (st.swap) {
+        const b = button("", st.swap, () => act("swap", {stage: i}), "ghost swap");
+        b.appendChild(ctParse('<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 4 7l4 4"></path><path d="M4 7h16"></path><path d="m16 21 4-4-4-4"></path><path d="M20 17H4"></path></svg>')); b.appendChild(el("span", "", st.swap));
+        fx.appendChild(b);
+      }
+      card.appendChild(fx);
+    }
     box.appendChild(card);
   });
   if (!full && !ro) {

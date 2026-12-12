@@ -1,0 +1,83 @@
+"""
+Which Sets can work for a funnel's market (12 Dec 2026, Angus: grey out Sets that can't work for the pool, refuse the
+drop, and offer a fix when the pool's market changes; docs/design/style_guide.md, "Not available here").
+
+Facts from the signal coverage check of 12 Dec 2026 (signal_coverage.py, every signal on three assets per market):
+- Forex has no volume in our prices (Yahoo reports 0 for currencies): relative volume, heavy-volume candle, Chaikin
+  money flow, on-balance volume and the volume profile can't be worked out, and VWAP quietly becomes a plain average.
+- Liquidations, funding, open interest, long/short ratio and crowding exist for crypto only.
+- Analyst momentum, earnings drift, insider buying, short squeeze and target room are for shares only.
+- The macro drivers (positioning, rate gap, stocks) are for commodities and currencies only.
+Sonar money flow is worked out from price alone, so it works everywhere.
+
+A Set that can't work for a market gets one reason, worded the same everywhere it is shown.
+"""
+
+from __future__ import annotations
+
+from i18n import t
+
+MARKETS = ("crypto", "equity", "commodity", "forex")
+MARKET_WORDS = {"crypto": "Crypto", "equity": "Stocks", "commodity": "Commodities", "forex": "Forex"}
+
+NEEDS_VOLUME = {"volume.relative", "volume.cmf", "volume.heavy_candle", "obv.balance", "level.volume_profile",
+                "level.avwap"}
+CRYPTO_ONLY = {"positioning.funding", "positioning.liquidation_levels", "positioning.liquidation_sweep",
+               "positioning.liquidations", "positioning.long_short", "positioning.oi_price", "insights.crowding"}
+STOCKS_ONLY = {"insights.analyst_momentum", "insights.earnings_drift", "insights.insider_buying", "insights.squeeze",
+               "insights.target_room"}
+CF_ONLY = {"drivers.positioning", "drivers.rate_gap", "drivers.stocks"}
+
+# Provided Sets with a version made for a market: (provided key, market) -> the key to use instead.
+ALTERNATIVES = {(f"demo:entry_{d}_1h", "forex"): f"demo:entry_{d}_1h_novol" for d in ("long", "short")}
+ALTERNATIVES.update({(f"demo:div_or_{s}_4h", "equity"): f"demo:div_or_{s}_4h_eq" for s in ("w", "m")})
+ALTERNATIVES.update({(f"demo:div_or_{s}_4h_eq", m): f"demo:div_or_{s}_4h" for s in ("w", "m")
+                     for m in ("crypto", "commodity", "forex")})
+ALTERNATIVES.update({(f"demo:entry_{d}_1h_novol", m): f"demo:entry_{d}_1h" for d in ("long", "short")
+                     for m in ("crypto", "equity", "commodity")})
+
+
+def signal_ids(doc: dict) -> list[str]:
+    """Every signal a Set reads: its own members and its Groups' members."""
+    out = [(m.get("ref") or {}).get("id") for m in doc.get("standalone") or []]
+    for g in doc.get("groups") or []:
+        out += [(m.get("ref") or {}).get("id") for m in (g.get("snapshot") or {}).get("members") or []]
+    return [x for x in out if x]
+
+
+def reason(signal_id: str, market: str) -> str | None:
+    """Why this signal can't work for this market, or None when it can."""
+    if signal_id in NEEDS_VOLUME and market == "forex":
+        return t("Not for Forex: needs volume")
+    if signal_id in CRYPTO_ONLY and market != "crypto":
+        return t("Crypto only")
+    if signal_id in STOCKS_ONLY and market != "equity":
+        return t("Stocks only")
+    if signal_id in CF_ONLY and market not in ("commodity", "forex"):
+        return t("Commodities and Forex only")
+    return None
+
+
+def misfit(doc: dict | None, market: str) -> str | None:
+    """The first reason this Set can't work for the market, or None."""
+    for sid in signal_ids(doc or {}):
+        why = reason(sid, market or "crypto")
+        if why:
+            return why
+    return None
+
+
+def stage_misfit(stage: dict, market: str) -> str | None:
+    """Why a stage can't work for the market: its Set, or a 12-hour check on stocks (a 12-hour candle is the day)."""
+    why = misfit(stage.get("set_body"), market)
+    if why:
+        return why
+    if (market or "crypto") == "equity" and stage.get("timeframe") == "12h":
+        return t("Stocks: no 12-hour candles")
+    return None
+
+
+def alternative(stage: dict, market: str) -> str | None:
+    """The provided Set to use instead, when the stage's provided Set has a version for this market."""
+    key = str((stage.get("set_source") or {}).get("provided") or "")
+    return ALTERNATIVES.get((key, market or "crypto"))

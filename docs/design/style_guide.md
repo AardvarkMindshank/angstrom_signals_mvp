@@ -53,11 +53,12 @@ One meaning per icon, everywhere:
 
 ## States
 
-- **Not available here**: the item at 50 % opacity, the ban icon where its action would be, a one-line muted reason.
+- **Not available here**: the item at 50 % opacity, the ban icon where its action would be, and a one-line reason as
+  text in --bad-ink (Angus, 12 Dec 2026: red text reads clearly as a warning). Red text only; never a red fill.
 - **Refused drop**: the browser's not-allowed cursor while dragging; the target stage keeps its look with a dashed
-  --warn outline and a one-line muted note (ban icon + reason) inside it, under its Set row; nothing else moves.
+  --warn outline and a one-line note (ban icon + reason in --bad-ink) inside it, under its Set row; nothing else moves.
 - **Needs fixing**: a 3 px --warn left line on the item, its broken part dimmed, and under it a note on the field grey
-  (--ang-field, so it stands apart from the gold Pool box): triangle-alert in --warn, the reason in normal text, and
+  (--ang-field, so it stands apart from the gold Pool box): triangle-alert in --warn, the reason in --bad-ink, and
   the fix as a `.ghost` button. Save is disabled, with one line above it naming what to fix ("Fix "Entry (1-hour)"
   to save."), never colour alone.
 - **Notes and readings**: plain text with a 7 px coloured dot (`.note.good` / `.note.bad`); the dot style (later in

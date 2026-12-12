@@ -435,16 +435,37 @@ def follow_all(f: dict, library: dict) -> None:
 
 def apply_action(f: dict, action: dict, choices: dict, library: dict, saved_sets: dict) -> str | None:
     """Apply one press on the stages board to the working copy f. Returns an error to show, or None."""
+    import market_fit
+
     op, stages = action.get("op"), f["stages"]
     i = action.get("stage")
+    market = f.get("market") or "crypto"
     if op == "pool":
         return set_pool(f, action)
-    if op in ("set", "move", "moveto", "remove", "tf", "label", "upgrade") and not (isinstance(i, int) and 0 <= i < len(stages)):
+    if op == "market":                     # the pool's market (12 Dec 2026): never blocked; stages that can't work
+        m = action.get("market")           # for it are marked with a fix (board_data), and saving waits for it
+        if m not in market_fit.MARKETS:
+            return t("That market isn't available.")
+        if m != market:
+            f["market"], f["pool"] = m, {}  # pool sizes differ by market: start from the whole list
+        return None
+    if op in ("set", "move", "moveto", "remove", "tf", "label", "upgrade", "swap") and not (isinstance(i, int) and 0 <= i < len(stages)):
         return t("That stage no longer exists.")
+    if op == "swap":                       # the fix offered on a stage that can't work for the market
+        alt = market_fit.alternative(stages[i], market)
+        if alt and alt in choices:
+            stages[i]["set_body"], stages[i]["set_source"] = _from_choice(alt, choices)
+        elif market == "equity" and stages[i].get("timeframe") == "12h":
+            stages[i]["timeframe"] = "1D"
+            follow(stages[i], f.get("direction") or "long", library)
+        return None
     if op in ("set", "add"):
         got = _from_choice(str(action.get("set")), choices)
         if got is None:
             return t("That Set is no longer available.")
+        why = market_fit.misfit(got[0], market)
+        if why:                            # the board refuses the drop already; this is the safety net
+            return why
         if op == "set":
             stages[i]["set_body"], stages[i]["set_source"] = got
             follow(stages[i], f.get("direction") or "long", library)
@@ -513,7 +534,10 @@ def pool_data(f: dict, readonly: bool = False) -> dict:
         summary = size_words(top) + (f" · {t('at least {v} traded a day', v=_money(vol))}" if vol else "")
     if readonly:
         summary = t("All eligible = {whole} that pass MarketNavi's data checks.", whole=whole)
+    import market_fit
+
     return {"top": top, "min_volume": vol, "watchlist_only": only, "summary": summary,
+            "market": market, "markets": [[m, t(market_fit.MARKET_WORDS[m])] for m in market_fit.MARKETS],
             # Commodities and Forex: 16 assets each and no comparable volume, so the whole list or your watchlist
             "sizes": [[n, size_words(n)] for n in ((0,) if cf else POOL_SIZES)],
             "floors": [[v, vol_words(v)] for v in ((0,) if cf else floors)],
@@ -539,17 +563,31 @@ def board_data(f: dict, choices: dict, library: dict, saved_sets: dict, show_pro
     import perspectives
     import prism_board as pb
 
+    import market_fit
+
+    market = f.get("market") or "crypto"
     stages = []
     for i, stage in enumerate(f["stages"]):
         doc = stage.get("set_body") or {}
         up = None if readonly else upgrade_for(stage, library, saved_sets)
         question, outcome = stage_question(i, f["stages"])
+        why = None if readonly else market_fit.stage_misfit(stage, market)
+        swap = None
+        if why:
+            alt = market_fit.alternative(stage, market)
+            if alt and alt in choices:
+                swap = t('Use “{name}”', name=(choices[alt].get("doc") or {}).get("name") or alt)
+            elif market == "equity" and stage.get("timeframe") == "12h":
+                swap = t("Check it daily")
         stages.append({"label": stage.get("label") or "", "timeframe": stage["timeframe"],
                        "question": question, "outcome": outcome,
                        "icon": fn.STAGE_ICONS[min(i, len(fn.STAGE_ICONS) - 1)],
                        "set_name": doc.get("name") or t("This stage's Set"), "set_line": str(doc.get("purpose") or ""), "tiles": canvas_tiles.tiles_of_doc(doc),
-                       "icons": perspectives.chips(doc), "upgrade": up[0] if up else None})
+                       "icons": perspectives.chips(doc), "upgrade": up[0] if up else None,
+                       "misfit": why, "swap": swap})
     listed = {"sets": [], "cards": None} if readonly else pb.set_list(choices, plan or "pro", display or "hide")
+    for s_ in listed["sets"]:                    # Sets this market's data can't answer: shown, but not usable here
+        s_["misfit"] = market_fit.misfit((choices.get(s_.get("key")) or {}).get("doc"), market)
     return {"library": {"sets": listed["sets"], "cards": listed["cards"],
                         "perspectives": [{"key": k, "icon": i, "hover": h} for k, i, h in perspectives.ICONS], "family_names": canvas_tiles.family_names()},
             "show_provided": show_provided, "stages": stages, "scope": scope, "readonly": readonly,

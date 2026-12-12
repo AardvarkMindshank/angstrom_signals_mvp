@@ -52,6 +52,12 @@ def validate(funnel: dict) -> tuple[list[str], list[str]]:
         if not sg.scannable(doc):
             blocks.append(f"{label}: the Set has no Yes/No decision, so it cannot be checked.")
             continue
+        import market_fit
+
+        why = market_fit.misfit(doc, market)       # a Set this market's data can't answer (12 Dec 2026)
+        if why:
+            blocks.append(t("Fix “{label}” to save: {why}.", label=label, why=why))
+            continue
         reads = set_timeframes(doc)
         if reads and reads != {tf}:
             words = ", ".join(WORDS.get(t, t) for t in sorted(reads, key=lambda t: ORDER.get(t, 9)))

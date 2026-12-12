@@ -21,6 +21,9 @@ CSS = lattice_component.CSS + """
 .lat.prism .pv span{cursor:help}
 .lat.prism .ev{margin-left:6px;font-size:13px;opacity:.75;cursor:help}
 .lat.prism .chip.focus{outline:2px solid #2563eb;outline-offset:1px}
+.lat .chip.misfit .nm>*:not(.why){opacity:.5}
+.lat .chip .why{color:var(--bad-ink,#7e1f28);font-size:12.5px;line-height:1.35;margin-top:4px}
+.lat .chip button.sq.ban{color:var(--grey,#8a94a3);border-color:rgba(127,127,127,.25);cursor:help}
 .lat.prism details.inside{margin-top:4px;font-size:12px}
 .lat.prism details.inside>summary{cursor:pointer;opacity:.8}
 .lat.prism details.inside .part{margin:6px 0 0;padding-left:8px;border-left:2px solid rgba(127,127,127,.3)}
@@ -194,10 +197,25 @@ SET_LIBRARY_JS = r"""
     g.title = item.tag_hover || ""; g.setAttribute("aria-label", item.tag_hover || item.tag);
     return g;
   }
+  // A Set the board says can't work here (s.misfit, e.g. "Not for Forex: needs volume"; 12 Dec 2026): the card stays,
+  // dimmed, with the reason in red text and the "not available" icon in the + button's place. It can still be
+  // dragged, so the stage it is dropped on can say why it is refused.
+  function misfitChip(c, nm, s, plus) {
+      if (!s.misfit) return plus;
+      c.classList.add("misfit");
+      nm.appendChild(el("div", "why", s.misfit));
+      const ban = button("", s.misfit, () => {}, "sq ban");
+      ban.appendChild(ctParse('<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m4.9 4.9 14.2 14.2"></path></svg>'));
+      return ban;
+  }
+  function dragInfo(s) {
+      window.__dragSet = {key: s.key, misfit: s.misfit || ""};
+  }
   function setChip(s) {
       const c = el("div", "chip" + (s.locked ? " locked" : ""));
       c.draggable = !s.locked;
-      if (!s.locked) c.addEventListener("dragstart", (e) => e.dataTransfer.setData("text/plain", JSON.stringify({type: "set", key: s.key})));
+      if (!s.locked) c.addEventListener("dragstart", (e) => { dragInfo(s); e.dataTransfer.setData("text/plain", JSON.stringify({type: "set", key: s.key})); });
+      c.addEventListener("dragend", () => { window.__dragSet = null; });
       const nm = el("div", "nm" + (s.locked ? " dim" : ""));
       if ((s.tiles || []).length) nm.appendChild(ctTiles(s.tiles, 212, 92));      // its signals' pictures, on top
       const title = el("div", "sname", s.name);
@@ -231,8 +249,9 @@ SET_LIBRARY_JS = r"""
       c.appendChild(nm);
       const tg = planTag(s);
       if (tg) c.appendChild(tg);
-      const plus = button("+", opts.addTitle(s), () => opts.onAdd(s), "sq");
+      let plus = button("+", opts.addTitle(s), () => opts.onAdd(s), "sq");
       if (s.locked || (opts.addDisabled && opts.addDisabled(s))) plus.disabled = true;
+      plus = misfitChip(c, nm, s, plus);
       c.appendChild(plus);
       return c;
   }
@@ -246,7 +265,8 @@ SET_LIBRARY_JS = r"""
       const s = bySet[member.key] || {key: member.key, name: card.name};
       const c = el("div", "chip card" + (card.locked ? " locked" : ""));
       c.draggable = !card.locked;
-      if (!card.locked) c.addEventListener("dragstart", (e) => e.dataTransfer.setData("text/plain", JSON.stringify({type: "set", key: member.key})));
+      if (!card.locked) c.addEventListener("dragstart", (e) => { dragInfo(s); e.dataTransfer.setData("text/plain", JSON.stringify({type: "set", key: member.key})); });
+      c.addEventListener("dragend", () => { window.__dragSet = null; });
       const nm = el("div", "nm");
       if ((s.tiles || []).length) nm.appendChild(ctTiles(s.tiles, 212, 92));      // its signals' pictures, on top
       const top = el("div", (card.locked ? "dim " : "") + "sname", card.name);
@@ -290,8 +310,9 @@ SET_LIBRARY_JS = r"""
       c.appendChild(nm);
       const tg = planTag(card);
       if (tg) c.appendChild(tg);
-      const plus = button("+", opts.addTitle(s), () => opts.onAdd(s), "sq");
+      let plus = button("+", opts.addTitle(s), () => opts.onAdd(s), "sq");
       if (card.locked || (opts.addDisabled && opts.addDisabled(s))) plus.disabled = true;
+      plus = misfitChip(c, nm, s, plus);
       c.appendChild(plus);
       return c;
   }
