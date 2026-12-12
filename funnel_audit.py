@@ -153,6 +153,9 @@ def main() -> int:
     from supabase import create_client
 
     db = create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SERVICE_ROLE_KEY"])
+    import tides_store
+
+    tides_store.configure(db)              # the Tides signals read the daily record too (12 Dec 2026)
     part = (os.environ.get("AUDIT_PART") or "db").strip()
     out = (db_part(db) if part == "db" else sets_part(db, part.split(":", 1)[1]) if part.startswith("sets:")
            else market_part(db, part))

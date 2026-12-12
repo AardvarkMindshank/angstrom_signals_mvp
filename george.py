@@ -451,6 +451,9 @@ def main() -> int:
     from supabase import create_client
 
     db = create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SERVICE_ROLE_KEY"])
+    import tides_store
+
+    tides_store.configure(db)              # the Tides signals read the daily record too (12 Dec 2026)
     data = build(fr.SupabaseStore(db), fr.default_evaluate(db), db, log=lambda m: print(m, flush=True))
     print(f"George: {len(data['opportunities'])} opportunities across {len(data['markets'])} markets")
     publish(db, data)

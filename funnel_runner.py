@@ -759,6 +759,9 @@ def main() -> int:
     from supabase import create_client
 
     supabase = create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SERVICE_ROLE_KEY"])
+    import tides_store
+
+    tides_store.configure(supabase)        # the Tides signals read the daily record too, not only the saved history
     try:
         print(run_all(SupabaseStore(supabase), default_evaluate(supabase), log=lambda m: print(m, flush=True),
                       only=(os.environ.get("FUNNEL_ID") or "").strip() or None))

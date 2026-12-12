@@ -206,6 +206,15 @@ def _warm_up():
                 print(f"warm-up: {name} failed ({type(exc).__name__})", flush=True)
         print(f"warm-up: modules loaded in {time.time() - started:.1f}s", flush=True)
     threading.Thread(target=warm, daemon=True).start()
+    try:          # the Tides signals read the daily record after 29 Oct 2024 from tides_daily (public read); without a
+        import tides_store     # client they only saw the saved history and answered "stale" (12 Dec 2026)
+        from supabase import create_client
+
+        url, key = os.environ.get("SUPABASE_URL", ""), os.environ.get("SUPABASE_ANON_KEY", "")
+        if url and key:
+            tides_store.configure(create_client(url, key))
+    except Exception as exc:
+        print(f"Tides daily record not connected ({type(exc).__name__})", flush=True)
     try:                                   # 📚 the order-book heatmap's recorder (Bitcoin and Ethereum)
         from service import orderbook
         orderbook.start()
