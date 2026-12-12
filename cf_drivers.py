@@ -25,6 +25,8 @@ import sys
 from datetime import date, datetime, timedelta, timezone
 
 BUCKET, PATH = "briefings", "drivers/cf_drivers.json"     # the public bucket the briefings use
+HISTORY_PATH = "drivers/cf_drivers_history.json"          # every value with when it was first seen (13 Dec 2026)
+HISTORY_KEEP = 520                                         # entries per asset and driver (10 years of weekly values)
 COT_URL = "https://publicreporting.cftc.gov/resource/6dca-aqww.json"     # legacy report, futures only
 FRED_URL = "https://api.stlouisfed.org/fred/series/observations"
 COT_WEEKS = 156                       # three years
@@ -238,6 +240,27 @@ def build(key: str, today: date | None = None, log=print) -> dict:
     return out
 
 
+def merge_history(history: dict, data: dict) -> dict:
+    """Add each new driver value to the history with the time this run first saw it, and stamp the newest values with
+    that time (13 Dec 2026). A driver's value counts only from when it was first seen: the CFTC's Tuesday positions
+    come out on Friday and the EIA's week on the next Wednesday, so the date a value describes is not when it was
+    known. The same value seen again keeps its first time."""
+    made = data.get("made_at")
+    assets = history.setdefault("assets", {})
+    for ticker, parts in (data.get("assets") or {}).items():
+        for part, d in parts.items():
+            past = assets.setdefault(ticker, {}).setdefault(part, [])
+            same = [e for e in past if e.get("as_of") == d.get("as_of") and e.get("reading") == d.get("reading")]
+            if same:
+                d["first_seen_at"] = same[0]["first_seen_at"]
+            else:
+                d["first_seen_at"] = made
+                past.append({k: v for k, v in d.items() if k != "weeks"})
+                del past[:-HISTORY_KEEP]
+    history["made_at"] = made
+    return history
+
+
 def main() -> int:
     key = os.environ.get("FRED_API_KEY", "")
     data = build(key)
@@ -253,9 +276,16 @@ def main() -> int:
     from supabase import create_client
 
     db = create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SERVICE_ROLE_KEY"])
-    db.storage.from_(BUCKET).upload(PATH, json.dumps(data).encode(), {"content-type": "application/json",
-                                                                               "upsert": "true", "cache-control": "600"})
-    print(f"Published {PATH}: {len(data['assets'])} assets")
+    try:
+        history = json.loads(db.storage.from_(BUCKET).download(HISTORY_PATH))
+    except Exception:
+        history = {}                                           # the first run starts the history
+    history = merge_history(history, data)
+    opts = {"content-type": "application/json", "upsert": "true", "cache-control": "600"}
+    db.storage.from_(BUCKET).upload(HISTORY_PATH, json.dumps(history).encode(), opts)
+    db.storage.from_(BUCKET).upload(PATH, json.dumps(data).encode(), opts)
+    n = sum(len(v) for a in history["assets"].values() for v in a.values())
+    print(f"Published {PATH}: {len(data['assets'])} assets; history {n} values")
     return 0
 
 

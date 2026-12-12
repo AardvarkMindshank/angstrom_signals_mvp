@@ -9,7 +9,7 @@ from __future__ import annotations
 import os
 import threading
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 FAPI = "https://fapi.binance.com"
 COINS = {"bitcoin": "BTCUSDT", "ethereum": "ETHUSDT", "solana": "SOLUSDT", "ripple": "XRPUSDT", "dogecoin": "DOGEUSDT",
@@ -87,8 +87,13 @@ def record_once(limit: int = 3) -> int:
                 for r in rows:
                     if r.get("crowding") is not None:
                         days[r["at"][:10]] = r["crowding"]
+                yesterday = (datetime.now(timezone.utc) - timedelta(days=1)).date().isoformat()
                 for day, v in days.items():
-                    db.table("insight_readings").upsert({"asset_key": f"Crypto|{coin_id}", "day": day, "crowding": v},
+                    # a day before yesterday written now (the first start fills Binance's 30 days) is rebuilt; today's
+                    # and yesterday's last hour are recorded. The table stamps the time
+                    # (sql/2027-01-28_insight_reading_times.sql).
+                    db.table("insight_readings").upsert({"asset_key": f"Crypto|{coin_id}", "day": day, "crowding": v,
+                                                         "rebuilt": day < yesterday},
                                                         on_conflict="asset_key,day").execute()
                 n += len(rows)
         except Exception as exc:

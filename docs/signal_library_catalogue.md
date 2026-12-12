@@ -180,7 +180,7 @@ Generated from the registry (`signal_library.REGISTRY.catalogue()`) by `signal_c
 - **Timeframes:** 1D · **Data:** drivers
 - **Calculation:** Big speculators' net position (long minus short contracts, CFTC Commitments of Traders) as a percentile of its last 3 years, turned into −100 (most short) .. +100 (most long). Weekly, as of Tuesday. For a pair quoted against the dollar the other way round (USD/JPY), the future is read upside down.
 - **Interpretation:** How one-sided speculators are. Near +100 or −100 is often read as a crowded trade.
-- **Limitations:** New in December 2026: the newest value only, recorded daily from then; not yet tested for what followed it. Commodities and currencies only.
+- **Limitations:** New in December 2026: each value counts from when it was first seen, recorded daily from 13 Dec 2026; not yet tested for what followed it. Commodities and currencies only.
 
 ### Rate gap trend — `drivers.rate_gap@1`
 
@@ -188,7 +188,7 @@ Generated from the registry (`signal_library.REGISTRY.catalogue()`) by `signal_c
 - **Timeframes:** 1D · **Data:** drivers
 - **Calculation:** The interest-rate gap between a pair's two currencies (base minus quote: the Fed's target, the ECB's deposit rate, others the 3-month interbank rate, from FRED) and its change over 3 months: one point of widening = +100, narrowing = −100.
 - **Interpretation:** Whether the rates are moving in the pair's favour (+) or against it (−). Currency pairs only.
-- **Limitations:** New in December 2026: the newest value only, recorded daily from then; not yet tested for what followed it. Commodities and currencies only.
+- **Limitations:** New in December 2026: each value counts from when it was first seen, recorded daily from 13 Dec 2026; not yet tested for what followed it. Commodities and currencies only.
 
 ### Stocks against normal — `drivers.stocks@1`
 
@@ -196,7 +196,7 @@ Generated from the registry (`signal_library.REGISTRY.catalogue()`) by `signal_c
 - **Timeframes:** 1D · **Data:** drivers
 - **Calculation:** US crude, gasoline or natural gas stocks (EIA, weekly) against the same week of the 5 years before: 10% above normal = −100, 10% below = +100.
 - **Interpretation:** Comfortable supply (−) or tight supply (+). Oil, gasoline and natural gas only.
-- **Limitations:** New in December 2026: the newest value only, recorded daily from then; not yet tested for what followed it. Commodities and currencies only.
+- **Limitations:** New in December 2026: each value counts from when it was first seen, recorded daily from 13 Dec 2026; not yet tested for what followed it. Commodities and currencies only.
 
 ### Crowding — `insights.crowding@1`
 

@@ -19,7 +19,7 @@ import math
 import time
 from datetime import date, datetime, timedelta, timezone
 
-DATA_VERSION = 3                   # 3: insider buys marked routine or out of pattern (6 Dec 2026); 2: earnings in New York time. Older stocks are redone at once
+DATA_VERSION = 4                   # 4: earnings record the day their move was known, for the rebuilt days (13 Dec 2026); 3: insider buys marked routine or out of pattern (6 Dec 2026); 2: earnings in New York time. Older stocks are redone at once
 STOCK_SECONDS = 20 * 3600          # each stock once a day (a little under, so the daily slot doesn't drift)
 COIN_SECONDS = 20 * 3600
 MARKET_SECONDS = 30 * 60
@@ -113,7 +113,8 @@ def earnings_reactions(reports: list[dict], closes: list[tuple[str, float]]) -> 
         else:
             a, b = (days[i - 1], days[i]) if i > 0 else (None, None)
         move = (px[b] / px[a] - 1) * 100 if a and b and px.get(a) else None
-        out.append({**r, "move": round(move, 2) if move is not None else None})
+        out.append({**r, "move": round(move, 2) if move is not None else None,
+                    "move_on": b if move is not None else None})   # the day whose close made the move known
     return out
 
 
@@ -455,11 +456,26 @@ def _save(supabase, key: str, kind: str, data: dict, redo: bool = False) -> None
     if kind == "stock":
         _backfill(supabase, key, data, now.date(), redo)
     if rd:
-        supabase.table("insight_readings").upsert({"asset_key": key, "day": now.date().isoformat(), **rd},
+        supabase.table("insight_readings").upsert({"asset_key": key, "day": now.date().isoformat(), **rd,
+                                                   "rebuilt": False},   # recorded today; the table stamps the time
                                                   on_conflict="asset_key,day").execute()
 
 
 BACKFILL_DAYS = 180
+
+
+def filed_by(trade_day: str) -> str:
+    """The day an insider's trade must be public by: 2 business days after it (the SEC's Form 4 deadline)."""
+    try:
+        d = date.fromisoformat(trade_day[:10])
+    except ValueError:
+        return "9999-12-31"
+    n = 0
+    while n < 2:
+        d += timedelta(days=1)
+        if d.weekday() < 5:
+            n += 1
+    return d.isoformat()
 
 
 def backfill_rows(d: dict, today: date, days: int = BACKFILL_DAYS) -> list[dict]:
@@ -471,24 +487,40 @@ def backfill_rows(d: dict, today: date, days: int = BACKFILL_DAYS) -> list[dict]
     for back in range(days, 0, -1):
         day = today - timedelta(days=back)
         acts = [x for x in a.get("actions") or [] if str(x.get("date") or "") <= day.isoformat()]
-        ins = [x for x in d.get("insiders") or [] if str(x.get("date") or "") <= day.isoformat()]
-        reps = [x for x in d.get("earnings") or [] if str(x.get("at") or "")[:10] < day.isoformat()]
+        # 13 Dec 2026: only what was public by the end of `day`. An insider's buy counts from 2 business days after
+        # the trade (the SEC's Form 4 deadline; the feed gives the trade date, not the filing date). A report counts
+        # once the close that made its first-day move known is in (move_on); older saved data without it is left out.
+        ins = [x for x in d.get("insiders") or [] if filed_by(str(x.get("date") or "")) <= day.isoformat()]
+        reps = [x for x in d.get("earnings") or [] if x.get("move_on") and str(x["move_on"]) <= day.isoformat()]
         row = {"day": day.isoformat(), "analyst_momentum": analyst_momentum(acts, day) if a.get("actions") else None,
                "insider_buying": insider_buying(ins, day) if d.get("insiders") is not None else None,
-               "earnings_drift": earnings_drift(reps, day) if reps else None}
-        if any(v is not None for k, v in row.items() if k != "day"):
+               "earnings_drift": earnings_drift(reps, day) if reps else None, "rebuilt": True}
+        if any(v is not None for k, v in row.items() if k not in ("day", "rebuilt")):
             out.append(row)
     return out
 
 
+def recorded_days(rows: list[dict]) -> set[str]:
+    """Days a rebuild must never overwrite (13 Dec 2026): rows recorded on the day. Rows written before the reading
+    times were kept (rebuilt is empty) count as recorded from the first day that has a reading a rebuild can't make
+    (target room or squeeze); earlier ones were the first rebuild and may be replaced."""
+    live = [str(r["day"])[:10] for r in rows if r.get("rebuilt") is False
+            or (r.get("rebuilt") is None and (r.get("target_room") is not None or r.get("squeeze") is not None))]
+    start = min(live) if live else None
+    return {str(r["day"])[:10] for r in rows if r.get("rebuilt") is False
+            or (r.get("rebuilt") is None and start is not None and str(r["day"])[:10] >= start)}
+
+
 def _backfill(supabase, key: str, data: dict, today: date, redo: bool = False) -> None:
     """Once per stock: when it has no readings yet, the rebuilt past days. With redo (the stock's facts were saved by
-    an older version of this file), the rebuilt days replace the earlier rebuild; today's recorded row is never touched."""
+    an older version of this file), the rebuilt days replace the earlier rebuild; a recorded day is never touched."""
     try:
-        have = supabase.table("insight_readings").select("day").eq("asset_key", key).limit(1).execute().data
+        have = (supabase.table("insight_readings").select("day,rebuilt,target_room,squeeze").eq("asset_key", key)
+                .order("day").limit(1000).execute().data or [])
         if have and not redo:
             return
-        rows = [{"asset_key": key, **r} for r in backfill_rows(data, today)]
+        keep = recorded_days(have)
+        rows = [{"asset_key": key, **r} for r in backfill_rows(data, today) if r["day"] not in keep]
         for i in range(0, len(rows), 200):
             supabase.table("insight_readings").upsert(rows[i:i + 200], on_conflict="asset_key,day", ignore_duplicates=not redo).execute()
     except Exception as exc:

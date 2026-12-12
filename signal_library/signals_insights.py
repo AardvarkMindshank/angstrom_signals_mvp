@@ -10,8 +10,9 @@ Groups, Sets, Radar and funnels:
     insights.crowding           coins: how one-sided the futures crowd is (−100 longs crowded … +100 shorts crowded)
 
 Each is one stored reading a day (insight_readings: asset_insights.py for the stocks, the data service's
-service/crowding.py hourly for coins). The newest row on or before the evaluation day is read; older than 4 days is
-stale. These are new and descriptive: none is in the certified replay set yet, so Soundings can test them only once
+service/crowding.py hourly for coins). The newest row known by the evaluation time is read (13 Dec 2026: from when its
+values were last written; a rebuilt row, or one from before the times were kept, from the end of its day); older than
+4 days is stale. These are new and descriptive: none is in the certified replay set yet, so Soundings can test them only once
 enough days are recorded and the replay suite covers them.
 """
 
@@ -65,6 +66,20 @@ def _rows(ctx) -> dict:
     return got
 
 
+def known_at(row: dict, day: pd.Timestamp) -> pd.Timestamp:
+    """When a stored reading became known (13 Dec 2026, sql/2027-01-28_insight_reading_times.sql): when its values
+    were last written, for a row recorded on the day; the end of its day for a row rebuilt from a feed's history (it
+    uses only facts public by then) or written before the times were kept."""
+    end = day + pd.Timedelta(days=1)
+    if row.get("rebuilt") is True or not row.get("updated_at"):
+        return end
+    try:
+        t = pd.Timestamp(str(row["updated_at"]))
+    except (TypeError, ValueError):
+        return end
+    return t.tz_localize("UTC") if t.tzinfo is None else t.tz_convert("UTC")
+
+
 def _evaluate(ctx, column: str, stocks_only: bool = True) -> SignalResult:
     if stocks_only and ctx.kind != "equity":
         return SignalResult(ref={}, subject=ctx.subject, status=MISSING, notes=["This reading is for stocks only."])
@@ -80,19 +95,20 @@ def _evaluate(ctx, column: str, stocks_only: bool = True) -> SignalResult:
             d = pd.Timestamp(str(r["day"])[:10], tz="UTC")
         except (TypeError, ValueError, KeyError):
             continue
-        if d <= today:
-            pts.append((d, float(r[column])))
+        known = known_at(r, d)
+        if known <= ctx.now:                      # only what was known by this moment (13 Dec 2026)
+            pts.append((d, float(r[column]), known, r.get("rebuilt") is True))
     if not pts:
         return SignalResult(ref={}, subject=ctx.subject, status=MISSING, notes=[f"No {column.replace('_', ' ')} reading recorded by {iso(ctx.now)}."])
-    day, v = pts[-1]
+    day, v, known, rebuilt = pts[-1]
     week = [p for p in pts if p[0] <= day - pd.Timedelta(days=7)]
     age = (today - day).days
     value = {"score": round(v, 2), "standard_score": round(v / 100, 4), "change_7d": round(v - week[-1][1], 2) if week else None, "age_days": age, "day": str(day.date()),
              "recent": [{"day": str(p[0].date()), "score": p[1]} for p in pts[-10:]]}
     stale = age > STALE_DAYS
     return SignalResult(ref={}, subject=ctx.subject, status=STALE if stale else OK, confirmation=CONFIRMED, value=value,
-                        observed_at=iso(day), available_at=iso(day),
-                        evidence={"readings": len(pts)}, provenance=[SOURCE],
+                        observed_at=iso(day), available_at=iso(known), backfilled=rebuilt,
+                        evidence={"readings": len(pts), "rebuilt": rebuilt}, provenance=[SOURCE],
                         notes=[f"The newest reading is {age} days old (stale after {STALE_DAYS})."] if stale else [])
 
 

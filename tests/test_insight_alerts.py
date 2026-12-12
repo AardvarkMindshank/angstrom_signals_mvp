@@ -51,9 +51,10 @@ def test_crowd_message():
 def test_backfill_rebuilds_three_readings_from_the_feeds_history():
     d = {"analysts": {"actions": [{"date": "2026-11-20", "action": "up"}]},
          "insiders": [{"date": "2026-10-01", "kind": "buy", "name": "A", "value": 2e5}],
-         "earnings": [{"at": "2026-10-30T20:00:00", "actual": 1.2, "surprise": 5.0, "move": 3.0}]}
+         "earnings": [{"at": "2026-10-30T20:00:00", "actual": 1.2, "surprise": 5.0, "move": 3.0, "move_on": "2026-10-31"}]}
     rows = {r["day"]: r for r in ai.backfill_rows(d, TODAY, days=60)}
     assert rows["2026-11-25"]["analyst_momentum"] == 20 and rows["2026-11-19"]["analyst_momentum"] is None
     assert rows["2026-10-15"]["insider_buying"] > 0
     assert rows["2026-11-01"]["earnings_drift"] > 0 and "2026-10-29" not in rows or rows["2026-10-29"]["earnings_drift"] is None
-    assert all(set(r) == {"day", "analyst_momentum", "insider_buying", "earnings_drift"} for r in rows.values())
+    assert all(set(r) == {"day", "analyst_momentum", "insider_buying", "earnings_drift", "rebuilt"} for r in rows.values())
+    assert all(r["rebuilt"] is True for r in rows.values())

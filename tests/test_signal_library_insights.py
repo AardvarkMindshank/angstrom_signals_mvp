@@ -8,6 +8,7 @@ from signal_library.core import SignalRef
 
 def _run(kind, aid, sig, rows, now="2026-12-06T12:00:00Z"):
     si.LOADER = lambda key: {"rows": rows}
+    sl.engine.clear_cache()
     try:
         ctx = sl.DataContext(kind, aid, candle_loader=lambda *a: {"error": "none"}, now=now)
         ref = SignalRef.make(sl.REGISTRY.get(sig, 1), "1D")
@@ -26,4 +27,5 @@ def test_stale_after_four_days_and_stocks_only():
     r = _run("equity", "AAPL", "insights.squeeze", [{"day": "2026-11-25", "squeeze": 40}])
     assert r.status == "stale"
     assert _run("crypto", "bitcoin", "insights.squeeze", [{"day": "2026-12-06", "squeeze": 40}]).status == "missing_data"
-    assert _run("crypto", "bitcoin", "insights.crowding", [{"day": "2026-12-06", "crowding": -64}]).value["score"] == -64
+    assert _run("crypto", "bitcoin", "insights.crowding",
+                [{"day": "2026-12-06", "crowding": -64, "updated_at": "2026-12-06T10:00:00+00:00"}]).value["score"] == -64

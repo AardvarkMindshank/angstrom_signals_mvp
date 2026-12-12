@@ -8,8 +8,9 @@
     drivers.seasonal      how one-sided this calendar month has been over the years, from the asset's own weekly
                           closes (so it can be replayed and studied), −100..+100
 
-The first three read the daily drivers file (cf_drivers.py, the public briefings bucket): the newest values only, so
-a past date reads the newest value then known and is marked stale once old. Commodities and currencies only; on a coin
+The first three read the daily drivers file (cf_drivers.py, the public briefings bucket) and, since 13 Dec 2026, its
+history: each value counts only from when it was first seen (a CFTC Tuesday is published on Friday, an EIA week the
+next Wednesday), so a past date reads the value known then; before the history begins it answers Missing. Commodities and currencies only; on a coin
 or a share they answer Missing, said in their notes.
 """
 
@@ -29,7 +30,11 @@ PATH = "storage/v1/object/public/briefings/drivers/cf_drivers.json"
 _CACHE: dict = {"at": 0.0, "data": None}
 
 
+HISTORY = "storage/v1/object/public/briefings/drivers/cf_drivers_history.json"
+
+
 def default_loader() -> dict:
+    """The newest values, plus (13 Dec 2026) their history with when each was first seen, as "history"."""
     import requests
 
     url = os.environ.get("SUPABASE_URL", "").rstrip("/")
@@ -39,7 +44,13 @@ def default_loader() -> dict:
         return _CACHE["data"]
     r = requests.get(f"{url}/{PATH}", timeout=30)
     r.raise_for_status()
-    _CACHE.update(at=time.time(), data=json.loads(r.text))
+    data = json.loads(r.text)
+    try:
+        h = requests.get(f"{url}/{HISTORY}", timeout=30)
+        data["history"] = json.loads(h.text) if h.ok else {}
+    except Exception:
+        data["history"] = {}
+    _CACHE.update(at=time.time(), data=data)
     return _CACHE["data"]
 
 
@@ -55,6 +66,16 @@ def _ticker(ctx) -> str | None:
     return t if t in cf_markets.assets() else None
 
 
+def _seen(entry: dict):
+    try:
+        t = pd.Timestamp(str(entry.get("first_seen_at")))
+    except (TypeError, ValueError):
+        return None
+    if pd.isna(t):
+        return None
+    return t.tz_localize("UTC") if t.tzinfo is None else t.tz_convert("UTC")
+
+
 def _from_file(ctx, part: str, stale_days: int, extra) -> SignalResult:
     t = _ticker(ctx)
     if not t:
@@ -68,22 +89,35 @@ def _from_file(ctx, part: str, stale_days: int, extra) -> SignalResult:
         memo["drivers"] = data
     if data.get("error"):
         return SignalResult(ref={}, subject=ctx.subject, status=MISSING, notes=[data["error"]])
-    d = ((data.get("assets") or {}).get(t) or {}).get(part)
-    if not d:
+    newest = ((data.get("assets") or {}).get(t) or {}).get(part)
+    if not newest:
         return SignalResult(ref={}, subject=ctx.subject, status=MISSING, notes=[f"No {part} reading for {t}."])
+    # 13 Dec 2026: a value counts only from when it was first seen (the history, cf_drivers.merge_history). Without a
+    # history yet, the newest value counts from when the file was made.
+    past = (((data.get("history") or {}).get("assets") or {}).get(t) or {}).get(part) or []
+    if not past:
+        past = [{**newest, "first_seen_at": newest.get("first_seen_at") or data.get("made_at")}]
+    known = [e for e in past if _seen(e) is not None and _seen(e) <= ctx.now]
+    if not known:
+        return SignalResult(ref={}, subject=ctx.subject, status=MISSING,
+                            notes=[f"No {part} reading for {t} known by {iso(ctx.now)}."])
+    d = max(known, key=lambda e: (str(e.get("as_of")), _seen(e)))
+    if d.get("as_of") == newest.get("as_of") and d.get("reading") == newest.get("reading"):
+        d = {**newest, **d}                       # the newest values keep their extra detail (e.g. 12 weeks)
+    seen = _seen(d)
     day = pd.Timestamp(str(d.get("as_of"))[:10], tz="UTC")
     age = int((ctx.now.normalize() - day).days)
     value = {"score": d["reading"], "standard_score": round(d["reading"] / 100, 4), "age_days": age,
              "day": str(day.date()), **extra(d)}
     stale = age > stale_days
     return SignalResult(ref={}, subject=ctx.subject, status=STALE if stale else OK, confirmation=CONFIRMED, value=value,
-                        observed_at=iso(day), available_at=iso(day), provenance=[SOURCE],
+                        observed_at=iso(day), available_at=iso(seen), provenance=[SOURCE],
                         notes=[f"The newest reading is {age} days old (stale after {stale_days})."] if stale else [])
 
 
 COMMON = dict(output=OBSERVATION, timeframes=("1D",), unit="score", scope=SCOPE_ASSET, category="positioning",
-              limitations="New in December 2026: the newest value only, recorded daily from then; not yet tested for "
-                          "what followed it. Commodities and currencies only.")
+              limitations="New in December 2026: each value counts from when it was first seen, recorded daily from 13 "
+                          "Dec 2026; not yet tested for what followed it. Commodities and currencies only.")
 
 
 @signal(id="drivers.positioning", version=1, name="Speculator positioning", requires=("drivers",), **COMMON,
