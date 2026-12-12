@@ -366,6 +366,14 @@ def probe_crypto(supabase, coin_id: str) -> None:
         return out
     data_fetchers._fetch_crypto = traced
     bn.KNOWN_PAIRS.clear()
+    funnel_view.load_universe(supabase, "crypto")      # as watched_by_funnels does in the worker
+    real_klines = bn.klines
+    def tk(pair, *a, **k):
+        out = real_klines(pair, *a, **k)
+        if "EDEN" in pair:
+            print(f"TRACE klines {pair}: {None if out is None else len(out)}")
+        return out
+    bn.klines = tk
     full = {k: v for k, v in cat.items() if k[0] == "Crypto"}
     print(f"Replaying the worker's crypto pass: {len(full)} coins")
     sr.refresh_price_catalog(supabase, full, 500)
