@@ -32,7 +32,8 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           AUDIT_PART: ${{ matrix.part }}
-        run: python -u funnel_audit.py
+        run: |
+          if [ "$AUDIT_PART" = "coverage" ]; then python -u signal_coverage.py; else python -u funnel_audit.py; fi
       - uses: actions/upload-artifact@v5
         if: always()
         with:
