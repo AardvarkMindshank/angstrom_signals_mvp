@@ -39,8 +39,6 @@ def validate(funnel: dict) -> tuple[list[str], list[str]]:
         if tf not in TIMEFRAMES:
             blocks.append(f"{label}: choose when it is checked (15 minutes to weekly).")
             continue
-        if market == "equity" and tf == "12h":
-            blocks.append(f"{label}: equities trade 6½ hours a day, so a 12-hour check is the daily one; use daily.")
         doc = stage.get("set_body")
         if not isinstance(doc, dict):
             blocks.append(f"{label}: choose a Set.")
@@ -54,9 +52,8 @@ def validate(funnel: dict) -> tuple[list[str], list[str]]:
             continue
         import market_fit
 
-        why = market_fit.misfit(doc, market)       # a Set this market's data can't answer (12 Dec 2026)
-        if why:
-            blocks.append(t("Fix “{label}” to save: {why}.", label=label, why=why))
+        if market_fit.stage_misfit(stage, market):  # can't work for this market (12 Dec 2026): the stage says why
+            blocks.append(t("Fix “{label}” to save.", label=label))
             continue
         reads = set_timeframes(doc)
         if reads and reads != {tf}:

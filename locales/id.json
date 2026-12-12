@@ -4528,9 +4528,14 @@
   "That market isn't available.": "Pasar itu tidak tersedia.",
   "Use “{name}”": "Gunakan “{name}”",
   "Check it daily": "Periksa harian",
-  "Fix “{label}” to save: {why}.": "Perbaiki “{label}” untuk menyimpan: {why}.",
   "Not for Forex: needs volume": "Bukan untuk Forex: butuh volume",
   "Stocks only": "Khusus saham",
   "Commodities and Forex only": "Khusus komoditas dan Forex",
-  "Stocks: no 12-hour candles": "Saham: tidak ada candle 12 jam"
+  "Stocks: no 12-hour candles": "Saham: tidak ada candle 12 jam",
+  "A saved funnel keeps its market: make a copy to use it on another market.": "Corong yang tersimpan tetap memakai pasarnya: buat salinan untuk memakainya di pasar lain.",
+  "No fix is offered for this stage: pick another Set or remove the stage.": "Tidak ada perbaikan untuk tahap ini: pilih Set lain atau hapus tahap ini.",
+  "Remove it: an earlier stage already checks this daily": "Hapus: tahap sebelumnya sudah memeriksa ini harian",
+  "Daily check": "Pemeriksaan harian",
+  "Fix “{label}” to save.": "Perbaiki “{label}” untuk menyimpan.",
+  "Commodities and Forex: only the “Follow the trend” funnel, for now": "Komoditas dan Forex: hanya corong “Ikuti tren”, untuk saat ini"
 }

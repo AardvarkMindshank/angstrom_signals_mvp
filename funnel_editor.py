@@ -424,6 +424,10 @@ def follow(stage: dict, direction: str, library: dict) -> None:
     if not key or key not in library:
         return
     want = set_cards.resolve(key, direction, stage.get("timeframe"))
+    for tail in ("_novol", "_eq"):          # a provided Set's market version (no volume, stocks) keeps its tail
+        if want == key and key.endswith(tail):
+            twin = set_cards.resolve(key[:-len(tail)], direction, stage.get("timeframe")) + tail
+            want = twin if twin in library else key
     if want != key and want in library:
         stage["set_body"], stage["set_source"] = copy.deepcopy(library[want]), {"provided": want}
 
@@ -442,22 +446,29 @@ def apply_action(f: dict, action: dict, choices: dict, library: dict, saved_sets
     market = f.get("market") or "crypto"
     if op == "pool":
         return set_pool(f, action)
-    if op == "market":                     # the pool's market (12 Dec 2026): never blocked; stages that can't work
-        m = action.get("market")           # for it are marked with a fix (board_data), and saving waits for it
-        if m not in market_fit.MARKETS:
+    if op == "market":                     # the pool's market (12 Dec 2026), while the funnel is new; stages that
+        m = action.get("market")           # can't work for it are marked with a fix (board_data); saving waits
+        if m not in market_fit.MARKETS or m not in markets_open(f):
             return t("That market isn't available.")
-        if m != market:
-            f["market"], f["pool"] = m, {}  # pool sizes differ by market: start from the whole list
+        if f.get("id"):
+            return t("A saved funnel keeps its market: make a copy to use it on another market.")
+        if m != market:                    # sizes and volume floors differ by market; your watchlist choice stays
+            f["market"] = m
+            f["pool"] = {"watchlist_only": True} if (f.get("pool") or {}).get("watchlist_only") else {}
         return None
     if op in ("set", "move", "moveto", "remove", "tf", "label", "upgrade", "swap") and not (isinstance(i, int) and 0 <= i < len(stages)):
         return t("That stage no longer exists.")
     if op == "swap":                       # the fix offered on a stage that can't work for the market
-        alt = market_fit.alternative(stages[i], market)
-        if alt and alt in choices:
-            stages[i]["set_body"], stages[i]["set_source"] = _from_choice(alt, choices)
-        elif market == "equity" and stages[i].get("timeframe") == "12h":
-            stages[i]["timeframe"] = "1D"
-            follow(stages[i], f.get("direction") or "long", library)
+        fix = swap_for(f, i, choices, library)
+        if fix is None:
+            return t("No fix is offered for this stage: pick another Set or remove the stage.")
+        kind, new = fix
+        if kind == "remove":
+            if len(stages) <= MIN_STAGES:
+                return t('A funnel needs at least {MIN_STAGES} stages.', MIN_STAGES=MIN_STAGES)
+            stages.pop(i)
+        else:
+            stages[i] = new
         return None
     if op in ("set", "add"):
         got = _from_choice(str(action.get("set")), choices)
@@ -494,6 +505,8 @@ def apply_action(f: dict, action: dict, choices: dict, library: dict, saved_sets
     if op == "tf":
         if action.get("tf") not in fs.TIMEFRAMES:
             return t("That timeframe isn't available.")
+        if market == "equity" and action["tf"] == "12h":
+            return t("Stocks: no 12-hour candles")
         stages[i]["timeframe"] = action["tf"]
         follow(stages[i], f.get("direction") or "long", library)
         return None
@@ -514,6 +527,40 @@ POOL_FLOORS = (0, 250_000, 1_000_000, 5_000_000, 20_000_000, 100_000_000)
 
 def _money(v: int) -> str:
     return f"${v / 1e6:g}M" if v >= 1e6 else f"${v / 1e3:g}k"
+
+
+def markets_open(f: dict) -> tuple[str, ...]:
+    """Markets this funnel may use: Commodities and Forex take the Trend funnel only for now (9 Dec 2026)."""
+    import market_fit
+
+    trend = ft.kind_of(f.get("stages") or []) == "trend"
+    return tuple(m for m in market_fit.MARKETS if trend or m not in ("commodity", "forex"))
+
+
+def swap_for(f: dict, i: int, choices: dict, library: dict) -> tuple[str, dict | None] | None:
+    """The fix for stage i when it can't work for the funnel's market: ("set", the stage with the provided Set made for
+    this market), ("daily", the stage checked daily instead of every 12 hours, for stocks) or ("remove", None) when
+    the daily version would only repeat an earlier stage. None when there is no fix to offer."""
+    import market_fit
+
+    market, stage = f.get("market") or "crypto", f["stages"][i]
+    alt = market_fit.alternative(stage, market)
+    if alt and alt in choices:
+        new = dict(stage)
+        new["set_body"], new["set_source"] = _from_choice(alt, choices)
+        return "set", new
+    if market == "equity" and stage.get("timeframe") == "12h":
+        new = copy.deepcopy(stage)
+        new["timeframe"] = "1D"
+        follow(new, f.get("direction") or "long", library)
+        if market_fit.stage_misfit(new, market):
+            return None
+        if any(s.get("timeframe") == "1D" and s.get("set_body") == new.get("set_body") for s in f["stages"][:i]):
+            return "remove", None          # the daily version would only repeat an earlier stage
+        if "12" in str(new.get("label") or ""):
+            new["label"] = t("Daily check")
+        return "daily", new
+    return None
 
 
 def pool_data(f: dict, readonly: bool = False) -> dict:
@@ -537,7 +584,11 @@ def pool_data(f: dict, readonly: bool = False) -> dict:
     import market_fit
 
     return {"top": top, "min_volume": vol, "watchlist_only": only, "summary": summary,
-            "market": market, "markets": [[m, t(market_fit.MARKET_WORDS[m])] for m in market_fit.MARKETS],
+            "market": market, "markets": [[m, t(market_fit.MARKET_WORDS[m])] + ([] if m in markets_open(f) else
+                                           [t("Commodities and Forex: only the “Follow the trend” funnel, for now")])
+                                          for m in market_fit.MARKETS],
+            "market_fixed": bool(f.get("id")),
+            "market_note": t("A saved funnel keeps its market: make a copy to use it on another market."),
             # Commodities and Forex: 16 assets each and no comparable volume, so the whole list or your watchlist
             "sizes": [[n, size_words(n)] for n in ((0,) if cf else POOL_SIZES)],
             "floors": [[v, vol_words(v)] for v in ((0,) if cf else floors)],
@@ -574,11 +625,12 @@ def board_data(f: dict, choices: dict, library: dict, saved_sets: dict, show_pro
         why = None if readonly else market_fit.stage_misfit(stage, market)
         swap = None
         if why:
-            alt = market_fit.alternative(stage, market)
-            if alt and alt in choices:
-                swap = t('Use “{name}”', name=(choices[alt].get("doc") or {}).get("name") or alt)
-            elif market == "equity" and stage.get("timeframe") == "12h":
-                swap = t("Check it daily")
+            fix = swap_for(f, i, choices, library)
+            if fix and fix[0] == "remove":
+                swap = t("Remove it: an earlier stage already checks this daily") if len(f["stages"]) > MIN_STAGES else None
+            elif fix:
+                swap = (t('Use “{name}”', name=fix[1]["set_body"].get("name") or "") if fix[0] == "set"
+                        else t("Check it daily"))
         stages.append({"label": stage.get("label") or "", "timeframe": stage["timeframe"],
                        "question": question, "outcome": outcome,
                        "icon": fn.STAGE_ICONS[min(i, len(fn.STAGE_ICONS) - 1)],
@@ -592,7 +644,8 @@ def board_data(f: dict, choices: dict, library: dict, saved_sets: dict, show_pro
                         "perspectives": [{"key": k, "icon": i, "hover": h} for k, i, h in perspectives.ICONS], "family_names": canvas_tiles.family_names()},
             "show_provided": show_provided, "stages": stages, "scope": scope, "readonly": readonly,
             "pool": pool_data(f, readonly),
-            "timeframes": [[tf, TF_LABELS[tf]] for tf in fs.TIMEFRAMES],
+            "timeframes": [[tf, TF_LABELS[tf]] + ([t("Stocks: no 12-hour candles")] if market == "equity" and tf == "12h" else [])
+                           for tf in fs.TIMEFRAMES],
             "min_stages": MIN_STAGES, "max_stages": MAX_STAGES,
             "intro": t("Widest at the top: each stage checks only what passed the ones above it.")}
 

@@ -4528,9 +4528,14 @@
   "That market isn't available.": "Ce marché n'est pas disponible.",
   "Use “{name}”": "Utiliser « {name} »",
   "Check it daily": "Vérifier chaque jour",
-  "Fix “{label}” to save: {why}.": "Corrigez « {label} » pour enregistrer : {why}.",
   "Not for Forex: needs volume": "Pas pour le Forex : il faut du volume",
   "Stocks only": "Actions uniquement",
   "Commodities and Forex only": "Matières premières et Forex uniquement",
-  "Stocks: no 12-hour candles": "Actions : pas de bougies de 12 heures"
+  "Stocks: no 12-hour candles": "Actions : pas de bougies de 12 heures",
+  "A saved funnel keeps its market: make a copy to use it on another market.": "Un entonnoir enregistré garde son marché : faites-en une copie pour l'utiliser sur un autre marché.",
+  "No fix is offered for this stage: pick another Set or remove the stage.": "Aucune correction n'est proposée pour cette étape : choisissez un autre Set ou supprimez l'étape.",
+  "Remove it: an earlier stage already checks this daily": "La supprimer : une étape précédente vérifie déjà cela chaque jour",
+  "Daily check": "Vérification quotidienne",
+  "Fix “{label}” to save.": "Corrigez « {label} » pour enregistrer.",
+  "Commodities and Forex: only the “Follow the trend” funnel, for now": "Matières premières et Forex : uniquement l'entonnoir « Suivre la tendance », pour l'instant"
 }

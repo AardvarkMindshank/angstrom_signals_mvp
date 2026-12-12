@@ -67,14 +67,17 @@ CSS = prism_component.CSS + """
 .lat.fun .pool .mkt .seg button.on{background:var(--ang-surface,#fff);color:var(--ang-text,#061a32);box-shadow:0 1px 2px rgba(6,26,50,.15)}
 .lat.fun .stage.refused{outline:1.5px dashed var(--warn,#c2620a);outline-offset:-1px;background:rgba(127,127,127,.07)}
 .lat.fun .stage .refuse,.lat.fun .addstage .refuse{display:none}
-.lat.fun .stage.refused .refuse,.lat.fun .addstage.refused .refuse{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--bad-ink,#7e1f28);padding-left:34px}
+.lat.fun .stage.refused .refuse,.lat.fun .addstage.refused .refuse{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--bad-ink,#7e1f28);position:absolute;left:12px;right:12px;bottom:8px;padding:6px 10px;border-radius:10px;background:var(--ang-field,#f4f6f9);border:1px solid var(--ang-border,#eef1f5);pointer-events:none;z-index:2;box-shadow:0 1px 3px rgba(6,26,50,.12)}
+.lat.fun .refuse svg{flex:none}
+.lat.fun .pool .mkt .seg button.off{opacity:.45;cursor:not-allowed}
 .lat.fun .addstage.refused{border-color:var(--warn,#c2620a)}
 .lat.fun .stage.fix{box-shadow:inset 3px 0 0 var(--warn,#c2620a)}
 .lat.fun .stage .setrow.off{opacity:.5}
 .lat.fun .stage.grab .fixnote{margin-left:66px}
-.lat.fun .stage .fixnote{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-left:34px;padding:8px 10px;border-radius:10px;background:var(--ang-surface,#fff);border:1px solid var(--ang-border,#eef1f5)}
+.lat.fun .stage .fixnote{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-left:34px;padding:8px 10px;border-radius:10px;background:var(--ang-field,#f4f6f9);border:1px solid var(--ang-border,#eef1f5)}
 .lat.fun .stage .fixnote .w{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--bad-ink,#7e1f28)}
 .lat.fun .stage .fixnote .w svg{color:var(--warn,#c2620a);flex:none}
+.lat.fun .stage .fixnote button.swap svg{flex:none}
 .lat.fun .stage .fixnote button.swap{margin-left:auto;display:inline-flex;gap:6px;align-items:center;width:auto;min-height:36px;padding:6px 14px;border-radius:999px;font-weight:600;font-size:13px;white-space:normal;text-align:left}
 .lat.fun.ro .stage{cursor:default}
 .lat.fun .stage .tfro{font-size:13px;opacity:.8}
@@ -85,9 +88,9 @@ CSS = prism_component.CSS + """
   .lat.fun .stage .grip{min-width:40px;min-height:44px}.lat.fun .stage .ctl{width:auto;margin-left:auto}
   .lat.fun .stage .ctl button.bin{width:44px;min-height:44px;flex:none}
   .lat.fun .stage .fixnote,.lat.fun .stage.grab .fixnote{margin-left:0}.lat.fun .stage .fixnote button.swap{margin-left:0;min-height:44px}
-  .lat.fun .stage.refused .refuse{padding-left:0}
   .lat.fun .pool .mkt{width:100%;flex:none}.lat.fun .pool .mkt .seg{flex:1 1 auto;min-width:0;overflow-x:auto}
   .lat.fun .pool .mkt .seg button{min-height:36px;padding:5px 8px}}
+@media (pointer:coarse){.lat.fun .pool .mkt .seg button{min-height:40px}}
 """
 
 JS = r"""
@@ -131,7 +134,7 @@ export default function funnelStages(component) {
     catch (err) { return null; }
   }
   // A Set this market can't use (12 Dec 2026): the stage shows a dashed amber outline and one line saying why, the
-  // pointer shows "not allowed", and the drop does nothing. Nothing else moves (the line sits in its own row).
+  // pointer shows "not allowed", and the drop does nothing. Nothing else moves (the line sits over the bottom of the card).
   function refuseNote(node, why) {
     let r = node.querySelector(":scope > .refuse");
     if (!r) { r = el("div", "refuse"); r.appendChild(ctParse('<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m4.9 4.9 14.2 14.2"></path></svg>')); r.appendChild(el("span", "", "")); node.appendChild(r); }
@@ -207,13 +210,19 @@ export default function funnelStages(component) {
         lab.appendChild(sel_); ctrls.appendChild(lab);
         return sel_;
       };
-      if ((pl.markets || []).length) {            // the pool's market (12 Dec 2026): changing it is never blocked
+      if ((pl.markets || []).length && pl.market_fixed) {   // a saved funnel keeps its market (copy it to change)
+        const lab = el("span", "mkt"); lab.appendChild(el("span", "", T("Market")));
+        const w = pl.markets.find(([k]) => k === pl.market);
+        const ro_ = el("span", "ro", w ? w[1] : pl.market); ro_.title = pl.market_note || ""; lab.appendChild(ro_);
+        ctrls.appendChild(lab);
+      } else if ((pl.markets || []).length) {      // the pool's market (12 Dec 2026), while the funnel is new
         const lab = el("span", "mkt"); lab.appendChild(el("span", "", T("Market")));
         const seg = el("div", "seg"); seg.setAttribute("role", "radiogroup"); seg.setAttribute("aria-label", T("Market"));
-        pl.markets.forEach(([k, words]) => {
-          const b = button(words, "", () => { if (k !== pl.market) act("market", {market: k}); });
+        pl.markets.forEach(([k, words, closed]) => {
+          const b = button(words, closed || "", () => { if (k !== pl.market && !closed) act("market", {market: k}); });
           b.setAttribute("role", "radio"); b.setAttribute("aria-checked", k === pl.market ? "true" : "false");
           if (k === pl.market) b.classList.add("on");
+          if (closed && k !== pl.market) { b.classList.add("off"); b.setAttribute("aria-disabled", "true"); }
           seg.appendChild(b);
         });
         lab.appendChild(seg); ctrls.appendChild(lab);
@@ -310,7 +319,11 @@ export default function funnelStages(component) {
     const tf = el("select", "");
     tf.title = T("When this stage is checked: at each close of this candle (the Set’s readings keep their own timeframes)");
     tf.setAttribute("aria-label", tf.title);
-    tfs.forEach(([k, words]) => { const o = el("option", "", "⏱ " + words); o.value = k; if (k === st.timeframe) o.selected = true; tf.appendChild(o); });
+    tfs.forEach(([k, words, no]) => {         // a timeframe this market has no candles for is shown, greyed, with why
+      const o = el("option", "", "⏱ " + words + (no && k !== st.timeframe ? " · " + no : "")); o.value = k;
+      if (k === st.timeframe) o.selected = true; else if (no) o.disabled = true;
+      tf.appendChild(o);
+    });
     tf.addEventListener("change", () => act("tf", {stage: i, tf: tf.value}));
     top.appendChild(tf);
     const ctl = el("div", "ctl");

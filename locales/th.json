@@ -4528,9 +4528,14 @@
   "That market isn't available.": "ตลาดนี้ใช้ไม่ได้",
   "Use “{name}”": "ใช้ “{name}”",
   "Check it daily": "ตรวจรายวัน",
-  "Fix “{label}” to save: {why}.": "แก้ “{label}” ก่อนบันทึก: {why}",
   "Not for Forex: needs volume": "ใช้กับ Forex ไม่ได้: ต้องมีวอลุ่ม",
   "Stocks only": "หุ้นเท่านั้น",
   "Commodities and Forex only": "สินค้าโภคภัณฑ์และ Forex เท่านั้น",
-  "Stocks: no 12-hour candles": "หุ้น: ไม่มีแท่งเทียน 12 ชั่วโมง"
+  "Stocks: no 12-hour candles": "หุ้น: ไม่มีแท่งเทียน 12 ชั่วโมง",
+  "A saved funnel keeps its market: make a copy to use it on another market.": "ฟันเนลที่บันทึกแล้วใช้ตลาดเดิม: ทำสำเนาเพื่อใช้กับตลาดอื่น",
+  "No fix is offered for this stage: pick another Set or remove the stage.": "ขั้นนี้ไม่มีวิธีแก้ให้: เลือกชุดอื่นหรือลบขั้นนี้",
+  "Remove it: an earlier stage already checks this daily": "ลบออก: ขั้นก่อนหน้าตรวจรายวันอยู่แล้ว",
+  "Daily check": "ตรวจรายวัน",
+  "Fix “{label}” to save.": "แก้ “{label}” ก่อนบันทึก",
+  "Commodities and Forex: only the “Follow the trend” funnel, for now": "สินค้าโภคภัณฑ์และ Forex: ตอนนี้ใช้ได้เฉพาะฟันเนล “ตามเทรนด์”"
 }

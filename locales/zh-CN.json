@@ -4528,9 +4528,14 @@
   "That market isn't available.": "该市场不可用。",
   "Use “{name}”": "使用“{name}”",
   "Check it daily": "每日检查",
-  "Fix “{label}” to save: {why}.": "请先修正“{label}”再保存：{why}。",
   "Not for Forex: needs volume": "不适用于外汇：需要成交量",
   "Stocks only": "仅限股票",
   "Commodities and Forex only": "仅限大宗商品和外汇",
-  "Stocks: no 12-hour candles": "股票：没有 12 小时 K 线"
+  "Stocks: no 12-hour candles": "股票：没有 12 小时 K 线",
+  "A saved funnel keeps its market: make a copy to use it on another market.": "已保存的漏斗保持原市场：复制一份即可用于其他市场。",
+  "No fix is offered for this stage: pick another Set or remove the stage.": "此阶段没有可用的修正：请选择其他 Set 或删除该阶段。",
+  "Remove it: an earlier stage already checks this daily": "删除：前面的阶段已按日线检查",
+  "Daily check": "按日检查",
+  "Fix “{label}” to save.": "请先修正“{label}”再保存。",
+  "Commodities and Forex: only the “Follow the trend” funnel, for now": "大宗商品和外汇：目前仅限“顺势而为”漏斗"
 }

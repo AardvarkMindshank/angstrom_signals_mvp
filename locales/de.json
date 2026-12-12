@@ -4528,9 +4528,14 @@
   "That market isn't available.": "Dieser Markt ist nicht verfügbar.",
   "Use “{name}”": "„{name}“ verwenden",
   "Check it daily": "Täglich prüfen",
-  "Fix “{label}” to save: {why}.": "Zum Speichern „{label}“ korrigieren: {why}.",
   "Not for Forex: needs volume": "Nicht für Forex: braucht Volumen",
   "Stocks only": "Nur Aktien",
   "Commodities and Forex only": "Nur Rohstoffe und Forex",
-  "Stocks: no 12-hour candles": "Aktien: keine 12-Stunden-Kerzen"
+  "Stocks: no 12-hour candles": "Aktien: keine 12-Stunden-Kerzen",
+  "A saved funnel keeps its market: make a copy to use it on another market.": "Ein gespeicherter Funnel behält seinen Markt: Erstelle eine Kopie, um ihn für einen anderen Markt zu nutzen.",
+  "No fix is offered for this stage: pick another Set or remove the stage.": "Für diese Stufe gibt es keine Korrektur: Wähle ein anderes Set oder entferne die Stufe.",
+  "Remove it: an earlier stage already checks this daily": "Entfernen: Eine frühere Stufe prüft das bereits täglich",
+  "Daily check": "Tägliche Prüfung",
+  "Fix “{label}” to save.": "Zum Speichern „{label}“ korrigieren.",
+  "Commodities and Forex: only the “Follow the trend” funnel, for now": "Rohstoffe und Forex: vorerst nur der Funnel „Dem Trend folgen“"
 }

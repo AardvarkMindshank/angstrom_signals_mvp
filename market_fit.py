@@ -22,27 +22,50 @@ MARKET_WORDS = {"crypto": "Crypto", "equity": "Stocks", "commodity": "Commoditie
 
 NEEDS_VOLUME = {"volume.relative", "volume.cmf", "volume.heavy_candle", "obv.balance", "level.volume_profile",
                 "level.avwap"}
-CRYPTO_ONLY = {"positioning.funding", "positioning.liquidation_levels", "positioning.liquidation_sweep",
-               "positioning.liquidations", "positioning.long_short", "positioning.oi_price", "insights.crowding"}
+
+
+def _crypto_only() -> set[str]:
+    """Signals the library itself marks as crypto-only: derivatives data for coins, and the crypto-wide flows (Bitcoin
+    ETF, stablecoin supply). Read from the library so a crypto-only signal added later is caught too."""
+    from signal_library.core import REGISTRY, SCOPE_CRYPTO_ASSET, SCOPE_MARKET_BTC, SCOPE_MARKET_CRYPTO
+
+    return {d.id for d in REGISTRY.latest() if d.scope in (SCOPE_CRYPTO_ASSET, SCOPE_MARKET_BTC, SCOPE_MARKET_CRYPTO)}
+
+
+try:
+    import signal_library  # noqa: F401  (registers every signal)
+
+    CRYPTO_ONLY = _crypto_only()
+except Exception:                          # the library failed to load: the list from the coverage check
+    CRYPTO_ONLY = set()
+CRYPTO_ONLY |= {"positioning.funding", "positioning.liquidation_levels", "positioning.liquidation_sweep",
+                "positioning.liquidations", "positioning.long_short", "positioning.oi_price", "insights.crowding"}
 STOCKS_ONLY = {"insights.analyst_momentum", "insights.earnings_drift", "insights.insider_buying", "insights.squeeze",
                "insights.target_room"}
 CF_ONLY = {"drivers.positioning", "drivers.rate_gap", "drivers.stocks"}
 
-# Provided Sets with a version made for a market: (provided key, market) -> the key to use instead.
+# Provided Sets with a version made for a market: (provided key, market) -> the key to use instead. (The versions
+# made for forex and stocks also work elsewhere, so they are never marked and need no way back.)
 ALTERNATIVES = {(f"demo:entry_{d}_1h", "forex"): f"demo:entry_{d}_1h_novol" for d in ("long", "short")}
 ALTERNATIVES.update({(f"demo:div_or_{s}_4h", "equity"): f"demo:div_or_{s}_4h_eq" for s in ("w", "m")})
-ALTERNATIVES.update({(f"demo:div_or_{s}_4h_eq", m): f"demo:div_or_{s}_4h" for s in ("w", "m")
-                     for m in ("crypto", "commodity", "forex")})
-ALTERNATIVES.update({(f"demo:entry_{d}_1h_novol", m): f"demo:entry_{d}_1h" for d in ("long", "short")
-                     for m in ("crypto", "equity", "commodity")})
+
+
+def refs(doc: dict) -> list[dict]:
+    """Every signal reading in a Set: its own members and its Groups' members."""
+    out = [m.get("ref") or {} for m in doc.get("standalone") or []]
+    for g in doc.get("groups") or []:
+        out += [m.get("ref") or {} for m in (g.get("snapshot") or {}).get("members") or []]
+    return [r for r in out if r.get("id")]
 
 
 def signal_ids(doc: dict) -> list[str]:
-    """Every signal a Set reads: its own members and its Groups' members."""
-    out = [(m.get("ref") or {}).get("id") for m in doc.get("standalone") or []]
-    for g in doc.get("groups") or []:
-        out += [(m.get("ref") or {}).get("id") for m in (g.get("snapshot") or {}).get("members") or []]
-    return [x for x in out if x]
+    return [r["id"] for r in refs(doc)]
+
+
+def _reads_12h(ref: dict) -> bool:
+    """A reading on 12-hour candles, or divergence across timeframes in its crypto set (daily, 12-hour, 4-hour, 1-hour)."""
+    return ref.get("timeframe") == "12h" or (
+        ref.get("id") == "divergence.mtf" and (ref.get("params") or {}).get("set", "crypto") == "crypto")
 
 
 def reason(signal_id: str, market: str) -> str | None:
@@ -60,10 +83,12 @@ def reason(signal_id: str, market: str) -> str | None:
 
 def misfit(doc: dict | None, market: str) -> str | None:
     """The first reason this Set can't work for the market, or None."""
-    for sid in signal_ids(doc or {}):
-        why = reason(sid, market or "crypto")
+    for ref in refs(doc or {}):
+        why = reason(ref["id"], market or "crypto")
         if why:
             return why
+        if (market or "crypto") == "equity" and _reads_12h(ref):   # a share's 12-hour candle is just its day
+            return t("Stocks: no 12-hour candles")
     return None
 
 
