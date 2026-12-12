@@ -29,8 +29,8 @@
   },
   {
    "id": "storm",
-   "screen": "The macro calendar: storm warnings",
-   "say": "The calendar flags the big scheduled releases: the Fed, inflation, and jobs. | A storm warning means an event is near. It isn't a forecast."
+   "screen": "The macro calendar: rocks ahead",
+   "say": "The calendar marks the big scheduled releases as rocks on the route: the Fed, inflation, and jobs. | Rocks ahead means one is due within a day. It isn't a forecast."
   },
   {
    "id": "waves",

@@ -1,0 +1,38 @@
+# 📸 Page shots (video/page_shots.js): screenshots of chosen pages of the live app as the demo account, desktop and
+# iPhone (portrait and landscape), light and dark, to check a change against its mock-up. Read-only.
+name: page-shots
+on:
+  workflow_dispatch:
+    inputs:
+      pages:
+        description: "Pages (hash names), space-separated"
+        default: "tides snapshot"
+      daily:
+        description: "Take the Morning Outlook video's screens instead (video/daily_screens.js)"
+        type: boolean
+        default: false
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-save --silent playwright@1.63.0 && npx playwright install --with-deps chromium > /dev/null
+      - name: Shots
+        env:
+          DEMO_EMAIL: ${{ secrets.DEMO_EMAIL }}
+          DEMO_PASSWORD: ${{ secrets.DEMO_PASSWORD }}
+          PAGES: ${{ inputs.pages }}
+          DAILY: ${{ inputs.daily }}
+        run: |
+          mkdir -p out/page_shots
+          if [ "$DAILY" = "true" ]; then node video/daily_screens.js out/page_shots; else node video/page_shots.js out/page_shots; fi
+      - name: Save to reports branch
+        if: always()
+        run: |
+          [ -d out/page_shots ] && bash .github/scripts/save_to_reports.sh "page_shots/$(date -u +%Y-%m-%d_%H%M)_${GITHUB_SHA::7}" out/page_shots || echo "nothing to save"

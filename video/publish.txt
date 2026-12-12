@@ -22,8 +22,8 @@ training_videos/2026-12-08_1457_8dfc4a0/c1-charts
 training_videos/2026-12-08_1457_8dfc4a0/c2-indicators-sonar
 training_videos/2026-12-08_1457_8dfc4a0/c3-drawing
 training_videos/2026-12-08_1457_8dfc4a0/c4-levels-ladders
-training_videos/2026-12-08_1327_83e07bd/t1-tides
-training_videos/2026-12-08_1457_8dfc4a0/t2-calendar-waves
+training_videos/2026-12-11_1702_456c6d8/t1-tides
+training_videos/2026-12-11_1702_456c6d8/t2-calendar-waves
 training_videos/2026-12-08_1409_83e07bd/t3-currents
 training_videos/2026-12-08_1409_83e07bd/t4-market-sentiment
 training_videos/2026-12-09_1854_39a4053/v1-canvas

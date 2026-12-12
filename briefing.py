@@ -210,7 +210,7 @@ def gather(supabase, user_id: str, prefs: dict, b: dict, now: datetime | None = 
 
     if "tides" in want:
         # The Tide's daily note (the tide, the sea state, the currents pulling hardest) with the events on the near
-        # horizon from the Tides calendar, and a storm warning when a big release is within a day.
+        # horizon from the Tides calendar, and "rocks ahead" when a big release is within a day.
         try:
             import macro_calendar
             import tides
@@ -220,7 +220,7 @@ def gather(supabase, user_id: str, prefs: dict, b: dict, now: datetime | None = 
             facts["tide"] = [str(x) for x in tides.summary(snap, soon, now)] if snap else []
             storm = macro_calendar.storm_warning(now)
             if storm:
-                facts["tide"].append(f"Storm warning: {storm['name']} at {storm['at'].strftime('%A %H:%M')} UTC, "
+                facts["tide"].append(f"Rocks ahead: {storm['name']} at {storm['at'].strftime('%A %H:%M')} UTC, "
                                      f"{storm['why']}")
         except Exception as exc:
             print(f"Tide skipped in a briefing: {str(exc)[:120]}")
@@ -543,7 +543,7 @@ def recent_events(db, now: datetime) -> list[dict]:
 
 def general_facts(supabase, now: datetime | None = None, load=None) -> dict:
     """The facts for the Morning Outlook, the same for everyone: the markets' mood, the main markets, the top five
-    coins, the Tide (with a storm warning) and the week's events."""
+    coins, the Tide (with rocks ahead) and the week's events."""
     now = now or datetime.now(timezone.utc)
     prefs = {"crypto_watchlist": dict(TOP_COINS), "stock_watchlist": dict(KEY_STOCKS), "settings": {}}
     b = {"sections": ["markets", "tides", "watchlist", "events"], "assets": []}
@@ -600,7 +600,7 @@ def general_facts(supabase, now: datetime | None = None, load=None) -> dict:
         try:
             import macro_calendar
 
-            nxt = [e for e in macro_calendar.upcoming(now, days=35) if e["tier"] != 0][:1]
+            nxt = [e for e in macro_calendar.upcoming(now, days=35) if e["tier"] != 0 and e["at"] >= now][:1]   # the next one ahead
             facts["events"] = [{"what": e["name"], "when_utc": e["at"].strftime("%A %d %B, %H:%M"), "why": e["why"],
                                 "note": "nothing scheduled this week; this is the next one"} for e in nxt]
         except Exception:
@@ -612,7 +612,7 @@ GENERAL_SYSTEM = (
     "You write the script for the MarketNavi Morning Outlook, a short spoken market briefing that every member "
     "of the app hears, the same for everyone. MarketNavi is a market-signals app whose market-conditions feature "
     "is called Tides. Style it like the shipping forecast sailors listen to at dawn: calm, measured, a steady rhythm, "
-    "each area of the market given in turn (the tide, the sea state, the winds, storm warnings on the horizon), with a "
+    "each area of the market given in turn (the tide, the sea state, the winds, rocks ahead on the route), with a "
     "light nautical flavour that stays perfectly clear to a newcomer. Never let the metaphor hide a fact: say plainly "
     "what moved and by how much. It is read aloud by a text-to-speech voice and also shown as text, so write for the ear in short "
     "sentences and plain words, but write every number as a figure, the way a reader expects (\"about 3%\", "
@@ -816,7 +816,7 @@ def weather(facts: dict) -> str:
     """The morning's weather, sunny to stormy. Starts from the markets' mood (0 to 100, averaged over the markets
     covered): 65 and over sunny, 55 fair, 45 changeable, 35 rough, under 35 stormy. Then the Tide moves it a step:
     going out one worse, coming in one better; and the sea state: calm one better, rough one worse, storm two worse.
-    A storm warning (a big release within a day) makes it at least rough. Picks the music
+    Picks the music
     (video/music/briefing_bed_<weather>.mp3) and sets the opening's tone."""
     scores = [m.get("score_0_to_100") for m in facts.get("markets") or [] if m.get("score_0_to_100") is not None]
     if not scores:
@@ -828,8 +828,8 @@ def weather(facts: dict) -> str:
     level += {"in": -1, "out": 1}.get(cond.get("tide"), 0)
     level += {"calm": -1, "rough": 1, "storm": 2}.get(cond.get("sea"), 0)
     level = max(0, min(4, level))
-    if any(str(x).startswith("Storm warning") for x in facts.get("tide") or []):
-        level = max(level, 3)
+    # 11 Dec 2026 (trader review): a scheduled release no longer forces the weather to rough; the warning is still read
+    # out in the briefing, but the weather follows the measured conditions (tide, sea state) and the market readings.
     return WEATHERS[level]
 
 
@@ -839,7 +839,7 @@ SYSTEM = (
     "You write the script for a short spoken morning briefing for one member of MarketNavi, a market-signals "
     "app whose market-conditions feature is called Tides. Style it like the shipping forecast sailors listen to at "
     "dawn: calm, measured, a steady rhythm, each area of the market given in turn (the tide, the sea state, the "
-    "winds, storm warnings on the horizon), with a light nautical flavour that stays perfectly clear to a newcomer. "
+    "winds, rocks ahead on the route), with a light nautical flavour that stays perfectly clear to a newcomer. "
     "Never let the metaphor hide a fact: say plainly what moved and by how much. It will be read aloud by a "
     "text-to-speech voice, so write for the ear: short sentences, plain words, numbers rounded and said naturally "
     "(\"about 3 percent\", \"sixty-two thousand dollars\"), no lists, no headings, no symbols, no emoji, no markdown, "

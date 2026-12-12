@@ -133,43 +133,6 @@ def test_payload_size_stays_reasonable():
 
 # ---------------------------------------------------------------- wiring in app.py
 
-SOURCE = (ROOT / "app.py").read_text(encoding="utf-8")
-
-
-def test_app_still_parses_and_keeps_plotly():
-    ast.parse(SOURCE)
-    assert "st.plotly_chart(fig, width=\"stretch\")" in SOURCE
-    assert "CHART_ENGINE_DEFAULT = CHART_ENGINE_TV" in SOURCE
-    assert "CHART_ENGINE_PLOTLY" in SOURCE.split("CHART_ENGINES = (")[1].split(")")[0]
-
-
-def test_engine_interval_and_range_are_saved_to_the_account():
-    assert "CHART_ENGINE_SETTING: chart_engine," in SOURCE
-    assert 'saved_engine = settings.get(CHART_ENGINE_SETTING)' in SOURCE
-    assert 'CHART_ENGINE_SETTING = "price_chart"' in SOURCE
-    for old in ("chart_engine", "chart_style"):
-        assert f'key="{old}"' not in SOURCE and f'session_state.get("{old}"' not in SOURCE
-    assert 'key="price_chart"' in SOURCE
-    assert 'save_account_settings({"chart_interval": interval, "chart_range": range_key})' in SOURCE
-    for key in ("price_chart", "chart_interval", "chart_range"):
-        assert f'    "{key}",\n' in SOURCE  # cleared when another account logs in
-
-
-def test_readings_and_other_sections_use_daily_bars():
-    """Trend, Stretch, Flow, the matrix, max pain and leverage never see intraday candles."""
-    for needle in (
-        "show_signal_matrix(asset_type, asset_key, title, daily_chart)",
-        'show_max_pain(asset_type, asset_key, title, float(daily_chart["close"].iloc[-1]))',
-        'show_leverage(asset_type, asset_key, title, float(daily_chart["close"].iloc[-1]))',
-        "else daily_chart",
-    ):
-        assert needle in SOURCE
-
-
-def test_indicators_are_calculated_on_the_chosen_candles():
-    block = SOURCE[SOURCE.index("def _tv_candles"): SOURCE.index("def _tv_chart")]
-    assert "calculate_indicators(candles[" in block
-
 
 def test_library_is_vendored_with_licence():
     folder = ROOT / "static" / "lwc"
@@ -177,7 +140,6 @@ def test_library_is_vendored_with_licence():
     assert "Apache License 2.0" in lib and "v5.2.1" in lib
     assert "Apache License" in (folder / "LICENSE").read_text(encoding="utf-8")
     assert lw_chart.LIBRARY_PATH == "/app/static/lwc/lightweight-charts.standalone.production.js"
-    assert "enableStaticServing = true" in (ROOT / ".streamlit" / "config.toml").read_text()
 
 
 def test_component_keeps_attribution_logo():

@@ -1,0 +1,15 @@
+# Fix the Tide's credit levels and DVOL bands from history before any must-pass run (brief v3). Run by hand.
+name: credit-levels
+on:
+  workflow_dispatch:
+jobs:
+  levels:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -q pandas numpy requests yfinance
+      - run: python credit_levels.py | tee -a "$GITHUB_STEP_SUMMARY"

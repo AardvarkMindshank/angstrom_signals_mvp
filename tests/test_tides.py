@@ -88,13 +88,13 @@ def test_calendar_and_storm_warning():
     assert fed["at"].hour == 19 and fed["tier"] == 2                            # 14:00 New York
     jobs = next(e for e in ev if e["kind"] == "jobs" and e["reference"] == "November 2026")
     assert mc.storm_warning(jobs["at"] - timedelta(hours=23))["kind"] == "jobs"
-    assert mc.storm_warning(jobs["at"] + timedelta(hours=23))["kind"] == "jobs"
+    assert mc.storm_warning(jobs["at"] + timedelta(hours=23)) is None              # never after the event (11 Dec 2026)
     assert mc.storm_warning(cpi["at"] - timedelta(hours=20))["kind"] == "fomc"   # the Fed (9 Dec) is nearer
     assert mc.storm_warning(datetime(2026, 11, 20, tzinfo=timezone.utc)) is None
     ppi = next(e for e in ev if e["kind"] == "ppi" and e["reference"] == "October 2026")
-    assert mc.storm_warning(ppi["at"], majors_only=True) is None                  # PPI is one pennant
+    assert mc.storm_warning(ppi["at"] - timedelta(hours=2)) is None               # PPI raises no warning (11 Dec 2026)
     soon = mc.upcoming(datetime(2026, 11, 12, tzinfo=timezone.utc))
-    assert [e["kind"] for e in soon][:1] == ["ppi"] and mc.pennants(2) == "🚩🚩"
+    assert [e["kind"] for e in soon][:1] == ["ppi"] and mc.pennants(2) == "🪨🪨"
     assert mc.when_words(cpi["at"], cpi["at"] - timedelta(hours=5)) == "in 5 hours"
 
 
@@ -188,3 +188,14 @@ def test_phone_waves_leave_the_names_to_the_page():
         assert "The Tide</text>" not in svg and "Credit" not in svg and svg.count("<path") == len(lanes["rows"])
     assert lanes["rows"][0]["name"] == "The Tide" and lanes["rows"][0]["bold"]
     assert [r["y"] for r in lanes["rows"]] == sorted(r["y"] for r in lanes["rows"])
+
+
+def test_next_event_in_the_note_is_never_one_that_has_passed():
+    snap = td.snapshot(_raw(), btc_dominance=57.3, fear_greed=32)
+    now = datetime(2026, 12, 11, 16, 0, tzinfo=timezone.utc)
+    past = {"name": "Deadline", "reference": "Deadline", "at": now - timedelta(hours=11), "tier": "flag"}
+    soon = {"name": "Producer prices", "reference": "November 2026", "at": now + timedelta(days=4), "tier": 1}
+    lines = td.summary(snap, [past, soon], now)
+    nxt = [ln for ln in lines if ln.startswith("Next scheduled event")]
+    assert nxt and "Producer prices" in nxt[0] and "ago" not in nxt[0]
+    assert not [ln for ln in td.summary(snap, [past], now) if ln.startswith("Next scheduled event")]

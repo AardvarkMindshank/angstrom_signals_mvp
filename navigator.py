@@ -105,11 +105,11 @@ def tides_context(snap: dict | None, now: datetime | None = None) -> str:
         e = (snap.get("extras") or {}).get(key)
         if e:
             lines.append(f"{words}: {e['value']:.3g}, 30-day change {e['change_30']:+.2f}.")
-    lines.append("Macro calendar (New York times; a storm warning means an event is near, not a forecast):")
+    lines.append("Macro calendar (New York times; 'rocks ahead' means a major release is near, not a forecast):")
     for e in mc.upcoming(now, days=35):
         local = e["at"].astimezone(mc.NEW_YORK)
         lines.append(f"- {local:%a %d %b %H:%M}: {e['name']} ({e['reference']}), "
-                     f"{'two pennants' if e['tier'] == 2 else 'one pennant' if e['tier'] == 1 else 'square flag'}, "
+                     f"{'two rocks (major)' if e['tier'] == 2 else 'one rock (notable)' if e['tier'] == 1 else 'square flag'}, "
                      f"{mc.when_words(e['at'], now)}. {e['why']}")
     past = [e for e in mc.events() if e["at"] < now][-6:]
     if past:

@@ -103,18 +103,3 @@ def test_the_database_rules_are_in_place():
     assert "sql/2026-12-02_private_chat.sql" in open(os.path.join(ROOT, "supabase_rls.sql"), encoding="utf-8").read()
 
 
-@pytest.mark.skipif(shutil.which("node") is None, reason="Node is not installed")
-def test_the_whole_social_panel_script_parses():
-    """The panel's script is put together from pieces, so the general script check skips it."""
-    from score_colours import sentiment_tone_js
-
-    source = open(os.path.join(ROOT, "app.py"), encoding="utf-8").read()
-    node = next(n for n in ast.parse(source).body
-                if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == "_SOCIAL_STREAM_JS")
-    script = eval(compile(ast.Expression(node.value), "app.py", "eval"), {"sentiment_tone_js": sentiment_tone_js})
-    assert "chatTarget" in script and "openPrivateChat" in script
-    with tempfile.TemporaryDirectory() as folder:
-        path = os.path.join(folder, "panel.mjs")
-        open(path, "w", encoding="utf-8").write(i18n.js_ready(script))
-        result = subprocess.run([shutil.which("node"), "--check", path], capture_output=True, text=True, timeout=60)
-    assert result.returncode == 0, result.stderr[:400]

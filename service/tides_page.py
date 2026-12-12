@@ -84,7 +84,9 @@ def build(db, lang: str, range_key: str = "1Y") -> dict:
             timeline.append({"at": int(e["at"].timestamp() * 1000), "kind": e["kind"],
                              "tier": e["tier"], "name": t(e["name"]), "ref": "" if e["kind"] in mc.NAMED else e["reference"],
                              "when": mc.when_words(e["at"], now), "link": e["link"], "source": e["source"],
-                             "storm": e["tier"] != 0 and abs(delta) <= 24 * 3600,
+                             # Rocks ahead: a major release (or a hand-added flag) in the 24 hours BEFORE it, as
+                             # macro_calendar.storm_warning (11 Dec 2026: it stayed on for a day after the event)
+                             "storm": e["tier"] in (2, "flag") and 0 <= delta <= 24 * 3600,
                              "tip": t("{name} ({ref}) at {time} New York.", name=t(e["name"]), ref=e["reference"], time=f"{local:%H:%M}")
                                     + f" {t(e['why'])}" + (f" ({e['note']})" if e["note"] and e["note"] != "added by hand" else "")
                                     + " " + t("A scheduled event, not a forecast.")})

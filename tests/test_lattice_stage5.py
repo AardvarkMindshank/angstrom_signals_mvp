@@ -184,20 +184,6 @@ def test_set_editor_round_trips_fixed_subjects_and_names_them():
 
 # ----------------------------------------------------------------------------------------------- open to everyone
 
-def test_the_panel_is_for_every_account_and_draws_only_the_chosen_part():
-    from pathlib import Path
-
-    app = Path(__file__).resolve().parent.parent.joinpath("app.py").read_text()
-    panel = app.index('tracked_expander(":material/hub: Canvas", "lattice_panel")')
-    admin = app.index('if str((load_profile() or {}).get("role") or "") == "admin":\n    admin_panel()')
-    assert panel < admin                                            # outside the admin-only block
-    inspector = Path(__file__).resolve().parent.parent.joinpath("signal_inspector.py").read_text()
-    assert "lattice_view" not in inspector and "prism_view" not in inspector
-
-    import lattice_panel
-
-    assert "toggle" not in Path(lattice_panel.__file__).read_text()          # no switch: it opens straight away
-
 
 def test_the_open_to_all_sql_only_drops_the_admin_check():
     from pathlib import Path

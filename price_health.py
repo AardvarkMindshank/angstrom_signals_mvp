@@ -320,10 +320,42 @@ def probe(supabase, ticker: str) -> None:
     print(f"Stored rows: {len(frame)}; last 8: {[(str(i)[:10], round(float(c), 4)) for i, c in zip(frame.index[-8:], frame['close'].iloc[-8:])]}")
 
 
+def probe_crypto(supabase, coin_id: str) -> None:
+    """What each crypto price source gives for one coin right now, beside what is stored (market data only)."""
+    import binance_data as bn
+    import data_fetchers as df_
+    import shared_refresh as sr
+    from market_store import asset_market_key, frame_from_row, load_shared_market
+
+    coin_id = coin_id.lower()
+    rows = supabase.table("crypto_universe").select("coin_id, symbol, pair, included").eq("coin_id", coin_id).execute().data
+    print(f"Universe row for {coin_id}: {rows}")
+    try:
+        print(f"CoinGecko symbol: {df_._coingecko_symbol(coin_id)}")
+    except Exception as exc:
+        print(f"CoinGecko symbol: {type(exc).__name__}: {exc}")
+    print(f"Yahoo ticker known: {df_.YAHOO_TICKER_BY_ID.get(coin_id) or df_.YF_BY_COINGECKO_ID.get(coin_id)}")
+    pairs = bn.trading_pairs()
+    sym = str((rows or [{}])[0].get("symbol") or "").upper()
+    print(f"Binance pairs read: {len(pairs)}; pair for {sym or '?'}: {pairs.get(sym)}")
+    labelled = sr.with_crypto_sources(supabase, {("Crypto", coin_id): coin_id})
+    print(f"Name after sources: {labelled}; known pair: {bn.KNOWN_PAIRS.get(coin_id, 'not registered')}")
+    frame, err = sr.fetch_bars("Crypto", coin_id, 200, labelled.get(("Crypto", coin_id)))
+    print(f"Fetch: {len(frame)} rows, error: {err}; last 3: {frame.tail(3)[['close']].to_dict() if len(frame) else None}")
+    key = asset_market_key("Crypto", coin_id)
+    row = load_shared_market(supabase, [key]).get(key) or {}
+    stored = frame_from_row(row)
+    print(f"Stored rows: {len(stored)}; prices_updated_at: {row.get('prices_updated_at')}; last 3: "
+          f"{[(str(i)[:10], float(c)) for i, c in zip(stored.index[-3:], stored['close'].iloc[-3:])] if len(stored) else []}")
+
+
 def main() -> None:
     from supabase import create_client
 
     supabase = create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SERVICE_ROLE_KEY"])
+    if "--probe" in sys.argv and sys.argv[sys.argv.index("--probe") + 1].lower().startswith("crypto:"):
+        probe_crypto(supabase, sys.argv[sys.argv.index("--probe") + 1].split(":", 1)[1])
+        return
     if "--probe" in sys.argv:
         probe(supabase, sys.argv[sys.argv.index("--probe") + 1].upper())
         return

@@ -1,6 +1,6 @@
 """
-The macro calendar for Tides: scheduled high-impact releases, each with its impact tier, and a "storm warning" flag
-when one is near. Dates come from the official schedules (checked 12 Nov 2026):
+The macro calendar for Tides: scheduled high-impact releases, each with its impact tier, and "Rocks ahead" (the
+function is still called storm_warning) when a major one is due within 24 hours. Dates come from the official schedules (checked 12 Nov 2026):
 
 - Federal Reserve: FOMC meetings 2026 and the tentative 2027 schedule (federalreserve.gov press release, 5 Sep 2025).
   The decision is at 14:00 New York on the second day.
@@ -10,8 +10,13 @@ when one is near. Dates come from the official schedules (checked 12 Nov 2026):
 
 GDP, retail sales and Treasury auctions are the next to add (BEA, Census and TreasuryDirect schedules).
 
-Tiers (pennants): 2 = major (Fed, CPI, jobs), 1 = notable (PPI), "flag" = an extreme or unusual event.
-A storm warning means "a scheduled event is near"; it never forecasts what the event will do.
+Tiers (rocks; pennants before 11 Dec 2026): 2 = major (Fed, CPI, jobs), 1 = notable (PPI), "flag" = extreme or unusual.
+The warning is shown to members as "Rocks ahead" (Angus, 11 Dec 2026): a charted hazard on the route; "storm" is kept
+for real measured stress (the sea state).
+Rocks ahead means "a scheduled event is near"; it never forecasts what the event will do.
+11 Dec 2026 (trader review, docs/fix_plan.md): it fired on about 11 of 16 December days (24 hours either side of any
+Fed, CPI, jobs or PPI release). Now: only in the 24 hours BEFORE a major event (Fed, CPI, jobs; a hand-added flag) and
+never after it has happened; PPI is listed but no longer raises a warning.
 """
 
 from __future__ import annotations
@@ -37,7 +42,7 @@ KINDS = {
     "deadline": {"name": "Deadline", "short": "Deadline", "tier": "flag", "icon": "⚠️",
                  "why": "A one-off deadline with no regular schedule (added by hand)."},
     # 🗓️ Market dates (30 Nov 2026): changes to how and when markets trade, for On the horizon. Tier 0: they are
-    # named in the briefings and the video, never a storm warning. The event's own name is its reference.
+    # named in the briefings and the video, never Rocks ahead. The event's own name is its reference.
     "market": {"name": "Market change", "short": "Market", "tier": 0, "icon": "🗓️",
                "why": "A change to how or when markets trade."},
     "holiday": {"name": "US stock markets closed", "short": "Closed", "tier": 0, "icon": "🔒",
@@ -222,17 +227,18 @@ def upcoming(now: datetime | None = None, days: int = 21) -> list[dict]:
     return [e for e in events() if now - WINDOW_AFTER <= e["at"] <= now + timedelta(days=days)]
 
 
-def storm_warning(now: datetime | None = None, majors_only: bool = False) -> dict | None:
-    """The nearest event whose window (24 hours before to 24 hours after) contains now, or None."""
+def storm_warning(now: datetime | None = None, majors_only: bool = True) -> dict | None:
+    """The next major event (Fed, CPI, jobs, or a hand-added flag) due within the next 24 hours, or None. Nothing
+    once it has happened (11 Dec 2026: the warning used to run on for a day after the event)."""
     now = now or datetime.now(timezone.utc)
-    near = [e for e in events() if e["tier"] != 0 and e["at"] - WINDOW_BEFORE <= now <= e["at"] + WINDOW_AFTER
-            and (not majors_only or e["tier"] in (2, "flag"))]
-    return min(near, key=lambda e: abs((e["at"] - now).total_seconds())) if near else None
+    near = [e for e in events() if e["tier"] in (2, "flag") and e["at"] - WINDOW_BEFORE <= now < e["at"]]
+    return min(near, key=lambda e: (e["at"] - now).total_seconds()) if near else None
 
 
 def pennants(tier) -> str:
-    """Maritime warning flags: one pennant notable, two major, a square flag extreme."""
-    return {1: "🚩", 2: "🚩🚩", "flag": "🟥"}.get(tier, "")
+    """The calendar's markers: one rock notable, two rocks major, a square flag extreme ("Rocks ahead", 11 Dec 2026;
+    they were pennants). The app draws each 🪨 as its rock icon (web/src/components/Rock.jsx)."""
+    return {1: "🪨", 2: "🪨🪨", "flag": "🟥"}.get(tier, "")
 
 
 def when_words(at: datetime, now: datetime | None = None) -> str:

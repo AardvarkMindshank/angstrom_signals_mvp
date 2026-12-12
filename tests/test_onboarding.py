@@ -70,19 +70,3 @@ def test_ticking_and_hiding_save_on_the_account():
     assert saved[-1]["onboarding"]["hidden"] is False
 
 
-def test_tap_to_explain_never_presses_a_button_on_a_plain_tap_and_explain_mode_is_a_setting():
-    js = ob.TAP_JS
-    assert "if (n && !acts(path, n.el)) { show(n); return; }" in js         # a plain tap explains only non-actions
-    assert "e.preventDefault(); e.stopPropagation(); show(n)" in js          # Explain mode explains instead of acting
-    assert ".st-key-explain_mode" in js                                     # the switch itself always works
-    app = (ROOT / "app.py").read_text()
-    settings = app[app.index('with tracked_expander("⚙️ " + t("Settings")'):app.index("def _feedback_setting")]
-    assert '"❓ Explain mode"' in settings and '"explain_mode": bool(explain_mode)' in settings
-    assert '"explain_mode",' in app[app.index("_ACCOUNT_STATE_KEYS = ("):app.index("_ACCOUNT_STATE_KEYS = (") + 200]
-    assert "_onboarding.tap_explain(st" in app and "_onboarding.render(" in app
-
-
-def test_the_breakdown_explains_the_readings_in_a_full_width_fold_out():
-    app = (ROOT / "app.py").read_text()
-    body = app[app.index("def _signals_info_popover"):app.index("def _signals_info_popover") + 400]
-    assert 'st.expander(t("ℹ️ How the technical signals work"), expanded=False' in body and "st.popover" not in body

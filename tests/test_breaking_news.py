@@ -295,3 +295,19 @@ def test_forced_by_hand_ignores_the_bar_and_freshness(monkeypatch):
     db = _db(when=NOW - timedelta(hours=10))
     assert bn.run(db, 2, NOW, chat=_chat(7), force_hours=24).startswith("1 draft written by hand")
     assert len(db.inserted) == 1
+
+
+def test_the_writer_sees_which_outlet_wrote_each_headline(monkeypatch):
+    # the crash rule (12 Dec 2026) follows what the best-known outlets call it, so each headline carries its outlet
+    _on(monkeypatch)
+    seen = {}
+
+    def chat(system, text, n):
+        if system == bn.RATE:
+            return json.dumps([{"i": 0, "importance": 10, "market": "both"}])
+        seen["text"] = text
+        return json.dumps({"title": "Rates cut", "summary": "Reported by several outlets.", "readings": ""})
+    bn.run(_db(), 2, NOW, chat=chat)
+    lines = [ln for ln in seen["text"].split("\n") if ln.startswith("- ")]
+    assert lines and all(": " in ln for ln in lines)
+    assert "crash" in bn.WRITE and "at least two of the best-known outlets" in bn.WRITE

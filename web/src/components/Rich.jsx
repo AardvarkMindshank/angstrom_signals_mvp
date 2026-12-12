@@ -85,7 +85,7 @@ function MarketPill({ m, mk, at }) {
 
 function EventPill({ m, ev }) {
   return (
-    <a className="mention event" href="#tides" title={ev ? `${ev.reference || ""} · ${when(ev.at)} ${T("Bangkok time")}` : T("Storm warnings")}>
+    <a className="mention event" href="#tides" title={ev ? `${ev.reference || ""} · ${when(ev.at)} ${T("Bangkok time")}` : T("Rocks ahead")}>
       <Icon n="calendar-days" size={14} /><b>{m.text}</b>{ev && <span className="mv">{when(ev.at)}</span>}
     </a>
   );

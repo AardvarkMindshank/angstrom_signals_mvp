@@ -260,6 +260,15 @@ def real_stop(entry: float | None, stop: float | None, leverage: float, is_long:
     return 0 < dist < 0.8 / max(leverage or 1, 1)
 
 
+def trader_stop(entry: float | None, stop: float | None, leverage: float, is_long: bool) -> bool:
+    """True when the trader set the stop (11 Dec 2026): a real stop on the loss side, or a stop moved to break-even
+    or into profit (a trailing stop that has followed the price up; eToro never puts its default there)."""
+    if not entry or not stop or stop <= 0:
+        return False
+    in_profit = stop >= entry if is_long else stop <= entry
+    return in_profit or real_stop(entry, stop, leverage, is_long)
+
+
 def real_target(entry: float | None, target: float | None, is_long: bool) -> bool:
     """True when the take profit was set by the trader (eToro's default sits ten times or more away)."""
     if not entry or not target or target <= 0:
@@ -270,21 +279,30 @@ def real_target(entry: float | None, target: float | None, is_long: bool) -> boo
 
 def exit_facts(first: dict, last: dict, invested: float, net: float) -> dict:
     """Stop loss, take profit and trailing stop set on a trade, how it ended, and its result in R (multiples of
-    the money at risk at the stop loss). R and the stop-loss ending only when the trader set a real stop."""
+    the money at risk at the stop loss).
+    11 Dec 2026 (trader review): a stop moved to break-even or into profit counts as the trader's stop, so a trade
+    closed by it is a stop ending, not "by hand"; a close past the stop on the losing side is the stop filled with
+    slippage (a gap), also a stop ending. R is only worked out from a stop on the loss side: eToro's history keeps
+    the last stop, not the first, so R from a stop already moved into profit would be meaningless (first-stop capture
+    is the proper fix, docs/fix_plan.md)."""
     entry, close = _num(first.get("openRate")), _num(last.get("closeRate"))
     stop, target = _num(last.get("stopLossRate")), _num(last.get("takeProfitRate"))
     trailing = bool(last.get("trailingStopLoss"))
-    is_long = bool(first.get("isBuy", True))
+    is_long = first.get("isBuy") is not False
     lev = _num(first.get("leverage")) or 1
-    has_stop, has_target = real_stop(entry, stop, lev, is_long), real_target(entry, target, is_long)
+    has_stop, has_target = trader_stop(entry, stop, lev, is_long), real_target(entry, target, is_long)
+    loss_side_stop = real_stop(entry, stop, lev, is_long)
     kind = "by_hand"
     if entry and close:
-        if has_stop and abs(close - stop) / entry <= EXIT_TOLERANCE:
+        # filled through a gap: past the stop on the losing side, within 30% of it (beyond that is a data error,
+        # e.g. a split that adjusted the entry but not the close)
+        past_stop = has_stop and ((close < stop) if is_long else (close > stop)) and abs(close - stop) / stop <= 0.3
+        if has_stop and (abs(close - stop) / entry <= EXIT_TOLERANCE or past_stop):
             kind = "trailing_stop" if trailing else "stop_loss"
         elif has_target and abs(close - target) / entry <= EXIT_TOLERANCE:
             kind = "take_profit"
     risk = None
-    if has_stop and invested:
+    if loss_side_stop and invested:
         risk = invested * lev * abs(entry - stop) / entry
     return {"stop_loss": stop if has_stop else None, "take_profit": target if has_target else None,
             "trailing_stop": trailing if has_stop else None, "exit_kind": kind,
@@ -404,8 +422,8 @@ def etoro_open_positions(positions: list[dict], instruments: dict[int, dict] | N
             "pnl_usd": round(pnl, 2) if pnl is not None else None,
             "leverage": _num(p.get("leverage")) or 1,
             "copied": bool(p.get("_copied")),
-            "stop_loss": (_num(p.get("stopLossRate")) if real_stop(_num(p.get("openRate")), _num(p.get("stopLossRate")),
-                                                                  _num(p.get("leverage")) or 1, p.get("isBuy", True))
+            "stop_loss": (_num(p.get("stopLossRate")) if trader_stop(_num(p.get("openRate")), _num(p.get("stopLossRate")),
+                                                                  _num(p.get("leverage")) or 1, p.get("isBuy") is not False)
                           else None),
             "overnight_fees_usd": _num(p.get("totalFees")),
         })

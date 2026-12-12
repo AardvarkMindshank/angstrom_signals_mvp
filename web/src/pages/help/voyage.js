@@ -29,7 +29,7 @@ export const ROUTE = () => [
   ] },
   { leg: "markets", stops: [
     { kind: "video", id: "t1-tides", icon: "waves-horizontal", blurb: T("Is money moving towards risk, or away from it?") },
-    { kind: "video", id: "t2-calendar-waves", icon: "cloud-lightning", blurb: T("The big scheduled releases, and how the currents moved around them.") },
+    { kind: "video", id: "t2-calendar-waves", icon: "mountain", blurb: T("The big scheduled releases, and how the currents moved around them.") },
     { kind: "video", id: "t3-currents", icon: "arrow-right-left", blurb: T("The big money flows, each against its last 5 years.") },
     { kind: "video", id: "t4-market-sentiment", icon: "gauge", blurb: T("The news mood of each market, from −100 to +100.") },
   ] },

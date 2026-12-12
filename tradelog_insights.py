@@ -162,8 +162,10 @@ def risk(trips: list[dict]) -> dict:
     worst = min(with_r, key=lambda t: _num(t["risk_r"]), default=None)
     risks = [abs((_num(t.get("net_result_usd")) or 0) / _num(t["risk_r"])) for t in with_r if _num(t["risk_r"])]
     sizes = [(_num(t.get("invested_usd")) or 0) for t in with_r]
-    return {"trades": len(trips), "with_stop": len(with_r),
-            "stop_share": _r(len(with_r) / len(trips) * 100, 1) if trips else None,
+    # a stop moved into profit is still a stop (11 Dec 2026): counted here, though it has no honest R
+    with_stop = [t for t in trips if t.get("stop_loss") is not None or _num(t.get("risk_r")) is not None]
+    return {"trades": len(trips), "with_stop": len(with_stop),
+            "stop_share": _r(len(with_stop) / len(trips) * 100, 1) if trips else None,
             "hist": [{"r": k, "count": buckets.get(k, 0)} for k in range(-5, 6)],
             "median_risk_usd": _r(median(risks)) if risks else None,
             "median_risk_pct": _r(median(r / s * 100 for r, s in zip(risks, sizes) if s), 1) if risks and any(sizes) else None,

@@ -280,8 +280,7 @@ def test_lattice_redraws_only_its_own_section_once_per_change():
 
 
 def test_the_help_guide_covers_lattice_and_prism():
-    app = (ROOT / "app.py").read_text()
-    guide = app[app.index("def _render_help_guides"):app.index("CRYPTO_WATCHLIST = prefs")]
+    guide = (ROOT / "help_guides.py").read_text()              # the Help texts (moved from app.py, 12 Dec 2026)
     for words in ('"⛵ Canvas & Radar"', "Signal Groups", "Signal Sets", "Radar Scan", "All equities",
                   "Radar scan alerts", "5 scheduled scans", "Strategies"):
         assert words in guide, words

@@ -69,6 +69,7 @@ jobs:
         id: prices
         env:
           REFRESH: ${{ inputs.refresh_prices }}
+          YEARS: ${{ inputs.years }}
         run: |
           if [ "$REFRESH" != "true" ] && git fetch --depth=1 origin reports 2>/dev/null \
              && git checkout FETCH_HEAD -- data/prices 2>/dev/null; then
@@ -76,7 +77,7 @@ jobs:
             echo "fresh=false" >> "$GITHUB_OUTPUT"
             echo "Using the saved prices."
           else
-            python research.py cache --out prices --years "${{ inputs.years }}"
+            python research.py cache --out prices --years "$YEARS"
             echo "fresh=true" >> "$GITHUB_OUTPUT"
           fi
 
@@ -87,7 +88,9 @@ jobs:
           bash .github/scripts/save_to_reports.sh data staged_data/prices
 
       - name: Run the experiments
-        run: python research.py run --prices prices --out out --limit "${{ inputs.limit }}"
+        env:
+          LIMIT: ${{ inputs.limit }}
+        run: python research.py run --prices prices --out out --limit "$LIMIT"
 
       - name: Show the result on the run page
         if: always()
@@ -97,9 +100,11 @@ jobs:
 
       - name: Save the results to the reports branch
         if: always()
+        env:
+          LIMIT: ${{ inputs.limit }}
         run: |
           if [ -d out ]; then
-            bash .github/scripts/save_to_reports.sh "research/$(date -u +%Y-%m-%d_%H%M)_limit${{ inputs.limit }}_v2" out/report.md out/report.json out/primary_dev.md
+            bash .github/scripts/save_to_reports.sh "research/$(date -u +%Y-%m-%d_%H%M)_limit$(printf '%s' "$LIMIT" | tr -cd '0-9')_v2" out/report.md out/report.json out/primary_dev.md
           fi
 
   preflight:

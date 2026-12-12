@@ -9,7 +9,7 @@ because they need the Python engine or the AI keys. It runs the same code as the
     GET  /funnels/list, POST /funnels/…   the funnel editor: open, screen, apply, provided, save, delete
     POST /prism/board, /prism/action   the Prism Scan board and each press on it
     GET  /lattice/…, POST /lattice/…  the Signal Group and Set editors: open, check, save, try, search, study
-    GET  /tides?range=…             the Tides page: the sea drawing, the note, storm warnings, the waves and the currents
+    GET  /tides?range=…             the Tides page: the sea drawing, the note, rocks ahead (the macro calendar), the waves and the currents
     GET  /signals?market=…          a Signals table: your watchlist or a funnel's assets, with every column
     GET  /signals/columns           what the table's column chooser can offer
     POST /chart                     the Pro chart: the classic chart's data for one candle size, range and set of choices

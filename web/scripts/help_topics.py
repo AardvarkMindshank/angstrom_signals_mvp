@@ -52,7 +52,7 @@ TOPICS = {
             ], mark("The changes are counted from your last visit, on finished daily candles."), ("snapshot", 'section.card:has(.changes)'), None),
             ("markets", mark("Markets and funnels"), [
                 mark("Each market's news mood, with a 7-day line showing whether it's improving."),
-                mark("The Tides card: the Tide, the sea and the next storm warning."),
+                mark("The Tides card: the Tide, the sea and the next rocks ahead."),
                 mark("Your funnels and their Candidates."),
             ], mark("Click a market card for its Market sentiment page."), ("snapshot", ".snapgrid"), None),
         ],
@@ -160,7 +160,7 @@ TOPICS = {
         "tabs": [
             ("overview", mark("Overview"), [
                 mark("Tides reads 12 big currents each day: rates, the dollar, inflation, fear, credit and where money is rotating."),
-                mark("It sums them up in sailing words: the Tide, the sea state, the winds and storm warnings."),
+                mark("It sums them up in sailing words: the Tide, the sea state, the winds and rocks ahead."),
                 mark("It describes conditions. It never times trades or says buy or sell."),
             ], mark("The currents move slowly, but they set the conditions every asset trades in."), ("tides", None), None),
             ("tide", mark("The Tide"), [
@@ -174,11 +174,11 @@ TOPICS = {
                 mark("A tailwind helps a market and direction; a headwind works against it."),
                 mark("A rising tide in a rough sea means a helpful backdrop with big swings."),
             ], mark("The sea averages the VIX's and Bitcoin's 30-day volatility, each scored against its last 5 years."), ("tides", ".tnote"), None),
-            ("storms", mark("Storm warnings"), [
-                mark("Flags the big scheduled releases: Fed decisions, inflation and jobs."),
-                mark("Two flags means major: prices can swing hard around it, whatever the charts say."),
-                mark("The warning shows from a day before to a day after."),
-            ], mark("The waves draw each current over time with past Fed, inflation and jobs days as dashed lines."), ("tides", 'section.card:has-text("Storm warnings: the macro calendar")'), "t2-calendar-waves"),
+            ("storms", mark("Rocks ahead"), [
+                mark("Marks the big scheduled releases as rocks on the route: Fed decisions, inflation and jobs."),
+                mark("Two rocks means major: prices can swing hard around it, whatever the charts say."),
+                mark("Rocks ahead shows in the 24 hours before the release."),
+            ], mark("The waves draw each current over time with past Fed, inflation and jobs days as dashed lines."), ("tides", 'section.card:has-text("Rocks ahead: the macro calendar")'), "t2-calendar-waves"),
             ("currents", mark("The currents"), [
                 mark("Each current shows where it sits against its last 5 years, from very low to very high."),
                 mark("And which way it is pulling: rising, falling or flat."),

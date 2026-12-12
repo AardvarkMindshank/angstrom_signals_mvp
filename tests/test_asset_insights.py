@@ -53,6 +53,8 @@ def test_squeeze_drift_dilution_room():
 
 
 def test_crowding_score():
-    assert crowding.score(0.71, 0.48, 100, 140, 0.0002) < -40   # crowd long, big money short, funding high
+    assert crowding.score(0.71, 0.48, 100, 140, 0.0004) < -40   # crowd long, big money short, funding high
+    assert crowding.score(0.5, 0.5, 1, 1, 0.0001) == 0          # Binance's resting funding alone is not crowding
+    assert crowding.score(0.5, 0.5, 1, 1, None) == 0            # no funding figure: no lean either way
     assert crowding.score(0.30, 0.55, 140, 100, -0.0002) > 30   # crowd short: shorts crowded
     assert crowding.score(None, None, None, None, None) is None

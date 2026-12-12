@@ -16,6 +16,7 @@ COINS = {"bitcoin": "BTCUSDT", "ethereum": "ETHUSDT", "solana": "SOLUSDT", "ripp
          "binancecoin": "BNBUSDT", "cardano": "ADAUSDT", "chainlink": "LINKUSDT", "sui": "SUIUSDT", "avalanche-2": "AVAXUSDT",
          "polkadot": "DOTUSDT", "litecoin": "LTCUSDT"}
 _started = False
+RESTING_FUNDING = 0.0001          # Binance's resting funding rate per 8-hour period (the interest part)
 
 
 def _db():
@@ -33,7 +34,8 @@ def score(all_long, top_pos_long, taker_buy, taker_sell, funding) -> int | None:
     crowd = (all_long - 0.5) * 2                                     # −1 all short … +1 all long
     smart = ((top_pos_long if top_pos_long is not None else all_long) - 0.5) * 2
     gap = max(-1.0, min(1.0, crowd - smart))                         # the crowd more long than the big money
-    fund = max(-1.0, min(1.0, (funding or 0) / 0.0003))              # 0.03% a period is strong
+    # funding beyond Binance's resting rate (0.01% a period is the normal interest part, not crowding; 11 Dec 2026)
+    fund = 0.0 if funding is None else max(-1.0, min(1.0, (funding - RESTING_FUNDING) / 0.0003))   # 0.03% beyond = strong
     flow = 0.0
     if taker_buy and taker_sell:
         flow = (taker_buy - taker_sell) / (taker_buy + taker_sell)    # buyers pressing (+) or sellers (−)

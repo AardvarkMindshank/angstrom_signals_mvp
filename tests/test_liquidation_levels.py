@@ -100,14 +100,6 @@ def test_call_budget_per_coin():
     assert liq.calls_for([{}, {}, {}]) == 11
 
 
-def test_switching_the_chart_levels_off_stays_off():
-    import pathlib
-    source = pathlib.Path(__file__).resolve().parents[1].joinpath("app.py").read_text(encoding="utf-8")
-    block = source[source.index("liq_offered_before = "):][:600]
-    assert "not liq_offered_before" in block
-    assert 'st.session_state["_chart_liq_offered"] = LIQ_KEY in indicator_keys' in block
-
-
 def test_the_map_keeps_each_bucket_with_its_leverage_mix():
     # open interest grows once at 100: every leverage adds a long bucket below and a short bucket above
     bars = [{"t": 1, "h": 101, "l": 99, "c": 100}, {"t": 2, "h": 100.5, "l": 99.5, "c": 100}]

@@ -1,9 +1,9 @@
 """
-🌊 Tides on the page: the sea-state header, the Navigator's factual note, storm warnings, the waves view
+🌊 Tides on the page: the sea-state header, the Navigator's factual note, rocks ahead (the macro calendar), the waves view
 and the current cards. Pure HTML and SVG from a snapshot (tides.snapshot), so it is tested without Streamlit.
 
 The header is a drawing driven by the readings: the sky and the waves follow the Sea state (calm, moderate, rough,
-storm), the water level follows the Tide's score, and a pennant flies when a storm warning is on. Plain trading words
+storm), the water level follows the Tide's score, and a rock shows when a major release is due (Rocks ahead). Plain trading words
 always sit beside the sailing words (decision 6). Motion is gentle and stops for people who turn motion off.
 """
 
@@ -207,7 +207,7 @@ def hero(snap: dict, warning: dict | None, now: datetime) -> str:
                      f"{esc(t(w['wind']) if w['wind'] != 'neither' else t('no clear wind'))}</span>")
     if warning:
         tip = t('{warning_name} ({warning_reference}): {warning_why} A scheduled event, not a forecast.', warning_name=t(warning['name']), warning_reference=warning['reference'], warning_why=t(warning['why']))
-        chips.append(f"<span class='chip warn' title='{esc(tip)}'>{mc.pennants(warning['tier'])} {esc(t('Storm warning:'))} "
+        chips.append(f"<span class='chip warn' title='{esc(tip)}'>{mc.pennants(warning['tier'])} {esc(t('Rocks ahead:'))} "
                      f"{esc(t(warning['short']))} {esc(mc.when_words(warning['at'], now))}</span>")
     dark = " dark" if state in ("rough", "storm") else ""
     sea_img = img(svg, "sea", f"Sea {state}, tide {t_.get('label', '')}")
@@ -236,8 +236,8 @@ def strip(upcoming: list[dict], now: datetime) -> str:
         cards.append(f"<div class='ev {cls}' title='{esc(tip)}'><div class='flag'>{mc.pennants(e['tier'])} {e['icon']}</div>"
                      f"<div class='nm'>{esc(t(e['short']))} · {esc(e['reference'])}</div>"
                      f"<div class='wh'>{local:%a %d %b} · {esc(mc.when_words(e['at'], now))}</div></div>")
-    return ("<div class='card storm'><h4>" + t("⚑ Storm warnings: the macro calendar") + " <span style='font-weight:400;"
-            "font-size:12px'>" + t("(two pennants: major, one: notable, square flag: extreme)") + "</span></h4><div class='strip'>"
+    return ("<div class='card storm'><h4>" + t("🪨 Rocks ahead: the macro calendar") + " <span style='font-weight:400;"
+            "font-size:12px'>" + t("(two rocks: major, one: notable, square flag: extreme)") + "</span></h4><div class='strip'>"
             + "".join(cards) + "</div></div>")
 
 
@@ -442,7 +442,7 @@ def side_readings(snap: dict) -> str:
 
 
 def top_part(snap: dict, now: datetime | None = None) -> str:
-    """Header, note and storm warnings (then the app puts its range picker above the waves)."""
+    """Header, note and rocks ahead (then the app puts its range picker above the waves)."""
     now = now or datetime.now(timezone.utc)
     upcoming = mc.upcoming(now, days=35)
     return (CSS + "<div class='tides'>" + hero(snap, mc.storm_warning(now), now) + note(snap, upcoming, now)
