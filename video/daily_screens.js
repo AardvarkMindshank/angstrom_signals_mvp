@@ -52,7 +52,7 @@ const SCREENS = [
         if (waitFor) await page.waitForSelector(waitFor, { timeout: 60000 });
         // Members' votes and comments are never in a picture (the Tide's "Your take", the news "Do you agree?"), and
         // the demo account's Getting started list is not part of the app's story.
-        await page.addStyleTag({ content: "section.ttake, section.gstart{visibility:hidden !important}" });
+        await page.addStyleTag({ content: "section.ttake, section.gstart{display:none !important}" });
         await page.evaluate(() => {
           for (const p of document.querySelectorAll(".main p.sub")) {
             if (/Do you agree\?/.test(p.textContent || "")) { const box = p.closest("section"); if (box) box.style.visibility = "hidden"; }
@@ -63,6 +63,9 @@ const SCREENS = [
         if (heading) {
           const h = page.getByText(heading, { exact: false }).last();
           await h.evaluate((n) => { n.scrollIntoView({ block: "start" }); window.scrollBy(0, -70); });
+        } else if (waitFor) {
+          // the chart fills the picture: the price line above it, the chart below
+          await page.locator(waitFor).first().evaluate((n) => { n.scrollIntoView({ block: "start" }); window.scrollBy(0, -260); });
         } else {
           await page.evaluate(() => window.scrollTo(0, 0));
         }
