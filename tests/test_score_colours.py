@@ -16,12 +16,6 @@ def test_js_scale_matches():
     assert STEPS["strong_down"][1] in js
 
 
-def test_site_uses_the_shared_scale():
-    source = pathlib.Path(__file__).resolve().parents[1].joinpath("app.py").read_text(encoding="utf-8")
-    assert "return sentiment_tone(score)" in source
-    assert '""" + sentiment_tone_js() + """' in source
-
-
 def test_sentiment_is_shown_on_the_reading_scale():
     import score_colours as sc
     assert sc.sentiment_value(50) == 0 and sc.sentiment_value(75) == 50 and sc.sentiment_value(0) == -100

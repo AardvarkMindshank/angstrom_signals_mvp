@@ -18,9 +18,9 @@ def test_existing_readings_do_not_import_the_library():
         assert "signal_library" not in text and "signal_groups" not in text, name
 
 
-def test_the_development_panels_are_gone_and_the_admin_role_stays_protected():
-    source = (ROOT / "app.py").read_text(encoding="utf-8")
-    assert "signal_inspector.render(" not in source and "analysis_card" not in source
+
+
+def test_the_admin_role_stays_protected():
     # The role itself is protected in the database: a signed-in session cannot change it.
     sql = (ROOT / "supabase_rls.sql").read_text(encoding="utf-8")
     assert "create trigger keep_profile_role" in sql and "new.role := old.role;" in sql

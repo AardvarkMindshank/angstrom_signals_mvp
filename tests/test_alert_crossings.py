@@ -1,6 +1,5 @@
-"""Border-crossing alerts: the colour zones, which crossing a move sends, and the settings board's data."""
+"""Border-crossing alerts: the colour zones, which crossing a move sends, and the defaults. (The classic app's settings board went with it, 12 Dec 2026.)"""
 
-import alert_bands_component as ab
 import alerts as al
 
 
@@ -31,12 +30,3 @@ def test_messages_say_what_happened_in_plain_words():
     text = al.crossing_message("stretch", "dn_p50", 41, 2, 1)
     assert text.startswith("Stretch fades back from strongly bullish: +41 (Stretched up), was very stretched up.")
     assert "not forecasts" in text
-
-
-def test_the_board_has_five_boxes_four_borders_and_two_flips():
-    data = ab.board_data("trend", ["up_p20", "flip_dn", "junk"])
-    assert [z["name"] for z in data["zones"]] == ["Strong downtrend", "Downtrend", "No clear trend", "Uptrend",
-                                                    "Strong uptrend"]
-    assert [b["label"] for b in data["borders"]] == ["−50", "−20", "+20", "+50"]
-    assert data["borders"][2]["up"]["key"] == "up_p20" and "from no clear trend into uptrend" in data["borders"][2]["up"]["tip"]
-    assert data["ticks"] == ["up_p20", "flip_dn"] and [f["key"] for f in data["flips"]] == ["flip_up", "flip_dn"]
