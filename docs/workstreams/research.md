@@ -62,10 +62,24 @@ Only then code. After the run: check the must-pass cases first, then report.
 
 ## Must-pass cases (examples; extend per study)
 
-- A crash definition must flag 1987, 2020 and April 2025, and must not call 2000-02 or 2008 "a crash" end to end.
+- A crash definition must flag 1987, Aug 1998, Dec 2018 and Mar 2020, and must not call 2000-02 or 2008 "a crash" end to
+  end. (April 2025 was dropped on 12 Dec 2026: it is inside the protected hold-out.)
 - A cyclical measure must rank steel, chips, homebuilders, energy and materials above staples and utilities.
 - A regime or stress measure must show stress in Oct 2008, Mar 2020 and Mar 2023 (banks).
 - A buy-back rule must be shown on 2008 and 2022 (bear-market bounces), not only on 2020.
+
+## Protected data (Angus, 12 Dec 2026)
+
+- **The hold-out from 30 Oct 2024 stays protected for every test.** No study, must-pass case, check or report reads,
+  prints or "looks once" at it, to test or settle anything. Every study's data loader passes through
+  research_guard.cut(); a must-pass case is never dated in it.
+- **Already seen, so spent for these only:** the Tide and the sea state (check runs printed Apr 2025 and 2025-26 counts),
+  and the 11 Dec crash, trailing-stop and cycle studies, whose evaluation windows ran past Oct 2024. Nothing else.
+  Never claim the hold-out is untouched for those.
+- **The forward window (R3, approved 12 Dec 2026):** opens 1 Jan 2027. Each study fixes its must-pass cases, benchmark
+  and evaluation window before its first run, and any re-run says why. The window is scored once, after a minimum
+  number of ideas or events agreed in advance, with a list of every rule scored against it. No looking during the
+  paper trial.
 
 ## Where things live
 

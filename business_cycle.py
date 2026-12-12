@@ -73,6 +73,7 @@ Revised again after an independent senior-trader review, before any result was r
 """
 from __future__ import annotations
 
+from research_guard import cut as _holdout_cut   # 🔒 data from 30 Oct 2024 on is never read (Angus, 12 Dec 2026)
 import argparse
 import io
 import json
@@ -176,7 +177,7 @@ def monthly(folder: Path, sym: str) -> pd.Series | None:
     p = folder / f"{sym}.csv.gz"
     if not p.exists():
         return None
-    s = pd.read_csv(p, parse_dates=["date"]).set_index("date")["close"].sort_index()
+    s = _holdout_cut(pd.read_csv(p, parse_dates=["date"]).set_index("date")["close"].sort_index())
     s = s[s > 0]
     s.index = s.index.to_period("M").to_timestamp("M")
     return s[~s.index.duplicated(keep="last")]
@@ -189,7 +190,7 @@ def fred(folder: Path, sid: str) -> pd.Series | None:
     d = pd.read_csv(p)
     d.columns = ["date", "v"]
     d["v"] = pd.to_numeric(d["v"], errors="coerce")
-    s = d.dropna().set_index(pd.to_datetime(d.dropna()["date"]))["v"]
+    s = _holdout_cut(d.dropna().set_index(pd.to_datetime(d.dropna()["date"]))["v"])
     return s.resample("ME").last()
 
 

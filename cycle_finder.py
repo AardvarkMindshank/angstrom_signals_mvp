@@ -41,6 +41,7 @@ The test (does the cycle carry on?)
 """
 from __future__ import annotations
 
+from research_guard import cut as _holdout_cut   # 🔒 data from 30 Oct 2024 on is never read (Angus, 12 Dec 2026)
 import argparse
 import json
 import sys
@@ -92,7 +93,7 @@ def load(folder: Path, sym: str) -> pd.Series | None:
     s = pd.read_csv(p, parse_dates=["date"]).set_index("date")["close"].sort_index()
     s = s[s > 0]
     r = s.pct_change()
-    return s[~((r.abs() > 0.6) & (r.shift(-1).abs() > 0.35))]
+    return _holdout_cut(s[~((r.abs() > 0.6) & (r.shift(-1).abs() > 0.35))])
 
 
 # ------------------------------------------------------------------------------------------------ the fit

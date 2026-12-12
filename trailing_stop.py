@@ -65,6 +65,7 @@ whether the crash low was a trap; and a plain walk-through of 2008 and 2020 on S
 """
 from __future__ import annotations
 
+from research_guard import cut as _holdout_cut   # 🔒 data from 30 Oct 2024 on is never read (Angus, 12 Dec 2026)
 import argparse
 import json
 import sys
@@ -143,7 +144,7 @@ def load(folder: Path, sym: str, invert: bool = False) -> pd.DataFrame | None:
     p = folder / f"{sym}.csv.gz"
     if not p.exists():
         return None
-    d = pd.read_csv(p, parse_dates=["date"]).set_index("date").sort_index()
+    d = _holdout_cut(pd.read_csv(p, parse_dates=["date"]).set_index("date").sort_index())
     d = d[(d[["open", "high", "low", "close"]] > 0).all(axis=1)]
     # bad ticks: one-day moves over 50% that fully reverse
     r = d["close"].pct_change()

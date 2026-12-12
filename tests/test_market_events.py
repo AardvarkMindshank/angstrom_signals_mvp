@@ -36,3 +36,15 @@ def test_crash_that_keeps_falling_is_a_trap():
     s = _series(np.r_[up, fall, bounce, grind, np.linspace(60, 130, 300)])
     cr = me.crashes(s)
     assert cr and cr[0]["went_lower"]
+
+
+def test_the_holdout_is_never_read():
+    """Angus, 12 Dec 2026: nothing from 30 Oct 2024 on is read by a study or a must-pass check."""
+    import pandas as pd
+    import research_guard as g
+
+    s = pd.Series(1.0, index=pd.bdate_range("2024-10-25", "2024-11-05"))
+    assert g.cut(s).index.max() < g.HOLDOUT_FROM
+    names = [n for n, _ in __import__("market_events").must_pass_sp500(
+        pd.Series(range(1, 9000), index=pd.bdate_range("1990-01-01", periods=8999), dtype=float))]
+    assert not any("2025" in n or "2026" in n for n in names)

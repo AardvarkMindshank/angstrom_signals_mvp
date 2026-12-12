@@ -91,6 +91,8 @@ def label(close: pd.Series, e: dict) -> dict:
 def must_pass_sp500(close: pd.Series) -> list[tuple[str, str]]:
     """The checks on the S&P 500 that any study using these events reports first: PASS, FAIL or not covered (the
     data starts after the event)."""
+    from research_guard import cut
+    close = cut(close)                                     # never the protected hold-out (Apr 2025 dropped, 12 Dec)
     cr = [label(close, e) for e in crashes(close)]
     be = [label(close, e) for e in bears(close)]
     start = close.index[0] + pd.Timedelta(days=400)        # needs a year of history before an event
@@ -105,7 +107,6 @@ def must_pass_sp500(close: pd.Series) -> list[tuple[str, str]]:
     checks = [("Aug 1998 is a crash", "1998-07-01", lambda: crash_near("1998-08-31")),
               ("Dec 2018 is a crash", "2018-09-01", lambda: crash_near("2018-12-24")),
               ("Mar 2020 is a crash", "2020-02-01", lambda: crash_near("2020-03-23")),
-              ("Apr 2025 is a crash", "2025-02-01", lambda: crash_near("2025-04-08")),
               ("2000-02 is a bear market", "2000-08-01", lambda: bear_over("2001-09-01")),
               ("2007-09 is a bear market", "2007-09-01", lambda: bear_over("2008-11-01")),
               ("2022 is a bear market", "2021-12-01", lambda: bear_over("2022-07-01")),

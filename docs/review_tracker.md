@@ -23,7 +23,7 @@ Status: **done** · **doing** · **waiting for Angus** · **queued** (agreed, no
 | D3 | No crash-playbook re-entry rule | done (nothing encoded) | — |
 | G3 | Crypto storm signal study | queued | — |
 | G4 | Commodity fear gauges (OVX, GVZ) | queued (backlog) | docs/backlog.md |
-| R3 | Forward hold-out window from 1 Jan 2027; lock each study's tests before its first run | waiting for Angus. Note: the 30 Oct 2024 hold-out is also spent for the Tide and sea state (12 Dec) | docs/research/brief_tides_sea_commodities_2026-12-12.md |
+| R3 | Forward hold-out window from 1 Jan 2027; lock each study's tests before its first run | done 12 Dec: approved by Angus, on condition the 30 Oct 2024 hold-out stays protected for every other test; enforced in code (research_guard.cut in every study loader; Apr 2025 dropped from the crash must-pass) | docs/workstreams/research.md, research_guard.py |
 | A1 | Sentiment model check (Grok retirement risk), about $1 | queued | — |
 | A2–A4 | gpt-6.3-astra, Gradium voice, HappyWan clip: test when priced; HappyWan shown to Angus first | queued | — |
 | F3 | Bitcoin's missing 10 Dec close; check for missing crypto days | queued | — |

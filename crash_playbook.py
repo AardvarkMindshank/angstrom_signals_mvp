@@ -52,6 +52,7 @@ low the money went back in.
 """
 from __future__ import annotations
 
+from research_guard import cut as _holdout_cut   # 🔒 data from 30 Oct 2024 on is never read (Angus, 12 Dec 2026)
 import argparse
 import json
 import sys
@@ -118,7 +119,7 @@ def load(folder: Path, sym: str) -> pd.Series | None:
     # bad ticks (oil went below zero in April 2020; futures rolls): drop one-day moves over 60% that fully reverse
     r = f.pct_change()
     bad = (r.abs() > 0.6) & (r.shift(-1).abs() > 0.35)
-    return f[~bad]
+    return _holdout_cut(f[~bad])
 
 
 # ------------------------------------------------------------------------------------------------ features
