@@ -20,7 +20,6 @@ declare
     old_stages jsonb;
     old_pool jsonb;
     old_market text;
-    v_market text := coalesce(p_market, 'crypto');
     stage jsonb;
     fast boolean := false;
     v_pool jsonb := coalesce(p_pool, '{}'::jsonb);
@@ -67,8 +66,8 @@ begin
     if not found then raise exception 'not_owner'; end if;
     update public.funnels
        set name = btrim(p_name), direction = p_direction, stages = p_stages, flicker = coalesce(p_flicker, flicker),
-           alerts = coalesce(p_alerts, alerts), paused = coalesce(p_paused, paused), pool = v_pool, market = v_market,
-           stages_version = stages_version + (case when old_stages = p_stages and old_pool = v_pool and old_market = v_market then 0 else 1 end),
+           alerts = coalesce(p_alerts, alerts), paused = coalesce(p_paused, paused), pool = v_pool, market = coalesce(p_market, old_market),
+           stages_version = stages_version + (case when old_stages = p_stages and old_pool = v_pool and old_market = coalesce(p_market, old_market) then 0 else 1 end),
            updated_at = now()
      where id = p_id and owner_id = me;
     return p_id;

@@ -2,6 +2,14 @@
 
 Agreed work that is not built yet, so nothing gets forgotten between sessions. Newest first.
 
+## Before paid plans go live (security review, 12 Dec 2026)
+
+- The database never checks plan limits: funnel_save allows 12 funnels on every plan, and neither it nor the funnel
+  runner checks that a funnel's signals are within the owner's plan (only the app does). Add a check against
+  user_plans inside funnel_save (or the runner) before billing starts.
+- After a funnel's market changes, the old market's rows stay in funnel_coins at the old version: delete them on a
+  market change.
+
 ## George, the autopilot: built 10 Dec 2026 (george.py, Trade page); next steps agreed with Angus and Drew
 
 - Built: every 4 hours, market state per market → ready-made funnels for that state → Ready now / Almost ready, with
