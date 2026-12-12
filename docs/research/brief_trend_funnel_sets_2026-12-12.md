@@ -1,4 +1,4 @@
-# Trend funnel: Set changes (brief v2, 12 Dec 2026)
+# Trend funnel: Set changes (brief v2.2, 12 Dec 2026)
 
 Status: v2 takes in both reviews of v1 (trader and quant: GO WITH CHANGES). This check only gets the funnel firing; it
 says nothing about whether its Candidates are good trades. A separate study of what followed, on data before the
@@ -32,7 +32,10 @@ Earlier member copies keep running unchanged and are offered "Update to the late
 
 - **Data, crypto:** a frozen Binance set of 1D, 12h, 4h and 1h candles for today's crypto pool, 2021-01-01 to
   2024-10-29, downloaded with the end time set to 29 Oct 2024 in every request, so no hold-out candle is ever
-  fetched. Stored with a manifest and hashes, outside signal_library (no re-certification). research_guard.cut runs
+  fetched. Stored with a manifest and hashes. Its reader is a new module outside signal_library (research_binance.py,
+  `research_dataset = True`, hold-out rows dropped on read, file hashes recorded like FrozenDailyCandles), so no
+  certified file changes; it gets a code review. A coin joins the pool only once Binance has enough history for it
+  (its listing date plus the warm-up the Sets need), so unlisted coins don't show as Unknowns. research_guard.cut runs
   before any weekly or 4-hour grouping; the part week of 28–29 Oct 2024 is dropped.
 - **Stocks:** stages 1–2 only, on the existing frozen daily set (61 shares). Commodities and forex: not checked in v1
   (no history before the hold-out in this repo); their stage-2 change ships on logic only, said in the report. The
@@ -40,7 +43,9 @@ Earlier member copies keep running unchanged and are offered "Update to the late
 - **Replay with the live code, no new engine:** funnel_runner.run_funnel with an in-memory store, stepping `now`
   every hour; each check is prism.run_now(doc, assets, replay=(research run, cutoff)) with replay_research.accept.
   So latest_close, funnel.record (two Nos to leave, one No at the entry), latching and first-pass rules are the live
-  ones. Old Sets vs proposed Sets, same data.
+  ones. The in-memory store copies `claim` (each stage once per close), so the daily stage runs once a day, not every
+  hour. Coins are split across worker processes (each coin's state is independent). A two-week pilot is timed before
+  the full run.
 - **Report (per market, direction, year):** each stage's pass rate given the stages above, and stage 2 as a share of
   assets holding stage 1; new Candidate alerts per week per 100 assets (median, 10th–90th percentile), share of weeks
   with none; how long Candidates last; distinct coins per year; Unknown rate per stage; hours from the stage-2 pass to
@@ -53,6 +58,6 @@ Earlier member copies keep running unchanged and are offered "Update to the late
   every setting tried is listed.
 - **Target band (written before the run):** new stage-2 passes in a week are 5–20% of the assets holding stage 1 that
   week (a pool with under 20 assets holding stage 1: at least one new pass a month); crypto long and short new Candidate alerts 1–5 per week per 100 coins (median).
-- **Must-pass (rule checks):** no long Candidate while the daily EMA 20 is below EMA 50 (and the mirror for shorts);
+- **Must-pass (rule checks):** no new long Candidate alert while the daily EMA 20 is below EMA 50 (and the mirror for shorts);
   at least one Bitcoin short Candidate in May–Jun 2022; at least one Bitcoin long Candidate between 1 Oct 2023 and
   31 Mar 2024. If one fails, the rule is fixed, not the case.
