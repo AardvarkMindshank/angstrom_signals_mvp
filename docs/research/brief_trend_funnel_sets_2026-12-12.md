@@ -21,7 +21,7 @@ change; the engine and the funnel format do not. Live Sets change only after the
 | Stage | Now | Proposed |
 |---|---|---|
 | 1 Daily trend (crypto, commodity, forex) / Weekly (stocks) | EMA 20 vs 50 | unchanged |
-| 2 Daily trend + WaveTrend turn | crossed up while WT2 ≤ −53 (shorts: down while ≥ +53), within 5 closes, then rising | renamed "WaveTrend turned up from below −30 (a pullback low)": crossed up while WT2 ≤ −30 (shorts: down while ≥ +30), within 7 closes, then rising. −30 is not "oversold" in the app's words (the big green dot needs −53), so name, purpose and explanation say "pullback low". The 7 is its own constant; the Stochastic Set keeps 5 |
+| 2 Daily trend + WaveTrend turn | crossed up while WT2 ≤ −53 (shorts: down while ≥ +53), within 5 closes, then rising | renamed "WaveTrend turned up from below −30 (a pullback low)" for longs and "WaveTrend turned down from above +30 (a rally high)" for shorts: crossed up while WT2 ≤ −30 (shorts: down while ≥ +30), within 7 closes, then rising. −30 is not "oversold" in the app's words (the big green dot needs −53), so name, purpose and explanation say "pullback low" / "rally high". The 7 is its own constant; the Stochastic Set keeps 5 |
 | 3 12-hour EMA 20 vs 50 (crypto, commodity, forex) | in the funnel | removed |
 | 4-hour | EMA 20 vs 50 | unchanged in v1; the check reports how long after the stage-2 pass the 4-hour turns back up, then decide |
 | 1-hour entry | EMA pullback + momentum + volume ≥ 0.7× | unchanged for crypto and commodities; forex already has no volume line; stocks: volume line removed (the hourly volume pattern makes the open pass and midday fail) |
@@ -44,13 +44,15 @@ Earlier member copies keep running unchanged and are offered "Update to the late
 - **Report (per market, direction, year):** each stage's pass rate given the stages above, and stage 2 as a share of
   assets holding stage 1; new Candidate alerts per week per 100 assets (median, 10th–90th percentile), share of weeks
   with none; how long Candidates last; distinct coins per year; Unknown rate per stage; hours from the stage-2 pass to
-  the 4-hour stage passing. Survivorship: today's pool leaves out coins that died (LUNA, FTT), so rates read high.
+  the 4-hour stage passing, and the share of stage-2 passes where the 4-hour never passes before stage 2 lapses. Survivorship: today's pool leaves out coins that died (LUNA, FTT): long rates read high and short rates
+  read low (their crash-phase shorts are missing).
   No returns are looked at.
 - **Settings fixed before the run:** −30/+30, 7 closes, one setting for all markets and both directions. Allowed if
-  the band below is clearly missed: −20 or −40, 5 or 10 closes; the smallest change that meets the band is taken;
+  the band below is clearly missed: first the line (−20 or −40), then the window (5 or 10 closes); the smallest
+  change that meets the band is taken;
   every setting tried is listed.
-- **Target band (written before the run):** stage 2 passes 5–20% a week of the assets holding stage 1 (at least one a
-  month in a small pool); crypto long and short new Candidate alerts 1–5 per week per 100 coins (median).
+- **Target band (written before the run):** new stage-2 passes in a week are 5–20% of the assets holding stage 1 that
+  week (a pool with under 20 assets holding stage 1: at least one new pass a month); crypto long and short new Candidate alerts 1–5 per week per 100 coins (median).
 - **Must-pass (rule checks):** no long Candidate while the daily EMA 20 is below EMA 50 (and the mirror for shorts);
   at least one Bitcoin short Candidate in May–Jun 2022; at least one Bitcoin long Candidate between 1 Oct 2023 and
   31 Mar 2024. If one fails, the rule is fixed, not the case.
