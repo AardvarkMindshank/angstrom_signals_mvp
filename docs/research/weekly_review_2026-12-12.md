@@ -89,7 +89,8 @@ Two process points:
   missing day since 1 Nov.
 - **Daily video app screens.** In 11 of 12 daily-video runs this week, the fresh app screenshots timed out after
   150 s and stored copies were used instead ("App screens taken fresh: none"). The workflow still shows green, so
-  nobody is told.
+  nobody is told. The likely cause: `video/daily_screens.js` still waits for the classic Streamlit app's login and
+  widgets, but app.marketnavi.ai now serves the new React UI. So the videos keep showing old classic-app screens.
 - **Video number check.** On 10 Dec, 2 scripts were caught and rewritten because they had the Tide currents the wrong
   way round. One called the dollar rising when it was -0.4% on the week, and gold falling when it was +0.9%. The check
   is working. The Alpha Vantage market reading was skipped twice ("no-count").
@@ -179,8 +180,11 @@ never enough.
      when the hourly funnel job finishes, and add an Admin › System line: "George last ran X hours ago".
   2. Check why George's market readings were identical across 4 runs and three daily closes. They may be stored
      answers reused rather than fresh ones.
-  3. When the daily video's fresh screenshots fail (11 of 12 runs this week), show a warning in Admin. Then fix the
-     150-second wait.
+  3. Point the daily video's screen capture at the new React UI. It still looks for the classic Streamlit app, and
+     failed in 11 of 12 runs this week. Also show a warning in Admin whenever fresh screens fail.
+  4. Retire the classic-app checks from the PR checks: "chart inside Streamlit", "lattice editor inside Streamlit"
+     and "training video and Advisor windows". They test the Streamlit app we have moved on from, and they turn every
+     PR red. Replace them with checks on the React pages.
 - **Why:** these workflows show green while the work is not done.
 - **Proof:**
   - qa-tester checks it.
@@ -278,7 +282,8 @@ should be inside George's storm window ahead of time.
 
 ### Fixes for things that went stale or failed
 
-- **F1. Daily video screens:** timed out in 11 of 12 runs (part of P2).
+- **F1. Daily video screens:** timed out in 11 of 12 runs because the capture still targets the classic Streamlit
+  app (part of P2).
 - **F2. George's schedule and identical readings** (part of P2).
 - **F3. Bitcoin's missing 10 Dec close:** refill it in `data/markets/btc.csv.gz`. Add a check for missing days in
   crypto files, since crypto trades every day.
