@@ -26,14 +26,9 @@ import pandas as pd
 import cf_markets
 import funnel as fn
 
-SETTLE = timedelta(minutes=8)
-# Futures prices from Yahoo arrive late (exchange delay; 12 Dec 2026 audit): commodities are read 20 minutes after a
-# close, so the newest candle is complete when it is read.
-SETTLE_BY_MARKET = {"commodity": timedelta(minutes=20)}
 BUDGET_SECONDS = 35 * 60
 STALE_CLAIM = timedelta(minutes=60)
 MAX_SENTIMENT = 10                  # news-sentiment runs per funnel pass (each one is a paid AI call)
-FREQ = {"15m": "15min", "30m": "30min", "1h": "1h", "4h": "4h", "12h": "12h", "1D": "1D"}
 WORDS = {"15m": "15-minute", "30m": "30-minute", "1h": "1-hour", "4h": "4-hour", "12h": "12-hour", "1D": "daily",
          "1W": "weekly"}
 ALERT_TYPE = "funnel"
@@ -44,78 +39,11 @@ OLD_NAMES = {("crypto", "long"): ("Trend longs ▲", "Trend crypto longs ▲"),
 CHUNK = 40                                      # prism.MAX_ASSETS
 
 
-NEW_YORK = "America/New_York"
-# NYSE full holidays and early closes (13:00). Extend each year; tests/test_funnel_runner.py fails when the coming
-# year is missing, so it can't be forgotten.
-US_HOLIDAYS = {
-    "2026-01-01", "2026-01-19", "2026-02-16", "2026-04-03", "2026-05-25", "2026-06-19", "2026-07-03", "2026-09-07",
-    "2026-11-26", "2026-12-25",
-    "2027-01-01", "2027-01-18", "2027-02-15", "2027-03-26", "2027-05-31", "2027-06-18", "2027-07-05", "2027-09-06",
-    "2027-11-25", "2027-12-24",
-}
-US_EARLY_CLOSE = {"2026-11-27", "2026-12-24", "2027-11-26"}
-STEP_MINUTES = {"15m": 15, "30m": 30, "1h": 60, "4h": 240, "12h": 720}
-
-
-def _session_closes(timeframe: str, day) -> list[pd.Timestamp]:
-    """The candle closes of one New York trading day (candles counted from the 09:30 open, as the chart builds them)."""
-    key = day.strftime("%Y-%m-%d")
-    if day.weekday() >= 5 or key in US_HOLIDAYS:
-        return []
-    open_ = pd.Timestamp(f"{key} 09:30", tz=NEW_YORK)
-    close = pd.Timestamp(f"{key} {'13:00' if key in US_EARLY_CLOSE else '16:00'}", tz=NEW_YORK)
-    if timeframe in ("1D", "1W"):
-        return [close]
-    step = pd.Timedelta(minutes=STEP_MINUTES[timeframe])
-    ends, t = [], open_ + step
-    while t < close:
-        ends.append(t)
-        t += step
-    return ends + [close]
-
-
-def latest_close(timeframe: str, now: pd.Timestamp, market: str = "crypto") -> pd.Timestamp:
-    """The moment the newest closed (and settled) candle closed. Crypto: UTC blocks, weeks from Monday. Equities: New
-    York sessions, holidays skipped; a week closes on its last trading day."""
-    ready = now - SETTLE_BY_MARKET.get(market, SETTLE)
-    if market in ("commodity", "forex"):
-        return cf_close(timeframe, ready)
-    if market != "equity":
-        if timeframe == "1W":
-            day = ready.floor("1D")
-            return day - pd.Timedelta(days=day.weekday())
-        return ready.floor(FREQ[timeframe])
-    local = ready.tz_convert(NEW_YORK)
-    for back in range(0, 15):
-        day = (local - pd.Timedelta(days=back)).date()
-        closes = [c for c in _session_closes(timeframe, pd.Timestamp(day)) if c <= local]
-        if not closes:
-            continue
-        if timeframe == "1W":                   # the last trading day of that week must be over
-            later = [pd.Timestamp(day) + pd.Timedelta(days=d) for d in range(1, 5 - pd.Timestamp(day).weekday())]
-            if any(_session_closes("1D", x) for x in later):
-                continue
-        return closes[-1].tz_convert("UTC")
-    raise ValueError("no New York close in the last two weeks")
-
-
-def cf_close(timeframe: str, ready: pd.Timestamp) -> pd.Timestamp:
-    """Commodities and Forex (9 Dec 2026): UTC blocks like crypto (chart_data.round_the_clock), but nothing trades from
-    Friday 22:00 to Sunday 22:00 UTC, so a weekend close falls back to the last one before Friday 22:00 and the same
-    close isn't checked again all weekend."""
-    if timeframe == "1W":
-        day = ready.floor("1D")
-        return day - pd.Timedelta(days=day.weekday())
-    if timeframe == "1D":
-        day = ready.floor("1D")
-        while day.weekday() in (6, 0):          # Sunday or Monday 00:00: Friday's candle is still the newest
-            day -= pd.Timedelta(days=1)
-        return day
-    cut = ready.floor(FREQ[timeframe])
-    friday = (ready - pd.Timedelta(days=(ready.weekday() - 4) % 7)).normalize() + pd.Timedelta(hours=22)
-    if friday <= ready < friday + pd.Timedelta(days=2):
-        return friday.floor(FREQ[timeframe])
-    return cut
+# Market hours live in signal_library/market_hours.py (13 Dec 2026), shared with the signal library's old-prices rule.
+from signal_library.market_hours import (  # noqa: E402,F401
+    FREQ, NEW_YORK, SETTLE, SETTLE_BY_MARKET, STEP_MINUTES, US_EARLY_CLOSE, US_HOLIDAYS, cf_close, latest_close,
+)
+from signal_library.market_hours import session_closes as _session_closes  # noqa: E402,F401
 
 
 def hover(f: dict) -> dict:

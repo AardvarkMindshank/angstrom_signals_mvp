@@ -82,14 +82,19 @@ def test_3_rocks_ahead_counts_from_the_close_itself():
     assert on_day["released_today"] and on_day["today"] == "cpi" and on_day["days_to_fed"] == 1
     before = _tides("equity", "SPY", "2023-06-12T20:30Z", "tides.storm").value
     assert before["days_to_cpi"] == 1 and not before["released_today"]
-    intraday = _tides("crypto", "bitcoin", "2023-06-13T15:00Z", "tides.storm").value
-    assert intraday["released_today"]
+    # crypto counts from its daily close: during CPI day the newest daily close is the day before
+    assert _tides("crypto", "bitcoin", "2023-06-13T15:00Z", "tides.storm").value["days_to_cpi"] == 1
+    assert _tides("crypto", "bitcoin", "2023-06-14T00:00Z", "tides.storm").value["released_today"]   # replay clock
+    assert _tides("crypto", "bitcoin", "2023-06-14T00:10Z", "tides.storm").value["released_today"]   # live clock
+    # stocks before the day's close: FOMC is still 'today + 0 days ahead', not released
+    early = _tides("equity", "SPY", "2023-06-14T14:00Z", "tides.storm").value
+    assert early["days_to_fed"] == 1 and early["today"] == "cpi"
 
 
 def test_4_no_stock_wind_for_commodities_and_forex():
     for asset in ("GC=F", "EURUSD=X"):
         r = _tides("equity", asset, "2023-06-13T21:30Z", "tides.tide")
-        assert r.value["wind"] is None and r.value["tide"] == "in" and "Wind not worked out" in r.notes[-1]
+        assert r.value["wind"] is None and r.value["tide"] == "in" and "No wind for commodities or forex yet" in r.notes[-1]
     assert _tides("equity", "AAPL", "2023-06-13T21:30Z", "tides.tide").value["wind"] == "tailwind"
     assert _tides("crypto", "bitcoin", "2023-06-14T00:10Z", "tides.tide").value["wind"] == "headwind"
 
@@ -109,3 +114,41 @@ def test_5_open_interest_read_in_coins(monkeypatch):
     assert v["open_interest_change_pct"] > 0 and v["open_interest_coins_change_pct"] == -1.0
     assert v["positioning_reading"] == "short covering (inferred)"
     assert _oi(100, 103, 1000, 1050, monkeypatch)["positioning_reading"] == "long build-up (inferred)"
+
+
+@pytest.mark.age_check
+def test_2b_news_and_insights_keep_their_own_age_rules():
+    from signal_library.engine import _too_old
+    from signal_library.core import SignalResult
+    for sid in ("news.asset", "insights.crowding"):
+        d = REGISTRY.get(sid)
+        old = SignalResult(ref={}, subject="crypto:bitcoin", status="ok", value={"x": 1},
+                           available_at="2026-12-01T00:00:00+00:00")
+        ctx = DataContext("crypto", "bitcoin", now="2026-12-10T00:10:00Z")
+        assert _too_old(d, SignalRef.make(d, d.timeframes[0]), ctx, old).status == "ok", sid
+
+
+@pytest.mark.age_check
+def test_2c_a_cached_answer_is_checked_again_at_a_later_time():
+    df = _candles()
+    clear_cache()
+    assert _run("trend.direction", _ctx(df, kind="crypto", asset="c")).status == "ok"
+    later = _run("trend.direction", _ctx(df, kind="crypto", asset="c", now=df.index[-1] + pd.Timedelta(days=6)))
+    assert later.status == "stale"
+    again = _run("trend.direction", _ctx(df, kind="crypto", asset="c"))
+    assert again.status == "ok"
+
+
+def test_2d_shares_on_other_exchanges_are_not_checked_for_age():
+    from signal_library import market_hours as mh
+    assert mh.market_of("equity", "SIE.DE") is None and mh.market_of("equity", "7203.T") is None
+    assert mh.market_of("equity", "AAPL") == "equity" and mh.market_of("equity", "BRK-B") == "equity"
+    assert mh.market_of("equity", "GC=F") == "commodity" and mh.market_of("equity", "EURUSD=X") == "forex"
+    assert mh.market_of("equity", "DX-Y.NYB") == "forex" and mh.market_of("crypto", "bitcoin") == "crypto"
+
+
+def test_2e_market_hours_agree_with_the_commodity_and_forex_list():
+    import cf_markets
+    from signal_library import market_hours as mh
+    for ticker, a in cf_markets.assets().items():
+        assert mh.market_of("equity", ticker) == a["market"], ticker

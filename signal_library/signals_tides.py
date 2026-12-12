@@ -100,7 +100,7 @@ COMMON = dict(category="regime", output=OBSERVATION, scope=SCOPE_ASSET, timefram
                      "else slack; a new label counts after 5 closes), its score on -100..+100, days since it last "
                      "turned, the sea state (calm, moderate, rough, storm: VIX and Bitcoin volatility against their 5 "
                      "years), and the wind for this asset's market (crypto or equity: the average push of the "
-                     "currents declared for it; tailwind above +20, headwind below -20)."),
+                     "currents declared for it; tailwind above +20, headwind below -20; none for commodities or forex yet)."),
         interpretation="Whether broad conditions support risk-taking, how turbulent they are, and whether they push "
                        "for or against this market. Descriptive; it does not forecast.")
 def tides_tide(ctx, timeframe, params):
@@ -114,7 +114,7 @@ def tides_tide(ctx, timeframe, params):
 
         if cf_markets.market_of(ctx.asset_id) in cf_markets.MARKETS:   # commodities and forex (13 Dec 2026)
             market = cf_markets.market_of(ctx.asset_id)
-            notes = ["Wind not worked out for this market yet: the Tide and sea state are market-wide."]
+            notes = ["No wind for commodities or forex yet; the Tide and sea state still apply."]
     since = row.get("tide_since")
     value = {
         "tide": row.get("tide"), "tide_score": _num(row.get("tide_score"), 100),
@@ -170,14 +170,18 @@ def tides_storm(ctx, timeframe, params):
     if problem:
         return problem
     loaded = ctx.tides()
-    # The day of this close itself (13 Dec 2026): the day the moment just before this close falls on, in New York for
-    # stocks and UTC otherwise. target_day() picks which Tides row a close may read (for stocks the session before),
-    # which is not "today": using it said "CPI tomorrow" all through CPI day.
-    just_before = ctx.now - pd.Timedelta(seconds=1)
-    if ctx.kind == "equity":
-        ref = pd.Timestamp(just_before.tz_convert("America/New_York").date()).tz_localize("UTC")
+    # The day of this close (13 Dec 2026): the day of the newest daily close by ctx.now, from each market's own hours
+    # (New York date for stocks, UTC otherwise). target_day() picks which Tides row a close may read (for stocks the
+    # session before), which is not "today": using it said "CPI tomorrow" on the evening of CPI day.
+    from . import market_hours as mh
+
+    market = mh.market_of(ctx.kind, ctx.asset_id) or ("equity" if ctx.kind == "equity" else "crypto")
+    # no settle wait here: a replay's clock sits exactly on the close, a live run's a few minutes after it
+    last = mh.latest_close("1D", ctx.now + mh.SETTLE_BY_MARKET.get(market, mh.SETTLE), market) - pd.Timedelta(seconds=1)
+    if market == "equity":
+        ref = pd.Timestamp(last.tz_convert(mh.NEW_YORK).date()).tz_localize("UTC")
     else:
-        ref = just_before.normalize()
+        ref = last.normalize()
     future = {}
     today = []
     for kind, when in loaded.get("events") or []:

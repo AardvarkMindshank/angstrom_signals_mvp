@@ -37,38 +37,28 @@ def _scope_ok(scope: str, ctx: DataContext) -> bool:
     return False
 
 
-# Old prices (13 Dec 2026, Angus approved): a signal read from candles answers Unknown (STALE) when its newest closed
-# candle is too far behind the newest close the market should have produced by now. Each market's own hours decide
-# what "should have" means (funnel_runner.latest_close: crypto round the clock, stocks New York sessions, commodities
-# and forex closed at the weekend), so a weekend or the overnight gap is never "old". The limit is the signal's own
-# max_age_bars, or 3 candles; for markets that close (stocks, commodities, forex) at least 2 trading days, so a market
-# holiday the calendar doesn't list can't make good prices look old.
+# Old prices (13 Dec 2026, Angus approved): a signal read from candles alone answers Unknown (STALE) when its newest
+# closed candle is too far behind the newest close the market should have produced by now, by the calendar in
+# market_hours.py (crypto round the clock, US shares New York sessions, commodities and forex closed at the weekend),
+# so a weekend or the overnight gap is never "old". The limit is the signal's own max_age_bars, or 3 candles; for
+# markets that close, at least 2 trading days, which covers one or two market holidays the calendar doesn't list
+# (it lists 2026 onwards). Shares on other exchanges aren't checked: their hours aren't in the calendar.
 DEFAULT_MAX_AGE_BARS = 3
 CHECK_AGE = True     # tests built on fixed old candles switch it off (tests/conftest.py); the app never does
 _PER_DAY = {"15m": 96, "30m": 48, "1h": 24, "4h": 6, "12h": 2, "1D": 1, "1W": 1}
 _PER_SESSION = {"15m": 26, "30m": 13, "1h": 7, "4h": 2, "12h": 1, "1D": 1, "1W": 1}
 
 
-def _market(ctx) -> str | None:
-    if ctx.kind == "crypto":
-        return "crypto"
-    if ctx.kind == "equity":
-        import cf_markets
-
-        return cf_markets.market_of(ctx.asset_id)
-    return None
-
-
 def closes_behind(timeframe: str, market: str, newest, now, limit: int) -> int:
     """How many closes the market produced after `newest` up to `now` (counting stops just past `limit`)."""
-    import funnel_runner as fr
+    from . import market_hours as mh
 
-    settle = fr.SETTLE_BY_MARKET.get(market, fr.SETTLE)
-    t = fr.latest_close(timeframe, now, market)
+    settle = mh.SETTLE_BY_MARKET.get(market, mh.SETTLE)
+    t = mh.latest_close(timeframe, now, market)
     n = 0
     while t > newest and n <= limit:
         n += 1
-        before = fr.latest_close(timeframe, t + settle - pd.Timedelta(seconds=1), market)
+        before = mh.latest_close(timeframe, t + settle - pd.Timedelta(seconds=1), market)
         if before >= t:
             break
         t = before
@@ -76,9 +66,13 @@ def closes_behind(timeframe: str, market: str, newest, now, limit: int) -> int:
 
 
 def _too_old(definition, ref: SignalRef, ctx, result: SignalResult) -> SignalResult:
-    if not CHECK_AGE or result.status != OK or "candles" not in definition.requires or "signals" in definition.requires:
+    # Only signals read from candles alone: for news or insight signals available_at is a story's or a reading's
+    # time, not a candle's, and they have their own age rules.
+    if not CHECK_AGE or result.status != OK or tuple(definition.requires) != ("candles",):
         return result
-    market = _market(ctx)
+    from . import market_hours as mh
+
+    market = mh.market_of(ctx.kind, ctx.asset_id)       # None: not checked
     if market is None or not result.available_at or ref.timeframe not in _PER_DAY:
         return result
     try:
@@ -129,7 +123,9 @@ def evaluate_one(ref: SignalRef, ctx: DataContext) -> SignalResult:
             hit = cache.get(cache_key)
             if hit and (replay is not None or time.time() - hit[0] < CACHE_SECONDS):
                 cache.move_to_end(cache_key)
-                return _too_old(definition, ref, ctx, hit[1])    # the same prices can have grown old since
+                # live: the stored answer is from before the age check, so it is checked on every read (the
+                # fingerprint has no clock); a replay's fingerprint has its cutoff, so its answer is stored checked
+                return hit[1] if replay is not None else _too_old(definition, ref, ctx, hit[1])
     outer = getattr(ctx, "current_signal", None)
     if replay is not None:
         ctx.current_signal = definition.key
@@ -140,21 +136,21 @@ def evaluate_one(ref: SignalRef, ctx: DataContext) -> SignalResult:
         for name in ("ref", "subject", "computed_at", "instance_key"):
             setattr(result, name, base[name])
         result.unit = result.unit or definition.unit
-        result = _too_old(definition, ref, ctx, result)
     except Exception as exc:
         result = SignalResult(status=ERROR, notes=[f"Calculation failed: {exc}"], **base)
     finally:
         if replay is not None:
             ctx.current_signal = outer
+    checked = _too_old(definition, ref, ctx, result)
     if replay is not None:
-        result = replay.verify(result, ctx)
-        replay.note_signal(definition, ref, ctx, result)
+        checked = replay.verify(checked, ctx)
+        replay.note_signal(definition, ref, ctx, checked)
     if cacheable and result.status != ERROR:  # errors are retried next time
         with _LOCK:
-            cache[cache_key] = (time.time(), result)
+            cache[cache_key] = (time.time(), checked if replay is not None else result)
             while len(cache) > cache_size:
                 cache.popitem(last=False)
-    return result
+    return checked
 
 
 def replay_cache_size() -> int:
