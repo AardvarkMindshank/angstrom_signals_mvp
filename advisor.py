@@ -182,12 +182,12 @@ _HELP: list[str] = []
 
 
 def _help_text() -> str:
-    """The text of 📖 Help and guides, read from app.py (every markdown, caption and tab name in that section)."""
+    """The text of 📖 Help and guides, read from help_guides.py (every markdown, caption and tab name in that section)."""
     if not _HELP:
         import ast
         from pathlib import Path
 
-        src = (Path(__file__).resolve().parent / "app.py").read_text(encoding="utf-8")
+        src = (Path(__file__).resolve().parent / "help_guides.py").read_text(encoding="utf-8")
         texts = []
         for node in ast.walk(ast.parse(src)):
             # The guide is the function _render_help_guides (drawn in the sidebar and in its own window).

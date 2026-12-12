@@ -32,12 +32,12 @@ def test_yahoo_missing_day_is_filled_from_binance(monkeypatch):
     yahoo = _bars("2024-01-01", 700, tz="UTC", price=2.0)
     yahoo = yahoo.drop(yahoo.index[-2])                       # a recent day lost
     monkeypatch.setattr(bn, "pair_for", lambda *a, **k: "NEWUSDT")
-    monkeypatch.setattr(bn, "klines", lambda *a, **k: _bars(str((yahoo.index[-1] - pd.Timedelta(days=59)).date()), 60, tz="UTC", price=3.0))
+    monkeypatch.setattr(bn, "klines", lambda *a, **k: _bars(str((yahoo.index[-1] - pd.Timedelta(days=59)).date()), 60, tz="UTC", price=2.1))
     monkeypatch.setattr(df, "_history_from_yahoo", lambda *a, **k: yahoo)
     got, err = df.fetch_crypto_data("bitcoin", 700)
     days = pd.DatetimeIndex(got.index)
     assert err is None and len(pd.date_range(days[-10], days[-1], freq="D")) == 10
-    assert got["close"].iloc[-1] == 3.0 and got["close"].iloc[0] == 2.0
+    assert got["close"].iloc[-1] == 2.1 and got["close"].iloc[0] == 2.0
 
 
 class _Resp:
@@ -155,3 +155,40 @@ def test_a_coingecko_refusal_keeps_the_symbol_we_were_given(monkeypatch):
     monkeypatch.setattr(bn, "day_ticker", lambda pair: None)
     got, err = df.fetch_crypto_data("blockstack-test", 600, "STX")
     assert err is None and len(got) == 700 and "STX-USD" in asked
+
+
+def test_yahoo_history_of_another_coin_with_the_same_symbol_is_not_used(monkeypatch):
+    # 12 Dec 2026: OpenEden (EDEN) has been on Binance since Sept 2025 only, so a 500-day history fell back to Yahoo's
+    # EDEN-USD, which is Eden Network (about $0.001, against OpenEden's $0.10), and that was stored as OpenEden's prices.
+    import binance_data as bn
+    import data_fetchers as df
+    monkeypatch.setattr(df, "_coingecko_symbol", lambda coin_id: "EDEN")
+    monkeypatch.setattr(df, "_coingecko_ohlc", lambda *a, **k: (_ for _ in ()).throw(AssertionError("not needed")))
+    monkeypatch.setattr(df, "_fill_from_coingecko", lambda frame, *a, **k: frame)
+    monkeypatch.setattr(bn, "pair_for", lambda *a, **k: "EDENUSDT")
+    monkeypatch.setattr(bn, "klines", lambda *a, **k: _bars("2025-09-30", 439, tz="UTC", price=0.1))
+    monkeypatch.setattr(bn, "day_ticker", lambda pair: None)
+    monkeypatch.setattr(df, "_history_from_yahoo", lambda *a, **k: _bars("2024-12-13", 731, tz="UTC", price=0.0013))
+    got, err = df.fetch_crypto_data("openeden-test", 500, "EDEN")
+    assert err is None and len(got) == 439 and (got["close"] == 0.1).all()
+
+
+def test_yahoo_that_agrees_with_binance_still_gives_the_longer_history(monkeypatch):
+    import binance_data as bn
+    import data_fetchers as df
+    monkeypatch.setattr(df, "_coingecko_symbol", lambda coin_id: "NEW")
+    monkeypatch.setattr(df, "_fill_from_coingecko", lambda frame, *a, **k: frame)
+    monkeypatch.setattr(bn, "pair_for", lambda *a, **k: "NEWUSDT")
+    monkeypatch.setattr(bn, "klines", lambda *a, **k: _bars("2025-09-30", 439, tz="UTC", price=0.1))
+    monkeypatch.setattr(bn, "day_ticker", lambda pair: None)
+    monkeypatch.setattr(df, "_history_from_yahoo", lambda *a, **k: _bars("2024-12-13", 731, tz="UTC", price=0.104))
+    got, err = df.fetch_crypto_data("newcoin-test", 500, "NEW")
+    assert err is None and len(got) == 731
+
+
+def test_same_coin_check():
+    import pandas as pd
+    assert df._same_coin(_bars("2025-01-01", 30, tz="UTC", price=1.05), _bars("2025-01-10", 30, tz="UTC", price=1.0))
+    assert not df._same_coin(_bars("2025-01-01", 30, tz="UTC", price=0.001), _bars("2025-01-10", 30, tz="UTC", price=0.1))
+    assert df._same_coin(_bars("2025-01-01", 30, price=0.001), None)                       # nothing to compare
+    assert df._same_coin(_bars("2025-01-01", 5, price=0.001), _bars("2025-03-01", 5, price=0.1))   # no shared day

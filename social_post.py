@@ -20,8 +20,8 @@ import requests
 import briefing
 
 SITE = "https://marketnavi.ai"
-TAGS = {"base": "#markets #stocks #crypto #bitcoin #trading", "tiktok": "#markets #crypto #bitcoin #stocks #trading #fyp"}
-DISCLAIMER = "Research, not financial advice."
+TAGS = {"base": "#markets #stocks #crypto #bitcoin #trading", "tiktok": "#marketnews #economy #bitcoin #stocks"}   # TikTok: no #trading or #fyp (strikes, 12 Dec 2026)
+DISCLAIMER = "For information only. Not financial advice."   # Angus, 12 Dec 2026 (no "research": compliance advice)
 
 
 def _base() -> str:

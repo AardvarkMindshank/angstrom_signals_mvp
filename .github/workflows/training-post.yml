@@ -16,6 +16,7 @@ on:
         type: boolean
         default: false
 concurrency: { group: training-post, cancel-in-progress: false }
+permissions: { contents: read }
 jobs:
   post:
     runs-on: ubuntu-latest

@@ -1,6 +1,6 @@
 """📖 Help and guides for the new app, in every language: web/public/help/<code>.json, written before each build.
 
-The topic texts are the classic app's own (its _render_help_guides in app.py, read without running it), with their
+The topic texts are the classic app's own (its _render_help_guides, now in help_guides.py, read without running it), with their
 translations, so the two apps explain things in the same words. "Start here" is written for the new app (below).
 Each file is {"topics": [{"key", "title", "icon", "blocks": [markdown…]}], "videos": [series…]}.
 """
@@ -128,7 +128,7 @@ def new_app(code: str, key: str, blocks: list) -> list:
 
 def classic_blocks() -> dict:
     """{tab variable: [(text, kwargs-name or None)]}: the t("…") texts each classic help tab shows, in order."""
-    tree = ast.parse(open(os.path.join(ROOT, "app.py"), encoding="utf-8").read())
+    tree = ast.parse(open(os.path.join(ROOT, "help_guides.py"), encoding="utf-8").read())
     fn = next(n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == "_render_help_guides")
     out = {}
     for w in [n for n in fn.body if isinstance(n, ast.With)]:
@@ -158,7 +158,7 @@ def classic_blocks() -> dict:
 
 
 def _sentiment_method() -> str:
-    tree = ast.parse(open(os.path.join(ROOT, "app.py"), encoding="utf-8").read())
+    tree = ast.parse(open(os.path.join(ROOT, "help_guides.py"), encoding="utf-8").read())
     for n in tree.body:
         if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", None) == "SENTIMENT_METHOD":
             # An f-string of fixed numbers, evaluated with the few names it uses (it is English in both apps).
@@ -167,7 +167,7 @@ def _sentiment_method() -> str:
 
             names = {"news_filter": news_filter, "MACRO_MOODS": sentiment.MACRO_MOODS,
                      "MIN_SCORED_SHARE": getattr(sentiment, "MIN_SCORED_SHARE", None), "int": int}
-            return eval(compile(ast.Expression(n.value), "app.py", "eval"), names)   # noqa: S307
+            return eval(compile(ast.Expression(n.value), "help_guides.py", "eval"), names)   # noqa: S307
     return ""
 
 

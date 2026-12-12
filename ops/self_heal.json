@@ -2,6 +2,22 @@
  "_about": "Self-healing fixes (9 Dec 2026, Angus: the app's data heals itself; a note per fix in Admin › System, no emails). Newest first. Written by the daily admin check (and by hand) when something the automatic repair couldn't fix is fixed in the code. Public repository: market data and code only, never member details.",
  "fixes": [
   {
+   "date": "2026-12-12",
+   "area": "Prices",
+   "what": "OpenEden (EDEN): its saved price history could hold another coin's prices (about $0.001 instead of about $0.10), for the days before OpenEden was listed and, on some refreshes, for every day.",
+   "cause": "Binance has OpenEden only since Sept 2025, shorter than the 500 days the app keeps, so the worker took the longer history from Yahoo under the symbol EDEN. On Yahoo, EDEN is a different coin (Eden Network), and its prices were saved as OpenEden's.",
+   "fix": "A longer history from Yahoo is now used only when its prices match the coin's own Binance prices on the same days. Otherwise the coin's own Binance history is used, so OpenEden now shows only OpenEden's prices, from its listing in Sept 2025.",
+   "commit": "eb4eff9"
+  },
+  {
+   "date": "2026-12-12",
+   "area": "Prices",
+   "what": "OpenEden (EDEN): the 5-minute price refresh failed on every pass, so its price was about 4 hours old.",
+   "cause": "Yesterday's fix gave each coin its symbol from the app's own list of top coins before fetching, but only for coins whose exchange pair wasn't known yet. Earlier in the same pass the funnels load the whole list, so the pair was already known and the symbol was never added. When CoinGecko turned the worker away (as it often does) nothing was fetched.",
+   "fix": "Every coin due a refresh now gets its symbol from the app's list, whether its exchange pair is known or not.",
+   "commit": "eb4eff9"
+  },
+  {
    "date": "2026-12-11",
    "area": "Prices",
    "what": "Stacks (STX) and Midnight (NIGHT): the 5-minute price refresh failed for both on every pass (Midnight since 10 Dec), so their prices were only brought up to date by the daily check or when someone opened them.",

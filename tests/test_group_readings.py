@@ -99,39 +99,13 @@ def test_no_data_and_short_history_keep_the_old_messages():
     assert gr.score(frame, "crypto")["status"] == "no_data"
 
 
-def test_the_app_alerts_matrix_and_evidence_read_the_groups():
+
+
+def test_alerts_and_matrix_read_the_groups():
     import re
 
-    for name in ("app.py", "run_alerts.py", "signal_matrix.py", "signals_view.py"):
+    for name in ("run_alerts.py", "signal_matrix.py", "signals_view.py"):
         text = (ROOT / name).read_text()
         assert not re.search(r"signals_v2\.score\(|v2\.score\(", text), name
     assert "group_readings" in (ROOT / "signals_view.py").read_text()
     assert "group_readings" in (ROOT / "run_alerts.py").read_text()
-
-
-def test_angstrom_lattice_has_six_parts_and_draws_only_the_chosen_one():
-    import lattice_panel as lp
-
-    assert lp.TITLE == "Canvas"
-    assert [lp.SECTIONS[k][1] for k in lp.SECTIONS] == ["Signal Groups", "Signal Sets", "Radar Scan", "Funnels",
-                                                                 "Soundings", "Strategies"]
-    assert all(lp.SECTIONS[k][0].startswith(":material/") for k in lp.SECTIONS)
-    assert lp.label("strategies").endswith("(soon)")
-    app = (ROOT / "app.py").read_text()
-    assert 'tracked_expander(":material/hub: Canvas", "lattice_panel")' in app
-    drawn = []
-
-    class St:
-        def markdown(self, *a, **k):
-            pass
-
-        def caption(self, *a, **k):
-            pass
-
-        def segmented_control(self, *a, **k):
-            return "strategies"
-
-        def info(self, text, *a, **k):
-            drawn.append(text)
-    lp.render(St(), None, [], "u")
-    assert len(drawn) == 1 and "coming later" in drawn[0]

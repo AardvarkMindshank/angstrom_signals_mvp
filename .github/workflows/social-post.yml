@@ -63,9 +63,11 @@ jobs:
           RECORD: ${{ inputs.record_youtube }}
           RELEASE: ${{ inputs.release }}
           OLD: ${{ inputs.old }}
+          DAY: ${{ inputs.day }}
+          ONLY: ${{ inputs.only }}
         run: |
-          if [ "${{ inputs.check_youtube }}" = "true" ]; then python social_post.py --check-youtube; exit 0; fi
+          if [ "${{ inputs.check_youtube == true }}" = "true" ]; then python social_post.py --check-youtube; exit 0; fi
           if [ -n "$RELEASE" ]; then python release_post.py --version "$RELEASE"; exit 0; fi
           if [ -n "$RECORD" ]; then python social_post.py --record-youtube "$RECORD"; exit 0; fi
           case "$SPECIAL" in ''|*[!0-9]*) [ -z "$SPECIAL" ] || { echo "Not a number"; exit 1; } ;; esac
-          python social_post.py ${{ inputs.day && format('--day {0}', inputs.day) || '' }} ${{ inputs.only && format('--only {0}', inputs.only) || '' }} ${{ inputs.claim && '--claim' || '' }} ${SPECIAL:+--special $SPECIAL} ${{ inputs.replace && '--replace' || '' }} ${OLD:+--old "$OLD"}
+          python social_post.py ${DAY:+--day "$DAY"} ${ONLY:+--only "$ONLY"} ${{ inputs.claim && '--claim' || '' }} ${SPECIAL:+--special $SPECIAL} ${{ inputs.replace && '--replace' || '' }} ${OLD:+--old "$OLD"}

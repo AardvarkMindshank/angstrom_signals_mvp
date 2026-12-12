@@ -58,11 +58,11 @@ def posts(rel: dict) -> dict[str, str]:
     also = (f"\n\nAlso new: {_short_list([n[0].lower() + n[1:] for n in news])}." if news else "")
     long = (f"⚓ MarketNavi {v} is out. {'Four' if len(hl) == 4 else len(hl)} things worth knowing:\n\n" + "\n\n".join(blocks) + also
             + f"\n\nFull notes: {NEWS}\nMarketNavi is free during the beta, and founding testers get 50% off their first year. "
-              f"{SEATS[0].upper() + SEATS[1:]}: {BETA}\n\nMarketNavi is a research tool, not financial advice.")
+              f"{SEATS[0].upper() + SEATS[1:]}: {BETA}\n\nFor information only. Not financial advice.")
     slides = [f"Slide 1: MarketNavi {v}: what's new"] + [f"Slide {i + 2}: {t}. {_en(h.get('text'))}" for i, (t, h) in enumerate(zip(titles, hl))]
     slides.append(f"Slide {len(slides) + 1}: Free during the beta. {SEATS[0].upper() + SEATS[1:]}. Link in bio.")
     caption = (f"MarketNavi {v} is out ⚓ {summary}. Free during the beta, {SEATS}: link in bio. "
-               f"Research tool, not financial advice. {TAGS}")
+               f"For information only. Not financial advice. {TAGS}")
     return {"short": short, "long": long, "instagram": "\n".join(slides) + "\n\nCaption: " + caption}
 
 

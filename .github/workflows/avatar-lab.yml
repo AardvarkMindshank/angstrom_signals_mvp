@@ -155,9 +155,10 @@ jobs:
           FAL_KEY: ${{ secrets.FAL_KEY }}
           WAVESPEED_API_KEY: ${{ secrets.WAVESPEED_API_KEY }}
           RECOVER: ${{ inputs.recover }}
+          SPEC: ${{ inputs.spec }}
         run: |
           git fetch -q origin reports || true     # for jobs that read a plain file from it (reports:...)
-          python video/avatar_lab.py "video/avatar_lab/${{ inputs.spec }}" lab_in out/avatar_lab
+          python video/avatar_lab.py "video/avatar_lab/$(basename -- "$SPEC")" lab_in out/avatar_lab
       - name: Keep
         if: always() && inputs.check == '' && inputs.unlock == '' && inputs.unlock_run == '' && inputs.library_pack == ''
         run: |

@@ -81,7 +81,10 @@ def with_crypto_sources(supabase, catalog: dict) -> dict:
     try:
         import binance_data as bn
 
-        ids = sorted({str(a) for k, a in catalog if k == "Crypto" and a not in bn.KNOWN_PAIRS})
+        # Every coin, not only those without a known pair (12 Dec 2026): the funnels load the whole universe earlier in
+        # the pass, so most pairs were already known, their symbols were then never added, and with CoinGecko refusing
+        # OpenEden went unpriced on every pass.
+        ids = sorted({str(a) for k, a in catalog if k == "Crypto"})
         if not ids:
             return catalog
         rows = []

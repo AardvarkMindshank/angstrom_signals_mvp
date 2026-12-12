@@ -1,4 +1,3 @@
-streamlit
 plotly
 pandas
 pandas-ta
