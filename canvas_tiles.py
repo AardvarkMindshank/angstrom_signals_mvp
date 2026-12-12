@@ -32,26 +32,44 @@ PERSPECTIVE_FAMILY = {"trend": "trend", "stretch": "momentum", "volume": "volume
                       "company": "company"}
 
 
+# Each families-list signal's picture, by the permanent ID of a library signal in it (13 Dec 2026). Pictures used to be
+# handed out by position in signal_families.FAMILIES, so adding a signal on 10 Dec shifted the last four pictures by
+# one. A display name can change freely; these IDs never do (saved Groups, Sets and funnels point at them).
+# tests/test_canvas_tiles.py fails the build if a signal has no picture, two signals share one, or an ID is unknown.
+SIGNAL_PICTURE = {
+    "trend.direction": "01-trend-direction", "ma.pair": "02-moving-averages", "rsi.level": "03-overbought-oversold",
+    "macd.level": "04-macd", "candle.shape": "05-price-action", "ta.divergence.rsi": "06-divergence",
+    "osc.wavetrend": "07-sonar", "volume.relative": "08-volume", "obv.balance": "09-money-flow",
+    "levels.zones": "10-support-resistance", "structure.swings": "11-market-structure", "shape.classic": "12-chart-shapes",
+    "level.fvg": "13-levels-by-trading", "sentiment.asset": "14-headline-sentiment", "regime.state": "15-regime-volatility",
+    "tides.tide": "16-tides", "options.max_pain": "17-positioning-flows", "insights.squeeze": "18-squeeze-crowding",
+    "drivers.positioning": "27-commodity-drivers", "insights.analyst_momentum": "19-analysts",
+    "insights.insider_buying": "20-insiders", "insights.earnings_drift": "21-after-earnings",
+}
+
+
+def _code(picture: str) -> str:
+    return picture.split("-", 1)[0]
+
+
 @lru_cache(maxsize=1)
 def bodies() -> dict:
-    """"01".."21" -> the tile's SVG body (viewBox 0 0 200 104)."""
-    out = {}
-    for name, fn in bt.TILES.items():
-        n = name[:2]
-        if int(n) <= 21:
-            out[n] = fn()
-    return out
+    """picture code ("01".."27") -> the SVG body (viewBox 0 0 200 104), for every signal picture in use."""
+    return {_code(name): bt.TILES[name]() for name in sorted(set(SIGNAL_PICTURE.values()))}
 
 
 @lru_cache(maxsize=1)
 def _by_signal() -> dict:
-    """library signal id -> (tile, family): the tile of the families-list signal it is a variant of."""
-    out, n = {}, 0
+    """library signal id -> (picture code, family): the picture of the families-list signal it belongs to, found by
+    the ID of one of its signals in SIGNAL_PICTURE (never by its place in the list)."""
+    out = {}
     for key, _t, _q, sigs in sf.FAMILIES:
         for _name, _what, ids in sigs:
-            n += 1
+            pics = [SIGNAL_PICTURE[i] for i in ids if i in SIGNAL_PICTURE]
+            if not pics:
+                continue                       # the test fails on this; the app shows no picture rather than a wrong one
             for i in ids:
-                out[i] = (f"{n:02d}", key)
+                out[i] = (_code(pics[0]), key)
     return out
 
 
@@ -188,14 +206,8 @@ def family_names() -> dict:
 
 def js_data() -> str:
     """The JSON the JS above reads: tile bodies, each tile's family, the family tints, icons and names."""
-    fam_of = {}
-    n = 0
-    names = {}
-    for key, title, _q, sigs in sf.FAMILIES:
-        names[key] = title
-        for _s in sigs:
-            n += 1
-            fam_of[f"{n:02d}"] = key
+    names = {key: title for key, title, _q, _s in sf.FAMILIES}
+    fam_of = {code: fam for code, fam in _by_signal().values()}
     return json.dumps({"body": bodies(), "fam": fam_of, "tint": FAMILY_TINT, "icon": FAMILY_ICON,
                        "families": [k for k, *_ in sf.FAMILIES], "names": names,
                        "perspective": PERSPECTIVE_FAMILY})

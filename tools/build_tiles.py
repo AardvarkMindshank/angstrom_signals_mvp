@@ -1,4 +1,4 @@
-"""MarketNavi signal and Group tiles (9 Dec 2026): 26 pictures in one style, after Gemini's set, with ideas from
+"""MarketNavi signal and Group tiles (9 Dec 2026): 26 pictures in one style (27 since 13 Dec 2026: the commodity and currency drivers), after Gemini's set, with ideas from
 ChatGPT (moving averages, money flow, analysts, the Stretch Group) and Grok (Sonar, the Trend Group).
 
 The style lives here once: line weight, fill strength, rounding and the family colours, so every tile matches and a
@@ -297,6 +297,22 @@ def t26():
     return lvl + area(p, c, op=0.14) + line(p, c) + arrow(p, c) + gauge(c)
 
 
+def t27():
+    """Commodity and currency drivers (10 Dec 2026 signal; picture 13 Dec 2026): a gear, the outside force, turning a
+    price line upward."""
+    c = FAM["positioning"]; cx, cy, r = 58, 62, 20
+    teeth = ""
+    for k in range(8):
+        a = 2 * math.pi * k / 8
+        teeth += f'<line x1="{cx + r * math.cos(a):.1f}" y1="{cy + r * math.sin(a):.1f}" ' \
+                 f'x2="{cx + (r + 7) * math.cos(a):.1f}" y2="{cy + (r + 7) * math.sin(a):.1f}" stroke="{c}" ' \
+                 f'stroke-width="11" stroke-linecap="butt"/>'
+    gear = f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="{c}" fill-opacity="{SOLID}" stroke="{c}" stroke-width="{THIN}"/>'
+    hub = dot(cx, cy, c, 6, ring=True)
+    p = [(92, 84), (116, 76), (134, 80), (156, 58), (182, 40)]
+    return teeth + gear + hub + area(p, c, op=0.16) + line(p, c) + arrow(p, c)
+
+
 TILES = {
     "01-trend-direction": t01, "02-moving-averages": t02, "03-overbought-oversold": t03, "04-macd": t04,
     "05-price-action": t05, "06-divergence": t06, "07-sonar": t07, "08-volume": t08, "09-money-flow": t09,
@@ -304,7 +320,7 @@ TILES = {
     "14-headline-sentiment": t14, "15-regime-volatility": t15, "16-tides": t16, "17-positioning-flows": t17,
     "18-squeeze-crowding": t18, "19-analysts": t19, "20-insiders": t20, "21-after-earnings": t21,
     "22-group-trend": t22, "23-group-stretch": t23, "24-group-flow": t24, "25-group-trend-agreement": t25,
-    "26-group-reversal-evidence": t26,
+    "26-group-reversal-evidence": t26, "27-commodity-drivers": t27,
 }
 
 if __name__ == "__main__":
