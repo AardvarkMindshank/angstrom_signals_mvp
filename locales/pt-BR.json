@@ -4529,13 +4529,13 @@
   "Use “{name}”": "Usar “{name}”",
   "Check it daily": "Verificar diariamente",
   "Not for Forex: needs volume": "Não serve para Forex: precisa de volume",
-  "Stocks only": "Só ações",
   "Commodities and Forex only": "Só commodities e Forex",
-  "Stocks: no 12-hour candles": "Ações: sem candles de 12 horas",
-  "A saved funnel keeps its market: make a copy to use it on another market.": "Um funil salvo mantém seu mercado: faça uma cópia para usá-lo em outro mercado.",
   "No fix is offered for this stage: pick another Set or remove the stage.": "Não há correção para esta etapa: escolha outro Set ou remova a etapa.",
   "Remove it: an earlier stage already checks this daily": "Remover: uma etapa anterior já verifica isso diariamente",
   "Daily check": "Verificação diária",
   "Fix “{label}” to save.": "Corrija “{label}” para salvar.",
-  "Commodities and Forex: only the “Follow the trend” funnel, for now": "Commodities e Forex: por enquanto só o funil “Seguir a tendência”"
+  "Equities only": "Só ações",
+  "Equities: no 12-hour candles": "Ações: sem candles de 12 horas",
+  "Commodities and Forex: the Trend funnel only, for now": "Commodities e Forex: por enquanto só o funil de tendência",
+  "The market changed.": "O mercado mudou."
 }

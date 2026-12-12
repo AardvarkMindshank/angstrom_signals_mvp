@@ -4529,13 +4529,13 @@
   "Use “{name}”": "“{name}” kullan",
   "Check it daily": "Günlük kontrol et",
   "Not for Forex: needs volume": "Forex için değil: hacim gerekir",
-  "Stocks only": "Yalnızca hisseler",
   "Commodities and Forex only": "Yalnızca emtialar ve Forex",
-  "Stocks: no 12-hour candles": "Hisseler: 12 saatlik mum yok",
-  "A saved funnel keeps its market: make a copy to use it on another market.": "Kaydedilmiş bir huni piyasasını korur: başka bir piyasada kullanmak için kopyasını oluşturun.",
   "No fix is offered for this stage: pick another Set or remove the stage.": "Bu aşama için bir düzeltme yok: başka bir Set seçin veya aşamayı kaldırın.",
   "Remove it: an earlier stage already checks this daily": "Kaldır: önceki bir aşama bunu zaten günlük kontrol ediyor",
   "Daily check": "Günlük kontrol",
   "Fix “{label}” to save.": "Kaydetmek için “{label}” aşamasını düzeltin.",
-  "Commodities and Forex: only the “Follow the trend” funnel, for now": "Emtialar ve Forex: şimdilik yalnızca “Trendi takip et” hunisi"
+  "Equities only": "Yalnızca hisseler",
+  "Equities: no 12-hour candles": "Hisseler: 12 saatlik mum yok",
+  "Commodities and Forex: the Trend funnel only, for now": "Emtialar ve Forex: şimdilik yalnızca Trend hunisi",
+  "The market changed.": "Piyasa değişti."
 }

@@ -18,7 +18,20 @@ from __future__ import annotations
 from i18n import t
 
 MARKETS = ("crypto", "equity", "commodity", "forex")
-MARKET_WORDS = {"crypto": "Crypto", "equity": "Stocks", "commodity": "Commodities", "forex": "Forex"}
+MARKET_WORDS = {"crypto": "Crypto", "equity": "Equities", "commodity": "Commodities", "forex": "Forex"}
+TREND_ONLY = ("commodity", "forex")        # these markets take the "Follow the trend" funnel only, for now (9 Dec 2026)
+
+
+def markets_open(stages: list[dict]) -> tuple[str, ...]:
+    """Markets a funnel with these stages may use."""
+    import funnel_templates as ft
+
+    trend = ft.kind_of(stages or []) == "trend"
+    return tuple(m for m in MARKETS if trend or m not in TREND_ONLY)
+
+
+def trend_only_words() -> str:
+    return t("Commodities and Forex: the Trend funnel only, for now")
 
 NEEDS_VOLUME = {"volume.relative", "volume.cmf", "volume.heavy_candle", "obv.balance", "level.volume_profile",
                 "level.avwap"}
@@ -37,6 +50,9 @@ try:
 
     CRYPTO_ONLY = _crypto_only()
 except Exception:                          # the library failed to load: the list from the coverage check
+    import logging
+
+    logging.getLogger(__name__).warning("market_fit: signal library failed to load; using the fixed crypto-only list")
     CRYPTO_ONLY = set()
 CRYPTO_ONLY |= {"positioning.funding", "positioning.liquidation_levels", "positioning.liquidation_sweep",
                 "positioning.liquidations", "positioning.long_short", "positioning.oi_price", "insights.crowding"}
@@ -75,7 +91,7 @@ def reason(signal_id: str, market: str) -> str | None:
     if signal_id in CRYPTO_ONLY and market != "crypto":
         return t("Crypto only")
     if signal_id in STOCKS_ONLY and market != "equity":
-        return t("Stocks only")
+        return t("Equities only")
     if signal_id in CF_ONLY and market not in ("commodity", "forex"):
         return t("Commodities and Forex only")
     return None
@@ -88,7 +104,7 @@ def misfit(doc: dict | None, market: str) -> str | None:
         if why:
             return why
         if (market or "crypto") == "equity" and _reads_12h(ref):   # a share's 12-hour candle is just its day
-            return t("Stocks: no 12-hour candles")
+            return t("Equities: no 12-hour candles")
     return None
 
 
@@ -98,7 +114,17 @@ def stage_misfit(stage: dict, market: str) -> str | None:
     if why:
         return why
     if (market or "crypto") == "equity" and stage.get("timeframe") == "12h":
-        return t("Stocks: no 12-hour candles")
+        return t("Equities: no 12-hour candles")
+    return None
+
+
+def back_from(stage: dict, market: str) -> str | None:
+    """The full provided Set to go back to when a stage holds a market version (no volume, equities) and the funnel
+    moves to a market that doesn't need it: a crypto funnel shouldn't quietly lose its volume check."""
+    key = str((stage.get("set_source") or {}).get("provided") or "")
+    for (base, m), alt in ALTERNATIVES.items():
+        if alt == key and m != (market or "crypto"):
+            return base
     return None
 
 

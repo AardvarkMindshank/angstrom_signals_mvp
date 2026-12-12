@@ -4529,13 +4529,13 @@
   "Use “{name}”": "「{name}」を使う",
   "Check it daily": "毎日チェックする",
   "Not for Forex: needs volume": "FXには使えません：出来高が必要です",
-  "Stocks only": "株式のみ",
   "Commodities and Forex only": "コモディティとFXのみ",
-  "Stocks: no 12-hour candles": "株式：12時間足はありません",
-  "A saved funnel keeps its market: make a copy to use it on another market.": "保存したファネルの市場は変えられません。別の市場で使うにはコピーを作ってください。",
   "No fix is offered for this stage: pick another Set or remove the stage.": "このステージには修正案がありません。別のセットを選ぶか、ステージを削除してください。",
   "Remove it: an earlier stage already checks this daily": "削除する：前のステージがすでに日足でチェックしています",
   "Daily check": "日足でチェック",
   "Fix “{label}” to save.": "保存するには「{label}」を直してください。",
-  "Commodities and Forex: only the “Follow the trend” funnel, for now": "コモディティとFX：当面は「トレンドに乗る」ファネルのみ"
+  "Equities only": "株式のみ",
+  "Equities: no 12-hour candles": "株式：12時間足はありません",
+  "Commodities and Forex: the Trend funnel only, for now": "コモディティとFX：当面はトレンドファネルのみ",
+  "The market changed.": "市場が変わりました。"
 }

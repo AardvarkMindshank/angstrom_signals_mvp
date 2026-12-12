@@ -122,7 +122,9 @@ def provided(db, uid: str, kind: str, market: str, direction: str, lang: str) ->
     with i18n.using(lang):
         kind = kind if kind in fe.KINDS else "trend"
         market = market if market in ("equity", "commodity", "forex") else "crypto"
-        if market in ("commodity", "forex") and kind != "trend":     # phase 1: the trend funnel only (9 Dec 2026)
+        import market_fit
+
+        if market in market_fit.TREND_ONLY and kind != "trend":     # phase 1: the trend funnel only (9 Dec 2026)
             market = "crypto"
         direction = "short" if direction == "short" else "long"
         f = fe.template(market, direction, kind)

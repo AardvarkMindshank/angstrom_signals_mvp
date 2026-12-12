@@ -64,7 +64,7 @@ One meaning per icon, everywhere:
 - **Notes and readings**: plain text with a 7 px coloured dot (`.note.good` / `.note.bad`); the dot style (later in
   style.css) is the one in force, not the filled-background `.note` rules above it.
 - **One wording per reason**, everywhere it appears: e.g. "Not for Forex: needs volume", "Crypto only",
-  "Stocks only", "Only for assets with options".
+  "Equities only", "Only for assets with options".
 
 ## Night mode
 

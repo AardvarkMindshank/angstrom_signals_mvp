@@ -33,6 +33,10 @@ def validate(funnel: dict) -> tuple[list[str], list[str]]:
         blocks.append(t("Choose long or short."))
     if not 3 <= len(stages) <= 5:
         blocks.append(t('A funnel has 3 to 5 stages (this one has {len_stages}).', len_stages=len(stages)))
+    import market_fit
+
+    if market in market_fit.TREND_ONLY and market not in market_fit.markets_open(stages):
+        blocks.append(market_fit.trend_only_words())
     for n, stage in enumerate(stages, 1):
         label = stage.get("label") or f"Stage {n}"
         tf = stage.get("timeframe")

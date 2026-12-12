@@ -4529,13 +4529,13 @@
   "Use “{name}”": "Usar «{name}»",
   "Check it daily": "Revisar a diario",
   "Not for Forex: needs volume": "No para Forex: necesita volumen",
-  "Stocks only": "Solo acciones",
   "Commodities and Forex only": "Solo materias primas y Forex",
-  "Stocks: no 12-hour candles": "Acciones: sin velas de 12 horas",
-  "A saved funnel keeps its market: make a copy to use it on another market.": "Un embudo guardado conserva su mercado: haz una copia para usarlo en otro mercado.",
   "No fix is offered for this stage: pick another Set or remove the stage.": "No hay arreglo para esta etapa: elige otro Set o elimina la etapa.",
   "Remove it: an earlier stage already checks this daily": "Eliminarla: una etapa anterior ya lo revisa a diario",
   "Daily check": "Revisión diaria",
   "Fix “{label}” to save.": "Corrige «{label}» para guardar.",
-  "Commodities and Forex: only the “Follow the trend” funnel, for now": "Materias primas y Forex: por ahora solo el embudo «Seguir la tendencia»"
+  "Equities only": "Solo acciones",
+  "Equities: no 12-hour candles": "Acciones: sin velas de 12 horas",
+  "Commodities and Forex: the Trend funnel only, for now": "Materias primas y Forex: por ahora solo el embudo de tendencia",
+  "The market changed.": "El mercado cambió."
 }

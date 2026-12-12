@@ -67,9 +67,15 @@ CSS = prism_component.CSS + """
 .lat.fun .pool .mkt .seg button.on{background:var(--ang-surface,#fff);color:var(--ang-text,#061a32);box-shadow:0 1px 2px rgba(6,26,50,.15)}
 .lat.fun .stage.refused{outline:1.5px dashed var(--warn,#c2620a);outline-offset:-1px;background:rgba(127,127,127,.07)}
 .lat.fun .stage .refuse,.lat.fun .addstage .refuse{display:none}
-.lat.fun .stage.refused .refuse,.lat.fun .addstage.refused .refuse{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--bad-ink,#7e1f28);position:absolute;left:12px;right:12px;bottom:8px;padding:6px 10px;border-radius:10px;background:var(--ang-field,#f4f6f9);border:1px solid var(--ang-border,#eef1f5);pointer-events:none;z-index:2;box-shadow:0 1px 3px rgba(6,26,50,.12)}
+.lat.fun .stage .q{position:relative}
+.lat.fun .stage.refused .q>:not(.refuse){visibility:hidden}
+.lat.fun .stage.refused .refuse,.lat.fun .addstage.refused .refuse{display:flex;gap:6px;align-items:center;font-size:13px;font-weight:600;color:var(--bad-ink,#7e1f28);position:absolute;inset:0;padding-left:inherit;pointer-events:none;z-index:2}
+.lat.fun .addstage.refused{color:transparent}
+.lat.fun .addstage.refused .refuse{justify-content:center;padding:0 12px}
+.lat.fun .refuse svg{color:var(--grey,#8a94a3)}
 .lat.fun .refuse svg{flex:none}
-.lat.fun .pool .mkt .seg button.off{opacity:.45;cursor:not-allowed}
+.lat.fun .pool .mkt .seg button.off{opacity:.5}
+.lat.fun .pool .mktwhy{display:none;font-size:13px;color:var(--bad-ink,#7e1f28)}.lat.fun .pool .mktwhy.on{display:inline}
 .lat.fun .addstage.refused{border-color:var(--warn,#c2620a)}
 .lat.fun .stage.fix{box-shadow:inset 3px 0 0 var(--warn,#c2620a)}
 .lat.fun .stage .setrow.off{opacity:.5}
@@ -78,6 +84,7 @@ CSS = prism_component.CSS + """
 .lat.fun .stage .fixnote .w{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--bad-ink,#7e1f28)}
 .lat.fun .stage .fixnote .w svg{color:var(--warn,#c2620a);flex:none}
 .lat.fun .stage .fixnote button.swap svg{flex:none}
+.lat.fun .stage .fixnote button.swap.bin svg{color:var(--bad,#c0392b)}
 .lat.fun .stage .fixnote button.swap{margin-left:auto;display:inline-flex;gap:6px;align-items:center;width:auto;min-height:36px;padding:6px 14px;border-radius:999px;font-weight:600;font-size:13px;white-space:normal;text-align:left}
 .lat.fun.ro .stage{cursor:default}
 .lat.fun .stage .tfro{font-size:13px;opacity:.8}
@@ -134,10 +141,11 @@ export default function funnelStages(component) {
     catch (err) { return null; }
   }
   // A Set this market can't use (12 Dec 2026): the stage shows a dashed amber outline and one line saying why, the
-  // pointer shows "not allowed", and the drop does nothing. Nothing else moves (the line sits over the bottom of the card).
+  // pointer shows "not allowed", and the drop does nothing. Nothing else moves: the line takes the place of the stage's question while the Set is held over it.
   function refuseNote(node, why) {
-    let r = node.querySelector(":scope > .refuse");
-    if (!r) { r = el("div", "refuse"); r.appendChild(ctParse('<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m4.9 4.9 14.2 14.2"></path></svg>')); r.appendChild(el("span", "", "")); node.appendChild(r); }
+    const at = node.querySelector(":scope > .q") || node;   // in place of the stage's question line: the Set stays in view
+    let r = at.querySelector(":scope > .refuse");
+    if (!r) { r = el("div", "refuse"); r.appendChild(ctParse('<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m4.9 4.9 14.2 14.2"></path></svg>')); r.appendChild(el("span", "", "")); at.appendChild(r); }
     r.lastChild.textContent = why;
   }
   function dropZone(node, onSet) {
@@ -210,22 +218,22 @@ export default function funnelStages(component) {
         lab.appendChild(sel_); ctrls.appendChild(lab);
         return sel_;
       };
-      if ((pl.markets || []).length && pl.market_fixed) {   // a saved funnel keeps its market (copy it to change)
-        const lab = el("span", "mkt"); lab.appendChild(el("span", "", T("Market")));
-        const w = pl.markets.find(([k]) => k === pl.market);
-        const ro_ = el("span", "ro", w ? w[1] : pl.market); ro_.title = pl.market_note || ""; lab.appendChild(ro_);
-        ctrls.appendChild(lab);
-      } else if ((pl.markets || []).length) {      // the pool's market (12 Dec 2026), while the funnel is new
+      if ((pl.markets || []).length) {             // the pool's market (12 Dec 2026)
         const lab = el("span", "mkt"); lab.appendChild(el("span", "", T("Market")));
         const seg = el("div", "seg"); seg.setAttribute("role", "radiogroup"); seg.setAttribute("aria-label", T("Market"));
+        const why = el("span", "mktwhy", "");      // a greyed market says why when tapped (no hover on a phone)
         pl.markets.forEach(([k, words, closed]) => {
-          const b = button(words, closed || "", () => { if (k !== pl.market && !closed) act("market", {market: k}); });
+          const b = button(words, "", () => {
+            if (closed && k !== pl.market) { why.textContent = closed; why.classList.add("on"); return; }
+            if (k !== pl.market) act("market", {market: k});
+          });
           b.setAttribute("role", "radio"); b.setAttribute("aria-checked", k === pl.market ? "true" : "false");
           if (k === pl.market) b.classList.add("on");
-          if (closed && k !== pl.market) { b.classList.add("off"); b.setAttribute("aria-disabled", "true"); }
+          if (closed && k !== pl.market) { b.classList.add("off"); b.setAttribute("aria-disabled", "true"); b.title = closed; }
           seg.appendChild(b);
         });
         lab.appendChild(seg); ctrls.appendChild(lab);
+        if (pl.markets.some((m) => m[2])) ctrls.appendChild(why);
       }
       const size = pick(T("Size"), pl.sizes || [], pl.top || 0);
       const vol = pick(T("Traded a day, at least"), pl.floors || [], pl.min_volume || 0);
@@ -320,7 +328,7 @@ export default function funnelStages(component) {
     tf.title = T("When this stage is checked: at each close of this candle (the Set’s readings keep their own timeframes)");
     tf.setAttribute("aria-label", tf.title);
     tfs.forEach(([k, words, no]) => {         // a timeframe this market has no candles for is shown, greyed, with why
-      const o = el("option", "", "⏱ " + words + (no && k !== st.timeframe ? " · " + no : "")); o.value = k;
+      const o = el("option", "", "⏱ " + words); o.value = k; if (no) o.title = no;
       if (k === st.timeframe) o.selected = true; else if (no) o.disabled = true;
       tf.appendChild(o);
     });
@@ -362,8 +370,10 @@ export default function funnelStages(component) {
       const fx = el("div", "fixnote");
       const w = el("span", "w"); w.appendChild(ctParse('<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg>')); w.appendChild(el("span", "", st.misfit)); fx.appendChild(w);
       if (st.swap) {
-        const b = button("", st.swap, () => act("swap", {stage: i}), "ghost swap");
-        b.appendChild(ctParse('<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 4 7l4 4"></path><path d="M4 7h16"></path><path d="m16 21 4-4-4-4"></path><path d="M20 17H4"></path></svg>')); b.appendChild(el("span", "", st.swap));
+        const b = button("", st.swap, () => act(st.swap_kind === "remove" ? "remove" : "swap", {stage: i}), "ghost swap" + (st.swap_kind === "remove" ? " bin" : ""));
+        b.appendChild(ctParse(st.swap_kind === "remove"   // remove has the bin; swap has the arrows (style guide: one meaning per icon)
+          ? '<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg>'
+          : '<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 4 7l4 4"></path><path d="M4 7h16"></path><path d="m16 21 4-4-4-4"></path><path d="M20 17H4"></path></svg>')); b.appendChild(el("span", "", st.swap));
         fx.appendChild(b);
       }
       card.appendChild(fx);

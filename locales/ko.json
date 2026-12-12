@@ -4529,13 +4529,13 @@
   "Use “{name}”": "“{name}” 사용",
   "Check it daily": "매일 확인",
   "Not for Forex: needs volume": "외환에는 사용할 수 없음: 거래량 필요",
-  "Stocks only": "주식 전용",
   "Commodities and Forex only": "원자재와 외환 전용",
-  "Stocks: no 12-hour candles": "주식: 12시간 캔들 없음",
-  "A saved funnel keeps its market: make a copy to use it on another market.": "저장된 퍼널은 시장을 바꿀 수 없습니다. 다른 시장에 쓰려면 복사본을 만드세요.",
   "No fix is offered for this stage: pick another Set or remove the stage.": "이 단계에는 제안할 수정이 없습니다. 다른 세트를 고르거나 단계를 삭제하세요.",
   "Remove it: an earlier stage already checks this daily": "삭제: 앞 단계에서 이미 일봉으로 확인합니다",
   "Daily check": "일봉 확인",
   "Fix “{label}” to save.": "저장하려면 “{label}”을(를) 수정하세요.",
-  "Commodities and Forex: only the “Follow the trend” funnel, for now": "원자재와 외환: 당분간 “추세 따라가기” 퍼널만"
+  "Equities only": "주식 전용",
+  "Equities: no 12-hour candles": "주식: 12시간 캔들 없음",
+  "Commodities and Forex: the Trend funnel only, for now": "원자재와 외환: 당분간 추세 퍼널만",
+  "The market changed.": "시장이 바뀌었습니다."
 }

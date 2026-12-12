@@ -55,7 +55,7 @@ def test_stocks_with_a_12_hour_stage_get_the_daily_fix():
     f["stages"][0]["set_body"], f["stages"][0]["set_source"] = ft.money_flow_set("long"), {}   # no daily EMA above
     i = next(k for k, s in enumerate(f["stages"]) if s["timeframe"] == "12h")
     st = fe.board_data(f, choices, ft.library(), {}, False, "s")["stages"][i]
-    assert st["misfit"] == "Stocks: no 12-hour candles" and st["swap"] == "Check it daily"
+    assert st["misfit"] == "Equities: no 12-hour candles" and st["swap"] == "Check it daily"
     fe.apply_action(f, {"op": "swap", "stage": i}, choices, ft.library(), {})
     assert f["stages"][i]["timeframe"] == "1D" and "12" not in f["stages"][i]["label"]
     assert fe.board_data(f, choices, ft.library(), {}, False, "s")["stages"][i]["misfit"] is None
@@ -74,13 +74,31 @@ def test_stocks_12_hour_stage_that_repeats_the_daily_one_is_removed():
     assert not fs.validate(f)[0]
 
 
-def test_a_saved_funnel_keeps_its_market():
+def test_a_saved_funnel_can_change_market_and_starts_again():
     f = fe.template("crypto", "long")
     f["id"] = "saved-1"
+    saved = copy.deepcopy(f)
     choices = pb.set_choices([], "u")
-    err = fe.apply_action(f, {"op": "market", "market": "forex"}, choices, ft.library(), {})
-    assert err and f["market"] == "crypto"
-    assert fe.board_data(f, choices, ft.library(), {}, False, "s")["pool"]["market_fixed"] is True
+    assert fe.apply_action(f, {"op": "market", "market": "commodity"}, choices, ft.library(), {}) is None
+    assert f["market"] == "commodity"
+    what, reset = fe.changes(saved, f)
+    assert "The market changed." in what and reset
+    assert fe.save_args(f)["p_market"] == "commodity" and fe.save_args(f)["p_id"] == "saved-1"
+
+
+def test_a_change_that_leaves_follow_the_trend_is_refused_on_forex():
+    choices = pb.set_choices([], "u")
+    f = fe.template("crypto", "long")
+    fe.apply_action(f, {"op": "market", "market": "forex"}, choices, ft.library(), {})
+    before = copy.deepcopy(f["stages"])
+    err = fe.apply_action(f, {"op": "set", "stage": 0, "set": "demo:flow_in_1d"}, choices, ft.library(), {})
+    if ft.kind_of([{**before[0], "set_body": choices["demo:flow_in_1d"]["doc"]}] + before[1:]) != "trend":
+        assert err == mf.trend_only_words() and f["stages"] == before
+    bad = copy.deepcopy(fe.template("crypto", "long", "dip"))
+    bad["market"] = "forex"
+    assert mf.trend_only_words() in fs.validate(bad)[0]
+    assert mf.trend_only_words() not in fs.validate(fe.template("forex", "long"))[0]
+    assert mf.trend_only_words() not in fs.validate(fe.template("commodity", "short"))[0]
 
 
 def test_unknown_market_and_trend_only_markets():
@@ -88,7 +106,7 @@ def test_unknown_market_and_trend_only_markets():
     f = fe.template("crypto", "long")
     assert fe.apply_action(f, {"op": "market", "market": "moon"}, choices, ft.library(), {}) == "That market isn't available."
     dip = fe.template("crypto", "long", "dip")
-    assert fe.apply_action(dip, {"op": "market", "market": "forex"}, choices, ft.library(), {}) == "That market isn't available."
+    assert fe.apply_action(dip, {"op": "market", "market": "forex"}, choices, ft.library(), {}) == mf.trend_only_words()
     assert dip["market"] == "crypto"
     marks = {m[0]: m[2:] for m in fe.board_data(dip, choices, ft.library(), {}, False, "s")["pool"]["markets"]}
     assert marks["forex"] and marks["commodity"] and not marks["equity"]
@@ -104,19 +122,50 @@ def test_switching_market_keeps_the_watchlist_choice():
 def test_add_is_refused_and_a_swap_without_a_fix_says_why():
     choices = pb.set_choices([], "u")
     f = fe.template("forex", "long")
-    n = len(f["stages"])
     f["stages"] = f["stages"][:4]
     assert fe.apply_action(f, {"op": "add", "set": "demo:entry_long_1h"}, choices, ft.library(), {}) == "Not for Forex: needs volume"
     assert len(f["stages"]) == 4
     f["stages"][0]["set_body"], f["stages"][0]["set_source"] = copy.deepcopy(ft.entry_set("long")), {}
-    assert fe.apply_action(f, {"op": "swap", "stage": 0}, choices, ft.library(), {})
-    assert n
+    before = copy.deepcopy(f["stages"])
+    err = fe.apply_action(f, {"op": "swap", "stage": 0}, choices, ft.library(), {})
+    assert err == "No fix is offered for this stage: pick another Set or remove the stage." and f["stages"] == before
+
+
+def test_at_the_fewest_stages_the_fix_is_daily_not_remove():
+    choices = pb.set_choices([], "u")
+    f = fe.template("crypto", "long")
+    f["market"] = "equity"
+    keep = [0] + [k for k, s in enumerate(f["stages"]) if s["timeframe"] == "12h"] + [len(f["stages"]) - 1]
+    f["stages"] = [f["stages"][k] for k in keep]
+    assert len(f["stages"]) == fe.MIN_STAGES
+    st = fe.board_data(f, choices, ft.library(), {}, False, "s")["stages"][1]
+    assert st["misfit"] and st["swap"] == "Check it daily"
+
+
+def test_back_to_crypto_restores_the_volume_entry():
+    choices = pb.set_choices([], "u")
+    f = fe.template("crypto", "long")
+    fe.apply_action(f, {"op": "market", "market": "forex"}, choices, ft.library(), {})
+    fe.apply_action(f, {"op": "swap", "stage": len(f["stages"]) - 1}, choices, ft.library(), {})
+    fe.apply_action(f, {"op": "market", "market": "crypto"}, choices, ft.library(), {})
+    assert f["stages"][-1]["set_source"]["provided"] == "demo:entry_long_1h"
+
+
+def test_label_rename_only_for_12_hour_names():
+    choices = pb.set_choices([], "u")
+    f = fe.template("crypto", "long")
+    f["market"] = "equity"
+    f["stages"][0]["set_body"], f["stages"][0]["set_source"] = ft.money_flow_set("long"), {}
+    i = next(k for k, s in enumerate(f["stages"]) if s["timeframe"] == "12h")
+    f["stages"][i]["label"] = "EMA 12 cross"
+    fe.apply_action(f, {"op": "swap", "stage": i}, choices, ft.library(), {})
+    assert f["stages"][i]["label"] == "EMA 12 cross" and f["stages"][i]["timeframe"] == "1D"
 
 
 def test_other_reasons_and_groups_and_read_only():
     stock_only = {"standalone": [{"ref": {"id": "insights.squeeze"}}]}
     cf_only = {"standalone": [], "groups": [{"snapshot": {"members": [{"ref": {"id": "drivers.rate_gap"}}]}}]}
-    assert mf.misfit(stock_only, "crypto") == "Stocks only" and mf.misfit(stock_only, "equity") is None
+    assert mf.misfit(stock_only, "crypto") == "Equities only" and mf.misfit(stock_only, "equity") is None
     assert mf.misfit(cf_only, "equity") == "Commodities and Forex only" and mf.misfit(cf_only, "forex") is None
     assert mf.misfit({"standalone": [{"ref": {"id": "flows.btc_etf"}}]}, "equity") == "Crypto only"
     f = fe.template("crypto", "long")
@@ -127,10 +176,10 @@ def test_other_reasons_and_groups_and_read_only():
 
 def test_stocks_divergence_and_12_hour_timeframe():
     choices = pb.set_choices([], "u")
-    assert mf.misfit(ft.turn_shape_set("long", "4h", "crypto"), "equity") == "Stocks: no 12-hour candles"
+    assert mf.misfit(ft.turn_shape_set("long", "4h", "crypto"), "equity") == "Equities: no 12-hour candles"
     assert mf.misfit(ft.turn_shape_set("long", "4h", "equity"), "equity") is None
     f = fe.template("equity", "long")
-    assert fe.apply_action(f, {"op": "tf", "stage": 1, "tf": "12h"}, choices, ft.library(), {}) == "Stocks: no 12-hour candles"
+    assert fe.apply_action(f, {"op": "tf", "stage": 1, "tf": "12h"}, choices, ft.library(), {}) == "Equities: no 12-hour candles"
     tfs = {t_[0]: t_[2:] for t_ in fe.board_data(f, choices, ft.library(), {}, False, "s")["timeframes"]}
     assert tfs["12h"] and not tfs["1D"]
 

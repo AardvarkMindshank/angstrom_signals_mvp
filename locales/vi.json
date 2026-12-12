@@ -4529,13 +4529,13 @@
   "Use “{name}”": "Dùng “{name}”",
   "Check it daily": "Kiểm tra hằng ngày",
   "Not for Forex: needs volume": "Không dùng cho Forex: cần khối lượng",
-  "Stocks only": "Chỉ cổ phiếu",
   "Commodities and Forex only": "Chỉ hàng hóa và Forex",
-  "Stocks: no 12-hour candles": "Cổ phiếu: không có nến 12 giờ",
-  "A saved funnel keeps its market: make a copy to use it on another market.": "Phễu đã lưu giữ nguyên thị trường: tạo bản sao để dùng cho thị trường khác.",
   "No fix is offered for this stage: pick another Set or remove the stage.": "Không có cách sửa cho giai đoạn này: chọn Set khác hoặc xóa giai đoạn.",
   "Remove it: an earlier stage already checks this daily": "Xóa: một giai đoạn trước đã kiểm tra việc này hằng ngày",
   "Daily check": "Kiểm tra hằng ngày",
   "Fix “{label}” to save.": "Sửa “{label}” để lưu.",
-  "Commodities and Forex: only the “Follow the trend” funnel, for now": "Hàng hóa và Forex: tạm thời chỉ phễu “Đi theo xu hướng”"
+  "Equities only": "Chỉ cổ phiếu",
+  "Equities: no 12-hour candles": "Cổ phiếu: không có nến 12 giờ",
+  "Commodities and Forex: the Trend funnel only, for now": "Hàng hóa và Forex: tạm thời chỉ phễu xu hướng",
+  "The market changed.": "Thị trường đã thay đổi."
 }
