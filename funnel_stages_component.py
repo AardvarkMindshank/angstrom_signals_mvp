@@ -77,6 +77,7 @@ CSS = prism_component.CSS + """
 .lat.fun .refuse svg{flex:none}
 .lat.fun .pool .mkt .seg button.off{opacity:.5;cursor:default}
 .lat.fun .pool .mkt{position:relative}
+.lat.fun .pool{z-index:4}
 .lat.fun .pool .mktwhy{display:none;position:absolute;left:0;top:calc(100% + 6px);z-index:5;max-width:min(320px,80vw);font-size:13px;line-height:1.35;padding:7px 10px;border-radius:10px;background:var(--ang-surface,#fff);color:var(--ang-text,#061a32);border:1px solid var(--ang-border,#eef1f5);box-shadow:0 4px 14px rgba(6,26,50,.14);color:var(--bad-ink,#7e1f28)}.lat.fun .pool .mktwhy.on{display:block}
 .lat.fun .addstage.refused{border-color:var(--warn,#c2620a)}
 .lat.fun .stage.fix{box-shadow:inset 3px 0 0 var(--warn,#c2620a)}
@@ -226,7 +227,11 @@ export default function funnelStages(component) {
         const why = el("span", "mktwhy", "");      // a greyed market says why when tapped (no hover on a phone)
         pl.markets.forEach(([k, words, closed]) => {
           const b = button(words, "", () => {
-            if (closed && k !== pl.market) { why.textContent = closed; why.classList.add("on"); return; }
+            if (closed && k !== pl.market) {
+              why.textContent = closed; why.classList.add("on");
+              clearTimeout(why._hide); why._hide = setTimeout(() => why.classList.remove("on"), 4000);
+              return;
+            }
             why.classList.remove("on");
             if (k !== pl.market) act("market", {market: k});
           });
@@ -238,8 +243,7 @@ export default function funnelStages(component) {
         lab.appendChild(seg); ctrls.appendChild(lab);
         if (pl.markets.some((m) => m[2])) {         // the tooltip floats under the buttons: nothing moves
           why.setAttribute("role", "status"); lab.appendChild(why);
-          let hide = null;
-          seg.addEventListener("click", () => { clearTimeout(hide); hide = setTimeout(() => why.classList.remove("on"), 4000); });
+          why.addEventListener("click", () => why.classList.remove("on"));   // tap it away at once
         }
       }
       const size = pick(T("Size"), pl.sizes || [], pl.top || 0);
