@@ -71,7 +71,9 @@ Only then code. After the run: check the must-pass cases first, then report.
 ## Protected data (Angus, 12 Dec 2026)
 
 - **The hold-out runs from 30 Oct 2024 to 31 Dec 2026 (end date set by Angus, 12 Dec 2026) and stays protected for
-  every test.** Data from 1 Jan 2027 is the forward window, sealed in the same way except for its one agreed scoring. No study, must-pass case, check or report reads,
+  every test.** Data from 1 Jan 2027 is the forward window, sealed in the same way except for its one agreed scoring, and one named
+  exception: George's scorecard ledger (an operational record of a frozen George, not a test), so the forward window
+  is never claimed unseen for George. No study, must-pass case, check or report reads,
   prints or "looks once" at it, to test or settle anything. Every study's data loader passes through
   research_guard.cut(); a must-pass case is never dated in it.
 - **Already seen, so spent for these only:** the Tide and the sea state (check runs printed Apr 2025 and 2025-26 counts),
