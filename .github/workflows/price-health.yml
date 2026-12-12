@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       probe:
-        description: "A stock ticker: only show what the price source gives for it now, beside what is stored"
+        description: "A stock ticker, or crypto:<coin id>: only show what the price source gives for it now, beside what is stored"
         default: ""
 permissions:
   contents: read

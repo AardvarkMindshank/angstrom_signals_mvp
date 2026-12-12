@@ -52,3 +52,12 @@ def test_a_failing_read_leaves_the_catalog_alone(monkeypatch):
             raise RuntimeError("no table")
     cat = {("Crypto", "blockstack"): "Stacks"}
     assert sr.with_crypto_sources(Broken(), cat) == cat
+
+
+def test_symbols_are_added_even_when_the_pair_is_already_known(monkeypatch):
+    # 12 Dec 2026: the funnels register the whole universe earlier in the pass, so OpenEden's pair was known, its symbol
+    # was never added, and with CoinGecko refusing the worker it went unpriced on every pass.
+    monkeypatch.setattr(bn, "KNOWN_PAIRS", {"openeden": "EDENUSDT"})
+    db = _Db([{"coin_id": "openeden", "symbol": "eden", "pair": "EDENUSDT", "included": True}])
+    out = sr.with_crypto_sources(db, {("Crypto", "openeden"): "OpenEden"})
+    assert out[("Crypto", "openeden")] == "OpenEden (EDEN)"

@@ -346,6 +346,34 @@ def _coingecko_ohlc(coin_id: str, days: int) -> pd.DataFrame:
     return _ohlcv(df)
 
 
+SAME_COIN_TOLERANCE = 0.15     # Yahoo's and Binance's closes on the same days may differ this much (median)
+
+
+def _same_coin(df: pd.DataFrame, recent: pd.DataFrame | None) -> bool:
+    """Whether Yahoo's history is the same coin as Binance's candles: their closes on the last shared days (up to 10)
+    agree within SAME_COIN_TOLERANCE. With no Binance candles, or no shared day, there is nothing to tell them apart."""
+    if recent is None or recent.empty or df is None or df.empty:
+        return True
+    def days(frame):
+        c = frame["close"].copy()
+        if getattr(c.index, "tz", None) is not None:
+            c.index = pd.DatetimeIndex(c.index).tz_convert(None)
+        c.index = pd.DatetimeIndex(c.index).normalize()
+        return c
+    y, b = days(df), days(recent)
+    shared = y.index.intersection(b.index)
+    shared = shared[:-1] if len(shared) > 1 else shared          # today's bar is still forming on both
+    shared = shared[-10:]
+    if not len(shared):
+        return True
+    yv = y[~y.index.duplicated(keep="last")].reindex(shared).astype(float)
+    bv = b[~b.index.duplicated(keep="last")].reindex(shared).astype(float)
+    ratio = (yv / bv).replace([float("inf"), -float("inf")], float("nan")).dropna()
+    if ratio.empty:
+        return True
+    return abs(float(ratio.median()) - 1) <= SAME_COIN_TOLERANCE
+
+
 def _fill_recent(df: pd.DataFrame, recent: pd.DataFrame | None) -> pd.DataFrame:
     """Yahoo's longer history with Binance's candles from Binance's first day on, when Yahoo has lost a recent day."""
     if recent is None or recent.empty or df.empty:
@@ -483,12 +511,12 @@ def _fetch_crypto(coin_id: str, days: int = 200, symbol: str | None = None) -> t
     # readings stood on 27 Nov all day). Yahoo is used when Binance doesn't list the coin or has too short a history,
     # and then any missing recent days are filled from Binance.
     recent = None
+    pair = None
     try:
         import binance_data as bn
 
         # The Binance pair from the coin's plain symbol: Yahoo's own ticker can carry a number (APT21794-USD for Aptos),
         # so the plain one (APT-USD), and the symbol on the watchlist ("Aptos (APT)"), are tried as well.
-        pair = None
         for cand in (ticker, YF_BY_COINGECKO_ID.get(coin_id), f"{symbol}-USD" if symbol else None):
             if cand and not pair:
                 pair = bn.pair_for("crypto", coin_id, cand, None)
@@ -505,9 +533,15 @@ def _fetch_crypto(coin_id: str, days: int = 200, symbol: str | None = None) -> t
     if ticker:
         try:
             df = _history_from_yahoo(ticker, period)
-            if len(df) >= 15:
+            if len(df) >= 15 and not _same_coin(df, recent):
+                # 12 Dec 2026: OpenEden (EDEN) is on Binance only since Sept 2025, so a long history fell back to Yahoo's
+                # EDEN-USD, which is another coin (Eden Network, about $0.001 against OpenEden's $0.10), and its prices
+                # were stored as OpenEden's. Yahoo is used only when it agrees with the coin's own Binance prices.
+                yahoo_error = f"Yahoo's {ticker} is a different coin from Binance's {pair}."
+            elif len(df) >= 15:
                 return _fill_recent(df, recent), None
-            yahoo_error = f"Yahoo returned too little history for {ticker}."
+            else:
+                yahoo_error = f"Yahoo returned too little history for {ticker}."
         except Exception as exc:
             yahoo_error = str(exc)
     if recent is not None and len(recent) >= 15:
