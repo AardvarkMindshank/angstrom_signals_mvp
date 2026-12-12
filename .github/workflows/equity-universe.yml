@@ -9,6 +9,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+concurrency: { group: equity-universe, cancel-in-progress: false }
 jobs:
   build:
     runs-on: ubuntu-latest

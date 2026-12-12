@@ -13,6 +13,7 @@ on:
         default: "500"
 permissions:
   contents: write
+concurrency: { group: crypto-universe, cancel-in-progress: false }
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -26,9 +27,10 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          TOP: ${{ github.event.inputs.top || '500' }}
         run: |
           pip install -q pandas requests supabase yfinance
-          python crypto_universe.py out --top "${{ github.event.inputs.top || '500' }}" --save | tee out_summary.txt
+          python crypto_universe.py out --top "$TOP" --save | tee out_summary.txt
           { echo '### Crypto universe'; echo '```'; cat out_summary.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - name: Save
         run: bash .github/scripts/save_to_reports.sh crypto-universe/latest out/crypto_universe.json

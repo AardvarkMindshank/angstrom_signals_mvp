@@ -49,4 +49,6 @@ jobs:
           PY
           ls -la out/drive
       - name: Save
-        run: bash .github/scripts/save_to_reports.sh "drive/${{ inputs.folder }}" out/drive
+        env:
+          FOLDER: ${{ inputs.folder }}
+        run: bash .github/scripts/save_to_reports.sh "drive/$(printf '%s' "$FOLDER" | tr -cd 'A-Za-z0-9_./-' | sed 's/\.\.//g')" out/drive

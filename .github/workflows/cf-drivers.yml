@@ -10,6 +10,8 @@ on:
         description: "Only print what was found (counts, series names, dates); publish nothing"
         type: boolean
         default: false
+permissions: { contents: read }
+concurrency: { group: cf-drivers, cancel-in-progress: false }
 jobs:
   drivers:
     runs-on: ubuntu-latest

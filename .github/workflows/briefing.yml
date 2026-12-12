@@ -56,7 +56,7 @@ jobs:
       - name: Anything due?
         id: check
         run: |
-          if [ "${{ inputs.sample }}" = "true" ]; then echo "due=sample" >> "$GITHUB_OUTPUT"; else python run_briefings.py --check; fi
+          if [ "${{ inputs.sample == true }}" = "true" ]; then echo "due=sample" >> "$GITHUB_OUTPUT"; else python run_briefings.py --check; fi
       - name: Voice and ffmpeg
         if: steps.check.outputs.due != '0'
         run: |

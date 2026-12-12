@@ -12,8 +12,10 @@ jobs:
     steps:
       - run: sudo apt-get install -y -qq dnsutils >/dev/null 2>&1 || true
       - name: Look up
+        env:
+          DOMAINS: ${{ inputs.domains }}
         run: |
-          for d in ${{ inputs.domains }}; do
+          for d in $DOMAINS; do
             echo "== $d"
             for t in NS A AAAA CNAME MX TXT; do
               r=$(dig +short "$d" $t @1.1.1.1 | tr '\n' ' ')
