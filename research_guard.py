@@ -10,7 +10,9 @@ from __future__ import annotations
 import pandas as pd
 
 HOLDOUT_FROM = pd.Timestamp("2024-10-30")      # first protected day
-FORWARD_FROM = pd.Timestamp("2027-01-01")      # R3: the forward window, approved 12 Dec 2026
+HOLDOUT_TO = pd.Timestamp("2026-12-31")        # last protected day (Angus, 12 Dec 2026)
+FORWARD_FROM = pd.Timestamp("2027-01-01")      # R3: the forward window, approved 12 Dec 2026; also sealed: studies
+                                               # don't read it either, only its one agreed scoring does
 
 
 def cut(data):

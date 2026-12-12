@@ -1,66 +1,88 @@
-# Brief: George's scorecard (weekly review P1, 12 Dec 2026)
+# Brief v2: George's scorecard (weekly review P1, 12 Dec 2026)
 
-Angus and Drew agreed a public scorecard for George; the weekly review of 12 Dec put it first because every later
-change to George needs outcomes. This records and scores; it changes nothing George does.
+Angus's words (docs/backlog.md): "a public scorecard: log every call and how it turned out (Target 1 before wrong-if,
+after N days)". business.md: George's live track record starts once George is built with a proper UI, not before.
+Angus's rulings, 12 Dec 2026 ("Ok" to both recommendations):
+- **Start:** ideas published from 1 Jan 2027 are scored. Until then runs are recorded, not scored. Members see the
+  record once George's page is finished (a mock-up for Angus first).
+- **Hold-out:** 30 Oct 2024 to 31 Dec 2026, protected. The forward window starts 1 Jan 2027.
+
+v1 was reviewed by trader-reviewer and quant-reviewer (both NO-GO with fixes); v2 takes every fix.
+
+## Two parts, kept apart
+
+1. **The ledger (may be public):** every idea and its outcome, one line each. No averages by group.
+2. **The evaluation (sealed):** group results and comparisons, computed once, at the agreed count, for one tagged
+   George version. The weekly review reads only logging health from the ledger (missed runs, data gaps, fill rate,
+   stale runs), never results. Rule tests (e.g. P3) are run on George replayed over data before 30 Oct 2024, never on
+   the live scorecard.
+
+## The record George writes
+
+- Each run is saved append-only with a unique name (`george/history/<time to the second>_<hash>.json`, never
+  overwritten) and its hash in a log; each run carries George's code version (git commit) and whether any input was
+  stale.
 
 ## What is scored
 
-- **Source:** every published run, as saved at publish time in storage `george/history/<time>.json` (point in time:
-  the idea, its levels and its time exist before any outcome). Replayed from the first saved run (10 Dec 2026).
-- **An idea:** one opportunity that is ready (`almost` false). "Almost ready" ideas are scored separately and reported
-  apart, never mixed in.
-- **Repeats:** the same market, asset and direction published again while the first is still open (not filled, or
-  filled and not resolved) is the same idea, counted once, from its first publish. After it resolves, a new publish is
-  a new idea.
-- **Fields kept:** publish time, market, asset, direction, setup (dip / trend / top), market state, Tide label, sea
-  state, the entry ladder (price and share of each step), average entry, safety exit (`wrong_if`), target 1, reward to
-  risk, how many context readings were with and against.
+- **An idea:** one ready opportunity (`almost` false). "Almost ready" ideas are recorded apart and not scored with them.
+- **Repeats:** the same market, asset and direction is the same idea while it is open or still listed; it keeps its
+  first publish's levels. A later publish with changed levels is an amendment (logged, not scored). It becomes a new
+  idea only after it has been off the list for at least one run, or after it resolved.
+- **Withdrawn:** dropped from the list before any fill: outcome "withdrawn", with the price move to the end of W.
+- **Long and short on the same asset at once:** flagged, reported apart.
+- **Earnings:** a stock idea open across an earnings date is flagged.
 
 ## How each idea is scored
 
-- **Bars:** daily OHLC from the app's own price store, only bars that start after the publish time. Crypto days are
-  UTC; stocks, commodities and forex use their session days.
-- **Entry:** a ladder step fills when the bar trades through its price (long: low ≤ step; short: high ≥ step); a bar
-  that opens beyond a step fills it at the open. The average entry is over the filled steps only.
-- **Not filled:** no step filled within the entry window W (below). Reported with what the price did meanwhile.
-- **After a fill:** the exit is checked from the bar after the first fill; on the fill bar itself only the safety exit
-  is checked (the order within a bar is unknown, so the worse case is taken).
-- **Outcomes:** target 1 first · safety exit first · neither after N days (valued at the close of day N). If the exit and
-  the target fall in the same bar, the exit counts. A gap through the exit fills at the open.
-- **Result in R:** (exit price - average entry) / (average entry - safety exit), signed by direction, after costs:
-  eToro spread each way (stocks and funds 0.15%, forex majors 0.02%, commodities 0.05%, crypto 1%) and overnight fees
-  per night held (long stocks and funds about 0.02% a night; crypto, forex and commodities by eToro's published rates).
-  Also kept: the plain percentage result and the day-N return.
-- **Baseline beside each idea:** the same asset, same direction, entered at the first bar's open and held the same
-  number of days, after the same costs.
+- **Bars:** from the publish time on. Crypto: hourly bars where the store has them, else the next UTC day.
+  Stocks, commodities, forex: a run published after the session close fills from the next session; the rest of the
+  publish day is lost and that is stated. Stocks on raw (not split-adjusted) prices, or levels adjusted for the split.
+- **Fills:** a ladder step fills only if price trades through it by half the spread (long: low ≤ step − half spread;
+  short: high ≥ step + half spread); a bar opening beyond a step fills it at the open. Unfilled steps are cancelled at
+  target 1, the safety exit or the time limit.
+- **Same bar:** whenever a fill, the safety exit and target 1 could fall in the same bar (any step, not only the
+  first), the worst case is taken. A gap through the exit fills at the open; a target gapped through fills at the
+  target (no extra credit).
+- **Outcomes:** not filled (within W) · withdrawn · target 1 first · safety exit first · neither (valued at the close
+  of day N).
+- **R:** profit or loss of the filled steps ÷ the planned full-ladder risk (all steps filled, average entry to the
+  safety exit), i.e. R = Σ shareᵢ × (exit − fillᵢ − costsᵢ) / |planned average entry − safety exit|, signed by
+  direction. The share filled is reported with each idea. Gross R and net R are both kept.
+- **Costs:** a dated table per instrument from eToro's own fee pages: spread; real asset (long stocks, funds and
+  crypto unleveraged: no overnight fee) or CFD (every short, forex, commodities: overnight fee, tripled over the
+  weekend: Friday for stocks, Wednesday for forex). Crypto 1% each way. Not modelled, and said so: per-order fees in
+  some regions, currency conversion on non-USD shares.
+- **W and N:** W = 5, N = 15 / 20 / 10 (dip / trend / top). Days are calendar days for crypto, sessions elsewhere. N
+  is counted from the first fill. N rarely matters: target 1 is 1 ATR from the average entry and the exit about 1-2.5
+  ATR, so most ideas resolve in days.
 
-## Windows (to set before the first run)
+## Comparisons (named now; nothing else is a conclusion)
 
-| Setup | Entry window W | Holding limit N |
-| --- | --- | --- |
-| dip | 5 trading days | 15 trading days |
-| trend | 5 trading days | 20 trading days |
-| top | 5 trading days | 10 trading days |
+1. **The pick:** the same levels and exit rules applied to the market's pool that George did not pick (same market,
+   date and direction; equal-weighted), in the same units.
+2. **The timing:** the same asset, same direction, entered at the first bar's open and held as long, after the same
+   costs.
+Both are in % of capital at the same planned risk as George, so they sit beside his R. Unfilled ideas compare with
+the move from publish to the end of W.
 
-## What is reported
+## The evaluation (sealed until the count)
 
-- Per setup, market, market state and sea state: ideas, fill rate, outcome shares, average and median R, the R spread
-  (worst and best), and the baseline's average beside it. A hit rate is never shown without the average win and loss.
-- No conclusion before a minimum number of resolved ideas per group, set now: 30. Until then the page says "too few to
-  judge".
-- The scorecard is George's live record. Rule changes trialled against it follow the research rules (R3): their
-  tests are fixed before the trial, and no rule is tuned on these results while it is being trialled.
+- Reported: overall, and one-way splits only (by setup, by market); all other cuts are description.
+- Ranges: bootstrapped by publish day (ideas on the same day move together).
+- When: at least 100 resolved ideas from at least 8 different publish weeks and at least 2 market states, for one
+  George version. A split is shown only with at least 30 ideas from 15 different days. An edge is claimed only when
+  its range excludes zero.
+- Book view: a member following every idea at 1% planned risk each: the curve, maximum drawdown, longest losing run,
+  worst single day.
 
-## Build
+## Build and checks
 
-- `george_score.py`: replay, score, write `george/scorecard.json` in storage (no new database table, no SQL).
-- A daily workflow after the last market closes. No AI calls, no data cost.
-- Checks: 10 ideas scored by hand against their price charts; a test that no bar before publish is ever read; qa-tester
-  before it is called done. Showing it to members is a separate mock-up for Angus.
-
-## Questions for the reviewers
-
-1. Are the windows W and N right for each setup, and is one set for all markets right?
-2. Are the cost figures right for eToro?
-3. Is "same idea until it resolves" the right way to count repeats?
-4. Anything that would let hindsight in?
+- `george.py` publish: append-only names, hash log, code version, stale flag.
+- `george_score.py`: the ledger daily (no AI calls, no data cost), written to storage `george/ledger.json`; the
+  evaluation is a separate command run once at the count.
+- Hand-checked cases (tests): a gap through the exit; target and exit in the same bar; only step 1 fills then the exit;
+  a later step filling in the exit bar; a republish while open; a changed-level amendment; withdrawn; never filled;
+  a short with weekend overnight fees; a long-short pair; a missing day of prices (the BTC 10 Dec case).
+- A test that no bar before the publish time is read, and none from the hold-out.
+- qa-tester before it is called done.
