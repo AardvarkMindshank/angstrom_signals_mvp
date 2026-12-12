@@ -11,6 +11,10 @@ on:
         description: "Take the Morning Outlook video's screens instead (video/daily_screens.js)"
         type: boolean
         default: false
+      funnel_market:
+        description: "Take the funnel editor switched to Forex and Equities, unsaved (video/funnel_market_shots.js)"
+        type: boolean
+        default: false
 permissions:
   contents: write
 jobs:
@@ -29,9 +33,11 @@ jobs:
           DEMO_PASSWORD: ${{ secrets.DEMO_PASSWORD }}
           PAGES: ${{ inputs.pages }}
           DAILY: ${{ inputs.daily }}
+          FUNNEL_MARKET: ${{ inputs.funnel_market }}
         run: |
           mkdir -p out/page_shots
-          if [ "$DAILY" = "true" ]; then node video/daily_screens.js out/page_shots; else node video/page_shots.js out/page_shots; fi
+          if [ "$FUNNEL_MARKET" = "true" ]; then node video/funnel_market_shots.js out/page_shots
+          elif [ "$DAILY" = "true" ]; then node video/daily_screens.js out/page_shots; else node video/page_shots.js out/page_shots; fi
       - name: Save to reports branch
         if: always()
         run: |
