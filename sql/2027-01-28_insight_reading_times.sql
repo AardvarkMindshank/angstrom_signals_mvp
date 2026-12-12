@@ -52,6 +52,10 @@ begin
     -- today's rows were certainly known by now (the trigger stamps the time on update)
     update public.insight_readings set rebuilt = false where day >= current_date and updated_at is null;
     update public.insight_readings set rebuilt = true where rebuilt is null and day < date '2026-12-06';
+    -- Coins' days to 11 Dec were rewritten from Binance's history by a restart of the data service (11 Dec), so they
+    -- count as rebuilt too.
+    update public.insight_readings set rebuilt = true
+     where rebuilt is null and asset_key like 'Crypto|%' and day < date '2026-12-12';
     -- A stock first looked up after 6 Dec 2026 got its earlier days rebuilt then, with the old rules. Its recording starts
     -- on the first day with a reading only recording makes (target room, squeeze or dilution); days before that, or all
     -- its days when it has none of those, are marked rebuilt too (a rebuild then replaces them, so nothing is lost).

@@ -211,12 +211,32 @@ def test_a_year_the_holiday_list_does_not_cover_gets_another_day():
     assert ai.filed_by("2030-06-04") == "2030-06-10"           # Tuesday + 4 business days
 
 
-def test_a_redo_without_the_insider_feed_is_tried_again(monkeypatch):
+def test_a_redo_without_the_insider_feed_is_tried_again_up_to_three_times(monkeypatch):
     monkeypatch.setattr(ai, "_backfill", lambda *a, **k: None)
     db = _DB()
+    for n in (1, 2, 3):
+        monkeypatch.setitem(ai.REDO_TRIES, "Stock|X", n - 1)        # as _checked reads the saved count
+        data = {"insiders": None, "readings": {}}
+        ai._save(db, "Stock|X", "stock", data, redo=True)
+        assert data["v"] == ai.DATA_VERSION - 1 and data["redo_tries"] == n
+    monkeypatch.setitem(ai.REDO_TRIES, "Stock|X", 3)
     data = {"insiders": None, "readings": {}}
     ai._save(db, "Stock|X", "stock", data, redo=True)
-    assert data["v"] == ai.DATA_VERSION - 1 and data["redo_tries"] == 1
+    assert data["v"] == ai.DATA_VERSION                             # after 3 tries it is saved as it is
     data = {"insiders": [], "readings": {}}
+    monkeypatch.setitem(ai.REDO_TRIES, "Stock|X", 0)
     ai._save(db, "Stock|X", "stock", data, redo=True)
     assert data["v"] == ai.DATA_VERSION
+
+
+def test_todays_reading_is_saved_even_when_the_redo_fails(monkeypatch):
+    def boom(*a, **k):
+        raise RuntimeError("down")
+    monkeypatch.setattr(ai, "_backfill", boom)
+    db = _DB()
+    try:
+        ai._save(db, "Stock|X", "stock", {"insiders": [], "readings": {"squeeze": 10}}, redo=True)
+    except RuntimeError:
+        pass
+    ups = [c for c in db.calls if c[0] == "upsert"]
+    assert ups and ups[0][1][0]["squeeze"] == 10 and len(ups) == 1        # the reading, not the facts

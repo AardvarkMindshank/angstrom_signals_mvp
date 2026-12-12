@@ -431,13 +431,18 @@ def market(session, before: dict | None) -> dict | None:
 # ---- the worker's pass ----------------------------------------------------------------------------------------------
 
 def _checked(supabase, keys: list[str]) -> tuple[dict, set]:
-    """(when each asset was last checked, the stocks saved by an older DATA_VERSION)."""
+    """(when each asset was last checked, the stocks saved by an older DATA_VERSION). REDO_TRIES gets each old stock's
+    saved count of redos tried without the insider feed (13 Dec 2026)."""
     out, old = {}, set()
     for i in range(0, len(keys), 150):
-        rows = supabase.table("asset_insights").select("asset_key, checked_at, v:data->v").in_("asset_key", keys[i:i + 150]).execute().data or []
+        rows = supabase.table("asset_insights").select("asset_key, checked_at, v:data->v, t:data->redo_tries").in_("asset_key", keys[i:i + 150]).execute().data or []
         out.update({r["asset_key"]: r.get("checked_at") for r in rows})
         old.update(r["asset_key"] for r in rows if r["asset_key"].startswith("Stock|") and (r.get("v") or 1) < DATA_VERSION)
+        REDO_TRIES.update({r["asset_key"]: int(r.get("t") or 0) for r in rows})
     return out, old
+
+
+REDO_TRIES: dict[str, int] = {}
 
 
 def _age(stamp) -> float:
@@ -448,19 +453,19 @@ def _age(stamp) -> float:
 
 
 def _save(supabase, key: str, kind: str, data: dict, redo: bool = False) -> None:
-    """The readings first, the facts (with their DATA_VERSION) last (13 Dec 2026): if the rebuild or today's reading
+    """Today's reading, then the rebuild, then the facts (with their DATA_VERSION) last (13 Dec 2026): if the rebuild
     fails, the stock still counts as old and is tried again, rather than being marked done."""
     now = datetime.now(timezone.utc)
     rd = {k: v for k, v in (data.get("readings") or {}).items() if v is not None}
-    if kind == "stock":
-        _backfill(supabase, key, data, now.date(), redo)
-    if rd:
+    if rd:                                  # today's reading first: a failing redo can't stop the daily record
         supabase.table("insight_readings").upsert({"asset_key": key, "day": now.date().isoformat(), **rd,
                                                    "rebuilt": False},   # recorded today; the table stamps the time
                                                   on_conflict="asset_key,day").execute()
+    if kind == "stock":
+        _backfill(supabase, key, data, now.date(), redo)
     # A redo with the insider feed down would rebuild without insider buying for good: keep the stock old (tried
-    # again on the next pass), up to 3 tries.
-    tries = int(data.get("redo_tries") or 0)
+    # again on a later pass), up to 3 tries, counted in the saved facts.
+    tries = REDO_TRIES.get(key, 0)
     if redo and kind == "stock" and data.get("insiders") is None and tries < 3:
         data["redo_tries"], data["v"] = tries + 1, DATA_VERSION - 1
     else:
@@ -525,7 +530,7 @@ def _backfill(supabase, key: str, data: dict, today: date, redo: bool = False) -
     longer produce are removed); a recorded day is never touched. A redo that fails raises, so the stock is tried
     again."""
     try:
-        since = (today - timedelta(days=BACKFILL_DAYS + 1)).isoformat()
+        since = (today - timedelta(days=BACKFILL_DAYS)).isoformat()
         have = (supabase.table("insight_readings").select("day,rebuilt").eq("asset_key", key).gte("day", since)
                 .order("day", desc=True).limit(1000).execute().data or [])
         if have and not redo:
