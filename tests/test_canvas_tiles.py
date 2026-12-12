@@ -68,3 +68,14 @@ def test_renaming_or_reordering_cannot_move_a_picture(monkeypatch):
         monkeypatch.undo()
         ct._by_signal.cache_clear()
     assert before == after
+
+
+def test_the_signal_list_cards_use_the_same_pictures():
+    catalogue = [{"id": d.id, "name": d.name, "category": d.category} for d in REGISTRY.latest()]
+    for fam in sf.build(catalogue, "pro", "grey"):
+        for sig in fam["signals"]:
+            assert sig["tile"] == ct.tile_of(sig["variants"][0]["id"]), sig["name"]
+            assert sig["tile"] in ct.bodies(), sig["name"]
+    names = {s["name"]: s["tile"] for f in sf.build(catalogue, "pro", "grey") for s in f["signals"]}
+    assert names["Analysts"] == "19" and names["Insiders"] == "20" and names["After earnings"] == "21"
+    assert names["Commodity and currency drivers"] == "27"
