@@ -123,7 +123,8 @@ def stocks(ctx, timeframe, params):
                      "every year). At least 5 years needed; up to the last 15 are used."),
         interpretation="A tendency for this time of year, not a rule. Best as context beside a trend reading.",
         limitations="Months with very few years of history read Insufficient. Past seasons can change.",
-        polarity="positive = this month has usually risen")
+        polarity="positive = this month has usually risen",
+        max_age_bars=14)          # it reads weekly candles: the last full week can start up to 13 days back
 def seasonal(ctx, timeframe, params):
     loaded = ctx.candles("1W")
     if loaded.get("error"):

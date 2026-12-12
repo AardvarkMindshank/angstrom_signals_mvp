@@ -1,5 +1,5 @@
 {
- "code_sha256": "209a725137d0cc11cfadd49f184619d187fd9bd1aeb6bbaabb6962c5a0e03892",
+ "code_sha256": "aaa201845247718f9751a6853a041330d920fb71b32e735ad4354ca1cdfbc8ea",
  "cutoffs_per_dataset_minimum": 50,
  "datasets": [
   {
@@ -432,6 +432,35 @@
     "reason": null,
     "result_statuses": {
      "ok": 342
+    },
+    "slice_equivalent": true,
+    "slice_reason": null
+   }
+  },
+  "drivers.seasonal@1": {
+   "1D": {
+    "algorithm": "certified",
+    "checks": {
+     "cache": 142,
+     "poison": 684,
+     "reference": 342,
+     "slice": 342,
+     "timestamps": 342
+    },
+    "cutoffs": 342,
+    "cutoffs_per_dataset": {
+     "dev-AAPL": 66,
+     "dev-BTC-USD": 53,
+     "dev-JPM": 64,
+     "dev-SOL-USD": 50,
+     "synthetic-crypto-s11": 51,
+     "synthetic-equity-s23": 58
+    },
+    "failures": 0,
+    "reason": null,
+    "result_statuses": {
+     "insufficient_data": 203,
+     "ok": 139
     },
     "slice_equivalent": true,
     "slice_reason": null
