@@ -1,0 +1,12 @@
+day desktop forex: stages to fix 1, greyed Sets 36
+day desktop equity: stages to fix 1, greyed Sets 11
+day phone forex: stages to fix 1, greyed Sets 36
+day phone equity: stages to fix 1, greyed Sets 11
+day phone-landscape forex: stages to fix 1, greyed Sets 36
+day phone-landscape equity: stages to fix 1, greyed Sets 11
+night desktop forex: stages to fix 1, greyed Sets 36
+night desktop equity: stages to fix 1, greyed Sets 11
+night phone forex: stages to fix 1, greyed Sets 36
+night phone equity: stages to fix 1, greyed Sets 11
+night phone-landscape forex: stages to fix 1, greyed Sets 36
+night phone-landscape equity: stages to fix 1, greyed Sets 11
