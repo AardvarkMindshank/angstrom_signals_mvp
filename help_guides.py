@@ -527,7 +527,9 @@ tested what usually followed these answers.
 - **❔ Pending**: data was missing at the last check. A pending asset never moves up or alerts; after three
   missing checks in a row it drops back.
 - **Fails twice to leave**: an asset joins a stage on its first Yes, but leaves only after two No answers in a row,
-  so it doesn't flicker in and out near a line. When an earlier stage stops holding, the later ones drop at once.
+  so it doesn't flicker in and out near a line. The last stage (the entry) is the exception: one No ends it, so a
+  Candidate always means the entry conditions hold now. When an earlier stage stops holding, the later ones drop at
+  once.
 - **Not checked**: an asset that hasn't reached a stage is never counted as a No there.
 
 **Provided funnels and your own** (the same idea as provided Groups and Sets)

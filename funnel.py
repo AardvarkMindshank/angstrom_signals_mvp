@@ -11,7 +11,9 @@ conditions").
 Rules (numbers refer to the decision):
 * (2) A stage is checked only for coins that hold the stage before; the others show "not checked", never No.
 * (4) Entry is immediate on a Yes. With the flicker rule on (the default), a coin stops holding a stage only after
-  NO_CLOSES_TO_LEAVE No answers in a row on that stage's timeframe; with it off, one No is enough.
+  NO_CLOSES_TO_LEAVE No answers in a row on that stage's timeframe; with it off, one No is enough. The last stage (the
+  entry check, often a one-candle event) never has the flicker rule: one No ends it (12 Dec 2026), so a Candidate
+  always means the entry conditions hold now. An Unknown between two Nos breaks the run.
 * (3) When a stage stops holding, every stage after it is dropped at once (not at its own next close).
 * (5) Unknown (missing data) never promotes: a stage that has never said Yes stays not held. A held stage stays held
   but is shown as ❔ Pending, and no Candidate is counted or alerted while any stage is pending. After
@@ -84,8 +86,9 @@ def record(state: CoinState, k: int, answer: str, at: str, line: str | None = No
     if not reachable(state, k):
         return state
     s = state.stages[k]
-    if s.checked_at == at and s.answer == answer:  # the same close again (a re-run): counted once, not twice
-        return state
+    if s.checked_at is not None and not _later(at, s.checked_at):
+        return state                # the same (or an older) candle again: a re-run, or no new candle at this close
+                                    # (12 Dec 2026): counted once, not twice
     s.answer, s.checked_at, s.line = answer, at, line
     was = s.held
     if answer == YES:
@@ -99,6 +102,7 @@ def record(state: CoinState, k: int, answer: str, at: str, line: str | None = No
             s.held = False
     else:
         s.unknown_run += 1
+        s.no_run = 0                                # No, Unknown, No is not two Nos in a row (12 Dec 2026)
         if s.unknown_run >= PENDING_CLOSES_TO_LEAVE:
             s.held = False
     if not s.held:                                  # (3) the stages after it drop at once
@@ -111,6 +115,16 @@ def record(state: CoinState, k: int, answer: str, at: str, line: str | None = No
             later.held, later.answer, later.no_run, later.unknown_run = False, None, 0, 0
             later.held_since, later.since_floor = None, False
     return state
+
+
+def _later(at: str, before: str) -> bool:
+    """Is `at` a later candle time than `before`? Times are ISO texts; labels that aren't times compare as different."""
+    from datetime import datetime
+
+    try:
+        return datetime.fromisoformat(at) > datetime.fromisoformat(before)
+    except (TypeError, ValueError):
+        return at != before
 
 
 TRACK_DAYS = 60
@@ -144,13 +158,13 @@ def track_from_answers(answers: list[list[tuple[str, str]]], flicker: bool = Tru
     Unknowns in a row end it, and a stage holds only while the stage before it holds: it ends when that one does, and
     starts again only at its own next Yes after that one holds again. For stages saved before tracks were kept."""
     out, prev = [], None
-    for rows in answers:
+    for i, rows in enumerate(answers):
         rows = sorted(rows)
         windows = prev if prev is not None else [[None, None]]
         spans = []
         for oa, ob in windows:
             inside = [(c, a) for c, a in rows if (oa is None or c >= oa) and (ob is None or c < ob)]
-            spans += _replay(inside, flicker, ob)
+            spans += _replay(inside, flicker and i < len(answers) - 1, ob)   # the entry stage: one No ends it
         out.append(spans)
         prev = spans
     return out
@@ -169,7 +183,7 @@ def _replay(rows: list, flicker: bool, cut: str | None) -> list:
                 spans.append([start, close])
                 start = None
         else:
-            unknowns += 1
+            unknowns, nos = unknowns + 1, 0
             if start is not None and unknowns >= PENDING_CLOSES_TO_LEAVE:
                 spans.append([start, close])
                 start = None
@@ -257,7 +271,7 @@ def since_from_answers(answers: list[tuple[str, str]], flicker: bool = True, not
             if no_run >= (NO_CLOSES_TO_LEAVE if flicker else 1):
                 return earliest, False
         else:
-            unknown_run += 1
+            unknown_run, no_run = unknown_run + 1, 0
             if unknown_run >= PENDING_CLOSES_TO_LEAVE:
                 return earliest, False
     return earliest, earliest is not None

@@ -41,7 +41,10 @@ def test_change_summary_says_when_places_reset():
 
 def test_save_arguments():
     f = fe.template("crypto", "long")
-    assert "p_market" not in fe.save_args(f) and "p_pool" not in fe.save_args(f)
+    # always all nine arguments (12 Dec 2026), so the database can only reach the current funnel_save
+    assert fe.save_args(f)["p_market"] == "crypto" and fe.save_args(f)["p_pool"] == {}
+    assert len(fe.save_args(f)) == 9
+    assert fe.save_args(fe.template("forex", "long"))["p_market"] == "forex"
     eq = fe.template("equity", "short")
     assert fe.save_args(eq)["p_market"] == "equity"
     assert fe.save_args({**f, "pool": {"top": 50}})["p_pool"] == {"top": 50}

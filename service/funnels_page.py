@@ -138,7 +138,7 @@ def provided(db, uid: str, kind: str, market: str, direction: str, lang: str) ->
         return {"funnel": f, "board": board, "about": (i18n.t(fe.ABOUT[kind]) + (" " + i18n.t(fe.FAST_ABOUT) if kind in ft.FAST_KINDS else "")
                           + (" " + i18n.t(fe.FAST_TESTED[kind]) if kind in fe.FAST_TESTED else "")) if kind in fe.ABOUT else "",
                 "copy": mine[0] if mine else None, "limit": _limit(plan), "count": len(funnels), "display": display,
-                "leave": i18n.t('{a_coin_if_market_crypto_} leaves a stage after two No closes in a row. Alerts on new Candidates.',
+                "leave": i18n.t('{a_coin_if_market_crypto_} leaves a stage after two No closes in a row (the entry stage after one). Alerts on new Candidates.',
                                 a_coin_if_market_crypto_=_one(market))}
 
 

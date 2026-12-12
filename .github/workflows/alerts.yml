@@ -43,10 +43,11 @@ jobs:
             if [ "${recent:-1}" = "0" ]; then gh workflow run "$1" -R "$GITHUB_REPOSITORY" --ref main || true; fi
           }
           h=$((10#$(date -u +%H))); m=$((10#$(date -u +%M))); d=$(date -u +%u)
-          if [ "$m" -ge 8 ] && [ "$m" -le 14 ]; then start_if_quiet funnel.yml 9; fi
-          # 15-minute stages (the fast funnels, 7 Dec 2026): a short run after each quarter-hour close too; it only
-          # claims closes that are due, so on a quarter with nothing at 15 minutes it ends at once
-          q=$((m % 15)); if [ "$m" -ge 15 ] && [ "$q" -ge 3 ] && [ "$q" -le 7 ]; then start_if_quiet funnel.yml 9; fi
+          # The funnel job after every quarter-hour close (:09-:14, :24-:29, :39-:44, :54-:59): the job reads a close
+          # only once it is SETTLE (8 minutes) old, so starting 9-14 minutes after each close checks every close,
+          # :45 included (12 Dec 2026: the old :18-:22 / :33-:37 / :48-:52 starts never checked :45). It only claims
+          # closes that are due, so a quarter with nothing at 15 minutes ends at once.
+          q=$((m % 15)); if [ "$q" -ge 9 ] && [ "$q" -le 14 ]; then start_if_quiet funnel.yml 9; fi
           if [ "$m" -ge 1 ] && [ "$m" -le 7 ]; then start_if_quiet derivatives.yml 45; fi   # liquidations, top 100
           if [ "$h" -eq 1 ] && [ "$m" -ge 15 ]; then start_if_quiet crypto-universe.yml 600; fi
           if [ "$h" -eq 2 ] && [ "$m" -ge 20 ]; then start_if_quiet price-health.yml 600; fi

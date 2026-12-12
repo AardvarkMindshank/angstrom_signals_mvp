@@ -195,7 +195,7 @@ function Editor({ id, count, limit, onSaved, onDeleted, opener }) {
             title={alerts.in_app !== false ? T("Alert me on new Candidates: on (tap to switch off)") : T("Alert me on new Candidates: off (tap to switch on)")}
             aria-label={T("Alert me on new Candidates")} onClick={(e) => { e.preventDefault(); setAlert("in_app", alerts.in_app === false); }}>
             <Icon n={alerts.in_app !== false ? "bell" : "bell-off"} size={18} /></button></label>
-        <div className="funcell fo5"><span className="m funlab" title={T("Two in a row stops coins flickering in and out near a threshold (recommended).")}>{sc ? sc.leave_words : ""}</span>
+        <div className="funcell fo5"><span className="m funlab" title={T("Two in a row stops coins flickering in and out near a threshold (recommended). The last stage (the entry) always ends on its first No.")}>{sc ? sc.leave_words : ""}</span>
           <Seg label={sc ? sc.leave_words : ""} value={f.flicker === false ? "one" : "two"} onChange={(v) => set("flicker", v === "two")}
             options={[["two", T("after 2 No closes in a row")], ["one", T("on the first No")]]} /></div>
       </div>

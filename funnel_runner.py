@@ -27,6 +27,9 @@ import cf_markets
 import funnel as fn
 
 SETTLE = timedelta(minutes=8)
+# Futures prices from Yahoo arrive late (exchange delay; 12 Dec 2026 audit): commodities are read 20 minutes after a
+# close, so the newest candle is complete when it is read.
+SETTLE_BY_MARKET = {"commodity": timedelta(minutes=20)}
 BUDGET_SECONDS = 35 * 60
 STALE_CLAIM = timedelta(minutes=60)
 MAX_SENTIMENT = 10                  # news-sentiment runs per funnel pass (each one is a paid AI call)
@@ -74,7 +77,7 @@ def _session_closes(timeframe: str, day) -> list[pd.Timestamp]:
 def latest_close(timeframe: str, now: pd.Timestamp, market: str = "crypto") -> pd.Timestamp:
     """The moment the newest closed (and settled) candle closed. Crypto: UTC blocks, weeks from Monday. Equities: New
     York sessions, holidays skipped; a week closes on its last trading day."""
-    ready = now - SETTLE
+    ready = now - SETTLE_BY_MARKET.get(market, SETTLE)
     if market in ("commodity", "forex"):
         return cf_close(timeframe, ready)
     if market != "equity":
@@ -166,7 +169,8 @@ def backfill_since(store, f: dict, states: dict, market: str, now: pd.Timestamp)
                 hist = {}
             for c in need:
                 before, floor_before = prev.get(c, (None, False))
-                when, ran_out = fn.since_from_answers(hist.get(f"{cf_markets.engine(market)}:{c}") or [], flicker, before)
+                when, ran_out = fn.since_from_answers(hist.get(f"{cf_markets.engine(market)}:{c}") or [],
+                                                      flicker and k < len(f["stages"]) - 1, before)
                 if when:
                     st = states[c].stages[k]
                     # a break in its answers dates it exactly; running out of them gives "at least", unless they ran
@@ -259,8 +263,14 @@ def run_funnel(store, f: dict, universe: dict[str, dict], evaluate, now: pd.Time
         if run_id is None:
             continue
         began = time.monotonic()
+        before = {c: fn.CoinState.from_dict(states[c].to_dict(), n) for c in coins}   # put back if the stage fails
         try:
             tally = {"yes": 0, "no": 0, "unknown": 0}
+            stale = 0
+            # Commodities and forex have breaks (grain sessions, the CME daily break, weekends) where a close has no
+            # candle; crypto has a candle at every close and equities' closes follow their sessions, so only those two
+            # markets read candle times (newest_close), from the candles the check has just loaded.
+            newest = getattr(evaluate, "newest", None) if market in cf_markets.MARKETS else None
             for i in range(0, len(coins), CHUNK):
                 part = [(cf_markets.engine(market), c, universe[c].get("name") or c) for c in coins[i:i + CHUNK]]
                 log(f"Funnel {f['name']} · stage {k + 1} ({stage['timeframe']}, close {cutoff:%d %b %H:%M} UTC): "
@@ -268,14 +278,21 @@ def run_funnel(store, f: dict, universe: dict[str, dict], evaluate, now: pd.Time
                 for row in shared_evaluate(store, evaluate, stage["set_body"], part, cutoff, summary):
                     answer = row.get("answer") if row.get("answer") in tally else fn.UNKNOWN
                     tally[answer] += 1
-                    fn.record(states[row["id"]], k, answer, cutoff.isoformat(), row.get("reason"),
-                              flicker=f.get("flicker", True))
+                    at = (newest(cf_markets.engine(market), row["id"], stage["timeframe"], cutoff) if newest
+                          else cutoff)
+                    if at != cutoff:
+                        stale += 1
+                    fn.record(states[row["id"]], k, answer, at.isoformat(), row.get("reason"),
+                              flicker=f.get("flicker", True) and k < n - 1)     # the entry stage: one No ends it
             store.finish(run_id, {"status": "ok", "finished_at": datetime.now(timezone.utc).isoformat(),
                                   "checked": len(coins), "answers": {**tally, "version": version}})
             store.save_coins(f["id"], version, keep())
-            log(f"Funnel {f['name']} · stage {k + 1}: {len(coins)} checked in {time.monotonic() - began:.0f}s, {tally}")
+            log(f"Funnel {f['name']} · stage {k + 1}: {len(coins)} checked in {time.monotonic() - began:.0f}s, {tally}"
+                + (f", {stale} with no new candle at this close (not counted again)" if stale else ""))
             summary["stages_run"] += 1
         except Exception as exc:                 # this stage only; its coins keep their places
+            for c, st in before.items():
+                states[c] = st
             summary["failed"] += 1
             log(f"Funnel {f['id']} stage {k + 1} failed: {str(exc)[:200]}")
             store.finish(run_id, {"status": "failed", "error": str(exc)[:500],
@@ -672,6 +689,7 @@ def default_evaluate(supabase):
         prefetch(doc, assets)
         run = display_run(supabase, max_steps=prism.steps_needed(doc), shortcut=True, candles=short_candles)
         return prism.run_now(doc, assets, live_context=None, replay=(run, cutoff))
+    evaluate.newest = newest_close
     return evaluate
 
 
@@ -679,6 +697,34 @@ def default_evaluate(supabase):
 # settles in ~150 candles) plus the chart's 260 warm-up candles, instead of the longest range the chart offers.
 # Loading a year of hourly candles per coin made the 1-hour stage take ~9 s a coin (10 Nov 2026).
 FUNNEL_RANGE = {"15m": "7D", "30m": "1M", "1h": "1M", "4h": "3M", "12h": "1Y", "1D": "1Y", "1W": "All"}
+
+
+def newest_close(kind: str, asset_id: str, timeframe: str, cutoff: pd.Timestamp) -> pd.Timestamp:
+    """When the newest candle closed that a check at `cutoff` reads (12 Dec 2026). Usually `cutoff` itself; earlier
+    when no candle closed there (a market's break: grains between sessions, the CME daily break, weekends, US
+    half-days and holidays, or data that hasn't arrived). The stage's answer is recorded at this time, so re-reading
+    the same old candle at a later close is not counted as a second answer (funnel.record ignores a repeat). Falls
+    back to `cutoff` when the candles can't be read (the check itself then answers Unknown)."""
+    key = (kind, asset_id, timeframe, cutoff.value)
+    if key in _NEWEST:
+        return _NEWEST[key]
+    _NEWEST[key] = at = _newest_close(kind, asset_id, timeframe, cutoff)
+    return at
+
+
+_NEWEST: dict = {}
+
+
+def _newest_close(kind: str, asset_id: str, timeframe: str, cutoff: pd.Timestamp) -> pd.Timestamp:
+    try:
+        history = short_candles(kind, asset_id, timeframe)
+        ends = getattr(history, "ends", None)
+        if ends is None or not len(ends):
+            return cutoff
+        done = ends[ends <= cutoff.value]
+        return pd.Timestamp(int(done.max()), tz="UTC") if len(done) else cutoff
+    except Exception:
+        return cutoff
 
 
 def short_candles(kind: str, asset_id: str, timeframe: str):

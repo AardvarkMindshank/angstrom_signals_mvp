@@ -65,13 +65,17 @@ def turn_set(direction: str) -> dict:
                 {"sequence": {"first": extreme, "then": back, "within": TURN_WITHIN}}]}}}
 
 
-def entry_set(direction: str, timeframe: str = ENTRY_TIMEFRAME) -> dict:
+def entry_set(direction: str, timeframe: str = ENTRY_TIMEFRAME, volume: bool = True) -> dict:
+    """The 1-hour pullback entry. volume=False for forex (12 Dec 2026): Yahoo reports no volume for currencies, so a
+    volume line could never be decided and the stage would answer Unknown for ever."""
     up = direction == "long"
     side = "above" if up else "below"
-    return {**BASE, "name": f"Pullback entry ({'long' if up else 'short'}, 1-hour)",
+    body = {**BASE, "name": f"Pullback entry ({'long' if up else 'short'}, 1-hour{'' if volume else ', no volume'})",
             "purpose": (f"On the 1-hour candles: EMA 20 {side} EMA 50; the candle came back to the EMA 20 and closed "
                         f"{side} it, or crossed back {side} it; momentum agrees (a {'higher' if up else 'lower'} close, "
-                        f"or a {'green' if up else 'red'} candle at least its usual size); volume at least 0.7 times usual."),
+                        f"or a {'green' if up else 'red'} candle at least its usual size)"
+                        + ("; volume at least 0.7 times usual." if volume else ". No volume line: currencies have no "
+                           "central volume.")),
             "standalone": [
                 _item("emas", "EMA 20 vs 50", "ma.pair", timeframe, kind="EMA", fast=20, slow=50),
                 _item("ema20", "EMA 20", "ma.line", timeframe, kind="EMA", length=20),
@@ -90,6 +94,10 @@ def entry_set(direction: str, timeframe: str = ENTRY_TIMEFRAME) -> dict:
                          {"member": "candle", "field": "body_vs_average", "gte": 1}]},
                 {"member": "volume", "gte": 0.7},
             ]}}}
+    if not volume:
+        body["standalone"] = [m for m in body["standalone"] if m["key"] != "volume"]
+        body["decision"]["rule"]["all"] = [r for r in body["decision"]["rule"]["all"] if r.get("member") != "volume"]
+    return body
 
 
 WORDS = {"1W": "weekly", "1D": "daily", "12h": "12-hour", "4h": "4-hour", "1h": "1-hour"}
@@ -139,6 +147,8 @@ def library_key(timeframe: str | None, direction: str) -> str:
         return f"demo:turn_{'up' if direction == 'long' else 'down'}_1d"
     if timeframe is None:
         return f"demo:entry_{direction}_1h"
+    if timeframe == "entry_novol":
+        return f"demo:entry_{direction}_1h_novol"
     return f"demo:ema_{'up' if direction == 'long' else 'down'}_{timeframe.lower()}"
 
 
@@ -148,6 +158,7 @@ def library() -> dict[str, dict]:
         for tf in LIBRARY_TIMEFRAMES:
             out[library_key(tf, direction)] = trend_set(tf, direction)
         out[library_key(None, direction)] = entry_set(direction)
+        out[library_key("entry_novol", direction)] = entry_set(direction, volume=False)
         out[library_key("turn", direction)] = turn_set(direction)
         out[library_key("wave", direction)] = wave_turn_set(direction)
         out[library_key("divergence", direction)] = divergence_set(direction)
@@ -176,6 +187,14 @@ def explanations() -> dict[str, tuple[str, str, str, str]]:
             "times usual.",
             "Waiting for a pullback to the average in an established trend is a common entry approach; these are the "
             "entry rules of a beta tester's own script. It is the last stage of the ready-made trend funnels.",
+            "Pullbacks can turn into reversals, and one hourly candle says little on its own. Nobody has tested what "
+            "followed these answers.")
+        out[library_key("entry_novol", direction)] = (
+            f"A pullback {'buy' if up else 'sell'} setup on the 1-hour candles, without a volume line (for currencies).",
+            f"Yes when the 1-hour EMA 20 is {'above' if up else 'below'} the EMA 50, the candle came back to the EMA 20 "
+            f"and closed {'above' if up else 'below'} it (or crossed back) and momentum agrees.",
+            "The same entry as the ready-made trend funnels' last stage, without volume: currencies trade between "
+            "banks, with no central volume to read. It is the last stage of the ready-made forex trend funnels.",
             "Pullbacks can turn into reversals, and one hourly candle says little on its own. Nobody has tested what "
             "followed these answers.")
         out[library_key("turn", direction)] = (
@@ -237,8 +256,9 @@ def trend_funnel(direction: str, market: str = "crypto") -> dict:
         stages.insert(0, {"label": "Daily trend", "timeframe": "1D",      # coins build towards the WaveTrend turn
                           "set_body": trend_set("1D", direction),        # instead of the funnel being empty most days
                           "set_source": {"provided": library_key("1D", direction)}})
-    stages.append({"label": "Entry (1-hour)", "timeframe": ENTRY_TIMEFRAME, "set_body": entry_set(direction),
-                   "set_source": {"provided": library_key(None, direction)}})
+    fx = market == "forex"                 # no volume for currencies (12 Dec 2026)
+    stages.append({"label": "Entry (1-hour)", "timeframe": ENTRY_TIMEFRAME, "set_body": entry_set(direction, volume=not fx),
+                   "set_source": {"provided": library_key("entry_novol" if fx else None, direction)}})
     arrow = "▲" if direction == "long" else "▼"
     what = market_word(market)
     return {"name": f"Trend {what} {'longs' if direction == 'long' else 'shorts'} {arrow}",
@@ -311,18 +331,21 @@ def confluence_set(direction: str, timeframe: str = "1h") -> dict:
                 {"member": "candle", "field": "colour", "eq": "green" if low else "red"}]}}}
 
 
-def turn_shape_set(direction: str, timeframe: str = "4h") -> dict:
-    """long: bullish divergence or a double bottom (W); short: bearish divergence or a double top (M)."""
+def turn_shape_set(direction: str, timeframe: str = "4h", market: str = "crypto") -> dict:
+    """long: bullish divergence or a double bottom (W); short: bearish divergence or a double top (M). Equities read
+    divergence on the weekly, daily, 4-hour and 1-hour (12 Dec 2026: the crypto set's 12-hour candle is just the
+    daily one for a share)."""
     low = direction == "long"
     word = WORDS[timeframe]
     shape = "double_bottom" if low else "double_top"
+    eq = market == "equity"
     return {**BASE, "name": f"{'Bullish divergence or double bottom' if low else 'Bearish divergence or double top'}",
             "purpose": (f"A {'bullish' if low else 'bearish'} divergence between price and WaveTrend on at least one of "
-                        f"the daily, 12-hour, 4-hour and 1-hour timeframes, or a "
+                        f"the {'weekly, daily' if eq else 'daily, 12-hour'}, 4-hour and 1-hour timeframes, or a "
                         f"{'double bottom (W)' if low else 'double top (M)'} confirmed on the {word} candles in the "
                         "last 10 candles: signs a move is running out of steam."),
-            "standalone": [_item("div", "Divergence across timeframes", "divergence.mtf", "1D", set="crypto",
-                                 oscillator="wavetrend"),
+            "standalone": [_item("div", "Divergence across timeframes", "divergence.mtf", "1D",
+                                 set="equity" if eq else "crypto", oscillator="wavetrend"),
                            _item("shape", "Chart shapes", "shape.classic", timeframe)],
             "decision": {"version": 1, "rule": {"any": [
                 {"member": "div", "field": f"{'bullish' if low else 'bearish'}_count", "gte": 1},
@@ -336,6 +359,7 @@ TRADER_KEYS = {
     ("extreme_4h", "long"): "demo:mom_low_4h", ("extreme_4h", "short"): "demo:mom_high_4h",
     ("confluence", "long"): "demo:bottom_1h", ("confluence", "short"): "demo:top_1h",
     ("shape", "long"): "demo:div_or_w_4h", ("shape", "short"): "demo:div_or_m_4h",
+    ("shape_eq", "long"): "demo:div_or_w_4h_eq", ("shape_eq", "short"): "demo:div_or_m_4h_eq",
 }
 
 
@@ -348,6 +372,7 @@ def trader_library() -> dict[str, dict]:
         out[TRADER_KEYS[("extreme_4h", direction)]] = momentum_extreme_set(direction, "4h")
         out[TRADER_KEYS[("confluence", direction)]] = confluence_set(direction)
         out[TRADER_KEYS[("shape", direction)]] = turn_shape_set(direction)
+        out[TRADER_KEYS[("shape_eq", direction)]] = turn_shape_set(direction, market="equity")
     return out
 
 
@@ -375,7 +400,8 @@ def top_funnel(direction: str, market: str = "crypto") -> dict:
     possible entry."""
     top = direction == "short"
     stages = [_stage(f"Daily momentum {'high' if top else 'low'}", "1D", "extreme_1D", direction),
-              _stage(f"Divergence or {'M' if top else 'W'} shape", "4h", "shape", direction),
+              _stage(f"Divergence or {'M' if top else 'W'} shape", "4h", "shape_eq" if market == "equity" else "shape",
+                     direction),
               _stage(f"{'Top' if top else 'Bottom'} confluence (1-hour)", "1h", "confluence", direction)]
     what = market_word(market)
     return {"name": f"{'Top' if top else 'Bottom'} warning {what} {'▼' if top else '▲'}", "direction": direction,
@@ -622,7 +648,7 @@ def kind_of(stages: list[dict]) -> str:
     trader = set(TRADER_KEYS.values())
     if keys & trader:
         top = {TRADER_KEYS[("extreme_1D", d)] for d in ("long", "short")} | \
-              {TRADER_KEYS[("shape", d)] for d in ("long", "short")}
+              {TRADER_KEYS[(k, d)] for k in ("shape", "shape_eq") for d in ("long", "short")}
         return "top" if keys & top else "dip"
     return "trend"
 
@@ -660,6 +686,13 @@ def trader_explanations() -> dict[str, tuple[str, str, str, str]]:
             f"Signs a {'fall' if up else 'rise'} is running out of steam.",
             f"Yes when {'bullish' if up else 'bearish'} divergence shows on at least one timeframe, or a "
             f"{'double bottom' if up else 'double top'} was confirmed in the last 10 four-hour candles.",
+            "Divergence and M or W shapes are classic signs of exhaustion that many traders look for at the edges of "
+            "a range.", "Divergence repeats in strong trends, and shapes are confirmed late.")
+        out[TRADER_KEYS[("shape_eq", d)]] = (
+            f"Signs a {'fall' if up else 'rise'} is running out of steam (shares).",
+            f"Yes when {'bullish' if up else 'bearish'} divergence shows on at least one of the weekly, daily, 4-hour "
+            f"and 1-hour timeframes, or a {'double bottom' if up else 'double top'} was confirmed in the last 10 "
+            "four-hour candles.",
             "Divergence and M or W shapes are classic signs of exhaustion that many traders look for at the edges of "
             "a range.", "Divergence repeats in strong trends, and shapes are confirmed late.")
     return out

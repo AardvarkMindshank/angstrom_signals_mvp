@@ -164,11 +164,10 @@ def changes(old: dict | None, new: dict) -> tuple[list[str], bool]:
 def save_args(f: dict) -> dict:
     args = {"p_id": f.get("id"), "p_name": f["name"].strip() or "My funnel", "p_direction": f["direction"],
             "p_stages": f["stages"], "p_flicker": bool(f.get("flicker", True)),
-            "p_alerts": f.get("alerts") or {"in_app": True, "email": False}, "p_paused": bool(f.get("paused"))}
-    if (f.get("market") or "crypto") != "crypto" or f.get("pool"):
-        args["p_market"] = f.get("market") or "crypto"
-    if f.get("pool"):
-        args["p_pool"] = f["pool"]
+            "p_alerts": f.get("alerts") or {"in_app": True, "email": False}, "p_paused": bool(f.get("paused")),
+            # always all nine (12 Dec 2026): with fewer, the database picked an older funnel_save that rejects
+            # commodities and forex and skips the funnel limits
+            "p_market": f.get("market") or "crypto", "p_pool": f.get("pool") or {}}
     return args
 
 
@@ -299,7 +298,7 @@ def render(st, supabase, user_id: str) -> None:
     flick = c3.radio(t('{a_coin_if_market_crypto_} leaves a stage', a_coin_if_market_crypto_='A coin' if market == 'crypto' else 'An equity'), ["two", "one"], index=0 if f.get("flicker", True) else 1,
                      horizontal=True, key=f"fe_flick_{pick}",
                      format_func=lambda x: t("after 2 No closes in a row") if x == "two" else t("on the first No"),
-                     help=t("Two in a row stops coins flickering in and out near a threshold (recommended)."))
+                     help=t("Two in a row stops coins flickering in and out near a threshold (recommended). The last stage (the entry) always ends on its first No."))
     f["flicker"] = flick == "two"
     alerts = dict(f.get("alerts") or {"in_app": True, "email": False})
     alerts["in_app"] = c4.toggle(t("Alert me on new Candidates"), value=bool(alerts.get("in_app", True)),
@@ -635,7 +634,7 @@ def _provided_view(st, supabase, pick: str, funnels: list[dict], library: dict) 
         st.caption(t(ABOUT[kind]) + (" " + t(FAST_ABOUT) if kind in ft.FAST_KINDS else "")
                    + (" " + t(FAST_TESTED[kind]) if kind in FAST_TESTED else ""))
     st.markdown(t("**{market_words_market}** · {fn_direction_icons_direc} {long_if_direction_long_e} · *Provided by MarketNavi* · can't be changed or deleted", market_words_market=t(MARKET_WORDS[market]), fn_direction_icons_direc=fn.DIRECTION_ICONS[direction], long_if_direction_long_e='Long' if direction == 'long' else 'Short'))
-    st.caption(t('{a_coin_if_market_crypto_} leaves a stage after two No closes in a row. Alerts on new Candidates.',
+    st.caption(t('{a_coin_if_market_crypto_} leaves a stage after two No closes in a row (the entry stage after one). Alerts on new Candidates.',
                  a_coin_if_market_crypto_='A coin' if market == 'crypto' else 'An equity'))
     _readonly_board(st, t_, f"{pick}:{market}:{direction}")
     st.caption(t(NOTE))

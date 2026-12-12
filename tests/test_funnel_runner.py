@@ -258,3 +258,43 @@ def test_settings_can_make_a_new_funnels_first_run_alert():
     ev, _ = _evaluate({0: {"bitcoin": "yes"}, 1: {"bitcoin": "yes"}, 2: {"bitcoin": "yes"}, 3: {"bitcoin": "yes"}})
     out = fr.run_all(store, ev, now=pd.Timestamp("2026-11-10 00:20", tz="UTC"), log=lambda *_: None)
     assert len(store.notes) == 1 and "bootstrap" not in out["f1"]
+
+
+def test_one_no_ends_the_entry_stage_and_an_old_candle_is_not_counted_again():
+    # 12 Dec 2026: the entry stage (last) has no flicker rule
+    store = Store()
+    store.saved["dogecoin"] = (1, fn.CoinState.new(4))
+    answers = {0: {"bitcoin": "yes"}, 1: {"bitcoin": "yes"}, 2: {"bitcoin": "yes"}, 3: {"bitcoin": "yes"}}
+    ev, _ = _evaluate(answers)
+    fr.run_all(store, ev, now=pd.Timestamp("2026-11-10 00:20", tz="UTC"))
+    assert fn.place(store.saved["bitcoin"][1])["status"] == "candidate"
+    answers[3]["bitcoin"] = "no"
+    fr.run_all(store, ev, now=pd.Timestamp("2026-11-10 01:20", tz="UTC"))
+    assert fn.place(store.saved["bitcoin"][1])["status"] == "flagged"       # one No at the entry: no longer a Candidate
+
+
+def test_a_commodity_close_without_a_new_candle_is_not_a_second_no():
+    # 12 Dec 2026: commodities read the time of the candle they used; a close with no new candle repeats the old
+    # time, which funnel.record ignores
+    store = Store()
+    f = {**FUNNEL, "id": "f2", "market": "commodity"}
+    store.active_funnels = lambda: [f]
+    store.saved["AAPL"] = (1, fn.CoinState.new(4))
+    answers = {0: {"AAPL": "yes"}, 1: {"AAPL": "yes"}, 2: {"AAPL": "yes"}, 3: {"AAPL": "yes"}}
+    ev, _ = _evaluate(answers)
+    ev.newest = lambda kind, coin, tf, cutoff: cutoff
+    fr.run_all(store, ev, now=pd.Timestamp("2026-11-10 00:40", tz="UTC"))
+    answers[2]["AAPL"] = "no"
+    ev.newest = lambda kind, coin, tf, cutoff: pd.Timestamp("2026-11-10 04:00", tz="UTC") if tf == "4h" else cutoff
+    fr.run_all(store, ev, now=pd.Timestamp("2026-11-10 04:40", tz="UTC"))
+    fr.run_all(store, ev, now=pd.Timestamp("2026-11-10 08:40", tz="UTC"))   # no new 4-hour candle at 08:00
+    st = store.saved["AAPL"][1].stages[2]
+    assert st.held and st.no_run == 1
+
+
+def test_crypto_does_not_read_candle_times():
+    store = Store()
+    store.saved["dogecoin"] = (1, fn.CoinState.new(4))
+    ev, _ = _evaluate({0: {}, 1: {}, 2: {}, 3: {}})
+    ev.newest = lambda *a: (_ for _ in ()).throw(AssertionError("read candle times for crypto"))
+    fr.run_all(store, ev, now=pd.Timestamp("2026-11-10 00:20", tz="UTC"))

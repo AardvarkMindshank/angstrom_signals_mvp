@@ -1,3 +1,4 @@
 -r requirements.txt
 pytest>=8
 scipy>=1.11  # research statistics tests
+PyYAML==6.0.4  # scheduler.py reads the workflow files (tests/test_scheduler.py)

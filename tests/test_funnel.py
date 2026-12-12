@@ -60,3 +60,34 @@ def test_counts_reconcile_and_state_round_trips():
     assert fn.place(c2) == fn.place(c)
     k = fn.counts({"a": a, "b": b, "c": c2, "d": d}, 4)
     assert k["pool"] == 4 and k["reached"] == [3, 2, 2, 1] and k["candidate"] == 1 and k["flagged"] == 1
+
+
+def test_an_unknown_breaks_a_run_of_nos():
+    # 12 Dec 2026: No, Unknown, No is not two Nos in a row
+    st = _run([(0, YES), (1, YES), (1, NO), (1, UNKNOWN), (1, NO)])
+    assert fn.place(st)["depth"] == 2
+
+
+def test_the_same_candle_is_counted_once():
+    # 12 Dec 2026: a later close with no new candle records the same candle time again; it is not a second No
+    st = _run([(0, YES), (1, YES)])
+    fn.record(st, 1, NO, "c1")
+    fn.record(st, 1, NO, "c1")
+    assert fn.place(st)["depth"] == 2 and st.stages[1].no_run == 1
+    fn.record(st, 1, NO, "c2")
+    assert fn.place(st)["depth"] == 1
+
+
+def test_the_entry_stage_has_no_flicker_in_a_replayed_track():
+    # the last stage leaves on one No (the runner passes flicker=False for it); a replayed track does the same
+    answers = [[("a", YES), ("b", YES), ("c", YES)], [("a", YES), ("b", NO), ("c", YES)]]
+    tracks = fn.track_from_answers(answers, flicker=True)
+    assert tracks[1] == [["a", "b"], ["c", None]]
+
+
+def test_an_older_candle_time_is_not_counted():
+    # a close whose newest candle is older than the one already counted (e.g. stored by older code at the close time)
+    st = _run([(0, YES), (1, YES)])
+    fn.record(st, 1, NO, "2026-12-12T11:00:00+00:00")
+    fn.record(st, 1, NO, "2026-12-12T09:00:00+00:00")
+    assert st.stages[1].held and st.stages[1].no_run == 1
