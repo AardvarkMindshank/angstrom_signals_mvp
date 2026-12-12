@@ -22,7 +22,7 @@ const SCREENS = [
   ["calendar", "tides", "Rocks ahead: the macro calendar"],
   ["stock_card", "mood/stock"],
   ["crypto_card", "mood/crypto"],
-  ["btc_chart", "asset/Crypto%7Cbitcoin/chart", null, ".chartbox canvas"],
+  ["btc_chart", "asset/Crypto%7Cbitcoin/chart", null, ".chartbox svg, .chartbox canvas"],
 ];
 
 (async () => {
@@ -50,12 +50,16 @@ const SCREENS = [
         await page.waitForTimeout(5000);
         await page.waitForFunction(() => !/Loading/.test(document.querySelector(".main")?.innerText.slice(0, 300) || ""), null, { timeout: 60000 }).catch(() => {});
         if (waitFor) await page.waitForSelector(waitFor, { timeout: 60000 });
-        // members' take and comments: never in a picture
+        // Members' votes and comments are never in a picture (the Tide's "Your take", the news "Do you agree?"), and
+        // the demo account's Getting started list is not part of the app's story.
+        await page.addStyleTag({ content: "section.ttake, section.gstart{visibility:hidden !important}" });
         await page.evaluate(() => {
           for (const p of document.querySelectorAll(".main p.sub")) {
             if (/Do you agree\?/.test(p.textContent || "")) { const box = p.closest("section"); if (box) box.style.visibility = "hidden"; }
           }
         });
+        // a page still filling in (a "Loading…" part) gets up to 20 more seconds
+        await page.waitForFunction(() => !/Loading/.test(document.querySelector(".main")?.innerText || ""), null, { timeout: 20000 }).catch(() => {});
         if (heading) {
           const h = page.getByText(heading, { exact: false }).last();
           await h.evaluate((n) => { n.scrollIntoView({ block: "start" }); window.scrollBy(0, -70); });
