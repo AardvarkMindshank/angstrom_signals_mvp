@@ -9,6 +9,7 @@ on:
 concurrency:
   group: george
   cancel-in-progress: false
+permissions: { contents: read }
 jobs:
   run:
     runs-on: ubuntu-24.04

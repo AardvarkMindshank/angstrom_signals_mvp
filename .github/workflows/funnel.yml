@@ -13,6 +13,7 @@ on:
 concurrency:
   group: angstrom-funnel
   cancel-in-progress: false
+permissions: { contents: read }
 jobs:
   run:
     runs-on: ubuntu-24.04

@@ -23,7 +23,9 @@ jobs:
       - name: Fill
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-        run: python -u i18n_fill.py ${{ inputs.langs }}
+        env:
+          LANGS: ${{ inputs.langs }}
+        run: python -u i18n_fill.py $LANGS
       - name: Save to reports branch
         if: always()
         run: |
