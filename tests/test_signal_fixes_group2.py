@@ -205,3 +205,18 @@ def test_a_driver_missing_from_todays_file_still_reads_its_history():
     finally:
         sd.LOADER = sd.default_loader
     assert r.value["score"] == 40
+
+
+def test_a_year_the_holiday_list_does_not_cover_gets_another_day():
+    assert ai.filed_by("2030-06-04") == "2030-06-10"           # Tuesday + 4 business days
+
+
+def test_a_redo_without_the_insider_feed_is_tried_again(monkeypatch):
+    monkeypatch.setattr(ai, "_backfill", lambda *a, **k: None)
+    db = _DB()
+    data = {"insiders": None, "readings": {}}
+    ai._save(db, "Stock|X", "stock", data, redo=True)
+    assert data["v"] == ai.DATA_VERSION - 1 and data["redo_tries"] == 1
+    data = {"insiders": [], "readings": {}}
+    ai._save(db, "Stock|X", "stock", data, redo=True)
+    assert data["v"] == ai.DATA_VERSION

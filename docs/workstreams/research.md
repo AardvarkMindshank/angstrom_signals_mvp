@@ -83,6 +83,12 @@ Only then code. After the run: check the must-pass cases first, then report.
   and evaluation window before its first run, and any re-run says why. The window is scored once, after a minimum
   number of ideas or events agreed in advance, with a list of every rule scored against it. No looking during the
   paper trial.
+- **Insight and driver signals (13 Dec 2026, signal fixes group 2):** every reading counts only from when it was known
+  (insight_readings.updated_at; drivers first-seen times). Any study of the insights.* signals sets recorded_only=True,
+  so days rebuilt from a feed's history never count. An insider-buying study dates buys by the SEC filing date
+  (insider_history.py), falling back to trade date + 3 business days only where the SEC hasn't published the quarter.
+  All of these readings start inside the hold-out (insights June 2026, drivers 13 Dec 2026), so they can only be
+  scored in the forward window.
 
 ## Where things live
 

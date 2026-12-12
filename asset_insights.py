@@ -293,7 +293,7 @@ def stock(ticker: str, today: date | None = None) -> dict | None:
         out["insiders"] = ins[:80]
         out["insiders_checked"] = routine_marks(ticker, out["insiders"])
     except Exception:
-        out["insiders"] = []
+        out["insiders"] = None                  # the feed failed (not "no buys"): a redo waits for it (13 Dec 2026)
     try:
         out["splits"] = [{"date": str(k)[:10], "ratio": float(v)} for k, v in t.splits.items()][-6:]
     except Exception:
@@ -334,7 +334,7 @@ def readings_for_stock(d: dict, today: date) -> dict:
     change = (sh["shares"] / sh["prior"] - 1) if _f(sh.get("shares")) and _f(sh.get("prior")) else None
     return {"analyst_momentum": analyst_momentum(a.get("actions") or [], today),
             "target_room": target_room((a.get("target") or {}).get("mean"), (d.get("range52") or {}).get("price"), d.get("daily_vol")),
-            "insider_buying": insider_buying(d.get("insiders") or [], today),
+            "insider_buying": insider_buying(d["insiders"], today) if d.get("insiders") is not None else None,
             "squeeze": squeeze_setup(sh.get("pct_float"), sh.get("days_to_cover"), change),
             "earnings_drift": earnings_drift(d.get("earnings") or [], today)}
 
@@ -458,7 +458,13 @@ def _save(supabase, key: str, kind: str, data: dict, redo: bool = False) -> None
         supabase.table("insight_readings").upsert({"asset_key": key, "day": now.date().isoformat(), **rd,
                                                    "rebuilt": False},   # recorded today; the table stamps the time
                                                   on_conflict="asset_key,day").execute()
-    data["v"] = DATA_VERSION
+    # A redo with the insider feed down would rebuild without insider buying for good: keep the stock old (tried
+    # again on the next pass), up to 3 tries.
+    tries = int(data.get("redo_tries") or 0)
+    if redo and kind == "stock" and data.get("insiders") is None and tries < 3:
+        data["redo_tries"], data["v"] = tries + 1, DATA_VERSION - 1
+    else:
+        data["v"] = DATA_VERSION
     supabase.table("asset_insights").upsert({"asset_key": key, "kind": kind, "data": data, "checked_at": now.isoformat()},
                                             on_conflict="asset_key").execute()
 
@@ -476,8 +482,9 @@ def filed_by(trade_day: str) -> str:
         d = date.fromisoformat(trade_day[:10])
     except ValueError:
         return "9999-12-31"
-    n = 0
-    while n < 3:
+    covered = {int(h[:4]) for h in US_HOLIDAYS}
+    n, need = 0, 3 if d.year in covered else 4          # a year the holiday list doesn't cover: one more day
+    while n < need:
         d += timedelta(days=1)
         if d.weekday() < 5 and d.isoformat() not in US_HOLIDAYS:
             n += 1
