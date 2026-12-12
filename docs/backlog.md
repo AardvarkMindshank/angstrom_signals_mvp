@@ -450,11 +450,12 @@ the domain is registered, trimming to 90 seconds, and the daily schedule with an
 - One workflow, not swim lanes: each idea and position carries a style colour band and chip (Day violet, Swing blue, Long-term teal), risk shown as a 3-square meter; filter chips All / Day / Swing / Long-term; portfolio bar split by style against this week's targets.
 - Server cost: Day ideas come from one shared hourly scan per market (JSON output in storage), not per-member runs; members' views are a cheap filter of that list. Swing and Long-term stay on the daily run.
 
-## Cycle sounding (idea, 11 Dec 2026, to discuss)
+## Cycle sounding (PARKED 12 Dec 2026 until there is a tested way to find cyclicals)
+- Angus, 12 Dec: the Cycle watch lane and the Cycle reading board are removed from the George mock-up. When a method is proven, big cyclical opportunities go into George's top opportunities row, not a lane of their own.
 - A Soundings reading per equity/commodity: how cyclical it is (strength), where in its cycle it is now (phase), and the usual swing from trough to peak.
 - Feeds George's Long-term style as candidates when near a trough and the cycle is reliable; never alone, always with the other signals.
 - Both ends: near the top it flags held positions ("near the top of its cycle") and suggests selling in steps; George never buys near the top; a short only if the member allows shorts and 3 signals agree. Canvas filters for both: "Cyclicals near the bottom" and "Cyclicals near the top".
-- Mock-up: Cycle reading board and the Cycle watch strip on George's page (11 Dec).
+- Mock-up: the Cycle reading board and Cycle watch strip (11 Dec) were removed on 12 Dec.
 - See the reply of 11 Dec for method and guards (needs at least 3 full cycles, sector-cycle based, weekly data, computed once a week).
 
 ## George: "How the money moves" (Sankey), 11 Dec 2026
