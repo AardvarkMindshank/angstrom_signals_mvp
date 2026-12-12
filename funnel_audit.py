@@ -107,14 +107,57 @@ def market_part(db, market: str) -> dict:
     return {"market": market, "universe": len(universe), "checked_at": now.isoformat(), "funnels": results}
 
 
+OFFERED = {"crypto": tuple(ft.PROVIDED_FUNNELS), "equity": tuple(k for k in ft.PROVIDED_FUNNELS if k != "flush"),
+           "commodity": ("trend",), "forex": ("trend",)}
+
+
+def sets_part(db, market: str) -> dict:
+    """Every Set used by the funnels offered in this market, each checked on its own on the whole pool now (not only
+    on the assets that passed the stages above it): how often does the Set say Yes, No or Unknown by itself?"""
+    store = fr.SupabaseStore(db)
+    universe = store.universe(market)
+    evaluate = fr.default_evaluate(db)
+    now = pd.Timestamp.now(tz="UTC")
+    seen, results = set(), []
+    for kind in OFFERED[market]:
+        for direction in ("long", "short"):
+            f = ft.provided_funnel(kind, direction, market)
+            members = fr.pool_members(universe, f.get("pool"))
+            for k, stage in enumerate(f["stages"]):
+                key = (json.dumps(stage["set_body"], sort_keys=True, default=str), stage["timeframe"], len(members))
+                if key in seen:
+                    continue
+                seen.add(key)
+                cutoff = fr.latest_close(stage["timeframe"], now, market)
+                tally, why = collections.Counter(), collections.Counter()
+                ids = list(members)
+                for i in range(0, len(ids), fr.CHUNK):
+                    part = [(fr.cf_markets.engine(market), c, members[c].get("name") or c) for c in ids[i:i + fr.CHUNK]]
+                    try:
+                        got = evaluate(stage["set_body"], part, cutoff)
+                    except Exception as exc:
+                        got = [{"id": a[1], "answer": "unknown", "reason": f"error: {str(exc)[:120]}"} for a in part]
+                    for r in got:
+                        a = r.get("answer") if r.get("answer") in ("yes", "no") else "unknown"
+                        tally[a] += 1
+                        if a == "unknown":
+                            why[(r.get("reason") or "")[:90]] += 1
+                row = {"set": stage["set_body"]["name"], "timeframe": stage["timeframe"], "used_in": f"{kind} {direction} stage {k + 1}",
+                       "pool": len(members), **dict(tally), "unknown_why": why.most_common(2)}
+                results.append(row)
+                print(json.dumps(row, ensure_ascii=False), flush=True)
+    return {"market": market, "checked_at": now.isoformat(), "sets": results}
+
+
 def main() -> int:
     from supabase import create_client
 
     db = create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SERVICE_ROLE_KEY"])
     part = (os.environ.get("AUDIT_PART") or "db").strip()
-    out = db_part(db) if part == "db" else market_part(db, part)
+    out = (db_part(db) if part == "db" else sets_part(db, part.split(":", 1)[1]) if part.startswith("sets:")
+           else market_part(db, part))
     os.makedirs("audit", exist_ok=True)
-    with open(f"audit/funnel_audit_{part}.json", "w") as fh:
+    with open(f"audit/funnel_audit_{part.replace(':', '_')}.json", "w") as fh:
         json.dump(out, fh, ensure_ascii=False, indent=1, default=str)
     if part == "db":
         print(json.dumps(out, ensure_ascii=False, indent=1, default=str))

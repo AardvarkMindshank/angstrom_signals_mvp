@@ -3,10 +3,12 @@
 name: funnel-audit
 on:
   workflow_dispatch:
+    inputs:
+      parts:
+        description: "JSON list of parts"
+        required: false
+        default: '["db", "crypto", "equity", "commodity", "forex"]'
 permissions: { contents: read }
-concurrency:
-  group: funnel-audit
-  cancel-in-progress: false
 jobs:
   audit:
     runs-on: ubuntu-24.04
@@ -14,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [db, crypto, equity, commodity, forex]
+        part: ${{ fromJSON(inputs.parts) }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -34,5 +36,5 @@ jobs:
       - uses: actions/upload-artifact@v5
         if: always()
         with:
-          name: funnel-audit-${{ matrix.part }}
+          name: funnel-audit-${{ strategy.job-index }}
           path: audit/
