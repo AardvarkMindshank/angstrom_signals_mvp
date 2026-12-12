@@ -6,6 +6,7 @@ Generated from the registry (`signal_library.REGISTRY.catalogue()`) by `signal_c
 
 - **Category:** company · **Output:** observation · **Unit:** score · **Scope:** asset
 - **Timeframes:** 1D · **Data:** candles, insights
+- **Parameters:** `recorded_only` = False (only days recorded on the day, never days rebuilt from a feed's history (for studies))
 - **Calculation:** After the latest report, when the earnings surprise and the next-day move agree: 5 points per 1% surprise plus 8 per 1% move (at most 100), signed by the move, fading to 0 over 60 days; 0 when they disagree. Stocks only.
 - **Interpretation:** Prices often keep drifting the way of a clear surprise for weeks after a report.
 - **Limitations:** New in December 2026 and descriptive: recorded daily from then (some rebuilt from the feed's own history); not yet tested for what followed it. Missing when the asset hasn't been looked up.
@@ -14,6 +15,7 @@ Generated from the registry (`signal_library.REGISTRY.catalogue()`) by `signal_c
 
 - **Category:** company · **Output:** observation · **Unit:** score · **Scope:** asset
 - **Timeframes:** 1D · **Data:** candles, insights
+- **Parameters:** `recorded_only` = False (only days recorded on the day, never days rebuilt from a feed's history (for studies))
 - **Calculation:** Open-market purchases by insiders in the last 90 days: 30 points for each insider who bought, plus up to 40 for the money (10 per tenfold above $10,000); 0..100. Selling never counts. US stocks.
 - **Interpretation:** Insiders buying their own company's shares with their own money. Higher is more and bigger buying.
 - **Limitations:** New in December 2026 and descriptive: recorded daily from then (some rebuilt from the feed's own history); not yet tested for what followed it. Missing when the asset hasn't been looked up.
@@ -202,6 +204,7 @@ Generated from the registry (`signal_library.REGISTRY.catalogue()`) by `signal_c
 
 - **Category:** positioning · **Output:** observation · **Unit:** score · **Scope:** crypto_asset
 - **Timeframes:** 1D · **Data:** candles, insights
+- **Parameters:** `recorded_only` = False (only days recorded on the day, never days rebuilt from a feed's history (for studies))
 - **Calculation:** From Binance futures each hour: the share of all accounts long, the gap to the top traders' money, funding and aggressive buying and selling, combined to −100 (longs crowded) … +100 (shorts crowded); the day's latest. Twelve large coins.
 - **Interpretation:** How one-sided the futures crowd is. Strongly negative warns that longs are crowded; a veto in a Set.
 - **Limitations:** New in December 2026 and descriptive: recorded daily from then (some rebuilt from the feed's own history); not yet tested for what followed it. Missing when the asset hasn't been looked up.
@@ -210,6 +213,7 @@ Generated from the registry (`signal_library.REGISTRY.catalogue()`) by `signal_c
 
 - **Category:** positioning · **Output:** observation · **Unit:** score · **Scope:** asset
 - **Timeframes:** 1D · **Data:** candles, insights
+- **Parameters:** `recorded_only` = False (only days recorded on the day, never days rebuilt from a feed's history (for studies))
 - **Calculation:** 3 points per 1% of the free shares sold short, 5 per day to cover, 5 per 10% rise in short interest since the month before; 0..100. Short interest is published twice a month, about 2 weeks late.
 - **Interpretation:** Fuel for a short squeeze if the price rises. Pairs naturally with Trend turning up.
 - **Limitations:** New in December 2026 and descriptive: recorded daily from then (some rebuilt from the feed's own history); not yet tested for what followed it. Missing when the asset hasn't been looked up.
@@ -341,6 +345,7 @@ Generated from the registry (`signal_library.REGISTRY.catalogue()`) by `signal_c
 
 - **Category:** sentiment · **Output:** observation · **Unit:** score · **Scope:** asset
 - **Timeframes:** 1D · **Data:** candles, insights
+- **Parameters:** `recorded_only` = False (only days recorded on the day, never days rebuilt from a feed's history (for studies))
 - **Calculation:** Over the last 30 days: 20 points for each upgrade less each downgrade (at most ±60), plus 5 points per 1% average change in the price targets set (at most ±40); −100..+100. Stocks only.
 - **Interpretation:** Whether analysts' views are improving (+) or souring (−). Rising views, not high views.
 - **Limitations:** New in December 2026 and descriptive: recorded daily from then (some rebuilt from the feed's own history); not yet tested for what followed it. Missing when the asset hasn't been looked up.
@@ -349,6 +354,7 @@ Generated from the registry (`signal_library.REGISTRY.catalogue()`) by `signal_c
 
 - **Category:** sentiment · **Output:** observation · **Unit:** score · **Scope:** asset
 - **Timeframes:** 1D · **Data:** candles, insights
+- **Parameters:** `recorded_only` = False (only days recorded on the day, never days rebuilt from a feed's history (for studies))
 - **Calculation:** The average analyst price target against the price, in the stock's usual daily moves (30-day standard deviation of daily returns), 10 points each; −100..+100. Stocks only.
 - **Interpretation:** How far the price sits below (+) or above (−) the average target. Context more than a trigger.
 - **Limitations:** New in December 2026 and descriptive: recorded daily from then (some rebuilt from the feed's own history); not yet tested for what followed it. Missing when the asset hasn't been looked up.

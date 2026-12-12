@@ -89,20 +89,21 @@ def _from_file(ctx, part: str, stale_days: int, extra) -> SignalResult:
         memo["drivers"] = data
     if data.get("error"):
         return SignalResult(ref={}, subject=ctx.subject, status=MISSING, notes=[data["error"]])
-    newest = ((data.get("assets") or {}).get(t) or {}).get(part)
-    if not newest:
-        return SignalResult(ref={}, subject=ctx.subject, status=MISSING, notes=[f"No {part} reading for {t}."])
+    newest = ((data.get("assets") or {}).get(t) or {}).get(part) or {}
     # 13 Dec 2026: a value counts only from when it was first seen (the history, cf_drivers.merge_history). Without a
-    # history yet, the newest value counts from when the file was made.
+    # history yet, the newest value counts from when the file was made. A day the newest file lacks this driver (one
+    # fetch failed) still reads the history.
     past = (((data.get("history") or {}).get("assets") or {}).get(t) or {}).get(part) or []
-    if not past:
+    if not past and newest:
         past = [{**newest, "first_seen_at": newest.get("first_seen_at") or data.get("made_at")}]
+    if not past:
+        return SignalResult(ref={}, subject=ctx.subject, status=MISSING, notes=[f"No {part} reading for {t}."])
     known = [e for e in past if _seen(e) is not None and _seen(e) <= ctx.now]
     if not known:
         return SignalResult(ref={}, subject=ctx.subject, status=MISSING,
                             notes=[f"No {part} reading for {t} known by {iso(ctx.now)}."])
     d = max(known, key=lambda e: (str(e.get("as_of")), _seen(e)))
-    if d.get("as_of") == newest.get("as_of") and d.get("reading") == newest.get("reading"):
+    if newest and d.get("as_of") == newest.get("as_of") and d.get("reading") == newest.get("reading"):
         d = {**newest, **d}                       # the newest values keep their extra detail (e.g. 12 weeks)
     seen = _seen(d)
     day = pd.Timestamp(str(d.get("as_of"))[:10], tz="UTC")

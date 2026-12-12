@@ -448,10 +448,9 @@ def _age(stamp) -> float:
 
 
 def _save(supabase, key: str, kind: str, data: dict, redo: bool = False) -> None:
+    """The readings first, the facts (with their DATA_VERSION) last (13 Dec 2026): if the rebuild or today's reading
+    fails, the stock still counts as old and is tried again, rather than being marked done."""
     now = datetime.now(timezone.utc)
-    data["v"] = DATA_VERSION
-    supabase.table("asset_insights").upsert({"asset_key": key, "kind": kind, "data": data, "checked_at": now.isoformat()},
-                                            on_conflict="asset_key").execute()
     rd = {k: v for k, v in (data.get("readings") or {}).items() if v is not None}
     if kind == "stock":
         _backfill(supabase, key, data, now.date(), redo)
@@ -459,21 +458,28 @@ def _save(supabase, key: str, kind: str, data: dict, redo: bool = False) -> None
         supabase.table("insight_readings").upsert({"asset_key": key, "day": now.date().isoformat(), **rd,
                                                    "rebuilt": False},   # recorded today; the table stamps the time
                                                   on_conflict="asset_key,day").execute()
+    data["v"] = DATA_VERSION
+    supabase.table("asset_insights").upsert({"asset_key": key, "kind": kind, "data": data, "checked_at": now.isoformat()},
+                                            on_conflict="asset_key").execute()
 
 
 BACKFILL_DAYS = 180
 
 
 def filed_by(trade_day: str) -> str:
-    """The day an insider's trade must be public by: 2 business days after it (the SEC's Form 4 deadline)."""
+    """The day an insider's trade is safely public by (13 Dec 2026): the SEC's Form 4 deadline is 2 business days
+    after the trade; one more business day of margin covers filings accepted late in the evening. US market holidays
+    don't count (signal_library/market_hours.py). The feed gives the trade date, not the filing date."""
+    from signal_library.market_hours import US_HOLIDAYS
+
     try:
         d = date.fromisoformat(trade_day[:10])
     except ValueError:
         return "9999-12-31"
     n = 0
-    while n < 2:
+    while n < 3:
         d += timedelta(days=1)
-        if d.weekday() < 5:
+        if d.weekday() < 5 and d.isoformat() not in US_HOLIDAYS:
             n += 1
     return d.isoformat()
 
@@ -487,8 +493,8 @@ def backfill_rows(d: dict, today: date, days: int = BACKFILL_DAYS) -> list[dict]
     for back in range(days, 0, -1):
         day = today - timedelta(days=back)
         acts = [x for x in a.get("actions") or [] if str(x.get("date") or "") <= day.isoformat()]
-        # 13 Dec 2026: only what was public by the end of `day`. An insider's buy counts from 2 business days after
-        # the trade (the SEC's Form 4 deadline; the feed gives the trade date, not the filing date). A report counts
+        # 13 Dec 2026: only what was public by the end of `day`. An insider's buy counts from 3 business days after
+        # the trade (the SEC's Form 4 deadline of 2, plus 1 of margin; the feed gives the trade date, not the filing date). A report counts
         # once the close that made its first-day move known is in (move_on); older saved data without it is left out.
         ins = [x for x in d.get("insiders") or [] if filed_by(str(x.get("date") or "")) <= day.isoformat()]
         reps = [x for x in d.get("earnings") or [] if x.get("move_on") and str(x["move_on"]) <= day.isoformat()]
@@ -501,29 +507,35 @@ def backfill_rows(d: dict, today: date, days: int = BACKFILL_DAYS) -> list[dict]
 
 
 def recorded_days(rows: list[dict]) -> set[str]:
-    """Days a rebuild must never overwrite (13 Dec 2026): rows recorded on the day. Rows written before the reading
-    times were kept (rebuilt is empty) count as recorded from the first day that has a reading a rebuild can't make
-    (target room or squeeze); earlier ones were the first rebuild and may be replaced."""
-    live = [str(r["day"])[:10] for r in rows if r.get("rebuilt") is False
-            or (r.get("rebuilt") is None and (r.get("target_room") is not None or r.get("squeeze") is not None))]
-    start = min(live) if live else None
-    return {str(r["day"])[:10] for r in rows if r.get("rebuilt") is False
-            or (r.get("rebuilt") is None and start is not None and str(r["day"])[:10] >= start)}
+    """Days a rebuild must never overwrite (13 Dec 2026): every row not marked rebuilt. (Rows from before recording
+    began on 6 Dec 2026 were marked rebuilt by sql/2027-01-28_insight_reading_times.sql.)"""
+    return {str(r["day"])[:10] for r in rows if r.get("rebuilt") is not True}
 
 
 def _backfill(supabase, key: str, data: dict, today: date, redo: bool = False) -> None:
     """Once per stock: when it has no readings yet, the rebuilt past days. With redo (the stock's facts were saved by
-    an older version of this file), the rebuilt days replace the earlier rebuild; a recorded day is never touched."""
+    an older version of this file), the rebuilt days in the window are replaced (earlier rebuilt days the new rules no
+    longer produce are removed); a recorded day is never touched. A redo that fails raises, so the stock is tried
+    again."""
     try:
-        have = (supabase.table("insight_readings").select("day,rebuilt,target_room,squeeze").eq("asset_key", key)
-                .order("day").limit(1000).execute().data or [])
+        since = (today - timedelta(days=BACKFILL_DAYS + 1)).isoformat()
+        have = (supabase.table("insight_readings").select("day,rebuilt").eq("asset_key", key).gte("day", since)
+                .order("day", desc=True).limit(1000).execute().data or [])
         if have and not redo:
             return
         keep = recorded_days(have)
         rows = [{"asset_key": key, **r} for r in backfill_rows(data, today) if r["day"] not in keep]
         for i in range(0, len(rows), 200):
             supabase.table("insight_readings").upsert(rows[i:i + 200], on_conflict="asset_key,day", ignore_duplicates=not redo).execute()
+        if redo:
+            made = {r["day"] for r in rows}
+            gone = [str(r["day"])[:10] for r in have if r.get("rebuilt") is True and str(r["day"])[:10] not in made]
+            for i in range(0, len(gone), 200):
+                (supabase.table("insight_readings").delete().eq("asset_key", key).eq("rebuilt", True)
+                 .in_("day", gone[i:i + 200]).execute())
     except Exception as exc:
+        if redo:
+            raise
         print(f"Insights: a backfill skipped ({type(exc).__name__})")
 
 

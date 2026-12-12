@@ -89,12 +89,13 @@ def record_once(limit: int = 3) -> int:
                         days[r["at"][:10]] = r["crowding"]
                 yesterday = (datetime.now(timezone.utc) - timedelta(days=1)).date().isoformat()
                 for day, v in days.items():
-                    # a day before yesterday written now (the first start fills Binance's 30 days) is rebuilt; today's
-                    # and yesterday's last hour are recorded. The table stamps the time
-                    # (sql/2027-01-28_insight_reading_times.sql).
+                    # Today's and yesterday's last hour are recorded. An earlier day (the start-up fill of Binance's
+                    # 30 days) is only added when missing, marked rebuilt: a recorded day is never overwritten. The
+                    # table stamps the time (sql/2027-01-28_insight_reading_times.sql).
+                    old = day < yesterday
                     db.table("insight_readings").upsert({"asset_key": f"Crypto|{coin_id}", "day": day, "crowding": v,
-                                                         "rebuilt": day < yesterday},
-                                                        on_conflict="asset_key,day").execute()
+                                                         "rebuilt": old},
+                                                        on_conflict="asset_key,day", ignore_duplicates=old).execute()
                 n += len(rows)
         except Exception as exc:
             print(f"crowding: one coin skipped ({type(exc).__name__})", flush=True)

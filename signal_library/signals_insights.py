@@ -23,7 +23,7 @@ import os
 import pandas as pd
 
 from .core import (
-    CONFIRMED, MISSING, OBSERVATION, OK, SCOPE_ASSET, SCOPE_CRYPTO_ASSET, STALE, SignalResult, iso, signal,
+    CONFIRMED, MISSING, OBSERVATION, OK, SCOPE_ASSET, SCOPE_CRYPTO_ASSET, STALE, Param, SignalResult, iso, signal,
 )
 
 STALE_DAYS = 4
@@ -66,11 +66,12 @@ def _rows(ctx) -> dict:
     return got
 
 
-def known_at(row: dict, day: pd.Timestamp) -> pd.Timestamp:
+def known_at(row: dict, day: pd.Timestamp, stock: bool = True) -> pd.Timestamp:
     """When a stored reading became known (13 Dec 2026, sql/2027-01-28_insight_reading_times.sql): when its values
     were last written, for a row recorded on the day; the end of its day for a row rebuilt from a feed's history (it
-    uses only facts public by then) or written before the times were kept."""
-    end = day + pd.Timedelta(days=1)
+    uses only facts public by then) or written before the times were kept. A stock's day ends in New York (05:00 UTC
+    the next day); a coin's at 00:00 UTC, plus 5 minutes for the last hour to arrive."""
+    end = day + pd.Timedelta(hours=29) if stock else day + pd.Timedelta(days=1, minutes=5)
     if row.get("rebuilt") is True or not row.get("updated_at"):
         return end
     try:
@@ -80,7 +81,7 @@ def known_at(row: dict, day: pd.Timestamp) -> pd.Timestamp:
     return t.tz_localize("UTC") if t.tzinfo is None else t.tz_convert("UTC")
 
 
-def _evaluate(ctx, column: str, stocks_only: bool = True) -> SignalResult:
+def _evaluate(ctx, column: str, stocks_only: bool = True, recorded_only: bool = False) -> SignalResult:
     if stocks_only and ctx.kind != "equity":
         return SignalResult(ref={}, subject=ctx.subject, status=MISSING, notes=["This reading is for stocks only."])
     loaded = _rows(ctx)
@@ -95,7 +96,9 @@ def _evaluate(ctx, column: str, stocks_only: bool = True) -> SignalResult:
             d = pd.Timestamp(str(r["day"])[:10], tz="UTC")
         except (TypeError, ValueError, KeyError):
             continue
-        known = known_at(r, d)
+        if recorded_only and r.get("rebuilt") is True:
+            continue                              # studies: only rows recorded on the day (13 Dec 2026)
+        known = known_at(r, d, stock=ctx.kind == "equity")
         if known <= ctx.now:                      # only what was known by this moment (13 Dec 2026)
             pts.append((d, float(r[column]), known, r.get("rebuilt") is True))
     if not pts:
@@ -113,6 +116,8 @@ def _evaluate(ctx, column: str, stocks_only: bool = True) -> SignalResult:
 
 
 COMMON = dict(output=OBSERVATION, timeframes=("1D",), requires=("candles", "insights"), unit="score",
+              params={"recorded_only": Param(False, "bool", doc="only days recorded on the day, never days rebuilt "
+                                                              "from a feed's history (for studies)")},
               limitations="New in December 2026 and descriptive: recorded daily from then (some rebuilt from the feed's "
                           "own history); not yet tested for what followed it. Missing when the asset hasn't been looked up.")
 
@@ -123,7 +128,7 @@ COMMON = dict(output=OBSERVATION, timeframes=("1D",), requires=("candles", "insi
         interpretation="Whether analysts' views are improving (+) or souring (−). Rising views, not high views.",
         polarity="positive = analysts turning more positive (descriptive)")
 def analyst_momentum(ctx, timeframe, params):
-    return _evaluate(ctx, "analyst_momentum")
+    return _evaluate(ctx, "analyst_momentum", recorded_only=params["recorded_only"])
 
 
 @signal(id="insights.target_room", version=1, name="Room to target", scope=SCOPE_ASSET, category="sentiment", **COMMON,
@@ -132,7 +137,7 @@ def analyst_momentum(ctx, timeframe, params):
         interpretation="How far the price sits below (+) or above (−) the average target. Context more than a trigger.",
         polarity="positive = price below the average target")
 def target_room(ctx, timeframe, params):
-    return _evaluate(ctx, "target_room")
+    return _evaluate(ctx, "target_room", recorded_only=params["recorded_only"])
 
 
 @signal(id="insights.insider_buying", version=1, name="Insider buying", scope=SCOPE_ASSET, category="company", **COMMON,
@@ -141,7 +146,7 @@ def target_room(ctx, timeframe, params):
         interpretation="Insiders buying their own company's shares with their own money. Higher is more and bigger buying.",
         polarity="higher = more insider buying")
 def insider_buying(ctx, timeframe, params):
-    return _evaluate(ctx, "insider_buying")
+    return _evaluate(ctx, "insider_buying", recorded_only=params["recorded_only"])
 
 
 @signal(id="insights.squeeze", version=1, name="Squeeze setup", scope=SCOPE_ASSET, category="positioning", **COMMON,
@@ -150,7 +155,7 @@ def insider_buying(ctx, timeframe, params):
         interpretation="Fuel for a short squeeze if the price rises. Pairs naturally with Trend turning up.",
         polarity="higher = more fuel for a squeeze")
 def squeeze(ctx, timeframe, params):
-    return _evaluate(ctx, "squeeze")
+    return _evaluate(ctx, "squeeze", recorded_only=params["recorded_only"])
 
 
 @signal(id="insights.earnings_drift", version=1, name="Earnings drift", scope=SCOPE_ASSET, category="company", **COMMON,
@@ -160,7 +165,7 @@ def squeeze(ctx, timeframe, params):
         interpretation="Prices often keep drifting the way of a clear surprise for weeks after a report.",
         polarity="positive = drift upwards after a beat and a rise")
 def earnings_drift(ctx, timeframe, params):
-    return _evaluate(ctx, "earnings_drift")
+    return _evaluate(ctx, "earnings_drift", recorded_only=params["recorded_only"])
 
 
 @signal(id="insights.crowding", version=1, name="Crowding", scope=SCOPE_CRYPTO_ASSET, category="positioning", **COMMON,
@@ -170,4 +175,4 @@ def earnings_drift(ctx, timeframe, params):
         interpretation="How one-sided the futures crowd is. Strongly negative warns that longs are crowded; a veto in a Set.",
         polarity="negative = longs crowded")
 def crowding(ctx, timeframe, params):
-    return _evaluate(ctx, "crowding", stocks_only=False)
+    return _evaluate(ctx, "crowding", stocks_only=False, recorded_only=params["recorded_only"])

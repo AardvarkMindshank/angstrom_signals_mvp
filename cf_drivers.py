@@ -26,7 +26,10 @@ from datetime import date, datetime, timedelta, timezone
 
 BUCKET, PATH = "briefings", "drivers/cf_drivers.json"     # the public bucket the briefings use
 HISTORY_PATH = "drivers/cf_drivers_history.json"          # every value with when it was first seen (13 Dec 2026)
-HISTORY_KEEP = 520                                         # entries per asset and driver (10 years of weekly values)
+HISTORY_KEEP = 520                                         # values kept per asset and driver (a new one only when it changes)
+# What each history value keeps: what the signals read (signal_library/signals_drivers.py), not the long lists.
+HISTORY_FIELDS = ("as_of", "reading", "first_seen_at", "percentile", "long_pct", "gap", "change_3m", "vs_normal_pct",
+                  "base", "quote", "kind", "contract")
 COT_URL = "https://publicreporting.cftc.gov/resource/6dca-aqww.json"     # legacy report, futures only
 FRED_URL = "https://api.stlouisfed.org/fred/series/observations"
 COT_WEEKS = 156                       # three years
@@ -191,7 +194,7 @@ def stocks_vs_normal(obs: list[tuple[str, float]], kind: str) -> dict | None:
 
 def build(key: str, today: date | None = None, log=print) -> dict:
     today = today or datetime.now(timezone.utc).date()
-    out: dict = {"made_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "assets": {}}
+    out: dict = {"assets": {}}
     try:
         cot = fetch_cot(sorted({c for c, _ in COT.values()}), today - timedelta(weeks=COT_WEEKS + 4))
         log(f"Positioning: {len(cot)} of {len(set(c for c, _ in COT.values()))} contracts")
@@ -237,7 +240,21 @@ def build(key: str, today: date | None = None, log=print) -> dict:
             out["assets"].setdefault(ticker, {})["stocks"] = s
     log(f"Stocks: {sum(1 for a in out['assets'].values() if 'stocks' in a)} assets")
     log(f"Drivers: {len(out['assets'])} assets with at least one driver")
+    out["made_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")   # after fetching: when the values were seen
     return out
+
+
+def load_history(download) -> dict:
+    """The saved history, or a new one when the file doesn't exist yet. Any other failure (a storage error, a cut-off
+    file) stops the run, so a passing fault can never replace the history with an empty one."""
+    try:
+        raw = download()
+    except Exception as exc:
+        text = str(exc).lower()
+        if "not found" in text or "404" in text or "does not exist" in text:
+            return {}                                      # the first run starts the history
+        raise
+    return json.loads(raw)
 
 
 def merge_history(history: dict, data: dict) -> dict:
@@ -255,7 +272,7 @@ def merge_history(history: dict, data: dict) -> dict:
                 d["first_seen_at"] = same[0]["first_seen_at"]
             else:
                 d["first_seen_at"] = made
-                past.append({k: v for k, v in d.items() if k != "weeks"})
+                past.append({k: v for k, v in d.items() if k in HISTORY_FIELDS})
                 del past[:-HISTORY_KEEP]
     history["made_at"] = made
     return history
@@ -276,10 +293,7 @@ def main() -> int:
     from supabase import create_client
 
     db = create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SERVICE_ROLE_KEY"])
-    try:
-        history = json.loads(db.storage.from_(BUCKET).download(HISTORY_PATH))
-    except Exception:
-        history = {}                                           # the first run starts the history
+    history = load_history(lambda: db.storage.from_(BUCKET).download(HISTORY_PATH))
     history = merge_history(history, data)
     opts = {"content-type": "application/json", "upsert": "true", "cache-control": "600"}
     db.storage.from_(BUCKET).upload(HISTORY_PATH, json.dumps(history).encode(), opts)
