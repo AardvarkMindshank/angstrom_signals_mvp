@@ -27,7 +27,7 @@ def test_captions_fit():
     for v in tp.plan()["videos"][:10]:
         c = tp.captions(v["slug"])
         assert len(c["x"]) <= 275 and "beta.html" in c["x"]
-        assert len(c["title"]) <= 100 and "not financial advice" in c["long"]
+        assert len(c["title"]) <= 100 and "Not financial advice" in c["long"]
 
 
 def test_all_33_in_order_starting_with_the_tour():

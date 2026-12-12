@@ -88,7 +88,7 @@ def captions(slug: str) -> dict[str, str]:
     head = f"🎬 {title}"
     lead = item.get("lead", "").strip()             # e.g. the series opener on the first post (Angus, 8 Dec 2026)
     body = f"{lead}\n\n{text}" if lead else text
-    long = f"{head}\n\n{body}\n\n{CLOSE}\n\nMarketNavi is a research tool, not financial advice."
+    long = f"{head}\n\n{body}\n\n{CLOSE}\n\nFor information only. Not financial advice."
     import re
     keep = ""                                       # X: as many whole sentences as fit in its 280 characters
     for sentence in re.split(r"(?<=[.!?])\s+", text):
@@ -99,10 +99,10 @@ def captions(slug: str) -> dict[str, str]:
     x = f"{item['x'].strip()}\n\n{CLOSE}" if item.get("x") else f"{head}\n\n{keep}\n\n{CLOSE}"
     youtube = (f"{body}\n\nPart of the MarketNavi training series \"{m.get('series', '')}\". All the training videos: "
                f"https://marketnavi.ai/videos/training/\n\n{CLOSE.replace('marketnavi.ai', 'https://marketnavi.ai')}\n\n"
-               "MarketNavi is a research tool, not financial advice.")
+               "For information only. Not financial advice.")
     return {"title": f"{title} | MarketNavi training"[:100], "youtube": youtube, "x": x, "long": long,
-            "instagram": f"{head} ⚓ {body} Free during the beta, 30 founding seats: link in bio. Research tool, not "
-                         "financial advice. #trading #crypto #stocks #MarketNavi"}
+            "instagram": f"{head} ⚓ {body} Free during the beta, 30 founding seats: link in bio. For information only. "
+                         "Not financial advice. #trading #crypto #stocks #MarketNavi"}
 
 
 def post_youtube(slug: str, caps: dict, url: str) -> str:
