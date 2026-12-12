@@ -343,6 +343,18 @@ def probe_crypto(supabase, coin_id: str) -> None:
     for days in (200, 500, 730):
         frame, err = sr.fetch_bars("Crypto", coin_id, days, labelled.get(("Crypto", coin_id)))
         print(f"Fetch {days} days: {len(frame)} rows, error: {err}; last: {frame.tail(1)[['close']].to_dict() if len(frame) else None}")
+    import run_alerts
+    import funnel_view
+    cat = {}
+    for up in supabase.table("user_preferences").select("crypto_watchlist, stock_watchlist, settings").execute().data or []:
+        c, _s, _d = run_alerts._watchlist(up)
+        for k, v in c.items():
+            cat[("Crypto", str(k))] = str(v)
+    cat.update({k: v for k, v in funnel_view.watched_by_funnels(supabase).items() if k not in cat})
+    mine = {k: v for k, v in cat.items() if coin_id in str(k[1]).lower()}
+    print(f"Worker catalog entries for it: {[(repr(k), repr(v)) for k, v in mine.items()]}")
+    bn.KNOWN_PAIRS.clear()
+    print(f"Worker names after sources: {[(repr(k), repr(v)) for k, v in sr.with_crypto_sources(supabase, mine).items()]}")
     key = asset_market_key("Crypto", coin_id)
     row = load_shared_market(supabase, [key]).get(key) or {}
     stored = frame_from_row(row)
