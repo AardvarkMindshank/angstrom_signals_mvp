@@ -272,9 +272,9 @@ Generated from the registry (`signal_library.REGISTRY.catalogue()`) by `signal_c
 - **Category:** positioning · **Output:** observation · **Unit:** % and labels · **Scope:** crypto_asset
 - **Timeframes:** 1h · **Data:** derivatives
 - **Parameters:** `hours` = 24 (window in hours)
-- **Calculation:** From the stored hourly series: open interest (US$, summed across the coin's main perpetual markets) and price now versus `hours` ago, as % changes; the inferred positioning reading from their combination; latest and average funding over the window; long/short account ratio now and its change.
+- **Calculation:** From the stored hourly series: open interest (US$, summed across the coin's main perpetual markets) and price now versus `hours` ago, as % changes; open interest in coins (US$ / price) and its % change; the inferred positioning reading from the coins change with the price change (US$ open interest rises with price alone, so it is not used for the reading); latest and average funding over the window; long/short account ratio now and its change.
 - **Interpretation:** Rising open interest with rising price suggests new longs (build-up); with falling price, new shorts. Falling open interest with rising price suggests shorts closing; with falling price, longs closing (unwinding). These readings are inferences from two reported numbers, not observed trades.
-- **Limitations:** Covers the markets Coinalyze reports for the coin, not every venue. Open interest in US$ also moves with price itself. Funding is shown as reported per funding interval.
+- **Limitations:** Covers the markets Coinalyze reports for the coin, not every venue. Open interest in US$ also moves with price itself, so the reading uses open interest in coins. Funding is shown as reported per funding interval.
 
 ### Seasonal tendency — `drivers.seasonal@1`
 
@@ -324,7 +324,7 @@ Generated from the registry (`signal_library.REGISTRY.catalogue()`) by `signal_c
 
 - **Category:** regime · **Output:** observation · **Unit:** label · **Scope:** asset
 - **Timeframes:** 1D · **Data:** tides
-- **Calculation:** The day's Tides record (tides.py rules): the Tide (coming in above +0.20, going out below -0.20, else slack; a new label counts after 5 closes), its score on -100..+100, days since it last turned, the sea state (calm, moderate, rough, storm: VIX and Bitcoin volatility against their 5 years), and the wind for this asset's market (crypto or equity: the average push of the currents declared for it; tailwind above +20, headwind below -20).
+- **Calculation:** The day's Tides record (tides.py rules): the Tide (coming in above +0.20, going out below -0.20, else slack; a new label counts after 5 closes), its score on -100..+100, days since it last turned, the sea state (calm, moderate, rough, storm: VIX and Bitcoin volatility against their 5 years), and the wind for this asset's market (crypto or equity: the average push of the currents declared for it; tailwind above +20, headwind below -20; none for commodities or forex yet).
 - **Interpretation:** Whether broad conditions support risk-taking, how turbulent they are, and whether they push for or against this market. Descriptive; it does not forecast.
 - **Limitations:** Market-wide, not about this asset. Daily: reflects the previous US close. The history to Oct 2024 is reconstructed from data that is not revised later (closes, yields, unadjusted CPI), each value dated when it was first known; afterwards each day is recorded as it happens. The Tide's rules are fixed in advance, not fitted to returns. Few Tide turns per year, so studies of it rest on few spells.
 
@@ -376,7 +376,7 @@ Generated from the registry (`signal_library.REGISTRY.catalogue()`) by `signal_c
 - **Parameters:** `anchor` = swing_low (where the average starts: the last swing low or high, or the start of the week, month or year); `swing` = 5 (candles each side that make a swing low or high)
 - **Calculation:** From the anchor candle to the last closed candle: VWAP = sum of typical price ((high + low + close) / 3) x volume over the sum of volume. Anchors: swing_low / swing_high = the last swing low / high confirmed by `swing` candles each side (as the structure signals); week, month, year = the first candle of the current calendar week (Monday), month or year, UTC. On the last closed candle: position = the close above or below the VWAP; distance in % and in ATR(14); crossed_up = the previous close was below its VWAP and this one is above, crossed_down the reverse; retest_from_above = the low reached the VWAP and the close finished above it, retest_from_below the reverse; anchor_ago = candles since the anchor; anchor_price = the swing's price (swing anchors) or the anchor candle's open. The chart's ⚓ drawing tool uses the same formula from a candle you tap.
 - **Interpretation:** The average price paid, weighted by volume, by everyone who traded since a moment that mattered. Above it, buyers since then are on average in profit; traders watch a pullback that holds the VWAP as a sign buyers are defending it. Descriptive; not a forecast.
-- **Limitations:** Depends on the anchor: a different swing gives a different line. Swing anchors are known `swing` candles late. Volume differs between exchanges and data sources; a period with little volume moves the line little.
+- **Limitations:** Without volume (forex in our prices) it answers Unknown. Depends on the anchor: a different swing gives a different line. Swing anchors are known `swing` candles late. Volume differs between exchanges and data sources; a period with little volume moves the line little.
 
 ### Fair value gaps — `level.fvg@1`
 
