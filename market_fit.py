@@ -30,6 +30,14 @@ def markets_open(stages: list[dict]) -> tuple[str, ...]:
     return tuple(m for m in MARKETS if trend or m not in TREND_ONLY)
 
 
+def leaves_trend(key: str) -> bool:
+    """A provided Set that belongs to another provided funnel than "Follow the trend" (picking it makes the funnel
+    that kind: funnel_templates.kind_of)."""
+    import funnel_templates as ft
+
+    return str(key).startswith("fast:") or str(key) in set(ft.TRADER_KEYS.values())
+
+
 def trend_only_words() -> str:
     return t("Commodities and Forex: the Trend funnel only, for now")
 

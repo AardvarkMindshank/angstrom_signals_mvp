@@ -189,3 +189,14 @@ def test_forex_short_keeps_the_no_volume_entry():
     assert f["stages"][-1]["set_source"]["provided"] == "demo:entry_long_1h_novol"
     fe.follow_all({**f, "direction": "short"}, ft.library())
     assert f["stages"][-1]["set_source"]["provided"] == "demo:entry_short_1h_novol"
+
+
+def test_other_funnels_sets_are_greyed_on_forex():
+    choices = pb.set_choices([], "u")
+    f = fe.template("forex", "long")
+    sets = {s["key"]: s for s in fe.board_data(f, choices, ft.library(), {}, False, "s")["library"]["sets"]}
+    assert sets["demo:flow_in_1d"]["misfit"] == mf.trend_only_words()
+    assert sets.get("demo:ema_up_1d", {}).get("misfit") is None
+    g = fe.template("equity", "long")
+    eq = {s["key"]: s for s in fe.board_data(g, choices, ft.library(), {}, False, "s")["library"]["sets"]}
+    assert eq["demo:flow_in_1d"]["misfit"] is None

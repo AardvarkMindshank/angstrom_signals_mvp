@@ -655,7 +655,9 @@ def board_data(f: dict, choices: dict, library: dict, saved_sets: dict, show_pro
                        "misfit": why, "swap": swap, "swap_kind": fix[0] if swap and fix else None})
     listed = {"sets": [], "cards": None} if readonly else pb.set_list(choices, plan or "pro", display or "hide")
     for s_ in listed["sets"]:                    # Sets this market's data can't answer: shown, but not usable here
-        s_["misfit"] = market_fit.misfit((choices.get(s_.get("key")) or {}).get("doc"), market)
+        s_["misfit"] = market_fit.misfit((choices.get(s_.get("key")) or {}).get("doc"), market) or (
+            market_fit.trend_only_words() if market in market_fit.TREND_ONLY and market_fit.leaves_trend(s_.get("key"))
+            else None)
     return {"library": {"sets": listed["sets"], "cards": listed["cards"],
                         "perspectives": [{"key": k, "icon": i, "hover": h} for k, i, h in perspectives.ICONS], "family_names": canvas_tiles.family_names()},
             "show_provided": show_provided, "stages": stages, "scope": scope, "readonly": readonly,
