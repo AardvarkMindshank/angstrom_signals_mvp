@@ -18,7 +18,7 @@ import math
 import signals_v2 as v2
 
 from .core import CONFIRMED, INSUFFICIENT, OBSERVATION, OK, SCOPE_ASSET, TIMEFRAMES, SignalDefinition, SignalResult, REGISTRY
-from .signals_basic import YAHOO, _num, bar_times, closed_candles
+from .signals_basic import NO_VOLUME, YAHOO, _num, bar_times, closed_candles, no_volume
 
 MIN_CANDLES = 15     # signals_v2 needs at least 15 completed bars
 DAILY_ONLY_NOTE = ("Standard score uses daily-derived scaling (the dashboard's daily definitions); it is not "
@@ -173,6 +173,8 @@ def _make(spec):
         frame, loaded, failed = closed_candles(ctx, timeframe, MIN_CANDLES)
         if failed:
             return failed
+        if category == "volume" and no_volume(frame, -20):
+            return SignalResult(ref={}, subject=ctx.subject, status=INSUFFICIENT, notes=[NO_VOLUME])
         row = frame.iloc[-1]
         score, readings = fn(row, frame)
         value, primary = natives(row, frame, readings)

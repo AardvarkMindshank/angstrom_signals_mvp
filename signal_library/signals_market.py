@@ -268,18 +268,27 @@ def _pct(now, then):
     return round((now - then) / abs(then) * 100, 3)
 
 
+def _oi_coins(row):
+    """Open interest in coins: the stored US$ amount divided by the price at that hour."""
+    oi, price = row["oi"], row["price"]
+    if pd.isna(oi) or pd.isna(price) or not price:
+        return None
+    return float(oi) / float(price)
+
+
 @signal(
     id="positioning.oi_price", version=1, name="Open interest and price (24h)", category="positioning",
     output=OBSERVATION, unit="% and labels", scope=SCOPE_CRYPTO_ASSET, timeframes=("1h",), requires=("derivatives",),
     params={"hours": Param(24, "int", 4, 160, doc="window in hours")},
     calculation=("From the stored hourly series: open interest (US$, summed across the coin's main perpetual markets) "
-                 "and price now versus `hours` ago, as % changes; the inferred positioning reading from their "
-                 "combination; latest and average funding over the window; long/short account ratio now and its change."),
+                 "and price now versus `hours` ago, as % changes; open interest in coins (US$ / price) and its % "
+                 "change; the inferred positioning reading from the coins change with the price change (US$ open "
+                 "interest rises with price alone, so it is not used for the reading); latest and average funding over the window; long/short account ratio now and its change."),
     interpretation=("Rising open interest with rising price suggests new longs (build-up); with falling price, new shorts. "
                     "Falling open interest with rising price suggests shorts closing; with falling price, longs closing "
                     "(unwinding). These readings are inferences from two reported numbers, not observed trades."),
     limitations=("Covers the markets Coinalyze reports for the coin, not every venue. Open interest in US$ also moves with "
-                 "price itself. Funding is shown as reported per funding interval."),
+                 "price itself, so the reading uses open interest in coins. Funding is shown as reported per funding interval."),
 )
 def positioning_oi_price(ctx, timeframe, params):
     record, frame, failed = _derivatives(ctx)
@@ -291,16 +300,21 @@ def positioning_oi_price(ctx, timeframe, params):
         return SignalResult(ref={}, subject=ctx.subject, status=INSUFFICIENT, notes=["Window longer than stored history."])
     then_row = then.iloc[-1]
     oi_change, price_change = _pct(now_row["oi"], then_row["oi"]), _pct(now_row["price"], then_row["price"])
+    # Open interest is stored in US$, so it rises with price even when no position opens (13 Dec 2026). The reading
+    # uses open interest in coins (US$ / price) instead; the US$ figures stay for information.
+    coins_now, coins_then = _oi_coins(now_row), _oi_coins(then_row)
+    coins_change = _pct(coins_now, coins_then)
     reading = None
-    if oi_change is not None and price_change is not None:
-        if oi_change > 0:
+    if coins_change is not None and price_change is not None:
+        if coins_change > 0:
             reading = "long build-up (inferred)" if price_change > 0 else "short build-up (inferred)"
-        elif oi_change < 0:
+        elif coins_change < 0:
             reading = "short covering (inferred)" if price_change > 0 else "long unwinding (inferred)"
     window = frame[frame.index > then.index[-1]]
     value = {
         "open_interest_usd": None if pd.isna(now_row["oi"]) else round(float(now_row["oi"]), 2),
-        "open_interest_change_pct": oi_change, "price_change_pct": price_change, "positioning_reading": reading,
+        "open_interest_change_pct": oi_change, "open_interest_coins_change_pct": coins_change,
+        "price_change_pct": price_change, "positioning_reading": reading,
         "funding_latest": None if pd.isna(now_row["funding"]) else float(now_row["funding"]),
         "funding_average": None if window["funding"].dropna().empty else round(float(window["funding"].mean()), 6),
         "long_short_ratio": None if pd.isna(now_row["ls"]) else float(now_row["ls"]),

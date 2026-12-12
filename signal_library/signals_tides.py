@@ -108,6 +108,13 @@ def tides_tide(ctx, timeframe, params):
     if problem:
         return problem
     market = "equity" if ctx.kind == "equity" else "crypto"
+    notes = []
+    if ctx.kind == "equity":
+        import cf_markets
+
+        if cf_markets.market_of(ctx.asset_id) in cf_markets.MARKETS:   # commodities and forex (13 Dec 2026)
+            market = cf_markets.market_of(ctx.asset_id)
+            notes = ["Wind not worked out for this market yet: the Tide and sea state are market-wide."]
     since = row.get("tide_since")
     value = {
         "tide": row.get("tide"), "tide_score": _num(row.get("tide_score"), 100),
@@ -117,7 +124,11 @@ def tides_tide(ctx, timeframe, params):
         "wind": row.get(f"wind_{market}"), "wind_score": _num(row.get(f"wind_{market}_score"), 100),
         "market": market, "as_of": row["day"],
     }
-    return _result(ctx, row, day, value, ("tide", "sea"))
+    if notes:                                           # no wind of its own: none, rather than the stock market's
+        value["wind"], value["wind_score"] = None, None
+    result = _result(ctx, row, day, value, ("tide", "sea"))
+    result.notes = list(result.notes) + notes
+    return result
 
 
 @signal(id="tides.current", version=1, name="Tides: one current", unit="label", **COMMON,
@@ -159,7 +170,14 @@ def tides_storm(ctx, timeframe, params):
     if problem:
         return problem
     loaded = ctx.tides()
-    ref = day                                           # the close's own day (crypto) or session (equity)
+    # The day of this close itself (13 Dec 2026): the day the moment just before this close falls on, in New York for
+    # stocks and UTC otherwise. target_day() picks which Tides row a close may read (for stocks the session before),
+    # which is not "today": using it said "CPI tomorrow" all through CPI day.
+    just_before = ctx.now - pd.Timedelta(seconds=1)
+    if ctx.kind == "equity":
+        ref = pd.Timestamp(just_before.tz_convert("America/New_York").date()).tz_localize("UTC")
+    else:
+        ref = just_before.normalize()
     future = {}
     today = []
     for kind, when in loaded.get("events") or []:

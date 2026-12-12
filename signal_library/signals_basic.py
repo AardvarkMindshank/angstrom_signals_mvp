@@ -32,6 +32,17 @@ def closed_candles(ctx, timeframe: str, minimum: int):
     return frame, loaded, None
 
 
+NO_VOLUME = "No volume for this asset."
+
+
+def no_volume(frame, start: int = 0) -> bool:
+    """True when the candles from `start` carry no volume at all (forex in our prices: Yahoo reports 0). A volume-based
+    signal then answers Unknown with NO_VOLUME rather than a value from zeros (13 Dec 2026)."""
+    if frame is None or "volume" not in frame.columns:
+        return True
+    return float(frame["volume"].iloc[start:].astype(float).fillna(0.0).abs().sum()) <= 0
+
+
 def bar_times(ctx, loaded: dict, timeframe: str, start) -> tuple[str, str]:
     """observed_at = candle start; available_at = when that candle closed."""
     kind = "crypto" if ctx.kind == "crypto" else "equity"

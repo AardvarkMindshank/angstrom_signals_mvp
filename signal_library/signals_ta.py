@@ -20,7 +20,7 @@ from .core import (
     CONFIRMED, DIRECTION, EVENTS, INSUFFICIENT, LEVELS, NUMERIC, OBSERVATION, OK,
     REGISTRY, SCOPE_ASSET, TIMEFRAMES, Param, SignalRef, SignalResult, iso, signal,
 )
-from .signals_basic import YAHOO, _num, bar_times, closed_candles
+from .signals_basic import NO_VOLUME, YAHOO, _num, bar_times, closed_candles, no_volume
 
 PIVOT_PARAMS = {
     "left": Param(5, "int", 2, 20, doc="bars before a swing point that must be lower (highs) / higher (lows)"),
@@ -434,8 +434,8 @@ def volume_cmf(ctx, timeframe, params):
     frame, loaded, failed = closed_candles(ctx, timeframe, params["length"] + 5)
     if failed:
         return failed
-    if float(frame["volume"].iloc[-params["length"]:].sum()) <= 0:
-        return SignalResult(ref={}, subject=ctx.subject, status=INSUFFICIENT, notes=["No volume in these candles."])
+    if no_volume(frame, -params["length"]):
+        return SignalResult(ref={}, subject=ctx.subject, status=INSUFFICIENT, notes=[NO_VOLUME])
     cmf = chaikin_money_flow(frame, params["length"])
     value = _num(cmf.iloc[-1])
     obv_dir = None
@@ -458,6 +458,8 @@ def volume_relative(ctx, timeframe, params):
     frame, loaded, failed = closed_candles(ctx, timeframe, 25)
     if failed:
         return failed
+    if no_volume(frame, -20):
+        return SignalResult(ref={}, subject=ctx.subject, status=INSUFFICIENT, notes=[NO_VOLUME])
     ratio = _num(frame["volume_ratio"].iloc[-1]) if "volume_ratio" in frame.columns else None
     if ratio is None:
         return SignalResult(ref={}, subject=ctx.subject, status=INSUFFICIENT, notes=["No volume average yet."])

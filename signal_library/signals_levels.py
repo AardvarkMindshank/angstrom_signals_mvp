@@ -20,7 +20,7 @@ import pandas as pd
 from .core import INSUFFICIENT, OBSERVATION, SCOPE_ASSET, TIMEFRAMES, Param, SignalResult, signal
 from .signals_basic import _num
 from .signals_candles import _ok, _r, wilder_atr
-from .signals_basic import closed_candles
+from .signals_basic import NO_VOLUME, closed_candles, no_volume
 from .swings import pivots
 
 ANCHORS = ("swing_low", "swing_high", "week", "month", "year")
@@ -187,7 +187,7 @@ def vwap_from(frame: pd.DataFrame, start: int) -> pd.Series:
     interpretation=("The average price paid, weighted by volume, by everyone who traded since a moment that mattered. "
                     "Above it, buyers since then are on average in profit; traders watch a pullback that holds the "
                     "VWAP as a sign buyers are defending it. Descriptive; not a forecast."),
-    limitations=("Depends on the anchor: a different swing gives a different line. Swing anchors are known `swing` "
+    limitations=("Without volume (forex in our prices) it answers Unknown. Depends on the anchor: a different swing gives a different line. Swing anchors are known `swing` "
                  "candles late. Volume differs between exchanges and data sources; a period with little volume moves "
                  "the line little."),
 )
@@ -198,10 +198,12 @@ def anchored_vwap(ctx, timeframe, params):
         return failed
     frame = frame.astype({k: float for k in ("open", "high", "low", "close")})
     if "volume" not in frame.columns:
-        return _insufficient(ctx, "No volume for this asset.")
+        return _insufficient(ctx, NO_VOLUME)
     start = anchor_index(frame, anchor, swing)
     if start is None:
         return _insufficient(ctx, f"No {anchor.replace('_', ' ')} to start from.")
+    if no_volume(frame, start):                # forex: never a plain average dressed up as a VWAP (13 Dec 2026)
+        return _insufficient(ctx, NO_VOLUME)
     line = vwap_from(frame, start)
     v, close = _num(line.iloc[-1]), float(frame["close"].iloc[-1])
     high, low = float(frame["high"].iloc[-1]), float(frame["low"].iloc[-1])
@@ -291,7 +293,9 @@ def volume_profile(ctx, timeframe, params):
     if failed:
         return failed
     if "volume" not in frame.columns:
-        return _insufficient(ctx, "No volume for this asset.")
+        return _insufficient(ctx, NO_VOLUME)
+    if no_volume(frame, -lookback):
+        return _insufficient(ctx, NO_VOLUME)
     window = frame.iloc[-lookback:]
     vp = profile(window["high"].astype(float).to_numpy(), window["low"].astype(float).to_numpy(),
                  window["volume"].astype(float).fillna(0.0).to_numpy(), rows, area / 100)

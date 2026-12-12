@@ -157,6 +157,7 @@
     "long_short_ratio": 1.5,
     "long_short_ratio_change": 0.3,
     "open_interest_change_pct": 7.273,
+    "open_interest_coins_change_pct": 3.306,
     "open_interest_usd": 1200000000.0,
     "positioning_reading": "long build-up (inferred)",
     "price_change_pct": 3.84,
