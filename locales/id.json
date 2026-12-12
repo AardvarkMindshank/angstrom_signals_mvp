@@ -4537,5 +4537,6 @@
   "Equities only": "Khusus saham",
   "Equities: no 12-hour candles": "Saham: tidak ada candle 12 jam",
   "Commodities and Forex: the Trend funnel only, for now": "Komoditas dan Forex: hanya corong tren, untuk saat ini",
-  "The market changed.": "Pasar berubah."
+  "The market changed.": "Pasar berubah.",
+  "Saved, but the market didn't change: the database update for funnel markets hasn't been run yet (sql/2027-01-27_funnel_save_market.sql).": "Tersimpan, tetapi pasar tidak berubah: pembaruan database untuk pasar corong belum dijalankan (sql/2027-01-27_funnel_save_market.sql)."
 }

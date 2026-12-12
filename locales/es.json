@@ -4537,5 +4537,6 @@
   "Equities only": "Solo acciones",
   "Equities: no 12-hour candles": "Acciones: sin velas de 12 horas",
   "Commodities and Forex: the Trend funnel only, for now": "Materias primas y Forex: por ahora solo el embudo de tendencia",
-  "The market changed.": "El mercado cambió."
+  "The market changed.": "El mercado cambió.",
+  "Saved, but the market didn't change: the database update for funnel markets hasn't been run yet (sql/2027-01-27_funnel_save_market.sql).": "Guardado, pero el mercado no cambió: aún no se ha ejecutado la actualización de la base de datos para los mercados de embudos (sql/2027-01-27_funnel_save_market.sql)."
 }

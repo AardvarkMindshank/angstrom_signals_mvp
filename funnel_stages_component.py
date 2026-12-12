@@ -37,6 +37,7 @@ CSS = prism_component.CSS + """
 .lat.fun .stage .num{font-size:16px;min-width:26px;text-align:center;cursor:help}
 .lat.fun .stage input.lab{flex:1 1 140px;min-width:0;font-weight:600}
 .lat.fun .stage select{min-height:32px}
+.lat.fun .stage select.tf{flex:none;width:107px;text-overflow:ellipsis}
 .lat.fun .stage .q{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;padding-left:34px;margin:2px 0 4px}
 .lat.fun .stage.grab .q,.lat.fun .stage.grab .setrow{padding-left:66px}
 .lat.fun .stage .q .qq{font-weight:700}
@@ -65,7 +66,7 @@ CSS = prism_component.CSS + """
 .lat.fun .pool .mkt .seg{display:inline-flex;flex-wrap:nowrap;background:var(--ang-track,#f1f3f7);border-radius:999px;padding:3px;gap:0;flex:none}
 .lat.fun .pool .mkt .seg button{border:0;background:transparent;border-radius:999px;padding:5px 11px;min-height:30px;font-size:13px;font-weight:600;color:var(--ang-muted,#5b6675);white-space:nowrap;width:auto}
 .lat.fun .pool .mkt .seg button.on{background:var(--ang-surface,#fff);color:var(--ang-text,#061a32);box-shadow:0 1px 2px rgba(6,26,50,.15)}
-.lat.fun .stage.refused{outline:1.5px dashed var(--warn,#c2620a);outline-offset:-1px;background:rgba(127,127,127,.07)}
+.lat.fun .stage.refused{outline:1.5px dashed var(--warn,#c2620a);outline-offset:-1px}
 .lat.fun .stage .refuse,.lat.fun .addstage .refuse{display:none}
 .lat.fun .stage .q{position:relative}
 .lat.fun .stage.refused .q>:not(.refuse){visibility:hidden}
@@ -74,8 +75,9 @@ CSS = prism_component.CSS + """
 .lat.fun .addstage.refused .refuse{justify-content:center;padding:0 12px}
 .lat.fun .refuse svg{color:var(--grey,#8a94a3)}
 .lat.fun .refuse svg{flex:none}
-.lat.fun .pool .mkt .seg button.off{opacity:.5}
-.lat.fun .pool .mktwhy{display:none;font-size:13px;color:var(--bad-ink,#7e1f28)}.lat.fun .pool .mktwhy.on{display:inline}
+.lat.fun .pool .mkt .seg button.off{opacity:.5;cursor:default}
+.lat.fun .pool .mkt{position:relative}
+.lat.fun .pool .mktwhy{display:none;position:absolute;left:0;top:calc(100% + 6px);z-index:5;max-width:min(320px,80vw);font-size:13px;line-height:1.35;padding:7px 10px;border-radius:10px;background:var(--ang-surface,#fff);color:var(--ang-text,#061a32);border:1px solid var(--ang-border,#eef1f5);box-shadow:0 4px 14px rgba(6,26,50,.14);color:var(--bad-ink,#7e1f28)}.lat.fun .pool .mktwhy.on{display:block}
 .lat.fun .addstage.refused{border-color:var(--warn,#c2620a)}
 .lat.fun .stage.fix{box-shadow:inset 3px 0 0 var(--warn,#c2620a)}
 .lat.fun .stage .setrow.off{opacity:.5}
@@ -225,6 +227,7 @@ export default function funnelStages(component) {
         pl.markets.forEach(([k, words, closed]) => {
           const b = button(words, "", () => {
             if (closed && k !== pl.market) { why.textContent = closed; why.classList.add("on"); return; }
+            why.classList.remove("on");
             if (k !== pl.market) act("market", {market: k});
           });
           b.setAttribute("role", "radio"); b.setAttribute("aria-checked", k === pl.market ? "true" : "false");
@@ -233,7 +236,11 @@ export default function funnelStages(component) {
           seg.appendChild(b);
         });
         lab.appendChild(seg); ctrls.appendChild(lab);
-        if (pl.markets.some((m) => m[2])) ctrls.appendChild(why);
+        if (pl.markets.some((m) => m[2])) {         // the tooltip floats under the buttons: nothing moves
+          why.setAttribute("role", "status"); lab.appendChild(why);
+          let hide = null;
+          seg.addEventListener("click", () => { clearTimeout(hide); hide = setTimeout(() => why.classList.remove("on"), 4000); });
+        }
       }
       const size = pick(T("Size"), pl.sizes || [], pl.top || 0);
       const vol = pick(T("Traded a day, at least"), pl.floors || [], pl.min_volume || 0);
@@ -324,11 +331,11 @@ export default function funnelStages(component) {
     lab.setAttribute("aria-label", T("Name of stage {i}", {i: i + 1})); lab.placeholder = T("Stage {i}", {i: i + 1});
     lab.addEventListener("change", () => act("label", {stage: i, label: lab.value}));
     top.appendChild(lab);
-    const tf = el("select", "");
+    const tf = el("select", "tf");
     tf.title = T("When this stage is checked: at each close of this candle (the Set’s readings keep their own timeframes)");
     tf.setAttribute("aria-label", tf.title);
     tfs.forEach(([k, words, no]) => {         // a timeframe this market has no candles for is shown, greyed, with why
-      const o = el("option", "", "⏱ " + words); o.value = k; if (no) o.title = no;
+      const o = el("option", "", "⏱ " + words + (no ? " · " + no : "")); o.value = k; if (no) o.title = no;
       if (k === st.timeframe) o.selected = true; else if (no) o.disabled = true;
       tf.appendChild(o);
     });

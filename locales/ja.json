@@ -4537,5 +4537,6 @@
   "Equities only": "株式のみ",
   "Equities: no 12-hour candles": "株式：12時間足はありません",
   "Commodities and Forex: the Trend funnel only, for now": "コモディティとFX：当面はトレンドファネルのみ",
-  "The market changed.": "市場が変わりました。"
+  "The market changed.": "市場が変わりました。",
+  "Saved, but the market didn't change: the database update for funnel markets hasn't been run yet (sql/2027-01-27_funnel_save_market.sql).": "保存しましたが、市場は変わっていません：ファネル市場のデータベース更新がまだ実行されていません（sql/2027-01-27_funnel_save_market.sql）。"
 }

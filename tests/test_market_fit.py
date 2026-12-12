@@ -92,8 +92,8 @@ def test_a_change_that_leaves_follow_the_trend_is_refused_on_forex():
     fe.apply_action(f, {"op": "market", "market": "forex"}, choices, ft.library(), {})
     before = copy.deepcopy(f["stages"])
     err = fe.apply_action(f, {"op": "set", "stage": 0, "set": "demo:flow_in_1d"}, choices, ft.library(), {})
-    if ft.kind_of([{**before[0], "set_body": choices["demo:flow_in_1d"]["doc"]}] + before[1:]) != "trend":
-        assert err == mf.trend_only_words() and f["stages"] == before
+    assert ft.kind_of([{**before[0], "set_source": {"provided": "demo:flow_in_1d"}}] + before[1:]) == "dip"
+    assert err == mf.trend_only_words() and f["stages"] == before
     bad = copy.deepcopy(fe.template("crypto", "long", "dip"))
     bad["market"] = "forex"
     assert mf.trend_only_words() in fs.validate(bad)[0]

@@ -164,6 +164,14 @@ def save(db, uid: str, f: dict, lang: str) -> dict:
             return {"status": "error", "message": i18n.t('Could not save it: {text_200}', text_200=text[:200])}
         new_id = getattr(res, "data", None)
         fid = new_id if isinstance(new_id, str) else f.get("id")
+        if f.get("id"):                    # a saved funnel's market is kept only after the database update of 12 Dec 2026
+            try:
+                rows = db.table("funnels").select("market").eq("id", f["id"]).limit(1).execute().data or []
+            except Exception:
+                rows = []
+            if rows and (rows[0].get("market") or "crypto") != (f.get("market") or "crypto"):
+                return {"status": "error", "message": i18n.t(
+                    "Saved, but the market didn't change: the database update for funnel markets hasn't been run yet (sql/2027-01-27_funnel_save_market.sql).")}
         try:
             message = fe.checking_now(fid, i18n.t("Saved."), bool(f.get("paused")))
         except Exception:

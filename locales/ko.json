@@ -4537,5 +4537,6 @@
   "Equities only": "주식 전용",
   "Equities: no 12-hour candles": "주식: 12시간 캔들 없음",
   "Commodities and Forex: the Trend funnel only, for now": "원자재와 외환: 당분간 추세 퍼널만",
-  "The market changed.": "시장이 바뀌었습니다."
+  "The market changed.": "시장이 바뀌었습니다.",
+  "Saved, but the market didn't change: the database update for funnel markets hasn't been run yet (sql/2027-01-27_funnel_save_market.sql).": "저장했지만 시장은 바뀌지 않았습니다: 퍼널 시장용 데이터베이스 업데이트가 아직 실행되지 않았습니다 (sql/2027-01-27_funnel_save_market.sql)."
 }

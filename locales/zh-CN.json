@@ -4537,5 +4537,6 @@
   "Equities only": "仅限股票",
   "Equities: no 12-hour candles": "股票：没有 12 小时 K 线",
   "Commodities and Forex: the Trend funnel only, for now": "大宗商品和外汇：目前仅限趋势漏斗",
-  "The market changed.": "市场已更改。"
+  "The market changed.": "市场已更改。",
+  "Saved, but the market didn't change: the database update for funnel markets hasn't been run yet (sql/2027-01-27_funnel_save_market.sql).": "已保存，但市场未更改：漏斗市场的数据库更新尚未运行（sql/2027-01-27_funnel_save_market.sql）。"
 }

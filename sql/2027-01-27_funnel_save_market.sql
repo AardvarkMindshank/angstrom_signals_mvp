@@ -4,7 +4,8 @@
 -- created, so a change on a saved funnel was lost. Now an update also saves the market, and a new market counts as a
 -- change of pool: every asset starts again from the pool (stages_version goes up), as when the pool changes.
 -- Otherwise exactly as sql/2027-01-21_cf_markets.sql. Same nine arguments, so nothing else changes.
--- Safe to run more than once.
+-- Run this BEFORE the app update that lets saved funnels change market (it is safe to run first: the live app
+-- already sends each funnel's own market). Safe to run more than once.
 
 create or replace function public.funnel_save(p_id uuid, p_name text, p_direction text, p_stages jsonb,
                                               p_flicker boolean, p_alerts jsonb, p_paused boolean, p_market text,

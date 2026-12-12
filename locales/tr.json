@@ -4537,5 +4537,6 @@
   "Equities only": "Yalnızca hisseler",
   "Equities: no 12-hour candles": "Hisseler: 12 saatlik mum yok",
   "Commodities and Forex: the Trend funnel only, for now": "Emtialar ve Forex: şimdilik yalnızca Trend hunisi",
-  "The market changed.": "Piyasa değişti."
+  "The market changed.": "Piyasa değişti.",
+  "Saved, but the market didn't change: the database update for funnel markets hasn't been run yet (sql/2027-01-27_funnel_save_market.sql).": "Kaydedildi, ancak piyasa değişmedi: huni piyasaları için veritabanı güncellemesi henüz çalıştırılmadı (sql/2027-01-27_funnel_save_market.sql)."
 }

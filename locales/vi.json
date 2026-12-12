@@ -4537,5 +4537,6 @@
   "Equities only": "Chỉ cổ phiếu",
   "Equities: no 12-hour candles": "Cổ phiếu: không có nến 12 giờ",
   "Commodities and Forex: the Trend funnel only, for now": "Hàng hóa và Forex: tạm thời chỉ phễu xu hướng",
-  "The market changed.": "Thị trường đã thay đổi."
+  "The market changed.": "Thị trường đã thay đổi.",
+  "Saved, but the market didn't change: the database update for funnel markets hasn't been run yet (sql/2027-01-27_funnel_save_market.sql).": "Đã lưu, nhưng thị trường không đổi: bản cập nhật cơ sở dữ liệu cho thị trường của phễu chưa được chạy (sql/2027-01-27_funnel_save_market.sql)."
 }

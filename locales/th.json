@@ -4537,5 +4537,6 @@
   "Equities only": "หุ้นเท่านั้น",
   "Equities: no 12-hour candles": "หุ้น: ไม่มีแท่งเทียน 12 ชั่วโมง",
   "Commodities and Forex: the Trend funnel only, for now": "สินค้าโภคภัณฑ์และ Forex: ตอนนี้ใช้ได้เฉพาะฟันเนลเทรนด์",
-  "The market changed.": "ตลาดเปลี่ยนแล้ว"
+  "The market changed.": "ตลาดเปลี่ยนแล้ว",
+  "Saved, but the market didn't change: the database update for funnel markets hasn't been run yet (sql/2027-01-27_funnel_save_market.sql).": "บันทึกแล้ว แต่ตลาดไม่เปลี่ยน: ยังไม่ได้รันอัปเดตฐานข้อมูลสำหรับตลาดของฟันเนล (sql/2027-01-27_funnel_save_market.sql)"
 }
