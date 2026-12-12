@@ -46,7 +46,7 @@ def _scripts():
 @pytest.mark.skipif(NODE is None, reason="Node is not installed")
 def test_every_component_script_parses():
     scripts = _scripts()
-    assert len(scripts) > 20
+    assert len(scripts) > 8          # the classic app's own component scripts went with it (12 Dec 2026)
     broken = []
     with tempfile.TemporaryDirectory() as folder:
         for name, code in scripts:

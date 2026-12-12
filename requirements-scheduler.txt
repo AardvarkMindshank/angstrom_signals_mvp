@@ -1,0 +1,8 @@
+# The scheduler's own packages (scheduler.py on Render), every one pinned, installed with --no-deps so nothing
+# unpinned comes in while the GitHub token is present.
+requests==2.34.2
+urllib3==2.8.0
+idna==3.22
+certifi==2026.11.20
+charset-normalizer==3.5.3
+PyYAML==6.0.4

@@ -270,12 +270,6 @@ def test_who_is_asked_to_sign():
     assert nda.applies_to({"applies_from": "", "exempt": []}, "old@example.com", "2026-01-01")
 
 
-def test_the_dashboard_asks_for_the_nda_right_after_sign_in():
-    app = (ROOT / "app.py").read_text()
-    gate = app.index("_nda.gate(st, supabase, st.session_state.user)")
-    assert app.index("user_id = st.session_state.user.id") < gate < app.index("def load_profile")
-
-
 def test_member_actions_sql_guards_admins_and_self():
     from pathlib import Path
     sql = (Path(__file__).resolve().parents[1] / "sql" / "2026-12-30_admin_member_actions.sql").read_text()

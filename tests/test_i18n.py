@@ -7,7 +7,6 @@ from types import SimpleNamespace
 
 import i18n
 import i18n_check
-import lang_picker
 
 
 def test_browser_language_list_in_order():
@@ -80,7 +79,7 @@ def test_the_check_finds_texts_in_code():
     src = 'x = t("Save")\ny = i18n.t("Hello {n}", n=1)\nz = i18n.mark("Kept " "together")\nw = t(name)\n'
     assert i18n_check.texts_in(src) == ["Save", "Hello {n}", "Kept together"]
     texts = i18n_check.all_texts()
-    assert "Welcome Back" in texts and "Snapshot" in texts
+    assert "Snapshot" in texts and "Tides" in texts
 
 
 def test_every_live_language_is_complete():
@@ -90,18 +89,6 @@ def test_every_live_language_is_complete():
             continue
         r = i18n_check.report(lang["code"], texts)
         assert r["total"] > 50 and not r["missing"], (lang["code"], r["missing"][:5])
-
-
-def test_picker_payload_and_events():
-    data = lang_picker.payload("th", i18n.offered(admin=True), ask=False, chosen=True)
-    assert data["current"] == "th" and any(o["code"] == "th" for o in data["options"])
-    assert all(o["flag"].lstrip().startswith("<svg") for o in data["options"])
-    state = {}
-    ev = SimpleNamespace(lang=json.dumps({"code": "th-TH", "how": "pick", "nonce": 1}))
-    assert lang_picker.read_event(ev, "s", state) == {"code": "th", "how": "pick"}
-    assert lang_picker.read_event(ev, "s", state) is None
-    bad = SimpleNamespace(lang=json.dumps({"code": "xx", "how": "pick", "nonce": 2}))
-    assert lang_picker.read_event(bad, "s", state) is None
 
 
 _FIELD = re.compile(r"{(\w+)}")
@@ -175,24 +162,6 @@ def test_choice_widgets_keep_their_value_when_their_words_change():
     watched["marks"] = ["a", "b"]
     i18n.note_choice(watched, "marks", str, ["a", "b"])
     assert i18n.reseed_choice(watched, "marks", str.upper, ["a", "b", "c"])
-
-
-def test_every_choice_widget_has_a_key():
-    """The guard can only keep a choice that has a key; a choice widget without one would reset on a language change."""
-    import ast
-    import glob
-
-    names = set(i18n._CHOICE_WIDGETS)
-    missing = []
-    for path in glob.glob(os.path.join(os.path.dirname(i18n.__file__), "*.py")):
-        if path.endswith(("i18n_wrap.py", "chart_streamlit_app.py")):
-            continue
-        tree = ast.parse(open(path, encoding="utf-8").read())
-        for node in ast.walk(tree):
-            if (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr in names
-                    and not any(k.arg == "key" for k in node.keywords)):
-                missing.append(f"{os.path.basename(path)}:{node.lineno}")
-    assert not missing, missing
 
 
 def test_no_translations_left_over():

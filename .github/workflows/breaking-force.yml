@@ -28,4 +28,6 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -q -r requirements.txt
-      - run: python breaking_news.py --force "${{ inputs.hours }}" | tee -a "$GITHUB_STEP_SUMMARY"
+      - env:
+          HOURS: ${{ inputs.hours }}
+        run: python breaking_news.py --force "$HOURS" | tee -a "$GITHUB_STEP_SUMMARY"

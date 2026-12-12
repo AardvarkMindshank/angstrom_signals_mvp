@@ -15,4 +15,4 @@ def test_release_posts():
 def test_made_posts_for_a_release_without_its_own():
     rel = {k: v for k, v in release_post.release("2026.12.1").items() if k != "social"}
     p = release_post.texts(rel)
-    assert "2026.12.1" in p["short"] and "not financial advice" in p["long"]
+    assert "2026.12.1" in p["short"] and "Not financial advice" in p["long"]
