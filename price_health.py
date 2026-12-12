@@ -340,8 +340,9 @@ def probe_crypto(supabase, coin_id: str) -> None:
     print(f"Binance pairs read: {len(pairs)}; pair for {sym or '?'}: {pairs.get(sym)}")
     labelled = sr.with_crypto_sources(supabase, {("Crypto", coin_id): coin_id})
     print(f"Name after sources: {labelled}; known pair: {bn.KNOWN_PAIRS.get(coin_id, 'not registered')}")
-    frame, err = sr.fetch_bars("Crypto", coin_id, 200, labelled.get(("Crypto", coin_id)))
-    print(f"Fetch: {len(frame)} rows, error: {err}; last 3: {frame.tail(3)[['close']].to_dict() if len(frame) else None}")
+    for days in (200, 500, 730):
+        frame, err = sr.fetch_bars("Crypto", coin_id, days, labelled.get(("Crypto", coin_id)))
+        print(f"Fetch {days} days: {len(frame)} rows, error: {err}; last: {frame.tail(1)[['close']].to_dict() if len(frame) else None}")
     key = asset_market_key("Crypto", coin_id)
     row = load_shared_market(supabase, [key]).get(key) or {}
     stored = frame_from_row(row)
