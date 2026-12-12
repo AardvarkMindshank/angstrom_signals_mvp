@@ -532,6 +532,7 @@ def _backfill(supabase, key: str, data: dict, today: date, redo: bool = False) -
     try:
         since = (today - timedelta(days=BACKFILL_DAYS)).isoformat()
         have = (supabase.table("insight_readings").select("day,rebuilt").eq("asset_key", key).gte("day", since)
+                .lt("day", today.isoformat())       # today's reading (just saved) doesn't count: a rebuild never writes today
                 .order("day", desc=True).limit(1000).execute().data or [])
         if have and not redo:
             return

@@ -240,3 +240,64 @@ def test_todays_reading_is_saved_even_when_the_redo_fails(monkeypatch):
         pass
     ups = [c for c in db.calls if c[0] == "upsert"]
     assert ups and ups[0][1][0]["squeeze"] == 10 and len(ups) == 1        # the reading, not the facts
+
+
+class _MemDB:
+    """A fake table that remembers what was written, for the new-stock path."""
+    def __init__(self):
+        self.rows = {}
+
+    def table(self, name):
+        db = self
+
+        class Q:
+            def __init__(self):
+                self.op, self.payload, self.filters, self.kw = None, None, [], {}
+
+            def select(self, *a):
+                self.op = "select"
+                return self
+
+            def upsert(self, payload, **kw):
+                self.op, self.payload, self.kw = "upsert", payload, kw
+                return self
+
+            def delete(self):
+                self.op = "delete"
+                return self
+
+            def __getattr__(self, attr):
+                def f(*a, **k):
+                    self.filters.append((attr, a))
+                    return self
+                return f
+
+            def execute(self):
+                if name != "insight_readings":
+                    return type("R", (), {"data": []})()
+                if self.op == "upsert":
+                    for r in (self.payload if isinstance(self.payload, list) else [self.payload]):
+                        k = (r["asset_key"], r["day"])
+                        if k in db.rows and self.kw.get("ignore_duplicates"):
+                            continue
+                        db.rows[k] = {**db.rows.get(k, {}), **r}
+                    return type("R", (), {"data": []})()
+                rows = list(db.rows.values())
+                for attr, a in self.filters:
+                    if attr == "eq":
+                        rows = [r for r in rows if r.get(a[0]) == a[1]]
+                    elif attr == "gte":
+                        rows = [r for r in rows if str(r.get(a[0])) >= a[1]]
+                    elif attr == "lt":
+                        rows = [r for r in rows if str(r.get(a[0])) < a[1]]
+                return type("R", (), {"data": rows})()
+        return Q()
+
+
+def test_a_new_stock_gets_its_rebuilt_days():
+    db = _MemDB()
+    data = {"insiders": [{"date": "2026-11-03", "kind": "buy", "name": "A", "value": 2e5}], "readings": {"squeeze": 10}}
+    ai._save(db, "Stock|NEW", "stock", data, redo=False)
+    rebuilt = [r for r in db.rows.values() if r.get("rebuilt") is True]
+    today = [r for r in db.rows.values() if r.get("rebuilt") is False]
+    assert len(today) == 1 and len(rebuilt) >= 170
