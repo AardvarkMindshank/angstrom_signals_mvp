@@ -23,6 +23,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
+import ta_core
 from . import swings as sw
 from .core import OBSERVATION, SCOPE_ASSET, TIMEFRAMES, Param, signal
 from .signals_basic import closed_candles
@@ -39,11 +40,8 @@ BEARISH = ("head_shoulders", "double_top")
 
 
 def atr(frame: pd.DataFrame, length: int = 14) -> pd.Series:
-    """Wilder's average true range."""
-    prev = frame["close"].shift(1)
-    tr = pd.concat([frame["high"] - frame["low"], (frame["high"] - prev).abs(), (frame["low"] - prev).abs()],
-                   axis=1).max(axis=1)
-    return tr.ewm(alpha=1 / length, adjust=False, min_periods=length).mean()
+    """Average true range (ta_core.atr, the one ATR, 13 Dec 2026)."""
+    return ta_core.atr(frame, length)
 
 
 def _alternating(points: list[dict]) -> list[dict]:

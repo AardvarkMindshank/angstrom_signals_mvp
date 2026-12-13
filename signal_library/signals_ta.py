@@ -14,6 +14,7 @@ import numpy as np
 import pandas as pd
 
 import regime as regime_rules
+import ta_core
 
 from . import swings as sw
 from .core import (
@@ -353,21 +354,19 @@ def efficiency_ratio(close: pd.Series, n: int) -> float | None:
 
 
 def percentile_rank(series: pd.Series, window: int) -> float | None:
-    """Where the latest value sits among the last `window` values, 0..100."""
-    values = series.dropna().iloc[-window:]
-    if len(values) < 20:
-        return None
-    return float((values < values.iloc[-1]).mean() * 100)
+    """Where the latest value sits among up to `window` earlier values, 0..100: the dashboard's validated rule
+    (ta_core.percentile, 13 Dec 2026; earlier values only, ties count half, at least 60)."""
+    return ta_core.percentile(series.dropna(), None, window)
 
 
 @signal(
     id="regime.observation", version=1, name="Regime evidence", category="regime",
     output=OBSERVATION, unit="mixed (labelled fields)", scope=SCOPE_ASSET, timeframes=TIMEFRAMES, requires=("candles",),
     params={"confirm": Param(3, "int", 1, 10, doc="candles a new regime must hold (existing regime rule)"),
-            "window": Param(250, "int", 50, 1000, doc="candles used to rank volatility and band width")},
+            "window": Param(250, "int", 60, 1000, doc="candles used to rank volatility and band width")},
     calculation=("Builds on the existing regime rules without changing them: confirmed state and direction from "
                  "regime.regime_series. Adds: ADX(14) value and its 5-candle change; Kaufman efficiency ratio over 20 "
-                 "candles (0 = choppy, 1 = straight line); ATR(14) as % of price and its percentile over `window` "
+                 "candles (0 = choppy, 1 = straight line); ATR(14) as % of price and its percentile among up to `window` earlier "
                  "candles; Bollinger band width (upper-lower over middle) and its percentile (low = compressed, "
                  "high = expanded); and whether the raw state already differs from the confirmed state (in transition)."),
     interpretation=("Why the regime is what it is, and whether volatility is compressed or expanding. Percentiles are "

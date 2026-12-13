@@ -13,4 +13,4 @@ never `git add web/public/words`), a code-reviewer pass for anything touching mo
 Known facts: docs/backend.md, docs/etoro_api_findings.md (trades work on the demo; closing had an issue on eToro's
 side), docs/backlog.md. GitHub runners: use data-api.binance.vision (api.binance.com is blocked in the US).
 Certified files that need re-certification to change: scoring.py, chart_data.py, signal_library/*, signals_v2.py,
-score_colours.py, regime.py, liquidation_levels.py.
+score_colours.py, regime.py, liquidation_levels.py, ta_core.py (one copy of each basic indicator).

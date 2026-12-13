@@ -1,0 +1,133 @@
+"""
+One copy of each basic indicator calculation (13 Dec 2026, signal fixes group 4, stage 1, approved by Angus).
+
+Before this, the same building blocks were written out two or three times (three ATRs, two ways of starting an EMA,
+three RSIs, two Stoch RSIs, three percentiles), giving slightly different numbers on short histories. Every signal,
+the dashboard (scoring.py, signals_v2.py) and the chart now call these, so one rule gives one number everywhere.
+
+The rules match TradingView, which members compare against:
+    true range  the largest of high - low, |high - previous close|, |low - previous close| (first candle: high - low)
+    ATR         ta.atr: Wilder's average of the true range, started from the simple average of the first `length`
+                (identical to pandas_ta's atr, which the dashboard used)
+    EMA         ta.ema: alpha 2 / (length + 1), started from the first value
+    SMA         ta.sma
+    RSI         ta.rsi: Wilder's averages (ta.rma, as for the ATR) of the rises and the falls,
+                100 x rises / (rises + falls); 100 when there are no falls (flat prices too), as TradingView
+    Stoch RSI   where the RSI sits in its own range over `stoch_length` candles, 0 to 100, smoothed into %K (SMA k)
+                and %D (SMA d of %K)
+    percentile  where today's value sits among the earlier values (today never counts against itself; ties count
+                half), 0 to 100; the Trend, Stretch and Flow readings' validated rule (signals_v2). The Tides and
+                the commodity drivers keep their own stored histories and rules for now (backlog).
+
+ADX, the Stochastic and the Bollinger bands are each worked out once only, in scoring.py (pandas_ta).
+
+Pure functions of a price frame or series; no data loading, nothing tuned on outcomes. Certified (CODE_FILES).
+"""
+
+from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+
+
+def true_range(frame: pd.DataFrame) -> pd.Series:
+    prev = frame["close"].shift(1)
+    return pd.concat([frame["high"] - frame["low"], (frame["high"] - prev).abs(), (frame["low"] - prev).abs()],
+                     axis=1).max(axis=1)
+
+
+def wilder(series: pd.Series, length: int) -> pd.Series:
+    """TradingView's ta.rma: the simple average of the first `length` values, then Wilder's smoothing."""
+    values = pd.to_numeric(series, errors="coerce").astype(float)
+    positions = np.flatnonzero(values.notna().to_numpy())
+    out = pd.Series(np.nan, index=values.index)
+    if len(positions) < length:
+        return out
+    start = int(positions[length - 1])                      # by position, so repeated timestamps are safe
+    seeded = values.copy()
+    seeded.iloc[:start] = np.nan
+    seeded.iloc[start] = values.iloc[positions[:length]].mean()
+    out.iloc[start:] = seeded.iloc[start:].ewm(alpha=1 / length, adjust=False).mean()
+    return out
+
+
+def atr(frame: pd.DataFrame, length: int = 14) -> pd.Series:
+    """Average true range (TradingView's ta.atr)."""
+    return wilder(true_range(frame), length)
+
+
+def ema(series: pd.Series, length: int) -> pd.Series:
+    """TradingView's ta.ema: alpha 2 / (length + 1), started from the first value; shown from `length` values on."""
+    return series.ewm(span=length, adjust=False, min_periods=length).mean()
+
+
+def sma(series: pd.Series, length: int) -> pd.Series:
+    return series.rolling(length, min_periods=length).mean()
+
+
+def rsi(series: pd.Series, length: int = 14) -> pd.Series:
+    """TradingView's ta.rsi: Wilder's averages (ta.rma) of the rises and the falls; from `length` changes on."""
+    change = pd.to_numeric(series, errors="coerce").diff()
+    rises = wilder(change.clip(lower=0), length)
+    falls = wilder((-change.clip(upper=0)), length)
+    out = 100 * rises / (rises + falls).replace(0, np.nan)
+    return out.mask(falls == 0, 100.0).mask((rises == 0) & (falls > 0), 0.0).where(rises.notna())   # as TradingView
+
+
+def ohlc4(frame: pd.DataFrame) -> pd.Series:
+    return (frame["open"] + frame["high"] + frame["low"] + frame["close"]) / 4
+
+
+def stoch_rsi(source: pd.Series, rsi_length: int = 14, stoch_length: int = 14, k: int = 3,
+              d: int = 3) -> pd.DataFrame:
+    """Stoch RSI of `source`: %K and %D, 0 to 100."""
+    r = rsi(source, rsi_length)
+    low, high = r.rolling(stoch_length).min(), r.rolling(stoch_length).max()
+    raw = 100 * (r - low) / (high - low).replace(0, np.nan)
+    k_line = raw.rolling(k).mean()
+    return pd.DataFrame({"k": k_line, "d": k_line.rolling(d).mean()}, index=source.index)
+
+
+PERCENTILE_WINDOW = 252          # up to a year of earlier daily values
+PERCENTILE_MIN_HISTORY = 60
+
+
+def percentile_of(value, earlier: pd.Series, min_history: int = PERCENTILE_MIN_HISTORY) -> float | None:
+    """Share (0-100) of the earlier values below `value`; ties count half. None with fewer than `min_history`."""
+    try:
+        today = float(value)
+    except (TypeError, ValueError):
+        return None
+    if not np.isfinite(today):
+        return None
+    past = pd.to_numeric(earlier, errors="coerce").dropna()
+    if len(past) < min_history:
+        return None
+    below = (past < today).sum() + 0.5 * (past == today).sum()
+    return float(100.0 * below / len(past))
+
+
+def percentile(series: pd.Series, pos: int | None = None, window: int = PERCENTILE_WINDOW,
+               min_history: int = PERCENTILE_MIN_HISTORY) -> float | None:
+    """Where the value at `pos` (default: the last) sits among up to `window` earlier values."""
+    if series is None or len(series) == 0:
+        return None
+    pos = len(series) - 1 if pos is None else (pos if pos >= 0 else len(series) + pos)
+    start = max(0, pos - window)
+    return percentile_of(series.iloc[pos], series.iloc[start:pos], min_history)
+
+
+def rolling_percentile(series: pd.Series, window: int = PERCENTILE_WINDOW,
+                       min_history: int = PERCENTILE_MIN_HISTORY) -> pd.Series:
+    """percentile() for every position of `series` (NaN where there is too little earlier history)."""
+    values = pd.to_numeric(series, errors="coerce").to_numpy(float)
+    out = np.full(len(values), np.nan)
+    for pos in range(len(values)):
+        today = values[pos]
+        if not np.isfinite(today):
+            continue
+        past = values[max(0, pos - window):pos]
+        past = past[np.isfinite(past)]
+        if len(past) >= min_history:
+            out[pos] = 100.0 * ((past < today).sum() + 0.5 * (past == today).sum()) / len(past)
+    return pd.Series(out, index=series.index)

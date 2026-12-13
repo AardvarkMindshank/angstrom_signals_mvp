@@ -20,6 +20,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
+import ta_core
 from . import swings as sw
 from .core import (CONFIRMED, INSUFFICIENT, OBSERVATION, OK, SCOPE_ASSET, TIMEFRAMES, Param, SignalResult,
                    signal)
@@ -38,9 +39,7 @@ def _r(x, digits=4):
     return None if x is None else round(x, digits)
 
 
-def ema(series: pd.Series, length: int) -> pd.Series:
-    """TradingView's ta.ema (alpha 2/(n+1), started from the first value)."""
-    return series.ewm(span=length, adjust=False, min_periods=length).mean()
+ema = ta_core.ema          # TradingView's ta.ema (one copy: ta_core, 13 Dec 2026)
 
 
 # ----------------------------------------------------------------------------------------------- WaveTrend
@@ -201,10 +200,7 @@ def _wt_series(frame: pd.DataFrame) -> pd.Series:
 
 
 def _rsi_series(frame: pd.DataFrame, length: int = 14) -> pd.Series:
-    delta = frame["close"].diff()
-    gain = delta.clip(lower=0).ewm(alpha=1 / length, adjust=False, min_periods=length).mean()
-    loss = (-delta.clip(upper=0)).ewm(alpha=1 / length, adjust=False, min_periods=length).mean()
-    return 100 - 100 / (1 + gain / loss.replace(0, np.nan))
+    return ta_core.rsi(frame["close"], length)
 
 
 @signal(

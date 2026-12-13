@@ -41,7 +41,9 @@ from datetime import datetime, time, timezone
 import numpy as np
 import pandas as pd
 
-VERSION = "2.0.0"
+import ta_core
+
+VERSION = "2.1.0"          # 13 Dec 2026: one copy of each basic calculation (ta_core; MACD, RSI start as TradingView)
 
 # Every number the readings depend on. Changing any of them changes FINGERPRINT, which is stored with every
 # result so a later reader can tell which definition produced it.
@@ -197,18 +199,11 @@ def _new_york():
 # ----------------------------------------------------------------------------- readings and components
 
 def _percentile(series: pd.Series, pos: int) -> float | None:
-    """Share (0-100) of the earlier values, within the window, that are below today's. Earlier bars only."""
+    """Share (0-100) of the earlier values, within the window, that are below today's. Earlier bars only (the one
+    copy: ta_core.percentile, 13 Dec 2026)."""
     if series is None or pos is None:
         return None
-    today = _num(series.iloc[pos])
-    if today is None:
-        return None
-    start = max(0, pos - DEFINITIONS["percentile_window"])
-    past = pd.to_numeric(series.iloc[start:pos], errors="coerce").dropna()
-    if len(past) < DEFINITIONS["percentile_min_history"]:
-        return None
-    below = (past < today).sum() + 0.5 * (past == today).sum()
-    return float(100.0 * below / len(past))
+    return ta_core.percentile(series, pos, DEFINITIONS["percentile_window"], DEFINITIONS["percentile_min_history"])
 
 
 # ----------------------------------------------------------------------------- components

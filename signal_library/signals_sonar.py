@@ -21,6 +21,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
+import ta_core
 from .core import INSUFFICIENT, OBSERVATION, SCOPE_ASSET, TIMEFRAMES, Param, SignalResult, signal
 from .signals_basic import closed_candles
 from .signals_oscillators import _ok, _r, _rsi_series, ema, money_flow, wavetrend
@@ -157,15 +158,7 @@ def sonar_markers(ctx, timeframe, params):
 def stoch_rsi_frame(frame: pd.DataFrame, rsi_length: int = 14, stoch_length: int = 14, k: int = 3,
                     d: int = 3) -> pd.DataFrame:
     """Stoch RSI with RSI source OHLC4 (TradingView's setting, and the chart panel's): %K and %D."""
-    src = (frame["open"] + frame["high"] + frame["low"] + frame["close"]) / 4
-    delta = src.diff()
-    gain = delta.clip(lower=0).ewm(alpha=1 / rsi_length, adjust=False, min_periods=rsi_length).mean()
-    loss = (-delta.clip(upper=0)).ewm(alpha=1 / rsi_length, adjust=False, min_periods=rsi_length).mean()
-    rsi = (100 - 100 / (1 + gain / loss.replace(0, np.nan))).where(loss != 0, 100.0).where(gain.notna())
-    low, high = rsi.rolling(stoch_length).min(), rsi.rolling(stoch_length).max()
-    raw = 100 * (rsi - low) / (high - low).replace(0, np.nan)
-    k_line = raw.rolling(k).mean()
-    return pd.DataFrame({"k": k_line, "d": k_line.rolling(d).mean()}, index=frame.index)
+    return ta_core.stoch_rsi(ta_core.ohlc4(frame), rsi_length, stoch_length, k, d)     # one copy: ta_core
 
 
 @signal(

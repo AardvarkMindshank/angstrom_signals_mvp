@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import pandas as pd
 
+import ta_core
 from .core import OBSERVATION, OK, SCOPE_ASSET, TIMEFRAMES, Param, SignalResult, signal, INSUFFICIENT, CONFIRMED
 from .signals_basic import YAHOO, _num, bar_times, closed_candles
 
@@ -36,21 +37,16 @@ def _r(x, digits=6):
 
 
 def average(close: pd.Series, kind: str, length: int) -> pd.Series:
-    """EMA as TradingView's ta.ema (alpha 2/(n+1), started from the first close); SMA as ta.sma."""
-    if kind == "EMA":
-        return close.ewm(span=length, adjust=False, min_periods=length).mean()
-    return close.rolling(length, min_periods=length).mean()
+    """EMA as TradingView's ta.ema; SMA as ta.sma (one copy of each: ta_core, 13 Dec 2026)."""
+    return ta_core.ema(close, length) if kind == "EMA" else ta_core.sma(close, length)
 
 
-def true_range(frame: pd.DataFrame) -> pd.Series:
-    prev = frame["close"].shift(1)
-    return pd.concat([frame["high"] - frame["low"], (frame["high"] - prev).abs(), (frame["low"] - prev).abs()],
-                     axis=1).max(axis=1)
+true_range = ta_core.true_range
 
 
 def wilder_atr(frame: pd.DataFrame, length: int) -> pd.Series:
-    """ATR as TradingView's ta.atr: Wilder's average (ta.rma) of the true range."""
-    return true_range(frame).ewm(alpha=1 / length, adjust=False, min_periods=length).mean()
+    """ATR as TradingView's ta.atr (ta_core.atr, the dashboard's ATR)."""
+    return ta_core.atr(frame, length)
 
 
 def _need(kind: str, length: int) -> int:

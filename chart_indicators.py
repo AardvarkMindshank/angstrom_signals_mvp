@@ -6,28 +6,19 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
+import ta_core
+
 
 def rsi(src: pd.Series, length: int = 14) -> pd.Series:
-    """RSI with Wilder's smoothing (TradingView's ta.rsi)."""
-    change = src.diff()
-    gain = change.clip(lower=0).ewm(alpha=1 / length, adjust=False, min_periods=length).mean()
-    loss = (-change.clip(upper=0)).ewm(alpha=1 / length, adjust=False, min_periods=length).mean()
-    out = 100 - 100 / (1 + gain / loss.replace(0, np.nan))
-    return out.where(loss != 0, 100.0).where(gain.notna())
-
-
-def _stoch_of(series: pd.Series, stoch_length: int, k: int, d: int) -> pd.DataFrame:
-    low, high = series.rolling(stoch_length).min(), series.rolling(stoch_length).max()
-    raw = 100 * (series - low) / (high - low).replace(0, np.nan)
-    k_line = raw.rolling(k).mean()
-    return pd.DataFrame({"k": k_line, "d": k_line.rolling(d).mean()}, index=series.index)
+    """RSI with Wilder's smoothing (TradingView's ta.rsi; the one copy is ta_core.rsi, 13 Dec 2026)."""
+    return ta_core.rsi(src, length)
 
 
 def stoch_rsi(df: pd.DataFrame, rsi_length: int = 14, stoch_length: int = 14, k: int = 3, d: int = 3) -> pd.DataFrame:
-    """Stoch RSI as TradingView draws it with RSI Source (O + H + L + C)/4: the RSI of OHLC4 (Wilder's smoothing),
-    where it sits in its own range over the last stoch_length bars (0 to 100), smoothed into %K, and %D its average."""
-    src = (df["open"] + df["high"] + df["low"] + df["close"]) / 4 if "open" in df.columns else df["close"]
-    return _stoch_of(rsi(src, rsi_length), stoch_length, k, d)
+    """Stoch RSI as TradingView draws it with RSI Source (O + H + L + C)/4 (ta_core.stoch_rsi, the same as the
+    Stoch RSI signal)."""
+    src = ta_core.ohlc4(df) if "open" in df.columns else df["close"]
+    return ta_core.stoch_rsi(src, rsi_length, stoch_length, k, d)
 
 
 # ------------------------------------------------------------------------------ 📡 Sonar (open-source VuManChu formulas)
@@ -64,8 +55,8 @@ def cipher_b(df: pd.DataFrame, cfg: dict | None = None) -> pd.DataFrame:
     wt = wavetrend(df, c["wt_channel"], c["wt_average"], c["wt_signal"])
     w1, w2 = wt["wt1"], wt["wt2"]
     mf = money_flow(df, c["mf_period"], c["mf_multiplier"], c["mf_shift"])
-    st = _stoch_of(rsi(np.log(df["close"].where(df["close"] > 0)), c["stoch_rsi_length"]),
-                   c["stoch_length"], c["stoch_k"], c["stoch_d"])
+    st = ta_core.stoch_rsi(np.log(df["close"].where(df["close"] > 0)), c["stoch_rsi_length"],
+                           c["stoch_length"], c["stoch_k"], c["stoch_d"])
     up = (w1 > w2) & (w1.shift(1) <= w2.shift(1))
     down = (w1 < w2) & (w1.shift(1) >= w2.shift(1))
     cross = pd.Series(0, index=df.index).mask(up, 1).mask(down, -1)

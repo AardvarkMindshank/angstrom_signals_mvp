@@ -20,6 +20,7 @@ import math
 import pandas as pd
 
 import capital_flows
+import ta_core
 
 from .core import (
     CONFIRMED, INSUFFICIENT, LEVELS, MISSING, OBSERVATION, OK, SCOPE_CRYPTO_ASSET, SCOPE_MARKET_BTC,
@@ -495,10 +496,11 @@ def _daily_series(ctx, name: str):
 
 
 def _percentile(value: float, history: pd.Series) -> float | None:
+    """Where `value` (the last of `history`) sits among the earlier values (ta_core's rule, 13 Dec 2026: it never
+    counts against itself; ties count half; at least 60)."""
     history = history.dropna()
-    if len(history) < 60:
-        return None
-    return round(float((history < value).mean() * 100 + (history == value).mean() * 50), 1)
+    p = ta_core.percentile_of(value, history.iloc[:-1])
+    return None if p is None else round(p, 1)
 
 
 def _daily_result(ctx, record, series, value, notes):
@@ -515,7 +517,7 @@ def _daily_result(ctx, record, series, value, notes):
 
 
 DAILY_PARAMS = {"days": Param(7, "int", 1, 60, doc="days averaged or compared"),
-                "lookback": Param(365, "int", 60, 1000, doc="days of history the reading is ranked against")}
+                "lookback": Param(365, "int", 61, 1000, doc="days of history the reading is ranked against")}
 
 
 @signal(

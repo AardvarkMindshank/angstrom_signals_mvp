@@ -11,6 +11,7 @@ import numpy as np
 import pandas as pd
 import pandas_ta as ta
 
+import ta_core
 from regime import latest_regime, multipliers_for
 
 
@@ -71,9 +72,7 @@ def calculate_indicators(df: pd.DataFrame) -> pd.DataFrame:
             errors.append(f"{label}: {exc}")
 
     def rsi():
-        values = ta.rsi(close, length=14)
-        if values is not None:
-            df["rsi"] = values
+        df["rsi"] = ta_core.rsi(close, 14)       # one copy of each calculation (ta_core, 13 Dec 2026)
 
     def stochastic():
         stoch = ta.stoch(high, low, close, k=14, d=3)
@@ -82,7 +81,7 @@ def calculate_indicators(df: pd.DataFrame) -> pd.DataFrame:
 
     def moving_averages():
         for length in (20, 50, 200):
-            values = ta.sma(close, length=length)
+            values = ta_core.sma(close, length)
             if values is not None:
                 df[f"sma_{length}"] = values
 
@@ -95,16 +94,14 @@ def calculate_indicators(df: pd.DataFrame) -> pd.DataFrame:
             df["adx"] = adx_df[column]
 
     def macd():
-        macd_df = ta.macd(close)
-        if macd_df is None or macd_df.empty:
-            return
-        for column in macd_df.columns:
-            df[column] = macd_df[column]
+        line = ta_core.ema(close, 12) - ta_core.ema(close, 26)    # TradingView's MACD (ta_core EMA, 13 Dec 2026)
+        signal_line = ta_core.ema(line, 9)
+        df["MACD_12_26_9"] = line
+        df["MACDh_12_26_9"] = line - signal_line
+        df["MACDs_12_26_9"] = signal_line
 
     def volatility():
-        atr = ta.atr(high, low, close, length=14)
-        if atr is not None:
-            df["atr"] = atr
+        df["atr"] = ta_core.atr(df, 14)
         bands = ta.bbands(close, length=20, std=2)
         if bands is None or bands.empty:
             return
