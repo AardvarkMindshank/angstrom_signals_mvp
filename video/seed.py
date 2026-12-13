@@ -34,14 +34,14 @@ def my_trend_model() -> dict:
     cat = {s["id"]: s for s in le.catalogue()}
     model = le.empty_model()
     model["name"] = "My Trend"
-    for sid in ("ma.position", "ichimoku.position", "macd.level", "regime.observation"):
+    for sid in ("ma.position", "ichimoku.position", "macd.level", "regime.state"):
         model["members"].append({"key": le.new_member_key(model, sid, "1D"), "id": sid, "version": cat[sid]["version"],
-                                 "timeframe": "1D", "role": "condition" if sid == "regime.observation" else "score"})
+                                 "timeframe": "1D", "role": "condition" if sid == "regime.state" else "score"})
     model["rules"] = [
         {"id": "bullish", "label": "Bullish", "joiner": "all", "clauses": [{"operand": "score", "op": "gte", "value": "+30"}]},
         {"id": "bearish", "label": "Bearish", "joiner": "all", "clauses": [{"operand": "score", "op": "lte", "value": "−30"}]}]
     model["conditions"] = [{"key": "veto", "label": "Daily regime is ranging", "kind": "veto", "joiner": "all",
-                            "clauses": [{"operand": "regime_observation_1d:state", "op": "is", "value": "ranging"}]}]
+                            "clauses": [{"operand": "regime_state_1d:state", "op": "is", "value": "ranging"}]}]
     return le.clean_model(model)
 
 

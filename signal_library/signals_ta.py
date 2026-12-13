@@ -14,7 +14,6 @@ import numpy as np
 import pandas as pd
 
 import regime as regime_rules
-import ta_core
 
 from . import swings as sw
 from .core import (
@@ -342,70 +341,12 @@ def level_zones(ctx, timeframe, params):
 
 # ============================================================================ regime evidence
 
-def efficiency_ratio(close: pd.Series, n: int) -> float | None:
-    """Kaufman efficiency ratio: net move over n candles divided by the sum of every candle's move (0..1)."""
-    if len(close) <= n:
-        return None
-    window = close.iloc[-(n + 1):]
-    path = window.diff().abs().sum()
-    if not path:
-        return None
-    return float(abs(window.iloc[-1] - window.iloc[0]) / path)
+from .signals_basic import efficiency_ratio   # noqa: E402 (moved with Regime (ADX), 13 Dec 2026)
 
 
-def percentile_rank(series: pd.Series, window: int) -> float | None:
-    """Where the latest value sits among up to `window` earlier values, 0..100: the dashboard's validated rule
-    (ta_core.percentile, 13 Dec 2026; earlier values only, ties count half, at least 60)."""
-    return ta_core.percentile(series.dropna(), None, window)
-
-
-@signal(
-    id="regime.observation", version=1, name="Regime evidence", category="regime",
-    output=OBSERVATION, unit="mixed (labelled fields)", scope=SCOPE_ASSET, timeframes=TIMEFRAMES, requires=("candles",),
-    params={"confirm": Param(3, "int", 1, 10, doc="candles a new regime must hold (existing regime rule)"),
-            "window": Param(250, "int", 60, 1000, doc="candles used to rank volatility and band width")},
-    calculation=("Builds on the existing regime rules without changing them: confirmed state and direction from "
-                 "regime.regime_series. Adds: ADX(14) value and its 5-candle change; Kaufman efficiency ratio over 20 "
-                 "candles (0 = choppy, 1 = straight line); ATR(14) as % of price and its percentile among up to `window` earlier "
-                 "candles; Bollinger band width (upper-lower over middle) and its percentile (low = compressed, "
-                 "high = expanded); and whether the raw state already differs from the confirmed state (in transition)."),
-    interpretation=("Why the regime is what it is, and whether volatility is compressed or expanding. Percentiles are "
-                    "reported as numbers; the words (compressed below the 20th, expanded above the 80th) are guides."),
-    limitations="All inputs come from price; volatility percentiles depend on the window and on how much history loaded.",
-)
-def regime_observation(ctx, timeframe, params):
-    frame, loaded, failed = closed_candles(ctx, timeframe, 60)
-    if failed:
-        return failed
-    table = regime_rules.regime_series(frame.iloc[-max(120, params["confirm"] + 1):], confirm=params["confirm"])
-    if table.empty or table["state"].iloc[-1] is None:
-        return SignalResult(ref={}, subject=ctx.subject, status=INSUFFICIENT, notes=["ADX not available yet."])
-    close = frame["close"]
-    adx = frame["adx"]
-    atr_pct = frame["atr"] / close * 100 if "atr" in frame.columns else None
-    upper, lower, middle = _col(frame, "BBU_"), _col(frame, "BBL_"), _col(frame, "BBM_")
-    width = None
-    if upper and lower:
-        mid = frame[middle] if middle else close.rolling(20).mean()
-        width = (frame[upper] - frame[lower]) / mid
-    width_pct = percentile_rank(width, params["window"]) if width is not None else None
-    vol_pct = percentile_rank(atr_pct, params["window"]) if atr_pct is not None else None
-    adx_change = _num(adx.iloc[-1] - adx.iloc[-6]) if len(adx) > 6 else None
-    value = {
-        "state": table["state"].iloc[-1], "direction": table["direction"].iloc[-1],
-        "in_transition": table["raw"].iloc[-1] not in (None, table["state"].iloc[-1]),
-        "adx": _num(adx.iloc[-1]), "adx_change_5": adx_change,
-        "efficiency_ratio_20": None if efficiency_ratio(close, 20) is None else round(efficiency_ratio(close, 20), 3),
-        "atr_pct": _num(atr_pct.iloc[-1]) if atr_pct is not None else None,
-        "atr_pct_percentile": None if vol_pct is None else round(vol_pct, 1),
-        "band_width": _num(width.iloc[-1]) if width is not None else None,
-        "band_width_percentile": None if width_pct is None else round(width_pct, 1),
-        "volatility": None if width_pct is None else
-        ("compressed" if width_pct < 20 else "expanded" if width_pct > 80 else "normal"),
-    }
-    return _ok(ctx, loaded, timeframe, frame, value, {"raw_state_now": table["raw"].iloc[-1],
-                                                      "thresholds": {"trend_adx": regime_rules.TREND_ADX,
-                                                                     "range_adx": regime_rules.RANGE_ADX}})
+# Regime evidence (regime.observation) was split up on 13 Dec 2026 (group 4): its trending / ranging, ADX and
+# straightness answers are Regime (ADX)'s, its direction is Trend direction's, ATR % and its percentile are
+# Volatility vs its average's, and band width, its percentile and the squeeze are the Bollinger Bands signal's.
 
 
 # ============================================================================ volume

@@ -50,6 +50,7 @@ FIELDS: dict[str, dict[str, dict]] = {
                        "change_pct": num("% from the previous close", -100), "body_vs_average": num("times the average body", 0),
                        "body_share_of_range": num("share of the candle's range", 0, 1)},
     "volatility.atr_trend@1": {"atr": num("price", 0), "atr_pct": num("% of price", 0),
+                               "atr_pct_percentile": num("percentile", 0, 100),
                                "ratio": num("times its average ATR", 0), "expanding": YES_NO},
     # ---- 📡 Sonar oscillators (signals_oscillators.py)
     "osc.wavetrend@1": {"wt1": num("WaveTrend points"), "wt2": num("WaveTrend points"),
@@ -123,7 +124,9 @@ FIELDS: dict[str, dict[str, dict]] = {
     "rsi.level@1": {"rsi": num("RSI (14)", 0, 100), "standard_score": STANDARD},
     "stochastic.level@1": {"stoch_k": num("Stochastic %K", 0, 100), "standard_score": STANDARD},
     "bollinger.position@1": {"position": num("0 = lower band, 1 = upper band"), "upper": num("price"),
-                             "lower": num("price"), "close": num("price", 0), "standard_score": STANDARD},
+                             "lower": num("price"), "close": num("price", 0), "standard_score": STANDARD,
+                             "band_width": num("ratio", 0), "band_width_percentile": num("percentile", 0, 100),
+                             "bands": label("compressed", "normal", "expanded")},
     "obv.balance@1": {"obv": num("volume"), "obv_average_20": num("volume"), "has_volume": YES_NO,
                       "balance_in_scaled_volumes": num("scaled volumes"), "standard_score": STANDARD},
     "volume.heavy_candle@1": {"volume_ratio": num("× average volume", 0), "body_share_of_range": num("share of range", -1, 1),
@@ -132,12 +135,6 @@ FIELDS: dict[str, dict[str, dict]] = {
     "trend.direction@1": {"": DIRECTION},
     "momentum.direction@1": {"": DIRECTION},
     "volume.cmf@1": {"": num("Chaikin money flow", -1, 1)},
-    "regime.observation@1": {
-        "state": label("trending", "ranging", "transitional"), "direction": DIRECTION, "in_transition": YES_NO,
-        "adx": num("ADX", 0, 100), "adx_change_5": num("ADX points"), "efficiency_ratio_20": num("ratio", 0, 1),
-        "atr_pct": num("% of price", 0), "atr_pct_percentile": num("percentile", 0, 100), "band_width": num("ratio", 0),
-        "band_width_percentile": num("percentile", 0, 100), "volatility": _other("label"),
-    },
     "structure.swings@1": {"structure": DIRECTION, "swings": _other("list of swings"), "tentative": _other("swing")},
     "mtf.alignment@1": {
         "timeframes.*.trend": DIRECTION, "timeframes.*.momentum": DIRECTION, "timeframes.*.timeframe": _other("timeframe"),
@@ -156,7 +153,9 @@ FIELDS: dict[str, dict[str, dict]] = {
         "support.*.mid": num("price", 0), "resistance.*.mid": num("price", 0),
     },
     # ---- whole-value readings used by the provided library (agreed plan, Stage A)
-    "regime.state@1": {"": label("trending", "ranging", "transitional")},
+    "regime.state@1": {"state": label("trending", "ranging", "transitional"), "change_pending": YES_NO,
+                       "adx": num("ADX", 0, 100), "adx_change_5": num("ADX points"),
+                       "candles_in_state": num("candles", 0), "straightness": num("0 = choppy, 1 = straight", 0, 1)},
     # ---- daily positioning (crypto; Coinalyze daily series)
     # ---- hourly positioning (crypto; Coinalyze hourly series and the liquidation-level estimate, 7 Dec 2026)
     "positioning.liquidations@1": {

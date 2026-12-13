@@ -50,7 +50,7 @@ SIGNAL_PLAN = {
     "mtf.alignment": "plus", "ichimoku.position": "plus", "stochastic.level": "plus", "bollinger.position": "plus",
     "volume.heavy_candle": "plus", "macd.level": "plus", "macd.acceleration": "plus", "obv.balance": "plus",
     "volume.cmf": "plus", "structure.swings": "plus", "shape.classic": "plus", "level.fvg": "plus", "level.avwap": "plus", "level.volume_profile": "plus", "regime.state": "plus",
-    "volatility.atr_trend": "plus", "regime.observation": "plus", "candle.shape": "plus", "move.seven_day": "plus", "momentum.direction": "plus",
+    "volatility.atr_trend": "plus", "candle.shape": "plus", "move.seven_day": "plus", "momentum.direction": "plus",
     "tides.tide": "plus", "tides.current": "plus", "tides.storm": "plus", "news.asset": "plus",
     "insights.analyst_momentum": "plus", "insights.target_room": "plus", "insights.insider_buying": "plus",
     "insights.earnings_drift": "plus",

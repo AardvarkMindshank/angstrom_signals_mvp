@@ -36,28 +36,51 @@ EVIDENCE = {
 }
 
 
+# Answers that look at a different thing from their signal's category (13 Dec 2026: the Bollinger Bands signal
+# also owns band width and the squeeze, which are volatility, not stretch).
+FIELD_CATEGORY = {("bollinger.position", f): "regime" for f in ("band_width", "band_width_percentile", "bands")}
+
+
+def _fields_read(doc: dict, key: str) -> set:
+    """The fields a document's rules read from the member `key`."""
+    out, stack = set(), [doc]
+    while stack:
+        node = stack.pop()
+        if isinstance(node, dict):
+            if node.get("member") == key and node.get("field"):
+                out.add(node["field"])
+            stack.extend(node.values())
+        elif isinstance(node, list):
+            stack.extend(node)
+    return out
+
+
 def _refs(doc: dict):
-    """(signal ref, pinned?) for every ingredient of a Group or Set document."""
+    """(signal ref, pinned?, fields its rules read) for every ingredient of a Group or Set document."""
     for m in doc.get("members") or []:
-        yield m.get("ref") or {}, False
+        yield m.get("ref") or {}, False, _fields_read(doc, m.get("key"))
     for g in doc.get("groups") or []:
         pinned = bool(g.get("subject"))
-        for m in (g.get("snapshot") or {}).get("members") or []:
-            yield m.get("ref") or {}, pinned
+        snap = g.get("snapshot") or {}
+        for m in snap.get("members") or []:
+            yield m.get("ref") or {}, pinned, _fields_read(snap, m.get("key"))
     for s in doc.get("standalone") or []:
-        yield s.get("ref") or {}, bool(s.get("subject"))
+        yield s.get("ref") or {}, bool(s.get("subject")), _fields_read(doc, s.get("key"))
 
 
 def of_doc(doc: dict | None) -> list[str]:
     """The perspective keys a Group or Set uses, in display order."""
     found = set()
-    for ref, pinned in _refs(doc or {}):
+    for ref, pinned, fields in _refs(doc or {}):
         try:
             definition = sl.REGISTRY.get(ref["id"], ref.get("version", 1))
         except Exception:
             continue
-        if definition.category in CATEGORY:
-            found.add(CATEGORY[definition.category])
+        special = {FIELD_CATEGORY[(definition.id, f)] for f in fields if (definition.id, f) in FIELD_CATEGORY}
+        plain = not fields or any((definition.id, f) not in FIELD_CATEGORY for f in fields)
+        for category in special | ({definition.category} if plain else set()):
+            if category in CATEGORY:
+                found.add(CATEGORY[category])
         if pinned or str(getattr(definition, "scope", "") or "").startswith("market:"):
             found.add("other")
     if (doc or {}).get("market_context"):
@@ -145,7 +168,7 @@ EXPLAIN = {
         "Many breakouts fail and fall back. One heavy-volume day can be news or a one-off."),
     "demo:squeeze": (
         "Unusually quiet trading.",
-        "Yes when the Bollinger bands are narrower than on 80% of days in the past year.",
+        "Yes when the Bollinger bands are narrower than on 80% of the last 252 daily candles.",
         "Quiet periods often come before bigger moves, so traders watch for the move that follows.",
         "It says nothing about which way the next move will go, or when."),
     "demo:range_low": (

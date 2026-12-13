@@ -7,7 +7,7 @@ import pytest
 from signal_library import REGISTRY, DataContext, SignalRef, evaluate
 from signal_library import engine, swings as sw
 from signal_library.core import CONFIRMED, INSUFFICIENT, OK
-from signal_library.signals_ta import chaikin_money_flow, efficiency_ratio, percentile_rank
+from signal_library.signals_ta import chaikin_money_flow, efficiency_ratio
 
 
 def setup_function(_):
@@ -203,10 +203,6 @@ def test_cmf_known_values():
 def test_efficiency_ratio_and_percentile():
     assert efficiency_ratio(pd.Series(np.arange(30.0)), 20) == pytest.approx(1.0)
     assert efficiency_ratio(pd.Series([1.0, 2.0] * 15), 20) == pytest.approx(0.0)
-    # 13 Dec 2026: the dashboard's rule (ta_core): today against the earlier values only, ties half, at least 60
-    assert percentile_rank(pd.Series(np.arange(100.0)), 100) == pytest.approx(100.0)
-    assert percentile_rank(pd.Series([1.0] * 70), 100) == pytest.approx(50.0)
-    assert percentile_rank(pd.Series(np.arange(50.0)), 100) is None
 
 
 # ----------------------------------------------------------------------------- signals end to end
@@ -247,7 +243,7 @@ def _ctx(missing=()):
 
 
 ALL_TA = ["momentum.direction", "ta.divergence.rsi", "ta.divergence.macd", "structure.swings", "structure.breaks",
-          "levels.zones", "regime.observation", "volume.cmf", "volume.relative", "trend.direction", "regime.state"]
+          "levels.zones", "volume.cmf", "volume.relative", "trend.direction", "regime.state"]
 
 
 @pytest.mark.parametrize("signal_id", ALL_TA)

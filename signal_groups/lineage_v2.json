@@ -29,9 +29,6 @@
       "derivatives",
       "price"
     ],
-    "regime.observation": [
-      "price"
-    ],
     "regime.state": [
       "price"
     ],

@@ -98,7 +98,7 @@ def studyable(doc: dict | None) -> tuple[bool, str]:
         return False, t("There is no saved Set to study.")
     if not (doc.get("groups") or doc.get("standalone") or doc.get("members")):
         return False, t("This Set has no parts yet.")
-    for ref, _ in perspectives._refs(doc):
+    for ref, _, _ in perspectives._refs(doc):
         tf = (ref or {}).get("timeframe", "1D")
         if tf not in ("1D", "1W"):
             return False, (t('It reads {tf} candles; studies use saved daily prices, so only Sets that read daily or weekly candles can be studied.', tf=tf))

@@ -192,7 +192,8 @@ because they measure different things and are never added together.
 
 **The asset card** above the chart notes a *pullback inside an uptrend* or a *rally inside a downtrend* when the
 provided Sets of those names say Yes, and shows context chips (🌊 daily range, 💪 trend strength, 🧭 regime,
-🔈 volume against usual) read from the Regime evidence and Relative volume signals. They describe how the asset
+🔈 volume against usual) read from the Regime (ADX), Trend direction, Volatility vs its average and Relative
+volume signals. They describe how the asset
 is moving, never which way it will go.
 
 **Freshness.** Prices are saved about every 5 minutes and sentiment about every 12 hours, for everyone.

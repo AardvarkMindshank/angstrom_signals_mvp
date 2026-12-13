@@ -101,6 +101,5 @@ def test_one_copy_used_everywhere():
 def test_rank_settings_at_their_minimum_still_answer():
     from signal_library import REGISTRY
     assert REGISTRY.get("positioning.funding", 1).params["lookback"].minimum >= 61
-    assert REGISTRY.get("regime.observation", 1).params["window"].minimum >= 60
     from signal_library.signals_market import _percentile
     assert _percentile(5.0, pd.Series(np.arange(61.0))) is not None

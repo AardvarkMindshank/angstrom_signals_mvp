@@ -57,7 +57,7 @@ See `docs/signal_library_catalogue.md` (generated from the registry, so it alway
 | Multi-timeframe | `trend.direction@1`, `momentum.direction@1`, `mtf.alignment@1` (per-timeframe table, counts, conflicts, momentum-against-trend; no score) |
 | Divergences | `ta.divergence.rsi@1`, `ta.divergence.macd@1` (regular and hidden, bullish and bearish; confirmed, developing, invalidated, expired) |
 | Structure and levels | `structure.swings@1` (HH/HL/LH/LL, tentative swings), `structure.breaks@1` (BOS / potential CHoCH), `levels.zones@1` (support/resistance zones with distance and retests) |
-| Regime | `regime.state@1` (existing rules unchanged), `regime.observation@1` (ADX and its change, efficiency ratio, ATR% and band-width percentiles, compression/expansion, in-transition flag) |
+| Regime | `regime.state@1` (trending/ranging, change pending, ADX and its change, candles in state, straightness). Since 13 Dec 2026 the old `regime.observation` is split up: ATR% percentile in `volatility.atr_trend@1`, band width, its percentile and the squeeze in `bollinger.position@1` (Bollinger Bands) |
 | Volume | `volume.cmf@1`, `volume.relative@1` |
 | Capital flows | `flows.btc_etf@1` (latest, 5- and 20-session sums, acceleration, per fund), `flows.stablecoin_supply@1` (7/30-day change, acceleration) |
 | Positioning (crypto) | `positioning.oi_price@1` (OI and price change, inferred build-up/unwinding, funding, long/short), `positioning.liquidations@1`, `positioning.liquidation_levels@1` (estimates); daily: `positioning.funding@1`, `positioning.long_short@1` (ranked against the last year; studyable) |

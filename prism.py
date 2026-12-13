@@ -463,11 +463,11 @@ def library_sets() -> dict[str, dict]:
                 {"member": "volume", "gte": 1.5}]}}},
         "demo:squeeze": {
             **base, "name": "Volatility squeeze",
-            "purpose": "The Bollinger bands are narrower than on 80% of days in the past year: unusually quiet "
-                       "trading. It says nothing about which way a later move would go.",
+            "purpose": "The Bollinger bands are narrower than on 80% of the last 252 daily candles: unusually "
+                       "quiet trading. It says nothing about which way a later move would go.",
             "groups": [],
-            "standalone": [_item("regime", "Regime evidence", "regime.observation", window=252)],
-            "decision": {"version": 1, "rule": {"member": "regime", "field": "band_width_percentile", "lte": 20}}},
+            "standalone": [_item("bands", "Bollinger Bands", "bollinger.position")],
+            "decision": {"version": 1, "rule": {"member": "bands", "field": "bands", "eq": "compressed"}}},
         "demo:range_low": {
             **base, "name": "Oversold in a range",
             "purpose": "The market is ranging (no clear trend), and RSI is 30 or lower or Stochastic %K is 20 or "
@@ -476,7 +476,7 @@ def library_sets() -> dict[str, dict]:
             "standalone": [_item("regime", "Regime (ADX)", "regime.state"),
                            _item("rsi", "RSI (14)", "rsi.level"), _item("stoch", "Stochastic %K", "stochastic.level")],
             "decision": {"version": 1, "rule": {"all": [
-                {"member": "regime", "eq": "ranging"},
+                {"member": "regime", "field": "state", "eq": "ranging"},
                 {"any": [{"member": "rsi", "field": "rsi", "lte": 30},
                          {"member": "stoch", "field": "stoch_k", "lte": 20}]}]}}},
         "demo:near_support": {
@@ -487,7 +487,7 @@ def library_sets() -> dict[str, dict]:
             "standalone": [_item("regime", "Regime (ADX)", "regime.state"),
                            _item("zones", "Support and resistance", "levels.zones")],
             "decision": {"version": 1, "rule": {"all": [
-                {"member": "regime", "eq": "ranging"},
+                {"member": "regime", "field": "state", "eq": "ranging"},
                 {"member": "zones", "field": "support.0.touches", "exists": True},   # no support zone below: No
                 {"member": "zones", "field": "support.0.distance_atr", "lte": 0.5}]}}},
         "demo:btc_filter": {

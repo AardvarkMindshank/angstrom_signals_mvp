@@ -56,18 +56,20 @@ def test_same_numbers_bands_and_coverage_as_before_at_many_cutoffs():
             assert new["readings"] == old["readings"]
             assert gr.flat_fields(new)["trend"] == v2.flat_fields(old)["trend"]
             checked += 1
-            # The context chips now read the Regime evidence and Relative volume signals: the same measurements,
-            # rounded by the signals (percentile to 0.1 and its window counted slightly differently).
+            # The context chips now read Regime (ADX), Trend direction, Volatility vs its average and Relative volume
+            # (13 Dec 2026): the same measurements, rounded by the signals. The volatility signal needs 62
+            # candles; after that it can answer where the old chip could not (a value where the old was None).
             nc, oc = new["context"], old["context"]
             assert nc["warnings"] == oc["warnings"]
-            if pos < 60:                # the regime signal needs about 50 bars; until then the chips say so
-                assert nc["volatility"]["atr_pct"] is None or nc["regime"] == oc["regime"]
+            if pos >= 30 or nc["regime"] is not None:    # Regime (ADX) answers from 30 closed candles
+                assert nc["regime"] == oc["regime"], (kind, pos)
+            if pos < 62:                # the volatility signal needs 3 x 14 + 20 candles; until then it says so
                 continue
-            assert nc["regime"] == oc["regime"]
             assert nc["trend_strength"]["label"] == oc["trend_strength"]["label"]
-            for a, b in ((nc["volatility"]["atr_pct"], oc["volatility"]["atr_pct"]),
-                         (nc["participation"]["volume_ratio"], oc["participation"]["volume_ratio"])):
-                assert (a is None) == (b is None) and (a is None or abs(a - b) <= max(1e-3, 1e-4 * abs(b)))
+            a, b = nc["volatility"]["atr_pct"], oc["volatility"]["atr_pct"]
+            assert b is None or (a is not None and abs(a - b) <= max(1e-3, 1e-4 * abs(b)))
+            a, b = nc["participation"]["volume_ratio"], oc["participation"]["volume_ratio"]
+            assert (a is None) == (b is None) and (a is None or abs(a - b) <= max(1e-3, 1e-4 * abs(b)))
             if oc["volatility"]["percentile"] is not None:
                 assert abs(nc["volatility"]["percentile"] - oc["volatility"]["percentile"]) < 1.5
     assert checked > 50

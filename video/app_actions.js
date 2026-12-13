@@ -1308,7 +1308,7 @@ module.exports = {
       await h.moveTo(900, 420, 1400);
     },
     state: async (h) => {
-      const m = h.page.locator("main").getByText("Market state", { exact: false }).first();
+      const m = h.page.locator("main").getByText("Regime", { exact: false }).first();
       if (await m.count()) { await h.spot(m.locator("xpath=.."), 6); await h.glide(m, 400); await h.wait(2000); await h.unspot(); }
     },
     behind: async (h) => {

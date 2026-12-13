@@ -113,18 +113,24 @@ def stored_context(frame: pd.DataFrame, kind: str, now: datetime | None = None, 
     return ctx, pd.Timestamp(done.index[-1])
 
 
-CONTEXT_REFS = (("regime.observation", {"window": v2.DEFINITIONS["percentile_window"]}), ("volume.relative", {}))
+# 13 Dec 2026 (group 4): each answer from the one signal that owns it (Regime evidence was split up)
+CONTEXT_REFS = (("regime.state", {}), ("trend.direction", {}), ("volatility.atr_trend", {}), ("volume.relative", {}))
 
 
 def context_from_signals(ctx, kind: str, warnings: list | None = None) -> dict:
     """The non-directional context beside the readings (daily range, trend strength, regime, volume against usual),
-    read from the Regime evidence and Relative volume signals, in the shape the asset card draws."""
+    read from the Regime (ADX), Trend direction, Volatility vs its average and Relative volume signals, in the shape
+    the asset card draws."""
     import signal_library as sl
 
     refs = [sl.SignalRef.make(sl.REGISTRY.get(i, 1), "1D", **params) for i, params in CONTEXT_REFS]
     got = sl.evaluate(refs, ctx)
-    regime_sig, volume_sig = (got[r.instance_key] for r in refs)
-    obs = regime_sig.value if regime_sig.status == "ok" and isinstance(regime_sig.value, dict) else {}
+    regime_sig, trend_sig, vol_sig, volume_sig = (got[r.instance_key] for r in refs)
+    ok = lambda s: s.value if s.status == "ok" and isinstance(s.value, dict) else {}   # noqa: E731
+    reg, vol = ok(regime_sig), ok(vol_sig)
+    direction = trend_sig.value if trend_sig.status == "ok" else "mixed"    # no 50-candle average yet: as regime
+    obs = {"state": reg.get("state"), "direction": direction, "adx": reg.get("adx"),
+           "atr_pct": vol.get("atr_pct"), "atr_pct_percentile": vol.get("atr_pct_percentile")}
     pct, adx = obs.get("atr_pct_percentile"), obs.get("adx")
     stock = not str(kind).lower().startswith("crypto")
     strong, weak = v2.DEFINITIONS["adx_strong"], v2.DEFINITIONS["adx_weak"]

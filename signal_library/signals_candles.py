@@ -181,21 +181,28 @@ def candle_shape(ctx, timeframe, params):
     params={"length": Param(14, "int", 2, 100, doc="candles in the ATR (Wilder's average of the true range)"),
             "average": Param(20, "int", 2, 200, doc="candles in the average ATR it is compared with")},
     calculation=("On the last closed candle: atr = ATR(`length`) as TradingView's ta.atr (Wilder's average of the true "
-                 "range); atr_pct = ATR as % of the close; ratio = ATR / its simple average over `average` candles; "
-                 "expanding = yes when the ratio is above 1 (ATR above its average)."),
-    interpretation="Whether the asset is moving more than it has lately (expanding) or less. Descriptive.",
-    limitations="A single large candle lifts ATR for a while; ratios near 1 flip back and forth.",
+                 "range); atr_pct = ATR as % of the close; atr_pct_percentile = where atr_pct sits among up to 252 "
+                 "earlier candles (earlier candles only, ties count half, at least 60); ratio = ATR / its simple "
+                 "average over `average` candles; expanding = yes when the ratio is above 1 (ATR above its average)."),
+    interpretation=("Whether the asset is moving more than usual: the percentile compares with up to the last 252 "
+                    "candles (about a year of stock trading days, 8 months of crypto days), the ratio with the last "
+                    "few weeks. The asset page's volatility box reads the percentile. Descriptive."),
+    limitations=("A single large candle lifts ATR for a while; ratios near 1 flip back and forth. On stocks an "
+                 "earnings gap lifts ATR, and its percentile, for about 14 candles."),
 )
 def atr_trend(ctx, timeframe, params):
     length, n = params["length"], params["average"]
     frame, loaded, failed = closed_candles(ctx, timeframe, length * 3 + n)
     if failed:
         return failed
-    atr = wilder_atr(frame, length)
+    # ATR 14 is the readings' own column (worked out over the whole loaded history, so a slice reads the same value)
+    atr = frame["atr"] if length == 14 and "atr" in frame.columns else wilder_atr(frame, length)
     a, mean = _num(atr.iloc[-1]), _num(atr.rolling(n).mean().iloc[-1])
     close = _num(frame["close"].iloc[-1])
     if None in (a, mean, close) or not mean:
         return SignalResult(ref={}, subject=ctx.subject, status=INSUFFICIENT, notes=["ATR is not ready yet."])
-    value = {"atr": _r(a), "atr_pct": _r(a / close * 100) if close else None, "ratio": _r(a / mean),
+    pct = ta_core.percentile((atr / frame["close"] * 100).dropna())
+    value = {"atr": _r(a), "atr_pct": _r(a / close * 100) if close else None,
+             "atr_pct_percentile": None if pct is None else round(pct, 1), "ratio": _r(a / mean),
              "expanding": bool(a > mean)}
     return _ok(ctx, loaded, timeframe, frame, value, {"length": length, "average_of": n, "average_atr": _r(mean)})

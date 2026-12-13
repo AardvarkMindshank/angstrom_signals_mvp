@@ -13,7 +13,7 @@ import { MK, stateOf } from "./TradesD.jsx";
 
 // 📈 One trade's own page (29 Nov 2026, approved mock-up E): its purpose and result, the price while it was held with
 // the take-profit, the stop, the entry and the planned exit (shaded where it was held past the plan, with the high and
-// what was given back from it), your daily log on those days, then Time held, Way to the target, Stop, Market state,
+// what was given back from it), your daily log on those days, then Time held, Way to the target, Stop, Regime,
 // and your note. Address: #journal/trades/trade/<t + trade id | p + open position id>.
 const loc = () => ({ "zh-CN": "zh-CN", "pt-BR": "pt-BR", th: "th-TH-u-ca-gregory" }[lang] || lang || "en");
 const dShort = (d) => new Intl.DateTimeFormat(loc(), { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(d + "T12:00:00Z"));
@@ -119,7 +119,7 @@ export default function TradeDetail({ account, tref }) {
           })() : <span className="m">{T("No stop set.")} {!sl && <button type="button" className="linkish" onClick={() => setSheet(true)}>{T("Add one")}</button>}</span>}
         </div>
         <div className="tdc">
-          <span className="tdct"><Icon n="chart-line" size={18} />{T("Market state")}</span>
+          <span className="tdct"><Icon n="chart-line" size={18} />{T("Regime")}</span>
           {(() => {
             const sa = stateOf(t.entry || mk.a), sb = stateOf(t.exit || mk.b);
             if (!sa && !sb) return <span className="m">{T("MarketNavi doesn't follow this asset.")}</span>;

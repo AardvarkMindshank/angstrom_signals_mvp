@@ -11,7 +11,7 @@
         "source_config": "starter:trend-confirmation",
         "source_version": 1,
         "source_owner": null,
-        "content_sha256": "e658228beb9676ed27af245f58af6ff592fb4b84f6f5227eb984a0f11793ef7c",
+        "content_sha256": "abd05c3e975ffe2d1cd58e12a6913006852e80a1f1a0f91ab27f850ea6d32e6d",
         "captured_at": "2026-11-03T00:00:00Z",
         "audience_ceiling": "public",
         "computed_by": "server"
@@ -113,12 +113,11 @@
             "key": "regime_1d",
             "label": "Daily regime",
             "ref": {
-              "id": "regime.observation",
+              "id": "regime.state",
               "version": 1,
               "timeframe": "1D",
               "params": {
-                "confirm": 3,
-                "window": 250
+                "confirm": 3
               }
             },
             "role": "condition",

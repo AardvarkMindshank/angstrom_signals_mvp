@@ -1524,7 +1524,7 @@
     },
     {
      "category": "regime",
-     "instance": "regime.observation@1:1D:b9cefe43bb",
+     "instance": "regime.state@1:1D:6be324f659",
      "key": "regime_1d",
      "label": "Daily regime",
      "lineage": [
@@ -1542,17 +1542,16 @@
         "trend_adx": 25.0
        }
       },
-      "instance_key": "regime.observation@1:1D:b9cefe43bb",
+      "instance_key": "regime.state@1:1D:6be324f659",
       "notes": [],
       "observed_at": "2026-11-02T08:00:00+00:00",
       "provenance": [
        "test"
       ],
       "ref": {
-       "id": "regime.observation",
+       "id": "regime.state",
        "params": {
-        "confirm": 3,
-        "window": 250
+        "confirm": 3
        },
        "timeframe": "1D",
        "version": 1
@@ -1563,15 +1562,10 @@
       "value": {
        "adx": 27.155553,
        "adx_change_5": 1.086261,
-       "atr_pct": 0.799456,
-       "atr_pct_percentile": 9.2,
-       "band_width": 0.052237,
-       "band_width_percentile": 29.6,
-       "direction": "up",
-       "efficiency_ratio_20": 0.239,
-       "in_transition": false,
+       "candles_in_state": 8,
+       "change_pending": false,
        "state": "trending",
-       "volatility": "normal"
+       "straightness": 0.239
       }
      }
     }
@@ -1726,7 +1720,7 @@
      "audience_ceiling": "public",
      "captured_at": "2026-11-03T00:00:00Z",
      "computed_by": "server",
-     "content_sha256": "e658228beb9676ed27af245f58af6ff592fb4b84f6f5227eb984a0f11793ef7c",
+     "content_sha256": "abd05c3e975ffe2d1cd58e12a6913006852e80a1f1a0f91ab27f850ea6d32e6d",
      "source_config": "starter:trend-confirmation",
      "source_owner": null,
      "source_version": 1
@@ -2023,7 +2017,7 @@
       },
       {
        "category": "regime",
-       "instance": "regime.observation@1:1D:b9cefe43bb",
+       "instance": "regime.state@1:1D:6be324f659",
        "key": "regime_1d",
        "label": "Daily regime",
        "lineage": [
@@ -2041,17 +2035,16 @@
           "trend_adx": 25.0
          }
         },
-        "instance_key": "regime.observation@1:1D:b9cefe43bb",
+        "instance_key": "regime.state@1:1D:6be324f659",
         "notes": [],
         "observed_at": "2026-11-02T08:00:00+00:00",
         "provenance": [
          "test"
         ],
         "ref": {
-         "id": "regime.observation",
+         "id": "regime.state",
          "params": {
-          "confirm": 3,
-          "window": 250
+          "confirm": 3
          },
          "timeframe": "1D",
          "version": 1
@@ -2062,15 +2055,10 @@
         "value": {
          "adx": 27.155553,
          "adx_change_5": 1.086261,
-         "atr_pct": 0.799456,
-         "atr_pct_percentile": 9.2,
-         "band_width": 0.052237,
-         "band_width_percentile": 29.6,
-         "direction": "up",
-         "efficiency_ratio_20": 0.239,
-         "in_transition": false,
+         "candles_in_state": 8,
+         "change_pending": false,
          "state": "trending",
-         "volatility": "normal"
+         "straightness": 0.239
         }
        }
       }
@@ -5503,230 +5491,16 @@
    "unit": "% and labels",
    "value": null
   },
-  "regime.observation@1:15m:3f8ae285eb": {
-   "available_at": "2026-11-03T08:00:00+00:00",
-   "backfilled": false,
-   "confirmation": "confirmed",
-   "evidence": {
-    "raw_state_now": "trending",
-    "thresholds": {
-     "range_adx": 20.0,
-     "trend_adx": 25.0
-    }
-   },
-   "instance_key": "regime.observation@1:15m:3f8ae285eb",
-   "notes": [],
-   "observed_at": "2026-11-03T07:45:00+00:00",
-   "provenance": [
-    "test"
-   ],
-   "ref": {
-    "id": "regime.observation",
-    "params": {
-     "confirm": 3,
-     "window": 250
-    },
-    "timeframe": "15m",
-    "version": 1
-   },
-   "status": "ok",
-   "subject": "crypto:bitcoin",
-   "unit": "mixed (labelled fields)",
-   "value": {
-    "adx": 27.155553,
-    "adx_change_5": 1.086261,
-    "atr_pct": 0.799456,
-    "atr_pct_percentile": 9.2,
-    "band_width": 0.052237,
-    "band_width_percentile": 29.6,
-    "direction": "up",
-    "efficiency_ratio_20": 0.239,
-    "in_transition": false,
-    "state": "trending",
-    "volatility": "normal"
-   }
-  },
-  "regime.observation@1:1D:b9cefe43bb": {
-   "available_at": "2026-11-03T08:00:00+00:00",
-   "backfilled": false,
-   "confirmation": "confirmed",
-   "evidence": {
-    "raw_state_now": "trending",
-    "thresholds": {
-     "range_adx": 20.0,
-     "trend_adx": 25.0
-    }
-   },
-   "instance_key": "regime.observation@1:1D:b9cefe43bb",
-   "notes": [],
-   "observed_at": "2026-11-02T08:00:00+00:00",
-   "provenance": [
-    "test"
-   ],
-   "ref": {
-    "id": "regime.observation",
-    "params": {
-     "confirm": 3,
-     "window": 250
-    },
-    "timeframe": "1D",
-    "version": 1
-   },
-   "status": "ok",
-   "subject": "crypto:bitcoin",
-   "unit": "mixed (labelled fields)",
-   "value": {
-    "adx": 27.155553,
-    "adx_change_5": 1.086261,
-    "atr_pct": 0.799456,
-    "atr_pct_percentile": 9.2,
-    "band_width": 0.052237,
-    "band_width_percentile": 29.6,
-    "direction": "up",
-    "efficiency_ratio_20": 0.239,
-    "in_transition": false,
-    "state": "trending",
-    "volatility": "normal"
-   }
-  },
-  "regime.observation@1:1W:432d95fa11": {
-   "available_at": "2026-11-03T08:00:00+00:00",
-   "backfilled": false,
-   "confirmation": "confirmed",
-   "evidence": {
-    "raw_state_now": "trending",
-    "thresholds": {
-     "range_adx": 20.0,
-     "trend_adx": 25.0
-    }
-   },
-   "instance_key": "regime.observation@1:1W:432d95fa11",
-   "notes": [],
-   "observed_at": "2026-10-27T08:00:00+00:00",
-   "provenance": [
-    "test"
-   ],
-   "ref": {
-    "id": "regime.observation",
-    "params": {
-     "confirm": 3,
-     "window": 250
-    },
-    "timeframe": "1W",
-    "version": 1
-   },
-   "status": "ok",
-   "subject": "crypto:bitcoin",
-   "unit": "mixed (labelled fields)",
-   "value": {
-    "adx": 27.155553,
-    "adx_change_5": 1.086261,
-    "atr_pct": 0.799456,
-    "atr_pct_percentile": 9.2,
-    "band_width": 0.052237,
-    "band_width_percentile": 29.6,
-    "direction": "up",
-    "efficiency_ratio_20": 0.239,
-    "in_transition": false,
-    "state": "trending",
-    "volatility": "normal"
-   }
-  },
-  "regime.observation@1:1h:7b9aa95561": {
-   "available_at": "2026-11-03T08:00:00+00:00",
-   "backfilled": false,
-   "confirmation": "confirmed",
-   "evidence": {
-    "raw_state_now": "trending",
-    "thresholds": {
-     "range_adx": 20.0,
-     "trend_adx": 25.0
-    }
-   },
-   "instance_key": "regime.observation@1:1h:7b9aa95561",
-   "notes": [],
-   "observed_at": "2026-11-03T07:00:00+00:00",
-   "provenance": [
-    "test"
-   ],
-   "ref": {
-    "id": "regime.observation",
-    "params": {
-     "confirm": 3,
-     "window": 250
-    },
-    "timeframe": "1h",
-    "version": 1
-   },
-   "status": "ok",
-   "subject": "crypto:bitcoin",
-   "unit": "mixed (labelled fields)",
-   "value": {
-    "adx": 27.155553,
-    "adx_change_5": 1.086261,
-    "atr_pct": 0.799456,
-    "atr_pct_percentile": 9.2,
-    "band_width": 0.052237,
-    "band_width_percentile": 29.6,
-    "direction": "up",
-    "efficiency_ratio_20": 0.239,
-    "in_transition": false,
-    "state": "trending",
-    "volatility": "normal"
-   }
-  },
-  "regime.observation@1:4h:6a46364097": {
-   "available_at": "2026-11-03T08:00:00+00:00",
-   "backfilled": false,
-   "confirmation": "confirmed",
-   "evidence": {
-    "raw_state_now": "trending",
-    "thresholds": {
-     "range_adx": 20.0,
-     "trend_adx": 25.0
-    }
-   },
-   "instance_key": "regime.observation@1:4h:6a46364097",
-   "notes": [],
-   "observed_at": "2026-11-03T04:00:00+00:00",
-   "provenance": [
-    "test"
-   ],
-   "ref": {
-    "id": "regime.observation",
-    "params": {
-     "confirm": 3,
-     "window": 250
-    },
-    "timeframe": "4h",
-    "version": 1
-   },
-   "status": "ok",
-   "subject": "crypto:bitcoin",
-   "unit": "mixed (labelled fields)",
-   "value": {
-    "adx": 27.155553,
-    "adx_change_5": 1.086261,
-    "atr_pct": 0.799456,
-    "atr_pct_percentile": 9.2,
-    "band_width": 0.052237,
-    "band_width_percentile": 29.6,
-    "direction": "up",
-    "efficiency_ratio_20": 0.239,
-    "in_transition": false,
-    "state": "trending",
-    "volatility": "normal"
-   }
-  },
   "regime.state@1:15m:2b047134b9": {
    "available_at": "2026-11-03T08:00:00+00:00",
    "backfilled": false,
    "confirmation": "confirmed",
    "evidence": {
-    "adx": 27.155553,
-    "candles_in_state": 8,
-    "direction": "up",
-    "raw_state_now": "trending"
+    "raw_state_now": "trending",
+    "thresholds": {
+     "range_adx": 20.0,
+     "trend_adx": 25.0
+    }
    },
    "instance_key": "regime.state@1:15m:2b047134b9",
    "notes": [],
@@ -5744,18 +5518,26 @@
    },
    "status": "ok",
    "subject": "crypto:bitcoin",
-   "unit": "label",
-   "value": "trending"
+   "unit": "mixed (labelled fields)",
+   "value": {
+    "adx": 27.155553,
+    "adx_change_5": 1.086261,
+    "candles_in_state": 8,
+    "change_pending": false,
+    "state": "trending",
+    "straightness": 0.239
+   }
   },
   "regime.state@1:1D:6be324f659": {
    "available_at": "2026-11-03T08:00:00+00:00",
    "backfilled": false,
    "confirmation": "confirmed",
    "evidence": {
-    "adx": 27.155553,
-    "candles_in_state": 8,
-    "direction": "up",
-    "raw_state_now": "trending"
+    "raw_state_now": "trending",
+    "thresholds": {
+     "range_adx": 20.0,
+     "trend_adx": 25.0
+    }
    },
    "instance_key": "regime.state@1:1D:6be324f659",
    "notes": [],
@@ -5773,18 +5555,26 @@
    },
    "status": "ok",
    "subject": "crypto:bitcoin",
-   "unit": "label",
-   "value": "trending"
+   "unit": "mixed (labelled fields)",
+   "value": {
+    "adx": 27.155553,
+    "adx_change_5": 1.086261,
+    "candles_in_state": 8,
+    "change_pending": false,
+    "state": "trending",
+    "straightness": 0.239
+   }
   },
   "regime.state@1:1W:264d40bda3": {
    "available_at": "2026-11-03T08:00:00+00:00",
    "backfilled": false,
    "confirmation": "confirmed",
    "evidence": {
-    "adx": 27.155553,
-    "candles_in_state": 8,
-    "direction": "up",
-    "raw_state_now": "trending"
+    "raw_state_now": "trending",
+    "thresholds": {
+     "range_adx": 20.0,
+     "trend_adx": 25.0
+    }
    },
    "instance_key": "regime.state@1:1W:264d40bda3",
    "notes": [],
@@ -5802,18 +5592,26 @@
    },
    "status": "ok",
    "subject": "crypto:bitcoin",
-   "unit": "label",
-   "value": "trending"
+   "unit": "mixed (labelled fields)",
+   "value": {
+    "adx": 27.155553,
+    "adx_change_5": 1.086261,
+    "candles_in_state": 8,
+    "change_pending": false,
+    "state": "trending",
+    "straightness": 0.239
+   }
   },
   "regime.state@1:1h:5d360f2a7d": {
    "available_at": "2026-11-03T08:00:00+00:00",
    "backfilled": false,
    "confirmation": "confirmed",
    "evidence": {
-    "adx": 27.155553,
-    "candles_in_state": 8,
-    "direction": "up",
-    "raw_state_now": "trending"
+    "raw_state_now": "trending",
+    "thresholds": {
+     "range_adx": 20.0,
+     "trend_adx": 25.0
+    }
    },
    "instance_key": "regime.state@1:1h:5d360f2a7d",
    "notes": [],
@@ -5831,18 +5629,26 @@
    },
    "status": "ok",
    "subject": "crypto:bitcoin",
-   "unit": "label",
-   "value": "trending"
+   "unit": "mixed (labelled fields)",
+   "value": {
+    "adx": 27.155553,
+    "adx_change_5": 1.086261,
+    "candles_in_state": 8,
+    "change_pending": false,
+    "state": "trending",
+    "straightness": 0.239
+   }
   },
   "regime.state@1:4h:7570b4b2e3": {
    "available_at": "2026-11-03T08:00:00+00:00",
    "backfilled": false,
    "confirmation": "confirmed",
    "evidence": {
-    "adx": 27.155553,
-    "candles_in_state": 8,
-    "direction": "up",
-    "raw_state_now": "trending"
+    "raw_state_now": "trending",
+    "thresholds": {
+     "range_adx": 20.0,
+     "trend_adx": 25.0
+    }
    },
    "instance_key": "regime.state@1:4h:7570b4b2e3",
    "notes": [],
@@ -5860,8 +5666,15 @@
    },
    "status": "ok",
    "subject": "crypto:bitcoin",
-   "unit": "label",
-   "value": "trending"
+   "unit": "mixed (labelled fields)",
+   "value": {
+    "adx": 27.155553,
+    "adx_change_5": 1.086261,
+    "candles_in_state": 8,
+    "change_pending": false,
+    "state": "trending",
+    "straightness": 0.239
+   }
   },
   "structure.breaks@1:15m:d69ea1c896": {
    "available_at": "2026-11-03T08:00:00+00:00",

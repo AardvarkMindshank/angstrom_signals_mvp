@@ -29,7 +29,7 @@
   },
   {
    "id": "regime",
-   "screen": "Regime: Regime evidence",
+   "screen": "Regime: Regime (ADX) and Bollinger Bands",
    "say": "Regime asks: what kind of market is this? Trending or ranging, | and is volatility compressed or expanding? The same setup can mean different things in each."
   },
   {

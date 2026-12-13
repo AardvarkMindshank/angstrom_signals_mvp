@@ -132,7 +132,7 @@ def test_regime_signal_matches_existing_regime_rules():
     ref = SignalRef.make(REGISTRY.get("regime.state"), "4h")
     result = evaluate([ref], _ctx(frame))[ref.instance_key]
     expected = regime.regime_series(frame.iloc[:-1].iloc[-120:])["state"].iloc[-1]
-    assert result.value == expected == "trending"
+    assert result.value["state"] == expected == "trending"
 
 
 def test_catalogue_documents_every_signal():

@@ -39,7 +39,7 @@
   },
   {
    "id": "veto",
-   "screen": "Adding Regime evidence as a Condition, then + Veto: \"Daily regime is ranging\"",
+   "screen": "Adding Regime (ADX) as a Condition, then + Veto: \"Daily regime is ranging\"",
    "say": "Vetoes protect you from the wrong conditions. | Here, if the daily market is ranging, every label becomes Vetoed."
   },
   {

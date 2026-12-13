@@ -49,7 +49,7 @@ TOOLS = [
                     "prices (the last finished day; other candle sizes from live market data). Give signal ids from the "
                     "Signals list (e.g. 'osc.stoch_rsi', 'sonar.markers', 'trend.direction'); without any, a standard "
                     "dozen are read. It also returns 'as_the_app_shows': Trend, Stretch, Flow, the news mood, price and "
-                    "market state exactly as the asset's page shows them. Always quote those when you give them, so "
+                    "Regime exactly as the asset's page shows them. Always quote those when you give them, so "
                     "what you say matches the app.",
      "input_schema": {"type": "object", "properties": {
          "asset": {"type": "string", "description": "The app key (Crypto|bitcoin, Stock|AAPL), or a name or ticker"},

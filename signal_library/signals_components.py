@@ -15,6 +15,8 @@ from __future__ import annotations
 
 import math
 
+import ta_core
+
 import signals_v2 as v2
 
 from .core import CONFIRMED, INSUFFICIENT, OBSERVATION, OK, SCOPE_ASSET, TIMEFRAMES, SignalDefinition, SignalResult, REGISTRY
@@ -88,9 +90,17 @@ def _natives_stoch(row, frame, readings):
 
 
 def _natives_bollinger(row, frame, readings):
-    up, lo = v2._col(frame, "BBU_"), v2._col(frame, "BBL_")
+    up, lo, mid = v2._col(frame, "BBU_"), v2._col(frame, "BBL_"), v2._col(frame, "BBM_")
     out = {"position": _r(readings.get("bb_position")), "upper": _num(row.get(up)) if up else None,
            "lower": _num(row.get(lo)) if lo else None, "close": _num(row.get("close"))}
+    # band width and the squeeze (13 Dec 2026, from Regime evidence): width = (upper - lower) / middle; its
+    # percentile among up to a year of earlier candles (ta_core's rule); compressed below 20, expanded above 80
+    width = ((frame[up] - frame[lo]) / frame[mid].replace(0, float("nan"))) if up and lo and mid else None
+    pct = ta_core.percentile(width.dropna()) if width is not None else None
+    out.update({"band_width": _num(width.iloc[-1]) if width is not None else None,
+                "band_width_percentile": None if pct is None else round(pct, 1),
+                "bands": None if pct is None else
+                ("compressed" if pct < 20 else "expanded" if pct > 80 else "normal")})
     return out, out["position"]
 
 
@@ -117,50 +127,56 @@ SPECS = (
     # id, component, natives, name, category, unit, calculation, interpretation, limitations
     ("ma.position", "moving_averages", _natives_ma, "Moving averages (50, 200)", "trend", "% and ATRs",
      "Close against the 50- and 200-candle simple moving averages: the gap in % and in ATR(14) units.",
-     "How far price sits above or below its longer averages. The standard score (dashboard Trend part) averages "
+     "How far price sits above or below its longer averages. The standard score (Trend reading) averages "
      "tanh(distance / (ATR x 0.5 x sqrt(length))) over the two averages.",
      "Averages lag. Without 200 candles of history only the 50 is used."),
     ("ichimoku.position", "ichimoku", _natives_ichimoku, "Ichimoku cloud position", "trend", "label and ATRs",
      "Close above, inside or below the Ichimoku cloud; the distance outside it and the Tenkan-Kijun gap, in ATR(14).",
-     "Where price sits relative to the cloud. The standard score (dashboard Trend part) is 0 inside the cloud and "
+     "Where price sits relative to the cloud. The standard score (Trend reading) is 0 inside the cloud and "
      "grows with distance outside it, averaged with the Tenkan-Kijun gap (both scaled by 3 ATRs).",
      "The cloud is plotted 26 candles ahead from past prices; it needs about 78 candles of history."),
     ("macd.level", "macd", _natives_macd, "MACD line", "trend", "price and ATRs",
      "MACD(12, 26) line: the 12-candle EMA minus the 26-candle EMA, and the same in ATR(14) units.",
-     "Whether the shorter average is above the longer one, and by how much. Standard score (dashboard Trend part): "
+     "Whether the shorter average is above the longer one, and by how much. Standard score (Trend reading): "
      "tanh(line / ATR).",
      "EMAs depend slightly on how much history was loaded."),
     ("macd.acceleration", "macd_acceleration", _natives_macd_accel, "MACD histogram", "momentum", "price and ATRs",
      "MACD histogram (line minus its 9-candle signal), and the same in quarter-ATR units.",
-     "Whether momentum is speeding up or slowing. Standard score (dashboard Stretch part): tanh(histogram / (ATR/4)).",
+     "Whether momentum is speeding up or slowing. Standard score (Stretch reading): tanh(histogram / (ATR/4)).",
      "Turns often in ranges."),
     ("move.seven_day", "momentum", _natives_momentum, "7-candle move", "momentum", "% and expected moves",
      "Close-to-close change over 7 candles, and the same change in units of the expected move (ATR% x sqrt(7)).",
-     "How large the recent move is for this asset. Standard score (dashboard Stretch part): tanh(change / expected).",
+     "How large the recent move is for this asset. Standard score (Stretch reading): tanh(change / expected).",
      "On daily candles this is the 7-day move; on other timeframes it is 7 of those candles."),
     ("rsi.level", "rsi", _natives_rsi, "RSI (14)", "momentum", "0-100",
      "Relative Strength Index over 14 candles.",
-     "How strongly recent closes have risen versus fallen. Standard score (dashboard Stretch part): "
+     "How strongly recent closes have risen versus fallen. Standard score (Stretch reading): "
      "(RSI - 50) / 30, clipped to -1..+1 (80 = +1, 20 = -1).",
      "Stays stretched for long periods in strong trends."),
     ("stochastic.level", "stochastic", _natives_stoch, "Stochastic %K (14, 3)", "momentum", "0-100",
      "Stochastic %K: where the close sits within the 14-candle high-low range, smoothed.",
-     "Near 100: closing near recent highs. Standard score (dashboard Stretch part): (%K - 50) / 50.",
+     "Near 100: closing near recent highs. Standard score (Stretch reading): (%K - 50) / 50.",
      "Very sensitive in ranges; reaches extremes easily."),
-    ("bollinger.position", "bollinger", _natives_bollinger, "Bollinger position (20, 2)", "momentum",
-     "0 = lower band, 1 = upper band",
-     "Where the close sits between the 20-candle Bollinger bands (2 standard deviations).",
-     "Near 1: at the upper band. Standard score (dashboard Stretch part): tanh(2 x (position - 0.5)).",
-     "Bands widen in volatile periods, so the same position means a different move."),
+    ("bollinger.position", "bollinger", _natives_bollinger, "Bollinger Bands (20, 2)", "momentum",
+     "mixed (labelled fields)",
+     "Where the close sits between the 20-candle Bollinger bands (2 standard deviations): 0 = lower band, 1 = upper "
+     "band. Band width = (upper - lower) / middle, and its percentile among up to 252 earlier candles (earlier "
+     "candles only, ties count half, at least 60); bands = compressed below the 20th percentile (the squeeze), "
+     "expanded above the 80th, else normal.",
+     "Near 1: at the upper band. A compressed band (the squeeze) means unusually quiet trading; it says nothing "
+     "about which way a later move goes. Standard score (Stretch reading): tanh(2 x (position - 0.5)).",
+     "Bands widen in volatile periods, so the same position means a different move. The percentile needs 60 "
+     "earlier candles. Band width uses closes only; overnight gaps count only through the close, so it can read "
+     "calm while ATR reads high."),
     ("obv.balance", "obv", _natives_obv, "On-balance volume balance", "volume", "scaled volumes",
      "On-balance volume minus its 20-candle average, in average-candle volumes x sqrt(20).",
-     "Whether volume has recently come on up-candles or down-candles. Standard score (dashboard Flow part): "
+     "Whether volume has recently come on up-candles or down-candles. Standard score (Flow reading): "
      "tanh(balance).",
      "Needs a source with real volume; crypto volume differs by venue."),
     ("volume.heavy_candle", "heavy_volume", _natives_heavy, "Heavy-volume candle", "volume", "ratio and share",
      "The last candle's volume against its 20-candle average, its body as a share of its range, and how heavy it "
      "counts (1x average = 0, 2x or more = 1).",
-     "A big candle on big volume. Standard score (dashboard Flow part): heaviness x body share, clipped to -1..+1.",
+     "A big candle on big volume. Standard score (Flow reading): heaviness x body share, clipped to -1..+1.",
      "One candle only; needs real volume."),
 )
 

@@ -101,7 +101,7 @@ TOPICS = {
             ("derivatives", mark("Derivatives and conditions"), [
                 mark("For coins: funding, open interest, liquidations and where they cluster."),
                 mark("For stocks: earnings dates, options positioning, max pain and short interest."),
-                mark("Conditions: the market regime and volatility now."),
+                mark("Conditions: the regime and volatility now."),
             ], mark("These describe positioning; none is a timing signal on its own."), ("asset/Crypto%7Cbitcoin/derivatives", 'section:has-text("Liquidation map")'), "a4-derivatives"),
         ],
     },

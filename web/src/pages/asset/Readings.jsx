@@ -102,7 +102,7 @@ function ReadingsNow({ f, hist, pick }) {
       <section className="card">
         <h2>{T("Where the readings stand")}</h2>
         <p className="sub">{T("From the last finished daily candle ({day}). Each runs from −100 to +100; the line shows the last four months.", { day: dayMonth(sig.as_of) })}</p>
-        {reg && <div className={"rstate " + regTone}><span className="m">{T("Market state")}</span> <b>{regName}</b>{regPlain && <span className="m"> · {regPlain}</span>}</div>}
+        {reg && <div className={"rstate " + regTone}><span className="m">{T("Regime")}</span> <b>{regName}</b>{regPlain && <span className="m"> · {regPlain}</span>}</div>}
         <div className="rgrid">
           {rows.map(([k, name]) => {
             const c = cl[k] || {};

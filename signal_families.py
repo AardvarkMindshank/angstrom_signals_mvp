@@ -46,7 +46,7 @@ FAMILIES = (
     ("regime", mark("Regime and sentiment"), mark("What kind of market is it, and what is the news saying?"), [
         (mark("Headline sentiment"), mark("What the news is saying"), ["sentiment.asset", "sentiment.market", "news.asset"]),
         (mark("Regime and volatility"), mark("Trending or ranging, calm or wild"),
-         ["regime.state", "volatility.atr_trend", "regime.observation"]),
+         ["regime.state", "volatility.atr_trend"]),
         (mark("Tides"), mark("The macro backdrop: the Tide, one current, or a big release coming"),
          ["tides.tide", "tides.current", "tides.storm"]),
     ]),
