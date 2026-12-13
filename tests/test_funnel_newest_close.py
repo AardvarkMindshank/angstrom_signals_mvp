@@ -54,7 +54,8 @@ def test_the_forex_trend_entry_has_no_volume_line():
 def test_the_equity_top_funnel_reads_equity_timeframes():
     for d in ("long", "short"):
         st = ft.top_funnel(d, "equity")["stages"][1]
-        assert st["set_body"]["standalone"][0]["ref"]["params"]["set"] == "equity"
+        tfs = lambda s: [m["ref"]["timeframe"] for m in s["set_body"]["groups"][0]["snapshot"]["members"]]  # noqa
+        assert tfs(st) == ["1W", "1D", "4h", "1h"]                 # 13 Dec 2026: a Group of Divergence per timeframe
         assert ft.library()[st["set_source"]["provided"]] == st["set_body"]
         assert ft.kind_of(ft.top_funnel(d, "equity")["stages"]) == "top"
-        assert ft.top_funnel(d, "crypto")["stages"][1]["set_body"]["standalone"][0]["ref"]["params"]["set"] == "crypto"
+        assert tfs(ft.top_funnel(d, "crypto")["stages"][1]) == ["1D", "12h", "4h", "1h"]

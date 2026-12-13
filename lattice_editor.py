@@ -282,7 +282,9 @@ SHORT = {
     "level.fvg": lambda p: "Fair value gaps",
     "level.avwap": lambda p: f"Anchored VWAP ({p['anchor'].replace('_', ' ')})",
     "level.volume_profile": lambda p: f"Volume profile ({p['lookback']} candles)",
-    "divergence.mtf": lambda p: f"Divergence ({p['set']}, {p['oscillator']})",
+    "ta.divergence": lambda p: "Divergence (" + {"rsi": "RSI", "macd_histogram": "MACD histogram",
+                                                  "macd_line": "MACD line", "wavetrend": "WaveTrend"}[p["oscillator"]] + ")",
+    "price.change": lambda p: f"Price change ({p['candles']} candle{'' if p['candles'] == 1 else 's'})",
     "candle.shape": lambda p: "Candle",
     "options.max_pain": lambda p: "Max pain" + (" (monthly)" if p.get("monthly") else "")
     + (f" ≥{p['min_days']}d" if p.get("min_days") else ""),

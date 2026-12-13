@@ -70,9 +70,9 @@
     },
     {
       "key": "momentum",
-      "label": "7-day move",
+      "label": "Price change (7 candles)",
       "ref": {
-        "id": "move.seven_day",
+        "id": "price.change",
         "version": 1,
         "timeframe": "1D",
         "params": {}

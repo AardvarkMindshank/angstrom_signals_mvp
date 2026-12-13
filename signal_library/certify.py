@@ -563,6 +563,15 @@ class Tally:
     slice_failures: list = field(default_factory=list)
     statuses: dict = field(default_factory=dict)
     per_dataset: dict = field(default_factory=dict)
+    produced_by: dict = field(default_factory=dict)      # each setting tested -> whether it ever gave a reading
+
+
+# Settings that change the calculation itself are certified too, not only the defaults (13 Dec 2026): a signal on a
+# timeframe is certified only when every listed setting passes (their results share the signal's tally).
+EXTRA_SETTINGS = {
+    "ta.divergence": [{"oscillator": "macd_histogram"}, {"oscillator": "macd_line"}, {"oscillator": "wavetrend"}],
+    "price.change": [{"candles": 1}],
+}
 
 
 def _refs_for(dataset: Dataset, timeframe: str, include=None, only=None) -> list[SignalRef]:
@@ -610,6 +619,7 @@ def _refs_for(dataset: Dataset, timeframe: str, include=None, only=None) -> list
             if d.scope == "crypto_asset" and dataset.kind != "crypto":
                 continue
             refs.append(SignalRef.make(d, timeframe))
+            refs.extend(SignalRef.make(d, timeframe, **extra) for extra in EXTRA_SETTINGS.get(d.id, ()))
     return refs
 
 
@@ -758,12 +768,16 @@ def certify_dataset(dataset: Dataset, timeframe: str, *, cutoffs: int, pool, tal
                                       engine.evaluate(refs, cold.context(dataset.kind, dataset.asset_id, t))))
                 if len(engine._CACHE) != size:
                     cache_results.append(("replay wrote to the shared live cache", None))
+        counted = set()              # a signal's extra settings share its tally: count each cutoff time once
         for key, label in keys.items():
             tally = tallies.setdefault((label, timeframe), Tally())
-            tally.cutoffs += 1
-            tally.per_dataset[dataset.name] = tally.per_dataset.get(dataset.name, 0) + 1
+            if label not in counted:
+                counted.add(label)
+                tally.cutoffs += 1
+                tally.per_dataset[dataset.name] = tally.per_dataset.get(dataset.name, 0) + 1
             mine = canonical(got[key])
             tally.statuses[got[key].status] = tally.statuses.get(got[key].status, 0) + 1
+            tally.produced_by[key] = tally.produced_by.get(key, False) or got[key].status in ("ok", "stale")
             tally.checks["reference"] += 1
             if mine != ref_out[key]:
                 tally.failures.append(f"{dataset.name} T={t.isoformat()} reference: "
@@ -1240,12 +1254,14 @@ def run_suite(datasets: list[Dataset], *, indicators: str, cutoffs: int = 50, ti
     signals: dict = {}
     for (key, tf), t in sorted(tallies.items()):
         enough = bool(t.per_dataset) and min(t.per_dataset.values()) >= cutoffs
-        produced = t.statuses.get("ok", 0) + t.statuses.get("stale", 0) > 0
+        produced = bool(t.produced_by) and all(t.produced_by.values())      # every setting tested gave a reading
         ok = not t.failures and enough and produced
         entry = {
             "algorithm": "certified" if ok else "not_certified",
             "reason": None if ok else (t.failures[0] if t.failures else
-                                       "never produced a reading on the test data" if not produced else
+                                       "never produced a reading on the test data"
+                                       + "".join(f" ({k})" for k, v in t.produced_by.items() if not v)
+                                       if not produced else
                                        f"fewer than {cutoffs} cutoffs on a dataset: {t.per_dataset}"),
             "slice_equivalent": ok and t.checks["slice"] > 0 and not t.slice_failures,
             "slice_reason": None if (t.checks["slice"] and not t.slice_failures) else

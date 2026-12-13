@@ -22,9 +22,11 @@ def _frame(n=320, seed=11, quiet_tail=0):
                          "volume": rng.integers(100, 1000, n).astype(float)}, index=idx)
 
 
-def _run(signal_id, frame, **params):
+def _run(signal_id, frame, *, change=None, **params):
     import scoring
     full = scoring.calculate_indicators(frame)
+    if change:
+        change(full)
     sl.engine.clear_cache()
     ctx = sl.DataContext("crypto", "test-coin", now=frame.index[-1] + pd.Timedelta(days=2),
                          candle_loader=lambda k, a, tf: {"frame": full, "source": "test"})
@@ -125,3 +127,55 @@ def test_published_soundings_names_still_open_as_sets():
 def test_a_new_group_scores_the_macd_line():
     import lattice_editor as le
     assert le._score_transform("macd.level@1")["field"] == "line_score"
+
+
+def test_moving_averages_50_200_answers_only_its_score():
+    r = _run("ma.position", _frame())
+    assert set(r.value) == {"standard_score"} and "vs_sma_50_pct" in r.evidence["explanation"]
+
+
+def test_price_change_n_candles():
+    import signals_v2 as v2
+    import scoring
+    f = _frame()
+    seven = _run("price.change", f).value
+    full = scoring.calculate_indicators(f)
+    assert seven["standard_score"] == v2.component_momentum(full.iloc[-1], full)[0]
+    one = _run("price.change", f, candles=1).value
+    assert one["change_pct"] == pytest.approx((f.close.iloc[-1] / f.close.iloc[-2] - 1) * 100, abs=1e-5)
+    with pytest.raises(KeyError):
+        sl.REGISTRY.get("move.seven_day", 1)
+
+
+def test_one_divergence_with_the_oscillator_as_a_setting():
+    for osc in ("rsi", "macd_histogram", "macd_line", "wavetrend"):
+        assert _run("ta.divergence", _frame(), oscillator=osc).status == "ok", osc
+    for gone in ("ta.divergence.rsi", "ta.divergence.macd", "divergence.mtf"):
+        with pytest.raises(KeyError):
+            sl.REGISTRY.get(gone, 1)
+
+
+def test_wavetrend_divergence_needs_80_candles():
+    # WaveTrend takes about 30 candles to settle and two swings can be 60 apart (trader review, 13 Dec 2026)
+    f = _frame(n=71)                                      # 70 closed candles (the last is forming)
+    assert _run("ta.divergence", f, oscillator="rsi").status == "ok"
+    assert _run("ta.divergence", f, oscillator="wavetrend").status == "insufficient_data"
+
+
+def test_no_score_means_not_enough_data():
+    def no_atr(full):
+        full["atr"] = float("nan")
+    assert _run("price.change", _frame(), change=no_atr, candles=1).status == "insufficient_data"
+    assert _run("ma.position", _frame(), change=no_atr).status == "insufficient_data"
+
+
+def test_plain_names_for_the_divergence_and_price_change_settings():
+    import lattice_editor as le
+    assert le.display_name({"id": "ta.divergence", "params": {"oscillator": "macd_histogram"}}) == \
+        "Divergence (MACD histogram)"
+    assert le.display_name({"id": "price.change", "params": {"candles": 1}}) == "Price change (1 candle)"
+    assert le.display_name({"id": "price.change", "params": {}}) == "Price change (7 candles)"
+    import funnel_templates as ft
+    names = [ft.divergence_group("long", 1)["snapshot"]["name"], ft.divergence_group("short", 2, "intraday")["snapshot"]["name"]]
+    assert names == ["Bullish WaveTrend divergence on any of the daily to 1-hour timeframes",
+                     "Bearish WaveTrend divergence on 2+ of the 4-hour to 15-minute timeframes"]

@@ -91,7 +91,7 @@ COMPONENT_NAMES = {
     "moving_averages": "Moving averages (50, 200 days)",
     "ichimoku": "Ichimoku cloud",
     "macd": "MACD line",
-    "momentum": "7-day move",
+    "momentum": "Price change (7 candles)",
     "macd_acceleration": "MACD histogram",
     "rsi": "RSI (14)",
     "stochastic": "Stochastic (14, 3, 3)",

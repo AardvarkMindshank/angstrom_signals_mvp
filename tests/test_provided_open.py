@@ -46,4 +46,11 @@ def test_provided_groups_show_once_without_versions():
     names = [g["name"] for g in ls.state_for_screen(ls.empty_model(), choices)["groups"]]
     assert names == ["Trend", "Stretch", "Flow", "Trend (weekly)", "Recent structure break",
                      "Recent bullish structure break (4-hour)", "Recent bearish structure break (4-hour)",
-                     "Recent bullish RSI divergence (1-hour)", "Recent bearish RSI divergence (1-hour)"]
+                     "Recent bullish RSI divergence (1-hour)", "Recent bearish RSI divergence (1-hour)",
+                     # 13 Dec 2026: divergence across timeframes is a Group (crypto 2+, crypto 1+, equities 1+)
+                     "Bullish WaveTrend divergence on 2+ of the daily to 1-hour timeframes",
+                     "Bearish WaveTrend divergence on 2+ of the daily to 1-hour timeframes",
+                     "Bullish WaveTrend divergence on any of the daily to 1-hour timeframes",
+                     "Bearish WaveTrend divergence on any of the daily to 1-hour timeframes",
+                     "Bullish WaveTrend divergence on any of the weekly to 1-hour timeframes",
+                     "Bearish WaveTrend divergence on any of the weekly to 1-hour timeframes"]

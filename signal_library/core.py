@@ -98,7 +98,7 @@ class Param:
 @dataclass(frozen=True)
 class SignalDefinition:
     """A versioned, documented calculation. Immutable: change the calculation -> new version."""
-    id: str                            # stable dotted id, e.g. "ta.divergence.rsi"
+    id: str                            # stable dotted id, e.g. "ta.divergence"
     version: int
     name: str                          # short human name
     category: str                      # trend | momentum | structure | regime | volume | flows | positioning

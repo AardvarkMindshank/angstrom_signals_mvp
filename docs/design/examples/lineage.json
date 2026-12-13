@@ -12,12 +12,6 @@
     "momentum.direction": [
       "price"
     ],
-    "ta.divergence.macd": [
-      "price"
-    ],
-    "ta.divergence.rsi": [
-      "price"
-    ],
     "positioning.liquidation_levels": [
       "derivatives",
       "price"
@@ -53,6 +47,9 @@
     ],
     "volume.relative": [
       "volume"
+    ],
+    "ta.divergence": [
+      "price"
     ]
   }
 }

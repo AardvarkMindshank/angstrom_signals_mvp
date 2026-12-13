@@ -98,7 +98,7 @@ READINGS = [
     ("bollinger.position", "position", ("cut", [0.0, 0.2, 0.8, 1.0]), "Bollinger position"),
     ("volume.relative", "", ("cut", [0.7, 1.5, 2.5]), "Volume vs usual"),
     ("volume.cmf", "", ("cut", [-0.1, 0.1]), "Chaikin money flow"),
-    ("move.seven_day", "move_in_expected_units", ("cut", [-1.0, 1.0]), "7-day move vs expected"),
+    ("price.change", "move_in_expected_units", ("cut", [-1.0, 1.0]), "Price change (7 candles) in expected moves"),
     ("macd.level", "line_score", ("cut", [-0.3, 0.3]), "MACD line"),
     ("macd.level", "histogram_score", ("cut", [-0.3, 0.3]), "MACD histogram"),
     ("obv.balance", "standard_score", ("cut", [-0.3, 0.3]), "On-balance volume"),
@@ -546,6 +546,8 @@ def condition_lines(name: str) -> tuple[str, str, list[tuple[str, str]]] | None:
     from signal_library import fields
 
     name = name.replace("Wind for equities", "Wind for crypto")      # the same reading, named for its market
+    if name.startswith("7-day move vs expected"):                     # its name in results published before 13 Dec 2026
+        name = "Price change (7 candles) in expected moves" + name[len("7-day move vs expected"):]
     for old, (sig, field, ops) in LEGACY_NAMES.items():             # names in results published before 13 Dec 2026
         if name == old:
             return sig, field, ops

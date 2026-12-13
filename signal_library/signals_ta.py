@@ -138,8 +138,8 @@ def mtf_alignment(ctx, timeframe, params):
 
 # ============================================================================ divergences
 
-def _divergence(ctx, timeframe, params, osc_name, osc_series_fn):
-    frame, loaded, failed = closed_candles(ctx, timeframe, 60)
+def _divergence(ctx, timeframe, params, osc_name, osc_series_fn, minimum=60):
+    frame, loaded, failed = closed_candles(ctx, timeframe, minimum)
     if failed:
         return failed
     osc = osc_series_fn(frame)
@@ -197,26 +197,42 @@ DIV_TEXT = dict(
 )
 
 
-@signal(id="ta.divergence.rsi", version=1, name="RSI divergence", params=DIV_PARAMS, **DIV_TEXT, calculation=(
-    "Confirmed swing lows/highs (pivot rule, left/right bars). For consecutive swings of the same kind, min_gap..max_gap "
-    "bars apart, take RSI(14)'s lowest/highest value within 2 bars of each swing (never past the confirmation bar). "
-    "Regular bullish: lower price low, higher RSI low. Hidden bullish: higher price low, lower RSI low. Regular bearish: "
-    "higher price high, lower RSI high. Hidden bearish: lower price high, higher RSI high. Confirmed when the second "
-    "swing is confirmed; invalidated by a close beyond the second swing's price within the next active_bars "
-    "candles, otherwise expired after active_bars candles (active until then)."))
-def divergence_rsi(ctx, timeframe, params):
-    return _divergence(ctx, timeframe, params, "RSI(14)", lambda f: f["rsi"] if "rsi" in f.columns else None)
+# 13 Dec 2026 (group 4): one Divergence. RSI divergence, MACD divergence and the per-timeframe part of "Divergence
+# across timeframes" were the same method on a different indicator; the indicator is now a setting. Reading it on
+# several timeframes at once is a Group (the same signal on each timeframe, counted).
+OSCILLATORS = {
+    "rsi": ("RSI(14)", lambda f: f["rsi"] if "rsi" in f.columns else None),
+    "macd_histogram": ("MACD histogram", lambda f: f[_col(f, "MACDh_")] if _col(f, "MACDh_") else None),
+    "macd_line": ("MACD line", lambda f: f[_col(f, "MACD_")] if _col(f, "MACD_") else None),
+    "wavetrend": ("WaveTrend (WT2)", lambda f: _wavetrend_line(f)),
+}
 
 
-@signal(id="ta.divergence.macd", version=1, name="MACD divergence", params={
-    **DIV_PARAMS, "line": Param("histogram", "choice", choices=("histogram", "macd"),
-                                 doc="compare price with the MACD histogram or the MACD line")},
+def _wavetrend_line(frame):
+    from .signals_oscillators import wavetrend       # the Sonar's WaveTrend (9, 12, 3), its slow line
+    return wavetrend(frame)["wt2"]
+
+
+@signal(id="ta.divergence", version=1, name="Divergence", params={
+    **DIV_PARAMS, "oscillator": Param("rsi", "choice", choices=tuple(OSCILLATORS),
+                                      doc="the momentum line compared with price swings: RSI(14), the MACD(12,26,9) "
+                                          "histogram or line, or the Sonar's WaveTrend")},
     **DIV_TEXT, calculation=(
-    "As RSI divergence, with the MACD(12,26,9) histogram (default) or MACD line in place of RSI."))
-def divergence_macd(ctx, timeframe, params):
-    prefix = "MACDh_" if params["line"] == "histogram" else "MACD_"
-    name = "MACD histogram" if params["line"] == "histogram" else "MACD line"
-    return _divergence(ctx, timeframe, params, name, lambda f: f[_col(f, prefix)] if _col(f, prefix) else None)
+    "Confirmed swing lows/highs (pivot rule, left/right bars). For consecutive swings of the same kind, min_gap..max_gap "
+    "bars apart, take the oscillator's lowest/highest value within 2 bars of each swing (never past the confirmation "
+    "bar). The oscillator is RSI(14) (default), the MACD(12,26,9) histogram or line, or WaveTrend's slow line (WT2). "
+    "Regular bullish: lower price low, higher oscillator low. Hidden bullish: higher price low, lower oscillator low. "
+    "Regular bearish: higher price high, lower oscillator high. Hidden bearish: lower price high, higher oscillator "
+    "high. Confirmed when the second swing is confirmed; invalidated by a close beyond the second swing's price within "
+    "the next active_bars candles, otherwise expired after active_bars candles (active until then). Needs 60 closed "
+    "candles (80 with WaveTrend, which takes about 30 to settle). Several "
+    "timeframes at once: a Group of this signal on each timeframe."))
+def divergence(ctx, timeframe, params):
+    name, series = OSCILLATORS[params["oscillator"]]
+    # WaveTrend needs about 30 candles to settle and two swings can be 60 apart: 80 candles, as the old
+    # across-timeframes signal required.
+    return _divergence(ctx, timeframe, params, name, series,
+                       minimum=80 if params["oscillator"] == "wavetrend" else 60)
 
 
 # ============================================================================ structure and zones

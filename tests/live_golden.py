@@ -36,6 +36,9 @@ def snapshot() -> dict:
     ctx = _ctx()
     for tf in ("15m", "1h", "4h", "1D", "1W"):
         refs = [r for r in signal_inspector.asset_refs("crypto", tf) if r.timeframe == tf]
+        from signal_library.certify import EXTRA_SETTINGS     # settings that change the calculation (13 Dec 2026)
+        refs += [SignalRef.make(REGISTRY.get(r.id, r.version), tf, **extra)
+                 for r in list(refs) for extra in EXTRA_SETTINGS.get(r.id, ())]
         for key, result in evaluate(refs, ctx).items():
             out["signals"][key] = result.as_dict()
     flows = mk._flows_ctx(mk._etf_rows())
@@ -51,6 +54,10 @@ def snapshot() -> dict:
     engine.clear_cache()
     for alias in sg.STARTERS:
         out["groups"][alias] = sg.evaluate_group(sg.starter(alias), _ctx())
+    import prism
+    for alias, (_, body) in prism._fast_groups().items():      # the provided divergence Groups (13 Dec 2026)
+        if alias.startswith("starter:divergence-tf-"):
+            out["groups"][alias] = sg.evaluate_group(body, _ctx())
     import signal_groups_inspector as gi
     out["set"] = sg.evaluate_set(gi.example_set(), _ctx(), market_context=lambda scope: mk._flows_ctx(mk._etf_rows()))
     engine.clear_cache()

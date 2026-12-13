@@ -193,7 +193,7 @@
         "source_config": "starter:reversal-evidence",
         "source_version": 1,
         "source_owner": null,
-        "content_sha256": "828c5c68df78d0f7a48893656d3108b1e26b94488ea49a3ec7cca3446b9e9c45",
+        "content_sha256": "89b61bb8b5c94d9e29e56dda562992d06b9e952d9bd0722c3b7671c35bdd8dce",
         "captured_at": "2026-11-03T00:00:00Z",
         "audience_ceiling": "public",
         "computed_by": "server"
@@ -206,28 +206,9 @@
         "members": [
           {
             "key": "rsi_div_4h",
-            "label": "4-hour RSI divergence",
+            "label": "Divergence (RSI, 4-hour)",
             "ref": {
-              "id": "ta.divergence.rsi",
-              "version": 1,
-              "timeframe": "4h",
-              "params": {
-                "left": 5,
-                "right": 5,
-                "min_gap": 5,
-                "max_gap": 60,
-                "lookback": 150,
-                "active_bars": 30
-              }
-            },
-            "role": "condition",
-            "category": "divergence"
-          },
-          {
-            "key": "macd_div_4h",
-            "label": "4-hour MACD divergence",
-            "ref": {
-              "id": "ta.divergence.macd",
+              "id": "ta.divergence",
               "version": 1,
               "timeframe": "4h",
               "params": {
@@ -237,7 +218,27 @@
                 "max_gap": 60,
                 "lookback": 150,
                 "active_bars": 30,
-                "line": "histogram"
+                "oscillator": "rsi"
+              }
+            },
+            "role": "condition",
+            "category": "divergence"
+          },
+          {
+            "key": "macd_div_4h",
+            "label": "Divergence (MACD histogram, 4-hour)",
+            "ref": {
+              "id": "ta.divergence",
+              "version": 1,
+              "timeframe": "4h",
+              "params": {
+                "left": 5,
+                "right": 5,
+                "min_gap": 5,
+                "max_gap": 60,
+                "lookback": 150,
+                "active_bars": 30,
+                "oscillator": "macd_histogram"
               }
             },
             "role": "condition",

@@ -15,7 +15,7 @@ const PARTS = () => ({
   stretch: [["rsi", T("RSI (14)"), T("How strong recent rises have been against recent falls.")],
     ["stochastic", T("Stochastic (14, 3, 3)"), T("Where the price sits within its range of the last 14 days.")],
     ["bollinger", T("Bollinger position (20, 2)"), T("How far the price is from its 20-day average, against its usual swings.")],
-    ["momentum", T("7-day move (vs its usual swing)"), T("The last 7 days' move, scored against how much this asset usually moves in a week.")],
+    ["momentum", T("Price change (7 candles)"), T("The move over the last 7 daily candles, scored against how much this asset usually moves over 7 candles.")],
     ["macd_acceleration", T("MACD histogram"), T("Whether the trend is speeding up or slowing down.")]],
   flow: [["obv", T("On-balance volume"), T("Whether more volume has traded on up days or on down days.")],
     ["heavy_volume", T("Volume-backed candle"), T("Which way the latest day moved from open to close, counted only when volume was above usual.")]],

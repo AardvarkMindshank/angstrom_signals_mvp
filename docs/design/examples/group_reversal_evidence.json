@@ -6,28 +6,9 @@
   "members": [
     {
       "key": "rsi_div_4h",
-      "label": "4-hour RSI divergence",
+      "label": "Divergence (RSI, 4-hour)",
       "ref": {
-        "id": "ta.divergence.rsi",
-        "version": 1,
-        "timeframe": "4h",
-        "params": {
-          "left": 5,
-          "right": 5,
-          "min_gap": 5,
-          "max_gap": 60,
-          "lookback": 150,
-          "active_bars": 30
-        }
-      },
-      "role": "condition",
-      "category": "divergence"
-    },
-    {
-      "key": "macd_div_4h",
-      "label": "4-hour MACD divergence",
-      "ref": {
-        "id": "ta.divergence.macd",
+        "id": "ta.divergence",
         "version": 1,
         "timeframe": "4h",
         "params": {
@@ -37,7 +18,27 @@
           "max_gap": 60,
           "lookback": 150,
           "active_bars": 30,
-          "line": "histogram"
+          "oscillator": "rsi"
+        }
+      },
+      "role": "condition",
+      "category": "divergence"
+    },
+    {
+      "key": "macd_div_4h",
+      "label": "Divergence (MACD histogram, 4-hour)",
+      "ref": {
+        "id": "ta.divergence",
+        "version": 1,
+        "timeframe": "4h",
+        "params": {
+          "left": 5,
+          "right": 5,
+          "min_gap": 5,
+          "max_gap": 60,
+          "lookback": 150,
+          "active_bars": 30,
+          "oscillator": "macd_histogram"
         }
       },
       "role": "condition",

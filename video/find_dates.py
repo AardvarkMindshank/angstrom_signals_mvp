@@ -53,7 +53,7 @@ sets.update({
     "rsi50": dip("rsi50", "rsi.level", "rsi", "lte", "50"),
     "stoch20": dip("stoch20", "stochastic.level", "k", "lte", "20"),
     "stoch30": dip("stoch30", "stochastic.level", "k", "lte", "30"),
-    "move5": dip("move5", "move.seven_day", "change_7d_pct", "lte", "-5"),
+    "move5": dip("move5", "price.change", "change_pct", "lte", "-5"),
     "eq_rsi40": (dip("eq_rsi40", "rsi.level", "rsi", "lte", "40")[0], "equity"),
     "eq_stoch20": (dip("eq_stoch20", "stochastic.level", "k", "lte", "20")[0], "equity"),
 })

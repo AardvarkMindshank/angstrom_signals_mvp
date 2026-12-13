@@ -38,7 +38,7 @@ PERSPECTIVE_FAMILY = {"trend": "trend", "stretch": "momentum", "volume": "volume
 # tests/test_canvas_tiles.py fails the build if a signal has no picture, two signals share one, or an ID is unknown.
 SIGNAL_PICTURE = {
     "trend.direction": "01-trend-direction", "ma.pair": "02-moving-averages", "rsi.level": "03-overbought-oversold",
-    "macd.level": "04-macd", "candle.shape": "05-price-action", "ta.divergence.rsi": "06-divergence",
+    "macd.level": "04-macd", "candle.shape": "05-price-action", "ta.divergence": "06-divergence",
     "osc.wavetrend": "07-sonar", "volume.relative": "08-volume", "obv.balance": "09-money-flow",
     "levels.zones": "10-support-resistance", "structure.swings": "11-market-structure", "shape.classic": "12-chart-shapes",
     "level.fvg": "13-levels-by-trading", "sentiment.asset": "14-headline-sentiment", "regime.state": "15-regime-volatility",

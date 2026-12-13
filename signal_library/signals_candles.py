@@ -143,8 +143,8 @@ def ma_pair(ctx, timeframe, params):
     output=OBSERVATION, unit="mixed (labelled fields)", scope=SCOPE_ASSET, timeframes=TIMEFRAMES, requires=("candles",),
     params={"average": Param(10, "int", 3, 100, doc="candles in the average body size")},
     calculation=("On the last closed candle: colour = green when close > open, red when close < open; "
-                 "close_vs_previous = higher or lower than the previous candle's close; change_pct from the previous "
-                 "close; body = |close - open|; body_vs_average = body / the average body of the last `average` "
+                 "close_vs_previous = higher or lower than the previous candle's close (how far: Price change, 1 "
+                 "candle); body = |close - open|; body_vs_average = body / the average body of the last `average` "
                  "candles (this one included, as TradingView's ta.sma); body_share_of_range = body / (high - low)."),
     interpretation=("What the last candle did: a strong green candle has body_vs_average above 1 (bigger than usual). "
                     "Descriptive; one candle says little on its own."),
@@ -165,7 +165,6 @@ def candle_shape(ctx, timeframe, params):
     value = {
         "colour": "green" if c > o else "red" if c < o else "flat",
         "close_vs_previous": "higher" if c > prev else "lower" if c < prev else "same",
-        "change_pct": _r((c - prev) / prev * 100) if prev else None,
         "body_vs_average": _r(body / avg_body) if avg_body else None,
         "body_share_of_range": _r(body / (h - l)) if h > l else None,
     }

@@ -87,9 +87,9 @@ def signal_ids(doc: dict) -> list[str]:
 
 
 def _reads_12h(ref: dict) -> bool:
-    """A reading on 12-hour candles, or divergence across timeframes in its crypto set (daily, 12-hour, 4-hour, 1-hour)."""
-    return ref.get("timeframe") == "12h" or (
-        ref.get("id") == "divergence.mtf" and (ref.get("params") or {}).get("set", "crypto") == "crypto")
+    """A reading on 12-hour candles (13 Dec 2026: divergence across timeframes is now a Group whose crypto members
+    read 12-hour candles themselves)."""
+    return ref.get("timeframe") == "12h"
 
 
 def reason(signal_id: str, market: str) -> str | None:

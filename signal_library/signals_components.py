@@ -44,7 +44,10 @@ def _natives_ma(row, frame, readings):
         out[f"sma_{n}"] = sma
         out[f"vs_sma_{n}_pct"] = _r(readings.get(f"vs_sma_{n}_pct"))
         out[f"distance_atr_{n}"] = _r((close - sma) / atr) if None not in (close, sma) and atr else None
-    return out, out.get("vs_sma_50_pct")
+    # 13 Dec 2026 (group 4, Angus: keep it for its own score): the distances are Moving average (any length)'s
+    # answers, so here they are explanation only; the answer is the Trend reading's moving-average score. With no
+    # score there is no answer, so it reads not enough data (primary None).
+    return {"_explain": out}, None
 
 
 def _natives_ichimoku(row, frame, readings):
@@ -59,14 +62,6 @@ def _natives_ichimoku(row, frame, readings):
            "tenkan_kijun_gap_atr": _r((t - k) / atr) if None not in (t, k) and atr else None,
            "span_a": a, "span_b": b, "tenkan": t, "kijun": k, "close": close}
     return out, out["cloud"]
-
-
-def _natives_momentum(row, frame, readings):
-    change, atr_pct = readings.get("change_7d"), readings.get("atr_pct")
-    expected = atr_pct * math.sqrt(v2.DEFINITIONS["momentum_days"]) if atr_pct else None
-    out = {"change_7d_pct": _r(change), "atr_pct": _r(atr_pct), "expected_7d_move_pct": _r(expected),
-           "move_in_expected_units": _r(change / expected) if change is not None and expected else None}
-    return out, out["change_7d_pct"]
 
 
 def _natives_rsi(row, frame, readings):
@@ -111,20 +106,18 @@ def _natives_heavy(row, frame, readings):
 
 SPECS = (
     # id, component, natives, name, category, unit, calculation, interpretation, limitations
-    ("ma.position", "moving_averages", _natives_ma, "Moving averages (50, 200)", "trend", "% and ATRs",
-     "Close against the 50- and 200-candle simple moving averages: the gap in % and in ATR(14) units.",
-     "How far price sits above or below its longer averages. The standard score (Trend reading) averages "
-     "tanh(distance / (ATR x 0.5 x sqrt(length))) over the two averages.",
+    ("ma.position", "moving_averages", _natives_ma, "Moving averages (50, 200)", "trend", "score -1..+1",
+     "How far the close sits from its 50- and 200-candle simple moving averages, as one score: the average of "
+     "tanh(distance / (ATR(14) x 0.5 x sqrt(length))) over the two. The distances themselves (in % and ATRs) are "
+     "Moving average (EMA or SMA, any length)'s answers; they are shown here as explanation.",
+     "Near +1: price well above both longer averages for this asset; near -1: well below. It is the Trend "
+     "reading's moving-average part.",
      "Averages lag. Without 200 candles of history only the 50 is used."),
     ("ichimoku.position", "ichimoku", _natives_ichimoku, "Ichimoku cloud position", "trend", "label and ATRs",
      "Close above, inside or below the Ichimoku cloud; the distance outside it and the Tenkan-Kijun gap, in ATR(14).",
      "Where price sits relative to the cloud. The standard score (Trend reading) is 0 inside the cloud and "
      "grows with distance outside it, averaged with the Tenkan-Kijun gap (both scaled by 3 ATRs).",
      "The cloud is plotted 26 candles ahead from past prices; it needs about 78 candles of history."),
-    ("move.seven_day", "momentum", _natives_momentum, "7-candle move", "momentum", "% and expected moves",
-     "Close-to-close change over 7 candles, and the same change in units of the expected move (ATR% x sqrt(7)).",
-     "How large the recent move is for this asset. Standard score (Stretch reading): tanh(change / expected).",
-     "On daily candles this is the 7-day move; on other timeframes it is 7 of those candles."),
     ("rsi.level", "rsi", _natives_rsi, "RSI (14)", "momentum", "0-100",
      "Relative Strength Index over 14 candles.",
      "How strongly recent closes have risen versus fallen. Standard score (Stretch reading): "
@@ -203,7 +196,56 @@ for _spec in SPECS:
     _make(_spec)
 
 COMPONENT_SIGNALS = {spec[1]: spec[0] for spec in SPECS}   # v2 component -> signal id
-COMPONENT_SIGNALS.update({"macd": "macd.level", "macd_acceleration": "macd.level", "stochastic": "stochastic.level"})
+COMPONENT_SIGNALS.update({"macd": "macd.level", "macd_acceleration": "macd.level", "stochastic": "stochastic.level",
+                          "momentum": "price.change"})
+
+
+# ----------------------------------------------------------------------------------------------- price change
+# 13 Dec 2026 (group 4): one "Price change (N candles)" replaces the 7-candle move (N = 7, the Stretch reading's part)
+# and Candle's change from the previous close (N = 1).
+
+@signal(
+    id="price.change", version=1, name="Price change (N candles)", category="momentum",
+    output=OBSERVATION, unit="% and expected moves", scope=SCOPE_ASSET, timeframes=TIMEFRAMES, requires=("candles",),
+    params={"candles": Param(7, "int", 1, 250, doc="candles back to compare the close with")},
+    calculation=("On the last closed candle: change_pct = close-to-close change over N candles; expected_move_pct = "
+                 "ATR(14) as % of the close x sqrt(N); move_in_expected_units = change / expected; standard_score = "
+                 "tanh(change / expected) (with N = 7 this is the Stretch reading's 7-candle move part)."),
+    interpretation=("How large the recent move is for this asset, in its own typical moves: about 1 is ordinary, 2 or "
+                    "more is large, 3 or more is extreme. Descriptive; not a forecast."),
+    limitations=("N daily candles is N trading days on shares (about N/5 weeks) and N calendar days on crypto. On other "
+                 "timeframes it is N of those candles."),
+    polarity="positive = up",
+)
+def price_change(ctx, timeframe, params):
+    n = params["candles"]
+    frame, loaded, failed = closed_candles(ctx, timeframe, max(MIN_CANDLES, n + 1))
+    if failed:
+        return failed
+    row = frame.iloc[-1]
+    close, usable_atr = v2._price(row)
+    then = _num(frame["close"].iloc[-1 - n])
+    if close is None or then in (None, 0):
+        return SignalResult(ref={}, subject=ctx.subject, status=INSUFFICIENT, notes=["Not enough closes."])
+    change = (close - then) / then * 100
+    expected = (usable_atr / close * 100) * math.sqrt(n) if usable_atr and close else None
+    if not expected:
+        return SignalResult(ref={}, subject=ctx.subject, status=INSUFFICIENT,
+                            notes=["No expected move: ATR(14) is not available on the last closed candle."])
+    stretch_part = n == v2.DEFINITIONS["momentum_days"]
+    if stretch_part:
+        score, _ = v2.component_momentum(row, frame)          # the Stretch reading's part, exactly
+    else:
+        score = math.tanh(change / expected)
+    value = {"change_pct": _r(change), "expected_move_pct": _r(expected),
+             "move_in_expected_units": _r(change / expected), "standard_score": score}
+    observed, available = bar_times(ctx, loaded, timeframe, frame.index[-1])
+    return SignalResult(ref={}, subject=ctx.subject, status=OK, confirmation=CONFIRMED, value=value,
+                        observed_at=observed, available_at=available,
+                        evidence={"component": "momentum", "candles": n, "definitions_fingerprint": v2.FINGERPRINT,
+                                  "definitions_version": v2.VERSION},
+                        provenance=[loaded.get("source") or YAHOO],
+                        notes=[DAILY_ONLY_NOTE] if stretch_part and timeframe != "1D" else [])
 
 
 # ----------------------------------------------------------------------------------------------- MACD

@@ -1,6 +1,7 @@
 """Oscillators in the Market Cipher style (signal_library/signals_oscillators.py), checked against the published
 WaveTrend / VuManChu Cipher B formulas written out independently here."""
 
+import pytest
 import numpy as np
 import pandas as pd
 
@@ -78,12 +79,17 @@ def test_stochastic_on_ohlc4():
     assert abs(r.value["k"] - k.iloc[-1]) < 0.01 and abs(r.value["d"] - k.rolling(3).mean().iloc[-1]) < 0.01
 
 
-def test_divergence_counts_timeframes_and_leaves_out_what_it_cannot_read():
-    walk = _walk(400, seed=9)
-    frames = {"1D": _frame(walk), "12h": _frame(walk, "12h"), "4h": _frame(walk, "4h"), "1h": _frame(walk[:50], "1h")}
-    r = _run("divergence.mtf", None, frames=frames)
-    assert r.status == OK and r.value["timeframes_read"] == 3             # 1h has too few candles: not read
-    assert 0 <= r.value["bullish_count"] <= 3 and "of 3 timeframes" in r.value["summary"]
+def test_divergence_reads_wavetrend_as_a_setting_and_across_timeframes_is_a_group():
+    # 13 Dec 2026 (group 4): one Divergence signal; several timeframes at once is a Group of it
+    import funnel_templates as ft
+    import signal_groups as sg
+    r = _run("ta.divergence", _frame(_walk(400, seed=9)), oscillator="wavetrend")
+    assert r.status == OK and r.evidence["oscillator"] == "WaveTrend (WT2)"
+    group = ft.divergence_group("long", 2)["snapshot"]
+    assert [m["ref"]["timeframe"] for m in group["members"]] == ["1D", "12h", "4h", "1h"]
+    assert all(m["ref"]["id"] == "ta.divergence" and m["ref"]["params"]["oscillator"] == "wavetrend"
+               for m in group["members"])
+    assert sg.validate_group(group) == []
 
 
 def test_not_enough_history_says_so():
@@ -94,5 +100,54 @@ def test_every_new_signal_is_offered_with_its_settings():
     import lattice_editor as le
 
     by_id = {s["id"]: s for s in le.catalogue()}
-    for sid in ("osc.wavetrend", "flow.money", "stochastic.level", "divergence.mtf"):
+    for sid in ("osc.wavetrend", "flow.money", "stochastic.level", "ta.divergence"):
         assert sid in by_id and by_id[sid]["params"], sid
+
+
+def _expected_state(per_tf: dict, at_least: int) -> str:
+    """Three-valued count: met when enough timeframes show one; not met when even the unreadable ones could not make
+    up the number; otherwise unknown."""
+    yes = sum(v is True for v in per_tf.values())
+    unknown = sum(v is None for v in per_tf.values())
+    return "met" if yes >= at_least else "not_met" if yes + unknown < at_least else "unknown"
+
+
+@pytest.mark.parametrize("missing", [(), ("12h",), ("12h", "4h")])
+@pytest.mark.parametrize("direction", ["long", "short"])
+@pytest.mark.parametrize("at_least", [1, 2, 3])
+@pytest.mark.parametrize("within", [150, 10])
+def test_divergence_group_counts_timeframes_and_an_unreadable_one_is_unknown(missing, direction, at_least, within):
+    """13 Dec 2026: the divergence Group, evaluated. Each timeframe counts when the Divergence signal (WaveTrend) on it
+    has a confirmed, still-standing divergence of the right kind in the window; a timeframe that cannot be read is
+    unknown, so the count is unknown unless the readable ones settle it either way."""
+    import funnel_templates as ft
+    import signal_groups as sg
+    from signal_library import REGISTRY, SignalRef, evaluate
+    from tests.test_signal_library_ta import _frame as ta_frame
+    from signal_library.context import DataContext
+
+    frames = {tf: ta_frame(f, seed=s) for tf, f, s in (("1D", "1D", 3), ("12h", "12h", 5), ("4h", "4h", 7),
+                                                         ("1h", "1h", 11))}
+
+    def ctx():
+        def loader(kind, asset, tf):
+            return {"error": f"no {tf}"} if tf in missing or tf not in frames else \
+                {"frame": frames[tf], "session": None, "source": "test"}
+        return DataContext("crypto", "bitcoin", candle_loader=loader)
+
+    body = ft.divergence_group(direction, at_least, within=within)["snapshot"]
+    word = "bullish" if direction == "long" else "bearish"
+    d = REGISTRY.get("ta.divergence", 1)
+    per_tf = {}
+    for m in body["members"]:
+        ref = SignalRef.make(d, m["ref"]["timeframe"], **m["ref"]["params"])
+        r = evaluate([ref], ctx())[ref.instance_key]
+        if r.status != OK:
+            per_tf[ref.timeframe] = None
+        else:   # confirmed and still standing (not broken, not expired after `within` candles)
+            per_tf[ref.timeframe] = any(e["type"] in (f"regular_{word}", f"hidden_{word}") and e["status"] == "confirmed"
+                                        for e in r.value["events"])
+    assert [tf for tf, v in per_tf.items() if v is None] == list(missing)
+    got = sg.evaluate_group(body, ctx())
+    state = {c["key"]: c["state"] for c in got["conditions"]}["recent"]
+    assert state == _expected_state(per_tf, at_least), (per_tf, state)

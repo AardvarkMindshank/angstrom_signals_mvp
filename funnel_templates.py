@@ -125,6 +125,52 @@ def wave_turn_set(direction: str) -> dict:
                               "within": TURN_WITHIN}}]}}}
 
 
+TF_WORDS = {"1W": "weekly", "1D": "daily", "12h": "12-hour", "4h": "4-hour", "1h": "1-hour", "30m": "30-minute",
+            "15m": "15-minute"}
+
+
+def divergence_group(direction: str, at_least: int, market_set: str = "crypto", within: int = 10) -> dict:
+    """13 Dec 2026 (group 4): divergence across timeframes as a Group, the Divergence signal (WaveTrend, swings 5/5,
+    gaps 5..60, as the old signal pinned them) on each timeframe of the set; its condition is met when at least
+    `at_least` of them show a regular or hidden divergence in `direction` confirmed within the last `within` candles."""
+    import signal_groups as sg
+    from signal_library.signals_oscillators import MTF_DIV_SETS
+
+    word = "bullish" if direction == "long" else "bearish"
+    tfs = MTF_DIV_SETS[market_set]
+    words = [TF_WORDS[t] for t in tfs]
+    names = ", ".join(words[:-1]) + " and " + words[-1]
+    params = {"oscillator": "wavetrend", "left": 5, "right": 5, "min_gap": 5, "max_gap": 60, "active_bars": within}
+    members = [{"key": f"div_{tf.lower()}", "label": f"Divergence (WaveTrend, {TF_WORDS[tf]})", "role": "score",
+                "category": "momentum", "ref": {"id": "ta.divergence", "version": 1, "timeframe": tf, "params": params},
+                "weight": 1, "when_unavailable": "exclude",
+                "transform": {"kind": "events", "version": 1, "within_candles": within,
+                              "up_types": ["regular_bullish", "hidden_bullish"],
+                              "down_types": ["regular_bearish", "hidden_bearish"]}} for tf in tfs]
+    types = [f"regular_{word}", f"hidden_{word}"]
+    body = {
+        "schema": "angstrom.group/1",
+        "name": (f"{word.title()} WaveTrend divergence on {'any' if at_least == 1 else f'{at_least}+'} of the "
+                 f"{TF_WORDS[tfs[0]]} to {TF_WORDS[tfs[-1]]} timeframes"),
+        "lineage_version": 3,
+        "question": f"On how many of the {names} timeframes is there a recent {word} divergence with WaveTrend?",
+        "score": {"method": "weighted_mean", "range": [-1, 1], "min_coverage": {"num": 1, "den": len(tfs)},
+                  "meaning": "+1: only bullish divergences recently; -1: only bearish; 0: none or both."},
+        "members": members,
+        "conditions": [{"key": "recent", "label": f"A regular or hidden {word} divergence on "
+                                                  f"{'any' if at_least == 1 else f'at least {at_least}'} of "
+                                                  f"the {names} timeframes, confirmed within the last {within} "
+                                                  "candles of each and not broken since",
+                        "kind": "confirmation",
+                        "rule": {"count_at_least": at_least, "of": [
+                            {"member": m["key"], "events": {"type_in": types, "within_candles": within}}
+                            for m in members]}}],
+    }
+    return {"key": "recent", "snapshot": body,
+            "provenance": {"source_config": "provided", "note": f"{word} divergence across timeframes",
+                           "content_sha256": sg.content_sha256(body)}}
+
+
 def divergence_set(direction: str, at_least: int = 2) -> dict:
     up = direction == "long"
     word = "bullish" if up else "bearish"
@@ -132,9 +178,8 @@ def divergence_set(direction: str, at_least: int = 2) -> dict:
             "purpose": (f"Regular or hidden {word} divergence between price swings and WaveTrend on at least "
                         f"{at_least} of the daily, 12-hour, 4-hour and 1-hour timeframes at once (crypto set; equities "
                         "read weekly, daily, 4-hour and 1-hour)."),
-            "standalone": [_item("div", "Divergence across timeframes", "divergence.mtf", "1D", set="crypto",
-                                 oscillator="wavetrend")],
-            "decision": {"version": 1, "rule": {"member": "div", "field": f"{word}_count", "gte": at_least}}}
+            "groups": [divergence_group(direction, at_least)], "standalone": [],
+            "decision": {"version": 1, "rule": RECENT}}
 
 
 def library_key(timeframe: str | None, direction: str) -> str:
@@ -344,12 +389,10 @@ def turn_shape_set(direction: str, timeframe: str = "4h", market: str = "crypto"
                         f"the {'weekly, daily' if eq else 'daily, 12-hour'}, 4-hour and 1-hour timeframes, or a "
                         f"{'double bottom (W)' if low else 'double top (M)'} confirmed on the {word} candles in the "
                         "last 10 candles: signs a move is running out of steam."),
-            "standalone": [_item("div", "Divergence across timeframes", "divergence.mtf", "1D",
-                                 set="equity" if eq else "crypto", oscillator="wavetrend"),
-                           _item("shape", "Chart shapes", "shape.classic", timeframe)],
+            "groups": [divergence_group(direction, 1, "equity" if eq else "crypto")],
+            "standalone": [_item("shape", "Chart shapes", "shape.classic", timeframe)],
             "decision": {"version": 1, "rule": {"any": [
-                {"member": "div", "field": f"{'bullish' if low else 'bearish'}_count", "gte": 1},
-                {"member": "shape", "field": f"{shape}_ago", "lte": 10}]}}}
+                RECENT, {"member": "shape", "field": f"{shape}_ago", "lte": 10}]}}}
 
 
 TRADER_KEYS = {
@@ -441,8 +484,10 @@ def _recent_events_group(signal_id: str, label: str, timeframe: str, direction: 
         "question": f"Was there a {direction} {thing} within the last {within} candles ({word})?",
         "score": {"method": "weighted_mean", "range": [-1, 1], "min_coverage": {"num": 1, "den": 1},
                   "meaning": f"+1: only upward events in the last {within} candles; -1: only downward; 0: none or both."},
-        "members": [{"key": "ev", "label": f"{word.capitalize()} {thing}", "role": "score", "category": "structure",
-                     "ref": {"id": signal_id, "version": 1, "timeframe": timeframe, "params": {}},
+        "members": [{"key": "ev", "label": (f"Divergence (RSI, {word})" if signal_id == "ta.divergence"
+                                            else f"{word.capitalize()} {thing}"), "role": "score", "category": "structure",
+                     "ref": {"id": signal_id, "version": 1, "timeframe": timeframe,
+                             "params": {"oscillator": "rsi"} if signal_id == "ta.divergence" else {}},
                      "weight": 1, "when_unavailable": "exclude",
                      "transform": {"kind": "events", "version": 1, "within_candles": within, **ways}}],
         "conditions": [{"key": "recent", "label": f"A {direction} {thing} within the last {within} candles ({word})",
@@ -499,7 +544,7 @@ def fast_set(kind: str, step: int, direction: str) -> dict:
                                "and the last candle traded at least 1.5 times its usual volume: a stretched, "
                                f"{'panicky' if up else 'euphoric'} move.",
                     "standalone": [_item("bb", "Bollinger position", "bollinger.position", "4h"),
-                                   _item("move", "7-candle move", "move.seven_day", "4h"),
+                                   _item("move", "Price change (7 candles)", "price.change", "4h"),
                                    _item("vol", "Relative volume", "volume.relative", "4h")],
                     "decision": {"version": 1, "rule": {"all": [
                         _rule("bb", "position", **({"lte": 0.05} if up else {"gte": 0.95})),
@@ -511,7 +556,7 @@ def fast_set(kind: str, step: int, direction: str) -> dict:
                     "purpose": f"On the 1-hour candles, a sign the {'selling' if up else 'buying'} is spent: a big "
                                f"{'green' if up else 'red'} Sonar dot in the last 3 candles, {'green' if up else 'red'} "
                                f"dot pressure building, or a {side} RSI divergence in the last 3 candles.",
-                    "groups": [_recent_events_group("ta.divergence.rsi", "RSI divergence", "1h", side, 3)],
+                    "groups": [_recent_events_group("ta.divergence", "RSI divergence", "1h", side, 3)],
                     "standalone": [_item("marks", "Sonar markers", "sonar.markers", "1h"),
                                    _item("press", "Dot pressure", "osc.dot_pressure", "1h")],
                     "decision": {"version": 1, "rule": {"any": [

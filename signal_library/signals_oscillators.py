@@ -9,8 +9,8 @@ rebuild.
 * flow.money          candle pressure (Cipher B's "money flow" area, though it uses no volume): the candle's
                       close-minus-open over its range, averaged (green above zero, red below);
 * stochastic.level    the Stochastic, on the close or on OHLC4 ((open + high + low + close) / 4) as he uses it;
-* divergence.mtf      regular and hidden divergence between price swings and WaveTrend (or RSI) swings, counted
-                      across several timeframes ("bullish divergence on 3 of 4").
+* (13 Dec 2026) divergence between price swings and WaveTrend swings is the Divergence signal (ta.divergence,
+  oscillator = wavetrend); counting it across several timeframes is a Group (funnel_templates.divergence_group).
 
 Closed candles only. Descriptive readings, not forecasts; nothing is tuned on outcomes.
 """
@@ -206,7 +206,9 @@ def stochastic_level(ctx, timeframe, params):
                                                       "definitions_version": v2.VERSION})
 
 
-# ----------------------------------------------------------------------------------------------- divergence across timeframes
+# ----------------------------------------------------------------------------------------------- timeframe sets
+# 13 Dec 2026 (group 4): "Divergence across timeframes" is now a Group (the Divergence signal on each timeframe of a
+# set, counted); these are its timeframe sets.
 
 MTF_DIV_SETS = {
     "crypto": ("1D", "12h", "4h", "1h"),
@@ -215,69 +217,5 @@ MTF_DIV_SETS = {
 }
 
 
-def _wt_series(frame: pd.DataFrame) -> pd.Series:
-    return wavetrend(frame)["wt2"]
-
-
 def _rsi_series(frame: pd.DataFrame, length: int = 14) -> pd.Series:
     return ta_core.rsi(frame["close"], length)
-
-
-@signal(
-    id="divergence.mtf", version=1, name="Divergence across timeframes", category="momentum",
-    output=OBSERVATION, unit="mixed (labelled fields)", scope=SCOPE_ASSET, timeframes=("1D",), requires=("candles",),
-    params={"set": Param("crypto", "choice", choices=tuple(MTF_DIV_SETS),
-                         doc="timeframes: crypto = daily, 12h, 4h, 1h; equity = weekly, daily, 4h, 1h; intraday = "
-                             "4h, 1h, 30m, 15m"),
-            "oscillator": Param("wavetrend", "choice", choices=("wavetrend", "rsi"),
-                                doc="the momentum line compared with price swings"),
-            "active_bars": Param(10, "int", 3, 60, doc="candles a confirmed divergence counts as recent")},
-    calculation=("On each timeframe of the set, at its last closed candle: confirmed divergences between consecutive "
-                 "price swings (5 candles each side) and the oscillator's swings (WaveTrend WT2, or RSI 14), as the "
-                 "library's RSI divergence finds them; one counts when it was confirmed within the last `active_bars` "
-                 "candles and not invalidated. bullish_count = timeframes with a regular or hidden bullish one; "
-                 "bearish_count the same for bearish; regular_bullish_count, hidden_bullish_count, "
-                 "regular_bearish_count and hidden_bearish_count split them; timeframes_read = timeframes that could be "
-                 "read. A timeframe counts once per kind however many it has."),
-    interpretation=("How many timeframes show momentum disagreeing with price at once, the multi-timeframe divergence "
-                    "many traders look for. Regular divergence hints at exhaustion, hidden divergence at continuation. "
-                    "Descriptive; not a trade signal by itself."),
-    limitations=("Swings are confirmed 5 candles late by design. A timeframe that cannot be read is left out of "
-                 "timeframes_read, never counted as no divergence. In strong trends regular divergence can repeat many "
-                 "times before any turn."),
-)
-def divergence_mtf(ctx, timeframe, params):
-    series = _wt_series if params["oscillator"] == "wavetrend" else _rsi_series
-    counts = {"regular_bullish": 0, "hidden_bullish": 0, "regular_bearish": 0, "hidden_bearish": 0}
-    rows, read, latest = [], 0, None
-    for tf in MTF_DIV_SETS[params["set"]]:
-        frame, loaded, failed = closed_candles(ctx, tf, 80)
-        if failed:
-            rows.append({"timeframe": tf, "status": failed.status, "kinds": []})
-            continue
-        osc = series(frame)
-        found = sw.divergences(frame["high"], frame["low"], frame["close"], osc, 5, 5, 5, 60,
-                               active_bars=params["active_bars"])
-        recent = [e for e in found["events"] if e["status"] == "confirmed"]
-        kinds = sorted({e["type"] for e in recent})
-        for kind in kinds:
-            if kind in counts:
-                counts[kind] += 1
-        read += 1
-        _obs, available = bar_times(ctx, loaded, tf, frame.index[-1])
-        latest = max(latest or available, available)
-        rows.append({"timeframe": tf, "status": OK, "kinds": kinds})
-    if read == 0:
-        return SignalResult(ref={}, subject=ctx.subject, status=INSUFFICIENT, evidence={"timeframes": rows},
-                            notes=["No timeframe could be read."])
-    bull = sum(1 for r in rows if {"regular_bullish", "hidden_bullish"} & set(r["kinds"]))
-    bear = sum(1 for r in rows if {"regular_bearish", "hidden_bearish"} & set(r["kinds"]))
-    value = {"bullish_count": bull, "bearish_count": bear, "timeframes_read": read,
-             **{f"{k}_count": v for k, v in counts.items()},
-             "summary": f"Bullish divergence on {bull} of {read} timeframes, bearish on {bear}"}
-    frame, loaded, _ = closed_candles(ctx, timeframe, 2)
-    observed, available = bar_times(ctx, loaded, timeframe, frame.index[-1]) if frame is not None else (None, latest)
-    return SignalResult(ref={}, subject=ctx.subject, status=OK, confirmation=CONFIRMED, value=value,
-                        observed_at=observed, available_at=max(filter(None, [available, latest])),
-                        evidence={"timeframes": rows, **params}, provenance=[YAHOO],
-                        notes=[f"{r['timeframe']}: not readable" for r in rows if r["status"] != OK])

@@ -12,12 +12,6 @@
     "momentum.direction": [
       "price"
     ],
-    "ta.divergence.macd": [
-      "price"
-    ],
-    "ta.divergence.rsi": [
-      "price"
-    ],
     "positioning.liquidation_levels": [
       "derivatives",
       "price"
@@ -80,9 +74,6 @@
     "macd.acceleration": [
       "price"
     ],
-    "move.seven_day": [
-      "price"
-    ],
     "rsi.level": [
       "price"
     ],
@@ -125,9 +116,6 @@
       "price"
     ],
     "osc.stoch_ohlc4": [
-      "price"
-    ],
-    "divergence.mtf": [
       "price"
     ],
     "options.max_pain": [
@@ -196,6 +184,12 @@
       "inventory_reports"
     ],
     "drivers.seasonal": [
+      "price"
+    ],
+    "ta.divergence": [
+      "price"
+    ],
+    "price.change": [
       "price"
     ]
   }

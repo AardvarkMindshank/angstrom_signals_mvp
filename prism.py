@@ -368,11 +368,18 @@ def _fast_groups() -> dict[str, tuple[str, dict]]:
 
     out = {}
     for signal_id, label, tf, within in (("structure.breaks", "Structure break", "4h", 2),
-                                         ("ta.divergence.rsi", "RSI divergence", "1h", 3)):
+                                         ("ta.divergence", "RSI divergence", "1h", 3)):
         for direction in ("bullish", "bearish"):
             body = ft._recent_events_group(signal_id, label, tf, direction, within)["snapshot"]
-            alias = f"starter:recent-{signal_id.split('.')[-1]}-{tf}-{direction}"
+            short = {"ta.divergence": "rsi"}.get(signal_id, signal_id.split('.')[-1])   # aliases kept stable
+            alias = f"starter:recent-{short}-{tf}-{direction}"
             out[alias] = (body["name"], body)
+    # 13 Dec 2026 (group 4): divergence across timeframes is a Group of the Divergence signal on each timeframe
+    for market_set, at_least in (("crypto", 2), ("crypto", 1), ("equity", 1)):
+        for direction in ("long", "short"):
+            body = ft.divergence_group(direction, at_least, market_set)["snapshot"]
+            word = "bullish" if direction == "long" else "bearish"
+            out[f"starter:divergence-tf-{market_set}-{word}-{at_least}"] = (body["name"], body)
     return out
 
 

@@ -39,7 +39,7 @@ def test_catalogue_offers_described_asset_signals_and_knows_which_can_score():
     cat = {s["id"]: s for s in le.catalogue()}
     assert "sentiment.market" not in cat and "flows.btc_etf" not in cat        # market context, not members
     assert cat["rsi.level"]["can_score"] and cat["trend.direction"]["can_score"]
-    assert not cat["ta.divergence.rsi"]["can_score"] and not cat["sentiment.asset"]["can_score"]
+    assert not cat["ta.divergence"]["can_score"] and not cat["sentiment.asset"]["can_score"]
     assert cat["sentiment.asset"]["badge"] == "History from Nov 2026"
     rsi = {o["field"]: o for o in cat["rsi.level"]["operands"]}
     assert rsi["rsi"]["scale"] == "RSI (14), 0 to 100" and rsi["standard_score"]["scale"] == "standard score, -1 to 1"
@@ -88,7 +88,7 @@ def _warns(model):
 
 def test_blocks_stop_saving_with_plain_reasons():
     assert "Add at least one signal" in _blocks(_model([]))
-    assert "no standard score" in _blocks(_model([_m("div", "ta.divergence.rsi", "score")]))
+    assert "no standard score" in _blocks(_model([_m("div", "ta.divergence", "score")]))
     rsi = _m("rsi", "rsi.level", "score")
     assert "outside the Group score scale, −100 to +100" in _blocks(_model([rsi], [_rule("Hot", _c("score", "gte", "130"))]))
     assert "'abc' is not a number" in _blocks(_model([rsi], [_rule("Hot", _c("score", "gte", "abc"))]))

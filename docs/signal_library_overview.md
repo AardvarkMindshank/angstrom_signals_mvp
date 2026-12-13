@@ -55,7 +55,7 @@ See `docs/signal_library_catalogue.md` (generated from the registry, so it alway
 | Area | Signals |
 |---|---|
 | Multi-timeframe | `trend.direction@1`, `momentum.direction@1`, `mtf.alignment@1` (per-timeframe table, counts, conflicts, momentum-against-trend; no score) |
-| Divergences | `ta.divergence.rsi@1`, `ta.divergence.macd@1` (regular and hidden, bullish and bearish; confirmed, developing, invalidated, expired) |
+| Divergences | `ta.divergence@1` (regular and hidden, bullish and bearish, against RSI, MACD or WaveTrend; confirmed, developing, invalidated, expired). Across timeframes: the provided divergence Groups (this signal on each timeframe, counted) |
 | Structure and levels | `structure.swings@1` (HH/HL/LH/LL, tentative swings), `structure.breaks@1` (BOS / potential CHoCH), `levels.zones@1` (support/resistance zones with distance and retests) |
 | Regime | `regime.state@1` (trending/ranging, change pending, ADX and its change, candles in state, straightness). Since 13 Dec 2026 the old `regime.observation` is split up: ATR% percentile in `volatility.atr_trend@1`, band width, its percentile and the squeeze in `bollinger.position@1` (Bollinger Bands) |
 | Volume | `volume.cmf@1`, `volume.relative@1` |

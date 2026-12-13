@@ -95,7 +95,7 @@ def test_ten_component_signals_report_native_values_and_the_v2_standard_score():
         assert r.status == "ok", signal_id
         score = {"macd": "line_score", "macd_acceleration": "histogram_score"}.get(component, "standard_score")
         assert r.value[score] == v2.COMPONENT_FUNCTIONS[component](row, frame)[0], signal_id
-        if signal_id != "volume.heavy_candle":      # 13 Dec 2026: its only answer is its score (group 4)
+        if signal_id not in ("volume.heavy_candle", "ma.position"):   # 13 Dec 2026: only their score (group 4)
             assert len(r.value) > 1, f"{signal_id} reports a native value besides the standard score"
         assert r.evidence["definitions_fingerprint"] == v2.FINGERPRINT
         assert not r.notes

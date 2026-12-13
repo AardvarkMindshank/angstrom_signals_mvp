@@ -298,7 +298,7 @@ The ten classic indicators are read as **three separate descriptions**, never ad
 
 - 📈 **Trend** (weeks to months): price against its 50- and 200-day averages, the Ichimoku cloud and the MACD
   line, measured in the asset's own typical daily ranges.
-- 🎯 **Stretch** (1 to 4 weeks): RSI, Stochastic, Bollinger position, the 7-day move and the MACD histogram.
+- 🎯 **Stretch** (1 to 4 weeks): RSI, Stochastic, Bollinger position, the price change over 7 candles and the MACD histogram.
   How far price has run up or down within its recent range: **extended versus recent range**. Stretched up is
   not a reason to sell, and stretched down is not a reason to buy; strong trends can stay stretched for weeks.
 - 🔊 **Flow** (days to weeks): on-balance volume and volume-backed candles. Is volume backing rises or falls?

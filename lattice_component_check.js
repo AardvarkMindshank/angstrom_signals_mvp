@@ -22,7 +22,7 @@ const { chromium, devices } = require("playwright");
     const last = async () => { await page.waitForTimeout(80); return page.evaluate(() => (window.sent.length ? window.sent[window.sent.length - 1][1] : null)); };
 
     await page.click('.vars button:text-is("Stochastic %K (14, 3)")');      // pick the variant, then its +
-    await page.click('button[aria-label^="Add Stochastic %K (14, 3)"]');
+    await page.click('button[aria-label^="Add Stochastic (14, 3, 3)"]');
     let m = await last();
     check("tap + adds a signal", m && m.members.some((x) => x.id === "stochastic.level"));
 
@@ -30,7 +30,7 @@ const { chromium, devices } = require("playwright");
     m = await last();
     check("a role button changes the role", m && m.members[0].role === "condition");
 
-    const disabled = await page.$eval('button[aria-label^="Add RSI divergence"]', (b) => !!b);
+    const disabled = await page.$eval('button[aria-label^="Add Divergence"]', (b) => !!b);
     check("signals without a standard score are listed", disabled);
 
     {   // drag the second rule's ⠿ handle above the first
@@ -73,7 +73,7 @@ const { chromium, devices } = require("playwright");
     const instant = await page.evaluate(() => {
       // the harness, like Streamlit, only answers later; the editor must show the change in the same moment
       const before = document.querySelectorAll(".lat .card").length;
-      const add = document.querySelector('button[aria-label^="Add MACD line"]');
+      const add = document.querySelector('button[aria-label^="Add MACD (12, 26, 9)"]');
       if (!add) return "no button";
       add.click();
       return document.querySelectorAll(".lat .card").length - before;

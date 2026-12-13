@@ -242,7 +242,7 @@ def _ctx(missing=()):
     return DataContext("crypto", "bitcoin", candle_loader=loader)
 
 
-ALL_TA = ["momentum.direction", "ta.divergence.rsi", "ta.divergence.macd", "structure.swings", "structure.breaks",
+ALL_TA = ["momentum.direction", "ta.divergence", "structure.swings", "structure.breaks",
           "levels.zones", "volume.cmf", "volume.relative", "trend.direction", "regime.state"]
 
 
@@ -327,7 +327,7 @@ def test_zone_signal_evidence_keeps_ungrouped_swings_and_other_zones():
 
 
 def test_divergence_events_say_expired_or_invalidated_and_the_window():
-    ref = SignalRef.make(REGISTRY.get("ta.divergence.rsi"), "1D", active_bars=10)
+    ref = SignalRef.make(REGISTRY.get("ta.divergence"), "1D", active_bars=10)
     value = evaluate([ref], _ctx())[ref.instance_key].value
     statuses = {e["status"] for e in value["events"]}
     assert statuses <= {"confirmed", "invalidated", "expired"}

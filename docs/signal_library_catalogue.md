@@ -51,18 +51,9 @@ Generated from the registry (`signal_library.REGISTRY.catalogue()`) by `signal_c
 - **Category:** momentum · **Output:** observation · **Unit:** mixed (labelled fields) · **Scope:** asset
 - **Timeframes:** 15m, 30m, 1h, 4h, 12h, 1D, 1W · **Data:** candles
 - **Parameters:** `average` = 10 (candles in the average body size)
-- **Calculation:** On the last closed candle: colour = green when close > open, red when close < open; close_vs_previous = higher or lower than the previous candle's close; change_pct from the previous close; body = |close - open|; body_vs_average = body / the average body of the last `average` candles (this one included, as TradingView's ta.sma); body_share_of_range = body / (high - low).
+- **Calculation:** On the last closed candle: colour = green when close > open, red when close < open; close_vs_previous = higher or lower than the previous candle's close (how far: Price change, 1 candle); body = |close - open|; body_vs_average = body / the average body of the last `average` candles (this one included, as TradingView's ta.sma); body_share_of_range = body / (high - low).
 - **Interpretation:** What the last candle did: a strong green candle has body_vs_average above 1 (bigger than usual). Descriptive; one candle says little on its own.
 - **Limitations:** One candle is noisy, and gaps between sessions (shares) make the previous close less comparable.
-
-### Divergence across timeframes — `divergence.mtf@1`
-
-- **Category:** momentum · **Output:** observation · **Unit:** mixed (labelled fields) · **Scope:** asset
-- **Timeframes:** 1D · **Data:** candles
-- **Parameters:** `set` = crypto (timeframes: crypto = daily, 12h, 4h, 1h; equity = weekly, daily, 4h, 1h; intraday = 4h, 1h, 30m, 15m); `oscillator` = wavetrend (the momentum line compared with price swings); `active_bars` = 10 (candles a confirmed divergence counts as recent)
-- **Calculation:** On each timeframe of the set, at its last closed candle: confirmed divergences between consecutive price swings (5 candles each side) and the oscillator's swings (WaveTrend WT2, or RSI 14), as the library's RSI divergence finds them; one counts when it was confirmed within the last `active_bars` candles and not invalidated. bullish_count = timeframes with a regular or hidden bullish one; bearish_count the same for bearish; regular_bullish_count, hidden_bullish_count, regular_bearish_count and hidden_bearish_count split them; timeframes_read = timeframes that could be read. A timeframe counts once per kind however many it has.
-- **Interpretation:** How many timeframes show momentum disagreeing with price at once, the multi-timeframe divergence many traders look for. Regular divergence hints at exhaustion, hidden divergence at continuation. Descriptive; not a trade signal by itself.
-- **Limitations:** Swings are confirmed 5 candles late by design. A timeframe that cannot be read is left out of timeframes_read, never counted as no divergence. In strong trends regular divergence can repeat many times before any turn.
 
 ### Candle pressure (Sonar) — `flow.money@1`
 
@@ -80,14 +71,6 @@ Generated from the registry (`signal_library.REGISTRY.catalogue()`) by `signal_c
 - **Calculation:** On the last closed candle: up when the MACD(12,26,9) histogram is above 0 and RSI(14) is above 50; down when the histogram is below 0 and RSI below 50; otherwise mixed. The histogram's change over the last 3 candles is shown as evidence (rising/falling).
 - **Interpretation:** Which way short-term momentum points on this timeframe, separate from the moving-average trend.
 - **Limitations:** Momentum turns early and often; in ranges it flips back and forth.
-
-### 7-candle move — `move.seven_day@1`
-
-- **Category:** momentum · **Output:** observation · **Unit:** % and expected moves · **Scope:** asset
-- **Timeframes:** 15m, 30m, 1h, 4h, 12h, 1D, 1W · **Data:** candles
-- **Calculation:** Close-to-close change over 7 candles, and the same change in units of the expected move (ATR% x sqrt(7)). standard_score is this candle's 7-candle move part of the Stretch reading, on -1..+1 (positive = up or stretched up), computed by signals_v2.component_momentum (definitions fingerprint recorded in the evidence).
-- **Interpretation:** How large the recent move is for this asset. Standard score (Stretch reading): tanh(change / expected). Descriptive; not a forecast.
-- **Limitations:** On daily candles this is the 7-day move; on other timeframes it is 7 of those candles. On timeframes other than 1D the standard score is daily-derived scaling.
 
 ### Sonar dot build-up — `osc.dot_pressure@1`
 
@@ -116,6 +99,15 @@ Generated from the registry (`signal_library.REGISTRY.catalogue()`) by `signal_c
 - **Interpretation:** Where the momentum wave is and whether it just turned. A turn up from oversold is what many traders mark as a possible bounce point, to be read with the trend and other timeframes. Descriptive; not a forecast.
 - **Limitations:** Oscillators stay overbought or oversold for long stretches in strong trends, and turns repeat. Needs about 50 closed candles. Settings change the readings; the defaults follow the published open-source recreation, not any one trader's chart.
 
+### Price change (N candles) — `price.change@1`
+
+- **Category:** momentum · **Output:** observation · **Unit:** % and expected moves · **Scope:** asset
+- **Timeframes:** 15m, 30m, 1h, 4h, 12h, 1D, 1W · **Data:** candles
+- **Parameters:** `candles` = 7 (candles back to compare the close with)
+- **Calculation:** On the last closed candle: change_pct = close-to-close change over N candles; expected_move_pct = ATR(14) as % of the close x sqrt(N); move_in_expected_units = change / expected; standard_score = tanh(change / expected) (with N = 7 this is the Stretch reading's 7-candle move part).
+- **Interpretation:** How large the recent move is for this asset, in its own typical moves: about 1 is ordinary, 2 or more is large, 3 or more is extreme. Descriptive; not a forecast.
+- **Limitations:** N daily candles is N trading days on shares (about N/5 weeks) and N calendar days on crypto. On other timeframes it is N of those candles.
+
 ### RSI (14) — `rsi.level@1`
 
 - **Category:** momentum · **Output:** observation · **Unit:** 0-100 · **Scope:** asset
@@ -142,21 +134,12 @@ Generated from the registry (`signal_library.REGISTRY.catalogue()`) by `signal_c
 - **Interpretation:** Where price sits in its recent high-low range, smoothed, and whether it just turned. Near 100: closing near recent highs. Descriptive; not a forecast.
 - **Limitations:** Stays pinned near 0 or 100 in strong trends; turns repeat in sideways markets. OHLC4 includes the open, so on shares that gap overnight it reads differently from the close. No value while the range is zero.
 
-### MACD divergence — `ta.divergence.macd@1`
+### Divergence — `ta.divergence@1`
 
 - **Category:** momentum · **Output:** events · **Unit:** events · **Scope:** asset
 - **Timeframes:** 15m, 30m, 1h, 4h, 12h, 1D, 1W · **Data:** candles
-- **Parameters:** `left` = 5 (bars before a swing point that must be lower (highs) / higher (lows)); `right` = 5 (bars after it needed to confirm it; this is the confirmation delay); `min_gap` = 5 (fewest bars between the two swings); `max_gap` = 60 (most bars between the two swings); `lookback` = 150 (candles back to report confirmed divergences); `active_bars` = 30 (candles a confirmed divergence stays active before it expires); `line` = histogram (compare price with the MACD histogram or the MACD line)
-- **Calculation:** As RSI divergence, with the MACD(12,26,9) histogram (default) or MACD line in place of RSI.
-- **Interpretation:** Regular divergence: price makes a new extreme the indicator does not confirm (possible exhaustion). Hidden divergence: price holds a higher low / lower high while the indicator overshoots (possible continuation). Each event lists the price and indicator swing points, when it was confirmed, the confirmation delay and the price that invalidates it. Not a trade signal by itself.
-- **Limitations:** Confirmation needs `right` closed candles after the swing, so events arrive late by design. In strong trends regular divergences can repeat many times before any turn. Swing settings change what counts.
-
-### RSI divergence — `ta.divergence.rsi@1`
-
-- **Category:** momentum · **Output:** events · **Unit:** events · **Scope:** asset
-- **Timeframes:** 15m, 30m, 1h, 4h, 12h, 1D, 1W · **Data:** candles
-- **Parameters:** `left` = 5 (bars before a swing point that must be lower (highs) / higher (lows)); `right` = 5 (bars after it needed to confirm it; this is the confirmation delay); `min_gap` = 5 (fewest bars between the two swings); `max_gap` = 60 (most bars between the two swings); `lookback` = 150 (candles back to report confirmed divergences); `active_bars` = 30 (candles a confirmed divergence stays active before it expires)
-- **Calculation:** Confirmed swing lows/highs (pivot rule, left/right bars). For consecutive swings of the same kind, min_gap..max_gap bars apart, take RSI(14)'s lowest/highest value within 2 bars of each swing (never past the confirmation bar). Regular bullish: lower price low, higher RSI low. Hidden bullish: higher price low, lower RSI low. Regular bearish: higher price high, lower RSI high. Hidden bearish: lower price high, higher RSI high. Confirmed when the second swing is confirmed; invalidated by a close beyond the second swing's price within the next active_bars candles, otherwise expired after active_bars candles (active until then).
+- **Parameters:** `left` = 5 (bars before a swing point that must be lower (highs) / higher (lows)); `right` = 5 (bars after it needed to confirm it; this is the confirmation delay); `min_gap` = 5 (fewest bars between the two swings); `max_gap` = 60 (most bars between the two swings); `lookback` = 150 (candles back to report confirmed divergences); `active_bars` = 30 (candles a confirmed divergence stays active before it expires); `oscillator` = rsi (the momentum line compared with price swings: RSI(14), the MACD(12,26,9) histogram or line, or the Sonar's WaveTrend)
+- **Calculation:** Confirmed swing lows/highs (pivot rule, left/right bars). For consecutive swings of the same kind, min_gap..max_gap bars apart, take the oscillator's lowest/highest value within 2 bars of each swing (never past the confirmation bar). The oscillator is RSI(14) (default), the MACD(12,26,9) histogram or line, or WaveTrend's slow line (WT2). Regular bullish: lower price low, higher oscillator low. Hidden bullish: higher price low, lower oscillator low. Regular bearish: higher price high, lower oscillator high. Hidden bearish: lower price high, higher oscillator high. Confirmed when the second swing is confirmed; invalidated by a close beyond the second swing's price within the next active_bars candles, otherwise expired after active_bars candles (active until then). Needs 60 closed candles (80 with WaveTrend, which takes about 30 to settle). Several timeframes at once: a Group of this signal on each timeframe.
 - **Interpretation:** Regular divergence: price makes a new extreme the indicator does not confirm (possible exhaustion). Hidden divergence: price holds a higher low / lower high while the indicator overshoots (possible continuation). Each event lists the price and indicator swing points, when it was confirmed, the confirmation delay and the price that invalidates it. Not a trade signal by itself.
 - **Limitations:** Confirmation needs `right` closed candles after the swing, so events arrive late by design. In strong trends regular divergences can repeat many times before any turn. Swing settings change what counts.
 
@@ -450,10 +433,10 @@ Generated from the registry (`signal_library.REGISTRY.catalogue()`) by `signal_c
 
 ### Moving averages (50, 200) — `ma.position@1`
 
-- **Category:** trend · **Output:** observation · **Unit:** % and ATRs · **Scope:** asset
+- **Category:** trend · **Output:** observation · **Unit:** score -1..+1 · **Scope:** asset
 - **Timeframes:** 15m, 30m, 1h, 4h, 12h, 1D, 1W · **Data:** candles
-- **Calculation:** Close against the 50- and 200-candle simple moving averages: the gap in % and in ATR(14) units. standard_score is this candle's Moving averages (50, 200) part of the Trend reading, on -1..+1 (positive = up or stretched up), computed by signals_v2.component_moving_averages (definitions fingerprint recorded in the evidence).
-- **Interpretation:** How far price sits above or below its longer averages. The standard score (Trend reading) averages tanh(distance / (ATR x 0.5 x sqrt(length))) over the two averages. Descriptive; not a forecast.
+- **Calculation:** How far the close sits from its 50- and 200-candle simple moving averages, as one score: the average of tanh(distance / (ATR(14) x 0.5 x sqrt(length))) over the two. The distances themselves (in % and ATRs) are Moving average (EMA or SMA, any length)'s answers; they are shown here as explanation. standard_score is this candle's Moving averages (50, 200) part of the Trend reading, on -1..+1 (positive = up or stretched up), computed by signals_v2.component_moving_averages (definitions fingerprint recorded in the evidence).
+- **Interpretation:** Near +1: price well above both longer averages for this asset; near -1: well below. It is the Trend reading's moving-average part. Descriptive; not a forecast.
 - **Limitations:** Averages lag. Without 200 candles of history only the 50 is used. On timeframes other than 1D the standard score is daily-derived scaling.
 
 ### MACD (12, 26, 9) — `macd.level@1`
