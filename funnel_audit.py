@@ -56,6 +56,28 @@ def db_part(db) -> dict:
     return {"saved_funnels": len(funnels), "funnels": out}
 
 
+def uses_part(db, signal_id: str) -> dict:
+    """How many saved items read a signal (13 Dec 2026, before a signal's meaning changes): current versions of saved
+    Groups and Sets (starters and members'), Radar scans and funnels. Counts only (public repo)."""
+    needle = f'"{signal_id}"'
+    out = {"signal": signal_id}
+    cfgs = db.table("analysis_configs").select("id, kind, owner_id, current_version, archived").execute().data or []
+    for kind in ("group", "set"):
+        mine = [c for c in cfgs if c["kind"] == kind and not c.get("archived") and c.get("current_version")]
+        hit = {"starter": 0, "member": 0}
+        for c in mine:
+            body = (db.table("analysis_config_versions").select("body").eq("config_id", c["id"])
+                    .eq("version", c["current_version"]).execute().data or [{}])[0].get("body")
+            if needle in json.dumps(body or {}):
+                hit["member" if c.get("owner_id") else "starter"] += 1
+        out[f"{kind}s"] = {"saved": len(mine), "using_it": hit}
+    scans = db.table("prism_scans").select("set_body").execute().data or []
+    out["radar_scans"] = {"saved": len(scans), "using_it": sum(needle in json.dumps(r.get("set_body") or {}) for r in scans)}
+    funnels = db.table("funnels").select("stages").execute().data or []
+    out["funnels"] = {"saved": len(funnels), "using_it": sum(needle in json.dumps(r.get("stages") or []) for r in funnels)}
+    return out
+
+
 def market_part(db, market: str) -> dict:
     store = fr.SupabaseStore(db)
     universe = store.universe(market)
@@ -158,11 +180,11 @@ def main() -> int:
     tides_store.configure(db)              # the Tides signals read the daily record too (12 Dec 2026)
     part = (os.environ.get("AUDIT_PART") or "db").strip()
     out = (db_part(db) if part == "db" else sets_part(db, part.split(":", 1)[1]) if part.startswith("sets:")
-           else market_part(db, part))
+           else uses_part(db, part.split(":", 1)[1]) if part.startswith("uses:") else market_part(db, part))
     os.makedirs("audit", exist_ok=True)
     with open(f"audit/funnel_audit_{part.replace(':', '_')}.json", "w") as fh:
         json.dump(out, fh, ensure_ascii=False, indent=1, default=str)
-    if part == "db":
+    if part == "db" or part.startswith("uses:"):
         print(json.dumps(out, ensure_ascii=False, indent=1, default=str))
     return 0
 
