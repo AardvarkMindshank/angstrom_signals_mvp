@@ -6,8 +6,8 @@ rebuild.
 
 * osc.wavetrend       WaveTrend: the wave (WT1) and its signal line (WT2), overbought/oversold bands, a cross, and a
                       turn from an extreme (his yellow arrows: WT1 crossing WT2 while oversold or overbought);
-* flow.money          money flow, the RSI/MFI-style area: the candle's close-minus-open over its range, averaged
-                      (green above zero = money flowing in, red below = flowing out);
+* flow.money          candle pressure (Cipher B's "money flow" area, though it uses no volume): the candle's
+                      close-minus-open over its range, averaged (green above zero, red below);
 * osc.stoch_ohlc4     the Stochastic computed on OHLC4 ((open + high + low + close) / 4), as he uses it;
 * divergence.mtf      regular and hidden divergence between price swings and WaveTrend (or RSI) swings, counted
                       across several timeframes ("bullish divergence on 3 of 4").
@@ -105,29 +105,30 @@ def osc_wavetrend(ctx, timeframe, params):
     return _ok(ctx, loaded, timeframe, frame, value, {**params, "previous_wt1": _r(p1), "previous_wt2": _r(p2)})
 
 
-# ----------------------------------------------------------------------------------------------- money flow
+# ------------------------------------------------------------------------------------------ candle pressure
 
 def money_flow(frame: pd.DataFrame, period: int = 60, multiplier: float = 150.0, shift: float = 2.5) -> pd.Series:
     """VuManChu Cipher B's money flow ("RSI+MFI area"): SMA(((close - open) / (high - low)) x multiplier, period)
-    - shift. Positive = closes above opens on balance (money flowing in)."""
+    - shift. Positive = closes above opens on balance. No volume is used."""
     rng = (frame["high"] - frame["low"]).replace(0, np.nan)
     raw = ((frame["close"] - frame["open"]) / rng * multiplier).fillna(0.0)
     return raw.rolling(period, min_periods=period).mean() - shift
 
 
 @signal(
-    id="flow.money", version=1, name="Money flow (Market Cipher style)", category="volume",
+    id="flow.money", version=1, name="Candle pressure (Market Cipher style)", category="momentum",
     output=OBSERVATION, unit="mixed (labelled fields)", scope=SCOPE_ASSET, timeframes=TIMEFRAMES, requires=("candles",),
     params={"period": Param(60, "int", 5, 200, doc="candles averaged"),
             "multiplier": Param(150, "int", 10, 500, doc="scale (Market Cipher B: 150)")},
     calculation=("On the last closed candle: value = the simple average over `period` candles of ((close - open) / "
                  "(high - low)) x multiplier, less 2.5 (VuManChu Cipher B's money-flow area). direction = in when the "
                  "value is above zero, out when below. rising = higher than one candle before."),
-    interpretation=("Whether candles have, on balance, been closing above their opens (money flowing in, green) or "
-                    "below (flowing out, red), and whether that is growing. Agreement or disagreement across "
-                    "timeframes is how it is usually read. Descriptive."),
-    limitations=("Built from candle shapes only; it does not see order flow or exchange volumes. A doji (open = close) "
-                 "counts as nothing. Slow by design (60 candles)."),
+    interpretation=("Whether candles have, on balance, been closing above their opens (in, green) or below (out, "
+                    "red), and whether that is growing: the Sonar's \"money flow\" area, though it uses no volume. "
+                    "Agreement or disagreement across timeframes is how it is usually read. Descriptive."),
+    limitations=("Built from candle shapes only: no volume, no order flow. The built-in 2.5 offset puts zero at an "
+                 "average body of about +1.7% of the candles' range (at the default scale of 150), so an evenly balanced market reads slightly out. "
+                 "A doji (open = close) counts as nothing. Slow by design (60 candles)."),
 )
 def flow_money(ctx, timeframe, params):
     frame, loaded, failed = closed_candles(ctx, timeframe, params["period"] + 2)
@@ -136,7 +137,7 @@ def flow_money(ctx, timeframe, params):
     mf = money_flow(frame, params["period"], float(params["multiplier"]))
     v, prev = _num(mf.iloc[-1]), _num(mf.iloc[-2])
     if v is None:
-        return SignalResult(ref={}, subject=ctx.subject, status=INSUFFICIENT, notes=["Money flow is not ready yet."])
+        return SignalResult(ref={}, subject=ctx.subject, status=INSUFFICIENT, notes=["Candle pressure is not ready yet."])
     value = {"value": _r(v), "direction": "in" if v > 0 else "out" if v < 0 else "flat",
              "rising": None if prev is None else bool(v > prev)}
     return _ok(ctx, loaded, timeframe, frame, value, {**params, "previous": _r(prev)})

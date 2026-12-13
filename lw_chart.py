@@ -217,7 +217,7 @@ def buildup_alphas(pressure, dots, trail: int = BUILDUP_TRAIL) -> list[float]:
 
 def cipher_series(df: pd.DataFrame, pane: int, dark: bool = False, buildup: bool = False) -> list[dict]:
     """The 📡 Sonar strip (our version of a popular oscillator strip), drawn as that chart draws it (colours from its Style settings): the light-blue
-    and blue waves, the yellow VWAP area, the green / red money flow, the bar along the bottom, the magenta RSI, the
+    and blue waves, the yellow VWAP area, the green / red candle pressure, the bar along the bottom, the magenta RSI, the
     green / red Stoch RSI, the small cross dots and the big buy and sell dots. Columns from chart_indicators."""
     n = len(df)
     zero = [0.0] * n
@@ -237,11 +237,11 @@ def cipher_series(df: pd.DataFrame, pane: int, dark: bool = False, buildup: bool
         area("mc_wt1", "Light-blue wave", col("mc_wt1"), "rgba(144,202,249,0.95)"),
         area("mc_wt2", "Blue wave", col("mc_wt2"), "rgba(13,71,161,0.9)" if dark else "rgba(21,101,192,0.85)"),
         area("mc_vwap", "VWAP", col("mc_vwap"), "rgba(225,212,60,0.6)"),
-        area("mc_mf_in", t("Money flow in"), mf.clip(lower=0), "rgba(56,160,40,0.55)"),
-        area("mc_mf_out", t("Money flow out"), mf.clip(upper=0), "rgba(190,30,30,0.5)"),
+        area("mc_mf_in", t("Candle pressure up"), mf.clip(lower=0), "rgba(56,160,40,0.55)"),
+        area("mc_mf_out", t("Candle pressure down"), mf.clip(upper=0), "rgba(190,30,30,0.5)"),
     ]
     flow_in = df["mc_mf_in"].tolist() if "mc_mf_in" in df.columns else [True] * n
-    out.append({"id": "mc_bar", "type": "hist", "name": t("Money flow bar"), "pane": pane, "legend": False,
+    out.append({"id": "mc_bar", "type": "hist", "name": t("Candle pressure bar"), "pane": pane, "legend": False,
                 "base": -100, "values": [None if v != v else -93.0 for v in mf.tolist()],
                 "colors": ["rgba(40,130,40,0.85)" if f else "rgba(130,25,25,0.85)" for f in flow_in]})
     out.append(_line("mc_rsi", "RSI", pane, _values(col("mc_rsi"), 2), "#e100e1", width=1))
@@ -289,7 +289,7 @@ SONAR_MARKS = {
     "red_diamond": ("diamond", "#dc2626", True, 0.9, "Red diamond: the wave turned down"),
     "blood_diamond": ("diamond", "#7f1d1d", True, 1.35, "Blood diamond: a red diamond and a red cross together"),
     "yellow_cross": ("x", "#facc15", True, 1.35, "Yellow cross: the wave turned down while RSI was 15 to 30 and "
-                                                 "money flowed out. A warning of a sharp flush"),
+                                                 "candle pressure was clearly negative (below −5). A caution, not a forecast"),
     "strength_candle": ("diamond", "#eab308", True, 0.7, "Strength: two green candles opening above the 11 and 34"),
 }
 SONAR_DEFAULT = tuple(k for k in SONAR_MARKS if k != "strength_candle")     # the yellow diamonds are the noisiest

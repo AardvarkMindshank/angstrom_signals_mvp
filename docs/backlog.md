@@ -2,6 +2,19 @@
 
 Agreed work that is not built yet, so nothing gets forgotten between sessions. Newest first.
 
+## Engine rebuild: signal fix groups (Angus, 13 Dec 2026)
+Order: signals → Groups → Sets → test every Set for what it predicts → funnels → Soundings. Each group is written up
+and approved by Angus before anything is changed.
+- Group 3 (names and wording): `regime.state` is named **Regime (ADX)** (Angus, 13 Dec).
+- Group 4 (duplicates and dead entries) also: Candle pressure's answers `in / out` become `up / down`, and any saved
+  Set or Group using them is updated (Angus: "Yes, fix any affected sets"). And one name for the market-state idea
+  everywhere: **Regime** (asset page "Market state", trade card, Pro ladder, help topics, "Regime evidence").
+- Group 5 (missing signals) also: Money Flow Index (MFI), the volume-weighted RSI (Angus: "Ok").
+- Left for the Sets step: "money flow" in set_cards.py, funnel_templates.py, funnel_editor.py; the training-video
+  script c4-signals-on-chart says the Sonar shows "money flow".
+- Raised by the quant reviewer, not yet proposed: service/crowding.py counts aggressive buying as making longs less
+  crowded (weight 0.05), arguably backwards.
+
 ## Before paid plans go live (security review, 12 Dec 2026)
 
 - The database never checks plan limits: funnel_save allows 12 funnels on every plan, and neither it nor the funnel

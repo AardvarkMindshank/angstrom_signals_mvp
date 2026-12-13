@@ -28,7 +28,8 @@ def _db():
 
 def score(all_long, top_pos_long, taker_buy, taker_sell, funding) -> int | None:
     """Crowding, −100 to +100: negative when longs are crowded (many small accounts long, the biggest money less so,
-    funding paid by longs), positive when shorts are."""
+    funding paid by longs), positive when shorts are. The insights.crowding signal, the Derivatives card and the alert
+    show it turned round (+ = longs crowded, 13 Dec 2026); the stored value stays as it is."""
     if all_long is None:
         return None
     crowd = (all_long - 0.5) * 2                                     # −1 all short … +1 all long

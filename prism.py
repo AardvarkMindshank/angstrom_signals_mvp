@@ -473,7 +473,7 @@ def library_sets() -> dict[str, dict]:
             "purpose": "The market is ranging (no clear trend), and RSI is 30 or lower or Stochastic %K is 20 or "
                        "lower: price is near the bottom of its recent swings.",
             "groups": [],
-            "standalone": [_item("regime", "Market regime", "regime.state"),
+            "standalone": [_item("regime", "Regime (ADX)", "regime.state"),
                            _item("rsi", "RSI (14)", "rsi.level"), _item("stoch", "Stochastic %K", "stochastic.level")],
             "decision": {"version": 1, "rule": {"all": [
                 {"member": "regime", "eq": "ranging"},
@@ -484,7 +484,7 @@ def library_sets() -> dict[str, dict]:
             "purpose": "The market is ranging, and the nearest support zone is within half a typical daily range "
                        "of price.",
             "groups": [],
-            "standalone": [_item("regime", "Market regime", "regime.state"),
+            "standalone": [_item("regime", "Regime (ADX)", "regime.state"),
                            _item("zones", "Support and resistance", "levels.zones")],
             "decision": {"version": 1, "rule": {"all": [
                 {"member": "regime", "eq": "ranging"},

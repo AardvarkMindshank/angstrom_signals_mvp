@@ -6,9 +6,9 @@ Facts from the signal coverage check of 12 Dec 2026 (signal_coverage.py, every s
 - Forex has no volume in our prices (Yahoo reports 0 for currencies): relative volume, heavy-volume candle, Chaikin
   money flow, on-balance volume and the volume profile can't be worked out, and VWAP quietly becomes a plain average.
 - Liquidations, funding, open interest, long/short ratio and crowding exist for crypto only.
-- Analyst momentum, earnings drift, insider buying, short squeeze and target room are for shares only.
+- Analyst momentum, earnings drift, insider buying, short interest and target room are for shares only.
 - The macro drivers (positioning, rate gap, stocks) are for commodities and currencies only.
-Sonar money flow is worked out from price alone, so it works everywhere.
+Sonar candle pressure is worked out from price alone, so it works everywhere.
 
 A Set that can't work for a market gets one reason, worded the same everywhere it is shown.
 """

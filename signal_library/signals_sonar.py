@@ -36,7 +36,7 @@ MARKERS = (
     ("red_cross", "Red cross: the 5 average crossed below the 11"),
     ("red_diamond", "Red diamond: the WaveTrend turned down"),
     ("blood_diamond", "Blood diamond: a red diamond and a red cross on the same candle"),
-    ("yellow_cross", "Yellow cross: the WaveTrend turned down while RSI was 15 to 30 and money flowed out"),
+    ("yellow_cross", "Yellow cross: the WaveTrend turned down while RSI was 15 to 30 and candle pressure was clearly negative (below −5)"),
     ("strength_candle", "Strength candle (yellow diamond): two green candles in a row opening above the 11 and 34"),
     ("big_green_dot", "Big green dot (Sonar strip): the wave turned up at or below −53"),
     ("big_red_dot", "Big red dot (Sonar strip): the wave turned down at or above +53"),
@@ -116,7 +116,7 @@ LOOKBACK = Param(50, "int", 5, 300, doc="candles searched for each marker; one n
                  "(down: below); long cross = EMA 11 above EMA 34; short cross = EMA 34 above EMA 11; red cross = "
                  "EMA 5 below EMA 11; red diamond = WaveTrend (9, 13, 3) WT1 crosses below WT2; blood diamond = red "
                  "diamond and red cross together; yellow cross = red diamond with WT2 between −80 and 45, RSI 14 "
-                 "between 15 and 30 and money flow (SMA 60 of (close − open) / range × 150) below −5; strength "
+                 "between 15 and 30 and candle pressure (SMA 60 of (close − open) / range × 150) below −5; strength "
                  "candle = open above EMA 11 and EMA 34, this and the previous candle green, no red diamond or red "
                  "cross. Big green / red dot (the Sonar strip): WaveTrend (9, 12, 3) crosses up "
                  "with WT2 at or below −53 / down at or above +53. Snake eyes = a WaveTrend (9, 12, 3) cross of one direction "
@@ -126,8 +126,9 @@ LOOKBACK = Param(50, "int", 5, 300, doc="candles searched for each marker; one n
                  "above every average, below when below every one, else inside; band_order = rising when each "
                  "average is above the next slower one, falling when below, else mixed."),
     interpretation=("Which of the symbols traders read on the price chart (and the Sonar strip's big dots) were printed, and "
-                    "how recently, so a rule can say \"a big green dot in the last 3 candles\". A yellow cross is a warning of a sharp flush, not proof of manipulation. "
-                    "Descriptive; not a forecast."),
+                    "how recently, so a rule can say \"a big green dot in the last 3 candles\". A yellow cross marks the wave turning "
+                    "down while RSI is already low (15 to 30) and candle pressure is clearly negative: selling still has "
+                    "the upper hand. A caution against buying the dip, not a forecast. Descriptive."),
     limitations=("Recreations of a paid, closed indicator: they may differ from it on some candles. Moving-average "
                  "crosses repeat often in sideways markets and on short timeframes. Needs about 70 closed candles."),
     polarity="trend turns up, green dots and strength candles point up; red marks and yellow crosses point down",

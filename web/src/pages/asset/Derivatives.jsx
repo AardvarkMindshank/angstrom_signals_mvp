@@ -342,7 +342,7 @@ function ShortInterest({ opt }) {
       <h2>{T("Short interest")}</h2>
       {opt === undefined ? <p className="sub">{T("Loading…")}</p> : !si ? <p className="sub">{T("No short interest figures are published for this stock.")}</p> : (
         <>
-          <p className="sub">{T("Shares borrowed and sold, betting on a fall. A high share or many days to cover means more fuel for a squeeze if the price rises. Published twice a month.")}{si.as_of ? " " + T("As of {d}.", { d: dayMonthYear(si.as_of) }) : ""}</p>
+          <p className="sub">{T("Shares borrowed and sold, betting on a fall. A high share or many days to cover means more fuel for a squeeze if the price rises, though in published research on US stocks heavily shorted shares have on average done worse afterwards. Published twice a month.")}{si.as_of ? " " + T("As of {d}.", { d: dayMonthYear(si.as_of) }) : ""}</p>
           <div className="otiles four">
             <div className="otile"><span className="m">{T("Of tradable shares")}</span><b>{si.pct_float ? (si.pct_float * 100).toFixed(1) + "%" : "—"}</b><span className="m">{T("sold short")}</span></div>
             <div className="otile"><span className="m">{T("Shares sold short")}</span><b>{compact(si.shares).replace("$", "")}</b><span className="m" /></div>

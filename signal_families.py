@@ -14,8 +14,8 @@ import plans
 
 # (family key, title, question, [(signal name, what it measures, [variant ids, the first is the default])])
 FAMILIES = (
-    ("trend", mark("Trend"), mark("Which way is it going, and how firmly?"), [
-        (mark("Trend direction"), mark("Which way price is moving, and how firmly"),
+    ("trend", mark("Trend"), mark("Which way is it going?"), [
+        (mark("Trend direction"), mark("Which way the trend points"),
          ["trend.direction", "mtf.alignment", "ichimoku.position"]),
         (mark("Moving averages"), mark("Price or a fast average against a slow one"),
          ["ma.pair", "ma.line", "ma.position"]),
@@ -29,7 +29,7 @@ FAMILIES = (
          ["candle.shape", "move.seven_day", "momentum.direction"]),
         (mark("Divergence"), mark("A new price extreme that momentum doesn't confirm"),
          ["ta.divergence.rsi", "ta.divergence.macd", "divergence.mtf"]),
-        (mark("Sonar"), mark("WaveTrend, money flow and markers"),
+        (mark("Sonar"), mark("WaveTrend, candle pressure and markers"),
          ["osc.wavetrend", "flow.money", "sonar.markers", "osc.dot_pressure"]),
     ]),
     ("volume", mark("Volume and money flow"), mark("Is real money behind the move?"), [
@@ -54,7 +54,7 @@ FAMILIES = (
         (mark("Positioning and flows"), mark("Options, leverage and fund flows"),
          ["options.max_pain", "positioning.funding", "positioning.liquidation_levels", "positioning.liquidations", "positioning.liquidation_sweep",
           "positioning.long_short", "positioning.oi_price", "flows.btc_etf", "flows.stablecoin_supply"]),
-        (mark("Squeeze and crowding"), mark("One-sided bets that can unwind fast"), ["insights.squeeze", "insights.crowding"]),
+        (mark("Short interest and crowding"), mark("One-sided bets that can unwind fast"), ["insights.squeeze", "insights.crowding"]),
         # 🧭 commodities and currencies (10 Dec 2026)
         (mark("Commodity and currency drivers"), mark("Speculator positioning, the rate gap, US stocks and the time of year"),
          ["drivers.positioning", "drivers.rate_gap", "drivers.stocks", "drivers.seasonal"]),

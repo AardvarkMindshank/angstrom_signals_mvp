@@ -44,8 +44,8 @@ def test_a_recent_split_and_its_words():
 
 
 def test_crowd_message():
-    m = ia.crowd_message("BTC", {"all_long": 0.71, "top_position_long": 0.48, "crowding": -64})
-    assert "71%" in m and "48%" in m and "−64" not in m and "-64" in m
+    m = ia.crowd_message("BTC", {"all_long": 0.71, "top_position_long": 0.48, "crowding": -64})   # stored: − = longs crowded
+    assert "longs crowded" in m and "71%" in m and "48%" in m and "+64" in m and "Crowding +64." in m    # shown: + = longs crowded (13 Dec 2026)
 
 
 def test_backfill_rebuilds_three_readings_from_the_feeds_history():

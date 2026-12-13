@@ -219,8 +219,8 @@ The icon row adds more:
   ("an inverse head and shoulders confirmed in the last 3 candles", "a golden cross in the last 10").
 - 📡 **Sonar** (a strip between the price chart and volume) reads what is moving under the price, using the
   published open-source formulas: the light-blue and blue **waves** (WaveTrend momentum), the yellow **VWAP** area
-  (the gap between the two waves), the green or red **money flow** area and the bar along the bottom (money flowing
-  in or out), the magenta **RSI** and the green or red **Stoch RSI**. **Pings** mark the waves turning: a small
+  (the gap between the two waves), the green or red **candle pressure** area and the bar along the bottom (candles
+  closing above or below their opens; it uses no volume), the magenta **RSI** and the green or red **Stoch RSI**. **Pings** mark the waves turning: a small
   green ping where they cross up (a possible entry), a small red one where they cross down (a possible exit). A
   **big green ping** is a cross up from deep down (−53 or lower), a strong possible entry; a **big red ping** along
   the top is the mirror, a cross down from high up (+53 or higher), a strong possible exit. Readings describe
@@ -410,7 +410,8 @@ starter keep working, and built-in alerts that are on keep running.
   of, in plain words. **Open in Signal Sets** opens it there as your own copy, to change and save; the provided
   one stays as it is.
 - **📡 Sonar oscillators** (signals you can use in Groups and Sets): **WaveTrend** (the momentum
-  wave, overbought and oversold, its turns), **Money flow** (money flowing in, green, or out, red), the
+  wave, overbought and oversold, its turns), **Candle pressure** (candles closing above their opens, green, or below,
+  red; no volume), the
   **Stochastic on OHLC4**, and **Divergence across timeframes** (regular and hidden divergence counted over four
   timeframes). They use the published open-source defaults; every setting can be changed with ⚙.
 - The provided Sets include *Pullback in an uptrend*, *Rally in a downtrend*, *Trend alignment* (daily and
@@ -446,7 +447,7 @@ hold, for example *Trend is Bullish* and *RSI is below 70*.
   fails, but something needed is missing). Unknown is never turned into Yes or No.
 - Each line can read a **📌 fixed asset**, for example *Trend on COIN is Bullish* while the Set runs on each crypto
   being scanned. Both are read at the same moment.
-- Lines can test single signals directly, including **Market regime** (trending, ranging, transitional),
+- Lines can test single signals directly, including **Regime (ADX)** (trending, ranging, transitional),
   **Relative volume** (times the usual volume) and the **nearest support or resistance** (its distance in % or in
   typical daily moves).
 - **+ ⏭ THEN box** adds an order in time: **1 · First** (lines that held on an earlier daily close), **2 · Then,

@@ -47,7 +47,7 @@ create table if not exists public.crowding_hourly (
     taker_buy numeric,                           -- aggressive buying in the hour (base asset)
     taker_sell numeric,
     funding numeric,
-    crowding int,                                -- the Crowding reading, −100 (longs crowded) to +100
+    crowding int,                                -- the Crowding reading, −100 (longs crowded) to +100 (the app shows it turned round since 13 Dec 2026)
     primary key (symbol, at)
 );
 

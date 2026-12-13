@@ -16,7 +16,7 @@ Generated from the registry (`signal_library.REGISTRY.catalogue()`) by `signal_c
 - **Category:** company · **Output:** observation · **Unit:** score · **Scope:** asset
 - **Timeframes:** 1D · **Data:** candles, insights
 - **Parameters:** `recorded_only` = False (only days recorded on the day, never days rebuilt from a feed's history (for studies))
-- **Calculation:** Open-market purchases by insiders in the last 90 days: 30 points for each insider who bought, plus up to 40 for the money (10 per tenfold above $10,000); 0..100. Selling never counts. US stocks.
+- **Calculation:** Open-market purchases by insiders in the last 90 days: 30 points for each insider buying outside their usual pattern, plus up to 40 for their money (10 per tenfold above $10,000); 0..100. Insiders who bought in the same month in each of the three years before (routine buyers) add only 5 points each, and their money is not counted (if the SEC filing history cannot be read, every buy counts in full). Selling never counts. US stocks.
 - **Interpretation:** Insiders buying their own company's shares with their own money. Higher is more and bigger buying.
 - **Limitations:** New in December 2026 and descriptive: recorded daily from then (some rebuilt from the feed's own history); not yet tested for what followed it. Missing when the asset hasn't been looked up.
 
@@ -63,6 +63,15 @@ Generated from the registry (`signal_library.REGISTRY.catalogue()`) by `signal_c
 - **Calculation:** On each timeframe of the set, at its last closed candle: confirmed divergences between consecutive price swings (5 candles each side) and the oscillator's swings (WaveTrend WT2, or RSI 14), as the library's RSI divergence finds them; one counts when it was confirmed within the last `active_bars` candles and not invalidated. bullish_count = timeframes with a regular or hidden bullish one; bearish_count the same for bearish; regular_bullish_count, hidden_bullish_count, regular_bearish_count and hidden_bearish_count split them; timeframes_read = timeframes that could be read. A timeframe counts once per kind however many it has.
 - **Interpretation:** How many timeframes show momentum disagreeing with price at once, the multi-timeframe divergence many traders look for. Regular divergence hints at exhaustion, hidden divergence at continuation. Descriptive; not a trade signal by itself.
 - **Limitations:** Swings are confirmed 5 candles late by design. A timeframe that cannot be read is left out of timeframes_read, never counted as no divergence. In strong trends regular divergence can repeat many times before any turn.
+
+### Candle pressure (Sonar) — `flow.money@1`
+
+- **Category:** momentum · **Output:** observation · **Unit:** mixed (labelled fields) · **Scope:** asset
+- **Timeframes:** 15m, 30m, 1h, 4h, 12h, 1D, 1W · **Data:** candles
+- **Parameters:** `period` = 60 (candles averaged); `multiplier` = 150 (scale (default 150))
+- **Calculation:** On the last closed candle: value = the simple average over `period` candles of ((close - open) / (high - low)) x multiplier, less 2.5 (the published open-source money-flow area). direction = in when the value is above zero, out when below. rising = higher than one candle before.
+- **Interpretation:** Whether candles have, on balance, been closing above their opens (in, green) or below (out, red), and whether that is growing: the Sonar's "money flow" area, though it uses no volume. Agreement or disagreement across timeframes is how it is usually read. Descriptive.
+- **Limitations:** Built from candle shapes only: no volume, no order flow. The built-in 2.5 offset puts zero at an average body of about +1.7% of the candles' range (at the default scale of 150), so an evenly balanced market reads slightly out. A doji (open = close) counts as nothing. Slow by design (60 candles).
 
 ### MACD histogram — `macd.acceleration@1`
 
@@ -137,8 +146,8 @@ Generated from the registry (`signal_library.REGISTRY.catalogue()`) by `signal_c
 - **Category:** momentum · **Output:** observation · **Unit:** mixed (labelled fields) · **Scope:** asset
 - **Timeframes:** 15m, 30m, 1h, 4h, 12h, 1D, 1W · **Data:** candles
 - **Parameters:** `lookback` = 50 (candles searched for each marker; one not found reads this number); `snake_gap` = 4 (snake eyes: the second dot comes at most this many candles after the first); `snake_zone` = any (snake eyes: any two dots, or only dots beyond ±53 (oversold / overbought))
-- **Calculation:** Closed candles. Band: exponential averages of the close over 5, 11, 15, 18, 21, 24, 28 and 34 candles. Markers (the published open-source formulas): trend turn up = EMA 11 crosses above EMA 15 (down: below); long cross = EMA 11 above EMA 34; short cross = EMA 34 above EMA 11; red cross = EMA 5 below EMA 11; red diamond = WaveTrend (9, 13, 3) WT1 crosses below WT2; blood diamond = red diamond and red cross together; yellow cross = red diamond with WT2 between −80 and 45, RSI 14 between 15 and 30 and money flow (SMA 60 of (close − open) / range × 150) below −5; strength candle = open above EMA 11 and EMA 34, this and the previous candle green, no red diamond or red cross. Big green / red dot (the Sonar strip): WaveTrend (9, 12, 3) crosses up with WT2 at or below −53 / down at or above +53. Snake eyes = a WaveTrend (9, 12, 3) cross of one direction (a wave dot) at most snake_gap candles after the previous one of that direction (both beyond ±53 when snake_zone is extreme). Each marker reads candles ago: 0 = on the last closed candle, `lookback` = not in the last `lookback` candles. band = above when the close is above every average, below when below every one, else inside; band_order = rising when each average is above the next slower one, falling when below, else mixed.
-- **Interpretation:** Which of the symbols traders read on the price chart (and the Sonar strip's big dots) were printed, and how recently, so a rule can say "a big green dot in the last 3 candles". A yellow cross is a warning of a sharp flush, not proof of manipulation. Descriptive; not a forecast.
+- **Calculation:** Closed candles. Band: exponential averages of the close over 5, 11, 15, 18, 21, 24, 28 and 34 candles. Markers (the published open-source formulas): trend turn up = EMA 11 crosses above EMA 15 (down: below); long cross = EMA 11 above EMA 34; short cross = EMA 34 above EMA 11; red cross = EMA 5 below EMA 11; red diamond = WaveTrend (9, 13, 3) WT1 crosses below WT2; blood diamond = red diamond and red cross together; yellow cross = red diamond with WT2 between −80 and 45, RSI 14 between 15 and 30 and candle pressure (SMA 60 of (close − open) / range × 150) below −5; strength candle = open above EMA 11 and EMA 34, this and the previous candle green, no red diamond or red cross. Big green / red dot (the Sonar strip): WaveTrend (9, 12, 3) crosses up with WT2 at or below −53 / down at or above +53. Snake eyes = a WaveTrend (9, 12, 3) cross of one direction (a wave dot) at most snake_gap candles after the previous one of that direction (both beyond ±53 when snake_zone is extreme). Each marker reads candles ago: 0 = on the last closed candle, `lookback` = not in the last `lookback` candles. band = above when the close is above every average, below when below every one, else inside; band_order = rising when each average is above the next slower one, falling when below, else mixed.
+- **Interpretation:** Which of the symbols traders read on the price chart (and the Sonar strip's big dots) were printed, and how recently, so a rule can say "a big green dot in the last 3 candles". A yellow cross marks the wave turning down while RSI is already low (15 to 30) and candle pressure is clearly negative: selling still has the upper hand. A caution against buying the dip, not a forecast. Descriptive.
 - **Limitations:** Recreations of a paid, closed indicator: they may differ from it on some candles. Moving-average crosses repeat often in sideways markets and on short timeframes. Needs about 70 closed candles.
 
 ### Stochastic %K (14, 3) — `stochastic.level@1`
@@ -205,17 +214,17 @@ Generated from the registry (`signal_library.REGISTRY.catalogue()`) by `signal_c
 - **Category:** positioning · **Output:** observation · **Unit:** score · **Scope:** crypto_asset
 - **Timeframes:** 1D · **Data:** candles, insights
 - **Parameters:** `recorded_only` = False (only days recorded on the day, never days rebuilt from a feed's history (for studies))
-- **Calculation:** From Binance futures each hour: the share of all accounts long, the gap to the top traders' money, funding and aggressive buying and selling, combined to −100 (longs crowded) … +100 (shorts crowded); the day's latest. Twelve large coins.
-- **Interpretation:** How one-sided the futures crowd is. Strongly negative warns that longs are crowded; a veto in a Set.
+- **Calculation:** From Binance futures each hour: the share of all accounts long, the gap to the top traders' money, funding and aggressive buying and selling, combined to +100 (longs crowded) … −100 (shorts crowded); the day's latest. Twelve large coins. (The stored reading runs the other way; since 13 Dec 2026 the signal turns it round, so high means longs crowded, as for Funding and Speculator positioning.)
+- **Interpretation:** How one-sided the futures crowd is. Strongly positive warns that longs are crowded.
 - **Limitations:** New in December 2026 and descriptive: recorded daily from then (some rebuilt from the feed's own history); not yet tested for what followed it. Missing when the asset hasn't been looked up.
 
-### Squeeze setup — `insights.squeeze@1`
+### Short interest — `insights.squeeze@1`
 
 - **Category:** positioning · **Output:** observation · **Unit:** score · **Scope:** asset
 - **Timeframes:** 1D · **Data:** candles, insights
 - **Parameters:** `recorded_only` = False (only days recorded on the day, never days rebuilt from a feed's history (for studies))
 - **Calculation:** 3 points per 1% of the free shares sold short, 5 per day to cover, 5 per 10% rise in short interest since the month before; 0..100. Short interest is published twice a month, about 2 weeks late.
-- **Interpretation:** Fuel for a short squeeze if the price rises. Pairs naturally with Trend turning up.
+- **Interpretation:** How much of the stock is sold short, how long it would take to cover, and whether short interest has risen since last month. High short interest can fuel a sharp rise if price turns up, but in published research on US stocks it has, on average, come before weaker returns.
 - **Limitations:** New in December 2026 and descriptive: recorded daily from then (some rebuilt from the feed's own history); not yet tested for what followed it. Missing when the asset hasn't been looked up.
 
 ### Options max pain — `options.max_pain@1`
@@ -297,12 +306,12 @@ Generated from the registry (`signal_library.REGISTRY.catalogue()`) by `signal_c
 - **Interpretation:** Why the regime is what it is, and whether volatility is compressed or expanding. Percentiles are reported as numbers; the words (compressed below the 20th, expanded above the 80th) are guides.
 - **Limitations:** All inputs come from price; volatility percentiles depend on the window and on how much history loaded.
 
-### Market regime — `regime.state@1`
+### Regime (ADX) — `regime.state@1`
 
 - **Category:** regime · **Output:** category · **Unit:** label · **Scope:** asset
 - **Timeframes:** 15m, 30m, 1h, 4h, 12h, 1D, 1W · **Data:** candles
 - **Parameters:** `confirm` = 3 (closed candles a new state must hold before it is accepted)
-- **Calculation:** ADX(14) >= 25 trending, < 20 ranging, otherwise transitional; a new state is accepted after it holds for `confirm` closed candles in a row. Same rules as the existing regime feature.
+- **Calculation:** ADX(14) >= 25 trending, < 20 ranging, otherwise transitional; a new state is accepted after it holds for `confirm` closed candles in a row. Same rules as the asset page's Market state.
 - **Interpretation:** Whether the asset is trending or ranging on this timeframe, with the evidence behind it.
 - **Limitations:** ADX thresholds are conventions; ADX says how strong a move is, not which way.
 
@@ -408,8 +417,8 @@ Generated from the registry (`signal_library.REGISTRY.catalogue()`) by `signal_c
 - **Timeframes:** 15m, 30m, 1h, 4h, 12h, 1D, 1W · **Data:** candles
 - **Parameters:** `left` = 5 (bars before a swing point that must be lower (highs) / higher (lows)); `right` = 5 (bars after it needed to confirm it; this is the confirmation delay); `lookback` = 300 (candles back to collect swing points); `width_atr` = 0.5 (swings within this many ATRs of each other form one zone); `min_touches` = 2 (fewest swing points for a zone); `per_side` = 3 (most zones kept above and below price); `max_width_mult` = 2.0 (a zone spans at most this many grouping widths (convention, not tuned))
 - **Calculation:** Confirmed swing points from the lookback are sorted by price and grouped while neighbours are within width_atr x ATR(14), and no group grows wider than max_width_mult times that (default 2, a convention). Each group with at least min_touches swings is a zone spanning their prices. The strongest per_side zones above (resistance) and below (support) the last close are kept: most touches first, then most recent. Each zone gives its distance from price in price, % and ATRs, the latest close through it and any retest after that. Swings in groups below min_touches and zones beyond per_side are kept in the evidence (ungrouped_swings, other_zones), not discarded.
-- **Interpretation:** Price areas where swings have repeatedly turned. Values are real prices, not scores.
-- **Limitations:** Zones from few touches are weak; they are dropped below min_touches. No volume information (volume profile is on the roadmap). A zone far from price may be irrelevant for the current trade.
+- **Interpretation:** Price areas where swings have repeatedly turned. Values are real prices, not scores. For levels built from traded volume, see Levels made by trading (volume profile, anchored VWAP).
+- **Limitations:** Zones from few touches are weak; they are dropped below min_touches. No volume information (see Levels made by trading). A zone far from price may be irrelevant for the current trade.
 
 ### Chart shapes — `shape.classic@1`
 
@@ -493,18 +502,9 @@ Generated from the registry (`signal_library.REGISTRY.catalogue()`) by `signal_c
 
 - **Category:** trend · **Output:** direction · **Unit:** label · **Scope:** asset
 - **Timeframes:** 15m, 30m, 1h, 4h, 12h, 1D, 1W · **Data:** candles
-- **Calculation:** On the last closed candle: up when close > SMA 50 > SMA 200, down when close < SMA 50 < SMA 200, otherwise mixed. Without SMA 200 yet, close against SMA 50 decides. Same rule as the market regime.
-- **Interpretation:** Which way the moving-average stack points on this timeframe. Descriptive.
-- **Limitations:** Moving averages lag; after a sharp reversal this stays on the old direction for a while.
-
-### Money flow (Sonar) — `flow.money@1`
-
-- **Category:** volume · **Output:** observation · **Unit:** mixed (labelled fields) · **Scope:** asset
-- **Timeframes:** 15m, 30m, 1h, 4h, 12h, 1D, 1W · **Data:** candles
-- **Parameters:** `period` = 60 (candles averaged); `multiplier` = 150 (scale (default 150))
-- **Calculation:** On the last closed candle: value = the simple average over `period` candles of ((close - open) / (high - low)) x multiplier, less 2.5 (the published open-source money-flow area). direction = in when the value is above zero, out when below. rising = higher than one candle before.
-- **Interpretation:** Whether candles have, on balance, been closing above their opens (money flowing in, green) or below (flowing out, red), and whether that is growing. Agreement or disagreement across timeframes is how it is usually read. Descriptive.
-- **Limitations:** Built from candle shapes only; it does not see order flow or exchange volumes. A doji (open = close) counts as nothing. Slow by design (60 candles).
+- **Calculation:** On the last closed candle: up when close > SMA 50 > SMA 200, down when close < SMA 50 < SMA 200, otherwise mixed. Without SMA 200 yet, close against SMA 50 decides. The same rule as the asset page's Market state.
+- **Interpretation:** Which way the moving-average stack points on this timeframe: up when price is above its 50 average and the 50 above the 200, down when both are the other way round, otherwise mixed (for example price above the 50 while the 50 is still below the 200). Descriptive.
+- **Limitations:** Moving averages lag; after a sharp reversal this stays on the old direction for a while. Whether the averages are rising is not checked. With fewer than 200 candles, price against the 50 average only.
 
 ### On-balance volume balance — `obv.balance@1`
 

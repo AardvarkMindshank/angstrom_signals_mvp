@@ -331,7 +331,7 @@ function Technical({ bars, pair, assetKey, crypto, splits }) {
           {on.macd && <><div className="sublabel">MACD (12, 26, 9)</div><div ref={mbox} style={{ height: 130 }} /></>}
           {on.sent && <><div className="sublabel">{T("News sentiment, −100 to +100")} <span className="sentleg"><i style={{ background: "var(--gold)" }} />{T("This asset")} <i className="dash" />{crypto ? T("Crypto market") : T("Stock market")}</span></div>
             {!sent ? <p className="sub" style={{ height: 140 }}>{T("Loading…")}</p> : <div ref={nbox} style={{ height: 140 }} />}</>}
-          {on.sonar && <><div className="sublabel">{T("Sonar: the two waves, money flow, and big dots where the waves cross at an extreme")}</div>
+          {on.sonar && <><div className="sublabel">{T("Sonar: the two waves, candle pressure, and big dots where the waves cross at an extreme")}</div>
             {son && son.error ? <p className="sub">{T("Sonar couldn't be worked out just now.")}</p> : !son ? <p className="sub" style={{ height: 150 }}>{T("Working out Sonar…")}</p> : <div ref={sbox} style={{ height: 150 }} />}</>}
         </>
       )}

@@ -54,10 +54,14 @@ def bar_times(ctx, loaded: dict, timeframe: str, start) -> tuple[str, str]:
     id="trend.direction", version=1, name="Trend direction", category="trend",
     output=DIRECTION, unit="label", scope=SCOPE_ASSET, timeframes=TIMEFRAMES, requires=("candles",),
     calculation=("On the last closed candle: up when close > SMA 50 > SMA 200, down when close < SMA 50 < SMA 200, "
-                 "otherwise mixed. Without SMA 200 yet, close against SMA 50 decides. Same rule as the market regime."),
-    interpretation="Which way the moving-average stack points on this timeframe. Descriptive.",
-    limitations="Moving averages lag; after a sharp reversal this stays on the old direction for a while.",
-    polarity="up = price above a rising average stack", max_age_bars=3,
+                 "otherwise mixed. Without SMA 200 yet, close against SMA 50 decides. The same rule as the asset page's "
+                 "Market state."),
+    interpretation=("Which way the moving-average stack points on this timeframe: up when price is above its 50 average "
+                    "and the 50 above the 200, down when both are the other way round, otherwise mixed (for example "
+                    "price above the 50 while the 50 is still below the 200). Descriptive."),
+    limitations=("Moving averages lag; after a sharp reversal this stays on the old direction for a while. Whether the "
+                 "averages are rising is not checked. With fewer than 200 candles, price against the 50 average only."),
+    polarity="up = price above its 50 average and the 50 above the 200", max_age_bars=3,
 )
 def trend_direction(ctx, timeframe, params):
     frame, loaded, failed = closed_candles(ctx, timeframe, 50)
@@ -75,11 +79,11 @@ def trend_direction(ctx, timeframe, params):
 
 
 @signal(
-    id="regime.state", version=1, name="Market regime", category="regime",
+    id="regime.state", version=1, name="Regime (ADX)", category="regime",
     output=CATEGORY, unit="label", scope=SCOPE_ASSET, timeframes=TIMEFRAMES, requires=("candles",),
     labels=("trending", "ranging", "transitional"),
     calculation=("ADX(14) >= 25 trending, < 20 ranging, otherwise transitional; a new state is accepted after it "
-                 "holds for `confirm` closed candles in a row. Same rules as the existing regime feature."),
+                 "holds for `confirm` closed candles in a row. Same rules as the asset page's Market state."),
     interpretation="Whether the asset is trending or ranging on this timeframe, with the evidence behind it.",
     limitations="ADX thresholds are conventions; ADX says how strong a move is, not which way.",
     params={"confirm": Param(3, "int", 1, 10, doc="closed candles a new state must hold before it is accepted")},

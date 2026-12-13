@@ -266,7 +266,7 @@ SHORT = {
     "ma.line": lambda p: f"{p['kind']} {p['length']}",
     "ma.pair": lambda p: f"{p['kind']} {p['fast']} vs {p['slow']}",
     "osc.wavetrend": lambda p: f"WaveTrend {p['channel']}/{p['average']}",
-    "flow.money": lambda p: f"Money flow {p['period']}",
+    "flow.money": lambda p: f"Candle pressure {p['period']}",
     "osc.stoch_ohlc4": lambda p: f"Stochastic OHLC4 {p['length']}",
     "osc.stoch_rsi": lambda p: "Stoch RSI",
     "sonar.markers": lambda p: "Sonar markers",

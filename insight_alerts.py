@@ -5,8 +5,8 @@ member's watchlists and in their open positions:
             (Settings → Alerts → Company events; on unless switched off);
 - insider:  a cluster buy, two or more insiders buying on the open market within 14 days, the newest in the last 10
             days (on unless switched off);
-- crowding: a coin's futures crowd strongly one-sided, the Crowding reading at −60 or below, or +60 or above (off
-            unless switched on);
+- crowding: a coin's futures crowd strongly one-sided, the Crowding reading at +60 or above (longs crowded) or −60
+            or below (shorts crowded) (off unless switched on; the stored row runs the other way, see service/crowding.py);
 - split:    a share split or reverse split in the last 3 days, so a jump in the price isn't mistaken for a move (always;
             the "moved with no news" alert skips those days).
 
@@ -125,14 +125,14 @@ def crowd_message(sym: str, row: dict) -> str:
     p = round(float(row["all_long"]) * 100)
     tp = row.get("top_position_long")
     q = round(float(tp) * 100) if tp is not None else None
-    v = int(row["crowding"])
-    if v <= 0:
+    v = -int(row["crowding"])                   # shown as the signal reads it: + = longs crowded (13 Dec 2026)
+    if v >= 0:
         msg = (t("{sym}: longs crowded. {p}% of futures accounts are long while top traders' money is {q}% long.", sym=sym, p=p, q=q)
                if q is not None else t("{sym}: longs crowded. {p}% of futures accounts are long.", sym=sym, p=p))
     else:
         msg = (t("{sym}: shorts crowded. Only {p}% of futures accounts are long while top traders' money is {q}% long.", sym=sym, p=p, q=q)
                if q is not None else t("{sym}: shorts crowded. Only {p}% of futures accounts are long.", sym=sym, p=p))
-    return msg + " " + t("Crowding {v}.", v=f"{v:+d}")
+    return msg + " " + t("Crowding {v}.", v=f"{v:+d}".replace("-", "−"))   # a true minus sign, as on the card
 
 
 def run(db, now: datetime | None = None) -> str:

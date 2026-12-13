@@ -26,18 +26,18 @@ def test_a_row_counts_from_when_its_values_were_last_written():
     rows = [{"day": "2026-12-05", "crowding": -10, "updated_at": "2026-12-06T00:05:00+00:00"},
             {"day": "2026-12-06", "crowding": -64, "updated_at": "2026-12-06T23:00:00+00:00"}]
     early = _insight(rows, "2026-12-06T09:00:00Z")          # the 23:00 value isn't known at 09:00
-    assert early.value["score"] == -10 and early.available_at.startswith("2026-12-06T00:05")
+    assert early.value["score"] == 10 and early.available_at.startswith("2026-12-06T00:05")
     late = _insight(rows, "2026-12-06T23:30:00Z")
-    assert late.value["score"] == -64
+    assert late.value["score"] == 64                        # the signal turns the stored row round (group 3)
 
 
 def test_rebuilt_and_old_rows_count_from_the_end_of_their_day():
     rows = [{"day": "2026-12-04", "crowding": 5, "rebuilt": True, "updated_at": "2026-12-20T00:00:00+00:00"},
             {"day": "2026-12-05", "crowding": 7}]               # written before the times were kept
     r = _insight(rows, "2026-12-05T20:00:00Z")
-    assert r.value["score"] == 5 and r.backfilled and r.available_at.startswith("2026-12-05T00:05")
-    assert _insight(rows, "2026-12-06T00:01:00Z").value["score"] == 5        # the last hour isn't in yet
-    assert _insight(rows, "2026-12-06T00:06:00Z").value["score"] == 7
+    assert r.value["score"] == -5 and r.backfilled and r.available_at.startswith("2026-12-05T00:05")
+    assert _insight(rows, "2026-12-06T00:01:00Z").value["score"] == -5        # the last hour isn't in yet
+    assert _insight(rows, "2026-12-06T00:06:00Z").value["score"] == -7
     stock = [{"day": "2026-12-04", "squeeze": 30, "rebuilt": True}]
     assert _insight(stock, "2026-12-05T04:00:00Z", "insights.squeeze", "equity", "AAPL").status == "missing_data"
     assert _insight(stock, "2026-12-05T05:00:00Z", "insights.squeeze", "equity", "AAPL").value["score"] == 30

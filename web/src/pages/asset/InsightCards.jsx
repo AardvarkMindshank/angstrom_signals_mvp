@@ -7,7 +7,7 @@ import { reportsDone, typicalMove, ratingSplit, analystMoves, insiderCluster, sq
 
 // 🔎 Cards on the Earnings & options tab (stocks) and the Derivatives tab (coins), 6 Dec 2026, mock-ups 4 to 9 of
 // "New asset insights": what analysts say, how the price moves on earnings, the move the options market expects,
-// director dealings, ownership and short squeeze risk, and how the futures crowd is leaning. Every card is hidden
+// director dealings, ownership and short interest, and how the futures crowd is leaning. Every card is hidden
 // when its data isn't there yet, rather than showing an empty frame.
 
 const signedTone = (v) => (v == null ? "" : v > 0 ? "good" : v < 0 ? "bad" : "");
@@ -367,7 +367,7 @@ export function Insiders({ ins, row }) {
   );
 }
 
-// ---- 8 · Ownership and short squeeze risk -------------------------------------------------------------------------
+// ---- 8 · Ownership and short interest -------------------------------------------------------------------------
 
 export function Ownership({ ins }) {
   const h = (ins && ins.holders) || {}, sh = (ins && ins.short) || {};
@@ -396,9 +396,9 @@ export function Ownership({ ins }) {
       )}
       {hasShort && (
         <div className="incard">
-          <div className="inrow"><b>{T("Short squeeze risk")}</b>{w && <span className={"inpill " + (w === "high" ? "high" : w === "elevated" ? "some" : "flat")}>{{ high: T("High"), elevated: T("Elevated"), low: T("Low") }[w]}</span>}</div>
+          <div className="inrow"><b>{T("Short interest")}</b>{w && <span className={"inpill " + (w === "high" ? "high" : w === "elevated" ? "some" : "flat")}>{{ high: T("High"), elevated: T("Elevated"), low: T("Low") }[w]}</span>}</div>
           {sq != null && (<>
-            <div className="ingauge squeeze" role="img" aria-label={T("Squeeze setup {v} out of 100", { v: sq })}><i style={{ left: sq + "%" }} /></div>
+            <div className="ingauge squeeze" role="img" aria-label={T("Short interest {v} out of 100", { v: sq })}><i style={{ left: sq + "%" }} /></div>
             <div className="inticks lbl"><span style={{ left: "20%" }}>{T("low")}</span><span style={{ left: "55%" }}>{T("elevated")}</span><span style={{ left: "85%" }}>{T("high")}</span></div>
           </>)}
           <div className="intiles three">
@@ -406,11 +406,11 @@ export function Ownership({ ins }) {
             <div><b>{sh.days_to_cover != null ? T("{n} days", { n: sh.days_to_cover.toFixed(1) }) : "—"}</b><span>{T("for shorts to buy back")}</span></div>
             <div className={change == null ? "" : change > 0 ? "warn" : "good"}><b>{change == null ? "—" : pct(change, 0)}</b><span>{T("shorts since last month")}</span></div>
           </div>
-          <span className="inp">{T("Traders betting on a fall must buy the shares back one day. If good news lifts the price, their forced buying can push it up much faster: a short squeeze. More shares short and more days to cover mean more fuel.")}</span>
+          <span className="inp">{T("Traders betting on a fall must buy the shares back one day. If good news lifts the price, their forced buying can push it up much faster: a short squeeze. But in published research on US stocks, heavily shorted shares have on average done worse afterwards.")}</span>
         </div>
       )}
-      <NewReading name={T("Squeeze setup")} value={sq} scale="0-100" tone={w === "high" || w === "elevated" ? "warn" : ""}>
-        {T("Short interest, days to cover and the rise since last month, combined. In a Set it pairs naturally with Trend turning up.")}
+      <NewReading name={T("Short interest score")} value={sq} scale="0-100" tone={w === "high" || w === "elevated" ? "warn" : "flat"}>
+        {T("A 0–100 score combining short interest, days to cover and the rise since last month.")}
       </NewReading>
       <p className="sub">{T("Short interest is reported twice a month, about two weeks late.")}{sh.as_of ? " " + T("These figures were true on {d}.", { d: dayMonthYear(sh.as_of) }) : ""} {T("From Yahoo Finance.")}</p>
     </section>
@@ -430,7 +430,7 @@ export function Crowd({ assetKey, data }) {
   const peak = Math.max(0.01, ...flows.map((v) => Math.abs(v || 0)));
   const selling = flows.slice(-7).filter((v) => v != null && v < 0).length;
   const gap = top != null ? all - top : 0;
-  const score = last.crowding;
+  const score = last.crowding != null ? -Number(last.crowding) + 0 : null;   // shown as the signal reads it: + = longs crowded (13 Dec 2026)
   const P = (v) => Math.round(v * 100);
   return (
     <section className="card incards">
@@ -466,8 +466,8 @@ export function Crowd({ assetKey, data }) {
           <span className="inp">{selling >= 5 ? T("Sellers have been the aggressive side for {n} of the last 7 hours.", { n: selling }) : selling <= 2 ? T("Buyers have been the aggressive side for {n} of the last 7 hours.", { n: 7 - selling }) : T("Buyers and sellers have taken turns over the last 7 hours.")}</span>
         </div>
       )}
-      <NewReading name={T("Crowding")} value={score}>
-        {T("How one-sided the futures crowd is, with the top traders' split, funding and aggressive buying and selling. Strongly negative warns that longs are crowded; usable as a veto in a Set.")}
+      <NewReading name={T("Crowding")} value={score} tone={score != null && Math.abs(score) >= 60 ? "warn" : "flat"}>
+        {T("How one-sided the futures crowd is, with the top traders' split, funding and aggressive buying and selling. Strongly positive warns that longs are crowded, strongly negative that shorts are.")}
       </NewReading>
     </section>
   );

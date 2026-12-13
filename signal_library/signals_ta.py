@@ -301,9 +301,10 @@ def structure_breaks(ctx, timeframe, params):
                  "touches first, then most recent. Each zone gives its distance from price in price, % and ATRs, "
                  "the latest close through it and any retest after that. Swings in groups below min_touches and zones beyond "
                  "per_side are kept in the evidence (ungrouped_swings, other_zones), not discarded."),
-    interpretation="Price areas where swings have repeatedly turned. Values are real prices, not scores.",
+    interpretation=("Price areas where swings have repeatedly turned. Values are real prices, not scores. For levels "
+                    "built from traded volume, see Levels made by trading (volume profile, anchored VWAP)."),
     limitations=("Zones from few touches are weak; they are dropped below min_touches. No volume information "
-                 "(volume profile is on the roadmap). A zone far from price may be irrelevant for the current trade."),
+                 "(see Levels made by trading). A zone far from price may be irrelevant for the current trade."),
 )
 def level_zones(ctx, timeframe, params):
     frame, loaded, failed = closed_candles(ctx, timeframe, 60)

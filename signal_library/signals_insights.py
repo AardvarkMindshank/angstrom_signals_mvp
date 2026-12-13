@@ -7,7 +7,7 @@ Groups, Sets, Radar and funnels:
     insights.insider_buying     stocks: open-market buys by insiders over 90 days (0..100; selling never counts)
     insights.squeeze            stocks: short interest, days to cover and their rise (0..100)
     insights.earnings_drift     stocks: after a report, surprise and first-day move agreeing, fading over 60 days
-    insights.crowding           coins: how one-sided the futures crowd is (−100 longs crowded … +100 shorts crowded)
+    insights.crowding           coins: how one-sided the futures crowd is (+100 longs crowded … −100 shorts crowded)
 
 Each is one stored reading a day (insight_readings: asset_insights.py for the stocks, the data service's
 service/crowding.py hourly for coins). The newest row known by the evaluation time is read (13 Dec 2026: from when its
@@ -81,7 +81,7 @@ def known_at(row: dict, day: pd.Timestamp, stock: bool = True) -> pd.Timestamp:
     return t.tz_localize("UTC") if t.tzinfo is None else t.tz_convert("UTC")
 
 
-def _evaluate(ctx, column: str, stocks_only: bool = True, recorded_only: bool = False) -> SignalResult:
+def _evaluate(ctx, column: str, stocks_only: bool = True, recorded_only: bool = False, sign: int = 1) -> SignalResult:
     if stocks_only and ctx.kind != "equity":
         return SignalResult(ref={}, subject=ctx.subject, status=MISSING, notes=["This reading is for stocks only."])
     loaded = _rows(ctx)
@@ -100,7 +100,7 @@ def _evaluate(ctx, column: str, stocks_only: bool = True, recorded_only: bool = 
             continue                              # studies: only rows recorded on the day (13 Dec 2026)
         known = known_at(r, d, stock=ctx.kind == "equity")
         if known <= ctx.now:                      # only what was known by this moment (13 Dec 2026)
-            pts.append((d, float(r[column]), known, r.get("rebuilt") is True))
+            pts.append((d, sign * float(r[column]) + 0.0, known, r.get("rebuilt") is True))
     if not pts:
         return SignalResult(ref={}, subject=ctx.subject, status=MISSING, notes=[f"No {column.replace('_', ' ')} reading recorded by {iso(ctx.now)}."])
     day, v, known, rebuilt = pts[-1]
@@ -141,19 +141,24 @@ def target_room(ctx, timeframe, params):
 
 
 @signal(id="insights.insider_buying", version=1, name="Insider buying", scope=SCOPE_ASSET, category="company", **COMMON,
-        calculation=("Open-market purchases by insiders in the last 90 days: 30 points for each insider who bought, plus "
-                     "up to 40 for the money (10 per tenfold above $10,000); 0..100. Selling never counts. US stocks."),
+        calculation=("Open-market purchases by insiders in the last 90 days: 30 points for each insider buying outside "
+                     "their usual pattern, plus up to 40 for their money (10 per tenfold above $10,000); 0..100. "
+                     "Insiders who bought in the same month in each of the three years before (routine buyers) add only "
+                     "5 points each, and their money is not counted (if the SEC filing history cannot be read, every buy "
+                     "counts in full). Selling never counts. US stocks."),
         interpretation="Insiders buying their own company's shares with their own money. Higher is more and bigger buying.",
         polarity="higher = more insider buying")
 def insider_buying(ctx, timeframe, params):
     return _evaluate(ctx, "insider_buying", recorded_only=params["recorded_only"])
 
 
-@signal(id="insights.squeeze", version=1, name="Squeeze setup", scope=SCOPE_ASSET, category="positioning", **COMMON,
+@signal(id="insights.squeeze", version=1, name="Short interest", scope=SCOPE_ASSET, category="positioning", **COMMON,
         calculation=("3 points per 1% of the free shares sold short, 5 per day to cover, 5 per 10% rise in short interest "
                      "since the month before; 0..100. Short interest is published twice a month, about 2 weeks late."),
-        interpretation="Fuel for a short squeeze if the price rises. Pairs naturally with Trend turning up.",
-        polarity="higher = more fuel for a squeeze")
+        interpretation=("How much of the stock is sold short, how long it would take to cover, and whether short "
+                        "interest has risen since last month. High short interest can fuel a sharp rise if price turns "
+                        "up, but in published research on US stocks it has, on average, come before weaker returns."),
+        polarity="higher = more short interest")
 def squeeze(ctx, timeframe, params):
     return _evaluate(ctx, "squeeze", recorded_only=params["recorded_only"])
 
@@ -170,9 +175,11 @@ def earnings_drift(ctx, timeframe, params):
 
 @signal(id="insights.crowding", version=1, name="Crowding", scope=SCOPE_CRYPTO_ASSET, category="positioning", **COMMON,
         calculation=("From Binance futures each hour: the share of all accounts long, the gap to the top traders' money, "
-                     "funding and aggressive buying and selling, combined to −100 (longs crowded) … +100 (shorts "
-                     "crowded); the day's latest. Twelve large coins."),
-        interpretation="How one-sided the futures crowd is. Strongly negative warns that longs are crowded; a veto in a Set.",
-        polarity="negative = longs crowded")
+                     "funding and aggressive buying and selling, combined to +100 (longs crowded) … −100 (shorts "
+                     "crowded); the day's latest. Twelve large coins. (The stored reading runs the other way; since 13 "
+                     "Dec 2026 the signal turns it round, so high means longs crowded, as for Funding and Speculator "
+                     "positioning.)"),
+        interpretation="How one-sided the futures crowd is. Strongly positive warns that longs are crowded.",
+        polarity="positive = longs crowded")
 def crowding(ctx, timeframe, params):
-    return _evaluate(ctx, "crowding", stocks_only=False, recorded_only=params["recorded_only"])
+    return _evaluate(ctx, "crowding", stocks_only=False, recorded_only=params["recorded_only"], sign=-1)

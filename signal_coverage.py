@@ -20,7 +20,7 @@ SAMPLES = {
     "commodity": ["GC=F", "CL=F", "ZW=F"],
     "forex": ["EURUSD=X", "USDJPY=X", "GBPUSD=X"],
 }
-VOLUME_WORDS = ("volume", "vwap", "avwap", "flow.money", "obv", "mfi", "cmf")
+VOLUME_WORDS = ("volume", "vwap", "avwap", "obv", "mfi", "cmf")   # flow.money (candle pressure) uses no volume
 
 
 def main() -> int:

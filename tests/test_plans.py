@@ -94,4 +94,4 @@ def test_signals_carry_the_perspective_icons():
     fams = signal_families.build(le.catalogue(), "pro", "hide")
     by = {g["name"]: [p["key"] for p in g["icons"]] for f in fams for g in f["signals"]}
     assert by["Volume"] == ["volume"] and by["Moving averages"] == ["trend"]
-    assert "volume" in by["Sonar"] and all(by.values())
+    assert "volume" not in by["Sonar"] and all(by.values())   # candle pressure uses no volume (13 Dec 2026)

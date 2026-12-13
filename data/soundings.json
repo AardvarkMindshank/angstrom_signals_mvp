@@ -185,7 +185,7 @@
       "Average's slope: up + Volume vs usual 2.5 or more",
       "Price vs its average: above + Volume vs usual 2.5 or more",
       "Bollinger position 1 or more + Volume vs usual 2.5 or more",
-      "Money flow: in + Volume vs usual 2.5 or more",
+      "Candle pressure: in + Volume vs usual 2.5 or more",
       "Volume vs usual 2.5 or more + WaveTrend direction: rising",
       "Open gap below (ATRs away) 1.5 or more + Volume vs usual 2.5 or more"
      ],
@@ -566,7 +566,7 @@
       "7-day move vs expected 1 or more + Candle: green",
       "7-day move vs expected 1 or more + Distance to resistance under 1",
       "Stochastic %K 80 or more + WaveTrend: overbought",
-      "7-day move vs expected 1 or more + Money flow: in",
+      "7-day move vs expected 1 or more + Candle pressure: in",
       "7-day move vs expected 1 or more + Wind for crypto: neither"
      ],
      "theme_size": 107,
@@ -639,7 +639,7 @@
       "Bollinger position 0.8 to 1 + Double top: failed",
       "Bollinger position 0.8 to 1 + MACD line 0.3 or more",
       "Bollinger position 0.8 to 1 + EMA 20 vs 50: fast above",
-      "Bollinger position 0.8 to 1 + Money flow: in",
+      "Bollinger position 0.8 to 1 + Candle pressure: in",
       "Momentum: up + Stoch RSI: apart",
       "Bollinger position 0.8 to 1 + Distance to support 1 or more",
       "Bollinger position 0.8 to 1 + Stochastic (OHLC4): neutral",
@@ -1021,7 +1021,7 @@
       "EMA 20/50 cross: up + MACD histogram 0.3 or more",
       "Double top: failed + Price vs its average: above",
       "MACD histogram 0.3 or more + Trend: up",
-      "MACD histogram 0.3 or more + Money flow: in",
+      "MACD histogram 0.3 or more + Candle pressure: in",
       "MACD histogram 0.3 or more + Price vs its average: above",
       "MACD histogram 0.3 or more + Sonar long cross in the last 3 candles"
      ],
@@ -1175,7 +1175,7 @@
       "Stoch RSI: both high + Trend: up",
       "Stoch RSI: both high + WaveTrend turned down from overbought",
       "EMA 20 vs 50: fast above + EMA 20/50 cross: up",
-      "Money flow: in + Stoch RSI: both high"
+      "Candle pressure: in + Stoch RSI: both high"
      ],
      "theme_size": 16,
      "tide_split": {
@@ -1245,7 +1245,7 @@
       "Candle: red + EMA 20/50 cross: up",
       "EMA 20/50 cross: up + Trend: mixed",
       "ADX 20 to 40 + EMA 20/50 cross: up",
-      "EMA 20/50 cross: up + Money flow: in",
+      "EMA 20/50 cross: up + Candle pressure: in",
       "EMA 20/50 cross: up + On-balance volume 0.3 or more",
       "EMA 20/50 cross: up + Regime: ranging",
       "Band width percentile 20 to 80 + EMA 20/50 cross: up",
@@ -1398,7 +1398,7 @@
       "On-balance volume 0.3 or more + Regime: ranging",
       "On-balance volume 0.3 or more + Volume vs usual 0.7 to 1.5",
       "Candle: green + On-balance volume 0.3 or more",
-      "Money flow: in + On-balance volume 0.3 or more",
+      "Candle pressure: in + On-balance volume 0.3 or more",
       "Double bottom: forming + On-balance volume 0.3 or more",
       "ATR vs its average 0.8 to 1.2 + On-balance volume 0.3 or more",
       "On-balance volume 0.3 or more + Trend: up",
@@ -1609,7 +1609,7 @@
      "confirmed": false,
      "verdict": "faded",
      "theme": [
-      "Money flow: in + WaveTrend turned down from overbought",
+      "Candle pressure: in + WaveTrend turned down from overbought",
       "ADX 20 to 40 + WaveTrend turned down from overbought",
       "Open gap below (ATRs away) 0.5 to 1.5 + WaveTrend turned down from overbought",
       "WaveTrend turned down from overbought",
@@ -3701,7 +3701,7 @@
     {
      "condition": [
       "Fear (VIX): rising",
-      "Money flow: in"
+      "Candle pressure: in"
      ],
      "kind": "pair",
      "days": 5443,

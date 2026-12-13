@@ -28,4 +28,4 @@ def test_stale_after_four_days_and_stocks_only():
     assert r.status == "stale"
     assert _run("crypto", "bitcoin", "insights.squeeze", [{"day": "2026-12-06", "squeeze": 40}]).status == "missing_data"
     assert _run("crypto", "bitcoin", "insights.crowding",
-                [{"day": "2026-12-06", "crowding": -64, "updated_at": "2026-12-06T10:00:00+00:00"}]).value["score"] == -64
+                [{"day": "2026-12-06", "crowding": -64, "updated_at": "2026-12-06T10:00:00+00:00"}]).value["score"] == 64   # 13 Dec 2026: +100 = longs crowded (the stored row runs the other way)

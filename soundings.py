@@ -87,7 +87,7 @@ READINGS = [
     ("osc.wavetrend", "direction", ("label",), "WaveTrend direction"),
     ("osc.wavetrend", "turned_up_from_oversold", ("yes",), "WaveTrend turned up from oversold"),
     ("osc.wavetrend", "turned_down_from_overbought", ("yes",), "WaveTrend turned down from overbought"),
-    ("flow.money", "direction", ("label",), "Money flow"),
+    ("flow.money", "direction", ("label",), "Candle pressure"),
     ("sonar.markers", "big_green_dot_ago", ("recent", 3), "Sonar big green dot"),
     ("sonar.markers", "big_red_dot_ago", ("recent", 3), "Sonar big red dot"),
     ("sonar.markers", "long_cross_ago", ("recent", 3), "Sonar long cross"),
