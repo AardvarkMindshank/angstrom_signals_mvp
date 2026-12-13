@@ -50,7 +50,7 @@ FAMILIES = (
         (mark("Tides"), mark("The macro backdrop: the Tide, one current, or a big release coming"),
          ["tides.tide", "tides.current", "tides.storm"]),
         # 13 Dec 2026 (group 4): the time of year is a market condition, not positioning
-        (mark("Time of year"), mark("How this part of the year has usually gone"), ["drivers.seasonal"]),
+        (mark("Seasonal tendency"), mark("How this part of the year has usually gone"), ["drivers.seasonal"]),
     ]),
     ("positioning", mark("Positioning and flows"), mark("Where are other traders betting, and where is money moving?"), [
         (mark("Positioning and flows"), mark("Options, leverage and fund flows"),

@@ -264,6 +264,8 @@
       "unit": "events",
       "value": {
        "active": [],
+       "bearish_ago": 150,
+       "bullish_ago": 150,
        "developing": [],
        "events": [
         {
@@ -452,7 +454,11 @@
          "status": "expired",
          "type": "hidden_bullish"
         }
-       ]
+       ],
+       "hidden_bearish_ago": 150,
+       "hidden_bullish_ago": 150,
+       "regular_bearish_ago": 150,
+       "regular_bullish_ago": 150
       }
      },
      "state": "observed",
@@ -556,6 +562,8 @@
       "unit": "events",
       "value": {
        "active": [],
+       "bearish_ago": 150,
+       "bullish_ago": 150,
        "developing": [],
        "events": [
         {
@@ -744,7 +752,11 @@
          "status": "expired",
          "type": "hidden_bullish"
         }
-       ]
+       ],
+       "hidden_bearish_ago": 150,
+       "hidden_bullish_ago": 150,
+       "regular_bearish_ago": 150,
+       "regular_bullish_ago": 150
       }
      },
      "state": "observed",
@@ -804,6 +816,8 @@
       "unit": "events",
       "value": {
        "active": [],
+       "bearish_ago": 150,
+       "bullish_ago": 150,
        "developing": [],
        "events": [
         {
@@ -992,7 +1006,11 @@
          "status": "expired",
          "type": "hidden_bullish"
         }
-       ]
+       ],
+       "hidden_bearish_ago": 150,
+       "hidden_bullish_ago": 150,
+       "regular_bearish_ago": 150,
+       "regular_bullish_ago": 150
       }
      },
      "state": "observed",
@@ -1113,6 +1131,8 @@
       "unit": "events",
       "value": {
        "active": [],
+       "bearish_ago": 150,
+       "bullish_ago": 150,
        "developing": [],
        "events": [
         {
@@ -1301,7 +1321,11 @@
          "status": "expired",
          "type": "hidden_bullish"
         }
-       ]
+       ],
+       "hidden_bearish_ago": 150,
+       "hidden_bullish_ago": 150,
+       "regular_bearish_ago": 150,
+       "regular_bullish_ago": 150
       }
      },
      "state": "observed",
@@ -1405,6 +1429,8 @@
       "unit": "events",
       "value": {
        "active": [],
+       "bearish_ago": 150,
+       "bullish_ago": 150,
        "developing": [],
        "events": [
         {
@@ -1593,7 +1619,11 @@
          "status": "expired",
          "type": "hidden_bullish"
         }
-       ]
+       ],
+       "hidden_bearish_ago": 150,
+       "hidden_bullish_ago": 150,
+       "regular_bearish_ago": 150,
+       "regular_bullish_ago": 150
       }
      },
      "state": "observed",
@@ -1653,6 +1683,8 @@
       "unit": "events",
       "value": {
        "active": [],
+       "bearish_ago": 150,
+       "bullish_ago": 150,
        "developing": [],
        "events": [
         {
@@ -1841,7 +1873,11 @@
          "status": "expired",
          "type": "hidden_bullish"
         }
-       ]
+       ],
+       "hidden_bearish_ago": 150,
+       "hidden_bullish_ago": 150,
+       "regular_bearish_ago": 150,
+       "regular_bullish_ago": 150
       }
      },
      "state": "observed",
@@ -1962,6 +1998,8 @@
       "unit": "events",
       "value": {
        "active": [],
+       "bearish_ago": 150,
+       "bullish_ago": 150,
        "developing": [],
        "events": [
         {
@@ -2150,7 +2188,11 @@
          "status": "expired",
          "type": "hidden_bullish"
         }
-       ]
+       ],
+       "hidden_bearish_ago": 150,
+       "hidden_bullish_ago": 150,
+       "regular_bearish_ago": 150,
+       "regular_bullish_ago": 150
       }
      },
      "state": "observed",
@@ -2254,6 +2296,8 @@
       "unit": "events",
       "value": {
        "active": [],
+       "bearish_ago": 150,
+       "bullish_ago": 150,
        "developing": [],
        "events": [
         {
@@ -2442,7 +2486,11 @@
          "status": "expired",
          "type": "hidden_bullish"
         }
-       ]
+       ],
+       "hidden_bearish_ago": 150,
+       "hidden_bullish_ago": 150,
+       "regular_bearish_ago": 150,
+       "regular_bullish_ago": 150
       }
      },
      "state": "observed",
@@ -2502,6 +2550,8 @@
       "unit": "events",
       "value": {
        "active": [],
+       "bearish_ago": 150,
+       "bullish_ago": 150,
        "developing": [],
        "events": [
         {
@@ -2690,7 +2740,11 @@
          "status": "expired",
          "type": "hidden_bullish"
         }
-       ]
+       ],
+       "hidden_bearish_ago": 150,
+       "hidden_bullish_ago": 150,
+       "regular_bearish_ago": 150,
+       "regular_bullish_ago": 150
       }
      },
      "state": "observed",
@@ -2811,6 +2865,8 @@
       "unit": "events",
       "value": {
        "active": [],
+       "bearish_ago": 150,
+       "bullish_ago": 150,
        "developing": [],
        "events": [
         {
@@ -2999,7 +3055,11 @@
          "status": "expired",
          "type": "hidden_bullish"
         }
-       ]
+       ],
+       "hidden_bearish_ago": 150,
+       "hidden_bullish_ago": 150,
+       "regular_bearish_ago": 150,
+       "regular_bullish_ago": 150
       }
      },
      "state": "observed",
@@ -3103,6 +3163,8 @@
       "unit": "events",
       "value": {
        "active": [],
+       "bearish_ago": 150,
+       "bullish_ago": 150,
        "developing": [],
        "events": [
         {
@@ -3291,7 +3353,11 @@
          "status": "expired",
          "type": "hidden_bullish"
         }
-       ]
+       ],
+       "hidden_bearish_ago": 150,
+       "hidden_bullish_ago": 150,
+       "regular_bearish_ago": 150,
+       "regular_bullish_ago": 150
       }
      },
      "state": "observed",
@@ -3351,6 +3417,8 @@
       "unit": "events",
       "value": {
        "active": [],
+       "bearish_ago": 150,
+       "bullish_ago": 150,
        "developing": [],
        "events": [
         {
@@ -3539,7 +3607,11 @@
          "status": "expired",
          "type": "hidden_bullish"
         }
-       ]
+       ],
+       "hidden_bearish_ago": 150,
+       "hidden_bullish_ago": 150,
+       "regular_bearish_ago": 150,
+       "regular_bullish_ago": 150
       }
      },
      "state": "observed",
@@ -3659,6 +3731,8 @@
       "unit": "events",
       "value": {
        "active": [],
+       "bearish_ago": 150,
+       "bullish_ago": 150,
        "developing": [],
        "events": [
         {
@@ -3847,7 +3921,11 @@
          "status": "expired",
          "type": "hidden_bullish"
         }
-       ]
+       ],
+       "hidden_bearish_ago": 150,
+       "hidden_bullish_ago": 150,
+       "regular_bearish_ago": 150,
+       "regular_bullish_ago": 150
       }
      },
      "state": "observed",
@@ -3907,6 +3985,8 @@
       "unit": "events",
       "value": {
        "active": [],
+       "bearish_ago": 150,
+       "bullish_ago": 150,
        "developing": [],
        "events": [
         {
@@ -4095,7 +4175,11 @@
          "status": "expired",
          "type": "hidden_bullish"
         }
-       ]
+       ],
+       "hidden_bearish_ago": 150,
+       "hidden_bullish_ago": 150,
+       "regular_bearish_ago": 150,
+       "regular_bullish_ago": 150
       }
      },
      "state": "observed",
@@ -4155,6 +4239,8 @@
       "unit": "events",
       "value": {
        "active": [],
+       "bearish_ago": 150,
+       "bullish_ago": 150,
        "developing": [],
        "events": [
         {
@@ -4343,7 +4429,11 @@
          "status": "expired",
          "type": "hidden_bullish"
         }
-       ]
+       ],
+       "hidden_bearish_ago": 150,
+       "hidden_bullish_ago": 150,
+       "regular_bearish_ago": 150,
+       "regular_bullish_ago": 150
       }
      },
      "state": "observed",
@@ -4403,6 +4493,8 @@
       "unit": "events",
       "value": {
        "active": [],
+       "bearish_ago": 150,
+       "bullish_ago": 150,
        "developing": [],
        "events": [
         {
@@ -4591,7 +4683,11 @@
          "status": "expired",
          "type": "hidden_bullish"
         }
-       ]
+       ],
+       "hidden_bearish_ago": 150,
+       "hidden_bullish_ago": 150,
+       "regular_bearish_ago": 150,
+       "regular_bullish_ago": 150
       }
      },
      "state": "observed",
@@ -4711,6 +4807,8 @@
       "unit": "events",
       "value": {
        "active": [],
+       "bearish_ago": 150,
+       "bullish_ago": 150,
        "developing": [],
        "events": [
         {
@@ -4899,7 +4997,11 @@
          "status": "expired",
          "type": "hidden_bullish"
         }
-       ]
+       ],
+       "hidden_bearish_ago": 150,
+       "hidden_bullish_ago": 150,
+       "regular_bearish_ago": 150,
+       "regular_bullish_ago": 150
       }
      },
      "state": "observed",
@@ -4959,6 +5061,8 @@
       "unit": "events",
       "value": {
        "active": [],
+       "bearish_ago": 150,
+       "bullish_ago": 150,
        "developing": [],
        "events": [
         {
@@ -5147,7 +5251,11 @@
          "status": "expired",
          "type": "hidden_bullish"
         }
-       ]
+       ],
+       "hidden_bearish_ago": 150,
+       "hidden_bullish_ago": 150,
+       "regular_bearish_ago": 150,
+       "regular_bullish_ago": 150
       }
      },
      "state": "observed",
@@ -5207,6 +5315,8 @@
       "unit": "events",
       "value": {
        "active": [],
+       "bearish_ago": 150,
+       "bullish_ago": 150,
        "developing": [],
        "events": [
         {
@@ -5395,7 +5505,11 @@
          "status": "expired",
          "type": "hidden_bullish"
         }
-       ]
+       ],
+       "hidden_bearish_ago": 150,
+       "hidden_bullish_ago": 150,
+       "regular_bearish_ago": 150,
+       "regular_bullish_ago": 150
       }
      },
      "state": "observed",
@@ -5455,6 +5569,8 @@
       "unit": "events",
       "value": {
        "active": [],
+       "bearish_ago": 150,
+       "bullish_ago": 150,
        "developing": [],
        "events": [
         {
@@ -5643,7 +5759,11 @@
          "status": "expired",
          "type": "hidden_bullish"
         }
-       ]
+       ],
+       "hidden_bearish_ago": 150,
+       "hidden_bullish_ago": 150,
+       "regular_bearish_ago": 150,
+       "regular_bullish_ago": 150
       }
      },
      "state": "observed",
@@ -5786,6 +5906,8 @@
          "type": "hidden_bullish"
         }
        ],
+       "bearish_ago": 150,
+       "bullish_ago": 21,
        "developing": [],
        "events": [
         {
@@ -5942,7 +6064,11 @@
          "status": "confirmed",
          "type": "hidden_bullish"
         }
-       ]
+       ],
+       "hidden_bearish_ago": 150,
+       "hidden_bullish_ago": 21,
+       "regular_bearish_ago": 150,
+       "regular_bullish_ago": 150
       }
      }
     },
@@ -6028,6 +6154,8 @@
          "type": "hidden_bullish"
         }
        ],
+       "bearish_ago": 150,
+       "bullish_ago": 21,
        "developing": [],
        "events": [
         {
@@ -6277,7 +6405,11 @@
          "status": "confirmed",
          "type": "hidden_bullish"
         }
-       ]
+       ],
+       "hidden_bearish_ago": 150,
+       "hidden_bullish_ago": 21,
+       "regular_bearish_ago": 150,
+       "regular_bullish_ago": 150
       }
      }
     },
@@ -7724,6 +7856,8 @@
            "type": "hidden_bullish"
           }
          ],
+         "bearish_ago": 150,
+         "bullish_ago": 21,
          "developing": [],
          "events": [
           {
@@ -7880,7 +8014,11 @@
            "status": "confirmed",
            "type": "hidden_bullish"
           }
-         ]
+         ],
+         "hidden_bearish_ago": 150,
+         "hidden_bullish_ago": 21,
+         "regular_bearish_ago": 150,
+         "regular_bullish_ago": 150
         }
        }
       },
@@ -7966,6 +8104,8 @@
            "type": "hidden_bullish"
           }
          ],
+         "bearish_ago": 150,
+         "bullish_ago": 21,
          "developing": [],
          "events": [
           {
@@ -8215,7 +8355,11 @@
            "status": "confirmed",
            "type": "hidden_bullish"
           }
-         ]
+         ],
+         "hidden_bearish_ago": 150,
+         "hidden_bullish_ago": 21,
+         "regular_bearish_ago": 150,
+         "regular_bullish_ago": 150
         }
        }
       },
@@ -12685,6 +12829,8 @@
       "type": "regular_bearish"
      }
     ],
+    "bearish_ago": 5,
+    "bullish_ago": 150,
     "developing": [
      {
       "bars_to_confirm": 1,
@@ -12898,7 +13044,11 @@
       "status": "confirmed",
       "type": "regular_bearish"
      }
-    ]
+    ],
+    "hidden_bearish_ago": 150,
+    "hidden_bullish_ago": 150,
+    "regular_bearish_ago": 5,
+    "regular_bullish_ago": 150
    }
   },
   "ta.divergence@1:15m:b479e2bc6c": {
@@ -12974,6 +13124,8 @@
       "type": "hidden_bullish"
      }
     ],
+    "bearish_ago": 150,
+    "bullish_ago": 21,
     "developing": [],
     "events": [
      {
@@ -13161,7 +13313,11 @@
       "status": "confirmed",
       "type": "hidden_bullish"
      }
-    ]
+    ],
+    "hidden_bearish_ago": 150,
+    "hidden_bullish_ago": 21,
+    "regular_bearish_ago": 150,
+    "regular_bullish_ago": 150
    }
   },
   "ta.divergence@1:15m:c11e913690": {
@@ -13237,6 +13393,8 @@
       "type": "hidden_bullish"
      }
     ],
+    "bearish_ago": 150,
+    "bullish_ago": 21,
     "developing": [],
     "events": [
      {
@@ -13393,7 +13551,11 @@
       "status": "confirmed",
       "type": "hidden_bullish"
      }
-    ]
+    ],
+    "hidden_bearish_ago": 150,
+    "hidden_bullish_ago": 21,
+    "regular_bearish_ago": 150,
+    "regular_bullish_ago": 150
    }
   },
   "ta.divergence@1:15m:e1e6b8c775": {
@@ -13469,6 +13631,8 @@
       "type": "hidden_bullish"
      }
     ],
+    "bearish_ago": 150,
+    "bullish_ago": 21,
     "developing": [],
     "events": [
      {
@@ -13718,7 +13882,11 @@
       "status": "confirmed",
       "type": "hidden_bullish"
      }
-    ]
+    ],
+    "hidden_bearish_ago": 150,
+    "hidden_bullish_ago": 21,
+    "regular_bearish_ago": 150,
+    "regular_bullish_ago": 150
    }
   },
   "ta.divergence@1:1D:0f5e506be8": {
@@ -13796,6 +13964,8 @@
       "type": "regular_bearish"
      }
     ],
+    "bearish_ago": 5,
+    "bullish_ago": 150,
     "developing": [
      {
       "bars_to_confirm": 1,
@@ -14009,7 +14179,11 @@
       "status": "confirmed",
       "type": "regular_bearish"
      }
-    ]
+    ],
+    "hidden_bearish_ago": 150,
+    "hidden_bullish_ago": 150,
+    "regular_bearish_ago": 5,
+    "regular_bullish_ago": 150
    }
   },
   "ta.divergence@1:1D:212d38aa6d": {
@@ -14085,6 +14259,8 @@
       "type": "hidden_bullish"
      }
     ],
+    "bearish_ago": 150,
+    "bullish_ago": 21,
     "developing": [],
     "events": [
      {
@@ -14272,7 +14448,11 @@
       "status": "confirmed",
       "type": "hidden_bullish"
      }
-    ]
+    ],
+    "hidden_bearish_ago": 150,
+    "hidden_bullish_ago": 21,
+    "regular_bearish_ago": 150,
+    "regular_bullish_ago": 150
    }
   },
   "ta.divergence@1:1D:34ee9f1c87": {
@@ -14348,6 +14528,8 @@
       "type": "hidden_bullish"
      }
     ],
+    "bearish_ago": 150,
+    "bullish_ago": 21,
     "developing": [],
     "events": [
      {
@@ -14597,7 +14779,11 @@
       "status": "confirmed",
       "type": "hidden_bullish"
      }
-    ]
+    ],
+    "hidden_bearish_ago": 150,
+    "hidden_bullish_ago": 21,
+    "regular_bearish_ago": 150,
+    "regular_bullish_ago": 150
    }
   },
   "ta.divergence@1:1D:4c8f6f0e9e": {
@@ -14673,6 +14859,8 @@
       "type": "hidden_bullish"
      }
     ],
+    "bearish_ago": 150,
+    "bullish_ago": 21,
     "developing": [],
     "events": [
      {
@@ -14829,7 +15017,11 @@
       "status": "confirmed",
       "type": "hidden_bullish"
      }
-    ]
+    ],
+    "hidden_bearish_ago": 150,
+    "hidden_bullish_ago": 21,
+    "regular_bearish_ago": 150,
+    "regular_bullish_ago": 150
    }
   },
   "ta.divergence@1:1W:5d0bd3d293": {
@@ -14905,6 +15097,8 @@
       "type": "hidden_bullish"
      }
     ],
+    "bearish_ago": 150,
+    "bullish_ago": 21,
     "developing": [],
     "events": [
      {
@@ -15154,7 +15348,11 @@
       "status": "confirmed",
       "type": "hidden_bullish"
      }
-    ]
+    ],
+    "hidden_bearish_ago": 150,
+    "hidden_bullish_ago": 21,
+    "regular_bearish_ago": 150,
+    "regular_bullish_ago": 150
    }
   },
   "ta.divergence@1:1W:72b7b24a4b": {
@@ -15230,6 +15428,8 @@
       "type": "hidden_bullish"
      }
     ],
+    "bearish_ago": 150,
+    "bullish_ago": 21,
     "developing": [],
     "events": [
      {
@@ -15417,7 +15617,11 @@
       "status": "confirmed",
       "type": "hidden_bullish"
      }
-    ]
+    ],
+    "hidden_bearish_ago": 150,
+    "hidden_bullish_ago": 21,
+    "regular_bearish_ago": 150,
+    "regular_bullish_ago": 150
    }
   },
   "ta.divergence@1:1W:bface845da": {
@@ -15493,6 +15697,8 @@
       "type": "hidden_bullish"
      }
     ],
+    "bearish_ago": 150,
+    "bullish_ago": 21,
     "developing": [],
     "events": [
      {
@@ -15649,7 +15855,11 @@
       "status": "confirmed",
       "type": "hidden_bullish"
      }
-    ]
+    ],
+    "hidden_bearish_ago": 150,
+    "hidden_bullish_ago": 21,
+    "regular_bearish_ago": 150,
+    "regular_bullish_ago": 150
    }
   },
   "ta.divergence@1:1W:d709c2137d": {
@@ -15727,6 +15937,8 @@
       "type": "regular_bearish"
      }
     ],
+    "bearish_ago": 5,
+    "bullish_ago": 150,
     "developing": [
      {
       "bars_to_confirm": 1,
@@ -15940,7 +16152,11 @@
       "status": "confirmed",
       "type": "regular_bearish"
      }
-    ]
+    ],
+    "hidden_bearish_ago": 150,
+    "hidden_bullish_ago": 150,
+    "regular_bearish_ago": 5,
+    "regular_bullish_ago": 150
    }
   },
   "ta.divergence@1:1h:0da764ebd4": {
@@ -16018,6 +16234,8 @@
       "type": "regular_bearish"
      }
     ],
+    "bearish_ago": 5,
+    "bullish_ago": 150,
     "developing": [
      {
       "bars_to_confirm": 1,
@@ -16231,7 +16449,11 @@
       "status": "confirmed",
       "type": "regular_bearish"
      }
-    ]
+    ],
+    "hidden_bearish_ago": 150,
+    "hidden_bullish_ago": 150,
+    "regular_bearish_ago": 5,
+    "regular_bullish_ago": 150
    }
   },
   "ta.divergence@1:1h:16e42cdb57": {
@@ -16307,6 +16529,8 @@
       "type": "hidden_bullish"
      }
     ],
+    "bearish_ago": 150,
+    "bullish_ago": 21,
     "developing": [],
     "events": [
      {
@@ -16556,7 +16780,11 @@
       "status": "confirmed",
       "type": "hidden_bullish"
      }
-    ]
+    ],
+    "hidden_bearish_ago": 150,
+    "hidden_bullish_ago": 21,
+    "regular_bearish_ago": 150,
+    "regular_bullish_ago": 150
    }
   },
   "ta.divergence@1:1h:ac0bc155fe": {
@@ -16632,6 +16860,8 @@
       "type": "hidden_bullish"
      }
     ],
+    "bearish_ago": 150,
+    "bullish_ago": 21,
     "developing": [],
     "events": [
      {
@@ -16819,7 +17049,11 @@
       "status": "confirmed",
       "type": "hidden_bullish"
      }
-    ]
+    ],
+    "hidden_bearish_ago": 150,
+    "hidden_bullish_ago": 21,
+    "regular_bearish_ago": 150,
+    "regular_bullish_ago": 150
    }
   },
   "ta.divergence@1:1h:fd58307a6e": {
@@ -16895,6 +17129,8 @@
       "type": "hidden_bullish"
      }
     ],
+    "bearish_ago": 150,
+    "bullish_ago": 21,
     "developing": [],
     "events": [
      {
@@ -17051,7 +17287,11 @@
       "status": "confirmed",
       "type": "hidden_bullish"
      }
-    ]
+    ],
+    "hidden_bearish_ago": 150,
+    "hidden_bullish_ago": 21,
+    "regular_bearish_ago": 150,
+    "regular_bullish_ago": 150
    }
   },
   "ta.divergence@1:4h:2163b79c41": {
@@ -17127,6 +17367,8 @@
       "type": "hidden_bullish"
      }
     ],
+    "bearish_ago": 150,
+    "bullish_ago": 21,
     "developing": [],
     "events": [
      {
@@ -17314,7 +17556,11 @@
       "status": "confirmed",
       "type": "hidden_bullish"
      }
-    ]
+    ],
+    "hidden_bearish_ago": 150,
+    "hidden_bullish_ago": 21,
+    "regular_bearish_ago": 150,
+    "regular_bullish_ago": 150
    }
   },
   "ta.divergence@1:4h:8a774a21e7": {
@@ -17390,6 +17636,8 @@
       "type": "hidden_bullish"
      }
     ],
+    "bearish_ago": 150,
+    "bullish_ago": 21,
     "developing": [],
     "events": [
      {
@@ -17546,7 +17794,11 @@
       "status": "confirmed",
       "type": "hidden_bullish"
      }
-    ]
+    ],
+    "hidden_bearish_ago": 150,
+    "hidden_bullish_ago": 21,
+    "regular_bearish_ago": 150,
+    "regular_bullish_ago": 150
    }
   },
   "ta.divergence@1:4h:b98e7ab2e3": {
@@ -17622,6 +17874,8 @@
       "type": "hidden_bullish"
      }
     ],
+    "bearish_ago": 150,
+    "bullish_ago": 21,
     "developing": [],
     "events": [
      {
@@ -17871,7 +18125,11 @@
       "status": "confirmed",
       "type": "hidden_bullish"
      }
-    ]
+    ],
+    "hidden_bearish_ago": 150,
+    "hidden_bullish_ago": 21,
+    "regular_bearish_ago": 150,
+    "regular_bullish_ago": 150
    }
   },
   "ta.divergence@1:4h:fb44255092": {
@@ -17949,6 +18207,8 @@
       "type": "regular_bearish"
      }
     ],
+    "bearish_ago": 5,
+    "bullish_ago": 150,
     "developing": [
      {
       "bars_to_confirm": 1,
@@ -18162,7 +18422,11 @@
       "status": "confirmed",
       "type": "regular_bearish"
      }
-    ]
+    ],
+    "hidden_bearish_ago": 150,
+    "hidden_bullish_ago": 150,
+    "regular_bearish_ago": 5,
+    "regular_bullish_ago": 150
    }
   },
   "trend.direction@1:15m:1546819ad1": {

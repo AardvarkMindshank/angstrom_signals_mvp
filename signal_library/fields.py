@@ -140,7 +140,8 @@ FIELDS: dict[str, dict[str, dict]] = {
         "conflicts": _other("list"), "momentum_against_trend": _other("list"), "summary": _other("text"),
     },
     "structure.breaks@1": {"": EVENT_LIST},
-    "ta.divergence@1": {"": EVENT_LIST},
+    "ta.divergence@1": {"": EVENT_LIST, **{f"{k}_ago": num(CANDLES_AGO, 0) for k in (
+        "bullish", "bearish", "regular_bullish", "hidden_bullish", "regular_bearish", "hidden_bearish")}},
     "levels.zones@1": {
         "close": num("price", 0), "atr": num("price", 0),
         "support.*.distance_atr": num("ATRs from price", 0), "resistance.*.distance_atr": num("ATRs from price", 0),

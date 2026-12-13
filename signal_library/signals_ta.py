@@ -169,10 +169,20 @@ def _divergence(ctx, timeframe, params, osc_name, osc_series_fn, minimum=60):
             p.pop("index", None)
         return out
 
+    # 13 Dec 2026 (group 4): answers a rule can use, as candles ago (0 = confirmed on the last closed candle,
+    # `lookback` = none still standing in the window): each kind of divergence that is confirmed and not broken
+    last = len(frame) - 1
+    standing = [e for e in found["events"] if e["confirmed_index"] >= lookback_start and e["status"] == "confirmed"]
+
+    def ago(types):
+        hits = [last - e["confirmed_index"] for e in standing if e["type"] in types]
+        return int(min(hits)) if hits else int(params["lookback"])
+    kinds = {f"{k}_ago": ago({k}) for k in ("regular_bullish", "hidden_bullish", "regular_bearish", "hidden_bearish")}
+    kinds.update(bullish_ago=ago({"regular_bullish", "hidden_bullish"}), bearish_ago=ago({"regular_bearish", "hidden_bearish"}))
     recent = [stamp(e) for e in found["events"] if e["confirmed_index"] >= lookback_start]
     developing = [stamp(e) for e in found["developing"]]
     active = [e for e in recent if e["status"] == "confirmed"]
-    value = {"events": recent, "active": active[-4:], "developing": developing}
+    value = {"events": recent, "active": active[-4:], "developing": developing, **kinds}
     return _ok(ctx, loaded, timeframe, frame, value,
                {"oscillator": osc_name, "candles_scanned": len(frame) - lookback_start, "swing_rule": params},
                notes=["Developing divergences can still disappear; they are listed separately."] if developing else [])
@@ -224,7 +234,9 @@ def _wavetrend_line(frame):
     "Regular bullish: lower price low, higher oscillator low. Hidden bullish: higher price low, lower oscillator low. "
     "Regular bearish: higher price high, lower oscillator high. Hidden bearish: lower price high, higher oscillator "
     "high. Confirmed when the second swing is confirmed; invalidated by a close beyond the second swing's price within "
-    "the next active_bars candles, otherwise expired after active_bars candles (active until then). Needs 60 closed "
+    "the next active_bars candles, otherwise expired after active_bars candles (active until then). bullish_ago / "
+    "bearish_ago (and each of regular_bullish_ago, hidden_bullish_ago, regular_bearish_ago, hidden_bearish_ago) = "
+    "candles since the latest such divergence still standing was confirmed; `lookback` when there is none. Needs 60 closed "
     "candles (80 with WaveTrend, which takes about 30 to settle). Several "
     "timeframes at once: a Group of this signal on each timeframe."))
 def divergence(ctx, timeframe, params):

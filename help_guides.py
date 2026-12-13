@@ -212,7 +212,7 @@ The icon row adds more:
   of a sharp flush). On the 📡 Sonar strip, a soft halo marks **snake eyes**: two dots of one colour close
   together (the wave turned, dipped and turned again). Point at a candle to see what its symbols mean, and choose which ones show. The same symbols are
   signals in Canvas, so a Set can ask for one "in the last N candles": the diamonds and the yellow cross are Sonar
-  markers, the trend turn, dots and red cross are Two moving averages, and the big dots and snake eyes are WaveTrend.
+  markers, the trend turn, dots and red cross are Two moving averages, and the big pings and snake eyes are WaveTrend (its turns from beyond ±53).
 - 📐 **Chart shapes** outline classic shapes found by code: head and shoulders and double tops (red, possible turn
   down), their mirrors, the inverse head and shoulders and double bottoms (green, possible turn up). A dashed outline
   with "?" is still forming; a solid one closed through its neckline (the dashed line), with a short dotted line at

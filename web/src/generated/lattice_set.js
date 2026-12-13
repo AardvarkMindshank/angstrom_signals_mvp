@@ -284,9 +284,18 @@ export function latticeSet(component) {
   // 13 Dec 2026: "in the last N candles" can't ask further back than the signal looks (its lookback). The limit is
   // shown beside the box and a bigger number is brought back to it, so a wrong rule can't be made.
   function keepWithin(input, most) {
-    const n = parseInt(input.value, 10);
-    if (most && n > most) input.value = String(most);
+    const n = Number(input.value);
+    if (!Number.isInteger(n) || n < 1) input.value = "1";            // a whole number of candles, 1 or more
+    else if (most && n > most) input.value = String(most);
+    showLimit(input, most);
     return input.value;
+  }
+  function showLimit(input, most) {        // the limit sits on the box: placeholder, hover text, red when past it
+    if (!most) return;
+    input.placeholder = "≤" + most;
+    input.title = T("This signal looks back {n} candles, so the most it can answer is {n}. Raise its lookback setting to look further.", {n: most});
+    const n = Number(input.value);
+    input.style.outline = (!Number.isInteger(n) || n < 1 || n > most) ? "2px solid #d33" : "";
   }
   function key(base) {
     base = String(base).toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 30) || "item";
@@ -606,9 +615,10 @@ export function latticeSet(component) {
     if ((t.type === "number" && l.op !== "exists") || t.type === "recency") {
       const v = el("input"); v.value = l.value || ""; v.size = t.type === "recency" ? 3 : 6; v.setAttribute("aria-label", T("Value"));
       const most = t.type === "recency" ? t.max : null;
-      v.addEventListener("change", () => { l.value = keepWithin(v, most); send(); });
+      v.addEventListener("change", () => { l.value = t.type === "recency" ? keepWithin(v, most) : v.value; send(); });
       row.appendChild(v);
-      row.appendChild(el("span", "muted", t.type === "recency" ? (most ? T("candles (at most {n})", {n: most}) : T("candles")) : (t.scale || "")));
+      showLimit(v, most);
+      row.appendChild(el("span", "muted", t.type === "recency" ? T("candles") : (t.scale || "")));
     } else if (t.type === "label") {
       const v = el("select"); v.setAttribute("aria-label", T("Value"));
       t.values.forEach(([id, label]) => { const o = el("option", "", label); o.value = id; if (id === l.value) o.selected = true; v.appendChild(o); });

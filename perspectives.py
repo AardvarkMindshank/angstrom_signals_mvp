@@ -116,7 +116,7 @@ EXPLAIN = {
         "A trend describes the past. It can end at any time, and an up trend is not a forecast of further rises."),
     "starter:stretch": (
         "Extended versus its recent range: how far price has run up or down.",
-        "RSI, Stochastic, Bollinger position, the 7-day move and the MACD histogram, from −100 (stretched down) to "
+        "RSI, Stochastic, Bollinger position, the price change over 7 candles and the MACD histogram, from −100 (stretched down) to "
         "+100 (stretched up).",
         "Stretched moves often pause or pull back; traders use it to avoid chasing, or to look for dips.",
         "Stretched up is not a reason to sell: in strong trends prices can stay stretched for a long time."),

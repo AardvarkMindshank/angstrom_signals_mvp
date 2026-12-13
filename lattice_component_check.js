@@ -21,7 +21,7 @@ const { chromium, devices } = require("playwright");
     await page.screenshot({ path: path.join(dir, "editor_desktop.png"), fullPage: true });
     const last = async () => { await page.waitForTimeout(80); return page.evaluate(() => (window.sent.length ? window.sent[window.sent.length - 1][1] : null)); };
 
-    await page.click('.vars button:text-is("Stochastic %K (14, 3)")');      // pick the variant, then its +
+    await page.click('.vars button:text-is("Stochastic (14, 3, 3)")');      // pick the variant, then its +
     await page.click('button[aria-label^="Add Stochastic (14, 3, 3)"]');
     let m = await last();
     check("tap + adds a signal", m && m.members.some((x) => x.id === "stochastic.level"));

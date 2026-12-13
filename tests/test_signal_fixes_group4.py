@@ -242,3 +242,18 @@ def test_wavetrend_cross_on_nearly_level_lines_uses_the_raw_values():
     wt1 = pd.Series([-61.0, -60.0 + 2e-7, -58.0])         # above by 2e-7 on the middle candle: the cross is there
     t = wave_turns(wt1, wt2, 53, -53)
     assert t["cross_up"].tolist() == [False, True, False]
+
+
+def test_divergence_answers_a_member_can_use():
+    # QA, 13 Dec 2026: members can write "a bullish divergence in the last N candles" with the one Divergence signal
+    import lattice_editor as le
+    r = _run("ta.divergence", _frame(), oscillator="wavetrend")
+    v = r.value
+    standing = [e for e in v["events"] if e["status"] == "confirmed"]
+    assert set(k for k in v if k.endswith("_ago")) == {"bullish_ago", "bearish_ago", "regular_bullish_ago",
+                                                       "hidden_bullish_ago", "regular_bearish_ago", "hidden_bearish_ago"}
+    assert v["bullish_ago"] == min(v["regular_bullish_ago"], v["hidden_bullish_ago"])
+    if not any(e["type"].endswith("bearish") for e in standing):
+        assert v["bearish_ago"] == 150                                   # none standing reads the lookback
+    ops = {o["field"] for o in {s["id"]: s for s in le.catalogue()}["ta.divergence"]["operands"]}
+    assert {"bullish_ago", "bearish_ago"} <= ops

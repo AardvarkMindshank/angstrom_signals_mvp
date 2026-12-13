@@ -431,7 +431,7 @@ def positioning_liquidation_sweep(ctx, timeframe, params):
 
 
 @signal(
-    id="positioning.liquidation_levels", version=1, name="Nearest liquidation levels (estimate)", category="positioning",
+    id="positioning.liquidation_levels", version=1, name="Liquidation levels (estimate)", category="positioning",
     output=LEVELS, unit="price", scope=SCOPE_CRYPTO_ASSET, timeframes=("1h",), requires=("derivatives",),
     calculation=("From the stored liquidation-level estimate (open interest added over the last 7 days, spread over a "
                  "typical leverage mix): the nearest and the largest estimated long-liquidation level below price and "
