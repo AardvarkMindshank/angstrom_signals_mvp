@@ -63,7 +63,7 @@ def pullback_model(choices: dict) -> dict:
     model["standalone"] = [{"key": "level_1d", "id": "stochastic.level", "version": 1, "timeframe": "1D",
                             "role": "condition"}]
     model["lines"] = [{"target": "outcome", "group": "my_trend", "op": "is", "value": "bullish"},
-                      {"target": "member", "member": "level_1d", "field": "stoch_k", "op": "lte", "value": "30"}]
+                      {"target": "member", "member": "level_1d", "field": "k", "op": "lte", "value": "30"}]
     return ls.clean_model(model, choices)
 
 

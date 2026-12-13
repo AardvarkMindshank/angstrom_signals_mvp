@@ -14,6 +14,29 @@ and approved by Angus before anything is changed.
   script c4-signals-on-chart says the Sonar shows "money flow".
 - Raised by the quant reviewer, not yet proposed: service/crowding.py counts aggressive buying as making longs less
   crowded (weight 0.05), arguably backwards.
+- Not yet on ta_core's percentile rule (they keep stored histories): the Tides (tides.py, tides_history.py) and the
+  commodity drivers' positioning percentile (cf_drivers.py). Moving them needs a rebuild of their stored history.
+
+- "Candles ago" answers read the look-back number (e.g. 50) when nothing was found, so a member's rule "50 or
+  less" would count "none" as a hit (trader reviewer, 13 Dec). The editor stops N above the look-back; a rule at
+  exactly the look-back should read "none" as No. Fix with the common answer words.
+
+- Groups step: a member can't yet choose which score a signal gives a Group (the one MACD has two: the line for
+  Trend, the histogram for Stretch); the editor uses the line. Add a score choice when the Groups step starts.
+- Soundings step: the Volume-backed candle (score cut at -0.3 / +0.3) and the Stochastic's zone are new possible
+  conditions; add them only after the quant and trader reviewers have seen the study design (the zone repeats the
+  %K cuts).
+- website/features.html still says "money flow" and "the Stochastic on OHLC4" (public site: change with Angus's
+  approval).
+
+## Possible future developments (Angus, 13 Dec 2026)
+- **Groups that scale one reading by another** (multiplying). Useful for: volume-weighted moves, trusting trend
+  readings more when Regime (ADX) says trending (the old "adaptive" weights), and shrinking a reading when its data
+  is thin. Trader reviewer: only ever "scale by a 0-to-1 strength", never multiply two directional scores (bearish x
+  bearish would read bullish); regime-scaled weights are the easiest to overfit, so they need a reviewed study first.
+- **Chaikin Money Flow instead of the Volume-backed candle in the Flow reading** (trader reviewer): one candle is a
+  noisy input (one odd day swings half of Flow); CMF measures the same idea over 20 candles. This changes Flow, so
+  it is a study for the quant and trader reviewers, not a tidy-up.
 
 ## Before paid plans go live (security review, 12 Dec 2026)
 

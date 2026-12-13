@@ -18,7 +18,7 @@ RULES = [
         "rows": [("Below 35 (oversold)", 8), ("35 to 45", 4), ("45 to 55", 0), ("55 to 65", -4), ("Above 65 (overbought)", -8)],
     },
     {
-        "weight": "stochastic", "name": "Stochastic (14, 3)", "max_points": 5,
+        "weight": "stochastic", "name": "Stochastic (14, 3, 3)", "max_points": 5,
         "measures": "Where price closed inside its recent high-to-low range.",
         "rows": [("Below 20 (oversold)", 5), ("20 to 80", 0), ("Above 80 (overbought)", -5)],
     },

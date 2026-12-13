@@ -22,9 +22,9 @@ FAMILIES = (
     ]),
     ("momentum", mark("Momentum and stretch"), mark("Has it run too far, or is it turning?"), [
         (mark("Overbought / oversold"), mark("How far price has run"),
-         ["rsi.level", "stochastic.level", "bollinger.position", "osc.stoch_rsi", "osc.stoch_ohlc4"]),
+         ["rsi.level", "stochastic.level", "bollinger.position", "osc.stoch_rsi"]),
         (mark("MACD"), mark("Momentum from two averages and the gap between them"),
-         ["macd.level", "macd.acceleration"]),
+         ["macd.level"]),
         (mark("Price action"), mark("The latest candles and the recent move"),
          ["candle.shape", "move.seven_day", "momentum.direction"]),
         (mark("Divergence"), mark("A new price extreme that momentum doesn't confirm"),
@@ -33,8 +33,8 @@ FAMILIES = (
          ["osc.wavetrend", "flow.money", "sonar.markers", "osc.dot_pressure"]),
     ]),
     ("volume", mark("Volume and money flow"), mark("Is real money behind the move?"), [
-        (mark("Volume"), mark("Is trading heavier than usual?"), ["volume.relative", "volume.heavy_candle"]),
-        (mark("Money flow"), mark("Whether volume backs the rises or the falls"), ["obv.balance", "volume.cmf"]),
+        (mark("Volume"), mark("Is trading heavier than usual?"), ["volume.relative"]),
+        (mark("Money flow"), mark("Whether volume backs the rises or the falls"), ["obv.balance", "volume.cmf", "volume.heavy_candle"]),
     ]),
     ("structure", mark("Structure"), mark("Where are the price levels that matter?"), [
         (mark("Support and resistance"), mark("Near a level where price turned before"), ["levels.zones"]),

@@ -82,7 +82,6 @@ READINGS = [
     ("osc.stoch_rsi", "pair", ("label",), "Stoch RSI"),
     ("osc.stoch_rsi", "cross_up_from_low_ago", ("recent", 3), "Stoch RSI crossed up from low"),
     ("osc.stoch_rsi", "cross_down_from_high_ago", ("recent", 3), "Stoch RSI crossed down from high"),
-    ("osc.stoch_ohlc4", "zone", ("label",), "Stochastic (OHLC4)"),
     ("osc.wavetrend", "zone", ("label",), "WaveTrend"),
     ("osc.wavetrend", "direction", ("label",), "WaveTrend direction"),
     ("osc.wavetrend", "turned_up_from_oversold", ("yes",), "WaveTrend turned up from oversold"),
@@ -95,15 +94,14 @@ READINGS = [
     ("sonar.markers", "band", ("label",), "Sonar band"),
     ("osc.dot_pressure", "building", ("label",), "Sonar dot build-up"),
     ("rsi.level", "rsi", ("cut", [30, 70]), "RSI (14)"),
-    ("stochastic.level", "stoch_k", ("cut", [20, 80]), "Stochastic %K"),
+    ("stochastic.level", "k", ("cut", [20, 80]), "Stochastic %K"),
     ("bollinger.position", "position", ("cut", [0.0, 0.2, 0.8, 1.0]), "Bollinger position"),
     ("volume.relative", "", ("cut", [0.7, 1.5, 2.5]), "Volume vs usual"),
     ("volume.cmf", "", ("cut", [-0.1, 0.1]), "Chaikin money flow"),
     ("move.seven_day", "move_in_expected_units", ("cut", [-1.0, 1.0]), "7-day move vs expected"),
-    ("macd.level", "standard_score", ("cut", [-0.3, 0.3]), "MACD line"),
-    ("macd.acceleration", "standard_score", ("cut", [-0.3, 0.3]), "MACD histogram"),
+    ("macd.level", "line_score", ("cut", [-0.3, 0.3]), "MACD line"),
+    ("macd.level", "histogram_score", ("cut", [-0.3, 0.3]), "MACD histogram"),
     ("obv.balance", "standard_score", ("cut", [-0.3, 0.3]), "On-balance volume"),
-    ("volume.heavy_candle", "heaviness", ("cut", [0.5]), "Heavy candle"),
     ("levels.zones", "support.0.distance_atr", ("cut", [1.0]), "Distance to support"),
     ("levels.zones", "resistance.0.distance_atr", ("cut", [1.0]), "Distance to resistance"),
     ("regime.state", "adx", ("cut", [20, 40]), "ADX"),
@@ -148,7 +146,7 @@ def signal_refs(readings=None):
     for sig in dict.fromkeys(r[0] for r in (readings or READINGS)):
         sid, _, choice = sig.partition(":")
         d = [x for x in sl.REGISTRY.latest() if x.id == sid][0]
-        refs[sig] = sl.SignalRef.make(d, "1D", **({"current": choice} if choice else {}))
+        refs[sig] = sl.SignalRef.make(d, "1D", **({PARAM_OF.get(sid, "current"): choice} if choice else {}))
     return refs
 
 
@@ -532,12 +530,27 @@ def opposite(p_other: pd.DataFrame, results: list[dict], other: str, runs: int =
 EITHER_WAY = 1.25              # the opposite move raised this much too: a bigger move either way
 
 
+# Conditions named in results published before the signal fixes of 13 Dec 2026 (group 4), and the same test on the
+# signal that now owns it: "Heavy candle 0.5 or more" was a volume ratio of 1.5 or more (Relative volume's answer);
+# "Stochastic (OHLC4)" is the one Stochastic with its price set to OHLC4.
+LEGACY_NAMES = {
+    "Heavy candle 0.5 or more": ("volume.relative", "", [("gte", "1.5")]),
+    "Stochastic (OHLC4): *": ("stochastic.level:ohlc4", "zone", [("is", "")]),
+}
+PARAM_OF = {"tides.current": "current", "stochastic.level": "price"}     # what the part after ":" in a reading sets
+
+
 def condition_lines(name: str) -> tuple[str, str, list[tuple[str, str]]] | None:
     """A condition's name (as conditions() writes it) back to (signal, field, [(op, value), ...]) in the Set editor's
     terms (lattice_sets lines), so a result can be opened as a Set. None when the name is not recognised."""
     from signal_library import fields
 
     name = name.replace("Wind for equities", "Wind for crypto")      # the same reading, named for its market
+    for old, (sig, field, ops) in LEGACY_NAMES.items():             # names in results published before 13 Dec 2026
+        if name == old:
+            return sig, field, ops
+        if old.endswith(": *") and name.startswith(old[:-1]):
+            return sig, field, [(ops[0][0], name[len(old) - 1:])]
     for sig, field, how, plain in READINGS:
         sid = sig.partition(":")[0]
         kind = how[0]
@@ -581,7 +594,7 @@ def set_model(condition: list[str], name: str, purpose: str) -> dict | None:
             keys[sig] = key
             entry = {"key": key, "id": sid, "version": 1, "timeframe": "1D", "role": "condition"}
             if choice:
-                entry["params"] = {"current": choice}
+                entry["params"] = {PARAM_OF.get(sid, "current"): choice}
             model["standalone"].append(entry)
         for op, value in ops:
             model["lines"].append({"target": "member", "member": keys[sig], "field": field, "op": op, "value": value})

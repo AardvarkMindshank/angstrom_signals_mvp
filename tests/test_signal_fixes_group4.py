@@ -74,3 +74,54 @@ def test_new_listing_regime_chip_says_mixed_not_none():
     sl.engine.clear_cache()
     reg = gr.context_from_signals(ctx, "crypto")["regime"]
     assert reg is None or "None" not in str(reg["label"])
+
+
+# ----------------------------------------------------------------------------------------------- batch B
+
+def test_one_stochastic_matches_the_old_pandas_ta_and_reads_ohlc4_as_a_setting():
+    import pandas_ta as ta
+    import ta_core
+    f = _frame()
+    pd.testing.assert_series_equal(ta_core.stochastic(f)["k"], ta.stoch(f.high, f.low, f.close, k=14, d=3).iloc[:, 0],
+                                   check_names=False, atol=1e-9)
+    close, ohlc4 = _run("stochastic.level", f).value, _run("stochastic.level", f, price="ohlc4").value
+    assert close["k"] != ohlc4["k"] and close["zone"] in ("overbought", "oversold", "neutral")
+    for v in (close, ohlc4):
+        assert 0 <= v["cross_up_ago"] <= 50 and 0 <= v["turned_up_from_oversold_ago"] <= 50
+    with pytest.raises(KeyError):
+        sl.REGISTRY.get("osc.stoch_ohlc4", 1)
+
+
+def test_one_macd_carries_both_parts_and_its_crosses():
+    import signals_v2 as v2
+    import scoring
+    f = _frame()
+    v = _run("macd.level", f).value
+    full = scoring.calculate_indicators(f)
+    row = full.iloc[-1]
+    assert v["line_score"] == v2.component_macd(row, full)[0]
+    assert v["histogram_score"] == v2.component_macd_acceleration(row, full)[0]
+    assert v["cross"] in ("up", "down", "none") and v["zero_cross"] in ("up", "down", "none")
+    assert 0 <= v["cross_up_ago"] <= 50 and isinstance(v["histogram_rising"], bool)
+    with pytest.raises(KeyError):
+        sl.REGISTRY.get("macd.acceleration", 1)
+
+
+def test_volume_backed_candle_answers_only_its_score():
+    r = _run("volume.heavy_candle", _frame())
+    assert set(r.value) == {"standard_score"} and set(r.evidence["explanation"]) == {
+        "volume_ratio", "signed_body_share", "heaviness"}
+
+
+def test_published_soundings_names_still_open_as_sets():
+    import soundings
+    assert soundings.condition_lines("Heavy candle 0.5 or more") == ("volume.relative", "", [("gte", "1.5")])
+    assert soundings.condition_lines("Stochastic (OHLC4): overbought") == (
+        "stochastic.level:ohlc4", "zone", [("is", "overbought")])
+    m = soundings.set_model(["Stochastic (OHLC4): overbought"], "n", "p")
+    assert m["standalone"][0]["params"] == {"price": "ohlc4"}
+
+
+def test_a_new_group_scores_the_macd_line():
+    import lattice_editor as le
+    assert le._score_transform("macd.level@1")["field"] == "line_score"

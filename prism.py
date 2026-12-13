@@ -478,7 +478,7 @@ def library_sets() -> dict[str, dict]:
             "decision": {"version": 1, "rule": {"all": [
                 {"member": "regime", "field": "state", "eq": "ranging"},
                 {"any": [{"member": "rsi", "field": "rsi", "lte": 30},
-                         {"member": "stoch", "field": "stoch_k", "lte": 20}]}]}}},
+                         {"member": "stoch", "field": "k", "lte": 20}]}]}}},
         "demo:near_support": {
             **base, "name": "Near support in a range",
             "purpose": "The market is ranging, and the nearest support zone is within half a typical daily range "

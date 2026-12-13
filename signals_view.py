@@ -301,7 +301,7 @@ The ten classic indicators are read as **three separate descriptions**, never ad
 - 🎯 **Stretch** (1 to 4 weeks): RSI, Stochastic, Bollinger position, the 7-day move and the MACD histogram.
   How far price has run up or down within its recent range: **extended versus recent range**. Stretched up is
   not a reason to sell, and stretched down is not a reason to buy; strong trends can stay stretched for weeks.
-- 🔊 **Flow** (days to weeks): on-balance volume and heavy-volume days. Is volume backing rises or falls?
+- 🔊 **Flow** (days to weeks): on-balance volume and volume-backed candles. Is volume backing rises or falls?
 
 Each runs from **-100 to +100; positive means up** (above the averages, stretched up, volume backing rises).
 Readings change smoothly, so one price tick never flips a reading. Missing data (for example a coin with no

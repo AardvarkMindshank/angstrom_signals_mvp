@@ -19,7 +19,7 @@ The rules match TradingView, which members compare against:
                 half), 0 to 100; the Trend, Stretch and Flow readings' validated rule (signals_v2). The Tides and
                 the commodity drivers keep their own stored histories and rules for now (backlog).
 
-ADX, the Stochastic and the Bollinger bands are each worked out once only, in scoring.py (pandas_ta).
+ADX and the Bollinger bands are each worked out once only, in scoring.py (pandas_ta).
 
 Pure functions of a price frame or series; no data loading, nothing tuned on outcomes. Certified (CODE_FILES).
 """
@@ -72,6 +72,18 @@ def rsi(series: pd.Series, length: int = 14) -> pd.Series:
     falls = wilder((-change.clip(upper=0)), length)
     out = 100 * rises / (rises + falls).replace(0, np.nan)
     return out.mask(falls == 0, 100.0).mask((rises == 0) & (falls > 0), 0.0).where(rises.notna())   # as TradingView
+
+
+def stochastic(frame: pd.DataFrame, length: int = 14, smooth_k: int = 3, smooth_d: int = 3,
+               source: str = "close") -> pd.DataFrame:
+    """TradingView's slow Stochastic: %K = SMA(100 x (price - lowest low) / (highest high - lowest low), smooth_k)
+    over `length` candles, %D = SMA(%K, smooth_d); price = the close, or OHLC4. No value while the range is zero."""
+    price = ohlc4(frame) if source == "ohlc4" else frame["close"]
+    lo = frame["low"].rolling(length, min_periods=length).min()
+    hi = frame["high"].rolling(length, min_periods=length).max()
+    raw = 100 * (price - lo) / (hi - lo).replace(0, np.nan)
+    k = raw.rolling(smooth_k, min_periods=smooth_k).mean()
+    return pd.DataFrame({"k": k, "d": k.rolling(smooth_d, min_periods=smooth_d).mean()}, index=frame.index)
 
 
 def ohlc4(frame: pd.DataFrame) -> pd.Series:
@@ -131,3 +143,10 @@ def rolling_percentile(series: pd.Series, window: int = PERCENTILE_WINDOW,
         if len(past) >= min_history:
             out[pos] = 100.0 * ((past < today).sum() + 0.5 * (past == today).sum()) / len(past)
     return pd.Series(out, index=series.index)
+
+
+def candles_ago(flags: pd.Series, lookback: int) -> int:
+    """Candles since the last True in the last `lookback` rows (0 = the last row); `lookback` when there is none."""
+    recent = flags.iloc[-lookback:].fillna(False).astype(bool).to_numpy()
+    hits = np.flatnonzero(recent)
+    return int(len(recent) - 1 - hits[-1]) if len(hits) else int(lookback)

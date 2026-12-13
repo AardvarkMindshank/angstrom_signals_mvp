@@ -2,7 +2,7 @@
   "schema": "angstrom.group/1",
   "name": "Flow",
   "question": "Is trading volume backing rises or falls?",
-  "purpose": "The dashboard's Flow reading rebuilt from its 2 parts: the average of their standard scores, so the same input data gives the same number. Copy it to change parts or weights.",
+  "purpose": "The Flow reading rebuilt from its 2 parts: the average of their standard scores, so the same input data gives the same number. Copy it to change parts or weights.",
   "lineage_version": 3,
   "members": [
     {
@@ -28,7 +28,7 @@
     },
     {
       "key": "heavy_volume",
-      "label": "Heavy-volume candle",
+      "label": "Volume-backed candle",
       "ref": {
         "id": "volume.heavy_candle",
         "version": 1,
@@ -55,7 +55,7 @@
       -1,
       1
     ],
-    "meaning": "Flow (days to weeks): Is trading volume backing rises or falls? -1..+1 (shown as -100..+100); positive means up. The same calculation as the dashboard's reading; a description, not a forecast.",
+    "meaning": "Flow (days to weeks): Is trading volume backing rises or falls? -1..+1 (shown as -100..+100); positive means up. The same calculation as the app's Flow reading; a description, not a forecast.",
     "min_coverage": {
       "num": 1,
       "den": 2

@@ -49,10 +49,10 @@ def turn_set(direction: str) -> dict:
     WaveTrend oscillator is not in the library yet, so the Stochastic stands in."""
     up = direction == "long"
     side = "above" if up else "below"
-    extreme = ({"member": "stoch", "field": "stoch_k", "lte": OVERSOLD} if up
-               else {"member": "stoch", "field": "stoch_k", "gte": OVERBOUGHT})
-    back = ({"member": "stoch", "field": "stoch_k", "gte": OVERSOLD + 0.01} if up
-            else {"member": "stoch", "field": "stoch_k", "lte": OVERBOUGHT - 0.01})
+    extreme = ({"member": "stoch", "field": "k", "lte": OVERSOLD} if up
+               else {"member": "stoch", "field": "k", "gte": OVERBOUGHT})
+    back = ({"member": "stoch", "field": "k", "gte": OVERSOLD + 0.01} if up
+            else {"member": "stoch", "field": "k", "lte": OVERBOUGHT - 0.01})
     return {**BASE, "name": f"Daily {'uptrend, momentum turning up' if up else 'downtrend, momentum turning down'}",
             "purpose": (f"On the daily candles, EMA 20 {side} EMA 50, and the Stochastic %K was "
                         f"{'20 or lower (oversold)' if up else '80 or higher (overbought)'} within the last "

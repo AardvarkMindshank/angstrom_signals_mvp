@@ -113,7 +113,14 @@ def families_for(st) -> list[dict]:
                                  st.session_state.get("plan_display_effective") or "hide")
 
 
+# Signals whose score field isn't called standard_score (13 Dec 2026: the one MACD carries two; the line is the
+# usual score, the histogram is chosen as a member field)
+SCORE_FIELD = {"macd.level@1": "line_score"}
+
+
 def _score_transform(signal_key: str) -> dict | None:
+    if SCORE_FIELD.get(signal_key):
+        return {"kind": "clip", "version": 1, "field": SCORE_FIELD[signal_key], "low": -1, "high": 1}
     if fields.field(signal_key, "standard_score"):
         return {"kind": "clip", "version": 1, "field": "standard_score", "low": -1, "high": 1}
     table = fields.FIELDS.get(signal_key) or {}
@@ -267,7 +274,7 @@ SHORT = {
     "ma.pair": lambda p: f"{p['kind']} {p['fast']} vs {p['slow']}",
     "osc.wavetrend": lambda p: f"WaveTrend {p['channel']}/{p['average']}",
     "flow.money": lambda p: f"Candle pressure {p['period']}",
-    "osc.stoch_ohlc4": lambda p: f"Stochastic OHLC4 {p['length']}",
+    "stochastic.level": lambda p: f"Stochastic {p['length']}" + (" OHLC4" if p.get("price") == "ohlc4" else ""),
     "osc.stoch_rsi": lambda p: "Stoch RSI",
     "sonar.markers": lambda p: "Sonar markers",
     "osc.dot_pressure": lambda p: "Sonar dot build-up",

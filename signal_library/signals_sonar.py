@@ -94,11 +94,7 @@ def markers_frame(frame: pd.DataFrame, snake_gap: int = 4, snake_zone: str = "an
     return pd.DataFrame(out, index=frame.index)
 
 
-def candles_ago(flags: pd.Series, lookback: int) -> int:
-    """Candles since the last True in the last `lookback` rows (0 = the last row); `lookback` when there is none."""
-    recent = flags.iloc[-lookback:].fillna(False).astype(bool).to_numpy()
-    hits = np.flatnonzero(recent)
-    return int(len(recent) - 1 - hits[-1]) if len(hits) else int(lookback)
+candles_ago = ta_core.candles_ago      # one copy (ta_core, 13 Dec 2026)
 
 
 LOOKBACK = Param(50, "int", 5, 300, doc="candles searched for each marker; one not found reads this number")

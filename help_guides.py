@@ -413,7 +413,7 @@ starter keep working, and built-in alerts that are on keep running.
 - **📡 Sonar oscillators** (signals you can use in Groups and Sets): **WaveTrend** (the momentum
   wave, overbought and oversold, its turns), **Candle pressure** (candles closing above their opens, green, or below,
   red; no volume), the
-  **Stochastic on OHLC4**, and **Divergence across timeframes** (regular and hidden divergence counted over four
+  **Stochastic** (on the close, or on OHLC4 as the Sonar uses it), and **Divergence across timeframes** (regular and hidden divergence counted over four
   timeframes). They use the published open-source defaults; every setting can be changed with ⚙.
 - The provided Sets include *Pullback in an uptrend*, *Rally in a downtrend*, *Trend alignment* (daily and
   weekly), *Breakout with volume*, *Volatility squeeze*, *Oversold in a range*, *Near support in a range*,

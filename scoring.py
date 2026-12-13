@@ -75,9 +75,7 @@ def calculate_indicators(df: pd.DataFrame) -> pd.DataFrame:
         df["rsi"] = ta_core.rsi(close, 14)       # one copy of each calculation (ta_core, 13 Dec 2026)
 
     def stochastic():
-        stoch = ta.stoch(high, low, close, k=14, d=3)
-        if stoch is not None and not stoch.empty:
-            df["stoch_k"] = stoch.iloc[:, 0]
+        df["stoch_k"] = ta_core.stochastic(df, 14, 3, 3)["k"]       # one copy (ta_core, 13 Dec 2026)
 
     def moving_averages():
         for length in (20, 50, 200):

@@ -8,7 +8,7 @@ rebuild.
                       turn from an extreme (his yellow arrows: WT1 crossing WT2 while oversold or overbought);
 * flow.money          candle pressure (Cipher B's "money flow" area, though it uses no volume): the candle's
                       close-minus-open over its range, averaged (green above zero, red below);
-* osc.stoch_ohlc4     the Stochastic computed on OHLC4 ((open + high + low + close) / 4), as he uses it;
+* stochastic.level    the Stochastic, on the close or on OHLC4 ((open + high + low + close) / 4) as he uses it;
 * divergence.mtf      regular and hidden divergence between price swings and WaveTrend (or RSI) swings, counted
                       across several timeframes ("bullish divergence on 3 of 4").
 
@@ -20,6 +20,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
+import signals_v2 as v2
 import ta_core
 from . import swings as sw
 from .core import (CONFIRMED, INSUFFICIENT, OBSERVATION, OK, SCOPE_ASSET, TIMEFRAMES, Param, SignalResult,
@@ -142,48 +143,67 @@ def flow_money(ctx, timeframe, params):
     return _ok(ctx, loaded, timeframe, frame, value, {**params, "previous": _r(prev)})
 
 
-# ----------------------------------------------------------------------------------------------- Stochastic (OHLC4)
+# ----------------------------------------------------------------------------------------------- Stochastic
+# 13 Dec 2026 (group 4): one Stochastic. "Stochastic %K (14, 3)" and "Stochastic on OHLC4" were the same tool with a
+# different price; this is both, with the price as a setting (the close by default, as the Stretch reading uses).
 
 def stoch_ohlc4(frame: pd.DataFrame, length: int = 14, smooth_k: int = 3, smooth_d: int = 3) -> pd.DataFrame:
-    """%K = SMA(100 x (src - lowest low) / (highest high - lowest low), smooth_k) with src = OHLC4; %D = SMA(%K)."""
-    src = (frame["open"] + frame["high"] + frame["low"] + frame["close"]) / 4
-    lo = frame["low"].rolling(length, min_periods=length).min()
-    hi = frame["high"].rolling(length, min_periods=length).max()
-    raw = 100 * (src - lo) / (hi - lo).replace(0, np.nan)
-    k = raw.rolling(smooth_k, min_periods=smooth_k).mean()
-    return pd.DataFrame({"k": k, "d": k.rolling(smooth_d, min_periods=smooth_d).mean()}, index=frame.index)
+    return ta_core.stochastic(frame, length, smooth_k, smooth_d, "ohlc4")
 
 
 @signal(
-    id="osc.stoch_ohlc4", version=1, name="Stochastic on OHLC4", category="momentum",
+    id="stochastic.level", version=1, name="Stochastic (14, 3, 3)", category="momentum",
     output=OBSERVATION, unit="mixed (labelled fields)", scope=SCOPE_ASSET, timeframes=TIMEFRAMES, requires=("candles",),
-    params={"length": Param(14, "int", 3, 100, doc="candles in the high-low range"),
+    params={"price": Param("close", "choice", choices=("close", "ohlc4"),
+                           doc="price used: the close (standard), or OHLC4 = (open + high + low + close) / 4"),
+            "length": Param(14, "int", 3, 100, doc="candles in the high-low range"),
             "smooth_k": Param(3, "int", 1, 20, doc="smoothing of %K"),
             "smooth_d": Param(3, "int", 1, 20, doc="%D: the average of %K"),
             "overbought": Param(80, "int", 50, 100, doc="overbought line"),
-            "oversold": Param(20, "int", 0, 50, doc="oversold line")},
-    calculation=("On the last closed candle, with src = (open + high + low + close) / 4: %K = SMA(100 x (src - lowest "
-                 "low) / (highest high - lowest low), smooth_k) over `length` candles; %D = SMA(%K, smooth_d). zone = "
-                 "overbought at or above the line, oversold at or below; cross = %K crossing %D on this candle; "
-                 "turned_up_from_oversold = a cross up with %D at or below the oversold line (mirror for overbought)."),
-    interpretation="Where the candle's average price sits in its recent range, smoothed, and whether it just turned. "
-                   "Descriptive.",
-    limitations="Stays pinned near 0 or 100 in strong trends; turns repeat in sideways markets.",
+            "oversold": Param(20, "int", 0, 50, doc="oversold line"),
+            "lookback": Param(50, "int", 5, 300, doc="candles searched for a cross or turn; none found reads this number")},
+    calculation=("On the last closed candle, with price = the close (or OHLC4): %K = SMA(100 x (price - lowest low) / "
+                 "(highest high - lowest low), smooth_k) over `length` candles, %D = SMA(%K, smooth_d) (TradingView's "
+                 "slow Stochastic). zone = overbought at or above the overbought line, oversold at or below the "
+                 "oversold line, else neutral. cross = %K crossing %D on this candle; cross_up_ago / cross_down_ago = "
+                 "candles since the last cross; turned_up_from_oversold_ago = candles since %K last crossed up "
+                 "through %D with %D at or below the oversold line (mirror for overbought). standard_score = (%K - "
+                 "50) / 50, clipped to -1..+1; with the standard settings (close, 14, 3, 3) this is the Stretch "
+                 "reading's Stochastic part, otherwise the same formula on this %K."),
+    interpretation=("Where price sits in its recent high-low range, smoothed, and whether it just turned. Near 100: "
+                    "closing near recent highs. Descriptive; not a forecast."),
+    limitations=("Stays pinned near 0 or 100 in strong trends; turns repeat in sideways markets. OHLC4 includes the "
+                 "open, so on shares that gap overnight it reads differently from the close. No value while the "
+                 "range is zero."),
+    polarity="higher = closer to the top of the recent range",
 )
-def osc_stoch_ohlc4(ctx, timeframe, params):
-    frame, loaded, failed = closed_candles(ctx, timeframe, params["length"] + params["smooth_k"] + params["smooth_d"] + 2)
+def stochastic_level(ctx, timeframe, params):
+    length, sk, sd = params["length"], params["smooth_k"], params["smooth_d"]
+    frame, loaded, failed = closed_candles(ctx, timeframe, length + sk - 1)      # the first %K
     if failed:
         return failed
-    st = stoch_ohlc4(frame, params["length"], params["smooth_k"], params["smooth_d"])
-    k, d, pk, pd_ = (_num(x) for x in (st["k"].iloc[-1], st["d"].iloc[-1], st["k"].iloc[-2], st["d"].iloc[-2]))
-    if None in (k, d, pk, pd_):
+    st = ta_core.stochastic(frame, length, sk, sd, params["price"])
+    k_s, d_s = st["k"], st["d"]
+    k, d = _num(k_s.iloc[-1]), _num(d_s.iloc[-1])
+    if k is None:                     # %K needs length + smooth_k - 1 candles; %D and the crosses a few more
         return SignalResult(ref={}, subject=ctx.subject, status=INSUFFICIENT, notes=["The Stochastic is not ready."])
-    cross = "up" if pk <= pd_ and k > d else "down" if pk >= pd_ and k < d else "none"
-    ob, os_ = params["overbought"], params["oversold"]
-    value = {"k": _r(k, 2), "d": _r(d, 2), "zone": "overbought" if k >= ob else "oversold" if k <= os_ else "neutral",
-             "cross": cross, "turned_up_from_oversold": bool(cross == "up" and d <= os_),
-             "turned_down_from_overbought": bool(cross == "down" and d >= ob)}
-    return _ok(ctx, loaded, timeframe, frame, value, {**params})
+    up = (k_s > d_s) & (k_s.shift(1) <= d_s.shift(1))
+    down = (k_s < d_s) & (k_s.shift(1) >= d_s.shift(1))
+    ob, os_, look = params["overbought"], params["oversold"], params["lookback"]
+    # the standard settings read the readings' own %K column (worked out over the whole loaded history)
+    # (when that column has no %K on the last candle the score is empty, exactly as in the Stretch reading)
+    standard = (params["price"], length, sk, sd) == ("close", 14, 3, 3) and "stoch_k" in frame.columns
+    cross = "up" if bool(up.iloc[-1]) else "down" if bool(down.iloc[-1]) else "none"
+    value = {"k": _r(k, 2), "d": None if d is None else _r(d, 2),
+             "zone": "overbought" if k >= ob else "oversold" if k <= os_ else "neutral", "cross": cross,
+             "cross_up_ago": ta_core.candles_ago(up, look), "cross_down_ago": ta_core.candles_ago(down, look),
+             "turned_up_from_oversold_ago": ta_core.candles_ago(up & (d_s <= os_), look),
+             "turned_down_from_overbought_ago": ta_core.candles_ago(down & (d_s >= ob), look),
+             "standard_score": v2.component_stochastic(frame.iloc[-1] if standard else
+                                                       pd.Series({"stoch_k": float(k_s.iloc[-1])}), frame)[0]}
+    return _ok(ctx, loaded, timeframe, frame, value, {**params, "component": "stochastic",
+                                                      "definitions_fingerprint": v2.FINGERPRINT,
+                                                      "definitions_version": v2.VERSION})
 
 
 # ----------------------------------------------------------------------------------------------- divergence across timeframes

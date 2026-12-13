@@ -70,7 +70,7 @@ def test_money_flow_in_and_out():
 
 def test_stochastic_on_ohlc4():
     f = _frame(_walk(200))
-    r = _run("osc.stoch_ohlc4", f)
+    r = _run("stochastic.level", f, price="ohlc4")      # the one Stochastic, price set to OHLC4 (13 Dec 2026)
     c = f.iloc[:-1]
     src = (c["open"] + c["high"] + c["low"] + c["close"]) / 4
     raw = 100 * (src - c["low"].rolling(14).min()) / (c["high"].rolling(14).max() - c["low"].rolling(14).min())
@@ -94,5 +94,5 @@ def test_every_new_signal_is_offered_with_its_settings():
     import lattice_editor as le
 
     by_id = {s["id"]: s for s in le.catalogue()}
-    for sid in ("osc.wavetrend", "flow.money", "osc.stoch_ohlc4", "divergence.mtf"):
+    for sid in ("osc.wavetrend", "flow.money", "stochastic.level", "divergence.mtf"):
         assert sid in by_id and by_id[sid]["params"], sid

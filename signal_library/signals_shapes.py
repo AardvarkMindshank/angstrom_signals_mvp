@@ -149,11 +149,7 @@ def crosses(frame: pd.DataFrame) -> tuple[pd.Series, pd.Series]:
     return golden, death
 
 
-def candles_ago_flags(flags: pd.Series, lookback: int) -> int:
-    """Candles since the last True in the last `lookback` rows (0 = the last row); `lookback` when none."""
-    recent = flags.iloc[-lookback:].fillna(False).astype(bool).to_numpy()
-    hits = np.flatnonzero(recent)
-    return int(len(recent) - 1 - hits[-1]) if len(hits) else int(lookback)
+candles_ago_flags = ta_core.candles_ago      # one copy (ta_core, 13 Dec 2026)
 
 
 SHAPE_PARAMS = {

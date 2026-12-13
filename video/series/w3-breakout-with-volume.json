@@ -14,8 +14,8 @@
   },
   {
    "id": "add",
-   "screen": "Set editor: three single signals: Market structure, Bollinger position, Heavy-volume candle",
-   "say": "Add three single signals: market structure, Bollinger position, and the heavy-volume candle."
+   "screen": "Set editor: three single signals: Market structure, Bollinger Bands, Relative volume",
+   "say": "Add three single signals: market structure, Bollinger Bands, and relative volume."
   },
   {
    "id": "lines",

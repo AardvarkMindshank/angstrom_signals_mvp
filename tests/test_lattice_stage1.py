@@ -54,7 +54,7 @@ def _rsi_group(outcome_spec=None, conditions=None):
              "transform": {"kind": "clip", "version": 1, "field": "standard_score", "low": -1, "high": 1}},
             {"key": "macd_1d", "ref": {"id": "macd.level", "version": 1, "timeframe": "1D", "params": {}},
              "role": "score", "weight": 1, "when_unavailable": "exclude",
-             "transform": {"kind": "clip", "version": 1, "field": "standard_score", "low": -1, "high": 1}},
+             "transform": {"kind": "clip", "version": 1, "field": "line_score", "low": -1, "high": 1}},
             {"key": "rsi_1d", "ref": {"id": "rsi.level", "version": 1, "timeframe": "1D", "params": {}},
              "role": "condition"},
         ],

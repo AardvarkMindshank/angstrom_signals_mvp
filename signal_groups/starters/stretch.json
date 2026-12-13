@@ -2,7 +2,7 @@
   "schema": "angstrom.group/1",
   "name": "Stretch",
   "question": "How far has price run up or down lately, within its recent range?",
-  "purpose": "The dashboard's Stretch reading rebuilt from its 5 parts: the average of their standard scores, so the same input data gives the same number. Copy it to change parts or weights.",
+  "purpose": "The Stretch reading rebuilt from its 5 parts: the average of their standard scores, so the same input data gives the same number. Copy it to change parts or weights.",
   "lineage_version": 3,
   "members": [
     {
@@ -28,7 +28,7 @@
     },
     {
       "key": "stochastic",
-      "label": "Stochastic (14, 3)",
+      "label": "Stochastic (14, 3, 3)",
       "ref": {
         "id": "stochastic.level",
         "version": 1,
@@ -93,7 +93,7 @@
       "key": "macd_acceleration",
       "label": "MACD histogram",
       "ref": {
-        "id": "macd.acceleration",
+        "id": "macd.level",
         "version": 1,
         "timeframe": "1D",
         "params": {}
@@ -104,7 +104,7 @@
       "transform": {
         "kind": "clip",
         "version": 1,
-        "field": "standard_score",
+        "field": "histogram_score",
         "low": -1,
         "high": 1
       },
@@ -118,7 +118,7 @@
       -1,
       1
     ],
-    "meaning": "Stretch (1 to 4 weeks): How far has price run up or down lately, within its recent range? -1..+1 (shown as -100..+100); positive means up. The same calculation as the dashboard's reading; a description, not a forecast.",
+    "meaning": "Stretch (1 to 4 weeks): How far has price run up or down lately, within its recent range? -1..+1 (shown as -100..+100); positive means up. The same calculation as the app's Stretch reading; a description, not a forecast.",
     "min_coverage": {
       "num": 1,
       "den": 5

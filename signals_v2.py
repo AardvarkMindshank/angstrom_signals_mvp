@@ -43,7 +43,7 @@ import pandas as pd
 
 import ta_core
 
-VERSION = "2.1.0"          # 13 Dec 2026: one copy of each basic calculation (ta_core; MACD, RSI start as TradingView)
+VERSION = "2.2.0"          # 13 Dec 2026: ta_core (2.1: MACD, RSI start as TradingView; 2.2: Stochastic, no %K on a flat range)
 
 # Every number the readings depend on. Changing any of them changes FINGERPRINT, which is stored with every
 # result so a later reader can tell which definition produced it.
@@ -94,10 +94,10 @@ COMPONENT_NAMES = {
     "momentum": "7-day move",
     "macd_acceleration": "MACD histogram",
     "rsi": "RSI (14)",
-    "stochastic": "Stochastic (14, 3)",
+    "stochastic": "Stochastic (14, 3, 3)",
     "bollinger": "Bollinger position (20, 2)",
     "obv": "On-balance volume",
-    "heavy_volume": "Heavy-volume candle",
+    "heavy_volume": "Volume-backed candle",
 }
 
 LENSES = {

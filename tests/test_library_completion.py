@@ -93,8 +93,10 @@ def test_ten_component_signals_report_native_values_and_the_v2_standard_score():
         ref = SignalRef.make(REGISTRY.get(signal_id), "1D")
         r = evaluate([ref], ctx)[ref.instance_key]
         assert r.status == "ok", signal_id
-        assert r.value["standard_score"] == v2.COMPONENT_FUNCTIONS[component](row, frame)[0], signal_id
-        assert len(r.value) > 1, f"{signal_id} reports a native value besides the standard score"
+        score = {"macd": "line_score", "macd_acceleration": "histogram_score"}.get(component, "standard_score")
+        assert r.value[score] == v2.COMPONENT_FUNCTIONS[component](row, frame)[0], signal_id
+        if signal_id != "volume.heavy_candle":      # 13 Dec 2026: its only answer is its score (group 4)
+            assert len(r.value) > 1, f"{signal_id} reports a native value besides the standard score"
         assert r.evidence["definitions_fingerprint"] == v2.FINGERPRINT
         assert not r.notes
     ref = SignalRef.make(REGISTRY.get("rsi.level"), "4h")
@@ -183,7 +185,10 @@ def test_starters_describe_the_dashboard_readings():
         assert doc["question"] == v2.CLUSTERS[cluster]["question"]
         assert [m["key"] for m in doc["members"]] == v2.CLUSTERS[cluster]["components"]
         assert doc["score"]["min_coverage"] == {"num": 1, "den": len(doc["members"])}
-        assert all(m["transform"]["field"] == "standard_score" for m in doc["members"])
+        # 13 Dec 2026: the one MACD signal carries both of its parts (line_score: Trend; histogram_score: Stretch)
+        assert all(m["transform"]["field"] == ("line_score" if m["key"] == "macd" else "histogram_score"
+                                               if m["key"] == "macd_acceleration" else "standard_score")
+                   for m in doc["members"])
 
 
 # ------------------------------------------------------------------------------------------- sentiment

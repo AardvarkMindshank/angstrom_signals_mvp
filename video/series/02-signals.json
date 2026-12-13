@@ -39,7 +39,7 @@
   },
   {
    "id": "volume",
-   "screen": "Volume: On-balance volume, Heavy-volume candle, Chaikin Money Flow",
+   "screen": "Volume: On-balance volume, Volume-backed candle, Chaikin Money Flow",
    "say": "Volume asks: is the crowd behind the move? | Rising prices on rising volume tell a different story from rising prices on thin volume."
   },
   {

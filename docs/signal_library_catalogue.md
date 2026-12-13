@@ -42,7 +42,7 @@ Generated from the registry (`signal_library.REGISTRY.catalogue()`) by `signal_c
 
 - **Category:** momentum · **Output:** observation · **Unit:** mixed (labelled fields) · **Scope:** asset
 - **Timeframes:** 15m, 30m, 1h, 4h, 12h, 1D, 1W · **Data:** candles
-- **Calculation:** Where the close sits between the 20-candle Bollinger bands (2 standard deviations): 0 = lower band, 1 = upper band. Band width = (upper - lower) / middle, and its percentile among up to 252 earlier candles (earlier candles only, ties count half, at least 60); bands = compressed below the 20th percentile (the squeeze), expanded above the 80th, else normal. standard_score is the dashboard's Bollinger Bands (20, 2) component for this candle, on -1..+1 (positive = up or stretched up), computed by signals_v2.component_bollinger (definitions fingerprint recorded in the evidence).
+- **Calculation:** Where the close sits between the 20-candle Bollinger bands (2 standard deviations): 0 = lower band, 1 = upper band. Band width = (upper - lower) / middle, and its percentile among up to 252 earlier candles (earlier candles only, ties count half, at least 60); bands = compressed below the 20th percentile (the squeeze), expanded above the 80th, else normal. standard_score is this candle's Bollinger Bands (20, 2) part of the Stretch reading, on -1..+1 (positive = up or stretched up), computed by signals_v2.component_bollinger (definitions fingerprint recorded in the evidence).
 - **Interpretation:** Near 1: at the upper band. A compressed band (the squeeze) means unusually quiet trading; it says nothing about which way a later move goes. Standard score (Stretch reading): tanh(2 x (position - 0.5)). Descriptive; not a forecast.
 - **Limitations:** Bands widen in volatile periods, so the same position means a different move. The percentile needs 60 earlier candles. Band width uses closes only; overnight gaps count only through the close, so it can read calm while ATR reads high. On timeframes other than 1D the standard score is daily-derived scaling.
 
@@ -73,14 +73,6 @@ Generated from the registry (`signal_library.REGISTRY.catalogue()`) by `signal_c
 - **Interpretation:** Whether candles have, on balance, been closing above their opens (in, green) or below (out, red), and whether that is growing: the Sonar's "money flow" area, though it uses no volume. Agreement or disagreement across timeframes is how it is usually read. Descriptive.
 - **Limitations:** Built from candle shapes only: no volume, no order flow. The built-in 2.5 offset puts zero at an average body of about +1.7% of the candles' range (at the default scale of 150), so an evenly balanced market reads slightly out. A doji (open = close) counts as nothing. Slow by design (60 candles).
 
-### MACD histogram — `macd.acceleration@1`
-
-- **Category:** momentum · **Output:** observation · **Unit:** price and ATRs · **Scope:** asset
-- **Timeframes:** 15m, 30m, 1h, 4h, 12h, 1D, 1W · **Data:** candles
-- **Calculation:** MACD histogram (line minus its 9-candle signal), and the same in quarter-ATR units. standard_score is the dashboard's MACD histogram component for this candle, on -1..+1 (positive = up or stretched up), computed by signals_v2.component_macd_acceleration (definitions fingerprint recorded in the evidence).
-- **Interpretation:** Whether momentum is speeding up or slowing. Standard score (Stretch reading): tanh(histogram / (ATR/4)). Descriptive; not a forecast.
-- **Limitations:** Turns often in ranges. On timeframes other than 1D the standard score is daily-derived scaling.
-
 ### Momentum direction — `momentum.direction@1`
 
 - **Category:** momentum · **Output:** direction · **Unit:** label · **Scope:** asset
@@ -93,7 +85,7 @@ Generated from the registry (`signal_library.REGISTRY.catalogue()`) by `signal_c
 
 - **Category:** momentum · **Output:** observation · **Unit:** % and expected moves · **Scope:** asset
 - **Timeframes:** 15m, 30m, 1h, 4h, 12h, 1D, 1W · **Data:** candles
-- **Calculation:** Close-to-close change over 7 candles, and the same change in units of the expected move (ATR% x sqrt(7)). standard_score is the dashboard's 7-candle move component for this candle, on -1..+1 (positive = up or stretched up), computed by signals_v2.component_momentum (definitions fingerprint recorded in the evidence).
+- **Calculation:** Close-to-close change over 7 candles, and the same change in units of the expected move (ATR% x sqrt(7)). standard_score is this candle's 7-candle move part of the Stretch reading, on -1..+1 (positive = up or stretched up), computed by signals_v2.component_momentum (definitions fingerprint recorded in the evidence).
 - **Interpretation:** How large the recent move is for this asset. Standard score (Stretch reading): tanh(change / expected). Descriptive; not a forecast.
 - **Limitations:** On daily candles this is the 7-day move; on other timeframes it is 7 of those candles. On timeframes other than 1D the standard score is daily-derived scaling.
 
@@ -105,15 +97,6 @@ Generated from the registry (`signal_library.REGISTRY.catalogue()`) by `signal_c
 - **Calculation:** Closed candles. WaveTrend (9, 12, 3) as the Sonar strip: WT1 (light-blue) and WT2 (blue). Red pressure = 100 × depth × closeness × narrowing, where depth = (WT2 − start) / (53 − start) clipped to 0..1, closeness = 1 − (WT1 − WT2) / gap_scale clipped to 0..1 (0 when WT1 is not above WT2), narrowing = 1 when WT1 − WT2 is smaller than on the candle before, else 0.6. Green mirrors it: depth = (−WT2 − start) / (53 − start), closeness from WT2 − WT1. Each candle uses only its own and earlier candles. building = red or green when that pressure is at or above `level` (the stronger one), else none; building_candles = how many candles in a row it has been so; red_change and green_change = the change since the candle before.
 - **Interpretation:** How close the wave is to printing a big Sonar dot right now: deep in the overbought (or oversold) zone with the two waves converging. A strong build-up often comes before a big dot, but the wave can turn away without one. Descriptive; not a forecast.
 - **Limitations:** A recreation of a paid, closed indicator's dot rule. The weights are a simple, untuned design, not fitted to outcomes. Needs about 40 closed candles.
-
-### Stochastic on OHLC4 — `osc.stoch_ohlc4@1`
-
-- **Category:** momentum · **Output:** observation · **Unit:** mixed (labelled fields) · **Scope:** asset
-- **Timeframes:** 15m, 30m, 1h, 4h, 12h, 1D, 1W · **Data:** candles
-- **Parameters:** `length` = 14 (candles in the high-low range); `smooth_k` = 3 (smoothing of %K); `smooth_d` = 3 (%D: the average of %K); `overbought` = 80 (overbought line); `oversold` = 20 (oversold line)
-- **Calculation:** On the last closed candle, with src = (open + high + low + close) / 4: %K = SMA(100 x (src - lowest low) / (highest high - lowest low), smooth_k) over `length` candles; %D = SMA(%K, smooth_d). zone = overbought at or above the line, oversold at or below; cross = %K crossing %D on this candle; turned_up_from_oversold = a cross up with %D at or below the oversold line (mirror for overbought).
-- **Interpretation:** Where the candle's average price sits in its recent range, smoothed, and whether it just turned. Descriptive.
-- **Limitations:** Stays pinned near 0 or 100 in strong trends; turns repeat in sideways markets.
 
 ### Stoch RSI pair (OHLC4) — `osc.stoch_rsi@1`
 
@@ -137,7 +120,7 @@ Generated from the registry (`signal_library.REGISTRY.catalogue()`) by `signal_c
 
 - **Category:** momentum · **Output:** observation · **Unit:** 0-100 · **Scope:** asset
 - **Timeframes:** 15m, 30m, 1h, 4h, 12h, 1D, 1W · **Data:** candles
-- **Calculation:** Relative Strength Index over 14 candles. standard_score is the dashboard's RSI (14) component for this candle, on -1..+1 (positive = up or stretched up), computed by signals_v2.component_rsi (definitions fingerprint recorded in the evidence).
+- **Calculation:** Relative Strength Index over 14 candles. standard_score is this candle's RSI (14) part of the Stretch reading, on -1..+1 (positive = up or stretched up), computed by signals_v2.component_rsi (definitions fingerprint recorded in the evidence).
 - **Interpretation:** How strongly recent closes have risen versus fallen. Standard score (Stretch reading): (RSI - 50) / 30, clipped to -1..+1 (80 = +1, 20 = -1). Descriptive; not a forecast.
 - **Limitations:** Stays stretched for long periods in strong trends. On timeframes other than 1D the standard score is daily-derived scaling.
 
@@ -150,13 +133,14 @@ Generated from the registry (`signal_library.REGISTRY.catalogue()`) by `signal_c
 - **Interpretation:** Which of the symbols traders read on the price chart (and the Sonar strip's big dots) were printed, and how recently, so a rule can say "a big green dot in the last 3 candles". A yellow cross marks the wave turning down while RSI is already low (15 to 30) and candle pressure is clearly negative: selling still has the upper hand. A caution against buying the dip, not a forecast. Descriptive.
 - **Limitations:** Recreations of a paid, closed indicator: they may differ from it on some candles. Moving-average crosses repeat often in sideways markets and on short timeframes. Needs about 70 closed candles.
 
-### Stochastic %K (14, 3) — `stochastic.level@1`
+### Stochastic (14, 3, 3) — `stochastic.level@1`
 
-- **Category:** momentum · **Output:** observation · **Unit:** 0-100 · **Scope:** asset
+- **Category:** momentum · **Output:** observation · **Unit:** mixed (labelled fields) · **Scope:** asset
 - **Timeframes:** 15m, 30m, 1h, 4h, 12h, 1D, 1W · **Data:** candles
-- **Calculation:** Stochastic %K: where the close sits within the 14-candle high-low range, smoothed. standard_score is the dashboard's Stochastic %K (14, 3) component for this candle, on -1..+1 (positive = up or stretched up), computed by signals_v2.component_stochastic (definitions fingerprint recorded in the evidence).
-- **Interpretation:** Near 100: closing near recent highs. Standard score (Stretch reading): (%K - 50) / 50. Descriptive; not a forecast.
-- **Limitations:** Very sensitive in ranges; reaches extremes easily. On timeframes other than 1D the standard score is daily-derived scaling.
+- **Parameters:** `price` = close (price used: the close (standard), or OHLC4 = (open + high + low + close) / 4); `length` = 14 (candles in the high-low range); `smooth_k` = 3 (smoothing of %K); `smooth_d` = 3 (%D: the average of %K); `overbought` = 80 (overbought line); `oversold` = 20 (oversold line); `lookback` = 50 (candles searched for a cross or turn; none found reads this number)
+- **Calculation:** On the last closed candle, with price = the close (or OHLC4): %K = SMA(100 x (price - lowest low) / (highest high - lowest low), smooth_k) over `length` candles, %D = SMA(%K, smooth_d) (TradingView's slow Stochastic). zone = overbought at or above the overbought line, oversold at or below the oversold line, else neutral. cross = %K crossing %D on this candle; cross_up_ago / cross_down_ago = candles since the last cross; turned_up_from_oversold_ago = candles since %K last crossed up through %D with %D at or below the oversold line (mirror for overbought). standard_score = (%K - 50) / 50, clipped to -1..+1; with the standard settings (close, 14, 3, 3) this is the Stretch reading's Stochastic part, otherwise the same formula on this %K.
+- **Interpretation:** Where price sits in its recent high-low range, smoothed, and whether it just turned. Near 100: closing near recent highs. Descriptive; not a forecast.
+- **Limitations:** Stays pinned near 0 or 100 in strong trends; turns repeat in sideways markets. OHLC4 includes the open, so on shares that gap overnight it reads differently from the close. No value while the range is zero.
 
 ### MACD divergence — `ta.divergence.macd@1`
 
@@ -442,7 +426,7 @@ Generated from the registry (`signal_library.REGISTRY.catalogue()`) by `signal_c
 
 - **Category:** trend · **Output:** observation · **Unit:** label and ATRs · **Scope:** asset
 - **Timeframes:** 15m, 30m, 1h, 4h, 12h, 1D, 1W · **Data:** candles
-- **Calculation:** Close above, inside or below the Ichimoku cloud; the distance outside it and the Tenkan-Kijun gap, in ATR(14). standard_score is the dashboard's Ichimoku cloud position component for this candle, on -1..+1 (positive = up or stretched up), computed by signals_v2.component_ichimoku (definitions fingerprint recorded in the evidence).
+- **Calculation:** Close above, inside or below the Ichimoku cloud; the distance outside it and the Tenkan-Kijun gap, in ATR(14). standard_score is this candle's Ichimoku cloud position part of the Trend reading, on -1..+1 (positive = up or stretched up), computed by signals_v2.component_ichimoku (definitions fingerprint recorded in the evidence).
 - **Interpretation:** Where price sits relative to the cloud. The standard score (Trend reading) is 0 inside the cloud and grows with distance outside it, averaged with the Tenkan-Kijun gap (both scaled by 3 ATRs). Descriptive; not a forecast.
 - **Limitations:** The cloud is plotted 26 candles ahead from past prices; it needs about 78 candles of history. On timeframes other than 1D the standard score is daily-derived scaling.
 
@@ -468,17 +452,18 @@ Generated from the registry (`signal_library.REGISTRY.catalogue()`) by `signal_c
 
 - **Category:** trend · **Output:** observation · **Unit:** % and ATRs · **Scope:** asset
 - **Timeframes:** 15m, 30m, 1h, 4h, 12h, 1D, 1W · **Data:** candles
-- **Calculation:** Close against the 50- and 200-candle simple moving averages: the gap in % and in ATR(14) units. standard_score is the dashboard's Moving averages (50, 200) component for this candle, on -1..+1 (positive = up or stretched up), computed by signals_v2.component_moving_averages (definitions fingerprint recorded in the evidence).
+- **Calculation:** Close against the 50- and 200-candle simple moving averages: the gap in % and in ATR(14) units. standard_score is this candle's Moving averages (50, 200) part of the Trend reading, on -1..+1 (positive = up or stretched up), computed by signals_v2.component_moving_averages (definitions fingerprint recorded in the evidence).
 - **Interpretation:** How far price sits above or below its longer averages. The standard score (Trend reading) averages tanh(distance / (ATR x 0.5 x sqrt(length))) over the two averages. Descriptive; not a forecast.
 - **Limitations:** Averages lag. Without 200 candles of history only the 50 is used. On timeframes other than 1D the standard score is daily-derived scaling.
 
-### MACD line — `macd.level@1`
+### MACD (12, 26, 9) — `macd.level@1`
 
-- **Category:** trend · **Output:** observation · **Unit:** price and ATRs · **Scope:** asset
+- **Category:** trend · **Output:** observation · **Unit:** mixed (labelled fields) · **Scope:** asset
 - **Timeframes:** 15m, 30m, 1h, 4h, 12h, 1D, 1W · **Data:** candles
-- **Calculation:** MACD(12, 26) line: the 12-candle EMA minus the 26-candle EMA, and the same in ATR(14) units. standard_score is the dashboard's MACD line component for this candle, on -1..+1 (positive = up or stretched up), computed by signals_v2.component_macd (definitions fingerprint recorded in the evidence).
-- **Interpretation:** Whether the shorter average is above the longer one, and by how much. Standard score (Trend reading): tanh(line / ATR). Descriptive; not a forecast.
-- **Limitations:** EMAs depend slightly on how much history was loaded. On timeframes other than 1D the standard score is daily-derived scaling.
+- **Parameters:** `lookback` = 50 (candles searched for a cross; none found reads this number)
+- **Calculation:** On the last closed candle: line = EMA(12) - EMA(26) of the close; signal = EMA(9) of the line; histogram = line - signal (TradingView's EMA); each also in ATR(14) units (line_atr; histogram_quarter_atr in quarter-ATRs). cross = the line crossing its signal on this candle; cross_up_ago / cross_down_ago = candles since the last such cross; zero_cross = the line crossing 0 on this candle; histogram_rising = higher than one candle before. line_score = tanh(line / ATR) (the Trend reading's MACD part); histogram_score = tanh(histogram / (ATR/4)) (the Stretch reading's MACD part).
+- **Interpretation:** Line above 0: the 12-candle average is above the 26-candle one (trend up); histogram above 0 and rising: momentum speeding up. The cross of the line through its signal is the most-used MACD trigger. Descriptive; not a forecast.
+- **Limitations:** Built from averages, so it lags; crosses repeat often in ranges. EMAs depend slightly on how much history was loaded (about 150 candles settle them).
 
 ### Multi-timeframe alignment — `mtf.alignment@1`
 
@@ -501,7 +486,7 @@ Generated from the registry (`signal_library.REGISTRY.catalogue()`) by `signal_c
 
 - **Category:** volume · **Output:** observation · **Unit:** scaled volumes · **Scope:** asset
 - **Timeframes:** 15m, 30m, 1h, 4h, 12h, 1D, 1W · **Data:** candles
-- **Calculation:** On-balance volume minus its 20-candle average, in average-candle volumes x sqrt(20). standard_score is the dashboard's On-balance volume balance component for this candle, on -1..+1 (positive = up or stretched up), computed by signals_v2.component_obv (definitions fingerprint recorded in the evidence).
+- **Calculation:** On-balance volume minus its 20-candle average, in average-candle volumes x sqrt(20). standard_score is this candle's On-balance volume balance part of the Flow reading, on -1..+1 (positive = up or stretched up), computed by signals_v2.component_obv (definitions fingerprint recorded in the evidence).
 - **Interpretation:** Whether volume has recently come on up-candles or down-candles. Standard score (Flow reading): tanh(balance). Descriptive; not a forecast.
 - **Limitations:** Needs a source with real volume; crypto volume differs by venue. On timeframes other than 1D the standard score is daily-derived scaling.
 
@@ -514,13 +499,13 @@ Generated from the registry (`signal_library.REGISTRY.catalogue()`) by `signal_c
 - **Interpretation:** Where candles close within their range, weighted by volume. Unlike OBV (whole-candle direction) it uses the close's position in the range, so it can differ from price direction. The coverage audit found it more distinct from the existing readings than OBV; predictive value is unproven.
 - **Limitations:** Gaps between candles are ignored. Crypto volume differs by venue; zero-volume candles are skipped.
 
-### Heavy-volume candle — `volume.heavy_candle@1`
+### Volume-backed candle — `volume.heavy_candle@1`
 
-- **Category:** volume · **Output:** observation · **Unit:** ratio and share · **Scope:** asset
+- **Category:** volume · **Output:** observation · **Unit:** score -1..+1 · **Scope:** asset
 - **Timeframes:** 15m, 30m, 1h, 4h, 12h, 1D, 1W · **Data:** candles
-- **Calculation:** The last candle's volume against its 20-candle average, its body as a share of its range, and how heavy it counts (1x average = 0, 2x or more = 1). standard_score is the dashboard's Heavy-volume candle component for this candle, on -1..+1 (positive = up or stretched up), computed by signals_v2.component_heavy_volume (definitions fingerprint recorded in the evidence).
-- **Interpretation:** A big candle on big volume. Standard score (Flow reading): heaviness x body share, clipped to -1..+1. Descriptive; not a forecast.
-- **Limitations:** One candle only; needs real volume. On timeframes other than 1D the standard score is daily-derived scaling.
+- **Calculation:** The last candle's direction weighted by how heavy its volume was: standard_score = heaviness x signed body share, clipped to -1..+1, where heaviness = volume / its 20-candle average - 1, kept between 0 and 1 (average volume or less counts 0; 2x or more counts fully), and signed body share = (close - open) / (high - low). The volume ratio is Relative volume's answer and the body Candle's; they are shown as explanation. standard_score is this candle's Volume-backed candle part of the Flow reading, on -1..+1 (positive = up or stretched up), computed by signals_v2.component_heavy_volume (definitions fingerprint recorded in the evidence).
+- **Interpretation:** Which way the last candle moved from open to close, weighted by how far its volume was above usual: near +1, a big up candle on heavy volume; near -1, a big down candle on heavy volume; near 0, ordinary volume or a small body. It is the Flow reading's second part (with On-balance volume). Descriptive; not a forecast.
+- **Limitations:** One candle only, so one odd day (earnings, a liquidation wick, a thin weekend) moves it a lot. On shares the open-to-close body ignores the overnight gap: a gap up that fades on heavy volume reads as selling. Needs real volume. On timeframes other than 1D the standard score is daily-derived scaling.
 
 ### Relative volume — `volume.relative@1`
 

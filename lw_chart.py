@@ -33,7 +33,7 @@ UP_FADED = "rgba(38,166,154,0.35)"
 DOWN_FADED = "rgba(239,83,80,0.35)"
 
 PANEL_TITLES = {
-    "volume": "Volume", "rsi": "RSI (14)", "macd": "MACD", "stoch": "Stochastic (14, 3)",
+    "volume": "Volume", "rsi": "RSI (14)", "macd": "MACD", "stoch": "Stochastic (14, 3, 3)",
     "stochrsi": "Stoch RSI (3, 3, 14, 14, OHLC4)", "cipher": "Sonar", "adx": "ADX (14)", "obv": "On-balance volume",
 }
 # Lower panels that read on a fixed 0 to 100 scale.
