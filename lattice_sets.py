@@ -307,7 +307,8 @@ def targets(model: dict, choices: dict) -> list[dict]:
             out.append({"key": f"member:{m['key']}:{o['field']}", "target": "member", "member": m["key"],
                         "field": o["field"], "type": o["type"],
                         "label": f"{le.display_name(m)} ({m['timeframe']}){subject_text(m.get('subject'))} · {kind}",
-                        "scale": o["scale"], "values": [(l, l) for l in o["labels"]]})
+                        "scale": o["scale"], "values": [(l, l) for l in o["labels"]],
+                        **({"max": le.recency_limit(m)} if o["type"] == le.RECENCY else {})})
     return out
 
 

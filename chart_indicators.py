@@ -48,7 +48,7 @@ def cipher_b(df: pd.DataFrame, cfg: dict | None = None) -> pd.DataFrame:
     mc_press_r, _g   🔆 dot build-up: how close each candle is to a big red / green dot, 0 to 100, from that candle
                      and earlier ones only (osc.dot_pressure's formula)
     """
-    from signal_library.signals_oscillators import money_flow, wavetrend
+    from signal_library.signals_oscillators import money_flow, wave_turns, wavetrend
     from signal_library.signals_sonar import dot_pressure
 
     c = {**CIPHER, **(cfg or {})}
@@ -57,13 +57,13 @@ def cipher_b(df: pd.DataFrame, cfg: dict | None = None) -> pd.DataFrame:
     mf = money_flow(df, c["mf_period"], c["mf_multiplier"], c["mf_shift"])
     st = ta_core.stoch_rsi(np.log(df["close"].where(df["close"] > 0)), c["stoch_rsi_length"],
                            c["stoch_length"], c["stoch_k"], c["stoch_d"])
-    up = (w1 > w2) & (w1.shift(1) <= w2.shift(1))
-    down = (w1 < w2) & (w1.shift(1) >= w2.shift(1))
+    turns = wave_turns(w1, w2, c["ob1"], c["os1"])          # one copy: WaveTrend's turns (13 Dec 2026)
+    up, down = turns["cross_up"], turns["cross_down"]
     cross = pd.Series(0, index=df.index).mask(up, 1).mask(down, -1)
     return pd.DataFrame({
         "mc_wt1": w1, "mc_wt2": w2, "mc_vwap": w1 - w2, "mc_mf": mf, "mc_mf_in": mf > 0,
         "mc_rsi": rsi(df["close"], c["rsi_length"]), "mc_sk": st["k"], "mc_sd": st["d"],
-        "mc_cross": cross, "mc_buy": up & (w2 <= c["os1"]), "mc_sell": down & (w2 >= c["ob1"]),
+        "mc_cross": cross, "mc_buy": turns["turned_up_from_oversold"], "mc_sell": turns["turned_down_from_overbought"],
         **dict(zip(("mc_press_r", "mc_press_g"), (lambda p: (p["red"], p["green"]))(
             dot_pressure(w1, w2, c["ob1"], c["os1"])))),
     }, index=df.index)

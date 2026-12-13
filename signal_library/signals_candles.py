@@ -49,6 +49,13 @@ def wilder_atr(frame: pd.DataFrame, length: int) -> pd.Series:
     return ta_core.atr(frame, length)
 
 
+def average_crosses(close: pd.Series, kind: str, fast: int, slow: int) -> tuple[pd.Series, pd.Series]:
+    """Per candle: the fast average crossed above the slow one (it was at or below the candle before) / below it.
+    One copy (13 Dec 2026): Two moving averages' answers and the chart's golden and death cross stars."""
+    f, s = average(close, kind, fast), average(close, kind, slow)
+    return (f > s) & (f.shift(1) <= s.shift(1)), (f < s) & (f.shift(1) >= s.shift(1))
+
+
 def _need(kind: str, length: int) -> int:
     """Closed candles needed: an EMA settles after about three lengths."""
     return length * 3 + 2 if kind == "EMA" else length + 2
@@ -106,11 +113,17 @@ def ma_line(ctx, timeframe, params):
     output=OBSERVATION, unit="mixed (labelled fields)", scope=SCOPE_ASSET, timeframes=TIMEFRAMES, requires=("candles",),
     params={"kind": Param("EMA", "choice", choices=KINDS, doc="exponential (EMA) or simple (SMA) averages"),
             "fast": Param(20, "int", 2, 400, doc="candles in the fast average"),
-            "slow": Param(50, "int", 3, 400, doc="candles in the slow average")},
+            "slow": Param(50, "int", 3, 400, doc="candles in the slow average"),
+            "lookback": Param(50, "int", 5, 300, doc="candles searched for a cross; none found reads this number")},
     calculation=("On the last closed candle: order = fast_above when the fast average is above the slow one, "
-                 "fast_below when under; gap_pct = (fast - slow) / slow x 100; crossed = up when the fast average "
-                 "moved above the slow one on this candle, down when it moved below, none otherwise."),
-    interpretation="The trend as two averages see it, such as EMA 20 over EMA 50 for an uptrend. Descriptive.",
+                 "fast_below when under; gap_pct = (fast - slow) / slow x 100; cross = up when the fast average "
+                 "moved above the slow one on this candle, down when it moved below, none otherwise; cross_up_ago / "
+                 "cross_down_ago = candles since the last such cross (0 = on the last closed candle, `lookback` = "
+                 "none in the last `lookback` candles; no answer while there is too little history to search the whole window). The golden cross is SMA 50 crossing above SMA 200 (the death "
+                 "cross below); the Sonar's trend turn is EMA 11 over 15, its long and short crosses EMA 11 and 34, its "
+                 "red cross EMA 5 below 11."),
+    interpretation=("The trend as two averages see it, such as EMA 20 over EMA 50 for an uptrend, and how recently "
+                    "they crossed. Descriptive."),
     limitations="Both averages lag; crosses come late and repeat in sideways markets.",
 )
 def ma_pair(ctx, timeframe, params):
@@ -122,6 +135,7 @@ def ma_pair(ctx, timeframe, params):
     if failed:
         return failed
     f, s = average(frame["close"], kind, fast), average(frame["close"], kind, slow)
+    ups, downs = average_crosses(frame["close"], kind, fast, slow)
     f1, s1, f0, s0 = (_num(x) for x in (f.iloc[-1], s.iloc[-1], f.iloc[-2], s.iloc[-2]))
     if None in (f1, s1):
         return SignalResult(ref={}, subject=ctx.subject, status=INSUFFICIENT, notes=["The averages are not ready yet."])
@@ -131,9 +145,13 @@ def ma_pair(ctx, timeframe, params):
             crossed = "up"
         elif f0 >= s0 and f1 < s1:
             crossed = "down"
+    lookback = params["lookback"]
+    enough = len(frame) >= _need(kind, slow) + lookback      # else "no cross in the window" can't be told (Unknown)
     value = {"fast": _r(f1), "slow": _r(s1), "order": "fast_above" if f1 > s1 else "fast_below",
-             "gap_pct": _r((f1 - s1) / s1 * 100) if s1 else None, "crossed": crossed}
-    return _ok(ctx, loaded, timeframe, frame, value, {"kind": kind, "fast": fast, "slow": slow})
+             "gap_pct": _r((f1 - s1) / s1 * 100) if s1 else None, "cross": crossed,
+             "cross_up_ago": ta_core.candles_ago(ups, lookback) if enough else None,
+             "cross_down_ago": ta_core.candles_ago(downs, lookback) if enough else None}
+    return _ok(ctx, loaded, timeframe, frame, value, {"kind": kind, "fast": fast, "slow": slow, "lookback": lookback})
 
 
 # ----------------------------------------------------------------------------------------------- the candle

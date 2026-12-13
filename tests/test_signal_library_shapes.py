@@ -98,14 +98,16 @@ def test_chart_draws_recent_shapes_only():
     assert all("Head and shoulders" in s["words"] or s["kind"] != "head_shoulders" for s in drawn)
 
 
-def test_golden_and_death_crosses():
-    from signal_library.signals_shapes import crosses
+def test_golden_and_death_crosses_are_two_moving_averages_answers():
+    # 13 Dec 2026 (group 4): Two moving averages (SMA 50 / 200) owns them; Chart shapes no longer answers them
+    from signal_library.signals_candles import average_crosses
 
     down_up = np.r_[np.linspace(200, 100, 260), np.linspace(100, 190, 120)]
-    golden, death = crosses(_frame(down_up).iloc[:-1])
+    golden, death = average_crosses(_frame(down_up).iloc[:-1]["close"], "SMA", 50, 200)
     assert golden.sum() == 1 and death.sum() == 0
-    r = _run("shape.classic", _frame(np.r_[down_up, 0]), lookback=150)
-    assert r.value["golden_cross_ago"] < 150 and r.value["death_cross_ago"] == 150
+    r = _run("ma.pair", _frame(np.r_[down_up, 0]), kind="SMA", fast=50, slow=200, lookback=150)
+    assert r.value["cross_up_ago"] < 150 and r.value["cross_down_ago"] == 150
+    assert "golden_cross_ago" not in _run("shape.classic", _frame(np.r_[down_up, 0]), lookback=150).value
     import lw_chart
 
     stars = lw_chart.cross_symbols(_frame(np.r_[down_up, 0]))

@@ -57,11 +57,11 @@ def test_draft_set_checks_and_stores_a_new_set_draft():
     db = _Db()
     box = _box(db)
     out = box.run("draft_set", {
-        "name": "Dip entry", "purpose": "Stoch RSI up from low with a big green dot",
-        "lines": [{"signal": "osc.stoch_rsi", "field": "cross_up_from_low_ago", "op": "within", "value": 3},
-                  {"signal": "sonar.markers", "field": "big_green_dot_ago", "op": "within", "value": 3}],
+        "name": "Dip entry", "purpose": "Stoch RSI up from oversold with a yellow cross gone",
+        "lines": [{"signal": "osc.stoch_rsi", "field": "turned_up_from_oversold_ago", "op": "within", "value": 3},
+                  {"signal": "sonar.markers", "field": "yellow_cross_ago", "op": "not_within", "value": 3}],
         "any_of": [[{"signal": "osc.wavetrend", "field": "zone", "op": "is", "value": "oversold"},
-                    {"signal": "osc.wavetrend", "field": "turned_up_from_oversold", "op": "yes"}]]})
+                    {"signal": "osc.wavetrend", "field": "turned_up_from_oversold_ago", "op": "within", "value": 3}]]})
     got = json.loads(out)
     assert got["built"] is True, got
     row = db.rows[-1]

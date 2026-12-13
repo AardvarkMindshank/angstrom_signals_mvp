@@ -21,6 +21,13 @@ and approved by Angus before anything is changed.
   less" would count "none" as a hit (trader reviewer, 13 Dec). The editor stops N above the look-back; a rule at
   exactly the look-back should read "none" as No. Fix with the common answer words.
 
+- Sets step (trader review, 13 Dec 2026): the 1-hour capitulation step 2 is an "any" rule, so the experimental Sonar
+  dot build-up alone can trigger it: take that leg out or count it only together with the WaveTrend turn. Write the
+  daily WaveTrend turn Set as two plain lines (turned up from oversold in the last 5 daily closes AND rising) instead of
+  a sequence. The "confluence" Sets count one short-term momentum idea three times (Stoch RSI turn, WaveTrend turn,
+  wave rising); rethink them. Re-run every Set touched by the phase 4 signal changes before showing results again.
+- Signals: `direction` means "side of zero" in Candle pressure but "which way the line moves" in WaveTrend; one
+  meaning per field name (trader review, 13 Dec 2026).
 - Groups step: a member can't yet choose which score a signal gives a Group (the one MACD has two: the line for
   Trend, the histogram for Stretch); the editor uses the line. Add a score choice when the Groups step starts.
 - Soundings step: the Volume-backed candle (score cut at -0.3 / +0.3) and the Stochastic's zone are new possible

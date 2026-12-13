@@ -385,32 +385,33 @@ def _fast_groups() -> dict[str, tuple[str, dict]]:
 
 def sonar_confluence_sets() -> dict[str, dict]:
     """A beta tester's way of reading the 4-hour chart, written as Sets to test on history (14 Nov 2026): the two Stoch RSI
-    curves cross from both low (or both high), a big Sonar dot was printed in the last few candles, the wave points
+    curves turn up from oversold (or down from overbought), WaveTrend turned (the big Sonar dot) in the last few candles, the wave points
     the same way, and (long) no yellow-cross warning in the last few candles."""
     base = {"schema": "angstrom.set/1", "lineage_version": 3, "score": None, "market_context": [], "groups": []}
-    items = [_item("srsi", "Stoch RSI pair", "osc.stoch_rsi", "4h"), _item("marks", "Sonar markers", "sonar.markers", "4h"),
-             _item("wave", "Sonar wave", "osc.wavetrend", "4h")]
+    items = [_item("srsi", "Stoch RSI", "osc.stoch_rsi", "4h"), _item("marks", "Sonar markers", "sonar.markers", "4h"),
+             _item("wave", "WaveTrend", "osc.wavetrend", "4h")]
+    short_items = [i for i in items if i["key"] != "marks"]      # the short checklist reads no Sonar marker
     return {
         "demo:sonar_long": {
             **base, "name": "Sonar confluence ▲",
-            "purpose": "On the 4-hour chart: the Stoch RSI curves crossed up from both low (20 or under) in the last 2 "
-                       "candles, a big green Sonar dot was printed in the last 3, the wave is rising, and no yellow "
+            "purpose": "On the 4-hour chart: Stoch RSI turned up from oversold (both curves 20 or under) in the last 2 "
+                       "candles, WaveTrend turned up from oversold (the big green Sonar dot) in the last 3, the wave is rising, and no yellow "
                        "cross in the last 3. A 4-hour checklist, to test on history before trusting it.",
             "standalone": items,
             "decision": {"version": 1, "rule": {"all": [
-                {"member": "srsi", "field": "cross_up_from_low_ago", "lte": 1},
-                {"member": "marks", "field": "big_green_dot_ago", "lte": 2},
+                {"member": "srsi", "field": "turned_up_from_oversold_ago", "lte": 1},
+                {"member": "wave", "field": "turned_up_from_oversold_ago", "lte": 2},
                 {"member": "wave", "field": "direction", "eq": "rising"},
                 {"member": "marks", "field": "yellow_cross_ago", "gte": 3}]}}},
         "demo:sonar_short": {
             **base, "name": "Sonar confluence ▼",
-            "purpose": "On the 4-hour chart: the Stoch RSI curves crossed down from both high (80 or over) in the last "
-                       "2 candles, a big red Sonar dot was printed in the last 3, and the wave is falling. The mirror "
+            "purpose": "On the 4-hour chart: Stoch RSI turned down from overbought (both curves 80 or over) in the last "
+                       "2 candles, WaveTrend turned down from overbought (the big red Sonar dot) in the last 3, and the wave is falling. The mirror "
                        "of Sonar confluence ▲.",
-            "standalone": items,
+            "standalone": short_items,
             "decision": {"version": 1, "rule": {"all": [
-                {"member": "srsi", "field": "cross_down_from_high_ago", "lte": 1},
-                {"member": "marks", "field": "big_red_dot_ago", "lte": 2},
+                {"member": "srsi", "field": "turned_down_from_overbought_ago", "lte": 1},
+                {"member": "wave", "field": "turned_down_from_overbought_ago", "lte": 2},
                 {"member": "wave", "field": "direction", "eq": "falling"}]}}},
     }
 

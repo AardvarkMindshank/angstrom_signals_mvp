@@ -24,11 +24,11 @@ import pandas as pd
 import ta_core
 from .core import INSUFFICIENT, OBSERVATION, SCOPE_ASSET, TIMEFRAMES, Param, SignalResult, signal
 from .signals_basic import closed_candles
-from .signals_oscillators import _ok, _r, _rsi_series, ema, money_flow, wavetrend
+from .signals_oscillators import _ok, _r, _rsi_series, ema, money_flow, wave_turns, wavetrend
 
 RIBBON = (5, 11, 15, 18, 21, 24, 28, 34)        # Cipher A's band of exponential averages of the close
 
-# (field, plain words): every marker, in the order a chart legend shows them
+# (field, plain words): every marker, in the order a chart legend shows them (the chart draws them all)
 MARKERS = (
     ("trend_turn_up", "Trend turn up (triangle): the 11 average crossed above the 15"),
     ("trend_turn_down", "Trend turn down: the 11 average crossed below the 15 (the triangle's mirror)"),
@@ -46,18 +46,13 @@ MARKERS = (
 )
 
 
+# 13 Dec 2026 (group 4): one owner per answer. The average crosses are Two moving averages' answers (EMA 11/15,
+# 11/34, 5/11 presets), the big dots and snake eyes WaveTrend's; the signal answers only the markers of its own.
+OWN = ("red_diamond", "blood_diamond", "yellow_cross", "strength_candle")
+
+
 def _up(a: pd.Series, b: pd.Series) -> pd.Series:
     return (a > b) & (a.shift(1) <= b.shift(1))
-
-
-def _pair(dots: pd.Series, levels: pd.Series, gap: int, extreme) -> pd.Series:
-    """True on a dot that comes within `gap` candles after the previous dot (both beyond `extreme` when set)."""
-    dots = dots.fillna(False).astype(bool)
-    if extreme is not None:
-        dots = dots & extreme(levels)
-    pos = pd.Series(np.where(dots.to_numpy(), np.arange(len(dots)), np.nan), index=dots.index)
-    previous = pos.ffill().shift(1)
-    return dots & ((pos - previous) <= gap)
 
 
 def markers_frame(frame: pd.DataFrame, snake_gap: int = 4, snake_zone: str = "any") -> pd.DataFrame:
@@ -78,18 +73,15 @@ def markers_frame(frame: pd.DataFrame, snake_gap: int = 4, snake_zone: str = "an
                 & ~red_diamond & ~red_cross)
     # Cipher B's big dots, the same wave as the 📡 Sonar strip and osc.wavetrend (9, 12, 3; ±53)
     wb = wavetrend(frame, 9, 12, 3)
-    b1, b2 = wb["wt1"], wb["wt2"]
+    turns = wave_turns(wb["wt1"], wb["wt2"], 53, -53, snake_gap, snake_zone)     # one copy: WaveTrend's
     out = {f"ema_{n}": e[n] for n in RIBBON}
     out.update({
         "trend_turn_up": _up(e[11], e[15]), "trend_turn_down": _up(e[15], e[11]),
         "long_cross": _up(e[11], e[34]), "short_cross": _up(e[34], e[11]),
         "red_cross": red_cross, "red_diamond": red_diamond, "blood_diamond": red_diamond & red_cross,
         "yellow_cross": yellow, "strength_candle": strength,
-        "big_green_dot": _up(b1, b2) & (b2 <= -53), "big_red_dot": _up(b2, b1) & (b2 >= 53),
-        # Snake eyes: two of the strip's wave dots of one colour close together (traders' name, no fixed rule;
-        # the gap and whether both must be beyond ±53 are settings)
-        "snake_eyes_green": _pair(_up(b1, b2), b2, snake_gap, (lambda x: x <= -53) if snake_zone == "extreme" else None),
-        "snake_eyes_red": _pair(_up(b2, b1), b2, snake_gap, (lambda x: x >= 53) if snake_zone == "extreme" else None),
+        "big_green_dot": turns["turned_up_from_oversold"], "big_red_dot": turns["turned_down_from_overbought"],
+        "snake_eyes_green": turns["snake_eyes_up"], "snake_eyes_red": turns["snake_eyes_down"],
     })
     return pd.DataFrame(out, index=frame.index)
 
@@ -103,39 +95,34 @@ LOOKBACK = Param(50, "int", 5, 300, doc="candles searched for each marker; one n
 @signal(
     id="sonar.markers", version=1, name="Sonar markers", category="momentum",
     output=OBSERVATION, unit="mixed (labelled fields)", scope=SCOPE_ASSET, timeframes=TIMEFRAMES, requires=("candles",),
-    params={"lookback": LOOKBACK,
-            "snake_gap": Param(4, "int", 1, 20, doc="snake eyes: the second dot comes at most this many candles after "
-                                                   "the first"),
-            "snake_zone": Param("any", "choice", choices=("any", "extreme"),
-                                doc="snake eyes: any two dots, or only dots beyond ±53 (oversold / overbought)")},
+    params={"lookback": LOOKBACK},
     calculation=("Closed candles. Band: exponential averages of the close over 5, 11, 15, 18, 21, 24, 28 and 34 "
-                 "candles. Markers (the published open-source formulas): trend turn up = EMA 11 crosses above EMA 15 "
-                 "(down: below); long cross = EMA 11 above EMA 34; short cross = EMA 34 above EMA 11; red cross = "
-                 "EMA 5 below EMA 11; red diamond = WaveTrend (9, 13, 3) WT1 crosses below WT2; blood diamond = red "
-                 "diamond and red cross together; yellow cross = red diamond with WT2 between −80 and 45, RSI 14 "
-                 "between 15 and 30 and candle pressure (SMA 60 of (close − open) / range × 150) below −5; strength "
-                 "candle = open above EMA 11 and EMA 34, this and the previous candle green, no red diamond or red "
-                 "cross. Big green / red dot (the Sonar strip): WaveTrend (9, 12, 3) crosses up "
-                 "with WT2 at or below −53 / down at or above +53. Snake eyes = a WaveTrend (9, 12, 3) cross of one direction "
-                 "(a wave dot) at most snake_gap candles after the previous one of that direction (both beyond ±53 "
-                 "when snake_zone is extreme). Each marker reads candles ago: 0 = on the last "
-                 "closed candle, `lookback` = not in the last `lookback` candles. band = above when the close is "
-                 "above every average, below when below every one, else inside; band_order = rising when each "
-                 "average is above the next slower one, falling when below, else mixed."),
-    interpretation=("Which of the symbols traders read on the price chart (and the Sonar strip's big dots) were printed, and "
-                    "how recently, so a rule can say \"a big green dot in the last 3 candles\". A yellow cross marks the wave turning "
-                    "down while RSI is already low (15 to 30) and candle pressure is clearly negative: selling still has "
-                    "the upper hand. A caution against buying the dip, not a forecast. Descriptive."),
-    limitations=("Recreations of a paid, closed indicator: they may differ from it on some candles. Moving-average "
-                 "crosses repeat often in sideways markets and on short timeframes. Needs about 70 closed candles."),
-    polarity="trend turns up, green dots and strength candles point up; red marks and yellow crosses point down",
+                 "candles. Markers (the published open-source formulas): red diamond = WaveTrend (9, 13, 3) WT1 "
+                 "crosses below WT2; blood diamond = a red diamond and a red cross (EMA 5 crossing below EMA 11) on "
+                 "the same candle; yellow cross = a red diamond with WT2 between −80 and 45, RSI 14 between 15 and 30 "
+                 "and candle pressure (SMA 60 of (close − open) / range × 150) below −5; strength candle = open above "
+                 "EMA 11 and EMA 34, this and the previous candle green, no red diamond or red cross. Each reads "
+                 "candles ago: 0 = on the last closed candle, `lookback` = not in the last `lookback` candles. band = "
+                 "above when the close is above every average, below when below every one, else inside; band_order = "
+                 "rising when each average is above the next slower one, falling when below, else mixed. The chart's "
+                 "other Sonar symbols are other signals' answers: the average crosses (trend turn, green and red dot, "
+                 "red cross) are Two moving averages (EMA 11/15, 11/34, 5/11); the big dots and snake eyes are "
+                 "WaveTrend's."),
+    interpretation=("Which of the Sonar's own chart symbols were printed, and how recently, so a rule can say \"a "
+                    "yellow cross in the last 3 candles\". A yellow cross marks the wave turning down while RSI is "
+                    "already low (15 to 30) and candle pressure is clearly negative: selling still has the upper hand. "
+                    "A caution against buying the dip, not a forecast. Descriptive."),
+    limitations=("Recreations of a paid, closed indicator: they may differ from it on some candles. The diamonds use "
+                 "WaveTrend (9, 13, 3) as the original does, so they can disagree with WaveTrend's (9, 12, 3) turns. "
+                 "Needs about 70 closed candles."),
+    polarity="strength candles point up; red diamonds, blood diamonds and yellow crosses point down",
 )
 def sonar_markers(ctx, timeframe, params):
     lookback = params["lookback"]
     frame, loaded, failed = closed_candles(ctx, timeframe, 70)
     if failed:
         return failed
-    mk = markers_frame(frame, params["snake_gap"], params["snake_zone"])
+    mk = markers_frame(frame)
     last = mk.iloc[-1]
     close = float(frame["close"].iloc[-1])
     band = [_r(last[f"ema_{n}"]) for n in RIBBON]
@@ -144,8 +131,8 @@ def sonar_markers(ctx, timeframe, params):
     position = "above" if close > max(band) else "below" if close < min(band) else "inside"
     order = ("rising" if all(a > b for a, b in zip(band, band[1:])) else
              "falling" if all(a < b for a, b in zip(band, band[1:])) else "mixed")
-    value = {f"{name}_ago": candles_ago(mk[name], lookback) for name, _words in MARKERS}
-    value.update({"band": position, "band_order": order, "close": _r(close)})
+    value = {f"{name}_ago": candles_ago(mk[name], lookback) for name in OWN}
+    value.update({"band": position, "band_order": order})
     return _ok(ctx, loaded, timeframe, frame, value, {**params, "band": dict(zip(map(str, RIBBON), band))})
 
 
@@ -158,26 +145,27 @@ def stoch_rsi_frame(frame: pd.DataFrame, rsi_length: int = 14, stoch_length: int
 
 
 @signal(
-    id="osc.stoch_rsi", version=1, name="Stoch RSI pair (OHLC4)", category="momentum",
+    id="osc.stoch_rsi", version=1, name="Stoch RSI (OHLC4)", category="momentum",
     output=OBSERVATION, unit="mixed (labelled fields)", scope=SCOPE_ASSET, timeframes=TIMEFRAMES, requires=("candles",),
     params={"rsi_length": Param(14, "int", 3, 100, doc="RSI length"),
             "stoch_length": Param(14, "int", 3, 100, doc="candles in the RSI's high-low range"),
             "smooth_k": Param(3, "int", 1, 20, doc="smoothing of %K"),
             "smooth_d": Param(3, "int", 1, 20, doc="%D: the average of %K"),
-            "high": Param(80, "int", 50, 100, doc="both curves at or above this: both high"),
-            "low": Param(20, "int", 0, 50, doc="both curves at or below this: both low"),
+            "overbought": Param(80, "int", 50, 100, doc="both curves at or above this: overbought"),
+            "oversold": Param(20, "int", 0, 50, doc="both curves at or below this: oversold"),
             "lookback": LOOKBACK},
     calculation=("RSI (Wilder) of OHLC4 = (open + high + low + close) / 4; its position in its own range over "
-                 "stoch_length candles, 0 to 100, smoothed into %K (SMA smooth_k) and %D (SMA of %K, smooth_d). pair = "
-                 "both_high when %K and %D are both at or above `high`, both_low when both at or below `low`, else "
-                 "apart. cross = %K crossing %D on the last closed candle. Candles ago (0 = the last closed candle, "
-                 "`lookback` = none in the window) for: any cross up, any cross down, a cross up while both were low "
-                 "(on the cross candle or the one before), a cross down while both were high."),
-    interpretation=("Where the two Stoch RSI curves sit and when they last crossed, the way many traders read them: a cross "
-                    "up from both low, or down from both high, then a look up the chart for a printed dot. "
+                 "stoch_length candles, 0 to 100, smoothed into %K (SMA smooth_k) and %D (SMA of %K, smooth_d). zone = "
+                 "overbought when %K and %D are both at or above `overbought`, oversold when both at or below "
+                 "`oversold`, else neutral. cross = %K crossing %D on the last closed candle. Candles ago (0 = the last closed candle, "
+                 "`lookback` = none in the window) for: any cross up, any cross down, turned_up_from_oversold = a cross "
+                 "up while both were oversold (on the cross candle or the one before), turned_down_from_overbought = a "
+                 "cross down while both were overbought."),
+    interpretation=("Where the two Stoch RSI curves sit and when they last crossed, the way many traders read them: a turn "
+                    "up from oversold, or down from overbought, then a look up the chart for a printed dot. "
                     "Descriptive; not a forecast."),
     limitations="Pinned near 0 or 100 in strong trends, where crosses repeat. Needs about 40 closed candles.",
-    polarity="crosses up from both low point up",
+    polarity="turns up from oversold point up; turns down from overbought point down",
 )
 def osc_stoch_rsi(ctx, timeframe, params):
     frame, loaded, failed = closed_candles(ctx, timeframe, params["rsi_length"] + params["stoch_length"]
@@ -189,7 +177,7 @@ def osc_stoch_rsi(ctx, timeframe, params):
     kl, dl = _r(k.iloc[-1], 2), _r(d.iloc[-1], 2)
     if kl is None or dl is None or _r(k.iloc[-2]) is None or _r(d.iloc[-2]) is None:
         return SignalResult(ref={}, subject=ctx.subject, status=INSUFFICIENT, notes=["The Stoch RSI is not ready."])
-    hi, lo, lookback = params["high"], params["low"], params["lookback"]
+    hi, lo, lookback = params["overbought"], params["oversold"], params["lookback"]
     up, down = _up(k, d), _up(d, k)
     both_low = (k <= lo) & (d <= lo)
     both_high = (k >= hi) & (d >= hi)
@@ -197,11 +185,11 @@ def osc_stoch_rsi(ctx, timeframe, params):
     near_high = both_high | both_high.shift(1, fill_value=False)
     value = {
         "k": kl, "d": dl,
-        "pair": "both_high" if kl >= hi and dl >= hi else "both_low" if kl <= lo and dl <= lo else "apart",
+        "zone": "overbought" if kl >= hi and dl >= hi else "oversold" if kl <= lo and dl <= lo else "neutral",
         "cross": "up" if bool(up.iloc[-1]) else "down" if bool(down.iloc[-1]) else "none",
         "cross_up_ago": candles_ago(up, lookback), "cross_down_ago": candles_ago(down, lookback),
-        "cross_up_from_low_ago": candles_ago(up & near_low, lookback),
-        "cross_down_from_high_ago": candles_ago(down & near_high, lookback),
+        "turned_up_from_oversold_ago": candles_ago(up & near_low, lookback),
+        "turned_down_from_overbought_ago": candles_ago(down & near_high, lookback),
     }
     return _ok(ctx, loaded, timeframe, frame, value, {**params})
 
@@ -232,7 +220,7 @@ def dot_pressure(w1: pd.Series, w2: pd.Series, overbought: float = 53.0, oversol
 
 
 @signal(
-    id="osc.dot_pressure", version=1, name="Sonar dot build-up", category="momentum",
+    id="osc.dot_pressure", version=1, name="Sonar dot build-up (experimental)", category="momentum",
     output=OBSERVATION, unit="mixed (labelled fields)", scope=SCOPE_ASSET, timeframes=TIMEFRAMES, requires=("candles",),
     params={"start": Param(30, "int", 0, 52, doc="how far from zero the blue wave must be before any build-up shows"),
             "gap_scale": Param(15, "int", 3, 60, doc="the gap between the two waves that counts as far apart (0 "
@@ -249,8 +237,9 @@ def dot_pressure(w1: pd.Series, w2: pd.Series, overbought: float = 53.0, oversol
     interpretation=("How close the wave is to printing a big Sonar dot right now: deep in the overbought (or "
                     "oversold) zone with the two waves converging. A strong build-up often comes before a big dot, "
                     "but the wave can turn away without one. Descriptive; not a forecast."),
-    limitations=("A recreation of a paid, closed indicator's dot rule. The weights are a simple, untuned design, "
-                 "not fitted to outcomes. Needs about 40 closed candles."),
+    limitations=("Experimental: a home-made reading, not a published indicator. It scores how close WaveTrend is to "
+                 "printing a big dot, using simple weights that were not fitted to outcomes or tested on history. "
+                 "Needs about 40 closed candles."),
     polarity="red build-up points to a turn down; green build-up to a turn up",
 )
 def osc_dot_pressure(ctx, timeframe, params):

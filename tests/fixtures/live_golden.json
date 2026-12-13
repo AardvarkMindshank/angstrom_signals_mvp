@@ -66,16 +66,20 @@
     },
     "levels_above": 2,
     "levels_below": 3,
+    "nearest_long_distance_pct": 4.545,
     "nearest_long_level": {
      "distance_pct": -4.545,
      "price": 105.0,
      "usd_estimate": 90000000.0
     },
+    "nearest_long_price": 105.0,
+    "nearest_short_distance_pct": 4.545,
     "nearest_short_level": {
      "distance_pct": 4.545,
      "price": 115.0,
      "usd_estimate": 30000000.0
     },
+    "nearest_short_price": 115.0,
     "price": 110.0
    }
   },
@@ -159,7 +163,7 @@
     "open_interest_change_pct": 7.273,
     "open_interest_coins_change_pct": 3.306,
     "open_interest_usd": 1200000000.0,
-    "positioning_reading": "long build-up (inferred)",
+    "positioning_reading": "long build-up",
     "price_change_pct": 3.84,
     "window_hours": 24
    }
@@ -6919,6 +6923,10 @@
       "subject": "crypto:bitcoin",
       "unit": "price",
       "value": {
+       "above_last_low_atr": 4.861284,
+       "above_last_low_pct": 5.920899,
+       "below_last_high_atr": 0.664822,
+       "below_last_high_pct": 0.75867,
        "close": 114.0669881467884,
        "last_swing_high": 114.9389960682998,
        "last_swing_low": 107.69072929023926,
@@ -7412,6 +7420,10 @@
         "subject": "crypto:bitcoin",
         "unit": "price",
         "value": {
+         "above_last_low_atr": 4.861284,
+         "above_last_low_pct": 5.920899,
+         "below_last_high_atr": 0.664822,
+         "below_last_high_pct": 0.75867,
          "close": 114.0669881467884,
          "last_swing_high": 114.9389960682998,
          "last_swing_low": 107.69072929023926,
@@ -12134,6 +12146,10 @@
    "subject": "crypto:bitcoin",
    "unit": "price",
    "value": {
+    "above_last_low_atr": 4.861284,
+    "above_last_low_pct": 5.920899,
+    "below_last_high_atr": 0.664822,
+    "below_last_high_pct": 0.75867,
     "close": 114.0669881467884,
     "last_swing_high": 114.9389960682998,
     "last_swing_low": 107.69072929023926,
@@ -12229,6 +12245,10 @@
    "subject": "crypto:bitcoin",
    "unit": "price",
    "value": {
+    "above_last_low_atr": 4.861284,
+    "above_last_low_pct": 5.920899,
+    "below_last_high_atr": 0.664822,
+    "below_last_high_pct": 0.75867,
     "close": 114.0669881467884,
     "last_swing_high": 114.9389960682998,
     "last_swing_low": 107.69072929023926,
@@ -12324,6 +12344,10 @@
    "subject": "crypto:bitcoin",
    "unit": "price",
    "value": {
+    "above_last_low_atr": 4.861284,
+    "above_last_low_pct": 5.920899,
+    "below_last_high_atr": 0.664822,
+    "below_last_high_pct": 0.75867,
     "close": 114.0669881467884,
     "last_swing_high": 114.9389960682998,
     "last_swing_low": 107.69072929023926,
@@ -12419,6 +12443,10 @@
    "subject": "crypto:bitcoin",
    "unit": "price",
    "value": {
+    "above_last_low_atr": 4.861284,
+    "above_last_low_pct": 5.920899,
+    "below_last_high_atr": 0.664822,
+    "below_last_high_pct": 0.75867,
     "close": 114.0669881467884,
     "last_swing_high": 114.9389960682998,
     "last_swing_low": 107.69072929023926,
@@ -12514,6 +12542,10 @@
    "subject": "crypto:bitcoin",
    "unit": "price",
    "value": {
+    "above_last_low_atr": 4.861284,
+    "above_last_low_pct": 5.920899,
+    "below_last_high_atr": 0.664822,
+    "below_last_high_pct": 0.75867,
     "close": 114.0669881467884,
     "last_swing_high": 114.9389960682998,
     "last_swing_low": 107.69072929023926,

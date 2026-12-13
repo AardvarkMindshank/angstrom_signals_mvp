@@ -43,7 +43,7 @@ SIGNAL_PICTURE = {
     "levels.zones": "10-support-resistance", "structure.swings": "11-market-structure", "shape.classic": "12-chart-shapes",
     "level.fvg": "13-levels-by-trading", "sentiment.asset": "14-headline-sentiment", "regime.state": "15-regime-volatility",
     "tides.tide": "16-tides", "options.max_pain": "17-positioning-flows", "insights.squeeze": "18-squeeze-crowding",
-    "drivers.positioning": "27-commodity-drivers", "insights.analyst_momentum": "19-analysts",
+    "drivers.positioning": "27-commodity-drivers", "drivers.seasonal": "28-time-of-year", "insights.analyst_momentum": "19-analysts",
     "insights.insider_buying": "20-insiders", "insights.earnings_drift": "21-after-earnings",
 }
 

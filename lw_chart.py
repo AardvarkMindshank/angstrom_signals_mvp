@@ -325,13 +325,13 @@ def shape_overlay(df: pd.DataFrame) -> list[dict]:
 
 
 def cross_symbols(df: pd.DataFrame) -> list[list]:
-    """Golden and death crosses (50 and 200 simple averages, as the shape.classic signal) as stars: gold under the
+    """Golden and death crosses (SMA 50 and 200, as Two moving averages answers them) as stars: gold under the
     candle, slate over it."""
     try:
-        from signal_library.signals_shapes import crosses
+        from signal_library.signals_candles import average_crosses
 
         closed = df[~df["forming"].fillna(False).astype(bool)] if "forming" in df.columns else df
-        golden, death = crosses(closed)
+        golden, death = average_crosses(closed["close"], "SMA", 50, 200)
         out = [[int(i), "star", "#d4a017", False, 1.5, t("Golden cross: the 50 average crossed above the 200 (a "
                 "long-term turn up, often late)")] for i in np.flatnonzero(golden.fillna(False).to_numpy())]
         out += [[int(i), "star", "#64748b", True, 1.5, t("Death cross: the 50 average crossed below the 200 (a "

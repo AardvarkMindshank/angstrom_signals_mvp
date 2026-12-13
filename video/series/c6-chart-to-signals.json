@@ -36,7 +36,7 @@
   {
    "id": "shapes",
    "screen": "Chart shapes as readings",
-   "say": "Chart shapes work the same way. | A double bottom confirmed, or a golden cross in the last five candles, can be a line in any Set."
+   "say": "Chart shapes work the same way. | A double bottom confirmed, or a golden cross from Two moving averages in the last five candles, can be a line in any Set."
   },
   {
    "id": "save",

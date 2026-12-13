@@ -179,3 +179,66 @@ def test_plain_names_for_the_divergence_and_price_change_settings():
     names = [ft.divergence_group("long", 1)["snapshot"]["name"], ft.divergence_group("short", 2, "intraday")["snapshot"]["name"]]
     assert names == ["Bullish WaveTrend divergence on any of the daily to 1-hour timeframes",
                      "Bearish WaveTrend divergence on 2+ of the 4-hour to 15-minute timeframes"]
+
+
+def test_in_the_last_n_candles_never_reaches_past_the_lookback():
+    import signal_groups as sg
+    import lattice_editor as le
+    import lattice_sets
+
+    def body(rule, params=None):
+        return {"schema": "angstrom.set/1", "name": "t", "lineage_version": 3, "score": None, "market_context": [],
+                "groups": [], "standalone": [{"key": "w", "label": "WaveTrend", "role": "condition",
+                                              "ref": {"id": "osc.wavetrend", "version": 1, "timeframe": "1D",
+                                                      "params": params or {}}}],
+                "decision": {"version": 1, "rule": {"member": "w", "field": "turned_up_from_oversold_ago", **rule}}}
+    ok = [{"lte": 49}, {"gte": 50}, {"between": [0, 49]}, {"eq": 0}]
+    bad = [{"lte": 50}, {"gte": 51}, {"between": [0, 50]}, {"eq": 50}]
+    assert all(sg.validate_set(body(r)) == [] for r in ok)
+    assert all(any("looks back 50 candles" in e for e in sg.validate_set(body(r))) for r in bad)
+    assert sg.validate_set(body({"lte": 79}, {"lookback": "80"})) == []          # a lookback typed as text
+    member = {"key": "w", "id": "osc.wavetrend", "version": 1, "timeframe": "1D", "role": "condition", "params": {}}
+    assert le.recency_limit(member) == 50
+    t = [x for x in lattice_sets.targets({"standalone": [member], "groups": []}, {}) if x["type"] == le.RECENCY]
+    assert t and all(x["max"] == 50 for x in t)
+
+
+def test_company_and_driver_scores_reach_a_group_as_score_over_100():
+    import lattice_editor as le
+    from signal_groups import transforms
+    t = le._score_transform("insights.analyst_momentum@1")
+    assert t["field"] == "score" and (t["low"], t["high"]) == (-100, 100)
+    assert transforms.apply(t, {"score": 40})[0] == pytest.approx(0.4)
+    assert transforms.apply(t, {"score": -100})[0] == pytest.approx(-1)
+
+
+def test_soundings_presets_and_old_names():
+    import soundings
+    assert soundings.preset_params("ma.pair", "golden") == {"kind": "SMA", "fast": 50, "slow": 200}
+    assert soundings.condition_lines("Golden cross in the last 5 candles") == ("ma.pair:golden", "cross_up_ago",
+                                                                              [("within", "5")])
+    assert soundings.condition_lines("Sonar long cross in the last 3 candles")[0] == "ma.pair:ema_11_34"
+    assert soundings.condition_lines("Stoch RSI: both low") == ("osc.stoch_rsi", "zone", [("is", "oversold")])
+    assert soundings.condition_lines("Candle pressure: out") == ("flow.money", "direction", [("is", "down")])
+
+
+def test_structure_distances_and_two_averages_with_too_little_history():
+    r = _run("structure.swings", _frame())
+    v = r.value
+    assert v["below_last_high_pct"] == pytest.approx((v["last_swing_high"] - v["close"]) / v["last_swing_high"] * 100,
+                                                     abs=1e-5)
+    assert v["above_last_low_pct"] == pytest.approx((v["close"] - v["last_swing_low"]) / v["last_swing_low"] * 100,
+                                                    abs=1e-5)
+    short = _run("ma.pair", _frame(n=230), kind="SMA", fast=50, slow=200)   # 229 closed: too few to search 50 back
+    assert short.status == "ok" and short.value["cross_up_ago"] is None and short.value["cross"] in ("up", "down", "none")
+    full = _run("ma.pair", _frame(n=320), kind="SMA", fast=50, slow=200)
+    assert full.value["cross_up_ago"] is not None and 0 <= full.value["cross_up_ago"] <= 50
+
+
+def test_wavetrend_cross_on_nearly_level_lines_uses_the_raw_values():
+    # 13 Dec 2026: the cross uses the unrounded wave, as the chart's dots always did (a difference of 2e-7 counts)
+    from signal_library.signals_oscillators import wave_turns
+    wt2 = pd.Series([-60.0, -60.0, -59.0])
+    wt1 = pd.Series([-61.0, -60.0 + 2e-7, -58.0])         # above by 2e-7 on the middle candle: the cross is there
+    t = wave_turns(wt1, wt2, 53, -53)
+    assert t["cross_up"].tolist() == [False, True, False]

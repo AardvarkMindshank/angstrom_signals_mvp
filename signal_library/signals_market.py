@@ -278,7 +278,7 @@ def _oi_coins(row):
 
 
 @signal(
-    id="positioning.oi_price", version=1, name="Open interest and price (24h)", category="positioning",
+    id="positioning.oi_price", version=1, name="Open interest and price", category="positioning",
     output=OBSERVATION, unit="% and labels", scope=SCOPE_CRYPTO_ASSET, timeframes=("1h",), requires=("derivatives",),
     params={"hours": Param(24, "int", 4, 160, doc="window in hours")},
     calculation=("From the stored hourly series: open interest (US$, summed across the coin's main perpetual markets) "
@@ -308,9 +308,9 @@ def positioning_oi_price(ctx, timeframe, params):
     reading = None
     if coins_change is not None and price_change is not None:
         if coins_change > 0:
-            reading = "long build-up (inferred)" if price_change > 0 else "short build-up (inferred)"
+            reading = "long build-up" if price_change > 0 else "short build-up"
         elif coins_change < 0:
-            reading = "short covering (inferred)" if price_change > 0 else "long unwinding (inferred)"
+            reading = "short covering" if price_change > 0 else "long unwinding"
     window = frame[frame.index > then.index[-1]]
     value = {
         "open_interest_usd": None if pd.isna(now_row["oi"]) else round(float(now_row["oi"]), 2),
@@ -431,11 +431,13 @@ def positioning_liquidation_sweep(ctx, timeframe, params):
 
 
 @signal(
-    id="positioning.liquidation_levels", version=1, name="Nearest estimated liquidation levels", category="positioning",
+    id="positioning.liquidation_levels", version=1, name="Nearest liquidation levels (estimate)", category="positioning",
     output=LEVELS, unit="price", scope=SCOPE_CRYPTO_ASSET, timeframes=("1h",), requires=("derivatives",),
     calculation=("From the stored liquidation-level estimate (open interest added over the last 7 days, spread over a "
                  "typical leverage mix): the nearest and the largest estimated long-liquidation level below price and "
-                 "short-liquidation level above, with their distance from price in % and their estimated US$."),
+                 "short-liquidation level above, with their distance from price in % and their estimated US$. For rules: "
+                 "nearest_long_price / nearest_long_distance_pct (% below price) and nearest_short_price / "
+                 "nearest_short_distance_pct (% above price), both positive."),
     interpretation="Where leveraged positions would be forced closed if price got there, by estimate.",
     limitations=("An estimate from public open interest, not exchange order data: actual leverage and stops are unknown. "
                  "Not a liquidation heatmap."),
@@ -469,6 +471,10 @@ def positioning_liq_levels(ctx, timeframe, params):
         "largest_short_level": max(shorts, key=lambda r: r["usd_estimate"]) if shorts else None,
         "levels_below": len(longs), "levels_above": len(shorts),
     }
+    # flat answers a rule can use (13 Dec 2026, group 4)
+    for side, row in (("long", value["nearest_long_level"]), ("short", value["nearest_short_level"])):
+        value[f"nearest_{side}_price"] = row and row["price"]
+        value[f"nearest_{side}_distance_pct"] = row and abs(row["distance_pct"])      # how far away, positive
     return _base(ctx, record, frame, value, {"all_long_levels": longs, "all_short_levels": shorts},
                  ["Estimated levels, not observed liquidations."], max_age=3.0)
 

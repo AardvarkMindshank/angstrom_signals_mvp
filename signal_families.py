@@ -49,6 +49,8 @@ FAMILIES = (
          ["regime.state", "volatility.atr_trend"]),
         (mark("Tides"), mark("The macro backdrop: the Tide, one current, or a big release coming"),
          ["tides.tide", "tides.current", "tides.storm"]),
+        # 13 Dec 2026 (group 4): the time of year is a market condition, not positioning
+        (mark("Time of year"), mark("How this part of the year has usually gone"), ["drivers.seasonal"]),
     ]),
     ("positioning", mark("Positioning and flows"), mark("Where are other traders betting, and where is money moving?"), [
         (mark("Positioning and flows"), mark("Options, leverage and fund flows"),
@@ -56,8 +58,8 @@ FAMILIES = (
           "positioning.long_short", "positioning.oi_price", "flows.btc_etf", "flows.stablecoin_supply"]),
         (mark("Short interest and crowding"), mark("One-sided bets that can unwind fast"), ["insights.squeeze", "insights.crowding"]),
         # 🧭 commodities and currencies (10 Dec 2026)
-        (mark("Commodity and currency drivers"), mark("Speculator positioning, the rate gap, US stocks and the time of year"),
-         ["drivers.positioning", "drivers.rate_gap", "drivers.stocks", "drivers.seasonal"]),
+        (mark("Commodity and currency drivers"), mark("Speculator positioning, the rate gap and US stocks"),
+         ["drivers.positioning", "drivers.rate_gap", "drivers.stocks"]),
     ]),
     # 🏢 The company (6 Dec 2026, Angus): what the people closest to a company are doing. Stocks only.
     ("company", mark("Company"), mark("What are the people closest to the company doing?"), [

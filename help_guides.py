@@ -210,14 +210,16 @@ The icon row adds more:
   happened: 🔺 a trend turn, 🟢 / 🔴 dots (a bigger turn up or down), ❌ red cross, ♦️ red diamond (the wave turned
   down), 🩸 blood diamond (both together) and ⚠️ yellow cross (the wave turned down while already oversold: a warning
   of a sharp flush). On the 📡 Sonar strip, a soft halo marks **snake eyes**: two dots of one colour close
-  together (the wave turned, dipped and turned again). Point at a candle to see what its symbols mean, and choose which ones show. The same markers are
-  signals in Canvas, so a Set can ask for one "in the last N candles".
+  together (the wave turned, dipped and turned again). Point at a candle to see what its symbols mean, and choose which ones show. The same symbols are
+  signals in Canvas, so a Set can ask for one "in the last N candles": the diamonds and the yellow cross are Sonar
+  markers, the trend turn, dots and red cross are Two moving averages, and the big dots and snake eyes are WaveTrend.
 - 📐 **Chart shapes** outline classic shapes found by code: head and shoulders and double tops (red, possible turn
   down), their mirrors, the inverse head and shoulders and double bottoms (green, possible turn up). A dashed outline
   with "?" is still forming; a solid one closed through its neckline (the dashed line), with a short dotted line at
   the usual first target; grey ones failed. Gold ★ marks a golden cross (the 50 average crossing above the 200),
-  a slate ★ a death cross. Point at a shape to read about it. The same shapes and crosses are signals in Canvas
-  ("an inverse head and shoulders confirmed in the last 3 candles", "a golden cross in the last 10").
+  a slate ★ a death cross. Point at a shape to read about it. The same shapes are Chart shapes signals in Canvas
+  ("an inverse head and shoulders confirmed in the last 3 candles"), and the crosses are Two moving averages (SMA 50
+  against SMA 200: "a golden cross in the last 10").
 - 📡 **Sonar** (a strip between the price chart and volume) reads what is moving under the price, using the
   published open-source formulas: the light-blue and blue **waves** (WaveTrend momentum), the yellow **VWAP** area
   (the gap between the two waves), the green or red **candle pressure** area and the bar along the bottom (candles

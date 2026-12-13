@@ -45,7 +45,8 @@ FIELDS: dict[str, dict[str, dict]] = {
         "slope": label("up", "down", "flat"),
     },
     "ma.pair@1": {"fast": num("price", 0), "slow": num("price", 0), "order": label("fast_above", "fast_below"),
-                  "gap_pct": num("% fast above slow"), "crossed": label("up", "down", "none")},
+                  "gap_pct": num("% fast above slow"), "cross": label("up", "down", "none"),
+                  "cross_up_ago": num(CANDLES_AGO, 0), "cross_down_ago": num(CANDLES_AGO, 0)},
     "candle.shape@1": {"colour": label("green", "red", "flat"), "close_vs_previous": label("higher", "lower", "same"),
                        "body_vs_average": num("times the average body", 0),
                        "body_share_of_range": num("share of the candle's range", 0, 1)},
@@ -55,15 +56,15 @@ FIELDS: dict[str, dict[str, dict]] = {
     # ---- 📡 Sonar oscillators (signals_oscillators.py)
     "osc.wavetrend@1": {"wt1": num("WaveTrend points"), "wt2": num("WaveTrend points"),
                         "zone": label("overbought", "oversold", "neutral"), "cross": label("up", "down", "none"),
-                        "turned_up_from_oversold": YES_NO, "turned_down_from_overbought": YES_NO,
-                        "direction": label("rising", "falling", "flat")},
-    "flow.money@1": {"value": num("candle-pressure points"), "direction": label("in", "out", "flat"), "rising": YES_NO},
+                        "direction": label("rising", "falling", "flat"),
+                        **{f"{name}_ago": num(CANDLES_AGO, 0) for name in (
+                            "cross_up", "cross_down", "turned_up_from_oversold", "turned_down_from_overbought",
+                            "snake_eyes_up", "snake_eyes_down")}},
+    "flow.money@1": {"value": num("candle-pressure points"), "direction": label("up", "down", "flat"), "rising": YES_NO},
     # ---- 🛰️ Sonar markers and the Stoch RSI pair (signals_sonar.py): "candles ago" fields read as "in the last N"
     "sonar.markers@1": {**{f"{name}_ago": num(CANDLES_AGO, 0) for name in (
-        "trend_turn_up", "trend_turn_down", "long_cross", "short_cross", "red_cross", "red_diamond", "blood_diamond",
-        "yellow_cross", "strength_candle", "big_green_dot", "big_red_dot", "snake_eyes_green", "snake_eyes_red")},
-        "band": label("above", "inside", "below"), "band_order": label("rising", "falling", "mixed"),
-        "close": num("price", 0)},
+        "red_diamond", "blood_diamond", "yellow_cross", "strength_candle")},
+        "band": label("above", "inside", "below"), "band_order": label("rising", "falling", "mixed")},
     # ---- price levels made by trading (signals_levels.py, 20 Nov 2026)
     "level.fvg@1": {
         "close": num("price", 0), "below_count": num("open gaps", 0), "above_count": num("open gaps", 0),
@@ -88,15 +89,14 @@ FIELDS: dict[str, dict[str, dict]] = {
     "shape.classic@1": {**{f"{kind}_{part}": desc for kind in (
         "head_shoulders", "inverse_head_shoulders", "double_top", "double_bottom") for part, desc in (
         ("stage", label("forming", "confirmed", "failed", "none")), ("ago", num(CANDLES_AGO, 0)),
-        ("neckline", num("price", 0)), ("target", num("price", 0)))},
-        "golden_cross_ago": num(CANDLES_AGO, 0), "death_cross_ago": num(CANDLES_AGO, 0)},
+        ("neckline", num("price", 0)), ("target", num("price", 0)))}},
     "osc.dot_pressure@1": {"red_pressure": num("0 to 100", 0, 100), "green_pressure": num("0 to 100", 0, 100),
                            "red_change": num("points", -100, 100), "green_change": num("points", -100, 100),
                            "building": label("red", "green", "none"), "building_candles": num("candles", 0)},
-    "osc.stoch_rsi@1": {"k": num("%K", 0, 100), "d": num("%D", 0, 100), "pair": label("both_high", "both_low", "apart"),
+    "osc.stoch_rsi@1": {"k": num("%K", 0, 100), "d": num("%D", 0, 100), "zone": label("overbought", "oversold", "neutral"),
                         "cross": label("up", "down", "none"), "cross_up_ago": num(CANDLES_AGO, 0),
-                        "cross_down_ago": num(CANDLES_AGO, 0), "cross_up_from_low_ago": num(CANDLES_AGO, 0),
-                        "cross_down_from_high_ago": num(CANDLES_AGO, 0)},
+                        "cross_down_ago": num(CANDLES_AGO, 0), "turned_up_from_oversold_ago": num(CANDLES_AGO, 0),
+                        "turned_down_from_overbought_ago": num(CANDLES_AGO, 0)},
     "ma.position@1": {"standard_score": STANDARD},
     "ichimoku.position@1": {
         "cloud": label("above", "inside", "below"), "outside_cloud_atr": num("ATRs outside the cloud"),
@@ -127,7 +127,12 @@ FIELDS: dict[str, dict[str, dict]] = {
     "trend.direction@1": {"": DIRECTION},
     "momentum.direction@1": {"": DIRECTION},
     "volume.cmf@1": {"": num("Chaikin money flow", -1, 1)},
-    "structure.swings@1": {"structure": DIRECTION, "swings": _other("list of swings"), "tentative": _other("swing")},
+    "structure.swings@1": {"structure": DIRECTION, "swings": _other("list of swings"), "tentative": _other("swing"),
+                           "last_swing_high": num("price", 0), "last_swing_low": num("price", 0), "close": num("price", 0),
+                           "below_last_high_pct": num("% below the last swing high"),
+                           "below_last_high_atr": num("ATRs below the last swing high"),
+                           "above_last_low_pct": num("% above the last swing low"),
+                           "above_last_low_atr": num("ATRs above the last swing low")},
     "mtf.alignment@1": {
         "timeframes.*.trend": DIRECTION, "timeframes.*.momentum": DIRECTION, "timeframes.*.timeframe": _other("timeframe"),
         "timeframes.*.status": _other("status"), "trend_counts.up": num("timeframes", 0),
@@ -175,6 +180,19 @@ FIELDS: dict[str, dict[str, dict]] = {
         "sell_the_news": label("none", "watch", "showing"), "bad_news_priced_in": label("none", "watch", "showing"),
         "event_in_days": num("days", 0), "mood_before": num("mood, -1 to +1", -1, 1),
         "top_story": _other("story"), "landed": _other("story"), "window_hours": num("hours", 1, 48)},
+    # 13 Dec 2026 (group 4): usable in rules. Funding and the long/short ratio are their own signals' answers.
+    "positioning.oi_price@1": {
+        "open_interest_change_pct": num("% change in US$"), "open_interest_coins_change_pct": num("% change in coins"),
+        "price_change_pct": num("% change"),
+        # hourly; the daily Funding rate and Long/short ratio signals read the finished days
+        "funding_latest": num("% per funding interval"), "funding_average": num("% per funding interval"),
+        "long_short_ratio": num("long accounts ÷ short accounts", 0), "long_short_ratio_change": num("ratio points"),
+        # inferred from open interest in coins and price, not observed trades
+        "positioning_reading": label("long build-up", "short build-up", "short covering", "long unwinding")},
+    "positioning.liquidation_levels@1": {
+        "nearest_long_price": num("price", 0), "nearest_long_distance_pct": num("% below price", 0),
+        "nearest_short_price": num("price", 0), "nearest_short_distance_pct": num("% above price", 0),
+        "levels_below": num("estimated levels", 0), "levels_above": num("estimated levels", 0)},
     "positioning.funding@1": {
         "funding_latest": num("% per funding interval"), "funding_average": num("% per funding interval"),
         "average_rank": num("rank in the lookback, 0 to 100", 0, 100),
@@ -217,20 +235,20 @@ FIELDS: dict[str, dict[str, dict]] = {
                       "next": label("fed", "cpi", "jobs"), "days_to_fed": num("days", 0), "days_to_cpi": num("days", 0),
                       "days_to_jobs": num("days", 0), "released_today": YES_NO, "today": _other("label")},
     # ---- 🔎 asset insights (signals_insights.py, 6 Dec 2026)
-    **{f"insights.{k}@1": {"score": num(u, lo, hi), "standard_score": num("score ÷ 100", lo / 100, hi / 100), "change_7d": num("points", -200, 200), "age_days": num("days", 0),
+    **{f"insights.{k}@1": {"score": num(u, lo, hi), "change_7d": num("points", -200, 200), "age_days": num("days", 0),
                            "day": _other("date")}
        for k, u, lo, hi in (("analyst_momentum", "score, −100 to +100", -100, 100), ("target_room", "score, −100 to +100", -100, 100),
                             ("insider_buying", "score, 0 to 100", 0, 100), ("squeeze", "score, 0 to 100", 0, 100),
                             ("earnings_drift", "score, −100 to +100", -100, 100), ("crowding", "score, −100 to +100", -100, 100))},
     # ---- 🧭 commodity and currency drivers (signals_drivers.py, 10 Dec 2026)
-    "drivers.positioning@1": {"score": num("score, −100 (most short) to +100 (most long)", -100, 100), "standard_score": num("score ÷ 100", -1, 1),
+    "drivers.positioning@1": {"score": num("score, −100 (most short) to +100 (most long)", -100, 100),
                               "percentile": num("percentile of 3 years", 0, 100), "long_pct": num("% of speculators' contracts long", 0, 100),
                               "age_days": num("days", 0), "day": _other("date")},
-    "drivers.rate_gap@1": {"score": num("score, −100 to +100", -100, 100), "standard_score": num("score ÷ 100", -1, 1),
+    "drivers.rate_gap@1": {"score": num("score, −100 to +100", -100, 100),
                            "gap": num("percentage points"), "change_3m": num("percentage points"), "age_days": num("days", 0), "day": _other("date")},
-    "drivers.stocks@1": {"score": num("score, −100 to +100", -100, 100), "standard_score": num("score ÷ 100", -1, 1),
+    "drivers.stocks@1": {"score": num("score, −100 to +100", -100, 100),
                          "vs_normal_pct": num("% against the 5-year normal"), "age_days": num("days", 0), "day": _other("date")},
-    "drivers.seasonal@1": {"score": num("score, −100 to +100", -100, 100), "standard_score": num("score ÷ 100", -1, 1),
+    "drivers.seasonal@1": {"score": num("score, −100 to +100", -100, 100),
                            "years": num("years", 0), "rose": num("years it rose", 0), "middle_pct": num("%")},
 }
 

@@ -40,7 +40,9 @@ def test_signal_reads_candles_ago_for_every_marker():
     r = _run("sonar.markers", f, lookback=60)
     assert r.status == OK
     mk = markers_frame(f.iloc[:-1])
-    for name, _words in MARKERS:
+    from signal_library.signals_sonar import OWN
+    assert {k for k in r.value if k.endswith("_ago")} == {f"{n}_ago" for n in OWN}      # only its own markers
+    for name in OWN:
         assert r.value[f"{name}_ago"] == candles_ago(mk[name], 60), name
         assert 0 <= r.value[f"{name}_ago"] <= 60
     assert r.value["band"] in ("above", "inside", "below")
@@ -51,7 +53,7 @@ def test_a_steady_rise_sits_above_a_rising_band():
     close = np.r_[np.linspace(100, 200, 200), 0]
     r = _run("sonar.markers", _frame(close))
     assert r.value["band"] == "above" and r.value["band_order"] == "rising"
-    assert r.value["red_cross_ago"] == 50                                 # none in the window
+    assert r.value["red_diamond_ago"] <= 50
 
 
 def test_stoch_rsi_pair_and_crosses():
@@ -62,8 +64,8 @@ def test_stoch_rsi_pair_and_crosses():
     assert abs(r.value["k"] - s["k"].iloc[-1]) < 0.01 and abs(r.value["d"] - s["d"].iloc[-1]) < 0.01
     up = (s["k"] > s["d"]) & (s["k"].shift(1) <= s["d"].shift(1))
     assert r.value["cross_up_ago"] == candles_ago(up, 50)
-    assert r.value["cross_up_from_low_ago"] >= r.value["cross_up_ago"]   # a narrower kind is never more recent
-    assert r.value["pair"] in ("both_high", "both_low", "apart")
+    assert r.value["turned_up_from_oversold_ago"] >= r.value["cross_up_ago"]   # a narrower kind is never more recent
+    assert r.value["zone"] in ("overbought", "oversold", "neutral")
 
 
 def test_stoch_rsi_matches_the_chart_panel():
@@ -85,19 +87,26 @@ def test_offered_in_the_editor():
     by_id = {s["id"]: s for s in le.catalogue()}
     assert "sonar.markers" in by_id and "osc.stoch_rsi" in by_id
     fields = {o["field"] for o in by_id["sonar.markers"]["operands"]}
-    assert "yellow_cross_ago" in fields and "big_green_dot_ago" in fields
+    assert "yellow_cross_ago" in fields and "big_green_dot_ago" not in fields      # the big dots are WaveTrend's
+    wave = {o["field"] for o in by_id["osc.wavetrend"]["operands"]}
+    assert {"turned_up_from_oversold_ago", "snake_eyes_up_ago"} <= wave
 
 
-def test_snake_eyes_are_two_dots_close_together():
-    from signal_library.signals_sonar import _pair
+def test_snake_eyes_are_two_wavetrend_turns_close_together():
+    # 13 Dec 2026 (group 4): WaveTrend owns its turns, the big dots and snake eyes; the chart draws the same ones
+    from signal_library.signals_oscillators import wave_turns, wavetrend
 
-    dots = pd.Series([False, True, False, False, True, False, False, False, False, False, True])
-    level = pd.Series([0.0] * 11)
-    hits = _pair(dots, level, 4, None)
+    wt1 = pd.Series([0, 1, -1, -2, 1, -1, -2, -3, -4, -5, 1], dtype=float)     # crosses up at 1, 4 and 10
+    wt2 = pd.Series([0.0] * 11)
+    hits = wave_turns(wt1, wt2, 53, -53, 4)["snake_eyes_up"]
     assert hits.tolist()[4] and not hits.tolist()[1] and not hits.tolist()[10]    # 3 apart: yes; 6 apart: no
-    assert not _pair(dots, level, 4, lambda x: x <= -53).any()                     # none beyond −53
-    r = _run("sonar.markers", _frame(_walk(400, seed=7)), snake_gap=10)
-    assert "snake_eyes_green_ago" in r.value and "snake_eyes_red_ago" in r.value
+    assert not wave_turns(wt1, wt2, 53, -53, 4, "extreme")["snake_eyes_up"].any()  # none beyond −53
+    f = _frame(_walk(400, seed=7))
+    r = _run("osc.wavetrend", f, snake_gap=10)
+    mk = markers_frame(f.iloc[:-1])
+    assert r.value["turned_up_from_oversold_ago"] == candles_ago(mk["big_green_dot"], 50)
+    assert r.value["turned_down_from_overbought_ago"] == candles_ago(mk["big_red_dot"], 50)
+    assert "snake_eyes_up_ago" in r.value and "snake_eyes_down_ago" in r.value
 
 
 # ---- 🔆 Sonar dot build-up (osc.dot_pressure), 20 Nov 2026

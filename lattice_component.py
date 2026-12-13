@@ -333,6 +333,18 @@ export default function(component) {
     return b;
   }
   function send() { setTriggerValue("model", JSON.stringify(model)); }
+  // 13 Dec 2026: "in the last N candles" can't ask further back than the signal looks (its lookback). The limit is
+  // shown beside the box and a bigger number is brought back to it, so a wrong rule can't be made.
+  function keepWithin(input, most) {
+    const n = parseInt(input.value, 10);
+    if (most && n > most) input.value = String(most);
+    return input.value;
+  }
+  function recencyMost(mem) {
+    if (!mem) return null;
+    const spec = ((byId[mem.id] || {}).params || {}).lookback;
+    return spec ? parseInt((mem.params || {}).lookback || spec.default, 10) : null;
+  }
   function slug(text) {
     let s = String(text || "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 24);
     if (!s) s = "label";
@@ -592,9 +604,10 @@ export default function(component) {
       cl.appendChild(ops);
       if ((o.type === "number" && c.op !== "exists") || o.type === "recency") {
         const v = el("input"); v.value = c.value || ""; v.size = o.type === "recency" ? 3 : 6; v.setAttribute("aria-label", T("Value"));
-        v.addEventListener("change", () => { c.value = v.value; send(); });
+        const most = o.type === "recency" ? recencyMost(mem) : null;
+        v.addEventListener("change", () => { c.value = keepWithin(v, most); send(); });
         cl.appendChild(v);
-        cl.appendChild(el("span", "muted", o.type === "recency" ? T("candles") : (o.scale || "")));
+        cl.appendChild(el("span", "muted", o.type === "recency" ? (most ? T("candles (at most {n})", {n: most}) : T("candles")) : (o.scale || "")));
       } else if (o.type === "label") {
         const v = el("select"); v.setAttribute("aria-label", T("Label"));
         (o.labels || []).forEach((l) => { const op = el("option", "", l); op.value = l; if (l === c.value) op.selected = true; v.appendChild(op); });
@@ -683,9 +696,11 @@ export default function(component) {
       cl.appendChild(ops);
       if (o.type === "number" || o.type === "recency") {
         const v = el("input"); v.value = x.value || ""; v.size = o.type === "recency" ? 3 : 6; v.setAttribute("aria-label", T("Value"));
-        v.addEventListener("change", () => { x.value = v.value; send(); });
+        const xm = (model.members || []).find((q) => q.key === String(x.operand || "").split(":")[0]);
+        const most = o.type === "recency" ? recencyMost(xm) : null;
+        v.addEventListener("change", () => { x.value = keepWithin(v, most); send(); });
         cl.appendChild(v);
-        cl.appendChild(el("span", "muted", o.type === "recency" ? T("candles") : (o.scale || "")));
+        cl.appendChild(el("span", "muted", o.type === "recency" ? (most ? T("candles (at most {n})", {n: most}) : T("candles")) : (o.scale || "")));
       } else if (o.type === "label") {
         const v = el("select"); v.setAttribute("aria-label", T("Label"));
         (o.labels || []).forEach((l) => { const op = el("option", "", l); op.value = l; if (l === x.value) op.selected = true; v.appendChild(op); });
@@ -779,6 +794,13 @@ export default function(component) {
     return b;
   }
   function send() { setTriggerValue("model", JSON.stringify(model)); }
+  // 13 Dec 2026: "in the last N candles" can't ask further back than the signal looks (its lookback). The limit is
+  // shown beside the box and a bigger number is brought back to it, so a wrong rule can't be made.
+  function keepWithin(input, most) {
+    const n = parseInt(input.value, 10);
+    if (most && n > most) input.value = String(most);
+    return input.value;
+  }
   function key(base) {
     base = String(base).toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 30) || "item";
     if (!/^[a-z]/.test(base)) base = ("g_" + base).slice(0, 30);
@@ -1096,9 +1118,10 @@ export default function(component) {
     row.appendChild(ops);
     if ((t.type === "number" && l.op !== "exists") || t.type === "recency") {
       const v = el("input"); v.value = l.value || ""; v.size = t.type === "recency" ? 3 : 6; v.setAttribute("aria-label", T("Value"));
-      v.addEventListener("change", () => { l.value = v.value; send(); });
+      const most = t.type === "recency" ? t.max : null;
+      v.addEventListener("change", () => { l.value = keepWithin(v, most); send(); });
       row.appendChild(v);
-      row.appendChild(el("span", "muted", t.type === "recency" ? T("candles") : (t.scale || "")));
+      row.appendChild(el("span", "muted", t.type === "recency" ? (most ? T("candles (at most {n})", {n: most}) : T("candles")) : (t.scale || "")));
     } else if (t.type === "label") {
       const v = el("select"); v.setAttribute("aria-label", T("Value"));
       t.values.forEach(([id, label]) => { const o = el("option", "", label); o.value = id; if (id === l.value) o.selected = true; v.appendChild(o); });

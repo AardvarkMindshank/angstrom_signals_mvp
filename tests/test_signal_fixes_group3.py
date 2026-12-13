@@ -48,7 +48,7 @@ def test_every_crowding_value_is_turned_round():
     rows = [{"day": "2026-12-01", "crowding": -20, "updated_at": "2026-12-01T10:00:00+00:00"},
             {"day": "2026-12-08", "crowding": -64, "updated_at": "2026-12-08T10:00:00+00:00"}]   # stored: − = longs crowded
     v = _crowding(rows, "2026-12-08T12:00:00Z").value
-    assert v["score"] == 64 and v["standard_score"] == 0.64 and v["change_7d"] == 44
+    assert v["score"] == 64 and "standard_score" not in v and v["change_7d"] == 44
     assert [p["score"] for p in v["recent"]] == [20, 64]
 
 

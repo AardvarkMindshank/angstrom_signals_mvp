@@ -74,25 +74,23 @@ READINGS = [
     ("regime.state", "state", ("label",), "Regime"),
     ("structure.swings", "structure", ("label",), "Market structure"),
     ("ma.pair", "order", ("label",), "EMA 20 vs 50"),
-    ("ma.pair", "crossed", ("label",), "EMA 20/50 cross"),
+    ("ma.pair", "cross", ("label",), "EMA 20/50 cross"),
     ("ma.line", "position", ("label",), "Price vs its average"),
     ("ma.line", "slope", ("label",), "Average's slope"),
     ("ichimoku.position", "cloud", ("label",), "Ichimoku cloud"),
     ("candle.shape", "colour", ("label",), "Candle"),
-    ("osc.stoch_rsi", "pair", ("label",), "Stoch RSI"),
-    ("osc.stoch_rsi", "cross_up_from_low_ago", ("recent", 3), "Stoch RSI crossed up from low"),
-    ("osc.stoch_rsi", "cross_down_from_high_ago", ("recent", 3), "Stoch RSI crossed down from high"),
+    ("osc.stoch_rsi", "zone", ("label",), "Stoch RSI"),
+    ("osc.stoch_rsi", "turned_up_from_oversold_ago", ("recent", 3), "Stoch RSI turned up from oversold"),
+    ("osc.stoch_rsi", "turned_down_from_overbought_ago", ("recent", 3), "Stoch RSI turned down from overbought"),
     ("osc.wavetrend", "zone", ("label",), "WaveTrend"),
     ("osc.wavetrend", "direction", ("label",), "WaveTrend direction"),
-    ("osc.wavetrend", "turned_up_from_oversold", ("yes",), "WaveTrend turned up from oversold"),
-    ("osc.wavetrend", "turned_down_from_overbought", ("yes",), "WaveTrend turned down from overbought"),
+    ("osc.wavetrend", "turned_up_from_oversold_ago", ("recent", 3), "WaveTrend turned up from oversold"),
+    ("osc.wavetrend", "turned_down_from_overbought_ago", ("recent", 3), "WaveTrend turned down from overbought"),
     ("flow.money", "direction", ("label",), "Candle pressure"),
-    ("sonar.markers", "big_green_dot_ago", ("recent", 3), "Sonar big green dot"),
-    ("sonar.markers", "big_red_dot_ago", ("recent", 3), "Sonar big red dot"),
-    ("sonar.markers", "long_cross_ago", ("recent", 3), "Sonar long cross"),
-    ("sonar.markers", "short_cross_ago", ("recent", 3), "Sonar short cross"),
+    ("ma.pair:ema_11_34", "cross_up_ago", ("recent", 3), "EMA 11 crossed above EMA 34"),
+    ("ma.pair:ema_11_34", "cross_down_ago", ("recent", 3), "EMA 11 crossed below EMA 34"),
     ("sonar.markers", "band", ("label",), "Sonar band"),
-    ("osc.dot_pressure", "building", ("label",), "Sonar dot build-up"),
+    ("osc.dot_pressure", "building", ("label",), "Sonar dot build-up (experimental)"),
     ("rsi.level", "rsi", ("cut", [30, 70]), "RSI (14)"),
     ("stochastic.level", "k", ("cut", [20, 80]), "Stochastic %K"),
     ("bollinger.position", "position", ("cut", [0.0, 0.2, 0.8, 1.0]), "Bollinger position"),
@@ -107,8 +105,8 @@ READINGS = [
     ("regime.state", "adx", ("cut", [20, 40]), "ADX"),
     ("bollinger.position", "band_width_percentile", ("cut", [20, 80]), "Band width percentile"),
     ("volatility.atr_trend", "ratio", ("cut", [0.8, 1.2]), "ATR vs its average"),
-    ("shape.classic", "golden_cross_ago", ("recent", 5), "Golden cross"),
-    ("shape.classic", "death_cross_ago", ("recent", 5), "Death cross"),
+    ("ma.pair:golden", "cross_up_ago", ("recent", 5), "Golden cross"),
+    ("ma.pair:golden", "cross_down_ago", ("recent", 5), "Death cross"),
     ("shape.classic", "double_bottom_stage", ("label",), "Double bottom"),
     ("shape.classic", "double_top_stage", ("label",), "Double top"),
     # Levels made by trading (20 Nov 2026, signals_levels.py)
@@ -146,7 +144,7 @@ def signal_refs(readings=None):
     for sig in dict.fromkeys(r[0] for r in (readings or READINGS)):
         sid, _, choice = sig.partition(":")
         d = [x for x in sl.REGISTRY.latest() if x.id == sid][0]
-        refs[sig] = sl.SignalRef.make(d, "1D", **({PARAM_OF.get(sid, "current"): choice} if choice else {}))
+        refs[sig] = sl.SignalRef.make(d, "1D", **preset_params(sid, choice))
     return refs
 
 
@@ -534,10 +532,34 @@ EITHER_WAY = 1.25              # the opposite move raised this much too: a bigge
 # signal that now owns it: "Heavy candle 0.5 or more" was a volume ratio of 1.5 or more (Relative volume's answer);
 # "Stochastic (OHLC4)" is the one Stochastic with its price set to OHLC4.
 LEGACY_NAMES = {
+    # 13 Dec 2026 (group 4): the big dots are WaveTrend's turns; the Sonar's average crosses are Two moving averages'
+    "WaveTrend turned up from oversold": ("osc.wavetrend", "turned_up_from_oversold_ago", [("within", "1")]),
+    "WaveTrend turned down from overbought": ("osc.wavetrend", "turned_down_from_overbought_ago", [("within", "1")]),
+    "Sonar big green dot in the last 3 candles": ("osc.wavetrend", "turned_up_from_oversold_ago", [("within", "3")]),
+    "Sonar big red dot in the last 3 candles": ("osc.wavetrend", "turned_down_from_overbought_ago", [("within", "3")]),
+    "Sonar long cross in the last 3 candles": ("ma.pair:ema_11_34", "cross_up_ago", [("within", "3")]),
+    "Sonar short cross in the last 3 candles": ("ma.pair:ema_11_34", "cross_down_ago", [("within", "3")]),
+    "Stoch RSI: both low": ("osc.stoch_rsi", "zone", [("is", "oversold")]),          # one oscillator vocabulary
+    "Stoch RSI: both high": ("osc.stoch_rsi", "zone", [("is", "overbought")]),
+    "Stoch RSI: apart": ("osc.stoch_rsi", "zone", [("is", "neutral")]),
+    "Stoch RSI crossed up from low in the last 3 candles": ("osc.stoch_rsi", "turned_up_from_oversold_ago", [("within", "3")]),
+    "Stoch RSI crossed down from high in the last 3 candles": ("osc.stoch_rsi", "turned_down_from_overbought_ago",
+                                                              [("within", "3")]),
+    "Candle pressure: in": ("flow.money", "direction", [("is", "up")]),      # its answers were in/out until 13 Dec 2026
+    "Candle pressure: out": ("flow.money", "direction", [("is", "down")]),
     "Heavy candle 0.5 or more": ("volume.relative", "", [("gte", "1.5")]),
     "Stochastic (OHLC4): *": ("stochastic.level:ohlc4", "zone", [("is", "")]),
 }
 PARAM_OF = {"tides.current": "current", "stochastic.level": "price"}     # what the part after ":" in a reading sets
+# Named settings after ":" (13 Dec 2026): "ma.pair:golden" is Two moving averages set to SMA 50 against SMA 200
+PRESETS = {"ma.pair": {"golden": {"kind": "SMA", "fast": 50, "slow": 200},
+                       "ema_11_34": {"kind": "EMA", "fast": 11, "slow": 34}}}
+
+
+def preset_params(sid: str, choice: str) -> dict:
+    if not choice:
+        return {}
+    return dict(PRESETS.get(sid, {}).get(choice) or {PARAM_OF.get(sid, "current"): choice})
 
 
 def condition_lines(name: str) -> tuple[str, str, list[tuple[str, str]]] | None:
@@ -546,6 +568,8 @@ def condition_lines(name: str) -> tuple[str, str, list[tuple[str, str]]] | None:
     from signal_library import fields
 
     name = name.replace("Wind for equities", "Wind for crypto")      # the same reading, named for its market
+    if name.startswith("Sonar dot build-up: "):                        # named so before 13 Dec 2026
+        name = "Sonar dot build-up (experimental)" + name[len("Sonar dot build-up"):]
     if name.startswith("7-day move vs expected"):                     # its name in results published before 13 Dec 2026
         name = "Price change (7 candles) in expected moves" + name[len("7-day move vs expected"):]
     for old, (sig, field, ops) in LEGACY_NAMES.items():             # names in results published before 13 Dec 2026
@@ -596,7 +620,7 @@ def set_model(condition: list[str], name: str, purpose: str) -> dict | None:
             keys[sig] = key
             entry = {"key": key, "id": sid, "version": 1, "timeframe": "1D", "role": "condition"}
             if choice:
-                entry["params"] = {PARAM_OF.get(sid, "current"): choice}
+                entry["params"] = preset_params(sid, choice)
             model["standalone"].append(entry)
         for op, value in ops:
             model["lines"].append({"target": "member", "member": keys[sig], "field": field, "op": op, "value": value})

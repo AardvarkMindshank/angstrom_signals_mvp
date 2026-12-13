@@ -132,7 +132,7 @@ def test_oi_price_reading_is_labelled_inferred():
     v = result.value
     assert result.status == OK
     assert v["open_interest_change_pct"] > 0 and v["price_change_pct"] > 0
-    assert v["positioning_reading"] == "long build-up (inferred)"
+    assert v["positioning_reading"] == "long build-up"
     assert v["long_short_ratio_change"] == pytest.approx(0.3)
     assert any("inferred" in n for n in result.notes)
 

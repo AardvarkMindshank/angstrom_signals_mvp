@@ -1,4 +1,4 @@
-"""MarketNavi signal and Group tiles (9 Dec 2026): 26 pictures in one style (27 since 13 Dec 2026: the commodity and currency drivers), after Gemini's set, with ideas from
+"""MarketNavi signal and Group tiles (9 Dec 2026): 26 pictures in one style (27 since 13 Dec 2026: the commodity and currency drivers; 28: the time of year), after Gemini's set, with ideas from
 ChatGPT (moving averages, money flow, analysts, the Stretch Group) and Grok (Sonar, the Trend Group).
 
 The style lives here once: line weight, fill strength, rounding and the family colours, so every tile matches and a
@@ -313,6 +313,17 @@ def t27():
     return teeth + gear + hub + area(p, c, op=0.16) + line(p, c) + arrow(p, c)
 
 
+def t28():
+    """Time of year (Seasonal tendency, moved to the Regime family 13 Dec 2026): a calendar page beside a wave that
+    rises and falls through the year."""
+    c = FAM["regime"]
+    page = rect(28, 38, 54, 52, c, rx=5, fop=0.14) + rect(28, 38, 54, 14, c, rx=5, fop=SOLID, stroke=False)
+    rings = line([(42, 32), (42, 44)], c, THIN) + line([(68, 32), (68, 44)], c, THIN)
+    days = "".join(dot(38 + 12 * i, 64 + 13 * j, c, 3) for i in range(4) for j in range(2))
+    wave = [(94 + 6 * k, 64 - 20 * math.sin(2 * math.pi * k / 15)) for k in range(16)]
+    return page + rings + days + line(wave, c) + dot(wave[4][0], wave[4][1], c, 7)
+
+
 TILES = {
     "01-trend-direction": t01, "02-moving-averages": t02, "03-overbought-oversold": t03, "04-macd": t04,
     "05-price-action": t05, "06-divergence": t06, "07-sonar": t07, "08-volume": t08, "09-money-flow": t09,
@@ -320,7 +331,7 @@ TILES = {
     "14-headline-sentiment": t14, "15-regime-volatility": t15, "16-tides": t16, "17-positioning-flows": t17,
     "18-squeeze-crowding": t18, "19-analysts": t19, "20-insiders": t20, "21-after-earnings": t21,
     "22-group-trend": t22, "23-group-stretch": t23, "24-group-flow": t24, "25-group-trend-agreement": t25,
-    "26-group-reversal-evidence": t26, "27-commodity-drivers": t27,
+    "26-group-reversal-evidence": t26, "27-commodity-drivers": t27, "28-time-of-year": t28,
 }
 
 if __name__ == "__main__":

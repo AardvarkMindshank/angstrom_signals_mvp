@@ -244,7 +244,9 @@ def divergence(ctx, timeframe, params):
     calculation=("Confirmed swing highs and lows (pivot rule). Each is labelled against the previous swing of the same "
                  "kind: HH/LH for highs, HL/LL for lows (EH/EL when equal). Structure is up when the latest high is HH "
                  "and the latest low HL, down for LH and LL, otherwise mixed. The current unconfirmed extremes are "
-                 "listed separately as tentative swings."),
+                 "listed separately as tentative swings. below_last_high_pct = (last swing high − close) / last swing "
+                 "high × 100 (negative: above it); above_last_low_pct = (close − last swing low) / last swing low × 100 "
+                 "(negative: below it); the _atr answers are the same distances in ATR(14) (Wilder)."),
     interpretation="The sequence of confirmed swing points and what they say about structure on this timeframe.",
     limitations="Swings are confirmed `right` candles late. Small swing settings give noisy structure on low timeframes.",
 )
@@ -268,9 +270,21 @@ def structure_swings(ctx, timeframe, params):
     last_high = next((p for p in reversed(labelled) if p["kind"] == "high"), None)
     last_low = next((p for p in reversed(labelled) if p["kind"] == "low"), None)
     close = float(frame["close"].iloc[-1])
+    from .signals_candles import wilder_atr
+    atr = _num(wilder_atr(frame, 14).iloc[-1])
+
+    def gap(level, sign):        # sign +1: close above the level; -1: close below it (13 Dec 2026, group 4)
+        if not level:
+            return None, None
+        d = sign * (close - level)
+        return round(d / level * 100, 6), (round(d / atr, 6) if atr else None)
+
+    above_low_pct, above_low_atr = gap(last_low and last_low["price"], 1)
+    below_high_pct, below_high_atr = gap(last_high and last_high["price"], -1)
     value = {"structure": state, "swings": recent, "tentative": tentative,
              "last_swing_high": last_high and last_high["price"], "last_swing_low": last_low and last_low["price"],
-             "close": close}
+             "close": close, "below_last_high_pct": below_high_pct, "below_last_high_atr": below_high_atr,
+             "above_last_low_pct": above_low_pct, "above_last_low_atr": above_low_atr}
     return _ok(ctx, loaded, timeframe, frame, value, {"swing_rule": {"left": params["left"], "right": params["right"]},
                                                       "swings_found": len(labelled)})
 

@@ -112,8 +112,8 @@ def _oi(p0, p1, c0, c1, monkeypatch):
 def test_5_open_interest_read_in_coins(monkeypatch):
     v = _oi(100, 103, 1000, 990, monkeypatch)            # price +3%, contracts -1%: US$ open interest still rose
     assert v["open_interest_change_pct"] > 0 and v["open_interest_coins_change_pct"] == -1.0
-    assert v["positioning_reading"] == "short covering (inferred)"
-    assert _oi(100, 103, 1000, 1050, monkeypatch)["positioning_reading"] == "long build-up (inferred)"
+    assert v["positioning_reading"] == "short covering"
+    assert _oi(100, 103, 1000, 1050, monkeypatch)["positioning_reading"] == "long build-up"
 
 
 @pytest.mark.age_check

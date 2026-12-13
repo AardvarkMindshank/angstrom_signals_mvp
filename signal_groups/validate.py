@@ -86,6 +86,33 @@ def _compare_errors(rule: dict, desc: dict, where: str, name: str) -> list[str]:
     return []
 
 
+def _lookback_errors(r: dict, desc: dict, member: dict, where: str, name: str) -> list[str]:
+    """A "candles ago" answer reads its look-back when nothing was found, so "in the last N candles" only works for
+    N below the look-back (13 Dec 2026, group 4): stopped here as well as in the editor."""
+    if desc.get("unit") != fields.CANDLES_AGO:
+        return []
+    ref = member.get("ref") or {}
+    try:
+        definition = sl.REGISTRY.get(ref.get("id"), ref.get("version") or 1)
+    except KeyError:
+        return []
+    if "lookback" not in definition.params:
+        return []
+    try:
+        lookback = int(float((ref.get("params") or {}).get("lookback", definition.params["lookback"].default)))
+    except (TypeError, ValueError):
+        return []
+    # "in the last N" (lte N-1, eq, between, in) must stay below the lookback; "not in the last N" (gte N) can be at
+    # most the lookback, since the answer never goes above it
+    values = [r[k] for k in ("lte", "eq") if k in r] + list(r.get("between") or []) + list(r.get("in") or [])
+    too_far = any(rules._num(v) is not None and rules._num(v) >= lookback for v in values)
+    too_far = too_far or (rules._num(r.get("gte")) is not None and rules._num(r.get("gte")) > lookback)
+    if too_far:
+        return [f"{where}: {name} looks back {int(lookback)} candles, so it can't answer \"in the last N\" for N "
+                f"above {int(lookback)}. Use {int(lookback)} or fewer, or raise its lookback setting."]
+    return []
+
+
 def field_errors(rule, by_key: dict, where: str, score_range=None) -> list[str]:
     """Type, path and range checks for described signals (docs/design/lattice_prism.md §4.3)."""
     errors: list[str] = []
@@ -127,6 +154,7 @@ def field_errors(rule, by_key: dict, where: str, score_range=None) -> list[str]:
                           ("; name a field" if not r.get("field") else ""))
             return
         errors.extend(_compare_errors(r, desc, w, name))
+        errors.extend(_lookback_errors(r, desc, m, w, name))
 
     walk(rule, where)
     return errors

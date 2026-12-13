@@ -31,7 +31,7 @@ LINE = {"type": "object", "properties": {
     "signal": {"type": "string", "description": "Signal id, e.g. 'osc.stoch_rsi'"},
     "timeframe": {"type": "string", "description": "1D (default), 4h, 1h, 1W …"},
     "params": {"type": "object", "description": "The signal's own settings, if any (e.g. {'current': 'dollar'})"},
-    "field": {"type": "string", "description": "The reading, e.g. 'pair' or 'big_green_dot_ago'; '' for the value itself"},
+    "field": {"type": "string", "description": "The reading, e.g. 'pair' or 'turned_up_from_oversold_ago'; '' for the value itself"},
     "op": {"type": "string", "enum": ["gte", "lte", "is", "is_not", "yes", "no", "within", "not_within", "exists"]},
     "value": {"type": ["string", "number"]}},
     "required": ["signal", "field", "op"]}

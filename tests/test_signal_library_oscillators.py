@@ -50,12 +50,12 @@ def test_wavetrend_matches_the_published_formula():
 
 
 def test_wavetrend_turn_up_from_oversold():
-    close = np.r_[np.linspace(200, 100, 120), [100.5, 102, 104], 0]          # a long fall, then a bounce
+    close = np.r_[np.linspace(200, 100, 120) * (1 + 0.004 * np.sin(np.arange(120))), [100.5, 102, 104], 0]   # a long fall, then a bounce
     r = _run("osc.wavetrend", _frame(close))
     found = False
     for cut in range(len(close) - 6, len(close)):
         res = _run("osc.wavetrend", _frame(np.r_[close[:cut], 0]))
-        if res.status == OK and res.value["turned_up_from_oversold"]:
+        if res.status == OK and res.value["turned_up_from_oversold_ago"] == 0:     # on the last closed candle
             found = True
             assert res.value["zone"] == "oversold" and res.value["cross"] == "up"
     assert found and r.status == OK
@@ -64,9 +64,9 @@ def test_wavetrend_turn_up_from_oversold():
 def test_money_flow_in_and_out():
     up_close = np.linspace(100, 130, 200)
     rising = _run("flow.money", _frame(np.r_[up_close, 0], open_=np.r_[up_close * 0.995, 0]))
-    assert rising.status == OK and rising.value["direction"] == "in" and rising.value["value"] > 0
+    assert rising.status == OK and rising.value["direction"] == "up" and rising.value["value"] > 0
     falling = _run("flow.money", _frame(np.r_[up_close, 0], open_=np.r_[up_close * 1.005, 0]))
-    assert falling.value["direction"] == "out"
+    assert falling.value["direction"] == "down"
 
 
 def test_stochastic_on_ohlc4():

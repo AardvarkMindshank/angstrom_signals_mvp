@@ -108,7 +108,7 @@ def _from_file(ctx, part: str, stale_days: int, extra) -> SignalResult:
     seen = _seen(d)
     day = pd.Timestamp(str(d.get("as_of"))[:10], tz="UTC")
     age = int((ctx.now.normalize() - day).days)
-    value = {"score": d["reading"], "standard_score": round(d["reading"] / 100, 4), "age_days": age,
+    value = {"score": d["reading"], "age_days": age,
              "day": str(day.date()), **extra(d)}
     stale = age > stale_days
     return SignalResult(ref={}, subject=ctx.subject, status=STALE if stale else OK, confirmation=CONFIRMED, value=value,
@@ -180,7 +180,7 @@ def seasonal(ctx, timeframe, params):
     share = float((moves > 0).mean())
     score = round(200 * share - 100)
     return SignalResult(ref={}, subject=ctx.subject, status=OK, confirmation=CONFIRMED,
-                        value={"score": score, "standard_score": round(score / 100, 4), "years": int(len(moves)),
+                        value={"score": score, "years": int(len(moves)),
                                "rose": int((moves > 0).sum()), "middle_pct": round(float(moves.median()) * 100, 2)},
                         observed_at=iso(pd.Timestamp(s.index[-1], tz="UTC")), available_at=iso(pd.Timestamp(s.index[-1], tz="UTC")),
                         provenance=["Weekly closes (via chart_data)"])

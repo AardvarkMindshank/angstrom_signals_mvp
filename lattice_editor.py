@@ -119,6 +119,10 @@ SCORE_FIELD = {"macd.level@1": "line_score"}
 
 
 def _score_transform(signal_key: str) -> dict | None:
+    # 13 Dec 2026 (group 4): one score per signal. Company insights and the commodity drivers answer a score from
+    # -100 to +100 (0 to 100 for one-sided ones); a Group reads it as score / 100.
+    if signal_key.startswith(("insights.", "drivers.")) and fields.field(signal_key, "score"):
+        return {"kind": "clip", "version": 1, "field": "score", "low": -100, "high": 100}
     if SCORE_FIELD.get(signal_key):
         return {"kind": "clip", "version": 1, "field": SCORE_FIELD[signal_key], "low": -1, "high": 1}
     if fields.field(signal_key, "standard_score"):
@@ -166,6 +170,17 @@ def _candles(value) -> bool:
     """A whole number of candles, 1 or more."""
     n = _number(value)
     return n is not None and n >= 1 and float(n).is_integer()
+
+
+def recency_limit(member: dict | None) -> int | None:
+    """The most candles "in the last N candles" can ask for: the signal's lookback (13 Dec 2026)."""
+    if not member:
+        return None
+    try:
+        spec = sl.REGISTRY.get(member["id"], member["version"]).params.get("lookback")
+    except KeyError:
+        return None
+    return None if spec is None else int((member.get("params") or {}).get("lookback") or spec.default)
 
 
 def recency_problem(member: dict | None, value) -> str | None:
@@ -277,7 +292,7 @@ SHORT = {
     "stochastic.level": lambda p: f"Stochastic {p['length']}" + (" OHLC4" if p.get("price") == "ohlc4" else ""),
     "osc.stoch_rsi": lambda p: "Stoch RSI",
     "sonar.markers": lambda p: "Sonar markers",
-    "osc.dot_pressure": lambda p: "Sonar dot build-up",
+    "osc.dot_pressure": lambda p: "Sonar dot build-up (experimental)",
     "shape.classic": lambda p: "Chart shapes",
     "level.fvg": lambda p: "Fair value gaps",
     "level.avwap": lambda p: f"Anchored VWAP ({p['anchor'].replace('_', ' ')})",

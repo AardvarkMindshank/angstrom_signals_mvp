@@ -64,18 +64,51 @@ WT_PARAMS = {
     "overbought": Param(53, "int", 20, 100, doc="overbought line (Market Cipher B: 53; a stronger line at 60)"),
     "oversold": Param(-53, "int", -100, -20, doc="oversold line (Market Cipher B: -53; a stronger line at -60)"),
 }
+# 13 Dec 2026 (group 4): WaveTrend owns its turns (the Sonar strip's big dots and snake eyes), as "candles ago"
+WT_EVENT_PARAMS = {
+    "lookback": Param(50, "int", 5, 300, doc="candles searched for each turn; none found reads this number"),
+    "snake_gap": Param(4, "int", 1, 20, doc="snake eyes: the second turn comes at most this many candles after the first"),
+    "snake_zone": Param("any", "choice", choices=("any", "extreme"),
+                        doc="snake eyes: any two turns, or only turns beyond the overbought / oversold lines"),
+}
+
+
+def wave_turns(wt1: pd.Series, wt2: pd.Series, overbought: float, oversold: float, snake_gap: int = 4,
+               snake_zone: str = "any") -> dict:
+    """True/False per candle for each WaveTrend turn (one copy, shared with the chart): a cross up / down, the big
+    green dot (a cross up at or below the oversold line), the big red dot (a cross down at or above the overbought
+    line), and snake eyes (two turns of one direction within snake_gap candles)."""
+    up = (wt1 > wt2) & (wt1.shift(1) <= wt2.shift(1))
+    down = (wt2 > wt1) & (wt2.shift(1) <= wt1.shift(1))
+
+    def pair(dots, extreme):
+        dots = dots.fillna(False).astype(bool)
+        if extreme is not None:
+            dots = dots & extreme
+        pos = pd.Series(np.where(dots.to_numpy(), np.arange(len(dots)), np.nan), index=dots.index)
+        return dots & ((pos - pos.ffill().shift(1)) <= snake_gap)
+
+    extreme = snake_zone == "extreme"
+    return {"cross_up": up, "cross_down": down,
+            "turned_up_from_oversold": up & (wt2 <= oversold), "turned_down_from_overbought": down & (wt2 >= overbought),
+            "snake_eyes_up": pair(up, (wt2 <= oversold) if extreme else None),
+            "snake_eyes_down": pair(down, (wt2 >= overbought) if extreme else None)}
 
 
 @signal(
     id="osc.wavetrend", version=1, name="WaveTrend momentum (Market Cipher style)", category="momentum",
     output=OBSERVATION, unit="mixed (labelled fields)", scope=SCOPE_ASSET, timeframes=TIMEFRAMES, requires=("candles",),
-    params=WT_PARAMS,
+    params={**WT_PARAMS, **WT_EVENT_PARAMS},
     calculation=("LazyBear's WaveTrend on the last closed candle: ap = (high + low + close) / 3; esa = EMA(ap, channel); "
                  "d = EMA(|ap - esa|, channel); ci = (ap - esa) / (0.015 x d); WT1 = EMA(ci, average); WT2 = SMA(WT1, "
                  "signal). zone = overbought when WT2 is at or above the overbought line, oversold at or below the "
                  "oversold line, else neutral. cross = up when WT1 moved above WT2 on this candle, down when below. "
-                 "turned_up_from_oversold = a cross up while WT2 is at or below the oversold line (Market Cipher's "
-                 "green dot); turned_down_from_overbought the mirror (red dot). Defaults are Market Cipher B's."),
+                 "Candles ago (0 = on the last closed candle, `lookback` = none in the last `lookback` candles): "
+                 "cross_up_ago / cross_down_ago for each cross (the Sonar strip's small dots); "
+                 "turned_up_from_oversold_ago = a cross up while WT2 is at or below the oversold line (the big green "
+                 "dot); turned_down_from_overbought_ago the mirror (the big red dot); snake_eyes_up_ago / "
+                 "snake_eyes_down_ago = a cross at most snake_gap candles after the previous one of the same direction "
+                 "(both beyond the lines when snake_zone is extreme). Defaults are Market Cipher B's."),
     interpretation=("Where the momentum wave is and whether it just turned. A turn up from oversold is what many "
                     "traders mark as a possible bounce point, to be read with the trend and other timeframes. "
                     "Descriptive; not a forecast."),
@@ -93,15 +126,16 @@ def osc_wavetrend(ctx, timeframe, params):
     if None in (w1, w2, p1, p2):
         return SignalResult(ref={}, subject=ctx.subject, status=INSUFFICIENT, notes=["WaveTrend is not ready yet."])
     ob, os_ = params["overbought"], params["oversold"]
-    cross = "up" if p1 <= p2 and w1 > w2 else "down" if p1 >= p2 and w1 < w2 else "none"
+    turns = wave_turns(wt["wt1"], wt["wt2"], ob, os_, params["snake_gap"], params["snake_zone"])
+    # one rule for a cross, the same as the turns and the chart's dots (13 Dec 2026)
+    cross = "up" if bool(turns["cross_up"].iloc[-1]) else "down" if bool(turns["cross_down"].iloc[-1]) else "none"
     value = {
         "wt1": _r(w1), "wt2": _r(w2),
         "zone": "overbought" if w2 >= ob else "oversold" if w2 <= os_ else "neutral",
         "cross": cross,
-        "turned_up_from_oversold": bool(cross == "up" and w2 <= os_),
-        "turned_down_from_overbought": bool(cross == "down" and w2 >= ob),
         "direction": "rising" if w1 > p1 else "falling" if w1 < p1 else "flat",
     }
+    value.update({f"{name}_ago": ta_core.candles_ago(flags, params["lookback"]) for name, flags in turns.items()})
     return _ok(ctx, loaded, timeframe, frame, value, {**params, "previous_wt1": _r(p1), "previous_wt2": _r(p2)})
 
 
@@ -121,13 +155,13 @@ def money_flow(frame: pd.DataFrame, period: int = 60, multiplier: float = 150.0,
     params={"period": Param(60, "int", 5, 200, doc="candles averaged"),
             "multiplier": Param(150, "int", 10, 500, doc="scale (Market Cipher B: 150)")},
     calculation=("On the last closed candle: value = the simple average over `period` candles of ((close - open) / "
-                 "(high - low)) x multiplier, less 2.5 (VuManChu Cipher B's money-flow area). direction = in when the "
-                 "value is above zero, out when below. rising = higher than one candle before."),
-    interpretation=("Whether candles have, on balance, been closing above their opens (in, green) or below (out, "
+                 "(high - low)) x multiplier, less 2.5 (VuManChu Cipher B's money-flow area). direction = up when the "
+                 "value is above zero, down when below. rising = higher than one candle before."),
+    interpretation=("Whether candles have, on balance, been closing above their opens (up, green) or below (down, "
                     "red), and whether that is growing: the Sonar's \"money flow\" area, though it uses no volume. "
                     "Agreement or disagreement across timeframes is how it is usually read. Descriptive."),
     limitations=("Built from candle shapes only: no volume, no order flow. The built-in 2.5 offset puts zero at an "
-                 "average body of about +1.7% of the candles' range (at the default scale of 150), so an evenly balanced market reads slightly out. "
+                 "average body of about +1.7% of the candles' range (at the default scale of 150), so an evenly balanced market reads slightly below zero (down). "
                  "A doji (open = close) counts as nothing. Slow by design (60 candles)."),
 )
 def flow_money(ctx, timeframe, params):
@@ -138,7 +172,7 @@ def flow_money(ctx, timeframe, params):
     v, prev = _num(mf.iloc[-1]), _num(mf.iloc[-2])
     if v is None:
         return SignalResult(ref={}, subject=ctx.subject, status=INSUFFICIENT, notes=["Candle pressure is not ready yet."])
-    value = {"value": _r(v), "direction": "in" if v > 0 else "out" if v < 0 else "flat",
+    value = {"value": _r(v), "direction": "up" if v > 0 else "down" if v < 0 else "flat",
              "rising": None if prev is None else bool(v > prev)}
     return _ok(ctx, loaded, timeframe, frame, value, {**params, "previous": _r(prev)})
 

@@ -119,8 +119,8 @@ def wave_turn_set(direction: str) -> dict:
                            _item("wave", "WaveTrend", "osc.wavetrend", "1D")],
             "decision": {"version": 1, "rule": {"all": [
                 {"member": "emas", "field": "order", "eq": "fast_above" if up else "fast_below"},
-                {"sequence": {"first": {"member": "wave", "field": "turned_up_from_oversold" if up
-                                        else "turned_down_from_overbought", "eq": True},
+                {"sequence": {"first": {"member": "wave", "field": "turned_up_from_oversold_ago" if up
+                                        else "turned_down_from_overbought_ago", "lte": 0},
                               "then": {"member": "wave", "field": "direction", "eq": "rising" if up else "falling"},
                               "within": TURN_WITHIN}}]}}}
 
@@ -348,13 +348,13 @@ def momentum_extreme_set(direction: str, timeframe: str) -> dict:
     return {**BASE, "name": f"Momentum {'low' if low else 'high'} ({word})",
             "purpose": (f"On the {word} candles, momentum is at the {'bottom' if low else 'top'} of its range: the "
                         f"Stoch RSI curves are both {'low (20 or under)' if low else 'high (80 or over)'} or crossed "
-                        f"{'up from both low' if low else 'down from both high'} in the last 3 candles, or the Sonar "
+                        f"{'up from oversold' if low else 'down from overbought'} in the last 3 candles, or the Sonar "
                         f"wave is {'oversold' if low else 'overbought'}."),
-            "standalone": [_item("srsi", "Stoch RSI pair", "osc.stoch_rsi", timeframe),
-                           _item("wave", "Sonar wave", "osc.wavetrend", timeframe)],
+            "standalone": [_item("srsi", "Stoch RSI", "osc.stoch_rsi", timeframe),
+                           _item("wave", "WaveTrend", "osc.wavetrend", timeframe)],
             "decision": {"version": 1, "rule": {"any": [
-                {"member": "srsi", "field": "pair", "eq": "both_low" if low else "both_high"},
-                {"member": "srsi", "field": "cross_up_from_low_ago" if low else "cross_down_from_high_ago", "lte": 2},
+                {"member": "srsi", "field": "zone", "eq": "oversold" if low else "overbought"},
+                {"member": "srsi", "field": "turned_up_from_oversold_ago" if low else "turned_down_from_overbought_ago", "lte": 2},
                 {"member": "wave", "field": "zone", "eq": "oversold" if low else "overbought"}]}}}
 
 
@@ -363,16 +363,17 @@ def confluence_set(direction: str, timeframe: str = "1h") -> dict:
     low = direction == "long"
     word = WORDS[timeframe]
     return {**BASE, "name": f"{'Bottom' if low else 'Top'} confluence ({word})",
-            "purpose": (f"On the {word} candles: a big {'green' if low else 'red'} Sonar dot in the last 3 candles, the "
-                        f"Stoch RSI curves crossed {'up from both low' if low else 'down from both high'} in the last "
+            "purpose": (f"On the {word} candles: WaveTrend turned {'up from oversold' if low else 'down from overbought'} (the big {'green' if low else 'red'} Sonar dot) in the last 3 candles, the "
+                        f"Stoch RSI turned {'up from oversold' if low else 'down from overbought'} in the last "
                         f"3, and the last candle closed {'green' if low else 'red'}. A trader's "
                         f"{'bottoming' if low else 'topping'} checklist; it finds the setup, it doesn't forecast it."),
-            "standalone": [_item("marks", "Sonar markers", "sonar.markers", timeframe),
-                           _item("srsi", "Stoch RSI pair", "osc.stoch_rsi", timeframe),
+            "standalone": [_item("wave", "WaveTrend", "osc.wavetrend", timeframe),
+                           _item("srsi", "Stoch RSI", "osc.stoch_rsi", timeframe),
                            _item("candle", "Last candle", "candle.shape", timeframe, average=10)],
             "decision": {"version": 1, "rule": {"all": [
-                {"member": "marks", "field": "big_green_dot_ago" if low else "big_red_dot_ago", "lte": 2},
-                {"member": "srsi", "field": "cross_up_from_low_ago" if low else "cross_down_from_high_ago", "lte": 2},
+                {"member": "wave", "field": "turned_up_from_oversold_ago" if low else "turned_down_from_overbought_ago",
+                 "lte": 2},
+                {"member": "srsi", "field": "turned_up_from_oversold_ago" if low else "turned_down_from_overbought_ago", "lte": 2},
                 {"member": "candle", "field": "colour", "eq": "green" if low else "red"}]}}}
 
 
@@ -551,16 +552,18 @@ def fast_set(kind: str, step: int, direction: str) -> dict:
                         _rule("move", "move_in_expected_units", **({"lte": -2} if up else {"gte": 2})),
                         _rule("vol", gte=1.5)]}}}
         if step == 2:
-            dot = "big_green_dot_ago" if up else "big_red_dot_ago"
+            dot = "turned_up_from_oversold_ago" if up else "turned_down_from_overbought_ago"
             return {**BASE, "name": f"1-hour {'turn up' if up else 'turn down'}",
-                    "purpose": f"On the 1-hour candles, a sign the {'selling' if up else 'buying'} is spent: a big "
-                               f"{'green' if up else 'red'} Sonar dot in the last 3 candles, {'green' if up else 'red'} "
-                               f"dot pressure building, or a {side} RSI divergence in the last 3 candles.",
+                    "purpose": f"On the 1-hour candles, a sign the {'selling' if up else 'buying'} is spent: WaveTrend "
+                               f"turned {'up from oversold' if up else 'down from overbought'} (the big "
+                               f"{'green' if up else 'red'} Sonar dot) in the last 3 candles, {'green' if up else 'red'} "
+                               f"build-up on the experimental Sonar dot build-up, or a {side} RSI divergence in the last "
+                               "3 candles.",
                     "groups": [_recent_events_group("ta.divergence", "RSI divergence", "1h", side, 3)],
-                    "standalone": [_item("marks", "Sonar markers", "sonar.markers", "1h"),
-                                   _item("press", "Dot pressure", "osc.dot_pressure", "1h")],
+                    "standalone": [_item("wave", "WaveTrend", "osc.wavetrend", "1h"),
+                                   _item("press", "Sonar dot build-up (experimental)", "osc.dot_pressure", "1h")],
                     "decision": {"version": 1, "rule": {"any": [
-                        _rule("marks", dot, lte=2), _rule("press", "building", eq="green" if up else "red"), RECENT]}}}
+                        _rule("wave", dot, lte=2), _rule("press", "building", eq="green" if up else "red"), RECENT]}}}
         return {**BASE, "name": f"15-minute VWAP {'reclaim' if up else 'loss'}",
                 "purpose": f"On the 15-minute candles, the price has crossed back {'above' if up else 'below'} the VWAP "
                            f"anchored at the last swing {'low' if up else 'high'}, or retested it and held.",
@@ -607,12 +610,12 @@ def fast_set(kind: str, step: int, direction: str) -> dict:
     if step == 2:
         return {**BASE, "name": f"1-hour {'pullback' if up else 'rally'}, momentum reset",
                 "purpose": f"On the 1-hour candles, the Stoch RSI curves are both {'low' if up else 'high'} or crossed "
-                           f"{'up from both low' if up else 'down from both high'} in the last 3 candles: a pause inside the "
+                           f"{'up from oversold' if up else 'down from overbought'} in the last 3 candles: a pause inside the "
                            "4-hour trend.",
-                "standalone": [_item("srsi", "Stoch RSI pair", "osc.stoch_rsi", "1h")],
+                "standalone": [_item("srsi", "Stoch RSI", "osc.stoch_rsi", "1h")],
                 "decision": {"version": 1, "rule": {"any": [
-                    _rule("srsi", "pair", eq="both_low" if up else "both_high"),
-                    _rule("srsi", "cross_up_from_low_ago" if up else "cross_down_from_high_ago", lte=2)]}}}
+                    _rule("srsi", "zone", eq="oversold" if up else "overbought"),
+                    _rule("srsi", "turned_up_from_oversold_ago" if up else "turned_down_from_overbought_ago", lte=2)]}}}
     return {**BASE, "name": f"15-minute {'push up' if up else 'push down'} on volume",
             "purpose": f"On the 15-minute candles, the last candle closed {'green and higher' if up else 'red and lower'} "
                        "than the one before, on at least its usual volume: the trend is resuming.",
@@ -723,8 +726,8 @@ def trader_explanations() -> dict[str, tuple[str, str, str, str]]:
                 "Momentum can stay at an extreme for a long time when the move is strong.")
         out[TRADER_KEYS[("confluence", d)]] = (
             f"The 1-hour {'bottom' if up else 'top'} checklist: dot, Stoch RSI and candle agree.",
-            f"Yes when a big {'green' if up else 'red'} Sonar dot printed in the last 3 hourly candles, the Stoch RSI "
-            f"crossed {'up from both low' if up else 'down from both high'} in the last 3, and the last candle "
+            f"Yes when WaveTrend turned {'up from oversold' if up else 'down from overbought'} (the big {'green' if up else 'red'} Sonar dot) in the last 3 hourly candles, the Stoch RSI "
+            f"turned {'up from oversold' if up else 'down from overbought'} in the last 3, and the last candle "
             f"closed {'green' if up else 'red'}.",
             "A beta tester's own confluence for timing entries and exits on the shorter timeframes.", tested)
         out[TRADER_KEYS[("shape", d)]] = (

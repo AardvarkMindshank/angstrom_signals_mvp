@@ -212,16 +212,16 @@ EXPLAIN = {
         "It is not a signal to sell; strong trends can stay overextended for weeks."),
     "demo:sonar_long": (
         "A 4-hour checklist for a long, all at once.",
-        "Yes when the Stoch RSI curves crossed up from both low in the last 2 candles, a big green Sonar dot was "
-        "printed in the last 3, the wave is rising and there was no yellow cross in the last 3.",
+        "Yes when Stoch RSI turned up from oversold in the last 2 candles, WaveTrend turned up from oversold (the big "
+        "green Sonar dot) in the last 3, the wave is rising and there was no yellow cross in the last 3.",
         "Several readings agreeing at a turn is what many traders look for by eye; written as a Set it can be tested on "
         "history.",
         "It is one trader's way of reading a chart, built from recreations of a paid indicator. Untested until you "
         "run it on history."),
     "demo:sonar_short": (
         "A 4-hour checklist for a short, all at once.",
-        "Yes when the Stoch RSI curves crossed down from both high in the last 2 candles, a big red Sonar dot was "
-        "printed in the last 3 and the wave is falling.",
+        "Yes when Stoch RSI turned down from overbought in the last 2 candles, WaveTrend turned down from overbought "
+        "(the big red Sonar dot) in the last 3 and the wave is falling.",
         "The mirror of the long checklist: momentum turning down from a stretched high, confirmed by the wave.",
         "Short setups in a rising market often fail. Untested until you run it on history."),
 }
