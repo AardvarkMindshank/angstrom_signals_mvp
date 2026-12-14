@@ -173,7 +173,8 @@ Version 2 after the first trader and quant reviews (14 Dec 2026). Nothing is bui
 - Commodities and forex: not now (a rank among peers, at the Sets step).
 - SPY is added to the certification price data (to 29 Oct 2024 only) in the app's convention before certification.
 - Must-pass (tolerance 1 pp): ETH-USD 12 May 2021: change_6m +171.9%. ETH-USD 1 Sep 2019: change_6m -50.2%.
-  NVDA against SPY on 20 Oct 2023: change_12m fixed once SPY is in the data, before the first certification run.
+  NVDA against SPY (both unadjusted, fetched 15 Dec 2026, cut at 29 Oct 2024): 20 Oct 2023 change_12m +194.5%, above
+  its 200 average; 14 Oct 2022 change_12m -36.1%, below it.
 
 ## 4. Dates
 

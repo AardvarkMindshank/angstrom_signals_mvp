@@ -308,6 +308,23 @@ def test_relative_strength_unknown_when_the_benchmark_is_late():
     assert abroad.available_at >= late.index[-1].isoformat()[:10] + "T20"       # once New York has closed too
 
 
+BENCH = Path(os.environ.get("PHASE5_BENCH", "/nonexistent"))     # SPY and NVDA unadjusted, cut at 29 Oct 2024
+
+
+@pytest.mark.skipif(not BENCH.is_dir(), reason="PHASE5_BENCH (unadjusted SPY and NVDA) not set")
+@pytest.mark.parametrize("on,change_12m,above", [("2023-10-20", 194.5, True), ("2022-10-14", -36.1, False)])
+def test_relative_strength_shares_must_pass(on, change_12m, above):
+    """Both sides in the app's convention (splits adjusted, dividends left out), fetched on 15 Dec 2026."""
+    global PRICES
+    keep, PRICES = PRICES, BENCH
+    try:
+        nvda, spy = _prices("NVDA"), _prices("SPY")
+    finally:
+        PRICES = keep
+    v = _run("strength.relative", nvda, kind="equity", asset="NVDA", on=on, others={"SPY": spy}).value
+    assert abs(v["change_12m"] - change_12m) <= 1.0 and v["above_200_average"] is above
+
+
 @needs_prices
 @pytest.mark.parametrize("on,change_6m", [("2021-05-12", 171.9), ("2019-09-01", -50.2)])
 def test_relative_strength_must_pass(on, change_6m):
