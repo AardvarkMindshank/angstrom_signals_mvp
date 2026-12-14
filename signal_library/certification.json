@@ -1,5 +1,5 @@
 {
- "code_sha256": "783c38b2aad7a761c9513e6b0b7707eed1cff6324b56a52465f7593217aa8164",
+ "code_sha256": "7974339b5b53db5d96347c1b52c7e3de80046d069606353d700519fef47bf33e",
  "cutoffs_per_dataset_minimum": 50,
  "datasets": [
   {
@@ -4566,7 +4566,7 @@
   },
   "strength.relative@1": {
    "1D": {
-    "algorithm": "not_certified",
+    "algorithm": "certified",
     "checks": {
      "cache": 142,
      "poison": 684,
@@ -4583,15 +4583,14 @@
      "synthetic-crypto-s11": 51,
      "synthetic-equity-s23": 58
     },
-    "failures": 35,
-    "reason": "synthetic-equity-s23 T=2024-01-26T21:00:01+00:00 reference: .available_at: None vs 2024-01-27T00:00:00+00:00",
+    "failures": 0,
+    "reason": null,
     "result_statuses": {
-     "error": 35,
      "insufficient_data": 191,
-     "ok": 116
+     "ok": 151
     },
-    "slice_equivalent": false,
-    "slice_reason": "synthetic-equity-s23 T=2024-01-26T21:00:01+00:00: .available_at: different kinds of value"
+    "slice_equivalent": true,
+    "slice_reason": null
    }
   },
   "structure.breaks@1": {
