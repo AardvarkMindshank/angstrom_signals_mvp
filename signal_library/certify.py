@@ -338,7 +338,7 @@ def _reference_worker(job: dict) -> list[dict]:
                 raw = others[asset][tf]
                 if raw is None:
                     return {"error": f"No {asset} candles had closed by {as_of}."}
-                return {"frame": raw.assign(forming=False), "source": "reference"}
+                return {"frame": raw.assign(forming=False), "source": "reference", "session": job["sessions"].get(tf)}
             return frames.get(tf) or {"error": f"No {tf} candles."}
 
         rows = step.get("flows")

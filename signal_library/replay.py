@@ -349,7 +349,8 @@ class ReplayContext(DataContext):
             else:
                 begin, stop = window_positions(history, self.as_of)
                 raw = history.raw.iloc[begin:stop]
-                self._memo[key] = ({"frame": raw.assign(forming=False), "source": history.source.get("provider", "")}
+                self._memo[key] = ({"frame": raw.assign(forming=False), "source": history.source.get("provider", ""),
+                                    "session": history.session}
                                    if len(raw) else {"error": f"No {asset_id} candles had closed by {self.as_of}."})
                 if len(raw):                         # the record shows the benchmark's cut too
                     self.replay.inputs[(f"{self.kind}:{asset_id}", timeframe, self.as_of.value, "benchmark")] = {
