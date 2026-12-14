@@ -7206,6 +7206,9 @@
        "adx_change_5": 1.086261,
        "candles_in_state": 8,
        "change_pending": false,
+       "di_direction": null,
+       "minus_di": null,
+       "plus_di": null,
        "state": "trending",
        "straightness": 0.239
       }
@@ -7703,6 +7706,9 @@
          "adx_change_5": 1.086261,
          "candles_in_state": 8,
          "change_pending": false,
+         "di_direction": null,
+         "minus_di": null,
+         "plus_di": null,
          "state": "trending",
          "straightness": 0.239
         }
@@ -11532,6 +11538,9 @@
     "adx_change_5": 1.086261,
     "candles_in_state": 8,
     "change_pending": false,
+    "di_direction": null,
+    "minus_di": null,
+    "plus_di": null,
     "state": "trending",
     "straightness": 0.239
    }
@@ -11569,6 +11578,9 @@
     "adx_change_5": 1.086261,
     "candles_in_state": 8,
     "change_pending": false,
+    "di_direction": null,
+    "minus_di": null,
+    "plus_di": null,
     "state": "trending",
     "straightness": 0.239
    }
@@ -11606,6 +11618,9 @@
     "adx_change_5": 1.086261,
     "candles_in_state": 8,
     "change_pending": false,
+    "di_direction": null,
+    "minus_di": null,
+    "plus_di": null,
     "state": "trending",
     "straightness": 0.239
    }
@@ -11643,6 +11658,9 @@
     "adx_change_5": 1.086261,
     "candles_in_state": 8,
     "change_pending": false,
+    "di_direction": null,
+    "minus_di": null,
+    "plus_di": null,
     "state": "trending",
     "straightness": 0.239
    }
@@ -11680,6 +11698,9 @@
     "adx_change_5": 1.086261,
     "candles_in_state": 8,
     "change_pending": false,
+    "di_direction": null,
+    "minus_di": null,
+    "plus_di": null,
     "state": "trending",
     "straightness": 0.239
    }
