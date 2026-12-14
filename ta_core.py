@@ -56,6 +56,37 @@ def atr(frame: pd.DataFrame, length: int = 14) -> pd.Series:
     return wilder(true_range(frame), length)
 
 
+def dmi(frame: pd.DataFrame, length: int = 14, adx_smoothing: int = 14) -> pd.DataFrame:
+    """TradingView's ta.dmi: +DI, -DI and ADX with Wilder smoothing (phase 5, 14 Dec 2026). Up move = high - previous
+    high, down move = previous low - low; +DM is the up move when it is larger than the down move and positive (else
+    0), -DM likewise, so when they are equal neither counts. Columns plus_di, minus_di, adx."""
+    up = frame["high"].diff()
+    down = -frame["low"].diff()
+    plus_dm = up.where((up > down) & (up > 0), 0.0).where(up.notna())
+    minus_dm = down.where((down > up) & (down > 0), 0.0).where(down.notna())
+    tr = wilder(true_range(frame), length)
+    plus = (100 * wilder(plus_dm, length) / tr).ffill()           # TradingView's fixnan
+    minus = (100 * wilder(minus_dm, length) / tr).ffill()
+    total = (plus + minus).replace(0, 1)
+    adx = 100 * wilder((plus - minus).abs() / total, adx_smoothing)
+    return pd.DataFrame({"plus_di": plus, "minus_di": minus, "adx": adx}, index=frame.index)
+
+
+def mfi(frame: pd.DataFrame, length: int = 14) -> pd.Series:
+    """TradingView's ta.mfi(hlc3, length) (phase 5, 14 Dec 2026). Typical price = (high + low + close) / 3; its money
+    flow (typical price x volume) is positive when the typical price rose from the candle before, negative when it
+    fell, neither when unchanged. 100 - 100 / (1 + positive sum / negative sum) over `length` candles; 100 when the
+    negative sum is 0 and the positive sum isn't; NaN (Unknown) when both are 0."""
+    typical = (frame["high"] + frame["low"] + frame["close"]) / 3
+    flow = typical * frame["volume"].astype(float)
+    change = typical.diff()
+    up = flow.where(change > 0, 0.0).where(change.notna()).rolling(length).sum()
+    down = flow.where(change < 0, 0.0).where(change.notna()).rolling(length).sum()
+    out = 100 - 100 / (1 + up / down.replace(0, np.nan))
+    out = out.where(~((down == 0) & (up > 0)), 100.0)
+    return out.where(~((down == 0) & (up == 0)))
+
+
 def ema(series: pd.Series, length: int) -> pd.Series:
     """TradingView's ta.ema: alpha 2 / (length + 1), started from the first value; shown from `length` values on."""
     return series.ewm(span=length, adjust=False, min_periods=length).mean()

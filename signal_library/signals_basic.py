@@ -88,10 +88,14 @@ def trend_direction(ctx, timeframe, params):
                  "and its change over 5 candles; candles_in_state = closed candles since the state was confirmed, "
                  "counted within the last 120 (120 means at least that long); straightness = Kaufman's efficiency "
                  "ratio over 20 candles (net move / the sum of every candle's move: 0 = choppy, 1 = a straight "
-                 "line). The asset page's Regime box reads this signal."),
+                 "line). plus_di and minus_di: TradingView's ta.dmi(14, 14) (+DI, -DI); di_direction = up when +DI "
+                 "exceeds -DI by more than 0.5, down when -DI exceeds +DI by more than 0.5, otherwise level; the DI "
+                 "fields need 100 closed candles (Wilder smoothing settles slowly) and are Unknown on commodities "
+                 "until futures rolls are smoothed. The asset page's Regime box reads this signal."),
     interpretation=("Whether the asset is trending or ranging on this timeframe, and how cleanly. ADX can still read "
                     "strong after a sharp V-shaped turn while straightness reads choppy. Which way it trends is "
-                    "Trend direction. Descriptive."),
+                    "Trend direction; di_direction says which side has been pushing harder, and is usually read only "
+                    "when ADX is 20-25 or higher (on its own it flips often). Descriptive."),
     limitations=("ADX thresholds are conventions; ADX says how strong a move is, not which way. ADX lags: it rises "
                  "late and stays high after a move ends. On continuous futures, roll days can make ADX jump."),
     params={"confirm": Param(3, "int", 1, 10, doc="closed candles a new state must hold before it is accepted")},
@@ -112,7 +116,8 @@ def regime_state(ctx, timeframe, params):
     straight = efficiency_ratio(frame["close"], 20)
     value = {"state": state, "change_pending": table["raw"].iloc[-1] not in (None, state),
              "adx": _num(adx.iloc[-1]), "adx_change_5": _num(adx.iloc[-1] - adx.iloc[-6]) if len(adx) > 6 else None,
-             "candles_in_state": held, "straightness": None if straight is None else round(straight, 3)}
+             "candles_in_state": held, "straightness": None if straight is None else round(straight, 3),
+             **_di_fields(frame, ctx)}
     return SignalResult(
         ref={}, subject=ctx.subject, status=OK, confirmation=CONFIRMED, value=value,
         observed_at=observed, available_at=available,
@@ -120,6 +125,35 @@ def regime_state(ctx, timeframe, params):
                   "thresholds": {"trend_adx": regime_rules.TREND_ADX, "range_adx": regime_rules.RANGE_ADX}},
         provenance=[loaded.get("source") or YAHOO],
     )
+
+
+DI_MIN_CANDLES = 100        # Wilder smoothing needs time to settle (phase 5 brief, A1)
+DI_LEVEL_BAND = 0.5         # +DI and -DI closer than this: level
+
+
+def _di_fields(frame: pd.DataFrame, ctx) -> dict:
+    """+DI, -DI and which side is pushing harder (phase 5, 14 Dec 2026). Unknown (None) under DI_MIN_CANDLES closed
+    candles and on commodities (continuous futures jump at each roll until back-adjustment is built)."""
+    plus, minus = frame.get("plus_di"), frame.get("minus_di")
+    if plus is None or minus is None or len(frame) < DI_MIN_CANDLES or is_commodity(ctx):
+        return {"plus_di": None, "minus_di": None, "di_direction": None}
+    p, m = _num(plus.iloc[-1]), _num(minus.iloc[-1])
+    if p is None or m is None:
+        return {"plus_di": None, "minus_di": None, "di_direction": None}
+    direction = "up" if p - m > DI_LEVEL_BAND else "down" if m - p > DI_LEVEL_BAND else "level"
+    return {"plus_di": round(p, 2), "minus_di": round(m, 2), "di_direction": direction}
+
+
+ROLLS = "Unknown for commodities until futures rolls are smoothed (phase 5)."
+
+
+def is_commodity(ctx) -> bool:
+    """Commodities read continuous futures, which jump at each roll until back-adjustment is built (phase 5)."""
+    try:
+        import cf_markets
+        return cf_markets.market_of(ctx.asset_id) == "commodity"
+    except Exception:
+        return False
 
 
 def efficiency_ratio(close: pd.Series, n: int) -> float | None:

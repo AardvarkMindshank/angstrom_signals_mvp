@@ -103,7 +103,7 @@ Version 2 after the first trader and quant reviews (14 Dec 2026). Nothing is bui
 ### A5. Rate gap: wording only (no new field)
 - The rate-gap signal already answers the gap itself (`gap`). Version 1 of this brief misdescribed it; corrected here:
   the Fed and ECB rates stored are policy rates, the others are the OECD 3-month interbank rate, monthly and published
-  weeks late; Unknown after 150 days, as today.
+  weeks late; Unknown after 120 days, as the signal does today.
 - Changes: the help text calls it "the interest gap in your favour (+) or against you (-) when holding the pair", says
   that the others are interbank rates, and that eToro's overnight fee is separate and usually still a charge; the
   forex momentum and breakout help says spot prices leave out this carry.

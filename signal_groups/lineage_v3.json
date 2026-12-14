@@ -59,6 +59,10 @@
       "price",
       "volume"
     ],
+    "volume.mfi": [
+      "price",
+      "volume"
+    ],
     "volume.relative": [
       "volume"
     ],

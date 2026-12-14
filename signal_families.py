@@ -34,7 +34,7 @@ FAMILIES = (
     ]),
     ("volume", mark("Volume and money flow"), mark("Is real money behind the move?"), [
         (mark("Volume"), mark("Is trading heavier than usual?"), ["volume.relative"]),
-        (mark("Money flow"), mark("Whether volume backs the rises or the falls"), ["obv.balance", "volume.cmf", "volume.heavy_candle"]),
+        (mark("Money flow"), mark("Whether volume backs the rises or the falls"), ["obv.balance", "volume.cmf", "volume.mfi", "volume.heavy_candle"]),
     ]),
     ("structure", mark("Structure"), mark("Where are the price levels that matter?"), [
         (mark("Support and resistance"), mark("Near a level where price turned before"), ["levels.zones"]),

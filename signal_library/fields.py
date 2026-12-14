@@ -49,7 +49,12 @@ FIELDS: dict[str, dict[str, dict]] = {
                   "cross_up_ago": num(CANDLES_AGO, 0), "cross_down_ago": num(CANDLES_AGO, 0)},
     "candle.shape@1": {"colour": label("green", "red", "flat"), "close_vs_previous": label("higher", "lower", "same"),
                        "body_vs_average": num("times the average body", 0),
-                       "body_share_of_range": num("share of the candle's range", 0, 1)},
+                       "body_share_of_range": num("share of the candle's range", 0, 1),
+                       "engulfing": label("up", "down", "none"),
+                       "engulfing_body_ratio": num("times the average body before it", 0),
+                       "pin_bar": label("up", "down", "none"),
+                       **{f"{name}_ago": num(CANDLES_AGO, 0, 19)
+                          for name in ("engulfing_up", "engulfing_down", "pin_up", "pin_down")}},
     "volatility.atr_trend@1": {"atr": num("price", 0), "atr_pct": num("% of price", 0),
                                "atr_pct_percentile": num("percentile", 0, 100),
                                "ratio": num("times its average ATR", 0), "expanding": YES_NO},
@@ -127,6 +132,7 @@ FIELDS: dict[str, dict[str, dict]] = {
     "trend.direction@1": {"": DIRECTION},
     "momentum.direction@1": {"": DIRECTION},
     "volume.cmf@1": {"": num("Chaikin money flow", -1, 1)},
+    "volume.mfi@1": {"mfi": num("Money Flow Index", 0, 100), "zone": label("overbought", "oversold", "neutral")},
     "structure.swings@1": {"structure": DIRECTION, "swings": _other("list of swings"), "tentative": _other("swing"),
                            "last_swing_high": num("price", 0), "last_swing_low": num("price", 0), "close": num("price", 0),
                            "below_last_high_pct": num("% below the last swing high"),
@@ -152,7 +158,9 @@ FIELDS: dict[str, dict[str, dict]] = {
     # ---- whole-value readings used by the provided library (agreed plan, Stage A)
     "regime.state@1": {"state": label("trending", "ranging", "transitional"), "change_pending": YES_NO,
                        "adx": num("ADX", 0, 100), "adx_change_5": num("ADX points"),
-                       "candles_in_state": num("candles", 0), "straightness": num("0 = choppy, 1 = straight", 0, 1)},
+                       "candles_in_state": num("candles", 0), "straightness": num("0 = choppy, 1 = straight", 0, 1),
+                       "plus_di": num("+DI", 0, 100), "minus_di": num("-DI", 0, 100),
+                       "di_direction": label("up", "down", "level")},
     # ---- daily positioning (crypto; Coinalyze daily series)
     # ---- hourly positioning (crypto; Coinalyze hourly series and the liquidation-level estimate, 7 Dec 2026)
     "positioning.liquidations@1": {

@@ -132,11 +132,18 @@ def positioning(ctx, timeframe, params):
     return _from_file(ctx, "positioning", 14, lambda d: {"percentile": d.get("percentile"), "long_pct": d.get("long_pct")})
 
 
-@signal(id="drivers.rate_gap", version=1, name="Rate gap trend", requires=("drivers",), **COMMON,
+@signal(id="drivers.rate_gap", version=1, name="Rate gap trend", requires=("drivers",),
+        **{**COMMON, "limitations": COMMON["limitations"] + (
+            " Only the Fed and ECB rates are policy rates; the others are the 3-month interbank rate (OECD, monthly, "
+            "published weeks late). Unknown after 120 days without a new value.")},
         calculation=("The interest-rate gap between a pair's two currencies (base minus quote: the Fed's target, the "
                      "ECB's deposit rate, others the 3-month interbank rate, from FRED) and its change over 3 months: "
                      "one point of widening = +100, narrowing = −100."),
-        interpretation="Whether the rates are moving in the pair's favour (+) or against it (−). Currency pairs only.",
+        interpretation=("gap: the interest gap in your favour (+) or against you (−) when holding the pair (buying the "
+                        "first currency); reversed for a short. change_3m: whether it is moving in the pair's favour (+) "
+                        "or against it (−). eToro's overnight fee is set by eToro and is usually still a charge even "
+                        "when the gap is in your favour. Price trends on currency pairs leave this carry out. Currency "
+                        "pairs only."),
         polarity="positive = the gap widening in the base currency's favour")
 def rate_gap(ctx, timeframe, params):
     return _from_file(ctx, "rates", 120, lambda d: {"gap": d.get("gap"), "change_3m": d.get("change_3m")})

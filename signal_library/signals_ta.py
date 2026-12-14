@@ -14,13 +14,14 @@ import numpy as np
 import pandas as pd
 
 import regime as regime_rules
+import ta_core
 
 from . import swings as sw
 from .core import (
     CONFIRMED, DIRECTION, EVENTS, INSUFFICIENT, LEVELS, NUMERIC, OBSERVATION, OK,
     REGISTRY, SCOPE_ASSET, TIMEFRAMES, Param, SignalRef, SignalResult, iso, signal,
 )
-from .signals_basic import NO_VOLUME, YAHOO, _num, bar_times, closed_candles, no_volume
+from .signals_basic import NO_VOLUME, ROLLS, YAHOO, _num, bar_times, closed_candles, is_commodity, no_volume
 
 PIVOT_PARAMS = {
     "left": Param(5, "int", 2, 20, doc="bars before a swing point that must be lower (highs) / higher (lows)"),
@@ -427,6 +428,41 @@ def volume_cmf(ctx, timeframe, params):
     return _ok(ctx, loaded, timeframe, frame, None if value is None else round(value, 4),
                {"cmf_5_candles_ago": _num(cmf.iloc[-6]) if len(cmf) > 6 else None,
                 "obv_direction_same_window": obv_dir})
+
+
+@signal(
+    id="volume.mfi", version=1, name="Money Flow Index (14)", category="volume",
+    output=OBSERVATION, unit="mixed (labelled fields)", scope=SCOPE_ASSET, timeframes=TIMEFRAMES, requires=("candles",),
+    params={"length": Param(14, "int", 5, 100, doc="candles summed"),
+            "upper": Param(80, "int", 50, 95, doc="overbought at or above"),
+            "lower": Param(20, "int", 5, 50, doc="oversold at or below")},
+    calculation=("TradingView's ta.mfi(hlc3, length) on closed candles: typical price = (high + low + close) / 3; money "
+                 "flow = typical price x volume, positive when the typical price rose from the candle before, negative "
+                 "when it fell, neither when unchanged; mfi = 100 - 100 / (1 + positive sum / negative sum) over "
+                 "`length` candles (100 when nothing fell). zone = overbought at or above `upper`, oversold at or below "
+                 "`lower`, otherwise neutral."),
+    interpretation=("A volume-weighted RSI: whether money has been flowing in on rising candles or out on falling "
+                    "ones. Overbought is not a sell signal: in strong trends (often crypto) it can stay overbought for "
+                    "weeks. Descriptive."),
+    limitations=("Needs volume on every candle: Unknown for forex and for any window with a candle without volume. "
+                 "Yahoo's crypto volume is in dollars, so price counts twice: the zones still work, but the value won't "
+                 "match TradingView exactly on coins. Unknown on commodities until futures rolls are smoothed."),
+)
+def volume_mfi(ctx, timeframe, params):
+    n = params["length"]
+    frame, loaded, failed = closed_candles(ctx, timeframe, n + 1)
+    if failed:
+        return failed
+    if is_commodity(ctx):
+        return SignalResult(ref={}, subject=ctx.subject, status=INSUFFICIENT, notes=[ROLLS])
+    window = frame["volume"].iloc[-n:].astype(float)
+    if window.isna().any() or (window <= 0).any():
+        return SignalResult(ref={}, subject=ctx.subject, status=INSUFFICIENT, notes=[NO_VOLUME])
+    value = _num(ta_core.mfi(frame, n).iloc[-1])
+    if value is None:
+        return SignalResult(ref={}, subject=ctx.subject, status=INSUFFICIENT, notes=["No money moved in the window."])
+    zone = ("overbought" if value >= params["upper"] else "oversold" if value <= params["lower"] else "neutral")
+    return _ok(ctx, loaded, timeframe, frame, {"mfi": round(value, 2), "zone": zone}, dict(params))
 
 
 @signal(

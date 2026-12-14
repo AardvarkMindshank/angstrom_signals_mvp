@@ -39,7 +39,8 @@ def test_regime_evidence_is_gone_and_regime_adx_owns_its_answers():
         sl.REGISTRY.get("regime.observation", 1)
     r = _run("regime.state", _frame())
     assert r.status == "ok"
-    assert set(r.value) == {"state", "change_pending", "adx", "adx_change_5", "candles_in_state", "straightness"}
+    assert set(r.value) == {"state", "change_pending", "adx", "adx_change_5", "candles_in_state", "straightness",
+                            "plus_di", "minus_di", "di_direction"}
     assert r.value["state"] in ("trending", "ranging", "transitional")
     assert 0 <= r.value["straightness"] <= 1 and 1 <= r.value["candles_in_state"] <= 120
 

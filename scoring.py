@@ -84,12 +84,10 @@ def calculate_indicators(df: pd.DataFrame) -> pd.DataFrame:
                 df[f"sma_{length}"] = values
 
     def adx():
-        adx_df = ta.adx(high, low, close, length=14)
-        if adx_df is None or adx_df.empty:
-            return
-        column = find_column(adx_df, "ADX_")
-        if column:
-            df["adx"] = adx_df[column]
+        # TradingView's ta.dmi in ta_core (phase 5, 14 Dec 2026; was pandas_ta, which isn't pinned and switches maths
+        # when TA-Lib is installed). +DI and -DI are kept for the Regime signal.
+        values = ta_core.dmi(df, 14, 14)
+        df["adx"], df["plus_di"], df["minus_di"] = values["adx"], values["plus_di"], values["minus_di"]
 
     def macd():
         line = ta_core.ema(close, 12) - ta_core.ema(close, 26)    # TradingView's MACD (ta_core EMA, 13 Dec 2026)
