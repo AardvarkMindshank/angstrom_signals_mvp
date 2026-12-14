@@ -4540,14 +4540,14 @@
   "Relative strength": "相对强度",
   "Doing better or worse than its market": "比其所在市场表现更好还是更差",
   "Breakout (Donchian channel)": "突破（Donchian 通道）",
-  "Whether price has broken out of its recent range, which way the last breakout went, and how far it is from the range's edges. After an upside breakout to_high_pct is negative (the close is above the old high). 20 candles is the classic short channel; on crypto and forex 55 chops less for trend-following. Descriptive.": "价格是否已突破近期区间、最近一次突破朝哪个方向，以及距区间上下沿有多远。向上突破后 to_high_pct 为负（收盘价高于原来的高点）。20 根 K 线是经典的短周期通道；在加密货币和外汇上做趋势跟随时，55 根的假信号更少。仅为描述。",
   "12-month momentum": "12 个月动量",
-  "Whether the asset has risen or fallen over the past year, and how big that move is for this asset (move_in_volatility lets a quiet share be compared with a volatile coin; use it rather than return_pct when comparing assets). With the 12-1 setting a share can read down after a strong last month, because that month is left out. The 10-month average changes only once a month. Descriptive.": "该资产过去一年是涨是跌，以及这一走势对该资产来说幅度有多大（move_in_volatility 可以把走势平稳的股票和波动剧烈的币放在一起比较；比较不同资产时请用它而不是 return_pct）。使用 12-1 设置时，即使最近一个月走强，股票也可能显示为下跌，因为那个月不计入。10 个月均线每月只变动一次。仅为描述。",
   "Relative strength (vs S&P 500 or Bitcoin)": "相对强度（对比 S&P 500 或 Bitcoin）",
   "Whether the asset has been doing better (+) or worse (-) than its market. Stronger than the S&P 500 can mean falling less than the S&P 500. Descriptive.": "该资产相对其所在市场表现更好 (+) 还是更差 (-)。强于 S&P 500 也可能意味着比 S&P 500 跌得少。仅为描述。",
   "Not for Commodities yet: futures rolls are not smoothed": "暂不适用于大宗商品：期货换月未做平滑处理",
   "Equities and crypto only": "仅限股票和加密货币",
   "What the last candle did, and whether it is an engulfing candle or a pin bar. Patterns time an entry inside a setup other signals find; on their own they have little or no edge (a pin bar at support is a Group: pin bar + a level signal). A strong green candle has body_vs_average above 1. Descriptive.": "最近一根 K 线的表现，以及它是否为吞没 K 线或 Pin Bar。K 线形态用于在其他信号找到的交易形态中把握入场时机；单独使用时几乎没有或完全没有优势（支撑位上的 Pin Bar 就是一个 Group：Pin Bar + 一个价位信号）。强阳线的 body_vs_average 大于 1。仅为描述。",
   "Trending or ranging on this timeframe, and how cleanly. di_direction: which side has pushed harder; read it only when ADX is 20-25 or higher (on its own it flips often). Which way it trends is Trend direction. ADX can still read strong after a sharp V-shaped turn while straightness reads choppy. Descriptive.": "在此时间周期上是趋势还是震荡，以及走得有多干净。di_direction：哪一方推动得更用力；只在 ADX 达到 20-25 或更高时才看（单独看时经常翻转）。趋势朝哪个方向由趋势方向表示。在急剧的 V 形反转之后，即使直线度显示杂乱，ADX 仍可能显示强劲。仅为描述。",
-  "Money Flow Index": "Money Flow Index"
+  "Money Flow Index": "Money Flow Index",
+  "Whether price closed beyond its recent range, which way the last breakout went, and how far it is from the edges. Breakouts often fail; on crypto and forex 55 candles chops less than 20. After an upside breakout to_high_pct is negative. from_52w_high_pct: daily only. Descriptive.": "价格是否收在近期区间之外、最近一次突破朝哪个方向，以及距上下沿有多远。突破经常失败；在加密货币和外汇上，55 根 K 线的假信号比 20 根少。向上突破后 to_high_pct 为负。from_52w_high_pct 仅限日线。仅为描述。",
+  "Up or down over the past year, and how big that is for this asset. Shares leave out the last month (12-1), so a share can read down after a strong month. Compare assets with move_in_volatility, not return_pct. The 10-month average changes once a month. Descriptive.": "过去一年是涨是跌，以及这对该资产来说幅度有多大。股票不计最近一个月（12-1），所以即使一个月走强，股票也可能显示为下跌。比较不同资产时请用 move_in_volatility，而不是 return_pct。10 个月均线每月变动一次。仅为描述。"
 }

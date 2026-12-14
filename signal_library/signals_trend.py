@@ -111,11 +111,9 @@ def faber(close: pd.Series, crypto: bool) -> dict | None:
                  "month_end_above_10m_average = the last completed month-end close against the average of the last "
                  "10 month-end closes, that one included (Faber 2007); a month still in progress never counts (for shares a "
                  "month whose last weekday is a holiday counts from the next month's first candle, one candle late)."),
-    interpretation=("Whether the asset has risen or fallen over the past year, and how big that move is for this "
-                    "asset (move_in_volatility lets a quiet share be compared with a volatile coin; use it rather "
-                    "than return_pct when comparing assets). With the 12-1 setting a share can read down after a "
-                    "strong last month, because that month is left out. The 10-month average changes only once a "
-                    "month. Descriptive."),
+    interpretation=("Up or down over the past year, and how big that is for this asset. Shares leave out the last "
+                    "month (12-1), so a share can read down after a strong month. Compare assets with "
+                    "move_in_volatility, not return_pct. The 10-month average changes once a month. Descriptive."),
     limitations=("Momentum is slow: it turns months after a top or a bottom. Prices leave out dividends (shares) and "
                  "the interest carry (forex). Needs 12 months of daily history (10 month-ends for the monthly "
                  "average). Unknown on commodities until futures rolls are smoothed."),
@@ -174,10 +172,9 @@ def _ago(flags: pd.Series, lookback: int):
                  "low / close - 1, in %; to_high_atr / to_low_atr = the same distances in ATR(14) of the candle "
                  "before. from_52w_high_pct (daily only) = close / the highest high of the 12 calendar months up to "
                  "and including the judged candle - 1, in % (0 at a new high)."),
-    interpretation=("Whether price has broken out of its recent range, which way the last breakout went, and how far "
-                    "it is from the range's edges. After an upside breakout to_high_pct is negative (the close is "
-                    "above the old high). 20 candles is the classic short channel; on crypto and forex 55 chops less "
-                    "for trend-following. Descriptive."),
+    interpretation=("Whether price closed beyond its recent range, which way the last breakout went, and how far it "
+                    "is from the edges. Breakouts often fail; on crypto and forex 55 candles chops less than 20. After "
+                    "an upside breakout to_high_pct is negative. from_52w_high_pct: daily only. Descriptive."),
     limitations=("Breakouts often fail, especially from narrow ranges and on 20 candles. Earnings gaps on shares "
                  "jump the channel. Unknown on commodities until futures rolls are smoothed."),
     polarity="up = closed above the channel",
@@ -307,4 +304,14 @@ def relative(ctx, timeframe, params):
         return _unknown(ctx, "Too little shared history with the benchmark.")
     value = {f"change_{m}m": _r(rs[f"change_{m}m"], 2) for m in RS_MONTHS}
     value["above_200_average"] = rs["above_200_average"]
-    return _ok(ctx, loaded, timeframe, frame, value, {"benchmark": bench, "ratio_date": rs["date"].date().isoformat()})
+    result = _ok(ctx, loaded, timeframe, frame, value, {"benchmark": bench, "ratio_date": rs["date"].date().isoformat()})
+    # known only once both closes are in: the later of the asset's close and the benchmark's on that day
+    same_day = bframe.index[_naive(bframe.index).normalize() == rs["date"]]
+    if len(same_day):
+        import chart_data
+        from .core import iso
+        bench_end = chart_data.candle_end(pd.Timestamp(same_day[-1]), timeframe,
+                                          "crypto" if ctx.kind == "crypto" else "equity", other.get("session"))
+        if iso(bench_end) > result.available_at:
+            result.available_at = iso(bench_end)
+    return result

@@ -305,6 +305,7 @@ def test_relative_strength_unknown_when_the_benchmark_is_late():
     abroad = _run("strength.relative", f, kind="equity", asset="7203.T", others={"SPY": late})
     assert abroad.status == "ok" and abroad.evidence["ratio_date"] == str(late.index[-1].date())
     assert abroad.observed_at.startswith(str(late.index[-1].date()))         # labelled with the day it is about
+    assert abroad.available_at >= late.index[-1].isoformat()[:10] + "T20"       # once New York has closed too
 
 
 @needs_prices
