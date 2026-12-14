@@ -61,6 +61,113 @@ class _GZipButNotStreams(GZipMiddleware):
 app.add_middleware(_GZipButNotStreams, minimum_size=2000)  # the Pro chart's data shrinks about six times
 
 
+# ---- 🧠 memory watch (14 Dec 2026) ---------------------------------------------------------------------------------
+# The service restarted twice in four days at Render's 512 MB limit (Starter). Before changing anything, find what
+# grows. Log lines (counts and route patterns only, never a value from a request or a member):
+#  - at start-up and every 10 minutes: memory in use, the highest so far, Python's own count of memory blocks (memory
+#    in use climbing while the blocks stay flat means freed memory not handed back, not data kept), threads, and how
+#    many entries each store holds;
+#  - checked every 30 seconds: when memory is 350 MB or more (again only if it rose 10 MB, other requests are running,
+#    or 2 minutes passed), or 30 MB above the last line: the same, plus the requests running at that moment, so the request that tips it over is named even though Render then stops the service;
+#  - when one request leaves memory 40 MB higher: its route pattern. The first requests after a restart also load the
+#    calculation modules (about 85 MB) and are not to blame; with requests running at once a jump may be a neighbour's.
+# Read from /proc (Linux), so it costs next to nothing; elsewhere it reads 0 and says nothing.
+
+_in_flight: dict[int, dict] = {}          # id(scope) -> scope of each request running now
+
+
+def _memory_mb() -> tuple[int, int]:
+    """(in use now, highest so far) in MB, or (0, 0) where /proc isn't there."""
+    v = _proc_status()
+    return v.get("VmRSS", 0), v.get("VmHWM", 0)
+
+
+def _proc_status() -> dict[str, int]:
+    try:
+        with open("/proc/self/status") as f:
+            return {k: int(x.split()[0]) // 1024 for k, x in (line.split(":", 1) for line in f)
+                    if k in ("VmRSS", "VmHWM", "RssAnon")}
+    except Exception:
+        return {}
+
+
+class _MemoryJumps:
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope.get("type") != "http":
+            return await self.app(scope, receive, send)
+        before = _memory_mb()[0]
+        _in_flight[id(scope)] = scope
+        try:
+            return await self.app(scope, receive, send)
+        finally:
+            _in_flight.pop(id(scope), None)
+            after = _memory_mb()[0]
+            if before and after - before >= 40:
+                print(f"memory: +{after - before} MB during {scope.get('method')} {_route(scope)} (now {after} MB)",
+                      flush=True)
+
+
+app.add_middleware(_MemoryJumps)
+
+
+def _route(scope) -> str:
+    return getattr(scope.get("route"), "path", "?")
+
+
+def _store_counts() -> str:
+    counts = {k.strip("_"): len(v.data) for k, v in globals().items() if isinstance(v, Cache) and v.data}
+    counts.update(seen_tokens=len(_seen), asked_today=len(_asked))
+    try:
+        from service import orderbook as ob
+    except Exception:
+        ob = None
+    for sym in getattr(ob, "SYMBOLS", ()):
+        try:
+            counts[f"orderbook_{sym.lower()}_minutes"] = len(ob._minutes[sym])
+            counts[f"orderbook_{sym.lower()}_bands"] = sum(len(m.get("bids") or ()) + len(m.get("asks") or ())
+                                                           for m in list(ob._minutes[sym]))
+            counts[f"orderbook_{sym.lower()}_levels"] = len(ob._books[sym]["b"]) + len(ob._books[sym]["a"])
+        except Exception:
+            pass
+    return ", ".join(f"{k} {n}" for k, n in sorted(counts.items()) if n)
+
+
+def _memory_line(why: str) -> str:
+    v = _proc_status()
+    running = sorted(f"{sc.get('method')} {_route(sc)}" for sc in list(_in_flight.values()))
+    return (f"memory ({why}): {v.get('VmRSS', 0)} MB in use (highest {v.get('VmHWM', 0)} MB, data {v.get('RssAnon', 0)} "
+            f"MB), {sys.getallocatedblocks()} Python blocks, {threading.active_count()} threads; running: "
+            f"{', '.join(running) or 'none'}; stores: {_store_counts() or 'empty'}")
+
+
+def _memory_log() -> None:
+    last, last_at, last_running = 0, 0.0, ""
+    while True:
+        try:
+            now = _memory_mb()[0]
+            running = ",".join(sorted(_route(sc) for sc in list(_in_flight.values())))
+            if not last_at:
+                why = "start"
+            elif now >= 350 and (now - last >= 10 or running != last_running or time.time() - last_at >= 120):
+                why = "high"                 # held high: only when it rose, other requests run, or every 2 minutes
+            elif now and now < 350 and now - last >= 30:
+                why = "rising"
+            elif time.time() - last_at >= 600:
+                why = "every 10 min"
+            else:
+                why = ""
+            if why:
+                print(_memory_line(why), flush=True)
+                last, last_at, last_running = now, time.time(), running
+        except Exception as exc:
+            print(f"memory: not read ({type(exc).__name__})", flush=True)
+            last_at = last_at or time.time()
+        time.sleep(30)
+
+
 # ---- who is asking -------------------------------------------------------------------------------------------------
 
 class Member:
@@ -206,6 +313,7 @@ def _warm_up():
                 print(f"warm-up: {name} failed ({type(exc).__name__})", flush=True)
         print(f"warm-up: modules loaded in {time.time() - started:.1f}s", flush=True)
     threading.Thread(target=warm, daemon=True).start()
+    threading.Thread(target=_memory_log, daemon=True).start()
     try:          # the Tides signals read the daily record after 29 Oct 2024 from tides_daily (public read); without a
         import tides_store     # client they only saw the saved history and answered "stale" (12 Dec 2026)
         from supabase import create_client

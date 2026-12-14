@@ -488,3 +488,24 @@ def test_members_share_connections_but_never_a_sign_in(monkeypatch):
     [t.join() for t in work]
     assert Counter(seen) == {"Bearer TOKEN_A": 25, "Bearer TOKEN_B": 25}
     assert "authorization" not in svc._http.headers
+
+
+def test_memory_watch_reads_memory_and_names_only_route_patterns(capsys, monkeypatch):
+    """14 Dec 2026: the memory lines hold only names and numbers, and a jump names the route pattern, never a value."""
+    import sys as _sys
+
+    from fastapi.testclient import TestClient
+
+    import service.app as svc
+    if _sys.platform.startswith("linux"):
+        now, peak = svc._memory_mb()
+        assert now > 0 and peak >= now
+    monkeypatch.setattr(svc, "_signals_cache", svc.Cache(300))
+    svc._signals_cache.put(("member-id-123", "crypto"), {"rows": []})
+    line = svc._memory_line("start")
+    assert "member-id-123" not in line and "signals_cache 1" in line and "running: none" in line
+    readings = iter([(100, 100), (150, 150)])
+    monkeypatch.setattr(svc, "_memory_mb", lambda: next(readings, (150, 150)))
+    TestClient(svc.app).get("/health")
+    assert "memory: +50 MB during GET /health (now 150 MB)" in capsys.readouterr().out
+    assert not svc._in_flight
