@@ -326,6 +326,9 @@ not only before payments. All four tiers launch together; limits and names live 
    a live website with pricing, terms and a refund policy. The owner signs up; Claude prepares the website pages.
 3. **Data licences (important):** Yahoo Finance (via yfinance) does not allow commercial use. Before taking money,
    review every source's licence and plan licensed replacements, with options and costs for the owner's approval.
+   Include (Angus, 14 Dec 2026): a commercial source for upcoming earnings dates (Yahoo, Finnhub free and Alpha
+   Vantage free are personal use only; SEC filings cover past dates only), and the option of buying share price
+   history that includes companies that left the index (survivorship-free), for a decision before commercialisation.
 4. **Membership tiers in the app:** turn the planned free + 2–3 paid tiers into concrete limits, add a plan per
    account with feature checks, then connect Paddle so payments switch tiers automatically.
 5. **Beta roll-out:** the invite flow exists (request form, Drew's approval, NDA); still needed: the final NDA,
