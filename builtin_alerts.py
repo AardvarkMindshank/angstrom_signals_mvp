@@ -91,6 +91,15 @@ def rearm_doc(builtin: str, line: float) -> dict:
                 reading, "lte" if direction > 0 else "gte", direction * back)
 
 
+def reading_hash(builtin: str) -> str:
+    """A fingerprint of the reading's current Group. Each scan keeps a copy of that Group in its Sets, so when the
+    reading changes (a signal replaced in the engine rebuild, 14 Dec 2026) the copy is rewritten on the next sync."""
+    import hashlib
+    import json
+    body = sg.starter(READINGS[BUILTINS[builtin][0]])
+    return hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()[:16]
+
+
 BORDER_LINE = 20.0          # the scan's own Set (kept for the Prism record): "at least +20" / "at most -20"
 
 
@@ -112,7 +121,8 @@ def wanted(alert_config: dict) -> dict:
 def scan_row(owner, builtin: str, line: float, on: bool, crossings=()) -> dict:
     return {"owner_id": owner, "builtin": builtin, "name": name(builtin), "set_body": set_doc(builtin, line),
             "rearm": rearm_doc(builtin, line),
-            "set_source": {"builtin": builtin, "line": line, "mode": "borders", "crossings": list(crossings)},
+            "set_source": {"builtin": builtin, "line": line, "mode": "borders", "crossings": list(crossings),
+                           "reading_hash": reading_hash(builtin)},
             "schedule": SCHEDULE, "assets": ASSETS, "paused": False, "quiet_next": True,
             "notify": {"channel": "account" if on else "off", "on_yes": True, "on_no": False, "on_fail": False}}
 
@@ -129,10 +139,11 @@ def plan_sync(owner, existing: dict, alert_config: dict) -> tuple[list, list]:
         changes = {}
         source = scan.get("set_source") or {}
         if (float(source.get("line") or -1) != float(line) or source.get("mode") != "borders"
-                or list(source.get("crossings") or []) != list(crossings)):
+                or list(source.get("crossings") or []) != list(crossings)
+                or source.get("reading_hash") != reading_hash(builtin)):      # the reading itself changed
             changes.update(set_body=set_doc(builtin, line), rearm=rearm_doc(builtin, line),
                            set_source={"builtin": builtin, "line": line, "mode": "borders",
-                                       "crossings": list(crossings)},
+                                       "crossings": list(crossings), "reading_hash": reading_hash(builtin)},
                            set_version=int(scan.get("set_version") or 1) + 1)
         channel = (scan.get("notify") or {}).get("channel")
         if (channel == "off") == on:

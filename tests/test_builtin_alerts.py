@@ -241,3 +241,20 @@ def test_the_scan_reads_exactly_the_dashboard_numbers():
         assert row["rearm"] == ("yes" if dashboard * 100 <= 0 else "no")
         checked += 1
     assert checked > 10
+
+
+def test_a_changed_reading_rewrites_the_saved_copy_and_nothing_else():
+    # 14 Dec 2026: the scans keep a copy of the reading's Group; when the reading changes (a signal replaced), the
+    # next sync rewrites that copy once, keeping the member's lines, ticks and on/off
+    first, _ = ba.plan_sync("u1", {}, {"stretch_alert_on": True})
+    existing = {c["builtin"]: {**c, "id": c["builtin"], "set_version": 1} for c in first}
+    assert dict(ba.plan_sync("u1", existing, {"stretch_alert_on": True})[1]) == {}          # nothing changed
+    old = existing["stretch_up"]
+    old["set_source"] = {k: v for k, v in old["set_source"].items() if k != "reading_hash"}  # saved before 14 Dec
+    _, updates = ba.plan_sync("u1", existing, {"stretch_alert_on": True})
+    changes = dict(updates)
+    assert set(changes) == {"stretch_up"}
+    c = changes["stretch_up"]
+    assert c["set_version"] == 2 and c["set_source"]["reading_hash"] == ba.reading_hash("stretch_up")
+    assert c["set_source"]["crossings"] == old["set_source"]["crossings"] and "notify" not in c
+    assert "move.seven_day" not in str(c["set_body"]) and "price.change" in str(c["set_body"])
