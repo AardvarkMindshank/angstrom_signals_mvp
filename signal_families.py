@@ -19,6 +19,11 @@ FAMILIES = (
          ["trend.direction", "mtf.alignment", "ichimoku.position"]),
         (mark("Moving averages"), mark("Price or a fast average against a slow one"),
          ["ma.pair", "ma.line", "ma.position"]),
+        # phase 5 (approved by Angus, 14 Dec 2026)
+        (mark("Long-term momentum"), mark("Up or down over the past year, and how big that is for this asset"),
+         ["momentum.twelve_month"]),
+        (mark("Breakouts"), mark("Price closing beyond its recent range"), ["breakout.channel"]),
+        (mark("Relative strength"), mark("Doing better or worse than its market"), ["strength.relative"]),
     ]),
     ("momentum", mark("Momentum and stretch"), mark("Has it run too far, or is it turning?"), [
         (mark("Overbought / oversold"), mark("How far price has run"),

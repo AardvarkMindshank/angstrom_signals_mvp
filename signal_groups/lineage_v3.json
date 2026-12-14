@@ -63,6 +63,15 @@
       "price",
       "volume"
     ],
+    "momentum.twelve_month": [
+      "price"
+    ],
+    "breakout.channel": [
+      "price"
+    ],
+    "strength.relative": [
+      "price"
+    ],
     "volume.relative": [
       "volume"
     ],

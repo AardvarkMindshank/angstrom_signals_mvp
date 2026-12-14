@@ -1,8 +1,8 @@
-"""MarketNavi signal and Group tiles (9 Dec 2026): 26 pictures in one style (27 since 13 Dec 2026: the commodity and currency drivers; 28: the time of year), after Gemini's set, with ideas from
+"""MarketNavi signal and Group tiles (9 Dec 2026): 26 pictures in one style (27 since 13 Dec 2026: the commodity and currency drivers; 28: the time of year; 29-31 since 14 Dec 2026: long-term momentum, breakouts, relative strength), after Gemini's set, with ideas from
 ChatGPT (moving averages, money flow, analysts, the Stretch Group) and Grok (Sonar, the Trend Group).
 
 The style lives here once: line weight, fill strength, rounding and the family colours, so every tile matches and a
-change reaches all 26. Canvas 200 x 104; the top-left corner (x < 44, y < 28) stays clear for a timeframe badge;
+change reaches every tile. Canvas 200 x 104; the top-left corner (x < 44, y < 28) stays clear for a timeframe badge;
 Groups carry the gauge mark bottom right; no words.
 
     python3 build_tiles.py <out folder>
@@ -324,6 +324,39 @@ def t28():
     return page + rings + days + line(wave, c) + dot(wave[4][0], wave[4][1], c, 7)
 
 
+def t29():
+    """12-month momentum (phase 5): a ruler of twelve months along the bottom, the price a year ago as a solid level,
+    the path since then with the move shaded, and a bracket measuring how far it has come."""
+    c = FAM["trend"]
+    ruler = line([(28, 94), (160, 94)], GREY, THIN, op=0.5) + "".join(
+        line([(28 + 12 * i, 88), (28 + 12 * i, 94)], GREY, THIN, op=0.5) for i in range(12))
+    start = line([(28, 72), (172, 72)], GREY, THIN, op=0.6)
+    price = [(28, 72), (52, 78), (76, 62), (100, 66), (124, 48), (148, 40), (160, 30)]
+    bracket = (line([(176, 72), (176, 30)], c, THIN) + line([(171, 72), (181, 72)], c, THIN)
+               + line([(171, 30), (181, 30)], c, THIN))
+    return (ruler + area(price, c, base=72) + start + line(price, c) + dot(28, 72, c, 6, ring=True)
+            + dot(160, 30, c, 7) + bracket)
+
+
+def t30():
+    """Breakouts (phase 5): price swinging inside a channel made of its own highs and lows (two dashed edges it
+    touches), then closing through the top edge."""
+    c = FAM["trend"]
+    edges = (line([(24, 40), (150, 40)], GREY, THIN, dash="7 6") + line([(24, 82), (150, 82)], GREY, THIN, dash="7 6"))
+    p = [(26, 62), (44, 42), (64, 80), (84, 42), (104, 80), (126, 50), (146, 34), (176, 22)]
+    return edges + line(p, c) + arrow(p, c) + dot(138.5, 40, c, 7)
+
+
+def t31():
+    """Relative strength (phase 5): two lines from one start, this asset (blue) pulling ahead of its market (grey),
+    the lead between them shaded."""
+    c = FAM["trend"]
+    bench = [(26, 86), (70, 72), (110, 74), (150, 64), (176, 62)]
+    mine = [(26, 86), (70, 66), (110, 52), (150, 36), (176, 26)]
+    lead = path("M26,86 L70,66 L110,52 L150,36 L176,26 L176,62 L150,64 L110,74 L70,72 Z", c, w=0, fill=c, fop=FILL)
+    return lead + line(bench, GREY, THIN + 1) + line(mine, c) + arrow(mine, c)
+
+
 TILES = {
     "01-trend-direction": t01, "02-moving-averages": t02, "03-overbought-oversold": t03, "04-macd": t04,
     "05-price-action": t05, "06-divergence": t06, "07-sonar": t07, "08-volume": t08, "09-money-flow": t09,
@@ -332,6 +365,7 @@ TILES = {
     "18-squeeze-crowding": t18, "19-analysts": t19, "20-insiders": t20, "21-after-earnings": t21,
     "22-group-trend": t22, "23-group-stretch": t23, "24-group-flow": t24, "25-group-trend-agreement": t25,
     "26-group-reversal-evidence": t26, "27-commodity-drivers": t27, "28-time-of-year": t28,
+    "29-long-term-momentum": t29, "30-breakouts": t30, "31-relative-strength": t31,
 }
 
 if __name__ == "__main__":

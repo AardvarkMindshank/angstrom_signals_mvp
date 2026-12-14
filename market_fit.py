@@ -42,7 +42,10 @@ def trend_only_words() -> str:
     return t("Commodities and Forex: the Trend funnel only, for now")
 
 NEEDS_VOLUME = {"volume.relative", "volume.cmf", "volume.heavy_candle", "obv.balance", "level.volume_profile",
-                "level.avwap"}
+                "level.avwap", "volume.mfi"}
+# Phase 5 (14 Dec 2026): Unknown on commodities until futures rolls are smoothed (continuous prices jump at each roll)
+NOT_YET_COMMODITIES = {"volume.mfi", "momentum.twelve_month", "breakout.channel"}
+NOT_FOR_FOREX = {"strength.relative"}           # shares against the S&P 500, coins against Bitcoin
 
 
 def _crypto_only() -> set[str]:
@@ -102,6 +105,10 @@ def reason(signal_id: str, market: str) -> str | None:
         return t("Equities only")
     if signal_id in CF_ONLY and market not in ("commodity", "forex"):
         return t("Commodities and Forex only")
+    if signal_id in NOT_YET_COMMODITIES and market == "commodity":
+        return t("Not for Commodities yet: futures rolls are not smoothed")
+    if signal_id in NOT_FOR_FOREX and market in ("commodity", "forex"):
+        return t("Equities and crypto only")
     return None
 
 

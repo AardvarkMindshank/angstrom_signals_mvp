@@ -336,6 +336,28 @@ class ReplayContext(DataContext):
         return {"frame": frame, "session": history.session, "source": history.source.get("provider", ""),
                 "source_quality": history.source.get("quality"), "limitations": history.source.get("limitations", [])}
 
+    def candles_of(self, asset_id: str, timeframe: str) -> dict:
+        """Another asset's candles as the live app would hold them at T (a benchmark; phase 5). Raw candles, closed
+        by T, with the same window as the subject's."""
+        if asset_id == self.asset_id:
+            return self.candles(timeframe)
+        key = ("candles_of", asset_id, timeframe)
+        if key not in self._memo:
+            history = self.replay.history(self.kind, asset_id, timeframe)
+            if not isinstance(history, CandleHistory):
+                self._memo[key] = {"error": (history or {}).get("error") or f"No {asset_id} {timeframe} candles."}
+            else:
+                begin, stop = window_positions(history, self.as_of)
+                raw = history.raw.iloc[begin:stop]
+                self._memo[key] = ({"frame": raw.assign(forming=False), "source": history.source.get("provider", "")}
+                                   if len(raw) else {"error": f"No {asset_id} candles had closed by {self.as_of}."})
+                if len(raw):                         # the record shows the benchmark's cut too
+                    self.replay.inputs[(f"{self.kind}:{asset_id}", timeframe, self.as_of.value, "benchmark")] = {
+                        "subject": f"{self.kind}:{asset_id}", "timeframe": timeframe, "cutoff": self.as_of.isoformat(),
+                        "candles": int(len(raw)), "first": raw.index[0].isoformat(), "last": raw.index[-1].isoformat(),
+                        "sha256": frame_hash(raw), "source": history.source, "path": "benchmark"}
+        return self._memo[key]
+
     def derivatives(self) -> dict:
         if self.replay.derivatives_source is None:
             return {"error": "Derivatives data is live only: no stored history exists to replay."}

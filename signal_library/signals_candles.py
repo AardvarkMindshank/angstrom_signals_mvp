@@ -20,16 +20,16 @@ import pandas as pd
 
 import ta_core
 from .core import OBSERVATION, OK, SCOPE_ASSET, TIMEFRAMES, Param, SignalResult, signal, INSUFFICIENT, CONFIRMED
-from .signals_basic import YAHOO, _num, bar_times, closed_candles, is_commodity
+from .signals_basic import ROLLS, YAHOO, _num, bar_times, closed_candles, is_commodity
 
 KINDS = ("EMA", "SMA")
 
 
-def _ok(ctx, loaded, timeframe, frame, value, evidence):
+def _ok(ctx, loaded, timeframe, frame, value, evidence, notes=None):
     observed, available = bar_times(ctx, loaded, timeframe, frame.index[-1])
     return SignalResult(ref={}, subject=ctx.subject, status=OK, confirmation=CONFIRMED, value=value,
                         observed_at=observed, available_at=available, evidence=evidence,
-                        provenance=[loaded.get("source") or YAHOO])
+                        provenance=[loaded.get("source") or YAHOO], notes=notes or [])
 
 
 def _r(x, digits=6):
@@ -168,14 +168,15 @@ def ma_pair(ctx, timeframe, params):
                  "Patterns (phase 5): engulfing = up when the previous candle closed down, this one closed up, its "
                  "body covers the previous body (open at or below the previous close, close at or above the previous "
                  "open), is strictly larger, and is at least the average body of the `average` candles before it (this "
-                 "one not counted); down is the mirror; engulfing_body_ratio = this body / that average. pin_bar = up "
+                 "one not counted); down is the mirror; engulfing_body_ratio = this body / that average, on an "
+                 "engulfing candle only. pin_bar = up "
                  "when the lower wick is at least two thirds of the range and the range is at least one ATR(14) of "
                  "the candle before; down when the upper wick is. *_ago = candles since the last one within 20 (0 = "
                  "this candle; empty when none in 20)."),
-    interpretation=("What the last candle did: a strong green candle has body_vs_average above 1 (bigger than usual). "
-                    "Engulfing candles and pin bars are triggers for timing an entry inside a setup other signals find "
-                    "(a pin bar at support is a Group: pin bar + a level signal); on their own they have little or no "
-                    "edge. Descriptive; one candle says little on its own."),
+    interpretation=("What the last candle did, and whether it is an engulfing candle or a pin bar. Patterns time an "
+                    "entry inside a setup other signals find; on their own they have little or no edge (a pin bar at "
+                    "support is a Group: pin bar + a level signal). A strong green candle has body_vs_average above 1. "
+                    "Descriptive."),
     limitations=("One candle is noisy, and gaps between sessions (shares) make the previous close less comparable; "
                  "earnings gaps distort patterns on shares. The crypto daily candle closes at 00:00 UTC, an arbitrary "
                  "cut, and the patterns depend on it. Patterns are Unknown on commodities until futures rolls are "
@@ -199,9 +200,11 @@ def candle_shape(ctx, timeframe, params):
         "body_vs_average": _r(body / avg_body) if avg_body else None,
         "body_share_of_range": _r(body / (h - l)) if h > l else None,
     }
-    value.update(candle_patterns(frame, n, None if is_commodity(ctx) else PATTERN_LOOKBACK))
+    commodity = is_commodity(ctx)
+    value.update(candle_patterns(frame, n, None if commodity else PATTERN_LOOKBACK))
     return _ok(ctx, loaded, timeframe, frame, value, {"open": o, "close": c, "previous_close": prev,
-                                                       "average_body": _r(avg_body), "average_of": n})
+                                                       "average_body": _r(avg_body), "average_of": n},
+               notes=[ROLLS + " (the pattern fields)"] if commodity else None)
 
 
 PATTERN_LOOKBACK = 20
@@ -241,7 +244,8 @@ def candle_patterns(frame: pd.DataFrame, average: int, lookback: int | None) -> 
         n = ta_core.candles_ago(f[col], lookback)
         return None if n >= lookback else n
     return {"engulfing": "up" if last["engulf_up"] else "down" if last["engulf_down"] else "none",
-            "engulfing_body_ratio": _r(_num(last["ratio"])) if _num(last["ratio"]) is not None else None,
+            "engulfing_body_ratio": (_r(_num(last["ratio"])) if (last["engulf_up"] or last["engulf_down"])
+                                     and _num(last["ratio"]) is not None else None),
             "pin_bar": "up" if last["pin_up"] else "down" if last["pin_down"] else "none",
             "engulfing_up_ago": ago("engulf_up"), "engulfing_down_ago": ago("engulf_down"),
             "pin_up_ago": ago("pin_up"), "pin_down_ago": ago("pin_down")}

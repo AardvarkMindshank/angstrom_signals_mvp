@@ -87,6 +87,39 @@ def mfi(frame: pd.DataFrame, length: int = 14) -> pd.Series:
     return out.where(~((down == 0) & (up == 0)))
 
 
+def donchian(frame: pd.DataFrame, length: int) -> pd.DataFrame:
+    """The Donchian channel of the `length` closed candles before each candle (the candle itself is not in its own
+    channel): columns high, low (phase 5, 14 Dec 2026)."""
+    return pd.DataFrame({"high": frame["high"].rolling(length).max().shift(1),
+                         "low": frame["low"].rolling(length).min().shift(1)}, index=frame.index)
+
+
+def close_on_or_before(close: pd.Series, when) -> tuple[pd.Timestamp | None, float | None]:
+    """(date, close) of the last candle on or before `when` (calendar-date look-backs, phase 5)."""
+    earlier = close[close.index <= when].dropna()
+    if earlier.empty:
+        return None, None
+    return earlier.index[-1], float(earlier.iloc[-1])
+
+
+def month_end_closes(close: pd.Series, crypto: bool) -> pd.Series:
+    """The close of each completed calendar month, dated on its last candle. The month of the newest candle counts
+    only when it has ended: a later month's candle exists, or the newest candle is the month's last calendar day
+    (crypto) or its last weekday (shares and forex: no weekday is left in the month)."""
+    close = close.dropna()
+    if close.empty:
+        return close
+    last = close.groupby([close.index.year, close.index.month]).tail(1)
+    newest = close.index[-1]
+    if crypto:
+        ended = (newest + pd.Timedelta(days=1)).month != newest.month
+    else:
+        ended = (newest + pd.offsets.BDay(1)).month != newest.month
+    if not ended:
+        last = last[~((last.index.year == newest.year) & (last.index.month == newest.month))]
+    return last
+
+
 def ema(series: pd.Series, length: int) -> pd.Series:
     """TradingView's ta.ema: alpha 2 / (length + 1), started from the first value; shown from `length` values on."""
     return series.ewm(span=length, adjust=False, min_periods=length).mean()

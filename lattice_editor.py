@@ -291,6 +291,8 @@ SHORT = {
     "flow.money": lambda p: f"Candle pressure {p['period']}",
     "stochastic.level": lambda p: f"Stochastic {p['length']}" + (" OHLC4" if p.get("price") == "ohlc4" else ""),
     "osc.stoch_rsi": lambda p: "Stoch RSI",
+    "volume.mfi": lambda p: f"Money Flow Index {p['length']}",
+    "breakout.channel": lambda p: f"Breakout {p['length']}",
     "sonar.markers": lambda p: "Sonar markers",
     "osc.dot_pressure": lambda p: "Sonar dot build-up (experimental)",
     "shape.classic": lambda p: "Chart shapes",

@@ -18,3 +18,4 @@ from . import signals_levels  # noqa: F401,E402  (fair value gaps, anchored VWAP
 from . import signals_news  # noqa: F401,E402  (news on the asset from Ripples, with sell the news)
 from . import signals_insights  # noqa: F401,E402  (asset insights: analysts, insiders, squeeze, earnings drift, crowding)
 from . import signals_drivers  # noqa: F401,E402  (commodity and currency drivers: positioning, rate gap, stocks, seasons)
+from . import signals_trend  # noqa: F401,E402  (phase 5: 12-month momentum, breakouts)

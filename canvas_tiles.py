@@ -45,6 +45,8 @@ SIGNAL_PICTURE = {
     "tides.tide": "16-tides", "options.max_pain": "17-positioning-flows", "insights.squeeze": "18-squeeze-crowding",
     "drivers.positioning": "27-commodity-drivers", "drivers.seasonal": "28-time-of-year", "insights.analyst_momentum": "19-analysts",
     "insights.insider_buying": "20-insiders", "insights.earnings_drift": "21-after-earnings",
+    "momentum.twelve_month": "29-long-term-momentum", "breakout.channel": "30-breakouts",
+    "strength.relative": "31-relative-strength",
 }
 
 
@@ -54,7 +56,7 @@ def _code(picture: str) -> str:
 
 @lru_cache(maxsize=1)
 def bodies() -> dict:
-    """picture code ("01".."27") -> the SVG body (viewBox 0 0 200 104), for every signal picture in use."""
+    """picture code ("01".."31") -> the SVG body (viewBox 0 0 200 104), for every signal picture in use."""
     return {_code(name): bt.TILES[name]() for name in sorted(set(SIGNAL_PICTURE.values()))}
 
 

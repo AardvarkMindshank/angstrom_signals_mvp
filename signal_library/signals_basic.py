@@ -92,10 +92,10 @@ def trend_direction(ctx, timeframe, params):
                  "exceeds -DI by more than 0.5, down when -DI exceeds +DI by more than 0.5, otherwise level; the DI "
                  "fields need 100 closed candles (Wilder smoothing settles slowly) and are Unknown on commodities "
                  "until futures rolls are smoothed. The asset page's Regime box reads this signal."),
-    interpretation=("Whether the asset is trending or ranging on this timeframe, and how cleanly. ADX can still read "
-                    "strong after a sharp V-shaped turn while straightness reads choppy. Which way it trends is "
-                    "Trend direction; di_direction says which side has been pushing harder, and is usually read only "
-                    "when ADX is 20-25 or higher (on its own it flips often). Descriptive."),
+    interpretation=("Trending or ranging on this timeframe, and how cleanly. di_direction: which side has pushed "
+                    "harder; read it only when ADX is 20-25 or higher (on its own it flips often). Which way it trends "
+                    "is Trend direction. ADX can still read strong after a sharp V-shaped turn while straightness "
+                    "reads choppy. Descriptive."),
     limitations=("ADX thresholds are conventions; ADX says how strong a move is, not which way. ADX lags: it rises "
                  "late and stays high after a move ends. On continuous futures, roll days can make ADX jump."),
     params={"confirm": Param(3, "int", 1, 10, doc="closed candles a new state must hold before it is accepted")},
@@ -118,12 +118,13 @@ def regime_state(ctx, timeframe, params):
              "adx": _num(adx.iloc[-1]), "adx_change_5": _num(adx.iloc[-1] - adx.iloc[-6]) if len(adx) > 6 else None,
              "candles_in_state": held, "straightness": None if straight is None else round(straight, 3),
              **_di_fields(frame, ctx)}
+    notes = [ROLLS + " (the +DI and -DI fields)"] if is_commodity(ctx) else []
     return SignalResult(
         ref={}, subject=ctx.subject, status=OK, confirmation=CONFIRMED, value=value,
         observed_at=observed, available_at=available,
         evidence={"raw_state_now": table["raw"].iloc[-1],
                   "thresholds": {"trend_adx": regime_rules.TREND_ADX, "range_adx": regime_rules.RANGE_ADX}},
-        provenance=[loaded.get("source") or YAHOO],
+        provenance=[loaded.get("source") or YAHOO], notes=notes,
     )
 
 

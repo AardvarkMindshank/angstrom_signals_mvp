@@ -51,8 +51,8 @@ Generated from the registry (`signal_library.REGISTRY.catalogue()`) by `signal_c
 - **Category:** momentum · **Output:** observation · **Unit:** mixed (labelled fields) · **Scope:** asset
 - **Timeframes:** 15m, 30m, 1h, 4h, 12h, 1D, 1W · **Data:** candles
 - **Parameters:** `average` = 10 (candles in the average body size)
-- **Calculation:** On the last closed candle: colour = green when close > open, red when close < open; close_vs_previous = higher or lower than the previous candle's close (how far: Price change, 1 candle); body = |close - open|; body_vs_average = body / the average body of the last `average` candles (this one included, as TradingView's ta.sma); body_share_of_range = body / (high - low). Patterns (phase 5): engulfing = up when the previous candle closed down, this one closed up, its body covers the previous body (open at or below the previous close, close at or above the previous open), is strictly larger, and is at least the average body of the `average` candles before it (this one not counted); down is the mirror; engulfing_body_ratio = this body / that average. pin_bar = up when the lower wick is at least two thirds of the range and the range is at least one ATR(14) of the candle before; down when the upper wick is. *_ago = candles since the last one within 20 (0 = this candle; empty when none in 20).
-- **Interpretation:** What the last candle did: a strong green candle has body_vs_average above 1 (bigger than usual). Engulfing candles and pin bars are triggers for timing an entry inside a setup other signals find (a pin bar at support is a Group: pin bar + a level signal); on their own they have little or no edge. Descriptive; one candle says little on its own.
+- **Calculation:** On the last closed candle: colour = green when close > open, red when close < open; close_vs_previous = higher or lower than the previous candle's close (how far: Price change, 1 candle); body = |close - open|; body_vs_average = body / the average body of the last `average` candles (this one included, as TradingView's ta.sma); body_share_of_range = body / (high - low). Patterns (phase 5): engulfing = up when the previous candle closed down, this one closed up, its body covers the previous body (open at or below the previous close, close at or above the previous open), is strictly larger, and is at least the average body of the `average` candles before it (this one not counted); down is the mirror; engulfing_body_ratio = this body / that average, on an engulfing candle only. pin_bar = up when the lower wick is at least two thirds of the range and the range is at least one ATR(14) of the candle before; down when the upper wick is. *_ago = candles since the last one within 20 (0 = this candle; empty when none in 20).
+- **Interpretation:** What the last candle did, and whether it is an engulfing candle or a pin bar. Patterns time an entry inside a setup other signals find; on their own they have little or no edge (a pin bar at support is a Group: pin bar + a level signal). A strong green candle has body_vs_average above 1. Descriptive.
 - **Limitations:** One candle is noisy, and gaps between sessions (shares) make the previous close less comparable; earnings gaps distort patterns on shares. The crypto daily candle closes at 00:00 UTC, an arbitrary cut, and the patterns depend on it. Patterns are Unknown on commodities until futures rolls are smoothed.
 
 ### Candle pressure (Sonar) — `flow.money@1`
@@ -270,7 +270,7 @@ Generated from the registry (`signal_library.REGISTRY.catalogue()`) by `signal_c
 - **Timeframes:** 15m, 30m, 1h, 4h, 12h, 1D, 1W · **Data:** candles
 - **Parameters:** `confirm` = 3 (closed candles a new state must hold before it is accepted)
 - **Calculation:** ADX(14) >= 25 trending, < 20 ranging, otherwise transitional; a new state is accepted after it holds for `confirm` closed candles in a row (state). change_pending = yes when the latest ADX already falls in a different band (trending >= 25, transitional 20-25, ranging < 20) from the confirmed state but has not yet held `confirm` candles; it often flips back: a heads-up, not a change. adx and its change over 5 candles; candles_in_state = closed candles since the state was confirmed, counted within the last 120 (120 means at least that long); straightness = Kaufman's efficiency ratio over 20 candles (net move / the sum of every candle's move: 0 = choppy, 1 = a straight line). plus_di and minus_di: TradingView's ta.dmi(14, 14) (+DI, -DI); di_direction = up when +DI exceeds -DI by more than 0.5, down when -DI exceeds +DI by more than 0.5, otherwise level; the DI fields need 100 closed candles (Wilder smoothing settles slowly) and are Unknown on commodities until futures rolls are smoothed. The asset page's Regime box reads this signal.
-- **Interpretation:** Whether the asset is trending or ranging on this timeframe, and how cleanly. ADX can still read strong after a sharp V-shaped turn while straightness reads choppy. Which way it trends is Trend direction; di_direction says which side has been pushing harder, and is usually read only when ADX is 20-25 or higher (on its own it flips often). Descriptive.
+- **Interpretation:** Trending or ranging on this timeframe, and how cleanly. di_direction: which side has pushed harder; read it only when ADX is 20-25 or higher (on its own it flips often). Which way it trends is Trend direction. ADX can still read strong after a sharp V-shaped turn while straightness reads choppy. Descriptive.
 - **Limitations:** ADX thresholds are conventions; ADX says how strong a move is, not which way. ADX lags: it rises late and stays high after a move ends. On continuous futures, roll days can make ADX jump.
 
 ### Tides: one current — `tides.current@1`
@@ -405,6 +405,15 @@ Generated from the registry (`signal_library.REGISTRY.catalogue()`) by `signal_c
 - **Interpretation:** The sequence of confirmed swing points and what they say about structure on this timeframe.
 - **Limitations:** Swings are confirmed `right` candles late. Small swing settings give noisy structure on low timeframes.
 
+### Breakout (Donchian channel) — `breakout.channel@1`
+
+- **Category:** trend · **Output:** observation · **Unit:** mixed (labelled fields) · **Scope:** asset
+- **Timeframes:** 15m, 30m, 1h, 4h, 12h, 1D, 1W · **Data:** candles
+- **Parameters:** `length` = 20 (candles in the channel (20, 55 or 252))
+- **Calculation:** The channel = the highest high and the lowest low of the `length` closed candles before the judged one (the judged candle is not in its own channel). breakout_today = up when the close is above the channel high, down when below the channel low, otherwise none (close-based: a wick through the level doesn't count). last_breakout = up or down, the most recent breakout either way within 250 candles (the trend-follower's position, which stays up between breakouts; none when there was none). first_break_up_ago / first_break_down_ago = candles since the last first break each way (a run of closes beyond the channel counts once), within 250. to_high_pct / to_low_pct = channel high / close - 1 and channel low / close - 1, in %; to_high_atr / to_low_atr = the same distances in ATR(14) of the candle before. from_52w_high_pct (daily only) = close / the highest high of the 12 calendar months up to and including the judged candle - 1, in % (0 at a new high).
+- **Interpretation:** Whether price has broken out of its recent range, which way the last breakout went, and how far it is from the range's edges. After an upside breakout to_high_pct is negative (the close is above the old high). 20 candles is the classic short channel; on crypto and forex 55 chops less for trend-following. Descriptive.
+- **Limitations:** Breakouts often fail, especially from narrow ranges and on 20 candles. Earnings gaps on shares jump the channel. Unknown on commodities until futures rolls are smoothed.
+
 ### Ichimoku cloud position — `ichimoku.position@1`
 
 - **Category:** trend · **Output:** observation · **Unit:** label and ATRs · **Scope:** asset
@@ -448,6 +457,15 @@ Generated from the registry (`signal_library.REGISTRY.catalogue()`) by `signal_c
 - **Interpretation:** Line above 0: the 12-candle average is above the 26-candle one (trend up); histogram above 0 and rising: momentum speeding up. The cross of the line through its signal is the most-used MACD trigger. Descriptive; not a forecast.
 - **Limitations:** Built from averages, so it lags; crosses repeat often in ranges. EMAs depend slightly on how much history was loaded (about 150 candles settle them).
 
+### 12-month momentum — `momentum.twelve_month@1`
+
+- **Category:** trend · **Output:** observation · **Unit:** mixed (labelled fields) · **Scope:** asset
+- **Timeframes:** 1D · **Data:** candles
+- **Parameters:** `skip` = auto (months left out at the end: auto = 1 for shares (12-1), 0 for crypto and forex)
+- **Calculation:** Daily closes, calendar-date windows. return_pct = close on or before the skip date / close on or before the same date 12 months before the judged candle - 1, in %; skip = 1 month for shares (Jegadeesh-Titman 12-1: the latest month is left out), 0 for crypto and forex (time-series momentum, Moskowitz-Ooi-Pedersen 2012). direction = up above 0, down below. move_in_volatility = ln(end close / start close) / (sample standard deviation of the daily log returns between those two closes x the square root of their number): how many typical moves of that span it travelled. month_end_above_10m_average = the last completed month-end close against the average of the last 10 month-end closes, that one included (Faber 2007); a month still in progress never counts (for shares a month whose last weekday is a holiday counts from the next month's first candle, one candle late).
+- **Interpretation:** Whether the asset has risen or fallen over the past year, and how big that move is for this asset (move_in_volatility lets a quiet share be compared with a volatile coin; use it rather than return_pct when comparing assets). With the 12-1 setting a share can read down after a strong last month, because that month is left out. The 10-month average changes only once a month. Descriptive.
+- **Limitations:** Momentum is slow: it turns months after a top or a bottom. Prices leave out dividends (shares) and the interest carry (forex). Needs 12 months of daily history (10 month-ends for the monthly average). Unknown on commodities until futures rolls are smoothed.
+
 ### Multi-timeframe alignment — `mtf.alignment@1`
 
 - **Category:** trend · **Output:** observation · **Unit:** per-timeframe labels · **Scope:** asset
@@ -456,6 +474,14 @@ Generated from the registry (`signal_library.REGISTRY.catalogue()`) by `signal_c
 - **Calculation:** Evaluates trend.direction@1 and momentum.direction@1 on each timeframe of the chosen set and lists them side by side, with counts of up/down/mixed, the timeframes whose trend disagrees with the next larger one, and the timeframes where momentum opposes trend (possible transition).
 - **Interpretation:** Shows where timeframes agree and where they conflict. There is deliberately no single alignment score: agreement is descriptive, not evidence of a future move.
 - **Limitations:** Intraday candles come from Yahoo (15m: about 60 days, 1h/4h: about 2 years). A timeframe that cannot be loaded is listed as missing, not dropped silently. Trend and momentum share price inputs, so they are not independent confirmations.
+
+### Relative strength (vs S&P 500 or Bitcoin) — `strength.relative@1`
+
+- **Category:** trend · **Output:** observation · **Unit:** mixed (labelled fields) · **Scope:** asset
+- **Timeframes:** 1D · **Data:** candles
+- **Calculation:** ratio = the asset's daily close / the benchmark's daily close on the dates both have: shares against the S&P 500 (SPY, the fund that tracks it), coins against BTC-USD, both in the same price convention (splits adjusted, dividends left out on both sides). change_1m, change_3m, change_6m, change_12m = the ratio's change since the shared date on or before the same calendar date 1, 3, 6 and 12 months earlier, in %. above_200_average = the ratio above its own simple average of the last 200 shared dates.
+- **Interpretation:** Whether the asset has been doing better (+) or worse (-) than its market. Stronger than the S&P 500 can mean falling less than the S&P 500. Descriptive.
+- **Limitations:** Price only: a share paying a high dividend reads weaker by about its extra yield. Shares listed outside the US are measured against the S&P 500 too, for now, on the last day both have closed (until New York closes, that is the day before). Unknown for the S&P 500 fund (SPY) and Bitcoin themselves, commodities and forex.
 
 ### Trend direction — `trend.direction@1`
 
@@ -490,7 +516,7 @@ Generated from the registry (`signal_library.REGISTRY.catalogue()`) by `signal_c
 - **Interpretation:** Which way the last candle moved from open to close, weighted by how far its volume was above usual: near +1, a big up candle on heavy volume; near -1, a big down candle on heavy volume; near 0, ordinary volume or a small body. It is the Flow reading's second part (with On-balance volume). Descriptive; not a forecast.
 - **Limitations:** One candle only, so one odd day (earnings, a liquidation wick, a thin weekend) moves it a lot. On shares the open-to-close body ignores the overnight gap: a gap up that fades on heavy volume reads as selling. Needs real volume. On timeframes other than 1D the standard score is daily-derived scaling.
 
-### Money Flow Index (14) — `volume.mfi@1`
+### Money Flow Index — `volume.mfi@1`
 
 - **Category:** volume · **Output:** observation · **Unit:** mixed (labelled fields) · **Scope:** asset
 - **Timeframes:** 15m, 30m, 1h, 4h, 12h, 1D, 1W · **Data:** candles

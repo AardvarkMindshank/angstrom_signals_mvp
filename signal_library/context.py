@@ -79,6 +79,18 @@ class DataContext:
                 self._memo[key] = {"error": f"Could not load {timeframe} candles ({exc})"}
         return self._memo[key]
 
+    def candles_of(self, asset_id: str, timeframe: str) -> dict:
+        """Another asset's candles of the same kind, e.g. a benchmark (phase 5: relative strength)."""
+        if asset_id == self.asset_id:
+            return self.candles(timeframe)
+        key = ("candles_of", asset_id, timeframe)
+        if key not in self._memo:
+            try:
+                self._memo[key] = self._candle_loader(self.kind, asset_id, timeframe)
+            except Exception as exc:
+                self._memo[key] = {"error": f"Could not load {asset_id} {timeframe} candles ({exc})"}
+        return self._memo[key]
+
     def derivatives(self) -> dict:
         if "derivatives" not in self._memo:
             if self._derivatives_loader is None:

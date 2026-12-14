@@ -66,8 +66,12 @@ class Dataset:
     derivatives: dict | None = None  # a stored derivatives record (hourly series with first-seen times, the usual hour)
     news: dict | None = None         # stored news stories {"asset": [...], "market": [...]} (with candle histories)
     description: str = ""
+    others: dict = field(default_factory=dict)       # another asset's histories, e.g. a benchmark (phase 5)
 
     def candles(self, kind, asset_id, timeframe):
+        if asset_id != self.asset_id and asset_id in self.others:
+            h = self.others[asset_id].get(timeframe)
+            return h if h is not None else {"error": f"No {asset_id} {timeframe} candles in {self.name}."}
         h = self.histories.get(timeframe)
         return h if h is not None else {"error": f"No {timeframe} candles in {self.name}."}
 
@@ -146,7 +150,20 @@ def synthetic_crypto(days: int = 500, seed: int = 11, end="2024-06-30 00:00") ->
             "1D": CandleHistory(chart_data.group_daily(raw), "1D", "crypto", None, src),
             "1W": CandleHistory(chart_data.group_weekly(chart_data.group_daily(raw)), "1W", "crypto", None, src)}
     return Dataset(f"synthetic-crypto-s{seed}", "crypto", "synthetic-coin", hist,
-                   description=f"{days} days of synthetic 15-minute crypto bars (seed {seed}), grouped like the chart")
+                   description=f"{days} days of synthetic 15-minute crypto bars (seed {seed}), grouped like the chart",
+                   others={"bitcoin": _benchmark(hist["1D"], seed + 100, "crypto", gaps=True)})
+
+
+def _benchmark(daily: CandleHistory, seed: int, kind: str, gaps: bool = False) -> dict:
+    """A synthetic benchmark on the asset's days (relative strength; phase 5): daily candles only. With gaps, about
+    one day in 15 is missing, so dates that don't line up and a benchmark missing the latest day are exercised."""
+    o, h, l, c, v = _walk(len(daily.raw), seed, vol=0.01)
+    raw = pd.DataFrame({"open": o, "high": h, "low": l, "close": c, "volume": v}, index=daily.raw.index)
+    if gaps:
+        keep = np.random.default_rng(seed).random(len(raw)) > 1 / 15
+        raw = raw[keep]
+    src = {"provider": f"synthetic benchmark (seed {seed})", "quality": "reconstructed", "limitations": []}
+    return {"1D": CandleHistory(raw, "1D", kind, daily.session, src)}
 
 
 def synthetic_equity(days: int = 500, seed: int = 23, end="2024-06-28") -> Dataset:
@@ -170,7 +187,8 @@ def synthetic_equity(days: int = 500, seed: int = 23, end="2024-06-28") -> Datas
             "1D": CandleHistory(daily, "1D", "equity", session, src),
             "1W": CandleHistory(chart_data.group_weekly(daily), "1W", "equity", session, src)}
     return Dataset(f"synthetic-equity-s{seed}", "equity", "SYNTH", hist,
-                   description=f"{len(dates)} sessions of synthetic 15-minute share bars (seed {seed}), New York hours")
+                   description=f"{len(dates)} sessions of synthetic 15-minute share bars (seed {seed}), New York hours",
+                   others={"SPY": _benchmark(hist["1D"], seed + 100, "equity", gaps=True)})
 
 
 def development_datasets(prices_dir: str, tickers=("BTC-USD", "SOL-USD", "AAPL", "JPM")) -> list[Dataset]:
@@ -188,8 +206,16 @@ def development_datasets(prices_dir: str, tickers=("BTC-USD", "SOL-USD", "AAPL",
                 hist[tf] = got
         if hist:
             assert max(h.raw.index[-1] for h in hist.values()) < HOLDOUT_START
+            others = {}
+            bench = "BTC-USD" if kind == "crypto" else "SPY"            # relative strength's benchmark (phase 5)
+            if bench != ticker:
+                got = frozen(kind, bench, "1D")
+                if isinstance(got, CandleHistory):
+                    assert got.raw.index[-1] < HOLDOUT_START
+                    others[bench] = {"1D": got}
             out.append(Dataset(f"dev-{ticker}", kind, ticker, hist,
-                               description=f"frozen development daily data for {ticker}, before 2024-10-30"))
+                               description=f"frozen development daily data for {ticker}, before 2024-10-30",
+                               others=others))
     return out
 
 

@@ -143,7 +143,8 @@ Version 2 after the first trader and quant reviews (14 Dec 2026). Nothing is bui
   and forex, where 20 chops.
 - breakout_today: up when the close is above the channel high, down when below the channel low, otherwise none.
   Close-based, so a wick through the level is not a breakout.
-- last_breakout: up or down, the most recent breakout either way within the last 250 candles (None when none): the
+- last_breakout: up or down, the most recent breakout either way within the last 250 candles; "none" when there was
+  none in 250 candles, Unknown when the history is too short to tell (implementation review, 14 Dec 2026): the
   trend-follower's position state, which stays "up" between breakouts.
 - first_break_up_ago, first_break_down_ago: candles since the last first break each way (a breakout_today up whose
   previous candle was not up), within 250 (None when none). A run of closes above the channel counts once.
@@ -165,7 +166,10 @@ Version 2 after the first trader and quant reviews (14 Dec 2026). Nothing is bui
 - above_200_average: the ratio against its own 200-shared-date simple average (yes/no).
 - Help: "stronger than SPY" can mean falling less than SPY. Shares listed outside the US are measured against SPY too
   for now (a local or sector benchmark is for later).
-- Daily candles only. Unknown for SPY and BTC-USD themselves, and when the shared history does not reach back.
+- Daily candles only. Unknown for SPY and Bitcoin themselves, when the shared history does not reach back, and when
+  the benchmark's newest close is older than the asset's (a late benchmark is never used as if current).
+- The benchmark is named the way the asset is: the app names coins by CoinGecko id ("bitcoin"), research and
+  certification data by Yahoo ticker ("BTC-USD").
 - Commodities and forex: not now (a rank among peers, at the Sets step).
 - SPY is added to the certification price data (to 29 Oct 2024 only) in the app's convention before certification.
 - Must-pass (tolerance 1 pp): ETH-USD 12 May 2021: change_6m +171.9%. ETH-USD 1 Sep 2019: change_6m -50.2%.

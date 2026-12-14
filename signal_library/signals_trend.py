@@ -1,0 +1,310 @@
+"""Phase 5 (approved by Angus, 14 Dec 2026): long-term momentum and breakouts. Rules: docs/research/
+phase5_rules_brief_2026-12-14.md (B1, B2), cleared by the trader and quant reviewers.
+
+Look-backs in months are calendar dates ("the close on or before the same date 12 months earlier"), so shares,
+crypto (every day) and forex (about 260 candles a year) cover the same span. Commodities answer Unknown until futures
+rolls are smoothed (their continuous prices jump at each roll).
+"""
+
+from __future__ import annotations
+
+import math
+
+import numpy as np
+import pandas as pd
+
+import ta_core
+
+from .core import CONFIRMED, INSUFFICIENT, OBSERVATION, OK, SCOPE_ASSET, TIMEFRAMES, Param, SignalResult, signal
+from .signals_basic import ROLLS, YAHOO, _num, bar_times, closed_candles, is_commodity
+
+MONTHS = 12
+FABER_MONTHS = 10
+BREAKOUT_LOOKBACK = 250
+
+
+def _ok(ctx, loaded, timeframe, frame, value, evidence):
+    observed, available = bar_times(ctx, loaded, timeframe, frame.index[-1])
+    return SignalResult(ref={}, subject=ctx.subject, status=OK, confirmation=CONFIRMED, value=value,
+                        observed_at=observed, available_at=available, evidence=evidence,
+                        provenance=[loaded.get("source") or YAHOO])
+
+
+def _unknown(ctx, note):
+    return SignalResult(ref={}, subject=ctx.subject, status=INSUFFICIENT, notes=[note])
+
+
+def _r(x, digits=4):
+    x = _num(x)
+    return None if x is None else round(x, digits)
+
+
+def _market(ctx) -> str:
+    """'crypto', 'forex', 'commodity' or 'equity' (shares). Yahoo's own suffixes decide for tickers not on the list."""
+    if ctx.kind == "crypto":
+        return "crypto"
+    ticker = str(ctx.asset_id).upper()
+    if ticker.endswith("=X"):
+        return "forex"
+    if ticker.endswith("=F"):
+        return "commodity"
+    try:
+        import cf_markets
+        return cf_markets.market_of(ctx.asset_id)
+    except Exception:
+        return "equity"
+
+
+def _naive(index) -> pd.DatetimeIndex:
+    idx = pd.DatetimeIndex(index)
+    return idx.tz_convert(None) if idx.tz is not None else idx
+
+
+# ----------------------------------------------------------------------------------------------- 12-month momentum
+
+def momentum(close: pd.Series, skip_months: int) -> dict | None:
+    """return_pct, move_in_volatility and the dates used, for the last close (calendar-date windows)."""
+    close = close.dropna()
+    if close.empty:
+        return None
+    s = pd.Series(close.to_numpy(dtype=float), index=_naive(close.index))
+    judged = s.index[-1]
+    start_at, start = ta_core.close_on_or_before(s, judged - pd.DateOffset(months=MONTHS))
+    if start is None or start_at < judged - pd.DateOffset(months=MONTHS) - pd.Timedelta(days=7):
+        return None                                   # the history doesn't reach 12 months back
+    end_at, end = (judged, float(s.iloc[-1])) if not skip_months else \
+        ta_core.close_on_or_before(s, judged - pd.DateOffset(months=skip_months))
+    if end is None or not start or start <= 0 or end <= 0:
+        return None
+    window = s[(s.index >= start_at) & (s.index <= end_at)]
+    logs = np.log(window).diff().dropna()
+    k = len(logs)
+    spread = float(logs.std(ddof=1)) if k > 1 else float("nan")
+    total = math.log(end / start)
+    return {"return_pct": (end / start - 1) * 100,
+            "move_in_volatility": total / (spread * math.sqrt(k)) if spread and spread > 0 else None,
+            "from": start_at, "to": end_at, "returns": k}
+
+
+def faber(close: pd.Series, crypto: bool) -> dict | None:
+    """The last completed month-end close against the average of the last 10 month-end closes (that one included)."""
+    s = pd.Series(close.dropna().to_numpy(dtype=float), index=_naive(close.dropna().index))
+    ends = ta_core.month_end_closes(s, crypto)
+    if len(ends) < FABER_MONTHS:
+        return None
+    last10 = ends.iloc[-FABER_MONTHS:]
+    average = float(last10.mean())
+    return {"above": bool(ends.iloc[-1] > average), "month_end": ends.index[-1], "gap_pct": (ends.iloc[-1] / average - 1) * 100}
+
+
+@signal(
+    id="momentum.twelve_month", version=1, name="12-month momentum", category="trend",
+    output=OBSERVATION, unit="mixed (labelled fields)", scope=SCOPE_ASSET, timeframes=("1D",), requires=("candles",),
+    params={"skip": Param("auto", "choice", choices=("auto", "0", "1"),
+                          doc="months left out at the end: auto = 1 for shares (12-1), 0 for crypto and forex")},
+    calculation=("Daily closes, calendar-date windows. return_pct = close on or before the skip date / close on or "
+                 "before the same date 12 months before the judged candle - 1, in %; skip = 1 month for shares "
+                 "(Jegadeesh-Titman 12-1: the latest month is left out), 0 for crypto and forex (time-series "
+                 "momentum, Moskowitz-Ooi-Pedersen 2012). direction = up above 0, down below. move_in_volatility = "
+                 "ln(end close / start close) / (sample standard deviation of the daily log returns between those "
+                 "two closes x the square root of their number): how many typical moves of that span it travelled. "
+                 "month_end_above_10m_average = the last completed month-end close against the average of the last "
+                 "10 month-end closes, that one included (Faber 2007); a month still in progress never counts (for shares a "
+                 "month whose last weekday is a holiday counts from the next month's first candle, one candle late)."),
+    interpretation=("Whether the asset has risen or fallen over the past year, and how big that move is for this "
+                    "asset (move_in_volatility lets a quiet share be compared with a volatile coin; use it rather "
+                    "than return_pct when comparing assets). With the 12-1 setting a share can read down after a "
+                    "strong last month, because that month is left out. The 10-month average changes only once a "
+                    "month. Descriptive."),
+    limitations=("Momentum is slow: it turns months after a top or a bottom. Prices leave out dividends (shares) and "
+                 "the interest carry (forex). Needs 12 months of daily history (10 month-ends for the monthly "
+                 "average). Unknown on commodities until futures rolls are smoothed."),
+    polarity="up = higher than 12 months ago",
+)
+def twelve_month(ctx, timeframe, params):
+    frame, loaded, failed = closed_candles(ctx, timeframe, 200)
+    if failed:
+        return failed
+    market = _market(ctx)
+    if market == "commodity":
+        return _unknown(ctx, ROLLS)
+    skip = (1 if market == "equity" else 0) if params["skip"] == "auto" else int(params["skip"])
+    m = momentum(frame["close"], skip)
+    if m is None:
+        return _unknown(ctx, "Less than 12 months of daily history.")
+    f = faber(frame["close"], market == "crypto")
+    ret = m["return_pct"]
+    value = {"return_pct": _r(ret, 2), "direction": "up" if ret > 0 else "down" if ret < 0 else "flat",
+             "move_in_volatility": _r(m["move_in_volatility"], 3),
+             "month_end_above_10m_average": None if f is None else f["above"],
+             "month_end": None if f is None else f["month_end"].date().isoformat()}
+    return _ok(ctx, loaded, timeframe, frame, value,
+               {"skip_months": skip, "from": m["from"].date().isoformat(), "to": m["to"].date().isoformat(),
+                "daily_returns": m["returns"], "month_end_gap_pct": None if f is None else _r(f["gap_pct"], 2)})
+
+
+# ----------------------------------------------------------------------------------------------- breakouts (Donchian)
+
+def breakout_flags(frame: pd.DataFrame, length: int) -> pd.DataFrame:
+    """Per candle: the channel, and whether the close broke above its high (up) or below its low (down)."""
+    ch = ta_core.donchian(frame, length)
+    up = frame["close"] > ch["high"]
+    down = frame["close"] < ch["low"]
+    return pd.DataFrame({"high": ch["high"], "low": ch["low"], "up": up, "down": down,
+                         "first_up": up & ~up.shift(1, fill_value=False),
+                         "first_down": down & ~down.shift(1, fill_value=False)}, index=frame.index)
+
+
+def _ago(flags: pd.Series, lookback: int):
+    n = ta_core.candles_ago(flags, lookback)
+    return None if n >= lookback else n
+
+
+@signal(
+    id="breakout.channel", version=1, name="Breakout (Donchian channel)", category="trend",
+    output=OBSERVATION, unit="mixed (labelled fields)", scope=SCOPE_ASSET, timeframes=TIMEFRAMES, requires=("candles",),
+    params={"length": Param(20, "choice", choices=(20, 55, 252), doc="candles in the channel (20, 55 or 252)")},
+    calculation=("The channel = the highest high and the lowest low of the `length` closed candles before the judged "
+                 "one (the judged candle is not in its own channel). breakout_today = up when the close is above the "
+                 "channel high, down when below the channel low, otherwise none (close-based: a wick through the level "
+                 "doesn't count). last_breakout = up or down, the most recent breakout either way within 250 candles "
+                 "(the trend-follower's position, which stays up between breakouts; none when there was none). first_break_up_ago / "
+                 "first_break_down_ago = candles since the last first break each way (a run of closes beyond the "
+                 "channel counts once), within 250. to_high_pct / to_low_pct = channel high / close - 1 and channel "
+                 "low / close - 1, in %; to_high_atr / to_low_atr = the same distances in ATR(14) of the candle "
+                 "before. from_52w_high_pct (daily only) = close / the highest high of the 12 calendar months up to "
+                 "and including the judged candle - 1, in % (0 at a new high)."),
+    interpretation=("Whether price has broken out of its recent range, which way the last breakout went, and how far "
+                    "it is from the range's edges. After an upside breakout to_high_pct is negative (the close is "
+                    "above the old high). 20 candles is the classic short channel; on crypto and forex 55 chops less "
+                    "for trend-following. Descriptive."),
+    limitations=("Breakouts often fail, especially from narrow ranges and on 20 candles. Earnings gaps on shares "
+                 "jump the channel. Unknown on commodities until futures rolls are smoothed."),
+    polarity="up = closed above the channel",
+)
+def channel(ctx, timeframe, params):
+    n = int(params["length"])
+    frame, loaded, failed = closed_candles(ctx, timeframe, n + 1)
+    if failed:
+        return failed
+    if is_commodity(ctx):
+        return _unknown(ctx, ROLLS)
+    f = breakout_flags(frame, n)
+    last, close = f.iloc[-1], float(frame["close"].iloc[-1])
+    hi, lo = _num(last["high"]), _num(last["low"])
+    if hi is None or lo is None or not close:
+        return _unknown(ctx, "The channel is not ready yet.")
+    atr = _num(ta_core.atr(frame, 14).iloc[-2]) if len(frame) > 15 else None
+    enough = len(frame) >= n + BREAKOUT_LOOKBACK + 1        # else "none within 250" can't be told
+    recent = f.iloc[-BREAKOUT_LOOKBACK:]
+    hits = recent.index[recent["up"] | recent["down"]]
+    last_breakout = ("up" if recent.loc[hits[-1], "up"] else "down") if len(hits) else None
+    value = {
+        "breakout_today": "up" if last["up"] else "down" if last["down"] else "none",
+        "last_breakout": last_breakout or ("none" if enough else None),
+        "first_break_up_ago": _ago(f["first_up"], BREAKOUT_LOOKBACK) if enough else None,
+        "first_break_down_ago": _ago(f["first_down"], BREAKOUT_LOOKBACK) if enough else None,
+        "to_high_pct": _r((hi / close - 1) * 100, 3), "to_low_pct": _r((lo / close - 1) * 100, 3),
+        "to_high_atr": _r((hi - close) / atr, 3) if atr else None,
+        "to_low_atr": _r((lo - close) / atr, 3) if atr else None,
+        "from_52w_high_pct": _from_52w_high(frame) if timeframe == "1D" else None,
+    }
+    return _ok(ctx, loaded, timeframe, frame, value, {"length": n, "channel_high": hi, "channel_low": lo, "atr": atr})
+
+
+def _from_52w_high(frame: pd.DataFrame):
+    idx = _naive(frame.index)
+    judged = idx[-1]
+    if idx[0] > judged - pd.DateOffset(months=MONTHS):
+        return None                                           # less than 12 months of history
+    highs = pd.Series(frame["high"].to_numpy(dtype=float), index=idx)
+    top = float(highs[highs.index > judged - pd.DateOffset(months=MONTHS)].max())
+    return _r((float(frame["close"].iloc[-1]) / top - 1) * 100, 3) if top else None
+
+
+# ----------------------------------------------------------------------------------------------- relative strength
+
+BITCOIN_IDS = {"bitcoin", "btc-usd", "btc", "btcusdt"}
+
+
+def benchmark_id(ctx, market: str) -> str | None:
+    """The benchmark in the same naming as the asset: the app names coins by CoinGecko id ("bitcoin"), the research
+    and certification data by Yahoo ticker ("BTC-USD"). Shares: SPY. None for Bitcoin and SPY themselves."""
+    own = str(ctx.asset_id).lower()
+    if market == "crypto":
+        return None if own in BITCOIN_IDS else ("BTC-USD" if own.endswith("-usd") else "bitcoin")
+    if market == "equity":
+        return None if own == "spy" else "SPY"
+    return None
+RS_MONTHS = (1, 3, 6, 12)
+RS_AVERAGE = 200
+
+
+def relative_strength(asset: pd.Series, bench: pd.Series) -> dict | None:
+    """The ratio asset / benchmark on the dates both have: its change over 1, 3, 6 and 12 calendar months and whether
+    it is above its own 200-date average."""
+    a = pd.Series(asset.dropna().to_numpy(dtype=float), index=_naive(asset.dropna().index).normalize())
+    b = pd.Series(bench.dropna().to_numpy(dtype=float), index=_naive(bench.dropna().index).normalize())
+    a, b = a[~a.index.duplicated(keep="last")], b[~b.index.duplicated(keep="last")]
+    ratio = (a / b).dropna()
+    ratio = ratio[(ratio > 0) & np.isfinite(ratio)]
+    if len(ratio) < 30:
+        return None
+    judged, now = ratio.index[-1], float(ratio.iloc[-1])
+    out = {"date": judged}
+    for months in RS_MONTHS:
+        then = judged - pd.DateOffset(months=months)
+        at, old = ta_core.close_on_or_before(ratio, then)
+        ok = old is not None and at >= then - pd.Timedelta(days=7)
+        out[f"change_{months}m"] = (now / old - 1) * 100 if ok else None
+    out["above_200_average"] = bool(now > ratio.iloc[-RS_AVERAGE:].mean()) if len(ratio) >= RS_AVERAGE else None
+    return out
+
+
+@signal(
+    id="strength.relative", version=1, name="Relative strength (vs S&P 500 or Bitcoin)", category="trend",
+    output=OBSERVATION, unit="mixed (labelled fields)", scope=SCOPE_ASSET, timeframes=("1D",), requires=("candles",),
+    calculation=("ratio = the asset's daily close / the benchmark's daily close on the dates both have: shares against "
+                 "the S&P 500 (SPY, the fund that tracks it), coins against BTC-USD, both in the same price convention (splits adjusted, dividends "
+                 "left out on both sides). change_1m, change_3m, change_6m, change_12m = the ratio's change since the "
+                 "shared date on or before the same calendar date 1, 3, 6 and 12 months earlier, in %. "
+                 "above_200_average = the ratio above its own simple average of the last 200 shared dates."),
+    interpretation=("Whether the asset has been doing better (+) or worse (-) than its market. Stronger than the S&P 500 can "
+                    "mean falling less than the S&P 500. Descriptive."),
+    limitations=("Price only: a share paying a high dividend reads weaker by about its extra yield. Shares listed "
+                 "outside the US are measured against the S&P 500 too, for now, on the last day both have closed (until New York "
+                 "closes, that is the day before). Unknown for the S&P 500 fund (SPY) and Bitcoin themselves, "
+                 "commodities and forex."),
+    polarity="up = stronger than the benchmark",
+)
+def relative(ctx, timeframe, params):
+    frame, loaded, failed = closed_candles(ctx, timeframe, 30)
+    if failed:
+        return failed
+    market = _market(ctx)
+    bench = benchmark_id(ctx, market)
+    if bench is None:
+        return _unknown(ctx, "Relative strength is for shares (against the S&P 500) and coins (against Bitcoin), "
+                             "not the S&P 500 fund or Bitcoin themselves.")
+    other = ctx.candles_of(bench, timeframe)
+    if other.get("error") or other.get("frame") is None:
+        return _unknown(ctx, other.get("error") or f"No {bench} candles.")
+    from .context import confirmed_frame
+    bframe = confirmed_frame(other)
+    if bframe is None or bframe.empty:
+        return _unknown(ctx, f"No closed {bench} candles.")
+    behind = _naive(bframe.index)[-1].normalize() < _naive(frame.index)[-1].normalize()
+    abroad = market == "equity" and "." in str(ctx.asset_id)       # e.g. 7203.T, SHEL.L: their close comes before SPY's
+    if behind and not abroad:
+        return _unknown(ctx, "The benchmark's newest close is older than the asset's: not comparable yet.")
+    if behind:            # a share listed abroad: judged on the last day both have closed, and labelled with that day
+        shared = _naive(frame.index).normalize().isin(_naive(bframe.index).normalize())
+        frame = frame[shared]
+        if frame.empty:
+            return _unknown(ctx, "No day closed by both the share and the S&P 500.")
+    rs = relative_strength(frame["close"], bframe["close"])
+    if rs is None:
+        return _unknown(ctx, "Too little shared history with the benchmark.")
+    value = {f"change_{m}m": _r(rs[f"change_{m}m"], 2) for m in RS_MONTHS}
+    value["above_200_average"] = rs["above_200_average"]
+    return _ok(ctx, loaded, timeframe, frame, value, {"benchmark": bench, "ratio_date": rs["date"].date().isoformat()})

@@ -2,8 +2,9 @@
 the Money Flow Index, and engulfing / pin-bar patterns on the Candle signal. Rules: docs/research/
 phase5_rules_brief_2026-12-14.md.
 
-The must-pass cases run on the certification prices (development data only: every frame is cut at 29 Oct 2024 before
-anything is read). They need PHASE5_PRICES pointing at that folder and are skipped without it.
+The must-pass cases run on the certification prices (development data only: each file is cut at 29 Oct 2024 as it is
+loaded, before any value is used, as the certification's own loader does). They need PHASE5_PRICES pointing at that
+folder and are skipped without it.
 """
 
 import os
@@ -32,13 +33,18 @@ def _prices(ticker: str) -> pd.DataFrame:
     return d[["open", "high", "low", "close", "volume"]]
 
 
-def _run(signal_id, frame, *, kind="crypto", asset="test-coin", on=None, **params):
+def _run(signal_id, frame, *, kind="crypto", asset="test-coin", on=None, others=None, **params):
     if on is not None:
         frame = frame[frame.index <= pd.Timestamp(on, tz="UTC")]
+        others = {k: v[v.index <= pd.Timestamp(on, tz="UTC")] for k, v in (others or {}).items()}
     full = scoring.calculate_indicators(frame)
     sl.engine.clear_cache()
-    ctx = sl.DataContext(kind, asset, now=frame.index[-1] + pd.Timedelta(days=2),
-                         candle_loader=lambda k, a, tf: {"frame": full, "source": "test"})
+
+    def load(k, a, tf):
+        if a != asset and others and a in others:
+            return {"frame": others[a], "source": "test"}
+        return {"frame": full, "source": "test"}
+    ctx = sl.DataContext(kind, asset, now=frame.index[-1] + pd.Timedelta(days=2), candle_loader=load)
     ref = SignalRef.make(sl.REGISTRY.get(signal_id, 1), "1D", **params)
     return sl.evaluate([ref], ctx)[ref.instance_key]
 
@@ -168,3 +174,142 @@ def test_candle_pattern_fields_and_commodities():
     ("2021-03-19", "pin_bar", "up"), ("2021-11-26", "pin_bar", "up"), ("2020-03-12", "pin_bar", "down")])
 def test_candle_must_pass(on, field, expected):
     assert _run("candle.shape", _prices("JPM"), kind="equity", asset="JPM", on=on).value[field] == expected
+
+
+# ------------------------------------------------------------------------------------------------ B1 12-month momentum
+
+def test_momentum_uses_calendar_dates_and_skip():
+    from signal_library import signals_trend as st
+    idx = pd.date_range("2022-01-01", "2023-06-30", freq="D")
+    close = pd.Series(np.linspace(100, 200, len(idx)), index=idx)
+    m = st.momentum(close, 0)
+    start = close[close.index <= pd.Timestamp("2022-06-30")].iloc[-1]
+    assert m["return_pct"] == pytest.approx((200 / start - 1) * 100)
+    m1 = st.momentum(close, 1)
+    assert m1["to"] == pd.Timestamp("2023-05-30") and m1["return_pct"] < m["return_pct"]
+    assert st.momentum(close.iloc[-300:], 0) is None                    # under 12 months
+
+
+def test_month_end_rule_ignores_a_month_in_progress():
+    idx = pd.bdate_range("2023-01-02", "2023-11-15")
+    ends = ta_core.month_end_closes(pd.Series(range(len(idx)), index=idx, dtype=float), crypto=False)
+    assert ends.index[-1] == pd.Timestamp("2023-10-31")
+    full = pd.bdate_range("2023-01-02", "2023-11-30")
+    assert ta_core.month_end_closes(pd.Series(range(len(full)), index=full, dtype=float), False).index[-1] == \
+        pd.Timestamp("2023-11-30")
+    cal = pd.date_range("2023-01-01", "2023-11-30")
+    assert ta_core.month_end_closes(pd.Series(range(len(cal)), index=cal, dtype=float), True).index[-1] == \
+        pd.Timestamp("2023-11-30")
+
+
+def test_momentum_unknown_on_commodities_and_short_history():
+    assert _run("momentum.twelve_month", _frame(500), kind="equity", asset="GC=F").status != "ok"
+    assert _run("momentum.twelve_month", _frame(250)).status != "ok"
+    v = _run("momentum.twelve_month", _frame(600)).value
+    assert v["direction"] in ("up", "down", "flat") and isinstance(v["month_end_above_10m_average"], bool)
+
+
+@needs_prices
+@pytest.mark.parametrize("ticker,on,ret,mv,k", [
+    ("BTC-USD", "2018-12-15", -81.7, -1.99, 365), ("BTC-USD", "2021-04-14", 822.3, 3.38, 365),
+    ("NVDA", "2022-11-21", -62.2, -1.61, 231), ("NVDA", "2023-10-20", 246.6, 2.44, 229)])
+def test_momentum_must_pass(ticker, on, ret, mv, k):
+    """Default skip ("auto"): 0 for crypto, 1 month for shares."""
+    kind = "crypto" if ticker.endswith("-USD") else "equity"
+    r = _run("momentum.twelve_month", _prices(ticker), kind=kind, asset=ticker, on=on)
+    v = r.value
+    assert abs(v["return_pct"] - ret) <= 1.0 and abs(v["move_in_volatility"] - mv) <= 0.05
+    assert v["direction"] == ("up" if ret > 0 else "down") and r.evidence["daily_returns"] == k
+    assert r.evidence["skip_months"] == (0 if kind == "crypto" else 1)
+
+
+@needs_prices
+@pytest.mark.parametrize("on,above,month_end,gap", [
+    ("2022-05-10", False, "2022-04-29", -24.3), ("2022-04-10", True, "2022-03-31", 10.8),
+    ("2023-02-10", True, "2023-01-31", 20.4), ("2023-01-10", False, "2022-12-30", -14.0)])
+def test_faber_must_pass(on, above, month_end, gap):
+    r = _run("momentum.twelve_month", _prices("NVDA"), kind="equity", asset="NVDA", on=on)
+    assert r.value["month_end_above_10m_average"] is above and r.value["month_end"] == month_end
+    assert abs(r.evidence["month_end_gap_pct"] - gap) <= 0.1
+
+
+# ------------------------------------------------------------------------------------------------ B2 breakouts
+
+def test_breakout_channel_excludes_the_judged_candle():
+    from signal_library import signals_trend as st
+    rows = [[100, 101, 99, 100]] * 30 + [[100, 103, 100, 102.5]]
+    f = st.breakout_flags(_candles(rows), 20)
+    assert f["high"].iloc[-1] == 101 and bool(f["up"].iloc[-1]) and bool(f["first_up"].iloc[-1])
+    again = st.breakout_flags(_candles(rows + [[102.5, 104, 102, 103.5]]), 20)
+    assert bool(again["up"].iloc[-1]) and not bool(again["first_up"].iloc[-1])      # a run counts once
+
+
+def test_breakout_fields():
+    v = _run("breakout.channel", _frame(400)).value
+    assert v["breakout_today"] in ("up", "down", "none") and v["last_breakout"] in ("up", "down", "none")
+    assert v["to_high_pct"] >= -100 and v["from_52w_high_pct"] <= 0
+    short = _run("breakout.channel", _frame(100)).value
+    assert short["last_breakout"] in ("up", "down", None) and short["first_break_up_ago"] is None   # never "none"
+    assert _run("breakout.channel", _frame(400), kind="equity", asset="GC=F").status != "ok"
+    assert _run("breakout.channel", _frame(400), length=55).value["breakout_today"] in ("up", "down", "none")
+
+
+@needs_prices
+@pytest.mark.parametrize("ticker,on,state,margin", [
+    ("BTC-USD", "2020-03-12", "down", 35.0), ("NVDA", "2020-03-12", "down", 9.2), ("NVDA", "2022-01-19", "down", 2.3),
+    ("BTC-USD", "2020-01-06", "up", 1.5), ("NVDA", "2020-01-09", "up", 0.4)])
+def test_breakout_must_pass(ticker, on, state, margin):
+    """margin: how far the close was beyond the channel edge, in % of that edge."""
+    kind = "crypto" if ticker.endswith("-USD") else "equity"
+    r = _run("breakout.channel", _prices(ticker), kind=kind, asset=ticker, on=on)
+    v, e = r.value, r.evidence
+    assert v["breakout_today"] == state and v["last_breakout"] == state
+    close = e["channel_low"] / (1 + v["to_low_pct"] / 100)
+    edge = e["channel_high"] if state == "up" else e["channel_low"]
+    assert abs(abs(close / edge - 1) * 100 - margin) <= 0.1
+
+
+# ------------------------------------------------------------------------------------------------ B3 relative strength
+
+def test_relative_strength_ratio_on_shared_dates():
+    from signal_library import signals_trend as st
+    idx = pd.date_range("2022-01-01", "2023-12-31", freq="D")
+    a = pd.Series(np.linspace(100, 300, len(idx)), index=idx)
+    b = pd.Series(100.0, index=idx[::2])                         # the benchmark misses every other day
+    rs = st.relative_strength(a, b)
+    ratio = (a / b).dropna()                                     # shared dates only
+    judged = ratio.index[-1]
+    then = ratio[ratio.index <= judged - pd.DateOffset(months=12)]
+    assert rs["date"] == judged and judged in b.index
+    assert rs["change_12m"] == pytest.approx((ratio.iloc[-1] / then.iloc[-1] - 1) * 100)
+    assert rs["above_200_average"] is True
+
+
+def test_relative_strength_needs_a_benchmark_and_skips_itself():
+    f = _frame(500)
+    bench = _frame(500, seed=9)
+    v = _run("strength.relative", f, others={"bitcoin": bench}).value         # the app names coins by CoinGecko id
+    assert v["change_6m"] is not None and isinstance(v["above_200_average"], bool)
+    assert _run("strength.relative", f, asset="ETH-USD", others={"BTC-USD": bench}).status == "ok"   # research names
+    for me in ("bitcoin", "BTC-USD"):
+        assert _run("strength.relative", f, asset=me, others={"bitcoin": bench, "BTC-USD": bench}).status != "ok"
+    assert _run("strength.relative", f, kind="equity", asset="SPY", others={"SPY": bench}).status != "ok"
+    assert _run("strength.relative", f, kind="equity", asset="EURUSD=X", others={"SPY": bench}).status != "ok"
+    assert _run("strength.relative", f, kind="equity", asset="AAPL", others={"SPY": bench}).status == "ok"
+
+
+def test_relative_strength_unknown_when_the_benchmark_is_late():
+    f = _frame(500)
+    late = _frame(500, seed=9).iloc[:-2]                                       # the benchmark misses the last 2 days
+    assert _run("strength.relative", f, others={"bitcoin": late}).status != "ok"
+    abroad = _run("strength.relative", f, kind="equity", asset="7203.T", others={"SPY": late})
+    assert abroad.status == "ok" and abroad.evidence["ratio_date"] == str(late.index[-1].date())
+    assert abroad.observed_at.startswith(str(late.index[-1].date()))         # labelled with the day it is about
+
+
+@needs_prices
+@pytest.mark.parametrize("on,change_6m", [("2021-05-12", 171.9), ("2019-09-01", -50.2)])
+def test_relative_strength_must_pass(on, change_6m):
+    v = _run("strength.relative", _prices("ETH-USD"), asset="ETH-USD", on=on,
+             others={"BTC-USD": _prices("BTC-USD")}).value
+    assert abs(v["change_6m"] - change_6m) <= 1.0

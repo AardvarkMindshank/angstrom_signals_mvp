@@ -431,7 +431,7 @@ def volume_cmf(ctx, timeframe, params):
 
 
 @signal(
-    id="volume.mfi", version=1, name="Money Flow Index (14)", category="volume",
+    id="volume.mfi", version=1, name="Money Flow Index", category="volume",
     output=OBSERVATION, unit="mixed (labelled fields)", scope=SCOPE_ASSET, timeframes=TIMEFRAMES, requires=("candles",),
     params={"length": Param(14, "int", 5, 100, doc="candles summed"),
             "upper": Param(80, "int", 50, 95, doc="overbought at or above"),
@@ -455,6 +455,9 @@ def volume_mfi(ctx, timeframe, params):
         return failed
     if is_commodity(ctx):
         return SignalResult(ref={}, subject=ctx.subject, status=INSUFFICIENT, notes=[ROLLS])
+    if params["upper"] <= params["lower"]:
+        return SignalResult(ref={}, subject=ctx.subject, status=INSUFFICIENT,
+                            notes=["The overbought level must be above the oversold level."])
     window = frame["volume"].iloc[-n:].astype(float)
     if window.isna().any() or (window <= 0).any():
         return SignalResult(ref={}, subject=ctx.subject, status=INSUFFICIENT, notes=[NO_VOLUME])
