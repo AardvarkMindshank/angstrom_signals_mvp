@@ -51,6 +51,9 @@ CANDLE_SIGNALS_EXCLUDED = ()
 
 # ---------------------------------------------------------------------------------------------- datasets
 
+BENCHMARK_IDS = {"SPY", "bitcoin", "BTC-USD"}      # relative strength's benchmarks: never stood in for by the subject
+
+
 @dataclass
 class Dataset:
     name: str
@@ -69,9 +72,9 @@ class Dataset:
     others: dict = field(default_factory=dict)       # another asset's histories, e.g. a benchmark (phase 5)
 
     def candles(self, kind, asset_id, timeframe):
-        if asset_id != self.asset_id and asset_id in self.others:
-            h = self.others[asset_id].get(timeframe)
-            return h if h is not None else {"error": f"No {asset_id} {timeframe} candles in {self.name}."}
+        if asset_id != self.asset_id and (asset_id in self.others or asset_id in BENCHMARK_IDS):
+            h = self.others.get(asset_id, {}).get(timeframe)
+            return h if h is not None else {"error": f"No {asset_id} {timeframe} candles."}
         h = self.histories.get(timeframe)
         return h if h is not None else {"error": f"No {timeframe} candles in {self.name}."}
 
@@ -328,7 +331,14 @@ def _reference_worker(job: dict) -> list[dict]:
             frame["forming"] = False
             frames[tf] = {"frame": frame, "session": job["sessions"].get(tf), "source": job["provider"]}
 
-        def candle_loader(kind, asset, tf, frames=frames):
+        def candle_loader(kind, asset, tf, frames=frames, others=step.get("others") or {}, as_of=step["as_of"]):
+            if asset != job["asset_id"] and (asset in others or asset in BENCHMARK_IDS):     # a benchmark (phase 5)
+                if tf not in others.get(asset, {}):
+                    return {"error": f"No {asset} {tf} candles."}
+                raw = others[asset][tf]
+                if raw is None:
+                    return {"error": f"No {asset} candles had closed by {as_of}."}
+                return {"frame": raw.assign(forming=False), "source": "reference"}
             return frames.get(tf) or {"error": f"No {tf} candles."}
 
         rows = step.get("flows")
@@ -690,7 +700,9 @@ def certify_dataset(dataset: Dataset, timeframe: str, *, cutoffs: int, pool, tal
     steps = []
     for t in times:
         step = {"as_of": t, "candles": {tf: reference_cut(dataset.histories[tf], t) for tf in needed}
-                if not stored else {}}
+                if not stored else {},
+                "others": {a: {tf: reference_cut(h, t) for tf, h in hist.items() if tf in needed}
+                           for a, hist in dataset.others.items()} if not stored else {}}
         if dataset.flows is not None:
             step["flows"] = cut_flow_rows_reference(dataset.flows, t)
         if dataset.sentiment is not None:
@@ -771,8 +783,15 @@ def certify_dataset(dataset: Dataset, timeframe: str, *, cutoffs: int, pool, tal
                                  news=dataset.news_loader(poisoned_news(dataset.news, t, v, seed + i)))
             else:
                 bad = {tf: poisoned(dataset.histories[tf], t, v, seed + i) for tf in needed}
-                prun = ReplayRun(CERTIFICATION, lambda k, a, tf, bad=bad: bad.get(tf) or dataset.candles(k, a, tf),
-                                 news=dataset.news_loader(), indicators=_INDICATORS["fn"])
+                # a benchmark's own future is poisoned too, and never stood in for by the subject's (phase 5)
+                bad_others = {a: {tf: poisoned(h, t, v, seed + i + 1) for tf, h in hist.items()}
+                              for a, hist in dataset.others.items()}
+
+                def poisoned_loader(k, a, tf, bad=bad, bad_others=bad_others):
+                    if a != dataset.asset_id and (a in bad_others or a in BENCHMARK_IDS):
+                        return bad_others.get(a, {}).get(tf) or {"error": f"No {a} {tf} candles."}
+                    return bad.get(tf) or dataset.candles(k, a, tf)
+                prun = ReplayRun(CERTIFICATION, poisoned_loader, news=dataset.news_loader(), indicators=_INDICATORS["fn"])
             poisoned_results.append((v, engine.evaluate(refs, prun.context(dataset.kind, dataset.asset_id, t))))
         cache_results = []
         if i % 5 == 0:
