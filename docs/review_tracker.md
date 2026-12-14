@@ -11,7 +11,7 @@ Status: **done** · **doing** · **waiting for Angus** · **queued** (agreed, no
 | Item | What | Status | Where |
 | --- | --- | --- | --- |
 | P1 | George's scorecard: log every idea at publish, score outcomes in R after costs, no lookahead | queued (first in line after the scheduler) | — |
-| P2.1 | George ran in 2 of 6 slots: reliable schedule | doing: Render clock built (scheduler.py); needs the old branches deleted, then Angus's GitHub key | scheduler.py, render.yaml |
+| P2.1 | George ran in 2 of 6 slots: reliable schedule | done 14 Dec 2026 (Angus): no Render clock; the Supabase-started 5-minute job (alerts.yml) starts every timed job; George's timer paused during the rebuild | .github/workflows/alerts.yml, george.yml |
 | P2.1b | Admin › System line "George last ran X hours ago" | queued | — |
 | P2.2 | George's market readings identical across 4 runs | queued (check stored answers vs fresh) | — |
 | P2.3 | Daily video screens still aimed at the classic app (failed 11 of 12) | done 12 Dec: aimed at the React app, tested | video/daily_screens.js |

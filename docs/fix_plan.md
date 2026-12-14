@@ -19,7 +19,8 @@ mock-up first for anything visible; qa-tester (desktop and phone) before Angus i
    not only the latest one. No counter-trend playbook by default; forex
    "breadth" replaced (it depends on how pairs are quoted). funnel_templates.py:98-117, 222-245; george.py:39-43, 79-101.
 2. **Scheduled jobs don't run.** GitHub skips most timed runs on this repo (George ran once today, alerts about twice).
-   Move the timing to the app's own server (Render cron) triggering the jobs.
+   Move the timing to the app's own server (Render cron) triggering the jobs. (14 Dec 2026, Angus: done instead by the
+   Supabase-started 5-minute job, alerts.yml, which now starts every timed job; scheduler.py removed.)
 3. **Commodity prices jump at every futures roll** (Yahoo front-month, no adjustment): false moves in charts, Trend,
    alerts, the daily range, volume and the ladder. Back-adjust the series or use eToro's own prices. cf_markets.py:4.
 4. **"Storm warning" fires on routine data** (about 11 of 16 December days; any Fed/CPI/jobs/PPI day and the day

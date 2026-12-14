@@ -31,7 +31,8 @@ jobs:
         # GitHub's own cron schedules are unreliable here (often hours late), which is why Supabase's clock (pg_cron)
         # starts this worker every 5 minutes (README, HANDOVER). So the worker starts the jobs that need a clock: the funnel job a few
         # minutes after each hour, the crypto universe daily after 01:15 UTC, the equity universe after the New York
-        # close on weekdays. Each is started only if it hasn't started recently; the funnel job claims each close
+        # close on weekdays, and (14 Dec 2026) the futures recorder, the commodity and forex drivers, Set studies,
+        # insiders and training posts. Each is started only if it hasn't started recently; the funnel job claims each close
         # once, so an extra start never repeats work.
         env:
           GH_TOKEN: ${{ github.token }}
@@ -42,7 +43,7 @@ jobs:
                      -q "[.[] | select(.createdAt > \"$since\")] | length" || echo 1)
             if [ "${recent:-1}" = "0" ]; then gh workflow run "$1" -R "$GITHUB_REPOSITORY" --ref main || true; fi
           }
-          h=$((10#$(date -u +%H))); m=$((10#$(date -u +%M))); d=$(date -u +%u)
+          h=$((10#$(date -u +%H))); m=$((10#$(date -u +%M))); d=$(date -u +%u); dom=$((10#$(date -u +%d)))
           # The funnel job after every quarter-hour close (:09-:14, :24-:29, :39-:44, :54-:59): the job reads a close
           # only once it is SETTLE (8 minutes) old, so starting 9-14 minutes after each close checks every close,
           # :45 included (12 Dec 2026: the old :18-:22 / :33-:37 / :48-:52 starts never checked :45). It only claims
@@ -53,6 +54,13 @@ jobs:
           if [ "$h" -eq 2 ] && [ "$m" -ge 20 ]; then start_if_quiet price-health.yml 600; fi
           if [ "$h" -eq 6 ] && [ "$m" -ge 20 ]; then start_if_quiet price-health.yml 180; fi   # second check: late sessions
           if [ "$d" -le 5 ] && [ "$h" -eq 22 ] && [ "$m" -ge 40 ]; then start_if_quiet equity-universe.yml 600; fi
+          # 14 Dec 2026 (Angus): the jobs that had only GitHub's own timer, which skips many runs. Their timers stay as
+          # a backup; each job is safe to run twice. The short waits let a test run by hand earlier not block the real one.
+          if [ "$d" -le 5 ] && [ "$h" -eq 23 ] && [ "$m" -ge 41 ]; then start_if_quiet futures-recorder.yml 30; fi
+          if [ "$h" -eq 23 ] && [ "$m" -ge 17 ]; then start_if_quiet cf-drivers.yml 45; fi
+          q30=$((m % 30)); if [ "$q30" -ge 7 ] && [ "$q30" -le 12 ]; then start_if_quiet set-studies.yml 20; fi
+          if [ "$dom" -eq 18 ] && [ "$h" -eq 4 ] && [ "$m" -ge 37 ]; then start_if_quiet insiders.yml 45; fi
+          if { [ "$d" -eq 2 ] || [ "$d" -eq 5 ]; } && [ "$h" -eq 13 ] && [ "$m" -ge 7 ]; then start_if_quiet training-post.yml 45; fi
       - name: Checkout repository
         uses: actions/checkout@v7
 

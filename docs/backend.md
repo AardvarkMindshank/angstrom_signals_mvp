@@ -29,11 +29,21 @@ breaking-news specials, the social posts, the funnel (hourly), crypto universe (
 
 ## Other schedules
 
+GitHub's own timers skip many runs on this repository, so the 5-minute worker (`alerts.yml`, started by Supabase)
+starts every timed job below when it is due and hasn't started recently (14 Dec 2026). The jobs' own `schedule:` lines
+stay as a backup; every job is safe to run twice. George's timer is paused while the engine is rebuilt (by hand only).
+
 | When | Workflow | What |
 | --- | --- | --- |
 | Every 15 min | `briefing.yml` | Spoken Passage Plans and Outlook editions that are due |
 | :07 and :37 | `set-studies.yml` | Set history studies |
-| Hourly :09 | `funnel.yml` | Funnel stages |
+| 9-14 min after each quarter hour | `funnel.yml` | Funnel stages |
+| Hourly, :01-:07 | `derivatives.yml` | Open interest, funding, liquidations (top 100 coins) |
+| Daily 01:15 UTC | `crypto-universe.yml` | Crypto coin list |
+| Daily 02:20 and 06:20 UTC | `price-health.yml` | Price history checks and repairs |
+| Daily 23:17 UTC | `cf-drivers.yml` | Commodities and forex drivers (CFTC, FRED, oil stocks) |
+| 18th of the month, 04:37 UTC | `insiders.yml` | Insider purchases (SEC) |
+| Tue and Fri 13:07 UTC | `training-post.yml` | Next training video to the socials |
 | Weekdays 22:41 UTC | `equity-universe.yml` | S&P 500 share list; also records each share's next report date as Yahoo shows it that day (`earnings_dates_seen`) |
 | Weekdays 23:41 UTC | `futures-recorder.yml` | Recorders (phase 5): every active futures contract's daily close (`futures_contracts`) and the nearest contracts' open interest (`futures_open_interest`). Yahoo drops expired contracts, so a missed day is lost; admin_watch says STALE. Tick "probe" to print what Yahoo sends without writing |
 
