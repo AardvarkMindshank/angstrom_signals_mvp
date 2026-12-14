@@ -4566,7 +4566,7 @@
   },
   "strength.relative@1": {
    "1D": {
-    "algorithm": "certified",
+    "algorithm": "not_certified",
     "checks": {
      "cache": 142,
      "poison": 684,
@@ -4583,14 +4583,15 @@
      "synthetic-crypto-s11": 51,
      "synthetic-equity-s23": 58
     },
-    "failures": 0,
-    "reason": null,
+    "failures": 35,
+    "reason": "synthetic-equity-s23 T=2024-01-26T21:00:01+00:00 reference: .available_at: None vs 2024-01-27T00:00:00+00:00",
     "result_statuses": {
+     "error": 35,
      "insufficient_data": 191,
-     "ok": 151
+     "ok": 116
     },
-    "slice_equivalent": true,
-    "slice_reason": null
+    "slice_equivalent": false,
+    "slice_reason": "synthetic-equity-s23 T=2024-01-26T21:00:01+00:00: .available_at: different kinds of value"
    }
   },
   "structure.breaks@1": {
