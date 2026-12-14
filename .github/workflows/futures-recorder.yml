@@ -1,0 +1,34 @@
+# 🛢️ Futures recorder (futures_recorder.py): every active futures contract of each commodity in the next 13 months,
+# one close a day, kept for the futures curve and roll adjustment (phase 5, 14 Dec 2026). Yahoo drops expired contracts,
+# so days can't be fetched later. Runs at 23:41 UTC on weekdays (evening in New York, after every settlement); a late
+# run is safe: a day's close is only kept once that day has settled. "probe" writes nothing: it prints counts and what
+# Yahoo really sends for report dates, bar dates and open interest (recorder_probe.py).
+name: futures-recorder
+on:
+  schedule:
+    - cron: "41 23 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      probe:
+        description: "Only print counts and Yahoo's raw fields; write nothing"
+        type: boolean
+        default: false
+permissions: { contents: read }
+concurrency: { group: futures-recorder, cancel-in-progress: false }
+jobs:
+  record:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -q yfinance supabase pandas requests
+      - if: ${{ inputs.probe }}
+        run: python recorder_probe.py
+      - run: python futures_recorder.py ${{ inputs.probe && '--probe' || '' }}

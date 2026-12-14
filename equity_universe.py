@@ -14,6 +14,7 @@ import io
 import json
 import sys
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 
 import pandas as pd
@@ -69,21 +70,86 @@ def quality(ticker: str, now: pd.Timestamp) -> dict | None:
         out["market_cap"] = float(t.fast_info.get("market_cap") or 0) or None
     except Exception:
         pass
-    try:
+    out["report_checked"], out["report"], out["report_raw"], out["report_reason"] = False, None, {}, None
+    today = now.tz_convert("America/New_York").date().isoformat()
+    try:                # the next report as Yahoo states it, for the recorder (phase 5, 14 Dec 2026)
+        info = t.info or {}
+        out["report_raw"] = {"yahoo_start": _int(info.get("earningsTimestampStart") or info.get("earningsTimestamp")),
+                             "yahoo_end": _int(info.get("earningsTimestampEnd")),
+                             "yahoo_estimate": info.get("isEarningsDateEstimate")}
+        out["report"] = next_report(info, today)
+        out["report_checked"] = True
+        out["report_reason"] = ("shown" if out["report"] else "past_only" if out["report_raw"]["yahoo_start"]
+                                else "none_shown" if info.get("quoteType") else "no_quote")
+    except Exception:
+        pass
+    try:                # the funnels' next_earnings still comes from the calendar, as before (unchanged live input)
         cal = t.calendar
         dates = cal.get("Earnings Date") if isinstance(cal, dict) else None
         upcoming = [pd.Timestamp(d) for d in (dates or []) if pd.Timestamp(d) >= now.normalize().tz_localize(None)]
         out["next_earnings"] = min(upcoming).strftime("%Y-%m-%d") if upcoming else None
+        if out["next_earnings"] and out["report_checked"] and not out["report"]:   # the quote had none: the calendar's
+            out["report"] = {"report_date": out["next_earnings"], "report_time": "unknown", "state": "unknown"}
+            out["report_reason"] = "calendar" if out["report_reason"] != "no_quote" else "calendar_no_quote"
     except Exception:
         pass
     return out
+
+
+def _int(v):
+    try:
+        return int(v) if v is not None else None
+    except (TypeError, ValueError):
+        return None
+
+
+def next_report(info: dict, today: str | None = None) -> dict | None:
+    """The next report from Yahoo's quote: its New York date, when in the day, and Yahoo's own estimated/confirmed
+    flag (isEarningsDateEstimate). Start and end differ when Yahoo gives a window: then it is estimated whatever the
+    flag says. A date-only stamp (midnight New York, or midnight UTC, which is the evening before in New York) has no
+    time and keeps its own calendar day. A date before today (New York) is the report just made, not the next one."""
+    from zoneinfo import ZoneInfo
+    start, end = info.get("earningsTimestampStart") or info.get("earningsTimestamp"), info.get("earningsTimestampEnd")
+    if not start:
+        return None
+    utc = datetime.fromtimestamp(int(start), timezone.utc)
+    at = utc.astimezone(ZoneInfo("America/New_York"))
+    flag = info.get("isEarningsDateEstimate")
+    window = bool(end) and int(end) - int(start) > 24 * 3600
+    state = "estimated" if window or flag is True else "confirmed" if flag is False else "unknown"
+    hour = at.hour + at.minute / 60
+    if (utc.hour, utc.minute, utc.second) == (0, 0, 0):
+        day, when = utc.date(), "unknown"
+    else:
+        day = at.date()
+        when = ("unknown" if window or (at.hour, at.minute) == (0, 0) else "before_open" if hour < 9.5
+                else "after_close" if hour >= 16 else "during_session")
+    today = today or datetime.now(ZoneInfo("America/New_York")).date().isoformat()
+    if day.isoformat() < today:
+        return None
+    return {"report_date": day.isoformat(), "report_time": when, "state": state}
+
+
+def record_reports(supabase, u: dict, day: str) -> int:
+    """One row per S&P 500 share checked today, in the app's list or not: its next report as Yahoo showed it, the raw
+    Yahoo fields it came from, and why a row has no date. Shares with no prices or whose lookup failed get no row."""
+    from postgrest.types import ReturnMethod
+    seen = datetime.now(timezone.utc).isoformat()
+    rows = [{"ticker": c["ticker"], "seen_on": day, "source": "yahoo", "seen_at": seen, "in_universe": c["in_universe"],
+             "reason": c["reason"], **(c["report"] or {"report_date": None, "report_time": None, "state": None}),
+             **{k: c["raw"].get(k) for k in ("yahoo_start", "yahoo_end", "yahoo_estimate")}}
+            for c in u.get("reports", [])]
+    for i in range(0, len(rows), 200):
+        supabase.table("earnings_dates_seen").upsert(rows[i:i + 200], on_conflict="ticker,seen_on,source",
+                                                     returning=ReturnMethod.minimal).execute()
+    return len(rows)
 
 
 def build(shares=None, quality_of=None, now=None, pause: float = 0.0) -> dict:
     now = pd.Timestamp.now(tz="UTC") if now is None else now
     shares = constituents() if shares is None else shares
     quality_of = (lambda t: quality(t, now)) if quality_of is None else quality_of
-    included, excluded = [], []
+    included, excluded, reports = [], [], []
     for s in shares:
         base = {"ticker": s["ticker"], "name": s.get("name") or s["ticker"], "sector": s.get("sector")}
         try:
@@ -93,6 +159,9 @@ def build(shares=None, quality_of=None, now=None, pause: float = 0.0) -> dict:
             continue
         if pause:
             time.sleep(pause)
+        if q is not None and q.get("report_checked"):
+            reports.append({"ticker": s["ticker"], "report": q.get("report"), "raw": q.get("report_raw") or {},
+                            "reason": q.get("report_reason"), "in_universe": False})
         if q is None:
             excluded.append({**base, "reason": "no prices on Yahoo Finance"})
         elif q["days"] < MIN_DAYS:
@@ -106,11 +175,13 @@ def build(shares=None, quality_of=None, now=None, pause: float = 0.0) -> dict:
         else:
             included.append({**base, "price": round(q["price"], 4), "volume_usd": round(q["volume_usd"]),
                              "market_cap": q.get("market_cap"), "next_earnings": q.get("next_earnings")})
+            if reports and reports[-1]["ticker"] == s["ticker"]:
+                reports[-1]["in_universe"] = True
     included.sort(key=lambda c: -(c.get("market_cap") or 0))
     for rank, c in enumerate(included, 1):
         c["rank"] = rank
     return {"built_at": now.isoformat(), "rules": {**RULES, "size": len(shares)}, "included": included,
-            "excluded": excluded}
+            "excluded": excluded, "reports": reports}
 
 
 def summary(u: dict) -> str:
@@ -150,6 +221,12 @@ def main(argv: list[str]) -> int:
             print(f"Saved {n} rows to equity_universe.")
         except Exception as exc:          # the table may not be installed yet (sql/2026-11-18_equity_funnels.sql)
             print(f"Not saved to the database: {str(exc)[:200]}")
+        try:                              # on its own: a day of report dates can't be fetched again later
+            r = record_reports(create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SERVICE_ROLE_KEY"]), u,
+                               pd.Timestamp.now(tz="America/New_York").date().isoformat())
+            print(f"Recorded report dates for {r} of {u['rules']['size']} shares.")
+        except Exception as exc:          # the tables may not be installed yet (sql/2027-01-31_recorders.sql)
+            print(f"Report dates not recorded: {type(exc).__name__}")
     return 0 if u["included"] else 1
 
 

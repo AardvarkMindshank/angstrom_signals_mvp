@@ -34,5 +34,7 @@ breaking-news specials, the social posts, the funnel (hourly), crypto universe (
 | Every 15 min | `briefing.yml` | Spoken Passage Plans and Outlook editions that are due |
 | :07 and :37 | `set-studies.yml` | Set history studies |
 | Hourly :09 | `funnel.yml` | Funnel stages |
+| Weekdays 22:41 UTC | `equity-universe.yml` | S&P 500 share list; also records each share's next report date as Yahoo shows it that day (`earnings_dates_seen`) |
+| Weekdays 23:41 UTC | `futures-recorder.yml` | Recorders (phase 5): every active futures contract's daily close (`futures_contracts`) and the nearest contracts' open interest (`futures_open_interest`). Yahoo drops expired contracts, so a missed day is lost; admin_watch says STALE. Tick "probe" to print what Yahoo sends without writing |
 
 Always on: the data service on Render (the app's screens) and Supabase (database and files).

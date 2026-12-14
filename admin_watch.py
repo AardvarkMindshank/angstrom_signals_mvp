@@ -8,7 +8,8 @@ from __future__ import annotations
 
 import os
 import time
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 
 
 def _count(db, table: str, column: str, values: list[str]) -> int | str:
@@ -66,6 +67,25 @@ def report(db, now: datetime | None = None) -> list[str]:
                                                        for k, v in st.items() if k != "lines"))
     except Exception as exc:
         out.append(f"EARNINGS DATES: not read ({type(exc).__name__})")
+    # the phase 5 recorders (14 Dec 2026): a day not recorded can't be fetched later, so a gap must be seen
+    try:
+        newest = (db.table("futures_contracts").select("trade_date").order("trade_date", desc=True).limit(1)
+                  .execute().data or [{}])[0].get("trade_date")
+        roots = {r["root"] for r in (db.table("futures_contracts").select("root").eq("trade_date", newest).limit(1000)
+                                      .execute().data or [])} if newest else set()
+        day = (db.table("earnings_dates_seen").select("seen_on").order("seen_on", desc=True).limit(1)
+               .execute().data or [{}])[0].get("seen_on")
+        shares = len(db.table("earnings_dates_seen").select("ticker").eq("seen_on", day).limit(1000)
+                     .execute().data or []) if day else 0
+        oi = (db.table("futures_open_interest").select("read_on").order("read_on", desc=True).limit(1)
+              .execute().data or [{}])[0].get("read_on")
+        today = now.astimezone(ZoneInfo("America/New_York")).date()
+        old = lambda d, days: not d or (today - date.fromisoformat(str(d)[:10])).days > days
+        flag = "STALE" if old(newest, 4) or old(day, 3) or old(oi, 4) else "ok"   # a missed day can't be fetched later
+        out.append(f"RECORDERS: {flag}, futures newest day {newest or 'none'} ({len(roots)} commodities), open interest "
+                   f"newest {oi or 'none'}; report dates newest day {day or 'none'} ({shares} shares)")
+    except Exception as exc:
+        out.append(f"RECORDERS: not read ({type(exc).__name__})")
     # Radar scans whose run failed in the last day: how many, and what went wrong (quoted text blanked, since an error
     # can quote a member's own Set or Group name)
     try:
