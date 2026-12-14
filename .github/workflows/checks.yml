@@ -1,7 +1,6 @@
 name: Signals checks (shared)
 
-# The full check suite, called by two workflows:
-#  - v2-checks.yml  (push to v2, manual): publish=true, results saved to the reports branch (contents: write)
+# The full check suite, called by pr-checks.yml (v2-checks.yml, its publishing caller, was removed 14 Dec 2026):
 #  - pr-checks.yml  (pull requests into main, forks included): publish=false, read-only token,
 #    results uploaded as workflow artifacts instead of being pushed anywhere.
 #

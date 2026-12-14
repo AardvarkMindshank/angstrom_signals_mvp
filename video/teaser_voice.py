@@ -1,5 +1,5 @@
 """🎬 The marketing teaser's narration (20 Nov 2026): each line of video/teaser/lines.json in each listed Kokoro voice,
-as out/teaser_voice/<voice>/<line>.wav. Run by .github/workflows/teaser-voice.yml (Kokoro needs Python 3.12); the
+as out/teaser_voice/<voice>/<line>.wav. Was run by .github/workflows/teaser-voice.yml (removed 14 Dec 2026; it is in git history; Kokoro needs Python 3.12); the
 video itself is put together from these files."""
 from __future__ import annotations
 
