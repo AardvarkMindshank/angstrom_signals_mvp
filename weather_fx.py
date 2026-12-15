@@ -31,12 +31,12 @@ THUNDER = HERE / "video" / "music" / "thunder.mp3"
 # saturation, brightness, tint colour, tint amount, rain drops (per 540 px width), rain alpha, lightning
 LEVELS = {
     "changeable": (0.72, 0.90, (150, 165, 185), 0.20, 0, 0, False),
-    "rough": (0.55, 0.84, (90, 105, 125), 0.25, 190, 66, False),     # less rain than stormy (Angus, 3 Dec)
-    "stormy": (0.38, 0.70, (40, 50, 70), 0.30, 520, 105, True),     # lighter (Angus, 3 Dec: "too dark")
-}
+    "rough": (0.55, 0.88, (90, 105, 125), 0.22, 190, 66, False),     # less rain than stormy (Angus, 3 Dec); lighter
+    "stormy": (0.38, 0.80, (40, 50, 70), 0.25, 520, 105, True),     # lighter (Angus, 3 Dec: "too dark"; again 14 Dec:
+}                                                                   # "days and days of very dark videos")
 ROOM_DIM = {"changeable": 0.25, "rough": 0.45, "stormy": 0.65}       # indoors with windows: less light comes in
 INDOOR_DIM = {"changeable": 0.0, "rough": 0.2, "stormy": 0.35}       # no windows
-SKY_DARKER = {"rough": 0.25, "stormy": 0.42}
+SKY_DARKER = {"rough": 0.18, "stormy": 0.30}         # was 0.25 / 0.42 (lightened, Angus, 14 Dec 2026)
 FLASH_GAP = 2.7                     # seconds between the two strikes
 THUNDER_AFTER = 1.0                 # the clap a second after the flash (Angus: "a second or so afterwards")
 THUNDER_VOLUME, ECHO_VOLUME = 0.85, 0.22
