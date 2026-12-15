@@ -4,6 +4,7 @@ them up to date for every watched and funnel asset, so they stay fresh in both a
 retired. Each step is capped per run and never holds up the alert pass. Logs carry counts only."""
 from __future__ import annotations
 
+import random
 import time
 from datetime import datetime, timezone
 
@@ -11,6 +12,8 @@ EARNINGS_SECONDS = 12 * 3600          # as the classic app: a stock's report dat
 EARNINGS_PER_RUN = 30
 DIVIDEND_SECONDS = 12 * 3600          # dividends (6 Dec 2026): looked up twice a day, as the report date
 DIVIDENDS_PER_RUN = 30
+UNWATCHED_SECONDS = 24 * 3600         # stocks someone opened but nobody watches: both looked up again once a day,
+UNWATCHED_PER_RUN = 10                # a few per pass, after the watched ones (15 Dec 2026)
 STOCK_CAPS_PER_RUN = 40
 LOGOS_PER_RUN = 20
 
@@ -63,6 +66,26 @@ def dividends_due(catalog: dict, rows: dict, now: float | None = None) -> list[s
     return [t for _c, t in sorted(due)]
 
 
+def unwatched_due(supabase, column: str, watched, now: float | None = None) -> dict:
+    """{asset_key: row} for a few stocks outside the watched list whose date in `column` ("earnings_checked_at" or
+    "dividend_checked_at") was never looked up, or over a day ago. Without this they were looked up once, when first opened,
+    and their page went on showing a report date that had passed. Picked at random among those due, so stocks the
+    source never answers for can't keep the rest waiting."""
+    import cf_markets
+
+    before = datetime.fromtimestamp((now or time.time()) - UNWATCHED_SECONDS, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    try:
+        data = (supabase.table("asset_market").select(f"asset_key, kind, asset_id, next_earnings, {column}")
+                .eq("kind", "Stock").or_(f"{column}.is.null,{column}.lt.{before}").order(column).limit(1000).execute().data or [])
+    except Exception as exc:
+        print(f"Market extras: unwatched stocks not read ({str(exc)[:120]})")
+        return {}
+    skip = set(watched)
+    due = [r for r in data if isinstance(r, dict) and r.get("asset_id") and r.get("asset_key")
+           and r["asset_key"] not in skip and cf_markets.market_of(r["asset_id"]) == "equity"]
+    return {r["asset_key"]: r for r in random.sample(due, min(UNWATCHED_PER_RUN, len(due)))}
+
+
 def keep_known(found: dict, rows: dict, today: str) -> dict:
     """A "no date" answer never wipes a known report date that is still ahead (the classic app's rule)."""
     from market_store import asset_market_key
@@ -95,6 +118,9 @@ def refresh_due(supabase, catalog: dict) -> None:
     minute = datetime.now(timezone.utc).minute
     try:
         due = earnings_due(catalog, rows)[:EARNINGS_PER_RUN]
+        others = unwatched_due(supabase, "earnings_checked_at", rows.keys() | set(keys))
+        rows = {**rows, **others}      # their saved dates, for keep_known
+        due += [t for t in (str(r["asset_id"]).upper() for r in others.values()) if t not in due]
         if due:
             found = keep_known(stock_next_earnings(due), rows, datetime.now(timezone.utc).date().isoformat())
             save_earnings(supabase, found)
@@ -112,6 +138,8 @@ def refresh_due(supabase, catalog: dict) -> None:
                    .in_("asset_key", keys[i:i + 150]).eq("kind", "Stock").execute().data or [])
             drows.update({r["asset_key"]: r for r in got if isinstance(r, dict) and r.get("asset_key")})
         due = dividends_due(catalog, drows)[:DIVIDENDS_PER_RUN]
+        others = unwatched_due(supabase, "dividend_checked_at", drows.keys() | set(keys))
+        due += [t for t in (str(r["asset_id"]).upper() for r in others.values()) if t not in due]
         if due:
             found = stock_dividends(due)
             save_dividends(supabase, found)
