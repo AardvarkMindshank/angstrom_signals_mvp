@@ -83,7 +83,7 @@ def main() -> int:
         import equity_universe
         tickers = sorted({c["ticker"].upper() for c in equity_universe.constituents()})
     numbers = ciks(s)
-    lines = ["ticker,filing_date,accepted_at,report_time,accession"]
+    lines = ["ticker,form,filing_date,accepted_at,report_time,accession"]
     missing, failed = [], []
     for t in tickers:
         cik = numbers.get(t) or numbers.get(t.replace("-", ""))
@@ -102,7 +102,7 @@ def main() -> int:
             if r["filingDate"] < SINCE or r["accessionNumber"] in seen:
                 continue
             seen.add(r["accessionNumber"])
-            lines.append(f"{t},{r['filingDate']},{r['acceptanceDateTime']},{report_time(r['acceptanceDateTime'])},"
+            lines.append(f"{t},{r['form']},{r['filingDate']},{r['acceptanceDateTime']},{report_time(r['acceptanceDateTime'])},"
                          f"{r['accessionNumber']}")
         time.sleep(PAUSE)
     with gzip.open(out_path, "wt") as fh:
