@@ -1,0 +1,26 @@
+# 📅 One-off (phase 5 C2, 16 Dec 2026): past earnings report days for the S&P 500 from the SEC's free filing index
+# (earnings_8k_history.py), saved to data/earnings_8k.csv.gz on the earnings-8k-data branch for the studies. Run by
+# hand only; delete the branch once the file is in main.
+name: earnings-8k-fetch
+on:
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: { group: earnings-8k-fetch, cancel-in-progress: false }
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -q requests pandas lxml
+      - run: python earnings_8k_history.py --out data/earnings_8k.csv.gz
+      - name: Save to the earnings-8k-data branch
+        run: |
+          git config user.name "marketnavi-bot"
+          git config user.email "bot@marketnavi.ai"
+          git checkout -q -b earnings-8k-data
+          git add -f data/earnings_8k.csv.gz
+          git commit -q -m "Past earnings report days from SEC 8-K item 2.02 filings (one-off fetch)"
+          git push -q -f origin earnings-8k-data
