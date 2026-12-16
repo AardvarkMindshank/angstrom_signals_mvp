@@ -9,7 +9,8 @@ next approved video not yet posted:
   - email to Angus: the captions and download link for Facebook, Instagram, Threads and TikTok, by hand.
 
 A marker in storage (video/training-<slug>.posted) is written before anything goes out, so a video is never posted
-twice. The videos come from the website (marketnavi.ai/videos/training/<slug>.mp4).
+twice. The video files come from the reports branch, where the recording pipeline stores them (16 Dec 2026; the website
+copy, marketnavi.ai/videos/training/<slug>.mp4, is for people only: the email's download button).
 
     python training_post.py --show            # the next video and its posts, nothing sent
     python training_post.py --due             # the slug due now, or "0"
@@ -106,25 +107,93 @@ def captions(slug: str) -> dict[str, str]:
                          "Not financial advice. #trading #crypto #stocks #MarketNavi"}
 
 
+# ---- the video itself (16 Dec 2026). The first post (the Welcome tour, 15 Dec) failed everywhere: the job fetched the
+# video from the website, whose host (HostGator) hands scripts an error page, YouTube took that as a "video" it couldn't
+# process, X refused it, and Telegram, given a link, fetches at most 20 MB (the tour is 44 MB). Now the job reads the
+# video from where the recording pipeline stores it (the reports branch, as video-publish does), checks it is an MP4,
+# and hands the file itself to every platform. The website copy is only for people (the email's download button).
+TELEGRAM_MAX_BYTES = 50 * 1000 * 1000    # Telegram's largest file a bot may send
+X_MAX_SECONDS = 140          # X's longest video for our account (2 min 20 s): longer ones go out as a YouTube link
+_VIDEO: dict = {}
+
+
+def video_bytes(slug: str) -> bytes:
+    if slug in _VIDEO:
+        return _VIDEO[slug]
+    import subprocess
+    line = next((ln.strip() for ln in (ROOT / "video" / "publish.txt").read_text().splitlines()
+                 if ln.strip().endswith("/" + slug) and not ln.strip().startswith("#")), "")
+    if not line:
+        raise RuntimeError(f"{slug} is not in video/publish.txt")
+    # no file contents up front (the reports branch holds over 10 GB of recordings): git show then downloads only this one
+    subprocess.run(["git", "fetch", "-q", "--depth=1", "--filter=blob:none", "origin", "reports"], cwd=ROOT, check=True,
+                   timeout=600)
+    data = subprocess.run(["git", "show", f"origin/reports:{line}/video.mp4"], cwd=ROOT, check=True,
+                          capture_output=True, timeout=600).stdout
+    if len(data) < 1_000_000 or data[4:8] != b"ftyp":
+        raise RuntimeError(f"{slug}: what was read is not an MP4 video ({len(data)} bytes)")
+    if len(data) > TELEGRAM_MAX_BYTES:
+        raise RuntimeError(f"{slug}: {len(data) / 1e6:.1f} MB, over Telegram's 50 MB for a bot's upload")
+    _VIDEO[slug] = data
+    return data
+
+
+def mp4_seconds(data: bytes) -> float:
+    """The video's length from its MP4 header (the mvhd box), without any extra tool."""
+    import struct
+    i = data.find(b"mvhd")
+    if i < 0:
+        return 0.0
+    version = data[i + 4]
+    if version == 1:
+        scale, length = struct.unpack(">IQ", data[i + 24:i + 36])
+    else:
+        scale, length = struct.unpack(">II", data[i + 16:i + 24])
+    return length / scale if scale else 0.0
+
+
+_POSTED: dict = {}
+
+
 def post_youtube(slug: str, caps: dict, url: str) -> str:
     token = social_post._youtube_token()
     if not token:
         return "skipped (not connected)"
-    return "posted " + social_post._youtube_upload(token, url, caps["title"], caps["youtube"],
-                                                   ["MarketNavi", "trading", "crypto", "stocks", "tutorial"])
+    done = social_post._youtube_upload(token, url, caps["title"], caps["youtube"],
+                                       ["MarketNavi", "trading", "crypto", "stocks", "tutorial"], data=video_bytes(slug))
+    _POSTED["youtube"] = done.split()[0]
+    return "posted " + done
+
+
+def x_link_text(caps: dict, video_id: str) -> str:
+    """The X post for a video too long for X: its caption with the YouTube link, inside X's 280 characters (X counts
+    any link as 23)."""
+    link = f"▶️ Watch: https://youtu.be/{video_id}"
+    text = caps["x"].replace(f"\n\n{CLOSE}", "")
+    full = f"{text}\n\n{link}\n\n{CLOSE}"
+    counted = len(full) - len(f"https://youtu.be/{video_id}") + 23 - len("marketnavi.ai/beta.html") + 23
+    return full if counted <= 280 else f"{text}\n\n{link}"
 
 
 def post_x(slug: str, caps: dict, url: str) -> str:
-    return social_post.post_x(slug, {"x": caps["x"]}, {"wide": url})
+    data = video_bytes(slug)
+    if 0 < mp4_seconds(data) <= X_MAX_SECONDS:        # an unknown length (0) counts as too long
+        return social_post.post_x(slug, {"x": caps["x"]}, {"wide": url}, data=data)
+    if not _POSTED.get("youtube"):
+        return f"skipped (longer than {X_MAX_SECONDS} s for X, and no YouTube link to post instead)"
+    return "link " + social_post.post_x_text(x_link_text(caps, _POSTED["youtube"]))
 
 
 def post_telegram(slug: str, caps: dict, url: str) -> str:
+    """The file itself (Telegram takes up to 50 MB from a bot; a link only up to 20 MB, Angus approved 16 Dec 2026)."""
     token, chat = os.getenv("TELEGRAM_BOT_TOKEN", "").strip(), os.getenv("TELEGRAM_CHANNEL", "").strip()
     if not (token and chat):
         return "skipped (not connected)"
-    r = requests.post(f"https://api.telegram.org/bot{token}/sendVideo", timeout=180, data={
-        "chat_id": chat, "video": url, "caption": caps["long"][:1000], "supports_streaming": "true"})
-    return "posted" if r.ok and r.json().get("ok") else f"failed (HTTP {r.status_code})"
+    r = requests.post(f"https://api.telegram.org/bot{token}/sendVideo", timeout=600, data={
+        "chat_id": chat, "caption": caps["long"][:1000], "supports_streaming": "true"},
+        files={"video": (f"MarketNavi-{slug}.mp4", video_bytes(slug), "video/mp4")})
+    ok = r.ok and r.json().get("ok")
+    return "posted" if ok else f"failed (HTTP {r.status_code}: {r.text[:160].replace(token, '***')})"
 
 
 def post_email(slug: str, caps: dict, url: str) -> str:
@@ -181,6 +250,11 @@ def main() -> int:
     if not item or not item.get("approved"):
         print(f"{slug}: not approved yet; nothing sent.")
         return 0
+    try:
+        video_bytes(slug)              # read and check the video first: a bad read posts nothing and keeps the slot
+    except Exception as exc:
+        print(f"{slug}: video not read ({type(exc).__name__}: {str(exc)[:200]}); nothing sent.")
+        return 1
     if not claim(slug):
         print(f"{slug}: already posted; nothing sent.")
         return 0

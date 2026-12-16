@@ -180,8 +180,11 @@ def check_youtube() -> str:
             f"can delete: {'yes' if can_delete else 'NO'}; channel videos: {videos}")
 
 
-def _youtube_upload(token: str, video_url: str, title: str, description: str, tags: list[str]) -> str:
-    data = requests.get(video_url, timeout=120).content
+def _youtube_upload(token: str, video_url: str, title: str, description: str, tags: list[str],
+                    data: bytes | None = None) -> str:
+    """data: the video itself, when the caller already has it (the training videos, 16 Dec 2026); else fetched from
+    video_url (the daily videos, from our storage)."""
+    data = data if data is not None else requests.get(video_url, timeout=120).content
     meta = {"snippet": {"title": title, "description": description, "tags": tags, "categoryId": "27"},   # Education
             "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False, "embeddable": True}}
     start = requests.post("https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status",
@@ -259,12 +262,13 @@ def _x_auth(method: str, url: str, query: dict | None = None) -> str:
     return "OAuth " + ", ".join(f'{q(k)}="{q(v)}"' for k, v in sorted(o.items()))
 
 
-def post_x(day: str, caps: dict, links: dict) -> str:
-    """The wide video with a short caption, uploaded in chunks (X's media upload), then posted."""
+def post_x(day: str, caps: dict, links: dict, data: bytes | None = None) -> str:
+    """The wide video with a short caption, uploaded in chunks (X's media upload), then posted. data: the video itself
+    when the caller has it (training videos); else fetched from links["wide"] (the daily videos)."""
     import time
     if not all(os.getenv(k, "").strip() for k in ("X_API_KEY", "X_API_SECRET", "X_ACCESS_TOKEN", "X_ACCESS_SECRET")):
         return "skipped (not connected)"
-    data = requests.get(links["wide"], timeout=120).content
+    data = data if data is not None else requests.get(links["wide"], timeout=120).content
     api = "https://api.x.com/2/media/upload"
     r = requests.post(f"{api}/initialize", timeout=60, headers={"Authorization": _x_auth("POST", f"{api}/initialize")},
                       json={"media_type": "video/mp4", "total_bytes": len(data), "media_category": "tweet_video"})
@@ -297,6 +301,17 @@ def post_x(day: str, caps: dict, links: dict) -> str:
     if info and info.get("state") == "failed":
         raise RuntimeError("X could not process the video")
     t = requests.post("https://api.x.com/2/tweets", timeout=60, json={"text": caps["x"], "media": {"media_ids": [mid]}},
+                      headers={"Authorization": _x_auth("POST", "https://api.x.com/2/tweets")})
+    if not t.ok:
+        raise RuntimeError(f"X refused the post (HTTP {t.status_code}: {t.text[:200]})")
+    return f"posted ({t.json()['data']['id']})"
+
+
+def post_x_text(text: str) -> str:
+    """A text post on X (a training video longer than X's 2 min 20 s goes out as its caption and YouTube link)."""
+    if not all(os.getenv(k, "").strip() for k in ("X_API_KEY", "X_API_SECRET", "X_ACCESS_TOKEN", "X_ACCESS_SECRET")):
+        return "skipped (not connected)"
+    t = requests.post("https://api.x.com/2/tweets", timeout=60, json={"text": text},
                       headers={"Authorization": _x_auth("POST", "https://api.x.com/2/tweets")})
     if not t.ok:
         raise RuntimeError(f"X refused the post (HTTP {t.status_code}: {t.text[:200]})")
