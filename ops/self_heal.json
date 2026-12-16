@@ -2,6 +2,14 @@
  "_about": "Self-healing fixes (9 Dec 2026, Angus: the app's data heals itself; a note per fix in Admin › System, no emails). Newest first. Written by the daily admin check (and by hand) when something the automatic repair couldn't fix is fixed in the code. Public repository: market data and code only, never member details.",
  "fixes": [
   {
+   "date": "2026-12-16",
+   "area": "Prices",
+   "what": "Twelve US stocks (such as Apple, Nvidia and Tesla) and the US dollar index had no prices for 15 Dec, hours after New York had closed. The stocks had the same gap for part of the night before.",
+   "cause": "After the close, Yahoo can leave the day's prices blank for hours, or leave the day out for the dollar index. The app dropped the blank day until Yahoo filled it in.",
+   "fix": "The day is now filled from Yahoo's own quote, which has the official close, high and low, with the open taken from its 5-minute prices. The dollar index's day is put together from its 5-minute prices, so its close can differ very slightly from Yahoo's. Prices and daily charts go back to Yahoo's daily figures once they are published. After the fix, all 65 watched assets passed the price check.",
+   "commit": "50b4385"
+  },
+  {
    "date": "2026-12-15",
    "area": "Earnings and dividends",
    "what": "Stocks that someone had opened but nobody watches could show an old report date as the next one, even after it had passed (for example Cooper Companies, 2 Dec). Their dividend dates could be out of date too.",
