@@ -14,6 +14,7 @@ twice. The videos come from the website (marketnavi.ai/videos/training/<slug>.mp
     python training_post.py --show            # the next video and its posts, nothing sent
     python training_post.py --due             # the slug due now, or "0"
     python training_post.py [--slug g1-welcome] [--only youtube,x,telegram,email]
+    python training_post.py --reset g1-welcome [--youtube VIDEOID]   # undo a failed post (delete it, clear the mark)
 """
 from __future__ import annotations
 
@@ -146,8 +147,23 @@ def post_email(slug: str, caps: dict, url: str) -> str:
 PLATFORMS = {"youtube": post_youtube, "x": post_x, "telegram": post_telegram, "email": post_email}
 
 
+def reset(slug: str, youtube_id: str = "") -> int:
+    """🧹 Undo a failed post (16 Dec 2026, Angus: the Welcome tour reached YouTube as a broken file): delete its YouTube
+    upload and clear its "already posted" mark, so it can go out again once approved."""
+    if youtube_id:
+        print(f"youtube {youtube_id}: {social_post.delete_post('youtube', youtube_id)}", flush=True)
+    key = os.getenv("SUPABASE_SERVICE_ROLE_KEY") or ""
+    r = requests.delete(f"{social_post._base().rstrip('/')}/storage/v1/object/{social_post.briefing.BUCKET}/"
+                        f"video/training-{slug}.posted", headers={"Authorization": f"Bearer {key}", "apikey": key},
+                        timeout=30)
+    print(f"{slug}: posted mark {'cleared' if r.ok else f'not cleared (HTTP {r.status_code})'}", flush=True)
+    return 0 if r.ok else 1
+
+
 def main() -> int:
     a = sys.argv
+    if "--reset" in a:
+        return reset(a[a.index("--reset") + 1], a[a.index("--youtube") + 1] if "--youtube" in a else "")
     if "--due" in a:
         print(due() or "0")
         return 0

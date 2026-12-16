@@ -15,6 +15,9 @@ on:
         description: "Only print the posts, send nothing"
         type: boolean
         default: false
+      reset_youtube:
+        description: "Undo a failed post of the video named above: delete this YouTube video id and clear its posted mark"
+        default: ""
 concurrency: { group: training-post, cancel-in-progress: false }
 permissions: { contents: read }
 jobs:
@@ -44,7 +47,13 @@ jobs:
         env:
           SLUG: ${{ inputs.slug }}
           SHOW: ${{ inputs.show }}
+          RESET_YT: ${{ inputs.reset_youtube }}
         run: |
           case "$SLUG" in ''|[a-z0-9-]*) ;; *) echo "Not a video name"; exit 1 ;; esac
+          if [ -n "$RESET_YT" ]; then
+            case "$RESET_YT" in *[!A-Za-z0-9_-]*) echo "Not a YouTube id"; exit 1 ;; esac
+            [ -n "$SLUG" ] || { echo "Name the video (slug) to reset"; exit 1; }
+            python training_post.py --reset "$SLUG" --youtube "$RESET_YT"; exit $?
+          fi
           if [ "$SHOW" = "true" ]; then python training_post.py --show ${SLUG:+--slug "$SLUG"}; exit 0; fi
           python training_post.py ${SLUG:+--slug "$SLUG"}

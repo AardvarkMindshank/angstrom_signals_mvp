@@ -1,5 +1,5 @@
 {
- "_about": "Training videos on the socials (8 Dec 2026, Angus: start with the Welcome tour, the week of 15 Dec; 16 Dec 2026: the first post failed, so the series restarts Tue 22 Dec). Two a week, Tuesday and Friday at 20:00 Bangkok, in this order. A video goes out only when approved is true (Angus approves each caption). training_post.py posts it; the training videos themselves carry no beta call, the post does. Optional per video: lead (a paragraph before the caption, e.g. the series opener) and x (its own X text).",
+ "_about": "Training videos on the socials (8 Dec 2026, Angus: start with the Welcome tour, the week of 15 Dec; 16 Dec 2026: the first post failed, so the series restarts Tue 22 Dec. The Welcome tour is held (approved false) until the posting fix is in; then it goes first again). Two a week, Tuesday and Friday at 20:00 Bangkok, in this order. A video goes out only when approved is true (Angus approves each caption). training_post.py posts it; the training videos themselves carry no beta call, the post does. Optional per video: lead (a paragraph before the caption, e.g. the series opener) and x (its own X text).",
  "start": "2026-12-22",
  "days": [
   "Tue",
@@ -10,7 +10,7 @@
   {
    "slug": "g1-welcome",
    "text": "Markets never sit still. MarketNavi reads the conditions for the coins and stocks you follow, explains them in plain words, and tells you when they change.",
-   "approved": true,
+   "approved": false,
    "lead": "Trading is serious business. You may have met our crew in the daily videos: we believe trading can be fun too. Now it's time to show you the serious side of MarketNavi: what it does today, the capability we're building, and how you can get involved. Two short training videos a week, starting with a four-minute tour of the whole app.",
    "x": "🎬 Trading can be fun (you may have met our crew), but money is serious business. Starting today: the serious side of MarketNavi, two short training videos a week. First, a four-minute tour of the app."
   },
