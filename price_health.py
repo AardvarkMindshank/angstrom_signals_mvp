@@ -315,6 +315,21 @@ def probe(supabase, ticker: str) -> None:
     raw = yf.Ticker(ticker).history(period="1mo")
     print(f"Source rows for {ticker}: {len(raw)}; last 5:")
     print(raw.tail(5)[["Open", "Close", "Volume"]].to_string())
+    try:                                          # the same source's finer bars and quote, when its daily row is blank
+        t = yf.Ticker(ticker)
+        fine = t.history(period="5d", interval="5m", prepost=False)
+        for day, g in fine.groupby(fine.index.date):
+            done = g.dropna(subset=["Close"])
+            if len(done):
+                print(f"  5-minute bars {day}: {len(done)} of {len(g)} priced, {done.index[0]:%H:%M}-{done.index[-1]:%H:%M}, "
+                      f"open {done['Open'].iloc[0]:.4f} high {done['High'].max():.4f} low {done['Low'].min():.4f} "
+                      f"close {done['Close'].iloc[-1]:.4f} volume {done['Volume'].sum():.0f}")
+        m = t.history_metadata or {}
+        at = datetime.fromtimestamp(int(m.get("regularMarketTime") or 0), timezone.utc)
+        print(f"  Quote: {m.get('regularMarketPrice')} at {at:%Y-%m-%d %H:%M} UTC, day high {m.get('regularMarketDayHigh')}, "
+              f"low {m.get('regularMarketDayLow')}, volume {m.get('regularMarketVolume')}, exchange {m.get('exchangeName')}")
+    except Exception as exc:
+        print(f"  Finer bars not read: {type(exc).__name__}: {str(exc)[:160]}")
     key = asset_market_key("Stock", ticker)
     frame = frame_from_row(load_shared_market(supabase, [key]).get(key))
     print(f"Stored rows: {len(frame)}; last 8: {[(str(i)[:10], round(float(c), 4)) for i, c in zip(frame.index[-8:], frame['close'].iloc[-8:])]}")
