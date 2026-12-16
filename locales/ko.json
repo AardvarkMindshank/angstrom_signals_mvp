@@ -3707,8 +3707,6 @@
   "Points ahead of or behind Bitcoin over the week. A sector pulling ahead while Bitcoin falls is where money is rotating to.": "일주일 동안 비트코인보다 앞서거나 뒤처진 포인트. 비트코인이 내릴 때 치고 나가는 섹터가 돈이 옮겨 가는 곳입니다.",
   "Trending searches": "검색 트렌드",
   "The coins people search for most on CoinGecko right now. Coins MarketNavi follows open their page; one on your watchlist has a gold ring.": "지금 CoinGecko에서 가장 많이 검색되는 코인. MarketNavi가 추적하는 코인은 해당 페이지를 열고, 관심 목록에 있는 코인에는 금색 테두리가 있습니다.",
-  "After earnings": "실적 발표 후",
-  "Whether the move after a report is still running": "실적 발표 후의 움직임이 아직 이어지는지",
   "One-sided bets that can unwind fast": "빠르게 풀릴 수 있는 한쪽으로 쏠린 베팅",
   "Upgrades minus downgrades and the change in the average target over 30 days, scored −100 to +100 like Trend and Flow. Recorded daily, and usable in Groups and Sets.": "30일 동안의 상향 건수에서 하향 건수를 뺀 값과 평균 목표가의 변화를 Trend, Flow처럼 −100~+100으로 채점. 매일 기록하며 Groups와 Sets에서 쓸 수 있습니다.",
   "Company": "기업",
@@ -4564,5 +4562,7 @@
   "Not available just now": "지금은 확인할 수 없음",
   "{a} and {b}": "{a}·{b}",
   "Rocks ahead: {what}. Prices can jump when a central bank announces its interest-rate decision. Shown from the trading day before until the decision. It says nothing about what the bank will decide. Tap to see it on the chart.": "전방 암초: {what}. 중앙은행이 금리 결정을 발표하면 가격이 급변할 수 있습니다. 직전 거래일부터 결정 때까지 표시됩니다. 중앙은행이 무엇을 결정할지는 알려 주지 않습니다. 탭하면 차트에서 볼 수 있습니다.",
-  "{ccy}: no central bank calendar": "{ccy}: 중앙은행 일정 없음"
+  "{ccy}: no central bank calendar": "{ccy}: 중앙은행 일정 없음",
+  "When the next report is due, and whether the move after the last one is still running": "다음 실적 발표가 언제 예정되어 있는지, 그리고 직전 발표 후의 움직임이 아직 이어지는지",
+  "How close the next earnings report is. A report can move the price well past a stop overnight. Overdue means the report is late against last year's timing: it could come any day, which is the highest risk of a gap, not an absence of risk.": "다음 실적 발표가 얼마나 가까운지. 실적 발표는 하룻밤 사이에 가격을 손절 지점보다 훨씬 멀리 움직일 수 있습니다. 지연은 발표가 작년 시기보다 늦어지고 있다는 뜻입니다. 언제든 나올 수 있어 갭 위험이 가장 높은 상태이며, 위험이 없다는 뜻이 아닙니다."
 }

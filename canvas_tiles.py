@@ -44,7 +44,7 @@ SIGNAL_PICTURE = {
     "level.fvg": "13-levels-by-trading", "sentiment.asset": "14-headline-sentiment", "regime.state": "15-regime-volatility",
     "tides.tide": "16-tides", "options.max_pain": "17-positioning-flows", "insights.squeeze": "18-squeeze-crowding",
     "drivers.positioning": "27-commodity-drivers", "drivers.seasonal": "28-time-of-year", "insights.analyst_momentum": "19-analysts",
-    "insights.insider_buying": "20-insiders", "insights.earnings_drift": "21-after-earnings",
+    "insights.insider_buying": "20-insiders", "dates.earnings": "21-after-earnings",   # the Earnings signal (16 Dec 2026: was "After earnings", tile kept)
     "momentum.twelve_month": "29-long-term-momentum", "breakout.channel": "30-breakouts",
     "strength.relative": "31-relative-strength", "dates.rate_decision": "32-rate-decisions",
 }

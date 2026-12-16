@@ -3707,8 +3707,6 @@
   "Points ahead of or behind Bitcoin over the week. A sector pulling ahead while Bitcoin falls is where money is rotating to.": "Points d'avance ou de retard sur le Bitcoin sur la semaine. Un secteur qui prend de l'avance quand le Bitcoin baisse, c'est là que l'argent se déplace.",
   "Trending searches": "Recherches tendance",
   "The coins people search for most on CoinGecko right now. Coins MarketNavi follows open their page; one on your watchlist has a gold ring.": "Les cryptos les plus recherchées sur CoinGecko en ce moment. Celles que MarketNavi suit ouvrent leur page ; celles de votre liste ont un anneau doré.",
-  "After earnings": "Après les résultats",
-  "Whether the move after a report is still running": "Si le mouvement après une publication se poursuit",
   "One-sided bets that can unwind fast": "Des paris à sens unique qui peuvent se dénouer vite",
   "Upgrades minus downgrades and the change in the average target over 30 days, scored −100 to +100 like Trend and Flow. Recorded daily, and usable in Groups and Sets.": "Relèvements moins abaissements et variation de l'objectif moyen sur 30 jours, notés de −100 à +100 comme Trend et Flow. Enregistré chaque jour, et utilisable dans les Groups et Sets.",
   "Company": "Entreprise",
@@ -4564,5 +4562,7 @@
   "Not available just now": "Indisponible pour le moment",
   "{a} and {b}": "{a} et {b}",
   "Rocks ahead: {what}. Prices can jump when a central bank announces its interest-rate decision. Shown from the trading day before until the decision. It says nothing about what the bank will decide. Tap to see it on the chart.": "Écueils en vue : {what}. Les prix peuvent bondir lorsqu'une banque centrale annonce sa décision de taux d'intérêt. Affiché du jour de bourse précédent jusqu'à la décision. Cela ne dit rien de ce que la banque décidera. Touchez pour la voir sur le graphique.",
-  "{ccy}: no central bank calendar": "{ccy} : pas de calendrier de banque centrale"
+  "{ccy}: no central bank calendar": "{ccy} : pas de calendrier de banque centrale",
+  "When the next report is due, and whether the move after the last one is still running": "Quand la prochaine publication est attendue, et si le mouvement après la dernière se poursuit",
+  "How close the next earnings report is. A report can move the price well past a stop overnight. Overdue means the report is late against last year's timing: it could come any day, which is the highest risk of a gap, not an absence of risk.": "À quel point la prochaine publication des résultats est proche. Une publication peut emmener le prix bien au-delà d'un stop du jour au lendemain. En retard signifie que la publication tarde par rapport au calendrier de l'an dernier : elle peut tomber n'importe quel jour, ce qui est le risque d'écart le plus élevé, pas une absence de risque."
 }

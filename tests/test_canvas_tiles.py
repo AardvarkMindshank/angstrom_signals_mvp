@@ -77,5 +77,5 @@ def test_the_signal_list_cards_use_the_same_pictures():
             assert sig["tile"] == ct.tile_of(sig["variants"][0]["id"]), sig["name"]
             assert sig["tile"] in ct.bodies(), sig["name"]
     names = {s["name"]: s["tile"] for f in sf.build(catalogue, "pro", "grey") for s in f["signals"]}
-    assert names["Analysts"] == "19" and names["Insiders"] == "20" and names["After earnings"] == "21"
+    assert names["Analysts"] == "19" and names["Insiders"] == "20" and names["Earnings"] == "21"
     assert names["Commodity and currency drivers"] == "27"

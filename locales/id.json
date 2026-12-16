@@ -3707,8 +3707,6 @@
   "Points ahead of or behind Bitcoin over the week. A sector pulling ahead while Bitcoin falls is where money is rotating to.": "Poin di depan atau di belakang Bitcoin selama seminggu. Sektor yang melaju saat Bitcoin turun adalah tujuan perpindahan uang.",
   "Trending searches": "Pencarian populer",
   "The coins people search for most on CoinGecko right now. Coins MarketNavi follows open their page; one on your watchlist has a gold ring.": "Koin yang paling banyak dicari di CoinGecko saat ini. Koin yang diikuti MarketNavi membuka halamannya; yang ada di daftar pantau Anda bercincin emas.",
-  "After earnings": "Setelah laporan laba",
-  "Whether the move after a report is still running": "Apakah pergerakan setelah laporan masih berlanjut",
   "One-sided bets that can unwind fast": "Taruhan sepihak yang bisa terurai dengan cepat",
   "Upgrades minus downgrades and the change in the average target over 30 days, scored −100 to +100 like Trend and Flow. Recorded daily, and usable in Groups and Sets.": "Kenaikan dikurangi penurunan peringkat dan perubahan target rata-rata selama 30 hari, dinilai −100 sampai +100 seperti Trend dan Flow. Dicatat harian, dan bisa dipakai di Groups dan Sets.",
   "Company": "Perusahaan",
@@ -4564,5 +4562,7 @@
   "Not available just now": "Tidak tersedia saat ini",
   "{a} and {b}": "{a} dan {b}",
   "Rocks ahead: {what}. Prices can jump when a central bank announces its interest-rate decision. Shown from the trading day before until the decision. It says nothing about what the bank will decide. Tap to see it on the chart.": "Karang di depan: {what}. Harga bisa melonjak saat bank sentral mengumumkan keputusan suku bunganya. Ditampilkan sejak hari perdagangan sebelumnya hingga keputusan diumumkan. Ini tidak mengatakan apa pun tentang apa yang akan diputuskan bank sentral. Ketuk untuk melihatnya di grafik.",
-  "{ccy}: no central bank calendar": "{ccy}: tidak ada kalender bank sentral"
+  "{ccy}: no central bank calendar": "{ccy}: tidak ada kalender bank sentral",
+  "When the next report is due, and whether the move after the last one is still running": "Kapan laporan berikutnya dijadwalkan, dan apakah pergerakan setelah laporan terakhir masih berlanjut",
+  "How close the next earnings report is. A report can move the price well past a stop overnight. Overdue means the report is late against last year's timing: it could come any day, which is the highest risk of a gap, not an absence of risk.": "Seberapa dekat laporan laba berikutnya. Laporan bisa menggerakkan harga jauh melewati stop dalam semalam. Terlambat berarti laporan lebih lambat dibanding waktunya tahun lalu: bisa keluar kapan saja, dan itulah risiko celah tertinggi, bukan berarti tanpa risiko."
 }

@@ -3707,8 +3707,6 @@
   "Points ahead of or behind Bitcoin over the week. A sector pulling ahead while Bitcoin falls is where money is rotating to.": "คะแนนที่นำหรือตามหลัง Bitcoin ในสัปดาห์ กลุ่มที่พุ่งนำขณะ Bitcoin ลงคือที่ที่เงินกำลังหมุนเข้าไป",
   "Trending searches": "การค้นหายอดนิยม",
   "The coins people search for most on CoinGecko right now. Coins MarketNavi follows open their page; one on your watchlist has a gold ring.": "เหรียญที่ถูกค้นหามากที่สุดบน CoinGecko ตอนนี้ เหรียญที่ MarketNavi ติดตามจะเปิดหน้าของมัน เหรียญในรายการเฝ้าดูของคุณมีวงสีทอง",
-  "After earnings": "หลังประกาศงบ",
-  "Whether the move after a report is still running": "การเคลื่อนไหวหลังประกาศงบยังไปต่อหรือไม่",
   "One-sided bets that can unwind fast": "การเดิมพันข้างเดียวที่อาจคลายตัวเร็ว",
   "Upgrades minus downgrades and the change in the average target over 30 days, scored −100 to +100 like Trend and Flow. Recorded daily, and usable in Groups and Sets.": "จำนวนปรับขึ้นลบปรับลงและการเปลี่ยนแปลงเป้าหมายเฉลี่ยใน 30 วัน ให้คะแนน −100 ถึง +100 เหมือน Trend และ Flow บันทึกทุกวัน และใช้ได้ใน Groups และ Sets",
   "Company": "บริษัท",
@@ -4564,5 +4562,7 @@
   "Not available just now": "ไม่พร้อมใช้งานในขณะนี้",
   "{a} and {b}": "{a} และ {b}",
   "Rocks ahead: {what}. Prices can jump when a central bank announces its interest-rate decision. Shown from the trading day before until the decision. It says nothing about what the bank will decide. Tap to see it on the chart.": "หินโสโครกข้างหน้า: {what} ราคาอาจกระโดดเมื่อธนาคารกลางประกาศการตัดสินดอกเบี้ย แสดงตั้งแต่วันทำการซื้อขายก่อนหน้าจนถึงเวลาตัดสิน ไม่ได้บอกว่าธนาคารกลางจะตัดสินใจอย่างไร แตะเพื่อดูบนกราฟ",
-  "{ccy}: no central bank calendar": "{ccy}: ไม่มีปฏิทินธนาคารกลาง"
+  "{ccy}: no central bank calendar": "{ccy}: ไม่มีปฏิทินธนาคารกลาง",
+  "When the next report is due, and whether the move after the last one is still running": "งบครั้งถัดไปมีกำหนดเมื่อไร และการเคลื่อนไหวหลังงบครั้งล่าสุดยังไปต่อหรือไม่",
+  "How close the next earnings report is. A report can move the price well past a stop overnight. Overdue means the report is late against last year's timing: it could come any day, which is the highest risk of a gap, not an absence of risk.": "การประกาศผลประกอบการครั้งถัดไปใกล้แค่ไหน การประกาศอาจทำให้ราคาเคลื่อนไปไกลเกินจุดตัดขาดทุนได้ในชั่วข้ามคืน ล่าช้า หมายถึงการประกาศช้ากว่าช่วงเวลาของปีที่แล้ว อาจประกาศได้ทุกวัน ซึ่งเป็นช่วงที่เสี่ยงต่อช่องว่างราคามากที่สุด ไม่ใช่ว่าไม่มีความเสี่ยง"
 }

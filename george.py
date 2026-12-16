@@ -233,7 +233,7 @@ CONTEXT = {
     "all": [("sentiment.asset", "1D", "News mood", 1), ("drivers.seasonal", "1D", "Time of year", 1)],
     "crypto": [("insights.crowding", "1D", "Futures crowding", -1), ("positioning.funding", "1D", "Funding", 0)],
     "equity": [("insights.analyst_momentum", "1D", "Analysts", 1), ("insights.target_room", "1D", "Room to the analysts' target", 1),
-               ("insights.earnings_drift", "1D", "After earnings", 1)],
+               ("insights.earnings_drift", "1D", "Earnings drift", 1)],
     "commodity": [("drivers.positioning", "1D", "Speculators", -1), ("drivers.stocks", "1D", "US stocks", 1)],
     "forex": [("drivers.positioning", "1D", "Speculators", -1), ("drivers.rate_gap", "1D", "Rate gap", 1)],
 }

@@ -74,7 +74,9 @@ FAMILIES = (
         (mark("Analysts"), mark("Whether analysts are turning more positive, and how far the price is from their targets"),
          ["insights.analyst_momentum", "insights.target_room"]),
         (mark("Insiders"), mark("Directors and senior staff buying their own company's shares"), ["insights.insider_buying"]),
-        (mark("After earnings"), mark("Whether the move after a report is still running"), ["insights.earnings_drift"]),
+        # 16 Dec 2026 (phase 5 C2): "After earnings" became "Earnings": the coming report as well as the move after one
+        (mark("Earnings"), mark("When the next report is due, and whether the move after the last one is still running"),
+         ["dates.earnings", "insights.earnings_drift"]),
     ]),
 )
 

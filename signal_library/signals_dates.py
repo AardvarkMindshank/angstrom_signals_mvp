@@ -53,3 +53,44 @@ def rate_decision(ctx, timeframe, params):
                         observed_at=observed, available_at=available,
                         evidence={"banks_in_scope": central_banks.banks_for(str(ctx.asset_id), kind)},
                         provenance=[SOURCE], notes=notes)
+
+
+# ---- 📅 Earnings (phase 5 C2, 16 Dec 2026): rules in docs/research/phase5_c2_earnings_plan_2026-12-16.md (cleared by
+# the trader and quant reviewers). Before the live recorder (14 Dec 2026) the next report is estimated from the SEC
+# history as it was known on the day; from then on Yahoo's date as recorded that day.
+@signal(id="dates.earnings", version=1, name="Earnings", category="company", output=OBSERVATION, unit="days",
+        scope=SCOPE_ASSET, timeframes=("1D",), requires=("candles",),
+        calculation=("Calendar days from the last closed daily candle to the first session that carries the next "
+                     "earnings report's reaction (a report after the close counts to the next trading day, so a "
+                     "Friday evening report counts to Monday; before the open or at an unknown time, to the report "
+                     "day), and days since the last report's reaction (0 = the reaction day). Before 14 Dec 2026 the "
+                     "next date is estimated as last year's same-quarter report + 364 days (SEC 8-K filings), and a "
+                     "report counts as known only once it was filed; from 14 Dec 2026 the date the company or Yahoo "
+                     "shows that day (confirmed or estimated). US shares in the S&P 500."),
+        interpretation=("How close the next earnings report is. A report can move the price well past a stop "
+                        "overnight. Overdue means the report is late against last year's timing: it could come any "
+                        "day, which is the highest risk of a gap, not an absence of risk."),
+        limitations=("Estimated dates are typically within a week of the actual one. Shares outside the S&P 500, "
+                     "funds, crypto, forex and commodities have no answer."))
+def earnings(ctx, timeframe, params):
+    import earnings_dates
+
+    if ctx.kind != "equity" or str(ctx.asset_id).upper().endswith(("=X", "=F")) or str(ctx.asset_id).startswith("^"):
+        return SignalResult(ref={}, subject=ctx.subject, status=INSUFFICIENT, notes=["Earnings dates cover US shares in the S&P 500 only."])
+    frame, loaded, problem = closed_candles(ctx, timeframe, 1)
+    if problem:
+        return problem
+    stamp = frame.index[-1]
+    day = (stamp.tz_convert("UTC") if stamp.tzinfo else stamp).date()     # daily candles carry their date at 00:00 UTC
+    a = earnings_dates.answer(str(ctx.asset_id), day, earnings_dates.live_row(str(ctx.asset_id), day))
+    if "unknown" in a:
+        return SignalResult(ref={}, subject=ctx.subject, status=INSUFFICIENT,
+                            notes=[f"No earnings date: {a['unknown']}."])
+    value = {"days_to_report": a["days_to_report"], "days_since_report": a["days_since_report"],
+             "report_time": a["report_time"], "estimated": a["estimated"], "overdue": a["overdue"]}
+    notes = ["Earnings due any day: later than last year's timing, date not confirmed."] if a["overdue"] else []
+    observed, available = bar_times(ctx, loaded, timeframe, stamp)
+    return SignalResult(ref={}, subject=ctx.subject, status=OK, confirmation=CONFIRMED, value=value,
+                        observed_at=observed, available_at=available,
+                        provenance=["SEC 8-K item 2.02 filings; from 14 Dec 2026 the recorded next-report dates"],
+                        notes=notes)

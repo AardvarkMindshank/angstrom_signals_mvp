@@ -67,7 +67,7 @@ except Exception:                          # the library failed to load: the lis
     CRYPTO_ONLY = set()
 CRYPTO_ONLY |= {"positioning.funding", "positioning.liquidation_levels", "positioning.liquidation_sweep",
                 "positioning.liquidations", "positioning.long_short", "positioning.oi_price", "insights.crowding"}
-STOCKS_ONLY = {"insights.analyst_momentum", "insights.earnings_drift", "insights.insider_buying", "insights.squeeze",
+STOCKS_ONLY = {"dates.earnings", "insights.analyst_momentum", "insights.earnings_drift", "insights.insider_buying", "insights.squeeze",
                "insights.target_room"}
 CF_ONLY = {"drivers.positioning", "drivers.rate_gap", "drivers.stocks"}
 

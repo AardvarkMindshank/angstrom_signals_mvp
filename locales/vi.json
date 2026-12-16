@@ -3707,8 +3707,6 @@
   "Points ahead of or behind Bitcoin over the week. A sector pulling ahead while Bitcoin falls is where money is rotating to.": "Số điểm hơn hoặc kém Bitcoin trong tuần. Một ngành bứt lên khi Bitcoin giảm là nơi dòng tiền đang chuyển tới.",
   "Trending searches": "Tìm kiếm thịnh hành",
   "The coins people search for most on CoinGecko right now. Coins MarketNavi follows open their page; one on your watchlist has a gold ring.": "Các đồng coin được tìm nhiều nhất trên CoinGecko lúc này. Đồng nào MarketNavi theo dõi sẽ mở trang của nó; đồng trong danh sách theo dõi của bạn có vòng vàng.",
-  "After earnings": "Sau công bố kết quả",
-  "Whether the move after a report is still running": "Biến động sau báo cáo có còn tiếp diễn không",
   "One-sided bets that can unwind fast": "Những cược một chiều có thể đảo ngược nhanh",
   "Upgrades minus downgrades and the change in the average target over 30 days, scored −100 to +100 like Trend and Flow. Recorded daily, and usable in Groups and Sets.": "Số lần nâng trừ hạ hạng và thay đổi mục tiêu trung bình trong 30 ngày, chấm từ −100 đến +100 như Trend và Flow. Ghi lại hằng ngày và dùng được trong Groups và Sets.",
   "Company": "Công ty",
@@ -4564,5 +4562,7 @@
   "Not available just now": "Tạm thời không khả dụng",
   "{a} and {b}": "{a} và {b}",
   "Rocks ahead: {what}. Prices can jump when a central bank announces its interest-rate decision. Shown from the trading day before until the decision. It says nothing about what the bank will decide. Tap to see it on the chart.": "Đá ngầm phía trước: {what}. Giá có thể nhảy vọt khi một ngân hàng trung ương công bố quyết định lãi suất. Hiển thị từ ngày giao dịch trước đó cho đến khi có quyết định. Nó không nói gì về việc ngân hàng sẽ quyết định ra sao. Chạm để xem trên biểu đồ.",
-  "{ccy}: no central bank calendar": "{ccy}: không có lịch ngân hàng trung ương"
+  "{ccy}: no central bank calendar": "{ccy}: không có lịch ngân hàng trung ương",
+  "When the next report is due, and whether the move after the last one is still running": "Khi nào đến kỳ báo cáo tiếp theo, và biến động sau báo cáo gần nhất có còn tiếp diễn không",
+  "How close the next earnings report is. A report can move the price well past a stop overnight. Overdue means the report is late against last year's timing: it could come any day, which is the highest risk of a gap, not an absence of risk.": "Báo cáo kết quả kinh doanh tiếp theo còn gần đến đâu. Một báo cáo có thể đẩy giá vượt xa mức cắt lỗ chỉ sau một đêm. Trễ nghĩa là báo cáo đang muộn so với thời điểm năm ngoái: nó có thể ra bất cứ ngày nào, đó là lúc rủi ro khoảng trống giá cao nhất, không phải là không có rủi ro."
 }

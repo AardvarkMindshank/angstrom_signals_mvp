@@ -3707,8 +3707,6 @@
   "Points ahead of or behind Bitcoin over the week. A sector pulling ahead while Bitcoin falls is where money is rotating to.": "一周内领先或落后比特币的点数。比特币下跌时冲在前面的板块，就是资金轮动去的地方。",
   "Trending searches": "热门搜索",
   "The coins people search for most on CoinGecko right now. Coins MarketNavi follows open their page; one on your watchlist has a gold ring.": "现在 CoinGecko 上搜索最多的币。MarketNavi 跟踪的币会打开其页面；在您关注列表中的有金色圆环。",
-  "After earnings": "财报之后",
-  "Whether the move after a report is still running": "财报后的走势是否仍在延续",
   "One-sided bets that can unwind fast": "可能迅速平仓的一边倒押注",
   "Upgrades minus downgrades and the change in the average target over 30 days, scored −100 to +100 like Trend and Flow. Recorded daily, and usable in Groups and Sets.": "30 天内上调次数减下调次数，加上平均目标价的变化，像 Trend 和 Flow 一样按 −100 到 +100 打分。每天记录，可用于 Groups 和 Sets。",
   "Company": "公司",
@@ -4564,5 +4562,7 @@
   "Not available just now": "暂时无法获取",
   "{a} and {b}": "{a}和{b}",
   "Rocks ahead: {what}. Prices can jump when a central bank announces its interest-rate decision. Shown from the trading day before until the decision. It says nothing about what the bank will decide. Tap to see it on the chart.": "前方礁石：{what}。央行公布利率决议时，价格可能跳动。从前一个交易日开始显示，直到决议公布。它不说明央行会作出什么决定。点按可在图表上查看。",
-  "{ccy}: no central bank calendar": "{ccy}：无央行日程"
+  "{ccy}: no central bank calendar": "{ccy}：无央行日程",
+  "When the next report is due, and whether the move after the last one is still running": "下次财报预计何时发布，以及上次财报后的走势是否仍在延续",
+  "How close the next earnings report is. A report can move the price well past a stop overnight. Overdue means the report is late against last year's timing: it could come any day, which is the highest risk of a gap, not an absence of risk.": "下次财报发布有多近。财报可能在一夜之间让价格远远越过止损位。逾期是指财报比去年的时间晚：随时可能发布，这是缺口风险最高的时候，而不是没有风险。"
 }

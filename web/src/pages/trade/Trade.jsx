@@ -26,7 +26,7 @@ const WHY = () => ({
 const FROM = () => ({ zone: T("the next Sonar zone"), liquidation: T("the liquidation cluster"), atr: T("one daily range") });
 const LABEL = () => ({
   "News mood": T("News mood"), "Time of year": T("Time of year"), "Futures crowding": T("Futures crowding"), Funding: T("Funding"),
-  Analysts: T("Analysts"), "Room to the analysts' target": T("Room to the analysts' target"), "After earnings": T("After earnings"),
+  Analysts: T("Analysts"), "Room to the analysts' target": T("Room to the analysts' target"), "Earnings drift": T("Earnings drift"),
   Speculators: T("Speculators"), "US stocks": T("US stocks"), "Rate gap": T("Rate gap"), Earnings: T("Earnings"),
 });
 const LEAN = () => ({ with: ["✓", T("with the idea"), "good"], against: ["✗", T("against it"), "bad"], neutral: ["•", T("neutral"), "m"], caution: ["!", T("take care"), "warn"] });

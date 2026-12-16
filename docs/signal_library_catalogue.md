@@ -2,6 +2,14 @@
 
 Generated from the registry (`signal_library.REGISTRY.catalogue()`) by `signal_catalogue_doc.py`. Regenerate after any definition change.
 
+### Earnings — `dates.earnings@1`
+
+- **Category:** company · **Output:** observation · **Unit:** days · **Scope:** asset
+- **Timeframes:** 1D · **Data:** candles
+- **Calculation:** Calendar days from the last closed daily candle to the first session that carries the next earnings report's reaction (a report after the close counts to the next trading day, so a Friday evening report counts to Monday; before the open or at an unknown time, to the report day), and days since the last report's reaction (0 = the reaction day). Before 14 Dec 2026 the next date is estimated as last year's same-quarter report + 364 days (SEC 8-K filings), and a report counts as known only once it was filed; from 14 Dec 2026 the date the company or Yahoo shows that day (confirmed or estimated). US shares in the S&P 500.
+- **Interpretation:** How close the next earnings report is. A report can move the price well past a stop overnight. Overdue means the report is late against last year's timing: it could come any day, which is the highest risk of a gap, not an absence of risk.
+- **Limitations:** Estimated dates are typically within a week of the actual one. Shares outside the S&P 500, funds, crypto, forex and commodities have no answer.
+
 ### Earnings drift — `insights.earnings_drift@1`
 
 - **Category:** company · **Output:** observation · **Unit:** score · **Scope:** asset
