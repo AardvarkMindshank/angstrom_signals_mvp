@@ -324,9 +324,12 @@ def probe(supabase, ticker: str) -> None:
                 print(f"  5-minute bars {day}: {len(done)} of {len(g)} priced, {done.index[0]:%H:%M}-{done.index[-1]:%H:%M}, "
                       f"open {done['Open'].iloc[0]:.4f} high {done['High'].max():.4f} low {done['Low'].min():.4f} "
                       f"close {done['Close'].iloc[-1]:.4f} volume {done['Volume'].sum():.0f}")
+                if done.index[-1].hour >= 17:        # trades past New York's 17:00: which time does the daily bar close at?
+                    print("    last price before " + ", ".join(
+                        f"{h}:00 {done['Close'][done.index.hour < h].iloc[-1]:.4f}" for h in (15, 16, 17, 18, 20)
+                        if (done.index.hour < h).any()))
         m = t.history_metadata or {}
-        at = datetime.fromtimestamp(int(m.get("regularMarketTime") or 0), timezone.utc)
-        print(f"  Quote: {m.get('regularMarketPrice')} at {at:%Y-%m-%d %H:%M} UTC, day high {m.get('regularMarketDayHigh')}, "
+        print(f"  Quote: {m.get('regularMarketPrice')} at {m.get('regularMarketTime')}, day high {m.get('regularMarketDayHigh')}, "
               f"low {m.get('regularMarketDayLow')}, volume {m.get('regularMarketVolume')}, exchange {m.get('exchangeName')}")
     except Exception as exc:
         print(f"  Finer bars not read: {type(exc).__name__}: {str(exc)[:160]}")
