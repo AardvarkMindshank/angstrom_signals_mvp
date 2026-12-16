@@ -142,6 +142,8 @@ FIELDS: dict[str, dict[str, dict]] = {
                            "to_high_pct": num("% from the close"), "to_low_pct": num("% from the close"),
                            "to_high_atr": num("ATRs from the close"), "to_low_atr": num("ATRs from the close"),
                            "from_52w_high_pct": num("% from the 52-week high (0 at a new high; daily only)", None, 0)},
+    "dates.rate_decision@1": {"days_to_decision": num("days to the next rate decision", 0),
+                              "banks": _other("bank names"), "both_same_day": YES_NO},
     "strength.relative@1": {**{f"change_{m}m": num("% against the benchmark", -100) for m in (1, 3, 6, 12)},
                             "above_200_average": YES_NO},
     "structure.swings@1": {"structure": DIRECTION, "swings": _other("list of swings"), "tentative": _other("swing"),
@@ -252,6 +254,9 @@ FIELDS: dict[str, dict[str, dict]] = {
                         "effect": label("helping", "neutral", "hurting"), "push": num("push on risk", -100, 100),
                         "value": num("the current's own units"), "current": _other("label"), "as_of": _other("date")},
     "tides.storm@1": {"warning": YES_NO, "days_to_next": num("days to the next major release", 0),
+                      "next": label("fed", "cpi", "jobs"), "days_to_fed": num("days", 0), "days_to_cpi": num("days", 0),
+                      "days_to_jobs": num("days", 0), "released_today": YES_NO, "today": _other("label")},
+    "tides.storm@2": {"warning": YES_NO, "days_to_next": num("days to the next major release", 0),
                       "next": label("fed", "cpi", "jobs"), "days_to_fed": num("days", 0), "days_to_cpi": num("days", 0),
                       "days_to_jobs": num("days", 0), "released_today": YES_NO, "today": _other("label")},
     # ---- 🔎 asset insights (signals_insights.py, 6 Dec 2026)

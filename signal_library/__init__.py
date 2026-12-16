@@ -19,3 +19,4 @@ from . import signals_news  # noqa: F401,E402  (news on the asset from Ripples, 
 from . import signals_insights  # noqa: F401,E402  (asset insights: analysts, insiders, squeeze, earnings drift, crowding)
 from . import signals_drivers  # noqa: F401,E402  (commodity and currency drivers: positioning, rate gap, stocks, seasons)
 from . import signals_trend  # noqa: F401,E402  (phase 5: 12-month momentum, breakouts)
+from . import signals_dates  # noqa: F401,E402  (phase 5: days to the next rate decision)

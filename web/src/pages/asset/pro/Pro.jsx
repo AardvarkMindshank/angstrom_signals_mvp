@@ -187,7 +187,7 @@ export default function Pro({ assetKey, who, title, account }) {
           <label className="ptog"><input type="checkbox" checked={pick.overlay} onChange={(e) => set({ overlay: e.target.checked }, { chart_overlay: e.target.checked })} />
             <span>{T("Overlay RSI, Stochastic, Stoch RSI and ADX on the price chart")}</span></label>
           <label className="ptog"><input type="checkbox" checked={pick.events} onChange={(e) => set({ events: e.target.checked }, { chart_events: e.target.checked })} />
-            <span>{T("Show Fed, CPI and jobs days")}</span></label>
+            <span>{T("Show rate decisions, CPI and jobs days")}</span></label>
           {!crypto && <label className="ptog"><input type="checkbox" checked={pick.earnings} onChange={(e) => set({ earnings: e.target.checked }, { chart_earnings: e.target.checked })} />
             <span>{T("Show earnings report dates")}</span></label>}
           {has("cipher") && <label className="ptog"><input type="checkbox" checked={pick.dot_buildup} onChange={(e) => set({ dot_buildup: e.target.checked }, { chart_dot_buildup: e.target.checked })} />

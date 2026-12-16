@@ -134,14 +134,16 @@ def _report_day_index(times_local: pd.DatetimeIndex, day) -> int | None:
 
 # Macro events (macro_calendar.py) as dashed lines: the same colours and label rows as the Tides waves.
 # The last number is the label's row, counted up from the bottom of the price pane (clear of the legend at the top).
-EVENT_MARKS = {"fomc": ("Fed", "#dc2626", -34), "cpi": ("CPI", "#d97706", -21), "jobs": ("Jobs", "#7c3aed", -8)}
+EVENT_MARKS = {"fomc": ("Fed", "#dc2626", -34), "cpi": ("CPI", "#d97706", -21), "jobs": ("Jobs", "#7c3aed", -8),
+               # 16 Dec 2026 (phase 5 C1): the asset's own central bank(s); the label is the bank's short name
+               "bank": ("Bank", "#0f7f7f", -47)}
 _STEP = {"1h": pd.Timedelta(hours=1), "4h": pd.Timedelta(hours=4), "12h": pd.Timedelta(hours=12),
          "1D": pd.Timedelta(days=1), "1W": pd.Timedelta(days=7),
          "1Mo": pd.Timedelta(days=30)}
 
 
 def event_lines(index: pd.DatetimeIndex, interval: str, kind: str, events, ahead_days: int = 14) -> tuple[list, int]:
-    """([vline], bars to leave on the right) for Fed, CPI and jobs events on this chart. A past event sits on the
+    """([vline], bars to leave on the right) for Fed, CPI, jobs and own-bank decisions on this chart. A past event sits on the
     candle that contains it; an upcoming one (within two weeks) is placed past the last candle, labelled with its
     date. Equities: the event lands on the trading day it moves (a release before the open moves that day)."""
     if not len(index):
@@ -149,7 +151,11 @@ def event_lines(index: pd.DatetimeIndex, interval: str, kind: str, events, ahead
     idx = index.tz_convert("UTC") if index.tz is not None else index.tz_localize("UTC")
     daily = interval in ("1D", "1W", "1Mo")
     zone = "America/New_York" if kind == "equity" else "UTC"
-    if daily:       # compare calendar days, in the market's own time zone
+    if daily and bool(((idx.hour == 0) & (idx.minute == 0)).all()):
+        # candles labelled at midnight UTC of their own date (chart_data.group_daily): the label IS the date
+        # (16 Dec 2026: converting it to New York first moved every line one candle late)
+        keys = idx.tz_localize(None).normalize()
+    elif daily:     # compare calendar days, in the market's own time zone
         keys = idx.tz_convert(zone).tz_localize(None).normalize()
     else:
         keys = idx
@@ -162,6 +168,7 @@ def event_lines(index: pd.DatetimeIndex, interval: str, kind: str, events, ahead
         if not mark:
             continue
         name, colour, row = mark
+        name = (e.get("short") or name) if e.get("kind") == "bank" else name
         at = pd.Timestamp(e["at"]).tz_convert("UTC")
         key = at.tz_convert(zone).tz_localize(None).normalize() if daily else at
         if key < keys[0]:

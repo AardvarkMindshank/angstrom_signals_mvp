@@ -24,6 +24,13 @@ def test_equity_daily_candles_use_new_york_days():
     assert lines[0]["index"] == 4             # Friday 9 Jan
 
 
+def test_daily_candles_labelled_at_utc_midnight_keep_their_own_date():
+    # chart_data.group_daily labels each day at 00:00 UTC; the Fed on Wed 18 Dec 2024 (19:00 UTC) is that candle
+    idx = pd.bdate_range("2024-12-16", periods=5, tz="UTC")
+    lines, _ = lw.event_lines(idx, "1D", "equity", [_ev("fomc", "2024-12-18 19:00"), _ev("bank", "2024-12-19 12:00")])
+    assert [l["index"] for l in lines] == [2, 3]
+
+
 def test_events_before_the_chart_are_left_out_and_unknown_kinds_ignored():
     idx = pd.date_range("2026-01-01", periods=10, freq="D", tz="UTC")
     lines, _ = lw.event_lines(idx, "1D", "crypto", [_ev("cpi", "2025-06-01"), _ev("ppi", "2026-01-05")])

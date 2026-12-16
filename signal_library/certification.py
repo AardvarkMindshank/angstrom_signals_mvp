@@ -27,7 +27,10 @@ CODE_FILES = ("signal_library/core.py", "signal_library/context.py", "signal_lib
               # 13 Dec 2026: the market-hours calendar the old-prices rule reads, and the Tides signals
               "signal_library/market_hours.py", "signal_library/signals_tides.py",
               # 13 Dec 2026: one copy of each basic indicator calculation (group 4, stage 1)
-              "ta_core.py")
+              "ta_core.py",
+              # 16 Dec 2026 (phase 5): the trend signals, and the rate-decision signal with its table
+              "signal_library/signals_trend.py", "signal_library/signals_dates.py", "central_banks.py",
+              "data/central_bank_decisions.json")
 
 
 @lru_cache(maxsize=1)

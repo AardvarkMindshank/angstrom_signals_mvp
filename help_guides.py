@@ -235,8 +235,12 @@ The icon row adds more:
   red below the price for longs, green above for shorts. Brighter means more money.
 - **CoinGlass liquidation heatmap ↗** (crypto), under the icons, opens CoinGlass's own heatmap in a new tab.
 - **Overlay** draws RSI, Stochastic, Stoch RSI and ADX on the price chart; **earnings dates** (stocks) mark report days.
-- **Fed, CPI and jobs days** draws dashed lines on the big scheduled US releases (red Fed, amber CPI, purple jobs,
-  as on the 🌊 Tides waves); the next ones within two weeks appear ahead of the last candle with their date.
+- **Rate decisions, CPI and jobs days** draws dashed lines on the big scheduled releases (red Fed, amber CPI, purple
+  jobs, as on the 🌊 Tides waves), plus teal lines for the asset's own central bank: a currency pair's two banks
+  (EURJPY: ECB and BoJ), a share listed abroad its home bank. The next ones within two weeks appear ahead of the last
+  candle with their date. Emergency meetings that weren't on the calendar are not shown. A currency without a bank
+  in our table (the Chinese yuan, the Hong Kong dollar) shows the Fed only. Not covered yet: OPEC+ meetings, oil
+  stocks and crop reports for commodities, crypto options expiry, and other countries' own inflation and jobs figures.
   On by default; untick it to hide them. Your choice is saved.
 
 - **Show a Set on the chart** colours the background on every past day the Set said Yes (green) or couldn't

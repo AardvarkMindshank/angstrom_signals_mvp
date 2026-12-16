@@ -1,0 +1,22 @@
+# 🏛️ Central-bank calendar check (check_cb_calendars.py, phase 5 C1, 16 Dec 2026): once a week, compares
+# data/central_bank_decisions.json with each bank's own calendar page and fails with a plain list when a date has
+# gone (a moved or dropped meeting) or a bank's dates run out, so the Claude fix routine updates the table.
+# Started by alerts.yml on Mondays after 05:23 UTC; GitHub's own timer is a backup.
+name: cb-calendar-check
+on:
+  schedule:
+    - cron: "23 5 * * 1"
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: cb-calendar-check, cancel-in-progress: false }
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests
+      - run: python check_cb_calendars.py

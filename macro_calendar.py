@@ -2,7 +2,8 @@
 The macro calendar for Tides: scheduled high-impact releases, each with its impact tier, and "Rocks ahead" (the
 function is still called storm_warning) when a major one is due within 24 hours. Dates come from the official schedules (checked 12 Nov 2026):
 
-- Federal Reserve: FOMC meetings 2026 and the tentative 2027 schedule (federalreserve.gov press release, 5 Sep 2025).
+- Federal Reserve: FOMC decisions from the central-bank table (data/central_bank_decisions.json; federalreserve.gov,
+  checked 15 Dec 2026: the 2027 calendar now ends 16-17 Nov).
   The decision is at 14:00 New York on the second day.
 - BLS: Consumer Price Index, Employment Situation (jobs) and Producer Price Index, all at 08:30 New York
   (bls.gov/schedule/news_release/cpi.htm, empsit.htm, ppi.htm).
@@ -65,32 +66,8 @@ OFFICIAL = {
 
 # (kind, date, New York time, reference, note)
 EVENTS = (
-    # Past Fed decisions, for the markers on the Tides timeline (Fed calendars 2024 to 2026).
-    ("fomc", "2024-12-18", "14:00", "December 2024 meeting", ""),
-    ("fomc", "2025-01-29", "14:00", "January 2025 meeting", ""),
-    ("fomc", "2025-03-19", "14:00", "March 2025 meeting", ""),
-    ("fomc", "2025-05-07", "14:00", "May 2025 meeting", ""),
-    ("fomc", "2025-06-18", "14:00", "June 2025 meeting", ""),
-    ("fomc", "2025-07-30", "14:00", "July 2025 meeting", ""),
-    ("fomc", "2025-09-17", "14:00", "September 2025 meeting", ""),
-    ("fomc", "2025-10-29", "14:00", "October 2025 meeting", ""),
-    ("fomc", "2025-12-10", "14:00", "December 2025 meeting", ""),
-    ("fomc", "2026-01-28", "14:00", "January meeting", ""),
-    ("fomc", "2026-03-18", "14:00", "March meeting", ""),
-    ("fomc", "2026-04-29", "14:00", "April meeting", ""),
-    ("fomc", "2026-06-17", "14:00", "June meeting", ""),
-    ("fomc", "2026-07-29", "14:00", "July meeting", ""),
-    ("fomc", "2026-09-16", "14:00", "September meeting", ""),
-    ("fomc", "2026-10-28", "14:00", "October meeting", ""),
-    ("fomc", "2026-12-09", "14:00", "December meeting", ""),
-    ("fomc", "2027-01-27", "14:00", "January meeting", "tentative"),
-    ("fomc", "2027-03-17", "14:00", "March meeting", "tentative"),
-    ("fomc", "2027-04-28", "14:00", "April meeting", "tentative"),
-    ("fomc", "2027-06-09", "14:00", "June meeting", "tentative"),
-    ("fomc", "2027-07-28", "14:00", "July meeting", "tentative"),
-    ("fomc", "2027-09-15", "14:00", "September meeting", "tentative"),
-    ("fomc", "2027-10-27", "14:00", "October meeting", "tentative"),
-    ("fomc", "2027-12-08", "14:00", "December meeting", "tentative"),
+    # Fed decisions come from the central-bank table (data/central_bank_decisions.json, phase 5 C1, 16 Dec 2026):
+    # one Fed list for the whole app. See _fed_rows() below.
     # Past CPI and jobs releases, for the Tides timeline (bls.gov/schedule/2025 and /2026; October 2025 was
     # cancelled in the shutdown, and later dates moved: bls.gov/bls/2025-lapse-revised-release-dates.htm).
     ("cpi", "2025-01-15", "08:30", "December 2024", ""),
@@ -204,9 +181,24 @@ def _moment(day: str, clock: str) -> datetime:
     return datetime.fromisoformat(day).replace(hour=h, minute=m, tzinfo=NEW_YORK).astimezone(timezone.utc)
 
 
+def _fed_rows() -> tuple:
+    """Every Fed decision in the table (2015 on), as they happened or are scheduled (central_banks.fed_dates), so the
+    charts draw Fed lines as far back as the banks' own lines. Dates in a year that has not started are marked
+    tentative: the Fed confirms each date at the meeting before it. Tides' storm list (tides_store) only takes the
+    days after its own saved list ends."""
+    import central_banks
+
+    this_year = datetime.now(timezone.utc).year
+    rows = []
+    for d in central_banks.fed_dates():
+        month = d.strftime("%B") if d.year == this_year else d.strftime("%B %Y")
+        rows.append(("fomc", d.isoformat(), "14:00", f"{month} meeting", "tentative" if d.year > this_year else ""))
+    return tuple(rows)
+
+
 def events() -> list[dict]:
     out = []
-    for kind, day, clock, ref, note in EVENTS:
+    for kind, day, clock, ref, note in _fed_rows() + EVENTS:
         k = KINDS[kind]
         out.append({"kind": kind, "at": _moment(day, clock), "name": ref if kind in NAMED else k["name"],
                     "short": k["short"], "tier": k["tier"], "icon": k["icon"],

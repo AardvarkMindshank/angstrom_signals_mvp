@@ -46,7 +46,7 @@ SIGNAL_PICTURE = {
     "drivers.positioning": "27-commodity-drivers", "drivers.seasonal": "28-time-of-year", "insights.analyst_momentum": "19-analysts",
     "insights.insider_buying": "20-insiders", "insights.earnings_drift": "21-after-earnings",
     "momentum.twelve_month": "29-long-term-momentum", "breakout.channel": "30-breakouts",
-    "strength.relative": "31-relative-strength",
+    "strength.relative": "31-relative-strength", "dates.rate_decision": "32-rate-decisions",
 }
 
 

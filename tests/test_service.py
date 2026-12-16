@@ -143,7 +143,7 @@ def _fake_candles(monkeypatch, error=None):
         return {"candles": c, "start": idx[-90], "session": None, "source": "Test candles", "error": None}
 
     monkeypatch.setattr(pro_chart.chart_candles, "load_candles", load)
-    monkeypatch.setattr(pro_chart, "_events", lambda: [])
+    monkeypatch.setattr(pro_chart, "_events", lambda *a, **k: [])
     pro_chart._frames.clear()
 
 

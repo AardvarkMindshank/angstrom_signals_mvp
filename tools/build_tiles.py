@@ -1,4 +1,4 @@
-"""MarketNavi signal and Group tiles (9 Dec 2026): 26 pictures in one style (27 since 13 Dec 2026: the commodity and currency drivers; 28: the time of year; 29-31 since 14 Dec 2026: long-term momentum, breakouts, relative strength), after Gemini's set, with ideas from
+"""MarketNavi signal and Group tiles (9 Dec 2026): 26 pictures in one style (27 since 13 Dec 2026: the commodity and currency drivers; 28: the time of year; 29-31 since 14 Dec 2026: long-term momentum, breakouts, relative strength; 32 since 16 Dec 2026: rate decisions), after Gemini's set, with ideas from
 ChatGPT (moving averages, money flow, analysts, the Stretch Group) and Grok (Sonar, the Trend Group).
 
 The style lives here once: line weight, fill strength, rounding and the family colours, so every tile matches and a
@@ -357,6 +357,19 @@ def t31():
     return lead + line(bench, GREY, THIN + 1) + line(mine, c) + arrow(mine, c)
 
 
+def t32():
+    """Rate decisions (phase 5, C1, 16 Dec 2026): a central bank (pediment and columns) beside a row of calendar days,
+    one of them marked with the dashed line the charts use for a scheduled decision."""
+    c = FAM["regime"]
+    roof = path("M24,50 L56,30 L88,50 Z", c, w=THIN, fill=c, fop=SOLID)
+    cols = "".join(rect(30 + 14 * i, 54, 7, 28, c, rx=2, fop=0.5) for i in range(4))
+    base = rect(24, 84, 64, 8, c, rx=3, fop=SOLID)
+    days = "".join(rect(102 + 19 * i, 66, 14, 14, GREY, rx=3, fop=0.35, stroke=False) for i in range(5))
+    marked = rect(159, 66, 14, 14, c, rx=3, fop=0.9, stroke=False)
+    dash = line([(166, 24), (166, 60)], c, THIN, dash="6 6")
+    return roof + cols + base + days + marked + dash + dot(166, 20, c, 5)
+
+
 TILES = {
     "01-trend-direction": t01, "02-moving-averages": t02, "03-overbought-oversold": t03, "04-macd": t04,
     "05-price-action": t05, "06-divergence": t06, "07-sonar": t07, "08-volume": t08, "09-money-flow": t09,
@@ -366,6 +379,7 @@ TILES = {
     "22-group-trend": t22, "23-group-stretch": t23, "24-group-flow": t24, "25-group-trend-agreement": t25,
     "26-group-reversal-evidence": t26, "27-commodity-drivers": t27, "28-time-of-year": t28,
     "29-long-term-momentum": t29, "30-breakouts": t30, "31-relative-strength": t31,
+    "32-rate-decisions": t32,
 }
 
 if __name__ == "__main__":

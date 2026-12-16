@@ -1,6 +1,7 @@
-# Phase 5: rules brief for the new signals and answers (14 Dec 2026, version 2)
+# Phase 5: rules brief for the new signals and answers (14 Dec 2026, version 3 from 16 Dec)
 
 Version 2 after the first trader and quant reviews (14 Dec 2026). Nothing is built until both clear it.
+Version 3 (16 Dec 2026): C1 rewritten (central-bank table and one rule for rocks); trader and quant cleared it.
 
 ## 0. What Angus asked for (his words)
 - 13 Dec 2026: "I remember the trader agent saying there were some basic and well researched signs missing. I'm very
@@ -178,21 +179,77 @@ Version 2 after the first trader and quant reviews (14 Dec 2026). Nothing is bui
 
 ## 4. Dates
 
-### C1. Central-bank decision dates (Rocks ahead, Tides)
-- A hand-kept table of scheduled decision dates from each bank's official calendar: Fed (already), ECB, Bank of
-  England, Bank of Japan, Bank of Canada, RBA, SNB, RBNZ, plus Banxico and RBI for the pairs the app shows. The PBoC has
-  no fixed decision calendar and is left out; so is the Bank of Thailand (no THB pair). The monthly checker flags a
-  bank whose next 6 months are missing.
-- Each date is stored with the local announcement time and whether it lands before or after the New York close
-  (shown on the asset page; days_to_decision counts calendar days only). A pair whose second bank isn't in the table
-  (e.g. USDCNY) reads the Fed only, and help says so.
-- days_to_decision: calendar days from the judged day to the decision (0 = today). For a forex pair, the sooner of its
-  two banks; when both decide on the same day, both are named. Other assets: the Fed, as now.
-- Past dates for studies come from each year's schedule as published (schedules are set about a year ahead).
-  Unscheduled meetings (Fed 3 and 15 Mar 2020; Bank of England, RBA and Bank of Canada in Mar 2020) are left out:
-  they could not have been known ahead. Help says unscheduled meetings don't show.
-- 2024 dates are filled in before certification (the table holds Fed 2026-27 only today).
-- Must-pass: EURUSD on 11 Sep 2024: 1 day, ECB. USDJPY on 30 Jul 2024: 1 day, Bank of Japan and Fed (both 31 Jul).
+### C1. Central-bank decision dates, and one rule for all "rocks" (version 3, 16 Dec 2026)
+Angus, 15 Dec 2026: "I just want to find a consistent way" for what rocks are, where and when they show. He approved
+the rule below after the trader and quant reviews, plus the Bank of Thailand ("Yes") and the dollar index on the Fed
+only ("yes").
+
+**The table.** data/central_bank_decisions.json: scheduled decision days 2017 (the Fed: 2015, for the Tides history)
+to the latest published, from each
+bank's own site, with the local announcement time. Banks: Fed, ECB, Bank of England, Bank of Japan (no fixed time:
+when the meeting ends, about midday Tokyo), SNB, Bank of Canada, RBA, RBNZ, Banxico, RBI, Bank of Thailand. The PBoC
+has no fixed calendar (USDCNY: Fed only, help says so). Each bank has a `covered_to` date (its last published date).
+- Unscheduled meetings are left out (they could not be known ahead); listed in `left_out`. Help says unscheduled
+  meetings don't show.
+- Moved meetings keep the scheduled date; `moves` holds the actual date and `known_on`, the first day the move was
+  public (a move published after a close counts from the next candle). Answers use the scheduled date until
+  `known_on`, the actual date after. A postponement with no new date yet reads Unknown until the new date is public.
+  Moves: Fed 18 -> 15 Mar 2020; BoE 15 -> 22 Sep 2022 (known 9 Sep); BoJ 19 -> 16 Mar and 28 -> 27 Apr 2020;
+  Banxico 26 -> 20 Mar 2020; RBI 3 Apr -> 27 Mar 2020, 5 Jun -> 22 May 2020 (June date itself published 20 Apr 2020),
+  1 Oct -> 9 Oct 2020 (postponed 28 Sep, new date 6 Oct); RBNZ 25 -> 16 Mar 2020. Not a move: the Bank of Thailand's
+  own table lists both its 20 Mar 2020 special meeting (left out) and the scheduled 25 Mar meeting as held.
+- After a bank's `covered_to` (or before 2017), and inside a listed `unknown_windows` span (a date not yet
+  published), that bank reads Unknown; never a guessed date. A pair with one bank Unknown still names the known one:
+  "Fed in 16 days; RBI: not yet published". For Groups, days_to_decision is Unknown whenever any bank in scope is Unknown (its
+  missing date could be earlier); the screen still shows both parts.
+- One Fed list for the whole app: the old lists (data/tides_events.csv, tides_history.py FOMC) drop the scheduled
+  18 Mar 2020 meeting, which is look-ahead; they are retired in favour of this table. tides.storm's days_to_fed
+  reads the table point in time (its CPI and jobs days are unchanged).
+
+**Upkeep.** A weekly job reads each bank's official calendar page, compares it with the table and sends any
+difference or missing year to the Claude fix routine (not to Angus). A decision day must be the LAST day written
+for its meeting and belong to the right year, so a meeting moved a day later is caught. Each bank's dates must reach
+60 days ahead (6 months would cry wolf for banks that publish in the autumn); the RBI names its next meeting in each
+decision statement ("The next meeting of the MPC is scheduled during April 3 to 5, 2024", 8 Feb 2024) and publishes
+its April-March year in late March (27 Mar 2024), so only its next meeting is needed. Pages that block GitHub's
+servers (Bank of Canada, RBNZ) are listed as not read; more than two unread pages fail the run. Reading those two
+from the Render data service is a follow-up; until then the fix routine checks them through the browser.
+
+**Rocks: one rule.** A rock is a scheduled, dated event that can move a price sharply. Each asset gets:
+- Whole market: Fed, US CPI, US jobs. Every asset.
+- The central bank of each currency the asset trades in: a pair gets its two banks (EURJPY: ECB and BoJ); a share
+  listed abroad and a foreign stock index their home bank (7203.T and the Nikkei: BoJ; SIE.DE and the DAX:
+  ECB); crypto, commodities, US shares and the dollar index trade
+  in dollars, so the Fed only. A currency with no bank in the table: Fed only, and help says so.
+- A share's own earnings date.
+Where they show, the same for every kind:
+1. Charts: dashed lines. Pro chart (events switch): the asset's own rocks. Tides waves: whole-market only. Past lines
+   may show unscheduled decisions (what happened); warnings and answers use only what was known.
+2. "Rocks ahead" warning: shown during the last trading day before the event, so a member can act before that
+   close, until the first candle that carries the reaction. A report after Tuesday's close warns through Tuesday and
+   clears at Wednesday's open; a report before Monday's open warns on Friday. An event inside the session (the Fed at
+   14:00 New York) warns from the previous trading day until the event: a US share on Fed day warns on the day
+   before and the Fed day up to 14:00. Crypto, forex and commodities have no exchange close: the app's daily candles for
+   them are UTC days (signal_library/market_hours.py; forex and commodities skip Fri 22:00 to Sun 22:00 UTC), so the
+   warning runs from 00:00 UTC of the trading day before the event. Built rule (rocks.py, 16 Dec 2026): the warning
+   ends at the reaction moment: the event itself when the market is open then, else the next open. So it never runs
+   on after an in-session event has happened (Angus, 11 Dec 2026), and an after-close report still warns to the open.
+   Whole-market rocks: Tides, briefings, George, as now (shown once, not on every watchlist row). Bank and earnings rocks: the asset's page and beside it in a member's
+   watchlist.
+3. Earnings also get "Earnings in N days" from 7 days out (as George already does). Only confirmed earnings dates
+   raise Rocks ahead; an estimated date draws an "about" line and no warning.
+4. Answers for Groups use the same scope, so the app never says two things: days_to_decision counts every bank in
+   scope, the Fed included, and names it (both when the same day); days_to_report reads the same stored row as the
+   chart line. The existing tides.storm answer ("rocks ahead", counts days) is redefined to the same scope and table.
+Not covered yet (help names them as gaps, never implies nothing is due): OPEC+, EIA oil stocks, USDA crop reports for
+commodities; crypto options expiry; other countries' own inflation and jobs releases.
+
+- Must-pass: EURUSD 11 Sep 2024: 1 day, ECB. USDJPY 30 Jul 2024: 1 day, Bank of Japan and Fed (both 31 Jul).
+  GBPUSD 8 Sep 2022: 7 days, Bank of England (15 Sep, the move not yet known). GBPUSD 13 Sep 2022: 8 days, Fed
+  (21 Sep; BoE now 22 Sep). USDINR 10 Mar 2020: 8 days, Fed (18 Mar; its move to 15 Mar not yet known). USDINR 20 Mar 2020: 14 days, RBI
+  (3 Apr scheduled; the Fed's next is 29 Apr). USDTHB 1 Aug 2024: 20 days, BoT
+  (21 Aug). USDINR 1 Mar 2027: days_to_decision Unknown; screen "Fed in 16 days; RBI:
+  not yet published". USDINR 28 Mar 2020: Unknown (RBI unknown window); screen "Fed in 32 days; RBI: not yet published".
 
 ### C2. Earnings date (Company family; the "After earnings" sub-family becomes "Earnings")
 - days_to_report: calendar days to the first candle that carries the reaction (a report after the close on day D

@@ -121,10 +121,31 @@ def _liquidation(db, aid: str):
     return record
 
 
-def _events():
+def _events(asset_type: str = "", aid: str = ""):
+    """Fed, CPI and jobs for every asset, plus the decisions of the asset's own central bank(s) (16 Dec 2026, phase 5
+    C1: "the bank of each currency it trades in"). Lines show decisions as they happened, moves included."""
     import macro_calendar as mc
 
-    return [e for e in mc.events() if e.get("kind") in ("fomc", "cpi", "jobs")]
+    out = [e for e in mc.events() if e.get("kind") in ("fomc", "cpi", "jobs")]
+    try:
+        import central_banks as cb
+
+        kind = "crypto" if asset_type == "Crypto" else "equity"
+        tab = cb.table()
+        by_day: dict = {}
+        for bank in cb.banks_for(aid, kind):
+            if bank == "Fed":
+                continue
+            moved = {m["scheduled"]: m["actual"] for m in tab["moves"] if m["bank"] == bank}
+            for s in tab["banks"][bank]["dates"]:
+                by_day.setdefault(moved.get(s, s), []).append(bank)
+        for day, banks in by_day.items():    # two banks the same day (EURGBP, 16 Dec 2027): one line, both names
+            on = cb.date.fromisoformat(day)
+            out.append({"kind": "bank", "short": " · ".join(banks), "name": " and ".join(cb.name(b) for b in banks),
+                        "at": min(cb.decision_time_utc(b, on) for b in banks)})
+    except Exception as exc:                     # noqa: BLE001  (the chart still draws without the bank lines)
+        print(f"pro_chart: bank lines skipped: {type(exc).__name__}: {exc}", flush=True)
+    return out
 
 
 def _single_prints(asset_type: str, aid: str, frame) -> list:
@@ -231,7 +252,7 @@ def payload(db, owner_id: str, asset_type: str, aid: str, ask, lang: str, title:
             view_key=f"{asset_type}:{aid}|{ask.interval}|{ask.range}",
             price_px=max(220, min(1100, int(ask.price_px or 460))), dark=bool(ask.dark),
             past_reports=past, next_report=nxt, liquidation=liq, source=tv.get("source") or "", title=title,
-            events=_events() if ask.events else (),
+            events=_events(asset_type, aid) if ask.events else (),
         )
         data.pop("lib", None)
         data["fvg"] = FVG_KEY in wanted

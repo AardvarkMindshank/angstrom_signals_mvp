@@ -54,6 +54,9 @@ FAMILIES = (
          ["regime.state", "volatility.atr_trend"]),
         (mark("Tides"), mark("The macro backdrop: the Tide, one current, or a big release coming"),
          ["tides.tide", "tides.current", "tides.storm"]),
+        # 16 Dec 2026 (phase 5, C1): the asset's own central banks, from their published calendars
+        (mark("Rate decisions"), mark("The next scheduled interest-rate decision for this asset's currencies"),
+         ["dates.rate_decision"]),
         # 13 Dec 2026 (group 4): the time of year is a market condition, not positioning
         (mark("Seasonal tendency"), mark("How this part of the year has usually gone"), ["drivers.seasonal"]),
     ]),

@@ -1,0 +1,147 @@
+"""
+Weekly check of the central-bank table (data/central_bank_decisions.json) against each bank's own calendar page
+(phase 5 C1, 16 Dec 2026; rules: docs/research/phase5_rules_brief_2026-12-14.md section 4, "Upkeep").
+
+Two checks, per bank:
+1. Every upcoming date in the table (next 12 months) still appears on the bank's page, in any usual way of writing it
+   ("17 March", "March 16-17", "17 de marzo", "2027-03-17", "Wed. 3 Mar. 2027"). A date that has gone means the bank
+   moved or dropped a meeting.
+2. The table doesn't run out: each bank's dates must reach 60 days ahead (the RBI only its next meeting, which it
+   names in each decision statement).
+
+Any problem makes the run fail with a plain list, so the Claude fix routine sees it (Angus is never asked). A page
+that can't be read (Bank of Canada and RBNZ refuse GitHub's servers) is listed as "not read"; more than two unread
+pages fail the run. The horizon check still covers an unread bank.
+
+    python check_cb_calendars.py            # check
+    python check_cb_calendars.py --offline  # horizon check only (no web)
+"""
+
+from __future__ import annotations
+
+import html
+import re
+import sys
+from datetime import date, timedelta
+
+import central_banks
+
+MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october",
+          "november", "december"]
+MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre",
+         "noviembre", "diciembre"]
+# How far ahead each bank's dates must reach. Most publish next year's calendar well ahead: flag when fewer than 60
+# days are covered (6 months would cry wolf for banks that publish in the autumn). The RBI names its next meeting in
+# each decision statement and publishes its April-March year around late March: only its next meeting is needed,
+# flagged 3 days after its last known meeting if none was added.
+HORIZON_DAYS = {"RBI": -3}
+DEFAULT_HORIZON = 60
+MAX_NOT_READ = 2        # Bank of Canada and RBNZ refuse GitHub's servers; more pages than that unread fails the run
+UA = {"User-Agent": "Mozilla/5.0 (MarketNavi calendar check; +https://github.com/AardvarkMindshank/angstrom_signals_mvp)"}
+
+
+def page_text(url: str) -> str:
+    import requests
+
+    r = requests.get(url, headers=UA, timeout=40)
+    r.raise_for_status()
+    text = re.sub(r"<(script|style)[\s\S]*?</\1>", " ", r.text, flags=re.I)
+    text = html.unescape(re.sub(r"<[^>]+>", " ", text))
+    return re.sub(r"\s+", " ", text).lower()
+
+
+def written_forms(d: date) -> list[str]:
+    """Regexes for one decision day as a calendar page might write it. A two- or three-day meeting is written as a
+    range or a list ending with the decision day ("16-17 March", "February 3, 4 and 5"), so the day must come LAST:
+    a meeting moved to "17-18 March" no longer matches a stored 17th."""
+    m, es = MONTHS[d.month - 1], MESES[d.month - 1]
+    short = "|".join(sorted({m[:3] + r"\.?", m[:4] + r"\.?"}, key=len, reverse=True))
+    month = rf"(?:{m}|{short})"
+    day = str(d.day)
+    wk = r"(?:\s*\([a-z.]+\))?"                                         # "21 (thu.)"
+    lead = rf"(?:\d{{1,2}}{wk}\s*(?:,|\band\b|&|y|[-–/])\s*)*"           # earlier days of the meeting
+    return [
+        rf"\b{lead}{day}(?:st|nd|rd|th)?{wk}\.?\s+{month}(?![a-z])",     # 17 March, 16-17 Mar., 3 Mar.
+        rf"\b{month}\s+{lead}{day}\b(?!\s*[-–]\s*\d)",                   # March 17, March 16-17, February 3, 4 and 5
+        rf"\b{lead}{day}\s+de\s+{es}\b",                                  # 17 de marzo
+        rf"\b{d:%Y-%m-%d}\b", rf"\b{d.day:02d}[./]{d.month:02d}[./]{d.year}\b", rf"\b{d.day}/{d.month}/{d.year}\b",
+    ]
+
+
+YEAR = re.compile(r"\b(20\d\d)\b")
+
+
+def _year_at(text: str, start: int, end: int) -> int | None:
+    """The year a date written at text[start:end] belongs to: one written just after it ("3 mar. 2027"), else the
+    nearest year written before it (a "2027" heading)."""
+    after = YEAR.search(text[end:end + 25])
+    if after:
+        return int(after.group(1))
+    before = YEAR.findall(text[max(0, start - 4000):start])
+    return int(before[-1]) if before else None
+
+
+def on_page(d: date, text: str) -> bool:
+    for p in written_forms(d):
+        for hit in re.finditer(p, text):
+            y = _year_at(text, hit.start(), hit.end())
+            if y is None or y == d.year:
+                return True
+    return False
+
+
+def fed_on_page(d: date, text: str) -> bool:
+    """The Fed's page writes a month heading, then "16-17*" on its own (no year): look for the month and the day pair
+    inside that year's block."""
+    i = text.find(f"{d.year} fomc meetings")
+    block = text[i:i + 3000] if i >= 0 else text
+    m = MONTHS[d.month - 1]
+    pair = rf"\b(?:{m}|[a-z]{{3,9}}/{m[:3]}|{m[:3]}/[a-z]{{3}})\s+\d{{1,2}}\s*-\s*{d.day}\b\*?"
+    return bool(re.search(pair, block)) or on_page(d, block)
+
+
+def check(today: date, offline: bool = False) -> tuple[list[str], list[str]]:
+    problems, not_read = [], []
+    tab = central_banks.table()
+    for key, bank in tab["banks"].items():
+        upcoming = [date.fromisoformat(s) for s in bank["dates"]
+                    if today <= date.fromisoformat(s) <= today + timedelta(days=365)]
+        needed = today + timedelta(days=HORIZON_DAYS.get(key, DEFAULT_HORIZON))
+        if date.fromisoformat(bank["covered_to"]) < needed:
+            problems.append(f"{key}: the table ends {bank['covered_to']}; it should reach {needed}: add the bank's "
+                            f"newly published dates ({bank['source']})")
+        if offline:
+            continue
+        try:
+            text = page_text(bank["source"])
+        except Exception as exc:                               # noqa: BLE001
+            not_read.append(f"{key}: {type(exc).__name__}: {str(exc)[:120]}")
+            continue
+        seen = fed_on_page if key == "Fed" else on_page
+        gone = [d.isoformat() for d in upcoming if not seen(d, text)]
+        if upcoming and len(gone) == len(upcoming) and len(text) < 3000:   # an error or "unavailable" page
+            not_read.append(f"{key}: the page showed none of the table's dates ({len(text)} characters)")
+            continue
+        if gone:
+            problems.append(f"{key}: not on its calendar page any more: {', '.join(gone)} ({bank['source']})")
+    return problems, not_read
+
+
+def main() -> int:
+    offline = "--offline" in sys.argv
+    problems, not_read = check(date.today(), offline)
+    for line in not_read:
+        print("not read:", line)
+    if len(not_read) > MAX_NOT_READ:
+        problems.append(f"{len(not_read)} calendar pages could not be read (at most {MAX_NOT_READ} expected)")
+    if problems:
+        print(f"{len(problems)} central-bank calendar problem(s):")
+        for p in problems:
+            print(" -", p)
+        return 1
+    print(f"Central-bank table matches the banks' pages ({len(not_read)} page(s) not read).")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
