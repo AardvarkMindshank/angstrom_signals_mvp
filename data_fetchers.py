@@ -294,10 +294,116 @@ def adjust_share_changes(ticker: str, df: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
+LATE_DAYS = 5          # how far back a late session is filled (older blanks are left to the price health check)
+
+
+_LATE_OPENS: dict = {}      # (symbol, day) -> (open, when its last 5-minute bar began), so a running app asks once
+
+
+def _five_minute_bars(symbol: str, zone) -> pd.DataFrame:
+    bars = _ohlcv(_yahoo().Ticker(symbol).history(period="5d", interval="5m", auto_adjust=False, prepost=False))
+    return bars.tz_convert(zone) if len(bars) and bars.index.tz is not None else pd.DataFrame()
+
+
+def fill_late_session(symbol: str, raw: pd.DataFrame, meta: dict | None) -> pd.DataFrame:
+    """Yahoo's daily rows with the newest finished session put back when Yahoo publishes it late.
+
+    After New York closes Yahoo often keeps the day's row but leaves its prices blank for hours (16 Dec 2026: still
+    blank at 06:50 UTC), so the app lost a day it had been showing. Yahoo's own quote has that session's official
+    close, high and low all along; its open is the first 5-minute bar's. Only a quote of that very day is used.
+    The dollar index's row can be left out altogether instead: that day is put together from its 5-minute bars, 18:00
+    to 17:00 New York, which end within 0.02% of Yahoo's daily closes (11 and 14 Dec 2026).
+    Prices and charts use Yahoo's own row again from the first refresh after Yahoo publishes it. raw is as Yahoo gave it
+    (Open, High, Low, Close, Volume); on any doubt it is returned unchanged."""
+    name = str(symbol or "").upper()
+    if raw is None or raw.empty or "=" in name or name.endswith("-USD"):      # round-the-clock markets: no session
+        return raw
+    if "Close" not in raw.columns or getattr(raw.index, "tz", None) is None:
+        return raw
+    try:
+        return _fill_dropped_day(name, raw) if name.endswith(".NYB") else _fill_blank_day(name, raw, meta or {})
+    except Exception as exc:
+        print(f"Late session of {name} not filled: {type(exc).__name__}: {str(exc)[:160]}")
+        return raw
+
+
+def _fill_blank_day(symbol: str, raw: pd.DataFrame, meta: dict) -> pd.DataFrame:
+    prices = ["Open", "High", "Low", "Close"]
+    blank = raw[prices].isna().any(axis=1)
+    at = meta.get("regularMarketTime")
+    if not blank.iloc[-2:].any() or at is None:
+        return raw
+    at = pd.Timestamp(at, unit="s", tz="UTC") if isinstance(at, (int, float)) else pd.Timestamp(at)
+    if at.tzinfo is None:
+        return raw
+    at = at.tz_convert(raw.index.tz)
+    rows = [d for d in raw.index[-2:][blank.iloc[-2:]] if d.date() == at.date()]      # the quote's own day only
+    if not rows:
+        return raw
+    row = rows[-1]
+    close, high, low = (pd.to_numeric(meta.get(k), errors="coerce")
+                        for k in ("regularMarketPrice", "regularMarketDayHigh", "regularMarketDayLow"))
+    if not 0 < low <= close <= high:                                # also refuses a missing number
+        return raw
+    before = raw["Close"][raw.index < row].dropna()
+    if len(before) and not 0.55 < close / float(before.iloc[-1]) < 1.8:
+        return raw                                                  # may be a share split: wait for Yahoo's own row
+    key = (symbol, row.date())
+    if key not in _LATE_OPENS:
+        fine = _five_minute_bars(symbol, raw.index.tz)
+        fine = fine[fine.index.date == row.date()] if len(fine) else fine
+        if fine.empty:
+            return raw
+        found = (float(fine["open"].iloc[0]), fine.index[-1])
+        if at < found[1]:
+            return raw                                              # a quote from before the close isn't the close
+        if pd.Timestamp.now(tz="UTC") - found[1] > pd.Timedelta(hours=1):      # the session is over: no more bars
+            while len(_LATE_OPENS) >= 500:
+                _LATE_OPENS.pop(next(iter(_LATE_OPENS)))
+            _LATE_OPENS[key] = found
+    else:
+        found = _LATE_OPENS[key]
+        if at < found[1]:
+            return raw
+    out = raw.copy()
+    out[prices] = out[prices].astype(float)
+    out.loc[row, prices] = [min(max(found[0], low), high), high, low, close]
+    return out
+
+
+def _fill_dropped_day(symbol: str, raw: pd.DataFrame) -> pd.DataFrame:
+    from price_health import last_finished, trading_day
+
+    now = pd.Timestamp.now(tz="UTC")
+    last = last_finished("Stock", now.to_pydatetime())
+    have = set(raw.index[raw["Close"].notna()].date)
+    days = [d.date() for d in pd.date_range(end=pd.Timestamp(last), periods=LATE_DAYS)]
+    lost = [d for d in days if trading_day(d) and d not in have and d > min(have, default=last)]
+    if not lost:
+        return raw
+    fine = _five_minute_bars(symbol, "America/New_York")
+    rows = {}
+    for d in lost:
+        end = pd.Timestamp(d).tz_localize("America/New_York") + pd.Timedelta(hours=17)
+        if end > now:                                                             # still trading until 17:00
+            continue
+        day = fine[(fine.index >= end - pd.Timedelta(hours=23)) & (fine.index < end)] if len(fine) else fine
+        if len(day) and day.index[-1] >= end - pd.Timedelta(minutes=30):          # traded up to its close
+            rows[pd.Timestamp(d).tz_localize(raw.index.tz)] = {
+                "Open": day["open"].iloc[0], "High": day["high"].max(), "Low": day["low"].min(),
+                "Close": day["close"].iloc[-1], "Volume": 0}
+    if not rows:
+        return raw
+    kept = raw[~raw.index.isin(list(rows))]
+    return pd.concat([kept, pd.DataFrame.from_dict(rows, orient="index")]).sort_index()
+
+
 def _history_from_yahoo(ticker: str, period: str) -> pd.DataFrame:
-    df = _yahoo().Ticker(ticker).history(period=period)
+    source = _yahoo().Ticker(ticker)
+    df = source.history(period=period)
     if df is None or df.empty:
         return pd.DataFrame()
+    df = fill_late_session(ticker, df, getattr(source, "history_metadata", None))
     return adjust_share_changes(ticker, _ohlcv(df))
 
 

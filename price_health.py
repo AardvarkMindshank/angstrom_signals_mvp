@@ -333,6 +333,12 @@ def probe(supabase, ticker: str) -> None:
               f"low {m.get('regularMarketDayLow')}, volume {m.get('regularMarketVolume')}, exchange {m.get('exchangeName')}")
     except Exception as exc:
         print(f"  Finer bars not read: {type(exc).__name__}: {str(exc)[:160]}")
+    import chart_data                             # what the app makes of it: the saved prices and the daily chart
+    import data_fetchers
+
+    for name, got in (("prices", data_fetchers.fetch_stock_data(ticker, "3mo")[0]),
+                      ("chart", chart_data._yahoo_fetch(ticker, "1d", None, "3mo")[0])):
+        print(f"App's {name}, last 3: {[(str(i)[:10], *(round(float(v), 4) for v in r)) for i, r in zip(got.index[-3:], got.tail(3).to_numpy())]}")
     key = asset_market_key("Stock", ticker)
     frame = frame_from_row(load_shared_market(supabase, [key]).get(key))
     print(f"Stored rows: {len(frame)}; last 8: {[(str(i)[:10], round(float(c), 4)) for i, c in zip(frame.index[-8:], frame['close'].iloc[-8:])]}")

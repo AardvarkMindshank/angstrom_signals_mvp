@@ -401,8 +401,10 @@ def _yahoo_fetch(symbol: str, yahoo_interval: str, start: str | None, period: st
         meta = {}
     if raw is None or raw.empty:
         return _empty(), meta
-    from data_fetchers import adjust_share_changes
+    from data_fetchers import adjust_share_changes, fill_late_session
 
+    if yahoo_interval == "1d":                            # the newest session, when Yahoo publishes it late
+        raw = fill_late_session(symbol, raw, meta)
     bars = adjust_share_changes(symbol, _ohlcv(raw))      # ADS ratio changes the source missed (data_fetchers)
     return bars, meta
 
