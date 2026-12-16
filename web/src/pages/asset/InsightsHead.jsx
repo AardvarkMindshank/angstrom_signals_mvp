@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { T } from "../../lib/i18n.js";
-import { usd, pct, compact, dayMonthYear, monthYear, dateWeekday, moment, weekdayOf, dayNameOf, clock } from "../../lib/format.js";
-import { assetRate } from "../../lib/service.js";
+import { usd, pct, compact, dayMonthYear, dayMonth, monthYear, dateWeekday, moment, weekdayOf, dayNameOf, clock } from "../../lib/format.js";
+import { assetRate, assetEarnings } from "../../lib/service.js";
 import { Rock } from "../../components/Rock.jsx";
 import Icon from "../../components/Icon.jsx";
 import { assetHref } from "../../components/Search.jsx";
@@ -87,30 +87,100 @@ function AnalystChip({ ins, price, assetKey }) {
   const tgt = (a.target || {}).mean;
   const tone = RATING_TONE[a.key] || "";
   return (
-    <a className={"inchip " + (tone || "flat")} href={assetHref(assetKey, "earnings")} title={T("What analysts say: open the full card")}>
+    // the same four rows as the event box beside it, so the two line up (ui review, 16 Dec 2026)
+    <a className={"inchip ev " + (tone || "flat")} href={assetHref(assetKey, "earnings")} title={T("What analysts say: open the full card")}>
       <span className="l">{T("Analysts")}</span>
       <b>{RATING()[a.key] || a.key}</b>
-      <span className="s">{T("{n} analysts", { n: (ratingSplit(a.trend) || {}).total || a.count })}{tgt ? ` · ${T("target {p}", { p: usd(tgt) })}${price ? ` (${pct((tgt / price - 1) * 100, 1)})` : ""}` : ""}</span>
+      <span className="mv">{T("{n} analysts", { n: (ratingSplit(a.trend) || {}).total || a.count })}</span>
+      <span className="s">{tgt ? `${T("target {p}", { p: usd(tgt) })}${price ? ` (${pct((tgt / price - 1) * 100, 1)})` : ""}` : "\u00a0"}</span>
     </a>
   );
 }
 
+// 📅 Next company event (phase 5 C2, design approved by Angus 16 Dec 2026): earnings as known today from the server
+// (confirmed or "about", overdue "due any day", Rocks ahead in the warning colour on the last trading day before the
+// reaction, confirmed dates only), or the ex-dividend date when it comes first outside the earnings warning. The box
+// keeps one size in every state: label, bold line, one detail line, then two lines for the day and time.
 function EventChip({ row, ins, div, assetKey }) {
+  const [earn, setEarn] = useState(undefined);
+  useEffect(() => {
+    let live = true;
+    const load = () => assetEarnings(assetKey).then((r) => live && setEarn(r.box || null)).catch(() => live && setEarn((b) => (b === undefined ? "fail" : b)));   // keep the last answer
+    load();
+    const t = setInterval(load, 10 * 60 * 1000);
+    return () => { live = false; clearInterval(t); };
+  }, [assetKey]);
   const today = new Date().toISOString().slice(0, 10);
-  const ev = [];
-  if (row.next_earnings && row.next_earnings >= today) ev.push({ d: row.next_earnings, k: "earnings" });
-  if (div && div.next_ex && div.next_ex >= today) ev.push({ d: div.next_ex, k: "div" });
-  if (!ev.length) return null;
-  const e = ev.sort((a, b) => (a.d < b.d ? -1 : 1))[0];
-  const usual = e.k === "earnings" ? typicalMove(ins) : null;
-  return (
-    <a className="inchip co" href={assetHref(assetKey, "earnings")} title={T("Open the Earnings & options tab")}>
-      <span className="l">{T("Next company event")}</span>
-      <b>{e.k === "earnings" ? T("Earnings") : T("Ex-dividend")}</b>
-      <span className="s">{dateWeekday(e.d)}{usual != null ? ` · ${T("usually moves ±{p}%", { p: usual.toFixed(1) })}` : ""}
-        {e.k === "div" && div.last_amount ? ` · ${T("about ${a} a share", { a: div.last_amount.toFixed(2) })}` : ""}</span>
+  const usual = typicalMove(ins);
+  const href = assetHref(assetKey, "earnings");
+  const exDiv = div && div.next_ex && div.next_ex >= today ? div.next_ex : null;
+  const days = (iso) => { const d = new Date(iso), t = new Date(); return Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(t.getFullYear(), t.getMonth(), t.getDate())) / 864e5); };
+  const dayOf = (e) => (e.time === "unknown" || e.time === "during_session" ? dateWeekday(e.report_date) : weekdayOf(e.at));
+  const when = (e) => {
+    const day = weekdayOf(e.at);
+    if (e.time === "unknown") return dateWeekday(e.report_date);                     // the US report day: no clock time
+    if (e.time === "during_session") return `${dateWeekday(e.report_date)}, ${T("during the US session")}`;
+    return `${day}, ${e.time === "before_open" ? T("by") + " " : ""}${clock(e.at)} ${T("your time")}`;
+  };
+  const box = (cls, label, bold, mid, low, tip) => (
+    <a className={"inchip ev " + cls} href={href} title={tip}>
+      <span className="l">{label}</span><b>{bold}</b><span className="mv">{mid || "\u00a0"}</span><span className="s">{low}</span>
     </a>
   );
+  const moveTxt = usual != null ? T("usually moves ±{p}%", { p: usual.toFixed(1) }) : "";
+  const e = earn && earn !== "fail" ? earn : null;
+  const rowNext = row.next_earnings && row.next_earnings >= today ? row.next_earnings : null;
+  // hold one box until the answer arrives, so it never switches from Ex-dividend to Earnings or vanishes (a share
+  // with no dates at all, such as a fund, shows nothing from the start)
+  if (earn === undefined) return rowNext || exDiv ? box("co", T("Next company event"), "…", "", "\u00a0", "") : null;
+  // the report just made, for its first 5 trading days (approved by Angus 16 Dec 2026): why the share just moved
+  if (e && e.reported && !e.warning) {
+    const r = e.reported;
+    const us = r.time === "after_close" ? T("{d}, after the US close", { d: dateWeekday(r.date) })
+      : r.time === "before_open" ? T("{d}, before the US open", { d: dateWeekday(r.date) })
+      : r.time === "during_session" ? `${dateWeekday(r.date)}, ${T("during the US session")}` : dateWeekday(r.date);
+    const ago = r.days_ago <= 0 ? T("today") : r.days_ago === 1 ? T("yesterday") : T("{n} days ago", { n: r.days_ago });
+    // an ex-dividend date coming up matters more that week than a report about 90 days away (trader review)
+    // short: no weekday on these dates (the line has 3 lines at most on a phone; ui review)
+    const next = exDiv ? ` · ${T("ex-dividend {d}", { d: dayMonth(exDiv) })}`
+      : e.report_date ? ` · ${T("next {d}", { d: (e.estimated ? T("about") + " " : "") + dayMonth(e.report_date) })}` : "";
+    return box("co", T("Latest company event"), T("Earnings"), T("reported {ago}", { ago }), us + next,
+      T("Earnings reported {us} ({ago}). Shown for 5 trading days after a report.", { us, ago })
+      + (exDiv ? " " + T("Ex-dividend on {d}: buy before then to receive the dividend.", { d: dateWeekday(exDiv) }) : "")
+      + " " + T("Tap for the Earnings & options tab."));
+  }
+  const divFirst = exDiv && (earn === "fail" ? !rowNext || exDiv < rowNext       // the service didn't answer: the first
+    : !e || (!e.warning && !e.overdue && exDiv < e.report_date));                  // a late report is the bigger risk
+  if (divFirst) {
+    const tip = T("Ex-dividend on {d}: buy before then to receive the dividend.", { d: dateWeekday(exDiv) }) + (e && !e.overdue ? " " + T("Earnings follow: {w}.", { w: when(e) }) : "")
+      + " " + T("Tap for the Earnings & options tab.");
+    return box("co", T("Next company event"), T("Ex-dividend"), div.last_amount ? T("about ${a} a share", { a: div.last_amount.toFixed(2) }) : "",
+      dateWeekday(exDiv) + (e && !e.overdue ? ` · ${T("earnings follow {d}", { d: dayOf(e) })}`
+        : !e && rowNext ? ` · ${T("earnings follow {d}", { d: dateWeekday(rowNext) })}` : ""), tip);
+  }
+  if (!e) {                       // the service didn't answer: the date the page already holds, as before
+    if (earn !== "fail" || !rowNext) return null;
+    return box("co", T("Next company event"), T("Earnings"), moveTxt, dateWeekday(rowNext), T("Tap for the Earnings & options tab."));
+  }
+  const detail = e.estimated ? T("Estimated from last year's report; the company hasn't confirmed the date yet.") : T("Confirmed.");
+  const lastYear = e.last_year;
+  if (e.overdue && e.unchecked) return box("co", T("Next company event"), T("Earnings"), moveTxt,
+    T("due any day · couldn't check today"),
+    T("Earnings were expected around {d}, going by last year's timing, and we haven't seen a report. Today's check failed, so the company may already have reported. If not, the report could come any day.", { d: dateWeekday(e.report_date) }) + " " + T("Tap for the Earnings & options tab."));
+  if (e.overdue) return box("co", T("Next company event"), T("Earnings"), moveTxt, T("due any day · not confirmed"),
+    T("Earnings due any day: later than last year's timing (last year {d}), and the company hasn't confirmed a date. The report could come any day.", { d: dateWeekday(lastYear) }) + " " + T("Tap for the Earnings & options tab."));
+  const n = e.time === "unknown" || e.time === "during_session" ? days(e.report_date + "T00:00:00") : days(e.at);   // the day shown
+  const soon = n === 0 ? T("today") : n === 1 ? T("tomorrow") : T("in {n} days", { n });
+  const low = e.warning ? when(e) : e.estimated ? `${T("about")} ${when(e)}` : n >= 0 && n <= 7 ? `${soon} · ${when(e)}` : when(e);
+  const usDay = e.time === "after_close" ? T("{d}, after the US close", { d: dateWeekday(e.report_date) })
+    : e.time === "before_open" ? T("{d}, before the US open", { d: dateWeekday(e.report_date) }) : when(e);
+  const tip = (e.warning ? (usDay === when(e)
+      ? T("Rocks ahead: earnings {us}. The price can open far from the last close. Shown from the trading day before until the next open. It says nothing about the results.", { us: usDay })
+      : T("Rocks ahead: earnings {us} ({w}). The price can open far from the last close. Shown from the trading day before until the next open. It says nothing about the results.", { us: usDay, w: when(e) }))
+    : (usDay === when(e) ? T("Earnings: {us}.", { us: (e.estimated ? T("about") + " " : "") + usDay })
+      : T("Earnings: {us} ({w}).", { us: (e.estimated ? T("about") + " " : "") + usDay, w: when(e) })) + " " + detail)
+    + (usual != null ? " " + T("Usually moves ±{p}% on the day.", { p: usual.toFixed(1) }) : "") + " " + T("Tap for the Earnings & options tab.");
+  return box(e.warning ? "rockwarn" : "co", e.warning ? <><Rock size={12} /> {T("Rocks ahead")}</> : T("Next company event"), T("Earnings"), moveTxt, low, tip);
 }
 
 // 🏛️ Next rate decision (phase 5 C1, design approved by Angus 16 Dec 2026): the next scheduled interest-rate decision

@@ -97,14 +97,29 @@ def reaction_day(report: date, when: str) -> date:
 
 
 # ---- the SEC history ---------------------------------------------------------------------------------------------------
+# The one-off file (data/earnings_8k.csv.gz, to mid-December 2026) is all that studies, replays and certification ever
+# read. LIVE answers (the service and the live signal; live=True) also read the twice-daily SEC reads in the database
+# (sec_earnings_filings, from SEC_FROM; plan docs/research/phase5_c2_sec_daily_plan_2026-12-16.md): a filing counts on
+# day X only if the SEC accepted it before 16:00 New York on X AND our read had seen it by the end of X, so an answer
+# for a past day never changes when it is worked out again later.
+SEC_FROM = date(2026, 12, 16)        # the file ends on 15 Dec 2026
+DB_REFRESH_SECONDS = 15 * 60          # with the engine's own 15-minute cache, a new filing shows live within 30 minutes
+CHECK_DAYS = 7                        # sec_reads rows held in memory; an older day's reads are looked up when asked
+# The live switch: only processes that act on today's data set this (the service, the funnel runner); inside them any
+# answer that isn't a replay reads the database too (safe for past days: rows count from when they were first seen).
+# Set studies, Group histories run as jobs and any other script read the SEC file alone, like replays and certification.
+# Replays of days after the file's end therefore can't see later reports (a known limit, docs/design/point_in_time.md).
+LIVE = False
+
+
 def _time_of(at: datetime) -> str:
     hm = (at.hour, at.minute)
     return "before_open" if hm < (10, 0) else "during_session" if hm < (16, 0) else "after_close"
 
 
 @lru_cache(maxsize=1)
-def _filings() -> dict:
-    """{ticker: [(accepted_at NY, form)]} from the SEC file, oldest first."""
+def _file_filings() -> dict:
+    """{ticker: [(accepted_at NY, None, accession)]} from the SEC file (8-K only), oldest first."""
     import csv
     out: dict = {}
     if not FILE.exists():
@@ -117,17 +132,180 @@ def _filings() -> dict:
                 at = datetime.fromisoformat(r["accepted_at"].replace("Z", "+00:00")).astimezone(NY)
             except ValueError:
                 continue
-            out.setdefault(r["ticker"].upper(), []).append(at)
+            out.setdefault(r["ticker"].upper(), []).append((at, None, r.get("accession") or ""))
     return {t: sorted(v) for t, v in out.items()}
 
 
-@lru_cache(maxsize=50000)
-def reports(ticker: str, day: date | None = None) -> tuple:
+_DB: dict = {"read_at": None, "version": 0, "filings": {}, "checks": {}}
+
+
+def _db_get(table: str, params: list) -> list | None:
+    """All rows of a database read, a page at a time; None when it failed."""
+    import os
+    url, key = os.getenv("SUPABASE_URL", "").rstrip("/"), os.getenv("SUPABASE_SERVICE_ROLE_KEY", "")
+    if not (url and key):
+        return None
+    import requests
+    rows, start = [], 0
+    while True:
+        r = requests.get(f"{url}/rest/v1/{table}", params=params, timeout=20,
+                         headers={"apikey": key, "Authorization": f"Bearer {key}", "Range": f"{start}-{start + 999}"})
+        if not r.ok:
+            return None
+        page = r.json()
+        rows += page
+        if len(page) < 1000:
+            return rows
+        start += 1000
+
+
+_LOCK = __import__("threading").Lock()
+
+
+def _db_refresh() -> None:
+    """The database SEC filings and successful reads, read again every 15 minutes (a failed read keeps the last good
+    copy; with none, live answers fall back to the file and every share counts as not checked). One thread reads;
+    the first load makes the others wait, a later refresh lets them use the copy they have."""
+    now = datetime.now(NY)
+    if _DB["read_at"] and (now - _DB["read_at"]).total_seconds() < DB_REFRESH_SECONDS:
+        return
+    first = _DB["version"] == 0 and not _DB.get("loaded")
+    if not _LOCK.acquire(blocking=first):
+        return
+    try:
+        if _DB["read_at"] and (datetime.now(NY) - _DB["read_at"]).total_seconds() < DB_REFRESH_SECONDS:
+            return
+        _db_load(now)
+        # a first load that failed is tried again after a minute, not 15 (every share would read "not checked")
+        _DB["read_at"] = now if _DB.get("loaded") else now - timedelta(seconds=DB_REFRESH_SECONDS - 60)
+    finally:
+        _LOCK.release()
+
+
+def _db_load(now: datetime) -> None:
+    try:
+        # only filings that can count: first seen from SEC_FROM (the file covers everything before)
+        f = _db_get("sec_earnings_filings", [("select", "accession,ticker,form,accepted_at,first_seen_at"),
+                                             ("form", "eq.8-K"), ("accepted_at", "gte.2026-11-01"),
+                                             ("order", "accession")])
+        c = _db_get("sec_reads", [("select", "ticker,read_at"), ("order", "ticker,read_on"),
+                                 ("read_on", f"gte.{(now.date() - timedelta(days=CHECK_DAYS)).isoformat()}")])
+    except Exception:                                           # noqa: BLE001
+        return
+    if f is None or c is None:
+        return
+    filings: dict = {}
+    for r in f:
+        try:
+            at = datetime.fromisoformat(str(r["accepted_at"]).replace("Z", "+00:00")).astimezone(NY)
+            seen = datetime.fromisoformat(str(r["first_seen_at"]).replace("Z", "+00:00")).astimezone(NY)
+        except (TypeError, ValueError):
+            continue
+        filings.setdefault(str(r["ticker"]).upper(), []).append((at, seen, r["accession"]))
+    checks: dict = {}
+    for r in c:
+        try:
+            checks.setdefault(str(r["ticker"]).upper(), []).append(
+                datetime.fromisoformat(str(r["read_at"]).replace("Z", "+00:00")).astimezone(NY))
+        except (TypeError, ValueError):
+            continue
+    _DB["loaded"] = True
+    _DB["checks_from"] = now.date() - timedelta(days=CHECK_DAYS)   # set on every good load, empty tables included
+    if filings != _DB["filings"] or checks != _DB["checks"]:
+        _DB.update(filings=filings, checks={t: sorted(v) for t, v in checks.items()}, version=_DB["version"] + 1)
+
+
+_OLD_CHECKS: dict = {}
+_FAILED: dict = {}
+
+
+def _failed_recently(key, mark: bool = False) -> bool:
+    """A database lookup that failed is not tried again for a minute (a slow database must not hang a page)."""
+    import time
+    if mark:
+        _FAILED[key] = time.monotonic()
+        return True
+    return time.monotonic() - _FAILED.get(key, -1e9) < 60
+
+
+def _checks(ticker: str, day: date) -> list:
+    """The share's successful SEC read times near `day`: from memory for recent days, else looked up once (so an
+    older day's answer is the same when worked out again)."""
+    t = str(ticker).upper()
+    start = day - timedelta(days=1)                     # checked() looks from 16:00 on the trading day before
+    while not trading_day(start):
+        start -= timedelta(days=1)
+    if _DB.get("checks_from") and start >= _DB["checks_from"]:
+        return _DB["checks"].get(t, [])
+    k = (t, day)
+    if k not in _OLD_CHECKS:
+        try:
+            rows = None if _failed_recently(("checks", t)) else _db_get(
+                "sec_reads", [("select", "read_at"), ("ticker", f"eq.{t}"), ("order", "read_on"),
+                              ("read_on", f"gte.{(day - timedelta(days=7)).isoformat()}"),
+                              ("read_on", f"lte.{(day + timedelta(days=1)).isoformat()}")])
+        except Exception:                                       # noqa: BLE001
+            rows = None
+        if rows is None:
+            _failed_recently(("checks", t), mark=True)
+            return []                                           # not kept: tried again after a minute
+        got = sorted(datetime.fromisoformat(str(r["read_at"]).replace("Z", "+00:00")).astimezone(NY) for r in rows)
+        if day >= datetime.now(NY).date() - timedelta(days=2):
+            return got                                          # a recent day may still get reads: not kept
+        _OLD_CHECKS[k] = got
+    return _OLD_CHECKS[k]
+
+
+def _filings(ticker: str, live: bool) -> list:
+    """The share's 8-K item 2.02 filings, oldest first: the file, plus (live only) the database reads not already in
+    it (matched by the SEC's accession number)."""
+    t = str(ticker).upper()
+    base = _file_filings().get(t, [])
+    if not live:
+        return base
+    _db_refresh()
+    have = {a for _, _, a in base if a}
+    return sorted(base + [x for x in _DB["filings"].get(t, []) if x[2] not in have], key=lambda x: (x[0], x[2]))
+
+
+def _end_of(day: date) -> datetime:
+    return datetime(day.year, day.month, day.day, tzinfo=NY) + timedelta(days=1)
+
+
+def _seen_by(x: tuple, day: date) -> bool:
+    """Public by the close of `day` and, for a database row, read by us by the end of `day`."""
+    return _known(x[0], day) and (x[1] is None or x[1] < _end_of(day))
+
+
+def checked(ticker: str, day: date, live: bool, end_of_day: bool = False) -> bool:
+    """Is the share's report history up to date for `day`? Studies and days before SEC_FROM: the file is the whole
+    truth. Live, during the day (the share page): a successful read of this share since 16:00 New York on the trading
+    day before. Live, the day's closing answer (the signal, end_of_day): a read at or after 16:00 on the day itself,
+    so every filing accepted by the close is in (quant review). Either way seen by the end of `day`."""
+    if not live or day < SEC_FROM:
+        return True
+    _db_refresh()
+    prev = day - timedelta(days=1)
+    while not trading_day(prev):
+        prev -= timedelta(days=1)
+    base = day if end_of_day else prev
+    since = datetime(base.year, base.month, base.day, 16, 0, tzinfo=NY)
+    return any(since <= s < _end_of(day) for s in _checks(ticker, day))
+
+
+def reports(ticker: str, day: date | None = None, live: bool = False) -> tuple:
     """Kept reports, oldest first: ((report day, report time, accepted_at), ...), one per quarter, built ONLY from the
     filings public by the close of `day` (all filings when day is None), so a later filing can never change the past.
     The report time is the filing's own (16 Dec 2026: overriding it with the share's usual time was checked against
     the opening gaps and was right in only 13 of 52 cases, so the filing time stands)."""
-    filings = [at for at in _filings().get(str(ticker).upper(), []) if day is None or _known(at, day)]
+    if live:
+        _db_refresh()                                  # before reading the version the cache keys on
+    return _reports(str(ticker).upper(), day, live, _DB["version"] if live else 0)
+
+
+@lru_cache(maxsize=50000)
+def _reports(ticker: str, day, live: bool, version: int) -> tuple:
+    filings = [x[0] for x in _filings(ticker, live) if day is None or _seen_by(x, day)]
     groups: list[list[datetime]] = []
     for at in filings:
         if groups and (at.date() - groups[-1][-1].date()).days < GROUP_DAYS:
@@ -138,17 +316,19 @@ def reports(ticker: str, day: date | None = None) -> tuple:
 
 
 def _known(at: datetime, day: date) -> bool:
-    """Public by the close of `day` (accepted before 16:00 New York that day, or earlier)."""
+    """Public by the close of `day` (accepted before 16:00 New York on X, or earlier)."""
     return at.date() < day or (at.date() == day and (at.hour, at.minute) < (16, 0))
 
 
-def estimate(ticker: str, day: date) -> dict:
-    """The next report as known on `day` from the SEC history alone (no live data)."""
-    reps = reports(ticker, day)
+def estimate(ticker: str, day: date, live: bool = False) -> dict:
+    """The next report as known on `day` from the SEC history alone (no Yahoo data)."""
+    if live:
+        _db_refresh()
+    reps = reports(ticker, day, live)
     if not reps:
         return {"unknown": "no SEC report history for this share (the signal covers S&P 500 shares)"}
     # every filing known on the day, kept or not (a preliminary counts as "reported" only near the estimate)
-    filed = [at.date() for at in _filings().get(str(ticker).upper(), []) if _known(at, day)]
+    filed = [x[0].date() for x in _filings(ticker, live) if _seen_by(x, day)]
     cands = []
     for d, t, at in reps:
         e = d + timedelta(days=364)
@@ -168,36 +348,48 @@ def estimate(ticker: str, day: date) -> dict:
     return {"date": e, "time": t, "estimated": True, "overdue": False, "reaction": react}
 
 
-def last_report(ticker: str, day: date) -> dict | None:
+def last_report(ticker: str, day: date, live: bool = False) -> dict | None:
     """The newest report public by the close of `day`, with its reaction day (for days_since_report)."""
-    known = list(reports(ticker, day))
+    known = list(reports(ticker, day, live))
     if not known:
         return None
     d, t, _at = known[-1]
     return {"date": d, "time": t, "reaction": reaction_day(d, t)}
 
 
-def next_report(ticker: str, day: date, live: dict | None = None) -> dict:
-    """The answer on `day`. live: the recorder's newest row seen on or before `day` ({report_date, report_time,
-    state}), used from RECORDER_FROM on."""
-    est = estimate(ticker, day)
-    if live and day >= RECORDER_FROM and live.get("report_date"):
-        d = date.fromisoformat(str(live["report_date"])[:10])
-        t = live.get("report_time") or "unknown"
-        confirmed = live.get("state") == "confirmed"
+def next_report(ticker: str, day: date, live_row: dict | None = None, *, live: bool = False, rules: int = 1) -> dict:
+    """The answer on `day`. live_row: Yahoo's newest row seen on or before `day` ({report_date, report_time, state}),
+    used from RECORDER_FROM on. rules=2 (dates.earnings@2, 16 Dec 2026, trader review): a confirmed date is kept
+    through its own reaction day (days_to_report 0), so it never turns into "due any day" on the day it lands; overdue
+    starts only on the trading day after."""
+    est = estimate(ticker, day, live)
+    if live_row and day >= RECORDER_FROM and live_row.get("report_date"):
+        d = date.fromisoformat(str(live_row["report_date"])[:10])
+        t = live_row.get("report_time") or "unknown"
+        confirmed = live_row.get("state") == "confirmed"
         if not confirmed and est.get("date") and abs((d - est["date"]).days) > 7 and est["date"] < d:
             d, t = est["date"], est["time"]
         react = reaction_day(d, t)
-        if react > day:
+        last = last_report(ticker, day, live) if rules >= 2 else None
+        reported = last is not None and abs((last["date"] - d).days) <= REPORTED_WITHIN
+        if react > day or (rules >= 2 and confirmed and react == day and not reported):
             return {"date": d, "time": t, "estimated": not confirmed, "overdue": False, "reaction": react}
     return est
 
 
-def answer(ticker: str, day: date, live: dict | None = None) -> dict:
-    """days_to_report (to the reaction day; None when overdue or unknown), days_since_report, and the details."""
-    n = next_report(ticker, day, live)
-    last = last_report(ticker, day)
-    out = {"days_since_report": (day - last["reaction"]).days if last and last["reaction"] <= day else None}
+def answer(ticker: str, day: date, live_row: dict | None = None, *, live: bool = False, rules: int = 1,
+           end_of_day: bool = False) -> dict:
+    """days_to_report (to the reaction day; None when overdue or unknown), days_since_report, and the details.
+    rules=2 also says whether the share's report history was up to date (checked): when it wasn't (live only: the
+    day's SEC read failed for it), days_since_report is Unknown (it could count from the quarter before) and an
+    overdue answer is kept (a warning is safer than none) but marked unchecked."""
+    n = next_report(ticker, day, live_row, live=live, rules=rules)
+    last = last_report(ticker, day, live)
+    ok = checked(ticker, day, live, end_of_day) if rules >= 2 else True
+    out = {"days_since_report": (day - last["reaction"]).days if ok and last and last["reaction"] <= day else None}
+    if rules >= 2:
+        out["checked"] = ok
+        out["last_report"] = last
     if "unknown" in n:
         return {**out, "unknown": n["unknown"]}
     out.update({"report_date": n["date"], "report_time": n["time"], "estimated": n["estimated"],
@@ -220,14 +412,56 @@ def live_row(ticker: str, day: date) -> dict | None:
         return None
     k = (str(ticker).upper(), day)
     if k not in _LIVE:
+        if _failed_recently(("live",)):
+            return None                                    # the database failed a moment ago: don't wait on it again
         try:
             import requests
             r = requests.get(f"{url}/rest/v1/earnings_dates_seen", timeout=20, params={
                 "select": "report_date,report_time,state", "ticker": f"eq.{k[0]}", "seen_on": f"lte.{day.isoformat()}",
+                "source": "eq.yahoo",
                 "report_date": "not.is.null", "order": "seen_on.desc", "limit": "1"},
                 headers={"apikey": key, "Authorization": f"Bearer {key}"})
-            rows = r.json() if r.ok else []
+            if not r.ok:
+                _failed_recently(("live",), mark=True)
+                return None                                # not kept: tried again after a minute
+            rows = r.json()
             _LIVE[k] = rows[0] if rows else None
-        except Exception:                                  # noqa: BLE001 (the SEC estimate still answers)
-            _LIVE[k] = None
+        except Exception:                                  # noqa: BLE001 (the SEC estimate still answers; not kept)
+            _failed_recently(("live",), mark=True)
+            return None
     return _LIVE[k]
+
+
+def prefetch_live(tickers, days) -> None:
+    """One database call for a whole watchlist: each share's newest Yahoo row seen on or before each of `days`, from
+    the last 10 days (the recorder checks every share each weekday). Shares with no row in that span are left for
+    live_row to look up on its own."""
+    import os
+    days = sorted({d for d in days if d >= RECORDER_FROM})
+    url, key = os.getenv("SUPABASE_URL", "").rstrip("/"), os.getenv("SUPABASE_SERVICE_ROLE_KEY", "")
+    want = sorted({str(t).upper() for t in tickers if any((str(t).upper(), d) not in _LIVE for d in days)})
+    if not (url and key and days and want):
+        return
+    if _failed_recently(("live",)):
+        return
+    try:                                                   # paged (the database returns 1,000 rows at most a call)
+        rows = _db_get("earnings_dates_seen", [
+            ("select", "ticker,seen_on,report_date,report_time,state"), ("ticker", f"in.({','.join(want)})"),
+            ("source", "eq.yahoo"), ("report_date", "not.is.null"),
+            ("seen_on", f"gte.{(days[0] - timedelta(days=10)).isoformat()}"), ("seen_on", f"lte.{days[-1].isoformat()}"),
+            ("order", "seen_on.desc,ticker")])
+    except Exception:                                      # noqa: BLE001
+        rows = None
+    if rows is None:
+        _failed_recently(("live",), mark=True)
+        return
+    if not isinstance(rows, list):
+        return
+    by: dict = {}
+    for row in rows:                                       # newest first
+        by.setdefault(str(row["ticker"]).upper(), []).append(row)
+    for t, rs in by.items():
+        for d in days:
+            hit = next((x for x in rs if str(x["seen_on"])[:10] <= d.isoformat()), None)
+            if hit:
+                _LIVE[(t, d)] = {k: hit[k] for k in ("report_date", "report_time", "state")}

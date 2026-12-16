@@ -73,7 +73,12 @@ def rate_decision(ctx, timeframe, params):
         limitations=("Estimated dates are typically within a week of the actual one. Shares outside the S&P 500, "
                      "funds, crypto, forex and commodities have no answer."))
 def earnings(ctx, timeframe, params):
+    return _earnings(ctx, timeframe, rules=1)
+
+
+def _earnings(ctx, timeframe, rules: int):
     import earnings_dates
+    from .replay import ReplayContext
 
     if ctx.kind != "equity" or str(ctx.asset_id).upper().endswith(("=X", "=F")) or str(ctx.asset_id).startswith("^"):
         return SignalResult(ref={}, subject=ctx.subject, status=INSUFFICIENT, notes=["Earnings dates cover US shares in the S&P 500 only."])
@@ -82,15 +87,46 @@ def earnings(ctx, timeframe, params):
         return problem
     stamp = frame.index[-1]
     day = (stamp.tz_convert("UTC") if stamp.tzinfo else stamp).date()     # daily candles carry their date at 00:00 UTC
-    a = earnings_dates.answer(str(ctx.asset_id), day, earnings_dates.live_row(str(ctx.asset_id), day))
+    # live (the service and the funnel runner, not a replay): also the twice-daily SEC reads and Yahoo's recorded dates
+    # (from the database); replays, studies, Set histories and certification read the SEC file alone
+    live = earnings_dates.LIVE and not isinstance(ctx, ReplayContext)
+    a = earnings_dates.answer(str(ctx.asset_id), day, earnings_dates.live_row(str(ctx.asset_id), day) if live else None,
+                              live=live, rules=rules, end_of_day=True)
     if "unknown" in a:
         return SignalResult(ref={}, subject=ctx.subject, status=INSUFFICIENT,
                             notes=[f"No earnings date: {a['unknown']}."])
     value = {"days_to_report": a["days_to_report"], "days_since_report": a["days_since_report"],
              "report_time": a["report_time"], "estimated": a["estimated"], "overdue": a["overdue"]}
     notes = ["Earnings due any day: later than last year's timing, date not confirmed."] if a["overdue"] else []
+    if rules >= 2:
+        value["checked"] = a["checked"]
+        if not a["checked"]:
+            notes.append("The SEC filings for this share could not be read today: whether it has reported is not "
+                         "checked, and days since the last report is unknown.")
     observed, available = bar_times(ctx, loaded, timeframe, stamp)
     return SignalResult(ref={}, subject=ctx.subject, status=OK, confirmation=CONFIRMED, value=value,
                         observed_at=observed, available_at=available,
                         provenance=["SEC 8-K item 2.02 filings; from 14 Dec 2026 the recorded next-report dates"],
                         notes=notes)
+
+
+@signal(id="dates.earnings", version=2, name="Earnings", category="company", output=OBSERVATION, unit="days",
+        scope=SCOPE_ASSET, timeframes=("1D",), requires=("candles",),
+        calculation=("Version 2 (16 Dec 2026): as version 1, but the SEC report history is kept current by two reads a "
+                     "weekday, a confirmed date is kept through its own reaction day (never \"due any day\" on the "
+                     "day it lands), and when the share's SEC read failed, days since the last report is unknown "
+                     "and an overdue answer says it couldn't be checked. "
+                     "Calendar days from the last closed daily candle to the first session that carries the next "
+                     "earnings report's reaction (a report after the close counts to the next trading day, so a "
+                     "Friday evening report counts to Monday; before the open or at an unknown time, to the report "
+                     "day), and days since the last report's reaction (0 = the reaction day). Before 14 Dec 2026 the "
+                     "next date is estimated as last year's same-quarter report + 364 days (SEC 8-K filings), and a "
+                     "report counts as known only once it was filed; from 14 Dec 2026 the date the company or Yahoo "
+                     "shows that day (confirmed or estimated). US shares in the S&P 500."),
+        interpretation=("How close the next earnings report is. A report can move the price well past a stop "
+                        "overnight. Overdue means the report is late against last year's timing: it could come any "
+                        "day, which is the highest risk of a gap, not an absence of risk."),
+        limitations=("Estimated dates are typically within a week of the actual one. Shares outside the S&P 500, "
+                     "funds, crypto, forex and commodities have no answer."))
+def earnings_v2(ctx, timeframe, params):
+    return _earnings(ctx, timeframe, rules=2)

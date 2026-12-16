@@ -258,6 +258,16 @@ def rows_for(db, kind: str, watch: dict, specs: list[dict], fview: dict | None, 
         except Exception:
             lines = {}
     out = []
+    if kind != "Crypto":               # 🪨 every share's report date in one database call, not one per row
+        try:
+            import earnings_dates as _ed
+            from datetime import datetime as _dt, timedelta as _td
+            from zoneinfo import ZoneInfo as _Z
+            _d = _dt.now(_Z("America/New_York")).date()
+            _ed.prefetch_live([a for a in watch if not str(a).upper().endswith(("=X", "=F")) and not str(a).startswith("^")],
+                              [_d - _td(days=i) for i in range(7)])
+        except Exception:              # noqa: BLE001
+            pass
     for aid, name in watch.items():
         key = ms.asset_market_key(kind, aid)
         row = shared.get(key) or {}

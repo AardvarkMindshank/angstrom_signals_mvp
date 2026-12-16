@@ -682,6 +682,8 @@ def _quiet(fn_, *args):
 
 
 def main() -> int:
+    import earnings_dates
+    earnings_dates.LIVE = True          # 📅 the live funnel reads the day's SEC earnings filings (16 Dec 2026)
     import os
 
     from supabase import create_client

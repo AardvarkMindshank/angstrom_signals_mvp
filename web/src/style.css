@@ -2817,7 +2817,7 @@ button.fsmore { border: 1px dashed var(--ang-border); background: var(--ang-surf
 .instrip { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 14px; align-items: stretch; }
 .instrip.coin { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .inchips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-@media (max-width: 760px) { .instrip, .instrip.coin { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 900px) { .instrip, .instrip.coin { grid-template-columns: minmax(0, 1fr); } }   /* phone landscape as portrait */
 .incard { display: flex; flex-direction: column; gap: 10px; padding: 14px; border: 1px solid var(--ang-border); border-radius: 14px; min-width: 0; background: var(--ang-surface); }
 .incards { display: flex; flex-direction: column; gap: 14px; }
 .incards > h2 + .sub { margin-top: -8px; }
@@ -2848,6 +2848,15 @@ button.fsmore { border: 1px dashed var(--ang-border); background: var(--ang-surf
 .inchip.rate .l { display: flex; align-items: center; gap: 6px; height: 16px; }
 .inchip.rate .s { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.6em; line-height: 1.3; }
 .inchip.rockwarn { background: var(--in-warn-bg); color: var(--in-warn-ink); }
+/* 📅 Next company event (16 Dec 2026): the same size in every state, like the rate box; boxes side by side centre
+   their text vertically */
+.instrip .inchip { justify-content: center; }
+.inchip.ev { justify-content: center; }
+.inchip.ev .l { display: flex; align-items: center; gap: 6px; height: 16px; }
+.inchip.ev .mv { display: block; font-weight: 600; font-size: 12px; opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.inchip.ev .s { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.6em; line-height: 1.3; }
+@media (max-width: 480px) { .inchip.ev .s { -webkit-line-clamp: 3; min-height: 3.9em; } .inchip.ev b { font-size: 16px; } }
+@media (max-width: 380px) { .inchip.ev b { font-size: 15px; } }
 .lgw { position: relative; display: inline-flex; flex: none; }
 .lgw .rockbadge { position: absolute; right: -5px; bottom: -4px; line-height: 0; background: var(--ang-surface); border-radius: 4px; padding: 1px; }
 .inchip:hover { outline: 2px solid var(--gold); outline-offset: -2px; }

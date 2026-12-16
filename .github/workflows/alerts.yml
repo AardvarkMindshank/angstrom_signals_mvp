@@ -63,6 +63,11 @@ jobs:
           if { [ "$d" -eq 2 ] || [ "$d" -eq 5 ]; } && [ "$h" -eq 13 ] && [ "$m" -ge 7 ]; then start_if_quiet training-post.yml 45; fi
           # 16 Dec 2026 (phase 5 C1): the weekly central-bank calendar check, Mondays
           if [ "$d" -eq 1 ] && [ "$h" -eq 5 ] && [ "$m" -ge 23 ]; then start_if_quiet cb-calendar-check.yml 120; fi
+          # 16 Dec 2026 (phase 5 C2): the SEC earnings reads, New York time (summer and winter): just after the close, so
+          # the 16:09 funnel run judges the day with the day's filings, and mid-morning for reports before the open
+          nh=$((10#$(TZ=America/New_York date +%H))); nm=$((10#$(TZ=America/New_York date +%M))); nd=$(TZ=America/New_York date +%u)
+          if [ "$nd" -le 5 ] && [ "$nh" -eq 16 ] && [ "$nm" -ge 1 ]; then start_if_quiet sec-filings.yml 60; fi
+          if [ "$nd" -le 5 ] && [ "$nh" -eq 10 ] && [ "$nm" -ge 27 ]; then start_if_quiet sec-filings.yml 60; fi
       - name: Checkout repository
         uses: actions/checkout@v7
 

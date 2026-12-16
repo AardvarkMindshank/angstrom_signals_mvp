@@ -44,6 +44,8 @@ from fastapi.middleware.gzip import GZipMiddleware                           # n
 from pydantic import BaseModel, Field                                        # noqa: E402
 
 app = FastAPI(title="MarketNavi data service", docs_url=None, redoc_url=None)
+import earnings_dates as _earnings_dates  # noqa: E402
+_earnings_dates.LIVE = True             # 📅 the service reads the day's SEC earnings filings (16 Dec 2026)
 ORIGINS = [o.strip() for o in (os.environ.get("ALLOWED_ORIGINS") or "https://marketnavi.ai").split(",") if o.strip()]
 # the same site with "www." in front is a different origin to a browser: allow both, or a member who typed
 # www.marketnavi.ai gets "not reachable" on every page that uses this service
@@ -433,6 +435,18 @@ def asset_rate(key: str = Query(..., max_length=80), who: Member = Depends(membe
 
     kind, aid = _parse_key(key)
     return {"box": rocks.box(str(aid), kind)}
+
+
+@app.get("/asset/earnings")
+def asset_earnings(key: str = Query(..., max_length=80), who: Member = Depends(member)):
+    """📅 A share's next earnings report for the "Next company event" box (phase 5 C2, design approved by Angus
+    16 Dec 2026): date as known today, report time, estimated/overdue, and whether Rocks ahead is on."""
+    import rocks
+
+    kind, aid = _parse_key(key)
+    if kind != "equity":
+        return {"box": None}
+    return {"box": rocks.earnings_box(str(aid))}
 
 
 _matrix_cache = Cache(1800, 300)

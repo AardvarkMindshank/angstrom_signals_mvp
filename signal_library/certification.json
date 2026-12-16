@@ -1,5 +1,5 @@
 {
- "code_sha256": "9427fb1fd42bca342569af2d20fdae1e2c237d1fdfee770205ff1f0264353635",
+ "code_sha256": "103f8d52fe04019f4dc1c1b3d3b1e93c0d707d98d5ca1b51882398e8de3a4e96",
  "cutoffs_per_dataset_minimum": 50,
  "datasets": [
   {
@@ -573,7 +573,7 @@
     "slice_reason": null
    }
   },
-  "dates.earnings@1": {
+  "dates.earnings@2": {
    "1D": {
     "algorithm": "certified",
     "checks": {

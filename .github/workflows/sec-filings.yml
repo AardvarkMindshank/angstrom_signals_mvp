@@ -1,0 +1,33 @@
+# 📅 The SEC's new earnings filings (sec_filings_read.py), twice a weekday (approved by Angus, 16 Dec 2026): started by
+# the alerts worker (Supabase's clock) at 16:01 New York, so the 16:09 funnel run usually has the day's filings (if
+# not, the Earnings signal says the share wasn't checked that day), and at 10:27 for reports before the open. GitHub's
+# own timer below is only a backup (often hours late), listed for both winter and summer New York time; an extra run
+# is harmless (filings are kept by their SEC number, first sighting kept). About 500 requests at the SEC's limit.
+name: sec-filings
+on:
+  schedule:
+    - cron: "27 14,15 * * 1-5"      # 10:27 New York (summer 14:27 UTC, winter 15:27 UTC); the other is 09:27 or 11:27
+    - cron: "17 20,21 * * 1-5"      # 16:17 New York (summer 20:17 UTC, winter 21:17 UTC); the other is 15:17 or 17:17
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: sec-filings, cancel-in-progress: false }
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Read and save
+        shell: bash                     # pipefail: the job fails when the read does, not only when tee does
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          pip install -q pandas requests supabase lxml
+          python sec_filings_read.py --save | tee out.txt
+      - name: Summary
+        if: always()                    # also when the read failed: that's when it matters
+        run: |
+          { echo '### SEC earnings filings'; echo '```'; cat out.txt 2>/dev/null; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
