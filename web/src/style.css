@@ -2842,6 +2842,14 @@ button.fsmore { border: 1px dashed var(--ang-border); background: var(--ang-surf
 .inchip b { font: 800 18px/1.15 Montserrat, Inter, sans-serif; }
 .inchip.good { background: var(--good-bg); color: var(--good-ink); } .inchip.bad { background: var(--bad-bg); color: var(--bad-ink); }
 .inchip.flat { background: var(--ang-track); } .inchip.co { background: var(--in-vio-bg); color: var(--in-vio); }
+/* 🏛️ Next rate decision / Rocks ahead (16 Dec 2026): one box, the same size in every state (loading, calm, warning) */
+.inchips.one { grid-template-columns: minmax(0, 1fr); }
+.inchip.rate { justify-content: center; }
+.inchip.rate .l { display: flex; align-items: center; gap: 6px; height: 16px; }
+.inchip.rate .s { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.6em; line-height: 1.3; }
+.inchip.rockwarn { background: var(--in-warn-bg); color: var(--in-warn-ink); }
+.lgw { position: relative; display: inline-flex; flex: none; }
+.lgw .rockbadge { position: absolute; right: -5px; bottom: -4px; line-height: 0; background: var(--ang-surface); border-radius: 4px; padding: 1px; }
 .inchip:hover { outline: 2px solid var(--gold); outline-offset: -2px; }
 /* all-time high (log scale) */
 .inlog { position: relative; height: 26px; }

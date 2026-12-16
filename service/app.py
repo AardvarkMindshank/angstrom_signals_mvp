@@ -424,6 +424,17 @@ def asset_sets(key: str = Query(...), who: Member = Depends(member)):
                                            "at": datetime.now(timezone.utc).isoformat()})
 
 
+@app.get("/asset/rate")
+def asset_rate(key: str = Query(..., max_length=80), who: Member = Depends(member)):
+    """🏛️ The asset page's "Next rate decision" box (phase 5 C1, design approved by Angus 16 Dec 2026): the next
+    scheduled decision of the banks of the currencies the asset trades in, and whether Rocks ahead is on. None for an
+    asset whose only bank is the Fed (US shares, crypto, commodities)."""
+    import rocks
+
+    kind, aid = _parse_key(key)
+    return {"box": rocks.box(str(aid), kind)}
+
+
 _matrix_cache = Cache(1800, 300)
 
 

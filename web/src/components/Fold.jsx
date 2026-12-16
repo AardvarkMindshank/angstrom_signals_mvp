@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Logo } from "./Search.jsx";
+import { Rock } from "./Rock.jsx";
 import { logos } from "../lib/assets.js";
 
 // 📱 Scrolled sideways, a table's asset column folds with the scroll itself, as in eToro's app (29 Nov 2026): --fold
@@ -23,11 +24,14 @@ export function useFold() {
 export const tickerOf = (name, symbol) => symbol || (/\(([^()]+)\)\s*$/.exec(name || "") || [])[1] || name || "";
 
 // The asset cell's inside: logo, then the full name that turns into the ticker as the column folds.
-export function FoldName({ name, ticker, logo, icon, href, title, children }) {
+export function FoldName({ name, ticker, logo, icon, href, title, rock, children }) {
   const inner = <><b className="afull">{name}</b><b className="atick">{tickerOf(name, ticker)}</b></>;
+  const lg = <Logo a={{ symbol: ticker || name, icon }} src={logo} size={24} />;
   return (
     <span className="aname">
-      <Logo a={{ symbol: ticker || name, icon }} src={logo} size={24} />
+      {/* 🪨 the asset's own central bank decides within the next trading day (16 Dec 2026): a badge on the logo's
+          corner, so the name and the +/− button never move */}
+      {rock ? <span className="lgw" title={rock}>{lg}<span className="rockbadge"><Rock size={9} /></span></span> : lg}
       {href ? <a href={href} title={title || name}>{inner}</a> : <span className="atxt" title={title || name}>{inner}</span>}
       {children}
     </span>

@@ -47,6 +47,7 @@ async function once(path, { method = "GET", body, timeout = 90000 } = {}) {
 export const assetSets = (key) => call(`/asset/sets?key=${encodeURIComponent(key)}`, { timeout: 45000 });
 export const sonar = (rows) => call("/sonar", { method: "POST", body: { time: rows.map((r) => r.time), open: rows.map((r) => r.open),
   high: rows.map((r) => r.high), low: rows.map((r) => r.low), close: rows.map((r) => r.close), volume: rows.map((r) => r.volume || 0) } });
+export const assetRate = (key) => call(`/asset/rate?key=${encodeURIComponent(key)}`);
 export const search = (q) => call(`/search?q=${encodeURIComponent(q)}`);
 export const ask = (question, history, language, onScreen) => call("/navigator", { method: "POST", timeout: 180000,
   body: { question, history, language, start: "panel", on_screen: onScreen || "" } });

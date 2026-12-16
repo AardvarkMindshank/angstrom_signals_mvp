@@ -8,7 +8,7 @@ import { call } from "../../lib/service.js";
 import { saveSettings, watchSet } from "../../lib/account.js";
 import { ConfirmPop } from "../../components/Confirm.jsx";
 import { watchlists, watchName } from "../../lib/assets.js";
-import { usd, signed, compact } from "../../lib/format.js";
+import { usd, signed, compact, moment } from "../../lib/format.js";
 import { assetHref } from "../../components/Search.jsx";
 import { useFold, FoldName } from "../../components/Fold.jsx";
 import Pill from "../../components/Pill.jsx";
@@ -282,7 +282,8 @@ export default function Signals({ market: wanted, account }) {
                 {shown.map((r) => (
                   <tr key={r.key}>
                     <td className="sticky">
-                      <FoldName name={r.symbol} logo={r.logo} icon={r.cf && r.cf.icon} href={assetHref(r.key, "chart")}>
+                      <FoldName name={r.symbol} logo={r.logo} icon={r.cf && r.cf.icon} href={assetHref(r.key, "chart")}
+                        rock={r.rock ? r.rock.names.map((n, i) => T("Rocks ahead: {bank} decision, {time} your time", { bank: n, time: moment(r.rock.at[i]) })).join("\n") : ""}>
                         {!r.own && <button type="button" className="ghost icon addw" title={T("Add {symbol} to My Watchlist", { symbol: r.symbol })} aria-label={T("Add {symbol} to My Watchlist", { symbol: r.symbol })} onClick={() => add(r)}>＋</button>}
                         {r.own && <ConfirmPop className="ghost icon addw" title={T("Remove {symbol} from My Watchlist", { symbol: r.symbol })}
                           ask={T("Remove {symbol} from My Watchlist?", { symbol: r.symbol })} yes={T("Remove")} onYes={() => drop(r)}>−</ConfirmPop>}</FoldName>

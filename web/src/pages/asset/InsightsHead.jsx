@@ -1,6 +1,9 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { T } from "../../lib/i18n.js";
-import { usd, pct, compact, dayMonthYear, monthYear, dateWeekday } from "../../lib/format.js";
+import { usd, pct, compact, dayMonthYear, monthYear, dateWeekday, moment, weekdayOf, dayNameOf, clock } from "../../lib/format.js";
+import { assetRate } from "../../lib/service.js";
+import { Rock } from "../../components/Rock.jsx";
+import Icon from "../../components/Icon.jsx";
 import { assetHref } from "../../components/Search.jsx";
 import { yearRange, typicalMove, athSpot, dilutionFlag, circulatingShare, ratingSplit, RATING_TONE } from "../../lib/insights.js";
 
@@ -106,6 +109,57 @@ function EventChip({ row, ins, div, assetKey }) {
       <b>{e.k === "earnings" ? T("Earnings") : T("Ex-dividend")}</b>
       <span className="s">{dateWeekday(e.d)}{usual != null ? ` · ${T("usually moves ±{p}%", { p: usual.toFixed(1) })}` : ""}
         {e.k === "div" && div.last_amount ? ` · ${T("about ${a} a share", { a: div.last_amount.toFixed(2) })}` : ""}</span>
+    </a>
+  );
+}
+
+// 🏛️ Next rate decision (phase 5 C1, design approved by Angus 16 Dec 2026): the next scheduled interest-rate decision
+// of the banks of the currencies this pair trades in. The same box turns into "Rocks ahead" from the trading day before
+// the decision until it happens; it keeps its size, so nothing moves. Times in the member's own time zone.
+export function RateChip({ assetKey }) {
+  const [box, setBox] = useState(undefined);
+  useEffect(() => {
+    let live = true;
+    setBox(undefined);
+    const load = () => assetRate(assetKey).then((r) => live && setBox(r.box || null)).catch(() => live && setBox((b) => (b === undefined ? null : b)));
+    load();
+    const t = setInterval(load, 10 * 60 * 1000);      // a page left open still turns calm again after the decision
+    return () => { live = false; clearInterval(t); };
+  }, [assetKey]);
+  const href = assetHref(assetKey, "chart");
+  const calm = (b, s, busy) => <a className="inchip rate flat" href={href} aria-busy={busy || undefined}>
+    <span className="l"><Icon n="landmark" size={14} /> {T("Next rate decision")}</span><b>{b}</b><span className="s">{s}</span></a>;
+  if (box === undefined) return calm("…", "\u00a0", true);
+  if (box === null) return calm("—", T("Not available just now"));
+  const next = box.next || [];
+  const names = next.map((n) => n.name);
+  const two = (a, b) => T("{a} and {b}", { a, b });
+  // days counted from the member's own calendar day (a Fed decision at 18:00 UTC is the next morning in Bangkok)
+  const days = (iso) => { const d = new Date(iso), t = new Date(); return Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(t.getFullYear(), t.getMonth(), t.getDate())) / 864e5); };
+  const at = (n) => (n.approx ? "~" : "") + clock(n.at);
+  // decisions on different days inside the warning are a day apart at most: the weekday alone keeps the line short
+  const dayName = dayNameOf;
+  const title = !names.length ? T("Not yet published")
+    : box.warning ? (names.length > 1 ? T("{a} and {b} decisions", { a: names[0], b: names[1] }) : T("{bank} decision", { bank: names[0] }))
+    : names.length > 1 ? two(names[0], names[1]) : names[0];
+  const n0 = next[0];
+  const d0 = n0 ? days(n0.at) : null;
+  const sameDay = next.every((n) => weekdayOf(n.at) === weekdayOf(n0.at));
+  const when = !n0 ? "" : box.warning
+    ? (sameDay ? `${weekdayOf(n0.at)} · ${next.map((n) => (next.length > 1 ? n.bank + " " : "") + at(n)).join(", ")}`
+      : next.map((n) => `${n.bank} ${dayName(n.at)} ${at(n)}`).join(" · ")) + " " + T("your time")
+    : `${weekdayOf(n0.at)} · ${d0 === 0 ? T("today") : d0 === 1 ? T("tomorrow") : T("in {n} days", { n: d0 })}`;
+  const pending = [...(box.unknown || []).map((u) => `${u.bank}: ${T("not yet published")}`),
+    ...(box.no_bank || []).map((c) => T("{ccy}: no central bank calendar", { ccy: c }))];
+  const tip = box.warning
+    ? T("Rocks ahead: {what}. Prices can jump when a central bank announces its interest-rate decision. Shown from the trading day before until the decision. It says nothing about what the bank will decide. Tap to see it on the chart.",
+      { what: next.map((n) => `${n.name}, ${moment(n.at)}`).join("; ") })
+    : T("The next scheduled interest-rate decision for this pair's banks. Unscheduled (emergency) meetings aren't shown. Tap to see them on the chart.");
+  return (
+    <a className={"inchip rate " + (box.warning ? "rockwarn" : "flat")} href={href} title={[tip, ...(box.unknown || []).map((u) => `${u.name}: ${T("not yet published")}`)].join("\n")}>
+      <span className="l">{box.warning ? <Rock size={12} /> : <Icon n="landmark" size={14} />} {box.warning ? T("Rocks ahead") : T("Next rate decision")}</span>
+      <b>{title}</b>
+      <span className="s">{[when, ...pending].filter(Boolean).join(" · ")}</span>
     </a>
   );
 }

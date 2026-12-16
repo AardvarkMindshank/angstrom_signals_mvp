@@ -272,6 +272,14 @@ def rows_for(db, kind: str, watch: dict, specs: list[dict], fview: dict | None, 
         r = {"key": f"{kind}|{aid}", "id": aid, "symbol": symbol, "logo": "" if cf else (row.get("logo_url") or ""),
              **({"cf": {k: cf.get(k) for k in ("market", "group", "icon", "unit", "decimals")}} if cf else {}),
              "own": aid in own or str(aid).upper() in own, "cells": {}, "clusters": {}}
+        try:                           # 🪨 the asset's own central bank decides within the next trading day (16 Dec 2026)
+            import rocks
+
+            rock = rocks.watch_rock(str(aid), "crypto" if kind == "Crypto" else "equity")
+            if rock:
+                r["rock"] = rock
+        except Exception:              # noqa: BLE001  (a row never fails over its rock)
+            pass
         if frame is not None and len(frame) >= 15:
             stamp = (len(frame), float(frame["close"].iloc[-1]), hour)
             fields = stored_readings.use(row, frame)

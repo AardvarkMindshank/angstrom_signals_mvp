@@ -22,7 +22,7 @@ import Drivers from "./Drivers.jsx";
 import Pill from "../../components/Pill.jsx";
 import { useSwitch, linkProps, Busy } from "../../components/Switch.jsx";
 import { cfOf, kindLine, cfPrice, unitHint, sessionsOpen, sessionNames } from "../../lib/markets.js";
-import { Range52 } from "./InsightsHead.jsx";
+import { Range52, RateChip } from "./InsightsHead.jsx";
 import { useLiveTick } from "../../lib/live.js";
 
 // One page per asset: everything MarketNavi knows about it, reached from the search (and later from any table).
@@ -152,7 +152,8 @@ export default function Asset({ assetKey, tab, account }) {
           s={sea ? T("held {n} trading days", { n: sea.tide_held }) : ""} />}
       </section>
 
-      {cf ? <section className="instrip" aria-label={T("The year's range")}><Range52 bars={row.prices} price={f.latest_price ?? last.c} fmt={(v) => cfPrice(cf, v)} /></section>
+      {cf ? <section className="instrip" aria-label={T("The year's range")}><Range52 bars={row.prices} price={f.latest_price ?? last.c} fmt={(v) => cfPrice(cf, v)} />
+          {fx && <div className="inchips one"><RateChip assetKey={assetKey} /></div>}</section>
         : crypto ? <CoinStrip ins={ins} price={f.latest_price ?? last.c} /> : <StockStrip row={row} ins={ins} div={div} price={f.latest_price ?? last.c} assetKey={assetKey} />}
 
       <p className="lede">

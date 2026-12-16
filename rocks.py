@@ -103,30 +103,59 @@ def warning_window(market: str, event: datetime) -> tuple[datetime, datetime]:
     return datetime(d.year, d.month, d.day, tzinfo=UTC), r
 
 
-def asset_rocks(asset_id: str, kind: str = "equity", now: datetime | None = None, ahead_days: int = 14) -> list[dict]:
-    """The asset's own rocks (its central bank(s), not the Fed) due within `ahead_days`, each with its warning window
-    and whether Rocks ahead is on now. Uses the scheduled dates as known today (moves only once public)."""
+def own_banks(asset_id: str, kind: str = "equity") -> list[str]:
+    """The banks of the currencies the asset trades in, when one of them isn't the dollar: EURJPY -> ECB, BoJ;
+    USDJPY -> Fed, BoJ (the Fed is that pair's own bank); 7203.T -> BoJ. US shares, crypto and commodities trade
+    only in dollars, so none: their Fed stays a whole-market rock (Tides, briefings)."""
+    cur, _missing = central_banks.currencies_of(asset_id, kind)
+    if all(c == "USD" for c in cur):
+        return []
+    return [b for b in dict.fromkeys(central_banks.bank_of(c) for c in cur) if b]
+
+
+def asset_rocks(asset_id: str, kind: str = "equity", now: datetime | None = None,
+                ahead_days: int | None = 14) -> list[dict]:
+    """The asset's own banks' next decisions (own_banks), each with its warning window and whether Rocks ahead is on
+    now; ahead_days limits how far ahead (None: no limit). Uses the dates as known today (moves only once public)."""
     now = now or datetime.now(UTC)
     market = _market(asset_id, kind)
     out = []
-    for bank in central_banks.banks_for(asset_id, kind):
-        if bank == "Fed":
+    for bank in own_banks(asset_id, kind):
+        probe = central_banks.next_decision(bank, now.astimezone(UTC).date() - timedelta(days=1))
+        if "date" in probe and warning_window(market, central_banks.decision_time_utc(bank, probe["date"]))[1] <= now:
+            probe = central_banks.next_decision(bank, probe["date"] + timedelta(days=1))   # happened: the one after
+        if "date" not in probe:
+            out.append({"bank": bank, "name": central_banks.name(bank), "unknown": probe["unknown"]})
             continue
-        nxt = central_banks.next_decision(bank, now.astimezone(UTC).date() - timedelta(days=1))
-        for probe in (nxt,):
-            if "date" not in probe:
-                out.append({"bank": bank, "name": central_banks.name(bank), "unknown": probe["unknown"]})
-                continue
-            at = central_banks.decision_time_utc(bank, probe["date"])
-            if warning_window(market, at)[1] <= now:   # its warning is over (it has happened): the one after
-                later = central_banks.next_decision(bank, probe["date"] + timedelta(days=1))
-                if "date" not in later:
-                    out.append({"bank": bank, "name": central_banks.name(bank), "unknown": later["unknown"]})
-                    continue
-                at = central_banks.decision_time_utc(bank, later["date"])
-            if at - now > timedelta(days=ahead_days):
-                continue
-            start, end = warning_window(market, at)
-            out.append({"bank": bank, "name": central_banks.name(bank), "at": at, "warn_from": start, "warn_to": end,
-                        "warning": start <= now < end})
+        at = central_banks.decision_time_utc(bank, probe["date"])
+        if ahead_days is not None and at - now > timedelta(days=ahead_days):
+            continue
+        start, end = warning_window(market, at)
+        out.append({"bank": bank, "name": central_banks.name(bank), "at": at, "warn_from": start, "warn_to": end,
+                    "warning": start <= now < end})
     return out
+
+
+def box(asset_id: str, kind: str = "equity", now: datetime | None = None) -> dict | None:
+    """The asset page's "Next rate decision" box (Angus approved the design, 16 Dec 2026), or None for an asset whose
+    only bank is the Fed. warning: Rocks ahead is on for the soonest decision(s). Times are UTC; the page shows them
+    in the member's own time zone."""
+    now = now or datetime.now(UTC)
+    rocks = asset_rocks(asset_id, kind, now, ahead_days=None)
+    if not rocks:
+        return None
+    known = sorted((r for r in rocks if "at" in r), key=lambda r: r["at"])
+    # the soonest day's decisions, plus any other whose warning is already on (EURJPY on 17 Dec 2026: ECB that day and
+    # the Bank of Japan the next morning are both in their windows), so the page and the watchlist rock agree
+    soon = [r for r in known if r["at"].date() == known[0]["at"].date() or r["warning"]] if known else []
+    return {"warning": any(r["warning"] for r in soon),
+            "next": [{"bank": r["bank"], "name": r["name"], "at": r["at"].isoformat(),
+                      "approx": bool(central_banks.table()["banks"][r["bank"]].get("time_note"))} for r in soon],
+            "unknown": [{"bank": r["bank"], "name": r["name"], "why": r["unknown"]} for r in rocks if "unknown" in r],
+            "no_bank": central_banks.currencies_of(asset_id, kind)[1]}
+
+
+def watch_rock(asset_id: str, kind: str = "equity", now: datetime | None = None) -> dict | None:
+    """The watchlist's small rock: the asset's own bank decision(s) while Rocks ahead is on, else None."""
+    on = sorted((r for r in asset_rocks(asset_id, kind, now, ahead_days=7) if r.get("warning")), key=lambda r: r["at"])
+    return {"names": [r["name"] for r in on], "at": [r["at"].isoformat() for r in on]} if on else None

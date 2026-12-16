@@ -106,3 +106,25 @@ def test_asset_rocks_for_a_pair():
     got = rocks.asset_rocks("EURJPY=X", now=datetime(2027, 1, 21, 12, tzinfo=timezone.utc))
     assert [r["bank"] for r in got] == ["BoJ"] and got[0]["warning"]
     assert rocks.asset_rocks("SPY", now=datetime(2027, 1, 21, 12, tzinfo=timezone.utc)) == []
+
+
+# ---- the asset page box and the watchlist rock (approved design, 16 Dec 2026)
+def test_rate_box_and_watch_rock():
+    from datetime import datetime, timezone
+
+    import rocks
+    u = timezone.utc
+    b = rocks.box("EURJPY=X", now=datetime(2027, 1, 21, 12, tzinfo=u))
+    assert b["warning"] and [n["bank"] for n in b["next"]] == ["BoJ"] and b["next"][0]["approx"]
+    b = rocks.box("EURJPY=X", now=datetime(2027, 1, 11, 12, tzinfo=u))
+    assert not b["warning"] and b["next"][0]["at"].startswith("2027-01-22")
+    b = rocks.box("USDJPY=X", now=datetime(2024, 7, 30, 12, tzinfo=u))
+    assert b["warning"] and [n["bank"] for n in b["next"]] == ["BoJ", "Fed"] and not b["next"][1]["approx"]
+    w = rocks.watch_rock("USDJPY=X", now=datetime(2024, 7, 30, 12, tzinfo=u))
+    assert w["names"] == ["Bank of Japan", "Fed"] and len(w["at"]) == 2
+    b = rocks.box("USDINR=X", now=datetime(2027, 3, 1, 12, tzinfo=u))
+    assert [n["bank"] for n in b["next"]] == ["Fed"] and b["unknown"][0]["bank"] == "RBI"
+    assert rocks.box("AAPL", now=datetime(2027, 1, 21, tzinfo=u)) is None
+    assert rocks.box("bitcoin", "crypto", now=datetime(2027, 1, 21, tzinfo=u)) is None
+    assert rocks.watch_rock("EURJPY=X", now=datetime(2027, 1, 21, 12, tzinfo=u))["names"] == ["Bank of Japan"]
+    assert rocks.watch_rock("EURJPY=X", now=datetime(2027, 1, 11, 12, tzinfo=u)) is None
