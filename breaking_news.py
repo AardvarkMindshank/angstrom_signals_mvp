@@ -535,7 +535,8 @@ def notify_admins(db, row: dict, video: bool) -> int:
 
 def tell_admin(row: dict, video: dict | None = None, failed: bool = False) -> str:
     """The email that a bulletin was published (8 Dec 2026: they publish themselves), to the address the posting pack
-    goes to. The special's own posting pack follows from social_post.py once it is posted."""
+    goes to. With a video, its button opens the special's posting pack (17 Dec 2026: the separate pack email from
+    social_post.py never arrived, while this one did; Angus approved one email doing both)."""
     import os
 
     to = (os.getenv("BULLETIN_TO") or os.getenv("SOCIAL_PACK_TO") or "").strip()
@@ -547,16 +548,24 @@ def tell_admin(row: dict, video: dict | None = None, failed: bool = False) -> st
     lines = [row["title"], row["summary"], f"Rated {float(row.get('importance') or 0):g} of 10, from "
              f"{len(row.get('sources') or [])} outlets." + (f" {row['move']}." if row.get("move") else ""),
              "It's live: in Quick Snapshot and the next Passage Plans, and every member has an alert."]
+    button = ("See it in Admin → Bulletins", "https://app.marketnavi.ai/#admin/bulletins")
     if video:
-        lines.append("Its special video goes to the social channels within 5 minutes; the posting pack for the "
-                     "channels you post by hand follows by email.")
+        lines.append("Its special video goes to YouTube, X and Telegram within 5 minutes. Open the video pack to post "
+                     "it by hand to TikTok, Facebook, Instagram and Threads: it saves the video to your phone and has "
+                     "each app's caption ready to copy.")
+        try:
+            import social_post
+            day = f"special-{int(row['id'])}"
+            caps = social_post.special_captions({"title": row["title"], "summary": row.get("summary") or ""})
+            button = ("Open the video pack", social_post.pack_link(day, caps, social_post.urls(day, video.get("made_at"))))
+        except Exception as exc:
+            print(f"posting pack link not made ({type(exc).__name__})", flush=True)
     elif failed:
         lines.append("Its special video couldn't be made this time, so the bulletin went out on its own.")
-    foot = "If anything in it is wrong, withdraw it in Admin → Bulletins."
+    foot = "If anything in it is wrong, withdraw it in Admin → Bulletins (app.marketnavi.ai/#admin/bulletins)."
     if video:
         foot = f"Watch: tall {video.get('port', '')} · wide {video.get('land', '')}. " + foot
-    page, plain = render_email("Breaking news published", lines,
-                               button=("See it in Admin → Bulletins", "https://app.marketnavi.ai/#admin/bulletins"),
+    page, plain = render_email("Breaking news published", lines, button=button,
                                tone="info", footnote=foot, preheader=row["title"])
     return "sent" if beta_worker._send_resend(to, "Breaking news published: " + row["title"], page, plain) else "failed"
 

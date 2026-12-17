@@ -311,3 +311,21 @@ def test_the_writer_sees_which_outlet_wrote_each_headline(monkeypatch):
     lines = [ln for ln in seen["text"].split("\n") if ln.startswith("- ")]
     assert lines and all(": " in ln for ln in lines)
     assert "crash" in bn.WRITE and "at least two of the best-known outlets" in bn.WRITE
+
+
+def test_the_published_email_opens_the_specials_posting_pack(monkeypatch):
+    """17 Dec 2026: the separate pack email never arrived; the "published" email carries the pack button itself."""
+    import beta_worker
+    sent = []
+    monkeypatch.setenv("BULLETIN_TO", "owner@example.com")
+    monkeypatch.setenv("RESEND_API_KEY", "test")
+    monkeypatch.setenv("SUPABASE_URL", "https://abc.supabase.co")
+    monkeypatch.setattr(beta_worker, "_send_resend", lambda to, subject, page, plain: sent.append((subject, page, plain)) or True)
+    row = {"id": 9, "title": "Stocks jump on chip news", "summary": "Shares rose. More later.", "sources": [{}, {}]}
+    assert bn.tell_admin(row, video={"port": "p", "land": "l", "made_at": "2026-12-17T21:05:00+00:00"}) == "sent"
+    page = sent[0][1]
+    assert "Open the video pack" in page and "pack.html?d=special-9" in page and "v=20261217210500" in page
+    assert "TikTok, Facebook, Instagram and Threads" in sent[0][2]
+    sent.clear()
+    assert bn.tell_admin(row, failed=True) == "sent"
+    assert "pack.html" not in sent[0][1] and "admin/bulletins" in sent[0][1]

@@ -487,6 +487,8 @@ def main() -> int:
     for name, post in PLATFORMS.items():
         if name not in only:
             continue
+        if name == "email" and day.startswith("special-"):    # its pack is in the "published" email (17 Dec 2026)
+            continue
         try:
             result = post(day, caps, links)
             print(f"{name}: {result}", flush=True)

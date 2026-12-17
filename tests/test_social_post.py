@@ -71,3 +71,15 @@ def test_post_ids_read_from_each_platforms_result():
     assert sp.post_ids("x", "posted (2131193382890270961)") == ["2131193382890270961"]
     assert sp.post_ids("telegram", "posted (msg 412)") == ["412"]
     assert sp.post_ids("x", "failed (HTTP 403)") == []
+
+
+def test_a_special_sends_no_separate_pack_email(monkeypatch):
+    """17 Dec 2026: the special's pack is in the "published" email (breaking_news.tell_admin)."""
+    called = []
+    monkeypatch.setattr(s, "_get", lambda path: type("R", (), {"json": lambda self: {"title": "T", "summary": "S.",
+                                                                                       "made_at": "2026-12-17T21:05:00"}})())
+    monkeypatch.setattr(s, "PLATFORMS", {name: (lambda n: lambda d, c, l: called.append(n) or "posted")(name)
+                                         for name in ("telegram", "email")})
+    monkeypatch.setenv("SUPABASE_URL", "https://abc.supabase.co")
+    monkeypatch.setattr(s.sys, "argv", ["social_post.py", "--special", "3"])
+    assert s.main() == 0 and called == ["telegram"]

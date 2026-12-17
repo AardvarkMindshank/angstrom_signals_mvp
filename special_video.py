@@ -622,6 +622,7 @@ def publish_files(db, bulletin: dict, made: dict, out_dir: Path) -> dict:
             "market": bulletin.get("market") or "both", "made_at": datetime.now(timezone.utc).isoformat(),
             "seconds": made["seconds"], "narrator": made.get("narrator")}
     run_briefings._upload(db, f"{VIDEO_FOLDER}/{name}.json", json.dumps(info).encode(), "application/json")
+    links["made_at"] = info["made_at"]       # the version the posting pack's links carry (breaking_news.tell_admin)
     return links
 
 
@@ -667,7 +668,12 @@ def main() -> int:
             _set(db, bulletin["id"], video_status="ready", video_at=datetime.now(timezone.utc).isoformat(),
                  video_seconds=round(made["seconds"], 1))
             import breaking_news
-            print(f"Bulletin: {breaking_news.publish(db, bulletin, links)}")      # publishes itself (8 Dec 2026)
+            said = breaking_news.publish(db, bulletin, links)      # publishes itself (8 Dec 2026)
+            if said == "already decided":     # published on its own before the video was ready: send its pack now
+                now_ = db.table("bulletins").select("status").eq("id", bulletin["id"]).limit(1).execute().data or []
+                if now_ and now_[0].get("status") == "published":      # never for a withdrawn one
+                    said += f"; pack email {breaking_news.tell_admin(bulletin, video=links)}"
+            print(f"Bulletin: {said}")
     except Exception as exc:
         if publish:
             _set(db, bulletin["id"], video_status="failed")
