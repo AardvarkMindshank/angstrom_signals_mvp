@@ -257,6 +257,25 @@ def carry_history(overview: dict, previous: dict | None, today: str | None = Non
     return overview
 
 
+def keep_recent(overview: dict, previous: dict | None) -> dict:
+    """A reading its source refused this time (CoinGecko's 429s) keeps its last value, so its card doesn't vanish until the
+    next refresh. Only while that value is under STALE_SECONDS old, counted from when it was really fetched ("at"). When
+    nothing at all was fetched nothing is kept, so the saved copy goes stale and is flagged."""
+    items = overview.get("items") or {}
+    if not items:
+        return overview
+    now = float(overview.get("fetched_at") or time.time())
+    for item in items.values():
+        item["at"] = now
+    for key, item in ((previous or {}).get("items") or {}).items():
+        if key in items or not isinstance(item, dict):
+            continue
+        at = float(item.get("at") or (previous or {}).get("fetched_at") or 0)
+        if now - at < STALE_SECONDS:
+            items[key] = {**item, "at": at}
+    return overview
+
+
 def refresh_due(supabase) -> None:
     """Worker step: fetch and save when the saved copy is older than REFRESH_SECONDS."""
     try:      # the save time only: the whole saved copy is downloaded only when a new one is due (database egress)
@@ -268,7 +287,7 @@ def refresh_due(supabase) -> None:
     if time.time() - fetched < REFRESH_SECONDS:
         return
     saved = load_overview(supabase)
-    overview = carry_history(fetch_overview(), saved)
+    overview = keep_recent(carry_history(fetch_overview(), saved), saved)   # history first: a kept value isn't today's
     if save_overview(supabase, overview):
         print(f"Market overview saved: {len(overview['items'])} readings")
 

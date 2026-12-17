@@ -70,3 +70,32 @@ def test_daily_history_for_bitcoin_share_and_crypto_cap():
     assert "0.60 pt" in mo.change_pill(0.6, "pct")
 
 
+def test_a_refused_reading_keeps_its_last_value_for_up_to_an_hour():
+    """CoinGecko's 429s made the crypto market cap and Bitcoin share cards vanish until the next refresh (17 Dec 2026)."""
+    def fetched(at, **values):
+        return {"items": {k: {"value": v, "change": None, "spark": []} for k, v in values.items()}, "fetched_at": at}
+
+    first = mo.keep_recent(fetched(10_000.0, btc=1.0, btc_dom=59.0), None)
+    second = mo.keep_recent(fetched(11_000.0, btc=2.0), first)
+    assert second["items"]["btc"]["value"] == 2.0 and second["items"]["btc_dom"]["value"] == 59.0
+    assert second["items"]["btc_dom"]["at"] == 10_000.0            # its real age, so it can't be kept for ever
+    assert "btc_dom" in mo.keep_recent(fetched(13_599.0, btc=3.0), second)["items"]
+    assert "btc_dom" not in mo.keep_recent(fetched(13_600.0, btc=3.0), second)["items"]
+    # A copy saved before "at" existed is dated by its own fetch; with nothing fetched, nothing is kept.
+    assert "btc_dom" in mo.keep_recent(fetched(11_000.0, btc=2.0), fetched(10_000.0, btc_dom=59.0))["items"]
+    assert mo.keep_recent(fetched(11_000.0), first)["items"] == {}
+
+
+def test_a_kept_reading_is_saved_but_not_written_into_todays_history(monkeypatch):
+    now = mo.time.time()
+    saved = {"items": {"btc_dom": {"value": 59.0, "change": 0.1, "spark": [58.9, 59.0]}}, "fetched_at": now - 1200,
+             "history": {"btc_dom": {"2026-10-29": 59.0}}}
+    written = []
+    monkeypatch.setattr(mo, "load_overview", lambda _db: saved)
+    monkeypatch.setattr(mo, "fetch_overview", lambda: {"items": {"btc": {"value": 1.0, "change": 0, "spark": []}},
+                                                       "fetched_at": now, "errors": ["CoinGecko: 429"]})
+    monkeypatch.setattr(mo, "save_overview", lambda _db, o: written.append(o) or True)
+    mo.refresh_due(None)                                           # no table to read the save time from: it is due
+    assert written[0]["items"]["btc_dom"]["spark"] == [58.9, 59.0]
+    assert written[0]["history"]["btc_dom"] == {"2026-10-29": 59.0}
+    assert written[0]["errors"] == ["CoinGecko: 429"]              # Admin still sees the refusal

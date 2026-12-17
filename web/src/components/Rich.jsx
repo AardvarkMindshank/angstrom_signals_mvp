@@ -68,14 +68,15 @@ const MARKET_NAME = { spx: "S&P 500", ndx: "Nasdaq", dji: "Dow Jones", ftse: "FT
   gold: "Gold", oil: "Oil (WTI)", dxy: "US dollar", vix: "VIX", us10y: "US 10-year" };
 function MarketPill({ m, mk, at }) {
   const it = (mk && mk.items && mk.items[m.id]) || null;
+  const readAt = (it && it.at) || (mk && mk.at) || null;   // a reading kept from an earlier refresh has its own time
   const yieldy = m.id === "us10y";
   const old = at && Date.now() - Date.parse(at) > 24 * 3600e3;
-  const since = old && it && !yieldy ? sinceMove({ closes: it.spark, price: it.value, closesAt: mk.at ? mk.at * 1000 : null }, at, false) : null;
+  const since = old && it && !yieldy ? sinceMove({ closes: it.spark, price: it.value, closesAt: readAt ? readAt * 1000 : null }, at, false) : null;
   const move = since != null ? since : it ? it.change : null;
   const txt = move == null ? "" : yieldy ? `${move > 0 ? "+" : move < 0 ? "−" : ""}${Math.abs(move).toFixed(2)} ${T("pts")}` : pctTxt(move);
   const val = !it ? "" : m.id === "us10y" ? `${it.value.toFixed(2)}%` : m.id === "gold" || m.id === "oil" ? money(it.value) : Math.round(it.value).toLocaleString("en-US");
   const tip = [MARKET_NAME[m.id], val, since != null ? T("{move} since {day}, today {today}", { move: pctTxt(since), day: day(at), today: pctTxt(it.change) }) : it && it.change != null ? T("today {move}", { move: txt }) : "",
-    mk && mk.at ? T("as of {day}", { day: when(new Date(mk.at * 1000).toISOString()) }) : ""].filter(Boolean).join(" · ");
+    readAt ? T("as of {day}", { day: when(new Date(readAt * 1000).toISOString()) }) : ""].filter(Boolean).join(" · ");
   return (
     <a className="mention market" href="#snapshot" title={tip}>
       <Icon n="chart-line" size={14} /><b>{m.text}</b>{txt && <span className={"mv " + tone(m.id === "vix" ? -move : move)}>{txt}{since != null ? ` ${T("since")}` : ""}</span>}

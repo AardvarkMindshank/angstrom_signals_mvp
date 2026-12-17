@@ -1692,8 +1692,11 @@ def earnings_status(rows, now=None) -> dict:
     """A plain summary of the saved earnings dates, for the Admin panel.
 
     rows are asset_market rows for stocks. Returns counts, the newest and oldest check
-    (as seconds ago), and one line per stock.
+    (as seconds ago), and one line per stock. Commodities and currencies are stored as stocks
+    but have no reports and are never looked up (market_extras), so they are left out.
     """
+    import cf_markets
+
     now = now if now is not None else datetime.now(timezone.utc).timestamp()
     lines, checked_times = [], []
     with_date = none_known = never = 0
@@ -1701,7 +1704,7 @@ def earnings_status(rows, now=None) -> dict:
         if not isinstance(row, dict):
             continue
         ticker = str(row.get("asset_id") or "").strip().upper()
-        if not ticker:
+        if not ticker or cf_markets.market_of(ticker) != "equity":
             continue
         checked = _stored_at(row.get("earnings_checked_at"))
         date = str(row.get("next_earnings") or "").strip()[:10] or None

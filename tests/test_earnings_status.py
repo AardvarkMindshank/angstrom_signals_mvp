@@ -21,3 +21,17 @@ def test_summary_counts_and_ages():
 def test_empty_input():
     out = earnings_status([])
     assert out["stocks"] == 0 and out["newest_check_ago"] is None and out["lines"] == []
+
+
+def test_commodities_and_currencies_are_not_counted():
+    """Stored as "Stock" but never looked up: their one old check made the oldest check look days late (17 Dec 2026)."""
+    now = 1_800_000_000.0
+    rows = [
+        {"asset_id": "AAPL", "next_earnings": "2027-01-30", "earnings_checked_at": "2027-01-15T07:00:00+00:00"},
+        {"asset_id": "GC=F", "next_earnings": None, "earnings_checked_at": "2027-01-07T07:00:00+00:00"},
+        {"asset_id": "EURUSD=X", "next_earnings": None, "earnings_checked_at": None},
+    ]
+    out = earnings_status(rows, now=now)
+    assert [line["ticker"] for line in out["lines"]] == ["AAPL"]
+    assert (out["stocks"], out["none_known"], out["never_checked"]) == (1, 0, 0)
+    assert out["oldest_check_ago"] == 3600
