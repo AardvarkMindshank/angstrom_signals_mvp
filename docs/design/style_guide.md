@@ -1,4 +1,4 @@
-# MarketNavi style guide (v1, 12 Dec 2026)
+# MarketNavi style guide (v2, 18 Dec 2026)
 
 Written down from what the app already does (web/src/style.css, components/Icon.jsx). Every mock-up and built page
 follows it; the ui-reviewer checks against it. When a pattern isn't here, copy the nearest one in the app and add it.
@@ -76,3 +76,36 @@ build is checked in both.
 
 Cards: 1 px --ang-border, 14–16 px radius, white. Side-by-side items centred vertically. Phone first: test at 390 px
 portrait and landscape, no sideways scroll.
+
+## Alignment (Angus, 17 Dec 2026: "line the same things up properly")
+
+- Repeated items (signal cards, rules, condition lines, table rows) share one column grid: the same control sits at the
+  same position in every item, whatever the length of its name. A name wraps inside its own column; it never pushes
+  the controls along.
+- Fixed controls come first; optional extras that only some items have (a parameter box, an extra note) come after
+  them, so they never shift the controls the other items share.
+- A grid that runs out of room moves whole columns to the next line, the same way in every item; nothing wraps on its
+  own in one item and not the next.
+
+## Delete placement (Angus, 17 Dec 2026)
+
+- The trash button sits at the top-right corner of the item it deletes, in one column for items of the same kind
+  (every signal card, every rule, every condition line). It never wraps onto a line of its own and never sits on the
+  left.
+- The space it needs is reserved on the item's first line only, so it doesn't squeeze the rest of the item.
+
+## Markets an item works on (Angus, 17 Dec 2026)
+
+- Shown as the app's four market icons, in this order: crypto (bitcoin), equities (trending-up), commodities (flame),
+  forex (arrow-left-right). An icon is in its market colour (--t-blue, --t-green, --t-orange, --t-purple) where the
+  item works and grey where it can't. No text tags.
+- Tapping or hovering the strip shows the four markets with each reason, in a popup that moves nothing; the reasons
+  use market_fit.reason's wording. A Group or Set works where all its signals work.
+- The strip sits on its own line under the item's name.
+
+## Mock-ups of existing pages
+
+- A mock-up of a page that exists starts from the page itself (its real component, run with sample data), not a
+  redrawing. Only the proposed changes are drawn new, and each is marked. Redrawing an existing page has lost features
+  before (the Groups editor's signal pictures and family filters, 17 Dec 2026).
+
