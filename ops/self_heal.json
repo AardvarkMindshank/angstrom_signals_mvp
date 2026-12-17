@@ -2,6 +2,22 @@
  "_about": "Self-healing fixes (9 Dec 2026, Angus: the app's data heals itself; a note per fix in Admin › System, no emails). Newest first. Written by the daily admin check (and by hand) when something the automatic repair couldn't fix is fixed in the code. Public repository: market data and code only, never member details.",
  "fixes": [
   {
+   "date": "2026-12-17",
+   "area": "Market overview",
+   "what": "The Crypto market cap and Bitcoin share cards could disappear from the market overview for about 20 minutes at a time (four times this morning).",
+   "cause": "CoinGecko sometimes turns the worker away for asking too often. When it did, the overview was saved without those two readings until the next refresh.",
+   "fix": "A reading whose source doesn't answer now keeps its last value, as long as that value was less than an hour old at the last refresh. Where a post shows the time of a market reading, it is that reading's own time. Admin still shows that the source refused.",
+   "commit": "924e6a4"
+  },
+  {
+   "date": "2026-12-17",
+   "area": "Earnings and dividends",
+   "what": "Admin showed the oldest report-date lookup as 8 days old and getting older, as if some stocks were being missed.",
+   "cause": "The 32 commodities and currencies are stored alongside stocks, so they were counted too. They were looked up once on the day they were added and, as they have no company reports, never again. No stock's date was affected.",
+   "fix": "The count now covers stocks only, so an old lookup there is a real problem.",
+   "commit": "924e6a4"
+  },
+  {
    "date": "2026-12-16",
    "area": "Prices",
    "what": "Twelve US stocks (such as Apple, Nvidia and Tesla) and the US dollar index had no prices for 15 Dec, hours after New York had closed. The stocks had the same gap for part of the night before.",
