@@ -1,0 +1,54 @@
+{
+ "title": "S&P 500 rises 3 percent on AI stocks, Bitcoin up 5.3 percent daily",
+ "pair": "chartroom",
+ "narrator": "nav",
+ "source": "ai",
+ "lines": [
+  {
+   "who": "nav",
+   "text": "When the reports came out, the S&P 500 rose 3 percent toward one of Wall Street's best days of the year as Nvidia and other AI stocks advanced.",
+   "scene": "headline",
+   "cont": false
+  },
+  {
+   "who": "nav",
+   "text": "Bitcoin rose 5.3 percent over the day and 0.6 percent in the last hour.",
+   "scene": "headline",
+   "cont": true
+  },
+  {
+   "who": "cap",
+   "text": "The crew's already rewriting the logbook.",
+   "scene": "sources",
+   "cont": false
+  },
+  {
+   "who": "nav",
+   "text": "AP News, The Northern Virginia Daily and Athens Daily Review, plus 13 more outlets, filed the story at 18:24 UTC on 17 December 2026.",
+   "scene": "sources",
+   "cont": false
+  },
+  {
+   "who": "cap",
+   "text": "Sixteen outlets. Even our signal room would go quiet after that.",
+   "scene": "chart",
+   "cont": false
+  },
+  {
+   "who": "nav",
+   "text": "Since the news broke, the S&P 500 has moved 0.3 percent.",
+   "scene": "readings",
+   "cont": false
+  },
+  {
+   "who": "nav",
+   "text": "Market Navi now shows stock market news sentiment at +2 and crypto market news sentiment at -9.",
+   "scene": "readings",
+   "cont": true
+  }
+ ],
+ "opening": "open2",
+ "ending": "end1",
+ "seconds": 67.377,
+ "rejected": []
+}
