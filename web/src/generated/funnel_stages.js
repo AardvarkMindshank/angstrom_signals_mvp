@@ -208,7 +208,15 @@ export function funnelStages(component) {
       nm.appendChild(top);
       const body = el("div", card.locked ? "dim" : "");
       if (card.line) body.appendChild(el("div", "line", card.line));
-      if (!opts.noOptions && (card.dirs.length > 1 || card.tfs.length > 1)) {
+      // 19 Dec 2026 (settings model): one Set per card; direction and chart are chosen where the Set runs (the scan
+      // row, the funnel stage), so the card only says what it offers.
+      if (card.members.length === 1 && (card.dirs.length || card.tfs.length)) {
+        const offer = [card.dirs.length ? T("▲ Long or ▼ Short") : T("No direction: a filter"),
+                       card.tfs.length > 1 ? T("charts {list}", {list: card.tfs.map((x) => x.toUpperCase()).join(", ")})
+                                           : T("{chart} chart", {chart: (card.tfs[0] || "1d").toUpperCase()})];
+        body.appendChild(el("div", "line muted", offer.join(" · ")));
+      }
+      if (!opts.noOptions && card.members.length > 1 && (card.dirs.length > 1 || card.tfs.length > 1)) {
         const row = el("div", "opts");
         const seg = (items, now, pick, label) => {
           const g = el("div", "seg"); g.setAttribute("role", "group"); g.setAttribute("aria-label", label);
