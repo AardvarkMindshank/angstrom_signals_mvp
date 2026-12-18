@@ -40,6 +40,7 @@ class Session:
     regular_only: bool = False   # shares: only candles inside the regular session count
     open_is_convention: bool = False
     first_open: time | None = None   # local time the trading day's first candle may start (shares: 09:30)
+    open_note: str | None = None     # said beside the opening range when its start is a convention (metals)
 
 
 CRYPTO = Session("crypto", UTC, time(0, 0), time(0, 0), UTC, None, open_is_convention=True)
@@ -50,8 +51,16 @@ ENERGY = Session("CME energy", NEW_YORK, time(17, 0), time(9, 0), NEW_YORK, "CME
 GRAINS = Session("CBOT grains", CHICAGO, time(13, 20), time(8, 30), CHICAGO, "CMES")
 
 
+# Metals' pit-era opens (08:10-08:25 New York) sit on no 15-minute candle boundary, so their opening range starts at
+# 08:30 New York, the first boundary after them and the time US economic figures come out (trader review, 18 Dec 2026).
+METALS_RANGE_OPEN = time(8, 30)
+
+
 def _metal(open_: time) -> Session:
-    return Session("CME metals", NEW_YORK, time(17, 0), open_, NEW_YORK, "CMES")
+    note = None if open_ == METALS_RANGE_OPEN else (
+        f"Metals: the opening range starts at 08:30 New York (the pit open is {open_:%H:%M}, on no candle boundary), "
+        "a convention.")
+    return Session("CME metals", NEW_YORK, time(17, 0), METALS_RANGE_OPEN, NEW_YORK, "CMES", open_note=note)
 
 
 def _soft(open_: time, close: time) -> Session:

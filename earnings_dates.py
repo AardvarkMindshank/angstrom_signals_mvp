@@ -136,6 +136,22 @@ def _file_filings() -> dict:
     return {t: sorted(v) for t, v in out.items()}
 
 
+def covered(ticker: str) -> bool:
+    """Whether this share gets earnings answers at all (18 Dec 2026): it is in the SEC earnings file, or (live) the
+    twice-daily SEC reads cover it, which takes in shares added to the S&P 500 after the file was made. Funds and
+    shares outside the index never get an answer, so a Group skips the member for them instead of reading Unknown.
+    With no file at all, every share counts as covered, so the signal's own Unknown shows (a missing file must never
+    quietly switch every earnings rule off)."""
+    t = str(ticker or "").upper()
+    file = _file_filings()
+    if not file or t in file:
+        return True
+    if LIVE:
+        _db_refresh()
+        return t in _DB["checks"] or t in _DB["filings"]
+    return False
+
+
 _DB: dict = {"read_at": None, "version": 0, "filings": {}, "checks": {}}
 
 

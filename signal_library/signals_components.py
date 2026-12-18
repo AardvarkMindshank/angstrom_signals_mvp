@@ -29,6 +29,22 @@ DAILY_ONLY_NOTE = ("Standard score uses daily-derived scaling (the Trend, Stretc
 STANDARD_TEXT = ("standard_score is this candle's {name} part of the {reading} reading, on -1..+1 (positive = up "
                  "or stretched up), computed by signals_v2.{fn} (definitions fingerprint recorded in the evidence).")
 READING_OF = {c: spec["name"] for spec in v2.CLUSTERS.values() for c in spec["components"]}
+# The Trend parts are measured in the chart's own ATR (and the averages scaled by the square root of their length), so
+# their spread barely depends on the timeframe. Checked 18 Dec 2026 on 30 coins' saved hourly history, 2021 to
+# 29 Oct 2024 (before the hold-out): the median |Trend score| was 0.36 on 1h, 0.38 on 4h and 0.40 on daily, and 57%,
+# 60% and 62% of readings sat beyond +-0.3 (scratchpad trend_calib.py; quant review). No rescaling.
+TREND_CHECKED_NOTE = ("Trend scaling checked on crypto 1-hour and 4-hour candles (2021 to Oct 2024): its spread "
+                      "matches the daily within about 10%. Other markets and timeframes not yet checked.")
+TREND_PARTS = {"moving_averages", "ichimoku", "macd"}
+
+
+def scaling_note(component: str, timeframe: str, market: str) -> str | None:
+    """None on daily; the checked note for a Trend part on crypto 1h/4h; otherwise the daily-derived warning."""
+    if timeframe == "1D":
+        return None
+    if component in TREND_PARTS and market == "crypto" and timeframe in ("1h", "4h"):
+        return TREND_CHECKED_NOTE
+    return DAILY_ONLY_NOTE
 
 
 def _r(x, digits=6):
@@ -201,7 +217,8 @@ def _make(spec):
                                 notes=[f"{name}: inputs not available on the last closed candle."])
         value = {**value, "standard_score": score}
         observed, available = bar_times(ctx, loaded, timeframe, frame.index[-1])
-        notes = [] if timeframe == "1D" else [DAILY_ONLY_NOTE]
+        note = scaling_note(component, timeframe, "crypto" if ctx.kind == "crypto" else ctx.kind)
+        notes = [note] if note else []
         if score is None:
             notes.append("No standard score: an input it needs (ATR, volume or a band) is missing.")
         return SignalResult(ref={}, subject=ctx.subject, status=OK, confirmation=CONFIRMED, value=value,
@@ -334,4 +351,6 @@ def macd(ctx, timeframe, params):
                         evidence={"components": ["macd", "macd_acceleration"], "definitions_fingerprint": v2.FINGERPRINT,
                                   "definitions_version": v2.VERSION},
                         provenance=[loaded.get("source") or YAHOO],
-                        notes=[] if timeframe == "1D" else [DAILY_ONLY_NOTE])
+                        notes=[n for n in (scaling_note("macd", timeframe, ctx.kind),) if n]
+                        + ([DAILY_ONLY_NOTE.replace("Standard score", "The histogram score")]
+                           if timeframe != "1D" and ctx.kind == "crypto" and timeframe in ("1h", "4h") else []))

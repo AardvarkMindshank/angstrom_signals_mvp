@@ -4599,5 +4599,7 @@
   "How strongly recent closes have risen versus fallen. With 14, 70 and 30 are the usual overbought and oversold lines; with a short length (2 or 3) the practice is 90 and 10 (95 and 5), used inside a longer trend, to find short pullbacks. Standard score (Stretch reading, length 14 only): (RSI - 50) / 30, clipped to -1..+1 (80 = +1, 20 = -1). Descriptive; not a forecast.": "近期收盘价的上涨相对下跌有多强。周期为14时，70和30是常用的超买和超卖线；周期较短（2或3）时，实践中使用90和10（95和5），在更长的趋势中寻找短暂回调。标准分（Stretch读数，仅周期14）：(RSI - 50) / 30，限制在-1..+1（80 = +1，20 = -1）。仅为描述，并非预测。",
   "The levels day traders watch: yesterday's high, low and close, today's gap, and the opening range and its first break. Descriptive; not a forecast.": "日内交易者关注的价位：昨日最高、最低和收盘价，今日跳空，以及开盘区间及其首次突破。仅为描述，并非预测。",
   "How busy trading is compared with usual. 2.0 = twice the normal volume. On intraday candles the time-of-day comparisons stop the busy open and close looking like surges; day traders use the running total (cumulative).": "与平常相比交易有多活跃。2.0 = 正常成交量的两倍。在日内K线上，按时段比较可避免一向活跃的开盘和收盘看起来像放量；日内交易者使用累计总量。",
-  "Not used for this market or timeframe.": "不适用于此市场或时间周期。"
+  "Not used for this market or timeframe.": "不适用于此市场或时间周期。",
+  "It is the benchmark: relative strength has nothing to compare it with": "它本身就是基准：相对强度没有可比较的对象",
+  "Earnings dates cover S&P 500 shares only": "财报日期仅覆盖标普 500 成分股"
 }

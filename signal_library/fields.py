@@ -84,12 +84,14 @@ FIELDS: dict[str, dict[str, dict]] = {
         "distance_pct": num("% from the VWAP", -100), "distance_atr": num("ATRs from the VWAP"),
         "crossed_up": YES_NO, "crossed_down": YES_NO, "retest_from_above": YES_NO, "retest_from_below": YES_NO,
         "anchor_ago": num("candles", 0), "anchor_price": num("price", 0),
+        "crossed_up_recent": YES_NO, "crossed_down_recent": YES_NO,
     },
     "levels.session@1": {         # 18 Dec 2026: Session levels (signals_levels.py)
         "prior_high": num("price", 0), "prior_low": num("price", 0), "prior_close": num("price", 0),
         "open": num("price", 0), "gap_pct": num("% gap from the prior close"), "gap_atr": num("ATRs gap from the prior close"),
         "or_high": num("price", 0), "or_low": num("price", 0), "or_break": label("up", "down", "none"),
         "or_break_ago": num(CANDLES_AGO, 0), "position_prior": label("above", "inside", "below"),
+        "or_state": label("ready", "not_started", "forming", "none", "between_sessions"),
         **{f"to_{lvl}_{u}": num("% from the close" if u == "pct" else "ATRs from the close")
            for lvl in ("prior_high", "prior_low", "prior_close", "or_high", "or_low") for u in ("pct", "atr")},
     },
@@ -147,6 +149,7 @@ FIELDS: dict[str, dict[str, dict]] = {
                                 "month_end_above_10m_average": YES_NO, "month_end": _other("date")},
     "breakout.channel@1": {"breakout_today": label("up", "down", "none"), "last_breakout": label("up", "down", "none"),
                            "first_break_up_ago": num(CANDLES_AGO, 0, 249), "first_break_down_ago": num(CANDLES_AGO, 0, 249),
+                           "fresh_break_up": YES_NO, "fresh_break_down": YES_NO,
                            "to_high_pct": num("% from the close"), "to_low_pct": num("% from the close"),
                            "to_high_atr": num("ATRs from the close"), "to_low_atr": num("ATRs from the close"),
                            "from_52w_high_pct": num("% from the 52-week high (0 at a new high; daily only)", None, 0),

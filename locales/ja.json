@@ -4599,5 +4599,7 @@
   "How strongly recent closes have risen versus fallen. With 14, 70 and 30 are the usual overbought and oversold lines; with a short length (2 or 3) the practice is 90 and 10 (95 and 5), used inside a longer trend, to find short pullbacks. Standard score (Stretch reading, length 14 only): (RSI - 50) / 30, clipped to -1..+1 (80 = +1, 20 = -1). Descriptive; not a forecast.": "直近の終値が下落に比べてどれだけ上昇したか。期間14では70と30が通常の買われ過ぎ・売られ過ぎの線です。短い期間（2または3）では90と10（95と5）が実務での目安で、より長いトレンドの中で短い押し目を見つけるのに使います。標準スコア（Stretchの読み、期間14のみ）：(RSI - 50) / 30、-1〜+1に制限（80 = +1、20 = -1）。記述的なもので、予測ではありません。",
   "The levels day traders watch: yesterday's high, low and close, today's gap, and the opening range and its first break. Descriptive; not a forecast.": "デイトレーダーが注目する水準：前日の高値・安値・終値、当日のギャップ、オープニングレンジとその最初のブレイク。記述的なもので、予測ではありません。",
   "How busy trading is compared with usual. 2.0 = twice the normal volume. On intraday candles the time-of-day comparisons stop the busy open and close looking like surges; day traders use the running total (cumulative).": "普段と比べて取引がどれだけ活発か。2.0 = 通常の2倍の出来高。日中足では時間帯別の比較により、いつも活発な寄り付きと大引けが急増に見えるのを防ぎます。デイトレーダーは累計（当日の合計）を使います。",
-  "Not used for this market or timeframe.": "この市場または時間足では使用されません。"
+  "Not used for this market or timeframe.": "この市場または時間足では使用されません。",
+  "It is the benchmark: relative strength has nothing to compare it with": "これ自体がベンチマークです：相対力には比較対象がありません",
+  "Earnings dates cover S&P 500 shares only": "決算日は S&P 500 の株式のみが対象です"
 }

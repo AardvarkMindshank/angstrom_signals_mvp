@@ -64,7 +64,10 @@ def test_main_opens_and_candle_boundaries():
     assert sessions.main_open_utc(sessions.FOREX, "2024-01-08") == pd.Timestamp("2024-01-08 08:00", tz="UTC")
     cotton = sessions.FUTURES["CT=F"]
     assert sessions.main_open_utc(cotton, "2024-07-08") == pd.Timestamp("2024-07-08 01:00", tz="UTC")   # evening before
-    assert not sessions.on_boundary(sessions.FUTURES["GC=F"], 15, "2024-07-08")      # 08:20 New York
+    gold = sessions.FUTURES["GC=F"]                                                    # pit open 08:20 New York
+    assert sessions.on_boundary(gold, 15, "2024-07-08") and not sessions.on_boundary(gold, 60, "2024-07-08")
+    assert sessions.main_open_utc(gold, "2024-07-08") == pd.Timestamp("2024-07-08 12:30", tz="UTC")   # 08:30 New York
+    assert "08:20" in gold.open_note and sessions.FUTURES["PA=F"].open_note is None
     assert sessions.session_for("commodity", "XYZ=F") is None
 
 
@@ -92,7 +95,9 @@ def test_52_week_channel_counts_calendar_months_and_needs_a_full_year():
     window = f[(f.index > idx[-1] - pd.DateOffset(years=1)) & (f.index < idx[-1])]
     assert r.evidence["channel_high"] == pytest.approx(window["high"].max())
     young = _ctx("crypto", "x", {"1D": f.iloc[-200:]}, idx[-1] + pd.Timedelta(days=1))
-    assert _eval(young, "breakout.channel", "1D", length="52w").status != "ok"
+    y = _eval(young, "breakout.channel", "1D", length="52w")     # a coin listed 200 days ago: its high since listing
+    assert y.status == "ok" and y.value["since_listing"] is True
+    assert y.evidence["channel_high"] == pytest.approx(f.iloc[-200:-1]["high"].max())
     assert market_fit.member_reason("breakout.channel", {"length": "52w"}, "1h", "crypto")
 
 
@@ -383,3 +388,116 @@ market (equity 12h) is not a setting's skip: its ordinary setting is still certi
 def _live_frame_of(cf, ds, tf):
     got = cf._live_frame(ds, tf)
     return got.get("frame") if isinstance(got, dict) else None
+
+
+# ------------------------------------------------------------------------------------------------ 18 Dec: fresh breaks
+
+def test_a_fresh_break_needs_20_candles_without_one_so_a_dip_and_back_out_is_not_new():
+    from signal_library.signals_trend import fresh_recent
+    valid = pd.Series([True] * 60)
+    up = pd.Series([False] * 60)
+    up[30] = up[56] = up[59] = True            # 59 is a re-break 3 after 56; 56 is fresh (nothing in the 20 before)
+    assert fresh_recent(up, valid, 1) is False and fresh_recent(up, valid, 4) is True
+    assert fresh_recent(pd.Series([False] * 60), valid, 3) is False
+    late = pd.Series([False] * 50 + [True] * 10)                # the channel only existed for the last 10 candles
+    assert fresh_recent(pd.Series([False] * 60), late, 3) is None
+
+
+def test_a_young_coin_gets_its_high_since_listing_and_a_fresh_break_reading():
+    idx = pd.date_range("2024-01-01", periods=120, freq="D", tz="UTC")
+    f = _frame(idx, seed=4)
+    top = f["high"].max() * 1.05                                         # a close above every earlier high
+    f.iloc[-1, f.columns.get_loc("close")] = top
+    f.iloc[-1, f.columns.get_loc("high")] = top
+    r = _eval(_ctx("crypto", "x", {"1D": f}, idx[-1] + pd.Timedelta(days=1)), "breakout.channel", "1D", length="52w")
+    assert r.value["since_listing"] is True and r.value["breakout_today"] == "up"
+    assert r.value["fresh_break_up"] is True
+
+
+# ------------------------------------------------------------------------------------------------ 18 Dec: asset skips
+
+def test_relative_strength_skips_its_own_benchmark_and_earnings_skips_uncovered_shares(monkeypatch):
+    import earnings_dates
+    monkeypatch.setattr(earnings_dates, "covered", lambda t: t.upper() == "AAPL")
+    assert market_fit.asset_reason("strength.relative", "crypto", "bitcoin")
+    assert market_fit.asset_reason("strength.relative", "equity", "SPY")
+    assert market_fit.asset_reason("strength.relative", "equity", "VOO")
+    assert market_fit.asset_reason("strength.relative", "crypto", "ethereum") is None
+    assert market_fit.asset_reason("strength.relative", "equity", "AAPL") is None
+    assert market_fit.asset_reason("dates.earnings", "equity", "SPY")
+    assert market_fit.asset_reason("dates.earnings", "equity", "AAPL") is None
+    assert market_fit.fit_reason("dates.earnings", {}, "1D", "crypto", "crypto", "bitcoin")      # the market rule first
+
+
+def test_opening_range_state_tells_a_data_gap_from_no_range():
+    idx = pd.date_range("2024-07-05 13:30", "2024-07-09 15:45", freq="15min", tz="UTC")
+    idx = idx[(idx.hour * 60 + idx.minute >= 13 * 60 + 30) & (idx.hour * 60 + idx.minute < 20 * 60) & (idx.dayofweek < 5)]
+    f = _frame(idx)
+    ctx = lambda fr: _ctx("equity", "AAPL", {"15m": fr}, fr.index[-1] + pd.Timedelta(minutes=15))   # noqa: E731
+    assert _eval(ctx(f), "levels.session", "15m").value["or_state"] == "ready"
+    early = f[f.index < pd.Timestamp("2024-07-09 13:45", tz="UTC")]                    # one candle into the 30 minutes
+    assert _eval(ctx(early), "levels.session", "15m").value["or_state"] == "forming"
+    gap = f.drop(pd.Timestamp("2024-07-09 13:45", tz="UTC"))                         # a candle missing inside the range
+    assert _eval(ctx(gap), "levels.session", "15m").value["or_state"] is None
+
+
+def test_vwap_recent_cross_looks_only_since_the_anchor():
+    from signal_library.signals_levels import crossed_recent
+    line = pd.Series([10.0] * 6)
+    close = pd.Series([9.0, 11.0, 11.5, 9.5, 10.5, 10.6])      # up at 1, down at 3, up at 4
+    assert crossed_recent(close, line, 2, up=True) is True and crossed_recent(close, line, 1, up=True) is False
+    assert crossed_recent(close, line, 3, up=False) is True and crossed_recent(close, line, 2, up=False) is False
+    assert crossed_recent(close[2:], line[2:], 3, up=False) is False     # anchored at 2: the down cross at 3 is against
+    #                                                                       the anchor candle's own line, so it doesn't count
+    assert crossed_recent(close[2:], line[2:], 3, up=True) is True       # 3 -> 4 is after it: counts
+    assert crossed_recent(close[4:], line[4:], 2, up=True) is False      # the start of a period: no cross yet, a plain no
+
+
+def test_gap_is_measured_in_whole_day_atr_not_the_candles():
+    from signal_library.signals_levels import session_atr
+    idx = pd.date_range("2024-06-03", periods=20 * 4, freq="6h", tz="UTC")
+    f = pd.DataFrame({"open": 100.0, "high": 101.0, "low": 99.0, "close": 100.0}, index=idx)
+    days = pd.Series(idx.normalize().tz_localize(None), index=idx)
+    assert session_atr(f, days, days.iloc[-1]) == pytest.approx(2.0)          # each day's range is 2
+    assert session_atr(f, days, days.iloc[4 * 10]) is None                   # fewer than 15 whole days
+
+
+def test_a_coin_listed_under_90_days_ago_has_no_high_since_listing_yet():
+    idx = pd.date_range("2024-01-01", periods=60, freq="D", tz="UTC")
+    r = _eval(_ctx("crypto", "x", {"1D": _frame(idx)}, idx[-1] + pd.Timedelta(days=1)), "breakout.channel", "1D",
+              length="52w")
+    assert r.status != "ok" and "90 days" in r.notes[0]
+
+
+
+def test_a_member_skipped_for_this_asset_shows_as_skipped_in_a_group():
+    doc = {"schema": "angstrom.group/1", "name": "rs", "lineage_version": 3, "conditions": [],
+           "members": [{"key": "rs", "label": "Relative strength", "role": "condition",
+                        "ref": {"id": "strength.relative", "version": 1, "timeframe": "1D", "params": {}}}],
+           "outcomes": {"version": 1, "rules": [{"id": "stronger", "label": "Stronger",
+                                                  "when": {"member": "rs", "field": "change_6m", "gte": 0}}],
+                        "otherwise": {"id": "other", "label": "Other"}}}
+    idx = pd.date_range("2024-01-01", periods=300, freq="D", tz="UTC")
+    r = sg.evaluate_group(doc, _ctx("equity", "SPY", {"1D": _frame(idx)}, idx[-1] + pd.Timedelta(days=1)))
+    assert r["status"] == "not_used_here" and r["outcome"]["id"] == "not_used_here"
+
+
+def test_the_skip_list_and_the_signal_agree_on_what_is_a_benchmark():
+    from signal_library.signals_trend import BITCOIN_IDS, SP500_TRACKERS, benchmark_id
+
+    class C:
+        def __init__(self, a):
+            self.asset_id = a
+    for a in BITCOIN_IDS:
+        assert benchmark_id(C(a), "crypto") is None and market_fit.asset_reason("strength.relative", "crypto", a)
+    for a in SP500_TRACKERS:
+        assert benchmark_id(C(a.upper()), "equity") is None
+        assert market_fit.asset_reason("strength.relative", "equity", a.upper())
+
+
+def test_earnings_coverage_never_switches_every_rule_off_when_the_file_is_missing(monkeypatch):
+    import earnings_dates
+    monkeypatch.setattr(earnings_dates, "_file_filings", lambda: {})
+    assert earnings_dates.covered("SPY") is True
+    monkeypatch.setattr(earnings_dates, "_file_filings", lambda: {"AAPL": []})
+    assert earnings_dates.covered("AAPL") is True and earnings_dates.covered("SPY") is False

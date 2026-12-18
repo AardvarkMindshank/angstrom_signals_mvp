@@ -173,6 +173,15 @@ def test_a_confirmed_reclaimed_long_sweep():
     assert v["long_swept"] and v["long_sweep_ago"] == 2 and v["long_swept_share_pct"] > 0
     assert v["long_confirmed"] and v["long_reclaimed"] and v["long_reported_vs_usual"] > 2
     assert v["long_sweep_price"] < sr["price"][i]
+    # the same sweep with that hour's reported liquidations missing: can't tell, so Unknown, not "not confirmed"
+    sr["liq_long"][i] = None
+    engine.clear_cache()
+    v = evaluate([ref], _deriv_ctx(rec))[ref.instance_key].value
+    assert v["long_swept"] and v["long_confirmed"] is None
+    sr["liq_long"][i], sr["oi"][i] = 50000.0, None                 # open interest missing that hour: can't tell either
+    engine.clear_cache()
+    v = evaluate([ref], _deriv_ctx(rec))[ref.instance_key].value
+    assert v["long_swept"] and v["long_confirmed"] is None
 
 
 def test_a_replay_only_uses_hours_seen_by_then():

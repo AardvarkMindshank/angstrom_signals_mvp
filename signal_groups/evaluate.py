@@ -221,13 +221,15 @@ def market_of(ctx) -> str:
 
 
 def _skipped(members: list, ctx) -> dict:
-    """member key -> the reason it doesn't apply in this asset's market (market_fit.member_reason)."""
+    """member key -> the reason it doesn't apply to this asset: its market (market_fit.member_reason) or the asset
+    itself (market_fit.asset_reason)."""
     import market_fit
     market = market_of(ctx)
     out = {}
     for m in members:
         r = m["ref"]
-        why = market_fit.member_reason(r["id"], r.get("params") or {}, r["timeframe"], market)
+        why = market_fit.fit_reason(r["id"], r.get("params") or {}, r["timeframe"], market,
+                                    getattr(ctx, "kind", ""), getattr(ctx, "asset_id", ""))
         if why:
             out[m["key"]] = why
     return out

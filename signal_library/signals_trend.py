@@ -175,20 +175,41 @@ def _ago(flags: pd.Series, lookback: int):
     return None if n >= lookback else n
 
 
+LISTING_MIN_DAYS = 90   # a high since listing means something only after about 3 months (quant review, 18 Dec 2026)
+FRESH_GAP = 20      # a fresh break: the first close beyond the channel after 20 candles without one that way
+
+
+def fresh_recent(side: pd.Series, valid: pd.Series, recent: int, gap: int = FRESH_GAP):
+    """Whether one of the last `recent` candles made a fresh break (18 Dec 2026): a close beyond the channel with none
+    that way in the `gap` candles before, so a dip just inside and straight back out is not a new break. None (can't
+    tell) when the channel didn't exist for `gap` candles before each of them."""
+    hit = side.fillna(False).astype(bool).to_numpy()
+    ok = valid.to_numpy(dtype=bool)
+    n = len(hit)
+    if n < recent + gap or not ok[n - recent - gap:].all():
+        return None
+    return any(hit[i] and not hit[i - gap:i].any() for i in range(n - recent, n))
+
+
 @signal(
     id="breakout.channel", version=1, name="Breakout (Donchian channel)", category="trend",
     output=OBSERVATION, unit="mixed (labelled fields)", scope=SCOPE_ASSET, timeframes=TIMEFRAMES, requires=("candles",),
     params={"length": Param(20, "choice", choices=(20, 55, 252, "52w"),
-                            doc="candles in the channel (20, 55 or 252), or 52w: the last 52 weeks by calendar")},
+                            doc="candles in the channel (20, 55 or 252), or 52w: the last 52 weeks by calendar"),
+            "recent": Param(3, "int", 1, 20, added_later=True,
+                            doc="fresh_break_up / fresh_break_down look at the last this many candles")},
     calculation=("The channel = the highest high and the lowest low of the `length` closed candles before the judged "
                  "one (the judged candle is not in its own channel). breakout_today = up when the close is above the "
                  "channel high, down when below the channel low, otherwise none (close-based: a wick through the level "
                  "doesn't count). last_breakout = up or down, the most recent breakout either way within 250 candles "
                  "(the trend-follower's position, which stays up between breakouts; none when there was none). first_break_up_ago / "
                  "first_break_down_ago = candles since the last first break each way (a run of closes beyond the "
-                 "channel counts once), within 250. to_high_pct / to_low_pct = channel high / close - 1 and channel "
+                 "channel counts once), within 250. fresh_break_up / fresh_break_down = yes when one of the last "
+                 "`recent` candles (default 3) made a fresh break: a close beyond the channel with no close beyond it "
+                 "that way in the 20 candles before (a dip just inside and back out is not new); Unknown only when the "
+                 "channel hasn't existed for those candles. to_high_pct / to_low_pct = channel high / close - 1 and channel "
                  "low / close - 1, in %; to_high_atr / to_low_atr = the same distances in ATR(14) of the candle "
-                 "before. With length 52w the channel is the 12 calendar months before the judged candle (so 365 days of crypto, about 252 trading days of shares, 260 of forex; the prior 52 closed weeks on weekly candles), and it reads Unknown until the history reaches back a full year (18 Dec 2026). from_52w_high_pct (daily only) = close / the highest high of the 12 calendar months up to "
+                 "before. With length 52w the channel is the 12 calendar months before the judged candle (so 365 days of crypto, about 252 trading days of shares, 260 of forex; the prior 52 closed weeks on weekly candles), and it reads Unknown until the history reaches back a full year (18 Dec 2026), except for a share or coin listed within the last 12 months, which uses its high and low since listing (since_listing = yes) once it has 90 days of history (listed = the first candle in our data: for crypto usually its Binance listing, so a coin that traded elsewhere first can show a high since listing below its real 52-week high). from_52w_high_pct (daily only) = close / the highest high of the 12 calendar months up to "
                  "and including the judged candle - 1, in % (0 at a new high)."),
     interpretation=("Whether price closed beyond its recent range, which way the last breakout went, and how far it "
                     "is from the edges. Breakouts often fail; on crypto and forex 55 candles chops less than 20. After "
@@ -209,9 +230,10 @@ def channel(ctx, timeframe, params):
         return _unknown(ctx, ROLLS)
     f = breakout_flags(frame, n if n else "52w")
     since_listing = False
-    if weeks52 and timeframe == "1D" and np.isnan(f["high"].iloc[-1]) and _market(ctx) == "equity":
-        # a share listed within the last 12 months: its high and low since listing (the first candle we have comes
-        # after the start of the 12-month window), flagged
+    if weeks52 and timeframe == "1D" and np.isnan(f["high"].iloc[-1]) and _market(ctx) in ("equity", "crypto"):
+        # a share or coin listed within the last 12 months: its high and low since listing (the first candle we have
+        # comes after the start of the 12-month window), flagged. Crypto too since 18 Dec 2026 (young coins are a large
+        # share of the crypto list).
         ch = pd.DataFrame({"high": frame["high"].expanding().max().shift(1),
                            "low": frame["low"].expanding().min().shift(1)}, index=frame.index)
         up, down = frame["close"] > ch["high"], frame["close"] < ch["low"]
@@ -219,6 +241,9 @@ def channel(ctx, timeframe, params):
                           "first_up": up & ~up.shift(1, fill_value=False),
                           "first_down": down & ~down.shift(1, fill_value=False)}, index=frame.index)
         since_listing = True
+        if (_naive(frame.index)[-1] - _naive(frame.index)[0]).days < LISTING_MIN_DAYS:
+            return _unknown(ctx, f"Listed less than {LISTING_MIN_DAYS} days ago (in our data): too young for a "
+                                 "high since listing to mean much.")
     last, close = f.iloc[-1], float(frame["close"].iloc[-1])
     hi, lo = _num(last["high"]), _num(last["low"])
     if hi is None or lo is None or not close:
@@ -236,6 +261,8 @@ def channel(ctx, timeframe, params):
         "last_breakout": last_breakout or ("none" if enough else None),
         "first_break_up_ago": _ago(f["first_up"], BREAKOUT_LOOKBACK) if enough else None,
         "first_break_down_ago": _ago(f["first_down"], BREAKOUT_LOOKBACK) if enough else None,
+        "fresh_break_up": fresh_recent(f["up"], f["high"].notna(), int(params.get("recent", 3))),
+        "fresh_break_down": fresh_recent(f["down"], f["low"].notna(), int(params.get("recent", 3))),
         "to_high_pct": _r((hi / close - 1) * 100, 3), "to_low_pct": _r((lo / close - 1) * 100, 3),
         "to_high_atr": _r((hi - close) / atr, 3) if atr else None,
         "to_low_atr": _r((lo - close) / atr, 3) if atr else None,
@@ -258,17 +285,19 @@ def _from_52w_high(frame: pd.DataFrame):
 
 # ----------------------------------------------------------------------------------------------- relative strength
 
-BITCOIN_IDS = {"bitcoin", "btc-usd", "btc", "btcusdt"}
+BITCOIN_IDS = {"bitcoin", "btc-usd", "btc", "btcusdt", "wrapped-bitcoin", "wbtc", "wbtc-usd"}
+# the S&P 500 itself and the funds that track it: against SPY their ratio is flat, so there is nothing to measure
+SP500_TRACKERS = {"spy", "ivv", "voo", "splg", "^gspc", "^spx"}
 
 
 def benchmark_id(ctx, market: str) -> str | None:
     """The benchmark in the same naming as the asset: the app names coins by CoinGecko id ("bitcoin"), the research
-    and certification data by Yahoo ticker ("BTC-USD"). Shares: SPY. None for Bitcoin and SPY themselves."""
+    and certification data by Yahoo ticker ("BTC-USD"). Shares: SPY. None for Bitcoin and the S&P 500 and its tracking funds themselves (the one list market_fit skips by)."""
     own = str(ctx.asset_id).lower()
     if market == "crypto":
         return None if own in BITCOIN_IDS else ("BTC-USD" if own.endswith("-usd") else "bitcoin")
     if market == "equity":
-        return None if own == "spy" else "SPY"
+        return None if own in SP500_TRACKERS else "SPY"
     return None
 RS_MONTHS = (1, 3, 6, 12)
 RS_AVERAGE = 200
@@ -307,7 +336,7 @@ def relative_strength(asset: pd.Series, bench: pd.Series) -> dict | None:
                     "mean falling less than the S&P 500. Descriptive."),
     limitations=("Price only: a share paying a high dividend reads weaker by about its extra yield. Shares listed "
                  "outside the US are measured against the S&P 500 too, for now, on the last day both have closed (until New York "
-                 "closes, that is the day before). Unknown for the S&P 500 fund (SPY) and Bitcoin themselves, "
+                 "closes, that is the day before). Unknown for the S&P 500, the funds that track it (SPY, IVV, VOO, SPLG) and Bitcoin themselves, "
                  "commodities and forex."),
     polarity="up = stronger than the benchmark",
 )

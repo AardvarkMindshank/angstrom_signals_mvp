@@ -86,8 +86,9 @@ def _parts(doc: dict, ctx, subject_context, data_mode: str, pit: bool, keep: tup
             continue
         import market_fit
         from .evaluate import market_of
-        why = market_fit.member_reason(ref.id, dict(ref.params), ref.timeframe, market_of(i_ctx))
-        if why:                                   # doesn't apply in this market (F7): skipped, never evaluated
+        why = market_fit.fit_reason(ref.id, dict(ref.params), ref.timeframe, market_of(i_ctx),
+                                    getattr(i_ctx, "kind", ""), getattr(i_ctx, "asset_id", ""))
+        if why:                                   # doesn't apply here (F7; this asset, 18 Dec): skipped, never evaluated
             res = sl.core.SignalResult(ref={}, subject=str(getattr(i_ctx, "subject", "")), status="skipped",
                                        notes=[why])
             res.skip_reason = why

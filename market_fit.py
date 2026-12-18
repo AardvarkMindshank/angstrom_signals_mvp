@@ -140,6 +140,29 @@ def member_reason(signal_id: str, params: dict | None, timeframe: str, market: s
     return None
 
 
+
+
+def asset_reason(signal_id: str, kind: str, asset_id: str) -> str | None:
+    """Why this signal can't be used for this one asset, decided by the asset alone (18 Dec 2026), or None: relative
+    strength on its own benchmark, and earnings dates on a share the SEC earnings history doesn't cover (funds,
+    shares outside the S&P 500). Skipped like a member that doesn't fit the market, never Unknown."""
+    a = str(asset_id or "")
+    if signal_id == "strength.relative":
+        from signal_library.signals_trend import BITCOIN_IDS, SP500_TRACKERS     # one list, shared with the signal
+        if (kind == "crypto" and a.lower() in BITCOIN_IDS) or (kind != "crypto" and a.lower() in SP500_TRACKERS):
+            return t("It is the benchmark: relative strength has nothing to compare it with")
+    if signal_id == "dates.earnings" and kind == "equity":
+        import earnings_dates
+        if not earnings_dates.covered(a):
+            return t("Earnings dates cover S&P 500 shares only")
+    return None
+
+
+def fit_reason(signal_id: str, params: dict | None, timeframe: str, market: str, kind: str, asset_id: str) -> str | None:
+    """member_reason (the market) and then asset_reason (this asset)."""
+    return member_reason(signal_id, params, timeframe, market) or asset_reason(signal_id, kind, asset_id)
+
+
 def misfit(doc: dict | None, market: str) -> str | None:
     """The first reason this Set can't work for the market, or None."""
     for ref in refs(doc or {}):
