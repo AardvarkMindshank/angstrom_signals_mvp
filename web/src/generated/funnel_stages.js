@@ -644,7 +644,8 @@ export function funnelStages(component) {
     const tf = el("select", "tf");
     tf.title = T("When this stage is checked: at each close of this candle (the Set’s readings keep their own timeframes)");
     tf.setAttribute("aria-label", tf.title);
-    tfs.forEach(([k, words, no]) => {         // a timeframe this market has no candles for is shown, greyed, with why
+    tfs.forEach(([k, words, mkt]) => {        // a timeframe this market has no candles for, or this Set doesn't offer, is greyed, with why
+      const no = mkt || (st.charts && st.charts.indexOf(k) < 0 ? T("This Set isn’t offered on this chart") : null);
       const o = el("option", "", "⏱ " + words + (no && k !== st.timeframe ? " · " + no : "")); o.value = k; if (no) o.title = no;
       if (k === st.timeframe) o.selected = true; else if (no) o.disabled = true;
       tf.appendChild(o);
@@ -652,7 +653,7 @@ export function funnelStages(component) {
     tf.addEventListener("change", () => act("tf", {stage: i, tf: tf.value}));
     top.appendChild(tf);
     const ctl = el("div", "ctl");
-    if (n > (state.min_stages || 3)) {           // a quiet bin (10 Dec 2026), as on the agreed board
+    if (n > (state.min_stages || 2)) {           // a quiet bin (10 Dec 2026), as on the agreed board
       const rm = button("", T("Remove this stage"), () => { window.__funSel[scope] = null; act("remove", {stage: i}); }, "bin");
       rm.appendChild(ctParse('<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>'));
       ctl.appendChild(rm);

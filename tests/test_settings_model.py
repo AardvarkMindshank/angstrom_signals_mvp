@@ -170,6 +170,19 @@ def test_funnel_stage_settles_for_its_chart_direction_and_market():
     assert any("1W" in b for b in blocks)
 
 
+def test_funnel_stage_chart_list_offers_only_the_sets_charts():
+    import funnel_editor as fe
+    key, chart = pv.FUNNELS[0][3][0]
+    f = {"direction": "long", "market": pv.FUNNELS[0][2],
+         "stages": [{"timeframe": chart, "set_body": SETS[key], "label": "S1", "set_source": {}},
+                    {"timeframe": chart, "set_body": SETS[key], "label": "S2", "set_source": {}}]}
+    allowed = st.charts_of(SETS[key])[1]
+    other = next(tf for tf in ("1W", "1D", "12h", "4h", "1h") if tf not in allowed)
+    assert fe.apply_action(f, {"op": "tf", "stage": 0, "tf": other}, {}, {}, {}) and f["stages"][0]["timeframe"] == chart
+    data = fe.board_data(f, {}, {}, {}, False, "0", "pro", "hide")
+    assert data["stages"][0]["charts"] == allowed
+
+
 def test_scheduled_scans_keep_chart_and_direction_and_latch_each_side():
     import prism_scans as ps
     assert ps.run_settings({"set_body": SETS["pv:B2"], "set_source": {}}) == (None, "both")

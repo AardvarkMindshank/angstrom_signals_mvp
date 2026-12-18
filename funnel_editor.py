@@ -551,6 +551,10 @@ def _apply(f: dict, action: dict, choices: dict, library: dict, saved_sets: dict
             return t("That timeframe isn't available.")
         if market == "equity" and action["tf"] == "12h":
             return t("Equities: no 12-hour candles")
+        from signal_groups import settings as st_
+        default, allowed = st_.charts_of(stages[i].get("set_body") or {})
+        if default and action["tf"] not in allowed:
+            return t("This Set isn’t offered on this chart")
         stages[i]["timeframe"] = action["tf"]
         follow(stages[i], f.get("direction") or "long", library)
         return None
@@ -671,7 +675,10 @@ def board_data(f: dict, choices: dict, library: dict, saved_sets: dict, show_pro
             elif fix:
                 swap = (t('Use “{name}”', name=fix[1]["set_body"].get("name") or "") if fix[0] == "set"
                         else t("Check it daily"))
+        from signal_groups import settings as st_
+        default, allowed = st_.charts_of(doc)
         stages.append({"label": stage.get("label") or "", "timeframe": stage["timeframe"],
+                       "charts": list(allowed) if default else None,
                        "question": question, "outcome": outcome,
                        "icon": fn.STAGE_ICONS[min(i, len(fn.STAGE_ICONS) - 1)],
                        "set_name": doc.get("name") or t("This stage's Set"), "set_line": str(doc.get("purpose") or ""), "tiles": canvas_tiles.tiles_of_doc(doc),
