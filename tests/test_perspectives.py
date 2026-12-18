@@ -29,13 +29,17 @@ def test_data_marks():
     assert p.data_mark("None") == ("○", "No data") and p.data_mark(None)[0] == "◐"
 
 
+def pv_sets():
+    import provided
+    return provided.sets()
+
+
 def test_library_chips_carry_icons_line_more_and_evidence():
     import prism_board as pb
 
     choices = pb.set_choices([], "me")
     lib = pb.library(choices, [("crypto", "bitcoin", "Bitcoin")])
-    chip = next(s for s in lib["sets"] if s["key"] == "demo:breakout")
-    assert [c["icon"] for c in chip["icons"]] == ["🔊", "🧱"] and chip["line"].startswith("An upward break")
-    assert set(chip["more"]) == {"measures", "why", "not_proven"} and chip["evidence"]["icon"] == "⚖️"
-    assert chip["followed"]["verdict"] == "No clear difference"
+    chip = next(s for s in lib["sets"] if s["key"] == "pv:D1")           # provided Sets (19 Dec 2026)
+    assert [c["icon"] for c in chip["icons"]] == ["🔊", "🧱"] and chip["line"] == pv_sets()["pv:D1"]["purpose"]
+    assert chip["evidence"]["icon"] == "🔬" and chip["followed"] is None     # untested until the redesign is tested
     assert [x["key"] for x in lib["perspectives"]][:3] == ["trend", "stretch", "volume"]

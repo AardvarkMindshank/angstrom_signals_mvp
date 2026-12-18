@@ -80,7 +80,7 @@ def _set_entry(key: str, c: dict) -> dict:
     "more…" explanation and evidence status (perspectives.py)."""
     doc = c.get("doc") or {}
     more = perspectives.explain(key) if c.get("provided") else None
-    line = more["line"] if more else _auto_line(doc)
+    line = more["line"] if more else (doc.get("purpose") or doc.get("question") or _auto_line(doc))
     icon, words = perspectives.evidence(doc, key)
     return {"key": key, "name": c["name"], "meta": c["meta"], "provided": bool(c.get("provided")),
             "icons": perspectives.chips(doc), "line": line,
