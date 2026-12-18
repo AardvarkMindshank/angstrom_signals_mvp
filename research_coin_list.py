@@ -102,8 +102,14 @@ def excluded(base: str, bases: set) -> str | None:
 # ----------------------------------------------------------------------------------------------- the archive
 
 def _session():
+    """Retries dropped connections and busy replies (the first run lost a connection after 14 minutes)."""
+    from requests.adapters import HTTPAdapter
+    from urllib3.util.retry import Retry
     s = requests.Session()
     s.headers["User-Agent"] = "marketnavi-research"
+    retry = Retry(total=8, connect=8, read=8, backoff_factor=1.5, status_forcelist=(429, 500, 502, 503, 504),
+                  allowed_methods=("GET",))
+    s.mount("https://", HTTPAdapter(max_retries=retry, pool_maxsize=16))
     return s
 
 
@@ -282,7 +288,7 @@ def main(out_dir: str) -> int:
     out.mkdir(parents=True, exist_ok=True)
     names = pairs()
     print(f"{len(names)} USDT and BTC pairs in the archive")
-    with ThreadPoolExecutor(16) as pool:
+    with ThreadPoolExecutor(8) as pool:
         daily = dict(zip(names, pool.map(lambda p: klines(p, "1d"), names)))
     daily = {p: f for p, f in daily.items() if not f.empty}
     print(f"{len(daily)} pairs with daily candles before the hold-out")
