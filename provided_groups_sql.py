@@ -50,6 +50,9 @@ grant execute on function public.analysis_rename_config(uuid, text) to authentic
 # they leave the Open menu; copies people made and Sets that embed them keep working.
 RETIRED = [f"starter:divergence-tf-{m}-{w}-{n}" for m, n in (("crypto", 2), ("crypto", 1), ("equity", 1))
            for w in ("bullish", "bearish")] + ["starter:trend-confirmation", "starter:reversal-evidence"]
+# 19 Dec 2026 (settings model, approved): the Groups merged into the 18 (chart and direction as settings)
+import provided as _provided  # noqa: E402
+RETIRED += list(_provided.RETIRED_GROUPS)
 
 
 def text() -> str:

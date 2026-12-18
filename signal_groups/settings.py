@@ -336,3 +336,19 @@ def settle_both(doc: dict, chart: str | None = None, market: str | None = None) 
         except SettleError as e:
             out[d] = e
     return out
+
+
+def plain_for(doc: dict, part: str, ctx=None, chart: str | None = None, direction: str = "long") -> dict:
+    """The plain document to evaluate on one asset: settled for its market (from ctx), the chart (default when None)
+    and the direction (long by default: a table column or a single reading shows one answer). A document without
+    settings comes back as it is. part: "group" or "set"."""
+    kind = "group" if part in ("group", "groups") else "set"
+    if not has_settings(doc or {}, kind):
+        return doc
+    if kind == "group":
+        return settle_group(doc, chart, direction if doc.get("follows_direction") else None)
+    market = None
+    if ctx is not None:
+        from .evaluate import market_of
+        market = market_of(ctx)
+    return settle_set(doc, chart, direction, market)

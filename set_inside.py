@@ -22,6 +22,8 @@ def _clean(name: str) -> str:
 
 
 def _on(subject) -> str:
+    if subject and subject.get("benchmark"):
+        return t(" on the market's benchmark (S&P 500 or Bitcoin)")
     return f" on {subject['id'].upper() if subject.get('kind') == 'equity' else subject['id']}" if subject else ""
 
 

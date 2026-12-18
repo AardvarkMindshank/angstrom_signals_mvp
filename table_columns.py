@@ -131,13 +131,14 @@ def evaluate(specs: list[dict], ctx, subject_context=None, as_of: str = "") -> d
             continue                      # the dashboard readings draw themselves; other timeframes: column_answers
         try:
             if spec["part"] == "groups":
-                result = sg.evaluate_group(spec["doc"], ctx)
+                result = sg.evaluate_group(sg.settings.plain_for(spec["doc"], "group", ctx), ctx)
                 score = (result.get("score") or {}).get("value")
                 outcome = result.get("outcome") or {}
                 out[spec["key"]] = {"value": None if score is None else score * 100, "label": outcome.get("label"),
                                     "status": result.get("status"), "why": _group_why(result), "as_of": as_of}
             else:
-                row = prism.row(spec["name"], sg.evaluate_set(spec["doc"], ctx, subject_context=subject_context), "")
+                plain = sg.settings.plain_for(spec["doc"], "set", ctx)      # default chart, long (19 Dec 2026)
+                row = prism.row(spec["name"], sg.evaluate_set(plain, ctx, subject_context=subject_context), "")
                 out[spec["key"]] = {"answer": row["answer"], "why": row.get("reason") or "", "as_of": as_of,
                                     "available": row.get("available")}
         except Exception as exc:          # one column never breaks the table

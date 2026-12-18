@@ -250,10 +250,10 @@ def test_your_own_copy_of_a_provided_set_keeps_its_study():
 
     saved = seed.starters()
     choices = ls.group_choices(saved, seed.USER)
-    doc = prism.legacy_sets()["demo:breakout"]
+    doc = prism.demo_sets()["pv:C1"]
     model, err = ls.from_document(doc, choices)
     assert err is None
     copy_ = ls.to_document(model, choices)
     assert wf.logic_hash(copy_) == wf.logic_hash(doc)                     # only where its Groups came from differs
-    model["lines"][-1]["value"] = "2"
+    model["lines"][-1]["value"] = "none"
     assert wf.logic_hash(ls.to_document(model, choices)) != wf.logic_hash(doc)

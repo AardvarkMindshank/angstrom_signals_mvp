@@ -59,5 +59,5 @@ def test_the_equity_top_funnel_reads_equity_timeframes():
         # needs 18 months of history)
         assert tfs(st) == ["1D", "12h", "4h", "1h"]
         assert ft.library()[st["set_source"]["provided"]] == st["set_body"]
-        assert ft.kind_of(ft.top_funnel(d, "equity")["stages"]) == "top"
+        assert ft.legacy_kind_of(ft.top_funnel(d, "equity")["stages"]) == "top"
         assert tfs(ft.top_funnel(d, "crypto")["stages"][1]) == ["1D", "12h", "4h", "1h"]

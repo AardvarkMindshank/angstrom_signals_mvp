@@ -7,7 +7,7 @@ import advisor
 
 def test_the_prompt_knows_the_building_blocks_and_the_rules():
     saved = [{"id": "s1", "kind": "set", "name": "Breakout fading", "owner_id": "me",
-              "versions": [{"version": 2, "body": __import__("prism").demo_sets()["demo:breakout"]}]}]
+              "versions": [{"version": 2, "body": __import__("prism").legacy_sets()["demo:breakout"]}]}]
     text = advisor.system_prompt(saved, "me")
     for must in ("Relative volume", "Recent structure break", "Breakout with volume", "+ ⏭ THEN box",
                  "Study this Set", "Never claim to have done more than", "Never tell the person to buy",

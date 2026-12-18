@@ -110,12 +110,13 @@ def evaluate(spec: dict, assets: list[tuple], at: pd.Timestamp, run) -> dict:
         try:
             ctx = run.context(kind, asset_id, at)
             if spec["part"] == "groups":
-                result = sg.evaluate_group(spec["doc"], ctx, data_mode="point_in_time", as_of=at)
+                result = sg.evaluate_group(sg.settings.plain_for(spec["doc"], "group", ctx), ctx,
+                                           data_mode="point_in_time", as_of=at)
                 score = (result.get("score") or {}).get("value")
                 out[key] = {"value": None if score is None else score * 100,
                             "label": (result.get("outcome") or {}).get("label"), "why": tc._group_why(result)}
             else:
-                result = sg.evaluate_set(spec["doc"], ctx, data_mode="point_in_time",
+                result = sg.evaluate_set(sg.settings.plain_for(spec["doc"], "set", ctx), ctx, data_mode="point_in_time",
                                          subject_context=lambda k, i: run.context(k, i, at),
                                          earlier=prism.earlier_from(run, kind, asset_id))
                 row = prism.row(label, result, "")

@@ -27,7 +27,7 @@ def test_every_provided_set_opens_in_the_editor_and_saves_as_the_same_check():
         model, why = ls.from_document(copy.deepcopy(doc), choices)
         assert why is None, f"{key}: {why}"
         again = ls.to_document(model, choices)
-        assert sg.validate_set(again) == [], key
+        assert sg.validate_stored_set(again) == [], key
         assert again["decision"] == doc["decision"], key
         for a, b in zip(again["groups"], doc["groups"]):
             assert sg.content_sha256(a["snapshot"]) == sg.content_sha256(b["snapshot"]), key
@@ -44,14 +44,11 @@ def test_the_sql_file_is_up_to_date():
 def test_provided_groups_show_once_without_versions():
     choices = ls.group_choices(_saved_like_the_database(), "me")
     names = [g["name"] for g in ls.state_for_screen(ls.empty_model(), choices)["groups"]]
-    assert names == ["Trend", "Stretch", "Flow", "Trend (weekly)", "Recent structure break",
-                     "Recent bullish structure break (4-hour)", "Recent bearish structure break (4-hour)",
-                     "Recent bullish RSI divergence (1-hour)", "Recent bearish RSI divergence (1-hour)",
-                     # 18 Dec 2026: the six WaveTrend Groups merged into two, and the new provided Groups
-                     "Bullish WaveTrend divergence", "Bearish WaveTrend divergence",
-                     "Trend (4-hour)", "Trend (1-hour)", "Short-term pullback (RSI 2)", "Volatility state",
-                     "New highs and lows", "Relative strength", "Earnings risk", "Event risk", "Crypto flush",
-                     "Session VWAP position", "Opening range breakout", "Gap and prior day",
+    # 19 Dec 2026 (settings model): the 18 Groups, chart and direction as settings
+    assert names == ["Trend", "Long-term trend (10-month)", "Stretch", "Flow", "Recent structure break",
+                     "Recent RSI divergence", "WaveTrend divergence", "Short-term pullback (RSI 2)",
+                     "Volatility state", "New highs and lows", "Relative strength", "Earnings risk", "Event risk",
+                     "Crypto flush", "Session VWAP position", "Opening range breakout", "Gap and prior day",
                      "Trending or ranging (ADX)"]
 
 
@@ -65,11 +62,12 @@ def test_open_menu_and_about_for_every_provided_group():
         items = L.group_sources(None, "u", "en")["items"]
         assert items[0]["section"] == "new"
         provided = [i for i in items if i["section"] == "provided"]
-        assert len(provided) >= 24 and all(len(i["fit"]) == 4 for i in provided)
+        assert len(provided) == 18 and all(len(i["fit"]) == 4 for i in provided)
         abouts = {i["key"]: L.group_open(None, "u", i["key"], "en")["about"] for i in provided}
     finally:
         L._plan, L._saved = L_plan, L_saved
-    assert "Trend and Flow agree (demo)" in abouts["starter:starter:trend"]["feeds"]
+    assert "Trend up" in abouts["starter:starter:trend"]["feeds"]
     assert abouts["starter:starter:trend"]["style"] == "Swing"
-    assert "Bullish divergence on 2+ timeframes" in abouts["starter:starter:wavetrend-bullish"]["feeds"]
+    assert {"Fresh breakout", "Breakout after a squeeze"} <= set(abouts["starter:starter:highs-lows"]["feeds"])
+    assert abouts["starter:starter:long-term-trend"]["rules"][0].startswith("Uptrend")
     assert abouts["starter:starter:opening-range"]["rules"][0].startswith("No opening range")
