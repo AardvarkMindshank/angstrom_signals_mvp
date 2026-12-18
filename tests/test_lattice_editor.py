@@ -247,3 +247,35 @@ def test_kept_checks_from_the_screen_must_be_small_and_well_formed():
                     {"key": "BAD KEY", "rule": {}}, {"key": "big", "rule": {"x": "y" * 7000}}, "junk"]}
     model = le.clean_model(raw)
     assert [c["key"] for c in model["kept"]] == ["ok"]
+
+
+def test_every_provided_group_round_trips_through_the_editor_unchanged():
+    """18 Dec 2026: the 24 provided Groups open in the editor, recent-event and "2 or more of" rules included, and
+    save back identical, so a copy is exactly the provided Group."""
+    import json
+    import prism
+    for alias, (_, body) in prism.provided_groups().items():
+        model, why = le.from_document(body)
+        assert model is not None, (alias, why)
+        back = le.to_document(model)
+        assert json.dumps(back.get("outcomes"), sort_keys=True) == json.dumps(body.get("outcomes"), sort_keys=True), alias
+
+
+def test_recent_event_lines_and_at_least_n_of():
+    model = {"name": "t", "question": "", "members": [
+        {"key": "b", "id": "structure.breaks", "version": 1, "timeframe": "1D", "role": "condition"}],
+        "conditions": [], "otherwise": {"id": "none", "label": "None"},
+        "rules": [{"id": "x", "label": "X", "joiner": "count:2", "clauses": [
+            {"operand": "b:events", "op": "within", "value": "3", "event": "choch_up"},
+            {"operand": "b:events", "op": "within", "value": "2", "event": "up"},
+            {"operand": "b:events", "op": "within", "value": "5", "event": "bos_down"}]}]}
+    doc = le.to_document(model)
+    when = doc["outcomes"]["rules"][0]["when"]
+    assert when["count_at_least"] == 2
+    assert when["of"][0] == {"member": "b", "events": {"direction": "bullish", "kind_in": ["CHoCH"], "within_candles": 3}}
+    again, why = le.from_document(doc)
+    assert why is None and again["rules"][0]["joiner"] == "count:2"
+    assert [c["event"] for c in again["rules"][0]["clauses"]] == ["choch_up", "up", "bos_down"]
+    assert "at least 2 of these hold" in le.describe(again) and "a CHoCH up (turned up) in the last 3 candles" in le.describe(again)
+    ops = {o["key"]: o for o in le.operands(again)}
+    assert ops["b:events"]["type"] == le.EVENT and "choch_up" in ops["b:events"]["labels"]

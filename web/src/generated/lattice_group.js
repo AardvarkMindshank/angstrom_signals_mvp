@@ -464,7 +464,8 @@ export function latticeGroup(component) {
   const opByKey = {};
   operands.forEach((o) => { opByKey[o.key] = o; });
   const OPS = {number: [["gte", T("is at least")], ["lte", T("is at most")], ["exists", T("has a value")]], "yes/no": [["yes", T("is yes")], ["no", T("is no")]],
-               label: [["is", T("is")], ["is_not", T("is not")]], recency: [["within", T("in the last")], ["not_within", T("not in the last")]]};
+               label: [["is", T("is")], ["is_not", T("is not")]], recency: [["within", T("in the last")], ["not_within", T("not in the last")]],
+               event: [["within", T("in the last")]]};
   // Reorder rules by dragging the ⠿ handle (mouse, pen or finger): the rows move apart to show where it will land.
   function dragHandle(row, from) {
     const h = el("span", "grip", "⠿");
@@ -504,6 +505,62 @@ export function latticeGroup(component) {
     });
     return h;
   }
+  // One condition line, for rules and for confirmations and vetoes alike (18 Dec 2026: one copy, with a signal's
+  // recent events, "a CHoCH up in the last 3 candles", and "at least 2 of these" added).
+  function joinerText(j) { const n = /^count:(\d+)$/.exec(j || ""); return n ? T("{n}+ OF", {n: n[1]}) : j === "any" ? "OR" : "AND"; }
+  function nextJoiner(j, count) { return j === "any" ? (count >= 3 ? "count:2" : "all") : /^count:/.test(j || "") ? "all" : "any"; }
+  function drawClause(owner, x, xi, row) {
+    const cl = el("div", "clause");
+    row.appendChild(cl);
+    if (xi > 0) cl.appendChild(button(joinerText(owner.joiner), T("Switch between AND (all must hold), OR (any may hold) and 2+ OF (at least 2 must hold)"),
+                                      () => { owner.joiner = nextJoiner(owner.joiner, owner.clauses.length); send(); }));
+    cl.appendChild(button("✕", T("Remove this condition"), () => {
+      owner.clauses.splice(xi, 1);
+      if (owner.clauses.length < 3 && /^count:/.test(owner.joiner || "")) owner.joiner = "all";
+      send();
+    }, "sq del"));
+    const mem = (model.members || []).find((q) => q.key === String(x.operand || "").split(":")[0]);
+    if (mem && (byId[mem.id] || {}).tile) cl.appendChild(ctPic(byId[mem.id].tile, 48, "", "small"));
+    const o = opByKey[x.operand] || {type: "number", scale: "", labels: []};
+    const pick = el("select");
+    pick.setAttribute("aria-label", T("Reading"));
+    operands.forEach((y) => { const op = el("option", "", y.label); op.value = y.key; if (y.key === x.operand) op.selected = true; pick.appendChild(op); });
+    if (!opByKey[x.operand]) { const op = el("option", "", T("(removed reading)")); op.value = x.operand; op.selected = true; pick.appendChild(op); }
+    pick.addEventListener("change", () => {
+      x.operand = pick.value;
+      const n = opByKey[x.operand] || {type: "number", labels: []};
+      x.op = OPS[n.type] ? OPS[n.type][0][0] : "gte";
+      x.value = n.type === "label" ? (n.labels[0] || "") : (n.type === "recency" || n.type === "event") ? "3" : "";
+      if (n.type === "event") x.event = n.labels[0] || ""; else delete x.event;
+      send();
+    });
+    cl.appendChild(pick);
+    if (o.type === "event") {                     // which event: "a CHoCH up", "a regular bullish divergence"
+      const ev = el("select"); ev.setAttribute("aria-label", T("Event"));
+      (o.labels || []).forEach((l) => { const op = el("option", "", (o.words || {})[l] || l); op.value = l; if (l === x.event) op.selected = true; ev.appendChild(op); });
+      ev.addEventListener("change", () => { x.event = ev.value; send(); });
+      cl.appendChild(ev);
+    }
+    const ops = el("select");
+    ops.setAttribute("aria-label", T("Comparison"));
+    (OPS[o.type] || OPS.number).forEach(([k, t]) => { const op = el("option", "", t); op.value = k; if (k === x.op) op.selected = true; ops.appendChild(op); });
+    ops.addEventListener("change", () => { x.op = ops.value; send(); });
+    cl.appendChild(ops);
+    const recent = o.type === "recency" || o.type === "event";
+    if ((o.type === "number" && x.op !== "exists") || recent) {
+      const v = el("input"); v.value = x.value || ""; v.size = recent ? 3 : 6; v.setAttribute("aria-label", T("Value"));
+      const most = o.type === "recency" ? recencyMost(mem) : null;
+      v.addEventListener("change", () => { x.value = o.type === "recency" ? keepWithin(v, most) : v.value; send(); });
+      cl.appendChild(v);
+      showLimit(v, most);
+      cl.appendChild(el("span", "muted", recent ? T("candles") : (o.scale || "")));
+    } else if (o.type === "label") {
+      const v = el("select"); v.setAttribute("aria-label", T("Label"));
+      (o.labels || []).forEach((l) => { const op = el("option", "", (o.words || {})[l] || l); op.value = l; if (l === x.value) op.selected = true; v.appendChild(op); });
+      v.addEventListener("change", () => { x.value = v.value; send(); });
+      cl.appendChild(v);
+    }
+  }
   (model.rules || []).forEach((r, ri) => {
     const row = el("div", "rule");
     row.dataset.ri = ri;
@@ -515,49 +572,7 @@ export function latticeGroup(component) {
     lab.addEventListener("change", () => { r.label = lab.value; r.id = slug(lab.value); send(); });
     row.appendChild(lab);
     row.appendChild(el("span", "muted", "when"));
-    (r.clauses || []).forEach((c, ci) => {
-      const cl = el("div", "clause");
-      row.appendChild(cl);
-      if (ci > 0) {
-        const j = button(r.joiner === "any" ? "OR" : "AND", T("Switch between AND (all must hold) and OR (any may hold)"),
-                         () => { r.joiner = r.joiner === "any" ? "all" : "any"; send(); });
-        cl.appendChild(j);
-      }
-      cl.appendChild(button("✕", T("Remove this condition"), () => { r.clauses.splice(ci, 1); send(); }, "sq del"));
-      const mem = (model.members || []).find((x) => x.key === String(c.operand || "").split(":")[0]);
-      if (mem && (byId[mem.id] || {}).tile) cl.appendChild(ctPic(byId[mem.id].tile, 48, "", "small"));
-      const o = opByKey[c.operand] || {type: "number", scale: "", labels: []};
-      const pick = el("select");
-      pick.setAttribute("aria-label", T("Reading"));
-      operands.forEach((x) => { const op = el("option", "", x.label); op.value = x.key; if (x.key === c.operand) op.selected = true; pick.appendChild(op); });
-      if (!opByKey[c.operand]) { const op = el("option", "", T("(removed reading)")); op.value = c.operand; op.selected = true; pick.appendChild(op); }
-      pick.addEventListener("change", () => {
-        c.operand = pick.value;
-        const n = opByKey[c.operand] || {type: "number", labels: []};
-        c.op = OPS[n.type] ? OPS[n.type][0][0] : "gte";
-        c.value = n.type === "label" ? (n.labels[0] || "") : n.type === "recency" ? "3" : "";
-        send();
-      });
-      cl.appendChild(pick);
-      const ops = el("select");
-      ops.setAttribute("aria-label", T("Comparison"));
-      (OPS[o.type] || OPS.number).forEach(([k, t]) => { const op = el("option", "", t); op.value = k; if (k === c.op) op.selected = true; ops.appendChild(op); });
-      ops.addEventListener("change", () => { c.op = ops.value; send(); });
-      cl.appendChild(ops);
-      if ((o.type === "number" && c.op !== "exists") || o.type === "recency") {
-        const v = el("input"); v.value = c.value || ""; v.size = o.type === "recency" ? 3 : 6; v.setAttribute("aria-label", T("Value"));
-        const most = o.type === "recency" ? recencyMost(mem) : null;
-        v.addEventListener("change", () => { c.value = o.type === "recency" ? keepWithin(v, most) : v.value; send(); });
-        cl.appendChild(v);
-        showLimit(v, most);
-        cl.appendChild(el("span", "muted", o.type === "recency" ? T("candles") : (o.scale || "")));
-      } else if (o.type === "label") {
-        const v = el("select"); v.setAttribute("aria-label", T("Label"));
-        (o.labels || []).forEach((l) => { const op = el("option", "", l); op.value = l; if (l === c.value) op.selected = true; v.appendChild(op); });
-        v.addEventListener("change", () => { c.value = v.value; send(); });
-        cl.appendChild(v);
-      }
-    });
+    (r.clauses || []).forEach((c, ci) => drawClause(r, c, ci, row));
     row.appendChild(button(T("+ condition"), T("Add another condition to this rule"),
       () => { r.clauses = r.clauses || []; r.clauses.push({operand: "score", op: "gte", value: "+30"}); send(); }));
     row.appendChild(button("🗑", T("Remove this rule"), () => { model.rules.splice(ri, 1); send(); }, "sq"));
@@ -613,45 +628,7 @@ export function latticeGroup(component) {
     lab.addEventListener("change", () => { c.label = lab.value; send(); });
     row.appendChild(lab);
     row.appendChild(el("span", "muted", "when"));
-    (c.clauses || []).forEach((x, xi) => {
-      const cl = el("div", "clause");
-      row.appendChild(cl);
-      if (xi > 0) cl.appendChild(button(c.joiner === "any" ? "OR" : "AND", T("Switch between AND and OR"),
-                                         () => { c.joiner = c.joiner === "any" ? "all" : "any"; send(); }));
-      cl.appendChild(button("✕", T("Remove this condition"), () => { c.clauses.splice(xi, 1); send(); }, "sq del"));
-      const o = opByKey[x.operand] || {type: "number", scale: "", labels: []};
-      const pick = el("select");
-      pick.setAttribute("aria-label", T("Reading"));
-      operands.forEach((y) => { const op = el("option", "", y.label); op.value = y.key; if (y.key === x.operand) op.selected = true; pick.appendChild(op); });
-      if (!opByKey[x.operand]) { const op = el("option", "", T("(removed reading)")); op.value = x.operand; op.selected = true; pick.appendChild(op); }
-      pick.addEventListener("change", () => {
-        x.operand = pick.value;
-        const n = opByKey[x.operand] || {type: "number", labels: []};
-        x.op = OPS[n.type] ? OPS[n.type][0][0] : "gte";
-        x.value = n.type === "label" ? (n.labels[0] || "") : n.type === "recency" ? "3" : "";
-        send();
-      });
-      cl.appendChild(pick);
-      const ops = el("select");
-      ops.setAttribute("aria-label", T("Comparison"));
-      (OPS[o.type] || OPS.number).forEach(([k, t]) => { const op = el("option", "", t); op.value = k; if (k === x.op) op.selected = true; ops.appendChild(op); });
-      ops.addEventListener("change", () => { x.op = ops.value; send(); });
-      cl.appendChild(ops);
-      if (o.type === "number" || o.type === "recency") {
-        const v = el("input"); v.value = x.value || ""; v.size = o.type === "recency" ? 3 : 6; v.setAttribute("aria-label", T("Value"));
-        const xm = (model.members || []).find((q) => q.key === String(x.operand || "").split(":")[0]);
-        const most = o.type === "recency" ? recencyMost(xm) : null;
-        v.addEventListener("change", () => { x.value = o.type === "recency" ? keepWithin(v, most) : v.value; send(); });
-        cl.appendChild(v);
-        showLimit(v, most);
-        cl.appendChild(el("span", "muted", o.type === "recency" ? T("candles") : (o.scale || "")));
-      } else if (o.type === "label") {
-        const v = el("select"); v.setAttribute("aria-label", T("Label"));
-        (o.labels || []).forEach((l) => { const op = el("option", "", l); op.value = l; if (l === x.value) op.selected = true; v.appendChild(op); });
-        v.addEventListener("change", () => { x.value = v.value; send(); });
-        cl.appendChild(v);
-      }
-    });
+    (c.clauses || []).forEach((x, xi) => drawClause(c, x, xi, row));
     row.appendChild(button(T("+ condition"), T("Add another condition"),
       () => { c.clauses = c.clauses || []; c.clauses.push({operand: "score", op: "gte", value: "+30"}); send(); }));
     row.appendChild(button("🗑", c.kind === "veto" ? T("Remove this veto") : T("Remove this confirmation"), () => { model.conditions.splice(ci, 1); send(); }, "sq"));

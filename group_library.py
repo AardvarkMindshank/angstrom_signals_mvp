@@ -24,10 +24,12 @@ def cond(key: str, label: str, r: dict) -> dict:
 
 
 def f(member: str, field: str, **cmp) -> dict:
+    """A field rule. Numbers are written as the Groups editor writes them (floats), so a copy saves identical."""
     out = {"member": member}
     if field:
         out["field"] = field
-    out.update(cmp)
+    out.update({k: float(v) if isinstance(v, int) and not isinstance(v, bool) and k in ("gte", "lte") else v
+                for k, v in cmp.items()})
     return out
 
 

@@ -47,6 +47,27 @@ OPS = {"gte": "is at least", "lte": "is at most", "yes": "is yes", "no": "is no"
        "exists": "has a value",     # "exists": there is one (for example a support zone at all)
        "within": "in the last", "not_within": "not in the last"}   # a "candles ago" field: within N candles
 RECENCY = "recency"      # what the screen calls a "candles ago" field (fields.CANDLES_AGO): offers within / not within
+EVENT = "event"          # recent events of a signal (structure breaks, divergences), 18 Dec 2026
+# What a rule can ask about a signal's recent events: id -> (plain words, the engine's event filter). Ordered as shown.
+EVENT_CHOICES = {
+    "structure.breaks": [
+        ("up", "a break up", {"direction": "bullish"}),
+        ("down", "a break down", {"direction": "bearish"}),
+        ("choch_up", "a CHoCH up (turned up)", {"direction": "bullish", "kind_in": ["CHoCH"]}),
+        ("choch_down", "a CHoCH down (turned down)", {"direction": "bearish", "kind_in": ["CHoCH"]}),
+        ("bos_up", "a BOS up (broke up with the trend)", {"direction": "bullish", "kind_in": ["BOS"]}),
+        ("bos_down", "a BOS down (broke down with the trend)", {"direction": "bearish", "kind_in": ["BOS"]}),
+    ],
+    "ta.divergence": [
+        ("bullish", "a bullish divergence (regular or hidden)", {"type_in": ["regular_bullish", "hidden_bullish"]}),
+        ("bearish", "a bearish divergence (regular or hidden)", {"type_in": ["regular_bearish", "hidden_bearish"]}),
+        ("regular_bullish", "a regular bullish divergence", {"type_in": ["regular_bullish"]}),
+        ("regular_bearish", "a regular bearish divergence", {"type_in": ["regular_bearish"]}),
+        ("hidden_bullish", "a hidden bullish divergence", {"type_in": ["hidden_bullish"]}),
+        ("hidden_bearish", "a hidden bearish divergence", {"type_in": ["hidden_bearish"]}),
+    ],
+}
+MAX_COUNT = 9            # "at least N of these lines": N from 2
 TF_WORDS = {"15m": "15-minute", "30m": "30-minute", "1h": "hourly", "4h": "4-hour", "12h": "12-hour", "1D": "daily", "1W": "weekly"}
 SUGGESTED_LABELS = [("bullish", "Bullish"), ("bearish", "Bearish"), ("stretched_up", "Stretched up"),
                     ("stretched_down", "Stretched down"), ("buying", "Buying"), ("selling", "Selling")]
@@ -74,6 +95,10 @@ def catalogue() -> list[dict]:
             continue
         table = fields.FIELDS[d.key]
         operands = []
+        if d.id in EVENT_CHOICES:                 # recent events: "a CHoCH up in the last 3 candles"
+            operands.append({"field": "events", "type": EVENT, "label": "recent events", "scale": "candles",
+                             "labels": [c[0] for c in EVENT_CHOICES[d.id]],
+                             "words": {c[0]: c[1] for c in EVENT_CHOICES[d.id]}, "range": None})
         for path, desc in table.items():
             if desc["type"] in (fields.EVENTS, fields.OTHER):
                 continue
@@ -209,6 +234,10 @@ def _predicate(clause: dict) -> dict:
             number = _number(value)                      # out of scale: let the validator's range check refuse it
             return {"score": {op: number / 100 if number is not None else value}}
     key, _, field = str(clause.get("operand") or "").partition(":")
+    if field == "events":                        # "a CHoCH up in the last N candles"
+        number = _number(value)
+        return {"member": key, "events": {**_event_filter(clause.get("event")),
+                                          "within_candles": int(number) if number is not None else value}}
     pred = {"member": key}
     if field:
         pred["field"] = field
@@ -235,8 +264,39 @@ def _predicate(clause: dict) -> dict:
     return pred
 
 
+def _event_filter(choice) -> dict:
+    for choices in EVENT_CHOICES.values():
+        for cid, _words, filt in choices:
+            if cid == choice:
+                return dict(filt)
+    return {}
+
+
+def _event_choice(filt: dict, signal_id: str | None) -> str | None:
+    """The choice id for an engine event filter (without its window), or None when the editor has no such choice."""
+    bare = {k: v for k, v in filt.items() if k != "within_candles"}
+    for sid, choices in EVENT_CHOICES.items():
+        if signal_id and sid != signal_id:
+            continue
+        for cid, _words, f in choices:
+            if f == bare:
+                return cid
+    return None
+
+
+def joiner_count(joiner) -> int | None:
+    """N for an "at least N of" joiner ("count:2"), else None."""
+    if isinstance(joiner, str) and joiner.startswith("count:"):
+        n = _number(joiner[6:])
+        return int(n) if n is not None and n >= 1 else None
+    return None
+
+
 def _when(rule: dict) -> dict:
     preds = [_predicate(c) for c in rule.get("clauses") or []]
+    n = joiner_count(rule.get("joiner"))
+    if n is not None:                            # "at least N of these lines" (18 Dec 2026)
+        return {"count_at_least": n, "of": preds}
     if len(preds) == 1:
         return preds[0]
     return {rule.get("joiner") or "all": preds}
@@ -382,7 +442,16 @@ def _clause(pred: dict) -> dict | None:
     if "score" in pred:
         (op, v), = pred["score"].items()
         return {"operand": "score", "op": op, "value": score_to_display(v)} if op in ("gte", "lte") else None
-    if "member" not in pred or "events" in pred:
+    if "member" in pred and "events" in pred:
+        f = pred["events"]
+        if set(f) - {"direction", "kind_in", "type_in", "within_candles"} or "within_candles" not in f:
+            return None
+        choice = _event_choice(f, None)
+        if choice is None:
+            return None
+        return {"operand": f"{pred['member']}:events", "op": "within", "value": f"{f['within_candles']:g}",
+                "event": choice}
+    if "member" not in pred:
         return None
     operand = pred["member"] + (f":{pred['field']}" if pred.get("field") else ":")
     if str(pred.get("field") or "").endswith("_ago"):          # candles ago: read back as in / not in the last N
@@ -403,6 +472,9 @@ def _clause(pred: dict) -> dict | None:
 
 
 def _clauses(when: dict):
+    if "count_at_least" in when:
+        parts = [_clause(p) for p in when.get("of") or []]
+        return None if None in parts else (f"count:{int(when['count_at_least'])}", parts)
     for joiner in ("all", "any"):
         if joiner in when:
             parts = [_clause(p) for p in when[joiner]]
@@ -533,6 +605,14 @@ def _plain(error: str, names: dict | None = None) -> str:
 # ----------------------------------------------------------------------------------------------- description
 
 def _clause_text(c: dict, members: dict) -> str:
+    if str(c.get("operand") or "").endswith(":events"):
+        key = c["operand"].split(":")[0]
+        m = members.get(key)
+        name = (display_name(m) + (f" ({m['timeframe']})" if m and m.get("timeframe") else "")) if m else key
+        words = dict((cid, w) for choices in EVENT_CHOICES.values() for cid, w, _f in choices).get(c.get("event"),
+                                                                                                    c.get("event"))
+        n = c.get("value")
+        return f"{name}: {words} in the last {n} candle{'' if str(n) == '1' else 's'}"
     if c.get("operand") == "score":
         return f"the Group score {OPS.get(c['op'], c['op'])} {c.get('value')}"
     key, _, field = str(c.get("operand") or "").partition(":")
@@ -565,6 +645,11 @@ def describe(model: dict) -> str:
         parts.append(f"{name} has no score.")
     rules = [r for r in model.get("rules") or [] if r.get("clauses")]
     for i, r in enumerate(rules):
+        n = joiner_count(r.get("joiner"))
+        if n is not None:
+            parts.append(f"Rule {i + 1}: {r['label']} when at least {n} of these hold: "
+                         + "; ".join(_clause_text(c, members) for c in r["clauses"]) + ".")
+            continue
         joint = " and " if r.get("joiner") != "any" else " or "
         parts.append(f"Rule {i + 1}: {r['label']} when " + joint.join(_clause_text(c, members) for c in r["clauses"]) + ".")
     if rules:
@@ -595,7 +680,7 @@ def operands(model: dict) -> list[dict]:
         for o in s["operands"]:
             kind = "standard score" if o["field"] == "standard_score" else o["label"]
             out.append({"key": f"{m['key']}:{o['field']}", "label": f"{s['name']} ({m['timeframe']}) · {kind}",
-                        "type": o["type"], "scale": o["scale"], "labels": o["labels"]})
+                        "type": o["type"], "scale": o["scale"], "labels": o["labels"], "words": o.get("words") or {}})
     return out
 
 
