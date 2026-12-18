@@ -232,8 +232,10 @@ def _divergence(ctx, timeframe, params, osc_name, osc_series_fn, minimum=60):
 DIV_PARAMS = {
     **PIVOT_PARAMS,
     "min_gap": Param(5, "int", 2, 50, doc="fewest bars between the two swings"),
-    "max_gap": Param(60, "int", 10, 200, doc="most bars between the two swings"),
-    "lookback": Param(150, "int", 20, 1000, doc="candles back to report confirmed divergences"),
+    # v2 (19 Dec 2026, quant review): at most 80 and 200, so the 500-candle window always leaves the oscillator at
+    # least about 180 candles to settle before the oldest swing it reads
+    "max_gap": Param(60, "int", 10, 80, doc="most bars between the two swings"),
+    "lookback": Param(150, "int", 20, 200, doc="candles back to report confirmed divergences"),
     "active_bars": Param(30, "int", 5, 200, doc="candles a confirmed divergence stays active before it expires"),
 }
 DIV_TEXT = dict(

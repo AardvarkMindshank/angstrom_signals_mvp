@@ -271,3 +271,31 @@ def test_divergence_reads_the_same_on_a_whole_history_and_on_the_live_window():
         by.setdefault(osc, []).append((status, value))
     for osc, (a, b) in by.items():
         assert a[0] == "ok" and a == b, osc
+
+
+def test_a_confirmed_divergence_is_still_there_one_candle_later():
+    """Quant review (19 Dec 2026): a divergence confirmed at one close must not vanish at the next (it may only
+    expire or be invalidated), or the 500-candle window would be dropping swings."""
+    import pandas as pd
+    import signal_library as sl
+    from signal_library import certify as cf
+    from tests.replay_helpers import full_indicators
+    raw = cf.synthetic_crypto(days=900, seed=7).histories["1D"].raw
+    seen = 0
+    for end in range(700, 880, 6):
+        got = []
+        for e in (end, end + 1):
+            frame = full_indicators(raw.iloc[:e])
+            data = {"frame": frame.assign(forming=False), "session": None, "source": "test"}
+            ctx = sl.DataContext("crypto", "x", candle_loader=lambda k, a, tf, d=data: d,
+                                 now=frame.index[-1] + pd.Timedelta(hours=12))
+            ref = sl.SignalRef.make(sl.REGISTRY.get("ta.divergence"), "1D")
+            sl.engine.clear_cache()
+            got.append(sl.evaluate([ref], ctx)[ref.instance_key].value["events"])
+        key = lambda ev: (ev["type"], tuple(p["time"] for p in ev["price_pivots"]))
+        later = {key(ev) for ev in got[1]}
+        for ev in got[0]:
+            if ev["status"] == "confirmed":
+                seen += 1
+                assert key(ev) in later, (end, ev["type"])
+    assert seen > 0

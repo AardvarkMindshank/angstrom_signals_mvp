@@ -58,9 +58,8 @@ def _structure_break() -> dict:
 
 
 def _rsi_divergence() -> dict:
-    """Merged: the two 1-hour Groups, labels carrying their direction, "Both ways" first. Held back on every chart
-    until ta.divergence is checked on real 4-hour and 1-hour prices (quant v2.1); the daily chart waits for the pivot
-    dating fix."""
+    """Merged: the two 1-hour Groups, labels carrying their direction, "Both ways" first. ta.divergence v2 passed
+    every check on real daily, 4-hour and 1-hour prices (19 Dec 2026, quant GO), so all three charts are offered."""
     m = "ev"
     w = 3
     hit = lambda t: gl.ev(m, type_in=t, within_candles=w)
@@ -74,8 +73,8 @@ def _rsi_divergence() -> dict:
                      ("hidden_bullish", "Hidden bullish", hit(["hidden_bullish"])),
                      ("regular_bearish", "Regular bearish", hit(["regular_bearish"])),
                      ("hidden_bearish", "Hidden bearish", hit(["hidden_bearish"]))], "none", "None"),
-        "Regular: a possible turn. Hidden: the trend going on. Held back until checked on real prices.")
-    doc["charts"] = {"default": "1h", "allowed": ["1h", "4h"]}
+        "Regular: a possible turn. Hidden: the trend going on.")
+    doc["charts"] = {"default": "1h", "allowed": ["1h", "4h", "1D"]}      # 1D back: v2 fixed the dating (quant GO)
     doc["mirrors"] = _mirror(("regular_bullish", "regular_bearish"), ("hidden_bullish", "hidden_bearish"),
                              same=("both", "none"))
     return doc
@@ -144,8 +143,8 @@ RETIRED_GROUPS = ("starter:trend-weekly", "starter:trend-4h", "starter:trend-1h"
                   "starter:recent-breaks-4h-bullish", "starter:recent-breaks-4h-bearish",
                   "starter:recent-rsi-1h-bullish", "starter:recent-rsi-1h-bearish",
                   "starter:wavetrend-bullish", "starter:wavetrend-bearish")
-HELD_BACK_GROUPS = {"starter:recent-rsi": "Being checked on real prices",
-                    "starter:wavetrend": "Being checked on real prices"}
+# 19 Dec 2026: divergence v2 passed every check on real prices (daily, 4-hour, 1-hour; quant GO), so none is held back
+HELD_BACK_GROUPS: dict = {}
 
 
 # ----------------------------------------------------------------------------------------------- Sets
