@@ -32,9 +32,10 @@ New optional keys in a Group body (`angstrom.group/1`, no schema bump: old bodie
   to themselves, and a label with no opposite maps to `null` ("Near 52-week high"). Validation: the map is an involution
   over the outcome ids that have one; a catch-all (`otherwise`) label is never used as a mirror. A Set line on a label
   that maps to `null` can't be mirrored automatically: resolve refuses and the Set needs an explicit short rule.
-- `by_direction: {"long": <outcomes spec>, "short": <outcomes spec>}` — only for Groups whose reading depends on the
-  user's direction (WaveTrend divergence). resolve(direction) picks one; with no direction (Groups page, asset page)
-  both are evaluated and shown side by side.
+- `follows_direction: true` — only for Groups whose reading depends on the user's direction (WaveTrend divergence).
+  The labels are written for long; settle(short) swaps bullish ↔ bearish (and up ↔ down) inside each label's
+  condition, keeping the label ids. With no direction (Groups page, asset page) both are evaluated side by side.
+  (Changed from a stored `follows_direction` pair, 19 Dec: one set of labels can't drift and the editor edits it as usual.)
 
 ## Sets
 
@@ -51,7 +52,7 @@ New optional keys in a Set body (`angstrom.set/1`):
 - Sequences (THEN boxes) mirror part by part. ANY / NONE boxes mirror line by line.
 
 resolve(set, chart, direction) returns a plain Set with its Groups resolved for the same chart (when they follow it)
-and direction (`by_direction`), and `lines` = the long or the short rule. It is pure and deterministic.
+and direction (`follows_direction`), and `lines` = the long or the short rule. It is pure and deterministic.
 
 ## Long-term trend (10-month)
 
@@ -102,7 +103,7 @@ member's funnel it carries a red mark.
 ## Code review (19 Dec 2026): decisions and where resolve runs
 
 - **An unresolved doc never runs.** `validate_set` / `validate_group` refuse a doc that still carries `charts`,
-  `direction`, `mirrors`-driven settings or `by_direction` ("resolve it first"). Resolved output drops every settings
+  `direction`, `mirrors`-driven settings or `follows_direction` ("resolve it first"). Resolved output drops every settings
   key, so a resolved doc hashes like the equivalent fixed doc.
 - **THEN boxes are daily only** (`sequence.closes` reads daily closes). A Set with a THEN box offers only 1D; other
   charts are greyed with that reason.
@@ -110,8 +111,7 @@ member's funnel it carries a red mark.
   (signal settings such as VWAP's `recent` stay as saved).
 - **Mirroring covers:** outcome lines (through `mirrors`), condition/status lines (unchanged), score lines (sign
   flipped; scores run −100..+100 as shown), member lines through `fields.py` `mirror_of`: a field pair plus label swaps
-  (up↔down, above↔below, bullish↔bearish) and sign flips (`to_high_atr ≤ 3` ↔ `to_low_atr ≥ −3`). `by_direction`
-  sides must use the same outcome ids. A filter Set (mode "none") may not contain a `by_direction` Group.
+  (up↔down, above↔below, bullish↔bearish) and sign flips (`to_high_atr ≤ 3` ↔ `to_low_atr ≥ −3`).  A filter Set (mode "none") may not contain a `follows_direction` Group.
 - **Every stored answer is keyed by the resolved hash:** `set_answers`, `column_answers.def_hash`,
   `set_studies.set_hash`, funnel `logic_hash`. So a short reading never reuses a long one.
 - **Storage:**

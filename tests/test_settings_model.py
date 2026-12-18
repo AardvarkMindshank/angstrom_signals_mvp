@@ -121,7 +121,10 @@ def test_wavetrend_reads_the_set_direction_with_the_same_charts():
     up, down = st.settle_group(body, None, "long"), st.settle_group(body, None, "short")
     assert up["members"] == down["members"]
     assert [r["id"] for r in up["outcomes"]["rules"]] == [r["id"] for r in down["outcomes"]["rules"]]
-    assert "bullish" in str(up["outcomes"]) and "bearish" in str(down["outcomes"])
+    assert "bullish" in str(up["outcomes"]) and "bearish" not in str(up["outcomes"])
+    assert "bearish" in str(down["outcomes"]) and "bullish" not in str(down["outcomes"])
+    import funnel_templates as ft
+    assert down["outcomes"] == ft.wavetrend_group("short")["snapshot"]["outcomes"]
     with pytest.raises(st.SettleError):
         st.settle_group(body)
 

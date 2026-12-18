@@ -15,7 +15,7 @@ def test_every_provided_funnel_validates_without_blocks():
 
 def test_blocks():
     f = ft.trend_funnel("long")
-    assert fs.validate({**f, "stages": f["stages"][:2]})[0]                         # too few stages
+    assert fs.validate({**f, "stages": f["stages"][:1]})[0]                         # too few stages
     assert fs.validate({**f, "direction": "sideways"})[0]
     bad = copy.deepcopy(f)
     bad["stages"][0]["timeframe"] = "2h"

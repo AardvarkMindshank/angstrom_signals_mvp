@@ -33,7 +33,7 @@ def test_the_flush_funnel_is_crypto_only():
 def test_the_recency_groups_are_provided_groups():
     import prism
 
-    bodies = {sg.content_sha256(b) for _n, b in prism.provided_groups().values()}
+    bodies = {sg.content_sha256(b) for _n, b in prism.legacy_groups().values()}     # the fast Sets retire with these
     for doc in ft.fast_library().values():
         for g in doc.get("groups") or []:
             assert sg.content_sha256(g["snapshot"]) in bodies

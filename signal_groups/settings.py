@@ -5,7 +5,8 @@ A stored Group or Set is written once. `settle_group` / `settle_set` turn it, fo
 the plain document the engine already evaluates. They only rewrite documents: no market data is read, so settling
 can't look ahead. Settled output carries none of the settings keys, and the engine refuses a document that still does.
 
-Group keys:  charts {default, allowed, follow?, within?}, mirrors {outcome id: outcome id | None}, by_direction {long, short}
+Group keys:  charts {default, allowed, follow?, within?}, mirrors {outcome id: outcome id | None},
+             follows_direction (true: the labels are written for long; short swaps bullish/bearish inside them)
 Set keys:    charts {default, allowed}, direction {mode: mirror | explicit | none, short?}; Group entries and standalone
              items may carry "chart": "set" to follow the Set's chart.
 """
@@ -14,7 +15,7 @@ from __future__ import annotations
 
 import copy
 
-GROUP_KEYS = ("charts", "mirrors", "by_direction")
+GROUP_KEYS = ("charts", "mirrors", "follows_direction")
 SET_KEYS = ("charts", "direction")
 DIRECTIONS = ("long", "short")
 
@@ -100,10 +101,30 @@ def settle_group(doc: dict, chart: str | None = None, direction: str | None = No
             out["outcomes"] = _set_within(out["outcomes"], int(within))
     elif chart is not None and chart != fixed_chart(doc):
         raise SettleError(f"{doc.get('name', 'This Group')} is read on one chart only.")
-    if "by_direction" in doc:
+    if doc.get("follows_direction"):
         if direction not in DIRECTIONS:
             raise SettleError(f"{doc.get('name', 'This Group')} needs a direction: it reads each side separately.")
-        out["outcomes"] = copy.deepcopy(doc["by_direction"][direction])
+        if direction == "short":
+            out["outcomes"] = {**out["outcomes"], "rules": [{**r, "when": swap_when(r["when"])}
+                                                            for r in out["outcomes"]["rules"]]}
+    return out
+
+
+def swap_when(rule):
+    """A Group label's condition for the other side: event filters and label values swap (bullish ↔ bearish,
+    up ↔ down); the label ids stay, so a Set reads the same label for either direction."""
+    if isinstance(rule, list):
+        return [swap_when(r) for r in rule]
+    if not isinstance(rule, dict):
+        return rule
+    out = {}
+    for k, v in rule.items():
+        if k == "events" and isinstance(v, dict):
+            out[k] = {kk: _swap(vv) for kk, vv in v.items()}
+        elif k in ("eq", "in"):
+            out[k] = _swap(v)
+        else:
+            out[k] = swap_when(v)
     return out
 
 
@@ -120,7 +141,6 @@ def check_mirrors(doc: dict) -> list[str]:
     if mirrors is None:
         return []
     specs = [doc["outcomes"]] if doc.get("outcomes") else []
-    specs += list((doc.get("by_direction") or {}).values())
     ids, other = set(), set()
     for s in specs:
         ids |= {r["id"] for r in s["rules"]}
@@ -283,10 +303,10 @@ def settle_set(doc: dict, chart: str | None = None, direction: str | None = None
         follow = g.pop("chart", None) == "set"
         stored = g["snapshot"]
         mirrors[g["key"]] = stored.get("mirrors")
-        if mode == "none" and "by_direction" in stored:
+        if mode == "none" and stored.get("follows_direction"):
             raise SettleError("A filter Set (no direction) can't hold a Group that reads each side separately.")
         g["snapshot"] = settle_group(stored, chart if follow and charts_of(stored)[0] else None,
-                                     side if "by_direction" in stored else None)
+                                     side if stored.get("follows_direction") else None)
     for item in out.get("standalone", []):
         if item.pop("chart", None) == "set" and chart:
             item["ref"]["timeframe"] = chart

@@ -379,7 +379,7 @@ def render(st, supabase, user_id: str) -> None:
 
 # ----------------------------------------------------------------------------------------------- the stages board
 
-MIN_STAGES, MAX_STAGES = 3, 5
+MIN_STAGES, MAX_STAGES = 2, 5      # 2 from 19 Dec 2026 (trader: Crypto flush is a 2-stage rule)
 
 
 def next_timeframe(tf: str) -> str:

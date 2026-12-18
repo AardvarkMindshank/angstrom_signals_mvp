@@ -82,17 +82,14 @@ def _rsi_divergence() -> dict:
 
 
 def _wavetrend() -> dict:
-    """Merged: bullish and bearish. The count follows the Set's direction (by_direction); with no direction the
+    """Merged: bullish and bearish. The count follows the Set's direction (follows_direction); with no direction the
     Groups page and asset page show both counts. Same charts, recency and pivot settings both ways."""
     import funnel_templates as ft
-    up = ft.wavetrend_group("long")["snapshot"]
-    down = ft.wavetrend_group("short")["snapshot"]
-    doc = copy.deepcopy(up)
+    doc = copy.deepcopy(ft.wavetrend_group("long")["snapshot"])
     doc["name"] = "WaveTrend divergence"
     doc["question"] = ("On how many of the daily, 12-hour, 4-hour and 1-hour charts is there a recent WaveTrend "
                        "divergence in the trade's direction?")
-    doc.pop("outcomes")
-    doc["by_direction"] = {"long": up["outcomes"], "short": down["outcomes"]}
+    doc["follows_direction"] = True       # the labels are written for long; short swaps bullish ↔ bearish
     doc["mirrors"] = _mirror(same=("two_plus", "one", "none"))
     return doc
 

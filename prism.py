@@ -443,6 +443,13 @@ def provided_groups() -> dict[str, tuple[str, dict]]:
     """Every Group a provided Set uses, as a provided Group in the database (starter alias -> (name shown, body)),
     so each provided Set is built only from parts a user can find, look at and copy (sql/2026-11-15_provided_groups.sql,
     written by provided_groups_sql.py). The bodies are exactly what the provided Sets embed."""
+    # 19 Dec 2026 (settings model, approved): the 18 Groups with chart settings and label mirrors (provided.py)
+    import provided
+    return provided.groups()
+
+
+def legacy_groups() -> dict[str, tuple[str, dict]]:
+    """The 24 provided Groups before the settings model (kept for the Sets they built until those retire)."""
     return {
         "starter:trend": ("Trend", labelled_starter("starter:trend")),
         "starter:stretch": ("Stretch", labelled_starter("starter:stretch")),

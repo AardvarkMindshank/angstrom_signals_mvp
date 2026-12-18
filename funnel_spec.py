@@ -31,8 +31,8 @@ def validate(funnel: dict) -> tuple[list[str], list[str]]:
     market = funnel.get("market") or "crypto"
     if funnel.get("direction") not in ("long", "short"):
         blocks.append(t("Choose long or short."))
-    if not 3 <= len(stages) <= 5:
-        blocks.append(t('A funnel has 3 to 5 stages (this one has {len_stages}).', len_stages=len(stages)))
+    if not 2 <= len(stages) <= 5:       # 2 from 19 Dec 2026 (trader review: Crypto flush is a 2-stage rule)
+        blocks.append(t('A funnel has 2 to 5 stages (this one has {len_stages}).', len_stages=len(stages)))
     import market_fit
 
     if market in market_fit.TREND_ONLY and market not in market_fit.markets_open(stages):

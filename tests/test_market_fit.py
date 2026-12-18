@@ -135,7 +135,7 @@ def test_at_the_fewest_stages_the_fix_is_daily_not_remove():
     choices = pb.set_choices([], "u")
     f = fe.template("crypto", "long")
     f["market"] = "equity"
-    keep = [0] + [k for k, s in enumerate(f["stages"]) if s["timeframe"] == "12h"] + [len(f["stages"]) - 1]
+    keep = [0] + [k for k, s in enumerate(f["stages"]) if s["timeframe"] == "12h"][:fe.MIN_STAGES - 1]
     f["stages"] = [f["stages"][k] for k in keep]
     assert len(f["stages"]) == fe.MIN_STAGES
     st = fe.board_data(f, choices, ft.library(), {}, False, "s")["stages"][1]

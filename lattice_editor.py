@@ -340,7 +340,24 @@ def to_document(model: dict) -> dict:
     if rules:
         doc["outcomes"] = {"version": 1, "rules": [{"id": r["id"], "label": r["label"], "when": _when(r)} for r in rules],
                            "otherwise": dict(model.get("otherwise") or {"id": "neutral", "label": "Neutral"})}
+    doc.update(_settings_out(model.get("settings") or {}, doc))
     return doc
+
+
+def _settings_out(settings: dict, doc: dict) -> dict:
+    """Chart and direction settings carried through the editor (docs/design/settings_model.md): kept as saved; label
+    mirrors pruned to the labels the Group still has (a new label has no opposite until one is declared)."""
+    out = {}
+    if settings.get("charts"):
+        out["charts"] = copy.deepcopy(settings["charts"])
+    if settings.get("follows_direction"):
+        out["follows_direction"] = True
+    if settings.get("mirrors") is not None and doc.get("outcomes"):
+        spec = doc["outcomes"]
+        ids = {r["id"] for r in spec["rules"]} | {spec["otherwise"]["id"]}
+        mirrors = {a: (b if b in ids else None) for a, b in settings["mirrors"].items() if a in ids}
+        out["mirrors"] = {a: b for a, b in mirrors.items() if b is None or mirrors.get(b) == a}
+    return out
 
 
 def _name_of(signal_id: str) -> str:
@@ -428,6 +445,9 @@ def from_document(doc: dict) -> tuple[dict | None, str | None]:
                         **({"transform": dict(m["transform"])} if m["role"] == "score" and m.get("transform") else {})})
     model = {"name": doc.get("name") or "", "question": doc.get("question") or "", "members": members, "rules": [],
              "conditions": conditions, "otherwise": {"id": "neutral", "label": "Neutral"}}
+    settings = {k: copy.deepcopy(doc[k]) for k in sg.settings.GROUP_KEYS if k in doc}
+    if settings:
+        model["settings"] = settings
     if kept:
         model["kept"] = kept
     spec = doc.get("outcomes")
@@ -762,6 +782,28 @@ def _clean_joiner(joiner, lines: int) -> str:
     return "any" if joiner == "any" else "all"
 
 
+CHART_CHOICES = ("1W", "1D", "12h", "4h", "1h", "30m", "15m")
+
+
+def _clean_settings(raw) -> dict:
+    """Only well-formed chart and direction settings survive the browser."""
+    if not isinstance(raw, dict):
+        return {}
+    out = {}
+    ch = raw.get("charts")
+    if isinstance(ch, dict):
+        allowed = [c for c in (ch.get("allowed") or []) if c in CHART_CHOICES][:7]
+        if ch.get("default") in allowed:
+            out["charts"] = {"default": ch["default"], "allowed": allowed}
+    if raw.get("follows_direction") is True:
+        out["follows_direction"] = True
+    m = raw.get("mirrors")
+    if isinstance(m, dict):
+        ok = lambda x: isinstance(x, str) and re.match(r"^[a-z0-9_]{1,40}$", x)
+        out["mirrors"] = {a: b for a, b in list(m.items())[:40] if ok(a) and (b is None or ok(b))}
+    return out
+
+
 def clean_model(raw) -> dict:
     """The model sent by the browser, reduced to known keys, known signals, known roles and timeframes, and limits.
     Anything else is dropped, so the screen can never hand Python something the editor does not offer."""
@@ -769,6 +811,9 @@ def clean_model(raw) -> dict:
     by_id = {s["id"]: s for s in catalogue()}
     model = {"name": str(raw.get("name") or "")[:80], "question": str(raw.get("question") or "")[:200],
              "members": [], "rules": [], "otherwise": {"id": "neutral", "label": "Neutral"}}
+    settings = _clean_settings(raw.get("settings"))
+    if settings:
+        model["settings"] = settings
     seen = set()
     for m in (raw.get("members") or [])[:MAX_MEMBERS]:
         if not isinstance(m, dict) or m.get("id") not in by_id:

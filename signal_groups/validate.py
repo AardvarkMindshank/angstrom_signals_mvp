@@ -416,12 +416,6 @@ def _settings_shape(doc: dict, kind: str) -> list[str]:
             errors.append("direction: an explicit short rule is needed")
     else:
         errors += [f"mirrors: {e}" for e in st.check_mirrors(doc)]
-        bd = doc.get("by_direction")
-        if bd is not None:
-            ids = [sorted([r["id"] for r in bd[d]["rules"]] + [bd[d]["otherwise"]["id"]]) for d in st.DIRECTIONS
-                   if d in bd]
-            if len(ids) != 2 or ids[0] != ids[1]:
-                errors.append("by_direction: long and short must use the same label ids")
     return errors
 
 
@@ -433,7 +427,7 @@ def validate_stored_group(doc) -> list[str]:
     errors = _settings_shape(doc, "group")
     _default, allowed = st.charts_of(doc)
     for chart in allowed or [None]:
-        for d in (st.DIRECTIONS if "by_direction" in doc else (None,)):
+        for d in (st.DIRECTIONS if doc.get("follows_direction") else (None,)):
             try:
                 plain = st.settle_group(doc, chart, d)
             except st.SettleError as e:
