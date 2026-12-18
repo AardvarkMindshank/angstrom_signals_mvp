@@ -70,6 +70,11 @@ CSS = lattice_component.CSS + """
 .lat.prism .sum{display:flex;flex-wrap:wrap;align-items:center;gap:10px;flex:1 1 280px;min-width:0}
 .lat.prism .y{color:#059669;font-weight:600}.lat.prism .n{color:#ea580c;font-weight:600}
 .lat.prism .u{opacity:.8;font-weight:600}
+.lat.prism .up{color:#059669;font-weight:600}.lat.prism .dn{color:#c8414b;font-weight:600}
+.lat.prism tr.tap{cursor:pointer}.lat.prism tr.tap:hover td{background:var(--ang-hover,#f7f8fa)}
+.lat.prism tr.sides td{font-size:.92em;padding-top:0;border-top:0}.lat.prism tr.sides p{margin:2px 0}
+.lat.prism .runset select{min-height:36px}
+@media (pointer:coarse){.lat.prism .runset select{min-height:44px}}
 .lat.prism .dots{display:inline-flex;gap:3px;align-items:center}
 .lat.prism .dot{width:8px;height:8px;border-radius:999px;background:#9ca3af}
 .lat.prism .dot.yes{background:#10b981}.lat.prism .dot.no{background:#f97316}
@@ -811,6 +816,26 @@ export default function(component) {
     body.appendChild(rr);
     if (s.warning) body.appendChild(el("div", "muted", T("Note: {text}", {text: s.warning})));
 
+    // Chart and direction (19 Dec 2026, settings model): saved with the scan; a choice the Set can't use is greyed
+    // with its reason at the moment of choice.
+    if (s.run) {
+      const rs = el("div", "row runset");
+      rs.appendChild(el("b", "", T("Reads")));
+      const pick = (label, list, cur, key) => {
+        const sel = el("select"); sel.setAttribute("aria-label", label);
+        list.forEach(([v, l, ok, why]) => {
+          const o = el("option", "", ok ? l : `${l} · ${why}`); o.value = v; o.disabled = !ok; if (v === cur) o.selected = true;
+          sel.appendChild(o);
+        });
+        sel.addEventListener("change", () => act("run_settings", {scan: s.id, [key]: sel.value}));
+        return sel;
+      };
+      rs.appendChild(pick(T("Chart"), s.run.charts, s.run.chart, "chart"));
+      rs.appendChild(pick(T("Direction"), s.run.directions, s.run.direction, "direction"));
+      if (s.run.direction === "both") rs.appendChild(el("span", "muted", T("▲ long rule · ▼ short rule · tap an answer to see each side")));
+      body.appendChild(rs);
+    }
+
     // Whether it alerts is its 🔔 bell; how alerts arrive is set once in Settings › Alerts & email (10 Dec 2026).
     // What it alerts on stays here.
     const al = el("div", "row");
@@ -861,11 +886,33 @@ export default function(component) {
       const tb = el("table");
       const tr = el("tr"); [T("Asset"), T("Answer"), T("Deciding line")].forEach((h) => tr.appendChild(el("th", "", h)));
       tb.appendChild(tr);
-      s.results.forEach((r) => {
+      // direction Both: show all, or only ▲ Yes / ▼ Yes (sorting is by answer already)
+      const both = s.results.some((r) => r.long);
+      window.__prismSide = window.__prismSide || {};
+      const side = window.__prismSide[s.id] || "all";
+      if (both) {
+        const f = el("select"); f.setAttribute("aria-label", T("Show"));
+        [["all", T("All answers")], ["long", T("Only ▲ Yes")], ["short", T("Only ▼ Yes")]].forEach(([v, l]) => {
+          const o = el("option", "", l); o.value = v; if (v === side) o.selected = true; f.appendChild(o); });
+        f.addEventListener("change", () => { window.__prismSide[s.id] = f.value; redraw(); });
+        res.appendChild(f);
+      }
+      const WORD = {yes: [T("Yes"), "y"], no: [T("No"), "n"], long: ["▲ " + T("Yes"), "up"], short: ["▼ " + T("Yes"), "dn"],
+                    both: ["▲▼", "up"], tight_range: [T("Tight range"), "u"], per_direction: [T("See each side"), "u"],
+                    not_offered: [T("Not offered"), "u"], unknown: ["?", "u"]};
+      const HOVER = {yes: T("Yes: conditions met"), no: T("No: a condition failed"),
+                     long: T("▲ Yes: the long rule holds"), short: T("▼ Yes: the short rule holds"),
+                     both: T("▲▼: both rules hold; you decide"),
+                     tight_range: T("Tight range: near both ends of its range, so no direction. Wait for a breakout."),
+                     per_direction: T("A filter: its answer for long trades and for short trades"),
+                     not_offered: T("This Set can't run on this asset's market")};
+      window.__prismRowOpen = window.__prismRowOpen || {};
+      s.results.filter((r) => side === "all" || (r.answer === side || r.answer === "both")).forEach((r) => {
         const row = el("tr");
         row.appendChild(el("td", "", r.asset));
-        const ans = el("td", r.answer === "yes" ? "y" : r.answer === "no" ? "n" : "u", r.answer === "yes" ? T("Yes") : r.answer === "no" ? T("No") : T("Unknown"));
-        ans.title = {yes: T("Yes: conditions met"), no: T("No: a condition failed")}[r.answer] || T("Unknown: nothing failed, but some data is missing");
+        const [word, cls] = WORD[r.answer] || WORD.unknown;
+        const ans = el("td", cls, word);
+        ans.title = HOVER[r.answer] || T("Unknown: nothing failed, but some data is missing");
         if (r.data) { const d = el("span", "ev", r.data.icon); d.title = r.data.hover; d.setAttribute("aria-label", r.data.hover); ans.appendChild(d); }
         if (r.armed) {
           const a = el("span", "armed", "⏭ " + r.armed.left);
@@ -874,8 +921,26 @@ export default function(component) {
           ans.appendChild(a);
         }
         row.appendChild(ans);
-        row.appendChild(el("td", "", r.reason));
+        const key = s.id + "|" + r.asset;
+        row.appendChild(el("td", "", r.long ? (window.__prismRowOpen[key] ? T("Each side below") : T("Tap for each side")) : r.reason));
         tb.appendChild(row);
+        if (r.long) {
+          row.classList.add("tap"); row.tabIndex = 0; row.setAttribute("aria-expanded", window.__prismRowOpen[key] ? "true" : "false");
+          const toggle = () => { window.__prismRowOpen[key] = !window.__prismRowOpen[key]; redraw(); };
+          row.addEventListener("click", toggle);
+          row.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
+          if (window.__prismRowOpen[key]) {
+            const d = el("tr", "sides"); d.appendChild(el("td", "", ""));
+            const cell = el("td"); cell.colSpan = 2;
+            [["long", "▲ " + T("Long")], ["short", "▼ " + T("Short")]].forEach(([k, l]) => {
+              const x = r[k] || {};
+              const p = el("p"); p.appendChild(el("b", k === "long" ? "up" : "dn", `${l}: ${x.answer === "yes" ? T("Yes") : x.answer === "no" ? T("No") : "?"} `));
+              p.appendChild(el("span", "", x.reason || ""));
+              cell.appendChild(p);
+            });
+            d.appendChild(cell); tb.appendChild(d);
+          }
+        }
       });
       res.appendChild(tb);
     }
