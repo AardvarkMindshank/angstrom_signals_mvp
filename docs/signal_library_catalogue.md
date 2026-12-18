@@ -265,11 +265,11 @@ Generated from the registry (`signal_library.REGISTRY.catalogue()`) by `signal_c
 - **Interpretation:** Rising open interest with rising price suggests new longs (build-up); with falling price, new shorts. Falling open interest with rising price suggests shorts closing; with falling price, longs closing (unwinding). These readings are inferences from two reported numbers, not observed trades.
 - **Limitations:** Covers the markets Coinalyze reports for the coin, not every venue. Open interest in US$ also moves with price itself, so the reading uses open interest in coins. Funding is shown as reported per funding interval.
 
-### Next rate decision — `dates.rate_decision@1`
+### Next rate decision — `dates.rate_decision@2`
 
 - **Category:** regime · **Output:** observation · **Unit:** days · **Scope:** asset
-- **Timeframes:** 1D · **Data:** candles
-- **Calculation:** Calendar days from the last closed daily candle to the next scheduled rate decision of the banks that set this asset's interest rates: the Fed for every asset, plus the central bank of each currency the asset trades in (a currency pair's two banks; a share listed abroad, its home bank). 0 = a decision on that candle's day. Dates are each bank's published schedule; a meeting moved later counts only from the day the move was announced; unscheduled meetings don't count. Unknown when a bank in scope has not yet published its next date.
+- **Timeframes:** 1D · **Data:** candles, clock
+- **Calculation:** Calendar days from today (the current day in the market's own time zone: New York for shares, commodities and forex, UTC for crypto) to the next scheduled rate decision of the banks that set this asset's interest rates: the Fed for every asset, plus the central bank of each currency the asset trades in (a currency pair's two banks; a share listed abroad, its home bank). 0 = a decision today. Dates are each bank's published schedule; a meeting moved later counts only from the day the move was announced; unscheduled meetings don't count. Unknown when a bank in scope has not yet published its next date.
 - **Interpretation:** How close the next scheduled interest-rate decision is for this asset. Prices, and currency pairs most of all, can move sharply on the day. It says nothing about what the bank will decide.
 - **Limitations:** Unscheduled (emergency) meetings are not included: they cannot be known ahead. A currency with no bank in the table (the Chinese yuan) counts the Fed only.
 
@@ -299,13 +299,13 @@ Generated from the registry (`signal_library.REGISTRY.catalogue()`) by `signal_c
 - **Interpretation:** Which way one macro input is moving and how unusual its level is. Descriptive.
 - **Limitations:** Market-wide, not about this asset. Daily: reflects the previous US close. The history to Oct 2024 is reconstructed from data that is not revised later (closes, yields, unadjusted CPI), each value dated when it was first known; afterwards each day is recorded as it happens. The Tide's rules are fixed in advance, not fitted to returns. Few Tide turns per year, so studies of it rest on few spells.
 
-### Tides: rocks ahead — `tides.storm@2`
+### Tides: rocks ahead — `tides.storm@3`
 
 - **Category:** regime · **Output:** observation · **Unit:** days · **Scope:** asset
 - **Timeframes:** 1D · **Data:** tides
 - **Parameters:** `days` = 2 (A warning when a major release is this many days away or fewer)
-- **Calculation:** Days from this close to the next scheduled major release (Fed rate decision, CPI inflation, jobs report), for each kind and the nearest, and a warning when the nearest is within the chosen number of days. Fed days come from the central-bank table as they were known on the day: a meeting moved later counts only from the day the move was announced, and the answer is Unknown where the Fed's next date was not yet published. CPI and jobs days come from the BLS schedules. A release on the day of this close has already happened by the close and counts as 'today'.
-- **Interpretation:** That a scheduled market-moving release is close. It says nothing about what it will show.
+- **Calculation:** Days from today to the next scheduled major release (Fed rate decision, CPI inflation, jobs report), for each kind and the nearest, and a warning when the nearest is within the chosen number of days. Today is the current day in the market's own time zone (New York for shares, commodities and forex; UTC for crypto), so a release later today counts as today from midnight, before and after it is published. Fed days come from the central-bank table as they were known on the day: a meeting moved later counts only from the day the move was announced, and the answer is Unknown where the Fed's next date was not yet published. CPI and jobs days come from the BLS schedules.
+- **Interpretation:** That a scheduled market-moving release is close, or today. It says nothing about what it will show.
 - **Limitations:** Market-wide, not about this asset. Daily: reflects the previous US close. The history to Oct 2024 is reconstructed from data that is not revised later (closes, yields, unadjusted CPI), each value dated when it was first known; afterwards each day is recorded as it happens. The Tide's rules are fixed in advance, not fitted to returns. Few Tide turns per year, so studies of it rest on few spells.
 
 ### Tides: tide and sea state — `tides.tide@1`

@@ -11,18 +11,22 @@ from __future__ import annotations
 
 import central_banks
 
-from .core import CONFIRMED, INSUFFICIENT, OBSERVATION, OK, SCOPE_ASSET, SignalResult, signal
+from .core import CONFIRMED, INSUFFICIENT, OBSERVATION, OK, SCOPE_ASSET, SignalResult, iso, signal
 from .signals_basic import bar_times, closed_candles
 
 SOURCE = "Central banks' own meeting calendars (data/central_bank_decisions.json)"
 
 
-@signal(id="dates.rate_decision", version=1, name="Next rate decision", category="regime", output=OBSERVATION,
-        unit="days", scope=SCOPE_ASSET, timeframes=("1D",), requires=("candles",),
-        calculation=("Calendar days from the last closed daily candle to the next scheduled rate decision of the banks "
+# 18 Dec 2026: version 2 counts from the current day in the market's own time zone, not from the last daily close
+# (version 1 said a decision was tomorrow on the decision day itself, before the next close). Version 1 is removed:
+# nothing saved used it (database check, 18 Dec 2026).
+@signal(id="dates.rate_decision", version=2, name="Next rate decision", category="regime", output=OBSERVATION,
+        unit="days", scope=SCOPE_ASSET, timeframes=("1D",), requires=("candles", "clock"),
+        calculation=("Calendar days from today (the current day in the market's own time zone: New York for shares, "
+                     "commodities and forex, UTC for crypto) to the next scheduled rate decision of the banks "
                      "that set this asset's interest rates: the Fed for every asset, plus the central bank of each "
                      "currency the asset trades in (a currency pair's two banks; a share listed abroad, its home "
-                     "bank). 0 = a decision on that candle's day. Dates are each bank's published schedule; a "
+                     "bank). 0 = a decision today. Dates are each bank's published schedule; a "
                      "meeting moved later counts only from the day the move was announced; unscheduled meetings "
                      "don't count. Unknown when a bank in scope has not yet published its next date."),
         interpretation=("How close the next scheduled interest-rate decision is for this asset. Prices, and currency "
@@ -31,11 +35,9 @@ SOURCE = "Central banks' own meeting calendars (data/central_bank_decisions.json
         limitations=("Unscheduled (emergency) meetings are not included: they cannot be known ahead. A currency with no "
                      "bank in the table (the Chinese yuan) counts the Fed only."))
 def rate_decision(ctx, timeframe, params):
-    frame, loaded, problem = closed_candles(ctx, timeframe, 1)
-    if problem:
-        return problem
-    stamp = frame.index[-1]
-    day = (stamp.tz_convert("UTC") if stamp.tzinfo else stamp).date()
+    from .signals_tides import market_today
+
+    day = market_today(ctx).date()
     kind = "crypto" if ctx.kind == "crypto" else "equity"
     answer = central_banks.days_to_decision(str(ctx.asset_id), day, kind)
     names = [central_banks.name(b) for b in answer["banks"]]
@@ -48,9 +50,8 @@ def rate_decision(ctx, timeframe, params):
         return SignalResult(ref={}, subject=ctx.subject, status=INSUFFICIENT, notes=[f"{known}{why}."] + notes)
     # no date field: the replay integrity check refuses any date after the cutoff, and a scheduled day is one
     value = {"days_to_decision": answer["days"], "banks": ", ".join(names), "both_same_day": len(names) > 1}
-    observed, available = bar_times(ctx, loaded, timeframe, stamp)
     return SignalResult(ref={}, subject=ctx.subject, status=OK, confirmation=CONFIRMED, value=value,
-                        observed_at=observed, available_at=available,
+                        observed_at=iso(ctx.now), available_at=iso(ctx.now),
                         evidence={"banks_in_scope": central_banks.banks_for(str(ctx.asset_id), kind)},
                         provenance=[SOURCE], notes=notes)
 

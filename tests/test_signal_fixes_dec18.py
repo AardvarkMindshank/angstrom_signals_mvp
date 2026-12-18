@@ -501,3 +501,21 @@ def test_earnings_coverage_never_switches_every_rule_off_when_the_file_is_missin
     assert earnings_dates.covered("SPY") is True
     monkeypatch.setattr(earnings_dates, "_file_filings", lambda: {"AAPL": []})
     assert earnings_dates.covered("AAPL") is True and earnings_dates.covered("SPY") is False
+
+
+def test_rate_decision_counts_from_today_not_the_last_close():
+    """18 Dec 2026 (approved): FOMC 14 Jun 2023, 14:00 New York. On the day, before the decision: 0 days."""
+    import pandas as pd
+    from signal_library.context import DataContext
+    from signal_library.core import REGISTRY, SignalRef
+    from signal_library.engine import clear_cache, evaluate_one
+
+    def days(kind, asset, now):
+        clear_cache()
+        ctx = DataContext(kind, asset, now=pd.Timestamp(now))
+        return evaluate_one(SignalRef.make(REGISTRY.get("dates.rate_decision", 2), "1D"), ctx).value["days_to_decision"]
+
+    assert days("equity", "SPY", "2023-06-14T13:00Z") == 0
+    assert days("equity", "SPY", "2023-06-13T20:00Z") == 1
+    assert days("crypto", "bitcoin", "2023-06-14T01:00Z") == 0
+    assert days("crypto", "bitcoin", "2023-06-13T23:00Z") == 1

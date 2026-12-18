@@ -12,7 +12,7 @@ from __future__ import annotations
 import copy
 
 G = "angstrom.group/1"
-LATEST = {"dates.earnings": 2, "tides.storm": 2}       # pinned signal versions (quant review: v1 has known faults)
+LATEST = {"dates.earnings": 2, "tides.storm": 3, "dates.rate_decision": 2}       # pinned signal versions (quant review: v1 has known faults)
 
 
 def ref(sid: str, tf: str, **params) -> dict:

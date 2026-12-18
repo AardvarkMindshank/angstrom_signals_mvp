@@ -161,67 +161,58 @@ STORM_PARAMS = {"days": Param(2, "int", minimum=1, maximum=14,
                                doc="A warning when a major release is this many days away or fewer")}
 
 
-@signal(id="tides.storm", version=1, name="Tides: rocks ahead", unit="days", **COMMON,   # renamed 11 Dec 2026 (was "Tides: storm warning")
+# 18 Dec 2026 (Angus: the engine is rebuilt from the ground up, old versions are not kept): version 3 counts from the
+# current day in the market's own time zone, not from the last daily close. Versions 1 and 2 counted from the close,
+# so on CPI day before the release a crypto asset said "tomorrow", and a share said "today" all weekend after a
+# Friday jobs report. Nothing saved used them (database check, 18 Dec 2026); they are removed.
+@signal(id="tides.storm", version=3, name="Tides: rocks ahead", unit="days", **COMMON,
         params=STORM_PARAMS,
-        calculation=("Days from this close to the next scheduled major release (Fed rate decision, CPI inflation, "
-                     "jobs report; release days from the Fed and BLS schedules), for each kind and the nearest, and "
-                     "a warning when the nearest is within the chosen number of days. A release on the day of this "
-                     "close has already happened by the close and counts as 'today'."),
-        interpretation="That a scheduled market-moving release is close. It says nothing about what it will show.")
+        calculation=("Days from today to the next scheduled major release (Fed rate decision, CPI inflation, jobs "
+                     "report), for each kind and the nearest, and a warning when the nearest is within the chosen "
+                     "number of days. Today is the current day in the market's own time zone (New York for shares, "
+                     "commodities and forex; UTC for crypto), so a release later today counts as today from midnight, "
+                     "before and after it is published. Fed days come from the central-bank table as they were known "
+                     "on the day: a meeting moved later counts only from the day the move was announced, and the "
+                     "answer is Unknown where the Fed's next date was not yet published. CPI and jobs days come from "
+                     "the BLS schedules."),
+        interpretation="That a scheduled market-moving release is close, or today. It says nothing about what it will show.")
 def tides_storm(ctx, timeframe, params):
-    return _storm(ctx, params, fed_from_table=False)
+    return _storm(ctx, params)
 
 
-# 16 Dec 2026 (phase 5 C1): version 2 reads the Fed from the central-bank table as it was known on the day. Version 1's
-# list held the Fed's decisions as they happened, so before 15 Mar 2020 it skipped the scheduled 18 Mar meeting
-# (look-ahead). Version 1 stays registered for Groups pinned to it.
-@signal(id="tides.storm", version=2, name="Tides: rocks ahead", unit="days", **COMMON,
-        params=STORM_PARAMS,
-        calculation=("Days from this close to the next scheduled major release (Fed rate decision, CPI inflation, "
-                     "jobs report), for each kind and the nearest, and a warning when the nearest is within the "
-                     "chosen number of days. Fed days come from the central-bank table as they were known on the "
-                     "day: a meeting moved later counts only from the day the move was announced, and the answer is "
-                     "Unknown where the Fed's next date was not yet published. CPI and jobs days come from the BLS "
-                     "schedules. A release on the day of this close has already happened by the close and counts "
-                     "as 'today'."),
-        interpretation="That a scheduled market-moving release is close. It says nothing about what it will show.")
-def tides_storm_v2(ctx, timeframe, params):
-    return _storm(ctx, params, fed_from_table=True)
+def market_today(ctx) -> pd.Timestamp:
+    """The current day (18 Dec 2026), midnight UTC of the date in the market's own time zone: New York for shares,
+    commodities and forex (their releases and sessions run on New York time), UTC for crypto."""
+    from . import market_hours as mh
+
+    market = mh.market_of(ctx.kind, ctx.asset_id) or ("equity" if ctx.kind == "equity" else "crypto")
+    now = pd.Timestamp(ctx.now)
+    now = now.tz_localize("UTC") if now.tzinfo is None else now
+    date = now.tz_convert(mh.NEW_YORK).date() if market != "crypto" else now.tz_convert("UTC").date()
+    return pd.Timestamp(date).tz_localize("UTC")
 
 
-def _storm(ctx, params, fed_from_table: bool):
+def _storm(ctx, params):
     row, day, problem = _row(ctx)
     if problem:
         return problem
     loaded = ctx.tides()
-    # The day of this close (13 Dec 2026): the day of the newest daily close by ctx.now, from each market's own hours
-    # (New York date for stocks, UTC otherwise). target_day() picks which Tides row a close may read (for stocks the
-    # session before), which is not "today": using it said "CPI tomorrow" on the evening of CPI day.
-    from . import market_hours as mh
-
-    market = mh.market_of(ctx.kind, ctx.asset_id) or ("equity" if ctx.kind == "equity" else "crypto")
-    # no settle wait here: a replay's clock sits exactly on the close, a live run's a few minutes after it
-    last = mh.latest_close("1D", ctx.now + mh.SETTLE_BY_MARKET.get(market, mh.SETTLE), market) - pd.Timedelta(seconds=1)
-    if market == "equity":
-        ref = pd.Timestamp(last.tz_convert(mh.NEW_YORK).date()).tz_localize("UTC")
-    else:
-        ref = last.normalize()
+    ref = market_today(ctx)
     future = {}
     today = []
-    if fed_from_table:
-        import central_banks
+    import central_banks
 
-        fed = central_banks.next_decision("Fed", ref.date())
-        if fed.get("date") == ref.date():
-            today.append("fed")
-            fed = central_banks.next_decision("Fed", ref.date() + pd.Timedelta(days=1))
-        if not fed.get("date"):
-            return SignalResult(ref={}, subject=ctx.subject, status=INSUFFICIENT,
-                                notes=["The Fed's next decision date was not yet published."])
-        future["fed"] = (fed["date"] - ref.date()).days
+    fed = central_banks.next_decision("Fed", ref.date())
+    if fed.get("date") == ref.date():
+        today.append("fed")
+        fed = central_banks.next_decision("Fed", ref.date() + pd.Timedelta(days=1))
+    if not fed.get("date"):
+        return SignalResult(ref={}, subject=ctx.subject, status=INSUFFICIENT,
+                            notes=["The Fed's next decision date was not yet published."])
+    future["fed"] = (fed["date"] - ref.date()).days
     for kind, when in loaded.get("events") or []:
         name = EVENT_NAMES.get(kind)
-        if not name or (fed_from_table and name == "fed"):
+        if not name or name == "fed":
             continue
         d = _utc(when)
         if d == ref:
@@ -232,15 +223,14 @@ def _storm(ctx, params, fed_from_table: bool):
         return SignalResult(ref={}, subject=ctx.subject, status=MISSING,
                             notes=["No scheduled major release is known after this close."])
     nearest = min(future, key=lambda k: (future[k], k))
-    close_at = ref + (pd.Timedelta(days=1) if ctx.kind != "equity" else pd.Timedelta(hours=21))
+
     value = {
         "warning": future[nearest] <= params["days"], "days_to_next": future[nearest], "next": nearest,
         "days_to_fed": future.get("fed"), "days_to_cpi": future.get("cpi"), "days_to_jobs": future.get("jobs"),
         "released_today": bool(today), "today": sorted(today)[0] if today else None,
     }
-    source = ("Federal Reserve calendar (central-bank table) and BLS release schedules" if fed_from_table
-              else "Federal Reserve and BLS release schedules")
+    source = "Federal Reserve calendar (central-bank table) and BLS release schedules"
     return SignalResult(ref={}, subject=ctx.subject, status=OK, confirmation=CONFIRMED, value=value,
-                        observed_at=iso(min(close_at, ctx.now)), available_at=iso(min(close_at, ctx.now)),
+                        observed_at=iso(ctx.now), available_at=iso(ctx.now),
                         evidence={"events_known": len(loaded.get("events") or [])},
                         provenance=[source], notes=[])
