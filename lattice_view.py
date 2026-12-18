@@ -353,7 +353,7 @@ def _try(st, supabase, model: dict, assets, can_save: bool) -> None:
             kind, aid = pick.split(":", 1)
             ctx = sl.DataContext(kind, aid, sentiment_loader=loaders.sentiment_loader(supabase),
                                  options_loader=loaders.options_loader(supabase))
-            result = sg.evaluate_group(le.to_document(model), ctx)
+            result = sg.evaluate_group(sg.settings.plain_for(le.to_document(model), "group", ctx), ctx)
             score = (result.get("score") or {}).get("value")
             outcome = (result.get("outcome") or {})
             st.markdown(t("**{name}**: score {score}", name=names[pick],

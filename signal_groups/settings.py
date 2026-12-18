@@ -352,3 +352,11 @@ def plain_for(doc: dict, part: str, ctx=None, chart: str | None = None, directio
         from .evaluate import market_of
         market = market_of(ctx)
     return settle_set(doc, chart, direction, market)
+
+
+def plain_for_asset(doc: dict, part: str, kind: str, asset_id: str, chart: str | None = None,
+                    direction: str = "long") -> dict:
+    """plain_for when there is no context yet: the market comes from the asset itself."""
+    from types import SimpleNamespace
+    from .evaluate import market_of
+    return plain_for(doc, part, SimpleNamespace(kind=kind, asset_id=asset_id), chart, direction)

@@ -58,7 +58,8 @@ def _group_values(doc: dict, frame, kind: str, aid: str, dates: list[str]) -> li
     for day in dates:
         try:
             ctx, _last = set_history.context_at(frame, kind, pd.Timestamp(day, tz="UTC"), aid)
-            res = evaluate_group(doc, ctx)
+            from signal_groups import settings as st
+            res = evaluate_group(st.plain_for(doc, "group", ctx), ctx)
             value = ((res.get("score") or {}).get("value"))
             out.append(None if value is None else round(max(-1.0, min(1.0, float(value))) * 100.0, 1))
         except Exception:

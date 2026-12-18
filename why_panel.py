@@ -172,7 +172,7 @@ def trend(spec: dict, frame, kind: str, asset_id: str, subject_context=None, day
         out["dates"].append(pd.Timestamp(day).strftime("%Y-%m-%d"))
         try:
             if spec["part"] == "groups":
-                result = sg.evaluate_group(doc, ctx)
+                result = sg.evaluate_group(sg.settings.plain_for(doc, "group", ctx), ctx)
                 out["scores"].append(v2.percent((result.get("score") or {}).get("value")))
                 for m in result.get("members") or []:
                     part = m.get("contribution") if m.get("state") == "observed" else None
@@ -180,7 +180,7 @@ def trend(spec: dict, frame, kind: str, asset_id: str, subject_context=None, day
             else:
                 import prism
 
-                result = sg.evaluate_set(doc, ctx, subject_context=subject_context)
+                result = sg.evaluate_set(sg.settings.plain_for(doc, "set", ctx), ctx, subject_context=subject_context)
                 out["answers"].append(prism.row("", result, "")["answer"])
         except Exception:
             out["scores"].append(None) if spec["part"] == "groups" else out["answers"].append("unknown")
@@ -247,9 +247,11 @@ def items(specs: list[dict], ctx, readings: dict, subject_context=None, backgrou
                 out.append(background_item(spec, background.get(spec["key"])))
                 continue
             elif spec["part"] == "groups":
-                item = group_item(spec, sg.evaluate_group(spec["doc"], ctx), readings)
+                item = group_item(spec, sg.evaluate_group(sg.settings.plain_for(spec["doc"], "group", ctx), ctx),
+                                  readings)
             else:
-                item = set_item(spec, sg.evaluate_set(spec["doc"], ctx, subject_context=subject_context))
+                item = set_item(spec, sg.evaluate_set(sg.settings.plain_for(spec["doc"], "set", ctx), ctx,
+                                                      subject_context=subject_context))
             if frame is not None:
                 try:
                     with_trend(item, trend(spec, frame, kind, asset_id, subject_context))

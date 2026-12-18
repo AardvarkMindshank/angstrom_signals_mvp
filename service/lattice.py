@@ -164,7 +164,7 @@ def group_try(db, model_raw, kind: str, aid: str, lang: str) -> dict:
         model = le.clean_model(model_raw)
         ctx = sl.DataContext(kind, aid, sentiment_loader=loaders.sentiment_loader(db), options_loader=loaders.options_loader(db),
                              derivatives_loader=loaders.derivatives_loader(db), news_loader=loaders.news_loader(db))
-        result = sg.evaluate_group(le.to_document(model), ctx)
+        result = sg.evaluate_group(sg.settings.plain_for(le.to_document(model), "group", ctx), ctx)
         score = (result.get("score") or {}).get("value")
         outcome = result.get("outcome") or {}
         return {"score": None if score is None else round(score * 100), "label": outcome.get("label"),
