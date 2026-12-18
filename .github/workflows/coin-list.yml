@@ -1,5 +1,6 @@
 # Builds the monthly research coin list (research_coin_list.py) from Binance's public archive, which the build sandbox
-# can't reach. Runs when the builder changes on the work branch, or by hand. The list is saved as a run artifact.
+# can't reach. Runs when the builder changes on the work branch, or by hand. The list is saved as a run artifact and
+# on the reports branch (coin_list/<time>).
 name: coin-list
 on:
   workflow_dispatch:
@@ -7,7 +8,7 @@ on:
     branches: [fixes-signals-2]
     paths: [research_coin_list.py, .github/workflows/coin-list.yml]
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -22,9 +23,13 @@ jobs:
         run: |
           set -o pipefail
           pip install -q pandas requests
-          python research_coin_list.py out/coin_list 2>&1 | tail -n 120 | tee -a "$GITHUB_STEP_SUMMARY"
+          mkdir -p out/coin_list
+          python research_coin_list.py out/coin_list 2>&1 | tee out/coin_list/build.log
+          tail -n 120 out/coin_list/build.log >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
           name: coin-list
           path: out/coin_list
           retention-days: 30
+      - name: Save to reports branch
+        run: bash .github/scripts/save_to_reports.sh "coin_list/$(date -u +%Y-%m-%d_%H%M)" out/coin_list

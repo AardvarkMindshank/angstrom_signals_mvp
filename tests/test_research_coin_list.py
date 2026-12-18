@@ -178,3 +178,78 @@ def test_entries_carry_ratio_and_tiers():
     got = rc.month_list(_coins(daily), MONTH, {"BTC"}, lambda *_: {"quiet": 0.0, "p10": 500_000, "counted": 168})
     e = got["coins"][0]
     assert e["ratio"] == 1.0 and e["tiers"] == ["swing", "day"] and e["pair"] == "BTCUSDT"
+
+
+# ---------------------------------------------------------------- quant re-check, 19 Dec 2026 (made-up tickers)
+
+def test_map_check_flags_a_wrong_ratio_as_real_booleans(monkeypatch):
+    import json
+    monkeypatch.setattr(rc, "SYMBOL_MAP", [("WRQ", "WRZ", 1 / 25, "2020-07-01")])   # true swap is 1:60
+    daily = {"BTCUSDT": _frame("2019-01-01", 731, close=10_000),
+             "WRQUSDT": _frame("2019-01-01", 547, close=6.0),
+             "WRZUSDT": _frame("2020-07-01", 92, close=0.1)}
+    ck = rc.map_checks(_coins(daily))[0]
+    assert ck["ok"] is False and isinstance(ck["step"], float)
+    assert json.loads(json.dumps(ck, default=rc._plain))["ok"] is False
+
+
+def test_unknown_types_are_refused_in_the_frozen_file():
+    import json
+    import numpy as np
+    import pytest
+    assert json.dumps({"ok": np.bool_(False)}, default=rc._plain) == '{"ok": false}'
+    with pytest.raises(TypeError):
+        json.dumps({"t": pd.Timestamp("2020-01-01")}, default=rc._plain)
+
+
+def test_no_hours_left_skips_the_hourly_check_and_no_data_has_its_own_reason():
+    daily = {"BTCUSDT": _frame("2019-01-01", 731, close=10_000), "AAAUSDT": _frame("2019-01-01", 731)}
+    got = rc.month_list(_coins(daily), MONTH, {"BTC"}, lambda *_: {"quiet": None, "p10": None, "counted": 0})
+    assert "AAA" in _names(got) and "AAA" in got["hourly_check_skipped"]
+    none = rc.month_list(_coins(daily), MONTH, {"BTC"}, lambda *_: {"quiet": None, "p10": None, "counted": 168},
+                         previous={"AAA"})
+    assert none["left"] == {"AAA": "rule 5: no hourly data"}
+
+
+def test_a_flat_halt_candle_is_a_pause_not_a_lost_coin(monkeypatch):
+    monkeypatch.setattr(rc, "SYMBOL_MAP", [("HLQ", "HLQ", 0.01, "2020-12-20")])
+    f = _frame("2019-01-01", 731)
+    halt = [pd.Timestamp(d, tz="UTC") for d in ("2020-12-18", "2020-12-19")]
+    f.loc[halt, ["quote_volume", "volume", "trades"]] = 0.0               # the archive printed flat candles
+    coins = _coins({"BTCUSDT": _frame("2019-01-01", 731, close=10_000), "HLQUSDT": f})
+    assert set(halt) <= coins["HLQ"]["pause"]
+    assert "HLQ" in _names(rc.month_list(coins, MONTH, {"BTC"}, _ok))
+
+
+def test_hours_join_across_pairs_and_skip_gaps_and_pauses():
+    want = rc.week_hours(MONTH)
+    a = pd.DataFrame({"trades": 5.0, "volume": 1.0, "quote_volume": 300_000.0}, index=want[:84])
+    b = pd.DataFrame({"trades": 5.0, "volume": 1.0, "quote_volume": 300_000.0}, index=want[84:160])
+    btc = pd.DataFrame({"trades": 9.0}, index=want[:164])                 # last 4 hours missing everywhere
+    gaps = rc.exchange_gaps(btc, MONTH)
+    assert len(gaps) == 4
+    got = rc.joined_hour_stats([a, b], MONTH, gaps, set())
+    assert got["counted"] == 164 and abs(got["quiet"] - 4 / 164) < 1e-9
+    paused = rc.joined_hour_stats([a, b], MONTH, gaps, {want[-1].normalize()})
+    assert paused["counted"] == 144                                       # the last day's 24 hours (gaps inside it)
+    empty = rc.joined_hour_stats([pd.DataFrame(columns=["trades", "volume", "quote_volume"])], MONTH, set(), set())
+    assert empty["quiet"] is None and empty["counted"] == 168
+
+
+def test_segments_give_the_price_schedule(monkeypatch):
+    monkeypatch.setattr(rc, "SYMBOL_MAP", [("SGQ", "SGQ", 1000.0, "2020-07-01"), ("SGQ", "SGZ", 1.0, "2020-10-01")])
+    daily = {"BTCUSDT": _frame("2019-01-01", 731, close=10_000),
+             "SGQUSDT": _frame("2020-01-01", 274, close=0.001),
+             "SGZUSDT": _frame("2020-10-01", 30, close=1.0)}
+    segs = rc.segments(_coins(daily)["SGZ"])
+    assert [(s["from"], s["pair"], s["ratio"]) for s in segs] == [
+        ("2020-01-01", "SGQUSDT", 1000.0), ("2020-07-01", "SGQUSDT", 1.0), ("2020-10-01", "SGZUSDT", 1.0)]
+
+
+def test_a_likely_missing_rename_is_reported():
+    daily = {"BTCUSDT": _frame("2019-01-01", 731, close=10_000), "OLDXUSDT": _frame("2019-01-01", 715)}
+    coins = _coins(daily)
+    lists = [{"month": "2021-01", "left": {"OLDX": "rule 1: no USDT trade on the last day"}}]
+    first = {"NEWXUSDT": pd.Timestamp("2020-12-20", tz="UTC"), "FARUSDT": pd.Timestamp("2020-06-01", tz="UTC")}
+    got = rc.rename_candidates(lists, coins, first)
+    assert got == [{"month": "2021-01", "coin": "OLDX", "last_day": "2020-12-15", "new_pairs": ["NEWXUSDT"]}]
