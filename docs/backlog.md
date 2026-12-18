@@ -35,6 +35,17 @@ and approved by Angus before anything is changed.
   %K cuts).
 - website/features.html still says "money flow" and "the Stochastic on OHLC4" (public site: change with Angus's
   approval).
+- Upkeep (code review, 18 Dec 2026): `exchange_calendars` is pinned at 4.13.4 (requirements.txt and
+  requirements-research.lock). One-off market closures (e.g. a day of mourning) only arrive in package updates, so a
+  stale pin shows that day as "Prices missing" in Session levels. Bump it every quarter, as a self-heal routine item.
+  Before the first bump (quant review, 18 Dec 2026): the certification hash covers our code, not package versions, so
+  a bump would change Session levels while the record still reads "current". Add the `exchange_calendars` version to
+  the certification hash, or make every bump re-run certification.
+- Session levels evidence (quant review, 18 Dec 2026): `trading_day_start` is the first candle present, so missing
+  opening candles shift it later. Work it out from the session table instead (exact and still safe). Certified file:
+  do it with the next certification run.
+- Outcome labels "Unknown", "Vetoed" and "Not used here" are stored in English in Group results (signal_groups/outcomes.py
+  RESERVED); translate them where they are shown when the Groups page is rebuilt.
 
 ## Possible future developments (Angus, 13 Dec 2026)
 - **Groups that scale one reading by another** (multiplying). Useful for: volume-weighted moves, trusting trend

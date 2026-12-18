@@ -30,6 +30,7 @@ def datasets(prices: str | None, days: int):
     from signal_library import certify as cf
 
     out = [cf.synthetic_crypto(days=days, seed=11), cf.synthetic_equity(days=days, seed=23)]
+    out += [cf.synthetic_forex(seed=31), cf.synthetic_commodity(seed=37)]      # 18 Dec 2026: session signals
     out += cf.synthetic_flows(seed=5)
     out += cf.synthetic_sentiment(seed=9)
     out += cf.synthetic_options(seed=11)

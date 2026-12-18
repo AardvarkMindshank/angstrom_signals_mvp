@@ -23,7 +23,7 @@ from .signals_candles import _ok, _r, wilder_atr
 from .signals_basic import NO_VOLUME, closed_candles, no_volume
 from .swings import pivots
 
-ANCHORS = ("swing_low", "swing_high", "week", "month", "year")
+ANCHORS = ("swing_low", "swing_high", "week", "month", "year", "day")   # day: 18 Dec 2026
 
 
 def _insufficient(ctx, note: str) -> SignalResult:
@@ -172,12 +172,12 @@ def vwap_from(frame: pd.DataFrame, start: int) -> pd.Series:
     id="level.avwap", version=1, name="Anchored VWAP", category="structure",
     output=OBSERVATION, unit="mixed (labelled fields)", scope=SCOPE_ASSET, timeframes=TIMEFRAMES, requires=("candles",),
     params={"anchor": Param("swing_low", "choice", choices=ANCHORS,
-                            doc="where the average starts: the last swing low or high, or the start of the week, month "
-                                "or year"),
+                            doc="where the average starts: the last swing low or high, the start of the trading day "
+                                "(intraday candles), or the start of the week, month or year"),
             "swing": Param(5, "int", 2, 30, doc="candles each side that make a swing low or high")},
     calculation=("From the anchor candle to the last closed candle: VWAP = sum of typical price ((high + low + close) "
                  "/ 3) x volume over the sum of volume. Anchors: swing_low / swing_high = the last swing low / high "
-                 "confirmed by `swing` candles each side (as the structure signals); week, month, year = the first "
+                 "confirmed by `swing` candles each side (as the structure signals); day = the first candle of the judged candle's trading day (signal_library/sessions.py: the UTC day for crypto, the regular session for US shares, the day ending 17:00 New York for forex and CME futures; intraday candles only, 4-hour for crypto only); week, month, year = the first "
                  "candle of the current calendar week (Monday), month or year, UTC. On the last closed candle: "
                  "position = the close above or below the VWAP; distance in % and in ATR(14); crossed_up = the "
                  "previous close was below its VWAP and this one is above, crossed_down the reverse; retest_from_above "
@@ -193,13 +193,26 @@ def vwap_from(frame: pd.DataFrame, start: int) -> pd.Series:
 )
 def anchored_vwap(ctx, timeframe, params):
     anchor, swing = params["anchor"], params["swing"]
+    if anchor == "day":
+        market, s = market_and_session(ctx)
+        if timeframe not in STEP or (timeframe == "4h" and market != "crypto"):
+            return _insufficient(ctx, "The day anchor is for intraday candles (4-hour for crypto only).")
+        if s is None:
+            return _insufficient(ctx, "No session times for this asset.")
     frame, loaded, failed = closed_candles(ctx, timeframe, max(30, swing * 4 + 2))
     if failed:
         return failed
     frame = frame.astype({k: float for k in ("open", "high", "low", "close")})
     if "volume" not in frame.columns:
         return _insufficient(ctx, NO_VOLUME)
-    start = anchor_index(frame, anchor, swing)
+    if anchor == "day":
+        from . import sessions
+        days = sessions.trading_day(frame.index, s)
+        if pd.isna(days.iloc[-1]):
+            return _insufficient(ctx, "The last closed candle is outside the trading session.")
+        start = int(np.flatnonzero((days == days.iloc[-1]).to_numpy())[0])
+    else:
+        start = anchor_index(frame, anchor, swing)
     if start is None:
         return _insufficient(ctx, f"No {anchor.replace('_', ' ')} to start from.")
     if no_volume(frame, start):                # forex: never a plain average dressed up as a VWAP (13 Dec 2026)
@@ -314,3 +327,183 @@ def volume_profile(ctx, timeframe, params):
     return _ok(ctx, loaded, timeframe, frame, value, {"lookback": lookback, "rows": rows, "value_area": area,
                                                        "range_low": _r(vp["low"]), "range_high": _r(vp["high"]),
                                                        "atr_14": _r(atr)})
+
+
+# ----------------------------------------------------------------------------------------------- session levels
+
+STEP = {"15m": 15, "30m": 30, "1h": 60, "4h": 240}
+
+
+def market_and_session(ctx):
+    """(market, sessions.Session or None) for the asset being read."""
+    from . import sessions
+    from .market_hours import market_of
+    from .signals_trend import _market
+    market = "crypto" if ctx.kind == "crypto" else _market(ctx)
+    # market_of is None for shares on other exchanges: their hours aren't in the table, so no session
+    return market, (sessions.session_for(market, ctx.asset_id) if market_of(ctx.kind, ctx.asset_id) else None)
+
+
+def day_end_utc(s, day) -> pd.Timestamp:
+    """When this trading day ends, in UTC (shares: 16:00 or the early close)."""
+    from . import sessions
+    day = pd.Timestamp(day).normalize()
+    early = sessions.early_close(s, day)
+    if early is not None:
+        return early
+    if s.day_end.hour == 0 and s.day_end.minute == 0:
+        return pd.Timestamp(day + pd.Timedelta(days=1), tz=s.tz).tz_convert("UTC")
+    return pd.Timestamp(f"{day:%Y-%m-%d} {s.day_end:%H:%M}", tz=s.tz).tz_convert("UTC")
+
+
+def session_days(ctx, frame: pd.DataFrame, s, timeframe: str):
+    """(trading day of each candle, today, prior day, note): today = the trading day of the judged candle unless its
+    last candle has closed, in which case that day is the prior day and today is None. note: why it can't be read."""
+    from . import sessions
+    days = sessions.trading_day(frame.index, s)
+    keep = days.notna()
+    if not keep.any() or not keep.iloc[-1]:
+        return days, None, None, "The last closed candle is outside the trading session."
+    judged = days.iloc[-1]
+    idx = frame.index if frame.index.tz is not None else frame.index.tz_localize("UTC")
+    closes_at = idx[-1] + pd.Timedelta(minutes=STEP[timeframe])
+    finished = closes_at >= day_end_utc(s, judged)
+    seen = sorted(set(days[keep]))
+    if finished:
+        today, prior = None, judged
+    else:
+        earlier = [d for d in seen if d < judged]
+        today, prior = judged, (earlier[-1] if earlier else None)
+    if prior is None:
+        return days, today, None, "No complete earlier trading day in the prices."
+    if prior != judged:            # every trading day between the prior day and today must be in the prices
+        expected = [d for d in sessions.expected_days(s, prior, judged) if prior < d < judged]
+        missing = [d for d in expected if d not in set(seen)]
+        if missing:
+            return days, today, prior, f"Prices missing for {missing[0]:%Y-%m-%d}: the prior day can't be told."
+    if s.name in ("crypto", "US shares"):    # sessions of known length: the prior day must have every candle
+        step = STEP[timeframe]
+        if s.name == "crypto":
+            want = 1440 // step
+        else:
+            minutes = int((day_end_utc(s, prior) - sessions.main_open_utc(s, prior)).total_seconds() // 60)
+            want = -(-minutes // step)
+        have = int((days == prior).sum())
+        if have < want:
+            return days, today, prior, (f"Prices for {prior:%Y-%m-%d} are incomplete ({have} of {want} candles): "
+                                        "the prior day can't be told.")
+    return days, today, prior, None
+
+
+@signal(
+    id="levels.session", version=1, name="Session levels", category="structure",
+    output=OBSERVATION, unit="mixed (labelled fields)", scope=SCOPE_ASSET, timeframes=("15m", "30m", "1h", "4h"),
+    requires=("candles",),
+    params={"opening_minutes": Param(30, "choice", choices=(15, 30, 60),
+                                     doc="length of the opening range from the main session open")},
+    calculation=("On intraday candles, by trading day (signal_library/sessions.py: crypto the UTC day; US shares "
+                 "09:30-16:00 New York; forex and CME energy and metals the day ending 17:00 New York; grains 13:20 "
+                 "Chicago; softs per product; holidays and early closes from the exchange calendars). Today = the "
+                 "trading day of the judged candle; once that day's last candle has closed it becomes the prior day "
+                 "and today's fields are Unknown. prior_high, prior_low, prior_close: the last complete trading day "
+                 "(shares: the official close, from the daily candle, once it has closed). open: today's first "
+                 "candle's open; gap_pct = open / prior_close - 1 (and gap_atr in ATR(14)). or_high, or_low: the high "
+                 "and low of the first `opening_minutes` from the main session open (the share open, 08:00 London for "
+                 "forex, each futures product's day-session open, 00:00 UTC for crypto as a convention), Unknown "
+                 "until that window has closed, and Unknown when the open isn't on a candle boundary or the window "
+                 "isn't a whole number of candles. or_break: the first close beyond the opening range after it "
+                 "closed (up, down or none; the first only); or_break_ago: candles since it (0 = the last closed "
+                 "candle). position_prior: the close above, inside or below the prior day's range. Distances from the "
+                 "close to each level in % and ATR(14). A trading day the calendar expects but the prices lack makes "
+                 "it Unknown."),
+    interpretation=("The levels day traders watch: yesterday's high, low and close, today's gap, and the opening range "
+                    "and its first break. Descriptive; not a forecast."),
+    limitations=("Intraday only. 4-hour candles: crypto only (elsewhere they cross the trading day). Forex and "
+                 "commodity days end 17:00 New York, so prior_* differ from the app's UTC daily candle. Metals' "
+                 "opens (08:10-08:30) fall on no candle boundary, so they have no opening range. Free intraday "
+                 "history starts inside the protected period, so it is certified on synthetic prices only."),
+    polarity="or_break up = closed above the opening range",
+)
+def session_levels(ctx, timeframe, params):
+    from . import sessions
+    om = int(params["opening_minutes"])
+    market, s = market_and_session(ctx)
+    if s is None:
+        return _insufficient(ctx, "No session times for this asset.")
+    if timeframe == "4h" and market != "crypto":
+        return _insufficient(ctx, "4-hour candles cross the trading day here: use 1 hour or less.")
+    frame, loaded, failed = closed_candles(ctx, timeframe, 30)
+    if failed:
+        return failed
+    frame = frame.astype({k: float for k in ("open", "high", "low", "close")})
+    days, today, prior, note = session_days(ctx, frame, s, timeframe)
+    if note:
+        return _insufficient(ctx, note)
+    p = frame[days == prior]
+    close = float(frame["close"].iloc[-1])
+    atr = _num(wilder_atr(frame, 14).iloc[-1])
+    prior_close = float(p["close"].iloc[-1])
+    if s.regular_only:                                   # shares: the official close from the daily candle
+        daily = ctx.candles("1D")
+        from .signals_basic import confirmed_frame
+        dframe = confirmed_frame(daily) if not daily.get("error") else None
+        if dframe is not None and not dframe.empty:
+            didx = dframe.index if dframe.index.tz is not None else dframe.index.tz_localize("UTC")
+            # daily candles are labelled by their date (midnight UTC, or midnight New York = 04:00/05:00 UTC)
+            on = dframe[didx.tz_convert("UTC").normalize().tz_localize(None) == prior]
+            if not on.empty:
+                prior_close = float(on["close"].iloc[-1])
+    value = {"prior_high": _r(float(p["high"].max())), "prior_low": _r(float(p["low"].min())),
+             "prior_close": _r(prior_close), "open": None, "gap_pct": None, "gap_atr": None,
+             "or_high": None, "or_low": None, "or_break": None, "or_break_ago": None}
+    hi, lo = value["prior_high"], value["prior_low"]
+    value["position_prior"] = None if today is None else "above" if close > hi else "below" if close < lo else "inside"
+    notes = []
+    if today is not None:
+        t = frame[days == today]
+        open_ = float(t["open"].iloc[0])
+        value["open"] = _r(open_)
+        value["gap_pct"] = _r((open_ / prior_close - 1) * 100) if prior_close else None
+        value["gap_atr"] = _r((open_ - prior_close) / atr) if atr else None
+        start = sessions.main_open_utc(s, today)
+        step = STEP[timeframe]
+        if start is None or om % step or not sessions.on_boundary(s, step, today):
+            notes.append("No opening range here: the session open isn't on a candle boundary for this timeframe, "
+                         "or the range isn't a whole number of candles.")
+        else:
+            idx = t.index if t.index.tz is not None else t.index.tz_localize("UTC")
+            end = start + pd.Timedelta(minutes=om)
+            window = t[(idx >= start) & (idx < end)]
+            last_close_at = idx[-1] + pd.Timedelta(minutes=step)
+            if len(window) == om // step and last_close_at >= end:
+                orh, orl = float(window["high"].max()), float(window["low"].min())
+                value["or_high"], value["or_low"] = _r(orh), _r(orl)
+                after = t[idx >= end]
+                value["or_break"], value["or_break_ago"] = "none", None
+                for i, (_, row) in enumerate(after.iterrows()):
+                    if row["close"] > orh or row["close"] < orl:
+                        value["or_break"] = "up" if row["close"] > orh else "down"
+                        value["or_break_ago"] = len(after) - 1 - i
+                        break
+            elif last_close_at < end:
+                notes.append("The opening range hasn't closed yet.")
+            else:
+                notes.append("Candles missing inside the opening range.")
+    for name in ("prior_high", "prior_low", "prior_close", "or_high", "or_low"):
+        level = value[name]
+        value[f"to_{name}_pct"], value[f"to_{name}_atr"] = _dist(close, level, atr) if level is not None else (None, None)
+    if s.open_is_convention:
+        notes.append("Crypto has no session open: the opening range starts at 00:00 UTC, a convention.")
+    # Each day as the open time of its first candle (UTC), not as a calendar date: a forex or futures trading day
+    # begins the evening before its date, so "2024-06-28" would read as later than a cutoff at 22:00 UTC on the 27th
+    # (replay integrity, 18 Dec 2026).
+    idx = frame.index if frame.index.tz is not None else frame.index.tz_localize("UTC")
+
+    def began(day):
+        rows = idx[(days == day).to_numpy()] if day is not None else idx[:0]
+        return rows[0].tz_convert("UTC").isoformat() if len(rows) else None
+    result = _ok(ctx, loaded, timeframe, frame, value, {"session": s.name, "trading_day_start": began(today or prior),
+                                                        "prior_day_start": began(prior), "opening_minutes": om,
+                                                        "atr_14": _r(atr)})
+    result.notes = list(result.notes or []) + notes
+    return result

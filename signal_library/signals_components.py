@@ -118,11 +118,14 @@ SPECS = (
      "Where price sits relative to the cloud. The standard score (Trend reading) is 0 inside the cloud and "
      "grows with distance outside it, averaged with the Tenkan-Kijun gap (both scaled by 3 ATRs).",
      "The cloud is plotted 26 candles ahead from past prices; it needs about 78 candles of history."),
-    ("rsi.level", "rsi", _natives_rsi, "RSI (14)", "momentum", "0-100",
-     "Relative Strength Index over 14 candles.",
-     "How strongly recent closes have risen versus fallen. Standard score (Stretch reading): "
-     "(RSI - 50) / 30, clipped to -1..+1 (80 = +1, 20 = -1).",
-     "Stays stretched for long periods in strong trends."),
+    ("rsi.level", "rsi", _natives_rsi, "RSI", "momentum", "0-100",
+     "Relative Strength Index over `length` candles (Wilder's averages, as TradingView's ta.rsi); 14 by default. "
+     "The standard score is given for length 14 only (the Stretch reading uses 14).",
+     "How strongly recent closes have risen versus fallen. With 14, 70 and 30 are the usual overbought and oversold "
+     "lines; with a short length (2 or 3) the practice is 90 and 10 (95 and 5), used inside a longer trend, to find "
+     "short pullbacks. Standard score (Stretch reading, length 14 only): (RSI - 50) / 30, clipped to -1..+1 "
+     "(80 = +1, 20 = -1).",
+     "Stays stretched for long periods in strong trends; a short length swings between the extremes often."),
     ("bollinger.position", "bollinger", _natives_bollinger, "Bollinger Bands (20, 2)", "momentum",
      "mixed (labelled fields)",
      "Where the close sits between the 20-candle Bollinger bands (2 standard deviations): 0 = lower band, 1 = upper "
@@ -153,11 +156,37 @@ SPECS = (
 )
 
 
+# Settings some of these signals take (18 Dec 2026, Angus approved: RSI length, for short pullbacks such as RSI 2).
+# At the default the signal reads exactly as before, through signals_v2; other values are its own calculation.
+PARAMS = {"rsi.level": {"length": Param(14, "int", 2, 50, doc="candles in the RSI (14 is the usual; 2 or 3 for "
+                                                              "short pullbacks)", added_later=True)}}
+
+
+def _rsi_length(ctx, timeframe, length, name):
+    """RSI over a length other than 14: ta_core.rsi (TradingView's ta.rsi) on the closed candles; no standard score."""
+    frame, loaded, failed = closed_candles(ctx, timeframe, max(MIN_CANDLES, length + 1))
+    if failed:
+        return failed
+    value = _num(ta_core.rsi(frame["close"].astype(float), length).iloc[-1])
+    if value is None:
+        return SignalResult(ref={}, subject=ctx.subject, status=INSUFFICIENT,
+                            notes=[f"{name}: not enough closed candles for a {length}-candle RSI."])
+    observed, available = bar_times(ctx, loaded, timeframe, frame.index[-1])
+    return SignalResult(ref={}, subject=ctx.subject, status=OK, confirmation=CONFIRMED,
+                        value={"rsi": round(value, 6), "standard_score": None}, observed_at=observed,
+                        available_at=available, evidence={"length": length, "formula": "ta_core.rsi"},
+                        provenance=[loaded.get("source") or YAHOO],
+                        notes=["No standard score: it is defined for the 14-candle RSI only."])
+
+
 def _make(spec):
     signal_id, component, natives, name, category, unit, calculation, interpretation, limitations = spec
     fn = v2.COMPONENT_FUNCTIONS[component]
+    params_of = PARAMS.get(signal_id, {})
 
     def compute(ctx, timeframe, params):
+        if signal_id == "rsi.level" and int(params.get("length", 14)) != 14:
+            return _rsi_length(ctx, timeframe, int(params["length"]), name)
         frame, loaded, failed = closed_candles(ctx, timeframe, MIN_CANDLES)
         if failed:
             return failed
@@ -184,7 +213,7 @@ def _make(spec):
     compute.__name__ = signal_id.replace(".", "_")
     REGISTRY.register(SignalDefinition(
         id=signal_id, version=1, name=name, category=category, output=OBSERVATION, unit=unit, scope=SCOPE_ASSET,
-        timeframes=TIMEFRAMES, requires=("candles",), compute=compute,
+        timeframes=TIMEFRAMES, requires=("candles",), compute=compute, params=params_of,
         calculation=calculation + " " + STANDARD_TEXT.format(name=name, fn=fn.__name__, reading=READING_OF[component]),
         interpretation=interpretation + " Descriptive; not a forecast.",
         limitations=limitations + " On timeframes other than 1D the standard score is daily-derived scaling.",

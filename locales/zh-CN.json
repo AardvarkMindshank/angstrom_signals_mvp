@@ -1281,7 +1281,6 @@
   "Chaikin Money Flow": "Chaikin Money Flow",
   "Where candles close within their range, weighted by volume. Unlike OBV (whole-candle direction) it uses the close's position in the range, so it can differ from price direction. The coverage audit found it more distinct from the existing readings than OBV; predictive value is unproven.": "K 线在其区间内的收盘位置，按成交量加权。与 OBV（整根 K 线的方向）不同，它使用收盘价在区间中的位置，因此可能与价格方向不同。覆盖度审查发现它与现有读数的区别比 OBV 更大；其预测价值未经证实。",
   "Relative volume": "相对成交量",
-  "How busy the last candle was compared with usual. 2.0 = twice the normal volume.": "最近一根 K 线相对平常有多活跃。2.0 = 正常成交量的两倍。",
   "Double top": "双顶",
   "Double bottom": "双底",
   "Time left until this candle closes": "距这根 K 线收盘的剩余时间",
@@ -4514,7 +4513,6 @@
   "Bollinger Bands (20, 2)": "布林带（20, 2）",
   "Near 1: at the upper band. A compressed band (the squeeze) means unusually quiet trading; it says nothing about which way a later move goes. Standard score (Stretch reading): tanh(2 x (position - 0.5)). Descriptive; not a forecast.": "接近 1：位于上轨。布林带收窄（挤压）表示交易异常清淡；它并不说明之后的走势会朝哪个方向。标准分数（Stretch 读数）：tanh(2 x (位置 - 0.5))。仅为描述；不是预测。",
   "How large the recent move is for this asset, in its own typical moves: about 1 is ordinary, 2 or more is large, 3 or more is extreme. Descriptive; not a forecast.": "近期涨跌对该资产而言有多大，以其自身的典型波动计：约 1 为普通，2 或以上为大，3 或以上为极端。仅为描述；不是预测。",
-  "How strongly recent closes have risen versus fallen. Standard score (Stretch reading): (RSI - 50) / 30, clipped to -1..+1 (80 = +1, 20 = -1). Descriptive; not a forecast.": "近期收盘上涨相对下跌的强度。标准分数（Stretch 读数）：(RSI - 50) / 30，限制在 -1..+1（80 = +1，20 = -1）。仅为描述；不是预测。",
   "Whether the asset is moving more than usual: the percentile compares with up to the last 252 candles (about a year of stock trading days, 8 months of crypto days), the ratio with the last few weeks. The asset page's volatility box reads the percentile. Descriptive.": "该资产的波动是否大于平常：百分位与最多最近 252 根K线比较（约为股票一年的交易日、加密货币 8 个月的天数），比率与最近几周比较。资产页面的波动率框显示百分位。仅为描述。",
   "Where price sits relative to the cloud. The standard score (Trend reading) is 0 inside the cloud and grows with distance outside it, averaged with the Tenkan-Kijun gap (both scaled by 3 ATRs). Descriptive; not a forecast.": "价格相对云层的位置。标准分数（Trend 读数）在云层内为 0，在云层外随距离增大，并与转换线-基准线差值取平均（两者均以 3 个 ATR 缩放）。仅为描述；不是预测。",
   "Near +1: price well above both longer averages for this asset; near -1: well below. It is the Trend reading's moving-average part. Descriptive; not a forecast.": "接近 +1：价格远高于该资产的两条较长均线；接近 -1：远低于。这是 Trend 读数中的均线部分。仅为描述；不是预测。",
@@ -4590,5 +4588,16 @@
   "ex-dividend {d}": "除息 {d}",
   "due any day · couldn't check today": "随时可能公布 · 今日未能核实",
   "Earnings were expected around {d}, going by last year's timing, and we haven't seen a report. Today's check failed, so the company may already have reported. If not, the report could come any day.": "按去年的时间，财报预计约在 {d} 发布，但我们尚未看到报告。今天的核查失败，公司可能已经发布。如果尚未发布，财报随时可能公布。",
-  "reported {ago}": "{ago}已发布"
+  "reported {ago}": "{ago}已发布",
+  "The day anchor is for intraday candles (4-hour for crypto only)": "当日锚点用于日内K线（4小时仅限加密货币）",
+  "The 52-week channel is for daily and weekly candles": "52周通道用于日线和周线",
+  "Session levels: 1 hour or less (4-hour for crypto only)": "交易时段价位：1小时或更短（4小时仅限加密货币）",
+  "Session levels: the opening range must be a whole number of candles": "交易时段价位：开盘区间必须是整数根K线",
+  "Time-of-day volume: 15-minute to 1-hour candles only": "按时段的成交量：仅限15分钟至1小时K线",
+  "Session levels": "交易时段价位",
+  "Yesterday's high, low and close, the gap and the opening range": "昨日最高、最低和收盘价、跳空和开盘区间",
+  "How strongly recent closes have risen versus fallen. With 14, 70 and 30 are the usual overbought and oversold lines; with a short length (2 or 3) the practice is 90 and 10 (95 and 5), used inside a longer trend, to find short pullbacks. Standard score (Stretch reading, length 14 only): (RSI - 50) / 30, clipped to -1..+1 (80 = +1, 20 = -1). Descriptive; not a forecast.": "近期收盘价的上涨相对下跌有多强。周期为14时，70和30是常用的超买和超卖线；周期较短（2或3）时，实践中使用90和10（95和5），在更长的趋势中寻找短暂回调。标准分（Stretch读数，仅周期14）：(RSI - 50) / 30，限制在-1..+1（80 = +1，20 = -1）。仅为描述，并非预测。",
+  "The levels day traders watch: yesterday's high, low and close, today's gap, and the opening range and its first break. Descriptive; not a forecast.": "日内交易者关注的价位：昨日最高、最低和收盘价，今日跳空，以及开盘区间及其首次突破。仅为描述，并非预测。",
+  "How busy trading is compared with usual. 2.0 = twice the normal volume. On intraday candles the time-of-day comparisons stop the busy open and close looking like surges; day traders use the running total (cumulative).": "与平常相比交易有多活跃。2.0 = 正常成交量的两倍。在日内K线上，按时段比较可避免一向活跃的开盘和收盘看起来像放量；日内交易者使用累计总量。",
+  "Not used for this market or timeframe.": "不适用于此市场或时间周期。"
 }

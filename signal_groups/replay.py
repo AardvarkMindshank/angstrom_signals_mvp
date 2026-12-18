@@ -114,7 +114,7 @@ def group_completeness(doc: dict, result: dict, ctx: ReplayContext) -> dict:
     scoring = _score_members(doc)
     critical = critical_members(doc)
     rows = {m["key"]: m for m in result.get("members") or []}
-    missing = {k: m for k, m in rows.items() if m.get("replay_availability") != "replayable"}
+    missing = {k: m for k, m in rows.items() if m.get("replay_availability") not in ("replayable", "skipped")}
     conditions = {c["key"]: c for c in result.get("conditions") or []}
     affected = []
     for key, row in missing.items():
@@ -154,6 +154,8 @@ def set_completeness(result: dict, ctx: ReplayContext) -> dict:
     missing_items = []
     for item in result.get("standalone") or []:
         status = (item.get("signal") or {}).get("status")
+        if status == "skipped":                 # doesn't apply in this market (F7): not missing
+            continue
         if availability(status) != "replayable":
             missing_items.append({"item": item["key"], "section": "standalone", "reason": availability(status)})
     for item in result.get("market_context") or []:

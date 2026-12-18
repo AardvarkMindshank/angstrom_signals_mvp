@@ -468,15 +468,35 @@ def volume_mfi(ctx, timeframe, params):
     return _ok(ctx, loaded, timeframe, frame, {"mfi": round(value, 2), "zone": zone}, dict(params))
 
 
+COMPARE = ("recent", "time_of_day", "cumulative")
+TOD_DAYS, TOD_MIN_DAYS, TOD_MIN_WEEKEND = 20, 10, 6
+
+
 @signal(
     id="volume.relative", version=1, name="Relative volume", category="volume",
     output=NUMERIC, unit="x average", scope=SCOPE_ASSET, timeframes=TIMEFRAMES, requires=("candles",),
-    calculation="Volume of the last closed candle divided by the 20-candle average volume (the existing volume_ratio).",
-    interpretation="How busy the last candle was compared with usual. 2.0 = twice the normal volume.",
-    limitations=("Intraday share volume has a daily rhythm (busy open and close), so 15m/1h values are high at the open "
-                 "on most days. Crypto volume varies by data venue."),
+    params={"compare": Param("recent", "choice", choices=COMPARE, added_later=True,
+                             doc="recent: the last 20 candles; time_of_day: the same time on recent trading days; "
+                                 "cumulative: today's volume so far against the usual by this time")},
+    calculation=("recent (default): volume of the last closed candle divided by the 20-candle average volume (the "
+                 "existing volume_ratio). time_of_day (intraday only): the last candle's volume divided by the median "
+                 "volume of the candle at the same time of the trading day (counted from the session open, local "
+                 "exchange time; signal_library/sessions.py) on the prior 20 trading days. cumulative (intraday only): "
+                 "today's volume up to and including the last candle divided by the median of the same running total "
+                 "at the same time on the prior 20 trading days. Today and early-close days are left out; crypto "
+                 "compares weekdays with weekdays and weekends with weekends; at least 10 such days are needed (6 for "
+                 "crypto weekends)."),
+    interpretation=("How busy trading is compared with usual. 2.0 = twice the normal volume. On intraday candles "
+                    "the time-of-day comparisons stop the busy open and close looking like surges; day traders use "
+                    "the running total (cumulative)."),
+    limitations=("recent on intraday share candles is high at the open on most days. Crypto volume varies by data "
+                 "venue. The time-of-day comparisons are Unknown on commodities until futures rolls are smoothed "
+                 "(front-month volume moves at each roll) and on forex (no volume)."),
 )
 def volume_relative(ctx, timeframe, params):
+    compare = params.get("compare", "recent")
+    if compare != "recent":
+        return _volume_by_time(ctx, timeframe, compare)
     frame, loaded, failed = closed_candles(ctx, timeframe, 25)
     if failed:
         return failed
@@ -487,3 +507,62 @@ def volume_relative(ctx, timeframe, params):
         return SignalResult(ref={}, subject=ctx.subject, status=INSUFFICIENT, notes=["No volume average yet."])
     return _ok(ctx, loaded, timeframe, frame, round(ratio, 3),
                {"volume": _num(frame["volume"].iloc[-1]), "average_20": _num(frame.get("vol_sma_20", pd.Series([None])).iloc[-1])})
+
+
+def _volume_by_time(ctx, timeframe, compare):
+    """Relative volume against the same time of the trading day on the prior trading days (18 Dec 2026)."""
+    from . import sessions
+    from .signals_levels import market_and_session
+    if timeframe not in ("15m", "30m", "1h"):
+        return SignalResult(ref={}, subject=ctx.subject, status=INSUFFICIENT,
+                            notes=["The time-of-day comparisons are for 15-minute to 1-hour candles."])
+    if is_commodity(ctx):
+        return SignalResult(ref={}, subject=ctx.subject, status=INSUFFICIENT, notes=[ROLLS])
+    market, s = market_and_session(ctx)
+    if s is None:
+        return SignalResult(ref={}, subject=ctx.subject, status=INSUFFICIENT, notes=["No session times for this asset."])
+    frame, loaded, failed = closed_candles(ctx, timeframe, 25)
+    if failed:
+        return failed
+    if no_volume(frame, 0):
+        return SignalResult(ref={}, subject=ctx.subject, status=INSUFFICIENT, notes=[NO_VOLUME])
+    days = sessions.trading_day(frame.index, s)
+    keep = days.notna()
+    if not keep.iloc[-1]:
+        return SignalResult(ref={}, subject=ctx.subject, status=INSUFFICIENT,
+                            notes=["The last closed candle is outside the trading session."])
+    idx = frame.index if frame.index.tz is not None else frame.index.tz_localize("UTC")
+    local = idx.tz_convert(s.tz)
+    start = (s.first_open or s.day_end)
+    slot = pd.Series(((local.hour * 60 + local.minute) - (start.hour * 60 + start.minute)) % 1440, index=frame.index)
+    vol = frame["volume"].astype(float)
+    today = days.iloc[-1]
+    weekend = market == "crypto" and today.weekday() >= 5
+    earlier = sorted({d for d in days[keep] if d < today})
+    if market == "crypto":
+        earlier = [d for d in earlier if (d.weekday() >= 5) == weekend]
+    earlier = [d for d in earlier if sessions.early_close(s, d) is None][-TOD_DAYS:]
+    need = TOD_MIN_WEEKEND if weekend else TOD_MIN_DAYS
+    now_slot = int(slot.iloc[-1])
+    past = []
+    for d in earlier:
+        on = (days == d)
+        if compare == "time_of_day":
+            hit = vol[on & (slot == now_slot)]
+            if len(hit):
+                past.append(float(hit.iloc[0]))
+        else:
+            upto = vol[on & (slot <= now_slot)]
+            if len(upto):
+                past.append(float(upto.sum()))
+    if len(past) < need:
+        return SignalResult(ref={}, subject=ctx.subject, status=INSUFFICIENT,
+                            notes=[f"{len(past)} earlier trading days with this time slot; {need} needed."])
+    usual = float(np.median(past))
+    mine = float(vol.iloc[-1]) if compare == "time_of_day" else float(vol[(days == today) & (slot <= now_slot)].sum())
+    if not usual:
+        return SignalResult(ref={}, subject=ctx.subject, status=INSUFFICIENT, notes=["No usual volume at this time."])
+    return _ok(ctx, loaded, timeframe, frame, round(mine / usual, 3),
+               {"compare": compare, "volume": mine, "usual_median": usual, "days_compared": len(past),
+                "session": s.name})
+

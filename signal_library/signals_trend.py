@@ -143,9 +143,26 @@ def twelve_month(ctx, timeframe, params):
 
 # ----------------------------------------------------------------------------------------------- breakouts (Donchian)
 
-def breakout_flags(frame: pd.DataFrame, length: int) -> pd.DataFrame:
-    """Per candle: the channel, and whether the close broke above its high (up) or below its low (down)."""
-    ch = ta_core.donchian(frame, length)
+def calendar_channel(frame: pd.DataFrame) -> pd.DataFrame:
+    """The 52-week channel by calendar (18 Dec 2026): for each candle, the highest high and lowest low of the closed
+    candles that opened after (that candle - 1 calendar year) and before it. NaN until the history reaches back a
+    full year before the candle, so a young asset never reports its all-time high as a 52-week high."""
+    idx = _naive(frame.index)
+    highs, lows = frame["high"].to_numpy(dtype=float), frame["low"].to_numpy(dtype=float)
+    hi, lo = np.full(len(frame), np.nan), np.full(len(frame), np.nan)
+    if len(idx) == 0:
+        return pd.DataFrame({"high": hi, "low": lo}, index=frame.index)
+    starts = idx - pd.DateOffset(years=1)                     # one calendar year back, for every candle at once
+    first = np.searchsorted(idx.values, starts.values, side="right")
+    for i in np.flatnonzero((starts >= idx[0]) & (first < np.arange(len(idx)))):
+        hi[i], lo[i] = np.nanmax(highs[first[i]:i]), np.nanmin(lows[first[i]:i])
+    return pd.DataFrame({"high": hi, "low": lo}, index=frame.index)
+
+
+def breakout_flags(frame: pd.DataFrame, length) -> pd.DataFrame:
+    """Per candle: the channel, and whether the close broke above its high (up) or below its low (down). `length` is a
+    number of candles, or "52w" (the 52-week channel by calendar on daily candles; the prior 52 closed weeks on 1W)."""
+    ch = calendar_channel(frame) if length == "52w" else ta_core.donchian(frame, int(length))
     up = frame["close"] > ch["high"]
     down = frame["close"] < ch["low"]
     return pd.DataFrame({"high": ch["high"], "low": ch["low"], "up": up, "down": down,
@@ -161,7 +178,8 @@ def _ago(flags: pd.Series, lookback: int):
 @signal(
     id="breakout.channel", version=1, name="Breakout (Donchian channel)", category="trend",
     output=OBSERVATION, unit="mixed (labelled fields)", scope=SCOPE_ASSET, timeframes=TIMEFRAMES, requires=("candles",),
-    params={"length": Param(20, "choice", choices=(20, 55, 252), doc="candles in the channel (20, 55 or 252)")},
+    params={"length": Param(20, "choice", choices=(20, 55, 252, "52w"),
+                            doc="candles in the channel (20, 55 or 252), or 52w: the last 52 weeks by calendar")},
     calculation=("The channel = the highest high and the lowest low of the `length` closed candles before the judged "
                  "one (the judged candle is not in its own channel). breakout_today = up when the close is above the "
                  "channel high, down when below the channel low, otherwise none (close-based: a wick through the level "
@@ -170,7 +188,7 @@ def _ago(flags: pd.Series, lookback: int):
                  "first_break_down_ago = candles since the last first break each way (a run of closes beyond the "
                  "channel counts once), within 250. to_high_pct / to_low_pct = channel high / close - 1 and channel "
                  "low / close - 1, in %; to_high_atr / to_low_atr = the same distances in ATR(14) of the candle "
-                 "before. from_52w_high_pct (daily only) = close / the highest high of the 12 calendar months up to "
+                 "before. With length 52w the channel is the 12 calendar months before the judged candle (so 365 days of crypto, about 252 trading days of shares, 260 of forex; the prior 52 closed weeks on weekly candles), and it reads Unknown until the history reaches back a full year (18 Dec 2026). from_52w_high_pct (daily only) = close / the highest high of the 12 calendar months up to "
                  "and including the judged candle - 1, in % (0 at a new high)."),
     interpretation=("Whether price closed beyond its recent range, which way the last breakout went, and how far it "
                     "is from the edges. Breakouts often fail; on crypto and forex 55 candles chops less than 20. After "
@@ -180,19 +198,36 @@ def _ago(flags: pd.Series, lookback: int):
     polarity="up = closed above the channel",
 )
 def channel(ctx, timeframe, params):
-    n = int(params["length"])
-    frame, loaded, failed = closed_candles(ctx, timeframe, n + 1)
+    weeks52 = params["length"] == "52w"
+    if weeks52 and timeframe not in ("1D", "1W"):
+        return _unknown(ctx, "The 52-week channel is for daily and weekly candles.")
+    n = 52 if weeks52 and timeframe == "1W" else (None if weeks52 else int(params["length"]))
+    frame, loaded, failed = closed_candles(ctx, timeframe, (n or 30) + 1)
     if failed:
         return failed
     if is_commodity(ctx):
         return _unknown(ctx, ROLLS)
-    f = breakout_flags(frame, n)
+    f = breakout_flags(frame, n if n else "52w")
+    since_listing = False
+    if weeks52 and timeframe == "1D" and np.isnan(f["high"].iloc[-1]) and _market(ctx) == "equity":
+        # a share listed within the last 12 months: its high and low since listing (the first candle we have comes
+        # after the start of the 12-month window), flagged
+        ch = pd.DataFrame({"high": frame["high"].expanding().max().shift(1),
+                           "low": frame["low"].expanding().min().shift(1)}, index=frame.index)
+        up, down = frame["close"] > ch["high"], frame["close"] < ch["low"]
+        f = pd.DataFrame({"high": ch["high"], "low": ch["low"], "up": up, "down": down,
+                          "first_up": up & ~up.shift(1, fill_value=False),
+                          "first_down": down & ~down.shift(1, fill_value=False)}, index=frame.index)
+        since_listing = True
     last, close = f.iloc[-1], float(frame["close"].iloc[-1])
     hi, lo = _num(last["high"]), _num(last["low"])
     if hi is None or lo is None or not close:
         return _unknown(ctx, "The channel is not ready yet.")
     atr = _num(ta_core.atr(frame, 14).iloc[-2]) if len(frame) > 15 else None
-    enough = len(frame) >= n + BREAKOUT_LOOKBACK + 1        # else "none within 250" can't be told
+    if n:
+        enough = len(frame) >= n + BREAKOUT_LOOKBACK + 1    # else "none within 250" can't be told
+    else:                                                   # 52w: a full channel on the candle 250 back
+        enough = len(frame) > BREAKOUT_LOOKBACK and not np.isnan(f["high"].iloc[-BREAKOUT_LOOKBACK - 1])
     recent = f.iloc[-BREAKOUT_LOOKBACK:]
     hits = recent.index[recent["up"] | recent["down"]]
     last_breakout = ("up" if recent.loc[hits[-1], "up"] else "down") if len(hits) else None
@@ -206,7 +241,9 @@ def channel(ctx, timeframe, params):
         "to_low_atr": _r((lo - close) / atr, 3) if atr else None,
         "from_52w_high_pct": _from_52w_high(frame) if timeframe == "1D" else None,
     }
-    return _ok(ctx, loaded, timeframe, frame, value, {"length": n, "channel_high": hi, "channel_low": lo, "atr": atr})
+    if weeks52:
+        value["since_listing"] = since_listing
+    return _ok(ctx, loaded, timeframe, frame, value, {"length": params["length"], "channel_high": hi, "channel_low": lo, "atr": atr})
 
 
 def _from_52w_high(frame: pd.DataFrame):

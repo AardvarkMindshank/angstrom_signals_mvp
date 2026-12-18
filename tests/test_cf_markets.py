@@ -46,8 +46,24 @@ def test_cf_close_skips_the_weekend():
     assert cf_close("1D", pd.Timestamp("2026-12-15 03:00", tz="UTC")) == pd.Timestamp("2026-12-15", tz="UTC")
     tue = pd.Timestamp("2026-12-15 10:20", tz="UTC")
     assert latest_close("1h", tue, "forex") == pd.Timestamp("2026-12-15 10:00", tz="UTC")
-    assert latest_close("1h", pd.Timestamp("2026-12-13 22:30", tz="UTC"), "commodity") == \
-        pd.Timestamp("2026-12-13 22:00", tz="UTC")                 # Sunday evening: trading again
+    sun = pd.Timestamp("2026-12-13 22:30", tz="UTC")              # Sunday 17:30 New York
+    assert latest_close("1h", sun, "forex") == pd.Timestamp("2026-12-13 22:00", tz="UTC")   # forex reopened 17:00
+    assert latest_close("1h", sun, "commodity") == pd.Timestamp("2026-12-11 22:00", tz="UTC")   # futures: 18:00
+    assert latest_close("1h", pd.Timestamp("2026-12-14 00:30", tz="UTC"), "commodity") == \
+        pd.Timestamp("2026-12-14 00:00", tz="UTC")
+    summer = pd.Timestamp("2026-07-12 21:30", tz="UTC")           # daylight saving: an hour earlier in UTC
+    assert latest_close("1h", summer, "forex") == pd.Timestamp("2026-07-12 21:00", tz="UTC")
+    assert latest_close("1h", summer, "commodity") == pd.Timestamp("2026-07-10 21:00", tz="UTC")
+    # the two weekends the clocks change (02:00 on the Sunday)
+    nov = pd.Timestamp("2026-11-01 21:30", tz="UTC")              # 16:30 EST: closed
+    assert latest_close("1h", nov, "forex") == pd.Timestamp("2026-10-30 21:00", tz="UTC")
+    assert latest_close("1h", pd.Timestamp("2026-11-01 22:30", tz="UTC"), "forex") == \
+        pd.Timestamp("2026-11-01 22:00", tz="UTC")
+    assert latest_close("1h", pd.Timestamp("2026-11-01 22:30", tz="UTC"), "commodity") == \
+        pd.Timestamp("2026-10-30 21:00", tz="UTC")
+    mar = pd.Timestamp("2026-03-08 21:30", tz="UTC")              # 17:30 EDT: forex open, futures not yet
+    assert latest_close("1h", mar, "forex") == pd.Timestamp("2026-03-08 21:00", tz="UTC")
+    assert latest_close("1h", mar, "commodity") == pd.Timestamp("2026-03-06 22:00", tz="UTC")
 
 
 def test_cf_universes_and_engine():

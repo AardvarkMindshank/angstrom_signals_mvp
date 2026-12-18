@@ -13,7 +13,7 @@ from datetime import datetime, timezone
 import signal_library as sl
 
 from . import decision, lineage, replay, rules, sequence
-from .evaluate import AVAILABLE, _ref, evaluate_group
+from .evaluate import AVAILABLE, RULES_REVISION, _ref, evaluate_group
 from .validate import validate_set
 
 APPLIES = {"crypto": ("crypto",), "equity": ("equity",), "all": ("crypto", "equity")}
@@ -84,18 +84,30 @@ def _parts(doc: dict, ctx, subject_context, data_mode: str, pit: bool, keep: tup
             results_for[i["key"]] = sl.core.SignalResult(
                 ref={}, subject=key, status=sl.core.MISSING, notes=[subject_problem.get(key, "no data")])
             continue
+        import market_fit
+        from .evaluate import market_of
+        why = market_fit.member_reason(ref.id, dict(ref.params), ref.timeframe, market_of(i_ctx))
+        if why:                                   # doesn't apply in this market (F7): skipped, never evaluated
+            res = sl.core.SignalResult(ref={}, subject=str(getattr(i_ctx, "subject", "")), status="skipped",
+                                       notes=[why])
+            res.skip_reason = why
+            results_for[i["key"]] = res
+            continue
         if ref.instance_key not in i_shared:
             i_shared.update(sl.evaluate([ref], i_ctx))
         results_for[i["key"]] = i_shared[ref.instance_key]
     return groups, items, refs, results_for
 
 
-def _members(items, refs, results_for, table) -> rules.Context:
+def _members(items, refs, results_for, table, skipped: dict | None = None) -> rules.Context:
     members = {}
     for i in items:
         res = results_for[i["key"]]
         members[i["key"]] = {"available": res.status in AVAILABLE, "value": res.value,
                              "instance": refs[i["key"]].instance_key, "roots": set(table[refs[i["key"]].id])}
+        why = (skipped or {}).get(i["key"]) or getattr(res, "skip_reason", None)
+        if why:
+            members[i["key"]].update(available=False, skipped=why)
     return rules.Context(members, None, set(), {m["instance"]: m["roots"] for m in members.values()},
                          lambda key, event: None)
 
@@ -206,7 +218,7 @@ def evaluate_set(doc: dict, ctx: sl.DataContext, *, market_context=None, data_mo
         "group_statuses": {g["key"]: g["result"]["status"] for g in groups},
     }
     out = {**base, "status": "ok", "groups": groups, "standalone": standalone, "market_context": market,
-           "diagnostics": diagnostics}
+           "diagnostics": diagnostics, "rules_revision": RULES_REVISION}
     if doc.get("decision") is not None:
         # Optional (docs/design/lattice_prism.md §4.2): only Sets that define a decision gain this key.
         mctx = _members(items, refs, results_for, table)

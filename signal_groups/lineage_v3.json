@@ -210,6 +210,9 @@
     ],
     "price.change": [
       "price"
+    ],
+    "levels.session": [
+      "price"
     ]
   }
 }

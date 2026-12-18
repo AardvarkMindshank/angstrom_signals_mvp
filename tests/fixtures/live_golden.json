@@ -1019,6 +1019,7 @@
     }
    ],
    "name": "Bearish WaveTrend divergence on any of the daily to 1-hour timeframes",
+   "rules_revision": 2,
    "score": {
     "meaning": "+1: only bullish divergences recently; -1: only bearish; 0: none or both.",
     "min_coverage": {
@@ -1886,6 +1887,7 @@
     }
    ],
    "name": "Bearish WaveTrend divergence on 2+ of the daily to 1-hour timeframes",
+   "rules_revision": 2,
    "score": {
     "meaning": "+1: only bullish divergences recently; -1: only bearish; 0: none or both.",
     "min_coverage": {
@@ -2753,6 +2755,7 @@
     }
    ],
    "name": "Bullish WaveTrend divergence on any of the daily to 1-hour timeframes",
+   "rules_revision": 2,
    "score": {
     "meaning": "+1: only bullish divergences recently; -1: only bearish; 0: none or both.",
     "min_coverage": {
@@ -3620,6 +3623,7 @@
     }
    ],
    "name": "Bullish WaveTrend divergence on 2+ of the daily to 1-hour timeframes",
+   "rules_revision": 2,
    "score": {
     "meaning": "+1: only bullish divergences recently; -1: only bearish; 0: none or both.",
     "min_coverage": {
@@ -4696,6 +4700,7 @@
     }
    ],
    "name": "Bearish WaveTrend divergence on any of the weekly to 1-hour timeframes",
+   "rules_revision": 2,
    "score": {
     "meaning": "+1: only bullish divergences recently; -1: only bearish; 0: none or both.",
     "min_coverage": {
@@ -5772,6 +5777,7 @@
     }
    ],
    "name": "Bullish WaveTrend divergence on any of the weekly to 1-hour timeframes",
+   "rules_revision": 2,
    "score": {
     "meaning": "+1: only bullish divergences recently; -1: only bearish; 0: none or both.",
     "min_coverage": {
@@ -6866,6 +6872,7 @@
     }
    ],
    "name": "Reversal Evidence",
+   "rules_revision": 2,
    "score": null,
    "status": "ok",
    "subject": "crypto:bitcoin"
@@ -7216,6 +7223,7 @@
     }
    ],
    "name": "Trend agreement",
+   "rules_revision": 2,
    "score": {
     "meaning": "Direction of price-trend evidence: +1 when every scoring member points up, -1 when every one points down. Not a forecast.",
     "min_coverage": {
@@ -7716,6 +7724,7 @@
       }
      ],
      "name": "Trend agreement",
+     "rules_revision": 2,
      "score": {
       "meaning": "Direction of price-trend evidence: +1 when every scoring member points up, -1 when every one points down. Not a forecast.",
       "min_coverage": {
@@ -8822,6 +8831,7 @@
       }
      ],
      "name": "Reversal Evidence",
+     "rules_revision": 2,
      "score": null,
      "status": "ok",
      "subject": "crypto:bitcoin"
@@ -8941,6 +8951,7 @@
    }
   ],
   "name": "Multi-Timeframe Analysis",
+  "rules_revision": 2,
   "score": null,
   "standalone": [
    {

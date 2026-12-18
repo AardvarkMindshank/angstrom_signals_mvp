@@ -78,6 +78,9 @@ class Param:
     maximum: float | None = None
     choices: tuple = ()
     doc: str = ""
+    # A setting added to a signal after references to it were saved (18 Dec 2026): at its default it is left out of
+    # the reference, so every saved reference (and its instance key) stays exactly as it was.
+    added_later: bool = False
 
     def check(self, value):
         if self.kind == "int":
@@ -144,7 +147,10 @@ class SignalRef:
             raise ValueError(f"{definition.key} does not support timeframe {timeframe}")
         full = {}
         for name, spec in definition.params.items():
-            full[name] = spec.check(params.pop(name, spec.default))
+            value = spec.check(params.pop(name, spec.default))
+            if spec.added_later and value == spec.default:
+                continue
+            full[name] = value
         if params:
             raise ValueError(f"{definition.key} has no parameter(s) {sorted(params)}")
         return SignalRef(definition.id, definition.version, timeframe, tuple(sorted(full.items())))

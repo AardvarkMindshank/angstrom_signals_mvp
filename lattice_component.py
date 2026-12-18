@@ -465,7 +465,7 @@ export default function(component) {
       let input;
       if (p.kind === "choice") {
         input = el("select");
-        p.choices.forEach((c) => { const o = el("option", "", String(c)); o.value = c; if (c === now) o.selected = true; input.appendChild(o); });
+        p.choices.forEach((c) => { const o = el("option", "", String(c)); o.value = c; if (String(c) === String(now)) o.selected = true; input.appendChild(o); });
       } else {
         input = el("input");
         input.type = "number"; input.value = now; input.style.width = "4.5em";
@@ -478,6 +478,7 @@ export default function(component) {
       input.setAttribute("aria-label", word + " of " + s.name);
       input.addEventListener("change", () => {
         let v = input.value;
+        if (p.kind === "choice") { const hit = p.choices.find((c) => String(c) === v); if (hit !== undefined) v = hit; }
         if (p.kind === "int") v = Math.round(Number(v));
         if (p.kind === "float") v = Number(v);
         if (p.kind !== "choice" && (!isFinite(v) || (p.min != null && v < p.min) || (p.max != null && v > p.max))) { input.value = now; return; }
@@ -1043,7 +1044,7 @@ export default function(component) {
       let input;
       if (p.kind === "choice") {
         input = el("select");
-        p.choices.forEach((c) => { const o = el("option", "", String(c)); o.value = c; if (c === now) o.selected = true; input.appendChild(o); });
+        p.choices.forEach((c) => { const o = el("option", "", String(c)); o.value = c; if (String(c) === String(now)) o.selected = true; input.appendChild(o); });
       } else {
         input = el("input");
         input.type = "number"; input.value = now; input.style.width = "4.5em";
@@ -1056,6 +1057,7 @@ export default function(component) {
       input.setAttribute("aria-label", word + " of " + s.name);
       input.addEventListener("change", () => {
         let v = input.value;
+        if (p.kind === "choice") { const hit = p.choices.find((c) => String(c) === v); if (hit !== undefined) v = hit; }
         if (p.kind === "int") v = Math.round(Number(v));
         if (p.kind === "float") v = Number(v);
         if (p.kind !== "choice" && (!isFinite(v) || (p.min != null && v < p.min) || (p.max != null && v > p.max))) { input.value = now; return; }

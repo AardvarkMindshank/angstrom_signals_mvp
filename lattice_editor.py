@@ -298,6 +298,10 @@ SHORT = {
     "shape.classic": lambda p: "Chart shapes",
     "level.fvg": lambda p: "Fair value gaps",
     "level.avwap": lambda p: f"Anchored VWAP ({p['anchor'].replace('_', ' ')})",
+    "levels.session": lambda p: f"Session levels ({p['opening_minutes']}-minute opening range)",
+    "rsi.level": lambda p: f"RSI ({p.get('length', 14)})",
+    "volume.relative": lambda p: {"recent": "Relative volume", "time_of_day": "Relative volume (same time of day)",
+                                  "cumulative": "Relative volume (so far today)"}[p.get("compare", "recent")],
     "level.volume_profile": lambda p: f"Volume profile ({p['lookback']} candles)",
     "ta.divergence": lambda p: "Divergence (" + {"rsi": "RSI", "macd_histogram": "MACD histogram",
                                                   "macd_line": "MACD line", "wavetrend": "WaveTrend"}[p["oscillator"]] + ")",
@@ -622,6 +626,18 @@ MAX_MEMBERS, MAX_RULES, MAX_CLAUSES = 30, 10, 10
 _ID = re.compile(r"^[a-z][a-z0-9_]{0,23}$")
 
 
+
+def _choice_types(defn, params: dict) -> dict:
+    """The editor sends choices as text ("60"); give each the type of the matching choice (60, or "52w")."""
+    out = dict(params)
+    for k, v in params.items():
+        spec = defn.params.get(k) if defn is not None else None
+        if spec is not None and spec.kind == "choice" and v not in spec.choices:
+            match = [c for c in spec.choices if str(c) == str(v)]
+            if match:
+                out[k] = match[0]
+    return out
+
 def clean_model(raw) -> dict:
     """The model sent by the browser, reduced to known keys, known signals, known roles and timeframes, and limits.
     Anything else is dropped, so the screen can never hand Python something the editor does not offer."""
@@ -646,6 +662,7 @@ def clean_model(raw) -> dict:
         if isinstance(params, dict):
             params = {k: v for k, v in params.items() if k not in STUDY_ONLY}
         if isinstance(params, dict) and params:
+            params = _choice_types(sl.REGISTRY.get(s["id"], s["version"]), params)
             try:   # settings saved with the Group are kept as they are, if the signal accepts them
                 sl.SignalRef.make(sl.REGISTRY.get(s["id"], s["version"]), tf, **params)
                 member["params"] = dict(params)

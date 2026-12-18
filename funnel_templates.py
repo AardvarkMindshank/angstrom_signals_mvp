@@ -393,7 +393,7 @@ def turn_shape_set(direction: str, timeframe: str = "4h", market: str = "crypto"
             "groups": [divergence_group(direction, 1, "equity" if eq else "crypto")],
             "standalone": [_item("shape", "Chart shapes", "shape.classic", timeframe)],
             "decision": {"version": 1, "rule": {"any": [
-                RECENT, {"member": "shape", "field": f"{shape}_ago", "lte": 10}]}}}
+                RECENT, {"member": "shape", "field": f"{shape}_ago", "lte": 9}]}}}
 
 
 TRADER_KEYS = {

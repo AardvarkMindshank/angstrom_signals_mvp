@@ -104,7 +104,9 @@ def apply(t: dict, value, candles_since=None) -> tuple[object, list[str]]:
         events = [e for e in value["events"] if e.get("status", "confirmed") == "confirmed"]
         limit = t.get("within_candles")
         if limit is not None and candles_since is not None:
-            events = [e for e in events if (candles_since(e) is not None and candles_since(e) <= limit)]
+            # candles_since is 0 for the last closed candle, so "within N" keeps 0..N-1: exactly N candles (18 Dec 2026;
+            # it kept N+1 before). A saved 0 means the last candle, as 1 does.
+            events = [e for e in events if (candles_since(e) is not None and candles_since(e) < max(1, limit))]
         dirs = {_event_dir(e, t) for e in events} - {0}
         if dirs == {1}:
             return 1.0, []

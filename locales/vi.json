@@ -1281,7 +1281,6 @@
   "Chaikin Money Flow": "Chaikin Money Flow",
   "Where candles close within their range, weighted by volume. Unlike OBV (whole-candle direction) it uses the close's position in the range, so it can differ from price direction. The coverage audit found it more distinct from the existing readings than OBV; predictive value is unproven.": "Nến đóng cửa ở đâu trong biên độ của nó, có trọng số theo khối lượng. Khác với OBV (hướng của cả nến), nó dùng vị trí giá đóng cửa trong biên độ, nên có thể khác hướng giá. Đợt kiểm tra độ bao phủ thấy nó khác biệt với các chỉ số hiện có hơn OBV; giá trị dự báo chưa được chứng minh.",
   "Relative volume": "Khối lượng tương đối",
-  "How busy the last candle was compared with usual. 2.0 = twice the normal volume.": "Nến gần nhất sôi động thế nào so với thường lệ. 2,0 = gấp đôi khối lượng bình thường.",
   "Double top": "Hai đỉnh",
   "Double bottom": "Hai đáy",
   "Time left until this candle closes": "Thời gian còn lại đến khi nến này đóng",
@@ -4514,7 +4513,6 @@
   "Bollinger Bands (20, 2)": "Dải Bollinger (20, 2)",
   "Near 1: at the upper band. A compressed band (the squeeze) means unusually quiet trading; it says nothing about which way a later move goes. Standard score (Stretch reading): tanh(2 x (position - 0.5)). Descriptive; not a forecast.": "Gần 1: ở dải trên. Dải bị thu hẹp (squeeze) nghĩa là giao dịch yên ắng bất thường; nó không cho biết biến động sau đó sẽ đi theo hướng nào. Điểm chuẩn (chỉ số Stretch): tanh(2 x (vị trí - 0,5)). Mang tính mô tả; không phải dự báo.",
   "How large the recent move is for this asset, in its own typical moves: about 1 is ordinary, 2 or more is large, 3 or more is extreme. Descriptive; not a forecast.": "Biến động gần đây lớn đến mức nào đối với tài sản này, tính bằng các biến động điển hình của chính nó: khoảng 1 là bình thường, 2 trở lên là lớn, 3 trở lên là cực đoan. Mang tính mô tả; không phải dự báo.",
-  "How strongly recent closes have risen versus fallen. Standard score (Stretch reading): (RSI - 50) / 30, clipped to -1..+1 (80 = +1, 20 = -1). Descriptive; not a forecast.": "Các phiên đóng cửa gần đây tăng mạnh đến đâu so với giảm. Điểm chuẩn (chỉ số Stretch): (RSI - 50) / 30, giới hạn trong -1..+1 (80 = +1, 20 = -1). Mang tính mô tả; không phải dự báo.",
   "Whether the asset is moving more than usual: the percentile compares with up to the last 252 candles (about a year of stock trading days, 8 months of crypto days), the ratio with the last few weeks. The asset page's volatility box reads the percentile. Descriptive.": "Tài sản có đang biến động nhiều hơn bình thường không: phân vị so sánh với tối đa 252 nến gần nhất (khoảng một năm ngày giao dịch cổ phiếu, 8 tháng ngày crypto), tỷ lệ so với vài tuần gần nhất. Ô biến động trên trang tài sản hiển thị phân vị. Mang tính mô tả.",
   "Where price sits relative to the cloud. The standard score (Trend reading) is 0 inside the cloud and grows with distance outside it, averaged with the Tenkan-Kijun gap (both scaled by 3 ATRs). Descriptive; not a forecast.": "Giá nằm ở đâu so với mây. Điểm chuẩn (chỉ số Trend) bằng 0 trong mây và tăng theo khoảng cách bên ngoài mây, lấy trung bình với khoảng cách Tenkan-Kijun (cả hai được chia theo 3 ATR). Mang tính mô tả; không phải dự báo.",
   "Near +1: price well above both longer averages for this asset; near -1: well below. It is the Trend reading's moving-average part. Descriptive; not a forecast.": "Gần +1: giá nằm cao hơn hẳn cả hai đường trung bình dài của tài sản này; gần -1: thấp hơn hẳn. Đây là phần đường trung bình động của chỉ số Trend. Mang tính mô tả; không phải dự báo.",
@@ -4590,5 +4588,16 @@
   "ex-dividend {d}": "GDKHQ {d}",
   "due any day · couldn't check today": "có thể công bố bất cứ ngày nào · hôm nay chưa kiểm tra được",
   "Earnings were expected around {d}, going by last year's timing, and we haven't seen a report. Today's check failed, so the company may already have reported. If not, the report could come any day.": "KQKD được dự kiến khoảng {d}, theo thời điểm năm ngoái, và chúng tôi chưa thấy báo cáo. Lần kiểm tra hôm nay bị lỗi, nên công ty có thể đã công bố. Nếu chưa, báo cáo có thể ra bất cứ ngày nào.",
-  "reported {ago}": "công bố {ago}"
+  "reported {ago}": "công bố {ago}",
+  "The day anchor is for intraday candles (4-hour for crypto only)": "Mốc theo ngày dành cho nến trong ngày (4 giờ chỉ cho tiền mã hóa)",
+  "The 52-week channel is for daily and weekly candles": "Kênh 52 tuần dành cho nến ngày và nến tuần",
+  "Session levels: 1 hour or less (4-hour for crypto only)": "Mức phiên: 1 giờ trở xuống (4 giờ chỉ cho tiền mã hóa)",
+  "Session levels: the opening range must be a whole number of candles": "Mức phiên: vùng mở cửa phải là số nến nguyên",
+  "Time-of-day volume: 15-minute to 1-hour candles only": "Khối lượng theo giờ trong ngày: chỉ nến 15 phút đến 1 giờ",
+  "Session levels": "Mức phiên",
+  "Yesterday's high, low and close, the gap and the opening range": "Đỉnh, đáy và giá đóng cửa hôm qua, khoảng trống giá và vùng mở cửa",
+  "How strongly recent closes have risen versus fallen. With 14, 70 and 30 are the usual overbought and oversold lines; with a short length (2 or 3) the practice is 90 and 10 (95 and 5), used inside a longer trend, to find short pullbacks. Standard score (Stretch reading, length 14 only): (RSI - 50) / 30, clipped to -1..+1 (80 = +1, 20 = -1). Descriptive; not a forecast.": "Giá đóng cửa gần đây tăng mạnh đến đâu so với giảm. Với 14, 70 và 30 là các ngưỡng quá mua và quá bán thông thường; với độ dài ngắn (2 hoặc 3) thực tế dùng 90 và 10 (95 và 5), trong một xu hướng dài hơn, để tìm các nhịp điều chỉnh ngắn. Điểm chuẩn (số đo Stretch, chỉ độ dài 14): (RSI - 50) / 30, giới hạn trong -1..+1 (80 = +1, 20 = -1). Mang tính mô tả; không phải dự báo.",
+  "The levels day traders watch: yesterday's high, low and close, today's gap, and the opening range and its first break. Descriptive; not a forecast.": "Các mức nhà giao dịch trong ngày theo dõi: đỉnh, đáy và giá đóng cửa hôm qua, khoảng trống giá hôm nay, vùng mở cửa và lần phá vỡ đầu tiên. Mang tính mô tả; không phải dự báo.",
+  "How busy trading is compared with usual. 2.0 = twice the normal volume. On intraday candles the time-of-day comparisons stop the busy open and close looking like surges; day traders use the running total (cumulative).": "Giao dịch sôi động đến đâu so với thường lệ. 2,0 = gấp đôi khối lượng bình thường. Trên nến trong ngày, việc so sánh theo giờ giúp giờ mở cửa và đóng cửa vốn luôn sôi động không bị trông như đột biến; nhà giao dịch trong ngày dùng tổng lũy kế.",
+  "Not used for this market or timeframe.": "Không dùng cho thị trường hoặc khung thời gian này."
 }

@@ -159,7 +159,8 @@ def clean_model(raw, choices: dict) -> dict:
         role = m.get("role") if m.get("role") in ("condition", "context") else "condition"
         entry = {"key": key, "id": s["id"], "version": s["version"], "timeframe": tf, "role": role}
         params = _clean_params(m.get("params"))
-        if params:
+        if params:                              # the dropdown sends "60"; give it the choice's own type (60)
+            params = le._choice_types(sl.REGISTRY.get(s["id"], s["version"]), params)
             entry["params"] = params            # a signal's own settings (such as a 252-day window); checked on save
         subject = clean_subject(m.get("subject"))
         if subject:

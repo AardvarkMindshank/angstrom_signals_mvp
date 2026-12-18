@@ -830,7 +830,6 @@
   "Chaikin Money Flow": "Chaikin Money Flow",
   "Where candles close within their range, weighted by volume. Unlike OBV (whole-candle direction) it uses the close's position in the range, so it can differ from price direction. The coverage audit found it more distinct from the existing readings than OBV; predictive value is unproven.": "แท่งเทียนปิดตรงไหนในช่วงของแท่ง ถ่วงน้ำหนักด้วยปริมาณซื้อขาย ต่างจาก OBV (ทิศทางของทั้งแท่ง) ตรงที่ใช้ตำแหน่งของราคาปิดในช่วง จึงอาจต่างจากทิศทางราคา การตรวจความครอบคลุมพบว่าแยกจากค่าที่อ่านอยู่เดิมได้ชัดกว่า OBV ยังไม่ได้พิสูจน์ว่าช่วยพยากรณ์",
   "Relative volume": "ปริมาณซื้อขายสัมพัทธ์",
-  "How busy the last candle was compared with usual. 2.0 = twice the normal volume.": "แท่งล่าสุดคึกคักแค่ไหนเทียบกับปกติ 2.0 = ปริมาณปกติสองเท่า",
   "Double top": "Double top",
   "Double bottom": "Double bottom",
   "Time left until this candle closes": "เวลาที่เหลือจนกว่าแท่งนี้จะปิด",
@@ -4514,7 +4513,6 @@
   "Bollinger Bands (20, 2)": "Bollinger Bands (20, 2)",
   "Near 1: at the upper band. A compressed band (the squeeze) means unusually quiet trading; it says nothing about which way a later move goes. Standard score (Stretch reading): tanh(2 x (position - 0.5)). Descriptive; not a forecast.": "ใกล้ 1: อยู่ที่เส้นบน แถบที่บีบแคบ (squeeze) หมายถึงการซื้อขายที่เงียบผิดปกติ แต่ไม่ได้บอกว่าการเคลื่อนไหวครั้งต่อไปจะไปทางไหน คะแนนมาตรฐาน (ค่า Stretch): tanh(2 x (position - 0.5)) เป็นการอธิบาย ไม่ใช่การพยากรณ์",
   "How large the recent move is for this asset, in its own typical moves: about 1 is ordinary, 2 or more is large, 3 or more is extreme. Descriptive; not a forecast.": "การเคลื่อนไหวล่าสุดใหญ่แค่ไหนสำหรับสินทรัพย์นี้ วัดเป็นเท่าของการเคลื่อนไหวปกติของมันเอง: ราว 1 คือปกติ 2 ขึ้นไปคือใหญ่ 3 ขึ้นไปคือสุดขั้ว เป็นการอธิบาย ไม่ใช่การพยากรณ์",
-  "How strongly recent closes have risen versus fallen. Standard score (Stretch reading): (RSI - 50) / 30, clipped to -1..+1 (80 = +1, 20 = -1). Descriptive; not a forecast.": "ราคาปิดล่าสุดขึ้นแรงแค่ไหนเทียบกับลง คะแนนมาตรฐาน (ค่า Stretch): (RSI - 50) / 30 ตัดไว้ที่ -1..+1 (80 = +1, 20 = -1) เป็นการอธิบาย ไม่ใช่การพยากรณ์",
   "Whether the asset is moving more than usual: the percentile compares with up to the last 252 candles (about a year of stock trading days, 8 months of crypto days), the ratio with the last few weeks. The asset page's volatility box reads the percentile. Descriptive.": "สินทรัพย์เคลื่อนไหวมากกว่าปกติหรือไม่: เปอร์เซ็นไทล์เทียบกับแท่งล่าสุดสูงสุด 252 แท่ง (ประมาณหนึ่งปีของวันซื้อขายหุ้น หรือ 8 เดือนของวันคริปโต) ส่วนอัตราส่วนเทียบกับไม่กี่สัปดาห์ล่าสุด กล่องความผันผวนในหน้าสินทรัพย์แสดงเปอร์เซ็นไทล์ เป็นการอธิบาย",
   "Where price sits relative to the cloud. The standard score (Trend reading) is 0 inside the cloud and grows with distance outside it, averaged with the Tenkan-Kijun gap (both scaled by 3 ATRs). Descriptive; not a forecast.": "ราคาอยู่ตรงไหนเทียบกับเมฆ คะแนนมาตรฐาน (ค่า Trend) เป็น 0 เมื่ออยู่ในเมฆ และเพิ่มขึ้นตามระยะห่างนอกเมฆ เฉลี่ยกับช่องว่าง Tenkan-Kijun (ทั้งคู่ปรับด้วย 3 ATR) เป็นการอธิบาย ไม่ใช่การพยากรณ์",
   "Near +1: price well above both longer averages for this asset; near -1: well below. It is the Trend reading's moving-average part. Descriptive; not a forecast.": "ใกล้ +1: ราคาอยู่เหนือเส้นค่าเฉลี่ยระยะยาวทั้งสองเส้นของสินทรัพย์นี้มาก ใกล้ -1: อยู่ใต้มาก เป็นส่วนเส้นค่าเฉลี่ยของค่า Trend เป็นการอธิบาย ไม่ใช่การพยากรณ์",
@@ -4590,5 +4588,16 @@
   "ex-dividend {d}": "วัน XD {d}",
   "due any day · couldn't check today": "อาจประกาศได้ทุกวัน · วันนี้ตรวจสอบไม่ได้",
   "Earnings were expected around {d}, going by last year's timing, and we haven't seen a report. Today's check failed, so the company may already have reported. If not, the report could come any day.": "คาดว่าจะประกาศงบราว {d} ตามช่วงเวลาของปีที่แล้ว และเรายังไม่เห็นรายงาน การตรวจสอบวันนี้ล้มเหลว บริษัทจึงอาจประกาศไปแล้ว หากยังไม่ประกาศ อาจประกาศได้ทุกวัน",
-  "reported {ago}": "ประกาศแล้ว {ago}"
+  "reported {ago}": "ประกาศแล้ว {ago}",
+  "The day anchor is for intraday candles (4-hour for crypto only)": "จุดยึดรายวันใช้กับแท่งเทียนระหว่างวัน (4 ชั่วโมงเฉพาะคริปโต)",
+  "The 52-week channel is for daily and weekly candles": "ช่อง 52 สัปดาห์ใช้กับแท่งเทียนรายวันและรายสัปดาห์",
+  "Session levels: 1 hour or less (4-hour for crypto only)": "ระดับของเซสชัน: 1 ชั่วโมงหรือน้อยกว่า (4 ชั่วโมงเฉพาะคริปโต)",
+  "Session levels: the opening range must be a whole number of candles": "ระดับของเซสชัน: ช่วงเปิดตลาดต้องเป็นจำนวนแท่งเทียนเต็ม",
+  "Time-of-day volume: 15-minute to 1-hour candles only": "ปริมาณตามช่วงเวลาของวัน: เฉพาะแท่ง 15 นาทีถึง 1 ชั่วโมง",
+  "Session levels": "ระดับของเซสชัน",
+  "Yesterday's high, low and close, the gap and the opening range": "ราคาสูงสุด ต่ำสุด และปิดของเมื่อวาน ช่องว่างราคา และช่วงเปิดตลาด",
+  "How strongly recent closes have risen versus fallen. With 14, 70 and 30 are the usual overbought and oversold lines; with a short length (2 or 3) the practice is 90 and 10 (95 and 5), used inside a longer trend, to find short pullbacks. Standard score (Stretch reading, length 14 only): (RSI - 50) / 30, clipped to -1..+1 (80 = +1, 20 = -1). Descriptive; not a forecast.": "ราคาปิดช่วงหลังขึ้นมากเพียงใดเมื่อเทียบกับที่ลง ที่ค่า 14 เส้น 70 และ 30 คือเส้นซื้อมากเกินและขายมากเกินตามปกติ เมื่อใช้ค่าสั้น (2 หรือ 3) ในทางปฏิบัติใช้ 90 และ 10 (95 และ 5) ภายในแนวโน้มที่ยาวกว่า เพื่อหาการย่อตัวสั้นๆ คะแนนมาตรฐาน (ค่า Stretch เฉพาะค่า 14): (RSI - 50) / 30 จำกัดที่ -1..+1 (80 = +1, 20 = -1) เป็นการบรรยาย ไม่ใช่การพยากรณ์",
+  "The levels day traders watch: yesterday's high, low and close, today's gap, and the opening range and its first break. Descriptive; not a forecast.": "ระดับที่เทรดเดอร์รายวันจับตา: ราคาสูงสุด ต่ำสุด และปิดของเมื่อวาน ช่องว่างราคาวันนี้ และช่วงเปิดตลาดกับการทะลุครั้งแรก เป็นการบรรยาย ไม่ใช่การพยากรณ์",
+  "How busy trading is compared with usual. 2.0 = twice the normal volume. On intraday candles the time-of-day comparisons stop the busy open and close looking like surges; day traders use the running total (cumulative).": "การซื้อขายคึกคักเพียงใดเมื่อเทียบกับปกติ 2.0 = ปริมาณเป็นสองเท่าของปกติ สำหรับแท่งเทียนระหว่างวัน การเทียบตามช่วงเวลาช่วยไม่ให้ช่วงเปิดและปิดที่คึกคักอยู่แล้วดูเหมือนพุ่งขึ้น เทรดเดอร์รายวันใช้ยอดสะสม",
+  "Not used for this market or timeframe.": "ไม่ใช้กับตลาดหรือกรอบเวลานี้"
 }

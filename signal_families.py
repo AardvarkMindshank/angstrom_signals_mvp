@@ -47,6 +47,9 @@ FAMILIES = (
         (mark("Chart shapes"), mark("Head and shoulders, double tops and more"), ["shape.classic"]),
         (mark("Levels made by trading"), mark("Fair value gaps, anchored VWAP and the volume profile"),
          ["level.fvg", "level.avwap", "level.volume_profile"]),
+        # 18 Dec 2026: the day trader's levels, by trading day
+        (mark("Session levels"), mark("Yesterday's high, low and close, the gap and the opening range"),
+         ["levels.session"]),
     ]),
     ("regime", mark("Regime and sentiment"), mark("What kind of market is it, and what is the news saying?"), [
         (mark("Headline sentiment"), mark("What the news is saying"), ["sentiment.asset", "sentiment.market", "news.asset"]),

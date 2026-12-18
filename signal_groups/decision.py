@@ -36,7 +36,8 @@ ANSWER = {True: "yes", False: "no"}
 
 
 def _word(value) -> str:
-    return "true" if value is True else "false" if value is False else "unknown"
+    return ("true" if value is True else "false" if value is False else
+            "not used here" if value in (rules.SKIPPED, rules.UNUSABLE) else "unknown")
 
 
 def _choice(spec: dict, x) -> bool:
@@ -75,6 +76,9 @@ def _reading(x):
 def _group_line(pred: dict, groups: dict) -> tuple[object, str, object]:
     key = pred["group"]
     result = groups.get(key) or {}
+    if result.get("status") == "not_used_here":         # nothing in that Group applies in this market (F7), or
+        value = rules.UNUSABLE if result.get("unusable_rules") else rules.SKIPPED      # it can't be judged here
+        return value, f"{key}", "not used here"
     failed = result.get("status") in FAILED or not result
     if "outcome" in pred:
         spec = pred["outcome"]
@@ -85,6 +89,8 @@ def _group_line(pred: dict, groups: dict) -> tuple[object, str, object]:
         reading = out["id"] + (" (qualified: a veto is unknown)" if out["qualified"] else "")
         if out["id"] == "unknown":
             return UNKNOWN, text, reading
+        if out["id"] == "not_used_here":                # never read as "not that label" (a No on no evidence)
+            return rules.UNUSABLE, text, reading
         value = _choice(spec, out["id"])
         if out["qualified"] and _choice(spec, "vetoed") != value:
             value = UNKNOWN
@@ -98,6 +104,8 @@ def _group_line(pred: dict, groups: dict) -> tuple[object, str, object]:
     if "condition" in pred:
         text = f"{key} condition {pred['condition']} {_choice_text(pred['state'])}"
         found = next((c for c in result.get("conditions") or [] if c["key"] == pred["condition"]), None)
+        if found is not None and found["state"] == "not_used":
+            return rules.SKIPPED, text, "not used here"
         if failed or found is None or found["state"] == "unknown":
             return UNKNOWN, text, None if found is None else found["state"]
         return _choice(pred["state"], found["state"]), text, found["state"]
@@ -148,10 +156,21 @@ def _sequence(rule: dict, groups: dict, members: rules.Context, path: str, past:
             a.append(at(q["first"], *moment))
             c.append(at(q.get("cancel"), *moment))
     b = at(q["then"], groups, members)
+    # F7: a first or then step that doesn't apply in this market makes the sequence not usable here (it can't happen,
+    # so the Set must not read No); a cancel step that doesn't apply is left out, and the line says so.
+    special = [v for v in a + [b] if v in (rules.SKIPPED, rules.UNUSABLE)]
+    if special or rules.UNUSABLE in c:
+        value = rules.UNUSABLE if rules.UNUSABLE in special + c else rules.SKIPPED
+        line = {"path": path, "text": rule_text(rule), "reading": "not used here", "value": _word(value)}
+        return {"kind": "line", "value": value, "line": line}
+    without_cancel = rules.SKIPPED in c
+    c = [False if v is rules.SKIPPED else v for v in c]
     state = sequence.judge(q, a, b, c)
     text = sequence.words(q, state, rule_text(q["first"]), rule_text(q["then"]))
     line = {"path": path, "text": rule_text(rule), "reading": text, "value": _word(state["value"]),
             "sequence": {"state": state["state"], "since": state["since"], "left": state["left"], "within": n}}
+    if without_cancel:
+        line["without"] = "the cancel step (it doesn't apply in this market)"
     return {"kind": "line", "value": state["value"], "line": line}
 
 
@@ -163,13 +182,7 @@ def _node(rule: dict, groups: dict, members: rules.Context, path: str, past: lis
             subs = [rule["not"]] if combo == "not" else rule[combo]
             kids = [_node(s, groups, members, f"{path}.not" if combo == "not" else f"{path}.{combo}[{i}]", past)
                     for i, s in enumerate(subs)]
-            values = [k["value"] for k in kids]
-            if combo == "not":
-                value = UNKNOWN if values[0] is UNKNOWN else (not values[0])
-            elif combo == "all":
-                value = False if False in values else UNKNOWN if UNKNOWN in values else True
-            else:
-                value = True if True in values else UNKNOWN if UNKNOWN in values else False
+            value = rules.combine(combo, [k["value"] for k in kids])
             return {"kind": combo, "value": value, "children": kids}
     if "group" in rule:
         value, text, reading = _group_line(rule, groups)
@@ -213,6 +226,8 @@ def evaluate(spec: dict, groups: dict, members: rules.Context, past: list | None
     lines = _lines(tree)
     out = {"answer": ANSWER.get(value, "unknown"), "decisive": _decisive(tree), "lines": lines,
            "version": spec.get("version")}
+    if value in (rules.SKIPPED, rules.UNUSABLE):
+        out["not_used_here"] = True             # nothing the decision needs applies here, or it can't be judged here
     found = [dict(l["sequence"], path=l["path"], text=l["reading"]) for l in lines if l.get("sequence")]
     if found:
         out["sequences"] = found

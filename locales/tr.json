@@ -1281,7 +1281,6 @@
   "Chaikin Money Flow": "Chaikin Money Flow",
   "Where candles close within their range, weighted by volume. Unlike OBV (whole-candle direction) it uses the close's position in the range, so it can differ from price direction. The coverage audit found it more distinct from the existing readings than OBV; predictive value is unproven.": "Mumların aralıklarının neresinde kapandığı, hacimle ağırlıklandırılmış olarak. OBV'nin (tüm mumun yönü) aksine kapanışın aralıktaki konumunu kullanır, bu yüzden fiyat yönünden farklı olabilir. Kapsam denetimi onu mevcut okumalardan OBV'ye göre daha ayrışık buldu; öngörü değeri kanıtlanmamıştır.",
   "Relative volume": "Göreli hacim",
-  "How busy the last candle was compared with usual. 2.0 = twice the normal volume.": "Son mumun olağana göre ne kadar yoğun olduğu. 2,0 = normal hacmin iki katı.",
   "Double top": "İkili tepe",
   "Double bottom": "İkili dip",
   "Time left until this candle closes": "Bu mumun kapanmasına kalan süre",
@@ -4514,7 +4513,6 @@
   "Bollinger Bands (20, 2)": "Bollinger bantları (20, 2)",
   "Near 1: at the upper band. A compressed band (the squeeze) means unusually quiet trading; it says nothing about which way a later move goes. Standard score (Stretch reading): tanh(2 x (position - 0.5)). Descriptive; not a forecast.": "1'e yakın: üst bantta. Daralmış bir bant (sıkışma) alışılmadık derecede sakin işlem demektir; sonraki hareketin hangi yöne gideceği hakkında hiçbir şey söylemez. Standart puan (Stretch değeri): tanh(2 x (konum - 0,5)). Betimleyici; tahmin değil.",
   "How large the recent move is for this asset, in its own typical moves: about 1 is ordinary, 2 or more is large, 3 or more is extreme. Descriptive; not a forecast.": "Son hareketin bu varlık için, kendi tipik hareketleri cinsinden ne kadar büyük olduğu: yaklaşık 1 olağan, 2 veya üstü büyük, 3 veya üstü aşırıdır. Betimleyici; tahmin değil.",
-  "How strongly recent closes have risen versus fallen. Standard score (Stretch reading): (RSI - 50) / 30, clipped to -1..+1 (80 = +1, 20 = -1). Descriptive; not a forecast.": "Son kapanışların yükselenlere karşı düşenlerde ne kadar güçlü olduğu. Standart puan (Stretch değeri): (RSI - 50) / 30, -1..+1 ile sınırlı (80 = +1, 20 = -1). Betimleyici; tahmin değil.",
   "Whether the asset is moving more than usual: the percentile compares with up to the last 252 candles (about a year of stock trading days, 8 months of crypto days), the ratio with the last few weeks. The asset page's volatility box reads the percentile. Descriptive.": "Varlığın normalden fazla hareket edip etmediği: yüzdelik son 252 muma kadar (hisse işlem günleriyle yaklaşık bir yıl, kripto günleriyle 8 ay), oran son birkaç haftayla karşılaştırır. Varlık sayfasındaki oynaklık kutusu yüzdeliği gösterir. Betimleyici.",
   "Where price sits relative to the cloud. The standard score (Trend reading) is 0 inside the cloud and grows with distance outside it, averaged with the Tenkan-Kijun gap (both scaled by 3 ATRs). Descriptive; not a forecast.": "Fiyatın buluta göre nerede durduğu. Standart puan (Trend değeri) bulutun içinde 0'dır ve dışındaki mesafeyle büyür; Tenkan-Kijun farkıyla ortalaması alınır (ikisi de 3 ATR ile ölçeklenir). Betimleyici; tahmin değil.",
   "Near +1: price well above both longer averages for this asset; near -1: well below. It is the Trend reading's moving-average part. Descriptive; not a forecast.": "+1'e yakın: fiyat bu varlığın her iki uzun ortalamasının da belirgin biçimde üstünde; -1'e yakın: belirgin biçimde altında. Trend değerinin hareketli ortalama kısmıdır. Betimleyici; tahmin değil.",
@@ -4590,5 +4588,16 @@
   "ex-dividend {d}": "temettü kesimi {d}",
   "due any day · couldn't check today": "her an gelebilir · bugün kontrol edilemedi",
   "Earnings were expected around {d}, going by last year's timing, and we haven't seen a report. Today's check failed, so the company may already have reported. If not, the report could come any day.": "Geçen yılın takvimine göre bilanço {d} civarı bekleniyordu ve bir açıklama görmedik. Bugünkü kontrol başarısız oldu, bu yüzden şirket açıklamış olabilir. Açıklamadıysa her an gelebilir.",
-  "reported {ago}": "{ago} açıklandı"
+  "reported {ago}": "{ago} açıklandı",
+  "The day anchor is for intraday candles (4-hour for crypto only)": "Gün çapası gün içi mumlar içindir (4 saatlik yalnızca kripto için)",
+  "The 52-week channel is for daily and weekly candles": "52 haftalık kanal günlük ve haftalık mumlar içindir",
+  "Session levels: 1 hour or less (4-hour for crypto only)": "Seans seviyeleri: 1 saat veya daha kısa (4 saatlik yalnızca kripto için)",
+  "Session levels: the opening range must be a whole number of candles": "Seans seviyeleri: açılış aralığı tam sayıda mum olmalıdır",
+  "Time-of-day volume: 15-minute to 1-hour candles only": "Günün saatine göre hacim: yalnızca 15 dakikalık ile 1 saatlik mumlar",
+  "Session levels": "Seans seviyeleri",
+  "Yesterday's high, low and close, the gap and the opening range": "Dünün en yüksek, en düşük ve kapanış fiyatı, boşluk ve açılış aralığı",
+  "How strongly recent closes have risen versus fallen. With 14, 70 and 30 are the usual overbought and oversold lines; with a short length (2 or 3) the practice is 90 and 10 (95 and 5), used inside a longer trend, to find short pullbacks. Standard score (Stretch reading, length 14 only): (RSI - 50) / 30, clipped to -1..+1 (80 = +1, 20 = -1). Descriptive; not a forecast.": "Son kapanışların düşüşe kıyasla ne kadar güçlü yükseldiği. 14'te 70 ve 30 olağan aşırı alım ve aşırı satım çizgileridir; kısa uzunlukta (2 veya 3) uygulamada 90 ve 10 (95 ve 5) kullanılır, daha uzun bir trendin içinde kısa geri çekilmeleri bulmak için. Standart puan (Stretch okuması, yalnızca 14 uzunluğu): (RSI - 50) / 30, -1..+1 ile sınırlı (80 = +1, 20 = -1). Tanımlayıcıdır; tahmin değildir.",
+  "The levels day traders watch: yesterday's high, low and close, today's gap, and the opening range and its first break. Descriptive; not a forecast.": "Gün içi işlemcilerin izlediği seviyeler: dünün en yüksek, en düşük ve kapanış fiyatı, bugünkü boşluk, açılış aralığı ve ilk kırılımı. Tanımlayıcıdır; tahmin değildir.",
+  "How busy trading is compared with usual. 2.0 = twice the normal volume. On intraday candles the time-of-day comparisons stop the busy open and close looking like surges; day traders use the running total (cumulative).": "İşlemlerin olağana göre ne kadar yoğun olduğu. 2,0 = normal hacmin iki katı. Gün içi mumlarda saate göre karşılaştırmalar, her zaman yoğun olan açılış ve kapanışın sıçrama gibi görünmesini önler; gün içi işlemciler birikimli toplamı kullanır.",
+  "Not used for this market or timeframe.": "Bu piyasa veya zaman dilimi için kullanılmaz."
 }

@@ -30,7 +30,9 @@ CODE_FILES = ("signal_library/core.py", "signal_library/context.py", "signal_lib
               "ta_core.py",
               # 16 Dec 2026 (phase 5): the trend signals, and the rate-decision signal with its table
               "signal_library/signals_trend.py", "signal_library/signals_dates.py", "central_banks.py",
-              "data/central_bank_decisions.json", "earnings_dates.py", "data/earnings_8k.csv.gz")
+              "data/central_bank_decisions.json", "earnings_dates.py", "data/earnings_8k.csv.gz",
+              # 18 Dec 2026: trading days and session opens for the session signals
+              "signal_library/sessions.py")
 
 
 @lru_cache(maxsize=1)

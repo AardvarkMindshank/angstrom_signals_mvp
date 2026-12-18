@@ -85,6 +85,14 @@ FIELDS: dict[str, dict[str, dict]] = {
         "crossed_up": YES_NO, "crossed_down": YES_NO, "retest_from_above": YES_NO, "retest_from_below": YES_NO,
         "anchor_ago": num("candles", 0), "anchor_price": num("price", 0),
     },
+    "levels.session@1": {         # 18 Dec 2026: Session levels (signals_levels.py)
+        "prior_high": num("price", 0), "prior_low": num("price", 0), "prior_close": num("price", 0),
+        "open": num("price", 0), "gap_pct": num("% gap from the prior close"), "gap_atr": num("ATRs gap from the prior close"),
+        "or_high": num("price", 0), "or_low": num("price", 0), "or_break": label("up", "down", "none"),
+        "or_break_ago": num(CANDLES_AGO, 0), "position_prior": label("above", "inside", "below"),
+        **{f"to_{lvl}_{u}": num("% from the close" if u == "pct" else "ATRs from the close")
+           for lvl in ("prior_high", "prior_low", "prior_close", "or_high", "or_low") for u in ("pct", "atr")},
+    },
     "level.volume_profile@1": {
         "poc": num("price", 0), "value_high": num("price", 0), "value_low": num("price", 0), "close": num("price", 0),
         "position": label("above_value", "in_value", "below_value"), "poc_side": label("above", "below", "on"),
@@ -115,7 +123,7 @@ FIELDS: dict[str, dict[str, dict]] = {
                      "histogram_rising": YES_NO, "line_score": STANDARD, "histogram_score": STANDARD},
     "price.change@1": {"change_pct": num("% change", -100), "expected_move_pct": num("% of price", 0),
                        "move_in_expected_units": num("expected moves"), "standard_score": STANDARD},
-    "rsi.level@1": {"rsi": num("RSI (14)", 0, 100), "standard_score": STANDARD},
+    "rsi.level@1": {"rsi": num("RSI", 0, 100), "standard_score": STANDARD},
     "stochastic.level@1": {"k": num("%K", 0, 100), "d": num("%D", 0, 100),
                            "zone": label("overbought", "oversold", "neutral"), "cross": label("up", "down", "none"),
                            "cross_up_ago": num(CANDLES_AGO, 0), "cross_down_ago": num(CANDLES_AGO, 0),
@@ -141,7 +149,8 @@ FIELDS: dict[str, dict[str, dict]] = {
                            "first_break_up_ago": num(CANDLES_AGO, 0, 249), "first_break_down_ago": num(CANDLES_AGO, 0, 249),
                            "to_high_pct": num("% from the close"), "to_low_pct": num("% from the close"),
                            "to_high_atr": num("ATRs from the close"), "to_low_atr": num("ATRs from the close"),
-                           "from_52w_high_pct": num("% from the 52-week high (0 at a new high; daily only)", None, 0)},
+                           "from_52w_high_pct": num("% from the 52-week high (0 at a new high; daily only)", None, 0),
+                           "since_listing": YES_NO},
     "dates.rate_decision@1": {"days_to_decision": num("days to the next rate decision", 0),
                               "banks": _other("bank names"), "both_same_day": YES_NO},
     "dates.earnings@1": {"days_to_report": num("days to the next report", 1), "days_since_report": num("days since the last report", 0),
@@ -229,7 +238,7 @@ FIELDS: dict[str, dict[str, dict]] = {
         "ratio_latest": num("longs per short", 0), "ratio_change": num("longs per short"),
         "ratio_rank": num("rank in the lookback, 0 to 100", 0, 100),
         "reading": label("more longs than usual", "more shorts than usual", "usual"), "days": num("days", 1, 60)},
-    "volume.relative@1": {"": num("times the 20-candle average volume", 0)},
+    "volume.relative@1": {"": num("times the usual volume", 0)},
     # ---- options max pain (signals_options.py)
     "options.max_pain@1": {"max_pain": num("price", 0), "price": num("price", 0),
                            "distance_pct": num("% price above max pain", -100),

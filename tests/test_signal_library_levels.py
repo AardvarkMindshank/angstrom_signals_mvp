@@ -87,4 +87,4 @@ def test_new_signals_are_offered_with_settings():
     for sid in ("level.fvg", "level.avwap", "level.volume_profile"):
         assert sid in by_id and by_id[sid]["params"], sid
         assert sid in signal_families.all_ids() and sid in plans.SIGNAL_PLAN and f"{sid}@1" in fields.FIELDS
-    assert by_id["level.avwap"]["params"]["anchor"]["choices"] == ["swing_low", "swing_high", "week", "month", "year"]
+    assert by_id["level.avwap"]["params"]["anchor"]["choices"] == ["swing_low", "swing_high", "week", "month", "year", "day"]

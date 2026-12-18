@@ -11,6 +11,30 @@ import math
 
 from .transforms import UNKNOWN, resolve
 
+# A member that doesn't apply in this market (18 Dec 2026, F7): volume on forex, a 12-hour candle on a share, a
+# crypto-only signal on a share. It is decided by the member and the market alone, never by a run-time problem, and it
+# is not Unknown: rules leave it out, as if it weren't there, and say so.
+SKIPPED = "skipped"
+# A rule that can't be judged fairly in this market: a count of evidence with fewer items left than it needs. It is not
+# "skipped" (that would let a veto pass on no evidence): the Group or Set is unusable for that market.
+UNUSABLE = "unusable"
+
+
+def combine(combo: str, values: list):
+    """all / any / not over True, False, UNKNOWN and SKIPPED: skipped items are left out; if nothing is left, the
+    result is SKIPPED."""
+    if UNUSABLE in values:
+        return UNUSABLE
+    if combo == "not":
+        v = values[0]
+        return v if v in (UNKNOWN, SKIPPED) else (not v)
+    left = [v for v in values if v is not SKIPPED]
+    if not left:
+        return SKIPPED
+    if combo == "all":
+        return False if False in left else UNKNOWN if UNKNOWN in left else True
+    return True if True in left else UNKNOWN if UNKNOWN in left else False
+
 COMBINATORS = ("all", "any", "not", "count_at_least", "count_distinct_sources_at_least")
 COMPARATORS = ("eq", "in", "gte", "lte", "between", "exists")
 EVENT_FILTERS = ("type_in", "kind_in", "direction", "within_candles", "include_developing")
@@ -26,6 +50,7 @@ class Context:
         self.score_support = score_support  # instance keys of enabled score members
         self.roots_of = roots_of            # instance key -> set of roots
         self.candles_since = candles_since  # (member key, event) -> int | None
+        self.skipped_seen: set = set()      # skipped member keys a rule looked at (reported as "fired without")
 
 
 def _num(x):
@@ -79,7 +104,7 @@ def _events_match(rule: dict, key: str, value, ctx: Context):
             since = ctx.candles_since(key, e)
             if since is None:
                 return UNKNOWN  # cannot place the event in time: do not guess
-            if since > f["within_candles"]:
+            if since >= max(1, f["within_candles"]):   # 0 = the last closed candle: N means exactly N candles (18 Dec 2026)
                 continue
         return True
     return False
@@ -97,15 +122,7 @@ def evaluate(rule: dict, ctx: Context):
         parts = [evaluate(s, ctx) for s in subs]
         support = set().union(*(p[1] for p in parts))
         roots = set().union(*(p[2] for p in parts))
-        values = [p[0] for p in parts]
-        if combo == "not":
-            v = values[0]
-            return (UNKNOWN if v is UNKNOWN else (not v)), support, roots
-        if combo == "all":
-            v = False if False in values else UNKNOWN if UNKNOWN in values else True
-        else:
-            v = True if True in values else UNKNOWN if UNKNOWN in values else False
-        return v, support, roots
+        return combine(combo, [p[0] for p in parts]), support, roots
     if combo in ("count_at_least", "count_distinct_sources_at_least"):
         items = [evaluate(s, ctx) for s in rule["of"]]
         v = count(combo, rule[combo], items)
@@ -114,11 +131,14 @@ def evaluate(rule: dict, ctx: Context):
         support = set(ctx.score_support)
         roots = set().union(*(ctx.roots_of.get(i, set()) for i in support)) if support else set()
         if ctx.score is None:
-            return UNKNOWN, support, roots
+            return (SKIPPED if getattr(ctx, "score_skipped", False) else UNKNOWN), support, roots
         return _compare(rule["score"], ctx.score), support, roots
     key = rule["member"]
     m = ctx.members[key]
     support, roots = {m["instance"]}, set(m["roots"])
+    if m.get("skipped"):
+        ctx.skipped_seen.add(key)
+        return SKIPPED, support, roots
     if not m["available"]:
         return UNKNOWN, support, roots
     if "events" in rule:
@@ -149,6 +169,15 @@ def count(op: str, k: int, items: list) -> object:
     clusters: dict = {}
     for i, item in enumerate(items):
         clusters.setdefault(find(i), []).append(item[0])
+    # skipped items leave their cluster; a cluster with nothing left doesn't count. The threshold k stays: with fewer
+    # than k clusters left the rule can't be met in this market (SKIPPED, greyed by market_fit).
+    if any(x is SKIPPED for v in clusters.values() for x in v):
+        clusters = {c: [x for x in v if x is not SKIPPED] for c, v in clusters.items()}
+        clusters = {c: v for c, v in clusters.items() if v}
+        if len(clusters) < k:
+            return UNUSABLE
+    if any(x is UNUSABLE for v in clusters.values() for x in v):
+        return UNUSABLE
     values = [True if True in v else UNKNOWN if UNKNOWN in v else False for v in clusters.values()]
     trues, unknowns = values.count(True), values.count(UNKNOWN)
     if trues >= k:

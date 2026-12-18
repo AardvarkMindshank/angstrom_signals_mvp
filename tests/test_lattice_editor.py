@@ -42,7 +42,7 @@ def test_catalogue_offers_described_asset_signals_and_knows_which_can_score():
     assert not cat["ta.divergence"]["can_score"] and not cat["sentiment.asset"]["can_score"]
     assert cat["sentiment.asset"]["badge"] == "History from Nov 2026"
     rsi = {o["field"]: o for o in cat["rsi.level"]["operands"]}
-    assert rsi["rsi"]["scale"] == "RSI (14), 0 to 100" and rsi["standard_score"]["scale"] == "standard score, -1 to 1"
+    assert rsi["rsi"]["scale"] == "RSI, 0 to 100" and rsi["standard_score"]["scale"] == "standard score, -1 to 1"
 
 
 @pytest.mark.parametrize("alias", ["starter:trend", "starter:stretch", "starter:flow"])

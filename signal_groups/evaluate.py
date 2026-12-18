@@ -60,7 +60,8 @@ def evaluate_group(doc: dict, ctx: sl.DataContext, *, data_mode: str = "live", a
     roots_table = lineage.table(doc["lineage_version"])
     members = doc["members"]
     refs = {m["key"]: _ref(m) for m in members}
-    pending = [r for r in refs.values() if results is None or r.instance_key not in results]
+    skipped = _skipped(members, ctx)        # members that don't apply in this market (F7): never evaluated
+    pending = [r for k, r in refs.items() if k not in skipped and (results is None or r.instance_key not in results)]
     fresh = sl.evaluate(pending, ctx) if pending else {}
     pool = {**(results or {}), **fresh}
     if results is not None:
@@ -85,6 +86,15 @@ def evaluate_group(doc: dict, ctx: sl.DataContext, *, data_mode: str = "live", a
     score_support = set()
     for m in members:
         ref = refs[m["key"]]
+        if m["key"] in skipped:
+            rows.append({"key": m["key"], "label": m.get("label"), "role": m["role"], "category": m.get("category"),
+                         "instance": ref.instance_key, "lineage": sorted(roots_table[ref.id]), "state": "skipped",
+                         "skipped_reason": skipped[m["key"]],
+                         "signal": {"status": SKIPPED_STATUS, "notes": [skipped[m["key"]]]},
+                         **({"replay_availability": SKIPPED_STATUS} if pit else {})})
+            rule_members[m["key"]] = {"available": False, "skipped": skipped[m["key"]], "value": None,
+                                      "instance": ref.instance_key, "roots": set(roots_table[ref.id])}
+            continue
         res = pool[ref.instance_key]
         available = res.status in AVAILABLE
         row = {"key": m["key"], "label": m.get("label"), "role": m["role"], "category": m.get("category"),
@@ -123,7 +133,9 @@ def evaluate_group(doc: dict, ctx: sl.DataContext, *, data_mode: str = "live", a
     if doc.get("score") is not None:
         mc = doc["score"]["min_coverage"]
         withheld = None
-        if w_enabled == 0:
+        if w_enabled == 0 and any(r.get("state") == "skipped" and r["role"] == "score" for r in rows):
+            withheld = "not_used_here"                  # every score member is skipped in this market
+        elif w_enabled == 0:
             withheld = "no_enabled_members"
         elif w_observed == 0:
             withheld = "all_unavailable"
@@ -142,33 +154,82 @@ def evaluate_group(doc: dict, ctx: sl.DataContext, *, data_mode: str = "live", a
     # ------------------------------------------------------------------ conditions
     rctx = rules.Context(rule_members, score_value, score_support,
                          {r["instance"]: set(r["lineage"]) for r in rows}, candles_since)
-    conditions = []
+    rctx.score_skipped = bool(score_block and score_block["withheld"] == "not_used_here")
+    conditions, unusable = [], []
     for c in doc.get("conditions") or []:
+        rctx.skipped_seen = set()
         value, support, roots = rules.evaluate(c["rule"], rctx)
-        if c["kind"] == "veto":
+        if value is rules.UNUSABLE:
+            unusable.append(c["key"])
+            state = "not_used"
+        elif value is rules.SKIPPED:                    # nothing in it applies here: a veto passes, a confirmation
+            state = "not_used"                          # is reported as not used for this market
+        elif c["kind"] == "veto":
             state = "active" if value is True else "clear" if value is False else "unknown"
         else:
             state = "met" if value is True else "not_met" if value is False else "unknown"
-        conditions.append({"key": c["key"], "label": c.get("label"), "kind": c["kind"], "state": state,
-                           "sources": sorted(roots)})
+        item = {"key": c["key"], "label": c.get("label"), "kind": c["kind"], "state": state, "sources": sorted(roots)}
+        if rctx.skipped_seen:
+            item["without"] = [{"member": k, "reason": skipped[k]} for k in sorted(rctx.skipped_seen)]
+        conditions.append(item)
 
+    if doc.get("outcomes") is not None:                 # an outcome rule that can't be judged here makes the
+        raw_id, _, rule_index = outcomes.raw_outcome(doc["outcomes"], rctx)   # Group unusable too: its label
+        if raw_id == "not_used_here":                   # can't be given, and "otherwise" would be a guess
+            unusable.append(f"outcome:{doc['outcomes']['rules'][rule_index]['id']}")
     vetoes = [c for c in conditions if c["kind"] == "veto"]
-    if any(v["state"] == "active" for v in vetoes):
+    if (skipped and len(skipped) == len(members)) or unusable:
+        status = "not_used_here"                        # nothing in this Group applies in this market, or a rule
+                                                        # can't be judged here (a count left short of evidence)
+    elif any(v["state"] == "active" for v in vetoes):
         status = "vetoed"
     elif any(v["state"] == "unknown" for v in vetoes):
         status = "veto_unknown"
-    elif score_block is not None and score_block["value"] is None:
+    elif score_block is not None and score_block["value"] is None and score_block["withheld"] != "not_used_here":
         status = "insufficient"
     else:
         status = "ok"
 
+    if status == "not_used_here" and score_block is not None and score_block["value"] is not None:
+        score_block = {**score_block, "value": None, "withheld": "not_used_here"}   # no score from an unusable Group
     out = {**base, "status": status, "score": score_block, "conditions": conditions, "members": rows,
-           "diagnostics": _diagnostics(rows, score_value, members)}
+           "diagnostics": _diagnostics(rows, score_block["value"] if score_block else score_value, members), "rules_revision": RULES_REVISION}
+    if skipped:
+        out["not_used_here"] = [{"member": k, "reason": v} for k, v in skipped.items()]
+    if unusable:
+        out["unusable_rules"] = unusable
     if doc.get("outcomes") is not None:
         # Optional (docs/design/lattice_prism.md §4.1): only documents that define outcomes gain this key.
         out["outcome"] = outcomes.publish(doc["outcomes"], rctx, status)
     if pit:
         out["completeness"] = replay.group_completeness(doc, out, ctx)
+    return out
+
+
+# 2 (18 Dec 2026): "in the last N candles" means exactly N (it counted N+1), and members that don't apply in a market
+# are skipped (F7). Written into every result, so replays say which meaning they used.
+RULES_REVISION = 2
+SKIPPED_STATUS = "skipped"     # a member's status when it doesn't apply in this market (F7): never "missing"
+
+
+def market_of(ctx) -> str:
+    """crypto, equity, commodity or forex, as market_fit names them."""
+    if getattr(ctx, "kind", None) == "crypto":
+        return "crypto"
+    from signal_library.signals_trend import _market
+    return _market(ctx)
+
+
+def _skipped(members: list, ctx) -> dict:
+    """member key -> the reason it doesn't apply in this asset's market (market_fit.member_reason)."""
+    import market_fit
+    market = market_of(ctx)
+    out = {}
+    for m in members:
+        r = m["ref"]
+        why = market_fit.member_reason(r["id"], r.get("params") or {}, r["timeframe"], market)
+        if why:
+            out[m["key"]] = why
     return out
 
 
@@ -202,9 +263,14 @@ def _diagnostics(rows: list, score, members: list) -> dict:
     out["duplicates"] = [keys for keys in seen.values() if len(keys) > 1]
     ids = {m["ref"]["id"] for m in members}
     out["known_redundancy"] = [note for pair, note in KNOWN_REDUNDANCY.items() if pair <= ids]
-    observed_at = [r["signal"]["observed_at"] for r in rows if r["signal"].get("observed_at")]
-    available_at = [r["signal"]["available_at"] for r in rows if r["signal"].get("available_at")]
+    sig = lambda r: r.get("signal") or {}      # noqa: E731
+    observed_at = [sig(r)["observed_at"] for r in rows if sig(r).get("observed_at")]
+    available_at = [sig(r)["available_at"] for r in rows if sig(r).get("available_at")]
     out["timing"] = {"oldest_observed_at": min(observed_at) if observed_at else None,
                      "newest_available_at": max(available_at) if available_at else None,
-                     "unavailable": [r["key"] for r in rows if r["signal"]["status"] not in AVAILABLE]}
+                     "unavailable": [r["key"] for r in rows
+                                     if sig(r).get("status") not in AVAILABLE and r.get("state") != "skipped"]}
+    skipped_rows = [{"member": r["key"], "reason": r["skipped_reason"]} for r in rows if r.get("state") == "skipped"]
+    if skipped_rows:
+        out["not_used_here"] = skipped_rows
     return out

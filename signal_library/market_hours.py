@@ -6,7 +6,8 @@ certification hash (certification.CODE_FILES).
 - Crypto: UTC blocks round the clock; weeks from Monday.
 - Stocks: New York sessions from the 09:30 open, holidays and early closes skipped; a week closes on its last
   trading day.
-- Commodities and Forex: UTC blocks, but nothing trades from Friday 22:00 to Sunday 22:00 UTC.
+- Commodities and Forex: UTC blocks, but nothing trades from Friday 17:00 New York to the Sunday reopen (forex 17:00,
+  CME futures 18:00 New York), daylight saving followed (18 Dec 2026).
 """
 from __future__ import annotations
 
@@ -56,7 +57,7 @@ def latest_close(timeframe: str, now: pd.Timestamp, market: str = "crypto") -> p
     York sessions, holidays skipped; a week closes on its last trading day."""
     ready = now - SETTLE_BY_MARKET.get(market, SETTLE)
     if market in ("commodity", "forex"):
-        return cf_close(timeframe, ready)
+        return cf_close(timeframe, ready, market)
     if market != "equity":
         if timeframe == "1W":
             day = ready.floor("1D")
@@ -76,10 +77,12 @@ def latest_close(timeframe: str, now: pd.Timestamp, market: str = "crypto") -> p
     raise ValueError("no New York close in the last two weeks")
 
 
-def cf_close(timeframe: str, ready: pd.Timestamp) -> pd.Timestamp:
+def cf_close(timeframe: str, ready: pd.Timestamp, market: str = "forex") -> pd.Timestamp:
     """Commodities and Forex (9 Dec 2026): UTC blocks like crypto (chart_data.round_the_clock), but nothing trades from
-    Friday 22:00 to Sunday 22:00 UTC, so a weekend close falls back to the last one before Friday 22:00 and the same
-    close isn't checked again all weekend."""
+    Friday 17:00 New York until the Sunday reopen (forex 17:00, CME futures 18:00 New York), so a weekend close falls
+    back to the last one before Friday's close and the same close isn't checked again all weekend. 18 Dec 2026
+    (Angus approved): in New York time with daylight saving; it was fixed at Friday to Sunday 22:00 UTC, an hour out
+    for half the year, and CME reopened an hour early."""
     if timeframe == "1W":
         day = ready.floor("1D")
         return day - pd.Timedelta(days=day.weekday())
@@ -89,9 +92,15 @@ def cf_close(timeframe: str, ready: pd.Timestamp) -> pd.Timestamp:
             day -= pd.Timedelta(days=1)
         return day
     cut = ready.floor(FREQ[timeframe])
-    friday = (ready - pd.Timedelta(days=(ready.weekday() - 4) % 7)).normalize() + pd.Timedelta(hours=22)
-    if friday <= ready < friday + pd.Timedelta(days=2):
-        return friday.floor(FREQ[timeframe])
+    local = ready.tz_convert(NEW_YORK)
+    friday = (local - pd.Timedelta(days=(local.weekday() - 4) % 7)).date()
+    sunday = friday + pd.Timedelta(days=2)
+    # clock times in New York, built from the date (the clocks change at 02:00 on a Sunday, so no elapsed-time sums)
+    close = pd.Timestamp(f"{friday:%Y-%m-%d} 17:00", tz=NEW_YORK).tz_convert("UTC")
+    reopen = pd.Timestamp(f"{sunday:%Y-%m-%d} {'18' if market == 'commodity' else '17'}:00",
+                          tz=NEW_YORK).tz_convert("UTC")
+    if close <= ready < reopen:
+        return close.floor(FREQ[timeframe])
     return cut
 
 

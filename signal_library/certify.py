@@ -172,11 +172,16 @@ def _benchmark(daily: CandleHistory, seed: int, kind: str, gaps: bool = False) -
 def synthetic_equity(days: int = 500, seed: int = 23, end="2024-06-28") -> Dataset:
     """15-minute bars inside the New York session on weekdays (spanning daylight-saving changes)."""
     session = ("America/New_York", 9 * 60 + 30, 16 * 60)
-    dates = pd.bdate_range(end=end, periods=int(days * 5 / 7))
+    # 18 Dec 2026: holidays and early closes from the exchange calendar (sessions.py), so the session signals are
+    # certified across them
+    from . import sessions
+    dates = [d for d in pd.bdate_range(end=end, periods=int(days * 5 / 7))
+             if d in set(sessions.expected_days(sessions.SHARES, d, d))]
     stamps = []
     for d in dates:
         open_local = pd.Timestamp(d.date(), tz=session[0]) + pd.Timedelta(minutes=session[1])
-        stamps.extend(open_local + pd.Timedelta(minutes=15 * k) for k in range(26))
+        n = 14 if sessions.early_close(sessions.SHARES, d) is not None else 26     # 13:00 close: 14 candles
+        stamps.extend(open_local + pd.Timedelta(minutes=15 * k) for k in range(n))
     index = pd.DatetimeIndex(stamps).tz_convert("UTC")
     o, h, l, c, v = _walk(len(index), seed, vol=0.003)
     raw = pd.DataFrame({"open": o, "high": h, "low": l, "close": c, "volume": v}, index=index)
@@ -192,6 +197,47 @@ def synthetic_equity(days: int = 500, seed: int = 23, end="2024-06-28") -> Datas
     return Dataset(f"synthetic-equity-s{seed}", "equity", "SYNTH", hist,
                    description=f"{len(dates)} sessions of synthetic 15-minute share bars (seed {seed}), New York hours",
                    others={"SPY": _benchmark(hist["1D"], seed + 100, "equity", gaps=True)})
+
+
+def _round_the_week(days: int, end, sunday_open: str, daily_break: tuple | None) -> pd.DatetimeIndex:
+    """15-minute candle starts for a market trading Sunday evening to Friday 17:00 New York, with an optional daily
+    break (start, end) in New York time; daylight saving followed (18 Dec 2026)."""
+    idx = pd.date_range(end=pd.Timestamp(end, tz="UTC"), periods=days * 96, freq="15min")
+    local = idx.tz_convert("America/New_York")
+    mins = local.hour * 60 + local.minute
+    wd = local.weekday
+    h, m = (int(x) for x in sunday_open.split(":"))
+    open_min = h * 60 + m
+    keep = ~((wd == 5) | ((wd == 4) & (mins >= 17 * 60)) | ((wd == 6) & (mins < open_min)))
+    if daily_break:
+        b0, b1 = daily_break
+        keep &= ~((mins >= b0) & (mins < b1))
+    return idx[keep]
+
+
+def _round_the_week_dataset(name, asset, index, seed, volume: bool, description) -> Dataset:
+    o, h, l, c, v = _walk(len(index), seed, vol=0.002)
+    raw = pd.DataFrame({"open": o, "high": h, "low": l, "close": c, "volume": v if volume else 0.0}, index=index)
+    src = {"provider": f"synthetic {name} (15m random walk)", "quality": "reconstructed", "limitations": []}
+    hist = {"15m": CandleHistory(raw, "15m", "equity", None, src)}
+    for tf, step in (("30m", 30), ("1h", 60), ("4h", 240), ("12h", 720)):
+        hist[tf] = CandleHistory(chart_data.group_utc(raw, step), tf, "equity", None, src)
+    daily = chart_data.group_daily(raw)
+    hist["1D"] = CandleHistory(daily, "1D", "equity", None, src)
+    hist["1W"] = CandleHistory(chart_data.group_weekly(daily), "1W", "equity", None, src)
+    return Dataset(f"synthetic-{name}-s{seed}", "equity", asset, hist, description=description)
+
+
+def synthetic_forex(days: int = 200, seed: int = 31, end="2024-06-28 20:00") -> Dataset:
+    """Forex (18 Dec 2026): Sunday 17:00 to Friday 17:00 New York, no volume, as Yahoo gives currencies."""
+    return _round_the_week_dataset("forex", "EURUSD=X", _round_the_week(days, end, "17:00", None), seed, False,
+                                   f"{days} days of synthetic 15-minute currency bars, New York week, no volume")
+
+
+def synthetic_commodity(days: int = 200, seed: int = 37, end="2024-06-28 20:00") -> Dataset:
+    """A CME future (18 Dec 2026): Sunday 18:00 to Friday 17:00 New York with the daily 17:00-18:00 break."""
+    return _round_the_week_dataset("commodity", "CL=F", _round_the_week(days, end, "18:00", (17 * 60, 18 * 60)), seed,
+                                   True, f"{days} days of synthetic 15-minute crude oil bars, CME hours")
 
 
 def development_datasets(prices_dir: str, tickers=("BTC-USD", "SOL-USD", "AAPL", "JPM")) -> list[Dataset]:
@@ -438,6 +484,21 @@ def choose_cutoffs(dataset: Dataset, timeframe: str, n: int, seed: int, refs) ->
             if (local + pd.Timedelta(days=1)).utcoffset() != local.utcoffset():
                 picks.add((pd.Timestamp((d + pd.Timedelta(days=2)).date(), tz="America/New_York")
                            + pd.Timedelta(hours=16)).tz_convert("UTC"))
+    # 18 Dec 2026: trading-day boundaries and the opening range's close, each to the second either side
+    from . import sessions
+    from .market_hours import market_of
+    sess = sessions.session_for(market_of(dataset.kind, dataset.asset_id) or dataset.kind, dataset.asset_id)
+    if sess is not None and timeframe in ("15m", "30m", "1h", "4h"):
+        days = [d for d in pd.date_range(lo.normalize(), span_end.normalize(), freq="D")][-6:]
+        for d in days:
+            day = d.tz_localize(None) if d.tz is not None else d
+            marks = []
+            start = sessions.main_open_utc(sess, day)
+            if start is not None:
+                marks += [start + pd.Timedelta(minutes=30), start + pd.Timedelta(minutes=60)]
+            marks.append(pd.Timestamp(f"{day:%Y-%m-%d} {sess.day_end:%H:%M}", tz=sess.tz).tz_convert("UTC"))
+            for m in marks:
+                picks.update({m - pd.Timedelta(seconds=1), m, m + pd.Timedelta(seconds=1)})
     # Around events found in the data: confirmations, expiries, breaks.
     run = ReplayRun(CERTIFICATION, dataset.candles, flows=dataset.flow_loader() if dataset.flows else None,
                     indicators=_INDICATORS["fn"])
@@ -607,6 +668,13 @@ class Tally:
 EXTRA_SETTINGS = {
     "ta.divergence": [{"oscillator": "macd_histogram"}, {"oscillator": "macd_line"}, {"oscillator": "wavetrend"}],
     "price.change": [{"candles": 1}],
+    # 18 Dec 2026: the new settings (RSI length, the day anchor, the 52-week channel, the opening range, relative
+    # volume by time of day)
+    "rsi.level": [{"length": 2}, {"length": 50}],
+    "level.avwap": [{"anchor": "day"}],
+    "breakout.channel": [{"length": "52w"}],
+    "levels.session": [{"opening_minutes": 15}, {"opening_minutes": 60}],
+    "volume.relative": [{"compare": "time_of_day"}, {"compare": "cumulative"}],
 }
 
 
@@ -655,8 +723,20 @@ def _refs_for(dataset: Dataset, timeframe: str, include=None, only=None) -> list
             if d.scope == "crypto_asset" and dataset.kind != "crypto":
                 continue
             refs.append(SignalRef.make(d, timeframe))
-            refs.extend(SignalRef.make(d, timeframe, **extra) for extra in EXTRA_SETTINGS.get(d.id, ()))
+            refs.extend(SignalRef.make(d, timeframe, **extra) for extra in EXTRA_SETTINGS.get(d.id, ())
+                        if _setting_applies(d.id, extra, timeframe, dataset))
     return refs
+
+
+def _setting_applies(signal_id: str, params: dict, timeframe: str, dataset: Dataset) -> bool:
+    """A setting is certified only where it can be used (18 Dec 2026): the same rule that skips it in a Group
+    (market_fit.member_reason). Tried elsewhere it rightly never reads, and that would decertify the whole signal on
+    that timeframe, its ordinary settings too."""
+    import market_fit
+    from .market_hours import market_of
+
+    market = market_of(dataset.kind, dataset.asset_id) or dataset.kind
+    return market_fit.member_reason(signal_id, params, timeframe, market) is None
 
 
 def certify_dataset(dataset: Dataset, timeframe: str, *, cutoffs: int, pool, tallies: dict, seed: int = 7,

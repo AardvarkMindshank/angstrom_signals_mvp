@@ -370,6 +370,18 @@ def t32():
     return roof + cols + base + days + marked + dash + dot(166, 20, c, 5)
 
 
+def t33():
+    """Session levels (18 Dec 2026): yesterday's range as a grey band on the left, today's opening range as a shaded
+    box, and price breaking up through the top of the opening range, the break marked."""
+    c = FAM["structure"]
+    prior = rect(20, 30, 50, 58, GREY, rx=4, fop=0.2, stroke=False) + \
+        line([(20, 30), (70, 30)], GREY, THIN) + line([(20, 88), (70, 88)], GREY, THIN)
+    box = rect(82, 48, 44, 34, c, rx=4, fop=0.22, stroke=False)
+    top = line([(82, 48), (184, 48)], c, THIN, dash="7 6") + line([(82, 82), (126, 82)], c, THIN, dash="7 6")
+    p = [(84, 70), (96, 54), (108, 76), (122, 60), (140, 62), (156, 40), (180, 22)]
+    return prior + box + top + line(p, c) + arrow(p, c) + dot(150.5, 48, c, 7)
+
+
 TILES = {
     "01-trend-direction": t01, "02-moving-averages": t02, "03-overbought-oversold": t03, "04-macd": t04,
     "05-price-action": t05, "06-divergence": t06, "07-sonar": t07, "08-volume": t08, "09-money-flow": t09,
@@ -379,7 +391,7 @@ TILES = {
     "22-group-trend": t22, "23-group-stretch": t23, "24-group-flow": t24, "25-group-trend-agreement": t25,
     "26-group-reversal-evidence": t26, "27-commodity-drivers": t27, "28-time-of-year": t28,
     "29-long-term-momentum": t29, "30-breakouts": t30, "31-relative-strength": t31,
-    "32-rate-decisions": t32,
+    "32-rate-decisions": t32, "33-session-levels": t33,
 }
 
 if __name__ == "__main__":

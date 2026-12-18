@@ -100,7 +100,7 @@ def _close_cutoff(timeframe: str, market: str, now: pd.Timestamp) -> pd.Timestam
     if market in cf_markets.MARKETS:        # round the clock on weekdays (funnel_runner.cf_close)
         from funnel_runner import cf_close
 
-        return cf_close({"4H": "4h"}.get(timeframe, timeframe), ready)
+        return cf_close({"4H": "4h"}.get(timeframe, timeframe), ready, market)
     if market == "crypto":
         if timeframe == "4H":
             return ready.floor("4h")

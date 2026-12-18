@@ -147,11 +147,12 @@ def evaluate(specs: list[dict], ctx, subject_context=None, as_of: str = "") -> d
 
 def _group_why(result: dict) -> str:
     members = result.get("members") or []
-    missing = [m.get("key") for m in members if m.get("state") not in ("observed", None)]
+    missing = [m.get("key") for m in members if m.get("state") not in ("observed", "skipped", None)]
     status = result.get("status")
     if status and status != "ok":
         return {"vetoed": t("Vetoed by one of its rules."), "veto_unknown": t("A veto could not be checked."),
-                "insufficient": t("Not enough data.")}.get(status, str(status))
+                "insufficient": t("Not enough data."),
+                "not_used_here": t("Not used for this market or timeframe.")}.get(status, str(status))
     return t("Missing: {what}", what=", ".join(missing[:4])) if missing else ""
 
 

@@ -1,5 +1,5 @@
 {
- "code_sha256": "103f8d52fe04019f4dc1c1b3d3b1e93c0d707d98d5ca1b51882398e8de3a4e96",
+ "code_sha256": "dc2df3ee5396ff129e687dc51da8120b456d074e8b426849f764b5ddd851a42b",
  "cutoffs_per_dataset_minimum": 50,
  "datasets": [
   {
@@ -7,8 +7,16 @@
    "name": "synthetic-crypto-s11"
   },
   {
-   "description": "357 sessions of synthetic 15-minute share bars (seed 23), New York hours",
+   "description": "343 sessions of synthetic 15-minute share bars (seed 23), New York hours",
    "name": "synthetic-equity-s23"
+  },
+  {
+   "description": "200 days of synthetic 15-minute currency bars, New York week, no volume",
+   "name": "synthetic-forex-s31"
+  },
+  {
+   "description": "200 days of synthetic 15-minute crude oil bars, CME hours",
+   "name": "synthetic-commodity-s37"
   },
   {
    "description": "synthetic stored ETF flows with first-seen times, next-day revisions and a backfill (seed 5)",
@@ -85,21 +93,23 @@
    "12h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 218,
-     "reference": 109,
-     "slice": 109,
-     "timestamps": 109
+     "cache": 94,
+     "poison": 454,
+     "reference": 227,
+     "slice": 227,
+     "timestamps": 227
     },
-    "cutoffs": 109,
+    "cutoffs": 227,
     "cutoffs_per_dataset": {
+     "synthetic-commodity-s37": 58,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 58
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 109
+     "ok": 227
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -107,47 +117,51 @@
    "15m": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 178,
+     "poison": 870,
+     "reference": 435,
+     "slice": 435,
+     "timestamps": 435
     },
-    "cutoffs": 113,
+    "cutoffs": 435,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 110,
+     "synthetic-crypto-s11": 101,
+     "synthetic-equity-s23": 113,
+     "synthetic-forex-s31": 111
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "ok": 435
     },
     "slice_equivalent": false,
-    "slice_reason": "synthetic-crypto-s11 T=2023-09-30T10:45:00+00:00: .value.lower: differs by 1.0e-06 (beyond the 1e-09 tolerance)"
+    "slice_reason": "synthetic-crypto-s11 T=2024-02-13T10:15:00+00:00: .value.standard_score: differs by 4.5e-09 (beyond the 1e-09 tolerance)"
    },
    "1D": {
     "algorithm": "certified",
     "checks": {
-     "cache": 142,
-     "poison": 684,
-     "reference": 342,
-     "slice": 342,
-     "timestamps": 342
+     "cache": 188,
+     "poison": 910,
+     "reference": 455,
+     "slice": 455,
+     "timestamps": 455
     },
-    "cutoffs": 342,
+    "cutoffs": 455,
     "cutoffs_per_dataset": {
      "dev-AAPL": 66,
      "dev-BTC-USD": 53,
      "dev-JPM": 64,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 56,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 55
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 342
+     "ok": 455
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -155,25 +169,28 @@
    "1W": {
     "algorithm": "certified",
     "checks": {
-     "cache": 136,
-     "poison": 668,
-     "reference": 334,
-     "slice": 334,
-     "timestamps": 334
+     "cache": 176,
+     "poison": 864,
+     "reference": 432,
+     "slice": 432,
+     "timestamps": 432
     },
-    "cutoffs": 334,
+    "cutoffs": 432,
     "cutoffs_per_dataset": {
      "dev-AAPL": 65,
      "dev-BTC-USD": 51,
      "dev-JPM": 65,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 50,
      "synthetic-crypto-s11": 50,
-     "synthetic-equity-s23": 53
+     "synthetic-equity-s23": 51,
+     "synthetic-forex-s31": 50
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 334
+     "insufficient_data": 54,
+     "ok": 378
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -181,65 +198,71 @@
    "1h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 174,
+     "poison": 856,
+     "reference": 428,
+     "slice": 428,
+     "timestamps": 428
     },
-    "cutoffs": 113,
+    "cutoffs": 428,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 108,
+     "synthetic-crypto-s11": 101,
+     "synthetic-equity-s23": 109,
+     "synthetic-forex-s31": 110
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "ok": 428
     },
     "slice_equivalent": false,
-    "slice_reason": "synthetic-crypto-s11 T=2023-09-30T11:00:00+00:00: .value.standard_score: differs by 5.9e-09 (beyond the 1e-09 tolerance)"
+    "slice_reason": "synthetic-crypto-s11 T=2023-10-30T12:59:59+00:00: .value.standard_score: differs by 2.2e-09 (beyond the 1e-09 tolerance)"
    },
    "30m": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 174,
+     "poison": 858,
+     "reference": 429,
+     "slice": 429,
+     "timestamps": 429
     },
-    "cutoffs": 113,
+    "cutoffs": 429,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 110,
+     "synthetic-crypto-s11": 99,
+     "synthetic-equity-s23": 112,
+     "synthetic-forex-s31": 108
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "ok": 429
     },
     "slice_equivalent": false,
-    "slice_reason": "synthetic-crypto-s11 T=2023-09-30T11:00:00+00:00: .value.standard_score: differs by 7.8e-09 (beyond the 1e-09 tolerance)"
+    "slice_reason": "synthetic-crypto-s11 T=2023-10-30T13:29:59+00:00: .value.standard_score: differs by 1.6e-08 (beyond the 1e-09 tolerance)"
    },
    "4h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 224,
-     "reference": 112,
-     "slice": 112,
-     "timestamps": 112
+     "cache": 172,
+     "poison": 850,
+     "reference": 425,
+     "slice": 425,
+     "timestamps": 425
     },
-    "cutoffs": 112,
+    "cutoffs": 425,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 59
+     "synthetic-commodity-s37": 109,
+     "synthetic-crypto-s11": 100,
+     "synthetic-equity-s23": 109,
+     "synthetic-forex-s31": 107
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 112
+     "ok": 425
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -249,21 +272,24 @@
    "12h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 218,
-     "reference": 109,
-     "slice": 109,
-     "timestamps": 109
+     "cache": 94,
+     "poison": 454,
+     "reference": 227,
+     "slice": 227,
+     "timestamps": 227
     },
-    "cutoffs": 109,
+    "cutoffs": 227,
     "cutoffs_per_dataset": {
+     "synthetic-commodity-s37": 58,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 58
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 109
+     "insufficient_data": 58,
+     "ok": 169
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -271,21 +297,24 @@
    "15m": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 178,
+     "poison": 870,
+     "reference": 435,
+     "slice": 435,
+     "timestamps": 435
     },
-    "cutoffs": 113,
+    "cutoffs": 435,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 110,
+     "synthetic-crypto-s11": 101,
+     "synthetic-equity-s23": 113,
+     "synthetic-forex-s31": 111
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "insufficient_data": 110,
+     "ok": 325
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -293,25 +322,28 @@
    "1D": {
     "algorithm": "certified",
     "checks": {
-     "cache": 142,
-     "poison": 684,
-     "reference": 342,
-     "slice": 342,
-     "timestamps": 342
+     "cache": 352,
+     "poison": 1708,
+     "reference": 854,
+     "slice": 854,
+     "timestamps": 854
     },
-    "cutoffs": 342,
+    "cutoffs": 455,
     "cutoffs_per_dataset": {
      "dev-AAPL": 66,
      "dev-BTC-USD": 53,
      "dev-JPM": 64,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 56,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 55
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 342
+     "insufficient_data": 127,
+     "ok": 727
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -319,25 +351,28 @@
    "1W": {
     "algorithm": "certified",
     "checks": {
-     "cache": 136,
-     "poison": 668,
-     "reference": 334,
-     "slice": 334,
-     "timestamps": 334
+     "cache": 332,
+     "poison": 1628,
+     "reference": 814,
+     "slice": 814,
+     "timestamps": 814
     },
-    "cutoffs": 334,
+    "cutoffs": 432,
     "cutoffs_per_dataset": {
      "dev-AAPL": 65,
      "dev-BTC-USD": 51,
      "dev-JPM": 65,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 50,
      "synthetic-crypto-s11": 50,
-     "synthetic-equity-s23": 53
+     "synthetic-equity-s23": 51,
+     "synthetic-forex-s31": 50
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 334
+     "insufficient_data": 181,
+     "ok": 633
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -345,21 +380,24 @@
    "1h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 174,
+     "poison": 856,
+     "reference": 428,
+     "slice": 428,
+     "timestamps": 428
     },
-    "cutoffs": 113,
+    "cutoffs": 428,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 108,
+     "synthetic-crypto-s11": 101,
+     "synthetic-equity-s23": 109,
+     "synthetic-forex-s31": 110
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "insufficient_data": 108,
+     "ok": 320
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -367,21 +405,24 @@
    "30m": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 174,
+     "poison": 858,
+     "reference": 429,
+     "slice": 429,
+     "timestamps": 429
     },
-    "cutoffs": 113,
+    "cutoffs": 429,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 110,
+     "synthetic-crypto-s11": 99,
+     "synthetic-equity-s23": 112,
+     "synthetic-forex-s31": 108
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "insufficient_data": 110,
+     "ok": 319
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -389,21 +430,24 @@
    "4h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 224,
-     "reference": 112,
-     "slice": 112,
-     "timestamps": 112
+     "cache": 172,
+     "poison": 850,
+     "reference": 425,
+     "slice": 425,
+     "timestamps": 425
     },
-    "cutoffs": 112,
+    "cutoffs": 425,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 59
+     "synthetic-commodity-s37": 109,
+     "synthetic-crypto-s11": 100,
+     "synthetic-equity-s23": 109,
+     "synthetic-forex-s31": 107
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 112
+     "insufficient_data": 109,
+     "ok": 316
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -413,21 +457,23 @@
    "12h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 218,
-     "reference": 109,
-     "slice": 109,
-     "timestamps": 109
+     "cache": 94,
+     "poison": 454,
+     "reference": 227,
+     "slice": 227,
+     "timestamps": 227
     },
-    "cutoffs": 109,
+    "cutoffs": 227,
     "cutoffs_per_dataset": {
+     "synthetic-commodity-s37": 58,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 58
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 109
+     "ok": 227
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -435,21 +481,23 @@
    "15m": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 178,
+     "poison": 870,
+     "reference": 435,
+     "slice": 435,
+     "timestamps": 435
     },
-    "cutoffs": 113,
+    "cutoffs": 435,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 110,
+     "synthetic-crypto-s11": 101,
+     "synthetic-equity-s23": 113,
+     "synthetic-forex-s31": 111
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "ok": 435
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -457,25 +505,27 @@
    "1D": {
     "algorithm": "certified",
     "checks": {
-     "cache": 142,
-     "poison": 684,
-     "reference": 342,
-     "slice": 342,
-     "timestamps": 342
+     "cache": 188,
+     "poison": 910,
+     "reference": 455,
+     "slice": 455,
+     "timestamps": 455
     },
-    "cutoffs": 342,
+    "cutoffs": 455,
     "cutoffs_per_dataset": {
      "dev-AAPL": 66,
      "dev-BTC-USD": 53,
      "dev-JPM": 64,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 56,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 55
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 342
+     "ok": 455
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -483,25 +533,27 @@
    "1W": {
     "algorithm": "certified",
     "checks": {
-     "cache": 136,
-     "poison": 668,
-     "reference": 334,
-     "slice": 334,
-     "timestamps": 334
+     "cache": 176,
+     "poison": 864,
+     "reference": 432,
+     "slice": 432,
+     "timestamps": 432
     },
-    "cutoffs": 334,
+    "cutoffs": 432,
     "cutoffs_per_dataset": {
      "dev-AAPL": 65,
      "dev-BTC-USD": 51,
      "dev-JPM": 65,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 50,
      "synthetic-crypto-s11": 50,
-     "synthetic-equity-s23": 53
+     "synthetic-equity-s23": 51,
+     "synthetic-forex-s31": 50
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 334
+     "ok": 432
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -509,21 +561,23 @@
    "1h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 174,
+     "poison": 856,
+     "reference": 428,
+     "slice": 428,
+     "timestamps": 428
     },
-    "cutoffs": 113,
+    "cutoffs": 428,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 108,
+     "synthetic-crypto-s11": 101,
+     "synthetic-equity-s23": 109,
+     "synthetic-forex-s31": 110
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "ok": 428
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -531,21 +585,23 @@
    "30m": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 174,
+     "poison": 858,
+     "reference": 429,
+     "slice": 429,
+     "timestamps": 429
     },
-    "cutoffs": 113,
+    "cutoffs": 429,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 110,
+     "synthetic-crypto-s11": 99,
+     "synthetic-equity-s23": 112,
+     "synthetic-forex-s31": 108
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "ok": 429
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -553,21 +609,23 @@
    "4h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 224,
-     "reference": 112,
-     "slice": 112,
-     "timestamps": 112
+     "cache": 172,
+     "poison": 850,
+     "reference": 425,
+     "slice": 425,
+     "timestamps": 425
     },
-    "cutoffs": 112,
+    "cutoffs": 425,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 59
+     "synthetic-commodity-s37": 109,
+     "synthetic-crypto-s11": 100,
+     "synthetic-equity-s23": 109,
+     "synthetic-forex-s31": 107
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 112
+     "ok": 425
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -577,25 +635,27 @@
    "1D": {
     "algorithm": "certified",
     "checks": {
-     "cache": 142,
-     "poison": 684,
-     "reference": 342,
-     "slice": 342,
-     "timestamps": 342
+     "cache": 188,
+     "poison": 910,
+     "reference": 455,
+     "slice": 455,
+     "timestamps": 455
     },
-    "cutoffs": 342,
+    "cutoffs": 455,
     "cutoffs_per_dataset": {
      "dev-AAPL": 66,
      "dev-BTC-USD": 53,
      "dev-JPM": 64,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 56,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 55
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "insufficient_data": 212,
+     "insufficient_data": 325,
      "ok": 130
     },
     "slice_equivalent": true,
@@ -606,25 +666,27 @@
    "1D": {
     "algorithm": "certified",
     "checks": {
-     "cache": 142,
-     "poison": 684,
-     "reference": 342,
-     "slice": 342,
-     "timestamps": 342
+     "cache": 188,
+     "poison": 910,
+     "reference": 455,
+     "slice": 455,
+     "timestamps": 455
     },
-    "cutoffs": 342,
+    "cutoffs": 455,
     "cutoffs_per_dataset": {
      "dev-AAPL": 66,
      "dev-BTC-USD": 53,
      "dev-JPM": 64,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 56,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 55
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 342
+     "ok": 455
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -634,25 +696,27 @@
    "1D": {
     "algorithm": "certified",
     "checks": {
-     "cache": 142,
-     "poison": 684,
-     "reference": 342,
-     "slice": 342,
-     "timestamps": 342
+     "cache": 188,
+     "poison": 910,
+     "reference": 455,
+     "slice": 455,
+     "timestamps": 455
     },
-    "cutoffs": 342,
+    "cutoffs": 455,
     "cutoffs_per_dataset": {
      "dev-AAPL": 66,
      "dev-BTC-USD": 53,
      "dev-JPM": 64,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 56,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 55
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "insufficient_data": 203,
+     "insufficient_data": 316,
      "ok": 139
     },
     "slice_equivalent": true,
@@ -663,21 +727,23 @@
    "12h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 218,
-     "reference": 109,
-     "slice": 109,
-     "timestamps": 109
+     "cache": 94,
+     "poison": 454,
+     "reference": 227,
+     "slice": 227,
+     "timestamps": 227
     },
-    "cutoffs": 109,
+    "cutoffs": 227,
     "cutoffs_per_dataset": {
+     "synthetic-commodity-s37": 58,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 58
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 109
+     "ok": 227
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -685,21 +751,23 @@
    "15m": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 178,
+     "poison": 870,
+     "reference": 435,
+     "slice": 435,
+     "timestamps": 435
     },
-    "cutoffs": 113,
+    "cutoffs": 435,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 110,
+     "synthetic-crypto-s11": 101,
+     "synthetic-equity-s23": 113,
+     "synthetic-forex-s31": 111
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "ok": 435
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -707,25 +775,27 @@
    "1D": {
     "algorithm": "certified",
     "checks": {
-     "cache": 142,
-     "poison": 684,
-     "reference": 342,
-     "slice": 342,
-     "timestamps": 342
+     "cache": 188,
+     "poison": 910,
+     "reference": 455,
+     "slice": 455,
+     "timestamps": 455
     },
-    "cutoffs": 342,
+    "cutoffs": 455,
     "cutoffs_per_dataset": {
      "dev-AAPL": 66,
      "dev-BTC-USD": 53,
      "dev-JPM": 64,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 56,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 55
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 342
+     "ok": 455
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -733,25 +803,27 @@
    "1W": {
     "algorithm": "certified",
     "checks": {
-     "cache": 136,
-     "poison": 668,
-     "reference": 334,
-     "slice": 334,
-     "timestamps": 334
+     "cache": 176,
+     "poison": 864,
+     "reference": 432,
+     "slice": 432,
+     "timestamps": 432
     },
-    "cutoffs": 334,
+    "cutoffs": 432,
     "cutoffs_per_dataset": {
      "dev-AAPL": 65,
      "dev-BTC-USD": 51,
      "dev-JPM": 65,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 50,
      "synthetic-crypto-s11": 50,
-     "synthetic-equity-s23": 53
+     "synthetic-equity-s23": 51,
+     "synthetic-forex-s31": 50
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "insufficient_data": 74,
+     "insufficient_data": 172,
      "ok": 260
     },
     "slice_equivalent": true,
@@ -760,21 +832,23 @@
    "1h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 174,
+     "poison": 856,
+     "reference": 428,
+     "slice": 428,
+     "timestamps": 428
     },
-    "cutoffs": 113,
+    "cutoffs": 428,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 108,
+     "synthetic-crypto-s11": 101,
+     "synthetic-equity-s23": 109,
+     "synthetic-forex-s31": 110
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "ok": 428
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -782,21 +856,23 @@
    "30m": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 174,
+     "poison": 858,
+     "reference": 429,
+     "slice": 429,
+     "timestamps": 429
     },
-    "cutoffs": 113,
+    "cutoffs": 429,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 110,
+     "synthetic-crypto-s11": 99,
+     "synthetic-equity-s23": 112,
+     "synthetic-forex-s31": 108
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "ok": 429
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -804,21 +880,23 @@
    "4h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 224,
-     "reference": 112,
-     "slice": 112,
-     "timestamps": 112
+     "cache": 172,
+     "poison": 850,
+     "reference": 425,
+     "slice": 425,
+     "timestamps": 425
     },
-    "cutoffs": 112,
+    "cutoffs": 425,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 59
+     "synthetic-commodity-s37": 109,
+     "synthetic-crypto-s11": 100,
+     "synthetic-equity-s23": 109,
+     "synthetic-forex-s31": 107
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 112
+     "ok": 425
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -874,21 +952,23 @@
    "12h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 218,
-     "reference": 109,
-     "slice": 109,
-     "timestamps": 109
+     "cache": 94,
+     "poison": 454,
+     "reference": 227,
+     "slice": 227,
+     "timestamps": 227
     },
-    "cutoffs": 109,
+    "cutoffs": 227,
     "cutoffs_per_dataset": {
+     "synthetic-commodity-s37": 58,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 58
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 109
+     "ok": 227
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -896,21 +976,23 @@
    "15m": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 178,
+     "poison": 870,
+     "reference": 435,
+     "slice": 435,
+     "timestamps": 435
     },
-    "cutoffs": 113,
+    "cutoffs": 435,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 110,
+     "synthetic-crypto-s11": 101,
+     "synthetic-equity-s23": 113,
+     "synthetic-forex-s31": 111
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "ok": 435
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -918,25 +1000,27 @@
    "1D": {
     "algorithm": "certified",
     "checks": {
-     "cache": 142,
-     "poison": 684,
-     "reference": 342,
-     "slice": 342,
-     "timestamps": 342
+     "cache": 188,
+     "poison": 910,
+     "reference": 455,
+     "slice": 455,
+     "timestamps": 455
     },
-    "cutoffs": 342,
+    "cutoffs": 455,
     "cutoffs_per_dataset": {
      "dev-AAPL": 66,
      "dev-BTC-USD": 53,
      "dev-JPM": 64,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 56,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 55
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 342
+     "ok": 455
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -944,25 +1028,28 @@
    "1W": {
     "algorithm": "certified",
     "checks": {
-     "cache": 136,
-     "poison": 668,
-     "reference": 334,
-     "slice": 334,
-     "timestamps": 334
+     "cache": 176,
+     "poison": 864,
+     "reference": 432,
+     "slice": 432,
+     "timestamps": 432
     },
-    "cutoffs": 334,
+    "cutoffs": 432,
     "cutoffs_per_dataset": {
      "dev-AAPL": 65,
      "dev-BTC-USD": 51,
      "dev-JPM": 65,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 50,
      "synthetic-crypto-s11": 50,
-     "synthetic-equity-s23": 53
+     "synthetic-equity-s23": 51,
+     "synthetic-forex-s31": 50
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 334
+     "insufficient_data": 86,
+     "ok": 346
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -970,21 +1057,23 @@
    "1h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 174,
+     "poison": 856,
+     "reference": 428,
+     "slice": 428,
+     "timestamps": 428
     },
-    "cutoffs": 113,
+    "cutoffs": 428,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 108,
+     "synthetic-crypto-s11": 101,
+     "synthetic-equity-s23": 109,
+     "synthetic-forex-s31": 110
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "ok": 428
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -992,21 +1081,23 @@
    "30m": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 174,
+     "poison": 858,
+     "reference": 429,
+     "slice": 429,
+     "timestamps": 429
     },
-    "cutoffs": 113,
+    "cutoffs": 429,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 110,
+     "synthetic-crypto-s11": 99,
+     "synthetic-equity-s23": 112,
+     "synthetic-forex-s31": 108
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "ok": 429
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -1014,21 +1105,23 @@
    "4h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 224,
-     "reference": 112,
-     "slice": 112,
-     "timestamps": 112
+     "cache": 172,
+     "poison": 850,
+     "reference": 425,
+     "slice": 425,
+     "timestamps": 425
     },
-    "cutoffs": 112,
+    "cutoffs": 425,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 59
+     "synthetic-commodity-s37": 109,
+     "synthetic-crypto-s11": 100,
+     "synthetic-equity-s23": 109,
+     "synthetic-forex-s31": 107
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 112
+     "ok": 425
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -1038,25 +1131,27 @@
    "1D": {
     "algorithm": "not_certified",
     "checks": {
-     "cache": 142,
-     "poison": 684,
-     "reference": 342,
-     "slice": 342,
-     "timestamps": 342
+     "cache": 188,
+     "poison": 910,
+     "reference": 455,
+     "slice": 455,
+     "timestamps": 455
     },
-    "cutoffs": 342,
+    "cutoffs": 455,
     "cutoffs_per_dataset": {
      "dev-AAPL": 66,
      "dev-BTC-USD": 53,
      "dev-JPM": 64,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 56,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 55
     },
     "failures": 0,
     "reason": "never produced a reading on the test data (insights.analyst_momentum@1:1D:73ce824a6e)",
     "result_statuses": {
-     "missing_data": 342
+     "missing_data": 455
     },
     "slice_equivalent": false,
     "slice_reason": null
@@ -1091,25 +1186,27 @@
    "1D": {
     "algorithm": "not_certified",
     "checks": {
-     "cache": 142,
-     "poison": 684,
-     "reference": 342,
-     "slice": 342,
-     "timestamps": 342
+     "cache": 188,
+     "poison": 910,
+     "reference": 455,
+     "slice": 455,
+     "timestamps": 455
     },
-    "cutoffs": 342,
+    "cutoffs": 455,
     "cutoffs_per_dataset": {
      "dev-AAPL": 66,
      "dev-BTC-USD": 53,
      "dev-JPM": 64,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 56,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 55
     },
     "failures": 0,
     "reason": "never produced a reading on the test data (insights.earnings_drift@1:1D:faeb13890d)",
     "result_statuses": {
-     "missing_data": 342
+     "missing_data": 455
     },
     "slice_equivalent": false,
     "slice_reason": null
@@ -1119,25 +1216,27 @@
    "1D": {
     "algorithm": "not_certified",
     "checks": {
-     "cache": 142,
-     "poison": 684,
-     "reference": 342,
-     "slice": 342,
-     "timestamps": 342
+     "cache": 188,
+     "poison": 910,
+     "reference": 455,
+     "slice": 455,
+     "timestamps": 455
     },
-    "cutoffs": 342,
+    "cutoffs": 455,
     "cutoffs_per_dataset": {
      "dev-AAPL": 66,
      "dev-BTC-USD": 53,
      "dev-JPM": 64,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 56,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 55
     },
     "failures": 0,
     "reason": "never produced a reading on the test data (insights.insider_buying@1:1D:274da23de6)",
     "result_statuses": {
-     "missing_data": 342
+     "missing_data": 455
     },
     "slice_equivalent": false,
     "slice_reason": null
@@ -1147,25 +1246,27 @@
    "1D": {
     "algorithm": "not_certified",
     "checks": {
-     "cache": 142,
-     "poison": 684,
-     "reference": 342,
-     "slice": 342,
-     "timestamps": 342
+     "cache": 188,
+     "poison": 910,
+     "reference": 455,
+     "slice": 455,
+     "timestamps": 455
     },
-    "cutoffs": 342,
+    "cutoffs": 455,
     "cutoffs_per_dataset": {
      "dev-AAPL": 66,
      "dev-BTC-USD": 53,
      "dev-JPM": 64,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 56,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 55
     },
     "failures": 0,
     "reason": "never produced a reading on the test data (insights.squeeze@1:1D:2ba492e350)",
     "result_statuses": {
-     "missing_data": 342
+     "missing_data": 455
     },
     "slice_equivalent": false,
     "slice_reason": null
@@ -1175,25 +1276,27 @@
    "1D": {
     "algorithm": "not_certified",
     "checks": {
-     "cache": 142,
-     "poison": 684,
-     "reference": 342,
-     "slice": 342,
-     "timestamps": 342
+     "cache": 188,
+     "poison": 910,
+     "reference": 455,
+     "slice": 455,
+     "timestamps": 455
     },
-    "cutoffs": 342,
+    "cutoffs": 455,
     "cutoffs_per_dataset": {
      "dev-AAPL": 66,
      "dev-BTC-USD": 53,
      "dev-JPM": 64,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 56,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 55
     },
     "failures": 0,
     "reason": "never produced a reading on the test data (insights.target_room@1:1D:9bf5c77421)",
     "result_statuses": {
-     "missing_data": 342
+     "missing_data": 455
     },
     "slice_equivalent": false,
     "slice_reason": null
@@ -1203,21 +1306,24 @@
    "12h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 218,
-     "reference": 109,
-     "slice": 109,
-     "timestamps": 109
+     "cache": 94,
+     "poison": 454,
+     "reference": 227,
+     "slice": 227,
+     "timestamps": 227
     },
-    "cutoffs": 109,
+    "cutoffs": 227,
     "cutoffs_per_dataset": {
+     "synthetic-commodity-s37": 58,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 58
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 109
+     "insufficient_data": 58,
+     "ok": 169
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -1225,21 +1331,24 @@
    "15m": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 310,
+     "poison": 1518,
+     "reference": 759,
+     "slice": 759,
+     "timestamps": 759
     },
-    "cutoffs": 113,
+    "cutoffs": 435,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 110,
+     "synthetic-crypto-s11": 101,
+     "synthetic-equity-s23": 113,
+     "synthetic-forex-s31": 111
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "insufficient_data": 111,
+     "ok": 648
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -1247,25 +1356,28 @@
    "1D": {
     "algorithm": "certified",
     "checks": {
-     "cache": 142,
-     "poison": 684,
-     "reference": 342,
-     "slice": 342,
-     "timestamps": 342
+     "cache": 188,
+     "poison": 910,
+     "reference": 455,
+     "slice": 455,
+     "timestamps": 455
     },
-    "cutoffs": 342,
+    "cutoffs": 455,
     "cutoffs_per_dataset": {
      "dev-AAPL": 66,
      "dev-BTC-USD": 53,
      "dev-JPM": 64,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 56,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 55
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 342
+     "insufficient_data": 55,
+     "ok": 400
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -1273,25 +1385,28 @@
    "1W": {
     "algorithm": "certified",
     "checks": {
-     "cache": 136,
-     "poison": 668,
-     "reference": 334,
-     "slice": 334,
-     "timestamps": 334
+     "cache": 176,
+     "poison": 864,
+     "reference": 432,
+     "slice": 432,
+     "timestamps": 432
     },
-    "cutoffs": 334,
+    "cutoffs": 432,
     "cutoffs_per_dataset": {
      "dev-AAPL": 65,
      "dev-BTC-USD": 51,
      "dev-JPM": 65,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 50,
      "synthetic-crypto-s11": 50,
-     "synthetic-equity-s23": 53
+     "synthetic-equity-s23": 51,
+     "synthetic-forex-s31": 50
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 334
+     "insufficient_data": 100,
+     "ok": 332
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -1299,21 +1414,24 @@
    "1h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 304,
+     "poison": 1492,
+     "reference": 746,
+     "slice": 746,
+     "timestamps": 746
     },
-    "cutoffs": 113,
+    "cutoffs": 428,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 108,
+     "synthetic-crypto-s11": 101,
+     "synthetic-equity-s23": 109,
+     "synthetic-forex-s31": 110
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "insufficient_data": 110,
+     "ok": 636
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -1321,21 +1439,24 @@
    "30m": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 304,
+     "poison": 1500,
+     "reference": 750,
+     "slice": 750,
+     "timestamps": 750
     },
-    "cutoffs": 113,
+    "cutoffs": 429,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 110,
+     "synthetic-crypto-s11": 99,
+     "synthetic-equity-s23": 112,
+     "synthetic-forex-s31": 108
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "insufficient_data": 108,
+     "ok": 642
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -1343,21 +1464,24 @@
    "4h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 224,
-     "reference": 112,
-     "slice": 112,
-     "timestamps": 112
+     "cache": 212,
+     "poison": 1050,
+     "reference": 525,
+     "slice": 525,
+     "timestamps": 525
     },
-    "cutoffs": 112,
+    "cutoffs": 425,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 59
+     "synthetic-commodity-s37": 109,
+     "synthetic-crypto-s11": 100,
+     "synthetic-equity-s23": 109,
+     "synthetic-forex-s31": 107
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 112
+     "insufficient_data": 107,
+     "ok": 418
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -1367,21 +1491,23 @@
    "12h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 218,
-     "reference": 109,
-     "slice": 109,
-     "timestamps": 109
+     "cache": 94,
+     "poison": 454,
+     "reference": 227,
+     "slice": 227,
+     "timestamps": 227
     },
-    "cutoffs": 109,
+    "cutoffs": 227,
     "cutoffs_per_dataset": {
+     "synthetic-commodity-s37": 58,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 58
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 109
+     "ok": 227
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -1389,21 +1515,23 @@
    "15m": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 178,
+     "poison": 870,
+     "reference": 435,
+     "slice": 435,
+     "timestamps": 435
     },
-    "cutoffs": 113,
+    "cutoffs": 435,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 110,
+     "synthetic-crypto-s11": 101,
+     "synthetic-equity-s23": 113,
+     "synthetic-forex-s31": 111
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "ok": 435
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -1411,25 +1539,28 @@
    "1D": {
     "algorithm": "certified",
     "checks": {
-     "cache": 142,
-     "poison": 684,
-     "reference": 342,
-     "slice": 342,
-     "timestamps": 342
+     "cache": 188,
+     "poison": 910,
+     "reference": 455,
+     "slice": 455,
+     "timestamps": 455
     },
-    "cutoffs": 342,
+    "cutoffs": 455,
     "cutoffs_per_dataset": {
      "dev-AAPL": 66,
      "dev-BTC-USD": 53,
      "dev-JPM": 64,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 56,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 55
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 342
+     "insufficient_data": 28,
+     "ok": 427
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -1437,25 +1568,27 @@
    "1W": {
     "algorithm": "certified",
     "checks": {
-     "cache": 136,
-     "poison": 668,
-     "reference": 334,
-     "slice": 334,
-     "timestamps": 334
+     "cache": 176,
+     "poison": 864,
+     "reference": 432,
+     "slice": 432,
+     "timestamps": 432
     },
-    "cutoffs": 334,
+    "cutoffs": 432,
     "cutoffs_per_dataset": {
      "dev-AAPL": 65,
      "dev-BTC-USD": 51,
      "dev-JPM": 65,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 50,
      "synthetic-crypto-s11": 50,
-     "synthetic-equity-s23": 53
+     "synthetic-equity-s23": 51,
+     "synthetic-forex-s31": 50
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "insufficient_data": 103,
+     "insufficient_data": 201,
      "ok": 231
     },
     "slice_equivalent": true,
@@ -1464,21 +1597,23 @@
    "1h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 174,
+     "poison": 856,
+     "reference": 428,
+     "slice": 428,
+     "timestamps": 428
     },
-    "cutoffs": 113,
+    "cutoffs": 428,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 108,
+     "synthetic-crypto-s11": 101,
+     "synthetic-equity-s23": 109,
+     "synthetic-forex-s31": 110
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "ok": 428
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -1486,21 +1621,23 @@
    "30m": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 174,
+     "poison": 858,
+     "reference": 429,
+     "slice": 429,
+     "timestamps": 429
     },
-    "cutoffs": 113,
+    "cutoffs": 429,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 110,
+     "synthetic-crypto-s11": 99,
+     "synthetic-equity-s23": 112,
+     "synthetic-forex-s31": 108
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "ok": 429
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -1508,21 +1645,23 @@
    "4h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 224,
-     "reference": 112,
-     "slice": 112,
-     "timestamps": 112
+     "cache": 172,
+     "poison": 850,
+     "reference": 425,
+     "slice": 425,
+     "timestamps": 425
     },
-    "cutoffs": 112,
+    "cutoffs": 425,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 59
+     "synthetic-commodity-s37": 109,
+     "synthetic-crypto-s11": 100,
+     "synthetic-equity-s23": 109,
+     "synthetic-forex-s31": 107
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 112
+     "ok": 425
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -1532,21 +1671,24 @@
    "12h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 218,
-     "reference": 109,
-     "slice": 109,
-     "timestamps": 109
+     "cache": 94,
+     "poison": 454,
+     "reference": 227,
+     "slice": 227,
+     "timestamps": 227
     },
-    "cutoffs": 109,
+    "cutoffs": 227,
     "cutoffs_per_dataset": {
+     "synthetic-commodity-s37": 58,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 58
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 109
+     "insufficient_data": 58,
+     "ok": 169
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -1554,21 +1696,24 @@
    "15m": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 178,
+     "poison": 870,
+     "reference": 435,
+     "slice": 435,
+     "timestamps": 435
     },
-    "cutoffs": 113,
+    "cutoffs": 435,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 110,
+     "synthetic-crypto-s11": 101,
+     "synthetic-equity-s23": 113,
+     "synthetic-forex-s31": 111
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "insufficient_data": 111,
+     "ok": 324
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -1576,25 +1721,28 @@
    "1D": {
     "algorithm": "certified",
     "checks": {
-     "cache": 142,
-     "poison": 684,
-     "reference": 342,
-     "slice": 342,
-     "timestamps": 342
+     "cache": 188,
+     "poison": 910,
+     "reference": 455,
+     "slice": 455,
+     "timestamps": 455
     },
-    "cutoffs": 342,
+    "cutoffs": 455,
     "cutoffs_per_dataset": {
      "dev-AAPL": 66,
      "dev-BTC-USD": 53,
      "dev-JPM": 64,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 56,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 55
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 342
+     "insufficient_data": 55,
+     "ok": 400
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -1602,26 +1750,28 @@
    "1W": {
     "algorithm": "certified",
     "checks": {
-     "cache": 136,
-     "poison": 668,
-     "reference": 334,
-     "slice": 334,
-     "timestamps": 334
+     "cache": 176,
+     "poison": 864,
+     "reference": 432,
+     "slice": 432,
+     "timestamps": 432
     },
-    "cutoffs": 334,
+    "cutoffs": 432,
     "cutoffs_per_dataset": {
      "dev-AAPL": 65,
      "dev-BTC-USD": 51,
      "dev-JPM": 65,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 50,
      "synthetic-crypto-s11": 50,
-     "synthetic-equity-s23": 53
+     "synthetic-equity-s23": 51,
+     "synthetic-forex-s31": 50
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "insufficient_data": 31,
-     "ok": 303
+     "insufficient_data": 131,
+     "ok": 301
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -1629,21 +1779,24 @@
    "1h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 174,
+     "poison": 856,
+     "reference": 428,
+     "slice": 428,
+     "timestamps": 428
     },
-    "cutoffs": 113,
+    "cutoffs": 428,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 108,
+     "synthetic-crypto-s11": 101,
+     "synthetic-equity-s23": 109,
+     "synthetic-forex-s31": 110
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "insufficient_data": 110,
+     "ok": 318
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -1651,21 +1804,24 @@
    "30m": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 174,
+     "poison": 858,
+     "reference": 429,
+     "slice": 429,
+     "timestamps": 429
     },
-    "cutoffs": 113,
+    "cutoffs": 429,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 110,
+     "synthetic-crypto-s11": 99,
+     "synthetic-equity-s23": 112,
+     "synthetic-forex-s31": 108
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "insufficient_data": 108,
+     "ok": 321
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -1673,21 +1829,123 @@
    "4h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 224,
-     "reference": 112,
-     "slice": 112,
-     "timestamps": 112
+     "cache": 172,
+     "poison": 850,
+     "reference": 425,
+     "slice": 425,
+     "timestamps": 425
     },
-    "cutoffs": 112,
+    "cutoffs": 425,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 59
+     "synthetic-commodity-s37": 109,
+     "synthetic-crypto-s11": 100,
+     "synthetic-equity-s23": 109,
+     "synthetic-forex-s31": 107
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 112
+     "insufficient_data": 107,
+     "ok": 318
+    },
+    "slice_equivalent": true,
+    "slice_reason": null
+   }
+  },
+  "levels.session@1": {
+   "15m": {
+    "algorithm": "certified",
+    "checks": {
+     "cache": 534,
+     "poison": 2610,
+     "reference": 1305,
+     "slice": 1305,
+     "timestamps": 1305
+    },
+    "cutoffs": 435,
+    "cutoffs_per_dataset": {
+     "synthetic-commodity-s37": 110,
+     "synthetic-crypto-s11": 101,
+     "synthetic-equity-s23": 113,
+     "synthetic-forex-s31": 111
+    },
+    "failures": 0,
+    "reason": null,
+    "result_statuses": {
+     "ok": 1305
+    },
+    "slice_equivalent": true,
+    "slice_reason": null
+   },
+   "1h": {
+    "algorithm": "certified",
+    "checks": {
+     "cache": 348,
+     "poison": 1712,
+     "reference": 856,
+     "slice": 856,
+     "timestamps": 856
+    },
+    "cutoffs": 428,
+    "cutoffs_per_dataset": {
+     "synthetic-commodity-s37": 108,
+     "synthetic-crypto-s11": 101,
+     "synthetic-equity-s23": 109,
+     "synthetic-forex-s31": 110
+    },
+    "failures": 0,
+    "reason": null,
+    "result_statuses": {
+     "ok": 856
+    },
+    "slice_equivalent": true,
+    "slice_reason": null
+   },
+   "30m": {
+    "algorithm": "certified",
+    "checks": {
+     "cache": 348,
+     "poison": 1716,
+     "reference": 858,
+     "slice": 858,
+     "timestamps": 858
+    },
+    "cutoffs": 429,
+    "cutoffs_per_dataset": {
+     "synthetic-commodity-s37": 110,
+     "synthetic-crypto-s11": 99,
+     "synthetic-equity-s23": 112,
+     "synthetic-forex-s31": 108
+    },
+    "failures": 0,
+    "reason": null,
+    "result_statuses": {
+     "ok": 858
+    },
+    "slice_equivalent": true,
+    "slice_reason": null
+   },
+   "4h": {
+    "algorithm": "certified",
+    "checks": {
+     "cache": 252,
+     "poison": 1250,
+     "reference": 625,
+     "slice": 625,
+     "timestamps": 625
+    },
+    "cutoffs": 425,
+    "cutoffs_per_dataset": {
+     "synthetic-commodity-s37": 109,
+     "synthetic-crypto-s11": 100,
+     "synthetic-equity-s23": 109,
+     "synthetic-forex-s31": 107
+    },
+    "failures": 0,
+    "reason": null,
+    "result_statuses": {
+     "insufficient_data": 325,
+     "ok": 300
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -1697,21 +1955,23 @@
    "12h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 218,
-     "reference": 109,
-     "slice": 109,
-     "timestamps": 109
+     "cache": 94,
+     "poison": 454,
+     "reference": 227,
+     "slice": 227,
+     "timestamps": 227
     },
-    "cutoffs": 109,
+    "cutoffs": 227,
     "cutoffs_per_dataset": {
+     "synthetic-commodity-s37": 58,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 58
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 109
+     "ok": 227
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -1719,21 +1979,23 @@
    "15m": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 178,
+     "poison": 870,
+     "reference": 435,
+     "slice": 435,
+     "timestamps": 435
     },
-    "cutoffs": 113,
+    "cutoffs": 435,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 110,
+     "synthetic-crypto-s11": 101,
+     "synthetic-equity-s23": 113,
+     "synthetic-forex-s31": 111
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "ok": 435
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -1741,25 +2003,27 @@
    "1D": {
     "algorithm": "certified",
     "checks": {
-     "cache": 142,
-     "poison": 684,
-     "reference": 342,
-     "slice": 342,
-     "timestamps": 342
+     "cache": 188,
+     "poison": 910,
+     "reference": 455,
+     "slice": 455,
+     "timestamps": 455
     },
-    "cutoffs": 342,
+    "cutoffs": 455,
     "cutoffs_per_dataset": {
      "dev-AAPL": 66,
      "dev-BTC-USD": 53,
      "dev-JPM": 64,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 56,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 55
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 342
+     "ok": 455
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -1767,25 +2031,27 @@
    "1W": {
     "algorithm": "certified",
     "checks": {
-     "cache": 136,
-     "poison": 668,
-     "reference": 334,
-     "slice": 334,
-     "timestamps": 334
+     "cache": 176,
+     "poison": 864,
+     "reference": 432,
+     "slice": 432,
+     "timestamps": 432
     },
-    "cutoffs": 334,
+    "cutoffs": 432,
     "cutoffs_per_dataset": {
      "dev-AAPL": 65,
      "dev-BTC-USD": 51,
      "dev-JPM": 65,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 50,
      "synthetic-crypto-s11": 50,
-     "synthetic-equity-s23": 53
+     "synthetic-equity-s23": 51,
+     "synthetic-forex-s31": 50
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "insufficient_data": 69,
+     "insufficient_data": 167,
      "ok": 265
     },
     "slice_equivalent": true,
@@ -1794,21 +2060,23 @@
    "1h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 174,
+     "poison": 856,
+     "reference": 428,
+     "slice": 428,
+     "timestamps": 428
     },
-    "cutoffs": 113,
+    "cutoffs": 428,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 108,
+     "synthetic-crypto-s11": 101,
+     "synthetic-equity-s23": 109,
+     "synthetic-forex-s31": 110
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "ok": 428
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -1816,21 +2084,23 @@
    "30m": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 174,
+     "poison": 858,
+     "reference": 429,
+     "slice": 429,
+     "timestamps": 429
     },
-    "cutoffs": 113,
+    "cutoffs": 429,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 110,
+     "synthetic-crypto-s11": 99,
+     "synthetic-equity-s23": 112,
+     "synthetic-forex-s31": 108
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "ok": 429
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -1838,21 +2108,23 @@
    "4h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 224,
-     "reference": 112,
-     "slice": 112,
-     "timestamps": 112
+     "cache": 172,
+     "poison": 850,
+     "reference": 425,
+     "slice": 425,
+     "timestamps": 425
     },
-    "cutoffs": 112,
+    "cutoffs": 425,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 59
+     "synthetic-commodity-s37": 109,
+     "synthetic-crypto-s11": 100,
+     "synthetic-equity-s23": 109,
+     "synthetic-forex-s31": 107
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 112
+     "ok": 425
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -1862,21 +2134,23 @@
    "12h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 218,
-     "reference": 109,
-     "slice": 109,
-     "timestamps": 109
+     "cache": 94,
+     "poison": 454,
+     "reference": 227,
+     "slice": 227,
+     "timestamps": 227
     },
-    "cutoffs": 109,
+    "cutoffs": 227,
     "cutoffs_per_dataset": {
+     "synthetic-commodity-s37": 58,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 58
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 109
+     "ok": 227
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -1884,21 +2158,23 @@
    "15m": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 178,
+     "poison": 870,
+     "reference": 435,
+     "slice": 435,
+     "timestamps": 435
     },
-    "cutoffs": 113,
+    "cutoffs": 435,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 110,
+     "synthetic-crypto-s11": 101,
+     "synthetic-equity-s23": 113,
+     "synthetic-forex-s31": 111
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "ok": 435
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -1906,25 +2182,27 @@
    "1D": {
     "algorithm": "certified",
     "checks": {
-     "cache": 142,
-     "poison": 684,
-     "reference": 342,
-     "slice": 342,
-     "timestamps": 342
+     "cache": 188,
+     "poison": 910,
+     "reference": 455,
+     "slice": 455,
+     "timestamps": 455
     },
-    "cutoffs": 342,
+    "cutoffs": 455,
     "cutoffs_per_dataset": {
      "dev-AAPL": 66,
      "dev-BTC-USD": 53,
      "dev-JPM": 64,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 56,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 55
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 342
+     "ok": 455
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -1932,25 +2210,27 @@
    "1W": {
     "algorithm": "certified",
     "checks": {
-     "cache": 136,
-     "poison": 668,
-     "reference": 334,
-     "slice": 334,
-     "timestamps": 334
+     "cache": 176,
+     "poison": 864,
+     "reference": 432,
+     "slice": 432,
+     "timestamps": 432
     },
-    "cutoffs": 334,
+    "cutoffs": 432,
     "cutoffs_per_dataset": {
      "dev-AAPL": 65,
      "dev-BTC-USD": 51,
      "dev-JPM": 65,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 50,
      "synthetic-crypto-s11": 50,
-     "synthetic-equity-s23": 53
+     "synthetic-equity-s23": 51,
+     "synthetic-forex-s31": 50
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "insufficient_data": 74,
+     "insufficient_data": 172,
      "ok": 260
     },
     "slice_equivalent": true,
@@ -1959,21 +2239,23 @@
    "1h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 174,
+     "poison": 856,
+     "reference": 428,
+     "slice": 428,
+     "timestamps": 428
     },
-    "cutoffs": 113,
+    "cutoffs": 428,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 108,
+     "synthetic-crypto-s11": 101,
+     "synthetic-equity-s23": 109,
+     "synthetic-forex-s31": 110
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "ok": 428
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -1981,21 +2263,23 @@
    "30m": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 174,
+     "poison": 858,
+     "reference": 429,
+     "slice": 429,
+     "timestamps": 429
     },
-    "cutoffs": 113,
+    "cutoffs": 429,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 110,
+     "synthetic-crypto-s11": 99,
+     "synthetic-equity-s23": 112,
+     "synthetic-forex-s31": 108
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "ok": 429
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -2003,21 +2287,23 @@
    "4h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 224,
-     "reference": 112,
-     "slice": 112,
-     "timestamps": 112
+     "cache": 172,
+     "poison": 850,
+     "reference": 425,
+     "slice": 425,
+     "timestamps": 425
     },
-    "cutoffs": 112,
+    "cutoffs": 425,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 59
+     "synthetic-commodity-s37": 109,
+     "synthetic-crypto-s11": 100,
+     "synthetic-equity-s23": 109,
+     "synthetic-forex-s31": 107
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 112
+     "ok": 425
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -2027,21 +2313,24 @@
    "12h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 218,
-     "reference": 109,
-     "slice": 109,
-     "timestamps": 109
+     "cache": 94,
+     "poison": 454,
+     "reference": 227,
+     "slice": 227,
+     "timestamps": 227
     },
-    "cutoffs": 109,
+    "cutoffs": 227,
     "cutoffs_per_dataset": {
+     "synthetic-commodity-s37": 58,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 58
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 109
+     "insufficient_data": 12,
+     "ok": 215
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -2049,21 +2338,23 @@
    "15m": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 178,
+     "poison": 870,
+     "reference": 435,
+     "slice": 435,
+     "timestamps": 435
     },
-    "cutoffs": 113,
+    "cutoffs": 435,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 110,
+     "synthetic-crypto-s11": 101,
+     "synthetic-equity-s23": 113,
+     "synthetic-forex-s31": 111
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "ok": 435
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -2071,25 +2362,28 @@
    "1D": {
     "algorithm": "certified",
     "checks": {
-     "cache": 142,
-     "poison": 684,
-     "reference": 342,
-     "slice": 342,
-     "timestamps": 342
+     "cache": 188,
+     "poison": 910,
+     "reference": 455,
+     "slice": 455,
+     "timestamps": 455
     },
-    "cutoffs": 342,
+    "cutoffs": 455,
     "cutoffs_per_dataset": {
      "dev-AAPL": 66,
      "dev-BTC-USD": 53,
      "dev-JPM": 64,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 56,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 55
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 342
+     "insufficient_data": 69,
+     "ok": 386
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -2097,25 +2391,27 @@
    "1W": {
     "algorithm": "certified",
     "checks": {
-     "cache": 136,
-     "poison": 668,
-     "reference": 334,
-     "slice": 334,
-     "timestamps": 334
+     "cache": 176,
+     "poison": 864,
+     "reference": 432,
+     "slice": 432,
+     "timestamps": 432
     },
-    "cutoffs": 334,
+    "cutoffs": 432,
     "cutoffs_per_dataset": {
      "dev-AAPL": 65,
      "dev-BTC-USD": 51,
      "dev-JPM": 65,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 50,
      "synthetic-crypto-s11": 50,
-     "synthetic-equity-s23": 53
+     "synthetic-equity-s23": 51,
+     "synthetic-forex-s31": 50
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "insufficient_data": 115,
+     "insufficient_data": 213,
      "ok": 219
     },
     "slice_equivalent": true,
@@ -2124,21 +2420,23 @@
    "1h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 174,
+     "poison": 856,
+     "reference": 428,
+     "slice": 428,
+     "timestamps": 428
     },
-    "cutoffs": 113,
+    "cutoffs": 428,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 108,
+     "synthetic-crypto-s11": 101,
+     "synthetic-equity-s23": 109,
+     "synthetic-forex-s31": 110
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "ok": 428
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -2146,21 +2444,23 @@
    "30m": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 174,
+     "poison": 858,
+     "reference": 429,
+     "slice": 429,
+     "timestamps": 429
     },
-    "cutoffs": 113,
+    "cutoffs": 429,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 110,
+     "synthetic-crypto-s11": 99,
+     "synthetic-equity-s23": 112,
+     "synthetic-forex-s31": 108
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "ok": 429
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -2168,21 +2468,23 @@
    "4h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 224,
-     "reference": 112,
-     "slice": 112,
-     "timestamps": 112
+     "cache": 172,
+     "poison": 850,
+     "reference": 425,
+     "slice": 425,
+     "timestamps": 425
     },
-    "cutoffs": 112,
+    "cutoffs": 425,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 59
+     "synthetic-commodity-s37": 109,
+     "synthetic-crypto-s11": 100,
+     "synthetic-equity-s23": 109,
+     "synthetic-forex-s31": 107
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 112
+     "ok": 425
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -2192,21 +2494,23 @@
    "12h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 218,
-     "reference": 109,
-     "slice": 109,
-     "timestamps": 109
+     "cache": 94,
+     "poison": 454,
+     "reference": 227,
+     "slice": 227,
+     "timestamps": 227
     },
-    "cutoffs": 109,
+    "cutoffs": 227,
     "cutoffs_per_dataset": {
+     "synthetic-commodity-s37": 58,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 58
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 109
+     "ok": 227
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -2214,21 +2518,23 @@
    "15m": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 178,
+     "poison": 870,
+     "reference": 435,
+     "slice": 435,
+     "timestamps": 435
     },
-    "cutoffs": 113,
+    "cutoffs": 435,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 110,
+     "synthetic-crypto-s11": 101,
+     "synthetic-equity-s23": 113,
+     "synthetic-forex-s31": 111
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "ok": 435
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -2236,25 +2542,27 @@
    "1D": {
     "algorithm": "certified",
     "checks": {
-     "cache": 142,
-     "poison": 684,
-     "reference": 342,
-     "slice": 342,
-     "timestamps": 342
+     "cache": 188,
+     "poison": 910,
+     "reference": 455,
+     "slice": 455,
+     "timestamps": 455
     },
-    "cutoffs": 342,
+    "cutoffs": 455,
     "cutoffs_per_dataset": {
      "dev-AAPL": 66,
      "dev-BTC-USD": 53,
      "dev-JPM": 64,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 56,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 55
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 342
+     "ok": 455
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -2262,26 +2570,28 @@
    "1W": {
     "algorithm": "certified",
     "checks": {
-     "cache": 136,
-     "poison": 668,
-     "reference": 334,
-     "slice": 334,
-     "timestamps": 334
+     "cache": 176,
+     "poison": 864,
+     "reference": 432,
+     "slice": 432,
+     "timestamps": 432
     },
-    "cutoffs": 334,
+    "cutoffs": 432,
     "cutoffs_per_dataset": {
      "dev-AAPL": 65,
      "dev-BTC-USD": 51,
      "dev-JPM": 65,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 50,
      "synthetic-crypto-s11": 50,
-     "synthetic-equity-s23": 53
+     "synthetic-equity-s23": 51,
+     "synthetic-forex-s31": 50
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "insufficient_data": 46,
-     "ok": 288
+     "insufficient_data": 143,
+     "ok": 289
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -2289,21 +2599,23 @@
    "1h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 174,
+     "poison": 856,
+     "reference": 428,
+     "slice": 428,
+     "timestamps": 428
     },
-    "cutoffs": 113,
+    "cutoffs": 428,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 108,
+     "synthetic-crypto-s11": 101,
+     "synthetic-equity-s23": 109,
+     "synthetic-forex-s31": 110
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "ok": 428
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -2311,21 +2623,23 @@
    "30m": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 174,
+     "poison": 858,
+     "reference": 429,
+     "slice": 429,
+     "timestamps": 429
     },
-    "cutoffs": 113,
+    "cutoffs": 429,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 110,
+     "synthetic-crypto-s11": 99,
+     "synthetic-equity-s23": 112,
+     "synthetic-forex-s31": 108
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "ok": 429
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -2333,21 +2647,23 @@
    "4h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 224,
-     "reference": 112,
-     "slice": 112,
-     "timestamps": 112
+     "cache": 172,
+     "poison": 850,
+     "reference": 425,
+     "slice": 425,
+     "timestamps": 425
     },
-    "cutoffs": 112,
+    "cutoffs": 425,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 59
+     "synthetic-commodity-s37": 109,
+     "synthetic-crypto-s11": 100,
+     "synthetic-equity-s23": 109,
+     "synthetic-forex-s31": 107
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 112
+     "ok": 425
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -2357,21 +2673,23 @@
    "12h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 218,
-     "reference": 109,
-     "slice": 109,
-     "timestamps": 109
+     "cache": 94,
+     "poison": 454,
+     "reference": 227,
+     "slice": 227,
+     "timestamps": 227
     },
-    "cutoffs": 109,
+    "cutoffs": 227,
     "cutoffs_per_dataset": {
+     "synthetic-commodity-s37": 58,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 58
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 109
+     "ok": 227
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -2379,21 +2697,23 @@
    "15m": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 178,
+     "poison": 870,
+     "reference": 435,
+     "slice": 435,
+     "timestamps": 435
     },
-    "cutoffs": 113,
+    "cutoffs": 435,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 110,
+     "synthetic-crypto-s11": 101,
+     "synthetic-equity-s23": 113,
+     "synthetic-forex-s31": 111
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "ok": 435
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -2401,25 +2721,27 @@
    "1D": {
     "algorithm": "certified",
     "checks": {
-     "cache": 142,
-     "poison": 684,
-     "reference": 342,
-     "slice": 342,
-     "timestamps": 342
+     "cache": 188,
+     "poison": 910,
+     "reference": 455,
+     "slice": 455,
+     "timestamps": 455
     },
-    "cutoffs": 342,
+    "cutoffs": 455,
     "cutoffs_per_dataset": {
      "dev-AAPL": 66,
      "dev-BTC-USD": 53,
      "dev-JPM": 64,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 56,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 55
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 342
+     "ok": 455
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -2427,25 +2749,28 @@
    "1W": {
     "algorithm": "certified",
     "checks": {
-     "cache": 136,
-     "poison": 668,
-     "reference": 334,
-     "slice": 334,
-     "timestamps": 334
+     "cache": 176,
+     "poison": 864,
+     "reference": 432,
+     "slice": 432,
+     "timestamps": 432
     },
-    "cutoffs": 334,
+    "cutoffs": 432,
     "cutoffs_per_dataset": {
      "dev-AAPL": 65,
      "dev-BTC-USD": 51,
      "dev-JPM": 65,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 50,
      "synthetic-crypto-s11": 50,
-     "synthetic-equity-s23": 53
+     "synthetic-equity-s23": 51,
+     "synthetic-forex-s31": 50
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 334
+     "insufficient_data": 86,
+     "ok": 346
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -2453,21 +2778,23 @@
    "1h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 174,
+     "poison": 856,
+     "reference": 428,
+     "slice": 428,
+     "timestamps": 428
     },
-    "cutoffs": 113,
+    "cutoffs": 428,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 108,
+     "synthetic-crypto-s11": 101,
+     "synthetic-equity-s23": 109,
+     "synthetic-forex-s31": 110
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "ok": 428
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -2475,21 +2802,23 @@
    "30m": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 174,
+     "poison": 858,
+     "reference": 429,
+     "slice": 429,
+     "timestamps": 429
     },
-    "cutoffs": 113,
+    "cutoffs": 429,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 110,
+     "synthetic-crypto-s11": 99,
+     "synthetic-equity-s23": 112,
+     "synthetic-forex-s31": 108
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "ok": 429
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -2497,21 +2826,23 @@
    "4h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 224,
-     "reference": 112,
-     "slice": 112,
-     "timestamps": 112
+     "cache": 172,
+     "poison": 850,
+     "reference": 425,
+     "slice": 425,
+     "timestamps": 425
     },
-    "cutoffs": 112,
+    "cutoffs": 425,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 59
+     "synthetic-commodity-s37": 109,
+     "synthetic-crypto-s11": 100,
+     "synthetic-equity-s23": 109,
+     "synthetic-forex-s31": 107
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 112
+     "ok": 425
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -2521,21 +2852,23 @@
    "12h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 218,
-     "reference": 109,
-     "slice": 109,
-     "timestamps": 109
+     "cache": 94,
+     "poison": 454,
+     "reference": 227,
+     "slice": 227,
+     "timestamps": 227
     },
-    "cutoffs": 109,
+    "cutoffs": 227,
     "cutoffs_per_dataset": {
+     "synthetic-commodity-s37": 58,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 58
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 109
+     "ok": 227
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -2543,21 +2876,23 @@
    "15m": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 178,
+     "poison": 870,
+     "reference": 435,
+     "slice": 435,
+     "timestamps": 435
     },
-    "cutoffs": 113,
+    "cutoffs": 435,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 110,
+     "synthetic-crypto-s11": 101,
+     "synthetic-equity-s23": 113,
+     "synthetic-forex-s31": 111
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "ok": 435
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -2565,25 +2900,27 @@
    "1D": {
     "algorithm": "certified",
     "checks": {
-     "cache": 142,
-     "poison": 684,
-     "reference": 342,
-     "slice": 342,
-     "timestamps": 342
+     "cache": 188,
+     "poison": 910,
+     "reference": 455,
+     "slice": 455,
+     "timestamps": 455
     },
-    "cutoffs": 342,
+    "cutoffs": 455,
     "cutoffs_per_dataset": {
      "dev-AAPL": 66,
      "dev-BTC-USD": 53,
      "dev-JPM": 64,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 56,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 55
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 342
+     "ok": 455
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -2591,26 +2928,28 @@
    "1W": {
     "algorithm": "certified",
     "checks": {
-     "cache": 136,
-     "poison": 668,
-     "reference": 334,
-     "slice": 334,
-     "timestamps": 334
+     "cache": 176,
+     "poison": 864,
+     "reference": 432,
+     "slice": 432,
+     "timestamps": 432
     },
-    "cutoffs": 334,
+    "cutoffs": 432,
     "cutoffs_per_dataset": {
      "dev-AAPL": 65,
      "dev-BTC-USD": 51,
      "dev-JPM": 65,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 50,
      "synthetic-crypto-s11": 50,
-     "synthetic-equity-s23": 53
+     "synthetic-equity-s23": 51,
+     "synthetic-forex-s31": 50
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "insufficient_data": 23,
-     "ok": 311
+     "insufficient_data": 123,
+     "ok": 309
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -2618,21 +2957,23 @@
    "1h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 174,
+     "poison": 856,
+     "reference": 428,
+     "slice": 428,
+     "timestamps": 428
     },
-    "cutoffs": 113,
+    "cutoffs": 428,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 108,
+     "synthetic-crypto-s11": 101,
+     "synthetic-equity-s23": 109,
+     "synthetic-forex-s31": 110
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "ok": 428
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -2640,21 +2981,23 @@
    "30m": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 174,
+     "poison": 858,
+     "reference": 429,
+     "slice": 429,
+     "timestamps": 429
     },
-    "cutoffs": 113,
+    "cutoffs": 429,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 110,
+     "synthetic-crypto-s11": 99,
+     "synthetic-equity-s23": 112,
+     "synthetic-forex-s31": 108
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "ok": 429
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -2662,21 +3005,23 @@
    "4h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 224,
-     "reference": 112,
-     "slice": 112,
-     "timestamps": 112
+     "cache": 172,
+     "poison": 850,
+     "reference": 425,
+     "slice": 425,
+     "timestamps": 425
     },
-    "cutoffs": 112,
+    "cutoffs": 425,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 59
+     "synthetic-commodity-s37": 109,
+     "synthetic-crypto-s11": 100,
+     "synthetic-equity-s23": 109,
+     "synthetic-forex-s31": 107
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 112
+     "ok": 425
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -2686,26 +3031,28 @@
    "1D": {
     "algorithm": "certified",
     "checks": {
-     "cache": 142,
-     "poison": 684,
-     "reference": 342,
-     "slice": 342,
-     "timestamps": 342
+     "cache": 188,
+     "poison": 910,
+     "reference": 455,
+     "slice": 455,
+     "timestamps": 455
     },
-    "cutoffs": 342,
+    "cutoffs": 455,
     "cutoffs_per_dataset": {
      "dev-AAPL": 66,
      "dev-BTC-USD": 53,
      "dev-JPM": 64,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 56,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 55
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "insufficient_data": 36,
-     "ok": 306
+     "insufficient_data": 148,
+     "ok": 307
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -2715,25 +3062,27 @@
    "1D": {
     "algorithm": "certified",
     "checks": {
-     "cache": 142,
-     "poison": 684,
-     "reference": 342,
-     "slice": 342,
-     "timestamps": 342
+     "cache": 188,
+     "poison": 910,
+     "reference": 455,
+     "slice": 455,
+     "timestamps": 455
     },
-    "cutoffs": 342,
+    "cutoffs": 455,
     "cutoffs_per_dataset": {
      "dev-AAPL": 66,
      "dev-BTC-USD": 53,
      "dev-JPM": 64,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 56,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 55
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 342
+     "ok": 455
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -2743,20 +3092,20 @@
    "1h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 20,
-     "poison": 100,
-     "reference": 50,
-     "slice": 50,
-     "timestamps": 50
+     "cache": 38,
+     "poison": 188,
+     "reference": 94,
+     "slice": 94,
+     "timestamps": 94
     },
-    "cutoffs": 50,
+    "cutoffs": 94,
     "cutoffs_per_dataset": {
-     "synthetic-news-crypto-s19": 50
+     "synthetic-news-crypto-s19": 94
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 50
+     "ok": 94
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -2766,21 +3115,24 @@
    "12h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 218,
-     "reference": 109,
-     "slice": 109,
-     "timestamps": 109
+     "cache": 94,
+     "poison": 454,
+     "reference": 227,
+     "slice": 227,
+     "timestamps": 227
     },
-    "cutoffs": 109,
+    "cutoffs": 227,
     "cutoffs_per_dataset": {
+     "synthetic-commodity-s37": 58,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 58
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 109
+     "insufficient_data": 58,
+     "ok": 169
     },
     "slice_equivalent": false,
     "slice_reason": "synthetic-crypto-s11 T=2024-06-27T00:00:00+00:00: .value.obv: differs by 3.0e+03 (beyond the 1e-09 tolerance)"
@@ -2788,47 +3140,53 @@
    "15m": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 178,
+     "poison": 870,
+     "reference": 435,
+     "slice": 435,
+     "timestamps": 435
     },
-    "cutoffs": 113,
+    "cutoffs": 435,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 110,
+     "synthetic-crypto-s11": 101,
+     "synthetic-equity-s23": 113,
+     "synthetic-forex-s31": 111
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "insufficient_data": 111,
+     "ok": 324
     },
     "slice_equivalent": false,
-    "slice_reason": "synthetic-crypto-s11 T=2024-02-04T16:30:00+00:00: .value.obv: differs by 4.4e+04 (beyond the 1e-09 tolerance)"
+    "slice_reason": "synthetic-crypto-s11 T=2024-06-25T00:29:59+00:00: .value.obv: differs by 2.0e+04 (beyond the 1e-09 tolerance)"
    },
    "1D": {
     "algorithm": "certified",
     "checks": {
-     "cache": 142,
-     "poison": 684,
-     "reference": 342,
-     "slice": 342,
-     "timestamps": 342
+     "cache": 188,
+     "poison": 910,
+     "reference": 455,
+     "slice": 455,
+     "timestamps": 455
     },
-    "cutoffs": 342,
+    "cutoffs": 455,
     "cutoffs_per_dataset": {
      "dev-AAPL": 66,
      "dev-BTC-USD": 53,
      "dev-JPM": 64,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 56,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 55
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 342
+     "insufficient_data": 55,
+     "ok": 400
     },
     "slice_equivalent": false,
     "slice_reason": "dev-BTC-USD T=2022-06-28T00:00:00+00:00: .value.obv: differs by 1.2e+12 (beyond the 1e-09 tolerance)"
@@ -2836,25 +3194,28 @@
    "1W": {
     "algorithm": "certified",
     "checks": {
-     "cache": 136,
-     "poison": 668,
-     "reference": 334,
-     "slice": 334,
-     "timestamps": 334
+     "cache": 176,
+     "poison": 864,
+     "reference": 432,
+     "slice": 432,
+     "timestamps": 432
     },
-    "cutoffs": 334,
+    "cutoffs": 432,
     "cutoffs_per_dataset": {
      "dev-AAPL": 65,
      "dev-BTC-USD": 51,
      "dev-JPM": 65,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 50,
      "synthetic-crypto-s11": 50,
-     "synthetic-equity-s23": 53
+     "synthetic-equity-s23": 51,
+     "synthetic-forex-s31": 50
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 334
+     "insufficient_data": 79,
+     "ok": 353
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -2862,68 +3223,77 @@
    "1h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 174,
+     "poison": 856,
+     "reference": 428,
+     "slice": 428,
+     "timestamps": 428
     },
-    "cutoffs": 113,
+    "cutoffs": 428,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 108,
+     "synthetic-crypto-s11": 101,
+     "synthetic-equity-s23": 109,
+     "synthetic-forex-s31": 110
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "insufficient_data": 110,
+     "ok": 318
     },
     "slice_equivalent": false,
-    "slice_reason": "synthetic-crypto-s11 T=2024-02-04T17:00:00+00:00: .value.obv: differs by 3.8e+05 (beyond the 1e-09 tolerance)"
+    "slice_reason": "synthetic-crypto-s11 T=2024-06-25T00:29:59+00:00: .value.obv: differs by 2.9e+05 (beyond the 1e-09 tolerance)"
    },
    "30m": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 174,
+     "poison": 858,
+     "reference": 429,
+     "slice": 429,
+     "timestamps": 429
     },
-    "cutoffs": 113,
+    "cutoffs": 429,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 110,
+     "synthetic-crypto-s11": 99,
+     "synthetic-equity-s23": 112,
+     "synthetic-forex-s31": 108
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "insufficient_data": 108,
+     "ok": 321
     },
     "slice_equivalent": false,
-    "slice_reason": "synthetic-crypto-s11 T=2024-02-04T16:30:00+00:00: .value.obv: differs by 3.1e+05 (beyond the 1e-09 tolerance)"
+    "slice_reason": "synthetic-crypto-s11 T=2024-02-13T09:30:00+00:00: .value.obv: differs by 3.1e+05 (beyond the 1e-09 tolerance)"
    },
    "4h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 224,
-     "reference": 112,
-     "slice": 112,
-     "timestamps": 112
+     "cache": 172,
+     "poison": 850,
+     "reference": 425,
+     "slice": 425,
+     "timestamps": 425
     },
-    "cutoffs": 112,
+    "cutoffs": 425,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 59
+     "synthetic-commodity-s37": 109,
+     "synthetic-crypto-s11": 100,
+     "synthetic-equity-s23": 109,
+     "synthetic-forex-s31": 107
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 112
+     "insufficient_data": 107,
+     "ok": 318
     },
     "slice_equivalent": false,
-    "slice_reason": "synthetic-crypto-s11 T=2024-06-18T08:00:00+00:00: .value.obv: differs by 5.2e+05 (beyond the 1e-09 tolerance)"
+    "slice_reason": "synthetic-crypto-s11 T=2024-05-17T19:59:59+00:00: .value.obv: differs by 3.1e+05 (beyond the 1e-09 tolerance)"
    }
   },
   "options.max_pain@1": {
@@ -2978,21 +3348,23 @@
    "12h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 218,
-     "reference": 109,
-     "slice": 109,
-     "timestamps": 109
+     "cache": 94,
+     "poison": 454,
+     "reference": 227,
+     "slice": 227,
+     "timestamps": 227
     },
-    "cutoffs": 109,
+    "cutoffs": 227,
     "cutoffs_per_dataset": {
+     "synthetic-commodity-s37": 58,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 58
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 109
+     "ok": 227
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -3000,21 +3372,23 @@
    "15m": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 178,
+     "poison": 870,
+     "reference": 435,
+     "slice": 435,
+     "timestamps": 435
     },
-    "cutoffs": 113,
+    "cutoffs": 435,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 110,
+     "synthetic-crypto-s11": 101,
+     "synthetic-equity-s23": 113,
+     "synthetic-forex-s31": 111
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "ok": 435
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -3022,25 +3396,27 @@
    "1D": {
     "algorithm": "certified",
     "checks": {
-     "cache": 142,
-     "poison": 684,
-     "reference": 342,
-     "slice": 342,
-     "timestamps": 342
+     "cache": 188,
+     "poison": 910,
+     "reference": 455,
+     "slice": 455,
+     "timestamps": 455
     },
-    "cutoffs": 342,
+    "cutoffs": 455,
     "cutoffs_per_dataset": {
      "dev-AAPL": 66,
      "dev-BTC-USD": 53,
      "dev-JPM": 64,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 56,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 55
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 342
+     "ok": 455
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -3048,26 +3424,28 @@
    "1W": {
     "algorithm": "certified",
     "checks": {
-     "cache": 136,
-     "poison": 668,
-     "reference": 334,
-     "slice": 334,
-     "timestamps": 334
+     "cache": 176,
+     "poison": 864,
+     "reference": 432,
+     "slice": 432,
+     "timestamps": 432
     },
-    "cutoffs": 334,
+    "cutoffs": 432,
     "cutoffs_per_dataset": {
      "dev-AAPL": 65,
      "dev-BTC-USD": 51,
      "dev-JPM": 65,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 50,
      "synthetic-crypto-s11": 50,
-     "synthetic-equity-s23": 53
+     "synthetic-equity-s23": 51,
+     "synthetic-forex-s31": 50
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "insufficient_data": 23,
-     "ok": 311
+     "insufficient_data": 123,
+     "ok": 309
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -3075,21 +3453,23 @@
    "1h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 174,
+     "poison": 856,
+     "reference": 428,
+     "slice": 428,
+     "timestamps": 428
     },
-    "cutoffs": 113,
+    "cutoffs": 428,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 108,
+     "synthetic-crypto-s11": 101,
+     "synthetic-equity-s23": 109,
+     "synthetic-forex-s31": 110
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "ok": 428
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -3097,21 +3477,23 @@
    "30m": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 174,
+     "poison": 858,
+     "reference": 429,
+     "slice": 429,
+     "timestamps": 429
     },
-    "cutoffs": 113,
+    "cutoffs": 429,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 110,
+     "synthetic-crypto-s11": 99,
+     "synthetic-equity-s23": 112,
+     "synthetic-forex-s31": 108
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "ok": 429
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -3119,21 +3501,23 @@
    "4h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 224,
-     "reference": 112,
-     "slice": 112,
-     "timestamps": 112
+     "cache": 172,
+     "poison": 850,
+     "reference": 425,
+     "slice": 425,
+     "timestamps": 425
     },
-    "cutoffs": 112,
+    "cutoffs": 425,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 59
+     "synthetic-commodity-s37": 109,
+     "synthetic-crypto-s11": 100,
+     "synthetic-equity-s23": 109,
+     "synthetic-forex-s31": 107
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 112
+     "ok": 425
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -3143,21 +3527,23 @@
    "12h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 218,
-     "reference": 109,
-     "slice": 109,
-     "timestamps": 109
+     "cache": 94,
+     "poison": 454,
+     "reference": 227,
+     "slice": 227,
+     "timestamps": 227
     },
-    "cutoffs": 109,
+    "cutoffs": 227,
     "cutoffs_per_dataset": {
+     "synthetic-commodity-s37": 58,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 58
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 109
+     "ok": 227
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -3165,21 +3551,23 @@
    "15m": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 178,
+     "poison": 870,
+     "reference": 435,
+     "slice": 435,
+     "timestamps": 435
     },
-    "cutoffs": 113,
+    "cutoffs": 435,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 110,
+     "synthetic-crypto-s11": 101,
+     "synthetic-equity-s23": 113,
+     "synthetic-forex-s31": 111
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "ok": 435
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -3187,25 +3575,27 @@
    "1D": {
     "algorithm": "certified",
     "checks": {
-     "cache": 142,
-     "poison": 684,
-     "reference": 342,
-     "slice": 342,
-     "timestamps": 342
+     "cache": 188,
+     "poison": 910,
+     "reference": 455,
+     "slice": 455,
+     "timestamps": 455
     },
-    "cutoffs": 342,
+    "cutoffs": 455,
     "cutoffs_per_dataset": {
      "dev-AAPL": 66,
      "dev-BTC-USD": 53,
      "dev-JPM": 64,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 56,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 55
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 342
+     "ok": 455
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -3213,26 +3603,28 @@
    "1W": {
     "algorithm": "certified",
     "checks": {
-     "cache": 136,
-     "poison": 668,
-     "reference": 334,
-     "slice": 334,
-     "timestamps": 334
+     "cache": 176,
+     "poison": 864,
+     "reference": 432,
+     "slice": 432,
+     "timestamps": 432
     },
-    "cutoffs": 334,
+    "cutoffs": 432,
     "cutoffs_per_dataset": {
      "dev-AAPL": 65,
      "dev-BTC-USD": 51,
      "dev-JPM": 65,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 50,
      "synthetic-crypto-s11": 50,
-     "synthetic-equity-s23": 53
+     "synthetic-equity-s23": 51,
+     "synthetic-forex-s31": 50
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "insufficient_data": 18,
-     "ok": 316
+     "insufficient_data": 118,
+     "ok": 314
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -3240,21 +3632,23 @@
    "1h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 174,
+     "poison": 856,
+     "reference": 428,
+     "slice": 428,
+     "timestamps": 428
     },
-    "cutoffs": 113,
+    "cutoffs": 428,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 108,
+     "synthetic-crypto-s11": 101,
+     "synthetic-equity-s23": 109,
+     "synthetic-forex-s31": 110
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "ok": 428
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -3262,21 +3656,23 @@
    "30m": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 174,
+     "poison": 858,
+     "reference": 429,
+     "slice": 429,
+     "timestamps": 429
     },
-    "cutoffs": 113,
+    "cutoffs": 429,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 110,
+     "synthetic-crypto-s11": 99,
+     "synthetic-equity-s23": 112,
+     "synthetic-forex-s31": 108
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "ok": 429
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -3284,21 +3680,23 @@
    "4h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 224,
-     "reference": 112,
-     "slice": 112,
-     "timestamps": 112
+     "cache": 172,
+     "poison": 850,
+     "reference": 425,
+     "slice": 425,
+     "timestamps": 425
     },
-    "cutoffs": 112,
+    "cutoffs": 425,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 59
+     "synthetic-commodity-s37": 109,
+     "synthetic-crypto-s11": 100,
+     "synthetic-equity-s23": 109,
+     "synthetic-forex-s31": 107
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 112
+     "ok": 425
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -3308,21 +3706,23 @@
    "12h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 218,
-     "reference": 109,
-     "slice": 109,
-     "timestamps": 109
+     "cache": 94,
+     "poison": 454,
+     "reference": 227,
+     "slice": 227,
+     "timestamps": 227
     },
-    "cutoffs": 109,
+    "cutoffs": 227,
     "cutoffs_per_dataset": {
+     "synthetic-commodity-s37": 58,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 58
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 109
+     "ok": 227
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -3330,21 +3730,23 @@
    "15m": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 178,
+     "poison": 870,
+     "reference": 435,
+     "slice": 435,
+     "timestamps": 435
     },
-    "cutoffs": 113,
+    "cutoffs": 435,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 110,
+     "synthetic-crypto-s11": 101,
+     "synthetic-equity-s23": 113,
+     "synthetic-forex-s31": 111
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "ok": 435
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -3352,25 +3754,28 @@
    "1D": {
     "algorithm": "certified",
     "checks": {
-     "cache": 142,
-     "poison": 684,
-     "reference": 342,
-     "slice": 342,
-     "timestamps": 342
+     "cache": 188,
+     "poison": 910,
+     "reference": 455,
+     "slice": 455,
+     "timestamps": 455
     },
-    "cutoffs": 342,
+    "cutoffs": 455,
     "cutoffs_per_dataset": {
      "dev-AAPL": 66,
      "dev-BTC-USD": 53,
      "dev-JPM": 64,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 56,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 55
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 342
+     "insufficient_data": 22,
+     "ok": 433
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -3378,25 +3783,27 @@
    "1W": {
     "algorithm": "certified",
     "checks": {
-     "cache": 136,
-     "poison": 668,
-     "reference": 334,
-     "slice": 334,
-     "timestamps": 334
+     "cache": 176,
+     "poison": 864,
+     "reference": 432,
+     "slice": 432,
+     "timestamps": 432
     },
-    "cutoffs": 334,
+    "cutoffs": 432,
     "cutoffs_per_dataset": {
      "dev-AAPL": 65,
      "dev-BTC-USD": 51,
      "dev-JPM": 65,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 50,
      "synthetic-crypto-s11": 50,
-     "synthetic-equity-s23": 53
+     "synthetic-equity-s23": 51,
+     "synthetic-forex-s31": 50
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "insufficient_data": 103,
+     "insufficient_data": 201,
      "ok": 231
     },
     "slice_equivalent": true,
@@ -3405,21 +3812,23 @@
    "1h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 174,
+     "poison": 856,
+     "reference": 428,
+     "slice": 428,
+     "timestamps": 428
     },
-    "cutoffs": 113,
+    "cutoffs": 428,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 108,
+     "synthetic-crypto-s11": 101,
+     "synthetic-equity-s23": 109,
+     "synthetic-forex-s31": 110
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "ok": 428
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -3427,21 +3836,23 @@
    "30m": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 174,
+     "poison": 858,
+     "reference": 429,
+     "slice": 429,
+     "timestamps": 429
     },
-    "cutoffs": 113,
+    "cutoffs": 429,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 110,
+     "synthetic-crypto-s11": 99,
+     "synthetic-equity-s23": 112,
+     "synthetic-forex-s31": 108
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "ok": 429
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -3449,21 +3860,23 @@
    "4h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 224,
-     "reference": 112,
-     "slice": 112,
-     "timestamps": 112
+     "cache": 172,
+     "poison": 850,
+     "reference": 425,
+     "slice": 425,
+     "timestamps": 425
     },
-    "cutoffs": 112,
+    "cutoffs": 425,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 59
+     "synthetic-commodity-s37": 109,
+     "synthetic-crypto-s11": 100,
+     "synthetic-equity-s23": 109,
+     "synthetic-forex-s31": 107
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 112
+     "ok": 425
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -3589,21 +4002,23 @@
    "12h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 92,
-     "poison": 436,
-     "reference": 218,
-     "slice": 218,
-     "timestamps": 218
+     "cache": 164,
+     "poison": 788,
+     "reference": 394,
+     "slice": 394,
+     "timestamps": 394
     },
-    "cutoffs": 109,
+    "cutoffs": 227,
     "cutoffs_per_dataset": {
+     "synthetic-commodity-s37": 58,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 58
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 218
+     "ok": 394
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -3611,21 +4026,23 @@
    "15m": {
     "algorithm": "certified",
     "checks": {
-     "cache": 92,
-     "poison": 452,
-     "reference": 226,
-     "slice": 226,
-     "timestamps": 226
+     "cache": 356,
+     "poison": 1740,
+     "reference": 870,
+     "slice": 870,
+     "timestamps": 870
     },
-    "cutoffs": 113,
+    "cutoffs": 435,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 110,
+     "synthetic-crypto-s11": 101,
+     "synthetic-equity-s23": 113,
+     "synthetic-forex-s31": 111
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 226
+     "ok": 870
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -3633,25 +4050,27 @@
    "1D": {
     "algorithm": "certified",
     "checks": {
-     "cache": 284,
-     "poison": 1368,
-     "reference": 684,
-     "slice": 684,
-     "timestamps": 684
+     "cache": 376,
+     "poison": 1820,
+     "reference": 910,
+     "slice": 910,
+     "timestamps": 910
     },
-    "cutoffs": 342,
+    "cutoffs": 455,
     "cutoffs_per_dataset": {
      "dev-AAPL": 66,
      "dev-BTC-USD": 53,
      "dev-JPM": 64,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 56,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 55
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 684
+     "ok": 910
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -3659,25 +4078,28 @@
    "1W": {
     "algorithm": "certified",
     "checks": {
-     "cache": 272,
-     "poison": 1336,
-     "reference": 668,
-     "slice": 668,
-     "timestamps": 668
+     "cache": 352,
+     "poison": 1728,
+     "reference": 864,
+     "slice": 864,
+     "timestamps": 864
     },
-    "cutoffs": 334,
+    "cutoffs": 432,
     "cutoffs_per_dataset": {
      "dev-AAPL": 65,
      "dev-BTC-USD": 51,
      "dev-JPM": 65,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 50,
      "synthetic-crypto-s11": 50,
-     "synthetic-equity-s23": 53
+     "synthetic-equity-s23": 51,
+     "synthetic-forex-s31": 50
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 668
+     "insufficient_data": 44,
+     "ok": 820
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -3685,21 +4107,23 @@
    "1h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 92,
-     "poison": 452,
-     "reference": 226,
-     "slice": 226,
-     "timestamps": 226
+     "cache": 348,
+     "poison": 1712,
+     "reference": 856,
+     "slice": 856,
+     "timestamps": 856
     },
-    "cutoffs": 113,
+    "cutoffs": 428,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 108,
+     "synthetic-crypto-s11": 101,
+     "synthetic-equity-s23": 109,
+     "synthetic-forex-s31": 110
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 226
+     "ok": 856
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -3707,21 +4131,23 @@
    "30m": {
     "algorithm": "certified",
     "checks": {
-     "cache": 92,
-     "poison": 452,
-     "reference": 226,
-     "slice": 226,
-     "timestamps": 226
+     "cache": 348,
+     "poison": 1716,
+     "reference": 858,
+     "slice": 858,
+     "timestamps": 858
     },
-    "cutoffs": 113,
+    "cutoffs": 429,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 110,
+     "synthetic-crypto-s11": 99,
+     "synthetic-equity-s23": 112,
+     "synthetic-forex-s31": 108
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 226
+     "ok": 858
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -3729,21 +4155,23 @@
    "4h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 92,
-     "poison": 448,
-     "reference": 224,
-     "slice": 224,
-     "timestamps": 224
+     "cache": 344,
+     "poison": 1700,
+     "reference": 850,
+     "slice": 850,
+     "timestamps": 850
     },
-    "cutoffs": 112,
+    "cutoffs": 425,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 59
+     "synthetic-commodity-s37": 109,
+     "synthetic-crypto-s11": 100,
+     "synthetic-equity-s23": 109,
+     "synthetic-forex-s31": 107
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 224
+     "ok": 850
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -3753,21 +4181,23 @@
    "12h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 218,
-     "reference": 109,
-     "slice": 109,
-     "timestamps": 109
+     "cache": 94,
+     "poison": 454,
+     "reference": 227,
+     "slice": 227,
+     "timestamps": 227
     },
-    "cutoffs": 109,
+    "cutoffs": 227,
     "cutoffs_per_dataset": {
+     "synthetic-commodity-s37": 58,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 58
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 109
+     "ok": 227
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -3775,21 +4205,23 @@
    "15m": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 178,
+     "poison": 870,
+     "reference": 435,
+     "slice": 435,
+     "timestamps": 435
     },
-    "cutoffs": 113,
+    "cutoffs": 435,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 110,
+     "synthetic-crypto-s11": 101,
+     "synthetic-equity-s23": 113,
+     "synthetic-forex-s31": 111
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "ok": 435
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -3797,25 +4229,27 @@
    "1D": {
     "algorithm": "certified",
     "checks": {
-     "cache": 142,
-     "poison": 684,
-     "reference": 342,
-     "slice": 342,
-     "timestamps": 342
+     "cache": 188,
+     "poison": 910,
+     "reference": 455,
+     "slice": 455,
+     "timestamps": 455
     },
-    "cutoffs": 342,
+    "cutoffs": 455,
     "cutoffs_per_dataset": {
      "dev-AAPL": 66,
      "dev-BTC-USD": 53,
      "dev-JPM": 64,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 56,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 55
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 342
+     "ok": 455
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -3823,25 +4257,28 @@
    "1W": {
     "algorithm": "certified",
     "checks": {
-     "cache": 136,
-     "poison": 668,
-     "reference": 334,
-     "slice": 334,
-     "timestamps": 334
+     "cache": 176,
+     "poison": 864,
+     "reference": 432,
+     "slice": 432,
+     "timestamps": 432
     },
-    "cutoffs": 334,
+    "cutoffs": 432,
     "cutoffs_per_dataset": {
      "dev-AAPL": 65,
      "dev-BTC-USD": 51,
      "dev-JPM": 65,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 50,
      "synthetic-crypto-s11": 50,
-     "synthetic-equity-s23": 53
+     "synthetic-equity-s23": 51,
+     "synthetic-forex-s31": 50
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 334
+     "insufficient_data": 100,
+     "ok": 332
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -3849,21 +4286,23 @@
    "1h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 174,
+     "poison": 856,
+     "reference": 428,
+     "slice": 428,
+     "timestamps": 428
     },
-    "cutoffs": 113,
+    "cutoffs": 428,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 108,
+     "synthetic-crypto-s11": 101,
+     "synthetic-equity-s23": 109,
+     "synthetic-forex-s31": 110
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "ok": 428
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -3871,21 +4310,23 @@
    "30m": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 174,
+     "poison": 858,
+     "reference": 429,
+     "slice": 429,
+     "timestamps": 429
     },
-    "cutoffs": 113,
+    "cutoffs": 429,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 110,
+     "synthetic-crypto-s11": 99,
+     "synthetic-equity-s23": 112,
+     "synthetic-forex-s31": 108
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "ok": 429
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -3893,21 +4334,23 @@
    "4h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 224,
-     "reference": 112,
-     "slice": 112,
-     "timestamps": 112
+     "cache": 172,
+     "poison": 850,
+     "reference": 425,
+     "slice": 425,
+     "timestamps": 425
     },
-    "cutoffs": 112,
+    "cutoffs": 425,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 59
+     "synthetic-commodity-s37": 109,
+     "synthetic-crypto-s11": 100,
+     "synthetic-equity-s23": 109,
+     "synthetic-forex-s31": 107
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 112
+     "ok": 425
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -3917,21 +4360,23 @@
    "12h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 218,
-     "reference": 109,
-     "slice": 109,
-     "timestamps": 109
+     "cache": 234,
+     "poison": 1122,
+     "reference": 561,
+     "slice": 561,
+     "timestamps": 561
     },
-    "cutoffs": 109,
+    "cutoffs": 227,
     "cutoffs_per_dataset": {
+     "synthetic-commodity-s37": 58,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 58
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 109
+     "ok": 561
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -3939,21 +4384,23 @@
    "15m": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 534,
+     "poison": 2610,
+     "reference": 1305,
+     "slice": 1305,
+     "timestamps": 1305
     },
-    "cutoffs": 113,
+    "cutoffs": 435,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 110,
+     "synthetic-crypto-s11": 101,
+     "synthetic-equity-s23": 113,
+     "synthetic-forex-s31": 111
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "ok": 1305
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -3961,25 +4408,27 @@
    "1D": {
     "algorithm": "certified",
     "checks": {
-     "cache": 142,
-     "poison": 684,
-     "reference": 342,
-     "slice": 342,
-     "timestamps": 342
+     "cache": 564,
+     "poison": 2730,
+     "reference": 1365,
+     "slice": 1365,
+     "timestamps": 1365
     },
-    "cutoffs": 342,
+    "cutoffs": 455,
     "cutoffs_per_dataset": {
      "dev-AAPL": 66,
      "dev-BTC-USD": 53,
      "dev-JPM": 64,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 56,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 55
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 342
+     "ok": 1365
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -3987,25 +4436,28 @@
    "1W": {
     "algorithm": "certified",
     "checks": {
-     "cache": 136,
-     "poison": 668,
-     "reference": 334,
-     "slice": 334,
-     "timestamps": 334
+     "cache": 528,
+     "poison": 2592,
+     "reference": 1296,
+     "slice": 1296,
+     "timestamps": 1296
     },
-    "cutoffs": 334,
+    "cutoffs": 432,
     "cutoffs_per_dataset": {
      "dev-AAPL": 65,
      "dev-BTC-USD": 51,
      "dev-JPM": 65,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 50,
      "synthetic-crypto-s11": 50,
-     "synthetic-equity-s23": 53
+     "synthetic-equity-s23": 51,
+     "synthetic-forex-s31": 50
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 334
+     "insufficient_data": 191,
+     "ok": 1105
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -4013,21 +4465,23 @@
    "1h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 522,
+     "poison": 2568,
+     "reference": 1284,
+     "slice": 1284,
+     "timestamps": 1284
     },
-    "cutoffs": 113,
+    "cutoffs": 428,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 108,
+     "synthetic-crypto-s11": 101,
+     "synthetic-equity-s23": 109,
+     "synthetic-forex-s31": 110
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "ok": 1284
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -4035,21 +4489,23 @@
    "30m": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 522,
+     "poison": 2574,
+     "reference": 1287,
+     "slice": 1287,
+     "timestamps": 1287
     },
-    "cutoffs": 113,
+    "cutoffs": 429,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 110,
+     "synthetic-crypto-s11": 99,
+     "synthetic-equity-s23": 112,
+     "synthetic-forex-s31": 108
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "ok": 1287
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -4057,21 +4513,23 @@
    "4h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 224,
-     "reference": 112,
-     "slice": 112,
-     "timestamps": 112
+     "cache": 516,
+     "poison": 2550,
+     "reference": 1275,
+     "slice": 1275,
+     "timestamps": 1275
     },
-    "cutoffs": 112,
+    "cutoffs": 425,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 59
+     "synthetic-commodity-s37": 109,
+     "synthetic-crypto-s11": 100,
+     "synthetic-equity-s23": 109,
+     "synthetic-forex-s31": 107
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 112
+     "ok": 1275
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -4131,21 +4589,23 @@
    "12h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 218,
-     "reference": 109,
-     "slice": 109,
-     "timestamps": 109
+     "cache": 94,
+     "poison": 454,
+     "reference": 227,
+     "slice": 227,
+     "timestamps": 227
     },
-    "cutoffs": 109,
+    "cutoffs": 227,
     "cutoffs_per_dataset": {
+     "synthetic-commodity-s37": 58,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 58
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 109
+     "ok": 227
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -4153,21 +4613,23 @@
    "15m": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 178,
+     "poison": 870,
+     "reference": 435,
+     "slice": 435,
+     "timestamps": 435
     },
-    "cutoffs": 113,
+    "cutoffs": 435,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 110,
+     "synthetic-crypto-s11": 101,
+     "synthetic-equity-s23": 113,
+     "synthetic-forex-s31": 111
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "ok": 435
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -4175,25 +4637,27 @@
    "1D": {
     "algorithm": "certified",
     "checks": {
-     "cache": 142,
-     "poison": 684,
-     "reference": 342,
-     "slice": 342,
-     "timestamps": 342
+     "cache": 188,
+     "poison": 910,
+     "reference": 455,
+     "slice": 455,
+     "timestamps": 455
     },
-    "cutoffs": 342,
+    "cutoffs": 455,
     "cutoffs_per_dataset": {
      "dev-AAPL": 66,
      "dev-BTC-USD": 53,
      "dev-JPM": 64,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 56,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 55
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 342
+     "ok": 455
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -4201,25 +4665,27 @@
    "1W": {
     "algorithm": "certified",
     "checks": {
-     "cache": 136,
-     "poison": 668,
-     "reference": 334,
-     "slice": 334,
-     "timestamps": 334
+     "cache": 176,
+     "poison": 864,
+     "reference": 432,
+     "slice": 432,
+     "timestamps": 432
     },
-    "cutoffs": 334,
+    "cutoffs": 432,
     "cutoffs_per_dataset": {
      "dev-AAPL": 65,
      "dev-BTC-USD": 51,
      "dev-JPM": 65,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 50,
      "synthetic-crypto-s11": 50,
-     "synthetic-equity-s23": 53
+     "synthetic-equity-s23": 51,
+     "synthetic-forex-s31": 50
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "insufficient_data": 69,
+     "insufficient_data": 167,
      "ok": 265
     },
     "slice_equivalent": true,
@@ -4228,21 +4694,23 @@
    "1h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 174,
+     "poison": 856,
+     "reference": 428,
+     "slice": 428,
+     "timestamps": 428
     },
-    "cutoffs": 113,
+    "cutoffs": 428,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 108,
+     "synthetic-crypto-s11": 101,
+     "synthetic-equity-s23": 109,
+     "synthetic-forex-s31": 110
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "ok": 428
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -4250,21 +4718,23 @@
    "30m": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 174,
+     "poison": 858,
+     "reference": 429,
+     "slice": 429,
+     "timestamps": 429
     },
-    "cutoffs": 113,
+    "cutoffs": 429,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 110,
+     "synthetic-crypto-s11": 99,
+     "synthetic-equity-s23": 112,
+     "synthetic-forex-s31": 108
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "ok": 429
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -4272,21 +4742,23 @@
    "4h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 224,
-     "reference": 112,
-     "slice": 112,
-     "timestamps": 112
+     "cache": 172,
+     "poison": 850,
+     "reference": 425,
+     "slice": 425,
+     "timestamps": 425
     },
-    "cutoffs": 112,
+    "cutoffs": 425,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 59
+     "synthetic-commodity-s37": 109,
+     "synthetic-crypto-s11": 100,
+     "synthetic-equity-s23": 109,
+     "synthetic-forex-s31": 107
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 112
+     "ok": 425
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -4296,21 +4768,23 @@
    "12h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 218,
-     "reference": 109,
-     "slice": 109,
-     "timestamps": 109
+     "cache": 94,
+     "poison": 454,
+     "reference": 227,
+     "slice": 227,
+     "timestamps": 227
     },
-    "cutoffs": 109,
+    "cutoffs": 227,
     "cutoffs_per_dataset": {
+     "synthetic-commodity-s37": 58,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 58
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 109
+     "ok": 227
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -4318,21 +4792,23 @@
    "15m": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 178,
+     "poison": 870,
+     "reference": 435,
+     "slice": 435,
+     "timestamps": 435
     },
-    "cutoffs": 113,
+    "cutoffs": 435,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 110,
+     "synthetic-crypto-s11": 101,
+     "synthetic-equity-s23": 113,
+     "synthetic-forex-s31": 111
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "ok": 435
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -4340,25 +4816,27 @@
    "1D": {
     "algorithm": "certified",
     "checks": {
-     "cache": 142,
-     "poison": 684,
-     "reference": 342,
-     "slice": 342,
-     "timestamps": 342
+     "cache": 188,
+     "poison": 910,
+     "reference": 455,
+     "slice": 455,
+     "timestamps": 455
     },
-    "cutoffs": 342,
+    "cutoffs": 455,
     "cutoffs_per_dataset": {
      "dev-AAPL": 66,
      "dev-BTC-USD": 53,
      "dev-JPM": 64,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 56,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 55
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 342
+     "ok": 455
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -4366,25 +4844,27 @@
    "1W": {
     "algorithm": "certified",
     "checks": {
-     "cache": 136,
-     "poison": 668,
-     "reference": 334,
-     "slice": 334,
-     "timestamps": 334
+     "cache": 176,
+     "poison": 864,
+     "reference": 432,
+     "slice": 432,
+     "timestamps": 432
     },
-    "cutoffs": 334,
+    "cutoffs": 432,
     "cutoffs_per_dataset": {
      "dev-AAPL": 65,
      "dev-BTC-USD": 51,
      "dev-JPM": 65,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 50,
      "synthetic-crypto-s11": 50,
-     "synthetic-equity-s23": 53
+     "synthetic-equity-s23": 51,
+     "synthetic-forex-s31": 50
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "insufficient_data": 97,
+     "insufficient_data": 195,
      "ok": 237
     },
     "slice_equivalent": true,
@@ -4393,21 +4873,23 @@
    "1h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 174,
+     "poison": 856,
+     "reference": 428,
+     "slice": 428,
+     "timestamps": 428
     },
-    "cutoffs": 113,
+    "cutoffs": 428,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 108,
+     "synthetic-crypto-s11": 101,
+     "synthetic-equity-s23": 109,
+     "synthetic-forex-s31": 110
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "ok": 428
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -4415,21 +4897,23 @@
    "30m": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 174,
+     "poison": 858,
+     "reference": 429,
+     "slice": 429,
+     "timestamps": 429
     },
-    "cutoffs": 113,
+    "cutoffs": 429,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 110,
+     "synthetic-crypto-s11": 99,
+     "synthetic-equity-s23": 112,
+     "synthetic-forex-s31": 108
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "ok": 429
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -4437,21 +4921,23 @@
    "4h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 224,
-     "reference": 112,
-     "slice": 112,
-     "timestamps": 112
+     "cache": 172,
+     "poison": 850,
+     "reference": 425,
+     "slice": 425,
+     "timestamps": 425
     },
-    "cutoffs": 112,
+    "cutoffs": 425,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 59
+     "synthetic-commodity-s37": 109,
+     "synthetic-crypto-s11": 100,
+     "synthetic-equity-s23": 109,
+     "synthetic-forex-s31": 107
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 112
+     "ok": 425
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -4461,21 +4947,23 @@
    "12h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 218,
-     "reference": 109,
-     "slice": 109,
-     "timestamps": 109
+     "cache": 94,
+     "poison": 454,
+     "reference": 227,
+     "slice": 227,
+     "timestamps": 227
     },
-    "cutoffs": 109,
+    "cutoffs": 227,
     "cutoffs_per_dataset": {
+     "synthetic-commodity-s37": 58,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 58
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 109
+     "ok": 227
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -4483,21 +4971,23 @@
    "15m": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 178,
+     "poison": 870,
+     "reference": 435,
+     "slice": 435,
+     "timestamps": 435
     },
-    "cutoffs": 113,
+    "cutoffs": 435,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 110,
+     "synthetic-crypto-s11": 101,
+     "synthetic-equity-s23": 113,
+     "synthetic-forex-s31": 111
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "ok": 435
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -4505,25 +4995,27 @@
    "1D": {
     "algorithm": "certified",
     "checks": {
-     "cache": 142,
-     "poison": 684,
-     "reference": 342,
-     "slice": 342,
-     "timestamps": 342
+     "cache": 188,
+     "poison": 910,
+     "reference": 455,
+     "slice": 455,
+     "timestamps": 455
     },
-    "cutoffs": 342,
+    "cutoffs": 455,
     "cutoffs_per_dataset": {
      "dev-AAPL": 66,
      "dev-BTC-USD": 53,
      "dev-JPM": 64,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 56,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 55
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 342
+     "ok": 455
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -4531,25 +5023,28 @@
    "1W": {
     "algorithm": "certified",
     "checks": {
-     "cache": 136,
-     "poison": 668,
-     "reference": 334,
-     "slice": 334,
-     "timestamps": 334
+     "cache": 176,
+     "poison": 864,
+     "reference": 432,
+     "slice": 432,
+     "timestamps": 432
     },
-    "cutoffs": 334,
+    "cutoffs": 432,
     "cutoffs_per_dataset": {
      "dev-AAPL": 65,
      "dev-BTC-USD": 51,
      "dev-JPM": 65,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 50,
      "synthetic-crypto-s11": 50,
-     "synthetic-equity-s23": 53
+     "synthetic-equity-s23": 51,
+     "synthetic-forex-s31": 50
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 334
+     "insufficient_data": 30,
+     "ok": 402
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -4557,21 +5052,23 @@
    "1h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 174,
+     "poison": 856,
+     "reference": 428,
+     "slice": 428,
+     "timestamps": 428
     },
-    "cutoffs": 113,
+    "cutoffs": 428,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 108,
+     "synthetic-crypto-s11": 101,
+     "synthetic-equity-s23": 109,
+     "synthetic-forex-s31": 110
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "ok": 428
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -4579,21 +5076,23 @@
    "30m": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 174,
+     "poison": 858,
+     "reference": 429,
+     "slice": 429,
+     "timestamps": 429
     },
-    "cutoffs": 113,
+    "cutoffs": 429,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 110,
+     "synthetic-crypto-s11": 99,
+     "synthetic-equity-s23": 112,
+     "synthetic-forex-s31": 108
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "ok": 429
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -4601,21 +5100,23 @@
    "4h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 224,
-     "reference": 112,
-     "slice": 112,
-     "timestamps": 112
+     "cache": 172,
+     "poison": 850,
+     "reference": 425,
+     "slice": 425,
+     "timestamps": 425
     },
-    "cutoffs": 112,
+    "cutoffs": 425,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 59
+     "synthetic-commodity-s37": 109,
+     "synthetic-crypto-s11": 100,
+     "synthetic-equity-s23": 109,
+     "synthetic-forex-s31": 107
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 112
+     "ok": 425
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -4625,26 +5126,28 @@
    "1D": {
     "algorithm": "certified",
     "checks": {
-     "cache": 142,
-     "poison": 684,
-     "reference": 342,
-     "slice": 342,
-     "timestamps": 342
+     "cache": 188,
+     "poison": 910,
+     "reference": 455,
+     "slice": 455,
+     "timestamps": 455
     },
-    "cutoffs": 342,
+    "cutoffs": 455,
     "cutoffs_per_dataset": {
      "dev-AAPL": 66,
      "dev-BTC-USD": 53,
      "dev-JPM": 64,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 56,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 55
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "insufficient_data": 191,
-     "ok": 151
+     "insufficient_data": 298,
+     "ok": 157
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -4654,21 +5157,23 @@
    "12h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 218,
-     "reference": 109,
-     "slice": 109,
-     "timestamps": 109
+     "cache": 94,
+     "poison": 454,
+     "reference": 227,
+     "slice": 227,
+     "timestamps": 227
     },
-    "cutoffs": 109,
+    "cutoffs": 227,
     "cutoffs_per_dataset": {
+     "synthetic-commodity-s37": 58,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 58
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 109
+     "ok": 227
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -4676,21 +5181,23 @@
    "15m": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 178,
+     "poison": 870,
+     "reference": 435,
+     "slice": 435,
+     "timestamps": 435
     },
-    "cutoffs": 113,
+    "cutoffs": 435,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 110,
+     "synthetic-crypto-s11": 101,
+     "synthetic-equity-s23": 113,
+     "synthetic-forex-s31": 111
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "ok": 435
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -4698,25 +5205,27 @@
    "1D": {
     "algorithm": "certified",
     "checks": {
-     "cache": 142,
-     "poison": 684,
-     "reference": 342,
-     "slice": 342,
-     "timestamps": 342
+     "cache": 188,
+     "poison": 910,
+     "reference": 455,
+     "slice": 455,
+     "timestamps": 455
     },
-    "cutoffs": 342,
+    "cutoffs": 455,
     "cutoffs_per_dataset": {
      "dev-AAPL": 66,
      "dev-BTC-USD": 53,
      "dev-JPM": 64,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 56,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 55
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 342
+     "ok": 455
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -4724,25 +5233,28 @@
    "1W": {
     "algorithm": "certified",
     "checks": {
-     "cache": 136,
-     "poison": 668,
-     "reference": 334,
-     "slice": 334,
-     "timestamps": 334
+     "cache": 176,
+     "poison": 864,
+     "reference": 432,
+     "slice": 432,
+     "timestamps": 432
     },
-    "cutoffs": 334,
+    "cutoffs": 432,
     "cutoffs_per_dataset": {
      "dev-AAPL": 65,
      "dev-BTC-USD": 51,
      "dev-JPM": 65,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 50,
      "synthetic-crypto-s11": 50,
-     "synthetic-equity-s23": 53
+     "synthetic-equity-s23": 51,
+     "synthetic-forex-s31": 50
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 334
+     "insufficient_data": 100,
+     "ok": 332
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -4750,21 +5262,23 @@
    "1h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 174,
+     "poison": 856,
+     "reference": 428,
+     "slice": 428,
+     "timestamps": 428
     },
-    "cutoffs": 113,
+    "cutoffs": 428,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 108,
+     "synthetic-crypto-s11": 101,
+     "synthetic-equity-s23": 109,
+     "synthetic-forex-s31": 110
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "ok": 428
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -4772,21 +5286,23 @@
    "30m": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 174,
+     "poison": 858,
+     "reference": 429,
+     "slice": 429,
+     "timestamps": 429
     },
-    "cutoffs": 113,
+    "cutoffs": 429,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 110,
+     "synthetic-crypto-s11": 99,
+     "synthetic-equity-s23": 112,
+     "synthetic-forex-s31": 108
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "ok": 429
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -4794,21 +5310,23 @@
    "4h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 224,
-     "reference": 112,
-     "slice": 112,
-     "timestamps": 112
+     "cache": 172,
+     "poison": 850,
+     "reference": 425,
+     "slice": 425,
+     "timestamps": 425
     },
-    "cutoffs": 112,
+    "cutoffs": 425,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 59
+     "synthetic-commodity-s37": 109,
+     "synthetic-crypto-s11": 100,
+     "synthetic-equity-s23": 109,
+     "synthetic-forex-s31": 107
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 112
+     "ok": 425
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -4818,21 +5336,23 @@
    "12h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 218,
-     "reference": 109,
-     "slice": 109,
-     "timestamps": 109
+     "cache": 94,
+     "poison": 454,
+     "reference": 227,
+     "slice": 227,
+     "timestamps": 227
     },
-    "cutoffs": 109,
+    "cutoffs": 227,
     "cutoffs_per_dataset": {
+     "synthetic-commodity-s37": 58,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 58
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 109
+     "ok": 227
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -4840,21 +5360,23 @@
    "15m": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 178,
+     "poison": 870,
+     "reference": 435,
+     "slice": 435,
+     "timestamps": 435
     },
-    "cutoffs": 113,
+    "cutoffs": 435,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 110,
+     "synthetic-crypto-s11": 101,
+     "synthetic-equity-s23": 113,
+     "synthetic-forex-s31": 111
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "ok": 435
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -4862,25 +5384,27 @@
    "1D": {
     "algorithm": "certified",
     "checks": {
-     "cache": 142,
-     "poison": 684,
-     "reference": 342,
-     "slice": 342,
-     "timestamps": 342
+     "cache": 188,
+     "poison": 910,
+     "reference": 455,
+     "slice": 455,
+     "timestamps": 455
     },
-    "cutoffs": 342,
+    "cutoffs": 455,
     "cutoffs_per_dataset": {
      "dev-AAPL": 66,
      "dev-BTC-USD": 53,
      "dev-JPM": 64,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 56,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 55
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 342
+     "ok": 455
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -4888,26 +5412,28 @@
    "1W": {
     "algorithm": "certified",
     "checks": {
-     "cache": 136,
-     "poison": 668,
-     "reference": 334,
-     "slice": 334,
-     "timestamps": 334
+     "cache": 176,
+     "poison": 864,
+     "reference": 432,
+     "slice": 432,
+     "timestamps": 432
     },
-    "cutoffs": 334,
+    "cutoffs": 432,
     "cutoffs_per_dataset": {
      "dev-AAPL": 65,
      "dev-BTC-USD": 51,
      "dev-JPM": 65,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 50,
      "synthetic-crypto-s11": 50,
-     "synthetic-equity-s23": 53
+     "synthetic-equity-s23": 51,
+     "synthetic-forex-s31": 50
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "insufficient_data": 24,
-     "ok": 310
+     "insufficient_data": 127,
+     "ok": 305
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -4915,21 +5441,23 @@
    "1h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 174,
+     "poison": 856,
+     "reference": 428,
+     "slice": 428,
+     "timestamps": 428
     },
-    "cutoffs": 113,
+    "cutoffs": 428,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 108,
+     "synthetic-crypto-s11": 101,
+     "synthetic-equity-s23": 109,
+     "synthetic-forex-s31": 110
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "ok": 428
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -4937,21 +5465,23 @@
    "30m": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 174,
+     "poison": 858,
+     "reference": 429,
+     "slice": 429,
+     "timestamps": 429
     },
-    "cutoffs": 113,
+    "cutoffs": 429,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 110,
+     "synthetic-crypto-s11": 99,
+     "synthetic-equity-s23": 112,
+     "synthetic-forex-s31": 108
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "ok": 429
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -4959,21 +5489,23 @@
    "4h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 224,
-     "reference": 112,
-     "slice": 112,
-     "timestamps": 112
+     "cache": 172,
+     "poison": 850,
+     "reference": 425,
+     "slice": 425,
+     "timestamps": 425
     },
-    "cutoffs": 112,
+    "cutoffs": 425,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 59
+     "synthetic-commodity-s37": 109,
+     "synthetic-crypto-s11": 100,
+     "synthetic-equity-s23": 109,
+     "synthetic-forex-s31": 107
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 112
+     "ok": 425
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -4983,21 +5515,23 @@
    "12h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 184,
-     "poison": 872,
-     "reference": 436,
-     "slice": 436,
-     "timestamps": 436
+     "cache": 304,
+     "poison": 1456,
+     "reference": 728,
+     "slice": 728,
+     "timestamps": 728
     },
-    "cutoffs": 109,
+    "cutoffs": 227,
     "cutoffs_per_dataset": {
+     "synthetic-commodity-s37": 58,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 58
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 436
+     "ok": 728
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -5005,21 +5539,23 @@
    "15m": {
     "algorithm": "certified",
     "checks": {
-     "cache": 184,
-     "poison": 904,
-     "reference": 452,
-     "slice": 452,
-     "timestamps": 452
+     "cache": 712,
+     "poison": 3480,
+     "reference": 1740,
+     "slice": 1740,
+     "timestamps": 1740
     },
-    "cutoffs": 113,
+    "cutoffs": 435,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 110,
+     "synthetic-crypto-s11": 101,
+     "synthetic-equity-s23": 113,
+     "synthetic-forex-s31": 111
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 452
+     "ok": 1740
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -5027,25 +5563,28 @@
    "1D": {
     "algorithm": "certified",
     "checks": {
-     "cache": 568,
-     "poison": 2736,
-     "reference": 1368,
-     "slice": 1368,
-     "timestamps": 1368
+     "cache": 752,
+     "poison": 3640,
+     "reference": 1820,
+     "slice": 1820,
+     "timestamps": 1820
     },
-    "cutoffs": 342,
+    "cutoffs": 455,
     "cutoffs_per_dataset": {
      "dev-AAPL": 66,
      "dev-BTC-USD": 53,
      "dev-JPM": 64,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 56,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 55
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 1368
+     "insufficient_data": 8,
+     "ok": 1812
     },
     "slice_equivalent": false,
     "slice_reason": "dev-AAPL T=2024-01-23T21:00:00+00:00: .value.events[0].indicator_pivots[0].time: 2023-05-15T00:00:00+00:00 vs 2023-05-16T00:00:00+00:00"
@@ -5053,25 +5592,27 @@
    "1W": {
     "algorithm": "certified",
     "checks": {
-     "cache": 544,
-     "poison": 2672,
-     "reference": 1336,
-     "slice": 1336,
-     "timestamps": 1336
+     "cache": 704,
+     "poison": 3456,
+     "reference": 1728,
+     "slice": 1728,
+     "timestamps": 1728
     },
-    "cutoffs": 334,
+    "cutoffs": 432,
     "cutoffs_per_dataset": {
      "dev-AAPL": 65,
      "dev-BTC-USD": 51,
      "dev-JPM": 65,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 50,
      "synthetic-crypto-s11": 50,
-     "synthetic-equity-s23": 53
+     "synthetic-equity-s23": 51,
+     "synthetic-forex-s31": 50
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "insufficient_data": 310,
+     "insufficient_data": 702,
      "ok": 1026
     },
     "slice_equivalent": true,
@@ -5080,21 +5621,23 @@
    "1h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 184,
-     "poison": 904,
-     "reference": 452,
-     "slice": 452,
-     "timestamps": 452
+     "cache": 696,
+     "poison": 3424,
+     "reference": 1712,
+     "slice": 1712,
+     "timestamps": 1712
     },
-    "cutoffs": 113,
+    "cutoffs": 428,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 108,
+     "synthetic-crypto-s11": 101,
+     "synthetic-equity-s23": 109,
+     "synthetic-forex-s31": 110
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 452
+     "ok": 1712
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -5102,21 +5645,23 @@
    "30m": {
     "algorithm": "certified",
     "checks": {
-     "cache": 184,
-     "poison": 904,
-     "reference": 452,
-     "slice": 452,
-     "timestamps": 452
+     "cache": 696,
+     "poison": 3432,
+     "reference": 1716,
+     "slice": 1716,
+     "timestamps": 1716
     },
-    "cutoffs": 113,
+    "cutoffs": 429,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 110,
+     "synthetic-crypto-s11": 99,
+     "synthetic-equity-s23": 112,
+     "synthetic-forex-s31": 108
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 452
+     "ok": 1716
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -5124,21 +5669,23 @@
    "4h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 184,
-     "poison": 896,
-     "reference": 448,
-     "slice": 448,
-     "timestamps": 448
+     "cache": 688,
+     "poison": 3400,
+     "reference": 1700,
+     "slice": 1700,
+     "timestamps": 1700
     },
-    "cutoffs": 112,
+    "cutoffs": 425,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 59
+     "synthetic-commodity-s37": 109,
+     "synthetic-crypto-s11": 100,
+     "synthetic-equity-s23": 109,
+     "synthetic-forex-s31": 107
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 448
+     "ok": 1700
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -5221,21 +5768,23 @@
    "12h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 218,
-     "reference": 109,
-     "slice": 109,
-     "timestamps": 109
+     "cache": 94,
+     "poison": 454,
+     "reference": 227,
+     "slice": 227,
+     "timestamps": 227
     },
-    "cutoffs": 109,
+    "cutoffs": 227,
     "cutoffs_per_dataset": {
+     "synthetic-commodity-s37": 58,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 58
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 109
+     "ok": 227
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -5243,21 +5792,23 @@
    "15m": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 178,
+     "poison": 870,
+     "reference": 435,
+     "slice": 435,
+     "timestamps": 435
     },
-    "cutoffs": 113,
+    "cutoffs": 435,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 110,
+     "synthetic-crypto-s11": 101,
+     "synthetic-equity-s23": 113,
+     "synthetic-forex-s31": 111
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "ok": 435
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -5265,25 +5816,27 @@
    "1D": {
     "algorithm": "certified",
     "checks": {
-     "cache": 142,
-     "poison": 684,
-     "reference": 342,
-     "slice": 342,
-     "timestamps": 342
+     "cache": 188,
+     "poison": 910,
+     "reference": 455,
+     "slice": 455,
+     "timestamps": 455
     },
-    "cutoffs": 342,
+    "cutoffs": 455,
     "cutoffs_per_dataset": {
      "dev-AAPL": 66,
      "dev-BTC-USD": 53,
      "dev-JPM": 64,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 56,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 55
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 342
+     "ok": 455
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -5291,26 +5844,28 @@
    "1W": {
     "algorithm": "certified",
     "checks": {
-     "cache": 136,
-     "poison": 668,
-     "reference": 334,
-     "slice": 334,
-     "timestamps": 334
+     "cache": 176,
+     "poison": 864,
+     "reference": 432,
+     "slice": 432,
+     "timestamps": 432
     },
-    "cutoffs": 334,
+    "cutoffs": 432,
     "cutoffs_per_dataset": {
      "dev-AAPL": 65,
      "dev-BTC-USD": 51,
      "dev-JPM": 65,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 50,
      "synthetic-crypto-s11": 50,
-     "synthetic-equity-s23": 53
+     "synthetic-equity-s23": 51,
+     "synthetic-forex-s31": 50
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "insufficient_data": 46,
-     "ok": 288
+     "insufficient_data": 143,
+     "ok": 289
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -5318,21 +5873,23 @@
    "1h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 174,
+     "poison": 856,
+     "reference": 428,
+     "slice": 428,
+     "timestamps": 428
     },
-    "cutoffs": 113,
+    "cutoffs": 428,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 108,
+     "synthetic-crypto-s11": 101,
+     "synthetic-equity-s23": 109,
+     "synthetic-forex-s31": 110
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "ok": 428
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -5340,21 +5897,23 @@
    "30m": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 174,
+     "poison": 858,
+     "reference": 429,
+     "slice": 429,
+     "timestamps": 429
     },
-    "cutoffs": 113,
+    "cutoffs": 429,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 110,
+     "synthetic-crypto-s11": 99,
+     "synthetic-equity-s23": 112,
+     "synthetic-forex-s31": 108
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "ok": 429
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -5362,21 +5921,23 @@
    "4h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 224,
-     "reference": 112,
-     "slice": 112,
-     "timestamps": 112
+     "cache": 172,
+     "poison": 850,
+     "reference": 425,
+     "slice": 425,
+     "timestamps": 425
     },
-    "cutoffs": 112,
+    "cutoffs": 425,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 59
+     "synthetic-commodity-s37": 109,
+     "synthetic-crypto-s11": 100,
+     "synthetic-equity-s23": 109,
+     "synthetic-forex-s31": 107
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 112
+     "ok": 425
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -5386,21 +5947,23 @@
    "12h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 218,
-     "reference": 109,
-     "slice": 109,
-     "timestamps": 109
+     "cache": 94,
+     "poison": 454,
+     "reference": 227,
+     "slice": 227,
+     "timestamps": 227
     },
-    "cutoffs": 109,
+    "cutoffs": 227,
     "cutoffs_per_dataset": {
+     "synthetic-commodity-s37": 58,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 58
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 109
+     "ok": 227
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -5408,21 +5971,23 @@
    "15m": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 178,
+     "poison": 870,
+     "reference": 435,
+     "slice": 435,
+     "timestamps": 435
     },
-    "cutoffs": 113,
+    "cutoffs": 435,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 110,
+     "synthetic-crypto-s11": 101,
+     "synthetic-equity-s23": 113,
+     "synthetic-forex-s31": 111
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "ok": 435
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -5430,25 +5995,27 @@
    "1D": {
     "algorithm": "certified",
     "checks": {
-     "cache": 142,
-     "poison": 684,
-     "reference": 342,
-     "slice": 342,
-     "timestamps": 342
+     "cache": 188,
+     "poison": 910,
+     "reference": 455,
+     "slice": 455,
+     "timestamps": 455
     },
-    "cutoffs": 342,
+    "cutoffs": 455,
     "cutoffs_per_dataset": {
      "dev-AAPL": 66,
      "dev-BTC-USD": 53,
      "dev-JPM": 64,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 56,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 55
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 342
+     "ok": 455
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -5456,25 +6023,27 @@
    "1W": {
     "algorithm": "certified",
     "checks": {
-     "cache": 136,
-     "poison": 668,
-     "reference": 334,
-     "slice": 334,
-     "timestamps": 334
+     "cache": 176,
+     "poison": 864,
+     "reference": 432,
+     "slice": 432,
+     "timestamps": 432
     },
-    "cutoffs": 334,
+    "cutoffs": 432,
     "cutoffs_per_dataset": {
      "dev-AAPL": 65,
      "dev-BTC-USD": 51,
      "dev-JPM": 65,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 50,
      "synthetic-crypto-s11": 50,
-     "synthetic-equity-s23": 53
+     "synthetic-equity-s23": 51,
+     "synthetic-forex-s31": 50
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "insufficient_data": 74,
+     "insufficient_data": 172,
      "ok": 260
     },
     "slice_equivalent": true,
@@ -5483,21 +6052,23 @@
    "1h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 174,
+     "poison": 856,
+     "reference": 428,
+     "slice": 428,
+     "timestamps": 428
     },
-    "cutoffs": 113,
+    "cutoffs": 428,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 108,
+     "synthetic-crypto-s11": 101,
+     "synthetic-equity-s23": 109,
+     "synthetic-forex-s31": 110
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "ok": 428
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -5505,21 +6076,23 @@
    "30m": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 174,
+     "poison": 858,
+     "reference": 429,
+     "slice": 429,
+     "timestamps": 429
     },
-    "cutoffs": 113,
+    "cutoffs": 429,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 110,
+     "synthetic-crypto-s11": 99,
+     "synthetic-equity-s23": 112,
+     "synthetic-forex-s31": 108
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "ok": 429
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -5527,21 +6100,23 @@
    "4h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 224,
-     "reference": 112,
-     "slice": 112,
-     "timestamps": 112
+     "cache": 172,
+     "poison": 850,
+     "reference": 425,
+     "slice": 425,
+     "timestamps": 425
     },
-    "cutoffs": 112,
+    "cutoffs": 425,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 59
+     "synthetic-commodity-s37": 109,
+     "synthetic-crypto-s11": 100,
+     "synthetic-equity-s23": 109,
+     "synthetic-forex-s31": 107
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 112
+     "ok": 425
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -5551,21 +6126,24 @@
    "12h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 218,
-     "reference": 109,
-     "slice": 109,
-     "timestamps": 109
+     "cache": 94,
+     "poison": 454,
+     "reference": 227,
+     "slice": 227,
+     "timestamps": 227
     },
-    "cutoffs": 109,
+    "cutoffs": 227,
     "cutoffs_per_dataset": {
+     "synthetic-commodity-s37": 58,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 58
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 109
+     "insufficient_data": 58,
+     "ok": 169
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -5573,21 +6151,24 @@
    "15m": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 178,
+     "poison": 870,
+     "reference": 435,
+     "slice": 435,
+     "timestamps": 435
     },
-    "cutoffs": 113,
+    "cutoffs": 435,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 110,
+     "synthetic-crypto-s11": 101,
+     "synthetic-equity-s23": 113,
+     "synthetic-forex-s31": 111
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "insufficient_data": 111,
+     "ok": 324
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -5595,25 +6176,28 @@
    "1D": {
     "algorithm": "certified",
     "checks": {
-     "cache": 142,
-     "poison": 684,
-     "reference": 342,
-     "slice": 342,
-     "timestamps": 342
+     "cache": 188,
+     "poison": 910,
+     "reference": 455,
+     "slice": 455,
+     "timestamps": 455
     },
-    "cutoffs": 342,
+    "cutoffs": 455,
     "cutoffs_per_dataset": {
      "dev-AAPL": 66,
      "dev-BTC-USD": 53,
      "dev-JPM": 64,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 56,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 55
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 342
+     "insufficient_data": 55,
+     "ok": 400
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -5621,25 +6205,28 @@
    "1W": {
     "algorithm": "certified",
     "checks": {
-     "cache": 136,
-     "poison": 668,
-     "reference": 334,
-     "slice": 334,
-     "timestamps": 334
+     "cache": 176,
+     "poison": 864,
+     "reference": 432,
+     "slice": 432,
+     "timestamps": 432
     },
-    "cutoffs": 334,
+    "cutoffs": 432,
     "cutoffs_per_dataset": {
      "dev-AAPL": 65,
      "dev-BTC-USD": 51,
      "dev-JPM": 65,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 50,
      "synthetic-crypto-s11": 50,
-     "synthetic-equity-s23": 53
+     "synthetic-equity-s23": 51,
+     "synthetic-forex-s31": 50
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 334
+     "insufficient_data": 90,
+     "ok": 342
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -5647,21 +6234,24 @@
    "1h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 174,
+     "poison": 856,
+     "reference": 428,
+     "slice": 428,
+     "timestamps": 428
     },
-    "cutoffs": 113,
+    "cutoffs": 428,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 108,
+     "synthetic-crypto-s11": 101,
+     "synthetic-equity-s23": 109,
+     "synthetic-forex-s31": 110
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "insufficient_data": 110,
+     "ok": 318
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -5669,21 +6259,24 @@
    "30m": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 174,
+     "poison": 858,
+     "reference": 429,
+     "slice": 429,
+     "timestamps": 429
     },
-    "cutoffs": 113,
+    "cutoffs": 429,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 110,
+     "synthetic-crypto-s11": 99,
+     "synthetic-equity-s23": 112,
+     "synthetic-forex-s31": 108
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "insufficient_data": 108,
+     "ok": 321
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -5691,21 +6284,24 @@
    "4h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 224,
-     "reference": 112,
-     "slice": 112,
-     "timestamps": 112
+     "cache": 172,
+     "poison": 850,
+     "reference": 425,
+     "slice": 425,
+     "timestamps": 425
     },
-    "cutoffs": 112,
+    "cutoffs": 425,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 59
+     "synthetic-commodity-s37": 109,
+     "synthetic-crypto-s11": 100,
+     "synthetic-equity-s23": 109,
+     "synthetic-forex-s31": 107
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 112
+     "insufficient_data": 107,
+     "ok": 318
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -5715,21 +6311,24 @@
    "12h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 218,
-     "reference": 109,
-     "slice": 109,
-     "timestamps": 109
+     "cache": 94,
+     "poison": 454,
+     "reference": 227,
+     "slice": 227,
+     "timestamps": 227
     },
-    "cutoffs": 109,
+    "cutoffs": 227,
     "cutoffs_per_dataset": {
+     "synthetic-commodity-s37": 58,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 58
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 109
+     "insufficient_data": 58,
+     "ok": 169
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -5737,21 +6336,24 @@
    "15m": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 178,
+     "poison": 870,
+     "reference": 435,
+     "slice": 435,
+     "timestamps": 435
     },
-    "cutoffs": 113,
+    "cutoffs": 435,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 110,
+     "synthetic-crypto-s11": 101,
+     "synthetic-equity-s23": 113,
+     "synthetic-forex-s31": 111
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "insufficient_data": 111,
+     "ok": 324
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -5759,25 +6361,28 @@
    "1D": {
     "algorithm": "certified",
     "checks": {
-     "cache": 142,
-     "poison": 684,
-     "reference": 342,
-     "slice": 342,
-     "timestamps": 342
+     "cache": 188,
+     "poison": 910,
+     "reference": 455,
+     "slice": 455,
+     "timestamps": 455
     },
-    "cutoffs": 342,
+    "cutoffs": 455,
     "cutoffs_per_dataset": {
      "dev-AAPL": 66,
      "dev-BTC-USD": 53,
      "dev-JPM": 64,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 56,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 55
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 342
+     "insufficient_data": 55,
+     "ok": 400
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -5785,25 +6390,28 @@
    "1W": {
     "algorithm": "certified",
     "checks": {
-     "cache": 136,
-     "poison": 668,
-     "reference": 334,
-     "slice": 334,
-     "timestamps": 334
+     "cache": 176,
+     "poison": 864,
+     "reference": 432,
+     "slice": 432,
+     "timestamps": 432
     },
-    "cutoffs": 334,
+    "cutoffs": 432,
     "cutoffs_per_dataset": {
      "dev-AAPL": 65,
      "dev-BTC-USD": 51,
      "dev-JPM": 65,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 50,
      "synthetic-crypto-s11": 50,
-     "synthetic-equity-s23": 53
+     "synthetic-equity-s23": 51,
+     "synthetic-forex-s31": 50
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 334
+     "insufficient_data": 77,
+     "ok": 355
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -5811,21 +6419,24 @@
    "1h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 174,
+     "poison": 856,
+     "reference": 428,
+     "slice": 428,
+     "timestamps": 428
     },
-    "cutoffs": 113,
+    "cutoffs": 428,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 108,
+     "synthetic-crypto-s11": 101,
+     "synthetic-equity-s23": 109,
+     "synthetic-forex-s31": 110
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "insufficient_data": 110,
+     "ok": 318
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -5833,21 +6444,24 @@
    "30m": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 174,
+     "poison": 858,
+     "reference": 429,
+     "slice": 429,
+     "timestamps": 429
     },
-    "cutoffs": 113,
+    "cutoffs": 429,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 110,
+     "synthetic-crypto-s11": 99,
+     "synthetic-equity-s23": 112,
+     "synthetic-forex-s31": 108
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "insufficient_data": 108,
+     "ok": 321
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -5855,21 +6469,24 @@
    "4h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 224,
-     "reference": 112,
-     "slice": 112,
-     "timestamps": 112
+     "cache": 172,
+     "poison": 850,
+     "reference": 425,
+     "slice": 425,
+     "timestamps": 425
     },
-    "cutoffs": 112,
+    "cutoffs": 425,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 59
+     "synthetic-commodity-s37": 109,
+     "synthetic-crypto-s11": 100,
+     "synthetic-equity-s23": 109,
+     "synthetic-forex-s31": 107
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 112
+     "insufficient_data": 107,
+     "ok": 318
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -5879,21 +6496,24 @@
    "12h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 218,
-     "reference": 109,
-     "slice": 109,
-     "timestamps": 109
+     "cache": 94,
+     "poison": 454,
+     "reference": 227,
+     "slice": 227,
+     "timestamps": 227
     },
-    "cutoffs": 109,
+    "cutoffs": 227,
     "cutoffs_per_dataset": {
+     "synthetic-commodity-s37": 58,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 58
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 109
+     "insufficient_data": 116,
+     "ok": 111
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -5901,21 +6521,24 @@
    "15m": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 178,
+     "poison": 870,
+     "reference": 435,
+     "slice": 435,
+     "timestamps": 435
     },
-    "cutoffs": 113,
+    "cutoffs": 435,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 110,
+     "synthetic-crypto-s11": 101,
+     "synthetic-equity-s23": 113,
+     "synthetic-forex-s31": 111
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "insufficient_data": 221,
+     "ok": 214
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -5923,25 +6546,28 @@
    "1D": {
     "algorithm": "certified",
     "checks": {
-     "cache": 142,
-     "poison": 684,
-     "reference": 342,
-     "slice": 342,
-     "timestamps": 342
+     "cache": 188,
+     "poison": 910,
+     "reference": 455,
+     "slice": 455,
+     "timestamps": 455
     },
-    "cutoffs": 342,
+    "cutoffs": 455,
     "cutoffs_per_dataset": {
      "dev-AAPL": 66,
      "dev-BTC-USD": 53,
      "dev-JPM": 64,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 56,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 55
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 342
+     "insufficient_data": 111,
+     "ok": 344
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -5949,25 +6575,28 @@
    "1W": {
     "algorithm": "certified",
     "checks": {
-     "cache": 136,
-     "poison": 668,
-     "reference": 334,
-     "slice": 334,
-     "timestamps": 334
+     "cache": 176,
+     "poison": 864,
+     "reference": 432,
+     "slice": 432,
+     "timestamps": 432
     },
-    "cutoffs": 334,
+    "cutoffs": 432,
     "cutoffs_per_dataset": {
      "dev-AAPL": 65,
      "dev-BTC-USD": 51,
      "dev-JPM": 65,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 50,
      "synthetic-crypto-s11": 50,
-     "synthetic-equity-s23": 53
+     "synthetic-equity-s23": 51,
+     "synthetic-forex-s31": 50
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 334
+     "insufficient_data": 100,
+     "ok": 332
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -5975,21 +6604,24 @@
    "1h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 174,
+     "poison": 856,
+     "reference": 428,
+     "slice": 428,
+     "timestamps": 428
     },
-    "cutoffs": 113,
+    "cutoffs": 428,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 108,
+     "synthetic-crypto-s11": 101,
+     "synthetic-equity-s23": 109,
+     "synthetic-forex-s31": 110
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "insufficient_data": 218,
+     "ok": 210
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -5997,21 +6629,24 @@
    "30m": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 174,
+     "poison": 858,
+     "reference": 429,
+     "slice": 429,
+     "timestamps": 429
     },
-    "cutoffs": 113,
+    "cutoffs": 429,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 110,
+     "synthetic-crypto-s11": 99,
+     "synthetic-equity-s23": 112,
+     "synthetic-forex-s31": 108
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "insufficient_data": 218,
+     "ok": 211
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -6019,21 +6654,24 @@
    "4h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 224,
-     "reference": 112,
-     "slice": 112,
-     "timestamps": 112
+     "cache": 172,
+     "poison": 850,
+     "reference": 425,
+     "slice": 425,
+     "timestamps": 425
     },
-    "cutoffs": 112,
+    "cutoffs": 425,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 59
+     "synthetic-commodity-s37": 109,
+     "synthetic-crypto-s11": 100,
+     "synthetic-equity-s23": 109,
+     "synthetic-forex-s31": 107
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 112
+     "insufficient_data": 216,
+     "ok": 209
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -6043,21 +6681,24 @@
    "12h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 218,
-     "reference": 109,
-     "slice": 109,
-     "timestamps": 109
+     "cache": 94,
+     "poison": 454,
+     "reference": 227,
+     "slice": 227,
+     "timestamps": 227
     },
-    "cutoffs": 109,
+    "cutoffs": 227,
     "cutoffs_per_dataset": {
+     "synthetic-commodity-s37": 58,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 58
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 109
+     "insufficient_data": 58,
+     "ok": 169
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -6065,21 +6706,24 @@
    "15m": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 354,
+     "poison": 1726,
+     "reference": 863,
+     "slice": 863,
+     "timestamps": 863
     },
-    "cutoffs": 113,
+    "cutoffs": 435,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 110,
+     "synthetic-crypto-s11": 101,
+     "synthetic-equity-s23": 113,
+     "synthetic-forex-s31": 111
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "insufficient_data": 111,
+     "ok": 752
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -6087,25 +6731,28 @@
    "1D": {
     "algorithm": "certified",
     "checks": {
-     "cache": 142,
-     "poison": 684,
-     "reference": 342,
-     "slice": 342,
-     "timestamps": 342
+     "cache": 188,
+     "poison": 910,
+     "reference": 455,
+     "slice": 455,
+     "timestamps": 455
     },
-    "cutoffs": 342,
+    "cutoffs": 455,
     "cutoffs_per_dataset": {
      "dev-AAPL": 66,
      "dev-BTC-USD": 53,
      "dev-JPM": 64,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 56,
      "synthetic-crypto-s11": 51,
-     "synthetic-equity-s23": 58
+     "synthetic-equity-s23": 60,
+     "synthetic-forex-s31": 55
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 342
+     "insufficient_data": 55,
+     "ok": 400
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -6113,25 +6760,28 @@
    "1W": {
     "algorithm": "certified",
     "checks": {
-     "cache": 136,
-     "poison": 668,
-     "reference": 334,
-     "slice": 334,
-     "timestamps": 334
+     "cache": 176,
+     "poison": 864,
+     "reference": 432,
+     "slice": 432,
+     "timestamps": 432
     },
-    "cutoffs": 334,
+    "cutoffs": 432,
     "cutoffs_per_dataset": {
      "dev-AAPL": 65,
      "dev-BTC-USD": 51,
      "dev-JPM": 65,
      "dev-SOL-USD": 50,
+     "synthetic-commodity-s37": 50,
      "synthetic-crypto-s11": 50,
-     "synthetic-equity-s23": 53
+     "synthetic-equity-s23": 51,
+     "synthetic-forex-s31": 50
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 334
+     "insufficient_data": 90,
+     "ok": 342
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -6139,21 +6789,24 @@
    "1h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 346,
+     "poison": 1696,
+     "reference": 848,
+     "slice": 848,
+     "timestamps": 848
     },
-    "cutoffs": 113,
+    "cutoffs": 428,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 108,
+     "synthetic-crypto-s11": 101,
+     "synthetic-equity-s23": 109,
+     "synthetic-forex-s31": 110
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "insufficient_data": 110,
+     "ok": 738
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -6161,21 +6814,24 @@
    "30m": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 226,
-     "reference": 113,
-     "slice": 113,
-     "timestamps": 113
+     "cache": 346,
+     "poison": 1702,
+     "reference": 851,
+     "slice": 851,
+     "timestamps": 851
     },
-    "cutoffs": 113,
+    "cutoffs": 429,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 60
+     "synthetic-commodity-s37": 110,
+     "synthetic-crypto-s11": 99,
+     "synthetic-equity-s23": 112,
+     "synthetic-forex-s31": 108
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 113
+     "insufficient_data": 108,
+     "ok": 743
     },
     "slice_equivalent": true,
     "slice_reason": null
@@ -6183,21 +6839,24 @@
    "4h": {
     "algorithm": "certified",
     "checks": {
-     "cache": 46,
-     "poison": 224,
-     "reference": 112,
-     "slice": 112,
-     "timestamps": 112
+     "cache": 172,
+     "poison": 850,
+     "reference": 425,
+     "slice": 425,
+     "timestamps": 425
     },
-    "cutoffs": 112,
+    "cutoffs": 425,
     "cutoffs_per_dataset": {
-     "synthetic-crypto-s11": 53,
-     "synthetic-equity-s23": 59
+     "synthetic-commodity-s37": 109,
+     "synthetic-crypto-s11": 100,
+     "synthetic-equity-s23": 109,
+     "synthetic-forex-s31": 107
     },
     "failures": 0,
     "reason": null,
     "result_statuses": {
-     "ok": 112
+     "insufficient_data": 107,
+     "ok": 318
     },
     "slice_equivalent": true,
     "slice_reason": null

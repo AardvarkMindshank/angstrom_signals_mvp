@@ -67,7 +67,7 @@ def decision_words(doc: dict, rule: dict) -> str:
         for r in (out.get("rules") or []) + ([out["otherwise"]] if out.get("otherwise") else []):
             if r["id"] == oid:
                 return r["label"]
-        return "Vetoed" if oid == "vetoed" else oid
+        return {"vetoed": "Vetoed", "not_used_here": "Not used here"}.get(oid, oid)
 
     def choice(spec, f):
         vals = [spec["eq"]] if "eq" in spec else spec.get("in") or []

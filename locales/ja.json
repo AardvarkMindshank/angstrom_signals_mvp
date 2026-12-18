@@ -1281,7 +1281,6 @@
   "Chaikin Money Flow": "Chaikin Money Flow",
   "Where candles close within their range, weighted by volume. Unlike OBV (whole-candle direction) it uses the close's position in the range, so it can differ from price direction. The coverage audit found it more distinct from the existing readings than OBV; predictive value is unproven.": "ローソク足がレンジ内のどこで引けたかを出来高で加重したもの。OBV（足全体の方向）と異なり、レンジ内の終値の位置を使うため、価格の方向と異なることがあります。カバレッジ監査では既存の読み取りとの違いが OBV より大きいとされましたが、予測力は証明されていません。",
   "Relative volume": "相対出来高",
-  "How busy the last candle was compared with usual. 2.0 = twice the normal volume.": "直近のローソク足が通常と比べてどれだけ活発だったか。2.0 = 通常の 2 倍の出来高。",
   "Double top": "ダブルトップ",
   "Double bottom": "ダブルボトム",
   "Time left until this candle closes": "このローソク足が確定するまでの残り時間",
@@ -4514,7 +4513,6 @@
   "Bollinger Bands (20, 2)": "ボリンジャーバンド（20, 2）",
   "Near 1: at the upper band. A compressed band (the squeeze) means unusually quiet trading; it says nothing about which way a later move goes. Standard score (Stretch reading): tanh(2 x (position - 0.5)). Descriptive; not a forecast.": "1 に近い: 上部バンド付近。バンドが収縮している（スクイーズ）ときは、取引が異例に静かであることを意味します。その後の値動きがどちらに向かうかは何も示しません。標準スコア（Stretch の値）: tanh(2 x (位置 - 0.5))。説明であり、予測ではありません。",
   "How large the recent move is for this asset, in its own typical moves: about 1 is ordinary, 2 or more is large, 3 or more is extreme. Descriptive; not a forecast.": "この銘柄にとって直近の値動きがどれだけ大きいか（その銘柄自身の典型的な値動き何回分か）: 1 前後は普通、2 以上は大きい、3 以上は極端。説明であり、予測ではありません。",
-  "How strongly recent closes have risen versus fallen. Standard score (Stretch reading): (RSI - 50) / 30, clipped to -1..+1 (80 = +1, 20 = -1). Descriptive; not a forecast.": "直近の終値の上昇が下落に比べてどれだけ強いか。標準スコア（Stretch の値）: (RSI - 50) / 30、-1..+1 に制限（80 = +1、20 = -1）。説明であり、予測ではありません。",
   "Whether the asset is moving more than usual: the percentile compares with up to the last 252 candles (about a year of stock trading days, 8 months of crypto days), the ratio with the last few weeks. The asset page's volatility box reads the percentile. Descriptive.": "銘柄が普段より大きく動いているか。パーセンタイルは直近最大 252 本（株式の取引日で約 1 年、暗号資産で約 8 か月）と比較し、比率は直近数週間と比較します。銘柄ページのボラティリティ欄はパーセンタイルを表示します。説明です。",
   "Where price sits relative to the cloud. The standard score (Trend reading) is 0 inside the cloud and grows with distance outside it, averaged with the Tenkan-Kijun gap (both scaled by 3 ATRs). Descriptive; not a forecast.": "雲に対して価格がどこにあるか。標準スコア（Trend の値）は雲の中では 0、雲の外では距離に応じて大きくなり、転換線と基準線の差と平均されます（どちらも 3 ATR で調整）。説明であり、予測ではありません。",
   "Near +1: price well above both longer averages for this asset; near -1: well below. It is the Trend reading's moving-average part. Descriptive; not a forecast.": "+1 付近: この銘柄の長期の移動平均 2 本をともに大きく上回っている。-1 付近: 大きく下回っている。Trend の値のうち移動平均の部分です。説明であり、予測ではありません。",
@@ -4590,5 +4588,16 @@
   "ex-dividend {d}": "権利落ち {d}",
   "due any day · couldn't check today": "近日中 · 本日は未確認",
   "Earnings were expected around {d}, going by last year's timing, and we haven't seen a report. Today's check failed, so the company may already have reported. If not, the report could come any day.": "昨年の時期から見て決算は{d}ごろの予定でしたが、まだ発表を確認していません。本日の確認に失敗したため、すでに発表済みの可能性があります。未発表なら、いつ発表があってもおかしくありません。",
-  "reported {ago}": "{ago}に発表"
+  "reported {ago}": "{ago}に発表",
+  "The day anchor is for intraday candles (4-hour for crypto only)": "日中アンカーは日中足用です（4時間足は暗号資産のみ）",
+  "The 52-week channel is for daily and weekly candles": "52週チャネルは日足と週足用です",
+  "Session levels: 1 hour or less (4-hour for crypto only)": "セッション水準：1時間足以下（4時間足は暗号資産のみ）",
+  "Session levels: the opening range must be a whole number of candles": "セッション水準：オープニングレンジはローソク足の本数で割り切れる長さにしてください",
+  "Time-of-day volume: 15-minute to 1-hour candles only": "時間帯別の出来高：15分足から1時間足のみ",
+  "Session levels": "セッション水準",
+  "Yesterday's high, low and close, the gap and the opening range": "前日の高値・安値・終値、ギャップ、オープニングレンジ",
+  "How strongly recent closes have risen versus fallen. With 14, 70 and 30 are the usual overbought and oversold lines; with a short length (2 or 3) the practice is 90 and 10 (95 and 5), used inside a longer trend, to find short pullbacks. Standard score (Stretch reading, length 14 only): (RSI - 50) / 30, clipped to -1..+1 (80 = +1, 20 = -1). Descriptive; not a forecast.": "直近の終値が下落に比べてどれだけ上昇したか。期間14では70と30が通常の買われ過ぎ・売られ過ぎの線です。短い期間（2または3）では90と10（95と5）が実務での目安で、より長いトレンドの中で短い押し目を見つけるのに使います。標準スコア（Stretchの読み、期間14のみ）：(RSI - 50) / 30、-1〜+1に制限（80 = +1、20 = -1）。記述的なもので、予測ではありません。",
+  "The levels day traders watch: yesterday's high, low and close, today's gap, and the opening range and its first break. Descriptive; not a forecast.": "デイトレーダーが注目する水準：前日の高値・安値・終値、当日のギャップ、オープニングレンジとその最初のブレイク。記述的なもので、予測ではありません。",
+  "How busy trading is compared with usual. 2.0 = twice the normal volume. On intraday candles the time-of-day comparisons stop the busy open and close looking like surges; day traders use the running total (cumulative).": "普段と比べて取引がどれだけ活発か。2.0 = 通常の2倍の出来高。日中足では時間帯別の比較により、いつも活発な寄り付きと大引けが急増に見えるのを防ぎます。デイトレーダーは累計（当日の合計）を使います。",
+  "Not used for this market or timeframe.": "この市場または時間足では使用されません。"
 }

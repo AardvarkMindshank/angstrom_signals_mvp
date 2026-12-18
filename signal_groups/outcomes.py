@@ -18,7 +18,7 @@ import re
 from . import rules
 from .transforms import UNKNOWN
 
-RESERVED = {"unknown": "Unknown", "vetoed": "Vetoed"}
+RESERVED = {"unknown": "Unknown", "vetoed": "Vetoed", "not_used_here": "Not used here"}
 ID = re.compile(r"^[a-z][a-z0-9_]{0,23}$")
 MAX_RULES = 10
 MAX_LABEL = 24
@@ -33,7 +33,12 @@ def outcome_ids(spec: dict) -> list[str]:
 def raw_outcome(spec: dict, rctx: rules.Context) -> tuple[str, str, int | None]:
     """(id, label, index of the deciding rule or None)."""
     for i, r in enumerate(spec["rules"]):
+        rctx.skipped_seen = set()
         value, _, _ = rules.evaluate(r["when"], rctx)
+        if value is rules.SKIPPED:        # nothing in this rule applies in this market: it can't fire here
+            continue
+        if value is rules.UNUSABLE:       # can't be judged in this market: the label can't be given
+            return "not_used_here", RESERVED["not_used_here"], i
         if value is True:
             return r["id"], r["label"], i
         if value is UNKNOWN:
@@ -45,15 +50,21 @@ def raw_outcome(spec: dict, rctx: rules.Context) -> tuple[str, str, int | None]:
 def publish(spec: dict, rctx: rules.Context, status: str) -> dict:
     rid, rlabel, rule_index = raw_outcome(spec, rctx)
     qualified = False
-    if status == "vetoed":
+    if status == "not_used_here":
+        pid, plabel = "not_used_here", RESERVED["not_used_here"]
+    elif status == "vetoed":
         pid, plabel = "vetoed", RESERVED["vetoed"]
     elif status == "insufficient":
         pid, plabel = "unknown", RESERVED["unknown"]
     else:
         pid, plabel = rid, rlabel
         qualified = status == "veto_unknown" and rid != "unknown"
-    return {"id": pid, "label": plabel, "qualified": qualified, "status": status,
-            "raw": {"id": rid, "label": rlabel, "rule": rule_index}}
+    out = {"id": pid, "label": plabel, "qualified": qualified, "status": status,
+           "raw": {"id": rid, "label": rlabel, "rule": rule_index}}
+    if rule_index is not None and rid != "unknown" and getattr(rctx, "skipped_seen", None):
+        # the deciding rule left out members that don't apply here: say so ("fired without ...")
+        out["without"] = sorted(rctx.skipped_seen)
+    return out
 
 
 def check(spec, members: dict, has_score: bool, roots_of_member) -> tuple[list[str], int, list[tuple[str, dict]]]:

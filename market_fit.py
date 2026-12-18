@@ -112,6 +112,34 @@ def reason(signal_id: str, market: str) -> str | None:
     return None
 
 
+def member_reason(signal_id: str, params: dict | None, timeframe: str, market: str) -> str | None:
+    """Why this member can't be used in this market (18 Dec 2026, F7), or None. It depends on the member and the
+    market alone, so it is decided when a Group or Set is built: such a member is skipped, not Unknown."""
+    why = reason(signal_id, market)
+    if why:
+        return why
+    if market == "equity" and timeframe == "12h":       # a share's 12-hour candle is its day
+        return t("Equities: no 12-hour candles")
+    p = params or {}
+    intraday = timeframe in ("15m", "30m", "1h") or (timeframe == "4h" and market == "crypto")
+    if signal_id == "levels.session":
+        if not intraday:
+            return t("Session levels: 1 hour or less (4-hour for crypto only)")
+        step = {"15m": 15, "30m": 30, "1h": 60}.get(timeframe)    # crypto 4h: prior-day levels only, no range
+        if step and int(p.get("opening_minutes", 30)) % step:
+            return t("Session levels: the opening range must be a whole number of candles")
+    if signal_id == "level.avwap" and p.get("anchor") == "day" and not intraday:
+        return t("The day anchor is for intraday candles (4-hour for crypto only)")
+    if signal_id == "volume.relative" and p.get("compare", "recent") != "recent":
+        if timeframe not in ("15m", "30m", "1h"):
+            return t("Time-of-day volume: 15-minute to 1-hour candles only")
+        if market == "commodity":
+            return t("Not for Commodities yet: futures rolls are not smoothed")
+    if signal_id == "breakout.channel" and p.get("length") == "52w" and timeframe not in ("1D", "1W"):
+        return t("The 52-week channel is for daily and weekly candles")
+    return None
+
+
 def misfit(doc: dict | None, market: str) -> str | None:
     """The first reason this Set can't work for the market, or None."""
     for ref in refs(doc or {}):

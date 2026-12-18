@@ -105,10 +105,10 @@ def _missing(result: dict) -> list[str]:
             out.append(f"{g['key']} (could not be evaluated)")
             continue
         for m in r.get("members") or []:
-            if m["signal"]["status"] != "ok" and m.get("role") != "context":
+            if (m.get("signal") or {}).get("status") not in ("ok", "skipped") and m.get("role") != "context":
                 out.append(f"{g['key']}: {m.get('label') or m['key']}")
     for s in result.get("standalone") or []:
-        if s["signal"]["status"] != "ok" and s.get("role") != "context":
+        if (s.get("signal") or {}).get("status") not in ("ok", "skipped") and s.get("role") != "context":
             out.append(s.get("label") or s["key"])
     return out
 

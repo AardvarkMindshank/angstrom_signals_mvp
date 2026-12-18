@@ -1281,7 +1281,6 @@
   "Chaikin Money Flow": "Chaikin Money Flow",
   "Where candles close within their range, weighted by volume. Unlike OBV (whole-candle direction) it uses the close's position in the range, so it can differ from price direction. The coverage audit found it more distinct from the existing readings than OBV; predictive value is unproven.": "캔들이 범위 안 어디에서 마감했는지를 거래량으로 가중한 값. OBV(캔들 전체 방향)와 달리 범위 내 종가 위치를 쓰므로 가격 방향과 다를 수 있습니다. 커버리지 점검에서 기존 판독과의 차별성이 OBV보다 크다고 나왔지만, 예측력은 입증되지 않았습니다.",
   "Relative volume": "상대 거래량",
-  "How busy the last candle was compared with usual. 2.0 = twice the normal volume.": "마지막 캔들이 평소에 비해 얼마나 활발했는지. 2.0 = 평소의 두 배 거래량.",
   "Double top": "쌍봉",
   "Double bottom": "쌍바닥",
   "Time left until this candle closes": "이 캔들이 마감될 때까지 남은 시간",
@@ -4514,7 +4513,6 @@
   "Bollinger Bands (20, 2)": "볼린저 밴드 (20, 2)",
   "Near 1: at the upper band. A compressed band (the squeeze) means unusually quiet trading; it says nothing about which way a later move goes. Standard score (Stretch reading): tanh(2 x (position - 0.5)). Descriptive; not a forecast.": "1에 가까움: 상단 밴드. 밴드가 좁아진 상태(스퀴즈)는 거래가 유난히 조용하다는 뜻이며, 이후 움직임이 어느 방향일지는 알려주지 않습니다. 표준 점수(Stretch 값): tanh(2 x (위치 - 0.5)). 설명이며 예측이 아닙니다.",
   "How large the recent move is for this asset, in its own typical moves: about 1 is ordinary, 2 or more is large, 3 or more is extreme. Descriptive; not a forecast.": "최근 움직임이 이 자산 자체의 일반적인 움직임으로 따져 얼마나 큰지: 약 1은 보통, 2 이상은 큼, 3 이상은 극단적. 설명이며 예측이 아닙니다.",
-  "How strongly recent closes have risen versus fallen. Standard score (Stretch reading): (RSI - 50) / 30, clipped to -1..+1 (80 = +1, 20 = -1). Descriptive; not a forecast.": "최근 종가가 하락 대비 얼마나 강하게 상승했는지. 표준 점수(Stretch 값): (RSI - 50) / 30, -1..+1로 제한(80 = +1, 20 = -1). 설명이며 예측이 아닙니다.",
   "Whether the asset is moving more than usual: the percentile compares with up to the last 252 candles (about a year of stock trading days, 8 months of crypto days), the ratio with the last few weeks. The asset page's volatility box reads the percentile. Descriptive.": "자산이 평소보다 많이 움직이는지. 백분위는 최근 최대 252개 캔들(주식 거래일로 약 1년, 암호화폐로 8개월)과 비교하고, 비율은 최근 몇 주와 비교합니다. 자산 페이지의 변동성 상자는 백분위를 보여줍니다. 설명입니다.",
   "Where price sits relative to the cloud. The standard score (Trend reading) is 0 inside the cloud and grows with distance outside it, averaged with the Tenkan-Kijun gap (both scaled by 3 ATRs). Descriptive; not a forecast.": "구름 대비 가격의 위치. 표준 점수(Trend 값)는 구름 안에서 0이고 구름 밖으로 멀어질수록 커지며, 전환선-기준선 간격과 평균합니다(둘 다 3 ATR로 조정). 설명이며 예측이 아닙니다.",
   "Near +1: price well above both longer averages for this asset; near -1: well below. It is the Trend reading's moving-average part. Descriptive; not a forecast.": "+1 근처: 가격이 이 자산의 두 장기 평균보다 크게 위; -1 근처: 크게 아래. Trend 값의 이동평균 부분입니다. 설명이며 예측이 아닙니다.",
@@ -4590,5 +4588,16 @@
   "ex-dividend {d}": "배당락 {d}",
   "due any day · couldn't check today": "곧 발표 가능 · 오늘 확인 실패",
   "Earnings were expected around {d}, going by last year's timing, and we haven't seen a report. Today's check failed, so the company may already have reported. If not, the report could come any day.": "작년 시기로 보면 실적은 {d}경 예상됐지만 아직 발표를 보지 못했습니다. 오늘 확인에 실패해 회사가 이미 발표했을 수도 있습니다. 아니라면 발표는 언제든 나올 수 있습니다.",
-  "reported {ago}": "{ago} 발표"
+  "reported {ago}": "{ago} 발표",
+  "The day anchor is for intraday candles (4-hour for crypto only)": "당일 앵커는 장중 캔들용입니다(4시간봉은 암호화폐만)",
+  "The 52-week channel is for daily and weekly candles": "52주 채널은 일봉과 주봉용입니다",
+  "Session levels: 1 hour or less (4-hour for crypto only)": "세션 레벨: 1시간봉 이하(4시간봉은 암호화폐만)",
+  "Session levels: the opening range must be a whole number of candles": "세션 레벨: 시초가 범위는 캔들 개수로 나누어떨어져야 합니다",
+  "Time-of-day volume: 15-minute to 1-hour candles only": "시간대별 거래량: 15분봉~1시간봉만",
+  "Session levels": "세션 레벨",
+  "Yesterday's high, low and close, the gap and the opening range": "어제의 고가·저가·종가, 갭, 시초가 범위",
+  "How strongly recent closes have risen versus fallen. With 14, 70 and 30 are the usual overbought and oversold lines; with a short length (2 or 3) the practice is 90 and 10 (95 and 5), used inside a longer trend, to find short pullbacks. Standard score (Stretch reading, length 14 only): (RSI - 50) / 30, clipped to -1..+1 (80 = +1, 20 = -1). Descriptive; not a forecast.": "최근 종가가 하락에 비해 얼마나 강하게 올랐는지. 기간 14에서는 70과 30이 일반적인 과매수·과매도 선입니다. 짧은 기간(2 또는 3)에서는 90과 10(95와 5)을 실무에서 쓰며, 더 긴 추세 안에서 짧은 눌림을 찾는 데 씁니다. 표준 점수(Stretch 읽기, 기간 14만): (RSI - 50) / 30, -1..+1로 제한(80 = +1, 20 = -1). 설명용이며 예측이 아닙니다.",
+  "The levels day traders watch: yesterday's high, low and close, today's gap, and the opening range and its first break. Descriptive; not a forecast.": "데이 트레이더가 보는 레벨: 어제의 고가·저가·종가, 오늘의 갭, 시초가 범위와 그 첫 돌파. 설명용이며 예측이 아닙니다.",
+  "How busy trading is compared with usual. 2.0 = twice the normal volume. On intraday candles the time-of-day comparisons stop the busy open and close looking like surges; day traders use the running total (cumulative).": "평소에 비해 거래가 얼마나 활발한지. 2.0 = 평소 거래량의 두 배. 장중 캔들에서는 시간대별 비교로 늘 활발한 개장과 마감이 급증처럼 보이지 않게 합니다. 데이 트레이더는 누적 합계를 씁니다.",
+  "Not used for this market or timeframe.": "이 시장 또는 시간 프레임에서는 사용되지 않습니다."
 }

@@ -47,6 +47,7 @@ SIGNAL_PICTURE = {
     "insights.insider_buying": "20-insiders", "dates.earnings": "21-after-earnings",   # the Earnings signal (16 Dec 2026: was "After earnings", tile kept)
     "momentum.twelve_month": "29-long-term-momentum", "breakout.channel": "30-breakouts",
     "strength.relative": "31-relative-strength", "dates.rate_decision": "32-rate-decisions",
+    "levels.session": "33-session-levels",                   # 18 Dec 2026
 }
 
 
