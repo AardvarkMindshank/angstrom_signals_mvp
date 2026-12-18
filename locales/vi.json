@@ -5428,5 +5428,10 @@
   "MarketNavi's Sets open as your copy: change the rule below and save it as your own.": "Set của MarketNavi mở ra dưới dạng bản sao của bạn: hãy đổi quy tắc bên dưới và lưu thành Set của riêng bạn.",
   "MarketNavi's Sets open as your copy: change the long rule below and save it as your own; the short rule follows.": "Set của MarketNavi mở ra dưới dạng bản sao của bạn: hãy đổi quy tắc mua (long) bên dưới và lưu thành Set của riêng bạn; quy tắc bán (short) sẽ đổi theo.",
   "chart {c}": "biểu đồ {c}",
-  "Both are off, so alerts only appear in the app.": "Cả hai đều đang tắt, nên cảnh báo chỉ hiện trong ứng dụng."
+  "Both are off, so alerts only appear in the app.": "Cả hai đều đang tắt, nên cảnh báo chỉ hiện trong ứng dụng.",
+  "Status: {status}, its weakest stage ({n}: {name}).": "Trạng thái: {status}, giai đoạn yếu nhất ({n}: {name}).",
+  "Status: {status} (every stage).": "Trạng thái: {status} (mọi giai đoạn).",
+  "Status: not tested by MarketNavi (stage {n} uses your own Set).": "Trạng thái: MarketNavi chưa kiểm tra (giai đoạn {n} dùng Set của riêng bạn).",
+  "Add {name} to the Group": "Thêm {name} vào Group",
+  "Optional. A confirmation is reported as met or not met; a veto that fires makes every label Vetoed.": "Không bắt buộc. Xác nhận sẽ được báo là đạt hoặc không đạt; nếu quyền phủ quyết (veto) được kích hoạt, mọi nhãn sẽ thành Vetoed."
 }

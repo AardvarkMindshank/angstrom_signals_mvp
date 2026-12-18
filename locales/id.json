@@ -5428,5 +5428,10 @@
   "MarketNavi's Sets open as your copy: change the rule below and save it as your own.": "Set dari MarketNavi dibuka sebagai salinan Anda. Ubah aturan di bawah, lalu simpan sebagai milik Anda.",
   "MarketNavi's Sets open as your copy: change the long rule below and save it as your own; the short rule follows.": "Set dari MarketNavi dibuka sebagai salinan Anda. Ubah aturan long di bawah, lalu simpan sebagai milik Anda. Aturan short mengikuti.",
   "chart {c}": "grafik {c}",
-  "Both are off, so alerts only appear in the app.": "Keduanya nonaktif, jadi peringatan hanya muncul di aplikasi."
+  "Both are off, so alerts only appear in the app.": "Keduanya nonaktif, jadi peringatan hanya muncul di aplikasi.",
+  "Status: {status}, its weakest stage ({n}: {name}).": "Status: {status}, tahap terlemahnya ({n}: {name}).",
+  "Status: {status} (every stage).": "Status: {status} (semua tahap).",
+  "Status: not tested by MarketNavi (stage {n} uses your own Set).": "Status: tidak diuji oleh MarketNavi (tahap {n} memakai Set milikmu sendiri).",
+  "Add {name} to the Group": "Tambahkan {name} ke Group",
+  "Optional. A confirmation is reported as met or not met; a veto that fires makes every label Vetoed.": "Opsional. Konfirmasi dilaporkan sebagai terpenuhi atau tidak terpenuhi; veto yang aktif membuat setiap label menjadi Vetoed."
 }

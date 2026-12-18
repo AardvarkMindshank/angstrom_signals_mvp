@@ -5427,5 +5427,11 @@
   "MarketNavi's Sets open as your copy: change the rule below and save it as your own.": "Les Sets de MarketNavi s'ouvrent comme votre copie : modifiez la règle ci-dessous et enregistrez-la comme la vôtre.",
   "MarketNavi's Sets open as your copy: change the long rule below and save it as your own; the short rule follows.": "Les Sets de MarketNavi s'ouvrent comme votre copie : modifiez la règle longue ci-dessous et enregistrez-la comme la vôtre ; la règle courte suit.",
   "chart {c}": "graphique {c}",
-  "Both are off, so alerts only appear in the app.": "Les deux sont désactivés, donc les alertes apparaissent seulement dans l'app."
+  "Both are off, so alerts only appear in the app.": "Les deux sont désactivés, donc les alertes apparaissent seulement dans l'app.",
+  "Status: {status}, its weakest stage ({n}: {name}).": "Statut : {status}, son étape la plus faible ({n} : {name}).",
+  "Status: {status} (every stage).": "Statut : {status} (toutes les étapes).",
+  "Status: not tested by MarketNavi (stage {n} uses your own Set).": "Statut : non testé par MarketNavi (l'étape {n} utilise votre propre Set).",
+  "Add {name} to the Group": "Ajouter {name} au Group",
+  "Optional. A confirmation is reported as met or not met; a veto that fires makes every label Vetoed.": "Facultatif. Une confirmation est indiquée comme remplie ou non remplie ; si un veto se déclenche, toutes les étiquettes passent à Vetoed.",
+  " or ": " ou "
 }

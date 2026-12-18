@@ -5427,5 +5427,11 @@
   "MarketNavi's Sets open as your copy: change the rule below and save it as your own.": "MarketNavi의 Set은 내 사본으로 열려요. 아래 규칙을 바꿔서 나만의 Set으로 저장하세요.",
   "MarketNavi's Sets open as your copy: change the long rule below and save it as your own; the short rule follows.": "MarketNavi의 Set은 내 사본으로 열려요. 아래 매수 규칙을 바꿔서 나만의 Set으로 저장하세요. 매도 규칙은 그에 맞춰 따라 바뀌어요.",
   "chart {c}": "차트 {c}",
-  "Both are off, so alerts only appear in the app.": "둘 다 꺼져 있어서 알림은 앱에서만 보여요."
+  "Both are off, so alerts only appear in the app.": "둘 다 꺼져 있어서 알림은 앱에서만 보여요.",
+  "Status: {status}, its weakest stage ({n}: {name}).": "상태: {status}, 가장 약한 단계입니다 ({n}: {name}).",
+  "Status: {status} (every stage).": "상태: {status} (모든 단계).",
+  "Status: not tested by MarketNavi (stage {n} uses your own Set).": "상태: MarketNavi에서 테스트하지 않았습니다 ({n}단계는 직접 만든 Set을 사용합니다).",
+  "Add {name} to the Group": "{name}을(를) Group에 추가",
+  "Optional. A confirmation is reported as met or not met; a veto that fires makes every label Vetoed.": "선택 사항입니다. 확인 신호는 충족 또는 미충족으로 표시됩니다. 거부 신호가 발동하면 모든 라벨이 Vetoed가 됩니다.",
+  " or ": " 또는 "
 }

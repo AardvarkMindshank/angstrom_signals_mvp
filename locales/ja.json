@@ -5423,5 +5423,10 @@
   "MarketNavi's Sets open as your copy: change the rule below and save it as your own.": "MarketNaviのSetは、あなた用のコピーとして開きます。下のルールを変更して、自分のSetとして保存してください。",
   "MarketNavi's Sets open as your copy: change the long rule below and save it as your own; the short rule follows.": "MarketNaviのSetは、あなた用のコピーとして開きます。下の買い(ロング)のルールを変更して、自分のSetとして保存してください。売り(ショート)のルールもそれに合わせて変わります。",
   "chart {c}": "チャート {c}",
-  "Both are off, so alerts only appear in the app.": "どちらもオフなので、アラートはアプリ内にだけ表示されます。"
+  "Both are off, so alerts only appear in the app.": "どちらもオフなので、アラートはアプリ内にだけ表示されます。",
+  "Status: {status}, its weakest stage ({n}: {name}).": "ステータス: {status}。最も弱いステージです({n}: {name})。",
+  "Status: {status} (every stage).": "ステータス: {status}(すべてのステージ)。",
+  "Status: not tested by MarketNavi (stage {n} uses your own Set).": "ステータス: MarketNaviではテストされていません(ステージ{n}はあなた自身のSetを使います)。",
+  "Add {name} to the Group": "{name}をGroupに追加",
+  "Optional. A confirmation is reported as met or not met; a veto that fires makes every label Vetoed.": "任意です。確認条件は「満たす」か「満たさない」で表示されます。拒否条件が働くと、すべてのラベルが「拒否」になります。"
 }

@@ -5428,5 +5428,10 @@
   "MarketNavi's Sets open as your copy: change the rule below and save it as your own.": "Set ของ MarketNavi จะเปิดเป็นสำเนาของคุณ แก้กฎด้านล่าง แล้วบันทึกเป็นของคุณเองได้เลย",
   "MarketNavi's Sets open as your copy: change the long rule below and save it as your own; the short rule follows.": "Set ของ MarketNavi จะเปิดเป็นสำเนาของคุณ แก้กฎฝั่งลองด้านล่าง แล้วบันทึกเป็นของคุณเองได้เลย กฎฝั่งชอร์ตจะเปลี่ยนตาม",
   "chart {c}": "กราฟ {c}",
-  "Both are off, so alerts only appear in the app.": "ทั้งสองอย่างปิดอยู่ การแจ้งเตือนจึงแสดงในแอปเท่านั้น"
+  "Both are off, so alerts only appear in the app.": "ทั้งสองอย่างปิดอยู่ การแจ้งเตือนจึงแสดงในแอปเท่านั้น",
+  "Status: {status}, its weakest stage ({n}: {name}).": "สถานะ: {status} เป็นด่านที่อ่อนที่สุด ({n}: {name})",
+  "Status: {status} (every stage).": "สถานะ: {status} (ทุกด่าน)",
+  "Status: not tested by MarketNavi (stage {n} uses your own Set).": "สถานะ: MarketNavi ไม่ได้ทดสอบ (ด่านที่ {n} ใช้ Set ของคุณเอง)",
+  "Add {name} to the Group": "เพิ่ม {name} ไปยัง Group",
+  "Optional. A confirmation is reported as met or not met; a veto that fires makes every label Vetoed.": "ไม่บังคับ การยืนยันจะแสดงว่าตรงตามเงื่อนไขหรือไม่ตรง ถ้ามีการวีโต้เกิดขึ้น ทุกป้ายจะเป็น Vetoed"
 }

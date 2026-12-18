@@ -5428,5 +5428,10 @@
   "MarketNavi's Sets open as your copy: change the rule below and save it as your own.": "MarketNavi Set'leri kopyanız olarak açılır: Aşağıdaki kuralı değiştirin ve kendi Set'iniz olarak kaydedin.",
   "MarketNavi's Sets open as your copy: change the long rule below and save it as your own; the short rule follows.": "MarketNavi Set'leri kopyanız olarak açılır: Aşağıdaki uzun kuralı değiştirin ve kendi Set'iniz olarak kaydedin. Kısa kural da buna uyar.",
   "chart {c}": "grafik {c}",
-  "Both are off, so alerts only appear in the app.": "İkisi de kapalı, bu yüzden uyarılar yalnızca uygulamada görünür."
+  "Both are off, so alerts only appear in the app.": "İkisi de kapalı, bu yüzden uyarılar yalnızca uygulamada görünür.",
+  "Status: {status}, its weakest stage ({n}: {name}).": "Durum: {status}, en zayıf aşaması ({n}: {name}).",
+  "Status: {status} (every stage).": "Durum: {status} (tüm aşamalar).",
+  "Status: not tested by MarketNavi (stage {n} uses your own Set).": "Durum: MarketNavi tarafından test edilmedi ({n}. aşama kendi Set'inizi kullanıyor).",
+  "Add {name} to the Group": "{name} öğesini Gruba ekle",
+  "Optional. A confirmation is reported as met or not met; a veto that fires makes every label Vetoed.": "İsteğe bağlı. Bir onay, karşılandı veya karşılanmadı olarak bildirilir. Devreye giren bir veto, tüm etiketleri Vetolu yapar."
 }
