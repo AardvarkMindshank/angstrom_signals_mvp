@@ -19,6 +19,20 @@ Approved by Angus 18 Dec 18:41 ("Ok": plan v2.1 + both recommendations). Spec: d
 - Group editor (lattice_editor) carries settings (model["settings"]); Set editor (lattice_sets) carries settings,
   group "chart":"set", benchmark subject, "is one of" lines (Python side only — JS still to do).
 
+## Update 19 Dec, night: visible parts and signals
+- Radar: scans keep chart and direction in their source JSON (no database change); scheduled runs latch each side
+  ("|short" keys); pickers with greyed choices; ▲ Yes / ▼ Yes / ▲▼ / Tight range cells, tap-through, side filter.
+- Set cards say what they offer; Set editor "is one of" lines; Sets page Open menu by job, About this Set.
+- Funnel direction change restarts places (direction saved with each stage; no database change).
+- ta.divergence@2 (quant must-fixes): oscillator inside the signal on the last W candles, rounded to 9 figures;
+  certification needs 20 readings per setting, WaveTrend Group settings certified as their own settings; real crypto
+  1h/4h datasets (reports branch data/prices_1h, cut on read). All pass on real daily (AAPL slice fixed) and real
+  1h/4h; structure.breaks and Trend's parts pass on real 1h/4h. Quant results review pending.
+- Coin-list step 0 done (data-probe run 50374414266): the archive keeps VEN, BCC, BCHABC, LEND, ERD, NPXS, XZC
+  pairs (1d and 1h); LUNAUSDT runs on to 2026 (old and new LUNA share the symbol: split at May 2022).
+- Not done: Groups page chart picker (Try uses the default chart), asset page both directions, coin list steps 1-4,
+  translations, reviews, certification run, push.
+
 ## Update 19 Dec, later: the back end is switched over
 - Provided funnels = the 11 (funnel_templates.provided_funnel / kind_of, funnel editor KINDS/ABOUT, market fit; George
   keeps legacy_funnel until rebuilt); funnels may have 2 stages; short-side Set names (trader-checked).
