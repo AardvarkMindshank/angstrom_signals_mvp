@@ -33,7 +33,7 @@ import lattice_editor as le
 import perspectives
 import signal_groups as sg
 import signal_library as sl
-from signal_groups import lineage, sequence
+from signal_groups import decision, lineage, sequence
 from signal_groups.units import score_from_display
 from signal_library import fields
 
@@ -637,3 +637,53 @@ def from_document(doc: dict, choices: dict) -> tuple[dict | None, str | None]:
                     return None, t("The decision is more complex than the editor can show yet.")
                 model["lines"].append(line)
     return model, None
+
+
+def decision_words(rule, doc: dict) -> str:
+    """A Set's rule in plain words, from the Set document itself (About this Set, 19 Dec 2026): Group names and
+    their label names, single signals as the editor says them."""
+    groups = {g["key"]: g.get("snapshot") or {} for g in doc.get("groups") or []}
+    members = {m["key"]: {"id": m["ref"]["id"], "version": m["ref"].get("version", 1),
+                          "timeframe": m["ref"].get("timeframe"), "label": m.get("label")}
+               for m in doc.get("standalone") or []}
+
+    def label_of(g, x):
+        spec = groups.get(g, {}).get("outcomes") or {}
+        names = {r["id"]: r["label"] for r in spec.get("rules") or []}
+        if spec.get("otherwise"):
+            names[spec["otherwise"]["id"]] = spec["otherwise"]["label"]
+        return names.get(x, x)
+
+    def gname(g):
+        return re.sub(r"\s*\(with labels\)", "", groups.get(g, {}).get("name") or g)
+
+    def w(r):
+        if "sequence" in r:
+            q = r["sequence"]
+            return (t("{a}, then within {n} daily closes {b}", a=w(q["first"]), n=q["within"], b=w(q["then"]))
+                    + (t(" (unless {c})", c=w(q["cancel"])) if q.get("cancel") else ""))
+        if "all" in r:
+            return t(" and ").join(w(x) for x in r["all"])
+        if "any" in r:
+            parts = [w(x) for x in r["any"]]
+            return parts[0] if len(parts) == 1 else t("any of: {list}", list="; ".join(parts))
+        if "not" in r:
+            inner = r["not"]
+            if "any" in inner and len(inner["any"]) == 1:
+                inner = inner["any"][0]
+            if "group" in inner and "outcome" in inner and "eq" in inner["outcome"]:
+                return t("{g} is not {v}", g=gname(inner["group"]), v=label_of(inner["group"], inner["outcome"]["eq"]))
+            clause = le._clause({"not": inner}) if "member" in inner else None
+            if clause:
+                return le._clause_text(clause, members)
+            return t("not ({x})", x=w(inner))
+        if "group" in r and "outcome" in r:
+            o = r["outcome"]
+            if "in" in o:
+                return t("{g} is {v}", g=gname(r["group"]), v=t(" or ").join(label_of(r["group"], x) for x in o["in"]))
+            return t("{g} is {v}", g=gname(r["group"]), v=label_of(r["group"], o.get("eq")))
+        if "group" in r:
+            return decision.rule_text(r)
+        clause = le._clause(r)
+        return le._clause_text(clause, members) if clause else decision.rule_text(r)
+    return w(rule) if rule else ""

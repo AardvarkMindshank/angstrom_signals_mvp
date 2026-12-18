@@ -177,6 +177,11 @@ def group_fit(doc: dict) -> list:
     return out
 
 
+def set_fit(doc: dict) -> list:
+    """Per market (crypto, equity, commodity, forex): why this Set can't be used there, or None (19 Dec 2026)."""
+    return [misfit(doc, m) for m in MARKETS]
+
+
 def misfit(doc: dict | None, market: str) -> str | None:
     """The first reason this Set can't work for the market, or None. A Set item that doesn't fit stops the Set; a
     Group member that doesn't fit is only skipped (F7, 18 Dec 2026), so a Group stops the Set only when none of its

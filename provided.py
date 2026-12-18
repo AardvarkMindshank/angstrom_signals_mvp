@@ -317,3 +317,303 @@ FUNNELS = [
     ("Commodities trend", "Position", "commodity", [("pv:B1", "1D"), ("pv:C2", "1D"), ("pv:F2", "1D")],
      "Held back: no futures history yet"),
 ]
+
+
+# What each Set claims and the status of each combination (approved proposal page, 19 Dec 2026). A status changes
+# only when a test reports; "Untested" until then.
+CARDS = {
+ "pv:M1": {
+  "style": "Swing, Position",
+  "claim": "Long: holding the market only while Yes cuts its worst fall, for at most 2 points a year less return. Short, its own claim: shorting only while Yes beats cash after costs and overnight fees. Card note: part of the confirmation years has already been looked at, so a pass here is weaker evidence.",
+  "combos": [
+   [
+    "1D ▲ crypto",
+    "Untested"
+   ],
+   [
+    "1D ▼ crypto",
+    "Untested"
+   ],
+   [
+    "1D ▲ shares",
+    "Untested"
+   ],
+   [
+    "1D ▼ shares",
+    "Untested"
+   ]
+  ]
+ },
+ "pv:B1": {
+  "style": "Position",
+  "claim": "Better return (measured in its usual daily moves) over the next 20 trading days (28 days for crypto) than when No, and than random Yes days.",
+  "combos": [
+   [
+    "1D ▲ crypto",
+    "Untested"
+   ],
+   [
+    "1D ▼ crypto",
+    "Untested"
+   ],
+   [
+    "1D ▲ shares",
+    "Untested"
+   ],
+   [
+    "1D ▼ shares",
+    "Untested"
+   ],
+   [
+    "forex",
+    "Not enough data"
+   ],
+   [
+    "commodities",
+    "Not enough data"
+   ]
+  ]
+ },
+ "pv:B2": {
+  "style": "Swing, Day",
+  "claim": "Daily: beats Long-term uptrend alone over 10 days (14 for crypto). 4-hour and 1-hour: return in the trend's direction over 10 candles beats random Yes. The 1-hour claim is judged after eToro's costs too.",
+  "combos": [
+   [
+    "1D ▲▼ crypto, shares",
+    "Untested"
+   ],
+   [
+    "4h ▲▼ crypto",
+    "Untested"
+   ],
+   [
+    "1h ▲▼ crypto",
+    "Untested · later batch"
+   ],
+   [
+    "1h shares",
+    "Forward only"
+   ],
+   [
+    "commodities, forex",
+    "Not enough data"
+   ]
+  ]
+ },
+ "pv:B5": {
+  "style": "Position",
+  "claim": "Beats its benchmark by more than the assets saying No, over 60 trading days (84 for crypto).",
+  "combos": [
+   [
+    "1D ▲ ▼ crypto",
+    "Untested"
+   ],
+   [
+    "1D ▲ ▼ shares",
+    "Untested"
+   ]
+  ]
+ },
+ "pv:B6": {
+  "style": "Position",
+  "claim": "Beats the rest of the pool over 60 trading days (84 for crypto). Based on the George-Hwang 52-week-high study, measured in daily moves. In a narrow 52-week range (under 6 daily moves) a scan shows “Tight range”, not an arrow.",
+  "combos": [
+   [
+    "1D ▲ ▼ crypto",
+    "Untested"
+   ],
+   [
+    "1D ▲ ▼ shares",
+    "Untested"
+   ],
+   [
+    "commodities, forex",
+    "Not enough data"
+   ]
+  ]
+ },
+ "pv:C1": {
+  "style": "Swing (2–5 days)",
+  "claim": "Beats random entries on the same side of the 200-day over 5 trading days (7 for crypto). Second try of this idea.",
+  "combos": [
+   [
+    "1D ▲ ▼ crypto",
+    "Untested"
+   ],
+   [
+    "1D ▲ ▼ shares",
+    "Untested"
+   ],
+   [
+    "commodities, forex",
+    "Not enough data"
+   ]
+  ]
+ },
+ "pv:C2": {
+  "style": "Swing, Position",
+  "claim": "Return in the break's direction (measured in its usual daily moves) over 20 trading days (28 for crypto) beats random Yes days. Expect under half to win: the claim is the size of the wins. Second try.",
+  "combos": [
+   [
+    "1D ▲ ▼ crypto",
+    "Untested"
+   ],
+   [
+    "1D ▲ ▼ shares",
+    "Untested"
+   ],
+   [
+    "commodities, forex",
+    "Not enough data"
+   ]
+  ]
+ },
+ "pv:C3": {
+  "style": "Swing",
+  "claim": "Beats Fresh breakouts with no squeeze first, over 10 trading days (14 for crypto). Retired if it doesn't.",
+  "combos": [
+   [
+    "1D ▲ ▼ crypto",
+    "Untested"
+   ],
+   [
+    "1D ▲ ▼ shares",
+    "Untested"
+   ],
+   [
+    "commodities, forex",
+    "Not enough data"
+   ]
+  ]
+ },
+ "pv:C4": {
+  "style": "Swing trigger",
+  "claim": "Inside a dip or breakout, entering on the turn beats entering at the next daily open (skipped trades counted).",
+  "combos": [
+   [
+    "4h ▲ ▼ crypto",
+    "Untested"
+   ],
+   [
+    "1D ▲ ▼ crypto, shares",
+    "Untested · later batch"
+   ],
+   [
+    "commodities, forex",
+    "Not enough data"
+   ]
+  ]
+ },
+ "pv:D1": {
+  "style": "Day",
+  "claim": "Return to the session close beats random entries at the same time of day.",
+  "combos": [
+   [
+    "15m ▲ ▼ shares",
+    "Forward only"
+   ]
+  ]
+ },
+ "pv:D2": {
+  "style": "Day",
+  "claim": "As D1 (crypto: over the next 8 hours).",
+  "combos": [
+   [
+    "15m ▲ ▼",
+    "Forward only"
+   ]
+  ]
+ },
+ "pv:D3": {
+  "style": "Day",
+  "claim": "Return over the next 8 hours per flush, skipped ones counted.",
+  "combos": [
+   [
+    "1h ▲ ▼ crypto",
+    "Forward only"
+   ]
+  ]
+ },
+ "pv:E1": {
+  "style": "Swing, Position",
+  "claim": "Dips and breakouts outside earnings have a smaller worst 5% of 10-day returns, per direction. Past earnings dates are estimates.",
+  "combos": [
+   [
+    "1D, for ▲ trades",
+    "Untested"
+   ],
+   [
+    "1D, for ▼ trades",
+    "Untested"
+   ]
+  ]
+ },
+ "pv:E2": {
+  "style": "Day",
+  "claim": "No claim: used to check the event dates are right (event days must show wider ranges).",
+  "combos": [
+   [
+    "1D",
+    "Untested as a trade filter"
+   ]
+  ]
+ },
+ "pv:E3": {
+  "style": "Swing, Position",
+  "claim": "Breakouts inside E3 beat breakouts on Expanded days, per direction.",
+  "combos": [
+   [
+    "1D, for ▲ ▼ trades · crypto, shares",
+    "Untested"
+   ]
+  ]
+ },
+ "pv:E4": {
+  "style": "Swing, Day",
+  "claim": "Smaller worst fall over 7 days than when crowded. Waits for a certified funding history.",
+  "combos": [
+   [
+    "1D, for ▲ trades",
+    "Held back"
+   ],
+   [
+    "1D, for ▼ trades",
+    "Held back"
+   ]
+  ]
+ },
+ "pv:F1": {
+  "style": "Position",
+  "claim": "Inside a Long-term uptrend, better 60-day return when the carry agrees, on price alone and with interest. eToro doesn't pay carry.",
+  "combos": [
+   [
+    "1D ▲ ▼",
+    "Held back"
+   ]
+  ]
+ },
+ "pv:F2": {
+  "style": "Position",
+  "claim": "As F1, per direction.",
+  "combos": [
+   [
+    "1D, for ▲ trades",
+    "Held back"
+   ],
+   [
+    "1D, for ▼ trades",
+    "Held back"
+   ]
+  ]
+ },
+ "pv:F3": {
+  "style": "Position",
+  "claim": "As F1.",
+  "combos": [
+   [
+    "1D ▲ ▼",
+    "Held back"
+   ]
+  ]
+ }
+}

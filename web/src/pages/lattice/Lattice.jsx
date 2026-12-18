@@ -59,6 +59,7 @@ function Editor({ kind, start: first }) {
   const word = kind === "group" ? T("Group") : T("Set");
   const [sources, setSources] = useState(null);
   const [items, setItems] = useState(null);           // the Open menu: section, name, question, markets (18 Dec 2026)
+  const [sections, setSections] = useState(null);     // the Sets' Open menu: by job (19 Dec 2026)
   const [about, setAbout] = useState(null);           // About this Group, for one of MarketNavi's
   const [start, setStart] = useState("new");
   const [stat, setStat] = useState(null);
@@ -72,7 +73,7 @@ function Editor({ kind, start: first }) {
   const seq = useRef(0);
   const model = screen && screen.model;
 
-  const loadSources = useCallback(() => call(`/lattice/${kind}/sources?lang=${lang}`).then((d) => { setSources(d.sources); setItems(d.items || null); }).catch(() => setSources([["new", kind === "group" ? T("➕ New Group") : T("➕ New Set")]])), [kind]);
+  const loadSources = useCallback(() => call(`/lattice/${kind}/sources?lang=${lang}`).then((d) => { setSources(d.sources); setItems(d.items || null); setSections(d.sections || null); }).catch(() => setSources([["new", kind === "group" ? T("➕ New Group") : T("➕ New Set")]])), [kind]);
   useEffect(() => { loadSources(); groupStatic().then(setStat).catch(() => setErr(T("Canvas isn't reachable just now. Please try again in a minute."))); }, [loadSources]);
 
   const check = useCallback(async (m) => {
@@ -149,13 +150,14 @@ function Editor({ kind, start: first }) {
         : T("Combine saved Groups and single signals, then say when the Set answers Yes. A Group goes in exactly as saved; save a Group with labels in Signal Groups first to test its label here.")}</p>
       <div className="latstart">
         <label className="m" htmlFor={`lat-start-${kind}`}>{T("Open")}</label>
-        {kind === "group" && items
-          ? <OpenMenu id={`lat-start-${kind}`} items={items} value={start} onPick={fresh} />
+        {items
+          ? <OpenMenu id={`lat-start-${kind}`} items={items} value={start} onPick={fresh} kind={kind} sections={sections} />
           : <select title={kind === "group" ? T("A new Group, one of yours, or one of MarketNavi's (opened as your copy)") : T("A new Set, one of yours, or one of MarketNavi's (opened as your copy)")} id={`lat-start-${kind}`} value={start} onChange={(e) => fresh(e.target.value)} disabled={!sources}>
               {(sources || [["new", "…"]]).map(([k, v]) => <option key={k} value={k}>{noEmoji(v)}</option>)}
             </select>}
       </div>
       {kind === "group" && about && <AboutGroup about={about} />}
+      {kind === "set" && about && <AboutSet about={about} />}
       {err && <p className="note bad">{err}</p>}
       {!data ? <div className="empty" style={{ height: 360 }}>{T("Loading…")}</div>
         : <ClassicComponent fn={kind === "group" ? latticeGroup : latticeSet} css={kind === "group" ? groupCss : setCss} data={data} onTrigger={onTrigger} className="latedit" />}
@@ -255,7 +257,7 @@ export function MarketStrip({ fit }) {
 
 // The Open menu (18 Dec 2026, approved Groups page): a new Group, MarketNavi's Groups (opened as your copy) and
 // yours, each with its question and the markets it works in.
-export function OpenMenu({ id, items, value, onPick }) {
+export function OpenMenu({ id, items, value, onPick, kind = "group", sections: given = null }) {
   const [open, setOpen] = useState(false);
   const box = useRef(null);
   const cur = items.find((x) => x.key === value);
@@ -266,7 +268,8 @@ export function OpenMenu({ id, items, value, onPick }) {
     document.addEventListener("pointerdown", out); document.addEventListener("keydown", esc);
     return () => { document.removeEventListener("pointerdown", out); document.removeEventListener("keydown", esc); };
   }, [open]);
-  const sections = [["new", T("New")], ["provided", T("MarketNavi's Groups (opened as your copy)")], ["yours", T("Your Groups")]];
+  const sections = given || [["new", T("New")], ["provided", T("MarketNavi's Groups (opened as your copy)")], ["yours", T("Your Groups")]];
+  const isSet = kind === "set";
   const pick = (k) => { setOpen(false); onPick(k); box.current && box.current.querySelector(".latselb").focus(); };
   const keys = (e) => {                     // arrow keys move through the rows, as in a drop-down
     const rows = [...box.current.querySelectorAll(".latmenu [role=option]")];
@@ -284,8 +287,9 @@ export function OpenMenu({ id, items, value, onPick }) {
   return (
     <div className="latsel" ref={box} onKeyDown={keys}>
       <button type="button" id={id} className="latselb" aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen(!open)}>
-        {cur ? cur.name : T("New Group")}
-        {cur && cur.section === "provided" && <span className="by">{T("MarketNavi's Group · opens as your copy")}</span>}
+        {cur ? cur.name : (isSet ? T("New Set") : T("New Group"))}
+        {cur && (cur.section === "provided" || String(cur.section).startsWith("job:")) &&
+          <span className="by">{isSet ? T("MarketNavi's Set · opens as your copy") : T("MarketNavi's Group · opens as your copy")}</span>}
       </button>
       {open && (
         <div className="latmenu" role="listbox">
@@ -302,6 +306,7 @@ export function OpenMenu({ id, items, value, onPick }) {
                         <span className="nm">{x.name}</span>
                         {x.fit && <MarketStrip fit={x.fit} />}
                         {x.question && <span className="q">{x.question}</span>}
+                        {(x.status || x.how) && <span className="q"><b>{x.status}</b>{x.status && x.how ? " · " : ""}{x.how}</span>}
                       </span>
                     )}
                   </button>
@@ -341,6 +346,45 @@ export function AboutGroup({ about }) {
       </div>
       {about.note && <p className="note warn">{about.note}</p>}
       <p className="m">{T("MarketNavi's Groups open as your copy: change anything below and save it as your own.")}</p>
+    </section>
+  );
+}
+
+// About this Set (19 Dec 2026, approved page): shown above the editor when one of MarketNavi's Sets is open.
+export function AboutSet({ about }) {
+  return (
+    <section className="card latabout">
+      <h2>{T("About this Set")}</h2>
+      <p className="latstatus"><span className="status">{T("A claim, tested per combination")}</span>
+        {about.job && <span className="sty">{T("Job: {j}", { j: about.job })}</span>}
+        {about.style && <span className="sty">{T("Style: {s}", { s: about.style })}</span>}</p>
+      <div className="aboutgrid">
+        <div>
+          <div className="rowtitle">{T("Question")}</div>
+          <p>{about.question}</p>
+          <div className="rowtitle">{T("Markets")}</div>
+          <MarketStrip fit={about.fit} />
+          <div className="rowtitle">{T("Charts")}</div>
+          <p>{(about.charts || []).join(" · ")}</p>
+        </div>
+        <div>
+          <div className="rowtitle">{T("Says Yes when")}</div>
+          {about.filter
+            ? <p>{about.long} <span className="m">{T("(no direction: a filter, with a status for long and for short trades)")}</span></p>
+            : <>
+                <p><b className="up">▲ {T("Long")}</b> {about.long}</p>
+                <p><b className="dn">▼ {T("Short")}</b>{about.short_name ? ` (${about.short_name})` : ""} {about.short}</p>
+              </>}
+          {about.made_from && <><div className="rowtitle">{T("Made from")}</div><p>{about.made_from}</p></>}
+        </div>
+        <div>
+          <div className="rowtitle">{T("What it claims")}</div>
+          <p>{about.claim}</p>
+          <div className="rowtitle">{T("Status of each combination")}</div>
+          <ul className="latcombos">{(about.combos || []).map(([what, st]) => <li key={what}><span>{what}</span><b>{st}</b></li>)}</ul>
+        </div>
+      </div>
+      <p className="m">{T("MarketNavi's Sets open as your copy: change the long rule below and save it as your own; the short rule follows.")}</p>
     </section>
   );
 }

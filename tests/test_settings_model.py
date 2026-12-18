@@ -180,3 +180,21 @@ def test_scheduled_scans_keep_chart_and_direction_and_latch_each_side():
     sides = ps.answers_by_side([row], "both")
     assert sides["crypto:x"]["answer"] == "no" and sides["crypto:x|short"]["answer"] == "yes"
     assert sides["crypto:x|short"]["asset"] == "X ▼"
+
+
+def test_sets_open_menu_by_job_and_about_this_set():
+    import service.lattice as L
+    L_plan, L_saved = L._plan, L._saved
+    from tests.test_provided_open import _saved_like_the_database
+    L._plan, L._saved = (lambda db, uid: (None, None, {})), (lambda db: _saved_like_the_database())
+    try:
+        got = L.set_sources(None, "u", "en")
+    finally:
+        L._plan, L._saved = L_plan, L_saved
+    provided = [i for i in got["items"] if str(i["section"]).startswith("job:")]
+    assert len(provided) == 19 and all(len(i["fit"]) == 4 and i["status"] for i in provided)
+    assert [s[0] for s in got["sections"]][:3] == ["new", "job:market", "job:trend"]
+    about = L.set_about("pv:C2")
+    assert about["long"].startswith("New highs and lows is New high since listing")
+    assert "New 55-day low" in about["short"] and about["short_name"] == "Fresh breakdown"
+    assert L.set_about("pv:E1")["filter"] and L.set_about("pv:E1")["short"] is None
