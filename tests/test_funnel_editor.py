@@ -97,7 +97,7 @@ def test_funnels_tab_runs_inside_streamlit():
     assert not app.exception
     assert not next(b for b in app.button if b.label == "Save and activate").disabled
     app.selectbox(key="funnel_edit").set_value("new:crypto-trend-follower").run()      # a provided funnel
-    app.radio(key="fe_prov_market").set_value("equity").run()
+    app.radio(key="fe_prov_dir").set_value("short").run()                              # its own market; direction only
     labels = [b.label for b in app.button]
     assert not app.exception and "Make my own copy" in labels and "Delete" not in labels
 

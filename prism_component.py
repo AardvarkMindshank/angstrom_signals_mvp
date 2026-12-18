@@ -948,7 +948,7 @@ export default function(component) {
             const cell = el("td"); cell.colSpan = 2;
             [["long", "▲ " + T("Long")], ["short", "▼ " + T("Short")]].forEach(([k, l]) => {
               const x = r[k] || {};
-              const p = el("p"); p.appendChild(el("b", k === "long" ? "up" : "dn", `${l}: ${x.answer === "yes" ? T("Yes") : x.answer === "no" ? T("No") : "?"} `));
+              const p = el("p"); p.appendChild(el("b", k === "long" ? "up" : "dn", `${l}: ${x.answer === "yes" ? T("Yes") : x.answer === "no" ? T("No") : x.answer === "not_offered" ? T("Not offered") : "?"} `));
               p.appendChild(el("span", "", x.reason || ""));
               cell.appendChild(p);
             });

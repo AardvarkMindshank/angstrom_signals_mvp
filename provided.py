@@ -383,7 +383,7 @@ CARDS = {
   "combos": [["1D crypto, shares", "Untested"]]},
  "pv:E3": {"style": "Swing, Position",
   "claim": "Breakouts on calmer days (volatility not in its top fifth) do better than breakouts on Expanded days, in each direction. On Expanded days a trader would cut size rather than stop.",
-  "combos": [["1D, for ▲▼ trades · crypto, shares", "Untested"], ["forex", "Not enough data"]]},
+  "combos": [["1D, for ▲▼ trades · crypto, shares", "Untested"], ["forex", "Not enough data"], ["commodities", "Not enough data"]]},
  "pv:E4": {"style": "Swing, Day",
   "claim": "Over 7 days, a smaller worst move against the trade than when the crowd is on the same side. Waits until our funding history passes its checks.",
   "combos": [["1D crypto, for ▲ trades", "Held back"], ["1D crypto, for ▼ trades", "Held back"]]},

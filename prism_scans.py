@@ -554,7 +554,8 @@ def run_due_scans(store, *, watchlists: dict, prefs: dict, evaluate, now=None, b
 def _note(scan: dict, row: dict, ended: bool) -> dict:
     name = scan["name"]
     if str(row.get("asset", "")).endswith(" ▼"):       # the short side: named as it reads (QA, 19 Dec 2026)
-        name = (scan.get("set_body") or {}).get("short_name") or f"{name} ▼"
+        short = (scan.get("set_body") or {}).get("short_name")
+        name = f"{name} ▼ ({short})" if short and short != name else f"{name} ▼"
     return {"user_id": scan["owner_id"], "asset_symbol": row["id"], "asset_name": row["asset"],
             "alert_type": ALERT_TYPE, "message": message(name, row, ended)}
 

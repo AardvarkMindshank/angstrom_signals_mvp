@@ -155,7 +155,21 @@ def reason(decision: dict, missing: list[str]) -> tuple[str, str]:
     return "Undecided", "Depends on " + "; ".join(decisive) + ", which could not be decided."
 
 
-def row(asset_name: str, result: dict, path: str) -> dict:
+def part_names(doc: dict) -> dict:
+    """A Set's part keys -> their plain names, so a reason reads "Trend outcome is bullish", not "trend …" (QA)."""
+    out = {g["key"]: (g.get("snapshot") or {}).get("name") for g in (doc or {}).get("groups") or []}
+    out.update({i["key"]: i.get("label") for i in (doc or {}).get("standalone") or []})
+    return {k: v for k, v in out.items() if v}
+
+
+def _named(text: str, names: dict | None) -> str:
+    for key, name in sorted((names or {}).items(), key=lambda kv: -len(kv[0])):
+        if text.startswith(key + " ") or text.startswith(key + "."):
+            return name + text[len(key):]
+    return text
+
+
+def row(asset_name: str, result: dict, path: str, names: dict | None = None) -> dict:
     """One results-table row from a Set result."""
     if result.get("status") != "ok" or "decision" not in result:
         problem = result.get("reason") or "; ".join(result.get("errors") or []) or result.get("status") or "error"
@@ -163,6 +177,8 @@ def row(asset_name: str, result: dict, path: str) -> dict:
                 "available": "—", "available_detail": "", "lines": {}, "path": path}
     decision = result["decision"]
     available, detail = _availability(result)
+    if names:
+        decision = {**decision, "decisive": [{**d, "text": _named(d.get("text", ""), names)} for d in decision["decisive"]]}
     how_sure, text = reason(decision, _missing(result))
     lines = {l["path"]: f"{VALUE_ICON.get(l['value'], '?')} {l['reading'] if l['reading'] is not None else 'missing'}"
              for l in decision["lines"]}
@@ -328,6 +344,11 @@ def run_now(doc: dict, assets: list[tuple[str, str, str]], *, live_context, mark
             market = asset_market(kind, asset_id)
             if market in plain or market in refused:
                 continue
+            import market_fit
+            why = market_fit.misfit(doc, market)       # a Set that can't read this market: Not offered, with why (QA)
+            if why:
+                refused[market] = why
+                continue
             try:
                 plain[market] = st.settle_set(doc, chart, direction, market)
             except st.SettleError as e:
@@ -368,7 +389,7 @@ def run_now(doc: dict, assets: list[tuple[str, str, str]], *, live_context, mark
             done[0] += 1
             if progress:
                 progress(done[0], len(assets))
-            return {**row(name, result, "Live"), "kind": kind, "id": asset_id}
+            return {**row(name, result, "Live", part_names(doc)), "kind": kind, "id": asset_id}
 
         with ThreadPoolExecutor(max_workers=LIVE_WORKERS) as pool:
             return list(pool.map(one, assets))
@@ -390,7 +411,7 @@ def run_now(doc: dict, assets: list[tuple[str, str, str]], *, live_context, mark
             except Exception as exc:   # a refused reconstruction is reported for that asset only
                 result = {"status": "unsupported", "reason": str(exc)[:200]}
             path = f"Reconstruction as of {pd.Timestamp(as_of).strftime('%d %b %Y %H:%M')} UTC"
-        rows.append({**row(name, result, path), "kind": kind, "id": asset_id})
+        rows.append({**row(name, result, path, part_names(doc)), "kind": kind, "id": asset_id})
         if progress:
             progress(n + 1, len(assets))
     return rows

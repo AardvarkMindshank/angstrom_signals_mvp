@@ -305,19 +305,14 @@ def render(st, supabase, user_id: str) -> None:
     c1, c2 = st.columns(2)
     f["name"] = c1.text_input(t("Name"), value=f["name"], max_chars=80, key=f"fe_name_{pick}")
     _was = f["direction"]
-    f["direction"] = c2.radio(t("Direction"), ["long", "short"], index=0 if f["direction"] == "long" else 1,
-                              horizontal=True, key=f"fe_dir_{pick}",
-                              format_func=lambda d: t("▲ Long") if d == "long" else t("▼ Short"),
-                              help=t("For every stage: provided Sets switch to their long or short version with it."))
-    if f["direction"] != _was:
-        follow_all(f, library)
-        for s_ in f["stages"]:                # a stage named after its Set takes the Set's name for this direction
-            d_ = s_.get("set_body") or {}
-            tail = f" ({s_.get('timeframe')})"
-            base = s_.get("label") or ""
-            base, had = (base[:-len(tail)], tail) if base.endswith(tail) else (base, "")
-            if base and base in (d_.get("name"), d_.get("short_name")):
-                s_["label"] = set_name(d_, f["direction"]) + had
+    _new = c2.radio(t("Direction"), ["long", "short"], index=0 if f["direction"] == "long" else 1,
+                    horizontal=True, key=f"fe_dir_{pick}",
+                    format_func=lambda d: t("▲ Long") if d == "long" else t("▼ Short"),
+                    help=t("For every stage: provided Sets switch to their long or short version with it."))
+    if _new != _was:
+        problem = change_direction(f, _new, library)
+        if problem:
+            st.warning(problem)
     c3, c4 = st.columns(2)
     flick = c3.radio(t('{a_coin_if_market_crypto_} leaves a stage', a_coin_if_market_crypto_='A coin' if market == 'crypto' else 'An equity'), ["two", "one"], index=0 if f.get("flicker", True) else 1,
                      horizontal=True, key=f"fe_flick_{pick}",
@@ -401,6 +396,36 @@ def render(st, supabase, user_id: str) -> None:
 # ----------------------------------------------------------------------------------------------- the stages board
 
 MIN_STAGES, MAX_STAGES = 2, 5      # 2 from 19 Dec 2026 (trader: Crypto flush is a 2-stage rule)
+
+
+def long_only_reason(f: dict) -> str | None:
+    """Why this funnel runs long only: an unchanged copy of a provided long-only funnel (Shares pullback), or None."""
+    kind = ft.kind_of(f.get("stages") or [])
+    why = ft.long_only(kind)
+    if not why:
+        return None
+    made = ft.provided_funnel(kind, "long")
+    same = [(s.get("set_body"), s.get("timeframe")) for s in f.get("stages") or []] == \
+        [(s["set_body"], s["timeframe"]) for s in made["stages"]]
+    return t(why) if same else None
+
+
+def change_direction(f: dict, direction: str, library: dict) -> str | None:
+    """Switch a funnel's direction: provided Sets follow, stages named after their Set take its name for the new side.
+    Refused (with why) for a provided long-only funnel's unchanged copy (QA, 19 Dec 2026)."""
+    direction = "short" if direction == "short" else "long"
+    if direction == "short" and long_only_reason(f):
+        return long_only_reason(f)
+    f["direction"] = direction
+    follow_all(f, library)
+    for s_ in f["stages"]:                    # a stage named after its Set takes the Set's name for this direction
+        d_ = s_.get("set_body") or {}
+        tail = f" ({s_.get('timeframe')})"
+        base = s_.get("label") or ""
+        base, had = (base[:-len(tail)], tail) if base.endswith(tail) else (base, "")
+        if base and base in (d_.get("name"), d_.get("short_name")):
+            s_["label"] = set_name(d_, direction) + had
+    return None
 
 
 def set_name(doc: dict, direction: str | None) -> str:
@@ -769,8 +794,9 @@ def status_words(f: dict) -> str:
             return t("Status: not tested by MarketNavi (stage {n} uses your own Set).", n=i + 1)
         stages.append((key, s_.get("timeframe")))
     status, i = provided.funnel_status(stages, f.get("direction") or "long", f.get("market") or "crypto")
-    if i is None:
-        return t("Status: {status}.", status=t(status))
+    every = {provided.status_of(k, ch, f.get("direction") or "long", f.get("market") or "crypto") for k, ch in stages}
+    if i is None or every == {status}:
+        return t("Status: {status} (every stage).", status=t(status))
     name = (f["stages"][i].get("label") or set_name(f["stages"][i].get("set_body") or {}, f.get("direction")))
     return t("Status: {status}, its weakest stage ({n}: {name}).", status=t(status), n=i + 1, name=name)
 
@@ -801,8 +827,7 @@ def _provided_view(st, supabase, pick: str, funnels: list[dict], library: dict) 
 
     kind = pick.split(":")[1] if pick.count(":") == 1 else "trend"
     c1, c2 = st.columns(2)
-    market = c1.radio(t("Market"), ["crypto", "equity"], horizontal=True, key="fe_prov_market",
-                      format_func=lambda m: t(MARKET_WORDS[m]))
+    market = ft.FUNNEL_MARKET.get(kind, "crypto")          # each provided funnel has its own market (QA, 19 Dec 2026)
     only = ft.long_only(kind)
     direction = c2.radio(t("Direction"), ["long"] if only else ["long", "short"], horizontal=True,
                          key=f"fe_prov_dir_{kind}" if only else "fe_prov_dir",
@@ -828,9 +853,10 @@ def _provided_view(st, supabase, pick: str, funnels: list[dict], library: dict) 
     elif len(funnels) >= limit:
         st.caption(t("Your plan includes {n} funnels of your own.", n=limit))
     if st.button(t("Make my own copy"), type="primary", icon=":material/content_copy:", key=f"fe_copy_{pick}",
-                 disabled=len(funnels) >= limit,
-                 help=t("Your copy runs for your account, with its own places and alerts. You can then change it, "
-                      "pause it or delete it; this provided one stays as it is.")):
+                 disabled=len(funnels) >= limit or ft.FUNNEL_NOTE.get(kind, "").startswith("Held back"),
+                 help=(t(ft.FUNNEL_NOTE[kind]) if ft.FUNNEL_NOTE.get(kind, "").startswith("Held back") else
+                       t("Your copy runs for your account, with its own places and alerts. You can then change it, "
+                         "pause it or delete it; this provided one stays as it is."))):
         _save(st, supabase, t_, None, {})
 
 
