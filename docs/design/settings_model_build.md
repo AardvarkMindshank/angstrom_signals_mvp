@@ -68,3 +68,22 @@ navigator x2, funnel_editor x2, what_followed, service, provided_library, adviso
 7. Coin-list rebuild (plan section e).
 8. Translations, catalogue doc, live_golden fixture, perspectives test, full suite, QA + UI review, code review,
    security review (migration), certification once, rebase/push main, rebuild-batch-c, SQL link to Angus.
+
+## Status, 19 Dec 2026 (early hours UTC)
+Steps 1–6 built (step 4 needed no migration: chart and direction live in each scan's and stage's saved JSON).
+Reviews done and their fixes in:
+- Trader + quant on the claim cards: names (C4 both ways, E4, D3, F3, M1 month-end, C1 "Brief dip"), claims written
+  for both sides and judged after eToro's costs, shared card rule (provided.CARD_RULE), combos, funnels (Crypto pullback
+  without the 4h Trend stage and C1 holding its 5-close episode; day funnels start with Trend 1D, not M1; Shares
+  pullback long only; short funnel names). First batch 40 claims, α 0.04; later batch 6, α 0.01.
+- Code review: Sets made from provided Groups settle; Radar re-arm and latches per side and chart; seed SQL on
+  divergence v2; history/column keys and study lookups per settled side (column_answers.def_hash, perspectives.study_for);
+  CI board checks on the older Sets; funnel runner survives a Set that can't settle; settle reasons translatable.
+- QA + UI review: crash on "not used here", badge counts, short names on ▼, benchmark subject picker, not offered never
+  a silent No, asset page side reasons, phone layouts, one name per chart/direction, market icons on Set cards.
+- A funnel shows its weakest stage's status (provided.status_of / funnel_status); a no-edge combination shows red.
+Left for the test phase: the studies of the provided Sets must key results by the settled document per chart,
+direction and market (the lookups already do). Upside-down checks for VWAP and the opening range need intraday
+fixtures. Live windows are at least 500 candles (range + 260 warm-up), so divergence v2 reads the same live and in
+research.
+Map of everything: docs/design/signal_map (build.py writes the page from the code).
