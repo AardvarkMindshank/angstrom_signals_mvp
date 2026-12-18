@@ -26,8 +26,7 @@ import drafts as dr
 TEMPLATES = [("crypto", "long"), ("crypto", "short"), ("equity", "long"), ("equity", "short")]
 MARKET_WORDS = {"crypto": mark("Crypto"), "equity": mark("Equities"), "commodity": mark("Commodities"),
                 "forex": mark("Forex")}
-TF_LABELS = {"15m": "15 minutes", "30m": "30 minutes", "1h": "1 hour", "4h": "4 hours", "12h": "12 hours",
-             "1D": "1 day", "1W": "1 week"}
+TF_LABELS = {"15m": "15m", "30m": "30m", "1h": "1h", "4h": "4h", "12h": "12h", "1D": "1D", "1W": "1W"}   # chart codes, as everywhere
 ABOUT = {
     "dip": mark("A trader's dip entry (▲) or rally entry (▼): daily money flow, most higher timeframes agreeing, "
                 "4-hour momentum at an extreme against the trend, then the 1-hour confluence of a big Sonar dot, the "

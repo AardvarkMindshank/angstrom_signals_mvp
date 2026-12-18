@@ -30,13 +30,13 @@ function LiveSets({ assetKey }) {
     go(0);
     return () => { live = false; };
   }, [assetKey, round]);
-  const ANSWER = { yes: T("Yes"), no: T("No"), unknown: T("Not known yet"), long: "▲ " + T("Yes"), short: "▼ " + T("Yes"),
+  const ANSWER = { yes: T("Yes"), no: T("No"), unknown: T("Unknown"), long: "▲ " + T("Yes"), short: "▼ " + T("Yes"),
                    both: "▲▼", tight_range: T("Tight range"), per_direction: T("See each side"), not_offered: T("Not offered") };
   const CLASS = { long: "yes", short: "yes", both: "yes" };
   return (
     <section className="card">
       <h2>{T("Your Sets on this asset")}</h2>
-      <p className="sub">{T("Each of your own Sets checked on this asset right now, the same answer Radar would give.")}</p>
+      <p className="sub">{T("Each of your own Sets checked on this asset right now, on its usual chart, long and short.")}</p>
       {err ? <p className="sub">{err === "down" ? T("The service that checks Sets isn't reachable just now.") : T("Your Sets couldn't be checked just now. Please try again in a minute.")} <button type="button" className="linkish" onClick={() => setRound(round + 1)}>{T("Try again")}</button></p>
         : !got ? <p className="sub">{T("Checking your Sets… this can take up to a minute the first time.")}</p>
         : !got.sets.length ? <p className="sub">{<a className="linkish" href="#canvas/sets">{T("You haven't made any Sets yet. Build one in Canvas › Signal Sets.")}</a>}</p> : (
@@ -47,7 +47,10 @@ function LiveSets({ assetKey }) {
                 <a className="b linkish" href={`#canvas/sets/saved:${encodeURIComponent(x.id)}`} title={T("Open in Signal Sets")}>{x.name}</a>
                 <span className="m">{({ Definite: T("Definite"), Undecided: T("Undecided") })[x.how_sure] || x.how_sure}</span>
                 <span className="fans">{ANSWER[x.answer] || "—"}</span>
-                {x.long ? <span className="m fline">{`▲ ${T("Long")}: ${ANSWER[x.long.answer] || "—"} · ▼ ${T("Short")}: ${ANSWER[x.short.answer] || "—"}`}</span> : null}
+                {x.long ? [["long", "▲ " + T("Long"), x.long], ["short", "▼ " + T("Short"), x.short]].map(([k, word, side]) => (
+                  <span key={k} className="m fline"><b>{`${word}: ${ANSWER[side.answer] || "—"}`}</b>{side.why ? ` · ${(open === x.id + k || side.why.length < 120) ? side.why : side.why.slice(0, 110) + "…"}` : ""}
+                    {side.why && side.why.length >= 120 && open !== x.id + k ? <button type="button" className="linkish" onClick={() => setOpen(x.id + k)}> {T("more")}</button> : null}</span>
+                )) : null}
                 {x.why && !x.long && (open === x.id || x.why.length < 120 ? <span className="m fline">{x.why}</span>
                   : <button type="button" className="linkish fline" style={{ textAlign: "left" }} onClick={() => setOpen(x.id)}>{x.why.slice(0, 110)}… {T("more")}</button>)}
               </li>

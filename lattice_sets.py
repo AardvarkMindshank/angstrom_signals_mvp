@@ -30,6 +30,7 @@ import json
 import re
 
 import lattice_editor as le
+import market_fit
 import perspectives
 import signal_groups as sg
 import signal_library as sl
@@ -552,7 +553,8 @@ def state_for_screen(model: dict, choices: dict) -> dict:
             "scannable": bool(model.get("lines")) and not found["blocks"],
             "groups": [{"source": k, "name": v["name"], "owner": v["owner"], "labels": [l for _, l in v["labels"]],
                         "has_score": v["has_score"], "members": v["members"][:6],
-                        "icons": perspectives.chips(v["body"]), "tiles": canvas_tiles.tiles_of_doc(v["body"])}
+                        "icons": perspectives.chips(v["body"]), "tiles": canvas_tiles.tiles_of_doc(v["body"]),
+                        "fit": [(t(w) if w else None) for w in market_fit.group_fit(v["body"])]}
                        for k, v in choices.items()
                        if v["owner"] != "starter" or k in _newest_starters(choices)],
             "member_tags": {m["key"]: le.member_tag(m) for m in model.get("standalone") or []}}

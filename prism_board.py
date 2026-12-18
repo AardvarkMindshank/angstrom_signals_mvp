@@ -397,8 +397,9 @@ def view(scan: dict, runs: list[dict], latched: list[str], choices: dict, assets
     }
 
 
-CHART_WORDS = {"1W": mark("Weekly"), "1D": mark("Daily"), "12h": "12h", "4h": "4h", "1h": "1h", "15m": "15m"}
-DIRECTION_WORDS = {"both": mark("Both"), "long": mark("Long ▲"), "short": mark("Short ▼")}
+# One name per chart and per direction everywhere (UI review, 19 Dec 2026): the chart codes, ▲ Long / ▼ Short / Both
+CHART_WORDS = {"1W": "1W", "1D": "1D", "12h": "12h", "4h": "4h", "1h": "1h", "15m": "15m"}
+DIRECTION_WORDS = {"both": mark("Both"), "long": mark("▲ Long"), "short": mark("▼ Short")}
 
 
 def run_choices(obj: dict) -> dict | None:
@@ -411,14 +412,13 @@ def run_choices(obj: dict) -> dict | None:
     chart, direction = ps.run_settings({"set_body": doc, "set_source": obj.get("source") or {}})
     default, allowed = st.charts_of(doc)
     chart = chart if chart in allowed else default
-    reasons = {"1W": t("Not offered: use Long-term uptrend"), "12h": t("Not offered on this chart"),
-               "1h": t("Not offered on this chart"), "4h": t("Not offered on this chart"),
-               "1D": t("Not offered on this chart"), "15m": t("Not offered on this chart")}
+    off = t("This Set isn’t offered on this chart")
+    reasons = {"1W": t("Not offered: use Long-term uptrend"), "12h": off, "1h": off, "4h": off, "1D": off, "15m": off}
     charts = [[c, t(CHART_WORDS[c]), c in allowed, "" if c in allowed else reasons[c]]
               for c in ("1W", "1D", "4h", "1h", "15m") if c in allowed or c in ("1D", "4h", "1h")]
     mode = st.direction_mode(doc)
     if mode == "none":
-        dirs = [["both", t("Any"), True, ""], ["long", t(DIRECTION_WORDS["long"]), False, t("No direction: a filter")],
+        dirs = [["both", t("Both"), True, ""], ["long", t(DIRECTION_WORDS["long"]), False, t("No direction: a filter")],
                 ["short", t(DIRECTION_WORDS["short"]), False, t("No direction: a filter")]]
         direction = "both"
     else:

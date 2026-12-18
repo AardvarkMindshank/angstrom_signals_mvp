@@ -286,7 +286,8 @@ def set_about(key: str) -> dict:
             short = e.words()
     return {"question": i18n.t(doc.get("question") or ""), "fit": [i18n.t(w) if w else None for w in market_fit.set_fit(doc)],
             "job": i18n.t(provided.JOBS.get(doc.get("job"), "")), "style": i18n.t(card.get("style", "")),
-            "made_from": i18n.t(doc.get("purpose") or ""), "long": words(long_rule), "short": short,
+            "made_from": " · ".join([i18n.t(g["snapshot"].get("name") or "") for g in doc.get("groups") or []]
+                                    + [i18n.t(i.get("label") or i["ref"]["id"]) for i in doc.get("standalone") or []]), "long": words(long_rule), "short": short,
             "short_name": doc.get("short_name"), "filter": mode == "none", "charts": charts,
             "claim": i18n.t(card.get("claim", "")),
             "rule": i18n.t(provided.CARD_RULE) if card else "",

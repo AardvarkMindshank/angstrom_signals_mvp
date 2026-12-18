@@ -449,7 +449,7 @@ function Alerts({ s, set, alerts, setAlert, account }) {
             {zones.map((z) => <option key={z} value={z}>{z.replace(/_/g, " ")}</option>)}
           </select>
         </Row>
-        {a.instant_email === false && !a.digest_enabled && <p className="sub">{T("Both are off, so alerts only appear in the dashboard.")}</p>}
+        {a.instant_email === false && !a.digest_enabled && <p className="sub">{T("Both are off, so alerts only appear in the app.")}</p>}
       </Section>
     </>
   );

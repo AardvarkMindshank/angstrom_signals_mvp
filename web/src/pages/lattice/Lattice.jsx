@@ -385,7 +385,8 @@ export function AboutSet({ about }) {
           <ul className="latcombos">{(about.combos || []).map(([what, st]) => <li key={what}><span>{what}</span><b>{st}</b></li>)}</ul>
         </div>
       </div>
-      <p className="m">{T("MarketNavi's Sets open as your copy: change the long rule below and save it as your own; the short rule follows.")}</p>
+      <p className="m">{about.filter ? T("MarketNavi's Sets open as your copy: change the rule below and save it as your own.")
+        : T("MarketNavi's Sets open as your copy: change the long rule below and save it as your own; the short rule follows.")}</p>
     </section>
   );
 }

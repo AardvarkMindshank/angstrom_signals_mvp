@@ -14,6 +14,7 @@ import i18n
 import lattice_component
 
 CSS = lattice_component.CSS + """
+.lat select.runpick{width:8.5em;min-height:44px;text-overflow:ellipsis}
 
 .lat .chip .nm>.cttiles{display:flex;width:100% !important;height:auto !important;aspect-ratio:212/92;margin-bottom:6px}
 .lat .chip .nm>.cttiles.grid{display:grid}
@@ -650,7 +651,8 @@ export default function(component) {
     };
     // Never run (no answers and no runs yet): dashes, not a row of 0s that reads like an answer.
     const none = !s.dots.length && !(s.counts.yes + s.counts.no + s.counts.unknown);
-    cell("y", T("Yes"), none ? "–" : String(s.counts.yes));
+    const sides = s.run && s.run.direction === "both" && !s.run.filter && !none;    // Both: each side's Yes count
+    cell("y", T("Yes"), none ? "–" : sides ? `▲${s.counts.up || 0} ▼${s.counts.down || 0}` : String(s.counts.yes));
     cell("n", T("No"), none ? "–" : String(s.counts.no));
     cell("u", T("Unknown"), none ? "–" : String(s.counts.unknown));
     cell("r", T("Last 10 runs"), s.dots.length ? runDots(s.dots) : el("span", "muted", "–"));
@@ -830,7 +832,7 @@ export default function(component) {
       const rs = el("div", "row runset");
       rs.appendChild(el("b", "", T("Reads")));
       const pick = (label, list, cur, key) => {
-        const sel = el("select"); sel.setAttribute("aria-label", label);
+        const sel = el("select", "runpick"); sel.setAttribute("aria-label", label);   // fixed width: never jumps (UI review)
         list.forEach(([v, l, ok, why]) => {
           const o = el("option", "", ok ? l : `${l} · ${why}`); o.value = v; o.disabled = !ok; if (v === cur) o.selected = true;
           sel.appendChild(o);

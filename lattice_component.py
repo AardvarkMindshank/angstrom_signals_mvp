@@ -202,12 +202,16 @@ html.angstrom-night .lat select option{color:#f3f4f6;background:#1f2937}
 .lat .drop .card .ctrls > .tag{order:4;margin-top:6px}
 .lat .drop .card .ctrls > .set{order:5}
 .lat .drop .card .ctrls > .hd{order:6}
+.lat .drop .setcard .ctrls > .hd{order:2}.lat .drop .setcard .ctrls > select{width:96px}
+.lat .drop .setcard .ctrls > .tag.gives{font-family:inherit}
 .lat .drop .card > .sq.del{position:absolute;top:10px;right:10px;margin:0}
 .lat .chip.card{position:relative;padding-right:52px}
 .lat .chip.card > button[aria-label^="Add"]{position:absolute;top:10px;right:10px;margin:0}
 .lat .rule{position:relative;padding-right:10px;container-type:inline-size;container-name:rule}
 .lat .rule > .rmrule{position:absolute;top:8px;right:10px;margin:0}
 .lat .rule > .muted{margin-right:48px}
+.lat .rule.setline{padding-right:60px}
+.lat .hd > .sq.del.trash{margin-left:auto}
 .lat .clause{display:grid;grid-template-columns:56px 52px minmax(200px,1fr) 120px 96px minmax(0,175px) 44px;grid-template-areas:"and pic read cmp val unit del";align-items:center;gap:6px;width:100%;box-sizing:border-box}
 .lat .clause > *{margin:0;min-width:0}
 .lat .clause > .andsp{grid-area:and;height:36px}
@@ -592,7 +596,7 @@ export default function(component) {
         const nm = el("div", "nm");
         nm.appendChild(el("div", "", s.name));
         if (s.badge) nm.appendChild(el("div", "badge", s.badge));
-        if (!s.can_score) nm.appendChild(el("div", "muted", "condition only"));
+        if (!s.can_score) nm.appendChild(el("div", "muted", T("condition only")));
         chip.appendChild(nm);
         chip.appendChild(button("+", "Add " + s.name + " to the Group", () => addSignal(s.id), "sq"));
         list.appendChild(chip);
@@ -1126,7 +1130,7 @@ export default function(component) {
       box.open = !!window.__latProvOpen || !!q;
       box.addEventListener("toggle", () => { if (!q) window.__latProvOpen = box.open; });
       const sum = el("summary", "", T("Provided by MarketNavi · {n}", {n: given.length}));
-      sum.title = T("The starter Groups: the dashboard's own readings. Hide them in ⚙️ Settings → Show provided starters and examples.");
+      sum.title = T("MarketNavi's provided Groups: the readings the app itself uses. Hide them in ⚙️ Settings → Show provided starters and examples.");
       box.appendChild(sum);
       given.forEach((g) => box.appendChild(groupChip(g)));
       list.appendChild(box);
@@ -1146,10 +1150,10 @@ export default function(component) {
       .forEach((s) => {
         if (s.category_label !== last) { list.appendChild(el("div", "cat sub", s.category_label)); last = s.category_label; }
         // The same lines under the name as in Signal Groups: the badge, then "condition only".
-        const c = chip(s.name, "", s.hint, "signal|" + s.id, () => addSignal(s.id), "Add " + s.name + " to the Set");
+        const c = chip(s.name, "", s.hint, "signal|" + s.id, () => addSignal(s.id), T("Add {name} to the Set", {name: s.name}));
         const nm = c.querySelector(".nm");
         if (s.badge) nm.appendChild(el("div", "badge", s.badge));
-        if (!s.can_score) nm.appendChild(el("div", "muted", "condition only"));
+        if (!s.can_score) nm.appendChild(el("div", "muted", T("condition only")));
         list.appendChild(c);
       });
   }
@@ -1184,12 +1188,13 @@ export default function(component) {
     card.appendChild((info.tiles || []).length ? ctTiles(info.tiles, 72, 42) : el("span", "nopic"));
     const gName = el("div", "nm", info.name);          // what it looks at, in small text, as in the signal list
     gName.insertBefore(el("div", "kind", T("Group")), gName.firstChild);
+    if (info.fit) { const mr = el("div", "mrow"); mr.appendChild(marketStrip(info.fit)); gName.appendChild(mr); }
     const words = (info.icons || []).map((c) => c.word).filter(Boolean);
     if (words.length) gName.appendChild(el("div", "sub", words.join(" · ")));
     card.appendChild(gName);
     const gc = el("div", "ctrls");
     const gives = info.labels.length ? T("Gives a label and a score") : (info.has_score ? T("Gives a score") : "");
-    if (gives) gc.appendChild(el("span", "tag", gives));
+    if (gives) gc.appendChild(el("span", "tag gives", gives));
     gc.appendChild(subjectPicker(g, info.name));
     card.appendChild(gc);
     card.appendChild(button("🗑", T("Remove {name}", {name: info.name}), () => {
@@ -1250,6 +1255,7 @@ export default function(component) {
     card.appendChild(s.tile ? ctPic(s.tile, 72, m.timeframe) : el("span", "nopic"));
     const sName = el("div", "nm", s.name);
     sName.insertBefore(el("div", "kind", T("Signal")), sName.firstChild);
+    if (s.fit) { const mr = el("div", "mrow"); mr.appendChild(marketStrip(s.fit)); sName.appendChild(mr); }
     if (s.category_label) sName.appendChild(el("div", "sub", s.category_label));
     card.appendChild(sName);
     const sc = el("div", "ctrls");
@@ -1297,7 +1303,7 @@ export default function(component) {
             op: (OPS[t.type] || OPS.number)[0][0], value: t.type === "number" ? "+30" : t.type === "recency" ? "3" : t.values.length ? t.values[0][0] : ""};
   }
   function lineRow(l, onRemove) {
-    const row = el("div", "rule");
+    const row = el("div", "rule setline");
     const t = tByKey[tkey(l)] || {type: "number", values: [], scale: ""};
     if ((t.tiles || []).length) row.appendChild(t.tiles.length > 1 || t.target !== "member" ? ctTiles(t.tiles, 72, 42) : ctPic(t.tiles[0], 64, ""));
     const pick = el("select");
@@ -1347,7 +1353,7 @@ export default function(component) {
       v.addEventListener("change", () => { l.value = v.value; send(); });
       row.appendChild(v);
     }
-    row.appendChild(button("✕", T("Remove this line"), onRemove, "sq del"));
+    row.appendChild(button("🗑", T("Remove this line"), onRemove, "sq del trash rmrule"));
     return row;
   }
   const all = el("div", "col");
@@ -1356,16 +1362,16 @@ export default function(component) {
   ah.appendChild(el("span", "lbl", T("ALL · AND")));
   ah.appendChild(el("span", "muted", T("Every line in this box must hold. An ANY box inside counts as one line.")));
   all.appendChild(ah);
-  if (!targets.length) all.appendChild(el("div", "muted", "Add a Group or a Condition signal first; then its readings can be tested here."));
+  if (!targets.length) all.appendChild(el("div", "muted", T("Add a Group or a Condition signal first; then its readings can be tested here.")));
   (model.lines || []).forEach((line, i) => {
     if (line.seq) {
       const q = line.seq;
       const box = el("div", "fixed");
       box.style.flexDirection = "column"; box.style.alignItems = "stretch"; box.style.borderColor = "#7c3aed";
       const head = el("div", "hd");
-      head.appendChild(el("span", "lbl", "⏭ THEN"));
-      head.appendChild(el("span", "muted", "First, on an earlier close; then, within the days you choose."));
-      head.appendChild(button("🗑", T("Remove this THEN box"), () => { model.lines.splice(i, 1); send(); }, "sq"));
+      head.appendChild(el("span", "lbl", "⏭ " + T("THEN")));
+      head.appendChild(el("span", "muted", T("First, on an earlier close; then, within the days you choose.")));
+      head.appendChild(button("🗑", T("Remove this THEN box"), () => { model.lines.splice(i, 1); send(); }, "sq del trash"));
       box.appendChild(head);
       const part = (key, title, hint, addText) => {
         const h = el("div", "hd");
@@ -1400,7 +1406,7 @@ export default function(component) {
       const head = el("div", "hd");
       head.appendChild(el("span", "lbl", T("ANY · OR")));
       head.appendChild(el("span", "muted", T("This box holds if any of its lines holds.")));
-      head.appendChild(button("🗑", T("Remove this ANY box"), () => { model.lines.splice(i, 1); send(); }, "sq"));
+      head.appendChild(button("🗑", T("Remove this ANY box"), () => { model.lines.splice(i, 1); send(); }, "sq del trash"));
       anyBox.appendChild(head);
       line.any.forEach((l, j) => anyBox.appendChild(lineRow(l, () => { line.any.splice(j, 1); if (!line.any.length) model.lines.splice(i, 1); send(); })));
       anyBox.appendChild(button(T("+ line in this box"), T("Add a line to this ANY box"), () => { const f = fresh(); if (f) { line.any.push(f); send(); } }));
@@ -1436,7 +1442,7 @@ export default function(component) {
     const nh = el("div", "hd");
     nh.appendChild(el("span", "lbl", T("…but NONE of these")));
     nh.appendChild(el("span", "muted", T("One of these is enough to make the answer No.")));
-    nh.appendChild(button("🗑", T("Remove the NONE box"), () => { model.lines.splice(i, 1); send(); }, "sq"));
+    nh.appendChild(button("🗑", T("Remove the NONE box"), () => { model.lines.splice(i, 1); send(); }, "sq del trash"));
     nb.appendChild(nh);
     line.none.forEach((l, j) => nb.appendChild(lineRow(l, () => { line.none.splice(j, 1); if (!line.none.length) model.lines.splice(i, 1); send(); })));
     nb.appendChild(button(T("+ Line"), T("Add a red flag to this box"), () => { const f = fresh(); if (f) { line.none.push(f); send(); } }));

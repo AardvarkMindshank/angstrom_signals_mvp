@@ -186,7 +186,7 @@ def test_stages_board_upgrade_and_data():
     data = fe.board_data(old, choices, lib, {}, True, "f1")
     assert data["stages"][1]["upgrade"] and not data["stages"][0]["upgrade"]
     assert {s["key"] for s in data["library"]["sets"]} >= {"pv:B2", "saved:c1:2"}
-    assert data["timeframes"][0] == ["15m", "15 minutes"] and data["max_stages"] == fe.MAX_STAGES
+    assert data["timeframes"][0] == ["15m", "15m"] and data["max_stages"] == fe.MAX_STAGES
     fe.apply_action(old, {"op": "upgrade", "stage": 1}, choices, lib, {})
     assert fe.upgrade_for(old["stages"][1], lib, {}) is None
 
