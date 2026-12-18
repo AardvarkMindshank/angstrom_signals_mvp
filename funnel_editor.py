@@ -597,11 +597,14 @@ def _apply(f: dict, action: dict, choices: dict, library: dict, saved_sets: dict
         default, allowed = st_.charts_of(stages[i].get("set_body") or {})
         if default and action["tf"] not in allowed:
             return t("This Set isn’t offered on this chart")
+        old_tail = f" ({stages[i]['timeframe']})"
+        if str(stages[i].get("label") or "").endswith(old_tail):          # "Trend up (1D)" follows its chart
+            stages[i]["label"] = stages[i]["label"][:-len(old_tail)] + f" ({action['tf']})"
         stages[i]["timeframe"] = action["tf"]
         follow(stages[i], f.get("direction") or "long", library)
         return None
     if op == "label":
-        stages[i]["label"] = str(action.get("label") or "").strip()[:40]
+        stages[i]["label"] = str(action.get("label") or "").strip()[:60]
         return None
     if op == "upgrade":
         up = upgrade_for(stages[i], library, saved_sets)

@@ -909,7 +909,7 @@ export default function(component) {
         res.appendChild(f);
       }
       const WORD = {yes: [T("Yes"), "y"], no: [T("No"), "n"], long: ["▲ " + T("Yes"), "up"], short: ["▼ " + T("Yes"), "dn"],
-                    both: ["▲▼", "up"], tight_range: [T("Tight range"), "u"], per_direction: [T("See each side"), "u"],
+                    both: ["▲▼ " + T("Yes"), "up"], tight_range: [T("Tight range"), "u"], per_direction: [T("See each side"), "u"],
                     not_offered: [T("Not offered"), "u"], unknown: ["?", "u"]};
       const HOVER = {yes: T("Yes: conditions met"), no: T("No: a condition failed"),
                      long: T("▲ Yes: the long rule holds"), short: T("▼ Yes: the short rule holds"),

@@ -31,7 +31,7 @@ function LiveSets({ assetKey }) {
     return () => { live = false; };
   }, [assetKey, round]);
   const ANSWER = { yes: T("Yes"), no: T("No"), unknown: T("Unknown"), long: "▲ " + T("Yes"), short: "▼ " + T("Yes"),
-                   both: "▲▼", tight_range: T("Tight range"), per_direction: T("See each side"), not_offered: T("Not offered") };
+                   both: "▲▼ " + T("Yes"), tight_range: T("Tight range"), per_direction: T("See each side"), not_offered: T("Not offered") };
   const CLASS = { long: "yes", short: "yes", both: "yes" };
   return (
     <section className="card">

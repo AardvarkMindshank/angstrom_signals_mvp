@@ -170,7 +170,7 @@ def test_stages_board_drop_add_move_remove_and_settings():
     fe.apply_action(f, {"op": "tf", "stage": 1, "tf": "4h"}, choices, lib, {})
     fe.apply_action(f, {"op": "label", "stage": 1, "label": "  Mine first " + "x" * 50}, choices, lib, {})
     assert f["stages"][1]["timeframe"] == "4h" and f["stages"][1]["label"].startswith("Mine first") \
-        and len(f["stages"][1]["label"]) == 40
+        and len(f["stages"][1]["label"]) == 60
     assert fe.apply_action(f, {"op": "tf", "stage": 1, "tf": "2h"}, choices, lib, {})
     while len(f["stages"]) > fe.MIN_STAGES:
         assert fe.apply_action(f, {"op": "remove", "stage": 0}, choices, lib, {}) is None

@@ -37,7 +37,7 @@ CSS = prism_component.CSS + """
 .lat.fun .stage .num{font-size:16px;min-width:26px;text-align:center;cursor:help}
 .lat.fun .stage input.lab{flex:1 1 140px;min-width:0;font-weight:600}
 .lat.fun .stage select{min-height:32px}
-.lat.fun .stage select.tf{flex:none;width:auto;min-width:107px;text-overflow:ellipsis}
+.lat.fun .stage select.tf{flex:none;width:6.5em;text-overflow:ellipsis}
 .lat.fun .stage .q{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;padding-left:34px;margin:2px 0 4px}
 .lat.fun .stage.grab .q,.lat.fun .stage.grab .setrow{padding-left:66px}
 .lat.fun .stage .q .qq{font-weight:700}
@@ -99,6 +99,8 @@ CSS = prism_component.CSS + """
   .lat.fun .stage .ctl button.bin{width:44px;min-height:44px;flex:none}
   .lat.fun .stage input.lab{order:5;flex:1 1 100%;min-height:44px}  /* the stage's name on its own row: never cut off (UI review, 19 Dec 2026) */
   .lat.fun .stage select.tf{min-height:44px}
+  .lat.fun .stage .top{flex-wrap:wrap}.lat.fun .stage .top > .ctl{order:4}
+  .lat.fun .pool .ctrls > *{min-width:0;max-width:100%}.lat.fun .pool{overflow-x:clip}
   .lat.fun .stage .fixnote,.lat.fun .stage.grab .fixnote{margin-left:0}.lat.fun .stage .fixnote button.swap{margin-left:0;min-height:44px}
   .lat.fun .pool .mkt{width:100%;flex:none}.lat.fun .pool .mkt .seg{flex:1 1 auto;min-width:0;overflow-x:auto}
   .lat.fun .pool .mkt .seg button{min-height:36px;padding:5px 8px}}
@@ -333,7 +335,7 @@ export default function funnelStages(component) {
       const w = tfs.find(([k]) => k === st.timeframe);
       top.appendChild(el("span", "tfro", "⏱ " + (w ? w[1] : st.timeframe)));
     } else {
-    const lab = el("input", "lab"); lab.value = st.label || ""; lab.maxLength = 40;
+    const lab = el("input", "lab"); lab.value = st.label || ""; lab.maxLength = 60;
     lab.setAttribute("aria-label", T("Name of stage {i}", {i: i + 1})); lab.placeholder = T("Stage {i}", {i: i + 1});
     lab.addEventListener("change", () => act("label", {stage: i, label: lab.value}));
     top.appendChild(lab);

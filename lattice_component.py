@@ -211,7 +211,9 @@ html.angstrom-night .lat select option{color:#f3f4f6;background:#1f2937}
 .lat .rule > .rmrule{position:absolute;top:8px;right:10px;margin:0}
 .lat .rule > .muted{margin-right:48px}
 .lat .rule.setline{padding-right:60px}
-.lat .hd > .sq.del.trash{margin-left:auto}
+.lat .fixed{position:relative}.lat .fixed > .hd:first-child{padding-right:52px}
+.lat .fixed > .hd:first-child > .sq.del.trash{position:absolute;top:8px;right:8px;margin:0}
+.lat .tag{font-family:inherit}
 .lat .clause{display:grid;grid-template-columns:56px 52px minmax(200px,1fr) 120px 96px minmax(0,175px) 44px;grid-template-areas:"and pic read cmp val unit del";align-items:center;gap:6px;width:100%;box-sizing:border-box}
 .lat .clause > *{margin:0;min-width:0}
 .lat .clause > .andsp{grid-area:and;height:36px}
@@ -243,10 +245,17 @@ html.angstrom-night .lat select option{color:#f3f4f6;background:#1f2937}
  .lat .drop .card .ctrls > .set > input,.lat .drop .card .ctrls > .set > select{justify-self:end;max-width:60vw}.lat .drop .card .ctrls > .set > input{width:5em !important}
  .lat .drop .card .ctrls > button{width:100%;min-width:0}
  .lat .sq.del.trash{min-width:44px;min-height:44px}
- .lat .drop .setcard .ctrls > select{grid-row:auto;grid-column:1/-1}
- .lat .drop .setcard .ctrls > .tag,.lat .drop .setcard .ctrls > .set{grid-row:auto}
- .lat .drop .setcard .ctrls > .hd{grid-column:1/-1;display:grid !important;grid-template-columns:minmax(0,1fr);gap:6px}
+ /* Set editor cards on phones (UI review, 19 Dec 2026): chart and roles on one row, which-asset next, extras after */
+ .lat .drop .setcard .ctrls{grid-template-columns:96px minmax(0,1fr) minmax(0,1fr)}
+ .lat .drop .setcard .ctrls > select{grid-row:1;grid-column:1;width:100%}
+ .lat .drop .setcard .ctrls > button{grid-row:1}
+ .lat .drop .setcard .ctrls > .hd{grid-row:2;grid-column:1/-1;display:grid !important;grid-template-columns:minmax(0,1fr);gap:6px}
  .lat .drop .setcard .ctrls > .hd select{width:100%}
+ .lat .drop .setcard .ctrls > .tag{grid-row:3;grid-column:1/-1}
+ .lat .drop .setcard .ctrls > .set{grid-row:4;grid-column:1/-1}
+ /* decision lines: the reading picker takes its own full line, so a long reading name is never cut off */
+ .lat .rule.setline > select[aria-label="Reading"]{flex:1 1 100%;order:-1}
+ .lat .rule.setline > .ctpic,.lat .rule.setline > .cttiles{display:none}
 }
 /* 18 Dec 2026, UI review: recent-event lines get the room their words need; phones lose the panel's side padding
    so a reading's full name fits; each condition sits in its own light box so its bin is not confused with the rule's */
@@ -598,7 +607,7 @@ export default function(component) {
         if (s.badge) nm.appendChild(el("div", "badge", s.badge));
         if (!s.can_score) nm.appendChild(el("div", "muted", T("condition only")));
         chip.appendChild(nm);
-        chip.appendChild(button("+", "Add " + s.name + " to the Group", () => addSignal(s.id), "sq"));
+        chip.appendChild(button("+", T("Add {name} to the Group", {name: s.name}), () => addSignal(s.id), "sq"));
         list.appendChild(chip);
       });
   }
@@ -870,7 +879,7 @@ export default function(component) {
   mid.appendChild(checksBox);
   const chh = el("div", "hd");
   chh.appendChild(el("h3", "", T("Confirmations and vetoes")));
-  chh.appendChild(el("span", "muted", "Optional. A confirmation is reported as met or not met; a veto that fires makes every label Vetoed."));
+  chh.appendChild(el("span", "muted", T("Optional. A confirmation is reported as met or not met; a veto that fires makes every label Vetoed.")));
   checksBox.appendChild(chh);
   function slugKey(text) {
     let k = String(text || "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 36) || "check";
@@ -1305,7 +1314,7 @@ export default function(component) {
   function lineRow(l, onRemove) {
     const row = el("div", "rule setline");
     const t = tByKey[tkey(l)] || {type: "number", values: [], scale: ""};
-    if ((t.tiles || []).length) row.appendChild(t.tiles.length > 1 || t.target !== "member" ? ctTiles(t.tiles, 72, 42) : ctPic(t.tiles[0], 64, ""));
+    if ((t.tiles || []).length) row.appendChild(t.tiles.length > 1 || t.target !== "member" ? ctTiles(t.tiles, 72, 42) : ctPic(t.tiles[0], 72, ""));
     const pick = el("select");
     pick.setAttribute("aria-label", T("Reading"));
     targets.forEach((x) => { const o = el("option", "", x.label); o.value = x.key; if (x.key === tkey(l)) o.selected = true; pick.appendChild(o); });
