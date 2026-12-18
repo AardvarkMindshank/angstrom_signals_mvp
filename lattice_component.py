@@ -140,6 +140,9 @@ html.angstrom-night .lat select option{color:#f3f4f6;background:#1f2937}
 .lat .cat.sub{font-size:10px;opacity:.55;margin:8px 0 3px 4px}
 .lat .set{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px}
 .lat .set input,.lat .set select{padding:2px 4px}
+.lat .card .nopic{display:block;width:72px}
+.lat .card .nm .kind{font-weight:400;font-size:11px;opacity:.65;margin-bottom:1px}
+.lat .card .nm{overflow-wrap:anywhere}
 .lat .card .nm .sub{font-weight:400;font-size:12px;opacity:.7;margin-top:1px}
 .lat .muted{opacity:.72;font-size:12px}
 .lat .pvf{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 6px}
@@ -198,6 +201,7 @@ html.angstrom-night .lat select option{color:#f3f4f6;background:#1f2937}
 .lat .drop .card .ctrls::after{content:"";flex-basis:100%;order:3}
 .lat .drop .card .ctrls > .tag{order:4;margin-top:6px}
 .lat .drop .card .ctrls > .set{order:5}
+.lat .drop .card .ctrls > .hd{order:6}
 .lat .drop .card > .sq.del{position:absolute;top:10px;right:10px;margin:0}
 .lat .chip.card{position:relative;padding-right:52px}
 .lat .chip.card > button[aria-label^="Add"]{position:absolute;top:10px;right:10px;margin:0}
@@ -235,6 +239,10 @@ html.angstrom-night .lat select option{color:#f3f4f6;background:#1f2937}
  .lat .drop .card .ctrls > .set > input,.lat .drop .card .ctrls > .set > select{justify-self:end;max-width:60vw}.lat .drop .card .ctrls > .set > input{width:5em !important}
  .lat .drop .card .ctrls > button{width:100%;min-width:0}
  .lat .sq.del.trash{min-width:44px;min-height:44px}
+ .lat .drop .setcard .ctrls > select{grid-row:auto;grid-column:1/-1}
+ .lat .drop .setcard .ctrls > .tag,.lat .drop .setcard .ctrls > .set{grid-row:auto}
+ .lat .drop .setcard .ctrls > .hd{grid-column:1/-1;display:grid !important;grid-template-columns:minmax(0,1fr);gap:6px}
+ .lat .drop .setcard .ctrls > .hd select{width:100%}
 }
 /* 18 Dec 2026, UI review: recent-event lines get the room their words need; phones lose the panel's side padding
    so a reading's full name fits; each condition sits in its own light box so its bin is not confused with the rule's */
@@ -667,7 +675,7 @@ export default function(component) {
   (model.members || []).forEach((m, i) => {
     const s = byId[m.id] || {name: m.id, timeframes: [m.timeframe], can_score: false};
     const card = el("div", "card");
-    if (s.tile) card.appendChild(ctPic(s.tile, 72, m.timeframe));
+    card.appendChild(s.tile ? ctPic(s.tile, 72, m.timeframe) : el("span", "nopic"));
     const nm = el("div", "nm", s.name);
     nm.title = s.hint || "";
     if (s.fit) { const mr = el("div", "mrow"); mr.appendChild(marketStrip(s.fit)); nm.appendChild(mr); }
@@ -1103,8 +1111,8 @@ export default function(component) {
     const q = query.toLowerCase();
     const gs = groupsAvail.filter((g) => !q || g.name.toLowerCase().indexOf(q) >= 0);
     const groupChip = (g) => {
-      const sub = (g.owner === "starter" ? "starter" : g.owner) + " · " + (g.labels.length ? "labels: " + g.labels.join(", ") : (g.has_score ? "score only" : "no score"));
-      return chip(g.name, sub, "Members: " + g.members.join(", "), "group|" + g.source, () => addGroup(g.source), "Add " + g.name + " to the Set", g.icons, g.tiles);
+      const sub = (g.owner === "starter" ? T("provided") : g.owner) + " · " + (g.labels.length ? T("labels: {list}", {list: g.labels.join(", ")}) : (g.has_score ? T("score only") : T("no score")));
+      return chip(g.name, sub, T("Members: {list}", {list: (g.members || []).join(", ")}), "group|" + g.source, () => addGroup(g.source), T("Add {name} to the Set", {name: g.name}), g.icons, g.tiles);
     };
     // What MarketNavi provides (the starter Groups) sits in its own folded section at the top; the setting
     // in ⚙️ Settings hides it. A starter already in this Set stays usable either way.
@@ -1169,19 +1177,22 @@ export default function(component) {
   if (!(model.groups || []).length && !(model.standalone || []).length) drop.appendChild(el("div", "muted", T("Drag Groups or signals here, or tap +.")));
   (model.groups || []).forEach((g, i) => {
     const info = bySource[g.source] || {name: T("(no longer readable)"), labels: [], has_score: false};
-    const card = el("div", "card");
-    if ((info.tiles || []).length) card.appendChild(ctTiles(info.tiles, 72, 42));
-    card.appendChild(el("span", "tag", "Group"));
+    const card = el("div", "card setcard");
+    card.appendChild((info.tiles || []).length ? ctTiles(info.tiles, 72, 42) : el("span", "nopic"));
     const gName = el("div", "nm", info.name);          // what it looks at, in small text, as in the signal list
+    gName.insertBefore(el("div", "kind", T("Group")), gName.firstChild);
     const words = (info.icons || []).map((c) => c.word).filter(Boolean);
     if (words.length) gName.appendChild(el("div", "sub", words.join(" · ")));
     card.appendChild(gName);
-    card.appendChild(el("span", "muted", info.labels.length ? "gives label and score" : (info.has_score ? "gives score" : "")));
-    card.appendChild(subjectPicker(g, info.name));
-    card.appendChild(button("✕", "Remove " + info.name, () => {
+    const gc = el("div", "ctrls");
+    const gives = info.labels.length ? T("Gives a label and a score") : (info.has_score ? T("Gives a score") : "");
+    if (gives) gc.appendChild(el("span", "tag", gives));
+    gc.appendChild(subjectPicker(g, info.name));
+    card.appendChild(gc);
+    card.appendChild(button("🗑", T("Remove {name}", {name: info.name}), () => {
       model.groups.splice(i, 1);
       model.lines = dropLines(model.lines, (x) => x.group === g.key);
-      send(); }, "sq del"));
+      send(); }, "sq del trash"));
     drop.appendChild(card);
   });
   // ⚙ A signal's own settings (such as an EMA's length): a small control for each, the usual value unless changed.
@@ -1232,30 +1243,34 @@ export default function(component) {
   }
   (model.standalone || []).forEach((m, i) => {
     const s = byId[m.id] || {name: m.id, timeframes: [m.timeframe]};
-    const card = el("div", "card");
-    if (s.tile) card.appendChild(ctPic(s.tile, 72, m.timeframe));
-    card.appendChild(el("span", "tag", "Signal"));
+    const card = el("div", "card setcard");
+    card.appendChild(s.tile ? ctPic(s.tile, 72, m.timeframe) : el("span", "nopic"));
     const sName = el("div", "nm", s.name);
+    sName.insertBefore(el("div", "kind", T("Signal")), sName.firstChild);
     if (s.category_label) sName.appendChild(el("div", "sub", s.category_label));
     card.appendChild(sName);
+    const sc = el("div", "ctrls");
     const tf = el("select");
     tf.setAttribute("aria-label", T("Timeframe of {name}", {name: s.name}));
     s.timeframes.forEach((t) => { const o = el("option", "", t); o.value = t; if (t === m.timeframe) o.selected = true; tf.appendChild(o); });
     tf.addEventListener("change", () => { m.timeframe = tf.value; send(); });
-    card.appendChild(tf);
-    card.appendChild(el("span", "tag", (state.member_tags || {})[m.key] || ""));
-    card.appendChild(settingsBox(m, s));
-    card.appendChild(subjectPicker(m, s.name));
+    sc.appendChild(tf);
+    // T("Condition") T("Context")
     ["condition", "context"].forEach((r) => {
       const b = button(T(r.charAt(0).toUpperCase() + r.slice(1)), r === "condition" ? T("Used in the decision.") : T("Shown for context; changes nothing."),
                        () => { m.role = r; send(); }, m.role === r ? "on" : "");
       b.setAttribute("aria-pressed", m.role === r ? "true" : "false");
-      card.appendChild(b);
+      sc.appendChild(b);
     });
-    card.appendChild(button("✕", T("Remove {name}", {name: s.name}), () => {
+    const mt = (state.member_tags || {})[m.key];
+    if (mt) sc.appendChild(el("span", "tag", mt));
+    sc.appendChild(settingsBox(m, s));
+    sc.appendChild(subjectPicker(m, s.name));
+    card.appendChild(sc);
+    card.appendChild(button("🗑", T("Remove {name}", {name: s.name}), () => {
       model.standalone.splice(i, 1);
       model.lines = dropLines(model.lines, (x) => x.member === m.key);
-      send(); }, "sq del"));
+      send(); }, "sq del trash"));
     drop.appendChild(card);
   });
 
