@@ -30,7 +30,9 @@ function LiveSets({ assetKey }) {
     go(0);
     return () => { live = false; };
   }, [assetKey, round]);
-  const ANSWER = { yes: T("Yes"), no: T("No"), unknown: T("Not known yet") };
+  const ANSWER = { yes: T("Yes"), no: T("No"), unknown: T("Not known yet"), long: "▲ " + T("Yes"), short: "▼ " + T("Yes"),
+                   both: "▲▼", tight_range: T("Tight range"), per_direction: T("See each side"), not_offered: T("Not offered") };
+  const CLASS = { long: "yes", short: "yes", both: "yes" };
   return (
     <section className="card">
       <h2>{T("Your Sets on this asset")}</h2>
@@ -40,12 +42,13 @@ function LiveSets({ assetKey }) {
         : !got.sets.length ? <p className="sub">{<a className="linkish" href="#canvas/sets">{T("You haven't made any Sets yet. Build one in Canvas › Signal Sets.")}</a>}</p> : (
           <ol className="fsteps">
             {got.sets.map((x) => (
-              <li key={x.id} className={x.answer}>
+              <li key={x.id} className={CLASS[x.answer] || x.answer}>
                 <span className="fdot" aria-hidden="true" />
                 <a className="b linkish" href={`#canvas/sets/saved:${encodeURIComponent(x.id)}`} title={T("Open in Signal Sets")}>{x.name}</a>
                 <span className="m">{({ Definite: T("Definite"), Undecided: T("Undecided") })[x.how_sure] || x.how_sure}</span>
                 <span className="fans">{ANSWER[x.answer] || "—"}</span>
-                {x.why && (open === x.id || x.why.length < 120 ? <span className="m fline">{x.why}</span>
+                {x.long ? <span className="m fline">{`▲ ${T("Long")}: ${ANSWER[x.long.answer] || "—"} · ▼ ${T("Short")}: ${ANSWER[x.short.answer] || "—"}`}</span> : null}
+                {x.why && !x.long && (open === x.id || x.why.length < 120 ? <span className="m fline">{x.why}</span>
                   : <button type="button" className="linkish fline" style={{ textAlign: "left" }} onClick={() => setOpen(x.id)}>{x.why.slice(0, 110)}… {T("more")}</button>)}
               </li>
             ))}
