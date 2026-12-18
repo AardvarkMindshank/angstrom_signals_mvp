@@ -164,6 +164,7 @@ def changes(old: dict | None, new: dict) -> tuple[list[str], bool]:
         reset = True
     if old.get("direction") != new.get("direction"):
         out.append(t("The direction changed."))
+        reset = True                       # every asset starts again from the pool (19 Dec 2026)
     if bool(old.get("flicker", True)) != bool(new.get("flicker", True)):
         out.append(t("The leave rule changed."))
     if (old.get("alerts") or {}) != (new.get("alerts") or {}):
@@ -178,7 +179,9 @@ def changes(old: dict | None, new: dict) -> tuple[list[str], bool]:
 
 def save_args(f: dict) -> dict:
     args = {"p_id": f.get("id"), "p_name": f["name"].strip() or "My funnel", "p_direction": f["direction"],
-            "p_stages": f["stages"], "p_flicker": bool(f.get("flicker", True)),
+            # each stage carries the funnel's direction (19 Dec 2026, settings model): a direction change is then a
+            # change of stages, so the database restarts every asset's place (a long place never carries into short)
+            "p_stages": [{**s, "direction": f["direction"]} for s in f["stages"]], "p_flicker": bool(f.get("flicker", True)),
             "p_alerts": f.get("alerts") or {"in_app": True, "email": False}, "p_paused": bool(f.get("paused")),
             # always all nine (12 Dec 2026): with fewer, the database picked an older funnel_save that rejects
             # commodities and forex and skips the funnel limits
