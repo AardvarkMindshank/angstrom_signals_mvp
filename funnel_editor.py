@@ -113,7 +113,7 @@ def provenance(f: dict, library: dict) -> str:
     if all(k and k in library and library[k] == s.get("set_body") for k, s in zip(keys, f["stages"])) and \
             tuple(s["timeframe"] for s in f["stages"]) in shapes:
         return t("Your copy of an earlier version of a provided funnel")
-    if any(str(k or "").startswith("demo:") for k in keys):
+    if any(str(k or "").startswith(("demo:", "pv:")) for k in keys):
         return "Customised"
     return "My funnel"
 
@@ -511,13 +511,20 @@ def _apply(f: dict, action: dict, choices: dict, library: dict, saved_sets: dict
         why = market_fit.misfit(got[0], market)
         if why:                            # the board refuses the drop already; this is the safety net
             return why
+        from signal_groups import settings as st_
+        default, allowed = st_.charts_of(got[0])           # a Set with charts (19 Dec 2026) runs on one it offers
         if op == "set":
             stages[i]["set_body"], stages[i]["set_source"] = got
+            if default and stages[i].get("timeframe") not in allowed:
+                stages[i]["timeframe"] = default
             follow(stages[i], f.get("direction") or "long", library)
             return None
         if len(stages) >= MAX_STAGES:
             return t('A funnel has at most {MAX_STAGES} stages: select a stage to replace its Set instead.', MAX_STAGES=MAX_STAGES)
-        stages.append({"label": f"Stage {len(stages) + 1}", "timeframe": next_timeframe(stages[-1]["timeframe"]),
+        tf = next_timeframe(stages[-1]["timeframe"])
+        if default and tf not in allowed:
+            tf = stages[-1]["timeframe"] if stages[-1]["timeframe"] in allowed else default
+        stages.append({"label": got[0].get("name") if default else f"Stage {len(stages) + 1}", "timeframe": tf,
                        "set_body": got[0], "set_source": got[1]})
         follow(stages[-1], f.get("direction") or "long", library)
         return None

@@ -197,6 +197,10 @@ def misfit(doc: dict | None, market: str) -> str | None:
         whys = [why_ref(r) for r in members if r.get("id")]
         if whys and all(whys):
             return whys[0]
+    if any((g.get("subject") or {}).get("benchmark") for g in doc.get("groups") or []):
+        from signal_groups import settings as st
+        if m not in st.BENCHMARKS:              # M1 reads the market's benchmark: none for commodities and forex
+            return t(st.NO_BENCHMARK)
     return None
 
 
@@ -207,6 +211,13 @@ def stage_misfit(stage: dict, market: str) -> str | None:
         return why
     if (market or "crypto") == "equity" and stage.get("timeframe") == "12h":
         return t("Equities: no 12-hour candles")
+    from signal_groups import settings as st
+    doc = stage.get("set_body") or {}
+    if st.has_settings(doc, "set"):            # 19 Dec 2026: a chart the Set isn't offered on, or no benchmark here
+        try:
+            st.settle_set(doc, stage.get("timeframe"), "long", market or "crypto")
+        except st.SettleError as e:
+            return t(str(e))
     return None
 
 

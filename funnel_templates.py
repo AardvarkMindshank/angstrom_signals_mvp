@@ -734,7 +734,7 @@ def provided_funnel(kind: str, direction: str, market: str | None = None) -> dic
             "stages": [{"label": sets[key].get("short_name", sets[key]["name"]) if direction == "short"
                         else sets[key]["name"], "timeframe": chart, "set_body": copy.deepcopy(sets[key]),
                         "set_source": {"provided": key}} for key, chart in stages],
-            "pool": {"top": 100} if own == "crypto" else {}}
+            "pool": {}}
 
 
 def kind_of(stages: list[dict]) -> str:
