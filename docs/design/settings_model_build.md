@@ -19,7 +19,16 @@ Approved by Angus 18 Dec 18:41 ("Ok": plan v2.1 + both recommendations). Spec: d
 - Group editor (lattice_editor) carries settings (model["settings"]); Set editor (lattice_sets) carries settings,
   group "chart":"set", benchmark subject, "is one of" lines (Python side only — JS still to do).
 
-## Failing now (31): expected until the end — test_21 certification, replay live_golden, sequences x3 (replay
+## Update 19 Dec, later: the back end is switched over
+- Provided funnels = the 11 (funnel_templates.provided_funnel / kind_of, funnel editor KINDS/ABOUT, market fit; George
+  keeps legacy_funnel until rebuilt); funnels may have 2 stages; short-side Set names (trader-checked).
+- Set cards by job (one card per Set); table columns, history, why panel, matrix, Group preview and inspector settle
+  before evaluating; Groups SQL regenerated; About texts for new and merged Groups; catalogue doc regenerated.
+- Full suite: only the 8 expected failures (certification x1, replay golden, sequences x3 — replay refuses
+  uncertified code —, i18n x2, perspectives).
+- Next: UI (step 3 below), then the migration (step 4), signals (6), coin list (7), finish (8).
+
+## Failing earlier (31): expected until the end — test_21 certification, replay live_golden, sequences x3 (replay
 refuses uncertified code), i18n x2, signal_library_docs (regen catalogue doc), perspectives.
 To fix (consumers of the old provided Sets/funnels): market_fit x5, provided_open x4, advisor_guide x3, plans x2,
 navigator x2, funnel_editor x2, what_followed, service, provided_library, advisor.
