@@ -1,0 +1,31 @@
+# Copies a finished coin-list run's artifact to the reports branch (coin_list/<time>), where it can be read and
+# reviewed. Runs when this file changes on the work branch (set RUN_ID to the coin-list run to copy), or by hand.
+name: coin-list-save
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "coin-list run to copy"
+        required: true
+  push:
+    branches: [fixes-signals-2]
+    paths: [.github/workflows/coin-list-save.yml]
+permissions:
+  contents: write
+  actions: read
+env:
+  RUN_ID: ${{ inputs.run_id || '50388096367' }}
+jobs:
+  save:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: coin-list
+          run-id: ${{ env.RUN_ID }}
+          github-token: ${{ github.token }}
+          path: out/coin_list
+      - name: Save to reports branch
+        run: bash .github/scripts/save_to_reports.sh "coin_list/$(date -u +%Y-%m-%d_%H%M)" out/coin_list
