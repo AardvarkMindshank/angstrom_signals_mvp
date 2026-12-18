@@ -341,7 +341,12 @@ def view(scan: dict, runs: list[dict], latched: list[str], choices: dict, assets
         counts = {"yes": 0, "no": 0, "unknown": 0}
         for row in results:
             counts[row.get("answer") if row.get("answer") in counts else "unknown"] += 1
-    order = {"yes": 0, "unknown": 1, "no": 2}
+    for row in results:                  # direction Both (19 Dec 2026): ▲ and ▼ counted on their own
+        if row.get("answer") in ("long", "short", "both"):
+            counts["yes"] += 1
+            counts[row["answer"]] = counts.get(row["answer"], 0) + 1
+    order = {"yes": 0, "both": 0, "long": 0, "short": 0, "tight_range": 1, "per_direction": 1, "unknown": 2, "no": 3,
+             "not_offered": 4}
     results = sorted(results, key=lambda r: (order.get(r.get("answer"), 3), str(r.get("asset"))))
     notify = obj["notify"]
     return {
@@ -367,12 +372,73 @@ def view(scan: dict, runs: list[dict], latched: list[str], choices: dict, assets
         "results": [_result_row(r) for r in results[:prism.MAX_ASSETS * 2]],
         "evidence": dict(zip(("icon", "hover"), perspectives.evidence(obj["set"]))),
         "warning": ps.schedule_warning(sched, obj["set"]) if sched.get("kind") == "close" else None,
+        "run": run_choices(obj),
     }
+
+
+CHART_WORDS = {"1W": mark("Weekly"), "1D": mark("Daily"), "12h": "12h", "4h": "4h", "1h": "1h", "15m": "15m"}
+DIRECTION_WORDS = {"both": mark("Both"), "long": mark("Long ▲"), "short": mark("Short ▼")}
+
+
+def run_choices(obj: dict) -> dict | None:
+    """The scan row's chart and direction pickers (19 Dec 2026, approved): what is chosen, and every choice with
+    whether it can be used and why not. None for an older Set without settings (it runs as written)."""
+    from signal_groups import settings as st
+    doc = obj.get("set") or {}
+    if not st.has_settings(doc, "set"):
+        return None
+    chart, direction = ps.run_settings({"set_body": doc, "set_source": obj.get("source") or {}})
+    default, allowed = st.charts_of(doc)
+    chart = chart if chart in allowed else default
+    reasons = {"1W": t("Not offered: use Long-term uptrend"), "12h": t("Not offered on this chart"),
+               "1h": t("Not offered on this chart"), "4h": t("Not offered on this chart"),
+               "1D": t("Not offered on this chart"), "15m": t("Not offered on this chart")}
+    charts = [[c, t(CHART_WORDS[c]), c in allowed, "" if c in allowed else reasons[c]]
+              for c in ("1W", "1D", "4h", "1h", "15m") if c in allowed or c in ("1D", "4h", "1h")]
+    mode = st.direction_mode(doc)
+    if mode == "none":
+        dirs = [["both", t("Any"), True, ""], ["long", t(DIRECTION_WORDS["long"]), False, t("No direction: a filter")],
+                ["short", t(DIRECTION_WORDS["short"]), False, t("No direction: a filter")]]
+        direction = "both"
+    else:
+        try:
+            st.settle_set(doc, chart, "short", "crypto")
+            short_ok, why = True, ""
+        except st.SettleError as e:
+            short_ok, why = "benchmark" in str(e), str(e)        # a benchmark refusal is per market, not per Set
+        dirs = [[d, t(DIRECTION_WORDS[d]), d == "long" or short_ok, "" if d == "long" or short_ok else why]
+                for d in ("both", "long", "short")]
+    return {"chart": chart, "direction": direction, "charts": charts, "directions": dirs,
+            "short_name": doc.get("short_name")}
+
+
+def set_run(obj: dict, chart: str | None, direction: str | None) -> tuple[dict, str | None]:
+    """Change the scan's chart or direction; a choice the Set doesn't offer is refused with its reason."""
+    choices = run_choices(obj)
+    if choices is None:
+        return obj, t("This Set has one rule only, so it runs as written.")
+    ok_c = {c[0]: (c[2], c[3]) for c in choices["charts"]}
+    ok_d = {d[0]: (d[2], d[3]) for d in choices["directions"]}
+    chart = chart or choices["chart"]
+    direction = direction or choices["direction"]
+    if not ok_c.get(chart, (False, t("Unknown chart.")))[0]:
+        return obj, ok_c.get(chart, (False, t("Unknown chart.")))[1]
+    if not ok_d.get(direction, (False, t("Unknown direction.")))[0]:
+        return obj, ok_d.get(direction, (False, t("Unknown direction.")))[1]
+    out = copy.deepcopy(obj)
+    out["source"] = {**(out.get("source") or {}), "run": {"chart": chart, "direction": direction}}
+    return out, None
 
 
 def _result_row(r: dict) -> dict:
     """Asset, answer, deciding line, and the data-completeness mark (● complete, ◐ partial, ○ none)."""
     out = {"asset": r.get("asset"), "answer": r.get("answer"), "reason": r.get("reason")}
+    for side in ("long", "short"):          # direction Both: each side's answer, for the tap-through
+        x = r.get(side)
+        if isinstance(x, dict):
+            out[side] = {"answer": x.get("answer"), "reason": x.get("reason")}
+        elif isinstance(x, str):
+            out[side] = {"answer": x, "reason": ""}
     if r.get("armed"):
         out["armed"] = r["armed"]
     if r.get("available"):

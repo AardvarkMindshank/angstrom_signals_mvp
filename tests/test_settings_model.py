@@ -167,3 +167,16 @@ def test_funnel_stage_settles_for_its_chart_direction_and_market():
         {"timeframe": "1D", "set_body": SETS["pv:E3"], "label": "S3"}]}
     blocks, _ = funnel_spec.validate(bad)
     assert any("1W" in b for b in blocks)
+
+
+def test_scheduled_scans_keep_chart_and_direction_and_latch_each_side():
+    import prism_scans as ps
+    assert ps.run_settings({"set_body": SETS["pv:B2"], "set_source": {}}) == (None, "both")
+    assert ps.run_settings({"set_body": SETS["pv:E1"], "set_source": {}}) == (None, "long")
+    assert ps.run_settings({"set_body": SETS["pv:B2"], "set_source": {"run": {"chart": "4h", "direction": "short"}}}) \
+        == ("4h", "short")
+    row = {"kind": "crypto", "id": "x", "asset": "X", "answer": "short",
+           "long": {"answer": "no", "reason": "a"}, "short": {"answer": "yes", "reason": "b"}}
+    sides = ps.answers_by_side([row], "both")
+    assert sides["crypto:x"]["answer"] == "no" and sides["crypto:x|short"]["answer"] == "yes"
+    assert sides["crypto:x|short"]["asset"] == "X ▼"

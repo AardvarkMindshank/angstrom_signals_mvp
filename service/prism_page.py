@@ -236,6 +236,8 @@ def action(db, uid: str, lang: str, act: dict) -> dict:
                 obj, problem = pb.snooze(obj, str(act.get("key")), int(act.get("days") or 0), now), None
             elif op == "unsnooze":
                 obj, problem = pb.unsnooze(obj, str(act.get("key"))), None
+            elif op == "run_settings":          # chart and direction (19 Dec 2026, settings model)
+                obj, problem = pb.set_run(obj, act.get("chart"), act.get("direction"))
             elif op == "update_set":
                 if act.get("key") not in choices:
                     return {"status": "error", "message": i18n.t("That version is no longer available.")}
@@ -271,6 +273,8 @@ def _run(db, uid: str, scan: dict, obj: dict, op: str, act: dict) -> dict:
     left_out = max(0, len(picked) - prism.MAX_ASSETS)
     picked = picked[:prism.MAX_ASSETS]
     _last_run[uid] = time.time()
+    import prism_scans as ps
+    chart, direction = ps.run_settings({"set_body": obj["set"], "set_source": obj.get("source") or {}})
     if op == "run":
         earlier = None
         if prism.steps_needed(obj["set"]) != 1:
@@ -285,7 +289,7 @@ def _run(db, uid: str, scan: dict, obj: dict, op: str, act: dict) -> dict:
                 options_loader=loaders.options_loader(db)),
             market_context=lambda scope: sl.DataContext(
                 "market", scope.split(":", 1)[1], flows_loader=loaders.flows_loader(db), sentiment_loader=loaders.sentiment_loader(db)),
-            earlier_run=earlier)
+            earlier_run=earlier, chart=chart, direction=direction)
         title = i18n.t('Run now at {pd_timestamp_now_tz_utc:%d %b %H:%M} UTC', pd_timestamp_now_tz_utc=pd.Timestamp.now(tz='UTC'))
     else:
         try:
@@ -299,15 +303,21 @@ def _run(db, uid: str, scan: dict, obj: dict, op: str, act: dict) -> dict:
         from signal_library.replay_display import display_run
 
         run = display_run(db, max_steps=prism.steps_needed(obj["set"]), shortcut=True)
-        rows = prism.run_now(obj["set"], picked, live_context=None, replay=(run, as_of))
+        rows = prism.run_now(obj["set"], picked, live_context=None, replay=(run, as_of), chart=chart, direction=direction)
         title = i18n.t("Reconstruction at {as_of:%d %b %Y %H:%M} UTC: today's data providers, not a record of what was shown", as_of=as_of)
     if left_out:
         title += " · " + i18n.t("checked the first {n} of {total} assets (▶ checks {n} at a time; its schedule checks them all)",
                                 n=prism.MAX_ASSETS, total=prism.MAX_ASSETS + left_out)
-    counts = {a: sum(r["answer"] == a for r in rows) for a in ("yes", "no", "unknown")}
-    value = {"title": f"{title} · Yes {counts['yes']} · No {counts['no']} · ? {counts['unknown']}",
+    counts = {a: sum(r["answer"] == a for r in rows) for a in ("yes", "no", "unknown", "long", "short", "both")}
+    if direction == "both" and any("long" in r for r in rows):
+        head = f"▲ {counts['long'] + counts['both']} · ▼ {counts['short'] + counts['both']} · No {counts['no']} · ? {counts['unknown']}"
+    else:
+        head = f"Yes {counts['yes']} · No {counts['no']} · ? {counts['unknown']}"
+    value = {"title": f"{title} · {head}",
              "rows": [{"asset": r["asset"], "answer": r["answer"], "reason": r["reason"],
-                       **({"armed": r["armed"]} if r.get("armed") else {})} for r in rows]}
+                       **({"armed": r["armed"]} if r.get("armed") else {}),
+                       **{side: {"answer": r[side]["answer"], "reason": r[side]["reason"]}
+                          for side in ("long", "short") if isinstance(r.get(side), dict)}} for r in rows]}
     return {"status": "ok", "result": {"scan": scan["id"], "value": value},
             "message": i18n.t('“{scan_name}”: Yes {counts_yes} · No {counts_no} · Unknown {counts_unknown}.', scan_name=scan['name'], counts_yes=counts['yes'], counts_no=counts['no'], counts_unknown=counts['unknown'])}
 
