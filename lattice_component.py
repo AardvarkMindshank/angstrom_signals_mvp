@@ -244,6 +244,8 @@ html.angstrom-night .lat select option{color:#f3f4f6;background:#1f2937}
 @container rule (max-width:780px){.lat .clause.ev{grid-template-areas:"and pic read read read del" ". . evt evt evt ." ". . val unit unit ."}}
 @container rule (max-width:470px){.lat .clause{grid-template-columns:44px minmax(0,1fr) minmax(0,1fr) 44px;grid-template-areas:"and and . del" "read read read read" "cmp cmp val val" "unit unit unit unit"}.lat .clause > .andsp{justify-self:start;width:auto;min-width:64px}.lat .clause.ev{grid-template-areas:"and and . del" "read read read read" "evt evt evt evt" "val val unit unit"}.lat .rule > .clause:first-of-type{grid-template-areas:"read read read del" "cmp cmp val val" "unit unit unit unit"}.lat .rule > .clause:first-of-type > .andsp{display:none}.lat .clause > .ctpic{display:none}.lat .rule > .muted{display:none}.lat .rule > .clause.ev:first-of-type{grid-template-areas:"read read read del" "evt evt evt evt" "val val unit unit"}}
 .lat .andsp{white-space:nowrap;min-width:56px}
+.lat .oneof{display:flex;flex-wrap:wrap;gap:4px 10px;min-width:0}.lat .oneof .pick{display:inline-flex;align-items:center;gap:4px;min-height:32px}
+@media (pointer:coarse){.lat .oneof .pick{min-height:44px}}
 .lat .fixed{align-content:flex-start}.lat .fixed > .rule{container-type:normal;flex:1 1 100%}   /* Set decision lines: no rule container (18 Dec 2026) */
 .lat .chip .sname{white-space:normal;overflow-wrap:anywhere;text-overflow:clip}
 .lat .chip .seg{display:grid !important;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));border-radius:8px}.lat .chip .seg button{border-radius:6px !important;flex:none}
@@ -1269,7 +1271,7 @@ export default function(component) {
   const tkey = (l) => l.target === "member" ? "member:" + l.member + ":" + (l.field || "")
     : l.target === "condition" ? "condition:" + l.group + ":" + l.condition : l.target + ":" + l.group;
   const OPS = {number: [["gte", T("is at least")], ["lte", T("is at most")], ["exists", T("has a value")]], "yes/no": [["yes", T("is yes")], ["no", T("is no")]],
-               label: [["is", T("is")], ["is_not", T("is not")]], recency: [["within", T("in the last")], ["not_within", T("not in the last")]]};
+               label: [["is", T("is")], ["is_not", T("is not")], ["is_one_of", T("is one of")]], recency: [["within", T("in the last")], ["not_within", T("not in the last")]]};
   function fresh() {
     const t = targets[0];
     if (!t) return null;
@@ -1294,9 +1296,27 @@ export default function(component) {
     const ops = el("select");
     ops.setAttribute("aria-label", T("Comparison"));
     (OPS[t.type] || OPS.number).forEach(([k, txt]) => { const o = el("option", "", txt); o.value = k; if (k === l.op) o.selected = true; ops.appendChild(o); });
-    ops.addEventListener("change", () => { l.op = ops.value; send(); });
+    ops.addEventListener("change", () => {
+      // "is one of" holds a list of labels; going back to "is" keeps the first (19 Dec 2026)
+      if (ops.value === "is_one_of" && !Array.isArray(l.value)) l.value = l.value ? [l.value] : [];
+      if (ops.value !== "is_one_of" && Array.isArray(l.value)) l.value = l.value[0] || "";
+      l.op = ops.value; send();
+    });
     row.appendChild(ops);
-    if ((t.type === "number" && l.op !== "exists") || t.type === "recency") {
+    if (t.type === "label" && l.op === "is_one_of") {
+      const box = el("div", "oneof"); box.setAttribute("role", "group"); box.setAttribute("aria-label", T("Value"));
+      const picked = Array.isArray(l.value) ? l.value : [l.value];
+      t.values.forEach(([id, label]) => {
+        const lab = el("label", "pick");
+        const c = el("input"); c.type = "checkbox"; c.checked = picked.indexOf(id) >= 0;
+        c.addEventListener("change", () => {
+          const now = t.values.map(([x]) => x).filter((x) => x === id ? c.checked : picked.indexOf(x) >= 0);
+          l.value = now; send();
+        });
+        lab.appendChild(c); lab.appendChild(el("span", "", label)); box.appendChild(lab);
+      });
+      row.appendChild(box);
+    } else if ((t.type === "number" && l.op !== "exists") || t.type === "recency") {
       const v = el("input"); v.value = l.value || ""; v.size = t.type === "recency" ? 3 : 6; v.setAttribute("aria-label", T("Value"));
       const most = t.type === "recency" ? t.max : null;
       v.addEventListener("change", () => { l.value = t.type === "recency" ? keepWithin(v, most) : v.value; send(); });

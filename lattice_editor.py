@@ -47,7 +47,8 @@ CATEGORY_ICON = {"trend": "trend", "momentum": "momentum", "regime": "regime", "
 DIRECTION_MAP = {"up": 1, "down": -1, "mixed": 0}
 OPS = {"gte": "is at least", "lte": "is at most", "yes": "is yes", "no": "is no", "is": "is", "is_not": "is not",
        "exists": "has a value",     # "exists": there is one (for example a support zone at all)
-       "within": "in the last", "not_within": "not in the last"}   # a "candles ago" field: within N candles
+       "within": "in the last", "not_within": "not in the last",   # a "candles ago" field: within N candles
+       "is_one_of": "is one of"}                                     # a Group label, any of several (19 Dec 2026)
 RECENCY = "recency"      # what the screen calls a "candles ago" field (fields.CANDLES_AGO): offers within / not within
 EVENT = "event"          # recent events of a signal (structure breaks, divergences), 18 Dec 2026
 # What a rule can ask about a signal's recent events: id -> (plain words, the engine's event filter). Ordered as shown.

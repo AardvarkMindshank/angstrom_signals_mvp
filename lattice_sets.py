@@ -478,7 +478,9 @@ def _line_text(l: dict, model: dict, choices: dict) -> str:
             return f"{name} score {le.OPS[l['op']]} {l['value']}"
         values = dict((c or {}).get("labels") or []) if l["target"] == "outcome" else STATUSES
         values = {**values, "vetoed": "Vetoed"}
-        return f"{name} {'label' if l['target'] == 'outcome' else 'status'} {le.OPS[l['op']]} {values.get(l['value'], l['value'])}"
+        shown = (" or ".join(values.get(v, v) for v in l["value"]) if isinstance(l["value"], list)
+                 else values.get(l["value"], l["value"]))
+        return f"{name} {'label' if l['target'] == 'outcome' else 'status'} {le.OPS[l['op']]} {shown}"
     m = next((x for x in model.get("standalone") or [] if x["key"] == l["member"]), None)
     clause = {"operand": f"{l['member']}:{l.get('field') or ''}", "op": l["op"], "value": l.get("value")}
     text = le._clause_text(clause, {l["member"]: m} if m else {})
