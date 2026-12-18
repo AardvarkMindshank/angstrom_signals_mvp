@@ -44,13 +44,15 @@ def data() -> dict:
         sets.append({"id": sid, "key": key.split(":")[1], "name": doc["name"], "short": doc.get("short_name"),
                      "job": pv.JOBS.get(doc.get("job")), "charts": st.charts_of(doc)[1], "mode": st.direction_mode(doc),
                      "status": status, "question": doc.get("question"), "claim": pv.CARDS.get(key, {}).get("claim", ""),
-                     "fit": market_fit.set_fit(doc),
+                     "fit": market_fit.set_fit(doc), "combos": pv.CARDS.get(key, {}).get("combos", []),
                      "bench": any((g.get("subject") or {}).get("benchmark") for g in doc.get("groups") or [])})
     funnels = []
     for name, style, market, stages, note in pv.FUNNELS:
         fid = "f:" + name.lower().replace(" ", "-")
         edges += [["t:" + k.split(":")[1], fid, ch, i + 1] for i, (k, ch) in enumerate(stages)]
-        funnels.append({"id": fid, "name": name, "short": pv.FUNNEL_SHORT_NAMES.get(name), "style": style,
+        status, weakest = pv.funnel_status(stages, "long", market)
+        funnels.append({"id": fid, "name": name, "status_short": status,
+                        "status": status + (f" (weakest stage: {weakest + 1})" if weakest is not None else ""), "short": pv.FUNNEL_SHORT_NAMES.get(name), "style": style,
                         "market": market, "note": note, "longonly": pv.FUNNEL_LONG_ONLY.get(name),
                         "stages": [["t:" + k.split(":")[1], ch] for k, ch in stages]})
     used = {e[0] for e in edges if e[0].startswith("s:")}
@@ -59,6 +61,11 @@ def data() -> dict:
 
 
 if __name__ == "__main__":
+    import re
+    import lattice_component as lc
+    mkt = re.search(r"const MKT = (\[.*?\]\]\]);", lc.FAMILY_JS, re.S).group(1)
+    mkt = re.sub(r"var\(--[a-z-]+,(#[0-9a-f]+)\)", r"\1", mkt)
     page = (Path(__file__).parent / "template.html").read_text()
+    page = page.replace("__MKT__", mkt)
     Path(sys.argv[1]).write_text(page.replace("__DATA__", json.dumps(data(), separators=(",", ":"))))
     print("wrote", sys.argv[1])
