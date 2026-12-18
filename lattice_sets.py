@@ -141,7 +141,7 @@ def _clean_params(raw) -> dict:
     return out
 
 
-SET_SETTINGS = ("charts", "direction", "job", "display", "question", "short_name")
+SET_SETTINGS = ("charts", "direction", "job", "display", "question", "short_name", "holds")
 
 
 def _clean_settings(raw) -> dict:
@@ -161,6 +161,9 @@ def _clean_settings(raw) -> dict:
     for k in ("job", "question", "short_name"):
         if isinstance(raw.get(k), str):
             out[k] = raw[k][:200]
+    h = (raw.get("holds") or {}).get("closes") if isinstance(raw.get("holds"), dict) else None
+    if isinstance(h, int) and not isinstance(h, bool) and 1 <= h <= 20:
+        out["holds"] = {"closes": h}
     if isinstance(raw.get("display"), dict):
         out["display"] = {k: v for k, v in raw["display"].items() if (k, v) in (("filter", True),
                                                                                  ("both_yes", "tight_range"))}
@@ -326,7 +329,7 @@ def _settings_out(settings: dict, doc: dict) -> dict:
     """The Set's chart and direction settings, as saved. An explicit short rule is kept only while the long rule is
     the one it was written for; once the long rule changes, the short is written from the mirrors instead (or Short
     is greyed when it can't be)."""
-    out = {k: copy.deepcopy(settings[k]) for k in ("charts", "job", "display", "question", "short_name")
+    out = {k: copy.deepcopy(settings[k]) for k in ("charts", "job", "display", "question", "short_name", "holds")
            if k in settings}
     d = settings.get("direction")
     if d:
@@ -420,6 +423,16 @@ def checks(model: dict, choices: dict) -> dict:
         if not model.get("lines"):
             warns.append(t("This Set has no decision yet, so Radar cannot scan it. Add at least one line."))
         warns += _shared(model, choices)
+        d = (model.get("settings") or {}).get("direction") or {}
+        if d.get("mode") == "explicit" and d.get("for") != sg.content_sha256((doc.get("decision") or {}).get("rule") or {}):
+            from signal_groups import settings as st_
+            try:
+                st_.settle_set(doc, None, "short", "crypto")
+                warns.append(t("You changed the long rule, so the short rule written for the original no longer "
+                               "applies: Short now mirrors your rule."))
+            except st_.SettleError:
+                warns.append(t("You changed the long rule, so the short rule written for the original no longer "
+                               "applies, and this rule can't be mirrored: your copy will run long only."))
     fixed = [x for x in (model.get("groups") or []) + (model.get("standalone") or []) if x.get("subject")]
     if fixed:
         warns.append(t("Fixed assets are read at the same moment as the scanned asset: at each close, the value known "

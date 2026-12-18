@@ -28,9 +28,16 @@ NEW_YORK = "America/New_York"
 BUDGET_SECONDS = 120
 
 
-def def_hash(doc: dict) -> str:
-    """The same definition gives the same key, whoever chose it."""
-    return hashlib.sha256(json.dumps(doc, sort_keys=True, default=str).encode()).hexdigest()[:24]
+def def_hash(doc: dict, chart: str | None = None, direction: str = "long") -> str:
+    """The same definition gives the same key, whoever chose it. A Set with settings is keyed with the chart, the
+    direction and the settle step's version too, so a short or another chart never reads a long answer, and a change
+    to the settle step starts afresh (code review, 19 Dec 2026). History and columns read the long side."""
+    from signal_groups import settings as st
+    payload = doc
+    if isinstance(doc, dict) and st.has_settings(doc, "set"):
+        payload = {"doc": doc, "chart": chart or st.charts_of(doc)[0], "direction": direction,
+                   "settle": st.SETTLE_VERSION}
+    return hashlib.sha256(json.dumps(payload, sort_keys=True, default=str).encode()).hexdigest()[:24]
 
 
 def timeframes(doc: dict) -> list[str]:

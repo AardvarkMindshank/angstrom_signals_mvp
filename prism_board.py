@@ -75,6 +75,37 @@ def watchlist(assets: list[tuple[str, str, str]]) -> tuple[dict, dict]:
     return crypto, stocks
 
 
+def _run_side(obj: dict) -> tuple[str, str | None]:
+    """(direction, chart) a scan's evidence is for: its own side; Both shows none yet (no combined study)."""
+    try:
+        chart, direction = ps.run_settings({"set_body": obj.get("set") or {}, "set_source": obj.get("source") or {}})
+    except Exception:
+        return "long", None
+    return direction, chart
+
+
+YES_LIKE = ("yes", "long", "short", "both")
+OTHER = ("tight_range", "per_direction", "not_offered")
+
+
+def count_answers(rows: list[dict]) -> dict:
+    """Badge counts (QA, 19 Dec 2026): Yes counts every Yes (▲, ▼ or both); ▲ and ▼ each side; Tight range, a filter's
+    per-direction answer and Not offered are counted on their own, never as Unknown."""
+    c = {k: 0 for k in ("yes", "no", "unknown", "long", "short", "both") + OTHER}
+    for row in rows:
+        a = row.get("answer")
+        if a in YES_LIKE:
+            c["yes"] += 1
+            if a != "yes":
+                c[a] += 1
+        elif a in c:
+            c[a] += 1
+        else:
+            c["unknown"] += 1
+    c["up"], c["down"] = c["long"] + c["both"], c["short"] + c["both"]
+    return c
+
+
 def _set_entry(key: str, c: dict) -> dict:
     """One library chip: name, the perspectives it looks at, a one-line description, and for provided Sets the
     "more…" explanation and evidence status (perspectives.py)."""
@@ -318,12 +349,8 @@ def view(scan: dict, runs: list[dict], latched: list[str], choices: dict, assets
         if r.get("market") not in seen:
             seen.add(r.get("market"))
             latest.append(r)
-    counts = {"yes": 0, "no": 0, "unknown": 0}
-    stored = []
-    for r in latest:
-        for row in r.get("results") or []:
-            counts[row.get("answer") if row.get("answer") in counts else "unknown"] += 1
-            stored.append(row)
+    stored = [row for r in latest for row in r.get("results") or []]
+    counts = count_answers(stored)
     last_text = (t('Last scheduled run {ago_runs_0_cutoff_now}', ago_runs_0_cutoff_now=_ago(runs[0]['cutoff'], now)) if runs else t("Not run on a schedule yet"))
 
     source = obj["source"] or {}
@@ -338,13 +365,7 @@ def view(scan: dict, runs: list[dict], latched: list[str], choices: dict, assets
         results, results_title = session_result["rows"], session_result["title"]
         # The badges follow what is shown: after ▶ or ⏪ they count that answer, not the last scheduled run (28 Nov
         # 2026: a Play said "No 12" while the badges stayed at Yes 0 · No 0 · ? 0).
-        counts = {"yes": 0, "no": 0, "unknown": 0}
-        for row in results:
-            counts[row.get("answer") if row.get("answer") in counts else "unknown"] += 1
-    for row in results:                  # direction Both (19 Dec 2026): ▲ and ▼ counted on their own
-        if row.get("answer") in ("long", "short", "both"):
-            counts["yes"] += 1
-            counts[row["answer"]] = counts.get(row["answer"], 0) + 1
+        counts = count_answers(results)
     order = {"yes": 0, "both": 0, "long": 0, "short": 0, "tight_range": 1, "per_direction": 1, "unknown": 2, "no": 3,
              "not_offered": 4}
     results = sorted(results, key=lambda r: (order.get(r.get("answer"), 3), str(r.get("asset"))))
@@ -370,7 +391,7 @@ def view(scan: dict, runs: list[dict], latched: list[str], choices: dict, assets
         "snoozes": [{"key": k, "name": names.get(k) or k.split(":", 1)[-1], "until": u} for k, u in snoozes.items()],
         "results_title": results_title,
         "results": [_result_row(r) for r in results[:prism.MAX_ASSETS * 2]],
-        "evidence": dict(zip(("icon", "hover"), perspectives.evidence(obj["set"]))),
+        "evidence": dict(zip(("icon", "hover"), perspectives.evidence(obj["set"], None, *_run_side(obj)))),
         "warning": ps.schedule_warning(sched, obj["set"]) if sched.get("kind") == "close" else None,
         "run": run_choices(obj),
     }
@@ -405,11 +426,11 @@ def run_choices(obj: dict) -> dict | None:
             st.settle_set(doc, chart, "short", "crypto")
             short_ok, why = True, ""
         except st.SettleError as e:
-            short_ok, why = "benchmark" in str(e), str(e)        # a benchmark refusal is per market, not per Set
+            short_ok, why = "benchmark" in str(e), e.words()     # a benchmark refusal is per market, not per Set
         dirs = [[d, t(DIRECTION_WORDS[d]), d == "long" or short_ok, "" if d == "long" or short_ok else why]
                 for d in ("both", "long", "short")]
     return {"chart": chart, "direction": direction, "charts": charts, "directions": dirs,
-            "short_name": doc.get("short_name")}
+            "short_name": doc.get("short_name"), "name": doc.get("name"), "filter": mode == "none"}
 
 
 def set_run(obj: dict, chart: str | None, direction: str | None) -> tuple[dict, str | None]:

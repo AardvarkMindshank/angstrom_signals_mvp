@@ -222,7 +222,7 @@ def stage_misfit(stage: dict, market: str) -> str | None:
         try:
             st.settle_set(doc, stage.get("timeframe"), "long", market or "crypto")
         except st.SettleError as e:
-            return t(str(e))
+            return e.words()
     return None
 
 

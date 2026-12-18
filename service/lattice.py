@@ -283,12 +283,13 @@ def set_about(key: str) -> dict:
             short = words(st.settle_set(doc, None, "short", "crypto" if market_fit.set_fit(doc)[0] is None else "equity")
                           ["decision"]["rule"])
         except st.SettleError as e:
-            short = str(e)
+            short = e.words()
     return {"question": i18n.t(doc.get("question") or ""), "fit": [i18n.t(w) if w else None for w in market_fit.set_fit(doc)],
             "job": i18n.t(provided.JOBS.get(doc.get("job"), "")), "style": i18n.t(card.get("style", "")),
             "made_from": i18n.t(doc.get("purpose") or ""), "long": words(long_rule), "short": short,
             "short_name": doc.get("short_name"), "filter": mode == "none", "charts": charts,
             "claim": i18n.t(card.get("claim", "")),
+            "rule": i18n.t(provided.CARD_RULE) if card else "",
             "combos": [[i18n.t(a), i18n.t(b)] for a, b in card.get("combos", [])]}
 
 

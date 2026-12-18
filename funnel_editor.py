@@ -312,6 +312,10 @@ def render(st, supabase, user_id: str) -> None:
                               help=t("For every stage: provided Sets switch to their long or short version with it."))
     if f["direction"] != _was:
         follow_all(f, library)
+        for s_ in f["stages"]:                # a stage named after its Set takes the Set's name for this direction
+            d_ = s_.get("set_body") or {}
+            if s_.get("label") and s_["label"] in (d_.get("name"), d_.get("short_name")):
+                s_["label"] = set_name(d_, f["direction"])
     c3, c4 = st.columns(2)
     flick = c3.radio(t('{a_coin_if_market_crypto_} leaves a stage', a_coin_if_market_crypto_='A coin' if market == 'crypto' else 'An equity'), ["two", "one"], index=0 if f.get("flicker", True) else 1,
                      horizontal=True, key=f"fe_flick_{pick}",
@@ -394,6 +398,13 @@ def render(st, supabase, user_id: str) -> None:
 # ----------------------------------------------------------------------------------------------- the stages board
 
 MIN_STAGES, MAX_STAGES = 2, 5      # 2 from 19 Dec 2026 (trader: Crypto flush is a 2-stage rule)
+
+
+def set_name(doc: dict, direction: str | None) -> str:
+    """A Set's name for the funnel's direction: its short name on a ▼ funnel (QA, 19 Dec 2026)."""
+    if direction == "short" and doc.get("short_name"):
+        return doc["short_name"]
+    return doc.get("name") or ""
 
 
 def next_timeframe(tf: str) -> str:
@@ -517,6 +528,9 @@ def _apply(f: dict, action: dict, choices: dict, library: dict, saved_sets: dict
         from signal_groups import settings as st_
         default, allowed = st_.charts_of(got[0])           # a Set with charts (19 Dec 2026) runs on one it offers
         if op == "set":
+            old = stages[i].get("set_body") or {}
+            if stages[i].get("label") in (old.get("name"), old.get("short_name"), set_name(old, f.get("direction"))):
+                stages[i]["label"] = set_name(got[0], f.get("direction")) if default else stages[i]["label"]
             stages[i]["set_body"], stages[i]["set_source"] = got
             if default and stages[i].get("timeframe") not in allowed:
                 stages[i]["timeframe"] = default
@@ -527,7 +541,7 @@ def _apply(f: dict, action: dict, choices: dict, library: dict, saved_sets: dict
         tf = next_timeframe(stages[-1]["timeframe"])
         if default and tf not in allowed:
             tf = stages[-1]["timeframe"] if stages[-1]["timeframe"] in allowed else default
-        stages.append({"label": got[0].get("name") if default else f"Stage {len(stages) + 1}", "timeframe": tf,
+        stages.append({"label": set_name(got[0], f.get("direction")) if default else f"Stage {len(stages) + 1}", "timeframe": tf,
                        "set_body": got[0], "set_source": got[1]})
         follow(stages[-1], f.get("direction") or "long", library)
         return None
@@ -681,7 +695,7 @@ def board_data(f: dict, choices: dict, library: dict, saved_sets: dict, show_pro
                        "charts": list(allowed) if default else None,
                        "question": question, "outcome": outcome,
                        "icon": fn.STAGE_ICONS[min(i, len(fn.STAGE_ICONS) - 1)],
-                       "set_name": doc.get("name") or t("This stage's Set"), "set_line": str(doc.get("purpose") or ""), "tiles": canvas_tiles.tiles_of_doc(doc),
+                       "set_name": set_name(doc, f.get("direction")) or t("This stage's Set"), "set_line": str(doc.get("purpose") or ""), "tiles": canvas_tiles.tiles_of_doc(doc),
                        "icons": perspectives.chips(doc), "upgrade": up[0] if up else None,
                        "misfit": why, "swap": swap, "swap_kind": fix[0] if swap and fix else None})
     listed = {"sets": [], "cards": None} if readonly else pb.set_list(choices, plan or "pro", display or "hide")
@@ -767,8 +781,10 @@ def _provided_view(st, supabase, pick: str, funnels: list[dict], library: dict) 
     c1, c2 = st.columns(2)
     market = c1.radio(t("Market"), ["crypto", "equity"], horizontal=True, key="fe_prov_market",
                       format_func=lambda m: t(MARKET_WORDS[m]))
-    direction = c2.radio(t("Direction"), ["long", "short"], horizontal=True, key="fe_prov_dir",
-                         format_func=lambda d: t("▲ Long") if d == "long" else t("▼ Short"))
+    only = ft.long_only(kind)
+    direction = c2.radio(t("Direction"), ["long"] if only else ["long", "short"], horizontal=True,
+                         key=f"fe_prov_dir_{kind}" if only else "fe_prov_dir",
+                         format_func=lambda d: t("▲ Long") if d == "long" else t("▼ Short"), help=t(only) if only else None)
     t_ = template(market, direction, kind)
     if kind in ABOUT:
         st.caption(t(ABOUT[kind]) + (" " + t(FAST_ABOUT) if kind in ft.FAST_KINDS else "")

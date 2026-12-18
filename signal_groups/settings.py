@@ -31,11 +31,25 @@ FLIP = {"gte": "lte", "lte": "gte", "gt": "lt", "lt": "gt"}
 # A Group entry with "subject": {"benchmark": true} reads the market's own benchmark (M1, 19 Dec 2026): the same
 # benchmarks relative strength uses. Other markets have none, so the choice is greyed with this reason.
 BENCHMARKS = {"equity": {"kind": "equity", "id": "SPY"}, "crypto": {"kind": "crypto", "id": "bitcoin"}}
+SETTLE_VERSION = 1          # raise when the settle step changes what it writes: keys made from settled Sets start afresh
 NO_BENCHMARK = "No market benchmark here: use the asset's own Long-term trend."
 
 
 class SettleError(ValueError):
-    """A setting that can't be used here; str() is the plain reason shown when the choice is greyed."""
+    """A setting that can't be used here; str() is the plain reason shown when the choice is greyed. Built from a
+    fixed template and its values, so screens can translate it: words() (code review, 19 Dec 2026)."""
+
+    def __init__(self, template: str, **values):
+        self.template, self.values = template, values
+        super().__init__(template.format(**values) if values else template)
+
+    def words(self) -> str:
+        """The reason in the reader's language (the template translated, then filled)."""
+        try:
+            import i18n
+            return i18n.t(self.template, **self.values)
+        except Exception:
+            return str(self)
 
 
 # ----------------------------------------------------------------------------------------------- what is offered
@@ -49,7 +63,18 @@ def charts_of(doc: dict) -> tuple[str | None, list[str]]:
 
 
 def has_settings(doc: dict, kind: str) -> bool:
-    return any(k in doc for k in (GROUP_KEYS if kind == "group" else SET_KEYS))
+    """Does the document need settling? A Set does when it has settings of its own, or holds a Group that has them
+    (a member's new Set made from provided Groups: code review, 19 Dec 2026), or a part that follows its chart or reads
+    the market's benchmark."""
+    if kind == "group":
+        return any(k in doc for k in GROUP_KEYS)
+    if any(k in doc for k in SET_KEYS):
+        return True
+    for g in doc.get("groups") or []:
+        if g.get("chart") == "set" or (g.get("subject") or {}).get("benchmark") or \
+                any(k in (g.get("snapshot") or {}) for k in GROUP_KEYS):
+            return True
+    return any(i.get("chart") == "set" for i in doc.get("standalone") or [])
 
 
 def direction_mode(doc: dict) -> str:
@@ -91,7 +116,7 @@ def settle_group(doc: dict, chart: str | None = None, direction: str | None = No
     if default is not None:
         chart = chart or default
         if chart not in allowed:
-            raise SettleError(f"{doc.get('name', 'This Group')} isn't offered on the {chart} chart.")
+            raise SettleError("{name} isn't offered on the {chart} chart.", name=doc.get("name", "This Group"), chart=chart)
         follow = set((doc["charts"].get("follow")) or [m["key"] for m in out.get("members", [])])
         for m in out.get("members", []):
             if m["key"] in follow:
@@ -100,10 +125,10 @@ def settle_group(doc: dict, chart: str | None = None, direction: str | None = No
         if within is not None and out.get("outcomes"):
             out["outcomes"] = _set_within(out["outcomes"], int(within))
     elif chart is not None and chart != fixed_chart(doc):
-        raise SettleError(f"{doc.get('name', 'This Group')} is read on one chart only.")
+        raise SettleError("{name} is read on one chart only.", name=doc.get("name", "This Group"))
     if doc.get("follows_direction"):
         if direction not in DIRECTIONS:
-            raise SettleError(f"{doc.get('name', 'This Group')} needs a direction: it reads each side separately.")
+            raise SettleError("{name} needs a direction: it reads each side separately.", name=doc.get("name", "This Group"))
         if direction == "short":
             out["outcomes"] = {**out["outcomes"], "rules": [{**r, "when": swap_when(r["when"])}
                                                             for r in out["outcomes"]["rules"]]}
@@ -172,7 +197,7 @@ def _swap(v):
 def _mirror_choice(spec: dict, mapping: dict, where: str) -> dict:
     def one(x):
         if x not in mapping or mapping[x] is None:
-            raise SettleError(f"{where}: the label {x!r} has no opposite, so this Set needs its own short rule.")
+            raise SettleError("{where}: the label {label} has no opposite, so this Set needs its own short rule.", where=where, label=repr(x))
         return mapping[x]
     out = {}
     for k, v in spec.items():
@@ -217,17 +242,18 @@ def _mirror_member(rule: dict, field_mirrors: dict, where: str) -> dict:
                 out[k] = _swap(rule[k])
         return out
     if any(k in rule for k in NUM_OPS + ("between",)):
-        raise SettleError(f"{where}: no opposite is declared for {rule['member']}.{field}, so this Set needs its "
-                          "own short rule.")
+        raise SettleError("{where}: no opposite is declared for {what}, so this Set needs its own short rule.",
+                          where=where, what=f"{rule['member']}.{field}")
     for k in ("eq", "in"):
         if k in rule:
             swapped = _swap(rule[k])
             if swapped == rule[k] and not isinstance(rule[k], bool):
-                raise SettleError(f"{where}: {rule['member']}.{field} = {rule[k]!r} has no opposite, so this Set "
-                                  "needs its own short rule.")
+                raise SettleError("{where}: {what} has no opposite, so this Set needs its own short rule.",
+                                  where=where, what=f"{rule['member']}.{field} = {rule[k]!r}")
             out[k] = swapped
     if "eq" in rule and isinstance(rule["eq"], bool):
-        raise SettleError(f"{where}: a yes/no on {rule['member']}.{field} has no automatic opposite.")
+        raise SettleError("{where}: a yes/no on {what} has no automatic opposite.", where=where,
+                          what=f"{rule['member']}.{field}")
     return out
 
 
@@ -252,8 +278,8 @@ def mirror_rule(rule, group_mirrors: dict, field_mirrors: dict, where: str = "ru
         if "outcome" in rule:
             mapping = group_mirrors.get(key)
             if mapping is None:
-                raise SettleError(f"{where}: the Group {key!r} declares no opposite labels, so this Set needs its own "
-                                  "short rule.")
+                raise SettleError("{where}: the Group {key} declares no opposite labels, so this Set needs its own "
+                                  "short rule.", where=where, key=repr(key))
             return {**rule, "outcome": _mirror_choice(rule["outcome"], mapping, where)}
         if "score" in rule:
             return {**rule, "score": _mirror_num(rule["score"])}
@@ -281,17 +307,17 @@ def settle_set(doc: dict, chart: str | None = None, direction: str | None = None
     if default is not None:
         chart = chart or default
         if chart not in allowed:
-            raise SettleError(f"{doc.get('name', 'This Set')} isn't offered on the {chart} chart.")
+            raise SettleError("{name} isn't offered on the {chart} chart.", name=doc.get("name", "This Set"), chart=chart)
     elif chart is not None and chart not in ("1D",) and chart != _fixed_set_chart(doc):
-        raise SettleError(f"{doc.get('name', 'This Set')} is read on one chart only.")
+        raise SettleError("{name} is read on one chart only.", name=doc.get("name", "This Set"))
     rule = (doc.get("decision") or {}).get("rule")
     if chart not in (None, "1D") and _has_sequence(rule):
         raise SettleError("A Set with a THEN box reads daily closes, so it runs on the daily chart only.")
     mode = direction_mode(doc)
     if direction not in (None,) + DIRECTIONS:
-        raise SettleError(f"Unknown direction {direction!r}.")
+        raise SettleError("Unknown direction {d}.", d=repr(direction))
     if mode == "fixed" and direction == "short":
-        raise SettleError(f"{doc.get('name', 'This Set')} has no short rule.")
+        raise SettleError("{name} has no short rule.", name=doc.get("name", "This Set"))
     out = {k: copy.deepcopy(v) for k, v in doc.items() if k not in SET_KEYS}
     side = direction or "long"
     mirrors = {}

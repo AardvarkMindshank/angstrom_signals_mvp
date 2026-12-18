@@ -169,19 +169,21 @@ def _out(gkey, *ids):
 
 
 def _set(job: str, name: str, question: str, purpose: str, groups_, rule, *, standalone=(), charts=("1D", ["1D"]),
-         direction="mirror", short=None, display=None) -> dict:
+         direction="mirror", short=None, display=None, holds=None) -> dict:
     doc = {"schema": SET, "lineage_version": 3, "score": None, "market_context": [], "name": name,
            "question": question, "purpose": purpose, "job": job, "groups": list(groups_),
            "standalone": list(standalone), "charts": {"default": charts[0], "allowed": charts[1]},
            "direction": {"mode": direction} if short is None else {"mode": "explicit", "short": short},
            "decision": {"version": 1, "rule": rule}}
+    if holds:
+        doc["holds"] = {"closes": holds}  # in a funnel, a Yes lasts its episode: until this many No closes in a row
     if display:
         doc["display"] = display          # how a Radar cell shows direction Both (trader, v2.1)
     return doc
 
 
 # The name a directional Set shows when it runs short (pairs as in the trader's draft v2, 18 Dec 2026)
-SHORT_NAMES = {'pv:M1': 'Market below its 10-month average',
+SHORT_NAMES = {'pv:M1': 'Market below its 10-month average (month-end)',
                'pv:B1': 'Long-term downtrend',
                'pv:B2': 'Trend down',
                'pv:B5': 'Underperforming its market',
@@ -189,14 +191,14 @@ SHORT_NAMES = {'pv:M1': 'Market below its 10-month average',
                'pv:C1': 'Brief bounce in a downtrend',
                'pv:C2': 'Fresh breakdown',
                'pv:C3': 'Breakdown after a squeeze',
-               'pv:C4': 'Structure turn',
+               'pv:C4': 'Structure turned down',
                'pv:D1': 'Opening range breakdown, in play',
                'pv:D2': 'VWAP lost',
-               'pv:D3': 'Crypto squeeze, failed',
-               'pv:E4': 'Futures crowd not short',
-               'pv:F1': 'Interest rates favour it',
+               'pv:D3': 'Crypto squeeze, faded',
+               'pv:E4': 'Crypto futures not crowded short',
+               'pv:F1': 'Interest rates favour the trade',
                'pv:F2': 'Speculators not crowded short',
-               'pv:F3': 'Oil supply looser than normal'}
+               'pv:F3': 'Supply looser than normal'}
 
 
 def sets() -> dict[str, dict]:
@@ -210,8 +212,9 @@ def sets() -> dict[str, dict]:
 def _sets() -> dict[str, dict]:
     w52 = _item("w52", "52-week channel", "breakout.channel", length="52w")
     return {
-        "pv:M1": _set("market", "Market above its 10-month average",
-                      "Is the market in an uptrend: the S&P 500 for shares, Bitcoin for crypto?",
+        "pv:M1": _set("market", "Market above its 10-month average (month-end)",
+                      "At the last month-end, was the market above its 10-month average? (The S&P 500 for shares, "
+                      "Bitcoin for crypto.)",
                       "The market's own Long-term trend, read on its benchmark at the month-end.",
                       [_g("mkt", "starter:long-term-trend", subject={"benchmark": True})],
                       _out("mkt", "uptrend", "recovering")),
@@ -220,7 +223,7 @@ def _sets() -> dict[str, dict]:
         "pv:B2": _set("trend", "Trend up", "Is the trend up on this chart?", "Trend is Bullish on the chosen chart.",
                       [_g("trend", "starter:trend", follow=True)], _out("trend", "bullish"), charts=("1D", TF_ALL)),
         "pv:B5": _set("trend", "Outperforming its market",
-                      "Is it beating the S&P 500 (shares) or Bitcoin (coins)?", "Relative strength is Stronger.",
+                      "Is it beating its market (the S&P 500 for shares, Bitcoin for crypto) over 6 months and the long run?", "Relative strength is Stronger.",
                       [_g("rs", "starter:relative-strength")], _out("rs", "stronger")),
         "pv:B6": _set("trend", "Near its 52-week high", "Is it within 3 daily moves of its 52-week high, or past it?",
                       "Reads the number, not a label: within 3 daily moves (ATR) of the 52-week high. In a narrow "
@@ -228,9 +231,9 @@ def _sets() -> dict[str, dict]:
                       [], {"member": "w52", "field": "to_high_atr", "lte": 3.0}, standalone=[w52],
                       short={"member": "w52", "field": "to_low_atr", "gte": -3.0},
                       display={"both_yes": "tight_range"}),
-        "pv:C1": _set("timing", "Short dip in an uptrend", "Has it dropped hard for a day or two while above its "
-                      "200-day average?", "Short-term pullback is Short dip in uptrend.",
-                      [_g("pb", "starter:pullback-rsi2")], _out("pb", "dip_up")),
+        "pv:C1": _set("timing", "Brief dip in an uptrend", "Has it dropped hard for a day or two while above its "
+                      "200-day average?", "Short-term pullback is Dip in an uptrend.",
+                      [_g("pb", "starter:pullback-rsi2")], _out("pb", "dip_up"), holds=5),
         "pv:C2": _set("timing", "Fresh breakout", "Has it just closed at a new 55-day, 52-week or all-time high?",
                       "New highs and lows is a new high since listing, a new 52-week high or a new 55-day high.",
                       [_g("hl", "starter:highs-lows")], _out("hl", "listing_high", "new_52w_high", "new_55d_high")),
@@ -239,7 +242,7 @@ def _sets() -> dict[str, dict]:
                       [_g("vol", "starter:volatility"), _g("hl", "starter:highs-lows")],
                       {"sequence": {"first": _out("vol", "squeeze"),
                                     "then": _out("hl", "listing_high", "new_52w_high", "new_55d_high"), "within": 10}}),
-        "pv:C4": _set("timing", "Structure turn", "Has the chart just turned: its first break against the trend?",
+        "pv:C4": _set("timing", "Structure turned up", "Has the chart just turned: its first break against the trend?",
                       "Recent structure break is Turned up.", [_g("brk", "starter:breakout", follow=True)],
                       _out("brk", "turned_up"), charts=("4h", ["4h", "1D"])),
         "pv:D1": _set("timing", "Opening range breakout, in play",
@@ -250,7 +253,7 @@ def _sets() -> dict[str, dict]:
                       standalone=[_item("rvol", "Relative volume (so far today)", "volume.relative", "15m")],
                       charts=("15m", ["15m"]),
                       short={"all": [_out("orb", "down"), {"member": "rvol", "gte": 1.5}]}),
-        "pv:D2": _set("timing", "VWAP reclaim", "Has price just crossed back above today's VWAP?",
+        "pv:D2": _set("timing", "VWAP reclaimed", "Has price just crossed back above today's VWAP?",
                       "Session VWAP position is Reclaimed VWAP.", [_g("vwap", "starter:session-vwap")],
                       _out("vwap", "reclaimed"), charts=("15m", ["15m"])),
         "pv:D3": _set("timing", "Crypto flush, held",
@@ -266,13 +269,15 @@ def _sets() -> dict[str, dict]:
         "pv:E3": _set("caution", "Volatility not in its top fifth", "Is volatility below its own top fifth?",
                       "Volatility state is not Expanded.", [_g("vol", "starter:volatility")],
                       {"not": {"any": [_out("vol", "expanded")]}}, direction="none"),
-        "pv:E4": _set("caution", "Futures crowd not long", "Are futures traders not already crowded on this side?",
+        "pv:E4": _set("caution", "Crypto futures not crowded long",
+                      "Are crypto futures traders not already crowded on this side?",
                       "Funding isn't crowded long (for long trades) or crowded short (for short trades).", [],
                       {"not": {"any": [{"member": "fund", "field": "reading", "eq": "crowded longs"}]}},
                       standalone=[_item("fund", "Funding rate", "positioning.funding")],
                       short={"not": {"any": [{"member": "fund", "field": "reading", "eq": "crowded shorts"}]}},
                       display={"filter": True}),
-        "pv:F1": _set("driver", "Interest rates favour it", "Does holding the pair earn the interest gap (carry)?",
+        "pv:F1": _set("driver", "Interest rates favour the trade",
+                      "Is the interest gap at least 1 point in the trade's favour?",
                       "The rate gap is at least +1 point (long) or at most −1 point (short).", [],
                       {"member": "gap", "field": "gap", "gte": 1.0},
                       standalone=[_item("gap", "Rate gap", "drivers.rate_gap")],
@@ -284,9 +289,10 @@ def _sets() -> dict[str, dict]:
                       standalone=[_item("pos", "Speculator positioning", "drivers.positioning")],
                       short={"member": "pos", "field": "score", "gte": -59.0},
                       display={"filter": True}),
-        "pv:F3": _set("driver", "Oil supply tighter than normal",
-                      "Are US oil stocks below their normal level for this week of the year?",
-                      "Stocks score at least +20 (long) or at most −20 (short).", [],
+        "pv:F3": _set("driver", "Supply tighter than normal",
+                      "Is the US stored supply of this commodity (oil, gasoline or natural gas) below its usual level "
+                      "for this week of the year, judged against the past 5 years?",
+                      "Inventory score at least +20 (long) or at most −20 (short).", [],
                       {"member": "stocks", "field": "score", "gte": 20.0},
                       standalone=[_item("stocks", "Stocks against normal", "drivers.stocks")],
                       short={"member": "stocks", "field": "score", "lte": -20.0}),
@@ -295,324 +301,99 @@ def _sets() -> dict[str, dict]:
 
 JOBS = {"market": "Market filter", "trend": "Trend filter", "timing": "Timing", "caution": "Caution",
         "driver": "Driver"}
-HELD_BACK_SETS = {"pv:E4": "Waits for a certified funding history", "pv:F1": "No forex history yet",
-                  "pv:F2": "No futures history yet", "pv:F3": "No futures history yet"}
+HELD_BACK_SETS = {"pv:E4": "Waits until our funding history passes its checks",
+                  "pv:F1": "We don't have forex history yet", "pv:F2": "We don't have futures history yet",
+                  "pv:F3": "We don't have futures history yet"}
 FORWARD_ONLY_SETS = {"pv:D1", "pv:D2", "pv:D3"}
 
 # name, style, market, [(Set key, chart)], note
 FUNNELS = [
     ("Crypto trend follower", "Position", "crypto", [("pv:M1", "1D"), ("pv:B1", "1D"), ("pv:B5", "1D")], ""),
     ("Crypto breakout", "Swing", "crypto", [("pv:M1", "1D"), ("pv:C2", "1D"), ("pv:E3", "1D")], ""),
-    ("Crypto pullback", "Swing", "crypto", [("pv:M1", "1D"), ("pv:B2", "4h"), ("pv:C1", "1D"), ("pv:C4", "4h")], ""),
-    ("Crypto day", "Day", "crypto", [("pv:M1", "1D"), ("pv:B2", "1h"), ("pv:D2", "15m")], "Forward only"),
-    ("Crypto flush", "Day", "crypto", [("pv:M1", "1D"), ("pv:D3", "1h")], "Forward only"),
+    ("Crypto pullback", "Swing", "crypto", [("pv:M1", "1D"), ("pv:C1", "1D"), ("pv:C4", "4h")], ""),
+    ("Crypto day", "Day", "crypto", [("pv:B2", "1D"), ("pv:B2", "1h"), ("pv:D2", "15m")],
+     "Forward only. eToro charges 1% each way on crypto; most moves over a few hours are smaller than that"),
+    ("Crypto flush", "Day", "crypto", [("pv:B2", "1D"), ("pv:D3", "1h")],
+     "Forward only. eToro charges 1% each way on crypto; most moves over a few hours are smaller than that"),
     ("Shares market leaders", "Position", "equity", [("pv:M1", "1D"), ("pv:B5", "1D"), ("pv:E1", "1D")], ""),
     ("Shares pullback", "Swing", "equity", [("pv:M1", "1D"), ("pv:C1", "1D"), ("pv:E1", "1D")], ""),
     ("Shares 52-week high", "Position", "equity", [("pv:M1", "1D"), ("pv:B6", "1D"), ("pv:E1", "1D")], ""),
-    ("Shares day", "Day", "equity", [("pv:M1", "1D"), ("pv:B2", "1h"), ("pv:D1", "15m"), ("pv:E2", "1D")],
+    ("Shares day", "Day", "equity", [("pv:B2", "1D"), ("pv:B2", "1h"), ("pv:D1", "15m"), ("pv:E2", "1D")],
      "Forward only"),
     ("Forex trend", "Position", "forex", [("pv:B1", "1D"), ("pv:F1", "1D"), ("pv:E3", "1D")],
-     "Held back: no forex history yet"),
+     "Held back: we don't have forex history yet"),
     ("Commodities trend", "Position", "commodity", [("pv:B1", "1D"), ("pv:C2", "1D"), ("pv:F2", "1D")],
-     "Held back: no futures history yet"),
+     "Held back: we don't have futures history yet"),
 ]
+# The name a funnel shows when it runs short, where "<name> ▼" would mislead (trader and quant, 19 Dec 2026)
+FUNNEL_SHORT_NAMES = {"Crypto breakout": "Crypto breakdown", "Crypto pullback": "Crypto bounce fade",
+                      "Crypto flush": "Crypto squeeze", "Shares market leaders": "Shares market laggards",
+                      "Shares 52-week high": "Shares 52-week low"}
+# Provided funnels offered long only, with why (C1 short on shares failed before; trader and quant, 19 Dec 2026)
+FUNNEL_LONG_ONLY = {"Shares pullback": "Long only until shorting bounces in shares tests as holding up after costs"}
+# One line every card shares: what "holds up" means (quant, 19 Dec 2026)
+CARD_RULE = ("Holds up after costs means two things: it beats its comparison, and its own average return after "
+             "eToro's costs (1% each way plus spread on crypto, overnight fees on shorts) is above zero.")
 
 
 # What each Set claims and the status of each combination (approved proposal page, 19 Dec 2026). A status changes
 # only when a test reports; "Untested" until then.
 CARDS = {
- "pv:M1": {
-  "style": "Swing, Position",
-  "claim": "Long: holding the market only while Yes cuts its worst fall, for at most 2 points a year less return. Short, its own claim: shorting only while Yes beats cash after costs and overnight fees. Card note: part of the confirmation years has already been looked at, so a pass here is weaker evidence.",
-  "combos": [
-   [
-    "1D ▲ crypto",
-    "Untested"
-   ],
-   [
-    "1D ▼ crypto",
-    "Untested"
-   ],
-   [
-    "1D ▲ shares",
-    "Untested"
-   ],
-   [
-    "1D ▼ shares",
-    "Untested"
-   ]
-  ]
- },
- "pv:B1": {
-  "style": "Position",
-  "claim": "Better return (measured in its usual daily moves) over the next 20 trading days (28 days for crypto) than when No, and than random Yes days.",
-  "combos": [
-   [
-    "1D ▲ crypto",
-    "Untested"
-   ],
-   [
-    "1D ▼ crypto",
-    "Untested"
-   ],
-   [
-    "1D ▲ shares",
-    "Untested"
-   ],
-   [
-    "1D ▼ shares",
-    "Untested"
-   ],
-   [
-    "forex",
-    "Not enough data"
-   ],
-   [
-    "commodities",
-    "Not enough data"
-   ]
-  ]
- },
- "pv:B2": {
-  "style": "Swing, Day",
-  "claim": "Daily: beats Long-term uptrend alone over 10 days (14 for crypto). 4-hour and 1-hour: return in the trend's direction over 10 candles beats random Yes. The 1-hour claim is judged after eToro's costs too.",
-  "combos": [
-   [
-    "1D ▲▼ crypto, shares",
-    "Untested"
-   ],
-   [
-    "4h ▲▼ crypto",
-    "Untested"
-   ],
-   [
-    "1h ▲▼ crypto",
-    "Untested · later batch"
-   ],
-   [
-    "1h shares",
-    "Forward only"
-   ],
-   [
-    "commodities, forex",
-    "Not enough data"
-   ]
-  ]
- },
- "pv:B5": {
-  "style": "Position",
-  "claim": "Beats its benchmark by more than the assets saying No, over 60 trading days (84 for crypto).",
-  "combos": [
-   [
-    "1D ▲ ▼ crypto",
-    "Untested"
-   ],
-   [
-    "1D ▲ ▼ shares",
-    "Untested"
-   ]
-  ]
- },
- "pv:B6": {
-  "style": "Position",
-  "claim": "Beats the rest of the pool over 60 trading days (84 for crypto). Based on the George-Hwang 52-week-high study, measured in daily moves. In a narrow 52-week range (under 6 daily moves) a scan shows “Tight range”, not an arrow.",
-  "combos": [
-   [
-    "1D ▲ ▼ crypto",
-    "Untested"
-   ],
-   [
-    "1D ▲ ▼ shares",
-    "Untested"
-   ],
-   [
-    "commodities, forex",
-    "Not enough data"
-   ]
-  ]
- },
- "pv:C1": {
-  "style": "Swing (2–5 days)",
-  "claim": "Beats random entries on the same side of the 200-day over 5 trading days (7 for crypto). Second try of this idea.",
-  "combos": [
-   [
-    "1D ▲ ▼ crypto",
-    "Untested"
-   ],
-   [
-    "1D ▲ ▼ shares",
-    "Untested"
-   ],
-   [
-    "commodities, forex",
-    "Not enough data"
-   ]
-  ]
- },
- "pv:C2": {
-  "style": "Swing, Position",
-  "claim": "Return in the break's direction (measured in its usual daily moves) over 20 trading days (28 for crypto) beats random Yes days. Expect under half to win: the claim is the size of the wins. Second try.",
-  "combos": [
-   [
-    "1D ▲ ▼ crypto",
-    "Untested"
-   ],
-   [
-    "1D ▲ ▼ shares",
-    "Untested"
-   ],
-   [
-    "commodities, forex",
-    "Not enough data"
-   ]
-  ]
- },
- "pv:C3": {
-  "style": "Swing",
-  "claim": "Beats Fresh breakouts with no squeeze first, over 10 trading days (14 for crypto). Retired if it doesn't.",
-  "combos": [
-   [
-    "1D ▲ ▼ crypto",
-    "Untested"
-   ],
-   [
-    "1D ▲ ▼ shares",
-    "Untested"
-   ],
-   [
-    "commodities, forex",
-    "Not enough data"
-   ]
-  ]
- },
- "pv:C4": {
-  "style": "Swing trigger",
-  "claim": "Inside a dip or breakout, entering on the turn beats entering at the next daily open (skipped trades counted).",
-  "combos": [
-   [
-    "4h ▲ ▼ crypto",
-    "Untested"
-   ],
-   [
-    "1D ▲ ▼ crypto, shares",
-    "Untested · later batch"
-   ],
-   [
-    "commodities, forex",
-    "Not enough data"
-   ]
-  ]
- },
- "pv:D1": {
-  "style": "Day",
-  "claim": "Return to the session close beats random entries at the same time of day.",
-  "combos": [
-   [
-    "15m ▲ ▼ shares",
-    "Forward only"
-   ]
-  ]
- },
- "pv:D2": {
-  "style": "Day",
-  "claim": "As D1 (crypto: over the next 8 hours).",
-  "combos": [
-   [
-    "15m ▲ ▼",
-    "Forward only"
-   ]
-  ]
- },
- "pv:D3": {
-  "style": "Day",
-  "claim": "Return over the next 8 hours per flush, skipped ones counted.",
-  "combos": [
-   [
-    "1h ▲ ▼ crypto",
-    "Forward only"
-   ]
-  ]
- },
- "pv:E1": {
-  "style": "Swing, Position",
-  "claim": "Dips and breakouts outside earnings have a smaller worst 5% of 10-day returns, per direction. Past earnings dates are estimates.",
-  "combos": [
-   [
-    "1D, for ▲ trades",
-    "Untested"
-   ],
-   [
-    "1D, for ▼ trades",
-    "Untested"
-   ]
-  ]
- },
- "pv:E2": {
-  "style": "Day",
-  "claim": "No claim: used to check the event dates are right (event days must show wider ranges).",
-  "combos": [
-   [
-    "1D",
-    "Untested as a trade filter"
-   ]
-  ]
- },
- "pv:E3": {
-  "style": "Swing, Position",
-  "claim": "Breakouts inside E3 beat breakouts on Expanded days, per direction.",
-  "combos": [
-   [
-    "1D, for ▲ ▼ trades · crypto, shares",
-    "Untested"
-   ]
-  ]
- },
- "pv:E4": {
-  "style": "Swing, Day",
-  "claim": "Smaller worst fall over 7 days than when crowded. Waits for a certified funding history.",
-  "combos": [
-   [
-    "1D, for ▲ trades",
-    "Held back"
-   ],
-   [
-    "1D, for ▼ trades",
-    "Held back"
-   ]
-  ]
- },
- "pv:F1": {
-  "style": "Position",
-  "claim": "Inside a Long-term uptrend, better 60-day return when the carry agrees, on price alone and with interest. eToro doesn't pay carry.",
-  "combos": [
-   [
-    "1D ▲ ▼",
-    "Held back"
-   ]
-  ]
- },
- "pv:F2": {
-  "style": "Position",
-  "claim": "As F1, per direction.",
-  "combos": [
-   [
-    "1D, for ▲ trades",
-    "Held back"
-   ],
-   [
-    "1D, for ▼ trades",
-    "Held back"
-   ]
-  ]
- },
- "pv:F3": {
-  "style": "Position",
-  "claim": "As F1.",
-  "combos": [
-   [
-    "1D ▲ ▼",
-    "Held back"
-   ]
-  ]
- }
+ "pv:M1": {"style": "Swing, Position",
+  "claim": "Long: holding the market only while Yes cuts its worst fall, at a cost of at most 2 points a year in return for shares and 10 points for crypto (the same share of each market's yearly swings). Short: shorting the market only while Yes beats holding cash, after costs and overnight fees. It changes only at a month-end, so mid-month it can still read Yes during a fall. Some of the years kept back for checking were seen in earlier work, so a pass here counts for less.",
+  "combos": [["1D ▲ crypto", "Untested"], ["1D ▼ crypto", "Untested"], ["1D ▲ shares", "Untested"], ["1D ▼ shares", "Untested"]]},
+ "pv:B1": {"style": "Position",
+  "claim": "Return in the trend's direction, after costs and measured in its usual daily moves, over the next 20 trading days (28 for crypto) beats the days when No.",
+  "combos": [["1D ▲ crypto", "Untested"], ["1D ▼ crypto", "Untested"], ["1D ▲ shares", "Untested"], ["1D ▼ shares", "Untested"], ["forex", "Not enough data"], ["commodities", "Not enough data"]]},
+ "pv:B2": {"style": "Swing, Day",
+  "claim": "Daily: adding Trend to Long-term trend, both in the trade's direction, improves the 10-day return (14 for crypto). 4-hour and 1-hour: return in the trend's direction over the next 10 candles beats random entries at the same time of day. Judged after eToro's costs. On shares the two 4-hour candles of a day are unequal.",
+  "combos": [["1D ▲▼ crypto, shares", "Untested"], ["4h ▲▼ crypto", "Untested · later batch"], ["1h ▲▼ crypto", "Untested · later batch"], ["4h ▲▼ shares", "Forward only"], ["1h ▲▼ shares", "Forward only"], ["commodities, forex", "Not enough data"]]},
+ "pv:B5": {"style": "Position",
+  "claim": "Over the next 60 trading days (84 for crypto), it beats its market (lags it, for shorts) by more than the assets showing No. Short crypto on eToro is a CFD and isn't offered everywhere.",
+  "combos": [["1D ▲▼ crypto", "Untested"], ["1D ▲▼ shares", "Untested"]]},
+ "pv:B6": {"style": "Position",
+  "claim": "Over the next 60 trading days (84 for crypto), it beats the other S&P 500 shares (the other top-100 coins, for crypto), and lags them for shorts, measured in daily moves. Adapted from a 2004 study of shares near their 52-week high by the economists George and Hwang (no link to MarketNavi's George). When price is within 3 daily moves of both its 52-week high and its 52-week low, a scan shows Tight range instead of an arrow.",
+  "combos": [["1D ▲▼ crypto", "Untested"], ["1D ▲▼ shares", "Untested"], ["commodities, forex", "Not enough data"]]},
+ "pv:C1": {"style": "Swing",
+  "claim": "After costs, it beats random entries on the same side of the 200-day average over 5 trading days (7 for crypto). An earlier version of this idea failed its test; this is a changed second version. Shorting bounces in shares failed before, so we expect little edge there. In a funnel, a Yes lasts until 5 No closes in a row.",
+  "combos": [["1D ▲▼ crypto", "Untested"], ["1D ▲▼ shares", "Untested"], ["commodities, forex", "Not enough data"]]},
+ "pv:C2": {"style": "Swing, Position",
+  "claim": "Return in the break's direction, after costs and measured in its usual daily moves, over 20 trading days (28 for crypto) beats random days on the same asset with the same Long-term trend. Expect under half to win: the claim is the size of the wins. An earlier version of this idea failed its test; this is a changed second version.",
+  "combos": [["1D ▲▼ crypto", "Untested"], ["1D ▲▼ shares", "Untested"], ["commodities, forex", "Not enough data"]]},
+ "pv:C3": {"style": "Swing",
+  "claim": "Over 10 trading days (14 for crypto), it beats Fresh breakouts (Fresh breakdowns, for shorts) that had no squeeze first. If it doesn't, it is withdrawn. The first move out of a squeeze is often a fake.",
+  "combos": [["1D ▲▼ crypto", "Untested"], ["1D ▲▼ shares", "Untested"], ["commodities, forex", "Not enough data"]]},
+ "pv:C4": {"style": "Swing",
+  "claim": "After a dip or a breakout on the daily chart, waiting for this chart to turn your way beats buying (or selling) at the next daily open, counting the trades the wait makes you miss.",
+  "combos": [["4h ▲▼ crypto", "Untested"], ["1D ▲▼ crypto, shares", "Untested · later batch"], ["commodities, forex", "Not enough data"]]},
+ "pv:D1": {"style": "Day",
+  "claim": "Return in the trade's direction to the session close, after costs, beats random entries at the same time of day. In play means unusual volume today, so traders are watching it.",
+  "combos": [["15m ▲▼ shares", "Forward only"]]},
+ "pv:D2": {"style": "Day",
+  "claim": "Return in the trade's direction after costs, to the session close (shares) or over the next 8 hours (crypto), beats random entries at the same time of day. For crypto, today starts at 00:00 UTC.",
+  "combos": [["15m ▲▼ crypto, shares", "Forward only"]]},
+ "pv:D3": {"style": "Day",
+  "claim": "Return in the trade's direction over the next 8 hours, after eToro's 1% crypto fee each way, beats random entries at the same time of day. Every flush counts, including ones too fast to act on.",
+  "combos": [["1h ▲▼ crypto", "Forward only"]]},
+ "pv:E1": {"style": "Swing, Position",
+  "claim": "Trades opened outside the 10 days before a report have a smaller worst 5% of 10-day returns, in each direction. For position trades it doesn't avoid the next report during a 60-day hold. In the test, past report dates are estimated, so some are a few days off.",
+  "combos": [["1D shares, for ▲ trades", "Untested"], ["1D shares, for ▼ trades", "Untested"]]},
+ "pv:E2": {"style": "Day",
+  "claim": "Checks our event dates first: event days must show wider ranges. Then: day trades on event days do worse than on other days. CPI and jobs figures come out at 08:30 New York, before the share market opens; rate decisions land at 14:00, mid-session.",
+  "combos": [["1D crypto, shares", "Untested"]]},
+ "pv:E3": {"style": "Swing, Position",
+  "claim": "Breakouts on calmer days (volatility not in its top fifth) do better than breakouts on Expanded days, in each direction. On Expanded days a trader would cut size rather than stop.",
+  "combos": [["1D, for ▲▼ trades · crypto, shares", "Untested"], ["forex", "Not enough data"]]},
+ "pv:E4": {"style": "Swing, Day",
+  "claim": "Over 7 days, a smaller worst move against the trade than when the crowd is on the same side. Waits until our funding history passes its checks.",
+  "combos": [["1D crypto, for ▲ trades", "Held back"], ["1D crypto, for ▼ trades", "Held back"]]},
+ "pv:F1": {"style": "Position",
+  "claim": "Inside a Long-term trend in the trade's direction, the 60-day price return after eToro's overnight fees is better when the interest gap agrees. eToro doesn't pay you the gap; big money follows it.",
+  "combos": [["1D ▲▼ forex", "Held back"]]},
+ "pv:F2": {"style": "Position",
+  "claim": "Inside a Long-term trend in the trade's direction, the 60-day return after costs is better when speculators are not crowded on the same side. The figures are published 3 days late; the test uses release dates.",
+  "combos": [["1D commodities, for ▲ trades", "Held back"], ["1D commodities, for ▼ trades", "Held back"]]},
+ "pv:F3": {"style": "Position",
+  "claim": "Inside a Long-term trend in the trade's direction, the 60-day return after costs is better when supply agrees.",
+  "combos": [["1D ▲▼ oil, gasoline, natural gas", "Held back"]]}
 }

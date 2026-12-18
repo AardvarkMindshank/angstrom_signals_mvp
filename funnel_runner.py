@@ -203,8 +203,8 @@ def run_funnel(store, f: dict, universe: dict[str, dict], evaluate, now: pd.Time
             continue
         began = time.monotonic()
         before = {c: fn.CoinState.from_dict(states[c].to_dict(), n) for c in coins}   # put back if the stage fails
-        plain_doc = stage_doc(f, stage)          # settled for this stage's chart and the funnel's direction
         try:
+            plain_doc = stage_doc(f, stage)      # settled for this stage's chart and the funnel's direction
             tally = {"yes": 0, "no": 0, "unknown": 0}
             stale = 0
             # Commodities and forex have breaks (grain sessions, the CME daily break, weekends) where a close has no
@@ -223,7 +223,8 @@ def run_funnel(store, f: dict, universe: dict[str, dict], evaluate, now: pd.Time
                     if at != cutoff:
                         stale += 1
                     fn.record(states[row["id"]], k, answer, at.isoformat(), row.get("reason"),
-                              flicker=f.get("flicker", True) and k < n - 1)     # the entry stage: one No ends it
+                              flicker=f.get("flicker", True) and k < n - 1,     # the entry stage: one No ends it
+                              holds=(plain_doc.get("holds") or {}).get("closes"))
             store.finish(run_id, {"status": "ok", "finished_at": datetime.now(timezone.utc).isoformat(),
                                   "checked": len(coins), "answers": {**tally, "version": version}})
             store.save_coins(f["id"], version, keep())
@@ -338,16 +339,22 @@ def fair_order(funnels: list[dict]) -> list[dict]:
     other accounts come first (their answers serve more people)."""
     import what_followed
 
+    def first_hash(f):                    # a funnel that can't settle sorts last; it fails on its own later
+        try:
+            return what_followed.logic_hash(stage_doc(f, (f.get("stages") or [{}])[0]))
+        except Exception:
+            return None
+
     use: dict[str, int] = {}
     for f in funnels:
         if f.get("stages"):
-            h = what_followed.logic_hash(stage_doc(f, f["stages"][0]))
+            h = first_hash(f)
             use[h] = use.get(h, 0) + 1
     by_owner: dict[str, list[dict]] = {}
     for f in funnels:
         by_owner.setdefault(str(f.get("owner_id")), []).append(f)
     for owner, mine in by_owner.items():
-        mine.sort(key=lambda f: -use.get(what_followed.logic_hash(stage_doc(f, (f.get("stages") or [{}])[0])), 0))
+        mine.sort(key=lambda f: -use.get(first_hash(f), 0) if first_hash(f) else 0)
     out = []
     for turn in range(max((len(v) for v in by_owner.values()), default=0)):
         out += [mine[turn] for mine in by_owner.values() if turn < len(mine)]

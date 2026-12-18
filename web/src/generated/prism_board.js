@@ -811,7 +811,8 @@ export function prismBoard(component) {
       };
       rs.appendChild(pick(T("Chart"), s.run.charts, s.run.chart, "chart"));
       rs.appendChild(pick(T("Direction"), s.run.directions, s.run.direction, "direction"));
-      if (s.run.direction === "both") rs.appendChild(el("span", "muted", T("▲ long rule · ▼ short rule · tap an answer to see each side")));
+      if (s.run.direction === "both" && !s.run.filter) rs.appendChild(el("span", "muted", T("▲ long rule · ▼ short rule · tap an answer to see each side")));
+      if (s.run.direction === "short" && s.run.short_name) rs.appendChild(el("span", "muted", T("▼ reads as “{name}”", {name: s.run.short_name})));
       body.appendChild(rs);
     }
 
@@ -889,9 +890,12 @@ export function prismBoard(component) {
       s.results.filter((r) => side === "all" || (r.answer === side || r.answer === "both")).forEach((r) => {
         const row = el("tr");
         row.appendChild(el("td", "", r.asset));
-        const [word, cls] = WORD[r.answer] || WORD.unknown;
+        // one side chosen (QA, 19 Dec 2026): its Yes shows its arrow, so a ▼ scan never shows a bare Yes
+        const shown = r.answer === "yes" && s.run && !s.run.filter && (s.run.direction === "short" || s.run.direction === "long")
+          ? s.run.direction : r.answer;
+        const [word, cls] = WORD[shown] || WORD.unknown;
         const ans = el("td", cls, word);
-        ans.title = HOVER[r.answer] || T("Unknown: nothing failed, but some data is missing");
+        ans.title = HOVER[shown] || T("Unknown: nothing failed, but some data is missing");
         if (r.data) { const d = el("span", "ev", r.data.icon); d.title = r.data.hover; d.setAttribute("aria-label", r.data.hover); ans.appendChild(d); }
         if (r.armed) {
           const a = el("span", "armed", "⏭ " + r.armed.left);

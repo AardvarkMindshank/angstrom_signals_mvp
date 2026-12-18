@@ -19,10 +19,11 @@ import prism
 
 
 def board_data() -> dict:
-    lib = prism.demo_sets()
+    lib = prism.legacy_sets()            # the board's own behaviour, on the older Sets it was written for
     saved = [{"id": "cfg1", "kind": "set", "name": "My daily trend", "owner_id": "me",
               "versions": [{"version": 1, "body": lib["demo:ema_up_1d"]}]}]
-    f = fe.template("crypto", "long")
+    import funnel_templates as ft
+    f = {**fe.template("crypto", "long"), "stages": ft.legacy_funnel("trend", "long", "crypto")["stages"]}
     del f["stages"][1]            # four stages (the provided one has five, the most allowed): Add a stage shows
     f["stages"][1]["set_body"]["decision"]["rule"]["eq"] = "fast_below"        # an older version: ⬆ shows
     return fe.board_data(f, fe.board_choices(saved, "me"), lib, {}, True, "f1")
@@ -51,7 +52,9 @@ def main() -> None:
     out.mkdir(parents=True, exist_ok=True)
     (out / "board.html").write_text(page(board_data()))
     (out / "board_night.html").write_text(page(board_data(), night=True))
-    ro = fe.board_data(fe.template("crypto", "long"), {}, {}, {}, False, "p", readonly=True)
+    import funnel_templates as ft
+    ro = fe.board_data({**fe.template("crypto", "long"), "stages": ft.legacy_funnel("trend", "long", "crypto")["stages"]},
+                       {}, {}, {}, False, "p", readonly=True)
     (out / "provided_night.html").write_text(page(ro, night=True))
     print(f"wrote {out / 'board.html'}")
 

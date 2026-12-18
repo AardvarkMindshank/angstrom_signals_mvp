@@ -111,8 +111,8 @@ def test_stages_keep_their_sets_when_the_direction_changes():
     f["direction"] = "short"
     fe.follow_all(f, lib)
     assert f["stages"] == before
-    assert funnel_runner.stage_doc(f, f["stages"][1])["decision"]["rule"] == {"group": "trend",
-                                                                              "outcome": {"eq": "bearish"}}
+    assert funnel_runner.stage_doc(f, f["stages"][1])["decision"]["rule"] == {"group": "pb",
+                                                                              "outcome": {"eq": "pop_down"}}
 
 
 def test_stage_questions():

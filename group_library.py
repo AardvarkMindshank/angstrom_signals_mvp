@@ -134,8 +134,8 @@ def new_groups() -> dict[str, tuple[str, dict]]:
         "Has price dipped hard for a day or two inside a long-term uptrend (or popped inside a downtrend)?",
         [cond("rsi2", "RSI (2)", ref("rsi.level", "1D", length=2)),
          cond("sma200", "200-day average (SMA)", ref("ma.line", "1D", kind="SMA", length=200))],
-        outcomes([("dip_up", "Short dip in uptrend", ALL(f("rsi2", "rsi", lte=10), f("sma200", "position", eq="above"))),
-                  ("pop_down", "Short pop in downtrend",
+        outcomes([("dip_up", "Dip in an uptrend", ALL(f("rsi2", "rsi", lte=10), f("sma200", "position", eq="above"))),
+                  ("pop_down", "Bounce in a downtrend",
                    ALL(f("rsi2", "rsi", gte=90), f("sma200", "position", eq="below")))], "none", "None"),
         "The classic 2 to 5 day entry (Connors): RSI(2) at an extreme against the 200-day trend."))
 
@@ -320,9 +320,9 @@ ABOUT = {
     'starter:trend-1h': ('Day', ['Bullish: score +30 or more', 'Bearish: score −30 or less', 'Otherwise Neutral'],
         'The fastest trend view.',
         'Checked on crypto only, as above.'),
-    'starter:pullback-rsi2': ('Swing', ['Short dip in uptrend: RSI(2) 10 or less, close above the 200-day', 'Short pop in downtrend: RSI(2) 90 or more, close below it', 'Otherwise None'],
+    'starter:pullback-rsi2': ('Swing', ['Dip in an uptrend: RSI(2) 10 or less, close above the 200-day', 'Bounce in a downtrend: RSI(2) 90 or more, close below it', 'Otherwise None'],
         'The classic 2 to 5 day entry (Connors). Fires on 3 to 8% of days.',
-        'The short side has little edge in shares: a reading, not a provided Set.'),
+        'The short side has little edge in shares: it is tested like the long side and provided only where it holds up after costs.'),
     'starter:volatility': ('Swing', ['Expanded: daily move at its 80th percentile or above', 'Squeeze: band width compressed (below its 20th percentile)', 'Otherwise Normal'],
         'Breakouts from quiet markets work better; Expanded warns to cut size. Read Expanded in March 2020, June 2022 and August 2024.',
         ''),

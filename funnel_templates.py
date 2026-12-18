@@ -723,6 +723,12 @@ FUNNEL_MARKET = {k: v[2] for k, v in _table().items()}
 FUNNEL_NOTE = {k: v[4] for k, v in _table().items()}
 
 
+def long_only(kind: str) -> str | None:
+    """Why a provided funnel is offered long only, or None."""
+    import provided
+    return provided.FUNNEL_LONG_ONLY.get(FUNNEL_NAMES.get(kind, ""))
+
+
 def provided_funnel(kind: str, direction: str, market: str | None = None) -> dict:
     """One provided funnel for a direction. Its market is its own (a crypto funnel stays crypto)."""
     import provided
@@ -730,7 +736,8 @@ def provided_funnel(kind: str, direction: str, market: str | None = None) -> dic
     kind = kind if kind in table else next(iter(table))
     name, _style, own, stages, _note = table[kind]
     sets = provided.sets()
-    return {"name": f"{name} {'▲' if direction == 'long' else '▼'}", "direction": direction, "market": own,
+    shown = provided.FUNNEL_SHORT_NAMES.get(name, name) if direction == "short" else name
+    return {"name": f"{shown} {'▲' if direction == 'long' else '▼'}", "direction": direction, "market": own,
             "stages": [{"label": sets[key].get("short_name", sets[key]["name"]) if direction == "short"
                         else sets[key]["name"], "timeframe": chart, "set_body": copy.deepcopy(sets[key]),
                         "set_source": {"provided": key}} for key, chart in stages],

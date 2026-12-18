@@ -53,7 +53,7 @@ def validate(funnel: dict) -> tuple[list[str], list[str]]:
                 doc = st.settle_set(doc, tf, funnel.get("direction") if funnel.get("direction") in st.DIRECTIONS
                                     else "long", market)
             except st.SettleError as e:
-                blocks.append(f"{label}: {e}")
+                blocks.append(f"{label}: {e.words()}")
                 continue
             stage = {**stage, "set_body": doc}
         errors = sg.validate_set(doc)

@@ -25,7 +25,7 @@ ASSETS = [("crypto", "bitcoin", "Bitcoin"), ("crypto", "solana", "Solana"), ("cr
 
 
 def board_data() -> dict:
-    doc = prism.demo_sets()["demo:agree"]
+    doc = prism.legacy_sets()["demo:agree"]
     saved = [{"id": "cfg1", "kind": "set", "name": "COIN leads BTC", "owner_id": "me",
               "versions": [{"version": 1, "body": doc}, {"version": 2, "body": doc}]}]
     choices = pb.set_choices(saved, "me")

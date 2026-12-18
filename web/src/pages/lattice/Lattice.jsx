@@ -380,6 +380,7 @@ export function AboutSet({ about }) {
         <div>
           <div className="rowtitle">{T("What it claims")}</div>
           <p>{about.claim}</p>
+          {about.rule && <p className="m">{about.rule}</p>}
           <div className="rowtitle">{T("Status of each combination")}</div>
           <ul className="latcombos">{(about.combos || []).map(([what, st]) => <li key={what}><span>{what}</span><b>{st}</b></li>)}</ul>
         </div>

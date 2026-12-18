@@ -308,7 +308,8 @@ def _run(db, uid: str, scan: dict, obj: dict, op: str, act: dict) -> dict:
     if left_out:
         title += " · " + i18n.t("checked the first {n} of {total} assets (▶ checks {n} at a time; its schedule checks them all)",
                                 n=prism.MAX_ASSETS, total=prism.MAX_ASSETS + left_out)
-    counts = {a: sum(r["answer"] == a for r in rows) for a in ("yes", "no", "unknown", "long", "short", "both")}
+    import prism_board as pb
+    counts = pb.count_answers(rows)
     if direction == "both" and any("long" in r for r in rows):
         head = f"▲ {counts['long'] + counts['both']} · ▼ {counts['short'] + counts['both']} · No {counts['no']} · ? {counts['unknown']}"
     else:

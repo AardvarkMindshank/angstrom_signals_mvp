@@ -80,9 +80,11 @@ def reachable(state: CoinState, k: int) -> bool:
     return all(s.held for s in state.stages[:k])
 
 
-def record(state: CoinState, k: int, answer: str, at: str, line: str | None = None, flicker: bool = True) -> CoinState:
+def record(state: CoinState, k: int, answer: str, at: str, line: str | None = None, flicker: bool = True,
+           holds: int | None = None) -> CoinState:
     """The answer of stage k at one of its closes. Ignored (returns the state unchanged) when the stage is not
-    reachable; a coin must hold the stages before it to be checked."""
+    reachable; a coin must hold the stages before it to be checked. holds: a Set whose Yes lasts an episode (C1's
+    dip, 19 Dec 2026) keeps holding until that many No closes in a row."""
     if not reachable(state, k):
         return state
     s = state.stages[k]
@@ -98,7 +100,7 @@ def record(state: CoinState, k: int, answer: str, at: str, line: str | None = No
         s.held, s.no_run, s.unknown_run = True, 0, 0
     elif answer == NO:
         s.no_run, s.unknown_run = s.no_run + 1, 0
-        if s.no_run >= (NO_CLOSES_TO_LEAVE if flicker else 1):
+        if s.no_run >= (holds if holds else NO_CLOSES_TO_LEAVE if flicker else 1):
             s.held = False
     else:
         s.unknown_run += 1

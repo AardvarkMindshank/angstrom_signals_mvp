@@ -1023,8 +1023,10 @@ export default function(component) {
     // Until a match is picked the line has no fixed asset yet, so the chosen kind is remembered here; otherwise the
     // redraw after a search would put the list back to "the scanned asset".
     const pending = (window.__latFixedKind || {})[item.key] || "";
-    const shownKind = item.subject ? item.subject.kind : pending;
-    [["", T("📌 the scanned asset")], ["crypto", T("📌 fixed crypto")], ["equity", T("📌 fixed equity")]].forEach(([v, t]) => {
+    const bench = !!(item.subject && item.subject.benchmark);     // the market's benchmark: S&P 500 or Bitcoin (19 Dec 2026)
+    const shownKind = bench ? "benchmark" : item.subject ? item.subject.kind : pending;
+    [["", T("📌 the scanned asset")], ["benchmark", T("📌 its market (S&P 500 or Bitcoin)")], ["crypto", T("📌 fixed crypto")],
+     ["equity", T("📌 fixed equity")]].forEach(([v, t]) => {
       const o = el("option", "", t); o.value = v;
       if (shownKind === v) o.selected = true;
       kind.appendChild(o);
@@ -1032,8 +1034,8 @@ export default function(component) {
     const id = el("input");
     id.size = 12; id.placeholder = T("Name or ticker, then Enter"); id.setAttribute("aria-label", T("Fixed asset for {name}", {name: name}));
     id.title = T("Type a name or ticker and press Enter (or 🔍) to search the market, as in the Watchlist editor.");
-    id.value = item.subject ? item.subject.id : ((state.search || {}).slot === item.key ? state.search.q : "");
-    id.style.display = item.subject || shownKind ? "" : "none";
+    id.value = item.subject && !bench ? item.subject.id : ((state.search || {}).slot === item.key ? state.search.q : "");
+    id.style.display = !bench && (item.subject || shownKind) ? "" : "none";
     const slot = item.key;
     // Market search, as in the Watchlist editor: Python asks CoinGecko (coins) or Yahoo (equities) and sends back
     // matches; picking one fixes the line to that asset (a coin by its CoinGecko id, an equity by its ticker).
@@ -1045,9 +1047,10 @@ export default function(component) {
     const apply = () => {
       window.__latFixedKind = Object.assign(window.__latFixedKind || {}, {[slot]: kind.value});
       if (!kind.value) { delete item.subject; send(); return; }
+      if (kind.value === "benchmark") { item.subject = {benchmark: true}; send(); return; }
       id.style.display = "";
       go.style.display = "";
-      if (item.subject && item.subject.kind !== kind.value) { delete item.subject; id.value = ""; send(); }
+      if (item.subject && (item.subject.benchmark || item.subject.kind !== kind.value)) { delete item.subject; id.value = ""; send(); }
       id.focus();
     };
     kind.addEventListener("change", apply);

@@ -78,7 +78,7 @@ def _docs(args) -> dict:
         return {k: (v["body"], v["name"], "directional") for k, v in queue.items()}
     import prism
 
-    docs = prism.demo_sets()
+    docs = {**prism.legacy_sets(), **prism.demo_sets()}     # the provided Sets are studied once the redesign is final
     keys = args.sets.split(",") if getattr(args, "sets", "") else LIBRARY
     return {k: (docs[k], docs[k]["name"], wf.set_type(k)) for k in keys}
 

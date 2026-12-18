@@ -22,7 +22,7 @@ MAX_ASSETS = 40
 LIVE_WORKERS = 8           # assets checked side by side by ▶ Run now
 ANSWER_TEXT = {"yes": "Yes", "no": "No", "unknown": "Unknown"}
 ANSWER_ICON = {"yes": "✅", "no": "⛔", "unknown": "❔"}
-VALUE_ICON = {"true": "✓", "false": "✗", "unknown": "?"}
+VALUE_ICON = {"true": "✓", "false": "✗", "unknown": "?", "not used here": "–"}
 
 
 # ----------------------------------------------------------------------------------------------- demo Sets
@@ -164,7 +164,7 @@ def row(asset_name: str, result: dict, path: str) -> dict:
     decision = result["decision"]
     available, detail = _availability(result)
     how_sure, text = reason(decision, _missing(result))
-    lines = {l["path"]: f"{VALUE_ICON[l['value']]} {l['reading'] if l['reading'] is not None else 'missing'}"
+    lines = {l["path"]: f"{VALUE_ICON.get(l['value'], '?')} {l['reading'] if l['reading'] is not None else 'missing'}"
              for l in decision["lines"]}
     out = {"asset": asset_name, "answer": decision["answer"], "how_sure": how_sure, "reason": text,
            "available": available, "available_detail": detail, "lines": lines, "path": path}
@@ -253,6 +253,8 @@ def combine(doc: dict, long_row: dict, short_row: dict) -> dict:
     Set says so for both at once (B6); a filter's answer per direction; each side's row kept for the tap-through."""
     a, b = long_row["answer"], short_row["answer"]
     display = doc.get("display") or {}
+    if a == "not_offered" and b == "not_offered":         # never a silent No (code review, 19 Dec 2026)
+        return {**long_row, "long": long_row, "short": short_row}
     if display.get("filter"):
         answer = "per_direction"
     elif a == "yes" and b == "yes":
@@ -267,7 +269,7 @@ def combine(doc: dict, long_row: dict, short_row: dict) -> dict:
         answer = "no"
     base = {k: v for k, v in long_row.items() if k in ("asset", "kind", "id", "path")}
     return {**base, "answer": answer, "long": long_row, "short": short_row,
-            "reason": f"Long: {long_row['reason']} Short: {short_row['reason']}",
+            "reason": f"▲ {long_row['reason']} ▼ {short_row['reason']}",
             "how_sure": long_row["how_sure"] if long_row["how_sure"] == short_row["how_sure"] else "Undecided",
             "available": long_row.get("available"), "available_detail": long_row.get("available_detail"),
             "lines": {}}
@@ -303,6 +305,13 @@ def run_now(doc: dict, assets: list[tuple[str, str, str]], *, live_context, mark
         if direction == "both" and st.direction_mode(doc) == "none":
             direction = "long"                      # a filter reads the same both ways: one answer
         if direction == "both":
+            if live_context is not None:          # one context per asset for both sides (code review, 19 Dec 2026)
+                made, inner = {}, live_context
+
+                def live_context(kind, asset_id, _made=made, _inner=inner):
+                    if (kind, asset_id) not in _made:
+                        _made[(kind, asset_id)] = _inner(kind, asset_id)
+                    return _made[(kind, asset_id)]
             kw = dict(live_context=live_context, market_context=market_context, replay=replay, progress=None,
                       earlier_run=earlier_run, chart=chart)
             longs = run_now(doc, assets, direction="long", **kw)
@@ -319,7 +328,7 @@ def run_now(doc: dict, assets: list[tuple[str, str, str]], *, live_context, mark
             try:
                 plain[market] = st.settle_set(doc, chart, direction, market)
             except st.SettleError as e:
-                refused[market] = str(e)
+                refused[market] = e.words()
         out = [None] * len(assets)
         groups: dict = {}
         for i, (kind, asset_id, name) in enumerate(assets):

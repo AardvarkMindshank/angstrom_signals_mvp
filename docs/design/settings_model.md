@@ -48,7 +48,8 @@ New optional keys in a Set body (`angstrom.set/1`):
     member lines need a field mirror (`fields.py` declares `mirror_of` for pairs such as `to_high_atr`/`to_low_atr`),
     otherwise resolve refuses and Short is greyed ("No short rule").
   - `{"mode": "explicit", "short": [lines]}` — the Set gives its short rule (B6, E4, F1–F3).
-  - `{"mode": "none"}` — a filter; one rule, statuses per direction of the trade it filters (E1–E3, E4, F2 per v2.1).
+  - `{"mode": "none"}` — a filter; one rule, statuses per direction of the trade it filters (E1–E3). E4 and F2 are
+    explicit (a rule per side) and shown as filters (`display.filter`), with statuses per direction.
 - Sequences (THEN boxes) mirror part by part. ANY / NONE boxes mirror line by line.
 
 resolve(set, chart, direction) returns a plain Set with its Groups resolved for the same chart (when they follow it)

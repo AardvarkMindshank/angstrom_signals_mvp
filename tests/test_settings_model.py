@@ -170,6 +170,24 @@ def test_funnel_stage_settles_for_its_chart_direction_and_market():
     assert any("1W" in b for b in blocks)
 
 
+def test_episode_sets_hold_through_no_closes_in_a_funnel():
+    import funnel as fn
+    st_ = fn.CoinState.new(2)
+    fn.record(st_, 0, fn.YES, "2024-01-01T00:00:00+00:00", holds=5)
+    for d in range(2, 6):
+        fn.record(st_, 0, fn.NO, f"2024-01-0{d}T00:00:00+00:00", holds=5)
+    assert st_.stages[0].held
+    fn.record(st_, 0, fn.NO, "2024-01-06T00:00:00+00:00", holds=5)
+    assert not st_.stages[0].held
+    assert SETS["pv:C1"]["holds"] == {"closes": 5}
+
+
+def test_short_funnel_names_and_long_only_funnels():
+    import funnel_templates as ft
+    assert ft.provided_funnel("shares-52-week-high", "short")["name"] == "Shares 52-week low ▼"
+    assert ft.long_only("shares-pullback") and not ft.long_only("crypto-pullback")
+
+
 def test_funnel_stage_chart_list_offers_only_the_sets_charts():
     import funnel_editor as fe
     key, chart = pv.FUNNELS[0][3][0]
@@ -312,3 +330,76 @@ def test_a_confirmed_divergence_is_still_there_one_candle_later():
                 seen += 1
                 assert key(ev) in later, (end, ev["type"])
     assert seen > 0
+
+
+def test_badges_count_each_side_and_never_count_tight_range_as_unknown():
+    import prism_board as pb
+    rows = [{"answer": a} for a in ("short", "short", "short", "short", "no", "tight_range", "long", "not_offered")]
+    c = pb.count_answers(rows)
+    assert (c["yes"], c["no"], c["unknown"], c["down"], c["up"], c["tight_range"]) == (5, 1, 0, 4, 1, 1)
+
+
+def test_rearm_and_latches_run_per_side_and_per_chart():
+    import prism_scans as ps
+    assert ps.latch_key("crypto", "x") == "crypto:x"
+    assert ps.latch_key("crypto", "x", "4h", short=True) == "crypto:x|4h|short"
+    assert ps.asset_of_latch("crypto:x|4h|short") == ("crypto", "x")
+    row = {"kind": "crypto", "id": "x", "asset": "X", "answer": "short", "reason": "",
+           "long": {"answer": "no", "reason": ""}, "short": {"answer": "yes", "reason": ""}}
+    assert set(ps.answers_by_side([row], "both", "4h")) == {"crypto:x|4h", "crypto:x|4h|short"}
+
+
+def test_both_sides_not_offered_is_never_a_silent_no():
+    import prism
+    off = {"asset": "A", "answer": "not_offered", "reason": "No benchmark", "how_sure": "", "kind": "forex", "id": "a"}
+    assert prism.combine(SETS["pv:M1"], off, dict(off))["answer"] == "not_offered"
+
+
+def test_a_new_set_made_from_provided_groups_settles():
+    import copy
+    from signal_groups import validate as v
+    body = pv.groups()["starter:trend"][1]
+    doc = {"schema": "angstrom.set/1", "lineage_version": 3, "score": None, "market_context": [], "name": "Mine",
+           "groups": [{"key": "g", "source": {"alias": "starter:trend"}, "snapshot": copy.deepcopy(body)}],
+           "standalone": [], "decision": {"version": 1, "rule": {"group": "g", "outcome": {"eq": "bullish"}}}}
+    assert st.has_settings(doc, "set") and v.validate_stored_set(doc) == []
+
+
+def test_a_fixed_daily_member_in_a_4h_set_reads_only_its_last_closed_daily_candle():
+    """The look-ahead guard the spec asks for (code review, 19 Dec 2026): a member that keeps its own chart inside a
+    faster Set reads its own last closed candle, never the daily candle still forming at the 4h close."""
+    import pandas as pd
+    import signal_groups as sg
+    from signal_library import DataContext, engine
+    from signal_library import certify as cf
+    from tests.replay_helpers import full_indicators
+
+    daily = full_indicators(cf.synthetic_crypto(days=420, seed=3).histories["1D"].raw)
+    four = full_indicators(cf.synthetic_crypto(days=120, seed=4).histories["1D"].raw)
+    doc = {"schema": "angstrom.set/1", "lineage_version": 3, "score": None, "market_context": [], "name": "Mix",
+           "groups": [], "charts": {"default": "4h", "allowed": ["4h"]}, "direction": {"mode": "mirror"},
+           "standalone": [{"key": "d", "label": "daily", "role": "condition",
+                           "ref": {"id": "ma.position", "version": 1, "timeframe": "1D", "params": {}}},
+                          {"key": "h", "label": "4h", "role": "condition", "chart": "set",
+                           "ref": {"id": "ma.position", "version": 1, "timeframe": "1D", "params": {}}}],
+           "decision": {"version": 1, "rule": {"member": "d", "field": "standard_score", "gte": 0.0}}}
+    plain = st.settle_set(doc, "4h", "long", "crypto")
+    assert [i["ref"]["timeframe"] for i in plain["standalone"]] == ["1D", "4h"]
+
+    def ctx(daily_frame):
+        def load(_k, _a, tf):
+            frame = daily_frame if tf == "1D" else four
+            return {"frame": frame, "session": None, "source": "test"}
+        return DataContext("crypto", "fakecoin", candle_loader=load, now=daily.index[-1] + pd.Timedelta(hours=8))
+
+    closed = daily.assign(forming=False)
+    forming = daily.copy()
+    forming.iloc[-1, forming.columns.get_loc("close")] *= 3          # an extreme price in the candle still forming
+    forming = forming.assign(forming=False)
+    forming.iloc[-1, forming.columns.get_loc("forming")] = True
+    engine.clear_cache()
+    a = sg.evaluate_set(plain, ctx(closed.iloc[:-1]))
+    engine.clear_cache()
+    b = sg.evaluate_set(plain, ctx(forming))
+    pick = lambda r: [(x["key"], x["signal"].get("value"), x["signal"].get("evidence")) for x in r["standalone"]]  # noqa: E731
+    assert a["status"] == b["status"] == "ok" and pick(a)[0] == pick(b)[0]
