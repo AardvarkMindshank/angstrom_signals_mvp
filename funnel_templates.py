@@ -150,7 +150,7 @@ def wavetrend_group(direction: str) -> dict:
         within = WT_WITHIN.get(tf, 10)
         params = {"oscillator": "wavetrend", "left": 5, "right": 5, "min_gap": 5, "max_gap": 60, "active_bars": within}
         members.append({"key": f"div_{tf.lower()}", "label": f"Divergence (WaveTrend, {TF_WORDS[tf]})", "role": "score",
-                        "category": "momentum", "ref": {"id": "ta.divergence", "version": 1, "timeframe": tf,
+                        "category": "momentum", "ref": {"id": "ta.divergence", "version": 2, "timeframe": tf,
                                                         "params": params},
                         "weight": 1, "when_unavailable": "exclude",
                         "transform": {"kind": "events", "version": 1, "within_candles": within,
@@ -500,7 +500,7 @@ def _recent_events_group(signal_id: str, label: str, timeframe: str, direction: 
                   "meaning": f"+1: only upward events in the last {within} candles; -1: only downward; 0: none or both."},
         "members": [{"key": "ev", "label": (f"Divergence (RSI, {word})" if signal_id == "ta.divergence"
                                             else f"{word.capitalize()} {thing}"), "role": "score", "category": "structure",
-                     "ref": {"id": signal_id, "version": 1, "timeframe": timeframe,
+                     "ref": {"id": signal_id, "version": 2 if signal_id == "ta.divergence" else 1, "timeframe": timeframe,
                              "params": {"oscillator": "rsi"} if signal_id == "ta.divergence" else {}},
                      "weight": 1, "when_unavailable": "exclude",
                      "transform": {"kind": "events", "version": 1, "within_candles": within, **ways}}],

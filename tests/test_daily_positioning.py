@@ -16,7 +16,7 @@ def _record(funding, ls=None, start="2023-01-01"):
 
 def _eval(signal_id, record, now, **params):
     ctx = sl.DataContext("crypto", "bitcoin", derivatives_loader=lambda k, a: record, now=now)
-    ref = sl.SignalRef.make(sl.REGISTRY.get(signal_id, 1), "1D", **params)
+    ref = sl.SignalRef.make(sl.REGISTRY.get(signal_id), "1D", **params)
     return sl.evaluate([ref], ctx)[ref.instance_key]
 
 

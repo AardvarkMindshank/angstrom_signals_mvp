@@ -54,6 +54,9 @@ CANDLE_SIGNALS_EXCLUDED = ()
 BENCHMARK_IDS = {"SPY", "bitcoin", "BTC-USD"}      # relative strength's benchmarks: never stood in for by the subject
 
 
+MIN_READINGS = 20     # readings per setting and timeframe before a pass counts (quant review, 19 Dec 2026)
+
+
 @dataclass
 class Dataset:
     name: str
@@ -661,6 +664,7 @@ class Tally:
     statuses: dict = field(default_factory=dict)
     per_dataset: dict = field(default_factory=dict)
     produced_by: dict = field(default_factory=dict)      # each setting tested -> whether it ever gave a reading
+    readings_by: dict = field(default_factory=dict)      # each setting tested -> how many readings it gave (19 Dec)
 
 
 # Settings that change the calculation itself are certified too, not only the defaults (13 Dec 2026): a signal on a
@@ -904,6 +908,7 @@ def certify_dataset(dataset: Dataset, timeframe: str, *, cutoffs: int, pool, tal
             mine = canonical(got[key])
             tally.statuses[got[key].status] = tally.statuses.get(got[key].status, 0) + 1
             tally.produced_by[key] = tally.produced_by.get(key, False) or got[key].status in ("ok", "stale")
+            tally.readings_by[key] = tally.readings_by.get(key, 0) + (got[key].status in ("ok", "stale"))
             tally.checks["reference"] += 1
             if mine != ref_out[key]:
                 tally.failures.append(f"{dataset.name} T={t.isoformat()} reference: "
@@ -1381,10 +1386,14 @@ def run_suite(datasets: list[Dataset], *, indicators: str, cutoffs: int = 50, ti
     for (key, tf), t in sorted(tallies.items()):
         enough = bool(t.per_dataset) and min(t.per_dataset.values()) >= cutoffs
         produced = bool(t.produced_by) and all(t.produced_by.values())      # every setting tested gave a reading
-        ok = not t.failures and enough and produced
+        # 19 Dec 2026 (quant review): a setting must give at least MIN_READINGS readings, so a signal can't pass on
+        # data where it mostly reads "not enough data"
+        thin = {k: n for k, n in t.readings_by.items() if n < MIN_READINGS}
+        ok = not t.failures and enough and produced and not thin
         entry = {
             "algorithm": "certified" if ok else "not_certified",
             "reason": None if ok else (t.failures[0] if t.failures else
+                                       f"too few readings to judge: {thin}" if produced and thin and enough else
                                        "never produced a reading on the test data"
                                        + "".join(f" ({k})" for k, v in t.produced_by.items() if not v)
                                        if not produced else
@@ -1395,6 +1404,7 @@ def run_suite(datasets: list[Dataset], *, indicators: str, cutoffs: int = 50, ti
             "cutoffs": t.cutoffs, "cutoffs_per_dataset": dict(sorted(t.per_dataset.items())),
             "checks": dict(t.checks), "failures": len(t.failures),
             "result_statuses": dict(sorted(t.statuses.items())),
+            "readings_per_setting": dict(sorted(t.readings_by.items())),
         }
         signals.setdefault(key, {})[tf] = entry
     for d in REGISTRY.latest():

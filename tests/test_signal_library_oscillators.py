@@ -26,7 +26,7 @@ def _run(signal_id, frame, tf="1D", frames=None, **params):
     loader = (lambda kind, asset, t: {"frame": frames[t], "session": None, "source": "t"}) if frames else \
         (lambda *a: {"frame": frame, "session": None, "source": "t"})
     ctx = DataContext("crypto", "bitcoin", candle_loader=loader)
-    ref = SignalRef.make(REGISTRY.get(signal_id, 1), tf, **params)
+    ref = SignalRef.make(REGISTRY.get(signal_id), tf, **params)
     return evaluate([ref], ctx)[ref.instance_key]
 
 
@@ -141,7 +141,7 @@ def test_wavetrend_group_counts_timeframes_and_an_unreadable_one_is_unknown(miss
 
     body = ft.wavetrend_group(direction)["snapshot"]
     word = "bullish" if direction == "long" else "bearish"
-    d = REGISTRY.get("ta.divergence", 1)
+    d = REGISTRY.get("ta.divergence", 2)
     per_tf = {}
     for m in body["members"]:
         ref = SignalRef.make(d, m["ref"]["timeframe"], **m["ref"]["params"])

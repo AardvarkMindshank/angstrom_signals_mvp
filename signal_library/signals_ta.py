@@ -139,11 +139,51 @@ def mtf_alignment(ctx, timeframe, params):
 
 # ============================================================================ divergences
 
+# v2 (19 Dec 2026, quant review): the oscillator is worked out inside the signal from the last W closed candles only,
+# so a run over the whole history and a run over the live app's window read identical inputs at the same moment
+# (v1 read the frame's RSI and MACD columns, worked out on whatever history was loaded: AAPL closed at the same price
+# on 15 and 16 May 2023, the two RSI values differed by 3e-10 between runs, and the swing was dated a day apart).
+# W = settle + lookback + max_gap + left + right + near, capped at WINDOW_CAP (the smallest live window: shares on the
+# daily chart hold about 512 candles). With less history than W, all of it is used (both runs then hold all of it).
+OSC_SETTLE = {"rsi": 300, "macd_histogram": 300, "macd_line": 300, "wavetrend": 150}
+WINDOW_CAP = 500
+NEAR = 2
+
+
+def window_len(params: dict) -> int:
+    need = (OSC_SETTLE[params["oscillator"]] + params["lookback"] + params["max_gap"] + params["left"]
+            + params["right"] + NEAR)
+    return min(WINDOW_CAP, need)
+
+
+def _sig9(series):
+    """Rounded to 9 significant figures, so values equal to machine noise compare as a tie (the earlier bar wins)."""
+    import numpy as np
+    arr = series.to_numpy(dtype=float)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        mag = np.where(np.isfinite(arr) & (arr != 0), np.floor(np.log10(np.abs(arr))), 0)
+        out = np.round(arr / 10 ** (mag - 8)) * 10 ** (mag - 8)
+    return series.__class__(np.where(np.isfinite(arr), out, np.nan), index=series.index)
+
+
+def _oscillator(frame, which: str):
+    """The oscillator worked out from this frame's own candles (no columns computed on other history)."""
+    close = frame["close"]
+    if which == "rsi":
+        return ta_core.rsi(close, 14)
+    if which in ("macd_histogram", "macd_line"):
+        line = ta_core.ema(close, 12) - ta_core.ema(close, 26)
+        return line if which == "macd_line" else line - ta_core.ema(line, 9)
+    return _wavetrend_line(frame)
+
+
 def _divergence(ctx, timeframe, params, osc_name, osc_series_fn, minimum=60):
     frame, loaded, failed = closed_candles(ctx, timeframe, minimum)
     if failed:
         return failed
+    frame = frame.iloc[-window_len(params):]
     osc = osc_series_fn(frame)
+    osc = None if osc is None else _sig9(osc)
     if osc is None or osc.dropna().empty:
         return SignalResult(ref={}, subject=ctx.subject, status=INSUFFICIENT, notes=[f"{osc_name} not available."])
     found = sw.divergences(frame["high"], frame["low"], frame["close"], osc, params["left"], params["right"],
@@ -212,10 +252,10 @@ DIV_TEXT = dict(
 # across timeframes" were the same method on a different indicator; the indicator is now a setting. Reading it on
 # several timeframes at once is a Group (the same signal on each timeframe, counted).
 OSCILLATORS = {
-    "rsi": ("RSI(14)", lambda f: f["rsi"] if "rsi" in f.columns else None),
-    "macd_histogram": ("MACD histogram", lambda f: f[_col(f, "MACDh_")] if _col(f, "MACDh_") else None),
-    "macd_line": ("MACD line", lambda f: f[_col(f, "MACD_")] if _col(f, "MACD_") else None),
-    "wavetrend": ("WaveTrend (WT2)", lambda f: _wavetrend_line(f)),
+    "rsi": ("RSI(14)", lambda f: _oscillator(f, "rsi")),
+    "macd_histogram": ("MACD histogram", lambda f: _oscillator(f, "macd_histogram")),
+    "macd_line": ("MACD line", lambda f: _oscillator(f, "macd_line")),
+    "wavetrend": ("WaveTrend (WT2)", lambda f: _oscillator(f, "wavetrend")),
 }
 
 
@@ -224,7 +264,7 @@ def _wavetrend_line(frame):
     return wavetrend(frame)["wt2"]
 
 
-@signal(id="ta.divergence", version=1, name="Divergence", params={
+@signal(id="ta.divergence", version=2, name="Divergence", params={
     **DIV_PARAMS, "oscillator": Param("rsi", "choice", choices=tuple(OSCILLATORS),
                                       doc="the momentum line compared with price swings: RSI(14), the MACD(12,26,9) "
                                           "histogram or line, or the Sonar's WaveTrend")},
@@ -239,7 +279,10 @@ def _wavetrend_line(frame):
     "bearish_ago (and each of regular_bullish_ago, hidden_bullish_ago, regular_bearish_ago, hidden_bearish_ago) = "
     "candles since the latest such divergence still standing was confirmed; `lookback` when there is none. Needs 60 closed "
     "candles (80 with WaveTrend, which takes about 30 to settle). Several "
-    "timeframes at once: a Group of this signal on each timeframe."))
+    "timeframes at once: a Group of this signal on each timeframe. v2 (19 Dec 2026): the oscillator is worked out "
+    "from the last W closed candles only (W = 300 for RSI and MACD, 150 for WaveTrend, plus lookback + max_gap + "
+    "left + right + 2, at most 500; all of the history when there is less), and its values are rounded to 9 "
+    "significant figures before the swings are picked, so the same moment always gives the same swings."))
 def divergence(ctx, timeframe, params):
     name, series = OSCILLATORS[params["oscillator"]]
     # WaveTrend needs about 30 candles to settle and two swings can be 60 apart: 80 candles, as the old

@@ -9,7 +9,7 @@
       "label": "Divergence (RSI, 4-hour)",
       "ref": {
         "id": "ta.divergence",
-        "version": 1,
+        "version": 2,
         "timeframe": "4h",
         "params": {
           "left": 5,
@@ -29,7 +29,7 @@
       "label": "Divergence (MACD histogram, 4-hour)",
       "ref": {
         "id": "ta.divergence",
-        "version": 1,
+        "version": 2,
         "timeframe": "4h",
         "params": {
           "left": 5,

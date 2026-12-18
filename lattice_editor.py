@@ -403,7 +403,7 @@ def display_name(member: dict) -> str:
     sid = member.get("id")
     if sid in SHORT:
         try:
-            d = sl.REGISTRY.get(sid, member.get("version") or 1)
+            d = sl.REGISTRY.get(sid, member.get("version")) if member.get("version") else sl.REGISTRY.get(sid)
             params = {k: p.default for k, p in d.params.items()} | dict(member.get("params") or {})
             return SHORT[sid](params)
         except (KeyError, TypeError):

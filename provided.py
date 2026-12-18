@@ -67,7 +67,7 @@ def _rsi_divergence() -> dict:
     doc = gl.body(
         "Recent RSI divergence", "Was there an RSI divergence in the last 3 candles, and which way?",
         [{"key": m, "label": "Divergence (RSI)", "role": "condition",
-          "ref": {"id": "ta.divergence", "version": 1, "timeframe": "1h", "params": {"oscillator": "rsi"}}}],
+          "ref": {"id": "ta.divergence", "version": 2, "timeframe": "1h", "params": {"oscillator": "rsi"}}}],
         gl.outcomes([("both", "Both ways", gl.ALL(hit(["regular_bullish", "hidden_bullish"]),
                                                     hit(["regular_bearish", "hidden_bearish"]))),
                      ("regular_bullish", "Regular bullish", hit(["regular_bullish"])),

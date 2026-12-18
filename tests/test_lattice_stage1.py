@@ -244,7 +244,7 @@ def test_15b_unknown_cannot_be_tested_and_conditions_and_status_are_checked():
         {"count_at_least": 1, "of": [{"group": "g", "status": {"eq": "ok"}}]},
     ]
     div = {"key": "div", "label": "div", "role": "condition",
-           "ref": {"id": "ta.divergence", "version": 1, "timeframe": "1D", "params": {}}}
+           "ref": {"id": "ta.divergence", "version": 2, "timeframe": "1D", "params": {}}}
     errors = sg.validate_set(_set({"g": g}, [div], {"member": "div", "events": {"within_candles": 3}}))
     assert any("within_candles is not available" in e for e in errors), errors
     assert not sg.validate_set(_set({"g": g}, [div], {"member": "div", "events": {"direction": "bullish"}}))
@@ -359,7 +359,7 @@ def test_18_type_mismatches_and_missing_fields_are_refused():
         ("trend.direction@1", None, {"eq": "sideways"}, "is one of"),
         ("rsi.level@1", "rsi_value", {"gte": 50}, "not a readable field"),
         ("rsi.level@1", None, {"gte": 50}, "name a field"),
-        ("ta.divergence@1", None, {"eq": "x"}, "use an events filter"),
+        ("ta.divergence@2", None, {"eq": "x"}, "use an events filter"),
         ("rsi.level@1", "rsi", {"events": {"direction": "bullish"}}, "not a list of events"),
     ]
     for key, path, rule, words in cases:

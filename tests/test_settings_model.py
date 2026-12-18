@@ -1,6 +1,7 @@
 """Settings model (docs/design/settings_model.md): direction and chart as settings, settled before the engine runs."""
 
 import copy
+import json
 
 import pytest
 
@@ -245,3 +246,28 @@ def test_upside_down_trend_never_reads_the_same_way():
     positions = list(range(380, 420, 2))
     up, down = _labels("starter:trend", raw, positions), _labels("starter:trend", _flip(raw), positions)
     assert not [(a, b) for a, b in zip(up, down) if a == b and a in ("bullish", "bearish")]
+
+
+def test_divergence_reads_the_same_on_a_whole_history_and_on_the_live_window():
+    """ta.divergence v2 (19 Dec 2026, quant review): the oscillator is worked out on the last W candles only, so a
+    run with more history before it gives exactly the same swings."""
+    import pandas as pd
+    import signal_library as sl
+    from signal_library import certify as cf
+    from tests.replay_helpers import full_indicators
+    raw = cf.synthetic_crypto(days=900, seed=7).histories["1D"].raw
+    out = []
+    for start in (0, 300):
+        frame = full_indicators(raw.iloc[start:])
+        data = {"frame": frame.assign(forming=False), "session": None, "source": "test"}
+        ctx = sl.DataContext("crypto", "x", candle_loader=lambda k, a, tf, d=data: d, now=frame.index[-1] + pd.Timedelta(days=1))
+        for osc in ("rsi", "wavetrend", "macd_histogram"):
+            ref = sl.SignalRef.make(sl.REGISTRY.get("ta.divergence"), "1D", oscillator=osc)
+            sl.engine.clear_cache()
+            r = sl.evaluate([ref], ctx)[ref.instance_key]
+            out.append((start, osc, r.status, json.dumps(r.value, sort_keys=True, default=str)))
+    by = {}
+    for start, osc, status, value in out:
+        by.setdefault(osc, []).append((status, value))
+    for osc, (a, b) in by.items():
+        assert a[0] == "ok" and a == b, osc

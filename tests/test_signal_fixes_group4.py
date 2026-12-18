@@ -30,7 +30,7 @@ def _run(signal_id, frame, *, change=None, **params):
     sl.engine.clear_cache()
     ctx = sl.DataContext("crypto", "test-coin", now=frame.index[-1] + pd.Timedelta(days=2),
                          candle_loader=lambda k, a, tf: {"frame": full, "source": "test"})
-    ref = SignalRef.make(sl.REGISTRY.get(signal_id, 1), "1D", **params)
+    ref = SignalRef.make(sl.REGISTRY.get(signal_id), "1D", **params)
     return sl.evaluate([ref], ctx)[ref.instance_key]
 
 

@@ -193,7 +193,7 @@
         "source_config": "starter:reversal-evidence",
         "source_version": 1,
         "source_owner": null,
-        "content_sha256": "89b61bb8b5c94d9e29e56dda562992d06b9e952d9bd0722c3b7671c35bdd8dce",
+        "content_sha256": "787a83c144b870c8eca06457cab536d7cd36a569c9ac08bf1313ceb7d08e9547",
         "captured_at": "2026-11-03T00:00:00Z",
         "audience_ceiling": "public",
         "computed_by": "server"
@@ -209,7 +209,7 @@
             "label": "Divergence (RSI, 4-hour)",
             "ref": {
               "id": "ta.divergence",
-              "version": 1,
+              "version": 2,
               "timeframe": "4h",
               "params": {
                 "left": 5,
@@ -229,7 +229,7 @@
             "label": "Divergence (MACD histogram, 4-hour)",
             "ref": {
               "id": "ta.divergence",
-              "version": 1,
+              "version": 2,
               "timeframe": "4h",
               "params": {
                 "left": 5,
