@@ -1,0 +1,2862 @@
+[
+ {
+  "pair": "1INCHUPUSDT",
+  "day": "2021-05-19",
+  "change": -0.96
+ },
+ {
+  "pair": "1INCHUPUSDT",
+  "day": "2021-10-27",
+  "change": 1.453
+ },
+ {
+  "pair": "AAVEDOWNUSDT",
+  "day": "2021-04-07",
+  "change": 14722.304
+ },
+ {
+  "pair": "AAVEDOWNUSDT",
+  "day": "2021-05-19",
+  "change": 1.294
+ },
+ {
+  "pair": "AAVEUPUSDT",
+  "day": "2021-04-18",
+  "change": -0.772
+ },
+ {
+  "pair": "AAVEUPUSDT",
+  "day": "2021-05-19",
+  "change": -0.837
+ },
+ {
+  "pair": "ADABTC",
+  "day": "2017-12-14",
+  "change": 0.895
+ },
+ {
+  "pair": "ADADOWNUSDT",
+  "day": "2021-04-08",
+  "change": 10564.163
+ },
+ {
+  "pair": "ADADOWNUSDT",
+  "day": "2021-05-19",
+  "change": -0.754
+ },
+ {
+  "pair": "ADAUPUSDT",
+  "day": "2023-07-13",
+  "change": 0.795
+ },
+ {
+  "pair": "ADXBTC",
+  "day": "2020-07-29",
+  "change": 0.788
+ },
+ {
+  "pair": "ADXBTC",
+  "day": "2021-10-29",
+  "change": 1.125
+ },
+ {
+  "pair": "ADXUSDT",
+  "day": "2023-01-23",
+  "change": 0.758
+ },
+ {
+  "pair": "AEURUSDT",
+  "day": "2023-12-05",
+  "change": 1.667
+ },
+ {
+  "pair": "AIONBTC",
+  "day": "2021-11-25",
+  "change": 0.811
+ },
+ {
+  "pair": "AIONUSDT",
+  "day": "2021-11-25",
+  "change": 0.863
+ },
+ {
+  "pair": "ALPACAUSDT",
+  "day": "2024-08-22",
+  "change": 0.772
+ },
+ {
+  "pair": "ALPINEBTC",
+  "day": "2022-05-13",
+  "change": 1.009
+ },
+ {
+  "pair": "ALPINEUSDT",
+  "day": "2022-05-13",
+  "change": 1.021
+ },
+ {
+  "pair": "AMBBTC",
+  "day": "2022-09-08",
+  "change": 1.642
+ },
+ {
+  "pair": "AMPUSDT",
+  "day": "2024-03-12",
+  "change": 0.873
+ },
+ {
+  "pair": "ANCBTC",
+  "day": "2022-05-14",
+  "change": 1.778
+ },
+ {
+  "pair": "ANCBTC",
+  "day": "2022-05-22",
+  "change": 0.869
+ },
+ {
+  "pair": "ANCBTC",
+  "day": "2022-05-23",
+  "change": 2.533
+ },
+ {
+  "pair": "ANCUSDT",
+  "day": "2022-05-14",
+  "change": 1.832
+ },
+ {
+  "pair": "ANCUSDT",
+  "day": "2022-05-22",
+  "change": 0.909
+ },
+ {
+  "pair": "ANCUSDT",
+  "day": "2022-05-23",
+  "change": 2.386
+ },
+ {
+  "pair": "APPCBTC",
+  "day": "2018-01-06",
+  "change": 1.098
+ },
+ {
+  "pair": "APPCBTC",
+  "day": "2020-02-15",
+  "change": 0.76
+ },
+ {
+  "pair": "ARNBTC",
+  "day": "2017-12-17",
+  "change": 0.775
+ },
+ {
+  "pair": "ARNBTC",
+  "day": "2018-01-05",
+  "change": 4.134
+ },
+ {
+  "pair": "ARPABTC",
+  "day": "2020-07-09",
+  "change": 0.819
+ },
+ {
+  "pair": "ARPAUSDT",
+  "day": "2020-07-09",
+  "change": 0.758
+ },
+ {
+  "pair": "ASTBTC",
+  "day": "2020-08-12",
+  "change": 1.056
+ },
+ {
+  "pair": "ASTBTC",
+  "day": "2020-08-17",
+  "change": 0.788
+ },
+ {
+  "pair": "ASTBTC",
+  "day": "2022-07-11",
+  "change": 0.783
+ },
+ {
+  "pair": "ATABTC",
+  "day": "2021-08-25",
+  "change": 1.43
+ },
+ {
+  "pair": "ATAUSDT",
+  "day": "2021-08-25",
+  "change": 1.504
+ },
+ {
+  "pair": "ATMBTC",
+  "day": "2021-05-12",
+  "change": 0.885
+ },
+ {
+  "pair": "ATMBTC",
+  "day": "2021-05-15",
+  "change": 0.919
+ },
+ {
+  "pair": "ATMUSDT",
+  "day": "2021-05-15",
+  "change": 0.804
+ },
+ {
+  "pair": "AVAXBTC",
+  "day": "2021-02-10",
+  "change": 0.785
+ },
+ {
+  "pair": "BADGERUSDT",
+  "day": "2023-11-09",
+  "change": 0.78
+ },
+ {
+  "pair": "BAKEBTC",
+  "day": "2022-03-31",
+  "change": 0.931
+ },
+ {
+  "pair": "BAKEUSDT",
+  "day": "2022-03-31",
+  "change": 0.868
+ },
+ {
+  "pair": "BAKEUSDT",
+  "day": "2023-12-05",
+  "change": 0.774
+ },
+ {
+  "pair": "BANDBTC",
+  "day": "2020-03-10",
+  "change": 0.778
+ },
+ {
+  "pair": "BANDBTC",
+  "day": "2022-11-03",
+  "change": 1.295
+ },
+ {
+  "pair": "BANDUSDT",
+  "day": "2020-03-10",
+  "change": 0.768
+ },
+ {
+  "pair": "BANDUSDT",
+  "day": "2022-11-03",
+  "change": 1.286
+ },
+ {
+  "pair": "BCCBTC",
+  "day": "2017-08-07",
+  "change": 0.783
+ },
+ {
+  "pair": "BCCBTC",
+  "day": "2017-08-17",
+  "change": 2.137
+ },
+ {
+  "pair": "BCDBTC",
+  "day": "2018-01-13",
+  "change": 3.716
+ },
+ {
+  "pair": "BCDBTC",
+  "day": "2018-01-17",
+  "change": 0.901
+ },
+ {
+  "pair": "BCDBTC",
+  "day": "2021-04-07",
+  "change": 0.96
+ },
+ {
+  "pair": "BCHUPUSDT",
+  "day": "2021-05-05",
+  "change": 1.514
+ },
+ {
+  "pair": "BCHUPUSDT",
+  "day": "2021-05-19",
+  "change": -0.941
+ },
+ {
+  "pair": "BCNBTC",
+  "day": "2018-05-09",
+  "change": -0.828
+ },
+ {
+  "pair": "BEARUSDT",
+  "day": "2020-03-12",
+  "change": 1.16
+ },
+ {
+  "pair": "BELBTC",
+  "day": "2022-05-29",
+  "change": 0.814
+ },
+ {
+  "pair": "BELUSDT",
+  "day": "2022-05-29",
+  "change": 0.851
+ },
+ {
+  "pair": "BETAUSDT",
+  "day": "2024-06-27",
+  "change": 0.755
+ },
+ {
+  "pair": "BNBBEARUSDT",
+  "day": "2020-03-12",
+  "change": 1.273
+ },
+ {
+  "pair": "BNBBTC",
+  "day": "2017-08-13",
+  "change": 0.84
+ },
+ {
+  "pair": "BNBBULLUSDT",
+  "day": "2020-03-12",
+  "change": -0.884
+ },
+ {
+  "pair": "BNBDOWNUSDT",
+  "day": "2021-02-20",
+  "change": 0.767
+ },
+ {
+  "pair": "BNBDOWNUSDT",
+  "day": "2021-04-14",
+  "change": 106943.441
+ },
+ {
+  "pair": "BNBUPUSDT",
+  "day": "2021-02-19",
+  "change": 1.164
+ },
+ {
+  "pair": "BNXBTC",
+  "day": "2023-02-22",
+  "change": -0.991
+ },
+ {
+  "pair": "BNXUSDT",
+  "day": "2023-02-22",
+  "change": -0.991
+ },
+ {
+  "pair": "BONDBTC",
+  "day": "2022-07-16",
+  "change": 1.117
+ },
+ {
+  "pair": "BONDBTC",
+  "day": "2023-10-14",
+  "change": 0.969
+ },
+ {
+  "pair": "BONDBTC",
+  "day": "2023-12-24",
+  "change": 0.804
+ },
+ {
+  "pair": "BONDUSDT",
+  "day": "2022-07-16",
+  "change": 1.158
+ },
+ {
+  "pair": "BONDUSDT",
+  "day": "2023-10-14",
+  "change": 0.975
+ },
+ {
+  "pair": "BONDUSDT",
+  "day": "2023-12-24",
+  "change": 0.76
+ },
+ {
+  "pair": "BRDBTC",
+  "day": "2021-11-24",
+  "change": 6.241
+ },
+ {
+  "pair": "BSWUSDT",
+  "day": "2022-04-01",
+  "change": 1.273
+ },
+ {
+  "pair": "BTCSTBTC",
+  "day": "2021-03-19",
+  "change": -0.87
+ },
+ {
+  "pair": "BTCSTBTC",
+  "day": "2021-10-06",
+  "change": 0.801
+ },
+ {
+  "pair": "BTCSTBTC",
+  "day": "2022-07-30",
+  "change": 0.888
+ },
+ {
+  "pair": "BTCSTUSDT",
+  "day": "2021-03-19",
+  "change": -0.871
+ },
+ {
+  "pair": "BTCSTUSDT",
+  "day": "2021-10-06",
+  "change": 0.945
+ },
+ {
+  "pair": "BTCSTUSDT",
+  "day": "2022-07-30",
+  "change": 0.878
+ },
+ {
+  "pair": "BTGBTC",
+  "day": "2017-11-11",
+  "change": 1.585
+ },
+ {
+  "pair": "BTGBTC",
+  "day": "2020-01-14",
+  "change": 0.895
+ },
+ {
+  "pair": "BTSBTC",
+  "day": "2021-01-29",
+  "change": 1.111
+ },
+ {
+  "pair": "BTSUSDT",
+  "day": "2021-01-29",
+  "change": 1.171
+ },
+ {
+  "pair": "BTTUSDT",
+  "day": "2021-02-08",
+  "change": 1.147
+ },
+ {
+  "pair": "BULLUSDT",
+  "day": "2020-03-12",
+  "change": -0.842
+ },
+ {
+  "pair": "BURGERUSDT",
+  "day": "2021-05-24",
+  "change": 0.862
+ },
+ {
+  "pair": "C98BTC",
+  "day": "2021-07-24",
+  "change": 1.647
+ },
+ {
+  "pair": "C98USDT",
+  "day": "2021-07-24",
+  "change": 1.697
+ },
+ {
+  "pair": "CDTBTC",
+  "day": "2021-08-31",
+  "change": 1.0
+ },
+ {
+  "pair": "CFXBTC",
+  "day": "2021-09-18",
+  "change": 1.365
+ },
+ {
+  "pair": "CFXBTC",
+  "day": "2023-01-26",
+  "change": 0.927
+ },
+ {
+  "pair": "CFXUSDT",
+  "day": "2021-09-18",
+  "change": 1.41
+ },
+ {
+  "pair": "CFXUSDT",
+  "day": "2023-01-26",
+  "change": 0.915
+ },
+ {
+  "pair": "CHZBTC",
+  "day": "2021-03-12",
+  "change": 1.055
+ },
+ {
+  "pair": "CHZUSDT",
+  "day": "2021-03-12",
+  "change": 1.034
+ },
+ {
+  "pair": "CNDBTC",
+  "day": "2017-12-18",
+  "change": 0.858
+ },
+ {
+  "pair": "CNDBTC",
+  "day": "2018-01-18",
+  "change": 1.14
+ },
+ {
+  "pair": "CNDBTC",
+  "day": "2022-03-04",
+  "change": 3.333
+ },
+ {
+  "pair": "COCOSUSDT",
+  "day": "2021-01-15",
+  "change": 1.082
+ },
+ {
+  "pair": "COCOSUSDT",
+  "day": "2021-01-23",
+  "change": 1294.396
+ },
+ {
+  "pair": "COCOSUSDT",
+  "day": "2021-11-19",
+  "change": 1.257
+ },
+ {
+  "pair": "COCOSUSDT",
+  "day": "2021-11-20",
+  "change": 1.721
+ },
+ {
+  "pair": "COCOSUSDT",
+  "day": "2022-11-26",
+  "change": 1.076
+ },
+ {
+  "pair": "COCOSUSDT",
+  "day": "2023-02-18",
+  "change": 0.762
+ },
+ {
+  "pair": "COSBTC",
+  "day": "2019-08-07",
+  "change": 0.893
+ },
+ {
+  "pair": "COSBTC",
+  "day": "2021-12-03",
+  "change": 1.163
+ },
+ {
+  "pair": "COSUSDT",
+  "day": "2019-08-07",
+  "change": 0.927
+ },
+ {
+  "pair": "COSUSDT",
+  "day": "2021-12-03",
+  "change": 1.039
+ },
+ {
+  "pair": "CTSIBTC",
+  "day": "2021-02-10",
+  "change": 1.696
+ },
+ {
+  "pair": "CTSIUSDT",
+  "day": "2021-02-10",
+  "change": 1.614
+ },
+ {
+  "pair": "CTSIUSDT",
+  "day": "2021-04-04",
+  "change": 0.755
+ },
+ {
+  "pair": "CTSIUSDT",
+  "day": "2021-05-08",
+  "change": 0.757
+ },
+ {
+  "pair": "CTXCBTC",
+  "day": "2021-12-03",
+  "change": 2.064
+ },
+ {
+  "pair": "CTXCUSDT",
+  "day": "2021-01-08",
+  "change": 0.797
+ },
+ {
+  "pair": "CTXCUSDT",
+  "day": "2021-12-03",
+  "change": 1.909
+ },
+ {
+  "pair": "CVCBTC",
+  "day": "2020-11-09",
+  "change": 0.979
+ },
+ {
+  "pair": "CVCBTC",
+  "day": "2021-01-07",
+  "change": 0.86
+ },
+ {
+  "pair": "CVCBTC",
+  "day": "2021-09-04",
+  "change": 1.408
+ },
+ {
+  "pair": "CVCUSDT",
+  "day": "2020-11-09",
+  "change": 0.951
+ },
+ {
+  "pair": "CVCUSDT",
+  "day": "2021-01-07",
+  "change": 0.97
+ },
+ {
+  "pair": "CVCUSDT",
+  "day": "2021-09-04",
+  "change": 1.397
+ },
+ {
+  "pair": "CVPUSDT",
+  "day": "2022-10-16",
+  "change": 1.065
+ },
+ {
+  "pair": "CVPUSDT",
+  "day": "2024-07-25",
+  "change": 1.094
+ },
+ {
+  "pair": "CYBERBTC",
+  "day": "2023-08-29",
+  "change": 0.85
+ },
+ {
+  "pair": "CYBERUSDT",
+  "day": "2023-08-29",
+  "change": 0.959
+ },
+ {
+  "pair": "DARBTC",
+  "day": "2022-04-28",
+  "change": 0.783
+ },
+ {
+  "pair": "DARUSDT",
+  "day": "2022-04-28",
+  "change": 0.799
+ },
+ {
+  "pair": "DATABTC",
+  "day": "2020-03-19",
+  "change": 2.793
+ },
+ {
+  "pair": "DATABTC",
+  "day": "2023-12-19",
+  "change": 0.937
+ },
+ {
+  "pair": "DATAUSDT",
+  "day": "2023-12-19",
+  "change": 0.903
+ },
+ {
+  "pair": "DCRBTC",
+  "day": "2022-08-05",
+  "change": 0.933
+ },
+ {
+  "pair": "DCRUSDT",
+  "day": "2022-08-05",
+  "change": 0.996
+ },
+ {
+  "pair": "DEGOUSDT",
+  "day": "2021-03-13",
+  "change": 0.751
+ },
+ {
+  "pair": "DENTUSDT",
+  "day": "2021-02-11",
+  "change": 1.491
+ },
+ {
+  "pair": "DEXEUSDT",
+  "day": "2021-07-24",
+  "change": 1.724
+ },
+ {
+  "pair": "DFUSDT",
+  "day": "2022-10-22",
+  "change": 0.908
+ },
+ {
+  "pair": "DGDBTC",
+  "day": "2018-02-02",
+  "change": 0.82
+ },
+ {
+  "pair": "DIABTC",
+  "day": "2022-05-18",
+  "change": 0.976
+ },
+ {
+  "pair": "DIAUSDT",
+  "day": "2022-05-18",
+  "change": 0.862
+ },
+ {
+  "pair": "DLTBTC",
+  "day": "2019-01-14",
+  "change": 1.142
+ },
+ {
+  "pair": "DLTBTC",
+  "day": "2020-12-26",
+  "change": 0.77
+ },
+ {
+  "pair": "DNTBTC",
+  "day": "2020-11-05",
+  "change": 1.016
+ },
+ {
+  "pair": "DNTBTC",
+  "day": "2020-11-06",
+  "change": 0.767
+ },
+ {
+  "pair": "DNTBTC",
+  "day": "2020-11-08",
+  "change": 1.342
+ },
+ {
+  "pair": "DNTBTC",
+  "day": "2021-01-07",
+  "change": 2.105
+ },
+ {
+  "pair": "DNTBTC",
+  "day": "2022-04-03",
+  "change": 0.768
+ },
+ {
+  "pair": "DNTUSDT",
+  "day": "2021-01-07",
+  "change": 2.278
+ },
+ {
+  "pair": "DNTUSDT",
+  "day": "2022-04-03",
+  "change": 0.794
+ },
+ {
+  "pair": "DOGEBTC",
+  "day": "2021-01-28",
+  "change": 3.4
+ },
+ {
+  "pair": "DOGEBTC",
+  "day": "2021-04-16",
+  "change": 1.059
+ },
+ {
+  "pair": "DOGEUSDT",
+  "day": "2021-01-02",
+  "change": 0.853
+ },
+ {
+  "pair": "DOGEUSDT",
+  "day": "2021-01-28",
+  "change": 3.924
+ },
+ {
+  "pair": "DOGEUSDT",
+  "day": "2021-04-16",
+  "change": 1.004
+ },
+ {
+  "pair": "DOTDOWNUSDT",
+  "day": "2021-04-07",
+  "change": 13607.613
+ },
+ {
+  "pair": "DOTDOWNUSDT",
+  "day": "2021-05-19",
+  "change": -0.946
+ },
+ {
+  "pair": "DOTDOWNUSDT",
+  "day": "2021-06-21",
+  "change": 0.878
+ },
+ {
+  "pair": "DOTDOWNUSDT",
+  "day": "2021-10-22",
+  "change": 102984.507
+ },
+ {
+  "pair": "DOTUPUSDT",
+  "day": "2020-12-28",
+  "change": 0.787
+ },
+ {
+  "pair": "DOTUPUSDT",
+  "day": "2021-01-14",
+  "change": 0.75
+ },
+ {
+  "pair": "DOTUPUSDT",
+  "day": "2021-05-19",
+  "change": -0.815
+ },
+ {
+  "pair": "DREPBTC",
+  "day": "2020-05-25",
+  "change": 0.846
+ },
+ {
+  "pair": "DREPBTC",
+  "day": "2021-04-02",
+  "change": 101.085
+ },
+ {
+  "pair": "DREPBTC",
+  "day": "2021-11-20",
+  "change": 0.787
+ },
+ {
+  "pair": "DREPBTC",
+  "day": "2023-05-16",
+  "change": 0.96
+ },
+ {
+  "pair": "DREPUSDT",
+  "day": "2020-05-25",
+  "change": 0.935
+ },
+ {
+  "pair": "DREPUSDT",
+  "day": "2021-04-02",
+  "change": 106.578
+ },
+ {
+  "pair": "DREPUSDT",
+  "day": "2021-11-20",
+  "change": 0.851
+ },
+ {
+  "pair": "DREPUSDT",
+  "day": "2023-05-16",
+  "change": 0.954
+ },
+ {
+  "pair": "ELFBTC",
+  "day": "2020-09-10",
+  "change": 1.383
+ },
+ {
+  "pair": "ENGBTC",
+  "day": "2017-12-25",
+  "change": 0.755
+ },
+ {
+  "pair": "ENJBTC",
+  "day": "2019-02-25",
+  "change": 1.153
+ },
+ {
+  "pair": "ENJBTC",
+  "day": "2019-03-08",
+  "change": 1.062
+ },
+ {
+  "pair": "EOSBEARUSDT",
+  "day": "2020-03-12",
+  "change": 1.203
+ },
+ {
+  "pair": "EOSBULLUSDT",
+  "day": "2020-03-12",
+  "change": -0.904
+ },
+ {
+  "pair": "EOSDOWNUSDT",
+  "day": "2021-05-12",
+  "change": 1.081
+ },
+ {
+  "pair": "EOSUPUSDT",
+  "day": "2021-05-05",
+  "change": 0.88
+ },
+ {
+  "pair": "EOSUPUSDT",
+  "day": "2021-05-06",
+  "change": 0.752
+ },
+ {
+  "pair": "EOSUPUSDT",
+  "day": "2021-05-11",
+  "change": 1.344
+ },
+ {
+  "pair": "ETHBEARUSDT",
+  "day": "2020-03-12",
+  "change": 1.27
+ },
+ {
+  "pair": "ETHBULLUSDT",
+  "day": "2020-03-12",
+  "change": -0.9
+ },
+ {
+  "pair": "ETHDOWNUSDT",
+  "day": "2021-07-09",
+  "change": 111948.153
+ },
+ {
+  "pair": "ETHUPUSDT",
+  "day": "2021-05-19",
+  "change": -0.789
+ },
+ {
+  "pair": "EVXBTC",
+  "day": "2019-03-25",
+  "change": 1.518
+ },
+ {
+  "pair": "FARMBTC",
+  "day": "2021-12-28",
+  "change": 0.755
+ },
+ {
+  "pair": "FARMUSDT",
+  "day": "2024-04-07",
+  "change": 0.971
+ },
+ {
+  "pair": "FIDABTC",
+  "day": "2022-11-20",
+  "change": 1.789
+ },
+ {
+  "pair": "FIDAUSDT",
+  "day": "2022-11-20",
+  "change": 1.7
+ },
+ {
+  "pair": "FILDOWNUSDT",
+  "day": "2021-05-19",
+  "change": 0.811
+ },
+ {
+  "pair": "FILDOWNUSDT",
+  "day": "2021-06-21",
+  "change": 0.92
+ },
+ {
+  "pair": "FILUPUSDT",
+  "day": "2020-10-25",
+  "change": 0.904
+ },
+ {
+  "pair": "FILUPUSDT",
+  "day": "2021-02-09",
+  "change": 1.066
+ },
+ {
+  "pair": "FILUPUSDT",
+  "day": "2021-03-17",
+  "change": 0.788
+ },
+ {
+  "pair": "FIOUSDT",
+  "day": "2024-02-09",
+  "change": 0.762
+ },
+ {
+  "pair": "FIROBTC",
+  "day": "2022-07-14",
+  "change": 1.806
+ },
+ {
+  "pair": "FIROUSDT",
+  "day": "2022-07-14",
+  "change": 1.837
+ },
+ {
+  "pair": "FISBTC",
+  "day": "2021-08-05",
+  "change": 1.094
+ },
+ {
+  "pair": "FISUSDT",
+  "day": "2021-08-05",
+  "change": 1.161
+ },
+ {
+  "pair": "FORBTC",
+  "day": "2021-08-19",
+  "change": 0.853
+ },
+ {
+  "pair": "FORTHBTC",
+  "day": "2022-07-29",
+  "change": 0.913
+ },
+ {
+  "pair": "FORTHUSDT",
+  "day": "2022-07-29",
+  "change": 0.921
+ },
+ {
+  "pair": "FTTUSDT",
+  "day": "2022-11-08",
+  "change": -0.751
+ },
+ {
+  "pair": "FTTUSDT",
+  "day": "2023-11-10",
+  "change": 0.967
+ },
+ {
+  "pair": "FUELBTC",
+  "day": "2017-12-27",
+  "change": 0.761
+ },
+ {
+  "pair": "FUNUSDT",
+  "day": "2023-12-13",
+  "change": 0.922
+ },
+ {
+  "pair": "GALABTC",
+  "day": "2021-09-16",
+  "change": 0.953
+ },
+ {
+  "pair": "GALABTC",
+  "day": "2021-11-17",
+  "change": 1.0
+ },
+ {
+  "pair": "GALAUSDT",
+  "day": "2021-09-16",
+  "change": 0.948
+ },
+ {
+  "pair": "GALAUSDT",
+  "day": "2021-11-17",
+  "change": 1.006
+ },
+ {
+  "pair": "GASBTC",
+  "day": "2017-08-09",
+  "change": 1.126
+ },
+ {
+  "pair": "GASBTC",
+  "day": "2021-02-21",
+  "change": 1.064
+ },
+ {
+  "pair": "GASBTC",
+  "day": "2023-02-09",
+  "change": 0.793
+ },
+ {
+  "pair": "GMTBTC",
+  "day": "2022-03-12",
+  "change": 0.78
+ },
+ {
+  "pair": "GMTUSDT",
+  "day": "2022-03-12",
+  "change": 0.784
+ },
+ {
+  "pair": "GRSBTC",
+  "day": "2018-04-17",
+  "change": 0.969
+ },
+ {
+  "pair": "GRSBTC",
+  "day": "2019-03-11",
+  "change": 1.171
+ },
+ {
+  "pair": "GRSBTC",
+  "day": "2020-12-19",
+  "change": 1.002
+ },
+ {
+  "pair": "GRSBTC",
+  "day": "2021-04-09",
+  "change": 1.285
+ },
+ {
+  "pair": "GRTBTC",
+  "day": "2020-12-18",
+  "change": 1.1
+ },
+ {
+  "pair": "GRTBTC",
+  "day": "2020-12-19",
+  "change": 0.775
+ },
+ {
+  "pair": "GRTUSDT",
+  "day": "2020-12-18",
+  "change": 1.128
+ },
+ {
+  "pair": "GRTUSDT",
+  "day": "2020-12-19",
+  "change": 0.828
+ },
+ {
+  "pair": "GTCBTC",
+  "day": "2021-11-26",
+  "change": 1.796
+ },
+ {
+  "pair": "GTCUSDT",
+  "day": "2021-11-26",
+  "change": 1.542
+ },
+ {
+  "pair": "GTOBTC",
+  "day": "2021-02-03",
+  "change": 1.047
+ },
+ {
+  "pair": "GTOUSDT",
+  "day": "2021-02-03",
+  "change": 1.189
+ },
+ {
+  "pair": "GXSBTC",
+  "day": "2021-12-02",
+  "change": 3.547
+ },
+ {
+  "pair": "GXSBTC",
+  "day": "2021-12-16",
+  "change": 1.148
+ },
+ {
+  "pair": "GXSUSDT",
+  "day": "2021-12-02",
+  "change": 3.509
+ },
+ {
+  "pair": "GXSUSDT",
+  "day": "2021-12-16",
+  "change": 1.092
+ },
+ {
+  "pair": "HARDBTC",
+  "day": "2021-06-10",
+  "change": 0.877
+ },
+ {
+  "pair": "HARDBTC",
+  "day": "2022-05-15",
+  "change": 0.856
+ },
+ {
+  "pair": "HARDUSDT",
+  "day": "2021-06-10",
+  "change": 0.837
+ },
+ {
+  "pair": "HARDUSDT",
+  "day": "2022-05-15",
+  "change": 0.926
+ },
+ {
+  "pair": "HBARBTC",
+  "day": "2020-02-12",
+  "change": 1.0
+ },
+ {
+  "pair": "HBARUSDT",
+  "day": "2020-02-11",
+  "change": 0.793
+ },
+ {
+  "pair": "HBARUSDT",
+  "day": "2020-02-12",
+  "change": 1.017
+ },
+ {
+  "pair": "HIGHBTC",
+  "day": "2022-03-19",
+  "change": 0.82
+ },
+ {
+  "pair": "HIGHBTC",
+  "day": "2023-01-29",
+  "change": 1.075
+ },
+ {
+  "pair": "HIGHUSDT",
+  "day": "2022-03-19",
+  "change": 0.842
+ },
+ {
+  "pair": "HIGHUSDT",
+  "day": "2023-01-29",
+  "change": 1.153
+ },
+ {
+  "pair": "HOTBTC",
+  "day": "2020-12-14",
+  "change": 1.0
+ },
+ {
+  "pair": "HSRBTC",
+  "day": "2017-09-07",
+  "change": 1.044
+ },
+ {
+  "pair": "IDBTC",
+  "day": "2024-02-07",
+  "change": 0.822
+ },
+ {
+  "pair": "IDEXBTC",
+  "day": "2021-09-05",
+  "change": 0.931
+ },
+ {
+  "pair": "IDEXBTC",
+  "day": "2021-09-06",
+  "change": 1.245
+ },
+ {
+  "pair": "IDEXBTC",
+  "day": "2021-09-07",
+  "change": 1.271
+ },
+ {
+  "pair": "IDEXBTC",
+  "day": "2022-05-17",
+  "change": 1.106
+ },
+ {
+  "pair": "IDEXUSDT",
+  "day": "2022-05-17",
+  "change": 1.157
+ },
+ {
+  "pair": "IDUSDT",
+  "day": "2024-02-07",
+  "change": 0.874
+ },
+ {
+  "pair": "IOSTBTC",
+  "day": "2021-01-15",
+  "change": 0.763
+ },
+ {
+  "pair": "IOTXBTC",
+  "day": "2021-08-10",
+  "change": 0.781
+ },
+ {
+  "pair": "IOTXBTC",
+  "day": "2021-08-11",
+  "change": 0.947
+ },
+ {
+  "pair": "IOTXBTC",
+  "day": "2021-11-10",
+  "change": 1.281
+ },
+ {
+  "pair": "IOTXUSDT",
+  "day": "2021-08-10",
+  "change": 0.773
+ },
+ {
+  "pair": "IOTXUSDT",
+  "day": "2021-08-11",
+  "change": 0.939
+ },
+ {
+  "pair": "IOTXUSDT",
+  "day": "2021-11-10",
+  "change": 1.21
+ },
+ {
+  "pair": "IRISBTC",
+  "day": "2023-02-20",
+  "change": 1.011
+ },
+ {
+  "pair": "IRISUSDT",
+  "day": "2023-02-20",
+  "change": 1.043
+ },
+ {
+  "pair": "JASMYBTC",
+  "day": "2022-03-18",
+  "change": 0.78
+ },
+ {
+  "pair": "JASMYUSDT",
+  "day": "2022-03-18",
+  "change": 0.817
+ },
+ {
+  "pair": "KEYUSDT",
+  "day": "2020-08-26",
+  "change": 1.261
+ },
+ {
+  "pair": "KEYUSDT",
+  "day": "2021-11-20",
+  "change": 1.047
+ },
+ {
+  "pair": "KEYUSDT",
+  "day": "2023-03-10",
+  "change": 0.8
+ },
+ {
+  "pair": "LENDBTC",
+  "day": "2017-12-29",
+  "change": 0.896
+ },
+ {
+  "pair": "LEVERUSDT",
+  "day": "2022-07-14",
+  "change": 1.167
+ },
+ {
+  "pair": "LINKDOWNUSDT",
+  "day": "2021-04-08",
+  "change": 11996.033
+ },
+ {
+  "pair": "LINKUPUSDT",
+  "day": "2020-08-08",
+  "change": 0.784
+ },
+ {
+  "pair": "LITUSDT",
+  "day": "2021-02-05",
+  "change": 0.797
+ },
+ {
+  "pair": "LOOMBTC",
+  "day": "2022-09-11",
+  "change": 0.956
+ },
+ {
+  "pair": "LPTBTC",
+  "day": "2024-02-16",
+  "change": 0.766
+ },
+ {
+  "pair": "LPTUSDT",
+  "day": "2024-02-16",
+  "change": 0.777
+ },
+ {
+  "pair": "LRCBTC",
+  "day": "2017-10-30",
+  "change": 1.455
+ },
+ {
+  "pair": "LTCDOWNUSDT",
+  "day": "2021-08-18",
+  "change": 119584.987
+ },
+ {
+  "pair": "LTCUPUSDT",
+  "day": "2021-05-24",
+  "change": 0.84
+ },
+ {
+  "pair": "LTOBTC",
+  "day": "2022-10-15",
+  "change": 1.159
+ },
+ {
+  "pair": "LTOUSDT",
+  "day": "2022-10-15",
+  "change": 1.134
+ },
+ {
+  "pair": "LUNABTC",
+  "day": "2022-05-11",
+  "change": -0.934
+ },
+ {
+  "pair": "LUNABTC",
+  "day": "2022-05-12",
+  "change": -0.999
+ },
+ {
+  "pair": "LUNAUSDT",
+  "day": "2021-02-08",
+  "change": 0.874
+ },
+ {
+  "pair": "LUNAUSDT",
+  "day": "2022-05-11",
+  "change": -0.938
+ },
+ {
+  "pair": "LUNAUSDT",
+  "day": "2022-05-12",
+  "change": -1.0
+ },
+ {
+  "pair": "LUNAUSDT",
+  "day": "2022-05-13",
+  "change": -0.844
+ },
+ {
+  "pair": "LUNAUSDT",
+  "day": "2022-05-31",
+  "change": 177399.0
+ },
+ {
+  "pair": "LUNAUSDT",
+  "day": "2022-09-09",
+  "change": 1.676
+ },
+ {
+  "pair": "LUNBTC",
+  "day": "2018-02-23",
+  "change": 0.786
+ },
+ {
+  "pair": "MANABTC",
+  "day": "2017-12-06",
+  "change": 1.129
+ },
+ {
+  "pair": "MANABTC",
+  "day": "2018-07-03",
+  "change": 1.644
+ },
+ {
+  "pair": "MANABTC",
+  "day": "2021-10-30",
+  "change": 1.591
+ },
+ {
+  "pair": "MANAUSDT",
+  "day": "2021-10-30",
+  "change": 1.571
+ },
+ {
+  "pair": "MASKUSDT",
+  "day": "2022-11-02",
+  "change": 0.88
+ },
+ {
+  "pair": "MBLUSDT",
+  "day": "2021-03-13",
+  "change": 1.497
+ },
+ {
+  "pair": "MBOXBTC",
+  "day": "2021-08-25",
+  "change": 0.772
+ },
+ {
+  "pair": "MBOXUSDT",
+  "day": "2021-08-25",
+  "change": 0.824
+ },
+ {
+  "pair": "MCOBTC",
+  "day": "2017-12-04",
+  "change": 0.838
+ },
+ {
+  "pair": "MDXUSDT",
+  "day": "2024-07-12",
+  "change": 1.437
+ },
+ {
+  "pair": "MIRBTC",
+  "day": "2022-05-23",
+  "change": 1.132
+ },
+ {
+  "pair": "MIRBTC",
+  "day": "2022-12-25",
+  "change": 1.359
+ },
+ {
+  "pair": "MIRUSDT",
+  "day": "2022-05-23",
+  "change": 1.062
+ },
+ {
+  "pair": "MIRUSDT",
+  "day": "2022-12-25",
+  "change": 1.401
+ },
+ {
+  "pair": "MITHBTC",
+  "day": "2021-04-05",
+  "change": 0.761
+ },
+ {
+  "pair": "MITHBTC",
+  "day": "2021-11-20",
+  "change": 1.46
+ },
+ {
+  "pair": "MITHBTC",
+  "day": "2022-07-17",
+  "change": 1.01
+ },
+ {
+  "pair": "MITHUSDT",
+  "day": "2021-04-05",
+  "change": 0.794
+ },
+ {
+  "pair": "MITHUSDT",
+  "day": "2021-11-20",
+  "change": 1.547
+ },
+ {
+  "pair": "MITHUSDT",
+  "day": "2022-07-17",
+  "change": 0.964
+ },
+ {
+  "pair": "MOBBTC",
+  "day": "2022-11-26",
+  "change": 1.465
+ },
+ {
+  "pair": "MOBBTC",
+  "day": "2024-03-29",
+  "change": 2.244
+ },
+ {
+  "pair": "MOBUSDT",
+  "day": "2022-11-26",
+  "change": 1.461
+ },
+ {
+  "pair": "MOBUSDT",
+  "day": "2024-03-29",
+  "change": 2.205
+ },
+ {
+  "pair": "MOVRBTC",
+  "day": "2023-12-23",
+  "change": 1.477
+ },
+ {
+  "pair": "MOVRUSDT",
+  "day": "2023-12-23",
+  "change": 1.468
+ },
+ {
+  "pair": "MTHBTC",
+  "day": "2018-09-17",
+  "change": 0.758
+ },
+ {
+  "pair": "MTLBTC",
+  "day": "2021-03-29",
+  "change": 2.091
+ },
+ {
+  "pair": "MTLBTC",
+  "day": "2021-08-31",
+  "change": 0.801
+ },
+ {
+  "pair": "MTLUSDT",
+  "day": "2021-03-29",
+  "change": 2.189
+ },
+ {
+  "pair": "MTLUSDT",
+  "day": "2021-08-31",
+  "change": 0.798
+ },
+ {
+  "pair": "MULTIBTC",
+  "day": "2023-09-04",
+  "change": 1.171
+ },
+ {
+  "pair": "MULTIUSDT",
+  "day": "2023-09-04",
+  "change": 1.158
+ },
+ {
+  "pair": "MULTIUSDT",
+  "day": "2024-01-23",
+  "change": 0.929
+ },
+ {
+  "pair": "NANOBTC",
+  "day": "2021-04-17",
+  "change": 1.115
+ },
+ {
+  "pair": "NANOUSDT",
+  "day": "2021-04-17",
+  "change": 1.058
+ },
+ {
+  "pair": "NAVBTC",
+  "day": "2019-11-25",
+  "change": 0.825
+ },
+ {
+  "pair": "NBSBTC",
+  "day": "2020-12-20",
+  "change": 1.417
+ },
+ {
+  "pair": "NBSUSDT",
+  "day": "2020-12-20",
+  "change": 1.396
+ },
+ {
+  "pair": "NBSUSDT",
+  "day": "2021-10-16",
+  "change": 0.779
+ },
+ {
+  "pair": "NBSUSDT",
+  "day": "2022-07-07",
+  "change": 0.865
+ },
+ {
+  "pair": "NEBLBTC",
+  "day": "2018-01-06",
+  "change": 1.832
+ },
+ {
+  "pair": "NEBLBTC",
+  "day": "2018-01-08",
+  "change": 0.976
+ },
+ {
+  "pair": "NEIROUSDT",
+  "day": "2024-09-17",
+  "change": 0.916
+ },
+ {
+  "pair": "NKNBTC",
+  "day": "2021-04-05",
+  "change": 0.816
+ },
+ {
+  "pair": "NKNUSDT",
+  "day": "2021-03-09",
+  "change": 0.803
+ },
+ {
+  "pair": "NKNUSDT",
+  "day": "2021-04-05",
+  "change": 0.847
+ },
+ {
+  "pair": "NMRBTC",
+  "day": "2022-06-30",
+  "change": 0.826
+ },
+ {
+  "pair": "NMRBTC",
+  "day": "2023-09-02",
+  "change": 0.795
+ },
+ {
+  "pair": "NMRUSDT",
+  "day": "2022-06-30",
+  "change": 0.808
+ },
+ {
+  "pair": "NMRUSDT",
+  "day": "2023-09-02",
+  "change": 0.805
+ },
+ {
+  "pair": "NPXSUSDT",
+  "day": "2021-01-09",
+  "change": 1.195
+ },
+ {
+  "pair": "NUBTC",
+  "day": "2021-10-15",
+  "change": 3.411
+ },
+ {
+  "pair": "NULSBTC",
+  "day": "2021-12-02",
+  "change": 1.141
+ },
+ {
+  "pair": "NULSUSDT",
+  "day": "2021-12-02",
+  "change": 1.113
+ },
+ {
+  "pair": "NUUSDT",
+  "day": "2021-10-15",
+  "change": 3.716
+ },
+ {
+  "pair": "OAXBTC",
+  "day": "2019-03-26",
+  "change": 1.743
+ },
+ {
+  "pair": "OAXBTC",
+  "day": "2022-11-16",
+  "change": 0.767
+ },
+ {
+  "pair": "OAXBTC",
+  "day": "2024-03-30",
+  "change": 1.036
+ },
+ {
+  "pair": "OAXUSDT",
+  "day": "2024-03-30",
+  "change": 1.024
+ },
+ {
+  "pair": "OGBTC",
+  "day": "2021-01-13",
+  "change": 0.861
+ },
+ {
+  "pair": "OGBTC",
+  "day": "2023-04-07",
+  "change": 0.864
+ },
+ {
+  "pair": "OGBTC",
+  "day": "2023-04-08",
+  "change": 1.367
+ },
+ {
+  "pair": "OGBTC",
+  "day": "2024-10-07",
+  "change": 1.534
+ },
+ {
+  "pair": "OGNBTC",
+  "day": "2020-02-06",
+  "change": 1.041
+ },
+ {
+  "pair": "OGNUSDT",
+  "day": "2020-02-06",
+  "change": 1.074
+ },
+ {
+  "pair": "OGUSDT",
+  "day": "2021-01-13",
+  "change": 1.061
+ },
+ {
+  "pair": "OGUSDT",
+  "day": "2023-04-07",
+  "change": 0.868
+ },
+ {
+  "pair": "OGUSDT",
+  "day": "2023-04-08",
+  "change": 1.357
+ },
+ {
+  "pair": "OGUSDT",
+  "day": "2024-10-07",
+  "change": 1.514
+ },
+ {
+  "pair": "OMBTC",
+  "day": "2021-03-14",
+  "change": 0.787
+ },
+ {
+  "pair": "ONGBTC",
+  "day": "2020-11-25",
+  "change": 1.889
+ },
+ {
+  "pair": "ONGBTC",
+  "day": "2021-05-20",
+  "change": 3.246
+ },
+ {
+  "pair": "ONGUSDT",
+  "day": "2020-11-25",
+  "change": 1.826
+ },
+ {
+  "pair": "ONGUSDT",
+  "day": "2021-05-20",
+  "change": 3.719
+ },
+ {
+  "pair": "OOKIUSDT",
+  "day": "2022-05-13",
+  "change": 0.95
+ },
+ {
+  "pair": "OSTBTC",
+  "day": "2020-10-09",
+  "change": 2.032
+ },
+ {
+  "pair": "PERLBTC",
+  "day": "2022-07-13",
+  "change": 0.789
+ },
+ {
+  "pair": "PERLUSDT",
+  "day": "2022-07-13",
+  "change": 0.889
+ },
+ {
+  "pair": "PERLUSDT",
+  "day": "2023-11-30",
+  "change": 1.17
+ },
+ {
+  "pair": "PHABTC",
+  "day": "2022-10-14",
+  "change": 1.183
+ },
+ {
+  "pair": "PHABTC",
+  "day": "2022-10-15",
+  "change": 1.054
+ },
+ {
+  "pair": "PHAUSDT",
+  "day": "2022-10-14",
+  "change": 1.16
+ },
+ {
+  "pair": "PHAUSDT",
+  "day": "2022-10-15",
+  "change": 1.045
+ },
+ {
+  "pair": "PHBBTC",
+  "day": "2019-05-25",
+  "change": 0.865
+ },
+ {
+  "pair": "PHBBTC",
+  "day": "2021-11-05",
+  "change": 63.826
+ },
+ {
+  "pair": "PHBBTC",
+  "day": "2022-09-08",
+  "change": 0.775
+ },
+ {
+  "pair": "PHBBTC",
+  "day": "2022-09-11",
+  "change": 0.79
+ },
+ {
+  "pair": "PHBBTC",
+  "day": "2022-09-12",
+  "change": 1.001
+ },
+ {
+  "pair": "PHXBTC",
+  "day": "2018-10-27",
+  "change": 1.256
+ },
+ {
+  "pair": "PIVXBTC",
+  "day": "2023-11-15",
+  "change": 1.029
+ },
+ {
+  "pair": "PNTBTC",
+  "day": "2021-01-31",
+  "change": 1.009
+ },
+ {
+  "pair": "PNTUSDT",
+  "day": "2021-01-31",
+  "change": 0.935
+ },
+ {
+  "pair": "POABTC",
+  "day": "2020-08-17",
+  "change": 0.82
+ },
+ {
+  "pair": "POABTC",
+  "day": "2021-11-04",
+  "change": 0.81
+ },
+ {
+  "pair": "POEBTC",
+  "day": "2017-12-29",
+  "change": 0.81
+ },
+ {
+  "pair": "POEBTC",
+  "day": "2017-12-30",
+  "change": 0.968
+ },
+ {
+  "pair": "POLYBTC",
+  "day": "2022-09-08",
+  "change": 1.022
+ },
+ {
+  "pair": "POLYUSDT",
+  "day": "2022-09-08",
+  "change": 1.023
+ },
+ {
+  "pair": "POLYXBTC",
+  "day": "2023-04-20",
+  "change": 0.85
+ },
+ {
+  "pair": "POLYXUSDT",
+  "day": "2023-04-20",
+  "change": 0.814
+ },
+ {
+  "pair": "POWRBTC",
+  "day": "2017-11-02",
+  "change": 1.036
+ },
+ {
+  "pair": "POWRBTC",
+  "day": "2022-01-02",
+  "change": 0.804
+ },
+ {
+  "pair": "POWRUSDT",
+  "day": "2022-01-02",
+  "change": 0.785
+ },
+ {
+  "pair": "PPTBTC",
+  "day": "2021-06-28",
+  "change": 0.891
+ },
+ {
+  "pair": "PROSUSDT",
+  "day": "2024-10-09",
+  "change": 0.902
+ },
+ {
+  "pair": "PSGBTC",
+  "day": "2022-05-18",
+  "change": 0.764
+ },
+ {
+  "pair": "PUNDIXUSDT",
+  "day": "2022-07-31",
+  "change": 1.411
+ },
+ {
+  "pair": "QIBTC",
+  "day": "2023-12-11",
+  "change": 0.78
+ },
+ {
+  "pair": "QKCBTC",
+  "day": "2021-10-08",
+  "change": 0.822
+ },
+ {
+  "pair": "QLCBTC",
+  "day": "2022-06-26",
+  "change": 0.76
+ },
+ {
+  "pair": "QLCBTC",
+  "day": "2022-08-22",
+  "change": 1.707
+ },
+ {
+  "pair": "QLCBTC",
+  "day": "2023-04-11",
+  "change": -0.8
+ },
+ {
+  "pair": "QSPBTC",
+  "day": "2017-11-22",
+  "change": 0.893
+ },
+ {
+  "pair": "QUICKBTC",
+  "day": "2021-12-28",
+  "change": 0.8
+ },
+ {
+  "pair": "QUICKBTC",
+  "day": "2023-07-21",
+  "change": -0.999
+ },
+ {
+  "pair": "QUICKUSDT",
+  "day": "2023-07-21",
+  "change": -0.999
+ },
+ {
+  "pair": "REIUSDT",
+  "day": "2022-05-19",
+  "change": 0.949
+ },
+ {
+  "pair": "REIUSDT",
+  "day": "2024-03-28",
+  "change": 1.015
+ },
+ {
+  "pair": "REPBTC",
+  "day": "2022-05-22",
+  "change": 0.754
+ },
+ {
+  "pair": "REPUSDT",
+  "day": "2022-05-22",
+  "change": 0.793
+ },
+ {
+  "pair": "REQBTC",
+  "day": "2021-08-10",
+  "change": 0.796
+ },
+ {
+  "pair": "REQBTC",
+  "day": "2021-08-11",
+  "change": 0.876
+ },
+ {
+  "pair": "REQBTC",
+  "day": "2021-11-25",
+  "change": 2.687
+ },
+ {
+  "pair": "REQUSDT",
+  "day": "2021-11-25",
+  "change": 2.805
+ },
+ {
+  "pair": "RIFBTC",
+  "day": "2022-11-28",
+  "change": 0.938
+ },
+ {
+  "pair": "RIFUSDT",
+  "day": "2022-07-18",
+  "change": 0.839
+ },
+ {
+  "pair": "RIFUSDT",
+  "day": "2022-11-28",
+  "change": 0.899
+ },
+ {
+  "pair": "RLCBTC",
+  "day": "2021-05-09",
+  "change": 1.063
+ },
+ {
+  "pair": "RLCUSDT",
+  "day": "2021-05-09",
+  "change": 1.035
+ },
+ {
+  "pair": "SANDBTC",
+  "day": "2021-01-21",
+  "change": 1.331
+ },
+ {
+  "pair": "SANDUSDT",
+  "day": "2021-01-21",
+  "change": 1.014
+ },
+ {
+  "pair": "SANTOSBTC",
+  "day": "2022-03-11",
+  "change": 0.818
+ },
+ {
+  "pair": "SANTOSBTC",
+  "day": "2022-05-17",
+  "change": 0.787
+ },
+ {
+  "pair": "SANTOSBTC",
+  "day": "2022-08-18",
+  "change": 1.234
+ },
+ {
+  "pair": "SANTOSUSDT",
+  "day": "2022-03-11",
+  "change": 0.78
+ },
+ {
+  "pair": "SANTOSUSDT",
+  "day": "2022-05-17",
+  "change": 0.817
+ },
+ {
+  "pair": "SANTOSUSDT",
+  "day": "2022-08-18",
+  "change": 1.222
+ },
+ {
+  "pair": "SFPBTC",
+  "day": "2021-02-09",
+  "change": 1.686
+ },
+ {
+  "pair": "SFPBTC",
+  "day": "2021-10-13",
+  "change": 1.693
+ },
+ {
+  "pair": "SFPUSDT",
+  "day": "2021-02-09",
+  "change": 1.685
+ },
+ {
+  "pair": "SFPUSDT",
+  "day": "2021-10-13",
+  "change": 1.765
+ },
+ {
+  "pair": "SKYBTC",
+  "day": "2021-02-13",
+  "change": 1.061
+ },
+ {
+  "pair": "SNMBTC",
+  "day": "2021-04-30",
+  "change": 11.658
+ },
+ {
+  "pair": "SNMBTC",
+  "day": "2022-08-25",
+  "change": 1.651
+ },
+ {
+  "pair": "SNMBTC",
+  "day": "2022-09-12",
+  "change": 0.839
+ },
+ {
+  "pair": "SNMBTC",
+  "day": "2022-11-19",
+  "change": 9.999
+ },
+ {
+  "pair": "SNMBTC",
+  "day": "2023-01-22",
+  "change": 1.797
+ },
+ {
+  "pair": "SNMBTC",
+  "day": "2023-08-15",
+  "change": -0.798
+ },
+ {
+  "pair": "SNTBTC",
+  "day": "2018-01-03",
+  "change": 0.981
+ },
+ {
+  "pair": "SNTBTC",
+  "day": "2023-10-31",
+  "change": 0.812
+ },
+ {
+  "pair": "SNTUSDT",
+  "day": "2023-10-31",
+  "change": 0.823
+ },
+ {
+  "pair": "SRMUSDT",
+  "day": "2022-11-14",
+  "change": 0.772
+ },
+ {
+  "pair": "STMXBTC",
+  "day": "2021-02-03",
+  "change": 0.867
+ },
+ {
+  "pair": "STMXBTC",
+  "day": "2021-03-19",
+  "change": 0.758
+ },
+ {
+  "pair": "STMXUSDT",
+  "day": "2021-02-03",
+  "change": 1.039
+ },
+ {
+  "pair": "STMXUSDT",
+  "day": "2021-03-19",
+  "change": 0.752
+ },
+ {
+  "pair": "STORJBTC",
+  "day": "2019-02-16",
+  "change": 1.345
+ },
+ {
+  "pair": "STORJBTC",
+  "day": "2021-03-23",
+  "change": 0.931
+ },
+ {
+  "pair": "STORJBTC",
+  "day": "2021-03-27",
+  "change": 0.971
+ },
+ {
+  "pair": "STORJUSDT",
+  "day": "2021-03-23",
+  "change": 0.935
+ },
+ {
+  "pair": "STORJUSDT",
+  "day": "2021-03-27",
+  "change": 1.01
+ },
+ {
+  "pair": "STORMBTC",
+  "day": "2018-03-23",
+  "change": 1.645
+ },
+ {
+  "pair": "STPTBTC",
+  "day": "2021-10-05",
+  "change": 1.526
+ },
+ {
+  "pair": "STPTUSDT",
+  "day": "2021-10-05",
+  "change": 1.649
+ },
+ {
+  "pair": "STRAXBTC",
+  "day": "2022-06-27",
+  "change": 0.807
+ },
+ {
+  "pair": "STRAXBTC",
+  "day": "2024-03-28",
+  "change": -0.909
+ },
+ {
+  "pair": "STRAXUSDT",
+  "day": "2022-06-27",
+  "change": 0.768
+ },
+ {
+  "pair": "STRAXUSDT",
+  "day": "2024-03-28",
+  "change": -0.897
+ },
+ {
+  "pair": "STXBTC",
+  "day": "2021-04-05",
+  "change": 1.175
+ },
+ {
+  "pair": "STXBTC",
+  "day": "2023-02-19",
+  "change": 0.75
+ },
+ {
+  "pair": "STXUSDT",
+  "day": "2021-04-05",
+  "change": 1.214
+ },
+ {
+  "pair": "SUNUSDT",
+  "day": "2021-06-18",
+  "change": -0.999
+ },
+ {
+  "pair": "SUSHIDOWNUSDT",
+  "day": "2021-01-21",
+  "change": 0.767
+ },
+ {
+  "pair": "SUSHIDOWNUSDT",
+  "day": "2021-03-24",
+  "change": 13591.075
+ },
+ {
+  "pair": "SUSHIDOWNUSDT",
+  "day": "2021-09-24",
+  "change": 118688.486
+ },
+ {
+  "pair": "SUSHIUPUSDT",
+  "day": "2021-04-18",
+  "change": -0.894
+ },
+ {
+  "pair": "SUSHIUPUSDT",
+  "day": "2021-05-19",
+  "change": -0.947
+ },
+ {
+  "pair": "SXPDOWNUSDT",
+  "day": "2020-11-30",
+  "change": -0.834
+ },
+ {
+  "pair": "SXPDOWNUSDT",
+  "day": "2021-03-11",
+  "change": 5790.449
+ },
+ {
+  "pair": "SXPDOWNUSDT",
+  "day": "2021-04-14",
+  "change": 95137.075
+ },
+ {
+  "pair": "SXPDOWNUSDT",
+  "day": "2021-05-19",
+  "change": 1.61
+ },
+ {
+  "pair": "SYSBTC",
+  "day": "2020-07-20",
+  "change": 1.01
+ },
+ {
+  "pair": "TCTBTC",
+  "day": "2020-08-31",
+  "change": 0.761
+ },
+ {
+  "pair": "TFUELBTC",
+  "day": "2020-05-21",
+  "change": 1.049
+ },
+ {
+  "pair": "TFUELBTC",
+  "day": "2020-05-24",
+  "change": 1.071
+ },
+ {
+  "pair": "TFUELUSDT",
+  "day": "2020-05-21",
+  "change": 0.957
+ },
+ {
+  "pair": "TFUELUSDT",
+  "day": "2020-05-24",
+  "change": 0.983
+ },
+ {
+  "pair": "THETABTC",
+  "day": "2018-11-30",
+  "change": 0.785
+ },
+ {
+  "pair": "TRUBTC",
+  "day": "2021-08-05",
+  "change": 2.357
+ },
+ {
+  "pair": "TRUBTC",
+  "day": "2023-02-16",
+  "change": 1.027
+ },
+ {
+  "pair": "TRUUSDT",
+  "day": "2021-08-05",
+  "change": 2.444
+ },
+ {
+  "pair": "TRUUSDT",
+  "day": "2023-02-16",
+  "change": 0.96
+ },
+ {
+  "pair": "TRXBTC",
+  "day": "2017-12-13",
+  "change": 1.159
+ },
+ {
+  "pair": "TRXBTC",
+  "day": "2017-12-16",
+  "change": 0.879
+ },
+ {
+  "pair": "TRXBTC",
+  "day": "2018-01-04",
+  "change": 1.147
+ },
+ {
+  "pair": "TRXDOWNUSDT",
+  "day": "2021-09-14",
+  "change": 72940.667
+ },
+ {
+  "pair": "TRXUPUSDT",
+  "day": "2021-03-31",
+  "change": 1.164
+ },
+ {
+  "pair": "TRXUPUSDT",
+  "day": "2021-05-19",
+  "change": -0.947
+ },
+ {
+  "pair": "TUSDT",
+  "day": "2023-01-23",
+  "change": 0.788
+ },
+ {
+  "pair": "UMABTC",
+  "day": "2024-01-19",
+  "change": 1.051
+ },
+ {
+  "pair": "UMAUSDT",
+  "day": "2024-01-19",
+  "change": 1.063
+ },
+ {
+  "pair": "UNFIBTC",
+  "day": "2022-06-07",
+  "change": 4.534
+ },
+ {
+  "pair": "UNFIUSDT",
+  "day": "2022-06-07",
+  "change": 4.521
+ },
+ {
+  "pair": "UNIBTC",
+  "day": "2020-09-18",
+  "change": 1.002
+ },
+ {
+  "pair": "UNIDOWNUSDT",
+  "day": "2021-06-21",
+  "change": 0.773
+ },
+ {
+  "pair": "UNIDOWNUSDT",
+  "day": "2021-08-18",
+  "change": 127058.676
+ },
+ {
+  "pair": "UNIUPUSDT",
+  "day": "2021-02-20",
+  "change": 1.054
+ },
+ {
+  "pair": "UNIUPUSDT",
+  "day": "2021-05-24",
+  "change": 0.922
+ },
+ {
+  "pair": "UNIUSDT",
+  "day": "2020-09-18",
+  "change": 0.993
+ },
+ {
+  "pair": "USTCUSDT",
+  "day": "2023-11-26",
+  "change": 1.531
+ },
+ {
+  "pair": "UTKBTC",
+  "day": "2021-08-13",
+  "change": 0.849
+ },
+ {
+  "pair": "UTKUSDT",
+  "day": "2021-08-13",
+  "change": 0.992
+ },
+ {
+  "pair": "VENUSDT",
+  "day": "2018-10-19",
+  "change": -1.0
+ },
+ {
+  "pair": "VGXBTC",
+  "day": "2022-07-12",
+  "change": 1.267
+ },
+ {
+  "pair": "VGXBTC",
+  "day": "2022-08-26",
+  "change": 1.084
+ },
+ {
+  "pair": "VGXUSDT",
+  "day": "2022-07-12",
+  "change": 1.203
+ },
+ {
+  "pair": "VGXUSDT",
+  "day": "2022-08-26",
+  "change": 0.958
+ },
+ {
+  "pair": "VIABTC",
+  "day": "2019-03-11",
+  "change": 1.073
+ },
+ {
+  "pair": "VIBBTC",
+  "day": "2017-12-22",
+  "change": 1.49
+ },
+ {
+  "pair": "VIBBTC",
+  "day": "2022-09-15",
+  "change": 1.557
+ },
+ {
+  "pair": "VIBBTC",
+  "day": "2022-09-16",
+  "change": 1.004
+ },
+ {
+  "pair": "VIBEBTC",
+  "day": "2018-09-15",
+  "change": 1.093
+ },
+ {
+  "pair": "VIDTBTC",
+  "day": "2022-07-06",
+  "change": 1.378
+ },
+ {
+  "pair": "VIDTBTC",
+  "day": "2022-11-09",
+  "change": -0.934
+ },
+ {
+  "pair": "VIDTBTC",
+  "day": "2022-11-22",
+  "change": 0.836
+ },
+ {
+  "pair": "VIDTUSDT",
+  "day": "2022-07-06",
+  "change": 1.426
+ },
+ {
+  "pair": "VIDTUSDT",
+  "day": "2022-11-09",
+  "change": -0.949
+ },
+ {
+  "pair": "VIDTUSDT",
+  "day": "2022-11-22",
+  "change": 0.888
+ },
+ {
+  "pair": "VITEBTC",
+  "day": "2021-03-10",
+  "change": 0.991
+ },
+ {
+  "pair": "VITEUSDT",
+  "day": "2021-03-10",
+  "change": 1.033
+ },
+ {
+  "pair": "VTHOUSDT",
+  "day": "2021-01-18",
+  "change": 0.942
+ },
+ {
+  "pair": "WINGBTC",
+  "day": "2022-07-28",
+  "change": 1.904
+ },
+ {
+  "pair": "WINGBTC",
+  "day": "2022-07-29",
+  "change": 1.252
+ },
+ {
+  "pair": "WINGUSDT",
+  "day": "2022-07-28",
+  "change": 2.005
+ },
+ {
+  "pair": "WINGUSDT",
+  "day": "2022-07-29",
+  "change": 1.255
+ },
+ {
+  "pair": "WINUSDT",
+  "day": "2021-04-03",
+  "change": 0.79
+ },
+ {
+  "pair": "WINUSDT",
+  "day": "2021-04-04",
+  "change": 0.992
+ },
+ {
+  "pair": "WRXBTC",
+  "day": "2020-02-06",
+  "change": 0.816
+ },
+ {
+  "pair": "WRXBTC",
+  "day": "2021-04-04",
+  "change": 1.532
+ },
+ {
+  "pair": "WRXUSDT",
+  "day": "2020-02-06",
+  "change": 0.854
+ },
+ {
+  "pair": "WRXUSDT",
+  "day": "2021-04-04",
+  "change": 1.583
+ },
+ {
+  "pair": "WRXUSDT",
+  "day": "2021-05-24",
+  "change": 0.767
+ },
+ {
+  "pair": "WTCBTC",
+  "day": "2017-09-01",
+  "change": 1.512
+ },
+ {
+  "pair": "WTCBTC",
+  "day": "2023-11-30",
+  "change": 0.796
+ },
+ {
+  "pair": "WTCUSDT",
+  "day": "2023-11-30",
+  "change": 0.767
+ },
+ {
+  "pair": "XLMDOWNUSDT",
+  "day": "2021-01-06",
+  "change": -0.858
+ },
+ {
+  "pair": "XLMDOWNUSDT",
+  "day": "2021-08-27",
+  "change": 97069.411
+ },
+ {
+  "pair": "XLMUPUSDT",
+  "day": "2021-01-06",
+  "change": 2.17
+ },
+ {
+  "pair": "XLMUPUSDT",
+  "day": "2021-05-19",
+  "change": -0.963
+ },
+ {
+  "pair": "XLMUSDT",
+  "day": "2021-01-06",
+  "change": 0.759
+ },
+ {
+  "pair": "XNOBTC",
+  "day": "2022-11-23",
+  "change": 0.812
+ },
+ {
+  "pair": "XNOUSDT",
+  "day": "2022-11-23",
+  "change": 0.864
+ },
+ {
+  "pair": "XRPBEARUSDT",
+  "day": "2020-03-12",
+  "change": 1.028
+ },
+ {
+  "pair": "XRPBTC",
+  "day": "2017-12-14",
+  "change": 0.848
+ },
+ {
+  "pair": "XRPBULLUSDT",
+  "day": "2020-03-12",
+  "change": -0.827
+ },
+ {
+  "pair": "XRPDOWNUSDT",
+  "day": "2020-12-23",
+  "change": 1.726
+ },
+ {
+  "pair": "XRPDOWNUSDT",
+  "day": "2021-01-30",
+  "change": -0.86
+ },
+ {
+  "pair": "XRPDOWNUSDT",
+  "day": "2021-04-08",
+  "change": 8833.593
+ },
+ {
+  "pair": "XRPUPUSDT",
+  "day": "2020-11-21",
+  "change": 1.123
+ },
+ {
+  "pair": "XRPUPUSDT",
+  "day": "2020-11-23",
+  "change": 0.835
+ },
+ {
+  "pair": "XRPUPUSDT",
+  "day": "2020-12-24",
+  "change": 0.766
+ },
+ {
+  "pair": "XRPUPUSDT",
+  "day": "2021-01-30",
+  "change": 1.317
+ },
+ {
+  "pair": "XRPUPUSDT",
+  "day": "2021-04-05",
+  "change": 0.969
+ },
+ {
+  "pair": "XTZDOWNUSDT",
+  "day": "2021-09-09",
+  "change": 50185.81
+ },
+ {
+  "pair": "XTZUPUSDT",
+  "day": "2021-05-19",
+  "change": -0.803
+ },
+ {
+  "pair": "XTZUPUSDT",
+  "day": "2021-12-07",
+  "change": 0.861
+ },
+ {
+  "pair": "XVGBTC",
+  "day": "2017-12-16",
+  "change": 0.972
+ },
+ {
+  "pair": "XVGBTC",
+  "day": "2017-12-20",
+  "change": 0.846
+ },
+ {
+  "pair": "XVGUSDT",
+  "day": "2023-07-03",
+  "change": 0.93
+ },
+ {
+  "pair": "XVSBTC",
+  "day": "2023-04-09",
+  "change": 0.813
+ },
+ {
+  "pair": "XVSUSDT",
+  "day": "2023-04-09",
+  "change": 0.837
+ },
+ {
+  "pair": "YFIDOWNUSDT",
+  "day": "2021-06-01",
+  "change": 69413.706
+ },
+ {
+  "pair": "YFIUPUSDT",
+  "day": "2020-11-06",
+  "change": 1.07
+ },
+ {
+  "pair": "YFIUPUSDT",
+  "day": "2020-11-17",
+  "change": 0.797
+ },
+ {
+  "pair": "YFIUPUSDT",
+  "day": "2021-05-19",
+  "change": -0.808
+ },
+ {
+  "pair": "YOYOBTC",
+  "day": "2017-11-06",
+  "change": 0.941
+ },
+ {
+  "pair": "YOYOBTC",
+  "day": "2022-03-04",
+  "change": 1.273
+ },
+ {
+  "pair": "ZILBTC",
+  "day": "2022-03-26",
+  "change": 1.0
+ },
+ {
+  "pair": "ZILBTC",
+  "day": "2022-03-30",
+  "change": 0.765
+ },
+ {
+  "pair": "ZILUSDT",
+  "day": "2022-03-26",
+  "change": 0.997
+ },
+ {
+  "pair": "ZILUSDT",
+  "day": "2022-03-30",
+  "change": 0.752
+ }
+]
