@@ -703,7 +703,10 @@ class Tally:
 # Settings that change the calculation itself are certified too, not only the defaults (13 Dec 2026): a signal on a
 # timeframe is certified only when every listed setting passes (their results share the signal's tally).
 EXTRA_SETTINGS = {
-    "ta.divergence": [{"oscillator": "macd_histogram"}, {"oscillator": "macd_line"}, {"oscillator": "wavetrend"}],
+    "ta.divergence": [{"oscillator": "macd_histogram"}, {"oscillator": "macd_line"}, {"oscillator": "wavetrend"},
+                      # the provided WaveTrend Group's own settings (quant v2.1: results per setting, active 5 and 10)
+                      *[{"oscillator": "wavetrend", "left": 5, "right": 5, "min_gap": 5, "max_gap": 60,
+                         "active_bars": n} for n in (5, 10)]],
     "price.change": [{"candles": 1}],
     # 18 Dec 2026: the new settings (RSI length, the day anchor, the 52-week channel, the opening range, relative
     # volume by time of day)
