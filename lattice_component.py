@@ -244,6 +244,7 @@ html.angstrom-night .lat select option{color:#f3f4f6;background:#1f2937}
 @container rule (max-width:780px){.lat .clause.ev{grid-template-areas:"and pic read read read del" ". . evt evt evt ." ". . val unit unit ."}}
 @container rule (max-width:470px){.lat .clause{grid-template-columns:44px minmax(0,1fr) minmax(0,1fr) 44px;grid-template-areas:"and and . del" "read read read read" "cmp cmp val val" "unit unit unit unit"}.lat .clause > .andsp{justify-self:start;width:auto;min-width:64px}.lat .clause.ev{grid-template-areas:"and and . del" "read read read read" "evt evt evt evt" "val val unit unit"}.lat .rule > .clause:first-of-type{grid-template-areas:"read read read del" "cmp cmp val val" "unit unit unit unit"}.lat .rule > .clause:first-of-type > .andsp{display:none}.lat .clause > .ctpic{display:none}.lat .rule > .muted{display:none}.lat .rule > .clause.ev:first-of-type{grid-template-areas:"read read read del" "evt evt evt evt" "val val unit unit"}}
 .lat .andsp{white-space:nowrap;min-width:56px}
+.lat .fixed{align-content:flex-start}.lat .fixed > .rule{container-type:normal;flex:1 1 100%}   /* Set decision lines: no rule container (18 Dec 2026) */
 .lat .chip .sname{white-space:normal;overflow-wrap:anywhere;text-overflow:clip}
 .lat .chip .seg{display:grid !important;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));border-radius:8px}.lat .chip .seg button{border-radius:6px !important;flex:none}
 .lat .rule > textarea.rlabel{flex:1 1 120px;min-width:0;margin-right:52px;width:auto}
