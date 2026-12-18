@@ -154,7 +154,9 @@ def group_save(db, uid: str, model_raw, source_id, expected, lang: str) -> dict:
     return save(db, uid, "group", le.to_document(model), source_id, expected, lang)
 
 
-def group_try(db, model_raw, kind: str, aid: str, lang: str) -> dict:
+def group_try(db, model_raw, kind: str, aid: str, lang: str, chart: str | None = None) -> dict:
+    """Try a Group on one asset, live. A Group with a chart setting reads the chosen chart (its default when none or
+    one it doesn't offer); a Group whose labels follow the direction (WaveTrend) is read both ways (19 Dec 2026)."""
     import lattice_editor as le
     import signal_groups as sg
     import signal_library as sl
@@ -164,11 +166,24 @@ def group_try(db, model_raw, kind: str, aid: str, lang: str) -> dict:
         model = le.clean_model(model_raw)
         ctx = sl.DataContext(kind, aid, sentiment_loader=loaders.sentiment_loader(db), options_loader=loaders.options_loader(db),
                              derivatives_loader=loaders.derivatives_loader(db), news_loader=loaders.news_loader(db))
-        result = sg.evaluate_group(sg.settings.plain_for(le.to_document(model), "group", ctx), ctx)
+        doc = le.to_document(model)
+        _default, allowed = sg.settings.charts_of(doc)
+        chart = chart if chart in allowed else None
+        if doc.get("follows_direction"):
+            sides = {}
+            for d in sg.settings.DIRECTIONS:
+                r = sg.evaluate_group(sg.settings.plain_for(doc, "group", ctx, chart, d), ctx)
+                sides[d] = (r.get("outcome") or {}).get("label")
+        result = sg.evaluate_group(sg.settings.plain_for(doc, "group", ctx, chart), ctx)
         score = (result.get("score") or {}).get("value")
         outcome = result.get("outcome") or {}
-        return {"score": None if score is None else round(score * 100), "label": outcome.get("label"),
-                "qualified": bool(outcome.get("qualified")), "status": result.get("status")}
+        out = {"score": None if score is None else round(score * 100), "label": outcome.get("label"),
+               "qualified": bool(outcome.get("qualified")), "status": result.get("status")}
+        if doc.get("follows_direction"):
+            out["sides"] = sides                        # ▲ and ▼ counts side by side (approved plan)
+        if allowed:
+            out["chart"] = chart or _default
+        return out
 
 
 def delete_check(db, uid: str, kind: str, cfg_id: str, lang: str) -> dict:

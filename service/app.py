@@ -727,6 +727,7 @@ class LatticeAsk(BaseModel):
     expected_version: int | None = None
     kind: str | None = Field(None, max_length=10)
     asset: str | None = Field(None, max_length=90)
+    chart: str | None = Field(None, max_length=4)          # a Group with a chart setting: the chart to read (19 Dec)
     raw: str | None = Field(None, max_length=400)
     lang: str = Field("en", max_length=8)
 
@@ -764,7 +765,7 @@ def lattice_action(kind: str, action: str, ask: LatticeAsk, who: Member = Depend
         return lat.group_save(who.db, who.id, ask.model, ask.source_id, ask.expected_version, lang)
     if kind == "group" and action == "try":
         akind, aid = _parse_key(ask.asset or "")
-        return lat.group_try(who.db, ask.model, akind, aid, lang)
+        return lat.group_try(who.db, ask.model, akind, aid, lang, ask.chart)
     if kind == "set" and action == "open":
         return lat.set_open(who.db, who.id, ask.start or "new", lang)
     if kind == "set" and action == "screen":

@@ -459,6 +459,9 @@ function Delete({ kind, source, word, onDone }) {
 function TryIt({ model }) {
   const [wl, setWl] = useState(null);
   const [pick, setPick] = useState("");
+  // a Group with a chart setting (19 Dec 2026): pick which chart to read
+  const charts = ((model && model.settings && model.settings.charts) || {}).allowed || [];
+  const [chart, setChart] = useState("");
   const [out, setOut] = useState(null);
   const [busy, setBusy] = useState(false);
   useEffect(() => { watchlists().then(setWl).catch(() => setWl({ crypto: {}, equity: {} })); }, []);
@@ -466,7 +469,7 @@ function TryIt({ model }) {
   useEffect(() => { if (!pick && list.length) setPick(list[0][0]); }, [list.length]);
   const go = async () => {
     setBusy(true); setOut(null);
-    try { setOut(await call("/lattice/group/try", { method: "POST", body: { model, asset: pick, lang } })); }
+    try { setOut(await call("/lattice/group/try", { method: "POST", body: { model, asset: pick, chart: chart || null, lang } })); }
     catch (e) { setOut({ error: true }); }
     setBusy(false);
   };
@@ -477,12 +480,15 @@ function TryIt({ model }) {
       <summary><Icon n="play" size={16} /> {T("Try it on one asset (live)")}</summary>
       <div className="bar" style={{ marginTop: 10 }}>
         <select value={pick} onChange={(e) => setPick(e.target.value)} aria-label={T("Asset")}>{list.map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
+        {charts.length > 1 && <select value={chart || charts[0]} onChange={(e) => setChart(e.target.value)} aria-label={T("Chart")}>{charts.map((c) => <option key={c} value={c}>{c}</option>)}</select>}
         <button type="button" className="primary" disabled={busy || !pick} onClick={go}>{busy ? T("Checking…") : T("Try it")}</button>
       </div>
       {out && (out.error ? <p className="note bad">{T("That couldn't be checked just now. Please try again.")}</p> : (
         <p className="m" style={{ marginTop: 10 }}>
           <b>{name}</b>: {T("score {score}", { score: out.score == null ? "—" : signed(out.score) })}
-          {out.label ? <> · {T("label")} <b>{out.label}</b>{out.qualified ? " " + T("(qualified)") : ""}</> : null}
+          {out.chart ? <> · {T("chart {c}", { c: out.chart })}</> : null}
+          {out.sides ? <> · <b className="up">▲ {out.sides.long || "—"}</b> · <b className="dn">▼ {out.sides.short || "—"}</b></>
+            : out.label ? <> · {T("label")} <b>{out.label}</b>{out.qualified ? " " + T("(qualified)") : ""}</> : null}
           {" · "}{T("status {status}", { status: out.status })}
         </p>
       ))}
