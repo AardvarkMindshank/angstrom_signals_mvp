@@ -42,7 +42,7 @@ def test_catalogue_offers_described_asset_signals_and_knows_which_can_score():
     assert not cat["ta.divergence"]["can_score"] and not cat["sentiment.asset"]["can_score"]
     assert cat["sentiment.asset"]["badge"] == "History from Nov 2026"
     rsi = {o["field"]: o for o in cat["rsi.level"]["operands"]}
-    assert rsi["rsi"]["scale"] == "RSI, 0 to 100" and rsi["standard_score"]["scale"] == "standard score, -1 to 1"
+    assert rsi["rsi"]["scale"] == "RSI, 0 to 100" and rsi["standard_score"]["scale"] == "standard score, −1 to 1"
 
 
 @pytest.mark.parametrize("alias", ["starter:trend", "starter:stretch", "starter:flow"])
@@ -92,7 +92,7 @@ def test_blocks_stop_saving_with_plain_reasons():
     rsi = _m("rsi", "rsi.level", "score")
     assert "outside the Group score scale, −100 to +100" in _blocks(_model([rsi], [_rule("Hot", _c("score", "gte", "130"))]))
     assert "'abc' is not a number" in _blocks(_model([rsi], [_rule("Hot", _c("score", "gte", "abc"))]))
-    assert "RSI (14) (1D) standard score runs standard score, -1 to 1; 70 is outside" in \
+    assert "RSI (14) (1D) standard score runs standard score, −1 to 1; 70 is outside" in \
         _blocks(_model([rsi], [_rule("Hot", _c("rsi:standard_score", "gte", "70"))]))
     obv = _m("obv", "obv.balance", "condition")
     assert "yes/no reading" in _blocks(_model([rsi, obv], [_rule("Hot", _c("obv:has_volume", "gte", "1"))]))

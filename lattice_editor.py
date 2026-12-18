@@ -127,8 +127,9 @@ def catalogue() -> list[dict]:
             "fit": [(t(why) if why else None) for why in (market_fit.reason(d.id, mk) for mk in MARKETS)],
             # Settings a person may change (such as an EMA's length): shown on the signal's card in the editors.
             "params": {name: {"default": p.default, "kind": p.kind, "min": p.minimum, "max": p.maximum,
-                              "choices": list(p.choices), "doc": p.doc} for name, p in d.params.items()
-                       if name not in STUDY_ONLY},
+                              "choices": list(p.choices), "doc": p.doc, "label": t(plain_names.setting_name(name)),
+                              "words": {str(c): t(plain_names.choice_word(c)) for c in p.choices}}
+                       for name, p in d.params.items() if name not in STUDY_ONLY},
         })
     order = list(CATEGORY)
     english = {d.id: d.name for d in sl.REGISTRY.latest()}       # the same order in every language

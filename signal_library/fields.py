@@ -322,8 +322,9 @@ def scale_text(description: dict) -> str:
     if description["type"] != NUMBER:
         return description["unit"]
     low, high = description["range"]
+    num = lambda x: f"{x:g}".replace("-", "−")          # a true minus, as in "−100 to +100"
     if low is not None and high is not None:
-        return f"{description['unit']}, {low:g} to {high:g}"
+        return f"{description['unit']}, {num(low)} to {num(high)}"
     if low is not None:
-        return f"{description['unit']}, at least {low:g}"
+        return f"{description['unit']}, at least {num(low)}"
     return description["unit"]

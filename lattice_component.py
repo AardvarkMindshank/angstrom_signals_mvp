@@ -204,7 +204,7 @@ html.angstrom-night .lat select option{color:#f3f4f6;background:#1f2937}
 .lat .rule{position:relative;padding-right:10px;container-type:inline-size;container-name:rule}
 .lat .rule > .rmrule{position:absolute;top:8px;right:10px;margin:0}
 .lat .rule > .muted{margin-right:48px}
-.lat .clause{display:grid;grid-template-columns:56px 52px minmax(200px,1fr) 120px 80px minmax(0,175px) 44px;grid-template-areas:"and pic read cmp val unit del";align-items:center;gap:6px;width:100%;box-sizing:border-box}
+.lat .clause{display:grid;grid-template-columns:56px 52px minmax(200px,1fr) 120px 96px minmax(0,175px) 44px;grid-template-areas:"and pic read cmp val unit del";align-items:center;gap:6px;width:100%;box-sizing:border-box}
 .lat .clause > *{margin:0;min-width:0}
 .lat .clause > .andsp{grid-area:and;height:36px}
 .lat .clause > .ctpic{grid-area:pic}
@@ -220,8 +220,8 @@ html.angstrom-night .lat select option{color:#f3f4f6;background:#1f2937}
 .lat .ctf svg{max-width:100%;height:auto}
 .lat .card select{min-width:64px}
 .lat .lib{min-width:0;max-width:100%}
-@container drop (max-width:820px){.lat .drop .card{grid-template-columns:76px minmax(0,1fr);padding-right:56px}.lat .drop .card .ctrls{grid-column:1/-1;margin-top:8px}}
-@container rule (max-width:780px){.lat .clause{grid-template-columns:56px 52px 120px 80px minmax(0,1fr) 44px;grid-template-areas:"and pic read read read del" ". . cmp val unit ."}}
+@container drop (max-width:820px){.lat .drop .card{grid-template-columns:76px minmax(0,1fr);padding-right:12px}.lat .drop .card > .nm{padding-right:48px}.lat .drop .card .ctrls{grid-column:1/-1;margin-top:8px}}
+@container rule (max-width:780px){.lat .clause{grid-template-columns:56px 52px 120px 96px minmax(0,1fr) 44px;grid-template-areas:"and pic read read read del" ". . cmp val unit ."}}
 @container rule (max-width:470px){.lat .clause{grid-template-columns:40px minmax(0,.78fr) minmax(0,1.22fr) 44px;column-gap:4px;grid-template-areas:"and read read del" "cmp cmp val val" "unit unit unit unit"}.lat .clause > .andsp{width:100%;min-width:0;padding:0 2px;font-size:13px;text-align:center;height:44px}.lat .clause > .ctpic{display:none}.lat .rule > .muted{display:none}.lat .rule > input{flex:1 1 180px;min-width:0;margin-right:52px}}
 @container rule (max-width:300px){.lat .clause{grid-template-columns:36px 60px minmax(0,1fr) 44px;grid-template-areas:"and . . del" "read read read read" "cmp cmp val val" "unit unit unit unit"}.lat .clause > select[aria-label="Label"]{grid-area:val}.lat .rule > input{flex:1 1 180px;margin-right:52px}.lat .rule > .clause:first-of-type{grid-template-areas:"read read read del" "cmp cmp val val" "unit unit unit unit"}.lat .rule > .clause:first-of-type > .andsp{display:none}}
 @media (max-width:640px),(pointer:coarse) and (max-width:900px){
@@ -230,34 +230,40 @@ html.angstrom-night .lat select option{color:#f3f4f6;background:#1f2937}
  .lat .drop .card .ctrls > *{margin:0 !important;order:0 !important}
  .lat .drop .card .ctrls > .tag{grid-row:1;grid-column:1/-1;justify-self:start}
  .lat .drop .card .ctrls > select{grid-row:2;grid-column:1;width:100%}
- .lat .drop .card .ctrls > .set{grid-row:2;grid-column:2;justify-self:start}
+ .lat .drop .card .ctrls > .set{grid-row:3;grid-column:1/-1;justify-self:stretch;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 10px}
+ .lat .drop .card .ctrls > .set > span.muted:first-child{display:none}
+ .lat .drop .card .ctrls > .set > input,.lat .drop .card .ctrls > .set > select{justify-self:end;max-width:60vw}.lat .drop .card .ctrls > .set > input{width:5em !important}
  .lat .drop .card .ctrls > button{width:100%;min-width:0}
  .lat .sq.del.trash{min-width:44px;min-height:44px}
 }
 /* 18 Dec 2026, UI review: recent-event lines get the room their words need; phones lose the panel's side padding
    so a reading's full name fits; each condition sits in its own light box so its bin is not confused with the rule's */
-.lat .rule > .clause{background:rgba(127,127,127,.06);border-radius:8px;padding:4px}
+.lat .rule > .clause{background:rgba(127,127,127,.06);border-radius:8px;padding:4px 0 4px 4px}
 .lat .clause.ev{grid-template-areas:"and pic read read read read del" ". . evt evt val unit ."}
 .lat .clause > select[aria-label="Event"]{grid-area:evt}
 @container rule (max-width:780px){.lat .clause.ev{grid-template-areas:"and pic read read read del" ". . evt evt evt ." ". . val unit unit ."}}
 @container rule (max-width:470px){.lat .clause{grid-template-columns:44px minmax(0,1fr) minmax(0,1fr) 44px;grid-template-areas:"and and . del" "read read read read" "cmp cmp val val" "unit unit unit unit"}.lat .clause > .andsp{justify-self:start;width:auto;min-width:64px}.lat .clause.ev{grid-template-areas:"and and . del" "read read read read" "evt evt evt evt" "val val unit unit"}.lat .rule > .clause:first-of-type{grid-template-areas:"read read read del" "cmp cmp val val" "unit unit unit unit"}.lat .rule > .clause:first-of-type > .andsp{display:none}.lat .clause > .ctpic{display:none}.lat .rule > .muted{display:none}.lat .rule > .clause.ev:first-of-type{grid-template-areas:"read read read del" "evt evt evt evt" "val val unit unit"}}
 .lat .andsp{white-space:nowrap;min-width:56px}
+.lat .chip .sname{white-space:normal;overflow-wrap:anywhere;text-overflow:clip}
+.lat .chip .seg{display:grid !important;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));border-radius:8px}.lat .chip .seg button{border-radius:6px !important;flex:none}
+.lat .rule > textarea.rlabel{flex:1 1 120px;min-width:0;margin-right:52px;width:auto}
 .lat span.andsp.lead{visibility:hidden}
-@container rule (max-width:300px){.lat .clause:has(> select[aria-label="Label"]){grid-template-columns:96px minmax(0,1fr) minmax(0,1fr) 44px;grid-template-areas:"and and . del" "read read read read" "cmp val val val"}.lat .rule > .clause:first-of-type:has(> select[aria-label="Label"]){grid-template-areas:"read read read del" "cmp val val val"}.lat .clause > select[aria-label="Label"]{grid-column:val}}
+@container rule (max-width:470px){.lat .clause:has(> select[aria-label="Label"]){grid-template-columns:96px minmax(0,1fr) minmax(0,1fr) 44px;grid-template-areas:"and and . del" "read read read read" "cmp val val val"}.lat .rule > .clause:first-of-type:has(> select[aria-label="Label"]){grid-template-areas:"read read read del" "cmp val val val"}.lat .clause > select[aria-label="Label"]{grid-column:val}}
 .lat button.andsp{border:1px solid rgba(127,127,127,.45);background:var(--ang-field,rgba(127,127,127,.08));font-weight:600;border-radius:999px}
 .lat .chip .seg{flex-wrap:wrap;max-width:100%;box-sizing:border-box}.lat .chip .seg button{padding:2px 6px;flex:1 0 auto}
-.lat .set select{min-width:78px}
+.lat .set select{min-width:78px;max-width:100%;padding-right:30px !important}
 .lat textarea.wrapbox{resize:none;overflow:hidden;font:inherit;font-size:16px;line-height:1.35;padding:8px 10px;border-radius:10px;box-sizing:border-box;border:1px solid rgba(127,127,127,.35);background:var(--ang-field,transparent);color:inherit;min-height:44px}
 .lat textarea.gname{font-weight:600;width:100%}
 .lat .rule > textarea.cname{flex:1 1 240px;min-width:0;margin-right:52px}
-@media (max-width:640px),(pointer:coarse) and (max-width:900px){.lat .mid > .col{padding:8px 0;border:0;background:none}.lat .rule{padding:8px 6px}}
+@media (max-width:640px),(pointer:coarse) and (max-width:900px){.lat .mid > .col{padding:8px 0;border:0;background:none}.lat .rule{padding:8px 6px}.lat .rule > .rmrule{right:6px}}
 /* smallest phones: every condition starts with the same head line, "when" or AND/OR, and its bin, so the reading
    always gets the full width and all conditions line up */
-@container rule (max-width:300px){.lat .rule > .clause:first-of-type{grid-template-areas:"and and . del" "read read read read" "cmp cmp val val" "unit unit unit unit"}.lat .rule > .clause.ev:first-of-type{grid-template-areas:"and and . del" "read read read read" "evt evt evt evt" "val val unit unit"}.lat .rule > .clause:first-of-type:has(> select[aria-label="Label"]){grid-template-areas:"and and . del" "read read read read" "cmp val val val"}.lat .rule > .clause:first-of-type > .andsp.lead{display:flex;visibility:visible;align-items:center;height:44px;opacity:.72;font-size:14px;padding-left:4px}}
+@container rule (max-width:470px){.lat .rule > .clause:first-of-type{grid-template-areas:"and and . del" "read read read read" "cmp cmp val val" "unit unit unit unit"}.lat .rule > .clause.ev:first-of-type{grid-template-areas:"and and . del" "read read read read" "evt evt evt evt" "val val unit unit"}.lat .rule > .clause:first-of-type:has(> select[aria-label="Label"]){grid-template-areas:"and and . del" "read read read read" "cmp val val val"}.lat .rule > .clause:first-of-type > .andsp.lead{display:flex;visibility:visible;align-items:center;height:44px;opacity:.72;font-size:14px;padding-left:4px}}
 @media (pointer:coarse){
  .lat select,.lat input,.lat button,.lat summary{min-height:44px !important}
  .lat button{min-width:44px !important}
  .lat .grip{min-width:44px;min-height:44px;display:inline-grid;place-items:center;box-sizing:border-box}
+ .lat .mstrip{position:relative}.lat .mstrip::after{content:"";position:absolute;inset:-10px -4px}
  .lat .ctfilter{flex-wrap:wrap}
  .lat .ctfilter .ctf{width:44px !important;height:44px !important;min-width:44px !important;min-height:44px !important}
 }
@@ -624,21 +630,22 @@ export default function(component) {
     names.forEach((k) => {
       const p = spec[k];
       const now = (m.params || {})[k] !== undefined ? m.params[k] : p.default;
-      const word = k.replace(/_/g, " ");
+      const word = p.label || k.replace(/_/g, " ");
       let input;
       if (p.kind === "choice") {
         input = el("select");
-        p.choices.forEach((c) => { const o = el("option", "", String(c)); o.value = c; if (String(c) === String(now)) o.selected = true; input.appendChild(o); });
+        p.choices.forEach((c) => { const o = el("option", "", (p.words || {})[String(c)] || String(c)); o.value = c; if (String(c) === String(now)) o.selected = true; input.appendChild(o); });
+        box.appendChild(el("span", "muted", word));
       } else {
         input = el("input");
-        input.type = "number"; input.value = now; input.style.width = "4.5em";
+        input.type = "number"; input.value = now; input.style.width = "6.5em";
         if (p.min !== null && p.min !== undefined) input.min = p.min;
         if (p.max !== null && p.max !== undefined) input.max = p.max;
         if (p.kind === "float") input.step = "any";
         box.appendChild(el("span", "muted", word));
       }
       input.title = (p.doc || word) + " (usual: " + p.default + ")";
-      input.setAttribute("aria-label", word + " of " + s.name);
+      input.setAttribute("aria-label", T("{setting} of {signal}", {setting: word, signal: s.name}));
       input.addEventListener("change", () => {
         let v = input.value;
         if (p.kind === "choice") { const hit = p.choices.find((c) => String(c) === v); if (hit !== undefined) v = hit; }
@@ -746,7 +753,9 @@ export default function(component) {
   function drawClause(owner, x, xi, row) {
     const cl = el("div", "clause");
     row.appendChild(cl);
-    if (xi > 0) cl.appendChild(button(joinerText(owner.joiner), T("Switch between AND (all must hold), OR (any may hold) and 2+ of (at least 2 must hold)"),
+    if (xi > 0) cl.appendChild(button(joinerText(owner.joiner), owner.clauses.length >= 3
+                                        ? T("Switch between AND (all must hold), OR (any may hold) and 2+ of (at least 2 must hold)")
+                                        : T("Switch between AND (all must hold) and OR (any may hold)"),
                                       () => { owner.joiner = nextJoiner(owner.joiner, owner.clauses.length); send(); }, "andsp"));
     else { const sp = el("span", "andsp lead", T("when")); sp.setAttribute("aria-hidden", "true"); cl.appendChild(sp); }   // keeps the columns lined up; says "when" on the smallest phones
     cl.appendChild(button("🗑", T("Remove this condition"), () => {
@@ -808,10 +817,8 @@ export default function(component) {
     row.dataset.ri = ri;
     if (model.rules.length > 1) row.appendChild(dragHandle(row, ri));
     row.appendChild(el("span", "num", ri + 1));
-    const lab = el("input");
-    lab.value = r.label; lab.size = 16; lab.title = T("The label this rule gives (for example Bullish)");
-    lab.setAttribute("aria-label", T("Label of rule {n}", {n: ri + 1}));
-    lab.addEventListener("change", () => { r.label = lab.value; r.id = slug(lab.value); send(); });
+    const lab = wrapBox(r.label, T("Label of rule {n}", {n: ri + 1}), (v) => { r.label = v; r.id = slug(v); send(); }, "rlabel");
+    lab.maxLength = 24; lab.title = T("The label this rule gives (for example Bullish)");
     row.appendChild(lab);
     row.appendChild(el("span", "muted", T("when")));
     (r.clauses || []).forEach((c, ci) => drawClause(r, c, ci, row));
@@ -1189,21 +1196,22 @@ export default function(component) {
     names.forEach((k) => {
       const p = spec[k];
       const now = (m.params || {})[k] !== undefined ? m.params[k] : p.default;
-      const word = k.replace(/_/g, " ");
+      const word = p.label || k.replace(/_/g, " ");
       let input;
       if (p.kind === "choice") {
         input = el("select");
-        p.choices.forEach((c) => { const o = el("option", "", String(c)); o.value = c; if (String(c) === String(now)) o.selected = true; input.appendChild(o); });
+        p.choices.forEach((c) => { const o = el("option", "", (p.words || {})[String(c)] || String(c)); o.value = c; if (String(c) === String(now)) o.selected = true; input.appendChild(o); });
+        box.appendChild(el("span", "muted", word));
       } else {
         input = el("input");
-        input.type = "number"; input.value = now; input.style.width = "4.5em";
+        input.type = "number"; input.value = now; input.style.width = "6.5em";
         if (p.min !== null && p.min !== undefined) input.min = p.min;
         if (p.max !== null && p.max !== undefined) input.max = p.max;
         if (p.kind === "float") input.step = "any";
         box.appendChild(el("span", "muted", word));
       }
       input.title = (p.doc || word) + " (usual: " + p.default + ")";
-      input.setAttribute("aria-label", word + " of " + s.name);
+      input.setAttribute("aria-label", T("{setting} of {signal}", {setting: word, signal: s.name}));
       input.addEventListener("change", () => {
         let v = input.value;
         if (p.kind === "choice") { const hit = p.choices.find((c) => String(c) === v); if (hit !== undefined) v = hit; }

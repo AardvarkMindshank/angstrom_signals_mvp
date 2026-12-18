@@ -347,7 +347,7 @@ def test_17_a_threshold_outside_each_fixed_range_is_refused(key, path, desc):
 
 def test_17b_a_standard_score_threshold_of_70_blocks_saving():
     errors = sg.validate_group(_group_with("ma.position@1", "standard_score", {"gte": 70}))
-    assert any("standard score, -1 to 1; 70 is outside" in e for e in errors), errors
+    assert any("standard score, −1 to 1; 70 is outside" in e for e in errors), errors
 
 
 def test_18_type_mismatches_and_missing_fields_are_refused():

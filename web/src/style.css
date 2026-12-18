@@ -806,7 +806,10 @@ table.t.sig th.c button { white-space: normal; text-align: center; }
 .classic .lat button { border-color: var(--ang-border); border-radius: 10px; }
 .classic .lat button.on, .classic .lat .chip .vars button.on, .classic .lat .chip .seg button.on { background: var(--ang-text); border-color: var(--ang-text); color: var(--ang-page); }
 .classic .lat .chip, .classic .lat .card, .classic .lat .rule { background: var(--ang-field); border-color: var(--ang-border); }
-.classic .lat input, .classic .lat select { background: var(--ang-field); border-color: var(--ang-border); }
+.classic .lat input, .classic .lat select { background-color: var(--ang-field); border-color: var(--ang-border); }
+.classic .lat select { padding-right: 28px !important; appearance: none; -webkit-appearance: none;   /* the chevron (18 Dec 2026: the editor's background shorthand had wiped it) */
+  background-image: linear-gradient(45deg, transparent 50%, var(--ang-muted) 50%), linear-gradient(135deg, var(--ang-muted) 50%, transparent 50%);
+  background-position: calc(100% - 16px) 52%, calc(100% - 11px) 52%; background-size: 5px 5px; background-repeat: no-repeat; }
 .classic .lat .lbl { background: rgba(198,148,32,.14); }
 .classic .lat .drop.over { border-color: var(--gold); background: rgba(198,148,32,.08); }
 html.night .classic .lat select option { color: #f3f4f6; background: #1f2937; }

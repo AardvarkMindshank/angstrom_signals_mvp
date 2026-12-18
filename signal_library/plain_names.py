@@ -118,3 +118,40 @@ def label_word(signal_id: str, field: str, value: str) -> str:
             return LABEL_OVERRIDES[key]
     text = str(value).replace("_", " ")
     return text[:1].upper() + text[1:]
+
+
+# A signal's settings, as its card names them (18 Dec 2026, UI review: "smooth k", "macd_histogram" were code names).
+SETTING_NAMES = {
+    "active_bars": "Candles a level stays active", "anchor": "Anchor", "average": "Average", "candles": "Candles",
+    "channel": "Channel", "compare": "Compare with", "confirm": "Confirming candles", "count": "How many",
+    "current": "Current", "days": "Days", "fast": "Fast", "gap_scale": "Gap size", "hours": "Hours", "kind": "Type",
+    "left": "Candles to the left", "length": "Length", "level": "Level", "lookback": "Look back (candles)",
+    "lower": "Lower line", "max_gap": "Largest gap", "max_span": "Longest span", "max_width_mult": "Widest (× usual)",
+    "min_days": "Fewest days", "min_gap": "Smallest gap", "min_size_pct": "Smallest size (%)",
+    "min_touches": "Fewest touches", "monthly": "Monthly", "multiplier": "Multiplier", "near_pct": "Near (%)",
+    "opening_minutes": "Opening range (minutes)", "oscillator": "Oscillator", "overbought": "Overbought at",
+    "oversold": "Oversold at", "per_side": "Per side", "period": "Period", "price": "Price", "recent": "Recent (candles)",
+    "right": "Candles to the right", "rows": "Rows", "rsi_length": "RSI length", "set": "Set", "signal": "Signal line",
+    "skip": "Months left out", "slow": "Slow", "smooth_d": "Smoothing (D line)", "smooth_k": "Smoothing (K line)",
+    "snake_gap": "Snake gap", "snake_zone": "Snake zone", "start": "Start", "stoch_length": "Stochastic length",
+    "swing": "Swing", "tolerance_atr": "Tolerance (moves)", "upper": "Upper line", "value_area": "Value area (%)",
+    "wait": "Wait (candles)", "width_atr": "Width (moves)",
+}
+CHOICE_WORDS = {
+    "52w": "52 weeks", "all": "All", "any": "Any", "auto": "Automatic", "close": "Close", "copper_gold": "Copper/gold",
+    "credit": "Credit", "crypto_rotation": "Crypto rotation", "cumulative": "So far today", "curve": "Yield curve",
+    "day": "Day", "dollar": "US dollar", "equity_rotation": "Equity rotation", "extreme": "Extreme", "fear": "Fear (VIX)",
+    "gold": "Gold", "inflation": "Inflation", "intraday": "Intraday", "long_rates": "Long rates",
+    "macd_histogram": "MACD histogram", "macd_line": "MACD line", "month": "Month", "ohlc4": "Average of OHLC",
+    "oil": "Oil", "position": "Position", "recent": "Recent", "rsi": "RSI", "short_rates": "Short rates",
+    "swing": "Swing", "swing_high": "Swing high", "swing_low": "Swing low", "time_of_day": "Same time of day",
+    "wavetrend": "WaveTrend", "week": "Week", "year": "Year",
+}
+
+
+def setting_name(name: str) -> str:
+    return SETTING_NAMES.get(name) or (name.replace("_", " ")[:1].upper() + name.replace("_", " ")[1:])
+
+
+def choice_word(value) -> str:
+    return CHOICE_WORDS.get(str(value), str(value))
