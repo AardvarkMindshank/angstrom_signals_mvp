@@ -14,7 +14,7 @@ LIBRARY = ("demo:alignment", "demo:breakout", "demo:squeeze", "demo:range_low", 
 
 
 def test_every_provided_set_is_valid_and_explains_itself():
-    docs = prism.demo_sets()
+    docs = prism.legacy_sets()
     for key in LIBRARY + ("demo:pullback", "demo:rally", "demo:agree", "demo:entry"):
         assert sg.validate_set(docs[key]) == [], key
         assert len(docs[key]["purpose"]) > 40, key

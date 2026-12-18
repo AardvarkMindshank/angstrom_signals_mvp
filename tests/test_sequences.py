@@ -63,7 +63,7 @@ def test_states():
 # ----------------------------------------------------------------------------------------------- the document
 
 def _doc(within=3, **extra):
-    doc = copy.deepcopy(prism.demo_sets()["demo:pullback"])
+    doc = copy.deepcopy(prism.legacy_sets()["demo:pullback"])
     first, then = doc["decision"]["rule"]["all"]
     doc["decision"]["rule"] = {"sequence": {"first": first, "then": then, "within": within, **extra}}
     return doc
@@ -88,7 +88,7 @@ def test_validation():
 
 
 def test_a_set_without_a_sequence_is_unchanged():
-    doc = prism.demo_sets()["demo:pullback"]
+    doc = prism.legacy_sets()["demo:pullback"]
     assert sequence.longest(doc["decision"]) == 0 and prism.steps_needed(doc) == 1
     assert prism.steps_needed(_doc(5)) == 13
 
@@ -111,7 +111,7 @@ def frame():
 
 
 def _only(rule):
-    doc = copy.deepcopy(prism.demo_sets()["demo:pullback"])
+    doc = copy.deepcopy(prism.legacy_sets()["demo:pullback"])
     doc["decision"]["rule"] = rule
     return doc
 

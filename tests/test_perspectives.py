@@ -6,7 +6,7 @@ import signal_groups as sg
 
 
 def test_icons_come_from_the_ingredients():
-    sets = prism.demo_sets()
+    sets = prism.legacy_sets()
     assert p.of_doc(sets["demo:breakout"]) == ["volume", "structure"]
     assert p.of_doc(sets["demo:pullback"]) == ["trend", "stretch"]
     assert p.of_doc(sets["demo:btc_filter"]) == ["trend", "other"]          # pinned to Bitcoin: 🔭
@@ -17,7 +17,7 @@ def test_icons_come_from_the_ingredients():
 
 
 def test_every_provided_item_explains_itself():
-    for key in list(prism.demo_sets()) + list(sg.STARTERS):
+    for key in list(prism.legacy_sets()) + list(sg.STARTERS):
         e = p.explain(key)
         assert e and all(len(e[k]) > 15 for k in ("line", "measures", "why", "not_proven")), key
         assert e["evidence"][0] == "🔬"

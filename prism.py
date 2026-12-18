@@ -56,6 +56,15 @@ def _group(key: str, alias: str) -> dict:
 
 
 def demo_sets() -> dict[str, dict]:
+    """MarketNavi's provided Sets (19 Dec 2026, settings model, approved): the 19 stored Sets of provided.py. They
+    carry chart and direction settings: settle one (signal_groups.settle_set) before evaluating it."""
+    import provided
+    return provided.sets()
+
+
+def legacy_sets() -> dict[str, dict]:
+    """The 72 provided Sets before the settings model: archived (copyable, marked untested), and the keys their old
+    "what followed" figures are filed under. Never offered as provided."""
     base = {"schema": "angstrom.set/1", "lineage_version": 3, "score": None, "market_context": []}
     agree = {**base, "name": "Trend and Flow agree (demo)",
              "purpose": "Both the daily Trend and Flow readings are bullish.",

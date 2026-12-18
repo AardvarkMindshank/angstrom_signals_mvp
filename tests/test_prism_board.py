@@ -17,7 +17,7 @@ from tests.test_prism_scans import FakeStore, _evaluator
 ROOT = Path(__file__).resolve().parent.parent
 NOW = pd.Timestamp("2026-11-06 03:00", tz="UTC")
 ASSETS = [("crypto", "bitcoin", "Bitcoin"), ("crypto", "solana", "Solana"), ("equity", "COIN", "Coinbase (COIN)")]
-SET_DOC = prism.demo_sets()["demo:agree"]
+SET_DOC = prism.legacy_sets()["demo:agree"]
 
 
 def _saved(versions=(1, 2)):

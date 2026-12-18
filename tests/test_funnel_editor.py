@@ -7,7 +7,7 @@ import prism
 
 
 def test_provenance_and_upgrade():
-    lib = prism.demo_sets()
+    lib = prism.legacy_sets()
     f = fe.template("crypto", "long")
     assert fe.provenance(f, lib) == "Your copy of a provided funnel"
     old = copy.deepcopy(f)
@@ -103,7 +103,7 @@ def test_funnels_tab_runs_inside_streamlit():
 
 
 def test_stages_follow_the_funnels_direction_and_timeframe():
-    lib = prism.demo_sets()
+    lib = prism.legacy_sets()
     f = fe.template("crypto", "long")
     ema = next(s for s in f["stages"] if (s.get("set_source") or {}).get("provided") == "demo:ema_up_12h")
     ema["timeframe"] = "4h"
@@ -128,7 +128,7 @@ def test_stage_questions():
 def test_first_funnels_legacy_keys_name_the_library_sets():
     assert fe.provided_key({"provided": "funnel:trend:12h:short"}) == "demo:ema_down_12h"
     assert fe.provided_key({"provided": "funnel:entry:long"}) == "demo:entry_long_1h"
-    lib = prism.demo_sets()
+    lib = prism.legacy_sets()
     old = fe.template("crypto", "long")
     old["stages"][0]["set_source"] = {"provided": "funnel:trend:1D:long"}
     old["stages"][0]["set_body"] = lib["demo:ema_up_1d"]
@@ -138,7 +138,7 @@ def test_first_funnels_legacy_keys_name_the_library_sets():
 
 
 def test_an_untouched_copy_of_an_older_provided_funnel_is_recognised():
-    lib = prism.demo_sets()
+    lib = prism.legacy_sets()
     old = fe.template("crypto", "long")
     old["stages"][0]["set_body"] = lib["demo:turn_up_1d"]                    # the Stochastic daily stage of 10 Nov
     old["stages"][0]["set_source"] = {"provided": "demo:turn_up_1d"}
@@ -146,7 +146,7 @@ def test_an_untouched_copy_of_an_older_provided_funnel_is_recognised():
 
 
 def _board():
-    lib = prism.demo_sets()
+    lib = prism.legacy_sets()
     saved = [{"id": "c1", "kind": "set", "name": "Mine", "owner_id": "u1",
               "versions": [{"version": 2, "body": lib["demo:ema_up_1d"]}]}]
     return lib, fe.board_choices(saved, "u1")
@@ -201,7 +201,7 @@ def test_stages_board_upgrade_and_data():
 
 
 def test_a_copy_of_the_earlier_four_stage_crypto_funnel_is_offered_the_update():
-    lib = prism.demo_sets()
+    lib = prism.legacy_sets()
     now = fe.template("crypto", "long")
     old = {**now, "stages": now["stages"][1:]}              # the provided crypto funnel before its daily-trend stage
     assert fe.provenance(old, lib) == "Your copy of an earlier version of a provided funnel"

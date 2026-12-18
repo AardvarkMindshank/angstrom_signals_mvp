@@ -41,7 +41,7 @@ def test_the_level_rule():
 
 
 def test_every_provided_set_has_a_level_and_no_set_is_elite_only():
-    levels = {d["name"]: plans.set_level(d) for d in prism.demo_sets().values()}
+    levels = {d["name"]: plans.set_level(d) for d in prism.legacy_sets().values()}
     assert set(levels.values()) <= {"free", "plus", "pro"}
     assert levels["EMA 20 above EMA 50 (daily)"] == "free"
     assert levels["Bullish divergence on 2+ timeframes"] == "pro"

@@ -134,7 +134,7 @@ def test_card_belongs_to_the_exact_set(monkeypatch):
     import perspectives
     import prism
 
-    doc = prism.demo_sets()["demo:pullback"]
+    doc = prism.legacy_sets()["demo:pullback"]
     fake = {"start": "2014-09-17", "through": "2024-10-29", "sets": {"demo:pullback": {
         "type": "directional", "verdict": "No clear difference", "rests_on": None, "episodes": 212, "weeks": 180,
         "assets": 80, "coins": 70, "shares": 142, "top_assets": [["BTC-USD", 0.05]], "first": "2014-10-01",
@@ -250,7 +250,7 @@ def test_your_own_copy_of_a_provided_set_keeps_its_study():
 
     saved = seed.starters()
     choices = ls.group_choices(saved, seed.USER)
-    doc = prism.demo_sets()["demo:breakout"]
+    doc = prism.legacy_sets()["demo:breakout"]
     model, err = ls.from_document(doc, choices)
     assert err is None
     copy_ = ls.to_document(model, choices)

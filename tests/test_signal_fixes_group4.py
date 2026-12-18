@@ -59,7 +59,7 @@ def test_volatility_owns_the_atr_percentile():
 
 
 def test_the_squeeze_set_reads_bollinger_and_shows_the_volatility_icon():
-    doc = prism.demo_sets()["demo:squeeze"]
+    doc = prism.legacy_sets()["demo:squeeze"]
     assert doc["standalone"][0]["ref"]["id"] == "bollinger.position"
     assert perspectives.of_doc(doc) == ["volatility"]
     stretch_only = {"standalone": [{"key": "b", "ref": {"id": "bollinger.position", "version": 1}}],

@@ -26,6 +26,7 @@ from i18n import t
 
 import canvas_tiles
 import copy
+import json
 import re
 
 import lattice_editor as le
@@ -68,7 +69,10 @@ def group_choices(saved: list[dict], user_id: str) -> dict:
 
 
 def clean_subject(raw):
-    """E4: {"kind": crypto | equity, "id"} or None. Share tickers are upper case."""
+    """E4: {"kind": crypto | equity, "id"} or None. Share tickers are upper case. {"benchmark": true} reads the
+    market's own benchmark (settings model, 19 Dec 2026)."""
+    if isinstance(raw, dict) and raw.get("benchmark") is True:
+        return {"benchmark": True}
     if not isinstance(raw, dict) or raw.get("kind") not in ("crypto", "equity"):
         return None
     sid = str(raw.get("id") or "").strip()
@@ -79,6 +83,8 @@ def clean_subject(raw):
 def subject_text(subject) -> str:
     if not subject:
         return ""
+    if subject.get("benchmark"):
+        return " on the market's benchmark"
     return f" on {subject['id']}"
 
 
@@ -102,6 +108,13 @@ def _clean_line(raw, groups: set, members: set):
         return None
     target = raw.get("target")
     op, value = str(raw.get("op") or ""), str(raw.get("value") if raw.get("value") is not None else "")[:40]
+    if target == "outcome" and op == "is_one_of" and raw.get("group") in groups and isinstance(raw.get("value"), list):
+        ids = [str(v)[:40] for v in raw["value"][:12] if re.match(r"^[a-z0-9_]{1,40}$", str(v))]
+        if len(ids) >= 2:
+            return {"target": "outcome", "group": raw["group"], "op": "is_one_of", "value": ids}
+        if ids:
+            return {"target": "outcome", "group": raw["group"], "op": "is", "value": ids[0]}
+        return None
     if target in ("outcome", "status", "score") and raw.get("group") in groups:
         ops = ("gte", "lte") if target == "score" else ("is", "is_not")
         return {"target": target, "group": raw["group"], "op": op if op in ops else ops[0], "value": value}
@@ -128,12 +141,41 @@ def _clean_params(raw) -> dict:
     return out
 
 
+SET_SETTINGS = ("charts", "direction", "job", "display", "question")
+
+
+def _clean_settings(raw) -> dict:
+    """Chart and direction settings of a Set (docs/design/settings_model.md), as the browser sends them back."""
+    if not isinstance(raw, dict):
+        return {}
+    out = {}
+    ch = le._clean_settings({"charts": raw.get("charts")}).get("charts")
+    if ch:
+        out["charts"] = ch
+    d = raw.get("direction")
+    if isinstance(d, dict) and d.get("mode") in ("mirror", "none"):
+        out["direction"] = {"mode": d["mode"]}
+    elif isinstance(d, dict) and d.get("mode") == "explicit" and isinstance(d.get("short"), dict) \
+            and len(json.dumps(d["short"])) < 4000 and isinstance(d.get("for"), str):
+        out["direction"] = {"mode": "explicit", "short": d["short"], "for": d["for"][:64]}
+    for k in ("job", "question"):
+        if isinstance(raw.get(k), str):
+            out[k] = raw[k][:200]
+    if isinstance(raw.get("display"), dict):
+        out["display"] = {k: v for k, v in raw["display"].items() if (k, v) in (("filter", True),
+                                                                                 ("both_yes", "tight_range"))}
+    return out
+
+
 def clean_model(raw, choices: dict) -> dict:
     """The model sent by the browser, reduced to known Groups, signals, roles and limits."""
     raw = raw if isinstance(raw, dict) else {}
     cat = {s["id"]: s for s in le.catalogue()}
     model = {"name": str(raw.get("name") or "")[:80], "purpose": str(raw.get("purpose") or "")[:200],
              "groups": [], "standalone": [], "lines": []}
+    settings = _clean_settings(raw.get("settings"))
+    if settings:
+        model["settings"] = settings
     taken: set = set()
     for g in (raw.get("groups") or [])[:MAX_GROUPS]:
         if isinstance(g, dict) and g.get("source") in choices:
@@ -145,6 +187,8 @@ def clean_model(raw, choices: dict) -> dict:
             subject = clean_subject(g.get("subject"))
             if subject:
                 entry["subject"] = subject
+            if g.get("chart") == "set":
+                entry["chart"] = "set"
             model["groups"].append(entry)
     for m in (raw.get("standalone") or [])[:MAX_ITEMS]:
         if not isinstance(m, dict) or m.get("id") not in cat:
@@ -202,6 +246,8 @@ def clean_model(raw, choices: dict) -> dict:
 
 def _predicate(line: dict) -> dict:
     t, op, value = line["target"], line["op"], line.get("value")
+    if t == "outcome" and op == "is_one_of":
+        return {"group": line["group"], "outcome": {"in": list(value)}}
     if t == "outcome":
         pred = {"group": line["group"], "outcome": {"eq": value}}
         return {"not": pred} if op == "is_not" else pred
@@ -231,6 +277,8 @@ def to_document(model: dict, choices: dict) -> dict:
         entry = {"key": g["key"], "snapshot": copy.deepcopy(c["body"]), "provenance": dict(c["provenance"])}
         if g.get("subject"):
             entry["subject"] = dict(g["subject"])
+        if g.get("chart") == "set":
+            entry["chart"] = "set"
         groups.append(entry)
     standalone = []
     for m in model.get("standalone") or []:
@@ -270,7 +318,22 @@ def to_document(model: dict, choices: dict) -> dict:
             lines.append(_predicate(line))
     if lines:
         doc["decision"] = {"version": 1, "rule": lines[0] if len(lines) == 1 else {"all": lines}}
+    doc.update(_settings_out(model.get("settings") or {}, doc))
     return doc
+
+
+def _settings_out(settings: dict, doc: dict) -> dict:
+    """The Set's chart and direction settings, as saved. An explicit short rule is kept only while the long rule is
+    the one it was written for; once the long rule changes, the short is written from the mirrors instead (or Short
+    is greyed when it can't be)."""
+    out = {k: copy.deepcopy(settings[k]) for k in ("charts", "job", "display", "question") if k in settings}
+    d = settings.get("direction")
+    if d:
+        long_rule = (doc.get("decision") or {}).get("rule")
+        if d.get("mode") == "explicit" and d.get("for") != sg.content_sha256(long_rule or {}):
+            d = {"mode": "mirror"}
+        out["direction"] = {k: v for k, v in d.items() if k != "for"}
+    return out
 
 
 # ----------------------------------------------------------------------------------------------- what lines can test
@@ -491,6 +554,8 @@ def _line(pred: dict):
         for target in ("outcome", "status"):
             if target in p and set(p[target]) == {"eq"}:
                 return {"target": target, "group": p["group"], "op": "is_not" if negate else "is", "value": p[target]["eq"]}
+        if "outcome" in p and set(p["outcome"]) == {"in"} and not negate:       # "is one of" (19 Dec 2026)
+            return {"target": "outcome", "group": p["group"], "op": "is_one_of", "value": list(p["outcome"]["in"])}
         if "score" in p and not negate and len(p["score"]) == 1:
             (op, v), = p["score"].items()
             if op in ("gte", "lte"):
@@ -506,6 +571,11 @@ def _line(pred: dict):
 def from_document(doc: dict, choices: dict) -> tuple[dict | None, str | None]:
     model = {"name": doc.get("name") or "", "purpose": doc.get("purpose") or "", "groups": [], "standalone": [],
              "lines": []}
+    settings = {k: copy.deepcopy(doc[k]) for k in SET_SETTINGS if k in doc}
+    if (settings.get("direction") or {}).get("mode") == "explicit":
+        settings["direction"]["for"] = sg.content_sha256((doc.get("decision") or {}).get("rule") or {})
+    if settings:
+        model["settings"] = settings
     by_prov = {(str(c["provenance"]["source_config"]), int(c["provenance"]["source_version"])): k
                for k, c in choices.items()}
     # A Group embedded without a version (the provided Sets) is matched by its content: the same document as one of
@@ -522,7 +592,8 @@ def from_document(doc: dict, choices: dict) -> tuple[dict | None, str | None]:
                            == str(prov.get("source_config"))), same[0] if same else None)
         if source is None:
             return None, t('Group {g_key!r} comes from a version you cannot read here.', g_key=g['key'])
-        model["groups"].append({"key": g["key"], "source": source, **({"subject": g["subject"]} if g.get("subject") else {})})
+        model["groups"].append({"key": g["key"], "source": source, **({"subject": g["subject"]} if g.get("subject") else {}),
+                                **({"chart": "set"} if g.get("chart") == "set" else {})})
     if doc.get("market_context"):
         return None, t("This Set has market context items, which the editor cannot show yet.")
     for m in doc.get("standalone") or []:
