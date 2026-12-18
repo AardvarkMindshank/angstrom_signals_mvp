@@ -13,6 +13,7 @@ orders/{id}; the order's state GET /api/v2/trading/info/demo/orders:lookup; the 
 from __future__ import annotations
 
 import json
+import math
 import os
 import uuid
 
@@ -123,6 +124,8 @@ def _num(v, name: str, lo: float | None = None, hi: float | None = None):
         x = float(v)
     except (TypeError, ValueError) as exc:
         raise LabError(f"bad_{name}") from exc
+    if not math.isfinite(x):                   # "nan" and "inf" would send invalid JSON
+        raise LabError(f"bad_{name}")
     if (lo is not None and x < lo) or (hi is not None and x > hi):
         raise LabError(f"bad_{name}")
     return x
@@ -263,6 +266,8 @@ def close(user_id: str, position_id: int, o: dict) -> dict:
     inst = int(_num(o.get("instrumentId"), "instrument", 1) or 0)
     if not inst:
         raise LabError("bad_instrument")
+    if int(position_id) <= 0:
+        raise LabError("bad_position")
     units = _num(o.get("units"), "units", 0.000001)
     body = {"InstrumentID": inst, **({"UnitsToDeduct": units} if units else {})}
     name = "documented"

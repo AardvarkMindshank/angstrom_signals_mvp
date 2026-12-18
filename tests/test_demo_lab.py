@@ -79,3 +79,12 @@ def test_close_sends_the_documented_body(monkeypatch):
     assert sent[0] == ("POST", "/v1/trading/execution/demo/market-close-orders/positions/123", {"InstrumentID": 1001})
     assert sent[1][2] == {"InstrumentID": 1001, "UnitsToDeduct": 2.5}
     assert "/demo/" in sent[0][1] and len(sent) == 2 and logged[0]["order_id"] == 7
+
+
+def test_close_refuses_bad_numbers_before_calling(monkeypatch):
+    monkeypatch.setattr(lab, "keys_for", lambda u: {"api_key": "a", "user_key": "b"})
+    monkeypatch.setattr(lab, "_call", lambda *a, **k: pytest.fail("called eToro"))
+    for o, pid in (({"instrumentId": 1001, "units": "nan"}, 1), ({"instrumentId": 1001, "units": "inf"}, 1),
+                   ({"instrumentId": 1001}, 0)):
+        with pytest.raises(lab.LabError):
+            lab.close("u", pid, o)

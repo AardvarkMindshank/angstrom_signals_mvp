@@ -39,7 +39,11 @@ Tests run with Angus in Admin → Demo trading lab, on the demo account. Each fi
 - Rule for plans: never resend an order. If an answer is lost, look the request ID up first; only if eToro has no
   order for it may a new order (with a new request ID) be sent. One order per plan step, recorded before sending.
 
-## Closing (6 Dec 2026)
+## Closing (6 Dec 2026; fixed by eToro 18 Dec 2026)
+- **18 Dec 2026, eToro's reply to Angus:** the close is fixed. POST
+  /api/v1/trading/execution/demo/market-close-orders/positions/{positionId} with InstrumentID and, optionally,
+  UnitsToDeduct (none = the whole position). The lab now sends exactly that; ExternalOperationData is no longer sent.
+  The notes below are the history.
 - POST market-close-orders/positions/{id} with InstrumentID and UnitsToDeduct was refused: 400 "ExternalOperationData
   should be not null or maximum 150 chars". The field isn't in eToro's documentation; it is now sent (a short label
   with our request ID). Still refused, in every shape: as text (any casing, with or without our request ID, in the
