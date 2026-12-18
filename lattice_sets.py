@@ -348,7 +348,7 @@ def checks(model: dict, choices: dict) -> dict:
         doc = to_document(model, choices)
         names = {g["key"]: choices[g["source"]]["name"] for g in model.get("groups") or [] if g["source"] in choices}
         names.update({m["key"]: f"{le.display_name(m)} ({m['timeframe']})" for m in model.get("standalone") or []})
-        for e in sg.validate_set(doc):
+        for e in sg.validate_stored_set(doc):
             text = e.replace("decision.rule: ", "").replace("decision: ", "")
             text = text.replace("outside the Group score range -1 to 1 (stored scale; +30 on screen is 0.30)",
                                 "outside the Group score scale, −100 to +100")

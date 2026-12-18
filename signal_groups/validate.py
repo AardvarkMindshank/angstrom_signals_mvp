@@ -193,9 +193,13 @@ def _ref_errors(ref, where: str, allow_market: bool = False) -> tuple[list[str],
 
 
 def validate_group(doc) -> list[str]:
+    """A plain (settled) Group, as the engine runs it. A stored Group with settings uses validate_stored_group."""
     if not isinstance(doc, dict):
         return ["a Group must be a JSON object"]
     errors = []
+    from .settings import GROUP_KEYS
+    if any(k in doc for k in GROUP_KEYS):
+        return ["this Group has chart or direction settings: settle it for one chart and direction first"]
     if doc.get("schema") != GROUP_SCHEMA:
         errors.append(f"schema must be {GROUP_SCHEMA}")
     if not str(doc.get("name") or "").strip():
@@ -314,9 +318,13 @@ def validate_group(doc) -> list[str]:
 
 
 def validate_set(doc) -> list[str]:
+    """A plain (settled) Set, as the engine runs it. A stored Set with settings uses validate_stored_set."""
     if not isinstance(doc, dict):
         return ["a Set must be a JSON object"]
     errors = []
+    from .settings import SET_KEYS
+    if any(k in doc for k in SET_KEYS):
+        return ["this Set has chart or direction settings: settle it for one chart and direction first"]
     if doc.get("schema") != SET_SCHEMA:
         errors.append(f"schema must be {SET_SCHEMA}")
     if not str(doc.get("name") or "").strip():
@@ -388,4 +396,70 @@ def validate_set(doc) -> list[str]:
         if not e:
             for where, rule in member_preds:
                 errors += field_errors(rule, members, where)
+    return errors
+
+
+# ----------------------------------------------------------------------------------------------- stored documents (settings model)
+
+def _settings_shape(doc: dict, kind: str) -> list[str]:
+    from . import settings as st
+    errors = []
+    ch = doc.get("charts")
+    if ch is not None:
+        if not isinstance(ch, dict) or ch.get("default") not in (ch.get("allowed") or []):
+            errors.append("charts: the default chart must be one of the allowed charts")
+    if kind == "set":
+        mode = st.direction_mode(doc)
+        if mode not in ("mirror", "explicit", "none", "fixed"):
+            errors.append(f"direction: unknown mode {mode!r}")
+        if mode == "explicit" and not isinstance((doc.get("direction") or {}).get("short"), dict):
+            errors.append("direction: an explicit short rule is needed")
+    else:
+        errors += [f"mirrors: {e}" for e in st.check_mirrors(doc)]
+        bd = doc.get("by_direction")
+        if bd is not None:
+            ids = [sorted([r["id"] for r in bd[d]["rules"]] + [bd[d]["otherwise"]["id"]]) for d in st.DIRECTIONS
+                   if d in bd]
+            if len(ids) != 2 or ids[0] != ids[1]:
+                errors.append("by_direction: long and short must use the same label ids")
+    return errors
+
+
+def validate_stored_group(doc) -> list[str]:
+    """A Group as saved: its settings, then the plain Group for every chart (and direction) it offers."""
+    from . import settings as st
+    if not isinstance(doc, dict) or not st.has_settings(doc, "group"):
+        return validate_group(doc)
+    errors = _settings_shape(doc, "group")
+    _default, allowed = st.charts_of(doc)
+    for chart in allowed or [None]:
+        for d in (st.DIRECTIONS if "by_direction" in doc else (None,)):
+            try:
+                plain = st.settle_group(doc, chart, d)
+            except st.SettleError as e:
+                errors.append(str(e))
+                continue
+            errors += [e for e in validate_group(plain) if e not in errors]
+    return errors
+
+
+def validate_stored_set(doc) -> list[str]:
+    """A Set as saved: its settings, then the plain Set for every chart and direction it offers. A short rule that
+    can't be written is not an error here (Short is greyed with the reason); everything else is."""
+    from . import settings as st
+    if not isinstance(doc, dict) or not st.has_settings(doc, "set"):
+        return validate_set(doc)
+    errors = _settings_shape(doc, "set")
+    _default, allowed = st.charts_of(doc)
+    sides = ("long",) if st.direction_mode(doc) in ("none", "fixed") else st.DIRECTIONS
+    bench = any((g.get("subject") or {}).get("benchmark") for g in doc.get("groups") or [])
+    for chart in allowed or [None]:
+        for d in sides:
+            try:
+                plain = st.settle_set(doc, chart, d, "equity" if bench else None)
+            except st.SettleError as e:
+                if d == "long":
+                    errors.append(str(e))
+                continue
+            errors += [e for e in validate_set(plain) if e not in errors]
     return errors

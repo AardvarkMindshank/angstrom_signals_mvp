@@ -541,7 +541,7 @@ def checks(model: dict) -> dict:
     doc = to_document(model)
     if not blocks:
         names = {m["key"]: f"{display_name(m)} ({m['timeframe']})" for m in members}
-        for e in sg.validate_group(doc):
+        for e in sg.validate_stored_group(doc):
             blocks.append(_plain(e, names))
 
     used: dict = {}

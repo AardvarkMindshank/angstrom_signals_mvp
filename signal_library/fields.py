@@ -327,3 +327,27 @@ def scale_text(description: dict) -> str:
     if low is not None:
         return f"{description['unit']}, at least {num(low)}"
     return description["unit"]
+
+
+# ----------------------------------------------------------------------------------------------- opposites (settings model)
+# A field's opposite, for writing a Set's short rule from its long one (docs/design/settings_model.md, 19 Dec 2026):
+# {signal@version: {field: {"field": opposite field, "flip": numbers change sign}}}. Label values (up/down,
+# above/below, bullish/bearish) swap by themselves; only fields whose opposite is another field, or whose numbers
+# change sign, are declared here.
+MIRRORS: dict[str, dict[str, dict]] = {
+    "breakout.channel@1": {"to_high_atr": {"field": "to_low_atr", "flip": True},
+                           "to_low_atr": {"field": "to_high_atr", "flip": True},
+                           "to_high_pct": {"field": "to_low_pct", "flip": True},
+                           "to_low_pct": {"field": "to_high_pct", "flip": True},
+                           "fresh_break_up": {"field": "fresh_break_down"},
+                           "fresh_break_down": {"field": "fresh_break_up"},
+                           "first_break_up_ago": {"field": "first_break_down_ago"},
+                           "first_break_down_ago": {"field": "first_break_up_ago"}},
+    "momentum.twelve_month@2": {"return_pct": {"field": "return_pct", "flip": True},
+                                "month_end_return_pct": {"field": "month_end_return_pct", "flip": True}},
+    "strength.relative@1": {"change_6m": {"field": "change_6m", "flip": True}},
+}
+
+
+def mirrors_for(signal_id: str, version: int) -> dict[str, dict]:
+    return MIRRORS.get(f"{signal_id}@{version}", {})

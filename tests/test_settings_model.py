@@ -1,0 +1,132 @@
+"""Settings model (docs/design/settings_model.md): direction and chart as settings, settled before the engine runs."""
+
+import copy
+
+import pytest
+
+import provided as pv
+import signal_groups as sg
+from signal_groups import settings as st
+
+GROUPS = pv.groups()
+SETS = pv.sets()
+
+
+def test_eighteen_groups_and_nineteen_sets():
+    assert len(GROUPS) == 18 and len(SETS) == 19
+
+
+@pytest.mark.parametrize("alias", sorted(GROUPS))
+def test_every_group_validates_and_mirrors_are_an_involution(alias):
+    body = GROUPS[alias][1]
+    assert sg.validate_stored_group(body) == []
+    assert st.check_mirrors(body) == []
+    assert "mirrors" in body, "every provided Group declares its label mirrors"
+
+
+@pytest.mark.parametrize("key", sorted(SETS))
+def test_every_set_settles_and_validates_for_every_offered_combination(key):
+    doc = SETS[key]
+    assert sg.validate_stored_set(doc) == []
+    _default, allowed = st.charts_of(doc)
+    for chart in allowed:
+        for d in st.DIRECTIONS:
+            plain = st.settle_set(doc, chart, d, "equity" if key == "pv:D1" else "crypto")
+            assert sg.validate_set(plain) == []
+            assert not any(k in plain for k in st.SET_KEYS)
+
+
+@pytest.mark.parametrize("key", [k for k, d in SETS.items() if st.direction_mode(d) == "mirror"])
+def test_mirror_of_mirror_is_the_long_rule(key):
+    doc = SETS[key]
+    mirrors = {g["key"]: g["snapshot"].get("mirrors") for g in doc["groups"]}
+    rule = doc["decision"]["rule"]
+    twice = st.mirror_rule(st.mirror_rule(rule, mirrors, {}), mirrors, {})
+    assert twice == rule
+
+
+# The short rules written by hand in plan v2 (19 Dec 2026): the automatic ones must match exactly.
+HAND_SHORT = {
+    "pv:M1": {"group": "mkt", "outcome": {"in": ["downtrend", "weakening"]}},
+    "pv:B1": {"group": "ltt", "outcome": {"eq": "downtrend"}},
+    "pv:B2": {"group": "trend", "outcome": {"eq": "bearish"}},
+    "pv:B5": {"group": "rs", "outcome": {"eq": "weaker"}},
+    "pv:C1": {"group": "pb", "outcome": {"eq": "pop_down"}},
+    "pv:C2": {"group": "hl", "outcome": {"in": ["listing_low", "new_52w_low", "new_55d_low"]}},
+    "pv:C3": {"sequence": {"first": {"group": "vol", "outcome": {"eq": "squeeze"}},
+                           "then": {"group": "hl", "outcome": {"in": ["listing_low", "new_52w_low", "new_55d_low"]}},
+                           "within": 10}},
+    "pv:C4": {"group": "brk", "outcome": {"eq": "turned_down"}},
+    "pv:D2": {"group": "vwap", "outcome": {"eq": "lost"}},
+    "pv:D3": {"group": "fl", "outcome": {"eq": "shorts_faded"}},
+}
+
+
+@pytest.mark.parametrize("key", sorted(HAND_SHORT))
+def test_automatic_short_matches_the_plan(key):
+    short = st.settle_set(SETS[key], None, "short", "crypto")
+    assert short["decision"]["rule"] == HAND_SHORT[key]
+
+
+def test_filter_sets_read_the_same_both_ways():
+    for key in ("pv:E1", "pv:E2", "pv:E3"):
+        long_, short = (st.settle_set(SETS[key], None, d) for d in st.DIRECTIONS)
+        assert long_ == short
+
+
+def test_settle_is_pure_and_hashes_differ_by_setting():
+    doc = SETS["pv:B2"]
+    before = copy.deepcopy(doc)
+    a = st.settle_set(doc, "4h", "long")
+    b = st.settle_set(doc, "4h", "long")
+    assert doc == before and sg.content_sha256(a) == sg.content_sha256(b)
+    hashes = {sg.content_sha256(st.settle_set(doc, c, d)) for c in ("1D", "4h", "1h") for d in st.DIRECTIONS}
+    assert len(hashes) == 6
+    assert {m["ref"]["timeframe"] for m in a["groups"][0]["snapshot"]["members"]} == {"4h"}
+
+
+def test_unsettled_documents_never_run():
+    assert sg.validate_set(SETS["pv:B2"])
+    assert sg.validate_group(GROUPS["starter:trend"][1])
+
+
+def test_greyed_choices_give_their_reason():
+    with pytest.raises(st.SettleError, match="1W"):
+        st.settle_set(SETS["pv:B2"], "1W", "long")
+    with pytest.raises(st.SettleError, match="1h"):
+        st.settle_set(SETS["pv:C4"], "1h", "long")
+    with pytest.raises(st.SettleError, match="benchmark"):
+        st.settle_set(SETS["pv:M1"], None, "long", "forex")
+    seq = copy.deepcopy(SETS["pv:C3"])
+    seq["charts"] = {"default": "1D", "allowed": ["1D", "4h"]}
+    with pytest.raises(st.SettleError, match="daily"):
+        st.settle_set(seq, "4h", "long")
+
+
+def test_a_label_with_no_opposite_needs_its_own_short_rule():
+    doc = copy.deepcopy(SETS["pv:C2"])
+    doc["decision"]["rule"] = {"group": "hl", "outcome": {"eq": "near_52w_high"}}
+    with pytest.raises(st.SettleError, match="no opposite"):
+        st.settle_set(doc, None, "short")
+
+
+def test_benchmark_follows_the_market():
+    for market, subject in (("equity", "SPY"), ("crypto", "bitcoin")):
+        plain = st.settle_set(SETS["pv:M1"], None, "long", market)
+        assert plain["groups"][0]["subject"]["id"] == subject
+
+
+def test_wavetrend_reads_the_set_direction_with_the_same_charts():
+    body = GROUPS["starter:wavetrend"][1]
+    up, down = st.settle_group(body, None, "long"), st.settle_group(body, None, "short")
+    assert up["members"] == down["members"]
+    assert [r["id"] for r in up["outcomes"]["rules"]] == [r["id"] for r in down["outcomes"]["rules"]]
+    assert "bullish" in str(up["outcomes"]) and "bearish" in str(down["outcomes"])
+    with pytest.raises(st.SettleError):
+        st.settle_group(body)
+
+
+def test_funnels_use_only_provided_sets_on_their_offered_charts():
+    for name, _style, market, stages, _note in pv.FUNNELS:
+        for key, chart in stages:
+            st.settle_set(SETS[key], chart, "long", market)
