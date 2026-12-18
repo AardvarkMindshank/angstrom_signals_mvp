@@ -16,7 +16,7 @@ def _coins(daily):
     return coins
 
 
-def _ok(_pair, _month):
+def _ok(_pairs, _month, *_):
     return 0.0
 
 
@@ -54,7 +54,7 @@ def test_quiet_hours_and_btc_pairs_count():
              "QQQBTC": _frame("2019-01-01", 731, dollars=20.0)}          # 20 BTC a day at 10,000 = $200,000
     got = rc.month_list(_coins(daily), MONTH, {"BTC"}, _ok)
     assert "QQQ" in [c["coin"] for c in got["coins"]]
-    quiet = rc.month_list(_coins(daily), MONTH, {"BTC"}, lambda p, m: 0.5 if p == "QQQUSDT" else 0.0)
+    quiet = rc.month_list(_coins(daily), MONTH, {"BTC"}, lambda p, m, *_: 0.5 if "QQQUSDT" in p else 0.0)
     assert "QQQ" not in [c["coin"] for c in quiet["coins"]] and quiet["left_out_quiet_hours"] == ["QQQ"]
 
 
@@ -104,3 +104,77 @@ def test_a_renamed_coin_keeps_trading_after_the_old_pair_stops():
     month = pd.Timestamp("2021-06-01", tz="UTC")
     got = rc.month_list(_coins(daily), month, {"BTC"}, _ok)
     assert "AAVE" in [c["coin"] for c in got["coins"]]
+
+
+# ---------------------------------------------------------------- coin list reviews, 19 Dec 2026 (made-up tickers)
+
+def _names(got):
+    return [c["coin"] for c in got["coins"]]
+
+
+def test_bitcoin_is_kept_before_it_has_200_days():
+    daily = {"BTCUSDT": _frame("2020-10-01", 92, close=10_000)}
+    assert _names(rc.month_list(_coins(daily), MONTH, {"BTC"}, _ok)) == ["BTC"]
+
+
+def test_a_swap_pause_and_a_rename_keep_the_coin(monkeypatch):
+    monkeypatch.setattr(rc, "SYMBOL_MAP", rc.SYMBOL_MAP + [("OLDQ", "NEWQ", 1.0, "2020-12-20")])
+    daily = {"BTCUSDT": _frame("2019-01-01", 731, close=10_000),
+             "OLDQUSDT": _frame("2019-01-01", 715),                       # last day 15 Dec 2020
+             "NEWQUSDT": _frame("2020-12-22", 10)}                        # starts after a 6-day pause
+    coins = _coins(daily)
+    assert len(coins["NEWQ"]["pause"]) == 6
+    assert "NEWQ" in _names(rc.month_list(coins, MONTH, {"BTC"}, _ok))
+    gap = dict(daily, NEWQUSDT=_frame("2020-12-22", 10).drop(pd.Timestamp("2020-12-27", tz="UTC")))
+    got = rc.month_list(_coins(gap), MONTH, {"BTC"}, _ok)                # a missing day after the pause still counts
+    assert "NEWQ" not in _names(got)
+
+
+def test_exchange_wide_missing_hours_dont_count():
+    want = pd.date_range(MONTH - pd.Timedelta(hours=168), MONTH - pd.Timedelta(hours=1), freq="h", tz="UTC")
+    h = pd.DataFrame({"trades": 5.0, "volume": 1.0, "quote_volume": 200_000.0}, index=want).iloc[40:]
+    assert rc.hour_stats(h, MONTH)["quiet"] > 0.2
+    got = rc.hour_stats(h, MONTH, set(want[:40]))
+    assert got["quiet"] == 0 and got["counted"] == 128 and got["p10"] == 200_000
+
+
+def test_too_few_hours_falls_back_to_the_daily_rules():
+    daily = {"BTCUSDT": _frame("2019-01-01", 731, close=10_000), "AAAUSDT": _frame("2019-01-01", 731)}
+    got = rc.month_list(_coins(daily), MONTH, {"BTC"}, lambda *_: {"quiet": 0.9, "p10": 0.0, "counted": 20})
+    assert "AAA" in _names(got) and "AAA" in got["hourly_check_skipped"]
+
+
+def test_a_redenomination_is_one_price_history(monkeypatch):
+    monkeypatch.setattr(rc, "SYMBOL_MAP", [("RDQ", "RDQ", 0.001, "2020-07-01"), ("RDQ", "RDZ", 1.0, "2020-10-01")])
+    before = _frame("2019-01-01", 547, close=5.0)                       # to 30 Jun 2020, in old units
+    after = _frame("2020-07-01", 92, close=0.005)                       # new units: 1 old = 1,000 new
+    daily = {"BTCUSDT": _frame("2019-01-01", 731, close=10_000), "RDQUSDT": pd.concat([before, after]),
+             "RDZUSDT": _frame("2020-10-01", 92, close=0.005)}
+    assert rc.identity("RDQ", pd.Timestamp("2020-01-01", tz="UTC")) == ("RDZ", 0.001)
+    coins = _coins(daily)
+    assert rc.jumps(coins, {}) == []
+    checks = rc.map_checks(coins)
+    assert all(c["ok"] for c in checks), checks
+
+
+def test_collapsed_and_fan_tokens_are_left_out(monkeypatch):
+    monkeypatch.setattr(rc, "FAILED", {"BUSTQ": ("2020-12-15", "made-up collapse")})
+    monkeypatch.setattr(rc, "FAN_TOKENS", {"FANQ"})
+    daily = {"BTCUSDT": _frame("2019-01-01", 731, close=10_000), "BUSTQUSDT": _frame("2019-01-01", 731),
+             "FANQUSDT": _frame("2019-01-01", 731)}
+    assert _names(rc.month_list(_coins(daily), MONTH, {"BTC"}, _ok)) == ["BTC"]
+    early = rc.month_list(_coins(daily), pd.Timestamp("2020-12-01", tz="UTC"), {"BTC"}, _ok)
+    assert "BUSTQ" in _names(early)                                      # dated: in the list before the event
+
+
+def test_why_a_coin_left_is_given():
+    daily = {"BTCUSDT": _frame("2019-01-01", 731, close=10_000), "AAAUSDT": _frame("2019-01-01", 700)}
+    got = rc.month_list(_coins(daily), MONTH, {"BTC"}, _ok, previous={"BTC", "AAA"})
+    assert got["left"] == {"AAA": "rule 1: no USDT trade on the last day"}
+
+
+def test_entries_carry_ratio_and_tiers():
+    daily = {"BTCUSDT": _frame("2019-01-01", 731, close=10_000, dollars=50_000_000)}
+    got = rc.month_list(_coins(daily), MONTH, {"BTC"}, lambda *_: {"quiet": 0.0, "p10": 500_000, "counted": 168})
+    e = got["coins"][0]
+    assert e["ratio"] == 1.0 and e["tiers"] == ["swing", "day"] and e["pair"] == "BTCUSDT"

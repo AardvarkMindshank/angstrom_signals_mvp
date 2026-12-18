@@ -8,13 +8,24 @@ delisted and renamed pairs (step 0, data-probe run 50374414266). Nothing on or a
 
 Rules (a coin is eligible at a month's start when):
 1. its Binance spot USDT pair traded on the last closed day;
-2. it has at least 200 daily candles on Binance (any of its USDT or BTC pairs, under the symbol map);
+2. it has at least 200 daily candles on Binance (any of its USDT or BTC pairs, under the symbol map; not applied to
+   Bitcoin);
 3. its median daily volume over the last 90 closed days is at least $250,000 (USDT-pair volume plus BTC-pair volume
    converted at that day's BTC/USDT close; ETH and BNB pairs left out);
-4. its USDT pair has no missing or zero-volume day in the last 30 closed days;
-5. no more than 5% of its USDT pair's last 168 hourly candles had no trade;
-6. it is not a stablecoin, fiat, wrapped, staked, bridged, gold or leveraged token, as the token was known then.
-The 100: ranked by rule 3's volume; Bitcoin always counts inside the 100 (rules 3 and 5 are not applied to it).
+4. its USDT pairs (all of them, joined) have no missing or zero-volume day in the last 30 closed days; the days a
+   rename or redenomination paused trading don't count;
+5. no more than 5% of its USDT pairs' last 168 hourly candles had no trade; hours missing on BTCUSDT too (an exchange-
+   wide gap in the archive) and pause days don't count, and with fewer than 84 hours left the hourly check is skipped;
+6. it is not a stablecoin, fiat, wrapped, staked, gold, leveraged or fan token, and not a coin that had already
+   collapsed or was known to be manipulated (FAILED, each from a dated public event).
+The 100: ranked by rule 3's volume; Bitcoin always counts inside the 100 (rules 2, 3 and 5 are not applied to it).
+
+Each month's entry stores the ticker traded then, its ratio to the coin (units of that ticker per unit of the coin, so
+a study's price is close x ratio), the hourly quiet share and 10th-percentile hourly dollar volume, and two tiers:
+"swing" (median volume at least $1M) and "day" (at least $20M, no quiet hour, 10th-percentile hour at least $100k).
+The file also gives each listed coin's pairs and last trading day (for exits on delisting), a check of every rename
+ratio against the prices either side of the switch, and the ±75% daily moves of each coin's joined, adjusted price.
+(Coin list reviews, 19 Dec 2026: quant and trader.)
 
 Run in GitHub Actions (the archive isn't reachable from the build sandbox):  python research_coin_list.py OUT_DIR
 """
@@ -47,6 +58,8 @@ JUMP = 0.75                                               # a daily close moving
 
 # Renames and redenominations (Step 1): (old base, new base, old units per new unit, first day of the new base).
 # Sources: Binance's own announcements where it gave one, else the project's (each linked in SYMBOL_SOURCES).
+# An entry with the same old and new base is a redenomination under one ticker: before its day, prices are in old
+# units. For a new ticker the day is only a label (the builder's map check reports the real switchover from the data).
 SYMBOL_MAP = [
     ("VEN", "VET", 0.01, "2018-07-25"),        # 1 VEN = 100 VET
     ("BCC", "BCHABC", 1.0, "2018-11-16"),      # Bitcoin Cash, the ABC side of the Nov 2018 fork
@@ -54,9 +67,27 @@ SYMBOL_MAP = [
     ("LEND", "AAVE", 100.0, "2020-10-22"),     # 100 LEND = 1 AAVE
     ("ERD", "EGLD", 1000.0, "2020-09-03"),     # 1,000 ERD = 1 EGLD
     ("XZC", "FIRO", 1.0, "2020-11-30"),        # rebrand, same balance
+    ("STRAT", "STRAX", 1.0, "2020-11-13"),     # Stratis rebrand, same balance
     ("NPXS", "PUNDIX", 1000.0, "2021-04-06"),  # 1,000 NPXS = 1 PUNDIX
-    ("BTT", "BTT", 1000.0, "2022-02-15"),      # 1,000 BTTOLD = 1 new BTT (same ticker on Binance)
+    ("NANO", "XNO", 1.0, "2021-11-01"),        # Nano ticker change, same balance
+    ("BZRX", "OOKI", 0.1, "2021-12-20"),       # 1 BZRX = 10 OOKI
+    ("EPS", "EPX", 1 / 88, "2022-04-01"),      # 1 EPS = 88 EPX
+    ("BTT", "BTTC", 1000.0, "2022-02-15"),     # 1,000 BTTOLD = 1 new BTT, traded on Binance as BTTC
+    ("MFT", "HIFI", 100.0, "2023-02-22"),      # 100 MFT = 1 HIFI
+    ("COCOS", "COMBO", 1.0, "2023-02-20"),     # Cocos-BCX rebrand to COMBO
+    ("MC", "BEAMX", 0.01, "2023-11-14"),       # 1 MC = 100 BEAMX
+    ("TOMO", "VIC", 1.0, "2023-12-07"),        # TomoChain rebrand to Viction, same balance
+    ("GAL", "G", 1 / 60, "2024-07-19"),        # 1 GAL = 60 G
+    ("RNDR", "RENDER", 1.0, "2024-07-27"),     # Render ticker change, same balance
     ("MATIC", "POL", 1.0, "2024-09-13"),       # 1 MATIC = 1 POL
+    # redenominations under the same ticker (the day is the first close in new units, seen in the archive)
+    ("COCOS", "COCOS", 1000.0, "2021-01-23"),  # 1,000 old = 1 new
+    ("DREP", "DREP", 100.0, "2021-04-02"),     # 100 old = 1 new
+    ("SUN", "SUN", 0.001, "2021-06-18"),       # 1 old = 1,000 new
+    ("VIDT", "VIDT", 0.1, "2022-11-09"),       # 1 old = 10 new
+    ("BNX", "BNX", 0.01, "2023-02-22"),        # 1 old = 100 new
+    ("QUICK", "QUICK", 0.001, "2023-07-21"),   # 1 old = 1,000 new
+    ("STRAX", "STRAX", 0.1, "2024-03-28"),     # 1 old = 10 new
 ]
 SYMBOL_SOURCES = {
     "VEN": "https://www.binance.com/en/support/announcement/information-regarding-the-upcoming-ven-vet-mainnet-swap-360007439672",
@@ -66,13 +97,38 @@ SYMBOL_SOURCES = {
     "NPXS": "https://medium.com/pundix/step-by-step-guide-for-npxs-onchain-swap-to-pundix-26c32dab7a42",
     "BTT": "https://webdev.bittorrent.com/blog/2022/03/17/important-information-about-the-btt-redenomination-plan-swap-from-bttold-to-btt",
     "XZC": "https://firo.org/2020/11/30/rebrand-is-live.html",
+    "STRAX": "https://www.binance.com/en/support/announcement/033618992939455aa64fd113a2c1e76f",
+    "BZRX": "https://ooki.gitbook.io/ooki/tokenomics/token-migration",
+    "EPS": "https://docs.ellipsis.finance/ellipsis-2.0/migrating-eps-to-epx",
+    "MFT": "https://www.kucoin.com/announcement/en-kucoin-will-support-the-mainframe-mft-token-swap-from-mft-to-hifi-20230221",
+    "COCOS": "https://www.binance.com/en/support/announcement/binance-will-support-the-cocos-bcx-cocos-token-swap-rebranding-plan-to-combo-combo-45852dc155b641bc9e1c23bc41d8ded6",
+    "MC": "https://coingape.com/binance-facilitates-merit-circle-token-swap-to-beamx",
+    "GAL": "https://kucoin.com/announcement/en-kucoin-will-support-the-galxe-gal-token-swap-to-gravity-g-20240718",
+    "VIDT": "https://www.kucoin.com/announcement/en-kucoin-token-swap-of-vidt-datalink-vidt-and-completed-deposit-servie-now-open-20221128",
+    "SUN": "https://kucoin.com/news/en-kucoin-will-support-the-token-redenomination-and-pgrade-of-sun",
+    "BNX": "https://www.mexc.com/support/articles/15437179306777",
     "KEEP": "https://docs.threshold.network/resources/upgrade-nu-and-keep-to-t",
     "NU": "https://docs.threshold.network/resources/upgrade-nu-and-keep-to-t",
 }
-# Two coins under one symbol: the old LUNA (renamed LUNC) and the new LUNA from 31 May 2022. KEEP and NU merged into
-# T at about 4.78 and 3.26 T each (approximate supply ratios): two coins became one, so T keeps only its own
-# history (KEEP and NU are not mapped).
-SPLITS = {"LUNA": "2022-05-28"}
+# Two coins under one symbol: the old LUNA (renamed LUNC) and the new LUNA from 31 May 2022; Red Pulse and Phoenix
+# under PHB (the Nov 2021 swap, ratio unconfirmed, so kept as two coins). KEEP and NU merged into T, and AGIX and
+# OCEAN into FET: two coins became one, so the merged coin keeps only its own history (the old ones end on their last
+# trading day, given in the file's "coins" section).
+SPLITS = {"LUNA": "2022-05-28", "PHB": "2021-11-05"}
+MAX_PAUSE = 21                                            # longest swap pause (days) that rule 4 lets through
+
+# Rule 6, dated: coins out of the list from the day a public event made them untradable for a desk.
+FAILED = {
+    "LUNA-OLD": ("2022-05-09", "Terra collapse (UST lost its peg)"),
+    "ANC": ("2022-05-09", "Terra collapse"),
+    "MIR": ("2022-05-09", "Terra collapse"),
+    "TORN": ("2022-08-08", "Tornado Cash sanctioned by the US Treasury (OFAC)"),
+    "FTT": ("2022-11-08", "FTX collapse"),
+    "MULTI": ("2023-07-07", "Multichain bridge exploit and team arrest"),
+    "BTCST": ("2018-01-01", "known price manipulation (thin float)"),
+}
+FAN_TOKENS = {"ALPINE", "LAZIO", "PORTO", "SANTOS", "OG", "PSG", "JUV", "ACM", "CITY", "BAR", "ATM", "ASR"}
+SWING_VOLUME, DAY_VOLUME, DAY_P10_HOUR = 1_000_000, 20_000_000, 100_000
 
 STABLE_OR_FIAT = {"USDT", "USDC", "BUSD", "TUSD", "PAX", "USDP", "USDS", "USDSB", "DAI", "FDUSD", "UST", "USTC",
                   "SUSD", "EUR", "GBP", "AUD", "BIDR", "BVND", "IDRT", "TRY", "BRL", "RUB", "NGN", "UAH", "ZAR",
@@ -82,9 +138,14 @@ WRAPPED_OR_STAKED = {"WBTC", "WBETH", "BETH", "STETH", "WSTETH", "BNSOL", "BTCB"
 LEVERAGED = re.compile(r"^(?P<base>[A-Z0-9]+?)(UP|DOWN|BULL|BEAR)$")
 
 
-def excluded(base: str, bases: set) -> str | None:
-    """Why a token is left out by rule 6, or None. Leveraged tokens are a listed base plus UP/DOWN/BULL/BEAR (so JUP is
-    not one)."""
+def excluded(base: str, bases: set, day: pd.Timestamp | None = None) -> str | None:
+    """Why a token (or coin identity) is left out by rule 6 on a day, or None. Leveraged tokens are a listed base plus
+    UP/DOWN/BULL/BEAR (so JUP is not one)."""
+    if base in FAILED and (day is None or day >= pd.Timestamp(FAILED[base][0], tz="UTC")):
+        return "failed: " + FAILED[base][1]
+    base = base.replace("-OLD", "")
+    if base in FAN_TOKENS:
+        return "fan token"
     if base in STABLE_OR_FIAT:
         return "stablecoin or fiat"
     if base in GOLD:
@@ -183,20 +244,21 @@ def identity(base: str, day: pd.Timestamp) -> tuple[str, float]:
     if base == "LUNC" or (base in SPLITS and day < pd.Timestamp(SPLITS[base], tz="UTC")):
         return ("LUNA" if base == "LUNC" else base) + "-OLD", 1.0
     ident, ratio = base, 1.0
-    changed = True
-    while changed:
-        changed = False
+    for _ in range(len(SYMBOL_MAP) + 1):
+        # a redenomination under this ticker first (COCOS in Jan 2021, before its rename to COMBO), then any rename
         for old, new, per, when in SYMBOL_MAP:
-            if ident == old and (old != new or day < pd.Timestamp(when, tz="UTC")):
-                ident, ratio = new, ratio * per
-                changed = old != new
-                break
+            if old == new == ident and day < pd.Timestamp(when, tz="UTC"):
+                ratio *= per
+        step = next(((new, per) for old, new, per, _when in SYMBOL_MAP if old == ident and old != new), None)
+        if step is None:
+            break
+        ident, ratio = step[0], ratio * step[1]
     return ident, ratio
 
 
 def daily_table(daily: dict[str, pd.DataFrame]) -> tuple[dict, pd.Series]:
-    """coin identity -> {usdt: frame or None, volume: daily dollar volume, days: set of days with any candle};
-    plus BTC/USDT closes."""
+    """coin identity -> {usdt: [(day, close, dollars, trades, pair, ratio)], vol: daily dollar volume, days: set of
+    days with any candle, bases, pause: days a swap paused trading}; plus BTC/USDT closes."""
     btc = daily["BTCUSDT"]["close"]
     coins: dict = {}
     for pair, frame in daily.items():
@@ -205,7 +267,9 @@ def daily_table(daily: dict[str, pd.DataFrame]) -> tuple[dict, pd.Series]:
         quote = "USDT" if pair.endswith("USDT") else "BTC"
         base = pair[: -len(quote)]
         for day, row in frame.iterrows():
-            ident, _ratio = identity(base, day)
+            if not row["close"] > 0:
+                continue                                       # a zero close (VENUSDT after its swap) is no price
+            ident, ratio = identity(base, day)
             c = coins.setdefault(ident, {"usdt": [], "vol": {}, "days": set(), "bases": set()})
             c["days"].add(day)
             c["bases"].add(base)
@@ -213,74 +277,159 @@ def daily_table(daily: dict[str, pd.DataFrame]) -> tuple[dict, pd.Series]:
             if dollars == dollars:
                 c["vol"][day] = c["vol"].get(day, 0.0) + dollars
             if quote == "USDT":
-                c["usdt"].append((day, row["close"], row["quote_volume"], row["trades"], pair))
+                c["usdt"].append((day, row["close"], row["quote_volume"], row["trades"], pair, ratio))
     for c in coins.values():           # one row per day, in date order (a renamed coin has two pairs, 5 Dec review)
         by_day = {}
         for row in sorted(c["usdt"], key=lambda u: u[0]):
             prev = by_day.get(row[0])
             by_day[row[0]] = row if prev is None or row[2] > prev[2] else prev
         c["usdt"] = list(by_day.values())
+        c["pause"] = pause_days(c["usdt"], c["bases"])
     return coins, btc
+
+
+def pause_days(usdt: list, bases: set) -> set:
+    """Missing days in a gap of up to MAX_PAUSE days where trading moved to a new ticker, or around a redenomination
+    under the same ticker: a swap pause, not a coin that stopped trading."""
+    same = [pd.Timestamp(when, tz="UTC") for old, new, _per, when in SYMBOL_MAP if old == new and old in bases]
+    out = set()
+    for prev, cur in zip(usdt, usdt[1:]):
+        gap = (cur[0] - prev[0]).days - 1
+        if 0 < gap <= MAX_PAUSE and (prev[4] != cur[4] or any(prev[0] - pd.Timedelta(days=3) <= w
+                                                                <= cur[0] + pd.Timedelta(days=3) for w in same)):
+            out.update(prev[0] + pd.Timedelta(days=k) for k in range(1, gap + 1))
+    return out
 
 
 # ----------------------------------------------------------------------------------------------- the monthly list
 
-def month_list(coins: dict, month: pd.Timestamp, bases: set, hourly_quiet) -> dict:
+def month_list(coins: dict, month: pd.Timestamp, bases: set, hourly_check, previous: set | None = None) -> dict:
+    """The month's list. hourly_check(pairs, month, pause_days) gives {"quiet", "p10", "counted"} for the coin's
+    joined USDT pairs (or a bare quiet share). previous: last month's coins, to say why any of them left."""
     last = month - pd.Timedelta(days=1)
-    rows = []
+    rows, why_out = [], {}
     for ident, c in coins.items():
-        why = excluded(ident.replace("-OLD", ""), bases)
+        why = excluded(ident, bases, last)
         if why:
+            why_out[ident] = "rule 6: " + why
             continue
         usdt = [u for u in c["usdt"] if u[0] <= last]
         if not usdt or usdt[-1][0] != last or usdt[-1][2] <= 0:
-            continue                                                       # rule 1
-        if sum(1 for d in c["days"] if d <= last) < MIN_DAYS:
-            continue                                                       # rule 2
-        window = [last - pd.Timedelta(days=i) for i in range(MEDIAN_DAYS)]
-        vols = pd.Series([c["vol"].get(d, 0.0) for d in window])
-        median = float(vols.median())
-        if median < MIN_VOLUME and ident != "BTC":
-            continue                                                       # rule 3
-        recent = {u[0]: u for u in usdt if u[0] > last - pd.Timedelta(days=GAP_DAYS)}
-        if len(recent) < GAP_DAYS or any(u[2] <= 0 or u[3] <= 0 for u in recent.values()):
-            continue                                                       # rule 4
-        rows.append((ident, median, usdt[-1][4]))
-    rows.sort(key=lambda r: (r[0] != "BTC", -r[1]))                    # Bitcoin first: it always counts
-    picked, quiet_out = [], []
-    for ident, median, pair in rows:
-        if len(picked) >= TOP:
-            break
-        q = 0.0 if ident == "BTC" else hourly_quiet(pair, month)
-        if q is None or q > MAX_QUIET:
-            quiet_out.append(ident)
-            continue                                                       # rule 5
-        picked.append({"coin": ident, "pair": pair, "median_volume": round(median)})
-    picked.sort(key=lambda p: -p["median_volume"])
-    return {"month": month.strftime("%Y-%m"), "coins": picked,
-            "eligible": len(rows), "left_out_quiet_hours": quiet_out[:50]}
-
-
-def quiet_share(hourly: pd.DataFrame, month: pd.Timestamp) -> float | None:
-    """Share of the last 168 hourly candles before the month with no trade (missing hours count as no trade)."""
-    want = pd.date_range(month - pd.Timedelta(hours=HOURS), month - pd.Timedelta(hours=1), freq="h", tz="UTC")
-    if hourly.empty:
-        return None
-    got = hourly.reindex(want)
-    return float(((got["trades"].fillna(0) <= 0) | (got["volume"].fillna(0) <= 0)).mean())
-
-
-def jumps(daily: dict[str, pd.DataFrame]) -> list[dict]:
-    """Daily closes moving more than ±75% (redenominations show as jumps of 100 or 1000 times): for a person to
-    confirm against the symbol map."""
-    out = []
-    for pair, f in daily.items():
-        if len(f) < 2:
+            why_out[ident] = "rule 1: no USDT trade on the last day"
             continue
-        ch = f["close"].pct_change()
-        for day, v in ch[(ch > JUMP) | (ch < -JUMP)].items():
-            out.append({"pair": pair, "day": day.strftime("%Y-%m-%d"), "change": round(float(v), 3)})
+        if ident != "BTC" and sum(1 for d in c["days"] if d <= last) < MIN_DAYS:
+            why_out[ident] = "rule 2: under 200 days"
+            continue
+        window = [last - pd.Timedelta(days=i) for i in range(MEDIAN_DAYS)]
+        median = float(pd.Series([c["vol"].get(d, 0.0) for d in window]).median())
+        if median < MIN_VOLUME and ident != "BTC":
+            why_out[ident] = "rule 3: volume"
+            continue
+        have = {u[0]: u for u in usdt[-2 * GAP_DAYS:]}
+        days = [last - pd.Timedelta(days=i) for i in range(GAP_DAYS)]
+        if any(d not in c.get("pause", ()) and (d not in have or have[d][2] <= 0 or have[d][3] <= 0) for d in days):
+            why_out[ident] = "rule 4: a missing or zero-volume day"
+            continue
+        recent = sorted({u[4] for u in usdt if u[0] > last - pd.Timedelta(days=8)})
+        rows.append((ident, median, usdt[-1][4], usdt[-1][5], recent))
+    rows.sort(key=lambda r: (r[0] != "BTC", -r[1]))                    # Bitcoin first: it always counts
+    picked, quiet_out, fallback = [], [], []
+    for ident, median, pair, ratio, recent in rows:
+        if len(picked) >= TOP:
+            why_out.setdefault(ident, "outside the top 100")
+            continue
+        got = hourly_check(recent, month, coins[ident].get("pause", set()))
+        if not isinstance(got, dict):
+            got = {"quiet": got, "p10": None, "counted": HOURS if got is not None else 0}
+        quiet, p10 = got["quiet"], got["p10"]
+        if got["counted"] < HOURS // 2 and quiet is not None:
+            fallback.append(ident)                                         # too few hours to judge: daily rules only
+        elif ident != "BTC" and (quiet is None or quiet > MAX_QUIET):
+            quiet_out.append(ident)
+            why_out[ident] = "rule 5: quiet hours"
+            continue
+        entry = {"coin": ident, "pair": pair, "ratio": ratio, "median_volume": round(median),
+                 "quiet_share": None if quiet is None else round(quiet, 4),
+                 "p10_hour_volume": None if p10 is None else round(p10)}
+        entry["tiers"] = [t for t, ok in (
+            ("swing", median >= SWING_VOLUME),
+            ("day", median >= DAY_VOLUME and quiet == 0 and p10 is not None and p10 >= DAY_P10_HOUR)) if ok]
+        picked.append(entry)
+    picked.sort(key=lambda p: -p["median_volume"])
+    out = {"month": month.strftime("%Y-%m"), "coins": picked, "eligible": len(rows),
+           "left_out_quiet_hours": quiet_out[:50], "hourly_check_skipped": fallback}
+    if previous is not None:
+        now = {p["coin"] for p in picked}
+        out["left"] = {k: why_out.get(k, "no longer trading") for k in sorted(previous - now)}
     return out
+
+
+def hour_stats(hourly: pd.DataFrame, month: pd.Timestamp, skip: set | None = None) -> dict:
+    """Over the last 168 hours before the month, leaving out the skip hours: the share with no trade (a missing hour
+    counts as no trade), the 10th-percentile hourly dollar volume, and how many hours were counted."""
+    want = pd.date_range(month - pd.Timedelta(hours=HOURS), month - pd.Timedelta(hours=1), freq="h", tz="UTC")
+    want = want[~want.isin(list(skip or ()))]
+    if hourly.empty or not len(want):
+        return {"quiet": None, "p10": None, "counted": len(want)}
+    got = hourly.reindex(want)
+    dead = (got["trades"].fillna(0) <= 0) | (got["volume"].fillna(0) <= 0)
+    dollars = got["quote_volume"].fillna(0) if "quote_volume" in got else pd.Series(0.0, index=want)
+    return {"quiet": float(dead.mean()), "p10": float(dollars.quantile(0.10)), "counted": len(want)}
+
+
+def quiet_share(hourly: pd.DataFrame, month: pd.Timestamp, skip: set | None = None) -> float | None:
+    """Share of the last 168 hourly candles before the month with no trade (missing hours count as no trade)."""
+    return hour_stats(hourly, month, skip)["quiet"]
+
+
+def adjusted_rows(c: dict) -> list[tuple]:
+    """(day, price of one unit of the coin, pair) from the coin's joined USDT rows."""
+    return [(u[0], u[1] * u[5], u[4]) for u in c["usdt"]]
+
+
+def map_checks(coins: dict) -> list[dict]:
+    """Each rename or redenomination checked against the prices either side of the switch: the coin's adjusted close
+    on the first day in new units over the last day in old units. Far from 1 (beyond 3 times either way) means the
+    ratio or the date is wrong."""
+    out = []
+    for old, new, per, when in SYMBOL_MAP:
+        c = coins.get(identity(new, HOLDOUT)[0])                 # the coin as it ends up (COCOS -> COMBO)
+        rows = adjusted_rows(c) if c else []
+        if old == new:
+            rows = [r for r in rows if r[2] == old + "USDT"]
+        if old != new:
+            before = [r for r in rows if r[2] == old + "USDT"]
+            after = [r for r in rows if r[2] == new + "USDT" and before and r[0] > before[-1][0] - pd.Timedelta(days=1)]
+        else:
+            w = pd.Timestamp(when, tz="UTC")
+            before = [r for r in rows if r[0] < w]
+            after = [r for r in rows if r[0] >= w]
+        if not before or not after:
+            out.append({"old": old, "new": new, "ratio": per, "ok": None, "note": "no USDT prices on one side"})
+            continue
+        step = after[0][1] / before[-1][1]
+        out.append({"old": old, "new": new, "ratio": per, "old_last": before[-1][0].strftime("%Y-%m-%d"),
+                    "new_first": after[0][0].strftime("%Y-%m-%d"), "step": round(step, 3),
+                    "ok": 1 / 3 < step < 3})
+    return out
+
+
+def jumps(coins: dict, listed: dict, bases: set = frozenset()) -> list[dict]:
+    """Daily moves beyond ±75% in each coin's joined, adjusted USDT price (stablecoins, gold, wrapped and leveraged
+    tokens left out). listed: coin -> months it was in the list; in_list marks a move in such a month."""
+    out = []
+    for ident, c in coins.items():
+        why = excluded(ident, bases)
+        if why and not why.startswith(("failed", "fan")):
+            continue
+        rows = adjusted_rows(c)
+        for prev, cur in zip(rows, rows[1:]):
+            ch = cur[1] / prev[1] - 1
+            if ch > JUMP or ch < -JUMP:
+                month = cur[0].strftime("%Y-%m")
+                out.append({"coin": ident, "pair": cur[2], "day": cur[0].strftime("%Y-%m-%d"), "change": round(ch, 3),
+                            "in_list": month in listed.get(ident, ())})
+    return sorted(out, key=lambda x: (not x["in_list"], x["coin"], x["day"]))
 
 
 def main(out_dir: str) -> int:
@@ -296,27 +445,73 @@ def main(out_dir: str) -> int:
     bases = {p[:-4] if p.endswith("USDT") else p[:-3] for p in daily}
     cache: dict = {}
 
-    def hourly_quiet(pair, month):
+    def hourly(pair, month):
         wanted = sorted({(month - pd.Timedelta(hours=h)).strftime("%Y-%m") for h in (1, HOURS)})
         for m in wanted:
             if (pair, m) not in cache:
                 cache[(pair, m)] = klines(pair, "1h", [m])
-        return quiet_share(pd.concat([cache[(pair, m)] for m in wanted]).sort_index(), month)
+        return pd.concat([cache[(pair, m)] for m in wanted]).sort_index()
+
+    def gaps(month):
+        """Hours missing or tradeless on BTCUSDT too: an exchange-wide gap in the archive, not a quiet coin."""
+        h = hourly("BTCUSDT", month)
+        want = pd.date_range(month - pd.Timedelta(hours=HOURS), month - pd.Timedelta(hours=1), freq="h", tz="UTC")
+        got = h.reindex(want)
+        return set(want[(got["trades"].fillna(0) <= 0).to_numpy()])
+
+    def hourly_check(pairs_now, month, pause):
+        joined = pd.concat([hourly(p, month) for p in pairs_now])
+        joined = joined.groupby(level=0)[["trades", "volume", "quote_volume"]].sum() if len(joined) else joined
+        want = pd.date_range(month - pd.Timedelta(hours=HOURS), month - pd.Timedelta(hours=1), freq="h", tz="UTC")
+        skip = gaps(month) | {t for t in want if t.normalize() in pause}
+        return hour_stats(joined, month, skip)
 
     months = pd.date_range(FIRST_MONTH, LAST_MONTH, freq="MS", tz="UTC")
-    lists = [month_list(coins, m, bases, hourly_quiet) for m in months]
+    lists, previous = [], None
+    for m in months:
+        x = month_list(coins, m, bases, hourly_check, previous)
+        x["exchange_gap_hours"] = len(gaps(m))
+        lists.append(x)
+        previous = {p["coin"] for p in x["coins"]}
     for x in lists:
-        print(f"{x['month']}: {len(x['coins'])} coins ({x['eligible']} eligible before the hourly check)")
+        print(f"{x['month']}: {len(x['coins'])} coins ({x['eligible']} eligible before the hourly check; "
+              f"{x['exchange_gap_hours']} exchange-wide gap hours; hourly check skipped for "
+              f"{len(x['hourly_check_skipped'])})")
+    listed: dict = {}
+    for x in lists:
+        for p in x["coins"]:
+            listed.setdefault(p["coin"], set()).add(x["month"])
+    checks = map_checks(coins)
+    for ck in checks:
+        if not ck["ok"]:
+            print(f"MAP CHECK {ck['old']}->{ck['new']}: {ck}")
+    big_left = [(x["month"], k, why) for i, x in enumerate(lists[1:], 1)
+                for k, why in x.get("left", {}).items()
+                if k in {p["coin"] for p in sorted(lists[i - 1]["coins"], key=lambda p: -p["median_volume"])[:50]}]
+    for month, k, why in big_left:
+        print(f"TOP-50 LEFT {month} {k}: {why}")
+    coin_info = {}
+    for k in sorted(listed):
+        c = coins[k]
+        spans: dict = {}
+        for u in c["usdt"]:
+            spans.setdefault(u[4], [u[0], u[0]])[1] = u[0]
+        coin_info[k] = {"pairs": {p: [a.strftime("%Y-%m-%d"), b.strftime("%Y-%m-%d")] for p, (a, b) in spans.items()},
+                        "last_day": c["usdt"][-1][0].strftime("%Y-%m-%d"),
+                        "months_listed": len(listed[k])}
     rules = {k: v for k, v in globals().items() if k in ("MIN_DAYS", "MEDIAN_DAYS", "MIN_VOLUME", "GAP_DAYS", "HOURS",
-                                                          "MAX_QUIET", "TOP", "SYMBOL_MAP", "SPLITS")}
+                                                          "MAX_QUIET", "TOP", "SYMBOL_MAP", "SPLITS", "MAX_PAUSE",
+                                                          "SWING_VOLUME", "DAY_VOLUME", "DAY_P10_HOUR")}
     body = {"built_at": pd.Timestamp.now(tz="UTC").isoformat(), "holdout_from": str(HOLDOUT_FROM), "rules": rules,
             "symbol_sources": SYMBOL_SOURCES,
             "exclusions": {"stable_or_fiat": sorted(STABLE_OR_FIAT), "gold": sorted(GOLD),
-                           "wrapped_or_staked": sorted(WRAPPED_OR_STAKED), "leveraged": LEVERAGED.pattern},
-            "months": lists}
+                           "wrapped_or_staked": sorted(WRAPPED_OR_STAKED), "leveraged": LEVERAGED.pattern,
+                           "fan_tokens": sorted(FAN_TOKENS), "failed": FAILED},
+            "map_checks": checks, "top50_left": [{"month": m, "coin": k, "why": w} for m, k, w in big_left],
+            "coins": coin_info, "months": lists}
     text = json.dumps(body, indent=1, sort_keys=True, default=str)
     (out / "coin_list.json").write_text(text)
-    (out / "jumps.json").write_text(json.dumps(jumps(daily), indent=1))
+    (out / "jumps.json").write_text(json.dumps(jumps(coins, listed, bases), indent=1))
     digest = hashlib.sha256(text.encode()).hexdigest()
     (out / "coin_list.sha256").write_text(digest + "\n")
     print(f"frozen: sha256 {digest}")
