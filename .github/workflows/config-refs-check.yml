@@ -1,0 +1,24 @@
+name: Saved-config references check
+# Read-only. Counts what the live database still holds (members' and MarketNavi's Groups, Sets, Radar scans, funnels,
+# drafts) and which reference the given signals at which version. Counts only (this repo is public).
+on:
+  workflow_dispatch:
+    inputs:
+      signals:
+        description: "Signal ids, space-separated"
+        default: "tides.storm dates.rate_decision dates.earnings"
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      SIGNALS: ${{ inputs.signals }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q requests
+      - run: python .github/scripts/config_refs_check.py $SIGNALS
