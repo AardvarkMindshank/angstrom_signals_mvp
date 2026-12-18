@@ -146,3 +146,21 @@ def test_radar_runs_both_directions_and_greys_what_isnt_offered():
     assert refused[0]["answer"] == "not_offered" and "benchmark" in refused[0]["reason"]
     one = prism.run_now(SETS["pv:E3"], ASSETS, live_context=_live(), direction="both")
     assert all(r["answer"] in ("yes", "no", "unknown") for r in one)
+
+
+def test_funnel_stage_settles_for_its_chart_direction_and_market():
+    import funnel_runner
+    import funnel_spec
+    import what_followed
+    f = {"direction": "short", "market": "crypto",
+         "stages": [{"timeframe": "4h", "set_body": SETS["pv:B2"], "label": "Trend"}]}
+    plain = funnel_runner.stage_doc(f, f["stages"][0])
+    assert plain["decision"]["rule"] == {"group": "trend", "outcome": {"eq": "bearish"}}
+    long_hash = what_followed.logic_hash(funnel_runner.stage_doc({**f, "direction": "long"}, f["stages"][0]))
+    assert what_followed.logic_hash(plain) != long_hash, "a short funnel never reads a long one's answers"
+    bad = {"direction": "long", "market": "crypto", "stages": [
+        {"timeframe": "1W", "set_body": SETS["pv:B2"], "label": "S1"},
+        {"timeframe": "1D", "set_body": SETS["pv:C2"], "label": "S2"},
+        {"timeframe": "1D", "set_body": SETS["pv:E3"], "label": "S3"}]}
+    blocks, _ = funnel_spec.validate(bad)
+    assert any("1W" in b for b in blocks)

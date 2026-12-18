@@ -47,6 +47,15 @@ def validate(funnel: dict) -> tuple[list[str], list[str]]:
         if not isinstance(doc, dict):
             blocks.append(f"{label}: choose a Set.")
             continue
+        from signal_groups import settings as st
+        if st.has_settings(doc, "set"):         # direction and chart are settings (19 Dec 2026): settle for this stage
+            try:
+                doc = st.settle_set(doc, tf, funnel.get("direction") if funnel.get("direction") in st.DIRECTIONS
+                                    else "long", market)
+            except st.SettleError as e:
+                blocks.append(f"{label}: {e}")
+                continue
+            stage = {**stage, "set_body": doc}
         errors = sg.validate_set(doc)
         if errors:
             blocks.append(f"{label}: the Set is not valid ({errors[0]}).")

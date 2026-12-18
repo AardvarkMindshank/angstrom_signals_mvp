@@ -91,7 +91,7 @@ def backfill_since(store, f: dict, states: dict, market: str, now: pd.Timestamp)
         if need:
             since = now - pd.Timedelta(days=LOOKBACK.get(stage["timeframe"], 60))
             try:
-                hist = store.answer_history(what_followed.logic_hash(stage["set_body"]),
+                hist = store.answer_history(what_followed.logic_hash(stage_doc(f, stage)),
                                             [f"{cf_markets.engine(market)}:{c}" for c in need], since)
             except Exception:
                 hist = {}
@@ -125,7 +125,7 @@ def backfill_tracks(store, f: dict, states: dict, market: str, now: pd.Timestamp
     per_stage = []
     for stage in f["stages"]:
         try:
-            per_stage.append(store.answer_history(what_followed.logic_hash(stage["set_body"]),
+            per_stage.append(store.answer_history(what_followed.logic_hash(stage_doc(f, stage)),
                                                   [f"{cf_markets.engine(market)}:{c}" for c in need], since))
         except Exception:
             return set()
@@ -139,6 +139,17 @@ def backfill_tracks(store, f: dict, states: dict, market: str, now: pd.Timestamp
             s.track = track[-20:]
         st.tracked = True
     return set(need)
+
+
+def stage_doc(f: dict, stage: dict) -> dict:
+    """The plain Set a stage runs (docs/design/settings_model.md): its stored Set settled for the stage's chart, the
+    funnel's direction and market. Every stored answer is keyed by this document's hash, so a short funnel never
+    reads a long one's answers. An old Set without settings runs as written."""
+    from signal_groups import settings as st
+    doc = stage.get("set_body") or {}
+    if not st.has_settings(doc, "set"):
+        return doc
+    return st.settle_set(doc, stage.get("timeframe"), f.get("direction") or "long", f.get("market") or "crypto")
 
 
 def run_funnel(store, f: dict, universe: dict[str, dict], evaluate, now: pd.Timestamp, log=print,
@@ -192,6 +203,7 @@ def run_funnel(store, f: dict, universe: dict[str, dict], evaluate, now: pd.Time
             continue
         began = time.monotonic()
         before = {c: fn.CoinState.from_dict(states[c].to_dict(), n) for c in coins}   # put back if the stage fails
+        plain_doc = stage_doc(f, stage)          # settled for this stage's chart and the funnel's direction
         try:
             tally = {"yes": 0, "no": 0, "unknown": 0}
             stale = 0
@@ -203,7 +215,7 @@ def run_funnel(store, f: dict, universe: dict[str, dict], evaluate, now: pd.Time
                 part = [(cf_markets.engine(market), c, universe[c].get("name") or c) for c in coins[i:i + CHUNK]]
                 log(f"Funnel {f['name']} · stage {k + 1} ({stage['timeframe']}, close {cutoff:%d %b %H:%M} UTC): "
                     f"{i}/{len(coins)} checked, {time.monotonic() - began:.0f}s")
-                for row in shared_evaluate(store, evaluate, stage["set_body"], part, cutoff, summary):
+                for row in shared_evaluate(store, evaluate, plain_doc, part, cutoff, summary):
                     answer = row.get("answer") if row.get("answer") in tally else fn.UNKNOWN
                     tally[answer] += 1
                     at = (newest(cf_markets.engine(market), row["id"], stage["timeframe"], cutoff) if newest
@@ -329,13 +341,13 @@ def fair_order(funnels: list[dict]) -> list[dict]:
     use: dict[str, int] = {}
     for f in funnels:
         if f.get("stages"):
-            h = what_followed.logic_hash(f["stages"][0].get("set_body") or {})
+            h = what_followed.logic_hash(stage_doc(f, f["stages"][0]))
             use[h] = use.get(h, 0) + 1
     by_owner: dict[str, list[dict]] = {}
     for f in funnels:
         by_owner.setdefault(str(f.get("owner_id")), []).append(f)
     for owner, mine in by_owner.items():
-        mine.sort(key=lambda f: -use.get(what_followed.logic_hash((f.get("stages") or [{}])[0].get("set_body") or {}), 0))
+        mine.sort(key=lambda f: -use.get(what_followed.logic_hash(stage_doc(f, (f.get("stages") or [{}])[0])), 0))
     out = []
     for turn in range(max((len(v) for v in by_owner.values()), default=0)):
         out += [mine[turn] for mine in by_owner.values() if turn < len(mine)]
