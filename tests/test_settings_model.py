@@ -198,3 +198,50 @@ def test_sets_open_menu_by_job_and_about_this_set():
     assert about["long"].startswith("New highs and lows is New high since listing")
     assert "New 55-day low" in about["short"] and about["short_name"] == "Fresh breakdown"
     assert L.set_about("pv:E1")["filter"] and L.set_about("pv:E1")["short"] is None
+
+
+def _flip(raw):
+    """The same market upside down: every price p becomes 1/p (positive), so highs become lows."""
+    out = raw.copy()
+    out["open"], out["close"] = 1 / raw["open"], 1 / raw["close"]
+    out["high"], out["low"] = 1 / raw["low"], 1 / raw["high"]
+    return out
+
+
+def _labels(alias, raw, positions):
+    import pandas as pd
+    import group_readings as gr
+    from tests.replay_helpers import full_indicators
+    body = st.settle_group(GROUPS[alias][1])
+    frame = full_indicators(raw)
+    out = []
+    for pos in positions:
+        window = frame.iloc[:pos]
+        ctx, _ = gr.stored_context(window, "crypto", window.index[-1] + pd.Timedelta(days=3))
+        out.append((sg.evaluate_group(body, ctx).get("outcome") or {}).get("id"))
+    return out
+
+
+@pytest.mark.parametrize("alias,exact", [("starter:highs-lows", 0.97), ("starter:breakout", 0.97)])
+def test_upside_down_prices_give_the_mirror_label(alias, exact):
+    """Quant review (v2.1): flipping a price series turns each label into its mirror. Order-based labels (fresh
+    breaks, structure breaks) match almost always; Trend's averages are not symmetric under 1/p, so less often."""
+    from signal_library import certify as cf
+    raw = cf.synthetic_crypto(days=420, seed=11).histories["1D"].raw
+    positions = list(range(380, 420, 2))
+    up, down = _labels(alias, raw, positions), _labels(alias, _flip(raw), positions)
+    mirrors = GROUPS[alias][1]["mirrors"]
+    pairs = [(a, b) for a, b in zip(up, down) if a not in (None, "unknown") and mirrors.get(a) is not None]
+    assert pairs, alias
+    same = sum(mirrors[a] == b for a, b in pairs) / len(pairs)
+    assert same >= exact, (alias, same, [(a, b) for a, b in pairs if mirrors[a] != b][:5])
+
+
+def test_upside_down_trend_never_reads_the_same_way():
+    """Trend's score parts are not symmetric under 1/p (near ±30 a flipped day can read Neutral), but a flipped
+    market must never read the same direction: Bullish never stays Bullish."""
+    from signal_library import certify as cf
+    raw = cf.synthetic_crypto(days=420, seed=11).histories["1D"].raw
+    positions = list(range(380, 420, 2))
+    up, down = _labels("starter:trend", raw, positions), _labels("starter:trend", _flip(raw), positions)
+    assert not [(a, b) for a, b in zip(up, down) if a == b and a in ("bullish", "bearish")]
