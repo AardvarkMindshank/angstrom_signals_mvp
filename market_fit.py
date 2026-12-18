@@ -162,7 +162,6 @@ def fit_reason(signal_id: str, params: dict | None, timeframe: str, market: str,
     return member_reason(signal_id, params, timeframe, market) or asset_reason(signal_id, kind, asset_id)
 
 
-MARKETS = ("crypto", "equity", "commodity", "forex")
 
 
 def group_fit(doc: dict) -> list:

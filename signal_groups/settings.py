@@ -172,6 +172,8 @@ def check_mirrors(doc: dict) -> list[str]:
         other.add(s["otherwise"]["id"])
     ids |= other
     errs = []
+    if doc.get("follows_direction") and any(b not in (a, None) for a, b in mirrors.items()):
+        errs.append("a Group that reads each side separately keeps its labels: its mirrors must be identities")
     for a, b in mirrors.items():
         if a not in ids:
             errs.append(f"mirror of unknown label {a!r}")
@@ -308,10 +310,11 @@ def settle_set(doc: dict, chart: str | None = None, direction: str | None = None
         chart = chart or default
         if chart not in allowed:
             raise SettleError("{name} isn't offered on the {chart} chart.", name=doc.get("name", "This Set"), chart=chart)
-    elif chart is not None and chart not in ("1D",) and chart != _fixed_set_chart(doc):
+    elif chart is not None and chart != _fixed_set_chart(doc) and not (chart == "1D" and _fixed_set_chart(doc) is None):
         raise SettleError("{name} is read on one chart only.", name=doc.get("name", "This Set"))
     rule = (doc.get("decision") or {}).get("rule")
-    if chart not in (None, "1D") and _has_sequence(rule):
+    short_rule = (doc.get("direction") or {}).get("short") if direction_mode(doc) == "explicit" else None
+    if chart not in (None, "1D") and (_has_sequence(rule) or _has_sequence(short_rule)):
         raise SettleError("A Set with a THEN box reads daily closes, so it runs on the daily chart only.")
     mode = direction_mode(doc)
     if direction not in (None,) + DIRECTIONS:

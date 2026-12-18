@@ -414,3 +414,16 @@ def test_a_funnel_shows_its_weakest_stage_status():
     assert "Forward only" in fe.status_words(f) and "3" in fe.status_words(f)
     f["stages"][0]["set_body"] = {**f["stages"][0]["set_body"], "name": "Mine"}
     assert "your own Set" in fe.status_words(f)
+
+
+def test_upside_down_pullback_never_reads_the_same_way():
+    """Code review (19 Dec 2026): RSI(2) and the 200-day aren't exactly symmetric under 1/p, so a flipped dip can read
+    None near a threshold; but a dip in an uptrend never stays a dip, and most become bounces in a downtrend."""
+    from signal_library import certify as cf
+    raw = cf.synthetic_crypto(days=900, seed=11).histories["1D"].raw
+    positions = list(range(300, 900, 3))
+    up = _labels("starter:pullback-rsi2", raw, positions)
+    down = _labels("starter:pullback-rsi2", _flip(raw), positions)
+    d = [(a, b) for a, b in zip(up, down) if a in ("dip_up", "pop_down")]
+    assert len(d) >= 30 and not [p for p in d if p[0] == p[1]]
+    assert sum(1 for a, b in d if {a, b} == {"dip_up", "pop_down"}) / len(d) >= 0.7

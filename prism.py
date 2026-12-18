@@ -217,6 +217,9 @@ def steps_needed(doc: dict) -> int:
     from signal_groups import sequence
 
     n = sequence.longest(doc.get("decision") if isinstance(doc, dict) else None)
+    short = ((doc or {}).get("direction") or {}).get("short") if isinstance(doc, dict) else None
+    if short:                                   # an explicit short rule may look back further (code review)
+        n = max(n or 0, sequence.longest({"version": 1, "rule": short}) or 0) or n
     return 1 + 2 * (n + 1) if n else 1
 
 
