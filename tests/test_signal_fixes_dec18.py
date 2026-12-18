@@ -503,19 +503,48 @@ def test_earnings_coverage_never_switches_every_rule_off_when_the_file_is_missin
     assert earnings_dates.covered("AAPL") is True and earnings_dates.covered("SPY") is False
 
 
-def test_rate_decision_counts_from_today_not_the_last_close():
-    """18 Dec 2026 (approved): FOMC 14 Jun 2023, 14:00 New York. On the day, before the decision: 0 days."""
+def _clock_reading(sid, kind, asset, now, version):
+    """A reading that counts from today, with no prices loaded at all (a loader that fails if called)."""
     import pandas as pd
     from signal_library.context import DataContext
     from signal_library.core import REGISTRY, SignalRef
     from signal_library.engine import clear_cache, evaluate_one
 
-    def days(kind, asset, now):
-        clear_cache()
-        ctx = DataContext(kind, asset, now=pd.Timestamp(now))
-        return evaluate_one(SignalRef.make(REGISTRY.get("dates.rate_decision", 2), "1D"), ctx).value["days_to_decision"]
+    def no_prices(*a, **k):
+        raise AssertionError("prices were loaded")
 
+    clear_cache()
+    events = [("cpi", "2023-06-13"), ("jobs", "2023-06-02"), ("cpi", "2023-07-12"), ("jobs", "2023-07-07")]
+    ctx = DataContext(kind, asset, now=pd.Timestamp(now), candle_loader=no_prices,
+                      tides_loader=lambda: {"rows": [], "events": events})
+    return evaluate_one(SignalRef.make(REGISTRY.get(sid, version), "1D"), ctx)
+
+
+def test_rate_decision_counts_from_today_not_the_last_close():
+    """18 Dec 2026 (approved): FOMC 14 Jun 2023, 14:00 New York. On the day, before the decision: 0 days."""
+    days = lambda kind, asset, now: _clock_reading("dates.rate_decision", kind, asset, now, 2).value["days_to_decision"]
     assert days("equity", "SPY", "2023-06-14T13:00Z") == 0
     assert days("equity", "SPY", "2023-06-13T20:00Z") == 1
+    assert days("equity", "SPY", "2023-06-14T03:00Z") == 1        # 23:00 New York on the 13th: still the 13th
     assert days("crypto", "bitcoin", "2023-06-14T01:00Z") == 0
     assert days("crypto", "bitcoin", "2023-06-13T23:00Z") == 1
+    assert days("crypto", "bitcoin", "2023-06-14T00:00Z") == 0   # a crypto daily replay cutoff: the new UTC day
+    # New York midnight is 05:00 UTC in winter (DST starts 02:00 local on 12 Mar 2023)
+    assert days("equity", "SPY", "2023-03-12T04:30Z") - days("equity", "SPY", "2023-03-12T05:30Z") == 1
+
+
+def test_a_move_counts_only_from_the_day_after_it_was_announced():
+    """Quant review: the Fed's emergency move of Sunday 15 Mar 2020 (announced ~21:00 UTC) must not show from that
+    Sunday's midnight. Before 16 Mar the scheduled 18 Mar meeting counts."""
+    for sid, version, field in (("dates.rate_decision", 2, "days_to_decision"), ("tides.storm", 3, "days_to_fed")):
+        sunday = _clock_reading(sid, "crypto", "bitcoin", "2020-03-15T00:00Z", version)
+        assert sunday.value[field] == 3, (sid, sunday.value)
+        monday = _clock_reading(sid, "crypto", "bitcoin", "2020-03-16T01:00Z", version)
+        assert (monday.value[field] if field in monday.value else None) != 2, sid
+
+
+def test_major_releases_needs_no_tides_reading_and_no_prices():
+    r = _clock_reading("tides.storm", "crypto", "bitcoin", "2023-06-13T12:00Z", 3)
+    assert r.value["today"] == "cpi" and r.value["released_today"]
+    sat = _clock_reading("tides.storm", "crypto", "bitcoin", "2023-06-03T12:00Z", 3)   # Friday 2 Jun jobs, seen Saturday
+    assert not sat.value["released_today"]

@@ -21,7 +21,7 @@ SOURCE = "Central banks' own meeting calendars (data/central_bank_decisions.json
 # (version 1 said a decision was tomorrow on the decision day itself, before the next close). Version 1 is removed:
 # nothing saved used it (database check, 18 Dec 2026).
 @signal(id="dates.rate_decision", version=2, name="Next rate decision", category="regime", output=OBSERVATION,
-        unit="days", scope=SCOPE_ASSET, timeframes=("1D",), requires=("candles", "clock"),
+        unit="days", scope=SCOPE_ASSET, timeframes=("1D",), requires=("clock",),
         calculation=("Calendar days from today (the current day in the market's own time zone: New York for shares, "
                      "commodities and forex, UTC for crypto) to the next scheduled rate decision of the banks "
                      "that set this asset's interest rates: the Fed for every asset, plus the central bank of each "
@@ -39,7 +39,7 @@ def rate_decision(ctx, timeframe, params):
 
     day = market_today(ctx).date()
     kind = "crypto" if ctx.kind == "crypto" else "equity"
-    answer = central_banks.days_to_decision(str(ctx.asset_id), day, kind)
+    answer = central_banks.days_to_decision(str(ctx.asset_id), day, kind, during_day=True)
     names = [central_banks.name(b) for b in answer["banks"]]
     notes = []
     if answer["no_bank"]:

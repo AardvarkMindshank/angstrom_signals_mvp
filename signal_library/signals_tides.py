@@ -172,9 +172,10 @@ STORM_PARAMS = {"days": Param(2, "int", minimum=1, maximum=14,
                      "number of days. Today is the current day in the market's own time zone (New York for shares, "
                      "commodities and forex; UTC for crypto), so a release later today counts as today from midnight, "
                      "before and after it is published. Fed days come from the central-bank table as they were known "
-                     "on the day: a meeting moved later counts only from the day the move was announced, and the "
-                     "answer is Unknown where the Fed's next date was not yet published. CPI and jobs days come from "
-                     "the BLS schedules."),
+                     "on the day: a meeting moved later counts from the day after the move was announced, and the "
+                     "answer is Unknown where the Fed's next date was not yet published. CPI and jobs days are the "
+                     "dates the BLS actually released them (a release moved at short notice, as in the 2013 "
+                     "shutdown, shows its actual date, not the one expected beforehand)."),
         interpretation="That a scheduled market-moving release is close, or today. It says nothing about what it will show.")
 def tides_storm(ctx, timeframe, params):
     return _storm(ctx, params)
@@ -193,19 +194,19 @@ def market_today(ctx) -> pd.Timestamp:
 
 
 def _storm(ctx, params):
-    row, day, problem = _row(ctx)
-    if problem:
-        return problem
+    # release dates don't depend on a Tides reading (18 Dec 2026, quant review): only the event list is needed
     loaded = ctx.tides()
+    if loaded.get("error"):
+        return SignalResult(ref={}, subject=ctx.subject, status=MISSING, notes=[loaded["error"]])
     ref = market_today(ctx)
     future = {}
     today = []
     import central_banks
 
-    fed = central_banks.next_decision("Fed", ref.date())
+    fed = central_banks.next_decision("Fed", ref.date(), during_day=True)
     if fed.get("date") == ref.date():
         today.append("fed")
-        fed = central_banks.next_decision("Fed", ref.date() + pd.Timedelta(days=1))
+        fed = central_banks.next_decision("Fed", ref.date() + pd.Timedelta(days=1), during_day=True)
     if not fed.get("date"):
         return SignalResult(ref={}, subject=ctx.subject, status=INSUFFICIENT,
                             notes=["The Fed's next decision date was not yet published."])
@@ -221,7 +222,7 @@ def _storm(ctx, params):
             future[name] = (d - ref).days
     if not future:
         return SignalResult(ref={}, subject=ctx.subject, status=MISSING,
-                            notes=["No scheduled major release is known after this close."])
+                            notes=["No scheduled major release is known after today."])
     nearest = min(future, key=lambda k: (future[k], k))
 
     value = {

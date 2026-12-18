@@ -719,7 +719,8 @@ def _refs_for(dataset: Dataset, timeframe: str, include=None, only=None) -> list
         if dataset.kind == "market":
             if "capital_flows" in d.requires and timeframe in d.timeframes and d.scope == f"market:{dataset.asset_id}":
                 refs.append(SignalRef.make(d, timeframe, point_in_time=True))
-        elif d.scope in ("asset", "crypto_asset") and "candles" in d.requires and timeframe in d.timeframes:
+        elif d.scope in ("asset", "crypto_asset") and ("candles" in d.requires or "clock" in d.requires) \
+                and timeframe in d.timeframes:      # "clock": reads only the date and its own table (18 Dec 2026)
             if d.scope == "crypto_asset" and dataset.kind != "crypto":
                 continue
             refs.append(SignalRef.make(d, timeframe))

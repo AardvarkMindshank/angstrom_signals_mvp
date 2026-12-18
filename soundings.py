@@ -618,7 +618,7 @@ def set_model(condition: list[str], name: str, purpose: str) -> dict | None:
             while key in keys.values():
                 key += "_2"
             keys[sig] = key
-            entry = {"key": key, "id": sid, "version": 1, "timeframe": "1D", "role": "condition"}
+            entry = {"key": key, "id": sid, "version": sl_latest(sid), "timeframe": "1D", "role": "condition"}
             if choice:
                 entry["params"] = preset_params(sid, choice)
             model["standalone"].append(entry)
@@ -661,3 +661,10 @@ def verdict(o: dict) -> str:
     if (c.get("lift") or 0) > 1.0:
         return "not_confirmed"          # pointed the right way, but not strongly enough on the later years
     return "faded"                      # the later years showed no more moves than usual
+
+
+def sl_latest(signal_id: str) -> int:
+    """The newest version of a signal (18 Dec 2026: old versions are removed, not kept)."""
+    from signal_library import REGISTRY
+
+    return REGISTRY.get(signal_id).version

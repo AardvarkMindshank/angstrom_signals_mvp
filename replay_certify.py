@@ -133,7 +133,7 @@ def benchmark(args) -> int:
     if args.prices and Path(args.prices, "manifest.json").exists():
         data += [d for d in cf.development_datasets(args.prices, tickers=("BTC-USD", "AAPL"))]
     refs = [SignalRef.make(d, "1D") for d in REGISTRY.latest()
-            if "candles" in d.requires and "1D" in d.timeframes and not d.id.startswith("test.")]
+            if ("candles" in d.requires or "clock" in d.requires) and "1D" in d.timeframes and not d.id.startswith("test.")]
     rows = []
     for ds in data:
         ends = ds.histories["1D"].ends

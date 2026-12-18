@@ -82,8 +82,12 @@ def _d(s: str) -> date:
     return date.fromisoformat(s)
 
 
-def next_decision(bank: str, day: date) -> dict:
-    """The bank's next decision on or after `day`, as known on `day`: {"bank", "date"} or {"bank", "unknown": why}."""
+def next_decision(bank: str, day: date, during_day: bool = False) -> dict:
+    """The bank's next decision on or after `day`, as known on `day`: {"bank", "date"} or {"bank", "unknown": why}.
+    during_day (18 Dec 2026, quant review): the caller counts from a moment inside `day`, not its end. The table holds
+    only the day a move became public, not the hour, so a move counts from the day after (an emergency move announced
+    on a Sunday evening must not show from that Sunday's midnight)."""
+    seen = (lambda m: day > _d(m["known_on"])) if during_day else (lambda m: day >= _d(m["known_on"]))
     tab = table()
     info = tab["banks"][bank]
     for w in tab.get("unknown_windows", []):
@@ -94,10 +98,10 @@ def next_decision(bank: str, day: date) -> dict:
         when = _d(s)
         move = next((m for m in tab.get("moves", []) if m["bank"] == bank and m["scheduled"] == s), None)
         if move:
-            if move.get("postponed_on") and _d(move["postponed_on"]) <= day < _d(move["known_on"]):
+            if move.get("postponed_on") and _d(move["postponed_on"]) <= day and not seen(move):
                 if when >= day or _d(move["actual"]) >= day:
                     return {"bank": bank, "unknown": "postponed, new date not yet published"}
-            if day >= _d(move["known_on"]):
+            if seen(move):
                 when = _d(move["actual"])
         days.append(when)
     if not days or day < date(_d(info["dates"][0]).year, 1, 1):
@@ -115,12 +119,12 @@ def decision_time_utc(bank: str, on: date) -> datetime:
     return local.astimezone(ZoneInfo("UTC"))
 
 
-def days_to_decision(asset_id: str, day: date, kind: str = "equity") -> dict:
+def days_to_decision(asset_id: str, day: date, kind: str = "equity", during_day: bool = False) -> dict:
     """The answer for one asset on one day: {"days": int | None, "banks": [names of the soonest], "unknown":
     [banks with no known next date], "no_bank": [currencies with no bank in the table], "parts": per-bank list}.
     days is None (Unknown) whenever any bank in scope is Unknown: its missing date could be sooner."""
     _cur, no_bank = currencies_of(asset_id, kind)
-    parts = [next_decision(b, day) for b in banks_for(asset_id, kind)]
+    parts = [next_decision(b, day, during_day) for b in banks_for(asset_id, kind)]
     unknown = [p["bank"] for p in parts if "unknown" in p]
     known = [p for p in parts if "date" in p]
     soonest = min((p["date"] for p in known), default=None)

@@ -308,7 +308,9 @@ ABOUT = {
         "“Don't open a swing trade into earnings.” Past estimates were within a week 94% of the time; 10 days covers them.",
         'Split from Event risk: one label hid the other. Funds and shares outside the S&P 500 are skipped.'),
     'starter:event-risk': ('Day', ['Release today', 'Rate decision due: within 2 days', 'Release tomorrow', 'Otherwise Clear'],
-        "“Don't trade the hour before CPI.”",
+        "“Don't trade into CPI, the jobs report or a rate decision.”",
+        "Today and tomorrow are the New York day for shares, commodities and forex, and the UTC day for crypto. "
+        "CPI and jobs come out at 08:30 New York, the Fed decides at 14:00 New York. "
         'Nothing yet for oil reports, OPEC or crop reports, or non-US inflation.'),
     'starter:crypto-flush': ('Day', ['Both sides flushed', 'Longs flushed, held (price back above)', 'Longs flushed', 'Shorts squeezed, faded', 'Shorts squeezed', 'Otherwise None'],
         "The crypto day trader's reversal after a cascade.",
