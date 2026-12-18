@@ -7,7 +7,7 @@ demo_trade_actions with what was sent and eToro's answer, so the lab is a log we
 eToro's API (api-portal.etoro.com, Dec 2026): orders POST /api/v2/trading/execution/demo/orders (market "mkt" or
 market-if-touched "mit" with triggerRate; stopLossRate / takeProfitRate; stopLossType fixed or trailing); change the
 stop and target PATCH /api/v2/trading/demo/positions/{id}; close (all or some units) POST
-/api/v1/trading/execution/demo/market-close-orders/positions/{id}; cancel DELETE /api/v2/trading/execution/demo/
+/api/v1/trading/execution/demo/market-close-orders/positions/{id} with InstrumentID and optional UnitsToDeduct; cancel DELETE /api/v2/trading/execution/demo/
 orders/{id}; the order's state GET /api/v2/trading/info/demo/orders:lookup; the account GET
 /api/v1/trading/info/demo/pnl; find an instrument GET /api/v1/market-data/search. Logs print counts only."""
 from __future__ import annotations
@@ -255,44 +255,23 @@ def edit(user_id: str, position_id: int, o: dict) -> dict:
 
 
 def close(user_id: str, position_id: int, o: dict) -> dict:
-    """Close a position, or part of it. eToro refuses a close without "ExternalOperationData" (400, 6 Dec 2026), a
-    field missing from its documentation, and the plain text field we sent first was refused too. Until we know the
-    shape it wants, each refused shape is followed by the next one: a 400 is a validation refusal before anything is
-    executed, so at most one shape can close the position. Every try is recorded."""
+    """Close a position, or part of it. eToro fixed its close endpoint (their reply to Angus, 18 Dec 2026): POST
+    /api/v1/trading/execution/demo/market-close-orders/positions/{positionId} with InstrumentID and, optionally,
+    UnitsToDeduct. No units closes the whole position. The earlier ExternalOperationData sweep and the v2 fallback
+    are gone. Every call is recorded."""
     keys = keys_for(user_id)
     inst = int(_num(o.get("instrumentId"), "instrument", 1) or 0)
     if not inst:
         raise LabError("bad_instrument")
     units = _num(o.get("units"), "units", 0.000001)
-    label = "MarketNavi demo lab"
-    # 6 Dec 2026: every shape below was refused (and the v2 close is "not supported yet"); the sweep is kept for the
-    # day eToro fixes it, but only the documented form with the text field is sent now, plus the v2 route.
-    shapes = [
-        ("pascal text", {"InstrumentID": inst, "UnitsToDeduct": units, "ExternalOperationData": label}, None),
-    ]
-    first = True
-    for name, body, params in shapes:
-        rid = _rid(o.get("requestId")) if first else str(uuid.uuid4())
-        first = False
-        status, data, rid = _call("POST", DEMO_PATHS["close"].format(id=int(position_id)), keys, body=body,
-                                  params=params, request_id=rid)
-        ofc = (data or {}).get("orderForClose") or {} if isinstance(data, dict) else {}
-        record(user_id, "close", request_id=rid, instrument_id=inst, symbol=str(o.get("symbol") or ""),
-               sent={**body, **({"query": params} if params else {})}, status=status, reply=data,
-               order_id=ofc.get("orderID"), position_id=int(position_id), note=f"shape: {name}")
-        if not (status == 400 and "ExternalOperationData" in json.dumps(data)):
-            break
-    else:
-        # Every v1 shape refused (6 Dec 2026: ExternalOperationData is a text field, yet any text is refused). eToro's
-        # unified v2 order endpoint lists action "close" with positionIds: try that, with the same units.
-        name = "v2 unified close"
-        body = {"action": "close", "transaction": "sell", "orderType": "mkt", "instrumentId": inst,
-                "positionIds": [int(position_id)], **({"units": units} if units else {})}   # eToro: close not built yet
-        rid = str(uuid.uuid4())
-        status, data, rid = _call("POST", DEMO_PATHS["order"], keys, body=body, request_id=rid)
-        record(user_id, "close", request_id=rid, instrument_id=inst, symbol=str(o.get("symbol") or ""), sent=body,
-               status=status, reply=data, order_id=(data or {}).get("orderId") if isinstance(data, dict) else None,
-               position_id=int(position_id), note=f"shape: {name}")
+    body = {"InstrumentID": inst, **({"UnitsToDeduct": units} if units else {})}
+    name = "documented"
+    status, data, rid = _call("POST", DEMO_PATHS["close"].format(id=int(position_id)), keys, body=body,
+                              request_id=_rid(o.get("requestId")))
+    ofc = (data or {}).get("orderForClose") or {} if isinstance(data, dict) else {}
+    record(user_id, "close", request_id=rid, instrument_id=inst, symbol=str(o.get("symbol") or ""), sent=body,
+           status=status, reply=data, order_id=ofc.get("orderID"), position_id=int(position_id),
+           note="whole position" if not units else "part of the position")
     _touch(user_id, status)
     _check(status, data)
     return {"status": status, "reply": data, "requestId": rid, "shape": name}

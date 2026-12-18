@@ -64,3 +64,18 @@ def test_an_order_is_checked_before_it_is_sent(monkeypatch):
                             "leverage": 2, "amount": 50.0, "orderCurrency": "usd", "stopLossRate": 40000.0,
                             "stopLossType": "trailing", "takeProfitRate": 60000.0}
     assert sent["h"]["x-request-id"] == rid and out["requestId"] == rid
+
+
+def test_close_sends_the_documented_body(monkeypatch):
+    """eToro's fixed close (18 Dec 2026): InstrumentID, and UnitsToDeduct only for a partial close."""
+    sent, logged = [], []
+    monkeypatch.setattr(lab, "keys_for", lambda u: {"api_key": "a", "user_key": "b"})
+    monkeypatch.setattr(lab, "_call", lambda m, path, keys, body=None, params=None, request_id=None:
+                        (sent.append((m, path, body)), (200, {"orderForClose": {"orderID": 7}}, request_id))[1])
+    monkeypatch.setattr(lab, "record", lambda *a, **k: logged.append(k))
+    monkeypatch.setattr(lab, "_touch", lambda *a: None)
+    lab.close("u", 123, {"instrumentId": 1001, "units": None})
+    lab.close("u", 123, {"instrumentId": 1001, "units": "2.5"})
+    assert sent[0] == ("POST", "/v1/trading/execution/demo/market-close-orders/positions/123", {"InstrumentID": 1001})
+    assert sent[1][2] == {"InstrumentID": 1001, "UnitsToDeduct": 2.5}
+    assert "/demo/" in sent[0][1] and len(sent) == 2 and logged[0]["order_id"] == 7
