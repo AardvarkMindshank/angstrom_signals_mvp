@@ -141,7 +141,7 @@ def _clean_params(raw) -> dict:
     return out
 
 
-SET_SETTINGS = ("charts", "direction", "job", "display", "question")
+SET_SETTINGS = ("charts", "direction", "job", "display", "question", "short_name")
 
 
 def _clean_settings(raw) -> dict:
@@ -158,7 +158,7 @@ def _clean_settings(raw) -> dict:
     elif isinstance(d, dict) and d.get("mode") == "explicit" and isinstance(d.get("short"), dict) \
             and len(json.dumps(d["short"])) < 4000 and isinstance(d.get("for"), str):
         out["direction"] = {"mode": "explicit", "short": d["short"], "for": d["for"][:64]}
-    for k in ("job", "question"):
+    for k in ("job", "question", "short_name"):
         if isinstance(raw.get(k), str):
             out[k] = raw[k][:200]
     if isinstance(raw.get("display"), dict):
@@ -326,7 +326,8 @@ def _settings_out(settings: dict, doc: dict) -> dict:
     """The Set's chart and direction settings, as saved. An explicit short rule is kept only while the long rule is
     the one it was written for; once the long rule changes, the short is written from the mirrors instead (or Short
     is greyed when it can't be)."""
-    out = {k: copy.deepcopy(settings[k]) for k in ("charts", "job", "display", "question") if k in settings}
+    out = {k: copy.deepcopy(settings[k]) for k in ("charts", "job", "display", "question", "short_name")
+           if k in settings}
     d = settings.get("direction")
     if d:
         long_rule = (doc.get("decision") or {}).get("rule")

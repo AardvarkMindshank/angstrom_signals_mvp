@@ -19,15 +19,14 @@ from i18n import t
 
 MARKETS = ("crypto", "equity", "commodity", "forex")
 MARKET_WORDS = {"crypto": "Crypto", "equity": "Equities", "commodity": "Commodities", "forex": "Forex"}
-TREND_ONLY = ("commodity", "forex")        # these markets take the "Follow the trend" funnel only, for now (9 Dec 2026)
+# 19 Dec 2026 (settings model): each provided Set says which markets it can read, and commodities and forex have
+# their own provided funnels, so no market is limited to one funnel any more.
+TREND_ONLY: tuple[str, ...] = ()
 
 
 def markets_open(stages: list[dict]) -> tuple[str, ...]:
     """Markets a funnel with these stages may use."""
-    import funnel_templates as ft
-
-    trend = ft.kind_of(stages or []) == "trend"
-    return tuple(m for m in MARKETS if trend or m not in TREND_ONLY)
+    return MARKETS
 
 
 def leaves_trend(key: str) -> bool:

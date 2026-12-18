@@ -181,8 +181,34 @@ def _set(job: str, name: str, question: str, purpose: str, groups_, rule, *, sta
     return doc
 
 
+# The name a directional Set shows when it runs short (pairs as in the trader's draft v2, 18 Dec 2026)
+SHORT_NAMES = {'pv:M1': 'Market below its 10-month average',
+               'pv:B1': 'Long-term downtrend',
+               'pv:B2': 'Trend down',
+               'pv:B5': 'Underperforming its market',
+               'pv:B6': 'Near its 52-week low',
+               'pv:C1': 'Brief bounce in a downtrend',
+               'pv:C2': 'Fresh breakdown',
+               'pv:C3': 'Breakdown after a squeeze',
+               'pv:C4': 'Structure turn',
+               'pv:D1': 'Opening range breakdown, in play',
+               'pv:D2': 'VWAP lost',
+               'pv:D3': 'Crypto squeeze, failed',
+               'pv:E4': 'Futures crowd not short',
+               'pv:F1': 'Interest rates favour it',
+               'pv:F2': 'Speculators not crowded short',
+               'pv:F3': 'Oil supply looser than normal'}
+
+
 def sets() -> dict[str, dict]:
     """key -> stored Set. Keys are new (pv:<id>); names are the approved ones."""
+    out = _sets()
+    for k, name in SHORT_NAMES.items():
+        out[k]["short_name"] = name
+    return out
+
+
+def _sets() -> dict[str, dict]:
     w52 = _item("w52", "52-week channel", "breakout.channel", length="52w")
     return {
         "pv:M1": _set("market", "Market above its 10-month average",

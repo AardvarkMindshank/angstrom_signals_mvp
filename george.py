@@ -391,7 +391,7 @@ def build(store, evaluate, db=None, now=None, log=print, clock=time.monotonic, s
         for kind, direction in PLAYBOOK[state]:
             if clock() - started > BUDGET_SECONDS:
                 break
-            f = ft.provided_funnel(kind, direction, market)
+            f = ft.legacy_funnel(kind, direction, market)   # George's playbook keeps the old funnels until George is rebuilt
             markets[market]["playbook"].append({"kind": kind, "direction": direction, "name": f["name"]})
             almost = []
             try:

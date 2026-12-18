@@ -310,6 +310,9 @@ def settle_set(doc: dict, chart: str | None = None, direction: str | None = None
     for item in out.get("standalone", []):
         if item.pop("chart", None) == "set" and chart:
             item["ref"]["timeframe"] = chart
+    if side == "short" and doc.get("short_name") and mode not in ("none", "fixed"):
+        out["name"] = doc["short_name"]
+    out.pop("short_name", None)
     if mode == "mirror" and side == "short" and rule is not None:
         out["decision"] = {**out["decision"], "rule": mirror_rule(rule, mirrors, _field_mirrors(doc), "short rule")}
     elif mode == "explicit" and side == "short":

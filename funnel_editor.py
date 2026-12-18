@@ -24,7 +24,8 @@ import funnel_view as fv
 import drafts as dr
 
 TEMPLATES = [("crypto", "long"), ("crypto", "short"), ("equity", "long"), ("equity", "short")]
-MARKET_WORDS = {"crypto": mark("Crypto"), "equity": mark("Equities")}
+MARKET_WORDS = {"crypto": mark("Crypto"), "equity": mark("Equities"), "commodity": mark("Commodities"),
+                "forex": mark("Forex")}
 TF_LABELS = {"15m": "15 minutes", "30m": "30 minutes", "1h": "1 hour", "4h": "4 hours", "12h": "12 hours",
              "1D": "1 day", "1W": "1 week"}
 ABOUT = {
@@ -75,14 +76,24 @@ NOTE = mark("Candidate means an asset matches your selected conditions. It is no
 
 # ----------------------------------------------------------------------------------------------- pure helpers
 
-KINDS = ("trend", "dip", "top") + ft.FAST_KINDS   # the provided funnels (funnel_templates.PROVIDED_FUNNELS)
-KIND_ICONS = {"trend": "🔻", "dip": "🪜", "top": "⚠️", **{k: "⚡" for k in ft.FAST_KINDS}}
-CRYPTO_ONLY = ("flush",)                     # liquidations exist for crypto only
+# 19 Dec 2026 (settings model, approved): the 11 provided funnels of provided.FUNNELS, each with its own market
+KINDS = tuple(ft.FUNNEL_NAMES)
+STYLE_ICONS = {"Position": "🔭", "Swing": "🌊", "Day": "⚡"}
+KIND_ICONS = {k: STYLE_ICONS.get(ft.FUNNEL_STYLE[k], "🔻") for k in KINDS}
+CRYPTO_ONLY: tuple[str, ...] = ()            # every provided funnel carries its own market now
+for _k in KINDS:                             # what each provided funnel does, from its own stages
+    _f = ft.provided_funnel(_k, "long")
+    ABOUT[_k] = (f"{ft.FUNNEL_STYLE[_k]}. " + " → ".join(s["label"] for s in _f["stages"]) + ". "
+                 + (ft.FUNNEL_NOTE[_k] + ". " if ft.FUNNEL_NOTE[_k] else "")
+                 + "Runs long (▲) or short (▼): the direction is a setting, the Sets are the same.")
 
 
-def template(market: str, direction: str, kind: str = "trend") -> dict:
-    market = "crypto" if kind in CRYPTO_ONLY else market
-    t_ = ft.provided_funnel(kind, direction, market)
+def template(market: str, direction: str, kind: str | None = None) -> dict:
+    """A provided funnel to start from. Its market is its own; `market` picks the first funnel for that market when
+    no kind is given."""
+    kind = kind if kind in KINDS else next((k for k in KINDS if ft.FUNNEL_MARKET[k] == market), KINDS[0])
+    t_ = ft.provided_funnel(kind, direction)
+    market = t_["market"]
     return {"id": None, "name": t_["name"], "direction": direction, "market": market, "stages": t_["stages"],
             "flicker": True, "alerts": {"in_app": True, "email": False}, "pool": dict(t_.get("pool") or {}),
             "paused": False}
@@ -424,6 +435,9 @@ def follow(stage: dict, direction: str, library: dict) -> None:
     direction and, for Sets with timeframe versions (EMA 20 vs EMA 50), the one for the stage's timeframe."""
     import set_cards
 
+    from signal_groups import settings as st_
+    if st_.has_settings(stage.get("set_body") or {}, "set"):
+        return                                # direction is a setting of the Set (19 Dec 2026): nothing to swap
     key = provided_key(stage.get("set_source"))
     if not key or key not in library:
         return

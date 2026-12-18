@@ -14,6 +14,8 @@ Descriptions, not forecasts: nobody has tested what followed these answers.
 
 from __future__ import annotations
 
+import copy
+
 import group_library
 
 TIMEFRAMES = ("1D", "12h", "4h")             # crypto: daily, 12-hour, 4-hour
@@ -688,19 +690,66 @@ def fast_explanations() -> dict[str, tuple[str, str, str, str]]:
     return out
 
 
-PROVIDED_FUNNELS = {"trend": trend_funnel, "dip": dip_funnel, "top": top_funnel,
-                    **{k: (lambda d, m="crypto", k=k: fast_funnel(k, d, m)) for k in FAST_KINDS}}
-FUNNEL_NAMES = {"trend": "Trend funnel", "dip": "Dip / rally entry funnel", "top": "Top / bottom warning funnel",
+LEGACY_FUNNELS = {"trend": trend_funnel, "dip": dip_funnel, "top": top_funnel,
+                  **{k: (lambda d, m="crypto", k=k: fast_funnel(k, d, m)) for k in FAST_KINDS}}
+LEGACY_NAMES = {"trend": "Trend funnel", "dip": "Dip / rally entry funnel", "top": "Top / bottom warning funnel",
                 "breakout": "⚡ Breakout / breakdown (fast)", "capitulation": "⚡ Capitulation bounce / blow-off top (fast)",
                 "flush": "⚡ Liquidation flush / short squeeze (fast, crypto)",
                 "pullback": "⚡ Fast trend pullback / rally"}
 
 
-def provided_funnel(kind: str, direction: str, market: str = "crypto") -> dict:
-    return PROVIDED_FUNNELS.get(kind, trend_funnel)(direction, market)
+def legacy_funnel(kind: str, direction: str, market: str = "crypto") -> dict:
+    """The provided funnels before the settings model (George's playbook reads these until George is rebuilt)."""
+    return LEGACY_FUNNELS.get(kind, trend_funnel)(direction, market)
+
+
+# ----------------------------------------------------------------------------------------------- the 11 provided funnels
+# 19 Dec 2026 (settings model, approved): built from provided.FUNNELS. Each stage is one stored Set and its chart; the
+# funnel's direction is a setting, so the same funnel runs long (▲) or short (▼) without twin Sets.
+
+def _slug(name: str) -> str:
+    return name.lower().replace(" ", "-")
+
+
+def _table() -> dict:
+    import provided
+    return {_slug(n): (n, style, market, stages, note) for n, style, market, stages, note in provided.FUNNELS}
+
+
+PROVIDED_FUNNELS = {k: (lambda d, m=None, k=k: provided_funnel(k, d, m)) for k in _table()}
+FUNNEL_NAMES = {k: v[0] for k, v in _table().items()}
+FUNNEL_STYLE = {k: v[1] for k, v in _table().items()}
+FUNNEL_MARKET = {k: v[2] for k, v in _table().items()}
+FUNNEL_NOTE = {k: v[4] for k, v in _table().items()}
+
+
+def provided_funnel(kind: str, direction: str, market: str | None = None) -> dict:
+    """One provided funnel for a direction. Its market is its own (a crypto funnel stays crypto)."""
+    import provided
+    table = _table()
+    kind = kind if kind in table else next(iter(table))
+    name, _style, own, stages, _note = table[kind]
+    sets = provided.sets()
+    return {"name": f"{name} {'▲' if direction == 'long' else '▼'}", "direction": direction, "market": own,
+            "stages": [{"label": sets[key].get("short_name", sets[key]["name"]) if direction == "short"
+                        else sets[key]["name"], "timeframe": chart, "set_body": copy.deepcopy(sets[key]),
+                        "set_source": {"provided": key}} for key, chart in stages],
+            "pool": {"top": 100} if own == "crypto" else {}}
 
 
 def kind_of(stages: list[dict]) -> str:
+    """Which provided funnel a funnel's stages came from: the one with the same Sets on the same charts, else the one
+    sharing most of them (a customised copy), else the first."""
+    got = [(str((s.get("set_source") or {}).get("provided") or ""), s.get("timeframe")) for s in stages]
+    table = _table()
+    for k, (_n, _s, _m, st, _no) in table.items():
+        if got == list(st):
+            return k
+    best = max(table, key=lambda k: len(set(got) & set(table[k][3])))
+    return best if set(got) & set(table[best][3]) else next(iter(table))
+
+
+def legacy_kind_of(stages: list[dict]) -> str:
     """Which provided funnel a funnel's stages came from (by their provided Set keys); trend when none matches."""
     keys = {str((s.get("set_source") or {}).get("provided") or "") for s in stages}
     for k in FAST_KINDS:
