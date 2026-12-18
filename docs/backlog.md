@@ -541,3 +541,7 @@ the domain is registered, trimming to 90 seconds, and the daily schedule with an
 - Website and the 90-second ad: "MarketNavi gets better every week": self-checking, learning from its own results, using the latest AI. Say it honestly: changes are tested and approved, not automatic.
 
 - Sea state for commodities: oil and gold get their own fear gauges (OVX, GVZ) instead of the shares reading (trader review of brief v3, 12 Dec 2026).
+
+## Map of signals, Groups, Sets and funnels (18 Dec 2026, Angus)
+- A "Map" in Canvas: signals → Groups → Sets → funnels, lines for "is used by", the seven family icons on every item. Tap an item to light up what it uses and what uses it; filter by family. Drawn from saved definitions (members' own included), so it never goes out of date. First version: the provided items, as in the Sets proposal page.
+- Later, after the rebuild: the map as the front door for building. From any item: open it, "New Set using this Group", "Add to a funnel"; build funnels by placing Sets in order. Before editing or deleting, show what uses it. Rules inside Groups and Sets stay in the form editors (they don't fit on lines, and node editors get tangled and are hard on phones).
