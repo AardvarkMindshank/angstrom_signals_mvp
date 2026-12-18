@@ -313,8 +313,11 @@ def render(st, supabase, user_id: str) -> None:
         follow_all(f, library)
         for s_ in f["stages"]:                # a stage named after its Set takes the Set's name for this direction
             d_ = s_.get("set_body") or {}
-            if s_.get("label") and s_["label"] in (d_.get("name"), d_.get("short_name")):
-                s_["label"] = set_name(d_, f["direction"])
+            tail = f" ({s_.get('timeframe')})"
+            base = s_.get("label") or ""
+            base, had = (base[:-len(tail)], tail) if base.endswith(tail) else (base, "")
+            if base and base in (d_.get("name"), d_.get("short_name")):
+                s_["label"] = set_name(d_, f["direction"]) + had
     c3, c4 = st.columns(2)
     flick = c3.radio(t('{a_coin_if_market_crypto_} leaves a stage', a_coin_if_market_crypto_='A coin' if market == 'crypto' else 'An equity'), ["two", "one"], index=0 if f.get("flicker", True) else 1,
                      horizontal=True, key=f"fe_flick_{pick}",

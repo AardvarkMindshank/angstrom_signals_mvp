@@ -738,8 +738,10 @@ def provided_funnel(kind: str, direction: str, market: str | None = None) -> dic
     sets = provided.sets()
     shown = provided.FUNNEL_SHORT_NAMES.get(name, name) if direction == "short" else name
     return {"name": f"{shown} {'▲' if direction == 'long' else '▼'}", "direction": direction, "market": own,
-            "stages": [{"label": sets[key].get("short_name", sets[key]["name"]) if direction == "short"
-                        else sets[key]["name"], "timeframe": chart, "set_body": copy.deepcopy(sets[key]),
+            "stages": [{"label": (sets[key].get("short_name", sets[key]["name"]) if direction == "short"
+                                  else sets[key]["name"])
+                        + (f" ({chart})" if sum(k == key for k, _c in stages) > 1 else ""),   # the same Set twice
+                        "timeframe": chart, "set_body": copy.deepcopy(sets[key]),
                         "set_source": {"provided": key}} for key, chart in stages],
             "pool": {}}
 
