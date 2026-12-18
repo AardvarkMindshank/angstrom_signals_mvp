@@ -605,7 +605,8 @@ def from_document(doc: dict, choices: dict) -> tuple[dict | None, str | None]:
         prov = g.get("provenance") or {}
         source = by_prov.get((str(prov.get("source_config")), int(prov.get("source_version") or 0)))
         if source is None:
-            same = by_content.get(sg.content_sha256(g.get("snapshot") or {}), [])
+            same = sorted(by_content.get(sg.content_sha256(g.get("snapshot") or {}), []),     # the newest version
+                          key=lambda k: -int(choices[k]["provenance"]["source_version"] or 0))     # first (UI review)
             source = next((k for k in same if str(choices[k]["provenance"]["source_config"])
                            == str(prov.get("source_config"))), same[0] if same else None)
         if source is None:
