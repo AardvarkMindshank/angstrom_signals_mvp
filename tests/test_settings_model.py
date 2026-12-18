@@ -130,3 +130,19 @@ def test_funnels_use_only_provided_sets_on_their_offered_charts():
     for name, _style, market, stages, _note in pv.FUNNELS:
         for key, chart in stages:
             st.settle_set(SETS[key], chart, "long", market)
+
+
+def test_radar_runs_both_directions_and_greys_what_isnt_offered():
+    import prism
+    from tests.test_prism import _live, ASSETS
+    rows = prism.run_now(SETS["pv:B2"], ASSETS, live_context=_live(), chart="1D", direction="both")
+    assert len(rows) == 3
+    for r in rows:
+        assert r["answer"] in ("long", "short", "no", "unknown", "both")
+        assert r["long"]["answer"] != "yes" or r["short"]["answer"] != "yes", "exact mirrors never coincide"
+    long_rows = prism.run_now(SETS["pv:B2"], ASSETS, live_context=_live(), direction="long")
+    assert [r["answer"] for r in long_rows] == [r["long"]["answer"] for r in rows]
+    refused = prism.run_now(SETS["pv:M1"], [("equity", "EURUSD=X", "Euro")], live_context=_live(), direction="long")
+    assert refused[0]["answer"] == "not_offered" and "benchmark" in refused[0]["reason"]
+    one = prism.run_now(SETS["pv:E3"], ASSETS, live_context=_live(), direction="both")
+    assert all(r["answer"] in ("yes", "no", "unknown") for r in one)

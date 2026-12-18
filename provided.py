@@ -173,12 +173,14 @@ def _out(gkey, *ids):
 
 
 def _set(job: str, name: str, question: str, purpose: str, groups_, rule, *, standalone=(), charts=("1D", ["1D"]),
-         direction="mirror", short=None) -> dict:
+         direction="mirror", short=None, display=None) -> dict:
     doc = {"schema": SET, "lineage_version": 3, "score": None, "market_context": [], "name": name,
            "question": question, "purpose": purpose, "job": job, "groups": list(groups_),
            "standalone": list(standalone), "charts": {"default": charts[0], "allowed": charts[1]},
            "direction": {"mode": direction} if short is None else {"mode": "explicit", "short": short},
            "decision": {"version": 1, "rule": rule}}
+    if display:
+        doc["display"] = display          # how a Radar cell shows direction Both (trader, v2.1)
     return doc
 
 
@@ -202,7 +204,8 @@ def sets() -> dict[str, dict]:
                       "Reads the number, not a label: within 3 daily moves (ATR) of the 52-week high. In a narrow "
                       "52-week range it can be near both ends; the scan then shows Tight range.",
                       [], {"member": "w52", "field": "to_high_atr", "lte": 3.0}, standalone=[w52],
-                      short={"member": "w52", "field": "to_low_atr", "gte": -3.0}),
+                      short={"member": "w52", "field": "to_low_atr", "gte": -3.0},
+                      display={"both_yes": "tight_range"}),
         "pv:C1": _set("timing", "Short dip in an uptrend", "Has it dropped hard for a day or two while above its "
                       "200-day average?", "Short-term pullback is Short dip in uptrend.",
                       [_g("pb", "starter:pullback-rsi2")], _out("pb", "dip_up")),
@@ -245,7 +248,8 @@ def sets() -> dict[str, dict]:
                       "Funding isn't crowded long (for long trades) or crowded short (for short trades).", [],
                       {"not": {"member": "fund", "field": "reading", "eq": "crowded longs"}},
                       standalone=[_item("fund", "Funding rate", "positioning.funding")],
-                      short={"not": {"member": "fund", "field": "reading", "eq": "crowded shorts"}}),
+                      short={"not": {"member": "fund", "field": "reading", "eq": "crowded shorts"}},
+                      display={"filter": True}),
         "pv:F1": _set("driver", "Interest rates favour it", "Does holding the pair earn the interest gap (carry)?",
                       "The rate gap is at least +1 point (long) or at most −1 point (short).", [],
                       {"member": "gap", "field": "gap", "gte": 1.0},
@@ -256,7 +260,8 @@ def sets() -> dict[str, dict]:
                       "Positioning score at most +59 (long trades) or at least −59 (short trades).", [],
                       {"member": "pos", "field": "score", "lte": 59.0},
                       standalone=[_item("pos", "Speculator positioning", "drivers.positioning")],
-                      short={"member": "pos", "field": "score", "gte": -59.0}),
+                      short={"member": "pos", "field": "score", "gte": -59.0},
+                      display={"filter": True}),
         "pv:F3": _set("driver", "Oil supply tighter than normal",
                       "Are US oil stocks below their normal level for this week of the year?",
                       "Stocks score at least +20 (long) or at most −20 (short).", [],

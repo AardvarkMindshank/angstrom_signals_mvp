@@ -229,19 +229,106 @@ def earlier_from(run, kind: str, asset_id: str):
     return earlier
 
 
+def asset_market(kind: str, asset_id: str) -> str:
+    """crypto, equity, commodity or forex for an asset, as the signals name them."""
+    from types import SimpleNamespace
+    from signal_library.signals_trend import _market
+    return _market(SimpleNamespace(kind=kind, asset_id=asset_id))
+
+
+DIRECTION_WORDS = ("long", "short", "both")
+
+
+def combine(doc: dict, long_row: dict, short_row: dict) -> dict:
+    """One Radar cell for direction Both (19 Dec 2026, approved): ▲ Yes / ▼ Yes / No / ? / ▲▼. "Tight range" when a
+    Set says so for both at once (B6); a filter's answer per direction; each side's row kept for the tap-through."""
+    a, b = long_row["answer"], short_row["answer"]
+    display = doc.get("display") or {}
+    if display.get("filter"):
+        answer = "per_direction"
+    elif a == "yes" and b == "yes":
+        answer = display.get("both_yes", "both")
+    elif a == "yes":
+        answer = "long"
+    elif b == "yes":
+        answer = "short"
+    elif "unknown" in (a, b):
+        answer = "unknown"
+    else:
+        answer = "no"
+    base = {k: v for k, v in long_row.items() if k in ("asset", "kind", "id", "path")}
+    return {**base, "answer": answer, "long": long_row, "short": short_row,
+            "reason": f"Long: {long_row['reason']} Short: {short_row['reason']}",
+            "how_sure": long_row["how_sure"] if long_row["how_sure"] == short_row["how_sure"] else "Undecided",
+            "available": long_row.get("available"), "available_detail": long_row.get("available_detail"),
+            "lines": {}}
+
+
 def run_now(doc: dict, assets: list[tuple[str, str, str]], *, live_context, market_context=None,
-            replay=None, progress=None, earlier_run=None) -> list[dict]:
+            replay=None, progress=None, earlier_run=None, chart: str | None = None, direction: str = "long") -> list[dict]:
     """Evaluate `doc` on each (kind, id, name). Live when `replay` is None; otherwise `replay` is
     (ReplayRun, as_of) and each asset is reconstructed at that moment (one replay step for all assets).
     Sequences read earlier closes as reconstructions: from the replay's run, or in live mode from `earlier_run`
-    (without one, a live sequence is undecided)."""
+    (without one, a live sequence is undecided).
+
+    A stored Set with settings (docs/design/settings_model.md) is settled per asset for `chart` and `direction`
+    (long, short or both); a choice it doesn't offer for an asset's market gives that asset a "not offered" row with
+    the reason. Both runs each side and combines them per asset."""
     if not sg.scannable(doc):
         raise ValueError("This Set has no decision, so Radar cannot scan it. Add a decision first.")
-    errors = sg.validate_set(doc)
-    if errors:
-        raise ValueError("This Set is not valid: " + "; ".join(errors[:3]))
+    if direction not in DIRECTION_WORDS:
+        raise ValueError(f"Unknown direction {direction!r}.")
     if len(assets) > MAX_ASSETS:
         raise ValueError(f"At most {MAX_ASSETS} assets per run.")
+    from signal_groups import settings as st
+    if not st.has_settings(doc, "set"):
+        if direction != "long" and st.direction_mode(doc) == "fixed":
+            raise ValueError("This Set has one rule only, so it runs as written (choose Long).")
+        errors = sg.validate_set(doc)
+        if errors:
+            raise ValueError("This Set is not valid: " + "; ".join(errors[:3]))
+    else:
+        errors = sg.validate_stored_set(doc)
+        if errors:
+            raise ValueError("This Set is not valid: " + "; ".join(errors[:3]))
+        if direction == "both" and st.direction_mode(doc) == "none":
+            direction = "long"                      # a filter reads the same both ways: one answer
+        if direction == "both":
+            kw = dict(live_context=live_context, market_context=market_context, replay=replay, progress=None,
+                      earlier_run=earlier_run, chart=chart)
+            longs = run_now(doc, assets, direction="long", **kw)
+            shorts = run_now(doc, assets, direction="short", **kw)
+            rows = [combine(doc, a, b) for a, b in zip(longs, shorts)]
+            if progress:
+                progress(len(assets), len(assets))
+            return rows
+        plain, refused = {}, {}
+        for kind, asset_id, _name in assets:
+            market = asset_market(kind, asset_id)
+            if market in plain or market in refused:
+                continue
+            try:
+                plain[market] = st.settle_set(doc, chart, direction, market)
+            except st.SettleError as e:
+                refused[market] = str(e)
+        out = [None] * len(assets)
+        groups: dict = {}
+        for i, (kind, asset_id, name) in enumerate(assets):
+            market = asset_market(kind, asset_id)
+            if market in refused:
+                out[i] = {"asset": name, "answer": "not_offered", "how_sure": "—", "reason": refused[market],
+                          "available": "—", "available_detail": "", "lines": {}, "path": "Not offered",
+                          "kind": kind, "id": asset_id}
+            else:
+                groups.setdefault(market, []).append(i)
+        for market, idx in groups.items():
+            rows = run_now(plain[market], [assets[i] for i in idx], live_context=live_context,
+                           market_context=market_context, replay=replay, earlier_run=earlier_run)
+            for i, r in zip(idx, rows):
+                out[i] = r
+        if progress:
+            progress(len(assets), len(assets))
+        return out
     if replay is None and len(assets) > 1:
         # Live: each asset fetches its own candles and readings, so they are checked side by side (10 Dec 2026: one
         # after another, ▶ on 40 assets took over four minutes). Answers come back in the assets' order.
