@@ -139,7 +139,7 @@ def test_description_and_member_tags():
                    [_rule("Bullish", _c("score", "gte", "+30"), _c("mood:score", "gte", "-20"))])
     text = le.describe(model)
     assert text.startswith("Test averages 1 reading (Moving averages (50, 200) (1D))")
-    assert "Rule 1: Bullish when the Group score is at least +30 and Asset headline sentiment (1D) score is at least -20." in text
+    assert "Rule 1: Bullish when the Group score is at least +30 and Asset headline sentiment (1D) · score is at least -20." in text
     tags = le.state_for_screen(model)["member_tags"]
     assert tags == {"ma": "1D · last closed candle", "mood": "Latest score at the time"}
 

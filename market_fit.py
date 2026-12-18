@@ -163,6 +163,21 @@ def fit_reason(signal_id: str, params: dict | None, timeframe: str, market: str,
     return member_reason(signal_id, params, timeframe, market) or asset_reason(signal_id, kind, asset_id)
 
 
+MARKETS = ("crypto", "equity", "commodity", "forex")
+
+
+def group_fit(doc: dict) -> list:
+    """Per market (crypto, equity, commodity, forex): why this Group can't be used there, or None (18 Dec 2026). A
+    member that doesn't fit is skipped, so the Group only fails where none of its members fit."""
+    refs_ = [m.get("ref") or {} for m in (doc or {}).get("members") or []]
+    refs_ = [r for r in refs_ if r.get("id")]
+    out = []
+    for m in MARKETS:
+        whys = [member_reason(r["id"], r.get("params") or {}, r.get("timeframe") or "", m) for r in refs_]
+        out.append(whys[0] if whys and all(whys) else None)
+    return out
+
+
 def misfit(doc: dict | None, market: str) -> str | None:
     """The first reason this Set can't work for the market, or None. A Set item that doesn't fit stops the Set; a
     Group member that doesn't fit is only skipped (F7, 18 Dec 2026), so a Group stops the Set only when none of its

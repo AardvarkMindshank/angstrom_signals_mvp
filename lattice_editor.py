@@ -26,6 +26,8 @@ import re
 
 import signal_groups as sg
 import signal_library as sl
+from signal_library import plain_names
+import market_fit
 from signal_groups.units import score_from_display, score_to_display
 from signal_library import fields
 
@@ -67,6 +69,7 @@ EVENT_CHOICES = {
         ("hidden_bearish", "a hidden bearish divergence", {"type_in": ["hidden_bearish"]}),
     ],
 }
+MARKETS = ("crypto", "equity", "commodity", "forex")    # the four market icons, in this order
 MAX_COUNT = 9            # "at least N of these lines": N from 2
 TF_WORDS = {"15m": "15-minute", "30m": "30-minute", "1h": "hourly", "4h": "4-hour", "12h": "12-hour", "1D": "daily", "1W": "weekly"}
 SUGGESTED_LABELS = [("bullish", "Bullish"), ("bearish", "Bearish"), ("stretched_up", "Stretched up"),
@@ -96,21 +99,22 @@ def catalogue() -> list[dict]:
         table = fields.FIELDS[d.key]
         operands = []
         if d.id in EVENT_CHOICES:                 # recent events: "a CHoCH up in the last 3 candles"
-            operands.append({"field": "events", "type": EVENT, "label": "recent events", "scale": "candles",
+            operands.append({"field": "events", "type": EVENT, "label": t("Recent events"), "scale": "candles",
                              "labels": [c[0] for c in EVENT_CHOICES[d.id]],
-                             "words": {c[0]: c[1] for c in EVENT_CHOICES[d.id]}, "range": None})
+                             "words": {c[0]: t(c[1]) for c in EVENT_CHOICES[d.id]}, "range": None})
         for path, desc in table.items():
             if desc["type"] in (fields.EVENTS, fields.OTHER):
                 continue
-            label = path.replace("_", " ") if path else "value"
             if "*" in path:                       # a list: offer its first item ("support.0" = the nearest support)
-                head, _, rest = path.partition(".*.")
-                path, label = path.replace("*", "0"), f"nearest {head} · {rest.replace('_', ' ')}"
+                path = path.replace("*", "0")
+            label = t(plain_names.field_name(d.id, path))    # plain words (18 Dec 2026), "To opening range high (%)"
             kind = desc["type"]
             if desc.get("unit") == fields.CANDLES_AGO:      # "yellow cross · in the last 3 candles"
-                kind, label = RECENCY, label.removesuffix(" ago")
+                kind = RECENCY
+            values = desc.get("labels") or []
             operands.append({"field": path, "type": kind, "label": label, "scale": fields.scale_text(desc),
-                             "labels": desc.get("labels") or [], "range": desc.get("range")})
+                             "labels": values, "words": {v: t(plain_names.label_word(d.id, path, v)) for v in values},
+                             "range": desc.get("range")})
         badge = (t("History from Nov 2026") if ("sentiment" in d.requires or "options" in d.requires) else
                  t("Market-wide") if "tides" in d.requires else t("Crypto only") if d.scope == "crypto_asset" else "")
         out.append({
@@ -119,6 +123,8 @@ def catalogue() -> list[dict]:
             "timeframes": list(d.timeframes), "hint": t(d.interpretation or d.calculation or "")[:220],
             "badge": badge, "can_score": _score_transform(d.key) is not None, "operands": operands,
             "tile": canvas_tiles.tile_of(d.id),           # its picture (canvas_tiles.py)
+            # where it works (18 Dec 2026): crypto, equities, commodities, forex; the reason where it can't
+            "fit": [(t(why) if why else None) for why in (market_fit.reason(d.id, mk) for mk in MARKETS)],
             # Settings a person may change (such as an EMA's length): shown on the signal's card in the editors.
             "params": {name: {"default": p.default, "kind": p.kind, "min": p.minimum, "max": p.maximum,
                               "choices": list(p.choices), "doc": p.doc} for name, p in d.params.items()
@@ -620,16 +626,17 @@ def _clause_text(c: dict, members: dict) -> str:
     name = display_name(m) if m else key
     if m and m["timeframe"]:
         name += f" ({m['timeframe']})"
-    if field and field != "standard_score":
-        name += f" {field.removesuffix('_ago').replace('_', ' ')}"
-    elif field == "standard_score":
-        name += " standard score"
+    if field:
+        name += f" · {plain_names.field_name(m['id'], field).lower() if m else field}"
     if c["op"] in ("yes", "no", "exists"):
         return f"{name} {OPS[c['op']]}"
     if c["op"] in ("within", "not_within"):
         n = c.get("value")
         return f"{name} {OPS[c['op']]} {n} candle{'' if str(n) == '1' else 's'}"
-    return f"{name} {OPS.get(c['op'], c['op'])} {c.get('value')}"
+    value = c.get("value")
+    if c["op"] in ("is", "is_not") and m:
+        value = plain_names.label_word(m["id"], field, value)
+    return f"{name} {OPS.get(c['op'], c['op'])} {value}"
 
 
 def describe(model: dict) -> str:
@@ -678,8 +685,9 @@ def operands(model: dict) -> list[dict]:
         if not s:
             continue
         for o in s["operands"]:
-            kind = "standard score" if o["field"] == "standard_score" else o["label"]
-            out.append({"key": f"{m['key']}:{o['field']}", "label": f"{s['name']} ({m['timeframe']}) · {kind}",
+            signal = f"{s['name']} ({m['timeframe']})"
+            out.append({"key": f"{m['key']}:{o['field']}", "label": f"{o['label']} · {signal}",
+                        "reading": o["label"], "signal": signal,   # the picker shows the reading, under its signal
                         "type": o["type"], "scale": o["scale"], "labels": o["labels"], "words": o.get("words") or {}})
     return out
 

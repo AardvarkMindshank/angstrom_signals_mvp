@@ -175,7 +175,71 @@ html.angstrom-night .lat select option{color:#f3f4f6;background:#1f2937}
 .lat details.prov{border:1px solid rgba(127,127,127,.3);border-radius:10px;padding:4px 8px;margin:6px 0 8px;
   background:rgba(127,127,127,.04)}
 .lat details.prov>summary{cursor:pointer;font-size:12px;letter-spacing:.04em;opacity:.8;padding:6px 0;min-height:28px}
-@media (max-width:640px){.lat .lib{max-width:none;flex-basis:100%;max-height:380px}.lat:not(.prism):not(.fun) .lib{max-height:none;overflow:visible}.lat .mid{flex-basis:100%}.lat .split{display:none}}
+@media (max-width:640px),(pointer:coarse) and (max-width:900px){.lat .lib{max-width:none;flex-basis:100%;max-height:380px}.lat:not(.prism):not(.fun) .lib{max-height:none;overflow:visible}.lat .mid{flex-basis:100%}.lat .split{display:none}}
+/* 18 Dec 2026: the approved Groups page (mock-up v7, checked as an iPhone renders it) */
+.lat .mstrip{display:inline-flex;align-items:center;gap:2px;vertical-align:middle;cursor:help;border-radius:8px;padding:2px}
+.lat .mstrip:focus-visible{outline:2px solid #2f6fd0;outline-offset:1px}
+.lat .mstrip .mi{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;color:var(--c);background:color-mix(in srgb,var(--c) 13%,transparent)}
+.lat .mstrip .mi svg{width:13px;height:13px}
+.lat .mstrip .mi.off{color:var(--grey,#8a94a3);opacity:.55;background:transparent;box-shadow:inset 0 0 0 1px var(--ang-border,#eef1f5)}
+.lat .mrow{display:block;margin:2px 0}
+.mtip{position:fixed;z-index:1000;background:var(--ang-surface,#fff);color:var(--ang-text,#061a32);border:1px solid var(--ang-border,#eef1f5);border-radius:10px;padding:8px 10px;font-size:13px;box-shadow:0 6px 20px rgba(6,26,50,.14);display:grid;gap:4px}
+.mtip[hidden]{display:none}
+.mtip .tr{display:flex;align-items:center;gap:8px}
+.mtip .tr .ic{display:inline-grid;color:var(--c);flex:none}.mtip .tr .ic svg{width:15px;height:15px}
+.mtip .tr.off .ic{color:var(--grey,#8a94a3)}.mtip .tr.off span{color:var(--bad-ink,#7e1f28)}
+.lat .sq.del.trash{color:var(--bad,#c2333f);background:transparent;display:inline-grid;place-items:center}
+.lat .drop{container-type:inline-size;container-name:drop}
+.lat .drop .card{position:relative;display:grid !important;grid-template-columns:76px 210px minmax(0,1fr);align-items:start;column-gap:12px;padding-right:60px}
+.lat .drop .card > .nm{min-width:0}
+.lat .drop .card .ctrls{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px;min-width:0}
+.lat .drop .card .ctrls > select{order:1}
+.lat .drop .card .ctrls > button[aria-pressed]{order:2}
+.lat .drop .card .ctrls::after{content:"";flex-basis:100%;order:3}
+.lat .drop .card .ctrls > .tag{order:4;margin-top:6px}
+.lat .drop .card .ctrls > .set{order:5}
+.lat .drop .card > .sq.del{position:absolute;top:10px;right:10px;margin:0}
+.lat .chip.card{position:relative;padding-right:52px}
+.lat .chip.card > button[aria-label^="Add"]{position:absolute;top:10px;right:10px;margin:0}
+.lat .rule{position:relative;padding-right:10px;container-type:inline-size;container-name:rule}
+.lat .rule > .rmrule{position:absolute;top:8px;right:10px;margin:0}
+.lat .rule > .muted{margin-right:48px}
+.lat .clause{display:grid;grid-template-columns:56px 52px minmax(200px,1fr) 120px 80px minmax(0,175px) 44px;grid-template-areas:"and pic read cmp val unit del";align-items:center;gap:6px;width:100%;box-sizing:border-box}
+.lat .clause > *{margin:0;min-width:0}
+.lat .clause > .andsp{grid-area:and;height:36px}
+.lat .clause > .ctpic{grid-area:pic}
+.lat .clause > select[aria-label="Reading"]{grid-area:read;width:100%}
+.lat .clause > select[aria-label="Event"]{grid-area:cmp;width:100%}
+.lat .clause > select[aria-label="Comparison"]{grid-area:cmp;width:100%}
+.lat .clause > select[aria-label="Event"] + select[aria-label="Comparison"]{display:none}
+.lat .clause > input[aria-label="Value"]{grid-area:val;width:100%;box-sizing:border-box}
+.lat .clause > .muted{grid-area:unit}
+.lat .clause > select[aria-label="Label"]{grid-area:val;grid-column-end:span 2;width:100%}
+.lat .clause > .sq.del{grid-area:del;justify-self:end}
+.lat .provhead{display:flex;align-items:center;gap:6px}.lat .provhead>span:first-child{flex:1;min-width:0}.lat .provhead .ec{flex:none}
+.lat .ctf svg{max-width:100%;height:auto}
+.lat .card select{min-width:64px}
+.lat .lib{min-width:0;max-width:100%}
+@container drop (max-width:820px){.lat .drop .card{grid-template-columns:76px minmax(0,1fr);padding-right:56px}.lat .drop .card .ctrls{grid-column:1/-1;margin-top:8px}}
+@container rule (max-width:780px){.lat .clause{grid-template-columns:56px 52px 120px 80px minmax(0,1fr) 44px;grid-template-areas:"and pic read read read del" ". . cmp val unit ."}}
+@container rule (max-width:470px){.lat .clause{grid-template-columns:40px minmax(0,.78fr) minmax(0,1.22fr) 44px;column-gap:4px;grid-template-areas:"and read read del" "cmp cmp val val" "unit unit unit unit"}.lat .clause > .andsp{width:100%;min-width:0;padding:0 2px;font-size:13px;text-align:center;height:44px}.lat .clause > .ctpic{display:none}.lat .rule > .muted{display:none}.lat .rule > input{flex:1 1 150px;min-width:0;margin-right:52px}}
+@container rule (max-width:300px){.lat .clause{grid-template-columns:36px 60px minmax(0,1fr) 44px;grid-template-areas:"and . . del" "read read read read" "cmp cmp val val" "unit unit unit unit"}.lat .clause > select[aria-label="Label"]{grid-area:val}.lat .rule > input{flex:1 1 140px;margin-right:48px}.lat .rule > .clause:first-of-type{grid-template-areas:"read read read del" "cmp cmp val val" "unit unit unit unit"}.lat .rule > .clause:first-of-type > .andsp{display:none}}
+@media (max-width:640px),(pointer:coarse) and (max-width:900px){
+ .lat .drop .card .ctrls{flex-basis:100%;display:grid !important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:center;width:100%}
+ .lat .drop .card .ctrls::after{display:none}
+ .lat .drop .card .ctrls > *{margin:0 !important;order:0 !important}
+ .lat .drop .card .ctrls > .tag{grid-row:1;grid-column:1/-1;justify-self:start}
+ .lat .drop .card .ctrls > select{grid-row:2;grid-column:1;width:100%}
+ .lat .drop .card .ctrls > .set{grid-row:2;grid-column:2;justify-self:start}
+ .lat .drop .card .ctrls > button{width:100%;min-width:0}
+ .lat .sq.del.trash{min-width:44px;min-height:44px}
+}
+@media (pointer:coarse){
+ .lat select,.lat input,.lat button,.lat summary{min-height:44px !important}
+ .lat button{min-width:44px !important}
+ .lat .ctfilter{flex-wrap:wrap}
+ .lat .ctfilter .ctf{width:44px !important;height:44px !important;min-width:44px !important;min-height:44px !important}
+}
 """ + canvas_tiles.CSS + """
 .lat .nonebox{border:1.5px solid #9a2a33 !important;background:rgba(154,42,51,.05)}
 .lat .nonebox .lbl{background:#9a2a33;color:#fff}
@@ -186,6 +250,75 @@ html.angstrom-night .lat select option{color:#f3f4f6;background:#1f2937}
 """
 
 FAMILY_JS = r"""
+  // Four market icons (crypto, shares, commodities, forex): in colour where the signal works, grey where it can't,
+  // with the reasons on tap or hover (18 Dec 2026, approved Groups page). fit = [reason or null] per market.
+  // the four market drawings, built as elements (the editor never sets HTML from strings)
+  const MKT = [["Crypto", "#2f6fd0", ["M11.767 19.089c4.924.868 6.14-6.025 1.216-6.894m-1.216 6.894L5.86 18.047m5.908 1.042-.347 1.97m1.563-8.864c4.924.869 6.14-6.025 1.215-6.893m-1.215 6.893-3.94-.694m5.155-6.2L8.29 4.26m5.908 1.042.348-1.97M7.48 20.364l3.126-17.727"]],
+               ["Equities", "#0f8a5f", ["M16 7h6v6", "m22 7-8.5 8.5-5-5L2 17"]],
+               ["Commodities", "#dd6b20", ["M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"]],
+               ["Forex", "#7c4ddb", ["M8 3 4 7l4 4", "M4 7h16", "m16 21 4-4-4-4", "M20 17H4"]]];
+  function svgOf(paths) {
+    const NS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(NS, "svg");
+    [["viewBox", "0 0 24 24"], ["width", "13"], ["height", "13"], ["fill", "none"], ["stroke", "currentColor"], ["stroke-width", "2"],
+     ["stroke-linecap", "round"], ["stroke-linejoin", "round"], ["aria-hidden", "true"]].forEach(([k, v]) => svg.setAttribute(k, v));
+    paths.forEach((d) => { const p = document.createElementNS(NS, "path"); p.setAttribute("d", d); svg.appendChild(p); });
+    return svg;
+  }
+  function marketStrip(fit) {
+    const strip = el("span", "mstrip");
+    const say = MKT.map(([n], i) => T(n) + ": " + ((fit || [])[i] || T("works"))).join(". ");
+    strip.setAttribute("role", "button"); strip.tabIndex = 0; strip.setAttribute("aria-label", T("Markets") + ". " + say);
+    MKT.forEach(([n, colour, paths], i) => {
+      const off = (fit || [])[i];
+      const mi = el("span", "mi" + (off ? " off" : ""));
+      mi.style.setProperty("--c", colour);
+      mi.appendChild(svgOf(paths));
+      mi.title = T(n) + ": " + (off || T("works"));
+      strip.appendChild(mi);
+    });
+    const open = (e) => { if (e) { e.preventDefault(); e.stopPropagation(); } showWhy(strip, fit); };
+    strip.addEventListener("click", open);
+    strip.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") open(e); });
+    strip.addEventListener("mouseenter", () => { if (window.matchMedia && matchMedia("(hover:hover)").matches) showWhy(strip, fit); });
+    strip.addEventListener("mouseleave", (e) => { const to = e.relatedTarget; if (!to || !(to.closest && to.closest(".mtip"))) hideWhy(); });
+    return strip;
+  }
+  function whyTip() {
+    let tip = document.querySelector(".mtip");
+    if (!tip) {
+      tip = document.createElement("div"); tip.className = "mtip"; tip.hidden = true; tip.setAttribute("role", "tooltip");
+      document.body.appendChild(tip);
+      document.addEventListener("click", (e) => { if (!(e.target.closest && e.target.closest(".mstrip"))) tip.hidden = true; }, true);
+      window.addEventListener("scroll", () => { tip.hidden = true; }, true);
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape") tip.hidden = true; });
+    }
+    return tip;
+  }
+  function showWhy(strip, fit) {
+    const tip = whyTip();
+    tip.replaceChildren();
+    MKT.forEach(([n, colour, paths], i) => {
+      const off = (fit || [])[i];
+      const row = el("div", "tr" + (off ? " off" : ""));
+      row.style.setProperty("--c", colour);
+      const ic = el("span", "ic"); ic.appendChild(svgOf(paths)); row.appendChild(ic);
+      const words = el("span", "");
+      words.appendChild(el("b", "", T(n)));
+      words.appendChild(document.createTextNode(" · " + (off || T("works"))));
+      row.appendChild(words);
+      tip.appendChild(row);
+    });
+    tip.hidden = false;
+    const b = strip.getBoundingClientRect();
+    const w = Math.min(300, window.innerWidth - 24);
+    tip.style.width = w + "px";
+    tip.style.left = Math.max(12, Math.min(b.left, window.innerWidth - w - 12)) + "px";
+    tip.style.top = (b.bottom + 6) + "px";
+    const th = tip.offsetHeight;
+    if (b.bottom + 6 + th > window.innerHeight - 8 && b.top - 6 - th >= 8) tip.style.top = (b.top - 6 - th) + "px";
+  }
+  function hideWhy() { const tip = document.querySelector(".mtip"); if (tip) tip.hidden = true; }
   // Signal families (18 Nov 2026): family -> signal -> variant. Each signal is a card with its variants and
   // timeframes; + or a drag adds the chosen variant at the chosen timeframe. mem keeps choices for the session.
   function chevrons(ds) {                 // a tiny two-chevron icon, built node by node
@@ -240,7 +373,7 @@ FAMILY_JS = r"""
       fams.forEach((f) => {
         const box = el("details", "idea fam");
         // On a phone the families start folded (their headings make a short list) until opened (10 Dec 2026).
-        const shut = f.key in mem.shut ? mem.shut[f.key] : window.innerWidth <= 640;
+        const shut = f.key in mem.shut ? mem.shut[f.key] : (window.matchMedia ? matchMedia("(max-width:640px),(pointer:coarse) and (max-width:900px)").matches : window.innerWidth <= 640);
         box.open = !!q || !!pick || !shut;
         box.addEventListener("toggle", () => { if (!q && !pick) mem.shut[f.key] = !box.open; });
         const sum = el("summary", "");
@@ -264,6 +397,7 @@ FAMILY_JS = r"""
           const top = el("div", (g.locked ? "dim " : "") + "sname", g.name);
           if (s.badge) top.appendChild(el("span", "badge", " " + s.badge));
           nm.appendChild(top);
+          if (s.fit) { const mr = el("div", "mrow"); mr.appendChild(marketStrip(s.fit)); nm.appendChild(mr); }
           const body = el("div", g.locked ? "dim" : "");
           body.appendChild(el("div", "what", g.what));
           if (g.variants.length > 1) {
@@ -497,27 +631,30 @@ export default function(component) {
     if (s.tile) card.appendChild(ctPic(s.tile, 72, m.timeframe));
     const nm = el("div", "nm", s.name);
     nm.title = s.hint || "";
+    if (s.fit) { const mr = el("div", "mrow"); mr.appendChild(marketStrip(s.fit)); nm.appendChild(mr); }
     if (s.category_label) nm.appendChild(el("div", "sub", s.category_label));
     card.appendChild(nm);
+    const ctrls = el("div", "ctrls");       // the member's settings as one block (phone: a tidy grid)
+    card.appendChild(ctrls);
     const tf = el("select");
     tf.setAttribute("aria-label", T("Timeframe of {name}", {name: s.name}));
     tf.title = T("Timeframe this member is read on (always its last closed candle)");
     s.timeframes.forEach((t) => { const o = el("option", "", t); o.value = t; if (t === m.timeframe) o.selected = true; tf.appendChild(o); });
     tf.addEventListener("change", () => { m.timeframe = tf.value; send(); });
-    card.appendChild(tf);
+    ctrls.appendChild(tf);
     const tag = el("span", "tag", (state.member_tags || {})[m.key] || T("{tf} · last closed candle", {tf: m.timeframe || ""}));
     tag.title = T("What this member is read from. The candle still forming is never used.");
-    card.appendChild(tag);
-    card.appendChild(settingsBox(m, s));
+    ctrls.appendChild(tag);
+    ctrls.appendChild(settingsBox(m, s));
     // T("Score") T("Condition") T("Levels") T("Context")
     ["score", "condition", "levels", "context"].forEach((r) => {
       const label = T(r.charAt(0).toUpperCase() + r.slice(1));
       const b = button(label, ROLE_TITLES[r] || label, () => { m.role = r; send(); }, m.role === r ? "on" : "");
       b.setAttribute("aria-pressed", m.role === r ? "true" : "false");
       if (r === "score" && !s.can_score) { b.disabled = true; b.title = T("{name} has no standard score: use it as a Condition.", {name: s.name}); }
-      card.appendChild(b);
+      ctrls.appendChild(b);
     });
-    card.appendChild(button("✕", T("Remove {name}", {name: s.name}), () => { model.members.splice(i, 1); send(); }, "sq del"));
+    card.appendChild(button("🗑", T("Remove {name}", {name: s.name}), () => { model.members.splice(i, 1); send(); }, "sq del trash"));
     drop.appendChild(card);
   });
 
@@ -581,18 +718,25 @@ export default function(component) {
     const cl = el("div", "clause");
     row.appendChild(cl);
     if (xi > 0) cl.appendChild(button(joinerText(owner.joiner), T("Switch between AND (all must hold), OR (any may hold) and 2+ OF (at least 2 must hold)"),
-                                      () => { owner.joiner = nextJoiner(owner.joiner, owner.clauses.length); send(); }));
-    cl.appendChild(button("✕", T("Remove this condition"), () => {
+                                      () => { owner.joiner = nextJoiner(owner.joiner, owner.clauses.length); send(); }, "andsp"));
+    else { const sp = el("span", "andsp"); sp.setAttribute("aria-hidden", "true"); cl.appendChild(sp); }   // keeps the columns lined up
+    cl.appendChild(button("🗑", T("Remove this condition"), () => {
       owner.clauses.splice(xi, 1);
       if (owner.clauses.length < 3 && /^count:/.test(owner.joiner || "")) owner.joiner = "all";
       send();
-    }, "sq del"));
+    }, "sq del trash"));
     const mem = (model.members || []).find((q) => q.key === String(x.operand || "").split(":")[0]);
     if (mem && (byId[mem.id] || {}).tile) cl.appendChild(ctPic(byId[mem.id].tile, 48, "", "small"));
     const o = opByKey[x.operand] || {type: "number", scale: "", labels: []};
     const pick = el("select");
     pick.setAttribute("aria-label", T("Reading"));
-    operands.forEach((y) => { const op = el("option", "", y.label); op.value = y.key; if (y.key === x.operand) op.selected = true; pick.appendChild(op); });
+    const under = {};                         // the reading first, grouped under its signal (no cut-off names on a phone)
+    operands.forEach((y) => {
+      const op = el("option", "", y.reading || y.label); op.value = y.key; if (y.key === x.operand) op.selected = true;
+      if (!y.signal) { pick.appendChild(op); return; }
+      if (!under[y.signal]) { under[y.signal] = document.createElement("optgroup"); under[y.signal].label = y.signal; pick.appendChild(under[y.signal]); }
+      under[y.signal].appendChild(op);
+    });
     if (!opByKey[x.operand]) { const op = el("option", "", T("(removed reading)")); op.value = x.operand; op.selected = true; pick.appendChild(op); }
     pick.addEventListener("change", () => {
       x.operand = pick.value;
@@ -643,7 +787,7 @@ export default function(component) {
     (r.clauses || []).forEach((c, ci) => drawClause(r, c, ci, row));
     row.appendChild(button(T("+ condition"), T("Add another condition to this rule"),
       () => { r.clauses = r.clauses || []; r.clauses.push({operand: "score", op: "gte", value: "+30"}); send(); }));
-    row.appendChild(button("🗑", T("Remove this rule"), () => { model.rules.splice(ri, 1); send(); }, "sq"));
+    row.appendChild(button("🗑", T("Remove this rule"), () => { model.rules.splice(ri, 1); send(); }, "sq del trash rmrule"));
     rules.appendChild(row);
   });
   const unknown = el("div", "fixed");
@@ -699,7 +843,7 @@ export default function(component) {
     (c.clauses || []).forEach((x, xi) => drawClause(c, x, xi, row));
     row.appendChild(button(T("+ condition"), T("Add another condition"),
       () => { c.clauses = c.clauses || []; c.clauses.push({operand: "score", op: "gte", value: "+30"}); send(); }));
-    row.appendChild(button("🗑", c.kind === "veto" ? T("Remove this veto") : T("Remove this confirmation"), () => { model.conditions.splice(ci, 1); send(); }, "sq"));
+    row.appendChild(button("🗑", c.kind === "veto" ? T("Remove this veto") : T("Remove this confirmation"), () => { model.conditions.splice(ci, 1); send(); }, "sq del trash rmrule"));
     checksBox.appendChild(row);
   });
   // Checks kept as provided (recent events, "at least 2 of"): shown read-only with their own wording; they stay in
@@ -709,7 +853,7 @@ export default function(component) {
     row.appendChild(el("span", "lbl", c.kind === "veto" ? T("⛔ Veto") : T("✅ Confirmation")));
     row.appendChild(el("span", "", c.label));
     row.appendChild(el("span", "muted", T("kept as provided: more than this editor can change yet")));
-    row.appendChild(button("🗑", c.kind === "veto" ? T("Remove this veto") : T("Remove this confirmation"), () => { model.kept.splice(ci, 1); send(); }, "sq"));
+    row.appendChild(button("🗑", c.kind === "veto" ? T("Remove this veto") : T("Remove this confirmation"), () => { model.kept.splice(ci, 1); send(); }, "sq del trash rmrule"));
     checksBox.appendChild(row);
   });
   const addChecks = el("div", "hd");

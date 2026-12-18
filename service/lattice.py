@@ -54,14 +54,28 @@ def group_static(db, uid: str, lang: str) -> dict:
 
 
 def group_sources(db, uid: str, lang: str) -> dict:
-    """"Start from": a new Group, the provided Groups (opened as your copy), and your own Groups."""
+    """"Start from": a new Group, the provided Groups (opened as your copy), and your own Groups. `items` carries
+    what the Open menu shows for each (18 Dec 2026): its section, plain name, question and where it works."""
     import lattice_view as lv
+    import market_fit
 
     _, _, settings = _plan(db, uid)
     with i18n.using(lang):
-        labels, _docs = lv._sources(_saved(db), uid, None, settings.get("show_provided", True) is not False)
+        labels, docs = lv._sources(_saved(db), uid, None, settings.get("show_provided", True) is not False)
         labels[START_NEW] = i18n.t("➕ New Group")
-        return {"sources": [[k, v] for k, v in labels.items()]}
+        items = []
+        for k in labels:
+            if k == START_NEW:
+                items.append({"key": k, "section": "new", "name": i18n.t("New Group")})
+                continue
+            doc, cfg = docs[k]
+            yours = cfg is not None
+            items.append({"key": k, "section": "yours" if yours else "provided",
+                          "name": cfg["name"] if yours else doc.get("name", ""),
+                          "question": (i18n.t("Version {v}", v=cfg["versions"][-1]["version"]) if yours
+                                       else i18n.t(doc.get("question") or "")),
+                          "fit": [i18n.t(w) if w else None for w in market_fit.group_fit(doc)]})
+        return {"sources": [[k, v] for k, v in labels.items()], "items": items}
 
 
 def group_open(db, uid: str, start: str, lang: str) -> dict:
@@ -80,7 +94,15 @@ def group_open(db, uid: str, start: str, lang: str) -> dict:
             return {"model": le.empty_model(), "source": None,
                     "warning": i18n.t("{why} Starting a new Group instead; the raw inspector (Groups & Sets tab) can still open it.", why=why)}
         model["name"] = f"{model['name']} (my copy)" if cfg is None else cfg["name"]
-        return {"model": model, "source": _source(cfg)}
+        out = {"model": model, "source": _source(cfg)}
+        if cfg is None and start.startswith("starter:"):      # one of MarketNavi's: About this Group (18 Dec 2026)
+            import group_library
+            a = group_library.about(doc)
+            out["about"] = {**a, "question": i18n.t(a["question"]), "why": i18n.t(a["why"]),
+                            "note": i18n.t(a["note"]) if a["note"] else "", "style": i18n.t(a["style"]) if a["style"] else "",
+                            "rules": [i18n.t(r) for r in a["rules"]], "feeds": [i18n.t(f) for f in a["feeds"]],
+                            "fit": [i18n.t(w) if w else None for w in a["fit"]]}
+        return out
 
 
 def group_screen(model_raw, lang: str) -> dict:

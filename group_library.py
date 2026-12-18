@@ -188,7 +188,7 @@ def new_groups() -> dict[str, tuple[str, dict]]:
 
     out["starter:opening-range"] = ("Opening range breakout", body(
         "Opening range breakout", "Has price closed outside the first 30 minutes' range today, and has the break held?",
-        [cond("orb", "Session levels (30-minute opening range)", ref("levels.session", "15m"))],
+        [cond("orb", "Session levels", ref("levels.session", "15m"))],
         outcomes([("no_range", "No opening range",
                    ANY(*[f("orb", "or_state", eq=v) for v in ("not_started", "forming", "none", "between_sessions")])),
                   ("failed_up", "Failed up", ALL(f("orb", "or_break", eq="up"), f("orb", "to_or_high_pct", gte=0))),
@@ -218,3 +218,105 @@ def new_groups() -> dict[str, tuple[str, dict]]:
                   ("ranging", "Ranging", f("adx", "state", eq="ranging"))], "changing", "Changing"),
         "Tells a member when pullback and VWAP Sets fit, and when breakout Sets do."))
     return out
+
+
+# ----------------------------------------------------------------------------------------------- About this Group
+
+def about(doc: dict) -> dict:
+    """What the Groups page shows above the editor for a provided Group (18 Dec 2026, approved page): its question,
+    where it works, its labels in order, the provided Sets that use it, and why it's provided."""
+    import lattice_editor as le
+    import market_fit
+    import prism
+    import signal_groups as sg
+
+    # matched by content without the name: the Open list shows a provided Group under its short name ("Trend"),
+    # the Sets embed it under its full one ("Trend (with labels)")
+    same = lambda body: sg.content_sha256({**body, "name": ""})
+    sha = same(doc)
+    feeds = sorted({body["name"] for body in prism.demo_sets().values()
+                    for g in body.get("groups") or [] if same(g.get("snapshot") or {}) == sha})
+    alias = next((a for a, (_n, b) in prism.provided_groups().items() if same(b) == sha), None)
+    style, rules, why, note = ABOUT.get(alias, ("", None, doc.get("purpose") or "", ""))
+    if rules is None:                       # not one of the 24 (an older starter): its rules as the editor says them
+        model, _ = le.from_document(doc)
+        rules = [r["label"] for r in (model or {}).get("rules") or []]
+    return {"question": doc.get("question") or "", "fit": market_fit.group_fit(doc), "rules": list(rules),
+            "feeds": feeds, "why": why, "note": note, "style": style}
+
+
+# The approved About texts (mock-up v7, 18 Dec 2026): alias -> (style, labels in plain words, why, note)
+ABOUT = {
+    'starter:trend': ('Swing', ['Bullish: score +30 or more', 'Bearish: score −30 or less', 'Otherwise Neutral'],
+        'The medium trend that swing trades sit inside. Unchanged, as agreed.',
+        'Calls a bear-market rally Bullish for a few weeks (SPY, November 2022). Said in its description.'),
+    'starter:trend-weekly': ('Position', ['Bullish: score +30 or more', 'Bearish: score −30 or less', 'Otherwise Neutral'],
+        'The slow trend for position trades. Unchanged.',
+        ''),
+    'starter:stretch': ('Swing', ['Stretched up: score +50 or more', 'Stretched down: score −50 or less', 'Otherwise Normal'],
+        'The 1 to 4 week stretch. Unchanged, as agreed.',
+        'Reads Stretched up on about a third of share days, too often for the word. A recalibration is recommended, only if you agree.'),
+    'starter:flow': ('Swing', ['Buying: score +30 or more', 'Selling: score −30 or less', 'Otherwise Neutral'],
+        'Volume behind the move. Unchanged, name kept.',
+        ''),
+    'starter:breakout': ('Swing', ['Both ways: an up and a down break', 'Turned up: a CHoCH up (first break against the trend)', 'Broke up: a BOS up (with the trend)', 'Turned down', 'Broke down', 'Otherwise No break'],
+        '“Has structure just changed?” A reversal Set wants Turned up; a continuation Set wants Broke up.',
+        ''),
+    'starter:recent-breaks-4h-bullish': ('Day', ['Turned up (CHoCH)', 'Broke up (BOS)', 'Otherwise None'],
+        'The same question for day traders.',
+        'On shares the two 4-hour candles of a day are unequal (4 h and 2.5 h).'),
+    'starter:recent-breaks-4h-bearish': ('Day', ['Turned down (CHoCH)', 'Broke down (BOS)', 'Otherwise None'],
+        'The mirror of the one above.',
+        ''),
+    'starter:recent-rsi-1h-bullish': ('Day', ['Regular (a possible turn)', 'Hidden (the trend going on)', 'Otherwise None'],
+        'Regular and hidden mean opposite things, so they get their own labels.',
+        ''),
+    'starter:recent-rsi-1h-bearish': ('Day', ['Regular', 'Hidden', 'Otherwise None'],
+        'The mirror of the one above.',
+        ''),
+    'starter:wavetrend-bullish': ('Day', ['2+ timeframes', '1 timeframe', 'Otherwise None'],
+        "Replaces three of today's six. Shares count 3 charts (they have no 12-hour candles), the rest 4.",
+        'Weekly left out: it needs 18 months of history, so every younger asset would read Unknown. 1-hour and 4-hour often see the same swing.'),
+    'starter:wavetrend-bearish': ('Day', ['2+ timeframes', '1 timeframe', 'Otherwise None'],
+        'Replaces the other three.',
+        ''),
+    'starter:trend-4h': ('Day', ['Bullish: score +30 or more', 'Bearish: score −30 or less', 'Otherwise Neutral'],
+        'Day traders trade with the intraday trend. One recipe, so “Trend” means the same everywhere.',
+        "Checked on crypto: its spread matches the daily within about 10%. Shares, forex and commodities can't be checked before 2027 (no intraday history before the hold-out). On shares it is close to the daily Trend."),
+    'starter:trend-1h': ('Day', ['Bullish: score +30 or more', 'Bearish: score −30 or less', 'Otherwise Neutral'],
+        'The fastest trend view.',
+        'Checked on crypto only, as above.'),
+    'starter:pullback-rsi2': ('Swing', ['Short dip in uptrend: RSI(2) 10 or less, close above the 200-day', 'Short pop in downtrend: RSI(2) 90 or more, close below it', 'Otherwise None'],
+        'The classic 2 to 5 day entry (Connors). Fires on 3 to 8% of days.',
+        'The short side has little edge in shares: a reading, not a provided Set.'),
+    'starter:volatility': ('Swing', ['Expanded: daily move at its 80th percentile or above', 'Squeeze: band width compressed (below its 20th percentile)', 'Otherwise Normal'],
+        'Breakouts from quiet markets work better; Expanded warns to cut size. Read Expanded in March 2020, June 2022 and August 2024.',
+        ''),
+    'starter:highs-lows': ('Position', ['New high since listing (under a year old)', 'New 52-week high: the first close above it after 20 days without one, in the last 3 days', 'New 52-week low', 'New 55-day high', 'New 55-day low', 'Near 52-week high: within 3 daily moves', 'Otherwise None'],
+        "The momentum trader's levels. Re-breaks no longer count: SPY makes 1 to 3 fresh 52-week highs a year, not 20.",
+        ''),
+    'starter:relative-strength': ('Position', ['Stronger: both up', 'Weaker: both down', 'Otherwise Mixed'],
+        'Leaders tend to keep leading.',
+        'Bitcoin, SPY and the S&P 500 funds are skipped (they are the benchmark), never Unknown.'),
+    'starter:earnings-risk': ('Swing', ['Earnings due: within 10 days, or overdue', 'Just reported: today or yesterday', 'Otherwise Clear'],
+        "“Don't open a swing trade into earnings.” Past estimates were within a week 94% of the time; 10 days covers them.",
+        'Split from Event risk: one label hid the other. Funds and shares outside the S&P 500 are skipped.'),
+    'starter:event-risk': ('Day', ['Release today', 'Rate decision due: within 2 days', 'Release tomorrow', 'Otherwise Clear'],
+        "“Don't trade the hour before CPI.”",
+        'Nothing yet for oil reports, OPEC or crop reports, or non-US inflation.'),
+    'starter:crypto-flush': ('Day', ['Both sides flushed', 'Longs flushed, held (price back above)', 'Longs flushed', 'Shorts squeezed, faded', 'Shorts squeezed', 'Otherwise None'],
+        "The crypto day trader's reversal after a cascade.",
+        "Our liquidation records start this month, so it can't be tested yet."),
+    'starter:session-vwap': ('Day', ['Reclaimed VWAP: crossed up in the last 2 candles', 'Lost VWAP', 'At VWAP: within a quarter of a move', 'Above VWAP', 'Otherwise Below VWAP'],
+        'The intraday reference big traders use.',
+        ''),
+    'starter:opening-range': ('Day', ['No opening range (not formed yet, market closed, or none here)', 'Failed up: broke up, now back inside', 'Broke up', 'Failed down', 'Broke down', 'Otherwise Inside range'],
+        'The classic day-trading entry, and its failed version, a setup in its own right.',
+        'Gold and silver: range from 08:30 New York (their opens fall between candles). Crypto: from 00:00 UTC, a convention. Volume is checked in the Set, not here.'),
+    'starter:gap-prior-day': ('Day', ['Gap up, above range: gap of half a daily move or more', 'Gap down, below range', 'Above prior range', 'Below prior range', 'Otherwise Inside prior range'],
+        "A day trader's first question each morning (trader review).",
+        ''),
+    'starter:trending-ranging': ('Swing', ['Trending up', 'Trending down', 'Trending', 'Ranging', 'Otherwise Changing'],
+        'Tells a member when to use pullback and VWAP fades and when to use breakouts (trader review). Forex majors range most of the time.',
+        ''),
+}

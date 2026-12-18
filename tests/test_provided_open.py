@@ -53,3 +53,23 @@ def test_provided_groups_show_once_without_versions():
                      "New highs and lows", "Relative strength", "Earnings risk", "Event risk", "Crypto flush",
                      "Session VWAP position", "Opening range breakout", "Gap and prior day",
                      "Trending or ranging (ADX)"]
+
+
+def test_open_menu_and_about_for_every_provided_group():
+    """18 Dec 2026 (approved Groups page): every provided Group is in the Open menu with its question and markets,
+    and opens with About this Group. The Sets that use it are found although the menu shows a shorter name."""
+    import service.lattice as L
+    L_plan, L_saved = L._plan, L._saved
+    L._plan, L._saved = (lambda db, uid: (None, None, {})), (lambda db: [])
+    try:
+        items = L.group_sources(None, "u", "en")["items"]
+        assert items[0]["section"] == "new"
+        provided = [i for i in items if i["section"] == "provided"]
+        assert len(provided) >= 24 and all(len(i["fit"]) == 4 for i in provided)
+        abouts = {i["key"]: L.group_open(None, "u", i["key"], "en")["about"] for i in provided}
+    finally:
+        L._plan, L._saved = L_plan, L_saved
+    assert "Trend and Flow agree (demo)" in abouts["starter:starter:trend"]["feeds"]
+    assert abouts["starter:starter:trend"]["style"] == "Swing"
+    assert "Bullish divergence on 2+ timeframes" in abouts["starter:starter:wavetrend-bullish"]["feeds"]
+    assert abouts["starter:starter:opening-range"]["rules"][0].startswith("No opening range")
