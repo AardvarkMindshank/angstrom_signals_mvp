@@ -70,9 +70,9 @@ SYMBOL_SOURCES = {
     "NU": "https://docs.threshold.network/resources/upgrade-nu-and-keep-to-t",
 }
 # Two coins under one symbol: the old LUNA (renamed LUNC) and the new LUNA from 31 May 2022. KEEP and NU merged into
-# T at about 4.78 and 3.26 T each (approximate supply ratios): two coins became one, so T starts a fresh history.
+# T at about 4.78 and 3.26 T each (approximate supply ratios): two coins became one, so T keeps only its own
+# history (KEEP and NU are not mapped).
 SPLITS = {"LUNA": "2022-05-28"}
-FRESH = {"T"}
 
 STABLE_OR_FIAT = {"USDT", "USDC", "BUSD", "TUSD", "PAX", "USDP", "USDS", "USDSB", "DAI", "FDUSD", "UST", "USTC",
                   "SUSD", "EUR", "GBP", "AUD", "BIDR", "BVND", "IDRT", "TRY", "BRL", "RUB", "NGN", "UAH", "ZAR",
@@ -150,7 +150,15 @@ def klines(pair: str, interval: str, months: list[str] | None = None) -> pd.Data
     keys = [k for k in keys if k.endswith(".zip")]
     if months is not None:
         keys = [k for k in keys if re.search(r"(\d{4}-\d{2})\.zip$", k).group(1) in months]
-    keys = [k for k in keys if re.search(r"(\d{4}-\d{2})\.zip$", k).group(1) <= HOLDOUT.strftime("%Y-%m")]
+    cut_month = HOLDOUT.strftime("%Y-%m")
+    keys = [k for k in keys if re.search(r"(\d{4}-\d{2})\.zip$", k).group(1) < cut_month]
+    # The hold-out's own month is read day by day, only up to the day before it: its rows are never downloaded.
+    before = (HOLDOUT.replace(day=1) - pd.Timedelta(days=1)).strftime("%Y-%m")
+    traded_before = any(k.endswith(f"{before}.zip") for k in keys) or months is not None
+    if (months is None or cut_month in months) and traded_before:
+        first = HOLDOUT.replace(day=1)
+        keys += [f"data/spot/daily/klines/{pair}/{interval}/{pair}-{interval}-{d:%Y-%m-%d}.zip"
+                 for d in pd.date_range(first, HOLDOUT - pd.Timedelta(days=1), freq="D")]
     s, frames = _session(), []
     for k in keys:
         r = s.get(f"{FILES}/{k}", timeout=60)
@@ -200,6 +208,12 @@ def daily_table(daily: dict[str, pd.DataFrame]) -> tuple[dict, pd.Series]:
                 c["vol"][day] = c["vol"].get(day, 0.0) + dollars
             if quote == "USDT":
                 c["usdt"].append((day, row["close"], row["quote_volume"], row["trades"], pair))
+    for c in coins.values():           # one row per day, in date order (a renamed coin has two pairs, 5 Dec review)
+        by_day = {}
+        for row in sorted(c["usdt"], key=lambda u: u[0]):
+            prev = by_day.get(row[0])
+            by_day[row[0]] = row if prev is None or row[2] > prev[2] else prev
+        c["usdt"] = list(by_day.values())
     return coins, btc
 
 
@@ -288,7 +302,7 @@ def main(out_dir: str) -> int:
     for x in lists:
         print(f"{x['month']}: {len(x['coins'])} coins ({x['eligible']} eligible before the hourly check)")
     rules = {k: v for k, v in globals().items() if k in ("MIN_DAYS", "MEDIAN_DAYS", "MIN_VOLUME", "GAP_DAYS", "HOURS",
-                                                          "MAX_QUIET", "TOP", "SYMBOL_MAP", "SPLITS", "FRESH")}
+                                                          "MAX_QUIET", "TOP", "SYMBOL_MAP", "SPLITS")}
     body = {"built_at": pd.Timestamp.now(tz="UTC").isoformat(), "holdout_from": str(HOLDOUT_FROM), "rules": rules,
             "symbol_sources": SYMBOL_SOURCES,
             "exclusions": {"stable_or_fiat": sorted(STABLE_OR_FIAT), "gold": sorted(GOLD),

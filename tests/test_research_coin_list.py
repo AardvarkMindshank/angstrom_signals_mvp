@@ -95,3 +95,12 @@ def test_files_are_cut_at_the_holdout():
         z.writestr("ZZZUSDT-1d-2024-10.csv", "\n".join(rows))
     f = rc._read_zip(buf.getvalue())
     assert f.index.max() < rc.HOLDOUT and len(f) == 2
+
+
+def test_a_renamed_coin_keeps_trading_after_the_old_pair_stops():
+    daily = {"BTCUSDT": _frame("2019-01-01", 900, close=10_000),
+             "LENDUSDT": _frame("2019-01-01", 600),
+             "AAVEUSDT": _frame(pd.Timestamp("2019-01-01") + pd.Timedelta(days=590), 310)}
+    month = pd.Timestamp("2021-06-01", tz="UTC")
+    got = rc.month_list(_coins(daily), month, {"BTC"}, _ok)
+    assert "AAVE" in [c["coin"] for c in got["coins"]]
