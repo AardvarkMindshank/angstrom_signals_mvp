@@ -139,7 +139,7 @@ def test_description_and_member_tags():
                    [_rule("Bullish", _c("score", "gte", "+30"), _c("mood:score", "gte", "-20"))])
     text = le.describe(model)
     assert text.startswith("Test averages 1 reading (Moving averages (50, 200) (1D))")
-    assert "Rule 1: Bullish when the Group score is at least +30 and Asset headline sentiment (1D) · score is at least -20." in text
+    assert "Rule 1: Bullish when the Group score is at least +30 and Asset headline sentiment (1D) · Score is at least -20." in text
     tags = le.state_for_screen(model)["member_tags"]
     assert tags == {"ma": "1D · last closed candle", "mood": "Latest score at the time"}
 
@@ -276,6 +276,21 @@ def test_recent_event_lines_and_at_least_n_of():
     again, why = le.from_document(doc)
     assert why is None and again["rules"][0]["joiner"] == "count:2"
     assert [c["event"] for c in again["rules"][0]["clauses"]] == ["choch_up", "up", "bos_down"]
-    assert "at least 2 of these hold" in le.describe(again) and "a CHoCH up (turned up) in the last 3 candles" in le.describe(again)
+    assert "at least 2 of these hold" in le.describe(again) and "CHoCH up (turned up) in the last 3 candles" in le.describe(again)
     ops = {o["key"]: o for o in le.operands(again)}
     assert ops["b:events"]["type"] == le.EVENT and "choch_up" in ops["b:events"]["labels"]
+
+
+def test_cleaning_keeps_recent_events_and_at_least_n_of():
+    """18 Dec 2026 (QA): the model the page sends is cleaned before every save, screen and Try; it must keep each
+    line's event and the "2+ OF" joiner, or the WaveTrend and recent-event Groups would save as different rules."""
+    import json
+    import prism
+
+    for alias, (_name, doc) in prism.provided_groups().items():
+        model, _why = le.from_document(doc)
+        back = le.to_document(le.clean_model(json.loads(json.dumps(model))))
+        assert back["outcomes"] == doc["outcomes"], alias
+    assert le._clean_joiner("count:3", 3) == "all" and le._clean_joiner("count:2", 4) == "count:2"
+    assert le._clean_joiner("count:1", 4) == "any" and le._clean_joiner("count:0", 4) == "all"
+    assert "event" not in le._clean_clause({"operand": "x", "op": "within", "value": "5", "event": "nonsense"})

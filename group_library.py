@@ -97,7 +97,13 @@ def trend_on(timeframe: str, word: str) -> dict:
     doc["purpose"] = (f"Trend's own three parts on {word} candles, with the same weights and thresholds. Checked on "
                       "crypto: its spread matches the daily within about 10%.")
     doc["score"]["meaning"] = doc["score"]["meaning"].replace("Trend (weeks to months)", f"Trend ({word} candles)")
+    doc["question"] = candle_question(word)
     return doc
+
+
+def candle_question(word: str) -> str:
+    """Trend's question on other candles: its averages are 50 and 200 candles, not days (18 Dec 2026, UI review)."""
+    return f"On {word} candles, is price above or below its 50- and 200-candle levels, and by how much?"
 
 
 def new_groups() -> dict[str, tuple[str, dict]]:
@@ -127,8 +133,8 @@ def new_groups() -> dict[str, tuple[str, dict]]:
     out["starter:highs-lows"] = ("New highs and lows", body(
         "New highs and lows",
         "Has price just made a genuinely new 52-week or 55-day high or low, or is it close to its 52-week high?",
-        [cond("w52", "52-week channel", ref("breakout.channel", "1D", length="52w")),
-         cond("d55", "55-day channel", ref("breakout.channel", "1D", length=55))],
+        [cond("w52", "52-week", ref("breakout.channel", "1D", length="52w")),
+         cond("d55", "55-day", ref("breakout.channel", "1D", length=55))],
         outcomes([("listing_high", "New high since listing",
                    ALL(f("w52", "fresh_break_up", eq=True), f("w52", "since_listing", eq=True))),
                   ("new_52w_high", "New 52-week high", f("w52", "fresh_break_up", eq=True)),

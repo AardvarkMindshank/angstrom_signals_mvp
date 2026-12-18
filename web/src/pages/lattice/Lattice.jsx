@@ -209,24 +209,30 @@ function Editor({ kind, start: first }) {
 
 // The four markets an item works in (18 Dec 2026, approved Groups page): colour where it works, grey where it can't;
 // tap or hover for the reasons. fit = [reason or null] for crypto, equities, commodities, forex.
-const MARKETS = [["Crypto", "#2f6fd0", "M11.767 19.089c4.924.868 6.14-6.025 1.216-6.894m-1.216 6.894L5.86 18.047m5.908 1.042-.347 1.97m1.563-8.864c4.924.869 6.14-6.025 1.215-6.893m-1.215 6.893-3.94-.694m5.155-6.2L8.29 4.26m5.908 1.042.348-1.97M7.48 20.364l3.126-17.727"],
-  ["Equities", "#0f8a5f", "M16 7h6v6 M22 7l-8.5 8.5-5-5L2 17"],
-  ["Commodities", "#dd6b20", "M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"],
-  ["Forex", "#7c4ddb", "M8 3 4 7l4 4 M4 7h16 M16 21l4-4-4-4 M20 17H4"]];
+const MARKETS = [["Crypto", "var(--t-blue)", "M11.767 19.089c4.924.868 6.14-6.025 1.216-6.894m-1.216 6.894L5.86 18.047m5.908 1.042-.347 1.97m1.563-8.864c4.924.869 6.14-6.025 1.215-6.893m-1.215 6.893-3.94-.694m5.155-6.2L8.29 4.26m5.908 1.042.348-1.97M7.48 20.364l3.126-17.727"],
+  ["Equities", "var(--t-green)", "M16 7h6v6 M22 7l-8.5 8.5-5-5L2 17"],
+  ["Commodities", "var(--t-orange)", "M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"],
+  ["Forex", "var(--t-purple)", "M8 3 4 7l4 4 M4 7h16 M16 21l4-4-4-4 M20 17H4"]];
 function MarketIcon({ d }) {
   return <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>;
 }
 export function MarketStrip({ fit }) {
   const [tip, setTip] = useState(null);
   const ref = useRef(null);
+  const box = useRef(null);
   const say = MARKETS.map(([n], i) => `${T(n)}: ${(fit || [])[i] || T("works")}`).join(". ");
   const show = (e) => {
     if (e) { e.preventDefault(); e.stopPropagation(); }
     const b = ref.current.getBoundingClientRect();
     const w = Math.min(300, window.innerWidth - 24);
-    const below = b.bottom + 6 + 120 <= window.innerHeight - 8 || b.top - 126 < 8;
-    setTip({ left: Math.max(12, Math.min(b.left, window.innerWidth - w - 12)), top: below ? b.bottom + 6 : b.top - 126, width: w });
+    setTip({ left: Math.max(12, Math.min(b.left, window.innerWidth - w - 12)), top: b.bottom + 6, width: w, at: b });
   };
+  React.useLayoutEffect(() => {      // placed by its real height: below the icons, or above them when there's no room
+    if (!tip || !box.current || tip.placed) return;
+    const h = box.current.getBoundingClientRect().height, b = tip.at;
+    const below = b.bottom + 6 + h <= window.innerHeight - 8 || b.top - 6 - h < 8;
+    setTip({ ...tip, top: below ? b.bottom + 6 : b.top - 6 - h, placed: true });
+  }, [tip]);
   useEffect(() => {
     if (!tip) return undefined;
     const hide = () => setTip(null);
@@ -239,7 +245,7 @@ export function MarketStrip({ fit }) {
       onClick={show} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") show(e); }}
       onMouseEnter={() => hover() && show()} onMouseLeave={() => hover() && setTip(null)}>
       {MARKETS.map(([n, c, d], i) => <span key={n} className={"mi" + ((fit || [])[i] ? " off" : "")} style={{ "--c": c }} title={`${T(n)}: ${(fit || [])[i] || T("works")}`}><MarketIcon d={d} /></span>)}
-      {tip && <span className="mtip" role="tooltip" style={{ left: tip.left, top: tip.top, width: tip.width }}>
+      {tip && <span ref={box} className="mtip" role="tooltip" style={{ left: tip.left, top: tip.top, width: tip.width, visibility: tip.placed ? "visible" : "hidden" }}>
         {MARKETS.map(([n, c, d], i) => <span key={n} className={"tr" + ((fit || [])[i] ? " off" : "")} style={{ "--c": c }}>
           <span className="ic"><MarketIcon d={d} /></span><span><b>{T(n)}</b> · {(fit || [])[i] || T("works")}</span></span>)}
       </span>}
@@ -260,12 +266,26 @@ export function OpenMenu({ id, items, value, onPick }) {
     document.addEventListener("pointerdown", out); document.addEventListener("keydown", esc);
     return () => { document.removeEventListener("pointerdown", out); document.removeEventListener("keydown", esc); };
   }, [open]);
-  const sections = [["new", null], ["provided", T("MarketNavi's Groups (opened as your copy)")], ["yours", T("Your Groups")]];
-  const pick = (k) => { setOpen(false); onPick(k); };
+  const sections = [["new", T("New")], ["provided", T("MarketNavi's Groups (opened as your copy)")], ["yours", T("Your Groups")]];
+  const pick = (k) => { setOpen(false); onPick(k); box.current && box.current.querySelector(".latselb").focus(); };
+  const keys = (e) => {                     // arrow keys move through the rows, as in a drop-down
+    const rows = [...box.current.querySelectorAll(".latmenu [role=option]")];
+    const i = rows.indexOf(document.activeElement);
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      if (!open) { setOpen(true); return; }
+      const n = e.key === "ArrowDown" ? Math.min(rows.length - 1, i + 1) : Math.max(0, i - 1);
+      rows[n] && rows[n].focus();
+    } else if (e.key === "Home" || e.key === "End") { e.preventDefault(); const r = rows[e.key === "Home" ? 0 : rows.length - 1]; r && r.focus(); }
+  };
+  useEffect(() => {                         // opening it puts you on the current row
+    if (open && box.current) { const c = box.current.querySelector(".latmenu [aria-selected=true]"); c && c.scrollIntoView({ block: "nearest" }); }
+  }, [open]);
   return (
-    <div className="latsel" ref={box}>
+    <div className="latsel" ref={box} onKeyDown={keys}>
       <button type="button" id={id} className="latselb" aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen(!open)}>
-        {cur ? (cur.section === "provided" ? T("{name} · MarketNavi", { name: cur.name }) : cur.name) : T("New Group")}
+        {cur ? cur.name : T("New Group")}
+        {cur && cur.section === "provided" && <span className="by">{T("MarketNavi's Group · opens as your copy")}</span>}
       </button>
       {open && (
         <div className="latmenu" role="listbox">
@@ -274,12 +294,12 @@ export function OpenMenu({ id, items, value, onPick }) {
             if (!rows.length) return null;
             return (
               <React.Fragment key={sec}>
-                {head && <div className="hd">{head}</div>}
+                <div className="hd">{head}</div>
                 {rows.map((x) => (
                   <button key={x.key} type="button" role="option" aria-selected={x.key === value} className={x.key === value ? "cur" : ""} onClick={() => pick(x.key)}>
                     {sec === "new" ? <><Icon n="plus" size={16} /><span>{x.name}</span></> : (
-                      <span style={{ flex: 1, minWidth: 0 }}>
-                        {x.name}
+                      <span className="it">
+                        <span className="nm">{x.name}</span>
                         {x.fit && <MarketStrip fit={x.fit} />}
                         {x.question && <span className="q">{x.question}</span>}
                       </span>
@@ -299,8 +319,9 @@ export function OpenMenu({ id, items, value, onPick }) {
 export function AboutGroup({ about }) {
   return (
     <section className="card latabout">
-      <h2>{T("About this Group")} <span className="status">{T("A reading · not tested on its own")}</span>
-        {about.style && <span className="sty">{about.style}</span>}</h2>
+      <h2>{T("About this Group")}</h2>
+      <p className="latstatus"><span className="status">{T("A reading · not tested on its own")}</span>
+        {about.style && <span className="sty">{T("Style: {s}", { s: about.style })}</span>}</p>
       <div className="aboutgrid">
         <div>
           <div className="rowtitle">{T("Question")}</div>

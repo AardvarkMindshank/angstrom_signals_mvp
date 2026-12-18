@@ -317,6 +317,9 @@ def _weekly(alias: str) -> dict:
     """A labelled starter read on weekly candles."""
     doc = labelled_starter(alias)
     doc["name"] = doc["name"].replace("(with labels)", "(weekly, with labels)")
+    if alias == "starter:trend":
+        import group_library
+        doc["question"] = group_library.candle_question("weekly")
     for m in doc["members"]:
         m["ref"]["timeframe"] = "1W"
         m["key"] = m["key"] + "_w"

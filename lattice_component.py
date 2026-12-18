@@ -183,7 +183,7 @@ html.angstrom-night .lat select option{color:#f3f4f6;background:#1f2937}
 .lat .mstrip .mi svg{width:13px;height:13px}
 .lat .mstrip .mi.off{color:var(--grey,#8a94a3);opacity:.55;background:transparent;box-shadow:inset 0 0 0 1px var(--ang-border,#eef1f5)}
 .lat .mrow{display:block;margin:2px 0}
-.mtip{position:fixed;z-index:1000;background:var(--ang-surface,#fff);color:var(--ang-text,#061a32);border:1px solid var(--ang-border,#eef1f5);border-radius:10px;padding:8px 10px;font-size:13px;box-shadow:0 6px 20px rgba(6,26,50,.14);display:grid;gap:4px}
+.mtip{position:fixed;z-index:1000;background:var(--ang-raised,var(--ang-surface,#fff));color:var(--ang-text,#061a32);border:1px solid var(--ang-border,#eef1f5);border-radius:10px;padding:8px 10px;font-size:13px;box-shadow:0 6px 20px rgba(6,26,50,.14);display:grid;gap:4px}
 .mtip[hidden]{display:none}
 .mtip .tr{display:flex;align-items:center;gap:8px}
 .mtip .tr .ic{display:inline-grid;color:var(--c);flex:none}.mtip .tr .ic svg{width:15px;height:15px}
@@ -222,8 +222,8 @@ html.angstrom-night .lat select option{color:#f3f4f6;background:#1f2937}
 .lat .lib{min-width:0;max-width:100%}
 @container drop (max-width:820px){.lat .drop .card{grid-template-columns:76px minmax(0,1fr);padding-right:56px}.lat .drop .card .ctrls{grid-column:1/-1;margin-top:8px}}
 @container rule (max-width:780px){.lat .clause{grid-template-columns:56px 52px 120px 80px minmax(0,1fr) 44px;grid-template-areas:"and pic read read read del" ". . cmp val unit ."}}
-@container rule (max-width:470px){.lat .clause{grid-template-columns:40px minmax(0,.78fr) minmax(0,1.22fr) 44px;column-gap:4px;grid-template-areas:"and read read del" "cmp cmp val val" "unit unit unit unit"}.lat .clause > .andsp{width:100%;min-width:0;padding:0 2px;font-size:13px;text-align:center;height:44px}.lat .clause > .ctpic{display:none}.lat .rule > .muted{display:none}.lat .rule > input{flex:1 1 150px;min-width:0;margin-right:52px}}
-@container rule (max-width:300px){.lat .clause{grid-template-columns:36px 60px minmax(0,1fr) 44px;grid-template-areas:"and . . del" "read read read read" "cmp cmp val val" "unit unit unit unit"}.lat .clause > select[aria-label="Label"]{grid-area:val}.lat .rule > input{flex:1 1 140px;margin-right:48px}.lat .rule > .clause:first-of-type{grid-template-areas:"read read read del" "cmp cmp val val" "unit unit unit unit"}.lat .rule > .clause:first-of-type > .andsp{display:none}}
+@container rule (max-width:470px){.lat .clause{grid-template-columns:40px minmax(0,.78fr) minmax(0,1.22fr) 44px;column-gap:4px;grid-template-areas:"and read read del" "cmp cmp val val" "unit unit unit unit"}.lat .clause > .andsp{width:100%;min-width:0;padding:0 2px;font-size:13px;text-align:center;height:44px}.lat .clause > .ctpic{display:none}.lat .rule > .muted{display:none}.lat .rule > input{flex:1 1 180px;min-width:0;margin-right:52px}}
+@container rule (max-width:300px){.lat .clause{grid-template-columns:36px 60px minmax(0,1fr) 44px;grid-template-areas:"and . . del" "read read read read" "cmp cmp val val" "unit unit unit unit"}.lat .clause > select[aria-label="Label"]{grid-area:val}.lat .rule > input{flex:1 1 180px;margin-right:52px}.lat .rule > .clause:first-of-type{grid-template-areas:"read read read del" "cmp cmp val val" "unit unit unit unit"}.lat .rule > .clause:first-of-type > .andsp{display:none}}
 @media (max-width:640px),(pointer:coarse) and (max-width:900px){
  .lat .drop .card .ctrls{flex-basis:100%;display:grid !important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:center;width:100%}
  .lat .drop .card .ctrls::after{display:none}
@@ -234,9 +234,30 @@ html.angstrom-night .lat select option{color:#f3f4f6;background:#1f2937}
  .lat .drop .card .ctrls > button{width:100%;min-width:0}
  .lat .sq.del.trash{min-width:44px;min-height:44px}
 }
+/* 18 Dec 2026, UI review: recent-event lines get the room their words need; phones lose the panel's side padding
+   so a reading's full name fits; each condition sits in its own light box so its bin is not confused with the rule's */
+.lat .rule > .clause{background:rgba(127,127,127,.06);border-radius:8px;padding:4px}
+.lat .clause.ev{grid-template-areas:"and pic read read read read del" ". . evt evt val unit ."}
+.lat .clause > select[aria-label="Event"]{grid-area:evt}
+@container rule (max-width:780px){.lat .clause.ev{grid-template-areas:"and pic read read read del" ". . evt evt evt ." ". . val unit unit ."}}
+@container rule (max-width:470px){.lat .clause{grid-template-columns:44px minmax(0,1fr) minmax(0,1fr) 44px;grid-template-areas:"and and . del" "read read read read" "cmp cmp val val" "unit unit unit unit"}.lat .clause > .andsp{justify-self:start;width:auto;min-width:64px}.lat .clause.ev{grid-template-areas:"and and . del" "read read read read" "evt evt evt evt" "val val unit unit"}.lat .rule > .clause:first-of-type{grid-template-areas:"read read read del" "cmp cmp val val" "unit unit unit unit"}.lat .rule > .clause:first-of-type > .andsp{display:none}.lat .clause > .ctpic{display:none}.lat .rule > .muted{display:none}.lat .rule > .clause.ev:first-of-type{grid-template-areas:"read read read del" "evt evt evt evt" "val val unit unit"}}
+.lat .andsp{white-space:nowrap;min-width:56px}
+.lat span.andsp.lead{visibility:hidden}
+@container rule (max-width:300px){.lat .clause:has(> select[aria-label="Label"]){grid-template-columns:96px minmax(0,1fr) minmax(0,1fr) 44px;grid-template-areas:"and and . del" "read read read read" "cmp val val val"}.lat .rule > .clause:first-of-type:has(> select[aria-label="Label"]){grid-template-areas:"read read read del" "cmp val val val"}.lat .clause > select[aria-label="Label"]{grid-column:val}}
+.lat button.andsp{border:1px solid rgba(127,127,127,.45);background:var(--ang-field,rgba(127,127,127,.08));font-weight:600;border-radius:999px}
+.lat .chip .seg{flex-wrap:wrap;max-width:100%;box-sizing:border-box}.lat .chip .seg button{padding:2px 6px;flex:1 0 auto}
+.lat .set select{min-width:78px}
+.lat textarea.wrapbox{resize:none;overflow:hidden;font:inherit;font-size:16px;line-height:1.35;padding:8px 10px;border-radius:10px;box-sizing:border-box;border:1px solid rgba(127,127,127,.35);background:var(--ang-field,transparent);color:inherit;min-height:44px}
+.lat textarea.gname{font-weight:600;width:100%}
+.lat .rule > textarea.cname{flex:1 1 240px;min-width:0;margin-right:52px}
+@media (max-width:640px),(pointer:coarse) and (max-width:900px){.lat .mid > .col{padding:8px 0;border:0;background:none}.lat .rule{padding:8px 6px}}
+/* smallest phones: every condition starts with the same head line, "when" or AND/OR, and its bin, so the reading
+   always gets the full width and all conditions line up */
+@container rule (max-width:300px){.lat .rule > .clause:first-of-type{grid-template-areas:"and and . del" "read read read read" "cmp cmp val val" "unit unit unit unit"}.lat .rule > .clause.ev:first-of-type{grid-template-areas:"and and . del" "read read read read" "evt evt evt evt" "val val unit unit"}.lat .rule > .clause:first-of-type:has(> select[aria-label="Label"]){grid-template-areas:"and and . del" "read read read read" "cmp val val val"}.lat .rule > .clause:first-of-type > .andsp.lead{display:flex;visibility:visible;align-items:center;height:44px;opacity:.72;font-size:14px;padding-left:4px}}
 @media (pointer:coarse){
  .lat select,.lat input,.lat button,.lat summary{min-height:44px !important}
  .lat button{min-width:44px !important}
+ .lat .grip{min-width:44px;min-height:44px;display:inline-grid;place-items:center;box-sizing:border-box}
  .lat .ctfilter{flex-wrap:wrap}
  .lat .ctfilter .ctf{width:44px !important;height:44px !important;min-width:44px !important;min-height:44px !important}
 }
@@ -253,10 +274,10 @@ FAMILY_JS = r"""
   // Four market icons (crypto, shares, commodities, forex): in colour where the signal works, grey where it can't,
   // with the reasons on tap or hover (18 Dec 2026, approved Groups page). fit = [reason or null] per market.
   // the four market drawings, built as elements (the editor never sets HTML from strings)
-  const MKT = [["Crypto", "#2f6fd0", ["M11.767 19.089c4.924.868 6.14-6.025 1.216-6.894m-1.216 6.894L5.86 18.047m5.908 1.042-.347 1.97m1.563-8.864c4.924.869 6.14-6.025 1.215-6.893m-1.215 6.893-3.94-.694m5.155-6.2L8.29 4.26m5.908 1.042.348-1.97M7.48 20.364l3.126-17.727"]],
-               ["Equities", "#0f8a5f", ["M16 7h6v6", "m22 7-8.5 8.5-5-5L2 17"]],
-               ["Commodities", "#dd6b20", ["M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"]],
-               ["Forex", "#7c4ddb", ["M8 3 4 7l4 4", "M4 7h16", "m16 21 4-4-4-4", "M20 17H4"]]];
+  const MKT = [["Crypto", "var(--t-blue,#2f6fd0)", ["M11.767 19.089c4.924.868 6.14-6.025 1.216-6.894m-1.216 6.894L5.86 18.047m5.908 1.042-.347 1.97m1.563-8.864c4.924.869 6.14-6.025 1.215-6.893m-1.215 6.893-3.94-.694m5.155-6.2L8.29 4.26m5.908 1.042.348-1.97M7.48 20.364l3.126-17.727"]],
+               ["Equities", "var(--t-green,#0f8a5f)", ["M16 7h6v6", "m22 7-8.5 8.5-5-5L2 17"]],
+               ["Commodities", "var(--t-orange,#dd6b20)", ["M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"]],
+               ["Forex", "var(--t-purple,#7c4ddb)", ["M8 3 4 7l4 4", "M4 7h16", "m16 21 4-4-4-4", "M20 17H4"]]];
   function svgOf(paths) {
     const NS = "http://www.w3.org/2000/svg";
     const svg = document.createElementNS(NS, "svg");
@@ -264,6 +285,17 @@ FAMILY_JS = r"""
      ["stroke-linecap", "round"], ["stroke-linejoin", "round"], ["aria-hidden", "true"]].forEach(([k, v]) => svg.setAttribute(k, v));
     paths.forEach((d) => { const p = document.createElementNS(NS, "path"); p.setAttribute("d", d); svg.appendChild(p); });
     return svg;
+  }
+  // A one-line name box that wraps instead of cutting a long name off on a phone (18 Dec 2026, UI review).
+  function wrapBox(value, aria, onChange, cls) {
+    const box = el("textarea", "wrapbox " + (cls || ""));
+    box.rows = 1; box.value = value; box.setAttribute("aria-label", aria);
+    const fit = () => { box.style.height = "auto"; box.style.height = box.scrollHeight + 2 + "px"; };
+    box.addEventListener("input", () => { box.value = box.value.replace(/[\r\n]+/g, " "); fit(); });
+    box.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); box.blur(); } });
+    box.addEventListener("change", () => onChange(box.value.trim()));
+    requestAnimationFrame(fit);
+    return box;
   }
   function marketStrip(fit) {
     const strip = el("span", "mstrip");
@@ -518,7 +550,7 @@ export default function(component) {
   lib.appendChild(el("h3", "", "Signals"));
   lib.appendChild(el("div", "muted", T("Drag a signal into the Group, or tap + (works on iPad). Hover for what it measures.")));
   const search = el("input", "wide");
-  search.placeholder = T("Search: RSI, volume, sentiment…");
+  search.placeholder = T("Search signals…");
   search.value = query;
   search.setAttribute("aria-label", T("Search signals"));
   lib.appendChild(search);
@@ -559,11 +591,8 @@ export default function(component) {
   const group = el("div", "col");
   mid.appendChild(group);
   const head = el("div", "hd");
-  const name = el("input", "wide");
-  name.value = model.name || "";
+  const name = wrapBox(model.name || "", T("Group name"), (v) => { model.name = v; send(); }, "wide gname");
   name.placeholder = T("Group name");
-  name.setAttribute("aria-label", T("Group name"));
-  name.addEventListener("change", () => { model.name = name.value; send(); });
   head.appendChild(name);
   group.appendChild(head);
   // The question it answers is written automatically from what is inside (10 Dec 2026: the optional box went).
@@ -712,14 +741,14 @@ export default function(component) {
   }
   // One condition line, for rules and for confirmations and vetoes alike (18 Dec 2026: one copy, with a signal's
   // recent events, "a CHoCH up in the last 3 candles", and "at least 2 of these" added).
-  function joinerText(j) { const n = /^count:(\d+)$/.exec(j || ""); return n ? T("{n}+ OF", {n: n[1]}) : j === "any" ? "OR" : "AND"; }
+  function joinerText(j) { const n = /^count:(\d+)$/.exec(j || ""); return n ? T("{n}+ of", {n: n[1]}) : j === "any" ? "OR" : "AND"; }
   function nextJoiner(j, count) { return j === "any" ? (count >= 3 ? "count:2" : "all") : /^count:/.test(j || "") ? "all" : "any"; }
   function drawClause(owner, x, xi, row) {
     const cl = el("div", "clause");
     row.appendChild(cl);
-    if (xi > 0) cl.appendChild(button(joinerText(owner.joiner), T("Switch between AND (all must hold), OR (any may hold) and 2+ OF (at least 2 must hold)"),
+    if (xi > 0) cl.appendChild(button(joinerText(owner.joiner), T("Switch between AND (all must hold), OR (any may hold) and 2+ of (at least 2 must hold)"),
                                       () => { owner.joiner = nextJoiner(owner.joiner, owner.clauses.length); send(); }, "andsp"));
-    else { const sp = el("span", "andsp"); sp.setAttribute("aria-hidden", "true"); cl.appendChild(sp); }   // keeps the columns lined up
+    else { const sp = el("span", "andsp lead", T("when")); sp.setAttribute("aria-hidden", "true"); cl.appendChild(sp); }   // keeps the columns lined up; says "when" on the smallest phones
     cl.appendChild(button("🗑", T("Remove this condition"), () => {
       owner.clauses.splice(xi, 1);
       if (owner.clauses.length < 3 && /^count:/.test(owner.joiner || "")) owner.joiner = "all";
@@ -747,7 +776,8 @@ export default function(component) {
       send();
     });
     cl.appendChild(pick);
-    if (o.type === "event") {                     // which event: "a CHoCH up", "a regular bullish divergence"
+    if (o.type === "event") {                     // which event: "CHoCH up", "regular bullish"
+      cl.classList.add("ev");
       const ev = el("select"); ev.setAttribute("aria-label", T("Event"));
       (o.labels || []).forEach((l) => { const op = el("option", "", (o.words || {})[l] || l); op.value = l; if (l === x.event) op.selected = true; ev.appendChild(op); });
       ev.addEventListener("change", () => { x.event = ev.value; send(); });
@@ -779,11 +809,11 @@ export default function(component) {
     if (model.rules.length > 1) row.appendChild(dragHandle(row, ri));
     row.appendChild(el("span", "num", ri + 1));
     const lab = el("input");
-    lab.value = r.label; lab.size = 12; lab.title = T("The label this rule gives (for example Bullish)");
+    lab.value = r.label; lab.size = 16; lab.title = T("The label this rule gives (for example Bullish)");
     lab.setAttribute("aria-label", T("Label of rule {n}", {n: ri + 1}));
     lab.addEventListener("change", () => { r.label = lab.value; r.id = slug(lab.value); send(); });
     row.appendChild(lab);
-    row.appendChild(el("span", "muted", "when"));
+    row.appendChild(el("span", "muted", T("when")));
     (r.clauses || []).forEach((c, ci) => drawClause(r, c, ci, row));
     row.appendChild(button(T("+ condition"), T("Add another condition to this rule"),
       () => { r.clauses = r.clauses || []; r.clauses.push({operand: "score", op: "gte", value: "+30"}); send(); }));
@@ -835,11 +865,9 @@ export default function(component) {
       b.setAttribute("aria-pressed", c.kind === k ? "true" : "false");
       row.appendChild(b);
     });
-    const lab = el("input");
-    lab.value = c.label || ""; lab.size = 24; lab.setAttribute("aria-label", c.kind === "veto" ? T("Name of this veto") : T("Name of this confirmation"));
-    lab.addEventListener("change", () => { c.label = lab.value; send(); });
+    const lab = wrapBox(c.label || "", c.kind === "veto" ? T("Name of this veto") : T("Name of this confirmation"), (v) => { c.label = v; send(); }, "cname");
     row.appendChild(lab);
-    row.appendChild(el("span", "muted", "when"));
+    row.appendChild(el("span", "muted", T("when")));
     (c.clauses || []).forEach((x, xi) => drawClause(c, x, xi, row));
     row.appendChild(button(T("+ condition"), T("Add another condition"),
       () => { c.clauses = c.clauses || []; c.clauses.push({operand: "score", op: "gte", value: "+30"}); send(); }));

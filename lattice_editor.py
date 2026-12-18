@@ -53,20 +53,20 @@ EVENT = "event"          # recent events of a signal (structure breaks, divergen
 # What a rule can ask about a signal's recent events: id -> (plain words, the engine's event filter). Ordered as shown.
 EVENT_CHOICES = {
     "structure.breaks": [
-        ("up", "a break up", {"direction": "bullish"}),
-        ("down", "a break down", {"direction": "bearish"}),
-        ("choch_up", "a CHoCH up (turned up)", {"direction": "bullish", "kind_in": ["CHoCH"]}),
-        ("choch_down", "a CHoCH down (turned down)", {"direction": "bearish", "kind_in": ["CHoCH"]}),
-        ("bos_up", "a BOS up (broke up with the trend)", {"direction": "bullish", "kind_in": ["BOS"]}),
-        ("bos_down", "a BOS down (broke down with the trend)", {"direction": "bearish", "kind_in": ["BOS"]}),
+        ("up", "break up", {"direction": "bullish"}),
+        ("down", "break down", {"direction": "bearish"}),
+        ("choch_up", "CHoCH up (turned up)", {"direction": "bullish", "kind_in": ["CHoCH"]}),
+        ("choch_down", "CHoCH down (turned down)", {"direction": "bearish", "kind_in": ["CHoCH"]}),
+        ("bos_up", "BOS up (with the trend)", {"direction": "bullish", "kind_in": ["BOS"]}),
+        ("bos_down", "BOS down (with the trend)", {"direction": "bearish", "kind_in": ["BOS"]}),
     ],
     "ta.divergence": [
-        ("bullish", "a bullish divergence (regular or hidden)", {"type_in": ["regular_bullish", "hidden_bullish"]}),
-        ("bearish", "a bearish divergence (regular or hidden)", {"type_in": ["regular_bearish", "hidden_bearish"]}),
-        ("regular_bullish", "a regular bullish divergence", {"type_in": ["regular_bullish"]}),
-        ("regular_bearish", "a regular bearish divergence", {"type_in": ["regular_bearish"]}),
-        ("hidden_bullish", "a hidden bullish divergence", {"type_in": ["hidden_bullish"]}),
-        ("hidden_bearish", "a hidden bearish divergence", {"type_in": ["hidden_bearish"]}),
+        ("bullish", "bullish, regular or hidden", {"type_in": ["regular_bullish", "hidden_bullish"]}),
+        ("bearish", "bearish, regular or hidden", {"type_in": ["regular_bearish", "hidden_bearish"]}),
+        ("regular_bullish", "regular bullish", {"type_in": ["regular_bullish"]}),
+        ("regular_bearish", "regular bearish", {"type_in": ["regular_bearish"]}),
+        ("hidden_bullish", "hidden bullish", {"type_in": ["hidden_bullish"]}),
+        ("hidden_bearish", "hidden bearish", {"type_in": ["hidden_bearish"]}),
     ],
 }
 MARKETS = ("crypto", "equity", "commodity", "forex")    # the four market icons, in this order
@@ -610,11 +610,18 @@ def _plain(error: str, names: dict | None = None) -> str:
 
 # ----------------------------------------------------------------------------------------------- description
 
+def _member_words(m: dict) -> str:
+    """A member as a rule line names it: its own label when it has one ("Major releases"), else the signal's name
+    with its settings and timeframe ("Breakout 55 (1D)")."""
+    own = str(m.get("label") or "").strip()
+    return own or display_name(m) + (f" ({m['timeframe']})" if m.get("timeframe") else "")
+
+
 def _clause_text(c: dict, members: dict) -> str:
     if str(c.get("operand") or "").endswith(":events"):
         key = c["operand"].split(":")[0]
         m = members.get(key)
-        name = (display_name(m) + (f" ({m['timeframe']})" if m and m.get("timeframe") else "")) if m else key
+        name = _member_words(m) if m else key
         words = dict((cid, w) for choices in EVENT_CHOICES.values() for cid, w, _f in choices).get(c.get("event"),
                                                                                                     c.get("event"))
         n = c.get("value")
@@ -623,11 +630,9 @@ def _clause_text(c: dict, members: dict) -> str:
         return f"the Group score {OPS.get(c['op'], c['op'])} {c.get('value')}"
     key, _, field = str(c.get("operand") or "").partition(":")
     m = members.get(key)
-    name = display_name(m) if m else key
-    if m and m["timeframe"]:
-        name += f" ({m['timeframe']})"
+    name = _member_words(m) if m else key
     if field:
-        name += f" · {plain_names.field_name(m['id'], field).lower() if m else field}"
+        name += f" · {plain_names.field_name(m['id'], field) if m else field}"
     if c["op"] in ("yes", "no", "exists"):
         return f"{name} {OPS[c['op']]}"
     if c["op"] in ("within", "not_within"):
@@ -678,16 +683,23 @@ def operands(model: dict) -> list[dict]:
     """What a rule can test, with its type and scale, for the screen."""
     cat = {(s["id"], s["version"]): s for s in catalogue()}
     out = [{"key": "score", "label": "Group score", "type": fields.NUMBER, "scale": "−100 to +100", "labels": []}]
-    for m in model.get("members") or []:
-        if m["role"] == "context":
-            continue
+    usable = [m for m in model.get("members") or [] if m["role"] != "context"]
+    for m in usable:
         s = cat.get((m["id"], m["version"]))
         if not s:
             continue
+        # A member as rules name it: its own label ("55-day"), or the signal with its settings and timeframe.
+        # When two members share a signal (the four WaveTrend timeframes, two channels), a phone shows only the
+        # chosen reading, so the reading carries the member too (18 Dec 2026, UI review).
+        signal = _member_words(m)
+        twins = [q for q in usable if q["id"] == m["id"]]
+        # which one, said shortly and first (a cut-off name on a phone keeps it): "1D · Recent events", "52-week · …"
+        tag = (m["timeframe"] if len({q["timeframe"] for q in twins}) == len(twins)
+               else str(m.get("label") or "").strip() or display_name(m))
         for o in s["operands"]:
-            signal = f"{s['name']} ({m['timeframe']})"
+            reading = f"{tag} · {o['label']}" if len(twins) > 1 else o["label"]
             out.append({"key": f"{m['key']}:{o['field']}", "label": f"{o['label']} · {signal}",
-                        "reading": o["label"], "signal": signal,   # the picker shows the reading, under its signal
+                        "reading": reading, "signal": signal,   # the picker shows the reading, under its signal
                         "type": o["type"], "scale": o["scale"], "labels": o["labels"], "words": o.get("words") or {}})
     return out
 
@@ -730,6 +742,24 @@ def _choice_types(defn, params: dict) -> dict:
             if match:
                 out[k] = match[0]
     return out
+
+def _clean_clause(c: dict) -> dict:
+    """One line from the browser: its reading, test and value, and (recent events, 18 Dec 2026) which event."""
+    out = {"operand": str(c.get("operand") or "score")[:80], "op": c["op"],
+           "value": str(c.get("value") if c.get("value") is not None else "")[:40]}
+    if c.get("event") and _event_filter(c.get("event")):           # only an event the editor offers
+        out["event"] = str(c["event"])
+    return out
+
+
+def _clean_joiner(joiner, lines: int) -> str:
+    """"all", "any", or "count:N" (at least N of these lines) with 2 <= N <= the number of lines and MAX_COUNT."""
+    n = joiner_count(joiner)
+    if n is not None:              # same meaning when lines were removed: N of N is all of them, 1 of N is any
+        n = min(n, MAX_COUNT)
+        return "all" if n >= lines else "any" if n <= 1 else f"count:{n}"
+    return "any" if joiner == "any" else "all"
+
 
 def clean_model(raw) -> dict:
     """The model sent by the browser, reduced to known keys, known signals, known roles and timeframes, and limits.
@@ -775,12 +805,9 @@ def clean_model(raw) -> dict:
         if not _ID.match(rid):
             rid = (re.sub(r"[^a-z0-9]+", "_", label.lower()).strip("_") or "label")[:24]
             rid = rid if rid[0].isalpha() else f"l_{rid}"[:24]
-        clauses = []
-        for c in (r.get("clauses") or [])[:MAX_CLAUSES]:
-            if isinstance(c, dict) and c.get("op") in OPS:
-                clauses.append({"operand": str(c.get("operand") or "score")[:80], "op": c["op"],
-                                "value": str(c.get("value") if c.get("value") is not None else "")[:40]})
-        model["rules"].append({"id": rid, "label": label, "joiner": "any" if r.get("joiner") == "any" else "all",
+        clauses = [_clean_clause(c) for c in (r.get("clauses") or [])[:MAX_CLAUSES]
+                   if isinstance(c, dict) and c.get("op") in OPS]
+        model["rules"].append({"id": rid, "label": label, "joiner": _clean_joiner(r.get("joiner"), len(clauses)),
                                "clauses": clauses})
     model["conditions"] = []
     ckeys: set = set()
@@ -795,11 +822,10 @@ def clean_model(raw) -> dict:
             while key in ckeys:
                 key, n = f"{base}_{n}", n + 1
         ckeys.add(key)
-        clauses = [{"operand": str(x.get("operand") or "score")[:80], "op": x["op"],
-                    "value": str(x.get("value") if x.get("value") is not None else "")[:40]}
-                   for x in (c.get("clauses") or [])[:MAX_CLAUSES] if isinstance(x, dict) and x.get("op") in OPS]
+        clauses = [_clean_clause(x) for x in (c.get("clauses") or [])[:MAX_CLAUSES]
+                   if isinstance(x, dict) and x.get("op") in OPS]
         model["conditions"].append({"key": key, "label": label, "kind": "veto" if c.get("kind") == "veto" else "confirmation",
-                                    "joiner": "any" if c.get("joiner") == "any" else "all", "clauses": clauses})
+                                    "joiner": _clean_joiner(c.get("joiner"), len(clauses)), "clauses": clauses})
     # Checks kept as they were (more than the editor builds): passed back unchanged, only if still well formed and
     # small; save runs the full Group validation on them like everything else.
     kept = []
