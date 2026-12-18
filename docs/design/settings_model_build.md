@@ -1,0 +1,47 @@
+# Settings-model build status (19 Dec 2026, branch fixes-signals-2)
+
+Approved by Angus 18 Dec 18:41 ("Ok": plan v2.1 + both recommendations). Spec: docs/design/settings_model.md
+(quant + code review must-fixes folded in). Trader (19 Dec): funnels may have 2 stages (Crypto flush) — done.
+
+## Done (commits 92177fd1 … WIP 5b)
+- momentum.twelve_month@2 (month_end_return_pct / month_end_direction), v1 removed; tests.
+- group_library: Long-term trend Group; highs-lows "New low since listing"; VWAP "Crossed both ways" + explicit Below.
+- signal_groups/settings.py: settle_group / settle_set(doc, chart, direction, market) / settle_both / mirror_rule /
+  swap_when (follows_direction) / check_mirrors / BENCHMARKS (M1 subject {"benchmark": true}).
+- validate.py: validate_set/group refuse unsettled docs; validate_stored_set/group check every combination.
+- fields.py MIRRORS + mirrors_for.
+- provided.py: 18 Groups (mirrors, charts), 19 Sets (job, charts, direction, display), FUNNELS (11), RETIRED_GROUPS,
+  HELD_BACK_*, FORWARD_ONLY_SETS. tests/test_settings_model.py (all pass).
+- prism.run_now(chart, direction long/short/both) + combine() cell; prism.asset_market.
+- funnel_runner.stage_doc (settled per stage; answers keyed by settled hash); funnel_spec.validate settles.
+- prism.provided_groups -> provided.groups (legacy_groups kept); prism.demo_sets -> provided.sets (legacy_sets kept;
+  tests' fixtures repointed to legacy_sets).
+- Group editor (lattice_editor) carries settings (model["settings"]); Set editor (lattice_sets) carries settings,
+  group "chart":"set", benchmark subject, "is one of" lines (Python side only — JS still to do).
+
+## Failing now (31): expected until the end — test_21 certification, replay live_golden, sequences x3 (replay
+refuses uncertified code), i18n x2, signal_library_docs (regen catalogue doc), perspectives.
+To fix (consumers of the old provided Sets/funnels): market_fit x5, provided_open x4, advisor_guide x3, plans x2,
+navigator x2, funnel_editor x2, what_followed, service, provided_library, advisor.
+
+## To do, in order
+1. Funnels: rebuild provided funnels from provided.FUNNELS (funnel_templates.provided_funnel / kind_of /
+   funnel_editor.template, KINDS, follow() — direction now a setting, no long/short twin swap); market_fit; plans.
+2. Other consumers of demo_sets: table_columns (settle per column: chart+direction from user_preferences),
+   navigator_tools, prism_board(+check), prism_view, service/funnels_page, service/prism_page, service/app.py:416,
+   what_followed(_run), evidence, set_cards (twin merging goes), perspectives, advisor, group_library.about feeds,
+   video/library_dates (legacy ok), funnel_stages_check.
+3. UI: Radar scan row pickers (chart, direction default Both) + cell ▲ Yes/▼ Yes/No/?/▲▼/Tight range + tap detail +
+   sort/filter per direction; Sets page Open menu by job, About this Set (long/short rules, combos statuses);
+   Set editor JS: "is one of" lines, chart/direction display, the Groups-editor fixes (trash, phone, wrap, cards,
+   plain names, translations); Groups page chart picker for merged Groups, WaveTrend both counts; asset page both
+   directions. Statuses per combination (Untested etc., held back / forward only reasons).
+4. DB migration (security-reviewer): prism_scans.direction ('both' default) + chart, prism_save_scan params,
+   prism_scan_latches key + direction; funnel_save bumps stages_version on direction change.
+5. SQL: regenerate sql/2026-11-15_provided_groups.sql (RETIRED += provided.RETIRED_GROUPS).
+6. Signals: ta.divergence pivot dating fix + real crypto 4h/1h dev-data checks (weekends, funding hours), per
+   setting incl. WaveTrend active 5/10; Trend + structure.breaks on real crypto 4h before B2/C4 4h claim cards;
+   dates.rate_decision requires drop "candles"; upside-down price test; never-coincide per Group pair (dev data).
+7. Coin-list rebuild (plan section e).
+8. Translations, catalogue doc, live_golden fixture, perspectives test, full suite, QA + UI review, code review,
+   security review (migration), certification once, rebase/push main, rebuild-batch-c, SQL link to Angus.
