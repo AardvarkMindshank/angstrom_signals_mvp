@@ -382,7 +382,7 @@ export function AboutSet({ about }) {
           <p>{about.claim}</p>
           {about.rule && <p className="m">{about.rule}</p>}
           <div className="rowtitle">{T("Status of each combination")}</div>
-          <ul className="latcombos">{(about.combos || []).map(([what, st]) => <li key={what}><span>{what}</span><b>{st}</b></li>)}</ul>
+          <ul className="latcombos">{(about.combos || []).map(([what, st, cls]) => <li key={what}><span>{what}</span><b className={cls || undefined}>{cls === "bad" ? "✕ " : ""}{st}</b></li>)}</ul>
         </div>
       </div>
       <p className="m">{about.filter ? T("MarketNavi's Sets open as your copy: change the rule below and save it as your own.")

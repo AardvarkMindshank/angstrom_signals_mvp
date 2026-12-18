@@ -3526,3 +3526,5 @@ html.night .funbell.lit { background: rgba(224,165,38,.15); border-color: rgba(2
 @media (pointer:coarse) {
   section.card button.linkish { min-height: 44px; display: inline-flex; align-items: center; }
 }
+.latcombos b.bad { color: var(--bad); }
+.latcombos b.ok { color: var(--good); }

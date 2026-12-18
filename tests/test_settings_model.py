@@ -403,3 +403,14 @@ def test_a_fixed_daily_member_in_a_4h_set_reads_only_its_last_closed_daily_candl
     b = sg.evaluate_set(plain, ctx(forming))
     pick = lambda r: [(x["key"], x["signal"].get("value"), x["signal"].get("evidence")) for x in r["standalone"]]  # noqa: E731
     assert a["status"] == b["status"] == "ok" and pick(a)[0] == pick(b)[0]
+
+
+def test_a_funnel_shows_its_weakest_stage_status():
+    import funnel_editor as fe
+    assert pv.status_of("pv:B2", "4h", "long", "equity") == "Forward only"
+    assert pv.status_of("pv:B1", "1D", "short", "forex") == "Not enough data"
+    assert pv.status_of("pv:C4", "1D", "short", "crypto") == "Untested"
+    f = fe.template("crypto", "long", "crypto-day")
+    assert "Forward only" in fe.status_words(f) and "3" in fe.status_words(f)
+    f["stages"][0]["set_body"] = {**f["stages"][0]["set_body"], "name": "Mine"}
+    assert "your own Set" in fe.status_words(f)

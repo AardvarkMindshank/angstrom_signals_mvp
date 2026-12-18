@@ -397,3 +397,43 @@ CARDS = {
   "claim": "Inside a Long-term trend in the trade's direction, the 60-day return after costs is better when supply agrees.",
   "combos": [["1D ▲▼ oil, gasoline, natural gas", "Held back"]]}
 }
+
+
+# ----------------------------------------------------------------------------------------------- status per combination
+# The six statuses (approved 18 Dec 2026), weakest first. A funnel shows its weakest stage's status and names that
+# stage. Read from each Set's card: the first combination line that fits the chart, side and market.
+STATUSES = ("Tested, no edge after costs", "Not enough data", "Held back", "Forward only", "Untested",
+            "Tested, holds up after costs")
+_MARKET_WORDS = {"crypto": ("crypto",), "equity": ("shares",), "commodity": ("commodities", "oil", "gasoline", "gas"),
+                 "forex": ("forex",)}
+_CHARTS = ("1W", "1D", "12h", "4h", "1h", "15m")
+
+
+def status_of(key: str, chart: str | None, direction: str, market: str) -> str:
+    """The status of one combination of a provided Set: chart, side ('long' or 'short') and market."""
+    arrow = "▲" if direction == "long" else "▼"
+    for what, status in (CARDS.get(key) or {}).get("combos", []):
+        words = what.replace(",", " ").split()
+        charts = [w for w in words if w in _CHARTS]
+        if charts and chart not in charts:
+            continue
+        if ("▲" in what or "▼" in what) and arrow not in what:
+            continue
+        named = [m for m, ws in _MARKET_WORDS.items() if any(w in words for w in ws)]
+        if named and market not in named:
+            continue
+        return status.split(" · ")[0]
+    if key in HELD_BACK_SETS:
+        return "Held back"
+    if key in FORWARD_ONLY_SETS:
+        return "Forward only"
+    return "Untested"
+
+
+def funnel_status(stages: list[tuple[str, str]], direction: str, market: str) -> tuple[str, int | None]:
+    """(weakest status, index of the stage that has it) for a funnel's (Set key, chart) stages; None: none provided."""
+    found = [(STATUSES.index(status_of(k, ch, direction, market)), i) for i, (k, ch) in enumerate(stages) if k in CARDS]
+    if not found:
+        return "Untested", None
+    rank, i = min(found)
+    return STATUSES[rank], i

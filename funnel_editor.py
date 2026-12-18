@@ -343,6 +343,7 @@ def render(st, supabase, user_id: str) -> None:
     problem = st.session_state.pop("funnel_stages_flash", None)
     if problem:
         st.warning(problem, icon=":material/info:")
+    st.caption(status_words(f))
     _stages_board(st, f, pick, configs, user_id, library, saved_sets)
 
     dr.remember(st.session_state, supabase, user_id, "funnel", pick, f, bases.get(pick) or saved or f)
@@ -753,10 +754,29 @@ def _stages_board(st, f: dict, pick: str, configs: list[dict], user_id: str, lib
     lattice_panel.rerun(st)
 
 
+def status_words(f: dict) -> str:
+    """The funnel's status: its weakest stage's, naming that stage (approved 18 Dec 2026). A stage whose Set isn't
+    MarketNavi's unchanged provided Set has no status of ours."""
+    import provided
+    sets = provided.sets()
+    stages = []
+    for i, s_ in enumerate(f.get("stages") or []):
+        key = provided_key(s_.get("set_source"))
+        if not key or key not in sets or s_.get("set_body") != sets[key]:
+            return t("Status: not tested by MarketNavi (stage {n} uses your own Set).", n=i + 1)
+        stages.append((key, s_.get("timeframe")))
+    status, i = provided.funnel_status(stages, f.get("direction") or "long", f.get("market") or "crypto")
+    if i is None:
+        return t("Status: {status}.", status=t(status))
+    name = (f["stages"][i].get("label") or set_name(f["stages"][i].get("set_body") or {}, f.get("direction")))
+    return t("Status: {status}, its weakest stage ({n}: {name}).", status=t(status), n=i + 1, name=name)
+
+
 def _readonly_board(st, f: dict, scope: str) -> None:
     """A provided funnel drawn like your own (pool on top, stages narrowing), with nothing to change."""
     import funnel_stages_component
 
+    st.caption(status_words(f))
     data = board_data(f, {}, {}, {}, False, scope, readonly=True)
     try:
         funnel_stages_component.component()(key=f"funnel_ro_{scope}", data=data, on_action_change=lambda: None)

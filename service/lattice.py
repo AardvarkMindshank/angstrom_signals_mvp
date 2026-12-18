@@ -291,7 +291,12 @@ def set_about(key: str) -> dict:
             "short_name": doc.get("short_name"), "filter": mode == "none", "charts": charts,
             "claim": i18n.t(card.get("claim", "")),
             "rule": i18n.t(provided.CARD_RULE) if card else "",
-            "combos": [[i18n.t(a), i18n.t(b)] for a, b in card.get("combos", [])]}
+            "combos": [[i18n.t(a), i18n.t(b), _status_class(b)] for a, b in card.get("combos", [])]}
+
+
+def _status_class(status: str) -> str:
+    """The mark a combination's status carries: red for no edge, green for holds up (approved 18 Dec 2026)."""
+    return "bad" if status.startswith("Tested, no edge") else "ok" if status.startswith("Tested, holds up") else ""
 
 
 def set_open(db, uid: str, start: str, lang: str) -> dict:
