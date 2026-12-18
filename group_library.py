@@ -12,7 +12,7 @@ from __future__ import annotations
 import copy
 
 G = "angstrom.group/1"
-LATEST = {"dates.earnings": 2, "tides.storm": 3, "dates.rate_decision": 2}       # pinned signal versions (quant review: v1 has known faults)
+LATEST = {"dates.earnings": 2, "tides.storm": 3, "dates.rate_decision": 2, "momentum.twelve_month": 2}       # pinned signal versions (quant review: v1 has known faults)
 
 
 def ref(sid: str, tf: str, **params) -> dict:
@@ -112,6 +112,23 @@ def new_groups() -> dict[str, tuple[str, dict]]:
         b = trend_on(tf, word)
         out[f"starter:trend-{tf}"] = (b["name"], b)
 
+    # 19 Dec 2026 (settings model, approved): the 10-month trend, read at the month-end close (Faber 2007 with the
+    # 12-month change from the same close, Moskowitz-Ooi-Pedersen 2012). "Weakening" is its own rule, not the catch-all.
+    out["starter:long-term-trend"] = ("Long-term trend (10-month)", body(
+        "Long-term trend (10-month)",
+        "At the last month-end, was price up over 12 months, and above its 10-month average?",
+        [cond("ltm", "12-month momentum", ref("momentum.twelve_month", "1D", skip="0"))],
+        outcomes([("uptrend", "Uptrend", ALL(f("ltm", "month_end_direction", eq="up"),
+                                             f("ltm", "month_end_above_10m_average", eq=True))),
+                  ("downtrend", "Downtrend", ALL(f("ltm", "month_end_direction", eq="down"),
+                                                 f("ltm", "month_end_above_10m_average", eq=False))),
+                  ("recovering", "Recovering", ALL(f("ltm", "month_end_direction", eq="down"),
+                                                   f("ltm", "month_end_above_10m_average", eq=True))),
+                  ("weakening", "Weakening", ALL(f("ltm", "month_end_direction", eq="up"),
+                                                 f("ltm", "month_end_above_10m_average", eq=False)))],
+                 "flat", "Flat"),
+        "The trend followers' monthly check. It changes only at a month-end, so it is slow by design."))
+
     out["starter:pullback-rsi2"] = ("Short-term pullback (RSI 2)", body(
         "Short-term pullback (RSI 2)",
         "Has price dipped hard for a day or two inside a long-term uptrend (or popped inside a downtrend)?",
@@ -135,8 +152,11 @@ def new_groups() -> dict[str, tuple[str, dict]]:
         "Has price just made a genuinely new 52-week or 55-day high or low, or is it close to its 52-week high?",
         [cond("w52", "52-week", ref("breakout.channel", "1D", length="52w")),
          cond("d55", "55-day", ref("breakout.channel", "1D", length=55))],
+        # 19 Dec 2026 (settings model, quant review): "New low since listing" added so every low mirrors its high
         outcomes([("listing_high", "New high since listing",
                    ALL(f("w52", "fresh_break_up", eq=True), f("w52", "since_listing", eq=True))),
+                  ("listing_low", "New low since listing",
+                   ALL(f("w52", "fresh_break_down", eq=True), f("w52", "since_listing", eq=True))),
                   ("new_52w_high", "New 52-week high", f("w52", "fresh_break_up", eq=True)),
                   ("new_52w_low", "New 52-week low", f("w52", "fresh_break_down", eq=True)),
                   ("new_55d_high", "New 55-day high", f("d55", "fresh_break_up", eq=True)),
@@ -189,10 +209,15 @@ def new_groups() -> dict[str, tuple[str, dict]]:
     out["starter:session-vwap"] = ("Session VWAP position", body(
         "Session VWAP position", "Where is price against today's volume-weighted average price?",
         [cond("vwap", "VWAP from the day's open", ref("level.avwap", "15m", anchor="day"))],
-        outcomes([("reclaimed", "Reclaimed VWAP", f("vwap", "crossed_up_recent", eq=True)),
+        # 19 Dec 2026 (settings model): "Crossed both ways" first and "Below VWAP" an explicit rule, so the labels
+        # mirror exactly and the catch-all is never a mirror
+        outcomes([("crossed_both", "Crossed both ways",
+                   ALL(f("vwap", "crossed_up_recent", eq=True), f("vwap", "crossed_down_recent", eq=True))),
+                  ("reclaimed", "Reclaimed VWAP", f("vwap", "crossed_up_recent", eq=True)),
                   ("lost", "Lost VWAP", f("vwap", "crossed_down_recent", eq=True)),
                   ("at", "At VWAP", ALL(f("vwap", "distance_atr", gte=-0.25), f("vwap", "distance_atr", lte=0.25))),
-                  ("above", "Above VWAP", f("vwap", "position", eq="above"))], "below", "Below VWAP"),
+                  ("above", "Above VWAP", f("vwap", "position", eq="above")),
+                  ("below", "Below VWAP", f("vwap", "position", eq="below"))], "none", "None"),
         "The intraday reference big traders use. Not for forex (no volume)."))
 
     out["starter:opening-range"] = ("Opening range breakout", body(

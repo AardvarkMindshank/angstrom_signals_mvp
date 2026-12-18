@@ -144,9 +144,11 @@ FIELDS: dict[str, dict[str, dict]] = {
     "volume.cmf@1": {"": num("Chaikin money flow", -1, 1)},
     "volume.mfi@1": {"mfi": num("Money Flow Index", 0, 100), "zone": label("overbought", "oversold", "neutral")},
     # ---- phase 5: long-term momentum, breakouts, relative strength (signals_trend.py)
-    "momentum.twelve_month@1": {"return_pct": num("% over 12 months", -100), "direction": label("up", "down", "flat"),
+    "momentum.twelve_month@2": {"return_pct": num("% over 12 months", -100), "direction": label("up", "down", "flat"),
                                 "move_in_volatility": num("typical moves (volatility units)"),
-                                "month_end_above_10m_average": YES_NO, "month_end": _other("date")},
+                                "month_end_above_10m_average": YES_NO, "month_end": _other("date"),
+                                "month_end_return_pct": num("% over 12 months, at the month-end", -100),
+                                "month_end_direction": label("up", "down", "flat")},
     "breakout.channel@1": {"breakout_today": label("up", "down", "none"), "last_breakout": label("up", "down", "none"),
                            "first_break_up_ago": num(CANDLES_AGO, 0, 249), "first_break_down_ago": num(CANDLES_AGO, 0, 249),
                            "fresh_break_up": YES_NO, "fresh_break_down": YES_NO,

@@ -97,8 +97,23 @@ def faber(close: pd.Series, crypto: bool) -> dict | None:
     return {"above": bool(ends.iloc[-1] > average), "month_end": ends.index[-1], "gap_pct": (ends.iloc[-1] / average - 1) * 100}
 
 
+def month_end_change(close: pd.Series, crypto: bool):
+    """The 12-month change read at the same month-end close as the 10-month average (v2, 19 Dec 2026, quant review):
+    the last completed month-end close against the month-end close of the same calendar month a year earlier, always
+    the full 12 months whatever `skip` says. None when either month is missing."""
+    s = pd.Series(close.dropna().to_numpy(dtype=float), index=_naive(close.dropna().index))
+    ends = ta_core.month_end_closes(s, crypto)
+    if ends.empty:
+        return None
+    last = ends.index[-1]
+    before = ends[(ends.index.year == last.year - 1) & (ends.index.month == last.month)]
+    if before.empty:
+        return None
+    return (float(ends.iloc[-1]) / float(before.iloc[0]) - 1) * 100
+
+
 @signal(
-    id="momentum.twelve_month", version=1, name="12-month momentum", category="trend",
+    id="momentum.twelve_month", version=2, name="12-month momentum", category="trend",
     output=OBSERVATION, unit="mixed (labelled fields)", scope=SCOPE_ASSET, timeframes=("1D",), requires=("candles",),
     params={"skip": Param("auto", "choice", choices=("auto", "0", "1"),
                           doc="months left out at the end: auto = 1 for shares (12-1), 0 for crypto and forex")},
@@ -110,7 +125,11 @@ def faber(close: pd.Series, crypto: bool) -> dict | None:
                  "two closes x the square root of their number): how many typical moves of that span it travelled. "
                  "month_end_above_10m_average = the last completed month-end close against the average of the last "
                  "10 month-end closes, that one included (Faber 2007); a month still in progress never counts (for shares a "
-                 "month whose last weekday is a holiday counts from the next month's first candle, one candle late)."),
+                 "month whose last weekday is a holiday counts from the next month's first candle, one candle late). "
+                 "month_end_return_pct (v2) = that same last completed month-end close / the month-end close of the "
+                 "same calendar month a year earlier - 1, in %, always the full 12 months whatever skip says; "
+                 "month_end_direction = up above 0, down below, flat at 0. Both change only at a month-end, read with "
+                 "the 10-month average from the same close (Faber 2007; Moskowitz-Ooi-Pedersen 2012)."),
     interpretation=("Up or down over the past year, and how big that is for this asset. Shares leave out the last "
                     "month (12-1), so a share can read down after a strong month. Compare assets with "
                     "move_in_volatility, not return_pct. The 10-month average changes once a month. Descriptive."),
@@ -131,11 +150,14 @@ def twelve_month(ctx, timeframe, params):
     if m is None:
         return _unknown(ctx, "Less than 12 months of daily history.")
     f = faber(frame["close"], market == "crypto")
+    me = month_end_change(frame["close"], market == "crypto")
     ret = m["return_pct"]
     value = {"return_pct": _r(ret, 2), "direction": "up" if ret > 0 else "down" if ret < 0 else "flat",
              "move_in_volatility": _r(m["move_in_volatility"], 3),
              "month_end_above_10m_average": None if f is None else f["above"],
-             "month_end": None if f is None else f["month_end"].date().isoformat()}
+             "month_end": None if f is None else f["month_end"].date().isoformat(),
+             "month_end_return_pct": None if me is None else _r(me, 2),
+             "month_end_direction": None if me is None else ("up" if me > 0 else "down" if me < 0 else "flat")}
     return _ok(ctx, loaded, timeframe, frame, value,
                {"skip_months": skip, "from": m["from"].date().isoformat(), "to": m["to"].date().isoformat(),
                 "daily_returns": m["returns"], "month_end_gap_pct": None if f is None else _r(f["gap_pct"], 2)})
