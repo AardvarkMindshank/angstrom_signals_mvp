@@ -271,6 +271,39 @@ def development_datasets(prices_dir: str, tickers=("BTC-USD", "SOL-USD", "AAPL",
     return out
 
 
+def development_intraday_datasets(prices_1h_dir: str, tickers=("BTC-USD", "ETH-USD", "SOL-USD"),
+                                  days: int = 240) -> list[Dataset]:
+    """Real crypto 1-hour and 4-hour candles (19 Dec 2026, quant v2.1: intraday charts had only been certified on
+    made-up data). Read from the reports branch's data/prices_1h (Binance, 2021 on); every row from the hold-out on is
+    dropped as the file is read, and only the last `days` days before the hold-out are kept (weekends included), so
+    the suite stays quick. 4-hour candles are built from the hourly ones on UTC 4-hour boundaries, as Binance does."""
+    import gzip as _gz
+    from pathlib import Path as _P
+
+    from research_guard import cut
+
+    out = []
+    for ticker in tickers:
+        path = _P(prices_1h_dir) / f"{ticker}.csv.gz"
+        if not path.exists():
+            continue
+        with _gz.open(path, "rt") as fh:
+            raw = pd.read_csv(fh, parse_dates=["time"]).set_index("time")
+        raw.index = pd.DatetimeIndex(raw.index).tz_localize("UTC") if raw.index.tz is None else raw.index.tz_convert("UTC")
+        raw = cut(raw[["open", "high", "low", "close", "volume"]].astype(float).sort_index())
+        assert raw.index[-1] < HOLDOUT_START
+        raw = raw.loc[raw.index >= raw.index[-1] - pd.Timedelta(days=days)]
+        four = raw.resample("4h", origin="epoch", label="left", closed="left").agg(
+            {"open": "first", "high": "max", "low": "min", "close": "last", "volume": "sum"}).dropna()
+        source = {"provider": "Binance hourly candles (reports branch, development rows only)", "quality": "reconstructed",
+                  "limitations": [], "dataset": f"dev-1h-{ticker}"}
+        hist = {"1h": CandleHistory(raw, "1h", "crypto", None, source),
+                "4h": CandleHistory(four, "4h", "crypto", None, source)}
+        out.append(Dataset(f"dev-intraday-{ticker}", "crypto", ticker, hist,
+                           description=f"real {ticker} 1-hour and 4-hour candles, {days} days before 2024-10-30"))
+    return out
+
+
 def synthetic_flows(seed: int = 5, sessions: int = 200, end="2024-06-28") -> list[Dataset]:
     """Stored ETF-style and stablecoin-style rows with first-seen times, next-day revisions and a backfill."""
     rng = np.random.default_rng(seed)
