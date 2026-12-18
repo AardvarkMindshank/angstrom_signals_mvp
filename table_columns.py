@@ -61,7 +61,7 @@ def provided_sets() -> dict:
 
 
 def starter_keys() -> list[str]:
-    return list(sg.STARTERS)
+    return list(sg.PROVIDED_STARTERS)
 
 
 def options(saved: list[dict], user_id: str) -> tuple[dict, dict]:
@@ -70,7 +70,7 @@ def options(saved: list[dict], user_id: str) -> tuple[dict, dict]:
     import perspectives
 
     tag = lambda doc: (" " + perspectives.icons(doc)) if perspectives.icons(doc) else ""
-    groups = {alias: f"{sg.starter(alias)['name']}{tag(sg.starter(alias))} (provided)" for alias in sg.STARTERS}
+    groups = {alias: f"{sg.starter(alias)['name']}{tag(sg.starter(alias))} (provided)" for alias in sg.PROVIDED_STARTERS}
     sets = {key: f"{doc['name']}{tag(doc)} (provided)" for key, doc in provided_sets().items()
             if not doc["name"].endswith("(demo)")}
     for c in saved:

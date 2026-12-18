@@ -22,8 +22,8 @@ SOURCE = "Central banks' own meeting calendars (data/central_bank_decisions.json
 # nothing saved used it (database check, 18 Dec 2026).
 @signal(id="dates.rate_decision", version=2, name="Next rate decision", category="regime", output=OBSERVATION,
         unit="days", scope=SCOPE_ASSET, timeframes=("1D",), requires=("clock",),
-        calculation=("Calendar days from today (the current day in the market's own time zone: New York for shares, "
-                     "commodities and forex, UTC for crypto) to the next scheduled rate decision of the banks "
+        calculation=("Calendar days from today (the New York day for US shares, the exchange's day for shares "
+                     "listed abroad, the UTC day for crypto, forex and commodities) to the next scheduled rate decision of the banks "
                      "that set this asset's interest rates: the Fed for every asset, plus the central bank of each "
                      "currency the asset trades in (a currency pair's two banks; a share listed abroad, its home "
                      "bank). 0 = a decision today. Dates are each bank's published schedule; a "

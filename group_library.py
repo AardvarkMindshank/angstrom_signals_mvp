@@ -164,10 +164,13 @@ def new_groups() -> dict[str, tuple[str, dict]]:
         "Event risk", "Is a market-wide event due: a rate decision, or US CPI or jobs figures?",
         [cond("rates", "Next rate decision", ref("dates.rate_decision", "1D")),
          cond("macro", "Major releases", ref("tides.storm", "1D"))],
-        outcomes([("today", "Release today", f("macro", "released_today", eq=True)),
-                  ("rate_decision_due", "Rate decision due", f("rates", "days_to_decision", lte=2)),
-                  ("macro_due", "Release tomorrow",
-                   ANY(f("macro", "days_to_cpi", lte=1), f("macro", "days_to_jobs", lte=1)))], "clear", "Clear"),
+        # 18 Dec 2026 (trader review, Angus agreed): a rate decision on its day joins "today", and rate decisions are
+        # warned of the day before like CPI and jobs (2 days was on a third of weekdays and hid a closer CPI)
+        outcomes([("today", "Event today",
+                   ANY(f("macro", "released_today", eq=True), f("rates", "days_to_decision", lte=0))),
+                  ("tomorrow", "Event tomorrow",
+                   ANY(f("macro", "days_to_cpi", lte=1), f("macro", "days_to_jobs", lte=1),
+                       f("rates", "days_to_decision", lte=1)))], "clear", "Clear"),
         "Don't trade into CPI, the jobs report or a rate decision. Nothing yet for oil or crop reports."))
 
     out["starter:crypto-flush"] = ("Crypto flush", body(
@@ -307,9 +310,10 @@ ABOUT = {
     'starter:earnings-risk': ('Swing', ['Earnings due: within 10 days, or overdue', 'Just reported: today or yesterday', 'Otherwise Clear'],
         "“Don't open a swing trade into earnings.” Past estimates were within a week 94% of the time; 10 days covers them.",
         'Split from Event risk: one label hid the other. Funds and shares outside the S&P 500 are skipped.'),
-    'starter:event-risk': ('Day', ['Release today', 'Rate decision due: within 2 days', 'Release tomorrow', 'Otherwise Clear'],
+    'starter:event-risk': ('Day', ['Event today: a release or rate decision', 'Event tomorrow', 'Otherwise Clear'],
         "“Don't trade into CPI, the jobs report or a rate decision.”",
-        "Today and tomorrow are the New York day for shares, commodities and forex, and the UTC day for crypto. "
+        "Today and tomorrow are the New York day for US shares, the exchange's day for shares listed abroad, and the "
+        "UTC day for crypto, forex and commodities. "
         "CPI and jobs come out at 08:30 New York, the Fed decides at 14:00 New York. "
         'Nothing yet for oil reports, OPEC or crop reports, or non-US inflation.'),
     'starter:crypto-flush': ('Day', ['Both sides flushed', 'Longs flushed, held (price back above)', 'Longs flushed', 'Shorts squeezed, faded', 'Shorts squeezed', 'Otherwise None'],

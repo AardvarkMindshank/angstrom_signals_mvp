@@ -1,3 +1,5 @@
+-- 18 Dec 2026: Trend agreement and Reversal Evidence are retired (archived by sql/2026-11-15_provided_groups.sql). Re-running
+-- this file would add versions to them but they stay archived; run 2026-11-15_provided_groups.sql after it.
 -- Signal Groups starter templates (public, read-only). Run after 2026-11-04_signal_groups.sql.
 -- Safe to run more than once: an unchanged starter adds no new version; a changed one adds the next version.
 -- Generated from signal_groups/starters/*.json (tests/test_signal_groups_db.py checks they match).

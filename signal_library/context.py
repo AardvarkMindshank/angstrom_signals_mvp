@@ -183,8 +183,10 @@ class DataContext:
             parts.append(f"options:{key}:{len(rows)}:{max((str(r.get('recorded_at')) for r in rows), default='')}"
                          f":{self.now.value}")
         if "clock" in requires:              # readings that count from today (18 Dec 2026): a new answer each day
+            from .signals_tides import day_zone
+
             now = self.now if self.now.tzinfo else self.now.tz_localize("UTC")
-            parts.append(f"clock:{now.tz_convert('UTC').date()}:{now.tz_convert('America/New_York').date()}")
+            parts.append(f"clock:{now.tz_convert(day_zone(self.kind, self.asset_id)).date()}")
         if "tides" in requires:
             rows = self.tides().get("rows") or []
             parts.append(f"tides:{len(rows)}:{rows[-1].get('first_seen_at') if rows else ''}:{self.now.value}")

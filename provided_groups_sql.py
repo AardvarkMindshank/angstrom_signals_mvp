@@ -49,7 +49,7 @@ grant execute on function public.analysis_rename_config(uuid, text) to authentic
 # Provided Groups no longer provided (18 Dec 2026: the six WaveTrend divergence Groups merged into two). Archived, so
 # they leave the Open menu; copies people made and Sets that embed them keep working.
 RETIRED = [f"starter:divergence-tf-{m}-{w}-{n}" for m, n in (("crypto", 2), ("crypto", 1), ("equity", 1))
-           for w in ("bullish", "bearish")]
+           for w in ("bullish", "bearish")] + ["starter:trend-confirmation", "starter:reversal-evidence"]
 
 
 def text() -> str:

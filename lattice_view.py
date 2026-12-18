@@ -32,7 +32,7 @@ def provided_groups() -> list[tuple[str, str, dict]]:
 
     extra = prism.provided_groups()
     out = []
-    for alias in sg.STARTERS:
+    for alias in sg.PROVIDED_STARTERS:
         name, doc = extra[alias] if alias in extra else (None, sg.starter(alias))
         out.append((alias, name or doc["name"], doc))
     out += [(alias, name, doc) for alias, (name, doc) in extra.items() if alias not in sg.STARTERS]

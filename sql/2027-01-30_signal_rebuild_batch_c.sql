@@ -1,3 +1,5 @@
+-- 18 Dec 2026: Trend agreement and Reversal Evidence are retired (archived by sql/2026-11-15_provided_groups.sql). Re-running
+-- this file would add versions to them but they stay archived; run 2026-11-15_provided_groups.sql after it.
 -- Signal rebuild, group 4 batch C (13 Dec 2026): one Divergence signal, Price change (N candles), Moving averages
 -- (50, 200) answering only its score. Only the provided Groups that changed, so older seed files need not be re-run
 -- (re-running sql/2026-11-04_signal_groups_starters.sql on its own would put the unlabelled Trend, Stretch and Flow

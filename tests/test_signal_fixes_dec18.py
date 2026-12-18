@@ -548,3 +548,21 @@ def test_major_releases_needs_no_tides_reading_and_no_prices():
     assert r.value["today"] == "cpi" and r.value["released_today"]
     sat = _clock_reading("tides.storm", "crypto", "bitcoin", "2023-06-03T12:00Z", 3)   # Friday 2 Jun jobs, seen Saturday
     assert not sat.value["released_today"]
+
+
+def test_whose_day_today_is():
+    """18 Dec 2026 (reviews, Angus agreed): New York for US shares, the exchange's day abroad, UTC otherwise."""
+    from signal_library.signals_tides import day_zone
+    assert day_zone("equity", "SPY") == "America/New_York"
+    assert day_zone("equity", "7203.T") == "Asia/Tokyo" and day_zone("equity", "PTT.BK") == "Asia/Bangkok"
+    for kind, asset in (("crypto", "bitcoin"), ("equity", "JPY=X"), ("equity", "GC=F")):
+        assert day_zone(kind, asset) == "UTC"
+    # the Bank of Japan, 16 Jun 2023 at about 03:00 UTC: on its own day for the yen
+    days = _clock_reading("dates.rate_decision", "equity", "JPY=X", "2023-06-16T03:30Z", 2).value["days_to_decision"]
+    assert days == 0
+
+
+def test_event_risk_labels():
+    import prism
+    rules = prism.provided_groups()["starter:event-risk"][1]["outcomes"]["rules"]
+    assert [r["label"] for r in rules] == ["Event today", "Event tomorrow"]

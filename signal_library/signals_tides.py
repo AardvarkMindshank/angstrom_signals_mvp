@@ -169,8 +169,9 @@ STORM_PARAMS = {"days": Param(2, "int", minimum=1, maximum=14,
         params=STORM_PARAMS,
         calculation=("Days from today to the next scheduled major release (Fed rate decision, CPI inflation, jobs "
                      "report), for each kind and the nearest, and a warning when the nearest is within the chosen "
-                     "number of days. Today is the current day in the market's own time zone (New York for shares, "
-                     "commodities and forex; UTC for crypto), so a release later today counts as today from midnight, "
+                     "number of days. Today is the current day: the New York day for US shares, the exchange's day for "
+                     "shares listed abroad, the UTC day for crypto, forex and commodities; a release later today "
+                     "counts as today from midnight, "
                      "before and after it is published. Fed days come from the central-bank table as they were known "
                      "on the day: a meeting moved later counts from the day after the move was announced, and the "
                      "answer is Unknown where the Fed's next date was not yet published. CPI and jobs days are the "
@@ -181,16 +182,39 @@ def tides_storm(ctx, timeframe, params):
     return _storm(ctx, params)
 
 
-def market_today(ctx) -> pd.Timestamp:
-    """The current day (18 Dec 2026), midnight UTC of the date in the market's own time zone: New York for shares,
-    commodities and forex (their releases and sessions run on New York time), UTC for crypto."""
+# A share listed abroad (Yahoo suffix) -> its exchange's time zone; anything not listed counts the UTC day.
+EXCHANGE_TZ = {
+    "T": "Asia/Tokyo", "DE": "Europe/Berlin", "F": "Europe/Berlin", "PA": "Europe/Paris", "AS": "Europe/Amsterdam",
+    "MI": "Europe/Rome", "MC": "Europe/Madrid", "BR": "Europe/Brussels", "LS": "Europe/Lisbon", "HE": "Europe/Helsinki",
+    "VI": "Europe/Vienna", "IR": "Europe/Dublin", "L": "Europe/London", "SW": "Europe/Zurich", "TO": "America/Toronto",
+    "V": "America/Vancouver", "AX": "Australia/Sydney", "NZ": "Pacific/Auckland", "MX": "America/Mexico_City",
+    "NS": "Asia/Kolkata", "BO": "Asia/Kolkata", "BK": "Asia/Bangkok", "HK": "Asia/Hong_Kong", "KS": "Asia/Seoul",
+    "KQ": "Asia/Seoul", "SS": "Asia/Shanghai", "SZ": "Asia/Shanghai", "TW": "Asia/Taipei", "SI": "Asia/Singapore",
+    "ST": "Europe/Stockholm", "OL": "Europe/Oslo", "CO": "Europe/Copenhagen", "SA": "America/Sao_Paulo",
+    "JO": "Africa/Johannesburg", "TA": "Asia/Jerusalem",
+}
+
+
+def day_zone(kind: str, asset_id: str) -> str:
+    """Whose day "today" is (18 Dec 2026, trader and quant reviews): New York for US shares and US indices, the
+    exchange's own zone for a share listed abroad, UTC for crypto, forex and commodities (their charts' days are UTC
+    days, and an Asian central bank's decision then falls on its own date)."""
     from . import market_hours as mh
 
-    market = mh.market_of(ctx.kind, ctx.asset_id) or ("equity" if ctx.kind == "equity" else "crypto")
+    market = mh.market_of(kind, asset_id)
+    if market == "equity":
+        return mh.NEW_YORK
+    t = str(asset_id or "").upper()
+    if kind == "equity" and market is None and "." in t:
+        return EXCHANGE_TZ.get(t.rsplit(".", 1)[1], "UTC")
+    return "UTC"
+
+
+def market_today(ctx) -> pd.Timestamp:
+    """The current day, midnight UTC of the date in day_zone()."""
     now = pd.Timestamp(ctx.now)
     now = now.tz_localize("UTC") if now.tzinfo is None else now
-    date = now.tz_convert(mh.NEW_YORK).date() if market != "crypto" else now.tz_convert("UTC").date()
-    return pd.Timestamp(date).tz_localize("UTC")
+    return pd.Timestamp(now.tz_convert(day_zone(ctx.kind, ctx.asset_id)).date()).tz_localize("UTC")
 
 
 def _storm(ctx, params):
