@@ -177,9 +177,8 @@ def test_plain_names_for_the_divergence_and_price_change_settings():
     assert le.display_name({"id": "price.change", "params": {"candles": 1}}) == "Price change (1 candle)"
     assert le.display_name({"id": "price.change", "params": {}}) == "Price change (7 candles)"
     import funnel_templates as ft
-    names = [ft.divergence_group("long", 1)["snapshot"]["name"], ft.divergence_group("short", 2, "intraday")["snapshot"]["name"]]
-    assert names == ["Bullish WaveTrend divergence on any of the daily to 1-hour timeframes",
-                     "Bearish WaveTrend divergence on 2+ of the 4-hour to 15-minute timeframes"]
+    names = [ft.wavetrend_group("long")["snapshot"]["name"], ft.wavetrend_group("short")["snapshot"]["name"]]
+    assert names == ["Bullish WaveTrend divergence", "Bearish WaveTrend divergence"]     # merged, 18 Dec 2026
 
 
 def test_in_the_last_n_candles_never_reaches_past_the_lookback():

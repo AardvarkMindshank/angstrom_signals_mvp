@@ -164,13 +164,25 @@ def fit_reason(signal_id: str, params: dict | None, timeframe: str, market: str,
 
 
 def misfit(doc: dict | None, market: str) -> str | None:
-    """The first reason this Set can't work for the market, or None."""
-    for ref in refs(doc or {}):
-        why = reason(ref["id"], market or "crypto")
-        if why:
-            return why
-        if (market or "crypto") == "equity" and _reads_12h(ref):   # a share's 12-hour candle is just its day
-            return t("Equities: no 12-hour candles")
+    """The first reason this Set can't work for the market, or None. A Set item that doesn't fit stops the Set; a
+    Group member that doesn't fit is only skipped (F7, 18 Dec 2026), so a Group stops the Set only when none of its
+    members fit."""
+    m = market or "crypto"
+    doc = doc or {}
+
+    def why_ref(ref):
+        return member_reason(ref["id"], ref.get("params") or {}, ref.get("timeframe") or "", m)
+    for item in doc.get("standalone") or []:
+        ref = item.get("ref") or {}
+        if ref.get("id"):
+            why = why_ref(ref)
+            if why:
+                return why
+    for g in doc.get("groups") or []:
+        members = [x.get("ref") or {} for x in (g.get("snapshot") or {}).get("members") or []]
+        whys = [why_ref(r) for r in members if r.get("id")]
+        if whys and all(whys):
+            return whys[0]
     return None
 
 

@@ -55,7 +55,9 @@ def test_the_equity_top_funnel_reads_equity_timeframes():
     for d in ("long", "short"):
         st = ft.top_funnel(d, "equity")["stages"][1]
         tfs = lambda s: [m["ref"]["timeframe"] for m in s["set_body"]["groups"][0]["snapshot"]["members"]]  # noqa
-        assert tfs(st) == ["1W", "1D", "4h", "1h"]                 # 13 Dec 2026: a Group of Divergence per timeframe
+        # 18 Dec 2026: one merged WaveTrend Group for every market; shares skip its 12-hour member (no weekly: it
+        # needs 18 months of history)
+        assert tfs(st) == ["1D", "12h", "4h", "1h"]
         assert ft.library()[st["set_source"]["provided"]] == st["set_body"]
         assert ft.kind_of(ft.top_funnel(d, "equity")["stages"]) == "top"
         assert tfs(ft.top_funnel(d, "crypto")["stages"][1]) == ["1D", "12h", "4h", "1h"]

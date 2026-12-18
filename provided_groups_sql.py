@@ -46,6 +46,12 @@ revoke all on function public.analysis_rename_config(uuid, text) from public, an
 grant execute on function public.analysis_rename_config(uuid, text) to authenticated;"""
 
 
+# Provided Groups no longer provided (18 Dec 2026: the six WaveTrend divergence Groups merged into two). Archived, so
+# they leave the Open menu; copies people made and Sets that embed them keep working.
+RETIRED = [f"starter:divergence-tf-{m}-{w}-{n}" for m, n in (("crypto", 2), ("crypto", 1), ("equity", 1))
+           for w in ("bullish", "bearish")]
+
+
 def text() -> str:
     lines = ["-- Provided Groups used by the provided Sets, and renaming your own Groups and Sets",
              "-- (written by provided_groups_sql.py; do not edit by hand). Safe to run more than once.", "", RENAME, ""]
@@ -55,6 +61,8 @@ def text() -> str:
         lines.append(f"select public.analysis_seed_starter('{alias}', $json${doc}$json$::jsonb);")
         safe = name.replace("'", "''")
         lines.append(f"update public.analysis_configs set name = '{safe}' where starter_alias = '{alias}';")
+    retired = ", ".join(f"'{a}'" for a in RETIRED)
+    lines.append(f"update public.analysis_configs set archived = true where starter_alias in ({retired});")
     return "\n".join(lines) + "\n"
 
 

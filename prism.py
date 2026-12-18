@@ -15,6 +15,7 @@ import copy
 
 import pandas as pd
 
+import group_library
 import signal_groups as sg
 
 MAX_ASSETS = 40
@@ -344,6 +345,7 @@ def _breakout_group() -> dict:
         "conditions": [{"key": "recent_up", "label": "An upward break in the last 3 daily candles",
                         "kind": "confirmation",
                         "rule": {"member": "breaks", "events": {"direction": "bullish", "within_candles": 3}}}],
+        "outcomes": group_library.breakout_labels("breaks", 3),     # 18 Dec 2026: clearer labels
     }
 
 
@@ -358,6 +360,7 @@ def provided_groups() -> dict[str, tuple[str, dict]]:
         "starter:trend-weekly": ("Trend (weekly)", _weekly("starter:trend")),
         "starter:breakout": ("Recent structure break", _breakout_group()),
         **_fast_groups(),
+        **group_library.new_groups(),     # 18 Dec 2026 (provided Groups v4, approved by Angus)
     }
 
 
@@ -374,12 +377,11 @@ def _fast_groups() -> dict[str, tuple[str, dict]]:
             short = {"ta.divergence": "rsi"}.get(signal_id, signal_id.split('.')[-1])   # aliases kept stable
             alias = f"starter:recent-{short}-{tf}-{direction}"
             out[alias] = (body["name"], body)
-    # 13 Dec 2026 (group 4): divergence across timeframes is a Group of the Divergence signal on each timeframe
-    for market_set, at_least in (("crypto", 2), ("crypto", 1), ("equity", 1)):
-        for direction in ("long", "short"):
-            body = ft.divergence_group(direction, at_least, market_set)["snapshot"]
-            word = "bullish" if direction == "long" else "bearish"
-            out[f"starter:divergence-tf-{market_set}-{word}-{at_least}"] = (body["name"], body)
+    # 18 Dec 2026: the six WaveTrend divergence Groups (13 Dec, group 4) merged into two, labelled 2+ / 1 / None
+    for direction in ("long", "short"):
+        body = ft.wavetrend_group(direction)["snapshot"]
+        word = "bullish" if direction == "long" else "bearish"
+        out[f"starter:wavetrend-{word}"] = (body["name"], body)
     return out
 
 

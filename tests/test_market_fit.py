@@ -176,7 +176,8 @@ def test_other_reasons_and_groups_and_read_only():
 
 def test_stocks_divergence_and_12_hour_timeframe():
     choices = pb.set_choices([], "u")
-    assert mf.misfit(ft.turn_shape_set("long", "4h", "crypto"), "equity") == "Equities: no 12-hour candles"
+    # 18 Dec 2026: the merged WaveTrend Group skips its 12-hour member for shares (F7), so the Set still fits
+    assert mf.misfit(ft.turn_shape_set("long", "4h", "crypto"), "equity") is None
     assert mf.misfit(ft.turn_shape_set("long", "4h", "equity"), "equity") is None
     f = fe.template("equity", "long")
     assert fe.apply_action(f, {"op": "tf", "stage": 1, "tf": "12h"}, choices, ft.library(), {}) == "Equities: no 12-hour candles"
