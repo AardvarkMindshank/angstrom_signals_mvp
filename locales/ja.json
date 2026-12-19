@@ -5297,5 +5297,8 @@
   "Add {name} to the Group": "{name}をGroupに追加",
   "Optional. A confirmation is reported as met or not met; a veto that fires makes every label Vetoed.": "任意です。確認条件は「満たす」か「満たさない」で表示されます。拒否条件が働くと、すべてのラベルが「拒否」になります。",
   "Look inside isn't available: this scan's Set couldn't be read": "中身を見ることはできません: このスキャンの Set を読み込めませんでした",
-  "Saving a platform key needs a sign-in that passed two-step. Turn on two-step in Settings › Account, then sign out and in again.": "プラットフォームのキーを保存するには、2段階認証を通過したサインインが必要です。設定 › アカウントで2段階認証をオンにし、いったんサインアウトしてから再度サインインしてください。"
+  "Saving a platform key needs a sign-in that passed two-step. Turn on two-step in Settings › Account.": "プラットフォームのキーを保存するには、2段階認証を通過したサインインが必要です。設定 › アカウントで2段階認証をオンにしてください。",
+  "Connecting a platform needs two-step sign-in. Turn it on first.": "プラットフォームを接続するには2段階認証が必要です。先にオンにしてください。",
+  "Settings › Account": "設定 › アカウント",
+  "This sign-in didn't pass two-step. Sign out and in again with your code.": "このサインインは2段階認証を通過していません。サインアウトし、コードを使って再度サインインしてください。"
 }

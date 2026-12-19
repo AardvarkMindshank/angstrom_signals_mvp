@@ -5297,5 +5297,8 @@
   "Add {name} to the Group": "Thêm {name} vào Group",
   "Optional. A confirmation is reported as met or not met; a veto that fires makes every label Vetoed.": "Không bắt buộc. Xác nhận sẽ được báo là đạt hoặc không đạt; nếu quyền phủ quyết (veto) được kích hoạt, mọi nhãn sẽ thành Vetoed.",
   "Look inside isn't available: this scan's Set couldn't be read": "Không thể xem bên trong: không đọc được Set của lần quét này",
-  "Saving a platform key needs a sign-in that passed two-step. Turn on two-step in Settings › Account, then sign out and in again.": "Lưu khóa nền tảng cần một lần đăng nhập đã qua hai bước. Bật đăng nhập hai bước trong Cài đặt › Tài khoản, rồi đăng xuất và đăng nhập lại."
+  "Saving a platform key needs a sign-in that passed two-step. Turn on two-step in Settings › Account.": "Lưu khóa nền tảng cần một lần đăng nhập đã qua hai bước. Bật đăng nhập hai bước trong Cài đặt › Tài khoản.",
+  "Connecting a platform needs two-step sign-in. Turn it on first.": "Kết nối nền tảng cần đăng nhập hai bước. Hãy bật trước.",
+  "Settings › Account": "Cài đặt › Tài khoản",
+  "This sign-in didn't pass two-step. Sign out and in again with your code.": "Lần đăng nhập này chưa qua hai bước. Hãy đăng xuất và đăng nhập lại bằng mã của bạn."
 }

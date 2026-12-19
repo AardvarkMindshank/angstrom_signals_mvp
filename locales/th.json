@@ -5297,5 +5297,8 @@
   "Add {name} to the Group": "เพิ่ม {name} ไปยัง Group",
   "Optional. A confirmation is reported as met or not met; a veto that fires makes every label Vetoed.": "ไม่บังคับ การยืนยันจะแสดงว่าตรงตามเงื่อนไขหรือไม่ตรง ถ้ามีการวีโต้เกิดขึ้น ทุกป้ายจะเป็น Vetoed",
   "Look inside isn't available: this scan's Set couldn't be read": "ดูข้างในไม่ได้: อ่าน Set ของการสแกนนี้ไม่ได้",
-  "Saving a platform key needs a sign-in that passed two-step. Turn on two-step in Settings › Account, then sign out and in again.": "การบันทึกคีย์แพลตฟอร์มต้องใช้การลงชื่อเข้าใช้ที่ผ่านสองขั้นตอน เปิดการลงชื่อเข้าใช้สองขั้นตอนใน การตั้งค่า › บัญชี แล้วออกจากระบบและลงชื่อเข้าใช้ใหม่"
+  "Saving a platform key needs a sign-in that passed two-step. Turn on two-step in Settings › Account.": "การบันทึกคีย์แพลตฟอร์มต้องใช้การลงชื่อเข้าใช้ที่ผ่านสองขั้นตอน เปิดการลงชื่อเข้าใช้สองขั้นตอนใน การตั้งค่า › บัญชี",
+  "Connecting a platform needs two-step sign-in. Turn it on first.": "การเชื่อมต่อแพลตฟอร์มต้องใช้การลงชื่อเข้าใช้สองขั้นตอน โปรดเปิดก่อน",
+  "Settings › Account": "การตั้งค่า › บัญชี",
+  "This sign-in didn't pass two-step. Sign out and in again with your code.": "การลงชื่อเข้าใช้ครั้งนี้ยังไม่ผ่านสองขั้นตอน ออกจากระบบแล้วลงชื่อเข้าใช้ใหม่ด้วยรหัสของคุณ"
 }
