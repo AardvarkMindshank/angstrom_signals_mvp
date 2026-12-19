@@ -30,6 +30,7 @@ DEMO_PATHS = {
 }
 SEARCH = "/v1/market-data/search"          # market data: no account involved
 TIMEOUT = 30
+MAX_LEVERAGE = 5                             # security review, 19 Dec 2026 (eToro allows far more)
 
 
 class LabError(Exception):
@@ -76,6 +77,42 @@ def record(user_id: str, action: str, *, request_id: str | None = None, instrume
             "order_id": order_id, "position_id": position_id, "note": note[:300]}).execute()
     except Exception as exc:
         print(f"demo lab: action not recorded ({type(exc).__name__})", flush=True)
+
+
+def claim(user_id: str, action: str, rid: str, *, instrument_id=None, symbol: str = "", sent: dict | None = None,
+          position_id=None, note: str = "") -> int:
+    """Write the order's record BEFORE sending it (security review, 19 Dec 2026): if it can't be saved, nothing is
+    sent; if this request ID was already sent, it is never sent again (eToro once opened a resent order twice). The
+    database refuses a second open or close with the same request ID (sql/2027-02-03_trading_safety.sql)."""
+    try:
+        seen = (_db().table("demo_trade_actions").select("id").eq("user_id", user_id).eq("request_id", rid)
+                .eq("action", action).limit(1).execute().data or [])
+    except Exception as exc:
+        raise LabError("not_recorded", 503) from exc
+    if seen:
+        raise LabError("already_sent", 409)
+    try:
+        got = _db().table("demo_trade_actions").insert({
+            "user_id": user_id, "action": action, "request_id": rid, "instrument_id": instrument_id,
+            "symbol": (symbol or "")[:40], "sent": sent or {}, "status": None, "reply": {},
+            "position_id": position_id, "note": ("sending · " + note)[:300]}).execute().data or []
+    except Exception as exc:
+        if "duplicate" in str(exc).lower() or "23505" in str(exc):
+            raise LabError("already_sent", 409) from exc
+        raise LabError("not_recorded", 503) from exc
+    if not got or not got[0].get("id"):
+        raise LabError("not_recorded", 503)
+    return got[0]["id"]
+
+
+def settle(row_id: int, user_id: str, action: str, *, status=None, reply=None, order_id=None, note: str = "") -> None:
+    """Fill in eToro's answer on the record claim() wrote; if that fails, add it as a new record instead."""
+    try:
+        _db().table("demo_trade_actions").update({"status": status, "reply": _trim(reply or {}), "order_id": order_id,
+                                                  "note": note[:300]}).eq("id", row_id).execute()
+    except Exception:
+        record(user_id, action, status=status, reply=reply, order_id=order_id,
+               note=(f"answer for record {row_id} · " + note)[:300])
 
 
 def _call(method: str, path: str, keys: dict, *, body: dict | None = None, params: dict | None = None,
@@ -204,7 +241,7 @@ def place(user_id: str, o: dict) -> dict:
     amount, units = _num(o.get("amount"), "amount", 0.01), _num(o.get("units"), "units", 0.000001)
     if (amount is None) == (units is None):
         raise LabError("amount_or_units")
-    lev = int(_num(o.get("leverage") or 1, "leverage", 1, 100))
+    lev = int(_num(o.get("leverage") or 1, "leverage", 1, MAX_LEVERAGE))
     kind = o.get("orderType") or "mkt"
     if kind not in ("mkt", "mit"):
         raise LabError("bad_type")
@@ -225,10 +262,11 @@ def place(user_id: str, o: dict) -> dict:
     if tp:
         body["takeProfitRate"] = tp
     rid = _rid(o.get("requestId"))
+    row = claim(user_id, "open", rid, instrument_id=inst, symbol=str(o.get("symbol") or ""), sent=body,
+                note=str(o.get("note") or ""))
     status, data, rid = _call("POST", DEMO_PATHS["order"], keys, body=body, request_id=rid)
     oid = (data or {}).get("orderId") if isinstance(data, dict) else None
-    record(user_id, "open", request_id=rid, instrument_id=inst, symbol=str(o.get("symbol") or ""), sent=body,
-           status=status, reply=data, order_id=oid, note=str(o.get("note") or ""))
+    settle(row, user_id, "open", status=status, reply=data, order_id=oid, note=str(o.get("note") or ""))
     _touch(user_id, status)
     _check(status, data)
     return {"status": status, "reply": data, "requestId": rid}
@@ -271,12 +309,13 @@ def close(user_id: str, position_id: int, o: dict) -> dict:
     units = _num(o.get("units"), "units", 0.000001)
     body = {"InstrumentID": inst, **({"UnitsToDeduct": units} if units else {})}
     name = "documented"
-    status, data, rid = _call("POST", DEMO_PATHS["close"].format(id=int(position_id)), keys, body=body,
-                              request_id=_rid(o.get("requestId")))
+    rid = _rid(o.get("requestId"))
+    what = "whole position" if not units else "part of the position"
+    row = claim(user_id, "close", rid, instrument_id=inst, symbol=str(o.get("symbol") or ""), sent=body,
+                position_id=int(position_id), note=what)
+    status, data, rid = _call("POST", DEMO_PATHS["close"].format(id=int(position_id)), keys, body=body, request_id=rid)
     ofc = (data or {}).get("orderForClose") or {} if isinstance(data, dict) else {}
-    record(user_id, "close", request_id=rid, instrument_id=inst, symbol=str(o.get("symbol") or ""), sent=body,
-           status=status, reply=data, order_id=ofc.get("orderID"), position_id=int(position_id),
-           note="whole position" if not units else "part of the position")
+    settle(row, user_id, "close", status=status, reply=data, order_id=ofc.get("orderID"), note=what)
     _touch(user_id, status)
     _check(status, data)
     return {"status": status, "reply": data, "requestId": rid, "shape": name}
@@ -293,7 +332,8 @@ def cancel(user_id: str, order_id: int) -> dict:
 
 
 def _rid(v) -> str:
-    """The page's own request id (so a resend can test eToro's duplicate protection), or a new one."""
+    """The page's own request id (a resend with the same id is refused by claim(): look the order up instead), or a
+    new one."""
     try:
         return str(uuid.UUID(str(v)))
     except (TypeError, ValueError):

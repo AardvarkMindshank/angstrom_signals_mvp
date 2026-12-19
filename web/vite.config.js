@@ -1,7 +1,9 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { execSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 // The MarketNavi app: a static site, built and copied to HostGator by .github/workflows/deploy-new-app.yml. Built
@@ -37,8 +39,26 @@ const stamp = { name: "build-stamp", generateBundle() {
   this.emitFile({ type: "asset", fileName: "releases.json", source: JSON.stringify(REL) });
 } };
 
+// 🛡️ Content-Security-Policy (security review, 19 Dec 2026): scripts only from this site, plus the page's own inline
+// scripts by their exact hash (worked out from the built page, so a change to them can't be forgotten); no plugins, no
+// framing by other sites, no <base> tricks. Data, images and styles stay open (many hosts: the database, the data
+// service, coin logos, fonts). Appended to the built .htaccess; tests/test_csp.py checks it.
+let outDir = "dist";
+const csp = { name: "csp-header", configResolved(c) { outDir = c.build.outDir; }, closeBundle() {
+  // every built page's inline scripts (index.html, tiktok-callback.html and any other page the folder serves)
+  const pages = readdirSync(outDir).filter((f) => f.endsWith(".html"));
+  const hashes = [...new Set(pages.flatMap((f) => [...readFileSync(join(outDir, f), "utf8")
+    .matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)]
+    .map((m) => `'sha256-${createHash("sha256").update(m[1], "utf8").digest("base64")}'`)))];
+  const policy = ["script-src 'self' " + hashes.join(" "), "object-src 'none'", "base-uri 'self'", "frame-ancestors 'self'",
+    "form-action 'self'"].join("; ");
+  const file = join(outDir, ".htaccess");
+  const was = readFileSync(file, "utf8");
+  writeFileSync(file, was + `\n<IfModule mod_headers.c>\n  Header always set Content-Security-Policy "${policy}"\n  Header always set X-Content-Type-Options "nosniff"\n  Header always set Referrer-Policy "strict-origin-when-cross-origin"\n</IfModule>\n`);
+} };
+
 export default defineConfig({
-  plugins: [react(), stamp],
+  plugins: [react(), stamp, csp],
   define: { __BUILD__: JSON.stringify(BUILD), __VERSION__: JSON.stringify(VERSION), __BUILD_NO__: JSON.stringify(NUMBER),
     __COMMIT__: JSON.stringify(COMMIT), __BUILT_AT__: JSON.stringify(BUILT_AT) },
   base: process.env.VITE_BASE || "/new/",

@@ -20,8 +20,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7
         with:
           python-version: "3.12.15"
       - name: Install
@@ -29,22 +29,24 @@ jobs:
           python -m pip install --upgrade pip
           pip install --no-deps -r requirements-research.lock
           pip install pytest
+      - name: ffmpeg (the daily video's audio checks use it, as in tests.yml)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: Tests (required)
         run: |
           mkdir -p out
           set +e
-          python -m pytest -q -rs > out/tests.txt 2>&1
+          python -m pytest -q -rfEs > out/tests.txt 2>&1
           code=$?
           set -e
           echo "exit=$code" >> out/tests.txt
-          tail -40 out/tests.txt >> "$GITHUB_STEP_SUMMARY"
+          tail -40 out/tests.txt | tee -a "$GITHUB_STEP_SUMMARY"   # in the log too: the summary isn't readable from the API
           exit $code
       - name: Save to reports branch
         if: always() && inputs.publish
         run: bash .github/scripts/save_to_reports.sh "ci/v2/$(date -u +%Y-%m-%d_%H%M)_${GITHUB_SHA::7}_tests" out/tests.txt
       - name: Upload results
         if: always() && !inputs.publish
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4  # v5
         with:
           name: tests
           path: out/
@@ -56,8 +58,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7
         with:
           python-version: "3.12.15"
       - name: Install
@@ -142,7 +144,7 @@ jobs:
         run: bash .github/scripts/save_to_reports.sh "ci/v2/$(date -u +%Y-%m-%d_%H%M)_${GITHUB_SHA::7}_chart" out/*
       - name: Upload results
         if: always() && !inputs.publish
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4  # v5
         with:
           name: chart
           path: out/
@@ -162,8 +164,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 150
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7
         with:
           python-version: "3.12.15"
       - name: Install
@@ -174,8 +176,9 @@ jobs:
       - name: Frozen development prices
         run: |
           git fetch --depth=1 origin reports
-          git checkout FETCH_HEAD -- data/prices
+          git checkout FETCH_HEAD -- data/prices data/prices_1h
           mv data/prices prices
+          mv data/prices_1h prices_1h     # real crypto 1h/4h, next to prices (replay_certify.datasets; cut on read)
           git rev-parse FETCH_HEAD > out/reports_commit.txt
       - name: Certification suite (required)
         run: |
@@ -207,7 +210,7 @@ jobs:
         run: bash .github/scripts/save_to_reports.sh "ci/v2/$(date -u +%Y-%m-%d_%H%M)_${GITHUB_SHA::7}_replay" out/*
       - name: Upload results
         if: always() && !inputs.publish
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4  # v5
         with:
           name: replay
           path: out/
@@ -217,8 +220,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7
         with:
           python-version: "3.12.15"
       - name: Install
@@ -229,8 +232,9 @@ jobs:
       - name: Frozen prices (development rows are cut when read)
         run: |
           git fetch --depth=1 origin reports
-          git checkout FETCH_HEAD -- data/prices
+          git checkout FETCH_HEAD -- data/prices data/prices_1h
           mv data/prices prices
+          mv data/prices_1h prices_1h     # real crypto 1h/4h, next to prices (replay_certify.datasets; cut on read)
       - name: Overlap check (required)
         run: python v2_overlap.py --prices prices --out out
       - name: End-to-end smoke check (required)
@@ -255,7 +259,7 @@ jobs:
         run: bash .github/scripts/save_to_reports.sh "ci/v2/$(date -u +%Y-%m-%d_%H%M)_${GITHUB_SHA::7}_overlap" out/*
       - name: Upload results
         if: always() && !inputs.publish
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4  # v5
         with:
           name: overlap
           path: out/

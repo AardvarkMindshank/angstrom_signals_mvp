@@ -5314,5 +5314,10 @@
   "Showing the whole map: open a Group, Set or funnel to see only what is linked to it": "正在显示完整地图：打开一个 Group、Set 或漏斗，即可只看与它相关的内容",
   "See what the open item is built from and what uses it": "查看已打开项目由什么组成、被哪些地方使用",
   "Open a Group, Set or funnel to see it on the map": "打开一个 Group、Set 或漏斗，即可在地图上查看",
-  "Tap a Group, Set or funnel to open it; tap a signal to see what uses it.": "点按 Group、Set 或漏斗即可打开；点按信号可查看哪些地方使用它。"
+  "Tap a Group, Set or funnel to open it; tap a signal to see what uses it.": "点按 Group、Set 或漏斗即可打开；点按信号可查看哪些地方使用它。",
+  "Saving a platform key needs a sign-in that passed two-step. Turn on two-step in Settings › Account.": "保存平台密钥需要通过两步登录的登录。请在 设置 › 账户 中开启两步登录。",
+  "Connecting a platform needs two-step sign-in. Turn it on first.": "连接平台需要两步登录。请先开启。",
+  "Settings › Account": "设置 › 账户",
+  "This sign-in didn't pass two-step. Sign out and in again with your code.": "本次登录未通过两步验证。请退出后用验证码重新登录。",
+  "Couldn't check two-step just now. Please try again in a minute.": "暂时无法检查两步登录。请稍后再试。"
 }

@@ -5314,5 +5314,10 @@
   "Showing the whole map: open a Group, Set or funnel to see only what is linked to it": "Carte entière affichée : ouvrez un Group, un Set ou un entonnoir pour ne voir que ce qui y est lié",
   "See what the open item is built from and what uses it": "Voir de quoi l'élément ouvert est fait et ce qui l'utilise",
   "Open a Group, Set or funnel to see it on the map": "Ouvrez un Group, un Set ou un entonnoir pour le voir sur la carte",
-  "Tap a Group, Set or funnel to open it; tap a signal to see what uses it.": "Touchez un Group, un Set ou un entonnoir pour l'ouvrir ; touchez un signal pour voir ce qui l'utilise."
+  "Tap a Group, Set or funnel to open it; tap a signal to see what uses it.": "Touchez un Group, un Set ou un entonnoir pour l'ouvrir ; touchez un signal pour voir ce qui l'utilise.",
+  "Saving a platform key needs a sign-in that passed two-step. Turn on two-step in Settings › Account.": "Enregistrer une clé de plateforme demande une connexion validée en deux étapes. Activez la connexion en deux étapes dans Paramètres › Compte.",
+  "Connecting a platform needs two-step sign-in. Turn it on first.": "Connecter une plateforme demande la connexion en deux étapes. Activez-la d'abord.",
+  "Settings › Account": "Paramètres › Compte",
+  "This sign-in didn't pass two-step. Sign out and in again with your code.": "Cette connexion n'est pas passée par les deux étapes. Déconnectez-vous et reconnectez-vous avec votre code.",
+  "Couldn't check two-step just now. Please try again in a minute.": "Impossible de vérifier la connexion en deux étapes pour l'instant. Réessayez dans une minute."
 }

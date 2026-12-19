@@ -5314,5 +5314,10 @@
   "Showing the whole map: open a Group, Set or funnel to see only what is linked to it": "Đang hiện toàn bộ bản đồ: mở một Group, Set hoặc phễu để chỉ xem những gì liên kết với nó",
   "See what the open item is built from and what uses it": "Xem mục đang mở được tạo từ gì và được dùng ở đâu",
   "Open a Group, Set or funnel to see it on the map": "Mở một Group, Set hoặc phễu để xem trên bản đồ",
-  "Tap a Group, Set or funnel to open it; tap a signal to see what uses it.": "Chạm vào Group, Set hoặc phễu để mở; chạm vào tín hiệu để xem nó được dùng ở đâu."
+  "Tap a Group, Set or funnel to open it; tap a signal to see what uses it.": "Chạm vào Group, Set hoặc phễu để mở; chạm vào tín hiệu để xem nó được dùng ở đâu.",
+  "Saving a platform key needs a sign-in that passed two-step. Turn on two-step in Settings › Account.": "Lưu khóa nền tảng cần một lần đăng nhập đã qua hai bước. Bật đăng nhập hai bước trong Cài đặt › Tài khoản.",
+  "Connecting a platform needs two-step sign-in. Turn it on first.": "Kết nối nền tảng cần đăng nhập hai bước. Hãy bật trước.",
+  "Settings › Account": "Cài đặt › Tài khoản",
+  "This sign-in didn't pass two-step. Sign out and in again with your code.": "Lần đăng nhập này chưa qua hai bước. Hãy đăng xuất và đăng nhập lại bằng mã của bạn.",
+  "Couldn't check two-step just now. Please try again in a minute.": "Hiện chưa kiểm tra được đăng nhập hai bước. Vui lòng thử lại sau một phút."
 }

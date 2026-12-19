@@ -3584,3 +3584,5 @@ html.night .funbell.lit { background: rgba(224,165,38,.15); border-color: rgba(2
   .mapwrap .mapnode.on { color: var(--ang-surface); }
   .mapphone, .mapfull button { -webkit-tap-highlight-color: transparent; }
 }
+/* a text link with a 44px tall tap area on phones, looking unchanged (UI review, 19 Dec 2026) */
+@media (max-width: 900px) { a.tap44 { display: inline-block; padding: 14px 0; margin: -14px 0; } }
