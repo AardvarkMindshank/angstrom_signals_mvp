@@ -9,7 +9,7 @@ the background worker). A provider without a key is shown but can't be picked. K
     claude     ANTHROPIC_API_KEY    claude-sonnet-5-5         (ANTHROPIC_MODEL)
     grok       XAI_API_KEY          grok-4.3                  (XAI_CHAT_MODEL)
     chatgpt    OPENAI_API_KEY       gpt-6-astra               (OPENAI_MODEL)
-    gemini     GEMINI_API_KEY       gemini-4-argon            (GEMINI_MODEL)
+    gemini     GEMINI_API_KEY       gemini-pro-latest         (GEMINI_MODEL; Google's alias for its newest Pro model)
 
 Uses:
 - navigator: the ✨ AI Navigator and Today's AI Passage Plan. Each person picks theirs (account setting ai_navigator);
@@ -83,7 +83,7 @@ PROVIDERS = {
     "chatgpt": {"name": "ChatGPT", "maker": "OpenAI", "env": "OPENAI_API_KEY", "model_env": "OPENAI_MODEL",
                 "model": "gpt-6-astra", "images": True, "keys_at": "https://platform.openai.com/api-keys"},
     "gemini": {"name": "Gemini", "maker": "Google", "env": "GEMINI_API_KEY", "model_env": "GEMINI_MODEL",
-               "model": "gemini-4-argon", "images": True, "keys_at": "https://aistudio.google.com/apikey"},
+               "model": "gemini-pro-latest", "images": True, "keys_at": "https://aistudio.google.com/apikey"},
 }
 
 USES = {   # key: (label, default provider, who chooses, help)
@@ -262,6 +262,8 @@ def chat(provider: str, system, messages: list[dict], max_tokens: int = 2500, po
         data = _check(post(URLS["gemini"].format(model=m), timeout=timeout,
                            headers={"x-goog-api-key": k, "Content-Type": "application/json"},
                            data=json.dumps(body)), provider)
+        if data.get("modelVersion") and data["modelVersion"] != m:
+            print(f"Gemini: asked for {m}, served by {data['modelVersion']}")   # which model the alias reached
         cand = (data.get("candidates") or [{}])[0]
         text = "".join(p.get("text", "") for p in (cand.get("content") or {}).get("parts") or []
                        if not p.get("thought"))
