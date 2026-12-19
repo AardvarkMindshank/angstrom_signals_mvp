@@ -36,7 +36,7 @@ function AdminDot() {
 }
 // Opening a page marks it as seen.
 function SeenPage({ page }) {
-  useEffect(() => { if (["snapshot", "journal", "admin"].includes(page)) { const t = setTimeout(() => seen(page), 2000); return () => clearTimeout(t); } }, [page]);
+  useEffect(() => { if (["snapshot", "journal"].includes(page)) { const t = setTimeout(() => seen(page), 2000); return () => clearTimeout(t); } }, [page]);
   return null;
 }
 // Each page loads when first opened (the Snapshot, the usual first page, comes with the app).
