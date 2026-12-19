@@ -7,6 +7,8 @@ Agreed work that is not built yet, so nothing gets forgotten between sessions. N
 - iPhone SE portrait: the Connect a platform strip runs 16 px past its card (Kraken), and the Journal tab bar cuts
   off "Review".
 - Radar: a scan running your own Set shows the Set's name on the map strip but not what it's built from.
+- Pro chart Ladder helper on phones: buttons 32 px, number boxes 38 px, the depth slider and "Show on chart" box 16 px
+  (need 44 px). Also rename its "Stop" to "Safety exit" app-wide when the trade ticket is built (docs/design/trade.md).
 
 ## Canvas: the signal map as a strip along the bottom (Angus, 19 Dec 2026: "will transform the usability of Canvas")
 Build after the settings-model release to main. Mock-up first, from the real Canvas page, through the UI reviewer.
