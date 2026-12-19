@@ -331,7 +331,23 @@ def set_screen(db, uid: str, model_raw, lang: str) -> dict:
     with i18n.using(lang):
         _, choices = _set_context(db, uid)
         model = ls.clean_model(model_raw or ls.empty_model(), choices)
-        return ls.state_for_screen(model, choices)
+        out = ls.state_for_screen(model, choices)
+        out["map_up"] = set_map_up(model, choices)
+        return out
+
+
+def set_map_up(model: dict, choices: dict) -> list:
+    """What a Set is built from, for Canvas's map strip: provided Groups and signals by map id, your own Groups by
+    name ({"name": ...})."""
+    up = []
+    for g in model.get("groups") or []:
+        c = choices.get(g.get("source")) or {}
+        alias = str((c.get("provenance") or {}).get("source_config") or "")
+        if c.get("owner") == "starter":
+            up.append("g:" + alias.split(":", 1)[-1])
+        elif c:
+            up.append({"name": c.get("name") or ""})
+    return up + ["s:" + m["id"] for m in model.get("standalone") or [] if m.get("id")]
 
 
 def set_save(db, uid: str, model_raw, source_id, expected, lang: str) -> dict:

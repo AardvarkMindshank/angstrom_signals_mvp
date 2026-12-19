@@ -747,6 +747,14 @@ def lattice_group_static(lang: str = Query("en", max_length=8), who: Member = De
     return hit if hit is not None else _lattice_static.put((who.id, lang), lat.group_static(who.db, who.id, lang))
 
 
+@app.get("/lattice/map")
+def lattice_map(lang: str = Query("en", max_length=8), who: Member = Depends(member)):
+    """Canvas's map strip: signals → provided Groups → Sets → funnels, with every link (signal_map.py)."""
+    import signal_map
+
+    return signal_map.translated(lang)
+
+
 @app.get("/lattice/{kind}/sources")
 def lattice_sources(kind: str, lang: str = Query("en", max_length=8), who: Member = Depends(member)):
     from service import lattice as lat
