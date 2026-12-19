@@ -2,6 +2,34 @@
 
 Agreed work that is not built yet, so nothing gets forgotten between sessions. Newest first.
 
+## Positions in the tables, watchlist and price alerts (Angus, 19 Dec 2026: "Yes to all"; trader-checked)
+Mock-ups first (from the real pages, through the UI and trader reviews), after security-fixes and canvas-map merge.
+- **My positions mode** (briefcase icon) on each market's Signals table, beside My Watchlist and Dynamic funnel: held
+  assets with the member's chosen columns plus Long/short, Profit or loss %, At risk (loss if the stop is hit, as % of
+  the account; red "No stop" when none) and Stop distance in daily moves (ATR). Days held, if shown, counts from the
+  first buy and says so. Per market because the readings differ; the all-assets money view stays in Trade Log ›
+  Open now, and each links to the other. Ties in with the 7 Dec "Positions tab" ideas below.
+- **Open now fix:** add Long/short, and read profit, stop distance and the trend reading against it (a green
+  "Up-trend" on a short is bad news).
+- **Watchlist = what you choose to watch.** First make every job that reads "your assets" (alerts, digest,
+  briefing, scans, dividend and insight alerts, Ripples) read watchlist plus positions, with no double alerts. Then
+  retire "Add my open positions to my watchlist" and offer once: "Remove the N assets that were added
+  automatically". Buying never removes from the watchlist, selling never adds; held rows show a briefcase marker.
+- **Price alerts** (fix_plan item 14). Set from a bell on each table row (Signals tables, Open now), the asset page,
+  or by dragging a line on the Pro chart; listed, edited and deleted in Alerts under a new "Price" kind.
+  - A level; "rises to" or "falls to" worked out from the price when set; fires once then switches off (option:
+    repeat, re-arming only after price moves back); optional note; the alert shows when it was set and the price
+    then; very old alerts are flagged. One-tap suggested levels: nearest support/resistance, 1 and 2 daily moves.
+  - Also "moves more than X% today".
+  - Checked on each price pass against the high and low since the last check. Only assets the app already prices.
+    Says which price it uses (ours, not the platform's). Shares: if price opened past the level, "opened below
+    102.4", not "reached". Promise a speed per market only once timed runs are reliable (fix_plan item 2).
+  - Automatic for positions, nothing to set: "Your stop was hit" with the fill price; "Nearing a ladder order";
+    "Nearing the forced close" with leverage, only when the platform gives the figure. "Nearing your stop" is off by
+    default (noisy, tempts widening stops); when on, it says "No action needed: your stop is on the platform."
+  - Not instant and not protection: the stop resting on the platform protects the money. Existing alert channels
+    and limits.
+
 ## Small UI fixes found in reviews (19 Dec 2026)
 - One arrow style everywhere for menu paths: "Settings ›" (26 places) vs "Settings →" (19), e.g. Admin › Demo Lab.
 - iPhone SE portrait: the Connect a platform strip runs 16 px past its card (Kraken), and the Journal tab bar cuts
