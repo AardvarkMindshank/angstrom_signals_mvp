@@ -103,3 +103,43 @@ def test_the_dollar_index_keeps_new_yorks_calendar():
     assert ph.check(row, now) == []
     row["asset_key"] = "Stock|SAP.DE"                                  # a European listing still expects every weekday
     assert any("missing 2026-11-26" in x for x in ph.check(row, now))
+
+
+# 19 Dec 2026: the probe tries other ranges and the next contracts itself when the daily series is short
+def test_next_contracts_names_months_with_the_exchange():
+    from datetime import date
+
+    from price_health import next_contracts
+
+    assert next_contracts("CC=F", "NYB", today=date(2026, 12, 19), months=3) == ["CCF27.NYB", "CCG27.NYB", "CCH27.NYB"]
+    assert next_contracts("AAPL", "NMS", today=date(2026, 12, 19)) == []
+    assert next_contracts("CC=F", None, today=date(2026, 12, 19)) == []
+
+
+def test_probe_ranges_reports_each_try_and_survives_errors():
+    from datetime import date
+
+    import pandas as pd
+
+    from price_health import PROBE_RANGES, probe_ranges
+
+    class FakeTicker:
+        history_metadata = {"exchangeName": "NYB"}
+
+        def __init__(self, sym):
+            self.sym = sym
+
+        def history(self, **kw):
+            if self.sym == "CCG27.NYB":
+                raise ValueError("no such contract")
+            if self.sym == "CC=F" and kw.get("interval") != "1h":
+                return pd.DataFrame({"Close": [5595.0]}, index=pd.to_datetime(["2026-12-18"]))
+            return pd.DataFrame({"Close": [1.0, 2.0]}, index=pd.to_datetime(["2026-12-17", "2026-12-18"]))
+
+    class FakeYF:
+        Ticker = FakeTicker
+
+    lines = probe_ranges(FakeYF, "CC=F", today=date(2026, 12, 19))
+    assert len(lines) == len(PROBE_RANGES) + 6
+    assert "1 rows" in lines[0] and "2 rows" in lines[len(PROBE_RANGES) - 1]
+    assert any("CCG27.NYB: ValueError" in line for line in lines)

@@ -307,6 +307,49 @@ def to_tell(report: dict, now: datetime) -> dict:
     return {**report, "problems": probs}
 
 
+# 19 Dec 2026: Yahoo's daily series for cocoa futures (CC=F) came back as one row for every range while its hourly bars
+# and the single contracts were fine. Telling that apart took a throwaway branch (which the daily check can't delete);
+# the probe now tries the other ranges, the hourly bars and the next contracts itself when the daily series is short.
+PROBE_RANGES = ({"period": "1y"}, {"period": "max"}, {"start": "2026-01-01"}, {"period": "1y", "interval": "1wk"},
+                {"period": "1mo", "interval": "1h"})
+_MONTH_CODES = "FGHJKMNQUVXZ"
+
+
+def next_contracts(ticker: str, exchange: str | None, today=None, months: int = 6) -> list[str]:
+    """For a continuous future such as CC=F, the contracts of the next `months` months as Yahoo names them (CCH27.NYB:
+    root, month code, year, the exchange Yahoo gives for the continuous ticker). Months a market doesn't trade return
+    nothing, which the probe shows as 0 rows."""
+    if not ticker.endswith("=F") or not exchange:
+        return []
+    root = ticker[:-2]
+    today = today or datetime.now(timezone.utc).date()
+    out, y, m = [], today.year, today.month
+    for _ in range(months):
+        m += 1
+        if m > 12:
+            y, m = y + 1, 1
+        out.append(f"{root}{_MONTH_CODES[m - 1]}{y % 100:02d}.{exchange}")
+    return out
+
+
+def probe_ranges(yf, ticker: str, today=None) -> list[str]:
+    """When the daily series is short: what other ranges, the hourly bars and the next contracts give (market data)."""
+    lines = []
+    try:
+        exchange = (yf.Ticker(ticker).history_metadata or {}).get("exchangeName")
+    except Exception:
+        exchange = None
+    for label, sym, kw in [(str(kw), ticker, kw) for kw in PROBE_RANGES] + \
+            [(alt, alt, {"period": "1mo"}) for alt in next_contracts(ticker, exchange, today)]:
+        try:
+            h = yf.Ticker(sym).history(**kw)
+            last = f", last {h.index[-1]}, close {h['Close'].iloc[-1]}" if len(h) else ""
+            lines.append(f"  TRY {label}: {len(h)} rows{last}")
+        except Exception as exc:
+            lines.append(f"  TRY {label}: {type(exc).__name__} {str(exc)[:120]}")
+    return lines
+
+
 def probe(supabase, ticker: str) -> None:
     """What the price source gives for one stock right now, beside what is stored (market data only)."""
     import yfinance as yf
@@ -315,6 +358,9 @@ def probe(supabase, ticker: str) -> None:
     raw = yf.Ticker(ticker).history(period="1mo")
     print(f"Source rows for {ticker}: {len(raw)}; last 5:")
     print(raw.tail(5)[["Open", "Close", "Volume"]].to_string())
+    if len(raw) < 15:
+        for line in probe_ranges(yf, ticker):
+            print(line)
     try:                                          # the same source's finer bars and quote, when its daily row is blank
         t = yf.Ticker(ticker)
         fine = t.history(period="5d", interval="5m", prepost=False)
