@@ -174,8 +174,9 @@ jobs:
       - name: Frozen development prices
         run: |
           git fetch --depth=1 origin reports
-          git checkout FETCH_HEAD -- data/prices
+          git checkout FETCH_HEAD -- data/prices data/prices_1h
           mv data/prices prices
+          mv data/prices_1h prices_1h     # real crypto 1h/4h, next to prices (replay_certify.datasets; cut on read)
           git rev-parse FETCH_HEAD > out/reports_commit.txt
       - name: Certification suite (required)
         run: |
@@ -229,8 +230,9 @@ jobs:
       - name: Frozen prices (development rows are cut when read)
         run: |
           git fetch --depth=1 origin reports
-          git checkout FETCH_HEAD -- data/prices
+          git checkout FETCH_HEAD -- data/prices data/prices_1h
           mv data/prices prices
+          mv data/prices_1h prices_1h     # real crypto 1h/4h, next to prices (replay_certify.datasets; cut on read)
       - name: Overlap check (required)
         run: python v2_overlap.py --prices prices --out out
       - name: End-to-end smoke check (required)
