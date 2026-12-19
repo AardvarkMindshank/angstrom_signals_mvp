@@ -69,6 +69,26 @@ navigator x2, funnel_editor x2, what_followed, service, provided_library, adviso
 8. Translations, catalogue doc, live_golden fixture, perspectives test, full suite, QA + UI review, code review,
    security review (migration), certification once, rebase/push main, rebuild-batch-c, SQL link to Angus.
 
+## Coin list frozen, 19 Dec 2026
+Build 4 is the research coin list: GitHub run 50436680283, commit 052b7c3a, reports branch
+coin_list/2026-12-19_0521/coin_list/, coin_list.json sha256
+c0fa152438cd5f707b10f6a2ec334da7fb7fd3705bf83e8ac8b3079e4c52b3b3. Quant and trader reviews: GO, no must-fix.
+Full top 100 from 2020-09; months before that hold every coin that met the rules (few USDT pairs then).
+- MAP CHECK "review" lines, all reviewed (trader): AGI→AGIX and BQX→VGX have no prices on one side (no effect);
+  BZRX→OOKI, GAL→G and VIDT step in months the coin wasn't listed (no effect); MC→BEAMX +53% in 2023-11 is BEAM's
+  real November 2023 rally. Large "ok" steps GXS→REI −33% (2022-04) and BTT→BTTC −25% (Jan 2022) are real moves.
+- FIRO 2021-02 judged on daily rules only: its XZC→FIRO swap (pause 26–28 Jan, edge days 25 and 29 Jan) leaves
+  48 of the look-back week's hours, under the 84 needed.
+Rules every study using the list must follow (design checklist):
+- Swap pauses are found from later data (a new pair within 21 days), not from announcements: say so in the write-up.
+- Never carry a held position's price across a halt (coins.*.halts: LUNA-OLD, FTT, CVC, KEY).
+- Don't enter a coin whose last trading day falls in the month's first days (AGIX and OCEAN in 2024-07 merged into
+  FET on 1 Jul); model a merged coin's exit at its last day.
+- Exits on delisting: use the announcement date where recorded; BTCST has none, so use its last trading day.
+- BZRX→OOKI's switch step (2.03) is over the review limit: drop that day or report with and without it.
+- A FAILED date keeps a coin out of later lists; it is not an exit signal for a coin already held.
+Code since the freeze: the spin-off join no longer uses pandas' deprecated rsuffix (same result).
+
 ## Status, 19 Dec 2026 (early hours UTC)
 Steps 1–6 built (step 4 needed no migration: chart and direction live in each scan's and stage's saved JSON).
 Reviews done and their fixes in:

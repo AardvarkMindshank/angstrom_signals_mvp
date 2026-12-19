@@ -290,7 +290,7 @@ def with_spinoffs(daily: dict[str, pd.DataFrame], symbol_map: list) -> tuple[lis
         if a is None or b is None or a.empty or b.empty:
             notes.append(f"SPIN-OFF {old}: no {kept} or {spun} USDT prices, ratio left at the map's")
             continue
-        both = a[["close"]].join(b[["close"]], rsuffix="_spun", how="inner")
+        both = a[["close"]].join(b[["close"]].rename(columns={"close": "close_spun"}), how="inner")
         both = both[(both["close"] > 0) & (both["close_spun"] > 0)]
         if both.empty:
             notes.append(f"SPIN-OFF {old}: {kept} and {spun} never closed on the same day, ratio left at the map's")
