@@ -34,14 +34,14 @@ ASSETS = [("crypto", "alpha", "Alpha"), ("crypto", "beta", "Beta"), ("crypto", "
 
 def test_demo_sets_are_valid_scannable_and_leave_the_starters_untouched():
     before = {a: sg.content_sha256(sg.starter(a)) for a in sg.STARTERS}
-    for doc in prism.demo_sets().values():
+    for doc in prism.legacy_sets().values():
         assert sg.validate_set(doc) == [] and sg.scannable(doc)
     assert {a: sg.content_sha256(sg.starter(a)) for a in sg.STARTERS} == before
     assert "outcomes" not in sg.starter("starter:trend")
 
 
 def test_run_now_gives_one_row_per_asset_consistent_with_the_group_scores():
-    doc = prism.demo_sets()["demo:agree"]
+    doc = prism.legacy_sets()["demo:agree"]
     rows = prism.run_now(doc, ASSETS, live_context=_live())
     assert [r["asset"] for r in rows] == ["Alpha", "Beta", "Gamma"]
     for r in rows:
@@ -58,7 +58,7 @@ def test_run_now_gives_one_row_per_asset_consistent_with_the_group_scores():
 
 
 def test_missing_sentiment_gives_unknown_or_a_definite_no_never_a_guess():
-    doc = prism.demo_sets()["demo:entry"]
+    doc = prism.legacy_sets()["demo:entry"]
     for r in prism.run_now(doc, ASSETS, live_context=_live()):
         assert r["lines"]["decision.rule.all[2]"].startswith("?")       # sentiment line undecided
         if r["answer"] == "no":
@@ -89,12 +89,12 @@ def test_reasons_in_plain_words():
 
 
 def test_sets_without_a_decision_and_too_many_assets_are_refused():
-    plain = copy.deepcopy(prism.demo_sets()["demo:agree"])
+    plain = copy.deepcopy(prism.legacy_sets()["demo:agree"])
     del plain["decision"]
     with pytest.raises(ValueError, match="no decision"):
         prism.run_now(plain, ASSETS, live_context=_live())
     with pytest.raises(ValueError, match="At most"):
-        prism.run_now(prism.demo_sets()["demo:agree"], ASSETS * 20, live_context=_live())
+        prism.run_now(prism.legacy_sets()["demo:agree"], ASSETS * 20, live_context=_live())
 
 
 def test_a_refused_reconstruction_is_reported_for_that_asset_only():
@@ -104,7 +104,7 @@ def test_a_refused_reconstruction_is_reported_for_that_asset_only():
                 raise RuntimeError("no candles before that date")
             return _live()(kind, asset_id)
 
-    rows = prism.run_now(prism.demo_sets()["demo:agree"], ASSETS, live_context=None,
+    rows = prism.run_now(prism.legacy_sets()["demo:agree"], ASSETS, live_context=None,
                          replay=(Run(), pd.Timestamp("2024-06-01", tz="UTC")))
     beta = next(r for r in rows if r["asset"] == "Beta")
     assert beta["reason"].startswith("Not evaluated") and beta["path"].startswith("Reconstruction as of 01 Jun 2024")

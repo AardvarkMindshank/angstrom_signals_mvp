@@ -433,8 +433,8 @@ starter keep working, and built-in alerts that are on keep running.
         _training.link(st, "02-signals", key="tv_lat_02")
         st.markdown(t("""
 **🧩 Signal Groups: your own reading.** Combine signals into one score from -100 to +100, then give it labels.
-- Start from a starter Group (📈 Trend, 🎯 Stretch, 🔊 Flow, Trend agreement and Reversal evidence; the
-  dashboard's three readings *are* these starter Groups) or a new one. Drag signals in, or tap **+** on a phone or
+- Start from a starter Group (📈 Trend, 🎯 Stretch, 🔊 Flow and the other provided Groups; the
+  dashboard's three readings *are* the first three) or a new one. Drag signals in, or tap **+** on a phone or
   tablet.
 - Each signal is **Score** (counts towards the score), **Condition** (used only in the rules), **Levels**
   (price levels for later strategies) or **Context** (shown alongside, changes nothing).

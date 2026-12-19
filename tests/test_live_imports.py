@@ -12,7 +12,7 @@ def block(name, *a, **k):
     return real(name, *a, **k)
 builtins.__import__ = block
 import perspectives, prism, prism_board, what_followed
-for key, doc in prism.demo_sets().items():
+for key, doc in prism.legacy_sets().items():
     perspectives.evidence(doc, key)
 print('ok')
 """

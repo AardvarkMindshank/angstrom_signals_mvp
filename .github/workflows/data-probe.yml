@@ -34,3 +34,6 @@ jobs:
         run: |
           pip install -q pandas requests yfinance
           python binance_compare.py | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Coin-list rebuild, step 0 (archive keeps delisted pairs?)
+        run: |
+          python .github/scripts/coin_archive_check.py | tee -a "$GITHUB_STEP_SUMMARY"

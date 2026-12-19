@@ -17,7 +17,7 @@ from tests.test_prism_scans import FakeStore, _evaluator
 ROOT = Path(__file__).resolve().parent.parent
 NOW = pd.Timestamp("2026-11-06 03:00", tz="UTC")
 ASSETS = [("crypto", "bitcoin", "Bitcoin"), ("crypto", "solana", "Solana"), ("equity", "COIN", "Coinbase (COIN)")]
-SET_DOC = prism.demo_sets()["demo:agree"]
+SET_DOC = prism.legacy_sets()["demo:agree"]
 
 
 def _saved(versions=(1, 2)):
@@ -52,7 +52,7 @@ def test_a_scan_card_shows_summary_details_and_an_update_badge():
             {"market": "crypto", "cutoff": "2026-11-05T00:00:00+00:00", "status": "failed", "results": None}]
     v = pb.view(_stored(snoozes={"crypto:solana": "2026-11-08T00:00:00+00:00"}), runs, ["crypto:solana"],
                 choices, ASSETS, NOW)
-    assert v["counts"] == {"yes": 1, "no": 1, "unknown": 0} and v["dots"] == ["failed", "yes"]
+    assert {k: v["counts"][k] for k in ("yes", "no", "unknown")} == {"yes": 1, "no": 1, "unknown": 0} and v["dots"] == ["failed", "yes"]
     assert v["update"] == {"key": "saved:cfg1:2", "version": 2} and v["version"] == "v1"
     assert v["asset_count"] == 2 and v["assets"] == [{"label": "All crypto", "group": True, "watchlist": False}]
     assert v["next_text"].startswith("next in") and v["yes_now"] == [{"key": "crypto:solana", "name": "Solana"}]

@@ -77,18 +77,23 @@ def _tides(kind, asset, now, sid):
     return _run(sid, ctx)
 
 
-def test_3_rocks_ahead_counts_from_the_close_itself():
-    on_day = _tides("equity", "SPY", "2023-06-13T20:30Z", "tides.storm").value
-    assert on_day["released_today"] and on_day["today"] == "cpi" and on_day["days_to_fed"] == 1
-    before = _tides("equity", "SPY", "2023-06-12T20:30Z", "tides.storm").value
-    assert before["days_to_cpi"] == 1 and not before["released_today"]
-    # crypto counts from its daily close: during CPI day the newest daily close is the day before
-    assert _tides("crypto", "bitcoin", "2023-06-13T15:00Z", "tides.storm").value["days_to_cpi"] == 1
-    assert _tides("crypto", "bitcoin", "2023-06-14T00:00Z", "tides.storm").value["released_today"]   # replay clock
-    assert _tides("crypto", "bitcoin", "2023-06-14T00:10Z", "tides.storm").value["released_today"]   # live clock
-    # stocks before the day's close: FOMC is still 'today + 0 days ahead', not released
-    early = _tides("equity", "SPY", "2023-06-14T14:00Z", "tides.storm").value
-    assert early["days_to_fed"] == 1 and early["today"] == "cpi"
+def test_3_rocks_ahead_counts_from_today_in_the_markets_own_time_zone():
+    """18 Dec 2026 (QA, approved by Angus): counted from the current day, not the last daily close. CPI 13 Jun 2023
+    at 08:30 New York; FOMC 14 Jun."""
+    # CPI day before the release: today, for shares (New York day) and crypto (UTC day)
+    for kind, asset in (("equity", "SPY"), ("crypto", "bitcoin")):
+        before = _tides(kind, asset, "2023-06-13T12:00Z", "tides.storm").value
+        assert before["released_today"] and before["today"] == "cpi" and before["days_to_fed"] == 1, kind
+    # the evening after, still CPI day in New York
+    assert _tides("equity", "SPY", "2023-06-13T23:30Z", "tides.storm").value["today"] == "cpi"
+    # the day before: tomorrow
+    eve = _tides("equity", "SPY", "2023-06-12T20:30Z", "tides.storm").value
+    assert eve["days_to_cpi"] == 1 and not eve["released_today"]
+    # crypto after midnight UTC: CPI is yesterday, the Fed today
+    after = _tides("crypto", "bitcoin", "2023-06-14T00:10Z", "tides.storm").value
+    assert after["today"] == "fed" and after["days_to_cpi"] != 0
+    # shares on the Saturday after: nothing today
+    assert not _tides("equity", "SPY", "2023-06-17T16:00Z", "tides.storm").value["released_today"]
 
 
 def test_4_no_stock_wind_for_commodities_and_forex():

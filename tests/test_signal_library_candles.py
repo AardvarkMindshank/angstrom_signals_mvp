@@ -30,7 +30,7 @@ def _frame(close, high=None, low=None, open_=None, n_extra_forming=True):
 def _run(signal_id, frame, tf="1D", **params):
     engine.clear_cache()                        # each call reads its own frame
     ctx = DataContext("crypto", "bitcoin", candle_loader=lambda *a: {"frame": frame, "session": None, "source": "t"})
-    ref = SignalRef.make(REGISTRY.get(signal_id, 1), tf, **params)
+    ref = SignalRef.make(REGISTRY.get(signal_id), tf, **params)
     return evaluate([ref], ctx)[ref.instance_key]
 
 

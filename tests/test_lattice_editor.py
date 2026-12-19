@@ -42,7 +42,7 @@ def test_catalogue_offers_described_asset_signals_and_knows_which_can_score():
     assert not cat["ta.divergence"]["can_score"] and not cat["sentiment.asset"]["can_score"]
     assert cat["sentiment.asset"]["badge"] == "History from Nov 2026"
     rsi = {o["field"]: o for o in cat["rsi.level"]["operands"]}
-    assert rsi["rsi"]["scale"] == "RSI, 0 to 100" and rsi["standard_score"]["scale"] == "standard score, -1 to 1"
+    assert rsi["rsi"]["scale"] == "RSI, 0 to 100" and rsi["standard_score"]["scale"] == "standard score, −1 to 1"
 
 
 @pytest.mark.parametrize("alias", ["starter:trend", "starter:stretch", "starter:flow"])
@@ -92,7 +92,7 @@ def test_blocks_stop_saving_with_plain_reasons():
     rsi = _m("rsi", "rsi.level", "score")
     assert "outside the Group score scale, −100 to +100" in _blocks(_model([rsi], [_rule("Hot", _c("score", "gte", "130"))]))
     assert "'abc' is not a number" in _blocks(_model([rsi], [_rule("Hot", _c("score", "gte", "abc"))]))
-    assert "RSI (14) (1D) standard score runs standard score, -1 to 1; 70 is outside" in \
+    assert "RSI (14) (1D) standard score runs standard score, −1 to 1; 70 is outside" in \
         _blocks(_model([rsi], [_rule("Hot", _c("rsi:standard_score", "gte", "70"))]))
     obv = _m("obv", "obv.balance", "condition")
     assert "yes/no reading" in _blocks(_model([rsi, obv], [_rule("Hot", _c("obv:has_volume", "gte", "1"))]))
@@ -139,7 +139,7 @@ def test_description_and_member_tags():
                    [_rule("Bullish", _c("score", "gte", "+30"), _c("mood:score", "gte", "-20"))])
     text = le.describe(model)
     assert text.startswith("Test averages 1 reading (Moving averages (50, 200) (1D))")
-    assert "Rule 1: Bullish when the Group score is at least +30 and Asset headline sentiment (1D) score is at least -20." in text
+    assert "Rule 1: Bullish when the Group score is at least +30 and Asset headline sentiment (1D) · Score is at least -20." in text
     tags = le.state_for_screen(model)["member_tags"]
     assert tags == {"ma": "1D · last closed candle", "mood": "Latest score at the time"}
 
@@ -247,3 +247,50 @@ def test_kept_checks_from_the_screen_must_be_small_and_well_formed():
                     {"key": "BAD KEY", "rule": {}}, {"key": "big", "rule": {"x": "y" * 7000}}, "junk"]}
     model = le.clean_model(raw)
     assert [c["key"] for c in model["kept"]] == ["ok"]
+
+
+def test_every_provided_group_round_trips_through_the_editor_unchanged():
+    """18 Dec 2026: the 24 provided Groups open in the editor, recent-event and "2 or more of" rules included, and
+    save back identical, so a copy is exactly the provided Group."""
+    import json
+    import prism
+    for alias, (_, body) in prism.provided_groups().items():
+        model, why = le.from_document(body)
+        assert model is not None, (alias, why)
+        back = le.to_document(model)
+        assert json.dumps(back.get("outcomes"), sort_keys=True) == json.dumps(body.get("outcomes"), sort_keys=True), alias
+
+
+def test_recent_event_lines_and_at_least_n_of():
+    model = {"name": "t", "question": "", "members": [
+        {"key": "b", "id": "structure.breaks", "version": 1, "timeframe": "1D", "role": "condition"}],
+        "conditions": [], "otherwise": {"id": "none", "label": "None"},
+        "rules": [{"id": "x", "label": "X", "joiner": "count:2", "clauses": [
+            {"operand": "b:events", "op": "within", "value": "3", "event": "choch_up"},
+            {"operand": "b:events", "op": "within", "value": "2", "event": "up"},
+            {"operand": "b:events", "op": "within", "value": "5", "event": "bos_down"}]}]}
+    doc = le.to_document(model)
+    when = doc["outcomes"]["rules"][0]["when"]
+    assert when["count_at_least"] == 2
+    assert when["of"][0] == {"member": "b", "events": {"direction": "bullish", "kind_in": ["CHoCH"], "within_candles": 3}}
+    again, why = le.from_document(doc)
+    assert why is None and again["rules"][0]["joiner"] == "count:2"
+    assert [c["event"] for c in again["rules"][0]["clauses"]] == ["choch_up", "up", "bos_down"]
+    assert "at least 2 of these hold" in le.describe(again) and "CHoCH up (turned up) in the last 3 candles" in le.describe(again)
+    ops = {o["key"]: o for o in le.operands(again)}
+    assert ops["b:events"]["type"] == le.EVENT and "choch_up" in ops["b:events"]["labels"]
+
+
+def test_cleaning_keeps_recent_events_and_at_least_n_of():
+    """18 Dec 2026 (QA): the model the page sends is cleaned before every save, screen and Try; it must keep each
+    line's event and the "2+ OF" joiner, or the WaveTrend and recent-event Groups would save as different rules."""
+    import json
+    import prism
+
+    for alias, (_name, doc) in prism.provided_groups().items():
+        model, _why = le.from_document(doc)
+        back = le.to_document(le.clean_model(json.loads(json.dumps(model))))
+        assert back["outcomes"] == doc["outcomes"], alias
+    assert le._clean_joiner("count:3", 3) == "all" and le._clean_joiner("count:2", 4) == "count:2"
+    assert le._clean_joiner("count:1", 4) == "any" and le._clean_joiner("count:0", 4) == "all"
+    assert "event" not in le._clean_clause({"operand": "x", "op": "within", "value": "5", "event": "nonsense"})

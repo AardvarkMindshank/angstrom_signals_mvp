@@ -58,6 +58,9 @@ const groupStatic = () => (staticCache = staticCache || call(`/lattice/group/sta
 function Editor({ kind, start: first }) {
   const word = kind === "group" ? T("Group") : T("Set");
   const [sources, setSources] = useState(null);
+  const [items, setItems] = useState(null);           // the Open menu: section, name, question, markets (18 Dec 2026)
+  const [sections, setSections] = useState(null);     // the Sets' Open menu: by job (19 Dec 2026)
+  const [about, setAbout] = useState(null);           // About this Group, for one of MarketNavi's
   const [start, setStart] = useState("new");
   const [stat, setStat] = useState(null);
   const [screen, setScreen] = useState(null);
@@ -70,7 +73,7 @@ function Editor({ kind, start: first }) {
   const seq = useRef(0);
   const model = screen && screen.model;
 
-  const loadSources = useCallback(() => call(`/lattice/${kind}/sources?lang=${lang}`).then((d) => setSources(d.sources)).catch(() => setSources([["new", kind === "group" ? T("➕ New Group") : T("➕ New Set")]])), [kind]);
+  const loadSources = useCallback(() => call(`/lattice/${kind}/sources?lang=${lang}`).then((d) => { setSources(d.sources); setItems(d.items || null); setSections(d.sections || null); }).catch(() => setSources([["new", kind === "group" ? T("➕ New Group") : T("➕ New Set")]])), [kind]);
   useEffect(() => { loadSources(); groupStatic().then(setStat).catch(() => setErr(T("Canvas isn't reachable just now. Please try again in a minute."))); }, [loadSources]);
 
   const check = useCallback(async (m) => {
@@ -82,7 +85,7 @@ function Editor({ kind, start: first }) {
   }, [kind]);
 
   const open = useCallback(async (key) => {
-    setStart(key); setScreen(null); setSearch(null); setErr("");
+    setStart(key); setScreen(null); setSearch(null); setErr(""); setAbout(null);
     if (key === "fromsoundings") {                       // 🧩 Open as Set from Soundings: a new, unsaved Set
       let got = null;
       try { got = JSON.parse(window.sessionStorage.getItem("mn_new_set") || "null"); window.sessionStorage.removeItem("mn_new_set"); } catch (e) { /* private window */ }
@@ -93,6 +96,7 @@ function Editor({ kind, start: first }) {
     try {
       const o = await call(`/lattice/${kind}/open`, { method: "POST", body: { start: key, lang } });
       setSource(o.source || null);
+      setAbout(o.about || null);
       if (o.warning) setFlash(["warn", o.warning]);
       await check(o.model);
     } catch (e) { setErr(T("Canvas isn't reachable just now. Please try again in a minute.")); }
@@ -146,10 +150,14 @@ function Editor({ kind, start: first }) {
         : T("Combine saved Groups and single signals, then say when the Set answers Yes. A Group goes in exactly as saved; save a Group with labels in Signal Groups first to test its label here.")}</p>
       <div className="latstart">
         <label className="m" htmlFor={`lat-start-${kind}`}>{T("Open")}</label>
-        <select title={kind === "group" ? T("A new Group, one of yours, or one of MarketNavi's (opened as your copy)") : T("A new Set, one of yours, or one of MarketNavi's (opened as your copy)")} id={`lat-start-${kind}`} value={start} onChange={(e) => fresh(e.target.value)} disabled={!sources}>
-          {(sources || [["new", "…"]]).map(([k, v]) => <option key={k} value={k}>{noEmoji(v)}</option>)}
-        </select>
+        {items
+          ? <OpenMenu id={`lat-start-${kind}`} items={items} value={start} onPick={fresh} kind={kind} sections={sections} />
+          : <select title={kind === "group" ? T("A new Group, one of yours, or one of MarketNavi's (opened as your copy)") : T("A new Set, one of yours, or one of MarketNavi's (opened as your copy)")} id={`lat-start-${kind}`} value={start} onChange={(e) => fresh(e.target.value)} disabled={!sources}>
+              {(sources || [["new", "…"]]).map(([k, v]) => <option key={k} value={k}>{noEmoji(v)}</option>)}
+            </select>}
       </div>
+      {kind === "group" && about && <AboutGroup about={about} />}
+      {kind === "set" && about && <AboutSet about={about} />}
       {err && <p className="note bad">{err}</p>}
       {!data ? <div className="empty" style={{ height: 360 }}>{T("Loading…")}</div>
         : <ClassicComponent fn={kind === "group" ? latticeGroup : latticeSet} css={kind === "group" ? groupCss : setCss} data={data} onTrigger={onTrigger} className="latedit" />}
@@ -198,6 +206,188 @@ function Editor({ kind, start: first }) {
       {kind === "group" && screen && screen.can_save && <TryIt model={model} />}
       {kind === "set" && source && <Study source={source} />}
     </>
+  );
+}
+
+// The four markets an item works in (18 Dec 2026, approved Groups page): colour where it works, grey where it can't;
+// tap or hover for the reasons. fit = [reason or null] for crypto, equities, commodities, forex.
+const MARKETS = [["Crypto", "var(--t-blue)", "M11.767 19.089c4.924.868 6.14-6.025 1.216-6.894m-1.216 6.894L5.86 18.047m5.908 1.042-.347 1.97m1.563-8.864c4.924.869 6.14-6.025 1.215-6.893m-1.215 6.893-3.94-.694m5.155-6.2L8.29 4.26m5.908 1.042.348-1.97M7.48 20.364l3.126-17.727"],
+  ["Equities", "var(--t-green)", "M16 7h6v6 M22 7l-8.5 8.5-5-5L2 17"],
+  ["Commodities", "var(--t-orange)", "M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"],
+  ["Forex", "var(--t-purple)", "M8 3 4 7l4 4 M4 7h16 M16 21l4-4-4-4 M20 17H4"]];
+function MarketIcon({ d }) {
+  return <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>;
+}
+export function MarketStrip({ fit }) {
+  const [tip, setTip] = useState(null);
+  const ref = useRef(null);
+  const box = useRef(null);
+  const say = MARKETS.map(([n], i) => `${T(n)}: ${(fit || [])[i] || T("works")}`).join(". ");
+  const show = (e) => {
+    if (e) { e.preventDefault(); e.stopPropagation(); }
+    const b = ref.current.getBoundingClientRect();
+    const w = Math.min(300, window.innerWidth - 24);
+    setTip({ left: Math.max(12, Math.min(b.left, window.innerWidth - w - 12)), top: b.bottom + 6, width: w, at: b });
+  };
+  React.useLayoutEffect(() => {      // placed by its real height: below the icons, or above them when there's no room
+    if (!tip || !box.current || tip.placed) return;
+    const h = box.current.getBoundingClientRect().height, b = tip.at;
+    const below = b.bottom + 6 + h <= window.innerHeight - 8 || b.top - 6 - h < 8;
+    setTip({ ...tip, top: below ? b.bottom + 6 : b.top - 6 - h, placed: true });
+  }, [tip]);
+  useEffect(() => {
+    if (!tip) return undefined;
+    const hide = () => setTip(null);
+    window.addEventListener("scroll", hide, true); document.addEventListener("click", hide);
+    return () => { window.removeEventListener("scroll", hide, true); document.removeEventListener("click", hide); };
+  }, [tip]);
+  const hover = () => window.matchMedia && window.matchMedia("(hover:hover)").matches;
+  return (
+    <span ref={ref} className="mstrip" role="button" tabIndex={0} aria-label={`${T("Markets")}. ${say}`}
+      onClick={show} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") show(e); }}
+      onMouseEnter={() => hover() && show()} onMouseLeave={() => hover() && setTip(null)}>
+      {MARKETS.map(([n, c, d], i) => <span key={n} className={"mi" + ((fit || [])[i] ? " off" : "")} style={{ "--c": c }} title={`${T(n)}: ${(fit || [])[i] || T("works")}`}><MarketIcon d={d} /></span>)}
+      {tip && <span ref={box} className="mtip" role="tooltip" style={{ left: tip.left, top: tip.top, width: tip.width, visibility: tip.placed ? "visible" : "hidden" }}>
+        {MARKETS.map(([n, c, d], i) => <span key={n} className={"tr" + ((fit || [])[i] ? " off" : "")} style={{ "--c": c }}>
+          <span className="ic"><MarketIcon d={d} /></span><span><b>{T(n)}</b> · {(fit || [])[i] || T("works")}</span></span>)}
+      </span>}
+    </span>
+  );
+}
+
+// The Open menu (18 Dec 2026, approved Groups page): a new Group, MarketNavi's Groups (opened as your copy) and
+// yours, each with its question and the markets it works in.
+export function OpenMenu({ id, items, value, onPick, kind = "group", sections: given = null }) {
+  const [open, setOpen] = useState(false);
+  const box = useRef(null);
+  const cur = items.find((x) => x.key === value);
+  useEffect(() => {
+    if (!open) return undefined;
+    const out = (e) => { if (box.current && !box.current.contains(e.target)) setOpen(false); };
+    const esc = (e) => { if (e.key === "Escape") setOpen(false); };
+    document.addEventListener("pointerdown", out); document.addEventListener("keydown", esc);
+    return () => { document.removeEventListener("pointerdown", out); document.removeEventListener("keydown", esc); };
+  }, [open]);
+  const sections = given || [["new", T("New")], ["provided", T("MarketNavi's Groups (opened as your copy)")], ["yours", T("Your Groups")]];
+  const isSet = kind === "set";
+  const pick = (k) => { setOpen(false); onPick(k); box.current && box.current.querySelector(".latselb").focus(); };
+  const keys = (e) => {                     // arrow keys move through the rows, as in a drop-down
+    const rows = [...box.current.querySelectorAll(".latmenu [role=option]")];
+    const i = rows.indexOf(document.activeElement);
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      if (!open) { setOpen(true); return; }
+      const n = e.key === "ArrowDown" ? Math.min(rows.length - 1, i + 1) : Math.max(0, i - 1);
+      rows[n] && rows[n].focus();
+    } else if (e.key === "Home" || e.key === "End") { e.preventDefault(); const r = rows[e.key === "Home" ? 0 : rows.length - 1]; r && r.focus(); }
+  };
+  useEffect(() => {                         // opening it puts you on the current row
+    if (open && box.current) { const c = box.current.querySelector(".latmenu [aria-selected=true]"); c && c.scrollIntoView({ block: "nearest" }); }
+  }, [open]);
+  return (
+    <div className="latsel" ref={box} onKeyDown={keys}>
+      <button type="button" id={id} className="latselb" aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen(!open)}>
+        {cur ? cur.name : (isSet ? T("New Set") : T("New Group"))}
+        {cur && (cur.section === "provided" || String(cur.section).startsWith("job:")) &&
+          <span className="by">{isSet ? T("MarketNavi's Set · opens as your copy") : T("MarketNavi's Group · opens as your copy")}</span>}
+      </button>
+      {open && (
+        <div className="latmenu" role="listbox">
+          {sections.map(([sec, head]) => {
+            const rows = items.filter((x) => x.section === sec);
+            if (!rows.length) return null;
+            return (
+              <React.Fragment key={sec}>
+                <div className="hd">{head}</div>
+                {rows.map((x) => (
+                  <button key={x.key} type="button" role="option" aria-selected={x.key === value} className={x.key === value ? "cur" : ""} onClick={() => pick(x.key)}>
+                    {sec === "new" ? <><Icon n="plus" size={16} /><span>{x.name}</span></> : (
+                      <span className="it">
+                        <span className="nm">{x.name}</span>
+                        {x.fit && <MarketStrip fit={x.fit} />}
+                        {x.question && <span className="q">{x.question}</span>}
+                        {(x.status || x.how) && <span className="q"><b>{x.status}</b>{x.status && x.how ? " · " : ""}{x.how}</span>}
+                      </span>
+                    )}
+                  </button>
+                ))}
+              </React.Fragment>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// About this Group (18 Dec 2026): shown above the editor when one of MarketNavi's Groups is open.
+export function AboutGroup({ about }) {
+  return (
+    <section className="card latabout">
+      <h2>{T("About this Group")}</h2>
+      <p className="latstatus"><span className="status">{T("A reading · not tested on its own")}</span>
+        {about.style && <span className="sty">{T("Style: {s}", { s: about.style })}</span>}</p>
+      <div className="aboutgrid">
+        <div>
+          <div className="rowtitle">{T("Question")}</div>
+          <p>{about.question}</p>
+          <div className="rowtitle">{T("Markets")}</div>
+          <MarketStrip fit={about.fit} />
+        </div>
+        {(about.rules || []).length > 0 && <div>
+          <div className="rowtitle">{T("Labels, checked in order")}</div>
+          <ol className="latrules">{about.rules.map((r, i) => <li key={i}>{r}</li>)}</ol>
+        </div>}
+        <div>
+          <div className="rowtitle">{T("Used by these provided Sets")}</div>
+          <div className="feeds">{(about.feeds || []).length ? about.feeds.map((f) => <span key={f}>{f}</span>) : <span className="none">{T("None yet")}</span>}</div>
+          {about.why && <><div className="rowtitle">{T("Why it's provided")}</div><p>{about.why}</p></>}
+        </div>
+      </div>
+      {about.note && <p className="note warn">{about.note}</p>}
+      <p className="m">{T("MarketNavi's Groups open as your copy: change anything below and save it as your own.")}</p>
+    </section>
+  );
+}
+
+// About this Set (19 Dec 2026, approved page): shown above the editor when one of MarketNavi's Sets is open.
+export function AboutSet({ about }) {
+  return (
+    <section className="card latabout">
+      <h2>{T("About this Set")}</h2>
+      <p className="latstatus"><span className="status">{T("A claim, tested per combination")}</span>
+        {about.job && <span className="sty">{T("Job: {j}", { j: about.job })}</span>}
+        {about.style && <span className="sty">{T("Style: {s}", { s: about.style })}</span>}</p>
+      <div className="aboutgrid">
+        <div>
+          <div className="rowtitle">{T("Question")}</div>
+          <p>{about.question}</p>
+          <div className="rowtitle">{T("Markets")}</div>
+          <MarketStrip fit={about.fit} />
+          <div className="rowtitle">{T("Charts")}</div>
+          <p>{(about.charts || []).join(" · ")}</p>
+        </div>
+        <div>
+          <div className="rowtitle">{T("Says Yes when")}</div>
+          {about.filter
+            ? <p>{about.long} <span className="m">{T("(no direction: a filter, with a status for long and for short trades)")}</span></p>
+            : <>
+                <p><b className="up">▲ {T("Long")}</b> {about.long}</p>
+                <p><b className="dn">▼ {T("Short")}</b>{about.short_name ? ` (${about.short_name})` : ""} {about.short}</p>
+              </>}
+          {about.made_from && <><div className="rowtitle">{T("Made from")}</div><p>{about.made_from}</p></>}
+        </div>
+        <div>
+          <div className="rowtitle">{T("What it claims")}</div>
+          <p>{about.claim}</p>
+          {about.rule && <p className="m">{about.rule}</p>}
+          <div className="rowtitle">{T("Status of each combination")}</div>
+          <ul className="latcombos">{(about.combos || []).map(([what, st, cls]) => <li key={what}><span>{what}</span><b className={cls || undefined}>{cls === "bad" ? "✕ " : ""}{st}</b></li>)}</ul>
+        </div>
+      </div>
+      <p className="m">{about.filter ? T("MarketNavi's Sets open as your copy: change the rule below and save it as your own.")
+        : T("MarketNavi's Sets open as your copy: change the long rule below and save it as your own; the short rule follows.")}</p>
+    </section>
   );
 }
 
@@ -271,6 +461,9 @@ function Delete({ kind, source, word, onDone }) {
 function TryIt({ model }) {
   const [wl, setWl] = useState(null);
   const [pick, setPick] = useState("");
+  // a Group with a chart setting (19 Dec 2026): pick which chart to read
+  const charts = ((model && model.settings && model.settings.charts) || {}).allowed || [];
+  const [chart, setChart] = useState("");
   const [out, setOut] = useState(null);
   const [busy, setBusy] = useState(false);
   useEffect(() => { watchlists().then(setWl).catch(() => setWl({ crypto: {}, equity: {} })); }, []);
@@ -278,7 +471,7 @@ function TryIt({ model }) {
   useEffect(() => { if (!pick && list.length) setPick(list[0][0]); }, [list.length]);
   const go = async () => {
     setBusy(true); setOut(null);
-    try { setOut(await call("/lattice/group/try", { method: "POST", body: { model, asset: pick, lang } })); }
+    try { setOut(await call("/lattice/group/try", { method: "POST", body: { model, asset: pick, chart: chart || null, lang } })); }
     catch (e) { setOut({ error: true }); }
     setBusy(false);
   };
@@ -289,12 +482,15 @@ function TryIt({ model }) {
       <summary><Icon n="play" size={16} /> {T("Try it on one asset (live)")}</summary>
       <div className="bar" style={{ marginTop: 10 }}>
         <select value={pick} onChange={(e) => setPick(e.target.value)} aria-label={T("Asset")}>{list.map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
+        {charts.length > 1 && <select value={chart || charts[0]} onChange={(e) => setChart(e.target.value)} aria-label={T("Chart")}>{charts.map((c) => <option key={c} value={c}>{c}</option>)}</select>}
         <button type="button" className="primary" disabled={busy || !pick} onClick={go}>{busy ? T("Checking…") : T("Try it")}</button>
       </div>
       {out && (out.error ? <p className="note bad">{T("That couldn't be checked just now. Please try again.")}</p> : (
         <p className="m" style={{ marginTop: 10 }}>
           <b>{name}</b>: {T("score {score}", { score: out.score == null ? "—" : signed(out.score) })}
-          {out.label ? <> · {T("label")} <b>{out.label}</b>{out.qualified ? " " + T("(qualified)") : ""}</> : null}
+          {out.chart ? <> · {T("chart {c}", { c: out.chart })}</> : null}
+          {out.sides ? <> · <b className="up">▲ {out.sides.long || "—"}</b> · <b className="dn">▼ {out.sides.short || "—"}</b></>
+            : out.label ? <> · {T("label")} <b>{out.label}</b>{out.qualified ? " " + T("(qualified)") : ""}</> : null}
           {" · "}{T("status {status}", { status: out.status })}
         </p>
       ))}

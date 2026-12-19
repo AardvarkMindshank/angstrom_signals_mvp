@@ -68,4 +68,24 @@ def terms() -> list[str]:
                 add(d.name, d.interpretation or d.calculation or "")
     except Exception:
         pass
+    try:                                              # the editors' plain names and words (18 Dec 2026), as the catalogue says them
+        import lattice_editor as le
+
+        for s in le.catalogue():
+            add(*(w for w in s.get("fit") or [] if w))
+            for f in s.get("operands") or []:
+                add(f.get("label") or "", f.get("scale") or "", *(f.get("words") or {}).values())
+    except Exception:
+        pass
+    try:                                              # the Groups page: each provided Group's question and About text
+        import group_library
+        import market_fit
+        import prism
+
+        for _alias, (name, doc) in prism.provided_groups().items():
+            add(name, doc.get("question") or "", *(w for w in market_fit.group_fit(doc) if w))
+            a = group_library.about(doc)
+            add(a["question"], a["why"], a["note"], a["style"], *a["rules"], *a["feeds"])
+    except Exception:
+        pass
     return list(out)

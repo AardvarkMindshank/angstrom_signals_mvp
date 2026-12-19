@@ -24,9 +24,9 @@ import funnel_view as fv
 import drafts as dr
 
 TEMPLATES = [("crypto", "long"), ("crypto", "short"), ("equity", "long"), ("equity", "short")]
-MARKET_WORDS = {"crypto": mark("Crypto"), "equity": mark("Equities")}
-TF_LABELS = {"15m": "15 minutes", "30m": "30 minutes", "1h": "1 hour", "4h": "4 hours", "12h": "12 hours",
-             "1D": "1 day", "1W": "1 week"}
+MARKET_WORDS = {"crypto": mark("Crypto"), "equity": mark("Equities"), "commodity": mark("Commodities"),
+                "forex": mark("Forex")}
+TF_LABELS = {"15m": "15m", "30m": "30m", "1h": "1h", "4h": "4h", "12h": "12h", "1D": "1D", "1W": "1W"}   # chart codes, as everywhere
 ABOUT = {
     "dip": mark("A trader's dip entry (▲) or rally entry (▼): daily money flow, most higher timeframes agreeing, "
                 "4-hour momentum at an extreme against the trend, then the 1-hour confluence of a big Sonar dot, the "
@@ -75,14 +75,24 @@ NOTE = mark("Candidate means an asset matches your selected conditions. It is no
 
 # ----------------------------------------------------------------------------------------------- pure helpers
 
-KINDS = ("trend", "dip", "top") + ft.FAST_KINDS   # the provided funnels (funnel_templates.PROVIDED_FUNNELS)
-KIND_ICONS = {"trend": "🔻", "dip": "🪜", "top": "⚠️", **{k: "⚡" for k in ft.FAST_KINDS}}
-CRYPTO_ONLY = ("flush",)                     # liquidations exist for crypto only
+# 19 Dec 2026 (settings model, approved): the 11 provided funnels of provided.FUNNELS, each with its own market
+KINDS = tuple(ft.FUNNEL_NAMES)
+STYLE_ICONS = {"Position": "🔭", "Swing": "🌊", "Day": "⚡"}
+KIND_ICONS = {k: STYLE_ICONS.get(ft.FUNNEL_STYLE[k], "🔻") for k in KINDS}
+CRYPTO_ONLY: tuple[str, ...] = ()            # every provided funnel carries its own market now
+for _k in KINDS:                             # what each provided funnel does, from its own stages
+    _f = ft.provided_funnel(_k, "long")
+    ABOUT[_k] = (f"{ft.FUNNEL_STYLE[_k]}. " + " → ".join(s["label"] for s in _f["stages"]) + ". "
+                 + (ft.FUNNEL_NOTE[_k] + ". " if ft.FUNNEL_NOTE[_k] else "")
+                 + "Runs long (▲) or short (▼): the direction is a setting, the Sets are the same.")
 
 
-def template(market: str, direction: str, kind: str = "trend") -> dict:
-    market = "crypto" if kind in CRYPTO_ONLY else market
-    t_ = ft.provided_funnel(kind, direction, market)
+def template(market: str, direction: str, kind: str | None = None) -> dict:
+    """A provided funnel to start from. Its market is its own; `market` picks the first funnel for that market when
+    no kind is given."""
+    kind = kind if kind in KINDS else next((k for k in KINDS if ft.FUNNEL_MARKET[k] == market), KINDS[0])
+    t_ = ft.provided_funnel(kind, direction)
+    market = t_["market"]
     return {"id": None, "name": t_["name"], "direction": direction, "market": market, "stages": t_["stages"],
             "flicker": True, "alerts": {"in_app": True, "email": False}, "pool": dict(t_.get("pool") or {}),
             "paused": False}
@@ -102,7 +112,7 @@ def provenance(f: dict, library: dict) -> str:
     if all(k and k in library and library[k] == s.get("set_body") for k, s in zip(keys, f["stages"])) and \
             tuple(s["timeframe"] for s in f["stages"]) in shapes:
         return t("Your copy of an earlier version of a provided funnel")
-    if any(str(k or "").startswith("demo:") for k in keys):
+    if any(str(k or "").startswith(("demo:", "pv:")) for k in keys):
         return "Customised"
     return "My funnel"
 
@@ -153,6 +163,7 @@ def changes(old: dict | None, new: dict) -> tuple[list[str], bool]:
         reset = True
     if old.get("direction") != new.get("direction"):
         out.append(t("The direction changed."))
+        reset = True                       # every asset starts again from the pool (19 Dec 2026)
     if bool(old.get("flicker", True)) != bool(new.get("flicker", True)):
         out.append(t("The leave rule changed."))
     if (old.get("alerts") or {}) != (new.get("alerts") or {}):
@@ -167,7 +178,9 @@ def changes(old: dict | None, new: dict) -> tuple[list[str], bool]:
 
 def save_args(f: dict) -> dict:
     args = {"p_id": f.get("id"), "p_name": f["name"].strip() or "My funnel", "p_direction": f["direction"],
-            "p_stages": f["stages"], "p_flicker": bool(f.get("flicker", True)),
+            # each stage carries the funnel's direction (19 Dec 2026, settings model): a direction change is then a
+            # change of stages, so the database restarts every asset's place (a long place never carries into short)
+            "p_stages": [{**s, "direction": f["direction"]} for s in f["stages"]], "p_flicker": bool(f.get("flicker", True)),
             "p_alerts": f.get("alerts") or {"in_app": True, "email": False}, "p_paused": bool(f.get("paused")),
             # always all nine (12 Dec 2026): with fewer, the database picked an older funnel_save that rejects
             # commodities and forex and skips the funnel limits
@@ -292,12 +305,14 @@ def render(st, supabase, user_id: str) -> None:
     c1, c2 = st.columns(2)
     f["name"] = c1.text_input(t("Name"), value=f["name"], max_chars=80, key=f"fe_name_{pick}")
     _was = f["direction"]
-    f["direction"] = c2.radio(t("Direction"), ["long", "short"], index=0 if f["direction"] == "long" else 1,
-                              horizontal=True, key=f"fe_dir_{pick}",
-                              format_func=lambda d: t("▲ Long") if d == "long" else t("▼ Short"),
-                              help=t("For every stage: provided Sets switch to their long or short version with it."))
-    if f["direction"] != _was:
-        follow_all(f, library)
+    _new = c2.radio(t("Direction"), ["long", "short"], index=0 if f["direction"] == "long" else 1,
+                    horizontal=True, key=f"fe_dir_{pick}",
+                    format_func=lambda d: t("▲ Long") if d == "long" else t("▼ Short"),
+                    help=t("For every stage: provided Sets switch to their long or short version with it."))
+    if _new != _was:
+        problem = change_direction(f, _new, library)
+        if problem:
+            st.warning(problem)
     c3, c4 = st.columns(2)
     flick = c3.radio(t('{a_coin_if_market_crypto_} leaves a stage', a_coin_if_market_crypto_='A coin' if market == 'crypto' else 'An equity'), ["two", "one"], index=0 if f.get("flicker", True) else 1,
                      horizontal=True, key=f"fe_flick_{pick}",
@@ -326,6 +341,7 @@ def render(st, supabase, user_id: str) -> None:
     problem = st.session_state.pop("funnel_stages_flash", None)
     if problem:
         st.warning(problem, icon=":material/info:")
+    st.caption(status_words(f))
     _stages_board(st, f, pick, configs, user_id, library, saved_sets)
 
     dr.remember(st.session_state, supabase, user_id, "funnel", pick, f, bases.get(pick) or saved or f)
@@ -379,7 +395,44 @@ def render(st, supabase, user_id: str) -> None:
 
 # ----------------------------------------------------------------------------------------------- the stages board
 
-MIN_STAGES, MAX_STAGES = 3, 5
+MIN_STAGES, MAX_STAGES = 2, 5      # 2 from 19 Dec 2026 (trader: Crypto flush is a 2-stage rule)
+
+
+def long_only_reason(f: dict) -> str | None:
+    """Why this funnel runs long only: an unchanged copy of a provided long-only funnel (Shares pullback), or None."""
+    kind = ft.kind_of(f.get("stages") or [])
+    why = ft.long_only(kind)
+    if not why:
+        return None
+    made = ft.provided_funnel(kind, "long")
+    same = [(s.get("set_body"), s.get("timeframe")) for s in f.get("stages") or []] == \
+        [(s["set_body"], s["timeframe"]) for s in made["stages"]]
+    return t(why) if same else None
+
+
+def change_direction(f: dict, direction: str, library: dict) -> str | None:
+    """Switch a funnel's direction: provided Sets follow, stages named after their Set take its name for the new side.
+    Refused (with why) for a provided long-only funnel's unchanged copy (QA, 19 Dec 2026)."""
+    direction = "short" if direction == "short" else "long"
+    if direction == "short" and long_only_reason(f):
+        return long_only_reason(f)
+    f["direction"] = direction
+    follow_all(f, library)
+    for s_ in f["stages"]:                    # a stage named after its Set takes the Set's name for this direction
+        d_ = s_.get("set_body") or {}
+        tail = f" ({s_.get('timeframe')})"
+        base = s_.get("label") or ""
+        base, had = (base[:-len(tail)], tail) if base.endswith(tail) else (base, "")
+        if base and base in (d_.get("name"), d_.get("short_name")):
+            s_["label"] = set_name(d_, direction) + had
+    return None
+
+
+def set_name(doc: dict, direction: str | None) -> str:
+    """A Set's name for the funnel's direction: its short name on a ▼ funnel (QA, 19 Dec 2026)."""
+    if direction == "short" and doc.get("short_name"):
+        return doc["short_name"]
+    return doc.get("name") or ""
 
 
 def next_timeframe(tf: str) -> str:
@@ -424,6 +477,9 @@ def follow(stage: dict, direction: str, library: dict) -> None:
     direction and, for Sets with timeframe versions (EMA 20 vs EMA 50), the one for the stage's timeframe."""
     import set_cards
 
+    from signal_groups import settings as st_
+    if st_.has_settings(stage.get("set_body") or {}, "set"):
+        return                                # direction is a setting of the Set (19 Dec 2026): nothing to swap
     key = provided_key(stage.get("set_source"))
     if not key or key not in library:
         return
@@ -497,13 +553,23 @@ def _apply(f: dict, action: dict, choices: dict, library: dict, saved_sets: dict
         why = market_fit.misfit(got[0], market)
         if why:                            # the board refuses the drop already; this is the safety net
             return why
+        from signal_groups import settings as st_
+        default, allowed = st_.charts_of(got[0])           # a Set with charts (19 Dec 2026) runs on one it offers
         if op == "set":
+            old = stages[i].get("set_body") or {}
+            if stages[i].get("label") in (old.get("name"), old.get("short_name"), set_name(old, f.get("direction"))):
+                stages[i]["label"] = set_name(got[0], f.get("direction")) if default else stages[i]["label"]
             stages[i]["set_body"], stages[i]["set_source"] = got
+            if default and stages[i].get("timeframe") not in allowed:
+                stages[i]["timeframe"] = default
             follow(stages[i], f.get("direction") or "long", library)
             return None
         if len(stages) >= MAX_STAGES:
             return t('A funnel has at most {MAX_STAGES} stages: select a stage to replace its Set instead.', MAX_STAGES=MAX_STAGES)
-        stages.append({"label": f"Stage {len(stages) + 1}", "timeframe": next_timeframe(stages[-1]["timeframe"]),
+        tf = next_timeframe(stages[-1]["timeframe"])
+        if default and tf not in allowed:
+            tf = stages[-1]["timeframe"] if stages[-1]["timeframe"] in allowed else default
+        stages.append({"label": set_name(got[0], f.get("direction")) if default else f"Stage {len(stages) + 1}", "timeframe": tf,
                        "set_body": got[0], "set_source": got[1]})
         follow(stages[-1], f.get("direction") or "long", library)
         return None
@@ -527,11 +593,18 @@ def _apply(f: dict, action: dict, choices: dict, library: dict, saved_sets: dict
             return t("That timeframe isn't available.")
         if market == "equity" and action["tf"] == "12h":
             return t("Equities: no 12-hour candles")
+        from signal_groups import settings as st_
+        default, allowed = st_.charts_of(stages[i].get("set_body") or {})
+        if default and action["tf"] not in allowed:
+            return t("This Set isn’t offered on this chart")
+        old_tail = f" ({stages[i]['timeframe']})"
+        if str(stages[i].get("label") or "").endswith(old_tail):          # "Trend up (1D)" follows its chart
+            stages[i]["label"] = stages[i]["label"][:-len(old_tail)] + f" ({action['tf']})"
         stages[i]["timeframe"] = action["tf"]
         follow(stages[i], f.get("direction") or "long", library)
         return None
     if op == "label":
-        stages[i]["label"] = str(action.get("label") or "").strip()[:40]
+        stages[i]["label"] = str(action.get("label") or "").strip()[:60]
         return None
     if op == "upgrade":
         up = upgrade_for(stages[i], library, saved_sets)
@@ -647,10 +720,13 @@ def board_data(f: dict, choices: dict, library: dict, saved_sets: dict, show_pro
             elif fix:
                 swap = (t('Use “{name}”', name=fix[1]["set_body"].get("name") or "") if fix[0] == "set"
                         else t("Check it daily"))
+        from signal_groups import settings as st_
+        default, allowed = st_.charts_of(doc)
         stages.append({"label": stage.get("label") or "", "timeframe": stage["timeframe"],
+                       "charts": list(allowed) if default else None,
                        "question": question, "outcome": outcome,
                        "icon": fn.STAGE_ICONS[min(i, len(fn.STAGE_ICONS) - 1)],
-                       "set_name": doc.get("name") or t("This stage's Set"), "set_line": str(doc.get("purpose") or ""), "tiles": canvas_tiles.tiles_of_doc(doc),
+                       "set_name": set_name(doc, f.get("direction")) or t("This stage's Set"), "set_line": str(doc.get("purpose") or ""), "tiles": canvas_tiles.tiles_of_doc(doc),
                        "icons": perspectives.chips(doc), "upgrade": up[0] if up else None,
                        "misfit": why, "swap": swap, "swap_kind": fix[0] if swap and fix else None})
     listed = {"sets": [], "cards": None} if readonly else pb.set_list(choices, plan or "pro", display or "hide")
@@ -709,10 +785,30 @@ def _stages_board(st, f: dict, pick: str, configs: list[dict], user_id: str, lib
     lattice_panel.rerun(st)
 
 
+def status_words(f: dict) -> str:
+    """The funnel's status: its weakest stage's, naming that stage (approved 18 Dec 2026). A stage whose Set isn't
+    MarketNavi's unchanged provided Set has no status of ours."""
+    import provided
+    sets = provided.sets()
+    stages = []
+    for i, s_ in enumerate(f.get("stages") or []):
+        key = provided_key(s_.get("set_source"))
+        if not key or key not in sets or s_.get("set_body") != sets[key]:
+            return t("Status: not tested by MarketNavi (stage {n} uses your own Set).", n=i + 1)
+        stages.append((key, s_.get("timeframe")))
+    status, i = provided.funnel_status(stages, f.get("direction") or "long", f.get("market") or "crypto")
+    every = {provided.status_of(k, ch, f.get("direction") or "long", f.get("market") or "crypto") for k, ch in stages}
+    if i is None or every == {status}:
+        return t("Status: {status} (every stage).", status=t(status))
+    name = (f["stages"][i].get("label") or set_name(f["stages"][i].get("set_body") or {}, f.get("direction")))
+    return t("Status: {status}, its weakest stage ({n}: {name}).", status=t(status), n=i + 1, name=name)
+
+
 def _readonly_board(st, f: dict, scope: str) -> None:
     """A provided funnel drawn like your own (pool on top, stages narrowing), with nothing to change."""
     import funnel_stages_component
 
+    st.caption(status_words(f))
     data = board_data(f, {}, {}, {}, False, scope, readonly=True)
     try:
         funnel_stages_component.component()(key=f"funnel_ro_{scope}", data=data, on_action_change=lambda: None)
@@ -734,10 +830,11 @@ def _provided_view(st, supabase, pick: str, funnels: list[dict], library: dict) 
 
     kind = pick.split(":")[1] if pick.count(":") == 1 else "trend"
     c1, c2 = st.columns(2)
-    market = c1.radio(t("Market"), ["crypto", "equity"], horizontal=True, key="fe_prov_market",
-                      format_func=lambda m: t(MARKET_WORDS[m]))
-    direction = c2.radio(t("Direction"), ["long", "short"], horizontal=True, key="fe_prov_dir",
-                         format_func=lambda d: t("▲ Long") if d == "long" else t("▼ Short"))
+    market = ft.FUNNEL_MARKET.get(kind, "crypto")          # each provided funnel has its own market (QA, 19 Dec 2026)
+    only = ft.long_only(kind)
+    direction = c2.radio(t("Direction"), ["long"] if only else ["long", "short"], horizontal=True,
+                         key=f"fe_prov_dir_{kind}" if only else "fe_prov_dir",
+                         format_func=lambda d: t("▲ Long") if d == "long" else t("▼ Short"), help=t(only) if only else None)
     t_ = template(market, direction, kind)
     if kind in ABOUT:
         st.caption(t(ABOUT[kind]) + (" " + t(FAST_ABOUT) if kind in ft.FAST_KINDS else "")
@@ -759,9 +856,10 @@ def _provided_view(st, supabase, pick: str, funnels: list[dict], library: dict) 
     elif len(funnels) >= limit:
         st.caption(t("Your plan includes {n} funnels of your own.", n=limit))
     if st.button(t("Make my own copy"), type="primary", icon=":material/content_copy:", key=f"fe_copy_{pick}",
-                 disabled=len(funnels) >= limit,
-                 help=t("Your copy runs for your account, with its own places and alerts. You can then change it, "
-                      "pause it or delete it; this provided one stays as it is.")):
+                 disabled=len(funnels) >= limit or ft.FUNNEL_NOTE.get(kind, "").startswith("Held back"),
+                 help=(t(ft.FUNNEL_NOTE[kind]) if ft.FUNNEL_NOTE.get(kind, "").startswith("Held back") else
+                       t("Your copy runs for your account, with its own places and alerts. You can then change it, "
+                         "pause it or delete it; this provided one stays as it is."))):
         _save(st, supabase, t_, None, {})
 
 

@@ -54,6 +54,9 @@ CANDLE_SIGNALS_EXCLUDED = ()
 BENCHMARK_IDS = {"SPY", "bitcoin", "BTC-USD"}      # relative strength's benchmarks: never stood in for by the subject
 
 
+MIN_READINGS = 20     # readings per setting and timeframe before a pass counts (quant review, 19 Dec 2026)
+
+
 @dataclass
 class Dataset:
     name: str
@@ -265,6 +268,39 @@ def development_datasets(prices_dir: str, tickers=("BTC-USD", "SOL-USD", "AAPL",
             out.append(Dataset(f"dev-{ticker}", kind, ticker, hist,
                                description=f"frozen development daily data for {ticker}, before 2024-10-30",
                                others=others))
+    return out
+
+
+def development_intraday_datasets(prices_1h_dir: str, tickers=("BTC-USD", "ETH-USD", "SOL-USD"),
+                                  days: int = 240) -> list[Dataset]:
+    """Real crypto 1-hour and 4-hour candles (19 Dec 2026, quant v2.1: intraday charts had only been certified on
+    made-up data). Read from the reports branch's data/prices_1h (Binance, 2021 on); every row from the hold-out on is
+    dropped as the file is read, and only the last `days` days before the hold-out are kept (weekends included), so
+    the suite stays quick. 4-hour candles are built from the hourly ones on UTC 4-hour boundaries, as Binance does."""
+    import gzip as _gz
+    from pathlib import Path as _P
+
+    from research_guard import cut
+
+    out = []
+    for ticker in tickers:
+        path = _P(prices_1h_dir) / f"{ticker}.csv.gz"
+        if not path.exists():
+            continue
+        with _gz.open(path, "rt") as fh:
+            raw = pd.read_csv(fh, parse_dates=["time"]).set_index("time")
+        raw.index = pd.DatetimeIndex(raw.index).tz_localize("UTC") if raw.index.tz is None else raw.index.tz_convert("UTC")
+        raw = cut(raw[["open", "high", "low", "close", "volume"]].astype(float).sort_index())
+        assert raw.index[-1] < HOLDOUT_START
+        raw = raw.loc[raw.index >= raw.index[-1] - pd.Timedelta(days=days)]
+        four = raw.resample("4h", origin="epoch", label="left", closed="left").agg(
+            {"open": "first", "high": "max", "low": "min", "close": "last", "volume": "sum"}).dropna()
+        source = {"provider": "Binance hourly candles (reports branch, development rows only)", "quality": "reconstructed",
+                  "limitations": [], "dataset": f"dev-1h-{ticker}"}
+        hist = {"1h": CandleHistory(raw, "1h", "crypto", None, source),
+                "4h": CandleHistory(four, "4h", "crypto", None, source)}
+        out.append(Dataset(f"dev-intraday-{ticker}", "crypto", ticker, hist,
+                           description=f"real {ticker} 1-hour and 4-hour candles, {days} days before 2024-10-30"))
     return out
 
 
@@ -661,12 +697,16 @@ class Tally:
     statuses: dict = field(default_factory=dict)
     per_dataset: dict = field(default_factory=dict)
     produced_by: dict = field(default_factory=dict)      # each setting tested -> whether it ever gave a reading
+    readings_by: dict = field(default_factory=dict)      # each setting tested -> how many readings it gave (19 Dec)
 
 
 # Settings that change the calculation itself are certified too, not only the defaults (13 Dec 2026): a signal on a
 # timeframe is certified only when every listed setting passes (their results share the signal's tally).
 EXTRA_SETTINGS = {
-    "ta.divergence": [{"oscillator": "macd_histogram"}, {"oscillator": "macd_line"}, {"oscillator": "wavetrend"}],
+    "ta.divergence": [{"oscillator": "macd_histogram"}, {"oscillator": "macd_line"}, {"oscillator": "wavetrend"},
+                      # the provided WaveTrend Group's own settings (quant v2.1: results per setting, active 5 and 10)
+                      *[{"oscillator": "wavetrend", "left": 5, "right": 5, "min_gap": 5, "max_gap": 60,
+                         "active_bars": n} for n in (5, 10)]],
     "price.change": [{"candles": 1}],
     # 18 Dec 2026: the new settings (RSI length, the day anchor, the 52-week channel, the opening range, relative
     # volume by time of day)
@@ -719,7 +759,8 @@ def _refs_for(dataset: Dataset, timeframe: str, include=None, only=None) -> list
         if dataset.kind == "market":
             if "capital_flows" in d.requires and timeframe in d.timeframes and d.scope == f"market:{dataset.asset_id}":
                 refs.append(SignalRef.make(d, timeframe, point_in_time=True))
-        elif d.scope in ("asset", "crypto_asset") and "candles" in d.requires and timeframe in d.timeframes:
+        elif d.scope in ("asset", "crypto_asset") and ("candles" in d.requires or "clock" in d.requires) \
+                and timeframe in d.timeframes:      # "clock": reads only the date and its own table (18 Dec 2026)
             if d.scope == "crypto_asset" and dataset.kind != "crypto":
                 continue
             refs.append(SignalRef.make(d, timeframe))
@@ -903,6 +944,7 @@ def certify_dataset(dataset: Dataset, timeframe: str, *, cutoffs: int, pool, tal
             mine = canonical(got[key])
             tally.statuses[got[key].status] = tally.statuses.get(got[key].status, 0) + 1
             tally.produced_by[key] = tally.produced_by.get(key, False) or got[key].status in ("ok", "stale")
+            tally.readings_by[key] = tally.readings_by.get(key, 0) + (got[key].status in ("ok", "stale"))
             tally.checks["reference"] += 1
             if mine != ref_out[key]:
                 tally.failures.append(f"{dataset.name} T={t.isoformat()} reference: "
@@ -1380,10 +1422,14 @@ def run_suite(datasets: list[Dataset], *, indicators: str, cutoffs: int = 50, ti
     for (key, tf), t in sorted(tallies.items()):
         enough = bool(t.per_dataset) and min(t.per_dataset.values()) >= cutoffs
         produced = bool(t.produced_by) and all(t.produced_by.values())      # every setting tested gave a reading
-        ok = not t.failures and enough and produced
+        # 19 Dec 2026 (quant review): a setting must give at least MIN_READINGS readings, so a signal can't pass on
+        # data where it mostly reads "not enough data"
+        thin = {k: n for k, n in t.readings_by.items() if n < MIN_READINGS}
+        ok = not t.failures and enough and produced and not thin
         entry = {
             "algorithm": "certified" if ok else "not_certified",
             "reason": None if ok else (t.failures[0] if t.failures else
+                                       f"too few readings to judge: {thin}" if produced and thin and enough else
                                        "never produced a reading on the test data"
                                        + "".join(f" ({k})" for k, v in t.produced_by.items() if not v)
                                        if not produced else
@@ -1394,6 +1440,7 @@ def run_suite(datasets: list[Dataset], *, indicators: str, cutoffs: int = 50, ti
             "cutoffs": t.cutoffs, "cutoffs_per_dataset": dict(sorted(t.per_dataset.items())),
             "checks": dict(t.checks), "failures": len(t.failures),
             "result_statuses": dict(sorted(t.statuses.items())),
+            "readings_per_setting": dict(sorted(t.readings_by.items())),
         }
         signals.setdefault(key, {})[tf] = entry
     for d in REGISTRY.latest():

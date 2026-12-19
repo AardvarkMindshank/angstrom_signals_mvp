@@ -124,7 +124,7 @@ def evaluate_one(ref: SignalRef, ctx: DataContext) -> SignalResult:
             if hit and (replay is not None or time.time() - hit[0] < CACHE_SECONDS):
                 cache.move_to_end(cache_key)
                 # live: the stored answer is from before the age check, so it is checked on every read (the
-                # fingerprint has no clock); a replay's fingerprint has its cutoff, so its answer is stored checked
+                # fingerprint has no clock, except the day for readings that count from today); a replay's fingerprint has its cutoff, so its answer is stored checked
                 return hit[1] if replay is not None else _too_old(definition, ref, ctx, hit[1])
     outer = getattr(ctx, "current_signal", None)
     if replay is not None:

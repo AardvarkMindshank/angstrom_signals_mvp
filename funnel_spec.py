@@ -31,8 +31,8 @@ def validate(funnel: dict) -> tuple[list[str], list[str]]:
     market = funnel.get("market") or "crypto"
     if funnel.get("direction") not in ("long", "short"):
         blocks.append(t("Choose long or short."))
-    if not 3 <= len(stages) <= 5:
-        blocks.append(t('A funnel has 3 to 5 stages (this one has {len_stages}).', len_stages=len(stages)))
+    if not 2 <= len(stages) <= 5:       # 2 from 19 Dec 2026 (trader review: Crypto flush is a 2-stage rule)
+        blocks.append(t('A funnel has 2 to 5 stages (this one has {len_stages}).', len_stages=len(stages)))
     import market_fit
 
     if market in market_fit.TREND_ONLY and market not in market_fit.markets_open(stages):
@@ -47,6 +47,15 @@ def validate(funnel: dict) -> tuple[list[str], list[str]]:
         if not isinstance(doc, dict):
             blocks.append(f"{label}: choose a Set.")
             continue
+        from signal_groups import settings as st
+        if st.has_settings(doc, "set"):         # direction and chart are settings (19 Dec 2026): settle for this stage
+            try:
+                doc = st.settle_set(doc, tf, funnel.get("direction") if funnel.get("direction") in st.DIRECTIONS
+                                    else "long", market)
+            except st.SettleError as e:
+                blocks.append(f"{label}: {e.words()}")
+                continue
+            stage = {**stage, "set_body": doc}
         errors = sg.validate_set(doc)
         if errors:
             blocks.append(f"{label}: the Set is not valid ({errors[0]}).")

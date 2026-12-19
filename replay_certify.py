@@ -39,6 +39,9 @@ def datasets(prices: str | None, days: int):
     out += cf.synthetic_news(seed=19)
     if prices and Path(prices, "manifest.json").exists():
         out += cf.development_datasets(prices)
+        hourly = Path(prices).parent / "prices_1h"          # real crypto 1h/4h (19 Dec 2026, quant v2.1)
+        if hourly.exists():
+            out += cf.development_intraday_datasets(str(hourly))
     return out
 
 
@@ -133,7 +136,7 @@ def benchmark(args) -> int:
     if args.prices and Path(args.prices, "manifest.json").exists():
         data += [d for d in cf.development_datasets(args.prices, tickers=("BTC-USD", "AAPL"))]
     refs = [SignalRef.make(d, "1D") for d in REGISTRY.latest()
-            if "candles" in d.requires and "1D" in d.timeframes and not d.id.startswith("test.")]
+            if ("candles" in d.requires or "clock" in d.requires) and "1D" in d.timeframes and not d.id.startswith("test.")]
     rows = []
     for ds in data:
         ends = ds.histories["1D"].ends

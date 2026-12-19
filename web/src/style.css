@@ -760,12 +760,56 @@ table.t.sig th.c button { white-space: normal; text-align: center; }
 .latstart select, .latdet select, .latpop input { min-height: 36px; border-radius: 10px; border: 1px solid var(--ang-border); background: var(--ang-field); color: var(--ang-text); padding: 6px 10px; font: inherit; max-width: 100%; }
 .latstart select { min-width: min(420px, 100%); }
 .classic.latedit { margin: 10px 0 4px; }
+/* Groups page (18 Dec 2026, approved mock-up v7): the Open menu, the four market icons, About this Group */
+.latsel { position: relative; flex: 1 1 220px; max-width: 520px; min-width: 0; }
+.latselb { width: 100%; min-height: 44px; text-align: start; border-radius: 10px; border: 1px solid var(--ang-border); background: var(--ang-field); color: var(--ang-text); padding: 8px 36px 8px 12px; font-family: inherit; font-size: 14px; font-weight: 500; line-height: 1.3; cursor: pointer; position: relative; overflow-wrap: anywhere; }
+.latselb .by { display: block; font-size: 12px; font-weight: 400; color: var(--ang-muted); margin-top: 1px; }
+.latselb::after { content: ""; position: absolute; inset-inline-end: 14px; top: 50%; width: 8px; height: 8px; border-right: 2px solid var(--ang-muted); border-bottom: 2px solid var(--ang-muted); transform: translateY(-70%) rotate(45deg); }
+.latselb:focus-visible, .latmenu button:focus-visible { outline: 2px solid var(--acc); outline-offset: 1px; }
+.latmenu { position: absolute; z-index: 50; inset-inline: 0; top: calc(100% + 4px); max-height: min(420px, 70vh); overflow-y: auto; overscroll-behavior: contain; background: var(--ang-raised); border: 1px solid var(--ang-border); border-radius: 12px; box-shadow: 0 8px 24px rgba(6,26,50,.16); padding: 6px; }
+.latmenu .hd { font-size: 12px; font-weight: 600; color: var(--ang-muted); padding: 8px 10px 4px; }
+.latmenu button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; text-align: start; border: 0; border-radius: 8px; background: transparent; color: var(--ang-text); padding: 8px 10px; font-family: inherit; font-size: 14px; font-weight: 400; line-height: 1.35; cursor: pointer; }
+.latmenu button:hover, .latmenu button.cur { background: var(--ang-field); }
+.latmenu .it { flex: 1; min-width: 0; }
+.latmenu .nm { display: block; overflow-wrap: anywhere; }
+.latmenu .q { display: block; font-size: 12px; color: var(--ang-muted); margin-top: 2px; overflow-wrap: anywhere; }
+.latmenu .mstrip { display: flex; width: max-content; margin: 4px 0 0; }
+.latsel .mstrip, .latabout .mstrip { display: inline-flex; align-items: center; gap: 2px; vertical-align: middle; cursor: help; border-radius: 8px; padding: 2px; position: relative; }
+.latsel .mstrip .mi, .latabout .mstrip .mi { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 6px; color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); }
+.latsel .mstrip .mi.off, .latabout .mstrip .mi.off { color: var(--grey); opacity: .55; background: transparent; box-shadow: inset 0 0 0 1px var(--ang-border); }
+.mtip { position: fixed; z-index: 1000; background: var(--ang-raised); color: var(--ang-text); border: 1px solid var(--ang-border); border-radius: 10px; padding: 8px 10px; font-size: 13px; font-weight: 400; box-shadow: 0 6px 20px rgba(6,26,50,.18); display: grid; gap: 4px; }
+.mtip .tr { display: flex; align-items: center; gap: 8px; }
+.mtip .tr .ic { display: inline-grid; color: var(--c); flex: none; }
+.mtip .tr.off .ic { color: var(--grey); } .mtip .tr.off span { color: var(--bad-ink); }
+.latabout { margin: 10px 0; }
+.latabout h2 { margin-bottom: 4px; }
+.latabout .latstatus { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin: 0 0 8px; }
+.latabout .status, .latabout .sty { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--ang-soft); }
+.latabout .status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--grey); }
+.latabout .sty::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--gold); }
+.latabout .aboutgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 14px 22px; }
+.latabout .aboutgrid > div { min-width: 0; }
+.latabout .rowtitle { font-size: 12px; font-weight: 700; color: var(--ang-muted); margin: 8px 0 4px; }
+.latabout p { margin: 0 0 6px; overflow-wrap: anywhere; }
+.latabout .latrules { margin: 4px 0 0; padding: 0; list-style: none; counter-reset: r; }
+.latabout .latrules li { position: relative; padding: 2px 0 4px 24px; overflow-wrap: anywhere; }
+.latabout .latrules li::before { counter-increment: r; content: counter(r); position: absolute; left: 0; top: 4px; width: 17px; height: 17px; border-radius: 50%; background: var(--ang-field); font-size: 10.5px; font-weight: 700; display: grid; place-items: center; color: var(--ang-soft); }
+.latabout .feeds { display: flex; flex-wrap: wrap; gap: 6px; }
+.latabout .feeds span { border: 1px solid var(--ang-border); border-radius: 999px; padding: 2px 10px; font-size: 13px; }
+.latabout .feeds .none { color: var(--ang-muted); border-style: dashed; }
+@media (pointer: coarse) {
+  .latsel .mstrip .mi, .latabout .mstrip .mi { width: 24px; height: 24px; }
+  .latsel .mstrip::after, .latabout .mstrip::after { content: ""; position: absolute; inset: -9px -4px; }   /* a 44 px tap area */
+}
 .classic .lat { font-family: inherit; color: var(--ang-text); }
 .classic .lat .col { background: var(--ang-surface); border-color: var(--ang-border); border-radius: 14px; }
 .classic .lat button { border-color: var(--ang-border); border-radius: 10px; }
 .classic .lat button.on, .classic .lat .chip .vars button.on, .classic .lat .chip .seg button.on { background: var(--ang-text); border-color: var(--ang-text); color: var(--ang-page); }
 .classic .lat .chip, .classic .lat .card, .classic .lat .rule { background: var(--ang-field); border-color: var(--ang-border); }
-.classic .lat input, .classic .lat select { background: var(--ang-field); border-color: var(--ang-border); }
+.classic .lat input, .classic .lat select { background-color: var(--ang-field); border-color: var(--ang-border); }
+.classic .lat select { padding-right: 28px !important; appearance: none; -webkit-appearance: none;   /* the chevron (18 Dec 2026: the editor's background shorthand had wiped it) */
+  background-image: linear-gradient(45deg, transparent 50%, var(--ang-muted) 50%), linear-gradient(135deg, var(--ang-muted) 50%, transparent 50%);
+  background-position: calc(100% - 16px) 52%, calc(100% - 11px) 52%; background-size: 5px 5px; background-repeat: no-repeat; }
 .classic .lat .lbl { background: rgba(198,148,32,.14); }
 .classic .lat .drop.over { border-color: var(--gold); background: rgba(198,148,32,.08); }
 html.night .classic .lat select option { color: #f3f4f6; background: #1f2937; }
@@ -3466,3 +3510,21 @@ html.night .funbell.lit { background: rgba(224,165,38,.15); border-color: rgba(2
   .th2glow { width: 260px; height: 260px; right: -90px; top: -90px; }
   .th2bar { flex: 1; width: auto; max-width: none; }
 }
+
+/* About this Set (19 Dec 2026, settings model) */
+.latabout .up{color:#059669}.latabout .dn{color:#c8414b}
+.latcombos{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:4px}
+.latcombos li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;font-size:.9em;border-bottom:1px dashed var(--ang-border,#eceef2);padding-bottom:3px}
+
+.latdet .up{color:#059669}.latdet .dn{color:#c8414b}
+/* Try it on phones (UI review, 19 Dec 2026): 44 px targets; the chart picker sized to show its value and arrow */
+@media (pointer:coarse), (max-width:640px) {
+  .latdet > summary { min-height: 44px; display: flex; align-items: center; gap: 6px; }
+  .latdet .bar select, .latdet .bar button { min-height: 44px; }
+  .latdet .bar select[aria-label="Chart"] { min-width: 72px; }
+}
+@media (pointer:coarse) {
+  section.card button.linkish { min-height: 44px; display: inline-flex; align-items: center; }
+}
+.latcombos b.bad { color: var(--bad); }
+.latcombos b.ok { color: var(--good); }

@@ -1,0 +1,225 @@
+<title>Signal-to-funnel map</title>
+<meta name="claude:search" content="An interactive node diagram of MarketNavi's analysis engine: signals on the left, then the provided Groups, Sets and funnels, with lines showing what feeds what. Tap any box to light up everything it uses and everything that uses it, and read its details. Like a wiring diagram or dependency graph.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6f9,#0e1520);--panel:light-dark(#ffffff,#16202e);--ink:light-dark(#061a32,#e8eef6);--muted:light-dark(#5b6675,#9aa6b6);
+--line:light-dark(#c9d1dc,#33435a);--navy:light-dark(#061a32,#e8eef6);--gold:#c69420;--teal:light-dark(#007f73,#2bb3a5);--red:light-dark(#c2333f,#f0626e);
+--sig:light-dark(#e9eef5,#1c2a3c);--grp:light-dark(#e3f3f1,#13302d);--set:light-dark(#fbf1d9,#33290f);--fun:light-dark(#061a32,#e8eef6);--funink:light-dark(#ffffff,#0e1520)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+h1{font:800 clamp(30px,4.4vw,48px)/1.05 Montserrat,Inter,sans-serif;margin:0 0 10px;letter-spacing:-.01em}
+.lede{max-width:70ch;color:var(--muted);margin:0 0 18px}
+.lede b{color:var(--ink)}
+.stats{display:flex;flex-wrap:wrap;gap:10px 28px;margin:0 0 18px}
+.stats div{font:700 28px/1 Montserrat,Inter,sans-serif}.stats span{display:block;font:500 13px/1.4 Inter,sans-serif;color:var(--muted);margin-top:4px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
+.bar button,.bar select{font:500 15px Inter,sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.bar button[aria-pressed=true]{background:var(--navy);color:var(--funink);border-color:var(--navy)}
+.bar .hint{color:var(--muted);font-size:14px}
+button:focus-visible,select:focus-visible,.node:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{position:relative;overflow-x:auto;border-radius:16px;background:var(--panel);border:1px solid var(--line)}
+.map{position:relative;display:grid;grid-template-columns:1.15fr 1fr 1.15fr .95fr;gap:0 clamp(40px,6vw,90px);min-width:1020px;padding:18px 22px 26px}
+svg.wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+svg.wires path{fill:none;stroke:var(--line);stroke-width:1.4;transition:opacity .15s}
+svg.wires path.on{stroke:var(--gold);stroke-width:2.4}
+.map.focus svg.wires path:not(.on){opacity:.12}
+.col h2{font:700 15px/1.2 Montserrat,Inter,sans-serif;margin:0 0 4px;display:flex;justify-content:space-between;gap:8px}
+.col h2 small{font:500 13px Inter,sans-serif;color:var(--muted)}
+.col .sub{font-size:13px;color:var(--muted);margin:0 0 12px}
+.cat{font:600 12.5px Inter,sans-serif;color:var(--muted);margin:12px 0 4px}
+.node{position:relative;z-index:1;display:block;width:100%;text-align:left;font:500 14px/1.3 Inter,sans-serif;color:var(--ink);border:1px solid transparent;border-radius:10px;padding:8px 10px;margin:0 0 6px;cursor:pointer;min-height:40px}
+.node .meta{display:block;font-size:12.5px;color:var(--muted);margin-top:2px;font-weight:400}
+.node.s{background:var(--sig)}.node.g{background:var(--grp)}.node.t{background:var(--set)}
+.node.f{background:var(--fun);color:var(--funink)}.node.f .meta{color:color-mix(in srgb,var(--funink) 70%,transparent)}
+.node.idle{opacity:.55}
+.map.focus .node:not(.on){opacity:.28}
+.node.on{border-color:var(--gold);box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 35%,transparent)}
+.node.pick{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold)}
+.tag{display:inline-block;font:600 11.5px Inter,sans-serif;border-radius:999px;padding:1px 7px;margin:3px 4px 0 0;background:color-mix(in srgb,var(--ink) 9%,transparent);color:var(--ink)}
+.node.f .tag{background:color-mix(in srgb,var(--funink) 18%,transparent);color:var(--funink)}
+.tag.hold{background:color-mix(in srgb,var(--red) 16%,transparent);color:var(--red)}
+.tag.fwd{background:color-mix(in srgb,var(--teal) 16%,transparent);color:var(--teal)}
+.mk{display:inline-flex;gap:3px;margin-left:6px;vertical-align:middle}
+.mk i{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:5px;color:#fff;background:var(--c)}
+.mk i.off{background:transparent;color:var(--muted);border:1px solid var(--line)}
+.detail{margin-top:16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.card h3{font:700 20px/1.2 Montserrat,Inter,sans-serif;margin:0 0 6px}
+.card .kind{font:600 13px Inter,sans-serif;color:var(--muted);margin:0 0 4px}
+.card p{margin:6px 0}
+.card dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:10px 0 0}
+.card dt{color:var(--muted);font-size:14px}.card dd{margin:0;font-size:15px}
+.card ul{margin:6px 0 0;padding-left:18px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend b{width:16px;height:16px;border-radius:5px;display:inline-block}
+.notes li{margin:4px 0}
+@media(max-width:900px){#info.sheet{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));max-height:55vh;overflow:auto;z-index:5;box-shadow:0 10px 40px rgba(0,0,0,.35)}}
+#info .close{display:none;float:right;min-width:44px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 18px Inter,sans-serif;cursor:pointer}
+@media(max-width:900px){#info.sheet .close{display:block}}
+@media(max-width:760px){.detail{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){svg.wires path{transition:none}}
+</style>
+
+<div class="band">
+  <h1>Signals to funnels, wired up</h1>
+  <p class="lede">Every provided <b>Group</b>, <b>Set</b> and <b>funnel</b> in the settings-model build, and the <b>signals</b> they read. Lines run left to right: a signal feeds a Group, a Group (or a signal on its own) feeds a Set, a Set becomes a funnel stage. <b>Tap any box</b> to light up everything it uses and everything that uses it. Trades come after funnels, on the Trade page.</p>
+  <div class="stats" id="stats"></div>
+  <div class="bar" role="toolbar" aria-label="Map controls">
+    <button id="used" aria-pressed="true">Only signals in use</button>
+    <select id="mkt" aria-label="Market">
+      <option value="-1">All markets</option><option value="0">Crypto</option><option value="1">Equities</option><option value="2">Commodities</option><option value="3">Forex</option>
+    </select>
+    <button id="clear">Clear selection</button>
+    <span class="hint" id="hint">Nothing selected.</span>
+  </div>
+  <div class="wrap" id="wrap">
+    <div class="map" id="map">
+      <svg class="wires" id="wires" aria-hidden="true"></svg>
+      <section class="col" id="c-s"><h2>Signals <small id="n-s"></small></h2><p class="sub">The readings, by category</p></section>
+      <section class="col" id="c-g"><h2>Groups <small id="n-g"></small></h2><p class="sub">Signals read together, giving a label</p></section>
+      <section class="col" id="c-t"><h2>Sets <small id="n-t"></small></h2><p class="sub">A yes/no question, by job</p></section>
+      <section class="col" id="c-f"><h2>Funnels <small id="n-f"></small></h2><p class="sub">Sets checked in order</p></section>
+    </div>
+  </div>
+  <div class="detail">
+    <div class="card" id="info"><p class="kind">Details</p><h3>Tap a box</h3><p>Its question, charts, labels, claim and status appear here, with what it uses and what uses it.</p></div>
+    <div class="card">
+      <p class="kind">How to read it</p>
+      <div class="legend">
+        <span><b style="background:var(--sig)"></b>Signal</span><span><b style="background:var(--grp)"></b>Group</span>
+        <span><b style="background:var(--set)"></b>Set</span><span><b style="background:var(--fun)"></b>Funnel</span>
+        <span id="lgmk"></span>
+      </div>
+      <ul class="notes">
+        <li>Long and short are one Set: ▲▼ means it reads both ways, the short name in brackets.</li>
+        <li>A Set's charts are the ones it is offered on; a funnel stage picks one (shown on the funnel's line).</li>
+        <li>Faded signals are in the library but in no provided Group or Set yet.</li>
+        <li>Each Set has a status per chart, side and market (tap it to see them); a funnel shows its weakest stage's. Nothing is tested yet: testing runs once, at the end.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+const D = __DATA__;
+const $ = (s) => document.querySelector(s);
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const MK = __MKT__;     // the app's four market icons (lattice_component.FAMILY_JS)
+const ORDER = ["1W", "1D", "12h", "4h", "1h", "15m"];
+const charts = (list) => [...(list || [])].sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b));
+const icon = (paths) => `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths.map((d) => `<path d="${esc(d)}"/>`).join("")}</svg>`;
+const byId = {};
+[...D.signals, ...D.groups, ...D.sets, ...D.funnels].forEach((n) => { byId[n.id] = n; });
+const ups = {}, downs = {};
+D.edges.forEach(([a, b]) => { (downs[a] = downs[a] || []).push(b); (ups[b] = ups[b] || []).push(a); });
+let pick = null, onlyUsed = true, market = -1;
+try { const s = JSON.parse(localStorage.getItem("nodemap") || "{}"); if (typeof s.used === "boolean") onlyUsed = s.used; } catch (e) {}
+
+const strip = (fit) => fit ? `<span class="mk" aria-label="${esc(MK.map(([m], i) => m + ": " + (fit[i] || "works")).join(". "))}">${MK.map(([m, c, paths], i) => `<i class="${fit[i] ? "off" : ""}" style="--c:${c}" title="${esc(m + ": " + (fit[i] || "works"))}">${icon(paths)}</i>`).join("")}</span>` : "";
+const fitList = (fit) => fit ? `<dt>Markets</dt><dd>${MK.map(([m], i) => `${esc(m)}: ${esc(fit[i] || "works")}`).join("<br>")}</dd>` : "";
+const fitsMarket = (n) => market < 0 || !n.fit || !n.fit[market];
+
+function draw() {
+  const cs = $("#c-s"), cg = $("#c-g"), ct = $("#c-t"), cf = $("#c-f");
+  [cs, cg, ct, cf].forEach((c) => c.querySelectorAll(".node,.cat").forEach((x) => x.remove()));
+  const sigs = D.signals.filter((s) => !onlyUsed || s.used);
+  $("#n-s").textContent = onlyUsed ? `${sigs.length} of ${D.signals.length} in use` : `${D.signals.length}`;
+  const cats = [...new Set(sigs.map((s) => s.cat))].sort();
+  cs.insertAdjacentHTML("beforeend", cats.map((c) => `<div class="cat">${esc(c)}</div>` + sigs.filter((s) => s.cat === c).map((s) =>
+    `<button class="node s${s.used ? "" : " idle"}" data-id="${esc(s.id)}">${esc(s.name)}</button>`).join("")).join(""));
+  cg.insertAdjacentHTML("beforeend", D.groups.map((g) =>
+    `<button class="node g" data-id="${esc(g.id)}">${esc(g.name)}${strip(g.fit)}<span class="meta">${esc(charts(g.charts).join(" · "))}${g.follows ? " · reads each side" : ""}</span></button>`).join(""));
+  const jobs = [...new Set(D.sets.map((s) => s.job))];
+  ct.insertAdjacentHTML("beforeend", jobs.map((j) => `<div class="cat">${esc(j)}</div>` + D.sets.filter((s) => s.job === j).map((s) => {
+    const st = s.status === "Held back" ? "hold" : s.status === "Forward only" ? "fwd" : "";
+    return `<button class="node t" data-id="${esc(s.id)}">${esc(s.name)}${strip(s.fit)}<span class="meta">${s.mode === "none" ? "filter, no direction" : "▲▼" + (s.short && s.short !== s.name ? " (" + esc(s.short) + ")" : " both ways")}</span><span class="tag">${esc(charts(s.charts).join(" "))}</span><span class="tag ${st}">${esc(s.status)}</span></button>`;
+  }).join("")).join(""));
+  cf.insertAdjacentHTML("beforeend", D.funnels.map((f) =>
+    `<button class="node f" data-id="${esc(f.id)}">${esc(f.name)}<span class="meta">${esc(f.style)} · ${esc(f.market === "equity" ? "equities" : f.market === "commodity" ? "commodities" : f.market)} · ${f.stages.length} stages</span><span class="tag">${esc(f.status_short)}</span>${f.longonly ? '<span class="tag">▲ only</span>' : ""}${f.note && !f.note.startsWith(f.status_short) ? `<span class="tag">${esc(f.note.split(".")[0])}</span>` : ""}</button>`).join(""));
+  document.querySelectorAll(".node").forEach((b) => {
+    const n = byId[b.dataset.id];
+    if (!fitsMarket(n) || (market >= 0 && n.market && ["crypto","equity","commodity","forex"].indexOf(n.market) !== market)) b.classList.add("idle");
+    b.addEventListener("click", () => select(pick === b.dataset.id ? null : b.dataset.id));
+  });
+  select(pick, true);
+}
+
+function lineage(id) {
+  const on = new Set([id]);
+  const walk = (k, map) => (map[k] || []).forEach((x) => { if (!on.has(x)) { on.add(x); walk(x, map); } });
+  walk(id, ups); walk(id, downs);
+  return on;
+}
+
+function wires() {
+  const svg = $("#wires"), box = $("#map").getBoundingClientRect();
+  const at = {};
+  document.querySelectorAll(".node").forEach((b) => { at[b.dataset.id] = b.getBoundingClientRect(); });
+  const on = pick ? lineage(pick) : null;
+  let out = "";
+  D.edges.forEach(([a, b, chart]) => {
+    const r1 = at[a], r2 = at[b];
+    if (!r1 || !r2) return;
+    const x1 = r1.right - box.left, y1 = r1.top + r1.height / 2 - box.top, x2 = r2.left - box.left, y2 = r2.top + r2.height / 2 - box.top;
+    const mid = (x1 + x2) / 2, lit = on && on.has(a) && on.has(b);
+    out += `<path class="${lit ? "on" : ""}" d="M${x1},${y1} C${mid},${y1} ${mid},${y2} ${x2},${y2}"><title>${esc(byId[a].name + " → " + byId[b].name + (chart ? " (" + chart + ")" : ""))}</title></path>`;
+  });
+  svg.innerHTML = out;
+}
+
+function select(id, quiet) {
+  pick = id && byId[id] ? id : null;
+  const on = pick ? lineage(pick) : null;
+  $("#map").classList.toggle("focus", !!pick);
+  document.querySelectorAll(".node").forEach((b) => {
+    b.classList.toggle("on", !!on && on.has(b.dataset.id));
+    b.classList.toggle("pick", b.dataset.id === pick);
+    b.setAttribute("aria-pressed", b.dataset.id === pick ? "true" : "false");
+  });
+  $("#hint").textContent = pick ? `${byId[pick].name}: ${on.size - 1} linked boxes lit.` : "Nothing selected.";
+  wires();
+  info(pick);
+}
+
+function names(list) { return list.length ? "<ul>" + list.map((k) => `<li>${esc(byId[k].name)}</li>`).join("") + "</ul>" : "<p>None.</p>"; }
+
+function info(id) {
+  const el = $("#info");
+  if (!id) { el.classList.remove("sheet"); el.innerHTML = '<p class="kind">Details</p><h3>Tap a box</h3><p>Its question, charts, labels, claim and status appear here, with what it uses and what uses it.</p>'; return; }
+  const n = byId[id], k = id[0];
+  const used = [...new Set(ups[id] || [])], usedBy = [...new Set(downs[id] || [])];
+  const kinds = {s: "Signal", g: "Group", t: "Set", f: "Funnel"};
+  let body = "";
+  if (k === "s") body = `<dl><dt>Category</dt><dd>${esc(n.cat)}</dd><dt>In use</dt><dd>${n.used ? "Yes" : "Not in a provided Group or Set yet"}</dd></dl>`;
+  if (k === "g") body = `<p>${esc(n.question)}</p><dl><dt>Charts</dt><dd>${esc(charts(n.charts).join(" · "))}</dd>${fitList(n.fit)}<dt>Labels</dt><dd>${esc((n.labels || []).join(" · ") || "Score only")}</dd><dt>Direction</dt><dd>${n.follows ? "Reads each side separately (follows the Set)" : "Labels mirror for short"}</dd></dl>`;
+  if (k === "t") body = `<p>${esc(n.question)}</p><dl><dt>Job</dt><dd>${esc(n.job)}</dd><dt>Charts</dt><dd>${esc(charts(n.charts).join(" · "))}</dd>${fitList(n.fit)}<dt>Direction</dt><dd>${n.mode === "none" ? "A filter: one rule, a status for long and for short trades" : "▲ " + esc(n.name) + " · ▼ " + esc(n.short || n.name)}</dd>${n.bench ? "<dt>Reads</dt><dd>The market's benchmark: S&amp;P 500 for shares, Bitcoin for crypto</dd>" : ""}</dl><p class="kind" style="margin-top:12px">Status of each combination</p><ul>${(n.combos || []).map(([w, st]) => `<li>${esc(w)}: <b>${esc(st)}</b></li>`).join("")}</ul><p class="kind" style="margin-top:12px">What it claims</p><p>${esc(n.claim)}</p>`;
+  if (k === "f") body = `<dl><dt>Status</dt><dd>${esc(n.status)}</dd><dt>Style</dt><dd>${esc(n.style)}</dd><dt>Market</dt><dd>${esc(n.market === "equity" ? "Equities" : n.market)}</dd>${n.short ? `<dt>Short name</dt><dd>${esc(n.short)} ▼</dd>` : ""}${n.longonly ? `<dt>Direction</dt><dd>${esc(n.longonly)}</dd>` : ""}${n.note ? `<dt>Note</dt><dd>${esc(n.note)}</dd>` : ""}</dl><p class="kind" style="margin-top:12px">Stages, widest first</p><ol>${n.stages.map(([s, c]) => `<li>${esc(byId[s].name)} <span class="tag">${esc(c)}</span></li>`).join("")}</ol>`;
+  el.classList.add("sheet");
+  el.innerHTML = `<button class="close" aria-label="Close details" onclick="this.parentNode.classList.remove('sheet')">×</button><p class="kind">${kinds[k]}</p><h3>${esc(n.name)}</h3>${body}` +
+    (k !== "s" ? `<p class="kind" style="margin-top:12px">Uses</p>${names(used)}` : "") +
+    (k !== "f" ? `<p class="kind" style="margin-top:12px">Used by</p>${names(usedBy)}` : "");
+}
+
+const n = (x) => x.length;
+$("#n-g").textContent = `${D.groups.length} provided`; $("#n-t").textContent = `${D.sets.length} provided`; $("#n-f").textContent = `${D.funnels.length} provided`;
+$("#lgmk").innerHTML = strip([null, null, "can't", null]) + " the four markets; grey where it can't work (tap a box for why)";
+$("#stats").innerHTML = [[n(D.signals.filter((s) => s.used)), "signals in use"], [n(D.groups), "Groups"], [n(D.sets), "Sets"], [n(D.funnels), "funnels"], [n(D.edges), "links"]]
+  .map(([v, l]) => `<div>${v}<span>${l}</span></div>`).join("");
+$("#used").setAttribute("aria-pressed", onlyUsed ? "true" : "false");
+$("#used").addEventListener("click", () => { onlyUsed = !onlyUsed; $("#used").setAttribute("aria-pressed", onlyUsed ? "true" : "false");
+  try { localStorage.setItem("nodemap", JSON.stringify({used: onlyUsed})); } catch (e) {} draw(); });
+$("#mkt").addEventListener("change", (e) => { market = Number(e.target.value); draw(); });
+$("#clear").addEventListener("click", () => select(null));
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") select(null); });
+const ro = new ResizeObserver(() => wires()); ro.observe($("#map"));
+draw();
+}
+</script>

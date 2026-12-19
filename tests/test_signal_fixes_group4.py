@@ -30,7 +30,7 @@ def _run(signal_id, frame, *, change=None, **params):
     sl.engine.clear_cache()
     ctx = sl.DataContext("crypto", "test-coin", now=frame.index[-1] + pd.Timedelta(days=2),
                          candle_loader=lambda k, a, tf: {"frame": full, "source": "test"})
-    ref = SignalRef.make(sl.REGISTRY.get(signal_id, 1), "1D", **params)
+    ref = SignalRef.make(sl.REGISTRY.get(signal_id), "1D", **params)
     return sl.evaluate([ref], ctx)[ref.instance_key]
 
 
@@ -59,7 +59,7 @@ def test_volatility_owns_the_atr_percentile():
 
 
 def test_the_squeeze_set_reads_bollinger_and_shows_the_volatility_icon():
-    doc = prism.demo_sets()["demo:squeeze"]
+    doc = prism.legacy_sets()["demo:squeeze"]
     assert doc["standalone"][0]["ref"]["id"] == "bollinger.position"
     assert perspectives.of_doc(doc) == ["volatility"]
     stretch_only = {"standalone": [{"key": "b", "ref": {"id": "bollinger.position", "version": 1}}],
@@ -177,9 +177,8 @@ def test_plain_names_for_the_divergence_and_price_change_settings():
     assert le.display_name({"id": "price.change", "params": {"candles": 1}}) == "Price change (1 candle)"
     assert le.display_name({"id": "price.change", "params": {}}) == "Price change (7 candles)"
     import funnel_templates as ft
-    names = [ft.divergence_group("long", 1)["snapshot"]["name"], ft.divergence_group("short", 2, "intraday")["snapshot"]["name"]]
-    assert names == ["Bullish WaveTrend divergence on any of the daily to 1-hour timeframes",
-                     "Bearish WaveTrend divergence on 2+ of the 4-hour to 15-minute timeframes"]
+    names = [ft.wavetrend_group("long")["snapshot"]["name"], ft.wavetrend_group("short")["snapshot"]["name"]]
+    assert names == ["Bullish WaveTrend divergence", "Bearish WaveTrend divergence"]     # merged, 18 Dec 2026
 
 
 def test_in_the_last_n_candles_never_reaches_past_the_lookback():

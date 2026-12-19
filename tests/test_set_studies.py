@@ -51,7 +51,7 @@ def _args(tmp_path):
 
 
 def test_pick_queues_good_sets_and_refuses_the_rest(tmp_path, monkeypatch):
-    docs = prism.demo_sets()
+    docs = prism.legacy_sets()
     good, news = docs["demo:pullback"], docs["demo:entry"]
     db = _Db([
         {"set_hash": wf.logic_hash(good), "set_body": good, "set_name": "Mine", "status": "queued"},
@@ -68,7 +68,7 @@ def test_pick_queues_good_sets_and_refuses_the_rest(tmp_path, monkeypatch):
 
 
 def test_a_study_on_part_of_the_assets_is_marked_failed(tmp_path, monkeypatch):
-    h = wf.logic_hash(prism.demo_sets()["demo:pullback"])
+    h = wf.logic_hash(prism.legacy_sets()["demo:pullback"])
     db = _Db([{"set_hash": h, "status": "running"}])
     (tmp_path / "queue.json").write_text(json.dumps({h: {"body": {}, "name": "Mine"}}))
     monkeypatch.setattr(run, "_client", lambda: db)
@@ -80,7 +80,7 @@ def test_a_study_on_part_of_the_assets_is_marked_failed(tmp_path, monkeypatch):
 def test_a_finished_study_shows_on_the_set(monkeypatch):
     import perspectives
 
-    doc = dict(prism.demo_sets()["demo:pullback"], name="My dip buyer")
+    doc = dict(prism.legacy_sets()["demo:pullback"], name="My dip buyer")
     doc["groups"] = json.loads(json.dumps(doc["groups"]))
     doc["groups"][0]["subject"] = None                              # a different Set from the provided one
     h = wf.logic_hash(doc)
@@ -94,7 +94,7 @@ def test_a_finished_study_shows_on_the_set(monkeypatch):
 
 
 def test_only_daily_sets_without_news_can_be_studied():
-    docs = prism.demo_sets()
+    docs = prism.legacy_sets()
     assert wf.studyable(docs["demo:pullback"]) == (True, "")
     four_hour = json.loads(json.dumps(docs["demo:pullback"]))
     four_hour["groups"][0]["snapshot"]["members"][0]["ref"]["timeframe"] = "4h"
@@ -103,7 +103,7 @@ def test_only_daily_sets_without_news_can_be_studied():
 
 
 def test_market_context_does_not_stop_a_study():
-    doc = json.loads(json.dumps(prism.demo_sets()["demo:pullback"]))
+    doc = json.loads(json.dumps(prism.legacy_sets()["demo:pullback"]))
     doc["market_context"] = [{"key": "stables", "role": "context", "subject": "market:crypto",
                               "ref": {"id": "flows.stablecoin_supply", "version": 1, "timeframe": "1D"}}]
     assert wf.studyable(doc) == (True, "")

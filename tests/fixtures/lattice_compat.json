@@ -1,10 +1,10 @@
 {
  "hashes": {
-  "example:group_reversal_evidence": "89b61bb8b5c94d9e29e56dda562992d06b9e952d9bd0722c3b7671c35bdd8dce",
+  "example:group_reversal_evidence": "787a83c144b870c8eca06457cab536d7cd36a569c9ac08bf1313ceb7d08e9547",
   "example:group_trend_confirmation": "abd05c3e975ffe2d1cd58e12a6913006852e80a1f1a0f91ab27f850ea6d32e6d",
-  "example:set_multi_timeframe": "18ac7cb081dc8fba5a79d05b744e69ba3327cc9f5d704634e201591fb1823cc7",
+  "example:set_multi_timeframe": "178f38964bc9d0fe2f0999e58ff80abf48bce107823f79940f3e9102f259b7ee",
   "starter:flow": "62734c252cc9316558723f9ecda40729ac05727783aa0bcd3ee6f44a49bff383",
-  "starter:reversal-evidence": "89b61bb8b5c94d9e29e56dda562992d06b9e952d9bd0722c3b7671c35bdd8dce",
+  "starter:reversal-evidence": "787a83c144b870c8eca06457cab536d7cd36a569c9ac08bf1313ceb7d08e9547",
   "starter:stretch": "e2c3008c19c65a0c1143b7917f65fa0deab77643037b4c41875301fe20284992",
   "starter:trend": "a8c56b3200d58786d04f6d5e657d2455be3ace5c14c17e3ebac43fc7dfee2de1",
   "starter:trend-confirmation": "abd05c3e975ffe2d1cd58e12a6913006852e80a1f1a0f91ab27f850ea6d32e6d"

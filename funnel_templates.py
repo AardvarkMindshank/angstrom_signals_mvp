@@ -14,6 +14,10 @@ Descriptions, not forecasts: nobody has tested what followed these answers.
 
 from __future__ import annotations
 
+import copy
+
+import group_library
+
 TIMEFRAMES = ("1D", "12h", "4h")             # crypto: daily, 12-hour, 4-hour
 EQUITY_TIMEFRAMES = ("1W", "1D", "4h")        # equities trade 6.5 hours a day, so a 12-hour candle is the daily
 LIBRARY_TIMEFRAMES = ("1W", "1D", "12h", "4h")
@@ -129,46 +133,55 @@ TF_WORDS = {"1W": "weekly", "1D": "daily", "12h": "12-hour", "4h": "4-hour", "1h
             "15m": "15-minute"}
 
 
-def divergence_group(direction: str, at_least: int, market_set: str = "crypto", within: int = 10) -> dict:
-    """13 Dec 2026 (group 4): divergence across timeframes as a Group, the Divergence signal (WaveTrend, swings 5/5,
-    gaps 5..60, as the old signal pinned them) on each timeframe of the set; its condition is met when at least
-    `at_least` of them show a regular or hidden divergence in `direction` confirmed within the last `within` candles."""
+WT_WITHIN = {"1D": 5}          # a daily divergence counts for 5 candles, the rest for 10 (trader review, 18 Dec 2026)
+WT_TIMEFRAMES = ("1D", "12h", "4h", "1h")
+
+
+def wavetrend_group(direction: str) -> dict:
+    """The merged WaveTrend divergence Group (18 Dec 2026, replaces the six "... on any of / 2+ of ..." Groups): the
+    Divergence signal (WaveTrend, swings 5/5, gaps 5..60) on the daily, 12-hour, 4-hour and 1-hour charts, labelled
+    by how many show a recent divergence that way: 2+ timeframes, 1 timeframe, None. Shares count 3 (no 12-hour
+    candles: that member is skipped). Weekly is left out: it needs 18 months of history."""
     import signal_groups as sg
-    from signal_library.signals_oscillators import MTF_DIV_SETS
 
     word = "bullish" if direction == "long" else "bearish"
-    tfs = MTF_DIV_SETS[market_set]
-    words = [TF_WORDS[t] for t in tfs]
-    names = ", ".join(words[:-1]) + " and " + words[-1]
-    params = {"oscillator": "wavetrend", "left": 5, "right": 5, "min_gap": 5, "max_gap": 60, "active_bars": within}
-    members = [{"key": f"div_{tf.lower()}", "label": f"Divergence (WaveTrend, {TF_WORDS[tf]})", "role": "score",
-                "category": "momentum", "ref": {"id": "ta.divergence", "version": 1, "timeframe": tf, "params": params},
-                "weight": 1, "when_unavailable": "exclude",
-                "transform": {"kind": "events", "version": 1, "within_candles": within,
-                              "up_types": ["regular_bullish", "hidden_bullish"],
-                              "down_types": ["regular_bearish", "hidden_bearish"]}} for tf in tfs]
-    types = [f"regular_{word}", f"hidden_{word}"]
+    members = []
+    for tf in WT_TIMEFRAMES:
+        within = WT_WITHIN.get(tf, 10)
+        params = {"oscillator": "wavetrend", "left": 5, "right": 5, "min_gap": 5, "max_gap": 60, "active_bars": within}
+        members.append({"key": f"div_{tf.lower()}", "label": f"Divergence (WaveTrend, {TF_WORDS[tf]})", "role": "score",
+                        "category": "momentum", "ref": {"id": "ta.divergence", "version": 2, "timeframe": tf,
+                                                        "params": params},
+                        "weight": 1, "when_unavailable": "exclude",
+                        "transform": {"kind": "events", "version": 1, "within_candles": within,
+                                      "up_types": ["regular_bullish", "hidden_bullish"],
+                                      "down_types": ["regular_bearish", "hidden_bearish"]}})
+    hits = [{"member": m["key"], "events": {"type_in": [f"regular_{word}", f"hidden_{word}"],
+                                            "within_candles": m["transform"]["within_candles"]}} for m in members]
     body = {
-        "schema": "angstrom.group/1",
-        "name": (f"{word.title()} WaveTrend divergence on {'any' if at_least == 1 else f'{at_least}+'} of the "
-                 f"{TF_WORDS[tfs[0]]} to {TF_WORDS[tfs[-1]]} timeframes"),
-        "lineage_version": 3,
-        "question": f"On how many of the {names} timeframes is there a recent {word} divergence with WaveTrend?",
-        "score": {"method": "weighted_mean", "range": [-1, 1], "min_coverage": {"num": 1, "den": len(tfs)},
+        "schema": "angstrom.group/1", "name": f"{word.title()} WaveTrend divergence", "lineage_version": 3,
+        "question": f"On how many of the daily, 12-hour, 4-hour and 1-hour charts is there a recent {word} "
+                    "WaveTrend divergence?",
+        "purpose": "Regular or hidden divergence, confirmed within the last 5 daily or 10 shorter candles and not "
+                   "broken since. 1-hour and 4-hour often see the same swing: 2+ is agreement, not independent proof.",
+        "score": {"method": "weighted_mean", "range": [-1, 1], "min_coverage": {"num": 1, "den": len(members)},
                   "meaning": "+1: only bullish divergences recently; -1: only bearish; 0: none or both."},
-        "members": members,
-        "conditions": [{"key": "recent", "label": f"A regular or hidden {word} divergence on "
-                                                  f"{'any' if at_least == 1 else f'at least {at_least}'} of "
-                                                  f"the {names} timeframes, confirmed within the last {within} "
-                                                  "candles of each and not broken since",
-                        "kind": "confirmation",
-                        "rule": {"count_at_least": at_least, "of": [
-                            {"member": m["key"], "events": {"type_in": types, "within_candles": within}}
-                            for m in members]}}],
+        "members": members, "conditions": [],
+        "outcomes": {"version": 1, "rules": [
+            {"id": "two_plus", "label": "2+ timeframes", "when": {"count_at_least": 2, "of": hits}},
+            {"id": "one", "label": "1 timeframe", "when": {"any": hits}}],
+            "otherwise": {"id": "none", "label": "None"}},
     }
     return {"key": "recent", "snapshot": body,
-            "provenance": {"source_config": "provided", "note": f"{word} divergence across timeframes",
+            "provenance": {"source_config": "provided", "note": f"{word} WaveTrend divergence across timeframes",
                            "content_sha256": sg.content_sha256(body)}}
+
+
+def wavetrend_rule(at_least: int) -> list[dict]:
+    """The Set lines reading the merged Group, to be joined with "any": 2+ timeframes, or (at least 1) either label.
+    Plain "is" lines, so the Set opens in the editor."""
+    labels = ["two_plus"] if at_least >= 2 else ["one", "two_plus"]
+    return [{"group": "recent", "outcome": {"eq": x}} for x in labels]
 
 
 def divergence_set(direction: str, at_least: int = 2) -> dict:
@@ -176,10 +189,10 @@ def divergence_set(direction: str, at_least: int = 2) -> dict:
     word = "bullish" if up else "bearish"
     return {**BASE, "name": f"{word.title()} divergence on {at_least}+ timeframes",
             "purpose": (f"Regular or hidden {word} divergence between price swings and WaveTrend on at least "
-                        f"{at_least} of the daily, 12-hour, 4-hour and 1-hour timeframes at once (crypto set; equities "
-                        "read weekly, daily, 4-hour and 1-hour)."),
-            "groups": [divergence_group(direction, at_least)], "standalone": [],
-            "decision": {"version": 1, "rule": RECENT}}
+                        f"{at_least} of the daily, 12-hour, 4-hour and 1-hour timeframes at once (shares have no "
+                        "12-hour candles, so they count 3)."),
+            "groups": [wavetrend_group(direction)], "standalone": [],
+            "decision": {"version": 1, "rule": (lambda r: r[0] if len(r) == 1 else {"any": r})(wavetrend_rule(at_least))}}
 
 
 def library_key(timeframe: str | None, direction: str) -> str:
@@ -387,13 +400,13 @@ def turn_shape_set(direction: str, timeframe: str = "4h", market: str = "crypto"
     eq = market == "equity"
     return {**BASE, "name": f"{'Bullish divergence or double bottom' if low else 'Bearish divergence or double top'}",
             "purpose": (f"A {'bullish' if low else 'bearish'} divergence between price and WaveTrend on at least one of "
-                        f"the {'weekly, daily' if eq else 'daily, 12-hour'}, 4-hour and 1-hour timeframes, or a "
+                        f"the {'daily' if eq else 'daily, 12-hour'}, 4-hour and 1-hour timeframes, or a "
                         f"{'double bottom (W)' if low else 'double top (M)'} confirmed on the {word} candles in the "
                         "last 10 candles: signs a move is running out of steam."),
-            "groups": [divergence_group(direction, 1, "equity" if eq else "crypto")],
+            "groups": [wavetrend_group(direction)],
             "standalone": [_item("shape", "Chart shapes", "shape.classic", timeframe)],
             "decision": {"version": 1, "rule": {"any": [
-                RECENT, {"member": "shape", "field": f"{shape}_ago", "lte": 9}]}}}
+                *wavetrend_rule(1), {"member": "shape", "field": f"{shape}_ago", "lte": 9}]}}}
 
 
 TRADER_KEYS = {
@@ -487,12 +500,14 @@ def _recent_events_group(signal_id: str, label: str, timeframe: str, direction: 
                   "meaning": f"+1: only upward events in the last {within} candles; -1: only downward; 0: none or both."},
         "members": [{"key": "ev", "label": (f"Divergence (RSI, {word})" if signal_id == "ta.divergence"
                                             else f"{word.capitalize()} {thing}"), "role": "score", "category": "structure",
-                     "ref": {"id": signal_id, "version": 1, "timeframe": timeframe,
+                     "ref": {"id": signal_id, "version": 2 if signal_id == "ta.divergence" else 1, "timeframe": timeframe,
                              "params": {"oscillator": "rsi"} if signal_id == "ta.divergence" else {}},
                      "weight": 1, "when_unavailable": "exclude",
                      "transform": {"kind": "events", "version": 1, "within_candles": within, **ways}}],
         "conditions": [{"key": "recent", "label": f"A {direction} {thing} within the last {within} candles ({word})",
                         "kind": "confirmation", "rule": {"member": "ev", "events": {**pick, "within_candles": within}}}],
+        # 18 Dec 2026 (provided Groups v4): clearer labels, CHoCH / BOS or Regular / Hidden; the condition is unchanged
+        "outcomes": group_library.event_labels(signal_id, direction, "ev", within),
     }
     return {"key": "recent", "snapshot": body,
             "provenance": {"source_config": "provided", "note": f"a recent {direction} {thing}",
@@ -675,19 +690,75 @@ def fast_explanations() -> dict[str, tuple[str, str, str, str]]:
     return out
 
 
-PROVIDED_FUNNELS = {"trend": trend_funnel, "dip": dip_funnel, "top": top_funnel,
-                    **{k: (lambda d, m="crypto", k=k: fast_funnel(k, d, m)) for k in FAST_KINDS}}
-FUNNEL_NAMES = {"trend": "Trend funnel", "dip": "Dip / rally entry funnel", "top": "Top / bottom warning funnel",
+LEGACY_FUNNELS = {"trend": trend_funnel, "dip": dip_funnel, "top": top_funnel,
+                  **{k: (lambda d, m="crypto", k=k: fast_funnel(k, d, m)) for k in FAST_KINDS}}
+LEGACY_NAMES = {"trend": "Trend funnel", "dip": "Dip / rally entry funnel", "top": "Top / bottom warning funnel",
                 "breakout": "⚡ Breakout / breakdown (fast)", "capitulation": "⚡ Capitulation bounce / blow-off top (fast)",
                 "flush": "⚡ Liquidation flush / short squeeze (fast, crypto)",
                 "pullback": "⚡ Fast trend pullback / rally"}
 
 
-def provided_funnel(kind: str, direction: str, market: str = "crypto") -> dict:
-    return PROVIDED_FUNNELS.get(kind, trend_funnel)(direction, market)
+def legacy_funnel(kind: str, direction: str, market: str = "crypto") -> dict:
+    """The provided funnels before the settings model (George's playbook reads these until George is rebuilt)."""
+    return LEGACY_FUNNELS.get(kind, trend_funnel)(direction, market)
+
+
+# ----------------------------------------------------------------------------------------------- the 11 provided funnels
+# 19 Dec 2026 (settings model, approved): built from provided.FUNNELS. Each stage is one stored Set and its chart; the
+# funnel's direction is a setting, so the same funnel runs long (▲) or short (▼) without twin Sets.
+
+def _slug(name: str) -> str:
+    return name.lower().replace(" ", "-")
+
+
+def _table() -> dict:
+    import provided
+    return {_slug(n): (n, style, market, stages, note) for n, style, market, stages, note in provided.FUNNELS}
+
+
+PROVIDED_FUNNELS = {k: (lambda d, m=None, k=k: provided_funnel(k, d, m)) for k in _table()}
+FUNNEL_NAMES = {k: v[0] for k, v in _table().items()}
+FUNNEL_STYLE = {k: v[1] for k, v in _table().items()}
+FUNNEL_MARKET = {k: v[2] for k, v in _table().items()}
+FUNNEL_NOTE = {k: v[4] for k, v in _table().items()}
+
+
+def long_only(kind: str) -> str | None:
+    """Why a provided funnel is offered long only, or None."""
+    import provided
+    return provided.FUNNEL_LONG_ONLY.get(FUNNEL_NAMES.get(kind, ""))
+
+
+def provided_funnel(kind: str, direction: str, market: str | None = None) -> dict:
+    """One provided funnel for a direction. Its market is its own (a crypto funnel stays crypto)."""
+    import provided
+    table = _table()
+    kind = kind if kind in table else next(iter(table))
+    name, _style, own, stages, _note = table[kind]
+    sets = provided.sets()
+    shown = provided.FUNNEL_SHORT_NAMES.get(name, name) if direction == "short" else name
+    return {"name": f"{shown} {'▲' if direction == 'long' else '▼'}", "direction": direction, "market": own,
+            "stages": [{"label": (sets[key].get("short_name", sets[key]["name"]) if direction == "short"
+                                  else sets[key]["name"])
+                        + (f" ({chart})" if sum(k == key for k, _c in stages) > 1 else ""),   # the same Set twice
+                        "timeframe": chart, "set_body": copy.deepcopy(sets[key]),
+                        "set_source": {"provided": key}} for key, chart in stages],
+            "pool": {}}
 
 
 def kind_of(stages: list[dict]) -> str:
+    """Which provided funnel a funnel's stages came from: the one with the same Sets on the same charts, else the one
+    sharing most of them (a customised copy), else the first."""
+    got = [(str((s.get("set_source") or {}).get("provided") or ""), s.get("timeframe")) for s in stages]
+    table = _table()
+    for k, (_n, _s, _m, st, _no) in table.items():
+        if got == list(st):
+            return k
+    best = max(table, key=lambda k: len(set(got) & set(table[k][3])))
+    return best if set(got) & set(table[best][3]) else next(iter(table))
+
+
+def legacy_kind_of(stages: list[dict]) -> str:
     """Which provided funnel a funnel's stages came from (by their provided Set keys); trend when none matches."""
     keys = {str((s.get("set_source") or {}).get("provided") or "") for s in stages}
     for k in FAST_KINDS:

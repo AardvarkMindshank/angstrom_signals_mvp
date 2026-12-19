@@ -390,13 +390,67 @@ def due_items(scans: list[dict], watchlists: dict, now) -> list[tuple]:
 
 def default_evaluate(supabase):
     """Point-in-time evaluation at T for one scan and market (one replay step for every asset)."""
-    def evaluate(doc, assets, cutoff):
+    def evaluate(doc, assets, cutoff, chart=None, direction="long"):
         from signal_library.replay_display import display_run
 
         run = display_run(supabase, max_steps=prism.steps_needed(doc), shortcut=True)
-        rows = prism.run_now(doc, assets, live_context=None, replay=(run, cutoff))
+        rows = prism.run_now(doc, assets, live_context=None, replay=(run, cutoff), chart=chart, direction=direction)
         return rows, run.record()
     return evaluate
+
+
+def run_settings(scan: dict) -> tuple[str | None, str]:
+    """(chart, direction) a scan runs with (19 Dec 2026, settings model). Saved with the scan in its source, so no
+    database change: {"run": {"chart", "direction"}}. A Set with settings runs Both by default; an older Set as written."""
+    from signal_groups import settings as st
+    run = (scan.get("set_source") or scan.get("source") or {}).get("run") or {}
+    doc = scan.get("set_body") or scan.get("set") or {}
+    if not st.has_settings(doc, "set"):
+        return None, "long"
+    default = "long" if st.direction_mode(doc) == "none" else "both"
+    if default == "both":
+        try:
+            st.settle_set(doc, run.get("chart") if run.get("chart") in st.charts_of(doc)[1] else None, "short", "crypto")
+        except st.SettleError as e:
+            if "benchmark" not in str(e):
+                default = "long"                     # a Set whose short side can't be written runs long (19 Dec QA)
+    direction = run.get("direction") if run.get("direction") in ("long", "short", "both") else default
+    return run.get("chart"), direction
+
+
+SHORT_KEY = "|short"
+
+
+def st_charts_default(doc: dict) -> str | None:
+    from signal_groups import settings as st
+    return st.charts_of(doc or {})[0]          # a latch for the short side of an asset (direction Both or Short)
+
+
+def latch_key(kind: str, asset_id: str, chart: str | None = None, short: bool = False) -> str:
+    """An asset's latch: per chart (a scan moved from 1D to 4h starts afresh) and per side (code review, 19 Dec 2026).
+    The default chart keeps the plain key, so scans saved before carry on as they were."""
+    return f"{kind}:{asset_id}" + (f"|{chart}" if chart else "") + (SHORT_KEY if short else "")
+
+
+def asset_of_latch(key: str) -> tuple[str, str]:
+    kind, rest = key.split(":", 1)
+    return kind, rest.split("|", 1)[0]
+
+
+def answers_by_side(rows: list[dict], direction: str, chart: str | None = None) -> dict[str, dict]:
+    """asset key (and asset key + "|short") -> the row whose answer an alert follows. Both: each side latches on its
+    own, so a long Yes and a later short Yes are two alerts. A filter (one answer both ways) uses the plain key."""
+    out = {}
+    for r in rows:
+        key = latch_key(r["kind"], r["id"], chart)
+        if direction == "both" and "long" in r:
+            out[key] = {**r["long"], "kind": r["kind"], "id": r["id"], "asset": f"{r['asset']} ▲"}
+            out[key + SHORT_KEY] = {**r["short"], "kind": r["kind"], "id": r["id"], "asset": f"{r['asset']} ▼"}
+        elif direction == "short":
+            out[key + SHORT_KEY] = {**r, "asset": f"{r['asset']} ▼"}
+        else:
+            out[key] = r
+    return out
 
 
 def run_due_scans(store, *, watchlists: dict, prefs: dict, evaluate, now=None, budget_seconds=BUDGET_SECONDS,
@@ -426,16 +480,34 @@ def run_due_scans(store, *, watchlists: dict, prefs: dict, evaluate, now=None, b
         try:
             if "set_body" not in scan and hasattr(store, "bodies"):
                 scan.update(store.bodies(scan["id"]))          # read only now that it runs
-            rows, record = evaluate(scan["set_body"], assets, cutoff)
-            answers = {f"{r['kind']}:{r['id']}": r["answer"] for r in rows}
+            chart, direction = run_settings(scan)
+            extra = {} if (chart is None and direction == "long") else {"chart": chart, "direction": direction}
+            rows, record = evaluate(scan["set_body"], assets, cutoff, **extra)
+            default_chart = st_charts_default(scan["set_body"])
+            key_chart = chart if chart and chart != default_chart else None
+            by_key = answers_by_side(rows, direction, key_chart)
+            answers = {k: r["answer"] for k, r in by_key.items()}
             latched = store.latches(scan["id"])
+            stale = [k for k in latched if k not in answers]      # made under other run settings: released quietly
+            latched = [k for k in latched if k in answers]
             opens, releases, notify = plan_alerts(answers, latched, scan.get("alert_mode") or "change")
-            if scan.get("rearm"):          # re-arm only when the re-arm Set says Yes, not on any No
-                again, _ = evaluate(scan["rearm"], [a for a in assets if f"{a[0]}:{a[1]}" in latched], cutoff)
-                releases = [f"{r['kind']}:{r['id']}" for r in again if r["answer"] == "yes"]
+            if scan.get("rearm"):          # re-arm only when the re-arm Set says Yes, not on any No; each side alone
+                releases = []
+                for short in (False, True):
+                    keys = [k for k in latched if k.endswith(SHORT_KEY) == short]
+                    if not keys:
+                        continue
+                    held = {asset_of_latch(k) for k in keys}
+                    side = {} if (chart is None and not short) else {"chart": chart, "direction": "short" if short else "long"}
+                    try:
+                        again, _ = evaluate(scan["rearm"], [a for a in assets if (a[0], a[1]) in held], cutoff, **side)
+                    except Exception as exc:          # a re-arm Set without a short side keeps its latches
+                        log(f"Radar: re-arm skipped for one side: {str(exc)[:120]}")
+                        continue
+                    releases += [latch_key(r["kind"], r["id"], key_chart, short) for r in again
+                                 if r["answer"] == "yes"]
             store.open_latches(scan["id"], opens, cutoff)
-            store.release_latches(scan["id"], releases)
-            by_key = {f"{r['kind']}:{r['id']}": r for r in rows}
+            store.release_latches(scan["id"], releases + stale)
             settings = alert_settings(scan)
             # a new scan's first run records its answers quietly unless Settings › Alerts & email says to alert
             # (10 Dec 2026); built-in scans set quiet_next themselves
@@ -448,10 +520,10 @@ def run_due_scans(store, *, watchlists: dict, prefs: dict, evaluate, now=None, b
                 if settings["on_yes"]:
                     notes += [_note(scan, by_key[k], False) for k in notify if k not in muted]
                 if settings["on_no"]:
-                    notes += [_note(scan, by_key[k], True) for k in releases if k not in muted]
-                unknown = sum(r["answer"] == "unknown" for r in rows)
-                if settings["on_fail"] and rows and unknown / len(rows) >= UNKNOWN_SHARE:
-                    notes.append(_fail_note(scan, f"{unknown} of {len(rows)} answers were Unknown (missing data)."))
+                    notes += [_note(scan, by_key[k], True) for k in releases if k not in muted and k in by_key]
+                unknown = sum(r["answer"] == "unknown" for r in by_key.values())
+                if settings["on_fail"] and by_key and unknown / len(by_key) >= UNKNOWN_SHARE:
+                    notes.append(_fail_note(scan, f"{unknown} of {len(by_key)} answers were Unknown (missing data)."))
             inserted = store.notify(notes)
             summary["notified"] += len(inserted)
             _deliver(store, scan, settings, inserted, prefs.get(scan["owner_id"]) or {}, send_email, email_of, now,
@@ -460,8 +532,11 @@ def run_due_scans(store, *, watchlists: dict, prefs: dict, evaluate, now=None, b
                 store.clear_quiet(scan["id"])
             store.finish(run_id, {
                 "status": "ok", "finished_at": datetime.now(timezone.utc).isoformat(), "late_seconds": late,
-                "results": [{k: r[k] for k in ("kind", "id", "asset", "answer", "how_sure", "reason", "available",
-                                               "armed") if k in r} for r in rows],
+                "results": [{**{k: r[k] for k in ("kind", "id", "asset", "answer", "how_sure", "reason", "available",
+                                                  "armed") if k in r},
+                             **({"long": r["long"]["answer"], "short": r["short"]["answer"]} if "long" in r else {})}
+                            for r in rows],
+                "run_settings": {"chart": chart, "direction": direction},
                 "opened": opens, "released": releases, "record": record, "set_version": scan.get("set_version")})
             store.touch(scan["id"], now)
             summary["ran"] += 1
@@ -483,8 +558,12 @@ def run_due_scans(store, *, watchlists: dict, prefs: dict, evaluate, now=None, b
 
 
 def _note(scan: dict, row: dict, ended: bool) -> dict:
+    name = scan["name"]
+    if str(row.get("asset", "")).endswith(" ▼"):       # the short side: named as it reads (QA, 19 Dec 2026)
+        short = (scan.get("set_body") or {}).get("short_name")
+        name = f"{name} ▼ ({short})" if short and short != name else f"{name} ▼"
     return {"user_id": scan["owner_id"], "asset_symbol": row["id"], "asset_name": row["asset"],
-            "alert_type": ALERT_TYPE, "message": message(scan["name"], row, ended)}
+            "alert_type": ALERT_TYPE, "message": message(name, row, ended)}
 
 
 def _fail_note(scan: dict, why: str) -> dict:

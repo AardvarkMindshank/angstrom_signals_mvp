@@ -2,6 +2,20 @@
 
 Agreed work that is not built yet, so nothing gets forgotten between sessions. Newest first.
 
+## Canvas: the signal map as a strip along the bottom (Angus, 19 Dec 2026: "will transform the usability of Canvas")
+Build after the settings-model release to main. Mock-up first, from the real Canvas page, through the UI reviewer.
+- Source: docs/design/signal_map (build.py writes the map from the code; regenerate it at every release).
+- Desktop and wider screens: a strip along the bottom of every Canvas section. Collapsed, a thin bar shows the
+  selected item's chain on one line (signal → Group → Set → funnel). Drag it taller to see the chain with its
+  neighbours; a button opens the whole map. Remembers open/closed per member.
+- Kept in step both ways: opening a Group, Set, funnel or Radar scan selects it on the map and traces its links;
+  clicking a box on the map opens that item in Canvas. One shared "selected item"; a test fails if a Canvas editor
+  doesn't report its selection.
+- Phones: no strip; "Show on map" on each item opens a full-screen view of that item's chain, with Back.
+- Bottom, not side: the map reads left to right, and the right side is taken by the AI side panel.
+- Translations in the 11 languages. Ties in with "show Signals, Sets and funnels as pictures" below and with
+  Angus's idea of building member Groups, Sets and funnels on the map later.
+
 ## Engine rebuild: signal fix groups (Angus, 13 Dec 2026)
 Order: signals → Groups → Sets → test every Set for what it predicts → funnels → Soundings. Each group is written up
 and approved by Angus before anything is changed.
@@ -541,3 +555,7 @@ the domain is registered, trimming to 90 seconds, and the daily schedule with an
 - Website and the 90-second ad: "MarketNavi gets better every week": self-checking, learning from its own results, using the latest AI. Say it honestly: changes are tested and approved, not automatic.
 
 - Sea state for commodities: oil and gold get their own fear gauges (OVX, GVZ) instead of the shares reading (trader review of brief v3, 12 Dec 2026).
+
+## Map of signals, Groups, Sets and funnels (18 Dec 2026, Angus)
+- A "Map" in Canvas: signals → Groups → Sets → funnels, lines for "is used by", the seven family icons on every item. Tap an item to light up what it uses and what uses it; filter by family. Drawn from saved definitions (members' own included), so it never goes out of date. First version: the provided items, as in the Sets proposal page.
+- Later, after the rebuild: the map as the front door for building. From any item: open it, "New Set using this Group", "Add to a funnel"; build funnels by placing Sets in order. Before editing or deleting, show what uses it. Rules inside Groups and Sets stay in the form editors (they don't fit on lines, and node editors get tangled and are hard on phones).

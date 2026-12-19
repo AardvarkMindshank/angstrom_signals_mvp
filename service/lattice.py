@@ -54,14 +54,28 @@ def group_static(db, uid: str, lang: str) -> dict:
 
 
 def group_sources(db, uid: str, lang: str) -> dict:
-    """"Start from": a new Group, the provided Groups (opened as your copy), and your own Groups."""
+    """"Start from": a new Group, the provided Groups (opened as your copy), and your own Groups. `items` carries
+    what the Open menu shows for each (18 Dec 2026): its section, plain name, question and where it works."""
     import lattice_view as lv
+    import market_fit
 
     _, _, settings = _plan(db, uid)
     with i18n.using(lang):
-        labels, _docs = lv._sources(_saved(db), uid, None, settings.get("show_provided", True) is not False)
+        labels, docs = lv._sources(_saved(db), uid, None, settings.get("show_provided", True) is not False)
         labels[START_NEW] = i18n.t("➕ New Group")
-        return {"sources": [[k, v] for k, v in labels.items()]}
+        items = []
+        for k in labels:
+            if k == START_NEW:
+                items.append({"key": k, "section": "new", "name": i18n.t("New Group")})
+                continue
+            doc, cfg = docs[k]
+            yours = cfg is not None
+            items.append({"key": k, "section": "yours" if yours else "provided",
+                          "name": cfg["name"] if yours else doc.get("name", ""),
+                          "question": (i18n.t("Version {v}", v=cfg["versions"][-1]["version"]) if yours
+                                       else i18n.t(doc.get("question") or "")),
+                          "fit": [i18n.t(w) if w else None for w in market_fit.group_fit(doc)]})
+        return {"sources": [[k, v] for k, v in labels.items()], "items": items}
 
 
 def group_open(db, uid: str, start: str, lang: str) -> dict:
@@ -80,7 +94,15 @@ def group_open(db, uid: str, start: str, lang: str) -> dict:
             return {"model": le.empty_model(), "source": None,
                     "warning": i18n.t("{why} Starting a new Group instead; the raw inspector (Groups & Sets tab) can still open it.", why=why)}
         model["name"] = f"{model['name']} (my copy)" if cfg is None else cfg["name"]
-        return {"model": model, "source": _source(cfg)}
+        out = {"model": model, "source": _source(cfg)}
+        if cfg is None and start.startswith("starter:"):      # one of MarketNavi's: About this Group (18 Dec 2026)
+            import group_library
+            a = group_library.about(doc)
+            out["about"] = {**a, "question": i18n.t(a["question"]), "why": i18n.t(a["why"]),
+                            "note": i18n.t(a["note"]) if a["note"] else "", "style": i18n.t(a["style"]) if a["style"] else "",
+                            "rules": [i18n.t(r) for r in a["rules"]], "feeds": [i18n.t(f) for f in a["feeds"]],
+                            "fit": [i18n.t(w) if w else None for w in a["fit"]]}
+        return out
 
 
 def group_screen(model_raw, lang: str) -> dict:
@@ -132,7 +154,9 @@ def group_save(db, uid: str, model_raw, source_id, expected, lang: str) -> dict:
     return save(db, uid, "group", le.to_document(model), source_id, expected, lang)
 
 
-def group_try(db, model_raw, kind: str, aid: str, lang: str) -> dict:
+def group_try(db, model_raw, kind: str, aid: str, lang: str, chart: str | None = None) -> dict:
+    """Try a Group on one asset, live. A Group with a chart setting reads the chosen chart (its default when none or
+    one it doesn't offer); a Group whose labels follow the direction (WaveTrend) is read both ways (19 Dec 2026)."""
     import lattice_editor as le
     import signal_groups as sg
     import signal_library as sl
@@ -142,11 +166,24 @@ def group_try(db, model_raw, kind: str, aid: str, lang: str) -> dict:
         model = le.clean_model(model_raw)
         ctx = sl.DataContext(kind, aid, sentiment_loader=loaders.sentiment_loader(db), options_loader=loaders.options_loader(db),
                              derivatives_loader=loaders.derivatives_loader(db), news_loader=loaders.news_loader(db))
-        result = sg.evaluate_group(le.to_document(model), ctx)
+        doc = le.to_document(model)
+        _default, allowed = sg.settings.charts_of(doc)
+        chart = chart if chart in allowed else None
+        if doc.get("follows_direction"):
+            sides = {}
+            for d in sg.settings.DIRECTIONS:
+                r = sg.evaluate_group(sg.settings.plain_for(doc, "group", ctx, chart, d), ctx)
+                sides[d] = (r.get("outcome") or {}).get("label")
+        result = sg.evaluate_group(sg.settings.plain_for(doc, "group", ctx, chart), ctx)
         score = (result.get("score") or {}).get("value")
         outcome = result.get("outcome") or {}
-        return {"score": None if score is None else round(score * 100), "label": outcome.get("label"),
-                "qualified": bool(outcome.get("qualified")), "status": result.get("status")}
+        out = {"score": None if score is None else round(score * 100), "label": outcome.get("label"),
+               "qualified": bool(outcome.get("qualified")), "status": result.get("status")}
+        if doc.get("follows_direction"):
+            out["sides"] = sides                        # ▲ and ▼ counts side by side (approved plan)
+        if allowed:
+            out["chart"] = chart or _default
+        return out
 
 
 def delete_check(db, uid: str, kind: str, cfg_id: str, lang: str) -> dict:
@@ -175,17 +212,91 @@ def _set_context(db, uid: str):
 
 
 def set_sources(db, uid: str, lang: str) -> dict:
+    """"Open": a new Set, MarketNavi's Sets by their job in a funnel (19 Dec 2026, settings model), and your own.
+    `items` carries what the Open menu shows: section, name, question, markets and test status."""
     import lattice_set_view as lsv
+    import market_fit
+    import provided
+    from signal_groups import settings as st
 
     _, _, settings = _plan(db, uid)
     with i18n.using(lang):
         saved, choices = _set_context(db, uid)
         starts = [[START_NEW, i18n.t("➕ New Set")]]
+        items = [{"key": START_NEW, "section": "new", "name": i18n.t("New Set")}]
         if settings.get("show_provided", True) is not False:
-            starts += [[k, label] for k, (label, _) in lsv._provided_starts(choices).items()]
-        starts += [[f"saved:{c['id']}", f"🗂️ {c['name']} (yours, v{c['versions'][-1]['version']})"]
-                   for c in saved if c.get("kind") == "set" and c.get("owner_id") == uid and c.get("versions")]
-        return {"sources": starts}
+            got = lsv._provided_starts(choices)
+            starts += [[k, label] for k, (label, _) in got.items()]
+            sets = provided.sets()
+            for k in got:
+                doc = sets.get(k) or {}
+                _d, charts = st.charts_of(doc)
+                way = (i18n.t("▲ Long or ▼ Short") if st.direction_mode(doc) in ("mirror", "explicit")
+                       else i18n.t("No direction: a filter"))
+                items.append({"key": k, "section": f"job:{doc.get('job', 'trend')}", "name": i18n.t(doc.get("name", "")),
+                              "question": i18n.t(doc.get("question") or ""),
+                              "fit": [i18n.t(w) if w else None for w in market_fit.set_fit(doc)],
+                              "status": i18n.t(set_status(k)), "how": f"{way} · {' '.join(charts)}"})
+        for c in saved:
+            if c.get("kind") == "set" and c.get("owner_id") == uid and c.get("versions"):
+                starts.append([f"saved:{c['id']}", f"🗂️ {c['name']} (yours, v{c['versions'][-1]['version']})"])
+                items.append({"key": f"saved:{c['id']}", "section": "yours", "name": c["name"],
+                              "question": i18n.t("Version {v}", v=c["versions"][-1]["version"])})
+        return {"sources": starts, "items": items,
+                "sections": [["new", i18n.t("New")]]
+                + [[f"job:{j}", i18n.t("MarketNavi's Sets · {job}", job=i18n.t(w))] for j, w in provided.JOBS.items()]
+                + [["yours", i18n.t("Your Sets")]]}
+
+
+def set_status(key: str) -> str:
+    """One line for a provided Set's test status: its combinations' statuses, counted (19 Dec 2026)."""
+    import provided
+    counts: dict = {}
+    for _what, status in (provided.CARDS.get(key) or {}).get("combos", []):
+        word = status.split(" ·")[0]
+        counts[word] = counts.get(word, 0) + 1
+    return " · ".join(f"{w} {n}" if len(counts) > 1 else w for w, n in counts.items()) or "Untested"
+
+
+def set_about(key: str) -> dict:
+    """About this Set (19 Dec 2026, approved page): its question, markets, what it's made from, when it says Yes
+    for long and for short, its charts, what it claims and each combination's status."""
+    import lattice_sets as ls
+    import market_fit
+    import provided
+    from signal_groups import settings as st
+
+    doc = provided.sets()[key]
+    card = provided.CARDS.get(key) or {}
+    mode = st.direction_mode(doc)
+    _d, charts = st.charts_of(doc)
+
+    def words(rule):
+        try:
+            return ls.decision_words(rule, doc)
+        except Exception:
+            return ""
+    long_rule = (doc.get("decision") or {}).get("rule")
+    short = None
+    if mode in ("mirror", "explicit"):
+        try:
+            short = words(st.settle_set(doc, None, "short", "crypto" if market_fit.set_fit(doc)[0] is None else "equity")
+                          ["decision"]["rule"])
+        except st.SettleError as e:
+            short = e.words()
+    return {"question": i18n.t(doc.get("question") or ""), "fit": [i18n.t(w) if w else None for w in market_fit.set_fit(doc)],
+            "job": i18n.t(provided.JOBS.get(doc.get("job"), "")), "style": i18n.t(card.get("style", "")),
+            "made_from": " · ".join([i18n.t(g["snapshot"].get("name") or "") for g in doc.get("groups") or []]
+                                    + [i18n.t(i.get("label") or i["ref"]["id"]) for i in doc.get("standalone") or []]), "long": words(long_rule), "short": short,
+            "short_name": doc.get("short_name"), "filter": mode == "none", "charts": charts,
+            "claim": i18n.t(card.get("claim", "")),
+            "rule": i18n.t(provided.CARD_RULE) if card else "",
+            "combos": [[i18n.t(a), i18n.t(b), _status_class(b)] for a, b in card.get("combos", [])]}
+
+
+def _status_class(status: str) -> str:
+    """The mark a combination's status carries: red for no edge, green for holds up (approved 18 Dec 2026)."""
+    return "bad" if status.startswith("Tested, no edge") else "ok" if status.startswith("Tested, holds up") else ""
 
 
 def set_open(db, uid: str, start: str, lang: str) -> dict:
@@ -200,7 +311,10 @@ def set_open(db, uid: str, start: str, lang: str) -> dict:
         if start in provided:
             model = provided[start][1]
             model["name"] = f"{model.get('name') or 'Set'} (my copy)"
-            return {"model": model, "source": None}
+            out = {"model": model, "source": None}
+            if start.startswith("pv:"):              # one of MarketNavi's: About this Set (19 Dec 2026)
+                out["about"] = set_about(start)
+            return out
         cfg = next((c for c in saved if f"saved:{c['id']}" == start and c.get("owner_id") == uid and c.get("versions")), None)
         if not cfg:
             return {"model": ls.empty_model(), "source": None, "warning": i18n.t("That Set can't be opened any more.")}

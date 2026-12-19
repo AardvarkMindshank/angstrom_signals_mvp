@@ -78,6 +78,24 @@ def uses_part(db, signal_id: str) -> dict:
     return out
 
 
+def configs_part(db) -> dict:
+    """What saved configs remain (18 Dec 2026, after the members' reset): Groups and Sets by starter or member,
+    Radar scans by built-in alert switch or member scan, funnels, drafts. Counts only (public repo)."""
+    cfgs = db.table("analysis_configs").select("kind, owner_id, archived").execute().data or []
+    out = {}
+    for kind in ("group", "set"):
+        mine = [c for c in cfgs if c["kind"] == kind]
+        out[f"{kind}s"] = {"starter": sum(not c.get("owner_id") for c in mine),
+                           "member": sum(bool(c.get("owner_id")) for c in mine),
+                           "archived": sum(bool(c.get("archived")) for c in mine)}
+    scans = db.table("prism_scans").select("builtin").execute().data or []
+    out["radar_scans"] = {"built_in_alert_switches": sum(r.get("builtin") is not None for r in scans),
+                          "member_scans": sum(r.get("builtin") is None for r in scans)}
+    out["funnels"] = len(db.table("funnels").select("id").execute().data or [])
+    out["editor_drafts"] = len(db.table("editor_drafts").select("kind").execute().data or [])
+    return out
+
+
 def market_part(db, market: str) -> dict:
     store = fr.SupabaseStore(db)
     universe = store.universe(market)
@@ -179,12 +197,12 @@ def main() -> int:
 
     tides_store.configure(db)              # the Tides signals read the daily record too (12 Dec 2026)
     part = (os.environ.get("AUDIT_PART") or "db").strip()
-    out = (db_part(db) if part == "db" else sets_part(db, part.split(":", 1)[1]) if part.startswith("sets:")
+    out = (db_part(db) if part == "db" else configs_part(db) if part == "configs" else sets_part(db, part.split(":", 1)[1]) if part.startswith("sets:")
            else uses_part(db, part.split(":", 1)[1]) if part.startswith("uses:") else market_part(db, part))
     os.makedirs("audit", exist_ok=True)
     with open(f"audit/funnel_audit_{part.replace(':', '_')}.json", "w") as fh:
         json.dump(out, fh, ensure_ascii=False, indent=1, default=str)
-    if part == "db" or part.startswith("uses:"):
+    if part in ("db", "configs") or part.startswith("uses:"):
         print(json.dumps(out, ensure_ascii=False, indent=1, default=str))
     return 0
 

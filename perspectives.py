@@ -292,13 +292,21 @@ def load_studies(supabase, force: bool = False) -> None:
     _shared["rows"] = out
 
 
-def study_for(doc: dict | None, key: str | None = None) -> dict | None:
-    """The study of this exact Set, or None (not studied, or the Set changed since)."""
+def study_for(doc: dict | None, key: str | None = None, direction: str = "long", chart: str | None = None) -> dict | None:
+    """The study of this exact Set, or None (not studied, or the Set changed since). A Set with settings is looked up
+    by its settled document for the side and chart (a short never shows the long side's study; code review,
+    19 Dec 2026)."""
     if not doc:
         return None
     import what_followed
+    from signal_groups import settings as st
 
     try:
+        if st.has_settings(doc, "set"):
+            if direction not in st.DIRECTIONS:
+                return None
+            doc = st.settle_set(doc, chart, direction, "crypto" if not any(
+                (g.get("subject") or {}).get("benchmark") for g in doc.get("groups") or []) else "equity")
         h = what_followed.logic_hash(doc)
     except Exception:
         return None
@@ -309,8 +317,8 @@ def study_for(doc: dict | None, key: str | None = None) -> dict | None:
     return found or _shared["rows"].get(h)
 
 
-def evidence(doc: dict | None, key: str | None = None) -> tuple[str, str]:
-    s = study_for(doc, key)
+def evidence(doc: dict | None, key: str | None = None, direction: str = "long", chart: str | None = None) -> tuple[str, str]:
+    s = study_for(doc, key, direction, chart)
     if s is None:
         return EVIDENCE["untested"]
     if s.get("type") == "filter":

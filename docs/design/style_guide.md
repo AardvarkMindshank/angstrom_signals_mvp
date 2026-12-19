@@ -77,6 +77,11 @@ build is checked in both.
 Cards: 1 px --ang-border, 14–16 px radius, white. Side-by-side items centred vertically. Phone first: test at 390 px
 portrait and landscape, no sideways scroll.
 
+On a phone (18 Dec 2026, after names were cut off on Angus's iPhone): test as an iPhone renders the page (iPhone 13
+and iPhone SE device modes), not a narrow desktop window. No text may be cut off in any box: a drop-down shows the
+part that matters first (the reading, not the signal's name; group options under their signal). No two controls
+overlap. A control row may wrap, but never leave a whole line for one small item.
+
 ## Alignment (Angus, 17 Dec 2026: "line the same things up properly")
 
 - Repeated items (signal cards, rules, condition lines, table rows) share one column grid: the same control sits at the

@@ -61,7 +61,7 @@ def test_schedules_are_validated_and_described():
 
 
 def test_running_faster_than_the_members_change_is_a_warning():
-    doc = prism.demo_sets()["demo:agree"]
+    doc = prism.legacy_sets()["demo:agree"]
     assert "same answer until the next daily close" in ps.schedule_warning({"kind": "close", "timeframe": "4H"}, doc)
     assert ps.schedule_warning({"kind": "close", "timeframe": "1D"}, doc) is None
 

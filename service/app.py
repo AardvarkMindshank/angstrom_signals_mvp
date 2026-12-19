@@ -413,11 +413,15 @@ def asset_sets(key: str = Query(...), who: Member = Depends(member)):
     for c in own[:SETS_MAX]:
         doc = c["versions"][-1]["body"]
         try:
-            rows = prism.run_now(doc, [(kind, aid, aid)], live_context=ctx, market_context=market)
+            import prism_scans as ps
+            _chart, direction = ps.run_settings({"set_body": doc, "set_source": {}})   # both ways on its usual chart
+            rows = prism.run_now(doc, [(kind, aid, aid)], live_context=ctx, market_context=market, direction=direction)
             r = rows[0] if rows else {}
             out.append({"id": c["id"], "name": c.get("name") or doc.get("name"), "answer": r.get("answer", "unknown"),
                         "why": r.get("reason") or "", "how_sure": r.get("how_sure") or "",
-                        "lines": r.get("lines") or {}})
+                        "lines": r.get("lines") or {},
+                        **{side: {"answer": r[side]["answer"], "why": r[side]["reason"]}
+                           for side in ("long", "short") if isinstance(r.get(side), dict)}})
         except Exception as exc:
             out.append({"id": c["id"], "name": c.get("name") or doc.get("name"), "answer": "unknown",
                         "why": str(exc)[:200], "how_sure": "", "lines": {}})
@@ -727,6 +731,7 @@ class LatticeAsk(BaseModel):
     expected_version: int | None = None
     kind: str | None = Field(None, max_length=10)
     asset: str | None = Field(None, max_length=90)
+    chart: str | None = Field(None, max_length=4)          # a Group with a chart setting: the chart to read (19 Dec)
     raw: str | None = Field(None, max_length=400)
     lang: str = Field("en", max_length=8)
 
@@ -764,7 +769,7 @@ def lattice_action(kind: str, action: str, ask: LatticeAsk, who: Member = Depend
         return lat.group_save(who.db, who.id, ask.model, ask.source_id, ask.expected_version, lang)
     if kind == "group" and action == "try":
         akind, aid = _parse_key(ask.asset or "")
-        return lat.group_try(who.db, ask.model, akind, aid, lang)
+        return lat.group_try(who.db, ask.model, akind, aid, lang, ask.chart)
     if kind == "set" and action == "open":
         return lat.set_open(who.db, who.id, ask.start or "new", lang)
     if kind == "set" and action == "screen":

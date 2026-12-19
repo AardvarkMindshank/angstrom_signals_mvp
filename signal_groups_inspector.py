@@ -78,9 +78,10 @@ def reconstruct(supabase, kind: str, body: dict, asset_kind: str, asset_id: str,
                           shortcut=True)   # certified slicing only (approved 4 Nov)
         ctx = run.context(asset_kind, asset_id, as_of)
         if kind == "group":
-            result = sg.evaluate_group(body, ctx, data_mode="point_in_time", as_of=as_of)
+            result = sg.evaluate_group(sg.settings.plain_for(body, "group", ctx), ctx, data_mode="point_in_time",
+                                       as_of=as_of)
         else:
-            result = sg.evaluate_set(body, ctx, data_mode="point_in_time",
+            result = sg.evaluate_set(sg.settings.plain_for(body, "set", ctx), ctx, data_mode="point_in_time",
                                      market_context=lambda scope: run.context("market", scope.split(":", 1)[1], as_of),
                                      subject_context=lambda k, i: run.context(k, i, as_of),
                                      earlier=prism.earlier_from(run, asset_kind, asset_id))

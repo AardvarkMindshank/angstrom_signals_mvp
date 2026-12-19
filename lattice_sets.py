@@ -26,13 +26,15 @@ from i18n import t
 
 import canvas_tiles
 import copy
+import json
 import re
 
 import lattice_editor as le
+import market_fit
 import perspectives
 import signal_groups as sg
 import signal_library as sl
-from signal_groups import lineage, sequence
+from signal_groups import decision, lineage, sequence
 from signal_groups.units import score_from_display
 from signal_library import fields
 
@@ -68,7 +70,10 @@ def group_choices(saved: list[dict], user_id: str) -> dict:
 
 
 def clean_subject(raw):
-    """E4: {"kind": crypto | equity, "id"} or None. Share tickers are upper case."""
+    """E4: {"kind": crypto | equity, "id"} or None. Share tickers are upper case. {"benchmark": true} reads the
+    market's own benchmark (settings model, 19 Dec 2026)."""
+    if isinstance(raw, dict) and raw.get("benchmark") is True:
+        return {"benchmark": True}
     if not isinstance(raw, dict) or raw.get("kind") not in ("crypto", "equity"):
         return None
     sid = str(raw.get("id") or "").strip()
@@ -79,6 +84,8 @@ def clean_subject(raw):
 def subject_text(subject) -> str:
     if not subject:
         return ""
+    if subject.get("benchmark"):
+        return " on the market's benchmark"
     return f" on {subject['id']}"
 
 
@@ -102,6 +109,13 @@ def _clean_line(raw, groups: set, members: set):
         return None
     target = raw.get("target")
     op, value = str(raw.get("op") or ""), str(raw.get("value") if raw.get("value") is not None else "")[:40]
+    if target == "outcome" and op == "is_one_of" and raw.get("group") in groups and isinstance(raw.get("value"), list):
+        ids = [str(v)[:40] for v in raw["value"][:12] if re.match(r"^[a-z0-9_]{1,40}$", str(v))]
+        if len(ids) >= 2:
+            return {"target": "outcome", "group": raw["group"], "op": "is_one_of", "value": ids}
+        if ids:
+            return {"target": "outcome", "group": raw["group"], "op": "is", "value": ids[0]}
+        return None
     if target in ("outcome", "status", "score") and raw.get("group") in groups:
         ops = ("gte", "lte") if target == "score" else ("is", "is_not")
         return {"target": target, "group": raw["group"], "op": op if op in ops else ops[0], "value": value}
@@ -128,12 +142,44 @@ def _clean_params(raw) -> dict:
     return out
 
 
+SET_SETTINGS = ("charts", "direction", "job", "display", "question", "short_name", "holds")
+
+
+def _clean_settings(raw) -> dict:
+    """Chart and direction settings of a Set (docs/design/settings_model.md), as the browser sends them back."""
+    if not isinstance(raw, dict):
+        return {}
+    out = {}
+    ch = le._clean_settings({"charts": raw.get("charts")}).get("charts")
+    if ch:
+        out["charts"] = ch
+    d = raw.get("direction")
+    if isinstance(d, dict) and d.get("mode") in ("mirror", "none"):
+        out["direction"] = {"mode": d["mode"]}
+    elif isinstance(d, dict) and d.get("mode") == "explicit" and isinstance(d.get("short"), dict) \
+            and len(json.dumps(d["short"])) < 4000 and isinstance(d.get("for"), str):
+        out["direction"] = {"mode": "explicit", "short": d["short"], "for": d["for"][:64]}
+    for k in ("job", "question", "short_name"):
+        if isinstance(raw.get(k), str):
+            out[k] = raw[k][:200]
+    h = (raw.get("holds") or {}).get("closes") if isinstance(raw.get("holds"), dict) else None
+    if isinstance(h, int) and not isinstance(h, bool) and 1 <= h <= 20:
+        out["holds"] = {"closes": h}
+    if isinstance(raw.get("display"), dict):
+        out["display"] = {k: v for k, v in raw["display"].items() if (k, v) in (("filter", True),
+                                                                                 ("both_yes", "tight_range"))}
+    return out
+
+
 def clean_model(raw, choices: dict) -> dict:
     """The model sent by the browser, reduced to known Groups, signals, roles and limits."""
     raw = raw if isinstance(raw, dict) else {}
     cat = {s["id"]: s for s in le.catalogue()}
     model = {"name": str(raw.get("name") or "")[:80], "purpose": str(raw.get("purpose") or "")[:200],
              "groups": [], "standalone": [], "lines": []}
+    settings = _clean_settings(raw.get("settings"))
+    if settings:
+        model["settings"] = settings
     taken: set = set()
     for g in (raw.get("groups") or [])[:MAX_GROUPS]:
         if isinstance(g, dict) and g.get("source") in choices:
@@ -145,6 +191,8 @@ def clean_model(raw, choices: dict) -> dict:
             subject = clean_subject(g.get("subject"))
             if subject:
                 entry["subject"] = subject
+            if g.get("chart") == "set":
+                entry["chart"] = "set"
             model["groups"].append(entry)
     for m in (raw.get("standalone") or [])[:MAX_ITEMS]:
         if not isinstance(m, dict) or m.get("id") not in cat:
@@ -202,6 +250,8 @@ def clean_model(raw, choices: dict) -> dict:
 
 def _predicate(line: dict) -> dict:
     t, op, value = line["target"], line["op"], line.get("value")
+    if t == "outcome" and op == "is_one_of":
+        return {"group": line["group"], "outcome": {"in": list(value)}}
     if t == "outcome":
         pred = {"group": line["group"], "outcome": {"eq": value}}
         return {"not": pred} if op == "is_not" else pred
@@ -231,6 +281,8 @@ def to_document(model: dict, choices: dict) -> dict:
         entry = {"key": g["key"], "snapshot": copy.deepcopy(c["body"]), "provenance": dict(c["provenance"])}
         if g.get("subject"):
             entry["subject"] = dict(g["subject"])
+        if g.get("chart") == "set":
+            entry["chart"] = "set"
         groups.append(entry)
     standalone = []
     for m in model.get("standalone") or []:
@@ -270,7 +322,23 @@ def to_document(model: dict, choices: dict) -> dict:
             lines.append(_predicate(line))
     if lines:
         doc["decision"] = {"version": 1, "rule": lines[0] if len(lines) == 1 else {"all": lines}}
+    doc.update(_settings_out(model.get("settings") or {}, doc))
     return doc
+
+
+def _settings_out(settings: dict, doc: dict) -> dict:
+    """The Set's chart and direction settings, as saved. An explicit short rule is kept only while the long rule is
+    the one it was written for; once the long rule changes, the short is written from the mirrors instead (or Short
+    is greyed when it can't be)."""
+    out = {k: copy.deepcopy(settings[k]) for k in ("charts", "job", "display", "question", "short_name", "holds")
+           if k in settings}
+    d = settings.get("direction")
+    if d:
+        long_rule = (doc.get("decision") or {}).get("rule")
+        if d.get("mode") == "explicit" and d.get("for") != sg.content_sha256(long_rule or {}):
+            d = {"mode": "mirror"}
+        out["direction"] = {k: v for k, v in d.items() if k != "for"}
+    return out
 
 
 # ----------------------------------------------------------------------------------------------- what lines can test
@@ -348,7 +416,7 @@ def checks(model: dict, choices: dict) -> dict:
         doc = to_document(model, choices)
         names = {g["key"]: choices[g["source"]]["name"] for g in model.get("groups") or [] if g["source"] in choices}
         names.update({m["key"]: f"{le.display_name(m)} ({m['timeframe']})" for m in model.get("standalone") or []})
-        for e in sg.validate_set(doc):
+        for e in sg.validate_stored_set(doc):
             text = e.replace("decision.rule: ", "").replace("decision: ", "")
             text = text.replace("outside the Group score range -1 to 1 (stored scale; +30 on screen is 0.30)",
                                 "outside the Group score scale, −100 to +100")
@@ -356,6 +424,16 @@ def checks(model: dict, choices: dict) -> dict:
         if not model.get("lines"):
             warns.append(t("This Set has no decision yet, so Radar cannot scan it. Add at least one line."))
         warns += _shared(model, choices)
+        d = (model.get("settings") or {}).get("direction") or {}
+        if d.get("mode") == "explicit" and d.get("for") != sg.content_sha256((doc.get("decision") or {}).get("rule") or {}):
+            from signal_groups import settings as st_
+            try:
+                st_.settle_set(doc, None, "short", "crypto")
+                warns.append(t("You changed the long rule, so the short rule written for the original no longer "
+                               "applies: Short now mirrors your rule."))
+            except st_.SettleError:
+                warns.append(t("You changed the long rule, so the short rule written for the original no longer "
+                               "applies, and this rule can't be mirrored: your copy will run long only."))
     fixed = [x for x in (model.get("groups") or []) + (model.get("standalone") or []) if x.get("subject")]
     if fixed:
         warns.append(t("Fixed assets are read at the same moment as the scanned asset: at each close, the value known "
@@ -414,7 +492,9 @@ def _line_text(l: dict, model: dict, choices: dict) -> str:
             return f"{name} score {le.OPS[l['op']]} {l['value']}"
         values = dict((c or {}).get("labels") or []) if l["target"] == "outcome" else STATUSES
         values = {**values, "vetoed": "Vetoed"}
-        return f"{name} {'label' if l['target'] == 'outcome' else 'status'} {le.OPS[l['op']]} {values.get(l['value'], l['value'])}"
+        shown = (" or ".join(values.get(v, v) for v in l["value"]) if isinstance(l["value"], list)
+                 else values.get(l["value"], l["value"]))
+        return f"{name} {'label' if l['target'] == 'outcome' else 'status'} {le.OPS[l['op']]} {shown}"
     m = next((x for x in model.get("standalone") or [] if x["key"] == l["member"]), None)
     clause = {"operand": f"{l['member']}:{l.get('field') or ''}", "op": l["op"], "value": l.get("value")}
     text = le._clause_text(clause, {l["member"]: m} if m else {})
@@ -473,7 +553,8 @@ def state_for_screen(model: dict, choices: dict) -> dict:
             "scannable": bool(model.get("lines")) and not found["blocks"],
             "groups": [{"source": k, "name": v["name"], "owner": v["owner"], "labels": [l for _, l in v["labels"]],
                         "has_score": v["has_score"], "members": v["members"][:6],
-                        "icons": perspectives.chips(v["body"]), "tiles": canvas_tiles.tiles_of_doc(v["body"])}
+                        "icons": perspectives.chips(v["body"]), "tiles": canvas_tiles.tiles_of_doc(v["body"]),
+                        "fit": [(t(w) if w else None) for w in market_fit.group_fit(v["body"])]}
                        for k, v in choices.items()
                        if v["owner"] != "starter" or k in _newest_starters(choices)],
             "member_tags": {m["key"]: le.member_tag(m) for m in model.get("standalone") or []}}
@@ -491,6 +572,8 @@ def _line(pred: dict):
         for target in ("outcome", "status"):
             if target in p and set(p[target]) == {"eq"}:
                 return {"target": target, "group": p["group"], "op": "is_not" if negate else "is", "value": p[target]["eq"]}
+        if "outcome" in p and set(p["outcome"]) == {"in"} and not negate:       # "is one of" (19 Dec 2026)
+            return {"target": "outcome", "group": p["group"], "op": "is_one_of", "value": list(p["outcome"]["in"])}
         if "score" in p and not negate and len(p["score"]) == 1:
             (op, v), = p["score"].items()
             if op in ("gte", "lte"):
@@ -506,6 +589,11 @@ def _line(pred: dict):
 def from_document(doc: dict, choices: dict) -> tuple[dict | None, str | None]:
     model = {"name": doc.get("name") or "", "purpose": doc.get("purpose") or "", "groups": [], "standalone": [],
              "lines": []}
+    settings = {k: copy.deepcopy(doc[k]) for k in SET_SETTINGS if k in doc}
+    if (settings.get("direction") or {}).get("mode") == "explicit":
+        settings["direction"]["for"] = sg.content_sha256((doc.get("decision") or {}).get("rule") or {})
+    if settings:
+        model["settings"] = settings
     by_prov = {(str(c["provenance"]["source_config"]), int(c["provenance"]["source_version"])): k
                for k, c in choices.items()}
     # A Group embedded without a version (the provided Sets) is matched by its content: the same document as one of
@@ -517,12 +605,14 @@ def from_document(doc: dict, choices: dict) -> tuple[dict | None, str | None]:
         prov = g.get("provenance") or {}
         source = by_prov.get((str(prov.get("source_config")), int(prov.get("source_version") or 0)))
         if source is None:
-            same = by_content.get(sg.content_sha256(g.get("snapshot") or {}), [])
+            same = sorted(by_content.get(sg.content_sha256(g.get("snapshot") or {}), []),     # the newest version
+                          key=lambda k: -int(choices[k]["provenance"]["source_version"] or 0))     # first (UI review)
             source = next((k for k in same if str(choices[k]["provenance"]["source_config"])
                            == str(prov.get("source_config"))), same[0] if same else None)
         if source is None:
             return None, t('Group {g_key!r} comes from a version you cannot read here.', g_key=g['key'])
-        model["groups"].append({"key": g["key"], "source": source, **({"subject": g["subject"]} if g.get("subject") else {})})
+        model["groups"].append({"key": g["key"], "source": source, **({"subject": g["subject"]} if g.get("subject") else {}),
+                                **({"chart": "set"} if g.get("chart") == "set" else {})})
     if doc.get("market_context"):
         return None, t("This Set has market context items, which the editor cannot show yet.")
     for m in doc.get("standalone") or []:
@@ -563,3 +653,53 @@ def from_document(doc: dict, choices: dict) -> tuple[dict | None, str | None]:
                     return None, t("The decision is more complex than the editor can show yet.")
                 model["lines"].append(line)
     return model, None
+
+
+def decision_words(rule, doc: dict) -> str:
+    """A Set's rule in plain words, from the Set document itself (About this Set, 19 Dec 2026): Group names and
+    their label names, single signals as the editor says them."""
+    groups = {g["key"]: g.get("snapshot") or {} for g in doc.get("groups") or []}
+    members = {m["key"]: {"id": m["ref"]["id"], "version": m["ref"].get("version", 1),
+                          "timeframe": m["ref"].get("timeframe"), "label": m.get("label")}
+               for m in doc.get("standalone") or []}
+
+    def label_of(g, x):
+        spec = groups.get(g, {}).get("outcomes") or {}
+        names = {r["id"]: r["label"] for r in spec.get("rules") or []}
+        if spec.get("otherwise"):
+            names[spec["otherwise"]["id"]] = spec["otherwise"]["label"]
+        return names.get(x, x)
+
+    def gname(g):
+        return re.sub(r"\s*\(with labels\)", "", groups.get(g, {}).get("name") or g)
+
+    def w(r):
+        if "sequence" in r:
+            q = r["sequence"]
+            return (t("{a}, then within {n} daily closes {b}", a=w(q["first"]), n=q["within"], b=w(q["then"]))
+                    + (t(" (unless {c})", c=w(q["cancel"])) if q.get("cancel") else ""))
+        if "all" in r:
+            return t(" and ").join(w(x) for x in r["all"])
+        if "any" in r:
+            parts = [w(x) for x in r["any"]]
+            return parts[0] if len(parts) == 1 else t("any of: {list}", list="; ".join(parts))
+        if "not" in r:
+            inner = r["not"]
+            if "any" in inner and len(inner["any"]) == 1:
+                inner = inner["any"][0]
+            if "group" in inner and "outcome" in inner and "eq" in inner["outcome"]:
+                return t("{g} is not {v}", g=gname(inner["group"]), v=label_of(inner["group"], inner["outcome"]["eq"]))
+            clause = le._clause({"not": inner}) if "member" in inner else None
+            if clause:
+                return le._clause_text(clause, members)
+            return t("not ({x})", x=w(inner))
+        if "group" in r and "outcome" in r:
+            o = r["outcome"]
+            if "in" in o:
+                return t("{g} is {v}", g=gname(r["group"]), v=t(" or ").join(label_of(r["group"], x) for x in o["in"]))
+            return t("{g} is {v}", g=gname(r["group"]), v=label_of(r["group"], o.get("eq")))
+        if "group" in r:
+            return decision.rule_text(r)
+        clause = le._clause(r)
+        return le._clause_text(clause, members) if clause else decision.rule_text(r)
+    return w(rule) if rule else ""

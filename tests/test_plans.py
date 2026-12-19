@@ -41,7 +41,7 @@ def test_the_level_rule():
 
 
 def test_every_provided_set_has_a_level_and_no_set_is_elite_only():
-    levels = {d["name"]: plans.set_level(d) for d in prism.demo_sets().values()}
+    levels = {d["name"]: plans.set_level(d) for d in prism.legacy_sets().values()}
     assert set(levels.values()) <= {"free", "plus", "pro"}
     assert levels["EMA 20 above EMA 50 (daily)"] == "free"
     assert levels["Bullish divergence on 2+ timeframes"] == "pro"
@@ -67,12 +67,13 @@ def test_set_cards_merge_twins_and_keep_every_provided_set():
 
     listed = pb.set_list(pb.set_choices([], "me"), "pro", "hide")
     ideas = listed["cards"]["ideas"]
-    assert [i["title"] for i in ideas][:2] == ["Follow the trend", "Buy the dip / sell the rally"]
+    assert [i["title"] for i in ideas] == ["Market filter", "Trend filter", "Timing", "Caution", "Driver"]
     cards = [c for i in ideas for c in i["cards"]]
     keys = {m["key"] for c in cards for m in c["members"]}
     assert keys == set_cards.placed_keys()                         # every provided Set is reachable from a card
-    ema = next(c for c in cards if c["id"] == "ema")
-    assert ema["dirs"] == ["long", "short"] and ema["tfs"] == ["1w", "1d", "12h", "4h"] and len(ema["members"]) == 8
+    trend = next(c for c in cards if c["id"] == "pv:B2")            # 19 Dec 2026: one card per Set, settings on it
+    assert trend["dirs"] == ["long", "short"] and trend["tfs"] == ["1d", "4h", "1h"] and len(trend["members"]) == 1
+    assert next(c for c in cards if c["id"] == "pv:E1")["dirs"] == []
 
 
 def test_cards_follow_the_plan_and_the_display_setting():

@@ -37,7 +37,7 @@ CSS = prism_component.CSS + """
 .lat.fun .stage .num{font-size:16px;min-width:26px;text-align:center;cursor:help}
 .lat.fun .stage input.lab{flex:1 1 140px;min-width:0;font-weight:600}
 .lat.fun .stage select{min-height:32px}
-.lat.fun .stage select.tf{flex:none;width:107px;text-overflow:ellipsis}
+.lat.fun .stage select.tf{flex:none;width:6.5em;text-overflow:ellipsis}
 .lat.fun .stage .q{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;padding-left:34px;margin:2px 0 4px}
 .lat.fun .stage.grab .q,.lat.fun .stage.grab .setrow{padding-left:66px}
 .lat.fun .stage .q .qq{font-weight:700}
@@ -97,10 +97,14 @@ CSS = prism_component.CSS + """
   .lat.fun .stage .setrow,.lat.fun .stage.grab .setrow,.lat.fun .stage.grab .q{padding-left:0}.lat.fun .stage .ctl button{min-height:44px;width:44px}
   .lat.fun .stage .grip{min-width:40px;min-height:44px}.lat.fun .stage .ctl{width:auto;margin-left:auto}
   .lat.fun .stage .ctl button.bin{width:44px;min-height:44px;flex:none}
+  .lat.fun .stage input.lab{order:5;flex:1 1 100%;min-height:44px}  /* the stage's name on its own row: never cut off (UI review, 19 Dec 2026) */
+  .lat.fun .stage select.tf{min-height:44px}
+  .lat.fun .stage .top{flex-wrap:wrap}.lat.fun .stage .top > .ctl{order:4}
+  .lat.fun .pool .ctrls > *{min-width:0;max-width:100%}.lat.fun .pool{overflow-x:clip}
   .lat.fun .stage .fixnote,.lat.fun .stage.grab .fixnote{margin-left:0}.lat.fun .stage .fixnote button.swap{margin-left:0;min-height:44px}
   .lat.fun .pool .mkt{width:100%;flex:none}.lat.fun .pool .mkt .seg{flex:1 1 auto;min-width:0;overflow-x:auto}
   .lat.fun .pool .mkt .seg button{min-height:36px;padding:5px 8px}}
-@media (pointer:coarse){.lat.fun .pool .mkt .seg button{min-height:40px}}
+@media (pointer:coarse){.lat.fun .pool .mkt .seg button{min-height:40px}.lat.fun .stage .grip{min-width:44px;min-height:44px}}
 """
 
 JS = r"""
@@ -331,14 +335,15 @@ export default function funnelStages(component) {
       const w = tfs.find(([k]) => k === st.timeframe);
       top.appendChild(el("span", "tfro", "⏱ " + (w ? w[1] : st.timeframe)));
     } else {
-    const lab = el("input", "lab"); lab.value = st.label || ""; lab.maxLength = 40;
+    const lab = el("input", "lab"); lab.value = st.label || ""; lab.maxLength = 60;
     lab.setAttribute("aria-label", T("Name of stage {i}", {i: i + 1})); lab.placeholder = T("Stage {i}", {i: i + 1});
     lab.addEventListener("change", () => act("label", {stage: i, label: lab.value}));
     top.appendChild(lab);
     const tf = el("select", "tf");
     tf.title = T("When this stage is checked: at each close of this candle (the Set’s readings keep their own timeframes)");
     tf.setAttribute("aria-label", tf.title);
-    tfs.forEach(([k, words, no]) => {         // a timeframe this market has no candles for is shown, greyed, with why
+    tfs.forEach(([k, words, mkt]) => {        // a timeframe this market has no candles for, or this Set doesn't offer, is greyed, with why
+      const no = mkt || (st.charts && st.charts.indexOf(k) < 0 ? T("This Set isn’t offered on this chart") : null);
       const o = el("option", "", "⏱ " + words + (no && k !== st.timeframe ? " · " + no : "")); o.value = k; if (no) o.title = no;
       if (k === st.timeframe) o.selected = true; else if (no) o.disabled = true;
       tf.appendChild(o);
@@ -346,7 +351,7 @@ export default function funnelStages(component) {
     tf.addEventListener("change", () => act("tf", {stage: i, tf: tf.value}));
     top.appendChild(tf);
     const ctl = el("div", "ctl");
-    if (n > (state.min_stages || 3)) {           // a quiet bin (10 Dec 2026), as on the agreed board
+    if (n > (state.min_stages || 2)) {           // a quiet bin (10 Dec 2026), as on the agreed board
       const rm = button("", T("Remove this stage"), () => { window.__funSel[scope] = null; act("remove", {stage: i}); }, "bin");
       rm.appendChild(ctParse('<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>'));
       ctl.appendChild(rm);

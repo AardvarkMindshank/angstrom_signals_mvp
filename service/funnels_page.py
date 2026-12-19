@@ -77,7 +77,7 @@ def screen(db, uid: str, f: dict, saved: dict | None, scope: str, lang: str) -> 
                 "blocks": blocks, "warnings": warns, "changes": [i18n.t(w) for w in what], "reset": reset,
                 "unchanged": bool(saved) and not what, "market": market,
                 "leave_words": i18n.t('{a_coin_if_market_crypto_} leaves a stage', a_coin_if_market_crypto_=_one(market)),
-                "kind": ft.kind_of(f["stages"])}
+                "kind": ft.kind_of(f["stages"]), "status": fe.status_words(f), "long_only": fe.long_only_reason(f)}
 
 
 def apply(db, uid: str, f: dict, act: dict, lang: str) -> dict:
@@ -96,9 +96,7 @@ def apply(db, uid: str, f: dict, act: dict, lang: str) -> dict:
                 return {"funnel": f, "problem": i18n.t("That Set is no longer available.")}
             return {"funnel": f, "goto": "#canvas/sets/" + (act["set"] if got.get("provided") else f"saved:{got['config']}")}
         if op == "direction":
-            f["direction"] = "short" if act.get("direction") == "short" else "long"
-            fe.follow_all(f, c["library"])
-            return {"funnel": f, "problem": None}
+            return {"funnel": f, "problem": fe.change_direction(f, act.get("direction"), c["library"])}
         if op == "latest":
             latest = fe.template(f.get("market") or "crypto", f["direction"], ft.kind_of(f["stages"]))
             f["stages"] = copy.deepcopy(latest["stages"])
@@ -126,7 +124,7 @@ def provided(db, uid: str, kind: str, market: str, direction: str, lang: str) ->
 
         if market in market_fit.TREND_ONLY and kind != "trend":     # phase 1: the trend funnel only (9 Dec 2026)
             market = "crypto"
-        direction = "short" if direction == "short" else "long"
+        direction = "short" if direction == "short" and not ft.long_only(kind) else "long"
         f = fe.template(market, direction, kind)
         market = f["market"]                          # the flush funnel is crypto only
         board = fe.board_data(f, {}, {}, {}, False, f"new:{kind}:{market}:{direction}", readonly=True)
@@ -139,6 +137,10 @@ def provided(db, uid: str, kind: str, market: str, direction: str, lang: str) ->
         plan, display, _ = _plan(db, uid)
         return {"funnel": f, "board": board, "about": (i18n.t(fe.ABOUT[kind]) + (" " + i18n.t(fe.FAST_ABOUT) if kind in ft.FAST_KINDS else "")
                           + (" " + i18n.t(fe.FAST_TESTED[kind]) if kind in fe.FAST_TESTED else "")) if kind in fe.ABOUT else "",
+                "market": market, "direction": direction,
+                "long_only": i18n.t(ft.long_only(kind)) if ft.long_only(kind) else None,
+                "status": fe.status_words(f),
+                "held": i18n.t(ft.FUNNEL_NOTE.get(kind, "")) if ft.FUNNEL_NOTE.get(kind, "").startswith("Held back") else None,
                 "copy": mine[0] if mine else None, "limit": _limit(plan), "count": len(funnels), "display": display,
                 "leave": i18n.t('{a_coin_if_market_crypto_} leaves a stage after two No closes in a row (the entry stage after one). Alerts on new Candidates.',
                                 a_coin_if_market_crypto_=_one(market))}

@@ -14,6 +14,7 @@ import i18n
 import lattice_component
 
 CSS = lattice_component.CSS + """
+.lat select.runpick{width:8.5em;min-height:44px;text-overflow:ellipsis}
 
 .lat .chip .nm>.cttiles{display:flex;width:100% !important;height:auto !important;aspect-ratio:212/92;margin-bottom:6px}
 .lat .chip .nm>.cttiles.grid{display:grid}
@@ -70,6 +71,11 @@ CSS = lattice_component.CSS + """
 .lat.prism .sum{display:flex;flex-wrap:wrap;align-items:center;gap:10px;flex:1 1 280px;min-width:0}
 .lat.prism .y{color:#059669;font-weight:600}.lat.prism .n{color:#ea580c;font-weight:600}
 .lat.prism .u{opacity:.8;font-weight:600}
+.lat.prism .up{color:#059669;font-weight:600}.lat.prism .dn{color:#c8414b;font-weight:600}
+.lat.prism tr.tap{cursor:pointer}.lat.prism tr.tap:hover td{background:var(--ang-hover,#f7f8fa)}
+.lat.prism tr.sides td{font-size:.92em;padding-top:0;border-top:0}.lat.prism tr.sides p{margin:2px 0}
+.lat.prism .runset select{min-height:36px}
+@media (pointer:coarse){.lat.prism .runset select{min-height:44px}}
 .lat.prism .dots{display:inline-flex;gap:3px;align-items:center}
 .lat.prism .dot{width:8px;height:8px;border-radius:999px;background:#9ca3af}
 .lat.prism .dot.yes{background:#10b981}.lat.prism .dot.no{background:#f97316}
@@ -116,7 +122,7 @@ CSS = lattice_component.CSS + """
 .lat.prism .ctl button.del{border-color:#b91c1c;background:linear-gradient(180deg,#ef6b6b,#c62828)}
 .lat.prism .ctl button.del:hover{background:linear-gradient(180deg,#e35d5d,#b42020)}
 .lat.prism .ctl button.del.arm,.lat.prism .ctl button.cancel{width:auto;padding:0 10px}
-.lat.prism .ctl .ask{display:inline-flex;align-items:center;gap:6px}.lat.prism .ctl .ask .q{font-weight:600;color:#dc2626}
+.lat.prism .ctl .ask{display:inline-flex;align-items:center;gap:6px}.lat.prism .ctl .ask .q{font-weight:600;color:#c2333f}
 .lat.prism .pill{font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid rgba(127,127,127,.45)}
 .lat.prism .pill.upd{border-color:#d97706;color:#b45309;cursor:pointer;background:transparent;min-height:0}
 .lat.prism .body{border-top:1px solid rgba(127,127,127,.25);padding:8px 0 4px 44px;display:flex;flex-direction:column;gap:10px}
@@ -135,6 +141,23 @@ CSS = lattice_component.CSS + """
 .lat.prism .newdrop{min-height:0;padding:12px}
 @media (max-width:640px){.lat.prism .body{padding-left:0}.lat.prism .ctl{margin-left:0;width:100%}
   .lat.prism .ctl button{flex:1 1 0;width:auto;min-height:44px}}
+/* phones and narrow windows (19 Dec QA and UI review), scan cards only (not the built-in rows): the bin top-right of the
+   card with the bell just left of it, both on the first row; Delete? / Cancel opens there; the name gets its own row;
+   the action buttons and the figures in fixed columns, lined up card to card */
+@media (max-width:900px){
+  .lat.prism .scan:not(.provided)>.head{position:relative}
+  .lat.prism .scan:not(.provided)>.head>.ctl{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin-left:0;width:100%}
+  .lat.prism .scan:not(.provided)>.head>.ctl>button{width:auto;min-height:44px}
+  .lat.prism .scan:not(.provided)>.head>.ctl>button.del{position:absolute;top:0;right:0;width:44px}
+  .lat.prism .scan:not(.provided)>.head>.ctl>.ask{position:absolute;top:0;left:40px;right:0;z-index:2;display:flex;
+    justify-content:flex-end;background:var(--ang-surface,#fff);border-radius:8px}
+  .lat.prism .scan:not(.provided)>.head>.ctl>.ask button{flex:none}
+  .lat.prism .scan:not(.provided) .nmt button.bell{position:absolute;top:0;right:52px}
+  .lat.prism .scan:not(.provided) .nmb{flex:1 1 100%}.lat.prism .scan:not(.provided) .nmt{flex-wrap:wrap}
+  .lat.prism .scan:not(.provided) .figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));row-gap:4px;width:100%}
+  .lat.prism .scan:not(.provided) .fig{width:auto}
+  .lat.prism .scan:not(.provided) .fig.t{grid-column:1/-1;align-items:flex-start}}
+@media (max-width:360px){.lat.prism .scan:not(.provided)>.head>.ctl{grid-template-columns:repeat(3,minmax(0,1fr))}}
 """
 
 SET_LIBRARY_JS = r"""
@@ -275,7 +298,15 @@ SET_LIBRARY_JS = r"""
       nm.appendChild(top);
       const body = el("div", card.locked ? "dim" : "");
       if (card.line) body.appendChild(el("div", "line", card.line));
-      if (!opts.noOptions && (card.dirs.length > 1 || card.tfs.length > 1)) {
+      // 19 Dec 2026 (settings model): one Set per card; direction and chart are chosen where the Set runs (the scan
+      // row, the funnel stage), so the card only says what it offers.
+      if (card.members.length === 1 && (card.dirs.length || card.tfs.length)) {
+        const offer = [card.dirs.length ? T("▲ Long or ▼ Short") : T("No direction: a filter"),
+                       card.tfs.length > 1 ? T("charts {list}", {list: card.tfs.map((x) => x.toUpperCase()).join(", ")})
+                                           : T("{chart} chart", {chart: (card.tfs[0] || "1d").toUpperCase()})];
+        body.appendChild(el("div", "line muted", offer.join(" · ")));
+      }
+      if (!opts.noOptions && card.members.length > 1 && (card.dirs.length > 1 || card.tfs.length > 1)) {
         const row = el("div", "opts");
         const seg = (items, now, pick, label) => {
           const g = el("div", "seg"); g.setAttribute("role", "group"); g.setAttribute("aria-label", label);
@@ -464,7 +495,7 @@ export default function(component) {
       play: '<path d="M7 4.5v15l12-7.5z" fill="currentColor" stroke="none"/>',
       past: '<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 8v4l3 2"/>',
       pause: '<rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor" stroke="none"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor" stroke="none"/>',
-      resume: '<path d="M7 4.5v15l12-7.5z" fill="currentColor" stroke="none"/>',
+      resume: '<rect x="3.5" y="5" width="3.5" height="14" rx="1" fill="currentColor" stroke="none"/><path d="M10 4.5v15l11-7.5z" fill="currentColor" stroke="none"/>',
       inside: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',
       copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
       del: '<path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
@@ -637,7 +668,8 @@ export default function(component) {
     };
     // Never run (no answers and no runs yet): dashes, not a row of 0s that reads like an answer.
     const none = !s.dots.length && !(s.counts.yes + s.counts.no + s.counts.unknown);
-    cell("y", T("Yes"), none ? "–" : String(s.counts.yes));
+    const sides = s.run && s.run.direction === "both" && !s.run.filter && !none;    // Both: each side's Yes count
+    cell("y", T("Yes"), none ? "–" : sides ? `▲${s.counts.up || 0} ▼${s.counts.down || 0}` : String(s.counts.yes));
     cell("n", T("No"), none ? "–" : String(s.counts.no));
     cell("u", T("Unknown"), none ? "–" : String(s.counts.unknown));
     cell("r", T("Last 10 runs"), s.dots.length ? runDots(s.dots) : el("span", "muted", "–"));
@@ -725,6 +757,10 @@ export default function(component) {
         () => { window.__prismInside[s.id] = !window.__prismInside[s.id]; window.__prismOpen[s.id] = true; redraw(); });
       if (window.__prismInside[s.id]) ib.classList.add("on");
       ctl.appendChild(ib);
+    } else {                     // kept in its place, greyed, so the buttons after it don't move (19 Dec UI review)
+      const ib = iconButton("inside", T("Look inside isn't available: this scan's Set couldn't be read"), () => {});
+      ib.disabled = true;
+      ctl.appendChild(ib);
     }
     ctl.appendChild(iconButton("copy", T("Duplicate this scan: same Set, to run on other assets or with another schedule or alerts (the copy runs only when you press Play until you schedule it). To change what the Set checks, use 🔍 Look inside → Open in Signal Sets"), () => act("duplicate", {scan: s.id})));
     // Delete asks in its own place: "Delete?" with a red Delete and a Cancel, back by itself after a few seconds.
@@ -811,6 +847,27 @@ export default function(component) {
     body.appendChild(rr);
     if (s.warning) body.appendChild(el("div", "muted", T("Note: {text}", {text: s.warning})));
 
+    // Chart and direction (19 Dec 2026, settings model): saved with the scan; a choice the Set can't use is greyed
+    // with its reason at the moment of choice.
+    if (s.run) {
+      const rs = el("div", "row runset");
+      rs.appendChild(el("b", "", T("Reads")));
+      const pick = (label, list, cur, key) => {
+        const sel = el("select", "runpick"); sel.setAttribute("aria-label", label);   // fixed width: never jumps (UI review)
+        list.forEach(([v, l, ok, why]) => {
+          const o = el("option", "", ok ? l : `${l} · ${why}`); o.value = v; o.disabled = !ok; if (v === cur) o.selected = true;
+          sel.appendChild(o);
+        });
+        sel.addEventListener("change", () => act("run_settings", {scan: s.id, [key]: sel.value}));
+        return sel;
+      };
+      rs.appendChild(pick(T("Chart"), s.run.charts, s.run.chart, "chart"));
+      rs.appendChild(pick(T("Direction"), s.run.directions, s.run.direction, "direction"));
+      if (s.run.direction === "both" && !s.run.filter) rs.appendChild(el("span", "muted", T("▲ long rule · ▼ short rule · tap an answer to see each side")));
+      if (s.run.direction === "short" && s.run.short_name) rs.appendChild(el("span", "muted", T("▼ reads as “{name}”", {name: s.run.short_name})));
+      body.appendChild(rs);
+    }
+
     // Whether it alerts is its 🔔 bell; how alerts arrive is set once in Settings › Alerts & email (10 Dec 2026).
     // What it alerts on stays here.
     const al = el("div", "row");
@@ -861,11 +918,36 @@ export default function(component) {
       const tb = el("table");
       const tr = el("tr"); [T("Asset"), T("Answer"), T("Deciding line")].forEach((h) => tr.appendChild(el("th", "", h)));
       tb.appendChild(tr);
-      s.results.forEach((r) => {
+      // direction Both: show all, or only ▲ Yes / ▼ Yes (sorting is by answer already)
+      const both = s.results.some((r) => r.long);
+      window.__prismSide = window.__prismSide || {};
+      const side = window.__prismSide[s.id] || "all";
+      if (both) {
+        const f = el("select"); f.setAttribute("aria-label", T("Show"));
+        [["all", T("All answers")], ["long", T("Only ▲ Yes")], ["short", T("Only ▼ Yes")]].forEach(([v, l]) => {
+          const o = el("option", "", l); o.value = v; if (v === side) o.selected = true; f.appendChild(o); });
+        f.addEventListener("change", () => { window.__prismSide[s.id] = f.value; redraw(); });
+        res.appendChild(f);
+      }
+      const WORD = {yes: [T("Yes"), "y"], no: [T("No"), "n"], long: ["▲ " + T("Yes"), "up"], short: ["▼ " + T("Yes"), "dn"],
+                    both: ["▲▼ " + T("Yes"), "up"], tight_range: [T("Tight range"), "u"], per_direction: [T("See each side"), "u"],
+                    not_offered: [T("Not offered"), "u"], unknown: ["?", "u"]};
+      const HOVER = {yes: T("Yes: conditions met"), no: T("No: a condition failed"),
+                     long: T("▲ Yes: the long rule holds"), short: T("▼ Yes: the short rule holds"),
+                     both: T("▲▼: both rules hold; you decide"),
+                     tight_range: T("Tight range: near both ends of its range, so no direction. Wait for a breakout."),
+                     per_direction: T("A filter: its answer for long trades and for short trades"),
+                     not_offered: T("This Set can't run on this asset's market")};
+      window.__prismRowOpen = window.__prismRowOpen || {};
+      s.results.filter((r) => side === "all" || (r.answer === side || r.answer === "both")).forEach((r) => {
         const row = el("tr");
         row.appendChild(el("td", "", r.asset));
-        const ans = el("td", r.answer === "yes" ? "y" : r.answer === "no" ? "n" : "u", r.answer === "yes" ? T("Yes") : r.answer === "no" ? T("No") : T("Unknown"));
-        ans.title = {yes: T("Yes: conditions met"), no: T("No: a condition failed")}[r.answer] || T("Unknown: nothing failed, but some data is missing");
+        // one side chosen (QA, 19 Dec 2026): its Yes shows its arrow, so a ▼ scan never shows a bare Yes
+        const shown = r.answer === "yes" && s.run && !s.run.filter && (s.run.direction === "short" || s.run.direction === "long")
+          ? s.run.direction : r.answer;
+        const [word, cls] = WORD[shown] || WORD.unknown;
+        const ans = el("td", cls, word);
+        ans.title = HOVER[shown] || T("Unknown: nothing failed, but some data is missing");
         if (r.data) { const d = el("span", "ev", r.data.icon); d.title = r.data.hover; d.setAttribute("aria-label", r.data.hover); ans.appendChild(d); }
         if (r.armed) {
           const a = el("span", "armed", "⏭ " + r.armed.left);
@@ -874,8 +956,26 @@ export default function(component) {
           ans.appendChild(a);
         }
         row.appendChild(ans);
-        row.appendChild(el("td", "", r.reason));
+        const key = s.id + "|" + r.asset;
+        row.appendChild(el("td", "", r.long ? (window.__prismRowOpen[key] ? T("Each side below") : T("Tap for each side")) : r.reason));
         tb.appendChild(row);
+        if (r.long) {
+          row.classList.add("tap"); row.tabIndex = 0; row.setAttribute("aria-expanded", window.__prismRowOpen[key] ? "true" : "false");
+          const toggle = () => { window.__prismRowOpen[key] = !window.__prismRowOpen[key]; redraw(); };
+          row.addEventListener("click", toggle);
+          row.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
+          if (window.__prismRowOpen[key]) {
+            const d = el("tr", "sides"); d.appendChild(el("td", "", ""));
+            const cell = el("td"); cell.colSpan = 2;
+            [["long", "▲ " + T("Long")], ["short", "▼ " + T("Short")]].forEach(([k, l]) => {
+              const x = r[k] || {};
+              const p = el("p"); p.appendChild(el("b", k === "long" ? "up" : "dn", `${l}: ${x.answer === "yes" ? T("Yes") : x.answer === "no" ? T("No") : x.answer === "not_offered" ? T("Not offered") : "?"} `));
+              p.appendChild(el("span", "", x.reason || ""));
+              cell.appendChild(p);
+            });
+            d.appendChild(cell); tb.appendChild(d);
+          }
+        }
       });
       res.appendChild(tb);
     }

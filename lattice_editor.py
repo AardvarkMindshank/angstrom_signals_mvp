@@ -26,6 +26,8 @@ import re
 
 import signal_groups as sg
 import signal_library as sl
+from signal_library import plain_names
+import market_fit
 from signal_groups.units import score_from_display, score_to_display
 from signal_library import fields
 
@@ -45,8 +47,31 @@ CATEGORY_ICON = {"trend": "trend", "momentum": "momentum", "regime": "regime", "
 DIRECTION_MAP = {"up": 1, "down": -1, "mixed": 0}
 OPS = {"gte": "is at least", "lte": "is at most", "yes": "is yes", "no": "is no", "is": "is", "is_not": "is not",
        "exists": "has a value",     # "exists": there is one (for example a support zone at all)
-       "within": "in the last", "not_within": "not in the last"}   # a "candles ago" field: within N candles
+       "within": "in the last", "not_within": "not in the last",   # a "candles ago" field: within N candles
+       "is_one_of": "is one of"}                                     # a Group label, any of several (19 Dec 2026)
 RECENCY = "recency"      # what the screen calls a "candles ago" field (fields.CANDLES_AGO): offers within / not within
+EVENT = "event"          # recent events of a signal (structure breaks, divergences), 18 Dec 2026
+# What a rule can ask about a signal's recent events: id -> (plain words, the engine's event filter). Ordered as shown.
+EVENT_CHOICES = {
+    "structure.breaks": [
+        ("up", "break up", {"direction": "bullish"}),
+        ("down", "break down", {"direction": "bearish"}),
+        ("choch_up", "CHoCH up (turned up)", {"direction": "bullish", "kind_in": ["CHoCH"]}),
+        ("choch_down", "CHoCH down (turned down)", {"direction": "bearish", "kind_in": ["CHoCH"]}),
+        ("bos_up", "BOS up (with the trend)", {"direction": "bullish", "kind_in": ["BOS"]}),
+        ("bos_down", "BOS down (with the trend)", {"direction": "bearish", "kind_in": ["BOS"]}),
+    ],
+    "ta.divergence": [
+        ("bullish", "bullish, regular or hidden", {"type_in": ["regular_bullish", "hidden_bullish"]}),
+        ("bearish", "bearish, regular or hidden", {"type_in": ["regular_bearish", "hidden_bearish"]}),
+        ("regular_bullish", "regular bullish", {"type_in": ["regular_bullish"]}),
+        ("regular_bearish", "regular bearish", {"type_in": ["regular_bearish"]}),
+        ("hidden_bullish", "hidden bullish", {"type_in": ["hidden_bullish"]}),
+        ("hidden_bearish", "hidden bearish", {"type_in": ["hidden_bearish"]}),
+    ],
+}
+MARKETS = ("crypto", "equity", "commodity", "forex")    # the four market icons, in this order
+MAX_COUNT = 9            # "at least N of these lines": N from 2
 TF_WORDS = {"15m": "15-minute", "30m": "30-minute", "1h": "hourly", "4h": "4-hour", "12h": "12-hour", "1D": "daily", "1W": "weekly"}
 SUGGESTED_LABELS = [("bullish", "Bullish"), ("bearish", "Bearish"), ("stretched_up", "Stretched up"),
                     ("stretched_down", "Stretched down"), ("buying", "Buying"), ("selling", "Selling")]
@@ -74,18 +99,23 @@ def catalogue() -> list[dict]:
             continue
         table = fields.FIELDS[d.key]
         operands = []
+        if d.id in EVENT_CHOICES:                 # recent events: "a CHoCH up in the last 3 candles"
+            operands.append({"field": "events", "type": EVENT, "label": t("Recent events"), "scale": "candles",
+                             "labels": [c[0] for c in EVENT_CHOICES[d.id]],
+                             "words": {c[0]: t(c[1]) for c in EVENT_CHOICES[d.id]}, "range": None})
         for path, desc in table.items():
             if desc["type"] in (fields.EVENTS, fields.OTHER):
                 continue
-            label = path.replace("_", " ") if path else "value"
             if "*" in path:                       # a list: offer its first item ("support.0" = the nearest support)
-                head, _, rest = path.partition(".*.")
-                path, label = path.replace("*", "0"), f"nearest {head} · {rest.replace('_', ' ')}"
+                path = path.replace("*", "0")
+            label = t(plain_names.field_name(d.id, path))    # plain words (18 Dec 2026), "To opening range high (%)"
             kind = desc["type"]
             if desc.get("unit") == fields.CANDLES_AGO:      # "yellow cross · in the last 3 candles"
-                kind, label = RECENCY, label.removesuffix(" ago")
+                kind = RECENCY
+            values = desc.get("labels") or []
             operands.append({"field": path, "type": kind, "label": label, "scale": fields.scale_text(desc),
-                             "labels": desc.get("labels") or [], "range": desc.get("range")})
+                             "labels": values, "words": {v: t(plain_names.label_word(d.id, path, v)) for v in values},
+                             "range": desc.get("range")})
         badge = (t("History from Nov 2026") if ("sentiment" in d.requires or "options" in d.requires) else
                  t("Market-wide") if "tides" in d.requires else t("Crypto only") if d.scope == "crypto_asset" else "")
         out.append({
@@ -94,10 +124,13 @@ def catalogue() -> list[dict]:
             "timeframes": list(d.timeframes), "hint": t(d.interpretation or d.calculation or "")[:220],
             "badge": badge, "can_score": _score_transform(d.key) is not None, "operands": operands,
             "tile": canvas_tiles.tile_of(d.id),           # its picture (canvas_tiles.py)
+            # where it works (18 Dec 2026): crypto, equities, commodities, forex; the reason where it can't
+            "fit": [(t(why) if why else None) for why in (market_fit.reason(d.id, mk) for mk in MARKETS)],
             # Settings a person may change (such as an EMA's length): shown on the signal's card in the editors.
             "params": {name: {"default": p.default, "kind": p.kind, "min": p.minimum, "max": p.maximum,
-                              "choices": list(p.choices), "doc": p.doc} for name, p in d.params.items()
-                       if name not in STUDY_ONLY},
+                              "choices": list(p.choices), "doc": p.doc, "label": t(plain_names.setting_name(name)),
+                              "words": {str(c): t(plain_names.choice_word(c)) for c in p.choices}}
+                       for name, p in d.params.items() if name not in STUDY_ONLY},
         })
     order = list(CATEGORY)
     english = {d.id: d.name for d in sl.REGISTRY.latest()}       # the same order in every language
@@ -209,6 +242,10 @@ def _predicate(clause: dict) -> dict:
             number = _number(value)                      # out of scale: let the validator's range check refuse it
             return {"score": {op: number / 100 if number is not None else value}}
     key, _, field = str(clause.get("operand") or "").partition(":")
+    if field == "events":                        # "a CHoCH up in the last N candles"
+        number = _number(value)
+        return {"member": key, "events": {**_event_filter(clause.get("event")),
+                                          "within_candles": int(number) if number is not None else value}}
     pred = {"member": key}
     if field:
         pred["field"] = field
@@ -235,8 +272,39 @@ def _predicate(clause: dict) -> dict:
     return pred
 
 
+def _event_filter(choice) -> dict:
+    for choices in EVENT_CHOICES.values():
+        for cid, _words, filt in choices:
+            if cid == choice:
+                return dict(filt)
+    return {}
+
+
+def _event_choice(filt: dict, signal_id: str | None) -> str | None:
+    """The choice id for an engine event filter (without its window), or None when the editor has no such choice."""
+    bare = {k: v for k, v in filt.items() if k != "within_candles"}
+    for sid, choices in EVENT_CHOICES.items():
+        if signal_id and sid != signal_id:
+            continue
+        for cid, _words, f in choices:
+            if f == bare:
+                return cid
+    return None
+
+
+def joiner_count(joiner) -> int | None:
+    """N for an "at least N of" joiner ("count:2"), else None."""
+    if isinstance(joiner, str) and joiner.startswith("count:"):
+        n = _number(joiner[6:])
+        return int(n) if n is not None and n >= 1 else None
+    return None
+
+
 def _when(rule: dict) -> dict:
     preds = [_predicate(c) for c in rule.get("clauses") or []]
+    n = joiner_count(rule.get("joiner"))
+    if n is not None:                            # "at least N of these lines" (18 Dec 2026)
+        return {"count_at_least": n, "of": preds}
     if len(preds) == 1:
         return preds[0]
     return {rule.get("joiner") or "all": preds}
@@ -273,7 +341,24 @@ def to_document(model: dict) -> dict:
     if rules:
         doc["outcomes"] = {"version": 1, "rules": [{"id": r["id"], "label": r["label"], "when": _when(r)} for r in rules],
                            "otherwise": dict(model.get("otherwise") or {"id": "neutral", "label": "Neutral"})}
+    doc.update(_settings_out(model.get("settings") or {}, doc))
     return doc
+
+
+def _settings_out(settings: dict, doc: dict) -> dict:
+    """Chart and direction settings carried through the editor (docs/design/settings_model.md): kept as saved; label
+    mirrors pruned to the labels the Group still has (a new label has no opposite until one is declared)."""
+    out = {}
+    if settings.get("charts"):
+        out["charts"] = copy.deepcopy(settings["charts"])
+    if settings.get("follows_direction"):
+        out["follows_direction"] = True
+    if settings.get("mirrors") is not None and doc.get("outcomes"):
+        spec = doc["outcomes"]
+        ids = {r["id"] for r in spec["rules"]} | {spec["otherwise"]["id"]}
+        mirrors = {a: (b if b in ids else None) for a, b in settings["mirrors"].items() if a in ids}
+        out["mirrors"] = {a: b for a, b in mirrors.items() if b is None or mirrors.get(b) == a}
+    return out
 
 
 def _name_of(signal_id: str) -> str:
@@ -318,7 +403,7 @@ def display_name(member: dict) -> str:
     sid = member.get("id")
     if sid in SHORT:
         try:
-            d = sl.REGISTRY.get(sid, member.get("version") or 1)
+            d = sl.REGISTRY.get(sid, member.get("version")) if member.get("version") else sl.REGISTRY.get(sid)
             params = {k: p.default for k, p in d.params.items()} | dict(member.get("params") or {})
             return SHORT[sid](params)
         except (KeyError, TypeError):
@@ -361,6 +446,9 @@ def from_document(doc: dict) -> tuple[dict | None, str | None]:
                         **({"transform": dict(m["transform"])} if m["role"] == "score" and m.get("transform") else {})})
     model = {"name": doc.get("name") or "", "question": doc.get("question") or "", "members": members, "rules": [],
              "conditions": conditions, "otherwise": {"id": "neutral", "label": "Neutral"}}
+    settings = {k: copy.deepcopy(doc[k]) for k in sg.settings.GROUP_KEYS if k in doc}
+    if settings:
+        model["settings"] = settings
     if kept:
         model["kept"] = kept
     spec = doc.get("outcomes")
@@ -382,7 +470,16 @@ def _clause(pred: dict) -> dict | None:
     if "score" in pred:
         (op, v), = pred["score"].items()
         return {"operand": "score", "op": op, "value": score_to_display(v)} if op in ("gte", "lte") else None
-    if "member" not in pred or "events" in pred:
+    if "member" in pred and "events" in pred:
+        f = pred["events"]
+        if set(f) - {"direction", "kind_in", "type_in", "within_candles"} or "within_candles" not in f:
+            return None
+        choice = _event_choice(f, None)
+        if choice is None:
+            return None
+        return {"operand": f"{pred['member']}:events", "op": "within", "value": f"{f['within_candles']:g}",
+                "event": choice}
+    if "member" not in pred:
         return None
     operand = pred["member"] + (f":{pred['field']}" if pred.get("field") else ":")
     if str(pred.get("field") or "").endswith("_ago"):          # candles ago: read back as in / not in the last N
@@ -403,6 +500,9 @@ def _clause(pred: dict) -> dict | None:
 
 
 def _clauses(when: dict):
+    if "count_at_least" in when:
+        parts = [_clause(p) for p in when.get("of") or []]
+        return None if None in parts else (f"count:{int(when['count_at_least'])}", parts)
     for joiner in ("all", "any"):
         if joiner in when:
             parts = [_clause(p) for p in when[joiner]]
@@ -462,7 +562,7 @@ def checks(model: dict) -> dict:
     doc = to_document(model)
     if not blocks:
         names = {m["key"]: f"{display_name(m)} ({m['timeframe']})" for m in members}
-        for e in sg.validate_group(doc):
+        for e in sg.validate_stored_group(doc):
             blocks.append(_plain(e, names))
 
     used: dict = {}
@@ -532,24 +632,38 @@ def _plain(error: str, names: dict | None = None) -> str:
 
 # ----------------------------------------------------------------------------------------------- description
 
+def _member_words(m: dict) -> str:
+    """A member as a rule line names it: its own label when it has one ("Major releases"), else the signal's name
+    with its settings and timeframe ("Breakout 55 (1D)")."""
+    own = str(m.get("label") or "").strip()
+    return own or display_name(m) + (f" ({m['timeframe']})" if m.get("timeframe") else "")
+
+
 def _clause_text(c: dict, members: dict) -> str:
+    if str(c.get("operand") or "").endswith(":events"):
+        key = c["operand"].split(":")[0]
+        m = members.get(key)
+        name = _member_words(m) if m else key
+        words = dict((cid, w) for choices in EVENT_CHOICES.values() for cid, w, _f in choices).get(c.get("event"),
+                                                                                                    c.get("event"))
+        n = c.get("value")
+        return f"{name}: {words} in the last {n} candle{'' if str(n) == '1' else 's'}"
     if c.get("operand") == "score":
         return f"the Group score {OPS.get(c['op'], c['op'])} {c.get('value')}"
     key, _, field = str(c.get("operand") or "").partition(":")
     m = members.get(key)
-    name = display_name(m) if m else key
-    if m and m["timeframe"]:
-        name += f" ({m['timeframe']})"
-    if field and field != "standard_score":
-        name += f" {field.removesuffix('_ago').replace('_', ' ')}"
-    elif field == "standard_score":
-        name += " standard score"
+    name = _member_words(m) if m else key
+    if field:
+        name += f" · {plain_names.field_name(m['id'], field) if m else field}"
     if c["op"] in ("yes", "no", "exists"):
         return f"{name} {OPS[c['op']]}"
     if c["op"] in ("within", "not_within"):
         n = c.get("value")
         return f"{name} {OPS[c['op']]} {n} candle{'' if str(n) == '1' else 's'}"
-    return f"{name} {OPS.get(c['op'], c['op'])} {c.get('value')}"
+    value = c.get("value")
+    if c["op"] in ("is", "is_not") and m:
+        value = plain_names.label_word(m["id"], field, value)
+    return f"{name} {OPS.get(c['op'], c['op'])} {value}"
 
 
 def describe(model: dict) -> str:
@@ -565,6 +679,11 @@ def describe(model: dict) -> str:
         parts.append(f"{name} has no score.")
     rules = [r for r in model.get("rules") or [] if r.get("clauses")]
     for i, r in enumerate(rules):
+        n = joiner_count(r.get("joiner"))
+        if n is not None:
+            parts.append(f"Rule {i + 1}: {r['label']} when at least {n} of these hold: "
+                         + "; ".join(_clause_text(c, members) for c in r["clauses"]) + ".")
+            continue
         joint = " and " if r.get("joiner") != "any" else " or "
         parts.append(f"Rule {i + 1}: {r['label']} when " + joint.join(_clause_text(c, members) for c in r["clauses"]) + ".")
     if rules:
@@ -586,16 +705,24 @@ def operands(model: dict) -> list[dict]:
     """What a rule can test, with its type and scale, for the screen."""
     cat = {(s["id"], s["version"]): s for s in catalogue()}
     out = [{"key": "score", "label": "Group score", "type": fields.NUMBER, "scale": "−100 to +100", "labels": []}]
-    for m in model.get("members") or []:
-        if m["role"] == "context":
-            continue
+    usable = [m for m in model.get("members") or [] if m["role"] != "context"]
+    for m in usable:
         s = cat.get((m["id"], m["version"]))
         if not s:
             continue
+        # A member as rules name it: its own label ("55-day"), or the signal with its settings and timeframe.
+        # When two members share a signal (the four WaveTrend timeframes, two channels), a phone shows only the
+        # chosen reading, so the reading carries the member too (18 Dec 2026, UI review).
+        signal = _member_words(m)
+        twins = [q for q in usable if q["id"] == m["id"]]
+        # which one, said shortly and first (a cut-off name on a phone keeps it): "1D · Recent events", "52-week · …"
+        tag = (m["timeframe"] if len({q["timeframe"] for q in twins}) == len(twins)
+               else str(m.get("label") or "").strip() or display_name(m))
         for o in s["operands"]:
-            kind = "standard score" if o["field"] == "standard_score" else o["label"]
-            out.append({"key": f"{m['key']}:{o['field']}", "label": f"{s['name']} ({m['timeframe']}) · {kind}",
-                        "type": o["type"], "scale": o["scale"], "labels": o["labels"]})
+            reading = f"{tag} · {o['label']}" if len(twins) > 1 else o["label"]
+            out.append({"key": f"{m['key']}:{o['field']}", "label": f"{o['label']} · {signal}",
+                        "reading": reading, "signal": signal,   # the picker shows the reading, under its signal
+                        "type": o["type"], "scale": o["scale"], "labels": o["labels"], "words": o.get("words") or {}})
     return out
 
 
@@ -638,6 +765,46 @@ def _choice_types(defn, params: dict) -> dict:
                 out[k] = match[0]
     return out
 
+def _clean_clause(c: dict) -> dict:
+    """One line from the browser: its reading, test and value, and (recent events, 18 Dec 2026) which event."""
+    out = {"operand": str(c.get("operand") or "score")[:80], "op": c["op"],
+           "value": str(c.get("value") if c.get("value") is not None else "")[:40]}
+    if c.get("event") and _event_filter(c.get("event")):           # only an event the editor offers
+        out["event"] = str(c["event"])
+    return out
+
+
+def _clean_joiner(joiner, lines: int) -> str:
+    """"all", "any", or "count:N" (at least N of these lines) with 2 <= N <= the number of lines and MAX_COUNT."""
+    n = joiner_count(joiner)
+    if n is not None:              # same meaning when lines were removed: N of N is all of them, 1 of N is any
+        n = min(n, MAX_COUNT)
+        return "all" if n >= lines else "any" if n <= 1 else f"count:{n}"
+    return "any" if joiner == "any" else "all"
+
+
+CHART_CHOICES = ("1W", "1D", "12h", "4h", "1h", "30m", "15m")
+
+
+def _clean_settings(raw) -> dict:
+    """Only well-formed chart and direction settings survive the browser."""
+    if not isinstance(raw, dict):
+        return {}
+    out = {}
+    ch = raw.get("charts")
+    if isinstance(ch, dict):
+        allowed = [c for c in (ch.get("allowed") or []) if c in CHART_CHOICES][:7]
+        if ch.get("default") in allowed:
+            out["charts"] = {"default": ch["default"], "allowed": allowed}
+    if raw.get("follows_direction") is True:
+        out["follows_direction"] = True
+    m = raw.get("mirrors")
+    if isinstance(m, dict):
+        ok = lambda x: isinstance(x, str) and re.match(r"^[a-z0-9_]{1,40}$", x)
+        out["mirrors"] = {a: b for a, b in list(m.items())[:40] if ok(a) and (b is None or ok(b))}
+    return out
+
+
 def clean_model(raw) -> dict:
     """The model sent by the browser, reduced to known keys, known signals, known roles and timeframes, and limits.
     Anything else is dropped, so the screen can never hand Python something the editor does not offer."""
@@ -645,6 +812,9 @@ def clean_model(raw) -> dict:
     by_id = {s["id"]: s for s in catalogue()}
     model = {"name": str(raw.get("name") or "")[:80], "question": str(raw.get("question") or "")[:200],
              "members": [], "rules": [], "otherwise": {"id": "neutral", "label": "Neutral"}}
+    settings = _clean_settings(raw.get("settings"))
+    if settings:
+        model["settings"] = settings
     seen = set()
     for m in (raw.get("members") or [])[:MAX_MEMBERS]:
         if not isinstance(m, dict) or m.get("id") not in by_id:
@@ -682,12 +852,9 @@ def clean_model(raw) -> dict:
         if not _ID.match(rid):
             rid = (re.sub(r"[^a-z0-9]+", "_", label.lower()).strip("_") or "label")[:24]
             rid = rid if rid[0].isalpha() else f"l_{rid}"[:24]
-        clauses = []
-        for c in (r.get("clauses") or [])[:MAX_CLAUSES]:
-            if isinstance(c, dict) and c.get("op") in OPS:
-                clauses.append({"operand": str(c.get("operand") or "score")[:80], "op": c["op"],
-                                "value": str(c.get("value") if c.get("value") is not None else "")[:40]})
-        model["rules"].append({"id": rid, "label": label, "joiner": "any" if r.get("joiner") == "any" else "all",
+        clauses = [_clean_clause(c) for c in (r.get("clauses") or [])[:MAX_CLAUSES]
+                   if isinstance(c, dict) and c.get("op") in OPS]
+        model["rules"].append({"id": rid, "label": label, "joiner": _clean_joiner(r.get("joiner"), len(clauses)),
                                "clauses": clauses})
     model["conditions"] = []
     ckeys: set = set()
@@ -702,11 +869,10 @@ def clean_model(raw) -> dict:
             while key in ckeys:
                 key, n = f"{base}_{n}", n + 1
         ckeys.add(key)
-        clauses = [{"operand": str(x.get("operand") or "score")[:80], "op": x["op"],
-                    "value": str(x.get("value") if x.get("value") is not None else "")[:40]}
-                   for x in (c.get("clauses") or [])[:MAX_CLAUSES] if isinstance(x, dict) and x.get("op") in OPS]
+        clauses = [_clean_clause(x) for x in (c.get("clauses") or [])[:MAX_CLAUSES]
+                   if isinstance(x, dict) and x.get("op") in OPS]
         model["conditions"].append({"key": key, "label": label, "kind": "veto" if c.get("kind") == "veto" else "confirmation",
-                                    "joiner": "any" if c.get("joiner") == "any" else "all", "clauses": clauses})
+                                    "joiner": _clean_joiner(c.get("joiner"), len(clauses)), "clauses": clauses})
     # Checks kept as they were (more than the editor builds): passed back unchanged, only if still well formed and
     # small; save runs the full Group validation on them like everything else.
     kept = []

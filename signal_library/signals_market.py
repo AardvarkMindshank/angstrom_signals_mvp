@@ -384,7 +384,8 @@ def positioning_liquidations(ctx, timeframe, params):
                  "traded through estimated long levels (below) or short levels (above), how much the estimate held "
                  "there (US$, and as a share of that side's whole estimated book just before), and its money-weighted "
                  "price. Confirmed when the liquidations actually reported in that hour were at least `confirm` times "
-                 "the coin's usual hour and open interest fell in that hour (positions really closed). Reclaimed when the "
+                 "the coin's usual hour and open interest fell in that hour (positions really closed); Unknown when that hour's reported "
+                 "liquidations or open interest are missing (18 Dec 2026). Reclaimed when the "
                  "last close is back above the swept long level (below the swept short level)."),
     interpretation=("A long sweep that is confirmed and reclaimed is the classic flush: leveraged longs forced out, "
                     "sellers exhausted, price back above. The mirror for shorts is a squeeze."),
@@ -422,8 +423,10 @@ def positioning_liquidation_sweep(ctx, timeframe, params):
                         "swept_share_pct": round(best["usd"] / best["book_usd"] * 100, 2) if best.get("book_usd") else None,
                         "sweep_price": best["price"], "sweep_ago": round((end - int(best["t"])) / 3600),
                         "reported_vs_usual": ratio,
-                        "confirmed": bool(ratio is not None and ratio >= params["confirm"]
-                                          and oi_then is not None and oi_before is not None and oi_then < oi_before),
+                        # Unknown (None) when the reported liquidations or open interest are missing: "can't
+                        # tell" is not "not confirmed" (quant review, 18 Dec 2026)
+                        "confirmed": (None if ratio is None or oi_then is None or oi_before is None
+                                      else bool(ratio >= params["confirm"] and oi_then < oi_before)),
                         "reclaimed": close > best["price"] if side == "longs" else close < best["price"]})
         value.update({f"{word}_{k}": v for k, v in out.items()})
     return _base(ctx, record, frame, value, {"close": close},

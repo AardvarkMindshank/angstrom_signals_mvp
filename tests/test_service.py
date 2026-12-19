@@ -392,8 +392,8 @@ def test_prism_history_needs_a_scan_and_says_so():
 def test_funnel_editor_steps():
     c, db = _lat_client({"funnels": [], "user_preferences": [{"settings": {}}]})
     lst = c.get("/funnels/list").json()
-    assert lst["own"] == [] and lst["provided"][0]["key"] == "new:trend"
-    prov = c.post("/funnels/provided", json={"kind": "trend", "market": "crypto", "direction": "long"}).json()
+    assert lst["own"] == [] and lst["provided"][0]["key"] == "new:crypto-trend-follower"
+    prov = c.post("/funnels/provided", json={"kind": "crypto-trend-follower", "market": "crypto", "direction": "long"}).json()
     f = prov["funnel"]
     assert prov["board"]["readonly"] and len(f["stages"]) >= 3
     sc = c.post("/funnels/screen", json={"funnel": f, "saved": None, "scope": "x"}).json()

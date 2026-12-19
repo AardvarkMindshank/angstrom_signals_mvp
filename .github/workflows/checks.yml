@@ -29,15 +29,17 @@ jobs:
           python -m pip install --upgrade pip
           pip install --no-deps -r requirements-research.lock
           pip install pytest
+      - name: ffmpeg (the daily video's audio checks use it, as in tests.yml)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: Tests (required)
         run: |
           mkdir -p out
           set +e
-          python -m pytest -q -rs > out/tests.txt 2>&1
+          python -m pytest -q -rfEs > out/tests.txt 2>&1
           code=$?
           set -e
           echo "exit=$code" >> out/tests.txt
-          tail -40 out/tests.txt >> "$GITHUB_STEP_SUMMARY"
+          tail -40 out/tests.txt | tee -a "$GITHUB_STEP_SUMMARY"   # in the log too: the summary isn't readable from the API
           exit $code
       - name: Save to reports branch
         if: always() && inputs.publish
@@ -174,8 +176,9 @@ jobs:
       - name: Frozen development prices
         run: |
           git fetch --depth=1 origin reports
-          git checkout FETCH_HEAD -- data/prices
+          git checkout FETCH_HEAD -- data/prices data/prices_1h
           mv data/prices prices
+          mv data/prices_1h prices_1h     # real crypto 1h/4h, next to prices (replay_certify.datasets; cut on read)
           git rev-parse FETCH_HEAD > out/reports_commit.txt
       - name: Certification suite (required)
         run: |
@@ -229,8 +232,9 @@ jobs:
       - name: Frozen prices (development rows are cut when read)
         run: |
           git fetch --depth=1 origin reports
-          git checkout FETCH_HEAD -- data/prices
+          git checkout FETCH_HEAD -- data/prices data/prices_1h
           mv data/prices prices
+          mv data/prices_1h prices_1h     # real crypto 1h/4h, next to prices (replay_certify.datasets; cut on read)
       - name: Overlap check (required)
         run: python v2_overlap.py --prices prices --out out
       - name: End-to-end smoke check (required)

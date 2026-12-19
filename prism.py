@@ -15,13 +15,14 @@ import copy
 
 import pandas as pd
 
+import group_library
 import signal_groups as sg
 
 MAX_ASSETS = 40
 LIVE_WORKERS = 8           # assets checked side by side by ▶ Run now
 ANSWER_TEXT = {"yes": "Yes", "no": "No", "unknown": "Unknown"}
 ANSWER_ICON = {"yes": "✅", "no": "⛔", "unknown": "❔"}
-VALUE_ICON = {"true": "✓", "false": "✗", "unknown": "?"}
+VALUE_ICON = {"true": "✓", "false": "✗", "unknown": "?", "not used here": "–"}
 
 
 # ----------------------------------------------------------------------------------------------- demo Sets
@@ -55,6 +56,15 @@ def _group(key: str, alias: str) -> dict:
 
 
 def demo_sets() -> dict[str, dict]:
+    """MarketNavi's provided Sets (19 Dec 2026, settings model, approved): the 19 stored Sets of provided.py. They
+    carry chart and direction settings: settle one (signal_groups.settle_set) before evaluating it."""
+    import provided
+    return provided.sets()
+
+
+def legacy_sets() -> dict[str, dict]:
+    """The 72 provided Sets before the settings model: archived (copyable, marked untested), and the keys their old
+    "what followed" figures are filed under. Never offered as provided."""
     base = {"schema": "angstrom.set/1", "lineage_version": 3, "score": None, "market_context": []}
     agree = {**base, "name": "Trend and Flow agree (demo)",
              "purpose": "Both the daily Trend and Flow readings are bullish.",
@@ -145,7 +155,21 @@ def reason(decision: dict, missing: list[str]) -> tuple[str, str]:
     return "Undecided", "Depends on " + "; ".join(decisive) + ", which could not be decided."
 
 
-def row(asset_name: str, result: dict, path: str) -> dict:
+def part_names(doc: dict) -> dict:
+    """A Set's part keys -> their plain names, so a reason reads "Trend outcome is bullish", not "trend …" (QA)."""
+    out = {g["key"]: (g.get("snapshot") or {}).get("name") for g in (doc or {}).get("groups") or []}
+    out.update({i["key"]: i.get("label") for i in (doc or {}).get("standalone") or []})
+    return {k: v for k, v in out.items() if v}
+
+
+def _named(text: str, names: dict | None) -> str:
+    for key, name in sorted((names or {}).items(), key=lambda kv: -len(kv[0])):
+        if text.startswith(key + " ") or text.startswith(key + "."):
+            return name + text[len(key):]
+    return text
+
+
+def row(asset_name: str, result: dict, path: str, names: dict | None = None) -> dict:
     """One results-table row from a Set result."""
     if result.get("status") != "ok" or "decision" not in result:
         problem = result.get("reason") or "; ".join(result.get("errors") or []) or result.get("status") or "error"
@@ -153,8 +177,10 @@ def row(asset_name: str, result: dict, path: str) -> dict:
                 "available": "—", "available_detail": "", "lines": {}, "path": path}
     decision = result["decision"]
     available, detail = _availability(result)
+    if names:
+        decision = {**decision, "decisive": [{**d, "text": _named(d.get("text", ""), names)} for d in decision["decisive"]]}
     how_sure, text = reason(decision, _missing(result))
-    lines = {l["path"]: f"{VALUE_ICON[l['value']]} {l['reading'] if l['reading'] is not None else 'missing'}"
+    lines = {l["path"]: f"{VALUE_ICON.get(l['value'], '?')} {l['reading'] if l['reading'] is not None else 'missing'}"
              for l in decision["lines"]}
     out = {"asset": asset_name, "answer": decision["answer"], "how_sure": how_sure, "reason": text,
            "available": available, "available_detail": detail, "lines": lines, "path": path}
@@ -207,6 +233,9 @@ def steps_needed(doc: dict) -> int:
     from signal_groups import sequence
 
     n = sequence.longest(doc.get("decision") if isinstance(doc, dict) else None)
+    short = ((doc or {}).get("direction") or {}).get("short") if isinstance(doc, dict) else None
+    if short:                                   # an explicit short rule may look back further (code review)
+        n = max(n or 0, sequence.longest({"version": 1, "rule": short}) or 0) or n
     return 1 + 2 * (n + 1) if n else 1
 
 
@@ -228,19 +257,120 @@ def earlier_from(run, kind: str, asset_id: str):
     return earlier
 
 
+def asset_market(kind: str, asset_id: str) -> str:
+    """crypto, equity, commodity or forex for an asset, as the signals name them."""
+    from types import SimpleNamespace
+    from signal_library.signals_trend import _market
+    return _market(SimpleNamespace(kind=kind, asset_id=asset_id))
+
+
+DIRECTION_WORDS = ("long", "short", "both")
+
+
+def combine(doc: dict, long_row: dict, short_row: dict) -> dict:
+    """One Radar cell for direction Both (19 Dec 2026, approved): ▲ Yes / ▼ Yes / No / ? / ▲▼. "Tight range" when a
+    Set says so for both at once (B6); a filter's answer per direction; each side's row kept for the tap-through."""
+    a, b = long_row["answer"], short_row["answer"]
+    display = doc.get("display") or {}
+    if a == "not_offered" and b == "not_offered":         # never a silent No (code review, 19 Dec 2026)
+        return {**long_row, "long": long_row, "short": short_row}
+    if display.get("filter"):
+        answer = "per_direction"
+    elif a == "yes" and b == "yes":
+        answer = display.get("both_yes", "both")
+    elif a == "yes":
+        answer = "long"
+    elif b == "yes":
+        answer = "short"
+    elif "unknown" in (a, b):
+        answer = "unknown"
+    else:
+        answer = "no"
+    base = {k: v for k, v in long_row.items() if k in ("asset", "kind", "id", "path")}
+    return {**base, "answer": answer, "long": long_row, "short": short_row,
+            "reason": f"▲ {long_row['reason']} ▼ {short_row['reason']}",
+            "how_sure": long_row["how_sure"] if long_row["how_sure"] == short_row["how_sure"] else "Undecided",
+            "available": long_row.get("available"), "available_detail": long_row.get("available_detail"),
+            "lines": {}}
+
+
 def run_now(doc: dict, assets: list[tuple[str, str, str]], *, live_context, market_context=None,
-            replay=None, progress=None, earlier_run=None) -> list[dict]:
+            replay=None, progress=None, earlier_run=None, chart: str | None = None, direction: str = "long") -> list[dict]:
     """Evaluate `doc` on each (kind, id, name). Live when `replay` is None; otherwise `replay` is
     (ReplayRun, as_of) and each asset is reconstructed at that moment (one replay step for all assets).
     Sequences read earlier closes as reconstructions: from the replay's run, or in live mode from `earlier_run`
-    (without one, a live sequence is undecided)."""
+    (without one, a live sequence is undecided).
+
+    A stored Set with settings (docs/design/settings_model.md) is settled per asset for `chart` and `direction`
+    (long, short or both); a choice it doesn't offer for an asset's market gives that asset a "not offered" row with
+    the reason. Both runs each side and combines them per asset."""
     if not sg.scannable(doc):
         raise ValueError("This Set has no decision, so Radar cannot scan it. Add a decision first.")
-    errors = sg.validate_set(doc)
-    if errors:
-        raise ValueError("This Set is not valid: " + "; ".join(errors[:3]))
+    if direction not in DIRECTION_WORDS:
+        raise ValueError(f"Unknown direction {direction!r}.")
     if len(assets) > MAX_ASSETS:
         raise ValueError(f"At most {MAX_ASSETS} assets per run.")
+    from signal_groups import settings as st
+    if not st.has_settings(doc, "set"):
+        if direction != "long" and st.direction_mode(doc) == "fixed":
+            raise ValueError("This Set has one rule only, so it runs as written (choose Long).")
+        errors = sg.validate_set(doc)
+        if errors:
+            raise ValueError("This Set is not valid: " + "; ".join(errors[:3]))
+    else:
+        errors = sg.validate_stored_set(doc)
+        if errors:
+            raise ValueError("This Set is not valid: " + "; ".join(errors[:3]))
+        if direction == "both" and st.direction_mode(doc) == "none":
+            direction = "long"                      # a filter reads the same both ways: one answer
+        if direction == "both":
+            if live_context is not None:          # one context per asset for both sides (code review, 19 Dec 2026)
+                made, inner = {}, live_context
+
+                def live_context(kind, asset_id, _made=made, _inner=inner):
+                    if (kind, asset_id) not in _made:
+                        _made[(kind, asset_id)] = _inner(kind, asset_id)
+                    return _made[(kind, asset_id)]
+            kw = dict(live_context=live_context, market_context=market_context, replay=replay, progress=None,
+                      earlier_run=earlier_run, chart=chart)
+            longs = run_now(doc, assets, direction="long", **kw)
+            shorts = run_now(doc, assets, direction="short", **kw)
+            rows = [combine(doc, a, b) for a, b in zip(longs, shorts)]
+            if progress:
+                progress(len(assets), len(assets))
+            return rows
+        plain, refused = {}, {}
+        for kind, asset_id, _name in assets:
+            market = asset_market(kind, asset_id)
+            if market in plain or market in refused:
+                continue
+            import market_fit
+            why = market_fit.misfit(doc, market)       # a Set that can't read this market: Not offered, with why (QA)
+            if why:
+                refused[market] = why
+                continue
+            try:
+                plain[market] = st.settle_set(doc, chart, direction, market)
+            except st.SettleError as e:
+                refused[market] = e.words()
+        out = [None] * len(assets)
+        groups: dict = {}
+        for i, (kind, asset_id, name) in enumerate(assets):
+            market = asset_market(kind, asset_id)
+            if market in refused:
+                out[i] = {"asset": name, "answer": "not_offered", "how_sure": "—", "reason": refused[market],
+                          "available": "—", "available_detail": "", "lines": {}, "path": "Not offered",
+                          "kind": kind, "id": asset_id}
+            else:
+                groups.setdefault(market, []).append(i)
+        for market, idx in groups.items():
+            rows = run_now(plain[market], [assets[i] for i in idx], live_context=live_context,
+                           market_context=market_context, replay=replay, earlier_run=earlier_run)
+            for i, r in zip(idx, rows):
+                out[i] = r
+        if progress:
+            progress(len(assets), len(assets))
+        return out
     if replay is None and len(assets) > 1:
         # Live: each asset fetches its own candles and readings, so they are checked side by side (10 Dec 2026: one
         # after another, ▶ on 40 assets took over four minutes). Answers come back in the assets' order.
@@ -259,7 +389,7 @@ def run_now(doc: dict, assets: list[tuple[str, str, str]], *, live_context, mark
             done[0] += 1
             if progress:
                 progress(done[0], len(assets))
-            return {**row(name, result, "Live"), "kind": kind, "id": asset_id}
+            return {**row(name, result, "Live", part_names(doc)), "kind": kind, "id": asset_id}
 
         with ThreadPoolExecutor(max_workers=LIVE_WORKERS) as pool:
             return list(pool.map(one, assets))
@@ -281,7 +411,7 @@ def run_now(doc: dict, assets: list[tuple[str, str, str]], *, live_context, mark
             except Exception as exc:   # a refused reconstruction is reported for that asset only
                 result = {"status": "unsupported", "reason": str(exc)[:200]}
             path = f"Reconstruction as of {pd.Timestamp(as_of).strftime('%d %b %Y %H:%M')} UTC"
-        rows.append({**row(name, result, path), "kind": kind, "id": asset_id})
+        rows.append({**row(name, result, path, part_names(doc)), "kind": kind, "id": asset_id})
         if progress:
             progress(n + 1, len(assets))
     return rows
@@ -316,6 +446,9 @@ def _weekly(alias: str) -> dict:
     """A labelled starter read on weekly candles."""
     doc = labelled_starter(alias)
     doc["name"] = doc["name"].replace("(with labels)", "(weekly, with labels)")
+    if alias == "starter:trend":
+        import group_library
+        doc["question"] = group_library.candle_question("weekly")
     for m in doc["members"]:
         m["ref"]["timeframe"] = "1W"
         m["key"] = m["key"] + "_w"
@@ -344,6 +477,7 @@ def _breakout_group() -> dict:
         "conditions": [{"key": "recent_up", "label": "An upward break in the last 3 daily candles",
                         "kind": "confirmation",
                         "rule": {"member": "breaks", "events": {"direction": "bullish", "within_candles": 3}}}],
+        "outcomes": group_library.breakout_labels("breaks", 3),     # 18 Dec 2026: clearer labels
     }
 
 
@@ -351,6 +485,13 @@ def provided_groups() -> dict[str, tuple[str, dict]]:
     """Every Group a provided Set uses, as a provided Group in the database (starter alias -> (name shown, body)),
     so each provided Set is built only from parts a user can find, look at and copy (sql/2026-11-15_provided_groups.sql,
     written by provided_groups_sql.py). The bodies are exactly what the provided Sets embed."""
+    # 19 Dec 2026 (settings model, approved): the 18 Groups with chart settings and label mirrors (provided.py)
+    import provided
+    return provided.groups()
+
+
+def legacy_groups() -> dict[str, tuple[str, dict]]:
+    """The 24 provided Groups before the settings model (kept for the Sets they built until those retire)."""
     return {
         "starter:trend": ("Trend", labelled_starter("starter:trend")),
         "starter:stretch": ("Stretch", labelled_starter("starter:stretch")),
@@ -358,6 +499,7 @@ def provided_groups() -> dict[str, tuple[str, dict]]:
         "starter:trend-weekly": ("Trend (weekly)", _weekly("starter:trend")),
         "starter:breakout": ("Recent structure break", _breakout_group()),
         **_fast_groups(),
+        **group_library.new_groups(),     # 18 Dec 2026 (provided Groups v4, approved by Angus)
     }
 
 
@@ -374,12 +516,11 @@ def _fast_groups() -> dict[str, tuple[str, dict]]:
             short = {"ta.divergence": "rsi"}.get(signal_id, signal_id.split('.')[-1])   # aliases kept stable
             alias = f"starter:recent-{short}-{tf}-{direction}"
             out[alias] = (body["name"], body)
-    # 13 Dec 2026 (group 4): divergence across timeframes is a Group of the Divergence signal on each timeframe
-    for market_set, at_least in (("crypto", 2), ("crypto", 1), ("equity", 1)):
-        for direction in ("long", "short"):
-            body = ft.divergence_group(direction, at_least, market_set)["snapshot"]
-            word = "bullish" if direction == "long" else "bearish"
-            out[f"starter:divergence-tf-{market_set}-{word}-{at_least}"] = (body["name"], body)
+    # 18 Dec 2026: the six WaveTrend divergence Groups (13 Dec, group 4) merged into two, labelled 2+ / 1 / None
+    for direction in ("long", "short"):
+        body = ft.wavetrend_group(direction)["snapshot"]
+        word = "bullish" if direction == "long" else "bearish"
+        out[f"starter:wavetrend-{word}"] = (body["name"], body)
     return out
 
 

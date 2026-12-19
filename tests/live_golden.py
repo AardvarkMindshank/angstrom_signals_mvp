@@ -55,8 +55,8 @@ def snapshot() -> dict:
     for alias in sg.STARTERS:
         out["groups"][alias] = sg.evaluate_group(sg.starter(alias), _ctx())
     import prism
-    for alias, (_, body) in prism._fast_groups().items():      # the provided divergence Groups (13 Dec 2026)
-        if alias.startswith("starter:divergence-tf-"):
+    for alias, (_, body) in prism._fast_groups().items():      # the provided WaveTrend Groups (merged 18 Dec 2026)
+        if alias.startswith("starter:wavetrend-"):
             out["groups"][alias] = sg.evaluate_group(body, _ctx())
     import signal_groups_inspector as gi
     out["set"] = sg.evaluate_set(gi.example_set(), _ctx(), market_context=lambda scope: mk._flows_ctx(mk._etf_rows()))

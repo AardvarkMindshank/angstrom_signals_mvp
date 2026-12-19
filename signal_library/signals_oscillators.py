@@ -10,7 +10,7 @@ rebuild.
                       close-minus-open over its range, averaged (green above zero, red below);
 * stochastic.level    the Stochastic, on the close or on OHLC4 ((open + high + low + close) / 4) as he uses it;
 * (13 Dec 2026) divergence between price swings and WaveTrend swings is the Divergence signal (ta.divergence,
-  oscillator = wavetrend); counting it across several timeframes is a Group (funnel_templates.divergence_group).
+  oscillator = wavetrend); counting it across several timeframes is a Group (funnel_templates.wavetrend_group).
 
 Closed candles only. Descriptive readings, not forecasts; nothing is tuned on outcomes.
 """

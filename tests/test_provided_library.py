@@ -14,7 +14,7 @@ LIBRARY = ("demo:alignment", "demo:breakout", "demo:squeeze", "demo:range_low", 
 
 
 def test_every_provided_set_is_valid_and_explains_itself():
-    docs = prism.demo_sets()
+    docs = prism.legacy_sets()
     for key in LIBRARY + ("demo:pullback", "demo:rally", "demo:agree", "demo:entry"):
         assert sg.validate_set(docs[key]) == [], key
         assert len(docs[key]["purpose"]) > 40, key
@@ -59,9 +59,9 @@ def test_provided_sets_can_be_table_columns():
     import table_columns as tc
 
     _, sets = tc.options([], "me")
-    assert "demo:breakout" in sets and "demo:agree" not in sets          # the "(demo)" teaching Sets stay in Prism
-    chosen = tc.chosen({"table_columns": {"groups": [], "sets": ["demo:squeeze", "demo:nope"]}})
-    assert chosen["sets"] == ["demo:squeeze"]
+    assert "pv:C2" in sets and "demo:breakout" not in sets               # 19 Dec 2026: the 19 provided Sets
+    chosen = tc.chosen({"table_columns": {"groups": [], "sets": ["pv:C3", "demo:nope"]}})
+    assert chosen["sets"] == ["pv:C3"]
     spec = tc.resolve(chosen, [])[0]
-    assert spec["name"] == "Volatility squeeze" and spec["doc"]["decision"]
-    assert tc._pick(spec, None) == "lattice|sets|demo:squeeze"
+    assert spec["name"] == "Breakout after a squeeze" and spec["doc"]["decision"]
+    assert tc._pick(spec, None) == "lattice|sets|pv:C3"

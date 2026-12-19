@@ -9,7 +9,8 @@ from pathlib import Path
 
 from .evaluate import evaluate_group  # noqa: F401
 from .sets import content_sha256, evaluate_set, scannable  # noqa: F401
-from .validate import validate_group, validate_set  # noqa: F401
+from .validate import validate_group, validate_set, validate_stored_group, validate_stored_set  # noqa: F401
+from .settings import SettleError, settle_both, settle_group, settle_set  # noqa: F401
 
 STARTERS_DIR = Path(__file__).resolve().parent / "starters"
 STARTERS = {
@@ -20,6 +21,10 @@ STARTERS = {
     "starter:stretch": "stretch.json",
     "starter:flow": "flow.json",
 }
+# 18 Dec 2026 (trader review, Angus agreed): the two Nov 2026 starters had no label rules (always "Neutral") and their
+# useful parts are in the 24 provided Groups or belong in Sets. Kept as engine test fixtures, no longer provided.
+RETIRED_STARTERS = ("starter:trend-confirmation", "starter:reversal-evidence")
+PROVIDED_STARTERS = tuple(a for a in STARTERS if a not in RETIRED_STARTERS)
 
 
 def starter(alias: str) -> dict:

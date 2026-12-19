@@ -45,7 +45,7 @@ def _run(signal_id, frame, *, kind="crypto", asset="test-coin", on=None, others=
             return {"frame": others[a], "source": "test"}
         return {"frame": full, "source": "test"}
     ctx = sl.DataContext(kind, asset, now=frame.index[-1] + pd.Timedelta(days=2), candle_loader=load)
-    ref = SignalRef.make(sl.REGISTRY.get(signal_id, 1), "1D", **params)
+    ref = SignalRef.make(sl.REGISTRY.get(signal_id), "1D", **params)
     return sl.evaluate([ref], ctx)[ref.instance_key]
 
 
@@ -331,3 +331,20 @@ def test_relative_strength_must_pass(on, change_6m):
     v = _run("strength.relative", _prices("ETH-USD"), asset="ETH-USD", on=on,
              others={"BTC-USD": _prices("BTC-USD")}).value
     assert abs(v["change_6m"] - change_6m) <= 1.0
+
+
+def test_month_end_change_by_calendar_month():
+    """v2: the 12-month change at the month-end close, by calendar month, Unknown when that month is missing."""
+    from signal_library import signals_trend as st
+    idx = pd.date_range("2022-01-01", "2023-06-30", freq="D")
+    close = pd.Series(np.linspace(100, 200, len(idx)), index=idx)
+    me = st.month_end_change(close, True)
+    assert abs(me - (200 / close[pd.Timestamp("2022-06-30")] - 1) * 100) < 1e-9
+    gap = close[(close.index < "2022-06-01") | (close.index > "2022-06-30")]
+    assert st.month_end_change(gap, True) is None
+
+
+def test_month_end_fields_ignore_skip():
+    v1 = _run("momentum.twelve_month", _frame(600), skip="1").value
+    v0 = _run("momentum.twelve_month", _frame(600), skip="0").value
+    assert v1["month_end_return_pct"] == v0["month_end_return_pct"] and v1["month_end_direction"] in ("up", "down", "flat")

@@ -174,13 +174,17 @@ def vwap_from(frame: pd.DataFrame, start: int) -> pd.Series:
     params={"anchor": Param("swing_low", "choice", choices=ANCHORS,
                             doc="where the average starts: the last swing low or high, the start of the trading day "
                                 "(intraday candles), or the start of the week, month or year"),
-            "swing": Param(5, "int", 2, 30, doc="candles each side that make a swing low or high")},
+            "swing": Param(5, "int", 2, 30, doc="candles each side that make a swing low or high"),
+            "recent": Param(2, "int", 1, 10, added_later=True,
+                            doc="crossed_up_recent / crossed_down_recent look at the last this many candles")},
     calculation=("From the anchor candle to the last closed candle: VWAP = sum of typical price ((high + low + close) "
                  "/ 3) x volume over the sum of volume. Anchors: swing_low / swing_high = the last swing low / high "
                  "confirmed by `swing` candles each side (as the structure signals); day = the first candle of the judged candle's trading day (signal_library/sessions.py: the UTC day for crypto, the regular session for US shares, the day ending 17:00 New York for forex and CME futures; intraday candles only, 4-hour for crypto only); week, month, year = the first "
                  "candle of the current calendar week (Monday), month or year, UTC. On the last closed candle: "
                  "position = the close above or below the VWAP; distance in % and in ATR(14); crossed_up = the "
-                 "previous close was below its VWAP and this one is above, crossed_down the reverse; retest_from_above "
+                 "previous close was below its VWAP and this one is above (from the second candle after the anchor), crossed_down the reverse; crossed_up_recent / "
+                 "crossed_down_recent = yes when such a cross happened on one of the last `recent` candles (default 2), "
+                 "counting from the second candle after the anchor (the line on the anchor candle is its own typical price); retest_from_above "
                  "= the low reached the VWAP and the close finished above it, retest_from_below the reverse; anchor_ago "
                  "= candles since the anchor; anchor_price = the swing's price (swing anchors) or the anchor candle's "
                  "open. The chart's ⚓ drawing tool uses the same formula from a candle you tap."),
@@ -222,7 +226,9 @@ def anchored_vwap(ctx, timeframe, params):
     high, low = float(frame["high"].iloc[-1]), float(frame["low"].iloc[-1])
     if v is None:
         return _insufficient(ctx, "The VWAP is not ready yet.")
-    prev = len(line) >= 2
+    # the line on the anchor candle is that candle's own typical price, so a "cross" against it is no cross: crosses
+    # count from the second candle after the anchor (quant review, 18 Dec 2026)
+    prev = len(line) >= 3
     v_prev, c_prev = (_num(line.iloc[-2]), float(frame["close"].iloc[-2])) if prev else (None, None)
     atr = _num(wilder_atr(frame, 14).iloc[-1])
     if anchor == "swing_low":
@@ -239,9 +245,27 @@ def anchored_vwap(ctx, timeframe, params):
         "crossed_down": bool(v_prev is not None and c_prev > v_prev and close < v),
         "retest_from_above": bool(low <= v < close), "retest_from_below": bool(high >= v > close),
         "anchor_ago": len(frame) - 1 - start, "anchor_price": _r(anchor_price),
+        "crossed_up_recent": crossed_recent(frame["close"].iloc[-len(line):], line, int(params.get("recent", 2)), up=True),
+        "crossed_down_recent": crossed_recent(frame["close"].iloc[-len(line):], line, int(params.get("recent", 2)), up=False),
     }
     return _ok(ctx, loaded, timeframe, frame, value, {"anchor": anchor, "swing": swing, "atr_14": _r(atr),
                                                        "anchor_at": str(frame.index[start])})
+
+
+def crossed_recent(close: pd.Series, line: pd.Series, recent: int, up: bool):
+    """Whether the close crossed the VWAP that way on one of the last `recent` candles (18 Dec 2026: a cross a candle
+    or two ago still matters to a day trader). `close` and `line` run from the anchor candle to the last, so a cross
+    before the anchor never counts. None when there is no candle before the last to compare."""
+    c, v = close.to_numpy(dtype=float), line.to_numpy(dtype=float)
+    n = len(c)
+    if n < 3:                       # only crosses after the anchor candle count, and there are none yet: a plain no
+        return False
+    for i in range(max(2, n - recent), n):
+        if np.isnan(v[i]) or np.isnan(v[i - 1]):
+            return None
+        if (c[i - 1] < v[i - 1] and c[i] > v[i]) if up else (c[i - 1] > v[i - 1] and c[i] < v[i]):
+            return True
+    return False
 
 
 # ----------------------------------------------------------------------------------------------- volume profile
@@ -395,6 +419,18 @@ def session_days(ctx, frame: pd.DataFrame, s, timeframe: str):
     return days, today, prior, None
 
 
+def session_atr(frame: pd.DataFrame, days: pd.Series, last_day) -> float | None:
+    """ATR(14) of whole trading days built from these candles, up to and including `last_day` (18 Dec 2026: a gap is
+    judged against a day's usual range, not a 15-minute candle's, which made nearly every open a "gap"). None with
+    fewer than 15 such days."""
+    d = frame.assign(_day=days.to_numpy()).dropna(subset=["_day"])
+    d = d[d["_day"] <= last_day]
+    daily = d.groupby("_day").agg(high=("high", "max"), low=("low", "min"), close=("close", "last"))
+    if len(daily) < 15:
+        return None
+    return _num(wilder_atr(daily, 14).iloc[-1])
+
+
 @signal(
     id="levels.session", version=1, name="Session levels", category="structure",
     output=OBSERVATION, unit="mixed (labelled fields)", scope=SCOPE_ASSET, timeframes=("15m", "30m", "1h", "4h"),
@@ -407,20 +443,20 @@ def session_days(ctx, frame: pd.DataFrame, s, timeframe: str):
                  "trading day of the judged candle; once that day's last candle has closed it becomes the prior day "
                  "and today's fields are Unknown. prior_high, prior_low, prior_close: the last complete trading day "
                  "(shares: the official close, from the daily candle, once it has closed). open: today's first "
-                 "candle's open; gap_pct = open / prior_close - 1 (and gap_atr in ATR(14)). or_high, or_low: the high "
+                 "candle's open; gap_pct = open / prior_close - 1 (and gap_atr in the ATR(14) of whole trading days up to the prior day, built from these candles; Unknown with fewer than 15 days). or_high, or_low: the high "
                  "and low of the first `opening_minutes` from the main session open (the share open, 08:00 London for "
                  "forex, each futures product's day-session open, 00:00 UTC for crypto as a convention), Unknown "
                  "until that window has closed, and Unknown when the open isn't on a candle boundary or the window "
                  "isn't a whole number of candles. or_break: the first close beyond the opening range after it "
                  "closed (up, down or none; the first only); or_break_ago: candles since it (0 = the last closed "
-                 "candle). position_prior: the close above, inside or below the prior day's range. Distances from the "
+                 "candle). or_state: ready (the range is set), not_started (today's session began but the range hasn't), forming (it hasn't closed yet), none (no range here: the open isn't on a candle boundary for this timeframe), between_sessions (today's session hasn't started), or Unknown when candles are missing inside it. Metals' range starts at 08:30 New York, a convention (their opens are 08:10-08:25). position_prior: the close above, inside or below the prior day's range. Distances from the "
                  "close to each level in % and ATR(14). A trading day the calendar expects but the prices lack makes "
                  "it Unknown."),
     interpretation=("The levels day traders watch: yesterday's high, low and close, today's gap, and the opening range "
                     "and its first break. Descriptive; not a forecast."),
     limitations=("Intraday only. 4-hour candles: crypto only (elsewhere they cross the trading day). Forex and "
                  "commodity days end 17:00 New York, so prior_* differ from the app's UTC daily candle. Metals' "
-                 "opens (08:10-08:30) fall on no candle boundary, so they have no opening range. Free intraday "
+                 "opens (08:10-08:25) fall on no candle boundary, so their range starts at 08:30 New York. Free intraday "
                  "history starts inside the protected period, so it is certified on synthetic prices only."),
     polarity="or_break up = closed above the opening range",
 )
@@ -455,7 +491,8 @@ def session_levels(ctx, timeframe, params):
                 prior_close = float(on["close"].iloc[-1])
     value = {"prior_high": _r(float(p["high"].max())), "prior_low": _r(float(p["low"].min())),
              "prior_close": _r(prior_close), "open": None, "gap_pct": None, "gap_atr": None,
-             "or_high": None, "or_low": None, "or_break": None, "or_break_ago": None}
+             "or_high": None, "or_low": None, "or_break": None, "or_break_ago": None,
+             "or_state": "between_sessions"}
     hi, lo = value["prior_high"], value["prior_low"]
     value["position_prior"] = None if today is None else "above" if close > hi else "below" if close < lo else "inside"
     notes = []
@@ -464,10 +501,12 @@ def session_levels(ctx, timeframe, params):
         open_ = float(t["open"].iloc[0])
         value["open"] = _r(open_)
         value["gap_pct"] = _r((open_ / prior_close - 1) * 100) if prior_close else None
-        value["gap_atr"] = _r((open_ - prior_close) / atr) if atr else None
+        day_atr = session_atr(frame, days, prior)
+        value["gap_atr"] = _r((open_ - prior_close) / day_atr) if day_atr else None
         start = sessions.main_open_utc(s, today)
         step = STEP[timeframe]
         if start is None or om % step or not sessions.on_boundary(s, step, today):
+            value["or_state"] = "none"
             notes.append("No opening range here: the session open isn't on a candle boundary for this timeframe, "
                          "or the range isn't a whole number of candles.")
         else:
@@ -477,7 +516,7 @@ def session_levels(ctx, timeframe, params):
             last_close_at = idx[-1] + pd.Timedelta(minutes=step)
             if len(window) == om // step and last_close_at >= end:
                 orh, orl = float(window["high"].max()), float(window["low"].min())
-                value["or_high"], value["or_low"] = _r(orh), _r(orl)
+                value["or_high"], value["or_low"], value["or_state"] = _r(orh), _r(orl), "ready"
                 after = t[idx >= end]
                 value["or_break"], value["or_break_ago"] = "none", None
                 for i, (_, row) in enumerate(after.iterrows()):
@@ -485,13 +524,20 @@ def session_levels(ctx, timeframe, params):
                         value["or_break"] = "up" if row["close"] > orh else "down"
                         value["or_break_ago"] = len(after) - 1 - i
                         break
+            elif last_close_at <= start:
+                value["or_state"] = "not_started"     # forex and futures days begin hours before the range
+                notes.append("The opening range hasn't started yet.")
             elif last_close_at < end:
+                value["or_state"] = "forming"
                 notes.append("The opening range hasn't closed yet.")
             else:
+                value["or_state"] = None             # a data gap, not a fact about the market: Unknown
                 notes.append("Candles missing inside the opening range.")
     for name in ("prior_high", "prior_low", "prior_close", "or_high", "or_low"):
         level = value[name]
         value[f"to_{name}_pct"], value[f"to_{name}_atr"] = _dist(close, level, atr) if level is not None else (None, None)
+    if s.open_note and value["or_state"] != "none":
+        notes.append(s.open_note)
     if s.open_is_convention:
         notes.append("Crypto has no session open: the opening range starts at 00:00 UTC, a convention.")
     # Each day as the open time of its first candle (UTC), not as a calendar date: a forex or futures trading day

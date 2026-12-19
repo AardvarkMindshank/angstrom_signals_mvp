@@ -84,12 +84,14 @@ FIELDS: dict[str, dict[str, dict]] = {
         "distance_pct": num("% from the VWAP", -100), "distance_atr": num("ATRs from the VWAP"),
         "crossed_up": YES_NO, "crossed_down": YES_NO, "retest_from_above": YES_NO, "retest_from_below": YES_NO,
         "anchor_ago": num("candles", 0), "anchor_price": num("price", 0),
+        "crossed_up_recent": YES_NO, "crossed_down_recent": YES_NO,
     },
     "levels.session@1": {         # 18 Dec 2026: Session levels (signals_levels.py)
         "prior_high": num("price", 0), "prior_low": num("price", 0), "prior_close": num("price", 0),
         "open": num("price", 0), "gap_pct": num("% gap from the prior close"), "gap_atr": num("ATRs gap from the prior close"),
         "or_high": num("price", 0), "or_low": num("price", 0), "or_break": label("up", "down", "none"),
         "or_break_ago": num(CANDLES_AGO, 0), "position_prior": label("above", "inside", "below"),
+        "or_state": label("ready", "not_started", "forming", "none", "between_sessions"),
         **{f"to_{lvl}_{u}": num("% from the close" if u == "pct" else "ATRs from the close")
            for lvl in ("prior_high", "prior_low", "prior_close", "or_high", "or_low") for u in ("pct", "atr")},
     },
@@ -142,16 +144,19 @@ FIELDS: dict[str, dict[str, dict]] = {
     "volume.cmf@1": {"": num("Chaikin money flow", -1, 1)},
     "volume.mfi@1": {"mfi": num("Money Flow Index", 0, 100), "zone": label("overbought", "oversold", "neutral")},
     # ---- phase 5: long-term momentum, breakouts, relative strength (signals_trend.py)
-    "momentum.twelve_month@1": {"return_pct": num("% over 12 months", -100), "direction": label("up", "down", "flat"),
+    "momentum.twelve_month@2": {"return_pct": num("% over 12 months", -100), "direction": label("up", "down", "flat"),
                                 "move_in_volatility": num("typical moves (volatility units)"),
-                                "month_end_above_10m_average": YES_NO, "month_end": _other("date")},
+                                "month_end_above_10m_average": YES_NO, "month_end": _other("date"),
+                                "month_end_return_pct": num("% over 12 months, at the month-end", -100),
+                                "month_end_direction": label("up", "down", "flat")},
     "breakout.channel@1": {"breakout_today": label("up", "down", "none"), "last_breakout": label("up", "down", "none"),
                            "first_break_up_ago": num(CANDLES_AGO, 0, 249), "first_break_down_ago": num(CANDLES_AGO, 0, 249),
+                           "fresh_break_up": YES_NO, "fresh_break_down": YES_NO,
                            "to_high_pct": num("% from the close"), "to_low_pct": num("% from the close"),
                            "to_high_atr": num("ATRs from the close"), "to_low_atr": num("ATRs from the close"),
                            "from_52w_high_pct": num("% from the 52-week high (0 at a new high; daily only)", None, 0),
                            "since_listing": YES_NO},
-    "dates.rate_decision@1": {"days_to_decision": num("days to the next rate decision", 0),
+    "dates.rate_decision@2": {"days_to_decision": num("days to the next rate decision", 0),
                               "banks": _other("bank names"), "both_same_day": YES_NO},
     "dates.earnings@1": {"days_to_report": num("days to the next report", 1), "days_since_report": num("days since the last report", 0),
                          "report_time": label("before_open", "during_session", "after_close", "unknown"),
@@ -174,7 +179,7 @@ FIELDS: dict[str, dict[str, dict]] = {
         "conflicts": _other("list"), "momentum_against_trend": _other("list"), "summary": _other("text"),
     },
     "structure.breaks@1": {"": EVENT_LIST},
-    "ta.divergence@1": {"": EVENT_LIST, **{f"{k}_ago": num(CANDLES_AGO, 0) for k in (
+    "ta.divergence@2": {"": EVENT_LIST, **{f"{k}_ago": num(CANDLES_AGO, 0) for k in (
         "bullish", "bearish", "regular_bullish", "hidden_bullish", "regular_bearish", "hidden_bearish")}},
     "levels.zones@1": {
         "close": num("price", 0), "atr": num("price", 0),
@@ -268,10 +273,7 @@ FIELDS: dict[str, dict[str, dict]] = {
                         "level_score": num("level against its own 5 years", 0, 100),
                         "effect": label("helping", "neutral", "hurting"), "push": num("push on risk", -100, 100),
                         "value": num("the current's own units"), "current": _other("label"), "as_of": _other("date")},
-    "tides.storm@1": {"warning": YES_NO, "days_to_next": num("days to the next major release", 0),
-                      "next": label("fed", "cpi", "jobs"), "days_to_fed": num("days", 0), "days_to_cpi": num("days", 0),
-                      "days_to_jobs": num("days", 0), "released_today": YES_NO, "today": _other("label")},
-    "tides.storm@2": {"warning": YES_NO, "days_to_next": num("days to the next major release", 0),
+    "tides.storm@3": {"warning": YES_NO, "days_to_next": num("days to the next major release", 0),
                       "next": label("fed", "cpi", "jobs"), "days_to_fed": num("days", 0), "days_to_cpi": num("days", 0),
                       "days_to_jobs": num("days", 0), "released_today": YES_NO, "today": _other("label")},
     # ---- 🔎 asset insights (signals_insights.py, 6 Dec 2026)
@@ -319,8 +321,33 @@ def scale_text(description: dict) -> str:
     if description["type"] != NUMBER:
         return description["unit"]
     low, high = description["range"]
+    num = lambda x: f"{x:g}".replace("-", "−")          # a true minus, as in "−100 to +100"
     if low is not None and high is not None:
-        return f"{description['unit']}, {low:g} to {high:g}"
+        return f"{description['unit']}, {num(low)} to {num(high)}"
     if low is not None:
-        return f"{description['unit']}, at least {low:g}"
+        return f"{description['unit']}, at least {num(low)}"
     return description["unit"]
+
+
+# ----------------------------------------------------------------------------------------------- opposites (settings model)
+# A field's opposite, for writing a Set's short rule from its long one (docs/design/settings_model.md, 19 Dec 2026):
+# {signal@version: {field: {"field": opposite field, "flip": numbers change sign}}}. Label values (up/down,
+# above/below, bullish/bearish) swap by themselves; only fields whose opposite is another field, or whose numbers
+# change sign, are declared here.
+MIRRORS: dict[str, dict[str, dict]] = {
+    "breakout.channel@1": {"to_high_atr": {"field": "to_low_atr", "flip": True},
+                           "to_low_atr": {"field": "to_high_atr", "flip": True},
+                           "to_high_pct": {"field": "to_low_pct", "flip": True},
+                           "to_low_pct": {"field": "to_high_pct", "flip": True},
+                           "fresh_break_up": {"field": "fresh_break_down"},
+                           "fresh_break_down": {"field": "fresh_break_up"},
+                           "first_break_up_ago": {"field": "first_break_down_ago"},
+                           "first_break_down_ago": {"field": "first_break_up_ago"}},
+    "momentum.twelve_month@2": {"return_pct": {"field": "return_pct", "flip": True},
+                                "month_end_return_pct": {"field": "month_end_return_pct", "flip": True}},
+    "strength.relative@1": {"change_6m": {"field": "change_6m", "flip": True}},
+}
+
+
+def mirrors_for(signal_id: str, version: int) -> dict[str, dict]:
+    return MIRRORS.get(f"{signal_id}@{version}", {})

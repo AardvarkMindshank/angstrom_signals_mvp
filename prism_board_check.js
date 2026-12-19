@@ -127,6 +127,29 @@ const { chromium } = require("playwright");
     const tap = await page.$eval('.scan[data-scan="s1"] button.play', (b) => b.getBoundingClientRect().height);
     check("iPhone width: buttons are thumb-sized", tap >= 44, `${tap}px`);
     await page.screenshot({ path: path.join(dir, "board_phone.png"), fullPage: true });
+    for (const w of [320, 375]) {                // iPhone SE and mini widths, with a scan's Delete? opened (19 Dec QA)
+      await page.setViewportSize({ width: w, height: 667 });
+      await page.waitForTimeout(100);
+      const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      check(`${w}px: no sideways scrolling`, over <= 1, `${over} px too wide`);
+      await page.click('.scan[data-scan="s1"] button.del');
+      const fit = await page.$eval('.scan[data-scan="s1"]', (c) => {
+        const card = c.getBoundingClientRect();
+        return [...c.querySelectorAll(".head .ctl button")].every((b) => {
+          const r = b.getBoundingClientRect();
+          return r.left >= card.left - 0.5 && r.right <= card.right + 0.5 && r.height >= 44;
+        });
+      });
+      check(`${w}px: the action buttons and Delete?/Cancel sit inside the card, thumb-sized`, fit);
+      const row1 = await page.$$eval(".scan:not(.provided)", (cards) => cards.every((c) => {
+        const bell = c.querySelector(".nmt button.bell"), chev = c.querySelector(".head > button.chev");
+        if (!bell || !chev) return true;
+        const a = bell.getBoundingClientRect(), b = chev.getBoundingClientRect();
+        return a.top < b.bottom && a.bottom > b.top;                 // the bell on the first row, beside the bin
+      }));
+      check(`${w}px: every scan's bell sits on the first row`, row1);
+      await page.click('.scan[data-scan="s1"] button.cancel');
+    }
     check("no browser errors", errors.length === 0, errors.join("; "));
   } catch (e) {
     check("ran to the end", false, String(e).slice(0, 300));

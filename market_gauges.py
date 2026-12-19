@@ -262,10 +262,34 @@ def _fear_greed():
     return rows
 
 
-def _coingecko():
+GLOBAL_TTL, GLOBAL_BACKOFF = 120, 600                 # seconds: one /global fetch serves both callers; wait after a 429
+_global_cache: dict = {"at": 0.0, "data": None, "wait_until": 0.0}
+
+
+def coingecko_global() -> dict:
+    """CoinGecko's /global "data" block, fetched once for market_gauges and market_overview (weekly review F9, 19 Dec
+    2026: two separate calls drew 429s on 4 of 9 admin checks). After a 429 no call is made until its Retry-After (or
+    GLOBAL_BACKOFF) has passed; until then the last answer is reused if it is still fresh, else this raises."""
+    now = time.time()
+    if _global_cache["data"] is not None and now - _global_cache["at"] < GLOBAL_TTL:
+        return _global_cache["data"]
+    if now < _global_cache["wait_until"]:
+        raise RuntimeError("CoinGecko asked us to wait (429); not calling again yet")
     response = _session().get("https://api.coingecko.com/api/v3/global", timeout=15)
+    if response.status_code == 429:
+        try:
+            wait = max(60.0, min(3600.0, float(response.headers.get("Retry-After") or GLOBAL_BACKOFF)))
+        except ValueError:
+            wait = GLOBAL_BACKOFF
+        _global_cache["wait_until"] = now + wait
     response.raise_for_status()
     data = response.json().get("data") or {}
+    _global_cache.update(at=now, data=data)
+    return data
+
+
+def _coingecko():
+    data = coingecko_global()
     dominance = (data.get("market_cap_percentage") or {}).get("btc")
     change = data.get("market_cap_change_percentage_24h_usd")
     if dominance is None and change is None:

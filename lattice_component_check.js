@@ -35,6 +35,8 @@ const { chromium, devices } = require("playwright");
 
     {   // drag the second rule's ⠿ handle above the first
       const grip = page.locator(".rule .grip").nth(1), first = page.locator(".rule .grip").nth(0);
+      await page.locator(".rule").nth(1).scrollIntoViewIfNeeded();      // both handles on screen before the drag
+      await page.evaluate(() => window.scrollBy(0, 120));
       const g = await grip.boundingBox(), f = await first.boundingBox();
       await page.mouse.move(g.x + g.width / 2, g.y + g.height / 2); await page.mouse.down();
       await page.mouse.move(g.x + g.width / 2, f.y - 20, { steps: 8 }); await page.mouse.up();
@@ -100,7 +102,7 @@ const { chromium, devices } = require("playwright");
     await sp.click('button[aria-label^="Add Flow"]');
     let s = await slast();
     check("Set: tap + adds a Group", s && s.groups.length === 2);
-    await sp.click('button[aria-label^="Add RSI (14)"]');
+    await sp.click('button[aria-label^="Add RSI"]:not([aria-label^="Add RSI divergence"])');
     s = await slast();
     check("Set: tap + adds a single signal as a Condition", s && s.standalone.length === 1 && s.standalone[0].role === "condition");
     await sp.waitForTimeout(80);

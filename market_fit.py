@@ -19,15 +19,14 @@ from i18n import t
 
 MARKETS = ("crypto", "equity", "commodity", "forex")
 MARKET_WORDS = {"crypto": "Crypto", "equity": "Equities", "commodity": "Commodities", "forex": "Forex"}
-TREND_ONLY = ("commodity", "forex")        # these markets take the "Follow the trend" funnel only, for now (9 Dec 2026)
+# 19 Dec 2026 (settings model): each provided Set says which markets it can read, and commodities and forex have
+# their own provided funnels, so no market is limited to one funnel any more.
+TREND_ONLY: tuple[str, ...] = ()
 
 
 def markets_open(stages: list[dict]) -> tuple[str, ...]:
     """Markets a funnel with these stages may use."""
-    import funnel_templates as ft
-
-    trend = ft.kind_of(stages or []) == "trend"
-    return tuple(m for m in MARKETS if trend or m not in TREND_ONLY)
+    return MARKETS
 
 
 def leaves_trend(key: str) -> bool:
@@ -140,14 +139,72 @@ def member_reason(signal_id: str, params: dict | None, timeframe: str, market: s
     return None
 
 
+
+
+def asset_reason(signal_id: str, kind: str, asset_id: str) -> str | None:
+    """Why this signal can't be used for this one asset, decided by the asset alone (18 Dec 2026), or None: relative
+    strength on its own benchmark, and earnings dates on a share the SEC earnings history doesn't cover (funds,
+    shares outside the S&P 500). Skipped like a member that doesn't fit the market, never Unknown."""
+    a = str(asset_id or "")
+    if signal_id == "strength.relative":
+        from signal_library.signals_trend import BITCOIN_IDS, SP500_TRACKERS     # one list, shared with the signal
+        if (kind == "crypto" and a.lower() in BITCOIN_IDS) or (kind != "crypto" and a.lower() in SP500_TRACKERS):
+            return t("It is the benchmark: relative strength has nothing to compare it with")
+    if signal_id == "dates.earnings" and kind == "equity":
+        import earnings_dates
+        if not earnings_dates.covered(a):
+            return t("Earnings dates cover S&P 500 shares only")
+    return None
+
+
+def fit_reason(signal_id: str, params: dict | None, timeframe: str, market: str, kind: str, asset_id: str) -> str | None:
+    """member_reason (the market) and then asset_reason (this asset)."""
+    return member_reason(signal_id, params, timeframe, market) or asset_reason(signal_id, kind, asset_id)
+
+
+
+
+def group_fit(doc: dict) -> list:
+    """Per market (crypto, equity, commodity, forex): why this Group can't be used there, or None (18 Dec 2026). A
+    member that doesn't fit is skipped, so the Group only fails where none of its members fit."""
+    refs_ = [m.get("ref") or {} for m in (doc or {}).get("members") or []]
+    refs_ = [r for r in refs_ if r.get("id")]
+    out = []
+    for m in MARKETS:
+        whys = [member_reason(r["id"], r.get("params") or {}, r.get("timeframe") or "", m) for r in refs_]
+        out.append(whys[0] if whys and all(whys) else None)
+    return out
+
+
+def set_fit(doc: dict) -> list:
+    """Per market (crypto, equity, commodity, forex): why this Set can't be used there, or None (19 Dec 2026)."""
+    return [misfit(doc, m) for m in MARKETS]
+
+
 def misfit(doc: dict | None, market: str) -> str | None:
-    """The first reason this Set can't work for the market, or None."""
-    for ref in refs(doc or {}):
-        why = reason(ref["id"], market or "crypto")
-        if why:
-            return why
-        if (market or "crypto") == "equity" and _reads_12h(ref):   # a share's 12-hour candle is just its day
-            return t("Equities: no 12-hour candles")
+    """The first reason this Set can't work for the market, or None. A Set item that doesn't fit stops the Set; a
+    Group member that doesn't fit is only skipped (F7, 18 Dec 2026), so a Group stops the Set only when none of its
+    members fit."""
+    m = market or "crypto"
+    doc = doc or {}
+
+    def why_ref(ref):
+        return member_reason(ref["id"], ref.get("params") or {}, ref.get("timeframe") or "", m)
+    for item in doc.get("standalone") or []:
+        ref = item.get("ref") or {}
+        if ref.get("id"):
+            why = why_ref(ref)
+            if why:
+                return why
+    for g in doc.get("groups") or []:
+        members = [x.get("ref") or {} for x in (g.get("snapshot") or {}).get("members") or []]
+        whys = [why_ref(r) for r in members if r.get("id")]
+        if whys and all(whys):
+            return whys[0]
+    if any((g.get("subject") or {}).get("benchmark") for g in doc.get("groups") or []):
+        from signal_groups import settings as st
+        if m not in st.BENCHMARKS:              # M1 reads the market's benchmark: none for commodities and forex
+            return t(st.NO_BENCHMARK)
     return None
 
 
@@ -158,6 +215,13 @@ def stage_misfit(stage: dict, market: str) -> str | None:
         return why
     if (market or "crypto") == "equity" and stage.get("timeframe") == "12h":
         return t("Equities: no 12-hour candles")
+    from signal_groups import settings as st
+    doc = stage.get("set_body") or {}
+    if st.has_settings(doc, "set"):            # 19 Dec 2026: a chart the Set isn't offered on, or no benchmark here
+        try:
+            st.settle_set(doc, stage.get("timeframe"), "long", market or "crypto")
+        except st.SettleError as e:
+            return e.words()
     return None
 
 

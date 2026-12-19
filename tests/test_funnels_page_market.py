@@ -27,7 +27,7 @@ class _DB:
 
 
 def _funnel(market):
-    f = fe.template("equity", "long")
+    f = fe.template(market, "long")
     f["id"], f["market"] = "f-1", market
     return f
 

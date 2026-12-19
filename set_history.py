@@ -72,6 +72,7 @@ def daily_answers(doc: dict, frame: pd.DataFrame, kind: str, asset_id: str, *, s
     import signal_groups as sg
 
     subjects = subjects or {}
+    doc = sg.settings.plain_for_asset(doc, "set", kind, asset_id)      # default chart, long (19 Dec 2026)
     index = frame.index
     first = index[min(warmup, len(index) - 1)] if start is None else pd.Timestamp(start)
     if first.tzinfo is None and index.tz is not None:

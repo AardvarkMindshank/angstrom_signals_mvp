@@ -3,7 +3,7 @@ import { T, lang } from "../../lib/i18n.js";
 import { call } from "../../lib/service.js";
 import ClassicComponent from "../../components/ClassicComponent.jsx";
 import Icon from "../../components/Icon.jsx";
-import { marketIcon, marketLabel } from "../../lib/markets.js";
+import { marketLabel } from "../../lib/markets.js";
 import funnelStages, { css as funnelCss } from "../../generated/funnel_stages.js";
 
 // 🔻 Funnels: start from a provided funnel (read-only; make your own copy) or one of your own → change it → save and
@@ -62,16 +62,18 @@ const DIRS = () => [["long", <><Icon n="trending-up" size={15} /> {T("Long")}</>
 
 // A provided funnel, as a provided Group or Set is shown: choose the market and direction, see it, make your own copy.
 function Provided({ kind, list, onMade }) {
-  const [market, setMarket] = useState("crypto");
   const [dir, setDir] = useState("long");
   const [d, setD] = useState(null);
   const [msg, setMsg] = useState(null);
   const [busy, setBusy] = useState(false);
-  useEffect(() => { if (kind !== "trend" && (market === "commodity" || market === "forex")) setMarket("crypto"); }, [kind]);
+  // Each provided funnel has its own market (19 Dec 2026): no market choice here, only the direction.
   useEffect(() => {
     setD(null);
-    call("/funnels/provided", { method: "POST", body: { kind, market, direction: dir, lang } }).then(setD).catch(() => setMsg(["error", T("That didn't work just now. Please try again.")]));
-  }, [kind, market, dir]);
+    call("/funnels/provided", { method: "POST", body: { kind, direction: dir, lang } }).then((r) => {
+      setD(r);
+      if (r && r.direction && r.direction !== dir) setDir(r.direction);
+    }).catch(() => setMsg(["error", T("That didn't work just now. Please try again.")]));
+  }, [kind, dir]);
   const make = async () => {
     setBusy(true);
     try {
@@ -84,15 +86,14 @@ function Provided({ kind, list, onMade }) {
   return (
     <>
       <div className="funrow">
-        <Seg label={T("Market")} value={market} onChange={setMarket} options={[["crypto", <><Icon n="coins" size={15} /> {T("Crypto")}</>], ["equity", <><Icon n="landmark" size={15} /> {T("Equities")}</>],
-          // Commodities and Forex: the trend funnel for now (9 Dec 2026)
-          ...(kind === "trend" ? [["commodity", <><Icon n={marketIcon("commodity")} size={15} /> {T("Commodities")}</>], ["forex", <><Icon n={marketIcon("forex")} size={15} /> {T("Forex")}</>]] : [])]} />
-        <Seg label={T("Direction")} value={dir} onChange={setDir} options={DIRS()} />
+        <Seg label={T("Direction")} value={dir} onChange={setDir} options={d && d.long_only ? DIRS().slice(0, 1) : DIRS()} />
+        {d && d.long_only ? <span className="m">{d.long_only}</span> : null}
       </div>
       {!d ? <div className="empty" style={{ height: 280 }}>{T("Loading…")}</div> : (
         <>
           {d.about && <p className="sub">{d.about}</p>}
-          <p className="m"><b>{marketLabel(market)}</b> · {dir === "long" ? T("Long") : T("Short")} · <i>{T("Provided by MarketNavi")}</i> · {T("can't be changed or deleted")}</p>
+          <p className="m"><b>{marketLabel(d.market)}</b> · {dir === "long" ? T("Long") : T("Short")} · <i>{T("Provided by MarketNavi")}</i> · {T("can't be changed or deleted")}</p>
+          {d.status && <p className="m">{d.status}</p>}
           <p className="sub">{d.leave}</p>
           <ClassicComponent fn={funnelStages} css={funnelCss} data={d.board} onTrigger={() => {}} className="funboard" />
           <p className="sub">{NOTE()}</p>
@@ -100,10 +101,11 @@ function Provided({ kind, list, onMade }) {
           {d.limit === 0 ? <p className="m">{T("You can watch this funnel's Candidates and Flagged assets. Making your own funnel starts on Plus.")}</p>
             : d.count >= d.limit ? <p className="m">{T("Your plan includes {n} funnels of your own.", { n: d.limit })}</p> : null}
           {(d.limit > 0 || d.display !== "hide") && (
-            <button type="button" className="primary" disabled={busy || d.count >= d.limit} onClick={make}
-              title={T("Your copy runs for your account, with its own places and alerts. You can then change it, pause it or delete it; this provided one stays as it is.")}>
+            <button type="button" className="primary" disabled={busy || d.count >= d.limit || !!d.held} onClick={make}
+              title={d.held || T("Your copy runs for your account, with its own places and alerts. You can then change it, pause it or delete it; this provided one stays as it is.")}>
               <Icon n="copy" size={16} /> {T("Make my own copy")}</button>
           )}
+          {d.held && <p className="m">{d.held}</p>}
         </>
       )}
       {msg && <p className={"note " + (msg[0] === "ok" ? "good" : "bad")}>{msg[1]}</p>}
@@ -186,9 +188,9 @@ function Editor({ id, count, limit, onSaved, onDeleted, opener }) {
       <div className="funform">
         <div className="funcell">{opener}</div>
         <div className="funcell" />
-        <p className="m funcell funsub">{sc ? <><b>{marketLabel(market)}</b> · {f.direction === "long" ? T("Long") : T("Short")} · <i>{sc.badge}</i>{sc.reviewed ? "" : T(" · not reviewed or tested by MarketNavi")}</> : null}</p>
+        <p className="m funcell funsub">{sc ? <><b>{marketLabel(market)}</b> · {f.direction === "long" ? T("Long") : T("Short")} · <i>{sc.badge}</i>{sc.reviewed ? "" : T(" · not reviewed or tested by MarketNavi")}{sc.status ? <><br />{sc.status}</> : null}</> : null}</p>
         <div className="funcell fo4"><span className="m funlab" title={T("For every stage: provided Sets switch to their long or short version with it.")}>{T("Direction")}</span>
-          <Seg label={T("Direction")} value={f.direction} onChange={(v) => v !== f.direction && apply({ op: "direction", direction: v })} options={DIRS()} /></div>
+          <Seg label={T("Direction")} value={f.direction} onChange={(v) => v !== f.direction && apply({ op: "direction", direction: v })} options={sc && sc.long_only ? DIRS().slice(0, 1) : DIRS()} /></div>
         <label className="funcell fo3"><span className="m funlab">{T("Name")}</span>
           <input type="text" maxLength={80} value={f.name} onChange={(e) => set("name", e.target.value)} />
           <button type="button" className={"funbell" + (alerts.in_app !== false ? " lit" : "")} role="switch" aria-checked={alerts.in_app !== false}
