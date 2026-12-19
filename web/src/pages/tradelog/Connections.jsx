@@ -86,7 +86,9 @@ export function Connect({ onDone }) {
       setMsg(["good", g.done]);
       onDone && onDone();
     } catch (err) {
-      setMsg(["bad", T("Could not save the connection. Please try again.")]);
+      setMsg(["bad", /two-step/.test(String((err && err.message) || err))
+        ? T("Saving a platform key needs a sign-in that passed two-step. Turn on two-step in Settings › Account, then sign out and in again.")
+        : T("Could not save the connection. Please try again.")]);
     }
     setBusy(false);
   };

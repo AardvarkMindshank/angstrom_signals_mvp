@@ -5296,5 +5296,6 @@
   "Add {name} to the Group": "Ajouter {name} au Group",
   "Optional. A confirmation is reported as met or not met; a veto that fires makes every label Vetoed.": "Facultatif. Une confirmation est indiquée comme remplie ou non remplie ; si un veto se déclenche, toutes les étiquettes passent à Vetoed.",
   " or ": " ou ",
-  "Look inside isn't available: this scan's Set couldn't be read": "Voir dedans n’est pas disponible : le Set de ce scan n’a pas pu être lu"
+  "Look inside isn't available: this scan's Set couldn't be read": "Voir dedans n’est pas disponible : le Set de ce scan n’a pas pu être lu",
+  "Saving a platform key needs a sign-in that passed two-step. Turn on two-step in Settings › Account, then sign out and in again.": "Enregistrer une clé de plateforme demande une connexion validée en deux étapes. Activez la connexion en deux étapes dans Paramètres › Compte, puis déconnectez-vous et reconnectez-vous."
 }

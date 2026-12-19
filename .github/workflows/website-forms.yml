@@ -10,11 +10,14 @@ on:
         description: "show, patch or cleanup (deletes the old backup copies *.bak*.txt.php)"
         default: show
 concurrency: website-forms
+permissions:
+  contents: read
+
 jobs:
   forms:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
       - name: Fetch, show or patch
         env:
           FTP_SERVER: ${{ secrets.FTP_SERVER }}
@@ -57,7 +60,7 @@ jobs:
           rm -rf forms backup
       - name: Keep the handlers from before (a week)
         if: inputs.mode == 'patch'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
         with:
           name: form-handlers-before
           path: before/

@@ -6,6 +6,9 @@ on:
       day:
         description: "Video day YYYY-MM-DD"
         required: true
+permissions:
+  contents: read
+
 jobs:
   show:
     runs-on: ubuntu-latest

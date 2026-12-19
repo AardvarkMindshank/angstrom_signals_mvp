@@ -5296,5 +5296,6 @@
   "Reads": "Lecturas",
   " (unless {c})": " (a menos que {c})",
   " or ": " o ",
-  "Look inside isn't available: this scan's Set couldn't be read": "Ver por dentro no está disponible: no se pudo leer el Set de este escaneo"
+  "Look inside isn't available: this scan's Set couldn't be read": "Ver por dentro no está disponible: no se pudo leer el Set de este escaneo",
+  "Saving a platform key needs a sign-in that passed two-step. Turn on two-step in Settings › Account, then sign out and in again.": "Guardar una clave de plataforma requiere un inicio de sesión que haya pasado los dos pasos. Activa el inicio de sesión en dos pasos en Ajustes › Cuenta y luego cierra sesión y vuelve a entrar."
 }

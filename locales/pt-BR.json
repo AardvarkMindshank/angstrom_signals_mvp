@@ -5296,5 +5296,6 @@
   "Status: not tested by MarketNavi (stage {n} uses your own Set).": "Status: não testado pelo MarketNavi (a etapa {n} usa o seu próprio Set).",
   "Add {name} to the Group": "Adicionar {name} ao Group",
   "Optional. A confirmation is reported as met or not met; a veto that fires makes every label Vetoed.": "Opcional. Uma confirmação aparece como atendida ou não atendida; se um veto for acionado, todos os rótulos passam a Vetoed.",
-  "Look inside isn't available: this scan's Set couldn't be read": "Ver por dentro não está disponível: não foi possível ler o Set desta varredura"
+  "Look inside isn't available: this scan's Set couldn't be read": "Ver por dentro não está disponível: não foi possível ler o Set desta varredura",
+  "Saving a platform key needs a sign-in that passed two-step. Turn on two-step in Settings › Account, then sign out and in again.": "Salvar uma chave de plataforma exige um login que passou pelas duas etapas. Ative o login em duas etapas em Configurações › Conta, depois saia e entre novamente."
 }

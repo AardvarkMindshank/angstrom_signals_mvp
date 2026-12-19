@@ -1,0 +1,73 @@
+"""Stored platform keys are hidden in GitHub Actions logs (security review, 19 Dec 2026). Fake keys only."""
+
+import tradelog_sync as ts
+
+
+class _Rpc:
+    def __init__(self, data):
+        self.data = data
+
+    def execute(self):
+        return self
+
+
+class _Db:
+    def __init__(self, data):
+        self._data = data
+
+    def rpc(self, name, params):
+        assert name == "tradelog_connection_keys"
+        return _Rpc(self._data)
+
+
+def test_keys_are_masked_in_github_actions(monkeypatch, capsys):
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    keys = ts.connection_keys(_Db({"api_key": "FAKEKEY123", "api_secret": "-----BEGIN-----\nFAKELINE2\n-----END-----"}), "c1")
+    out = capsys.readouterr().out
+    assert keys["api_key"] == "FAKEKEY123"
+    for v in ("FAKEKEY123", "FAKELINE2", "-----BEGIN-----", "-----END-----"):
+        assert f"::add-mask::{v}\n" in out
+
+
+def test_no_mask_lines_outside_github_actions(monkeypatch, capsys):
+    monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
+    ts.connection_keys(_Db({"api_key": "FAKEKEY123"}), "c1")
+    assert capsys.readouterr().out == ""
+
+
+# ---- read-only connections refuse keys that can trade or move money -------------------------------------------------
+
+import pytest  # noqa: E402
+
+import tradelog_spot as sp  # noqa: E402
+
+
+@pytest.mark.parametrize("answer, refused", [
+    ({"enableReading": True}, None),
+    ({"enableReading": True, "enableSpotAndMarginTrading": True}, "trade or move money"),
+    ({"enableReading": True, "enableWithdrawals": True}, "trade or move money"),
+    ({"enableFutures": True, "permitsUniversalTransfer": True}, "trade or move money"),
+])
+def test_binance_key_permissions(monkeypatch, answer, refused):
+    monkeypatch.setattr(sp, "_binance_get", lambda s, k, path, p=None: answer if path == "/sapi/v1/account/apiRestrictions" else {})
+    if refused is None:
+        sp.check_read_only(None, "binance", {"api_key": "FAKE", "api_secret": "FAKE"})
+    else:
+        with pytest.raises(sp.SpotError, match=f"can {refused}"):
+            sp.check_read_only(None, "binance", {"api_key": "FAKE", "api_secret": "FAKE"})
+
+
+@pytest.mark.parametrize("answer, ok", [({"can_view": True}, True), ({"can_view": True, "can_trade": True}, False),
+                                        ({"can_transfer": True}, False)])
+def test_coinbase_key_permissions(monkeypatch, answer, ok):
+    monkeypatch.setattr(sp, "_coinbase_get", lambda s, k, path, p=None: answer)
+    if ok:
+        sp.check_read_only(None, "coinbase", {})
+    else:
+        with pytest.raises(sp.SpotError, match="only accepts read-only keys"):
+            sp.check_read_only(None, "coinbase", {})
+
+
+def test_relay_allows_the_permission_check():
+    import service.app as app
+    assert "/sapi/v1/account/apiRestrictions" in app._RELAY_PATHS and "/sapi/v1/account/apiRestrictions" in sp.BINANCE_PATHS

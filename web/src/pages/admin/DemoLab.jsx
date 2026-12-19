@@ -21,6 +21,9 @@ const WHY = {
   demo_only: "Refused: the lab only talks to eToro's demo endpoints.",
   amount_or_units: "Give an amount or units, not both.",
   need_trigger: "An 'at a price' order needs the price that triggers it.",
+  already_sent: "This order was already sent once, so it wasn't sent again. Use Look up to see whether it went through.",
+  not_recorded: "Nothing was sent: the order couldn't be recorded first. Try again in a minute.",
+  bad_leverage: "Leverage is capped at 5 in the lab.",
 };
 const why = (e) => {
   const d = (e && (e.detail || e.message)) || "";
@@ -322,7 +325,7 @@ function NewOrder({ onDone, onName }) {
             <button type="submit" className="primary" disabled={busy || !ready}><Icon n="send" size={15} /> Send demo order: {side} {inst.symbol}</button>
             {last && <button type="button" className="ghost" disabled={busy} onClick={async () => { setBusy(true); try { setR(await call(`/demo/lookup?ref=${encodeURIComponent(last.requestId)}`)); } catch (x) { setR({ error: why(x) }); } setBusy(false); onDone(); }}
               title="Asks eToro which order was sent with the last request ID: the safe check before ever sending again">Look up the last one by request ID</button>}
-            {last && <button type="button" className="ghost" disabled={busy} onClick={() => send(true)} title="Sends the last order again with the same request ID, to see whether eToro opens it twice">Resend the last one (same request ID)</button>}
+            {last && <button type="button" className="ghost" disabled={busy} onClick={() => send(true)} title="Tries the last order again with the same request ID: MarketNavi refuses it before eToro sees it (an order is never sent twice)">Check: a resend is refused</button>}
           </div>
           <div className="wide"><Result r={r} /></div>
         </form>

@@ -5296,5 +5296,6 @@
   "Status: not tested by MarketNavi (stage {n} uses your own Set).": "สถานะ: MarketNavi ไม่ได้ทดสอบ (ด่านที่ {n} ใช้ Set ของคุณเอง)",
   "Add {name} to the Group": "เพิ่ม {name} ไปยัง Group",
   "Optional. A confirmation is reported as met or not met; a veto that fires makes every label Vetoed.": "ไม่บังคับ การยืนยันจะแสดงว่าตรงตามเงื่อนไขหรือไม่ตรง ถ้ามีการวีโต้เกิดขึ้น ทุกป้ายจะเป็น Vetoed",
-  "Look inside isn't available: this scan's Set couldn't be read": "ดูข้างในไม่ได้: อ่าน Set ของการสแกนนี้ไม่ได้"
+  "Look inside isn't available: this scan's Set couldn't be read": "ดูข้างในไม่ได้: อ่าน Set ของการสแกนนี้ไม่ได้",
+  "Saving a platform key needs a sign-in that passed two-step. Turn on two-step in Settings › Account, then sign out and in again.": "การบันทึกคีย์แพลตฟอร์มต้องใช้การลงชื่อเข้าใช้ที่ผ่านสองขั้นตอน เปิดการลงชื่อเข้าใช้สองขั้นตอนใน การตั้งค่า › บัญชี แล้วออกจากระบบและลงชื่อเข้าใช้ใหม่"
 }

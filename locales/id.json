@@ -5296,5 +5296,6 @@
   "Status: not tested by MarketNavi (stage {n} uses your own Set).": "Status: tidak diuji oleh MarketNavi (tahap {n} memakai Set milikmu sendiri).",
   "Add {name} to the Group": "Tambahkan {name} ke Group",
   "Optional. A confirmation is reported as met or not met; a veto that fires makes every label Vetoed.": "Opsional. Konfirmasi dilaporkan sebagai terpenuhi atau tidak terpenuhi; veto yang aktif membuat setiap label menjadi Vetoed.",
-  "Look inside isn't available: this scan's Set couldn't be read": "Lihat isinya tidak tersedia: Set pemindaian ini tidak dapat dibaca"
+  "Look inside isn't available: this scan's Set couldn't be read": "Lihat isinya tidak tersedia: Set pemindaian ini tidak dapat dibaca",
+  "Saving a platform key needs a sign-in that passed two-step. Turn on two-step in Settings › Account, then sign out and in again.": "Menyimpan kunci platform memerlukan login yang lolos dua langkah. Aktifkan masuk dua langkah di Pengaturan › Akun, lalu keluar dan masuk lagi."
 }

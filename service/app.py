@@ -353,7 +353,7 @@ class RelayAsk(BaseModel):
     api_key: str = Field(..., max_length=200)
 
 
-_RELAY_PATHS = {"/api/v3/account", "/api/v3/myTrades", "/sapi/v1/convert/tradeFlow"}
+_RELAY_PATHS = {"/api/v3/account", "/api/v3/myTrades", "/sapi/v1/convert/tradeFlow", "/sapi/v1/account/apiRestrictions"}
 
 
 @app.post("/relay/binance")

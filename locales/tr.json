@@ -5296,5 +5296,6 @@
   "Status: not tested by MarketNavi (stage {n} uses your own Set).": "Durum: MarketNavi tarafından test edilmedi ({n}. aşama kendi Set'inizi kullanıyor).",
   "Add {name} to the Group": "{name} öğesini Gruba ekle",
   "Optional. A confirmation is reported as met or not met; a veto that fires makes every label Vetoed.": "İsteğe bağlı. Bir onay, karşılandı veya karşılanmadı olarak bildirilir. Devreye giren bir veto, tüm etiketleri Vetolu yapar.",
-  "Look inside isn't available: this scan's Set couldn't be read": "İçine bak kullanılamıyor: bu taramanın Set'i okunamadı"
+  "Look inside isn't available: this scan's Set couldn't be read": "İçine bak kullanılamıyor: bu taramanın Set'i okunamadı",
+  "Saving a platform key needs a sign-in that passed two-step. Turn on two-step in Settings › Account, then sign out and in again.": "Bir platform anahtarını kaydetmek, iki adımlı doğrulamadan geçmiş bir giriş gerektirir. Ayarlar › Hesap bölümünden iki adımlı girişi açın, ardından çıkış yapıp tekrar giriş yapın."
 }

@@ -229,6 +229,28 @@ def _save_open(supabase, conn: dict, portfolio: dict, rows: list[dict], now: dat
         print(f"Trade Log open positions skipped: {type(exc).__name__}")
 
 
+def mask_in_ci_logs(values) -> None:
+    """In a GitHub Actions run, tell GitHub to hide each value in the job's log (security review, 19 Dec 2026: the
+    repository is public, so its logs are too; a value read from Vault is not a GitHub secret and would otherwise
+    show if anything printed it). Multi-line values (a PEM key) are hidden line by line. Does nothing elsewhere."""
+    import os
+    if os.environ.get("GITHUB_ACTIONS") != "true":
+        return
+    for v in values:
+        for line in str(v or "").splitlines():
+            line = line.strip()
+            if len(line) >= 4:
+                print(f"::add-mask::{line}", flush=True)
+
+
+def connection_keys(supabase, connection_id):
+    """A connection's stored keys, hidden from the CI log before anything else can print them."""
+    keys = supabase.rpc("tradelog_connection_keys", {"p_id": connection_id}).execute().data
+    if isinstance(keys, dict):
+        mask_in_ci_logs(v for v in keys.values() if isinstance(v, str))
+    return keys
+
+
 def sync_connection(supabase, conn: dict, session, inputs: Inputs, deadline: float, now: datetime) -> dict:
     """Import one connection's closed trades and as many missing snapshots as time allows. Counts only."""
     summary = {"trades": 0, "snapshots": 0, "failed": False}
@@ -236,7 +258,7 @@ def sync_connection(supabase, conn: dict, session, inputs: Inputs, deadline: flo
         return sync_spot(supabase, conn, session, inputs, deadline, now)
     if conn.get("platform") != "etoro":
         return summary
-    keys = supabase.rpc("tradelog_connection_keys", {"p_id": conn["id"]}).execute().data
+    keys = connection_keys(supabase, conn["id"])
     if not isinstance(keys, dict) or not keys.get("api_key") or not keys.get("user_key"):
         _update(supabase, conn["id"], status="failing", last_error="The saved key is incomplete. Connect again.",
                 last_sync_at=now.isoformat(), refresh_requested_at=None)
@@ -302,7 +324,7 @@ def sync_spot(supabase, conn: dict, session, inputs: Inputs, deadline: float, no
 
     summary = {"trades": 0, "snapshots": 0, "failed": False}
     platform = conn["platform"]
-    keys = supabase.rpc("tradelog_connection_keys", {"p_id": conn["id"]}).execute().data
+    keys = connection_keys(supabase, conn["id"])
     if not isinstance(keys, dict) or not keys.get("api_key") or not keys.get("api_secret"):
         _update(supabase, conn["id"], status="failing", last_error="The saved key is incomplete. Connect again.",
                 last_sync_at=now.isoformat(), refresh_requested_at=None)
@@ -316,6 +338,7 @@ def sync_spot(supabase, conn: dict, session, inputs: Inputs, deadline: float, no
     prices = sp.Prices(session)
     more_to_read = False
     try:
+        sp.check_read_only(session, platform, keys)       # a key that can trade or move money is never used
         if platform in ("coinbase", "kraken"):
             known = cache.get("fills") or []
             since = (max(f["at"] for f in known)[:19] + "Z") if known else None
@@ -458,7 +481,7 @@ def fill_moves(supabase, conn: dict, session, deadline: float) -> int:
         return 0
     if not todo or time.monotonic() > deadline:
         return 0
-    keys = supabase.rpc("tradelog_connection_keys", {"p_id": conn["id"]}).execute().data
+    keys = connection_keys(supabase, conn["id"])
     if not isinstance(keys, dict) or not keys.get("api_key"):
         return 0
     by_asset: dict[str, list] = {}
