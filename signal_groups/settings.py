@@ -251,11 +251,11 @@ def _mirror_member(rule: dict, field_mirrors: dict, where: str) -> dict:
             swapped = _swap(rule[k])
             if swapped == rule[k] and not isinstance(rule[k], bool):
                 raise SettleError("{where}: {what} has no opposite, so this Set needs its own short rule.",
-                                  where=where, what=f"{_what(rule, field, field_mirrors)} = {rule[k]!r}")
+                                  where=where, what=f"{_what(rule, field, field_mirrors)} = “{rule[k]}”")
             out[k] = swapped
     if "eq" in rule and isinstance(rule["eq"], bool):
         raise SettleError("{where}: a yes/no on {what} has no automatic opposite.", where=where,
-                          what=f"{rule['member']}.{field}")
+                          what=_what(rule, field, field_mirrors))
     return out
 
 
@@ -317,7 +317,7 @@ def _signal_name(ref: dict) -> str:
 def _what(rule: dict, field, field_mirrors: dict) -> str:
     """The signal (and field, when it isn't the signal's main value) a member line reads, in plain words."""
     name = field_mirrors.get((rule["member"], NAME)) or rule["member"]
-    return name if field in (None, "", "score") else f"{name} ({field})"
+    return name if field in (None, "", "score", "reading", "value") else f"{name} ({field})"
 
 
 def settle_set(doc: dict, chart: str | None = None, direction: str | None = None, market: str | None = None) -> dict:
