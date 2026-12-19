@@ -1,0 +1,1493 @@
+[
+ {
+  "coin": "ARPA",
+  "pair": "ARPAUSDT",
+  "day": "2020-07-09",
+  "change": 0.758,
+  "in_list": true
+ },
+ {
+  "coin": "BAKE",
+  "pair": "BAKEUSDT",
+  "day": "2023-12-05",
+  "change": 0.774,
+  "in_list": true
+ },
+ {
+  "coin": "BTS",
+  "pair": "BTSUSDT",
+  "day": "2021-01-29",
+  "change": 1.171,
+  "in_list": true
+ },
+ {
+  "coin": "BTTC",
+  "pair": "BTTUSDT",
+  "day": "2021-02-08",
+  "change": 1.147,
+  "in_list": true
+ },
+ {
+  "coin": "BTTC",
+  "pair": "BTTCUSDT",
+  "day": "2022-01-25",
+  "change": -1.0,
+  "in_list": true
+ },
+ {
+  "coin": "CHZ",
+  "pair": "CHZUSDT",
+  "day": "2021-03-12",
+  "change": 1.034,
+  "in_list": true
+ },
+ {
+  "coin": "CTSI",
+  "pair": "CTSIUSDT",
+  "day": "2021-02-10",
+  "change": 1.614,
+  "in_list": true
+ },
+ {
+  "coin": "CTSI",
+  "pair": "CTSIUSDT",
+  "day": "2021-04-04",
+  "change": 0.755,
+  "in_list": true
+ },
+ {
+  "coin": "CTSI",
+  "pair": "CTSIUSDT",
+  "day": "2021-05-08",
+  "change": 0.757,
+  "in_list": true
+ },
+ {
+  "coin": "CVC",
+  "pair": "CVCUSDT",
+  "day": "2021-01-07",
+  "change": 0.97,
+  "in_list": true
+ },
+ {
+  "coin": "DNT",
+  "pair": "DNTUSDT",
+  "day": "2021-01-07",
+  "change": 2.278,
+  "in_list": true
+ },
+ {
+  "coin": "DOGE",
+  "pair": "DOGEUSDT",
+  "day": "2021-01-02",
+  "change": 0.853,
+  "in_list": true
+ },
+ {
+  "coin": "DOGE",
+  "pair": "DOGEUSDT",
+  "day": "2021-01-28",
+  "change": 3.924,
+  "in_list": true
+ },
+ {
+  "coin": "DOGE",
+  "pair": "DOGEUSDT",
+  "day": "2021-04-16",
+  "change": 1.004,
+  "in_list": true
+ },
+ {
+  "coin": "FTT",
+  "pair": "FTTUSDT",
+  "day": "2022-11-08",
+  "change": -0.751,
+  "in_list": true
+ },
+ {
+  "coin": "ID",
+  "pair": "IDUSDT",
+  "day": "2024-02-07",
+  "change": 0.874,
+  "in_list": true
+ },
+ {
+  "coin": "IDEX",
+  "pair": "IDEXUSDT",
+  "day": "2022-05-17",
+  "change": 1.157,
+  "in_list": true
+ },
+ {
+  "coin": "IOTX",
+  "pair": "IOTXUSDT",
+  "day": "2021-11-10",
+  "change": 1.21,
+  "in_list": true
+ },
+ {
+  "coin": "LUNA-OLD",
+  "pair": "LUNAUSDT",
+  "day": "2022-05-11",
+  "change": -0.938,
+  "in_list": true
+ },
+ {
+  "coin": "LUNA-OLD",
+  "pair": "LUNAUSDT",
+  "day": "2022-05-12",
+  "change": -1.0,
+  "in_list": true
+ },
+ {
+  "coin": "LUNA-OLD",
+  "pair": "LUNAUSDT",
+  "day": "2022-05-13",
+  "change": -0.844,
+  "in_list": true
+ },
+ {
+  "coin": "MANA",
+  "pair": "MANAUSDT",
+  "day": "2021-10-30",
+  "change": 1.571,
+  "in_list": true
+ },
+ {
+  "coin": "MTL",
+  "pair": "MTLUSDT",
+  "day": "2021-03-29",
+  "change": 2.189,
+  "in_list": true
+ },
+ {
+  "coin": "ONG",
+  "pair": "ONGUSDT",
+  "day": "2020-11-25",
+  "change": 1.826,
+  "in_list": true
+ },
+ {
+  "coin": "STMX",
+  "pair": "STMXUSDT",
+  "day": "2021-03-19",
+  "change": 0.752,
+  "in_list": true
+ },
+ {
+  "coin": "STORJ",
+  "pair": "STORJUSDT",
+  "day": "2021-03-23",
+  "change": 0.935,
+  "in_list": true
+ },
+ {
+  "coin": "STORJ",
+  "pair": "STORJUSDT",
+  "day": "2021-03-27",
+  "change": 1.01,
+  "in_list": true
+ },
+ {
+  "coin": "STX",
+  "pair": "STXUSDT",
+  "day": "2021-04-05",
+  "change": 1.214,
+  "in_list": true
+ },
+ {
+  "coin": "UNFI",
+  "pair": "UNFIUSDT",
+  "day": "2022-06-07",
+  "change": 4.521,
+  "in_list": true
+ },
+ {
+  "coin": "WRX",
+  "pair": "WRXUSDT",
+  "day": "2021-05-24",
+  "change": 0.767,
+  "in_list": true
+ },
+ {
+  "coin": "XLM",
+  "pair": "XLMUSDT",
+  "day": "2021-01-06",
+  "change": 0.759,
+  "in_list": true
+ },
+ {
+  "coin": "XNO",
+  "pair": "NANOUSDT",
+  "day": "2021-04-17",
+  "change": 1.058,
+  "in_list": true
+ },
+ {
+  "coin": "ZIL",
+  "pair": "ZILUSDT",
+  "day": "2022-03-26",
+  "change": 0.997,
+  "in_list": true
+ },
+ {
+  "coin": "ZIL",
+  "pair": "ZILUSDT",
+  "day": "2022-03-30",
+  "change": 0.752,
+  "in_list": true
+ },
+ {
+  "coin": "ADX",
+  "pair": "ADXUSDT",
+  "day": "2023-01-23",
+  "change": 0.758,
+  "in_list": false
+ },
+ {
+  "coin": "AION",
+  "pair": "AIONUSDT",
+  "day": "2021-11-25",
+  "change": 0.863,
+  "in_list": false
+ },
+ {
+  "coin": "ALPACA",
+  "pair": "ALPACAUSDT",
+  "day": "2024-08-22",
+  "change": 0.772,
+  "in_list": false
+ },
+ {
+  "coin": "ALPINE",
+  "pair": "ALPINEUSDT",
+  "day": "2022-05-13",
+  "change": 1.021,
+  "in_list": false
+ },
+ {
+  "coin": "AMP",
+  "pair": "AMPUSDT",
+  "day": "2024-03-12",
+  "change": 0.873,
+  "in_list": false
+ },
+ {
+  "coin": "ANC",
+  "pair": "ANCUSDT",
+  "day": "2022-05-14",
+  "change": 1.832,
+  "in_list": false
+ },
+ {
+  "coin": "ANC",
+  "pair": "ANCUSDT",
+  "day": "2022-05-22",
+  "change": 0.909,
+  "in_list": false
+ },
+ {
+  "coin": "ANC",
+  "pair": "ANCUSDT",
+  "day": "2022-05-23",
+  "change": 2.386,
+  "in_list": false
+ },
+ {
+  "coin": "ATA",
+  "pair": "ATAUSDT",
+  "day": "2021-08-25",
+  "change": 1.504,
+  "in_list": false
+ },
+ {
+  "coin": "ATM",
+  "pair": "ATMUSDT",
+  "day": "2021-05-15",
+  "change": 0.804,
+  "in_list": false
+ },
+ {
+  "coin": "BADGER",
+  "pair": "BADGERUSDT",
+  "day": "2023-11-09",
+  "change": 0.78,
+  "in_list": false
+ },
+ {
+  "coin": "BAKE",
+  "pair": "BAKEUSDT",
+  "day": "2022-03-31",
+  "change": 0.868,
+  "in_list": false
+ },
+ {
+  "coin": "BAND",
+  "pair": "BANDUSDT",
+  "day": "2020-03-10",
+  "change": 0.768,
+  "in_list": false
+ },
+ {
+  "coin": "BAND",
+  "pair": "BANDUSDT",
+  "day": "2022-11-03",
+  "change": 1.286,
+  "in_list": false
+ },
+ {
+  "coin": "BEAR",
+  "pair": "BEARUSDT",
+  "day": "2020-03-12",
+  "change": 1.16,
+  "in_list": false
+ },
+ {
+  "coin": "BEL",
+  "pair": "BELUSDT",
+  "day": "2022-05-29",
+  "change": 0.851,
+  "in_list": false
+ },
+ {
+  "coin": "BETA",
+  "pair": "BETAUSDT",
+  "day": "2024-06-27",
+  "change": 0.755,
+  "in_list": false
+ },
+ {
+  "coin": "BOND",
+  "pair": "BONDUSDT",
+  "day": "2022-07-16",
+  "change": 1.158,
+  "in_list": false
+ },
+ {
+  "coin": "BOND",
+  "pair": "BONDUSDT",
+  "day": "2023-10-14",
+  "change": 0.975,
+  "in_list": false
+ },
+ {
+  "coin": "BOND",
+  "pair": "BONDUSDT",
+  "day": "2023-12-24",
+  "change": 0.76,
+  "in_list": false
+ },
+ {
+  "coin": "BSW",
+  "pair": "BSWUSDT",
+  "day": "2022-04-01",
+  "change": 1.273,
+  "in_list": false
+ },
+ {
+  "coin": "BTCST",
+  "pair": "BTCSTUSDT",
+  "day": "2021-03-19",
+  "change": -0.871,
+  "in_list": false
+ },
+ {
+  "coin": "BTCST",
+  "pair": "BTCSTUSDT",
+  "day": "2021-10-06",
+  "change": 0.945,
+  "in_list": false
+ },
+ {
+  "coin": "BTCST",
+  "pair": "BTCSTUSDT",
+  "day": "2022-07-30",
+  "change": 0.878,
+  "in_list": false
+ },
+ {
+  "coin": "BULL",
+  "pair": "BULLUSDT",
+  "day": "2020-03-12",
+  "change": -0.842,
+  "in_list": false
+ },
+ {
+  "coin": "BURGER",
+  "pair": "BURGERUSDT",
+  "day": "2021-05-24",
+  "change": 0.862,
+  "in_list": false
+ },
+ {
+  "coin": "C98",
+  "pair": "C98USDT",
+  "day": "2021-07-24",
+  "change": 1.697,
+  "in_list": false
+ },
+ {
+  "coin": "CFX",
+  "pair": "CFXUSDT",
+  "day": "2021-09-18",
+  "change": 1.41,
+  "in_list": false
+ },
+ {
+  "coin": "CFX",
+  "pair": "CFXUSDT",
+  "day": "2023-01-26",
+  "change": 0.915,
+  "in_list": false
+ },
+ {
+  "coin": "COMBO",
+  "pair": "COCOSUSDT",
+  "day": "2021-01-15",
+  "change": 1.082,
+  "in_list": false
+ },
+ {
+  "coin": "COMBO",
+  "pair": "COCOSUSDT",
+  "day": "2021-11-19",
+  "change": 1.257,
+  "in_list": false
+ },
+ {
+  "coin": "COMBO",
+  "pair": "COCOSUSDT",
+  "day": "2021-11-20",
+  "change": 1.721,
+  "in_list": false
+ },
+ {
+  "coin": "COMBO",
+  "pair": "COCOSUSDT",
+  "day": "2022-11-26",
+  "change": 1.076,
+  "in_list": false
+ },
+ {
+  "coin": "COMBO",
+  "pair": "COCOSUSDT",
+  "day": "2023-02-18",
+  "change": 0.762,
+  "in_list": false
+ },
+ {
+  "coin": "COS",
+  "pair": "COSUSDT",
+  "day": "2019-08-07",
+  "change": 0.927,
+  "in_list": false
+ },
+ {
+  "coin": "COS",
+  "pair": "COSUSDT",
+  "day": "2021-12-03",
+  "change": 1.039,
+  "in_list": false
+ },
+ {
+  "coin": "CTXC",
+  "pair": "CTXCUSDT",
+  "day": "2021-01-08",
+  "change": 0.797,
+  "in_list": false
+ },
+ {
+  "coin": "CTXC",
+  "pair": "CTXCUSDT",
+  "day": "2021-12-03",
+  "change": 1.909,
+  "in_list": false
+ },
+ {
+  "coin": "CVC",
+  "pair": "CVCUSDT",
+  "day": "2020-11-09",
+  "change": 0.951,
+  "in_list": false
+ },
+ {
+  "coin": "CVC",
+  "pair": "CVCUSDT",
+  "day": "2021-09-04",
+  "change": 1.397,
+  "in_list": false
+ },
+ {
+  "coin": "CVP",
+  "pair": "CVPUSDT",
+  "day": "2022-10-16",
+  "change": 1.065,
+  "in_list": false
+ },
+ {
+  "coin": "CVP",
+  "pair": "CVPUSDT",
+  "day": "2024-07-25",
+  "change": 1.094,
+  "in_list": false
+ },
+ {
+  "coin": "CYBER",
+  "pair": "CYBERUSDT",
+  "day": "2023-08-29",
+  "change": 0.959,
+  "in_list": false
+ },
+ {
+  "coin": "DAR",
+  "pair": "DARUSDT",
+  "day": "2022-04-28",
+  "change": 0.799,
+  "in_list": false
+ },
+ {
+  "coin": "DATA",
+  "pair": "DATAUSDT",
+  "day": "2023-12-19",
+  "change": 0.903,
+  "in_list": false
+ },
+ {
+  "coin": "DCR",
+  "pair": "DCRUSDT",
+  "day": "2022-08-05",
+  "change": 0.996,
+  "in_list": false
+ },
+ {
+  "coin": "DEGO",
+  "pair": "DEGOUSDT",
+  "day": "2021-03-13",
+  "change": 0.751,
+  "in_list": false
+ },
+ {
+  "coin": "DENT",
+  "pair": "DENTUSDT",
+  "day": "2021-02-11",
+  "change": 1.491,
+  "in_list": false
+ },
+ {
+  "coin": "DEXE",
+  "pair": "DEXEUSDT",
+  "day": "2021-07-24",
+  "change": 1.724,
+  "in_list": false
+ },
+ {
+  "coin": "DF",
+  "pair": "DFUSDT",
+  "day": "2022-10-22",
+  "change": 0.908,
+  "in_list": false
+ },
+ {
+  "coin": "DIA",
+  "pair": "DIAUSDT",
+  "day": "2022-05-18",
+  "change": 0.862,
+  "in_list": false
+ },
+ {
+  "coin": "DNT",
+  "pair": "DNTUSDT",
+  "day": "2022-04-03",
+  "change": 0.794,
+  "in_list": false
+ },
+ {
+  "coin": "DREP",
+  "pair": "DREPUSDT",
+  "day": "2020-05-25",
+  "change": 0.935,
+  "in_list": false
+ },
+ {
+  "coin": "DREP",
+  "pair": "DREPUSDT",
+  "day": "2021-11-20",
+  "change": 0.851,
+  "in_list": false
+ },
+ {
+  "coin": "DREP",
+  "pair": "DREPUSDT",
+  "day": "2023-05-16",
+  "change": 0.954,
+  "in_list": false
+ },
+ {
+  "coin": "FARM",
+  "pair": "FARMUSDT",
+  "day": "2024-04-07",
+  "change": 0.971,
+  "in_list": false
+ },
+ {
+  "coin": "FIDA",
+  "pair": "FIDAUSDT",
+  "day": "2022-11-20",
+  "change": 1.7,
+  "in_list": false
+ },
+ {
+  "coin": "FIO",
+  "pair": "FIOUSDT",
+  "day": "2024-02-09",
+  "change": 0.762,
+  "in_list": false
+ },
+ {
+  "coin": "FIRO",
+  "pair": "FIROUSDT",
+  "day": "2022-07-14",
+  "change": 1.837,
+  "in_list": false
+ },
+ {
+  "coin": "FIS",
+  "pair": "FISUSDT",
+  "day": "2021-08-05",
+  "change": 1.161,
+  "in_list": false
+ },
+ {
+  "coin": "FORTH",
+  "pair": "FORTHUSDT",
+  "day": "2022-07-29",
+  "change": 0.921,
+  "in_list": false
+ },
+ {
+  "coin": "FTT",
+  "pair": "FTTUSDT",
+  "day": "2023-11-10",
+  "change": 0.967,
+  "in_list": false
+ },
+ {
+  "coin": "FUN",
+  "pair": "FUNUSDT",
+  "day": "2023-12-13",
+  "change": 0.922,
+  "in_list": false
+ },
+ {
+  "coin": "GALA",
+  "pair": "GALAUSDT",
+  "day": "2021-09-16",
+  "change": 0.948,
+  "in_list": false
+ },
+ {
+  "coin": "GALA",
+  "pair": "GALAUSDT",
+  "day": "2021-11-17",
+  "change": 1.006,
+  "in_list": false
+ },
+ {
+  "coin": "GMT",
+  "pair": "GMTUSDT",
+  "day": "2022-03-12",
+  "change": 0.784,
+  "in_list": false
+ },
+ {
+  "coin": "GRT",
+  "pair": "GRTUSDT",
+  "day": "2020-12-18",
+  "change": 1.128,
+  "in_list": false
+ },
+ {
+  "coin": "GRT",
+  "pair": "GRTUSDT",
+  "day": "2020-12-19",
+  "change": 0.828,
+  "in_list": false
+ },
+ {
+  "coin": "GTC",
+  "pair": "GTCUSDT",
+  "day": "2021-11-26",
+  "change": 1.542,
+  "in_list": false
+ },
+ {
+  "coin": "GTO",
+  "pair": "GTOUSDT",
+  "day": "2021-02-03",
+  "change": 1.189,
+  "in_list": false
+ },
+ {
+  "coin": "GXS",
+  "pair": "GXSUSDT",
+  "day": "2021-12-02",
+  "change": 3.509,
+  "in_list": false
+ },
+ {
+  "coin": "GXS",
+  "pair": "GXSUSDT",
+  "day": "2021-12-16",
+  "change": 1.092,
+  "in_list": false
+ },
+ {
+  "coin": "HARD",
+  "pair": "HARDUSDT",
+  "day": "2021-06-10",
+  "change": 0.837,
+  "in_list": false
+ },
+ {
+  "coin": "HARD",
+  "pair": "HARDUSDT",
+  "day": "2022-05-15",
+  "change": 0.926,
+  "in_list": false
+ },
+ {
+  "coin": "HBAR",
+  "pair": "HBARUSDT",
+  "day": "2020-02-11",
+  "change": 0.793,
+  "in_list": false
+ },
+ {
+  "coin": "HBAR",
+  "pair": "HBARUSDT",
+  "day": "2020-02-12",
+  "change": 1.017,
+  "in_list": false
+ },
+ {
+  "coin": "HIGH",
+  "pair": "HIGHUSDT",
+  "day": "2022-03-19",
+  "change": 0.842,
+  "in_list": false
+ },
+ {
+  "coin": "HIGH",
+  "pair": "HIGHUSDT",
+  "day": "2023-01-29",
+  "change": 1.153,
+  "in_list": false
+ },
+ {
+  "coin": "IOTX",
+  "pair": "IOTXUSDT",
+  "day": "2021-08-10",
+  "change": 0.773,
+  "in_list": false
+ },
+ {
+  "coin": "IOTX",
+  "pair": "IOTXUSDT",
+  "day": "2021-08-11",
+  "change": 0.939,
+  "in_list": false
+ },
+ {
+  "coin": "IRIS",
+  "pair": "IRISUSDT",
+  "day": "2023-02-20",
+  "change": 1.043,
+  "in_list": false
+ },
+ {
+  "coin": "JASMY",
+  "pair": "JASMYUSDT",
+  "day": "2022-03-18",
+  "change": 0.817,
+  "in_list": false
+ },
+ {
+  "coin": "KEY",
+  "pair": "KEYUSDT",
+  "day": "2020-08-26",
+  "change": 1.261,
+  "in_list": false
+ },
+ {
+  "coin": "KEY",
+  "pair": "KEYUSDT",
+  "day": "2021-11-20",
+  "change": 1.047,
+  "in_list": false
+ },
+ {
+  "coin": "KEY",
+  "pair": "KEYUSDT",
+  "day": "2023-03-10",
+  "change": 0.8,
+  "in_list": false
+ },
+ {
+  "coin": "LEVER",
+  "pair": "LEVERUSDT",
+  "day": "2022-07-14",
+  "change": 1.167,
+  "in_list": false
+ },
+ {
+  "coin": "LIT",
+  "pair": "LITUSDT",
+  "day": "2021-02-05",
+  "change": 0.797,
+  "in_list": false
+ },
+ {
+  "coin": "LPT",
+  "pair": "LPTUSDT",
+  "day": "2024-02-16",
+  "change": 0.777,
+  "in_list": false
+ },
+ {
+  "coin": "LTO",
+  "pair": "LTOUSDT",
+  "day": "2022-10-15",
+  "change": 1.134,
+  "in_list": false
+ },
+ {
+  "coin": "LUNA",
+  "pair": "LUNAUSDT",
+  "day": "2022-09-09",
+  "change": 1.676,
+  "in_list": false
+ },
+ {
+  "coin": "LUNA-OLD",
+  "pair": "LUNAUSDT",
+  "day": "2021-02-08",
+  "change": 0.874,
+  "in_list": false
+ },
+ {
+  "coin": "LUNA-OLD",
+  "pair": "LUNCUSDT",
+  "day": "2022-09-09",
+  "change": 7.595,
+  "in_list": false
+ },
+ {
+  "coin": "MASK",
+  "pair": "MASKUSDT",
+  "day": "2022-11-02",
+  "change": 0.88,
+  "in_list": false
+ },
+ {
+  "coin": "MBL",
+  "pair": "MBLUSDT",
+  "day": "2021-03-13",
+  "change": 1.497,
+  "in_list": false
+ },
+ {
+  "coin": "MBOX",
+  "pair": "MBOXUSDT",
+  "day": "2021-08-25",
+  "change": 0.824,
+  "in_list": false
+ },
+ {
+  "coin": "MDX",
+  "pair": "MDXUSDT",
+  "day": "2024-07-12",
+  "change": 1.437,
+  "in_list": false
+ },
+ {
+  "coin": "MIR",
+  "pair": "MIRUSDT",
+  "day": "2022-05-23",
+  "change": 1.062,
+  "in_list": false
+ },
+ {
+  "coin": "MIR",
+  "pair": "MIRUSDT",
+  "day": "2022-12-25",
+  "change": 1.401,
+  "in_list": false
+ },
+ {
+  "coin": "MITH",
+  "pair": "MITHUSDT",
+  "day": "2021-04-05",
+  "change": 0.794,
+  "in_list": false
+ },
+ {
+  "coin": "MITH",
+  "pair": "MITHUSDT",
+  "day": "2021-11-20",
+  "change": 1.547,
+  "in_list": false
+ },
+ {
+  "coin": "MITH",
+  "pair": "MITHUSDT",
+  "day": "2022-07-17",
+  "change": 0.964,
+  "in_list": false
+ },
+ {
+  "coin": "MOB",
+  "pair": "MOBUSDT",
+  "day": "2022-11-26",
+  "change": 1.461,
+  "in_list": false
+ },
+ {
+  "coin": "MOB",
+  "pair": "MOBUSDT",
+  "day": "2024-03-29",
+  "change": 2.205,
+  "in_list": false
+ },
+ {
+  "coin": "MOVR",
+  "pair": "MOVRUSDT",
+  "day": "2023-12-23",
+  "change": 1.468,
+  "in_list": false
+ },
+ {
+  "coin": "MTL",
+  "pair": "MTLUSDT",
+  "day": "2021-08-31",
+  "change": 0.798,
+  "in_list": false
+ },
+ {
+  "coin": "MULTI",
+  "pair": "MULTIUSDT",
+  "day": "2023-09-04",
+  "change": 1.158,
+  "in_list": false
+ },
+ {
+  "coin": "MULTI",
+  "pair": "MULTIUSDT",
+  "day": "2024-01-23",
+  "change": 0.929,
+  "in_list": false
+ },
+ {
+  "coin": "NBS",
+  "pair": "NBSUSDT",
+  "day": "2020-12-20",
+  "change": 1.396,
+  "in_list": false
+ },
+ {
+  "coin": "NBS",
+  "pair": "NBSUSDT",
+  "day": "2021-10-16",
+  "change": 0.779,
+  "in_list": false
+ },
+ {
+  "coin": "NBS",
+  "pair": "NBSUSDT",
+  "day": "2022-07-07",
+  "change": 0.865,
+  "in_list": false
+ },
+ {
+  "coin": "NEIRO",
+  "pair": "NEIROUSDT",
+  "day": "2024-09-17",
+  "change": 0.916,
+  "in_list": false
+ },
+ {
+  "coin": "NKN",
+  "pair": "NKNUSDT",
+  "day": "2021-03-09",
+  "change": 0.803,
+  "in_list": false
+ },
+ {
+  "coin": "NKN",
+  "pair": "NKNUSDT",
+  "day": "2021-04-05",
+  "change": 0.847,
+  "in_list": false
+ },
+ {
+  "coin": "NMR",
+  "pair": "NMRUSDT",
+  "day": "2022-06-30",
+  "change": 0.808,
+  "in_list": false
+ },
+ {
+  "coin": "NMR",
+  "pair": "NMRUSDT",
+  "day": "2023-09-02",
+  "change": 0.805,
+  "in_list": false
+ },
+ {
+  "coin": "NU",
+  "pair": "NUUSDT",
+  "day": "2021-10-15",
+  "change": 3.716,
+  "in_list": false
+ },
+ {
+  "coin": "NULS",
+  "pair": "NULSUSDT",
+  "day": "2021-12-02",
+  "change": 1.113,
+  "in_list": false
+ },
+ {
+  "coin": "OAX",
+  "pair": "OAXUSDT",
+  "day": "2024-03-30",
+  "change": 1.024,
+  "in_list": false
+ },
+ {
+  "coin": "OG",
+  "pair": "OGUSDT",
+  "day": "2021-01-13",
+  "change": 1.061,
+  "in_list": false
+ },
+ {
+  "coin": "OG",
+  "pair": "OGUSDT",
+  "day": "2023-04-07",
+  "change": 0.868,
+  "in_list": false
+ },
+ {
+  "coin": "OG",
+  "pair": "OGUSDT",
+  "day": "2023-04-08",
+  "change": 1.357,
+  "in_list": false
+ },
+ {
+  "coin": "OG",
+  "pair": "OGUSDT",
+  "day": "2024-10-07",
+  "change": 1.514,
+  "in_list": false
+ },
+ {
+  "coin": "OGN",
+  "pair": "OGNUSDT",
+  "day": "2020-02-06",
+  "change": 1.074,
+  "in_list": false
+ },
+ {
+  "coin": "ONG",
+  "pair": "ONGUSDT",
+  "day": "2021-05-20",
+  "change": 3.719,
+  "in_list": false
+ },
+ {
+  "coin": "OOKI",
+  "pair": "OOKIUSDT",
+  "day": "2021-12-24",
+  "change": 1.027,
+  "in_list": false
+ },
+ {
+  "coin": "OOKI",
+  "pair": "OOKIUSDT",
+  "day": "2022-05-13",
+  "change": 0.95,
+  "in_list": false
+ },
+ {
+  "coin": "PERL",
+  "pair": "PERLUSDT",
+  "day": "2022-07-13",
+  "change": 0.889,
+  "in_list": false
+ },
+ {
+  "coin": "PERL",
+  "pair": "PERLUSDT",
+  "day": "2023-11-30",
+  "change": 1.17,
+  "in_list": false
+ },
+ {
+  "coin": "PHA",
+  "pair": "PHAUSDT",
+  "day": "2022-10-14",
+  "change": 1.16,
+  "in_list": false
+ },
+ {
+  "coin": "PHA",
+  "pair": "PHAUSDT",
+  "day": "2022-10-15",
+  "change": 1.045,
+  "in_list": false
+ },
+ {
+  "coin": "PNT",
+  "pair": "PNTUSDT",
+  "day": "2021-01-31",
+  "change": 0.935,
+  "in_list": false
+ },
+ {
+  "coin": "POLY",
+  "pair": "POLYUSDT",
+  "day": "2022-09-08",
+  "change": 1.023,
+  "in_list": false
+ },
+ {
+  "coin": "POLYX",
+  "pair": "POLYXUSDT",
+  "day": "2023-04-20",
+  "change": 0.814,
+  "in_list": false
+ },
+ {
+  "coin": "POWR",
+  "pair": "POWRUSDT",
+  "day": "2022-01-02",
+  "change": 0.785,
+  "in_list": false
+ },
+ {
+  "coin": "PROS",
+  "pair": "PROSUSDT",
+  "day": "2024-10-09",
+  "change": 0.902,
+  "in_list": false
+ },
+ {
+  "coin": "PUNDIX",
+  "pair": "NPXSUSDT",
+  "day": "2021-01-09",
+  "change": 1.195,
+  "in_list": false
+ },
+ {
+  "coin": "PUNDIX",
+  "pair": "PUNDIXUSDT",
+  "day": "2022-07-31",
+  "change": 1.411,
+  "in_list": false
+ },
+ {
+  "coin": "REI",
+  "pair": "REIUSDT",
+  "day": "2022-05-19",
+  "change": 0.949,
+  "in_list": false
+ },
+ {
+  "coin": "REI",
+  "pair": "REIUSDT",
+  "day": "2024-03-28",
+  "change": 1.015,
+  "in_list": false
+ },
+ {
+  "coin": "REP",
+  "pair": "REPUSDT",
+  "day": "2022-05-22",
+  "change": 0.793,
+  "in_list": false
+ },
+ {
+  "coin": "REQ",
+  "pair": "REQUSDT",
+  "day": "2021-11-25",
+  "change": 2.805,
+  "in_list": false
+ },
+ {
+  "coin": "RIF",
+  "pair": "RIFUSDT",
+  "day": "2022-07-18",
+  "change": 0.839,
+  "in_list": false
+ },
+ {
+  "coin": "RIF",
+  "pair": "RIFUSDT",
+  "day": "2022-11-28",
+  "change": 0.899,
+  "in_list": false
+ },
+ {
+  "coin": "RLC",
+  "pair": "RLCUSDT",
+  "day": "2021-05-09",
+  "change": 1.035,
+  "in_list": false
+ },
+ {
+  "coin": "SAND",
+  "pair": "SANDUSDT",
+  "day": "2021-01-21",
+  "change": 1.014,
+  "in_list": false
+ },
+ {
+  "coin": "SANTOS",
+  "pair": "SANTOSUSDT",
+  "day": "2022-03-11",
+  "change": 0.78,
+  "in_list": false
+ },
+ {
+  "coin": "SANTOS",
+  "pair": "SANTOSUSDT",
+  "day": "2022-05-17",
+  "change": 0.817,
+  "in_list": false
+ },
+ {
+  "coin": "SANTOS",
+  "pair": "SANTOSUSDT",
+  "day": "2022-08-18",
+  "change": 1.222,
+  "in_list": false
+ },
+ {
+  "coin": "SFP",
+  "pair": "SFPUSDT",
+  "day": "2021-02-09",
+  "change": 1.685,
+  "in_list": false
+ },
+ {
+  "coin": "SFP",
+  "pair": "SFPUSDT",
+  "day": "2021-10-13",
+  "change": 1.765,
+  "in_list": false
+ },
+ {
+  "coin": "SNT",
+  "pair": "SNTUSDT",
+  "day": "2023-10-31",
+  "change": 0.823,
+  "in_list": false
+ },
+ {
+  "coin": "SRM",
+  "pair": "SRMUSDT",
+  "day": "2022-11-14",
+  "change": 0.772,
+  "in_list": false
+ },
+ {
+  "coin": "STMX",
+  "pair": "STMXUSDT",
+  "day": "2021-02-03",
+  "change": 1.039,
+  "in_list": false
+ },
+ {
+  "coin": "STPT",
+  "pair": "STPTUSDT",
+  "day": "2021-10-05",
+  "change": 1.649,
+  "in_list": false
+ },
+ {
+  "coin": "STRAX",
+  "pair": "STRAXUSDT",
+  "day": "2022-06-27",
+  "change": 0.768,
+  "in_list": false
+ },
+ {
+  "coin": "T",
+  "pair": "TUSDT",
+  "day": "2023-01-23",
+  "change": 0.788,
+  "in_list": false
+ },
+ {
+  "coin": "TFUEL",
+  "pair": "TFUELUSDT",
+  "day": "2020-05-21",
+  "change": 0.957,
+  "in_list": false
+ },
+ {
+  "coin": "TFUEL",
+  "pair": "TFUELUSDT",
+  "day": "2020-05-24",
+  "change": 0.983,
+  "in_list": false
+ },
+ {
+  "coin": "TRU",
+  "pair": "TRUUSDT",
+  "day": "2021-08-05",
+  "change": 2.444,
+  "in_list": false
+ },
+ {
+  "coin": "TRU",
+  "pair": "TRUUSDT",
+  "day": "2023-02-16",
+  "change": 0.96,
+  "in_list": false
+ },
+ {
+  "coin": "UMA",
+  "pair": "UMAUSDT",
+  "day": "2024-01-19",
+  "change": 1.063,
+  "in_list": false
+ },
+ {
+  "coin": "UNI",
+  "pair": "UNIUSDT",
+  "day": "2020-09-18",
+  "change": 0.993,
+  "in_list": false
+ },
+ {
+  "coin": "UTK",
+  "pair": "UTKUSDT",
+  "day": "2021-08-13",
+  "change": 0.992,
+  "in_list": false
+ },
+ {
+  "coin": "VGX",
+  "pair": "VGXUSDT",
+  "day": "2022-07-12",
+  "change": 1.203,
+  "in_list": false
+ },
+ {
+  "coin": "VGX",
+  "pair": "VGXUSDT",
+  "day": "2022-08-26",
+  "change": 0.958,
+  "in_list": false
+ },
+ {
+  "coin": "VIDT",
+  "pair": "VIDTUSDT",
+  "day": "2022-07-06",
+  "change": 1.426,
+  "in_list": false
+ },
+ {
+  "coin": "VIDT",
+  "pair": "VIDTUSDT",
+  "day": "2022-11-22",
+  "change": 0.888,
+  "in_list": false
+ },
+ {
+  "coin": "VITE",
+  "pair": "VITEUSDT",
+  "day": "2021-03-10",
+  "change": 1.033,
+  "in_list": false
+ },
+ {
+  "coin": "VTHO",
+  "pair": "VTHOUSDT",
+  "day": "2021-01-18",
+  "change": 0.942,
+  "in_list": false
+ },
+ {
+  "coin": "WIN",
+  "pair": "WINUSDT",
+  "day": "2021-04-03",
+  "change": 0.79,
+  "in_list": false
+ },
+ {
+  "coin": "WIN",
+  "pair": "WINUSDT",
+  "day": "2021-04-04",
+  "change": 0.992,
+  "in_list": false
+ },
+ {
+  "coin": "WING",
+  "pair": "WINGUSDT",
+  "day": "2022-07-28",
+  "change": 2.005,
+  "in_list": false
+ },
+ {
+  "coin": "WING",
+  "pair": "WINGUSDT",
+  "day": "2022-07-29",
+  "change": 1.255,
+  "in_list": false
+ },
+ {
+  "coin": "WRX",
+  "pair": "WRXUSDT",
+  "day": "2020-02-06",
+  "change": 0.854,
+  "in_list": false
+ },
+ {
+  "coin": "WRX",
+  "pair": "WRXUSDT",
+  "day": "2021-04-04",
+  "change": 1.583,
+  "in_list": false
+ },
+ {
+  "coin": "WTC",
+  "pair": "WTCUSDT",
+  "day": "2023-11-30",
+  "change": 0.767,
+  "in_list": false
+ },
+ {
+  "coin": "XNO",
+  "pair": "XNOUSDT",
+  "day": "2022-11-23",
+  "change": 0.864,
+  "in_list": false
+ },
+ {
+  "coin": "XVG",
+  "pair": "XVGUSDT",
+  "day": "2023-07-03",
+  "change": 0.93,
+  "in_list": false
+ },
+ {
+  "coin": "XVS",
+  "pair": "XVSUSDT",
+  "day": "2023-04-09",
+  "change": 0.837,
+  "in_list": false
+ }
+]
