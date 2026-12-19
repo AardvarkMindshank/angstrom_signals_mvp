@@ -1,12 +1,9 @@
 # Builds the monthly research coin list (research_coin_list.py) from Binance's public archive, which the build sandbox
-# can't reach. Runs when the builder changes on the work branch, or by hand. The list is saved as a run artifact and
-# on the reports branch (coin_list/<time>).
+# can't reach. Runs by hand only: the list is frozen (build 4, run 50436680283; docs/design/settings_model_build.md).
+# The list is saved as a run artifact and on the reports branch (coin_list/<time>).
 name: coin-list
 on:
   workflow_dispatch:
-  push:
-    branches: [fixes-signals-2]
-    paths: [research_coin_list.py, .github/workflows/coin-list.yml]
 permissions:
   contents: write
 jobs:
