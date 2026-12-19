@@ -23,10 +23,13 @@ async function followed() {
   return keys;
 }
 
+let asked = 0;                 // each count request is numbered; an answer older than the newest one already used is ignored
+let used = 0;
 export async function refresh() {
+  const n = ++asked;
   try {
     const { data, error } = await supabase.rpc("unread_marks", { asset_keys: await followed() });
-    if (!error && data) { marks = data; tell(); }
+    if (!error && data && n > used) { used = n; marks = data; tell(); }
   } catch (e) { /* no unread function yet: no marks */ }
 }
 
@@ -48,15 +51,17 @@ export async function seen(...places) {
   prev = { ...prev, ...Object.fromEntries(places.map((p) => [p, now])) };
   const zero = { "chat:public": "public", "chat:group": "group", "chat:direct": "direct", comments: "comments", snapshot: "snapshot" };
   let changed = false;
+  const saves = [];
   for (const p of places) {
     if (zero[p] && marks[zero[p]]) { marks = { ...marks, [zero[p]]: 0, ...(p === "chat:direct" ? { direct_people: 0 } : {}) }; changed = true; }
     if (p === "journal" && (marks.journal_trades || marks.journal_review)) { marks = { ...marks, journal_trades: 0, journal_review: 0 }; changed = true; }
     if (p === "admin" && marks.admin && marks.admin.bulletins) { marks = { ...marks, admin: { ...marks.admin, bulletins: 0 } }; changed = true; }
     if (pending.has(p)) continue;
     pending.add(p);
-    supabase.rpc("mark_seen", { p_place: p }).then(() => pending.delete(p), () => pending.delete(p));
+    saves.push(supabase.rpc("mark_seen", { p_place: p }).then(() => pending.delete(p), () => pending.delete(p)));
   }
   if (changed) tell();
+  if (saves.length) Promise.all(saves).then(refresh);   // counts again once every look is saved, so an earlier fetch can't bring a cleared marker back
 }
 
 // When a place was last looked at, before now (three days ago if never, as the database counts).

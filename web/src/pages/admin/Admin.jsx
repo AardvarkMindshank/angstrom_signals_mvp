@@ -1,4 +1,4 @@
-import { useUnread } from "../../lib/unread.js";
+import { useUnread, seen, refresh } from "../../lib/unread.js";
 import FIXES from "../../../../ops/self_heal.json";
 import React, { useEffect, useMemo, useState } from "react";
 import { useFold } from "../../components/Fold.jsx";
@@ -51,6 +51,10 @@ const validEmail = (s) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s);
 export default function Admin({ section, account }) {
   const on = SECTIONS.some(([k]) => k === section) ? section : "members";
   const waiting = useUnread().admin || {};        // what needs you in each section (8 Dec 2026)
+  // Bulletins counts what was published since you last looked, so opening Bulletins (and only Bulletins) clears its
+  // marker (20 Dec 2026). The other sections count what waits for you to act on: each load of their rows, on opening
+  // and after every action, asks for the counts again, so a dealt-with item's marker goes at once.
+  useEffect(() => { if (on === "bulletins") seen("admin"); }, [on]);
   const cur = SECTIONS.find(([k]) => k === on);
   const zone = (account && account.zone) || "UTC";
   const when = (v) => {
@@ -136,7 +140,7 @@ function Note({ note }) {
 
 function useRows(fn) {
   const [list, setList] = useState(undefined);
-  const load = () => rows(fn).then(setList);
+  const load = () => rows(fn).then((x) => { setList(x); refresh(); });
   useEffect(() => { load(); }, [fn]);
   return [list, load];
 }
@@ -864,7 +868,7 @@ function Crew({ when }) {
   const [modeOn, setModeOn] = useState("check");
   const [note, setNote] = useState("");
   const load = () => supabase.from("crew_posts").select("*").order("created_at", { ascending: false }).limit(60)
-    .then(({ data, error }) => setRows(error ? { error: true } : data || []));
+    .then(({ data, error }) => { setRows(error ? { error: true } : data || []); refresh(); });
   useEffect(() => {
     load();
     supabase.from("app_settings").select("value").eq("key", "crew_mode").limit(1)
@@ -1024,7 +1028,7 @@ function Bulletins({ when }) {
     setMsg({ ...msg, [r.id]: error ? "That could not be saved. Run the latest bulletins SQL, then try again." : status === "published"
       ? (r.video_status === "ready" ? "Published. The video goes to the social channels within 5 minutes." : "Published.")
       : r.status === "published" ? "Withdrawn from the app. Posts already on the social channels stay up: delete them there if needed." : "Skipped." });
-    if (!error) load();
+    if (!error) { seen("admin"); load(); }          // a bulletin you published or withdrew yourself isn't news to you
   };
   const remake = async (r) => {
     const e = edit[r.id] || {};
