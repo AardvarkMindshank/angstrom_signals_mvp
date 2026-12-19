@@ -1,0 +1,431 @@
+<!-- Trade ticket mock-up v1 (19 Dec 2026). Built by trade_ticket_build.py around the app's own style.css and icons.
+     Design: docs/design/trade.md. Example data throughout; nothing here talks to a platform. -->
+<style>
+/* mock-up frame only: the app's own styles come first (style.css, inlined by the build) */
+.mk-bar { position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 16px; background: var(--note-bg); color: var(--note-ink); font-size: 13px; }
+.mk-bar b { margin-right: 4px; }
+.mk-bar .seg button { min-height: 36px; }
+.mk-stage { padding: 18px 16px 60px; display: flex; justify-content: center; }
+.mk-frame { width: 100%; max-width: 1440px; }
+.mk-frame.phone { max-width: 390px; border: 1px solid var(--ang-border); border-radius: 28px; padding: 14px 0; overflow: hidden; }
+.mk-frame.phone .main { padding: 8px 16px 32px; }
+.mk-note { font-size: 12.5px; color: var(--note-ink); background: var(--note-bg); border-radius: 10px; padding: 8px 12px; margin: 0 0 14px; }
+.mk-hidden { display: none !important; }
+/* the chart stand-in: the real chart image is not part of the mock-up */
+.mk-chart { height: 300px; border: 1px solid var(--ang-border); border-radius: 12px; background:
+  repeating-linear-gradient(90deg, transparent 0 79px, var(--ang-border) 79px 80px), linear-gradient(180deg, var(--ang-field), var(--ang-surface));
+  position: relative; display: grid; place-items: center; color: var(--ang-muted); font-size: 13px; }
+.mk-line { position: absolute; left: 0; right: 0; border-top: 2px dashed #2563eb; font-size: 11px; color: #2563eb; text-align: right; padding-right: 6px; }
+.mk-line.stop { border-top: 2px solid var(--bad); color: var(--bad); }
+.mk-line.tp { border-top: 2px solid var(--good); color: var(--good); }
+/* the ticket (new) */
+.tk-chart { position: relative; border: 1px solid var(--ang-border); border-radius: 12px; background: var(--ang-surface); padding: 8px 0 4px; }
+.tk-chart svg { display: block; width: 100%; height: 220px; }
+.phone .tk-chart svg { height: 190px; }
+.tk-chart .cap { display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 2px 12px 4px; font-size: 12.5px; color: var(--ang-muted); }
+.tk-chart .cap i { display: inline-block; width: 14px; height: 0; border-top: 2px solid; vertical-align: middle; margin-right: 5px; }
+.tk-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 24px; align-items: start; }
+.phone .tk-wrap, .tk-wrap.one { grid-template-columns: minmax(0, 1fr); }
+.tk { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.tk-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.tk-head h2 { font-size: 20px; }
+.tk-head .price { font-family: Montserrat, Inter, sans-serif; font-weight: 700; font-size: 20px; }
+.tk-row { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 10px 16px; align-items: center; }
+.phone .tk-row { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.tk-row > .m { font-weight: 600; color: var(--ang-soft); }
+.tk .seg { width: fit-content; max-width: 100%; flex-wrap: wrap; }
+.tk .seg button { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; }
+.phone .tk .seg button { min-height: 44px; }
+.seg button.off { color: var(--grey); cursor: not-allowed; }
+.plats { display: flex; flex-wrap: wrap; gap: 8px; }
+.plat { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 6px 12px; border-radius: 12px; border: 1px solid var(--ang-border); background: var(--ang-surface); font: 600 13.5px Inter, sans-serif; color: var(--ang-text); cursor: pointer; }
+.phone .plat { min-height: 44px; }
+.plat.on { border-color: var(--acc); box-shadow: inset 0 0 0 1px var(--acc); }
+.plat.off { color: var(--grey); cursor: not-allowed; }
+.plat .why { font-weight: 500; color: var(--ang-muted); font-size: 12px; }
+.tk-sec { display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--ang-border); padding-top: 16px; }
+.tk-sec h3 { margin: 0; font: 700 15px Montserrat, Inter, sans-serif; display: flex; align-items: center; gap: 4px 8px; flex-wrap: wrap; }
+.tk td .why { display: block; font-size: 12px; color: var(--ang-muted); white-space: normal; font-weight: 400; }
+.tk .exits td:first-child { white-space: normal; min-width: 150px; }
+.tk-sec h3 .m { font: 500 12.5px Inter, sans-serif; }
+.tk table.lattbl input { width: 92px; min-height: 32px; border: 1px solid var(--ang-border); border-radius: 8px; padding: 2px 6px; font: inherit; text-align: right; background: var(--ang-field); color: var(--ang-text); }
+.figs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.phone .figs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.fig { display: flex; flex-direction: column; gap: 2px; justify-content: center; }
+.fig .v { font: 700 18px Montserrat, Inter, sans-serif; }
+.fig .m { font-size: 12px; }
+.tk-go { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.phone .tk-go { position: sticky; bottom: 0; background: var(--ang-page); padding: 10px 0; }
+.tk-go .primary, .tk-go .ghost { min-height: 44px; padding: 0 18px; border-radius: 12px; font: 700 14px Inter, sans-serif; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+.phone .tk-go { flex-direction: column; align-items: stretch; }
+.phone .tk-go .primary, .phone .tk-go .ghost { justify-content: center; }
+.badge { font-size: 11.5px; font-weight: 700; border-radius: 999px; padding: 3px 9px; white-space: nowrap; }
+.badge.demo { background: var(--note-bg); color: var(--note-ink); }
+.badge.good { background: var(--good-bg); color: var(--good-ink); }
+.badge.bad { background: var(--bad-bg); color: var(--bad-ink); }
+/* phones: tables become cards, 44px targets */
+.phone table.lad thead, .phone table.lattbl.cards thead { display: none; }
+.phone table.lad tr, .phone table.lattbl.cards tr { display: flex; flex-direction: column; padding: 8px 0; border-bottom: 1px solid var(--ang-border); }
+.phone table.lad td, .phone table.lattbl.cards td { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 3px 0; border: 0; min-height: 26px; text-align: right; }
+.phone table.lad td::before, .phone table.lattbl.cards td::before { content: attr(data-l); color: var(--ang-muted); font-size: 12.5px; font-weight: 500; text-align: left; }
+.phone table.lad td:first-child, .phone table.lattbl.cards td:first-child { display: block; text-align: left; font-weight: 700; }
+.phone table.lad td:first-child::before, .phone table.lattbl.cards td:first-child::before { content: none; }
+.phone table.lad td.empty, .phone table.lattbl.cards td.empty { display: none; }
+.tk .latscroll { max-height: none; }
+.phone .latscroll { max-height: none; overflow: visible; }
+.plat { text-align: left; }
+.phone .tk table.lattbl input { min-height: 44px; width: 120px; font-size: 16px; }
+.rowact { display: inline-flex; align-items: center; min-height: 32px; padding: 0 10px; margin: 4px 0 0 -10px; border: 0; background: none; color: var(--acc); font: 600 12.5px Inter, sans-serif; text-decoration: underline; cursor: pointer; }
+.phone .rowact { min-height: 44px; font-size: 14px; }
+.phone .mk-icon { width: 44px; height: 44px; }
+.reason { font-size: 12.5px; color: var(--ang-muted); }
+.plat.off { opacity: .5; }
+.tk-go .ghost.back { align-self: flex-start; }
+@media (max-width: 860px) { .tk-wrap { grid-template-columns: minmax(0, 1fr); } }
+.mk-modal .tk-go { position: sticky; bottom: -20px; background: var(--ang-surface); padding: 10px 0 12px; }
+button.badge[data-tip] { position: relative; }
+button.badge[data-tip]::after { content: ""; position: absolute; inset: -9px -4px; }
+/* insights panel */
+.ins { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.ins h3 { margin: 0; font: 700 15px Montserrat, Inter, sans-serif; }
+.ins .grp { display: flex; flex-direction: column; gap: 8px; }
+.ins .lbl { font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ang-muted); }
+.ins .it { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 8px; align-items: start; font-size: 13.5px; line-height: 1.45; }
+.ins .it .ic { margin-top: 2px; }
+.ins .it .t { color: var(--ang-soft); }
+.ins .it b { color: var(--ang-text); }
+.ins .tested { font-size: 11.5px; color: var(--ang-muted); }
+.ins .george { border-left: 3px solid var(--gold); padding: 4px 0 4px 12px; font-size: 13.5px; line-height: 1.5; color: var(--ang-soft); }
+.ins .warn { color: var(--warn); }
+/* modal */
+.mk-dim { position: fixed; inset: 0; background: rgba(6, 26, 50, .35); display: grid; place-items: center; z-index: 80; padding: 16px; }
+.mk-modal { background: var(--ang-surface); border-radius: 18px; width: min(520px, 100%); padding: 20px; display: flex; flex-direction: column; gap: 12px; max-height: 92vh; overflow: auto; }
+.mk-modal .code { display: flex; gap: 8px; }
+.mk-modal .code input { width: 44px; height: 48px; text-align: center; font: 700 20px Montserrat, Inter, sans-serif; border: 1px solid var(--ang-border); border-radius: 10px; background: var(--ang-field); }
+/* ways in */
+.mk-row { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.mk-trade { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--acc); background: var(--acc); color: var(--ang-surface); font: 700 14px Inter, sans-serif; cursor: pointer; }
+.mk-icon { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--ang-border); background: var(--ang-surface); cursor: pointer; color: var(--ang-soft); }
+.fill-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+</style>
+
+<div class="mk-bar">
+  <b>Trade ticket · mock-up v1</b> Example data. Click through:
+  <div class="seg" id="mk-views" role="radiogroup" aria-label="What to show">
+    <button type="button" role="radio" data-v="pro" class="on">1 · From the Pro chart</button>
+    <button type="button" role="radio" data-v="open">2 · The ticket: open</button>
+    <button type="button" role="radio" data-v="manage">3 · Manage and close</button>
+    <button type="button" role="radio" data-v="ways">4 · Other ways in</button>
+  </div>
+  <div class="seg" id="mk-size" role="radiogroup" aria-label="Screen">
+    <button type="button" role="radio" data-s="desk" class="on">Desktop</button>
+    <button type="button" role="radio" data-s="phone">iPhone</button>
+  </div>
+</div>
+
+<div class="mk-stage"><div class="mk-frame" id="mk-frame"><div class="main" id="mk-main"></div></div></div>
+<div id="mk-modal-root"></div>
+
+<script>
+(() => {
+const ICONS = __ICONS__;
+const ic = (n, size = 16, tone = "") => `<svg class="ic" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${tone ? ` style="color:${tone}"` : ""}>${ICONS[n] || ""}</svg>`;
+const money = (v) => "$" + (Math.abs(v) < 10 ? v.toFixed(2) : Math.round(v).toLocaleString("en-US"));
+const price = (v) => v.toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+
+// ---- example numbers (one plan, worked out the way trade.md says) ----
+const P = { price: 47665, atr: 2600, capital: 48250 };
+const state = { view: "pro", size: "desk", style: "swing", side: "long", plat: "binance", risk: "bal",
+  tip: null, steps: [{ p: 46900, s: .20 }, { p: 45600, s: .33 }, { p: 44300, s: .47 }], stop: 40400, modal: null };
+const RISK = { cau: [.005, "Cautious"], bal: [.01, "Balanced"], bold: [.02, "Bold"] };
+const FEE = { binance: .001, kraken: .004, etoro: .01 };   // each way, example rates
+const SLIP = .002, HALF = 0.5;                       // slippage allowance at the stop; "go smaller" before CPI
+const PNAME = { binance: "Binance", kraken: "Kraken", etoro: "eToro" };
+function plan(plat = state.plat) {
+  const avg = 1 / state.steps.reduce((a, r) => a + r.s / r.p, 0);
+  const fee = FEE[plat] || .001;
+  const stop = plat === "etoro" ? Math.min(state.stop, Math.floor(state.steps[2].p * .9 / 10) * 10) : state.stop;
+  const riskPerUnit = (avg - stop) / avg + fee * 2 + SLIP;
+  const riskAmt = P.capital * RISK[state.risk][0];
+  const loss = riskAmt * HALF;                         // the loss at the safety exit, costs included
+  const size = loss / riskPerUnit;                     // dollars if every order fills
+  const units = size / avg, R = avg - stop, tp1 = avg + 2 * R;
+  const tp1Gain = units / 3 * (tp1 - avg) - units / 3 * (avg + tp1) * fee;
+  const fill = state.steps[0].p, u1 = size * state.steps[0].s / fill;   // the filled first order (manage view)
+  const held = { units: u1, value: u1 * P.price, since: P.price / fill - 1, inR: (P.price - fill) / (fill - stop),
+    risk: u1 * (fill - stop) + u1 * stop * (fee + SLIP), paid: u1 * fill * fee, toClose: u1 * P.price * fee,
+    gap: (u1 * (fill - stop) + u1 * stop * (fee + SLIP)) * 1.25 };
+  return { stop, plat, avg, size, loss, riskAmt, R, tp1, tp1Gain, fee, rr: (tp1 - avg) / R, stopMoves: (state.steps[2].p - stop) / P.atr,
+    feeAmt: size * fee * 2, slip: size * SLIP, gapLoss: loss * 1.25, held };
+}
+const STYLES = { day: ["Day", "Measured on the 1-hour chart; flat by the session close."], swing: ["Swing", "Measured on the daily chart; days to weeks."],
+  long: ["Long-term", "Measured on the weekly chart; trailing exit only, no leverage."] };
+const PLATS = [
+  { k: "binance", n: "Binance", star: true, note: "Example default (exchange still to be confirmed) · spot" },
+  { k: "kraken", n: "Kraken", note: "Spot" },
+  { k: "etoro", n: "eToro", note: "CFD · stop at least 10% away" },
+  { k: "ibkr", n: "Interactive Brokers", off: "Crypto isn't offered to your account yet" },
+];
+const shortOff = () => ["binance", "kraken"].includes(state.plat) ? "Short isn't possible on a spot account: pick eToro, or a platform with futures switched on" : "";
+
+// ---- the chart: daily closes (example path), the plan drawn on top ----
+const DAYS = (() => {
+  const keys = [[0, 55600], [9, 53900], [16, 54300], [27, 49300], [33, 50400], [40, 44800], [44, 47665]];
+  const out = []; let seed = 7;
+  const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280 - .5);
+  for (let i = 0; i <= 44; i++) {
+    const k = keys.findIndex(([d]) => d >= i), [d1, v1] = keys[k], [d0, v0] = keys[Math.max(0, k - 1)];
+    const v = d1 === d0 ? v1 : v0 + (v1 - v0) * (i - d0) / (d1 - d0);
+    out.push(keys.some(([d]) => d === i) ? v : v + rnd() * 1400);
+  }
+  return out;                                          // index 0 = 26 Oct, 44 = 9 Dec
+})();
+const HELD = [46900, 47300, 47665];                     // 10–12 Dec after the first order filled
+function chart(held) {
+  return `<div class="tk-chart"><svg data-held="${held ? 1 : 0}" role="img" aria-label="Daily price with the plan's orders, safety exit and take profit"></svg>
+    <div class="cap"><span><i style="border-color:var(--t-blue);border-top-style:dashed"></i>Orders</span><span><i style="border-color:var(--bad)"></i>Safety exit</span>
+    <span><i style="border-color:var(--good)"></i>Take profit 1</span><span><i style="border-color:var(--grey);border-top-style:dotted"></i>${held ? "Your average (faint: the full plan)" : "Average entry if all fill"}</span></div></div>`;
+}
+function drawCharts() {
+  document.querySelectorAll(".tk-chart svg").forEach((svg) => {
+    const held = svg.dataset.held === "1", W = svg.clientWidth, H = svg.clientHeight, p = plan(held ? "binance" : state.plat);
+    const closes = held ? DAYS.concat(HELD) : DAYS, gut = 86, pw = W - gut, hx = pw * .74;
+    const lo = Math.min(p.stop, ...closes) - 700, hi = Math.max(p.tp1, ...closes) + 700, y = (v) => 6 + (hi - v) / (hi - lo) * (H - 28), x = (i) => 4 + i / (closes.length - 1) * (hx - 4);
+    const x0 = x(DAYS.length - 1), line = (v, col, dash, w = 1.5, from = x0) => `<line x1="${from}" x2="${pw}" y1="${y(v)}" y2="${y(v)}" stroke="${col}" stroke-width="${w}"${dash ? ` stroke-dasharray="${dash}"` : ""}/>`;
+    const path = closes.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join("");
+    const last = closes.length - 1, avgNow = held ? state.steps[0].p : p.avg;
+    const lowI = 40, lowMark = `<circle cx="${x(lowI)}" cy="${y(DAYS[lowI])}" r="3" fill="none" stroke="var(--ang-muted)" stroke-width="1.5"/><text x="${x(lowI)}" y="${y(DAYS[lowI]) + 16}" font-size="11" fill="var(--ang-muted)" text-anchor="middle">5 Dec low</text>`;
+    const labels = [
+      { v: p.tp1, t: price(p.tp1), c: "var(--good)" },
+      { v: P.price, t: "Now " + price(P.price), c: "var(--ang-text)", b: 1 },
+      ...state.steps.map((r, i) => ({ v: r.p, t: `${i + 1} · ${price(r.p)}${held && !i ? " ✓" : ""}`, c: "var(--t-blue)" })),
+      { v: p.stop, t: price(p.stop), c: "var(--bad)" },
+    ].map((l) => ({ ...l, ly: y(l.v) })).sort((a, b) => a.ly - b.ly);
+    for (let i = 1; i < labels.length; i++) labels[i].ly = Math.max(labels[i].ly, labels[i - 1].ly + 14);
+    const names = `<text x="${pw - 4}" y="${y(p.tp1) - 5}" font-size="11" font-weight="600" fill="var(--good)" text-anchor="end">Take profit 1</text><text x="${pw - 4}" y="${y(p.stop) - 5}" font-size="11" font-weight="600" fill="var(--bad)" text-anchor="end">Safety exit</text>`;
+    const ticks = (pw < 360 ? [[6, "1 Nov"], [36, "1 Dec"]] : [[6, "1 Nov"], [20, "15 Nov"], [36, "1 Dec"]]).map(([i, t]) => `<text x="${x(i)}" y="${H - 4}" font-size="11" fill="var(--ang-muted)" text-anchor="middle">${t}</text>`).join("");
+    svg.innerHTML = `
+      <rect x="${hx}" width="${pw - hx}" y="${y(avgNow)}" height="${y(p.stop) - y(avgNow)}" fill="var(--bad-bg)"/>
+      <rect x="${hx}" width="${pw - hx}" y="${y(p.tp1)}" height="${y(avgNow) - y(p.tp1)}" fill="var(--good-bg)"/>
+      <line x1="${hx}" x2="${hx}" y1="0" y2="${H - 18}" stroke="var(--ang-border)" stroke-dasharray="2 3"/>
+      ${line(p.tp1, "var(--good)")}${line(p.stop, "var(--bad)")}${held ? `<g opacity=".35">${line(p.avg, "var(--grey)", "2 3", 1)}</g>` : ""}${line(avgNow, "var(--grey)", "2 3", 1.25)}
+      ${state.steps.map((r, i) => line(r.p, "var(--t-blue)", held && !i ? "" : "5 4", held && !i ? 1.5 : 1.25)).join("")}
+      <path d="${path}" fill="none" stroke="var(--ang-text)" stroke-width="1.75" stroke-linejoin="round"/>
+      ${held ? `<circle cx="${x(DAYS.length)}" cy="${y(state.steps[0].p)}" r="4.5" fill="var(--t-blue)" stroke="var(--ang-surface)" stroke-width="2"><title>Order 1 filled 10 Dec at ${price(state.steps[0].p)}</title></circle>` : ""}
+      <circle cx="${x(last)}" cy="${y(closes[last])}" r="3.5" fill="var(--ang-text)"/>
+      ${names}${labels.map((l) => `<path d="M${pw},${y(l.v)} L${pw + 4},${y(l.v)} L${pw + 9},${l.ly}" fill="none" stroke="${l.c}" stroke-width="1"/><text x="${pw + 12}" y="${l.ly + 4}" font-size="11.5" font-weight="${l.b ? 700 : 600}" fill="${l.c}">${l.t}</text>`).join("")}
+      ${lowMark}${ticks}<text x="${(hx + pw) / 2}" y="${H - 4}" font-size="11" fill="var(--ang-muted)" text-anchor="middle">plan</text>`;
+  });
+}
+
+// ---- the views ----
+function head(sub) {
+  return `<div class="tk-head"><h2>Bitcoin <span class="m">BTC</span></h2><span class="price">$${price(P.price)}</span>
+    <span class="m">${sub || "last daily close Wed 9 Dec, 07:00 Bangkok"}</span><button type="button" class="badge demo" data-tip="paper" aria-expanded="${state.tip === "paper"}" style="border:0;cursor:pointer;min-height:28px">Paper account ${ic("info", 13)}</button></div>
+    ${state.tip === "paper" ? `<p class="reason" style="margin:-8px 0 0">Orders go to the practice account until you switch to real money in Settings › George.</p>` : ""}`;
+}
+function proView() {
+  const p = plan();
+  const seg = (opts) => `<div class="seg">${opts.map(([ic2, l, on]) => `<button type="button" class="${on ? "on" : ""}">${ic(ic2, 15)} ${l}</button>`).join("")}</div>`;
+  return `<div class="page">
+    <p class="mk-note">The Pro chart's Ladder helper as it is in the app today (its controls and table unchanged). New: <b>Take to Trade</b> at the end carries this ladder into the ticket.</p>
+    ${head()}
+    ${chart(false)}
+    <details class="card latdet ladder" open>
+      <summary>${ic("layers")} Ladder helper <span class="m">· plan limit orders spaced by the daily range</span></summary>
+      <div class="ladgrid">
+        <div class="funfield"><span class="m">Side</span>${seg([["trending-up", "Long", 1], ["trending-down", "Short", 0]])}</div>
+        <div class="funfield"><span class="m">Market</span>${seg([["blocks", "Consolidating", 0], ["rocket", "Trending", 1]])}
+          <span class="m">Preset from this asset's regime (trending down). Change it if you see it differently.</span></div>
+        <label class="funfield"><span class="m">Orders</span><input type="number" value="3"></label>
+        <div class="funfield"><span class="m">Place the orders</span>${seg([["ruler", "By daily move", 1], ["shapes", "On Fibonacci levels", 0]])}</div>
+        <label class="funfield"><span class="m">From price</span><input type="number" value="${P.price}"></label>
+        <label class="funfield"><span class="m">Deepest order, in daily moves · <b>1.29</b></span><input type="range" min="0.2" max="2" step="0.05" value="1.29"></label>
+        <label class="funfield"><span class="m">Amount (optional)</span><input type="number" placeholder="0"></label>
+        <label class="ptog"><input type="checkbox" checked> <span>${ic("ruler", 15)} Show on chart</span></label>
+      </div>
+      <div class="latscroll"><table class="lattbl lad"><thead><tr><th>#</th><th>Price</th><th>From price</th><th>Daily moves</th><th>Share</th></tr></thead><tbody>
+      ${state.steps.map((r, i) => `<tr><td>${i + 1}</td><td><b>${price(r.p)}</b></td><td>${((r.p / P.price - 1) * 100).toFixed(2)}%</td><td>${((P.price - r.p) / P.atr).toFixed(2)}</td><td>${Math.round(r.s * 100)}%</td></tr>`).join("")}
+      <tr class="ladstop"><td>${ic("octagon-x", 15)}</td><td><b>${price(state.stop)}</b></td><td>${((state.stop / P.price - 1) * 100).toFixed(2)}%</td><td>${((P.price - state.stop) / P.atr).toFixed(2)}</td><td>Stop</td></tr>
+      </tbody></table></div>
+      <p class="sub">If every order fills, the average price is ${price(p.avg)} (${((p.avg / P.price - 1) * 100).toFixed(2)}%); a stop there loses ${((1 - state.stop / p.avg) * 100).toFixed(1)}% of the amount. A planning calculator: nothing is placed, and it is not advice.</p>
+      <div class="tk-go"><button type="button" class="primary" data-go="open">${ic("briefcase", 16)} Take to Trade</button>
+        <span class="m">New. Opens the trade ticket with these orders, the stop and your risk setting.</span></div>
+    </details></div>`;
+}
+function insights(held, part = "all") {
+  const p = plan(held ? "binance" : state.plat), h = p.held;
+  const it = (icon, text, tone = "") => `<div class="it">${ic(icon, 16, tone)}<span class="t">${text}</span></div>`;
+  const check = held
+    ? it("circle-check", `Safety exit and take profit 1 are on Binance, checked Sat 12 Dec 09:00 Bangkok.`, "var(--good)") +
+      it("circle-check", `Within your limits: total at risk now <b>3.7% of 5%</b>; crypto (moves together) <b>2.2% of 3%</b>. This trade adds <b>${(h.risk / P.capital * 100).toFixed(2)}%</b> so far.`, "var(--good)")
+    : it("triangle-exclamation-point", `<b>US CPI tomorrow</b> (Thu 10 Dec, 20:30 Bangkok), inside this swing's holding time. Your setting: <b>go smaller</b>, so the size is halved. <span class="tested">Rocks ahead · a risk rule</span>`, "var(--warn)") +
+      it("circle-check", `Within your limits: total at risk <b>3.6% → ${(3.6 + p.loss / P.capital * 100).toFixed(1)}% of 5%</b> with this trade (+${(p.loss / P.capital * 100).toFixed(1)}%); crypto (moves together) <b>2.1% → ${(2.1 + p.loss / P.capital * 100).toFixed(1)}% of 3%</b>.`, "var(--good)");
+  const planLines = held
+    ? it("calendar", `Orders 2 and 3 cancel by themselves on <b>Mon 14 Dec</b> if they haven't filled.`) +
+      it("target", `Take profit 1 at ${price(p.tp1)} is <b>${((p.tp1 - state.steps[0].p) / (state.steps[0].p - p.stop)).toFixed(2)}R</b> on what you hold (2R was for the full plan). It is worked out again after each fill.`) +
+      it("ruler", `Safety exit <b>${((state.steps[0].p - p.stop) / P.atr).toFixed(1)} daily moves</b> below your fill at ${price(state.steps[0].p)}.`) +
+      it("briefcase", `Fees paid so far <b>${money(h.paid)}</b>; closing now would cost about <b>${money(h.toClose)}</b> more.`) +
+      it("hourglass", `Weekend: thin crypto books. If price jumps through the stop, the loss on what you hold could reach about <b>${money(h.gap)}</b> (1.25× its risk).`)
+    : it("target", `Reward to risk <b>${p.rr.toFixed(1)} : 1</b> to the first take-profit, where a third of the position sells. On that exit alone it needs to be right <b>${Math.round(100 / (1 + p.rr))}%</b> of the time, before costs.`) +
+      it("ruler", `Safety exit <b>${p.stopMoves.toFixed(1)} daily moves</b> below the deepest order, past the swing low of 5 Dec: outside the usual daily noise.`) +
+      it("briefcase", `Costs about <b>${money(p.feeAmt)}</b> in ${PNAME[state.plat]} fees (in and out) plus about <b>${money(p.slip)}</b> slippage allowance at the stop, already counted in the size.`) +
+      it("hourglass", `Weekend: thin crypto books. If price jumps through the stop, the loss could reach about <b>${money(p.gapLoss)}</b> (1.25× your risk).`);
+  const george = held
+    ? "Order 1 filled on the dip to 46,900 on 10 Dec. The plan stands: orders 2 and 3 wait lower, and the safety exit at 40,400 covers all three. Don't widen it. If you no longer want to buy lower, cancel orders 2 and 3 rather than moving the stop."
+    : "A weak long. It fights a strong downtrend on the daily and weekly charts, with the Tide against it and CPI tomorrow. The plan itself is sound: the stop sits past the swing low and the size keeps the loss at half your 1%. If you take it, take it small, as your setting already does.";
+  if (part === "check") return `<aside class="ins"><div class="grp"><span class="lbl">Check first</span>${check}</div></aside>`;
+  const phone = state.size === "phone";
+  return `<aside class="ins">
+    <h3>${ic("sparkles", 16)} Insights</h3>
+    ${phone ? "" : `<div class="grp"><span class="lbl">Check first</span>${check}</div>`}
+    <div class="grp"><span class="lbl">${held ? "Your position" : "The plan"}</span>${planLines}</div>
+    <div class="grp"><span class="lbl">Background</span>
+      ${it("trending-down", `<b>Against the trend:</b> Trend −76 (strong downtrend), the weekly chart also falling, and the Tide a headwind for 37 days. <span class="tested">Shown, not tested</span>`)}
+      ${it("activity", `For it: Stretch −44 (stretched down), so bounces happen; Flow −36 says the selling isn't over. <span class="tested">Shown, not tested</span>`)}
+      ${it("blocks", `Sets on this chart: <b>Trend up (B2): No</b> · <b>Brief dip in an uptrend (C1): No</b>. <span class="tested">Untested</span>`)}
+    </div>
+    <div class="george"><b>George:</b> ${george}</div>
+  </aside>`;
+}
+function ticket() {
+  const p = plan(), so = shortOff();
+  const style = Object.entries(STYLES).map(([k, [n, why]]) => `<button type="button" role="radio" class="${state.style === k ? "on" : ""}" data-style="${k}" title="${why}">${n}</button>`).join("");
+  const side = `<button type="button" role="radio" class="${state.side === "long" ? "on" : ""}" data-side="long">${ic("trending-up", 15)} Long</button>` +
+    (so ? `<button type="button" role="radio" class="off" aria-disabled="true" title="${so}">${ic("ban", 15, "var(--grey)")} Short</button>`
+        : `<button type="button" role="radio" class="${state.side === "short" ? "on" : ""}" data-side="short">${ic("trending-down", 15)} Short</button>`);
+  const plats = PLATS.map((x) => x.off ? `<span class="plat off" aria-disabled="true">${ic("ban", 15, "var(--grey)")} ${x.n} <span class="why">${x.off}</span></span>`
+    : `<button type="button" class="plat ${state.plat === x.k ? "on" : ""}" data-plat="${x.k}" title="${x.note}">${x.star ? ic("star", 15, "var(--gold)") : ""} ${x.n} <span class="why">${x.note}</span></button>`).join("");
+  return `<div class="tk">
+    ${head()}
+    ${chart(false)}
+    ${state.size === "phone" ? insights(false, "check") : ""}
+    <div class="tk-row"><span class="m">Style</span><div><div class="seg" role="radiogroup" aria-label="Style">${style}</div><div class="reason">${STYLES[state.style][1]}</div></div></div>
+    <div class="tk-row"><span class="m">Side</span><div><div class="seg" role="radiogroup" aria-label="Side">${side}</div>${so ? `<div class="reason">${so}.</div>` : ""}</div></div>
+    <div class="tk-row"><span class="m">Platform</span><div class="plats">${plats}</div></div>
+    <div class="tk-sec"><h3>${ic("layers", 16)} Entry: 3 limit orders <span class="m">from the Pro chart's ladder · change any price</span></h3>
+      <div class="latscroll"><table class="lattbl lad"><thead><tr><th>Order</th><th>Price</th><th>Share</th><th>Amount</th><th>Daily moves</th></tr></thead><tbody>
+      ${state.steps.map((r, i) => `<tr><td>Order ${i + 1}</td><td><input value="${price(r.p)}" aria-label="Order ${i + 1} price"></td><td>${Math.round(r.s * 100)}%</td><td>${money(p.size * r.s)}</td><td>${((P.price - r.p) / P.atr).toFixed(2)}</td></tr>`).join("")}
+      </tbody></table></div>
+      <span class="m">Unfilled orders cancel by themselves if the safety exit is hit, take profit 1 is reached, price rises one daily move above order 1 (to ${price(state.steps[0].p + P.atr)}), the setup's signal flips, or after 5 days (Mon 14 Dec).</span>
+    </div>
+    <div class="tk-sec"><h3>${ic("octagon-x", 16)} Exits <span class="m">suggested for a swing trade · change any</span></h3>
+      <div class="latscroll"><table class="lattbl lad exits"><thead><tr><th>What</th><th>Price</th><th>Share</th></tr></thead><tbody>
+      <tr><td><b style="color:var(--bad)">Safety exit</b><span class="why">Past the 5 Dec swing low · ${state.plat === "etoro" ? "attached to each order" : "placed on the coins as each order fills, held by " + PNAME[state.plat]}</span></td><td><input value="${price(p.stop)}" aria-label="Safety exit price"></td><td>all</td></tr>
+      <tr><td><b>Take profit 1</b><span class="why">2R from the average entry (R = the amount at risk)</span></td><td><input value="${price(p.tp1)}" aria-label="Take profit price"></td><td>a third</td></tr>
+      <tr><td><b>The rest</b><span class="why">Trailing stop 2.5 daily moves behind the high, from take profit 1</span></td><td>trails</td><td>two thirds</td></tr>
+      </tbody></table></div>
+      ${state.plat === "etoro" ? `<span class="m" style="color:var(--bad-ink)">${ic("triangle-exclamation-point", 14)} eToro needs the stop at least 10% below each entry. At ${price(state.stop)} it would be only ${((1 - state.stop / state.steps[2].p) * 100).toFixed(1)}% below order 3 (${price(state.steps[2].p)}), so on eToro the safety exit moves down to ${price(p.stop)} and the size below is worked out from there.</span>` : ""}
+    </div>
+    <div class="tk-sec"><h3>${ic("shield", 16)} Size <span class="m">from your risk setting</span></h3>
+      <div class="seg" role="radiogroup" aria-label="Risk">${Object.entries(RISK).map(([k, [v, n]]) => `<button type="button" role="radio" data-risk="${k}" class="${state.risk === k ? "on" : ""}">${n} ${(v * 100).toFixed(1)}%</button>`).join("")}</div>
+      <div class="figs">
+        <div class="fig"><span class="m">Total if all fill</span><span class="v">${money(p.size)}</span></div>
+        <div class="fig"><span class="m">Average entry</span><span class="v">${price(p.avg)}</span></div>
+        <div class="fig"><span class="m">Loss at the safety exit</span><span class="v" style="color:var(--bad)">${money(p.loss)}</span></div>
+        <div class="fig"><span class="m">At take profit 1</span><span class="v" style="color:var(--good)">+${money(p.tp1Gain)}</span></div>
+      </div>
+      <span class="m">Sized from the average entry down to the safety exit, after costs, then halved for CPI (your "go smaller" setting). ${money(P.capital)} trading capital.</span>
+    </div>
+    <div class="tk-go"><button type="button" class="primary" data-modal="review">${ic("check", 16)} Review the order</button>
+      <button type="button" class="ghost" data-go="pro">${ic("chart-candlestick", 16)} Back to the chart</button></div>
+  </div>`;
+}
+function openView() {
+  const back = state.size === "phone" ? `<div><button type="button" class="ghost" data-go="pro" style="min-height:44px;border-radius:999px;padding:0 14px;display:inline-flex;align-items:center;gap:6px;margin-bottom:8px">${ic("arrow-left", 16)} Back</button></div>` : "";
+  return `<div class="page">${back}<div class="tk-wrap">${ticket()}${insights(false)}</div></div>`;
+}
+function manageView() {
+  const p = plan("binance");
+  return `<div class="page"><div class="tk-wrap"><div class="tk">
+    ${head("Sat 12 Dec, 09:00 Bangkok · open since 10 Dec · 1 of 3 orders filled")}
+    ${chart(true)}
+    ${state.size === "phone" ? insights(true, "check") : ""}
+    <div class="figs">
+      <div class="fig"><span class="m">Holding</span><span class="v">${money(p.held.value)}</span></div>
+      <div class="fig"><span class="m">Since your fill</span><span class="v" style="color:var(--good)">+${(p.held.since * 100).toFixed(1)}%</span></div>
+      <div class="fig"><span class="m" title="R = what you hold could lose at the safety exit">In R, on what you hold</span><span class="v">+${p.held.inR.toFixed(2)}R</span></div>
+      <div class="fig"><span class="m">At risk now</span><span class="v">${money(p.held.risk)}</span></div>
+    </div>
+    <div class="tk-sec"><h3>${ic("layers", 16)} Your orders</h3>
+      <div class="latscroll"><table class="lattbl lad exits"><thead><tr><th>Order</th><th>Price</th><th>Status</th></tr></thead><tbody>
+        <tr><td><b>1 · buy 20%</b></td><td>${price(state.steps[0].p)}</td><td><span><span class="fill-dot" style="background:var(--good)"></span>Filled 10 Dec 02:14</span></td></tr>
+        <tr><td><b>2 · buy 33%</b><span class="why"><button type="button" class="rowact">Cancel</button></span></td><td>${price(state.steps[1].p)}</td><td><span><span class="fill-dot" style="background:var(--grey)"></span>Waiting</span></td></tr>
+        <tr><td><b>3 · buy 47%</b><span class="why"><button type="button" class="rowact">Cancel</button></span></td><td>${price(state.steps[2].p)}</td><td><span><span class="fill-dot" style="background:var(--grey)"></span>Waiting</span></td></tr>
+        <tr><td><b style="color:var(--bad)">Safety exit</b><span class="why"><button type="button" class="rowact">Move closer</button> <span class="reason" style="display:block">Closer only: further away counts as a new trade against your limits.</span></span></td><td>${price(state.stop)}</td><td><span>On Binance ${ic("check", 14)}</span></td></tr>
+        <tr><td><b>Take profit 1</b><span class="why"><button type="button" class="rowact">Change</button></span></td><td>${price(p.tp1)}</td><td><span>On Binance ${ic("check", 14)}</span></td></tr>
+      </tbody></table></div>
+    </div>
+    <div class="tk-sec"><h3>${ic("log-out", 16)} Close</h3>
+      <div class="seg" role="radiogroup" aria-label="Close"><button type="button" role="radio" class="on">All</button><button type="button" role="radio">Part</button><button type="button" role="radio">In steps</button></div>
+      <span class="m">Sells everything you hold at the market price and cancels the 2 waiting orders. On Binance this is a sale; on eToro it closes the position.</span>
+      <div class="tk-go"><button type="button" class="primary" data-modal="close">${ic("check", 16)} Review the close</button><button type="button" class="ghost">Add to it</button></div>
+    </div>
+  </div>${insights(true)}</div></div>`;
+}
+function waysView() {
+  return `<div class="page">
+    <p class="mk-note">One ticket, many ways in. Each opens the same ticket: from the Pro chart with your ladder; from anywhere else the ticket works the ladder out with the same engine.</p>
+    <div class="card"><h2>Asset page</h2><p class="sub">“Trade now” beside the watchlist button. On an asset you hold it opens on your position (manage or close).</p>
+      <div class="mk-row"><div class="tk-head"><h2>Bitcoin <span class="m">BTC</span></h2><span class="price">$${price(P.price)}</span></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="mk-trade" data-go="open">${ic("briefcase", 16)} Trade now</button>
+        <button type="button" class="ghost" style="min-height:44px;border-radius:999px;padding:0 16px">On your watchlist</button></div></div></div>
+    <div class="card"><h2>Watchlist and tables</h2><p class="sub">An icon at the end of each row; hover or long-press says “Trade”.</p>
+      <div class="latscroll"><table class="lattbl cards"><thead><tr><th>Asset</th><th>Price</th><th>Today</th><th>Trend</th><th></th></tr></thead><tbody>
+        <tr><td><b>Bitcoin</b></td><td>$47,665</td><td style="color:var(--bad)">−5.5%</td><td>−76</td><td><span class="mk-icon" title="Trade" data-go="open">${ic("briefcase", 16)}</span></td></tr>
+        <tr><td><b>Ethereum</b></td><td>$1,612</td><td style="color:var(--bad)">−6.1%</td><td>−71</td><td><span class="mk-icon" title="Trade">${ic("briefcase", 16)}</span></td></tr>
+        <tr><td><b>Gold</b></td><td>$3,412</td><td style="color:var(--good)">+0.8%</td><td>+55</td><td><span class="mk-icon" title="Trade">${ic("briefcase", 16)}</span></td></tr>
+      </tbody></table></div></div>
+    <div class="card"><h2>Trade page: your positions</h2><p class="sub">Each open position, wherever it was opened, opens the ticket on manage and close. George's list of ideas sits on the same page (Flotilla and later).</p></div>
+    <div class="card"><h2>Later</h2><p class="sub">Radar results, funnel candidates and George's ideas open the same ticket, already filled in.</p></div>
+  </div>`;
+}
+function modal() {
+  if (!state.modal) return "";
+  const p = plan(state.modal === "close" ? "binance" : state.plat);
+  const pn = state.modal === "close" ? "Binance" : PNAME[state.plat], spot = pn !== "eToro";
+  const lines = state.modal === "close"
+    ? ["Cancel orders 2 and 3", "Cancel the safety exit and take profit 1 (this frees the coins to sell)",
+       `Sell all ${p.held.units.toFixed(5)} BTC (about ${money(p.held.value)}) at the market price`, "If the sale fails, the safety exit is put back at once"]
+    : [...state.steps.map((r, i) => `Limit buy ${money(p.size * r.s)} at ${price(r.p)} (order ${i + 1})`),
+       spot ? `As each order fills, on the coins just bought: a linked pair (OCO) on a third, take profit 1 at ${price(p.tp1)} or the safety exit at ${price(p.stop)}, whichever comes first; and a plain safety exit at ${price(p.stop)} on the other two thirds`
+            : `eToro holds one take profit per position, so each order opens as two positions: a third with take profit 1 at ${price(p.tp1)}, two thirds without (they trail later). Both carry the safety exit at ${price(p.stop)}`];
+  return `<div class="mk-dim"><div class="mk-modal" role="dialog" aria-modal="true" aria-label="Confirm">
+    <div class="mk-row"><h2>${state.modal === "close" ? "Confirm the close" : "Confirm the order"}</h2><span class="badge demo">Paper account · ${pn}</span></div>
+    <ol style="margin:0;padding-left:20px;font-size:14px;line-height:1.6">${lines.map((l) => `<li>${l}</li>`).join("")}</ol>
+    <span class="m">${ic("clock", 14)} This exact order is held for 60 seconds. Prices may have moved; if they move more than 0.5%, it asks again.</span>
+    <label class="m" for="mk-c1">Your two-step code</label>
+    <div class="code">${[1, 2, 3, 4, 5, 6].map((i) => `<input id="mk-c${i}" inputmode="numeric" maxlength="1" aria-label="Digit ${i}">`).join("")}</div>
+    <div class="tk-go"><button type="button" class="primary">${ic("lock", 16)} ${state.modal === "close" ? "Close it" : "Send the order"}</button><button type="button" class="ghost" data-modal="">Cancel</button></div>
+    <span class="m">Recorded before it's sent; never sent twice. Ideas and insights, not financial advice.</span>
+  </div></div>`;
+}
+const VIEWS = { pro: proView, open: openView, manage: manageView, ways: waysView };
+function draw() {
+  document.getElementById("mk-frame").className = "mk-frame" + (state.size === "phone" ? " phone" : "");
+  document.getElementById("mk-main").innerHTML = VIEWS[state.view]();
+  document.getElementById("mk-modal-root").innerHTML = modal();
+  document.querySelectorAll("table.lad, table.lattbl.cards").forEach((t) => {
+    const hs = [...t.querySelectorAll("thead th")].map((h) => h.textContent);
+    t.querySelectorAll("tbody tr").forEach((tr) => [...tr.children].forEach((td, i) => { td.dataset.l = hs[i] || ""; if (!td.textContent.trim() && !td.querySelector("input")) td.classList.add("empty"); }));
+  });
+  drawCharts();
+  document.querySelectorAll("#mk-views button").forEach((b) => { b.classList.toggle("on", b.dataset.v === state.view); b.setAttribute("aria-checked", b.dataset.v === state.view); });
+  document.querySelectorAll("#mk-size button").forEach((b) => { b.classList.toggle("on", b.dataset.s === state.size); b.setAttribute("aria-checked", b.dataset.s === state.size); });
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-v],[data-s],[data-go],[data-style],[data-side],[data-plat],[data-risk],[data-modal],[data-tip]");
+  if (!b) return;
+  const d = b.dataset;
+  if (d.v) state.view = d.v; if (d.s) state.size = d.s; if (d.go) state.view = d.go;
+  if (d.style) state.style = d.style; if (d.side) state.side = d.side; if (d.risk) state.risk = d.risk;
+  if (d.plat) { state.plat = d.plat; if (shortOff()) state.side = "long"; }
+  if (d.modal !== undefined) state.modal = d.modal || null;
+  state.tip = d.tip && state.tip !== d.tip ? d.tip : null;
+  draw(); if (d.go || d.v) window.scrollTo(0, 0);
+});
+if (window.innerWidth < 760) state.size = "phone";
+new ResizeObserver(drawCharts).observe(document.getElementById("mk-main"));
+draw();
+})();
+</script>
