@@ -5295,5 +5295,6 @@
   "Status: {status} (every stage).": "Status: {status} (jede Stufe).",
   "Status: not tested by MarketNavi (stage {n} uses your own Set).": "Status: Von MarketNavi nicht getestet (Stufe {n} nutzt dein eigenes Set).",
   "Add {name} to the Group": "{name} zur Gruppe hinzufügen",
-  "Optional. A confirmation is reported as met or not met; a veto that fires makes every label Vetoed.": "Optional. Eine Bestätigung wird als erfüllt oder nicht erfüllt gemeldet. Wenn ein Veto auslöst, erhalten alle Labels den Status „Vetoed“."
+  "Optional. A confirmation is reported as met or not met; a veto that fires makes every label Vetoed.": "Optional. Eine Bestätigung wird als erfüllt oder nicht erfüllt gemeldet. Wenn ein Veto auslöst, erhalten alle Labels den Status „Vetoed“.",
+  "Look inside isn't available: this scan's Set couldn't be read": "Hineinschauen ist nicht verfügbar: Das Set dieses Scans konnte nicht gelesen werden"
 }

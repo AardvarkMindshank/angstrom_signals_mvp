@@ -5295,5 +5295,6 @@
   "Status: {status} (every stage).": "状态:{status}(所有阶段)。",
   "Status: not tested by MarketNavi (stage {n} uses your own Set).": "状态:MarketNavi 未测试(第 {n} 阶段使用你自己的 Set)。",
   "Add {name} to the Group": "将 {name} 添加到 Group",
-  "Optional. A confirmation is reported as met or not met; a veto that fires makes every label Vetoed.": "可选。确认条件会显示为“已满足”或“未满足”;如果触发否决条件,所有标签都会变为“已否决”。"
+  "Optional. A confirmation is reported as met or not met; a veto that fires makes every label Vetoed.": "可选。确认条件会显示为“已满足”或“未满足”;如果触发否决条件,所有标签都会变为“已否决”。",
+  "Look inside isn't available: this scan's Set couldn't be read": "无法查看内部：无法读取此扫描的 Set"
 }

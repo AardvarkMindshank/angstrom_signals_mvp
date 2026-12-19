@@ -141,6 +141,13 @@ const { chromium } = require("playwright");
         });
       });
       check(`${w}px: the action buttons and Delete?/Cancel sit inside the card, thumb-sized`, fit);
+      const row1 = await page.$$eval(".scan:not(.provided)", (cards) => cards.every((c) => {
+        const bell = c.querySelector(".nmt button.bell"), chev = c.querySelector(".head > button.chev");
+        if (!bell || !chev) return true;
+        const a = bell.getBoundingClientRect(), b = chev.getBoundingClientRect();
+        return a.top < b.bottom && a.bottom > b.top;                 // the bell on the first row, beside the bin
+      }));
+      check(`${w}px: every scan's bell sits on the first row`, row1);
       await page.click('.scan[data-scan="s1"] button.cancel');
     }
     check("no browser errors", errors.length === 0, errors.join("; "));

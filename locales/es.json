@@ -5295,5 +5295,6 @@
   "{chart} chart": "Gráfico {chart}",
   "Reads": "Lecturas",
   " (unless {c})": " (a menos que {c})",
-  " or ": " o "
+  " or ": " o ",
+  "Look inside isn't available: this scan's Set couldn't be read": "Ver por dentro no está disponible: no se pudo leer el Set de este escaneo"
 }

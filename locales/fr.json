@@ -5295,5 +5295,6 @@
   "Status: not tested by MarketNavi (stage {n} uses your own Set).": "Statut : non testé par MarketNavi (l'étape {n} utilise votre propre Set).",
   "Add {name} to the Group": "Ajouter {name} au Group",
   "Optional. A confirmation is reported as met or not met; a veto that fires makes every label Vetoed.": "Facultatif. Une confirmation est indiquée comme remplie ou non remplie ; si un veto se déclenche, toutes les étiquettes passent à Vetoed.",
-  " or ": " ou "
+  " or ": " ou ",
+  "Look inside isn't available: this scan's Set couldn't be read": "Voir dedans n’est pas disponible : le Set de ce scan n’a pas pu être lu"
 }

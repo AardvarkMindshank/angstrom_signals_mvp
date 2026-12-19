@@ -5295,5 +5295,6 @@
   "Status: {status} (every stage).": "ステータス: {status}(すべてのステージ)。",
   "Status: not tested by MarketNavi (stage {n} uses your own Set).": "ステータス: MarketNaviではテストされていません(ステージ{n}はあなた自身のSetを使います)。",
   "Add {name} to the Group": "{name}をGroupに追加",
-  "Optional. A confirmation is reported as met or not met; a veto that fires makes every label Vetoed.": "任意です。確認条件は「満たす」か「満たさない」で表示されます。拒否条件が働くと、すべてのラベルが「拒否」になります。"
+  "Optional. A confirmation is reported as met or not met; a veto that fires makes every label Vetoed.": "任意です。確認条件は「満たす」か「満たさない」で表示されます。拒否条件が働くと、すべてのラベルが「拒否」になります。",
+  "Look inside isn't available: this scan's Set couldn't be read": "中身を見ることはできません: このスキャンの Set を読み込めませんでした"
 }

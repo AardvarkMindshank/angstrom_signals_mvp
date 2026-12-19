@@ -5295,5 +5295,6 @@
   "Status: {status} (every stage).": "Trạng thái: {status} (mọi giai đoạn).",
   "Status: not tested by MarketNavi (stage {n} uses your own Set).": "Trạng thái: MarketNavi chưa kiểm tra (giai đoạn {n} dùng Set của riêng bạn).",
   "Add {name} to the Group": "Thêm {name} vào Group",
-  "Optional. A confirmation is reported as met or not met; a veto that fires makes every label Vetoed.": "Không bắt buộc. Xác nhận sẽ được báo là đạt hoặc không đạt; nếu quyền phủ quyết (veto) được kích hoạt, mọi nhãn sẽ thành Vetoed."
+  "Optional. A confirmation is reported as met or not met; a veto that fires makes every label Vetoed.": "Không bắt buộc. Xác nhận sẽ được báo là đạt hoặc không đạt; nếu quyền phủ quyết (veto) được kích hoạt, mọi nhãn sẽ thành Vetoed.",
+  "Look inside isn't available: this scan's Set couldn't be read": "Không thể xem bên trong: không đọc được Set của lần quét này"
 }

@@ -122,7 +122,7 @@ CSS = lattice_component.CSS + """
 .lat.prism .ctl button.del{border-color:#b91c1c;background:linear-gradient(180deg,#ef6b6b,#c62828)}
 .lat.prism .ctl button.del:hover{background:linear-gradient(180deg,#e35d5d,#b42020)}
 .lat.prism .ctl button.del.arm,.lat.prism .ctl button.cancel{width:auto;padding:0 10px}
-.lat.prism .ctl .ask{display:inline-flex;align-items:center;gap:6px}.lat.prism .ctl .ask .q{font-weight:600;color:#dc2626}
+.lat.prism .ctl .ask{display:inline-flex;align-items:center;gap:6px}.lat.prism .ctl .ask .q{font-weight:600;color:#c2333f}
 .lat.prism .pill{font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid rgba(127,127,127,.45)}
 .lat.prism .pill.upd{border-color:#d97706;color:#b45309;cursor:pointer;background:transparent;min-height:0}
 .lat.prism .body{border-top:1px solid rgba(127,127,127,.25);padding:8px 0 4px 44px;display:flex;flex-direction:column;gap:10px}
@@ -140,19 +140,24 @@ CSS = lattice_component.CSS + """
 .lat.prism .grpchip button{min-height:28px;width:28px;padding:0}
 .lat.prism .newdrop{min-height:0;padding:12px}
 @media (max-width:640px){.lat.prism .body{padding-left:0}.lat.prism .ctl{margin-left:0;width:100%}
-  .lat.prism .ctl button{flex:1 1 0;width:auto;min-height:44px}
-  /* the action buttons in equal columns (6, or 3 a row where six 44px buttons don't fit), lined up card to card */
-  .lat.prism .scan>.head>.ctl{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
-  .lat.prism .scan>.head>.ctl>button{width:auto}
-  /* phone (19 Dec QA): the bin sits top-right of the card, its Delete? / Cancel opens there; the name gets a row */
-  .lat.prism .scan>.head{position:relative}
-  .lat.prism .scan>.head>.ctl>button.del{position:absolute;top:0;right:0;flex:none;width:44px}
-  .lat.prism .scan>.head>.ctl>.ask{position:absolute;top:0;right:0;z-index:2;padding:0 0 0 6px;
-    background:var(--ang-surface,#fff);border-radius:8px}
-  .lat.prism .scan>.head>.ctl>.ask button{flex:none}
-  .lat.prism .nmb{flex:1 1 100%}.lat.prism .nmt{flex-wrap:wrap}
-  .lat.prism .figs{flex-wrap:wrap;row-gap:4px}}
-@media (max-width:360px){.lat.prism .scan>.head>.ctl{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  .lat.prism .ctl button{flex:1 1 0;width:auto;min-height:44px}}
+/* phones and narrow windows (19 Dec QA and UI review), scan cards only (not the built-in rows): the bin top-right of the
+   card with the bell just left of it, both on the first row; Delete? / Cancel opens there; the name gets its own row;
+   the action buttons and the figures in fixed columns, lined up card to card */
+@media (max-width:900px){
+  .lat.prism .scan:not(.provided)>.head{position:relative}
+  .lat.prism .scan:not(.provided)>.head>.ctl{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin-left:0;width:100%}
+  .lat.prism .scan:not(.provided)>.head>.ctl>button{width:auto;min-height:44px}
+  .lat.prism .scan:not(.provided)>.head>.ctl>button.del{position:absolute;top:0;right:0;width:44px}
+  .lat.prism .scan:not(.provided)>.head>.ctl>.ask{position:absolute;top:0;left:40px;right:0;z-index:2;display:flex;
+    justify-content:flex-end;background:var(--ang-surface,#fff);border-radius:8px}
+  .lat.prism .scan:not(.provided)>.head>.ctl>.ask button{flex:none}
+  .lat.prism .scan:not(.provided) .nmt button.bell{position:absolute;top:0;right:52px}
+  .lat.prism .scan:not(.provided) .nmb{flex:1 1 100%}.lat.prism .scan:not(.provided) .nmt{flex-wrap:wrap}
+  .lat.prism .scan:not(.provided) .figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));row-gap:4px;width:100%}
+  .lat.prism .scan:not(.provided) .fig{width:auto}
+  .lat.prism .scan:not(.provided) .fig.t{grid-column:1/-1;align-items:flex-start}}
+@media (max-width:360px){.lat.prism .scan:not(.provided)>.head>.ctl{grid-template-columns:repeat(3,minmax(0,1fr))}}
 """
 
 SET_LIBRARY_JS = r"""
@@ -751,6 +756,10 @@ export default function(component) {
       const ib = iconButton("inside", T("Look inside: the Groups and signals this scan's Set is made of, and when it says Yes"),
         () => { window.__prismInside[s.id] = !window.__prismInside[s.id]; window.__prismOpen[s.id] = true; redraw(); });
       if (window.__prismInside[s.id]) ib.classList.add("on");
+      ctl.appendChild(ib);
+    } else {                     // kept in its place, greyed, so the buttons after it don't move (19 Dec UI review)
+      const ib = iconButton("inside", T("Look inside isn't available: this scan's Set couldn't be read"), () => {});
+      ib.disabled = true;
       ctl.appendChild(ib);
     }
     ctl.appendChild(iconButton("copy", T("Duplicate this scan: same Set, to run on other assets or with another schedule or alerts (the copy runs only when you press Play until you schedule it). To change what the Set checks, use 🔍 Look inside → Open in Signal Sets"), () => act("duplicate", {scan: s.id})));
