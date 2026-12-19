@@ -5296,5 +5296,19 @@
   "Add {name} to the Group": "Ajouter {name} au Group",
   "Optional. A confirmation is reported as met or not met; a veto that fires makes every label Vetoed.": "Facultatif. Une confirmation est indiquée comme remplie ou non remplie ; si un veto se déclenche, toutes les étiquettes passent à Vetoed.",
   " or ": " ou ",
-  "Look inside isn't available: this scan's Set couldn't be read": "Voir dedans n’est pas disponible : le Set de ce scan n’a pas pu être lu"
+  "Look inside isn't available: this scan's Set couldn't be read": "Voir dedans n’est pas disponible : le Set de ce scan n’a pas pu être lu",
+  "Signals": "Signaux",
+  "Your item": "Votre élément",
+  "Yours: open it from the Open menu": "Le vôtre : ouvrez-le depuis le menu Ouvrir",
+  "Map": "Carte",
+  "Drag to make the map taller or shorter": "Faites glisser pour agrandir ou réduire la carte",
+  "The map isn't reachable just now.": "La carte n'est pas accessible pour le moment.",
+  "Open a Group, Set or funnel to see what it is built from and what uses it.": "Ouvrez un Group, un Set ou un entonnoir pour voir de quoi il est fait et ce qui l'utilise.",
+  "Show only what is linked to the open item": "Afficher seulement ce qui est lié à l'élément ouvert",
+  "Show every provided Group, Set and funnel": "Afficher tous les Groups, Sets et entonnoirs fournis",
+  "Linked only": "Liés seulement",
+  "Whole map": "Carte entière",
+  "Close the map": "Fermer la carte",
+  "Open the map": "Ouvrir la carte",
+  "Show on map": "Voir sur la carte"
 }

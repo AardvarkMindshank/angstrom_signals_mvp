@@ -14,6 +14,8 @@ import { panelOpen, rememberPanel } from "../../lib/folds.js";
 import Funnels from "./Funnels.jsx";
 import Soundings from "./Soundings.jsx";
 import { useSwitch, Busy } from "../../components/Switch.jsx";
+import MapStrip, { MapButton } from "../../components/MapStrip.jsx";
+import { mapId, reportFocus } from "../../lib/mapfocus.js";
 
 // 🧩 Lattice, the research workspace: Signal Groups (signals combined into one reading with labels) and Signal Sets
 // (Groups and signals connected into a Yes / No decision). The editors are the classic app's own (hosted by
@@ -40,14 +42,16 @@ export default function Lattice({ section, start }) {
             onClick={() => go(k, `canvas/${k}`)}><Icon n={icon} size={16} /> {name()}</button>
         ))}
         <Busy on={pending} />
+        <MapButton />
       </div>
       <div className={pending ? "switching" : ""}>
       {sec === "groups" || sec === "sets" ? <Editor key={sec + (start || "")} kind={sec === "groups" ? "group" : "set"} start={start} />
         : sec === "radar" ? <Prism />
-        : sec === "funnels" ? <Funnels />
+        : sec === "funnels" ? <Funnels start={start} />
         : sec === "soundings" ? <Soundings />
         : <Editor key="groups" kind="group" />}
       </div>
+      <MapStrip />
     </div>
   );
 }
@@ -129,6 +133,13 @@ function Editor({ kind, start: first }) {
     } catch (e) { setFlash(["warn", T("That didn't save. Please try again.")]); }
     setBusy(false);
   };
+  // 🗺️ The map strip follows what is open: one of MarketNavi's by its key, your own or a new one by what it's built from
+  useEffect(() => {
+    if (!model) return;
+    const id = mapId(start);
+    const up = kind === "group" ? (model.members || []).map((m) => "s:" + m.id) : (screen && screen.map_up) || [];
+    reportFocus({ kind, id, name: id ? "" : model.name || "", up: id ? [] : up });
+  }, [kind, start, model, screen]);
   const mine = !!source;   // only your own Groups and Sets open with a source
   const checks = (screen && screen.checks) || { blocks: [], warnings: [] };
   const fresh = (key) => { setUndo(null); open(key); };

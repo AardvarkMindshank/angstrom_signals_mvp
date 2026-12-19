@@ -5296,5 +5296,19 @@
   "Reads": "Lecturas",
   " (unless {c})": " (a menos que {c})",
   " or ": " o ",
-  "Look inside isn't available: this scan's Set couldn't be read": "Ver por dentro no está disponible: no se pudo leer el Set de este escaneo"
+  "Look inside isn't available: this scan's Set couldn't be read": "Ver por dentro no está disponible: no se pudo leer el Set de este escaneo",
+  "Signals": "Señales",
+  "Your item": "Tu elemento",
+  "Yours: open it from the Open menu": "Tuyo: ábrelo desde el menú Abrir",
+  "Map": "Mapa",
+  "Drag to make the map taller or shorter": "Arrastra para hacer el mapa más alto o más bajo",
+  "The map isn't reachable just now.": "El mapa no está disponible ahora mismo.",
+  "Open a Group, Set or funnel to see what it is built from and what uses it.": "Abre un Group, Set o embudo para ver de qué está hecho y qué lo usa.",
+  "Show only what is linked to the open item": "Mostrar solo lo vinculado al elemento abierto",
+  "Show every provided Group, Set and funnel": "Mostrar todos los Groups, Sets y embudos incluidos",
+  "Linked only": "Solo vinculados",
+  "Whole map": "Mapa completo",
+  "Close the map": "Cerrar el mapa",
+  "Open the map": "Abrir el mapa",
+  "Show on map": "Ver en el mapa"
 }

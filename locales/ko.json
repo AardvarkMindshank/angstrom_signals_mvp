@@ -5296,5 +5296,19 @@
   "Add {name} to the Group": "{name}을(를) Group에 추가",
   "Optional. A confirmation is reported as met or not met; a veto that fires makes every label Vetoed.": "선택 사항입니다. 확인 신호는 충족 또는 미충족으로 표시됩니다. 거부 신호가 발동하면 모든 라벨이 Vetoed가 됩니다.",
   " or ": " 또는 ",
-  "Look inside isn't available: this scan's Set couldn't be read": "내부 보기를 사용할 수 없습니다: 이 스캔의 Set을 읽을 수 없습니다"
+  "Look inside isn't available: this scan's Set couldn't be read": "내부 보기를 사용할 수 없습니다: 이 스캔의 Set을 읽을 수 없습니다",
+  "Signals": "시그널",
+  "Your item": "내 항목",
+  "Yours: open it from the Open menu": "내 것: 열기 메뉴에서 여세요",
+  "Map": "지도",
+  "Drag to make the map taller or shorter": "드래그해 지도 높이를 바꾸세요",
+  "The map isn't reachable just now.": "지금은 지도를 불러올 수 없습니다.",
+  "Open a Group, Set or funnel to see what it is built from and what uses it.": "Group, Set 또는 퍼널을 열면 무엇으로 만들어졌고 어디에 쓰이는지 볼 수 있습니다.",
+  "Show only what is linked to the open item": "열린 항목과 연결된 것만 보기",
+  "Show every provided Group, Set and funnel": "제공된 모든 Group, Set, 퍼널 보기",
+  "Linked only": "연결된 것만",
+  "Whole map": "전체 지도",
+  "Close the map": "지도 닫기",
+  "Open the map": "지도 열기",
+  "Show on map": "지도에서 보기"
 }

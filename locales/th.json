@@ -5296,5 +5296,19 @@
   "Status: not tested by MarketNavi (stage {n} uses your own Set).": "สถานะ: MarketNavi ไม่ได้ทดสอบ (ด่านที่ {n} ใช้ Set ของคุณเอง)",
   "Add {name} to the Group": "เพิ่ม {name} ไปยัง Group",
   "Optional. A confirmation is reported as met or not met; a veto that fires makes every label Vetoed.": "ไม่บังคับ การยืนยันจะแสดงว่าตรงตามเงื่อนไขหรือไม่ตรง ถ้ามีการวีโต้เกิดขึ้น ทุกป้ายจะเป็น Vetoed",
-  "Look inside isn't available: this scan's Set couldn't be read": "ดูข้างในไม่ได้: อ่าน Set ของการสแกนนี้ไม่ได้"
+  "Look inside isn't available: this scan's Set couldn't be read": "ดูข้างในไม่ได้: อ่าน Set ของการสแกนนี้ไม่ได้",
+  "Signals": "สัญญาณ",
+  "Your item": "รายการของคุณ",
+  "Yours: open it from the Open menu": "ของคุณ: เปิดจากเมนูเปิด",
+  "Map": "แผนที่",
+  "Drag to make the map taller or shorter": "ลากเพื่อปรับความสูงของแผนที่",
+  "The map isn't reachable just now.": "ตอนนี้ยังเปิดแผนที่ไม่ได้",
+  "Open a Group, Set or funnel to see what it is built from and what uses it.": "เปิด Group, Set หรือฟันเนล เพื่อดูว่าสร้างจากอะไรและถูกใช้ที่ไหน",
+  "Show only what is linked to the open item": "แสดงเฉพาะที่เชื่อมกับรายการที่เปิดอยู่",
+  "Show every provided Group, Set and funnel": "แสดง Group, Set และฟันเนลที่ให้มาทั้งหมด",
+  "Linked only": "เฉพาะที่เชื่อมกัน",
+  "Whole map": "แผนที่ทั้งหมด",
+  "Close the map": "ปิดแผนที่",
+  "Open the map": "เปิดแผนที่",
+  "Show on map": "ดูบนแผนที่"
 }

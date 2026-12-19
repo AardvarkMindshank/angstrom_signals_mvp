@@ -3528,3 +3528,49 @@ html.night .funbell.lit { background: rgba(224,165,38,.15); border-color: rgba(2
 }
 .latcombos b.bad { color: var(--bad); }
 .latcombos b.ok { color: var(--good); }
+
+/* 🗺️ Canvas map strip (Angus, 19 Dec 2026): along the bottom of every Canvas section on wide screens; on phones a
+   "Show on map" button opens the chain full screen */
+.mapstrip { position: sticky; bottom: 0; z-index: 30; margin: 8px -2px 0; background: var(--ang-surface); border: 1px solid var(--ang-border);
+  border-bottom: 0; border-radius: 14px 14px 0 0; box-shadow: 0 -6px 18px rgba(6,26,50,.08); }
+.mapbar { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 4px 8px 4px 14px; cursor: pointer; }
+.maptitle { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: 14px; color: var(--ang-text); flex: none; }
+.mapline { display: flex; align-items: center; gap: 6px; flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; }
+.mapcol { display: inline-flex; align-items: center; gap: 4px; min-width: 0; }
+.mapsep { flex: none; color: var(--ang-muted); }
+.mapnode { display: inline-flex; align-items: center; min-height: 32px; max-width: 220px; padding: 4px 10px; border-radius: 999px;
+  border: 1px solid var(--ang-border); background: var(--ang-field); color: var(--ang-text); font: inherit; font-size: 13px; font-weight: 500;
+  line-height: 1.2; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: start; }
+.mapnode:hover { border-color: var(--acc); }
+.mapnode:focus-visible, .mapbtn:focus-visible, .mapgrip:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.mapnode.in { border-color: var(--acc); background: var(--ang-surface); }
+.mapnode.on { background: var(--acc); border-color: var(--acc); color: var(--ang-surface); font-weight: 700; }
+.mapnode.own { cursor: default; border-style: dashed; background: var(--ang-surface); }
+.mapmore, .mapcount { font-size: 12px; color: var(--ang-muted); font-weight: 600; flex: none; }
+.mapnone { font-size: 13px; color: var(--ang-muted); flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mapctl { display: flex; align-items: center; gap: 6px; margin-left: auto; flex: none; }
+.mapbtn { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; min-width: 36px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; }
+.mapbtn.on { border-color: var(--acc); }
+.mapgrip { display: flex; justify-content: center; height: 14px; margin-bottom: -6px; cursor: ns-resize; color: var(--ang-muted); touch-action: none; }
+.mapbody { border-top: 1px solid var(--ang-border); overflow: hidden; }
+.mapboard { position: relative; height: 100%; overflow: auto; display: grid; grid-template-columns: repeat(4, minmax(150px, 1fr)); gap: 0 56px; padding: 12px 16px 16px; }
+.mapcolumn { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; position: relative; z-index: 1; }
+.mapcolumn .mapnode { max-width: 100%; }
+.maphead { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--ang-soft); margin-bottom: 2px; }
+.maplinks { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 0; }
+.maplinks path { fill: none; stroke: var(--ang-border); stroke-width: 1.2; }
+.maplinks path.lit { stroke: var(--acc); stroke-width: 1.6; opacity: .55; }
+.mapphone, .mapfull { display: none; }
+@media (max-width: 900px) {
+  .mapstrip { display: none; }
+  .chips button.mapphone { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; border-radius: 999px; padding: 6px 12px;
+    font-size: 13px; font-weight: 600; cursor: pointer; border: 1px solid var(--ang-border); background: var(--ang-surface); color: var(--ang-text); }
+  .mapfull { display: block; position: fixed; inset: 0; z-index: 200; overflow: auto; background: var(--ang-page);
+    padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+  .mapfullhead { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .mapfullhead .ghost { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; border-radius: 10px; padding: 6px 12px; font-size: 14px; font-weight: 600; }
+  .mapstack { padding: 10px 0; border-top: 1px solid var(--ang-border); }
+  .mapwrap { display: flex; flex-wrap: wrap; gap: 6px; }
+  .mapwrap .mapnode { max-width: 100%; min-height: 40px; color: var(--ang-text); }
+  .chips button.mapphone, .mapfull button { -webkit-tap-highlight-color: transparent; }
+}

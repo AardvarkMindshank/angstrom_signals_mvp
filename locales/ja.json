@@ -5296,5 +5296,19 @@
   "Status: not tested by MarketNavi (stage {n} uses your own Set).": "ステータス: MarketNaviではテストされていません(ステージ{n}はあなた自身のSetを使います)。",
   "Add {name} to the Group": "{name}をGroupに追加",
   "Optional. A confirmation is reported as met or not met; a veto that fires makes every label Vetoed.": "任意です。確認条件は「満たす」か「満たさない」で表示されます。拒否条件が働くと、すべてのラベルが「拒否」になります。",
-  "Look inside isn't available: this scan's Set couldn't be read": "中身を見ることはできません: このスキャンの Set を読み込めませんでした"
+  "Look inside isn't available: this scan's Set couldn't be read": "中身を見ることはできません: このスキャンの Set を読み込めませんでした",
+  "Signals": "シグナル",
+  "Your item": "あなたの項目",
+  "Yours: open it from the Open menu": "あなたのもの：「開く」メニューから開いてください",
+  "Map": "マップ",
+  "Drag to make the map taller or shorter": "ドラッグしてマップの高さを変える",
+  "The map isn't reachable just now.": "マップに今はアクセスできません。",
+  "Open a Group, Set or funnel to see what it is built from and what uses it.": "Group、Set、ファネルを開くと、何で構成され、どこで使われているかが分かります。",
+  "Show only what is linked to the open item": "開いている項目に関係するものだけを表示",
+  "Show every provided Group, Set and funnel": "提供されているすべての Group、Set、ファネルを表示",
+  "Linked only": "関連のみ",
+  "Whole map": "マップ全体",
+  "Close the map": "マップを閉じる",
+  "Open the map": "マップを開く",
+  "Show on map": "マップで見る"
 }

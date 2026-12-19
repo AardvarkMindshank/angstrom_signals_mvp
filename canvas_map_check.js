@@ -1,0 +1,119 @@
+// Canvas map strip check (19 Dec 2026): the real MapStrip on a stand-in Canvas page (canvas_map_check.py writes it).
+//   python canvas_map_check.py --out DIR && NODE_PATH=$(npm root -g) node canvas_map_check.js DIR
+// Checks, at desktop, laptop, iPhone 13 and SE (portrait and landscape): the strip sits at the bottom and follows
+// what is open, the chain is right, links are drawn, clicks open the right place, nothing spills sideways; on phones
+// no strip, and "Show on map" opens the chain full screen. Writes pictures and report.md into DIR.
+const { chromium, devices } = require("playwright");
+const fs = require("fs");
+const path = require("path");
+
+const DIR = path.resolve(process.argv[2] || "out/canvas_map");
+const lines = [];
+let failed = 0;
+const check = (name, ok, seen = "") => { if (!ok) failed++; lines.push(`| ${name} | ${ok ? "pass" : "**FAIL**"} | ${String(seen).replace(/\|/g, "/").slice(0, 200)} |`); console.log((ok ? "pass " : "FAIL ") + name + (seen !== "" ? "  (" + seen + ")" : "")); };
+
+(async () => {
+  const browser = await chromium.launch();
+  const url = "file://" + path.join(DIR, "index.html");
+  const errors = [];
+  const open = async (opts, night) => {
+    const ctx = await browser.newContext({ colorScheme: night ? "dark" : "light", ...opts });
+    const page = await ctx.newPage();
+    page.on("pageerror", (e) => errors.push(String(e)));
+    page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+    await page.goto(url);
+    await page.waitForSelector(".mapstrip, .chips");
+    return [ctx, page];
+  };
+  const focus = (page, f) => page.evaluate((x) => window.__focus(x), f);
+
+  // Desktop
+  for (const [name, vp] of [["desktop", { width: 1440, height: 900 }], ["laptop", { width: 1024, height: 700 }]]) {
+    const [ctx, page] = await open({ viewport: vp });
+    const bar = await page.$eval(".mapstrip", (e) => { const r = e.getBoundingClientRect(); return [Math.round(r.bottom), Math.round(r.height), innerHeight]; });
+    check(`${name}: strip at the bottom of the screen`, Math.abs(bar[0] - bar[2]) <= 1, bar.join(" / "));
+    check(`${name}: strip closed by default is one bar`, bar[1] <= 60, bar[1]);
+    check(`${name}: nothing open says what to do`, (await page.textContent(".mapbar")).includes("Open a Group, Set or funnel"));
+    await focus(page, { kind: "set", id: "t:B2", name: "", up: [] });
+    const line = await page.$$eval(".mapline .mapnode", (n) => n.map((x) => [x.textContent, x.className]));
+    check(`${name}: closed bar shows the chain`, line.some(([t, c]) => c.includes("on") && t.includes("B2")), line.map((x) => x[0]).join(" · "));
+    const spill = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    check(`${name}: no sideways scroll`, spill <= 0, spill);
+    await page.screenshot({ path: path.join(DIR, `${name}_closed.png`) });
+    await page.click(".mapctl button[aria-expanded]");
+    await page.waitForSelector(".mapboard [data-node]");
+    const cols = await page.$$eval(".mapcolumn", (c) => c.map((x) => x.querySelectorAll("[data-node], .own").length));
+    check(`${name}: open shows four columns`, cols.length === 4, cols.join(","));
+    const paths = await page.$$eval(".maplinks path.lit", (p) => p.length);
+    check(`${name}: links drawn`, paths > 0, paths);
+    const nodeBox = await page.$$eval(".mapboard [data-node]", (n) => n.every((x) => x.getBoundingClientRect().height >= 32));
+    check(`${name}: boxes at least 32px tall`, nodeBox);
+    const off = await page.$$eval(".mapline .mapnode, .mapctl button", (n) => n.filter((x) => { const r = x.getBoundingClientRect(); return r.right > innerWidth + 1 || r.left < -1; }).length);
+    check(`${name}: bar controls on screen`, off === 0, off);
+    await page.screenshot({ path: path.join(DIR, `${name}_open.png`) });
+    // whole map
+    await page.click(".mapctl .mapbtn:not(.icon)");
+    const all = await page.$$eval(".mapboard [data-node]", (n) => n.length);
+    check(`${name}: Whole map shows every provided item`, all >= 18 + 19 + 11, all);
+    await page.screenshot({ path: path.join(DIR, `${name}_whole.png`) });
+    await page.click(".mapctl .mapbtn:not(.icon)");
+    // a click on a Group opens it in Canvas
+    await page.click(".mapboard [data-node^='g:']");
+    const hash = await page.evaluate(() => location.hash);
+    check(`${name}: clicking a Group opens it in Canvas`, hash.startsWith("#canvas/groups/starter:"), hash);
+    // a signal shows what uses it, without leaving
+    await page.evaluate(() => { location.hash = ""; });
+    await page.click(".mapboard [data-node^='s:']");
+    const centre = await page.$eval(".mapboard .mapnode.on", (n) => n.dataset.node);
+    check(`${name}: clicking a signal centres the map on it`, centre && centre.startsWith("s:"), centre);
+    // your own Set: by name, built from a provided Group and your own one
+    await focus(page, { kind: "set", id: null, name: "My pullback", up: ["g:trend", { name: "My dip v2" }, "s:rsi.level"] });
+    const own = await page.$$eval(".mapboard .mapnode", (n) => n.map((x) => x.textContent));
+    check(`${name}: your own Set shown with what it's built from`, own.includes("My pullback") && own.includes("My dip v2") && own.includes("Trend"), own.slice(0, 8).join(" · "));
+    // remembered
+    const kept = await page.evaluate(() => localStorage.getItem("mn_canvas_map"));
+    check(`${name}: open/closed remembered`, kept && kept.includes('"open":true'), kept);
+    // resize by keyboard
+    const h0 = await page.$eval(".mapbody", (e) => e.getBoundingClientRect().height);
+    await page.focus(".mapgrip"); await page.keyboard.press("ArrowUp");
+    const h1 = await page.$eval(".mapbody", (e) => e.getBoundingClientRect().height);
+    check(`${name}: taller with the grip (keyboard)`, h1 > h0, `${h0} → ${h1}`);
+    await ctx.close();
+  }
+  // night
+  {
+    const [ctx, page] = await open({ viewport: { width: 1440, height: 900 } }, true);
+    await page.evaluate(() => document.documentElement.classList.add("night"));
+    await focus(page, { kind: "funnel", id: "f:crypto-pullback", name: "", up: [] });
+    await page.click(".mapctl button[aria-expanded]");
+    await page.waitForSelector(".mapboard [data-node]");
+    await page.screenshot({ path: path.join(DIR, "desktop_night_open.png") });
+    await ctx.close();
+  }
+  // Phones
+  for (const [name, dev] of [["iphone13", devices["iPhone 13"]], ["iphone13_landscape", devices["iPhone 13 landscape"]],
+    ["iphoneSE", devices["iPhone SE"]], ["iphoneSE_landscape", devices["iPhone SE landscape"]]]) {
+    const [ctx, page] = await open(dev);
+    const shown = await page.$eval(".mapstrip", (e) => getComputedStyle(e).display);
+    check(`${name}: no strip`, shown === "none", shown);
+    check(`${name}: no Show on map before anything is open`, !(await page.$(".mapphone")));
+    await focus(page, { kind: "set", id: "t:B2", name: "", up: [] });
+    const btn = await page.$eval(".mapphone", (e) => { const r = e.getBoundingClientRect(); return [Math.round(r.height), Math.round(r.right), innerWidth]; });
+    check(`${name}: Show on map button on screen`, btn[1] <= btn[2] && btn[0] >= 36, btn.join(" / "));
+    await page.tap(".mapphone");
+    await page.waitForSelector(".mapfull .mapnode");
+    const full = await page.$eval(".mapfull", (e) => { const r = e.getBoundingClientRect(); return [r.width, innerWidth, e.scrollWidth - e.clientWidth]; });
+    check(`${name}: full screen, no sideways scroll`, Math.abs(full[0] - full[1]) <= 1 && full[2] <= 0, full.join(" / "));
+    const tall = await page.$$eval(".mapfull .mapnode, .mapfull .ghost", (n) => n.filter((x) => x.getBoundingClientRect().height < 40).length);
+    check(`${name}: tap targets at least 40px`, tall === 0, tall);
+    await page.screenshot({ path: path.join(DIR, `${name}_map.png`), fullPage: false });
+    await page.tap(".mapfullhead .ghost");
+    check(`${name}: Back closes it`, !(await page.$(".mapfull .mapnode")));
+    await page.screenshot({ path: path.join(DIR, `${name}_button.png`) });
+    await ctx.close();
+  }
+  check("no page errors", errors.length === 0, errors.slice(0, 3).join(" ; "));
+  fs.writeFileSync(path.join(DIR, "report.md"), "| Check | Result | Seen |\n|---|---|---|\n" + lines.join("\n") + "\n");
+  await browser.close();
+  process.exit(failed ? 1 : 0);
+})();
