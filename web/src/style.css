@@ -3565,11 +3565,11 @@ html.night .funbell.lit { background: rgba(224,165,38,.15); border-color: rgba(2
 .mapphonerow, .mapfull { display: none; }
 @media (max-width: 1023px) {   /* below 1024px the page menu sits at the bottom: the phone button instead */
   .mapstrip { display: none; }
-  .mapphonerow { display: flex; align-items: center; gap: 10px; margin: -8px 0 4px; min-height: 44px; }
+  .mapphonerow { display: flex; align-items: center; gap: 10px; margin: -8px 0 4px; height: 48px; }
   .mapphone { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; border-radius: 999px; padding: 6px 14px; flex: none;
     font-size: 13px; font-weight: 600; cursor: pointer; border: 1px solid var(--ang-border); background: var(--ang-surface); color: var(--ang-text); }
   .mapphone:disabled { cursor: default; color: var(--ang-muted); }
-  .mapphonewhy { font-size: 12.5px; color: var(--ang-muted); min-width: 0; }
+  .mapphonewhy { font-size: 12px; line-height: 1.25; color: var(--ang-muted); min-width: 0; }
   .mapcap { font-size: 13px; color: var(--ang-muted); margin: 0 0 8px; }
   .mapfull { display: block; position: fixed; inset: 0; z-index: 200; overflow: auto; background: var(--ang-page);
     padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
