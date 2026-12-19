@@ -37,7 +37,7 @@ jobs:
           code=$?
           set -e
           echo "exit=$code" >> out/tests.txt
-          tail -40 out/tests.txt >> "$GITHUB_STEP_SUMMARY"
+          tail -40 out/tests.txt | tee -a "$GITHUB_STEP_SUMMARY"   # in the log too: the summary isn't readable from the API
           exit $code
       - name: Save to reports branch
         if: always() && inputs.publish
