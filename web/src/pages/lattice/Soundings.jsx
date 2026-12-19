@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import * as LightweightCharts from "lightweight-charts";
 import { T, lang } from "../../lib/i18n.js";
 import { call } from "../../lib/service.js";
+import { reportFocus } from "../../lib/mapfocus.js";
 import ClassicComponent from "../../components/ClassicComponent.jsx";
 import Icon, { Glyphs } from "../../components/Icon.jsx";
 import Markdown from "../../components/Markdown.jsx";
@@ -15,6 +16,7 @@ if (typeof window !== "undefined" && !window.LightweightCharts) window.Lightweig
 const bold = (s) => String(s || "").split(/<\/?b>/).map((x, i) => (i % 2 ? <b key={i}>{x}</b> : <Glyphs key={i} text={x} />));
 
 export default function Soundings() {
+  useEffect(() => { reportFocus(null); }, []);   // 🗺️ nothing for the map strip to follow here
   const [market, setMarket] = useState("crypto");
   const [tab, setTab] = useState("chart");
   const [rep, setRep] = useState(null);

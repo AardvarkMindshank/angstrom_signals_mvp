@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import { mapId, reportFocus } from "../../lib/mapfocus.js";
 import { T, lang } from "../../lib/i18n.js";
 import { call } from "../../lib/service.js";
 import ClassicComponent from "../../components/ClassicComponent.jsx";
@@ -30,6 +31,7 @@ export default function Prism() {
     } catch (e) { setErr(T("Radar isn't reachable just now. Please try again in a minute.")); }
   }, []);
   useEffect(() => { load(); }, [load]);
+  useEffect(() => { if (got) focusScan(got); }, [got]);
 
   const onTrigger = async (name, value) => {
     if (name !== "action") return;
@@ -79,7 +81,7 @@ export default function Prism() {
           {busy ? <><Icon n="hourglass" size={15} /> {busy}</> : flash[1]}
         </p>
       )}
-      <div className={busy ? "prismbusy" : ""}>
+      <div className={busy ? "prismbusy" : ""} onClickCapture={() => setTimeout(() => focusScan(got), 0)} onKeyUpCapture={() => setTimeout(() => focusScan(got), 0)}>
         <ClassicComponent fn={prismBoard} css={prismCss} data={got.board} onTrigger={onTrigger} className="prismboard" />
       </div>
       {hist && <History key={hist} scan={hist} onClose={() => { setHist(kept.history = null); load(); }} />}
@@ -177,4 +179,13 @@ function History({ scan, onClose }) {
       )}
     </section>
   );
+}
+
+// 🗺️ The map strip follows the scan you select: its Set (MarketNavi's by key, your own by name)
+function focusScan(got) {
+  const sel = typeof window !== "undefined" && window.__prismSel;
+  const s = sel && got && got.board && (got.board.scans || []).find((x) => x.id === sel);
+  if (!s) { reportFocus(null); return; }
+  const id = mapId(s.set_key);
+  reportFocus({ kind: "set", id, name: id ? "" : s.name || "", up: [] });
 }

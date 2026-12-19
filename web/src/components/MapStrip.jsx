@@ -1,0 +1,283 @@
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import Icon from "./Icon.jsx";
+import { T, lang } from "../lib/i18n.js";
+import { call } from "../lib/service.js";
+import { onFocus, openFromMap, readFocus } from "../lib/mapfocus.js";
+
+// 🗺️ The signal map along the bottom of Canvas (Angus, 19 Dec 2026: "will transform the usability of Canvas").
+// Wide screens: a strip that stays at the bottom of every Canvas section. Closed, it shows the open item's chain on
+// one line (signals → Groups → Sets → funnels); open, the chain with its links, or the whole map. It follows what
+// Canvas has open (lib/mapfocus.js), and a click on a Group, Set or funnel opens it in Canvas.
+// Phones: no strip; "Show on map" opens the chain full screen (MapButton).
+const COLS = [["s:", "signal", () => T("Signals")], ["g:", "blocks", () => T("Groups")], ["t:", "workflow", () => T("Sets")], ["f:", "funnel", () => T("Funnels")]];
+const KIND_COL = { signal: "s:", group: "g:", set: "t:", funnel: "f:" };
+const KEY = "mn_canvas_map";
+const readPrefs = () => { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { return {}; } };
+const savePrefs = (p) => { try { localStorage.setItem(KEY, JSON.stringify({ ...readPrefs(), ...p })); } catch (e) { /* private window */ } };
+
+let cache = null;
+const loadMap = () => (cache = cache || call(`/lattice/map?lang=${lang}`).then((d) => {
+  const byId = {}, ups = {}, downs = {};
+  [...d.signals, ...d.groups, ...d.sets, ...d.funnels].forEach((n) => { byId[n.id] = n; });
+  d.edges.forEach(([a, b]) => { (downs[a] = downs[a] || []).push(b); (ups[b] = ups[b] || []).push(a); });
+  return { ...d, byId, ups, downs };
+}).catch((e) => { cache = null; throw e; }));
+
+// The chain around what is open: everything it is built from, and everything built on it
+function chainOf(M, focus) {
+  if (!M || !focus) return null;
+  const centre = focus.id && M.byId[focus.id] ? focus.id : "me";
+  const keep = new Set([centre]), own = [];
+  const walk = (start, links) => {
+    const todo = [...start];
+    while (todo.length) {
+      const id = todo.pop();
+      (links[id] || []).forEach((n) => { if (!keep.has(n)) { keep.add(n); todo.push(n); } });
+    }
+  };
+  if (centre === "me") {
+    const up = [];
+    (focus.up || []).forEach((u) => { if (typeof u === "string") { if (M.byId[u]) { keep.add(u); up.push(u); } } else if (u && u.name) own.push(u.name); });
+    walk(up, M.ups);
+  } else {
+    walk([centre], M.ups);
+    walk([centre], M.downs);
+  }
+  const edges = M.edges.filter(([a, b]) => keep.has(a) && keep.has(b));
+  if (centre === "me") (focus.up || []).forEach((u) => { if (typeof u === "string" && M.byId[u]) edges.push([u, "me"]); });
+  return { centre, keep, own, edges };
+}
+
+function nameOf(M, id, focus) {
+  if (id === "me") return focus.name || (focus.kind === "group" ? T("New Group") : focus.kind === "set" ? T("New Set") : T("Your item"));
+  const n = M.byId[id];
+  return n ? (id.startsWith("t:") && n.key ? `${n.name} (${n.key})` : n.name) : id;
+}
+
+export function useMapFocus() {
+  const [focus, setFocus] = useState(readFocus);
+  useEffect(() => onFocus(setFocus), []);
+  return focus;
+}
+
+function useMap() {
+  const [M, setM] = useState(null);
+  const [err, setErr] = useState(false);
+  useEffect(() => { loadMap().then(setM).catch(() => setErr(true)); }, []);
+  return [M, err];
+}
+
+const go = openFromMap;
+
+// One line: the names in each column, fewer as space runs out (never cut): 2 per column, then 1, then only the open
+// item's name with a count for the other columns (UI review, 19 Dec 2026)
+function Line({ M, focus, chain, onPick }) {
+  const box = useRef(null);
+  const [level, setLevel] = useState(0);
+  const parts = COLS.map(([p, , title]) => {
+    const ids = [...chain.keep].filter((id) => (id === "me" ? KIND_COL[focus.kind] === p : id.startsWith(p)));
+    const owns = p === KIND_COL[focus.kind === "funnel" ? "set" : focus.kind === "set" ? "group" : "x"] ? chain.own : [];
+    return [p, ids, owns, title];
+  }).filter(([, ids, owns]) => ids.length || owns.length);
+  useLayoutEffect(() => { setLevel(0); }, [chain]);
+  useLayoutEffect(() => {                               // after each draw: still too wide? show fewer names
+    const el = box.current;
+    if (el && el.scrollWidth > el.clientWidth + 1 && level < 3) setLevel(level + 1);
+  });
+  useEffect(() => {                                     // a wider or narrower bar starts again from the most names
+    const el = box.current;
+    if (!el) return undefined;
+    let w = el.clientWidth;
+    const ro = new ResizeObserver(() => { if (Math.abs(el.clientWidth - w) > 1) { w = el.clientWidth; setLevel(0); } });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const cap = level === 0 ? 2 : 1;
+  return (
+    <span className="mapline" ref={box}>
+      {parts.map(([p, ids, owns, title], i) => {
+        const centre = ids.includes(chain.centre);
+        const names = [...ids.map((id) => [id, nameOf(M, id, focus)]), ...owns.map((n) => [null, n])];
+        const shown = level >= 2 && !centre ? [] : centre && level >= 2 ? names.filter(([id]) => id === chain.centre) : names.slice(0, cap);
+        const more = names.length - shown.length;
+        return (
+          <React.Fragment key={p}>
+            {i > 0 && <Icon n="chevron-right" size={14} className="mapsep" />}
+            <span className="mapcol">
+              {shown.map(([id, n]) => (id
+                ? <button key={id} type="button" className={"mapnode" + (id === chain.centre ? " on" : "") + (level === 3 && id === chain.centre ? " fit" : "")} title={n}
+                  onClick={(e) => { e.stopPropagation(); onPick(id); }}>{n}</button>
+                : <span key={n} className="mapnode own" title={T("Yours: open it from the Open menu")}>{n}</span>))}
+              {more > 0 && <span className="mapmore" title={names.slice(shown.length).map(([, n]) => n).join(", ")}>
+                {shown.length ? `+${more}` : `${title()} ${more}`}</span>}
+            </span>
+          </React.Fragment>
+        );
+      })}
+    </span>
+  );
+}
+
+// Columns of boxes with the links drawn between them
+function Board({ M, focus, chain, whole, onPick }) {
+  const box = useRef(null);
+  const [paths, setPaths] = useState([]);
+  const ids = (p) => {
+    const all = whole ? [...M.signals.filter((s) => s.used), ...M.groups, ...M.sets, ...M.funnels].map((n) => n.id) : [...chain.keep];
+    const out = all.filter((id) => id !== "me" && id.startsWith(p));
+    if (chain && chain.centre === "me" && KIND_COL[focus.kind] === p) out.unshift("me");
+    return out;
+  };
+  const edges = whole ? M.edges : chain.edges;
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return undefined;
+    const draw = () => {
+      const r0 = el.getBoundingClientRect();
+      const at = {};
+      el.querySelectorAll("[data-node]").forEach((b) => { const r = b.getBoundingClientRect(); at[b.dataset.node] = [r.left - r0.left + el.scrollLeft, r.right - r0.left + el.scrollLeft, (r.top + r.bottom) / 2 - r0.top + el.scrollTop]; });
+      setPaths(edges.filter(([a, b]) => at[a] && at[b]).map(([a, b]) => {
+        const [, x1, y1] = at[a], [x2, , y2] = at[b], mid = (x1 + x2) / 2;
+        const lit = chain && chain.keep.has(a) && chain.keep.has(b);
+        return [`${a}>${b}`, `M${x1},${y1} C${mid},${y1} ${mid},${y2} ${x2},${y2}`, lit];
+      }));
+    };
+    draw();
+    const ro = new ResizeObserver(draw);
+    ro.observe(el);
+    el.addEventListener("scroll", draw, { passive: true });
+    return () => { ro.disconnect(); el.removeEventListener("scroll", draw); };
+  }, [M, chain, whole, focus]);
+  return (
+    <div className="mapboard" ref={box}>
+      <svg className="maplinks" aria-hidden="true">
+        {paths.map(([k, d, lit], i) => <path key={k + i} d={d} className={lit ? "lit" : ""} />)}
+      </svg>
+      {COLS.map(([p, icon, title]) => {
+        const list = ids(p);
+        const owns = !whole && p === KIND_COL[focus.kind === "funnel" ? "set" : focus.kind === "set" ? "group" : "x"] ? chain.own : [];
+        return (
+          <div key={p} className="mapcolumn">
+            <div className="maphead"><Icon n={icon} size={14} /> {title()} <span className="mapcount">{list.length + owns.length}</span></div>
+            {list.map((id) => (
+              <button key={id} type="button" data-node={id} title={M.byId[id] ? [nameOf(M, id, focus), M.byId[id].question || M.byId[id].cat].filter(Boolean).join(" · ") : ""}
+                className={"mapnode" + (chain && id === chain.centre ? " on" : chain && chain.keep.has(id) ? " in" : "")}
+                onClick={() => onPick(id)}>{nameOf(M, id, focus)}</button>
+            ))}
+            {owns.map((n) => <span key={n} className="mapnode own" title={T("Yours: open it from the Open menu")}>{n}</span>)}
+            {!list.length && !owns.length && <span className="mapnone">{T("None")}</span>}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function usePick(focus) {
+  // A signal has no page: picking one shows what uses it, here only. Anything else opens in Canvas.
+  const [local, setLocal] = useState(null);
+  useEffect(() => { setLocal(null); }, [focus]);
+  const pick = (id) => { if (id === "me") return; if (id.startsWith("s:")) setLocal({ kind: "signal", id, name: "" }); else { setLocal(null); go(id); } };
+  return [local || focus, pick];
+}
+
+export default function MapStrip() {
+  const outer = useMapFocus();
+  const [focus, pick] = usePick(outer);
+  const [M, err] = useMap();
+  const prefs = useMemo(readPrefs, []);
+  const [open, setOpen] = useState(!!prefs.open);
+  const [whole, setWhole] = useState(false);
+  const [h, setH] = useState(Math.max(180, Math.min(prefs.h || 300, 640)));
+  const chain = useMemo(() => chainOf(M, focus), [M, focus]);
+  const toggle = () => { setOpen((o) => { savePrefs({ open: !o }); return !o; }); };
+  const drag = (e) => {
+    e.preventDefault();
+    const y0 = e.clientY, h0 = h;
+    let last = h0;
+    const move = (ev) => { last = Math.max(160, Math.min(window.innerHeight * 0.7, h0 + (y0 - ev.clientY))); setH(last); };
+    const up = () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); savePrefs({ h: Math.round(last) }); };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+  };
+  const nudge = (e) => {
+    if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+    e.preventDefault();
+    const n = Math.max(160, Math.min(window.innerHeight * 0.7, h + (e.key === "ArrowUp" ? 40 : -40)));
+    setH(n); savePrefs({ h: Math.round(n) });
+  };
+  return (
+    <section className={"mapstrip" + (open ? " open" : "")} aria-label={T("Map")}>
+      {open && <div className="mapgrip" role="separator" aria-orientation="horizontal" aria-label={T("Drag to make the map taller or shorter")}
+        title={T("Drag to make the map taller or shorter")} tabIndex={0} onPointerDown={drag} onKeyDown={nudge}><Icon n="grip-horizontal" size={16} /></div>}
+      <div className="mapbar" onClick={toggle}>
+        <span className="maptitle"><Icon n="map" size={16} /> {T("Map")}</span>
+        {err ? <span className="mapnone">{T("The map isn't reachable just now.")}</span>
+          : !M ? <span className="mapnone">{T("Loading…")}</span>
+          : chain ? (open ? <span className="mapnone" /> : <Line M={M} focus={focus} chain={chain} onPick={pick} />)
+          : <span className="mapnone">{T("Open a Group, Set or funnel to see what it is built from and what uses it.")}</span>}
+        <span className="mapctl" onClick={(e) => e.stopPropagation()}>
+          {open && <button type="button" className={"ghost mapbtn mapwhole" + (whole || !chain ? " on" : "")} aria-pressed={whole || !chain} disabled={!chain}
+            onClick={() => setWhole((w) => !w)}
+            title={!chain ? T("Showing the whole map: open a Group, Set or funnel to see only what is linked to it")
+              : whole ? T("Show only what is linked to the open item") : T("Show every provided Group, Set and funnel")}>
+            <Icon n={whole || !chain ? "minimize-2" : "maximize-2"} size={15} /> {whole || !chain ? T("Linked only") : T("Whole map")}</button>}
+          <button type="button" className="ghost icon mapbtn" onClick={toggle} aria-expanded={open}
+            aria-label={open ? T("Close the map") : T("Open the map")} title={open ? T("Close the map") : T("Open the map")}>
+            <Icon n={open ? "chevron-down" : "chevron-up"} size={16} /></button>
+        </span>
+      </div>
+      {open && M && <div className="mapbody" style={{ height: h }}><Board M={M} focus={focus || {}} chain={chain} whole={whole || !chain} onPick={pick} /></div>}
+    </section>
+  );
+}
+
+// Phones: the same chain, full screen, from a "Show on map" button
+export function MapButton() {
+  const outer = useMapFocus();
+  const [shown, setShown] = useState(false);
+  const [M, err] = useMap();
+  const [focus, pick] = usePick(outer);
+  const chain = useMemo(() => chainOf(M, focus), [M, focus]);
+  useEffect(() => {
+    if (!shown) return undefined;
+    const esc = (e) => { if (e.key === "Escape") setShown(false); };
+    window.addEventListener("keydown", esc);
+    return () => window.removeEventListener("keydown", esc);
+  }, [shown]);
+  return (
+    <>
+      <button type="button" className="ghost mapphone" disabled={!outer} onClick={() => setShown(true)}
+        title={outer ? T("See what the open item is built from and what uses it") : T("Open a Group, Set or funnel to see it on the map")}>
+        <Icon n="map" size={16} /> {T("Show on map")}</button>
+      {!outer && <span className="mapphonewhy">{T("Open a Group, Set or funnel to see it on the map")}</span>}
+      {shown && (
+        <div className="mapfull" role="dialog" aria-modal="true" aria-label={T("Map")}>
+          <div className="mapfullhead">
+            <button type="button" className="ghost" onClick={() => setShown(false)}><Icon n="arrow-left" size={16} /> {T("Back")}</button>
+            <span className="maptitle"><Icon n="map" size={16} /> {T("Map")}</span>
+          </div>
+          <p className="mapcap">{T("Tap a Group, Set or funnel to open it; tap a signal to see what uses it.")}</p>
+          {err ? <p className="note bad">{T("The map isn't reachable just now.")}</p>
+            : !M || !chain ? <p className="muted">{T("Loading…")}</p>
+            : COLS.map(([p, icon, title]) => {
+              const list = [...chain.keep].filter((id) => (id === "me" ? KIND_COL[focus.kind] === p : id.startsWith(p)));
+              const owns = p === KIND_COL[focus.kind === "funnel" ? "set" : focus.kind === "set" ? "group" : "x"] ? chain.own : [];
+              if (!list.length && !owns.length) return null;
+              return (
+                <div key={p} className="mapstack">
+                  <div className="maphead"><Icon n={icon} size={14} /> {title()} <span className="mapcount">{list.length + owns.length}</span></div>
+                  <div className="mapwrap">
+                    {list.map((id) => <button key={id} type="button" className={"mapnode" + (id === chain.centre ? " on" : " in")}
+                      title={M.byId[id] ? [nameOf(M, id, focus), M.byId[id].question || M.byId[id].cat].filter(Boolean).join(" · ") : ""}
+                      onClick={() => { if (!id.startsWith("s:") && id !== "me") setShown(false); pick(id); }}>{nameOf(M, id, focus)}</button>)}
+                    {owns.map((n) => <span key={n} className="mapnode own" title={T("Yours: open it from the Open menu")}>{n}</span>)}
+                  </div>
+                </div>
+              );
+            })}
+        </div>
+      )}
+    </>
+  );
+}

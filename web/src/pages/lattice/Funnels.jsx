@@ -3,6 +3,7 @@ import { T, lang } from "../../lib/i18n.js";
 import { call } from "../../lib/service.js";
 import ClassicComponent from "../../components/ClassicComponent.jsx";
 import Icon from "../../components/Icon.jsx";
+import { mapId, reportFocus } from "../../lib/mapfocus.js";
 import { marketLabel } from "../../lib/markets.js";
 import funnelStages, { css as funnelCss } from "../../generated/funnel_stages.js";
 
@@ -14,7 +15,7 @@ const readDraft = (id) => { try { return JSON.parse(window.localStorage.getItem(
 const writeDraft = (id, f) => { try { if (f) window.localStorage.setItem(draftKey(id), JSON.stringify({ f, at: Date.now() })); else window.localStorage.removeItem(draftKey(id)); } catch (e) { /* private window */ } };
 const NOTE = () => T("Candidate means an asset matches your selected conditions. It is not a recommendation to trade.");
 
-export default function Funnels() {
+export default function Funnels({ start }) {
   const [list, setList] = useState(null);
   const [pick, setPick] = useState("");
   const [err, setErr] = useState("");
@@ -26,7 +27,17 @@ export default function Funnels() {
       setPick((p) => (want && keys.includes(want) ? want : keys.includes(p) ? p : keys[0]));
     } catch (e) { setErr(T("Funnels aren't reachable just now. Please try again in a minute.")); }
   }, []);
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => { load(start); }, [load, start]);   // #canvas/funnels/<key>: opened from the map strip
+  useEffect(() => {                                     // the map strip asks for the funnel already in the address
+    const h = (e) => { if (e.detail.section === "funnels") load(e.detail.key); };
+    window.addEventListener("mn-map-open", h);
+    return () => window.removeEventListener("mn-map-open", h);
+  }, [load]);
+  useEffect(() => {                                     // 🗺️ the map strip follows the funnel you open
+    if (!list || !pick) return;
+    const own = list.own.find((x) => x.key === pick);
+    if (!own) reportFocus({ kind: "funnel", id: mapId(pick), name: "", up: [] });
+  }, [list, pick]);
   if (err) return <p className="note bad" style={{ marginTop: 16 }}>{err}</p>;
   if (!list) return <div className="empty" style={{ height: 300, marginTop: 16 }}>{T("Loading…")}</div>;
   const mine = list.own.find((x) => x.key === pick);
@@ -153,6 +164,13 @@ function Editor({ id, count, limit, onSaved, onDeleted, opener }) {
       setF(r.funnel);
     } catch (e) { setMsg(["error", T("That didn't work just now. Please try again.")]); }
   };
+  useEffect(() => {                                     // 🗺️ your own funnel on the map strip: by its stages' Sets
+    if (!f) return;
+    reportFocus({ kind: "funnel", id: null, name: f.name || "", up: (f.stages || []).map((st) => {
+      const pv = st.set_source && st.set_source.provided;
+      return (pv && mapId(pv)) || { name: st.label || "" };
+    }) });
+  }, [f]);
   const onTrigger = (name, value) => { if (name === "action") { try { apply(JSON.parse(value)); } catch (e) { /* not JSON */ } } };
   const set = (k, v) => setF((x) => ({ ...x, [k]: v }));
   const alerts = (f && f.alerts) || { in_app: true, email: false };
