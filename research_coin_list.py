@@ -75,15 +75,17 @@ SYMBOL_MAP = [
     ("ANY", "MULTI", 1.0, "2022-01-01"),       # Anyswap rebrand to Multichain, same balance
     ("NPXS", "PUNDIX", 1000.0, "2021-04-06"),  # 1,000 NPXS = 1 PUNDIX
     ("NANO", "XNO", 1.0, "2021-11-01"),        # Nano ticker change, same balance
+    ("GXS", "REI", 0.1, "2022-05-04"),         # 1 GXS = 10 REI (GXChain to REI Network)
     ("BZRX", "OOKI", 0.1, "2021-12-20"),       # 1 BZRX = 10 OOKI
     ("EPS", "EPX", 1 / 88, "2022-04-01"),      # 1 EPS = 88 EPX
-    ("BTT", "BTTC", 1000.0, "2022-02-15"),     # 1,000 BTTOLD = 1 new BTT, traded on Binance as BTTC
+    ("BTT", "BTTC", 0.001, "2022-02-15"),      # 1 BTTOLD = 1,000 new BTT, traded on Binance as BTTC
     ("MFT", "HIFI", 100.0, "2023-02-22"),      # 100 MFT = 1 HIFI
     ("COCOS", "COMBO", 1.0, "2023-02-20"),     # Cocos-BCX rebrand to COMBO
     ("MC", "BEAMX", 0.01, "2023-11-14"),       # 1 MC = 100 BEAMX
     ("TOMO", "VIC", 1.0, "2023-12-07"),        # TomoChain rebrand to Viction, same balance
     ("GAL", "G", 1 / 60, "2024-07-19"),        # 1 GAL = 60 G
     ("RNDR", "RENDER", 1.0, "2024-07-27"),     # Render ticker change, same balance
+    ("FRONT", "SLF", 1.0, "2024-08-30"),       # Frontier rebrand to Self Chain, 1 FRONT = 1 SLF
     ("MATIC", "POL", 1.0, "2024-09-13"),       # 1 MATIC = 1 POL
     # redenominations under the same ticker (the day is the first close in new units, seen in the archive)
     ("COCOS", "COCOS", 1000.0, "2021-01-23"),  # 1,000 old = 1 new
@@ -103,6 +105,8 @@ SYMBOL_SOURCES = {
     "BTT": "https://webdev.bittorrent.com/blog/2022/03/17/important-information-about-the-btt-redenomination-plan-swap-from-bttold-to-btt",
     "XZC": "https://firo.org/2020/11/30/rebrand-is-live.html",
     "STRAX": "https://www.binance.com/en/support/announcement/033618992939455aa64fd113a2c1e76f",
+    "GXS": "https://www.binance.com/en/support/announcement/bdfb52830f2f4bfcba496f3f92876b5c",
+    "FRONT": "https://www.binance.com/en/support/articles/3ab5488a00e04d4fb338c77ea28326a8",
     "BZRX": "https://ooki.gitbook.io/ooki/tokenomics/token-migration",
     "EPS": "https://docs.ellipsis.finance/ellipsis-2.0/migrating-eps-to-epx",
     "MFT": "https://www.kucoin.com/announcement/en-kucoin-will-support-the-mainframe-mft-token-swap-from-mft-to-hifi-20230221",
@@ -119,6 +123,8 @@ SYMBOL_SOURCES = {
 # under PHB (the Nov 2021 swap, ratio unconfirmed, so kept as two coins). KEEP and NU merged into T, and AGIX and
 # OCEAN into FET: two coins became one, so the merged coin keeps only its own history (the old ones end on their last
 # trading day, given in the file's "coins" section).
+# The reason given when a merged coin leaves the list (its value carried on in the other coin).
+MERGED = {"KEEP": "T", "NU": "T", "AGIX": "FET", "OCEAN": "FET"}
 SPLITS = {"LUNA": "2022-05-28", "PHB": "2021-11-05"}
 MAX_PAUSE = 21                                            # longest swap pause (days) that rule 4 lets through
 
@@ -292,6 +298,7 @@ def daily_table(daily: dict[str, pd.DataFrame]) -> tuple[dict, pd.Series]:
             by_day[row[0]] = row if prev is None or row[2] > prev[2] else prev
         c["usdt"] = list(by_day.values())
         c["pause"] = pause_days(c["usdt"], c["bases"])
+        c["swap_edges"] = swap_edges(c["usdt"], c["bases"])
     return coins, btc
 
 
@@ -305,6 +312,20 @@ def pause_days(usdt: list, bases: set) -> set:
         if 0 < gap <= MAX_PAUSE and (prev[4] != cur[4] or any(prev[0] - pd.Timedelta(days=3) <= w
                                                                 <= cur[0] + pd.Timedelta(days=3) for w in same)):
             out.update(prev[0] + pd.Timedelta(days=k) for k in range(1, gap + 1))
+    return out
+
+
+def swap_edges(usdt: list, bases: set) -> set:
+    """The last day on the old pair and the first day on the new one around a ticker change or a redenomination:
+    trading stops and starts part-way through these days, so the hourly check leaves them out (rule 4 does not)."""
+    same = [pd.Timestamp(when, tz="UTC") for old, new, _per, when in SYMBOL_MAP if old == new and old in bases]
+    out = set()
+    for prev, cur in zip(usdt, usdt[1:]):
+        gap = (cur[0] - prev[0]).days - 1
+        moved = prev[4] != cur[4]
+        near = any(prev[0] - pd.Timedelta(days=3) <= w <= cur[0] + pd.Timedelta(days=3) for w in same)
+        if 0 <= gap <= MAX_PAUSE and (moved or (gap > 0 and near)):
+            out.update({prev[0], cur[0]})
     return out
 
 
@@ -322,7 +343,8 @@ def month_list(coins: dict, month: pd.Timestamp, bases: set, hourly_check, previ
             continue
         usdt = [u for u in c["usdt"] if u[0] <= last]
         if not usdt or usdt[-1][0] != last or usdt[-1][2] <= 0:
-            why_out[ident] = "rule 1: no USDT trade on the last day"
+            why_out[ident] = ("merged into " + MERGED[ident] if ident in MERGED and usdt and usdt[-1][0] < last
+                              else "rule 1: no USDT trade on the last day")
             continue
         if ident != "BTC" and sum(1 for d in c["days"] if d <= last) < MIN_DAYS:
             why_out[ident] = "rule 2: under 200 days"
@@ -346,7 +368,7 @@ def month_list(coins: dict, month: pd.Timestamp, bases: set, hourly_check, previ
         if len(picked) >= TOP:
             why_out.setdefault(ident, "outside the top 100")
             continue
-        got = hourly_check(recent, month, coins[ident].get("pause", set()))
+        got = hourly_check(recent, month, coins[ident].get("pause", set()) | coins[ident].get("swap_edges", set()))
         if not isinstance(got, dict):
             got = {"quiet": got, "p10": None, "counted": HOURS if got is not None else 0}
         quiet, p10 = got["quiet"], got["p10"]

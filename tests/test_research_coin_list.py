@@ -253,3 +253,33 @@ def test_a_likely_missing_rename_is_reported():
     first = {"NEWXUSDT": pd.Timestamp("2020-12-20", tz="UTC"), "FARUSDT": pd.Timestamp("2020-06-01", tz="UTC")}
     got = rc.rename_candidates(lists, coins, first)
     assert got == [{"month": "2021-01", "coin": "OLDX", "last_day": "2020-12-15", "new_pairs": ["NEWXUSDT"]}]
+
+
+def test_the_switch_days_are_left_out_of_the_hourly_check(monkeypatch):
+    monkeypatch.setattr(rc, "SYMBOL_MAP", rc.SYMBOL_MAP + [("OLDQ", "NEWQ", 1.0, "2020-12-29")])
+    daily = {"BTCUSDT": _frame("2019-01-01", 731, close=10_000),
+             "OLDQUSDT": _frame("2019-01-01", 727),                       # last day 27 Dec 2020
+             "NEWQUSDT": _frame("2020-12-29", 3)}                         # first day 29 Dec, after a 1-day pause
+    coins = _coins(daily)
+    edges = {pd.Timestamp(d, tz="UTC") for d in ("2020-12-27", "2020-12-29")}
+    assert coins["NEWQ"]["swap_edges"] == edges
+    seen = {}
+
+    def check(_pairs, _month, skip):
+        seen["skip"] = skip
+        return 0.0
+    rc.month_list(coins, MONTH, {"BTC"}, check)
+    assert edges <= seen["skip"] and pd.Timestamp("2020-12-28", tz="UTC") in seen["skip"]
+    assert not _coins({"BTCUSDT": _frame("2019-01-01", 731), "AAAUSDT": _frame("2019-01-01", 700)})["AAA"]["swap_edges"]   # no switch, no edges
+
+
+def test_a_merged_coin_says_where_it_went(monkeypatch):
+    monkeypatch.setattr(rc, "MERGED", {"AAA": "BBB"})
+    daily = {"BTCUSDT": _frame("2019-01-01", 731, close=10_000), "AAAUSDT": _frame("2019-01-01", 700)}
+    got = rc.month_list(_coins(daily), MONTH, {"BTC"}, _ok, previous={"BTC", "AAA"})
+    assert got["left"] == {"AAA": "merged into BBB"}
+
+
+def test_every_ratio_points_the_right_way():
+    per = {(o, n): r for o, n, r, _ in rc.SYMBOL_MAP}
+    assert per[("BTT", "BTTC")] == 0.001 and per[("GXS", "REI")] == 0.1 and per[("FRONT", "SLF")] == 1.0
