@@ -173,6 +173,20 @@ Changing a limit to make it safer takes effect at once; loosening it needs a fre
 
 ## 6. Platforms
 
+Angus's choice (19 Dec): move off eToro as the main platform (the 10% minimum stop and its costs). Platforms must
+serve the country the account holder lives in (decided by residence, not citizenship).
+- Shares, forex, commodities: **Interactive Brokers** (IBKR Pro; ask which IBKR company serves the holder's country of
+  residence and open with that one), Saxo the alternative. IBKR's paper account (free, once the live account is open and funded) is where
+  the ticket and George are tested. Its trading connection for individuals needs IBKR's gateway program running, with
+  a sign-in Angus approves in the IBKR app about once a day: the gateway runs inside the executor (section 7), the app
+  pushes "Approve IBKR on your phone" before it expires, stops live on IBKR so positions stay protected while signed
+  out, and automated modes pause and say why. Other members later would need MarketNavi registered with IBKR.
+- Crypto: an exchange confirmed to serve the holder's country (some countries block unlicensed exchanges); IBKR or
+  Saxo crypto if offered. Crypto shorts need futures where allowed.
+- eToro stays until the new accounts are open and tested; its demo is used first because its order code exists.
+- Not financial or tax advice: where money is held and when it is brought home is a question for a tax adviser.
+
+
 One profile per connected platform: closest stop allowed, stop and take-profit types, shorts, leverage, fees and
 funding, minimum size, and whether the app can place and close orders or only read. A setting says where each market
 is traded (a checkbox matrix of platforms × crypto / shares / commodities / forex, greyed where not offered, a star
@@ -272,8 +286,8 @@ call). Scored ideas count from 1 Jan 2027 (docs/workstreams/research.md).
 ## 10. Order of work
 
 1. The ticket (open, manage, close), insights, exit suggestions and its ways in, executing on the eToro demo.
-2. eToro real (after Angus's close test and the security review).
-3. The next platform.
+2. IBKR's paper account, then IBKR real (after the security review's conditions in section 7).
+3. A crypto exchange confirmed for the holder's country.
 4. The shared idea pipeline (funnels → candidates → plan → logged and scored), then Flotilla's lanes, Autopilot,
    FFS (on the eToro demo first). George's ideas use only tested funnels; the provided Sets are tested after the
    settings-model release.
