@@ -82,7 +82,7 @@ function Line({ M, focus, chain, onPick }) {
   useLayoutEffect(() => { setLevel(0); }, [chain]);
   useLayoutEffect(() => {                               // after each draw: still too wide? show fewer names
     const el = box.current;
-    if (el && el.scrollWidth > el.clientWidth + 1 && level < 2) setLevel(level + 1);
+    if (el && el.scrollWidth > el.clientWidth + 1 && level < 3) setLevel(level + 1);
   });
   useEffect(() => {                                     // a wider or narrower bar starts again from the most names
     const el = box.current;
@@ -98,14 +98,14 @@ function Line({ M, focus, chain, onPick }) {
       {parts.map(([p, ids, owns, title], i) => {
         const centre = ids.includes(chain.centre);
         const names = [...ids.map((id) => [id, nameOf(M, id, focus)]), ...owns.map((n) => [null, n])];
-        const shown = level === 2 && !centre ? [] : centre && level === 2 ? names.filter(([id]) => id === chain.centre) : names.slice(0, cap);
+        const shown = level >= 2 && !centre ? [] : centre && level >= 2 ? names.filter(([id]) => id === chain.centre) : names.slice(0, cap);
         const more = names.length - shown.length;
         return (
           <React.Fragment key={p}>
             {i > 0 && <Icon n="chevron-right" size={14} className="mapsep" />}
             <span className="mapcol">
               {shown.map(([id, n]) => (id
-                ? <button key={id} type="button" className={"mapnode" + (id === chain.centre ? " on" : "")} title={n}
+                ? <button key={id} type="button" className={"mapnode" + (id === chain.centre ? " on" : "") + (level === 3 && id === chain.centre ? " fit" : "")} title={n}
                   onClick={(e) => { e.stopPropagation(); onPick(id); }}>{n}</button>
                 : <span key={n} className="mapnode own" title={T("Yours: open it from the Open menu")}>{n}</span>))}
               {more > 0 && <span className="mapmore" title={names.slice(shown.length).map(([, n]) => n).join(", ")}>

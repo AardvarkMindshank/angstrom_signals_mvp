@@ -3542,6 +3542,9 @@ html.night .funbell.lit { background: rgba(224,165,38,.15); border-color: rgba(2
   border: 1px solid var(--ang-border); background: var(--ang-field); color: var(--ang-text); font: inherit; font-size: 13px; font-weight: 500;
   line-height: 1.25; cursor: pointer; white-space: nowrap; text-align: start; flex: none; }
 .mapnode:hover { border-color: var(--acc); }
+.mapline .mapnode { max-width: none; }
+.mapline .mapnode.fit { max-width: 100%; min-width: 0; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; }
+.mapline .mapcol:has(.fit) { flex: 0 1 auto; min-width: 0; }
 .mapnode:focus-visible, .mapbtn:focus-visible, .mapgrip:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .mapnode.in { border-color: var(--acc); background: var(--ang-surface); }
 .mapnode.on { background: var(--acc); border-color: var(--acc); color: var(--ang-surface); font-weight: 700; }
@@ -3578,5 +3581,6 @@ html.night .funbell.lit { background: rgba(224,165,38,.15); border-color: rgba(2
   .mapstack { padding: 10px 0; border-top: 1px solid var(--ang-border); }
   .mapwrap { display: flex; flex-wrap: wrap; gap: 6px; }
   .mapwrap .mapnode { max-width: 100%; min-height: 44px; color: var(--ang-text); white-space: normal; overflow-wrap: anywhere; border-radius: 22px; }
+  .mapwrap .mapnode.on { color: var(--ang-surface); }
   .mapphone, .mapfull button { -webkit-tap-highlight-color: transparent; }
 }

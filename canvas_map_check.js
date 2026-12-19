@@ -39,11 +39,18 @@ const check = (name, ok, seen = "") => { if (!ok) failed++; lines.push(`| ${name
     check(`${name}: closed bar shows the chain`, line.some(([t, c]) => c.includes("on") && t.includes("B2")), line.map((x) => x[0]).join(" · "));
     const spill = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     check(`${name}: no sideways scroll`, spill <= 0, spill);
+    await focus(page, { kind: "set", id: "t:M1", name: "", up: [] });
+    await page.waitForTimeout(100);
+    const m1 = await page.evaluate(() => { const l = document.querySelector(".mapline"), on = document.querySelector(".mapline .mapnode.on");
+      return [l.scrollWidth - l.clientWidth, on ? on.scrollWidth - on.clientWidth : -1, on ? getComputedStyle(on).textOverflow : ""]; });
+    check(`${name}: long open name (M1) fits the closed bar`, m1[0] <= 1 && m1[1] >= 0 && (m1[1] <= 1 || m1[2] === "ellipsis"), m1.join(" / "));
+    await focus(page, { kind: "set", id: "t:B2", name: "", up: [] });
+    await page.waitForTimeout(100);
+    check(`${name}: closed bar names not cut`, await page.$$eval(".mapline .mapnode", (n) => n.every((x) => x.scrollWidth <= x.clientWidth + 1)));
     await page.screenshot({ path: path.join(DIR, `${name}_closed.png`) });
     await page.click(".mapctl button[aria-expanded]");
     await page.waitForSelector(".mapboard [data-node]");
     const cols = await page.$$eval(".mapcolumn", (c) => c.map((x) => x.querySelectorAll("[data-node], .own").length));
-    check(`${name}: closed bar names not cut`, await page.$$eval(".mapline .mapnode", (n) => n.every((x) => x.scrollWidth <= x.clientWidth + 1)));
     check(`${name}: open shows four columns`, cols.length === 4, cols.join(","));
     const paths = await page.$$eval(".maplinks path.lit", (p) => p.length);
     check(`${name}: links drawn`, paths > 0, paths);
@@ -113,6 +120,8 @@ const check = (name, ok, seen = "") => { if (!ok) failed++; lines.push(`| ${name
     const full = await page.$eval(".mapfull", (e) => { const r = e.getBoundingClientRect(); return [r.width, document.documentElement.clientWidth, e.scrollWidth - e.clientWidth]; });
     check(`${name}: full screen, no sideways scroll`, Math.abs(full[0] - full[1]) <= 16 && full[2] <= 0, full.join(" / "));
     const tall = await page.$$eval(".mapfull .mapnode, .mapfull .ghost", (n) => n.filter((x) => x.getBoundingClientRect().height < 44).length);
+    const ink = await page.$eval(".mapfull .mapnode.on", (e) => { const c = getComputedStyle(e); return [c.color, c.backgroundColor]; });
+    check(`${name}: open item's name readable`, ink[0] !== ink[1], ink.join(" on "));
     check(`${name}: tap targets at least 44px`, tall === 0, tall);
     await page.screenshot({ path: path.join(DIR, `${name}_map.png`), fullPage: false });
     await page.click(".mapfullhead .ghost");
