@@ -12,7 +12,7 @@ import GettingStarted from "../../components/GettingStarted.jsx";
 import Pill from "../../components/Pill.jsx";
 import SentSpark from "../../components/SentSpark.jsx";
 import { sentimentHistory } from "../../lib/sentimentHistory.js";
-import { brief, insightsOf, universe, watchlists } from "../../lib/assets.js";
+import { insightsOf, universe, watchlists } from "../../lib/assets.js";
 import { compact } from "../../lib/format.js";
 import { marketIcon } from "../../lib/markets.js";
 
@@ -381,12 +381,24 @@ const FUND = () => ({ spx: T("Opens SPY, a fund that tracks the S&P 500. Its pri
   ndx: T("Opens QQQ, a fund that tracks the Nasdaq 100. Its price is not the index level, but it moves with it."),
   dji: T("Opens DIA, a fund that tracks the Dow Jones Industrial Average. Its price is about a hundredth of the index level, but it moves with it.") });
 
+// Which of those assets have data, checked once per visit (just the keys), so the links don't appear late on return.
+let haveCache = null;
+const haveAssets = () => (haveCache ||= supabase.from("asset_market").select("asset_key").in("asset_key", Object.values(OPENS))
+  .then((r) => Object.fromEntries((r.data || []).map((x) => [x.asset_key, true]))).catch(() => { haveCache = null; return {}; }));
+
 function Markets({ m }) {
   const [have, setHave] = useState({});
   const [info, setInfo] = useState(null);
-  useEffect(() => { let live = true; brief(Object.values(OPENS)).then((r) => live && setHave(r || {})).catch(() => {}); return () => { live = false; }; }, []);
+  useEffect(() => { let live = true; haveAssets().then((r) => live && setHave(r)); return () => { live = false; }; }, []);
+  useEffect(() => { if (!info) return; const esc = (e) => { if (e.key === "Escape") setInfo(null); }; window.addEventListener("keydown", esc); return () => window.removeEventListener("keydown", esc); }, [info]);
   if (!m || !m.cards || !m.cards.length) return null;
   const fund = FUND();
+  // Opening a card's explanation can close another group's panel above it; keep the tapped card still under the finger.
+  const pick = (e, key) => {
+    const el = e.currentTarget.closest(".mktc"), was = el.getBoundingClientRect().top;
+    setInfo(info === key ? null : key);
+    requestAnimationFrame(() => { const d = el.getBoundingClientRect().top - was; if (Math.abs(d) > 1) window.scrollBy(0, d); });
+  };
   const shown = info && m.cards.find((c) => c.key === info);
   return (
     <section className="card">
@@ -404,15 +416,15 @@ function Markets({ m }) {
                   const to = OPENS[c.key] && have[OPENS[c.key]] ? OPENS[c.key] : null;
                   const tip = [c.hint, to && fund[c.key]].filter(Boolean).join(" ");
                   return (
-                    <div key={c.key} className={"mktc" + (to ? " go" : "") + (info === c.key ? " on" : "")}>
+                    <div key={c.key} className={"mktc" + (to ? " go" : "")}>
                       <div className="m mktl">
                         {c.open != null && <i className={"dot" + (c.open ? " on" : "")} title={c.place_state} />}
                         {to ? <a className="mkta" href={assetHref(to)} title={fund[c.key] || T("Open {label}", { label: c.label })}>{c.label}<span className="mktgo" aria-hidden="true">›</span></a> : <span className="mktn">{c.label}</span>}
-                        {tip && <button type="button" className="mkti" aria-label={T("What {label} measures", { label: c.label })} aria-expanded={info === c.key} title={tip} onClick={() => setInfo(info === c.key ? null : c.key)}>ⓘ</button>}
+                        {tip && <button type="button" className="mkti" aria-label={T("What {label} measures", { label: c.label })} aria-expanded={info === c.key} title={tip} onClick={(e) => pick(e, c.key)}>ⓘ</button>}
                       </div>
                       <div className="mktv"><b>{c.value}</b>{c.change && <span className={c.tone === "up" ? "good" : c.tone === "down" ? "bad" : "m"}>{c.rising == null ? "" : c.rising ? "▲ " : "▼ "}{c.change.replace(/^[+-]/, c.rising == null ? "$&" : "")}</span>}{c.change && c.span && <span className="m" title={T("Change over the last 24 hours")}> {T("24h")}</span>}</div>
                       {c.word && <div className="m">{c.word}</div>}
-                      {c.spark && c.spark.length > 1 && <div className="mksp" title={T("Daily closes over the last 30 days, coloured by the 30-day direction. The number above it is today's change.")}><Spark values={c.spark} invert={c.invert} /><span className="m">{T("30 days")}</span></div>}
+                      {c.spark && c.spark.length > 1 && <div className="mksp" title={c.spark.length >= 20 ? T("Daily closes over the last 30 days, coloured by the 30-day direction. The change shown above is since the previous close (the last 24 hours for crypto).") : undefined}><Spark values={c.spark} invert={c.invert} />{c.spark.length >= 20 && <span className="m">{T("30 days")}</span>}</div>}
                     </div>
                   );
                 })}

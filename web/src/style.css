@@ -638,21 +638,23 @@ body.docked .top { gap: 12px; }
 .mktl { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mktl .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--ang-border); margin-right: 5px; vertical-align: 1px; }
 .mktl .dot.on { background: var(--good); }
+.mktl .dot { position: relative; z-index: 1; }
 .mktv { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin: 2px 0 4px; }
 .mktv b { font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .mktv span { font-size: 12.5px; font-weight: 600; }
 .mktc .spark { width: 100%; }
-.mktl { display: flex; align-items: center; gap: 0; min-height: 22px; }
+.mktl { display: flex; align-items: center; gap: 0; min-height: 22px; padding-right: 26px; }
 .mkta, .mktn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .mkta { color: inherit; text-decoration: none; font-weight: 600; }
 .mkta::after { content: ""; position: absolute; inset: 0; }
 .mktgo { margin-left: 3px; color: var(--gold); font-weight: 700; }
 .mktc { position: relative; }
-.mktc.go { cursor: pointer; border-radius: 6px; }
+.mktc.go { cursor: pointer; }
 .mktc.go:hover, .mktc.go:focus-within { background: var(--ang-hover); }
-.mktc.on { background: var(--ang-hover); }
-.mkti { position: relative; z-index: 1; flex: none; border: 0; background: none; color: var(--ang-muted); cursor: pointer; font-size: 13px; line-height: 1; padding: 0; width: 44px; height: 44px; margin: -11px -14px -11px -8px; display: inline-flex; align-items: center; justify-content: center; }
-.mkti:hover, .mkti[aria-expanded="true"] { color: var(--ang-text); }
+.mkti { position: absolute; z-index: 1; top: 0; right: 0; border: 0; background: none; color: var(--ang-muted); cursor: pointer; font-size: 13px; line-height: 1; padding: 6px 8px 0 0; width: 44px; height: 44px; display: flex; align-items: flex-start; justify-content: flex-end; }
+.mkti:hover { color: var(--ang-text); }
+.mkti[aria-expanded="true"] { color: var(--gold); font-weight: 700; }
+.mktv b { flex-basis: 100%; }
 .mksp { display: flex; align-items: center; gap: 6px; }
 .mksp .spark { flex: 1; min-width: 0; }
 .mksp .m { font-size: 11px; white-space: nowrap; flex: none; }
