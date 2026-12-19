@@ -140,7 +140,19 @@ CSS = lattice_component.CSS + """
 .lat.prism .grpchip button{min-height:28px;width:28px;padding:0}
 .lat.prism .newdrop{min-height:0;padding:12px}
 @media (max-width:640px){.lat.prism .body{padding-left:0}.lat.prism .ctl{margin-left:0;width:100%}
-  .lat.prism .ctl button{flex:1 1 0;width:auto;min-height:44px}}
+  .lat.prism .ctl button{flex:1 1 0;width:auto;min-height:44px}
+  /* the action buttons in equal columns (6, or 3 a row where six 44px buttons don't fit), lined up card to card */
+  .lat.prism .scan>.head>.ctl{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+  .lat.prism .scan>.head>.ctl>button{width:auto}
+  /* phone (19 Dec QA): the bin sits top-right of the card, its Delete? / Cancel opens there; the name gets a row */
+  .lat.prism .scan>.head{position:relative}
+  .lat.prism .scan>.head>.ctl>button.del{position:absolute;top:0;right:0;flex:none;width:44px}
+  .lat.prism .scan>.head>.ctl>.ask{position:absolute;top:0;right:0;z-index:2;padding:0 0 0 6px;
+    background:var(--ang-surface,#fff);border-radius:8px}
+  .lat.prism .scan>.head>.ctl>.ask button{flex:none}
+  .lat.prism .nmb{flex:1 1 100%}.lat.prism .nmt{flex-wrap:wrap}
+  .lat.prism .figs{flex-wrap:wrap;row-gap:4px}}
+@media (max-width:360px){.lat.prism .scan>.head>.ctl{grid-template-columns:repeat(3,minmax(0,1fr))}}
 """
 
 SET_LIBRARY_JS = r"""
@@ -478,7 +490,7 @@ export default function(component) {
       play: '<path d="M7 4.5v15l12-7.5z" fill="currentColor" stroke="none"/>',
       past: '<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 8v4l3 2"/>',
       pause: '<rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor" stroke="none"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor" stroke="none"/>',
-      resume: '<path d="M7 4.5v15l12-7.5z" fill="currentColor" stroke="none"/>',
+      resume: '<rect x="3.5" y="5" width="3.5" height="14" rx="1" fill="currentColor" stroke="none"/><path d="M10 4.5v15l11-7.5z" fill="currentColor" stroke="none"/>',
       inside: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',
       copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
       del: '<path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',

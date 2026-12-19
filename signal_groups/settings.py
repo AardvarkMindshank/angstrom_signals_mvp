@@ -245,13 +245,13 @@ def _mirror_member(rule: dict, field_mirrors: dict, where: str) -> dict:
         return out
     if any(k in rule for k in NUM_OPS + ("between",)):
         raise SettleError("{where}: no opposite is declared for {what}, so this Set needs its own short rule.",
-                          where=where, what=f"{rule['member']}.{field}")
+                          where=where, what=_what(rule, field, field_mirrors))
     for k in ("eq", "in"):
         if k in rule:
             swapped = _swap(rule[k])
             if swapped == rule[k] and not isinstance(rule[k], bool):
                 raise SettleError("{where}: {what} has no opposite, so this Set needs its own short rule.",
-                                  where=where, what=f"{rule['member']}.{field} = {rule[k]!r}")
+                                  where=where, what=f"{_what(rule, field, field_mirrors)} = {rule[k]!r}")
             out[k] = swapped
     if "eq" in rule and isinstance(rule["eq"], bool):
         raise SettleError("{where}: a yes/no on {what} has no automatic opposite.", where=where,
@@ -299,7 +299,25 @@ def _field_mirrors(doc: dict) -> dict:
         ref = item["ref"]
         for field, decl in fields.mirrors_for(ref["id"], ref.get("version", 1)).items():
             out[(item["key"], field)] = decl
+        out[(item["key"], NAME)] = _signal_name(ref)            # the member's plain name, for a refusal's words
     return out
+
+
+NAME = "@name"
+
+
+def _signal_name(ref: dict) -> str:
+    try:
+        import lattice_editor
+        return lattice_editor.display_name(ref)
+    except Exception:
+        return ref.get("id", "")
+
+
+def _what(rule: dict, field, field_mirrors: dict) -> str:
+    """The signal (and field, when it isn't the signal's main value) a member line reads, in plain words."""
+    name = field_mirrors.get((rule["member"], NAME)) or rule["member"]
+    return name if field in (None, "", "score") else f"{name} ({field})"
 
 
 def settle_set(doc: dict, chart: str | None = None, direction: str | None = None, market: str | None = None) -> dict:

@@ -408,6 +408,12 @@ def run_settings(scan: dict) -> tuple[str | None, str]:
     if not st.has_settings(doc, "set"):
         return None, "long"
     default = "long" if st.direction_mode(doc) == "none" else "both"
+    if default == "both":
+        try:
+            st.settle_set(doc, run.get("chart") if run.get("chart") in st.charts_of(doc)[1] else None, "short", "crypto")
+        except st.SettleError as e:
+            if "benchmark" not in str(e):
+                default = "long"                     # a Set whose short side can't be written runs long (19 Dec QA)
     direction = run.get("direction") if run.get("direction") in ("long", "short", "both") else default
     return run.get("chart"), direction
 
