@@ -650,7 +650,8 @@ body.docked .top { gap: 12px; }
 .mktgo { margin-left: 3px; color: var(--gold); font-weight: 700; }
 .mktc { position: relative; }
 .mktc.go { cursor: pointer; }
-.mktc.go:hover, .mktc.go:focus-within { background: var(--ang-hover); }
+@media (hover: hover) { .mktc.go:hover { background: var(--ang-hover); } }
+.mktc.go:has(.mkta:focus-visible) { background: var(--ang-hover); }
 .mkti { position: absolute; z-index: 1; top: 0; right: 0; border: 0; background: none; color: var(--ang-muted); cursor: pointer; font-size: 13px; line-height: 1; padding: 6px 8px 0 0; width: 44px; height: 44px; display: flex; align-items: flex-start; justify-content: flex-end; }
 .mkti:hover { color: var(--ang-text); }
 .mkti[aria-expanded="true"] { color: var(--gold); font-weight: 700; }
