@@ -39,7 +39,7 @@ const pick = (o, ...names) => { for (const n of names) if (o && o[n] != null) re
 const fmt = (v, d = 2) => (v == null || v === "" ? "—" : Number(v).toLocaleString("en-GB", { maximumFractionDigits: d }));
 // Was the answer definite? A time-out or an unreachable eToro may still have placed the order: keep the request ID,
 // so pressing Send again is refused by the server ("already sent") instead of sending a second order.
-const unsure = (x) => /unreachable|timeout|timed out|etoro_5|502|503|504/i.test(String((x && (x.detail || x.message)) || x || ""));
+const unsure = (x) => /unreachable|timeout|timed out|etoro_5|502|503|504|already_sent|already sent/i.test(String((x && (x.detail || x.message)) || x || ""));
 const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : "10000000-1000-4000-8000-100000000000".replace(/[018]/g, (c) => (c ^ (Math.random() * 16) >> (c / 4)).toString(16)));
 
 export default function DemoLab({ when }) {
@@ -301,6 +301,9 @@ function NewOrder({ onDone, onName }) {
     setBusy(true);
     const fresh = body();
     const same = pending.current && JSON.stringify({ ...pending.current, requestId: null }) === JSON.stringify({ ...fresh, requestId: null });
+    if (pending.current && !same && !again) {           // the last order's outcome is still unknown: look it up first
+      setR({ error: "The last order's outcome isn't known yet. Use Look up first; nothing new was sent." }); setBusy(false); return;
+    }
     const b = again && last ? last : same ? pending.current : { ...fresh, requestId: uuid() };
     pending.current = b; setLast(b);                    // Look up works even when the call fails
     try { setR(await call("/demo/order", { method: "POST", body: b })); pending.current = null; onDone(); }
@@ -335,7 +338,7 @@ function NewOrder({ onDone, onName }) {
           <label className="wide">Note for the log (what this tests)<input type="text" maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. trailing stop on BTC, does it follow the peak?" /></label>
           <div className="labbtns wide">
             <button type="submit" className="primary" disabled={busy || !ready}><Icon n="send" size={15} /> Send demo order: {side} {inst.symbol}</button>
-            {last && <button type="button" className="ghost" disabled={busy} onClick={async () => { setBusy(true); try { setR(await call(`/demo/lookup?ref=${encodeURIComponent(last.requestId)}`)); } catch (x) { setR({ error: why(x) }); } setBusy(false); onDone(); }}
+            {last && <button type="button" className="ghost" disabled={busy} onClick={async () => { setBusy(true); try { setR(await call(`/demo/lookup?ref=${encodeURIComponent(last.requestId)}`)); pending.current = null; } catch (x) { setR({ error: why(x) }); } setBusy(false); onDone(); }}
               title="Asks eToro which order was sent with the last request ID: the safe check before ever sending again">Look up the last one by request ID</button>}
             {last && <button type="button" className="ghost" disabled={busy} onClick={() => send(true)} title="Tries the last order again with the same request ID: MarketNavi refuses it before eToro sees it (an order is never sent twice)">Check: a resend is refused</button>}
           </div>
