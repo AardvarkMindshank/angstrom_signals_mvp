@@ -5310,5 +5310,9 @@
   "Whole map": "Mapa inteiro",
   "Close the map": "Fechar o mapa",
   "Open the map": "Abrir o mapa",
-  "Show on map": "Ver no mapa"
+  "Show on map": "Ver no mapa",
+  "Showing the whole map: open a Group, Set or funnel to see only what is linked to it": "Mostrando o mapa inteiro: abra um Group, Set ou funil para ver só o que está ligado a ele",
+  "See what the open item is built from and what uses it": "Veja do que o item aberto é feito e o que o usa",
+  "Open a Group, Set or funnel to see it on the map": "Abra um Group, Set ou funil para vê-lo no mapa",
+  "Tap a Group, Set or funnel to open it; tap a signal to see what uses it.": "Toque em um Group, Set ou funil para abri-lo; toque em um sinal para ver o que o usa."
 }

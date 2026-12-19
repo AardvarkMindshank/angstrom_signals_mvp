@@ -10,7 +10,8 @@ function Page() {
   return (
     <div className="page latp" style={{ maxWidth: 1280, margin: "0 auto", padding: "0 16px" }}>
       <h1 className="ptitle">Canvas</h1>
-      <div className="chips"><button type="button" className="on">Signal Groups</button><button type="button">Signal Sets</button><MapButton /></div>
+      <div className="chips">{["Signal Groups", "Signal Sets", "Radar Scan", "Funnels", "Soundings"].map((n, i) => <button key={n} type="button" className={i ? "" : "on"}>{n}</button>)}</div>
+      <div className="mapphonerow"><MapButton /></div>
       <div className="card" style={{ minHeight: 1400 }}>Editor stand-in</div>
       <MapStrip />
     </div>

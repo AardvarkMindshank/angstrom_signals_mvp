@@ -7,7 +7,7 @@ const subs = new Set();
 
 export function mapId(start) {
   const s = String(start || "");
-  if (s.startsWith("starter:")) return "g:" + s.slice(8);
+  if (s.startsWith("starter:")) return "g:" + s.replace(/^(starter:)+/, "");   // the Open menu's key: starter:starter:trend
   if (s.startsWith("pv:")) return "t:" + s.slice(3);
   if (s.startsWith("new:")) return "f:" + s.slice(4);
   return null;
@@ -23,9 +23,18 @@ export function readFocus() { return current; }
 
 export function onFocus(fn) { subs.add(fn); return () => subs.delete(fn); }
 
+// Opening what is already in the address does nothing, so the map also tells the open section directly
+export function openFromMap(id) {
+  const h = hrefOf(id);
+  if (!h) return;
+  if (window.location.hash.slice(1) !== h) { window.location.hash = h; return; }
+  const [, section, ...rest] = h.split("/");
+  window.dispatchEvent(new CustomEvent("mn-map-open", { detail: { section, key: rest.join("/") } }));
+}
+
 // Where Canvas opens a map node: provided Groups, Sets and funnels (signals have no page of their own)
 export function hrefOf(id) {
-  if (id.startsWith("g:")) return "canvas/groups/starter:" + id.slice(2);
+  if (id.startsWith("g:")) return "canvas/groups/starter:starter:" + id.slice(2);
   if (id.startsWith("t:")) return "canvas/sets/pv:" + id.slice(2);
   if (id.startsWith("f:")) return "canvas/funnels/new:" + id.slice(2);
   return null;

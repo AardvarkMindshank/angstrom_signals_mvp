@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Icon, { Lead, plain, Tile } from "../../components/Icon.jsx";
 import { T, lang, noEmoji } from "../../lib/i18n.js";
 import { call } from "../../lib/service.js";
@@ -32,6 +32,9 @@ const SECTIONS = [
 export default function Lattice({ section, start }) {
   const sec = SECTIONS.some((s) => s[0] === section) ? section : "groups";
   const [shown, go, pending] = useSwitch(sec);
+  // 🗺️ a new section starts with nothing on the map until it says what it has open (layout effect: before theirs)
+  useLayoutEffect(() => { reportFocus(null); }, [sec, start]);
+  useEffect(() => () => reportFocus(null), []);
   return (
     <div className="page latp">
       <h1 className="ptitle"><Tile n="sailboat" size={22} /> {T("Canvas")}</h1>
@@ -42,8 +45,8 @@ export default function Lattice({ section, start }) {
             onClick={() => go(k, `canvas/${k}`)}><Icon n={icon} size={16} /> {name()}</button>
         ))}
         <Busy on={pending} />
-        <MapButton />
       </div>
+      <div className="mapphonerow"><MapButton /></div>
       <div className={pending ? "switching" : ""}>
       {sec === "groups" || sec === "sets" ? <Editor key={sec + (start || "")} kind={sec === "groups" ? "group" : "set"} start={start} />
         : sec === "radar" ? <Prism />
@@ -106,6 +109,11 @@ function Editor({ kind, start: first }) {
     } catch (e) { setErr(T("Canvas isn't reachable just now. Please try again in a minute.")); }
   }, [kind, check]);
   useEffect(() => { open(first || "new"); }, [open]);   // #canvas/sets/<start>: opened from Prism's Look inside
+  useEffect(() => {                                     // the map strip asks for the item already in the address
+    const h = (e) => { if (e.detail.section === (kind === "group" ? "groups" : "sets")) open(e.detail.key); };
+    window.addEventListener("mn-map-open", h);
+    return () => window.removeEventListener("mn-map-open", h);
+  }, [kind, open]);
 
   const onTrigger = (name, value) => {
     if (name === "model") { try { check(JSON.parse(value)); } catch (e) { /* not JSON */ } }

@@ -5310,5 +5310,9 @@
   "Whole map": "完整地图",
   "Close the map": "关闭地图",
   "Open the map": "打开地图",
-  "Show on map": "在地图上查看"
+  "Show on map": "在地图上查看",
+  "Showing the whole map: open a Group, Set or funnel to see only what is linked to it": "正在显示完整地图：打开一个 Group、Set 或漏斗，即可只看与它相关的内容",
+  "See what the open item is built from and what uses it": "查看已打开项目由什么组成、被哪些地方使用",
+  "Open a Group, Set or funnel to see it on the map": "打开一个 Group、Set 或漏斗，即可在地图上查看",
+  "Tap a Group, Set or funnel to open it; tap a signal to see what uses it.": "点按 Group、Set 或漏斗即可打开；点按信号可查看哪些地方使用它。"
 }

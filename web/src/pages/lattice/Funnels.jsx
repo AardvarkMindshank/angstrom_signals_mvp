@@ -28,6 +28,11 @@ export default function Funnels({ start }) {
     } catch (e) { setErr(T("Funnels aren't reachable just now. Please try again in a minute.")); }
   }, []);
   useEffect(() => { load(start); }, [load, start]);   // #canvas/funnels/<key>: opened from the map strip
+  useEffect(() => {                                     // the map strip asks for the funnel already in the address
+    const h = (e) => { if (e.detail.section === "funnels") load(e.detail.key); };
+    window.addEventListener("mn-map-open", h);
+    return () => window.removeEventListener("mn-map-open", h);
+  }, [load]);
   useEffect(() => {                                     // 🗺️ the map strip follows the funnel you open
     if (!list || !pick) return;
     const own = list.own.find((x) => x.key === pick);
@@ -163,7 +168,7 @@ function Editor({ id, count, limit, onSaved, onDeleted, opener }) {
     if (!f) return;
     reportFocus({ kind: "funnel", id: null, name: f.name || "", up: (f.stages || []).map((st) => {
       const pv = st.set_source && st.set_source.provided;
-      return pv ? mapId(pv) : { name: st.label || "" };
+      return (pv && mapId(pv)) || { name: st.label || "" };
     }) });
   }, [f]);
   const onTrigger = (name, value) => { if (name === "action") { try { apply(JSON.parse(value)); } catch (e) { /* not JSON */ } } };

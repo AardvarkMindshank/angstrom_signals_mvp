@@ -2,7 +2,7 @@ import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "re
 import Icon from "./Icon.jsx";
 import { T, lang } from "../lib/i18n.js";
 import { call } from "../lib/service.js";
-import { hrefOf, onFocus, readFocus } from "../lib/mapfocus.js";
+import { onFocus, openFromMap, readFocus } from "../lib/mapfocus.js";
 
 // 🗺️ The signal map along the bottom of Canvas (Angus, 19 Dec 2026: "will transform the usability of Canvas").
 // Wide screens: a strip that stays at the bottom of every Canvas section. Closed, it shows the open item's chain on
@@ -49,7 +49,7 @@ function chainOf(M, focus) {
 }
 
 function nameOf(M, id, focus) {
-  if (id === "me") return focus.name || T("Your item");
+  if (id === "me") return focus.name || (focus.kind === "group" ? T("New Group") : focus.kind === "set" ? T("New Set") : T("Your item"));
   const n = M.byId[id];
   return n ? (id.startsWith("t:") && n.key ? `${n.name} (${n.key})` : n.name) : id;
 }
@@ -67,30 +67,53 @@ function useMap() {
   return [M, err];
 }
 
-const go = (id) => { const h = hrefOf(id); if (h) window.location.hash = h; };
+const go = openFromMap;
 
-// One line: the first names in each column, with how many more
+// One line: the names in each column, fewer as space runs out (never cut): 2 per column, then 1, then only the open
+// item's name with a count for the other columns (UI review, 19 Dec 2026)
 function Line({ M, focus, chain, onPick }) {
-  const parts = COLS.map(([p]) => {
+  const box = useRef(null);
+  const [level, setLevel] = useState(0);
+  const parts = COLS.map(([p, , title]) => {
     const ids = [...chain.keep].filter((id) => (id === "me" ? KIND_COL[focus.kind] === p : id.startsWith(p)));
     const owns = p === KIND_COL[focus.kind === "funnel" ? "set" : focus.kind === "set" ? "group" : "x"] ? chain.own : [];
-    return [p, ids, owns];
+    return [p, ids, owns, title];
   }).filter(([, ids, owns]) => ids.length || owns.length);
+  useLayoutEffect(() => { setLevel(0); }, [chain]);
+  useLayoutEffect(() => {                               // after each draw: still too wide? show fewer names
+    const el = box.current;
+    if (el && el.scrollWidth > el.clientWidth + 1 && level < 2) setLevel(level + 1);
+  });
+  useEffect(() => {                                     // a wider or narrower bar starts again from the most names
+    const el = box.current;
+    if (!el) return undefined;
+    let w = el.clientWidth;
+    const ro = new ResizeObserver(() => { if (Math.abs(el.clientWidth - w) > 1) { w = el.clientWidth; setLevel(0); } });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const cap = level === 0 ? 2 : 1;
   return (
-    <span className="mapline">
-      {parts.map(([p, ids, owns], i) => (
-        <React.Fragment key={p}>
-          {i > 0 && <Icon n="chevron-right" size={14} className="mapsep" />}
-          <span className="mapcol">
-            {ids.slice(0, 2).map((id) => (
-              <button key={id} type="button" className={"mapnode" + (id === chain.centre ? " on" : "")}
-                onClick={(e) => { e.stopPropagation(); onPick(id); }}>{nameOf(M, id, focus)}</button>
-            ))}
-            {owns.slice(0, ids.length >= 2 ? 0 : 2 - ids.length).map((n) => <span key={n} className="mapnode own">{n}</span>)}
-            {ids.length + owns.length > 2 && <span className="mapmore">+{ids.length + owns.length - 2}</span>}
-          </span>
-        </React.Fragment>
-      ))}
+    <span className="mapline" ref={box}>
+      {parts.map(([p, ids, owns, title], i) => {
+        const centre = ids.includes(chain.centre);
+        const names = [...ids.map((id) => [id, nameOf(M, id, focus)]), ...owns.map((n) => [null, n])];
+        const shown = level === 2 && !centre ? [] : centre && level === 2 ? names.filter(([id]) => id === chain.centre) : names.slice(0, cap);
+        const more = names.length - shown.length;
+        return (
+          <React.Fragment key={p}>
+            {i > 0 && <Icon n="chevron-right" size={14} className="mapsep" />}
+            <span className="mapcol">
+              {shown.map(([id, n]) => (id
+                ? <button key={id} type="button" className={"mapnode" + (id === chain.centre ? " on" : "")} title={n}
+                  onClick={(e) => { e.stopPropagation(); onPick(id); }}>{n}</button>
+                : <span key={n} className="mapnode own" title={T("Yours: open it from the Open menu")}>{n}</span>))}
+              {more > 0 && <span className="mapmore" title={names.slice(shown.length).map(([, n]) => n).join(", ")}>
+                {shown.length ? `+${more}` : `${title()} ${more}`}</span>}
+            </span>
+          </React.Fragment>
+        );
+      })}
     </span>
   );
 }
@@ -191,12 +214,14 @@ export default function MapStrip() {
         <span className="maptitle"><Icon n="map" size={16} /> {T("Map")}</span>
         {err ? <span className="mapnone">{T("The map isn't reachable just now.")}</span>
           : !M ? <span className="mapnone">{T("Loading…")}</span>
-          : chain ? <Line M={M} focus={focus} chain={chain} onPick={pick} />
+          : chain ? (open ? <span className="mapnone" /> : <Line M={M} focus={focus} chain={chain} onPick={pick} />)
           : <span className="mapnone">{T("Open a Group, Set or funnel to see what it is built from and what uses it.")}</span>}
         <span className="mapctl" onClick={(e) => e.stopPropagation()}>
-          {open && chain && <button type="button" className={"ghost mapbtn" + (whole ? " on" : "")} aria-pressed={whole} onClick={() => setWhole((w) => !w)}
-            title={whole ? T("Show only what is linked to the open item") : T("Show every provided Group, Set and funnel")}>
-            <Icon n={whole ? "minimize-2" : "maximize-2"} size={15} /> {whole ? T("Linked only") : T("Whole map")}</button>}
+          {open && <button type="button" className={"ghost mapbtn mapwhole" + (whole || !chain ? " on" : "")} aria-pressed={whole || !chain} disabled={!chain}
+            onClick={() => setWhole((w) => !w)}
+            title={!chain ? T("Showing the whole map: open a Group, Set or funnel to see only what is linked to it")
+              : whole ? T("Show only what is linked to the open item") : T("Show every provided Group, Set and funnel")}>
+            <Icon n={whole || !chain ? "minimize-2" : "maximize-2"} size={15} /> {whole || !chain ? T("Linked only") : T("Whole map")}</button>}
           <button type="button" className="ghost icon mapbtn" onClick={toggle} aria-expanded={open}
             aria-label={open ? T("Close the map") : T("Open the map")} title={open ? T("Close the map") : T("Open the map")}>
             <Icon n={open ? "chevron-down" : "chevron-up"} size={16} /></button>
@@ -220,16 +245,19 @@ export function MapButton() {
     window.addEventListener("keydown", esc);
     return () => window.removeEventListener("keydown", esc);
   }, [shown]);
-  if (!outer) return null;
   return (
     <>
-      <button type="button" className="ghost mapphone" onClick={() => setShown(true)}><Icon n="map" size={16} /> {T("Show on map")}</button>
+      <button type="button" className="ghost mapphone" disabled={!outer} onClick={() => setShown(true)}
+        title={outer ? T("See what the open item is built from and what uses it") : T("Open a Group, Set or funnel to see it on the map")}>
+        <Icon n="map" size={16} /> {T("Show on map")}</button>
+      {!outer && <span className="mapphonewhy">{T("Open a Group, Set or funnel to see it on the map")}</span>}
       {shown && (
         <div className="mapfull" role="dialog" aria-modal="true" aria-label={T("Map")}>
           <div className="mapfullhead">
             <button type="button" className="ghost" onClick={() => setShown(false)}><Icon n="arrow-left" size={16} /> {T("Back")}</button>
             <span className="maptitle"><Icon n="map" size={16} /> {T("Map")}</span>
           </div>
+          <p className="mapcap">{T("Tap a Group, Set or funnel to open it; tap a signal to see what uses it.")}</p>
           {err ? <p className="note bad">{T("The map isn't reachable just now.")}</p>
             : !M || !chain ? <p className="muted">{T("Loading…")}</p>
             : COLS.map(([p, icon, title]) => {
@@ -241,8 +269,9 @@ export function MapButton() {
                   <div className="maphead"><Icon n={icon} size={14} /> {title()} <span className="mapcount">{list.length + owns.length}</span></div>
                   <div className="mapwrap">
                     {list.map((id) => <button key={id} type="button" className={"mapnode" + (id === chain.centre ? " on" : " in")}
+                      title={M.byId[id] ? [nameOf(M, id, focus), M.byId[id].question || M.byId[id].cat].filter(Boolean).join(" · ") : ""}
                       onClick={() => { if (!id.startsWith("s:") && id !== "me") setShown(false); pick(id); }}>{nameOf(M, id, focus)}</button>)}
-                    {owns.map((n) => <span key={n} className="mapnode own">{n}</span>)}
+                    {owns.map((n) => <span key={n} className="mapnode own" title={T("Yours: open it from the Open menu")}>{n}</span>)}
                   </div>
                 </div>
               );

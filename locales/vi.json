@@ -5310,5 +5310,9 @@
   "Whole map": "Toàn bộ bản đồ",
   "Close the map": "Đóng bản đồ",
   "Open the map": "Mở bản đồ",
-  "Show on map": "Xem trên bản đồ"
+  "Show on map": "Xem trên bản đồ",
+  "Showing the whole map: open a Group, Set or funnel to see only what is linked to it": "Đang hiện toàn bộ bản đồ: mở một Group, Set hoặc phễu để chỉ xem những gì liên kết với nó",
+  "See what the open item is built from and what uses it": "Xem mục đang mở được tạo từ gì và được dùng ở đâu",
+  "Open a Group, Set or funnel to see it on the map": "Mở một Group, Set hoặc phễu để xem trên bản đồ",
+  "Tap a Group, Set or funnel to open it; tap a signal to see what uses it.": "Chạm vào Group, Set hoặc phễu để mở; chạm vào tín hiệu để xem nó được dùng ở đâu."
 }

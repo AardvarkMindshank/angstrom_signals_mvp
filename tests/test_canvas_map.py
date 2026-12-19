@@ -33,6 +33,14 @@ def test_map_ids_match_what_canvas_opens():
     for prefix in ("starter:", "pv:", "new:"):                                # the same rules in the browser
         assert f'"{prefix}"' in js
     assert signal_map.map_id("saved:abc") is None
+    # every map link is a key the Open menus accept (QA, 19 Dec 2026: Groups are starter:starter:<alias>)
+    import lattice_view as lv
+    _labels, docs = lv._sources([], "u", None, True)
+    for g in d["groups"]:
+        key = "starter:starter:" + g["id"][2:]
+        assert key in docs and signal_map.map_id(key) == g["id"]
+    assert {"pv:" + s["id"][2:] for s in d["sets"]} == set(pv.sets())
+    assert 'canvas/groups/starter:starter:' in js and 'canvas/sets/pv:' in js and 'canvas/funnels/new:' in js
 
 
 def test_translated_names():

@@ -5310,5 +5310,9 @@
   "Whole map": "전체 지도",
   "Close the map": "지도 닫기",
   "Open the map": "지도 열기",
-  "Show on map": "지도에서 보기"
+  "Show on map": "지도에서 보기",
+  "Showing the whole map: open a Group, Set or funnel to see only what is linked to it": "전체 지도를 보여 주는 중: Group, Set 또는 퍼널을 열면 연결된 것만 볼 수 있습니다",
+  "See what the open item is built from and what uses it": "열린 항목이 무엇으로 만들어졌고 어디에 쓰이는지 보기",
+  "Open a Group, Set or funnel to see it on the map": "Group, Set 또는 퍼널을 열면 지도에서 볼 수 있습니다",
+  "Tap a Group, Set or funnel to open it; tap a signal to see what uses it.": "Group, Set 또는 퍼널을 탭하면 열립니다. 시그널을 탭하면 어디에 쓰이는지 볼 수 있습니다."
 }

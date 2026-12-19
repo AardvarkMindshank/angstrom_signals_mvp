@@ -5310,5 +5310,9 @@
   "Whole map": "Tüm harita",
   "Close the map": "Haritayı kapat",
   "Open the map": "Haritayı aç",
-  "Show on map": "Haritada göster"
+  "Show on map": "Haritada göster",
+  "Showing the whole map: open a Group, Set or funnel to see only what is linked to it": "Tüm harita gösteriliyor: yalnızca bağlantılı olanları görmek için bir Group, Set veya huni açın",
+  "See what the open item is built from and what uses it": "Açık öğenin neyden oluştuğunu ve neyin kullandığını görün",
+  "Open a Group, Set or funnel to see it on the map": "Haritada görmek için bir Group, Set veya huni açın",
+  "Tap a Group, Set or funnel to open it; tap a signal to see what uses it.": "Açmak için bir Group, Set veya huniye dokunun; neyin kullandığını görmek için bir sinyale dokunun."
 }

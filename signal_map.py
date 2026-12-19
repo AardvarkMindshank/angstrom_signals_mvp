@@ -63,10 +63,12 @@ def data() -> dict:
 
 
 def map_id(start: str) -> str | None:
-    """The map id of something Canvas has open: "starter:trend" → "g:trend", "pv:M1" → "t:M1",
+    """The map id of something Canvas has open: "starter:starter:trend" (the Groups Open menu's key) → "g:trend", "pv:M1" → "t:M1",
     "new:crypto-day" (a provided funnel) → "f:crypto-day". Your own items have none."""
     if start.startswith("starter:"):
-        return "g:" + start.split(":", 1)[1]
+        while start.startswith("starter:"):
+            start = start[len("starter:"):]
+        return "g:" + start
     if start.startswith("pv:"):
         return "t:" + start.split(":", 1)[1]
     if start.startswith("new:"):

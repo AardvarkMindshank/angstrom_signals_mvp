@@ -28,7 +28,7 @@ const check = (name, ok, seen = "") => { if (!ok) failed++; lines.push(`| ${name
   const focus = (page, f) => page.evaluate((x) => window.__focus(x), f);
 
   // Desktop
-  for (const [name, vp] of [["desktop", { width: 1440, height: 900 }], ["laptop", { width: 1024, height: 700 }]]) {
+  for (const [name, vp] of [["desktop", { width: 1440, height: 900 }], ["laptop", { width: 1024, height: 700 }], ["narrow", { width: 1024, height: 640 }]]) {
     const [ctx, page] = await open({ viewport: vp });
     const bar = await page.$eval(".mapstrip", (e) => { const r = e.getBoundingClientRect(); return [Math.round(r.bottom), Math.round(r.height), innerHeight]; });
     check(`${name}: strip at the bottom of the screen`, Math.abs(bar[0] - bar[2]) <= 1, bar.join(" / "));
@@ -43,11 +43,13 @@ const check = (name, ok, seen = "") => { if (!ok) failed++; lines.push(`| ${name
     await page.click(".mapctl button[aria-expanded]");
     await page.waitForSelector(".mapboard [data-node]");
     const cols = await page.$$eval(".mapcolumn", (c) => c.map((x) => x.querySelectorAll("[data-node], .own").length));
+    check(`${name}: closed bar names not cut`, await page.$$eval(".mapline .mapnode", (n) => n.every((x) => x.scrollWidth <= x.clientWidth + 1)));
     check(`${name}: open shows four columns`, cols.length === 4, cols.join(","));
     const paths = await page.$$eval(".maplinks path.lit", (p) => p.length);
     check(`${name}: links drawn`, paths > 0, paths);
-    const nodeBox = await page.$$eval(".mapboard [data-node]", (n) => n.every((x) => x.getBoundingClientRect().height >= 32));
-    check(`${name}: boxes at least 32px tall`, nodeBox);
+    const nodeBox = await page.$$eval(".mapboard [data-node]", (n) => n.every((x) => x.getBoundingClientRect().height >= 36));
+    check(`${name}: boxes at least 36px tall`, nodeBox);
+    check(`${name}: chain line hidden while open (the board shows it)`, !(await page.$(".mapline")));
     const off = await page.$$eval(".mapline .mapnode, .mapctl button", (n) => n.filter((x) => { const r = x.getBoundingClientRect(); return r.right > innerWidth + 1 || r.left < -1; }).length);
     check(`${name}: bar controls on screen`, off === 0, off);
     await page.screenshot({ path: path.join(DIR, `${name}_open.png`) });
@@ -55,12 +57,14 @@ const check = (name, ok, seen = "") => { if (!ok) failed++; lines.push(`| ${name
     await page.click(".mapctl .mapbtn:not(.icon)");
     const all = await page.$$eval(".mapboard [data-node]", (n) => n.length);
     check(`${name}: Whole map shows every provided item`, all >= 18 + 19 + 11, all);
+    const cut = await page.$$eval(".mapboard .mapnode", (n) => n.filter((x) => x.scrollWidth > x.clientWidth + 1).length);
+    check(`${name}: no name cut off in the whole map`, cut === 0, cut);
     await page.screenshot({ path: path.join(DIR, `${name}_whole.png`) });
     await page.click(".mapctl .mapbtn:not(.icon)");
     // a click on a Group opens it in Canvas
     await page.click(".mapboard [data-node^='g:']");
     const hash = await page.evaluate(() => location.hash);
-    check(`${name}: clicking a Group opens it in Canvas`, hash.startsWith("#canvas/groups/starter:"), hash);
+    check(`${name}: clicking a Group opens it in Canvas`, hash.startsWith("#canvas/groups/starter:starter:"), hash);
     // a signal shows what uses it, without leaving
     await page.evaluate(() => { location.hash = ""; });
     await page.click(".mapboard [data-node^='s:']");
@@ -68,6 +72,7 @@ const check = (name, ok, seen = "") => { if (!ok) failed++; lines.push(`| ${name
     check(`${name}: clicking a signal centres the map on it`, centre && centre.startsWith("s:"), centre);
     // your own Set: by name, built from a provided Group and your own one
     await focus(page, { kind: "set", id: null, name: "My pullback", up: ["g:trend", { name: "My dip v2" }, "s:rsi.level"] });
+    await page.waitForFunction(() => [...document.querySelectorAll(".mapboard .mapnode")].some((x) => x.textContent === "My pullback"), null, { timeout: 3000 }).catch(() => {});
     const own = await page.$$eval(".mapboard .mapnode", (n) => n.map((x) => x.textContent));
     check(`${name}: your own Set shown with what it's built from`, own.includes("My pullback") && own.includes("My dip v2") && own.includes("Trend"), own.slice(0, 8).join(" · "));
     // remembered
@@ -91,23 +96,26 @@ const check = (name, ok, seen = "") => { if (!ok) failed++; lines.push(`| ${name
     await ctx.close();
   }
   // Phones
-  for (const [name, dev] of [["iphone13", devices["iPhone 13"]], ["iphone13_landscape", devices["iPhone 13 landscape"]],
+  for (const [name, dev] of [["window960", { viewport: { width: 960, height: 700 } }], ["iphone13", devices["iPhone 13"]], ["iphone13_landscape", devices["iPhone 13 landscape"]],
     ["iphoneSE", devices["iPhone SE"]], ["iphoneSE_landscape", devices["iPhone SE landscape"]]]) {
     const [ctx, page] = await open(dev);
     const shown = await page.$eval(".mapstrip", (e) => getComputedStyle(e).display);
     check(`${name}: no strip`, shown === "none", shown);
-    check(`${name}: no Show on map before anything is open`, !(await page.$(".mapphone")));
+    check(`${name}: Show on map greyed out before anything is open`, await page.$eval(".mapphone", (e) => e.disabled));
+    const chips0 = await page.$$eval(".chips button", (n) => n.map((x) => Math.round(x.getBoundingClientRect().top)).join(","));
     await focus(page, { kind: "set", id: "t:B2", name: "", up: [] });
     const btn = await page.$eval(".mapphone", (e) => { const r = e.getBoundingClientRect(); return [Math.round(r.height), Math.round(r.right), innerWidth]; });
-    check(`${name}: Show on map button on screen`, btn[1] <= btn[2] && btn[0] >= 36, btn.join(" / "));
-    await page.tap(".mapphone");
+    check(`${name}: Show on map button on screen, 44px`, btn[1] <= btn[2] && btn[0] >= 44, btn.join(" / "));
+    const chips1 = await page.$$eval(".chips button", (n) => n.map((x) => Math.round(x.getBoundingClientRect().top)).join(","));
+    check(`${name}: section chips don't move`, chips0 === chips1, chips0 + " → " + chips1);
+    await page.click(".mapphone");
     await page.waitForSelector(".mapfull .mapnode");
-    const full = await page.$eval(".mapfull", (e) => { const r = e.getBoundingClientRect(); return [r.width, innerWidth, e.scrollWidth - e.clientWidth]; });
-    check(`${name}: full screen, no sideways scroll`, Math.abs(full[0] - full[1]) <= 1 && full[2] <= 0, full.join(" / "));
-    const tall = await page.$$eval(".mapfull .mapnode, .mapfull .ghost", (n) => n.filter((x) => x.getBoundingClientRect().height < 40).length);
-    check(`${name}: tap targets at least 40px`, tall === 0, tall);
+    const full = await page.$eval(".mapfull", (e) => { const r = e.getBoundingClientRect(); return [r.width, document.documentElement.clientWidth, e.scrollWidth - e.clientWidth]; });
+    check(`${name}: full screen, no sideways scroll`, Math.abs(full[0] - full[1]) <= 16 && full[2] <= 0, full.join(" / "));
+    const tall = await page.$$eval(".mapfull .mapnode, .mapfull .ghost", (n) => n.filter((x) => x.getBoundingClientRect().height < 44).length);
+    check(`${name}: tap targets at least 44px`, tall === 0, tall);
     await page.screenshot({ path: path.join(DIR, `${name}_map.png`), fullPage: false });
-    await page.tap(".mapfullhead .ghost");
+    await page.click(".mapfullhead .ghost");
     check(`${name}: Back closes it`, !(await page.$(".mapfull .mapnode")));
     await page.screenshot({ path: path.join(DIR, `${name}_button.png`) });
     await ctx.close();

@@ -76,7 +76,7 @@ export default function Prism() {
           {busy ? <><Icon n="hourglass" size={15} /> {busy}</> : flash[1]}
         </p>
       )}
-      <div className={busy ? "prismbusy" : ""} onClickCapture={() => setTimeout(() => focusScan(got), 0)}>
+      <div className={busy ? "prismbusy" : ""} onClickCapture={() => setTimeout(() => focusScan(got), 0)} onKeyUpCapture={() => setTimeout(() => focusScan(got), 0)}>
         <ClassicComponent fn={prismBoard} css={prismCss} data={got.board} onTrigger={onTrigger} className="prismboard" />
       </div>
       {hist && <History key={hist} scan={hist} onClose={() => { setHist(kept.history = null); load(); }} />}

@@ -5310,5 +5310,9 @@
   "Whole map": "Seluruh peta",
   "Close the map": "Tutup peta",
   "Open the map": "Buka peta",
-  "Show on map": "Lihat di peta"
+  "Show on map": "Lihat di peta",
+  "Showing the whole map: open a Group, Set or funnel to see only what is linked to it": "Menampilkan seluruh peta: buka Group, Set, atau corong untuk melihat hanya yang terkait dengannya",
+  "See what the open item is built from and what uses it": "Lihat dari apa item yang terbuka dibuat dan apa yang memakainya",
+  "Open a Group, Set or funnel to see it on the map": "Buka Group, Set, atau corong untuk melihatnya di peta",
+  "Tap a Group, Set or funnel to open it; tap a signal to see what uses it.": "Ketuk Group, Set, atau corong untuk membukanya; ketuk sinyal untuk melihat apa yang memakainya."
 }

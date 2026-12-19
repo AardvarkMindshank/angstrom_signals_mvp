@@ -5310,5 +5310,9 @@
   "Whole map": "マップ全体",
   "Close the map": "マップを閉じる",
   "Open the map": "マップを開く",
-  "Show on map": "マップで見る"
+  "Show on map": "マップで見る",
+  "Showing the whole map: open a Group, Set or funnel to see only what is linked to it": "マップ全体を表示中：Group、Set、ファネルを開くと、それに関係するものだけを表示します",
+  "See what the open item is built from and what uses it": "開いている項目が何で構成され、どこで使われているかを見る",
+  "Open a Group, Set or funnel to see it on the map": "Group、Set、ファネルを開くとマップで見られます",
+  "Tap a Group, Set or funnel to open it; tap a signal to see what uses it.": "Group、Set、ファネルをタップすると開きます。シグナルをタップすると、どこで使われているかが分かります。"
 }
