@@ -283,3 +283,40 @@ def test_a_merged_coin_says_where_it_went(monkeypatch):
 def test_every_ratio_points_the_right_way():
     per = {(o, n): r for o, n, r, _ in rc.SYMBOL_MAP}
     assert per[("BTT", "BTTC")] == 0.001 and per[("GXS", "REI")] == 0.1 and per[("FRONT", "SLF")] == 1.0
+
+
+def test_a_spinoff_scales_the_old_prices_by_the_kept_share(monkeypatch):
+    monkeypatch.setattr(rc, "SPINOFFS", [("OLDF", "KEPT", "SPUN")])
+    daily = {"KEPTUSDT": _frame("2020-06-02", 5, close=6.0), "SPUNUSDT": _frame("2020-06-03", 5, close=4.0)}
+    got, notes = rc.with_spinoffs(daily, [("OLDF", "KEPT", 1.0, "2020-06-02"), ("AAA", "BBB", 2.0, "2020-01-01")])
+    assert got == [("OLDF", "KEPT", 0.6, "2020-06-02"), ("AAA", "BBB", 2.0, "2020-01-01")]
+    assert "2020-06-03" in notes[0]
+    assert rc.with_spinoffs({}, [("OLDF", "KEPT", 1.0, "x")])[0] == [("OLDF", "KEPT", 1.0, "x")]   # no data: unchanged
+
+
+def test_a_coin_in_a_swap_pause_at_the_month_start_stays_and_says_when_it_opens(monkeypatch):
+    monkeypatch.setattr(rc, "SYMBOL_MAP", rc.SYMBOL_MAP + [("OLDQ", "NEWQ", 1.0, "2021-01-03")])
+    daily = {"BTCUSDT": _frame("2019-01-01", 740, close=10_000),
+             "OLDQUSDT": _frame("2019-01-01", 728),                       # last day 29 Dec 2020
+             "NEWQUSDT": _frame("2021-01-03", 5)}                         # opens 3 Jan, after the pause
+    got = rc.month_list(_coins(daily), MONTH, {"BTC"}, _ok)
+    entry = next(e for e in got["coins"] if e["coin"] == "NEWQ")
+    assert entry["pair"] == "NEWQUSDT" and entry["tradable_from"] == "2021-01-03"
+    on_last = dict(daily, OLDQUSDT=_frame("2019-01-01", 731))           # old pair trades to 31 Dec, new opens 3 Jan
+    entry = next(e for e in rc.month_list(_coins(on_last), MONTH, {"BTC"}, _ok)["coins"] if e["coin"] == "NEWQ")
+    assert entry["pair"] == "NEWQUSDT" and entry["tradable_from"] == "2021-01-03"
+    plain = next(e for e in got["coins"] if e["coin"] == "BTC")
+    assert "tradable_from" not in plain
+
+
+def test_a_delisting_gives_its_announcement(monkeypatch):
+    monkeypatch.setattr(rc, "DELISTED", {"AAA": ("2020-11-20", "src")})
+    daily = {"BTCUSDT": _frame("2019-01-01", 731, close=10_000), "AAAUSDT": _frame("2019-01-01", 700)}
+    got = rc.month_list(_coins(daily), MONTH, {"BTC"}, _ok, previous={"BTC", "AAA"})
+    assert got["left"] == {"AAA": "rule 1: delisted from USDT (announced 2020-11-20)"}
+
+
+def test_a_long_halt_is_recorded():
+    daily = {"BTCUSDT": _frame("2019-01-01", 731),
+             "AAAUSDT": pd.concat([_frame("2019-01-01", 100), _frame("2019-06-01", 10)])}
+    assert rc.halts(_coins(daily)["AAA"]) == [["2019-04-10", "2019-06-01"]]

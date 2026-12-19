@@ -7,7 +7,8 @@ delisted and renamed pairs (step 0, data-probe run 50374414266). Nothing on or a
 (30 Oct 2024) is kept: every row is cut as it is read (research_guard.HOLDOUT_FROM).
 
 Rules (a coin is eligible at a month's start when):
-1. its Binance spot USDT pair traded on the last closed day;
+1. its Binance spot USDT pair traded on the last closed day, or that day fell in an announced swap pause (the entry
+   then names the new pair and, if it opens later, tradable_from);
 2. it has at least 200 daily candles on Binance (any of its USDT or BTC pairs, under the symbol map; not applied to
    Bitcoin);
 3. its median daily volume over the last 90 closed days is at least $250,000 (USDT-pair volume plus BTC-pair volume
@@ -27,7 +28,8 @@ its ratio; a study's price of one coin is that pair's close x ratio, and a switc
 trading day (for exits on delisting), a check of every rename ratio against the prices either side of the switch
 (flagged for a person beyond 1.5 times), likely renames the map lacks (a coin leaving while a new pair starts within
 21 days), and the ±75% daily moves of each coin's joined, adjusted price.
-(Coin list reviews, 19 Dec 2026: quant and trader.)
+Spin-offs (Bitcoin Cash's Nov 2018 fork) scale the old prices by the kept coin's share; delistings give their
+announcement date; long trading halts are listed per coin. (Coin list reviews, 19 Dec 2026: quant and trader.)
 
 Run in GitHub Actions (the archive isn't reachable from the build sandbox):  python research_coin_list.py OUT_DIR
 """
@@ -64,7 +66,7 @@ JUMP = 0.75                                               # a daily close moving
 # units. For a new ticker the day is only a label (the builder's map check reports the real switchover from the data).
 SYMBOL_MAP = [
     ("VEN", "VET", 0.01, "2018-07-25"),        # 1 VEN = 100 VET
-    ("BCC", "BCHABC", 1.0, "2018-11-16"),      # Bitcoin Cash, the ABC side of the Nov 2018 fork
+    ("BCC", "BCHABC", 1.0, "2018-11-16"),      # Bitcoin Cash, the ABC side of the Nov 2018 fork (ratio: SPINOFFS)
     ("BCHABC", "BCH", 1.0, "2019-12-02"),      # renamed back to BCH
     ("LEND", "AAVE", 100.0, "2020-10-22"),     # 100 LEND = 1 AAVE
     ("ERD", "EGLD", 1000.0, "2020-09-03"),     # 1,000 ERD = 1 EGLD
@@ -111,7 +113,7 @@ SYMBOL_SOURCES = {
     "EPS": "https://docs.ellipsis.finance/ellipsis-2.0/migrating-eps-to-epx",
     "MFT": "https://www.kucoin.com/announcement/en-kucoin-will-support-the-mainframe-mft-token-swap-from-mft-to-hifi-20230221",
     "COCOS": "https://www.binance.com/en/support/announcement/binance-will-support-the-cocos-bcx-cocos-token-swap-rebranding-plan-to-combo-combo-45852dc155b641bc9e1c23bc41d8ded6",
-    "MC": "https://coingape.com/binance-facilitates-merit-circle-token-swap-to-beamx",
+    "MC": "https://www.binance.com/sl/square/post/2023-11-14-binance-completes-merit-circle-mc-token-swap-and-rebranding-to-beam-beamx-1758106",
     "GAL": "https://kucoin.com/announcement/en-kucoin-will-support-the-galxe-gal-token-swap-to-gravity-g-20240718",
     "VIDT": "https://www.kucoin.com/announcement/en-kucoin-token-swap-of-vidt-datalink-vidt-and-completed-deposit-servie-now-open-20221128",
     "SUN": "https://kucoin.com/news/en-kucoin-will-support-the-token-redenomination-and-pgrade-of-sun",
@@ -125,6 +127,17 @@ SYMBOL_SOURCES = {
 # trading day, given in the file's "coins" section).
 # The reason given when a merged coin leaves the list (its value carried on in the other coin).
 MERGED = {"KEEP": "T", "NU": "T", "AGIX": "FET", "OCEAN": "FET"}
+# Spin-offs: a holder of the old coin got both new coins, so the old coin's prices are scaled by the kept coin's share
+# of the two on the first day both traded (as shares are adjusted for a spin-off). Replaces the map's ratio at build.
+SPINOFFS = [("BCC", "BCHABC", "BCHSV")]
+# Delistings from the USDT market (rule 1 exits that are not renames or merges): when Binance announced it, and where.
+DELISTED = {
+    "HNT": ("2022-10-06", "https://cointelegraph.com/news/no-basis-for-binance-s-partial-delisting-of-hnt-helium-coo"),
+    "BTCST": (None, ("USDT pair removed after 2022-11-28 (announcement not found); full delisting announced "
+                     "2022-12-15: https://tokeninsight.com/zh/news/binance-will-delist-mith-tribe-rep-and-btcst")),
+    "XMR": ("2024-02-06", "https://www.binance.com/en/support/articles/f73b083ba6834771b07dbe5319917ae5"),
+    "WAVES": ("2024-06-03", "https://www.theblock.co/news/markets/2024-06-03-binance-to-delist-waves-omg-and-xem-on-june-17-sparking-price-plunges-298063"),
+}
 SPLITS = {"LUNA": "2022-05-28", "PHB": "2021-11-05"}
 MAX_PAUSE = 21                                            # longest swap pause (days) that rule 4 lets through
 
@@ -268,6 +281,34 @@ def identity(base: str, day: pd.Timestamp) -> tuple[str, float]:
     return ident, ratio
 
 
+def with_spinoffs(daily: dict[str, pd.DataFrame], symbol_map: list) -> tuple[list, list]:
+    """symbol_map with each spin-off's ratio set to kept / (kept + spun) on the first day both USDT pairs closed;
+    plus notes of what was set (or why not)."""
+    out, notes = list(symbol_map), []
+    for old, kept, spun in SPINOFFS:
+        a, b = daily.get(kept + "USDT"), daily.get(spun + "USDT")
+        if a is None or b is None or a.empty or b.empty:
+            notes.append(f"SPIN-OFF {old}: no {kept} or {spun} USDT prices, ratio left at the map's")
+            continue
+        both = a[["close"]].join(b[["close"]], rsuffix="_spun", how="inner")
+        both = both[(both["close"] > 0) & (both["close_spun"] > 0)]
+        if both.empty:
+            notes.append(f"SPIN-OFF {old}: {kept} and {spun} never closed on the same day, ratio left at the map's")
+            continue
+        day, row = both.index[0], both.iloc[0]
+        share = float(row["close"] / (row["close"] + row["close_spun"]))
+        out = [(o, n, share if (o, n) == (old, kept) else per, w) for o, n, per, w in out]
+        notes.append(f"SPIN-OFF {old}->{kept}: {spun} split off; ratio {share:.4f} from closes on {day:%Y-%m-%d}")
+    return out, notes
+
+
+def halts(c: dict) -> list[list[str]]:
+    """Gaps longer than a swap pause after which the coin's USDT trading came back (LUNA-OLD in 2022): a study must not
+    carry a price across one."""
+    return [[p[0].strftime("%Y-%m-%d"), q[0].strftime("%Y-%m-%d")] for p, q in zip(c["usdt"], c["usdt"][1:])
+            if (q[0] - p[0]).days - 1 > MAX_PAUSE]
+
+
 def daily_table(daily: dict[str, pd.DataFrame]) -> tuple[dict, pd.Series]:
     """coin identity -> {usdt: [(day, close, dollars, trades, pair, ratio)], vol: daily dollar volume, days: set of
     days with any candle, bases, pause: days a swap paused trading}; plus BTC/USDT closes."""
@@ -342,9 +383,15 @@ def month_list(coins: dict, month: pd.Timestamp, bases: set, hourly_check, previ
             why_out[ident] = "rule 6: " + why
             continue
         usdt = [u for u in c["usdt"] if u[0] <= last]
-        if not usdt or usdt[-1][0] != last or usdt[-1][2] <= 0:
-            why_out[ident] = ("merged into " + MERGED[ident] if ident in MERGED and usdt and usdt[-1][0] < last
-                              else "rule 1: no USDT trade on the last day")
+        swapping = last in c.get("pause", ())                   # inside an announced swap pause: not a lost coin
+        if not usdt or (usdt[-1][0] != last and not swapping) or usdt[-1][2] <= 0:
+            if ident in MERGED and usdt and usdt[-1][0] < last:
+                why_out[ident] = "merged into " + MERGED[ident]
+            elif ident in DELISTED:
+                when = DELISTED[ident][0]
+                why_out[ident] = "rule 1: delisted from USDT" + (f" (announced {when})" if when else "")
+            else:
+                why_out[ident] = "rule 1: no USDT trade on the last day"
             continue
         if ident != "BTC" and sum(1 for d in c["days"] if d <= last) < MIN_DAYS:
             why_out[ident] = "rule 2: under 200 days"
@@ -361,10 +408,17 @@ def month_list(coins: dict, month: pd.Timestamp, bases: set, hourly_check, previ
             continue
         recent = sorted(p for p, ds in c.get("pair_days", {u[4]: {u[0]} for u in usdt}).items()
                         if any(last - pd.Timedelta(days=8) < d <= last for d in ds))
-        rows.append((ident, median, usdt[-1][4], usdt[-1][5], recent))
+        # the pair a trader can use from the month's start: after a swap that pair is the new one, open from its first day
+        nxt = next((u for u in c["usdt"] if u[0] > last), None)
+        pair, ratio, start = usdt[-1][4], usdt[-1][5], None
+        if nxt is not None and (nxt[4], nxt[5]) != (pair, ratio):
+            pair, ratio = nxt[4], nxt[5]
+            if nxt[0] > month:
+                start = nxt[0].strftime("%Y-%m-%d")
+        rows.append((ident, median, pair, ratio, recent, start))
     rows.sort(key=lambda r: (r[0] != "BTC", -r[1]))                    # Bitcoin first: it always counts
     picked, quiet_out, fallback = [], [], []
-    for ident, median, pair, ratio, recent in rows:
+    for ident, median, pair, ratio, recent, start in rows:
         if len(picked) >= TOP:
             why_out.setdefault(ident, "outside the top 100")
             continue
@@ -385,6 +439,8 @@ def month_list(coins: dict, month: pd.Timestamp, bases: set, hourly_check, previ
         entry = {"coin": ident, "pair": pair, "ratio": float(ratio), "median_volume": round(median),
                  "quiet_share": None if quiet is None else round(quiet, 4),
                  "p10_hour_volume": None if p10 is None else round(p10)}
+        if start:
+            entry["tradable_from"] = start                                 # no trading until then (a swap pause)
         entry["tiers"] = [t for t, ok in (
             ("swing", median >= SWING_VOLUME),
             ("day", median >= DAY_VOLUME and quiet == 0 and p10 is not None and p10 >= DAY_P10_HOUR
@@ -533,6 +589,10 @@ def main(out_dir: str) -> int:
         daily = dict(zip(names, pool.map(lambda p: klines(p, "1d"), names)))
     daily = {p: f for p, f in daily.items() if not f.empty}
     print(f"{len(daily)} pairs with daily candles before the hold-out")
+    global SYMBOL_MAP
+    SYMBOL_MAP, spin_notes = with_spinoffs(daily, SYMBOL_MAP)
+    for n in spin_notes:
+        print(n)
     coins, _btc = daily_table(daily)
     bases = {p[:-4] if p.endswith("USDT") else p[:-3] for p in daily}
     cache: dict = {}
@@ -589,6 +649,12 @@ def main(out_dir: str) -> int:
                         "segments": segments(c),
                         "last_day": c["usdt"][-1][0].strftime("%Y-%m-%d"),
                         "months_listed": len(listed[k])}
+        if halts(c):
+            coin_info[k]["halts"] = halts(c)
+        if k in DELISTED:
+            coin_info[k]["delisting"] = {"announced": DELISTED[k][0], "source": DELISTED[k][1]}
+        if k in MERGED:
+            coin_info[k]["merged_into"] = MERGED[k]
     rules = {k: v for k, v in globals().items() if k in ("MIN_DAYS", "MEDIAN_DAYS", "MIN_VOLUME", "GAP_DAYS", "HOURS",
                                                           "MAX_QUIET", "TOP", "SYMBOL_MAP", "SPLITS", "MAX_PAUSE",
                                                           "SWING_VOLUME", "DAY_VOLUME", "DAY_P10_HOUR")}
@@ -598,7 +664,16 @@ def main(out_dir: str) -> int:
                            "wrapped_or_staked": sorted(WRAPPED_OR_STAKED), "leveraged": LEVERAGED.pattern,
                            "fan_tokens": sorted(FAN_TOKENS), "failed": FAILED},
             "map_checks": checks, "rename_candidates": candidates, "top50_left": [{"month": m, "coin": k, "why": w} for m, k, w in big_left],
-            "coins": coin_info, "months": lists}
+            "coins": coin_info, "months": lists, "spinoffs": spin_notes,
+            "full_top100_from": next((x["month"] for x in lists if len(x["coins"]) >= TOP), None),
+            "notes": [
+                ("Before the full top 100, the list is every coin that met the rules, not a top 100: through 2018 and "
+                 "2019 most Binance coins traded only against BTC, and rule 1 needs a USDT pair (2018-01 holds only "
+                 "Bitcoin, as ETH had under 200 days on Binance). A study over those months must say it covers a "
+                 "small set of large coins."),
+                "The swing tier is a $1M median-volume floor; from 2021 every listed coin passes it.",
+                "tradable_from: the coin is in a swap pause at the month's start and opens on its new pair that day.",
+                "FAILED dates keep a coin out of later lists; they are not exit signals for a coin already held."]}
     text = json.dumps(body, indent=1, sort_keys=True, default=_plain)
     (out / "coin_list.json").write_text(text)
     (out / "jumps.json").write_text(json.dumps(jumps(coins, listed, bases), indent=1, default=_plain))
