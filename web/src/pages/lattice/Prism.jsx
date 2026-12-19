@@ -18,10 +18,12 @@ export default function Prism() {
   const [busy, setBusy] = useState("");
   const [err, setErr] = useState("");
   const next = useRef({});
+  const bells = useRef(Promise.resolve());          // bell saves, one after another
   const [hist, setHist] = useState(kept.history);
 
   const load = useCallback(async () => {
     try {
+      await bells.current;                           // a bell still saving is saved before the board is read again
       const d = await call("/prism/board", { method: "POST", body: { results: kept.results, history: kept.history, ...next.current, lang } });
       next.current = {};
       setGot(d); setErr("");
@@ -33,15 +35,18 @@ export default function Prism() {
     if (name !== "action") return;
     let act;
     try { act = JSON.parse(value); } catch (e) { return; }
-    // A provided scan's bell is its reading's alert switch, the same one as Settings › Alerts (10 Dec 2026)
+    // A provided scan's bell is its reading's alert switch, the same one as Settings › Alerts (10 Dec 2026). It flips at
+    // once and saves behind (20 Dec 2026: it used to wait for the whole board to be worked out again, many seconds);
+    // taps are saved in order, and a failed save puts the bell back and says so.
     if (act.op === "builtin_bell") {
-      setBusy(T("Saving…")); setFlash(null);
-      try {
-        if (act.reading === "trend") await saveAlertPrefs({ enabled: !!act.on });
-        else await saveSettings({ [act.reading + "_alert_on"]: !!act.on });
-        await load();
-      } catch (e) { setFlash(["error", T("That didn't work just now. Please try again.")]); }
-      finally { setBusy(""); }
+      const flip = (on) => setGot((g) => (g && g.board ? { ...g, board: { ...g.board, provided: (g.board.provided || []).map((p) => (p.id === act.reading ? { ...p, on } : p)) } } : g));
+      flip(!!act.on); setFlash(null);
+      bells.current = bells.current.then(async () => {
+        try {
+          if (act.reading === "trend") await saveAlertPrefs({ enabled: !!act.on });
+          else await saveSettings({ [act.reading + "_alert_on"]: !!act.on });
+        } catch (e) { flip(!act.on); setFlash(["error", T("That didn't work just now. Please try again.")]); }
+      });
       return;
     }
     if (act.op === "goto_alerts") { window.location.hash = "settings/alerts"; return; }
