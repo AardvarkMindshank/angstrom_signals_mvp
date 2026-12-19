@@ -377,9 +377,9 @@ function Funnels({ tiles }) {
 // MarketNavi has data for that asset, so a link never lands on an empty page; the rest look plainly not clickable.
 const OPENS = { btc: "Crypto|bitcoin", eth: "Crypto|ethereum", gold: "Stock|GC=F", oil: "Stock|CL=F",
   spx: "Stock|SPY", ndx: "Stock|QQQ", dji: "Stock|DIA" };
-const FUND = () => ({ spx: T("Opens SPY, a fund that tracks the S&P 500."),
-  ndx: T("Opens QQQ, a fund that tracks the Nasdaq 100 (the 100 largest Nasdaq companies; this card shows the wider Nasdaq Composite)."),
-  dji: T("Opens DIA, a fund that tracks the Dow Jones.") });
+const FUND = () => ({ spx: T("Opens SPY, a fund that tracks the S&P 500. Its price is about a tenth of the index level, but it moves with it."),
+  ndx: T("Opens QQQ, a fund that tracks the Nasdaq 100. Its price is not the index level, but it moves with it."),
+  dji: T("Opens DIA, a fund that tracks the Dow Jones Industrial Average. Its price is about a hundredth of the index level, but it moves with it.") });
 
 function Markets({ m }) {
   const [have, setHave] = useState({});
@@ -391,7 +391,7 @@ function Markets({ m }) {
   return (
     <section className="card">
       <h2><Icon n="globe" /> {T("Markets")}</h2>
-      <p className="sub">{T("Tap ⓘ for what a card measures. Cards marked › open that asset. Shared for everyone and refreshed about every 15 minutes. Stock prices can be delayed about 15 minutes; gold and oil are futures prices.")}</p>
+      <p className="sub">{T("Tap ⓘ for what a card measures. Cards marked › open that asset. The same for everyone and refreshed about every 15 minutes. Stock and futures prices can be up to about 15 minutes late. Gold and oil are futures prices, so they can differ a little from your broker's price.")}</p>
       <div className="mkt">
         {m.groups.map(([g, heading]) => {
           const cards = m.cards.filter((c) => c.group === g);
@@ -412,7 +412,7 @@ function Markets({ m }) {
                       </div>
                       <div className="mktv"><b>{c.value}</b>{c.change && <span className={c.tone === "up" ? "good" : c.tone === "down" ? "bad" : "m"}>{c.rising == null ? "" : c.rising ? "▲ " : "▼ "}{c.change.replace(/^[+-]/, c.rising == null ? "$&" : "")}</span>}{c.change && c.span && <span className="m" title={T("Change over the last 24 hours")}> {T("24h")}</span>}</div>
                       {c.word && <div className="m">{c.word}</div>}
-                      {c.spark && c.spark.length > 1 && <div className="mksp" title={T("Daily closes over the last 30 days, coloured by the 30-day direction")}><Spark values={c.spark} invert={c.invert} /><span className="m">{T("30 days")}</span></div>}
+                      {c.spark && c.spark.length > 1 && <div className="mksp" title={T("Daily closes over the last 30 days, coloured by the 30-day direction. The number above it is today's change.")}><Spark values={c.spark} invert={c.invert} /><span className="m">{T("30 days")}</span></div>}
                     </div>
                   );
                 })}

@@ -28,7 +28,7 @@ SPARK_POINTS = 30
 # key, label, Yahoo symbol, group, unit, exchange (for the open/closed dot), invert colours
 SPECS = (
     ("spx", mark("S&P 500"), "^GSPC", "stocks", "index", "nyse", False),
-    ("ndx", mark("Nasdaq"), "^IXIC", "stocks", "index", "nyse", False),
+    ("ndx", mark("Nasdaq 100"), "^NDX", "stocks", "index", "nyse", False),
     ("dji", mark("Dow Jones"), "^DJI", "stocks", "index", "nyse", False),
     ("ftse", mark("FTSE 100"), "^FTSE", "stocks", "index", "lse", False),
     ("dax", mark("DAX"), "^GDAXI", "stocks", "index", "xetra", False),
@@ -45,7 +45,7 @@ SPECS = (
 
 HINTS = {
     "spx": mark("The 500 largest US companies. The usual yardstick for the US stock market."),
-    "ndx": mark("Nasdaq Composite: US stocks with a heavy tilt to technology."),
+    "ndx": mark("Nasdaq 100: the 100 largest non-financial companies listed on Nasdaq, with a heavy tilt to technology."),
     "dji": mark("Dow Jones Industrial Average: 30 large US companies."),
     "ftse": mark("The 100 largest companies on the London Stock Exchange."),
     "dax": mark("The 40 largest German companies."),
