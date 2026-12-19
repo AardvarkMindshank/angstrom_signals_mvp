@@ -320,6 +320,7 @@ function Feedback({ when }) {
   const find = q.trim().toLowerCase();
   const shown = list.filter((r) => (closed || r.status !== "closed") && (!find || [r.kind === "enhancement" ? "enhancement" : "issue", r.body, user(r), r.email, FEEDBACK_STATUS[r.status]].join(" ").toLowerCase().includes(find)));
   const open = list.filter((r) => r.status !== "closed").length;
+  const waiting = list.filter((r) => ["submitted", "under_review"].includes(r.status)).length;   // what the Admin marker counts
   const save = (r) => async (next, reason) => {
     const c = await code("review_feedback", { note_id: Number(r.id), next_status: next, reason });
     if (c !== "ok") { setNote(["bad", why(c)]); return false; }
@@ -327,7 +328,7 @@ function Feedback({ when }) {
   };
   return (
     <>
-      <p className="sub">{open} open. Move each note one step at a time; the member is told at each step. A rejection needs a short reason.</p>
+      <p className="sub">{open} open, {waiting} waiting for your decision (Submitted or Under review: the count on the Feedback tab). Move each note one step at a time; the member is told at each step. A rejection needs a short reason.</p>
       <Find value={q} set={setQ} place="Search feedback"><label className="ptog"><input type="checkbox" checked={closed} onChange={(e) => setClosed(e.target.checked)} /> <span>Show closed</span></label></Find>
       <Note note={note} />
       {!shown.length ? <p className="sub">{find ? "No feedback matches that search." : "No open feedback."}</p> : (
