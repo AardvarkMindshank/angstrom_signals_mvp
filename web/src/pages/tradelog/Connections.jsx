@@ -103,10 +103,10 @@ export function Connect({ onDone }) {
       <div className="seg" role="radiogroup" aria-label={T("Platform")} style={{ margin: "10px 0", display: "inline-flex", width: "auto" }}>
         {Object.entries(PLATFORMS).map(([k, n]) => <button key={k} type="button" role="radio" aria-checked={platform === k} className={platform === k ? "on" : ""} onClick={() => choose(k)}>{n}</button>)}
       </div>
-      <ol className="steps">{g.steps.map((x, i) => <li key={i}>{x}</li>)}</ol>
+      {gate && gate.two && gate.passed && <ol className="steps">{g.steps.map((x, i) => <li key={i}>{x}</li>)}</ol>}
       <p className="sub">{T("MarketNavi will never ask for a key by email or message.")}</p>
-      {gate && !gate.two && <div className="note bad"><Icon n="lock" size={15} /> {T("Connecting a platform needs two-step sign-in. Turn it on first.")} <a href="#settings/account">{T("Settings › Account")}</a></div>}
-      {gate && gate.two && !gate.passed && <div className="note bad"><Icon n="lock" size={15} /> {T("This sign-in didn't pass two-step. Sign out and in again with your code.")}</div>}
+      {gate && !gate.two && <div className="note bad">{T("Connecting a platform needs two-step sign-in. Turn it on first.")} <a href="#settings/account">{T("Settings › Account")}</a></div>}
+      {gate && gate.two && !gate.passed && <div className="note bad">{T("This sign-in didn't pass two-step. Sign out and in again with your code.")}</div>}
       {gate && gate.two && gate.passed && <form className="form" onSubmit={submit} autoComplete="off">
         {g.fields.map(([k, lab, kind]) => (
           <label key={platform + k}>{lab}
