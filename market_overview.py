@@ -145,7 +145,8 @@ def _get(url: str, **params):
 
 
 def _crypto_global() -> dict:
-    data = _get("https://api.coingecko.com/api/v3/global").get("data") or {}
+    from market_gauges import coingecko_global
+    data = coingecko_global()                       # one shared, cached fetch with a back-off after a 429 (F9)
     return {
         "cap": _finite((data.get("total_market_cap") or {}).get("usd")),
         "cap_change": _finite(data.get("market_cap_change_percentage_24h_usd")),
