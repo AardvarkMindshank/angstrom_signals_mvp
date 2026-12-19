@@ -78,6 +78,23 @@ holding period; the trend on the next higher timeframe; the asset's typical earn
 stop sits behind, not every Fibonacci, Sonar and swing level at once; no live headlines or sentiment at the click
 (they push you into chasing); no liquidation clusters for shares.
 
+Leverage insights (Angus, 19 Dec). George never picks a "best" leverage: it changes only the cash tied up, never the
+loss if wrong, and is never used to make a trade bigger. He says: whether any is needed (this trade's cash against
+the platform's free cash); its cost against the hoped-for gain (overnight or funding fees × the style's typical days
+held, as a share of the profit at take-profit 1; flag it when that share is large); the room to the platform's forced
+close in daily moves against the room to the safety exit (block the trade when the forced close sits near or inside
+it); gaps (weekend crypto, earnings, forex weekends) can jump past both; total exposure (positions together as a
+multiple of capital, and how concentrated), the real danger once leverage frees cash; less or none in stormy
+markets or on very jumpy assets; for crypto, funding rates as a cost and as a crowding sign (very high funding:
+many leveraged buyers, shakeouts more likely; shown, not tested). On eToro a short is a CFD and pays overnight fees
+even at 1×; a plain long buy without leverage owns the asset and pays none. In the ticket: one line under Size
+("No leverage · uses $X of your $Y free"), opening to cash tied up, the overnight fee, the forced-close price and
+the safety exit when leverage is needed; greyed on spot accounts; refused with the reason when the risk setting
+allows none. On eToro each ladder order is its own position with its own forced close (show the nearest);
+crypto CFDs and their leverage cap depend on which eToro company serves the member (grey out with the reason where
+not offered); crypto CFD fees are charged every night, weekends included, from eToro's table per instrument. The
+ticket also shows total exposure before and after the trade.
+
 Each insight says how well tested it is. Only tested Sets decide anything; the rest are shown as background.
 Rules a funnel was tested on apply to trades made by those rules: your own idea that matches them doesn't inherit
 the results.
@@ -294,6 +311,12 @@ way at eToro, about 0.1% on Binance spot).
 - Automated modes: the hard limits in section 5 are enforced on the server, where the page can't bypass them; a
   duplicate-order guard; an off switch that works and is tested monthly; an alert on every order.
 - After sending: each ladder step shown filled or waiting, with cancel; the trade goes into the trade log by itself.
+- The Journal (trade log): fills, fees and closes keep arriving from each platform's own records, as today, so trades
+  placed outside the app show up too. The ticket adds what a platform can't know, joined by the order ID so nothing
+  is counted twice: the plan (style, ladder, safety exit, take-profits, size, risk setting, leverage), the mode and
+  who pressed the button, the insights and George's opinion as shown at the time, and every later change (stop moves,
+  cancels, a day trade turned into a swing). The Journal can then compare plan with outcome: the result in R, whether
+  the plan was followed, and how trades went when George was for or against them.
 
 ## 8. George's lanes (Flotilla onwards)
 
