@@ -5300,5 +5300,6 @@
   "Saving a platform key needs a sign-in that passed two-step. Turn on two-step in Settings › Account.": "プラットフォームのキーを保存するには、2段階認証を通過したサインインが必要です。設定 › アカウントで2段階認証をオンにしてください。",
   "Connecting a platform needs two-step sign-in. Turn it on first.": "プラットフォームを接続するには2段階認証が必要です。先にオンにしてください。",
   "Settings › Account": "設定 › アカウント",
-  "This sign-in didn't pass two-step. Sign out and in again with your code.": "このサインインは2段階認証を通過していません。サインアウトし、コードを使って再度サインインしてください。"
+  "This sign-in didn't pass two-step. Sign out and in again with your code.": "このサインインは2段階認証を通過していません。サインアウトし、コードを使って再度サインインしてください。",
+  "Couldn't check two-step just now. Please try again in a minute.": "今は2段階認証を確認できませんでした。1分ほどしてからもう一度お試しください。"
 }

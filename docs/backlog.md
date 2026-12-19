@@ -2,6 +2,12 @@
 
 Agreed work that is not built yet, so nothing gets forgotten between sessions. Newest first.
 
+## Small UI fixes found in reviews (19 Dec 2026)
+- One arrow style everywhere for menu paths: "Settings ›" (26 places) vs "Settings →" (19), e.g. Admin › Demo Lab.
+- iPhone SE portrait: the Connect a platform strip runs 16 px past its card (Kraken), and the Journal tab bar cuts
+  off "Review".
+- Radar: a scan running your own Set shows the Set's name on the map strip but not what it's built from.
+
 ## Canvas: the signal map as a strip along the bottom (Angus, 19 Dec 2026: "will transform the usability of Canvas")
 Build after the settings-model release to main. Mock-up first, from the real Canvas page, through the UI reviewer.
 - Source: docs/design/signal_map (build.py writes the map from the code; regenerate it at every release).

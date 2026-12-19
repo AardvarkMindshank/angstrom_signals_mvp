@@ -69,7 +69,8 @@ export function Connect({ onDone }) {
   const [busy, setBusy] = useState(false);
   const [gate, setGate] = useState(null);          // two-step: switched on, and passed by this sign-in (security review)
   useEffect(() => {
-    Promise.all([authenticators().catch(() => []), stepPassed().catch(() => false)]).then(([l, p]) => setGate({ two: l.length > 0, passed: p }));
+    Promise.all([authenticators(), stepPassed()]).then(([l, p]) => setGate({ two: l.length > 0, passed: p }))
+      .catch(() => setGate({ failed: true }));          // can't tell: say so, don't claim two-step is off
   }, []);
   const g = GUIDE()[platform];
   const choose = (p) => { setPlatform(p); setVals({}); setSure(false); setMsg(null); setLabel(PLATFORMS[p]); };
@@ -105,7 +106,8 @@ export function Connect({ onDone }) {
       </div>
       {gate && gate.two && gate.passed && <ol className="steps">{g.steps.map((x, i) => <li key={i}>{x}</li>)}</ol>}
       <p className="sub">{T("MarketNavi will never ask for a key by email or message.")}</p>
-      {gate && !gate.two && <div className="note bad">{T("Connecting a platform needs two-step sign-in. Turn it on first.")} <a href="#settings/account">{T("Settings › Account")}</a></div>}
+      {gate && gate.failed && <div className="note bad">{T("Couldn't check two-step just now. Please try again in a minute.")}</div>}
+      {gate && !gate.failed && !gate.two && <div className="note bad">{T("Connecting a platform needs two-step sign-in. Turn it on first.")} <a href="#settings/account" className="tap44">{T("Settings › Account")}</a></div>}
       {gate && gate.two && !gate.passed && <div className="note bad">{T("This sign-in didn't pass two-step. Sign out and in again with your code.")}</div>}
       {gate && gate.two && gate.passed && <form className="form" onSubmit={submit} autoComplete="off">
         {g.fields.map(([k, lab, kind]) => (

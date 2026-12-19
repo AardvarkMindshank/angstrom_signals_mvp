@@ -3528,3 +3528,6 @@ html.night .funbell.lit { background: rgba(224,165,38,.15); border-color: rgba(2
 }
 .latcombos b.bad { color: var(--bad); }
 .latcombos b.ok { color: var(--good); }
+
+/* a text link with a 44px tall tap area on phones, looking unchanged (UI review, 19 Dec 2026) */
+@media (max-width: 900px) { a.tap44 { display: inline-block; padding: 14px 0; margin: -14px 0; } }

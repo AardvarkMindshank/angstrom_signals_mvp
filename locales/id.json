@@ -5300,5 +5300,6 @@
   "Saving a platform key needs a sign-in that passed two-step. Turn on two-step in Settings › Account.": "Menyimpan kunci platform memerlukan login yang lolos dua langkah. Aktifkan masuk dua langkah di Pengaturan › Akun.",
   "Connecting a platform needs two-step sign-in. Turn it on first.": "Menghubungkan platform memerlukan masuk dua langkah. Aktifkan dulu.",
   "Settings › Account": "Pengaturan › Akun",
-  "This sign-in didn't pass two-step. Sign out and in again with your code.": "Login ini belum lolos dua langkah. Keluar lalu masuk lagi dengan kode Anda."
+  "This sign-in didn't pass two-step. Sign out and in again with your code.": "Login ini belum lolos dua langkah. Keluar lalu masuk lagi dengan kode Anda.",
+  "Couldn't check two-step just now. Please try again in a minute.": "Tidak dapat memeriksa masuk dua langkah saat ini. Coba lagi dalam satu menit."
 }

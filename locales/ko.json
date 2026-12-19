@@ -5300,5 +5300,6 @@
   "Saving a platform key needs a sign-in that passed two-step. Turn on two-step in Settings › Account.": "플랫폼 키를 저장하려면 2단계 로그인을 통과한 로그인이 필요합니다. 설정 › 계정에서 2단계 로그인을 켜세요.",
   "Connecting a platform needs two-step sign-in. Turn it on first.": "플랫폼을 연결하려면 2단계 로그인이 필요합니다. 먼저 켜세요.",
   "Settings › Account": "설정 › 계정",
-  "This sign-in didn't pass two-step. Sign out and in again with your code.": "이 로그인은 2단계를 통과하지 않았습니다. 로그아웃한 뒤 코드로 다시 로그인하세요."
+  "This sign-in didn't pass two-step. Sign out and in again with your code.": "이 로그인은 2단계를 통과하지 않았습니다. 로그아웃한 뒤 코드로 다시 로그인하세요.",
+  "Couldn't check two-step just now. Please try again in a minute.": "지금은 2단계 로그인을 확인할 수 없습니다. 1분 후 다시 시도하세요."
 }

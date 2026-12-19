@@ -5300,5 +5300,6 @@
   "Saving a platform key needs a sign-in that passed two-step. Turn on two-step in Settings › Account.": "Salvar uma chave de plataforma exige um login que passou pelas duas etapas. Ative o login em duas etapas em Configurações › Conta.",
   "Connecting a platform needs two-step sign-in. Turn it on first.": "Conectar uma plataforma exige login em duas etapas. Ative-o primeiro.",
   "Settings › Account": "Configurações › Conta",
-  "This sign-in didn't pass two-step. Sign out and in again with your code.": "Este login não passou pelas duas etapas. Saia e entre novamente com seu código."
+  "This sign-in didn't pass two-step. Sign out and in again with your code.": "Este login não passou pelas duas etapas. Saia e entre novamente com seu código.",
+  "Couldn't check two-step just now. Please try again in a minute.": "Não foi possível verificar o login em duas etapas agora. Tente de novo em um minuto."
 }
