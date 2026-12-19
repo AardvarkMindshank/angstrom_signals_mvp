@@ -46,25 +46,30 @@ import tradelog_spot as sp  # noqa: E402
     ({"enableReading": True}, None),
     ({"enableReading": True, "enableSpotAndMarginTrading": True}, "trade or move money"),
     ({"enableReading": True, "enableWithdrawals": True}, "trade or move money"),
-    ({"enableFutures": True, "permitsUniversalTransfer": True}, "trade or move money"),
+    ({"enableReading": True, "enableFutures": True, "permitsUniversalTransfer": True}, "trade or move money"),
+    ({"enableReading": True, "enableFixApiTrade": True}, "trade or move money"),           # not on any fixed list
+    ({"enableReading": True, "enableSomethingNew": True}, "trade or move money"),          # added by Binance later
+    ({"enableReading": True, "enableFixReadOnly": True, "ipRestrict": True}, None),
+    ({}, "didn't say"),
 ])
 def test_binance_key_permissions(monkeypatch, answer, refused):
     monkeypatch.setattr(sp, "_binance_get", lambda s, k, path, p=None: answer if path == "/sapi/v1/account/apiRestrictions" else {})
     if refused is None:
         sp.check_read_only(None, "binance", {"api_key": "FAKE", "api_secret": "FAKE"})
     else:
-        with pytest.raises(sp.SpotError, match=f"can {refused}"):
+        with pytest.raises(sp.SpotError, match=refused if refused == "didn't say" else f"can {refused}"):
             sp.check_read_only(None, "binance", {"api_key": "FAKE", "api_secret": "FAKE"})
 
 
-@pytest.mark.parametrize("answer, ok", [({"can_view": True}, True), ({"can_view": True, "can_trade": True}, False),
-                                        ({"can_transfer": True}, False)])
+@pytest.mark.parametrize("answer, ok", [({"can_view": True, "can_trade": False}, True),
+                                        ({"can_view": True, "can_trade": True}, False),
+                                        ({"can_trade": False, "can_transfer": True}, False), ({}, False)])
 def test_coinbase_key_permissions(monkeypatch, answer, ok):
     monkeypatch.setattr(sp, "_coinbase_get", lambda s, k, path, p=None: answer)
     if ok:
         sp.check_read_only(None, "coinbase", {})
     else:
-        with pytest.raises(sp.SpotError, match="only accepts read-only keys"):
+        with pytest.raises(sp.SpotError):
             sp.check_read_only(None, "coinbase", {})
 
 

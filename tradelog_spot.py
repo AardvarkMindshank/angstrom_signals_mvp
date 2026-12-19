@@ -339,12 +339,16 @@ def check_read_only(session, platform: str, keys: dict) -> None:
     """Refuse a key that can trade or move money (security review, 19 Dec 2026): read-only connections must stay
     read-only. Binance and Coinbase say what a key may do; Kraken and eToro can't be asked, so their guide says it."""
     if platform == "binance":
-        r = _binance_get(session, keys, "/sapi/v1/account/apiRestrictions", {}) or {}
-        risky = any(r.get(k) for k in ("enableSpotAndMarginTrading", "enableMargin", "enableFutures", "enableVanillaOptions",
-                                       "enablePortfolioMarginTrading", "enableWithdrawals", "enableInternalTransfer",
-                                       "permitsUniversalTransfer"))
+        r = _binance_get(session, keys, "/sapi/v1/account/apiRestrictions", {})
+        if not isinstance(r, dict) or "enableReading" not in r:            # an empty or odd answer: never assume safe
+            raise SpotError("Binance didn't say what this key may do. It will try again later.")
+        # anything switched on except reading counts, including permissions Binance adds later
+        risky = any(v is True for k, v in r.items()
+                    if k.startswith(("enable", "permits")) and k not in ("enableReading", "enableFixReadOnly"))
     elif platform == "coinbase":
-        r = _coinbase_get(session, keys, "/api/v3/brokerage/key_permissions") or {}
+        r = _coinbase_get(session, keys, "/api/v3/brokerage/key_permissions")
+        if not isinstance(r, dict) or "can_trade" not in r:
+            raise SpotError("Coinbase didn't say what this key may do. It will try again later.")
         risky = bool(r.get("can_trade") or r.get("can_transfer"))
     else:
         return

@@ -37,6 +37,9 @@ const why = (e) => {
 const noStop = (sl, open) => sl == null || Number(sl) === 0 || (Number(sl) <= 0.01 && Number(open) > 1);
 const pick = (o, ...names) => { for (const n of names) if (o && o[n] != null) return o[n]; return null; };
 const fmt = (v, d = 2) => (v == null || v === "" ? "—" : Number(v).toLocaleString("en-GB", { maximumFractionDigits: d }));
+// Was the answer definite? A time-out or an unreachable eToro may still have placed the order: keep the request ID,
+// so pressing Send again is refused by the server ("already sent") instead of sending a second order.
+const unsure = (x) => /unreachable|timeout|timed out|etoro_5|502|503|504/i.test(String((x && (x.detail || x.message)) || x || ""));
 const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : "10000000-1000-4000-8000-100000000000".replace(/[018]/g, (c) => (c ^ (Math.random() * 16) >> (c / 4)).toString(16)));
 
 export default function DemoLab({ when }) {
@@ -236,9 +239,13 @@ function EditForm({ p, id, inst, sym, onDone, onCancel }) {
 
 function CloseForm({ p, id, inst, sym, onDone, onCancel }) {
   const [units, setUnits] = useState(""), [r, setR] = useState(null), [busy, setBusy] = useState(false);
+  const pending = React.useRef(null);                  // {units, requestId} until eToro's answer is definite
   const send = async (e) => {
     e.preventDefault(); setBusy(true);
-    try { setR(await call(`/demo/close/${id}`, { method: "POST", body: { instrumentId: inst, units: units ? Number(units) : null, symbol: sym || "", requestId: uuid() } })); setTimeout(onDone, 2500); } catch (x) { setR({ error: why(x) }); }
+    const u = units ? Number(units) : null;
+    if (!pending.current || pending.current.units !== u) pending.current = { units: u, requestId: uuid() };
+    try { setR(await call(`/demo/close/${id}`, { method: "POST", body: { instrumentId: inst, units: u, symbol: sym || "", requestId: pending.current.requestId } })); pending.current = null; setTimeout(onDone, 2500); }
+    catch (x) { if (!unsure(x)) pending.current = null; setR({ error: why(x) }); }
     setBusy(false);
   };
   return (
@@ -289,10 +296,15 @@ function NewOrder({ onDone, onName }) {
   const body = () => ({ instrumentId: inst && inst.id, symbol: inst ? inst.symbol : "", transaction: side, [by]: Number(size), leverage: Number(lev) || 1,
     orderType: kind, triggerRate: kind === "mit" ? Number(trigger) : null, stopLossRate: sl ? Number(sl) : null, stopLossType: slType,
     takeProfitRate: tp ? Number(tp) : null, note: note.trim() });
+  const pending = React.useRef(null);                  // the order whose answer isn't definite yet: same request ID
   const send = async (again) => {
     setBusy(true);
-    const b = again && last ? last : { ...body(), requestId: uuid() };
-    try { setR(await call("/demo/order", { method: "POST", body: b })); setLast(b); onDone(); } catch (x) { setR({ error: why(x) }); }
+    const fresh = body();
+    const same = pending.current && JSON.stringify({ ...pending.current, requestId: null }) === JSON.stringify({ ...fresh, requestId: null });
+    const b = again && last ? last : same ? pending.current : { ...fresh, requestId: uuid() };
+    pending.current = b; setLast(b);                    // Look up works even when the call fails
+    try { setR(await call("/demo/order", { method: "POST", body: b })); pending.current = null; onDone(); }
+    catch (x) { if (!unsure(x)) pending.current = null; setR({ error: why(x) }); }
     setBusy(false);
   };
   const ready = inst && Number(size) > 0 && (kind === "mkt" || Number(trigger) > 0);
@@ -314,7 +326,7 @@ function NewOrder({ onDone, onName }) {
           <div className="seg" role="radiogroup" aria-label="Side">{[["buy", "Buy"], ["sell", "Sell"]].map(([k, l]) => <button key={k} type="button" role="radio" aria-checked={side === k} className={side === k ? "on" : ""} onClick={() => setSide(k)}>{l}</button>)}</div>
           <div className="seg" role="radiogroup" aria-label="Size by">{[["amount", "Amount $"], ["units", "Units"]].map(([k, l]) => <button key={k} type="button" role="radio" aria-checked={by === k} className={by === k ? "on" : ""} onClick={() => setBy(k)}>{l}</button>)}</div>
           <label>{by === "amount" ? "Amount (USD)" : "Units"}<input type="number" step="any" min="0" value={size} onChange={(e) => setSize(e.target.value)} required /></label>
-          <label>Leverage<input type="number" min="1" max="100" step="1" value={lev} onChange={(e) => setLev(e.target.value)} /></label>
+          <label>Leverage<input type="number" min="1" max="5" step="1" value={lev} onChange={(e) => setLev(e.target.value)} /></label>
           <label>Order<select value={kind} onChange={(e) => setKind(e.target.value)}><option value="mkt">Market (now)</option><option value="mit">At a price (market-if-touched)</option></select></label>
           {kind === "mit" && <label>Trigger price<input type="number" step="any" value={trigger} onChange={(e) => setTrigger(e.target.value)} required /></label>}
           <label>Stop loss rate<input type="number" step="any" value={sl} onChange={(e) => setSl(e.target.value)} /></label>

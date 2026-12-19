@@ -324,6 +324,9 @@ def sync_spot(supabase, conn: dict, session, inputs: Inputs, deadline: float, no
 
     summary = {"trades": 0, "snapshots": 0, "failed": False}
     platform = conn["platform"]
+    if str(conn.get("last_error") or "") in sp.READ_ONLY_REFUSED.values() and not conn.get("refresh_requested_at"):
+        summary["failed"] = True                         # a key that can trade is never read again; reconnect to retry
+        return summary
     keys = connection_keys(supabase, conn["id"])
     if not isinstance(keys, dict) or not keys.get("api_key") or not keys.get("api_secret"):
         _update(supabase, conn["id"], status="failing", last_error="The saved key is incomplete. Connect again.",

@@ -1,7 +1,7 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { execSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -45,9 +45,11 @@ const stamp = { name: "build-stamp", generateBundle() {
 // service, coin logos, fonts). Appended to the built .htaccess; tests/test_csp.py checks it.
 let outDir = "dist";
 const csp = { name: "csp-header", configResolved(c) { outDir = c.build.outDir; }, closeBundle() {
-  const page = readFileSync(join(outDir, "index.html"), "utf8");
-  const hashes = [...page.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)]
-    .map((m) => `'sha256-${createHash("sha256").update(m[1], "utf8").digest("base64")}'`);
+  // every built page's inline scripts (index.html, tiktok-callback.html and any other page the folder serves)
+  const pages = readdirSync(outDir).filter((f) => f.endsWith(".html"));
+  const hashes = [...new Set(pages.flatMap((f) => [...readFileSync(join(outDir, f), "utf8")
+    .matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)]
+    .map((m) => `'sha256-${createHash("sha256").update(m[1], "utf8").digest("base64")}'`)))];
   const policy = ["script-src 'self' " + hashes.join(" "), "object-src 'none'", "base-uri 'self'", "frame-ancestors 'self'",
     "form-action 'self'"].join("; ");
   const file = join(outDir, ".htaccess");
