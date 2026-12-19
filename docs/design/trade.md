@@ -6,7 +6,7 @@ and the mock-ups "AI Analyst mock-up" (10–12 Dec), "Trade plan workflow" (5–
 stay as picture references only. Where they differ from this file, this file stands. Signals, Groups, Sets and funnels
 stay in docs/design/settings_model.md and the rebuild plan; testing rules in docs/workstreams/research.md.
 
-Status: agreed in principle; trader review folded in (19 Dec); security review pending; then a mock-up.
+Status: agreed in principle; trader and security reviews folded in (19 Dec); next a mock-up.
 
 Angus, 19 Dec: "I just want to define and execute a trade directly with insights at the side … from the Pro chart …
 I use the auto ladder functionality, and then I move to the trade function and get additional insights. Then I refine
@@ -129,15 +129,14 @@ starts, and no signal has been tested on intraday prices; keep it to Bareboat un
 
 ## 5. Size, risk and leverage
 
-- One risk setting: Cautious / Balanced / Bold = loss per trade 0.5 / 1 / 2% of capital. Size = risk amount ÷
+- Risk appetite: Cautious / Balanced / Bold = loss per trade 0.5 / 1 / 2% of capital. Size = risk amount ÷
   (average price if every step fills − stop), after costs and a slippage allowance. "Capital" is defined once: the
   trading money Angus enters, not each platform's balance.
 - The stop is not the worst case: for shares held overnight or through earnings and for forex over the weekend, also
   show the loss if the price gaps through the stop; shrink or block the trade if it's more than about 1.5× the risk
   setting.
 - Levels are worked out on the price actually traded: eToro's crypto, forex and commodity prices differ from exchange,
-  spot or futures charts, so a stop worked out on one series can sit in the wrong place on another. Everything else stays hidden under "Adjust the numbers" (the 10 Dec settings
-  mock-up was too complicated).
+  spot or futures charts, so a stop worked out on one series can sit in the wrong place on another.
 - Hard limits (trader review, Angus trading alone): total open risk 5%; any cluster that moves together (crypto, one
   sector, USD pairs) 3%; daily loss 2% then stop for the day, weekly 4%; a 10% fall from the peak drops FFS back to
   Autopilot; one position at most 20% of capital in value (a tiny stop can't create a huge size); no entry if the spread
@@ -151,6 +150,26 @@ starts, and no signal has been tested on intraday prices; keep it to Bareboat un
 - Show money big: $ value and % of portfolio on cards, a portfolio strip (total, growth, split by risk, at risk if
   every stop is hit against the limit), cash per platform.
 - Around big releases: no new swing entries inside the window; one quiet alert ("no new ideas until after CPI").
+
+### George's settings: every option, complexity hidden until needed
+
+Angus, 19 Dec: "I do think we need all the options we discussed previously … Maybe there is a way to hide some of
+the complexity for when it's needed." So all the 10 Dec options stay, in eight sections. Each section shows one line
+saying what it's set to (e.g. "Balanced · 1% a trade · 6% at most at risk") and opens only when tapped; a section
+you've changed is marked Custom, and picking a preset again brings back its numbers.
+1. Risk appetite: Cautious / Balanced / Bold; open it to adjust the numbers (loss per trade, total at risk, clusters,
+   open ideas, new per day, daily / weekly loss, the losing-month brake, leverage caps).
+2. Trading styles: the split between day, swing and long-term with their bands; fixed, or let the weather move it
+   (at most 5% a week, new ideas only; nothing sold to rebalance; every change shown).
+3. What George looks at: markets; long only or long and short; around big releases (pause / go smaller / carry on).
+4. Where you trade: the platform × market matrix with defaults (section 6).
+5. Your positions: which accounts George reads; core holdings he never suggests selling.
+6. How George ladders: shape (auto / equal / bigger further away), where the steps go (auto / daily move / Fibonacci /
+   support and resistance), 2–6 steps, exits (take profit in steps / trailing stop / Fibonacci extensions).
+7. How much George does: the mode (Bareboat / Flotilla / Autopilot / FFS), and demo or real money.
+8. Alerts: where (app, push, email), quiet hours, a daily maximum.
+Changing a limit to make it safer takes effect at once; loosening it needs a fresh two-step code and waits 24 hours
+(section 7).
 
 ## 6. Platforms
 
@@ -174,16 +193,59 @@ Never rely on moving money between platforms: George funds an idea from that pla
 ("needs $930 more: trim Gold?"). Tests use one named reference platform per market for costs (crypto about 1% each
 way at eToro, about 0.1% on Binance spot).
 
-## 7. Orders: safety first
+## 7. Orders: safety first (security review, 19 Dec)
 
 - Today connections are read-only by design; orders exist only for the eToro demo (service/etoro_demo.py).
 - Lessons from eToro: it has opened two orders on one resend, moved stops silently and reported orders done when they
   weren't. So: one record per order, a re-read after every change, never resend without checking first.
 - Every stop lives on the platform, sent with the order: never rely on the app's server being up. The app also watches
   stops on the close (hourly for crypto) as a second line, with a heartbeat and an alert when it misses a run.
-- Real trades need keys with trading on and withdrawals always off (address allowlists where offered), created by
-  Angus and stored as secrets, never seen by Claude. security-reviewer reviews storage, use and limits before the
-  first trading key is created.
+- **One executor holds trading keys.** A small Render background worker with no public address is the only thing
+  that ever holds or uses a trading key. For Angus alone, his keys are environment secrets on that worker only: not in
+  GitHub (anything that can push a workflow could read them), not in Supabase Vault (anything with the service-role
+  key, which 23 workflows and the web service hold, could decrypt them), not on the web service. Later, for members:
+  keys in the database encrypted with a master key that lives only in the executor. George, GitHub jobs and the web
+  service can only ask for an order by writing a row; they never hold a key.
+- Keys: trading on, withdrawals always off, created by Angus, never seen by Claude. Exchange trading keys must be
+  locked to fixed outgoing addresses (a thief with a trade-only key can drain an account through trades on a thin
+  coin), so the executor goes out through a fixed address (Render static outgoing IPs if suitable, else a small
+  relay). Never trade from GitHub Actions. Write down where each platform's key-removal page is, before creating keys.
+- **The read-only path refuses trading keys:** where a platform can say what a key may do (Binance, Coinbase), refuse
+  any key with trading or withdrawals on when it's saved; saving a connection needs two-step.
+- **Every order is confirmed in two steps on the server:** preview (the server works out the exact order and stores a
+  ticket with a single-use ID, valid about 60 seconds), then confirm with a fresh two-step code. The server re-checks
+  the sign-in (no 5-minute cache) and sends only the order it stored, never what the browser sends at confirm. While
+  it's Angus only, only his user ID may trade. Autopilot approvals happen in the app after signing in, never from an
+  email or push link. Trading endpoints keep bearer-token sign-in, never cookies.
+- **Never twice:** each ticket and each ladder step has a unique order ID (a database uniqueness rule); each order moves
+  claimed → sending → sent / refused / unknown; the executor claims work through a database lock (two can overlap
+  during a deploy). After a timeout or restart, never resend: look the order up first; if it still can't be confirmed,
+  stop and ask Angus.
+- **Limits are checked in the executor, just before every send,** against the account as the platform reports it, never
+  against numbers from the screen: largest order, leverage, allowed instruments, a stop on every order, a price band
+  against fat fingers, most orders per hour, largest loss per day, largest open risk (a position without a stop counts
+  at full size). Limits sit in a table only Angus can change.
+- **Kill switch:** one database flag read before every order; Angus can flip it from his phone; it flips itself on a limit
+  breach, a run of refusals or a duplicate found.
+- **Audit log written before sending:** if the order intent can't be saved, nothing is sent. It records the ticket and
+  order IDs, who or what started it (Angus / Autopilot / FFS) and how it was confirmed, the asset, exact parameters,
+  each limit check, the reference price, the platform's raw answer, timings, and the George idea and model versions.
+  Only the executor adds rows; nobody edits or deletes them. No names, emails, account numbers or balances in logs or
+  the repo; never exported to the reports branch.
+- **George never decides an order directly:** he writes a structured idea (asset from the allowed list, direction,
+  numbers) checked like a manual ticket. News and member text never become order fields; no AI step has a key, a tool
+  or a route to the executor.
+- A daily check compares positions on each platform with our records and alerts on any difference.
+- **Before the first real trading key:** all of the above built and tested on the eToro demo, including a forced
+  timeout and a duplicate run (no double orders), a limit breach and the kill switch, a replayed ticket, and a pasted
+  trading key refused by the read-only path; then start with a small, separate amount of money, and security-reviewer
+  re-checks the built code.
+- Existing exposure found (read-only keys, not trading): Trade Log keys are decrypted inside GitHub Actions runs on the
+  public repo (a stray print would publish one); two-step is checked once per session, not per order; the demo order
+  path has no duplicate guard of its own, accepts leverage up to 100, and carries on if its record fails to save.
+  Tidy-ups: pin GitHub actions to commit IDs, add read-only permissions to the 17 workflows without them, cut down
+  which workflows get the service-role key (and change it once trading keys are separate), add a Content-Security-Policy
+  header to the website.
 - Automated modes: the hard limits in section 5 are enforced on the server, where the page can't bypass them; a
   duplicate-order guard; an off switch that works and is tested monthly; an alert on every order.
 - After sending: each ladder step shown filled or waiting, with cancel; the trade goes into the trade log by itself.
