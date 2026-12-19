@@ -74,5 +74,9 @@ def test_coinbase_key_permissions(monkeypatch, answer, ok):
 
 
 def test_relay_allows_the_permission_check():
-    import service.app as app
-    assert "/sapi/v1/account/apiRestrictions" in app._RELAY_PATHS and "/sapi/v1/account/apiRestrictions" in sp.BINANCE_PATHS
+    # Read the relay's list from the source: CI doesn't install the data service's own packages (fastapi).
+    import ast, pathlib
+    tree = ast.parse(pathlib.Path(__file__).resolve().parents[1].joinpath("service", "app.py").read_text())
+    paths = next(ast.literal_eval(n.value) for n in ast.walk(tree)
+                 if isinstance(n, ast.Assign) and any(getattr(t, "id", "") == "_RELAY_PATHS" for t in n.targets))
+    assert "/sapi/v1/account/apiRestrictions" in paths and "/sapi/v1/account/apiRestrictions" in sp.BINANCE_PATHS
