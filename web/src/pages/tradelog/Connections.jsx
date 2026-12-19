@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { T } from "../../lib/i18n.js";
 import Icon from "../../components/Icon.jsx";
+import { authenticators, stepPassed } from "../../components/TwoStep.jsx";
 import { rpc } from "../../lib/api.js";
 import { stamp } from "../../lib/format.js";
 import { supabase, me } from "../../lib/supabase.js";
@@ -66,6 +67,11 @@ export function Connect({ onDone }) {
   const [sure, setSure] = useState(false);
   const [msg, setMsg] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [gate, setGate] = useState(null);          // two-step: switched on, and passed by this sign-in (security review)
+  useEffect(() => {
+    Promise.all([authenticators(), stepPassed()]).then(([l, p]) => setGate({ two: l.length > 0, passed: p }))
+      .catch(() => setGate({ failed: true }));          // can't tell: say so, don't claim two-step is off
+  }, []);
   const g = GUIDE()[platform];
   const choose = (p) => { setPlatform(p); setVals({}); setSure(false); setMsg(null); setLabel(PLATFORMS[p]); };
   const set = (k, v) => {
@@ -86,7 +92,9 @@ export function Connect({ onDone }) {
       setMsg(["good", g.done]);
       onDone && onDone();
     } catch (err) {
-      setMsg(["bad", T("Could not save the connection. Please try again.")]);
+      setMsg(["bad", /two-step/.test(String((err && err.message) || err))
+        ? T("Saving a platform key needs a sign-in that passed two-step. Turn on two-step in Settings › Account.")
+        : T("Could not save the connection. Please try again.")]);
     }
     setBusy(false);
   };
@@ -96,9 +104,12 @@ export function Connect({ onDone }) {
       <div className="seg" role="radiogroup" aria-label={T("Platform")} style={{ margin: "10px 0", display: "inline-flex", width: "auto" }}>
         {Object.entries(PLATFORMS).map(([k, n]) => <button key={k} type="button" role="radio" aria-checked={platform === k} className={platform === k ? "on" : ""} onClick={() => choose(k)}>{n}</button>)}
       </div>
-      <ol className="steps">{g.steps.map((x, i) => <li key={i}>{x}</li>)}</ol>
+      {gate && gate.two && gate.passed && <ol className="steps">{g.steps.map((x, i) => <li key={i}>{x}</li>)}</ol>}
       <p className="sub">{T("MarketNavi will never ask for a key by email or message.")}</p>
-      <form className="form" onSubmit={submit} autoComplete="off">
+      {gate && gate.failed && <div className="note bad">{T("Couldn't check two-step just now. Please try again in a minute.")}</div>}
+      {gate && !gate.failed && !gate.two && <div className="note bad">{T("Connecting a platform needs two-step sign-in. Turn it on first.")} <a href="#settings/account" className="tap44">{T("Settings › Account")}</a></div>}
+      {gate && gate.two && !gate.passed && <div className="note bad">{T("This sign-in didn't pass two-step. Sign out and in again with your code.")}</div>}
+      {gate && gate.two && gate.passed && <form className="form" onSubmit={submit} autoComplete="off">
         {g.fields.map(([k, lab, kind]) => (
           <label key={platform + k}>{lab}
             {kind === "textarea"
@@ -110,7 +121,7 @@ export function Connect({ onDone }) {
         <label className="check"><input type="checkbox" checked={sure} onChange={(e) => setSure(e.target.checked)} />{g.sure}</label>
         {msg && <div className={"note " + msg[0]}>{msg[1]}</div>}
         <button type="submit" className="primary" disabled={busy}>{T("Connect")}</button>
-      </form>
+      </form>}
     </section>
   );
 }

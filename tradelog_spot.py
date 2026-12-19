@@ -277,7 +277,7 @@ def coinbase_balances(session, keys: dict) -> dict[str, float]:
 
 # ---- Binance (spot and Convert, a key with Enable Reading only), through the Singapore relay ------------------------
 
-BINANCE_PATHS = {"/api/v3/account", "/api/v3/myTrades", "/sapi/v1/convert/tradeFlow"}
+BINANCE_PATHS = {"/api/v3/account", "/api/v3/myTrades", "/sapi/v1/convert/tradeFlow", "/sapi/v1/account/apiRestrictions"}
 
 
 def _relay() -> tuple[str, str]:
@@ -325,6 +325,35 @@ def _binance_get(session, keys: dict, path: str, params: dict | None = None):
         msg = body.get("msg") if isinstance(body, dict) else ""
         raise SpotError(f"Binance answered {status}{': ' + str(msg)[:120] if msg else ''}. It will try again later.")
     return body
+
+
+READ_ONLY_REFUSED = {
+    "binance": "This Binance key can trade or move money. MarketNavi only accepts read-only keys: delete it on Binance and "
+               "connect a new one with only Enable Reading ticked.",
+    "coinbase": "This Coinbase key can trade or move money. MarketNavi only accepts read-only keys: delete it on Coinbase "
+                "and connect a new one with only View permission.",
+}
+
+
+def check_read_only(session, platform: str, keys: dict) -> None:
+    """Refuse a key that can trade or move money (security review, 19 Dec 2026): read-only connections must stay
+    read-only. Binance and Coinbase say what a key may do; Kraken and eToro can't be asked, so their guide says it."""
+    if platform == "binance":
+        r = _binance_get(session, keys, "/sapi/v1/account/apiRestrictions", {})
+        if not isinstance(r, dict) or "enableReading" not in r:            # an empty or odd answer: never assume safe
+            raise SpotError("Binance didn't say what this key may do. It will try again later.")
+        # anything switched on except reading counts, including permissions Binance adds later
+        risky = any(v is True for k, v in r.items()
+                    if k.startswith(("enable", "permits")) and k not in ("enableReading", "enableFixReadOnly"))
+    elif platform == "coinbase":
+        r = _coinbase_get(session, keys, "/api/v3/brokerage/key_permissions")
+        if not isinstance(r, dict) or "can_trade" not in r:
+            raise SpotError("Coinbase didn't say what this key may do. It will try again later.")
+        risky = bool(r.get("can_trade") or r.get("can_transfer"))
+    else:
+        return
+    if risky:
+        raise SpotError(READ_ONLY_REFUSED[platform])
 
 
 def binance_symbols(session) -> dict[str, tuple[str, str]]:

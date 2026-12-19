@@ -5296,5 +5296,10 @@
   "Status: not tested by MarketNavi (stage {n} uses your own Set).": "Status: Von MarketNavi nicht getestet (Stufe {n} nutzt dein eigenes Set).",
   "Add {name} to the Group": "{name} zur Gruppe hinzufügen",
   "Optional. A confirmation is reported as met or not met; a veto that fires makes every label Vetoed.": "Optional. Eine Bestätigung wird als erfüllt oder nicht erfüllt gemeldet. Wenn ein Veto auslöst, erhalten alle Labels den Status „Vetoed“.",
-  "Look inside isn't available: this scan's Set couldn't be read": "Hineinschauen ist nicht verfügbar: Das Set dieses Scans konnte nicht gelesen werden"
+  "Look inside isn't available: this scan's Set couldn't be read": "Hineinschauen ist nicht verfügbar: Das Set dieses Scans konnte nicht gelesen werden",
+  "Saving a platform key needs a sign-in that passed two-step. Turn on two-step in Settings › Account.": "Zum Speichern eines Plattform-Schlüssels ist eine Anmeldung mit Zwei-Schritt-Bestätigung nötig. Schalte die Zwei-Schritt-Anmeldung unter Einstellungen › Konto ein.",
+  "Connecting a platform needs two-step sign-in. Turn it on first.": "Zum Verbinden einer Plattform ist die Zwei-Schritt-Anmeldung nötig. Schalte sie zuerst ein.",
+  "Settings › Account": "Einstellungen › Konto",
+  "This sign-in didn't pass two-step. Sign out and in again with your code.": "Diese Anmeldung hat den zweiten Schritt nicht durchlaufen. Melde dich ab und mit deinem Code wieder an.",
+  "Couldn't check two-step just now. Please try again in a minute.": "Die Zwei-Schritt-Anmeldung konnte gerade nicht geprüft werden. Bitte versuche es in einer Minute erneut."
 }

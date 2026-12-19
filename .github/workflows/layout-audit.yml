@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
       - name: Install
         run: npm install --no-save --silent playwright@1.63.0 && npx playwright install --with-deps chromium > /dev/null
       - name: Check the pages

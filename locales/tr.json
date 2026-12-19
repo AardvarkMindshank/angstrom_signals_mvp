@@ -5296,5 +5296,10 @@
   "Status: not tested by MarketNavi (stage {n} uses your own Set).": "Durum: MarketNavi tarafından test edilmedi ({n}. aşama kendi Set'inizi kullanıyor).",
   "Add {name} to the Group": "{name} öğesini Gruba ekle",
   "Optional. A confirmation is reported as met or not met; a veto that fires makes every label Vetoed.": "İsteğe bağlı. Bir onay, karşılandı veya karşılanmadı olarak bildirilir. Devreye giren bir veto, tüm etiketleri Vetolu yapar.",
-  "Look inside isn't available: this scan's Set couldn't be read": "İçine bak kullanılamıyor: bu taramanın Set'i okunamadı"
+  "Look inside isn't available: this scan's Set couldn't be read": "İçine bak kullanılamıyor: bu taramanın Set'i okunamadı",
+  "Saving a platform key needs a sign-in that passed two-step. Turn on two-step in Settings › Account.": "Bir platform anahtarını kaydetmek, iki adımlı doğrulamadan geçmiş bir giriş gerektirir. Ayarlar › Hesap bölümünden iki adımlı girişi açın.",
+  "Connecting a platform needs two-step sign-in. Turn it on first.": "Bir platform bağlamak iki adımlı giriş gerektirir. Önce bunu açın.",
+  "Settings › Account": "Ayarlar › Hesap",
+  "This sign-in didn't pass two-step. Sign out and in again with your code.": "Bu giriş iki adımdan geçmedi. Çıkış yapıp kodunuzla tekrar giriş yapın.",
+  "Couldn't check two-step just now. Please try again in a minute.": "İki adımlı giriş şu anda kontrol edilemedi. Lütfen bir dakika sonra tekrar deneyin."
 }
