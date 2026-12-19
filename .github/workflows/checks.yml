@@ -29,11 +29,13 @@ jobs:
           python -m pip install --upgrade pip
           pip install --no-deps -r requirements-research.lock
           pip install pytest
+      - name: ffmpeg (the daily video's audio checks use it, as in tests.yml)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: Tests (required)
         run: |
           mkdir -p out
           set +e
-          python -m pytest -q -rs > out/tests.txt 2>&1
+          python -m pytest -q -rfEs > out/tests.txt 2>&1
           code=$?
           set -e
           echo "exit=$code" >> out/tests.txt
