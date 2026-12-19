@@ -33,7 +33,7 @@ jobs:
         run: |
           mkdir -p out
           set +e
-          python -m pytest -q -rs > out/tests.txt 2>&1
+          python -m pytest -q -rfEs > out/tests.txt 2>&1
           code=$?
           set -e
           echo "exit=$code" >> out/tests.txt
