@@ -39,7 +39,8 @@ plan, 11 Dec); George's look and voice: memory/marketing.
 
 ## 3. The ticket: the whole life of a position
 
-- **Style:** day / swing / long-term, chosen first (default from where you came in). It decides the chart timeframe
+- **Style:** day / swing / long-term, chosen first (default from where you came in; otherwise Swing, Angus's default,
+  19 Dec). It decides the chart timeframe
   the stop and ladder are measured on, the stop type, fixed take-profits or a trailing exit, holding costs, which
   events matter and when unfilled steps are cancelled. (Today the ladder always uses the daily range, ATR 14: wrong
   for day trades and for long-term ones.)
@@ -103,7 +104,7 @@ up to 2.5 away, needing a 60–70% hit rate just to break even.
 
 | Style | Safety exit | Take-profit | After that |
 |---|---|---|---|
-| Day | 1–1.5× the range on the trading timeframe, beyond the nearest key level | half at 1.5R | the rest at 3R or the session close; flat by the close |
+| Day | 1–1.5× the range on the trading timeframe, beyond the nearest key level | half at 1.5R | the rest at 3R or the day's end; flat by the day's end, or turned into a swing (below) |
 | Swing | 1.5–2× the daily range, or just past the swing point | a third at 2R | trail the rest at 2.5–3× the daily range; breakeven only after the first take-profit |
 | Long-term trend | weekly close below about the 10-month average, or 3× the weekly range | none fixed (at most a small trim) | trailing exit only; the real asset, no leverage |
 
@@ -111,6 +112,32 @@ Trending markets: fewer, wider take-profit steps and more weight on the trailing
 near the far edge of the range, smaller size. Stressed: the range-based stop widens by itself (so size shrinks), and
 the risk setting drops a notch. Day trading comes last: on eToro's crypto costs (about 1% spread) it loses before it
 starts, and no signal has been tested on intraday prices; keep it to Bareboat until a test supports it.
+
+### Trailing and day trades (Angus and trader review, 19 Dec)
+
+- **One trade, one safety exit.** A ladder is one position with one reason and one price that proves it wrong; the
+  rungs only improve the average entry. The safety exit stays fixed until take-profit 1. Then the unfilled rungs are
+  cancelled, the stop moves to the entry price, and one trailing stop covers the rest. A trail on an early rung while
+  deeper rungs still wait would sell in the same dip the ladder buys into.
+- **How the trail moves:** the app moves the stop itself once a day, after the daily close (weekly close for
+  long-term), to 2.5–3 daily moves (long-term: about 3 weekly moves)
+  behind the highest close (lowest for shorts), and only ever closer. The stop always rests on the
+  platform, so it still protects if the app is down. Platform trailing orders (Binance, Kraken, eToro, IBKR all have
+  them) trail a fixed % tick by tick and fire on intraday wicks, so they are a fallback, not the default. Close-based
+  exits (long-term: a weekly close below the 10-month average) can't be platform orders: the app acts at the close,
+  with a wider stop resting on the platform for disasters.
+- **In a strong trend keep the trail's distance; don't tighten it.** Healthy trends pull back. Tighten only when the
+  trend looks tired (a near-vertical run, price stretched far above its average): an insight from Stretch, not an
+  automatic move.
+- **Later, maybe: "separate trades".** Each rung its own trade: its own size, its own fixed stop, each counted fully
+  against the limits; a rung trails only after its own first take-profit. Not offered at launch.
+- **Day trades and the day's end.** Crypto has no session close, so "the close" is the end of the member's trading day
+  (a setting). Day trades stay in Bareboat until a test supports them (above). Nothing is forced: at the day's end
+  the ticket asks "close it, or turn it into a swing?" The swing choice is offered only when the trade is in profit and
+  a swing setup is valid on the daily chart; otherwise it would be a losing trade held on hope. Turning it into a
+  swing redoes the plan on the daily chart (wider stop, size re-checked and trimmed if
+  needed to keep the same money at risk, limits re-checked) and shows the new numbers before anything changes on the
+  platform. If automated modes are ever allowed day trades, they close them by the day's end.
 
 ### Ladder life-cycle
 
@@ -160,7 +187,11 @@ you've changed is marked Custom, and picking a preset again brings back its numb
 1. Risk appetite: Cautious / Balanced / Bold; open it to adjust the numbers (loss per trade, total at risk, clusters,
    open ideas, new per day, daily / weekly loss, the losing-month brake, leverage caps).
 2. Trading styles: the split between day, swing and long-term with their bands; fixed, or let the weather move it
-   (at most 5% a week, new ideas only; nothing sold to rebalance; every change shown).
+   (at most 5% a week, new ideas only; nothing sold to rebalance; every change shown). The split is measured on the
+   money in open positions of each style (position value, after any leverage); section 1's limits still cap the money
+   at risk. George picks and sizes ideas inside it; in Autopilot and FFS a full
+   style gets no new trades. In Bareboat and Flotilla it is a guide, not a block: the ticket's "Check first" shows
+   the style's share before and after this trade, and warns when it goes past its band.
 3. What George looks at: markets; long only or long and short; around big releases (pause / go smaller / carry on).
 4. Where you trade: the platform × market matrix with defaults (section 6).
 5. Your positions: which accounts George reads; core holdings he never suggests selling.
