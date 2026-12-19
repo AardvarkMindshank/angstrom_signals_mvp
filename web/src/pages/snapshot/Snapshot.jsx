@@ -384,7 +384,7 @@ const FUND = () => ({ spx: T("Opens SPY, a fund that tracks the S&P 500. Its pri
 // Which of those assets have data, checked once per visit (just the keys), so the links don't appear late on return.
 let haveCache = null;
 const haveAssets = () => (haveCache ||= supabase.from("asset_market").select("asset_key").in("asset_key", Object.values(OPENS))
-  .then((r) => Object.fromEntries((r.data || []).map((x) => [x.asset_key, true]))).catch(() => { haveCache = null; return {}; }));
+  .then((r) => { if (r.error) throw r.error; return Object.fromEntries((r.data || []).map((x) => [x.asset_key, true])); }).catch(() => { haveCache = null; return {}; }));
 
 function Markets({ m }) {
   const [have, setHave] = useState({});
