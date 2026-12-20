@@ -38,7 +38,54 @@ permissions:
   contents: read
 
 jobs:
+  # A release (20 Dec 2026, Angus: "so that it gets done every time we have a new release"): phone stills of the pages
+  # its highlights are about (releases.json social.stills), the Instagram carousel from them (social.carousel) and the
+  # release pack page's files on the website, before the posts and the email that links to the pack. Its own job, with
+  # only the demo and FTP logins: it runs npm code, so it never sits beside the database key (security review).
+  release_pack:
+    if: inputs.release != '' && inputs.only != 'telegram' && inputs.only != 'x' && inputs.only != 'telegram,x'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
+        with: { python-version: "3.12" }
+      - name: Stills and carousel
+        env:
+          RELEASE: ${{ inputs.release }}
+          DEMO_EMAIL: ${{ secrets.DEMO_EMAIL }}
+          DEMO_PASSWORD: ${{ secrets.DEMO_PASSWORD }}
+        run: |
+          [[ "$RELEASE" =~ ^[0-9]{4}\.[0-9]{1,2}\.[0-9]{1,2}$ ]] || { echo "Not a release number"; exit 1; }
+          pip install -q requests pillow
+          SHOTS=$(python release_post.py --stills --version "$RELEASE")
+          if [ -n "$SHOTS" ]; then
+            npm install --no-save --silent --ignore-scripts playwright@1.63.0 && npx playwright install --with-deps chromium > /dev/null
+            SHOTS="$SHOTS" node video/release_stills.js out/release_stills/phone
+          fi
+          python video/carousel.py --version "$RELEASE" --stills out/release_stills/phone --out out/release_stills/carousel
+          python release_post.py --pack --version "$RELEASE" --slides out/release_stills/carousel
+      - name: Release pack to the website
+        env:
+          RELEASE: ${{ inputs.release }}
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USER: ${{ secrets.MARKETNAVI_FTP_USERNAME }}
+          FTP_PASS: ${{ secrets.MARKETNAVI_FTP_PASSWORD }}
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE" =~ ^[0-9]{4}\.[0-9]{1,2}\.[0-9]{1,2}$ ]] || { echo "Not a release number"; exit 1; }
+          # The certificate's own name, as the website deploy connects (deploy-marketnavi.yml).
+          name=$(echo | openssl s_client -starttls ftp -connect "$FTP_SERVER:21" -servername "$FTP_SERVER" 2>/dev/null \
+                 | openssl x509 -noout -ext subjectAltName 2>/dev/null | tr ',' '\n' | grep -o 'DNS:[^ ]*' | sed 's/DNS://' | grep -v '\*' | head -1 || true)
+          [ -n "$name" ] || { echo "Could not read the FTP server's name"; exit 1; }
+          for f in website/releases/"$RELEASE"/*; do
+            curl -sS --fail --ssl-reqd --ftp-create-dirs --connect-to "$name:21:$FTP_SERVER:21" --user "$FTP_USER:$FTP_PASS" \
+              -T "$f" "ftp://$name/releases/$RELEASE/$(basename "$f")" || { echo "Upload failed: $(basename "$f")"; exit 1; }
+            echo "uploaded $(basename "$f")"
+          done
+
   post:
+    needs: release_pack
+    if: always() && needs.release_pack.result != 'failure' && needs.release_pack.result != 'cancelled'
     runs-on: ubuntu-latest
     env:
       SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
@@ -60,39 +107,6 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
         with: { python-version: "3.12", cache: pip }
       - run: pip install -q -r requirements.txt
-      # A release (20 Dec 2026, Angus: "so that it gets done every time we have a new release"): phone stills of the
-      # pages its highlights are about (releases.json social.stills), the Instagram carousel from them (social.carousel),
-      # and the release pack page's files on the website, before the posts and the email that links to the pack.
-      - name: Release stills and carousel
-        if: inputs.release != '' && inputs.only != 'telegram' && inputs.only != 'x' && inputs.only != 'telegram,x'
-        env:
-          RELEASE: ${{ inputs.release }}
-          DEMO_EMAIL: ${{ secrets.DEMO_EMAIL }}
-          DEMO_PASSWORD: ${{ secrets.DEMO_PASSWORD }}
-        run: |
-          SHOTS=$(python release_post.py --stills --version "$RELEASE")
-          if [ -n "$SHOTS" ]; then
-            npm install --no-save --silent playwright@1.63.0 && npx playwright install --with-deps chromium > /dev/null
-            SHOTS="$SHOTS" node video/release_stills.js out/release_stills/phone
-          fi
-          python video/carousel.py --version "$RELEASE" --stills out/release_stills/phone --out out/release_stills/carousel
-          python release_post.py --pack --version "$RELEASE" --slides out/release_stills/carousel
-      - name: Release pack to the website
-        if: inputs.release != '' && inputs.only != 'telegram' && inputs.only != 'x' && inputs.only != 'telegram,x'
-        env:
-          RELEASE: ${{ inputs.release }}
-          FTP_SERVER: ${{ secrets.FTP_SERVER }}
-          FTP_USER: ${{ secrets.MARKETNAVI_FTP_USERNAME }}
-          FTP_PASS: ${{ secrets.MARKETNAVI_FTP_PASSWORD }}
-        run: |
-          case "$RELEASE" in *[!0-9.]*|'') echo "Not a release number"; exit 1 ;; esac
-          # The certificate's own name, as the website deploy connects (deploy-marketnavi.yml).
-          name=$(echo | openssl s_client -starttls ftp -connect "$FTP_SERVER:21" -servername "$FTP_SERVER" 2>/dev/null \
-                 | openssl x509 -noout -ext subjectAltName 2>/dev/null | tr ',' '\n' | grep -o 'DNS:[^ ]*' | sed 's/DNS://' | grep -v '\*' | head -1)
-          for f in website/releases/"$RELEASE"/*; do
-            curl -sS --ssl-reqd --ftp-create-dirs --connect-to "$name:21:$FTP_SERVER:21" --user "$FTP_USER:$FTP_PASS" \
-              -T "$f" "ftp://$name/releases/$RELEASE/$(basename "$f")" && echo "uploaded $(basename "$f")"
-          done
       - name: Post
         env:
           SPECIAL: ${{ inputs.special }}

@@ -27,6 +27,7 @@ BETA = f"{SITE}/beta.html"
 SEATS = "30 founding seats"
 EMOJI = {"message-circle": "💬", "bell": "🔔", "users": "🧭", "sailboat": "⛵", "briefcase": "💼", "zap": "⚡",
          "map": "🗺️", "radar": "📡", "activity": "📈", "camera": "📷", "flame": "🔥", "funnel": "🔻"}
+SOCIAL_PAGES = {"social", "chat", "mentions", "crew", "journal"}   # pages with members on them ("card" is a crew character)
 TAGS = "#markets #stocks #crypto #bitcoin #trading"   # the daily video's set (social_post.TAGS["base"], 20 Dec 2026)
 PACK = f"https://{SITE}/release-pack.html"           # the page to copy each post and save the pictures (20 Dec 2026)
 
@@ -85,7 +86,7 @@ def texts(rel: dict) -> dict[str, str]:
 def pack(rel: dict, slides: Path | None = None) -> Path:
     """The release pack on the website (website/release-pack.html?v=VERSION, 20 Dec 2026): each post with its own Copy
     button, and the picture and carousel slides to save to the phone's Photos. Writes website/releases/VERSION/ (the
-    picture, the slides and pack.json); the website deploy publishes it when it reaches main."""
+    picture, the slides and pack.json, not kept in the repo); the Social post workflow's release run uploads it."""
     import shutil
     v = rel["version"]
     out = ROOT / "website" / "releases" / v
@@ -174,8 +175,12 @@ def x_upload(pic: tuple[bytes, str, str]) -> str:
 
 def post_email(rel: dict, p: dict) -> str:
     """Facebook, Instagram, Threads and YouTube by hand: a link to the release pack (pack()), each post ready to copy."""
-    if not (ROOT / "website" / "releases" / rel["version"] / "pack.json").is_file():
-        return "skipped (no release pack yet: run --pack and deploy the website first)"
+    try:                                     # the pack must be live before the email points at it
+        live = requests.get(f"https://{SITE}/releases/{rel['version']}/pack.json", timeout=30).ok
+    except requests.RequestException:
+        live = False
+    if not live:
+        return "skipped (the release pack isn't on the website yet)"
     to = os.getenv("SOCIAL_PACK_TO", "").strip()
     if not (to and os.getenv("RESEND_API_KEY")):
         return "skipped (no address)"
@@ -200,7 +205,11 @@ def main() -> int:
     rel = release(a[a.index("--version") + 1] if "--version" in a else None)
     p = texts(rel)
     if "--stills" in a:                      # the phone stills its carousel needs (releases.json social.stills)
-        print(",".join((rel.get("social") or {}).get("stills") or []))
+        shots = (rel.get("social") or {}).get("stills") or []
+        private = [s for s in shots if s.split(":")[0].split("/")[0] in SOCIAL_PAGES]
+        if private:                          # the pack and Instagram are public: no members' names or posts
+            raise SystemExit(f"Stills show members' posts, not for a public carousel: {', '.join(private)}")
+        print(",".join(shots))
         return 0
     if "--pack" in a:
         print(pack(rel, Path(a[a.index("--slides") + 1]) if "--slides" in a else None))
