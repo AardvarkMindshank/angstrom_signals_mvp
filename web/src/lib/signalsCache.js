@@ -4,6 +4,18 @@
 // the first visit, and switching between crypto and equities, open on a fresh table.
 import { call } from "./service.js";
 import { lang } from "./i18n.js";
+import { currentSettings } from "./account.js";
+
+// The view this market opens on, as saved on the account, named in the request: the service keeps tables for 5 minutes
+// by what was asked, so asking by name means a new choice is never answered with the old view (QA, 20 Dec 2026).
+const SAVED = { crypto: ["funnel_pick", "funnel_stage", "crypto_table"], equity: ["eq_funnel_pick", "eq_funnel_stage", "equity_table"],
+  commodity: ["co_funnel_pick", "co_funnel_stage", "commodity_table"], forex: ["fx_funnel_pick", "fx_funnel_stage", "forex_table"] };
+export function savedView(market) {
+  const s = currentSettings(), [p, st, m] = SAVED[market] || [];
+  if (!m || !Object.keys(s).length) return {};
+  const mode = s[m] === "funnel" ? "funnel" : "watchlist";
+  return { mode, ...(mode === "funnel" && s[p] ? { pick: s[p] } : {}), ...(mode === "funnel" && s[st] ? { stage: s[st] } : {}) };
+}
 
 export const FRESH_MS = 2 * 60000;
 export const keyOf = (market, mode, pick, stage) => `mn_sig_${market}_${mode || ""}_${pick || ""}_${stage || ""}`;
@@ -22,8 +34,9 @@ const pending = {};
 export function warm(market) {
   const key = keyOf(market);
   if (fresh(kept(key)) || pending[key]) return pending[key] || Promise.resolve();
-  pending[key] = call(`/signals?${new URLSearchParams({ market, lang })}`, { timeout: 60000 })
-    .then((g) => keep(key, g)).catch(() => {}).finally(() => { delete pending[key]; });
+  pending[key] = call(`/signals?${new URLSearchParams({ market, lang, ...savedView(market) })}`, { timeout: 60000 })
+    // kept only if the view is still the saved one: a choice made while this was fetching wins
+    .then((g) => { if (!g || !g.mode || g.mode === (savedView(market).mode || g.mode)) keep(key, g); }).catch(() => {}).finally(() => { delete pending[key]; });
   return pending[key];
 }
 

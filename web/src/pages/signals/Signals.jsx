@@ -16,7 +16,7 @@ import SentSpark from "../../components/SentSpark.jsx";
 import { sentimentHistory } from "../../lib/sentimentHistory.js";
 import { useSwitch, linkProps, Busy } from "../../components/Switch.jsx";
 import FunnelShape from "./FunnelShape.jsx";
-import { keyOf, kept, keep, fresh, warm } from "../../lib/signalsCache.js";
+import { keyOf, kept, keep, fresh, warm, savedView } from "../../lib/signalsCache.js";
 import { MARKETS, marketLabel, marketTitle, marketIcon, GROUPS, groupsOf, cfPrice, unitHint, sessionsOpen, sessionNames } from "../../lib/markets.js";
 import { useLiveTick } from "../../lib/live.js";
 
@@ -75,11 +75,14 @@ export default function Signals({ market: wanted, account }) {
     // ⚡ Under two minutes old: shown as it is, nothing to wait for (8 Dec 2026). A watchlist change (round) always refetches.
     if (have && fresh(have) && !round) { setBusy(false); return undefined; }
     setBusy(!quiet);
-    const q = new URLSearchParams({ market, lang, ...(view.mode ? { mode: view.mode } : {}), ...(view.pick ? { pick: view.pick } : {}), ...(view.stage ? { stage: view.stage } : {}), ...(round ? { fresh: "true" } : {}) });
+    const asked = view.mode ? view : savedView(market);
+    const q = new URLSearchParams({ market, lang, ...(asked.mode ? { mode: asked.mode } : {}), ...(asked.pick ? { pick: asked.pick } : {}), ...(asked.stage ? { stage: asked.stage } : {}), ...(round ? { fresh: "true" } : {}) });
     call(`/signals?${q}`, { timeout: 60000 }).then((g) => {
       if (!live) return;
       setGot(g); setBusy(false); keep(memoKey, g);
-      if (!view.mode) keep(keyOf(market), g);
+      // every view you pick is saved as the one this market opens on, so it is also the table kept for the next visit
+      // (20 Dec 2026: Equities opened on the funnel again after choosing My Watchlist)
+      keep(keyOf(market), g);
       // The other market, ready for the switch.
       traded.filter((m) => m !== market).forEach((other, i) => setTimeout(() => warm(other), 1500 + 1500 * i));
     })
@@ -94,8 +97,10 @@ export default function Signals({ market: wanted, account }) {
   const [looks, setLooks] = useState({});
   const look = looks[lookKey] || settings[lookKey] || "table";
   const setLook = (v) => { setLooks((x) => ({ ...x, [lookKey]: v })); saveSettings({ [lookKey]: v }).catch(() => {}); };
-  const setMode = (mode) => { setView({ mode }); saveSettings({ [keys[2]]: mode }).catch(() => {}); };
-  const setPick = (pick, stage) => { setView({ mode: "funnel", pick, stage }); saveSettings({ [keys[0]]: pick, [keys[1]]: stage }).catch(() => {}); };
+  // A new choice: the table kept for this market's next visit is the old view, so it is dropped until the new one comes
+  const forget = () => { try { localStorage.removeItem(keyOf(market)); } catch (e) { /* private window */ } };
+  const setMode = (mode) => { forget(); setView({ mode }); saveSettings({ [keys[2]]: mode }).catch(() => {}); };
+  const setPick = (pick, stage) => { forget(); setView({ mode: "funnel", pick, stage }); saveSettings({ [keys[0]]: pick, [keys[1]]: stage }).catch(() => {}); };
   const toggleFold = (part) => setFold((f) => { const n = { ...f, [part]: !f[part] }; try { localStorage.setItem("mn_sig_fold", JSON.stringify(n)); } catch (e) { /* private window */ } return n; });
   // ⚡ The switch shows what was pressed straight away (the table follows when it arrives).
   const mode = view.mode || (got && got.mode) || "watchlist";
