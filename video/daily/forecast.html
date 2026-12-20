@@ -114,7 +114,7 @@ function capCaption(seg) {
     + (d.tide.pending && d.tide.state !== "slack" ? ", easing" : "");
   const newsWord = d.news_words ? `News ${esc(d.news_words)}<br>` : "";
   const seaWord = `${d.tide.crypto_sea ? "Crypto sea" : "Sea"} ${esc(d.tide.weather_sea || d.tide.sea)}`;
-  const titles = { welcome: [d.weekend ? "Weekend<br>outlook" : "Morning<br>outlook", d.date], weather: [esc(d.weather_word), `${newsWord}${tideWord} · ${seaWord}`],
+  const titles = { welcome: [d.weekend ? "Weekend<br>outlook" : "Morning<br>outlook", d.date], weather: [esc(d.weather_word), `${newsWord}${tideWord}<br>${seaWord}`],
     sign_story: ["The story<br>of the day", esc(d.story?.title || "")],
     sign_tides: ["The tide &amp;<br>currents", "The big picture"], sign_equities: ["Equity<br>markets", "The news · S&amp;P 500 · Nasdaq"],
     sign_crypto: ["The crypto<br>seas", "The news · the top coins"], sign_horizon: ["On the<br>horizon", "What's coming up"],
