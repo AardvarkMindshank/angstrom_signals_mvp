@@ -90,6 +90,10 @@ def pull_of(c: dict) -> tuple[str, str, str]:
     """(word, css class, colour) for a current's pull. Flat is always neutral, so the two words never disagree."""
     if c.get("direction") not in ("rising", "falling"):
         return "neutral", "", "#64748b"
+    if not c.get("weight"):
+        # 20 Dec 2026 (trader review): a current that doesn't vote (gold, oil, the yield curve) carries no risk
+        # judgement: its colour is plain, as every chart's (up green, down red), and no risk word (Angus: say nothing).
+        return ("", "pos", "#16a34a") if c["direction"] == "rising" else ("", "neg", "#dc2626")
     if (c.get("contribution") or 0) > 0:
         return "risk-supportive", "pos", "#16a34a"
     return "risk-defensive", "neg", "#dc2626"
@@ -271,7 +275,7 @@ def wave_lanes(snap: dict) -> dict:
     for i, c in enumerate(cur):
         pull, _cls, tone = pull_of(c)
         rows.append({"y": top + lane * i + lane / 2, "name": t(c["name"]), "bold": False,
-                     "state": f"{ARROW[c['direction']]} {t(c['direction'])} · {t(pull)}", "tone": tone})
+                     "state": f"{ARROW[c['direction']]} {t(c['direction'])}" + (f" · {t(pull)}" if pull else ""), "tone": tone})
     return {"rows": rows, "height": top + lane * len(cur) + 46}
 
 
@@ -363,7 +367,7 @@ def waves(snap: dict, range_key: str = "1Y", phone: bool = False) -> str:
             continue
         body.append(f"<text x='12' y='{cy - 2}' font-size='12' fill='#64748b'>{esc(c['icon'])} {esc(t(c['name']))}</text>")
         body.append(f"<text x='30' y='{cy + 12}' font-size='9' fill='{tone}'>{ARROW[c['direction']]} "
-                    f"{esc(t(c['direction']))} · {esc(t(pull))}</text>")
+                    f"{esc(t(c['direction']))}" + (f" · {esc(t(pull))}" if pull else "") + "</text>")
     first, last = dates[0], dates[-1]
     svg = img(f"<svg viewBox='0 0 {vb_w} {height}' width='{vb_w}' height='{height}' font-family='Source Sans Pro, Segoe UI, Helvetica, Arial, "
               f"sans-serif'>" + "".join(body) + "</svg>", "wv",
@@ -394,7 +398,7 @@ def card(c: dict) -> str:
             f"<div class='top'><span class='nm'>{esc(spec['icon'])} {esc(t(spec['name']))}</span>"
             f"<span class='val'>{esc(fmt_value(c))}</span></div>"
             f"<span class='band'>{esc(t(c['band']))} · {c['score']:.0f}/100</span>"
-            f"<div class='dir {cls}'>{ARROW[c['direction']]} {esc(t(c['direction']))} · {esc(t(pull))}</div>"
+            f"<div class='dir {cls}'>{ARROW[c['direction']]} {esc(t(c['direction']))}{(' · ' + esc(t(pull))) if pull else ''}</div>"
             f"<div class='meta'>{esc(t('30 days {change}', change=fmt_change(c)))}{'' if c['weight'] else esc(t(' · not voting'))}</div>"
             f"{spark(c.get('spark') or [], spec['sign'] > 0)}</div>")
 

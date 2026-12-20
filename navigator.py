@@ -68,6 +68,7 @@ def _fmt(c: dict) -> str:
     unit = "pts" if c.get("unit") == "pts" else "%"
     change = "n/a" if ch is None else f"{ch:+.2f} {unit}"
     pull = ("neutral" if c["direction"] not in ("rising", "falling")
+            else "no risk reading (does not vote)" if not c.get("weight")
             else "risk-supportive" if (c.get("contribution") or 0) > 0 else "risk-defensive")
     votes = "votes" if c.get("weight") else "shown, does not vote"
     return (f"{c['name']} ({td.FAMILIES[c['family']][0]}; {votes}): value {c.get('value'):.4g}, {c['direction']}, "

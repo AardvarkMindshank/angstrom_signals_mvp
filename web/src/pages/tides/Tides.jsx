@@ -78,7 +78,7 @@ export default function Tides({ account }) {
                   <div className="tctop"><b><Emo e={c.icon} size={15} /> {plain(c.name)}</b><span className="num">{c.value}</span></div>
                   <div className="m">{c.band}</div>
                   <div className={c.tone}><Arrow a={c.arrow} /> {c.dir}</div>
-                  <div className="m">{c.change}{c.voting ? "" : T(" · not voting")}</div>
+                  <div className="m">{c.change}</div>
                   <Spark values={c.spark} tone={c.tone} />
                 </div>
               ))}
