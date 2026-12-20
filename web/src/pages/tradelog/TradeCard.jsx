@@ -4,6 +4,7 @@ import { T } from "../../lib/i18n.js";
 import { closes, note as loadNote, saveNote } from "../../lib/api.js";
 import { money, pct, price, tone, when, dayMonthYear } from "../../lib/format.js";
 import { LABEL } from "./Edge.jsx";
+import { trendTone, toneColour, lineChange } from "../../lib/trend.js";
 
 const REGIME = () => ({ trending_up: T("Trending up"), trending_down: T("Trending down"), trending_mixed: T("Trending, mixed"),
   ranging: T("Ranging"), transitional: T("Transitional"), trending: T("Trending") });
@@ -31,7 +32,7 @@ function PriceAround({ trip }) {
       <h3>{T("Price around the trade")}</h3>
       <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={T("Price around the trade")} style={{ width: "100%", height: 200, display: "block" }}>
         <rect x={X(od)} y="0" width={Math.max(2, X(cd) - X(od))} height={H} fill="var(--good)" fillOpacity="0.1" />
-        <path d={line} fill="none" stroke="var(--grey)" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+        <path d={line} fill="none" stroke={toneColour(trendTone(lineChange(pts.map((p) => p[1]))))} strokeWidth="2" vectorEffect="non-scaling-stroke" />
         {trip.entry_price != null && <circle cx={X(od)} cy={Y(trip.entry_price)} r="6" fill="var(--good)" />}
         {trip.exit_price != null && <circle cx={X(cd)} cy={Y(trip.exit_price)} r="6" fill="var(--gold)" />}
       </svg>

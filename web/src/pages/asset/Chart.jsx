@@ -88,7 +88,7 @@ function Simple({ bars, splits }) {
   return (
     <>
       <div className="bar" style={{ marginBottom: 6 }}>
-        <div className="big-num">{usd(h ? h.c : lastc)} <span className={tone(chg)} style={{ fontSize: 15 }}>{h ? dayMonthYear(h.t) : `${pct(chg, 1)} · ${range}`}</span></div>
+        <div className="big-num">{usd(h ? h.c : lastc)} <span className={trendTone(chg)} style={{ fontSize: 15 }}>{h ? dayMonthYear(h.t) : `${pct(chg, 1)} · ${range}`}</span></div>
         <div className="chips right" role="group" aria-label={T("Period")}>
           {RANGES.map(([k]) => <button key={k} type="button" className={range === k ? "on" : ""} aria-pressed={range === k} onClick={() => setRange(k)}>{k}</button>)}
         </div>
@@ -114,7 +114,7 @@ function Simple({ bars, splits }) {
       <div className="facts">
         <span>{T("High")} <b>{usd(hi.c)}</b> <span className="m">{dayMonthYear(hi.t)}</span></span>
         <span>{T("Low")} <b>{usd(lo.c)}</b> <span className="m">{dayMonthYear(lo.t)}</span></span>
-        {sma50 && <span>{T("50-day average")} <b>{usd(sma50)}</b> <span className={tone(lastc - sma50)}>{T("price {p} from it", { p: pct((lastc / sma50 - 1) * 100, 0) })}</span></span>}
+        {sma50 && <span>{T("50-day average")} <b>{usd(sma50)}</b> <span className={trendTone((lastc / sma50 - 1) * 100)}>{T("price {p} from it", { p: pct((lastc / sma50 - 1) * 100, 0) })}</span></span>}
       </div>
     </>
   );

@@ -212,7 +212,7 @@ export function ExpectedMove({ ins, row, price, symbol }) {
           <line x1={XN} y1={y(price)} x2={XE} y2={y(price)} className="inmid" />
           <line x1={XN} y1="8" x2={XN} y2={H - 14} className="ingrid" />
           <line x1={XE} y1="8" x2={XE} y2={H - 14} className="inevt" />
-          <polyline points={pts} className="inline2" />
+          <polyline points={pts} className="inline2" style={{ stroke: toneColour(trendTone(lineChange(cl))) }} />
           <circle cx={XN} cy={y(price)} r="4.5" className="inpt" />
           <text x={XE - 4} y="18" textAnchor="end" className="intx co">{report ? T("Earnings {d}", { d: dayMonth(report) }) : dayMonth(em.expiry)}</text>
           <text x={XE + 4} y={y(up) + 4} className="intx ind">{usd(up)}</text>
@@ -285,7 +285,7 @@ function useWidth() {
   return [ref, w];
 }
 
-// The year's price as the asset's Simple chart draws it (a shaded line, green when the year is up, red when down),
+// The year's price as the asset's Simple chart draws it (a shaded line coloured by the year's change, as every chart),
 // with each dealing marked: buys below the line, sales above it, sized by value, on a faint line down to the day.
 function DealingsChart({ bars, deals, label }) {
   const [ref, W] = useWidth();

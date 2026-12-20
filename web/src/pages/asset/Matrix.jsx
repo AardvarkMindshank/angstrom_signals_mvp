@@ -3,6 +3,7 @@ import { T } from "../../lib/i18n.js";
 import { dayMonth, usd, pct } from "../../lib/format.js";
 import { pillColours } from "../../lib/sentiment.js";
 import { assetMatrix } from "../../lib/service.js";
+import { trendTone, toneColour } from "../../lib/trend.js";
 
 // ▦ The last 30 days (the classic app's Signal matrix, 5 Dec 2026): the daily close, then each reading on the same
 // dates, each day using only the prices up to that day, and how closely each row lined up with the move that followed
@@ -52,9 +53,9 @@ export default function Matrix({ assetKey }) {
         <div className="mxname mxhead" /><div className="mxhead" /><div className="mxend mxhead" title={T("How closely each row lined up with the move that followed, from −1 to +1")}>{T("Lead")}</div>
         <div className="mxname"><span>{T("Price")}</span></div>
         <svg className="mxprice" role="img" aria-label={T("Daily close over the last 30 days")} viewBox="0 0 900 60" preserveAspectRatio="none">
-          <polyline points={pts} fill="none" stroke="var(--gold)" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+          <polyline points={pts} fill="none" stroke={toneColour(trendTone(change))} strokeWidth="2" vectorEffect="non-scaling-stroke" />
         </svg>
-        <div className="mxend m">{usd(closes[N - 1])}{change != null && <> · <span className={change >= 0 ? "good" : "bad"}>{pct(change)}</span></>}</div>
+        <div className="mxend m">{usd(closes[N - 1])}{change != null && <> · <span className={trendTone(change)}>{pct(change)}</span></>}</div>
         {rows.map((r) => {
           const L = (r.leads || {})[h] || {};
           const name = NAME[r.id] || r.name;
