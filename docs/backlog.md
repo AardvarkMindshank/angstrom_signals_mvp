@@ -148,6 +148,10 @@ George and AI-analyst sections that were here (10 Dec 2026), which are folded in
   Not counted yet: eToro spreads and CFD overnight fees (shares, forex, commodities, shorts). eToro's 10% crypto
   safety-exit rule and whether it is measured from each order's price: confirm on the demo (the ticket takes the
   stricter reading meanwhile).
+- **Day trades in the ticket (agreed for later, 21 Dec 2026).** "Day" stays greyed out until: intraday prices in
+  the app, a signal that tests well on them after costs (research, reviewed as usual), and a low-fee platform with
+  order sending on (eToro's ~2% crypto round trip and 10% closest safety exit rule out day trades there). Start
+  only after swing trades on the ticket are proven with real money.
 - The AI analyst that builds Sets and funnels for a member (Angus and Drew, 10 Dec): an idea, not agreed in detail.
   It would write Sets and funnels the editors already check, test each before offering it, need the member's OK to
   deploy, and cost an AI call per build (limit by plan).
