@@ -90,6 +90,10 @@ CURRENTS = (
      "money moving from Bitcoin towards altcoins", "money retreating to Bitcoin"),
 )
 CURRENT_KEYS = tuple(c[0] for c in CURRENTS)
+# Why a current is shown but does not vote (20 Dec 2026, trader review), said in its card's tip.
+NO_VOTE_WHY = {"oil": "Rising oil can mean strong demand or a supply shock.",
+               "gold": "Rising gold isn't always fear.",
+               "curve": "Rates already count once."}
 SPEC = {c[0]: dict(zip(("key", "name", "family", "icon", "source", "sign", "weight", "unit", "measures",
                         "rising", "falling"), c)) for c in CURRENTS}
 

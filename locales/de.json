@@ -5326,5 +5326,9 @@
   "Open {label}": "{label} öffnen",
   "What {label} measures": "Was {label} misst",
   "Daily closes over the last 30 days, coloured by the 30-day direction. The change shown above is since the previous close (the last 24 hours for crypto).": "Tagesschlusskurse der letzten 30 Tage, gefärbt nach der 30-Tage-Richtung. Die Veränderung darüber gilt seit dem letzten Schlusskurs (bei Krypto: die letzten 24 Stunden).",
-  "30 days": "30 Tage"
+  "30 days": "30 Tage",
+  "doesn't vote": "stimmt nicht ab",
+  "Rising oil can mean strong demand or a supply shock.": "Steigendes Öl kann starke Nachfrage oder einen Angebotsschock bedeuten.",
+  "Rising gold isn't always fear.": "Steigendes Gold bedeutet nicht immer Angst.",
+  "Rates already count once.": "Zinsen zählen bereits einmal."
 }

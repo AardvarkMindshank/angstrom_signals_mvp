@@ -5326,5 +5326,9 @@
   "Open {label}": "Buka {label}",
   "What {label} measures": "Apa yang diukur {label}",
   "Daily closes over the last 30 days, coloured by the 30-day direction. The change shown above is since the previous close (the last 24 hours for crypto).": "Harga penutupan harian 30 hari terakhir, diwarnai menurut arah 30 hari. Perubahan di atasnya dihitung sejak penutupan sebelumnya (24 jam terakhir untuk kripto).",
-  "30 days": "30 hari"
+  "30 days": "30 hari",
+  "doesn't vote": "tidak ikut memilih",
+  "Rising oil can mean strong demand or a supply shock.": "Minyak yang naik bisa berarti permintaan kuat atau guncangan pasokan.",
+  "Rising gold isn't always fear.": "Emas yang naik tidak selalu berarti ketakutan.",
+  "Rates already count once.": "Suku bunga sudah dihitung sekali."
 }

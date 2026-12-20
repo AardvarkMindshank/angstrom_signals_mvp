@@ -5326,5 +5326,9 @@
   "Open {label}": "เปิด {label}",
   "What {label} measures": "{label} วัดอะไร",
   "Daily closes over the last 30 days, coloured by the 30-day direction. The change shown above is since the previous close (the last 24 hours for crypto).": "ราคาปิดรายวันในช่วง 30 วันที่ผ่านมา ใช้สีตามทิศทาง 30 วัน การเปลี่ยนแปลงด้านบนนับจากราคาปิดก่อนหน้า (24 ชั่วโมงล่าสุดสำหรับคริปโต)",
-  "30 days": "30 วัน"
+  "30 days": "30 วัน",
+  "doesn't vote": "ไม่ร่วมโหวต",
+  "Rising oil can mean strong demand or a supply shock.": "น้ำมันที่ขึ้นอาจหมายถึงความต้องการที่แข็งแกร่งหรือภาวะอุปทานช็อก",
+  "Rising gold isn't always fear.": "ทองคำที่ขึ้นไม่ได้หมายถึงความกลัวเสมอไป",
+  "Rates already count once.": "อัตราดอกเบี้ยถูกนับไปแล้วหนึ่งครั้ง"
 }

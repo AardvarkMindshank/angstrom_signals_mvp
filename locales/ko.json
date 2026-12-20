@@ -5326,5 +5326,9 @@
   "Open {label}": "{label} 열기",
   "What {label} measures": "{label}이(가) 나타내는 것",
   "Daily closes over the last 30 days, coloured by the 30-day direction. The change shown above is since the previous close (the last 24 hours for crypto).": "최근 30일간의 일별 종가로, 30일 방향에 따라 색이 표시됩니다. 위의 변동률은 전일 종가 대비입니다(암호화폐는 최근 24시간).",
-  "30 days": "30일"
+  "30 days": "30일",
+  "doesn't vote": "투표하지 않음",
+  "Rising oil can mean strong demand or a supply shock.": "유가 상승은 강한 수요일 수도, 공급 충격일 수도 있습니다.",
+  "Rising gold isn't always fear.": "금값 상승이 항상 공포를 뜻하지는 않습니다.",
+  "Rates already count once.": "금리는 이미 한 번 반영됩니다."
 }

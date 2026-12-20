@@ -106,7 +106,8 @@ def build(db, lang: str, range_key: str = "1Y") -> dict:
                     continue
                 pull, cls, _ = tv.pull_of(c)
                 meaning = t(spec[c["direction"]]) if c["direction"] in ("rising", "falling") else t("little change over 30 days")
-                votes = t("Votes in the Tide.") if c["weight"] else t("Shown on its own; does not vote in the Tide.")
+                votes = (t("Votes in the Tide.") if c["weight"] else t("Shown on its own; does not vote in the Tide.")
+                         + (" " + t(td.NO_VOTE_WHY[k]) if k in td.NO_VOTE_WHY else ""))
                 tip = (t(spec["measures"]) + ". " + t("{direction}: {meaning}. Today's level is {band} for the past 5 years (score {score:.0f}/100).",
                                                        direction=t(c["direction"]).capitalize(), meaning=meaning, band=t(c["band"]), score=c["score"])
                        + " " + votes + " " + t("Change: 7 days {c7}, 30 days {c30}. As of {when}.", c7=tv.fmt_change(c, "change_7"),

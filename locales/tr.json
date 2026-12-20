@@ -5326,5 +5326,9 @@
   "Open {label}": "{label} aç",
   "What {label} measures": "{label} neyi ölçer",
   "Daily closes over the last 30 days, coloured by the 30-day direction. The change shown above is since the previous close (the last 24 hours for crypto).": "Son 30 günün günlük kapanışları, 30 günlük yöne göre renklendirilmiştir. Yukarıdaki değişim önceki kapanıştan bu yanadır (kripto için son 24 saat).",
-  "30 days": "30 gün"
+  "30 days": "30 gün",
+  "doesn't vote": "oy vermez",
+  "Rising oil can mean strong demand or a supply shock.": "Yükselen petrol güçlü talep ya da bir arz şoku anlamına gelebilir.",
+  "Rising gold isn't always fear.": "Yükselen altın her zaman korku demek değildir.",
+  "Rates already count once.": "Faizler zaten bir kez sayılıyor."
 }

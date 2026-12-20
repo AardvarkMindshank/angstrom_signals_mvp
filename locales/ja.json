@@ -5326,5 +5326,9 @@
   "Open {label}": "{label}を開く",
   "What {label} measures": "{label}が表すもの",
   "Daily closes over the last 30 days, coloured by the 30-day direction. The change shown above is since the previous close (the last 24 hours for crypto).": "過去30日間の日次終値。30日間の方向で色分けしています。上の変化率は前日終値からのものです（暗号資産は直近24時間）。",
-  "30 days": "30日"
+  "30 days": "30日",
+  "doesn't vote": "投票しない",
+  "Rising oil can mean strong demand or a supply shock.": "原油高は需要の強さを示すことも、供給ショックを示すこともあります。",
+  "Rising gold isn't always fear.": "金の上昇は必ずしも恐怖を意味しません。",
+  "Rates already count once.": "金利はすでに一度数えられています。"
 }

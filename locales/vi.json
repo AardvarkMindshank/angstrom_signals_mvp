@@ -5326,5 +5326,9 @@
   "Open {label}": "Mở {label}",
   "What {label} measures": "{label} đo lường gì",
   "Daily closes over the last 30 days, coloured by the 30-day direction. The change shown above is since the previous close (the last 24 hours for crypto).": "Giá đóng cửa hằng ngày trong 30 ngày qua, tô màu theo xu hướng 30 ngày. Mức thay đổi ở trên tính từ lần đóng cửa trước (24 giờ qua với tiền mã hóa).",
-  "30 days": "30 ngày"
+  "30 days": "30 ngày",
+  "doesn't vote": "không bỏ phiếu",
+  "Rising oil can mean strong demand or a supply shock.": "Dầu tăng có thể là do nhu cầu mạnh hoặc một cú sốc nguồn cung.",
+  "Rising gold isn't always fear.": "Vàng tăng không phải lúc nào cũng là sợ hãi.",
+  "Rates already count once.": "Lãi suất đã được tính một lần."
 }

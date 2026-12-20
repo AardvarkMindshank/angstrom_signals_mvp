@@ -90,6 +90,10 @@ def pull_of(c: dict) -> tuple[str, str, str]:
     """(word, css class, colour) for a current's pull. Flat is always neutral, so the two words never disagree."""
     if c.get("direction") not in ("rising", "falling"):
         return "neutral", "", "#64748b"
+    if not c.get("weight"):
+        # 20 Dec 2026 (trader review): a current that doesn't vote (gold, oil, the yield curve) carries no risk
+        # judgement: its colour is plain, as every chart's (up green, down red), and its word says it doesn't vote.
+        return ("doesn't vote", "pos", "#16a34a") if c["direction"] == "rising" else ("doesn't vote", "neg", "#dc2626")
     if (c.get("contribution") or 0) > 0:
         return "risk-supportive", "pos", "#16a34a"
     return "risk-defensive", "neg", "#dc2626"
