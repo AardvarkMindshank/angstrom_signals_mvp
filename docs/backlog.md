@@ -2,6 +2,12 @@
 
 Agreed work that is not built yet, so nothing gets forgotten between sessions. Newest first.
 
+## Code tidying (agreed 20 Dec 2026)
+- The classic (Streamlit) screens are gone, but their screen code is still mixed into about 15 shared files (the
+  *_view.py files, funnel_editor, nda, advisor, help_guides, training_videos, ladder_helper...): about 400 lines of
+  `st.` calls beside logic the new app uses. Remove a file's Streamlit parts when other work next touches it, with
+  the full tests; not as a pass of its own (little gain, real risk to the shared logic).
+
 ## Releases (Angus, 20 Dec 2026)
 - 2026.12.4 covers everything up to 20 Dec (rebuilt Canvas, map, Radar long/short, new readings, chart colours, video
   weather). The next named release comes when the new George and the trading pages are built, not before.
