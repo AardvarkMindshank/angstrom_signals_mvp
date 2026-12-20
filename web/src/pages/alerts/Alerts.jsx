@@ -26,12 +26,15 @@ const ICON = { TREND_UP: "trending-up", TREND_DOWN: "trending-down", STRETCH_UP:
   // 🔔 company events and positioning (dividend_alerts.py, insight_alerts.py)
   dividend: "calendar", analyst: "user-check", insider: "users", crowding: "gauge", split: "arrow-up-down",
   // 🔔 price alerts you set, and the automatic ones for your positions (stop hit, nearing a ladder order or the forced close)
-  price: "bell-ring", position_stop: "shield", position_ladder: "layers", position_margin: "triangle-exclamation-point" };
+  price: "bell-ring", position_stop: "shield", position_ladder: "layers", position_margin: "triangle-exclamation-point",
+  // 🎫 trades: an order filled or a position closed, on the eToro demo for now (service/demo_watch.py)
+  trade: "ticket" };
 
 // The kinds of alert, each with its icon: a row of them at the top filters the list, as the icon filters of the Set
 // lists do (tap one to show only that kind, tap it again to show all). Only kinds with alerts in the list show.
 const CATS = [
   ["price", "bell-ring", () => T("Price alerts"), (t) => t === "price" || t.startsWith("position_")],
+  ["trade", "ticket", () => T("Trades: orders filled and positions closed"), (t) => t === "trade"],
   ["readings", "activity", () => T("Readings: Trend, Stretch or Flow crossed a colour border"), (t) => /^(TREND|STRETCH|FLOW)_/.test(t)],
   ["market", "globe", () => T("Market sentiment crossed a colour border"), (t) => /^(BULLISH|BEARISH)_THRESHOLD$/.test(t)],
   ["news", "radio", () => T("News, from Ripples"), (t) => t.startsWith("news_")],

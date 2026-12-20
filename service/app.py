@@ -316,6 +316,11 @@ def _warm_up():
         print(f"warm-up: modules loaded in {time.time() - started:.1f}s", flush=True)
     threading.Thread(target=warm, daemon=True).start()
     threading.Thread(target=_memory_log, daemon=True).start()
+    try:          # 🎫 trade notifications for the eToro demo (service/demo_watch.py), 21 Dec 2026
+        from service import demo_watch
+        demo_watch.start()
+    except Exception as exc:
+        print(f"demo watch: not started ({type(exc).__name__})", flush=True)
     try:          # the Tides signals read the daily record after 29 Oct 2024 from tides_daily (public read); without a
         import tides_store     # client they only saw the saved history and answered "stale" (12 Dec 2026)
         from supabase import create_client

@@ -5665,5 +5665,6 @@
   "demo trades only": "yalnızca demo işlemler",
   "No closed demo trades yet. Open positions on the demo show below.": "Henüz kapanmış demo işlem yok. Demodaki açık pozisyonlar aşağıda.",
   "A demo trade: it isn't counted in your results. Notes and a purpose for demo trades come with the ticket's own plan record.": "Bir demo işlem: sonuçlarınıza sayılmaz. Demo işlemler için notlar ve amaç, fişin kendi plan kaydıyla gelecek.",
-  "Send to Trade": "İşleme gönder"
+  "Send to Trade": "İşleme gönder",
+  "Trades: orders filled and positions closed": "İşlemler: gerçekleşen emirler ve kapanan pozisyonlar"
 }

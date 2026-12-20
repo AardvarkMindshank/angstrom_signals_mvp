@@ -5665,5 +5665,6 @@
   "demo trades only": "เฉพาะเทรดเดโม",
   "No closed demo trades yet. Open positions on the demo show below.": "ยังไม่มีเทรดเดโมที่ปิดแล้ว สถานะที่เปิดอยู่บนเดโมแสดงด้านล่าง",
   "A demo trade: it isn't counted in your results. Notes and a purpose for demo trades come with the ticket's own plan record.": "เทรดเดโม: ไม่นับในผลลัพธ์ของคุณ บันทึกและเป้าหมายของเทรดเดโมจะมาพร้อมบันทึกแผนของตั๋ว",
-  "Send to Trade": "ส่งไปที่เทรด"
+  "Send to Trade": "ส่งไปที่เทรด",
+  "Trades: orders filled and positions closed": "เทรด: คำสั่งที่จับคู่แล้วและสถานะที่ปิดแล้ว"
 }

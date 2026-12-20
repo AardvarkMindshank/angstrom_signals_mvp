@@ -5665,5 +5665,6 @@
   "demo trades only": "nur Demo-Trades",
   "No closed demo trades yet. Open positions on the demo show below.": "Noch keine geschlossenen Demo-Trades. Offene Positionen auf dem Demokonto stehen unten.",
   "A demo trade: it isn't counted in your results. Notes and a purpose for demo trades come with the ticket's own plan record.": "Ein Demo-Trade: Er zählt nicht zu deinen Ergebnissen. Notizen und ein Zweck für Demo-Trades kommen mit dem eigenen Plan-Eintrag des Tickets.",
-  "Send to Trade": "An Trade senden"
+  "Send to Trade": "An Trade senden",
+  "Trades: orders filled and positions closed": "Trades: ausgeführte Orders und geschlossene Positionen"
 }

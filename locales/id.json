@@ -5665,5 +5665,6 @@
   "demo trades only": "hanya trade demo",
   "No closed demo trades yet. Open positions on the demo show below.": "Belum ada trade demo tertutup. Posisi terbuka di demo ada di bawah.",
   "A demo trade: it isn't counted in your results. Notes and a purpose for demo trades come with the ticket's own plan record.": "Trade demo: tidak dihitung dalam hasil Anda. Catatan dan tujuan untuk trade demo akan datang bersama catatan rencana tiket.",
-  "Send to Trade": "Kirim ke Trade"
+  "Send to Trade": "Kirim ke Trade",
+  "Trades: orders filled and positions closed": "Trade: order tereksekusi dan posisi ditutup"
 }

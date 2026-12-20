@@ -5665,5 +5665,6 @@
   "demo trades only": "仅模拟交易",
   "No closed demo trades yet. Open positions on the demo show below.": "还没有已平仓的模拟交易。模拟账户中的持仓显示在下方。",
   "A demo trade: it isn't counted in your results. Notes and a purpose for demo trades come with the ticket's own plan record.": "一笔模拟交易：不计入你的成绩。模拟交易的备注和目的将随交易单自己的计划记录一起推出。",
-  "Send to Trade": "发送到交易"
+  "Send to Trade": "发送到交易",
+  "Trades: orders filled and positions closed": "交易：已成交的订单和已平仓的持仓"
 }

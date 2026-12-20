@@ -5665,5 +5665,6 @@
   "demo trades only": "데모 거래만",
   "No closed demo trades yet. Open positions on the demo show below.": "아직 청산된 데모 거래가 없습니다. 데모의 보유 포지션은 아래에 있습니다.",
   "A demo trade: it isn't counted in your results. Notes and a purpose for demo trades come with the ticket's own plan record.": "데모 거래: 성과에 포함되지 않습니다. 데모 거래의 메모와 목적은 티켓의 계획 기록과 함께 추가됩니다.",
-  "Send to Trade": "거래로 보내기"
+  "Send to Trade": "거래로 보내기",
+  "Trades: orders filled and positions closed": "거래: 체결된 주문과 청산된 포지션"
 }

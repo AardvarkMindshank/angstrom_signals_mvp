@@ -5665,5 +5665,6 @@
   "demo trades only": "chỉ giao dịch demo",
   "No closed demo trades yet. Open positions on the demo show below.": "Chưa có giao dịch demo đã đóng. Vị thế đang mở trên demo hiển thị bên dưới.",
   "A demo trade: it isn't counted in your results. Notes and a purpose for demo trades come with the ticket's own plan record.": "Một giao dịch demo: không tính vào kết quả của bạn. Ghi chú và mục đích cho giao dịch demo sẽ có cùng bản ghi kế hoạch của phiếu.",
-  "Send to Trade": "Gửi tới Giao dịch"
+  "Send to Trade": "Gửi tới Giao dịch",
+  "Trades: orders filled and positions closed": "Giao dịch: lệnh đã khớp và vị thế đã đóng"
 }

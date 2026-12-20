@@ -5665,5 +5665,6 @@
   "demo trades only": "デモトレードのみ",
   "No closed demo trades yet. Open positions on the demo show below.": "決済済みのデモトレードはまだありません。デモの保有ポジションは下にあります。",
   "A demo trade: it isn't counted in your results. Notes and a purpose for demo trades come with the ticket's own plan record.": "デモトレード：成績には含まれません。デモトレードのメモと目的は、チケット独自の計画記録とともに追加されます。",
-  "Send to Trade": "トレードへ送る"
+  "Send to Trade": "トレードへ送る",
+  "Trades: orders filled and positions closed": "トレード：約定した注文と決済したポジション"
 }
