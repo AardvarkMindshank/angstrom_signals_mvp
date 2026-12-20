@@ -175,12 +175,14 @@ def x_upload(pic: tuple[bytes, str, str]) -> str:
 
 def post_email(rel: dict, p: dict) -> str:
     """Facebook, Instagram, Threads and YouTube by hand: a link to the release pack (pack()), each post ready to copy."""
-    try:                                     # the pack must be live before the email points at it
-        live = requests.get(f"https://{SITE}/releases/{rel['version']}/pack.json", timeout=30).ok
-    except requests.RequestException:
-        live = False
-    if not live:
-        return "skipped (the release pack isn't on the website yet)"
+    try:                                     # the pack must be live before the email points at it (the web host
+        r = requests.get(f"https://{SITE}/releases/{rel['version']}/pack.json", timeout=30,   # refuses bare scripts)
+                         headers={"User-Agent": "Mozilla/5.0 (MarketNavi release check)", "Accept": "application/json"})
+        why = "" if r.ok and r.json().get("version") == rel["version"] else f"HTTP {r.status_code}"
+    except (requests.RequestException, ValueError) as exc:
+        why = type(exc).__name__
+    if why:
+        return f"skipped (the release pack isn't on the website: {why})"
     to = os.getenv("SOCIAL_PACK_TO", "").strip()
     if not (to and os.getenv("RESEND_API_KEY")):
         return "skipped (no address)"
