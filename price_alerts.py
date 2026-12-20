@@ -51,21 +51,29 @@ def evaluate(alert: dict, bar: dict, shares: bool) -> tuple[dict, str | None]:
     new_day = alert.get("bar_day") != bar["day"]
     first = alert.get("bar_day") is None                   # just set (or just changed): start from now, never the past
     if alert["kind"] == "move":
-        pct = (bar["close"] / bar["prev_close"] - 1) * 100 if bar["prev_close"] else 0.0
+        # The day's high and low against the previous close, so a spike that fades before the next check still
+        # counts (trader review, 20 Dec 2026). Crypto's day starts at 00:00 UTC.
+        prev = bar["prev_close"] or 0.0
+        hi = (bar["high"] / prev - 1) * 100 if prev else 0.0
+        lo = (bar["low"] / prev - 1) * 100 if prev else 0.0
+        pct = hi if abs(hi) >= abs(lo) else lo
         fired_today = str(alert.get("last_fired_at") or "")[:10] == bar["day"]
         if abs(pct) >= float(alert["move_pct"]) and not fired_today:
             word = "up" if pct > 0 else "down"
-            return upd, f"{alert['symbol']} is {word} {abs(pct):.1f}% today, now {price_text(bar['close'])} (your alert: a move of more than {float(alert['move_pct']):g}%)."
+            since = "since 00:00 UTC" if alert.get("asset_key", "").startswith("Crypto|") else "since the previous close"
+            now = (bar["close"] / prev - 1) * 100 if prev else 0.0
+            return upd, (f"{alert['symbol']} moved {word} {abs(pct):.1f}% {since}; now {price_text(bar['close'])}, "
+                         f"{'+' if now >= 0 else ''}{now:.1f}% (your alert: a move of more than {float(alert['move_pct']):g}%).")
         return upd, None
     level, up = float(alert["level"]), alert["direction"] == "up"
     if not alert.get("armed", True):                       # repeating: wait until it has moved back far enough
         back = REARM_RANGES * (bar["atr"] or level * 0.01)
         if (up and bar["close"] <= level - back) or (not up and bar["close"] >= level + back):
-            upd["armed"] = True
+            upd.update({"armed": True, "bar_high": bar["close"], "bar_low": bar["close"]})
         return upd, None
     if first:
         hit = bar["close"] >= level if up else bar["close"] <= level
-        how = "is at"
+        how = "is above" if up else "is below"
     elif new_day:                                          # the whole new candle happened since the last check
         hit = bar["high"] >= level if up else bar["low"] <= level
         opened = bar["open"] >= level if up else bar["open"] <= level
@@ -78,6 +86,8 @@ def evaluate(alert: dict, bar: dict, shares: bool) -> tuple[dict, str | None]:
         return upd, None
     if how in ("opened above", "opened below"):
         text = f"{alert['symbol']} {how} {price_text(level)}: it opened at {price_text(bar['open'])}."
+    elif how in ("is above", "is below"):
+        text = f"{alert['symbol']} {how} your level of {price_text(level)}: it is at {price_text(bar['close'])}."
     else:
         text = f"{alert['symbol']} {how} {price_text(level)} (now {price_text(bar['close'])})."
     if alert.get("note"):
@@ -88,12 +98,33 @@ def evaluate(alert: dict, bar: dict, shares: bool) -> tuple[dict, str | None]:
     return upd, text
 
 
+LIMIT = 5000
+
+
 def load_active(supabase) -> list[dict]:
+    """Active alerts on assets the app already tracks (a row in asset_market): a member's alert never adds a new
+    asset to the price worker, never fetches an unknown name, and never puts one in the public logs (security
+    review, 20 Dec 2026). The longest-unchecked first."""
     try:
-        return (supabase.table("price_alerts").select("*").eq("active", True).limit(5000).execute().data or [])
+        rows = (supabase.table("price_alerts").select("*").eq("active", True).order("checked_at", desc=False, nullsfirst=True)
+                .limit(LIMIT).execute().data or [])
     except Exception as exc:     # noqa: BLE001  (the table isn't installed yet: nothing to check)
-        print(f"Price alerts: not read ({str(exc)[:100]})")
+        print(f"Price alerts: not read ({type(exc).__name__})")
         return []
+    if len(rows) >= LIMIT:
+        print(f"Price alerts: {LIMIT} or more active; the rest wait for the next pass")
+    keys = sorted({r["asset_key"] for r in rows})
+    known: set = set()
+    for i in range(0, len(keys), 100):
+        try:
+            known |= {r["asset_key"] for r in (supabase.table("asset_market").select("asset_key")
+                                                .in_("asset_key", keys[i:i + 100]).execute().data or [])}
+        except Exception:        # noqa: BLE001
+            pass
+    kept = [r for r in rows if r["asset_key"] in known]
+    if len(kept) < len(rows):
+        print(f"Price alerts: {len(rows) - len(kept)} on assets MarketNavi doesn't price, skipped")
+    return kept
 
 
 def catalog_of(alerts: list[dict]) -> dict:
@@ -128,20 +159,27 @@ def run(supabase, alerts: list[dict], frames, now: datetime | None = None) -> di
         upd["checked_at"] = now.isoformat()
         checked += 1
         if text:
-            fired += 1
             upd.update({"fired_count": int(a.get("fired_count") or 0) + 1, "last_fired_at": now.isoformat(),
                         "last_fired_price": bar["close"]})
-            try:
-                supabase.table("user_notifications").insert({
-                    "user_id": a["user_id"], "asset_symbol": a.get("symbol") or aid, "asset_name": a.get("symbol") or aid,
-                    "alert_type": "price", "message": text}).execute()
-            except Exception as exc:  # noqa: BLE001
-                print(f"Price alerts: a notification was not saved ({type(exc).__name__})")
-                continue                     # not marked fired: tried again next pass
+        # The state first (so a failure never repeats a push), and only if the member hasn't changed the alert since
+        # it was read: their edit wins and is checked afresh next pass.
         try:
-            supabase.table("price_alerts").update(upd).eq("id", a["id"]).execute()
+            q = supabase.table("price_alerts").update(upd).eq("id", a["id"])
+            if a.get("updated_at"):
+                q = q.eq("updated_at", a["updated_at"])
+            saved = q.execute().data
         except Exception as exc:  # noqa: BLE001
             print(f"Price alerts: an alert's state was not saved ({type(exc).__name__})")
+            continue
+        if not text or not saved:
+            continue
+        fired += 1
+        try:
+            supabase.table("user_notifications").insert({
+                "user_id": a["user_id"], "asset_symbol": a.get("symbol") or aid, "asset_name": a.get("symbol") or aid,
+                "alert_type": "price", "message": text}).execute()
+        except Exception as exc:  # noqa: BLE001
+            print(f"Price alerts: a notification was not saved ({type(exc).__name__})")
     out = {"checked": checked, "fired": fired, "no_prices": missing}
     if alerts:
         print(f"Price alerts: {out}")

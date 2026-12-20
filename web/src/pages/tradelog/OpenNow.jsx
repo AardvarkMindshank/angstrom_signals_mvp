@@ -25,7 +25,8 @@ export default function OpenNow({ d }) {
     myPriceAlerts().then((l) => setAlerts(Object.fromEntries(l.filter((x) => x.active).map((x) => [x.asset_key, x])))).catch(() => {});
     if (keys.length) supabase.from("asset_market").select("asset_key,closes,readings,prices_updated_at").in("asset_key", keys.slice(0, 200))
       .then(({ data }) => setFacts(Object.fromEntries((data || []).map((r) => [r.asset_key, { atr_pct: ((r.readings || {}).fields || {}).atr_pct ?? null,
-        closes: (r.closes || []).filter((x) => x != null).slice(-30), price_at: r.prices_updated_at }]))), () => {});
+        closes: (r.closes || []).filter((x) => x != null).slice(-30), price_at: r.prices_updated_at,
+        prev_close: ((r.closes || []).filter((x) => x != null).slice(-2)[0]) ?? null }]))), () => {});
   }, [keys.join(",")]);
   if (!o) return <section className="card"><div className="empty">{T("Open positions show after the next sync (press Refresh).")}</div></section>;
   const now = { up: T("Up-trend"), down: T("Down-trend"), side: T("Sideways") };
@@ -49,7 +50,7 @@ export default function OpenNow({ d }) {
         <div><div style={{ fontSize: 12, color: "var(--ang-muted)" }}>{T("In open trades")}</div><div style={{ fontSize: 24, fontWeight: 600 }}>{money(o.invested, false)}</div><div style={{ fontSize: 12, color: "var(--ang-muted)" }}>{T("{n} positions in {a} assets", { n: o.positions, a: o.assets })}</div></div>
         <div><div style={{ fontSize: 12, color: "var(--ang-muted)" }}>{T("Open profit or loss")}</div><div className={tone(o.pnl)} style={{ fontSize: 24, fontWeight: 600 }}>{money(o.pnl)}</div><div style={{ fontSize: 12, color: "var(--ang-muted)" }}>{pct(o.pnl_pct, 1)}</div></div>
         <div><div style={{ fontSize: 12, color: "var(--ang-muted)" }}>{T("Spare cash")}</div><div style={{ fontSize: 24, fontWeight: 600 }}>{money(o.cash, false)}</div></div>
-        {o.at_risk != null && <div title={RISK_TIP()}><div style={{ fontSize: 12, color: "var(--ang-muted)" }}>{T("If every stop is hit")}</div><div className="bad" style={{ fontSize: 24, fontWeight: 600 }}>−{pct(o.at_risk, 1, false)}</div><div style={{ fontSize: 12, color: "var(--ang-muted)" }}>{o.no_stop ? T("of the account, plus {n} with no stop", { n: o.no_stop }) : T("of the account")}</div></div>}
+        {o.at_risk != null && <div title={RISK_TIP()}><div style={{ fontSize: 12, color: "var(--ang-muted)" }}>{T("If every stop is hit")}</div><div className="bad" style={{ fontSize: 24, fontWeight: 600 }}>{T("at least")} −{pct(o.at_risk, 1, false)}</div><div style={{ fontSize: 12, color: "var(--ang-muted)" }}>{o.no_stop ? T("of the account, plus {n} with no stop", { n: o.no_stop }) : T("of the account")}</div></div>}
         {o.largest && <div><div style={{ fontSize: 12, color: "var(--ang-muted)" }}>{T("Largest holding")}</div><div style={{ fontSize: 24, fontWeight: 600 }}>{pct(o.largest.pct, 0, false)}</div><div style={{ fontSize: 12, color: "var(--ang-muted)" }}>{o.largest.name}</div></div>}
       </div>
       <TableFilter f={f} quicks={QUICK} placeholder={T("Filter: name or ticker, several with commas")}

@@ -420,10 +420,11 @@ def open_now(opened: list[dict], conns: list[dict], regimes: dict) -> dict | Non
             s, cur = _num(p.get("stop_loss")), _num(p.get("current_price"))
             if s and cur:
                 stops.append((s - cur) / cur * 100 if p.get("direction") != "short" else (cur - s) / cur * 100)
-                # 💼 what this stop being hit would cost, from today's price, on the full size (trader review, 20 Dec 2026)
+                # 💼 what this stop being hit would give back or lose, from today's price, on the full size; a price
+                # already past its stop is left out (trader review, 20 Dec 2026)
                 size = (_num(p.get("units")) or 0) * cur or (_num(p.get("invested_usd")) or 0) * (_num(p.get("leverage")) or 1)
-                at_risk += size * ((cur - s) / cur if p.get("direction") != "short" else (s - cur) / cur)
-        if len(stops) < len(ps):
+                at_risk += size * max(0.0, (cur - s) / cur if p.get("direction") != "short" else (s - cur) / cur)
+        if not any(_num(p.get("stop_loss")) for p in ps):
             no_stop += 1
         sides = {p.get("direction") for p in ps}
         fees = [(_num(p.get("overnight_fees_usd")) or 0) for p in ps]
@@ -448,7 +449,7 @@ def open_now(opened: list[dict], conns: list[dict], regimes: dict) -> dict | Non
             if biggest and (val + cash) else None,
             "rows": rows, "as_at": when,
             # If every stop is hit, from today's prices, as a share of the account; and how many assets have no stop
-            "at_risk": _r(at_risk / account * 100, 1) if account and not no_stop and rows else None, "no_stop": no_stop}
+            "at_risk": _r(at_risk / account * 100, 1) if account and rows and no_stop < len(rows) else None, "no_stop": no_stop}
 
 
 # ---- one document ------------------------------------------------------------------------------------------------

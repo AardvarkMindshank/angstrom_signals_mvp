@@ -136,7 +136,7 @@ export default function Asset({ assetKey, tab, account }) {
           </button>
           {later.held("watch") && <UndoButton onUndo={() => { later.undo("watch"); setWatched(true); }} />}
           <AssetAlertButton a={{ key: assetKey, symbol, price: f.latest_price ?? last.c, price_at: row.prices_updated_at, atr_pct: f.atr_pct,
-            closes: (row.closes || []).filter((x) => x != null).slice(-30), cf, span: f.change_1d_span }} />
+            closes: (row.closes || []).filter((x) => x != null).slice(-30), cf, prev_close: (bars[bars.length - 2] || {}).c }} />
         </div>
       </div>
 

@@ -43,5 +43,5 @@ export async function sheetAsset(key, symbol) {
   const f = (r.readings && r.readings.fields) || {};
   const closes = (r.closes || []).filter((x) => x != null).slice(-30);
   return { key, symbol, price: f.latest_price ?? closes[closes.length - 1] ?? null, price_at: r.prices_updated_at,
-    atr_pct: f.atr_pct ?? null, closes };
+    atr_pct: f.atr_pct ?? null, closes, prev_close: closes.length > 1 ? closes[closes.length - 2] : null };
 }

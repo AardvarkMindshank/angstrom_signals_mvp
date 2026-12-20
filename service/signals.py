@@ -212,24 +212,31 @@ def positions_for(db, uid: str, market: str) -> dict:
         sides = {p.get("direction") for p in ps}
         inv = sum(_num(p.get("invested_usd")) or 0 for p in ps)
         val = sum(_num(p.get("value_usd")) or 0 for p in ps)
-        risk, stops, locks = 0.0, [], 0
+        risk, stops, locks, no_stop, past, no_price = 0.0, [], 0, 0, 0, 0
         for p in ps:
             cur, stop, entry = _num(p.get("current_price")), _num(p.get("stop_loss")), _num(p.get("entry_price"))
-            if not (cur and stop):
+            if not stop:
+                no_stop += 1
+                continue
+            if not cur:
+                no_price += 1
                 continue
             short = p.get("direction") == "short"
-            size = (_num(p.get("units")) or 0) * cur or (_num(p.get("invested_usd")) or 0) * (_num(p.get("leverage")) or 1)
             move = (stop - cur) / cur if short else (cur - stop) / cur        # the fall (or rise, short) to the stop
+            if move < 0:                     # the price is already past the stop (a gap, or a stop not yet filled)
+                past += 1
+                continue
+            size = (_num(p.get("units")) or 0) * cur or (_num(p.get("invested_usd")) or 0) * (_num(p.get("leverage")) or 1)
             risk += size * move
-            stops.append(abs(stop - cur) / cur * 100)
+            stops.append(move * 100)
             if entry and ((stop > entry) if not short else (stop < entry)):
                 locks += 1
-        every = len(stops) == len(ps)
         out["pos"][aid] = {"side": sides.pop() if len(sides) == 1 else "mixed", "count": len(ps),
                            "pnl_pct": round((val - inv) / inv * 100, 2) if inv else None,
-                           "risk_pct": (round(risk / account * 100, 2) if account else None) if every else None,
-                           "locks": every and locks == len(ps), "stop_pct": round(min(stops), 2) if stops else None,
-                           "no_stop": len(ps) - len(stops)}
+                           # what the stops that can still be hit would give back or lose, from today's price
+                           "risk_pct": round(risk / account * 100, 2) if account and stops else None,
+                           "locks": bool(stops) and locks == len(stops), "stop_pct": round(min(stops), 2) if stops else None,
+                           "no_stop": no_stop, "past": past, "no_price": no_price}
         out["assets"][aid] = next((p.get("name") for p in ps if p.get("name")), aid)
         out["held"][aid] = ", ".join(sorted({PLATFORM_NAMES.get(p.get("platform"), str(p.get("platform") or "").title()) for p in ps}))
     return out
@@ -379,6 +386,7 @@ def rows_for(db, kind: str, watch: dict, specs: list[dict], fview: dict | None, 
             for k in ("rsi", "change_1d", "change_7d", "change_30d", "atr_pct", "volume_ratio"):
                 r[k] = _num(fields.get(k))
             r["price"] = _num(fields.get("latest_price"))
+            r["prev_close"] = float(frame["close"].iloc[-2])     # the big-move alert's starting point (its chart band)
             r["closes"] = [float(x) for x in (signals_view.closes_since(frame, 30) or frame["close"].tail(30).tolist())]
             ln = lines.get(aid) or {}
             if ln.get("closes"):
@@ -455,8 +463,6 @@ def build(db, uid: str, market: str, lang: str, mode: str | None, pick: str | No
             if mode == "positions" and aid in held["pos"]:
                 ps = dict(held["pos"][aid])
                 ps["stop_atr"] = round(ps["stop_pct"] / r["atr_pct"], 2) if ps.get("stop_pct") is not None and r.get("atr_pct") else None
-                if ps.pop("locks", False):
-                    ps["risk_pct"] = 0.0      # "Locks in profit": every stop is past its entry
                 r["pos"] = ps
         out = {"market": market, "mode": mode, "columns": [_column_head(c) for c in specs], "rows": rows,
                # 🔢 how many assets each view holds (Angus, 20 Dec 2026: "Positions (8)")

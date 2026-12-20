@@ -8,7 +8,7 @@ import { call } from "../../lib/service.js";
 import { saveSettings, watchSet } from "../../lib/account.js";
 import { ConfirmPop } from "../../components/Confirm.jsx";
 import PriceAlertSheet, { AlertBell } from "../../components/PriceAlert.jsx";
-import { stopTone, STOP_TIP, RISK_TIP, PNL_TIP } from "../../lib/positions.js";
+import { stopTone, LOCKS_TIP, STOP_TIP, RISK_TIP, PNL_TIP } from "../../lib/positions.js";
 import { watchlists, watchName } from "../../lib/assets.js";
 import { usd, signed, compact, moment, dateWeekday } from "../../lib/format.js";
 import { assetHref } from "../../components/Search.jsx";
@@ -384,8 +384,11 @@ function PosCells({ p, r }) {
         {p.count > 1 && <span className="m"> ×{p.count}</span>}
         {against.length > 0 && <div className="against" title={T("These readings point the other way to your position")}>{T("{what} against you", { what: against.join(" + ") })}</div>}</td>
       <td className={"r num b " + (p.pnl_pct > 0 ? "good" : p.pnl_pct < 0 ? "bad" : "")}>{p.pnl_pct == null ? "—" : `${p.pnl_pct > 0 ? "+" : ""}${p.pnl_pct.toFixed(1)}%`}</td>
-      <td className="r num">{p.risk_pct == null ? <span className="bad b" title={T("No stop loss is set on the platform: the whole position is at risk")}>{T("No stop")}</span>
-        : p.risk_pct <= 0 ? <span className="m" title={T("The stop is past your entry price: if it is hit, you keep a profit")}>{T("Locks in profit")}</span> : `${p.risk_pct.toFixed(1)}%`}</td>
+      <td className="r num">{p.past ? <span className="bad b" title={T("The price is already past the stop loss: it may not have filled yet, or the price gapped through it. Check your platform.")}>{T("Past stop")}</span>
+        : p.risk_pct == null ? (p.no_stop ? <span className="bad b" title={T("No stop loss is set on the platform: the whole position is at risk")}>{T("No stop")}</span> : <span className="m">—</span>)
+        : <>{`${p.risk_pct.toFixed(1)}%`}
+          {p.locks && <div className="m" title={LOCKS_TIP()}>{T("Locks in profit")}</div>}
+          {p.no_stop > 0 && <div className="bad" title={T("Some of these positions have no stop loss: their whole value is at risk")}>{T("{n} of {all} without a stop", { n: p.no_stop, all: p.count })}</div>}</>}</td>
       <td className={"r num " + (far || "")} title={STOP_TIP()}>{p.stop_atr == null ? <span className="m">—</span> : `${p.stop_atr.toFixed(1)}×`}</td>
     </>
   );

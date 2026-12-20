@@ -534,6 +534,6 @@ def test_signals_positions_mode_counts_and_position_columns(monkeypatch):
     p = out["rows"][0]["pos"]
     assert p["side"] == "long" and p["pnl_pct"] == -2.22
     assert p["risk_pct"] == 1.93          # 0.1 × (88000 − 84480) = 352, of an 8800 + 1800 + 7600 = 18200 account
-    assert p["stop_pct"] == 4.0 and p["stop_atr"] == 2.0
+    assert p["stop_pct"] == 4.0 and p["stop_atr"] == 2.0 and p["no_stop"] == 0 and p["past"] == 0 and not p["locks"]
     assert out["rows"][0]["held"] == "eToro"
     assert out["counts"]["watchlist"] == 2 and out["counts"]["positions"] == 1

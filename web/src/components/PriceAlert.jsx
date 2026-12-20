@@ -50,7 +50,9 @@ function AlertChart({ a, kind, level, move, picks }) {
   const closes = [...(a.closes || []).filter((v) => v > 0), p];   // the line runs on to today's price, where the dot is
   if (!p || closes.length < 3) return null;
   const atr = a.atr_pct ? (p * a.atr_pct) / 100 : null;
-  const band = kind === "move" && move > 0 ? [p * (1 - move / 100), p * (1 + move / 100)] : null;
+  // the big move is measured from the previous close (00:00 UTC for crypto), so the band is drawn around it
+  const ref = a.prev_close || p;
+  const band = kind === "move" && move > 0 ? [ref * (1 - move / 100), ref * (1 + move / 100)] : null;
   const vals = [...closes, p, ...(atr ? [p - 2 * atr, p + 2 * atr] : []), ...(level > 0 && kind === "level" ? [level] : []), ...(band || []),
     ...picks.map(([, v]) => v)];
   let lo = Math.min(...vals), hi = Math.max(...vals);
@@ -79,7 +81,7 @@ function AlertChart({ a, kind, level, move, picks }) {
         {band && tag(band[1], `+${move}%`, "pamovetag")}
         {band && tag(band[0], `−${move}%`, "pamovetag")}
       </svg>
-      <figcaption className="m">{kind === "move" ? T("The alert fires if the price leaves the shaded band today.")
+      <figcaption className="m">{kind === "move" ? (String(a.key || "").startsWith("Crypto|") ? T("The alert fires if the price leaves the shaded band, measured from 00:00 UTC.") : T("The alert fires if the price leaves the shaded band, measured from the previous close."))
         : atr ? T("Shaded: 1 and 2 usual daily ranges from today's price. Faint lines: the suggested levels below.") : T("Faint lines: the suggested levels below.")}</figcaption>
     </figure>
   );
@@ -155,7 +157,7 @@ export default function PriceAlertSheet({ a, existing, onClose, onSave }) {
         )}
         <label className="pafield"><span>{T("Note")}</span>
           <input type="text" value={note} onChange={(e) => setNote(e.target.value)} placeholder={T("Optional")} maxLength={140} aria-label={T("Note")} /></label>
-        <p className="note">{T("Checked each time MarketNavi updates the price, against the high and low since the last check, so a quick spike still counts. Shares can open past a level overnight: the alert then says \"opened below\" or \"opened above\". Not instant, and not protection: the stop on your platform protects the money.")}</p>
+        <p className="note">{T("Checked about every 5 minutes against MarketNavi's prices (shares and futures can be about 15 minutes late), using the high and low since the last check, so a quick spike still counts. If the price is already past it when you set it, you get the alert at the next check. Shares can open past a level overnight: the alert then says \"opened below\" or \"opened above\". Not instant, and not protection: the stop on your platform protects the money.")}</p>
         {err && <p className="bad" role="alert" style={{ margin: "10px 0 0" }}>{err}</p>}
         <div className="bar" style={{ marginTop: 14 }}>
           {existing && existing.id && <ConfirmPop className="ghost danger" title={T("Delete this alert")} ask={T("Delete the {symbol} alert?", { symbol: a.symbol })} yes={T("Delete")}

@@ -7,7 +7,7 @@
 create table if not exists public.price_alerts (
     id bigint generated always as identity primary key,
     user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
-    asset_key text not null check (char_length(asset_key) between 3 and 80 and asset_key ~ '^(Crypto|Stock)\|'),
+    asset_key text not null check (asset_key ~ '^(Crypto|Stock)\|[A-Za-z0-9.=^_-]{1,40}$'),
     symbol text not null default '' check (char_length(symbol) <= 60),
     kind text not null check (kind in ('level', 'move')),
     level numeric check (level is null or level > 0),
@@ -51,17 +51,20 @@ grant select, insert, update, delete on public.price_alerts to authenticated;
 
 -- A member's own change resets the worker's state, so a moved level is checked afresh; the worker's fields can't be
 -- set by a member. The service role (the worker) is left alone.
+-- Note: a change made straight in SQL (the SQL editor) has no member's login, so it is treated as a member's: an
+-- update there resets the worker's state, and an insert there fails. Make alerts in the app.
 create or replace function public.price_alerts_guard()
 returns trigger
 language plpgsql
-security definer
-set search_path = public
+security invoker
+set search_path = ''
 as $$
 begin
     if auth.role() = 'service_role' then
         return new;
     end if;
     if tg_op = 'INSERT' then
+        perform pg_advisory_xact_lock(hashtext(auth.uid()::text));   -- two inserts at once can't both pass the cap
         if (select count(*) from public.price_alerts where user_id = auth.uid()) >= 100 then
             raise exception 'You can keep up to 100 price alerts. Delete some first.';
         end if;

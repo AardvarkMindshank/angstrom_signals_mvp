@@ -47,7 +47,7 @@ def test_repeat_waits_for_half_a_range_back():
     upd, text = pa.evaluate(a, bar(h=102.5, c=101.5, atr=2.0), shares=False)   # only 0.5 back: still waiting
     assert text is None and "armed" not in upd
     upd, text = pa.evaluate(a, bar(h=102.5, l=100.5, c=100.9, atr=2.0), shares=False)   # 1.1 back: armed again
-    assert text is None and upd["armed"] is True
+    assert text is None and upd["armed"] is True and upd["bar_high"] == 100.9
 
 
 def test_repeat_stays_on_after_firing():
@@ -62,11 +62,30 @@ def test_the_note_is_in_the_message():
 
 
 def test_big_move_once_a_day():
-    a = {"kind": "move", "move_pct": 5, "symbol": "XYZ"}
-    _, text = pa.evaluate(a, bar(c=94.0, prev=100.0), shares=False)
-    assert text.startswith("XYZ is down 6.0% today")
-    _, again = pa.evaluate({**a, "last_fired_at": "2026-12-21T10:00:00+00:00"}, bar(c=93.0, prev=100.0), shares=False)
+    a = {"kind": "move", "move_pct": 5, "symbol": "XYZ", "asset_key": "Stock|XYZ"}
+    _, text = pa.evaluate(a, bar(l=94.0, c=94.0, prev=100.0), shares=False)
+    assert text.startswith("XYZ moved down 6.0% since the previous close")
+    _, again = pa.evaluate({**a, "last_fired_at": "2026-12-21T10:00:00+00:00"}, bar(l=93.0, c=93.0, prev=100.0), shares=False)
     assert again is None
+
+
+def test_a_big_move_that_faded_still_counts():
+    a = {"kind": "move", "move_pct": 5, "symbol": "BTC", "asset_key": "Crypto|bitcoin"}
+    _, text = pa.evaluate(a, bar(h=100.5, l=92.0, c=97.0, prev=100.0), shares=False)
+    assert "moved down 8.0% since 00:00 UTC" in text and "-3.0%" in text
+
+
+def test_rearming_starts_the_day_afresh():
+    a = lvl(100, "up", repeat=True, armed=False, bar_day="2026-12-21", bar_high=102.0, bar_low=97.0)
+    upd, _ = pa.evaluate(a, bar(h=102.0, l=97.0, c=98.0, atr=2.0), shares=False)
+    assert upd["armed"] is True and upd["bar_high"] == 98.0
+    upd2, text = pa.evaluate({**a, **upd}, bar(h=101.0, l=97.0, c=100.8), shares=False)   # crosses again the same day
+    assert text and "reached $100.00" in text
+
+
+def test_first_check_already_past_says_above():
+    _, text = pa.evaluate(lvl(100, "up"), bar(h=101.0, c=100.6), shares=False)
+    assert text.startswith("XYZ is above your level of $100.00")
 
 
 def test_bar_from_frame():
