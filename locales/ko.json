@@ -5310,8 +5310,6 @@
   "Show on map": "지도에서 보기",
   "Showing the whole map: open a Group, Set or funnel to see only what is linked to it": "전체 지도를 보여 주는 중: Group, Set 또는 퍼널을 열면 연결된 것만 볼 수 있습니다",
   "See what the open item is built from and what uses it": "열린 항목이 무엇으로 만들어졌고 어디에 쓰이는지 보기",
-  "Open a Group, Set or funnel to see it on the map": "Group, Set 또는 퍼널을 열면 지도에서 볼 수 있습니다",
-  "Tap a Group, Set or funnel to open it; tap a signal to see what uses it.": "Group, Set 또는 퍼널을 탭하면 열립니다. 시그널을 탭하면 어디에 쓰이는지 볼 수 있습니다.",
   "Saving a platform key needs a sign-in that passed two-step. Turn on two-step in Settings › Account.": "플랫폼 키를 저장하려면 2단계 로그인을 통과한 로그인이 필요합니다. 설정 › 계정에서 2단계 로그인을 켜세요.",
   "Connecting a platform needs two-step sign-in. Turn it on first.": "플랫폼을 연결하려면 2단계 로그인이 필요합니다. 먼저 켜세요.",
   "Settings › Account": "설정 › 계정",
@@ -5339,5 +5337,7 @@
   "Tap again to show all": "다시 탭하면 모두 표시",
   "Tap to fade everything not built from it": "탭하면 이것을 쓰지 않는 항목을 흐리게 표시",
   "Tap again to show all markets": "다시 탭하면 모든 시장 표시",
-  "Fade what doesn't work in {market}": "{market}에서 작동하지 않는 항목 흐리게 표시"
+  "Fade what doesn't work in {market}": "{market}에서 작동하지 않는 항목 흐리게 표시",
+  "See the whole map: every provided Group, Set and funnel": "전체 지도 보기: 제공되는 모든 Group, Set, 퍼널",
+  "Tap a Group, Set or funnel to open it; tap a signal to see what uses it. Scroll sideways for the other columns.": "Group, Set 또는 퍼널을 탭하면 열립니다. 시그널을 탭하면 어디에 쓰이는지 볼 수 있습니다. 다른 열은 옆으로 스크롤하세요."
 }

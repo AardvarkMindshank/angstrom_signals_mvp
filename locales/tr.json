@@ -5310,8 +5310,6 @@
   "Show on map": "Haritada göster",
   "Showing the whole map: open a Group, Set or funnel to see only what is linked to it": "Tüm harita gösteriliyor: yalnızca bağlantılı olanları görmek için bir Group, Set veya huni açın",
   "See what the open item is built from and what uses it": "Açık öğenin neyden oluştuğunu ve neyin kullandığını görün",
-  "Open a Group, Set or funnel to see it on the map": "Haritada görmek için bir Group, Set veya huni açın",
-  "Tap a Group, Set or funnel to open it; tap a signal to see what uses it.": "Açmak için bir Group, Set veya huniye dokunun; neyin kullandığını görmek için bir sinyale dokunun.",
   "Saving a platform key needs a sign-in that passed two-step. Turn on two-step in Settings › Account.": "Bir platform anahtarını kaydetmek, iki adımlı doğrulamadan geçmiş bir giriş gerektirir. Ayarlar › Hesap bölümünden iki adımlı girişi açın.",
   "Connecting a platform needs two-step sign-in. Turn it on first.": "Bir platform bağlamak iki adımlı giriş gerektirir. Önce bunu açın.",
   "Settings › Account": "Ayarlar › Hesap",
@@ -5339,5 +5337,7 @@
   "Tap again to show all": "Tümünü göstermek için tekrar dokunun",
   "Tap to fade everything not built from it": "Buna dayanmayan her şeyi soluklaştırmak için dokunun",
   "Tap again to show all markets": "Tüm piyasaları göstermek için tekrar dokunun",
-  "Fade what doesn't work in {market}": "{market} için çalışmayanları soluklaştır"
+  "Fade what doesn't work in {market}": "{market} için çalışmayanları soluklaştır",
+  "See the whole map: every provided Group, Set and funnel": "Tüm haritayı gör: sağlanan her Group, Set ve huni",
+  "Tap a Group, Set or funnel to open it; tap a signal to see what uses it. Scroll sideways for the other columns.": "Açmak için bir Group, Set veya huniye dokunun; neyin kullandığını görmek için bir sinyale dokunun. Diğer sütunlar için yana kaydırın."
 }

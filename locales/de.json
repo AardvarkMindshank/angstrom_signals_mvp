@@ -5310,8 +5310,6 @@
   "Show on map": "Auf der Karte zeigen",
   "Showing the whole map: open a Group, Set or funnel to see only what is linked to it": "Die ganze Karte wird gezeigt: Öffne eine Group, ein Set oder einen Funnel, um nur das damit Verknüpfte zu sehen",
   "See what the open item is built from and what uses it": "Sehen, woraus das geöffnete Element besteht und wo es verwendet wird",
-  "Open a Group, Set or funnel to see it on the map": "Öffne eine Group, ein Set oder einen Funnel, um es auf der Karte zu sehen",
-  "Tap a Group, Set or funnel to open it; tap a signal to see what uses it.": "Tippe auf eine Group, ein Set oder einen Funnel, um es zu öffnen; tippe auf ein Signal, um zu sehen, wo es verwendet wird.",
   "Saving a platform key needs a sign-in that passed two-step. Turn on two-step in Settings › Account.": "Zum Speichern eines Plattform-Schlüssels ist eine Anmeldung mit Zwei-Schritt-Bestätigung nötig. Schalte die Zwei-Schritt-Anmeldung unter Einstellungen › Konto ein.",
   "Connecting a platform needs two-step sign-in. Turn it on first.": "Zum Verbinden einer Plattform ist die Zwei-Schritt-Anmeldung nötig. Schalte sie zuerst ein.",
   "Settings › Account": "Einstellungen › Konto",
@@ -5339,5 +5337,7 @@
   "Tap again to show all": "Erneut tippen, um alles zu zeigen",
   "Tap to fade everything not built from it": "Tippen, um alles auszublenden, was nicht darauf aufbaut",
   "Tap again to show all markets": "Erneut tippen, um alle Märkte zu zeigen",
-  "Fade what doesn't work in {market}": "Ausblenden, was in {market} nicht funktioniert"
+  "Fade what doesn't work in {market}": "Ausblenden, was in {market} nicht funktioniert",
+  "See the whole map: every provided Group, Set and funnel": "Die ganze Karte: jede bereitgestellte Group, jedes Set und jeder Funnel",
+  "Tap a Group, Set or funnel to open it; tap a signal to see what uses it. Scroll sideways for the other columns.": "Tippe auf eine Group, ein Set oder einen Funnel, um es zu öffnen; tippe auf ein Signal, um zu sehen, wo es verwendet wird. Scrolle seitwärts für die anderen Spalten."
 }

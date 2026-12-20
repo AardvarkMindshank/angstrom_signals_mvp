@@ -316,6 +316,18 @@ export function MapButton() {
   const [focus, pick] = usePick(outer);
   const chain = useMemo(() => chainOf(M, focus), [M, focus]);
   const [f, setF] = useFilters();
+  const [whole, setWhole] = useState(false);
+  const boardRef = useRef(null);
+  useEffect(() => {                                     // opens on the open item: scrolled to it, sideways and down
+    if (!shown || !boardRef.current) return;
+    const t = setTimeout(() => { const box = boardRef.current, n = box && box.querySelector(".mapnode.on");
+      if (!n) return;
+      const b = box.getBoundingClientRect(), r = n.getBoundingClientRect();     // only the map scrolls, never the page
+      box.scrollLeft += r.left - b.left - (b.width - r.width) / 2;
+      box.scrollTop += r.top - b.top - (b.height - r.height) / 2;
+    }, 60);
+    return () => clearTimeout(t);
+  }, [shown, whole, M]);
   useEffect(() => {
     if (!shown) return undefined;
     const esc = (e) => { if (e.key === "Escape") setShown(false); };
@@ -324,36 +336,29 @@ export function MapButton() {
   }, [shown]);
   return (
     <>
-      <button type="button" className="ghost mapphone" disabled={!outer} onClick={() => setShown(true)}
-        title={outer ? T("See what the open item is built from and what uses it") : T("Open a Group, Set or funnel to see it on the map")}>
+      <button type="button" className="ghost mapphone" onClick={() => setShown(true)}
+        title={outer ? T("See what the open item is built from and what uses it") : T("See the whole map: every provided Group, Set and funnel")}>
         <Icon n="map" size={16} /> {T("Show on map")}</button>
-      {!outer && <span className="mapphonewhy">{T("Open a Group, Set or funnel to see it on the map")}</span>}
       {shown && (
         <div className="mapfull" role="dialog" aria-modal="true" aria-label={T("Map")}>
           <div className="mapfullhead">
             <button type="button" className="ghost" onClick={() => setShown(false)}><Icon n="arrow-left" size={16} /> {T("Back")}</button>
             <span className="maptitle"><Icon n="map" size={16} /> {T("Map")}</span>
+            {chain && M && <button type="button" className={"ghost mapbtn mapwhole" + (whole ? " on" : "")} aria-pressed={whole} style={{ marginLeft: "auto" }}
+              onClick={() => setWhole((w) => !w)}><Icon n={whole ? "minimize-2" : "maximize-2"} size={15} /> {whole ? T("Linked only") : T("Whole map")}</button>}
           </div>
-          <p className="mapcap">{T("Tap a Group, Set or funnel to open it; tap a signal to see what uses it.")}</p>
+          <p className="mapcap">{T("Tap a Group, Set or funnel to open it; tap a signal to see what uses it. Scroll sideways for the other columns.")}</p>
           {M && <Key f={f} setF={setF} />}
+          {/* 🗺️ the same map as on a wide screen (Angus, 20 Dec 2026: "make it the same map and make it scrollable"):
+              the columns with their links, scrolling sideways and down */}
           {err ? <p className="note bad">{T("The map isn't reachable just now.")}</p>
-            : !M || !chain ? <p className="muted">{T("Loading…")}</p>
-            : COLS.map(([p, icon, title]) => {
-              const list = [...chain.keep].filter((id) => (id === "me" ? KIND_COL[focus.kind] === p : id.startsWith(p)));
-              const owns = p === KIND_COL[focus.kind === "funnel" ? "set" : focus.kind === "set" ? "group" : "x"] ? chain.own : [];
-              if (!list.length && !owns.length) return null;
-              return (
-                <div key={p} className="mapstack">
-                  <div className="maphead"><Icon n={icon} size={14} /> {title()} <span className="mapcount">{list.length + owns.length}</span></div>
-                  <div className="mapwrap">
-                    {list.map((id) => <button key={id} type="button" className={"mapnode" + (id === chain.centre ? " on" : " in") + (dimmed(M, id, f) ? " dim" : "")}
-                      title={M.byId[id] ? [nameOf(M, id, focus), M.byId[id].question, catWords(M, id)].filter(Boolean).join(" · ") : ""}
-                      onClick={() => { if (!id.startsWith("s:") && id !== "me") setShown(false); pick(id); }}><Dots M={M} id={id} />{nameOf(M, id, focus)}</button>)}
-                    {owns.map((n) => <span key={n} className="mapnode own" title={T("Yours: open it from the Open menu")}>{n}</span>)}
-                  </div>
-                </div>
-              );
-            })}
+            : !M ? <p className="muted">{T("Loading…")}</p>
+            : <>
+              <div className="mapfullboard" ref={boardRef}>
+                <Board M={M} focus={focus || {}} chain={chain} whole={whole || !chain} f={f}
+                  onPick={(id) => { if (!id.startsWith("s:") && id !== "me") setShown(false); pick(id); }} />
+              </div>
+            </>}
         </div>
       )}
     </>

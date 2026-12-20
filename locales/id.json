@@ -5310,8 +5310,6 @@
   "Show on map": "Lihat di peta",
   "Showing the whole map: open a Group, Set or funnel to see only what is linked to it": "Menampilkan seluruh peta: buka Group, Set, atau corong untuk melihat hanya yang terkait dengannya",
   "See what the open item is built from and what uses it": "Lihat dari apa item yang terbuka dibuat dan apa yang memakainya",
-  "Open a Group, Set or funnel to see it on the map": "Buka Group, Set, atau corong untuk melihatnya di peta",
-  "Tap a Group, Set or funnel to open it; tap a signal to see what uses it.": "Ketuk Group, Set, atau corong untuk membukanya; ketuk sinyal untuk melihat apa yang memakainya.",
   "Saving a platform key needs a sign-in that passed two-step. Turn on two-step in Settings › Account.": "Menyimpan kunci platform memerlukan login yang lolos dua langkah. Aktifkan masuk dua langkah di Pengaturan › Akun.",
   "Connecting a platform needs two-step sign-in. Turn it on first.": "Menghubungkan platform memerlukan masuk dua langkah. Aktifkan dulu.",
   "Settings › Account": "Pengaturan › Akun",
@@ -5339,5 +5337,7 @@
   "Tap again to show all": "Ketuk lagi untuk menampilkan semua",
   "Tap to fade everything not built from it": "Ketuk untuk memudarkan semua yang tidak dibangun darinya",
   "Tap again to show all markets": "Ketuk lagi untuk menampilkan semua pasar",
-  "Fade what doesn't work in {market}": "Pudarkan yang tidak berlaku di {market}"
+  "Fade what doesn't work in {market}": "Pudarkan yang tidak berlaku di {market}",
+  "See the whole map: every provided Group, Set and funnel": "Lihat seluruh peta: setiap Group, Set, dan funnel yang disediakan",
+  "Tap a Group, Set or funnel to open it; tap a signal to see what uses it. Scroll sideways for the other columns.": "Ketuk Group, Set, atau corong untuk membukanya; ketuk sinyal untuk melihat apa yang memakainya. Geser ke samping untuk kolom lainnya."
 }

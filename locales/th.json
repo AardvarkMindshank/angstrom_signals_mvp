@@ -5310,8 +5310,6 @@
   "Show on map": "ดูบนแผนที่",
   "Showing the whole map: open a Group, Set or funnel to see only what is linked to it": "กำลังแสดงแผนที่ทั้งหมด: เปิด Group, Set หรือฟันเนล เพื่อดูเฉพาะที่เชื่อมกับรายการนั้น",
   "See what the open item is built from and what uses it": "ดูว่ารายการที่เปิดอยู่สร้างจากอะไรและถูกใช้ที่ไหน",
-  "Open a Group, Set or funnel to see it on the map": "เปิด Group, Set หรือฟันเนล เพื่อดูบนแผนที่",
-  "Tap a Group, Set or funnel to open it; tap a signal to see what uses it.": "แตะ Group, Set หรือฟันเนลเพื่อเปิด แตะสัญญาณเพื่อดูว่าถูกใช้ที่ไหน",
   "Saving a platform key needs a sign-in that passed two-step. Turn on two-step in Settings › Account.": "การบันทึกคีย์แพลตฟอร์มต้องใช้การลงชื่อเข้าใช้ที่ผ่านสองขั้นตอน เปิดการลงชื่อเข้าใช้สองขั้นตอนใน การตั้งค่า › บัญชี",
   "Connecting a platform needs two-step sign-in. Turn it on first.": "การเชื่อมต่อแพลตฟอร์มต้องใช้การลงชื่อเข้าใช้สองขั้นตอน โปรดเปิดก่อน",
   "Settings › Account": "การตั้งค่า › บัญชี",
@@ -5339,5 +5337,7 @@
   "Tap again to show all": "แตะอีกครั้งเพื่อแสดงทั้งหมด",
   "Tap to fade everything not built from it": "แตะเพื่อทำให้สิ่งที่ไม่ได้สร้างจากหมวดนี้จางลง",
   "Tap again to show all markets": "แตะอีกครั้งเพื่อแสดงทุกตลาด",
-  "Fade what doesn't work in {market}": "ทำให้สิ่งที่ใช้ไม่ได้ใน {market} จางลง"
+  "Fade what doesn't work in {market}": "ทำให้สิ่งที่ใช้ไม่ได้ใน {market} จางลง",
+  "See the whole map: every provided Group, Set and funnel": "ดูแผนที่ทั้งหมด: ทุก Group, Set และ funnel ที่ให้มา",
+  "Tap a Group, Set or funnel to open it; tap a signal to see what uses it. Scroll sideways for the other columns.": "แตะ Group, Set หรือฟันเนลเพื่อเปิด แตะสัญญาณเพื่อดูว่าถูกใช้ที่ไหน เลื่อนไปด้านข้างเพื่อดูคอลัมน์อื่น"
 }

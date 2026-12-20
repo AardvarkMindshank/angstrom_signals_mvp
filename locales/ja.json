@@ -5310,8 +5310,6 @@
   "Show on map": "マップで見る",
   "Showing the whole map: open a Group, Set or funnel to see only what is linked to it": "マップ全体を表示中：Group、Set、ファネルを開くと、それに関係するものだけを表示します",
   "See what the open item is built from and what uses it": "開いている項目が何で構成され、どこで使われているかを見る",
-  "Open a Group, Set or funnel to see it on the map": "Group、Set、ファネルを開くとマップで見られます",
-  "Tap a Group, Set or funnel to open it; tap a signal to see what uses it.": "Group、Set、ファネルをタップすると開きます。シグナルをタップすると、どこで使われているかが分かります。",
   "Saving a platform key needs a sign-in that passed two-step. Turn on two-step in Settings › Account.": "プラットフォームのキーを保存するには、2段階認証を通過したサインインが必要です。設定 › アカウントで2段階認証をオンにしてください。",
   "Connecting a platform needs two-step sign-in. Turn it on first.": "プラットフォームを接続するには2段階認証が必要です。先にオンにしてください。",
   "Settings › Account": "設定 › アカウント",
@@ -5339,5 +5337,7 @@
   "Tap again to show all": "もう一度タップですべて表示",
   "Tap to fade everything not built from it": "タップでこれを使わないものを薄く表示",
   "Tap again to show all markets": "もう一度タップですべての市場を表示",
-  "Fade what doesn't work in {market}": "{market} で使えないものを薄く表示"
+  "Fade what doesn't work in {market}": "{market} で使えないものを薄く表示",
+  "See the whole map: every provided Group, Set and funnel": "マップ全体を見る：提供されたすべての Group、Set、ファネル",
+  "Tap a Group, Set or funnel to open it; tap a signal to see what uses it. Scroll sideways for the other columns.": "Group、Set、ファネルをタップすると開きます。シグナルをタップすると、どこで使われているかが分かります。 横にスクロールすると他の列が見られます。"
 }
