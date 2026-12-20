@@ -5326,9 +5326,5 @@
   "Open {label}": "Abrir {label}",
   "What {label} measures": "Qué mide {label}",
   "Daily closes over the last 30 days, coloured by the 30-day direction. The change shown above is since the previous close (the last 24 hours for crypto).": "Cierres diarios de los últimos 30 días, coloreados según la dirección a 30 días. El cambio mostrado arriba es desde el cierre anterior (las últimas 24 horas para cripto).",
-  "30 days": "30 días",
-  "doesn't vote": "no vota",
-  "Rising oil can mean strong demand or a supply shock.": "El petróleo al alza puede significar una demanda fuerte o un shock de oferta.",
-  "Rising gold isn't always fear.": "El oro al alza no siempre es miedo.",
-  "Rates already count once.": "Los tipos ya cuentan una vez."
+  "30 days": "30 días"
 }

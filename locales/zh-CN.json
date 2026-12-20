@@ -5326,9 +5326,5 @@
   "Open {label}": "打开{label}",
   "What {label} measures": "{label}衡量什么",
   "Daily closes over the last 30 days, coloured by the 30-day direction. The change shown above is since the previous close (the last 24 hours for crypto).": "过去30天的每日收盘价，按30天方向着色。上方的涨跌幅是相对上一收盘价（加密货币为过去24小时）。",
-  "30 days": "30天",
-  "doesn't vote": "不参与投票",
-  "Rising oil can mean strong demand or a supply shock.": "油价上涨可能意味着需求强劲，也可能是供应冲击。",
-  "Rising gold isn't always fear.": "金价上涨并不总是代表恐慌。",
-  "Rates already count once.": "利率已经计入一次。"
+  "30 days": "30天"
 }

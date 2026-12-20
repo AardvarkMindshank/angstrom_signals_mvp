@@ -106,15 +106,14 @@ def build(db, lang: str, range_key: str = "1Y") -> dict:
                     continue
                 pull, cls, _ = tv.pull_of(c)
                 meaning = t(spec[c["direction"]]) if c["direction"] in ("rising", "falling") else t("little change over 30 days")
-                votes = (t("Votes in the Tide.") if c["weight"] else t("Shown on its own; does not vote in the Tide.")
-                         + (" " + t(td.NO_VOTE_WHY[k]) if k in td.NO_VOTE_WHY else ""))
+                votes = t("Votes in the Tide.") if c["weight"] else t("Shown on its own; does not vote in the Tide.")
                 tip = (t(spec["measures"]) + ". " + t("{direction}: {meaning}. Today's level is {band} for the past 5 years (score {score:.0f}/100).",
                                                        direction=t(c["direction"]).capitalize(), meaning=meaning, band=t(c["band"]), score=c["score"])
                        + " " + votes + " " + t("Change: 7 days {c7}, 30 days {c30}. As of {when}.", c7=tv.fmt_change(c, "change_7"),
                                                c30=tv.fmt_change(c), when=c["as_of"]))
                 cards.append({"icon": spec["icon"], "name": t(spec["name"]), "value": tv.fmt_value(c),
                               "band": f"{t(c['band'])} · {c['score']:.0f}/100", "arrow": tv.ARROW[c["direction"]],
-                              "dir": f"{t(c['direction'])} · {t(pull)}", "tone": {"pos": "good", "neg": "bad"}.get(cls, "warn"),
+                              "dir": t(c["direction"]) + (f" · {t(pull)}" if pull else ""), "tone": {"pos": "good", "neg": "bad"}.get(cls, "warn"),
                               "change": t("30 days {change}", change=tv.fmt_change(c)), "voting": bool(c["weight"]),
                               "spark": [v for v in (c.get("spark") or [])[-22:] if v is not None], "positive_good": spec["sign"] > 0,
                               "tip": tip})

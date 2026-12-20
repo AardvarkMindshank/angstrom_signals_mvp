@@ -56,7 +56,7 @@ def terms() -> list[str]:
         for name, plain, _icon in td.TIDE_WORDS.values():
             add(name, plain)
         add("headwind", "tailwind", "rising", "falling", "flat", "unknown", "neutral", "risk-supportive",
-            "risk-defensive", "doesn't vote", *td.NO_VOTE_WHY.values())
+            "risk-defensive")
     except Exception:
         pass
     try:
