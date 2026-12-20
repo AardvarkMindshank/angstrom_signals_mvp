@@ -16,7 +16,7 @@ import SentSpark from "../../components/SentSpark.jsx";
 import { sentimentHistory } from "../../lib/sentimentHistory.js";
 import { useSwitch, linkProps, Busy } from "../../components/Switch.jsx";
 import FunnelShape from "./FunnelShape.jsx";
-import { keyOf, kept, keep, fresh, warm } from "../../lib/signalsCache.js";
+import { keyOf, kept, keep, fresh, warm, savedView } from "../../lib/signalsCache.js";
 import { MARKETS, marketLabel, marketTitle, marketIcon, GROUPS, groupsOf, cfPrice, unitHint, sessionsOpen, sessionNames } from "../../lib/markets.js";
 import { useLiveTick } from "../../lib/live.js";
 
@@ -75,7 +75,8 @@ export default function Signals({ market: wanted, account }) {
     // ⚡ Under two minutes old: shown as it is, nothing to wait for (8 Dec 2026). A watchlist change (round) always refetches.
     if (have && fresh(have) && !round) { setBusy(false); return undefined; }
     setBusy(!quiet);
-    const q = new URLSearchParams({ market, lang, ...(view.mode ? { mode: view.mode } : {}), ...(view.pick ? { pick: view.pick } : {}), ...(view.stage ? { stage: view.stage } : {}), ...(round ? { fresh: "true" } : {}) });
+    const asked = view.mode ? view : savedView(market);
+    const q = new URLSearchParams({ market, lang, ...(asked.mode ? { mode: asked.mode } : {}), ...(asked.pick ? { pick: asked.pick } : {}), ...(asked.stage ? { stage: asked.stage } : {}), ...(round ? { fresh: "true" } : {}) });
     call(`/signals?${q}`, { timeout: 60000 }).then((g) => {
       if (!live) return;
       setGot(g); setBusy(false); keep(memoKey, g);
