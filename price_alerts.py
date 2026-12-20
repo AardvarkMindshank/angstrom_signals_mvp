@@ -143,7 +143,7 @@ def run(supabase, alerts: list[dict], frames, now: datetime | None = None) -> di
     """Check every active alert against its asset's latest candle; save each one's state; write a notification for
     each that fires. Counts only in the log (the repository is public)."""
     import cf_markets
-    from market_store import canonical_asset_id
+    from shared_refresh import canonical_asset_id
 
     now = now or datetime.now(timezone.utc)
     checked = fired = missing = 0

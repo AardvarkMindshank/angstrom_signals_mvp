@@ -100,3 +100,46 @@ def test_catalog_of():
     got = pa.catalog_of([{"asset_key": "Crypto|bitcoin", "symbol": "BTC"}, {"asset_key": "Stock|NVDA", "symbol": "NVDA"},
                          {"asset_key": "bad"}])
     assert got == {("Crypto", "bitcoin"): "BTC", ("Stock", "NVDA"): "NVDA"}
+
+
+class _Q:
+    def __init__(self, db, table):
+        self.db, self.table, self.op, self.vals, self.eqs = db, table, None, None, []
+
+    def update(self, vals):
+        self.op, self.vals = "update", vals
+        return self
+
+    def insert(self, vals):
+        self.op, self.vals = "insert", vals
+        return self
+
+    def eq(self, k, v):
+        self.eqs.append((k, v))
+        return self
+
+    def execute(self):
+        self.db.log.append((self.table, self.op, self.vals, self.eqs))
+        return type("R", (), {"data": [self.vals]})()
+
+
+class _DB:
+    def __init__(self):
+        self.log = []
+
+    def table(self, name):
+        return _Q(self, name)
+
+
+def test_run_saves_state_then_notifies():
+    """The worker's pass end to end (a wrong import name failed live on 20 Dec 2026)."""
+    f = pd.DataFrame({"open": [100, 101], "high": [101, 103], "low": [99, 100], "close": [100.5, 102.5]},
+                     index=pd.to_datetime(["2026-12-20", "2026-12-21"]))
+    db = _DB()
+    alert = {"id": 7, "user_id": "u1", "asset_key": "Crypto|bitcoin", "symbol": "BTC", "kind": "level", "level": 102.0,
+             "direction": "up", "armed": True, "bar_day": "2026-12-21", "bar_high": 101.0, "bar_low": 100.0,
+             "updated_at": "2026-12-21T01:00:00+00:00"}
+    out = pa.run(db, [alert], {("Crypto", "bitcoin"): f})
+    assert out == {"checked": 1, "fired": 1, "no_prices": 0}
+    assert [x[:2] for x in db.log] == [("price_alerts", "update"), ("user_notifications", "insert")]
+    assert ("updated_at", alert["updated_at"]) in db.log[0][3] and db.log[1][2]["alert_type"] == "price"
