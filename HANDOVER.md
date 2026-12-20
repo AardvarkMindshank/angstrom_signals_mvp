@@ -34,7 +34,7 @@ The repository is **public** with an all-rights-reserved `LICENSE` (copyright An
 
 ## 3. How the score works (short version)
 
-Full plain-words rules are in the app (the "how the score adds up" popup, built from `score_rules.py`) and in `scoring.py`.
+Full rules are in `scoring.py` (the classic app's plain-words popup, score_rules.py, was removed on 20 Dec 2026).
 
 - Start at 50. Ten factors each add or subtract points: RSI, Stochastic, moving averages (SMA), ADX, MACD, Ichimoku, Bollinger Bands, volume, OBV and 7-day performance.
 - Each factor's points are multiplied by the user's weight for it (0 turns it off). The result is clamped to 0–100.
@@ -101,7 +101,6 @@ Everything below is committed and pushed. Latest commit at time of writing: `ce8
 **Scoring and research**
 - Regime classifier and optional adaptive weights (`regime.py`, `scoring.py`), backtest comparison (`backtest.py`) and a manual backtest Action.
 - ATR% relabelled "Typical daily move (ATR%)" with help text.
-- "How the score adds up" popup (`score_rules.py`): plain-words table with the user's own weights. It is a plain table because an earlier sortable version scrambled grouped rows.
 
 **Chart (`chart_plan.py`, `app.py`)**
 - Extra indicators: SMA 200, Ichimoku cloud, MACD, Stochastic, ADX, OBV. At most four extra lower panels.
