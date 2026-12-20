@@ -69,12 +69,22 @@ const { chromium } = require("playwright");
         await snap("funnel_cf");
       } else if (key.startsWith("map")) {           // "map:B2": a Set's page, then the phone's full-screen map of its chain
         if (await page.locator("aside.sidepanel.open").count()) await page.locator('aside.sidepanel button[aria-label="Close"]').first().click().catch(() => {});
-        await page.evaluate((k) => { location.hash = "#canvas/sets/" + k; }, key.split(":")[1] || "B2");
+        await page.evaluate((k) => { location.hash = "#canvas/sets/pv:" + k; }, key.split(":")[1] || "B2");
         await page.waitForTimeout(8000);
         await page.locator("button", { hasText: "Show on map" }).first().click();
         await page.waitForSelector(".mapfullboard", { timeout: 30000 });
         await page.waitForTimeout(4000);
         await snap("map");
+        await page.locator("button", { hasText: /^\s*Back\s*$/ }).first().click().catch(() => {});   // close it again
+        await page.waitForTimeout(1500);
+      } else if (key === "markets") {               // Snapshot's market cards, their heading at the top
+        if (await page.locator("aside.sidepanel.open").count()) await page.locator('aside.sidepanel button[aria-label="Close"]').first().click().catch(() => {});
+        await page.evaluate(() => { location.hash = "#snapshot"; });
+        await page.waitForSelector(".mktcards .mktc", { timeout: 60000 });
+        await page.waitForTimeout(8000);
+        await page.evaluate(() => { const t = document.querySelector(".mkt").closest("section"); window.scrollBy(0, t.getBoundingClientRect().top - 60); });
+        await page.mouse.move(2, 2);
+        await snap("markets");
       } else if (key === "mentions") {
         await social("Chat");
         const m = page.locator("aside.sidepanel a.mention").last();
@@ -82,7 +92,7 @@ const { chromium } = require("playwright");
         await snap("mentions");
       } else {
         if (await page.locator("aside.sidepanel.open").count()) await page.locator('aside.sidepanel button[aria-label="Close"]').first().click().catch(() => {});
-        await page.evaluate((k) => { location.hash = "#" + k; }, key);
+        await page.evaluate((k) => { location.hash = "#" + k; window.scrollTo(0, 0); }, key);
         await page.waitForTimeout(8000);
         await page.waitForSelector("main table tbody tr, main .card, main section", { timeout: 40000 }).catch(() => {});
         await page.waitForTimeout(key === "watchlists" ? 12000 : 2000);
