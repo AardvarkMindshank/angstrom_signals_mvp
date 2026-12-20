@@ -996,6 +996,14 @@ button .ic, a .ic { vertical-align: -0.2em; }
 .ladgrid input[type=range] { accent-color: var(--gold); }
 .lattbl.lad td, .lattbl.lad th { text-align: right; } .lattbl.lad td:first-child, .lattbl.lad th:first-child { text-align: left; }
 .lattbl.lad .ladstop td { color: var(--bad); }
+/* Ladder helper on touch screens (backlog, 18 Dec 2026): every control a 44 px target; desktop keeps its compact sizes. */
+@media (pointer: coarse) {
+  .ladgrid .seg button { min-height: 44px; }
+  .ladgrid input[type=number] { min-height: 44px; font-size: 16px; }   /* 16 px: iPhone doesn't zoom into the box */
+  .ladgrid input[type=range] { height: 44px; }
+  .ladder .ptog { min-height: 44px; }
+  .ladder .ptog input { width: 22px; height: 22px; }
+}
 
 /* 🛡️ Admin (English only, for the team) */
 .admin .sbody { min-width: 0; }
