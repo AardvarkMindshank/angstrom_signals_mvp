@@ -20,6 +20,7 @@ import { Face, MOODS, TAGS, NEXT_STATE, STATE_WORD, STATE_ICON, dayState, tradeN
 import Pill from "../../components/Pill.jsx";
 import { sentimentHistory, onDay, localDay } from "../../lib/sentimentHistory.js";
 import { useSwitch } from "../../components/Switch.jsx";
+import { trendTone, toneColour, lineChange } from "../../lib/trend.js";
 
 // 📔 Journal › Daily log (29 Nov 2026, approved mock-up B): one day. The week strip picks the day; then the morning (the
 // day's video, Morning Outlook and Passage Plan, and the member's own course), the market that day, the trades opened
@@ -356,7 +357,7 @@ function TradeTile({ c, day, zone, where, plan, onPlan, read }) {
     const vals = w.map((p) => p[1]), min = Math.min(...vals), max = Math.max(...vals);
     const xy = w.map(([d, v], i) => [4 + (i * 232) / (w.length - 1), 50 - ((v - min) / (max - min || 1)) * 44, d]);
     let at2 = xy.findIndex((p) => p[2] >= day); if (at2 < 0) at2 = xy.length - 1;
-    return { line: xy.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" "), dot: xy[at2], up: vals[vals.length - 1] >= vals[0] };
+    return { line: xy.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" "), dot: xy[at2], tone: toneColour(trendTone(lineChange(vals))) };
   }, [pts, day]);
   const inner = (
     <>
@@ -375,7 +376,7 @@ function TradeTile({ c, day, zone, where, plan, onPlan, read }) {
         </span>); })()}
       {spark && (
         <svg viewBox="0 0 240 56" width="100%" height="56" aria-hidden="true" className="jtspark">
-          <polyline points={spark.line} fill="none" stroke={spark.up ? "var(--good)" : "var(--warn)"} strokeWidth="2.2" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+          <polyline points={spark.line} fill="none" stroke={spark.tone} strokeWidth="2.2" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
           <circle cx={spark.dot[0]} cy={spark.dot[1]} r="5" fill="var(--ang-surface)" stroke="var(--ang-text)" strokeWidth="2.5" />
         </svg>
       )}

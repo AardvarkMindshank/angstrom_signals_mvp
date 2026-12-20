@@ -5,8 +5,8 @@ import { sentimentHistory, daily, localDay } from "../lib/sentimentHistory.js";
 import { scoreTone, toneColour } from "../lib/trend.js";
 import Pill from "./Pill.jsx";
 
-// 📰 Sentiment over time (30 Nov 2026): one point a day (the day's last score) on −100..+100, the line coloured as the
-// pills are (deep red through amber to deep green), hollow dots where the news was thin that day, and the price
+// 📰 Sentiment over time (30 Nov 2026): one point a day (the day's last score) on −100..+100, the line in one colour by
+// its change over the period shown (green up, red down, amber flat, as every chart; 20 Dec 2026), hollow dots where the news was thin that day, and the price
 // faintly behind on its own scale, so you can see whether the news mood led or followed the price. Pointing at a day
 // shows its score, articles and price. Used for an asset (News tab) and for a market (Market sentiment).
 const RANGES = [["1M", 31], ["3M", 92], ["All", 0]];

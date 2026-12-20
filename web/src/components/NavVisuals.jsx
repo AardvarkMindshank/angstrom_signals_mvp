@@ -6,6 +6,7 @@ import { assetSets, call } from "../lib/service.js";
 import { price, signed, dayMonth } from "../lib/format.js";
 import { assetHref } from "./Search.jsx";
 import Pill from "./Pill.jsx";
+import { trendTone, toneColour, lineChange } from "../lib/trend.js";
 
 // 📊 Pictures in the AI Navigator's answers (29 Nov 2026). The Navigator only chooses what to show, with a tag on a line
 // of its own; the app draws it from its own stored data, so every number in a picture is the app's, never typed by the AI:
@@ -82,8 +83,7 @@ function Spark({ closes, h = 54 }) {
   if (c.length < 2) return null;
   const lo = Math.min(...c), hi = Math.max(...c), span = hi - lo || 1;
   const pts = c.map((v, i) => `${((i / (c.length - 1)) * 300).toFixed(1)},${(h - 4 - ((v - lo) / span) * (h - 8)).toFixed(1)}`).join(" ");
-  const up = c[c.length - 1] >= c[0];
-  return <svg className="nvspark" viewBox={`0 0 300 ${h}`} preserveAspectRatio="none" aria-hidden="true"><polyline points={pts} fill="none" stroke={up ? "var(--good)" : "var(--bad)"} strokeWidth="2" vectorEffect="non-scaling-stroke" strokeLinejoin="round" /></svg>;
+  return <svg className="nvspark" viewBox={`0 0 300 ${h}`} preserveAspectRatio="none" aria-hidden="true"><polyline points={pts} fill="none" stroke={toneColour(trendTone(lineChange(c)))} strokeWidth="2" vectorEffect="non-scaling-stroke" strokeLinejoin="round" /></svg>;
 }
 
 function AssetCard({ k }) {
