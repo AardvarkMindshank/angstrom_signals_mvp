@@ -2,11 +2,11 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { T } from "../lib/i18n.js";
 import { dayMonthYear, usd } from "../lib/format.js";
 import { sentimentHistory, daily, localDay } from "../lib/sentimentHistory.js";
-import { pillColours } from "../lib/sentiment.js";
+import { scoreTone, toneColour } from "../lib/trend.js";
 import Pill from "./Pill.jsx";
 
-// 📰 Sentiment over time (30 Nov 2026): one point a day (the day's last score) on −100..+100, the line coloured as the
-// pills are (deep red through amber to deep green), hollow dots where the news was thin that day, and the price
+// 📰 Sentiment over time (30 Nov 2026): one point a day (the day's last score) on −100..+100, the line in one colour by
+// its change over the period shown (green up, red down, amber flat, as every chart; 20 Dec 2026), hollow dots where the news was thin that day, and the price
 // faintly behind on its own scale, so you can see whether the news mood led or followed the price. Pointing at a day
 // shows its score, articles and price. Used for an asset (News tab) and for a market (Market sentiment).
 const RANGES = [["1M", 31], ["3M", 92], ["All", 0]];
@@ -22,14 +22,12 @@ export function useNight() {
   }, []);
   return night;
 }
-export const lineColour = (v, night) => { const c = pillColours(v, "sent"); return c ? (night ? c["--pfgn"] : c["--pfg"]) : "var(--grey)"; };
 
 export default function SentimentChart({ subject, bars, priceName }) {
   const [pts, setPts] = useState(null);
   const [range, setRange] = useState(() => { try { return localStorage.getItem("mn_sent_range") || "3M"; } catch (e) { return "3M"; } });
   const [hover, setHover] = useState(null);
   const box = useRef(null);
-  const night = useNight();
   useEffect(() => {
     let live = true; setPts(null);
     sentimentHistory([subject]).then((h) => live && setPts(daily(h[subject] || []))).catch(() => live && setPts([]));
@@ -68,6 +66,8 @@ export default function SentimentChart({ subject, bars, priceName }) {
     return <div className="sentchart"><h3>{T("Sentiment over time")}</h3><p className="sub">{T("Not enough history yet: it builds up as the news is scored each day.")}</p></div>;
   }
   const { X, Y, shown, price, pricePath, priceHold } = view;
+  // One colour for the period shown, by its change, as every chart (20 Dec 2026); the tip's pill gives each day's level.
+  const tone = toneColour(scoreTone(shown.map((p) => p.v)));
   const move = (e) => {
     const r = box.current.getBoundingClientRect(), x = ((e.clientX - r.left) / r.width) * W;
     let best = null;
@@ -94,12 +94,12 @@ export default function SentimentChart({ subject, bars, priceName }) {
           <line x1="0" x2={W} y1={Y(0)} y2={Y(0)} stroke="var(--ang-border)" vectorEffect="non-scaling-stroke" />
           {pricePath && <path d={pricePath} fill="none" stroke="var(--ang-muted)" strokeOpacity="0.4" strokeWidth="1.5" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />}
           {priceHold && <path d={priceHold} fill="none" stroke="var(--ang-muted)" strokeOpacity="0.4" strokeWidth="1.5" strokeDasharray="2 4" vectorEffect="non-scaling-stroke"><title>{T("No trading since the last close: the last price is carried on")}</title></path>}
-          {shown.slice(1).map((p, i) => { const a = shown[i]; return <line key={p.day} x1={X(a.day)} y1={Y(a.v)} x2={X(p.day)} y2={Y(p.v)} stroke={lineColour((a.v + p.v) / 2, night)} strokeWidth="2.4" strokeLinecap="round" vectorEffect="non-scaling-stroke" />; })}
+          {shown.slice(1).map((p, i) => { const a = shown[i]; return <line key={p.day} x1={X(a.day)} y1={Y(a.v)} x2={X(p.day)} y2={Y(p.v)} stroke={tone} strokeWidth="2.4" strokeLinecap="round" vectorEffect="non-scaling-stroke" />; })}
           {h && <line x1={X(h.day)} x2={X(h.day)} y1="0" y2={H} stroke="var(--grey)" strokeDasharray="3 4" vectorEffect="non-scaling-stroke" />}
         </svg>
         {/* dots in HTML so they stay round when the chart stretches */}
         {shown.map((p, i) => <i key={p.day} className={"sentdot" + (p.thin ? " thin" : "") + (hover === i ? " on" : "")}
-          style={{ left: `${(X(p.day) / W) * 100}%`, top: Y(p.v), "--c": lineColour(p.v, night) }} />)}
+          style={{ left: `${(X(p.day) / W) * 100}%`, top: Y(p.v), "--c": tone }} />)}
         {h && (
           <div className="senttip" style={{ left: `${left}%` }}>
             <b>{dayMonthYear(h.day)}</b>

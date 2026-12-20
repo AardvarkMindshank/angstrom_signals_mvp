@@ -4,6 +4,7 @@ import { usd, pct, compact, dayMonth, dayMonthYear, dateWeekday, monthNames, num
 import { assetCrowding, assetDvol } from "../../lib/service.js";
 import { RATING } from "./InsightsHead.jsx";
 import { reportsDone, typicalMove, ratingSplit, analystMoves, insiderCluster, squeezeWord, volMove, dvolWord, median } from "../../lib/insights.js";
+import { trendTone, toneColour, lineChange } from "../../lib/trend.js";
 
 // 🔎 Cards on the Earnings & options tab (stocks) and the Derivatives tab (coins), 6 Dec 2026, mock-ups 4 to 9 of
 // "New asset insights": what analysts say, how the price moves on earnings, the move the options market expects,
@@ -211,7 +212,7 @@ export function ExpectedMove({ ins, row, price, symbol }) {
           <line x1={XN} y1={y(price)} x2={XE} y2={y(price)} className="inmid" />
           <line x1={XN} y1="8" x2={XN} y2={H - 14} className="ingrid" />
           <line x1={XE} y1="8" x2={XE} y2={H - 14} className="inevt" />
-          <polyline points={pts} className="inline2" />
+          <polyline points={pts} className="inline2" style={{ stroke: toneColour(trendTone(lineChange(cl))) }} />
           <circle cx={XN} cy={y(price)} r="4.5" className="inpt" />
           <text x={XE - 4} y="18" textAnchor="end" className="intx co">{report ? T("Earnings {d}", { d: dayMonth(report) }) : dayMonth(em.expiry)}</text>
           <text x={XE + 4} y={y(up) + 4} className="intx ind">{usd(up)}</text>
@@ -284,21 +285,20 @@ function useWidth() {
   return [ref, w];
 }
 
-// The year's price as the asset's Simple chart draws it (a shaded line, green when the year is up, red when down),
+// The year's price as the asset's Simple chart draws it (a shaded line coloured by the year's change, as every chart),
 // with each dealing marked: buys below the line, sales above it, sized by value, on a faint line down to the day.
 function DealingsChart({ bars, deals, label }) {
   const [ref, W] = useWidth();
   const H = W < 500 ? 190 : 230;
   const cl = bars.map((b) => b.c);
   const lo = Math.min(...cl), hi = Math.max(...cl);
-  const up = cl[cl.length - 1] >= cl[0];
   const X = (i) => 8 + (W - 16) * (i / Math.max(1, cl.length - 1));
   const Y = (v) => 34 + (H - 74) * (1 - (v - lo) / Math.max(1e-9, hi - lo));
   const at = (d) => { const i = bars.findIndex((b) => b.t >= d); return i < 0 ? cl.length - 1 : i; };
   const big = Math.max(1, ...deals.map((i) => i.value || 0));
   const size = (v) => 5 + 8 * Math.sqrt((v || 0) / big);
   const line = cl.map((c, i) => `${i ? "L" : "M"}${X(i).toFixed(1)} ${Y(c).toFixed(1)}`).join(" ");
-  const tone = up ? "var(--good)" : "var(--bad)";
+  const tone = toneColour(trendTone(lineChange(cl)));      // green up, red down, amber within ±2%: as every chart
   return (
     <div ref={ref} className="indeals">
       {W > 0 && (

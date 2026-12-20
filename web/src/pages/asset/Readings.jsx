@@ -5,6 +5,7 @@ import { label, REGIME, HORIZON } from "./words.js";
 import Pill from "../../components/Pill.jsx";
 import Matrix from "./Matrix.jsx";
 import Evidence from "./Evidence.jsx";
+import { scoreTone, toneColour } from "../../lib/trend.js";
 
 // Each reading's parts (signals_v2.CLUSTERS): name and a one-line hover note. Each reading is the plain average of
 // the parts that have data.
@@ -165,12 +166,11 @@ function Spark({ hist, k }) {
   if (pts.length < 3) return <div className="m" style={{ fontSize: 12.5, height: 64 }}>{T("History builds up day by day.")}</div>;
   const W = 300, H = 64, Y = (v) => H / 2 - (v / 100) * (H / 2 - 3);
   const d = pts.map((p, i) => `${i ? "L" : "M"}${((i / (pts.length - 1)) * W).toFixed(1)} ${Y(p[k]).toFixed(1)}`).join(" ");
-  const last = pts[pts.length - 1][k];
   return (
     <div>
       <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" style={{ width: "100%", height: H, display: "block" }} aria-hidden="true">
         <line x1="0" x2={W} y1={H / 2} y2={H / 2} stroke="var(--ang-border)" />
-        <path d={d} fill="none" stroke={last >= 0 ? "var(--good)" : "var(--bad)"} strokeWidth="2" vectorEffect="non-scaling-stroke" />
+        <path d={d} fill="none" stroke={toneColour(scoreTone(pts.map((p) => p[k])))} strokeWidth="2" vectorEffect="non-scaling-stroke" />
       </svg>
       <div className="axis"><span>{dayMonth(pts[0].day)}</span><span>{dayMonth(pts[pts.length - 1].day)}</span></div>
     </div>

@@ -16,3 +16,14 @@ export function lineChange(values) {
   const v = (values || []).filter((x) => x != null && isFinite(x));
   return v.length > 1 && v[0] ? (v[v.length - 1] / v[0] - 1) * 100 : null;
 }
+
+// The same rule for a line of scores (news sentiment, -100 to +100), where a percent move means nothing: amber within
+// ±5 points from the first to the last value, else green up or red down (20 Dec 2026: every small chart is coloured by
+// its change over the period shown; the pill beside it gives the current level).
+export const SIDEWAYS_POINTS = 5;
+export function scoreTone(values) {
+  const v = (values || []).filter((x) => x != null && isFinite(x));
+  if (v.length < 2) return "";
+  const d = v[v.length - 1] - v[0];
+  return Math.abs(d) < SIDEWAYS_POINTS ? "warn" : d > 0 ? "good" : "bad";
+}

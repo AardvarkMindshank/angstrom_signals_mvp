@@ -3,6 +3,7 @@ import { T } from "../../lib/i18n.js";
 import { moment, ago, usd, pct, dayMonthOf, weekdayOf } from "../../lib/format.js";
 import { call } from "../../lib/service.js";
 import Icon from "../../components/Icon.jsx";
+import { trendTone, toneColour, lineChange } from "../../lib/trend.js";
 
 // 🔻 This asset in each of the member's funnels, with every moment spelled out (5 Dec 2026): when it reached its place,
 // the close each stage was checked at, when each began holding, whether a check is late, and when it is next checked.
@@ -116,10 +117,10 @@ function SinceChart({ c, since, floor, status, stages, tracked }) {
   const vis = k.slice(a, b + 1).map((x) => x[4]);
   const min = Math.min(...vis), max = Math.max(...vis), pad = (max - min) * 0.08 || max * 0.01 || 1;
   const Y = (v) => H - ((v - (min - pad)) / (max - min + 2 * pad)) * H;
-  const first = vis[0], lastv = vis[vis.length - 1], up = lastv >= first;
+  const first = vis[0], lastv = vis[vis.length - 1];
   const line = vis.map((v, j) => `${j ? "L" : "M"}${X(a + j).toFixed(1)} ${Y(v).toFixed(1)}`).join(" ");
   const area = `${line} L${W} ${H} L0 ${H} Z`;
-  const tone = up ? "var(--good)" : "var(--bad)";
+  const tone = toneColour(trendTone(lineChange(vis)));      // green up, red down, amber within ±2%: as every chart
   const mi = c.mark ? k.findIndex((x) => x[0] === c.mark) : -1;
   // A moment on the chart: the candle that closed at it (the last one that started before it); before the chart: -1.
   const starts = k.map((x) => new Date(x[0]).getTime());

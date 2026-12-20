@@ -9,6 +9,7 @@ import { Busy } from "../../components/Switch.jsx";
 import Icon from "../../components/Icon.jsx";
 import { popOut } from "../../lib/screen.js";
 import { preferences, saveSettings } from "../../lib/account.js";
+import { trendTone, toneColour } from "../../lib/trend.js";
 
 const Pro = lazy(() => import("./pro/Pro.jsx"));      // loaded only when Pro is picked
 const RANGES = [["1M", 22, 31], ["3M", 66, 92], ["6M", 130, 183], ["1Y", 252, 365], ["2Y", 504, 730]];
@@ -73,7 +74,7 @@ function Simple({ bars, splits }) {
   const X = (i) => (i / (data.length - 1)) * W;
   const Y = (v) => H - ((v - (min - pad)) / (max - min + 2 * pad)) * H;
   const first = data[0].c, lastc = data[data.length - 1].c, chg = (lastc / first - 1) * 100;
-  const up = chg >= 0;
+  const lineTone = toneColour(trendTone(chg));      // green up, red down, amber within ±2%: as every chart
   const line = data.map((b, i) => `${i ? "L" : "M"}${X(i).toFixed(1)} ${Y(b.c).toFixed(1)}`).join(" ");
   const area = `${line} L${W} ${H} L0 ${H} Z`;
   const hi = data.reduce((a, b) => (b.c > a.c ? b : a)), lo = data.reduce((a, b) => (b.c < a.c ? b : a));
@@ -87,7 +88,7 @@ function Simple({ bars, splits }) {
   return (
     <>
       <div className="bar" style={{ marginBottom: 6 }}>
-        <div className="big-num">{usd(h ? h.c : lastc)} <span className={tone(chg)} style={{ fontSize: 15 }}>{h ? dayMonthYear(h.t) : `${pct(chg, 1)} · ${range}`}</span></div>
+        <div className="big-num">{usd(h ? h.c : lastc)} <span className={trendTone(chg)} style={{ fontSize: 15 }}>{h ? dayMonthYear(h.t) : `${pct(chg, 1)} · ${range}`}</span></div>
         <div className="chips right" role="group" aria-label={T("Period")}>
           {RANGES.map(([k]) => <button key={k} type="button" className={range === k ? "on" : ""} aria-pressed={range === k} onClick={() => setRange(k)}>{k}</button>)}
         </div>
@@ -95,17 +96,17 @@ function Simple({ bars, splits }) {
       <div className="chartbox" ref={box} onMouseMove={move} onMouseLeave={() => setHover(null)}>
         <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={T("Price chart")} style={{ width: "100%", height: H, display: "block" }}>
           <defs><linearGradient id="sfill" x1="0" x2="0" y1="0" y2="1">
-            <stop offset="0" stopColor={up ? "var(--good)" : "var(--bad)"} stopOpacity="0.16" /><stop offset="1" stopColor={up ? "var(--good)" : "var(--bad)"} stopOpacity="0" />
+            <stop offset="0" stopColor={lineTone} stopOpacity="0.16" /><stop offset="1" stopColor={lineTone} stopOpacity="0" />
           </linearGradient></defs>
           <path d={area} fill="url(#sfill)" />
-          <path d={line} fill="none" stroke={up ? "var(--good)" : "var(--bad)"} strokeWidth="2.2" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
+          <path d={line} fill="none" stroke={lineTone} strokeWidth="2.2" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
           {(splits || []).map((sp) => {
             const i = data.findIndex((b) => b.t >= sp.date);
             if (i <= 0) return null;
             return <g key={sp.date}><line x1={X(i)} x2={X(i)} y1="0" y2={H} stroke="var(--in-vio)" strokeWidth="1.5" strokeDasharray="5 4" vectorEffect="non-scaling-stroke"><title>{`${splitWord(sp.ratio)} · ${dayMonthYear(sp.date)}`}</title></line></g>;
           })}
           {h && <line x1={X(hover)} x2={X(hover)} y1="0" y2={H} stroke="var(--grey)" strokeDasharray="3 4" vectorEffect="non-scaling-stroke" />}
-          {h && <circle cx={X(hover)} cy={Y(h.c)} r="5" fill={up ? "var(--good)" : "var(--bad)"} />}
+          {h && <circle cx={X(hover)} cy={Y(h.c)} r="5" fill={lineTone} />}
         </svg>
       </div>
       {(splits || []).filter((sp) => sp.date >= data[0].t).map((sp) => <p key={sp.date} className="splitnote"><i /> {T("{what} on {d}: the price changed because of the split, not trading.", { what: splitWord(sp.ratio), d: dayMonthYear(sp.date) })}</p>)}
@@ -113,7 +114,7 @@ function Simple({ bars, splits }) {
       <div className="facts">
         <span>{T("High")} <b>{usd(hi.c)}</b> <span className="m">{dayMonthYear(hi.t)}</span></span>
         <span>{T("Low")} <b>{usd(lo.c)}</b> <span className="m">{dayMonthYear(lo.t)}</span></span>
-        {sma50 && <span>{T("50-day average")} <b>{usd(sma50)}</b> <span className={tone(lastc - sma50)}>{T("price {p} from it", { p: pct((lastc / sma50 - 1) * 100, 0) })}</span></span>}
+        {sma50 && <span>{T("50-day average")} <b>{usd(sma50)}</b> <span className={trendTone((lastc / sma50 - 1) * 100)}>{T("price {p} from it", { p: pct((lastc / sma50 - 1) * 100, 0) })}</span></span>}
       </div>
     </>
   );
