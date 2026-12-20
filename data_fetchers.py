@@ -316,6 +316,8 @@ def fill_late_session(symbol: str, raw: pd.DataFrame, meta: dict | None) -> pd.D
     Prices and charts use Yahoo's own row again from the first refresh after Yahoo publishes it. raw is as Yahoo gave it
     (Open, High, Low, Close, Volume); on any doubt it is returned unchanged."""
     name = str(symbol or "").upper()
+    if name.endswith("=F") and raw is not None and len(raw) and "Close" in raw.columns:
+        return _rebuild_short_future(name, raw)
     if raw is None or raw.empty or "=" in name or name.endswith("-USD"):      # round-the-clock markets: no session
         return raw
     if "Close" not in raw.columns or getattr(raw.index, "tz", None) is None:
@@ -396,6 +398,49 @@ def _fill_dropped_day(symbol: str, raw: pd.DataFrame) -> pd.DataFrame:
         return raw
     kept = raw[~raw.index.isin(list(rows))]
     return pd.concat([kept, pd.DataFrame.from_dict(rows, orient="index")]).sort_index()
+
+
+# 19-20 Dec 2026: Yahoo's daily series for cocoa futures (CC=F) came back as a single row for every range, while its
+# hourly bars were complete (Yahoo had just moved the continuous ticker from the March to the May contract). With one
+# row the refresh refused the download, so the stored prices stopped at Friday. When a continuous future's daily series
+# is that short, its daily bars are put together from the hourly ones (Yahoo keeps about 2 years of those). A futures
+# session runs from 18:00 to 17:00 New York time and is dated by the day it ends. Yahoo's own daily rows are used
+# again as soon as it gives enough of them.
+SHORT_FUTURE_ROWS = 15
+
+
+def _rebuild_short_future(symbol: str, raw: pd.DataFrame) -> pd.DataFrame:
+    if raw["Close"].notna().sum() >= SHORT_FUTURE_ROWS or getattr(raw.index, "tz", None) is None:
+        return raw
+    try:
+        hourly = _yahoo().Ticker(symbol).history(period="730d", interval="1h", auto_adjust=False, prepost=False)
+    except Exception as exc:
+        print(f"Hourly bars of {symbol} not read: {type(exc).__name__}: {str(exc)[:160]}")
+        return raw
+    daily = daily_from_hourly(hourly, raw.index.tz)
+    if len(daily) < SHORT_FUTURE_ROWS:
+        return raw
+    print(f"{symbol}: Yahoo gave {len(raw)} daily rows; {len(daily)} put together from its hourly bars")
+    return daily
+
+
+def daily_from_hourly(hourly: pd.DataFrame, tz) -> pd.DataFrame:
+    """Daily futures bars (Open, High, Low, Close, Volume) from hourly ones: 18:00 to 17:00 New York, dated by the day
+    the session ends, at midnight in `tz` like Yahoo's daily rows."""
+    if hourly is None or hourly.empty or getattr(hourly.index, "tz", None) is None:
+        return pd.DataFrame()
+    bars = _flatten_columns(hourly).dropna(subset=["Open", "High", "Low", "Close"])
+    if bars.empty:
+        return pd.DataFrame()
+    ny = bars.index.tz_convert("America/New_York")
+    day = (ny + pd.Timedelta(hours=6)).normalize().tz_localize(None)
+    vol = bars["Volume"] if "Volume" in bars.columns else pd.Series(0, index=bars.index)
+    out = pd.DataFrame({"Open": bars["Open"].groupby(day).first(), "High": bars["High"].groupby(day).max(),
+                        "Low": bars["Low"].groupby(day).min(), "Close": bars["Close"].groupby(day).last(),
+                        "Volume": vol.groupby(day).sum()})
+    out = out[out.index.dayofweek < 5]
+    out.index = pd.DatetimeIndex(out.index).tz_localize(tz)
+    return out
 
 
 def _history_from_yahoo(ticker: str, period: str) -> pd.DataFrame:

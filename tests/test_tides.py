@@ -138,8 +138,16 @@ def test_flat_is_always_neutral():
     import tides_view as tv
 
     assert tv.pull_of({"direction": "flat", "contribution": -0.4})[0] == "neutral"
-    assert tv.pull_of({"direction": "rising", "contribution": -0.6})[0] == "risk-defensive"
-    assert tv.pull_of({"direction": "falling", "contribution": 0.6})[0] == "risk-supportive"
+    assert tv.pull_of({"direction": "rising", "contribution": -0.6, "weight": 1})[0] == "risk-defensive"
+    assert tv.pull_of({"direction": "falling", "contribution": 0.6, "weight": 1})[0] == "risk-supportive"
+
+
+def test_a_current_that_does_not_vote_has_no_risk_word():
+    """20 Dec 2026 (trader review): oil, gold and the curve don't vote, so no risk judgement; plain colours."""
+    import tides_view as tv
+
+    assert tv.pull_of({"direction": "rising", "contribution": 0.6, "weight": 0})[:2] == ("", "pos")
+    assert tv.pull_of({"direction": "falling", "contribution": -0.6, "weight": 0})[:2] == ("", "neg")
 
 
 def test_last_close_is_the_latest_weekday_after_the_us_close():

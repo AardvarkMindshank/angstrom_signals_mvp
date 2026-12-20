@@ -361,6 +361,14 @@ def probe(supabase, ticker: str) -> None:
     if len(raw) < 15:
         for line in probe_ranges(yf, ticker):
             print(line)
+    if ticker.endswith("=F"):                     # the fallback for a short daily series, beside Yahoo's own rows
+        import data_fetchers
+
+        try:
+            built = data_fetchers.daily_from_hourly(yf.Ticker(ticker).history(period="1mo", interval="1h"), raw.index.tz)
+            print("  Daily bars from hourly ones, last 5:\n" + built.tail(5)[["Open", "High", "Low", "Close", "Volume"]].to_string())
+        except Exception as exc:
+            print(f"  Daily bars from hourly ones not made: {type(exc).__name__}: {str(exc)[:160]}")
     try:                                          # the same source's finer bars and quote, when its daily row is blank
         t = yf.Ticker(ticker)
         fine = t.history(period="5d", interval="5m", prepost=False)

@@ -85,7 +85,7 @@ def terms() -> list[str]:
         for _alias, (name, doc) in prism.provided_groups().items():
             add(name, doc.get("question") or "", *(w for w in market_fit.group_fit(doc) if w))
             a = group_library.about(doc)
-            add(a["question"], a["why"], a["note"], a["style"], *a["rules"], *a["feeds"])
+            add(a["question"], a["why"], a["note"], a["style"], *a["rules"], *[n for n, _k in a["feeds"]])
     except Exception:
         pass
     return list(out)

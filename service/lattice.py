@@ -100,7 +100,7 @@ def group_open(db, uid: str, start: str, lang: str) -> dict:
             a = group_library.about(doc)
             out["about"] = {**a, "question": i18n.t(a["question"]), "why": i18n.t(a["why"]),
                             "note": i18n.t(a["note"]) if a["note"] else "", "style": i18n.t(a["style"]) if a["style"] else "",
-                            "rules": [i18n.t(r) for r in a["rules"]], "feeds": [i18n.t(f) for f in a["feeds"]],
+                            "rules": [i18n.t(r) for r in a["rules"]], "feeds": [[i18n.t(n), k] for n, k in a["feeds"]],
                             "fit": [i18n.t(w) if w else None for w in a["fit"]]}
         return out
 
@@ -265,6 +265,7 @@ def set_about(key: str) -> dict:
     import market_fit
     import provided
     from signal_groups import settings as st
+    import group_library
 
     doc = provided.sets()[key]
     card = provided.CARDS.get(key) or {}
@@ -286,8 +287,9 @@ def set_about(key: str) -> dict:
             short = e.words()
     return {"question": i18n.t(doc.get("question") or ""), "fit": [i18n.t(w) if w else None for w in market_fit.set_fit(doc)],
             "job": i18n.t(provided.JOBS.get(doc.get("job"), "")), "style": i18n.t(card.get("style", "")),
-            "made_from": " · ".join([i18n.t(g["snapshot"].get("name") or "") for g in doc.get("groups") or []]
-                                    + [i18n.t(i.get("label") or i["ref"]["id"]) for i in doc.get("standalone") or []]), "long": words(long_rule), "short": short,
+            # [name, key or None]: a provided Group opens in Canvas; a lone signal has no page (20 Dec 2026)
+            "made_from": [[i18n.t(g["snapshot"].get("name") or ""), group_library.group_key(g["snapshot"])] for g in doc.get("groups") or []]
+                         + [[i18n.t(i.get("label") or i["ref"]["id"]), None] for i in doc.get("standalone") or []], "long": words(long_rule), "short": short,
             "short_name": doc.get("short_name"), "filter": mode == "none", "charts": charts,
             "claim": i18n.t(card.get("claim", "")),
             "rule": i18n.t(provided.CARD_RULE) if card else "",

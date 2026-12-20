@@ -5325,6 +5325,8 @@
   "What {label} measures": "O que {label} mede",
   "Daily closes over the last 30 days, coloured by the 30-day direction. The change shown above is since the previous close (the last 24 hours for crypto).": "Fechamentos diários dos últimos 30 dias, coloridos pela direção em 30 dias. A variação mostrada acima é desde o fechamento anterior (últimas 24 horas para cripto).",
   "30 days": "30 dias",
+  "Open {name} in Signal Sets": "Abrir {name} em Signal Sets",
+  "Open {name} in Signal Groups": "Abrir {name} em Signal Groups",
   "News & company": "Notícias e empresa",
   "Which way price is heading, and how strongly": "Para onde o preço está indo, e com que força",
   "How fast price is moving, and whether it is speeding up or tiring": "Quão rápido o preço se move, e se está acelerando ou perdendo força",

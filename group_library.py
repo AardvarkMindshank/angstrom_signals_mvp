@@ -268,7 +268,8 @@ def about(doc: dict) -> dict:
     # the Sets embed it under its full one ("Trend (with labels)")
     same = lambda body: sg.content_sha256({**body, "name": ""})
     sha = same(doc)
-    feeds = sorted({body["name"] for body in prism.demo_sets().values()
+    # [name, key]: each opens that Set in Canvas (20 Dec 2026, Angus: "make these links")
+    feeds = sorted({(body["name"], key) for key, body in prism.demo_sets().items()
                     for g in body.get("groups") or [] if same(g.get("snapshot") or {}) == sha})
     alias = next((a for a, (_n, b) in prism.provided_groups().items() if same(b) == sha), None)
     style, rules, why, note = ABOUT.get(alias, ("", None, doc.get("purpose") or "", ""))
@@ -276,7 +277,18 @@ def about(doc: dict) -> dict:
         model, _ = le.from_document(doc)
         rules = [r["label"] for r in (model or {}).get("rules") or []]
     return {"question": doc.get("question") or "", "fit": market_fit.group_fit(doc), "rules": list(rules),
-            "feeds": feeds, "why": why, "note": note, "style": style}
+            "feeds": [list(f) for f in feeds], "why": why, "note": note, "style": style}
+
+
+def group_key(snapshot: dict) -> str | None:
+    """The Canvas key that opens a provided Group (as the Open list has it), matched by content without the name;
+    None for a Group that isn't one of MarketNavi's."""
+    import lattice_view as lv
+    import signal_groups as sg
+
+    sha = sg.content_sha256({**(snapshot or {}), "name": ""})
+    return next((f"starter:{alias}" for alias, _n, doc in lv.provided_groups()
+                 if sg.content_sha256({**doc, "name": ""}) == sha), None)
 
 
 # The approved About texts (mock-up v7, 18 Dec 2026): alias -> (style, labels in plain words, why, note)

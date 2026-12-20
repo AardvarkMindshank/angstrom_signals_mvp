@@ -152,3 +152,77 @@ def test_a_tokyo_share_opens_at_tokyos_open(yahoo):
     yahoo["fine"] = fine
     yahoo["meta"]["regularMarketTime"] = pd.Timestamp("2026-12-15 15:30", tz=zone)
     assert df._history_from_yahoo("7203.T", "2y")["open"].iloc[-1] == 332.21
+
+
+def hourly(start, days, price=5000.0):
+    """Cocoa-like hourly bars: 04:00 to 13:00 New York on each weekday from `start`."""
+    rows = []
+    for d in pd.bdate_range(start, periods=days):
+        for h in range(4, 14):
+            rows.append(pd.Timestamp(d.date().isoformat() + f" {h:02d}:00", tz=NY))
+    idx = pd.DatetimeIndex(rows)
+    close = price + np.arange(len(idx), dtype=float)
+    return pd.DataFrame({"Open": close - 0.5, "High": close + 1, "Low": close - 1, "Close": close, "Volume": 10}, index=idx)
+
+
+def test_a_future_with_one_daily_row_is_rebuilt_from_hourly_bars(yahoo, monkeypatch):
+    """19-20 Dec 2026: Yahoo's daily cocoa series (CC=F) was one row for every range; its hourly bars were complete."""
+    seen = {}
+
+    class Ticker:
+        def __init__(self, symbol): pass
+
+        def history(self, interval="1d", **kw):
+            seen.setdefault(interval, kw)
+            return hourly("2026-11-02", 35) if interval == "1h" else daily(["2026-12-18"])
+
+        history_metadata = {}
+
+    monkeypatch.setattr(df, "_yahoo", lambda: type("Y", (), {"Ticker": Ticker}))
+    out = df._history_from_yahoo("CC=F", "2y")
+    assert len(out) == 35 and seen["1h"]["period"] == "730d"
+    first = out.iloc[0]
+    assert [first[c] for c in ("open", "high", "low", "close", "volume")] == [4999.5, 5010.0, 4999.0, 5009.0, 100]
+    assert out.index[0] == pd.Timestamp("2026-11-02", tz=NY)
+    bars, _meta = chart_data._yahoo_fetch("CC=F", "1d", None, "max")          # the daily chart gets them too
+    assert len(bars) == 35
+
+
+def test_futures_sessions_run_from_18_00_to_17_00(yahoo):
+    idx = pd.DatetimeIndex([pd.Timestamp(t, tz=NY) for t in (
+        "2026-12-13 18:00", "2026-12-14 09:00", "2026-12-14 16:00",          # Sunday evening opens Monday's session
+        "2026-12-14 18:00", "2026-12-15 10:00")])
+    bars = pd.DataFrame({"Open": [1.0, 2, 3, 4, 5], "High": [1.0, 2, 3, 4, 5], "Low": [1.0, 2, 3, 4, 5],
+                         "Close": [1.0, 2, 3, 4, 5], "Volume": 1}, index=idx.tz_convert("UTC"))
+    out = df.daily_from_hourly(bars, NY)
+    assert [d.date().isoformat() for d in out.index] == ["2026-12-14", "2026-12-15"]
+    assert list(out["Open"]) == [1.0, 4.0] and list(out["Close"]) == [3.0, 5.0]
+
+
+def test_a_future_with_enough_daily_rows_asks_for_no_hourly_bars(yahoo, monkeypatch):
+    asked = []
+
+    class Ticker:
+        def __init__(self, symbol): pass
+
+        def history(self, interval="1d", **kw):
+            asked.append(interval)
+            return daily([d.date().isoformat() for d in pd.bdate_range("2026-11-02", periods=20)])
+
+        history_metadata = {}
+
+    monkeypatch.setattr(df, "_yahoo", lambda: type("Y", (), {"Ticker": Ticker}))
+    assert len(df._history_from_yahoo("CC=F", "2y")) == 20 and asked == ["1d"]
+
+
+def test_too_few_hourly_bars_keep_yahoos_rows(yahoo, monkeypatch):
+    class Ticker:
+        def __init__(self, symbol): pass
+
+        def history(self, interval="1d", **kw):
+            return hourly("2026-12-14", 5) if interval == "1h" else daily(["2026-12-18"])
+
+        history_metadata = {}
+
+    monkeypatch.setattr(df, "_yahoo", lambda: type("Y", (), {"Ticker": Ticker}))
+    assert len(df._history_from_yahoo("CC=F", "2y")) == 1
