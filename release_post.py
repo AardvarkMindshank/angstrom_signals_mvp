@@ -7,6 +7,7 @@ Telegram and X are posted automatically; Facebook, YouTube, Instagram and Thread
 
     python release_post.py --show [--version 2026.12.2]           # print the posts, send nothing
     python release_post.py [--version 2026.12.2] [--only telegram,x,email]
+    python release_post.py --pack --version 2026.12.4 --slides <carousel folder>   # writes the website's release pack
 
 Run by hand from the Social post workflow (input "release"), never on a schedule.
 """
@@ -26,7 +27,8 @@ BETA = f"{SITE}/beta.html"
 SEATS = "30 founding seats"
 EMOJI = {"message-circle": "💬", "bell": "🔔", "users": "🧭", "sailboat": "⛵", "briefcase": "💼", "zap": "⚡",
          "map": "🗺️", "radar": "📡", "activity": "📈", "camera": "📷", "flame": "🔥", "funnel": "🔻"}
-TAGS = "#trading #crypto #stocks #swingtrading"
+TAGS = "#markets #stocks #crypto #bitcoin #trading"   # the daily video's set (social_post.TAGS["base"], 20 Dec 2026)
+PACK = f"https://{SITE}/release-pack.html"           # the page to copy each post and save the pictures (20 Dec 2026)
 
 
 def _en(v) -> str:
@@ -63,8 +65,8 @@ def posts(rel: dict) -> dict[str, str]:
     slides = [f"Slide 1: MarketNavi {v}: what's new"] + [f"Slide {i + 2}: {t}. {_en(h.get('text'))}" for i, (t, h) in enumerate(zip(titles, hl))]
     slides.append(f"Slide {len(slides) + 1}: Free during the beta. {SEATS[0].upper() + SEATS[1:]}. Link in bio.")
     caption = (f"MarketNavi {v} is out ⚓ {summary}. Free during the beta, {SEATS}: link in bio. "
-               f"For information only. Not financial advice. {TAGS}")
-    return {"short": short, "long": long, "instagram": "\n".join(slides) + "\n\nCaption: " + caption}
+               f"For information only. Not financial advice.\n\n{TAGS}")
+    return {"short": short, "long": long, "instagram": caption, "slides": "\n".join(slides)}
 
 
 def texts(rel: dict) -> dict[str, str]:
@@ -73,6 +75,36 @@ def texts(rel: dict) -> dict[str, str]:
     own = {k: v for k, v in (rel.get("social") or {}).items() if not k.startswith("_") and v}
     out = {**made, **own}
     out.setdefault("x", out["short"])
+    # Hashtags as the daily video has them (20 Dec 2026): Facebook, YouTube and Instagram; none on Telegram or Threads.
+    out.setdefault("facebook", out["long"] + "\n\n" + TAGS)
+    out.setdefault("youtube", out["facebook"])
+    out.setdefault("threads", out["short"])
+    return out
+
+
+def pack(rel: dict, slides: Path | None = None) -> Path:
+    """The release pack on the website (website/release-pack.html?v=VERSION, 20 Dec 2026): each post with its own Copy
+    button, and the picture and carousel slides to save to the phone's Photos. Writes website/releases/VERSION/ (the
+    picture, the slides and pack.json); the website deploy publishes it when it reaches main."""
+    import shutil
+    v = rel["version"]
+    out = ROOT / "website" / "releases" / v
+    out.mkdir(parents=True, exist_ok=True)
+    p = texts(rel)
+    pic = rel.get("image")
+    if pic:
+        shutil.copyfile(ROOT / pic, out / Path(pic).name)
+    names = []
+    for f in sorted((slides or out).glob(f"MarketNavi-{v}-*.jpg"), key=lambda f: int(f.stem.rsplit("-", 1)[1])):
+        if f.parent != out:
+            shutil.copyfile(f, out / f.name)
+        names.append(f.name)
+    data = {"version": v, "picture": Path(pic).name if pic else "", "slides": names, "posts": [
+        ["Facebook", "the longer post, with the picture", p["facebook"]],
+        ["Instagram", "caption for the carousel", p["instagram"]],
+        ["Threads", "with the picture", p["threads"]],
+        ["YouTube", "community post, with the slides", p["youtube"]]]}
+    (out / "pack.json").write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n")
     return out
 
 
@@ -141,22 +173,22 @@ def x_upload(pic: tuple[bytes, str, str]) -> str:
 
 
 def post_email(rel: dict, p: dict) -> str:
-    """Facebook, Instagram and Threads by hand: each text ready to copy."""
-    import html
+    """Facebook, Instagram, Threads and YouTube by hand: a link to the release pack (pack()), each post ready to copy."""
+    if not (ROOT / "website" / "releases" / rel["version"] / "pack.json").is_file():
+        return "skipped (no release pack yet: run --pack and deploy the website first)"
     to = os.getenv("SOCIAL_PACK_TO", "").strip()
     if not (to and os.getenv("RESEND_API_KEY")):
         return "skipped (no address)"
     import beta_worker
     from email_brand import render_email
-    box = lambda title, text: f"<strong>{title}</strong><br>" + html.escape(text).replace("\n", "<br>")  # noqa: E731
+    v = rel["version"]
     page, plain = render_email(
-        f"Release {rel['version']}: posts to share",
-        ["Telegram and X are posted already. These are for posting by hand:",
-         *([f'<strong>Picture</strong><br><a href="https://raw.githubusercontent.com/AardvarkMindshank/angstrom_signals_mvp/main/{html.escape(rel["image"])}">Open the picture to save it</a>']
-           if rel.get("image") else []),
-         box("Facebook and YouTube posts (the longer post; on YouTube, add the carousel slides as images)", p["long"]), box("Threads", p["short"]),
-         box("Instagram carousel", p["instagram"])],
-        tone="info", preheader=f"What's new in MarketNavi {rel['version']}: posts for Facebook, YouTube, Threads and Instagram.")
+        f"Release {v}: posts to share",
+        ["Telegram and X are posted already. Open the pack to post the rest by hand (Facebook, Instagram, Threads, "
+         "YouTube): each post has its own Copy button, and the picture and carousel slides save straight to your Photos.",
+         "On the iPhone: tap Save all slides, then Save Images. Instagram finds them in Photos, in order."],
+        button=("Open the release pack", f"{PACK}?v={v}"), tone="info",
+        preheader=f"What's new in MarketNavi {v}: posts for Facebook, Instagram, Threads and YouTube.")
     return "sent" if beta_worker._send_resend(to, f"MarketNavi {rel['version']}: release posts", page, plain) else "failed"
 
 
@@ -167,6 +199,12 @@ def main() -> int:
     a = sys.argv
     rel = release(a[a.index("--version") + 1] if "--version" in a else None)
     p = texts(rel)
+    if "--stills" in a:                      # the phone stills its carousel needs (releases.json social.stills)
+        print(",".join((rel.get("social") or {}).get("stills") or []))
+        return 0
+    if "--pack" in a:
+        print(pack(rel, Path(a[a.index("--slides") + 1]) if "--slides" in a else None))
+        return 0
     if "--show" in a:
         for k, text in p.items():
             print(f"--- {k} ({len(text)} characters)\n{text}\n")

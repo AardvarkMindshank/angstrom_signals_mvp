@@ -3,7 +3,7 @@ stills of the app (video/release_stills.js, the release-stills workflow).
 
 Slide 1 is the logo and the release's summary, then one slide per highlight (its title, its words and the matching
 phone still), then the beta invitation. Which still goes with which highlight is the release's
-social.carousel list (a still's name per highlight, e.g. "mentions"); a highlight without one gets words only.
+social.carousel list (a still's name per highlight, e.g. "mentions", or "picture" for the release's own picture); a highlight without one gets words only.
 
     python3 video/carousel.py --version 2026.12.2 --stills <folder of phone stills> --out <folder>
 """
@@ -78,11 +78,16 @@ def phone(still: Path, top: int, focus: str = "top") -> Image.Image:
     """The still in a rounded phone frame bleeding off the slide's bottom edge; a band of it ("370-800") is shown
     zoomed in, as wide as the slide allows, so its words can be read."""
     shot = Image.open(still).convert("RGB")
+    if focus.startswith("picture"):                # the release's own picture, whole or a "x0,y0,x1,y1" part of it,
+        box = focus.partition("@")[2]               # as a card (20 Dec 2026)
+        if box:
+            shot = shot.crop(tuple(int(v) for v in box.split(",")))
+        focus = "0-0"
     width = W - 2 * PAD - 28 if "-" in focus else 600
     scale = width / shot.width
     shot = shot.resize((width, int(shot.height * scale)), Image.LANCZOS)  # noqa: the still is 3x, so a zoom stays sharp
     visible = H - top + 40
-    if "-" in focus:                                   # "370-800": that band of the phone screen (in its 844 points)
+    if "-" in focus and focus != "0-0":                # "370-800": that band of the phone screen (in its 844 points)
         a, b = (int(v) for v in focus.split("-"))
         k = shot.height / 844
         shot = shot.crop((0, int(a * k), width, min(shot.height, int(b * k))))
@@ -143,7 +148,7 @@ def feature(rel: dict, n: int, total: int, h: dict, pics: list[tuple[Path, str]]
     kicker(d, f"What's new · {rel['version']} · {n}/{total}")
     mark(im)
     y = text_block(d, (PAD, PAD + 70), _en(h.get("title")), font(800, 62), W - 2 * PAD, IVORY, 1.15)
-    y = text_block(d, (PAD, y + 22), _en(h.get("text")), font(500, 34), W - 2 * PAD, (214, 220, 230), 1.4)
+    y = text_block(d, (PAD, y + 22), _en(h.get("text")).replace("ⓘ", "The (i) button"), font(500, 34), W - 2 * PAD, (214, 220, 230), 1.4)
     still = pics[0][0] if pics else None
     if still and still.name == "logo.png":           # the brand itself is the picture
         logo = Image.open(BRAND / "full-dark-tight.png").convert("RGBA")
@@ -155,7 +160,7 @@ def feature(rel: dict, n: int, total: int, h: dict, pics: list[tuple[Path, str]]
         frames = [phone(p, top, f) for p, f in pics if p.is_file()]
         total = sum(fr.height for fr in frames) + 34 * (len(frames) - 1)
         room = H - 70 - top
-        if frames and total < room and all("-" in f for _, f in pics):   # short cards sit in the middle of the space
+        if frames and total < room and all("-" in f or f.startswith("picture") for _, f in pics):   # short cards sit in the middle of the space
             top += (room - total) // 2
         for fr in frames:                            # one card each, stacked
             if top >= H - 60:
@@ -201,7 +206,9 @@ def build(version: str, stills: Path, out: Path) -> list[Path]:
         pics = []
         for part in (plan[i] if i < len(plan) else "").split("+"):   # "snapshot:0-56+chat:320-480": cards stacked
             name, _, focus = part.partition(":")
-            if name:
+            if name == "picture" and rel.get("image"):  # the release's own picture, e.g. the map (20 Dec 2026)
+                pics.append((ROOT / rel["image"], "picture" + (f"@{focus}" if focus else "")))
+            elif name:
                 pics.append((stills / f"{name}.png", focus or "top"))
         slides.append(feature(rel, i + 1, len(hl), h, pics))
     slides.append(closing(rel))

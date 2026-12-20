@@ -376,7 +376,20 @@
    "social": {
     "_about": "Approved by Angus 20 Dec 2026 (notes, short post and picture).",
     "short": "⚓ MarketNavi 2026.12.4 is out: a rebuilt Canvas with MarketNavi's own Groups, Sets and funnels, a colour-coded map of how they fit together, and Radar scans long, short or both.\n\nWhat's new: marketnavi.ai/whats-new.html\nFree during the beta, 30 founding seats: marketnavi.ai/beta.html",
-    "x": "⚓ MarketNavi 2026.12.4 is out: a rebuilt Canvas with MarketNavi's own Groups, Sets and funnels, a colour-coded map of how they fit together, and Radar scans long, short or both.\n\nWhat's new: marketnavi.ai/whats-new.html"
+    "x": "⚓ MarketNavi 2026.12.4 is out: a rebuilt Canvas with MarketNavi's own Groups, Sets and funnels, a colour-coded map of how they fit together, and Radar scans long, short or both.\n\nWhat's new: marketnavi.ai/whats-new.html",
+    "stills": [
+     "markets",
+     "canvas/sets/pv:B2",
+     "canvas/radar",
+     "canvas/groups/starter:A1"
+    ],
+    "carousel": [
+     "canvas_sets_pv_B2:540-844",
+     "picture:12,88,1568,178+picture:1624,197,2829,1451",
+     "canvas_radar:370-800",
+     "canvas_groups_starter_A1:590-800",
+     "markets:225-720"
+    ]
    }
   },
   {
