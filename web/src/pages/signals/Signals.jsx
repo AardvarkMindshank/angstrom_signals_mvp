@@ -317,8 +317,8 @@ export default function Signals({ market: wanted, mode: asked, account }) {
                   <Th by="mood" cls="sentth">{T("Sentiment")}</Th>
                   <Th by="community">{T("Community")}</Th>
                   {showComments && <Th by="comments" cls="c">{T("Comments")}</Th>}
-                  <th className="bellc" title={T("Price alerts: tap a bell to set one")}><Icon n="bell" size={14} tone={false} /></th>
-                  {account && account.admin && <th className="bellc" title={T("Open the trade ticket")}><Icon n="ticket" size={14} tone={false} /></th>}
+                  <th className={"bellc pinr pinl" + (account && account.admin ? " pinr2" : "")} title={T("Price alerts: tap a bell to set one")}><Icon n="bell" size={14} tone={false} /></th>
+                  {account && account.admin && <th className="bellc pinr" title={T("Open the trade ticket")}><Icon n="ticket" size={14} tone={false} /></th>}
                 </tr>
               </thead>
               <tbody>
@@ -361,8 +361,8 @@ export default function Signals({ market: wanted, mode: asked, account }) {
                     <td className="r">{r.mood == null ? <span className="m">—</span> : <span className="sentcell">{sentHist[r.key] && <SentSpark points={sentHist[r.key]} />}<Pill v={r.mood} kind="sent" href={assetHref(r.key, "news")} title={T("Headline sentiment for this asset, -100 to +100")} /></span>}</td>
                     <td><a className="crowdc" href={assetHref(r.key, "community")} title={T("Members who agree and disagree with this reading")}><Icon n="thumbs-up" size={14} /> {r.crowd.up || 0} · <Icon n="thumbs-down" size={14} /> {r.crowd.down || 0}{r.crowd.alt_count ? <Pill v={r.crowd.alt_avg} kind="sent" style={{ marginLeft: 6 }} title={T("members' own score {s} (from {n} members)", { s: signed(r.crowd.alt_avg), n: r.crowd.alt_count })} /> : null}</a></td>
                     {showComments && <td className="c">{r.comments ? <a href={assetHref(r.key, "community")} title={T("Open the comments")}><Icon n="message-circle" size={14} /> {r.comments}</a> : ""}</td>}
-                    <td className="bellc"><AlertBell a={r} set={!!alerts[r.key]} onOpen={setSheet} /></td>
-                    {account && account.admin && <td className="bellc"><TicketLink a={r} held={pos || !!r.held} /></td>}
+                    <td className={"bellc pinr pinl" + (account && account.admin ? " pinr2" : "")}><AlertBell a={r} set={!!alerts[r.key]} onOpen={setSheet} /></td>
+                    {account && account.admin && <td className="bellc pinr"><TicketLink a={r} held={pos || !!r.held} /></td>}
                   </tr>
                 ))}
               </tbody>

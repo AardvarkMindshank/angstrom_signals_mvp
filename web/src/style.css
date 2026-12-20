@@ -3842,3 +3842,14 @@ button.tkbadge[data-tip]::after { content: ""; position: absolute; inset: -9px -
 }
 @media (pointer: coarse) { .tk table.lattbl input { min-height: 44px; } }
 @media (pointer: coarse) { .tk-pick .seg button { min-width: 44px; justify-content: center; } }
+
+/* 📌 The alert bell and trade-ticket columns stay pinned at the right edge of the asset tables while the rest scrolls,
+   and what scrolls under them fades in from the left, the mirror of the pinned first column (Angus, 21 Dec 2026).
+   The bell is the left one of the two (right: 44px when the ticket column is shown, class pinr2) and carries the fade. */
+table.foldt .pinr { position: sticky; right: 0; z-index: 1; --pinbg: var(--ang-page); background: var(--pinbg) !important;
+  box-sizing: border-box; width: 44px; min-width: 44px; max-width: 44px; padding-left: 0 !important; padding-right: 0 !important; }
+table.foldt .pinr.pinr2 { right: 44px; }
+table.foldt .pinr.pinl::before { content: ""; position: absolute; top: 0; bottom: 0; right: 100%; width: 28px; pointer-events: none;
+  background: linear-gradient(to left, var(--pinbg), color-mix(in srgb, var(--pinbg) 72%, transparent) 45%, transparent); }
+table.t.sig tbody tr:hover td.pinr, table.pick.foldt tbody tr:not(.detail):hover td.pinr { --pinbg: var(--ang-hover); }
+table.foldt tbody tr.sel td.pinr { --pinbg: var(--ang-field); }

@@ -62,7 +62,7 @@ export default function OpenNow({ d, admin }) {
           <thead><tr>
             <th className="sticky"><span>{T("Asset")}</span></th><th title={T("Long: you gain if the price rises. Short: you gain if it falls.")}>{T("Side")}</th><th>{T("Positions")}</th><th className="r">{T("Invested")}</th><th className="r">{T("Value")}</th>
             <th className="r" title={PNL_TIP()}>{T("Profit or loss")}</th><th className="r" title={T("The move needed to reach your safety exit (up on a short), and the same in the asset's usual daily ranges.") + " " + STOP_TIP()}>{T("To safety exit")}</th><th className="r">{T("Overnight fees")}</th><th>{T("Now")}</th>
-            <th className="bellc" title={T("Price alerts: tap a bell to set one")}><Icon n="bell" size={14} tone={false} /></th>{admin && <th className="bellc" title={T("Open the trade ticket")}><Icon n="ticket" size={14} tone={false} /></th>}
+            <th className={"bellc pinr pinl" + (admin ? " pinr2" : "")} title={T("Price alerts: tap a bell to set one")}><Icon n="bell" size={14} tone={false} /></th>{admin && <th className="bellc pinr" title={T("Open the trade ticket")}><Icon n="ticket" size={14} tone={false} /></th>}
           </tr></thead>
           <tbody>
             {rows.map((r) => (
@@ -77,8 +77,8 @@ export default function OpenNow({ d, admin }) {
                 <td className="r m">{r.fees ? money(r.fees, false) : "—"}</td>
                 <td>{r.now ? <><span className={"pill " + r.now}>{now[r.now]}</span>{against(r) && <span className="against" title={T("This reading points the other way to your position")}> {T("against you")}</span>}</> : <span className="m">—</span>}</td>
                 {/* the sheet uses MarketNavi's price and time (the alert is checked on them), never the platform's last sync */}
-                <td className="bellc">{r.key && r.mn_price != null && <AlertBell a={{ ...r, price: r.mn_price, symbol: r.symbol || r.name }} set={!!alerts[r.key]} onOpen={setSheet} />}</td>
-                {admin && <td className="bellc">{r.key && <TicketLink a={{ key: r.key, symbol: r.symbol || r.name }} />}</td>}
+                <td className={"bellc pinr pinl" + (admin ? " pinr2" : "")}>{r.key && r.mn_price != null && <AlertBell a={{ ...r, price: r.mn_price, symbol: r.symbol || r.name }} set={!!alerts[r.key]} onOpen={setSheet} />}</td>
+                {admin && <td className="bellc pinr">{r.key && <TicketLink a={{ key: r.key, symbol: r.symbol || r.name }} />}</td>}
               </tr>
             ))}
           </tbody>
