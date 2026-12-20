@@ -7,6 +7,9 @@ import { watchlists } from "../../lib/assets.js";
 import { stamp } from "../../lib/format.js";
 import { assetHref } from "../../components/Search.jsx";
 import { alertText } from "../asset/words.js";
+import PriceAlertSheet from "../../components/PriceAlert.jsx";
+import { ConfirmPop } from "../../components/Confirm.jsx";
+import { usd, dayMonth } from "../../lib/format.js";
 
 // 🔔 Your alerts: unread first, then newest. A click opens what it is about (an asset on its chart, a market's
 // sentiment, a funnel's Candidates). Read alerts can be cleared; a reading still past its line stays latched, so it
@@ -20,11 +23,14 @@ const ICON = { TREND_UP: "trending-up", TREND_DOWN: "trending-down", STRETCH_UP:
   news_mine: "newspaper", news_spike: "flame", news_tone: "activity", news_big: "megaphone", news_topic: "layers", news_quiet: "circle-question-mark",
   news_search: "search", news_digest: "radio", journal_review: "notebook-pen", prism: "radar",
   // 🔔 company events and positioning (dividend_alerts.py, insight_alerts.py)
-  dividend: "calendar", analyst: "user-check", insider: "users", crowding: "gauge", split: "arrow-up-down" };
+  dividend: "calendar", analyst: "user-check", insider: "users", crowding: "gauge", split: "arrow-up-down",
+  // 🔔 price alerts you set, and the automatic ones for your positions (stop hit, nearing a ladder order or the forced close)
+  price: "bell-ring", position_stop: "shield", position_ladder: "layers", position_margin: "triangle-exclamation-point" };
 
 // The kinds of alert, each with its icon: a row of them at the top filters the list, as the icon filters of the Set
 // lists do (tap one to show only that kind, tap it again to show all). Only kinds with alerts in the list show.
 const CATS = [
+  ["price", "bell-ring", () => T("Price alerts, and your positions' stops"), (t) => t === "price" || t.startsWith("position_")],
   ["readings", "activity", () => T("Readings: Trend, Stretch or Flow crossed a colour border"), (t) => /^(TREND|STRETCH|FLOW)_/.test(t)],
   ["market", "globe", () => T("Market sentiment crossed a colour border"), (t) => /^(BULLISH|BEARISH)_THRESHOLD$/.test(t)],
   ["news", "radio", () => T("News, from Ripples"), (t) => t.startsWith("news_")],
@@ -158,7 +164,7 @@ export default function Alerts() {
           </>}
         </div>
       </div>
-      <p className="sub">{T("Alerts arrive here when a reading of a watchlist asset or a market's sentiment crosses a colour border you ticked, a Radar scan finds a match, a funnel has new Candidates, or a study you started finishes. Choose them in")} <a className="linkish" href="#settings/alerts"><Icon n="settings" size={15} /> {T("Settings")}</a>.</p>
+      <p className="sub">{T("Alerts arrive here when a price alert you set is reached, a stop on one of your positions is hit, a reading of a watchlist asset or a market's sentiment crosses a colour border you ticked, a Radar scan finds a match, a funnel has new Candidates, or a study you started finishes. Choose them in")} <a className="linkish" href="#settings/alerts"><Icon n="settings" size={15} /> {T("Settings")}</a>.</p>
       {rows !== null && (
         <div className="afilt" role="group" aria-label={T("Show")}>
           {kinds.map(([k, ic, label]) => (
@@ -169,6 +175,7 @@ export default function Alerts() {
           ))}
         </div>
       )}
+      <MyPriceAlerts />
       {rows === null ? <div className="empty" style={{ height: 200 }}>{T("Loading…")}</div> : !shown.length ? <p className="sub">{T("No alerts yet.")}</p> : (
         <ol className="alist">
           {shown.map((n) => {
@@ -226,5 +233,50 @@ function Invite({ n, onDone }) {
       <button type="button" className="ghost bordered" disabled={busy} onClick={() => answer(false)}>{T("Dismiss")}</button>
       {msg && <span className="m">{msg}</span>}
     </div>
+  );
+}
+
+// 🔔 The price alerts you have set (MOCK-UP, 20 Dec 2026): each says when it was set and the price then, so an old one
+// is easy to judge; one set over 60 days ago is flagged. Tap to change it, or delete it. Below, the automatic alerts for
+// your positions, which need nothing set: only "Nearing your stop" can be switched on (off by default: it is noisy and
+// tempts widening a stop).
+function MyPriceAlerts() {
+  const [list, setList] = useState(null);
+  const [open, setOpen] = useState(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => { supabase.from("price_alerts").select("*").order("created_at", { ascending: false }).then(({ data }) => setList(data || []), () => setList([])); }, []);
+  if (!list) return null;
+  const old = (x) => (Date.now() - Date.parse(x.created_at)) / 864e5 > 60;
+  const what = (x) => (x.kind === "move" ? T("makes a move of more than {pct}", { pct: `${x.move}%` })
+    : x.dir === "up" ? T("rises to {level}", { level: usd(x.level) }) : T("falls to {level}", { level: usd(x.level) }));
+  return (
+    <section className="card palist">
+      <div className="bar"><h2 style={{ margin: 0 }}><Icon n="bell-ring" size={18} /> {T("Your price alerts")} <span className="m">{list.length}</span></h2></div>
+      {!list.length ? <p className="sub">{T("None yet. Tap the bell beside an asset in a Signals table, Trade Log › Open now or on an asset's page.")}</p> : (
+        <ul className="parows">
+          {list.map((x) => (
+            <li key={x.id}>
+              <button type="button" className="parow" onClick={() => setOpen(x)} title={T("Change or delete this alert")}>
+                <b>{x.symbol}</b><span>{what(x)}</span>
+                <span className="pameta m">{T("set {day} at {price}", { day: dayMonth(x.created_at), price: usd(x.set_price) })} · {x.repeat ? T("every time") : T("once")}
+                  {old(x) && <span className="tag warn" title={T("Set over 60 days ago: is it still wanted?")}>{T("Old")}</span>}</span>
+                {x.note && <span className="m panote">“{x.note}”</span>}
+              </button>
+              <ConfirmPop className="ghost icon padel" title={T("Delete this alert")} ask={T("Delete the {symbol} alert?", { symbol: x.symbol })} yes={T("Delete")}
+                onYes={() => setList((l) => l.filter((y) => y.id !== x.id))}><Icon n="trash" size={16} /></ConfirmPop>
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className="paauto">
+        <div><b><Icon n="briefcase" size={15} /> {T("For your positions, automatically")}</b>
+          <div className="m">{T("Your stop was hit (with the price it filled at) · Nearing a ladder order · Nearing the forced close (leveraged positions, when your platform gives the figure).")}</div></div>
+        <label className="ptog" title={T("Off by default: it is noisy, and it tempts moving a stop further away")}>
+          <input type="checkbox" checked={near} onChange={() => setNear(!near)} /><span>{T("Also tell me when the price nears my stop")}</span></label>
+        {near && <p className="m" style={{ margin: "4px 0 0" }}>{T("Each says: no action needed, your stop is on the platform.")}</p>}
+      </div>
+      {open && <PriceAlertSheet a={{ key: open.asset_key, symbol: open.symbol, price: open.price_now, price_at: open.price_at, atr_pct: open.atr_pct }} existing={open}
+        onClose={() => setOpen(null)} onSave={(v) => { setList((l) => (v ? l.map((y) => (y.id === open.id ? { ...y, ...v } : y)) : l.filter((y) => y.id !== open.id))); setOpen(null); }} />}
+    </section>
   );
 }

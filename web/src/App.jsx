@@ -233,7 +233,7 @@ export default function App() {
         <PageError place={route.join("/")}>
         <Suspense fallback={<div className="page"><div className="empty" style={{ height: 300 }}>{T("Loading…")}</div></div>}>
         {page === "snapshot" && account && <Snapshot account={account} />}
-        {page === "signals" && account && <Signals key={watchMarket(route[1])} market={watchMarket(route[1])} account={account} />}
+        {page === "signals" && account && <Signals key={watchMarket(route[1])} market={watchMarket(route[1])} mode={route[2]} account={account} />}
         {page === "tides" && account && <Tides account={account} />}
         {page === "alerts" && account && <Alerts />}
         {page === "mood" && account && <Mood key={route[1] || "crypto"} market={route[1] || "crypto"} account={account} />}
