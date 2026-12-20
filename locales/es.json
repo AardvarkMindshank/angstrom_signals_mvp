@@ -5339,5 +5339,8 @@
   "Tap again to show all markets": "Toca de nuevo para mostrar todos los mercados",
   "Fade what doesn't work in {market}": "Atenuar lo que no funciona en {market}",
   "See the whole map: every provided Group, Set and funnel": "Ver el mapa completo: cada Group, Set y embudo proporcionado",
-  "Tap a Group, Set or funnel to open it; tap a signal to see what uses it. Scroll sideways for the other columns.": "Toca un Group, Set o embudo para abrirlo; toca una señal para ver qué la usa. Desplázate de lado para ver las otras columnas."
+  "Tap a Group, Set or funnel to open it; tap a signal to see what uses it. Scroll sideways for the other columns.": "Toca un Group, Set o embudo para abrirlo; toca una señal para ver qué la usa. Desplázate de lado para ver las otras columnas.",
+  "Nothing here uses {what}.": "Nada aquí usa {what}.",
+  "Nothing here works in {market}.": "Nada aquí funciona en {market}.",
+  "Filter": "Filtrar"
 }

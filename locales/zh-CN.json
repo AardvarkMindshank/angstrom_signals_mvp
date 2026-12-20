@@ -5339,5 +5339,8 @@
   "Tap again to show all markets": "再次点击显示所有市场",
   "Fade what doesn't work in {market}": "淡化在{market}中不适用的项目",
   "See the whole map: every provided Group, Set and funnel": "查看整张地图：所有提供的 Group、Set 和漏斗",
-  "Tap a Group, Set or funnel to open it; tap a signal to see what uses it. Scroll sideways for the other columns.": "点按 Group、Set 或漏斗即可打开；点按信号可查看哪些地方使用它。 横向滚动查看其他列。"
+  "Tap a Group, Set or funnel to open it; tap a signal to see what uses it. Scroll sideways for the other columns.": "点按 Group、Set 或漏斗即可打开；点按信号可查看哪些地方使用它。 横向滚动查看其他列。",
+  "Nothing here uses {what}.": "这里没有使用{what}的项目。",
+  "Nothing here works in {market}.": "这里没有适用于{market}的项目。",
+  "Filter": "筛选"
 }

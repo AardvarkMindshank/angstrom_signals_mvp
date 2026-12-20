@@ -5339,5 +5339,8 @@
   "Tap again to show all markets": "แตะอีกครั้งเพื่อแสดงทุกตลาด",
   "Fade what doesn't work in {market}": "ทำให้สิ่งที่ใช้ไม่ได้ใน {market} จางลง",
   "See the whole map: every provided Group, Set and funnel": "ดูแผนที่ทั้งหมด: ทุก Group, Set และ funnel ที่ให้มา",
-  "Tap a Group, Set or funnel to open it; tap a signal to see what uses it. Scroll sideways for the other columns.": "แตะ Group, Set หรือฟันเนลเพื่อเปิด แตะสัญญาณเพื่อดูว่าถูกใช้ที่ไหน เลื่อนไปด้านข้างเพื่อดูคอลัมน์อื่น"
+  "Tap a Group, Set or funnel to open it; tap a signal to see what uses it. Scroll sideways for the other columns.": "แตะ Group, Set หรือฟันเนลเพื่อเปิด แตะสัญญาณเพื่อดูว่าถูกใช้ที่ไหน เลื่อนไปด้านข้างเพื่อดูคอลัมน์อื่น",
+  "Nothing here uses {what}.": "ไม่มีรายการใดที่นี่ใช้ {what}",
+  "Nothing here works in {market}.": "ไม่มีรายการใดที่นี่ใช้ได้ใน {market}",
+  "Filter": "ตัวกรอง"
 }

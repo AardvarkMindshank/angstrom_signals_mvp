@@ -5339,5 +5339,8 @@
   "Tap again to show all markets": "Ketuk lagi untuk menampilkan semua pasar",
   "Fade what doesn't work in {market}": "Pudarkan yang tidak berlaku di {market}",
   "See the whole map: every provided Group, Set and funnel": "Lihat seluruh peta: setiap Group, Set, dan funnel yang disediakan",
-  "Tap a Group, Set or funnel to open it; tap a signal to see what uses it. Scroll sideways for the other columns.": "Ketuk Group, Set, atau corong untuk membukanya; ketuk sinyal untuk melihat apa yang memakainya. Geser ke samping untuk kolom lainnya."
+  "Tap a Group, Set or funnel to open it; tap a signal to see what uses it. Scroll sideways for the other columns.": "Ketuk Group, Set, atau corong untuk membukanya; ketuk sinyal untuk melihat apa yang memakainya. Geser ke samping untuk kolom lainnya.",
+  "Nothing here uses {what}.": "Tidak ada di sini yang memakai {what}.",
+  "Nothing here works in {market}.": "Tidak ada di sini yang berlaku di {market}.",
+  "Filter": "Filter"
 }

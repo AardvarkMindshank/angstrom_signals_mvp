@@ -18,10 +18,12 @@ const savePrefs = (p) => { try { localStorage.setItem(KEY, JSON.stringify({ ...r
 
 // 🎨 Categories (Angus, 20 Dec 2026: colour, a key and filters): one colour each, the same in every column. A signal has
 // its own; a Group, Set or funnel shows a dot for each category it is built from. No red or green: they mean up and down.
-const CATS = [["trend", () => T("Trend"), "var(--t-blue)"], ["momentum", () => T("Momentum"), "var(--t-purple)"],
-  ["volume", () => T("Volume"), "var(--t-teal)"], ["structure", () => T("Structure"), "var(--t-orange)"],
-  ["regime", () => T("Regime"), "var(--t-slate)"], ["positioning", () => T("Positioning"), "var(--t-pink)"],
-  ["news", () => T("News & company"), "var(--t-gold)"]];
+// colours chosen to stay clear of the app's up and down colours, with day and night values (style.css --map-*)
+const CATS = [["trend", () => T("Trend"), "var(--map-trend)"], ["momentum", () => T("Momentum"), "var(--map-momentum)"],
+  ["volume", () => T("Volume"), "var(--map-volume)"], ["structure", () => T("Structure"), "var(--map-structure)"],
+  ["regime", () => T("Regime"), "var(--map-regime)"], ["positioning", () => T("Positioning"), "var(--map-positioning)"],
+  ["news", () => T("News & company"), "var(--map-news)"]];
+const MKT_COL = { crypto: "var(--t-blue)", equity: "var(--t-green)", commodity: "var(--t-orange)", forex: "var(--t-purple)" };
 const CAT_OF = { Trend: "trend", Momentum: "momentum", Volume: "volume", Structure: "structure", Regime: "regime", Positioning: "positioning",
   Sentiment: "news", News: "news", Company: "news" };
 const catHelp = () => ({ trend: T("Which way price is heading, and how strongly"), momentum: T("How fast price is moving, and whether it is speeding up or tiring"),
@@ -92,7 +94,7 @@ function Dots({ M, id }) {
 const catWords = (M, id) => ((M.cats && M.cats[id]) || []).map((k) => CATS.find((x) => x[0] === k)[1]()).join(", ");
 
 // Is an item faded by the filters? A category: it isn't built from it. A market: it doesn't work there.
-const dimmed = (M, id, f) => !!f && id !== "me" && ((f.cat && !((M.cats[id] || []).includes(f.cat))) || (f.mkt && !((M.fits[id] || []).includes(f.mkt))));
+const dimmed = (M, id, f, centre) => !!f && id !== "me" && id !== centre && ((f.cat && !((M.cats[id] || []).includes(f.cat))) || (f.mkt && !((M.fits[id] || []).includes(f.mkt))));
 
 // 🎨 The key: each category is also a filter (tap to keep only what is built from it, tap again for all), and the
 // markets (keep only what works there). Chosen filters are remembered in this browser.
@@ -108,7 +110,7 @@ function Key({ f, setF }) {
       {MARKETS.map((m) => (
         <button key={m} type="button" className={"mapchip mkt" + (f.mkt === m ? " on" : "")} aria-pressed={f.mkt === m}
           title={f.mkt === m ? T("Tap again to show all markets") : T("Fade what doesn't work in {market}", { market: marketLabel(m) })}
-          aria-label={marketLabel(m)} onClick={() => setF({ ...f, mkt: f.mkt === m ? "" : m })}><Icon n={marketIcon(m)} size={15} /></button>
+          aria-label={marketLabel(m)} onClick={() => setF({ ...f, mkt: f.mkt === m ? "" : m })}><span style={{ color: f.mkt === m ? undefined : MKT_COL[m], display: "inline-flex" }}><Icon n={marketIcon(m)} size={15} /></span></button>
       ))}
     </div>
   );
@@ -203,6 +205,9 @@ function Board({ M, focus, chain, whole, onPick, f }) {
     return out;
   };
   const edges = whole ? M.edges : chain.edges;
+  // a filter that leaves nothing bright here says so (UI review, 20 Dec 2026)
+  const shownIds = COLS.flatMap(([p]) => ids(p)).filter((id) => id !== "me" && !(chain && id === chain.centre));
+  const nothing = f && (f.cat || f.mkt) && shownIds.length > 0 && shownIds.every((id) => dimmed(M, id, f));
   useLayoutEffect(() => {
     const el = box.current;
     if (!el) return undefined;
@@ -213,7 +218,8 @@ function Board({ M, focus, chain, whole, onPick, f }) {
       setPaths(edges.filter(([a, b]) => at[a] && at[b]).map(([a, b]) => {
         const [, x1, y1] = at[a], [x2, , y2] = at[b], mid = (x1 + x2) / 2;
         const lit = chain && chain.keep.has(a) && chain.keep.has(b);
-        return [`${a}>${b}`, `M${x1},${y1} C${mid},${y1} ${mid},${y2} ${x2},${y2}`, lit, dimmed(M, a, f) || dimmed(M, b, f)];
+        const c = chain && chain.centre;
+        return [`${a}>${b}`, `M${x1},${y1} C${mid},${y1} ${mid},${y2} ${x2},${y2}`, lit, dimmed(M, a, f, c) || dimmed(M, b, f, c)];
       }));
     };
     draw();
@@ -224,6 +230,7 @@ function Board({ M, focus, chain, whole, onPick, f }) {
   }, [M, chain, whole, focus, f]);
   return (
     <div className="mapboard" ref={box}>
+      {nothing && <p className="mapnothing">{f.cat ? T("Nothing here uses {what}.", { what: CATS.find((c) => c[0] === f.cat)[1]() }) : T("Nothing here works in {market}.", { market: marketLabel(f.mkt) })}</p>}
       <svg className="maplinks" aria-hidden="true">
         {paths.map(([k, d, lit, dim], i) => <path key={k + i} d={d} className={[lit ? "lit" : "", dim ? "dim" : ""].join(" ").trim() || undefined} />)}
       </svg>
@@ -235,7 +242,7 @@ function Board({ M, focus, chain, whole, onPick, f }) {
             <div className="maphead"><Icon n={icon} size={14} /> {title()} <span className="mapcount">{list.length + owns.length}</span></div>
             {list.map((id) => (
               <button key={id} type="button" data-node={id} title={M.byId[id] ? [nameOf(M, id, focus), M.byId[id].question, catWords(M, id), M.byId[id].job].filter(Boolean).join(" · ") : ""}
-                className={"mapnode" + (chain && id === chain.centre ? " on" : chain && chain.keep.has(id) ? " in" : "") + (dimmed(M, id, f) ? " dim" : "")}
+                className={"mapnode" + (chain && id === chain.centre ? " on" : chain && chain.keep.has(id) ? " in" : "") + (dimmed(M, id, f, chain && chain.centre) ? " dim" : "")}
                 onClick={() => onPick(id)}><Dots M={M} id={id} />{nameOf(M, id, focus)}</button>
             ))}
             {owns.map((n) => <span key={n} className="mapnode own" title={T("Yours: open it from the Open menu")}>{n}</span>)}
@@ -317,6 +324,7 @@ export function MapButton() {
   const chain = useMemo(() => chainOf(M, focus), [M, focus]);
   const [f, setF] = useFilters();
   const [whole, setWhole] = useState(false);
+  const [keyOpen, setKeyOpen] = useState(false);
   const boardRef = useRef(null);
   useEffect(() => {                                     // opens on the open item: scrolled to it, sideways and down
     if (!shown || !boardRef.current) return;
@@ -327,7 +335,7 @@ export function MapButton() {
       box.scrollTop += r.top - b.top - (b.height - r.height) / 2;
     }, 60);
     return () => clearTimeout(t);
-  }, [shown, whole, M]);
+  }, [shown, whole, M, focus]);
   useEffect(() => {
     if (!shown) return undefined;
     const esc = (e) => { if (e.key === "Escape") setShown(false); };
@@ -344,11 +352,13 @@ export function MapButton() {
           <div className="mapfullhead">
             <button type="button" className="ghost" onClick={() => setShown(false)}><Icon n="arrow-left" size={16} /> {T("Back")}</button>
             <span className="maptitle"><Icon n="map" size={16} /> {T("Map")}</span>
-            {chain && M && <button type="button" className={"ghost mapbtn mapwhole" + (whole ? " on" : "")} aria-pressed={whole} style={{ marginLeft: "auto" }}
+            {M && <button type="button" className={"ghost mapbtn mapfilt" + (keyOpen ? " on" : "")} aria-expanded={keyOpen} style={{ marginLeft: "auto" }}
+              onClick={() => setKeyOpen((o) => !o)} title={T("Colour key and filters")}><Icon n="sliders-horizontal" size={15} /> {T("Filter")}{(f.cat || f.mkt) ? <span className="mapfn">{(f.cat ? 1 : 0) + (f.mkt ? 1 : 0)}</span> : null}</button>}
+            {chain && M && <button type="button" className={"ghost mapbtn mapwhole" + (whole ? " on" : "")} aria-pressed={whole}
               onClick={() => setWhole((w) => !w)}><Icon n={whole ? "minimize-2" : "maximize-2"} size={15} /> {whole ? T("Linked only") : T("Whole map")}</button>}
           </div>
           <p className="mapcap">{T("Tap a Group, Set or funnel to open it; tap a signal to see what uses it. Scroll sideways for the other columns.")}</p>
-          {M && <Key f={f} setF={setF} />}
+          {M && keyOpen && <Key f={f} setF={setF} />}
           {/* 🗺️ the same map as on a wide screen (Angus, 20 Dec 2026: "make it the same map and make it scrollable"):
               the columns with their links, scrolling sideways and down */}
           {err ? <p className="note bad">{T("The map isn't reachable just now.")}</p>

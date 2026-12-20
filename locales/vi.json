@@ -5339,5 +5339,8 @@
   "Tap again to show all markets": "Chạm lần nữa để hiện tất cả thị trường",
   "Fade what doesn't work in {market}": "Làm mờ những gì không dùng được ở {market}",
   "See the whole map: every provided Group, Set and funnel": "Xem toàn bộ bản đồ: mọi Group, Set và phễu được cung cấp",
-  "Tap a Group, Set or funnel to open it; tap a signal to see what uses it. Scroll sideways for the other columns.": "Chạm vào Group, Set hoặc phễu để mở; chạm vào tín hiệu để xem nó được dùng ở đâu. Cuộn sang ngang để xem các cột khác."
+  "Tap a Group, Set or funnel to open it; tap a signal to see what uses it. Scroll sideways for the other columns.": "Chạm vào Group, Set hoặc phễu để mở; chạm vào tín hiệu để xem nó được dùng ở đâu. Cuộn sang ngang để xem các cột khác.",
+  "Nothing here uses {what}.": "Không có mục nào ở đây dùng {what}.",
+  "Nothing here works in {market}.": "Không có mục nào ở đây dùng được ở {market}.",
+  "Filter": "Lọc"
 }
