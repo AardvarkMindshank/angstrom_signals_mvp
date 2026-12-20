@@ -92,10 +92,12 @@ const { chromium } = require("playwright");
         await snap("mentions");
       } else {
         if (await page.locator("aside.sidepanel.open").count()) await page.locator('aside.sidepanel button[aria-label="Close"]').first().click().catch(() => {});
-        await page.evaluate((k) => { location.hash = "#" + k; window.scrollTo(0, 0); }, key);
+        const [where, down] = key.split("@");        // "canvas/radar@600": that page, scrolled down 600 points
+        await page.evaluate((k) => { location.hash = "#" + k; window.scrollTo(0, 0); }, where);
         await page.waitForTimeout(8000);
         await page.waitForSelector("main table tbody tr, main .card, main section", { timeout: 40000 }).catch(() => {});
         await page.waitForTimeout(key === "watchlists" ? 12000 : 2000);
+        if (down) { await page.evaluate((y) => window.scrollTo(0, y), +down); await page.mouse.move(2, 2); await page.waitForTimeout(1500); }
         await snap(key.replace(/\W+/g, "_"));
       }
     } catch (e) {
