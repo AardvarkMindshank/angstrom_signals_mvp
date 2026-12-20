@@ -150,11 +150,12 @@ export async function readingsAt(pairs) {
 
 // The member's own open positions for some platforms (all when scope is "all"), newest first.
 export async function openPositions(scope, whose) {
-  let q = supabase.from("trade_open_positions").select(OPEN).order("opened_at", { ascending: false }).limit(500);
-  if (scope && scope !== "all") q = q.eq("connection_id", scope);
+  const demo = scope === "demo";                      // the eToro demo account's (demo_open_positions)
+  let q = supabase.from(demo ? "demo_open_positions" : "trade_open_positions").select(OPEN).order("opened_at", { ascending: false }).limit(500);
+  if (scope && scope !== "all" && !demo) q = q.eq("connection_id", scope);
   if (whose === "own") q = q.eq("copied", false);
   if (whose === "copied") q = q.eq("copied", true);
-  return (must(await q) || []).map((p) => ({ ...p, live: true }));
+  return (must(await q) || []).map((p) => ({ ...p, live: true, demo }));
 }
 
 // When the newest ready Journal review was written (for the "new review" dot on the Review tab), or null.

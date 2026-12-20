@@ -121,7 +121,7 @@ export function checks(ctx, p) {
   if (p.badStop) out.push(["bad", "ban", "bad_stop"]);
   if (p.badTp) out.push(["bad", "ban", "bad_tp"]);
   if (p.ahead >= 0) out.push(["warn", "triangle-exclamation-point", "ahead"]);
-  if (p.side === "short" && p.platform === "etoro") out.push(["warn", "triangle-exclamation-point", "cfd"]);
+  if (p.side === "short" && (p.platform === "etoro" || p.platform === "etoro_demo")) out.push(["warn", "triangle-exclamation-point", "cfd"]);
   if (p.after != null) out.push([p.overLimit ? "bad" : "good", p.overLimit ? "triangle-exclamation-point" : "circle-check", "limits"]);
   if (p.needsMore > 0) out.push(["warn", "wallet", "cash"]);
   if (p.capped) out.push(["warn", "scale", "capped"]);

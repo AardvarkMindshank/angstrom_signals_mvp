@@ -30,18 +30,19 @@ export default function TradeDetail({ account, tref }) {
   const [sheet, setSheet] = useState(false);
   useEffect(() => {
     let live = true;
-    const id = Number(String(tref || "").slice(1)), isOpen = String(tref || "").startsWith("p");
+    const demo = String(tref || "").startsWith("d"), ref = demo ? String(tref).slice(1) : String(tref || "");
+    const id = Number(ref.slice(1)), isOpen = ref.startsWith("p");
     connections().then((c) => live && setConns(c)).catch(() => {});
     (async () => {
       try {
-        const q = isOpen ? supabase.from("trade_open_positions").select("id,connection_id,position_id,asset_key,asset_class,name,symbol,direction,opened_at,entry_price,current_price,invested_usd,pnl_usd,copied").eq("id", id)
-          : supabase.from("trade_round_trips").select(TRADE_COLS).eq("id", id);
+        const q = isOpen ? supabase.from(demo ? "demo_open_positions" : "trade_open_positions").select("id,connection_id,position_id,asset_key,asset_class,name,symbol,direction,opened_at,entry_price,current_price,invested_usd,pnl_usd,copied").eq("id", id)
+          : supabase.from(demo ? "demo_round_trips" : "trade_round_trips").select(TRADE_COLS).eq("id", id);
         const { data } = await q.limit(1);
-        const row = data && data[0] ? { ...data[0], live: isOpen } : null;
+        const row = data && data[0] ? { ...data[0], live: isOpen, demo } : null;
         if (!live) return;
         setT(row);
         if (!row) return;
-        loadPlans().then((m) => live && setPlan(m[planKey(row)] || null)).catch(() => {});
+        if (!demo) loadPlans().then((m) => live && setPlan(m[planKey(row)] || null)).catch(() => {});
         if (row.asset_key) closes(row.asset_key).then((p) => live && setPts(p)).catch(() => setPts([]));
         const a = dayIn(row.opened_at, zone), b = row.closed_at ? dayIn(row.closed_at, zone) : todayIn(zone);
         journalDays(a, b).then((d) => live && setDays(d)).catch(() => {});
@@ -76,9 +77,9 @@ export default function TradeDetail({ account, tref }) {
     <div className="tddetail">
       <a className="linkish tdback" href="#journal/trades"><Icon n="chevron-left" size={14} /> {T("Back to the Trade log")}</a>
       <div className="tdhero">
-        <button type="button" className={"tdhicon" + (plan ? "" : " add")} onClick={() => setSheet(true)} title={plan ? T("Change the purpose and plan") : T("Add a purpose")}><PurposeIcon kind={plan ? plan.kind : "none"} size={26} /></button>
+        <button type="button" className={"tdhicon" + (plan ? "" : " add")} disabled={t.demo} onClick={() => setSheet(true)} title={plan ? T("Change the purpose and plan") : T("Add a purpose")}><PurposeIcon kind={plan ? plan.kind : "none"} size={26} /></button>
         <div className="tdht">
-          <span className="tdhn">{t.symbol || t.name} · {P ? P[1] : <button type="button" className="linkish" onClick={() => setSheet(true)}>{T("Add a purpose")}</button>}</span>
+          <span className="tdhn">{t.symbol || t.name} · {t.demo ? <span className="tkbadge demo">{T("Demo")}</span> : P ? P[1] : <button type="button" className="linkish" onClick={() => setSheet(true)}>{T("Add a purpose")}</button>}</span>
           <span className="m">{[where, short ? T("short") : T("long"), t.closed_at ? T("{a} to {b}", { a: dShort(a), b: dLong(b) }) : T("Opened {day}, still open", { day: dLong(a) })].filter(Boolean).join(" · ")}</span>
         </div>
         <div className="tdhnums">
@@ -108,7 +109,7 @@ export default function TradeDetail({ account, tref }) {
             const span = (tp - entry) * way, reach = best != null ? Math.max(0, ((best - entry) * way / span) * 100) : null, sold = exit ? ((exit - entry) * way / span) * 100 : null;
             return <><div className="tdway"><span className="best" style={{ width: `${Math.min(100, reach || 0)}%` }} /><span className="sold" style={{ width: `${Math.min(100, Math.max(0, sold || 0))}%` }} /></div>
               <div className="tdcf"><span>{T("Reached {n}% at best", { n: Math.min(100, Math.round(reach || 0)) })}</span><span>{t.live ? T("Now at {n}%", { n: Math.min(100, Math.round(sold || 0)) }) : T("Sold at {n}%", { n: Math.min(100, Math.round(sold || 0)) })}</span></div></>;
-          })() : <span className="m">{T("No take-profit set.")} <button type="button" className="linkish" onClick={() => setSheet(true)}>{T("Add one")}</button></span>}
+          })() : <span className="m">{T("No take-profit set.")} {!t.demo && <button type="button" className="linkish" onClick={() => setSheet(true)}>{T("Add one")}</button>}</span>}
         </div>
         <div className="tdc">
           <span className="tdct"><Icon n="shield" size={18} />{T("Safety exit")}</span>
@@ -116,7 +117,7 @@ export default function TradeDetail({ account, tref }) {
             const hit = (worst - sl) * way <= 0, gap = ((worst - sl) / sl) * 100 * way;
             return <div className="tdstop"><span className={"tdsicon " + (hit ? "bad" : "good")}><Icon n={hit ? "x" : "check"} size={22} tone={false} /></span>
               <span>{hit ? T("The price reached your safety exit.") : T("Never hit.")}<br />{T("Closest: {price}, {n}% from it.", { price: fmtPrice(worst), n: Math.abs(gap).toFixed(1) })}</span></div>;
-          })() : <span className="m">{T("No safety exit set.")} {!sl && <button type="button" className="linkish" onClick={() => setSheet(true)}>{T("Add one")}</button>}</span>}
+          })() : <span className="m">{T("No safety exit set.")} {!sl && !t.demo && <button type="button" className="linkish" onClick={() => setSheet(true)}>{T("Add one")}</button>}</span>}
         </div>
         <div className="tdc">
           <span className="tdct"><Icon n="chart-line" size={18} />{T("Regime")}</span>
@@ -132,9 +133,10 @@ export default function TradeDetail({ account, tref }) {
 
       <section className="tdnotes">
         {plan && plan.why && <div className="tdnote"><Icon n="lightbulb" size={18} /><span><b>{T("Why you took it:")}</b> "{plan.why}"</span></div>}
-        {!t.live && <TradeNote trip={t} />}
+        {!t.live && !t.demo && <TradeNote trip={t} />}
+        {t.demo && <p className="m">{T("A demo trade: it isn't counted in your results. Notes and a purpose for demo trades come with the ticket's own plan record.")}</p>}
       </section>
-      {sheet && <PlanSheet trade={t} plan={plan} zone={zone} where={where} onClose={() => setSheet(false)} onSaved={(row) => { setPlan(row); setSheet(false); }} />}
+      {sheet && !t.demo && <PlanSheet trade={t} plan={plan} zone={zone} where={where} onClose={() => setSheet(false)} onSaved={(row) => { setPlan(row); setSheet(false); }} />}
     </div>
   );
 }

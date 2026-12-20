@@ -11,6 +11,8 @@ import Behaviour from "./Behaviour.jsx";
 import OpenNow from "./OpenNow.jsx";
 import TradesD from "./TradesD.jsx";
 import Review from "./Review.jsx";
+import DemoLog from "./DemoLog.jsx";
+import { supabase } from "../../lib/supabase.js";
 import { Busy } from "../../components/Switch.jsx";
 
 const TABS = [["perf", () => T("Performance")], ["edge", () => T("Edge")], ["risk", () => T("Risk & exits")],
@@ -47,6 +49,9 @@ export default function TradeLog({ account, view }) {
 
   const loadConns = () => connections().then(setConns).catch(() => setConns([]));
   useEffect(() => { loadConns(); }, []);
+  // 🧪 The eToro demo account gets its own tab once a demo key is saved (Admin › eToro demo lab), 21 Dec 2026
+  const [hasDemo, setHasDemo] = useState(false);
+  useEffect(() => { supabase.from("demo_trade_keys").select("user_id").limit(1).then(({ data }) => setHasDemo(!!(data && data.length))).catch(() => {}); }, []);
   // After a refresh: the platforms are asked again every 30 seconds for up to 10 minutes; when one has fetched its trades,
   // the page takes the new numbers by itself (only then, so the summary isn't read again for nothing).
   const watch = useRef(null);
@@ -68,10 +73,10 @@ export default function TradeLog({ account, view }) {
       } catch (e) { /* tried again in 30 seconds */ }
     }, 30000);
   };
-  useEffect(() => { if (conns && scope !== "all" && !conns.some((c) => c.id === scope)) setScope("all"); }, [conns]);   // a platform just disconnected
+  useEffect(() => { if (conns && scope !== "all" && scope !== "demo" && !conns.some((c) => c.id === scope)) setScope("all"); }, [conns]);   // a platform just disconnected
 
   useEffect(() => {
-    if (!conns || !conns.length) return;
+    if (!conns || !conns.length || scope === "demo") return;
     let live = true;
     setState((s) => (s === "ready" ? "ready" : "loading")); setFetching(true);
     insights(scope, who, period).then((row) => {
@@ -102,8 +107,8 @@ export default function TradeLog({ account, view }) {
   const show = (k) => { setScope(k); if (manage) window.location.hash = "journal/trades"; };
   const platforms = (
     <nav className="tabs" aria-label={T("Platforms")}>
-      {[...(conns.length > 1 ? [["all", T("All platforms")]] : []), ...sorted.map((c) => [c.id, label[c.id]])].map(([k, l]) => {
-        const on = !manage && (scope === k || (conns.length === 1));
+      {[...(conns.length > 1 ? [["all", T("All platforms")]] : []), ...sorted.map((c) => [c.id, label[c.id]]), ...(hasDemo ? [["demo", T("eToro demo")]] : [])].map(([k, l]) => {
+        const on = !manage && (scope === k || (conns.length === 1 && scope !== "demo" && k !== "demo"));
         return <button key={k} type="button" className={on ? "on" : ""} aria-current={on ? "page" : undefined} onClick={() => show(k)}>{l}</button>;
       })}
       <a href="#journal/trades/manage" className={"tabend" + (manage ? " on" : "")} aria-current={manage ? "page" : undefined} title={T("Add, rename or disconnect platforms")}><Icon n="settings" size={16} /> {T("Manage")}</a>
@@ -118,6 +123,7 @@ export default function TradeLog({ account, view }) {
       </div>
     );
   }
+  if (scope === "demo") return <div className="page">{platforms}<DemoLog account={account} conns={conns} /><Disclaimer /></div>;
   // What this tab covers: one platform, or all of them on All platforms. Refresh asks only those, and the times say when
   // each of them last fetched its trades.
   const here = scope === "all" || conns.length === 1 ? conns : conns.filter((c) => c.id === scope);

@@ -1296,7 +1296,73 @@ def trade_context(key: str = Query(..., max_length=90, pattern=r"^(Crypto|Stock)
     """🎫 Everything the trade ticket needs about one asset (service/trade_ticket.py). Places no order."""
     from service import trade_ticket
 
-    return trade_ticket.context(who.db, who.id, key, lang)
+    demo = _claims(who.token).get("aal") == "aal2"
+    if demo:
+        try:
+            demo = bool(who.db.rpc("is_admin").execute().data)
+        except Exception:
+            demo = False
+    return trade_ticket.context(who.db, who.id, key, lang, demo=demo)
+
+
+class TicketOrder(BaseModel):
+    price: float
+    amount: float
+    stop: float
+    target: float | None = None
+    requestId: str = Field("", max_length=40)
+
+
+class TicketSend(BaseModel):
+    key: str = Field(..., max_length=90, pattern=r"^(Crypto|Stock)\|[A-Za-z0-9.=^_-]{1,40}$")
+    side: str = Field(..., max_length=6)
+    orders: list[TicketOrder] = Field(..., max_length=5)
+    more: bool = False
+
+
+class TicketMove(BaseModel):
+    key: str = Field(..., max_length=90, pattern=r"^(Crypto|Stock)\|[A-Za-z0-9.=^_-]{1,40}$")
+    stop: float
+
+
+def _demo_trader(who: Member) -> None:
+    """Ticket orders on the demo: a two-step sign-in, and an admin while trading is in testing (security review,
+    21 Dec 2026: an admin who loses the role keeps a saved demo key, so the role is checked on every order)."""
+    two_step(who)
+    try:
+        ok = bool(who.db.rpc("is_admin").execute().data)
+    except Exception:
+        ok = False
+    if not ok:
+        raise HTTPException(403, "admin")
+
+
+@app.post("/trade/demo/send")
+def trade_demo_send(ask: TicketSend, who: Member = Depends(member)):
+    """🧪 Send the ticket's entry orders to the member's eToro demo account (demo money only; two-step sign-in)."""
+    _demo_trader(who)
+    from service import trade_ticket
+
+    plan = {"side": ask.side, "orders": [o.model_dump() for o in ask.orders], "more": ask.more}
+    return _lab(lambda lab: trade_ticket.send_demo(who.db, who.id, ask.key, plan))
+
+
+@app.post("/trade/demo/journal-sync")
+def trade_demo_journal_sync(who: Member = Depends(member)):
+    """🧪 Read the member's eToro demo account into the Journal now (demo tables only; two-step sign-in)."""
+    two_step(who)
+    from service import demo_journal
+
+    return _lab(lambda lab: demo_journal.sync(who.id))
+
+
+@app.post("/trade/demo/move/{position_id}")
+def trade_demo_move(position_id: int, ask: TicketMove, who: Member = Depends(member)):
+    """🧪 Move a demo position's safety exit closer (never further away; checked on the server)."""
+    _demo_trader(who)
+    from service import trade_ticket
+
+    return _lab(lambda lab: trade_ticket.move_demo(who.db, who.id, ask.key, position_id, ask.stop))
 
 
 @app.get("/ladder")
@@ -1638,25 +1704,25 @@ def demo_lookup_reference(ref: str = Query(..., max_length=40), who: Member = De
 
 @app.post("/demo/order")
 def demo_place(ask: DemoAsk, who: Member = Depends(member)):
-    two_step(who)
+    _demo_trader(who)
     return _lab(lambda lab: lab.place(who.id, ask.model_dump()))
 
 
 @app.patch("/demo/position/{position_id}")
 def demo_edit(position_id: int, ask: DemoAsk, who: Member = Depends(member)):
-    two_step(who)
+    _demo_trader(who)
     return _lab(lambda lab: lab.edit(who.id, position_id, ask.model_dump()))
 
 
 @app.post("/demo/close/{position_id}")
 def demo_close(position_id: int, ask: DemoAsk, who: Member = Depends(member)):
-    two_step(who)
+    _demo_trader(who)
     return _lab(lambda lab: lab.close(who.id, position_id, ask.model_dump()))
 
 
 @app.delete("/demo/order/{order_id}")
 def demo_cancel(order_id: int, who: Member = Depends(member)):
-    two_step(who)
+    _demo_trader(who)
     return _lab(lambda lab: lab.cancel(who.id, order_id))
 
 

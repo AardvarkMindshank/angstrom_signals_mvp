@@ -3853,3 +3853,16 @@ table.foldt .pinr.pinl::before { content: ""; position: absolute; top: 0; bottom
   background: linear-gradient(to left, var(--pinbg), color-mix(in srgb, var(--pinbg) 72%, transparent) 45%, transparent); }
 table.t.sig tbody tr:hover td.pinr, table.pick.foldt tbody tr:not(.detail):hover td.pinr { --pinbg: var(--ang-hover); }
 table.foldt tbody tr.sel td.pinr { --pinbg: var(--ang-field); }
+/* 🧪 Ticket on the eToro demo: change a position in its row, orders waiting to fill (21 Dec 2026) */
+.tk tr.tk-act td { background: var(--ang-field); }
+.tk-actbox { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 8px 4px; }
+.tk-actbox input { width: 120px; min-height: 40px; border: 1px solid var(--ang-border); border-radius: 8px; padding: 2px 8px; font: inherit; background: var(--ang-surface); color: var(--ang-text); }
+.tk-actbox .reason { flex-basis: 100%; margin: 0; }
+.tk-pend { list-style: none; margin: 0; padding: 0; }
+.tk-pend li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding: 8px 0; border-bottom: 1px solid var(--ang-border); min-height: 44px; }
+.tk-sec h3 .tk-refresh { margin-left: auto; min-width: 44px; min-height: 44px; }
+@media (max-width: 600px) { .tk table.lattbl.cards tr.tk-act td { display: block; text-align: left; } .tk table.lattbl.cards tr.tk-act td::before { content: none; } .tk-actbox input { min-height: 44px; font-size: 16px; } }
+@media (pointer: coarse) { .tk-actbox input { min-height: 44px; } }
+@media (max-width: 600px) { .tk-go.tk-static, .tk-actbox .tk-go, .tk-pend .tk-go { position: static; padding: 0; background: none; } }
+@media (hover: none), (pointer: coarse) { .tk .rowact, .tk-actbox input, .tk-actbox .seg button, .tk-pick .seg button { min-height: 44px; } .tk-actbox input { font-size: 16px; } }
+@media (hover: none), (pointer: coarse) { .dlbar .ghost, .dlbar button { min-height: 44px; } }

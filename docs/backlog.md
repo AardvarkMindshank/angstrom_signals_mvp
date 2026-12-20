@@ -148,6 +148,12 @@ George and AI-analyst sections that were here (10 Dec 2026), which are folded in
   Not counted yet: eToro spreads and CFD overnight fees (shares, forex, commodities, shorts). eToro's 10% crypto
   safety-exit rule and whether it is measured from each order's price: confirm on the demo (the ticket takes the
   stricter reading meanwhile).
+- **Ticket on the eToro demo built (21 Dec 2026):** send, move closer, close all or part, cancel; demo trades in
+  the Trade log's own "eToro demo" tab (demo tables, never in real results). Still to do: a purpose, plan and notes
+  for demo trades (with the ticket's own write-once plan record); the demo tab for a member with no real platform;
+  the first demo tests to settle eToro's behaviour (10% crypto stop rule, how a stop attaches to an MIT order, MIT
+  above the price, a fill past the stop, whether free cash leaves out waiting orders, partial-close minimums).
+  Upkeep: a column added to trade_round_trips must be added to demo_round_trips too.
 - **Day trades in the ticket (agreed for later, 21 Dec 2026).** "Day" stays greyed out until: intraday prices in
   the app, a signal that tests well on them after costs (research, reviewed as usual), and a low-fee platform with
   order sending on (eToro's ~2% crypto round trip and 10% closest safety exit rule out day trades there). Start

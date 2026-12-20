@@ -47,10 +47,13 @@ export const TRADE_COLS = "id,user_id,connection_id,asset_key,asset_class,closed
   + "stop_loss,take_profit,parts,position_id";
 
 // A page of closed trades, newest first, with MarketNavi's readings at entry and exit.
+// scope "demo": the eToro demo account's trades (demo_round_trips, sql/2027-02-06_demo_journal.sql), kept apart from
+// the real ones so they never count in real results.
 export async function trades({ scope, whose, since, cls, offset, limit = 50, hideRewards, terms, quick }) {
-  let q = supabase.from("trade_round_trips").select(TRADE_COLS).order("closed_at", { ascending: false })
+  const demo = scope === "demo";
+  let q = supabase.from(demo ? "demo_round_trips" : "trade_round_trips").select(TRADE_COLS).order("closed_at", { ascending: false })
     .range(offset, offset + limit - 1);
-  if (scope && scope !== "all") q = q.eq("connection_id", scope);
+  if (scope && scope !== "all" && !demo) q = q.eq("connection_id", scope);
   if (whose === "own") q = q.eq("copied", false);
   if (whose === "copied") q = q.eq("copied", true);
   if (since) q = q.gte("closed_at", since);
@@ -69,11 +72,11 @@ export async function trades({ scope, whose, since, cls, offset, limit = 50, hid
   if (k.target) q = q.eq("exit_kind", "take_profit");
   const rows = must(await q) || [];
   const ids = rows.map((r) => r.id);
-  const snaps = ids.length ? (must(await supabase.from("trade_snapshots").select("round_trip_id,moment,readings,source")
+  const snaps = ids.length && !demo ? (must(await supabase.from("trade_snapshots").select("round_trip_id,moment,readings,source")
     .in("round_trip_id", ids)) || []) : [];
   const by = {};
   snaps.forEach((s) => { (by[s.round_trip_id] = by[s.round_trip_id] || {})[s.moment] = { ...(s.readings || {}), _source: s.source }; });
-  return rows.map((r) => ({ ...r, entry: (by[r.id] || {}).entry || null, exit: (by[r.id] || {}).exit || null }));
+  return rows.map((r) => ({ ...r, demo, entry: (by[r.id] || {}).entry || null, exit: (by[r.id] || {}).exit || null }));
 }
 
 export async function note(tripId) {

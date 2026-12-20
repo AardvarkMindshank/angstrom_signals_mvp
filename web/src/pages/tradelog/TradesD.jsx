@@ -26,7 +26,7 @@ export function stateOf(r) {
   const s = marketState(r);
   return s === "side" ? "side" : s;
 }
-export const tripRef = (t) => (t.live ? "p" : "t") + t.id;
+export const tripRef = (t) => (t.demo ? "d" : "") + (t.live ? "p" : "t") + t.id;     // "d…": the eToro demo's
 
 export default function TradesD({ scope, whose, since, hideRewards, zone, conns }) {
   const slide = useFold();
@@ -82,7 +82,7 @@ export default function TradesD({ scope, whose, since, hideRewards, zone, conns 
     <div className="tdwrap">
       <section className="tdmain">
         <div className="tdbar">
-          {[["all", T("All {n}", { n: count.all }), null], ["past", T("Ran past plan {n}", { n: count.past }), "past"], ["none", T("No purpose {n}", { n: count.none }), "none"]].map(([k, l, dot]) => (
+          {[["all", T("All {n}", { n: count.all }), null], ...(scope === "demo" ? [] : [["past", T("Ran past plan {n}", { n: count.past }), "past"], ["none", T("No purpose {n}", { n: count.none }), "none"]])].map(([k, l, dot]) => (
             <button key={k} type="button" className={"tdchip" + (chip === k ? " on" : "")} aria-pressed={chip === k} onClick={() => setChip(k)}>{dot && <i className={"tdcd " + dot} />}{l}</button>
           ))}
           <label className="tdsearch"><Icon n="search" size={16} /><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={T("Filter trades")} aria-label={T("Filter trades")} /></label>
@@ -93,9 +93,9 @@ export default function TradesD({ scope, whose, since, hideRewards, zone, conns 
             {shown.map((r) => {
               const none = !r.p, [mw, micon, mway] = r.st ? MK()[r.st] : [];
               return (
-                <div key={tripRef(r.t)} className={"tdrow" + (none ? " nopurpose" : "")}>
+                <div key={tripRef(r.t)} className={"tdrow" + (none && !r.t.demo ? " nopurpose" : "")}>
                   <a className="tdcell tdname" href={`#journal/trades/trade/${tripRef(r.t)}`}><b>{r.t.symbol || r.t.name} <span className="m">{label[r.t.connection_id] || ""}</span></b><span className="m">{dates(r)}</span></a>
-                  {none
+                  {r.t.demo ? <span className="tdcell m">—</span> : none
                     ? <button type="button" className="tdcell tdadd" onClick={() => setSheet(r.t)}><span className="tdpi add"><PurposeIcon kind="none" size={15} /></span>{T("Add a purpose")}</button>
                     : <button type="button" className="tdcell tdpurpose" onClick={() => setSheet(r.t)} title={T("Change the purpose and plan")}><span className="tdpi"><PurposeIcon kind={r.p.kind} size={15} /></span><span>{PURPOSE()[r.p.kind][1]}</span></button>}
                   <a className="tdcell tdheld" href={`#journal/trades/trade/${tripRef(r.t)}`} title={r.out ? T("Held {n} days, planned {p}", { n: r.held, p: r.out }) : T("Held {n} days, no time limit set", { n: r.held })}>
@@ -117,12 +117,12 @@ export default function TradesD({ scope, whose, since, hideRewards, zone, conns 
         </div>
         {more && <button type="button" className="ghost" disabled={busy} onClick={() => load(closed.length)}>{busy ? T("Loading…") : T("Show more")}</button>}
       </section>
-      <aside className="tdside">
+      {scope !== "demo" && <aside className="tdside">
         <span className="tdsidehead">{T("Plans against what happened")}</span>
         <PlanOutcome rows={rows} />
         <PurposeMarket rows={rows} />
         <OpenLeft rows={rows} />
-      </aside>
+      </aside>}
       {sheet && <PlanSheet trade={sheet} plan={plans[planKey(sheet)]} zone={zone} where={label[sheet.connection_id]} onClose={() => setSheet(null)}
         onSaved={(row) => { setPlans((m) => { const n = { ...m }; if (row) n[planKey(row)] = row; else delete n[planKey(sheet)]; return n; }); setSheet(null); }} />}
     </div>

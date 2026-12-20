@@ -144,7 +144,7 @@ def _names(db, asset_type: str, aid: str, account: dict) -> tuple[str, str]:
     return held.get("name") or str(aid), str(held.get("symbol") or aid).upper()
 
 
-def context(db, uid: str, key: str, lang: str = "en") -> dict:
+def context(db, uid: str, key: str, lang: str = "en", demo: bool = False) -> dict:
     import market_store as ms
     from service import pro_chart as pro
 
@@ -178,6 +178,28 @@ def context(db, uid: str, key: str, lang: str = "en") -> dict:
                               "fee_pct": p["fee_pct"].get(kind, 0.0), "fees_known": kind in p["fee_pct"], "note": i18n.t(p["note"]) if p["min_stop_pct"].get(kind) or code != "etoro" else "",
                               "cash": (account["platforms"].get(code) or {}).get("cash")})
         name, symbol = _names(db, asset_type, aid, account)
+        # 🧪 The eToro demo account, for a sign-in that passed two-step: its own money, risk, positions and orders
+        # (etoro_demo.ticket_state), so the ticket can be tried end to end with demo money (21 Dec 2026).
+        demo_state = None
+        if demo:
+            from service import etoro_demo
+
+            try:
+                demo_state = etoro_demo.ticket_state(uid, symbol, kind)
+            except etoro_demo.LabError as exc:
+                demo_state = None if str(exc).startswith("no_key") else {"connected": False, "why": str(exc).split("|")[0]}
+            except Exception:     # noqa: BLE001
+                demo_state = {"connected": False, "why": "unreachable"}
+        if demo_state is not None:
+            e = PLATFORMS["etoro"]
+            platforms.insert(0, {"code": "etoro_demo", "name": i18n.t("eToro demo"), "connected": bool(demo_state.get("connected")),
+                                 "can_short": True, "orders": "send" if demo_state.get("instrument") else None,
+                                 "min_stop_pct": e["min_stop_pct"].get(kind, 0.0), "fee_pct": e["fee_pct"].get(kind, 0.0),
+                                 "fees_known": kind in e["fee_pct"],
+                                 "note": i18n.t("Demo money: orders really go to your eToro demo account.") if demo_state.get("instrument")
+                                 else i18n.t("This asset wasn't found on eToro, so it can't be sent to the demo.") if demo_state.get("connected")
+                                 else i18n.t("The demo account couldn't be reached: check its key in Admin › eToro demo lab."),
+                                 "cash": demo_state.get("cash")})
         cap = _num(settings.get("trade_capital"))
         pick = (settings.get("trade_platforms") or {}).get(kind) if isinstance(settings.get("trade_platforms"), dict) else None
         return {"ok": True, "key": key, "kind": kind, "symbol": symbol, "name": name, "logo": row.get("logo_url") or "",
@@ -187,8 +209,36 @@ def context(db, uid: str, key: str, lang: str = "en") -> dict:
                 "styles": ladder.get("styles"), "stop_beyond": ladder.get("stop_beyond"), "fib_sets": ladder.get("fib_sets"),
                 "fib_stop_beyond": ladder.get("fib_stop_beyond"), "chart": chart,
                 "readings": {k: _num(fields.get(k)) for k in ("trend", "stretch", "flow", "atr_pct", "change_1d")},
-                "events": _events(asset_type, aid, kind, now), "account": account, "platforms": platforms,
+                "events": _events(asset_type, aid, kind, now), "account": account, "platforms": platforms, "demo": demo_state,
                 "risk_levels": RISK, "limits": LIMITS,
                 "settings": {"risk": settings.get("trade_risk") if settings.get("trade_risk") in RISK else "balanced",
                              "capital": cap if cap and cap > 0 else None,
                              "platform": pick if pick in PLATFORMS else None}}
+
+
+def _kind_of(key: str) -> str:
+    kind_word, _, aid = key.partition("|")
+    return _kind("Crypto" if kind_word == "Crypto" else "Stock", aid)
+
+
+def send_demo(db, uid: str, key: str, plan: dict) -> dict:
+    """🧪 Send a ticket's plan to the member's eToro demo account (etoro_demo.send_plan checks every number again,
+    against today's price from the same ladder engine the ticket used)."""
+    from service import etoro_demo
+    from service import pro_chart as pro
+
+    kind_word, _, aid = key.partition("|")
+    asset_type = "Crypto" if kind_word == "Crypto" else "Stock"
+    ladder = pro.ladder(db, asset_type, aid, "1D", "3M")
+    if not ladder.get("ok"):
+        raise etoro_demo.LabError("no_price", 503)
+    _, symbol = _names(db, asset_type, aid, {})
+    return etoro_demo.send_plan(uid, plan, float(ladder["price"]), symbol, _kind_of(key))
+
+
+def move_demo(db, uid: str, key: str, position_id: int, stop: float) -> dict:
+    from service import etoro_demo
+
+    kind_word, _, aid = key.partition("|")
+    _, symbol = _names(db, "Crypto" if kind_word == "Crypto" else "Stock", aid, {})
+    return etoro_demo.move_closer(uid, position_id, stop, symbol, _kind_of(key))

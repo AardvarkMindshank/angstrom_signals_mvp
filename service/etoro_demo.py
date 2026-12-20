@@ -16,6 +16,7 @@ import json
 import math
 import os
 import uuid
+from datetime import datetime, timezone
 
 import requests
 
@@ -29,7 +30,11 @@ DEMO_PATHS = {
     "close": "/v1/trading/execution/demo/market-close-orders/positions/{id}",
 }
 SEARCH = "/v1/market-data/search"          # market data: no account involved
+INSTRUMENTS = "/v1/market-data/instruments"  # market data: names and types of instruments
+RATES = "/v1/market-data/instruments/rates"  # market data: eToro's live bid and ask
+TYPES = "/v1/market-data/instrument-types"   # market data: what each instrument type is called
 TIMEOUT = 30
+READ_TIMEOUT = 12                            # reads give up sooner, so a page never waits long on eToro
 MAX_LEVERAGE = 5                             # security review, 19 Dec 2026 (eToro allows far more)
 
 
@@ -117,7 +122,7 @@ def settle(row_id: int, user_id: str, action: str, *, status=None, reply=None, o
 
 def _call(method: str, path: str, keys: dict, *, body: dict | None = None, params: dict | None = None,
           request_id: str | None = None) -> tuple[int, object, str]:
-    if path != SEARCH and "/demo/" not in path:              # the guard: demo only, whatever the caller asks
+    if path not in (SEARCH, INSTRUMENTS, RATES, TYPES) and "/demo/" not in path:   # the guard: demo only, whatever the caller asks
         raise LabError("demo_only", 400)
     rid = request_id or str(uuid.uuid4())
     headers = {"x-request-id": rid, "x-api-key": keys["api_key"], "x-user-key": keys["user_key"],
@@ -125,7 +130,8 @@ def _call(method: str, path: str, keys: dict, *, body: dict | None = None, param
     if body is not None:
         headers["Content-Type"] = "application/json"
     try:
-        r = requests.request(method, BASE + path, headers=headers, json=body, params=params or None, timeout=TIMEOUT)
+        r = requests.request(method, BASE + path, headers=headers, json=body, params=params or None,
+                             timeout=READ_TIMEOUT if method == "GET" else TIMEOUT)
     except requests.RequestException as exc:
         raise LabError("unreachable", 502) from exc
     try:
@@ -346,3 +352,334 @@ def _touch(user_id: str, status: int) -> None:
             .eq("user_id", user_id).execute()
     except Exception:
         pass
+
+
+# ---- 🎫 the trade ticket on the demo account (21 Dec 2026, Angus: test the ticket end to end on the demo) -------------
+
+TICKET_MAX_ORDERS = 5
+MIN_ORDER_USD = 10.0           # eToro's smallest order
+
+
+def instrument_for(user_id: str, symbol: str, kind: str | None = None) -> dict | None:
+    """eToro's instrument for one of our symbols: an exact symbol match only (never a guess from a fuzzy result), and
+    of the right kind when it is given (a coin must be eToro's crypto type, anything else must not be: one symbol can
+    name a coin and a share)."""
+    sym = str(symbol or "").strip().upper()[:20]
+    if not sym:
+        return None
+    hits = [it for it in search(user_id, sym) if str(it.get("symbol") or "").upper() == sym and it.get("id")]
+    if kind and hits:
+        types = _types(keys_for(user_id), [it["id"] for it in hits])
+        if any(int(it["id"]) not in types for it in hits):
+            return None                                   # the kind can't be checked: refuse rather than guess
+        hits = [it for it in hits if (types.get(int(it["id"])) == "crypto") == (kind == "crypto")]
+    if not hits:
+        return None
+    return {"id": int(hits[0]["id"]), "symbol": sym, "name": hits[0].get("name") or sym}
+
+
+def live_rate(user_id: str, instrument_id: int) -> dict | None:
+    """eToro's own live price for one instrument: {"bid", "ask", "at"}. A buy fills at the ask, a sell at the bid."""
+    status, data, _ = _call("GET", RATES, keys_for(user_id), params={"instrumentIds": str(int(instrument_id))})
+    if status != 200:
+        return None
+    for r in (data or {}).get("rates") or []:
+        if isinstance(r, dict) and int(r.get("instrumentID") or 0) == int(instrument_id):
+            bid, ask = _num(r.get("bid"), "bid", 0), _num(r.get("ask"), "ask", 0)
+            if bid and ask:
+                return {"bid": bid, "ask": ask, "at": r.get("date")}
+    return None
+
+
+def _types(keys: dict, ids) -> dict[int, str]:
+    """Instrument id -> "crypto" or "other" for the demo positions, for the crypto risk limit (eToro type 10)."""
+    ids = sorted({int(i) for i in ids if i is not None})
+    if not ids:
+        return {}
+    status, data, _ = _call("GET", INSTRUMENTS, keys, params={"instrumentIds": ",".join(map(str, ids[:50]))})
+    if status != 200:
+        return {}
+    out = {}
+    for it in (data or {}).get("instrumentDisplayDatas") or []:
+        if isinstance(it, dict) and it.get("instrumentID") is not None:
+            out[int(it["instrumentID"])] = "crypto" if int(it.get("instrumentTypeID") or 0) == 10 else "other"
+    return out
+
+
+_STATE: dict = {}
+STATE_SECONDS = 45          # a ticket that reloads within this reuses the answer (eToro's rate limit, 21 Dec 2026)
+
+
+def ticket_state(user_id: str, symbol: str, kind: str | None = None, fresh: bool = False) -> dict:
+    """What the ticket needs from the demo account: its money, the open risk of every demo position, the positions
+    and pending orders in this asset, and eToro's instrument for it. Same shape as the real account's (trade_ticket).
+    Kept for 45 seconds per member and asset, unless fresh (after an order, a close or a change)."""
+    import time
+
+    k = (user_id, str(symbol).upper(), kind)
+    hit = _STATE.get(k)
+    if hit and not fresh and time.time() - hit[0] < STATE_SECONDS:
+        return hit[1]
+    got = _ticket_state(user_id, symbol, kind)
+    if len(_STATE) > 500:
+        _STATE.clear()
+    _STATE[k] = (time.time(), got)
+    return got
+
+
+def _ticket_state(user_id: str, symbol: str, kind: str | None) -> dict:
+    import tradelog
+
+    keys = keys_for(user_id)
+    inst = instrument_for(user_id, symbol, kind)
+    pf = portfolio(user_id)
+    positions = [p for p in pf["positions"] if isinstance(p, dict)]
+    types = _types(keys, [p.get("instrumentID") for p in positions] + [o.get("instrumentID") or o.get("instrumentId")
+                                                                        for o in pf["orders"] if isinstance(o, dict)])
+    pairs = [(p, tradelog.etoro_open_positions([p])) for p in positions]
+    pairs = [(p, got[0]) for p, got in pairs if got]
+    rows = [r for _, r in pairs]
+    risk = {"total": 0.0, "crypto": 0.0, "no_stop": 0}
+    for p, r in pairs:
+        cur, stop, units = r["current_price"], r["stop_loss"], r["units"] or 0
+        if cur and stop:
+            loss = max(0.0, units * ((cur - stop) if r["direction"] != "short" else (stop - cur)))
+        else:
+            risk["no_stop"] += 1
+            loss = r["value_usd"] or 0
+        risk["total"] += loss
+        if types.get(int(p.get("instrumentID") or 0)) == "crypto":
+            risk["crypto"] += loss
+    # Orders still waiting carry risk once they fill (their amount over the move to their safety exit), and their
+    # money is set aside: count both (trader review, 21 Dec 2026). Which eToro list holds them, and whether the free
+    # cash already leaves them out, is checked on the demo.
+    waiting = [o for o in pf["orders"] if isinstance(o, dict)]
+    held = 0.0
+    for o in waiting:
+        amt, at, sl = tradelog._num(o.get("amount")) or 0, tradelog._num(o.get("rate") or o.get("triggerRate")), tradelog._num(o.get("stopLossRate"))
+        held += amt
+        loss = amt / at * abs(at - sl) if at and sl and sl > at * 0.02 else amt
+        risk["total"] += loss
+        if types.get(int(o.get("instrumentID") or o.get("instrumentId") or 0)) == "crypto":
+            risk["crypto"] += loss
+    if positions and not types:
+        risk["crypto_unknown"] = True
+    value = sum(r["value_usd"] or 0 for r in rows) + held
+    cash = tradelog._num(pf.get("credit")) or 0
+    iid = str(inst["id"]) if inst else None
+    holding = [{"direction": r["direction"], "entry": r["entry_price"], "units": r["units"], "value": r["value_usd"],
+                "invested": r["invested_usd"], "pnl": r["pnl_usd"], "stop": r["stop_loss"], "leverage": r["leverage"],
+                "platform": "etoro_demo", "opened_at": r["opened_at"], "position_id": r["position_id"],
+                "instrument_id": r["instrument_id"], "current": r["current_price"],
+                "target": tradelog._num(next((p.get("takeProfitRate") for p in positions
+                                              if str(p.get("positionID")) == r["position_id"]), None))}
+               for r in rows if iid and r["instrument_id"] == iid]
+    orders = []
+    for o in pf["orders"]:
+        if not isinstance(o, dict) or not iid or str(o.get("instrumentID") or o.get("instrumentId")) != iid:
+            continue
+        orders.append({"order_id": o.get("orderID") or o.get("orderId"), "side": "short" if o.get("isBuy") is False else "long",
+                       "amount": tradelog._num(o.get("amount")), "price": tradelog._num(o.get("rate") or o.get("triggerRate")),
+                       "stop": tradelog._num(o.get("stopLossRate")), "target": tradelog._num(o.get("takeProfitRate")),
+                       "at": o.get("openDateTime") or o.get("lastUpdate")})
+    live = None
+    if inst:
+        try:
+            live = live_rate(user_id, inst["id"])
+        except LabError:
+            live = None
+    from datetime import datetime, timezone
+
+    return {"connected": True, "instrument": inst, "live": live, "read_at": datetime.now(timezone.utc).isoformat(), "capital": round(value + cash, 2), "cash": round(cash, 2),
+            "risk_usd": {k: round(v, 2) if isinstance(v, float) else v for k, v in risk.items()},
+            "holding": holding, "orders": orders}
+
+
+RISK_MAX_PCT = 2.0 * 1.15     # the boldest risk setting (2% of capital), with room for costs
+TOTAL_RISK_MAX_PCT = 5.0      # every open position's loss at its safety exit, together (trade.md section 5)
+MARKET_BAND = 0.01            # an order sent at market must be within 1% of today's price
+CLUSTER_RISK_MAX_PCT = 3.0    # crypto, together
+POSITION_MAX_PCT = 20.0       # one position's value, of capital
+LIVE_MAX_AGE = 600            # eToro's quote must be under 10 minutes old (shares when the market is shut: not live)
+
+
+def _strict_rid(v) -> str:
+    """The page's own request ID, required: a made-up one would let a retry open the same order twice."""
+    try:
+        return str(uuid.UUID(str(v)))
+    except (TypeError, ValueError) as exc:
+        raise LabError("bad_request_id") from exc
+
+
+def _tick(x: float | None) -> float | None:
+    """A price rounded the way eToro quotes it (QA, 21 Dec 2026: 53025.50000000001 may be refused)."""
+    if not x:
+        return x
+    return round(x, 2 if x >= 100 else 4 if x >= 1 else 8)
+
+
+def _leg_id(rid: str, leg: str) -> str:
+    """A stable request ID for each part of a split order, so a resend reuses the same IDs."""
+    return str(uuid.uuid5(uuid.UUID(rid), leg))
+
+
+def _prior(user_id: str, rid: str):
+    """How an earlier open with this request ID ended: None (never sent), "sent" (accepted, or the answer unknown),
+    or "refused" (eToro answered with a refusal, so nothing was placed)."""
+    try:
+        rows = (_db().table("demo_trade_actions").select("status").eq("user_id", user_id).eq("request_id", rid)
+                .eq("action", "open").limit(1).execute().data or [])
+    except Exception as exc:
+        raise LabError("not_recorded", 503) from exc
+    if not rows:
+        return None
+    st = rows[0].get("status")
+    return "refused" if isinstance(st, int) and 400 <= st < 500 else "sent"
+
+
+def _fresh_id(user_id: str, rid: str, leg: str) -> tuple[str, bool]:
+    """The request ID to send this part under, and whether it was already sent: the same ID again (never sent
+    twice), or, after eToro clearly refused it, the next retry ID (up to three retries)."""
+    for n in range(4):
+        cand = rid if (leg == "all" and n == 0) else _leg_id(rid, leg if n == 0 else f"{leg}:{n}")
+        seen = _prior(user_id, cand)
+        if seen is None:
+            return cand, False
+        if seen == "sent":
+            return cand, True
+    raise LabError("too_many_retries")
+
+
+def send_plan(user_id: str, plan: dict, price: float, symbol: str, kind: str | None = None) -> dict:
+    """Send a ticket's entry orders to the demo account. Every number is checked here, whatever the page sent
+    (security and trader reviews, 21 Dec 2026):
+    - the side; 1 to 5 orders; each with the page's own request ID;
+    - prices against eToro's own live price (the ask for a buy, the bid for a short), or today's close when eToro
+      gives none: each price within half of it; an order at or past it goes at market, and must be within 1% of it;
+    - each safety exit past its order's price and the live price, no more than half the price away; a take profit
+      on the other side of both;
+    - the loss at the safety exits within the boldest risk setting of the demo capital, and the demo account's open
+      risk (waiting orders included) within the 5% total; the total within the demo cash; no leverage;
+    - no new orders while orders in this asset are still waiting, unless the member said so (plan["more"]).
+    eToro can't sell part of a position at a price, so each order is sent as two: a third with take profit 1 and
+    two thirds without (they trail by hand), unless a part would be under eToro's $10, when it goes whole. Each part
+    is claimed with its own stable request ID before it is sent, so a resend never opens it twice."""
+    side = plan.get("side")
+    if side not in ("long", "short"):
+        raise LabError("bad_side")
+    orders = plan.get("orders") or []
+    if not isinstance(orders, list) or not 1 <= len(orders) <= TICKET_MAX_ORDERS:
+        raise LabError("bad_orders")
+    st = ticket_state(user_id, symbol, kind, fresh=True)
+    inst = st.get("instrument")
+    if not inst:
+        raise LabError("no_instrument")
+    live = st.get("live") or {}
+    fresh_quote = False
+    try:
+        when = datetime.fromisoformat(str(live.get("at")).replace("Z", "+00:00")) if live.get("at") else None
+        fresh_quote = bool(when and (datetime.now(timezone.utc) - when).total_seconds() < LIVE_MAX_AGE)
+    except ValueError:
+        fresh_quote = False
+    quote = (live.get("ask") if side == "long" else live.get("bid")) if fresh_quote else None
+    ref = quote or price                              # waiting orders may be checked against today's close
+    if not (ref and math.isfinite(ref) and ref > 0):
+        raise LabError("no_price", 503)
+    sign = 1 if side == "long" else -1
+    clean = []
+    for o in orders:
+        o = o or {}
+        p = _num(o.get("price"), "price", ref * 0.5, ref * 1.5)
+        amt = _num(o.get("amount"), "amount", MIN_ORDER_USD)
+        stop = _num(o.get("stop"), "stop", 0)
+        tp = _num(o.get("target"), "target", 0)
+        if not p or not amt:
+            raise LabError("bad_price")
+        at_market = sign * (p - ref) >= -ref * 0.001
+        if at_market and not quote:
+            raise LabError("no_live_price", 503)          # a market order needs eToro's own price now (security, 21 Dec)
+        if at_market and abs(p / ref - 1) > MARKET_BAND:
+            raise LabError("bad_price")                   # past the live price by more than 1%: plan again
+        if not stop or sign * (p - stop) <= 0 or sign * (ref - stop) <= 0 or abs(p - stop) / p > 0.5:
+            raise LabError("bad_stop")
+        if tp and (sign * (tp - p) <= 0 or sign * (tp - ref) <= 0):
+            raise LabError("bad_target")
+        clean.append({"price": _tick(ref if at_market else p), "amount": round(amt, 2), "stop": _tick(stop), "target": _tick(tp),
+                      "market": at_market, "rid": _strict_rid(o.get("requestId"))})
+    if len({o["rid"] for o in clean}) != len(clean):
+        raise LabError("bad_request_id")
+    if st.get("orders") and not plan.get("more"):
+        raise LabError("orders_waiting", 409)
+    if sum(o["amount"] for o in clean) > (st.get("cash") or 0) + 0.01:
+        raise LabError("over_cash")
+    capital = st.get("capital") or 0
+    loss = sum(o["amount"] / o["price"] * abs(o["price"] - o["stop"]) for o in clean)
+    if not capital or loss / capital * 100 > RISK_MAX_PCT:
+        raise LabError("over_risk")
+    if ((st.get("risk_usd") or {}).get("total", 0) + loss) / capital * 100 > TOTAL_RISK_MAX_PCT:
+        raise LabError("over_limit")
+    if kind == "crypto" and ((st.get("risk_usd") or {}).get("crypto", 0) + loss) / capital * 100 > CLUSTER_RISK_MAX_PCT:
+        raise LabError("over_limit")                      # crypto moves together: 3% for all of it
+    if sum(o["amount"] for o in clean) / capital * 100 > POSITION_MAX_PCT + 0.5:
+        raise LabError("over_size")
+    out = []
+    stop_all = False
+    for i, o in enumerate(clean):
+        third = round(o["amount"] / 3, 2)
+        legs = ([("tp", third, o["target"]), ("rest", round(o["amount"] - third, 2), None)]
+                if o["target"] and third >= MIN_ORDER_USD else [("all", o["amount"], o["target"] or None)])
+        res = {"n": i + 1, "ok": True, "legs": []}
+        for leg, amt, tp in legs:
+            if stop_all:
+                res["ok"] = False
+                res["legs"].append({"leg": leg, "ok": False, "error": "not_sent"})
+                continue
+            rid, done = _fresh_id(user_id, o["rid"], leg)
+            if done:                                     # this part went before: never send it again
+                res["legs"].append({"leg": leg, "ok": True, "again": True, "check": True})
+                continue
+            ask = {"transaction": "buy" if side == "long" else "sell", "instrumentId": inst["id"], "amount": amt,
+                   "leverage": 1, "orderType": "mkt" if o["market"] else "mit", "triggerRate": None if o["market"] else o["price"],
+                   "stopLossRate": o["stop"], "takeProfitRate": tp, "symbol": inst["symbol"], "requestId": rid,
+                   "note": f"trade ticket · order {i + 1} of {len(clean)} · {leg}"}
+            try:
+                got = place(user_id, ask)
+                ok = got["status"] < 400
+                res["legs"].append({"leg": leg, "ok": ok, "refused": not ok, "said": "" if ok else _said(got["reply"])})
+            except LabError as exc:
+                row = {"leg": leg, "ok": False, "error": str(exc)}
+                if str(exc) == "already_sent":           # sent before: say whether eToro has it
+                    try:
+                        found = lookup_reference(user_id, rid).get("reply") or {}
+                        row.update(ok=bool(found.get("orderId") or found.get("orders") or found.get("positions")))
+                    except LabError:
+                        pass
+                res["legs"].append(row)
+                if str(exc) == "unreachable":
+                    row["check"] = True                   # it may have gone through: look on eToro before sending again
+                if str(exc) == "not_recorded" or exc.status in (401, 429, 502, 503):
+                    stop_all = True                      # the account or eToro is refusing: send no more
+            res["ok"] = res["ok"] and res["legs"][-1]["ok"]
+        res["refused"] = any(l.get("refused") for l in res["legs"]) and not any(l["ok"] for l in res["legs"])
+        out.append(res)
+    _STATE.pop((user_id, str(symbol).upper(), kind), None)
+    return {"instrument": inst, "orders": out}
+
+
+def move_closer(user_id: str, position_id: int, stop: float, symbol: str, kind: str | None = None) -> dict:
+    """Move a demo position's safety exit closer, never further away (checked here against eToro's own position and
+    its current price, whatever the page sent)."""
+    import tradelog
+
+    stop = _num(stop, "stop", 0)
+    pos = next((p for p in portfolio(user_id)["positions"] if isinstance(p, dict)
+                and str(p.get("positionID")) == str(int(position_id))), None)
+    if not pos or not stop:
+        raise LabError("bad_position")
+    row = tradelog.etoro_open_positions([pos])[0]
+    cur, old, short = row["current_price"], row["stop_loss"], row["direction"] == "short"
+    if not cur or (short and not (stop > cur and (not old or stop < old))) or (not short and not (stop < cur and (not old or stop > old))):
+        raise LabError("not_closer")
+    got = edit(user_id, int(position_id), {"stopLossRate": stop, "instrumentId": pos.get("instrumentID"), "symbol": symbol})
+    _STATE.pop((user_id, str(symbol).upper(), kind), None)
+    return got

@@ -200,3 +200,111 @@ def test_leverage_is_capped(monkeypatch):
     with pytest.raises(lab.LabError) as e:
         lab.place("u", {**ORDER, "leverage": lab.MAX_LEVERAGE + 1})
     assert str(e.value) == "bad_leverage" and not calls
+
+
+# ---- 🎫 the trade ticket on the demo (send_plan, ticket_state) ----------------------------------------------------
+
+RID = "11111111-1111-4111-8111-111111111111"
+
+
+def _now_quote(bid, ask):
+    from datetime import datetime, timezone
+    return {"bid": bid, "ask": ask, "at": datetime.now(timezone.utc).isoformat()}
+
+
+def _plan_env(monkeypatch, cash=10000.0, capital=100000.0, risk=0.0, waiting=None, live="now", prior=None):
+    placed = []
+    live = _now_quote(99.9, 100.1) if live == "now" else live
+    st = {"instrument": {"id": 100000, "symbol": "BTC", "name": "Bitcoin"}, "live": live, "cash": cash, "capital": capital,
+          "risk_usd": {"total": risk}, "orders": waiting or []}
+    monkeypatch.setattr(lab, "ticket_state", lambda uid, sym, kind=None, fresh=False: st)
+    monkeypatch.setattr(lab, "_prior", lambda uid, rid: (prior or {}).get(rid))
+    monkeypatch.setattr(lab, "place", lambda uid, ask: placed.append(ask) or {"status": 200, "reply": {}, "requestId": ask["requestId"]})
+    return placed
+
+
+def _o(**kw):
+    import uuid as _u
+    return {"price": 95, "amount": 300, "stop": 85, "target": 120, "requestId": str(_u.uuid4()), **kw}
+
+
+def test_the_ticket_plan_is_checked_again_on_the_server(monkeypatch):
+    placed = _plan_env(monkeypatch)
+    for bad, why in [(_o(stop=99), "bad_stop"), (_o(target=90), "bad_target"), (_o(price=40), "bad_price"),
+                     (_o(amount=5), "bad_amount"), (_o(price=float("inf")), "bad_price"), (_o(stop=40), "bad_stop"),
+                     (_o(price=104, stop=96), "bad_price"),          # a buy 4% above the market: plan again
+                     (_o(requestId=""), "bad_request_id")]:
+        with pytest.raises(lab.LabError) as e:
+            lab.send_plan("u", {"side": "long", "orders": [bad]}, 100.0, "BTC")
+        assert str(e.value) == why, why
+    with pytest.raises(lab.LabError) as e:
+        lab.send_plan("u", {"side": "long", "orders": [_o()] * 6}, 100.0, "BTC")
+    assert str(e.value) == "bad_orders"
+    with pytest.raises(lab.LabError) as e:                                         # more than the demo cash
+        lab.send_plan("u", {"side": "long", "orders": [_o(amount=6000), _o(amount=6000)]}, 100.0, "BTC")
+    assert str(e.value) == "over_cash"
+    assert placed == []                                                             # nothing sent on any refusal
+
+
+def test_the_server_keeps_the_risk_limits(monkeypatch):
+    _plan_env(monkeypatch, capital=10000.0)
+    with pytest.raises(lab.LabError) as e:                    # 3000 × 10/95 ≈ 316 lost = 3.2% of 10,000
+        lab.send_plan("u", {"side": "long", "orders": [_o(amount=3000)]}, 100.0, "BTC")
+    assert str(e.value) == "over_risk"
+    _plan_env(monkeypatch, capital=10000.0, risk=450.0)
+    with pytest.raises(lab.LabError) as e:                    # 450 open + 105 = 5.6% > 5%
+        lab.send_plan("u", {"side": "long", "orders": [_o(amount=1000)]}, 100.0, "BTC")
+    assert str(e.value) == "over_limit"
+    _plan_env(monkeypatch, waiting=[{"order_id": 1}])
+    with pytest.raises(lab.LabError) as e:
+        lab.send_plan("u", {"side": "long", "orders": [_o()]}, 100.0, "BTC")
+    assert str(e.value) == "orders_waiting"
+    _plan_env(monkeypatch, live={"bid": 99.9, "ask": 100.1, "at": "2026-01-01T00:00:00Z"})   # an old quote isn't live
+    with pytest.raises(lab.LabError) as e:
+        lab.send_plan("u", {"side": "long", "orders": [_o(price=100, stop=90)]}, 100.0, "BTC")
+    assert str(e.value) == "no_live_price"
+    _plan_env(monkeypatch, cash=50000.0)
+    with pytest.raises(lab.LabError) as e:                    # a quarter of capital in one position
+        lab.send_plan("u", {"side": "long", "orders": [_o(amount=25000, stop=94)]}, 100.0, "BTC")
+    assert str(e.value) == "over_size"
+    assert lab.send_plan("u", {"side": "long", "orders": [_o()], "more": True}, 100.0, "BTC")["orders"][0]["ok"]
+
+
+def test_the_ticket_splits_each_order_for_take_profit_1_and_uses_the_live_price(monkeypatch):
+    placed = _plan_env(monkeypatch, live=_now_quote(99.5, 100.5))
+    got = lab.send_plan("u", {"side": "long", "orders": [_o(price=100.4, amount=300, stop=88, requestId=RID), _o(amount=20)]}, 97.0, "BTC")
+    assert [o["ok"] for o in got["orders"]] == [True, True]
+    a, b, c = placed
+    assert a["orderType"] == "mkt" and a["triggerRate"] is None                    # at eToro's ask: at market
+    assert a["amount"] == 100 and a["takeProfitRate"] == 120 and b["amount"] == 200 and b["takeProfitRate"] is None
+    assert a["stopLossRate"] == b["stopLossRate"] == 88 and a["leverage"] == 1
+    assert a["requestId"] != RID and len({a["requestId"], b["requestId"]}) == 2    # a stable ID for each part
+    assert c["orderType"] == "mit" and c["triggerRate"] == 95 and c["amount"] == 20 and c["takeProfitRate"] == 120  # under $30: whole
+    again = []
+    _plan_env(monkeypatch, live=_now_quote(99.5, 100.5), prior={a["requestId"]: "sent", b["requestId"]: "refused"})
+    monkeypatch.setattr(lab, "place", lambda uid, ask: again.append(ask) or {"status": 200, "reply": {}, "requestId": ask["requestId"]})
+    lab.send_plan("u", {"side": "long", "orders": [_o(price=100.4, amount=300, stop=88, requestId=RID)], "more": True}, 97.0, "BTC")
+    assert [x["amount"] for x in again] == [200] and again[0]["requestId"] not in (a["requestId"], b["requestId"])  # only the refused part, new ID
+    _plan_env(monkeypatch, live=_now_quote(99.5, 100.5))
+    short = lab.send_plan("u", {"side": "short", "orders": [_o(price=105, amount=50, stop=115, target=None)]}, 100.0, "BTC")
+    assert short["orders"][0]["ok"]
+
+
+def test_the_ticket_reads_the_demo_account(monkeypatch):
+    monkeypatch.setattr(lab, "keys_for", lambda uid: {"api_key": "a", "user_key": "b"})
+    monkeypatch.setattr(lab, "instrument_for", lambda uid, sym, kind=None: {"id": 100000, "symbol": sym, "name": "Bitcoin"})
+    monkeypatch.setattr(lab, "live_rate", lambda uid, iid: {"bid": 104, "ask": 105, "at": None})
+    monkeypatch.setattr(lab, "_types", lambda keys, ids: {100000: "crypto", 1001: "other"})
+    monkeypatch.setattr(lab, "portfolio", lambda uid: {"credit": 500.0, "orders": [
+        {"orderID": 9, "instrumentID": 100000, "isBuy": True, "amount": 50, "rate": 90, "stopLossRate": 80}],
+        "positions": [
+            {"positionID": 1, "instrumentID": 100000, "isBuy": True, "openRate": 100, "units": 2, "amount": 200,
+             "stopLossRate": 90, "leverage": 1, "unrealizedPnL": {"pnL": 10, "closeRate": 105}},
+            {"positionID": 2, "instrumentID": 1001, "isBuy": True, "openRate": 50, "units": 2, "amount": 100,
+             "stopLossRate": 0.01, "leverage": 1, "unrealizedPnL": {"pnL": 0, "closeRate": 50}}]})
+    st = lab.ticket_state("u", "BTC", fresh=True)
+    assert st["capital"] == 860.0 and st["cash"] == 500.0                         # positions 310 + the waiting order 50 + cash
+    # 2×(105−90) + the no-stop one at its value + the waiting order's 50/90×10
+    assert st["risk_usd"] == {"total": 135.56, "crypto": 35.56, "no_stop": 1} and st["live"]["ask"] == 105
+    assert [h["position_id"] for h in st["holding"]] == ["1"] and st["holding"][0]["stop"] == 90
+    assert [o["order_id"] for o in st["orders"]] == [9]
