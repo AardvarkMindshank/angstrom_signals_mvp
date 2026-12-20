@@ -2,6 +2,14 @@
  "_about": "Self-healing fixes (9 Dec 2026, Angus: the app's data heals itself; a note per fix in Admin › System, no emails). Newest first. Written by the daily admin check (and by hand) when something the automatic repair couldn't fix is fixed in the code. Public repository: market data and code only, never member details.",
  "fixes": [
   {
+   "date": "2026-12-20",
+   "area": "Prices",
+   "what": "Cocoa (CC=F) stopped updating after Friday's close (18 Dec): its saved price was a day and a half old, and its daily chart showed a single candle.",
+   "cause": "Yahoo had just switched its continuous cocoa price from the March to the May contract, and since then its daily price list for cocoa has held only one day, whatever period is asked for. Its hourly prices were complete. With one day, the refresh rightly refused to save, so the old (March contract) prices stayed.",
+   "fix": "When a futures market's daily list from Yahoo is that short, the daily prices are now put together from Yahoo's hourly prices (about two years of them; each trading day runs 18:00 to 17:00 New York time). Cocoa's prices were saved again at once and now follow the May contract, as Yahoo's own price does (Friday's close 5,658). Yahoo's daily list is used again as soon as it is complete.",
+   "commit": "eafd44b"
+  },
+  {
    "date": "2026-12-17",
    "area": "Market overview",
    "what": "The Crypto market cap and Bitcoin share cards could disappear from the market overview for about 20 minutes at a time (four times this morning).",
