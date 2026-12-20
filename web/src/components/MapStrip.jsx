@@ -3,6 +3,7 @@ import Icon from "./Icon.jsx";
 import { T, lang } from "../lib/i18n.js";
 import { call } from "../lib/service.js";
 import { onFocus, openFromMap, readFocus } from "../lib/mapfocus.js";
+import { MARKETS, marketLabel, marketIcon } from "../lib/markets.js";
 
 // 🗺️ The signal map along the bottom of Canvas (Angus, 19 Dec 2026: "will transform the usability of Canvas").
 // Wide screens: a strip that stays at the bottom of every Canvas section. Closed, it shows the open item's chain on
@@ -15,12 +16,41 @@ const KEY = "mn_canvas_map";
 const readPrefs = () => { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { return {}; } };
 const savePrefs = (p) => { try { localStorage.setItem(KEY, JSON.stringify({ ...readPrefs(), ...p })); } catch (e) { /* private window */ } };
 
+// 🎨 Categories (Angus, 20 Dec 2026: colour, a key and filters): one colour each, the same in every column. A signal has
+// its own; a Group, Set or funnel shows a dot for each category it is built from. No red or green: they mean up and down.
+const CATS = [["trend", () => T("Trend"), "var(--t-blue)"], ["momentum", () => T("Momentum"), "var(--t-purple)"],
+  ["volume", () => T("Volume"), "var(--t-teal)"], ["structure", () => T("Structure"), "var(--t-orange)"],
+  ["regime", () => T("Regime"), "var(--t-slate)"], ["positioning", () => T("Positioning"), "var(--t-pink)"],
+  ["news", () => T("News & company"), "var(--t-gold)"]];
+const CAT_OF = { Trend: "trend", Momentum: "momentum", Volume: "volume", Structure: "structure", Regime: "regime", Positioning: "positioning",
+  Sentiment: "news", News: "news", Company: "news" };
+const catHelp = () => ({ trend: T("Which way price is heading, and how strongly"), momentum: T("How fast price is moving, and whether it is speeding up or tiring"),
+  volume: T("How much trading backs the move"), structure: T("Price levels: support, resistance, highs, lows and breakouts"),
+  regime: T("Whether the market is trending or ranging, calm or wild"), positioning: T("How traders are placed: funding, open interest, options"),
+  news: T("News, sentiment and company events") });
 let cache = null;
 const loadMap = () => (cache = cache || call(`/lattice/map?lang=${lang}`).then((d) => {
   const byId = {}, ups = {}, downs = {};
   [...d.signals, ...d.groups, ...d.sets, ...d.funnels].forEach((n) => { byId[n.id] = n; });
   d.edges.forEach(([a, b]) => { (downs[a] = downs[a] || []).push(b); (ups[b] = ups[b] || []).push(a); });
-  return { ...d, byId, ups, downs };
+  // each item's categories: its signals' categories, found by walking up to them
+  const cats = {};
+  const catsOf = (id) => {
+    if (cats[id]) return cats[id];
+    const n = byId[id];
+    if (id.startsWith("s:")) return (cats[id] = [CAT_OF[n && n.cat] || "trend"]);
+    cats[id] = [];
+    const got = new Set();
+    (ups[id] || []).forEach((u) => catsOf(u).forEach((c) => got.add(c)));
+    return (cats[id] = CATS.map(([k]) => k).filter((k) => got.has(k)));
+  };
+  // the markets each works in: a Group's or Set's fit (no reason = works); a funnel's market; signals fit all
+  const fits = {};
+  Object.values(byId).forEach((n) => {
+    fits[n.id] = n.market ? [n.market] : MARKETS.filter((m, i) => !(n.fit || [])[i]);
+    catsOf(n.id);
+  });
+  return { ...d, byId, ups, downs, cats, fits };
 }).catch((e) => { cache = null; throw e; }));
 
 // The chain around what is open: everything it is built from, and everything built on it
@@ -46,6 +76,43 @@ function chainOf(M, focus) {
   const edges = M.edges.filter(([a, b]) => keep.has(a) && keep.has(b));
   if (centre === "me") (focus.up || []).forEach((u) => { if (typeof u === "string" && M.byId[u]) edges.push([u, "me"]); });
   return { centre, keep, own, edges };
+}
+
+// The coloured dots in front of a name: its categories
+function Dots({ M, id }) {
+  const c = (M.cats && M.cats[id]) || [];
+  if (!c.length) return null;
+  return <span className="mapdots" aria-hidden="true">{c.map((k) => <i key={k} style={{ background: CATS.find((x) => x[0] === k)[2] }} />)}</span>;
+}
+const catWords = (M, id) => ((M.cats && M.cats[id]) || []).map((k) => CATS.find((x) => x[0] === k)[1]()).join(", ");
+
+// Is an item faded by the filters? A category: it isn't built from it. A market: it doesn't work there.
+const dimmed = (M, id, f) => !!f && id !== "me" && ((f.cat && !((M.cats[id] || []).includes(f.cat))) || (f.mkt && !id.startsWith("s:") && !((M.fits[id] || []).includes(f.mkt))));
+
+// 🎨 The key: each category is also a filter (tap to keep only what is built from it, tap again for all), and the
+// markets (keep only what works there). Chosen filters are remembered in this browser.
+function Key({ f, setF }) {
+  return (
+    <div className="mapkey" role="group" aria-label={T("Colour key and filters")}>
+      {CATS.map(([k, name, col]) => (
+        <button key={k} type="button" className={"mapchip" + (f.cat === k ? " on" : "")} aria-pressed={f.cat === k}
+          title={catHelp()[k] + ". " + (f.cat === k ? T("Tap again to show all") : T("Tap to fade everything not built from it"))}
+          onClick={() => setF({ ...f, cat: f.cat === k ? "" : k })}><i style={{ background: col }} />{name()}</button>
+      ))}
+      <span className="mapkeysep" aria-hidden="true" />
+      {MARKETS.map((m) => (
+        <button key={m} type="button" className={"mapchip mkt" + (f.mkt === m ? " on" : "")} aria-pressed={f.mkt === m}
+          title={f.mkt === m ? T("Tap again to show all markets") : T("Fade what doesn't work in {market}", { market: marketLabel(m) })}
+          aria-label={marketLabel(m)} onClick={() => setF({ ...f, mkt: f.mkt === m ? "" : m })}><Icon n={marketIcon(m)} size={15} /></button>
+      ))}
+    </div>
+  );
+}
+
+function useFilters() {
+  const [f, setF] = useState(() => ({ cat: "", mkt: "", ...(readPrefs().filters || {}) }));
+  const set = (v) => { setF(v); savePrefs({ filters: v }); };
+  return [f, set];
 }
 
 function nameOf(M, id, focus) {
@@ -106,7 +173,7 @@ function Line({ M, focus, chain, onPick }) {
             <span className="mapcol">
               {shown.map(([id, n]) => (id
                 ? <button key={id} type="button" className={"mapnode" + (id === chain.centre ? " on" : "") + (level === 3 && id === chain.centre ? " fit" : "")} title={n}
-                  onClick={(e) => { e.stopPropagation(); onPick(id); }}>{n}</button>
+                  onClick={(e) => { e.stopPropagation(); onPick(id); }}><Dots M={M} id={id} />{n}</button>
                 : <span key={n} className="mapnode own" title={T("Yours: open it from the Open menu")}>{n}</span>))}
               {more > 0 && <span className="mapmore" title={names.slice(shown.length).map(([, n]) => n).join(", ")}>
                 {shown.length ? `+${more}` : `${title()} ${more}`}</span>}
@@ -119,12 +186,14 @@ function Line({ M, focus, chain, onPick }) {
 }
 
 // Columns of boxes with the links drawn between them
-function Board({ M, focus, chain, whole, onPick }) {
+function Board({ M, focus, chain, whole, onPick, f }) {
   const box = useRef(null);
   const [paths, setPaths] = useState([]);
   const ids = (p) => {
     const all = whole ? [...M.signals.filter((s) => s.used), ...M.groups, ...M.sets, ...M.funnels].map((n) => n.id) : [...chain.keep];
     const out = all.filter((id) => id !== "me" && id.startsWith(p));
+    // signals in bands of one colour: by category, in the key's order (the server's order within each)
+    if (p === "s:") { const rank = (id) => CATS.findIndex((c) => c[0] === (M.cats[id] || [])[0]); out.sort((a, b) => rank(a) - rank(b)); }
     if (chain && chain.centre === "me" && KIND_COL[focus.kind] === p) out.unshift("me");
     return out;
   };
@@ -139,7 +208,7 @@ function Board({ M, focus, chain, whole, onPick }) {
       setPaths(edges.filter(([a, b]) => at[a] && at[b]).map(([a, b]) => {
         const [, x1, y1] = at[a], [x2, , y2] = at[b], mid = (x1 + x2) / 2;
         const lit = chain && chain.keep.has(a) && chain.keep.has(b);
-        return [`${a}>${b}`, `M${x1},${y1} C${mid},${y1} ${mid},${y2} ${x2},${y2}`, lit];
+        return [`${a}>${b}`, `M${x1},${y1} C${mid},${y1} ${mid},${y2} ${x2},${y2}`, lit, dimmed(M, a, f) || dimmed(M, b, f)];
       }));
     };
     draw();
@@ -147,11 +216,11 @@ function Board({ M, focus, chain, whole, onPick }) {
     ro.observe(el);
     el.addEventListener("scroll", draw, { passive: true });
     return () => { ro.disconnect(); el.removeEventListener("scroll", draw); };
-  }, [M, chain, whole, focus]);
+  }, [M, chain, whole, focus, f]);
   return (
     <div className="mapboard" ref={box}>
       <svg className="maplinks" aria-hidden="true">
-        {paths.map(([k, d, lit], i) => <path key={k + i} d={d} className={lit ? "lit" : ""} />)}
+        {paths.map(([k, d, lit, dim], i) => <path key={k + i} d={d} className={[lit ? "lit" : "", dim ? "dim" : ""].join(" ").trim() || undefined} />)}
       </svg>
       {COLS.map(([p, icon, title]) => {
         const list = ids(p);
@@ -160,9 +229,9 @@ function Board({ M, focus, chain, whole, onPick }) {
           <div key={p} className="mapcolumn">
             <div className="maphead"><Icon n={icon} size={14} /> {title()} <span className="mapcount">{list.length + owns.length}</span></div>
             {list.map((id) => (
-              <button key={id} type="button" data-node={id} title={M.byId[id] ? [nameOf(M, id, focus), M.byId[id].question || M.byId[id].cat].filter(Boolean).join(" · ") : ""}
-                className={"mapnode" + (chain && id === chain.centre ? " on" : chain && chain.keep.has(id) ? " in" : "")}
-                onClick={() => onPick(id)}>{nameOf(M, id, focus)}</button>
+              <button key={id} type="button" data-node={id} title={M.byId[id] ? [nameOf(M, id, focus), M.byId[id].question, catWords(M, id), M.byId[id].job].filter(Boolean).join(" · ") : ""}
+                className={"mapnode" + (chain && id === chain.centre ? " on" : chain && chain.keep.has(id) ? " in" : "") + (dimmed(M, id, f) ? " dim" : "")}
+                onClick={() => onPick(id)}><Dots M={M} id={id} />{nameOf(M, id, focus)}</button>
             ))}
             {owns.map((n) => <span key={n} className="mapnode own" title={T("Yours: open it from the Open menu")}>{n}</span>)}
             {!list.length && !owns.length && <span className="mapnone">{T("None")}</span>}
@@ -190,6 +259,7 @@ export default function MapStrip() {
   const [whole, setWhole] = useState(false);
   const [h, setH] = useState(Math.max(180, Math.min(prefs.h || 300, 640)));
   const chain = useMemo(() => chainOf(M, focus), [M, focus]);
+  const [f, setF] = useFilters();
   const toggle = () => { setOpen((o) => { savePrefs({ open: !o }); return !o; }); };
   const drag = (e) => {
     e.preventDefault();
@@ -227,7 +297,8 @@ export default function MapStrip() {
             <Icon n={open ? "chevron-down" : "chevron-up"} size={16} /></button>
         </span>
       </div>
-      {open && M && <div className="mapbody" style={{ height: h }}><Board M={M} focus={focus || {}} chain={chain} whole={whole || !chain} onPick={pick} /></div>}
+      {open && M && <Key f={f} setF={setF} />}
+      {open && M && <div className="mapbody" style={{ height: h }}><Board M={M} focus={focus || {}} chain={chain} whole={whole || !chain} onPick={pick} f={f} /></div>}
     </section>
   );
 }
@@ -239,6 +310,7 @@ export function MapButton() {
   const [M, err] = useMap();
   const [focus, pick] = usePick(outer);
   const chain = useMemo(() => chainOf(M, focus), [M, focus]);
+  const [f, setF] = useFilters();
   useEffect(() => {
     if (!shown) return undefined;
     const esc = (e) => { if (e.key === "Escape") setShown(false); };
@@ -258,6 +330,7 @@ export function MapButton() {
             <span className="maptitle"><Icon n="map" size={16} /> {T("Map")}</span>
           </div>
           <p className="mapcap">{T("Tap a Group, Set or funnel to open it; tap a signal to see what uses it.")}</p>
+          {M && <Key f={f} setF={setF} />}
           {err ? <p className="note bad">{T("The map isn't reachable just now.")}</p>
             : !M || !chain ? <p className="muted">{T("Loading…")}</p>
             : COLS.map(([p, icon, title]) => {
@@ -268,9 +341,9 @@ export function MapButton() {
                 <div key={p} className="mapstack">
                   <div className="maphead"><Icon n={icon} size={14} /> {title()} <span className="mapcount">{list.length + owns.length}</span></div>
                   <div className="mapwrap">
-                    {list.map((id) => <button key={id} type="button" className={"mapnode" + (id === chain.centre ? " on" : " in")}
-                      title={M.byId[id] ? [nameOf(M, id, focus), M.byId[id].question || M.byId[id].cat].filter(Boolean).join(" · ") : ""}
-                      onClick={() => { if (!id.startsWith("s:") && id !== "me") setShown(false); pick(id); }}>{nameOf(M, id, focus)}</button>)}
+                    {list.map((id) => <button key={id} type="button" className={"mapnode" + (id === chain.centre ? " on" : " in") + (dimmed(M, id, f) ? " dim" : "")}
+                      title={M.byId[id] ? [nameOf(M, id, focus), M.byId[id].question, catWords(M, id)].filter(Boolean).join(" · ") : ""}
+                      onClick={() => { if (!id.startsWith("s:") && id !== "me") setShown(false); pick(id); }}><Dots M={M} id={id} />{nameOf(M, id, focus)}</button>)}
                     {owns.map((n) => <span key={n} className="mapnode own" title={T("Yours: open it from the Open menu")}>{n}</span>)}
                   </div>
                 </div>

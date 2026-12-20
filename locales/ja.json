@@ -5326,5 +5326,18 @@
   "Open {label}": "{label}を開く",
   "What {label} measures": "{label}が表すもの",
   "Daily closes over the last 30 days, coloured by the 30-day direction. The change shown above is since the previous close (the last 24 hours for crypto).": "過去30日間の日次終値。30日間の方向で色分けしています。上の変化率は前日終値からのものです（暗号資産は直近24時間）。",
-  "30 days": "30日"
+  "30 days": "30日",
+  "News & company": "ニュースと企業",
+  "Which way price is heading, and how strongly": "価格の向かう方向とその強さ",
+  "How fast price is moving, and whether it is speeding up or tiring": "価格の動く速さと、加速しているか失速しているか",
+  "How much trading backs the move": "値動きを支える出来高",
+  "Price levels: support, resistance, highs, lows and breakouts": "価格水準：サポート、レジスタンス、高値、安値、ブレイクアウト",
+  "Whether the market is trending or ranging, calm or wild": "相場がトレンドかレンジか、穏やかか荒いか",
+  "How traders are placed: funding, open interest, options": "トレーダーのポジション：資金調達率、建玉、オプション",
+  "News, sentiment and company events": "ニュース、センチメント、企業イベント",
+  "Colour key and filters": "色の凡例とフィルター",
+  "Tap again to show all": "もう一度タップですべて表示",
+  "Tap to fade everything not built from it": "タップでこれを使わないものを薄く表示",
+  "Tap again to show all markets": "もう一度タップですべての市場を表示",
+  "Fade what doesn't work in {market}": "{market} で使えないものを薄く表示"
 }

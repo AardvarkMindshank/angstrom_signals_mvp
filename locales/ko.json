@@ -5326,5 +5326,18 @@
   "Open {label}": "{label} 열기",
   "What {label} measures": "{label}이(가) 나타내는 것",
   "Daily closes over the last 30 days, coloured by the 30-day direction. The change shown above is since the previous close (the last 24 hours for crypto).": "최근 30일간의 일별 종가로, 30일 방향에 따라 색이 표시됩니다. 위의 변동률은 전일 종가 대비입니다(암호화폐는 최근 24시간).",
-  "30 days": "30일"
+  "30 days": "30일",
+  "News & company": "뉴스 및 기업",
+  "Which way price is heading, and how strongly": "가격의 방향과 강도",
+  "How fast price is moving, and whether it is speeding up or tiring": "가격이 얼마나 빨리 움직이는지, 가속 중인지 지치고 있는지",
+  "How much trading backs the move": "움직임을 뒷받침하는 거래량",
+  "Price levels: support, resistance, highs, lows and breakouts": "가격 수준: 지지, 저항, 고점, 저점, 돌파",
+  "Whether the market is trending or ranging, calm or wild": "시장이 추세인지 횡보인지, 잔잔한지 거친지",
+  "How traders are placed: funding, open interest, options": "트레이더의 포지션: 펀딩, 미결제약정, 옵션",
+  "News, sentiment and company events": "뉴스, 심리, 기업 이벤트",
+  "Colour key and filters": "색상 범례 및 필터",
+  "Tap again to show all": "다시 탭하면 모두 표시",
+  "Tap to fade everything not built from it": "탭하면 이것을 쓰지 않는 항목을 흐리게 표시",
+  "Tap again to show all markets": "다시 탭하면 모든 시장 표시",
+  "Fade what doesn't work in {market}": "{market}에서 작동하지 않는 항목 흐리게 표시"
 }

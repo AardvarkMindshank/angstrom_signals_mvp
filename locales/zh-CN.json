@@ -5326,5 +5326,18 @@
   "Open {label}": "打开{label}",
   "What {label} measures": "{label}衡量什么",
   "Daily closes over the last 30 days, coloured by the 30-day direction. The change shown above is since the previous close (the last 24 hours for crypto).": "过去30天的每日收盘价，按30天方向着色。上方的涨跌幅是相对上一收盘价（加密货币为过去24小时）。",
-  "30 days": "30天"
+  "30 days": "30天",
+  "News & company": "新闻与公司",
+  "Which way price is heading, and how strongly": "价格走向及其强度",
+  "How fast price is moving, and whether it is speeding up or tiring": "价格移动有多快，是在加速还是乏力",
+  "How much trading backs the move": "有多少成交量支撑这波走势",
+  "Price levels: support, resistance, highs, lows and breakouts": "价格水平：支撑、阻力、高点、低点和突破",
+  "Whether the market is trending or ranging, calm or wild": "市场是趋势还是震荡，平静还是剧烈",
+  "How traders are placed: funding, open interest, options": "交易者的持仓：资金费率、持仓量、期权",
+  "News, sentiment and company events": "新闻、情绪和公司事件",
+  "Colour key and filters": "颜色图例和筛选",
+  "Tap again to show all": "再次点击显示全部",
+  "Tap to fade everything not built from it": "点击淡化所有不基于此的项目",
+  "Tap again to show all markets": "再次点击显示所有市场",
+  "Fade what doesn't work in {market}": "淡化在{market}中不适用的项目"
 }

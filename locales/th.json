@@ -5326,5 +5326,18 @@
   "Open {label}": "เปิด {label}",
   "What {label} measures": "{label} วัดอะไร",
   "Daily closes over the last 30 days, coloured by the 30-day direction. The change shown above is since the previous close (the last 24 hours for crypto).": "ราคาปิดรายวันในช่วง 30 วันที่ผ่านมา ใช้สีตามทิศทาง 30 วัน การเปลี่ยนแปลงด้านบนนับจากราคาปิดก่อนหน้า (24 ชั่วโมงล่าสุดสำหรับคริปโต)",
-  "30 days": "30 วัน"
+  "30 days": "30 วัน",
+  "News & company": "ข่าวและบริษัท",
+  "Which way price is heading, and how strongly": "ราคากำลังไปทางไหน และแรงแค่ไหน",
+  "How fast price is moving, and whether it is speeding up or tiring": "ราคาเคลื่อนไหวเร็วแค่ไหน และกำลังเร่งขึ้นหรือหมดแรง",
+  "How much trading backs the move": "ปริมาณการซื้อขายที่หนุนการเคลื่อนไหว",
+  "Price levels: support, resistance, highs, lows and breakouts": "ระดับราคา: แนวรับ แนวต้าน จุดสูง จุดต่ำ และการเบรกเอาต์",
+  "Whether the market is trending or ranging, calm or wild": "ตลาดมีเทรนด์หรือแกว่งในกรอบ สงบหรือผันผวน",
+  "How traders are placed: funding, open interest, options": "เทรดเดอร์วางสถานะอย่างไร: funding, open interest, ออปชัน",
+  "News, sentiment and company events": "ข่าว ความเชื่อมั่น และเหตุการณ์ของบริษัท",
+  "Colour key and filters": "คำอธิบายสีและตัวกรอง",
+  "Tap again to show all": "แตะอีกครั้งเพื่อแสดงทั้งหมด",
+  "Tap to fade everything not built from it": "แตะเพื่อทำให้สิ่งที่ไม่ได้สร้างจากหมวดนี้จางลง",
+  "Tap again to show all markets": "แตะอีกครั้งเพื่อแสดงทุกตลาด",
+  "Fade what doesn't work in {market}": "ทำให้สิ่งที่ใช้ไม่ได้ใน {market} จางลง"
 }
