@@ -35,7 +35,8 @@ export function warm(market) {
   const key = keyOf(market);
   if (fresh(kept(key)) || pending[key]) return pending[key] || Promise.resolve();
   pending[key] = call(`/signals?${new URLSearchParams({ market, lang, ...savedView(market) })}`, { timeout: 60000 })
-    .then((g) => keep(key, g)).catch(() => {}).finally(() => { delete pending[key]; });
+    // kept only if the view is still the saved one: a choice made while this was fetching wins
+    .then((g) => { if (!g || !g.mode || g.mode === (savedView(market).mode || g.mode)) keep(key, g); }).catch(() => {}).finally(() => { delete pending[key]; });
   return pending[key];
 }
 
