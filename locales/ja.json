@@ -5422,7 +5422,6 @@
   "By daily move: spaced by this asset's typical daily range. On Fibonacci levels: at the retracement levels of the last move, from your own 📐 Fibonacci drawing on this asset, or else from the last swing low to the high since (a short: the last swing high to the low since), with the safety exit just past the swing.": "日々の値動きで：この銘柄の典型的な1日の値幅で間隔を空けます。フィボナッチで：直近の値動きのリトレースメント水準に置きます。この銘柄に自分で描いた📐フィボナッチがあればそれを、なければ直近のスイング安値からその後の高値まで（ショートは直近のスイング高値からその後の安値まで）を使い、セーフティエグジットはスイングのすぐ外側に置きます。",
   "Draws the orders (blue, thicker for a bigger share), the safety exit (red) and the average price if every order fills (grey) as lines across the chart above. A plan from the price here, not live orders.": "注文（青、比率が大きいほど太線）、セーフティエグジット（赤）、全注文約定時の平均価格（灰）を上のチャートに線で描きます。この価格からの計画で、実際の注文ではありません。",
   "If every order fills, the average price is {avg} ({avg_pct:+.2f}%); a safety exit there loses {loss:.1f}% of the amount": "全注文が約定すると平均価格は{avg}（{avg_pct:+.2f}%）。そこでのセーフティエグジットでは金額の{loss:.1f}%を失います",
-  "Take to Trade": "トレードチケットへ",
   "For a short, the safety exit sits above the entry.": "ショートでは、セーフティエグジットはエントリーより上にあります。",
   "The safety exit sits below the entry.": "セーフティエグジットはエントリーより下にあります。",
   "to safety exit": "セーフティエグジットまで",
@@ -5665,5 +5664,6 @@
   "Demo trades": "デモトレード",
   "demo trades only": "デモトレードのみ",
   "No closed demo trades yet. Open positions on the demo show below.": "決済済みのデモトレードはまだありません。デモの保有ポジションは下にあります。",
-  "A demo trade: it isn't counted in your results. Notes and a purpose for demo trades come with the ticket's own plan record.": "デモトレード：成績には含まれません。デモトレードのメモと目的は、チケット独自の計画記録とともに追加されます。"
+  "A demo trade: it isn't counted in your results. Notes and a purpose for demo trades come with the ticket's own plan record.": "デモトレード：成績には含まれません。デモトレードのメモと目的は、チケット独自の計画記録とともに追加されます。",
+  "Send to Trade": "トレードへ送る"
 }

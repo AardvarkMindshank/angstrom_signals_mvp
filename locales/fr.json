@@ -5422,7 +5422,6 @@
   "By daily move: spaced by this asset's typical daily range. On Fibonacci levels: at the retracement levels of the last move, from your own 📐 Fibonacci drawing on this asset, or else from the last swing low to the high since (a short: the last swing high to the low since), with the safety exit just past the swing.": "Par mouvement journalier : espacés selon l'amplitude journalière typique de l'actif. Sur niveaux de Fibonacci : aux niveaux de retracement du dernier mouvement, depuis votre propre tracé 📐 Fibonacci sur cet actif, sinon du dernier creux de swing au plus haut depuis (un short : du dernier sommet de swing au plus bas depuis), avec la sortie de sécurité juste au-delà du swing.",
   "Draws the orders (blue, thicker for a bigger share), the safety exit (red) and the average price if every order fills (grey) as lines across the chart above. A plan from the price here, not live orders.": "Trace les ordres (bleu, plus épais pour une part plus grande), la sortie de sécurité (rouge) et le prix moyen si tous les ordres sont exécutés (gris) en lignes sur le graphique ci-dessus. Un plan à partir de ce cours, pas des ordres réels.",
   "If every order fills, the average price is {avg} ({avg_pct:+.2f}%); a safety exit there loses {loss:.1f}% of the amount": "Si tous les ordres sont exécutés, le prix moyen est {avg} ({avg_pct:+.2f}%) ; une sortie de sécurité là perd {loss:.1f}% du montant",
-  "Take to Trade": "Vers le ticket de trade",
   "For a short, the safety exit sits above the entry.": "Pour un short, la sortie de sécurité est au-dessus de l'entrée.",
   "The safety exit sits below the entry.": "La sortie de sécurité est sous l'entrée.",
   "to safety exit": "jusqu'à la sortie de sécurité",
@@ -5665,5 +5664,6 @@
   "Demo trades": "Trades démo",
   "demo trades only": "trades démo uniquement",
   "No closed demo trades yet. Open positions on the demo show below.": "Aucun trade démo fermé pour l'instant. Les positions ouvertes sur la démo figurent ci-dessous.",
-  "A demo trade: it isn't counted in your results. Notes and a purpose for demo trades come with the ticket's own plan record.": "Un trade démo : il ne compte pas dans vos résultats. Les notes et l'objectif des trades démo viendront avec la fiche de plan du ticket."
+  "A demo trade: it isn't counted in your results. Notes and a purpose for demo trades come with the ticket's own plan record.": "Un trade démo : il ne compte pas dans vos résultats. Les notes et l'objectif des trades démo viendront avec la fiche de plan du ticket.",
+  "Send to Trade": "Envoyer vers Trade"
 }

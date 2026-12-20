@@ -5422,7 +5422,6 @@
   "By daily move: spaced by this asset's typical daily range. On Fibonacci levels: at the retracement levels of the last move, from your own 📐 Fibonacci drawing on this asset, or else from the last swing low to the high since (a short: the last swing high to the low since), with the safety exit just past the swing.": "Theo biến động ngày: cách nhau theo biên độ ngày điển hình của tài sản. Theo mức Fibonacci: tại các mức thoái lui của đợt biến động gần nhất, từ hình 📐 Fibonacci bạn tự vẽ trên tài sản này, nếu không thì từ đáy swing gần nhất đến đỉnh sau đó (bán khống: từ đỉnh swing gần nhất đến đáy sau đó), với điểm thoát an toàn ngay ngoài swing.",
   "Draws the orders (blue, thicker for a bigger share), the safety exit (red) and the average price if every order fills (grey) as lines across the chart above. A plan from the price here, not live orders.": "Vẽ các lệnh (xanh, dày hơn khi tỷ trọng lớn hơn), điểm thoát an toàn (đỏ) và giá trung bình nếu mọi lệnh khớp (xám) thành đường trên biểu đồ phía trên. Kế hoạch từ giá này, không phải lệnh thật.",
   "If every order fills, the average price is {avg} ({avg_pct:+.2f}%); a safety exit there loses {loss:.1f}% of the amount": "Nếu mọi lệnh khớp, giá trung bình là {avg} ({avg_pct:+.2f}%); điểm thoát an toàn ở đó lỗ {loss:.1f}% số tiền",
-  "Take to Trade": "Đưa vào phiếu giao dịch",
   "For a short, the safety exit sits above the entry.": "Với bán khống, điểm thoát an toàn nằm trên giá vào.",
   "The safety exit sits below the entry.": "Điểm thoát an toàn nằm dưới giá vào.",
   "to safety exit": "đến điểm thoát an toàn",
@@ -5665,5 +5664,6 @@
   "Demo trades": "Giao dịch demo",
   "demo trades only": "chỉ giao dịch demo",
   "No closed demo trades yet. Open positions on the demo show below.": "Chưa có giao dịch demo đã đóng. Vị thế đang mở trên demo hiển thị bên dưới.",
-  "A demo trade: it isn't counted in your results. Notes and a purpose for demo trades come with the ticket's own plan record.": "Một giao dịch demo: không tính vào kết quả của bạn. Ghi chú và mục đích cho giao dịch demo sẽ có cùng bản ghi kế hoạch của phiếu."
+  "A demo trade: it isn't counted in your results. Notes and a purpose for demo trades come with the ticket's own plan record.": "Một giao dịch demo: không tính vào kết quả của bạn. Ghi chú và mục đích cho giao dịch demo sẽ có cùng bản ghi kế hoạch của phiếu.",
+  "Send to Trade": "Gửi tới Giao dịch"
 }

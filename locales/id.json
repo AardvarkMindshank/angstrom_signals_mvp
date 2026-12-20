@@ -5422,7 +5422,6 @@
   "By daily move: spaced by this asset's typical daily range. On Fibonacci levels: at the retracement levels of the last move, from your own 📐 Fibonacci drawing on this asset, or else from the last swing low to the high since (a short: the last swing high to the low since), with the safety exit just past the swing.": "Menurut gerak harian: diberi jarak sesuai rentang harian khas aset ini. Pada level Fibonacci: di level retracement dari pergerakan terakhir, dari gambar 📐 Fibonacci Anda sendiri pada aset ini, atau dari swing low terakhir ke high sesudahnya (short: dari swing high terakhir ke low sesudahnya), dengan exit pengaman tepat melewati swing.",
   "Draws the orders (blue, thicker for a bigger share), the safety exit (red) and the average price if every order fills (grey) as lines across the chart above. A plan from the price here, not live orders.": "Menggambar order (biru, lebih tebal untuk porsi lebih besar), exit pengaman (merah), dan harga rata-rata jika semua order tereksekusi (abu-abu) sebagai garis di grafik di atas. Rencana dari harga di sini, bukan order sungguhan.",
   "If every order fills, the average price is {avg} ({avg_pct:+.2f}%); a safety exit there loses {loss:.1f}% of the amount": "Jika semua order tereksekusi, harga rata-rata {avg} ({avg_pct:+.2f}%); exit pengaman di sana rugi {loss:.1f}% dari jumlahnya",
-  "Take to Trade": "Bawa ke tiket",
   "For a short, the safety exit sits above the entry.": "Untuk short, exit pengaman berada di atas harga masuk.",
   "The safety exit sits below the entry.": "Exit pengaman berada di bawah harga masuk.",
   "to safety exit": "ke exit pengaman",
@@ -5665,5 +5664,6 @@
   "Demo trades": "Trade demo",
   "demo trades only": "hanya trade demo",
   "No closed demo trades yet. Open positions on the demo show below.": "Belum ada trade demo tertutup. Posisi terbuka di demo ada di bawah.",
-  "A demo trade: it isn't counted in your results. Notes and a purpose for demo trades come with the ticket's own plan record.": "Trade demo: tidak dihitung dalam hasil Anda. Catatan dan tujuan untuk trade demo akan datang bersama catatan rencana tiket."
+  "A demo trade: it isn't counted in your results. Notes and a purpose for demo trades come with the ticket's own plan record.": "Trade demo: tidak dihitung dalam hasil Anda. Catatan dan tujuan untuk trade demo akan datang bersama catatan rencana tiket.",
+  "Send to Trade": "Kirim ke Trade"
 }

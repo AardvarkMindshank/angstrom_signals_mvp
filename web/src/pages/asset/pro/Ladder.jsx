@@ -148,7 +148,7 @@ export default function Ladder({ assetKey, interval, range, drawings, onLines, t
           {trade && p.rows.length <= 5 && <p><a className="ghost bordered" href={`#trade/ticket/${encodeURIComponent(assetKey)}/new`} onClick={() => {
             // 🎫 The ticket opens with this plan: same side, market, orders and prices (it works out the size and exits itself).
             try { sessionStorage.setItem(`mn_ticket_${assetKey}`, JSON.stringify({ at: Date.now(), side: s, market: st, orders: p.rows.length, place, deepest: deep[st] ?? null, prices: p.rows.map((r) => r.price) })); } catch (e) { /* private mode */ }
-          }}><Icon n="ticket" size={15} /> {T("Take to Trade")}</a></p>}
+          }}><Icon n="ticket" size={15} /> {T("Send to Trade")}</a></p>}
         </>
       )}
     </details>

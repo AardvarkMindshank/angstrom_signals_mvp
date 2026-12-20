@@ -5422,7 +5422,6 @@
   "By daily move: spaced by this asset's typical daily range. On Fibonacci levels: at the retracement levels of the last move, from your own 📐 Fibonacci drawing on this asset, or else from the last swing low to the high since (a short: the last swing high to the low since), with the safety exit just past the swing.": "하루 움직임 기준: 이 자산의 일반적인 하루 변동폭만큼 간격을 둡니다. 피보나치 기준: 최근 움직임의 되돌림 수준에 두며, 이 자산에 직접 그린 📐 피보나치가 있으면 그것을, 없으면 최근 스윙 저점부터 이후 고점까지(숏: 최근 스윙 고점부터 이후 저점까지)를 쓰고, 안전 청산선은 스윙 바로 바깥에 둡니다.",
   "Draws the orders (blue, thicker for a bigger share), the safety exit (red) and the average price if every order fills (grey) as lines across the chart above. A plan from the price here, not live orders.": "주문(파란색, 비중이 클수록 굵게), 안전 청산선(빨간색), 모든 주문 체결 시 평균가(회색)를 위 차트에 선으로 그립니다. 이 가격에서 세운 계획이며 실제 주문이 아닙니다.",
   "If every order fills, the average price is {avg} ({avg_pct:+.2f}%); a safety exit there loses {loss:.1f}% of the amount": "모든 주문이 체결되면 평균가는 {avg}({avg_pct:+.2f}%)이고, 거기서의 안전 청산선은 금액의 {loss:.1f}%를 잃습니다",
-  "Take to Trade": "거래 티켓으로",
   "For a short, the safety exit sits above the entry.": "숏에서는 안전 청산선이 진입가보다 위에 있습니다.",
   "The safety exit sits below the entry.": "안전 청산선이 진입가보다 아래에 있습니다.",
   "to safety exit": "안전 청산선까지",
@@ -5665,5 +5664,6 @@
   "Demo trades": "데모 거래",
   "demo trades only": "데모 거래만",
   "No closed demo trades yet. Open positions on the demo show below.": "아직 청산된 데모 거래가 없습니다. 데모의 보유 포지션은 아래에 있습니다.",
-  "A demo trade: it isn't counted in your results. Notes and a purpose for demo trades come with the ticket's own plan record.": "데모 거래: 성과에 포함되지 않습니다. 데모 거래의 메모와 목적은 티켓의 계획 기록과 함께 추가됩니다."
+  "A demo trade: it isn't counted in your results. Notes and a purpose for demo trades come with the ticket's own plan record.": "데모 거래: 성과에 포함되지 않습니다. 데모 거래의 메모와 목적은 티켓의 계획 기록과 함께 추가됩니다.",
+  "Send to Trade": "거래로 보내기"
 }

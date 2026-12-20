@@ -5422,7 +5422,6 @@
   "By daily move: spaced by this asset's typical daily range. On Fibonacci levels: at the retracement levels of the last move, from your own 📐 Fibonacci drawing on this asset, or else from the last swing low to the high since (a short: the last swing high to the low since), with the safety exit just past the swing.": "按日波动：按该资产典型的日波幅间隔排列。按斐波那契：放在上一段走势的回撤位上，优先用你在该资产上自己画的 📐 斐波那契，否则用最近的波段低点到其后的高点（做空：最近的波段高点到其后的低点），安全退出位放在波段之外。",
   "Draws the orders (blue, thicker for a bigger share), the safety exit (red) and the average price if every order fills (grey) as lines across the chart above. A plan from the price here, not live orders.": "在上方图表上画出订单（蓝色，占比越大越粗）、安全退出位（红色）和所有订单成交后的平均价（灰色）。这是基于此价格的计划，不是真实订单。",
   "If every order fills, the average price is {avg} ({avg_pct:+.2f}%); a safety exit there loses {loss:.1f}% of the amount": "如果所有订单都成交，平均价为 {avg}（{avg_pct:+.2f}%）；在那里的安全退出位会亏损金额的 {loss:.1f}%",
-  "Take to Trade": "转到交易单",
   "For a short, the safety exit sits above the entry.": "做空时，安全退出位在入场价之上。",
   "The safety exit sits below the entry.": "安全退出位在入场价之下。",
   "to safety exit": "距安全退出位",
@@ -5665,5 +5664,6 @@
   "Demo trades": "模拟交易",
   "demo trades only": "仅模拟交易",
   "No closed demo trades yet. Open positions on the demo show below.": "还没有已平仓的模拟交易。模拟账户中的持仓显示在下方。",
-  "A demo trade: it isn't counted in your results. Notes and a purpose for demo trades come with the ticket's own plan record.": "一笔模拟交易：不计入你的成绩。模拟交易的备注和目的将随交易单自己的计划记录一起推出。"
+  "A demo trade: it isn't counted in your results. Notes and a purpose for demo trades come with the ticket's own plan record.": "一笔模拟交易：不计入你的成绩。模拟交易的备注和目的将随交易单自己的计划记录一起推出。",
+  "Send to Trade": "发送到交易"
 }

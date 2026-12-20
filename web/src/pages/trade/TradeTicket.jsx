@@ -7,7 +7,7 @@ import { saveSettings, currentSettings } from "../../lib/account.js";
 import { plan as makePlan, checks as makeChecks } from "../../lib/ticket.js";
 
 // 🎫 The trade ticket (docs/design/trade.md; mock-up approved by Angus, 21 Dec 2026). One ticket for every way in:
-// the Pro chart's "Take to Trade" (carrying its ladder), the asset page's "Trade now", the Watchlists rows, and each
+// the Pro chart's "Send to Trade" (carrying its ladder), the asset page's "Trade now", the Watchlists rows, and each
 // position in Watchlists › My positions and Trade Log › Open now (which open it on Manage / Close). The plan is worked
 // out in lib/ticket.js from the server's context (service/trade_ticket.py) as the member changes it. This first
 // version plans only: sending orders comes next, through one executor on the eToro demo first (trade.md section 7).

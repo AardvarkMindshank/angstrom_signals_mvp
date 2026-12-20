@@ -5422,7 +5422,6 @@
   "By daily move: spaced by this asset's typical daily range. On Fibonacci levels: at the retracement levels of the last move, from your own 📐 Fibonacci drawing on this asset, or else from the last swing low to the high since (a short: the last swing high to the low since), with the safety exit just past the swing.": "Günlük harekete göre: varlığın tipik günlük aralığına göre aralıklı. Fibonacci seviyelerinde: son hareketin geri çekilme seviyelerinde; bu varlıktaki kendi 📐 Fibonacci çiziminizden, yoksa son salınım dibinden sonraki zirveye (kısa: son salınım zirvesinden sonraki dibe), güvenlik çıkışı salınımın hemen ötesinde.",
   "Draws the orders (blue, thicker for a bigger share), the safety exit (red) and the average price if every order fills (grey) as lines across the chart above. A plan from the price here, not live orders.": "Emirleri (mavi, daha büyük pay için kalın), güvenlik çıkışını (kırmızı) ve tüm emirler gerçekleşirse ortalama fiyatı (gri) yukarıdaki grafikte çizgi olarak gösterir. Buradaki fiyattan bir plan, gerçek emir değil.",
   "If every order fills, the average price is {avg} ({avg_pct:+.2f}%); a safety exit there loses {loss:.1f}% of the amount": "Tüm emirler gerçekleşirse ortalama fiyat {avg} ({avg_pct:+.2f}%); oradaki bir güvenlik çıkışı tutarın %{loss:.1f}'ini kaybeder",
-  "Take to Trade": "İşlem fişine götür",
   "For a short, the safety exit sits above the entry.": "Kısa pozisyonda güvenlik çıkışı girişin üstündedir.",
   "The safety exit sits below the entry.": "Güvenlik çıkışı girişin altındadır.",
   "to safety exit": "güvenlik çıkışına",
@@ -5665,5 +5664,6 @@
   "Demo trades": "Demo işlemler",
   "demo trades only": "yalnızca demo işlemler",
   "No closed demo trades yet. Open positions on the demo show below.": "Henüz kapanmış demo işlem yok. Demodaki açık pozisyonlar aşağıda.",
-  "A demo trade: it isn't counted in your results. Notes and a purpose for demo trades come with the ticket's own plan record.": "Bir demo işlem: sonuçlarınıza sayılmaz. Demo işlemler için notlar ve amaç, fişin kendi plan kaydıyla gelecek."
+  "A demo trade: it isn't counted in your results. Notes and a purpose for demo trades come with the ticket's own plan record.": "Bir demo işlem: sonuçlarınıza sayılmaz. Demo işlemler için notlar ve amaç, fişin kendi plan kaydıyla gelecek.",
+  "Send to Trade": "İşleme gönder"
 }

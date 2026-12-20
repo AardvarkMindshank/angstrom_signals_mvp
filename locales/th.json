@@ -5422,7 +5422,6 @@
   "By daily move: spaced by this asset's typical daily range. On Fibonacci levels: at the retracement levels of the last move, from your own 📐 Fibonacci drawing on this asset, or else from the last swing low to the high since (a short: the last swing high to the low since), with the safety exit just past the swing.": "ตามการเคลื่อนไหวรายวัน: เว้นระยะตามช่วงราคารายวันปกติของสินทรัพย์ ตามระดับฟีโบนัชชี: ที่ระดับ retracement ของการเคลื่อนไหวล่าสุด จากเส้น 📐 ฟีโบนัชชีที่คุณวาดเองบนสินทรัพย์นี้ ไม่เช่นนั้นจากจุดต่ำสวิงล่าสุดถึงจุดสูงหลังจากนั้น (Short: จากจุดสูงสวิงล่าสุดถึงจุดต่ำหลังจากนั้น) โดยวางจุดออกปลอดภัยเลยสวิงไปเล็กน้อย",
   "Draws the orders (blue, thicker for a bigger share), the safety exit (red) and the average price if every order fills (grey) as lines across the chart above. A plan from the price here, not live orders.": "วาดคำสั่ง (สีน้ำเงิน หนาขึ้นตามสัดส่วน) จุดออกปลอดภัย (สีแดง) และราคาเฉลี่ยถ้าทุกคำสั่งถูกจับคู่ (สีเทา) เป็นเส้นบนกราฟด้านบน เป็นแผนจากราคานี้ ไม่ใช่คำสั่งจริง",
   "If every order fills, the average price is {avg} ({avg_pct:+.2f}%); a safety exit there loses {loss:.1f}% of the amount": "ถ้าทุกคำสั่งถูกจับคู่ ราคาเฉลี่ยคือ {avg} ({avg_pct:+.2f}%) จุดออกปลอดภัยที่นั่นจะขาดทุน {loss:.1f}% ของจำนวนเงิน",
-  "Take to Trade": "ไปที่ตั๋วเทรด",
   "For a short, the safety exit sits above the entry.": "สำหรับ Short จุดออกปลอดภัยอยู่เหนือราคาเข้า",
   "The safety exit sits below the entry.": "จุดออกปลอดภัยอยู่ใต้ราคาเข้า",
   "to safety exit": "ถึงจุดออกปลอดภัย",
@@ -5665,5 +5664,6 @@
   "Demo trades": "เทรดเดโม",
   "demo trades only": "เฉพาะเทรดเดโม",
   "No closed demo trades yet. Open positions on the demo show below.": "ยังไม่มีเทรดเดโมที่ปิดแล้ว สถานะที่เปิดอยู่บนเดโมแสดงด้านล่าง",
-  "A demo trade: it isn't counted in your results. Notes and a purpose for demo trades come with the ticket's own plan record.": "เทรดเดโม: ไม่นับในผลลัพธ์ของคุณ บันทึกและเป้าหมายของเทรดเดโมจะมาพร้อมบันทึกแผนของตั๋ว"
+  "A demo trade: it isn't counted in your results. Notes and a purpose for demo trades come with the ticket's own plan record.": "เทรดเดโม: ไม่นับในผลลัพธ์ของคุณ บันทึกและเป้าหมายของเทรดเดโมจะมาพร้อมบันทึกแผนของตั๋ว",
+  "Send to Trade": "ส่งไปที่เทรด"
 }
