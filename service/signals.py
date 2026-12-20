@@ -387,6 +387,7 @@ def rows_for(db, kind: str, watch: dict, specs: list[dict], fview: dict | None, 
                 r[k] = _num(fields.get(k))
             r["price"] = _num(fields.get("latest_price"))
             r["prev_close"] = float(frame["close"].iloc[-2])     # the big-move alert's starting point (its chart band)
+            r["price_at"] = row.get("prices_updated_at")
             r["closes"] = [float(x) for x in (signals_view.closes_since(frame, 30) or frame["close"].tail(30).tolist())]
             ln = lines.get(aid) or {}
             if ln.get("closes"):

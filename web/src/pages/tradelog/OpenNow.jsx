@@ -25,6 +25,7 @@ export default function OpenNow({ d }) {
     myPriceAlerts().then((l) => setAlerts(Object.fromEntries(l.filter((x) => x.active).map((x) => [x.asset_key, x])))).catch(() => {});
     if (keys.length) supabase.from("asset_market").select("asset_key,closes,readings,prices_updated_at").in("asset_key", keys.slice(0, 200))
       .then(({ data }) => setFacts(Object.fromEntries((data || []).map((r) => [r.asset_key, { atr_pct: ((r.readings || {}).fields || {}).atr_pct ?? null,
+        mn_price: ((r.readings || {}).fields || {}).latest_price ?? null,
         closes: (r.closes || []).filter((x) => x != null).slice(-30), price_at: r.prices_updated_at,
         prev_close: ((r.closes || []).filter((x) => x != null).slice(-2)[0]) ?? null }]))), () => {});
   }, [keys.join(",")]);
@@ -66,7 +67,8 @@ export default function OpenNow({ d }) {
             {rows.map((r) => (
               <tr key={r.name}>
                 <td className="sticky"><FoldName name={r.name} ticker={r.symbol} logo={logo[r.key]} href={r.key ? assetHref(r.key, "chart") : null} /></td>
-                <td className="bellc">{r.key && r.price != null && <AlertBell a={{ ...r, symbol: r.symbol || r.name }} set={!!alerts[r.key]} onOpen={setSheet} />}</td>
+                {/* the sheet uses MarketNavi's price and time (the alert is checked on them), never the platform's last sync */}
+                <td className="bellc">{r.key && r.mn_price != null && <AlertBell a={{ ...r, price: r.mn_price, symbol: r.symbol || r.name }} set={!!alerts[r.key]} onOpen={setSheet} />}</td>
                 <td><span className="sidepill">{r.side === "short" ? <>↘ {T("Short")}</> : r.side === "mixed" ? T("Both") : <>↗ {T("Long")}</>}</span></td>
                 <td className="m">{r.positions}</td>
                 <td className="r">{money(r.invested, false)}</td>

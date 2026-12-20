@@ -28,11 +28,11 @@ export function AssetAlertButton({ a }) {
   useEffect(() => { let live = true;
     myPriceAlerts().then((l) => live && setMine(l.find((x) => x.asset_key === a.key && x.active) || null), () => live && setMine(null));
     return () => { live = false; }; }, [a.key]);
-  if (mine === undefined || !a.price) return null;
+  if (!a.price) return null;
   const label = mine ? T("{symbol}: price alert set (tap to change)", { symbol: a.symbol }) : T("Set a price alert for {symbol}", { symbol: a.symbol });
   return (
     <>
-      <button type="button" className={"watch" + (mine ? " on" : "")} title={label} aria-label={label} onClick={() => setOpen(true)}>
+      <button type="button" className={"watch" + (mine ? " on" : "")} title={label} aria-label={label} disabled={mine === undefined} onClick={() => setOpen(true)}>
         <Icon n={mine ? "bell-ring" : "bell"} size={16} tone={false} /> {mine ? T("Alert set") : T("Price alert")}</button>
       {open && <PriceAlertSheet a={a} existing={mine} onClose={() => setOpen(false)} onSave={(x) => { setMine(x); setOpen(false); }} />}
     </>
@@ -107,14 +107,22 @@ export default function PriceAlertSheet({ a, existing, onClose, onSave }) {
     }
   };
   useEffect(() => { const k = (e) => { if (e.key === "Escape") onClose(); }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, []);
-  const p = a.price, n = Number(String(level).replace(/[^0-9.]/g, ""));
-  const ok = kind === "move" ? Number(move) > 0 : n > 0 && Math.abs(n - p) / p > 0.0005;
+  const p = a.price;
+  // A price as typed: digits with one dot for decimals; commas only as thousands ("12,500.5"). Anything else (a comma
+  // for decimals, a minus sign) is refused with a word, never guessed (QA, 20 Dec 2026).
+  const typed = String(level).trim().replace(/^\$/, "");
+  const n = /^\d{1,3}(,\d{3})+(\.\d+)?$/.test(typed) ? Number(typed.replace(/,/g, "")) : /^\d*\.?\d+$/.test(typed) ? Number(typed) : NaN;
+  const bad = typed !== "" && !(n > 0) ? T("Type the price with a dot for decimals, e.g. 85000 or 0.512.") : "";
+  const mv = Number(String(move).replace(",", "."));
+  const moveBad = String(move).trim() !== "" && !(mv > 0 && mv <= 100) ? T("A move between 0.1% and 100%.") : "";
+  const ok = p > 0 && (kind === "move" ? mv > 0 && mv <= 100 : n > 0 && Math.abs(n - p) / p > 0.0005);
+  const far = kind === "level" && n > 0 && p > 0 && Math.abs(n / p - 1) > 0.5;
   const up = n > p;
   const atr = a.atr_pct ? (p * a.atr_pct) / 100 : null;
   const round = (v) => (v >= 1000 ? Math.round(v / 10) * 10 : v >= 10 ? Math.round(v * 10) / 10 : Math.round(v * 1000) / 1000);
   // One-tap levels: the nearest support and resistance (Sonar zones) and 1 and 2 daily moves either way.
   const picks = [
-    ...(a.resistance ? [[T("Resistance"), a.resistance]] : []), ...(a.support ? [[T("Support"), a.support]] : []),
+    ...(a.resistance ? [[T("Resistance level"), a.resistance]] : []), ...(a.support ? [[T("Support level"), a.support]] : []),
     ...(atr ? [[T("+1 daily range"), round(p + atr)], [T("−1 daily range"), round(p - atr)], [T("+2 daily ranges"), round(p + 2 * atr)], [T("−2 daily ranges"), round(p - 2 * atr)]] : []),
   ];
   return (
@@ -124,7 +132,7 @@ export default function PriceAlertSheet({ a, existing, onClose, onSave }) {
           <button type="button" className="ghost icon" style={{ marginLeft: "auto" }} onClick={onClose} aria-label={T("Close")}>✕</button></div>
         <p className="panow"><span className="m">{T("Price now")}</span> <b>{usd(p)}</b>
           <span className="m"> · {T("MarketNavi's price, as of {when}. Your platform's price can differ a little.", { when: moment(a.price_at) })}</span></p>
-        <AlertChart a={a} kind={kind} level={n} move={Number(move)} picks={picks} />
+        <AlertChart a={a} kind={kind} level={n} move={mv} picks={picks} />
         <div className="seg" role="radiogroup" aria-label={T("Alert me when")}>
           <button type="button" role="radio" aria-checked={kind === "level"} className={kind === "level" ? "on" : ""} onClick={() => setKind("level")}><Icon n="target" size={16} /> {T("It reaches a price")}</button>
           <button type="button" role="radio" aria-checked={kind === "move"} className={kind === "move" ? "on" : ""} onClick={() => setKind("move")}><Icon n="activity" size={16} /> {T("It makes a big move")}</button>
@@ -133,10 +141,11 @@ export default function PriceAlertSheet({ a, existing, onClose, onSave }) {
           <>
             <label className="pafield"><span>{T("Price")}</span>
               <input type="text" inputMode="decimal" value={level} onChange={(e) => setLevel(e.target.value)} placeholder={usd(p)} aria-label={T("Alert price")} /></label>
-            <p className={"pawhen " + (!ok ? "m" : up ? "good" : "bad")}>
-              {!ok ? T("Type a price, or tap one below.") : up
+            <p className={"pawhen " + (bad || !p ? "bad" : !ok ? "m" : up ? "good" : "bad")}>
+              {!p ? T("MarketNavi doesn't price this asset, so an alert can't be checked.") : bad || (!ok ? T("Type a price, or tap one below.") : up
                 ? T("Alerts when the price rises to {level} ({pct} from now).", { level: usd(n), pct: `+${pctOf(p, n).toFixed(1)}%` })
-                : T("Alerts when the price falls to {level} ({pct} from now).", { level: usd(n), pct: `${pctOf(p, n).toFixed(1)}%` })}</p>
+                : T("Alerts when the price falls to {level} ({pct} from now).", { level: usd(n), pct: `−${Math.abs(pctOf(p, n)).toFixed(1)}%` }))}
+              {far && <span className="warn"> {T("That's more than 50% from today's price: check it.")}</span>}</p>
             {picks.length > 0 && <div className="chips pachips" role="group" aria-label={T("Suggested levels")}>
               {picks.map(([name, v]) => <button key={name} type="button" className={n === v ? "on" : ""} onClick={() => setLevel(String(v))}><span>{name}</span> <b>{usd(v)}</b></button>)}
             </div>}
@@ -150,6 +159,7 @@ export default function PriceAlertSheet({ a, existing, onClose, onSave }) {
           <>
             <label className="pafield"><span>{T("Moves more than")}</span>
               <input type="text" inputMode="decimal" value={move} onChange={(e) => setMove(e.target.value)} aria-label={T("Move in percent")} /><span className="m">%</span></label>
+            {moveBad && <p className="pawhen bad">{moveBad}</p>}
             <p className="pawhen m">{String(a.key || "").startsWith("Crypto|") ? T("Up or down since the start of today (00:00 UTC; crypto trades all day). At most one alert a day.")
               : a.cf ? T("Up or down since the daily close MarketNavi uses for it. At most one alert a day.") : T("Up or down since the previous close. At most one alert a day.")}
               {atr ? " " + T("Its usual daily range is about {pct}.", { pct: `${a.atr_pct.toFixed(1)}%` }) : ""}</p>
@@ -163,7 +173,7 @@ export default function PriceAlertSheet({ a, existing, onClose, onSave }) {
           {existing && existing.id && <ConfirmPop className="ghost danger" title={T("Delete this alert")} ask={T("Delete the {symbol} alert?", { symbol: a.symbol })} yes={T("Delete")}
             onYes={() => save(null)}><Icon n="trash" size={16} /> {T("Delete")}</ConfirmPop>}
           <div className="right"><button type="button" className="ghost" onClick={onClose}>{T("Cancel")}</button>
-            <button type="button" className="primary" disabled={!ok || busy} onClick={() => save({ kind, level: kind === "level" ? n : null, dir: up ? "up" : "down", move: kind === "move" ? Number(move) : null, repeat, note, set_price: p })}>{busy ? T("Saving…") : existing ? T("Save") : T("Set alert")}</button></div>
+            <button type="button" className="primary" disabled={!ok || busy} onClick={() => save({ kind, level: kind === "level" ? n : null, dir: up ? "up" : "down", move: kind === "move" ? mv : null, repeat, note, set_price: p })}>{busy ? T("Saving…") : existing ? T("Save") : T("Set alert")}</button></div>
         </div>
       </div>
     </div>

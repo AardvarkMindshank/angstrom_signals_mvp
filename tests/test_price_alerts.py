@@ -65,8 +65,9 @@ def test_big_move_once_a_day():
     a = {"kind": "move", "move_pct": 5, "symbol": "XYZ", "asset_key": "Stock|XYZ"}
     _, text = pa.evaluate(a, bar(l=94.0, c=94.0, prev=100.0), shares=False)
     assert text.startswith("XYZ moved down 6.0% since the previous close")
-    _, again = pa.evaluate({**a, "last_fired_at": "2026-12-21T10:00:00+00:00"}, bar(l=93.0, c=93.0, prev=100.0), shares=False)
-    assert again is None
+    upd, _ = pa.evaluate(a, bar(l=94.0, c=94.0, prev=100.0), shares=False)
+    _, again = pa.evaluate({**a, **upd}, bar(l=93.0, c=93.0, prev=100.0), shares=False)
+    assert again is None and upd["fired_day"] == "2026-12-21"     # same candle, even hours later on a new UTC day
 
 
 def test_a_big_move_that_faded_still_counts():

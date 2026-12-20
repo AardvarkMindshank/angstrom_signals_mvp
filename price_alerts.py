@@ -57,11 +57,13 @@ def evaluate(alert: dict, bar: dict, shares: bool) -> tuple[dict, str | None]:
         hi = (bar["high"] / prev - 1) * 100 if prev else 0.0
         lo = (bar["low"] / prev - 1) * 100 if prev else 0.0
         pct = hi if abs(hi) >= abs(lo) else lo
-        fired_today = str(alert.get("last_fired_at") or "")[:10] == bar["day"]
+        # once per candle: a share's candle can still be yesterday's long after 00:00 UTC (QA, 20 Dec 2026)
+        fired_today = alert.get("fired_day") == bar["day"]
         if abs(pct) >= float(alert["move_pct"]) and not fired_today:
             word = "up" if pct > 0 else "down"
             since = "since 00:00 UTC" if alert.get("asset_key", "").startswith("Crypto|") else "since the previous close"
             now = (bar["close"] / prev - 1) * 100 if prev else 0.0
+            upd["fired_day"] = bar["day"]
             return upd, (f"{alert['symbol']} moved {word} {abs(pct):.1f}% {since}; now {price_text(bar['close'])}, "
                          f"{'+' if now >= 0 else ''}{now:.1f}% (your alert: a move of more than {float(alert['move_pct']):g}%).")
         return upd, None

@@ -3678,7 +3678,8 @@ th.bellc, td.bellc { width: 44px; padding-left: 0; padding-right: 0; text-align:
 th.bellc svg { display: block; margin: 0 auto; }   /* the heading's bell sits over the rows' bells (Angus, 20 Dec 2026) */
 .segn { font-variant-numeric: tabular-nums; font-weight: 500; color: var(--ang-muted); }
 .seg button.on .segn { color: inherit; }
-@media (max-width: 400px) { .segt { display: none; } .segn { color: inherit; } .seg button:has(.segt) { min-height: 44px; } }   /* small phones: icon and count, name on hover */
+@media (max-width: 400px) { .segt { display: none; } .segn { color: inherit; } }
+@media (pointer: coarse) { .seg button:has(.segt) { min-height: 44px; } }   /* phones, any way up (QA, 20 Dec 2026) */   /* small phones: icon and count, name on hover */
 .ghost.icon.bellb { color: var(--ang-muted); min-width: 44px; min-height: 44px; } .ghost.icon.bellb.on { color: var(--gold); }
 .posnote svg { vertical-align: -2px; }
 .pasheet { width: min(520px, 100%); }

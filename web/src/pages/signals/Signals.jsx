@@ -112,7 +112,9 @@ export default function Signals({ market: wanted, mode: asked, account }) {
   const pos = mode === "positions";
   // How many assets each view holds in this market (Angus, 20 Dec 2026: "Positions (8)"). The server sends all three
   // with every answer; the one on screen is the table's own count, so they can never disagree.
-  const count = (m) => { const c = m === mode && got ? (got.rows || []).length : got && got.counts ? got.counts[m] : null;
+  // Always the server's counts (the funnel's is every asset at its stage, even past the 30 the table shows), so a
+  // button never shows another view's row count while a new view loads.
+  const count = (m) => { const c = got && got.counts ? got.counts[m] : null;
     return c == null ? null : <span className="segn"> ({c})</span>; };
   // 🔔 Price alerts: the bell on each row opens the sheet (components/PriceAlert.jsx), which saves to price_alerts;
   // the bell turns gold at once and the next fresh table confirms it.
@@ -206,8 +208,13 @@ export default function Signals({ market: wanted, mode: asked, account }) {
   );
   // The counts on the view buttons change at once (Angus, 20 Dec 2026: "change live"): the row and the watchlist count
   // move as soon as the change is saved, then the fresh answer from the server confirms them.
-  const bump = (r, by) => setGot((g) => g && { ...g, counts: { ...(g.counts || {}), watchlist: Math.max(0, ((g.counts || {}).watchlist || 0) + by) },
-    rows: by < 0 && mode === "watchlist" ? g.rows.filter((x) => x.key !== r.key) : g.rows.map((x) => (x.key === r.key ? { ...x, own: by > 0 } : x)) });
+  // The changed table is also what the browser keeps, so the refetch's first look shows the new count, not the old.
+  const bump = (r, by) => {
+    if (!got) return;
+    const g = { ...got, counts: { ...(got.counts || {}), watchlist: Math.max(0, ((got.counts || {}).watchlist || 0) + by) },
+      rows: by < 0 && mode === "watchlist" ? got.rows.filter((x) => x.key !== r.key) : got.rows.map((x) => (x.key === r.key ? { ...x, own: by > 0 } : x)) };
+    setGot(g); keep(memoKey, g); keep(keyOf(market), g);
+  };
   const drop = async (r) => {
     try { await watchSet(crypto ? "crypto" : "equity", r.id, null); bump(r, -1); watchlists.reset(); setRound((n) => n + 1); } catch (e) { /* stays as it was */ }
   };
@@ -259,7 +266,8 @@ export default function Signals({ market: wanted, mode: asked, account }) {
         <>
           <p className="sub">{T("Click a column title to sort. 📈 Trend, 🎯 Stretch and 🔊 Flow each run from -100 to +100 (positive means up); they describe the market and are not forecasts. Hover a reading for what it means, click it for the breakdown. Click a name to open the asset.")}
             {cf && <> {fx ? T("Forex has no Flow: currencies have no central trading volume. Prices come from Yahoo; each daily candle closes at midnight London time.") : T("Prices are the front futures contracts from Yahoo, with their exchange volume; each daily candle closes when the exchange closes in New York.")}</>}</p>
-          {pos && <p className="sub posnote"><Icon n="briefcase" size={15} /> {T("Your open positions in this market, as at the last sync {when}. The money view of all your positions is in", { when: moment(got.positions_at) })} <a className="linkish" href="#tradelog/open">{T("Trade Log › Open now")}</a>.</p>}
+          {pos && got.positions_at && <p className="sub posnote"><Icon n="briefcase" size={15} /> {T("Your open positions in this market, as at the last sync {when}. The money view of all your positions is in", { when: moment(got.positions_at) })} <a className="linkish" href="#tradelog/open">{T("Trade Log › Open now")}</a>.
+            {got.unmatched > 0 && <> {T("{n} positions aren't shown here because MarketNavi doesn't follow those assets; they're in Open now.", { n: got.unmatched })}</>}</p>}
           <form className="tfilter" role="search" onSubmit={(e) => { e.preventDefault(); box.current && box.current.blur(); }}>
             <span className="tfbox"><Icon n="search" size={16} />
               <input ref={box} type="search" value={draft} onChange={(e) => type(e.target.value)} placeholder={T("Filter: name or ticker, several with commas")}

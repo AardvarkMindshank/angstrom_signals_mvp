@@ -31,7 +31,7 @@ const ICON = { TREND_UP: "trending-up", TREND_DOWN: "trending-down", STRETCH_UP:
 // The kinds of alert, each with its icon: a row of them at the top filters the list, as the icon filters of the Set
 // lists do (tap one to show only that kind, tap it again to show all). Only kinds with alerts in the list show.
 const CATS = [
-  ["price", "bell-ring", () => T("Price alerts, and your positions' stops"), (t) => t === "price" || t.startsWith("position_")],
+  ["price", "bell-ring", () => T("Price alerts"), (t) => t === "price" || t.startsWith("position_")],
   ["readings", "activity", () => T("Readings: Trend, Stretch or Flow crossed a colour border"), (t) => /^(TREND|STRETCH|FLOW)_/.test(t)],
   ["market", "globe", () => T("Market sentiment crossed a colour border"), (t) => /^(BULLISH|BEARISH)_THRESHOLD$/.test(t)],
   ["news", "radio", () => T("News, from Ripples"), (t) => t.startsWith("news_")],
@@ -165,7 +165,7 @@ export default function Alerts() {
           </>}
         </div>
       </div>
-      <p className="sub">{T("Alerts arrive here when a price alert you set is reached, a stop on one of your positions is hit, a reading of a watchlist asset or a market's sentiment crosses a colour border you ticked, a Radar scan finds a match, a funnel has new Candidates, or a study you started finishes. Choose them in")} <a className="linkish" href="#settings/alerts"><Icon n="settings" size={15} /> {T("Settings")}</a>.</p>
+      <p className="sub">{T("Alerts arrive here when a price alert you set is reached, a reading of a watchlist asset or a market's sentiment crosses a colour border you ticked, a Radar scan finds a match, a funnel has new Candidates, or a study you started finishes. Choose them in")} <a className="linkish" href="#settings/alerts"><Icon n="settings" size={15} /> {T("Settings")}</a>.</p>
       {rows !== null && (
         <div className="afilt" role="group" aria-label={T("Show")}>
           {kinds.map(([k, ic, label]) => (
@@ -246,7 +246,7 @@ function MyPriceAlerts() {
   const load = () => myPriceAlerts().then(setList, () => setList([]));
   useEffect(() => { load(); }, []);
   if (!list) return null;
-  const old = (x) => (Date.now() - Date.parse(x.created_at)) / 864e5 > 60;
+  const old = (x) => (Date.now() - Date.parse(x.updated_at || x.created_at)) / 864e5 > 60;
   const what = (x) => (x.kind === "move" ? T("makes a move of more than {pct}", { pct: `${x.move}%` })
     : x.dir === "up" ? T("rises to {level}", { level: usd(x.level) }) : T("falls to {level}", { level: usd(x.level) }));
   const edit = async (x) => { try { setOpen({ x, a: await sheetAsset(x.asset_key, x.symbol) }); } catch (e) { setOpen({ x, a: { key: x.asset_key, symbol: x.symbol, price: x.set_price } }); } };
@@ -260,8 +260,8 @@ function MyPriceAlerts() {
             <li key={x.id} className={x.active ? "" : "off"}>
               <button type="button" className="parow" onClick={() => edit(x)} title={T("Change or delete this alert")}>
                 <b>{x.symbol}</b><span>{what(x)}</span>
-                <span className="pameta m">{T("set {day} at {price}", { day: dayMonth(x.created_at), price: usd(x.set_price) })} · {x.kind === "move" ? T("at most once a day") : x.repeat ? T("every time") : T("once")}
-                  {!x.active && <span className="tag" title={T("It went off and is now switched off. Tap to set it again.")}>{T("Went off {day}", { day: dayMonth(x.last_fired_at) })}</span>}
+                <span className="pameta m">{T("set {when} at {price}", { when: stamp(x.updated_at || x.created_at), price: usd(x.set_price) })} · {x.kind === "move" ? T("at most once a day") : x.repeat ? T("every time") : T("once")}
+                  {!x.active && <span className="tag" title={T("It went off and is now switched off. Tap to set it again.")}>{T("Went off {when}", { when: stamp(x.last_fired_at) })}</span>}
                   {x.active && old(x) && <span className="tag warn" title={T("Set over 60 days ago: is it still wanted?")}>{T("Old")}</span>}</span>
                 {x.note && <span className="m panote">“{x.note}”</span>}
               </button>

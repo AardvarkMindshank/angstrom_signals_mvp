@@ -13,7 +13,7 @@ const SAVED = { crypto: ["funnel_pick", "funnel_stage", "crypto_table"], equity:
 export function savedView(market) {
   const s = currentSettings(), [p, st, m] = SAVED[market] || [];
   if (!m || !Object.keys(s).length) return {};
-  const mode = s[m] === "funnel" ? "funnel" : "watchlist";
+  const mode = s[m] === "funnel" || s[m] === "positions" ? s[m] : "watchlist";
   return { mode, ...(mode === "funnel" && s[p] ? { pick: s[p] } : {}), ...(mode === "funnel" && s[st] ? { stage: s[st] } : {}) };
 }
 

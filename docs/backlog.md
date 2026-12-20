@@ -15,6 +15,12 @@ Agreed work that is not built yet, so nothing gets forgotten between sessions. N
   run: the steps are in docs/workstreams/marketing.md, "Every release".
 
 ## Positions in the tables, watchlist and price alerts (Angus, 19 Dec 2026: "Yes to all"; trader-checked)
+**Built 20 Dec 2026:** My positions mode with view counts, held badges, stop risk (past stop, partial stops, locked
+profit), Open now side/price/total stop risk, price alerts (bell on Signals rows, Open now and the asset page; sheet
+with chart; Alerts list; checked on each price pass; delivered as alerts). **Still to do:** the watchlist clean-up
+(jobs read watchlist plus positions, then retire auto-add), the automatic position alerts (stop hit, ladder order,
+forced close, nearing stop), dragging an alert line on the Pro chart, and a rolling 24-hour crypto move once hourly
+prices are stored (big moves are measured from 00:00 UTC for now).
 Mock-ups first (from the real pages, through the UI and trader reviews), after security-fixes and canvas-map merge.
 - **My positions mode** (briefcase icon) on each market's Signals table, beside My Watchlist and Dynamic funnel: held
   assets with the member's chosen columns plus Long/short, Profit or loss %, At risk (loss if the stop is hit, as % of

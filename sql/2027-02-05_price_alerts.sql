@@ -27,6 +27,7 @@ create table if not exists public.price_alerts (
     fired_count integer not null default 0,
     last_fired_at timestamptz,
     last_fired_price numeric,
+    fired_day text,                  -- the candle a big-move alert last went off on (once per candle)
     checked_at timestamptz,
     check ((kind = 'level' and level is not null and direction is not null) or (kind = 'move' and move_pct is not null))
 );
@@ -85,6 +86,7 @@ begin
     new.bar_day := null;
     new.bar_high := null;
     new.bar_low := null;
+    new.fired_day := null;
     new.checked_at := null;
     new.updated_at := now();
     return new;

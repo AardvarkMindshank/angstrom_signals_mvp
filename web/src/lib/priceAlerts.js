@@ -4,11 +4,11 @@ import { supabase, me } from "./supabase.js";
 // written here; the alert worker checks them on each price pass (price_alerts.py). One shape for the sheet, the bells
 // and the Alerts list: { id, kind, level, dir, move, repeat, note, set_price, created_at, active, symbol, asset_key }.
 
-const COLS = "id,asset_key,symbol,kind,level,direction,move_pct,repeat,note,set_price,created_at,active,last_fired_at,last_fired_price";
+const COLS = "id,asset_key,symbol,kind,level,direction,move_pct,repeat,note,set_price,created_at,updated_at,active,last_fired_at,last_fired_price";
 const num = (v) => (v == null ? null : Number(v));
 
 export const fromRow = (r) => ({ id: r.id, asset_key: r.asset_key, symbol: r.symbol, kind: r.kind, level: num(r.level), dir: r.direction,
-  move: num(r.move_pct), repeat: !!r.repeat, note: r.note || "", set_price: num(r.set_price), created_at: r.created_at,
+  move: num(r.move_pct), repeat: !!r.repeat, note: r.note || "", set_price: num(r.set_price), created_at: r.created_at, updated_at: r.updated_at,
   active: r.active !== false, last_fired_at: r.last_fired_at, last_fired_price: num(r.last_fired_price) });
 
 const must = ({ data, error }) => { if (error) throw new Error(error.message); return data; };
