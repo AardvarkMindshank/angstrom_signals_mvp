@@ -3612,3 +3612,52 @@ html.night .funbell.lit { background: rgba(224,165,38,.15); border-color: rgba(2
 }
 /* a text link with a 44px tall tap area on phones, looking unchanged (UI review, 19 Dec 2026) */
 @media (max-width: 900px) { a.tap44 { display: inline-block; padding: 14px 0; margin: -14px 0; } }
+
+/* 🎨 Map colours, key and filters (20 Dec 2026) */
+.mapdots { display: inline-flex; gap: 3px; margin-right: 7px; flex: none; }
+.mapdots i { width: 7px; height: 7px; border-radius: 50%; display: block; }
+.mapnode.on .mapdots i { box-shadow: 0 0 0 1.5px var(--ang-surface); }
+.mapnode.dim { opacity: .28; }
+.maplinks path.dim { opacity: .15; }
+.mapkey { display: flex; align-items: center; gap: 6px; padding: 6px 12px; overflow-x: auto; scrollbar-width: thin; border-bottom: 1px solid var(--ang-border); }
+.mapchip { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--ang-border);
+  background: var(--ang-surface); color: var(--ang-soft); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; position: relative; }
+.mapchip::after { content: ""; position: absolute; inset: -4px 0; }   /* a 44 px tap area */
+.mapchip i { width: 10px; height: 10px; border-radius: 50%; display: block; }
+.mapchip:hover { border-color: var(--acc); } .mapchip:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+.mapchip.on { border-color: var(--acc); background: var(--acc); color: var(--ang-surface); }
+.mapchip.mkt { padding: 0 10px; min-width: 44px; justify-content: center; }
+.mapkeysep { flex: none; width: 1px; height: 22px; background: var(--ang-border); margin: 0 4px; }
+.mapfull .mapkey { border-bottom: 0; padding: 4px 0 10px; }
+
+/* 📱 the phone map: the real map, full screen, scrolling both ways (20 Dec 2026) */
+.mapfullhead .mapbtn { min-height: 44px; }
+
+.mapfullboard { flex: 1; min-height: 0; border-top: 1px solid var(--ang-border); margin: 0 -16px; overflow: auto; -webkit-overflow-scrolling: touch; }
+.mapfullboard .mapboard { grid-template-columns: repeat(4, 175px); gap: 0 30px; width: max-content; min-width: 100%; height: auto; min-height: 100%; overflow: visible; padding: 10px 12px 24px; }
+.mapfullboard .mapnode { min-height: 44px; color: var(--ang-text); font-size: 13px; padding: 6px 10px; }
+.mapfullboard .maphead { font-size: 12px; }
+.mapfullboard .mapnode.on { color: var(--ang-surface); }
+
+/* map category colours: clear of the up and down colours (UI review, 20 Dec 2026) */
+:root { --map-trend: #2f6fd0; --map-momentum: #7c4ddb; --map-volume: #8a5a2b; --map-structure: #dd6b20; --map-regime: #0e7490; --map-positioning: #b0369b; --map-news: #374151; }
+:root.night { --map-trend: #78a6ff; --map-momentum: #ad8cff; --map-volume: #c9956a; --map-structure: #f59a4a; --map-regime: #22d3ee; --map-positioning: #e57cd3; --map-news: #cbd5e1; }
+.mapnothing { position: absolute; left: 50%; top: 40%; transform: translateX(-50%); z-index: 2; margin: 0; padding: 8px 14px; border-radius: 10px; background: var(--ang-surface); border: 1px solid var(--ang-border); color: var(--ang-soft); font-size: 13px; }
+.mapfilt { position: relative; width: 44px; min-width: 44px; padding: 0; justify-content: center; }
+.mapfn { position: absolute; top: 2px; right: 2px; display: inline-grid; place-items: center; min-width: 18px; height: 18px; border-radius: 9px; background: var(--acc); color: var(--ang-surface); font-size: 11px; font-weight: 700; }
+@media (max-width: 1023px) {
+  .mapfull { display: flex; flex-direction: column; overflow: hidden; } .mapfull .mapcap { margin-bottom: 4px; }
+  .mapfullhead { flex-wrap: nowrap; gap: 8px; } .mapfullhead .mapbtn { white-space: nowrap; }
+  .mapfullboard .maphead { position: sticky; top: 0; z-index: 3; background: var(--ang-page); padding: 6px 0; margin: -10px 0 0; align-self: stretch; }
+}
+@media (max-width: 1023px) and (max-height: 500px) {      /* phones on their side: the map gets the room */
+  .mapfull .mapcap { display: none; } .mapfullhead { margin-bottom: 4px; }
+}
+@media (max-width: 1023px) {
+  .mapfull .mapkey { flex-wrap: wrap; overflow: visible; }          /* the open filter panel shows every chip */
+  .mapfullboard .mapnothing { position: fixed; left: 16px; right: 16px; top: auto; bottom: max(20px, env(safe-area-inset-bottom)); transform: none; text-align: center; }
+}
+.mapmkts { display: inline-flex; gap: 6px; flex: none; }   /* the four markets stay together */
+@media (max-width: 400px) {                                  /* small phones: the map switch as an icon, like Filter */
+  .mapfullhead .mapwhole { width: 44px; min-width: 44px; padding: 0; justify-content: center; } .mapfullhead .mapwtxt { display: none; }
+}
