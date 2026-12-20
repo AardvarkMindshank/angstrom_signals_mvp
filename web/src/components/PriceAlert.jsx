@@ -26,9 +26,9 @@ const pctOf = (p, level) => (p ? (level / p - 1) * 100 : 0);
 // range shaded 1 and 2 ranges either side, and the chosen alert in gold. For "a big move", the band it must leave.
 function AlertChart({ a, kind, level, move, picks }) {
   const W = 320, H = 132, L = 6, R = 70, TOP = 8, BOT = 8;
-  const closes = (a.closes || []).filter((v) => v > 0);
   const p = a.price;
-  if (!p || closes.length < 2) return null;
+  const closes = [...(a.closes || []).filter((v) => v > 0), p];   // the line runs on to today's price, where the dot is
+  if (!p || closes.length < 3) return null;
   const atr = a.atr_pct ? (p * a.atr_pct) / 100 : null;
   const band = kind === "move" && move > 0 ? [p * (1 - move / 100), p * (1 + move / 100)] : null;
   const vals = [...closes, p, ...(atr ? [p - 2 * atr, p + 2 * atr] : []), ...(level > 0 && kind === "level" ? [level] : []), ...(band || []),
