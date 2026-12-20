@@ -133,6 +133,7 @@ export default {
 "minus": "<path d=\"M5 12h14\"/>",
 "moon": "<path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\"/>",
 "mountain": "<path d=\"m8 3 4 8 5-5 5 15H2L8 3z\"/>",
+"move": "<path d=\"M12 2v20\"/> <path d=\"m15 19-3 3-3-3\"/> <path d=\"m19 9 3 3-3 3\"/> <path d=\"M2 12h20\"/> <path d=\"m5 9-3 3 3 3\"/> <path d=\"m9 5 3-3 3 3\"/>",
 "move-horizontal": "<path d=\"m18 8 4 4-4 4\"/> <path d=\"M2 12h20\"/> <path d=\"m6 8-4 4 4 4\"/>",
 "newspaper": "<path d=\"M15 18h-5\"/> <path d=\"M18 14h-8\"/> <path d=\"M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0v-9a2 2 0 0 1 2-2h2\"/> <rect width=\"8\" height=\"4\" x=\"10\" y=\"6\" rx=\"1\"/>",
 "notebook": "<path d=\"M2 6h4\"/> <path d=\"M2 10h4\"/> <path d=\"M2 14h4\"/> <path d=\"M2 18h4\"/> <rect width=\"16\" height=\"20\" x=\"4\" y=\"2\" rx=\"2\"/> <path d=\"M16 2v20\"/>",

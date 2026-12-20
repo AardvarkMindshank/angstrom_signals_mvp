@@ -7,6 +7,8 @@ import { T, lang } from "../../lib/i18n.js";
 import { call } from "../../lib/service.js";
 import { saveSettings, watchSet } from "../../lib/account.js";
 import { ConfirmPop } from "../../components/Confirm.jsx";
+import PriceAlertSheet, { AlertBell } from "../../components/PriceAlert.jsx";
+import { stopTone, STOP_TIP, RISK_TIP, PNL_TIP } from "../../lib/positions.js";
 import { watchlists, watchName } from "../../lib/assets.js";
 import { usd, signed, compact, moment, dateWeekday } from "../../lib/format.js";
 import { assetHref } from "../../components/Search.jsx";
@@ -39,7 +41,9 @@ function Spark({ values, tone }) {
   return <svg className="spark" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke={toneColour(tone)} strokeWidth="1.5" vectorEffect="non-scaling-stroke" points={path} /></svg>;
 }
 
-export default function Signals({ market: wanted, account }) {
+export default function Signals({ market: wanted, mode: asked, account }) {
+  const MODES = ["watchlist", "positions", "funnel"];
+  const first = MODES.includes(asked) ? { mode: asked } : {};      // #signals/crypto/positions opens that view
   const settings = (account && account.settings) || {};
   // 🛢️💱 Four markets (9 Dec 2026): Commodities and Forex beside Crypto and Equities, each on unless switched off in Settings.
   const trades = { crypto: settings.trade_crypto !== false, equity: settings.trade_equities !== false,
@@ -50,7 +54,7 @@ export default function Signals({ market: wanted, account }) {
   const [got, setGot] = useState(null);
   const [busy, setBusy] = useState(true);
   const [err, setErr] = useState("");
-  const [view, setView] = useState({});            // mode, pick, stage asked for (else the saved ones)
+  const [view, setView] = useState(first);         // mode, pick, stage asked for (else the saved ones)
   const [sort, setSort] = useState({ by: "trend", dir: -1 });
   const [fold, setFold] = useState(() => { try { return JSON.parse(localStorage.getItem("mn_sig_fold")) || {}; } catch (e) { return {}; } });
   const [chooser, setChooser] = useState(false);
@@ -63,7 +67,7 @@ export default function Signals({ market: wanted, account }) {
 
   // The last table seen opens at once (kept in this browser), then the fresh one replaces it.
   const memoKey = keyOf(market, view.mode, view.pick, view.stage);
-  useEffect(() => { setView({}); const m = memo(market); setDraft(m.q || ""); setQuick(m.quick || {}); setGot(kept(keyOf(market))); }, [market]);
+  useEffect(() => { setView(first); const m = memo(market); setDraft(m.q || ""); setQuick(m.quick || {}); setGot(kept(keyOf(market))); }, [market]);
   const tick = useLiveTick();                         // ⟳ fetched again every 5 minutes while on screen (11 Dec 2026)
   const lastTick = useRef(0);
   useEffect(() => {
@@ -105,6 +109,15 @@ export default function Signals({ market: wanted, account }) {
   // ⚡ The switch shows what was pressed straight away (the table follows when it arrives).
   const mode = view.mode || (got && got.mode) || "watchlist";
   const cols = got ? got.columns : [];
+  const pos = mode === "positions";
+  // How many assets each view holds in this market (Angus, 20 Dec 2026: "Positions (8)"). The server sends all three
+  // with every answer; the one on screen is the table's own count, so they can never disagree.
+  const count = (m) => { const c = m === mode && got ? (got.rows || []).length : got && got.counts ? got.counts[m] : null;
+    return c == null ? null : <span className="segn"> ({c})</span>; };
+  // 🔔 Price alerts: the bell on each row opens the sheet (components/PriceAlert.jsx). MOCK-UP: kept on screen only.
+  const [sheet, setSheet] = useState(null);
+  const [alerts, setAlerts] = useState({});
+  useEffect(() => { if (got && got.price_alerts) setAlerts(got.price_alerts); }, [got]);
   const fx = market === "forex", cf = fx || market === "commodity";
   // Currencies have no real trading volume: Forex leaves Flow out (it would only ever say Unknown).
   const groups = cols.filter((c) => c.part === "groups" && !(fx && c.cluster === "flow")), sets = cols.filter((c) => c.part === "sets");
@@ -132,6 +145,7 @@ export default function Signals({ market: wanted, account }) {
     if (c && c.part === "groups") return (r.cells[c.key] || {}).value;
     if (c && c.part === "sets") return { yes: 2, unknown: 1, no: 0 }[(r.cells[c.key] || {}).answer];
     if (by === "stage") return r.stage ? r.stage.sort : null;
+    if (["side", "pnl_pct", "risk_pct", "stop_atr"].includes(by)) { const v = (r.pos || {})[by]; return by === "risk_pct" && v == null && r.pos ? 999 : v; }
     if (by === "community") return (r.crowd.up || 0) - (r.crowd.down || 0);
     if (by === "groups") { const v = groups.map((g) => (g.cluster ? (r.clusters[g.cluster] || {}).value : (r.cells[g.key] || {}).value)).filter((x) => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; }
     if (by === "sets") return sets.filter((s) => (r.cells[s.key] || {}).answer === "yes").length;
@@ -189,11 +203,15 @@ export default function Signals({ market: wanted, account }) {
       <button type="button" onClick={() => setSort({ by, dir: sort.by === by ? -sort.dir : by === "name" ? 1 : -1 })}>{children}{sort.by === by ? (sort.dir > 0 ? " ↑" : " ↓") : ""}</button>
     </th>
   );
+  // The counts on the view buttons change at once (Angus, 20 Dec 2026: "change live"): the row and the watchlist count
+  // move as soon as the change is saved, then the fresh answer from the server confirms them.
+  const bump = (r, by) => setGot((g) => g && { ...g, counts: { ...(g.counts || {}), watchlist: Math.max(0, ((g.counts || {}).watchlist || 0) + by) },
+    rows: by < 0 && mode === "watchlist" ? g.rows.filter((x) => x.key !== r.key) : g.rows.map((x) => (x.key === r.key ? { ...x, own: by > 0 } : x)) });
   const drop = async (r) => {
-    try { await watchSet(crypto ? "crypto" : "equity", r.id, null); watchlists.reset(); setRound((n) => n + 1); } catch (e) { /* stays as it was */ }
+    try { await watchSet(crypto ? "crypto" : "equity", r.id, null); bump(r, -1); watchlists.reset(); setRound((n) => n + 1); } catch (e) { /* stays as it was */ }
   };
   const add = async (r) => {
-    try { const kind = crypto ? "crypto" : "equity"; await watchSet(kind, r.id, await watchName(kind, r.id, r.symbol)); watchlists.reset(); setRound((n) => n + 1); } catch (e) { /* stays as it was */ }
+    try { const kind = crypto ? "crypto" : "equity"; await watchSet(kind, r.id, await watchName(kind, r.id, r.symbol)); bump(r, 1); watchlists.reset(); setRound((n) => n + 1); } catch (e) { /* stays as it was */ }
   };
 
   return (
@@ -210,8 +228,10 @@ export default function Signals({ market: wanted, account }) {
       </div>
       <div className="bar">
         <div className="seg" role="radiogroup" aria-label={T("Show")}>
-          <button type="button" role="radio" aria-checked={mode === "watchlist"} className={mode === "watchlist" ? "on" : ""} onClick={() => setMode("watchlist")}><Icon n="star" size={16} /> {T("My Watchlist")}</button>
-          <button type="button" role="radio" aria-checked={mode === "funnel"} className={mode === "funnel" ? "on" : ""} onClick={() => setMode("funnel")}><Icon n="funnel" size={16} /> {T("Dynamic funnel")}</button>
+          <button type="button" role="radio" aria-checked={mode === "watchlist"} className={mode === "watchlist" ? "on" : ""} onClick={() => setMode("watchlist")} title={T("My Watchlist")} aria-label={T("My Watchlist")}><Icon n="star" size={16} /> <span className="segt">{T("My Watchlist")}</span>{count("watchlist")}</button>
+          <button type="button" role="radio" aria-checked={mode === "positions"} className={mode === "positions" ? "on" : ""} onClick={() => setMode("positions")} aria-label={T("My positions")}
+            title={T("The assets you hold on your connected platforms in this market, with how each position stands")}><Icon n="briefcase" size={16} /> <span className="segt">{T("My positions")}</span>{count("positions")}</button>
+          <button type="button" role="radio" aria-checked={mode === "funnel"} className={mode === "funnel" ? "on" : ""} onClick={() => setMode("funnel")} title={T("Dynamic funnel")} aria-label={T("Dynamic funnel")}><Icon n="funnel" size={16} /> <span className="segt">{T("Dynamic funnel")}</span>{count("funnel")}</button>
         </div>
         {mode === "funnel" && (
           <div className="seg" role="radiogroup" aria-label={T("Funnel view")}>
@@ -233,11 +253,12 @@ export default function Signals({ market: wanted, account }) {
       {mode === "funnel" && got && got.funnel && <FunnelBar f={{ ...got.funnel, picked: view.pick || got.funnel.picked, stage: view.pick ? view.stage : got.funnel.stage }} onPick={setPick} />}
       {err && <p className="note bad">{err}</p>}
       {!got && busy && <div className="empty" style={{ height: 300 }}>{T("Loading…")}</div>}
-      {got && !rows.length && !(mode === "funnel" && got.funnel && !got.funnel.funnels.length) && <p className="sub">{mode === "funnel" ? T("No assets hold this stage right now.") : T("This watchlist is empty. Add assets in ⚙️ Settings.")}</p>}
+      {got && !rows.length && !(mode === "funnel" && got.funnel && !got.funnel.funnels.length) && <p className="sub">{mode === "funnel" ? T("No assets hold this stage right now.") : mode === "positions" ? <>{T("No open positions in this market on your connected platforms.")} <a className="linkish" href="#tradelog/connections">{T("Trade Log › Connections")}</a></> : T("This watchlist is empty. Add assets in ⚙️ Settings.")}</p>}
       {got && rows.length > 0 && (
         <>
           <p className="sub">{T("Click a column title to sort. 📈 Trend, 🎯 Stretch and 🔊 Flow each run from -100 to +100 (positive means up); they describe the market and are not forecasts. Hover a reading for what it means, click it for the breakdown. Click a name to open the asset.")}
             {cf && <> {fx ? T("Forex has no Flow: currencies have no central trading volume. Prices come from Yahoo; each daily candle closes at midnight London time.") : T("Prices are the front futures contracts from Yahoo, with their exchange volume; each daily candle closes when the exchange closes in New York.")}</>}</p>
+          {pos && <p className="sub posnote"><Icon n="briefcase" size={15} /> {T("Your open positions in this market, as at the last sync {when}. The money view of all your positions is in", { when: moment(got.positions_at) })} <a className="linkish" href="#tradelog/open">{T("Trade Log › Open now")}</a>.</p>}
           <form className="tfilter" role="search" onSubmit={(e) => { e.preventDefault(); box.current && box.current.blur(); }}>
             <span className="tfbox"><Icon n="search" size={16} />
               <input ref={box} type="search" value={draft} onChange={(e) => type(e.target.value)} placeholder={T("Filter: name or ticker, several with commas")}
@@ -260,6 +281,13 @@ export default function Signals({ market: wanted, account }) {
               <thead>
                 <tr>
                   <Th by="name" cls="sticky">{T("Asset")}</Th>
+                  <th className="bellc" title={T("Price alerts: tap a bell to set one")}><Icon n="bell" size={14} tone={false} /></th>
+                  {pos && <>
+                    <Th by="side" title={T("Long: you gain if the price rises. Short: you gain if it falls.")}>{T("Side")}</Th>
+                    <Th by="pnl_pct" cls="r" title={PNL_TIP()}>{T("Profit or loss")}</Th>
+                    <Th by="risk_pct" cls="r" title={RISK_TIP()}>{T("At risk")}</Th>
+                    <Th by="stop_atr" cls="r" title={STOP_TIP()}>{T("To stop (daily ranges)")}</Th>
+                  </>}
                   {staged && <Th by="stage">{T("Stage")}</Th>}
                   {lit && <th title={T("News from Ripples beside each asset: green when the news agrees with the funnel's direction, amber for a caution, a grey ring for a quiet move with no news behind it. Shown, never used to drop an asset.")}>{T("News")}</th>}
                   <Th by="holders" cls="phhide" title={T("How many members watch this asset")}>{T("Watching")}</Th>
@@ -288,6 +316,7 @@ export default function Signals({ market: wanted, account }) {
                   <tr key={r.key}>
                     <td className="sticky">
                       <FoldName name={r.symbol} logo={r.logo} icon={r.cf && r.cf.icon} href={assetHref(r.key, "chart")}
+                        held={r.held && !pos ? T("You hold {symbol} ({where})", { symbol: r.symbol, where: r.held }) : ""}
                         rock={r.rock ? r.rock.names.map((n, i) => n === "Earnings" ? ((r.rock.day || [])[i]
                           ? T("Rocks ahead: earnings, {d}", { d: dateWeekday(r.rock.day[i].date) + (r.rock.day[i].time === "during_session" ? `, ${T("during the US session")}` : "") })
                           : T("Rocks ahead: earnings, {time} your time", { time: moment(r.rock.at[i]) })) : T("Rocks ahead: {bank} decision, {time} your time", { bank: n, time: moment(r.rock.at[i]) })).join("\n") : ""}>
@@ -297,6 +326,8 @@ export default function Signals({ market: wanted, account }) {
                       {r.cf && <div className="m cfgrp">{GROUPS()[r.cf.group]}</div>}
                       {r.problem && <div className="m">{r.problem}</div>}
                     </td>
+                    <td className="bellc"><AlertBell a={r} set={!!alerts[r.key]} onOpen={setSheet} /></td>
+                    {pos && <PosCells p={r.pos || {}} r={r} />}
                     {staged && <td title={r.stage ? r.stage.tip : ""} className="help">{r.stage ? <Glyphs text={r.stage.icon} /> : "—"}</td>}
                     {lit && <td className="nlcell" title={lights[r.key] ? [lights[r.key].why, lights[r.key].title].filter(Boolean).join(" · ") : ""}>
                       {lights[r.key] ? <span className={"nlk nl-" + lights[r.key].light}><i className={"nldot nl-" + lights[r.key].light} /> {({ agrees: T("News agrees"), caution: T("Caution"), quiet: T("Quiet move") })[lights[r.key].light]}</span> : <span className="m">—</span>}</td>}
@@ -330,8 +361,32 @@ export default function Signals({ market: wanted, account }) {
         </>
       )}
       </>}
+      {sheet && <PriceAlertSheet a={sheet} existing={alerts[sheet.key]} onClose={() => setSheet(null)}
+        onSave={(x) => { setAlerts((m) => { const n = { ...m }; if (x) n[sheet.key] = x; else delete n[sheet.key]; return n; }); setSheet(null); }} />}
       {chooser && <ColumnChooser onClose={(changed) => { setChooser(false); if (changed) setRound((n) => n + 1); }} />}
     </div>
+  );
+}
+
+// 💼 A position's own columns (My positions): its side, open profit or loss, what a stop hit would cost the account,
+// and how far the stop is in the asset's usual daily moves (ATR). No stop: a red "No stop" in At risk.
+// Readings keep their own colours (direction, not judgement); a tag says when Trend or Flow points against the side
+// held (beyond ±20, the colour border). Never Stretch: a stretch your way is a snap-back risk, not "against you".
+function PosCells({ p, r }) {
+  const side = p.side === "short" ? <>↘ {T("Short")}</> : p.side === "mixed" ? T("Both") : <>↗ {T("Long")}</>;
+  const far = stopTone(p.stop_atr);
+  const sign = p.side === "short" ? -1 : p.side === "mixed" ? 0 : 1;
+  const against = [["trend", T("Trend")], ["flow", T("Flow")]].filter(([k]) => { const v = (r.clusters[k] || {}).value; return v != null && v * sign <= -20; }).map((x) => x[1]);
+  return (
+    <>
+      <td><span className="sidepill" title={p.side === "short" ? T("Short: you gain if the price falls") : T("Long: you gain if the price rises")}>{side}</span>
+        {p.count > 1 && <span className="m"> ×{p.count}</span>}
+        {against.length > 0 && <div className="against" title={T("These readings point the other way to your position")}>{T("{what} against you", { what: against.join(" + ") })}</div>}</td>
+      <td className={"r num b " + (p.pnl_pct > 0 ? "good" : p.pnl_pct < 0 ? "bad" : "")}>{p.pnl_pct == null ? "—" : `${p.pnl_pct > 0 ? "+" : ""}${p.pnl_pct.toFixed(1)}%`}</td>
+      <td className="r num">{p.risk_pct == null ? <span className="bad b" title={T("No stop loss is set on the platform: the whole position is at risk")}>{T("No stop")}</span>
+        : p.risk_pct <= 0 ? <span className="m" title={T("The stop is past your entry price: if it is hit, you keep a profit")}>{T("Locks in profit")}</span> : `${p.risk_pct.toFixed(1)}%`}</td>
+      <td className={"r num " + (far || "")} title={STOP_TIP()}>{p.stop_atr == null ? <span className="m">—</span> : `${p.stop_atr.toFixed(1)}×`}</td>
+    </>
   );
 }
 
