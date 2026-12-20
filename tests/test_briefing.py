@@ -96,11 +96,39 @@ def test_script_from_the_ai_reply(monkeypatch):
 
 
 def test_weather_counts_the_tide_and_the_sea():
-    today = {"markets": [{"score_0_to_100": 46}, {"score_0_to_100": 44}], "conditions": {"tide": "out", "sea": "rough"}}
-    assert briefing.weather(today) == "stormy"
-    assert briefing.weather({"markets": [{"score_0_to_100": 60}], "conditions": {"tide": "in", "sea": "calm"}}) == "sunny"
+    # 20 Dec 2026 (trader review): the backdrop moves the weather one step at most, so mildly bullish news on a
+    # Tide going out and a rough sea is changeable, not stormy (ten stormy videos in a row before this).
+    today = {"markets": [{"score_0_to_100": 54}, {"score_0_to_100": 55}], "conditions": {"tide": "out", "sea": "rough"}}
+    assert briefing.weather(today) == "changeable"
+    assert briefing.weather({"markets": [{"score_0_to_100": 46}, {"score_0_to_100": 44}],
+                             "conditions": {"tide": "out", "sea": "rough"}}) == "stormy"      # mildly bearish news
+    assert briefing.weather({"markets": [{"score_0_to_100": 61}], "conditions": {"tide": "in", "sea": "calm"}}) == "sunny"
+    assert briefing.weather({"markets": [{"score_0_to_100": 38}], "conditions": {"tide": "in", "sea": "calm"}}) == "rough"
     assert briefing.weather({"markets": [{"score_0_to_100": 50}], "conditions": {"tide": "slack", "sea": "moderate"}}) \
         == "changeable"
+    # a sea in storm is real stress: no better than rough, but never lightning on its own
+    assert briefing.weather({"markets": [{"score_0_to_100": 61}], "conditions": {"sea": "storm"}}) == "rough"
+    assert briefing.weather({"markets": [{"score_0_to_100": 61}], "conditions": {"tide": "in", "sea": "storm"}}) == "rough"
+
+
+def test_weather_uses_the_app_mood_words():
+    # the bands are the app's own words: 53 and up mildly bullish (fair), 60 and up bullish (sunny)
+    assert briefing.weather({"markets": [{"score_0_to_100": 54}]}) == "fair"
+    assert briefing.weather({"markets": [{"score_0_to_100": 60}]}) == "sunny"
+    assert briefing.weather({"markets": [{"score_0_to_100": 47}]}) == "changeable"
+    assert briefing.weather({"markets": [{"score_0_to_100": 41}]}) == "rough"
+    assert briefing.weather({"markets": [{"score_0_to_100": 39}]}) == "stormy"
+
+
+def test_weekend_weather_is_crypto_only():
+    facts = {"markets": [{"market": "stock market", "score_0_to_100": 30}, {"market": "crypto", "score_0_to_100": 54}],
+             "conditions": {"tide": "slack", "sea": "rough", "btc_vol_score": 30}}
+    r = briefing.weather_reasons(facts, weekend=True)
+    assert r == {"weather": "sunny", "news": "mildly bullish", "tide": "slack", "sea": "calm", "crypto_sea": True}
+    facts["conditions"]["btc_vol_score"] = 99.6     # Bitcoin alone in storm: one step, no floor (20 Dec 2026)
+    assert briefing.weather(facts, weekend=True) == "changeable"
+    assert briefing.weather(facts) == "stormy"   # weekdays: both markets (42, mildly bearish) and the rough sea
+
 
 
 # ---- the Morning forecast's editions, and the spoken Passage Plan (20 Nov 2026)

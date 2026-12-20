@@ -109,8 +109,11 @@ function gauge(mood, size) {
 // ---- each segment's content (absolute positions differ by shape)
 function capCaption(seg) {
   const d = S.data;
-  const tideWord = d.tide.state === "out" ? "Tide going out" : d.tide.state === "in" ? "Tide coming in" : "Tide turning";
-  const titles = { welcome: [d.weekend ? "Weekend<br>outlook" : "Morning<br>outlook", d.date], weather: [esc(d.weather_word), `${tideWord} · Sea ${esc(d.tide.sea)}`],
+  // 20 Dec 2026: the weather screen says why: the news mood, the Tide (turning while a change waits) and the sea used.
+  const tideWord = d.tide.pending ? "Tide turning" : d.tide.state === "out" ? "Tide going out" : d.tide.state === "in" ? "Tide coming in" : "Tide turning";
+  const newsWord = d.news_words ? `News ${esc(d.news_words)}<br>` : "";
+  const seaWord = `${d.tide.crypto_sea ? "Crypto sea" : "Sea"} ${esc(d.tide.weather_sea || d.tide.sea)}`;
+  const titles = { welcome: [d.weekend ? "Weekend<br>outlook" : "Morning<br>outlook", d.date], weather: [esc(d.weather_word), `${newsWord}${tideWord} · ${seaWord}`],
     sign_story: ["The story<br>of the day", esc(d.story?.title || "")],
     sign_tides: ["The tide &amp;<br>currents", "The big picture"], sign_equities: ["Equity<br>markets", "The news · S&amp;P 500 · Nasdaq"],
     sign_crypto: ["The crypto<br>seas", "The news · the top coins"], sign_horizon: ["On the<br>horizon", "What's coming up"],

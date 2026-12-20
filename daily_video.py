@@ -293,7 +293,9 @@ ASK = {
     "tides": "\"tides\": about %d words on the Tide over recent weeks: risk-on or defensive and for how long, the sea "
              "state and the strongest currents (dollar, gold, oil, fear index), each by its change_7d, the 1-week move shown on "
              "screen (never its 1-day move). These are weeks-long readings: say "
-             "\"over the past month\" or \"this week\", never \"today\"",
+             "\"over the past month\" or \"this week\", never \"today\". If conditions.tide_pending is set, the "
+             "Tide's label is waiting to change: say it has been going out (or coming in) but the latest readings "
+             "point to the new reading, never that it is still firmly going out",
     "story": "\"story\": {\"title\": at most 6 words, \"text\": about %d words, \"asset\": \"\" or a market name} for "
              "the story of the day. When story_of_the_day is given, tell it: what happened (from its headline and "
              "why) and the moves given with it, naming their day; asset \"\". If overall_weather is rough or stormy "
@@ -556,7 +558,10 @@ def write_sections(supabase, facts: dict, chat=None, sections: dict = SECTIONS, 
         print(f"Video script: the AI for briefings ({provider}) is not available; using the template.", flush=True)
     if ai_providers.available(provider):
         data = {k: briefing.for_ai(facts).get(k) for k in ("conditions", "tide", "key_markets", "cryptos", "events", "recent_events")}
-        data["overall_weather"] = briefing.weather(facts)
+        why = briefing.weather_reasons(facts, weekend)
+        data["overall_weather"] = why["weather"]
+        data["what_sets_the_weather"] = {"news_mood_words": why["news"], "tide": why["tide"],
+                                         "sea_state": why["sea"], "sea_is_bitcoin_only": why["crypto_sea"]}
         data["story_of_the_day"] = ({k: story.get(k) for k in ("market", "title", "source", "why", "moves")}
                                     if story else None)
         for kind, key in MOOD_KINDS.items():
@@ -677,7 +682,8 @@ def graphics_data(facts: dict, sections: dict, day: datetime, load=None, views: 
         import chart_data
 
         load = chart_data.load_candles
-    w = briefing.weather(facts)
+    why = briefing.weather_reasons(facts, day.weekday() >= 5)
+    w = why["weather"]
     icon, word = WEATHER_WORDS.get(w, ("⛅", w.title()))
     cond = facts.get("conditions") or {}
     tide_line = " ".join(facts.get("tide") or [])
@@ -713,7 +719,11 @@ def graphics_data(facts: dict, sections: dict, day: datetime, load=None, views: 
     return {
         "date": day.strftime("%A %d %B %Y").replace(" 0", " "), "weather": w, "weather_icon": icon,
         "weather_word": word, "headline": sections["headline"],
-        "tide": {"state": cond.get("tide") or "", "sea": cond.get("sea") or "", "days": int(days.group(1)) if days else None},
+        # The weather screen says why (20 Dec 2026): the news mood's words, the Tide (turning while a change is
+        # pending) and the sea the weather used (Bitcoin's alone at the weekend).
+        "tide": {"state": cond.get("tide") or "", "pending": cond.get("tide_pending") or "", "sea": cond.get("sea") or "",
+                 "weather_sea": why["sea"] or "", "crypto_sea": why["crypto_sea"], "days": int(days.group(1)) if days else None},
+        "news_words": why["news"] or "",
         "currents": currents, "stocks": stocks, "stock_mood": moods.get("stock market"),
         "coins": coins, "crypto_mood": moods.get("crypto"), "events": events,
         "since": [{"what": e["what"], "when": e["when_utc"], "headline": e["headlines"][0]} for e in facts.get("recent_events") or []],
