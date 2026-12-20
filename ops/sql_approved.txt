@@ -1,0 +1,2 @@
+# SQL files that could lose or open up data, approved by Angus in chat. One per line: the file name, its sha256 (the
+# workflow prints it when it refuses a file), then # and the date of his yes. A changed file needs a new yes.
