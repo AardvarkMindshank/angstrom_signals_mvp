@@ -107,11 +107,13 @@ function Key({ f, setF }) {
           onClick={() => setF({ ...f, cat: f.cat === k ? "" : k })}><i style={{ background: col }} />{name()}</button>
       ))}
       <span className="mapkeysep" aria-hidden="true" />
+      <span className="mapmkts">
       {MARKETS.map((m) => (
         <button key={m} type="button" className={"mapchip mkt" + (f.mkt === m ? " on" : "")} aria-pressed={f.mkt === m}
           title={f.mkt === m ? T("Tap again to show all markets") : T("Fade what doesn't work in {market}", { market: marketLabel(m) })}
           aria-label={marketLabel(m)} onClick={() => setF({ ...f, mkt: f.mkt === m ? "" : m })}><span style={{ color: f.mkt === m ? undefined : MKT_COL[m], display: "inline-flex" }}><Icon n={marketIcon(m)} size={15} /></span></button>
       ))}
+      </span>
     </div>
   );
 }
@@ -355,7 +357,8 @@ export function MapButton() {
             {M && <button type="button" className={"ghost mapbtn mapfilt" + (keyOpen ? " on" : "")} aria-expanded={keyOpen} style={{ marginLeft: "auto" }}
               onClick={() => setKeyOpen((o) => !o)} title={T("Colour key and filters")} aria-label={T("Filter")}><Icon n="sliders-horizontal" size={17} />{(f.cat || f.mkt) ? <span className="mapfn">{(f.cat ? 1 : 0) + (f.mkt ? 1 : 0)}</span> : null}</button>}
             {chain && M && <button type="button" className={"ghost mapbtn mapwhole" + (whole ? " on" : "")} aria-pressed={whole}
-              onClick={() => setWhole((w) => !w)}><Icon n={whole ? "minimize-2" : "maximize-2"} size={15} /> {whole ? T("Linked only") : T("Whole map")}</button>}
+              onClick={() => setWhole((w) => !w)} title={whole ? T("Linked only") : T("Whole map")} aria-label={whole ? T("Linked only") : T("Whole map")}>
+              <Icon n={whole ? "minimize-2" : "maximize-2"} size={15} /><span className="mapwtxt"> {whole ? T("Linked only") : T("Whole map")}</span></button>}
           </div>
           <p className="mapcap">{T("Tap a Group, Set or funnel to open it; tap a signal to see what uses it. Scroll sideways for the other columns.")}</p>
           {M && keyOpen && <Key f={f} setF={setF} />}

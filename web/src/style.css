@@ -3652,3 +3652,7 @@ html.night .funbell.lit { background: rgba(224,165,38,.15); border-color: rgba(2
   .mapfull .mapkey { flex-wrap: wrap; overflow: visible; }          /* the open filter panel shows every chip */
   .mapfullboard .mapnothing { position: fixed; left: 16px; right: 16px; top: auto; bottom: max(20px, env(safe-area-inset-bottom)); transform: none; text-align: center; }
 }
+.mapmkts { display: inline-flex; gap: 6px; flex: none; }   /* the four markets stay together */
+@media (max-width: 400px) {                                  /* small phones: the map switch as an icon, like Filter */
+  .mapfullhead .mapwhole { width: 44px; min-width: 44px; padding: 0; justify-content: center; } .mapfullhead .mapwtxt { display: none; }
+}
