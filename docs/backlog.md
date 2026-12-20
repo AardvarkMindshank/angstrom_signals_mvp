@@ -2,6 +2,11 @@
 
 Agreed work that is not built yet, so nothing gets forgotten between sessions. Newest first.
 
+## PARKED: Edge Watch, continuous re-testing of Sets for George (Angus, 20 Dec 2026)
+Brief and review findings: docs/research/edge_watch_brief_2026-12-20.md. Parked until after positions, Trade and
+George; bear it in mind now: the trade ticket and George's ideas should record the Set and its status behind each
+idea, the plan and the fills, written once. Needs Angus's named exception to the forward-window rule before building.
+
 ## Code tidying (agreed 20 Dec 2026)
 - The classic (Streamlit) screens are gone, but their screen code is still mixed into about 15 shared files (the
   *_view.py files, funnel_editor, nda, advisor, help_guides, training_videos, ladder_helper...): about 400 lines of
