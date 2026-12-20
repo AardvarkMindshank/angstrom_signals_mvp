@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       shots:
-        description: "Comma-separated: snapshot, watchlists, tides, journal, social, mentions"
+        description: "Comma-separated: snapshot, watchlists, tides, journal, social, mentions, map:SETKEY, or any page (canvas/radar)"
         type: string
         default: "snapshot,chat,crew"
       version:

@@ -67,6 +67,14 @@ const { chromium } = require("playwright");
         await page.waitForTimeout(6000);
         await page.evaluate(() => { const t = document.querySelector(".funrow"); window.scrollBy(0, t.getBoundingClientRect().top - 60); });
         await snap("funnel_cf");
+      } else if (key.startsWith("map")) {           // "map:B2": a Set's page, then the phone's full-screen map of its chain
+        if (await page.locator("aside.sidepanel.open").count()) await page.locator('aside.sidepanel button[aria-label="Close"]').first().click().catch(() => {});
+        await page.evaluate((k) => { location.hash = "#canvas/sets/" + k; }, key.split(":")[1] || "B2");
+        await page.waitForTimeout(8000);
+        await page.locator("button", { hasText: "Show on map" }).first().click();
+        await page.waitForSelector(".mapfullboard", { timeout: 30000 });
+        await page.waitForTimeout(4000);
+        await snap("map");
       } else if (key === "mentions") {
         await social("Chat");
         const m = page.locator("aside.sidepanel a.mention").last();
