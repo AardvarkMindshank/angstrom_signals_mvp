@@ -17,6 +17,22 @@ system is not released as a commercial project … So it is personal use at this
 Personal use for now: Angus is the only Elite member, trading his own money, so licensing is not a blocker today.
 compliance-advisor reviews before any other member gets George's opinions or automation.
 
+## 0. Updates, 20 Dec 2026 (after positions and price alerts went live)
+
+- **Ways in, added:** each row of Signals › My positions and Trade Log › Open now opens the ticket on Manage / Close
+  for that holding; the asset page's "Trade now" does the same on a held asset.
+- **Price alerts from the ticket:** after opening a trade, one tap sets price alerts at the plan's levels (e.g.
+  "near take-profit 1", "a ladder step about to fill"), using the alerts that now exist (price_alerts). Alerts are
+  never protection: the safety exit rests on the platform.
+- **Positions data already in place:** side, profit or loss, what every stop would cost the account, stop distance
+  in daily ranges, past-stop and no-stop flags (service/signals.py positions_for, tradelog_insights.open_now). The
+  ticket's "Check first" panel uses these, not a second calculation.
+- **Write-once idea record for Edge Watch** (docs/research/edge_watch_brief_2026-12-20.md, parked): every ticket and
+  every George idea records which Sets were behind it and their test status at that moment, besides the plan and the
+  fills (section 9), so forward records can start from the first trade.
+- **Naming:** "Stop" becomes "Safety exit (stop-loss)" across the whole app as part of building the ticket
+  (Pro chart Ladder, tables, Open now, alerts, Help, translations).
+
 ## 1. The two jobs
 
 The app does two jobs, designed together: finding new trades, and looking after open positions with a suggested next
