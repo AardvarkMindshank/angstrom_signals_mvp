@@ -353,7 +353,7 @@ export function MapButton() {
             <button type="button" className="ghost" onClick={() => setShown(false)}><Icon n="arrow-left" size={16} /> {T("Back")}</button>
             <span className="maptitle"><Icon n="map" size={16} /> {T("Map")}</span>
             {M && <button type="button" className={"ghost mapbtn mapfilt" + (keyOpen ? " on" : "")} aria-expanded={keyOpen} style={{ marginLeft: "auto" }}
-              onClick={() => setKeyOpen((o) => !o)} title={T("Colour key and filters")}><Icon n="sliders-horizontal" size={15} /> {T("Filter")}{(f.cat || f.mkt) ? <span className="mapfn">{(f.cat ? 1 : 0) + (f.mkt ? 1 : 0)}</span> : null}</button>}
+              onClick={() => setKeyOpen((o) => !o)} title={T("Colour key and filters")} aria-label={T("Filter")}><Icon n="sliders-horizontal" size={17} />{(f.cat || f.mkt) ? <span className="mapfn">{(f.cat ? 1 : 0) + (f.mkt ? 1 : 0)}</span> : null}</button>}
             {chain && M && <button type="button" className={"ghost mapbtn mapwhole" + (whole ? " on" : "")} aria-pressed={whole}
               onClick={() => setWhole((w) => !w)}><Icon n={whole ? "minimize-2" : "maximize-2"} size={15} /> {whole ? T("Linked only") : T("Whole map")}</button>}
           </div>
