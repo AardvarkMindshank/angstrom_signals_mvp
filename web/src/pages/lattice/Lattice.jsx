@@ -360,7 +360,7 @@ export function AboutGroup({ about }) {
         <div>
           <div className="rowtitle">{T("Used by these provided Sets")}</div>
           <div className="feeds">{(about.feeds || []).length ? about.feeds.map((f) => { const [name, key] = Array.isArray(f) ? f : [f, null];
-            return key ? <a key={name} href={`#canvas/sets/${encodeURIComponent(key)}`} title={T("Open {name} in Signal Sets", { name })}>{name}</a> : <span key={name}>{name}</span>; })
+            return key ? <a key={name} href={`#canvas/sets/${key}`} title={T("Open {name} in Signal Sets", { name })}>{name}</a> : <span key={name}>{name}</span>; })
             : <span className="none">{T("None yet")}</span>}</div>
           {about.why && <><div className="rowtitle">{T("Why it's provided")}</div><p>{about.why}</p></>}
         </div>
@@ -399,7 +399,7 @@ export function AboutSet({ about }) {
           {about.made_from && about.made_from.length > 0 && <><div className="rowtitle">{T("Made from")}</div>
             {/* 🔗 each provided Group opens in Signal Groups and the map follows (20 Dec 2026); a lone signal has no page */}
             {typeof about.made_from === "string" ? <p>{about.made_from}</p> : <div className="feeds">{about.made_from.map(([name, key]) => key
-              ? <a key={name} href={`#canvas/groups/${encodeURIComponent(key)}`} title={T("Open {name} in Signal Groups", { name })}>{name}</a>
+              ? <a key={name} href={`#canvas/groups/${key}`} title={T("Open {name} in Signal Groups", { name })}>{name}</a>
               : <span key={name}>{name}</span>)}</div>}</>}
         </div>
         <div>
