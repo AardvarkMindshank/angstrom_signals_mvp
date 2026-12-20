@@ -3614,6 +3614,10 @@ html.night .funbell.lit { background: rgba(224,165,38,.15); border-color: rgba(2
 td.warn { color: var(--warn); }
 .lgw .heldbadge { position: absolute; right: -5px; top: -4px; line-height: 0; background: var(--ang-surface); border-radius: 4px; padding: 1px; color: var(--t-orange, var(--gold)); }
 th.bellc, td.bellc { width: 44px; padding-left: 0; padding-right: 0; text-align: center; color: var(--ang-muted); }
+th.bellc svg { display: block; margin: 0 auto; }   /* the heading's bell sits over the rows' bells (Angus, 20 Dec 2026) */
+.segn { font-variant-numeric: tabular-nums; font-weight: 500; color: var(--ang-muted); }
+.seg button.on .segn { color: inherit; }
+@media (max-width: 400px) { .segt { display: none; } .segn { color: inherit; } }   /* small phones: icon and count, name on hover */
 .ghost.icon.bellb { color: var(--ang-muted); min-width: 44px; min-height: 44px; } .ghost.icon.bellb.on { color: var(--gold); }
 .posnote svg { vertical-align: -2px; }
 .pasheet { width: min(520px, 100%); }
@@ -3645,3 +3649,15 @@ th.bellc, td.bellc { width: 44px; padding-left: 0; padding-right: 0; text-align:
 .against { color: var(--bad); font-size: 12px; font-weight: 600; white-space: nowrap; }
 .ghost.icon.bellb.on { background: none; } th.bellc svg { color: var(--ang-muted); }
 .pasheet .bar .ghost.icon { min-width: 44px; }
+
+/* 📈 The price alert's chart (Angus, 20 Dec 2026) */
+.pachart { margin: 4px 0 10px; }
+.pachart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.pachart figcaption { font-size: 12px; margin-top: 4px; }
+.paband1 { fill: var(--gold); opacity: .14; } .paband2 { fill: var(--gold); opacity: .07; }
+.pamove { fill: var(--gold); opacity: .14; stroke: var(--gold); stroke-dasharray: 4 3; stroke-opacity: .7; }
+.papick { stroke: var(--ang-muted); stroke-dasharray: 2 3; stroke-opacity: .55; }
+.palvl { stroke: var(--gold); stroke-width: 2; fill: none; } .palvlhead { fill: var(--gold); }
+.pachart text { font-size: 10.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.panowtag rect { fill: var(--ang-raised, #fff); stroke: var(--ang-border); } .panowtag text { fill: var(--ang-text); }
+.palvltag rect, .pamovetag rect { fill: var(--gold); } .palvltag text, .pamovetag text { fill: #1a1300; }

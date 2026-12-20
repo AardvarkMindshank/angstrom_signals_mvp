@@ -105,6 +105,10 @@ export default function Signals({ market: wanted, mode: asked, account }) {
   const mode = view.mode || (got && got.mode) || "watchlist";
   const cols = got ? got.columns : [];
   const pos = mode === "positions";
+  // How many assets each view holds in this market (Angus, 20 Dec 2026: "Positions (8)"). The server sends all three
+  // with every answer; the one on screen is the table's own count, so they can never disagree.
+  const count = (m) => { const c = m === mode && got ? (got.rows || []).length : got && got.counts ? got.counts[m] : null;
+    return c == null ? null : <span className="segn"> ({c})</span>; };
   // 🔔 Price alerts: the bell on each row opens the sheet (components/PriceAlert.jsx). MOCK-UP: kept on screen only.
   const [sheet, setSheet] = useState(null);
   const [alerts, setAlerts] = useState({});
@@ -194,11 +198,15 @@ export default function Signals({ market: wanted, mode: asked, account }) {
       <button type="button" onClick={() => setSort({ by, dir: sort.by === by ? -sort.dir : by === "name" ? 1 : -1 })}>{children}{sort.by === by ? (sort.dir > 0 ? " ↑" : " ↓") : ""}</button>
     </th>
   );
+  // The counts on the view buttons change at once (Angus, 20 Dec 2026: "change live"): the row and the watchlist count
+  // move as soon as the change is saved, then the fresh answer from the server confirms them.
+  const bump = (r, by) => setGot((g) => g && { ...g, counts: { ...(g.counts || {}), watchlist: Math.max(0, ((g.counts || {}).watchlist || 0) + by) },
+    rows: by < 0 && mode === "watchlist" ? g.rows.filter((x) => x.key !== r.key) : g.rows.map((x) => (x.key === r.key ? { ...x, own: by > 0 } : x)) });
   const drop = async (r) => {
-    try { await watchSet(crypto ? "crypto" : "equity", r.id, null); watchlists.reset(); setRound((n) => n + 1); } catch (e) { /* stays as it was */ }
+    try { await watchSet(crypto ? "crypto" : "equity", r.id, null); bump(r, -1); watchlists.reset(); setRound((n) => n + 1); } catch (e) { /* stays as it was */ }
   };
   const add = async (r) => {
-    try { const kind = crypto ? "crypto" : "equity"; await watchSet(kind, r.id, await watchName(kind, r.id, r.symbol)); watchlists.reset(); setRound((n) => n + 1); } catch (e) { /* stays as it was */ }
+    try { const kind = crypto ? "crypto" : "equity"; await watchSet(kind, r.id, await watchName(kind, r.id, r.symbol)); bump(r, 1); watchlists.reset(); setRound((n) => n + 1); } catch (e) { /* stays as it was */ }
   };
 
   return (
@@ -215,10 +223,10 @@ export default function Signals({ market: wanted, mode: asked, account }) {
       </div>
       <div className="bar">
         <div className="seg" role="radiogroup" aria-label={T("Show")}>
-          <button type="button" role="radio" aria-checked={mode === "watchlist"} className={mode === "watchlist" ? "on" : ""} onClick={() => setMode("watchlist")}><Icon n="star" size={16} /> {T("My Watchlist")}</button>
-          <button type="button" role="radio" aria-checked={mode === "positions"} className={mode === "positions" ? "on" : ""} onClick={() => setMode("positions")}
-            title={T("The assets you hold on your connected platforms in this market, with how each position stands")}><Icon n="briefcase" size={16} /> {T("My positions")}</button>
-          <button type="button" role="radio" aria-checked={mode === "funnel"} className={mode === "funnel" ? "on" : ""} onClick={() => setMode("funnel")}><Icon n="funnel" size={16} /> {T("Dynamic funnel")}</button>
+          <button type="button" role="radio" aria-checked={mode === "watchlist"} className={mode === "watchlist" ? "on" : ""} onClick={() => setMode("watchlist")} title={T("My Watchlist")} aria-label={T("My Watchlist")}><Icon n="star" size={16} /> <span className="segt">{T("My Watchlist")}</span>{count("watchlist")}</button>
+          <button type="button" role="radio" aria-checked={mode === "positions"} className={mode === "positions" ? "on" : ""} onClick={() => setMode("positions")} aria-label={T("My positions")}
+            title={T("The assets you hold on your connected platforms in this market, with how each position stands")}><Icon n="briefcase" size={16} /> <span className="segt">{T("My positions")}</span>{count("positions")}</button>
+          <button type="button" role="radio" aria-checked={mode === "funnel"} className={mode === "funnel" ? "on" : ""} onClick={() => setMode("funnel")} title={T("Dynamic funnel")} aria-label={T("Dynamic funnel")}><Icon n="funnel" size={16} /> <span className="segt">{T("Dynamic funnel")}</span>{count("funnel")}</button>
         </div>
         {mode === "funnel" && (
           <div className="seg" role="radiogroup" aria-label={T("Funnel view")}>
@@ -268,7 +276,7 @@ export default function Signals({ market: wanted, mode: asked, account }) {
               <thead>
                 <tr>
                   <Th by="name" cls="sticky">{T("Asset")}</Th>
-                  <th className="bellc" title={T("Price alerts: tap a bell to set one")}><Icon n="bell" size={14} /></th>
+                  <th className="bellc" title={T("Price alerts: tap a bell to set one")}><Icon n="bell" size={14} tone={false} /></th>
                   {pos && <>
                     <Th by="side" title={T("Long: you gain if the price rises. Short: you gain if it falls.")}>{T("Side")}</Th>
                     <Th by="pnl_pct" cls="r" title={PNL_TIP()}>{T("Profit or loss")}</Th>
