@@ -5326,5 +5326,7 @@
   "Open {label}": "Mở {label}",
   "What {label} measures": "{label} đo lường gì",
   "Daily closes over the last 30 days, coloured by the 30-day direction. The change shown above is since the previous close (the last 24 hours for crypto).": "Giá đóng cửa hằng ngày trong 30 ngày qua, tô màu theo xu hướng 30 ngày. Mức thay đổi ở trên tính từ lần đóng cửa trước (24 giờ qua với tiền mã hóa).",
-  "30 days": "30 ngày"
+  "30 days": "30 ngày",
+  "Open {name} in Signal Sets": "Mở {name} trong Signal Sets",
+  "Open {name} in Signal Groups": "Mở {name} trong Signal Groups"
 }

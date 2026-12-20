@@ -5326,5 +5326,7 @@
   "Open {label}": "เปิด {label}",
   "What {label} measures": "{label} วัดอะไร",
   "Daily closes over the last 30 days, coloured by the 30-day direction. The change shown above is since the previous close (the last 24 hours for crypto).": "ราคาปิดรายวันในช่วง 30 วันที่ผ่านมา ใช้สีตามทิศทาง 30 วัน การเปลี่ยนแปลงด้านบนนับจากราคาปิดก่อนหน้า (24 ชั่วโมงล่าสุดสำหรับคริปโต)",
-  "30 days": "30 วัน"
+  "30 days": "30 วัน",
+  "Open {name} in Signal Sets": "เปิด {name} ใน Signal Sets",
+  "Open {name} in Signal Groups": "เปิด {name} ใน Signal Groups"
 }

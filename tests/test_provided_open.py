@@ -66,8 +66,29 @@ def test_open_menu_and_about_for_every_provided_group():
         abouts = {i["key"]: L.group_open(None, "u", i["key"], "en")["about"] for i in provided}
     finally:
         L._plan, L._saved = L_plan, L_saved
-    assert "Trend up" in abouts["starter:starter:trend"]["feeds"]
+    names = lambda k: {n for n, _key in abouts[k]["feeds"]}          # noqa: E731  [name, Set key] pairs
+    assert "Trend up" in names("starter:starter:trend")
+    assert all(key.startswith("pv:") for _n, key in abouts["starter:starter:trend"]["feeds"])
     assert abouts["starter:starter:trend"]["style"] == "Swing"
-    assert {"Fresh breakout", "Breakout after a squeeze"} <= set(abouts["starter:starter:highs-lows"]["feeds"])
+    assert {"Fresh breakout", "Breakout after a squeeze"} <= names("starter:starter:highs-lows")
     assert abouts["starter:starter:long-term-trend"]["rules"][0].startswith("Uptrend")
     assert abouts["starter:starter:opening-range"]["rules"][0].startswith("No opening range")
+
+
+def test_set_about_links_its_groups():
+    """About this Set's Made from (20 Dec 2026): each provided Group carries the key that opens it in Canvas."""
+    import sys
+    sys.path.insert(0, "service")
+    import lattice as L
+    import table_columns
+    import lattice_view as lv
+
+    opens = {f"starter:{alias}" for alias, _n, _d in lv.provided_groups()}
+    linked = 0
+    for key in table_columns.provided_sets():
+        made = L.set_about(key)["made_from"]
+        assert all(isinstance(n, str) and n for n, _k in made)
+        for _n, k in made:
+            assert k is None or k in opens
+            linked += k is not None
+    assert linked > 0
