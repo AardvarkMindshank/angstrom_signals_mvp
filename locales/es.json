@@ -5326,5 +5326,7 @@
   "Open {label}": "Abrir {label}",
   "What {label} measures": "Qué mide {label}",
   "Daily closes over the last 30 days, coloured by the 30-day direction. The change shown above is since the previous close (the last 24 hours for crypto).": "Cierres diarios de los últimos 30 días, coloreados según la dirección a 30 días. El cambio mostrado arriba es desde el cierre anterior (las últimas 24 horas para cripto).",
-  "30 days": "30 días"
+  "30 days": "30 días",
+  "Open {name} in Signal Sets": "Abrir {name} en Signal Sets",
+  "Open {name} in Signal Groups": "Abrir {name} en Signal Groups"
 }

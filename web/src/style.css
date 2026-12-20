@@ -817,6 +817,11 @@ table.t.sig th.c button { white-space: normal; text-align: center; }
 .latabout .latrules li::before { counter-increment: r; content: counter(r); position: absolute; left: 0; top: 4px; width: 17px; height: 17px; border-radius: 50%; background: var(--ang-field); font-size: 10.5px; font-weight: 700; display: grid; place-items: center; color: var(--ang-soft); }
 .latabout .feeds { display: flex; flex-wrap: wrap; gap: 6px; }
 .latabout .feeds span { border: 1px solid var(--ang-border); border-radius: 999px; padding: 2px 10px; font-size: 13px; }
+/* 🔗 a linked Set or Group (20 Dec 2026): the same chip, in the link colour, with a 44 px tap area */
+.latabout .feeds a { position: relative; border: 1px solid var(--ang-border); border-radius: 999px; padding: 2px 10px; font-size: 13px; color: var(--gold); text-decoration: none; font-weight: 600; }
+.latabout .feeds a::after { content: ""; position: absolute; inset: -9px -2px; }
+.latabout .feeds a:hover { background: var(--ang-hover); } .latabout .feeds a:focus-visible { outline: 2px solid var(--gold); }
+.latabout .feeds { row-gap: 10px; }
 .latabout .feeds .none { color: var(--ang-muted); border-style: dashed; }
 @media (pointer: coarse) {
   .latsel .mstrip .mi, .latabout .mstrip .mi { width: 24px; height: 24px; }

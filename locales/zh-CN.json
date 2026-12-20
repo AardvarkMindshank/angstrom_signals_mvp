@@ -5326,5 +5326,7 @@
   "Open {label}": "打开{label}",
   "What {label} measures": "{label}衡量什么",
   "Daily closes over the last 30 days, coloured by the 30-day direction. The change shown above is since the previous close (the last 24 hours for crypto).": "过去30天的每日收盘价，按30天方向着色。上方的涨跌幅是相对上一收盘价（加密货币为过去24小时）。",
-  "30 days": "30天"
+  "30 days": "30天",
+  "Open {name} in Signal Sets": "在 Signal Sets 中打开 {name}",
+  "Open {name} in Signal Groups": "在 Signal Groups 中打开 {name}"
 }

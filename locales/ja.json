@@ -5326,5 +5326,7 @@
   "Open {label}": "{label}を開く",
   "What {label} measures": "{label}が表すもの",
   "Daily closes over the last 30 days, coloured by the 30-day direction. The change shown above is since the previous close (the last 24 hours for crypto).": "過去30日間の日次終値。30日間の方向で色分けしています。上の変化率は前日終値からのものです（暗号資産は直近24時間）。",
-  "30 days": "30日"
+  "30 days": "30日",
+  "Open {name} in Signal Sets": "{name} を Signal Sets で開く",
+  "Open {name} in Signal Groups": "{name} を Signal Groups で開く"
 }
