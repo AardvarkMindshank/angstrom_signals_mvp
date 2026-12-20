@@ -109,8 +109,12 @@ function gauge(mood, size) {
 // ---- each segment's content (absolute positions differ by shape)
 function capCaption(seg) {
   const d = S.data;
-  const tideWord = d.tide.state === "out" ? "Tide going out" : d.tide.state === "in" ? "Tide coming in" : "Tide turning";
-  const titles = { welcome: [d.weekend ? "Weekend<br>outlook" : "Morning<br>outlook", d.date], weather: [esc(d.weather_word), `${tideWord} · Sea ${esc(d.tide.sea)}`],
+  // 20 Dec 2026: the weather screen says why: the news mood, the Tide (turning while a change waits) and the sea used.
+  const tideWord = (d.tide.state === "out" ? "Tide going out" : d.tide.state === "in" ? "Tide coming in" : "Slack tide")
+    + (d.tide.pending && d.tide.state !== "slack" ? ", easing" : "");
+  const newsWord = d.news_words ? `News ${esc(d.news_words)}<br>` : "";
+  const seaWord = `${d.tide.crypto_sea ? "Crypto sea" : "Sea"} ${esc(d.tide.weather_sea || d.tide.sea)}`;
+  const titles = { welcome: [d.weekend ? "Weekend<br>outlook" : "Morning<br>outlook", d.date], weather: [esc(d.weather_word), `${newsWord}${tideWord}<br>${seaWord}`],
     sign_story: ["The story<br>of the day", esc(d.story?.title || "")],
     sign_tides: ["The tide &amp;<br>currents", "The big picture"], sign_equities: ["Equity<br>markets", "The news · S&amp;P 500 · Nasdaq"],
     sign_crypto: ["The crypto<br>seas", "The news · the top coins"], sign_horizon: ["On the<br>horizon", "What's coming up"],
@@ -242,11 +246,17 @@ function narrContent(seg) {
   }
   if (seg.kind === "tides") {
     const arrow = d.tide.state === "out" ? "↘" : d.tide.state === "in" ? "↗" : "↔";
-    const word = d.tide.state === "out" ? "Going out" : d.tide.state === "in" ? "Coming in" : "Turning";
+    // The Tides page's own words (tides.TIDE_WORDS) and colours (style guide, 20 Dec 2026): coming in green, going out
+    // red, slack amber; while the readings point to a change not yet confirmed, the arrow is amber and a line says so.
+    const word = d.tide.state === "out" ? "Tide going out" : d.tide.state === "in" ? "Tide coming in" : d.tide.state === "slack" ? "Slack tide" : "The Tide";
+    const turning = d.tide.pending && d.tide.pending !== d.tide.state;
+    const tone = turning || !["in", "out"].includes(d.tide.state) ? "var(--amber)" : d.tide.state === "out" ? "var(--down)" : "var(--up)";
+    const to = { in: "tide coming in", out: "tide going out", slack: "slack tide" }[d.tide.pending] || "";
     const head = `<div class="it card" style="padding:${z("34px 40px", "40px 44px")};display:flex;align-items:center;gap:34px">
-        <div style="font-size:${z(120, 150)}px;line-height:1;color:${d.tide.state === "out" ? "var(--down)" : "var(--up)"}">${arrow}</div>
-        <div><div class="kicker" style="font-size:${z(78, 92)}px">Tide ${word}</div>
-        <div class="sub" style="font-size:${z(36, 46)}px;margin-top:12px">${d.tide.days ? `For ${d.tide.days} trading days · ` : ""}Sea ${esc(d.tide.sea)}</div></div></div>`;
+        <div style="font-size:${z(120, 150)}px;line-height:1;color:${tone};flex:0 0 ${z(170, 200)}px;text-align:center">${arrow}</div>
+        <div><div class="kicker" style="font-size:${z(78, 92)}px">${word}</div>
+        <div class="sub" style="font-size:${z(36, 46)}px;margin-top:12px">${d.tide.days ? `For ${d.tide.days} trading days · ` : ""}<span style="white-space:nowrap">Sea ${esc(d.tide.sea)}</span></div>
+        ${turning ? `<div class="sub" style="font-size:${z(30, 38)}px;margin-top:10px;color:var(--amber)">Turning: readings point to ${to}, confirmed after 5 closes</div>` : ""}</div></div>`;
     if (P) {
       const rows = d.currents.map((c) => `<div class="it card" style="padding:28px 40px;display:flex;align-items:center;justify-content:space-between">
           <div style="font-size:48px;font-weight:700;color:#dbe4f3">${esc(c.name)}</div>

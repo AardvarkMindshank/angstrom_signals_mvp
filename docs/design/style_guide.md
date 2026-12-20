@@ -20,6 +20,21 @@ follows it; the ui-reviewer checks against it. When a pattern isn't here, copy t
   line or a 7 px dot.
 - A problem the member must fix uses the note colours (pale gold background, brown ink) with a thin --warn left line.
 
+### Charts and changes: direction, not judgement (Angus, 20 Dec 2026)
+
+- **Every chart works the same:** a line is one colour, set by its change over the period shown: up --good, down
+  --bad, flat --warn (amber). Flat is within ±2% for prices, ±5 points for -100..+100 scores (lib/trend.js
+  `trendTone`, `scoreTone`). The change in words beside a chart (its percent) takes the same colour.
+- **A pill is a different thing:** its colour is the current level (e.g. today's sentiment score), not the change.
+- **Prices and assets show direction only** (shares, coins, the dollar, oil, gold, yields): we make no judgement on
+  whether a rise is good, because that depends on who is looking (a rising dollar or oil suits some, hurts others).
+- **Fear gauges are reversed** (the VIX): rising fear shows red, falling green, as it is bad from almost any view.
+- **The one exception is a reading that says what it judges.** On the Tides page a current's colour is its pull on
+  risk-taking, and its card says so in words ("risk-supportive" / "risk-defensive"): a rising dollar or rising rates
+  show red there. Currents that don't vote in the Tide (oil, gold, the yield curve) show plain direction and no word.
+- **The Tide itself:** coming in green ↗, going out red ↘, slack amber ↔. While the readings point to a change not yet
+  confirmed (5 closes), the arrow is amber and the line says "Turning: readings point to …, confirmed after 5 closes".
+
 ## Type
 
 Inter for text (15 px body, 13 px captions), Montserrat for headings and big figures. Sentence case. No ALL CAPS

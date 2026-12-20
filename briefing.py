@@ -183,7 +183,12 @@ def gather(supabase, user_id: str, prefs: dict, b: dict, now: datetime | None = 
         snap = tides.latest(supabase) or {}
         tide, sea = snap.get("tide") or {}, snap.get("sea") or {}
         facts["conditions"] = {"tide": tide.get("label") if tide.get("status") == "ok" else None,
-                               "sea": sea.get("state") if sea.get("status") == "ok" else None}
+                               # the new reading waiting to hold 5 closes ("slack" while the label is still "out")
+                               "tide_pending": tide.get("raw_label") if tide.get("status") == "ok" and tide.get("pending")
+                               else None,
+                               "sea": sea.get("state") if sea.get("status") == "ok" else None,
+                               # Bitcoin's own volatility score: the weekend's sea, when stock markets are shut
+                               "btc_vol_score": sea.get("btc_vol_score") if sea.get("status") == "ok" else None}
     except Exception:
         facts["conditions"] = {}
 
@@ -812,25 +817,47 @@ def tag_line(kind: str, day: datetime) -> str:
 WEATHERS = ("sunny", "fair", "changeable", "rough", "stormy")
 
 
-def weather(facts: dict) -> str:
-    """The morning's weather, sunny to stormy. Starts from the markets' mood (0 to 100, averaged over the markets
-    covered): 65 and over sunny, 55 fair, 45 changeable, 35 rough, under 35 stormy. Then the Tide moves it a step:
-    going out one worse, coming in one better; and the sea state: calm one better, rough one worse, storm two worse.
-    Picks the music
-    (video/music/briefing_bed_<weather>.mp3) and sets the opening's tone."""
-    scores = [m.get("score_0_to_100") for m in facts.get("markets") or [] if m.get("score_0_to_100") is not None]
+MOOD_WEATHER = {"bullish": 0, "mildly bullish": 1, "mixed": 2, "mildly bearish": 3, "bearish": 4}
+
+
+def weather_reasons(facts: dict, weekend: bool = False) -> dict:
+    """What sets the morning's weather (20 Dec 2026, trader review; ten stormy videos in a row on mildly bullish news):
+    - the news mood, in the app's own words (news_mood): bullish sunny, mildly bullish fair, mixed changeable, mildly
+      bearish rough, bearish stormy. The average of the markets covered; at the weekend only crypto's;
+    - the backdrop moves it one step at most: Tide out or a rough or stormy sea worse, Tide in or a calm sea better,
+      added and capped at one step either way (they are slow readings with their own section);
+    - a sea in storm across markets (real stress: it needs the VIX high too) means no better than rough; Bitcoin alone
+      in storm only counts as the one step. So lightning only ever comes from the news;
+    - at the weekend the sea is Bitcoin's volatility alone (the VIX is Friday's)."""
+    markets = [m for m in facts.get("markets") or [] if m.get("score_0_to_100") is not None]
+    crypto_only = weekend and any(m.get("market") == "crypto" for m in markets)
+    if crypto_only:
+        markets = [m for m in markets if m.get("market") == "crypto"]
+    scores = [m["score_0_to_100"] for m in markets]
     if not scores:
         scores = [a.get("news_sentiment_0_to_100") for a in facts.get("watchlist") or []
                   if a.get("news_sentiment_0_to_100") is not None]
-    mood = sum(scores) / len(scores) if scores else 50.0
-    level = 0 if mood >= 65 else 1 if mood >= 55 else 2 if mood >= 45 else 3 if mood >= 35 else 4
+    words = news_mood(sum(scores) / len(scores)).get("news_mood_words") if scores else None
     cond = facts.get("conditions") or {}
-    level += {"in": -1, "out": 1}.get(cond.get("tide"), 0)
-    level += {"calm": -1, "rough": 1, "storm": 2}.get(cond.get("sea"), 0)
-    level = max(0, min(4, level))
-    # 11 Dec 2026 (trader review): a scheduled release no longer forces the weather to rough; the warning is still read
-    # out in the briefing, but the weather follows the measured conditions (tide, sea state) and the market readings.
-    return WEATHERS[level]
+    sea, crypto_sea = cond.get("sea"), False
+    if crypto_only and cond.get("btc_vol_score") is not None:      # a crypto weekend: Bitcoin's own sea
+        import tides
+
+        sea = next(n for top, n, _ in tides.SEA_BANDS if cond["btc_vol_score"] < top)
+        crypto_sea = True
+    step = {"in": -1, "out": 1}.get(cond.get("tide"), 0) + {"calm": -1, "rough": 1, "storm": 1}.get(sea, 0)
+    level = MOOD_WEATHER.get(words or "mixed", 2) + max(-1, min(1, step))
+    if sea == "storm" and not crypto_sea:      # a storm across markets; Bitcoin alone is often there (trader review)
+        level = max(level, 3)
+    return {"weather": WEATHERS[max(0, min(4, level))], "news": words, "tide": cond.get("tide"), "sea": sea,
+            "crypto_sea": crypto_sea}
+
+
+def weather(facts: dict, weekend: bool = False) -> str:
+    """The morning's weather, sunny to stormy (rules in weather_reasons). Picks the music
+    (video/music/briefing_bed_<weather>.mp3) and sets the opening's tone. 11 Dec 2026 (trader review): a scheduled
+    release no longer forces the weather to rough; the warning is still read out in the briefing."""
+    return weather_reasons(facts, weekend)["weather"]
 
 
 # ---------------------------------------------------------------------------------------------- the script
