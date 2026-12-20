@@ -137,75 +137,14 @@ and approved by Angus before anything is changed.
 - After a funnel's market changes, the old market's rows stay in funnel_coins at the old version: delete them on a
   market change.
 
-## George, the autopilot: built 10 Dec 2026 (george.py, Trade page); next steps agreed with Angus and Drew
-
-- Built: every 4 hours, market state per market → ready-made funnels for that state → Ready now / Almost ready, with
-  what else the app sees (news, analysts, crowding, drivers, earnings), the Tides and storm warnings, a laddered entry
-  at zone edges, liquidation clusters and max pain, wrong-if, targets; exit ladder function for held positions.
-- Design (10 Dec 2026 afternoon, with Angus and Drew): the first Trade page was too busy and is admins-only. Current
-  direction in the "AI Analyst mock-up", board "George: two rows": George's read and warnings on top; row 1 New ideas
-  (the 3 strongest, each with potential against risk, click to drop the plan below: enter in 3 steps / wrong if /
-  take profit); row 2 Your positions sorted by what is worth a look (take profit? trim? add? hold), click for the plan,
-  rotation shows where the money goes and the risk before and after; "Let George do it" (demo, within limits).
-  Claude's additions to review: George's record (scorecard) in the header; ideas sized so a loss costs 1% of capital;
-  position actions phrased as questions. Not built yet: review together first, then build to match.
-- George's ladders (Angus, 11 Dec 2026): George works out every price himself, never the member: a laddered entry
-  for each new idea and a laddered exit for each held position, with a safety exit (stop-loss) and take-profit steps.
-  Use ONE ladder engine shared with the Pro chart's Ladder (web/src/pages/asset/pro/Ladder.jsx and the server's ladder
-  context): the regime decides the shape (trending: smallest step nearest, biggest furthest; ranging: equal steps close
-  to the price), the steps go where Sonar zones, Fibonacci levels of the last move and liquidation clusters line up, the
-  stop just past the last step or the swing. Settings › "How George ladders": shape (Auto / Equal / Bigger further away),
-  where (Auto / By daily move / Fibonacci / Support and resistance), steps 2–6, exits (take profit in steps, trailing stop,
-  Fibonacci extensions). Plain words: "Safety exit (stop-loss)", not "wrong if". Mock-up updated 11 Dec 2026.
-- George's alerts (Angus, 10 Dec 2026): alert when a new idea reaches Ready now or a held position changes its action
-  (e.g. hold → take profit?). One grouped alert per watch (up to 3 items), quiet in a storm window (one "back after
-  CPI" note). The alert carries the plan (direction, entry steps, wrong-if, targets, why) with "Prepare order" / "Prepare
-  the exit": opens the order filled in and sized; nothing is sent until Confirm (no one-tap trading from a
-  notification). "Fewer alerts like this" to tune. Mock-up board "George's alert (phone)".
-- George's settings (10 Dec 2026, mock-up board "George's settings"): one risk appetite (Cautious / Balanced / Bold) fills
-  the numbers (loss per idea 0.5/1/2% of capital, total at risk 3/6/10%, low/medium/high split, open ideas and new per
-  day, cap per market, a losing-month brake), adjustable under "Adjust the numbers"; markets, long/short, pace (day,
-  swing, longer), around big releases (pause, smaller, carry on); accounts read, core holdings never to sell, exit
-  style; how much George does (Off, Suggest, Prepare orders, Trade the demo); alerts (where, quiet hours, a day max).
-- Money and platforms (Angus, 10 Dec 2026): show $ value and % of portfolio big on position cards, a portfolio strip
-  (total, growth, split by risk, at risk if every stop is hit vs the limit); each idea shows a suggested amount sized
-  from the risk appetite and the trade's risk, with loss-if-wrong and could-make; cash on hand per platform. Never rely
-  on moving money between platforms: a setting says where each market is traded (e.g. stocks, commodities, forex on
-  eToro; crypto on Binance). Refined: a matrix of checkboxes, each connected platform against the 4 markets (greyed
-  where the platform doesn't offer it); a star marks the preferred one where a market has several. One platform (or a
-  preferred one): George shows it and prepares the trade without asking; several and none preferred: the member picks
-  per trade. Autopilot needs one or a preferred platform for every market it trades. George funds each idea from that platform's cash or from a position on the same
-  platform ("needs $930 more: trim Gold?"). Shorts need a platform that allows them (futures or CFDs). Transfers by a
-  write API: maybe later.
-- Leverage (10 Dec 2026): with stop-based sizing, leverage never changes the loss if wrong, only the cash tied up. So
-  George uses none by default and suggests the smallest leverage that fits a trade into the platform's cash, capped by
-  the appetite (Cautious 1x, Balanced 2x, Bold 5x) and the platform's own limits; he shows the overnight/funding cost
-  and checks the forced-close price sits well beyond his exit. Never leverage to make positions bigger.
-- Next, all agreed ("All of them"): (1) a public scorecard: log every call and how it turned out (Target 1 before
-  wrong-if, after N days); (2) position sizing to a risk budget the member sets (e.g. 1% of capital per idea, across
-  platforms); (3) storm awareness: hold off around big releases and say why (the banner is in; an option to hide new
-  calls inside a storm window); (4) paper mode first: George trades the eToro demo for a few weeks before real money.
-- Then: Prepare on eToro (laddered orders, demo first), My positions and rotation with laddered exits and a trailing
-  stop on the rest; let George draw on more of the app (each setup's own What followed result, Ripples stories).
-- George is a cheeky little robot. Agreed: an alternative universe where he pilots a spaceship navigating the stars
-  (the autopilot mode), while the crew stays at sea (the hands-on way). Start with George alone; add space characters
-  only if members love him. Artwork is a paid generation: show Angus the exact picture first.
-
-## Idea: an AI market analyst that builds Sets and funnels (10 Dec 2026, Angus and Drew)
-
-- In the app: read the market (trending, consolidating, a dead-cat bounce, rising, falling), then build a full Signal
-  Set through to a funnel from the library's signals, and point out candidates that fit the system's rules.
-- Not agreed in detail yet. Claude's notes: it should write Sets and funnels as documents the editors already check,
-  test each on history (Study) before offering it, and need the member's OK to deploy. Candidates are described as
-  "fits these rules", never as advice. Each build is an AI call, so it costs per use: limit it by plan.
-- For each candidate, long or short: levels to watch from Sonar zones, the liquidation heat map, options max pain
-  and the daily range (entry zone, where it's wrong, targets, reward : risk). Then, through the eToro connection,
-  prepare the order with its stop and take-profit for the member to review and confirm (demo first).
-- A Trade page in two parts (Angus and Drew): (1) the analyst finding new trades and positions to ladder into;
-  (2) watching current positions across the platforms (eToro, plus read-only exchange connections) and suggesting
-  rotations: out of overbought positions with money leaving, into oversold candidates, keeping the same total risk,
-  with the whole portfolio's concentration shown. The member confirms every order.
-- Mock-up: the "AI Analyst mock-up" Design artifact (5 phone screens: ask and read, proposed Set, tested, deploy, positions and rotation).
+## Trade and George
+All agreed Trade and George design now lives in one place: docs/design/trade.md (19 Dec 2026). It replaces the
+George and AI-analyst sections that were here (10 Dec 2026), which are folded into it.
+- Still to settle outside that file: George as a character (a cheeky robot; space-autopilot story vs the crew at sea;
+  paid artwork shown to Angus first), in the marketing workstream.
+- The AI analyst that builds Sets and funnels for a member (Angus and Drew, 10 Dec): an idea, not agreed in detail.
+  It would write Sets and funnels the editors already check, test each before offering it, need the member's OK to
+  deploy, and cost an AI call per build (limit by plan).
 
 ## Ideas: simpler Help, training courses, certification and badges (10 Dec 2026, Angus)
 
