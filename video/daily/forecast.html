@@ -248,14 +248,14 @@ function narrContent(seg) {
     const arrow = d.tide.state === "out" ? "↘" : d.tide.state === "in" ? "↗" : "↔";
     // The Tides page's own words (tides.TIDE_WORDS) and colours (style guide, 20 Dec 2026): coming in green, going out
     // red, slack amber; while the readings point to a change not yet confirmed, the arrow is amber and a line says so.
-    const word = d.tide.state === "out" ? "Tide going out" : d.tide.state === "in" ? "Tide coming in" : "Slack tide";
+    const word = d.tide.state === "out" ? "Tide going out" : d.tide.state === "in" ? "Tide coming in" : d.tide.state === "slack" ? "Slack tide" : "The Tide";
     const turning = d.tide.pending && d.tide.pending !== d.tide.state;
     const tone = turning || !["in", "out"].includes(d.tide.state) ? "var(--amber)" : d.tide.state === "out" ? "var(--down)" : "var(--up)";
     const to = { in: "tide coming in", out: "tide going out", slack: "slack tide" }[d.tide.pending] || "";
     const head = `<div class="it card" style="padding:${z("34px 40px", "40px 44px")};display:flex;align-items:center;gap:34px">
-        <div style="font-size:${z(120, 150)}px;line-height:1;color:${tone}">${arrow}</div>
+        <div style="font-size:${z(120, 150)}px;line-height:1;color:${tone};flex:0 0 ${z(170, 200)}px;text-align:center">${arrow}</div>
         <div><div class="kicker" style="font-size:${z(78, 92)}px">${word}</div>
-        <div class="sub" style="font-size:${z(36, 46)}px;margin-top:12px">${d.tide.days ? `For ${d.tide.days} trading days · ` : ""}Sea ${esc(d.tide.sea)}</div>
+        <div class="sub" style="font-size:${z(36, 46)}px;margin-top:12px">${d.tide.days ? `For ${d.tide.days} trading days · ` : ""}<span style="white-space:nowrap">Sea ${esc(d.tide.sea)}</span></div>
         ${turning ? `<div class="sub" style="font-size:${z(30, 38)}px;margin-top:10px;color:var(--amber)">Turning: readings point to ${to}, confirmed after 5 closes</div>` : ""}</div></div>`;
     if (P) {
       const rows = d.currents.map((c) => `<div class="it card" style="padding:28px 40px;display:flex;align-items:center;justify-content:space-between">
