@@ -60,16 +60,14 @@ export default function OpenNow({ d, admin }) {
       <div className="tscroll" onScroll={slide}>
         <table className="t foldt">
           <thead><tr>
-            <th className="sticky"><span>{T("Asset")}</span></th><th className="bellc" title={T("Price alerts: tap a bell to set one")}><Icon n="bell" size={14} /></th>{admin && <th className="bellc" title={T("Open the trade ticket")}><Icon n="ticket" size={14} /></th>}<th title={T("Long: you gain if the price rises. Short: you gain if it falls.")}>{T("Side")}</th><th>{T("Positions")}</th><th className="r">{T("Invested")}</th><th className="r">{T("Value")}</th>
+            <th className="sticky"><span>{T("Asset")}</span></th><th title={T("Long: you gain if the price rises. Short: you gain if it falls.")}>{T("Side")}</th><th>{T("Positions")}</th><th className="r">{T("Invested")}</th><th className="r">{T("Value")}</th>
             <th className="r" title={PNL_TIP()}>{T("Profit or loss")}</th><th className="r" title={T("The move needed to reach your safety exit (up on a short), and the same in the asset's usual daily ranges.") + " " + STOP_TIP()}>{T("To safety exit")}</th><th className="r">{T("Overnight fees")}</th><th>{T("Now")}</th>
+            <th className="bellc" title={T("Price alerts: tap a bell to set one")}><Icon n="bell" size={14} tone={false} /></th>{admin && <th className="bellc" title={T("Open the trade ticket")}><Icon n="ticket" size={14} tone={false} /></th>}
           </tr></thead>
           <tbody>
             {rows.map((r) => (
               <tr key={r.name}>
                 <td className="sticky"><FoldName name={r.name} ticker={r.symbol} logo={logo[r.key]} href={r.key ? assetHref(r.key, "chart") : null} /></td>
-                {/* the sheet uses MarketNavi's price and time (the alert is checked on them), never the platform's last sync */}
-                <td className="bellc">{r.key && r.mn_price != null && <AlertBell a={{ ...r, price: r.mn_price, symbol: r.symbol || r.name }} set={!!alerts[r.key]} onOpen={setSheet} />}</td>
-                {admin && <td className="bellc">{r.key && <TicketLink a={{ key: r.key, symbol: r.symbol || r.name }} />}</td>}
                 <td><span className="sidepill">{r.side === "short" ? <>↘ {T("Short")}</> : r.side === "mixed" ? T("Both") : <>↗ {T("Long")}</>}</span></td>
                 <td className="m">{r.positions}</td>
                 <td className="r">{money(r.invested, false)}</td>
@@ -78,6 +76,9 @@ export default function OpenNow({ d, admin }) {
                 <td className={"r " + (r.stop_pct == null && !r.stops_set ? "bad b" : stopTone(r.stop_atr) || "m")} title={STOP_TIP()}>{r.stop_pct != null ? <>{pct(r.stop_pct, 0)}{r.stop_atr != null && <> · {r.stop_atr.toFixed(1)}×</>}</> : r.stops_set ? T("{n} of {all} set", { n: r.stops_set, all: r.positions }) : T("No safety exit")}</td>
                 <td className="r m">{r.fees ? money(r.fees, false) : "—"}</td>
                 <td>{r.now ? <><span className={"pill " + r.now}>{now[r.now]}</span>{against(r) && <span className="against" title={T("This reading points the other way to your position")}> {T("against you")}</span>}</> : <span className="m">—</span>}</td>
+                {/* the sheet uses MarketNavi's price and time (the alert is checked on them), never the platform's last sync */}
+                <td className="bellc">{r.key && r.mn_price != null && <AlertBell a={{ ...r, price: r.mn_price, symbol: r.symbol || r.name }} set={!!alerts[r.key]} onOpen={setSheet} />}</td>
+                {admin && <td className="bellc">{r.key && <TicketLink a={{ key: r.key, symbol: r.symbol || r.name }} />}</td>}
               </tr>
             ))}
           </tbody>

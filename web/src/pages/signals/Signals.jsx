@@ -238,7 +238,7 @@ export default function Signals({ market: wanted, mode: asked, account }) {
         <div className="seg" role="radiogroup" aria-label={T("Show")}>
           <button type="button" role="radio" aria-checked={mode === "watchlist"} className={mode === "watchlist" ? "on" : ""} onClick={() => setMode("watchlist")} title={T("My Watchlist")} aria-label={T("My Watchlist")}><Icon n="star" size={16} /> <span className="segt">{T("My Watchlist")}</span>{count("watchlist")}</button>
           <button type="button" role="radio" aria-checked={mode === "positions"} className={mode === "positions" ? "on" : ""} onClick={() => setMode("positions")} aria-label={T("My positions")}
-            title={T("The assets you hold on your connected platforms in this market, with how each position stands")}><Icon n="ticket" size={16} /> <span className="segt">{T("My positions")}</span>{count("positions")}</button>
+            title={T("The assets you hold on your connected platforms in this market, with how each position stands")}><Icon n="briefcase" size={16} /> <span className="segt">{T("My positions")}</span>{count("positions")}</button>
           <button type="button" role="radio" aria-checked={mode === "funnel"} className={mode === "funnel" ? "on" : ""} onClick={() => setMode("funnel")} title={T("Dynamic funnel")} aria-label={T("Dynamic funnel")}><Icon n="funnel" size={16} /> <span className="segt">{T("Dynamic funnel")}</span>{count("funnel")}</button>
         </div>
         {mode === "funnel" && (
@@ -266,7 +266,7 @@ export default function Signals({ market: wanted, mode: asked, account }) {
         <>
           <p className="sub">{T("Click a column title to sort. 📈 Trend, 🎯 Stretch and 🔊 Flow each run from -100 to +100 (positive means up); they describe the market and are not forecasts. Hover a reading for what it means, click it for the breakdown. Click a name to open the asset.")}
             {cf && <> {fx ? T("Forex has no Flow: currencies have no central trading volume. Prices come from Yahoo; each daily candle closes at midnight London time.") : T("Prices are the front futures contracts from Yahoo, with their exchange volume; each daily candle closes when the exchange closes in New York.")}</>}</p>
-          {pos && got.positions_at && <p className="sub posnote"><Icon n="ticket" size={15} /> {T("Your open positions in this market, as at the last sync {when}. The money view of all your positions is in", { when: moment(got.positions_at) })} <a className="linkish" href="#tradelog/open">{T("Trade Log › Open now")}</a>.
+          {pos && got.positions_at && <p className="sub posnote"><Icon n="briefcase" size={15} /> {T("Your open positions in this market, as at the last sync {when}. The money view of all your positions is in", { when: moment(got.positions_at) })} <a className="linkish" href="#tradelog/open">{T("Trade Log › Open now")}</a>.
             {got.unmatched > 0 && <> {T("{n} positions aren't shown here because MarketNavi doesn't follow those assets; they're in Open now.", { n: got.unmatched })}</>}</p>}
           <form className="tfilter" role="search" onSubmit={(e) => { e.preventDefault(); box.current && box.current.blur(); }}>
             <span className="tfbox"><Icon n="search" size={16} />
@@ -290,8 +290,6 @@ export default function Signals({ market: wanted, mode: asked, account }) {
               <thead>
                 <tr>
                   <Th by="name" cls="sticky">{T("Asset")}</Th>
-                  <th className="bellc" title={T("Price alerts: tap a bell to set one")}><Icon n="bell" size={14} tone={false} /></th>
-                  {account && account.admin && <th className="bellc" title={T("Open the trade ticket")}><Icon n="ticket" size={14} tone={false} /></th>}
                   {pos && <>
                     <Th by="side" title={T("Long: you gain if the price rises. Short: you gain if it falls.")}>{T("Side")}</Th>
                     <Th by="pnl_pct" cls="r" title={PNL_TIP()}>{T("Profit or loss")}</Th>
@@ -319,6 +317,8 @@ export default function Signals({ market: wanted, mode: asked, account }) {
                   <Th by="mood" cls="sentth">{T("Sentiment")}</Th>
                   <Th by="community">{T("Community")}</Th>
                   {showComments && <Th by="comments" cls="c">{T("Comments")}</Th>}
+                  <th className="bellc" title={T("Price alerts: tap a bell to set one")}><Icon n="bell" size={14} tone={false} /></th>
+                  {account && account.admin && <th className="bellc" title={T("Open the trade ticket")}><Icon n="ticket" size={14} tone={false} /></th>}
                 </tr>
               </thead>
               <tbody>
@@ -336,8 +336,6 @@ export default function Signals({ market: wanted, mode: asked, account }) {
                       {r.cf && <div className="m cfgrp">{GROUPS()[r.cf.group]}</div>}
                       {r.problem && <div className="m">{r.problem}</div>}
                     </td>
-                    <td className="bellc"><AlertBell a={r} set={!!alerts[r.key]} onOpen={setSheet} /></td>
-                    {account && account.admin && <td className="bellc"><TicketLink a={r} held={pos || !!r.held} /></td>}
                     {pos && <PosCells p={r.pos || {}} r={r} />}
                     {staged && <td title={r.stage ? r.stage.tip : ""} className="help">{r.stage ? <Glyphs text={r.stage.icon} /> : "—"}</td>}
                     {lit && <td className="nlcell" title={lights[r.key] ? [lights[r.key].why, lights[r.key].title].filter(Boolean).join(" · ") : ""}>
@@ -363,6 +361,8 @@ export default function Signals({ market: wanted, mode: asked, account }) {
                     <td className="r">{r.mood == null ? <span className="m">—</span> : <span className="sentcell">{sentHist[r.key] && <SentSpark points={sentHist[r.key]} />}<Pill v={r.mood} kind="sent" href={assetHref(r.key, "news")} title={T("Headline sentiment for this asset, -100 to +100")} /></span>}</td>
                     <td><a className="crowdc" href={assetHref(r.key, "community")} title={T("Members who agree and disagree with this reading")}><Icon n="thumbs-up" size={14} /> {r.crowd.up || 0} · <Icon n="thumbs-down" size={14} /> {r.crowd.down || 0}{r.crowd.alt_count ? <Pill v={r.crowd.alt_avg} kind="sent" style={{ marginLeft: 6 }} title={T("members' own score {s} (from {n} members)", { s: signed(r.crowd.alt_avg), n: r.crowd.alt_count })} /> : null}</a></td>
                     {showComments && <td className="c">{r.comments ? <a href={assetHref(r.key, "community")} title={T("Open the comments")}><Icon n="message-circle" size={14} /> {r.comments}</a> : ""}</td>}
+                    <td className="bellc"><AlertBell a={r} set={!!alerts[r.key]} onOpen={setSheet} /></td>
+                    {account && account.admin && <td className="bellc"><TicketLink a={r} held={pos || !!r.held} /></td>}
                   </tr>
                 ))}
               </tbody>
