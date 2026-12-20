@@ -85,6 +85,8 @@ def _translated(lang: str) -> str:
     with i18n.using(lang):
         t = lambda s: i18n.t(s) if s else s  # noqa: E731
         for s in d["signals"]:
+            # "ck": the category in English, untranslated: the map's colours go by it in every language (20 Dec 2026)
+            s["ck"] = s["cat"]
             s["name"], s["cat"] = t(s["name"]), t(s["cat"])
         for g in d["groups"]:
             g["name"], g["question"] = t(g["name"]), t(g["question"])

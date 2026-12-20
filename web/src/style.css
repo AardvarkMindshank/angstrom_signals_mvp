@@ -3621,6 +3621,6 @@ html.night .funbell.lit { background: rgba(224,165,38,.15); border-color: rgba(2
 .mapchip i { width: 10px; height: 10px; border-radius: 50%; display: block; }
 .mapchip:hover { border-color: var(--acc); } .mapchip:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
 .mapchip.on { border-color: var(--acc); background: var(--acc); color: var(--ang-surface); }
-.mapchip.mkt { padding: 0 10px; }
+.mapchip.mkt { padding: 0 10px; min-width: 44px; justify-content: center; }
 .mapkeysep { flex: none; width: 1px; height: 22px; background: var(--ang-border); margin: 0 4px; }
 .mapfull .mapkey { border-bottom: 0; padding: 4px 0 10px; }

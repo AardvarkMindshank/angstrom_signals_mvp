@@ -38,7 +38,7 @@ const loadMap = () => (cache = cache || call(`/lattice/map?lang=${lang}`).then((
   const catsOf = (id) => {
     if (cats[id]) return cats[id];
     const n = byId[id];
-    if (id.startsWith("s:")) return (cats[id] = [CAT_OF[n && n.cat] || "trend"]);
+    if (id.startsWith("s:")) return (cats[id] = [CAT_OF[n && (n.ck || n.cat)] || "trend"]);
     cats[id] = [];
     const got = new Set();
     (ups[id] || []).forEach((u) => catsOf(u).forEach((c) => got.add(c)));
@@ -47,8 +47,13 @@ const loadMap = () => (cache = cache || call(`/lattice/map?lang=${lang}`).then((
   // the markets each works in: a Group's or Set's fit (no reason = works); a funnel's market; signals fit all
   const fits = {};
   Object.values(byId).forEach((n) => {
-    fits[n.id] = n.market ? [n.market] : MARKETS.filter((m, i) => !(n.fit || [])[i]);
+    if (!n.id.startsWith("s:")) fits[n.id] = n.market ? [n.market] : MARKETS.filter((m, i) => !(n.fit || [])[i]);
     catsOf(n.id);
+  });
+  // a signal: the markets where something built on it works (all, if nothing uses it yet)
+  d.signals.forEach((n) => {
+    const on = new Set((downs[n.id] || []).flatMap((u) => fits[u] || []));
+    fits[n.id] = (downs[n.id] || []).length ? MARKETS.filter((m) => on.has(m)) : [...MARKETS];
   });
   return { ...d, byId, ups, downs, cats, fits };
 }).catch((e) => { cache = null; throw e; }));
@@ -87,7 +92,7 @@ function Dots({ M, id }) {
 const catWords = (M, id) => ((M.cats && M.cats[id]) || []).map((k) => CATS.find((x) => x[0] === k)[1]()).join(", ");
 
 // Is an item faded by the filters? A category: it isn't built from it. A market: it doesn't work there.
-const dimmed = (M, id, f) => !!f && id !== "me" && ((f.cat && !((M.cats[id] || []).includes(f.cat))) || (f.mkt && !id.startsWith("s:") && !((M.fits[id] || []).includes(f.mkt))));
+const dimmed = (M, id, f) => !!f && id !== "me" && ((f.cat && !((M.cats[id] || []).includes(f.cat))) || (f.mkt && !((M.fits[id] || []).includes(f.mkt))));
 
 // 🎨 The key: each category is also a filter (tap to keep only what is built from it, tap again for all), and the
 // markets (keep only what works there). Chosen filters are remembered in this browser.
