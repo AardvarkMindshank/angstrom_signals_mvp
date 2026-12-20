@@ -2,6 +2,10 @@
 
 Agreed work that is not built yet, so nothing gets forgotten between sessions. Newest first.
 
+## Releases (Angus, 20 Dec 2026)
+- 2026.12.4 covers everything up to 20 Dec (rebuilt Canvas, map, Radar long/short, new readings, chart colours, video
+  weather). The next named release comes when the new George and the trading pages are built, not before.
+
 ## Positions in the tables, watchlist and price alerts (Angus, 19 Dec 2026: "Yes to all"; trader-checked)
 Mock-ups first (from the real pages, through the UI and trader reviews), after security-fixes and canvas-map merge.
 - **My positions mode** (briefcase icon) on each market's Signals table, beside My Watchlist and Dynamic funnel: held
