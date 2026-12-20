@@ -171,6 +171,82 @@ def funnel_view(db, uid: str, market: str, settings: dict, pick: str | None, sta
     return out
 
 
+# ----------------------------------------------------------------------------------------------------- the positions
+
+PLATFORM_NAMES = {"etoro": "eToro", "binance": "Binance", "coinbase": "Coinbase"}
+
+
+def market_of_key(asset_key: str | None) -> str | None:
+    """Which Signals market an asset key ("Crypto|bitcoin", "Stock|NVDA", "Stock|GC=F") belongs to."""
+    import cf_markets
+
+    kind, _, aid = str(asset_key or "").partition("|")
+    if not aid:
+        return None
+    return "crypto" if kind == "Crypto" else cf_markets.market_of(aid) if kind == "Stock" else None
+
+
+def positions_for(db, uid: str, market: str) -> dict:
+    """💼 The member's open positions in one market, from their connected platforms' last sync (trade_open_positions),
+    one entry per asset: side, profit or loss on the full size after fees, what every stop hit would cost the whole
+    account from today's price, the nearest stop's distance (in % now; in daily ranges once the row's ATR is known),
+    and which platforms hold it. Positions the app can't match to an asset it tracks (no asset key) are left out of
+    the table and counted. Trader review, 20 Dec 2026."""
+    out = {"assets": {}, "pos": {}, "held": {}, "unmatched": 0, "at": None, "count_all": 0}
+    try:
+        cols = "asset_key,name,symbol,direction,entry_price,current_price,units,invested_usd,value_usd,pnl_usd,leverage,stop_loss,platform"
+        opened, conns = _both((lambda: db.table("trade_open_positions").select(cols).eq("user_id", uid).execute().data or [], []),
+                              (lambda: db.table("trade_connections").select("cash_usd,portfolio_at").eq("user_id", uid).execute().data or [], []))
+    except Exception as exc:          # noqa: BLE001  (the table never fails over positions)
+        print(f"positions: not read ({type(exc).__name__})", flush=True)
+        return out
+    out["at"] = max((c["portfolio_at"] for c in conns if c.get("portfolio_at")), default=None)
+    account = sum(_num(c.get("cash_usd")) or 0 for c in conns) + sum(_num(p.get("value_usd")) or 0 for p in opened)
+    by: dict = {}
+    for p in opened:
+        if market_of_key(p.get("asset_key")) == market:
+            by.setdefault(p["asset_key"].partition("|")[2], []).append(p)
+        elif not p.get("asset_key"):
+            out["unmatched"] += 1
+    for aid, ps in by.items():
+        sides = {p.get("direction") for p in ps}
+        inv = sum(_num(p.get("invested_usd")) or 0 for p in ps)
+        val = sum(_num(p.get("value_usd")) or 0 for p in ps)
+        risk, stops, locks = 0.0, [], 0
+        for p in ps:
+            cur, stop, entry = _num(p.get("current_price")), _num(p.get("stop_loss")), _num(p.get("entry_price"))
+            if not (cur and stop):
+                continue
+            short = p.get("direction") == "short"
+            size = (_num(p.get("units")) or 0) * cur or (_num(p.get("invested_usd")) or 0) * (_num(p.get("leverage")) or 1)
+            move = (stop - cur) / cur if short else (cur - stop) / cur        # the fall (or rise, short) to the stop
+            risk += size * move
+            stops.append(abs(stop - cur) / cur * 100)
+            if entry and ((stop > entry) if not short else (stop < entry)):
+                locks += 1
+        every = len(stops) == len(ps)
+        out["pos"][aid] = {"side": sides.pop() if len(sides) == 1 else "mixed", "count": len(ps),
+                           "pnl_pct": round((val - inv) / inv * 100, 2) if inv else None,
+                           "risk_pct": (round(risk / account * 100, 2) if account else None) if every else None,
+                           "locks": every and locks == len(ps), "stop_pct": round(min(stops), 2) if stops else None,
+                           "no_stop": len(ps) - len(stops)}
+        out["assets"][aid] = next((p.get("name") for p in ps if p.get("name")), aid)
+        out["held"][aid] = ", ".join(sorted({PLATFORM_NAMES.get(p.get("platform"), str(p.get("platform") or "").title()) for p in ps}))
+    return out
+
+
+def price_alerts_for(db, uid: str, kind: str) -> dict:
+    """🔔 The member's active price alerts in this kind of asset, by asset key: the bells on the rows (gold when set)."""
+    try:
+        rows = (db.table("price_alerts").select("id,asset_key,kind,level,direction,move_pct,repeat,note,set_price,created_at")
+                .eq("user_id", uid).eq("active", True).like("asset_key", f"{kind}|%").execute().data or [])
+    except Exception:                # noqa: BLE001  (not installed yet: no bells set)
+        return {}
+    return {r["asset_key"]: {"id": r["id"], "kind": r["kind"], "level": _num(r.get("level")), "dir": r.get("direction"),
+                             "move": _num(r.get("move_pct")), "repeat": r.get("repeat"), "note": r.get("note") or "",
+                             "set_price": _num(r.get("set_price")), "created_at": r.get("created_at")} for r in rows}
+
+
 # ---------------------------------------------------------------------------------------------------------- the rows
 
 def _subject(db):
@@ -360,19 +436,35 @@ def build(db, uid: str, market: str, lang: str, mode: str | None, pick: str | No
         kind = "Crypto" if market == "crypto" else "Stock"
         own = own_for(p, market)
         pick_key, stage_key, mode_key = KEYS[market]
-        mode = mode or ("funnel" if s.get(mode_key) == "funnel" else "watchlist")
+        mode = mode or (s.get(mode_key) if s.get(mode_key) in ("funnel", "positions") else "watchlist")
         pick = pick or s.get(pick_key)
         stage = stage or s.get(stage_key)
         t1 = time.time()
-        specs, fview = _both((lambda: specs_for(db, s), []),
-                             ((lambda: funnel_view(db, uid, market, s, pick, stage)) if mode == "funnel" else (lambda: None), None))
+        # The funnel view is read in every mode (kept 2 minutes), so the Dynamic funnel button can show its count.
+        specs, fview, held, alerts = _both((lambda: specs_for(db, s), []),
+                                           (lambda: funnel_view(db, uid, market, s, pick, stage), None),
+                                           (lambda: positions_for(db, uid, market), {"assets": {}, "pos": {}, "held": {}}),
+                                           (lambda: price_alerts_for(db, uid, kind), {}))
         t2 = time.time()
-        watch = fview["assets"] if fview is not None else own
-        rows = rows_for(db, kind, watch, specs, fview, own)
+        watch = (fview or {}).get("assets", {}) if mode == "funnel" else held["assets"] if mode == "positions" else own
+        rows = rows_for(db, kind, watch, specs, fview if mode == "funnel" else None, own)
+        for r in rows:
+            aid = r.get("id") or str(r.get("key", "")).partition("|")[2]
+            if aid in held["held"]:
+                r["held"] = held["held"][aid]
+            if mode == "positions" and aid in held["pos"]:
+                ps = dict(held["pos"][aid])
+                ps["stop_atr"] = round(ps["stop_pct"] / r["atr_pct"], 2) if ps.get("stop_pct") is not None and r.get("atr_pct") else None
+                if ps.pop("locks", False):
+                    ps["risk_pct"] = 0.0      # "Locks in profit": every stop is past its entry
+                r["pos"] = ps
         out = {"market": market, "mode": mode, "columns": [_column_head(c) for c in specs], "rows": rows,
+               # 🔢 how many assets each view holds (Angus, 20 Dec 2026: "Positions (8)")
+               "counts": {"watchlist": len(own), "positions": len(held["assets"]), "funnel": (fview or {}).get("count", 0)},
+               "positions_at": held.get("at"), "unmatched": held.get("unmatched", 0), "price_alerts": alerts,
                "flags": {"period": s.get("show_period_changes", True) is not False,
                          "extra": s.get("show_extra_metrics", True) is not False}}
-        if fview is not None:
+        if fview is not None and mode == "funnel":
             out["funnel"] = {k: fview.get(k) for k in ("funnels", "picked", "stage", "choices", "line", "health", "count", "more")}
         print(f"signals: {market} {mode} {len(rows)} rows in {time.time() - started:.1f}s "
               f"(prefs {t1 - started:.1f}s, columns and funnels {t2 - t1:.1f}s, rows {time.time() - t2:.1f}s)", flush=True)

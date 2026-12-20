@@ -114,7 +114,8 @@ export default function Signals({ market: wanted, mode: asked, account }) {
   // with every answer; the one on screen is the table's own count, so they can never disagree.
   const count = (m) => { const c = m === mode && got ? (got.rows || []).length : got && got.counts ? got.counts[m] : null;
     return c == null ? null : <span className="segn"> ({c})</span>; };
-  // 🔔 Price alerts: the bell on each row opens the sheet (components/PriceAlert.jsx). MOCK-UP: kept on screen only.
+  // 🔔 Price alerts: the bell on each row opens the sheet (components/PriceAlert.jsx), which saves to price_alerts;
+  // the bell turns gold at once and the next fresh table confirms it.
   const [sheet, setSheet] = useState(null);
   const [alerts, setAlerts] = useState({});
   useEffect(() => { if (got && got.price_alerts) setAlerts(got.price_alerts); }, [got]);
@@ -362,7 +363,7 @@ export default function Signals({ market: wanted, mode: asked, account }) {
       )}
       </>}
       {sheet && <PriceAlertSheet a={sheet} existing={alerts[sheet.key]} onClose={() => setSheet(null)}
-        onSave={(x) => { setAlerts((m) => { const n = { ...m }; if (x) n[sheet.key] = x; else delete n[sheet.key]; return n; }); setSheet(null); }} />}
+        onSave={(x) => { setAlerts((m) => { const n = { ...m }; if (x) n[sheet.key] = x; else delete n[sheet.key]; return n; }); setSheet(null); setRound((k) => k + 1); }} />}
       {chooser && <ColumnChooser onClose={(changed) => { setChooser(false); if (changed) setRound((n) => n + 1); }} />}
     </div>
   );

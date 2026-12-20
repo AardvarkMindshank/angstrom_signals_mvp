@@ -20,6 +20,7 @@ import { assetUnread, seen } from "../../lib/unread.js";
 import Sets from "./Sets.jsx";
 import Drivers from "./Drivers.jsx";
 import Pill from "../../components/Pill.jsx";
+import { AssetAlertButton } from "../../components/PriceAlert.jsx";
 import { useSwitch, linkProps, Busy } from "../../components/Switch.jsx";
 import { cfOf, kindLine, cfPrice, unitHint, sessionsOpen, sessionNames } from "../../lib/markets.js";
 import { Range52, RateChip } from "./InsightsHead.jsx";
@@ -134,6 +135,8 @@ export default function Asset({ assetKey, tab, account }) {
             {watched ? T("On your watchlist") : T("Add to watchlist")}
           </button>
           {later.held("watch") && <UndoButton onUndo={() => { later.undo("watch"); setWatched(true); }} />}
+          <AssetAlertButton a={{ key: assetKey, symbol, price: f.latest_price ?? last.c, price_at: row.prices_updated_at, atr_pct: f.atr_pct,
+            closes: (row.closes || []).filter((x) => x != null).slice(-30), cf, span: f.change_1d_span }} />
         </div>
       </div>
 

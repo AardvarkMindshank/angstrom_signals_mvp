@@ -509,3 +509,31 @@ def test_memory_watch_reads_memory_and_names_only_route_patterns(capsys, monkeyp
     TestClient(svc.app).get("/health")
     assert "memory: +50 MB during GET /health (now 150 MB)" in capsys.readouterr().out
     assert not svc._in_flight
+
+
+def test_signals_positions_mode_counts_and_position_columns(monkeypatch):
+    """💼 My positions (20 Dec 2026): the held assets of this market only, each with its side, profit or loss, what
+    the stops would cost the account and the stop's distance in daily ranges; every view's count."""
+    from service import signals as sig
+
+    monkeypatch.setattr(sig, "rows_for", lambda db, kind, watch, specs, fview, own:
+                        [{"key": f"{kind}|{k}", "id": k, "atr_pct": 2.0, "clusters": {}, "cells": {}} for k in watch])
+    opened = [
+        {"user_id": "u1", "asset_key": "Crypto|bitcoin", "name": "Bitcoin", "direction": "long", "entry_price": 90000,
+         "current_price": 88000, "units": 0.1, "invested_usd": 9000, "value_usd": 8800, "leverage": 1, "stop_loss": 84480,
+         "platform": "etoro"},
+        {"user_id": "u1", "asset_key": "Stock|NVDA", "name": "NVIDIA", "direction": "short", "current_price": 180,
+         "units": 10, "invested_usd": 1800, "value_usd": 1800, "leverage": 1, "platform": "etoro"},
+        {"user_id": "u1", "asset_key": None, "name": "Unknown", "direction": "long", "platform": "etoro"},
+    ]
+    out = _client({"user_preferences": [{"settings": {}, "crypto_watchlist": {"bitcoin": "Bitcoin", "ripple": "XRP"},
+                                          "stock_watchlist": {}}],
+                   "trade_open_positions": opened, "trade_connections": [{"user_id": "u1", "cash_usd": 7600}]}) \
+        .get("/signals?market=crypto&mode=positions&fresh=true").json()
+    assert out["mode"] == "positions" and [r["key"] for r in out["rows"]] == ["Crypto|bitcoin"]
+    p = out["rows"][0]["pos"]
+    assert p["side"] == "long" and p["pnl_pct"] == -2.22
+    assert p["risk_pct"] == 1.93          # 0.1 × (88000 − 84480) = 352, of an 8800 + 1800 + 7600 = 18200 account
+    assert p["stop_pct"] == 4.0 and p["stop_atr"] == 2.0
+    assert out["rows"][0]["held"] == "eToro"
+    assert out["counts"]["watchlist"] == 2 and out["counts"]["positions"] == 1

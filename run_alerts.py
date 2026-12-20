@@ -469,6 +469,9 @@ def run_background_checks() -> None:
 
     price_catalog = dict(catalog)
     price_catalog.update({("Stock", t): n for t, n in INDEX_FUNDS.items() if ("Stock", t) not in price_catalog})
+    import price_alerts      # 🔔 every asset with an active price alert is priced on every pass (20 Dec 2026)
+    active_price_alerts = price_alerts.load_active(supabase)
+    price_catalog.update({k: v for k, v in price_alerts.catalog_of(active_price_alerts).items() if k not in price_catalog})
     try:
         import funnel_view
 
@@ -483,6 +486,10 @@ def run_background_checks() -> None:
     except Exception as exc:
         print(f"Commodities and Forex skipped for prices: {str(exc)[:160]}")
     frames = refresh_price_catalog(supabase, price_catalog, max_days)
+    try:
+        price_alerts.run(supabase, active_price_alerts, frames)
+    except Exception as exc:  # noqa: BLE001  (the worker's other jobs never wait on price alerts)
+        print(f"Price alerts failed: {str(exc)[:160]}")
     try:      # 🌐 the AI text is also written in each language an account has chosen (sentiment.set_languages)
         import i18n
         import sentiment as _sentiment

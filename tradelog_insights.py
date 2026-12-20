@@ -410,6 +410,8 @@ def open_now(opened: list[dict], conns: list[dict], regimes: dict) -> dict | Non
     for o in opened:
         by.setdefault(str(o.get("name") or o.get("symbol") or "?"), []).append(o)
     rows = []
+    account = cash + sum(_num(p.get("value_usd")) or 0 for p in opened)
+    at_risk, no_stop = 0.0, 0
     for name, ps in by.items():
         inv = sum(_num(p.get("invested_usd")) or 0 for p in ps)
         val = sum(_num(p.get("value_usd")) or 0 for p in ps)
@@ -418,10 +420,18 @@ def open_now(opened: list[dict], conns: list[dict], regimes: dict) -> dict | Non
             s, cur = _num(p.get("stop_loss")), _num(p.get("current_price"))
             if s and cur:
                 stops.append((s - cur) / cur * 100 if p.get("direction") != "short" else (cur - s) / cur * 100)
+                # 💼 what this stop being hit would cost, from today's price, on the full size (trader review, 20 Dec 2026)
+                size = (_num(p.get("units")) or 0) * cur or (_num(p.get("invested_usd")) or 0) * (_num(p.get("leverage")) or 1)
+                at_risk += size * ((cur - s) / cur if p.get("direction") != "short" else (s - cur) / cur)
+        if len(stops) < len(ps):
+            no_stop += 1
+        sides = {p.get("direction") for p in ps}
         fees = [(_num(p.get("overnight_fees_usd")) or 0) for p in ps]
         key = next((p.get("asset_key") for p in ps if p.get("asset_key")), None)
         symbol = next((str(p.get("symbol")) for p in ps if p.get("symbol")), None)
         rows.append({"name": name, "key": key, "symbol": symbol, "positions": len(ps), "invested": _r(inv), "value": _r(val), "pnl": _r(val - inv),
+                     "side": sides.pop() if len(sides) == 1 else "mixed",
+                     "price": next((_num(p.get("current_price")) for p in ps if _num(p.get("current_price"))), None),
                      "stop_pct": _r(max(stops), 1) if stops and len(stops) == len(ps) else None,
                      "stops_set": len(stops), "fees": _r(sum(fees)),
                      "now": market_state(regimes.get(key)) if key else None,
@@ -436,7 +446,9 @@ def open_now(opened: list[dict], conns: list[dict], regimes: dict) -> dict | Non
             "positions": sum(r["positions"] for r in rows), "assets": len(rows),
             "largest": {"name": biggest["name"], "pct": _r(biggest["value"] / (val + cash) * 100, 0)}
             if biggest and (val + cash) else None,
-            "rows": rows, "as_at": when}
+            "rows": rows, "as_at": when,
+            # If every stop is hit, from today's prices, as a share of the account; and how many assets have no stop
+            "at_risk": _r(at_risk / account * 100, 1) if account and not no_stop and rows else None, "no_stop": no_stop}
 
 
 # ---- one document ------------------------------------------------------------------------------------------------

@@ -1,4 +1,6 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { supabase } from "../../lib/supabase.js";
+import { myPriceAlerts } from "../../lib/priceAlerts.js";
 import { T } from "../../lib/i18n.js";
 import Icon from "../../components/Icon.jsx";
 import { money, pct, tone, moment } from "../../lib/format.js";
@@ -14,7 +16,17 @@ export default function OpenNow({ d }) {
   const slide = useFold();
   const logo = useLogos(((o && o.rows) || []).map((r) => r.key));
   const [sheet, setSheet] = useState(null);
-  const [alerts, setAlerts] = useState((o && o.price_alerts) || {});
+  const [alerts, setAlerts] = useState({});
+  const [facts, setFacts] = useState({});
+  // 🔔 The member's active price alerts (the bells) and, for each held asset MarketNavi prices, its usual daily range
+  // and last 30 closes: the stop's distance in daily ranges, and the alert sheet's chart (20 Dec 2026).
+  const keys = ((o && o.rows) || []).map((r) => r.key).filter(Boolean);
+  useEffect(() => {
+    myPriceAlerts().then((l) => setAlerts(Object.fromEntries(l.filter((x) => x.active).map((x) => [x.asset_key, x])))).catch(() => {});
+    if (keys.length) supabase.from("asset_market").select("asset_key,closes,readings,prices_updated_at").in("asset_key", keys.slice(0, 200))
+      .then(({ data }) => setFacts(Object.fromEntries((data || []).map((r) => [r.asset_key, { atr_pct: ((r.readings || {}).fields || {}).atr_pct ?? null,
+        closes: (r.closes || []).filter((x) => x != null).slice(-30), price_at: r.prices_updated_at }]))), () => {});
+  }, [keys.join(",")]);
   if (!o) return <section className="card"><div className="empty">{T("Open positions show after the next sync (press Refresh).")}</div></section>;
   const now = { up: T("Up-trend"), down: T("Down-trend"), side: T("Sideways") };
   // The reading keeps its own colour (direction, not judgement: style guide); a tag says when it points against the
@@ -27,7 +39,9 @@ export default function OpenNow({ d }) {
     ["down", T("Down-trend"), T("MarketNavi's reading today: trending down"), (r) => r.now === "down", "up"],
   ];
   const terms = termsOf(f.q), active = QUICK.filter((x) => f.quick[x[0]]);
-  const rows = o.rows.filter((r) => (!terms.length || terms.some((t) => bare(r.name).includes(t) || bare(r.symbol).includes(t))) && active.every((x) => x[3](r)));
+  const full = o.rows.map((r) => { const f = facts[r.key] || {};
+    return { ...r, ...f, stop_atr: r.stop_pct != null && f.atr_pct ? Math.abs(r.stop_pct) / f.atr_pct : null }; });
+  const rows = full.filter((r) => (!terms.length || terms.some((t) => bare(r.name).includes(t) || bare(r.symbol).includes(t))) && active.every((x) => x[3](r)));
   return (
     <section className="card">
       <div className="tiles" style={{ marginBottom: 16 }}>

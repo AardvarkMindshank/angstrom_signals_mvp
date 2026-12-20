@@ -3,19 +3,39 @@ import Icon from "./Icon.jsx";
 import { T } from "../lib/i18n.js";
 import { usd, moment } from "../lib/format.js";
 import { trendTone, toneColour } from "../lib/trend.js";
+import { savePriceAlert, deletePriceAlert, myPriceAlerts } from "../lib/priceAlerts.js";
+import { ConfirmPop } from "./Confirm.jsx";
 
 // 🔔 Price alerts (backlog, Angus 19 Dec 2026: "Yes to all"; trader-checked). A bell on each table row (Signals tables,
 // Trade Log › Open now) and on the asset page opens this sheet. A level, with "rises to" or "falls to" worked out from
 // the price when it is set; fires once then switches off, or repeats once the price has moved back; an optional note.
 // Or "moves more than X% today". One tap fills a suggested level: nearest support or resistance, 1 or 2 daily moves.
 // Not instant and not protection: the stop resting on the platform protects the money, and the sheet says so.
-// MOCK-UP (20 Dec 2026): saving is not wired yet (onSave receives the alert).
+// Saved to price_alerts (lib/priceAlerts.js); onSave receives the saved alert, or null when it was deleted.
 export function AlertBell({ a, set, onOpen }) {
   const label = set ? T("{symbol}: price alert set (tap to change)", { symbol: a.symbol }) : T("Set a price alert for {symbol}", { symbol: a.symbol });
   return (
     <button type="button" className={"ghost icon addw bellb" + (set ? " on" : "")} title={label} aria-label={label} onClick={() => onOpen(a)}>
       <Icon n={set ? "bell-ring" : "bell"} size={14} />
     </button>
+  );
+}
+
+// The bell on an asset's page (20 Dec 2026): reads the member's alert for this asset, opens the same sheet.
+export function AssetAlertButton({ a }) {
+  const [mine, setMine] = useState(undefined);
+  const [open, setOpen] = useState(false);
+  useEffect(() => { let live = true;
+    myPriceAlerts().then((l) => live && setMine(l.find((x) => x.asset_key === a.key && x.active) || null), () => live && setMine(null));
+    return () => { live = false; }; }, [a.key]);
+  if (mine === undefined || !a.price) return null;
+  const label = mine ? T("{symbol}: price alert set (tap to change)", { symbol: a.symbol }) : T("Set a price alert for {symbol}", { symbol: a.symbol });
+  return (
+    <>
+      <button type="button" className={"watch" + (mine ? " on" : "")} title={label} aria-label={label} onClick={() => setOpen(true)}>
+        <Icon n={mine ? "bell-ring" : "bell"} size={16} tone={false} /> {mine ? T("Alert set") : T("Price alert")}</button>
+      {open && <PriceAlertSheet a={a} existing={mine} onClose={() => setOpen(false)} onSave={(x) => { setMine(x); setOpen(false); }} />}
+    </>
   );
 }
 
@@ -72,6 +92,18 @@ export default function PriceAlertSheet({ a, existing, onClose, onSave }) {
   const [move, setMove] = useState(existing && existing.move != null ? String(existing.move) : String(a.atr_pct ? Math.max(1, Math.round(a.atr_pct * 2)) : 5));
   const [repeat, setRepeat] = useState(!!(existing && existing.repeat));
   const [note, setNote] = useState((existing && existing.note) || "");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const save = async (v) => {
+    setBusy(true); setErr("");
+    try {
+      if (v === null) { await deletePriceAlert(existing.id); onSave(null); }
+      else onSave(await savePriceAlert(a, v, existing));
+    } catch (e) {
+      setErr(/100 price alerts/.test(String(e && e.message)) ? T("You can keep up to 100 price alerts. Delete some first.") : T("That didn't save. Please try again."));
+      setBusy(false);
+    }
+  };
   useEffect(() => { const k = (e) => { if (e.key === "Escape") onClose(); }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, []);
   const p = a.price, n = Number(String(level).replace(/[^0-9.]/g, ""));
   const ok = kind === "move" ? Number(move) > 0 : n > 0 && Math.abs(n - p) / p > 0.0005;
@@ -116,7 +148,7 @@ export default function PriceAlertSheet({ a, existing, onClose, onSave }) {
           <>
             <label className="pafield"><span>{T("Moves more than")}</span>
               <input type="text" inputMode="decimal" value={move} onChange={(e) => setMove(e.target.value)} aria-label={T("Move in percent")} /><span className="m">%</span></label>
-            <p className="pawhen m">{a.span === "24h" ? T("Up or down within 24 hours (crypto trades all day). At most one alert a day.")
+            <p className="pawhen m">{String(a.key || "").startsWith("Crypto|") ? T("Up or down since the start of today (00:00 UTC; crypto trades all day). At most one alert a day.")
               : a.cf ? T("Up or down since the daily close MarketNavi uses for it. At most one alert a day.") : T("Up or down since the previous close. At most one alert a day.")}
               {atr ? " " + T("Its usual daily range is about {pct}.", { pct: `${a.atr_pct.toFixed(1)}%` }) : ""}</p>
           </>
@@ -124,10 +156,12 @@ export default function PriceAlertSheet({ a, existing, onClose, onSave }) {
         <label className="pafield"><span>{T("Note")}</span>
           <input type="text" value={note} onChange={(e) => setNote(e.target.value)} placeholder={T("Optional")} maxLength={140} aria-label={T("Note")} /></label>
         <p className="note">{T("Checked each time MarketNavi updates the price, against the high and low since the last check, so a quick spike still counts. Shares can open past a level overnight: the alert then says \"opened below\" or \"opened above\". Not instant, and not protection: the stop on your platform protects the money.")}</p>
+        {err && <p className="bad" role="alert" style={{ margin: "10px 0 0" }}>{err}</p>}
         <div className="bar" style={{ marginTop: 14 }}>
-          {existing && <button type="button" className="ghost danger" onClick={() => onSave(null)}><Icon n="trash" size={16} /> {T("Delete")}</button>}
+          {existing && existing.id && <ConfirmPop className="ghost danger" title={T("Delete this alert")} ask={T("Delete the {symbol} alert?", { symbol: a.symbol })} yes={T("Delete")}
+            onYes={() => save(null)}><Icon n="trash" size={16} /> {T("Delete")}</ConfirmPop>}
           <div className="right"><button type="button" className="ghost" onClick={onClose}>{T("Cancel")}</button>
-            <button type="button" className="primary" disabled={!ok} onClick={() => onSave({ kind, level: kind === "level" ? n : null, dir: up ? "up" : "down", move: kind === "move" ? Number(move) : null, repeat, note, set_price: p })}>{existing ? T("Save") : T("Set alert")}</button></div>
+            <button type="button" className="primary" disabled={!ok || busy} onClick={() => save({ kind, level: kind === "level" ? n : null, dir: up ? "up" : "down", move: kind === "move" ? Number(move) : null, repeat, note, set_price: p })}>{busy ? T("Saving…") : existing ? T("Save") : T("Set alert")}</button></div>
         </div>
       </div>
     </div>

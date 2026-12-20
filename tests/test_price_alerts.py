@@ -1,0 +1,82 @@
+"""🔔 Price alerts (20 Dec 2026): only what happened since the last check counts; a share that opens past the level
+says so; once-then-off and repeat re-arming; a big move at most once a day."""
+import pandas as pd
+
+import price_alerts as pa
+
+
+def bar(day="2026-12-21", o=100.0, h=101.0, l=99.0, c=100.5, prev=100.0, atr=2.0):
+    return {"day": day, "open": o, "high": h, "low": l, "close": c, "prev_close": prev, "atr": atr}
+
+
+def lvl(level, direction, **kw):
+    return {"kind": "level", "level": level, "direction": direction, "symbol": "XYZ", "armed": True, **kw}
+
+
+def test_a_new_alert_starts_from_now_not_from_earlier_today():
+    # today's high already passed 101 before the alert was set: not an alert
+    upd, text = pa.evaluate(lvl(100.8, "up"), bar(h=101.5, c=100.5), shares=False)
+    assert text is None and upd["bar_high"] == 101.5
+
+
+def test_a_spike_between_two_checks_counts():
+    a = lvl(102, "up", bar_day="2026-12-21", bar_high=101.0, bar_low=99.0)
+    upd, text = pa.evaluate(a, bar(h=102.3, c=101.2), shares=False)
+    assert text and "reached $102.00" in text and upd["active"] is False
+
+
+def test_an_old_high_doesnt_fire_again():
+    a = lvl(102, "up", bar_day="2026-12-21", bar_high=101.0, bar_low=99.0)
+    assert pa.evaluate(a, bar(h=101.0), shares=False)[1] is None
+
+
+def test_a_share_that_opens_past_the_level_says_opened():
+    a = lvl(95, "down", bar_day="2026-12-20", bar_high=101.0, bar_low=98.0)
+    _, text = pa.evaluate(a, bar(day="2026-12-21", o=93.0, h=94.0, l=92.5, c=93.5), shares=True)
+    assert text.startswith("XYZ opened below $95.00")
+
+
+def test_crypto_never_says_opened():
+    a = lvl(95, "down", bar_day="2026-12-20", bar_high=101.0, bar_low=98.0)
+    _, text = pa.evaluate(a, bar(day="2026-12-21", o=93.0, h=94.0, l=92.5, c=93.5), shares=False)
+    assert "fell to $95.00" in text
+
+
+def test_repeat_waits_for_half_a_range_back():
+    a = lvl(102, "up", repeat=True, armed=False, bar_day="2026-12-21", bar_high=102.5, bar_low=99.0)
+    upd, text = pa.evaluate(a, bar(h=102.5, c=101.5, atr=2.0), shares=False)   # only 0.5 back: still waiting
+    assert text is None and "armed" not in upd
+    upd, text = pa.evaluate(a, bar(h=102.5, l=100.5, c=100.9, atr=2.0), shares=False)   # 1.1 back: armed again
+    assert text is None and upd["armed"] is True
+
+
+def test_repeat_stays_on_after_firing():
+    a = lvl(102, "up", repeat=True, bar_day="2026-12-21", bar_high=101.0, bar_low=99.0)
+    upd, text = pa.evaluate(a, bar(h=102.2), shares=False)
+    assert text and upd["armed"] is False and "active" not in upd
+
+
+def test_the_note_is_in_the_message():
+    a = lvl(102, "up", note="take half off", bar_day="2026-12-21", bar_high=101.0, bar_low=99.0)
+    assert pa.evaluate(a, bar(h=102.2), shares=False)[1].endswith("Your note: take half off")
+
+
+def test_big_move_once_a_day():
+    a = {"kind": "move", "move_pct": 5, "symbol": "XYZ"}
+    _, text = pa.evaluate(a, bar(c=94.0, prev=100.0), shares=False)
+    assert text.startswith("XYZ is down 6.0% today")
+    _, again = pa.evaluate({**a, "last_fired_at": "2026-12-21T10:00:00+00:00"}, bar(c=93.0, prev=100.0), shares=False)
+    assert again is None
+
+
+def test_bar_from_frame():
+    f = pd.DataFrame({"open": [10, 11, 12], "high": [11, 12, 13], "low": [9, 10, 11], "close": [10.5, 11.5, 12.5]},
+                     index=pd.to_datetime(["2026-12-19", "2026-12-20", "2026-12-21"]))
+    b = pa._bar(f)
+    assert b["day"] == "2026-12-21" and b["prev_close"] == 11.5 and b["atr"] and b["atr"] > 0
+
+
+def test_catalog_of():
+    got = pa.catalog_of([{"asset_key": "Crypto|bitcoin", "symbol": "BTC"}, {"asset_key": "Stock|NVDA", "symbol": "NVDA"},
+                         {"asset_key": "bad"}])
+    assert got == {("Crypto", "bitcoin"): "BTC", ("Stock", "NVDA"): "NVDA"}

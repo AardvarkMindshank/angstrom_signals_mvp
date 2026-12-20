@@ -8,6 +8,7 @@ import { stamp } from "../../lib/format.js";
 import { assetHref } from "../../components/Search.jsx";
 import { alertText } from "../asset/words.js";
 import PriceAlertSheet from "../../components/PriceAlert.jsx";
+import { myPriceAlerts, deletePriceAlert, sheetAsset } from "../../lib/priceAlerts.js";
 import { ConfirmPop } from "../../components/Confirm.jsx";
 import { usd, dayMonth } from "../../lib/format.js";
 
@@ -236,47 +237,42 @@ function Invite({ n, onDone }) {
   );
 }
 
-// 🔔 The price alerts you have set (MOCK-UP, 20 Dec 2026): each says when it was set and the price then, so an old one
-// is easy to judge; one set over 60 days ago is flagged. Tap to change it, or delete it. Below, the automatic alerts for
-// your positions, which need nothing set: only "Nearing your stop" can be switched on (off by default: it is noisy and
-// tempts widening a stop).
+// 🔔 The price alerts you have set (20 Dec 2026): each says when it was set and the price then, so an old one is easy
+// to judge; one set over 60 days ago is flagged, and one that has gone off (once, then off) says when. Tap to change
+// it (that re-arms it), or delete it.
 function MyPriceAlerts() {
   const [list, setList] = useState(null);
   const [open, setOpen] = useState(null);
-  const [near, setNear] = useState(false);
-  useEffect(() => { supabase.from("price_alerts").select("*").order("created_at", { ascending: false }).then(({ data }) => setList(data || []), () => setList([])); }, []);
+  const load = () => myPriceAlerts().then(setList, () => setList([]));
+  useEffect(() => { load(); }, []);
   if (!list) return null;
   const old = (x) => (Date.now() - Date.parse(x.created_at)) / 864e5 > 60;
   const what = (x) => (x.kind === "move" ? T("makes a move of more than {pct}", { pct: `${x.move}%` })
     : x.dir === "up" ? T("rises to {level}", { level: usd(x.level) }) : T("falls to {level}", { level: usd(x.level) }));
+  const edit = async (x) => { try { setOpen({ x, a: await sheetAsset(x.asset_key, x.symbol) }); } catch (e) { setOpen({ x, a: { key: x.asset_key, symbol: x.symbol, price: x.set_price } }); } };
+  const drop = async (x) => { try { await deletePriceAlert(x.id); setList((l) => l.filter((y) => y.id !== x.id)); } catch (e) { load(); } };
   return (
     <section className="card palist">
       <div className="bar"><h2 style={{ margin: 0 }}><Icon n="bell-ring" size={18} /> {T("Your price alerts")} <span className="m">{list.length}</span></h2></div>
       {!list.length ? <p className="sub">{T("None yet. Tap the bell beside an asset in a Signals table, Trade Log › Open now or on an asset's page.")}</p> : (
         <ul className="parows">
           {list.map((x) => (
-            <li key={x.id}>
-              <button type="button" className="parow" onClick={() => setOpen(x)} title={T("Change or delete this alert")}>
+            <li key={x.id} className={x.active ? "" : "off"}>
+              <button type="button" className="parow" onClick={() => edit(x)} title={T("Change or delete this alert")}>
                 <b>{x.symbol}</b><span>{what(x)}</span>
-                <span className="pameta m">{T("set {day} at {price}", { day: dayMonth(x.created_at), price: usd(x.set_price) })} · {x.repeat ? T("every time") : T("once")}
-                  {old(x) && <span className="tag warn" title={T("Set over 60 days ago: is it still wanted?")}>{T("Old")}</span>}</span>
+                <span className="pameta m">{T("set {day} at {price}", { day: dayMonth(x.created_at), price: usd(x.set_price) })} · {x.kind === "move" ? T("at most once a day") : x.repeat ? T("every time") : T("once")}
+                  {!x.active && <span className="tag" title={T("It went off and is now switched off. Tap to set it again.")}>{T("Went off {day}", { day: dayMonth(x.last_fired_at) })}</span>}
+                  {x.active && old(x) && <span className="tag warn" title={T("Set over 60 days ago: is it still wanted?")}>{T("Old")}</span>}</span>
                 {x.note && <span className="m panote">“{x.note}”</span>}
               </button>
               <ConfirmPop className="ghost icon padel" title={T("Delete this alert")} ask={T("Delete the {symbol} alert?", { symbol: x.symbol })} yes={T("Delete")}
-                onYes={() => setList((l) => l.filter((y) => y.id !== x.id))}><Icon n="trash" size={16} /></ConfirmPop>
+                onYes={() => drop(x)}><Icon n="trash" size={16} /></ConfirmPop>
             </li>
           ))}
         </ul>
       )}
-      <div className="paauto">
-        <div><b><Icon n="briefcase" size={15} /> {T("For your positions, automatically")}</b>
-          <div className="m">{T("Your stop was hit (with the price it filled at) · Nearing a ladder order · Nearing the forced close (leveraged positions, when your platform gives the figure).")}</div></div>
-        <label className="ptog" title={T("Off by default: it is noisy, and it tempts moving a stop further away")}>
-          <input type="checkbox" checked={near} onChange={() => setNear(!near)} /><span>{T("Also tell me when the price nears my stop")}</span></label>
-        {near && <p className="m" style={{ margin: "4px 0 0" }}>{T("Each says: no action needed, your stop is on the platform.")}</p>}
-      </div>
-      {open && <PriceAlertSheet a={{ key: open.asset_key, symbol: open.symbol, price: open.price_now, price_at: open.price_at, atr_pct: open.atr_pct }} existing={open}
-        onClose={() => setOpen(null)} onSave={(v) => { setList((l) => (v ? l.map((y) => (y.id === open.id ? { ...y, ...v } : y)) : l.filter((y) => y.id !== open.id))); setOpen(null); }} />}
+      {open && <PriceAlertSheet a={open.a} existing={open.x}
+        onClose={() => setOpen(null)} onSave={() => { setOpen(null); load(); }} />}
     </section>
   );
 }
