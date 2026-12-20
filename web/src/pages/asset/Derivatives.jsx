@@ -160,7 +160,7 @@ function Dividends({ row, price }) {
           {div.next_pay && div.next_ex && div.next_pay >= div.next_ex ? <span>{T("Paid on")} <b>{dayMonthYear(div.next_pay)}</b></span> : null}
           {div.last_ex ? <span>{T("Last ex-dividend date")} <b>{dayMonthYear(div.last_ex)}</b>{div.next_pay && !(div.next_ex && div.next_pay >= div.next_ex) ? <span className="m"> · {T("paid on {d}", { d: dayMonthYear(div.next_pay) })}</span> : null}</span> : null}
         </div>
-        <p className="sub" style={{ marginTop: 14 }}>{T("On the ex-dividend date the price usually opens lower by about the dividend, so a stop loss just under the price can be hit by it. A long position held over that date gets the dividend; a short one pays it.")}</p>
+        <p className="sub" style={{ marginTop: 14 }}>{T("On the ex-dividend date the price usually opens lower by about the dividend, so a safety exit just under the price can be hit by it. A long position held over that date gets the dividend; a short one pays it.")}</p>
       </>)}
     </section>
   );

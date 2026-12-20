@@ -111,12 +111,12 @@ export default function TradeDetail({ account, tref }) {
           })() : <span className="m">{T("No take-profit set.")} <button type="button" className="linkish" onClick={() => setSheet(true)}>{T("Add one")}</button></span>}
         </div>
         <div className="tdc">
-          <span className="tdct"><Icon n="shield" size={18} />{T("Stop")}</span>
+          <span className="tdct"><Icon n="shield" size={18} />{T("Safety exit")}</span>
           {sl && worst != null ? (() => {
             const hit = (worst - sl) * way <= 0, gap = ((worst - sl) / sl) * 100 * way;
             return <div className="tdstop"><span className={"tdsicon " + (hit ? "bad" : "good")}><Icon n={hit ? "x" : "check"} size={22} tone={false} /></span>
-              <span>{hit ? T("The price reached your stop.") : T("Never hit.")}<br />{T("Closest: {price}, {n}% from it.", { price: fmtPrice(worst), n: Math.abs(gap).toFixed(1) })}</span></div>;
-          })() : <span className="m">{T("No stop set.")} {!sl && <button type="button" className="linkish" onClick={() => setSheet(true)}>{T("Add one")}</button>}</span>}
+              <span>{hit ? T("The price reached your safety exit.") : T("Never hit.")}<br />{T("Closest: {price}, {n}% from it.", { price: fmtPrice(worst), n: Math.abs(gap).toFixed(1) })}</span></div>;
+          })() : <span className="m">{T("No safety exit set.")} {!sl && <button type="button" className="linkish" onClick={() => setSheet(true)}>{T("Add one")}</button>}</span>}
         </div>
         <div className="tdc">
           <span className="tdct"><Icon n="chart-line" size={18} />{T("Regime")}</span>
@@ -159,7 +159,7 @@ function PriceChart({ series, a, b, planEnd, past, entry, exit, tp, sl, best, be
       {past && px != null && <rect x={px} y="10" width={Math.max(0, bx - px)} height={bot - 10} className="tdpast" />}
       {past && px != null && <text x={px + 14} y="30" className="tdpastt">{T("Held past your plan: {n} days", { n: Math.round((new Date(b) - new Date(planEnd)) / 864e5) })}</text>}
       {show(tp) && <><line x1={L} y1={Y(tp)} x2={R} y2={Y(tp)} className="tdtp" /><text x={L + 6} y={Y(tp) - 8} className="tdtpt">{T("Take profit {price}", { price: fmtPrice(tp) })}</text></>}
-      {show(sl) && <><line x1={L} y1={Y(sl)} x2={R} y2={Y(sl)} className="tdsl" /><text x={L + 6} y={Y(sl) + 19} className="tdslt">{T("Stop {price}", { price: fmtPrice(sl) })}</text></>}
+      {show(sl) && <><line x1={L} y1={Y(sl)} x2={R} y2={Y(sl)} className="tdsl" /><text x={L + 6} y={Y(sl) + 19} className="tdslt">{T("Safety exit {price}", { price: fmtPrice(sl) })}</text></>}
       {entry > 0 && <><line x1={L} y1={Y(entry)} x2={R} y2={Y(entry)} className="tden" /><text x={R - 4} y={Y(entry) - 6} textAnchor="end" className="tdent">{(short ? T("Sold {price}", { price: fmtPrice(entry) }) : T("Bought {price}", { price: fmtPrice(entry) }))}</text></>}
       {px != null && <><line x1={px} y1="10" x2={px} y2={bot} className="tdpl" /><text x={px} y={bot + 16} textAnchor="middle" className="tdplt">{T("Planned out by {day}", { day: dShort(planEnd) })}</text></>}
       {/* Shaded between the price and your entry: green where the trade was in profit, red where it was at a loss

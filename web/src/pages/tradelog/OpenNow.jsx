@@ -7,10 +7,10 @@ import { money, pct, tone, moment } from "../../lib/format.js";
 import TableFilter, { useTableFilter, termsOf, bare } from "../../components/TableFilter.jsx";
 import { useFold, useLogos, FoldName } from "../../components/Fold.jsx";
 import { assetHref } from "../../components/Search.jsx";
-import PriceAlertSheet, { AlertBell } from "../../components/PriceAlert.jsx";
+import PriceAlertSheet, { AlertBell, TicketLink } from "../../components/PriceAlert.jsx";
 import { stopTone, STOP_TIP, RISK_TIP, PNL_TIP } from "../../lib/positions.js";
 
-export default function OpenNow({ d }) {
+export default function OpenNow({ d, admin }) {
   const o = d.open;
   const f = useTableFilter("mn_tl_open_filter");
   const slide = useFold();
@@ -36,7 +36,7 @@ export default function OpenNow({ d }) {
   const against = (r) => r.now && r.now !== "side" && r.side !== "mixed" && (r.now === "up") === (r.side === "short");
   const QUICK = [
     ["profit", T("In profit"), T("Open profit above zero"), (r) => r.pnl > 0, "loss"], ["loss", T("In loss"), T("Open loss below zero"), (r) => r.pnl < 0, "profit"],
-    ["nostop", T("No stop loss"), T("No position in it has a stop loss set"), (r) => r.stop_pct == null && !r.stops_set],
+    ["nostop", T("No safety exit"), T("No position in it has a safety exit set"), (r) => r.stop_pct == null && !r.stops_set],
     ["up", T("Up-trend"), T("MarketNavi's reading today: trending up"), (r) => r.now === "up", "down"],
     ["down", T("Down-trend"), T("MarketNavi's reading today: trending down"), (r) => r.now === "down", "up"],
   ];
@@ -51,7 +51,7 @@ export default function OpenNow({ d }) {
         <div><div style={{ fontSize: 12, color: "var(--ang-muted)" }}>{T("In open trades")}</div><div style={{ fontSize: 24, fontWeight: 600 }}>{money(o.invested, false)}</div><div style={{ fontSize: 12, color: "var(--ang-muted)" }}>{T("{n} positions in {a} assets", { n: o.positions, a: o.assets })}</div></div>
         <div><div style={{ fontSize: 12, color: "var(--ang-muted)" }}>{T("Open profit or loss")}</div><div className={tone(o.pnl)} style={{ fontSize: 24, fontWeight: 600 }}>{money(o.pnl)}</div><div style={{ fontSize: 12, color: "var(--ang-muted)" }}>{pct(o.pnl_pct, 1)}</div></div>
         <div><div style={{ fontSize: 12, color: "var(--ang-muted)" }}>{T("Spare cash")}</div><div style={{ fontSize: 24, fontWeight: 600 }}>{money(o.cash, false)}</div></div>
-        {o.at_risk != null && <div title={RISK_TIP()}><div style={{ fontSize: 12, color: "var(--ang-muted)" }}>{T("If every stop is hit")}</div><div className="bad" style={{ fontSize: 24, fontWeight: 600 }}>{T("at least")} −{pct(o.at_risk, 1, false)}</div><div style={{ fontSize: 12, color: "var(--ang-muted)" }}>{o.no_stop ? T("of the account, plus {n} with no stop", { n: o.no_stop }) : T("of the account")}</div></div>}
+        {o.at_risk != null && <div title={RISK_TIP()}><div style={{ fontSize: 12, color: "var(--ang-muted)" }}>{T("If every safety exit is hit")}</div><div className="bad" style={{ fontSize: 24, fontWeight: 600 }}>{T("at least")} −{pct(o.at_risk, 1, false)}</div><div style={{ fontSize: 12, color: "var(--ang-muted)" }}>{o.no_stop ? T("of the account, plus {n} with no safety exit", { n: o.no_stop }) : T("of the account")}</div></div>}
         {o.largest && <div><div style={{ fontSize: 12, color: "var(--ang-muted)" }}>{T("Largest holding")}</div><div style={{ fontSize: 24, fontWeight: 600 }}>{pct(o.largest.pct, 0, false)}</div><div style={{ fontSize: 12, color: "var(--ang-muted)" }}>{o.largest.name}</div></div>}
       </div>
       <TableFilter f={f} quicks={QUICK} placeholder={T("Filter: name or ticker, several with commas")}
@@ -60,8 +60,8 @@ export default function OpenNow({ d }) {
       <div className="tscroll" onScroll={slide}>
         <table className="t foldt">
           <thead><tr>
-            <th className="sticky"><span>{T("Asset")}</span></th><th className="bellc" title={T("Price alerts: tap a bell to set one")}><Icon n="bell" size={14} /></th><th title={T("Long: you gain if the price rises. Short: you gain if it falls.")}>{T("Side")}</th><th>{T("Positions")}</th><th className="r">{T("Invested")}</th><th className="r">{T("Value")}</th>
-            <th className="r" title={PNL_TIP()}>{T("Profit or loss")}</th><th className="r" title={T("The move needed to reach your stop loss (up on a short), and the same in the asset's usual daily ranges.") + " " + STOP_TIP()}>{T("To stop loss")}</th><th className="r">{T("Overnight fees")}</th><th>{T("Now")}</th>
+            <th className="sticky"><span>{T("Asset")}</span></th><th className="bellc" title={T("Price alerts: tap a bell to set one")}><Icon n="bell" size={14} /></th>{admin && <th className="bellc" title={T("Open the trade ticket")}><Icon n="ticket" size={14} /></th>}<th title={T("Long: you gain if the price rises. Short: you gain if it falls.")}>{T("Side")}</th><th>{T("Positions")}</th><th className="r">{T("Invested")}</th><th className="r">{T("Value")}</th>
+            <th className="r" title={PNL_TIP()}>{T("Profit or loss")}</th><th className="r" title={T("The move needed to reach your safety exit (up on a short), and the same in the asset's usual daily ranges.") + " " + STOP_TIP()}>{T("To safety exit")}</th><th className="r">{T("Overnight fees")}</th><th>{T("Now")}</th>
           </tr></thead>
           <tbody>
             {rows.map((r) => (
@@ -69,12 +69,13 @@ export default function OpenNow({ d }) {
                 <td className="sticky"><FoldName name={r.name} ticker={r.symbol} logo={logo[r.key]} href={r.key ? assetHref(r.key, "chart") : null} /></td>
                 {/* the sheet uses MarketNavi's price and time (the alert is checked on them), never the platform's last sync */}
                 <td className="bellc">{r.key && r.mn_price != null && <AlertBell a={{ ...r, price: r.mn_price, symbol: r.symbol || r.name }} set={!!alerts[r.key]} onOpen={setSheet} />}</td>
+                {admin && <td className="bellc">{r.key && <TicketLink a={{ key: r.key, symbol: r.symbol || r.name }} />}</td>}
                 <td><span className="sidepill">{r.side === "short" ? <>↘ {T("Short")}</> : r.side === "mixed" ? T("Both") : <>↗ {T("Long")}</>}</span></td>
                 <td className="m">{r.positions}</td>
                 <td className="r">{money(r.invested, false)}</td>
                 <td className="r">{money(r.value, false)}</td>
                 <td className={"r b " + tone(r.pnl)}>{money(r.pnl)}</td>
-                <td className={"r " + (r.stop_pct == null && !r.stops_set ? "bad b" : stopTone(r.stop_atr) || "m")} title={STOP_TIP()}>{r.stop_pct != null ? <>{pct(r.stop_pct, 0)}{r.stop_atr != null && <> · {r.stop_atr.toFixed(1)}×</>}</> : r.stops_set ? T("{n} of {all} set", { n: r.stops_set, all: r.positions }) : T("No stop")}</td>
+                <td className={"r " + (r.stop_pct == null && !r.stops_set ? "bad b" : stopTone(r.stop_atr) || "m")} title={STOP_TIP()}>{r.stop_pct != null ? <>{pct(r.stop_pct, 0)}{r.stop_atr != null && <> · {r.stop_atr.toFixed(1)}×</>}</> : r.stops_set ? T("{n} of {all} set", { n: r.stops_set, all: r.positions }) : T("No safety exit")}</td>
                 <td className="r m">{r.fees ? money(r.fees, false) : "—"}</td>
                 <td>{r.now ? <><span className={"pill " + r.now}>{now[r.now]}</span>{against(r) && <span className="against" title={T("This reading points the other way to your position")}> {T("against you")}</span>}</> : <span className="m">—</span>}</td>
               </tr>

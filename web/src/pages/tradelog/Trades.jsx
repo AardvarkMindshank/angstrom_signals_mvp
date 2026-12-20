@@ -32,7 +32,7 @@ export default function Trades({ scope, whose, since, hideRewards }) {
   const QUICK = [
     ["win", T("Winners"), T("Closed in profit"), null, "loss"], ["loss", T("Losers"), T("Closed at a loss"), null, "win"],
     ["buy", T("Buy"), T("Bought, betting on a rise"), null, "sell"], ["sell", T("Sell"), T("Sold short, betting on a fall"), null, "buy"],
-    ["stop", T("Stop loss"), T("Ended by its stop loss"), null, "target"], ["target", T("Take profit"), T("Ended by its take profit"), null, "stop"],
+    ["stop", T("Safety exit"), T("Ended by its safety exit"), null, "target"], ["target", T("Take profit"), T("Ended by its take profit"), null, "stop"],
   ];
   const load = (offset) => {
     setBusy(true);
@@ -43,7 +43,7 @@ export default function Trades({ scope, whose, since, hideRewards }) {
   };
   useEffect(() => { setOpen(null); load(0); }, [scope, whose, since, cls, hideRewards, terms.join(","), quickOn]);
   const L = LABEL();
-  const end = { stop_loss: T("Stop loss"), take_profit: T("Take profit"), trailing_stop: T("Trailing stop"), by_hand: T("By hand") };
+  const end = { stop_loss: T("Safety exit"), take_profit: T("Take profit"), trailing_stop: T("Trailing stop"), by_hand: T("By hand") };
   const st = { up: T("Up-trend"), down: T("Down-trend"), side: T("Sideways") };
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>

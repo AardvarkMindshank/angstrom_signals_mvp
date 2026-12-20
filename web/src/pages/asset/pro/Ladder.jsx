@@ -55,7 +55,7 @@ function drawnFib(items) {
   return null;
 }
 
-export default function Ladder({ assetKey, interval, range, drawings, onLines }) {
+export default function Ladder({ assetKey, interval, range, drawings, onLines, trade }) {
   const [c, setC] = useState(null);
   const [side, setSide] = useState(null);
   const [style, setStyle] = useState(null);
@@ -87,7 +87,7 @@ export default function Ladder({ assetKey, interval, range, drawings, onLines })
     if (!show || !p || !p.ok) { onLines([]); return; }
     const lines = p.rows.map((r) => ({ price: r.price, color: "#2563eb", width: Math.max(1, Math.min(4, Math.round(r.share * p.rows.length * 2))), style: "dashed",
       label: `${T("Order")} ${r.n} · ${Math.round(r.share * 100)}%` + (r.fib != null ? ` · ${fibWords(r.fib)}` : "") }));
-    lines.push({ price: p.stop, color: "#dc2626", width: 2, style: "solid", label: T("Stop") });
+    lines.push({ price: p.stop, color: "#dc2626", width: 2, style: "solid", label: T("Safety exit") });
     lines.push({ price: p.avg, color: "#64748b", width: 1, style: "dotted", label: T("Average if all fill") });
     onLines(lines);
   }, [show, p]);
@@ -116,7 +116,7 @@ export default function Ladder({ assetKey, interval, range, drawings, onLines })
         <label className="funfield"><span className="m">{T("Orders")}</span><input type="number" min={2} max={6} value={orders} onChange={(e) => setOrders(Math.max(2, Math.min(6, Number(e.target.value) || 3)))} /></label>
         <div className="funfield"><span className="m">{T("Place the orders")}</span>
           {seg(place, setPlace, [["moves", "ruler", T("By daily move")], ["fib", "shapes", T("On Fibonacci levels")]], T("Place the orders"),
-            T("By daily move: spaced by this asset's typical daily range. On Fibonacci levels: at the retracement levels of the last move, from your own 📐 Fibonacci drawing on this asset, or else from the last swing low to the high since (a short: the last swing high to the low since), with the stop just past the swing."))}
+            T("By daily move: spaced by this asset's typical daily range. On Fibonacci levels: at the retracement levels of the last move, from your own 📐 Fibonacci drawing on this asset, or else from the last swing low to the high since (a short: the last swing high to the low since), with the safety exit just past the swing."))}
           {place === "fib" && <span className="m">{swing ? T("Measured on {where}: low {low}, high {high}.", { where: swing.origin === "drawing" ? T("your Fibonacci drawing") : T("the last swing on these candles"), low: priceText(swing.low), high: priceText(swing.high) }) : T("No swing found on these candles. Draw a Fibonacci on the chart, or pick a longer range.")}</span>}
         </div>
         <label className="funfield" title={T("The latest close; change it to plan from another price.")}><span className="m">{T("From price")}</span>
@@ -129,7 +129,7 @@ export default function Ladder({ assetKey, interval, range, drawings, onLines })
         )}
         <label className="funfield" title={T("The total to split across the orders, in your account's currency.")}><span className="m">{T("Amount (optional)")}</span>
           <input type="number" min={0} step={100} value={amount} placeholder="0" onChange={(e) => setAmount(e.target.value)} /></label>
-        <label className="ptog" title={T("Draws the orders (blue, thicker for a bigger share), the stop (red) and the average price if every order fills (grey) as lines across the chart above. A plan from the price here, not live orders.")}>
+        <label className="ptog" title={T("Draws the orders (blue, thicker for a bigger share), the safety exit (red) and the average price if every order fills (grey) as lines across the chart above. A plan from the price here, not live orders.")}>
           <input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} /> <span><Icon n="ruler" size={15} /> {T("Show on chart")}</span></label>
       </div>
       {p && !p.ok && p.reason === "past_levels" && <p className="sub">{T("Price is already past every Fibonacci level of this move on that side. Pick fewer orders, the other side, or draw a new Fibonacci.")}</p>}
@@ -139,12 +139,16 @@ export default function Ladder({ assetKey, interval, range, drawings, onLines })
             <thead><tr><th>#</th><th>{T("Price")}</th>{place === "fib" && <th>{T("Fibonacci")}</th>}<th>{T("From price")}</th><th>{T("Daily moves")}</th><th>{T("Share")}</th>{amt && <th>{T("Amount")}</th>}</tr></thead>
             <tbody>
               {p.rows.map((r) => <tr key={r.n}><td>{r.n}</td><td><b>{priceText(r.price)}</b></td>{place === "fib" && <td>{fibWords(r.fib)}</td>}<td>{r.pct >= 0 ? "+" : ""}{r.pct.toFixed(2)}%</td><td>{r.moves.toFixed(2)}</td><td>{Math.round(r.share * 100)}%</td>{amt && <td>{r.amount.toLocaleString(undefined, { maximumFractionDigits: 2 })}</td>}</tr>)}
-              <tr className="ladstop"><td><Icon n="octagon-x" size={15} /></td><td><b>{priceText(p.stop)}</b></td>{place === "fib" && <td>{T("past 100%")}</td>}<td>{p.stopPct >= 0 ? "+" : ""}{p.stopPct.toFixed(2)}%</td><td>{p.stopMoves.toFixed(2)}</td><td colSpan={amt ? 2 : 1}>{T("Stop")}</td></tr>
+              <tr className="ladstop"><td><Icon n="octagon-x" size={15} /></td><td><b>{priceText(p.stop)}</b></td>{place === "fib" && <td>{T("past 100%")}</td>}<td>{p.stopPct >= 0 ? "+" : ""}{p.stopPct.toFixed(2)}%</td><td>{p.stopMoves.toFixed(2)}</td><td colSpan={amt ? 2 : 1}>{T("Safety exit")}</td></tr>
             </tbody>
           </table></div>
-          <p className="sub">{T("If every order fills, the average price is {avg} ({avg_pct:+.2f}%); a stop there loses {loss:.1f}% of the amount")
+          <p className="sub">{T("If every order fills, the average price is {avg} ({avg_pct:+.2f}%); a safety exit there loses {loss:.1f}% of the amount")
             .replace("{avg}", priceText(p.avg)).replace("{avg_pct:+.2f}", `${p.avgPct >= 0 ? "+" : ""}${p.avgPct.toFixed(2)}`).replace("{loss:.1f}", Math.abs(p.lossPct).toFixed(1))}
             {p.lossAmount ? ` (${Math.abs(p.lossAmount).toLocaleString(undefined, { maximumFractionDigits: 2 })})` : ""}. {T("In our test of 30 coins on hourly candles, price dipped a typical 0.4 daily moves further within a day after a bottom signal, 1 time in 4 about 0.75 and 1 time in 10 about 1.3. A planning calculator: nothing is placed, and it is not advice.")}</p>
+          {trade && p.rows.length <= 5 && <p><a className="ghost bordered" href={`#trade/ticket/${encodeURIComponent(assetKey)}/new`} onClick={() => {
+            // 🎫 The ticket opens with this plan: same side, market, orders and prices (it works out the size and exits itself).
+            try { sessionStorage.setItem(`mn_ticket_${assetKey}`, JSON.stringify({ at: Date.now(), side: s, market: st, orders: p.rows.length, place, deepest: deep[st] ?? null, prices: p.rows.map((r) => r.price) })); } catch (e) { /* private mode */ }
+          }}><Icon n="ticket" size={15} /> {T("Take to Trade")}</a></p>}
         </>
       )}
     </details>

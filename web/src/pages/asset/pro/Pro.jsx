@@ -228,7 +228,7 @@ export default function Pro({ assetKey, who, title, account }) {
         {pxLive != null && <div className="proguide" style={{ top: pxLive }} />}
       </div>
       {got && <div className="prodrag" onPointerDown={drag} title={T("Drag to make the price chart taller or shorter")} role="separator" aria-orientation="horizontal" />}
-      {got && drawReady > 0 && <Ladder assetKey={assetKey} interval={pick.interval} range={pick.range} drawings={drawRec.current ? drawRec.current.items : []} onLines={setLadderLines} />}
+      {got && drawReady > 0 && <Ladder assetKey={assetKey} interval={pick.interval} range={pick.range} drawings={drawRec.current ? drawRec.current.items : []} onLines={setLadderLines} trade={!!(account && account.admin)} />}
     </div>
   );
 }

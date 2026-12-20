@@ -302,7 +302,7 @@ function Tired({ f }) {
     <div className="rvtired">
       {row(T("Tired"), "bed", f.tired)}
       {row(T("Other days"), "sun", f.other)}
-      <div className="rvkey"><span><i className="pl" />{T("Trade with a take-profit or stop")}</span><span><i className="np" />{T("No take-profit or stop")}</span></div>
+      <div className="rvkey"><span><i className="pl" />{T("Trade with a take-profit or safety exit")}</span><span><i className="np" />{T("No take-profit or safety exit")}</span></div>
     </div>
   );
 }

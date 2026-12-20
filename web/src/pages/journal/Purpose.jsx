@@ -55,7 +55,7 @@ export function PlanSheet({ trade, plan, zone, where, onClose, onSaved }) {
   const save = async () => {
     if (!p.kind) { setMsg(T("Choose what it's for first.")); return; }
     if (m.toTarget != null && m.toTarget <= 0) { setMsg(short ? T("For a short, the take-profit sits below the entry.") : T("The take-profit sits above the entry.")); return; }
-    if (m.toStop != null && m.toStop >= 0) { setMsg(short ? T("For a short, the stop sits above the entry.") : T("The stop sits below the entry.")); return; }
+    if (m.toStop != null && m.toStop >= 0) { setMsg(short ? T("For a short, the safety exit sits above the entry.") : T("The safety exit sits below the entry.")); return; }
     setBusy(true);
     try { onSaved(await savePlan(trade, p)); } catch (e) { setMsg(why(e)); setBusy(false); }
   };
@@ -93,13 +93,13 @@ export function PlanSheet({ trade, plan, zone, where, onClose, onSaved }) {
               <div className="psfields">
                 <label className="good">{T("Take profit")}<input type="text" inputMode="decimal" value={p.take_profit} onChange={(e) => set("take_profit", e.target.value)} placeholder={T("optional")} /></label>
                 <span className="psbought"><span>{short ? T("Sold") : T("Bought")}</span><b>{hasEntry ? fmtPrice(trade.entry_price) : "—"}</b></span>
-                <label className="bad">{T("Stop")}<input type="text" inputMode="decimal" value={p.stop} onChange={(e) => set("stop", e.target.value)} placeholder={T("optional")} /></label>
+                <label className="bad">{T("Safety exit")}<input type="text" inputMode="decimal" value={p.stop} onChange={(e) => set("stop", e.target.value)} placeholder={T("optional")} /></label>
               </div>
             </div>
             <div className="psmath">
               <span>{m.toTarget != null ? <><b className="good">{(m.toTarget >= 0 ? "+" : "") + m.toTarget.toFixed(1)}%</b> {T("to target")}</> : ""}</span>
               <span>{m.rr != null ? <>{T("Reward to risk")} <b>{T("{n} to 1", { n: m.rr.toFixed(1) })}</b></> : ""}</span>
-              <span>{m.toStop != null ? <><b className="bad">{m.toStop.toFixed(1)}%</b> {T("to stop")}</> : ""}</span>
+              <span>{m.toStop != null ? <><b className="bad">{m.toStop.toFixed(1)}%</b> {T("to safety exit")}</> : ""}</span>
             </div>
           </section>
           <section>

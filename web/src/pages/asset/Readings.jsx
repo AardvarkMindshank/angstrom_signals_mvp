@@ -72,7 +72,7 @@ function ReadingsNow({ f, hist, pick }) {
   const v200Plain = v50 == null || v200 == null ? "" : v50 >= 0 && v200 >= 0 ? T("Above both averages: up on the short and the long view.")
     : v50 < 0 && v200 < 0 ? T("Below both averages: down on the short and the long view.")
     : v50 < 0 ? T("A recent drop inside a longer uptrend.") : T("A recent rise inside a longer downtrend.");
-  const atrPlain = atrP == null ? T("How far the price typically swings in a day.") : atrP >= 80 ? T("Unusually wild for this asset: wider swings need wider stops.")
+  const atrPlain = atrP == null ? T("How far the price typically swings in a day.") : atrP >= 80 ? T("Unusually wild for this asset: wider swings need wider safety exits.")
     : atrP <= 20 ? T("Unusually calm for this asset.") : T("A typical daily swing for this asset.");
   const volPlain = vol == null ? "" : vol >= 1.5 ? T("Much busier than usual.") : vol <= 0.6 ? T("Much quieter than usual.") : vol < 0.9 ? T("A little quieter than usual.") : vol > 1.15 ? T("A little busier than usual.") : T("About normal trading.");
   // Each part's real figure beside its score, so a score is never mistaken for a percentage (shown on phones too).

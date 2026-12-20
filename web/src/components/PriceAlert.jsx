@@ -12,6 +12,11 @@ import { ConfirmPop } from "./Confirm.jsx";
 // Or "moves more than X% today". One tap fills a suggested level: nearest support or resistance, 1 or 2 daily moves.
 // Not instant and not protection: the stop resting on the platform protects the money, and the sheet says so.
 // Saved to price_alerts (lib/priceAlerts.js); onSave receives the saved alert, or null when it was deleted.
+// 🎫 To the trade ticket (admins only until trading opens): Manage / Close for a holding, else a new plan.
+export function TicketLink({ a, held = true }) {
+  const label = held ? T("Manage {symbol} in the trade ticket", { symbol: a.symbol }) : T("Plan a trade in {symbol}", { symbol: a.symbol });
+  return <a className="ghost icon addw bellb" href={`#trade/ticket/${encodeURIComponent(a.key)}`} title={label} aria-label={label}><Icon n="ticket" size={14} /></a>;
+}
 export function AlertBell({ a, set, onOpen }) {
   const label = set ? T("{symbol}: price alert set (tap to change)", { symbol: a.symbol }) : T("Set a price alert for {symbol}", { symbol: a.symbol });
   return (

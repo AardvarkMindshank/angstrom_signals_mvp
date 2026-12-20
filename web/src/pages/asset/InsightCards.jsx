@@ -173,7 +173,7 @@ export function EarningsReaction({ ins, row }) {
         <b>{T("What this shows")}</b>
         <span>
           {beats.length ? T("A beat doesn't promise a rise: after {n} beats the price rose {u} times and fell {d}.", { n: beats.length, u: beatUp, d: beatDown }) + " " : ""}
-          {usual != null ? T("The move is usually about {p}%, so a stop closer than that is likely to be hit on the day.", { p: usual.toFixed(1) }) : ""}
+          {usual != null ? T("The move is usually about {p}%, so a safety exit closer than that is likely to be hit on the day.", { p: usual.toFixed(1) }) : ""}
           {em && usual != null ? " " + (em.pct > usual * 1.1 ? T("Options price in ±{p}% this time, more than usual.", { p: em.pct.toFixed(1) }) : em.pct < usual * 0.9 ? T("Options price in ±{p}% this time, less than usual.", { p: em.pct.toFixed(1) }) : T("Options price in ±{p}% this time, about the usual.", { p: em.pct.toFixed(1) })) : ""}
         </span>
       </div>
@@ -220,7 +220,7 @@ export function ExpectedMove({ ins, row, price, symbol }) {
           <text x={X0} y={H - 2} className="intx m">{bars.length ? dayMonth(bars[0].t) : ""}</text>
           <text x={XN} y={H - 2} textAnchor="middle" className="intx m">{T("now")}</text>
         </svg>}</div>
-        <span className="inp">{T("Options price a move of about {a} either way by {d} ({n} days).", { a: usd(price * em.pct / 100), d: dateWeekday(em.expiry), n: days })}{usual != null ? " " + (em.pct > usual * 1.1 ? T("That is more than its usual earnings move of ±{p}%, so the market expects a bigger reaction than normal.", { p: usual.toFixed(1) }) : em.pct < usual * 0.9 ? T("That is less than its usual earnings move of ±{p}%.", { p: usual.toFixed(1) }) : T("That is about its usual earnings move of ±{p}%.", { p: usual.toFixed(1) })) : ""} {T("A stop inside the range can be hit by the report alone.")}</span>
+        <span className="inp">{T("Options price a move of about {a} either way by {d} ({n} days).", { a: usd(price * em.pct / 100), d: dateWeekday(em.expiry), n: days })}{usual != null ? " " + (em.pct > usual * 1.1 ? T("That is more than its usual earnings move of ±{p}%, so the market expects a bigger reaction than normal.", { p: usual.toFixed(1) }) : em.pct < usual * 0.9 ? T("That is less than its usual earnings move of ±{p}%.", { p: usual.toFixed(1) }) : T("That is about its usual earnings move of ±{p}%.", { p: usual.toFixed(1) })) : ""} {T("A safety exit inside the range can be hit by the report alone.")}</span>
       </div>
       <p className="sub">{T("From the at-the-money call and put of the first expiry after the report (Yahoo Finance), checked daily.")}</p>
     </section>
@@ -250,7 +250,7 @@ export function DvolCard({ assetKey, name, data }) {
         </div>
         <div className="ingauge vol" role="img" aria-label={T("DVOL {v} on a scale from calm to stormy", { v: v.toFixed(0) })}><i style={{ left: at + "%" }} /></div>
         <div className="inticks lbl"><span style={{ left: "18.75%" }}>{T("calm {v}", { v: 35 })}</span><span style={{ left: "37.5%" }}>{T("usual {v}", { v: 50 })}</span><span style={{ left: "75%" }}>{T("stormy {v}+", { v: 80 })}</span></div>
-        <span className="inp">{usual ? (v > usual * 1.1 ? T("Options expect wider swings than over the last three months (usually {u}).", { u: usual.toFixed(0) }) : v < usual * 0.9 ? T("Options expect calmer swings than over the last three months (usually {u}).", { u: usual.toFixed(0) }) : T("About the same as over the last three months (usually {u}).", { u: usual.toFixed(0) })) + " " : ""}{T("A stop {p}% away would be within an ordinary day's noise.", { p: m1.toFixed(1) })}</span>
+        <span className="inp">{usual ? (v > usual * 1.1 ? T("Options expect wider swings than over the last three months (usually {u}).", { u: usual.toFixed(0) }) : v < usual * 0.9 ? T("Options expect calmer swings than over the last three months (usually {u}).", { u: usual.toFixed(0) }) : T("About the same as over the last three months (usually {u}).", { u: usual.toFixed(0) })) + " " : ""}{T("A safety exit {p}% away would be within an ordinary day's noise.", { p: m1.toFixed(1) })}</span>
       </div>
       <p className="sub">{T("DVOL is Deribit's 30-day implied volatility for the coin, a yearly figure: the 30-day move is DVOL × √(30/365), a day's move DVOL ÷ √365.")}</p>
     </section>

@@ -83,7 +83,7 @@ function Note({ trip }) {
   );
 }
 
-const END = () => ({ stop_loss: T("Stop loss"), take_profit: T("Take profit"), trailing_stop: T("Trailing stop"), by_hand: T("By hand") });
+const END = () => ({ stop_loss: T("Safety exit"), take_profit: T("Take profit"), trailing_stop: T("Trailing stop"), by_hand: T("By hand") });
 
 export default function TradeCard({ trip, onClose }) {
   const held = (new Date(trip.closed_at) - new Date(trip.opened_at)) / 864e5;
@@ -112,7 +112,7 @@ export default function TradeCard({ trip, onClose }) {
         <div><div className="ml">{T("Average exit")}</div><div className="mv">{price(trip.exit_price)}</div></div>
         <div><div className="ml">{T("Invested")}</div><div className="mv">{money(trip.invested_usd, false)}</div></div>
         <div><div className="ml">{T("Leverage")}</div><div className="mv">{(trip.leverage || 1) <= 1 ? T("None") : `x${trip.leverage}`}</div></div>
-        {trip.stop_loss != null && <div><div className="ml">{T("Stop loss")}</div><div className="mv">{price(trip.stop_loss)}</div><div className="ms">{trip.risk_r != null ? `${trip.risk_r >= 0 ? "+" : "−"}${Math.abs(trip.risk_r).toFixed(1)}R` : ""}</div></div>}
+        {trip.stop_loss != null && <div><div className="ml">{T("Safety exit")}</div><div className="mv">{price(trip.stop_loss)}</div><div className="ms">{trip.risk_r != null ? `${trip.risk_r >= 0 ? "+" : "−"}${Math.abs(trip.risk_r).toFixed(1)}R` : ""}</div></div>}
         {trip.kept_pct != null && <div><div className="ml">{T("Kept of best move")}</div><div className="mv">{Math.round(trip.kept_pct)}%</div></div>}
       </div>
       <PriceAround trip={trip} />

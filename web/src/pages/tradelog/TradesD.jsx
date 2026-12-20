@@ -136,7 +136,7 @@ export function PlanOutcome({ rows }) {
   const reached = (r) => { const x = Number(r.t.exit_price), g = Number(r.p.take_profit); return r.t.direction === "short" ? x <= g : x >= g; };
   const hit = (r) => { const x = Number(r.t.exit_price), s = Number(r.p.stop); return r.t.direction === "short" ? x >= s : x <= s; };
   const lines = [[T("Time limit kept"), timed.filter((r) => !r.past).length, timed.length, "acc"], [T("Target reached"), tp.filter(reached).length, tp.length, "good"],
-    [T("Stop hit"), sl.filter(hit).length, sl.length, "bad"]];
+    [T("Safety exit hit"), sl.filter(hit).length, sl.length, "bad"]];
   return (
     <div className="tdcard">
       <b>{T("Plan against outcome")}</b>

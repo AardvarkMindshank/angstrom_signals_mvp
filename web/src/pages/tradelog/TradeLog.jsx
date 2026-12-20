@@ -193,7 +193,7 @@ export default function TradeLog({ account, view }) {
       {d && tabShown === "edge" && <Edge d={d} />}
       {d && tabShown === "risk" && <Risk d={d} />}
       {d && tabShown === "behav" && <><Behaviour d={d} /><Review account={account} classes={classes} /></>}
-      {d && tabShown === "open" && <OpenNow d={d} />}
+      {d && tabShown === "open" && <OpenNow d={d} admin={!!(account && account.admin)} />}
       {d && tabShown === "trades" && <TradesD scope={scope} whose={who} since={d.start} hideRewards={!!(d.rewards && d.rewards.count)} zone={account.zone} conns={conns} />}
       </div>
       </div>

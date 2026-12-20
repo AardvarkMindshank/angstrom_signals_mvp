@@ -1290,6 +1290,15 @@ def chart(ask: ChartAsk, who: Member = Depends(member)):
     return out
 
 
+@app.get("/trade/context")
+def trade_context(key: str = Query(..., max_length=90, pattern=r"^(Crypto|Stock)\|[A-Za-z0-9.=^_-]{1,40}$"),
+                  lang: str = Query("en", max_length=8), who: Member = Depends(member)):
+    """🎫 Everything the trade ticket needs about one asset (service/trade_ticket.py). Places no order."""
+    from service import trade_ticket
+
+    return trade_ticket.context(who.db, who.id, key, lang)
+
+
 @app.get("/ladder")
 def ladder(key: str = Query(..., max_length=90), interval: str = Query("1D", max_length=4), range: str = Query("3M", max_length=4),
            who: Member = Depends(member)):

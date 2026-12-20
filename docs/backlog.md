@@ -142,6 +142,12 @@ All agreed Trade and George design now lives in one place: docs/design/trade.md 
 George and AI-analyst sections that were here (10 Dec 2026), which are folded into it.
 - Still to settle outside that file: George as a character (a cheeky robot; space-autopilot story vs the crew at sea;
   paid artwork shown to Angus first), in the marketing workstream.
+- **Trade ticket M1 built (21 Dec 2026), plan only.** Left from the approved mock-up, to add after orders work:
+  the "Sets on this chart" insight; the against-the-trend detail (weekly chart, Tide); the swing marker on the chart;
+  on Manage, the Insights panel, the take profit 1 row and order status rows with Cancel, the faint plan lines.
+  Not counted yet: eToro spreads and CFD overnight fees (shares, forex, commodities, shorts). eToro's 10% crypto
+  safety-exit rule and whether it is measured from each order's price: confirm on the demo (the ticket takes the
+  stricter reading meanwhile).
 - The AI analyst that builds Sets and funnels for a member (Angus and Drew, 10 Dec): an idea, not agreed in detail.
   It would write Sets and funnels the editors already check, test each before offering it, need the member's OK to
   deploy, and cost an AI call per build (limit by plan).

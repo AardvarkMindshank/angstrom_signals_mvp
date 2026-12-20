@@ -3723,3 +3723,122 @@ th.bellc svg { display: block; margin: 0 auto; }   /* the heading's bell sits ov
 .pachart text { font-size: 10.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .panowtag rect { fill: var(--ang-raised, #fff); stroke: var(--ang-border); } .panowtag text { fill: var(--ang-text); }
 .palvltag rect, .pamovetag rect { fill: var(--gold); } .palvltag text, .pamovetag text { fill: #1a1300; }
+
+/* 🎫 The trade ticket (docs/design/trade.md; mock-up approved by Angus, 21 Dec 2026) */
+/* the ticket (new) */
+.tk-chart { position: relative; border: 1px solid var(--ang-border); border-radius: 12px; background: var(--ang-surface); padding: 8px 0 4px; }
+.tk-chart svg { display: block; width: 100%; height: 220px; }
+.tk-chart .cap { display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 2px 12px 4px; font-size: 12.5px; color: var(--ang-muted); }
+.tk-chart .cap i { display: inline-block; width: 14px; height: 0; border-top: 2px solid; vertical-align: middle; margin-right: 5px; }
+.tk-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 24px; align-items: start; }
+.tk { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.tk-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.tk-head h2 { font-size: 20px; }
+.tk-head .price { font-family: Montserrat, Inter, sans-serif; font-weight: 700; font-size: 20px; }
+.tk-row { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 10px 16px; align-items: center; }
+.tk-row > .m { font-weight: 600; color: var(--ang-soft); }
+.tk .seg { width: fit-content; max-width: 100%; flex-wrap: wrap; }
+.tk .seg button { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; }
+.seg button.off { color: var(--grey); cursor: not-allowed; }
+.plats { display: flex; flex-wrap: wrap; gap: 8px; }
+.plat { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 6px 12px; border-radius: 12px; border: 1px solid var(--ang-border); background: var(--ang-surface); font: 600 13.5px Inter, sans-serif; color: var(--ang-text); cursor: pointer; }
+.plat.on { border-color: var(--acc); box-shadow: inset 0 0 0 1px var(--acc); }
+.plat.off { color: var(--grey); cursor: not-allowed; }
+.plat .why { font-weight: 500; color: var(--ang-muted); font-size: 12px; }
+.tk-sec { display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--ang-border); padding-top: 16px; }
+.tk-sec h3 { margin: 0; font: 700 15px Montserrat, Inter, sans-serif; display: flex; align-items: center; gap: 4px 8px; flex-wrap: wrap; }
+.tk td .why { display: block; font-size: 12px; color: var(--ang-muted); white-space: normal; font-weight: 400; }
+.tk .exits td:first-child { white-space: normal; min-width: 150px; }
+.tk-sec h3 .m { font: 500 12.5px Inter, sans-serif; }
+.tk table.lattbl input { width: 92px; min-height: 32px; border: 1px solid var(--ang-border); border-radius: 8px; padding: 2px 6px; font: inherit; text-align: right; background: var(--ang-field); color: var(--ang-text); }
+.figs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.fig { display: flex; flex-direction: column; gap: 2px; justify-content: center; }
+.fig .v { font: 700 18px Montserrat, Inter, sans-serif; }
+.fig .m { font-size: 12px; }
+.tk-go { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.tk-go .primary, .tk-go .ghost { min-height: 44px; padding: 0 18px; border-radius: 12px; font: 700 14px Inter, sans-serif; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+.tkbadge { font-size: 11.5px; font-weight: 700; border-radius: 999px; padding: 3px 9px; white-space: nowrap; }
+.tkbadge.demo { background: var(--note-bg); color: var(--note-ink); }
+.tkbadge.good { background: var(--good-bg); color: var(--good-ink); }
+.tkbadge.bad { background: var(--bad-bg); color: var(--bad-ink); }
+/* phones: tables become cards, 44px targets */
+.tk .latscroll { max-height: none; }
+.plat { text-align: left; }
+.rowact { display: inline-flex; align-items: center; min-height: 32px; padding: 0 10px; margin: 4px 0 0 -10px; border: 0; background: none; color: var(--acc); font: 600 12.5px Inter, sans-serif; text-decoration: underline; cursor: pointer; }
+.rowact:disabled { color: var(--ang-muted); text-decoration: none; cursor: default; }
+.reason { font-size: 12.5px; color: var(--ang-muted); }
+.plat.off { opacity: .5; }
+.tk-go .ghost.back { align-self: flex-start; }
+@media (max-width: 860px) { .tk-wrap { grid-template-columns: minmax(0, 1fr); } }
+.mk-modal .tk-go { position: sticky; bottom: -20px; background: var(--ang-surface); padding: 10px 0 12px; }
+button.tkbadge[data-tip] { position: relative; }
+button.tkbadge[data-tip]::after { content: ""; position: absolute; inset: -9px -4px; }
+.lev { display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--ang-border); padding-top: 12px; }
+.lev > b { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; }
+.lev.bad > b { color: var(--bad); }
+/* insights panel */
+.ins { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.ins h3 { margin: 0; font: 700 15px Montserrat, Inter, sans-serif; }
+.ins .grp { display: flex; flex-direction: column; gap: 8px; }
+.ins .lbl { font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ang-muted); }
+.ins .it { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 8px; align-items: start; font-size: 13.5px; line-height: 1.45; }
+.ins .it .ic { margin-top: 2px; }
+.ins .it .t { color: var(--ang-soft); }
+.ins .it b { color: var(--ang-text); }
+.ins .tested { font-size: 11.5px; color: var(--ang-muted); }
+.ins .george { border-left: 3px solid var(--gold); padding: 4px 0 4px 12px; font-size: 13.5px; line-height: 1.5; color: var(--ang-soft); }
+.ins .warn { color: var(--warn); }
+
+@media (max-width: 600px) {
+  .tk-chart svg { height: 190px; }
+  .tk-wrap, .tk-wrap.one { grid-template-columns: minmax(0, 1fr); }
+  .tk-row { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .tk .seg button { min-height: 44px; }
+  .tk .plat { min-height: 44px; }
+  .tk .figs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tk-go { position: sticky; bottom: 0; background: var(--ang-page); padding: 10px 0; }
+  .tk-go { flex-direction: column; align-items: stretch; }
+  .tk-go .primary, .tk-go .ghost { justify-content: center; }
+  .tk table.lad thead, .tk table.lattbl.cards thead { display: none; }
+  .tk table.lad tr, .tk table.lattbl.cards tr { display: flex; flex-direction: column; padding: 8px 0; border-bottom: 1px solid var(--ang-border); }
+  .tk table.lad td, .tk table.lattbl.cards td { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 3px 0; border: 0; min-height: 26px; text-align: right; }
+  .tk table.lad td::before, .tk table.lattbl.cards td::before { content: attr(data-l); color: var(--ang-muted); font-size: 12.5px; font-weight: 500; text-align: left; }
+  .tk table.lad td:first-child, .tk table.lattbl.cards td:first-child { display: block; text-align: left; font-weight: 700; }
+  .tk table.lad td:first-child::before, .tk table.lattbl.cards td:first-child::before { content: none; }
+  .tk table.lad td.empty, .tk table.lattbl.cards td.empty { display: none; }
+  .tk .latscroll { max-height: none; overflow: visible; }
+  .tk table.lattbl input { min-height: 44px; width: 120px; font-size: 16px; }
+  .tk .rowact { min-height: 44px; font-size: 14px; }
+}
+.tk-dim { position: fixed; inset: 0; background: rgba(6, 26, 50, .35); display: grid; place-items: center; z-index: 80; padding: 16px; }
+.tk-modal { background: var(--ang-surface); border-radius: 18px; width: min(560px, 100%); padding: 20px; display: flex; flex-direction: column; gap: 12px; max-height: 92vh; overflow: auto; }
+.tk-modal .tk-go { position: sticky; bottom: -20px; background: var(--ang-surface); padding: 10px 0 12px; }
+.tk-orders { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.tktrade { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--acc); background: var(--acc); color: var(--ang-surface); font: 700 14px Inter, sans-serif; cursor: pointer; text-decoration: none; }
+@media (pointer: coarse) { .tk .seg button, .plat, .tk-go .primary, .tk-go .ghost, .rowact { min-height: 44px; } }
+/* ticket, after the UI review (21 Dec 2026) */
+.tk-pick { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.segwrap { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.seg button.off, .seg button[aria-disabled="true"] { color: var(--grey); cursor: default; }
+.tk-head .sub2 { flex-basis: 100%; }
+.tk-head .tkbadge { border: 0; cursor: pointer; position: relative; }
+.tk-head .tkbadge::after { content: ""; position: absolute; inset: -11px -4px; }
+.tk-head .tapwhy { flex-basis: 100%; }
+.tk-stopcell { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.tk-backtop, .tk-phonechecks { display: none; }
+.tk-modal .bar .ghost.icon { min-width: 44px; min-height: 44px; }
+.fig .m.bad { color: var(--bad); }
+@media (max-width: 860px) {
+  .tk-backtop { display: inline-flex; align-items: center; min-height: 44px; align-self: flex-start; }
+  .tk-phonechecks { display: flex; }
+  .tk-deskchecks { display: none; }
+}
+@media (max-width: 600px) {
+  .tk-go { flex-direction: row; align-items: center; }
+  .tk-go .primary { flex: 1; }
+  .tk-go .ghost.back { width: 44px; padding: 0; justify-content: center; align-self: center; }
+  .tk-go .ghost.back .segt { display: none; }
+  .tk table.lattbl.cards td .tk-stopcell { align-items: flex-end; }
+}
+@media (pointer: coarse) { .tk table.lattbl input { min-height: 44px; } }
+@media (pointer: coarse) { .tk-pick .seg button { min-width: 44px; justify-content: center; } }
