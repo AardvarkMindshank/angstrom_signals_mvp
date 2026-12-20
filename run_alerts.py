@@ -193,6 +193,11 @@ def send_digest_email(to_email: str, subject: str, page: str, plain: str, attach
     return False
 
 
+# 📈 The funds the Snapshot's index cards open (S&P 500, Nasdaq 100, Dow; web Snapshot.jsx OPENS): always priced, watched
+# or not, so those cards always open a filled asset page (Angus, 20 Dec 2026: DIA added; SPY and QQQ had relied on a
+# member happening to watch them).
+INDEX_FUNDS = {"SPY": "SPDR S&P 500 ETF", "QQQ": "Invesco QQQ Trust", "DIA": "SPDR Dow Jones Industrial Average ETF"}
+
 # An asset sentiment score older than this is left out of emails.
 ASSET_SENTIMENT_MAX_AGE_HOURS = 72
 
@@ -463,6 +468,7 @@ def run_background_checks() -> None:
             catalog[("Stock", str(ticker).upper())] = str(name)
 
     price_catalog = dict(catalog)
+    price_catalog.update({("Stock", t): n for t, n in INDEX_FUNDS.items() if ("Stock", t) not in price_catalog})
     try:
         import funnel_view
 
