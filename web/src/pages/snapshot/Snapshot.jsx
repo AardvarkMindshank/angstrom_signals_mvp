@@ -372,12 +372,38 @@ function Funnels({ tiles }) {
 
 // ---- 🌍 the markets strip ------------------------------------------------------------------------------------------------
 
+// Cards that open an asset page (20 Dec 2026, agreed with Angus): Bitcoin, Ether, gold and oil open their own page;
+// the three US indexes open the fund that tracks them (an index itself can't be traded). A card links only when
+// MarketNavi has data for that asset, so a link never lands on an empty page; the rest look plainly not clickable.
+const OPENS = { btc: "Crypto|bitcoin", eth: "Crypto|ethereum", gold: "Stock|GC=F", oil: "Stock|CL=F",
+  spx: "Stock|SPY", ndx: "Stock|QQQ", dji: "Stock|DIA" };
+const FUND = () => ({ spx: T("Opens SPY, a fund that tracks the S&P 500. Its price is about a tenth of the index level, but it moves with it."),
+  ndx: T("Opens QQQ, a fund that tracks the Nasdaq 100. Its price is not the index level, but it moves with it."),
+  dji: T("Opens DIA, a fund that tracks the Dow Jones Industrial Average. Its price is about a hundredth of the index level, but it moves with it.") });
+
+// Which of those assets have data, checked once per visit (just the keys), so the links don't appear late on return.
+let haveCache = null;
+const haveAssets = () => (haveCache ||= supabase.from("asset_market").select("asset_key").in("asset_key", Object.values(OPENS))
+  .then((r) => { if (r.error) throw r.error; return Object.fromEntries((r.data || []).map((x) => [x.asset_key, true])); }).catch(() => { haveCache = null; return {}; }));
+
 function Markets({ m }) {
+  const [have, setHave] = useState({});
+  const [info, setInfo] = useState(null);
+  useEffect(() => { let live = true; haveAssets().then((r) => live && setHave(r)); return () => { live = false; }; }, []);
+  useEffect(() => { if (!info) return; const esc = (e) => { if (e.key === "Escape") setInfo(null); }; window.addEventListener("keydown", esc); return () => window.removeEventListener("keydown", esc); }, [info]);
   if (!m || !m.cards || !m.cards.length) return null;
+  const fund = FUND();
+  // Opening a card's explanation can close another group's panel above it; keep the tapped card still under the finger.
+  const pick = (e, key) => {
+    const el = e.currentTarget.closest(".mktc"), was = el.getBoundingClientRect().top;
+    setInfo(info === key ? null : key);
+    requestAnimationFrame(() => { const d = el.getBoundingClientRect().top - was; if (Math.abs(d) > 1) window.scrollBy(0, d); });
+  };
+  const shown = info && m.cards.find((c) => c.key === info);
   return (
     <section className="card">
       <h2><Icon n="globe" /> {T("Markets")}</h2>
-      <p className="sub">{T("Hover a card for what it measures. Shared for everyone and refreshed about every 15 minutes. Stock prices can be delayed about 15 minutes; gold and oil are futures prices.")}</p>
+      <p className="sub">{T("Tap ⓘ for what a card measures. Cards marked › open that asset. The same for everyone and refreshed about every 15 minutes. Stock and futures prices can be up to about 15 minutes late. Gold and oil are futures prices, so they can differ a little from your broker's price.")}</p>
       <div className="mkt">
         {m.groups.map(([g, heading]) => {
           const cards = m.cards.filter((c) => c.group === g);
@@ -386,15 +412,24 @@ function Markets({ m }) {
             <div key={g} className="mktg" style={{ flex: `${cards.length} 1 ${cards.length * 150}px` }}>
               <div className="rowtitle"><Lead text={heading} /></div>
               <div className="mktcards">
-                {cards.map((c) => (
-                  <div key={c.key} className="mktc" title={c.hint}>
-                    <div className="m mktl">{c.open != null && <i className={"dot" + (c.open ? " on" : "")} title={c.place_state} />}{c.label}</div>
-                    <div className="mktv"><b>{c.value}</b>{c.change && <span className={c.tone === "up" ? "good" : c.tone === "down" ? "bad" : "m"}>{c.rising == null ? "" : c.rising ? "▲ " : "▼ "}{c.change.replace(/^[+-]/, c.rising == null ? "$&" : "")}</span>}{c.change && c.span && <span className="m" title={T("Change over the last 24 hours")}> {T("24h")}</span>}</div>
-                    {c.word && <div className="m">{c.word}</div>}
-                    <Spark values={c.spark} invert={c.invert} />
-                  </div>
-                ))}
+                {cards.map((c) => {
+                  const to = OPENS[c.key] && have[OPENS[c.key]] ? OPENS[c.key] : null;
+                  const tip = [c.hint, to && fund[c.key]].filter(Boolean).join(" ");
+                  return (
+                    <div key={c.key} className={"mktc" + (to ? " go" : "")}>
+                      <div className="m mktl">
+                        {c.open != null && <i className={"dot" + (c.open ? " on" : "")} title={c.place_state} />}
+                        {to ? <a className="mkta" href={assetHref(to)} title={fund[c.key] || T("Open {label}", { label: c.label })}>{c.label}<span className="mktgo" aria-hidden="true">›</span></a> : <span className="mktn">{c.label}</span>}
+                        {tip && <button type="button" className="mkti" aria-label={T("What {label} measures", { label: c.label })} aria-expanded={info === c.key} title={tip} onClick={(e) => pick(e, c.key)}>ⓘ</button>}
+                      </div>
+                      <div className="mktv"><b>{c.value}</b>{c.change && <span className={c.tone === "up" ? "good" : c.tone === "down" ? "bad" : "m"}>{c.rising == null ? "" : c.rising ? "▲ " : "▼ "}{c.change.replace(/^[+-]/, c.rising == null ? "$&" : "")}</span>}{c.change && c.span && <span className="m" title={T("Change over the last 24 hours")}> {T("24h")}</span>}</div>
+                      {c.word && <div className="m">{c.word}</div>}
+                      {c.spark && c.spark.length > 1 && <div className="mksp" title={c.spark.length >= 20 ? T("Daily closes over the last 30 days, coloured by the 30-day direction. The change shown above is since the previous close (the last 24 hours for crypto).") : undefined}><Spark values={c.spark} invert={c.invert} />{c.spark.length >= 20 && <span className="m">{T("30 days")}</span>}</div>}
+                    </div>
+                  );
+                })}
               </div>
+              {shown && shown.group === g && <div className="mktinfo" role="status"><span><b>{shown.label}</b> · {[shown.hint, OPENS[shown.key] && have[OPENS[shown.key]] && fund[shown.key]].filter(Boolean).join(" ")}</span><button type="button" className="ghost icon" onClick={() => setInfo(null)} aria-label={T("Close")}><Icon n="x" size={16} /></button></div>}
             </div>
           );
         })}

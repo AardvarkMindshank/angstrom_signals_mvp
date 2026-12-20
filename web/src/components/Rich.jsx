@@ -64,7 +64,7 @@ function TidePill({ m, cur }) {
 }
 
 // A market from Snapshot's overview: the words as written, today's move (the move since, for an older post).
-const MARKET_NAME = { spx: "S&P 500", ndx: "Nasdaq", dji: "Dow Jones", ftse: "FTSE 100", dax: "DAX", n225: "Nikkei 225", hsi: "Hang Seng",
+const MARKET_NAME = { spx: "S&P 500", ndx: "Nasdaq 100", dji: "Dow Jones", ftse: "FTSE 100", dax: "DAX", n225: "Nikkei 225", hsi: "Hang Seng",
   gold: "Gold", oil: "Oil (WTI)", dxy: "US dollar", vix: "VIX", us10y: "US 10-year" };
 function MarketPill({ m, mk, at }) {
   const it = (mk && mk.items && mk.items[m.id]) || null;

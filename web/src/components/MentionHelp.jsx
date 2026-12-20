@@ -8,7 +8,7 @@ import { universe, match } from "../lib/assets.js";
 import { catalog, parse, assetFigures, nameOf } from "../lib/mentions.js";
 
 let list = null;
-const OTHER = [["S&P 500", "market"], ["Nasdaq", "market"], ["Dow Jones", "market"], ["FTSE 100", "market"], ["DAX", "market"],
+const OTHER = [["S&P 500", "market"], ["Nasdaq 100", "market"], ["Dow Jones", "market"], ["FTSE 100", "market"], ["DAX", "market"],
   ["Nikkei 225", "market"], ["Hang Seng", "market"], ["gold", "market"], ["oil", "market"], ["the dollar", "market"], ["VIX", "market"],
   ["bond yields", "market"], ["inflation", "tide"], ["yield curve", "tide"], ["Fed decision", "event"], ["CPI day", "event"], ["PPI", "event"], ["jobs report", "event"],
   ["Trend", "term"], ["Stretch", "term"], ["Flow", "term"], ["Sonar", "term"], ["Funnel", "term"]];
