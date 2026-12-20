@@ -5396,7 +5396,6 @@
   "rises to {level}": "naik ke {level}",
   "falls to {level}": "turun ke {level}",
   "Your price alerts": "Peringatan harga Anda",
-  "None yet. Tap the bell beside an asset in a Signals table, Trade Log › Open now or on an asset's page.": "Belum ada. Ketuk lonceng di samping aset di tabel Sinyal, di Trade Log › Terbuka sekarang, atau di halaman aset.",
   "Change or delete this alert": "Ubah atau hapus peringatan ini",
   "set {when} at {price}": "dibuat {when} pada {price}",
   "at most once a day": "paling banyak sekali sehari",
@@ -5438,5 +5437,6 @@
   "against you": "melawan Anda",
   "The Now column is MarketNavi's reading for the asset today (trend and regime), for the assets MarketNavi follows, with “against you” when it points the other way to your position. As at the last sync, {when}.": "Kolom Sekarang adalah bacaan MarketNavi untuk aset hari ini (tren dan rezim), untuk aset yang diikuti MarketNavi, dengan “melawan Anda” jika mengarah berlawanan dengan posisi Anda. Per sinkronisasi terakhir, {when}.",
   "Each market's readings for your positions:": "Bacaan setiap pasar untuk posisi Anda:",
-  "Signals › My positions": "Sinyal › Posisi saya"
+  "Watchlists › My positions": "Daftar pantau › Posisi saya",
+  "None yet. Tap the bell beside an asset in a Watchlists table, Trade Log › Open now or on an asset's page.": "Belum ada. Ketuk lonceng di samping aset di tabel Daftar pantau, di Trade Log › Terbuka sekarang, atau di halaman aset."
 }

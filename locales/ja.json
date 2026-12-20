@@ -5396,7 +5396,6 @@
   "rises to {level}": "{level} まで上がる",
   "falls to {level}": "{level} まで下がる",
   "Your price alerts": "あなたの価格アラート",
-  "None yet. Tap the bell beside an asset in a Signals table, Trade Log › Open now or on an asset's page.": "まだありません。シグナル表、Trade Log › 現在保有中、または資産のページで資産の横のベルをタップしてください。",
   "Change or delete this alert": "このアラートを変更または削除",
   "set {when} at {price}": "{when} に {price} で設定",
   "at most once a day": "1日1回まで",
@@ -5438,5 +5437,6 @@
   "against you": "逆行",
   "The Now column is MarketNavi's reading for the asset today (trend and regime), for the assets MarketNavi follows, with “against you” when it points the other way to your position. As at the last sync, {when}.": "「現在」列は、MarketNavi が追跡する資産について今日の読み取り（トレンドとレジーム）を示し、ポジションと逆方向のときは「逆行」と表示します。最終同期 {when} 時点。",
   "Each market's readings for your positions:": "各市場のポジションの読み取り：",
-  "Signals › My positions": "シグナル › マイポジション"
+  "Watchlists › My positions": "ウォッチリスト › マイポジション",
+  "None yet. Tap the bell beside an asset in a Watchlists table, Trade Log › Open now or on an asset's page.": "まだありません。ウォッチリスト表、Trade Log › 現在保有中、または資産のページで資産の横のベルをタップしてください。"
 }

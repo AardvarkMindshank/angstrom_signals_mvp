@@ -19,7 +19,7 @@ compliance-advisor reviews before any other member gets George's opinions or aut
 
 ## 0. Updates, 20 Dec 2026 (after positions and price alerts went live)
 
-- **Ways in, added:** each row of Signals › My positions and Trade Log › Open now opens the ticket on Manage / Close
+- **Ways in, added:** each row of Watchlists › My positions and Trade Log › Open now opens the ticket on Manage / Close
   for that holding; the asset page's "Trade now" does the same on a held asset.
 - **Price alerts from the ticket:** after opening a trade, one tap sets price alerts at the plan's levels (e.g.
   "near take-profit 1", "a ladder step about to fill"), using the alerts that now exist (price_alerts). Alerts are

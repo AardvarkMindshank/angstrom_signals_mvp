@@ -5396,7 +5396,6 @@
   "rises to {level}": "steigt auf {level}",
   "falls to {level}": "fällt auf {level}",
   "Your price alerts": "Deine Kursalarme",
-  "None yet. Tap the bell beside an asset in a Signals table, Trade Log › Open now or on an asset's page.": "Noch keine. Tippe auf die Glocke neben einem Asset in einer Signale-Tabelle, in Trade Log › Jetzt offen oder auf der Seite eines Assets.",
   "Change or delete this alert": "Diesen Alarm ändern oder löschen",
   "set {when} at {price}": "gesetzt {when} bei {price}",
   "at most once a day": "höchstens einmal am Tag",
@@ -5438,5 +5437,6 @@
   "against you": "gegen dich",
   "The Now column is MarketNavi's reading for the asset today (trend and regime), for the assets MarketNavi follows, with “against you” when it points the other way to your position. As at the last sync, {when}.": "Die Spalte Jetzt ist der heutige Wert von MarketNavi für das Asset (Trend und Regime), für die Assets, die MarketNavi verfolgt, mit „gegen dich“, wenn er gegen deine Position zeigt. Stand der letzten Synchronisierung, {when}.",
   "Each market's readings for your positions:": "Die Werte jedes Markts für deine Positionen:",
-  "Signals › My positions": "Signale › Meine Positionen"
+  "Watchlists › My positions": "Watchlists › Meine Positionen",
+  "None yet. Tap the bell beside an asset in a Watchlists table, Trade Log › Open now or on an asset's page.": "Noch keine. Tippe auf die Glocke neben einem Asset in einer Watchlists-Tabelle, in Trade Log › Jetzt offen oder auf der Seite eines Assets."
 }

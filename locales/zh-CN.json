@@ -5396,7 +5396,6 @@
   "rises to {level}": "涨到 {level}",
   "falls to {level}": "跌到 {level}",
   "Your price alerts": "你的价格提醒",
-  "None yet. Tap the bell beside an asset in a Signals table, Trade Log › Open now or on an asset's page.": "还没有。在信号表、Trade Log › 当前持仓或资产页面中点按资产旁的铃铛。",
   "Change or delete this alert": "修改或删除此提醒",
   "set {when} at {price}": "{when} 设于 {price}",
   "at most once a day": "每天最多一次",
@@ -5438,5 +5437,6 @@
   "against you": "对你不利",
   "The Now column is MarketNavi's reading for the asset today (trend and regime), for the assets MarketNavi follows, with “against you” when it points the other way to your position. As at the last sync, {when}.": "“当前”列是 MarketNavi 对其跟踪资产今天的读数（趋势和状态），当它与你的仓位方向相反时显示“对你不利”。截至上次同步，{when}。",
   "Each market's readings for your positions:": "各市场中你持仓的读数：",
-  "Signals › My positions": "信号 › 我的持仓"
+  "Watchlists › My positions": "关注列表 › 我的持仓",
+  "None yet. Tap the bell beside an asset in a Watchlists table, Trade Log › Open now or on an asset's page.": "还没有。在关注列表表、Trade Log › 当前持仓或资产页面中点按资产旁的铃铛。"
 }

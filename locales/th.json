@@ -5396,7 +5396,6 @@
   "rises to {level}": "ขึ้นไปถึง {level}",
   "falls to {level}": "ลงไปถึง {level}",
   "Your price alerts": "การแจ้งเตือนราคาของคุณ",
-  "None yet. Tap the bell beside an asset in a Signals table, Trade Log › Open now or on an asset's page.": "ยังไม่มี แตะกระดิ่งข้างสินทรัพย์ในตารางสัญญาณ ใน Trade Log › ที่เปิดอยู่ตอนนี้ หรือบนหน้าของสินทรัพย์",
   "Change or delete this alert": "เปลี่ยนหรือลบการแจ้งเตือนนี้",
   "set {when} at {price}": "ตั้งเมื่อ {when} ที่ {price}",
   "at most once a day": "มากสุดวันละครั้ง",
@@ -5438,5 +5437,6 @@
   "against you": "สวนทางคุณ",
   "The Now column is MarketNavi's reading for the asset today (trend and regime), for the assets MarketNavi follows, with “against you” when it points the other way to your position. As at the last sync, {when}.": "คอลัมน์ ตอนนี้ คือค่าที่อ่านได้ของ MarketNavi สำหรับสินทรัพย์วันนี้ (เทรนด์และสภาวะ) สำหรับสินทรัพย์ที่ MarketNavi ติดตาม พร้อมคำว่า “สวนทางคุณ” เมื่อชี้สวนทางกับสถานะของคุณ ณ การซิงก์ล่าสุด {when}",
   "Each market's readings for your positions:": "ค่าที่อ่านได้ของแต่ละตลาดสำหรับสถานะของคุณ:",
-  "Signals › My positions": "สัญญาณ › สถานะของฉัน"
+  "Watchlists › My positions": "รายการเฝ้าดู › สถานะของฉัน",
+  "None yet. Tap the bell beside an asset in a Watchlists table, Trade Log › Open now or on an asset's page.": "ยังไม่มี แตะกระดิ่งข้างสินทรัพย์ในตารางรายการเฝ้าดู ใน Trade Log › ที่เปิดอยู่ตอนนี้ หรือบนหน้าของสินทรัพย์"
 }

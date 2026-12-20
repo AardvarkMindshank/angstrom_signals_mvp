@@ -5396,7 +5396,6 @@
   "rises to {level}": "{level} seviyesine yükselir",
   "falls to {level}": "{level} seviyesine düşer",
   "Your price alerts": "Fiyat uyarılarınız",
-  "None yet. Tap the bell beside an asset in a Signals table, Trade Log › Open now or on an asset's page.": "Henüz yok. Sinyaller tablosunda, Trade Log › Şu an açık bölümünde ya da bir varlığın sayfasında varlığın yanındaki zile dokunun.",
   "Change or delete this alert": "Bu uyarıyı değiştir ya da sil",
   "set {when} at {price}": "{when} tarihinde {price} fiyatında kuruldu",
   "at most once a day": "günde en fazla bir kez",
@@ -5438,5 +5437,6 @@
   "against you": "aleyhinize",
   "The Now column is MarketNavi's reading for the asset today (trend and regime), for the assets MarketNavi follows, with “against you” when it points the other way to your position. As at the last sync, {when}.": "Şimdi sütunu, MarketNavi'nin takip ettiği varlıklar için bugünkü okumasıdır (trend ve rejim); pozisyonunuzun tersini gösterdiğinde “aleyhinize” yazar. Son eşitleme itibarıyla, {when}.",
   "Each market's readings for your positions:": "Her piyasanın pozisyonlarınız için okumaları:",
-  "Signals › My positions": "Sinyaller › Pozisyonlarım"
+  "Watchlists › My positions": "İzleme listeleri › Pozisyonlarım",
+  "None yet. Tap the bell beside an asset in a Watchlists table, Trade Log › Open now or on an asset's page.": "Henüz yok. İzleme listeleri tablosunda, Trade Log › Şu an açık bölümünde ya da bir varlığın sayfasında varlığın yanındaki zile dokunun."
 }

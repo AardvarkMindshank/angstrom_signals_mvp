@@ -254,7 +254,7 @@ function MyPriceAlerts() {
   return (
     <section className="card palist">
       <div className="bar"><h2 style={{ margin: 0 }}><Icon n="bell-ring" size={18} /> {T("Your price alerts")} <span className="m">{list.length}</span></h2></div>
-      {!list.length ? <p className="sub">{T("None yet. Tap the bell beside an asset in a Signals table, Trade Log › Open now or on an asset's page.")}</p> : (
+      {!list.length ? <p className="sub">{T("None yet. Tap the bell beside an asset in a Watchlists table, Trade Log › Open now or on an asset's page.")}</p> : (
         <ul className="parows">
           {list.map((x) => (
             <li key={x.id} className={x.active ? "" : "off"}>

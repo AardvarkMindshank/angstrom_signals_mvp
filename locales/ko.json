@@ -5396,7 +5396,6 @@
   "rises to {level}": "{level}까지 상승",
   "falls to {level}": "{level}까지 하락",
   "Your price alerts": "내 가격 알림",
-  "None yet. Tap the bell beside an asset in a Signals table, Trade Log › Open now or on an asset's page.": "아직 없습니다. 시그널 표, Trade Log › 현재 보유, 또는 자산 페이지에서 자산 옆의 종을 탭하세요.",
   "Change or delete this alert": "이 알림 변경 또는 삭제",
   "set {when} at {price}": "{when}에 {price}로 설정",
   "at most once a day": "하루 최대 한 번",
@@ -5438,5 +5437,6 @@
   "against you": "역방향",
   "The Now column is MarketNavi's reading for the asset today (trend and regime), for the assets MarketNavi follows, with “against you” when it points the other way to your position. As at the last sync, {when}.": "현재 열은 MarketNavi가 추적하는 자산에 대한 오늘의 판독(추세와 국면)이며, 포지션과 반대 방향이면 “역방향”이 표시됩니다. 마지막 동기화 {when} 기준.",
   "Each market's readings for your positions:": "각 시장의 포지션 판독:",
-  "Signals › My positions": "시그널 › 내 포지션"
+  "Watchlists › My positions": "관심 목록 › 내 포지션",
+  "None yet. Tap the bell beside an asset in a Watchlists table, Trade Log › Open now or on an asset's page.": "아직 없습니다. 관심 목록 표, Trade Log › 현재 보유, 또는 자산 페이지에서 자산 옆의 종을 탭하세요."
 }

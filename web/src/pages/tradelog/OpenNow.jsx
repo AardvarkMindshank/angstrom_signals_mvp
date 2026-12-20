@@ -83,7 +83,7 @@ export default function OpenNow({ d }) {
         </table>
       </div>
       <p className="sub" style={{ margin: "10px 0 0" }}>{T("The Now column is MarketNavi's reading for the asset today (trend and regime), for the assets MarketNavi follows, with “against you” when it points the other way to your position. As at the last sync, {when}.", { when: moment(o.as_at) })}
-        {" "}{T("Each market's readings for your positions:")} <a className="linkish" href="#signals/crypto/positions">{T("Signals › My positions")}</a>.</p>
+        {" "}{T("Each market's readings for your positions:")} <a className="linkish" href="#signals/crypto/positions">{T("Watchlists › My positions")}</a>.</p>
       {sheet && <PriceAlertSheet a={sheet} existing={alerts[sheet.key]} onClose={() => setSheet(null)}
         onSave={(x) => { setAlerts((m) => { const n = { ...m }; if (x) n[sheet.key] = x; else delete n[sheet.key]; return n; }); setSheet(null); }} />}
     </section>

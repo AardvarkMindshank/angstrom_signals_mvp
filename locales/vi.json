@@ -5396,7 +5396,6 @@
   "rises to {level}": "tăng lên {level}",
   "falls to {level}": "giảm xuống {level}",
   "Your price alerts": "Cảnh báo giá của bạn",
-  "None yet. Tap the bell beside an asset in a Signals table, Trade Log › Open now or on an asset's page.": "Chưa có. Chạm vào chiếc chuông cạnh một tài sản trong bảng Tín hiệu, trong Trade Log › Đang mở hoặc trên trang của tài sản.",
   "Change or delete this alert": "Thay đổi hoặc xóa cảnh báo này",
   "set {when} at {price}": "đặt {when} ở {price}",
   "at most once a day": "tối đa một lần mỗi ngày",
@@ -5438,5 +5437,6 @@
   "against you": "ngược bạn",
   "The Now column is MarketNavi's reading for the asset today (trend and regime), for the assets MarketNavi follows, with “against you” when it points the other way to your position. As at the last sync, {when}.": "Cột Hiện tại là chỉ số hôm nay của MarketNavi cho tài sản (xu hướng và trạng thái), với các tài sản MarketNavi theo dõi, kèm “ngược bạn” khi nó chỉ ngược hướng vị thế của bạn. Tính đến lần đồng bộ gần nhất, {when}.",
   "Each market's readings for your positions:": "Chỉ số của từng thị trường cho các vị thế của bạn:",
-  "Signals › My positions": "Tín hiệu › Vị thế của tôi"
+  "Watchlists › My positions": "Danh sách theo dõi › Vị thế của tôi",
+  "None yet. Tap the bell beside an asset in a Watchlists table, Trade Log › Open now or on an asset's page.": "Chưa có. Chạm vào chiếc chuông cạnh một tài sản trong bảng Danh sách theo dõi, trong Trade Log › Đang mở hoặc trên trang của tài sản."
 }
