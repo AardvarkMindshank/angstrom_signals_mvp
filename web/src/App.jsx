@@ -15,7 +15,7 @@ import Icon, { TONE } from "./components/Icon.jsx";
 import Snapshot from "./pages/snapshot/Snapshot.jsx";
 import Nda, { Signed } from "./components/Nda.jsx";
 import { call } from "./lib/service.js";
-import { settleZone, preferences } from "./lib/account.js";
+import { settleZone, preferences, shareSettings, currentSettings, saveSettings } from "./lib/account.js";
 import { play as playSound, soundFor } from "./lib/sound.js";
 import { useUnread, seen, adminCount } from "./lib/unread.js";
 import { warmAll } from "./lib/signalsCache.js";
@@ -91,7 +91,13 @@ export function moved(hash) {
 // Watchlists remembers Crypto or Equities (this browser): the menu's plain #signals opens the one last chosen.
 function watchMarket(asked) {
   const ok = (m) => ["crypto", "equity", "commodity", "forex"].includes(m);
-  if (ok(asked)) { try { localStorage.setItem("mn_watch_market", asked); } catch (e) { /* private mode */ } return asked; }
+  // the market last opened: on this account (every device), and in this browser for a quick first draw
+  if (ok(asked)) {
+    try { localStorage.setItem("mn_watch_market", asked); } catch (e) { /* private mode */ }
+    if (currentSettings().watch_market !== asked && Object.keys(currentSettings()).length) saveSettings({ watch_market: asked }).catch(() => {});
+    return asked;
+  }
+  if (ok(currentSettings().watch_market)) return currentSettings().watch_market;
   try { const m = localStorage.getItem("mn_watch_market"); if (ok(m)) return m; } catch (e) { /* private mode */ }
   return "crypto";
 }
@@ -141,6 +147,7 @@ export default function App() {
       // ✍️ Whether this tester still has to sign the beta NDA (checked on the data service, nda.py's own rules).
       const [settings, plan, nda] = await Promise.all([api.settings(user.id), api.plan(user.id), call("/nda", { timeout: 45000 }).catch(() => null)]);
       applyTheme(settings);
+      shareSettings(settings);                        // saves update it in place (lib/account.js)
       await loadWords(pickLanguage(settings.language));
       // The admin role only shows the Admin link; the admin lists themselves are checked by the database.
       let admin = false;

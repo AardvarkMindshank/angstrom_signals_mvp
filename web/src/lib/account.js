@@ -13,7 +13,21 @@ export async function preferences() {
 }
 
 // Merge into the settings: read the row as it is now, change only these keys, write it back.
-export async function saveSettings(updates) {
+// The settings the app loaded at sign-in (App.jsx hands its object here): every save changes it at once, so a page
+// opened again reads what was just chosen, not what was there at sign-in (20 Dec 2026: Equities went back to the
+// funnel). Saves run one after another, so two quick changes never overwrite each other.
+let liveSettings = null;
+export const shareSettings = (s) => { liveSettings = s; };
+export const currentSettings = () => liveSettings || {};
+let queue = Promise.resolve();
+export function saveSettings(updates) {
+  if (liveSettings) Object.assign(liveSettings, updates);
+  const run = queue.then(() => writeSettings(updates));
+  queue = run.catch(() => {});
+  return run;
+}
+
+async function writeSettings(updates) {
   const id = await uid();
   const rows = must(await supabase.from("user_preferences").select("settings").eq("user_id", id).limit(1)) || [];
   const merged = { ...((rows[0] && rows[0].settings) || {}), ...updates };

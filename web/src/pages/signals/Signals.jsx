@@ -79,7 +79,9 @@ export default function Signals({ market: wanted, account }) {
     call(`/signals?${q}`, { timeout: 60000 }).then((g) => {
       if (!live) return;
       setGot(g); setBusy(false); keep(memoKey, g);
-      if (!view.mode) keep(keyOf(market), g);
+      // every view you pick is saved as the one this market opens on, so it is also the table kept for the next visit
+      // (20 Dec 2026: Equities opened on the funnel again after choosing My Watchlist)
+      keep(keyOf(market), g);
       // The other market, ready for the switch.
       traded.filter((m) => m !== market).forEach((other, i) => setTimeout(() => warm(other), 1500 + 1500 * i));
     })
@@ -94,8 +96,10 @@ export default function Signals({ market: wanted, account }) {
   const [looks, setLooks] = useState({});
   const look = looks[lookKey] || settings[lookKey] || "table";
   const setLook = (v) => { setLooks((x) => ({ ...x, [lookKey]: v })); saveSettings({ [lookKey]: v }).catch(() => {}); };
-  const setMode = (mode) => { setView({ mode }); saveSettings({ [keys[2]]: mode }).catch(() => {}); };
-  const setPick = (pick, stage) => { setView({ mode: "funnel", pick, stage }); saveSettings({ [keys[0]]: pick, [keys[1]]: stage }).catch(() => {}); };
+  // A new choice: the table kept for this market's next visit is the old view, so it is dropped until the new one comes
+  const forget = () => { try { localStorage.removeItem(keyOf(market)); } catch (e) { /* private window */ } };
+  const setMode = (mode) => { forget(); setView({ mode }); saveSettings({ [keys[2]]: mode }).catch(() => {}); };
+  const setPick = (pick, stage) => { forget(); setView({ mode: "funnel", pick, stage }); saveSettings({ [keys[0]]: pick, [keys[1]]: stage }).catch(() => {}); };
   const toggleFold = (part) => setFold((f) => { const n = { ...f, [part]: !f[part] }; try { localStorage.setItem("mn_sig_fold", JSON.stringify(n)); } catch (e) { /* private window */ } return n; });
   // ⚡ The switch shows what was pressed straight away (the table follows when it arrives).
   const mode = view.mode || (got && got.mode) || "watchlist";
