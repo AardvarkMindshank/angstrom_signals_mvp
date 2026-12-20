@@ -27,6 +27,15 @@ def font(weight: int, size: int) -> ImageFont.FreeTypeFont:
     return ImageFont.truetype(str(BRAND / f"Manrope-{weight}.woff"), size)
 
 
+def _day(iso: str) -> str:
+    from datetime import date
+    try:
+        d = date.fromisoformat(iso)
+        return f"{d.day} {d.strftime('%B %Y')}"
+    except ValueError:
+        return iso
+
+
 def _en(v) -> str:
     return str(v.get("en") or "") if isinstance(v, dict) else str(v or "")
 
@@ -145,10 +154,24 @@ def cover(rel: dict) -> Image.Image:
 def feature(rel: dict, n: int, total: int, h: dict, pics: list[tuple[Path, str]]) -> Image.Image:
     im = background()
     d = ImageDraw.Draw(im)
-    kicker(d, f"What's new · {rel['version']} · {n}/{total}")
+    kicker(d, f"What's new · {rel['version']}")   # no "2/5": Instagram's dots count the cover and the end too
     mark(im)
-    y = text_block(d, (PAD, PAD + 70), _en(h.get("title")), font(800, 62), W - 2 * PAD, IVORY, 1.15)
-    y = text_block(d, (PAD, y + 22), _en(h.get("text")).replace("ⓘ", "The (i) button"), font(500, 34), W - 2 * PAD, (214, 220, 230), 1.4)
+    y = text_block(d, (PAD, PAD + 70), _en(h.get("title")).replace("'", "’"), font(800, 62), W - 2 * PAD, IVORY, 1.15)
+    text = _en(h.get("text")).replace("ⓘ", "The (i) button").replace("'", "’")
+    items = [x.strip().rstrip(".") for x in text.split(";")]
+    if not pics and len(items) > 2:                  # a list with no picture (e.g. new signals): one line each, larger
+        items[-1] = items[-1].removeprefix("and ").strip()
+        lead, _, first = items[0].partition(": ") if ": " in items[0] else ("", "", items[0])
+        if lead:
+            y = text_block(d, (PAD, y + 22), lead + ":", font(500, 34), W - 2 * PAD, (214, 220, 230), 1.4)
+        y += 40
+        for item in [first] + items[1:]:
+            d.ellipse((PAD, y + 22, PAD + 16, y + 38), fill=GOLD)
+            y = text_block(d, (PAD + 44, y), item[0].upper() + item[1:], font(700, 42), W - 2 * PAD - 44, IVORY, 1.25) + 30
+        return im
+    y = text_block(d, (PAD, y + 22), text, font(500, 34), W - 2 * PAD, (214, 220, 230), 1.4)
+    if pics and rel.get("date") and pics[0][0].name != "logo.png":   # live numbers on a public post carry their date
+        y = text_block(d, (PAD, y + 6), f"The app on {_day(rel['date'])}", font(500, 26), W - 2 * PAD, (150, 162, 180), 1.3)
     still = pics[0][0] if pics else None
     if still and still.name == "logo.png":           # the brand itself is the picture
         logo = Image.open(BRAND / "full-dark-tight.png").convert("RGBA")
@@ -189,7 +212,7 @@ def closing(rel: dict) -> Image.Image:
     bw = int(d.textlength(label, font=f)) + 100
     d.rounded_rectangle(((W - bw) // 2, y, (W + bw) // 2, y + 96), radius=48, fill=TEAL)
     d.text(((W - d.textlength(label, font=f)) // 2, y + 22), label, font=f, fill=NAVY)
-    note = "MarketNavi is a research tool, not financial advice."
+    note = "For information only. Not financial advice."   # as the posts say it
     fn = font(500, 26)
     d.text(((W - d.textlength(note, font=fn)) // 2, H - 110), note, font=fn, fill=(150, 162, 180))
     return im
@@ -210,6 +233,9 @@ def build(version: str, stills: Path, out: Path) -> list[Path]:
                 pics.append((ROOT / rel["image"], "picture" + (f"@{focus}" if focus else "")))
             elif name:
                 pics.append((stills / f"{name}.png", focus or "top"))
+        gone = [p.name for p, _f in pics if not p.is_file() and p.name != "logo.png"]
+        if gone:                                     # a failed still must stop the run, not post a slide without it
+            raise SystemExit(f"Carousel: missing still(s) for highlight {i + 1}: {', '.join(gone)}")
         slides.append(feature(rel, i + 1, len(hl), h, pics))
     slides.append(closing(rel))
     paths = []

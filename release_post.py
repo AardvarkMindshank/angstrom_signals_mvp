@@ -100,11 +100,11 @@ def pack(rel: dict, slides: Path | None = None) -> Path:
         if f.parent != out:
             shutil.copyfile(f, out / f.name)
         names.append(f.name)
-    data = {"version": v, "picture": Path(pic).name if pic else "", "slides": names, "posts": [
-        ["Facebook", "the longer post, with the picture", p["facebook"]],
-        ["Instagram", "caption for the carousel", p["instagram"]],
-        ["Threads", "with the picture", p["threads"]],
-        ["YouTube", "community post, with the slides", p["youtube"]]]}
+    data = {"version": v, "date": rel.get("date", ""), "picture": Path(pic).name if pic else "", "slides": names, "posts": [
+        ["Facebook", "The longer post, with the picture", p["facebook"]],
+        ["Instagram", "The caption, with the carousel slides", p["instagram"]],
+        ["Threads", "With the picture", p["threads"]],
+        ["YouTube", "Community post, with the slides", p["youtube"]]]}
     (out / "pack.json").write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n")
     return out
 
@@ -191,7 +191,7 @@ def post_email(rel: dict, p: dict) -> str:
         f"Release {v}: posts to share",
         ["Telegram and X are posted already. Open the pack to post the rest by hand (Facebook, Instagram, Threads, "
          "YouTube): each post has its own Copy button, and the picture and carousel slides save straight to your Photos.",
-         "On the iPhone: tap Save all slides, then Save Images. Instagram finds them in Photos, in order."],
+         "On the iPhone: tap Save to Photos under the slides, then Save Images. Instagram finds them in Photos, in order."],
         button=("Open the release pack", f"{PACK}?v={v}"), tone="info",
         preheader=f"What's new in MarketNavi {v}: posts for Facebook, Instagram, Threads and YouTube.")
     return "sent" if beta_worker._send_resend(to, f"MarketNavi {rel['version']}: release posts", page, plain) else "failed"

@@ -40,6 +40,10 @@
   .slides img { flex: none; width: 46%; max-width: 220px; border-radius: 10px; scroll-snap-align: start; border: 1px solid var(--line); }
   #picture img { display: block; width: 100%; border-radius: 12px; border: 1px solid var(--line); }
   button { min-height: 44px; }
+  .row button { flex: 1 1 0; }
+  .cap header span { display: flex; flex-direction: column; gap: 2px; }
+  .cap header small { color: var(--muted); font-weight: 500; font-size: 13px; }
+  #when { margin: -8px 0 0; color: var(--muted); font-size: 14px; }
   .cap header button { min-height: 44px; padding: 7px 18px; }
 </style>
 </head>
@@ -47,13 +51,15 @@
 <header><img src="marketnavi-logo.svg" alt="MarketNavi"></header>
 <main>
   <h1 id="title">Release pack</h1>
+  <p id="when" hidden></p>
+  <p class="tip"><b>On a phone:</b> tap <b>Save to Photos</b> under the picture or the slides, then <b>Save Image</b> or <b>Save Images</b>; the slides go to Photos in order, ready for Instagram. Then tap <b>Copy</b> on each app's post below and paste it in the app. <b>On a computer:</b> use <b>Download</b> and <b>Download all</b>; the files go to your Downloads folder.</p>
   <p class="state" id="status">Getting the pack ready…</p>
 
   <section class="card" id="picture" hidden>
     <h2>Picture <small>Facebook and Threads posts</small></h2>
     <img alt="The release picture">
     <div class="row">
-      <button class="main share" hidden>Save to Photos or share</button>
+      <button class="main share" disabled hidden>Save to Photos</button>
       <button class="save">Download</button>
     </div>
   </section>
@@ -61,9 +67,9 @@
   <section class="card" id="carousel" hidden>
     <h2>Carousel slides <small>Instagram, and YouTube's community post</small></h2>
     <div class="slides"></div>
-    <div class="state">Swipe to see them all. They save in order.</div>
+    <div class="state">Swipe to see them all.</div>
     <div class="row">
-      <button class="main share" hidden>Save all slides to Photos</button>
+      <button class="main share" disabled hidden>Save to Photos</button>
       <button class="save">Download all</button>
     </div>
   </section>
@@ -73,7 +79,6 @@
     <div class="caps"></div>
   </section>
 
-  <p class="tip"><b>On a phone:</b> press <b>Save all slides to Photos</b>, then <b>Save Images</b>; Instagram finds them in Photos, in order. Copy each app's post below. <b>On a computer:</b> press <b>Download</b>; the files go to your Downloads folder.</p>
 </main>
 <script>
 (function () {
@@ -90,13 +95,16 @@
     }));
   }
   // Save to Photos through the share sheet where the phone can share files; else downloads, one after another.
-  function wire(box, names) {
+  // Whether this device can share files (an iPhone can) is known at once, so the buttons are placed from the start
+  // and only switch on when the files have arrived: nothing moves.
+  var canShare = false;
+  try { canShare = !!(navigator.canShare && navigator.canShare({ files: [new File(["x"], "x.jpg", { type: "image/jpeg" })] })); } catch (e) { canShare = false; }
+  function wire(box, names, many) {
     var share = box.querySelector(".share"), save = box.querySelector(".save"), files = null;
-    getFiles(names).then(function (f) {
-      files = f;
-      if (navigator.canShare && navigator.canShare({ files: f })) { share.hidden = false; }
-      else save.className = "main save";
-    }).catch(function () { save.className = "main save"; });
+    share.hidden = !canShare;
+    if (!canShare) save.className = "main save";
+    else if (many) save.hidden = true;            // on a phone, one share beats a burst of separate downloads
+    getFiles(names).then(function (f) { files = f; share.disabled = false; }).catch(function () { share.hidden = true; save.hidden = false; save.className = "main save"; });
     share.onclick = function () { if (files) navigator.share({ files: files }).catch(function () {}); };
     save.onclick = function () {
       names.forEach(function (n, i) {
@@ -112,7 +120,7 @@
     var box = document.createElement("div"); box.className = "cap";
     box.innerHTML = '<header><span></span><button type="button">Copy</button></header><textarea readonly></textarea>';
     var span = box.querySelector("span"); span.textContent = label;
-    if (sub) { var s = document.createElement("small"); s.style.cssText = "color:var(--muted);font-weight:500"; s.textContent = " · " + sub; span.appendChild(s); }
+    if (sub) { var s = document.createElement("small"); s.textContent = sub; span.appendChild(s); }
     var t = box.querySelector("textarea"), b = box.querySelector("button"); t.value = text;
     b.onclick = function () {
       var done = function () { b.textContent = "Copied"; setTimeout(function () { b.textContent = "Copy"; }, 2000); };
@@ -124,6 +132,7 @@
 
   fetch(base + "pack.json", { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error(); return r.json(); }).then(function (p) {
     status.hidden = true;
+    if (p.date) { var w = document.getElementById("when"); w.hidden = false; w.textContent = "Released " + new Date(p.date + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }); }
     if (p.picture) {
       var pic = document.getElementById("picture"); pic.hidden = false;
       pic.querySelector("img").src = base + p.picture;
@@ -132,13 +141,12 @@
     if ((p.slides || []).length) {
       var car = document.getElementById("carousel"), strip = car.querySelector(".slides"); car.hidden = false;
       p.slides.forEach(function (n, i) { var im = document.createElement("img"); im.src = base + n; im.alt = "Slide " + (i + 1); im.loading = "lazy"; strip.appendChild(im); });
-      car.querySelector(".share").textContent = "Save all " + p.slides.length + " slides to Photos";
-      wire(car, p.slides);
+      wire(car, p.slides, true);
     }
     var posts = document.getElementById("posts"); posts.hidden = false;
     (p.posts || []).forEach(function (x) { posts.querySelector(".caps").appendChild(copyBox(x[0], x[1], x[2])); });
-    posts.querySelectorAll("textarea").forEach(function (t) { t.style.height = Math.min(340, t.scrollHeight + 4) + "px"; });   // short posts whole
-  }).catch(function () { status.textContent = "This release's pack isn't on the website yet. Try again in a few minutes."; status.className = "state bad"; });
+    posts.querySelectorAll("textarea").forEach(function (t) { t.style.height = (t.scrollHeight + 4) + "px"; });   // each post shown whole
+  }).catch(function () { status.textContent = "There's no pack for this release on the website. If it was only just made, try again in a few minutes."; status.className = "state bad"; });
 })();
 </script>
 </body>
