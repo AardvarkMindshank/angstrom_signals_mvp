@@ -110,7 +110,8 @@ function gauge(mood, size) {
 function capCaption(seg) {
   const d = S.data;
   // 20 Dec 2026: the weather screen says why: the news mood, the Tide (turning while a change waits) and the sea used.
-  const tideWord = d.tide.pending ? "Tide turning" : d.tide.state === "out" ? "Tide going out" : d.tide.state === "in" ? "Tide coming in" : "Tide turning";
+  const tideWord = (d.tide.state === "out" ? "Tide going out" : d.tide.state === "in" ? "Tide coming in" : "Tide turning")
+    + (d.tide.pending && d.tide.state !== "slack" ? ", easing" : "");
   const newsWord = d.news_words ? `News ${esc(d.news_words)}<br>` : "";
   const seaWord = `${d.tide.crypto_sea ? "Crypto sea" : "Sea"} ${esc(d.tide.weather_sea || d.tide.sea)}`;
   const titles = { welcome: [d.weekend ? "Weekend<br>outlook" : "Morning<br>outlook", d.date], weather: [esc(d.weather_word), `${newsWord}${tideWord} · ${seaWord}`],

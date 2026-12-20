@@ -830,7 +830,8 @@ def weather_reasons(facts: dict, weekend: bool = False) -> dict:
       in storm only counts as the one step. So lightning only ever comes from the news;
     - at the weekend the sea is Bitcoin's volatility alone (the VIX is Friday's)."""
     markets = [m for m in facts.get("markets") or [] if m.get("score_0_to_100") is not None]
-    if weekend and any(m.get("market") == "crypto" for m in markets):
+    crypto_only = weekend and any(m.get("market") == "crypto" for m in markets)
+    if crypto_only:
         markets = [m for m in markets if m.get("market") == "crypto"]
     scores = [m["score_0_to_100"] for m in markets]
     if not scores:
@@ -839,7 +840,7 @@ def weather_reasons(facts: dict, weekend: bool = False) -> dict:
     words = news_mood(sum(scores) / len(scores)).get("news_mood_words") if scores else None
     cond = facts.get("conditions") or {}
     sea, crypto_sea = cond.get("sea"), False
-    if weekend and cond.get("btc_vol_score") is not None:
+    if crypto_only and cond.get("btc_vol_score") is not None:      # a crypto weekend: Bitcoin's own sea
         import tides
 
         sea = next(n for top, n, _ in tides.SEA_BANDS if cond["btc_vol_score"] < top)
