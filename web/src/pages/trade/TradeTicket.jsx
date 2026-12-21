@@ -84,7 +84,19 @@ export function TicketChart({ ctx, p, held, onMove }) {
   const c = (ctx.chart || {}).c || [], t = (ctx.chart || {}).t || [];
   const H = W < 480 ? 300 : 380, gut = (W < 480 ? 84 : 104) + (!held && onMove ? 20 : 0), pw = W - gut, hx = pw * 0.74;
   const lines = [p.stop != null ? p.realStop ?? p.stop : null, p.tp1, p.avg, ...(p.rows || []).map((r) => r.price)].filter((v) => v > 0);
-  const lo0 = Math.min(...c.slice(-60), ...lines), hi0 = Math.max(...c.slice(-60), ...lines);
+  let lo0 = Math.min(...c.slice(-60), ...lines), hi0 = Math.max(...c.slice(-60), ...lines);
+  // 🖐 Room to drag (Angus, 21 Dec 2026): on a plan that can be dragged, leave clear space past the deepest level
+  // (below it for a long, above for a short) and a little past the take profit, so the lower rungs and the safety
+  // exit can be moved somewhere meaningful, not pinned against the chart's edge.
+  if (!held && onMove && lines.length) {
+    // the room is measured on the price itself, not on the levels, so moving a level inside it never rescales the chart
+    const cs = [...c.slice(-60), ctx.price], minC = Math.min(...cs), maxC = Math.max(...cs), base = maxC - minC || maxC * 0.05;
+    const levels = [...(p.rows || []).map((r) => r.price), p.realStop ?? p.stop].filter((v) => v > 0);
+    // a level only widens the chart once it is past the room (dragged to the edge and dropped there)
+    if (p.side === "short") { const edge = maxC + base * 0.35; hi0 = Math.max(hi0, edge, ...levels.map((v) => (v > edge ? v + base * 0.08 : edge))); }
+    else { const edge = minC - base * 0.35; lo0 = Math.max(0, Math.min(lo0, edge, ...levels.map((v) => (v < edge ? v - base * 0.08 : edge)))); }
+    if (p.tp1 > 0) { if (p.side === "short") lo0 = Math.min(lo0, p.tp1 - base * 0.08); else hi0 = Math.max(hi0, p.tp1 + base * 0.08); }
+  }
   // while a level is dragged the scale stays as it was when the drag began, so the line stays under the finger
   const { lo, hi, pad } = drag ? drag.scale : { lo: lo0, hi: hi0, pad: (hi0 - lo0) * 0.06 || hi0 * 0.01 };
   const y = (v) => 6 + (hi + pad - v) / (hi - lo + 2 * pad) * (H - 28);
@@ -101,7 +113,10 @@ export function TicketChart({ ctx, p, held, onMove }) {
     ...(held ? (p.avg ? [{ v: p.avg, t: `${T("Avg")} ${priceText(p.avg)}`, c: "var(--t-blue)" }] : []) : (p.rows || []).map((r, i) => ({ v: r.price, t: `${i + 1} · ${priceText(r.price)}`, c: "var(--t-blue)", k: "order", i }))),
     ...(stop ? [{ v: stop, t: priceText(stop), c: "var(--bad)", k: "stop" }] : []),
   ].map((l) => ({ ...l, ly: y(l.v) })).sort((a, b) => a.ly - b.ly);
+  if (labels.length) labels[0].ly = Math.max(labels[0].ly, 12);            // never off the top either
   for (let i = 1; i < labels.length; i++) labels[i].ly = Math.max(labels[i].ly, labels[i - 1].ly + 15);
+  // never pushed off the bottom of the chart: stack upwards from the last room instead
+  for (let i = labels.length - 1, maxY = H - 26; i >= 0; i--, maxY -= 15) labels[i].ly = Math.min(labels[i].ly, maxY);
   // 🖐 Dragging the plan's levels (Angus, 21 Dec 2026): grab a price on the right and move it. A move that can't work is
   // refused as it happens (the line stops at the last allowed price, with a red ✕ and the reason).
   const sign = p.side === "short" ? -1 : 1, canDrag = !held && !!onMove;
@@ -132,7 +147,8 @@ export function TicketChart({ ctx, p, held, onMove }) {
   };
   const slide = (e) => {
     if (!drag) return;
-    const v = Number(yv(pointY(e)).toPrecision(5)), bad = why(drag.k, drag.i, v);
+    // a drag stays inside the chart: drop at the edge and the chart widens to give more room
+    const py = Math.min(Math.max(pointY(e), 8), H - 20), v = Number(yv(py).toPrecision(5)), bad = why(drag.k, drag.i, v);
     if (bad) {                       // stop at the edge of what's allowed (found by halving the gap), not short of it
       let ok = drag.last ?? (drag.k === "order" ? p.rows[drag.i].price : drag.k === "stop" ? (p.stop ?? stop) : p.tp1), no = v;
       for (let n = 0; n < 24; n++) { const mid = (ok + no) / 2; if (why(drag.k, drag.i, mid)) no = mid; else ok = mid; }
