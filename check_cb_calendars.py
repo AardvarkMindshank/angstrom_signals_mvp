@@ -10,8 +10,8 @@ Two checks, per bank:
    names in each decision statement).
 
 Any problem makes the run fail with a plain list, so the Claude fix routine sees it (Angus is never asked). A page
-that can't be read (Bank of Canada and RBNZ refuse GitHub's servers) is listed as "not read"; more than two unread
-pages fail the run. The horizon check still covers an unread bank.
+that can't be read (Bank of Canada and RBNZ refuse GitHub's servers; Banxico retired its old site in Dec 2026 and
+its new one shows its calendar only in a browser) is listed as "not read"; more than three unread pages fail the run. The horizon check still covers an unread bank.
 
     python check_cb_calendars.py            # check
     python check_cb_calendars.py --offline  # horizon check only (no web)
@@ -36,7 +36,7 @@ MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto
 # flagged 3 days after its last known meeting if none was added.
 HORIZON_DAYS = {"RBI": -3}
 DEFAULT_HORIZON = 60
-MAX_NOT_READ = 2        # Bank of Canada and RBNZ refuse GitHub's servers; more pages than that unread fails the run
+MAX_NOT_READ = 3        # BoC and RBNZ refuse GitHub's servers, Banxico's calendar needs a browser; more unread fails
 UA = {"User-Agent": "Mozilla/5.0 (MarketNavi calendar check; +https://github.com/AardvarkMindshank/angstrom_signals_mvp)"}
 
 
