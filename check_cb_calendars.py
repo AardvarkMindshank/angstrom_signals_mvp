@@ -127,7 +127,44 @@ def check(today: date, offline: bool = False) -> tuple[list[str], list[str]]:
     return problems, not_read
 
 
+def probe(key: str) -> int:
+    """What GitHub's servers get from one bank's calendar page (for the fix routine, which can't reach the banks):
+    the HTTP status and redirects, the page size, which table dates are found, and the text around each year."""
+    import requests
+
+    bank = central_banks.table()["banks"][key]
+    url = bank["source"]
+    print(f"{key}: {url}")
+    try:
+        r = requests.get(url, headers=UA, timeout=40)
+    except Exception as exc:                                   # noqa: BLE001
+        print(f"  request failed: {type(exc).__name__}: {str(exc)[:300]}")
+        return 0
+    for h in r.history:
+        print(f"  redirect {h.status_code} -> {h.headers.get('location')}")
+    print(f"  status {r.status_code}, final {r.url}, {len(r.text)} characters of HTML")
+    text = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", re.sub(
+        r"<(script|style)[\s\S]*?</\1>", " ", r.text, flags=re.I)))).lower()
+    print(f"  {len(text)} characters of text; starts: {text[:300]!r}")
+    seen = fed_on_page if key == "Fed" else on_page
+    for s in bank["dates"][-10:]:
+        print(f"  table date {s}: {'found' if seen(date.fromisoformat(s), text) else 'NOT found'}")
+    for y in sorted({s[:4] for s in bank["dates"][-10:]}):
+        hits = [m.start() for m in re.finditer(y, text)][:6]
+        for i in hits:
+            print(f"  around {y}: {text[max(0, i - 200):i + 200]!r}")
+    links = sorted(set(re.findall(r'href="([^"]*(?:calendar|schedule|dates|calendario|termine)[^"]*)"', r.text, re.I)))
+    for link in links[:15]:
+        print(f"  link: {link}")
+    return 0
+
+
 def main() -> int:
+    if "--probe" in sys.argv:
+        keys = sys.argv[sys.argv.index("--probe") + 1:]
+        for k in keys or list(central_banks.table()["banks"]):
+            probe(k)
+        return 0
     offline = "--offline" in sys.argv
     problems, not_read = check(date.today(), offline)
     for line in not_read:

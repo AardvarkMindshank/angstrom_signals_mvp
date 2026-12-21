@@ -7,6 +7,11 @@ on:
   schedule:
     - cron: "23 5 * * 1"
   workflow_dispatch:
+    inputs:
+      probe:
+        description: "Bank keys to probe instead of checking (e.g. SNB RBA), shows what the page returns"
+        required: false
+        default: ""
 permissions: { contents: read }
 concurrency: { group: cb-calendar-check, cancel-in-progress: false }
 jobs:
@@ -19,4 +24,10 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -q requests
-      - run: python check_cb_calendars.py
+      - if: ${{ inputs.probe == '' }}
+        run: python check_cb_calendars.py
+      - if: ${{ inputs.probe != '' }}
+        env: { PROBE: "${{ inputs.probe }}" }
+        run: |
+          [[ "$PROBE" =~ ^[A-Za-z\ ]+$ ]] || { echo "probe takes bank keys only"; exit 1; }
+          python check_cb_calendars.py --probe $PROBE
