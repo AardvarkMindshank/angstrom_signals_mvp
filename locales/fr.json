@@ -5787,6 +5787,7 @@
   "Average result in R, closed plans only: a pattern, not proof.": "Résultat moyen en R, plans clôturés seulement : une tendance, pas une preuve.",
   "Kept against not kept, in R, shows once there are 20 closed plans of each ({a} and {b} so far).": "Respecté contre non respecté, en R, s'affiche à partir de 20 plans clôturés de chaque côté ({a} et {b} pour l'instant).",
   "Part {n} closed at {price}": "Partie {n} clôturée à {price}",
-  "(above the chart)": "(au-dessus du graphique)",
-  "(below the chart)": "(en dessous du graphique)"
+  "Avg": "Moy.",
+  "plan": "plan",
+  "position": "position"
 }

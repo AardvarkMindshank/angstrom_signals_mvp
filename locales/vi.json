@@ -5787,6 +5787,7 @@
   "Average result in R, closed plans only: a pattern, not proof.": "Kết quả trung bình theo R, chỉ các kế hoạch đã đóng: một xu hướng, không phải bằng chứng.",
   "Kept against not kept, in R, shows once there are 20 closed plans of each ({a} and {b} so far).": "Giữ so với không giữ, theo R, hiện khi mỗi bên có 20 kế hoạch đã đóng (hiện có {a} và {b}).",
   "Part {n} closed at {price}": "Phần {n} đóng tại {price}",
-  "(above the chart)": "(phía trên biểu đồ)",
-  "(below the chart)": "(phía dưới biểu đồ)"
+  "Avg": "TB",
+  "plan": "kế hoạch",
+  "position": "vị thế"
 }

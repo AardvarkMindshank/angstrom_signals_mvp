@@ -5787,6 +5787,7 @@
   "Average result in R, closed plans only: a pattern, not proof.": "R cinsinden ortalama sonuç, yalnızca kapanan planlar: bir eğilim, kanıt değil.",
   "Kept against not kept, in R, shows once there are 20 closed plans of each ({a} and {b} so far).": "Uyulan ve uyulmayan, R cinsinden, her iki tarafta 20 kapanan plan olunca görünür (şimdilik {a} ve {b}).",
   "Part {n} closed at {price}": "{n}. parça {price} seviyesinden kapandı",
-  "(above the chart)": "(grafiğin üstünde)",
-  "(below the chart)": "(grafiğin altında)"
+  "Avg": "Ort.",
+  "plan": "plan",
+  "position": "pozisyon"
 }

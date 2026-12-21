@@ -5787,6 +5787,7 @@
   "Average result in R, closed plans only: a pattern, not proof.": "ผลลัพธ์เฉลี่ยเป็น R เฉพาะแผนที่ปิดแล้ว: เป็นแนวโน้ม ไม่ใช่ข้อพิสูจน์",
   "Kept against not kept, in R, shows once there are 20 closed plans of each ({a} and {b} so far).": "ทำตามเทียบกับไม่ทำตาม เป็น R จะแสดงเมื่อมีแผนที่ปิดแล้วฝั่งละ 20 แผน (ตอนนี้ {a} และ {b})",
   "Part {n} closed at {price}": "ส่วนที่ {n} ปิดที่ {price}",
-  "(above the chart)": "(อยู่เหนือกราฟ)",
-  "(below the chart)": "(อยู่ใต้กราฟ)"
+  "Avg": "เฉลี่ย",
+  "plan": "แผน",
+  "position": "สถานะ"
 }

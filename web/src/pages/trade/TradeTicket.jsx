@@ -67,58 +67,57 @@ function PriceBox({ value, onChange, label }) {
 
 // The daily price with the plan drawn on it: orders (dashed blue), safety exit (red), take-profit 1 (green), the
 // average if every order fills (dotted), the loss and gain zones shaded at the right
-// The ticket's chart (Angus, 21 Dec 2026: "the simple shaded one"): the app's Simple chart, as on the asset page: the
-// daily close as one line, green up / red down / amber flat over the period, softly shaded below; the plan's levels
-// across the full width with their names on the line. A level far outside the period's prices (an old average, say)
-// is named at the chart's edge instead of squashing the line.
+// The ticket's chart: the price with the plan's ladder, safety exit and take profit beside it (as agreed), drawn as
+// the app's simple chart (Angus, 21 Dec 2026): the line green up / red down / amber flat over the period, softly
+// shaded below; taller, so the ladder's spread shows; the price labels sized to fit.
 export function TicketChart({ ctx, p, held }) {
   const ref = useRef(null);
   const [W, setW] = useState(600);
   useLayoutEffect(() => { const el = ref.current; if (!el) return undefined; const ro = new ResizeObserver(() => setW(el.clientWidth || 600)); ro.observe(el); setW(el.clientWidth || 600); return () => ro.disconnect(); }, []);
   const c = (ctx.chart || {}).c || [], t = (ctx.chart || {}).t || [];
-  const closes = c.slice(-60);
-  if (closes.length < 2) return null;
-  const H = W < 480 ? 300 : 380, top = 10, bot = H - 22;          // tall enough to see the ladder's spread (Angus)
-  const stop = p.realStop ?? p.stop;
-  const levels = [
-    ...(p.tp1 ? [{ v: p.tp1, n: T("Take profit 1"), c: "var(--good)" }] : []),
-    ...(stop ? [{ v: stop, n: T("Safety exit"), c: "var(--bad)" }] : []),
-    ...(p.avg ? [{ v: p.avg, n: held ? T("Your average") : T("Average if all fill"), c: "var(--t-blue)", d: "2 3" }] : []),
-    ...(held ? [] : (p.rows || []).map((r, i) => ({ v: r.price, n: T("Order {n}", { n: i + 1 }), c: "var(--t-blue)", d: "5 4", o: true }))),
-  ].filter((l) => l.v > 0);
-  // a new plan's scale fits the last 30 closes and the plan, so the ladder's spread shows; older prices may run off
-  // the top or bottom (clipped)
-  const fit = held ? closes : closes.slice(-30);
-  const cLo = Math.min(...fit), cHi = Math.max(...fit), span = cHi - cLo || cHi * 0.05;
-  const near = (v) => v >= cLo - span * 1.5 && v <= cHi + span * 1.5;      // close enough to draw without squashing the line
-  const shown = levels.filter((l) => near(l.v)), off = levels.filter((l) => !near(l.v));
-  const lo = Math.min(cLo, ...shown.map((l) => l.v)), hi = Math.max(cHi, ...shown.map((l) => l.v)), pad = (hi - lo) * 0.08 || hi * 0.01;
-  const y = (v) => top + (hi + pad - v) / (hi - lo + 2 * pad) * (bot - top);
-  const x = (i) => (i / (closes.length - 1)) * (W - 9) + 1;              // room for the last close's dot
+  const H = W < 480 ? 300 : 380, gut = W < 480 ? 84 : 104, pw = W - gut, hx = pw * 0.74;
+  const lines = [p.stop != null ? p.realStop ?? p.stop : null, p.tp1, p.avg, ...(p.rows || []).map((r) => r.price)].filter((v) => v > 0);
+  const lo = Math.min(...c.slice(-60), ...lines), hi = Math.max(...c.slice(-60), ...lines), pad = (hi - lo) * 0.06 || hi * 0.01;
+  const y = (v) => 6 + (hi + pad - v) / (hi - lo + 2 * pad) * (H - 28);
+  const closes = c.slice(-60), x = (i) => 4 + i / Math.max(1, closes.length - 1) * (hx - 4);
+  const x0 = x(closes.length - 1);
+  const path = closes.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join("");
   const tone = toneColour(trendTone(((closes[closes.length - 1] / closes[0]) - 1) * 100));
-  const line = closes.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join("");
-  const area = `${line} L${x(closes.length - 1).toFixed(1)},${bot} L${x(0)},${bot} Z`;
+  const area = `${path} L${x0.toFixed(1)},${H - 18} L${x(0)},${H - 18} Z`, gid = held ? "tkfh" : "tkfn";
+  const stop = p.realStop ?? p.stop;
+  const labels = [
+    ...(p.tp1 ? [{ v: p.tp1, t: priceText(p.tp1), c: "var(--good)" }] : []),
+    { v: ctx.price, t: `${T("Now")} ${priceText(ctx.price)}`, c: "var(--ang-text)", b: 1 },
+    ...(held ? (p.avg ? [{ v: p.avg, t: `${T("Avg")} ${priceText(p.avg)}`, c: "var(--t-blue)" }] : []) : (p.rows || []).map((r, i) => ({ v: r.price, t: `${i + 1} · ${priceText(r.price)}`, c: "var(--t-blue)" }))),
+    ...(stop ? [{ v: stop, t: priceText(stop), c: "var(--bad)" }] : []),
+  ].map((l) => ({ ...l, ly: y(l.v) })).sort((a, b) => a.ly - b.ly);
+  for (let i = 1; i < labels.length; i++) labels[i].ly = Math.max(labels[i].ly, labels[i - 1].ly + 15);
   const tick = (i) => t[t.length - closes.length + i];
-  const ticks = W < 420 ? [0, closes.length - 1] : [0, Math.round((closes.length - 1) / 2), closes.length - 1];
-  const lx = x(closes.length - 1), ly = y(closes[closes.length - 1]);
-  const gid = held ? "tkfh" : "tkfn";
+  const ticks = (pw < 360 ? [Math.round(closes.length * 0.1), Math.round(closes.length * 0.7)] : [Math.round(closes.length * 0.1), Math.round(closes.length * 0.45), Math.round(closes.length * 0.85)]);
+  const line = (v, col, dash, w = 1.5) => <line x1={x0} x2={pw} y1={y(v)} y2={y(v)} stroke={col} strokeWidth={w} strokeDasharray={dash || undefined} />;
   return (
     <div className="tk-chart" ref={ref}>
       <svg role="img" aria-label={T("Daily price with the plan's orders, safety exit and take profit")} style={{ height: H }} viewBox={`0 0 ${W} ${H}`}>
-        <defs><clipPath id={gid + "c"}><rect x="0" y="0" width={W} height={bot} /></clipPath><linearGradient id={gid} x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor={tone} stopOpacity="0.16" /><stop offset="1" stopColor={tone} stopOpacity="0" /></linearGradient></defs>
-        <g clipPath={`url(#${gid}c)`}><path d={area} fill={`url(#${gid})`} />
-        {shown.map((l, i) => <line key={"l" + i} x1="0" x2={W} y1={y(l.v)} y2={y(l.v)} stroke={l.c} strokeWidth={l.o ? 1.1 : 1.4} strokeDasharray={l.d} opacity={l.o ? 0.8 : 1} />)}
-        <path d={line} fill="none" stroke={tone} strokeWidth="2.2" strokeLinejoin="round" /></g>
-        <circle cx={lx} cy={ly} r="3.5" fill={tone} />
-        {ticks.map((i, k) => tick(i) && <text key={i} x={x(i)} y={H - 4} fontSize="11" fill="var(--ang-muted)" textAnchor={k === 0 ? "start" : k === ticks.length - 1 ? "end" : "middle"}>{dayMonthOf(tick(i) + "T12:00:00Z")}</text>)}
+        {stop && p.avg && <rect x={hx} width={pw - hx} y={Math.min(y(p.avg), y(stop))} height={Math.abs(y(stop) - y(p.avg))} fill="var(--bad-bg)" />}
+        {p.tp1 && p.avg && <rect x={hx} width={pw - hx} y={Math.min(y(p.tp1), y(p.avg))} height={Math.abs(y(p.avg) - y(p.tp1))} fill="var(--good-bg)" />}
+        <line x1={hx} x2={hx} y1="0" y2={H - 18} stroke="var(--ang-border)" strokeDasharray="2 3" />
+        {p.tp1 && line(p.tp1, "var(--good)")}{stop && line(stop, "var(--bad)")}{p.avg && line(p.avg, held ? "var(--t-blue)" : "var(--grey)", "2 3", 1.25)}
+        {(p.rows || []).map((r, i) => <React.Fragment key={i}>{line(r.price, "var(--t-blue)", held ? "" : "5 4", 1.25)}</React.Fragment>)}
+        <defs><linearGradient id={gid} x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor={tone} stopOpacity="0.16" /><stop offset="1" stopColor={tone} stopOpacity="0" /></linearGradient></defs>
+        <path d={area} fill={`url(#${gid})`} />
+        <path d={path} fill="none" stroke={tone} strokeWidth="2.2" strokeLinejoin="round" />
+        <circle cx={x(closes.length - 1)} cy={y(closes[closes.length - 1])} r="3.5" fill={tone} />
+        {p.tp1 && <text x={pw - 4} y={y(p.tp1) - 5} fontSize="11" fontWeight="600" fill="var(--good)" textAnchor="end">{T("Take profit 1")}</text>}
+        {stop && <text x={pw - 4} y={y(stop) - 5} fontSize="11" fontWeight="600" fill="var(--bad)" textAnchor="end">{T("Safety exit")}</text>}
+        {labels.map((l, i) => <g key={i}><path d={`M${pw},${y(l.v)} L${pw + 4},${y(l.v)} L${pw + 9},${l.ly}`} fill="none" stroke={l.c} strokeWidth="1" />
+          <text x={pw + 12} y={l.ly + 4} fontSize="11.5" fontWeight={l.b ? 700 : 600} fill={l.c}>{l.t}</text></g>)}
+        {ticks.map((i) => tick(i) && <text key={i} x={x(i)} y={H - 4} fontSize="11" fill="var(--ang-muted)" textAnchor="middle">{dayMonthOf(tick(i) + "T12:00:00Z")}</text>)}
+        <text x={(hx + pw) / 2} y={H - 4} fontSize="11" fill="var(--ang-muted)" textAnchor="middle">{held ? T("position") : T("plan")}</text>
       </svg>
-      {/* the levels named below the chart, one line each kind: nothing written over the price line */}
-      <div className="cap tk-levels">
-        <span><b className="dotk" style={{ background: tone }} />{T("Now")} <b>{priceText(ctx.price)}</b></span>
-        {(() => { const ords = shown.filter((l) => l.o); return ords.length > 0 && <span><i style={{ borderColor: "var(--t-blue)", borderTopStyle: "dashed" }} />{T("Orders")} <b>{ords.map((l) => priceText(l.v)).join(" · ")}</b></span>; })()}
-        {shown.filter((l) => !l.o).map((l) => <span key={l.n}><i style={{ borderColor: l.c, borderTopStyle: l.d ? "dotted" : "solid" }} />{l.n} <b>{priceText(l.v)}</b></span>)}
-        {off.map((l) => <span key={l.n}><i style={{ borderColor: l.c, borderTopStyle: l.d ? "dotted" : "solid" }} />{l.n} <b>{priceText(l.v)}</b> {l.v > cHi ? T("(above the chart)") : T("(below the chart)")}</span>)}
-      </div>
+      <div className="cap">{!held && <span><i style={{ borderColor: "var(--t-blue)", borderTopStyle: "dashed" }} />{T("Orders")}</span>}
+        {stop && <span><i style={{ borderColor: "var(--bad)" }} />{T("Safety exit")}</span>}
+        {p.tp1 && <span><i style={{ borderColor: "var(--good)" }} />{T("Take profit 1")}</span>}
+        <span><i style={{ borderColor: held ? "var(--t-blue)" : "var(--grey)", borderTopStyle: "dotted" }} />{held ? T("Your average") : T("Average if all fill")}</span></div>
     </div>
   );
 }

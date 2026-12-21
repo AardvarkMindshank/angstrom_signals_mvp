@@ -5787,6 +5787,7 @@
   "Average result in R, closed plans only: a pattern, not proof.": "Hasil rata-rata dalam R, hanya rencana yang ditutup: sebuah pola, bukan bukti.",
   "Kept against not kept, in R, shows once there are 20 closed plans of each ({a} and {b} so far).": "Dipatuhi vs tidak, dalam R, muncul setelah ada 20 rencana ditutup di tiap sisi ({a} dan {b} sejauh ini).",
   "Part {n} closed at {price}": "Bagian {n} ditutup di {price}",
-  "(above the chart)": "(di atas grafik)",
-  "(below the chart)": "(di bawah grafik)"
+  "Avg": "Rata",
+  "plan": "rencana",
+  "position": "posisi"
 }

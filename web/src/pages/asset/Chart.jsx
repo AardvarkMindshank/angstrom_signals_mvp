@@ -10,6 +10,7 @@ import Icon from "../../components/Icon.jsx";
 import { popOut } from "../../lib/screen.js";
 import { preferences, saveSettings } from "../../lib/account.js";
 import { trendTone, toneColour } from "../../lib/trend.js";
+import { niceTicks, tickText } from "../../lib/axis.js";
 
 const Pro = lazy(() => import("./pro/Pro.jsx"));      // loaded only when Pro is picked
 const RANGES = [["1M", 22, 31], ["3M", 66, 92], ["6M", 130, 183], ["1Y", 252, 365], ["2Y", 504, 730]];
@@ -60,7 +61,7 @@ export default function Chart({ row, meta, crypto, who, assetKey, account, title
   );
 }
 
-function Simple({ bars, splits }) {
+export function Simple({ bars, splits }) {
   const [range, setRange] = useState("3M");
   const [hover, setHover] = useState(null);
   const box = useRef(null);
@@ -85,6 +86,7 @@ function Simple({ bars, splits }) {
     setHover(Math.max(0, Math.min(data.length - 1, i)));
   };
   const h = hover != null ? data[hover] : null;
+  const ticks = niceTicks(min - pad, max + pad, 4);       // the price axis on the right, with faint lines across
   return (
     <>
       <div className="bar" style={{ marginBottom: 6 }}>
@@ -93,8 +95,9 @@ function Simple({ bars, splits }) {
           {RANGES.map(([k]) => <button key={k} type="button" className={range === k ? "on" : ""} aria-pressed={range === k} onClick={() => setRange(k)}>{k}</button>)}
         </div>
       </div>
-      <div className="chartbox" ref={box} onMouseMove={move} onMouseLeave={() => setHover(null)}>
+      <div className="chartaxis"><div className="chartbox" ref={box} onMouseMove={move} onMouseLeave={() => setHover(null)}>
         <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={T("Price chart")} style={{ width: "100%", height: H, display: "block" }}>
+          {ticks.map((k) => <line key={k.v} x1="0" x2={W} y1={Y(k.v)} y2={Y(k.v)} stroke="var(--ang-border)" strokeWidth="1" vectorEffect="non-scaling-stroke" />)}
           <defs><linearGradient id="sfill" x1="0" x2="0" y1="0" y2="1">
             <stop offset="0" stopColor={lineTone} stopOpacity="0.16" /><stop offset="1" stopColor={lineTone} stopOpacity="0" />
           </linearGradient></defs>
@@ -109,8 +112,9 @@ function Simple({ bars, splits }) {
           {h && <circle cx={X(hover)} cy={Y(h.c)} r="5" fill={lineTone} />}
         </svg>
       </div>
+      <div className="yaxisr" aria-hidden="true" style={{ width: Math.max(...ticks.map((k) => tickText(k.v, k.step).length), 3) * 7 + 2 }}>{ticks.map((k) => <span key={k.v} style={{ top: `${(Y(k.v) / H) * 100}%` }}>{tickText(k.v, k.step)}</span>)}</div></div>
       {(splits || []).filter((sp) => sp.date >= data[0].t).map((sp) => <p key={sp.date} className="splitnote"><i /> {T("{what} on {d}: the price changed because of the split, not trading.", { what: splitWord(sp.ratio), d: dayMonthYear(sp.date) })}</p>)}
-      <div className="axis"><span>{dayMonthYear(data[0].t)}</span><span>{dayMonthYear(data[data.length - 1].t)}</span></div>
+      <div className="axis axisx"><span>{dayMonthYear(data[0].t)}</span><span>{dayMonthYear(data[data.length - 1].t)}</span></div>
       <div className="facts">
         <span>{T("High")} <b>{usd(hi.c)}</b> <span className="m">{dayMonthYear(hi.t)}</span></span>
         <span>{T("Low")} <b>{usd(lo.c)}</b> <span className="m">{dayMonthYear(lo.t)}</span></span>

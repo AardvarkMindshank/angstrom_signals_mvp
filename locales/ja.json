@@ -5787,6 +5787,7 @@
   "Average result in R, closed plans only: a pattern, not proof.": "Rでの平均結果(決済済みプランのみ):傾向であって証明ではありません。",
   "Kept against not kept, in R, shows once there are 20 closed plans of each ({a} and {b} so far).": "遵守と未遵守のRでの比較は、それぞれ20件の決済済みプランがそろうと表示されます(現在{a}件と{b}件)。",
   "Part {n} closed at {price}": "パート{n}を{price}で決済",
-  "(above the chart)": "(チャートの上)",
-  "(below the chart)": "(チャートの下)"
+  "Avg": "平均",
+  "plan": "計画",
+  "position": "ポジション"
 }

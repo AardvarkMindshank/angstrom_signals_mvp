@@ -5787,6 +5787,7 @@
   "Average result in R, closed plans only: a pattern, not proof.": "Durchschnittsergebnis in R, nur geschlossene Pläne: ein Muster, kein Beweis.",
   "Kept against not kept, in R, shows once there are 20 closed plans of each ({a} and {b} so far).": "Eingehalten gegen nicht eingehalten, in R, erscheint ab 20 geschlossenen Plänen je Seite (bisher {a} und {b}).",
   "Part {n} closed at {price}": "Teil {n} geschlossen bei {price}",
-  "(above the chart)": "(über dem Chart)",
-  "(below the chart)": "(unter dem Chart)"
+  "Avg": "Ø",
+  "plan": "Plan",
+  "position": "Position"
 }
