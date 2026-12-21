@@ -5789,5 +5789,16 @@
   "Part {n} closed at {price}": "{n}. parça {price} seviyesinden kapandı",
   "Avg": "Ort.",
   "plan": "plan",
-  "position": "pozisyon"
+  "position": "pozisyon",
+  "A price must be above zero.": "Fiyat sıfırdan büyük olmalı.",
+  "An order can't sit below today's price: it would fill at once.": "Emir bugünkü fiyatın altında olamaz: hemen gerçekleşir.",
+  "An order can't sit above today's price: it would fill at once.": "Emir bugünkü fiyatın üstünde olamaz: hemen gerçekleşir.",
+  "An order can't sit past the safety exit: it could only fill after the exit is hit.": "Emir güvenlik çıkışının ötesinde olamaz: ancak çıkış tetiklendikten sonra gerçekleşir.",
+  "The safety exit must sit past the deepest order.": "Güvenlik çıkışı en derin emrin ötesinde olmalı.",
+  "eToro keeps the safety exit at least {pct}% from an order's price.": "eToro güvenlik çıkışını bir emrin fiyatından en az %{pct} uzakta tutar.",
+  "Take profit 1 must sit below the average entry.": "Kâr al 1 ortalama girişin altında olmalı.",
+  "Take profit 1 must sit above the average entry.": "Kâr al 1 ortalama girişin üstünde olmalı.",
+  "Drag a price on the right (⠿) to move it.": "Taşımak için sağdaki bir fiyatı (⠿) sürükleyin.",
+  "Why?": "Neden?",
+  "Type it, or press the microphone and say it.": "Yazın ya da mikrofona basıp söyleyin."
 }

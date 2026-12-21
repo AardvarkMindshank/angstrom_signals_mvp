@@ -5789,5 +5789,16 @@
   "Part {n} closed at {price}": "Partie {n} clôturée à {price}",
   "Avg": "Moy.",
   "plan": "plan",
-  "position": "position"
+  "position": "position",
+  "A price must be above zero.": "Un prix doit être supérieur à zéro.",
+  "An order can't sit below today's price: it would fill at once.": "Un ordre ne peut pas être sous le prix du jour : il serait exécuté tout de suite.",
+  "An order can't sit above today's price: it would fill at once.": "Un ordre ne peut pas être au-dessus du prix du jour : il serait exécuté tout de suite.",
+  "An order can't sit past the safety exit: it could only fill after the exit is hit.": "Un ordre ne peut pas être au-delà de la sortie de sécurité : il ne serait exécuté qu'après elle.",
+  "The safety exit must sit past the deepest order.": "La sortie de sécurité doit être au-delà de l'ordre le plus éloigné.",
+  "eToro keeps the safety exit at least {pct}% from an order's price.": "eToro garde la sortie de sécurité à au moins {pct} % du prix d'un ordre.",
+  "Take profit 1 must sit below the average entry.": "Le take profit 1 doit être sous l'entrée moyenne.",
+  "Take profit 1 must sit above the average entry.": "Le take profit 1 doit être au-dessus de l'entrée moyenne.",
+  "Drag a price on the right (⠿) to move it.": "Faites glisser un prix à droite (⠿) pour le déplacer.",
+  "Why?": "Pourquoi ?",
+  "Type it, or press the microphone and say it.": "Tapez-le, ou appuyez sur le micro et dites-le."
 }

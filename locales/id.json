@@ -5789,5 +5789,16 @@
   "Part {n} closed at {price}": "Bagian {n} ditutup di {price}",
   "Avg": "Rata",
   "plan": "rencana",
-  "position": "posisi"
+  "position": "posisi",
+  "A price must be above zero.": "Harga harus di atas nol.",
+  "An order can't sit below today's price: it would fill at once.": "Order tidak bisa di bawah harga hari ini: akan langsung tereksekusi.",
+  "An order can't sit above today's price: it would fill at once.": "Order tidak bisa di atas harga hari ini: akan langsung tereksekusi.",
+  "An order can't sit past the safety exit: it could only fill after the exit is hit.": "Order tidak bisa melewati exit pengaman: hanya akan tereksekusi setelah exit tersentuh.",
+  "The safety exit must sit past the deepest order.": "Exit pengaman harus melewati order terdalam.",
+  "eToro keeps the safety exit at least {pct}% from an order's price.": "eToro menjaga exit pengaman setidaknya {pct}% dari harga order.",
+  "Take profit 1 must sit below the average entry.": "Take profit 1 harus di bawah rata-rata entri.",
+  "Take profit 1 must sit above the average entry.": "Take profit 1 harus di atas rata-rata entri.",
+  "Drag a price on the right (⠿) to move it.": "Seret harga di sebelah kanan (⠿) untuk memindahkannya.",
+  "Why?": "Mengapa?",
+  "Type it, or press the microphone and say it.": "Ketik, atau tekan mikrofon dan ucapkan."
 }

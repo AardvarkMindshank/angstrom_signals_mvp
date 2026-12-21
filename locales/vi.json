@@ -5789,5 +5789,16 @@
   "Part {n} closed at {price}": "Phần {n} đóng tại {price}",
   "Avg": "TB",
   "plan": "kế hoạch",
-  "position": "vị thế"
+  "position": "vị thế",
+  "A price must be above zero.": "Giá phải lớn hơn 0.",
+  "An order can't sit below today's price: it would fill at once.": "Lệnh không thể nằm dưới giá hôm nay: sẽ khớp ngay.",
+  "An order can't sit above today's price: it would fill at once.": "Lệnh không thể nằm trên giá hôm nay: sẽ khớp ngay.",
+  "An order can't sit past the safety exit: it could only fill after the exit is hit.": "Lệnh không thể nằm quá điểm thoát an toàn: chỉ khớp sau khi chạm điểm thoát.",
+  "The safety exit must sit past the deepest order.": "Điểm thoát an toàn phải nằm quá lệnh sâu nhất.",
+  "eToro keeps the safety exit at least {pct}% from an order's price.": "eToro giữ điểm thoát an toàn cách giá lệnh ít nhất {pct}%.",
+  "Take profit 1 must sit below the average entry.": "Chốt lời 1 phải nằm dưới giá vào trung bình.",
+  "Take profit 1 must sit above the average entry.": "Chốt lời 1 phải nằm trên giá vào trung bình.",
+  "Drag a price on the right (⠿) to move it.": "Kéo một mức giá bên phải (⠿) để dời.",
+  "Why?": "Tại sao?",
+  "Type it, or press the microphone and say it.": "Gõ vào, hoặc nhấn micro và nói."
 }

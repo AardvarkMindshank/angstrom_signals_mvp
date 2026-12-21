@@ -70,15 +70,19 @@ function PriceBox({ value, onChange, label }) {
 // The ticket's chart: the price with the plan's ladder, safety exit and take profit beside it (as agreed), drawn as
 // the app's simple chart (Angus, 21 Dec 2026): the line green up / red down / amber flat over the period, softly
 // shaded below; taller, so the ladder's spread shows; the price labels sized to fit.
-export function TicketChart({ ctx, p, held }) {
-  const ref = useRef(null);
+export function TicketChart({ ctx, p, held, onMove }) {
+  const ref = useRef(null), svg = useRef(null);
   const [W, setW] = useState(600);
+  const [drag, setDrag] = useState(null);       // a level being dragged: {k: "order"|"stop"|"tp1", i, scale, bad}
   useLayoutEffect(() => { const el = ref.current; if (!el) return undefined; const ro = new ResizeObserver(() => setW(el.clientWidth || 600)); ro.observe(el); setW(el.clientWidth || 600); return () => ro.disconnect(); }, []);
   const c = (ctx.chart || {}).c || [], t = (ctx.chart || {}).t || [];
-  const H = W < 480 ? 300 : 380, gut = W < 480 ? 84 : 104, pw = W - gut, hx = pw * 0.74;
+  const H = W < 480 ? 300 : 380, gut = (W < 480 ? 84 : 104) + (!held && onMove ? 20 : 0), pw = W - gut, hx = pw * 0.74;
   const lines = [p.stop != null ? p.realStop ?? p.stop : null, p.tp1, p.avg, ...(p.rows || []).map((r) => r.price)].filter((v) => v > 0);
-  const lo = Math.min(...c.slice(-60), ...lines), hi = Math.max(...c.slice(-60), ...lines), pad = (hi - lo) * 0.06 || hi * 0.01;
+  const lo0 = Math.min(...c.slice(-60), ...lines), hi0 = Math.max(...c.slice(-60), ...lines);
+  // while a level is dragged the scale stays as it was when the drag began, so the line stays under the finger
+  const { lo, hi, pad } = drag ? drag.scale : { lo: lo0, hi: hi0, pad: (hi0 - lo0) * 0.06 || hi0 * 0.01 };
   const y = (v) => 6 + (hi + pad - v) / (hi - lo + 2 * pad) * (H - 28);
+  const yv = (py) => hi + pad - (py - 6) / (H - 28) * (hi - lo + 2 * pad);
   const closes = c.slice(-60), x = (i) => 4 + i / Math.max(1, closes.length - 1) * (hx - 4);
   const x0 = x(closes.length - 1);
   const path = closes.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join("");
@@ -86,18 +90,62 @@ export function TicketChart({ ctx, p, held }) {
   const area = `${path} L${x0.toFixed(1)},${H - 18} L${x(0)},${H - 18} Z`, gid = held ? "tkfh" : "tkfn";
   const stop = p.realStop ?? p.stop;
   const labels = [
-    ...(p.tp1 ? [{ v: p.tp1, t: priceText(p.tp1), c: "var(--good)" }] : []),
+    ...(p.tp1 ? [{ v: p.tp1, t: priceText(p.tp1), c: "var(--good)", k: "tp1" }] : []),
     { v: ctx.price, t: `${T("Now")} ${priceText(ctx.price)}`, c: "var(--ang-text)", b: 1 },
-    ...(held ? (p.avg ? [{ v: p.avg, t: `${T("Avg")} ${priceText(p.avg)}`, c: "var(--t-blue)" }] : []) : (p.rows || []).map((r, i) => ({ v: r.price, t: `${i + 1} · ${priceText(r.price)}`, c: "var(--t-blue)" }))),
-    ...(stop ? [{ v: stop, t: priceText(stop), c: "var(--bad)" }] : []),
+    ...(held ? (p.avg ? [{ v: p.avg, t: `${T("Avg")} ${priceText(p.avg)}`, c: "var(--t-blue)" }] : []) : (p.rows || []).map((r, i) => ({ v: r.price, t: `${i + 1} · ${priceText(r.price)}`, c: "var(--t-blue)", k: "order", i }))),
+    ...(stop ? [{ v: stop, t: priceText(stop), c: "var(--bad)", k: "stop" }] : []),
   ].map((l) => ({ ...l, ly: y(l.v) })).sort((a, b) => a.ly - b.ly);
   for (let i = 1; i < labels.length; i++) labels[i].ly = Math.max(labels[i].ly, labels[i - 1].ly + 15);
+  // 🖐 Dragging the plan's levels (Angus, 21 Dec 2026): grab a price on the right and move it. A move that can't work is
+  // refused as it happens (the line stops at the last allowed price, with a red ✕ and the reason).
+  const sign = p.side === "short" ? -1 : 1, canDrag = !held && !!onMove;
+  const why = (k, i, v) => {
+    const rows = p.rows || [];
+    if (!(v > 0)) return T("A price must be above zero.");
+    if (k === "order") {
+      if (sign * (v - ctx.price) > 0) return p.side === "short" ? T("An order can't sit below today's price: it would fill at once.") : T("An order can't sit above today's price: it would fill at once.");
+      if (stop && sign * (v - (p.stop ?? stop)) <= 0) return T("An order can't sit past the safety exit: it could only fill after the exit is hit.");
+      return null;
+    }
+    if (k === "stop") {
+      const deepest = sign > 0 ? Math.min(...rows.map((r) => r.price)) : Math.max(...rows.map((r) => r.price));
+      if (sign * (deepest - v) <= 0) return T("The safety exit must sit past the deepest order.");
+      if (p.minPct > 0 && Math.abs(v / deepest - 1) * 100 < p.minPct) return T("eToro keeps the safety exit at least {pct}% from an order's price.", { pct: p.minPct });
+      return null;
+    }
+    if (k === "tp1" && sign * (v - p.avg) <= 0) return p.side === "short" ? T("Take profit 1 must sit below the average entry.") : T("Take profit 1 must sit above the average entry.");
+    return null;
+  };
+  const pointY = (e) => { const r = svg.current.getBoundingClientRect(); return (e.clientY - r.top) * (H / r.height); };
+  const grab = (e) => {
+    if (!canDrag) return;
+    const py = pointY(e), near = labels.filter((l) => l.k).sort((a, b) => Math.abs(a.ly - py) - Math.abs(b.ly - py))[0];
+    if (!near || Math.abs(near.ly - py) > 24) return;
+    e.preventDefault(); e.currentTarget.setPointerCapture(e.pointerId);
+    setDrag({ k: near.k, i: near.i, scale: { lo, hi, pad }, bad: null });
+  };
+  const slide = (e) => {
+    if (!drag) return;
+    const v = Number(yv(pointY(e)).toPrecision(5)), bad = why(drag.k, drag.i, v);
+    if (bad) {                       // stop at the edge of what's allowed (found by halving the gap), not short of it
+      let ok = drag.last ?? (drag.k === "order" ? p.rows[drag.i].price : drag.k === "stop" ? (p.stop ?? stop) : p.tp1), no = v;
+      for (let n = 0; n < 24; n++) { const mid = (ok + no) / 2; if (why(drag.k, drag.i, mid)) no = mid; else ok = mid; }
+      const edge = Number(ok.toPrecision(5)), safe = why(drag.k, drag.i, edge) ? ok : edge;
+      setDrag({ ...drag, bad, last: safe });
+      onMove(drag.k, drag.i, safe);
+      return;
+    }
+    setDrag({ ...drag, bad: null, last: v });
+    onMove(drag.k, drag.i, v);
+  };
+  const drop = () => setDrag(null);
   const tick = (i) => t[t.length - closes.length + i];
   const ticks = (pw < 360 ? [Math.round(closes.length * 0.1), Math.round(closes.length * 0.7)] : [Math.round(closes.length * 0.1), Math.round(closes.length * 0.45), Math.round(closes.length * 0.85)]);
   const line = (v, col, dash, w = 1.5) => <line x1={x0} x2={pw} y1={y(v)} y2={y(v)} stroke={col} strokeWidth={w} strokeDasharray={dash || undefined} />;
   return (
     <div className="tk-chart" ref={ref}>
-      <svg role="img" aria-label={T("Daily price with the plan's orders, safety exit and take profit")} style={{ height: H }} viewBox={`0 0 ${W} ${H}`}>
+      <svg ref={svg} role="img" aria-label={T("Daily price with the plan's orders, safety exit and take profit")} style={{ height: H }} viewBox={`0 0 ${W} ${H}`}
+        onPointerMove={slide} onPointerUp={drop} onPointerCancel={drop}>
         {stop && p.avg && <rect x={hx} width={pw - hx} y={Math.min(y(p.avg), y(stop))} height={Math.abs(y(stop) - y(p.avg))} fill="var(--bad-bg)" />}
         {p.tp1 && p.avg && <rect x={hx} width={pw - hx} y={Math.min(y(p.tp1), y(p.avg))} height={Math.abs(y(p.avg) - y(p.tp1))} fill="var(--good-bg)" />}
         <line x1={hx} x2={hx} y1="0" y2={H - 18} stroke="var(--ang-border)" strokeDasharray="2 3" />
@@ -109,11 +157,17 @@ export function TicketChart({ ctx, p, held }) {
         <circle cx={x(closes.length - 1)} cy={y(closes[closes.length - 1])} r="3.5" fill={tone} />
         {p.tp1 && <text x={pw - 4} y={y(p.tp1) - 5} fontSize="11" fontWeight="600" fill="var(--good)" textAnchor="end">{T("Take profit 1")}</text>}
         {stop && <text x={pw - 4} y={y(stop) - 5} fontSize="11" fontWeight="600" fill="var(--bad)" textAnchor="end">{T("Safety exit")}</text>}
-        {labels.map((l, i) => <g key={i}><path d={`M${pw},${y(l.v)} L${pw + 4},${y(l.v)} L${pw + 9},${l.ly}`} fill="none" stroke={l.c} strokeWidth="1" />
-          <text x={pw + 12} y={l.ly + 4} fontSize="11.5" fontWeight={l.b ? 700 : 600} fill={l.c}>{l.t}</text></g>)}
+        {labels.map((l, i) => { const on = drag && drag.k === l.k && drag.i === l.i;
+          return <g key={i}><path d={`M${pw},${y(l.v)} L${pw + 4},${y(l.v)} L${pw + 9},${l.ly}`} fill="none" stroke={l.c} strokeWidth="1" />
+            {canDrag && l.k && <rect x={pw + 8} y={l.ly - 8} width={gut - 10} height="16" rx="4" fill={on ? l.c : "var(--ang-surface)"} stroke={l.c} strokeWidth="1" opacity={on ? 1 : 0.9} />}
+            <text x={pw + 12} y={l.ly + 4} fontSize="11.5" fontWeight={l.b ? 700 : 600} fill={on ? "var(--ang-surface)" : l.c}>{(canDrag && l.k ? "⠿ " : "") + l.t}</text></g>; })}
+        {drag && drag.bad && (() => { const l = labels.find((x) => x.k === drag.k && x.i === drag.i); return l ? <text x={pw - 6} y={l.ly + 4} fontSize="14" fontWeight="700" fill="var(--bad)" textAnchor="end">✕</text> : null; })()}
+        {canDrag && <rect x={pw} y="0" width={gut} height={H - 18} fill="transparent" style={{ cursor: drag ? "grabbing" : "ns-resize", touchAction: "none" }} onPointerDown={grab} />}
         {ticks.map((i) => tick(i) && <text key={i} x={x(i)} y={H - 4} fontSize="11" fill="var(--ang-muted)" textAnchor="middle">{dayMonthOf(tick(i) + "T12:00:00Z")}</text>)}
         <text x={(hx + pw) / 2} y={H - 4} fontSize="11" fill="var(--ang-muted)" textAnchor="middle">{held ? T("position") : T("plan")}</text>
       </svg>
+      {drag && drag.bad ? <p className="tk-dragwhy bad" role="status">✕ {drag.bad}</p>
+        : canDrag && <p className="tk-dragwhy m">{T("Drag a price on the right (⠿) to move it.")}</p>}
       <div className="cap">{!held && <span><i style={{ borderColor: "var(--t-blue)", borderTopStyle: "dashed" }} />{T("Orders")}</span>}
         {stop && <span><i style={{ borderColor: "var(--bad)" }} />{T("Safety exit")}</span>}
         {p.tp1 && <span><i style={{ borderColor: "var(--good)" }} />{T("Take profit 1")}</span>}
@@ -229,7 +283,7 @@ export default function TradeTicket({ assetKey, view: askedView }) {
         <div className="tk">
           <a className="linkish tk-backtop" href={`#asset/${assetKey}/chart`}>← {T("Back to the chart")}</a>
           {head()}
-          <TicketChart ctx={ctx} p={p} />
+          <TicketChart ctx={ctx} p={p} onMove={(k, i, v) => setCh((c) => k === "order" ? { ...c, prices: Object.assign(p.rows.map((x) => x.price), { [i]: v }) } : { ...c, [k]: v })} />
           <div className="ins tk-phonechecks">{checkFirst}</div>
           <div className="tk-row"><span className="m">{T("Style")}</span>
             <div><Seg value={p.style} label={T("Style")} onPick={set("style")} options={[["day", T("Day"), null, T("Day trades come later: no signal has been tested on intraday prices yet.")], ["swing", T("Swing")], ["long", T("Long-term")]]} />
@@ -447,7 +501,7 @@ const purposeOf = (v, ctx, p) => {
   const sug = suggestPurpose(ctx, p.side, p.style), mine = v && v.kind && !ruledOut(v.kind, p.side, p.style) ? v.kind : null;
   return mine ? { kind: mine, sure: (v && v.sure) || null, out_days: v ? v.out_days ?? null : null, why: (v && v.why) || "", suggested: sug === mine ? sug : null } : null;
 };
-function PurposeBox({ ctx, side, style, value, onChange }) {
+export function PurposeBox({ ctx, side, style, value, onChange }) {
   const sug = suggestPurpose(ctx, side, style);
   const off = (k) => (k === "hold" && style !== "long" ? T("This ticket's style is Swing. Switch the style to Long-term to pick it.")
     : k === "swing" && style === "long" ? T("This ticket's style is Long-term. Switch the style to Swing to pick it.")
@@ -478,8 +532,8 @@ function PurposeBox({ ctx, side, style, value, onChange }) {
           {[1, 2, 3, 4, 5].map((n) => <button key={n} type="button" className={(v.sure || 0) >= n ? "on" : ""} onClick={() => set("sure", v.sure === n ? null : n)} aria-label={SURE[n - 1]} aria-pressed={v.sure === n} title={SURE[n - 1]}><i style={{ height: 7 + n * 5 }} /></button>)}
         </div></div>
     </div>
-    <div className="tk-why"><label className="pswhy">{T("Why? Type it, or press the microphone and say it.")}
-      <textarea rows={2} maxLength={1000} value={v.why || ""} onChange={(e) => set("why", e.target.value)} /></label>
+    <p className="tk-q" id="tk-why-l">{T("Why?")} <span className="m">{T("Type it, or press the microphone and say it.")}</span></p>
+    <div className="tk-why"><textarea rows={2} maxLength={1000} aria-labelledby="tk-why-l" value={v.why || ""} onChange={(e) => set("why", e.target.value)} />
       <Mic value={v.why || ""} onChange={(x) => set("why", x)} max={1000} size={20} /></div>
     {!v.kind && (v.why || v.sure || v.out_days) && <p className="note">{T("Pick what it's for to keep these answers: the Journal needs a purpose.")}</p>}
   </div>;

@@ -5789,5 +5789,16 @@
   "Part {n} closed at {price}": "{n}번째 부분 {price}에 청산",
   "Avg": "평균",
   "plan": "계획",
-  "position": "포지션"
+  "position": "포지션",
+  "A price must be above zero.": "가격은 0보다 커야 합니다.",
+  "An order can't sit below today's price: it would fill at once.": "주문은 오늘 가격보다 아래에 둘 수 없습니다: 바로 체결됩니다.",
+  "An order can't sit above today's price: it would fill at once.": "주문은 오늘 가격보다 위에 둘 수 없습니다: 바로 체결됩니다.",
+  "An order can't sit past the safety exit: it could only fill after the exit is hit.": "주문은 안전 청산선 너머에 둘 수 없습니다: 청산선에 도달한 뒤에야 체결됩니다.",
+  "The safety exit must sit past the deepest order.": "안전 청산선은 가장 깊은 주문보다 더 바깥에 있어야 합니다.",
+  "eToro keeps the safety exit at least {pct}% from an order's price.": "eToro는 안전 청산선을 주문 가격에서 최소 {pct}% 떨어뜨려 둡니다.",
+  "Take profit 1 must sit below the average entry.": "익절 1은 평균 진입가보다 아래에 있어야 합니다.",
+  "Take profit 1 must sit above the average entry.": "익절 1은 평균 진입가보다 위에 있어야 합니다.",
+  "Drag a price on the right (⠿) to move it.": "오른쪽 가격(⠿)을 끌어서 옮기세요.",
+  "Why?": "왜요?",
+  "Type it, or press the microphone and say it.": "입력하거나 마이크를 눌러 말하세요."
 }

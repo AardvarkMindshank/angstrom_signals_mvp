@@ -5789,5 +5789,16 @@
   "Part {n} closed at {price}": "ส่วนที่ {n} ปิดที่ {price}",
   "Avg": "เฉลี่ย",
   "plan": "แผน",
-  "position": "สถานะ"
+  "position": "สถานะ",
+  "A price must be above zero.": "ราคาต้องมากกว่าศูนย์",
+  "An order can't sit below today's price: it would fill at once.": "คำสั่งอยู่ต่ำกว่าราคาวันนี้ไม่ได้: จะถูกจับคู่ทันที",
+  "An order can't sit above today's price: it would fill at once.": "คำสั่งอยู่สูงกว่าราคาวันนี้ไม่ได้: จะถูกจับคู่ทันที",
+  "An order can't sit past the safety exit: it could only fill after the exit is hit.": "คำสั่งอยู่เลยจุดออกปลอดภัยไม่ได้: จะจับคู่ได้หลังถึงจุดออกแล้วเท่านั้น",
+  "The safety exit must sit past the deepest order.": "จุดออกปลอดภัยต้องอยู่เลยคำสั่งที่ลึกที่สุด",
+  "eToro keeps the safety exit at least {pct}% from an order's price.": "eToro ตั้งจุดออกปลอดภัยห่างจากราคาคำสั่งอย่างน้อย {pct}%",
+  "Take profit 1 must sit below the average entry.": "จุดทำกำไร 1 ต้องอยู่ต่ำกว่าราคาเข้าเฉลี่ย",
+  "Take profit 1 must sit above the average entry.": "จุดทำกำไร 1 ต้องอยู่สูงกว่าราคาเข้าเฉลี่ย",
+  "Drag a price on the right (⠿) to move it.": "ลากราคาทางขวา (⠿) เพื่อย้าย",
+  "Why?": "ทำไม?",
+  "Type it, or press the microphone and say it.": "พิมพ์ หรือกดไมโครโฟนแล้วพูด"
 }

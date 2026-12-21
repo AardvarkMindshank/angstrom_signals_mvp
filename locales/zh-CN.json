@@ -5789,5 +5789,16 @@
   "Part {n} closed at {price}": "第 {n} 部分平仓于 {price}",
   "Avg": "均价",
   "plan": "计划",
-  "position": "持仓"
+  "position": "持仓",
+  "A price must be above zero.": "价格必须大于零。",
+  "An order can't sit below today's price: it would fill at once.": "订单不能低于今天的价格:会立即成交。",
+  "An order can't sit above today's price: it would fill at once.": "订单不能高于今天的价格:会立即成交。",
+  "An order can't sit past the safety exit: it could only fill after the exit is hit.": "订单不能越过安全退出位:只有触及退出位后才会成交。",
+  "The safety exit must sit past the deepest order.": "安全退出位必须越过最远的订单。",
+  "eToro keeps the safety exit at least {pct}% from an order's price.": "eToro 让安全退出位与订单价格至少相距 {pct}%。",
+  "Take profit 1 must sit below the average entry.": "止盈 1 必须低于平均入场价。",
+  "Take profit 1 must sit above the average entry.": "止盈 1 必须高于平均入场价。",
+  "Drag a price on the right (⠿) to move it.": "拖动右侧的价格(⠿)来移动它。",
+  "Why?": "为什么?",
+  "Type it, or press the microphone and say it.": "输入,或按麦克风说出来。"
 }

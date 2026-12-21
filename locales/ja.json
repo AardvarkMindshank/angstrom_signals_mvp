@@ -5789,5 +5789,16 @@
   "Part {n} closed at {price}": "パート{n}を{price}で決済",
   "Avg": "平均",
   "plan": "計画",
-  "position": "ポジション"
+  "position": "ポジション",
+  "A price must be above zero.": "価格は0より大きくしてください。",
+  "An order can't sit below today's price: it would fill at once.": "注文を今日の価格より下に置くことはできません:すぐに約定します。",
+  "An order can't sit above today's price: it would fill at once.": "注文を今日の価格より上に置くことはできません:すぐに約定します。",
+  "An order can't sit past the safety exit: it could only fill after the exit is hit.": "注文をセーフティエグジットの先に置くことはできません:エグジット到達後にしか約定しません。",
+  "The safety exit must sit past the deepest order.": "セーフティエグジットは最も深い注文より先に置く必要があります。",
+  "eToro keeps the safety exit at least {pct}% from an order's price.": "eToroはセーフティエグジットを注文価格から少なくとも{pct}%離します。",
+  "Take profit 1 must sit below the average entry.": "利確1は平均エントリーより下に置く必要があります。",
+  "Take profit 1 must sit above the average entry.": "利確1は平均エントリーより上に置く必要があります。",
+  "Drag a price on the right (⠿) to move it.": "右側の価格(⠿)をドラッグして動かせます。",
+  "Why?": "理由は?",
+  "Type it, or press the microphone and say it.": "入力するか、マイクを押して話してください。"
 }
