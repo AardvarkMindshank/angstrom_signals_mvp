@@ -10,6 +10,8 @@ from __future__ import annotations
 import math
 from datetime import datetime, timedelta, timezone
 
+import pandas as pd
+
 import i18n
 
 # 🏦 What each platform can do, as the ticket needs it (trade.md section 6). Figures to be confirmed on each demo; the
@@ -219,6 +221,25 @@ def context(db, uid: str, key: str, lang: str = "en", demo: bool = False) -> dic
             except Exception:     # noqa: BLE001
                 pass
         lap("demo")
+        # 🎫 Held positions on the chart (Angus, 21 Dec 2026): the price since the first open position (real or demo),
+        # as on a trade's page in the Trade log
+        held_chart = None
+        opened = [str(h.get("opened_at"))[:10] for h in (account.get("holding") or []) + ((demo_state or {}).get("holding") or [])
+                  if h.get("opened_at")]
+        if opened:
+            first = min(opened)
+            try:
+                since = pd.Timestamp(first, tz="UTC") - pd.Timedelta(days=5)
+                src = frame
+                if src is None or src.index[0] > since:
+                    longer = pro.candles_with_indicators(db, asset_type, aid, "1D", "All")
+                    src = longer.get("frame") if not longer.get("error") else src
+                if src is not None:
+                    part = src[src.index >= since]
+                    held_chart = {"t": [str(i)[:10] for i in part.index], "c": [round(float(x), 8) for x in part["close"]], "first": first}
+            except Exception:     # noqa: BLE001
+                held_chart = None
+        lap("held")
         if demo_state is not None:
             e = PLATFORMS["etoro"]
             platforms.insert(0, {"code": "etoro_demo", "name": i18n.t("eToro demo"), "connected": bool(demo_state.get("connected")),
@@ -239,7 +260,7 @@ def context(db, uid: str, key: str, lang: str = "en", demo: bool = False) -> dic
                 "atr": ladder["atr"], "atr_week": _weekly_atr(frame) if frame is not None else None,
                 "regime": ladder.get("regime"), "regime_words": ladder.get("regime_words"), "swings": ladder.get("swings"),
                 "styles": ladder.get("styles"), "stop_beyond": ladder.get("stop_beyond"), "fib_sets": ladder.get("fib_sets"),
-                "fib_stop_beyond": ladder.get("fib_stop_beyond"), "chart": chart,
+                "fib_stop_beyond": ladder.get("fib_stop_beyond"), "chart": chart, "held_chart": held_chart,
                 "readings": {k: _num(fields.get(k)) for k in ("trend", "stretch", "flow", "atr_pct", "change_1d")},
                 "events": events, "timings": took, "account": account, "platforms": platforms, "demo": demo_state,
                 "risk_levels": RISK, "limits": LIMITS,
@@ -387,6 +408,14 @@ def move_demo(db, uid: str, key: str, position_id: int, stop: float) -> dict:
     kind_word, _, aid = key.partition("|")
     _, symbol = _names(db, "Crypto" if kind_word == "Crypto" else "Stock", aid, {})
     return etoro_demo.move_closer(uid, position_id, stop, symbol, _kind_of(key))
+
+
+def target_demo(db, uid: str, key: str, position_id: int, target: float | None) -> dict:
+    from service import etoro_demo
+
+    kind_word, _, aid = key.partition("|")
+    _, symbol = _names(db, "Crypto" if kind_word == "Crypto" else "Stock", aid, {})
+    return etoro_demo.set_target(uid, position_id, target, symbol, _kind_of(key))
 
 
 SNOOZE_DAYS = {"swing": (1, 3), "long": (7, 14)}

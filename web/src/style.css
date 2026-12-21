@@ -3967,3 +3967,9 @@ table.foldt tbody tr.sel td.pinr { --pinbg: var(--ang-field); }
 .axis.axisx { margin-right: 52px; }
 .tk-dragwhy { margin: 0; padding: 2px 12px; font-size: 12.5px; min-height: 22px; }
 .tk-dragwhy.bad { color: var(--bad); font-weight: 600; }
+.tk-held { gap: 4px; }
+.tk-heldbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.tk-heldbar .seg { width: fit-content; }
+.tk-held .tk-dragwhy { padding: 0; }
+.tk-drop p { margin: 0 0 8px; }
+.tk-held text { paint-order: stroke; stroke: var(--ang-surface); stroke-width: 4px; stroke-linejoin: round; }

@@ -701,6 +701,36 @@ def send_plan(user_id: str, plan: dict, price: float, symbol: str, kind: str | N
     return {"instrument": inst, "orders": out, "sent": sent, "live": ref}
 
 
+TARGET_GAP = 0.002          # a take profit at least 0.2% past today's price (security review, 21 Dec 2026)
+
+
+def set_target(user_id: str, position_id: int, target: float | None, symbol: str, kind: str | None = None) -> dict:
+    """Set, change or remove a demo position's take profit (Angus, 21 Dec 2026). It only ever closes the position in
+    profit, so any price on the profit side of today's (checked here against eToro's own position) is allowed; none
+    removes it."""
+    import tradelog
+
+    pos = next((p for p in portfolio(user_id)["positions"] if isinstance(p, dict)
+                and str(p.get("positionID")) == str(int(position_id))), None)
+    if not pos:
+        raise LabError("bad_position")
+    inst = instrument_for(user_id, symbol, kind)
+    if not inst or int(pos.get("instrumentID") or 0) != inst["id"]:
+        raise LabError("bad_position")                      # the position must be the asset the page is about
+    row = tradelog.etoro_open_positions([pos])[0]
+    cur, short = row["current_price"], row["direction"] == "short"
+    if target is None:
+        got = edit(user_id, int(position_id), {"clearTakeProfit": True, "instrumentId": pos.get("instrumentID"), "symbol": symbol})
+    else:
+        tp = _num(target, "target", 0)
+        gap = cur * TARGET_GAP if cur else 0                # a take profit a hair past the price would close it at once
+        if not cur or not tp or (short and not tp < cur - gap) or (not short and not tp > cur + gap):
+            raise LabError("target_side")
+        got = edit(user_id, int(position_id), {"takeProfitRate": tp, "instrumentId": pos.get("instrumentID"), "symbol": symbol})
+    _STATE.pop((user_id, str(symbol).upper(), kind), None)
+    return got
+
+
 def move_closer(user_id: str, position_id: int, stop: float, symbol: str, kind: str | None = None) -> dict:
     """Move a demo position's safety exit closer, never further away (checked here against eToro's own position and
     its current price, whatever the page sent)."""

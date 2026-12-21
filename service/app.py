@@ -1415,6 +1415,20 @@ def trade_demo_move(position_id: int, ask: TicketMove, who: Member = Depends(mem
     return _lab(lambda lab: trade_ticket.move_demo(who.db, who.id, ask.key, position_id, ask.stop))
 
 
+class TicketTarget(BaseModel):
+    key: str = Field(..., max_length=90, pattern=r"^(Crypto|Stock)\|[A-Za-z0-9.=^_-]{1,40}$")
+    target: float | None = Field(None, gt=0, allow_inf_nan=False)       # none: remove the take profit
+
+
+@app.post("/trade/demo/target/{position_id}")
+def trade_demo_target(position_id: int, ask: TicketTarget, who: Member = Depends(member)):
+    """🧪 Set, change or remove a demo position's take profit (on the profit side of today's price; checked here)."""
+    _demo_trader(who)
+    from service import trade_ticket
+
+    return _lab(lambda lab: trade_ticket.target_demo(who.db, who.id, ask.key, position_id, ask.target))
+
+
 @app.get("/ladder")
 def ladder(key: str = Query(..., max_length=90), interval: str = Query("1D", max_length=4), range: str = Query("3M", max_length=4),
            who: Member = Depends(member)):
