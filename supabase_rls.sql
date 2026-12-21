@@ -92,7 +92,11 @@ create policy "users update own profile" on public.profiles
     using (auth.uid() = user_id)
     with check (auth.uid() = user_id);
 
-grant select, insert, update on public.profiles to authenticated;
+grant insert, update on public.profiles to authenticated;
+-- Other members read only these columns (the country stays private: sql/2027-02-11_profiles_country_private.sql).
+-- A column added later stays hidden until it is added here and in that file.
+revoke select on public.profiles from authenticated;
+grant select (user_id, display_name, bio, avatar_url, updated_at, role, social_score) on public.profiles to authenticated;
 
 -- Social score starts at 0. A signed-in session cannot change it.
 -- claim_invite_points is the only writer, and only when someone invited joins.

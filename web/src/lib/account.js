@@ -78,12 +78,17 @@ export async function settleZone() {
 
 export async function profile() {
   const id = await uid();
-  try { return (must(await supabase.from("profiles").select("*").eq("user_id", id).limit(1)) || [])[0] || {}; } catch (e) { return {}; }
+  // Your own full row (with your country) comes through my_profile(): other members can't read the country column.
+  if (!id) return {};
+  try { const r = must(await supabase.rpc("my_profile")); return (Array.isArray(r) ? r[0] : r) || {}; } catch (e) { return {}; }
 }
 
 export async function saveProfile(updates) {
   const id = await uid();
-  must(await supabase.from("profiles").upsert({ user_id: id, updated_at: new Date().toISOString(), ...updates }));
+  const { country, ...rest } = updates;
+  must(await supabase.from("profiles").upsert({ user_id: id, updated_at: new Date().toISOString(), ...rest }));
+  // The country is saved through its own function (sql/2027-02-11_profiles_country_private.sql).
+  if ("country" in updates) must(await supabase.rpc("save_my_country", { p_country: country ? String(country).toUpperCase() : null }));
 }
 
 // A profile photo, made 512 px square-ish JPEG in the browser first, into the same storage the classic app uses.
