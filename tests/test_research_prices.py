@@ -35,3 +35,10 @@ def test_never_past_holdout():
 def test_hourly_floor():
     h = rp.history(COIN, "1h", fetch=_fake, start_floor=rp.HOURLY_FROM)
     assert h.index.min() == pd.Timestamp("2021-01-01", tz="UTC")
+
+
+def test_empty_history_writes_nothing(tmp_path):
+    empty = rp.history({"last_day": "2019-05-01", "segments": [{"from": "2018-03-01", "pair": "OLDUSDT", "ratio": 1.0}]},
+                       "1h", fetch=_fake, start_floor=rp.HOURLY_FROM)
+    assert empty.empty
+    assert rp.write(empty, tmp_path / "x.csv.gz", "%Y") == {"rows": 0}

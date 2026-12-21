@@ -90,6 +90,8 @@ def sha256(path: Path) -> str:
 
 def write(frame: pd.DataFrame, path: Path, fmt: str) -> dict:
     path.parent.mkdir(parents=True, exist_ok=True)
+    if frame.empty:
+        return {"rows": 0}                                 # e.g. a coin delisted before hourly candles start
     f = frame.copy()
     f.index = f.index.tz_convert(None).strftime(fmt)
     f.index.name = "time"
