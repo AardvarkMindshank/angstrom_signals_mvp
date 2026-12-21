@@ -64,7 +64,8 @@ def context_at(frame: pd.DataFrame, kind: str, day: pd.Timestamp, asset_id: str,
 
 
 def daily_answers(doc: dict, frame: pd.DataFrame, kind: str, asset_id: str, *, start=None,
-                  subjects: dict | None = None, warmup: int = 60, history=None) -> list[tuple[str, str]]:
+                  subjects: dict | None = None, warmup: int = 60, history=None,
+                  direction: str = "long") -> list[tuple[str, str]]:
     """[(YYYY-MM-DD, answer)] for every finished day from `start` (default: after `warmup` bars).
     frame: daily bars with indicators (scoring.calculate_indicators). subjects: (kind, id) -> such a frame, for
     lines pinned to another asset."""
@@ -72,7 +73,7 @@ def daily_answers(doc: dict, frame: pd.DataFrame, kind: str, asset_id: str, *, s
     import signal_groups as sg
 
     subjects = subjects or {}
-    doc = sg.settings.plain_for_asset(doc, "set", kind, asset_id)      # default chart, long (19 Dec 2026)
+    doc = sg.settings.plain_for_asset(doc, "set", kind, asset_id, direction=direction)   # default chart (19 Dec 2026)
     index = frame.index
     first = index[min(warmup, len(index) - 1)] if start is None else pd.Timestamp(start)
     if first.tzinfo is None and index.tz is not None:
