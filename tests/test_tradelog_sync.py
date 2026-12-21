@@ -175,3 +175,23 @@ def test_snapshots_skip_copied_trades_and_read_every_page():
     assert made == 6 and {r["round_trip_id"] for r in db.tables["trade_snapshots"]} == {1, 2, 3}
     rows = sync._pages(lambda: db.table("trade_round_trips").select("id"), page=2)
     assert len(rows) == 4                                       # read past a full first page
+
+
+def test_a_share_on_another_exchange_links_when_marketnavi_follows_that_symbol():
+    """Siemens (SIE.DE) and Mandatum (MANTA.HE): linked to MarketNavi's own page when it follows that very symbol."""
+    import tradelog_sync as tsync
+
+    class Q:
+        def __init__(self, data): self.data = data
+        def select(self, *a): return self
+        def in_(self, col, vals): self.data = [r for r in self.data if r["asset_key"] in vals]; return self
+        def execute(self): return self
+
+    class DB:
+        def table(self, name):
+            return Q([] if name == "crypto_universe" else [{"asset_key": "Stock|SIE.DE"}])
+
+    inst = {1: {"symbolFull": "SIE.DE", "instrumentTypeID": 5}, 2: {"symbolFull": "NESN.ZU", "instrumentTypeID": 5},
+            3: {"symbolFull": "SCCO", "instrumentTypeID": 5}}
+    out = tsync.asset_keys_for(DB(), inst, {5: "Stocks"})
+    assert out == {("stocks", "SIE.DE"): "Stock|SIE.DE", ("stocks", "SCCO"): "Stock|SCCO"}

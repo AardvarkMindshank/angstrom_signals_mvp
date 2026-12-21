@@ -129,12 +129,24 @@ def asset_keys_for(supabase, instruments: dict, types: dict) -> dict:
                 coins[sym] = (r["coin_id"], r.get("rank") or 10**9)
     except Exception:
         coins = {}
+    # a share listed outside the US carries its exchange (SIE.DE, MANTA.HE): linked only when MarketNavi follows that
+    # very symbol, so an exchange ending eToro writes differently from Yahoo never makes an empty page (21 Dec 2026)
+    dotted = {str(i.get("symbolFull") or "").upper() for i in instruments.values() if "." in str(i.get("symbolFull") or "")}
+    known = set()
+    if dotted:
+        try:
+            known = {r["asset_key"] for r in supabase.table("asset_market").select("asset_key")
+                     .in_("asset_key", [f"Stock|{d}" for d in sorted(dotted)]).execute().data or []}
+        except Exception:
+            known = set()
     for info in instruments.values():
         symbol = str(info.get("symbolFull") or "").upper()
         cls = tradelog.asset_class_of(types.get(int(info.get("instrumentTypeID") or -1), ""))
         if cls == "crypto" and symbol in coins:
             out[(cls, symbol)] = f"Crypto|{coins[symbol][0]}"
         elif cls in ("stocks", "etfs") and symbol and symbol.replace("-", "").isalnum():
+            out[(cls, symbol)] = f"Stock|{symbol}"
+        elif cls in ("stocks", "etfs") and f"Stock|{symbol}" in known:
             out[(cls, symbol)] = f"Stock|{symbol}"
         elif cls in ("commodities", "currencies"):       # Commodities and Forex (9 Dec 2026): the list's ticker
             ticker = cf_markets.etoro_ticker(cls, symbol, info.get("instrumentDisplayName") or "")
