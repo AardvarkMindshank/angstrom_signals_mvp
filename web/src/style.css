@@ -3950,3 +3950,10 @@ table.foldt tbody tr.sel td.pinr { --pinbg: var(--ang-field); }
 .tk-bars button:focus-visible { outline: 2px solid var(--gold); border-radius: 4px; }
 .tdvsh .m { margin-left: 0; }
 .tdvsfig > div { grid-template-rows: auto auto auto; }
+
+/* The Manage view is one column: the full page width, as every page (Angus, 21 Dec 2026) */
+.tk-wrap.one { grid-template-columns: minmax(0, 1fr); }
+.tk-levels { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; }
+.tk-levels span { display: inline-flex; align-items: center; gap: 6px; }
+.tk-levels b { font-weight: 600; color: var(--ang-text); font-variant-numeric: tabular-nums; }
+.tk-levels .dotk { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }

@@ -5435,11 +5435,8 @@
   "No safety exit": "Không có điểm thoát an toàn",
   "Some of these positions have no safety exit: their whole value is at risk": "Một số vị thế không có điểm thoát an toàn: toàn bộ giá trị của chúng đang rủi ro",
   "{n} of {all} without a safety exit": "{n}/{all} không có điểm thoát an toàn",
-  "Avg": "TB",
   "Daily price with the plan's orders, safety exit and take profit": "Giá ngày với các lệnh, điểm thoát an toàn và chốt lời của kế hoạch",
   "Take profit 1": "Chốt lời 1",
-  "position": "vị thế",
-  "plan": "kế hoạch",
   "Your average": "Giá trung bình của bạn",
   "strong": "mạnh",
   "firm": "vững",
@@ -5796,5 +5793,7 @@
   "Plan not kept": "Không giữ kế hoạch",
   "Average result in R, closed plans only: a pattern, not proof.": "Kết quả trung bình theo R, chỉ các kế hoạch đã đóng: một xu hướng, không phải bằng chứng.",
   "Kept against not kept, in R, shows once there are 20 closed plans of each ({a} and {b} so far).": "Giữ so với không giữ, theo R, hiện khi mỗi bên có 20 kế hoạch đã đóng (hiện có {a} và {b}).",
-  "Part {n} closed at {price}": "Phần {n} đóng tại {price}"
+  "Part {n} closed at {price}": "Phần {n} đóng tại {price}",
+  "(above the chart)": "(phía trên biểu đồ)",
+  "(below the chart)": "(phía dưới biểu đồ)"
 }

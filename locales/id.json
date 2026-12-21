@@ -5435,11 +5435,8 @@
   "No safety exit": "Tanpa exit pengaman",
   "Some of these positions have no safety exit: their whole value is at risk": "Beberapa posisi ini tidak punya exit pengaman: seluruh nilainya berisiko",
   "{n} of {all} without a safety exit": "{n} dari {all} tanpa exit pengaman",
-  "Avg": "Rata",
   "Daily price with the plan's orders, safety exit and take profit": "Harga harian dengan order, exit pengaman, dan take profit dari rencana",
   "Take profit 1": "Take profit 1",
-  "position": "posisi",
-  "plan": "rencana",
   "Your average": "Rata-rata Anda",
   "strong": "kuat",
   "firm": "mantap",
@@ -5796,5 +5793,7 @@
   "Plan not kept": "Rencana tidak dipatuhi",
   "Average result in R, closed plans only: a pattern, not proof.": "Hasil rata-rata dalam R, hanya rencana yang ditutup: sebuah pola, bukan bukti.",
   "Kept against not kept, in R, shows once there are 20 closed plans of each ({a} and {b} so far).": "Dipatuhi vs tidak, dalam R, muncul setelah ada 20 rencana ditutup di tiap sisi ({a} dan {b} sejauh ini).",
-  "Part {n} closed at {price}": "Bagian {n} ditutup di {price}"
+  "Part {n} closed at {price}": "Bagian {n} ditutup di {price}",
+  "(above the chart)": "(di atas grafik)",
+  "(below the chart)": "(di bawah grafik)"
 }

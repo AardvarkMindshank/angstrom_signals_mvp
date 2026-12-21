@@ -5435,11 +5435,8 @@
   "No safety exit": "无安全退出位",
   "Some of these positions have no safety exit: their whole value is at risk": "其中一些仓位没有安全退出位：其全部价值都有风险",
   "{n} of {all} without a safety exit": "{all} 个中 {n} 个没有安全退出位",
-  "Avg": "均价",
   "Daily price with the plan's orders, safety exit and take profit": "带有计划订单、安全退出位和止盈的日线价格",
   "Take profit 1": "止盈 1",
-  "position": "持仓",
-  "plan": "计划",
   "Your average": "你的均价",
   "strong": "强",
   "firm": "稳",
@@ -5796,5 +5793,7 @@
   "Plan not kept": "未遵守计划",
   "Average result in R, closed plans only: a pattern, not proof.": "以 R 计的平均结果,仅限已平仓计划:是一种规律,不是证明。",
   "Kept against not kept, in R, shows once there are 20 closed plans of each ({a} and {b} so far).": "遵守与未遵守的 R 对比,在两边各有 20 个已平仓计划时显示(目前 {a} 和 {b})。",
-  "Part {n} closed at {price}": "第 {n} 部分平仓于 {price}"
+  "Part {n} closed at {price}": "第 {n} 部分平仓于 {price}",
+  "(above the chart)": "(在图表上方)",
+  "(below the chart)": "(在图表下方)"
 }

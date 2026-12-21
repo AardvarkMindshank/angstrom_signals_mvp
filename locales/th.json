@@ -5435,11 +5435,8 @@
   "No safety exit": "ไม่มีจุดออกปลอดภัย",
   "Some of these positions have no safety exit: their whole value is at risk": "บางสถานะไม่มีจุดออกปลอดภัย: มูลค่าทั้งหมดมีความเสี่ยง",
   "{n} of {all} without a safety exit": "{n} จาก {all} ไม่มีจุดออกปลอดภัย",
-  "Avg": "เฉลี่ย",
   "Daily price with the plan's orders, safety exit and take profit": "ราคารายวันพร้อมคำสั่ง จุดออกปลอดภัย และจุดทำกำไรของแผน",
   "Take profit 1": "จุดทำกำไร 1",
-  "position": "สถานะ",
-  "plan": "แผน",
   "Your average": "ราคาเฉลี่ยของคุณ",
   "strong": "แข็งแรง",
   "firm": "มั่นคง",
@@ -5796,5 +5793,7 @@
   "Plan not kept": "ไม่ได้ทำตามแผน",
   "Average result in R, closed plans only: a pattern, not proof.": "ผลลัพธ์เฉลี่ยเป็น R เฉพาะแผนที่ปิดแล้ว: เป็นแนวโน้ม ไม่ใช่ข้อพิสูจน์",
   "Kept against not kept, in R, shows once there are 20 closed plans of each ({a} and {b} so far).": "ทำตามเทียบกับไม่ทำตาม เป็น R จะแสดงเมื่อมีแผนที่ปิดแล้วฝั่งละ 20 แผน (ตอนนี้ {a} และ {b})",
-  "Part {n} closed at {price}": "ส่วนที่ {n} ปิดที่ {price}"
+  "Part {n} closed at {price}": "ส่วนที่ {n} ปิดที่ {price}",
+  "(above the chart)": "(อยู่เหนือกราฟ)",
+  "(below the chart)": "(อยู่ใต้กราฟ)"
 }

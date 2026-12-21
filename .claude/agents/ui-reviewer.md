@@ -28,6 +28,13 @@ iPhone check (Angus reads everything on an iPhone; a narrow desktop window is no
   - Tap targets at least 44 px.
 - Look at the full-page iPhone screenshots yourself, top to bottom, and list anything cramped, cut off, wasted (a whole
   line holding one small item) or hard to read. Alignment that measures right but reads badly is still a FAIL.
+- Desktop too (21 Dec 2026: the ticket's Manage view sat in two-thirds of the page with an empty column beside it,
+  and a chart's "Now" label ran off its right edge; no review rendered them): render every changed page at 1440x900
+  with realistic data (several orders close together, a price far from the average, long labels) and
+  - measure the content's width against another page's (Watchlists or Journal): a narrower page, or an empty grid
+    column, is a FAIL;
+  - check every SVG/chart label: none may leave the chart's box or sit on another label or on the line it describes;
+  - look at the screenshot yourself and say whether it reads well, not only whether it measures right.
 - Say in the report which devices you rendered and attach the screenshot paths. "Ready" without this section is not
   a review (18 Dec 2026: a "Ready" passed a page whose reading names were cut off on Angus's iPhone).
 

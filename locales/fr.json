@@ -5435,11 +5435,8 @@
   "No safety exit": "Aucune sortie de sécurité",
   "Some of these positions have no safety exit: their whole value is at risk": "Certaines de ces positions n'ont pas de sortie de sécurité : toute leur valeur est à risque",
   "{n} of {all} without a safety exit": "{n} sur {all} sans sortie de sécurité",
-  "Avg": "Moy.",
   "Daily price with the plan's orders, safety exit and take profit": "Cours journalier avec les ordres, la sortie de sécurité et le take profit du plan",
   "Take profit 1": "Take profit 1",
-  "position": "position",
-  "plan": "plan",
   "Your average": "Votre moyenne",
   "strong": "fort",
   "firm": "ferme",
@@ -5796,5 +5793,7 @@
   "Plan not kept": "Plan non respecté",
   "Average result in R, closed plans only: a pattern, not proof.": "Résultat moyen en R, plans clôturés seulement : une tendance, pas une preuve.",
   "Kept against not kept, in R, shows once there are 20 closed plans of each ({a} and {b} so far).": "Respecté contre non respecté, en R, s'affiche à partir de 20 plans clôturés de chaque côté ({a} et {b} pour l'instant).",
-  "Part {n} closed at {price}": "Partie {n} clôturée à {price}"
+  "Part {n} closed at {price}": "Partie {n} clôturée à {price}",
+  "(above the chart)": "(au-dessus du graphique)",
+  "(below the chart)": "(en dessous du graphique)"
 }

@@ -5435,11 +5435,8 @@
   "No safety exit": "Güvenlik çıkışı yok",
   "Some of these positions have no safety exit: their whole value is at risk": "Bu pozisyonların bazılarında güvenlik çıkışı yok: tüm değerleri risk altında",
   "{n} of {all} without a safety exit": "{all} içinden {n} tanesinde güvenlik çıkışı yok",
-  "Avg": "Ort.",
   "Daily price with the plan's orders, safety exit and take profit": "Planın emirleri, güvenlik çıkışı ve kâr al seviyesiyle günlük fiyat",
   "Take profit 1": "Kâr al 1",
-  "position": "pozisyon",
-  "plan": "plan",
   "Your average": "Ortalamanız",
   "strong": "güçlü",
   "firm": "sağlam",
@@ -5796,5 +5793,7 @@
   "Plan not kept": "Plana uyulmadı",
   "Average result in R, closed plans only: a pattern, not proof.": "R cinsinden ortalama sonuç, yalnızca kapanan planlar: bir eğilim, kanıt değil.",
   "Kept against not kept, in R, shows once there are 20 closed plans of each ({a} and {b} so far).": "Uyulan ve uyulmayan, R cinsinden, her iki tarafta 20 kapanan plan olunca görünür (şimdilik {a} ve {b}).",
-  "Part {n} closed at {price}": "{n}. parça {price} seviyesinden kapandı"
+  "Part {n} closed at {price}": "{n}. parça {price} seviyesinden kapandı",
+  "(above the chart)": "(grafiğin üstünde)",
+  "(below the chart)": "(grafiğin altında)"
 }

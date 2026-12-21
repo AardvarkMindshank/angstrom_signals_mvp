@@ -5435,11 +5435,8 @@
   "No safety exit": "안전 청산선 없음",
   "Some of these positions have no safety exit: their whole value is at risk": "일부 포지션에 안전 청산선이 없습니다: 그 전체 가치가 위험합니다",
   "{n} of {all} without a safety exit": "{all}개 중 {n}개 안전 청산선 없음",
-  "Avg": "평균",
   "Daily price with the plan's orders, safety exit and take profit": "계획의 주문, 안전 청산선, 익절을 표시한 일간 가격",
   "Take profit 1": "익절 1",
-  "position": "포지션",
-  "plan": "계획",
   "Your average": "내 평균",
   "strong": "강함",
   "firm": "견고함",
@@ -5796,5 +5793,7 @@
   "Plan not kept": "계획 미준수",
   "Average result in R, closed plans only: a pattern, not proof.": "R 기준 평균 결과, 청산된 계획만: 경향일 뿐 증거는 아닙니다.",
   "Kept against not kept, in R, shows once there are 20 closed plans of each ({a} and {b} so far).": "준수 대 미준수(R 기준)는 양쪽에 청산된 계획이 20개씩 모이면 표시됩니다(현재 {a}개와 {b}개).",
-  "Part {n} closed at {price}": "{n}번째 부분 {price}에 청산"
+  "Part {n} closed at {price}": "{n}번째 부분 {price}에 청산",
+  "(above the chart)": "(차트 위)",
+  "(below the chart)": "(차트 아래)"
 }

@@ -5435,11 +5435,8 @@
   "No safety exit": "セーフティエグジットなし",
   "Some of these positions have no safety exit: their whole value is at risk": "一部のポジションにセーフティエグジットがありません：その全額がリスクにさらされています",
   "{n} of {all} without a safety exit": "{all}件中{n}件はセーフティエグジットなし",
-  "Avg": "平均",
   "Daily price with the plan's orders, safety exit and take profit": "計画の注文・セーフティエグジット・利確を描いた日足価格",
   "Take profit 1": "利確1",
-  "position": "ポジション",
-  "plan": "計画",
   "Your average": "あなたの平均",
   "strong": "強い",
   "firm": "しっかり",
@@ -5796,5 +5793,7 @@
   "Plan not kept": "プラン未遵守",
   "Average result in R, closed plans only: a pattern, not proof.": "Rでの平均結果(決済済みプランのみ):傾向であって証明ではありません。",
   "Kept against not kept, in R, shows once there are 20 closed plans of each ({a} and {b} so far).": "遵守と未遵守のRでの比較は、それぞれ20件の決済済みプランがそろうと表示されます(現在{a}件と{b}件)。",
-  "Part {n} closed at {price}": "パート{n}を{price}で決済"
+  "Part {n} closed at {price}": "パート{n}を{price}で決済",
+  "(above the chart)": "(チャートの上)",
+  "(below the chart)": "(チャートの下)"
 }

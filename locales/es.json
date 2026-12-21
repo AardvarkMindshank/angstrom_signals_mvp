@@ -5435,11 +5435,8 @@
   "No safety exit": "Sin salida de seguridad",
   "Some of these positions have no safety exit: their whole value is at risk": "Algunas de estas posiciones no tienen salida de seguridad: todo su valor está en riesgo",
   "{n} of {all} without a safety exit": "{n} de {all} sin salida de seguridad",
-  "Avg": "Media",
   "Daily price with the plan's orders, safety exit and take profit": "Precio diario con las órdenes, la salida de seguridad y el take profit del plan",
   "Take profit 1": "Take profit 1",
-  "position": "posición",
-  "plan": "plan",
   "Your average": "Tu media",
   "strong": "fuerte",
   "firm": "firme",
@@ -5796,5 +5793,7 @@
   "Plan not kept": "Plan no cumplido",
   "Average result in R, closed plans only: a pattern, not proof.": "Resultado medio en R, solo planes cerrados: un patrón, no una prueba.",
   "Kept against not kept, in R, shows once there are 20 closed plans of each ({a} and {b} so far).": "Cumplido frente a no cumplido, en R, aparece con 20 planes cerrados de cada lado ({a} y {b} por ahora).",
-  "Part {n} closed at {price}": "Parte {n} cerrada a {price}"
+  "Part {n} closed at {price}": "Parte {n} cerrada a {price}",
+  "(above the chart)": "(por encima del gráfico)",
+  "(below the chart)": "(por debajo del gráfico)"
 }
