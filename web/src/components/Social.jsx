@@ -18,6 +18,8 @@ import { openMemberCard } from "./MemberCard.jsx";
 import { useUnread, seen, lastLooked, since } from "../lib/unread.js";
 import { CF, marketOfKey } from "../lib/markets.js";
 import Rich from "./Rich.jsx";
+import { TradeLine } from "./TradeShare.jsx";
+import { useLogos } from "./Fold.jsx";
 import { Suggest, Preview } from "./MentionHelp.jsx";
 
 // 🔴 A count on a tab or filter, coloured by the most personal thing in it: red private, gold community, teal general.
@@ -59,7 +61,7 @@ export default function Social({ visible }) {
 function Comments({ visible }) {
   const [rows, setRows] = useState(null);
   // The kinds shown: any mix of them, each switched on or off by its chip (10 Dec 2026); "All" switches every kind on.
-  const KINDS = ["crypto", "equity", "commodity", "forex", "mood", "tides", "crew"];
+  const KINDS = ["crypto", "equity", "commodity", "forex", "mood", "tides", "trades", "crew"];
   const [picked, setPicked] = useState(KINDS);
   const [names, setNames] = useState({});
   const [keys, setKeys] = useState([]);
@@ -77,7 +79,10 @@ function Comments({ visible }) {
     window.addEventListener("mn:prefs", prefs);             // changed on a member card (9 Dec 2026)
     return () => window.removeEventListener("mn:prefs", prefs);
   }, []);
-  const load = () => keys.length && Promise.all([social.stream(keys), replies()]).then(([r, rs]) => {
+  // 📣 shared trades show whatever the asset (QA: not only your watchlist's): the last 12 hours of every asset, trades only
+  const load = () => keys.length && Promise.all([social.stream(keys), replies(), social.trades()]).then(([mine, rs, everyone]) => {
+    const seenIds = new Set(mine.map((x) => x.id));
+    const r = [...mine, ...(everyone || []).filter((x) => x.trade && !seenIds.has(x.id))];
     const by = {}; rs.forEach((x) => { (by[x.comment_id] = by[x.comment_id] || []).push(x); });
     Object.values(by).forEach((l) => l.sort((a, b) => String(a.created_at).localeCompare(String(b.created_at))));
     setReps(by);
@@ -92,7 +97,7 @@ function Comments({ visible }) {
   const fresh = (n) => !!looked && [n, ...(reps[n.id] || [])].some((x) => !x.mine && x.created_at > since(looked, "comments"));
   const label = (k) => (k === "Mood|crypto" ? T("Crypto market") : k === "Mood|stock" ? T("Stock market") : k === "Tides|macro" ? T("Tides") : names[k] || k.split("|")[1]);
   // What a comment is about: one of the four markets, the two market moods (the Market sentiment page) or the Tides.
-  const topicOf = (k) => (/^Mood\|/.test(k) ? "mood" : /^Tides\|/.test(k) ? "tides" : marketOfKey(k));
+  const topicOf = (k, r) => (r && r.trade ? "trades" : /^Mood\|/.test(k) ? "mood" : /^Tides\|/.test(k) ? "tides" : marketOfKey(k));
   const isCrew = (r) => !!crew[String(r.author_id)];
   // A comment shows when its topic's chip is on; a crew post also needs Crew on. Crew alone (no topic on) shows just
   // the crew's posts. With every chip on, the setting to hide the crew still applies.
@@ -101,11 +106,12 @@ function Comments({ visible }) {
   const shown = (rows || []).filter((r) => {
     if (all) return !(hideCrew && isCrew(r));
     if (!topics.length) return picked.includes("crew") && isCrew(r);
-    return topics.includes(topicOf(r.asset_key)) && (!isCrew(r) || picked.includes("crew"));
+    return topics.includes(topicOf(r.asset_key, r)) && (!isCrew(r) || picked.includes("crew"));
   });
-  const CHIPS = [["crypto", T("Crypto")], ["equity", T("Equities")], ["commodity", T("Commodities")], ["forex", T("Forex")], ["mood", T("Market sentiment")], ["tides", T("Tides")], ["crew", T("Crew")]];
+  const CHIPS = [["crypto", T("Crypto")], ["equity", T("Equities")], ["commodity", T("Commodities")], ["forex", T("Forex")], ["mood", T("Market sentiment")], ["tides", T("Tides")], ["trades", T("Trades")], ["crew", T("Crew")]];
   const flip = (k) => setPicked((p) => (p.includes(k) ? (p.length > 1 ? p.filter((x) => x !== k) : p) : [...p, k]));   // one stays on
   const act = async (fn) => { try { await fn(); } catch (e) { /* the row rules said no */ } load(); };
+  const logos = useLogos(shown.filter((r) => r.trade).map((r) => r.trade.key));   // 📣 shared trades show the asset's logo
   const [groups, setGroups] = useState([]);
   useEffect(() => { if (visible) social.communities().then(setGroups); }, [visible]);
   const person = { groups, regroup: () => social.communities().then(setGroups) };
@@ -116,12 +122,12 @@ function Comments({ visible }) {
         {CHIPS.map(([k, l]) => <button key={k} type="button" className={picked.includes(k) ? "on" : ""} aria-pressed={picked.includes(k)} onClick={() => flip(k)}>{l}</button>)}
       </div>
       <p className="sub" style={{ margin: "4px 0 10px" }}>{T("Members' comments on your watchlist, the markets and the Tides from the last 12 hours. Earlier ones stay on each asset's Community tab, marked with the reading they were about. Open an asset's Community tab to add yours.")} {T("Crew posts are written by AI from the app's readings; hide them, or show them again, in Settings › Chat & communities.")}
-        {hideCrew && <> <ShowCrew /></>}</p>
+        {" "}{T("Trades: shared automatically, % only. Not advice.")}{hideCrew && <> <ShowCrew /></>}</p>
       {rows === null ? <p className="sub">{T("Loading…")}</p> : !shown.length ? <p className="sub">{T("No comments on the current readings.")}</p> : (
         <ol className="comments compact">
           {shown.map((n) => (
             <li key={n.id}>
-              <Note n={n} kind="comment" act={act} person={person} onReply={(t) => act(() => postReply(n.id, t))} fresh={fresh(n) ? "general" : ""}
+              <Note n={n} kind="comment" act={act} person={person} logos={logos} onReply={(t) => act(() => postReply(n.id, t))} fresh={fresh(n) ? "general" : ""}
                 head={n.asset_key.includes("|") && /^(Crypto|Stock)/.test(n.asset_key) ? <a className="tag" href={assetHref(n.asset_key, "community")}>{label(n.asset_key)}</a> : /^Tides\|/.test(n.asset_key) ? <a className="tag" href="#tides">{label(n.asset_key)}</a> : <span className="tag">{label(n.asset_key)}</span>} />
               {(reps[n.id] || []).map((r) => <div key={r.id} className="reply"><Note n={r} kind="reply" act={act} person={person} reply /></div>)}
             </li>
@@ -302,7 +308,7 @@ function Chat({ visible }) {
   );
 }
 
-function Note({ n, kind, act, head, person: who, reply, onReply, fresh }) {
+function Note({ n, kind, act, head, person: who, reply, onReply, fresh, logos }) {
   let person = who;
   const v = n.my_vote == null ? 0 : +n.my_vote;
   const [reporting, setReporting] = useState(false);
@@ -320,13 +326,13 @@ function Note({ n, kind, act, head, person: who, reply, onReply, fresh }) {
         : <span className="cav" aria-hidden="true">{n.avatar_url ? <img src={n.avatar_url} alt="" /> : String(n.author_name || "M").slice(0, 1)}</span>}
       <div style={{ flex: 1, minWidth: 0 }}>
         <div className="chead"><b>{n.author_name || T("Member")}</b>{crewKey ? <CrewBadge /> : <><FounderBadge id={n.author_id} />{n.social_score != null && <Score n={n.social_score} />}</>}{head}{fresh && <i className={"udot " + fresh} title={T("New since you last looked")} />}<span className="m">{ago(n.created_at)}</span></div>
-        <div className="cbody"><Rich text={n.body} at={n.created_at} /></div>
+        <div className="cbody">{n.trade ? <TradeLine t={n.trade} logo={logos && logos[n.trade.key]} /> : <Rich text={n.body} at={n.created_at} />}</div>
         <div className="cacts">
           <button type="button" className={"linkish" + (v === 1 ? " on" : "")} onClick={() => act(() => thumb(v === 1 ? 0 : 1))} aria-label={T("Thumbs up")}><Icon n="thumbs-up" size={15} /> {+n.thumbs_up || 0}</button>
           <button type="button" className={"linkish" + (v === -1 ? " on" : "")} onClick={() => act(() => thumb(v === -1 ? 0 : -1))} aria-label={T("Thumbs down")}><Icon n="thumbs-down" size={15} /> {+n.thumbs_down || 0}</button>
           {n.responded_score != null && kind === "comment" && <span className="m">{T("at a sentiment of {s}", { s: signed(n.responded_score) })}</span>}
           {onReply && <button type="button" className={"linkish" + (replying ? " on" : "")} onClick={() => setReplying(!replying)} title={T("Reply")} aria-label={T("Reply")} aria-expanded={replying}><Icon n="reply" size={15} /></button>}
-          {n.mine && <ConfirmButton title={T("Delete")} onYes={() => act(del, n.id)}><Icon n="trash" size={15} /></ConfirmButton>}
+          {n.mine && !n.trade && <ConfirmButton title={T("Delete")} onYes={() => act(del, n.id)}><Icon n="trash" size={15} /></ConfirmButton>}
           {!n.mine && crewKey && admin && <ConfirmButton title={T("Delete")} onYes={() => act(() => removeCrewPost(kind, n.id), n.id)}><Icon n="trash" size={15} /></ConfirmButton>}
           {!n.mine && <ReportButton onOpen={() => { setReporting(true); setInviting(false); }} />}
           {person && !n.mine && n.author_id && (

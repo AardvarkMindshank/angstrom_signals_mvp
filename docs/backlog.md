@@ -2,6 +2,17 @@
 
 Agreed work that is not built yet, so nothing gets forgotten between sessions. Newest first.
 
+## Share my trades: to confirm (built 21 Dec 2026, trader and security reviews)
+- On the eToro demo (needs Angus's two-step sign-in), close part of a position and record which piece keeps the id and
+  which gets a new one, and whether `openDateTime` (open positions) and `openTimestamp` (history) match to the minute.
+  tradelog_share.py links pieces by asset, direction and open minute; confirm, then add the confirmed shape as a test.
+- On a real leveraged eToro trade held overnight, check whether `netProfit` already takes off the overnight fees
+  (`fees`). Until then the card says "on money in", not "after costs".
+- Before MarketNavi places real trades (the order service, docs/design/trade.md), mark them and leave them out of
+  shared trades (compliance review), and get the lawyer's sign-off before sharing opens beyond the beta.
+- Known limits: two eToro positions in one asset and direction opened in the same minute count as one; a spot
+  "bought more" post carries the sync's hour (the buy time isn't kept per lot); a withdrawal to a wallet posts nothing.
+
 ## PARKED: Edge Watch, continuous re-testing of Sets for George (Angus, 20 Dec 2026)
 Brief and review findings: docs/research/edge_watch_brief_2026-12-20.md. Parked until after positions, Trade and
 George; bear it in mind now: the trade ticket and George's ideas should record the Set and its status behind each

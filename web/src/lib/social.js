@@ -11,6 +11,11 @@ export async function stream(keys) {
   try { return must(await supabase.rpc("sentiment_comments", { asset_keys: keys })) || []; } catch (e) { return []; }
 }
 
+// 📣 Shared trades of the last 12 hours, every asset (sql/2027-02-10_share_trades.sql); none before that SQL is run.
+export async function trades() {
+  try { return must(await supabase.rpc("shared_trades")) || []; } catch (e) { return []; }
+}
+
 // The chat, 60 conversations at a time (8 Dec 2026): `before` gives the ones before a time (scrolling back), `search`
 // only those with a message containing the words (2+ letters), across the whole history. Falls back to the newest 60
 // before sql/2027-01-16_chat_history.sql is run.

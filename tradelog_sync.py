@@ -210,8 +210,9 @@ def _upsert_trips(supabase, rows: list[dict]) -> None:
                 level += 1
 
 
-def _save_open(supabase, conn: dict, portfolio: dict, rows: list[dict], now: datetime) -> None:
-    """Replace this connection's open positions and note its cash. Quietly skipped until the SQL is run."""
+def _save_open(supabase, conn: dict, portfolio: dict, rows: list[dict], now: datetime) -> bool:
+    """Replace this connection's open positions and note its cash. Quietly skipped until the SQL is run. True when
+    they were saved (shared trades are only posted from what is open now)."""
     try:
         table = supabase.table("trade_open_positions")
         table.delete().eq("connection_id", conn["id"]).execute()
@@ -228,8 +229,10 @@ def _save_open(supabase, conn: dict, portfolio: dict, rows: list[dict], now: dat
         import tradelog_purpose                            # 🎫 the ticket's saved plans, and the no-purpose reminder
 
         tradelog_purpose.after_sync(supabase, conn, rows, now)
+        return True
     except Exception as exc:
         print(f"Trade Log open positions skipped: {type(exc).__name__}")
+        return False
 
 
 def mask_in_ci_logs(values) -> None:
@@ -292,12 +295,15 @@ def sync_connection(supabase, conn: dict, session, inputs: Inputs, deadline: flo
         keys = None                                          # don't keep the key around longer than needed
     keys_map = asset_keys_for(supabase, instruments, types)
     trips = tradelog.etoro_round_trips(positions, instruments, types, keys_map)
-    if portfolio is not None:
-        _save_open(supabase, conn, portfolio, tradelog.etoro_open_positions(portfolio["positions"], instruments,
-                                                                            types, keys_map), now)
+    saved = portfolio is not None and _save_open(supabase, conn, portfolio, tradelog.etoro_open_positions(
+        portfolio["positions"], instruments, types, keys_map), now)
     rows = [{**t, "user_id": conn["user_id"], "connection_id": conn["id"]} for t in trips]
     _upsert_trips(supabase, rows)
     _save_series(supabase, conn, series, now)
+    if saved:
+        import tradelog_share                              # 📣 the member's shared trades, once trips and open are saved
+
+        tradelog_share.after_sync(supabase, conn, now)
     summary["trades"] = len(rows)
     earliest = min((t["opened_at"] for t in trips), default=None)
     _update(supabase, conn["id"], status="ok", last_error="", last_sync_at=now.isoformat(), refresh_requested_at=None,
@@ -404,7 +410,10 @@ def sync_spot(supabase, conn: dict, session, inputs: Inputs, deadline: float, no
     for h in held:
         coin = coins.get(h["symbol"].upper())
         h["asset_key"] = f"Crypto|{coin[0]}" if coin else None
-    _save_open(supabase, conn, {"cash": cash, "pnl": round(sum(h["pnl_usd"] or 0 for h in held), 2)}, held, now)
+    if _save_open(supabase, conn, {"cash": cash, "pnl": round(sum(h["pnl_usd"] or 0 for h in held), 2)}, held, now):
+        import tradelog_share                              # 📣 the member's shared trades
+
+        tradelog_share.after_sync(supabase, conn, now)
     summary["trades"] = len(rows)
     earliest = min((t["opened_at"] for t in trips if t.get("opened_at")), default=None)
     fields = dict(status="ok", last_error="", last_sync_at=now.isoformat(),

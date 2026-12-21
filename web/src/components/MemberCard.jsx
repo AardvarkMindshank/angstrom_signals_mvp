@@ -8,6 +8,7 @@ import Rich from "./Rich.jsx";
 import { ConfirmButton } from "./Confirm.jsx";
 import { CrewBadge, FounderBadge } from "./Social.jsx";
 import { shortScore } from "./Score.jsx";
+import { CardTrades } from "./TradeShare.jsx";
 
 // 🪪 The member card (9 Dec 2026, approved mock-up "profile-card-mockup-2"): tap a photo in Social to see who someone
 // is. A sheet from the bottom on a phone, a small box on a computer. Members: photo, name and flag, member since,
@@ -145,6 +146,7 @@ function MemberCard({ id, crewKey, onClose }) {
               </div>
             )}
             {err && <p className="note bad">{err}</p>}
+            {!crewKey && c.trades && <CardTrades r={c.trades} />}
             {(c.recent || []).length > 0 && (
               <div className="mcard-recent">
                 <h4>{T("Recent")}</h4>

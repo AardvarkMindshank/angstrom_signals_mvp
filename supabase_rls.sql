@@ -722,6 +722,7 @@ alter table public.feedback_notes
 -- A newer sentiment score does not delete it.
 create table if not exists public.sentiment_comments (
     user_id uuid not null references auth.users (id) on delete cascade,
+    trade jsonb,                        -- a shared trade (written by the server only), sql/2027-02-10_share_trades.sql
     asset_key text not null,
     sentiment_at timestamptz not null,
     body text not null check (char_length(btrim(body)) between 1 and 160),
@@ -755,20 +756,20 @@ drop policy if exists "insert own sentiment comment" on public.sentiment_comment
 create policy "insert own sentiment comment" on public.sentiment_comments
     for insert
     to authenticated
-    with check (auth.uid() = user_id);
+    with check (auth.uid() = user_id and trade is null);   -- trade posts are the server's (sql/2027-02-10_share_trades.sql)
 
 drop policy if exists "update own sentiment comment" on public.sentiment_comments;
 create policy "update own sentiment comment" on public.sentiment_comments
     for update
     to authenticated
-    using (auth.uid() = user_id)
-    with check (auth.uid() = user_id);
+    using (auth.uid() = user_id and trade is null)
+    with check (auth.uid() = user_id and trade is null);
 
 drop policy if exists "delete own sentiment comment" on public.sentiment_comments;
 create policy "delete own sentiment comment" on public.sentiment_comments
     for delete
     to authenticated
-    using (auth.uid() = user_id);
+    using (auth.uid() = user_id and trade is null);
 
 grant select, insert, update, delete on public.sentiment_comments to authenticated;
 
@@ -829,9 +830,8 @@ language sql
 security definer
 set search_path = public
 as $$
-    delete from public.sentiment_comments
-    where created_at < now() - interval '12 hours'
-      and asset_key <> 'Tides|macro';
+    -- kept on purpose since 5 Dec 2026 (sql/2027-01-05_comments_keep_their_reading.sql): comments stay with their reading
+    select null::void;
 $$;
 
 revoke all on function public.drop_expired_sentiment_comments() from public;
@@ -1445,7 +1445,8 @@ begin
     end if;
     select user_id into owner
     from public.sentiment_comments
-    where id = target_id;
+    where id = target_id
+      and trade is null;                 -- a shared trade can't be deleted on its own (only all, hide_my_trade_posts)
     if owner is null or owner <> auth.uid() then
         return;
     end if;
@@ -1587,7 +1588,9 @@ security definer
 set search_path = public
 as $$
 begin
-    perform public.award_social_points(new.user_id, 5);
+    if new.trade is null then              -- a shared trade earns nothing (security review: no farming by trading)
+        perform public.award_social_points(new.user_id, 5);
+    end if;
     return new;
 end;
 $$;

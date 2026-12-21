@@ -3978,3 +3978,32 @@ table.foldt tbody tr.sel td.pinr { --pinbg: var(--ang-field); }
 .tk-held .tk-dragwhy { padding: 0; }
 .tk-drop p { margin: 0 0 8px; }
 .tk-held text { paint-order: stroke; stroke: var(--ang-surface); stroke-width: 4px; stroke-linejoin: round; }
+
+/* 📣 shared trade cards (Share my trades, 21 Dec 2026) */
+.tsc { max-width: 760px; border-radius: 16px; padding: 10px 14px 10px; background: var(--ang-field); border: 1px solid var(--ang-border); display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+.tsc.good { background: var(--good-bg); border-color: color-mix(in srgb, var(--good) 30%, transparent); }
+.tsc.bad { background: var(--bad-bg); border-color: color-mix(in srgb, var(--bad) 30%, transparent); }
+.tscverb { font-size: 12.5px; color: var(--ang-muted); font-weight: 600; }
+.tsctop { display: flex; align-items: center; gap: 12px; min-height: 48px; }
+.tsctop .alogo { box-shadow: 0 0 0 3px var(--ang-surface); }
+.tscname { flex: 1; min-width: 0; font: 700 18px/1.2 Montserrat, Inter, sans-serif; color: var(--ang-text); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: break-word; }
+.tscbig { display: flex; flex-direction: column; align-items: flex-end; line-height: 1; flex: none; }
+.tscbig b { font: 800 30px/1 Montserrat, Inter, sans-serif; letter-spacing: -0.5px; }
+.tscbig b.good { color: var(--good); } .tscbig b.bad { color: var(--bad); }
+.tscbig span { font-size: 11px; color: var(--ang-muted); margin-top: 4px; }
+.tscside { display: flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; background: var(--ang-surface); color: var(--ang-text); flex: none; }
+.tscside b { font: 800 17px/1 Montserrat, Inter, sans-serif; }
+.tscchips { display: flex; flex-wrap: wrap; gap: 6px; }
+.tscchip { display: inline-flex; align-items: center; gap: 4px; font: 600 12px Inter, sans-serif; color: var(--ang-soft); background: var(--ang-surface); padding: 3px 9px; border-radius: 999px; border: 0; }
+.tscchip.good { color: var(--good-ink); } .tscchip.bad { color: var(--bad-ink); }
+button.tsctip { cursor: pointer; } button.tsctip.on { box-shadow: 0 0 0 1.5px currentColor; }
+@media (pointer: coarse) { button.tsctip { min-height: 32px; position: relative; } button.tsctip::after { content: ""; position: absolute; inset: -6px -2px; } }
+.tscwhy { margin: 0; font-size: 12.5px; color: var(--ang-soft); background: var(--ang-surface); border-radius: 10px; padding: 8px 10px; }
+.tscfoot { font-size: 11px; color: var(--ang-muted); }
+.tsclist { display: flex; flex-direction: column; gap: 8px; }
+@media (max-width: 380px) { .tscbig b { font-size: 26px; } .tscname { font-size: 16px; } .tscside { padding: 6px 10px; gap: 4px; } .tscside svg { display: none; } .tscside b { font-size: 15px; } }
+.tsoff { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 14px; background: var(--ang-field); }
+.tsopt { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; min-height: 44px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--ang-border); background: var(--ang-surface); color: var(--ang-text); font: 600 14px Inter, sans-serif; cursor: pointer; white-space: normal; }
+.tsopt .m { font-weight: 400; font-size: 12.5px; }
+.tsopt.bad { border-color: color-mix(in srgb, var(--bad) 45%, transparent); color: var(--bad-ink); }
+.tsoff .ghost { white-space: normal; min-height: 44px; }

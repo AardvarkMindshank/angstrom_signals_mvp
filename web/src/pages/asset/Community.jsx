@@ -1,4 +1,6 @@
 import Rich from "../../components/Rich.jsx";
+import { TradeLine, AssetTrades } from "../../components/TradeShare.jsx";
+import { useLogos } from "../../components/Fold.jsx";
 import { Suggest, Preview } from "../../components/MentionHelp.jsx";
 import React, { useEffect, useState } from "react";
 import { useCrew, useIsAdmin, removeCrewPost } from "../../lib/crew.js";
@@ -30,6 +32,7 @@ export default function Community({ row, score, votes, about }) {
   const key = row.asset_key, at = row.sentiment_updated_at;
   const [c, setC] = useState(null);
   const [notes, setNotes] = useState(null);
+  const [trades, setTrades] = useState([]);           // 📣 members' shared trades in this asset
   const [reps, setReps] = useState({});
   const [text, setText] = useState("");
   const [msg, setMsg] = useState("");
@@ -37,7 +40,8 @@ export default function Community({ row, score, votes, about }) {
   const load = async () => {
     const [cr, cs, rs] = await Promise.all([votes ? votes.crowd() : crowd(key), comments(key), replies()]);
     setC(cr);
-    setNotes(cs.filter((n) => n.asset_key === key).sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))));
+    setTrades(cs.filter((n) => n.asset_key === key && n.trade).sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))).slice(0, 30));
+    setNotes(cs.filter((n) => n.asset_key === key && !n.trade).sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))));
     setShown(EARLIER);
     const by = {}; rs.forEach((r) => { (by[r.comment_id] = by[r.comment_id] || []).push(r); });
     Object.values(by).forEach((l) => l.sort((a, b) => String(a.created_at).localeCompare(String(b.created_at))));
@@ -54,6 +58,7 @@ export default function Community({ row, score, votes, about }) {
   const priceAt = (iso) => { if (!bars.length || !iso) return null; const day = String(iso).slice(0, 10); let p = null; for (const b of bars) { if (String(b.t).slice(0, 10) <= day) p = b.c; else break; } return p; };
   const nowPrice = bars.length ? bars[bars.length - 1].c : null;
   const report = row.sentiment_report || {};
+  const logo = (useLogos([key]) || {})[key] || row.logo_url;
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 30 }}>
@@ -133,6 +138,9 @@ export default function Community({ row, score, votes, about }) {
           </details>
         )}
       </section>
+      {trades.length > 0 && <AssetTrades rows={trades} Note={(n) => <>
+        <Note n={n} kind="comment" act={act} asset={key} logo={logo} onReply={(t) => act(() => postReply(n.id, t))} />
+        {(reps[n.id] || []).map((r) => <div key={r.id} className="reply"><Note n={r} kind="reply" act={act} asset={key} /></div>)}</>} />}
     </div>
   );
 }
@@ -157,7 +165,7 @@ function OwnScore({ mine, score, onSave }) {
   );
 }
 
-function Note({ n, kind, act, asset, onReply }) {
+function Note({ n, kind, act, asset, onReply, logo }) {
   const crewKey = useCrew()[String(n.author_id)];
   const admin = useIsAdmin();
   const v = n.my_vote == null ? 0 : +n.my_vote;
@@ -171,12 +179,12 @@ function Note({ n, kind, act, asset, onReply }) {
       <div style={{ flex: 1, minWidth: 0 }}>
         <div><b>{n.author_name || T("Member")}</b>{crewKey ? <CrewBadge /> : <><FounderBadge id={n.author_id} />{n.social_score != null && <> <Score n={n.social_score} /></>}</>} <span className="m">· {ago(n.created_at)}</span>
           {n.responded_score != null && kind === "comment" && <span className="m"> · {T("at a sentiment of {s}", { s: signed(n.responded_score) })}</span>}</div>
-        <div><Rich text={n.body} at={n.created_at} /></div>
+        <div>{n.trade ? <TradeLine t={n.trade} logo={logo} /> : <Rich text={n.body} at={n.created_at} />}</div>
         <div className="cacts">
           <button type="button" className={"linkish" + (v === 1 ? " on" : "")} onClick={() => act(() => voteNote(n.id, kind, v === 1 ? 0 : 1))} aria-label={T("Thumbs up")}><Icon n="thumbs-up" size={15} /> {+n.thumbs_up || 0}</button>
           <button type="button" className={"linkish" + (v === -1 ? " on" : "")} onClick={() => act(() => voteNote(n.id, kind, v === -1 ? 0 : -1))} aria-label={T("Thumbs down")}><Icon n="thumbs-down" size={15} /> {+n.thumbs_down || 0}</button>
           {onReply && <button type="button" className={"linkish" + (replying ? " on" : "")} onClick={() => setReplying(!replying)} title={T("Reply")} aria-label={T("Reply")} aria-expanded={replying}><Icon n="reply" size={15} /></button>}
-          {n.mine && <ConfirmButton title={T("Delete")} onYes={() => act(() => deleteNote(n.id, kind))}><Icon n="trash" size={15} /></ConfirmButton>}
+          {n.mine && !n.trade && <ConfirmButton title={T("Delete")} onYes={() => act(() => deleteNote(n.id, kind))}><Icon n="trash" size={15} /></ConfirmButton>}
           {!n.mine && crewKey && admin && <ConfirmButton title={T("Delete")} onYes={() => act(() => removeCrewPost(kind, n.id))}><Icon n="trash" size={15} /></ConfirmButton>}
           {!n.mine && <ReportButton onOpen={() => setReporting(true)} />}
         </div>

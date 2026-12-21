@@ -16,6 +16,7 @@ import Communities from "../../components/Communities.jsx";
 import Push from "../../components/Push.jsx";
 import Score from "../../components/Score.jsx";
 import { useSwitch, linkProps } from "../../components/Switch.jsx";
+import { ShareTrades } from "../../components/TradeShare.jsx";
 import { SOUNDS, DEFAULTS as SOUND_DEFAULTS, play as playSound } from "../../lib/sound.js";
 
 // ⚙️ Settings: one page, sections down the left, each choice saved the moment it changes. Everything is stored
@@ -551,6 +552,7 @@ function Privacy({ s, set }) {
           <Switch label={T("Show the crew's posts")} on={!s.hide_crew} onChange={(v) => set({ hide_crew: !v })} />
         </Row>
       </Section>
+      <ShareTrades s={s} set={set} />
       <Section title={T("Private messages")}>
         <Row title={T("Who can message me privately")} help={T("In the chat, a message to one person is private between the two of you.")}>
           <Seg label={T("Who can message me privately")} value={s.dm_from || "everyone"} options={[["everyone", T("Everyone")], ["favourites", T("Only my ⭐ favourites")], ["nobody", T("No one")]]} onChange={(v) => set({ dm_from: v })} />
