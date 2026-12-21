@@ -578,3 +578,4 @@ the domain is registered, trimming to 90 seconds, and the daily schedule with an
 - A demo position that opens and closes between two 5-minute looks isn't linked to its ticket plan, so its Journal entry shows no plan. Fix when eToro's closed-trade record is read with its order ID.
 - Check whether Yahoo dates forex daily bars at the 17:00 New York close or at midnight (affects the forex close used by the plan watcher).
 - After deploy: run the signed-in check on the demo account with one open plan and one waiting order (TrailAll, Snooze, the plan card) on desktop and iPhone SE/13, portrait and landscape.
+- 🎫 Plans on real platforms (21 Dec 2026): step scoring needs each platform's order history; eToro real has daily stop data (trade_open_positions.stop_loss) that could judge "never widened" once a day. Purpose answers for real trades sent from the ticket arrive with the real-money executor (M3).

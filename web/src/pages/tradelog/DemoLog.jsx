@@ -16,6 +16,7 @@ const STALE_MS = 10 * 60000;                // opening the tab reads the demo ac
 export default function DemoLog({ account, conns }) {
   const [at, setAt] = useState(undefined);
   const [sum, setSum] = useState(null);
+  const [steps, setSteps] = useState(null);        // 🎫 the ticket plans' steps kept (from TradesD)
   const [round, setRound] = useState(0);
   const [msg, setMsg] = useState(""), [busy, setBusy] = useState(false), [reading, setReading] = useState(false);
   const load = async () => {
@@ -70,10 +71,11 @@ export default function DemoLog({ account, conns }) {
         <section className="tiles closed" aria-label={T("Demo trades")}>
           <div className="tile"><div className="l">{T("Result")}</div><div className={"v " + tone(sum.net)}>{money(sum.net)}</div><div className="s">{T("{n} closed trades", { n: sum.n.toLocaleString() })}</div></div>
           <div className="tile"><div className="l">{T("Win rate")}</div><div className="v">{pct(sum.win, 0, false)}</div><div className="s">{T("demo trades only")}</div></div>
+          <div className="tile"><div className="l">{T("Plan steps kept")}</div><div className="v">{steps && steps.of > 0 ? `${Math.round((steps.kept / steps.of) * 100)}%` : "—"}</div><div className="s">{steps && steps.of > 0 ? T("{k} of {n}", { k: steps.kept, n: steps.of }) : T("from the trade ticket's plans")}</div></div>
         </section>
       )}
       {sum && sum.n === 0 && at && <p className="sub">{T("No closed demo trades yet. Open positions on the demo show below.")}</p>}
-      <TradesD key={round} scope="demo" whose="all" since={null} hideRewards={false} zone={account.zone} conns={conns} />
+      <TradesD key={round} scope="demo" whose="all" since={null} hideRewards={false} zone={account.zone} conns={conns} onSummary={setSteps} />
     </>
   );
 }

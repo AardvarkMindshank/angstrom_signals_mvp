@@ -51,7 +51,8 @@ def snapshot(user_id: str) -> dict:
             positions[str(p["positionID"])] = {
                 "inst": p.get("instrumentID"), "buy": p.get("isBuy") is not False, "open": p.get("openRate"),
                 "units": p.get("units"), "stop": p.get("stopLossRate"), "target": p.get("takeProfitRate"),
-                "order": p.get("orderID") or p.get("orderId")}
+                "order": p.get("orderID") or p.get("orderId"), "tsl": bool(p.get("isTslEnabled")),
+                "lev": p.get("leverage")}
     return {"orders": orders, "positions": positions}
 
 

@@ -5,6 +5,9 @@ import { call } from "../../lib/service.js";
 import { usd, moment, dayMonthOf } from "../../lib/format.js";
 import { saveSettings, currentSettings } from "../../lib/account.js";
 import { plan as makePlan, checks as makeChecks } from "../../lib/ticket.js";
+import { KINDS, PURPOSE, PurposeIcon, outLabel } from "../journal/Purpose.jsx";
+import { OUT_STEPS } from "../../lib/plans.js";
+import Mic from "../../components/Mic.jsx";
 
 // 🎫 The trade ticket (docs/design/trade.md; mock-up approved by Angus, 21 Dec 2026). One ticket for every way in:
 // the Pro chart's "Send to Trade" (carrying its ladder), the asset page's "Trade now", the Watchlists rows, and each
@@ -284,6 +287,8 @@ export default function TradeTicket({ assetKey, view: askedView }) {
                 : T("Uses {total} of your {cash} free on {platform}.", { total: usd(p.total), cash: usd(p.cash), platform: pf.name })}</span></div>
           </div>
 
+          <PurposeBox ctx={ctx} side={p.side} style={p.style} value={ch.purpose} onChange={set("purpose")} />
+
           <div className="tk-go">
             <button type="button" className="primary" onClick={() => setReview(true)} disabled={!p.shortOk || !p.total || p.overLimit || p.badStop || p.badTp || p.needsMore > 0}><Icon n="check" size={16} /> {T("Review the order")}</button>
             <a className="ghost back" href={`#asset/${assetKey}/chart`} title={T("Back to the chart")} aria-label={T("Back to the chart")}><Icon n="chart-line" size={16} /> <span className="segt">{T("Back to the chart")}</span></a>
@@ -346,11 +351,28 @@ function Review({ ctx, p, ch = {}, pf, assetKey, store, onClose, onSent }) {
         // what the ticket showed, kept with the write-once plan record for the Journal (never used for an order)
         note: { style: p.style, risk: p.riskPct, place: ch.place, regime: ctx.regime, readings: ctx.readings,
           events: (p.events || []).map((e) => e.name), total: p.total, loss: p.loss, avg: p.avg, tp1: p.tp1, rr: p.rr,
-          break_even: p.breakEven, stop_why: p.why, capital: p.capital } } });
+          break_even: p.breakEven, stop_why: p.why, atr: p.atr, purpose: purposeOf(ch.purpose, ctx, p) } } });
       const n = {}; (got.orders || []).forEach((o) => { n[o.n - 1] = o; }); setRes(n);
     } catch (e) { if (String(e && e.message).includes("orders_waiting")) setWaiting(true); else setErr(why(e)); }
     setBusy(false);
   };
+  const [saved, setSavedState] = useState(!!store[sig + ":saved"]);   // the same plan isn't saved twice
+  const setSaved = (v) => { store[sig + ":saved"] = v; setSavedState(v); };
+  const saving = useRef(false);
+  const save = async () => {                            // 🎫 a real account: keep the plan; the Trade log links the position
+    if (saving.current) return;                         // a double tap saves once
+    saving.current = true; setBusy(true); setErr("");
+    try {
+      await call("/trade/plan/save", { method: "POST", body: { key: assetKey, side: p.side, platform: pf.code, connection_id: pf.connection || null,
+        orders: p.rows.map((r) => ({ price: r.price, amount: Math.round(r.amount * 100) / 100, stop: r.stop, target: p.tp1 || null })),
+        note: { style: p.style, risk: p.riskPct, place: ch.place, regime: ctx.regime, readings: ctx.readings,
+          events: (p.events || []).map((e) => e.name), total: p.total, loss: p.loss, avg: p.avg, tp1: p.tp1, rr: p.rr,
+          break_even: p.breakEven, stop_why: p.why, atr: p.atr, purpose: purposeOf(ch.purpose, ctx, p) } } });
+      setSaved(true);
+    } catch (e) { setErr(why(e)); saving.current = false; }
+    setBusy(false);
+  };
+  const canSave = !demo && ["etoro", "binance", "coinbase", "kraken"].includes(pf.code) && pf.connected;
   const sent = !!res && p.rows.every((r, i) => res[i] && res[i].ok);
   const allNow = p.rows.every(atMarket);
   return (
@@ -381,18 +403,76 @@ function Review({ ctx, p, ch = {}, pf, assetKey, store, onClose, onSent }) {
         {(pf.code === "etoro" || demo) && <p className="reason">{T("On eToro the safety exit is called Stop Loss.")}</p>}
         {demo ? (!allNow && <p className="reason">{T("eToro's API has no limit orders. An order below today's price (above, for a short) waits until eToro's price reaches it, then fills at the next available price. After a gap that can be lower than your price (higher, for a short), even past the safety exit.")}</p>)
           : <p className="reason">{T("Check {platform}'s live price first: this plan uses the last daily close. If the price is already past order 1, that order fills straight away.", { platform: pf.name })}</p>}
-        {!demo && <p className="note">{T("Real accounts come next, through one locked-down service that holds the trading key, with a two-step code for every order. For now, try the ticket on the eToro demo: pick it as the platform.")}</p>}
+        {!demo && !canSave && <p className="note bad">{T("Connect {platform} in the Trade log first.", { platform: pf.name })}</p>}
+        {!demo && canSave && <p className="note">{saved ? T("Plan saved. Place the orders on {platform}: the next time the Trade log reads {platform}, the new position gets this plan and its purpose.", { platform: pf.name })
+          : T("Sending from the ticket comes later for real accounts. Save the plan now, then place the orders on {platform} yourself: the Trade log links the new position to it.", { platform: pf.name })}</p>}
         {demo && !canSend && <p className="note">{pf.note}</p>}
         {waiting && <p className="note bad">{T("Orders in this asset are still waiting to fill. Send these as well? Any part of this plan already sent won't be sent again.")}</p>}
         {err && <p className="note bad">{err}</p>}
         <div className="tk-go">
           {sent ? <button type="button" className="primary" onClick={onSent}><Icon n="check" size={16} /> {allNow ? T("Done: see the position") : T("Done: see your orders")}</button>
             : waiting ? <button type="button" className="primary" disabled={busy} onClick={() => send(true)}><Icon n="send" size={16} /> {T("Send these as well")}</button>
+            : !demo ? <button type="button" className="primary" disabled={!canSave || busy || saved} onClick={save} title={canSave ? undefined : T("Connect {platform} in the Trade log first.", { platform: pf.name })}><Icon n={saved ? "check" : "notebook-pen"} size={16} /> {saved ? T("Plan saved") : busy ? T("Saving…") : T("Save the plan")}</button>
             : <button type="button" className="primary" disabled={!canSend || busy} onClick={() => send(false)}><Icon n="send" size={16} /> {busy ? T("Sending…") : res ? T("Send the rest again") : T("Send to {platform}", { platform: pf.name })}</button>}
           <button type="button" className="ghost" onClick={res ? onSent : onClose} disabled={busy}>{res ? T("Close") : T("Back to the plan")}</button></div>
       </div>
     </div>
   );
+}
+
+// 🎫 The Journal's purpose questions, answered while the trade is prepared (Angus, 21 Dec 2026), saved with the plan.
+// A purpose is suggested from today's reading and marked so; one tap changes it. One that contradicts the ticket's
+// style (or side) is greyed, with the reason on hover. "Out by" starts at no limit: the trailing safety exit decides.
+export function suggestPurpose(ctx, side, style) {
+  if (style === "long") return "hold";
+  const reg = String((ctx && ctx.regime) || ""), stretch = ((ctx && ctx.readings) || {}).stretch;
+  const withTrend = (reg === "trending_up" && side === "long") || (reg === "trending_down" && side === "short");
+  if (withTrend) return side === "long" && stretch != null && stretch <= -20 ? "dip" : "trend";
+  if (reg === "ranging") return "swing";
+  return null;
+}
+const ruledOut = (k, side, style) => (k === "hold" && style !== "long") || (k === "swing" && style === "long") || (k === "dip" && side === "short");
+const purposeOf = (v, ctx, p) => {
+  // only a purpose the member picked (or confirmed) is saved: a suggestion left alone isn't theirs (trader review)
+  const sug = suggestPurpose(ctx, p.side, p.style), mine = v && v.kind && !ruledOut(v.kind, p.side, p.style) ? v.kind : null;
+  return mine ? { kind: mine, sure: (v && v.sure) || null, out_days: v ? v.out_days ?? null : null, why: (v && v.why) || "", suggested: sug === mine ? sug : null } : null;
+};
+function PurposeBox({ ctx, side, style, value, onChange }) {
+  const sug = suggestPurpose(ctx, side, style);
+  const off = (k) => (k === "hold" && style !== "long" ? T("This ticket's style is Swing. Switch the style to Long-term to pick it.")
+    : k === "swing" && style === "long" ? T("This ticket's style is Long-term. Switch the style to Swing to pick it.")
+    : k === "dip" && side === "short" ? T("Buying a dip is for a long.") : null);
+  const v0 = value || {}, v = off(v0.kind) ? { ...v0, kind: null } : v0, kind = v.kind || sug;   // a pick the style now rules out is dropped
+  const set = (k, x) => onChange({ ...v, [k]: x });
+  const SURE = [T("A guess"), T("Not very"), T("Fairly"), T("Quite"), T("Very")];
+  const step = Math.max(0, OUT_STEPS.indexOf(v.out_days ?? null));
+  const reg = ((ctx && ctx.regime_words) || {})[ctx && ctx.regime];
+  return <div className="tk-sec tk-purpose">
+    <h3><PurposeIcon kind={kind || "none"} size={16} /> {T("Purpose, for your Journal")} <span className="m">{T("optional")}</span></h3>
+    <p className="m tk-pnote">{T("Saved with the plan: the Journal entry fills itself when an order fills.")}</p>
+    <p className="tk-q">{T("What's it for?")} {!v.kind && sug && <span className="m">{reg ? T("Suggested from today's reading ({regime}): tap it to confirm, or pick another.", { regime: reg }) : T("Suggested from today's reading: tap it to confirm, or pick another.")}</span>}</p>
+    <div className="pskinds tk-kinds" role="group" aria-label={T("What's it for?")}>
+      {KINDS.map((k) => { const why = off(k); return <button key={k} type="button" disabled={!!why} aria-pressed={v.kind === k} className={v.kind === k ? "on" : !v.kind && sug === k ? "sug" : ""}
+        onClick={() => set("kind", v.kind === k ? null : k)} title={why || PURPOSE()[k][1] + (k === sug && !v.kind ? ` (${T("suggested")})` : "")}><PurposeIcon kind={k} size={26} stroke={1.8} />{PURPOSE()[k][0]}</button>; })}
+    </div>
+    <div className="tk-qrow">
+      <div><p className="tk-q">{T("Out by")} <b>{outLabel(v.out_days ?? null)}</b></p>
+        <input type="range" className="psrange" min="0" max={OUT_STEPS.length - 1} step="1" value={step} onChange={(e) => set("out_days", OUT_STEPS[Number(e.target.value)])}
+          aria-label={T("Out by")} aria-valuetext={outLabel(v.out_days ?? null)} style={{ "--p": `${(step / (OUT_STEPS.length - 1)) * 100}%` }} />
+        <div className="psticks">{[[1, T("1 day")], [14, T("2 weeks")], [null, T("No limit")]].map(([d, l]) => {
+          const at = (OUT_STEPS.indexOf(d) / (OUT_STEPS.length - 1)) * 100;
+          return <span key={l} style={{ left: `${at}%`, transform: at === 0 ? "none" : at === 100 ? "translateX(-100%)" : "translateX(-50%)" }}>{l}</span>; })}</div>
+        <p className="m">{style === "long" ? T("The long-term exit decides when you're out. Set a time (calendar days) only if you'd close when take profit 1 isn't reached by then.") : T("The trailing safety exit decides when you're out. Set a time (calendar days) only if you'd close when take profit 1 isn't reached by then.")}</p></div>
+      <div className="tk-sure"><p className="tk-q">{T("How sure?")} <span className="m">{v.sure ? SURE[v.sure - 1] : ""}</span></p>
+        <div className="tk-bars" role="group" aria-label={T("How sure: {n} of 5", { n: v.sure || 0 })}>
+          {[1, 2, 3, 4, 5].map((n) => <button key={n} type="button" className={(v.sure || 0) >= n ? "on" : ""} onClick={() => set("sure", v.sure === n ? null : n)} aria-label={SURE[n - 1]} aria-pressed={v.sure === n} title={SURE[n - 1]}><i style={{ height: 7 + n * 5 }} /></button>)}
+        </div></div>
+    </div>
+    <div className="tk-why"><label className="pswhy">{T("Why? Type it, or press the microphone and say it.")}
+      <textarea rows={2} maxLength={1000} value={v.why || ""} onChange={(e) => set("why", e.target.value)} /></label>
+      <Mic value={v.why || ""} onChange={(x) => set("why", x)} max={1000} size={20} /></div>
+    {!v.kind && (v.why || v.sure || v.out_days) && <p className="note">{T("Pick what it's for to keep these answers: the Journal needs a purpose.")}</p>}
+  </div>;
 }
 
 // Manage and close what you hold in this asset (on any connected platform). Positions and orders on the eToro demo

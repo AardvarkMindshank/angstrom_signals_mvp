@@ -1311,10 +1311,10 @@ def trade_context(key: str = Query(..., max_length=90, pattern=r"^(Crypto|Stock)
 
 
 class TicketOrder(BaseModel):
-    price: float
-    amount: float
-    stop: float
-    target: float | None = None
+    price: float = Field(..., gt=0, allow_inf_nan=False)
+    amount: float = Field(..., gt=0, allow_inf_nan=False)
+    stop: float = Field(..., gt=0, allow_inf_nan=False)
+    target: float | None = Field(None, gt=0, allow_inf_nan=False)
     requestId: str = Field("", max_length=40)
 
 
@@ -1351,6 +1351,33 @@ def trade_demo_send(ask: TicketSend, who: Member = Depends(member)):
 
     plan = {"side": ask.side, "orders": [o.model_dump() for o in ask.orders], "more": ask.more, "note": ask.note}
     return _lab(lambda lab: trade_ticket.send_demo(who.db, who.id, ask.key, plan))
+
+
+class TicketPrepare(BaseModel):
+    key: str = Field(..., max_length=90, pattern=r"^(Crypto|Stock)\|[A-Za-z0-9.=^_-]{1,40}$")
+    side: str = Field(..., pattern=r"^(long|short)$")
+    platform: str = Field(..., pattern=r"^(etoro|binance|coinbase|kraken)$")
+    connection_id: str | None = Field(None, pattern=r"^[0-9a-f-]{36}$")
+    orders: list[TicketOrder] = Field(..., min_length=1, max_length=5)
+    note: dict = Field(default_factory=dict)
+
+
+@app.post("/trade/plan/save")
+def trade_plan_save(ask: TicketPrepare, who: Member = Depends(member)):
+    """🎫 Save a real account's plan from the ticket, to be linked to the position once the member opens it there."""
+    _demo_trader(who)                                   # the ticket is admins-only with a two-step sign-in for now
+    from service import trade_ticket
+
+    kind_word, _, aid = ask.key.partition("|")
+    asset_type = "Crypto" if kind_word == "Crypto" else "Stock"
+    _, symbol = trade_ticket._names(who.db, asset_type, aid, {})
+    try:
+        pid = trade_ticket.prepare_plan(who.db, who.id, ask.key, symbol or aid, ask.platform,
+                                        {"side": ask.side, "orders": [o.model_dump() for o in ask.orders], "note": ask.note},
+                                        ask.connection_id)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from None
+    return {"ok": True, "plan_id": pid}
 
 
 class TicketSnooze(BaseModel):

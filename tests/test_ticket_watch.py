@@ -161,3 +161,18 @@ def test_earnings_warned_two_sessions_ahead_only():
     hit = tw.evaluate(plan, pos, [], frame, "equity", NOW, None, [{"at": "2027-01-18"}])[0]   # Mon: 2 sessions on
     assert any("Earnings are due on 2027-01-18" in a["text"] for a in hit)
     assert tw.evaluate(plan, pos, [], frame, "equity", NOW, None, [{"at": "2027-01-19"}])[0] == []
+
+
+def test_the_plan_log_records_fills_cancels_moves_and_reminders():
+    t0 = datetime(2027, 1, 16, 1, 0, tzinfo=UTC)
+    plan = _plan(links={"orders": [1, 2, 3], "positions": []})
+    _, s1 = tw.evaluate(plan, _snap([1, 2, 3]), [], None, "crypto", t0, None)
+    assert [e["k"] for e in s1["events"]] == ["sent"] and s1["trail"]["seen"]["orders"] == ["1", "2", "3"]
+    plan2 = {**plan, **s1}
+    snap = {"orders": {"3": {"price": 96}}, "positions": {"20": {"order": 1, "stop": 90, "open": 100}}}
+    _, s2 = tw.evaluate(plan2, snap, [], None, "crypto", t0 + timedelta(hours=1), None)
+    assert [e["k"] for e in s2["events"]] == ["sent", "fill", "cancel"]
+    plan3 = {**plan2, **s2}
+    snap3 = {"orders": {}, "positions": {"20": {"order": 1, "stop": 95, "open": 100}}}
+    _, s3 = tw.evaluate(plan3, snap3, [], None, "crypto", t0 + timedelta(hours=2), {"bid": 111, "ask": 112})
+    assert [e["k"] for e in s3["events"]][-3:] == ["cancel", "move", "tp1"] and s3["events"][-2]["to"] == 95

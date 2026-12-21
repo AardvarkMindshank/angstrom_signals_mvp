@@ -88,9 +88,65 @@ def trail_level(bars, side: str, style: str, avg: float, kind: str, since) -> tu
     return level, rng, clear
 
 
+LOG_KEEP = 200
+
+
+def record(plan: dict, snap: dict, events: list[dict], alerts: list[dict], save: dict, now: datetime) -> list[dict]:
+    """🎫 The plan's own log (Angus, 21 Dec 2026: plan against what happened): each fill, cancel, safety-exit move,
+    take profit 1, reminder and close, with its time, so the trade's page can judge the member's own steps. Read from
+    the difference with what the last look saw (kept on the plan as trail.seen)."""
+    t = now.isoformat(timespec="seconds")
+    log = list(plan.get("events") or [])
+    links = save.get("links") or plan.get("links") or {}
+    oids = {str(o) for o in links.get("orders") or []}
+    pids = {str(q) for q in links.get("positions") or []}
+    seen = (plan.get("trail") or {}).get("seen") or {}
+    was_orders = set(seen.get("orders") or [])
+    was_stops = dict(seen.get("stops") or {})
+    now_orders = {oid for oid in snap["orders"] if oid in oids}
+    mine = {pid: x for pid, x in snap["positions"].items() if pid in pids or str(x.get("order") or "") in oids}
+    if not seen and not log:
+        log.append({"t": str(plan.get("created_at") or t), "k": "sent", "n": len(oids)})
+    left = len(now_orders)                                   # plan orders still waiting after this look
+    for oid in sorted(was_orders - now_orders):
+        filled = next((x for x in mine.values() if str(x.get("order") or "") == oid), None)
+        log.append({"t": t, "k": "fill", "price": _f(filled.get("open")), "left": left} if filled
+                   else {"t": t, "k": "cancel", "order": oid, "left": left})
+    from tradelog import real_stop
+
+    for pid, x in mine.items():
+        new, old = _f(x.get("stop")), _f(was_stops.get(pid))
+        if pid not in was_stops or not old or x.get("tsl"):     # eToro's own trailing stop moves aren't the member's
+            continue
+        own = real_stop(_f(x.get("open")), new, _f(x.get("lev")) or 1, plan.get("side") != "short") if new else False
+        if not own and real_stop(_f(x.get("open")), old, _f(x.get("lev")) or 1, plan.get("side") != "short"):
+            log.append({"t": t, "k": "move", "pid": pid, "from": old, "to": None, "removed": True})   # the safety exit taken off
+        elif new and abs(new / old - 1) > 1e-6:
+            log.append({"t": t, "k": "move", "pid": pid, "from": old, "to": new})
+    if save.get("tp1_at") and not plan.get("tp1_at"):
+        log.append({"t": t, "k": "tp1"})
+    for e in events:
+        if str(e.get("pid")) in pids and e.get("kind") in ("stop", "target", "closed"):
+            log.append({"t": t, "k": "close", "how": e["kind"], "pid": str(e["pid"]), "price": _f(e.get("price")),
+                        "result": _f(e.get("result"))})
+    for a in alerts:                                         # the parts open at the reminder: all of them should move
+        log.append({"t": t, "k": "remind", "what": a.get("key", "").split(":")[0], "view": a.get("view", ""), "parts": sorted(mine)})
+    trail = dict(save.get("trail") or plan.get("trail") or {})
+    trail["seen"] = {"orders": sorted(now_orders), "stops": {pid: _f(x.get("stop")) or 0 for pid, x in mine.items()}}
+    save["trail"] = trail
+    return log[-LOG_KEEP:]
+
+
 def evaluate(plan: dict, snap: dict, events: list[dict], frame, kind: str, now: datetime, live: dict | None,
              earnings: list[dict] | None = None) -> tuple[list[dict], dict]:
-    """The alerts for one plan, and the changes to save on it. Pure: no database, no eToro (tested on its own)."""
+    """The alerts for one plan, and the changes to save on it, its log included. Pure: no database, no eToro."""
+    alerts, save = _evaluate(plan, snap, events, frame, kind, now, live, earnings)
+    save["events"] = record(plan, snap, events, alerts, save, now)
+    return alerts, save
+
+
+def _evaluate(plan: dict, snap: dict, events: list[dict], frame, kind: str, now: datetime, live: dict | None,
+              earnings: list[dict] | None = None) -> tuple[list[dict], dict]:
     p = plan.get("plan") or {}
     side, style = plan["side"], plan["style"]
     sign = 1 if side == "long" else -1
@@ -108,7 +164,7 @@ def evaluate(plan: dict, snap: dict, events: list[dict], frame, kind: str, now: 
         if key in sent:
             return
         sent.append(key)
-        out.append({"view": view, "text": text})
+        out.append({"view": view, "text": text, "key": key})
 
     mine_events = [e for e in events if str(e.get("pid")) in set(links["positions"])]
     # 1. a part closed at its safety exit while orders still wait: cancel them now

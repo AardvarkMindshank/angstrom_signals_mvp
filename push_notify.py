@@ -96,6 +96,10 @@ def note_payload(note: dict) -> dict:
     from urllib.parse import quote
 
     m = re.match(r"^ticket:((?:Crypto|Stock)\|[^:]+):(.*)$", str(note.get("asset_symbol") or "")) if kind == "trade" else None
+    p = re.match(r"^purpose:([0-9a-f-]{36}):(.{1,40})$", str(note.get("asset_symbol") or "")) if kind == "trade" else None
+    if p:                 # 🎫 the no-purpose reminder opens that trade's purpose sheet
+        return {"title": title, "body": body, "url": f"/#journal/trades/purpose/{p[1]}/{quote(p[2], safe='')}",
+                "tag": f"note-{note_id}" if note_id else ""}
     if m:                 # 🎫 a ticket plan's alert opens the ticket where it points, as the Alert Feed card does
         return {"title": title, "body": body, "url": f"/#trade/ticket/{quote(m[1], safe='')}" + (f"/{quote(m[2], safe='')}" if m[2] else ""),
                 "tag": f"note-{note_id}" if note_id else ""}

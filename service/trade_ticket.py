@@ -114,7 +114,7 @@ def _account(db, uid: str, key: str) -> dict:
                for p in opened if p.get("asset_key") == key]
     by_platform = {}
     for c in conns:
-        b = by_platform.setdefault(c.get("platform"), {"cash": 0.0, "at": None})
+        b = by_platform.setdefault(c.get("platform"), {"cash": 0.0, "at": None, "connection": c.get("id")})
         b["cash"] += _num(c.get("cash_usd")) or 0
         b["at"] = max(filter(None, [b["at"], c.get("portfolio_at")]), default=None)
     return {"capital": round(value + cash, 2), "cash": round(cash, 2), "invested": round(value, 2),
@@ -176,7 +176,8 @@ def context(db, uid: str, key: str, lang: str = "en", demo: bool = False) -> dic
             platforms.append({"code": code, "name": p["name"], "connected": code in account["platforms"],
                               "can_short": p["can_short"], "orders": p["orders"], "min_stop_pct": p["min_stop_pct"].get(kind, 0.0),
                               "fee_pct": p["fee_pct"].get(kind, 0.0), "fees_known": kind in p["fee_pct"], "note": i18n.t(p["note"]) if p["min_stop_pct"].get(kind) or code != "etoro" else "",
-                              "cash": (account["platforms"].get(code) or {}).get("cash")})
+                              "cash": (account["platforms"].get(code) or {}).get("cash"),
+                              "connection": (account["platforms"].get(code) or {}).get("connection")})
         name, symbol = _names(db, asset_type, aid, account)
         # 🧪 The eToro demo account, for a sign-in that passed two-step: its own money, risk, positions and orders
         # (etoro_demo.ticket_state), so the ticket can be tried end to end with demo money (21 Dec 2026).
@@ -258,7 +259,7 @@ def send_demo(db, uid: str, key: str, plan: dict) -> dict:
 
 
 NOTE_KEYS = ("style", "risk", "place", "regime", "readings", "events", "total", "loss", "avg", "tp1",
-             "rr", "break_even", "stop_why")
+             "rr", "break_even", "stop_why", "atr")
 
 
 def _note(raw) -> dict:
@@ -277,6 +278,61 @@ def _note(raw) -> dict:
     small = {k: out[k] for k in ("style", "risk", "total", "loss", "avg", "tp1")       # too big: the plain numbers only
              if isinstance(out.get(k), (int, float)) or (isinstance(out.get(k), str) and len(out[k]) <= 20)}
     return small
+
+
+KINDS = ("trend", "dip", "swing", "hold", "hedge", "punt")
+OUT_STEPS = (1, 2, 3, 5, 7, 10, 14, 21, 30, 45, 60, 90)     # web/src/lib/plans.js OUT_STEPS; empty = no limit
+
+
+def purpose(raw) -> dict:
+    """The Journal's questions as answered in the ticket (what it's for, how sure, out by, why): checked and small.
+    Empty when nothing was picked."""
+    raw = raw if isinstance(raw, dict) else {}
+    kind = raw.get("kind") if raw.get("kind") in KINDS else None
+    if not kind:
+        return {}
+    sure = raw.get("sure")
+    out = raw.get("out_days")
+    whole = lambda v: isinstance(v, int) and not isinstance(v, bool)
+    return {"kind": kind, "sure": sure if whole(sure) and 1 <= sure <= 5 else None,
+            "out_days": out if whole(out) and out in OUT_STEPS else None,
+            "why": str(raw.get("why") or "")[:1000], "suggested": raw.get("suggested") if raw.get("suggested") in KINDS else None}
+
+
+def prepare_plan(db, uid: str, key: str, symbol: str, platform: str, plan: dict, connection_id: str | None = None) -> int:
+    """🎫 A real account's plan, saved from the ticket's Review (real accounts can't send from the ticket yet): the
+    member places the orders on the platform, and the Trade log's sync links the new position to it
+    (tradelog_sync.link_prepared). Written once, like a sent plan."""
+    q = db.table("trade_connections").select("id,platform").eq("user_id", uid).eq("platform", platform)
+    if connection_id:
+        q = q.eq("id", connection_id)
+    conns = q.limit(5).execute().data or []                # the member's own connection (their client, row-level security)
+    if not conns:
+        raise ValueError("no_connection")
+    orders = [{"price": float(o["price"]), "amount": round(float(o["amount"]), 2), "stop": float(o["stop"]),
+               "target": float(o["target"]) if o.get("target") else None} for o in plan.get("orders") or []][:5]
+    if not orders or any(o["price"] <= 0 or o["amount"] <= 0 or o["stop"] <= 0 for o in orders):
+        raise ValueError("bad_orders")
+    total = sum(o["amount"] for o in orders)
+    avg = total / sum(o["amount"] / o["price"] for o in orders)
+    note = _note(plan.get("note"))
+    style = "long" if note.get("style") == "long" else "swing"
+    record = {"side": plan.get("side"), "orders": orders, "rids": [], "avg": avg, "total": round(total, 2),
+              "tp1": next((o["target"] for o in orders if o.get("target")), None), "page": note,
+              "purpose": purpose((plan.get("note") or {}).get("purpose"))}
+    from service import etoro_demo                      # members only read plans: the service writes them (as save_plan)
+
+    same = etoro_demo._db().table("trade_ticket_plans").select("id,plan").eq("user_id", uid).eq("asset_key", key) \
+        .eq("connection_id", conns[0]["id"]).eq("status", "prepared").limit(20).execute().data or []
+    for r in same:                                       # the same plan saved again: the one already waiting
+        if (r.get("plan") or {}).get("orders") == orders and (r.get("plan") or {}).get("side") == plan.get("side"):
+            return r["id"]
+
+    row = etoro_demo._db().table("trade_ticket_plans").insert({
+        "user_id": uid, "account": "real", "platform": platform[:20], "connection_id": conns[0]["id"], "asset_key": key,
+        "symbol": symbol[:40], "side": plan.get("side"), "style": style, "plan": record, "links": {"orders": [], "positions": []},
+        "status": "prepared"}).execute().data or []
+    return row[0]["id"] if row else 0
 
 
 def save_plan(db, uid: str, key: str, symbol: str, plan: dict, got: dict) -> int | None:
@@ -301,7 +357,7 @@ def save_plan(db, uid: str, key: str, symbol: str, plan: dict, got: dict) -> int
     style = "long" if note.get("style") == "long" else "swing"
     tp1 = next((o["target"] for o in sent if o.get("target")), None)
     record = {"side": plan.get("side"), "orders": sent, "rids": rids, "avg": avg, "total": round(total, 2), "tp1": tp1,
-              "live": got.get("live"), "page": note}
+              "live": got.get("live"), "page": note, "purpose": purpose((plan.get("note") or {}).get("purpose"))}
     row = db.table("trade_ticket_plans").insert({
         "user_id": uid, "account": "demo", "platform": "etoro", "asset_key": key, "symbol": symbol[:40],
         "instrument_id": (got.get("instrument") or {}).get("id"), "side": plan.get("side"), "style": style,

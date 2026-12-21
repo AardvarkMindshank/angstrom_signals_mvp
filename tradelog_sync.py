@@ -225,6 +225,9 @@ def _save_open(supabase, conn: dict, portfolio: dict, rows: list[dict], now: dat
                 supabase.table("trade_open_positions").insert(rows[start:start + 200]).execute()
         _update(supabase, conn["id"], cash_usd=portfolio.get("cash"), open_pnl_usd=portfolio.get("pnl"),
                 portfolio_at=now.isoformat())
+        import tradelog_purpose                            # 🎫 the ticket's saved plans, and the no-purpose reminder
+
+        tradelog_purpose.after_sync(supabase, conn, rows, now)
     except Exception as exc:
         print(f"Trade Log open positions skipped: {type(exc).__name__}")
 

@@ -1,3 +1,5 @@
+import { supabase } from "../../lib/supabase.js";
+import { ticketPlans, tripPlanKey, steps, summary } from "../../lib/planCheck.js";
 import React, { useEffect, useMemo, useState } from "react";
 import Icon from "../../components/Icon.jsx";
 import { T, lang } from "../../lib/i18n.js";
@@ -28,13 +30,14 @@ export function stateOf(r) {
 }
 export const tripRef = (t) => (t.demo ? "d" : "") + (t.live ? "p" : "t") + t.id;     // "d…": the eToro demo's
 
-export default function TradesD({ scope, whose, since, hideRewards, zone, conns }) {
+export default function TradesD({ scope, whose, since, hideRewards, zone, conns, onSummary }) {
   const slide = useFold();
   const [open, setOpen] = useState(null);
   const [closed, setClosed] = useState([]);
   const [more, setMore] = useState(false);
   const [busy, setBusy] = useState(false);
   const [plans, setPlans] = useState({});
+  const [tps, setTps] = useState({});                   // 🎫 the trade ticket's plans behind these trades (lib/planCheck.js)
   const [moods, setMoods] = useState({});
   const [mkt, setMkt] = useState({});
   const [chip, setChip] = useState("all");
@@ -50,9 +53,17 @@ export default function TradesD({ scope, whose, since, hideRewards, zone, conns 
     setOpen(null); setClosed([]);
     openPositions(scope, whose).then(setOpen).catch(() => setOpen([]));
     loadPlans().then(setPlans).catch(() => setPlans({}));
+    ticketPlans(supabase).then(setTps).catch(() => setTps({}));
     load(0);
   }, [scope, whose, since]);
   const all = useMemo(() => [...(open || []), ...closed], [open, closed]);
+  const sum = useMemo(() => summary(tps, all), [tps, all]);
+  const kept = useMemo(() => {                            // each trade's plan: its steps kept, over all the plan's parts
+    const parts = {}; for (const t of all) { const p = tps[tripPlanKey(t)]; if (p) (parts[p.id] = parts[p.id] || []).push(t); }
+    const out = {}; for (const t of all) { const p = tps[tripPlanKey(t)]; if (p) out[tripRef(t)] = steps(p, parts[p.id]); }
+    return out;
+  }, [tps, all]);
+  useEffect(() => { if (onSummary) onSummary(sum); }, [sum]);
   // The mood on each trade's first day, and the market that day for open trades (closed ones carry it from the sync).
   useEffect(() => {
     if (!all.length) return;
@@ -63,7 +74,8 @@ export default function TradesD({ scope, whose, since, hideRewards, zone, conns 
   }, [all.length]);
 
   const rows = all.map((t) => {
-    const p = plans[planKey(t)], held = heldDays(t), out = p ? p.out_days : null;
+    const tp = tps[tripPlanKey(t)], tpur = tp && tp.plan && tp.plan.purpose && tp.plan.purpose.kind ? tp.plan.purpose : null;
+    const p = plans[planKey(t)] || (t.demo && tpur ? { kind: tpur.kind, out_days: tpur.out_days, ticket: true } : null), held = heldDays(t), out = p ? p.out_days : null;
     const day = dayIn(t.opened_at, zone);
     const st = stateOf(t.entry || mkt[`${t.asset_key}|${day}`]);
     const res = t.live ? (t.invested_usd ? (t.pnl_usd / t.invested_usd) * 100 : null) : t.result_pct;
@@ -89,13 +101,13 @@ export default function TradesD({ scope, whose, since, hideRewards, zone, conns 
         </div>
         <div className="tdtable pin1" onScroll={slide}>
           <div className="tdinner">
-            <div className="tdrow tdhead"><span>{T("Trade")}</span><span>{T("Purpose")}</span><span>{T("Held against plan")}</span><span>{T("Market at entry")}</span><span className="r">{T("Result")}</span><span title={T("Your mood that day")}>{T("Mood")}</span></div>
+            <div className="tdrow tdhead"><span>{T("Trade")}</span><span>{T("Purpose")}</span><span>{T("Held against plan")}</span><span>{T("Market at entry")}</span><span className="r">{T("Result")}</span><span title={T("Your mood that day")}>{T("Mood")}</span><span title={T("Steps of the trade ticket's plan you kept")}>{T("Plan kept")}</span></div>
             {shown.map((r) => {
               const none = !r.p, [mw, micon, mway] = r.st ? MK()[r.st] : [];
               return (
                 <div key={tripRef(r.t)} className={"tdrow" + (none && !r.t.demo ? " nopurpose" : "")}>
                   <a className="tdcell tdname" href={`#journal/trades/trade/${tripRef(r.t)}`}><b>{r.t.symbol || r.t.name} <span className="m">{label[r.t.connection_id] || ""}</span></b><span className="m">{dates(r)}</span></a>
-                  {r.t.demo ? <span className="tdcell m">—</span> : none
+                  {r.t.demo ? (r.p ? <span className="tdcell tdpurpose"><span className="tdpi"><PurposeIcon kind={r.p.kind} size={15} /></span><span>{PURPOSE()[r.p.kind][1]}</span></span> : <span className="tdcell m">—</span>) : none
                     ? <button type="button" className="tdcell tdadd" onClick={() => setSheet(r.t)}><span className="tdpi add"><PurposeIcon kind="none" size={15} /></span>{T("Add a purpose")}</button>
                     : <button type="button" className="tdcell tdpurpose" onClick={() => setSheet(r.t)} title={T("Change the purpose and plan")}><span className="tdpi"><PurposeIcon kind={r.p.kind} size={15} /></span><span>{PURPOSE()[r.p.kind][1]}</span></button>}
                   <a className="tdcell tdheld" href={`#journal/trades/trade/${tripRef(r.t)}`} title={r.out ? T("Held {n} days, planned {p}", { n: r.held, p: r.out }) : T("Held {n} days, no time limit set", { n: r.held })}>
@@ -105,6 +117,9 @@ export default function TradesD({ scope, whose, since, hideRewards, zone, conns 
                   <span className={"tdcell tdmk " + (mway || "")}>{r.st ? <><Icon n={micon} size={14} tone={false} />{mw}</> : <span className="m">—</span>}</span>
                   <b className={"tdcell r " + (r.t.live ? "m" : r.res >= 0 ? "good" : "bad")}>{r.t.live ? T("open") : r.res == null ? "—" : pct(r.res, 1)}</b>
                   <span className="tdcell tdface">{r.mood ? <Face mood={r.mood} size={22} stroke={1.8} label={T("Mood that day: {mood}", { mood: MOODS()[r.mood - 1] })} /> : <span className="m" title={T("No check-in that day")}>·</span>}</span>
+                  {(() => { const k = kept[tripRef(r.t)]; return <span className="tdcell tdkept" title={k && !k.seen ? T("Steps not visible on this platform") : undefined}>{k && k.of
+                    ? <><span className={"mark " + (k.kept === k.of ? "good" : k.late && k.kept + k.late === k.of ? "warn" : "bad")}>{k.kept === k.of ? "✓" : k.late && k.kept + k.late === k.of ? "!" : "✕"}</span>{T("{k} of {n}", { k: k.kept, n: k.of })}</>
+                    : <span className="m">—</span>}</span>; })()}
                 </div>
               );
             })}
@@ -117,16 +132,34 @@ export default function TradesD({ scope, whose, since, hideRewards, zone, conns 
         </div>
         {more && <button type="button" className="ghost" disabled={busy} onClick={() => load(closed.length)}>{busy ? T("Loading…") : T("Show more")}</button>}
       </section>
-      {scope !== "demo" && <aside className="tdside">
+      {(scope !== "demo" || sum.plans > 0) && <aside className="tdside">
         <span className="tdsidehead">{T("Plans against what happened")}</span>
-        <PlanOutcome rows={rows} />
-        <PurposeMarket rows={rows} />
-        <OpenLeft rows={rows} />
+        {sum.plans > 0 && <StepsCard sum={sum} />}
+        {scope !== "demo" && <PlanOutcome rows={rows} />}
+        {scope !== "demo" && <PurposeMarket rows={rows} />}
+        {scope !== "demo" && <OpenLeft rows={rows} />}
       </aside>}
       {sheet && <PlanSheet trade={sheet} plan={plans[planKey(sheet)]} zone={zone} where={label[sheet.connection_id]} onClose={() => setSheet(null)}
         onSaved={(row) => { setPlans((m) => { const n = { ...m }; if (row) n[planKey(row)] = row; else delete n[planKey(sheet)]; return n; }); setSheet(null); }} />}
     </div>
   );
+}
+
+// 🎫 The trade ticket's plans: steps kept, the step most often missed, and whether keeping the plan paid (kept in full
+// against not, average R) once there are at least 5 closed plans on each side.
+function StepsCard({ sum }) {
+  const R = (v) => `${v >= 0 ? "+" : "−"}${Math.abs(v).toFixed(1)}R`;
+  return <div className="tdcard">
+    <b>{T("Plan steps kept")}</b>
+    {sum.of ? <span className="tdline"><span>{T("{k} of {n}", { k: sum.kept, n: sum.of })}</span><span className="tdlbar"><span className="gold" style={{ width: `${(sum.kept / sum.of) * 100}%` }} /></span><b>{Math.round((sum.kept / sum.of) * 100)}%</b></span>
+      : <span className="m">{T("Shows once a plan's steps can be judged.")}</span>}
+    {sum.most && <span className="m">{T("Most missed: {what} ({n})", { what: sum.most.what, n: sum.most.n })}</span>}
+    {sum.vs.ready ? <>
+      <span className="tdline"><span>{T("Plan kept in full")}</span><span className="m">{T("{n} plans", { n: sum.vs.yes })}</span><b className={sum.vs.yesR >= 0 ? "good" : "bad"}>{R(sum.vs.yesR)}</b></span>
+      <span className="tdline"><span>{T("Plan not kept")}</span><span className="m">{T("{n} plans", { n: sum.vs.no })}</span><b className={sum.vs.noR >= 0 ? "good" : "bad"}>{R(sum.vs.noR)}</b></span>
+      <span className="m">{T("Average result in R, closed plans only: a pattern, not proof.")}</span></>
+      : sum.of > 0 && <span className="m">{T("Kept against not kept, in R, shows once there are 20 closed plans of each ({a} and {b} so far).", { a: sum.vs.yes, b: sum.vs.no })}</span>}
+  </div>;
 }
 
 // Of the closed trades with a plan: time limit kept, target reached, stop hit.

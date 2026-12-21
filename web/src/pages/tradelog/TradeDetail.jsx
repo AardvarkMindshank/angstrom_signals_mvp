@@ -8,7 +8,8 @@ import { journalDays, readingsAt, dayIn, todayIn, shiftDay } from "../../lib/jou
 import { plans as loadPlans, planKey, heldDays, ranPast } from "../../lib/plans.js";
 import { names as platformNames } from "./Connections.jsx";
 import { Face, MOODS, TAGS, dayState } from "../journal/parts.jsx";
-import { PURPOSE, PurposeIcon, PlanSheet } from "../journal/Purpose.jsx";
+import { PURPOSE, PurposeIcon, PlanSheet, outLabel } from "../journal/Purpose.jsx";
+import { outcome, steps } from "../../lib/planCheck.js";
 import { MK, stateOf } from "./TradesD.jsx";
 
 // 📈 One trade's own page (29 Nov 2026, approved mock-up E): its purpose and result, the price while it was held with
@@ -19,7 +20,7 @@ const loc = () => ({ "zh-CN": "zh-CN", "pt-BR": "pt-BR", th: "th-TH-u-ca-gregory
 const dShort = (d) => new Intl.DateTimeFormat(loc(), { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(d + "T12:00:00Z"));
 const dLong = (d) => new Intl.DateTimeFormat(loc(), { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(d + "T12:00:00Z"));
 
-export default function TradeDetail({ account, tref }) {
+export default function TradeDetail({ account, tref, ask }) {
   const zone = account.zone;
   const [t, setT] = useState(undefined);
   const [plan, setPlan] = useState(null);
@@ -42,7 +43,12 @@ export default function TradeDetail({ account, tref }) {
         if (!live) return;
         setT(row);
         if (!row) return;
-        if (!demo) loadPlans().then((m) => live && setPlan(m[planKey(row)] || null)).catch(() => {});
+        if (!demo) loadPlans().then((m) => {
+          if (!live) return;
+          const has = m[planKey(row)] || null;
+          setPlan(has);
+          if (ask === "purpose" && !has) setSheet(true);       // 🎫 from the no-purpose reminder: straight to the sheet
+        }).catch(() => {});
         if (row.asset_key) closes(row.asset_key).then((p) => live && setPts(p)).catch(() => setPts([]));
         const a = dayIn(row.opened_at, zone), b = row.closed_at ? dayIn(row.closed_at, zone) : todayIn(zone);
         journalDays(a, b).then((d) => live && setDays(d)).catch(() => {});
@@ -131,11 +137,12 @@ export default function TradeDetail({ account, tref }) {
         </div>
       </section>
 
+      <PlanAgainst trip={t} zone={zone} />
+
       <section className="tdnotes">
         {plan && plan.why && <div className="tdnote"><Icon n="lightbulb" size={18} /><span><b>{T("Why you took it:")}</b> "{plan.why}"</span></div>}
         {!t.live && !t.demo && <TradeNote trip={t} />}
         {t.demo && <p className="m">{T("A demo trade: it isn't counted in your results.")}</p>}
-        {t.demo && <TicketPlan trip={t} />}
       </section>
       {sheet && !t.demo && <PlanSheet trade={t} plan={plan} zone={zone} where={where} onClose={() => setSheet(false)} onSaved={(row) => { setPlan(row); setSheet(false); }} />}
     </div>
@@ -231,29 +238,105 @@ function TradeNote({ trip }) {
 }
 
 
-// 🎫 The trade ticket's own plan for this demo trade (sql/2027-02-08_ticket_plans.sql): written once when the orders
-// were sent, so plan and outcome can be compared honestly. Found by the eToro position it filled into.
-function TicketPlan({ trip }) {
-  const [pl, setPl] = useState(undefined);
+// 🎫 Plan against what happened (Angus, 21 Dec 2026; mock-up "The plan, from ticket to Journal" ③): the ticket's
+// write-once plan for this trade, on any platform, beside what happened: the purpose, the time limit, the entry,
+// size, risk, safety exit, take profit 1 and the exit; the member's own steps (lib/planCheck.js); where the result
+// landed in R; and the plan's dated log. Shown only when the trade came from a ticket plan.
+const PLAN_COLS = "id,account,platform,connection_id,side,style,created_at,plan,links,tp1_at,events,status";
+// times in the member's own time zone (Settings), named once in the section's header
+const whenOf = (t, zone) => { if (!t) return ""; try { return new Date(t).toLocaleString(loc(), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: zone || undefined }); } catch (e) { return new Date(t).toLocaleString(loc(), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); } };
+const zoneName = (zone) => String(zone || Intl.DateTimeFormat().resolvedOptions().timeZone || "").split("/").pop().replace(/_/g, " ");
+const PFN = { etoro: "eToro", binance: "Binance", coinbase: "Coinbase", kraken: "Kraken", etoro_demo: "eToro demo" };
+function PlanAgainst({ trip, zone }) {
+  const [pl, setPl] = useState(undefined), [trips, setTrips] = useState([]);
   useEffect(() => {
     let live = true;
-    supabase.from("trade_ticket_plans").select("created_at,style,side,plan,tp1_at")
-      .contains("links", { positions: [String(trip.position_id)] }).limit(1)
-      .then(({ data, error }) => live && setPl(error ? false : (data || [])[0] || null)).catch(() => live && setPl(false));
+    (async () => {
+      try {
+        let q = supabase.from("trade_ticket_plans").select(PLAN_COLS).contains("links", { positions: [String(trip.position_id)] });
+        q = trip.demo ? q.eq("account", "demo") : q.eq("connection_id", trip.connection_id);
+        const { data, error } = await q.limit(1);
+        if (error) throw error;
+        const plan = (data || [])[0] || null;
+        if (!live) return;
+        setPl(plan);
+        if (!plan) return;
+        const ids = (plan.links || {}).positions || [];
+        let r = supabase.from(trip.demo ? "demo_round_trips" : "trade_round_trips").select(TRADE_COLS).in("position_id", ids.slice(0, 50));
+        if (!trip.demo) r = r.eq("connection_id", trip.connection_id);
+        const got = await r.limit(100);
+        const all = [...(got.data || []), ...(trip.live ? [trip] : [])];
+        if (live) setTrips(all.length ? all : [trip]);
+      } catch (e) { if (live) setPl(false); }
+    })();
     return () => { live = false; };
-  }, [trip.position_id]);
-  if (!pl) return pl === null ? <p className="m">{T("No trade ticket plan is linked to this trade.")}</p> : null;   // false: couldn't read: say nothing
-  const p = pl.plan || {}, page = p.page || {};
-  const fmt = (v) => (v == null ? "—" : fmtPrice(v));
-  const exits = [...new Set((p.orders || []).map((o) => o.stop))];
-  return <section className="tdplan">
-    <h3><Icon n="ticket" size={16} /> {T("The ticket's plan")} <span className="m">{T("sent {when}", { when: new Date(pl.created_at).toLocaleString(loc(), { dateStyle: "medium", timeStyle: "short" }) })}</span></h3>
-    <ul>
-      <li>{pl.side === "short" ? T("Short") : T("Long")} · {pl.style === "long" ? T("Long-term") : T("Swing")}{page.risk ? ` · ${T("risk {pct}% of capital", { pct: page.risk })}` : ""}</li>
-      <li>{T("Entry: {n} orders, average {avg} if all filled", { n: (p.orders || []).length, avg: fmt(p.avg) })}</li>
-      <li>{T("Safety exit: {price}", { price: exits.map(fmt).join(" · ") })}</li>
-      <li>{p.tp1 ? T("Take profit 1: {price}{when}", { price: fmt(p.tp1), when: pl.tp1_at ? ` (${T("reached")})` : "" }) : T("No take profit 1: trailing only")}</li>
-      {page.loss != null && <li>{T("Planned loss at the safety exit: {usd}", { usd: usd(page.loss) })}</li>}
-    </ul>
+  }, [trip.position_id, trip.connection_id, trip.demo]);
+  if (pl === undefined || pl === false) return null;               // loading, or couldn't read: say nothing
+  if (!pl) return trip.demo ? <p className="m">{T("No trade ticket plan is linked to this trade.")}</p> : null;
+  const p = pl.plan || {}, pur = p.purpose || {}, short = pl.side === "short";
+  const o = outcome(pl, trips), st = steps(pl, trips), fmt = (v) => (v == null ? "—" : fmtPrice(v));
+  const ev = pl.events || [], moves = ev.filter((e) => e.k === "move"), fills = ev.filter((e) => e.k === "fill");
+  const stop0 = ((p.orders || [])[0] || {}).stop, lastStop = moves.length ? moves[moves.length - 1].to : null;
+  const exitClose = [...ev].reverse().find((e) => e.k === "close");
+  const SURE = [T("A guess"), T("Not very"), T("Fairly"), T("Quite"), T("Very")];
+  const firstOpen = Math.min(...trips.map((t) => new Date(t.opened_at).getTime()).filter(Boolean));
+  const lastShut = Math.max(...trips.map((t) => (t.closed_at ? new Date(t.closed_at).getTime() : Date.now())));
+  const held = isFinite(firstOpen) ? Math.max(0, Math.round((lastShut - firstOpen) / 864e5)) : null;
+  const rows = [
+    pur.kind && [T("Purpose"), <><b>{PURPOSE()[pur.kind][1]}</b>{pur.sure ? ` · ${SURE[pur.sure - 1]}` : ""}{pur.suggested ? <span className="s">{T("as the ticket suggested")}</span> : null}{pur.why ? <span className="s">“{pur.why}”</span> : null}</>, null],
+    [T("Out by"), pur.out_days ? <b>{outLabel(pur.out_days)}</b> : <><b>{T("No limit")}</b>{T(": the trailing exit decides")}</>, held != null ? T("Held {n} days", { n: held }) : "—"],
+    [T("Entry"), T("{n} orders, average {avg} if all fill", { n: (p.orders || []).length, avg: fmt(p.avg) }),
+      trips.length ? (trips.length === 1 ? T("1 part, average {avg}", { avg: fmt(o.avg) }) : T("{n} parts, average {avg}", { n: trips.length, avg: fmt(o.avg) })) : T("Nothing filled yet")],
+    [T("Size"), T("{usd} at most", { usd: usd(p.total) }), o.invested ? T("{usd} used", { usd: usd(o.invested) }) : "—"],
+    [T("Risk"), p.page && p.page.loss != null ? (p.page.risk ? T("{usd} at the safety exit ({pct}% of capital)", { usd: usd(p.page.loss), pct: p.page.risk }) : T("{usd} at the safety exit", { usd: usd(p.page.loss) })) : "—", o.risk ? T("{usd} on what filled", { usd: usd(o.risk) }) : "—"],
+    [T("Safety exit"), fmt(stop0), st.seen ? (moves.length ? (moves.length === 1 ? T("Moved once, to {price}", { price: fmt(lastStop) }) : T("Moved {n} times, last to {price}", { n: moves.length, price: fmt(lastStop) })) : T("Not moved")) : T("{platform} doesn't show this", { platform: PFN[pl.platform] || pl.platform })],
+    [T("Take profit 1"), p.tp1 ? fmt(p.tp1) : T("None: trailing only"), pl.tp1_at ? T("Reached {when}", { when: whenOf(pl.tp1_at, zone) }) : st.seen && o.all ? T("Not reached") : "—"],
+    [T("Exit"), (pl.style === "long" ? T("The rest by the long-term exit: a weekly close past the 10-month average") : T("The rest by the trailing safety exit"))
+      + (pur.out_days ? ` ${T("(or the time limit, if take profit 1 isn't reached)")}` : ""), exitClose ? T("{how} {when}, at {price}", { how: exitClose.how === "stop" ? T("Safety exit hit") : exitClose.how === "target" ? T("Take profit hit") : T("Closed by hand"), when: whenOf(exitClose.t, zone), price: fmt(exitClose.price) })
+      : o.all ? T("Closed {when}", { when: whenOf(new Date(lastShut).toISOString(), zone) }) : T("Still open")],
+  ].filter(Boolean);
+  const LOG = { sent: (e) => T("Plan sent: {n} orders", { n: e.n || (p.orders || []).length }), fill: (e) => T("Order filled at {price}", { price: fmt(e.price) }),
+    cancel: () => T("Waiting order cancelled"), move: (e) => T("Safety exit moved to {price}", { price: fmt(e.to) }), tp1: () => T("Take profit 1 reached"),
+    remind: (e) => ({ tp1: T("Reminder: cancel the waiting orders"), stop: T("Reminder: cancel the waiting orders"), stale: T("Reminder: waiting orders gone stale"),
+      trail: T("Reminder: move the safety exit to {price}", { price: fmt(Number(String(e.view || "").replace(/^trail-/, ""))) }), past: T("Reminder: close now"),
+      exit10: T("Reminder: the long-term exit"), earn: T("Reminder: earnings ahead") }[e.what] || T("Reminder")),
+    close: (e) => (e.how === "stop" ? T("Safety exit hit: closed at {price}", { price: fmt(e.price) }) : e.how === "target" ? T("Take profit hit: closed at {price}", { price: fmt(e.price) }) : T("Closed by hand at {price}", { price: fmt(e.price) })) };
+  const DOT = { sent: "", fill: "good", cancel: "good", move: "good", tp1: "gold", remind: "warn", close: "bad" };
+  const lateMove = (e) => e.k === "move" && ev.some((r) => r.k === "remind" && r.what === "trail" && new Date(e.t) - new Date(r.t) > 864e5
+    && !ev.some((m) => m.k === "move" && m !== e && new Date(m.t) >= new Date(r.t) && new Date(m.t) < new Date(e.t)));
+  const span = o.best && o.best > 0 ? 1 + o.best : null, at = (r) => (span ? Math.max(0, Math.min(100, ((r + 1) / span) * 100)) : 50);
+  return <section className="tdvs">
+    <div className="tdvsh"><h3><Icon n="ticket" size={18} /> {T("Plan against what happened")}</h3>
+      <span className="m">{pl.account === "demo" ? T("Plan sent {when}", { when: whenOf(pl.created_at, zone) }) : T("Plan saved {when}", { when: whenOf(pl.created_at, zone) })}{o.all ? ` · ${T("closed {when}", { when: whenOf(new Date(lastShut).toISOString(), zone) })}` : ""} ({zoneName(zone)})</span></div>
+    <div className="tdvsfig">
+      <div><span className="l">{T("Plan steps kept")}</span><span className="v">{st.of ? T("{k} of {n}", { k: st.kept, n: st.of }) : "—"}</span><span className="m">{!st.seen ? T("steps not visible here") : st.late ? T("{n} late", { n: st.late }) : " "}</span></div>
+      <div><span className="l">{T("Result")}</span><span className={"v " + (o.net == null ? "" : o.net >= 0 ? "good" : "bad")}>{o.net == null ? "—" : `${o.net >= 0 ? "+" : "−"}${usd(Math.abs(o.net))}`}</span><span className="m">{o.all ? T("after costs") : T("so far, closed parts")}</span></div>
+      <div><span className="l">{T("In R")}</span><span className={"v " + (o.r == null ? "" : o.r >= 0 ? "good" : "bad")}>{o.r == null ? "—" : `${o.r >= 0 ? "+" : "−"}${Math.abs(o.r).toFixed(1)}R`}</span><span className="m">{o.risk ? T("1R = {usd}", { usd: usd(o.risk) }) : " "}</span></div>
+    </div>
+    <table className="tdvst"><thead><tr><th /><th>{T("The plan")}</th><th>{T("What happened")}</th></tr></thead>
+      <tbody>{rows.map(([k, a, b]) => <tr key={k}><td>{k}</td><td data-l={T("The plan")}>{a}</td><td data-l={T("What happened")}>{b ?? "—"}</td></tr>)}</tbody></table>
+    <div className="tdvscols">
+      <div>
+        <p className="rowtitle">{T("Your steps: did you keep to the plan?")}</p>
+        {st.items.length ? <ul className="tdsteps">{st.items.map((x) => <li key={x.key}><span className={"mark " + x.tone}>{x.tone === "good" ? "✓" : x.tone === "warn" ? "!" : "✕"}</span><span>{x.text}{x.sub && <span className="s">{x.sub}</span>}</span></li>)}</ul>
+          : <p className="m">{st.seen ? T("Nothing to judge yet.") : T("{platform} doesn't show your order history to MarketNavi, so steps such as moving the safety exit can't be judged here.", { platform: PFN[pl.platform] || pl.platform })}</p>}
+        <p className="m">{T("Only your own steps count. Fills by the platform at your prices (take profit, safety exit) aren't steps.")}</p>
+        {o.r != null && span && <>
+          <p className="rowtitle" style={{ marginTop: 20 }}>{T("Where the result landed")}</p>
+          <div className="tdr" role="img" aria-label={T("Result {r}R, between −1R at the first safety exit and +{best}R had everything sold at take profit 1", { r: o.r.toFixed(1), best: o.best.toFixed(1) })}>
+            <span className="z bad" style={{ width: `${at(0)}%` }} /><span className="z good" style={{ left: `${at(0)}%`, right: 0 }} /><span className="tick" style={{ left: `${at(o.r)}%` }} /></div>
+          <div className="tdrl"><span style={{ left: 0 }}>−1R</span><span style={{ left: `${at(0)}%`, transform: "translateX(-50%)" }}>0</span>
+            <b style={{ left: `${at(o.r)}%`, transform: "translateX(-50%)" }}>{`${o.r >= 0 ? "+" : "−"}${Math.abs(o.r).toFixed(1)}R`}</b>{at(o.r) < 72 && <span style={{ right: 0 }}>{`+${o.best.toFixed(1)}R`}</span>}</div>
+          <p className="m">{T("The scale runs from −1R at the first safety exit to +{r}R had everything sold at take profit 1. R = the result divided by what you stood to lose at that safety exit on what filled.", { r: o.best.toFixed(1) })}</p></>}
+      </div>
+      <div>
+        <p className="rowtitle">{T("Timeline")}</p>
+        {ev.length ? <ul className="tdlog">{ev.map((e, i) => <li key={i}><span className={"dot " + (lateMove(e) ? "warn" : DOT[e.k] || "")} /><span>{(LOG[e.k] || (() => e.k))(e)}{lateMove(e) ? `, ${T("a day or more late")}` : ""}</span><span className="when">{whenOf(e.t, zone)}</span></li>)}</ul>
+          : <ul className="tdlog"><li><span className="dot" /><span>{T("Plan saved")}</span><span className="when">{whenOf(pl.created_at, zone)}</span></li>
+            {trips.map((t) => <li key={t.id}><span className="dot good" /><span>{T("Opened at {price}", { price: fmt(t.entry_price) })}</span><span className="when">{whenOf(t.opened_at, zone)}</span></li>)}
+            {trips.filter((t) => t.closed_at).map((t, i, all) => <li key={"c" + t.id}><span className="dot bad" /><span>{all.length > 1 ? T("Part {n} closed at {price}", { n: i + 1, price: fmt(t.exit_price) }) : T("Closed at {price}", { price: fmt(t.exit_price) })}</span><span className="when">{whenOf(t.closed_at, zone)}</span></li>)}</ul>}
+      </div>
+    </div>
+    <p className="note tdvsnote">{T("This judges whether you followed your plan, not whether the trade made money: a trade can keep the plan and lose, or break it and win.")}</p>
   </section>;
 }

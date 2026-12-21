@@ -140,3 +140,11 @@ def test_save_plan_writes_once_and_a_resend_only_adds_order_ids():
 def test_save_plan_keeps_nothing_when_no_order_went():
     db = _PlanDB()
     assert tt.save_plan(db, "u1", "Crypto|bitcoin", "BTC", {"side": "long"}, _got(ok=False)) is None and db.rows == []
+
+
+def test_purpose_from_the_ticket_is_checked_and_small():
+    assert tt.purpose({"kind": "dip", "sure": 4, "out_days": 21, "why": "y" * 2000, "suggested": "dip"}) == \
+        {"kind": "dip", "sure": 4, "out_days": 21, "why": "y" * 1000, "suggested": "dip"}
+    assert tt.purpose({"kind": "moon", "sure": 4}) == {}
+    assert tt.purpose({"kind": "hold", "sure": 9, "out_days": 4})["sure"] is None
+    assert tt.purpose({"kind": "hold", "out_days": 4})["out_days"] is None        # not one of the Journal's steps
