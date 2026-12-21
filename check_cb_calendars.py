@@ -40,6 +40,14 @@ MAX_NOT_READ = 2        # Bank of Canada and RBNZ refuse GitHub's servers; more 
 UA = {"User-Agent": "Mozilla/5.0 (MarketNavi calendar check; +https://github.com/AardvarkMindshank/angstrom_signals_mvp)"}
 
 
+# Banks whose table "source" page isn't where their upcoming dates are written: the check reads this page instead.
+CALENDAR_PAGES: dict[str, str] = {}
+
+
+def calendar_page(key: str, bank: dict) -> str:
+    return CALENDAR_PAGES.get(key, bank["source"])
+
+
 def page_text(url: str) -> str:
     import requests
 
@@ -113,7 +121,7 @@ def check(today: date, offline: bool = False) -> tuple[list[str], list[str]]:
         if offline:
             continue
         try:
-            text = page_text(bank["source"])
+            text = page_text(calendar_page(key, bank))
         except Exception as exc:                               # noqa: BLE001
             not_read.append(f"{key}: {type(exc).__name__}: {str(exc)[:120]}")
             continue
@@ -123,17 +131,19 @@ def check(today: date, offline: bool = False) -> tuple[list[str], list[str]]:
             not_read.append(f"{key}: the page showed none of the table's dates ({len(text)} characters)")
             continue
         if gone:
-            problems.append(f"{key}: not on its calendar page any more: {', '.join(gone)} ({bank['source']})")
+            problems.append(f"{key}: not on its calendar page any more: {', '.join(gone)} ({calendar_page(key, bank)})")
     return problems, not_read
 
 
-def probe(key: str) -> int:
+def probe(arg: str) -> int:
     """What GitHub's servers get from one bank's calendar page (for the fix routine, which can't reach the banks):
-    the HTTP status and redirects, the page size, which table dates are found, and the text around each year."""
+    the HTTP status and redirects, the page size, which table dates are found, and the text around each year.
+    "SNB" probes the page the check reads; "SNB=https://..." tries another page against the SNB's dates."""
     import requests
 
+    key, _, url = arg.partition("=")
     bank = central_banks.table()["banks"][key]
-    url = bank["source"]
+    url = url or calendar_page(key, bank)
     print(f"{key}: {url}")
     try:
         r = requests.get(url, headers=UA, timeout=40)
@@ -143,6 +153,8 @@ def probe(key: str) -> int:
     for h in r.history:
         print(f"  redirect {h.status_code} -> {h.headers.get('location')}")
     print(f"  status {r.status_code}, final {r.url}, {len(r.text)} characters of HTML")
+    if len(r.text) < 3000:
+        print(f"  HTML: {r.text!r}")
     text = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", re.sub(
         r"<(script|style)[\s\S]*?</\1>", " ", r.text, flags=re.I)))).lower()
     print(f"  {len(text)} characters of text; starts: {text[:300]!r}")

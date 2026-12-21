@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       probe:
-        description: "Bank keys to probe instead of checking (e.g. SNB RBA), shows what the page returns"
+        description: "Bank keys to probe instead of checking (e.g. SNB RBA, or SNB=https://... to try another page), shows what the page returns"
         required: false
         default: ""
 permissions: { contents: read }
@@ -29,5 +29,5 @@ jobs:
       - if: ${{ inputs.probe != '' }}
         env: { PROBE: "${{ inputs.probe }}" }
         run: |
-          [[ "$PROBE" =~ ^[A-Za-z\ ]+$ ]] || { echo "probe takes bank keys only"; exit 1; }
-          python check_cb_calendars.py --probe $PROBE
+          [[ "$PROBE" =~ ^[A-Za-z0-9\ =:/._?\&%-]+$ ]] || { echo "probe takes bank keys (or KEY=https://...) only"; exit 1; }
+          set -f; python check_cb_calendars.py --probe $PROBE
