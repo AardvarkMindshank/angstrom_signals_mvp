@@ -68,3 +68,75 @@ def test_names_from_the_universe_tables_then_the_holding():
 
 def test_numbers_that_are_not_finite_are_dropped():
     assert tt._num("1e999") is None and tt._num("nan") is None and tt._num("12.5") == 12.5
+
+
+class _PlanDB:
+    """Just enough of the database for save_plan: the plans table, with contains(), insert() and update()."""
+    def __init__(self):
+        self.rows, self.updates = [], []
+
+    def table(self, name):
+        db = self
+
+        class Q:
+            def __init__(self):
+                self.rows, self.op = list(db.rows), None
+
+            def select(self, *a):
+                return self
+
+            def eq(self, c, v):
+                self.rows = [r for r in self.rows if r.get(c) == v]
+                self.where = (c, v)
+                return self
+
+            def contains(self, c, v):
+                self.rows = [r for r in self.rows if all(x in r[c].get(k, []) for k, xs in v.items() for x in xs)]
+                return self
+
+            def limit(self, n):
+                return self
+
+            def insert(self, row):
+                row = {**row, "id": len(db.rows) + 1}
+                db.rows.append(row)
+                self.rows = [row]
+                return self
+
+            def update(self, ch):
+                self.op = ch
+                return self
+
+            def execute(self):
+                if self.op is not None:
+                    db.updates.append((self.where, self.op))
+                    for r in db.rows:
+                        if r.get(self.where[0]) == self.where[1]:
+                            r.update(self.op)
+                return type("R", (), {"data": self.rows})()
+        return Q()
+
+
+def _got(ok=True, oid=501):
+    return {"instrument": {"id": 100000}, "live": {"bid": 99, "ask": 100},
+            "orders": [{"legs": [{"ok": ok, "order_id": oid if ok else None, "rid": "r1"}]}],
+            "sent": [{"price": 100.0, "amount": 300.0, "stop": 90.0, "target": 120.0, "market": False, "rid": "r1"},
+                     {"price": 95.0, "amount": 300.0, "stop": 90.0, "target": None, "market": False, "rid": "r2"}]}
+
+
+def test_save_plan_writes_once_and_a_resend_only_adds_order_ids():
+    db = _PlanDB()
+    plan = {"side": "long", "note": {"style": "long", "risk": 1.5, "loss": 60, "not_allowed": "x" * 9}}
+    pid = tt.save_plan(db, "u1", "Crypto|bitcoin", "BTC", plan, _got())
+    row = db.rows[0]
+    assert pid == 1 and row["style"] == "long" and row["account"] == "demo" and row["links"] == {"orders": [501], "positions": []}
+    assert row["plan"]["tp1"] == 120.0 and row["plan"]["total"] == 600.0 and abs(row["plan"]["avg"] - 97.4359) < 1e-3
+    assert "not_allowed" not in row["plan"]["page"] and row["plan"]["page"]["risk"] == 1.5
+    again = tt.save_plan(db, "u1", "Crypto|bitcoin", "BTC", plan, _got(oid=777))
+    assert again == 1 and len(db.rows) == 1 and db.rows[0]["links"]["orders"] == [501, 777]
+    assert all(set(ch) == {"links"} for _, ch in db.updates)           # the plan itself is never rewritten
+
+
+def test_save_plan_keeps_nothing_when_no_order_went():
+    db = _PlanDB()
+    assert tt.save_plan(db, "u1", "Crypto|bitcoin", "BTC", {"side": "long"}, _got(ok=False)) is None and db.rows == []

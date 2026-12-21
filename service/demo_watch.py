@@ -84,7 +84,7 @@ def changes(before: dict, now: dict, closed: dict, cancelled: set) -> list[dict]
         if pid in now["positions"]:
             continue
         t = closed.get(pid) or {}
-        out.append({"kind": _how_closed(t, p), "inst": p["inst"], "buy": p["buy"], "price": t.get("closeRate"),
+        out.append({"kind": _how_closed(t, p), "pid": pid, "inst": p["inst"], "buy": p["buy"], "price": t.get("closeRate"),
                     "result": t.get("netProfit")})
     return out
 
@@ -129,6 +129,12 @@ def check(user_id: str, row: dict, db) -> int:
         except Exception:
             pass
         events = changes(before, now_snap, closed, cancelled)
+        try:                                              # 🎫 the ticket's plans: stale orders, take profit 1, trailing
+            from service import ticket_watch
+
+            sent += ticket_watch.check_plans(db, user_id, now_snap, events)
+        except Exception as exc:
+            print(f"ticket watch: skipped ({type(exc).__name__})", flush=True)
         if events:
             names = _names(lab.keys_for(user_id), [e["inst"] for e in events])
             for ev in events:

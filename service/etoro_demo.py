@@ -636,7 +636,7 @@ def send_plan(user_id: str, plan: dict, price: float, symbol: str, kind: str | N
                 continue
             rid, done = _fresh_id(user_id, o["rid"], leg)
             if done:                                     # this part went before: never send it again
-                res["legs"].append({"leg": leg, "ok": True, "again": True, "check": True})
+                res["legs"].append({"leg": leg, "ok": True, "again": True, "check": True, "rid": rid})
                 continue
             ask = {"transaction": "buy" if side == "long" else "sell", "instrumentId": inst["id"], "amount": amt,
                    "leverage": 1, "orderType": "mkt" if o["market"] else "mit", "triggerRate": None if o["market"] else o["price"],
@@ -645,7 +645,9 @@ def send_plan(user_id: str, plan: dict, price: float, symbol: str, kind: str | N
             try:
                 got = place(user_id, ask)
                 ok = got["status"] < 400
-                res["legs"].append({"leg": leg, "ok": ok, "refused": not ok, "said": "" if ok else _said(got["reply"])})
+                reply = got.get("reply") if isinstance(got.get("reply"), dict) else {}
+                res["legs"].append({"leg": leg, "ok": ok, "refused": not ok, "said": "" if ok else _said(got["reply"]),
+                                    "rid": rid, "order_id": reply.get("orderId") if ok else None})
             except LabError as exc:
                 row = {"leg": leg, "ok": False, "error": str(exc)}
                 if str(exc) == "already_sent":           # sent before: say whether eToro has it
@@ -663,7 +665,9 @@ def send_plan(user_id: str, plan: dict, price: float, symbol: str, kind: str | N
         res["refused"] = any(l.get("refused") for l in res["legs"]) and not any(l["ok"] for l in res["legs"])
         out.append(res)
     _STATE.pop((user_id, str(symbol).upper(), kind), None)
-    return {"instrument": inst, "orders": out}
+    sent = [{"price": o["price"], "amount": o["amount"], "stop": o["stop"], "target": o["target"], "market": o["market"],
+             "rid": o["rid"]} for o in clean]
+    return {"instrument": inst, "orders": out, "sent": sent, "live": ref}
 
 
 def move_closer(user_id: str, position_id: int, stop: float, symbol: str, kind: str | None = None) -> dict:

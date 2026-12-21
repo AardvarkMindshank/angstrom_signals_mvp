@@ -97,6 +97,10 @@ export default function Alerts() {
     const s = String(n.asset_symbol || "").trim();
     if (s.toLowerCase().startsWith("market:")) return `#mood/${s.slice(7).toLowerCase() === "stock" ? "stock" : "crypto"}`;
     if (n.alert_type === "autowatch") return "#settings/markets";
+    if (n.alert_type === "trade") {                      // 🎫 "ticket:<asset key>:<view>": opens the ticket there
+      const m = /^ticket:((?:Crypto|Stock)\|[^:]+):(.*)$/.exec(s);
+      return m ? `#trade/ticket/${encodeURIComponent(m[1])}${m[2] ? "/" + encodeURIComponent(m[2]) : ""}` : "#journal/trades";
+    }
     if (n.alert_type === "journal_review") return "#journal/review";
     if (n.alert_type === "price_health") return "#admin/system";
     if (n.alert_type === "bulletin") return "#admin/bulletins";

@@ -14,7 +14,8 @@ def test_slots_and_due(monkeypatch):
     seen = set()
     monkeypatch.setattr(tp, "posted", lambda s: s in seen)
     plan = tp.plan()
-    plan["videos"][0]["approved"] = True
+    for i, v in enumerate(plan["videos"]):
+        v["approved"] = i == 0                       # only the first, whatever the live file says
     monkeypatch.setattr(tp, "plan", lambda: plan)
     assert tp.due(datetime(2026, 12, 21, 21, 0, tzinfo=Z)) == ""
     assert tp.due(datetime(2026, 12, 22, 20, 10, tzinfo=Z)) == "g1-welcome"
@@ -50,7 +51,8 @@ def test_unknown_length_counts_as_too_long_and_bad_reads_stop_before_the_claim(m
     assert tp.mp4_seconds(b"\x00\x00\x00\x18ftypisom" + b"\x00" * 64) == 0.0
     claimed = []
     plan = tp.plan()
-    plan["videos"][0]["approved"] = True
+    for i, v in enumerate(plan["videos"]):
+        v["approved"] = i == 0                       # only the first, whatever the live file says
     monkeypatch.setattr(tp, "plan", lambda: plan)
     monkeypatch.setattr(tp, "claim", lambda s: claimed.append(s) or True)
     monkeypatch.setattr(tp, "video_bytes", lambda s: (_ for _ in ()).throw(RuntimeError("not an MP4")))

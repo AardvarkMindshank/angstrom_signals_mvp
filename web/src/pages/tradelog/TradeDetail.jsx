@@ -134,7 +134,8 @@ export default function TradeDetail({ account, tref }) {
       <section className="tdnotes">
         {plan && plan.why && <div className="tdnote"><Icon n="lightbulb" size={18} /><span><b>{T("Why you took it:")}</b> "{plan.why}"</span></div>}
         {!t.live && !t.demo && <TradeNote trip={t} />}
-        {t.demo && <p className="m">{T("A demo trade: it isn't counted in your results. Notes and a purpose for demo trades come with the ticket's own plan record.")}</p>}
+        {t.demo && <p className="m">{T("A demo trade: it isn't counted in your results.")}</p>}
+        {t.demo && <TicketPlan trip={t} />}
       </section>
       {sheet && !t.demo && <PlanSheet trade={t} plan={plan} zone={zone} where={where} onClose={() => setSheet(false)} onSaved={(row) => { setPlan(row); setSheet(false); }} />}
     </div>
@@ -227,4 +228,32 @@ function TradeNote({ trip }) {
         : <button type="button" className="linkish" onClick={() => setEdit(true)}>{T("Add a note about this trade")}</button>}
     </div>
   );
+}
+
+
+// 🎫 The trade ticket's own plan for this demo trade (sql/2027-02-08_ticket_plans.sql): written once when the orders
+// were sent, so plan and outcome can be compared honestly. Found by the eToro position it filled into.
+function TicketPlan({ trip }) {
+  const [pl, setPl] = useState(undefined);
+  useEffect(() => {
+    let live = true;
+    supabase.from("trade_ticket_plans").select("created_at,style,side,plan,tp1_at")
+      .contains("links", { positions: [String(trip.position_id)] }).limit(1)
+      .then(({ data, error }) => live && setPl(error ? false : (data || [])[0] || null)).catch(() => live && setPl(false));
+    return () => { live = false; };
+  }, [trip.position_id]);
+  if (!pl) return pl === null ? <p className="m">{T("No trade ticket plan is linked to this trade.")}</p> : null;   // false: couldn't read: say nothing
+  const p = pl.plan || {}, page = p.page || {};
+  const fmt = (v) => (v == null ? "—" : fmtPrice(v));
+  const exits = [...new Set((p.orders || []).map((o) => o.stop))];
+  return <section className="tdplan">
+    <h3><Icon n="ticket" size={16} /> {T("The ticket's plan")} <span className="m">{T("sent {when}", { when: new Date(pl.created_at).toLocaleString(lang(), { dateStyle: "medium", timeStyle: "short" }) })}</span></h3>
+    <ul>
+      <li>{pl.side === "short" ? T("Short") : T("Long")} · {pl.style === "long" ? T("Long-term") : T("Swing")}{page.risk ? ` · ${T("risk {pct}% of capital", { pct: page.risk })}` : ""}</li>
+      <li>{T("Entry: {n} orders, average {avg} if all filled", { n: (p.orders || []).length, avg: fmt(p.avg) })}</li>
+      <li>{T("Safety exit: {price}", { price: exits.map(fmt).join(" · ") })}</li>
+      <li>{p.tp1 ? T("Take profit 1: {price}{when}", { price: fmt(p.tp1), when: pl.tp1_at ? ` (${T("reached")})` : "" }) : T("No take profit 1: trailing only")}</li>
+      {page.loss != null && <li>{T("Planned loss at the safety exit: {usd}", { usd: usd(page.loss) })}</li>}
+    </ul>
+  </section>;
 }

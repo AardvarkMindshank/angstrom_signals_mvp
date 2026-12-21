@@ -190,6 +190,21 @@ def context(db, uid: str, key: str, lang: str = "en", demo: bool = False) -> dic
                 demo_state = None if str(exc).startswith("no_key") else {"connected": False, "why": str(exc).split("|")[0]}
             except Exception:     # noqa: BLE001
                 demo_state = {"connected": False, "why": "unreachable"}
+        if demo_state and demo_state.get("connected"):
+            try:                  # 🎫 this asset's open ticket plans (sql/2027-02-08), for snooze and trailing in Manage
+                rows = db.table("trade_ticket_plans").select("id,style,side,created_at,snooze_until,tp1_at,trail,plan,links") \
+                    .eq("user_id", uid).eq("asset_key", key).eq("account", "demo").eq("status", "open") \
+                    .order("created_at", desc=True).limit(10).execute().data or []
+                demo_state = {**demo_state, "plans": [
+                    {"id": r["id"], "style": r["style"], "side": r["side"], "created_at": r["created_at"],
+                     "snooze_until": r.get("snooze_until"), "tp1_at": r.get("tp1_at"),
+                     "tp1": (r.get("plan") or {}).get("tp1"), "avg": (r.get("plan") or {}).get("avg"),
+                     "trail": (r.get("trail") or {}).get("level"),
+                     "orders": (r.get("plan") or {}).get("orders") or [],
+                     "order_ids": [str(o) for o in (r.get("links") or {}).get("orders") or []],
+                     "positions": [str(q) for q in (r.get("links") or {}).get("positions") or []]} for r in rows]}
+            except Exception:     # noqa: BLE001
+                pass
         if demo_state is not None:
             e = PLATFORMS["etoro"]
             platforms.insert(0, {"code": "etoro_demo", "name": i18n.t("eToro demo"), "connected": bool(demo_state.get("connected")),
@@ -233,7 +248,65 @@ def send_demo(db, uid: str, key: str, plan: dict) -> dict:
     if not ladder.get("ok"):
         raise etoro_demo.LabError("no_price", 503)
     _, symbol = _names(db, asset_type, aid, {})
-    return etoro_demo.send_plan(uid, plan, float(ladder["price"]), symbol, _kind_of(key))
+    got = etoro_demo.send_plan(uid, plan, float(ladder["price"]), symbol, _kind_of(key))
+    try:
+        got["plan_id"] = save_plan(etoro_demo._db(), uid, key, symbol, plan, got)
+    except Exception as exc:          # the orders went; a missing record must not hide that from the member
+        print(f"ticket plan: not saved ({type(exc).__name__})", flush=True)
+        got["plan_id"] = None
+    return got
+
+
+NOTE_KEYS = ("style", "risk", "place", "regime", "readings", "events", "total", "loss", "avg", "tp1",
+             "rr", "break_even", "stop_why")
+
+
+def _note(raw) -> dict:
+    """What the ticket showed when the plan was sent, as the page described it: kept for the Journal to show, never
+    used for an order (the orders themselves are the server-checked ones). Small and plain only."""
+    import json
+
+    if not isinstance(raw, dict):
+        return {}
+    out = {k: raw[k] for k in NOTE_KEYS if k in raw and isinstance(raw[k], (str, int, float, bool, list, dict, type(None)))}
+    try:
+        if len(json.dumps(out, default=str)) <= 6000:
+            return out
+    except (ValueError, RecursionError):
+        pass
+    small = {k: out[k] for k in ("style", "risk", "total", "loss", "avg", "tp1")       # too big: the plain numbers only
+             if isinstance(out.get(k), (int, float)) or (isinstance(out.get(k), str) and len(out[k]) <= 20)}
+    return small
+
+
+def save_plan(db, uid: str, key: str, symbol: str, plan: dict, got: dict) -> int | None:
+    """🎫 The ticket's write-once plan record (sql/2027-02-08_ticket_plans.sql), when at least one order went. A second
+    press for the same plan (the same request IDs) adds the new eToro order IDs to the same record."""
+    legs = [l for o in got.get("orders") or [] for l in o.get("legs") or []]
+    if not any(l.get("ok") for l in legs):
+        return None
+    rids = [o["rid"] for o in got.get("sent") or []]
+    oids = sorted({int(l["order_id"]) for l in legs if l.get("order_id")})
+    found = (db.table("trade_ticket_plans").select("id,links").eq("user_id", uid).eq("asset_key", key)
+             .contains("plan", {"rids": rids}).limit(1).execute().data or []) if rids else []
+    if found:
+        links = found[0].get("links") or {}
+        links["orders"] = sorted(set(links.get("orders") or []) | set(oids))
+        db.table("trade_ticket_plans").update({"links": links}).eq("id", found[0]["id"]).execute()
+        return found[0]["id"]
+    sent = got.get("sent") or []
+    total = sum(o["amount"] for o in sent)
+    avg = total / sum(o["amount"] / o["price"] for o in sent) if sent else None
+    note = _note(plan.get("note"))
+    style = "long" if note.get("style") == "long" else "swing"
+    tp1 = next((o["target"] for o in sent if o.get("target")), None)
+    record = {"side": plan.get("side"), "orders": sent, "rids": rids, "avg": avg, "total": round(total, 2), "tp1": tp1,
+              "live": got.get("live"), "page": note}
+    row = db.table("trade_ticket_plans").insert({
+        "user_id": uid, "account": "demo", "platform": "etoro", "asset_key": key, "symbol": symbol[:40],
+        "instrument_id": (got.get("instrument") or {}).get("id"), "side": plan.get("side"), "style": style,
+        "plan": record, "links": {"orders": oids, "positions": []}}).execute().data or []
+    return row[0]["id"] if row else None
 
 
 def move_demo(db, uid: str, key: str, position_id: int, stop: float) -> dict:
@@ -242,3 +315,19 @@ def move_demo(db, uid: str, key: str, position_id: int, stop: float) -> dict:
     kind_word, _, aid = key.partition("|")
     _, symbol = _names(db, "Crypto" if kind_word == "Crypto" else "Stock", aid, {})
     return etoro_demo.move_closer(uid, position_id, stop, symbol, _kind_of(key))
+
+
+SNOOZE_DAYS = {"swing": (1, 3), "long": (7, 14)}
+
+
+def snooze_demo(db, uid: str, plan_id: int, days: int) -> dict:
+    """🎫 Leave a plan's waiting orders in place and hear about them again later (Angus, 21 Dec 2026): swing 1 or 3
+    days, long-term 1 or 2 weeks. A safety exit hit or take profit 1 is still told straight away."""
+    rows = db.table("trade_ticket_plans").select("id,style").eq("id", int(plan_id)).eq("user_id", uid).limit(1).execute().data or []
+    if not rows:
+        raise ValueError("no_plan")
+    if int(days) not in SNOOZE_DAYS[rows[0]["style"]]:
+        raise ValueError("bad_days")
+    until = (datetime.now(timezone.utc) + timedelta(days=int(days))).isoformat()
+    db.table("trade_ticket_plans").update({"snooze_until": until}).eq("id", int(plan_id)).eq("user_id", uid).execute()
+    return {"snooze_until": until}

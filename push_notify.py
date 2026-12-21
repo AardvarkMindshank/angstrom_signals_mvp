@@ -92,6 +92,13 @@ def note_payload(note: dict) -> dict:
     if len(body) > 220:
         body = body[:217].rstrip() + "…"
     note_id = note.get("id")
+    import re
+    from urllib.parse import quote
+
+    m = re.match(r"^ticket:((?:Crypto|Stock)\|[^:]+):(.*)$", str(note.get("asset_symbol") or "")) if kind == "trade" else None
+    if m:                 # 🎫 a ticket plan's alert opens the ticket where it points, as the Alert Feed card does
+        return {"title": title, "body": body, "url": f"/#trade/ticket/{quote(m[1], safe='')}" + (f"/{quote(m[2], safe='')}" if m[2] else ""),
+                "tag": f"note-{note_id}" if note_id else ""}
     # Tapping it opens the app where the notification's card in the Alert Feed would go (app.py _take_push_open).
     return {"title": title, "body": body, "url": OPENS.get(kind) or (f"/?note={note_id}" if note_id else "/"),
             "tag": f"note-{note_id}" if note_id else ""}

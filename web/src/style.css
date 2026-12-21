@@ -3866,3 +3866,12 @@ table.foldt tbody tr.sel td.pinr { --pinbg: var(--ang-field); }
 @media (max-width: 600px) { .tk-go.tk-static, .tk-actbox .tk-go, .tk-pend .tk-go { position: static; padding: 0; background: none; } }
 @media (hover: none), (pointer: coarse) { .tk .rowact, .tk-actbox input, .tk-actbox .seg button, .tk-pick .seg button { min-height: 44px; } .tk-actbox input { font-size: 16px; } }
 @media (hover: none), (pointer: coarse) { .dlbar .ghost, .dlbar button { min-height: 44px; } }
+/* 🎫 The ticket's write-once plan on a demo trade (TradeDetail) */
+.tdplan { border: 1px solid var(--ang-border); border-radius: 16px; padding: 14px 16px; background: var(--ang-surface); }
+.tdplan h3 { margin: 0 0 8px; font-size: 15px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.tdplan h3 .m { font-weight: 500; font-size: 12px; color: var(--ang-muted); }
+.tdplan ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 14px; color: var(--ang-text); }
+@media (hover: none), (pointer: coarse) { .tk-snooze .ghost { min-height: 44px; } }
+@media (max-width: 600px) { .tk-trail .tk-go { position: static; padding: 0; background: none; } }
+.tk-snooze { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.tk-snooze > b, .tk-snooze > .m { flex: 1 1 100%; }

@@ -1323,6 +1323,7 @@ class TicketSend(BaseModel):
     side: str = Field(..., max_length=6)
     orders: list[TicketOrder] = Field(..., max_length=5)
     more: bool = False
+    note: dict = Field(default_factory=dict)              # what the ticket showed (kept with the plan record only)
 
 
 class TicketMove(BaseModel):
@@ -1348,8 +1349,25 @@ def trade_demo_send(ask: TicketSend, who: Member = Depends(member)):
     _demo_trader(who)
     from service import trade_ticket
 
-    plan = {"side": ask.side, "orders": [o.model_dump() for o in ask.orders], "more": ask.more}
+    plan = {"side": ask.side, "orders": [o.model_dump() for o in ask.orders], "more": ask.more, "note": ask.note}
     return _lab(lambda lab: trade_ticket.send_demo(who.db, who.id, ask.key, plan))
+
+
+class TicketSnooze(BaseModel):
+    plan_id: int
+    days: int = Field(..., ge=1, le=14)
+
+
+@app.post("/trade/demo/snooze")
+def trade_demo_snooze(ask: TicketSnooze, who: Member = Depends(member)):
+    """🎫 Snooze a plan's cleanup reminder (its waiting orders stay on eToro)."""
+    _demo_trader(who)
+    from service import etoro_demo, trade_ticket
+
+    try:
+        return trade_ticket.snooze_demo(etoro_demo._db(), who.id, ask.plan_id, ask.days)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
 
 
 @app.post("/trade/demo/journal-sync")

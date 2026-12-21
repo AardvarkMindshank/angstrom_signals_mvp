@@ -573,3 +573,8 @@ the domain is registered, trimming to 90 seconds, and the daily schedule with an
 ## Map of signals, Groups, Sets and funnels (18 Dec 2026, Angus)
 - A "Map" in Canvas: signals → Groups → Sets → funnels, lines for "is used by", the seven family icons on every item. Tap an item to light up what it uses and what uses it; filter by family. Drawn from saved definitions (members' own included), so it never goes out of date. First version: the provided items, as in the Sets proposal page.
 - Later, after the rebuild: the map as the front door for building. From any item: open it, "New Set using this Group", "Add to a funnel"; build funnels by placing Sets in order. Before editing or deleting, show what uses it. Rules inside Groups and Sets stay in the form editors (they don't fit on lines, and node editors get tangled and are hard on phones).
+
+## 🎫 Ticket plans: follow-ups (21 Dec 2026)
+- A demo position that opens and closes between two 5-minute looks isn't linked to its ticket plan, so its Journal entry shows no plan. Fix when eToro's closed-trade record is read with its order ID.
+- Check whether Yahoo dates forex daily bars at the 17:00 New York close or at midnight (affects the forex close used by the plan watcher).
+- After deploy: run the signed-in check on the demo account with one open plan and one waiting order (TrailAll, Snooze, the plan card) on desktop and iPhone SE/13, portrait and landscape.
