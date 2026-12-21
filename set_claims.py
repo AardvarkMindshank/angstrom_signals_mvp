@@ -50,7 +50,8 @@ CONFIRM_HOURLY = ("2023-01-01", "2024-10-29")
 # Horizons (candles): (shares, crypto). Crypto in calendar days for daily cards.
 H = {"M1": None, "B1": (20, 28), "B2": (10, 14), "B5": (60, 84), "B6": (60, 84), "C1": (5, 7), "C2": (20, 28),
      "C3": (10, 14), "C4": (5, 7), "E1": (10, None), "E3": (20, 28)}
-DECISION_EVERY = {"B1": 21, "B2": 10, "B5": 21, "B6": 21}     # trading days (crypto: x 7/5, rounded)
+DECISION_EVERY = {"B1": 21, "B2": 10, "B5": 60, "B6": 60}     # trading days, never shorter than the horizon for
+                                                               # B5/B6 (crypto: x 7/5, so 84)
 
 # What each card compares with, and how its break-even B is defined (plan v2, section 3)
 SPEC = {
@@ -61,29 +62,33 @@ SPEC = {
                    "and the yearly return is no more than 2 points (shares) or 10 points (crypto) below.",
            "short": "Short the market pool only while Yes (the short reading), cash otherwise; against cash. Passes "
                     "when its mean monthly return after market cost is above zero.",
+           "pool_rules": "Equal weight, rebalanced at each switch; a delisted coin exits at its last traded price; "
+                         "cash earns nothing on both sides",
            "lag_budget_points": {"shares": 2.0, "crypto": 10.0}, "b_type_short": "variable_hold"},
     "B1": {"measure": "ret_atr", "comparison": "No decisions of the same assets", "b_type": "matched"},
-    "B2": {"measure": "ret_atr", "comparison": "Long-term trend (B1) Yes decisions in the same direction where Trend "
-                                                "doesn't agree", "b_type": "matched",
+    "B2": {"measure": "ret_atr", "tested": "Decisions where Long-term trend (B1) is Yes and Trend agrees (this tests Trend added to Long-term trend; B2 used alone is not tested by this claim)",
+           "comparison": "Decisions where Long-term trend (B1) is Yes and Trend does not agree (Neutral or the opposite way)", "b_type": "matched",
            "comparison_4h": "Random entries at the same time of day (UTC hour) on the same coins and dates"},
     "B5": {"measure": "excess_market", "comparison": "No assets over the same windows (excess over Bitcoin for crypto, "
                                                       "over the S&P 500 index for shares)", "b_type": "relative"},
-    "B6": {"measure": "excess_pool_atr", "comparison": "The pool's average over the same window (all list coins or "
-                                                        "sample shares), each in its own daily moves",
+    "B6": {"measure": "excess_pool_atr", "comparison": "No assets (B6 No) over the same window, each return over the pool's "
+                                                        "average in its own daily moves",
            "b_type": "relative"},
     "C1": {"measure": "ret", "comparison": "Random entry days of the same asset on the same side of its 200-day "
                                            "average, same year", "b_type": "matched"},
     "C2": {"measure": "ret_atr", "comparison": "Random days of the same asset with the same Long-term trend reading",
            "b_type": "matched"},
     "C3": {"measure": "ret_atr", "comparison": "Fresh breakout (C2) episodes with no squeeze in the 10 candles "
-                                               "before", "b_type": "matched"},
+                                               "before, measured over C3's own horizon (10 days, crypto 14)",
+           "b_type": "matched"},
     "C4": {"measure": "ret_per_opportunity", "parent": "C1 or C2 episodes on the daily chart",
            "trigger": "C4 Yes on the 4-hour chart within the first 12 four-hour candles after the parent's Yes close",
            "comparison": "The same parent episodes entered at the next daily open", "exit": "both sides exit at the "
-           "parent's entry time + 7 days; a parent whose trigger never fires counts as a zero return",
+           "parent's entry time + 7 days (C2 parents are judged over 7 days here, not C2's own 28); a parent "
+           "whose trigger never fires counts as a zero return",
            "b_type": "fewer_trades"},
     "E1": {"measure": "tail5", "population": "C1 and C2 episodes in shares, in the card's direction",
-           "comparison": "The same episodes opened in the 10 trading days before an (estimated) report",
+           "comparison": "The same episodes where the Earnings risk Group read Earnings due at entry (the Group's own window, so the test checks the rule members run; past report dates are estimates)",
            "b_type": "risk"},
     "E3": {"measure": "ret_atr", "population": "C2 episodes in the card's direction",
            "comparison": "C2 episodes on Expanded days (volatility in its top fifth)", "b_type": "matched"},
@@ -120,7 +125,7 @@ def _cards():
             c["horizon"], c["comparison"] = 10, c.pop("comparison_4h")
         c.pop("comparison_4h", None)
         if c["set"] == "pv:C4" and c["chart"] == "4h":
-            c["horizon"] = 7
+            c["horizon"], c["horizon_unit"] = 7, "calendar days (42 four-hour candles)"
     return first, later
 
 

@@ -74,26 +74,37 @@ ROWS = [
              "geographic limits apply"},
     {"platform": "Kraken", "product": "Kraken Futures", "market": "crypto", "side": "short",
      "fee_pct": 0.05, "holding": {"kind": "funding"},
-     "source": "https://www.kraken.com/pro/fees", "read": READ, "note": "Tier 1: 0.02% maker, 0.05% taker"},
+     "source": "https://www.kraken.com/pro/fees", "read": READ, "note": "Tier 1: 0.02% maker, 0.05% taker",
+     "confirm": "who may use it (UK retail and US limits)"},
     {"platform": "Kraken", "product": "Stocks and ETFs", "market": "shares", "side": "long",
      "fee_pct": 0.0, "holding": {"kind": "none"},
      "source": "https://www.kraken.com/pro/fees", "read": READ,
-     "note": "$0 commission, US only; regulatory fees may apply"},
+     "note": "$0 commission; the fee page marks Stocks & ETFs US only (plan v2 said US and EEA: confirm on the stocks page)",
+     "confirm": "regions and the stocks fee page"},
     # ---- Coinbase
     {"platform": "Coinbase", "product": "Coinbase Advanced spot", "market": "crypto", "side": "long",
-     "fee_pct": 0.60, "holding": {"kind": "none"},
+     "fee_pct": 0.90, "holding": {"kind": "none"},
      "source": "https://help.coinbase.com/en/coinbase/trading-and-funding/advanced-trade/advanced-trade-fees",
      "read": READ,
      "confirm": "the official table needs sign-in; secondary sources disagree (0.40% maker / 0.60% taker, verified 19 "
-                "Oct 2026; or 0.50% / 0.90% from 16 Sep 2026). The order preview shows the member's own rate"},
+                "Oct 2026; or 0.50% / 0.90% from 16 Sep 2026). The higher figure is used until Angus reads his tier"},
+    {"platform": "Coinbase", "product": "Perpetuals (US, International, EU)", "market": "crypto", "side": "short",
+     "fee_pct": None, "holding": {"kind": "funding"}, "source": None, "read": READ,
+     "confirm": "not yet costed: three products by region"},
 ]
 
 # The venue's extra half spread over Binance's book, per coin size, measured from live order books (to do: sampled
 # hourly for a week from each venue's public API before the table is frozen). None until measured.
-EXTRA_SPREAD = {"Binance": 0.0, "Kraken": None, "Coinbase": None, "eToro": 0.0}
+EXTRA_SPREAD = {"Binance": 0.0, "Kraken": None, "Coinbase": None, "eToro": None}   # eToro: its crypto price vs Binance, to measure
 
 # Fixed-dollar fees are shown on cards at this position size; the trade ticket uses the member's own size.
 REFERENCE_POSITION_USD = 1000.0
+
+# One-off costs shown to members but kept out of the verdicts (trader review, 21 Dec 2026)
+ONE_OFF = [{"platform": "eToro", "what": "Deposit or withdrawal converted to USD (EUR, GBP, AUD)", "pips": 150,
+            "about_pct": 1.4, "source": "https://www.etoro.com/trading/fees/conversion/", "read": READ,
+            "confirm": "whether GBP or EUR account balances are converted on every trade in USD assets (0.75% each "
+                       "way between the local currency account and USD): if so, it is a per-trade cost"}]
 
 CHANGES: list[dict] = []     # {"day", "row", "was", "now", "source"} once the table is frozen
 
