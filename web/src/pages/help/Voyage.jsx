@@ -123,7 +123,7 @@ export default function Voyage({ series, play }) {
             {stops.map((s, i) => {
               const [cx, cy] = layout.at[i], d = isDone(s), nx = i === nextIdx;
               return (
-                <button key={key(s)} type="button" className={"voystop" + (d ? " done" : nx ? " next" : "")} style={{ left: cx - 25, top: cy - 25 }}
+                <button key={key(s)} type="button" data-notip className={"voystop" + (d ? " done" : nx ? " next" : "")} style={{ left: cx - 25, top: cy - 25 }}
                   aria-label={`${s.title}${d ? " · " + T("watched") : nx ? " · " + T("up next") : ""}`}
                   onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)} onFocus={() => setHover(i)} onBlur={() => setHover(null)} onClick={() => open(s)}
                   onPointerDown={press(s)} onPointerMove={moved} onPointerUp={lift} onPointerCancel={lift} onContextMenu={(e) => narrow && e.preventDefault()}>

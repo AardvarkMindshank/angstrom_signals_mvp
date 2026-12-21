@@ -4037,3 +4037,13 @@ button.tsctip { cursor: pointer; } button.tsctip.on { box-shadow: 0 0 0 1.5px cu
 .tropen li .sidepill { grid-area: side; margin-top: 2px; } .tropen-t { grid-area: txt; min-width: 0; } .tropen-v { grid-area: val; white-space: nowrap; } .tropen li .ghost { grid-area: go; }
 @media (pointer: coarse) { .trq, .trplans .ghost, .tropen .ghost, .trgeorge, .trmodes button { min-height: 44px; } .trgeorge { display: inline-flex; align-items: center; } }
 @media (max-width: 600px) { .trtop { flex-direction: column; } .trmodes { display: grid; grid-template-columns: 1fr 1fr; width: 100%; border-radius: 14px; } .trmodes button { justify-content: center; border-radius: 10px; white-space: normal; } }
+
+/* 👆 Long press on a phone (21 Dec 2026): controls don't select their text or open the copy menu; the explanation shows
+   in a bubble (components/LongPressTip.jsx). Ordinary text can still be selected and copied. */
+@media (pointer: coarse) {
+  button, [role="tab"], [role="radio"], [role="switch"], [role="menuitem"], .tabs a, nav a, .seg button, .chip, .chips button,
+  .ghost, .tag, .sidepill, .inpill, .tscchip, .trq, .navlink, .bottomnav a { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+}
+.lptip { position: fixed; z-index: 9999; transform: translate(-50%, -100%); width: max-content; max-width: min(300px, calc(100vw - 24px)); padding: 8px 12px;
+  border-radius: 10px; background: var(--ang-text); color: var(--ang-surface); font: 500 13px/1.4 Inter, sans-serif; box-shadow: 0 6px 24px rgba(0,0,0,.25); pointer-events: none; }
+.lptip.below { transform: translate(-50%, 0); }

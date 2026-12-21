@@ -1,3 +1,4 @@
+import LongPressTip from "./components/LongPressTip.jsx";
 import React, { Suspense, lazy, useEffect, useState, useTransition } from "react";
 import Copyright from "./components/Copyright.jsx";
 import PageError from "./components/PageError.jsx";
@@ -76,6 +77,11 @@ const TradeGeorge = lazy(() => import("./pages/trade/Trade.jsx").then((m) => ({ 
 
 // The MarketNavi app. Every page has moved across from the classic (Streamlit) app, which is being retired.
 const PAGES = [["snapshot", () => T("Snapshot"), "camera"], ["signals", () => T("Watchlists"), "activity"], ["tides", () => T("Tides"), "waves-horizontal"], ["ripples", () => T("Ripples"), "radio"], ["canvas", () => T("Canvas"), "sailboat"], ["trade", () => T("Trade"), "ship"], ["journal", () => T("Journal"), "book-open"]];
+// what each page is for: the hover note, and on a phone a long press (21 Dec 2026)
+const PAGE_TIP = () => ({ snapshot: T("Your day at a glance: getting started, the daily videos and the tide."), signals: T("The assets you follow, with their readings."),
+  tides: T("The big forces moving every market: money and rates, growth and credit, safe havens and rotation."), ripples: T("Every story we read, as it lands, and which assets it touches."),
+  canvas: T("Build your own scans from signals: Groups, Sets and Radar Scan."), trade: T("Plan, place and manage your trades, with George's insights at the side."),
+  journal: T("Your daily log and your Trade Log.") });
 
 // The address after # picks the page: #journal/day, or #asset/<asset key>/<tab>.
 // The Logbook and the Trade Log moved into the Journal (29 Nov 2026): their old addresses (in alerts, emails, guides and
@@ -211,6 +217,7 @@ export default function App() {
 
   return (
     <div className="shell">
+      <LongPressTip />{/* a long press shows a control's explanation on a phone (21 Dec 2026) */}
       <SeenPage page={page} />{/* opening Snapshot or Journal clears its dot (21 Dec 2026: this sat in the NDA screen only, so the dots never cleared) */}
       {routing && <div className="navbusy" aria-hidden="true" />}
       <header className="top">
@@ -221,7 +228,7 @@ export default function App() {
         </a>
         <Search />
         <nav className="pages" aria-label={T("Pages")}>
-          {PAGES.filter(([k]) => k !== "trade" || (account && account.admin)).map(([k, label, icon]) => <a key={k} href={`#${k}`} className={shownPage === k ? "on" : ""} aria-current={shownPage === k ? "page" : undefined}
+          {PAGES.filter(([k]) => k !== "trade" || (account && account.admin)).map(([k, label, icon]) => <a key={k} href={`#${k}`} className={shownPage === k ? "on" : ""} aria-current={shownPage === k ? "page" : undefined} title={PAGE_TIP()[k]}
             onClick={(e) => { if (e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) setAskedPage(k); }} style={{ "--pc": `var(--t-${TONE[icon] || "gold"})` }}><Icon n={icon} size={20} /><span>{label()}</span><NavDot k={k} /></a>)}
         </nav>
         <div className="right">
