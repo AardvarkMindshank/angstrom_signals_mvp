@@ -4007,3 +4007,33 @@ button.tsctip { cursor: pointer; } button.tsctip.on { box-shadow: 0 0 0 1.5px cu
 .tsopt .m { font-weight: 400; font-size: 12.5px; }
 .tsopt.bad { border-color: color-mix(in srgb, var(--bad) 45%, transparent); color: var(--bad-ink); }
 .tsoff .ghost { white-space: normal; min-height: 44px; }
+
+/* ⛵ The Trade page's front door (21 Dec 2026, approved mock-up "trade-front") */
+.trtop { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; }
+.trtop h1 { margin: 0; }
+.trmodes button { white-space: nowrap; }
+.trmodewhy { min-height: 2.8em; max-width: 520px; }
+.trfindwrap { position: relative; max-width: 560px; }
+.trfind { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.trfind input { flex: 1; min-width: 0; }
+.trres { list-style: none; margin: 6px 0 0; padding: 4px; border: 1px solid var(--ang-border); border-radius: 12px; background: var(--ang-surface); }
+.trres a { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 10px; border-radius: 8px; color: var(--ang-text); text-decoration: none; }
+.trres a.sel, .trres a:hover { background: var(--ang-field); }
+.trres .sgo { margin-left: auto; font-size: 12.5px; color: var(--ang-muted); }
+.trres li.m { padding: 10px; }
+.trquick { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.trq { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px 4px 4px; min-height: 36px; border-radius: 999px; background: var(--ang-field); color: var(--ang-text); text-decoration: none; font-weight: 600; font-size: 13px; }
+.trplans { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.trplans li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--ang-border); }
+.trplan-t { flex: 1; min-width: 0; }
+.m.block { display: flex; align-items: center; gap: 4px; margin-top: 2px; }
+.trback { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 4px; }
+.trlink { display: inline-flex; align-items: center; min-height: 44px; }
+.trfind input { align-self: stretch; }
+.tropen li .sidepill { justify-self: start; }
+.tropen-h { margin: 12px 0 4px; font: 700 14px Montserrat, Inter, sans-serif; }
+.tropen { list-style: none; margin: 0; padding: 0; }
+.tropen li { display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; grid-template-areas: "side txt go" "side val go"; column-gap: 12px; row-gap: 2px; align-items: start; padding: 8px 0; border-bottom: 1px solid var(--ang-border); }
+.tropen li .sidepill { grid-area: side; margin-top: 2px; } .tropen-t { grid-area: txt; min-width: 0; } .tropen-v { grid-area: val; white-space: nowrap; } .tropen li .ghost { grid-area: go; }
+@media (pointer: coarse) { .trq, .trplans .ghost, .tropen .ghost, .trgeorge, .trmodes button { min-height: 44px; } .trgeorge { display: inline-flex; align-items: center; } }
+@media (max-width: 600px) { .trtop { flex-direction: column; } .trmodes { display: grid; grid-template-columns: 1fr 1fr; width: 100%; border-radius: 14px; } .trmodes button { justify-content: center; border-radius: 10px; white-space: normal; } }

@@ -1,7 +1,16 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { T, lang } from "../../lib/i18n.js";
-import { price, moment } from "../../lib/format.js";
+import { price, moment, dayOf, when as whenOf } from "../../lib/format.js";
 import { call } from "../../lib/service.js";
+import Icon from "../../components/Icon.jsx";
+import { Logo } from "../../components/Search.jsx";
+import { useLogos } from "../../components/Fold.jsx";
+import { supabase } from "../../lib/supabase.js";
+import { universe, watchlists, keyFor, match } from "../../lib/assets.js";
+import { connections } from "../../lib/api.js";
+import { saveSettings, currentSettings } from "../../lib/account.js";
+import { PURPOSE, PurposeIcon } from "../journal/Purpose.jsx";
+import OpenNow from "../tradelog/OpenNow.jsx";
 
 // ⛵ Trade › George, the autopilot (10 Dec 2026, Angus and Drew; mock-up "AI Analyst mock-up", desktop
 // "Opportunities"). "Beautiful and simple": George and his one-paragraph read of the markets at the top, a storm
@@ -11,6 +20,7 @@ import { call } from "../../lib/service.js";
 
 const MARKET = () => ({ crypto: T("Crypto"), equity: T("Stocks"), commodity: T("Commodities"), forex: T("Forex") });
 const STATE = () => ({ uptrend: [T("Uptrend"), "low"], downtrend: [T("Downtrend"), "high"], mixed: [T("Mixed"), "flat"] });
+const PF = () => ({ etoro: "eToro", binance: "Binance", coinbase: "Coinbase", kraken: "Kraken", etoro_demo: T("eToro demo") });
 const WHY = () => ({
   "the near edge of the Sonar zone": T("the near edge of the Sonar zone"),
   "the far edge of the Sonar zone": T("the far edge of the Sonar zone"),
@@ -50,7 +60,172 @@ export function GeorgeBot({ size = 56 }) {
   );
 }
 
+// ⛵ The Trade page's front door (Angus, 21 Dec 2026; approved mock-up "trade-front"): the four ways of sailing (only
+// Bareboat open yet), start a trade, what you hold (the Trade Log's own Open now, real accounts or the eToro demo, each
+// row with the ticket), plans saved but not placed, then George's latest watch. George's list is at #trade/george.
+const LINK_DAYS = { swing: 3, long: 14 };              // a saved plan expires (tradelog_purpose.py LINK_SWING / LINK_DAYS)
+const MODES = () => [
+  ["bareboat", T("Bareboat"), "sailboat", null],
+  ["flotilla", T("Flotilla"), "ship", T("Flotilla comes once George's ideas are tested: he fills in the ticket, you press the button.")],
+  ["autopilot", T("Autopilot"), "bot", T("Autopilot comes after Flotilla: George fills in the ticket and you approve each order.")],
+  ["ffs", T("Fully Fledged Skipper"), "ship-wheel", T("The Fully Fledged Skipper comes last: George trades inside your limits and tells you after each order.")],
+];
+
+function Modes() {
+  // the ticket's choice row: an option that can't work stays in place, greyed with the ban icon, and says why on hover
+  // or tap; the line under it keeps two lines' room, so a reason never moves the page
+  const [why, setWhy] = useState(null);
+  return (
+    <div className="segwrap trmodewrap">
+      <div className="seg trmodes" role="radiogroup" aria-label={T("How much George does")}>
+        {MODES().map(([k, text, icon, off]) => <button key={k} type="button" role="radio" aria-checked={k === "bareboat"} aria-disabled={off ? "true" : undefined} title={off || undefined}
+          className={(k === "bareboat" ? "on" : "") + (off ? " off" : "")} onClick={() => off && setWhy(why === off ? null : off)}><Icon n={off ? "ban" : icon} size={15} /> {text}</button>)}
+      </div>
+      <div className={"reason trmodewhy" + (why ? " bad" : "")} role="status">{why || T("You plan and place every trade, with George's insights at the side.")}</div>
+    </div>
+  );
+}
+
+function StartTrade({ list, watched, logos }) {
+  const [q, setQ] = useState(""), [sel, setSel] = useState(0);
+  const hits = useMemo(() => (q.trim() ? match(list || [], q, watched, 8) : []), [q, list]);
+  const go = (a) => { window.location.hash = `trade/ticket/${encodeURIComponent(a.key)}/new`; };
+  const quick = (list || []).filter((a) => watched.has(a.key)).slice(0, 12);
+  const found = useLogos(hits.map((a) => a.key));
+  return (
+    <div className="tk-sec">
+      <h3><Icon n="ticket" size={16} /> {T("Start a trade")}</h3>
+      <div className="trfindwrap">
+        <div className="sfield trfind"><Icon n="search" size={16} />
+          <input type="search" value={q} placeholder={T("Which asset? Type a name or symbol")} aria-label={T("Which asset to trade")}
+            onChange={(e) => { setQ(e.target.value); setSel(0); }}
+            onKeyDown={(e) => { if (e.key === "ArrowDown") { e.preventDefault(); setSel(Math.min(sel + 1, hits.length - 1)); } else if (e.key === "ArrowUp") { e.preventDefault(); setSel(Math.max(sel - 1, 0)); } else if (e.key === "Enter" && hits[sel]) go(hits[sel]); else if (e.key === "Escape") setQ(""); }} /></div>
+        {q.trim() && <ul className="trres" role="listbox">
+          {!hits.length ? <li className="m">{T("No asset matches.")}</li> : hits.map((a, i) => (
+            <li key={a.key}><a href={`#trade/ticket/${encodeURIComponent(a.key)}/new`} className={i === sel ? "sel" : ""} role="option" aria-selected={i === sel} onMouseEnter={() => setSel(i)}>
+              <Logo a={a} src={logos[a.key] || found[a.key]} size={24} /><b>{a.symbol}</b> <span className="m">{a.name}</span><span className="sgo">{T("Plan a trade")} ›</span></a></li>))}
+        </ul>}
+      </div>
+      {quick.length > 0 && <div className="trquick"><span className="m">{T("Your watchlist")}</span>
+        {quick.map((a) => <a key={a.key} className="trq" href={`#trade/ticket/${encodeURIComponent(a.key)}/new`} title={T("Plan a trade in {symbol}", { symbol: a.symbol })}><Logo a={a} src={logos[a.key]} size={22} /> {a.symbol}</a>)}</div>}
+    </div>
+  );
+}
+
+function OpenBoth() {
+  const [which, setWhich] = useState(() => (currentSettings().trade_open_view === "demo" ? "demo" : "real"));
+  const pick = (v) => { setWhich(v); saveSettings({ trade_open_view: v }).catch(() => {}); };
+  const [real, setReal] = useState(undefined), [demo, setDemo] = useState(undefined), [linked, setLinked] = useState(false);
+  useEffect(() => { connections().then((cs) => setLinked(cs.length > 0)).catch(() => {}); }, []);
+  useEffect(() => {
+    supabase.from("trade_insights").select("data").eq("scope", "all").eq("whose", "own").limit(1)
+      .then(({ data }) => setReal(((data || [])[0] || {}).data ? data[0].data.open || null : null), () => setReal(null));
+  }, []);
+  useEffect(() => {
+    if (which !== "demo" || demo !== undefined) return;
+    call("/trade/demo/open").then((x) => setDemo(x.open || null)).catch((e) => setDemo({ error: String((e && e.message) || "") }));
+  }, [which]);
+  const d = which === "real" ? real : demo;
+  return (
+    <div className="tk-sec">
+      <h3><Icon n="layers" size={16} /> {T("Open now")}</h3>
+      <div className="segwrap"><div className="seg" role="radiogroup" aria-label={T("Account")}>
+        {[["real", T("Real accounts")], ["demo", T("eToro demo")]].map(([k, l]) => <button key={k} type="button" role="radio" aria-checked={which === k} className={which === k ? "on" : ""} onClick={() => pick(k)}>{l}</button>)}
+      </div></div>
+      {d === undefined ? <p className="sub">{T("Loading…")}</p>
+        : d && d.error ? <p className="sub">{d.error.includes("two_step") ? T("The eToro demo needs a sign-in that passed two-step: sign out and in again with your code.")
+          : d.error.includes("no_key") ? T("Connect your eToro demo key first: Admin › eToro demo lab.")
+          : d.error.includes("refused") ? T("eToro refused the demo key. Check it in Admin › eToro demo lab.")
+          : T("The eToro demo couldn't be read just now. Please try again in a minute.")}</p>
+        : which === "real" && !d && !linked ? <p className="sub">{T("Connect a platform in the Trade Log to see what you hold here.")} <a className="linkish trlink" href="#journal/trades">{T("Open the Trade Log")} ›</a></p>
+        : <OpenNow d={{ open: d }} admin />}
+    </div>
+  );
+}
+
+function Plans({ list, logos }) {
+  const [rows, setRows] = useState(null), [conns, setConns] = useState({});
+  useEffect(() => {
+    supabase.from("trade_ticket_plans").select("id,asset_key,side,style,plan,created_at,connection_id").eq("status", "prepared")
+      .order("created_at", { ascending: false }).limit(20).then(({ data }) => setRows(data || []), () => setRows([]));
+    connections().then((cs) => setConns(Object.fromEntries(cs.map((c) => [c.id, c])))).catch(() => {});
+  }, []);
+  const byKey = Object.fromEntries((list || []).map((a) => [a.key, a]));
+  const now = Date.now();
+  const logos2 = useLogos((rows || []).map((p) => p.asset_key));
+  // 🎫 the ticket opens with the plan's side and order prices (the hand-off the Ladder uses), then works out the rest
+  const open = (p) => { try { const pr = ((p.plan || {}).orders || []).map((o) => o.price);
+    sessionStorage.setItem(`mn_ticket_${p.asset_key}`, JSON.stringify({ at: Date.now(), side: p.side, orders: pr.length, prices: pr })); } catch (e) { /* private mode */ } };
+  const live = (rows || []).filter((p) => new Date(p.created_at).getTime() + (LINK_DAYS[p.style === "long" ? "long" : "swing"]) * 864e5 > now);
+  if (!live.length) return null;
+  return (
+    <div className="tk-sec">
+      <h3><Icon n="clipboard-list" size={16} /> {T("Saved plans waiting")} <span className="m">{T("not placed yet")}</span></h3>
+      <ul className="trplans">{live.map((p) => {
+        const a = byKey[p.asset_key] || { key: p.asset_key, symbol: String(p.asset_key || "").split("|")[1] || "?", name: String(p.asset_key || "").split("|")[1] || "" };
+        const pl = p.plan || {}, pur = (pl.purpose || {}).kind;
+        const ends = new Date(new Date(p.created_at).getTime() + LINK_DAYS[p.style === "long" ? "long" : "swing"] * 864e5).toISOString();
+        const c = conns[p.connection_id];
+        return (
+          <li key={p.id}>
+            <Logo a={a} src={logos[a.key] || logos2[a.key]} size={28} />
+            <div className="trplan-t"><b>{a.name || a.symbol}</b> <span className="m">{p.side === "short" ? T("Short") : T("Long")} · {T("{n} orders", { n: (pl.orders || []).length })}{c ? " · " + (PF()[c.platform] || c.platform) : ""}</span>
+              <span className="m block">{pur && PURPOSE()[pur] && <><PurposeIcon kind={pur} size={13} /> {PURPOSE()[pur][0]} · </>}{T("saved {when}", { when: dayOf(p.created_at) })} · {T("expires {when}", { when: whenOf(ends) })}</span></div>
+            <a className="ghost bordered" href={`#trade/ticket/${encodeURIComponent(p.asset_key)}/new`} onClick={() => open(p)}>{T("Open")} ›</a>
+          </li>);
+      })}</ul>
+      <p className="reason">{T("A plan saved for a real account waits here until its trade shows in your Trade Log, then it links up by itself.")}</p>
+    </div>
+  );
+}
+
+function GeorgeWatch() {
+  const [d, setD] = useState(undefined);
+  useEffect(() => { let live = true; call(`/trade/george?lang=${lang}`, { timeout: 60000 }).then((x) => live && setD(x)).catch(() => live && setD(null)); return () => { live = false; }; }, []);
+  const st = STATE(), cx = (d && d.context) || {};
+  const n = ((d && d.opportunities) || []).length;
+  return (
+    <div className="tk-sec">
+      <h3><Icon n="compass" size={16} /> {T("George's ideas")}</h3>
+      <div className="trhero">
+        <GeorgeBot />
+        <div className="trhero-t">
+          <b>{T("George's latest watch")}</b>
+          <p>{d === undefined ? T("Loading…") : !d ? T("George's list couldn't be loaded just now. Please try again in a minute.") : !d.available ? T("George hasn't finished his first watch yet. The list appears here within 4 hours.") : (d.summary || T("George, the autopilot, watches the markets for you and lists the possible trades that pass every stage of a ready-made funnel. You check the chart and decide."))}</p>
+          {d && d.available && <span className="lbl">{T("Last watch {when} · next about {next}", { when: moment(d.generated_at), next: moment(d.next_at) })}</span>}
+        </div>
+      </div>
+      {cx.storm && <div className="trstorm" role="status"><b>{T("Rocks ahead: {name}, {when}", { name: cx.storm.name, when: moment(cx.storm.at) })}</b>
+        <span>{T("Big releases can move prices sharply in either direction, whatever the charts say. Many traders wait until it has passed, or trade smaller.")}</span></div>}
+      {d && d.markets && <div className="trmarkets">{Object.entries(d.markets).map(([m, v]) => (
+        <span key={m} className="trchip" title={v.share_up == null ? "" : T("{up} of {n} in a daily uptrend", { up: v.up, n: v.up + v.down })}>
+          {MARKET()[m] || m} <span className={"inpill " + (st[v.state] || st.mixed)[1]}>{(st[v.state] || st.mixed)[0]}</span></span>))}</div>}
+      {d && d.available && <p><a className="ghost bordered trgeorge" href="#trade/george">{T("See George's possible trades · {n}", { n })} ›</a></p>}
+    </div>
+  );
+}
+
 export default function Trade() {
+  const [list, setList] = useState(null), [watched, setWatched] = useState(new Set());
+  useEffect(() => {
+    universe().then(setList).catch(() => setList([]));
+    watchlists().then((w) => setWatched(new Set([...Object.keys(w.crypto || {}).map((id) => keyFor("crypto", id)), ...Object.keys(w.equity || {}).map((id) => keyFor("equity", id))]))).catch(() => {});
+  }, []);
+  const logos = useLogos([...watched]);
+  return (
+    <div className="page trade"><div className="tk trfront">
+      <div className="trtop"><h1>{T("Trade")}</h1><Modes /></div>
+      <StartTrade list={list} watched={watched} logos={logos} />
+      <OpenBoth />
+      <Plans list={list} logos={logos} />
+      <GeorgeWatch />
+      <p className="inp m">{T("George describes which assets fit tested rules and where conditions change. It is not financial advice. Orders are only sent from the trade ticket, after you confirm them.")}</p>
+    </div></div>
+  );
+}
+
+// George's list of possible trades (was the whole Trade page until 21 Dec 2026)
+export function George() {
   const [d, setD] = useState(undefined);
   const [pick, setPick] = useState(null);
   useEffect(() => {
@@ -59,7 +234,8 @@ export default function Trade() {
       .then((x) => live && setD(x)).catch(() => live && setD({ available: false, error: true }));
     return () => { live = false; };
   }, []);
-  const hero = (text, sub) => (
+  const hero = (text, sub) => (<>
+    <a className="linkish trback" href="#trade">‹ {T("Trade")}</a>
     <div className="trhero">
       <GeorgeBot />
       <div className="trhero-t">
@@ -67,7 +243,7 @@ export default function Trade() {
         <p>{text}</p>
         {sub && <span className="lbl">{sub}</span>}
       </div>
-    </div>
+    </div></>
   );
   if (d === undefined) return <div className="page trade">{hero(T("Loading…"))}</div>;
   if (!d.available) return <div className="page trade">{hero(d.error ? T("George's list couldn't be loaded just now. Please try again in a minute.") : T("George hasn't finished his first watch yet. The list appears here within 4 hours."))}</div>;

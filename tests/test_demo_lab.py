@@ -308,3 +308,25 @@ def test_the_ticket_reads_the_demo_account(monkeypatch):
     assert st["risk_usd"] == {"total": 135.56, "crypto": 35.56, "no_stop": 1} and st["live"]["ask"] == 105
     assert [h["position_id"] for h in st["holding"]] == ["1"] and st["holding"][0]["stop"] == 90
     assert [o["order_id"] for o in st["orders"]] == [9]
+
+
+def test_the_demo_open_summary_has_the_trade_logs_shape(monkeypatch):
+    """⛵ The Trade page's demo Open now: the Trade Log's open_now from the demo portfolio, cached, nothing saved."""
+    from service import demo_journal, etoro_demo as lab
+    import tradelog_sync
+
+    demo_journal._OPEN.clear()
+    pos = {"positionID": 7, "instrumentID": 1001, "isBuy": True, "openRate": 100, "amount": 500, "units": 5,
+           "leverage": 1, "openDateTime": "2026-12-01T10:00:00Z", "unrealizedPnL": {"pnL": 50, "closeRate": 110}}
+    monkeypatch.setattr(lab, "_db", lambda: object())
+    monkeypatch.setattr(lab, "portfolio", lambda uid: {"positions": [pos], "credit": 1000})
+    monkeypatch.setattr(lab, "keys_for", lambda uid: {"api_key": "x", "user_key": "y"})
+    monkeypatch.setattr(demo_journal, "_instruments", lambda keys, ids: ({1001: {"symbolFull": "TSLA", "instrumentDisplayName": "Tesla", "instrumentTypeID": 5}}, {5: "Stocks"}))
+    monkeypatch.setattr(tradelog_sync, "asset_keys_for", lambda db, i, t: {("stocks", "TSLA"): "Stock|TSLA"})
+    calls = []
+    monkeypatch.setattr(tradelog_sync.Inputs, "latest_many", lambda self, keys: calls.append(keys) or {"Stock|TSLA": {"regime": "trending_up"}})
+    out = demo_journal.open_summary("u1")
+    assert out["account"] == 1550 and out["rows"][0]["key"] == "Stock|TSLA" and out["rows"][0]["now"] == "up"
+    assert out["rows"][0]["since"] == "2026-12-01T10:00:00Z"
+    demo_journal.open_summary("u1")
+    assert len(calls) == 1                                  # read once in 45 seconds

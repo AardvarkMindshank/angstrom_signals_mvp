@@ -44,7 +44,7 @@ export default function Trades({ scope, whose, since, hideRewards }) {
   useEffect(() => { setOpen(null); load(0); }, [scope, whose, since, cls, hideRewards, terms.join(","), quickOn]);
   const L = LABEL();
   const end = { stop_loss: T("Safety exit"), take_profit: T("Take profit"), trailing_stop: T("Trailing stop"), by_hand: T("By hand") };
-  const st = { up: T("Up-trend"), down: T("Down-trend"), side: T("Sideways") };
+  const st = { up: T("Uptrend"), down: T("Downtrend"), side: T("Sideways") };
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
       <section className="card">

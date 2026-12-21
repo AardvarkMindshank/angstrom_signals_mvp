@@ -30,15 +30,15 @@ export default function OpenNow({ d, admin }) {
         prev_close: ((r.closes || []).filter((x) => x != null).slice(-2)[0]) ?? null }]))), () => {});
   }, [keys.join(",")]);
   if (!o) return <section className="card"><div className="empty">{T("Open positions show after the next sync (press Refresh).")}</div></section>;
-  const now = { up: T("Up-trend"), down: T("Down-trend"), side: T("Sideways") };
+  const now = { up: T("Uptrend"), down: T("Downtrend"), side: T("Sideways") };
   // The reading keeps its own colour (direction, not judgement: style guide); a tag says when it points against the
   // side you hold (trader review, 20 Dec 2026): an up-trend on a short, a down-trend on a long.
   const against = (r) => r.now && r.now !== "side" && r.side !== "mixed" && (r.now === "up") === (r.side === "short");
   const QUICK = [
     ["profit", T("In profit"), T("Open profit above zero"), (r) => r.pnl > 0, "loss"], ["loss", T("In loss"), T("Open loss below zero"), (r) => r.pnl < 0, "profit"],
     ["nostop", T("No safety exit"), T("No position in it has a safety exit set"), (r) => r.stop_pct == null && !r.stops_set],
-    ["up", T("Up-trend"), T("MarketNavi's reading today: trending up"), (r) => r.now === "up", "down"],
-    ["down", T("Down-trend"), T("MarketNavi's reading today: trending down"), (r) => r.now === "down", "up"],
+    ["up", T("Uptrend"), T("MarketNavi's reading today: trending up"), (r) => r.now === "up", "down"],
+    ["down", T("Downtrend"), T("MarketNavi's reading today: trending down"), (r) => r.now === "down", "up"],
   ];
   const terms = termsOf(f.q), active = QUICK.filter((x) => f.quick[x[0]]);
   const full = o.rows.map((r) => { const f = facts[r.key] || {};

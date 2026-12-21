@@ -93,3 +93,48 @@ def sync(user_id: str) -> dict:
     db.table("demo_trade_keys").update({"journal_synced_at": now.isoformat()}).eq("user_id", user_id).execute()
     print(f"demo journal: {len(rows)} closed, {len(opens)} open", flush=True)
     return {"closed": len(rows), "open": len(opens), "at": now.isoformat()}
+
+
+_OPEN: dict = {}                                       # user id → (read at, summary): one read per 45 seconds
+OPEN_TTL = 45
+
+
+def open_summary(user_id: str) -> dict | None:
+    """⛵ What is open on the member's demo account now, in the shape of the Trade Log's Open now
+    (tradelog_insights.open_now), for the Trade page and an asset's "Your trades" (Angus, 21 Dec 2026). Reads the demo
+    portfolio only (not the trade history), nothing is saved."""
+    import time
+
+    import tradelog
+    import tradelog_insights
+    import tradelog_sync
+
+    got = _OPEN.get(user_id)
+    if got and time.monotonic() - got[0] < OPEN_TTL:
+        return got[1]
+    db = lab._db()
+    pf = lab.portfolio(user_id)
+    positions = [p for p in pf["positions"] if isinstance(p, dict)]
+    keys = lab.keys_for(user_id)
+    try:
+        instruments, types = _instruments(keys, {p.get("instrumentID") for p in positions} - {None})
+    finally:
+        keys = None
+    rows = tradelog.etoro_open_positions(positions, instruments, types, tradelog_sync.asset_keys_for(db, instruments, types))
+    try:
+        regimes = tradelog_sync.Inputs(db, None).latest_many({r.get("asset_key") for r in rows})
+    except Exception:
+        regimes = {}
+    now = datetime.now(timezone.utc).isoformat()
+    try:
+        cash = float(pf.get("credit") or 0)
+    except (TypeError, ValueError):
+        cash = 0.0
+    out = tradelog_insights.open_now(rows, [{"cash_usd": cash, "portfolio_at": now}], regimes)
+    if out:
+        for r in out["rows"]:                         # since when (an asset page's row says it)
+            r["since"] = min((p.get("opened_at") for p in rows if p.get("name") == r["name"] and p.get("opened_at")), default=None)
+    for k in [k for k, v in _OPEN.items() if time.monotonic() - v[0] >= OPEN_TTL]:
+        _OPEN.pop(k, None)                            # nothing kept past its 45 seconds
+    _OPEN[user_id] = (time.monotonic(), out)
+    return out

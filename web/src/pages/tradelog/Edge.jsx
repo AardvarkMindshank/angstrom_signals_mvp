@@ -7,7 +7,7 @@ export const DIM = () => ({ asset_class: T("Asset class"), direction: T("Directi
 export const LABEL = () => ({ crypto: T("Crypto"), stocks: T("Equities"), etfs: T("ETFs"), indices: T("Indices"), commodities: T("Commodities"),
   currencies: T("Currencies"), other: T("Other"), long: T("Long"), short: T("Short"), none: T("None"), x2: T("2x"),
   above_2: T("Above 2x"), under_day: T("Under a day"), week: T("1 to 7 days"), month: T("1 to 4 weeks"), longer: T("Longer"),
-  up: T("Up-trend"), side: T("Sideways"), down: T("Down-trend"), mon_thu: T("Mon to Thu"), fri: T("Friday"), weekend: T("Weekend") });
+  up: T("Uptrend"), side: T("Sideways"), down: T("Downtrend"), mon_thu: T("Mon to Thu"), fri: T("Friday"), weekend: T("Weekend") });
 
 function boxStyle(v, top) {
   const s = Math.min(Math.abs(v) / (top || 1), 1);

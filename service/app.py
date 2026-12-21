@@ -1406,6 +1406,15 @@ def trade_demo_journal_sync(who: Member = Depends(member)):
     return _lab(lambda lab: demo_journal.sync(who.id))
 
 
+@app.get("/trade/demo/open")
+def trade_demo_open(who: Member = Depends(member)):
+    """⛵ What is open on the member's eToro demo now, as the Trade Log's Open now (two-step sign-in; read only)."""
+    two_step(who)
+    from service import demo_journal
+
+    return {"open": _lab(lambda lab: demo_journal.open_summary(who.id))}
+
+
 @app.post("/trade/demo/move/{position_id}")
 def trade_demo_move(position_id: int, ask: TicketMove, who: Member = Depends(member)):
     """🧪 Move a demo position's safety exit closer (never further away; checked on the server)."""

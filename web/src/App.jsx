@@ -72,6 +72,7 @@ const Screen = lazy(() => import("./pages/screen/Screen.jsx"));
 const Admin = lazy(LOAD.Admin = () => import("./pages/admin/Admin.jsx"));
 const Trade = lazy(LOAD.Trade = () => import("./pages/trade/Trade.jsx"));
 const TradeTicket = lazy(LOAD.TradeTicket = () => import("./pages/trade/TradeTicket.jsx"));
+const TradeGeorge = lazy(() => import("./pages/trade/Trade.jsx").then((m) => ({ default: m.George })));
 
 // The MarketNavi app. Every page has moved across from the classic (Streamlit) app, which is being retired.
 const PAGES = [["snapshot", () => T("Snapshot"), "camera"], ["signals", () => T("Watchlists"), "activity"], ["tides", () => T("Tides"), "waves-horizontal"], ["ripples", () => T("Ripples"), "radio"], ["canvas", () => T("Canvas"), "sailboat"], ["trade", () => T("Trade"), "ship"], ["journal", () => T("Journal"), "book-open"]];
@@ -253,7 +254,7 @@ export default function App() {
         {page === "canvas" && account && <Lattice section={route[1]} start={route[2]} />}
         {page === "help" && account && <Help topic={route[1]} tab={route[2]} account={account} />}
         {page === "trade" && account && (!account.admin ? <Snapshot account={account} />
-          : route[1] === "ticket" && route[2] ? <TradeTicket key={route[2] + (route[3] || "")} assetKey={route[2]} view={route[3]} /> : <Trade />)}     {/* admins only until the wizard (10 Dec 2026) */}
+          : route[1] === "ticket" && route[2] ? <TradeTicket key={route[2] + (route[3] || "")} assetKey={route[2]} view={route[3]} /> : route[1] === "george" ? <TradeGeorge /> : <Trade />)}     {/* admins only until the wizard (10 Dec 2026) */}
         {page === "admin" && account && (account.admin ? <Admin section={route[1]} account={account} /> : <Snapshot account={account} />)}
         </Suspense>
         </PageError>
