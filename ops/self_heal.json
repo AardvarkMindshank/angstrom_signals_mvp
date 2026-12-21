@@ -2,6 +2,14 @@
  "_about": "Self-healing fixes (9 Dec 2026, Angus: the app's data heals itself; a note per fix in Admin › System, no emails). Newest first. Written by the daily admin check (and by hand) when something the automatic repair couldn't fix is fixed in the code. Public repository: market data and code only, never member details.",
  "fixes": [
   {
+   "date": "2026-12-21",
+   "area": "Central-bank dates",
+   "what": "The new weekly check that compares the central-bank decision dates with each bank's own website failed on its first run: it said the Swiss National Bank's 2027 dates had gone, and it couldn't read the Reserve Bank of Australia's or the Bank of Mexico's calendar.",
+   "cause": "Nothing was wrong with the dates themselves. The check was reading the Swiss National Bank's list of past decisions, which never shows future ones; the Reserve Bank of Australia moved its calendar to a new address and left a 'page has moved' notice that only a web browser follows; and the Bank of Mexico retired its old website, so its old calendar page no longer exists and the new site shows the calendar only in a browser.",
+   "fix": "The check now reads the Swiss National Bank's event schedule (all four 2027 dates are there) and follows 'page has moved' notices (all Australian dates found on the new page). The Bank of Mexico is listed as 'not read', like New Zealand's and Canada's banks, which block GitHub; its dates are still checked to run far enough ahead (they reach December 2027). The check passes again, and a probe was added so future calendar problems can be looked into from GitHub.",
+   "commit": "19b20f0"
+  },
+  {
    "date": "2026-12-20",
    "area": "Prices",
    "what": "Cocoa (CC=F) stopped updating after Friday's close (18 Dec): its saved price was a day and a half old, and its daily chart showed a single candle.",
