@@ -115,7 +115,7 @@ function StartTrade({ list, watched, logos }) {
 
 function OpenBoth() {
   // one tab per connected platform, as the Trade Log lists them (Angus, 21 Dec 2026: "just list all the connected
-  // platforms"): eToro first, then the eToro demo, then the others A to Z; the choice is saved per member
+  // platforms"); the choice is saved per member
   const [conns, setConns] = useState(null), [hasDemo, setHasDemo] = useState(null);
   const [which, setWhich] = useState(() => currentSettings().trade_open_view || null);
   const [docs, setDocs] = useState({});
@@ -124,11 +124,11 @@ function OpenBoth() {
     supabase.from("demo_trade_keys").select("user_id").limit(1).then(({ data }) => setHasDemo(!!(data && data.length)), () => setHasDemo(false));
   }, []);
   const label = names(conns || []);
+  // the Trade Log's order (Angus, 21 Dec 2026: "the Journal is correct"): platforms A to Z, then the eToro demo
   const tabs = [
-    ...(conns || []).filter((c) => c.platform === "etoro").map((c) => [c.id, label[c.id], 0]),
-    ...(hasDemo ? [["demo", T("eToro demo"), 1]] : []),
-    ...(conns || []).filter((c) => c.platform !== "etoro").map((c) => [c.id, label[c.id], 2]),
-  ].sort((x, y) => x[2] - y[2] || String(x[1]).localeCompare(String(y[1]), undefined, { numeric: true }));
+    ...(conns || []).map((c) => [c.id, label[c.id]]).sort((x, y) => String(x[1]).localeCompare(String(y[1]), undefined, { numeric: true })),
+    ...(hasDemo ? [["demo", T("eToro demo")]] : []),
+  ];
   const ready = conns !== null && hasDemo !== null;     // both known before the tabs are drawn (QA: no jump)
   const on = tabs.some((t) => t[0] === which) ? which : (tabs[0] || [])[0];
   const pick = (v) => { setWhich(v); saveSettings({ trade_open_view: v }).catch(() => {}); };
