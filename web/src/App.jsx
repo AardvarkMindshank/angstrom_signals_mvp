@@ -197,7 +197,6 @@ export default function App() {
   if (needPassword) return <SetPassword type={arrival.type} email={session.user.email || ""} onDone={() => setNeedPassword(false)} />;
   if (account && account.nda && account.nda.needed && !signed) {
     return <div className="shell"><header className="top"><a className="brand" href="#snapshot" aria-label="MarketNavi"><img src={`${import.meta.env.BASE_URL}logo.png?v=b2`} alt="" width="28" height="28" /><span>MarketNavi</span></a></header>
-      <SeenPage page={page} />
       <main className="main"><Nda info={account.nda} onDone={(copy) => { setSigned(copy); setAccount({ ...account, nda: { ...account.nda, needed: false } }); }} /></main><Copyright /></div>;
   }
   if (page === "ndapreview" && account && account.admin && account.nda && account.nda.title) {
@@ -211,6 +210,7 @@ export default function App() {
 
   return (
     <div className="shell">
+      <SeenPage page={page} />{/* opening Snapshot or Journal clears its dot (21 Dec 2026: this sat in the NDA screen only, so the dots never cleared) */}
       {routing && <div className="navbusy" aria-hidden="true" />}
       <header className="top">
         <a className="brand" href="#snapshot" aria-label="MarketNavi">
