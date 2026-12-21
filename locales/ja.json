@@ -5897,7 +5897,6 @@
   "Bareboat": "Bareboat",
   "Flotilla": "Flotilla",
   "Autopilot": "Autopilot",
-  "Fully Fledged Skipper": "Fully Fledged Skipper",
   "A plan saved for a real account waits here until its trade shows in your Trade Log, then it links up by itself.": "実口座用に保存したプランは、その取引がトレードログに現れるまでここで待ち、その後自動で紐づきます。",
   "Autopilot comes after Flotilla: George fills in the ticket and you approve each order.": "AutopilotはFlotillaの後：Georgeがチケットを埋め、あなたが各注文を承認します。",
   "Connect a platform in the Trade Log to see what you hold here.": "トレードログでプラットフォームを接続すると、保有がここに表示されます。",
@@ -5925,5 +5924,6 @@
   "{n} orders": "{n}件の注文",
   "{n} positions": "{n}ポジション",
   "Connect your eToro demo key first: Admin › eToro demo lab.": "まずeToroデモキーを接続してください：管理 › eToroデモラボ。",
-  "The eToro demo is read live.": "eToroデモはリアルタイムで読み込みます。"
+  "The eToro demo is read live.": "eToroデモはリアルタイムで読み込みます。",
+  "Fully Fledged Skipper (FFS)": "Fully Fledged Skipper (FFS)"
 }

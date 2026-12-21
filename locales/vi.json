@@ -5897,7 +5897,6 @@
   "Bareboat": "Bareboat",
   "Flotilla": "Flotilla",
   "Autopilot": "Autopilot",
-  "Fully Fledged Skipper": "Fully Fledged Skipper",
   "A plan saved for a real account waits here until its trade shows in your Trade Log, then it links up by itself.": "Kế hoạch lưu cho tài khoản thật chờ ở đây đến khi giao dịch hiện trong Nhật ký giao dịch, rồi tự liên kết.",
   "Autopilot comes after Flotilla: George fills in the ticket and you approve each order.": "Autopilot đến sau Flotilla: George điền phiếu và bạn duyệt từng lệnh.",
   "Connect a platform in the Trade Log to see what you hold here.": "Kết nối một nền tảng trong Nhật ký giao dịch để xem bạn đang nắm giữ gì ở đây.",
@@ -5925,5 +5924,6 @@
   "{n} orders": "{n} lệnh",
   "{n} positions": "{n} vị thế",
   "Connect your eToro demo key first: Admin › eToro demo lab.": "Hãy kết nối khóa demo eToro trước: Quản trị › Phòng thử demo eToro.",
-  "The eToro demo is read live.": "Demo eToro được đọc trực tiếp."
+  "The eToro demo is read live.": "Demo eToro được đọc trực tiếp.",
+  "Fully Fledged Skipper (FFS)": "Fully Fledged Skipper (FFS)"
 }

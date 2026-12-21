@@ -69,7 +69,7 @@ const MODES = () => [
   ["bareboat", T("Bareboat"), "sailboat", null],
   ["flotilla", T("Flotilla"), "ship", T("Flotilla comes once George's ideas are tested: he fills in the ticket, you press the button.")],
   ["autopilot", T("Autopilot"), "bot", T("Autopilot comes after Flotilla: George fills in the ticket and you approve each order.")],
-  ["ffs", T("Fully Fledged Skipper"), "ship-wheel", T("The Fully Fledged Skipper comes last: George trades inside your limits and tells you after each order.")],
+  ["ffs", T("Fully Fledged Skipper (FFS)"), "ship-wheel", T("The Fully Fledged Skipper comes last: George trades inside your limits and tells you after each order.")],
 ];
 
 function Modes() {

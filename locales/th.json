@@ -5897,7 +5897,6 @@
   "Bareboat": "Bareboat",
   "Flotilla": "Flotilla",
   "Autopilot": "Autopilot",
-  "Fully Fledged Skipper": "Fully Fledged Skipper",
   "A plan saved for a real account waits here until its trade shows in your Trade Log, then it links up by itself.": "แผนที่บันทึกไว้สำหรับบัญชีจริงจะรออยู่ที่นี่จนกว่าเทรดจะปรากฏในบันทึกเทรด แล้วจะเชื่อมกันเอง",
   "Autopilot comes after Flotilla: George fills in the ticket and you approve each order.": "Autopilot มาหลัง Flotilla: George กรอกตั๋ว และคุณอนุมัติแต่ละคำสั่ง",
   "Connect a platform in the Trade Log to see what you hold here.": "เชื่อมต่อแพลตฟอร์มในบันทึกเทรดเพื่อดูสิ่งที่คุณถืออยู่ที่นี่",
@@ -5925,5 +5924,6 @@
   "{n} orders": "{n} คำสั่ง",
   "{n} positions": "{n} สถานะ",
   "Connect your eToro demo key first: Admin › eToro demo lab.": "เชื่อมต่อคีย์เดโม eToro ก่อน: ผู้ดูแล › ห้องทดลองเดโม eToro",
-  "The eToro demo is read live.": "เดโม eToro อ่านแบบสด"
+  "The eToro demo is read live.": "เดโม eToro อ่านแบบสด",
+  "Fully Fledged Skipper (FFS)": "Fully Fledged Skipper (FFS)"
 }

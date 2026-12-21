@@ -5897,7 +5897,6 @@
   "Bareboat": "Bareboat",
   "Flotilla": "Flotilla",
   "Autopilot": "Autopilot",
-  "Fully Fledged Skipper": "Fully Fledged Skipper",
   "A plan saved for a real account waits here until its trade shows in your Trade Log, then it links up by itself.": "为真实账户保存的计划会在此等待，直到其交易出现在交易记录中，然后自动关联。",
   "Autopilot comes after Flotilla: George fills in the ticket and you approve each order.": "Autopilot 在 Flotilla 之后：George 填写交易单，你批准每笔订单。",
   "Connect a platform in the Trade Log to see what you hold here.": "在交易记录中连接平台，即可在这里查看持仓。",
@@ -5925,5 +5924,6 @@
   "{n} orders": "{n} 笔订单",
   "{n} positions": "{n} 个仓位",
   "Connect your eToro demo key first: Admin › eToro demo lab.": "请先连接你的 eToro 模拟密钥：管理 › eToro 模拟实验室。",
-  "The eToro demo is read live.": "eToro 模拟账户为实时读取。"
+  "The eToro demo is read live.": "eToro 模拟账户为实时读取。",
+  "Fully Fledged Skipper (FFS)": "Fully Fledged Skipper (FFS)"
 }

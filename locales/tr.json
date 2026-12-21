@@ -5897,7 +5897,6 @@
   "Bareboat": "Bareboat",
   "Flotilla": "Flotilla",
   "Autopilot": "Autopilot",
-  "Fully Fledged Skipper": "Fully Fledged Skipper",
   "A plan saved for a real account waits here until its trade shows in your Trade Log, then it links up by itself.": "Gerçek hesap için kaydedilen plan, işlemi İşlem Günlüğünde görünene kadar burada bekler, sonra kendiliğinden bağlanır.",
   "Autopilot comes after Flotilla: George fills in the ticket and you approve each order.": "Autopilot, Flotilla'dan sonra gelir: George bileti doldurur, siz her emri onaylarsınız.",
   "Connect a platform in the Trade Log to see what you hold here.": "Burada ne tuttuğunuzu görmek için İşlem Günlüğünde bir platform bağlayın.",
@@ -5925,5 +5924,6 @@
   "{n} orders": "{n} emir",
   "{n} positions": "{n} pozisyon",
   "Connect your eToro demo key first: Admin › eToro demo lab.": "Önce eToro demo anahtarınızı bağlayın: Yönetici › eToro demo laboratuvarı.",
-  "The eToro demo is read live.": "eToro demosu canlı okunur."
+  "The eToro demo is read live.": "eToro demosu canlı okunur.",
+  "Fully Fledged Skipper (FFS)": "Fully Fledged Skipper (FFS)"
 }
