@@ -473,7 +473,7 @@ function PurposeBox({ ctx, side, style, value, onChange }) {
         <div className="psticks">{[[1, T("1 day")], [14, T("2 weeks")], [null, T("No limit")]].map(([d, l]) => {
           const at = (OUT_STEPS.indexOf(d) / (OUT_STEPS.length - 1)) * 100;
           return <span key={l} style={{ left: `${at}%`, transform: at === 0 ? "none" : at === 100 ? "translateX(-100%)" : "translateX(-50%)" }}>{l}</span>; })}</div>
-        <p className="m">{style === "long" ? T("The long-term exit decides when you're out. Set a time (calendar days) only if you'd close when take profit 1 isn't reached by then.") : T("The trailing safety exit decides when you're out. Set a time (calendar days) only if you'd close when take profit 1 isn't reached by then.")}</p></div>
+</div>
       <div className="tk-sure"><p className="tk-q">{T("How sure?")} <span className="m">{v.sure ? SURE[v.sure - 1] : ""}</span></p>
         <div className="tk-bars" role="group" aria-label={T("How sure: {n} of 5", { n: v.sure || 0 })}>
           {[1, 2, 3, 4, 5].map((n) => <button key={n} type="button" className={(v.sure || 0) >= n ? "on" : ""} onClick={() => set("sure", v.sure === n ? null : n)} aria-label={SURE[n - 1]} aria-pressed={v.sure === n} title={SURE[n - 1]}><i style={{ height: 7 + n * 5 }} /></button>)}

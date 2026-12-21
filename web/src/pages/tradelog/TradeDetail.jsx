@@ -284,15 +284,14 @@ function PlanAgainst({ trip, zone }) {
   const held = isFinite(firstOpen) ? Math.max(0, Math.round((lastShut - firstOpen) / 864e5)) : null;
   const rows = [
     pur.kind && [T("Purpose"), <><b>{PURPOSE()[pur.kind][1]}</b>{pur.sure ? ` · ${SURE[pur.sure - 1]}` : ""}{pur.suggested ? <span className="s">{T("as the ticket suggested")}</span> : null}{pur.why ? <span className="s">“{pur.why}”</span> : null}</>, null],
-    [T("Out by"), pur.out_days ? <b>{outLabel(pur.out_days)}</b> : <><b>{T("No limit")}</b>{T(": the trailing exit decides")}</>, held != null ? T("Held {n} days", { n: held }) : "—"],
+    [T("Out by"), <b>{outLabel(pur.out_days ?? null)}</b>, held != null ? T("Held {n} days", { n: held }) : "—"],
     [T("Entry"), T("{n} orders, average {avg} if all fill", { n: (p.orders || []).length, avg: fmt(p.avg) }),
       trips.length ? (trips.length === 1 ? T("1 part, average {avg}", { avg: fmt(o.avg) }) : T("{n} parts, average {avg}", { n: trips.length, avg: fmt(o.avg) })) : T("Nothing filled yet")],
     [T("Size"), T("{usd} at most", { usd: usd(p.total) }), o.invested ? T("{usd} used", { usd: usd(o.invested) }) : "—"],
     [T("Risk"), p.page && p.page.loss != null ? (p.page.risk ? T("{usd} at the safety exit ({pct}% of capital)", { usd: usd(p.page.loss), pct: p.page.risk }) : T("{usd} at the safety exit", { usd: usd(p.page.loss) })) : "—", o.risk ? T("{usd} on what filled", { usd: usd(o.risk) }) : "—"],
     [T("Safety exit"), fmt(stop0), st.seen ? (moves.length ? (moves.length === 1 ? T("Moved once, to {price}", { price: fmt(lastStop) }) : T("Moved {n} times, last to {price}", { n: moves.length, price: fmt(lastStop) })) : T("Not moved")) : T("{platform} doesn't show this", { platform: PFN[pl.platform] || pl.platform })],
     [T("Take profit 1"), p.tp1 ? fmt(p.tp1) : T("None: trailing only"), pl.tp1_at ? T("Reached {when}", { when: whenOf(pl.tp1_at, zone) }) : st.seen && o.all ? T("Not reached") : "—"],
-    [T("Exit"), (pl.style === "long" ? T("The rest by the long-term exit: a weekly close past the 10-month average") : T("The rest by the trailing safety exit"))
-      + (pur.out_days ? ` ${T("(or the time limit, if take profit 1 isn't reached)")}` : ""), exitClose ? T("{how} {when}, at {price}", { how: exitClose.how === "stop" ? T("Safety exit hit") : exitClose.how === "target" ? T("Take profit hit") : T("Closed by hand"), when: whenOf(exitClose.t, zone), price: fmt(exitClose.price) })
+    [T("Exit"), pl.style === "long" ? T("The rest by the long-term exit: a weekly close past the 10-month average") : T("The rest by the trailing safety exit"), exitClose ? T("{how} {when}, at {price}", { how: exitClose.how === "stop" ? T("Safety exit hit") : exitClose.how === "target" ? T("Take profit hit") : T("Closed by hand"), when: whenOf(exitClose.t, zone), price: fmt(exitClose.price) })
       : o.all ? T("Closed {when}", { when: whenOf(new Date(lastShut).toISOString(), zone) }) : T("Still open")],
   ].filter(Boolean);
   const LOG = { sent: (e) => T("Plan sent: {n} orders", { n: e.n || (p.orders || []).length }), fill: (e) => T("Order filled at {price}", { price: fmt(e.price) }),

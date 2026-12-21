@@ -1,6 +1,6 @@
 // 🎫 A ticket plan against what happened (Angus, 21 Dec 2026). Pure functions, shared by a trade's page and the trades
 // list. Only the member's own steps are judged (cancelling waiting orders when the plan said so, moving the safety
-// exit on time and never further away, holding until the plan's exit, the time limit); fills eToro makes at the
+// exit on time and never further away, holding until the plan's exit); fills eToro makes at the
 // member's prices aren't steps. Steps come from the plan's own log (trade_ticket_plans.events, written by the data
 // service's watcher), which only the eToro demo has today: on other platforms the steps say they can't be seen, and
 // only the result, the time held and the exits are compared. Whether a trade made money is shown beside, never mixed in.
@@ -32,7 +32,8 @@ export function outcome(plan, trips) {
     best: p.tp1 && avg && stop0 ? (short ? avg - p.tp1 : p.tp1 - avg) / Math.abs(avg - stop0) : null };
 }
 
-// The member's steps: [{ key, tone: "good" | "warn" | "bad", text, sub }], and whether the log could see them. Every
+// The member's steps: [{ key, tone: "good" | "warn" | "bad", text, sub }], and whether the log could see them. "Out by"
+// is the member's own expectation of how long it takes (Angus, 21 Dec 2026), not a rule, so it isn't scored. Every
 // step gets a day (24 hours) to be done after the reminder that asked for it; a step that couldn't be done in time
 // (the position closed first) isn't counted.
 export function steps(plan, trips, now = Date.now()) {
@@ -92,12 +93,6 @@ export function steps(plan, trips, now = Date.now()) {
         text: c && h <= 24 ? T("Closed when the plan's exit said so") : c ? T("Closed late after the plan's exit") : T("Not closed after the plan's exit"), sub: c ? after()(h) : null });
     }
   }
-  if (limitAt && (trips || []).length) {               // the time limit, in calendar days; a day's grace to close
-    const end = Math.max(...trips.map((t) => (t.closed_at ? ms(t.closed_at) : now)));
-    const over = !plan.tp1_at && end > limitAt + DAY;
-    if (!open || over) out.push({ key: "time", tone: over ? "bad" : "good",
-      text: over ? T("Held past the time limit without reaching take profit 1") : T("Out within the time limit") });
-  }
   const good = out.filter((s) => s.tone === "good").length;
   return { items: out, kept: good, of: out.length, seen, late: out.filter((s) => s.tone === "warn").length };
 }
@@ -124,7 +119,7 @@ export async function ticketPlans(supabase) {
 export const tripPlanKey = (t) => (t.demo ? "d" : t.connection_id) + "|" + t.position_id;
 
 const MISSED = () => ({ wider: T("safety exit moved further away"), cancel: T("waiting orders not cancelled on time"), trail: T("safety exit moves late"),
-  held: T("closed by hand early"), exit: T("late after the plan's exit"), time: T("held past the time limit") });
+  held: T("closed by hand early"), exit: T("late after the plan's exit") });
 // Across the plans behind the listed trades: steps kept, the step most often missed, and kept against not kept in R.
 export function summary(byKey, trips) {
   const plans = {}, parts = {};

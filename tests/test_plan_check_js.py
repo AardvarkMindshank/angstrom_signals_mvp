@@ -55,7 +55,7 @@ def test_a_real_platform_plan_says_steps_cant_be_seen():
     plan = {**PLAN, "account": "real", "events": [], "tp1_at": None, "plan": {**PLAN["plan"], "purpose": {"kind": "dip", "out_days": 5}}}
     got = _run(f"""import {{ steps }} from "./planCheck.mjs";
 console.log(JSON.stringify(steps({json.dumps(plan)}, {json.dumps(TRIPS)})));""")
-    assert not got["seen"] and [x["key"] for x in got["items"]] == ["time"] and got["items"][0]["tone"] == "bad"
+    assert not got["seen"] and got["items"] == [] and got["of"] == 0       # "Out by" is an expectation, not a step
 
 
 @pytest.mark.skipif(not NODE, reason="Node is not installed")
