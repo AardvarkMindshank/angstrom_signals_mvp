@@ -102,8 +102,12 @@ TRIES = {"C1": 2, "C2": 2}
 # Bootstrap blocks in calendar time (quant fix 1): at least twice the horizon in days, converted to decision rows by
 # the card's spacing; every card must have at least MIN_BLOCKS blocks in the confirmation window (checked on
 # development data first). The docstring's "clustered by week" means blocks of whole calendar weeks.
-BLOCK_RULE = {"days": "max(14, 2 x horizon in calendar days)", "unit": "whole calendar weeks", "min_blocks": 8}
-KAPPA = 1.2              # research_stats.studentised_test's kappa, as in what_followed
+BLOCK_RULE = {"days": "max(14, 2 x horizon in calendar days)", "unit": "whole calendar weeks", "min_blocks": 8,
+              "m1_weeks": 13, "below_min": "Not enough data (the bootstrap can't be trusted with fewer blocks)"}
+# kappa is set in this harness, not borrowed: the smallest value (from 1.0 in steps of 0.1) at which the random-Yes
+# control passes no more than 5% of the time on development data, per market. The rule is frozen; the value it gives is
+# written into the tries register before any confirmation result.
+KAPPA_RULE = {"start": 1.0, "step": 0.1, "max_false_pass": 0.05, "on": "development data, per market"}
 
 # Must-pass cases (19 Dec cards): labels only, checked before any outcome is computed. Dates before 2013 need the
 # longer S&P 500 history (data/markets/sp500tr, from 1988).
@@ -162,8 +166,10 @@ def shifts_for(card: dict) -> list[dict]:
         else:
             lo, hi = round(v * (1 - THRESHOLD_SHIFT), 4), round(v * (1 + THRESHOLD_SHIFT), 4)
         out.append({"path": path, "field": field, "value": v, "shifted": [lo, hi]})
-    if card["set"] == "pv:C4":
+    if card["set"] == "pv:C4" and card["chart"] == "4h":
         out.append({"path": "trigger_window", "field": "four-hour candles", "value": 12, "shifted": [10, 14]})
+    if card["set"] == "pv:C4" and card["chart"] == "1D":
+        out.append({"path": "trigger_window", "field": "days", "value": 2, "shifted": [1, 3]})
     if card["set"] in ("pv:M1", "pv:B1"):       # inside momentum.twelve_month@2: a harness parameter, not a Set field
         out.append({"path": "momentum.twelve_month: average", "field": "months", "value": 10, "shifted": [8, 12]})
         out.append({"path": "momentum.twelve_month: momentum", "field": "months", "value": 12, "shifted": [10, 14]})
@@ -222,7 +228,7 @@ def frozen_body(cards: list[dict]) -> dict:
                        "min_spells": MIN_SPELLS, "subperiods": SUBPERIODS, "subperiods_hourly": SUBPERIODS_HOURLY,
                        "threshold_shift": THRESHOLD_SHIFT, "dev_daily": DEV_DAILY, "confirm_daily": CONFIRM_DAILY,
                        "dev_hourly": DEV_HOURLY, "confirm_hourly": CONFIRM_HOURLY, "block_rule": BLOCK_RULE,
-                       "kappa": KAPPA, "random_draws": "none: comparisons use every eligible day"},
+                       "kappa_rule": KAPPA_RULE, "random_draws": "none: comparisons use every eligible day"},
             "market_cost": market_cost.params(),
             "set_documents": {k: provided.sets()[k] for k in sets}}
 

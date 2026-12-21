@@ -56,7 +56,7 @@ def day_spread(raw: pd.DataFrame) -> dict | None:
     if len(both) < 30:
         return None
     buy, sell = both[False], both[True]
-    half = ((buy - sell) / 2.0 / ((buy + sell) / 2.0)).clip(lower=0.0)
+    half = (buy - sell) / 2.0 / ((buy + sell) / 2.0)        # negative minutes kept: dropping them biases it up
     return {"half_spread": float(half.median()), "minutes": int(len(both)), "dollar_volume": float(df["pq"].sum())}
 
 

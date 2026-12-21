@@ -30,14 +30,17 @@ FLOOR_MAJOR = 0.0005
 FLOOR_COIN = 0.0010
 MAJORS = {"BTC", "ETH", "BTC-USD", "ETH-USD"}
 SCALE_CAP = 5.0
-FIT = {"a": None, "b": None, "fitted_on": None}     # set from spread_history's development fit before freezing
+MIN_VOLUME = 250_000.0     # the coin list's lowest eligible median daily dollar volume
+FIT = {"a": None, "b": None, "r2": None, "coin_days": None, "fitted_on": None}   # set from spread_history's
+# development fit before freezing: each sample day's spread against the previous month's median daily dollar volume
+# (USDT pair, as the research prices); gates: b < 0, thin coins dearest, 12-13 Mar 2020 above that month's other days
 METHOD = "volume-fit-1"
 
 
 def params() -> dict:
     """Everything that decides the cost, for the freeze hash."""
     return {"method": METHOD, "floor_shares": FLOOR_SHARES, "floor_major": FLOOR_MAJOR, "floor_coin": FLOOR_COIN,
-            "majors": sorted(MAJORS), "scale_cap": SCALE_CAP, "fit": FIT}
+            "majors": sorted(MAJORS), "scale_cap": SCALE_CAP, "min_volume": MIN_VOLUME, "fit": FIT}
 
 
 def floor_for(asset: str, market: str) -> float:
@@ -69,9 +72,10 @@ def half_spread(frame: pd.DataFrame, asset: str, market: str) -> pd.Series:
     if market == "shares" or FIT["a"] is None:
         return pd.Series(floor, index=frame.index)
     dollar = (frame["close"] * frame["volume"]).where(lambda s: s > 0)
-    vol = previous_month(dollar, "median")
+    vol = previous_month(dollar, "median").fillna(MIN_VOLUME)     # no previous month: priced as the thinnest eligible
+    vol = vol.clip(lower=MIN_VOLUME)                                # coin, never dropped (quant, 21 Dec 2026)
     fitted = FIT["a"] + FIT["b"] * np.log10(vol)
-    return fitted.clip(lower=floor).fillna(np.nan)
+    return fitted.clip(lower=floor)
 
 
 def scaling(frame: pd.DataFrame) -> pd.Series:
@@ -83,4 +87,4 @@ def scaling(frame: pd.DataFrame) -> pd.Series:
 
 def daily_cost(frame: pd.DataFrame, asset: str, market: str) -> pd.Series:
     """One side's market cost (fraction of price) for a trade entered or exited on each day."""
-    return (half_spread(frame, asset, market) * scaling(frame)).dropna()
+    return half_spread(frame, asset, market) * scaling(frame)
