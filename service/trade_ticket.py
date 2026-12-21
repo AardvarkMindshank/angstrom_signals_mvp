@@ -150,9 +150,18 @@ def context(db, uid: str, key: str, lang: str = "en", demo: bool = False) -> dic
 
     kind_word, _, aid = key.partition("|")
     asset_type = "Crypto" if kind_word == "Crypto" else "Stock"
+    import time
+
     kind = _kind(asset_type, aid)
+    took, t0 = {}, time.time()          # how long each part took, in ms: returned and logged (times only)
+
+    def lap(name):
+        nonlocal t0
+        took[name] = round((time.time() - t0) * 1000)
+        t0 = time.time()
     with i18n.using(lang):
         ladder = pro.ladder(db, asset_type, aid, "1D", "3M")
+        lap("ladder")
         if not ladder.get("ok"):
             return {"ok": False, "why": i18n.t("MarketNavi doesn't have enough prices for this asset to plan a trade.")}
         daily = pro.candles_with_indicators(db, asset_type, aid, "1D", "1Y")
@@ -163,7 +172,9 @@ def context(db, uid: str, key: str, lang: str = "en", demo: bool = False) -> dic
         row = (ms.load_shared_market(db, [key]) or {}).get(key) or {}
         fields = ((row.get("readings") or {}).get("fields") or {}) if isinstance(row.get("readings"), dict) else {}
         now = datetime.now(timezone.utc)
+        lap("chart")
         account = _account(db, uid, key)
+        lap("account")
         try:
             prefs = (db.table("user_preferences").select("settings").eq("user_id", uid).limit(1).execute().data or [{}])[0]
             settings = prefs.get("settings") or {}
@@ -181,6 +192,7 @@ def context(db, uid: str, key: str, lang: str = "en", demo: bool = False) -> dic
         name, symbol = _names(db, asset_type, aid, account)
         # 🧪 The eToro demo account, for a sign-in that passed two-step: its own money, risk, positions and orders
         # (etoro_demo.ticket_state), so the ticket can be tried end to end with demo money (21 Dec 2026).
+        lap("names")
         demo_state = None
         if demo:
             from service import etoro_demo
@@ -206,6 +218,7 @@ def context(db, uid: str, key: str, lang: str = "en", demo: bool = False) -> dic
                      "positions": [str(q) for q in (r.get("links") or {}).get("positions") or []]} for r in rows]}
             except Exception:     # noqa: BLE001
                 pass
+        lap("demo")
         if demo_state is not None:
             e = PLATFORMS["etoro"]
             platforms.insert(0, {"code": "etoro_demo", "name": i18n.t("eToro demo"), "connected": bool(demo_state.get("connected")),
@@ -216,6 +229,9 @@ def context(db, uid: str, key: str, lang: str = "en", demo: bool = False) -> dic
                                  else i18n.t("This asset wasn't found on eToro, so it can't be sent to the demo.") if demo_state.get("connected")
                                  else i18n.t("The demo account couldn't be reached: check its key in Admin › eToro demo lab."),
                                  "cash": demo_state.get("cash")})
+        events = _events(asset_type, aid, kind, now)
+        lap("events")
+        print(f"ticket context: {took}", flush=True)
         cap = _num(settings.get("trade_capital"))
         pick = (settings.get("trade_platforms") or {}).get(kind) if isinstance(settings.get("trade_platforms"), dict) else None
         return {"ok": True, "key": key, "kind": kind, "symbol": symbol, "name": name, "logo": row.get("logo_url") or "",
@@ -225,7 +241,7 @@ def context(db, uid: str, key: str, lang: str = "en", demo: bool = False) -> dic
                 "styles": ladder.get("styles"), "stop_beyond": ladder.get("stop_beyond"), "fib_sets": ladder.get("fib_sets"),
                 "fib_stop_beyond": ladder.get("fib_stop_beyond"), "chart": chart,
                 "readings": {k: _num(fields.get(k)) for k in ("trend", "stretch", "flow", "atr_pct", "change_1d")},
-                "events": _events(asset_type, aid, kind, now), "account": account, "platforms": platforms, "demo": demo_state,
+                "events": events, "timings": took, "account": account, "platforms": platforms, "demo": demo_state,
                 "risk_levels": RISK, "limits": LIMITS,
                 "settings": {"risk": settings.get("trade_risk") if settings.get("trade_risk") in RISK else "balanced",
                              "capital": cap if cap and cap > 0 else None,

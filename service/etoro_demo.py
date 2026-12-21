@@ -360,13 +360,33 @@ TICKET_MAX_ORDERS = 5
 MIN_ORDER_USD = 10.0           # eToro's smallest order
 
 
+_INST: dict = {}
+_TYPE: dict = {}
+LOOKUP_SECONDS = 86400      # which instrument a symbol is, and its type, rarely change: kept a day (21 Dec 2026: a
+                            # ticket waited on 2 of its 4 eToro calls for these every time)
+
+
 def instrument_for(user_id: str, symbol: str, kind: str | None = None) -> dict | None:
     """eToro's instrument for one of our symbols: an exact symbol match only (never a guess from a fuzzy result), and
     of the right kind when it is given (a coin must be eToro's crypto type, anything else must not be: one symbol can
-    name a coin and a share)."""
+    name a coin and a share). A found one is kept a day; a miss is asked again next time."""
+    import time
+
     sym = str(symbol or "").strip().upper()[:20]
     if not sym:
         return None
+    hit = _INST.get((sym, kind))
+    if hit and time.time() - hit[0] < LOOKUP_SECONDS:
+        return hit[1]
+    got = _instrument_for(user_id, sym, kind)
+    if got:
+        if len(_INST) > 2000:
+            _INST.clear()
+        _INST[(sym, kind)] = (time.time(), got)
+    return got
+
+
+def _instrument_for(user_id: str, sym: str, kind: str | None) -> dict | None:
     hits = [it for it in search(user_id, sym) if str(it.get("symbol") or "").upper() == sym and it.get("id")]
     if kind and hits:
         types = _types(keys_for(user_id), [it["id"] for it in hits])
@@ -392,17 +412,28 @@ def live_rate(user_id: str, instrument_id: int) -> dict | None:
 
 
 def _types(keys: dict, ids) -> dict[int, str]:
-    """Instrument id -> "crypto" or "other" for the demo positions, for the crypto risk limit (eToro type 10)."""
+    """Instrument id -> "crypto" or "other" for the demo positions, for the crypto risk limit (eToro type 10). Kept a
+    day per instrument; only ids not seen yet are asked."""
+    import time
+
     ids = sorted({int(i) for i in ids if i is not None})
     if not ids:
         return {}
-    status, data, _ = _call("GET", INSTRUMENTS, keys, params={"instrumentIds": ",".join(map(str, ids[:50]))})
+    now = time.time()
+    known = {i: _TYPE[i][1] for i in ids if i in _TYPE and now - _TYPE[i][0] < LOOKUP_SECONDS}
+    need = [i for i in ids if i not in known]
+    if not need:
+        return known
+    status, data, _ = _call("GET", INSTRUMENTS, keys, params={"instrumentIds": ",".join(map(str, need[:50]))})
     if status != 200:
-        return {}
-    out = {}
+        return known
+    out = dict(known)
     for it in (data or {}).get("instrumentDisplayDatas") or []:
         if isinstance(it, dict) and it.get("instrumentID") is not None:
             out[int(it["instrumentID"])] = "crypto" if int(it.get("instrumentTypeID") or 0) == 10 else "other"
+            if len(_TYPE) > 5000:
+                _TYPE.clear()
+            _TYPE[int(it["instrumentID"])] = (now, out[int(it["instrumentID"])])
     return out
 
 
