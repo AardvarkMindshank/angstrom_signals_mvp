@@ -4047,3 +4047,10 @@ button.tsctip { cursor: pointer; } button.tsctip.on { box-shadow: 0 0 0 1.5px cu
 .lptip { position: fixed; z-index: 9999; transform: translate(-50%, -100%); width: max-content; max-width: min(300px, calc(100vw - 24px)); padding: 8px 12px;
   border-radius: 10px; background: var(--ang-text); color: var(--ang-surface); font: 500 13px/1.4 Inter, sans-serif; box-shadow: 0 6px 24px rgba(0,0,0,.25); pointer-events: none; }
 .lptip.below { transform: translate(-50%, 0); }
+
+/* ⛵ Bareboat ticket (21 Dec 2026): the order's bin on its name line, top right; 44 px targets */
+.tk-ordername { display: flex; align-items: center; gap: 8px; }
+.tk-ordername .tk-del { margin-left: auto; min-width: 44px; min-height: 44px; }
+.tk-bare .tk-add { min-height: 44px; }
+.tk-fixfirst { margin: 0; }
+.tk-barenote .linkish { background: none; border: 0; padding: 0; font: inherit; cursor: pointer; min-height: 44px; }

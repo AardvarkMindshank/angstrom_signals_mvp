@@ -593,7 +593,8 @@ def send_plan(user_id: str, plan: dict, price: float, symbol: str, kind: str | N
       risk (waiting orders included) within the 5% total; the total within the demo cash; no leverage;
     - no new orders while orders in this asset are still waiting, unless the member said so (plan["more"]).
     eToro can't sell part of a position at a price, so each order is sent as two: a third with take profit 1 and
-    two thirds without (they trail by hand), unless a part would be under eToro's $10, when it goes whole. Each part
+    two thirds without (they trail by hand), unless a part would be under eToro's $10, when it goes whole; a Bareboat
+    ticket (plan["whole"]) sends each order whole with the take profit the member typed. Each part
     is claimed with its own stable request ID before it is sent, so a resend never opens it twice."""
     side = plan.get("side")
     if side not in ("long", "short"):
@@ -633,7 +634,7 @@ def send_plan(user_id: str, plan: dict, price: float, symbol: str, kind: str | N
             raise LabError("bad_price")                   # past the live price by more than 1%: plan again
         if not stop or sign * (p - stop) <= 0 or sign * (ref - stop) <= 0 or abs(p - stop) / p > 0.5:
             raise LabError("bad_stop")
-        if tp and (sign * (tp - p) <= 0 or sign * (tp - ref) <= 0):
+        if tp and (sign * (tp - p) <= 0 or sign * (tp - ref) <= 0 or abs(tp / ref - 1) < TARGET_GAP):   # 0.2% past the price (security, 21 Dec)
             raise LabError("bad_target")
         clean.append({"price": _tick(ref if at_market else p), "amount": round(amt, 2), "stop": _tick(stop), "target": _tick(tp),
                       "market": at_market, "rid": _strict_rid(o.get("requestId"))})
@@ -658,7 +659,8 @@ def send_plan(user_id: str, plan: dict, price: float, symbol: str, kind: str | N
     for i, o in enumerate(clean):
         third = round(o["amount"] / 3, 2)
         legs = ([("tp", third, o["target"]), ("rest", round(o["amount"] - third, 2), None)]
-                if o["target"] and third >= MIN_ORDER_USD else [("all", o["amount"], o["target"] or None)])
+                if o["target"] and third >= MIN_ORDER_USD and not plan.get("whole")
+                else [("all", o["amount"], o["target"] or None)])          # Bareboat: as typed, the whole order
         res = {"n": i + 1, "ok": True, "legs": []}
         for leg, amt, tp in legs:
             if stop_all:

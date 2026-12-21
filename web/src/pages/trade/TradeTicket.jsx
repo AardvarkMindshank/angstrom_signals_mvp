@@ -8,6 +8,7 @@ import { plan as makePlan, checks as makeChecks } from "../../lib/ticket.js";
 import { trendTone, toneColour } from "../../lib/trend.js";
 import { KINDS, PURPOSE, PurposeIcon, outLabel } from "../journal/Purpose.jsx";
 import { OUT_STEPS } from "../../lib/plans.js";
+import { tradeMode } from "../../lib/trademode.js";
 import Mic from "../../components/Mic.jsx";
 
 // 🎫 The trade ticket (docs/design/trade.md; mock-up approved by Angus, 21 Dec 2026). One ticket for every way in:
@@ -60,13 +61,14 @@ const stored = (key, price) => {
 };
 
 // A price box that keeps what is typed until it's a number, then hands it up
-function PriceBox({ value, onChange, label }) {
+function PriceBox({ value, onChange, label, clearable }) {
+  // clearable (Bareboat): emptying the box clears the value, so an optional number can be removed again
   const [txt, setTxt] = useState(value == null ? "" : priceText(value));
   const focused = useRef(false);
   useEffect(() => { if (!focused.current) setTxt(value == null ? "" : priceText(value)); }, [value]);
   return <input type="text" inputMode="decimal" value={txt} aria-label={label} onFocus={() => { focused.current = true; }}
-    onBlur={() => { focused.current = false; const n = num(txt); setTxt(n > 0 ? priceText(n) : value == null ? "" : priceText(value)); }}
-    onChange={(e) => { setTxt(e.target.value); const n = num(e.target.value); if (n > 0) onChange(n); }} />;
+    onBlur={() => { focused.current = false; const n = num(txt); setTxt(n > 0 ? priceText(n) : clearable && !txt.trim() ? "" : value == null ? "" : priceText(value)); }}
+    onChange={(e) => { setTxt(e.target.value); const n = num(e.target.value); if (n > 0) onChange(n); else if (clearable && !e.target.value.trim()) onChange(null); }} />;
 }
 
 // The daily price with the plan drawn on it: orders (dashed blue), safety exit (red), take-profit 1 (green), the
@@ -159,7 +161,7 @@ export function TicketChart({ ctx, p, held, onMove }) {
         <path d={area} fill={`url(#${gid})`} />
         <path d={path} fill="none" stroke={tone} strokeWidth="2.2" strokeLinejoin="round" />
         <circle cx={x(closes.length - 1)} cy={y(closes[closes.length - 1])} r="3.5" fill={tone} />
-        {p.tp1 && <text x={pw - 4} y={y(p.tp1) - 5} fontSize="11" fontWeight="600" fill="var(--good)" textAnchor="end">{T("Take profit 1")}</text>}
+        {p.tp1 && <text x={pw - 4} y={y(p.tp1) - 5} fontSize="11" fontWeight="600" fill="var(--good)" textAnchor="end">{p.mode === "bareboat" ? T("Take profit") : T("Take profit 1")}</text>}
         {stop && <text x={pw - 4} y={y(stop) - 5} fontSize="11" fontWeight="600" fill="var(--bad)" textAnchor="end">{T("Safety exit")}</text>}
         {labels.map((l, i) => { const on = drag && drag.k === l.k && drag.i === l.i;
           return <g key={i}><path d={`M${pw},${y(l.v)} L${pw + 4},${y(l.v)} L${pw + 9},${l.ly}`} fill="none" stroke={l.c} strokeWidth="1" />
@@ -174,7 +176,7 @@ export function TicketChart({ ctx, p, held, onMove }) {
         : canDrag && <p className="tk-dragwhy m">{T("Drag a price on the right (⠿) to move it.")}</p>}
       <div className="cap">{!held && <span><i style={{ borderColor: "var(--t-blue)", borderTopStyle: "dashed" }} />{T("Orders")}</span>}
         {stop && <span><i style={{ borderColor: "var(--bad)" }} />{T("Safety exit")}</span>}
-        {p.tp1 && <span><i style={{ borderColor: "var(--good)" }} />{T("Take profit 1")}</span>}
+        {p.tp1 && <span><i style={{ borderColor: "var(--good)" }} />{p.mode === "bareboat" ? T("Take profit") : T("Take profit 1")}</span>}
         <span><i style={{ borderColor: held ? "var(--t-blue)" : "var(--grey)", borderTopStyle: "dotted" }} />{held ? T("Your average") : T("Average if all fill")}</span></div>
     </div>
   );
@@ -365,7 +367,7 @@ export default function TradeTicket({ assetKey, view: askedView }) {
   // 🧪 On the eToro demo the plan is sized on the demo account's own money and risk, not the real account's
   const onDemo = !!(ch && ch.platform === "etoro_demo" && ctx && ctx.demo && ctx.demo.connected);
   const pctx = useMemo(() => (ctx && ctx.ok ? (onDemo ? { ...ctx, account: ctx.demo } : ctx) : ctx), [ctx, onDemo]);
-  const p = useMemo(() => (pctx && pctx.ok && ch ? makePlan(pctx, onDemo ? { ...ch, capital: null } : ch) : null), [pctx, ch, onDemo]);
+  const p = useMemo(() => (pctx && pctx.ok && ch && tradeMode() !== "bareboat" ? makePlan(pctx, onDemo ? { ...ch, capital: null } : ch) : null), [pctx, ch, onDemo]);   // Bareboat: no plan worked out
   const sentIds = useRef({});                         // the request IDs of each plan's orders, kept across Review boxes
 
   if (ctx === undefined || (ctx && ctx.ok && !ch)) return <div className="page"><div className="empty" style={{ height: 300 }}>{T("Loading…")}</div></div>;
@@ -388,6 +390,8 @@ export default function TradeTicket({ assetKey, view: askedView }) {
   if ((holding.length || pending.length) && !viewNew) return <Manage ctx={ctx} assetKey={assetKey} holding={holding} pending={pending} head={head} view={askedView}
     which={realHeld.length && demoAny ? (showDemo ? "demo" : "real") : null}
     onWhich={(w) => setCh((c) => ({ ...c, platform: w === "demo" ? "etoro_demo" : ((ctx.platforms || []).find((x) => x.code !== "etoro_demo" && x.connected) || {}).code || "etoro" }))} onNew={() => setViewNew(true)} onReload={() => setRound((r) => r + 1)} />;
+  // ⛵ Bareboat (Angus, 21 Dec 2026): a plain ticket, every number typed by you, no suggestions
+  if (tradeMode() === "bareboat") return <BareTicket ctx={ctx} assetKey={assetKey} head={head} sentIds={sentIds.current} onSent={() => { setViewNew(false); setRound((r) => r + 1); }} onSwitch={() => setCh((c) => ({ ...c }))} />;
   if (!p || !p.ok) return <div className="page"><section className="card">{head()}<p className="sub">{p && p.reason === "past_levels"
     ? T("The price is already past every Fibonacci level of the last move on that side. Pick another way to place the orders.")
     : p && p.reason === "no_swing" ? T("No recent swing to measure Fibonacci levels on. Pick another way to place the orders.") : T("No plan can be worked out for this asset just now.")}</p>
@@ -533,11 +537,130 @@ export default function TradeTicket({ assetKey, view: askedView }) {
 // two, a third with take profit 1 and two thirds without, since eToro can't sell part of a position at a price.
 // One request ID per order, kept while this box is open: Send again resends only what didn't go (the server never
 // sends a part twice).
+// ⛵ Bareboat: a plain ticket. You type the side, the orders (price and amount), the safety exit and the take profit;
+// nothing is suggested, sized or explained. Only what the platform would refuse is stopped, as you type it, with the
+// reason (a short on a spot account, a safety exit on the wrong side or closer than the platform allows, more than
+// your free cash). The order still goes through the same review, confirm and never-twice sending, and into the Journal.
+function BareTicket({ ctx, assetKey, head, sentIds, onSent, onSwitch }) {
+  const pfs = ctx.platforms || [];
+  const [b, setB] = useState(() => ({ side: "long", platform: ctx.settings.platform || (pfs.find((x) => x.connected && x.orders) || pfs.find((x) => x.connected) || pfs[0] || {}).code,
+    rows: [{ price: null, amount: null }], stop: null, tp: null, purpose: null }));
+  const [review, setReview] = useState(false);
+  const pf = pfs.find((x) => x.code === b.platform) || {};
+  const sign = b.side === "long" ? 1 : -1;
+  const set = (k) => (v) => setB((x) => ({ ...x, [k]: v }));
+  const setRow = (i, k, v) => setB((x) => ({ ...x, rows: x.rows.map((r, j) => (j === i ? { ...r, [k]: v } : r)) }));
+  const rows = b.rows.map((r) => ({ price: r.price || ctx.price, amount: r.amount || 0, market: !r.price }));
+  const total = rows.reduce((a, r) => a + r.amount, 0);
+  const avg = total > 0 ? total / rows.reduce((a, r) => a + r.amount / r.price, 0) : null;
+  const minPct = pf.min_stop_pct || 0;
+  // what the platform would refuse, said where it happens
+  const shortNo = b.side === "short" && pf.can_short === false;
+  const stopSide = b.stop != null && rows.some((r) => sign * (r.price - b.stop) <= 0);
+  const stopNear = b.stop != null && !stopSide && minPct > 0 && rows.some((r) => Math.abs(b.stop / r.price - 1) * 100 < minPct);
+  // the take profit must be past every order's own price, as the order service checks (trader review, 21 Dec 2026)
+  const tpSide = b.tp != null && (rows.some((r) => sign * (b.tp - r.price) <= 0) || sign * (b.tp - ctx.price) <= 0);
+  // order prices the order service accepts: within half of today's price either way, and one at or past today's
+  // price fills at once, so it must sit within 1% of it (etoro_demo.send_plan)
+  const farOrder = b.rows.some((r) => r.price && Math.abs(r.price / ctx.price - 1) > 0.5);
+  const pastOrder = b.rows.some((r) => r.price && sign * (r.price - ctx.price) > 0 && Math.abs(r.price / ctx.price - 1) > 0.01);
+  const tpNear = b.tp != null && !tpSide && Math.abs(b.tp / ctx.price - 1) < TP_GAP;   // the server's 0.2% gap
+  const overCash = pf.cash != null && total > pf.cash;
+  // MarketNavi's own limits, checked again by the order service on every order: shown as you type
+  const acct = (b.platform === "etoro_demo" ? ctx.demo : ctx.account) || {};
+  const cap = acct.capital || ctx.settings.capital || null, lim = ctx.limits || {};
+  const tiny = rows.some((r) => r.amount > 0 && r.amount < 10);
+  const stopFar = b.stop != null && rows.some((r) => sign * (r.price - b.stop) > 0 && Math.abs(b.stop / r.price - 1) > 0.5);
+  const missing = rows.some((r) => !(r.amount > 0));
+  const loss = b.stop != null && avg != null ? rows.reduce((a, r) => a + r.amount * Math.abs(r.price - b.stop) / r.price, 0) : null;
+  const noStop = b.stop == null;                        // MarketNavi's rule: limits are measured from the safety exit
+  const lossPct = cap && loss != null ? (loss / cap) * 100 : null;
+  const overRisk = lossPct != null && lossPct > 2.3;
+  const risk = acct.risk_usd || {};
+  const overTotal = !!(cap && loss != null && ((risk.total || 0) + loss) / cap * 100 > (lim.total_risk || 5));
+  const overCrypto = !!(cap && loss != null && ctx.kind === "crypto" && ((risk.crypto || 0) + loss) / cap * 100 > (lim.cluster_risk || 3));
+  const overSize = !!(cap && total / cap * 100 > (lim.position_value || 20) + 0.5);
+  const blocked = farOrder || pastOrder || shortNo || stopSide || stopNear || stopFar || tpSide || tpNear || overCash || missing || noStop || tiny || overRisk || overTotal || overCrypto || overSize;
+  // the one line above Review that names what to fix first (style guide: a disabled button says why)
+  const fixFirst = missing ? T("Fix first: give every order an amount.") : noStop ? T("Fix first: add a safety exit.")
+    : shortNo ? T("Fix first: pick Long, or a platform that allows shorts.") : T("Fix first: the line marked in red above.");
+  const p = { side: b.side, style: null, rows: rows.map((r) => ({ price: r.price, amount: r.amount, stop: b.stop })), stop: b.stop, realStop: b.stop, tp1: b.tp,
+    total, avg, loss, events: [], price: ctx.price, mode: "bareboat" };
+  const bad = (on, text) => on && <div className="reason bad"><Icon n="x" size={14} /> {text}</div>;
+  return (
+    <div className="page">
+      <div className="tk-wrap one">
+        <div className="tk tk-bare">
+          <a className="linkish tk-backtop" href={`#asset/${assetKey}/chart`}>← {T("Back to the chart")}</a>
+          {head()}
+          <p className="m tk-barenote"><Icon n="sailboat" size={15} /> {T("Bareboat: you type every number. Nothing is suggested.")} <button type="button" className="linkish" onClick={() => { saveSettings({ trade_mode: "flotilla" }).catch(() => {}); onSwitch(); }}>{T("Switch to Flotilla")}</button></p>
+          {avg != null && <TicketChart ctx={ctx} p={p} />}
+          <div className="tk-row"><span className="m">{T("Side")}</span>
+            <div><Seg value={b.side} label={T("Side")} onPick={set("side")} options={[["long", T("Long"), "trending-up"], ["short", T("Short"), "trending-down", pf.can_short === false ? T("Short isn't possible on a spot account.") : null]]} />
+              {bad(shortNo, T("Short isn't possible on {platform}: it's a spot account.", { platform: pf.name }))}</div></div>
+          <div className="tk-row"><span className="m">{T("Platform")}</span>
+            <div className="plats">{pfs.map((x) => (
+              <button key={x.code} type="button" className={"plat" + (x.code === b.platform ? " on" : "")} aria-pressed={x.code === b.platform} onClick={() => set("platform")(x.code)}>
+                {x.code === b.platform && <Icon n="star" size={14} />} {x.name}
+                <span className="why">{x.connected ? (x.cash != null ? T("{cash} free", { cash: usd(x.cash) }) : T("connected")) : T("not connected")}{x.orders ? "" : ` · ${T("read only for now")}`}</span></button>))}</div></div>
+          <div className="tk-sec">
+            <h3><Icon n="layers" size={16} /> {b.rows.length > 1 ? T("Entry: {n} orders", { n: b.rows.length }) : T("Entry: one order")} <span className="m">{T("a blank price uses today's price: the review shows how it goes")}</span></h3>
+            <div className="latscroll"><table className="lattbl lad">
+              <thead><tr><th>{T("Order")}</th><th className="r">{T("Price")}</th><th className="r">{T("Amount")}</th></tr></thead>
+              <tbody>{b.rows.map((r, i) => (
+                <tr key={i}><td><div className="tk-ordername">{T("Order {n}", { n: i + 1 })}{b.rows.length > 1 && <button type="button" className="ghost icon tk-del" aria-label={T("Remove order {n}", { n: i + 1 })} title={T("Remove order {n}", { n: i + 1 })}
+                    onClick={() => setB((x) => ({ ...x, rows: x.rows.filter((_, j) => j !== i) }))}><Icon n="trash" size={16} /></button>}</div></td>
+                  <td className="r" data-l={T("Price")}><PriceBox value={r.price} label={T("Order {n} price", { n: i + 1 })} onChange={(v) => setRow(i, "price", v)} clearable /></td>
+                  <td className="r" data-l={T("Amount")}><PriceBox value={r.amount} label={T("Order {n} amount in dollars", { n: i + 1 })} onChange={(v) => setRow(i, "amount", v)} clearable /></td></tr>))}</tbody>
+            </table></div>
+            {b.rows.length < 5 && <p><button type="button" className="ghost bordered tk-add" onClick={() => setB((x) => ({ ...x, rows: [...x.rows, { price: null, amount: null }] }))}><Icon n="plus" size={15} /> {T("Add an order")}</button></p>}
+            {bad(missing && b.rows.some((r) => r.price || r.amount), T("Every order needs an amount."))}
+            {bad(tiny, T("Each order needs at least $10: eToro's smallest order."))}
+            {bad(farOrder, T("An order more than half today's price away isn't accepted."))}
+            {bad(pastOrder, b.side === "long" ? T("An order above today's price fills at once, so keep it within 1% of today's price, or leave the price blank.") : T("An order below today's price fills at once, so keep it within 1% of today's price, or leave the price blank."))}
+          </div>
+          <div className="tk-sec">
+            <h3><Icon n="circle-x" size={16} /> {T("Exits")} <span className="m">{T("safety exit needed · take profit optional")}</span></h3>
+            <div className="latscroll"><table className="lattbl cards exits">
+              <thead><tr><th>{T("What")}</th><th className="r">{T("Price")}</th></tr></thead>
+              <tbody>
+                <tr><td><b className="bad">{T("Safety exit")}</b>{noStop && total > 0 ? <span className="why">{T("MarketNavi's rule, not the platform's: its risk limits are measured from the safety exit, so every order needs one.")}</span> : null}{bad(stopSide, b.side === "long" ? T("A safety exit for a long sits below every order.") : T("A safety exit for a short sits above every order."))}
+                  {bad(stopNear, T("{platform} keeps safety exits at least {pct}% from each order's price.", { platform: pf.name, pct: minPct }))}
+                  {bad(stopFar, T("A safety exit more than half the price away isn't accepted."))}</td>
+                  <td className="r" data-l={T("Price")}><PriceBox value={b.stop} label={T("Safety exit price")} onChange={set("stop")} clearable /></td></tr>
+                <tr><td><b>{T("Take profit")}</b>{bad(tpSide, b.side === "long" ? T("A take profit for a long sits above every order's price and today's price.") : T("A take profit for a short sits below every order's price and today's price."))}{bad(tpNear, T("A take profit must sit at least 0.2% past today's price, on the profit side."))}</td>
+                  <td className="r" data-l={T("Price")}><PriceBox value={b.tp} label={T("Take profit price")} onChange={set("tp")} clearable /></td></tr>
+              </tbody></table></div>
+          </div>
+          <div className="tk-sec">
+            <div className="figs">
+              <div className="fig"><span className="m">{T("Total if all fill")}</span><span className="v">{usd(total)}</span></div>
+              <div className="fig"><span className="m">{T("Average entry")}</span><span className="v">{priceText(avg)}</span></div>
+              <div className="fig"><span className="m">{T("Loss at the safety exit")}</span><span className="v bad">{loss != null ? `−${usd(loss)}` : "—"}</span></div>
+            </div>
+            {bad(overCash, T("More than your free cash on {platform}.", { platform: pf.name }))}
+            {bad(overRisk, T("The loss at the safety exit is {pct} of your capital: MarketNavi's limit is 2.3% a trade.", { pct: `${(lossPct || 0).toFixed(1)}%` }))}
+            {bad(!overRisk && (overTotal || overCrypto), overCrypto ? T("This would take the risk on all your crypto over MarketNavi's {limit} limit.", { limit: `${lim.cluster_risk || 3}%` }) : T("This would take the risk on everything you hold over MarketNavi's {limit} limit.", { limit: `${lim.total_risk || 5}%` }))}
+            {bad(overSize, T("One position over {limit} of your capital isn't accepted.", { limit: `${lim.position_value || 20}%` }))}
+          </div>
+          <PurposeBox ctx={ctx} side={b.side} style={null} value={b.purpose} onChange={set("purpose")} suggest={false} />
+          {blocked && <p className="reason bad tk-fixfirst">{fixFirst}</p>}
+          <div className="tk-go">
+            <button type="button" className="primary" onClick={() => setReview(true)} disabled={blocked}><Icon n="check" size={16} /> {T("Review the order")}</button>
+            <a className="ghost back" href={`#asset/${assetKey}/chart`} title={T("Back to the chart")} aria-label={T("Back to the chart")}><Icon n="chart-line" size={16} /> <span className="segt">{T("Back to the chart")}</span></a>
+          </div>
+        </div>
+      </div>
+      {review && <Review ctx={ctx} p={p} ch={{ purpose: b.purpose }} pf={pf} assetKey={assetKey} store={sentIds} onClose={() => setReview(false)} onSent={onSent} />}
+    </div>
+  );
+}
+
 function Review({ ctx, p, ch = {}, pf, assetKey, store, onClose, onSent }) {
   const shut = useRef(onClose);
   const [busy, setBusy] = useState(false), [res, setRes] = useState(null), [err, setErr] = useState(""), [waiting, setWaiting] = useState(false);
   // the same plan keeps its request IDs even if this box is closed and opened again: never sent twice
-  const sig = JSON.stringify([assetKey, p.side, p.rows.map((r) => [r.price, Math.round(r.amount * 100), r.stop]), p.tp1]);
+  const sig = JSON.stringify([assetKey, p.mode || "flotilla", p.side, p.rows.map((r) => [r.price, Math.round(r.amount * 100), r.stop]), p.tp1]);
   if (!store[sig]) store[sig] = p.rows.map(() => uuid());
   const ids = useRef(store[sig]);
   shut.current = res ? onSent : onClose;               // after a send, closing it any way reloads what eToro has
@@ -550,10 +673,10 @@ function Review({ ctx, p, ch = {}, pf, assetKey, store, onClose, onSent }) {
   const send = async (more) => {
     setBusy(true); setErr(""); setWaiting(false);
     try {
-      const got = await call("/trade/demo/send", { method: "POST", timeout: 120000, body: { key: assetKey, side: p.side, more: !!more || !!res,
+      const got = await call("/trade/demo/send", { method: "POST", timeout: 120000, body: { key: assetKey, side: p.side, more: !!more || !!res, whole: p.mode === "bareboat",
         orders: p.rows.map((r, i) => ({ price: r.price, amount: Math.round(r.amount * 100) / 100, stop: r.stop, target: p.tp1 || null, requestId: ids.current[i] })),
         // what the ticket showed, kept with the write-once plan record for the Journal (never used for an order)
-        note: { style: p.style, risk: p.riskPct, place: ch.place, regime: ctx.regime, readings: ctx.readings,
+        note: { mode: p.mode || "flotilla", style: p.style, risk: p.riskPct, place: ch.place, regime: ctx.regime, readings: ctx.readings,
           events: (p.events || []).map((e) => e.name), total: p.total, loss: p.loss, avg: p.avg, tp1: p.tp1, rr: p.rr,
           break_even: p.breakEven, stop_why: p.why, atr: p.atr, purpose: purposeOf(ch.purpose, ctx, p) } } });
       const n = {}; (got.orders || []).forEach((o) => { n[o.n - 1] = o; }); setRes(n);
@@ -569,7 +692,7 @@ function Review({ ctx, p, ch = {}, pf, assetKey, store, onClose, onSent }) {
     try {
       await call("/trade/plan/save", { method: "POST", body: { key: assetKey, side: p.side, platform: pf.code, connection_id: pf.connection || null,
         orders: p.rows.map((r) => ({ price: r.price, amount: Math.round(r.amount * 100) / 100, stop: r.stop, target: p.tp1 || null })),
-        note: { style: p.style, risk: p.riskPct, place: ch.place, regime: ctx.regime, readings: ctx.readings,
+        note: { mode: p.mode || "flotilla", style: p.style, risk: p.riskPct, place: ch.place, regime: ctx.regime, readings: ctx.readings,
           events: (p.events || []).map((e) => e.name), total: p.total, loss: p.loss, avg: p.avg, tp1: p.tp1, rr: p.rr,
           break_even: p.breakEven, stop_why: p.why, atr: p.atr, purpose: purposeOf(ch.purpose, ctx, p) } } });
       setSaved(true);
@@ -583,7 +706,7 @@ function Review({ ctx, p, ch = {}, pf, assetKey, store, onClose, onSent }) {
     <div className="tk-dim" role="dialog" aria-modal="true" aria-label={T("Review the order")} onClick={(e) => { if (e.target === e.currentTarget && !busy) shut.current(); }}>
       <div className="tk-modal">
         <div className="bar"><h2 style={{ margin: 0 }}>{T("Review the order")}</h2><button type="button" className="ghost icon" style={{ marginLeft: "auto" }} onClick={res ? onSent : onClose} disabled={busy} aria-label={T("Close")}>✕</button></div>
-        <p className="sub" style={{ margin: 0 }}>{T("{platform} · {asset} · {style}", { platform: pf.name, asset: `${ctx.name} (${ctx.symbol})`, style: p.style === "long" ? T("Long-term") : T("Swing") })}
+        <p className="sub" style={{ margin: 0 }}>{p.style ? T("{platform} · {asset} · {style}", { platform: pf.name, asset: `${ctx.name} (${ctx.symbol})`, style: p.style === "long" ? T("Long-term") : T("Swing") }) : `${pf.name} · ${ctx.name} (${ctx.symbol})`}
           {live ? ` · ${T("eToro's price now {price}", { price: priceText(live) })}` : ""}</p>
         <ol className="tk-orders">
           {p.rows.map((r, i) => {
@@ -591,19 +714,19 @@ function Review({ ctx, p, ch = {}, pf, assetKey, store, onClose, onSent }) {
             return <li key={i}>{demo ? (atMarket(r) ? T("{buy} {amount} at the market price now (at the next open if the market is closed); last price {price}", { buy, amount: usd(r.amount), price: priceText(ref) })
               : T("{buy} {amount} when eToro's price reaches {price}", { buy, amount: usd(r.amount), price: priceText(r.price) }))
               : T("{buy} {amount} at {price} (limit)", { buy, amount: usd(r.amount), price: priceText(r.price) })}
-              {demo && <span className="m"> · {T("safety exit {price}", { price: priceText(r.stop) })}</span>}
+              {demo && <span className="m"> · {T("safety exit {price}", { price: priceText(r.stop) })}{p.mode === "bareboat" && p.tp1 ? ` · ${T("take profit {price}", { price: priceText(p.tp1) })}` : ""}</span>}
               {done && ((done.legs || []).some((l) => l.check) ? <b className="warn"> ? {T("sent before, or no answer: check it on eToro before sending again")}</b>
                 : (done.legs || []).some((l) => l.ok) && !done.ok ? <b className="warn"> ⚠ {T("part sent: the take-profit third went; the rest didn't ({why}). Send the rest again.", { why: (done.legs || []).map((l) => l.said || (l.error && why(l.error))).find(Boolean) || T("refused") })}</b>
                 : <b className={done.ok ? "good" : "bad"}> {done.ok ? `✓ ${T("sent")}` : `✕ ${(done.legs || []).map((l) => l.said || (l.error && why(l.error))).find(Boolean) || T("refused")}`}</b>)}</li>;
           })}
           {!demo && (p.tooClose ? p.rows.map((r, i) => <li key={"s" + i}>{T("Safety exit on order {n} at {price}", { n: i + 1, price: priceText(r.stop) })}</li>)
             : <li>{T("Safety exit at {price} on every order", { price: priceText(p.stop) })}</li>)}
-          {!demo && p.tp1 && <li>{p.rows.length > 1 ? T("Take profit 1 at {price}: {platform} can't sell part of a position at a price. Set it on order 2, or close a third by hand when it's reached.", { price: priceText(p.tp1), platform: pf.name })
+          {!demo && p.tp1 && <li>{p.mode === "bareboat" ? T("Take profit at {price}", { price: priceText(p.tp1) }) : p.rows.length > 1 ? T("Take profit 1 at {price}: {platform} can't sell part of a position at a price. Set it on order 2, or close a third by hand when it's reached.", { price: priceText(p.tp1), platform: pf.name })
             : T("Take profit 1 at {price}: close a third by hand when it's reached.", { price: priceText(p.tp1) })}</li>}
         </ol>
         <p className="reason">{T("If every order fills: {total} in all, average {avg}; about {loss} lost if the safety exit fills at its price, and a gap can make it more.", { total: usd(p.total), avg: priceText(p.avg), loss: usd(p.loss) })}</p>
-        {demo && p.tp1 && <p className="reason">{T("eToro can't sell part of a position at a price, so each order goes to eToro as two: a third with take profit 1 at {price}, and two thirds without, which you trail by hand (an order under $30 goes whole, without take profit 1).", { price: priceText(p.tp1) })}</p>}
-        {demo && <p className="reason">{T("eToro keeps the safety exit fixed. After take profit 1, move it closer by hand (Move closer).")}</p>}
+        {demo && p.tp1 && p.mode !== "bareboat" && <p className="reason">{T("eToro can't sell part of a position at a price, so each order goes to eToro as two: a third with take profit 1 at {price}, and two thirds without, which you trail by hand (an order under $30 goes whole, without take profit 1).", { price: priceText(p.tp1) })}</p>}
+        {demo && p.mode !== "bareboat" && <p className="reason">{T("eToro keeps the safety exit fixed. After take profit 1, move it closer by hand (Move closer).")}</p>}
         {(pf.code === "etoro" || demo) && <p className="reason">{T("On eToro the safety exit is called Stop Loss.")}</p>}
         {demo ? (!allNow && <p className="reason">{T("eToro's API has no limit orders. An order below today's price (above, for a short) waits until eToro's price reaches it, then fills at the next available price. After a gap that can be lower than your price (higher, for a short), even past the safety exit.")}</p>)
           : <p className="reason">{T("Check {platform}'s live price first: this plan uses the last daily close. If the price is already past order 1, that order fills straight away.", { platform: pf.name })}</p>}
@@ -635,16 +758,16 @@ export function suggestPurpose(ctx, side, style) {
   if (reg === "ranging") return "swing";
   return null;
 }
-const ruledOut = (k, side, style) => (k === "hold" && style !== "long") || (k === "swing" && style === "long") || (k === "dip" && side === "short");
+const ruledOut = (k, side, style) => (style && ((k === "hold" && style !== "long") || (k === "swing" && style === "long"))) || (k === "dip" && side === "short");
 const purposeOf = (v, ctx, p) => {
   // only a purpose the member picked (or confirmed) is saved: a suggestion left alone isn't theirs (trader review)
   const sug = suggestPurpose(ctx, p.side, p.style), mine = v && v.kind && !ruledOut(v.kind, p.side, p.style) ? v.kind : null;
   return mine ? { kind: mine, sure: (v && v.sure) || null, out_days: v ? v.out_days ?? null : null, why: (v && v.why) || "", suggested: sug === mine ? sug : null } : null;
 };
-export function PurposeBox({ ctx, side, style, value, onChange }) {
-  const sug = suggestPurpose(ctx, side, style);
-  const off = (k) => (k === "hold" && style !== "long" ? T("This ticket's style is Swing. Switch the style to Long-term to pick it.")
-    : k === "swing" && style === "long" ? T("This ticket's style is Long-term. Switch the style to Swing to pick it.")
+export function PurposeBox({ ctx, side, style, value, onChange, suggest = true }) {
+  const sug = suggest ? suggestPurpose(ctx, side, style) : null;
+  const off = (k) => (style && k === "hold" && style !== "long" ? T("This ticket's style is Swing. Switch the style to Long-term to pick it.")
+    : style && k === "swing" && style === "long" ? T("This ticket's style is Long-term. Switch the style to Swing to pick it.")
     : k === "dip" && side === "short" ? T("Buying a dip is for a long.") : null);
   const v0 = value || {}, v = off(v0.kind) ? { ...v0, kind: null } : v0, kind = v.kind || sug;   // a pick the style now rules out is dropped
   const set = (k, x) => onChange({ ...v, [k]: x });
@@ -712,6 +835,7 @@ function Manage({ ctx, assetKey, holding, pending, head, onNew, onReload, which,
   const first = holding.map((h) => h.opened_at).filter(Boolean).sort()[0];
   const demoRows = holding.some((h) => h.platform === "etoro_demo");
   const done = (text) => { setOpen(null); setNote(text); setTimeout(onReload, 2500); };
+  const bare = tradeMode() === "bareboat";             // Bareboat: the same actions, no reminders or advice
   return (
     <div className="page"><div className="tk-wrap one"><div className="tk">
       {head(first ? T("open since {when}", { when: new Date(first).getFullYear() === new Date().getFullYear() ? moment(first) : dayOf(first) }) : T("orders waiting to fill"))}
@@ -725,7 +849,7 @@ function Manage({ ctx, assetKey, holding, pending, head, onNew, onReload, which,
         <div className="fig"><span className="m">{T("At risk now")}</span><span className={"v " + (missing ? "bad" : "")}>{usd(risk)}</span>{missing > 0 && <span className="m bad">{T("No safety exit on {n} of {all}: counted at full value", { n: missing, all: holding.length })}</span>}</div>
       </div>}
       {note && <p className="note">{note}</p>}
-      {trailTo > 0 && trailParts.length > 0 && <TrailAll level={trailTo} parts={trailParts} ctx={ctx} assetKey={assetKey} onDone={done} />}
+      {!bare && trailTo > 0 && trailParts.length > 0 && <TrailAll level={trailTo} parts={trailParts} ctx={ctx} assetKey={assetKey} onDone={done} />}
       {demoRows && <p className="reason">{T("eToro demo, read live {when}.", { when: moment((ctx.demo || {}).read_at || new Date().toISOString()) })}</p>}
       {holding.length > 0 && <div className="tk-sec">
         <h3><Icon n="layers" size={16} /> {T("Your positions")} <button type="button" className="ghost icon tk-refresh" onClick={onReload} title={T("Refresh")} aria-label={T("Refresh")}><Icon n="refresh-cw" size={15} /></button></h3>
@@ -749,17 +873,17 @@ function Manage({ ctx, assetKey, holding, pending, head, onNew, onReload, which,
                 : <ClosePos h={h} ctx={ctx} onDone={done} onCancel={() => setOpen(null)} />}</td></tr>}</React.Fragment>;
           })}</tbody>
         </table></div>
-        <p className="reason">{T("The safety exit only ever moves closer: further away would count as a new trade against your limits.")}
+        <p className="reason">{T("MarketNavi only moves a safety exit closer. To take more risk, open a new trade.")}
           {" "}{demoRows ? T("Positions on the eToro demo can be changed and closed here; changing real accounts comes next.") : T("Changing orders on real accounts comes next.")}</p>
         {(ctx.account || {}).at && holding.some((h) => h.platform !== "etoro_demo") && <p className="reason">{T("Real positions show as at the last sync, {when}.", { when: moment(ctx.account.at) })}</p>}
       </div>}
       {pending.length > 0 && <div className="tk-sec" ref={pendRef}>
         <h3><Icon n="hourglass" size={16} /> {T("Orders waiting to fill")} <span className="m">{T("eToro demo")}</span></h3>
         <ul className="tk-pend">{pending.map((o) => <PendingOrder key={o.order_id} o={o} onDone={done} />)}</ul>
-        {plans.filter((pl) => pending.some((o) => (pl.order_ids || []).includes(String(o.order_id)))).map((pl) => <Snooze key={pl.id} plan={pl} onDone={done} />)}
-        <p className="reason">{T("Nothing cancels by itself yet: cancel an order here once the plan no longer holds. Once take profit 1 is reached, cancel the orders still waiting: they belong to this plan.")}</p>
+        {!bare && plans.filter((pl) => pending.some((o) => (pl.order_ids || []).includes(String(o.order_id)))).map((pl) => <Snooze key={pl.id} plan={pl} onDone={done} />)}
+        {!bare && <p className="reason">{T("Nothing cancels by itself yet: cancel an order here once the plan no longer holds. Once take profit 1 is reached, cancel the orders still waiting: they belong to this plan.")}</p>}
       </div>}
-      <div className="tk-go tk-static"><button type="button" className="primary" onClick={onNew}><Icon n="plus" size={16} /> {T("Plan a new trade in it")}</button></div>
+      <div className="tk-go tk-static"><button type="button" className="primary" onClick={onNew}><Icon n="plus" size={16} /> {bare ? T("New trade in it") : T("Plan a new trade in it")}</button></div>
     </div></div></div>
   );
 }

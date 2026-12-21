@@ -296,7 +296,7 @@ def send_demo(db, uid: str, key: str, plan: dict) -> dict:
 
 
 NOTE_KEYS = ("style", "risk", "place", "regime", "readings", "events", "total", "loss", "avg", "tp1",
-             "rr", "break_even", "stop_why", "atr")
+             "rr", "break_even", "stop_why", "atr", "mode")      # mode: "bareboat" (typed by the member) or "flotilla"
 
 
 def _note(raw) -> dict:
@@ -307,6 +307,8 @@ def _note(raw) -> dict:
     if not isinstance(raw, dict):
         return {}
     out = {k: raw[k] for k in NOTE_KEYS if k in raw and isinstance(raw[k], (str, int, float, bool, list, dict, type(None)))}
+    if out.get("mode") not in ("bareboat", "flotilla"):
+        out.pop("mode", None)                              # only the two known modes are kept
     try:
         if len(json.dumps(out, default=str)) <= 6000:
             return out

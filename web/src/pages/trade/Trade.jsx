@@ -9,6 +9,7 @@ import { supabase } from "../../lib/supabase.js";
 import { universe, watchlists, keyFor, match } from "../../lib/assets.js";
 import { connections } from "../../lib/api.js";
 import { saveSettings, currentSettings } from "../../lib/account.js";
+import { tradeMode } from "../../lib/trademode.js";
 import { PURPOSE, PurposeIcon } from "../journal/Purpose.jsx";
 import OpenNow from "../tradelog/OpenNow.jsx";
 import { names } from "../tradelog/Connections.jsx";
@@ -65,24 +66,27 @@ export function GeorgeBot({ size = 56 }) {
 // Bareboat open yet), start a trade, what you hold (the Trade Log's own Open now, real accounts or the eToro demo, each
 // row with the ticket), plans saved but not placed, then George's latest watch. George's list is at #trade/george.
 const LINK_DAYS = { swing: 3, long: 14 };              // a saved plan expires (tradelog_purpose.py LINK_SWING / LINK_DAYS)
+// ⛵ The ways of sailing (Angus, 21 Dec 2026): on your own, with help at the side, George proposing and you deciding,
+// then George deciding inside your limits. Bareboat and Flotilla are open; the choice is saved per member.
 const MODES = () => [
-  ["bareboat", T("Bareboat"), "sailboat", null],
-  ["flotilla", T("Flotilla"), "ship", T("Flotilla comes once George's ideas are tested: he fills in the ticket, you press the button.")],
-  ["autopilot", T("Autopilot"), "bot", T("Autopilot comes after Flotilla: George fills in the ticket and you approve each order.")],
-  ["ffs", T("Fully Fledged Skipper (FFS)"), "ship-wheel", T("The Fully Fledged Skipper comes last: George trades inside your limits and tells you after each order.")],
+  ["bareboat", T("Bareboat"), "sailboat", null, T("On your own: you type every number. Nothing is suggested. Every trade goes in your Journal.")],
+  ["flotilla", T("Flotilla"), "ship", null, T("The ticket is filled in from tested set-ups; you change any number and place it.")],
+  ["autopilot", T("Autopilot"), "bot", T("Comes with George: he proposes each trade and each change; you accept or reject every one."), null],
+  ["ffs", T("Fully Fledged Skipper (FFS)"), "ship-wheel", T("Comes last: George trades inside your limits and tells you after each order."), null],
 ];
 
-function Modes() {
-  // the ticket's choice row: an option that can't work stays in place, greyed with the ban icon, and says why on hover
-  // or tap; the line under it keeps two lines' room, so a reason never moves the page
+function Modes({ mode, onPick }) {
+  // an option that can't be picked yet stays in place, greyed with the ban icon, and says why on tap; the line under
+  // it keeps two lines' room, so a reason never moves the page
   const [why, setWhy] = useState(null);
+  const now = MODES().find((m) => m[0] === mode);
   return (
     <div className="segwrap trmodewrap">
-      <div className="seg trmodes" role="radiogroup" aria-label={T("How much George does")}>
-        {MODES().map(([k, text, icon, off]) => <button key={k} type="button" role="radio" aria-checked={k === "bareboat"} aria-disabled={off ? "true" : undefined} title={off || undefined}
-          className={(k === "bareboat" ? "on" : "") + (off ? " off" : "")} onClick={() => off && setWhy(why === off ? null : off)}><Icon n={off ? "ban" : icon} size={15} /> {text}</button>)}
+      <div className="seg trmodes" role="radiogroup" aria-label={T("How you sail")}>
+        {MODES().map(([k, text, icon, off, about]) => <button key={k} type="button" role="radio" aria-checked={k === mode} aria-disabled={off ? "true" : undefined} title={off || about}
+          className={(k === mode ? "on" : "") + (off ? " off" : "")} onClick={() => (off ? setWhy(why === off ? null : off) : (setWhy(null), onPick(k)))}><Icon n={off ? "ban" : icon} size={15} /> {text}</button>)}
       </div>
-      <div className={"reason trmodewhy" + (why ? " bad" : "")} role="status">{why || T("You plan and place every trade, with George's insights at the side.")}</div>
+      <div className={"reason trmodewhy" + (why ? " bad" : "")} role="status">{why || (now && now[4])}</div>
     </div>
   );
 }
@@ -230,14 +234,16 @@ export default function Trade() {
     watchlists().then((w) => setWatched(new Set([...Object.keys(w.crypto || {}).map((id) => keyFor("crypto", id)), ...Object.keys(w.equity || {}).map((id) => keyFor("equity", id))]))).catch(() => {});
   }, []);
   const logos = useLogos([...watched]);
+  const [mode, setMode] = useState(tradeMode());
+  const pick = (k) => { setMode(k); saveSettings({ trade_mode: k }).catch(() => {}); };
   return (
     <div className="page trade"><div className="tk trfront">
-      <div className="trtop"><h1>{T("Trade")}</h1><Modes /></div>
+      <div className="trtop"><h1>{T("Trade")}</h1><Modes mode={mode} onPick={pick} /></div>
       <StartTrade list={list} watched={watched} logos={logos} />
       <OpenBoth />
       <Plans list={list} logos={logos} />
-      <GeorgeWatch />
-      <p className="inp m">{T("George describes which assets fit tested rules and where conditions change. It is not financial advice. Orders are only sent from the trade ticket, after you confirm them.")}</p>
+      {mode !== "bareboat" && <GeorgeWatch />}
+      {mode !== "bareboat" && <p className="inp m">{T("George describes which assets fit tested rules and where conditions change. It is not financial advice. Orders are only sent from the trade ticket, after you confirm them.")}</p>}
     </div></div>
   );
 }
