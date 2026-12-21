@@ -247,7 +247,7 @@ function TicketPlan({ trip }) {
   const fmt = (v) => (v == null ? "—" : fmtPrice(v));
   const exits = [...new Set((p.orders || []).map((o) => o.stop))];
   return <section className="tdplan">
-    <h3><Icon n="ticket" size={16} /> {T("The ticket's plan")} <span className="m">{T("sent {when}", { when: new Date(pl.created_at).toLocaleString(lang(), { dateStyle: "medium", timeStyle: "short" }) })}</span></h3>
+    <h3><Icon n="ticket" size={16} /> {T("The ticket's plan")} <span className="m">{T("sent {when}", { when: new Date(pl.created_at).toLocaleString(loc(), { dateStyle: "medium", timeStyle: "short" }) })}</span></h3>
     <ul>
       <li>{pl.side === "short" ? T("Short") : T("Long")} · {pl.style === "long" ? T("Long-term") : T("Swing")}{page.risk ? ` · ${T("risk {pct}% of capital", { pct: page.risk })}` : ""}</li>
       <li>{T("Entry: {n} orders, average {avg} if all filled", { n: (p.orders || []).length, avg: fmt(p.avg) })}</li>
