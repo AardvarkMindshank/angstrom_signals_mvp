@@ -5801,9 +5801,6 @@
   "Drag a price on the right (⠿) to move it.": "Ziehe einen Preis rechts (⠿), um ihn zu verschieben.",
   "Why?": "Warum?",
   "Type it, or press the microphone and say it.": "Tippe es ein oder drücke das Mikrofon und sprich es.",
-  "A take profit must sit on the profit side of today's price.": "Ein Take-Profit muss auf der Gewinnseite des heutigen Kurses liegen.",
-  "A take profit must sit below today's price.": "Ein Take-Profit muss unter dem heutigen Kurs liegen.",
-  "A take profit must sit above today's price.": "Ein Take-Profit muss über dem heutigen Kurs liegen.",
   "A safety exit must sit above today's price.": "Ein Sicherheitsausstieg muss über dem heutigen Kurs liegen.",
   "A safety exit must sit below today's price.": "Ein Sicherheitsausstieg muss unter dem heutigen Kurs liegen.",
   "Since first entry": "Seit dem ersten Einstieg",
@@ -5823,5 +5820,15 @@
   "Remove it": "Entfernen",
   "Take profit set at {price} on {n} part(s). eToro applies it in a moment.": "Take-Profit auf {price} gesetzt, bei {n} Teil(en). eToro übernimmt es gleich.",
   "Move the safety exit to {price} on {n} part(s) of this position on the eToro demo?": "Sicherheitsausstieg bei {n} Teil(en) dieser Position im eToro-Demo auf {price} setzen?",
-  "Set the take profit at {price} on {n} part(s) of this position on the eToro demo?": "Take-Profit bei {n} Teil(en) dieser Position im eToro-Demo auf {price} setzen?"
+  "Set the take profit at {price} on {n} part(s) of this position on the eToro demo?": "Take-Profit bei {n} Teil(en) dieser Position im eToro-Demo auf {price} setzen?",
+  "{n} of {all} done.": "{n} von {all} erledigt.",
+  "Try the rest again": "Den Rest erneut versuchen",
+  "A take profit must sit at least 0.2% past today's price, on the profit side.": "Ein Take-Profit muss mindestens 0,2 % vom heutigen Kurs entfernt auf der Gewinnseite liegen.",
+  "A take profit must sit at least 0.2% above today's price.": "Ein Take-Profit muss mindestens 0,2 % über dem heutigen Kurs liegen.",
+  "A take profit must sit at least 0.2% below today's price.": "Ein Take-Profit muss mindestens 0,2 % unter dem heutigen Kurs liegen.",
+  "Long and short parts are held together: change each one in the table below.": "Long- und Short-Teile werden zusammen gehalten: Ändere jeden einzeln in der Tabelle unten.",
+  "eToro didn't accept the rest.": "eToro hat den Rest nicht angenommen.",
+  "eToro didn't accept the change.": "eToro hat die Änderung nicht angenommen.",
+  "Not changed: bought at {list}.": "Nicht geändert: gekauft zu {list}.",
+  "Not changed: sold at {list}.": "Nicht geändert: verkauft zu {list}."
 }

@@ -5801,9 +5801,6 @@
   "Drag a price on the right (⠿) to move it.": "拖动右侧的价格(⠿)来移动它。",
   "Why?": "为什么?",
   "Type it, or press the microphone and say it.": "输入,或按麦克风说出来。",
-  "A take profit must sit on the profit side of today's price.": "止盈必须在今天价格的盈利一侧。",
-  "A take profit must sit below today's price.": "止盈必须低于今天的价格。",
-  "A take profit must sit above today's price.": "止盈必须高于今天的价格。",
   "A safety exit must sit above today's price.": "安全退出位必须高于今天的价格。",
   "A safety exit must sit below today's price.": "安全退出位必须低于今天的价格。",
   "Since first entry": "自首次入场",
@@ -5823,5 +5820,15 @@
   "Remove it": "移除",
   "Take profit set at {price} on {n} part(s). eToro applies it in a moment.": "已在 {n} 个部分将止盈设为 {price}。eToro 稍后生效。",
   "Move the safety exit to {price} on {n} part(s) of this position on the eToro demo?": "在 eToro 模拟账户中,将此持仓 {n} 个部分的安全退出位移至 {price}?",
-  "Set the take profit at {price} on {n} part(s) of this position on the eToro demo?": "在 eToro 模拟账户中,将此持仓 {n} 个部分的止盈设为 {price}?"
+  "Set the take profit at {price} on {n} part(s) of this position on the eToro demo?": "在 eToro 模拟账户中,将此持仓 {n} 个部分的止盈设为 {price}?",
+  "{n} of {all} done.": "已完成 {n}/{all}。",
+  "Try the rest again": "重试其余部分",
+  "A take profit must sit at least 0.2% past today's price, on the profit side.": "止盈价必须在今日价格的盈利一侧，且相距至少 0.2%。",
+  "A take profit must sit at least 0.2% above today's price.": "止盈价必须比今日价格至少高 0.2%。",
+  "A take profit must sit at least 0.2% below today's price.": "止盈价必须比今日价格至少低 0.2%。",
+  "Long and short parts are held together: change each one in the table below.": "同时持有多头和空头部分：请在下表中逐一修改。",
+  "eToro didn't accept the rest.": "eToro 未接受其余部分。",
+  "eToro didn't accept the change.": "eToro 未接受此更改。",
+  "Not changed: bought at {list}.": "未更改：买入价 {list} 的部分。",
+  "Not changed: sold at {list}.": "未更改：卖出价 {list} 的部分。"
 }

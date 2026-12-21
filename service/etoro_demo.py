@@ -722,7 +722,7 @@ def set_target(user_id: str, position_id: int, target: float | None, symbol: str
     if target is None:
         got = edit(user_id, int(position_id), {"clearTakeProfit": True, "instrumentId": pos.get("instrumentID"), "symbol": symbol})
     else:
-        tp = _num(target, "target", 0)
+        tp = _tick(_num(target, "target", 0))              # rounded the way eToro quotes it (QA)
         gap = cur * TARGET_GAP if cur else 0                # a take profit a hair past the price would close it at once
         if not cur or not tp or (short and not tp < cur - gap) or (not short and not tp > cur + gap):
             raise LabError("target_side")
@@ -736,7 +736,7 @@ def move_closer(user_id: str, position_id: int, stop: float, symbol: str, kind: 
     its current price, whatever the page sent)."""
     import tradelog
 
-    stop = _num(stop, "stop", 0)
+    stop = _tick(_num(stop, "stop", 0))                    # rounded the way eToro quotes it (QA)
     pos = next((p for p in portfolio(user_id)["positions"] if isinstance(p, dict)
                 and str(p.get("positionID")) == str(int(position_id))), None)
     if not pos or not stop:

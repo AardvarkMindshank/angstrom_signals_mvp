@@ -5801,9 +5801,6 @@
   "Drag a price on the right (⠿) to move it.": "Seret harga di sebelah kanan (⠿) untuk memindahkannya.",
   "Why?": "Mengapa?",
   "Type it, or press the microphone and say it.": "Ketik, atau tekan mikrofon dan ucapkan.",
-  "A take profit must sit on the profit side of today's price.": "Take profit harus di sisi untung dari harga hari ini.",
-  "A take profit must sit below today's price.": "Take profit harus di bawah harga hari ini.",
-  "A take profit must sit above today's price.": "Take profit harus di atas harga hari ini.",
   "A safety exit must sit above today's price.": "Exit pengaman harus di atas harga hari ini.",
   "A safety exit must sit below today's price.": "Exit pengaman harus di bawah harga hari ini.",
   "Since first entry": "Sejak entri pertama",
@@ -5823,5 +5820,15 @@
   "Remove it": "Hapus",
   "Take profit set at {price} on {n} part(s). eToro applies it in a moment.": "Take profit dipasang di {price} pada {n} bagian. eToro menerapkannya sebentar lagi.",
   "Move the safety exit to {price} on {n} part(s) of this position on the eToro demo?": "Pindahkan exit pengaman ke {price} pada {n} bagian posisi ini di demo eToro?",
-  "Set the take profit at {price} on {n} part(s) of this position on the eToro demo?": "Pasang take profit di {price} pada {n} bagian posisi ini di demo eToro?"
+  "Set the take profit at {price} on {n} part(s) of this position on the eToro demo?": "Pasang take profit di {price} pada {n} bagian posisi ini di demo eToro?",
+  "{n} of {all} done.": "{n} dari {all} selesai.",
+  "Try the rest again": "Coba sisanya lagi",
+  "A take profit must sit at least 0.2% past today's price, on the profit side.": "Take profit harus berada setidaknya 0,2% melewati harga hari ini, di sisi untung.",
+  "A take profit must sit at least 0.2% above today's price.": "Take profit harus setidaknya 0,2% di atas harga hari ini.",
+  "A take profit must sit at least 0.2% below today's price.": "Take profit harus setidaknya 0,2% di bawah harga hari ini.",
+  "Long and short parts are held together: change each one in the table below.": "Bagian long dan short dipegang bersamaan: ubah masing-masing di tabel di bawah.",
+  "eToro didn't accept the rest.": "eToro tidak menerima sisanya.",
+  "eToro didn't accept the change.": "eToro tidak menerima perubahan itu.",
+  "Not changed: bought at {list}.": "Tidak berubah: dibeli di {list}.",
+  "Not changed: sold at {list}.": "Tidak berubah: dijual di {list}."
 }

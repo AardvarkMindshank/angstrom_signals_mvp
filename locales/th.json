@@ -5801,9 +5801,6 @@
   "Drag a price on the right (⠿) to move it.": "ลากราคาทางขวา (⠿) เพื่อย้าย",
   "Why?": "ทำไม?",
   "Type it, or press the microphone and say it.": "พิมพ์ หรือกดไมโครโฟนแล้วพูด",
-  "A take profit must sit on the profit side of today's price.": "จุดทำกำไรต้องอยู่ฝั่งกำไรของราคาวันนี้",
-  "A take profit must sit below today's price.": "จุดทำกำไรต้องอยู่ต่ำกว่าราคาวันนี้",
-  "A take profit must sit above today's price.": "จุดทำกำไรต้องอยู่สูงกว่าราคาวันนี้",
   "A safety exit must sit above today's price.": "จุดออกปลอดภัยต้องอยู่สูงกว่าราคาวันนี้",
   "A safety exit must sit below today's price.": "จุดออกปลอดภัยต้องอยู่ต่ำกว่าราคาวันนี้",
   "Since first entry": "ตั้งแต่เข้าครั้งแรก",
@@ -5823,5 +5820,15 @@
   "Remove it": "ลบ",
   "Take profit set at {price} on {n} part(s). eToro applies it in a moment.": "ตั้งจุดทำกำไรที่ {price} ใน {n} ส่วนแล้ว eToro จะใช้ในอีกสักครู่",
   "Move the safety exit to {price} on {n} part(s) of this position on the eToro demo?": "ย้ายจุดออกปลอดภัยไปที่ {price} ใน {n} ส่วนของสถานะนี้บนเดโม eToro ไหม?",
-  "Set the take profit at {price} on {n} part(s) of this position on the eToro demo?": "ตั้งจุดทำกำไรที่ {price} ใน {n} ส่วนของสถานะนี้บนเดโม eToro ไหม?"
+  "Set the take profit at {price} on {n} part(s) of this position on the eToro demo?": "ตั้งจุดทำกำไรที่ {price} ใน {n} ส่วนของสถานะนี้บนเดโม eToro ไหม?",
+  "{n} of {all} done.": "เสร็จแล้ว {n} จาก {all}",
+  "Try the rest again": "ลองส่วนที่เหลืออีกครั้ง",
+  "A take profit must sit at least 0.2% past today's price, on the profit side.": "จุดทำกำไรต้องห่างจากราคาวันนี้อย่างน้อย 0.2% ทางฝั่งกำไร",
+  "A take profit must sit at least 0.2% above today's price.": "จุดทำกำไรต้องสูงกว่าราคาวันนี้อย่างน้อย 0.2%",
+  "A take profit must sit at least 0.2% below today's price.": "จุดทำกำไรต้องต่ำกว่าราคาวันนี้อย่างน้อย 0.2%",
+  "Long and short parts are held together: change each one in the table below.": "ถือทั้งฝั่งซื้อและฝั่งขายพร้อมกัน: แก้ไขทีละรายการในตารางด้านล่าง",
+  "eToro didn't accept the rest.": "eToro ไม่รับส่วนที่เหลือ",
+  "eToro didn't accept the change.": "eToro ไม่รับการเปลี่ยนแปลง",
+  "Not changed: bought at {list}.": "ยังไม่เปลี่ยน: ส่วนที่ซื้อที่ {list}",
+  "Not changed: sold at {list}.": "ยังไม่เปลี่ยน: ส่วนที่ขายที่ {list}"
 }

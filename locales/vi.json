@@ -5801,9 +5801,6 @@
   "Drag a price on the right (⠿) to move it.": "Kéo một mức giá bên phải (⠿) để dời.",
   "Why?": "Tại sao?",
   "Type it, or press the microphone and say it.": "Gõ vào, hoặc nhấn micro và nói.",
-  "A take profit must sit on the profit side of today's price.": "Chốt lời phải nằm ở phía có lãi so với giá hôm nay.",
-  "A take profit must sit below today's price.": "Chốt lời phải nằm dưới giá hôm nay.",
-  "A take profit must sit above today's price.": "Chốt lời phải nằm trên giá hôm nay.",
   "A safety exit must sit above today's price.": "Điểm thoát an toàn phải nằm trên giá hôm nay.",
   "A safety exit must sit below today's price.": "Điểm thoát an toàn phải nằm dưới giá hôm nay.",
   "Since first entry": "Từ lần vào đầu tiên",
@@ -5823,5 +5820,15 @@
   "Remove it": "Gỡ",
   "Take profit set at {price} on {n} part(s). eToro applies it in a moment.": "Đã đặt chốt lời tại {price} trên {n} phần. eToro sẽ áp dụng trong giây lát.",
   "Move the safety exit to {price} on {n} part(s) of this position on the eToro demo?": "Dời điểm thoát an toàn đến {price} trên {n} phần của vị thế này trên demo eToro?",
-  "Set the take profit at {price} on {n} part(s) of this position on the eToro demo?": "Đặt chốt lời tại {price} trên {n} phần của vị thế này trên demo eToro?"
+  "Set the take profit at {price} on {n} part(s) of this position on the eToro demo?": "Đặt chốt lời tại {price} trên {n} phần của vị thế này trên demo eToro?",
+  "{n} of {all} done.": "Đã xong {n}/{all}.",
+  "Try the rest again": "Thử lại phần còn lại",
+  "A take profit must sit at least 0.2% past today's price, on the profit side.": "Chốt lời phải cách giá hôm nay ít nhất 0,2%, về phía có lãi.",
+  "A take profit must sit at least 0.2% above today's price.": "Chốt lời phải cao hơn giá hôm nay ít nhất 0,2%.",
+  "A take profit must sit at least 0.2% below today's price.": "Chốt lời phải thấp hơn giá hôm nay ít nhất 0,2%.",
+  "Long and short parts are held together: change each one in the table below.": "Đang giữ cả phần mua và phần bán: hãy đổi từng phần trong bảng bên dưới.",
+  "eToro didn't accept the rest.": "eToro không chấp nhận phần còn lại.",
+  "eToro didn't accept the change.": "eToro không chấp nhận thay đổi.",
+  "Not changed: bought at {list}.": "Chưa đổi: phần mua ở {list}.",
+  "Not changed: sold at {list}.": "Chưa đổi: phần bán ở {list}."
 }

@@ -5801,9 +5801,6 @@
   "Drag a price on the right (⠿) to move it.": "오른쪽 가격(⠿)을 끌어서 옮기세요.",
   "Why?": "왜요?",
   "Type it, or press the microphone and say it.": "입력하거나 마이크를 눌러 말하세요.",
-  "A take profit must sit on the profit side of today's price.": "익절은 오늘 가격보다 이익 쪽에 있어야 합니다.",
-  "A take profit must sit below today's price.": "익절은 오늘 가격보다 아래에 있어야 합니다.",
-  "A take profit must sit above today's price.": "익절은 오늘 가격보다 위에 있어야 합니다.",
   "A safety exit must sit above today's price.": "안전 청산선은 오늘 가격보다 위에 있어야 합니다.",
   "A safety exit must sit below today's price.": "안전 청산선은 오늘 가격보다 아래에 있어야 합니다.",
   "Since first entry": "첫 진입부터",
@@ -5823,5 +5820,15 @@
   "Remove it": "제거",
   "Take profit set at {price} on {n} part(s). eToro applies it in a moment.": "{n}개 부분에 익절을 {price}(으)로 설정했습니다. eToro가 곧 적용합니다.",
   "Move the safety exit to {price} on {n} part(s) of this position on the eToro demo?": "eToro 데모의 이 포지션 {n}개 부분에서 안전 청산선을 {price}(으)로 옮길까요?",
-  "Set the take profit at {price} on {n} part(s) of this position on the eToro demo?": "eToro 데모의 이 포지션 {n}개 부분에 익절을 {price}(으)로 설정할까요?"
+  "Set the take profit at {price} on {n} part(s) of this position on the eToro demo?": "eToro 데모의 이 포지션 {n}개 부분에 익절을 {price}(으)로 설정할까요?",
+  "{n} of {all} done.": "{all}개 중 {n}개 완료.",
+  "Try the rest again": "나머지 다시 시도",
+  "A take profit must sit at least 0.2% past today's price, on the profit side.": "이익 실현가는 오늘 가격에서 이익 쪽으로 최소 0.2% 떨어져 있어야 합니다.",
+  "A take profit must sit at least 0.2% above today's price.": "이익 실현가는 오늘 가격보다 최소 0.2% 높아야 합니다.",
+  "A take profit must sit at least 0.2% below today's price.": "이익 실현가는 오늘 가격보다 최소 0.2% 낮아야 합니다.",
+  "Long and short parts are held together: change each one in the table below.": "롱과 숏을 함께 보유 중입니다. 아래 표에서 하나씩 바꾸세요.",
+  "eToro didn't accept the rest.": "eToro가 나머지를 받아들이지 않았습니다.",
+  "eToro didn't accept the change.": "eToro가 변경을 받아들이지 않았습니다.",
+  "Not changed: bought at {list}.": "변경 안 됨: {list}에 매수한 부분.",
+  "Not changed: sold at {list}.": "변경 안 됨: {list}에 매도한 부분."
 }

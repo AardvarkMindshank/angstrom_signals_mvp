@@ -5801,9 +5801,6 @@
   "Drag a price on the right (⠿) to move it.": "右側の価格(⠿)をドラッグして動かせます。",
   "Why?": "理由は?",
   "Type it, or press the microphone and say it.": "入力するか、マイクを押して話してください。",
-  "A take profit must sit on the profit side of today's price.": "利確は今日の価格より利益側に置く必要があります。",
-  "A take profit must sit below today's price.": "利確は今日の価格より下に置く必要があります。",
-  "A take profit must sit above today's price.": "利確は今日の価格より上に置く必要があります。",
   "A safety exit must sit above today's price.": "セーフティエグジットは今日の価格より上に置く必要があります。",
   "A safety exit must sit below today's price.": "セーフティエグジットは今日の価格より下に置く必要があります。",
   "Since first entry": "最初のエントリーから",
@@ -5823,5 +5820,15 @@
   "Remove it": "外す",
   "Take profit set at {price} on {n} part(s). eToro applies it in a moment.": "{n}件のパートで利確を{price}に設定しました。eToroがまもなく反映します。",
   "Move the safety exit to {price} on {n} part(s) of this position on the eToro demo?": "eToroデモのこのポジションの{n}件のパートで、セーフティエグジットを{price}に移動しますか?",
-  "Set the take profit at {price} on {n} part(s) of this position on the eToro demo?": "eToroデモのこのポジションの{n}件のパートで、利確を{price}に設定しますか?"
+  "Set the take profit at {price} on {n} part(s) of this position on the eToro demo?": "eToroデモのこのポジションの{n}件のパートで、利確を{price}に設定しますか?",
+  "{n} of {all} done.": "{all} 件中 {n} 件完了。",
+  "Try the rest again": "残りをもう一度試す",
+  "A take profit must sit at least 0.2% past today's price, on the profit side.": "利確は今日の価格から利益側に少なくとも0.2%離す必要があります。",
+  "A take profit must sit at least 0.2% above today's price.": "利確は今日の価格より少なくとも0.2%上にする必要があります。",
+  "A take profit must sit at least 0.2% below today's price.": "利確は今日の価格より少なくとも0.2%下にする必要があります。",
+  "Long and short parts are held together: change each one in the table below.": "ロングとショートを同時に保有しています。下の表で一つずつ変更してください。",
+  "eToro didn't accept the rest.": "eToro は残りを受け付けませんでした。",
+  "eToro didn't accept the change.": "eToro は変更を受け付けませんでした。",
+  "Not changed: bought at {list}.": "未変更：{list} で購入した分。",
+  "Not changed: sold at {list}.": "未変更：{list} で売った分。"
 }

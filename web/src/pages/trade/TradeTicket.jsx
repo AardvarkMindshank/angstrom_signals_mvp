@@ -38,13 +38,16 @@ const why = (e) => {
     : m.includes("orders_waiting") ? T("Orders in this asset are still waiting to fill.")
     : m.includes("over_risk") ? T("The loss at the safety exits is more than your boldest risk setting allows. Lower the size.")
     : m.includes("over_limit") ? T("This would take the demo account over its 5% total risk limit.")
-    : m.includes("target_side") ? T("A take profit must sit on the profit side of today's price.")
+    : m.includes("target_side") ? T("A take profit must sit at least 0.2% past today's price, on the profit side.")
     : m.includes("not_closer") ? T("The new safety exit must be closer than the old one, and on the right side of today's price.")
     : m.includes("admin") ? T("Admins only while trading is being tested.")
     : m.includes("slow_down") ? T("eToro asked us to slow down. Wait a minute and try again.")
     : m.includes("refused") ? T("eToro refused the demo key. Check it in Admin › eToro demo lab.")
     : T("That didn't go through. Refresh to see what eToro has, before trying again.");
 };
+// a price rounded the way eToro quotes it (as the server's _tick), and the 0.2% take-profit gap the server keeps
+const tick = (x) => (x ? Number(x.toFixed(x >= 100 ? 2 : x >= 1 ? 4 : 8)) : x);
+const TP_GAP = 0.002;
 const stored = (key, price) => {
   let s = null;
   try { s = JSON.parse(sessionStorage.getItem(`mn_ticket_${key}`) || "null"); sessionStorage.removeItem(`mn_ticket_${key}`); } catch (e) { return null; }
@@ -185,7 +188,9 @@ export function TicketChart({ ctx, p, held, onMove }) {
 export function HeldChart({ ctx, holding, onDrop }) {
   const ref = useRef(null), svg = useRef(null);
   const [W, setW] = useState(900);
-  useLayoutEffect(() => { const el = ref.current; if (!el) return undefined; const ro = new ResizeObserver(() => setW(el.clientWidth || 900)); ro.observe(el); setW(el.clientWidth || 900); return () => ro.disconnect(); }, []);
+  // drawn at the inner width (the box has side padding), so it is never shrunk to fit (UI review)
+  const inner = (el) => { const cs = getComputedStyle(el); return Math.round(el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) || 900; };
+  useLayoutEffect(() => { const el = ref.current; if (!el) return undefined; const ro = new ResizeObserver(() => setW(inner(el))); ro.observe(el); setW(inner(el)); return () => ro.disconnect(); }, []);
   const [range, setRange] = useState(() => (currentSettings().ticket_held_range === "3m" ? "3m" : "since"));
   const pick = (v) => { setRange(v); saveSettings({ ticket_held_range: v }).catch(() => {}); };
   const [drag, setDrag] = useState(null);       // {k: "stop"|"target", v, scale, bad}
@@ -214,35 +219,52 @@ export function HeldChart({ ctx, holding, onDrop }) {
   const long = dayN - day0 > 300 * 864e5;                  // over ~10 months: dates carry their year
   const line = pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
   const nx = pts[pts.length - 1][0], ny = Y(now);
+  // "Now" below its dot as on a trade's page, unless a level line or the bottom is there: then above it
+  const levelYs = [...stops, ...targets, ...(avg ? [avg] : [])].map(Y);
+  // the text sits from 13px above its baseline to 3px below, right-aligned just left of the dot
+  const nowW = (T("Now {price}", { price: priceText(now) }).length) * 7.2, nowX0 = nx - 12 - nowW;
+  const clear = (y, line) => y <= bot && y >= top + 12 && levelYs.every((ly) => ly < y - 14 || ly > y + 5)
+    && (!line || pts.every(([x, py]) => x < nowX0 || x > nx - 8 || py < y - 16 || py > y + 6));
+  const nowCands = [ny + 26, ny - 14, ny + 40, ny - 28];
+  const nowY = nowCands.find((y) => clear(y, true)) ?? nowCands.find((y) => clear(y, false)) ?? (ny > bot - 30 ? ny - 14 : ny + 26);
   const area = avg ? `M${pts[0][0]},${Y(avg)} ` + pts.map(([x, y]) => `L${x.toFixed(1)},${y.toFixed(1)}`).join(" ") + ` L${nx},${Y(avg)} Z` : "";
   // dragging (demo positions only): the exit only ever closer, the take profit on the profit side of today's price
-  const loosest = demo.every((h) => h.stop > 0) ? (sign > 0 ? Math.max(...demo.map((h) => h.stop)) : Math.min(...demo.map((h) => h.stop))) : null;
+  // the demo parts' closest exit (each is checked on its own on eToro, so a new level must beat the closest one)
+  const withStop = demo.filter((h) => h.stop > 0).map((h) => h.stop);
+  const closest = withStop.length ? (sign > 0 ? Math.max(...withStop) : Math.min(...withStop)) : null;
+  const minPct = ctx.kind === "crypto" ? (((ctx.platforms || []).find((x) => x.code === "etoro_demo") || {}).min_stop_pct || 0) : 0;
+  // eToro checks each part against its own live price: the take profit must clear the least favourable one
+  const cur = demo.map((h) => h.current).filter((v) => v > 0);
+  const tpRef = cur.length ? (sign > 0 ? Math.max(...cur) : Math.min(...cur)) : now;
   const why = (k, v) => {
-    if (k === "target" && sign * (v - now) <= 0) return short ? T("A take profit must sit below today's price.") : T("A take profit must sit above today's price.");
     if (!(v > 0)) return T("A price must be above zero.");
     if (k === "stop") {
       if (sign * (now - v) <= 0) return short ? T("A safety exit must sit above today's price.") : T("A safety exit must sit below today's price.");
-      if (loosest && sign * (v - loosest) <= 0) return T("The safety exit only ever moves closer: further away would count as a new trade against your limits.");
+      if (closest && sign * (v - closest) <= 0) return T("The safety exit only ever moves closer: further away would count as a new trade against your limits.");
+      if (minPct && Math.abs(v / now - 1) * 100 < minPct) return T("eToro keeps crypto safety exits at least {pct}% from the price, so this one would be refused.", { pct: minPct });
       return null;
     }
-    if (sign * (v - now) <= 0) return short ? T("A take profit must sit below today's price.") : T("A take profit must sit above today's price.");
+    if (sign * (v - tpRef) <= tpRef * TP_GAP) return short ? T("A take profit must sit at least 0.2% below today's price.") : T("A take profit must sit at least 0.2% above today's price.");
     return null;
   };
-  const can = !!onDrop && demo.length > 0;
+  // dragging only when every demo part is on the chart's side (a level can't suit a long and a short at once)
+  const mixed = demo.some((h) => (h.direction === "short") !== short);
+  const can = !!onDrop && demo.length > 0 && !mixed;
   const handles = (can ? [
     { k: "stop", v: demo.some((h) => h.stop > 0) ? (sign > 0 ? Math.max(...demo.map((h) => h.stop || 0)) : Math.min(...demo.map((h) => h.stop || Infinity))) : addAt("stop"), add: !demo.some((h) => h.stop > 0) },
-    { k: "target", v: demo.some((h) => h.target > 0) ? demo.find((h) => h.target > 0).target : addAt("target"), add: !demo.some((h) => h.target > 0) },
+    { k: "target", v: demo.some((h) => h.target > 0) ? (sign > 0 ? Math.min : Math.max)(...demo.map((h) => h.target).filter((v) => v > 0)) : addAt("target"), add: !demo.some((h) => h.target > 0) },
   ] : []).filter((h) => !h.add);
   const pointY = (e) => { const b = svg.current.getBoundingClientRect(); return (e.clientY - b.top) * (H / b.height); };
   // captured on the svg, not the handle: the handle hides while it is dragged
   const grab = (k) => (e) => { e.preventDefault(); svg.current.setPointerCapture(e.pointerId); const h0 = handles.find((h) => h.k === k); setDrag({ k, v: h0.v, scale: { lo, hi }, bad: null, moved: false }); };
   const slide = (e) => {
     if (!drag) return;
-    const v = Number(Yv(pointY(e)).toPrecision(5)), bad = why(drag.k, v);
+    const v = tick(Yv(pointY(e))), bad = why(drag.k, v);
     if (bad) {
       let ok = drag.v, no = v;
       for (let n = 0; n < 24; n++) { const mid = (ok + no) / 2; if (why(drag.k, mid)) no = mid; else ok = mid; }
-      setDrag({ ...drag, v: why(drag.k, ok) ? drag.v : Number(ok.toPrecision(5)), bad, moved: true });
+      const okT = tick(ok);
+      setDrag({ ...drag, v: why(drag.k, okT) ? drag.v : okT, bad, moved: true });
     } else setDrag({ ...drag, v, bad: null, moved: true });
   };
   const drop = () => { if (drag && drag.moved && !why(drag.k, drag.v)) onDrop(drag.k, drag.v); setDrag(null); };
@@ -272,19 +294,22 @@ export function HeldChart({ ctx, holding, onDrop }) {
         {avg && <><line x1={L} x2={Rx} y1={Y(avg)} y2={Y(avg)} className="tden" />{lab(short ? T("Sold, average {price}", { price: priceText(avg) }) : T("Bought, average {price}", { price: priceText(avg) }), Rx - 4, Y(avg) - 6, "tdent", "end")}</>}
         <polyline points={line} className="tdline" />
         {holding.filter((h) => h.entry > 0 && h.opened_at).map((h, i) => <g key={"in" + i}><circle cx={X(h.opened_at)} cy={Y(h.entry)} r="6" className="tdin"><title>{T("Opened {day} at {price}", { day: dayMonthOf(h.opened_at), price: priceText(h.entry) })}</title></circle></g>)}
-        <circle cx={nx} cy={ny} r="7" className="tdout" />{lab(T("Now {price}", { price: priceText(now) }), nx - 10, ny < top + 24 ? ny + 22 : ny - 12, "tdoutt", "end")}
+        <circle cx={nx} cy={ny} r="7" className="tdout" />{lab(T("Now {price}", { price: priceText(now) }), nx - 12, nowY, "tdoutt", "end")}
         {drag && <><line x1={L} x2={Rx} y1={Y(drag.v)} y2={Y(drag.v)} className={drag.k === "stop" ? "tdsl" : "tdtp"} strokeWidth="2.5" />
           {lab(`⠿ ${drag.k === "stop" ? T("Safety exit {price}", { price: priceText(drag.v) }) : T("Take profit {price}", { price: priceText(drag.v) })}`, L + 10, Y(drag.v) - 8, drag.k === "stop" ? "tdslt" : "tdtpt")}
           {drag.bad && <text x={L + 2} y={Y(drag.v) + 20} fontSize="14" fontWeight="700" fill="var(--bad)">✕</text>}</>}
         {/* the level's own name, at the left of its line, is the handle on the demo (a pill with ⠿, 44px to grab) */}
-        {!drag && handles.map((h) => { const txt = `⠿ ${h.k === "stop" ? T("Safety exit {price}", { price: priceText(h.v) }) : T("Take profit {price}", { price: priceText(h.v) })}`, w = txt.length * 6.9 + 16;
+        {!drag && handles.map((h) => { const other = handles.find((o) => o.k !== h.k), gap = other ? Y(h.v) - Y(other.v) : 99;
+          const off = Math.abs(gap) < 44 ? (gap >= 0 ? 1 : -1) * (44 - Math.abs(gap)) / 2 : 0;   // two handles close together: pushed apart, each 44px to grab (UI review)
+          const yc = Y(h.v) + off, txt = `⠿ ${h.k === "stop" ? T("Safety exit {price}", { price: priceText(h.v) }) : T("Take profit {price}", { price: priceText(h.v) })}`, w = txt.length * 6.9 + 16;
           return <g key={"h" + h.k} style={{ cursor: "ns-resize", touchAction: "none" }} onPointerDown={grab(h.k)}>
-            <rect x={L} y={Y(h.v) - 22} width={w + 8} height="44" fill="transparent" />
-            <rect x={L + 2} y={Y(h.v) - 10} width={w} height="20" rx="10" fill="var(--ang-surface)" stroke={h.k === "stop" ? "var(--bad)" : "var(--good)"} />
-            <text x={L + 10} y={Y(h.v) + 4} fontSize="12" fontWeight="700" fill={h.k === "stop" ? "var(--bad-ink)" : "var(--good-ink)"}>{txt}</text></g>; })}
+            <rect x={L} y={yc - 22} width={w + 8} height="44" fill="transparent" />
+            <rect x={L + 2} y={yc - 10} width={w} height="20" rx="10" fill="var(--ang-surface)" stroke={h.k === "stop" ? "var(--bad)" : "var(--good)"} />
+            <text x={L + 10} y={yc + 4} fontSize="12" fontWeight="700" fill={h.k === "stop" ? "var(--bad-ink)" : "var(--good-ink)"}>{txt}</text></g>; })}
         {[0, Math.round((src.t.length - 1) / 2), src.t.length - 1].map((i, k) => <text key={i} x={X(src.t[i])} y={H - 6} fontSize="11.5" fill="var(--ang-muted)" textAnchor={k === 0 ? "start" : k === 2 ? "end" : "middle"}>{long ? dayOf(src.t[i] + "T12:00:00Z") : dayMonthOf(src.t[i] + "T12:00:00Z")}</text>)}
       </svg>
       {drag && drag.bad ? <p className="tk-dragwhy bad" role="status">✕ {drag.bad}</p>
+        : mixed && onDrop ? <p className="tk-dragwhy m">{T("Long and short parts are held together: change each one in the table below.")}</p>
         : can ? <p className="tk-dragwhy m">{handles.length ? T("Drag the safety exit or take profit (⠿) on the chart: you confirm before anything goes to eToro.")
           : T("Set a safety exit or take profit below; then you can drag it on the chart.")}</p> : null}
     </div>
@@ -670,7 +695,7 @@ function Manage({ ctx, assetKey, holding, pending, head, onNew, onReload, which,
   const [open, setOpen] = useState(null);                       // [position_id, "move" | "close" | "target"]
   const [dropped, setDropped] = useState(null);                 // a level dragged on the chart, waiting for its confirm
   const [note, setNote] = useState("");
-  useEffect(() => { setNote(""); setOpen(null); }, [ctx, which]);
+  useEffect(() => { setNote(""); setOpen(null); setDropped(null); }, [ctx, which]);
   const value = holding.reduce((a, h) => a + (h.value || 0), 0), inv = holding.reduce((a, h) => a + (h.invested || 0), 0);
   const units = holding.reduce((a, h) => a + (h.units || 0), 0);
   const avg = units ? holding.reduce((a, h) => a + (h.entry || 0) * (h.units || 0), 0) / units : null;
@@ -689,10 +714,10 @@ function Manage({ ctx, assetKey, holding, pending, head, onNew, onReload, which,
   const done = (text) => { setOpen(null); setNote(text); setTimeout(onReload, 2500); };
   return (
     <div className="page"><div className="tk-wrap one"><div className="tk">
-      {head(first ? T("open since {when}", { when: moment(first) }) : T("orders waiting to fill"))}
+      {head(first ? T("open since {when}", { when: new Date(first).getFullYear() === new Date().getFullYear() ? moment(first) : dayOf(first) }) : T("orders waiting to fill"))}
       {which && <Seg value={which} label={T("Account")} onPick={onWhich} options={[["real", T("Real accounts")], ["demo", T("eToro demo")]]} />}
       <HeldChart ctx={ctx} holding={holding} onDrop={demoRows ? (k, v) => setDropped({ k, v }) : null} />
-      {dropped && <DropConfirm what={dropped} parts={holding.filter((h) => h.platform === "etoro_demo")} assetKey={assetKey} onDone={(t) => { setDropped(null); done(t); }} onCancel={() => setDropped(null)} />}
+      {dropped && <DropConfirm key={dropped.k + ":" + dropped.v} what={dropped} parts={holding.filter((h) => h.platform === "etoro_demo")} assetKey={assetKey} onDone={(t) => { setDropped(null); done(t); }} onCancel={(any) => { setDropped(null); if (any) onReload(); }} />}
       {holding.length > 0 && <div className="figs">
         <div className="fig"><span className="m">{T("Holding")}</span><span className="v">{usd(value)}</span></div>
         <div className="fig"><span className="m">{T("Profit or loss")}</span><span className={"v " + (value - inv >= 0 ? "good" : "bad")}>{inv ? `${value - inv >= 0 ? "+" : ""}${((value / inv - 1) * 100).toFixed(1)}%` : "—"}</span></div>
@@ -795,15 +820,18 @@ function MoveExit({ h, ctx, assetKey, onDone, onCancel }) {
   const now = h.current || ctx.price, short = h.direction === "short";
   const minPct = ctx.kind === "crypto" ? (((ctx.platforms || []).find((x) => x.code === "etoro_demo") || {}).min_stop_pct || 0) : 0;
   const [v, setV] = useState(h.stop || null), [err, setErr] = useState(""), [busy, setBusy] = useState(false);
-  const closer = v > 0 && (short ? (!h.stop || v < h.stop) && v > now : (!h.stop || v > h.stop) && v < now);
+  const tv = tick(v);                                                       // checked as it will be sent
+  const closer = tv > 0 && (short ? (!h.stop || tv < h.stop) && tv > now : (!h.stop || tv > h.stop) && tv < now);
   const roomy = !minPct || Math.abs(v / now - 1) * 100 >= minPct;           // eToro keeps crypto safety exits 10% away
+  const going = useRef(false);                                              // one send per tap, however fast the taps
   const save = async () => {
+    if (going.current) return;
     if (!closer) { setErr(short ? T("Pick a price below the current safety exit and above today's price.") : T("Pick a price above the current safety exit and below today's price.")); return; }
     if (!roomy) { setErr(T("eToro keeps crypto safety exits at least {pct}% from the price, so this one would be refused.", { pct: minPct })); return; }
-    setBusy(true); setErr("");
-    try { await call(`/trade/demo/move/${h.position_id}`, { method: "POST", body: { key: assetKey, stop: v } }); onDone(T("Safety exit moved to {price}. eToro applies it in a moment.", { price: priceText(v) })); }
+    going.current = true; setBusy(true); setErr("");
+    try { await call(`/trade/demo/move/${h.position_id}`, { method: "POST", body: { key: assetKey, stop: tick(v) } }); onDone(T("Safety exit moved to {price}. eToro applies it in a moment.", { price: priceText(tick(v)) })); }
     catch (e) { setErr(why(e)); }
-    setBusy(false);
+    setBusy(false); going.current = false;
   };
   return <div className="tk-actbox"><label className="m">{T("New safety exit")} <PriceBox value={v} label={T("New safety exit")} onChange={setV} /></label>
     <span className="m">{T("Today {price}", { price: priceText(now) })}{minPct ? ` · ${T("at least {pct}% away", { pct: minPct })}` : ""}</span>
@@ -815,20 +843,24 @@ function MoveExit({ h, ctx, assetKey, onDone, onCancel }) {
 function SetTarget({ h, ctx, assetKey, onDone, onCancel }) {
   const now = h.current || ctx.price, short = h.direction === "short";
   const [v, setV] = useState(h.target || null), [err, setErr] = useState(""), [busy, setBusy] = useState(false);
-  const ok = v > 0 && (short ? v < now : v > now);
+  const tv = tick(v);                                                       // checked as it will be sent (the server is strict)
+  const ok = tv > 0 && (short ? tv < now * (1 - TP_GAP) : tv > now * (1 + TP_GAP));
+  const same = h.target > 0 && tick(v) === tick(h.target);
+  const going = useRef(false);                                              // one send per tap, however fast the taps
   const send = async (target) => {
-    if (target != null && !ok) { setErr(short ? T("A take profit must sit below today's price.") : T("A take profit must sit above today's price.")); return; }
-    setBusy(true); setErr("");
-    try { await call(`/trade/demo/target/${h.position_id}`, { method: "POST", body: { key: assetKey, target } });
-      onDone(target == null ? T("Take profit removed. eToro applies it in a moment.") : T("Take profit set at {price}. eToro applies it in a moment.", { price: priceText(target) })); }
+    if (going.current) return;
+    if (target != null && !ok) { setErr(short ? T("A take profit must sit at least 0.2% below today's price.") : T("A take profit must sit at least 0.2% above today's price.")); return; }
+    going.current = true; setBusy(true); setErr("");
+    try { await call(`/trade/demo/target/${h.position_id}`, { method: "POST", body: { key: assetKey, target: target == null ? null : tick(target) } });
+      onDone(target == null ? T("Take profit removed. eToro applies it in a moment.") : T("Take profit set at {price}. eToro applies it in a moment.", { price: priceText(tick(target)) })); }
     catch (e) { setErr(why(e)); }
-    setBusy(false);
+    setBusy(false); going.current = false;
   };
   return <div className="tk-actbox"><label className="m">{T("Take profit")} <PriceBox value={v} label={T("Take profit")} onChange={setV} /></label>
     <span className="m">{T("Today {price}", { price: priceText(now) })}</span>
-    <div className="tk-go"><button type="button" className="primary" disabled={busy || !(v > 0)} onClick={() => send(v)}>{h.target ? T("Change it") : T("Set it")}</button>
-      {h.target > 0 && <button type="button" className="ghost" disabled={busy} onClick={() => send(null)}>{T("Remove it")}</button>}
-      <button type="button" className="ghost" onClick={onCancel}>{T("Cancel")}</button></div>
+    <div className="tk-go"><button type="button" className="primary" disabled={busy || !(v > 0) || same} onClick={() => send(v)}>{h.target ? T("Change it") : T("Set it")}</button>
+      <button type="button" className="ghost" onClick={onCancel}>{T("Cancel")}</button>
+      {h.target > 0 && <button type="button" className="ghost" disabled={busy} onClick={() => send(null)}>{T("Remove it")}</button>}</div>
     {err && <p className="reason bad">{err}</p>}</div>;
 }
 
@@ -854,13 +886,13 @@ function DropConfirm({ what, parts, assetKey, onDone, onCancel }) {
     if (Object.values(out).every((x) => x === true)) onDone(stop ? T("Safety exit moved to {price} on {n} part(s). eToro applies it in a moment.", { price: priceText(what.v), n })
       : T("Take profit set at {price} on {n} part(s). eToro applies it in a moment.", { price: priceText(what.v), n }));
   };
-  const failed = Object.values(res).find((x) => x !== true);
+  const failed = Object.values(res).find((x) => x !== true), some = parts.length - todo.length;
   return <div className="tk-actbox tk-drop">
     <p>{stop ? T("Move the safety exit to {price} on {n} part(s) of this position on the eToro demo?", { price: priceText(what.v), n: parts.length })
       : T("Set the take profit at {price} on {n} part(s) of this position on the eToro demo?", { price: priceText(what.v), n: parts.length })}</p>
-    {failed && <p className="reason bad">{failed}</p>}
-    <div className="tk-go tk-static"><button type="button" className="primary" disabled={busy || !todo.length} onClick={go}>{busy ? T("Sending…") : stop ? T("Move it") : T("Set it")}</button>
-      <button type="button" className="ghost" disabled={busy} onClick={onCancel}>{T("Cancel")}</button></div></div>;
+    {failed && <p className="reason bad">{some > 0 && T("{n} of {all} done.", { n: some, all: parts.length }) + " "}{(todo.some((h) => h.direction === "short") ? T("Not changed: sold at {list}.", { list: todo.map((h) => priceText(h.entry)).join(", ") }) : T("Not changed: bought at {list}.", { list: todo.map((h) => priceText(h.entry)).join(", ") })) + " "}{failed === why("") ? (some > 0 ? T("eToro didn't accept the rest.") : T("eToro didn't accept the change.")) : failed}</p>}
+    <div className="tk-go tk-static"><button type="button" className="primary" disabled={busy || !todo.length} onClick={go}>{busy ? T("Sending…") : failed ? (some > 0 ? T("Try the rest again") : T("Try again")) : stop ? T("Move it") : T("Set it")}</button>
+      <button type="button" className="ghost" disabled={busy} onClick={() => onCancel(some > 0)}>{T("Cancel")}</button></div></div>;
 }
 
 // Close all or part of a demo position, after a confirm (a close can't be undone)
