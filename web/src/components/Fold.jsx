@@ -33,8 +33,9 @@ export function FoldName({ name, ticker, logo, icon, href, title, rock, held, ch
       {/* 🪨 the asset's own central bank decides within the next trading day (16 Dec 2026): a badge on the logo's
           corner, so the name and the +/− button never move */}
       {/* 💼 an asset you hold (20 Dec 2026): a briefcase badge on the logo's other corner, so nothing moves */}
-      {rock || held ? <span className="lgw" title={[rock, held].filter(Boolean).join("\n")}>{lg}{rock && <span className="rockbadge"><Rock size={9} /></span>}
-        {held && <span className="heldbadge"><Icon n="briefcase" size={9} /></span>}</span> : lg}
+      {/* the logo opens the asset page too (Angus, 21 Dec 2026): folded, the logo is most of what shows */}
+      {(rock || held ? (x) => <span className="lgw" title={[rock, held].filter(Boolean).join("\n")}>{x}{rock && <span className="rockbadge"><Rock size={9} /></span>}
+        {held && <span className="heldbadge"><Icon n="briefcase" size={9} /></span>}</span> : (x) => x)(href ? <a className="alogoa" href={href} tabIndex={-1} aria-hidden="true">{lg}</a> : lg)}
       {href ? <a href={href} title={title || name}>{inner}</a> : <span className="atxt" title={title || name}>{inner}</span>}
       {children}
     </span>
