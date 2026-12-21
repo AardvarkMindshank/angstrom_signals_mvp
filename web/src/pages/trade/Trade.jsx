@@ -11,6 +11,7 @@ import { connections } from "../../lib/api.js";
 import { saveSettings, currentSettings } from "../../lib/account.js";
 import { PURPOSE, PurposeIcon } from "../journal/Purpose.jsx";
 import OpenNow from "../tradelog/OpenNow.jsx";
+import { names } from "../tradelog/Connections.jsx";
 
 // ⛵ Trade › George, the autopilot (10 Dec 2026, Angus and Drew; mock-up "AI Analyst mock-up", desktop
 // "Opportunities"). "Beautiful and simple": George and his one-paragraph read of the markets at the top, a storm
@@ -113,32 +114,49 @@ function StartTrade({ list, watched, logos }) {
 }
 
 function OpenBoth() {
-  const [which, setWhich] = useState(() => (currentSettings().trade_open_view === "demo" ? "demo" : "real"));
-  const pick = (v) => { setWhich(v); saveSettings({ trade_open_view: v }).catch(() => {}); };
-  const [real, setReal] = useState(undefined), [demo, setDemo] = useState(undefined), [linked, setLinked] = useState(false);
-  useEffect(() => { connections().then((cs) => setLinked(cs.length > 0)).catch(() => {}); }, []);
+  // one tab per connected platform, as the Trade Log lists them (Angus, 21 Dec 2026: "just list all the connected
+  // platforms"): eToro first, then the eToro demo, then the others A to Z; the choice is saved per member
+  const [conns, setConns] = useState(null), [hasDemo, setHasDemo] = useState(null);
+  const [which, setWhich] = useState(() => currentSettings().trade_open_view || null);
+  const [docs, setDocs] = useState({});
   useEffect(() => {
-    supabase.from("trade_insights").select("data").eq("scope", "all").eq("whose", "own").limit(1)
-      .then(({ data }) => setReal(((data || [])[0] || {}).data ? data[0].data.open || null : null), () => setReal(null));
+    connections().then(setConns).catch(() => setConns([]));
+    supabase.from("demo_trade_keys").select("user_id").limit(1).then(({ data }) => setHasDemo(!!(data && data.length)), () => setHasDemo(false));
   }, []);
+  const label = names(conns || []);
+  const tabs = [
+    ...(conns || []).filter((c) => c.platform === "etoro").map((c) => [c.id, label[c.id], 0]),
+    ...(hasDemo ? [["demo", T("eToro demo"), 1]] : []),
+    ...(conns || []).filter((c) => c.platform !== "etoro").map((c) => [c.id, label[c.id], 2]),
+  ].sort((x, y) => x[2] - y[2] || String(x[1]).localeCompare(String(y[1]), undefined, { numeric: true }));
+  const ready = conns !== null && hasDemo !== null;     // both known before the tabs are drawn (QA: no jump)
+  const on = tabs.some((t) => t[0] === which) ? which : (tabs[0] || [])[0];
+  const pick = (v) => { setWhich(v); saveSettings({ trade_open_view: v }).catch(() => {}); };
   useEffect(() => {
-    if (which !== "demo" || demo !== undefined) return;
-    call("/trade/demo/open").then((x) => setDemo(x.open || null)).catch((e) => setDemo({ error: String((e && e.message) || "") }));
-  }, [which]);
-  const d = which === "real" ? real : demo;
+    if (!ready || !on || docs[on] !== undefined) return;
+    const put = (v) => setDocs((d) => ({ ...d, [on]: v }));
+    if (on === "demo") call("/trade/demo/open").then((x) => put(x.open || null)).catch((e) => put({ error: String((e && e.message) || "") }));
+    // with one platform the Trade Log keeps only its "all" summary (tradelog_insights.py), so read that (QA)
+    else supabase.from("trade_insights").select("data").eq("scope", (conns || []).length === 1 ? "all" : on).eq("whose", "own").limit(1)
+      .then(({ data }) => put(((data || [])[0] || {}).data ? data[0].data.open || null : null), () => put(null));
+  }, [on, ready]);
+  const d = on ? docs[on] : null;
   return (
     <div className="tk-sec">
       <h3><Icon n="layers" size={16} /> {T("Open now")}</h3>
-      <div className="segwrap"><div className="seg" role="radiogroup" aria-label={T("Account")}>
-        {[["real", T("Real accounts")], ["demo", T("eToro demo")]].map(([k, l]) => <button key={k} type="button" role="radio" aria-checked={which === k} className={which === k ? "on" : ""} onClick={() => pick(k)}>{l}</button>)}
-      </div></div>
-      {d === undefined ? <p className="sub">{T("Loading…")}</p>
-        : d && d.error ? <p className="sub">{d.error.includes("two_step") ? T("The eToro demo needs a sign-in that passed two-step: sign out and in again with your code.")
-          : d.error.includes("no_key") ? T("Connect your eToro demo key first: Admin › eToro demo lab.")
-          : d.error.includes("refused") ? T("eToro refused the demo key. Check it in Admin › eToro demo lab.")
-          : T("The eToro demo couldn't be read just now. Please try again in a minute.")}</p>
-        : which === "real" && !d && !linked ? <p className="sub">{T("Connect a platform in the Trade Log to see what you hold here.")} <a className="linkish trlink" href="#journal/trades">{T("Open the Trade Log")} ›</a></p>
-        : <OpenNow d={{ open: d }} admin />}
+      {!ready ? <p className="sub">{T("Loading…")}</p>
+        : !tabs.length ? <p className="sub">{T("Connect a platform in the Trade Log to see what you hold here.")} <a className="linkish trlink" href="#journal/trades">{T("Open the Trade Log")} ›</a></p>
+        : <>
+          {tabs.length > 1 && <nav className="tabs" aria-label={T("Platforms")}>
+            {tabs.map(([k, l]) => <button key={k} type="button" className={on === k ? "on" : ""} aria-current={on === k ? "page" : undefined} onClick={() => pick(k)}>{l}</button>)}
+          </nav>}
+          {d === undefined ? <p className="sub">{T("Loading…")}</p>
+            : d && d.error ? <p className="sub">{d.error.includes("two_step") ? T("The eToro demo needs a sign-in that passed two-step: sign out and in again with your code.")
+              : d.error.includes("no_key") ? T("Connect your eToro demo key first: Admin › eToro demo lab.")
+              : d.error.includes("refused") ? T("eToro refused the demo key. Check it in Admin › eToro demo lab.")
+              : T("The eToro demo couldn't be read just now. Please try again in a minute.")}</p>
+            : <OpenNow d={{ open: d }} admin />}
+        </>}
     </div>
   );
 }
