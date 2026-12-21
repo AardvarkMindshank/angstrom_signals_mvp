@@ -15,3 +15,6 @@ Where things stand (Angus, 11 Dec 2026):
   price and Elite at $129 undecided. Costs and data must feed into these decisions.
 - Before George⁺ trades for anyone or anyone pays: a fintech lawyer's sign-off on the structure (company base,
   eToro Agent Portfolios route, wording), prepared by compliance-advisor.
+- Also for that lawyer (21 Dec 2026, Set test plan section 9): naming platforms with a dated cost verdict for each
+  Set (UK s21 crypto promotion, EU MiCA solicitation, MAS and Thai SEC), the test for "open to residents", the US if
+  ever served, any future platform payments, and the privacy wording for the residence setting.
