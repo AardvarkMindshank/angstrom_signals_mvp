@@ -64,25 +64,28 @@ SPEC = {
                     "when its mean monthly return after market cost is above zero.",
            "pool_rules": "Equal weight, rebalanced at each switch; a delisted coin exits at its last traded price; "
                          "cash earns nothing on both sides",
-           "lag_budget_points": {"shares": 2.0, "crypto": 10.0}, "b_type_short": "variable_hold"},
+           "lag_budget_points": {"shares": 2.0, "crypto": 10.0}, "b_type_short": "variable_hold",
+           "p_value_long": "max(p for the smaller worst fall, p for a yearly lag within the budget): both parts must pass"},
     "B1": {"measure": "ret_atr", "comparison": "No decisions of the same assets", "b_type": "matched"},
     "B2": {"measure": "ret_atr", "tested": "Decisions where Long-term trend (B1) is Yes and Trend agrees (this tests Trend added to Long-term trend; B2 used alone is not tested by this claim)",
            "comparison": "Decisions where Long-term trend (B1) is Yes and Trend does not agree (Neutral or the opposite way)", "b_type": "matched",
-           "comparison_4h": "Random entries at the same time of day (UTC hour) on the same coins and dates"},
+           "comparison_4h": "Every entry at the same time of day (UTC hour) on the same coins and dates (no random draw)"},
     "B5": {"measure": "excess_market", "comparison": "No assets over the same windows (excess over Bitcoin for crypto, "
                                                       "over the S&P 500 index for shares)", "b_type": "relative"},
     "B6": {"measure": "excess_pool_atr", "comparison": "No assets (B6 No) over the same window, each return over the pool's "
                                                         "average in its own daily moves",
            "b_type": "relative"},
-    "C1": {"measure": "ret", "comparison": "Random entry days of the same asset on the same side of its 200-day "
-                                           "average, same year", "b_type": "matched"},
-    "C2": {"measure": "ret_atr", "comparison": "Random days of the same asset with the same Long-term trend reading",
+    "C1": {"measure": "ret", "comparison": "Every eligible entry day of the same asset on the same side of its "
+                                           "200-day average, same year (no random draw)", "b_type": "matched"},
+    "C2": {"measure": "ret_atr", "comparison": "Every day of the same asset with the same Long-term trend reading "
+                                               "(no random draw)",
            "b_type": "matched"},
     "C3": {"measure": "ret_atr", "comparison": "Fresh breakout (C2) episodes with no squeeze in the 10 candles "
                                                "before, measured over C3's own horizon (10 days, crypto 14)",
            "b_type": "matched"},
     "C4": {"measure": "ret_per_opportunity", "parent": "C1 or C2 episodes on the daily chart",
-           "trigger": "C4 Yes on the 4-hour chart within the first 12 four-hour candles after the parent's Yes close",
+           "trigger": "C4 Yes on the 4-hour chart within the first 12 four-hour candles after the parent's Yes close; "
+                      "if it already reads Yes at the parent's entry, entry at the first 4-hour close at or after it",
            "comparison": "The same parent episodes entered at the next daily open", "exit": "both sides exit at the "
            "parent's entry time + 7 days (C2 parents are judged over 7 days here, not C2's own 28); a parent "
            "whose trigger never fires counts as a zero return",
@@ -94,7 +97,77 @@ SPEC = {
            "comparison": "C2 episodes on Expanded days (volatility in its top fifth)", "b_type": "matched"},
 }
 
-TRIES = {"C1": 2, "C2": 2}   # second attempts at ideas that failed before on the same data (tries register)
+TRIES = {"C1": 2, "C2": 2}
+
+# Bootstrap blocks in calendar time (quant fix 1): at least twice the horizon in days, converted to decision rows by
+# the card's spacing; every card must have at least MIN_BLOCKS blocks in the confirmation window (checked on
+# development data first). The docstring's "clustered by week" means blocks of whole calendar weeks.
+BLOCK_RULE = {"days": "max(14, 2 x horizon in calendar days)", "unit": "whole calendar weeks", "min_blocks": 8}
+KAPPA = 1.2              # research_stats.studentised_test's kappa, as in what_followed
+
+# Must-pass cases (19 Dec cards): labels only, checked before any outcome is computed. Dates before 2013 need the
+# longer S&P 500 history (data/markets/sp500tr, from 1988).
+MUST_PASS = {
+    "M1": ["Shares: the S&P 500 reads No (long) by the end of 2008 and Yes again by the end of 2009",
+           "Positive control: holding the S&P 500 only while M1 says Yes cuts its worst fall over 1988-2020"],
+    "B1": ["The S&P 500 index reads No by late 2008 and Yes by late 2009"],
+    "C1": ["Mostly No on the 2008 bear-market bounces (S&P 500 below its 200-day average)",
+           "Mostly No on the 2022 bear-market bounces (labels only)"],
+    "E3": ["The S&P 500 reads Expanded in March 2020, June 2022 and 1-15 August 2024 (labels only; before the "
+           "hold-out)"],
+}
+
+# The +-20% check (quant fix 5): every numeric threshold that moves, listed per card before freezing.
+SPECIAL_SHIFTS = {
+    ("atr_pct_percentile", 80.0): [76.0, 84.0],       # E3 / Expanded: the tail share moves (16% and 24%)
+}
+
+
+def _numbers(node, path=""):
+    """Every numeric comparison value and numeric signal parameter in a Set document, with its path."""
+    out = []
+    if isinstance(node, dict):
+        for k, v in node.items():
+            p = f"{path}.{k}" if path else k
+            if k in ("gte", "lte", "gt", "lt") and isinstance(v, (int, float)) and not isinstance(v, bool):
+                out.append((p, node.get("field"), float(v)))
+            elif k == "params" and isinstance(v, dict):
+                for pk, pv in v.items():
+                    try:
+                        out.append((f"{p}.{pk}", pk, float(pv)))
+                    except (TypeError, ValueError):
+                        pass
+            else:
+                out += _numbers(v, p)
+    elif isinstance(node, list):
+        for i, v in enumerate(node):
+            out += _numbers(v, f"{path}[{i}]")
+    return out
+
+
+def shifts_for(card: dict) -> list[dict]:
+    """Each threshold of the card's Set and its two shifted values (lookbacks rounded; zero stays zero)."""
+    import provided
+    doc = provided.sets()[card["set"]]
+    seen, out = set(), []
+    for path, field, v in _numbers(doc):
+        if v == 0 or path in seen:
+            continue
+        seen.add(path)
+        special = SPECIAL_SHIFTS.get((field, v))
+        if special:
+            lo, hi = special
+        elif "params" in path:
+            lo, hi = round(v * (1 - THRESHOLD_SHIFT)), round(v * (1 + THRESHOLD_SHIFT))
+        else:
+            lo, hi = round(v * (1 - THRESHOLD_SHIFT), 4), round(v * (1 + THRESHOLD_SHIFT), 4)
+        out.append({"path": path, "field": field, "value": v, "shifted": [lo, hi]})
+    if card["set"] == "pv:C4":
+        out.append({"path": "trigger_window", "field": "four-hour candles", "value": 12, "shifted": [10, 14]})
+    if card["set"] in ("pv:M1", "pv:B1"):       # inside momentum.twelve_month@2: a harness parameter, not a Set field
+        out.append({"path": "momentum.twelve_month: average", "field": "months", "value": 10, "shifted": [8, 12]})
+        out.append({"path": "momentum.twelve_month: momentum", "field": "months", "value": 12, "shifted": [10, 14]})
+    return out   # second attempts at ideas that failed before on the same data (tries register)
 
 
 def _cards():
@@ -114,10 +187,10 @@ def _cards():
         for m in ("crypto", "shares"):
             for s in ("M1", "B1", "B2", "B5", "B6", "C1", "C2", "C3", "E3"):
                 add(first, s, "1D", d, m)
-        add(first, "B2", "4h", d, "crypto", "10 four-hour candles; comparison: random entries at the same UTC hour")
+        add(first, "B2", "4h", d, "crypto", "10 four-hour candles; comparison: every entry at the same UTC hour")
         add(first, "C4", "4h", d, "crypto")
         add(first, "E1", "1D", d, "shares")
-        add(later, "B2", "1h", d, "crypto", "10 one-hour candles; comparison: random entries at the same UTC hour")
+        add(later, "B2", "1h", d, "crypto", "10 one-hour candles; comparison: every entry at the same UTC hour")
         for m in ("crypto", "shares"):
             add(later, "C4", "1D", d, m, "trigger on the daily chart within 2 days of the parent's Yes")
     for c in first + later:
@@ -126,12 +199,34 @@ def _cards():
         c.pop("comparison_4h", None)
         if c["set"] == "pv:C4" and c["chart"] == "4h":
             c["horizon"], c["horizon_unit"] = 7, "calendar days (42 four-hour candles)"
+        if c["set"] == "pv:C4" and c["chart"] == "1D":
+            c["exit"] = ("both sides exit at the parent's entry + " + ("5 trading days" if c["market"] == "shares"
+                         else "7 days") + "; a parent whose trigger never fires counts as a zero return")
+        c["shifts"] = shifts_for(c)
+        c["must_pass"] = MUST_PASS.get(c["set"][3:], [])
     return first, later
 
 
 FIRST, LATER = _cards()
 
 
+def frozen_body(cards: list[dict]) -> dict:
+    """Everything that decides a result (quant fix 6): the cards, the shared rules, the market cost model, the
+    block rule and kappa, and the provided Set documents they test."""
+    import market_cost
+    import provided
+    sets = sorted({c["set"] for c in cards})
+    return {"cards": cards,
+            "shared": {"alpha_first": ALPHA_FIRST, "alpha_later": ALPHA_LATER, "gap": GAP,
+                       "min_episodes": MIN_EPISODES, "min_episodes_confirm": MIN_EPISODES_CONFIRM,
+                       "min_spells": MIN_SPELLS, "subperiods": SUBPERIODS, "subperiods_hourly": SUBPERIODS_HOURLY,
+                       "threshold_shift": THRESHOLD_SHIFT, "dev_daily": DEV_DAILY, "confirm_daily": CONFIRM_DAILY,
+                       "dev_hourly": DEV_HOURLY, "confirm_hourly": CONFIRM_HOURLY, "block_rule": BLOCK_RULE,
+                       "kappa": KAPPA, "random_draws": "none: comparisons use every eligible day"},
+            "market_cost": market_cost.params(),
+            "set_documents": {k: provided.sets()[k] for k in sets}}
+
+
 def freeze(cards: list[dict]) -> dict:
-    body = json.dumps(cards, sort_keys=True, ensure_ascii=False)
+    body = json.dumps(frozen_body(cards), sort_keys=True, ensure_ascii=False, default=str)
     return {"cards": cards, "sha256": hashlib.sha256(body.encode()).hexdigest()}
