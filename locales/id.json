@@ -5992,5 +5992,7 @@
   "A take profit for a short sits below every order's price and today's price.": "Take profit untuk short berada di bawah harga setiap order dan harga hari ini.",
   "An order more than half today's price away isn't accepted.": "Order yang lebih dari setengah harga hari ini tidak diterima.",
   "An order above today's price fills at once, so keep it within 1% of today's price, or leave the price blank.": "Order di atas harga hari ini langsung terisi: jaga dalam 1% dari harga hari ini, atau kosongkan harganya.",
-  "An order below today's price fills at once, so keep it within 1% of today's price, or leave the price blank.": "Order di bawah harga hari ini langsung terisi: jaga dalam 1% dari harga hari ini, atau kosongkan harganya."
+  "An order below today's price fills at once, so keep it within 1% of today's price, or leave the price blank.": "Order di bawah harga hari ini langsung terisi: jaga dalam 1% dari harga hari ini, atau kosongkan harganya.",
+  "1 entry before these dates not shown": "1 entri sebelum tanggal ini tidak ditampilkan",
+  "{n} entries before these dates not shown": "{n} entri sebelum tanggal ini tidak ditampilkan"
 }

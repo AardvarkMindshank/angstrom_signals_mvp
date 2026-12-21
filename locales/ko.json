@@ -5992,5 +5992,7 @@
   "A take profit for a short sits below every order's price and today's price.": "숏의 익절은 모든 주문 가격과 오늘 가격보다 아래에 둡니다.",
   "An order more than half today's price away isn't accepted.": "오늘 가격에서 절반 넘게 떨어진 주문은 받지 않습니다.",
   "An order above today's price fills at once, so keep it within 1% of today's price, or leave the price blank.": "오늘 가격보다 높은 주문은 바로 체결됩니다: 오늘 가격의 1% 이내로 하거나 가격을 비워 두세요.",
-  "An order below today's price fills at once, so keep it within 1% of today's price, or leave the price blank.": "오늘 가격보다 낮은 주문은 바로 체결됩니다: 오늘 가격의 1% 이내로 하거나 가격을 비워 두세요."
+  "An order below today's price fills at once, so keep it within 1% of today's price, or leave the price blank.": "오늘 가격보다 낮은 주문은 바로 체결됩니다: 오늘 가격의 1% 이내로 하거나 가격을 비워 두세요.",
+  "1 entry before these dates not shown": "이 기간 이전 진입 1건은 표시되지 않음",
+  "{n} entries before these dates not shown": "이 기간 이전 진입 {n}건은 표시되지 않음"
 }

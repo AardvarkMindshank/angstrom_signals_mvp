@@ -1826,7 +1826,7 @@ a.jround { text-decoration: none; } .jround.off { opacity: .4; }
 .tdgive { stroke: #9a4c05; stroke-width: 1.5; } .tdgive2 { stroke: #9a4c05; stroke-width: 2; }
 .tdhigh { fill: var(--ang-surface); stroke: #007f73; stroke-width: 3; } .tdhight { font-size: 12.5px; font-weight: 700; fill: var(--good-ink); }
 .tk-held .tdoutt { paint-order: stroke; stroke: var(--ang-surface); stroke-width: 4px; stroke-linejoin: round; }   /* the price line passes behind "Now" (QA) */
-.tdin { fill: var(--ang-text); } .tdout { fill: var(--gold); stroke: var(--ang-surface); stroke-width: 2; } .tdoutt { font-size: 12.5px; font-weight: 700; fill: var(--ang-text); }
+.tdin { fill: var(--ang-text); } .tdin.tdheld { fill: var(--ang-surface); stroke: var(--ang-text); stroke-width: 1.5; }   /* the ticket: hollow, so many entries stay readable */ .tdout { fill: var(--gold); stroke: var(--ang-surface); stroke-width: 2; } .tdoutt { font-size: 12.5px; font-weight: 700; fill: var(--ang-text); }
 .tdlane { display: flex; flex-direction: column; gap: 4px; border-top: 1px solid var(--ang-border); padding-top: 10px; }
 .tdlanet { font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--ang-muted); }
 .tdlaner { position: relative; height: 78px; }
@@ -4057,3 +4057,13 @@ button.tsctip { cursor: pointer; } button.tsctip.on { box-shadow: 0 0 0 1.5px cu
 
 /* the asset's logo is a link to its page as well (21 Dec 2026): folded, it is most of the cell */
 .aname a.alogoa { display: inline-flex; color: inherit; line-height: 0; }
+
+/* 👆 picking a position on the ticket's held chart or in its list (22 Dec 2026): the entry grows and turns blue, the
+   row is lit; both follow each other */
+.tdpick { cursor: pointer; }
+.tdpick.on .tdin.tdheld { fill: var(--t-blue); stroke: var(--ang-surface); stroke-width: 2; }   /* blue: gold is "Now" */
+tr.tkposrow { cursor: pointer; }
+tr.tkposrow.sel > td { background: color-mix(in srgb, var(--t-blue) 14%, transparent); }
+tr.tkposrow.sel > td:first-child { box-shadow: inset 3px 0 0 var(--t-blue); }
+@media (max-width: 640px) { table.cards tr.tkposrow.sel { background: color-mix(in srgb, var(--t-blue) 14%, transparent); box-shadow: inset 3px 0 0 var(--t-blue); }
+  table.cards tr.tkposrow.sel > td { background: none; box-shadow: none; } }   /* one even tint on the phone card */

@@ -5992,5 +5992,7 @@
   "A take profit for a short sits below every order's price and today's price.": "Chốt lời của lệnh bán khống nằm dưới giá của mọi lệnh và giá hôm nay.",
   "An order more than half today's price away isn't accepted.": "Không chấp nhận lệnh cách giá hôm nay quá một nửa.",
   "An order above today's price fills at once, so keep it within 1% of today's price, or leave the price blank.": "Lệnh trên giá hôm nay sẽ khớp ngay: giữ trong vòng 1% giá hôm nay, hoặc để trống giá.",
-  "An order below today's price fills at once, so keep it within 1% of today's price, or leave the price blank.": "Lệnh dưới giá hôm nay sẽ khớp ngay: giữ trong vòng 1% giá hôm nay, hoặc để trống giá."
+  "An order below today's price fills at once, so keep it within 1% of today's price, or leave the price blank.": "Lệnh dưới giá hôm nay sẽ khớp ngay: giữ trong vòng 1% giá hôm nay, hoặc để trống giá.",
+  "1 entry before these dates not shown": "1 điểm vào trước các ngày này không hiển thị",
+  "{n} entries before these dates not shown": "{n} điểm vào trước các ngày này không hiển thị"
 }

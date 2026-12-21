@@ -5992,5 +5992,7 @@
   "A take profit for a short sits below every order's price and today's price.": "El take profit de un corto va por debajo del precio de cada orden y del precio de hoy.",
   "An order more than half today's price away isn't accepted.": "No se acepta una orden a más de la mitad del precio de hoy.",
   "An order above today's price fills at once, so keep it within 1% of today's price, or leave the price blank.": "Una orden por encima del precio de hoy se ejecuta al momento: mantenla a menos de un 1% del precio de hoy o deja el precio en blanco.",
-  "An order below today's price fills at once, so keep it within 1% of today's price, or leave the price blank.": "Una orden por debajo del precio de hoy se ejecuta al momento: mantenla a menos de un 1% del precio de hoy o deja el precio en blanco."
+  "An order below today's price fills at once, so keep it within 1% of today's price, or leave the price blank.": "Una orden por debajo del precio de hoy se ejecuta al momento: mantenla a menos de un 1% del precio de hoy o deja el precio en blanco.",
+  "1 entry before these dates not shown": "1 entrada anterior a estas fechas no se muestra",
+  "{n} entries before these dates not shown": "{n} entradas anteriores a estas fechas no se muestran"
 }

@@ -5992,5 +5992,7 @@
   "A take profit for a short sits below every order's price and today's price.": "Short için kâr al her emrin fiyatının ve bugünkü fiyatın altında olur.",
   "An order more than half today's price away isn't accepted.": "Bugünkü fiyatın yarısından uzak bir emir kabul edilmez.",
   "An order above today's price fills at once, so keep it within 1% of today's price, or leave the price blank.": "Bugünkü fiyatın üstündeki bir emir hemen gerçekleşir: bugünkü fiyatın %1'i içinde tut ya da fiyatı boş bırak.",
-  "An order below today's price fills at once, so keep it within 1% of today's price, or leave the price blank.": "Bugünkü fiyatın altındaki bir emir hemen gerçekleşir: bugünkü fiyatın %1'i içinde tut ya da fiyatı boş bırak."
+  "An order below today's price fills at once, so keep it within 1% of today's price, or leave the price blank.": "Bugünkü fiyatın altındaki bir emir hemen gerçekleşir: bugünkü fiyatın %1'i içinde tut ya da fiyatı boş bırak.",
+  "1 entry before these dates not shown": "Bu tarihlerden önceki 1 giriş gösterilmiyor",
+  "{n} entries before these dates not shown": "Bu tarihlerden önceki {n} giriş gösterilmiyor"
 }

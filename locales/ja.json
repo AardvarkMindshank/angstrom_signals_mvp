@@ -5992,5 +5992,7 @@
   "A take profit for a short sits below every order's price and today's price.": "ショートのテイクプロフィットはすべての注文価格と今日の価格より下に置きます。",
   "An order more than half today's price away isn't accepted.": "今日の価格から半分以上離れた注文は受け付けられません。",
   "An order above today's price fills at once, so keep it within 1% of today's price, or leave the price blank.": "今日の価格より上の注文はすぐに約定します:今日の価格の1%以内にするか、価格を空欄にしてください。",
-  "An order below today's price fills at once, so keep it within 1% of today's price, or leave the price blank.": "今日の価格より下の注文はすぐに約定します:今日の価格の1%以内にするか、価格を空欄にしてください。"
+  "An order below today's price fills at once, so keep it within 1% of today's price, or leave the price blank.": "今日の価格より下の注文はすぐに約定します:今日の価格の1%以内にするか、価格を空欄にしてください。",
+  "1 entry before these dates not shown": "この期間より前のエントリー1件は非表示",
+  "{n} entries before these dates not shown": "この期間より前のエントリー{n}件は非表示"
 }

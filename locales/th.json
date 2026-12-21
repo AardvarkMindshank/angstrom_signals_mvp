@@ -5992,5 +5992,7 @@
   "A take profit for a short sits below every order's price and today's price.": "จุดทำกำไรของ Short อยู่ต่ำกว่าราคาของทุกคำสั่งและราคาวันนี้",
   "An order more than half today's price away isn't accepted.": "ไม่รับคำสั่งที่ห่างจากราคาวันนี้เกินครึ่งหนึ่ง",
   "An order above today's price fills at once, so keep it within 1% of today's price, or leave the price blank.": "คำสั่งที่สูงกว่าราคาวันนี้จะจับคู่ทันที ให้อยู่ภายใน 1% ของราคาวันนี้ หรือเว้นช่องราคาว่างไว้",
-  "An order below today's price fills at once, so keep it within 1% of today's price, or leave the price blank.": "คำสั่งที่ต่ำกว่าราคาวันนี้จะจับคู่ทันที ให้อยู่ภายใน 1% ของราคาวันนี้ หรือเว้นช่องราคาว่างไว้"
+  "An order below today's price fills at once, so keep it within 1% of today's price, or leave the price blank.": "คำสั่งที่ต่ำกว่าราคาวันนี้จะจับคู่ทันที ให้อยู่ภายใน 1% ของราคาวันนี้ หรือเว้นช่องราคาว่างไว้",
+  "1 entry before these dates not shown": "ไม่แสดงจุดเข้าก่อนช่วงวันที่นี้ 1 จุด",
+  "{n} entries before these dates not shown": "ไม่แสดงจุดเข้าก่อนช่วงวันที่นี้ {n} จุด"
 }

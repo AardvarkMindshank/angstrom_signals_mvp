@@ -203,7 +203,7 @@ export function TicketChart({ ctx, p, held, onMove }) {
 // (green in profit, red at a loss), each entry where and when it was made, your safety exits and take profits, and
 // the price now. On the eToro demo the safety exit and take profit can be dragged (⠿): only ever closer for the exit,
 // on the profit side for the take profit; letting go asks before anything is sent.
-export function HeldChart({ ctx, holding, onDrop }) {
+export function HeldChart({ ctx, holding, onDrop, sel, onSel }) {
   const ref = useRef(null), svg = useRef(null);
   const [W, setW] = useState(900);
   // drawn at the inner width (the box has side padding), so it is never shrunk to fit (UI review)
@@ -225,7 +225,10 @@ export function HeldChart({ ctx, holding, onDrop }) {
   const targets = [...new Set(holding.map((h) => h.target).filter((v) => v > 0))];
   const H = W < 480 ? 300 : 360, L = 6, Rx = W - 6, top = 26, bot = H - 26;
   const addAt = (k) => now * (1 + (k === "stop" ? -1 : 1) * sign * 0.1);   // where an "Add …" handle starts: 10% away
-  const vals = [...src.c, now, ...holding.map((h) => h.entry).filter((v) => v > 0), ...(avg ? [avg] : []), ...stops, ...targets,
+  // entries inside the dates shown; earlier ones are left off (not stacked on the left edge) and counted instead
+  const start = src.t[0], seen = holding.filter((h) => h.entry > 0 && h.opened_at && String(h.opened_at).slice(0, 10) >= start);
+  const before = holding.filter((h) => h.entry > 0 && h.opened_at && String(h.opened_at).slice(0, 10) < start).length;
+  const vals = [...src.c, now, ...seen.map((h) => h.entry), ...(avg ? [avg] : []), ...stops, ...targets,
     ...(drag ? [drag.v] : [])];
   const lo0 = Math.min(...vals), hi0 = Math.max(...vals);
   const { lo, hi } = drag ? drag.scale : { lo: lo0 - (hi0 - lo0) * 0.06, hi: hi0 + (hi0 - lo0) * 0.06 };
@@ -295,7 +298,7 @@ export function HeldChart({ ctx, holding, onDrop }) {
           {since && <button type="button" className={range === "since" ? "on" : ""} aria-pressed={range === "since"} onClick={() => pick("since")}>{T("Since first entry")}</button>}
           <button type="button" className={range !== "since" || !since ? "on" : ""} aria-pressed={range !== "since" || !since} onClick={() => pick("3m")}>{T("3 months")}</button>
         </div>
-        {first && <span className="m">{T("First entry {day}", { day: dayOf(first + "T12:00:00Z") })}</span>}
+        {first && <span className="m">{T("First entry {day}", { day: dayOf(first + "T12:00:00Z") })}{before > 0 ? ` · ${before === 1 ? T("1 entry before these dates not shown") : T("{n} entries before these dates not shown", { n: before })}` : ""}</span>}
       </div>
       <svg ref={svg} viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", height: H }} className="tdsvg" role="img" aria-label={T("The price since your positions opened, with your entries, average, safety exits and take profits")}
         onPointerMove={slide} onPointerUp={drop} onPointerCancel={drop}>
@@ -311,7 +314,10 @@ export function HeldChart({ ctx, holding, onDrop }) {
         {stops.map((v) => <g key={"sl" + v}><line x1={L} x2={Rx} y1={Y(v)} y2={Y(v)} className="tdsl" />{!handles.some((h) => h.k === "stop" && h.v === v) && lab(T("Safety exit {price}", { price: priceText(v) }), L + 4, Y(v) + 16, "tdslt")}</g>)}
         {avg && <><line x1={L} x2={Rx} y1={Y(avg)} y2={Y(avg)} className="tden" />{lab(short ? T("Sold, average {price}", { price: priceText(avg) }) : T("Bought, average {price}", { price: priceText(avg) }), Rx - 4, Y(avg) - 6, "tdent", "end")}</>}
         <polyline points={line} className="tdline" />
-        {holding.filter((h) => h.entry > 0 && h.opened_at).map((h, i) => <g key={"in" + i}><circle cx={X(h.opened_at)} cy={Y(h.entry)} r="6" className="tdin"><title>{T("Opened {day} at {price}", { day: dayMonthOf(h.opened_at), price: priceText(h.entry) })}</title></circle></g>)}
+        {/* 👆 tap an entry to pick its position in the list below, and a row to light its entry here (Angus, 22 Dec 2026) */}
+        {[...seen].sort((a, b) => (`${a.platform}:${a.position_id}` === sel) - (`${b.platform}:${b.position_id}` === sel)).map((h, i) => <g key={"in" + h.position_id + i} className={"tdpick" + (sel != null && `${h.platform}:${h.position_id}` === sel ? " on" : "")}
+          onClick={onSel ? () => onSel(`${h.platform}:${h.position_id}`) : undefined}>{onSel && <circle cx={X(h.opened_at)} cy={Y(h.entry)} r="12" fill="transparent" />}
+          <circle cx={X(h.opened_at)} cy={Y(h.entry)} r={sel != null && `${h.platform}:${h.position_id}` === sel ? 7 : seen.length > 8 ? 3.5 : 5} className="tdin tdheld"><title>{T("Opened {day} at {price}", { day: dayMonthOf(h.opened_at), price: priceText(h.entry) })}</title></circle></g>)}
         <circle cx={nx} cy={ny} r="7" className="tdout" />{lab(T("Now {price}", { price: priceText(now) }), nx - 12, nowY, "tdoutt", "end")}
         {drag && <><line x1={L} x2={Rx} y1={Y(drag.v)} y2={Y(drag.v)} className={drag.k === "stop" ? "tdsl" : "tdtp"} strokeWidth="2.5" />
           {lab(`⠿ ${drag.k === "stop" ? T("Safety exit {price}", { price: priceText(drag.v) }) : T("Take profit {price}", { price: priceText(drag.v) })}`, L + 10, Y(drag.v) - 8, drag.k === "stop" ? "tdslt" : "tdtpt")}
@@ -833,8 +839,9 @@ function Manage({ ctx, assetKey, holding, pending, head, onNew, onReload, which,
   useEffect(() => { if (view === "orders" && pendRef.current) pendRef.current.scrollIntoView({ block: "start", behavior: "smooth" }); }, [view]);
   const [open, setOpen] = useState(null);                       // [position_id, "move" | "close" | "target"]
   const [dropped, setDropped] = useState(null);                 // a level dragged on the chart, waiting for its confirm
+  const [sel, setSel] = useState(null);                         // the position picked on the chart or in the list
   const [note, setNote] = useState("");
-  useEffect(() => { setNote(""); setOpen(null); setDropped(null); }, [ctx, which]);
+  useEffect(() => { setNote(""); setOpen(null); setDropped(null); setSel(null); }, [ctx, which]);
   const value = holding.reduce((a, h) => a + (h.value || 0), 0), inv = holding.reduce((a, h) => a + (h.invested || 0), 0);
   const units = holding.reduce((a, h) => a + (h.units || 0), 0);
   const avg = units ? holding.reduce((a, h) => a + (h.entry || 0) * (h.units || 0), 0) / units : null;
@@ -856,7 +863,8 @@ function Manage({ ctx, assetKey, holding, pending, head, onNew, onReload, which,
     <div className="page"><div className="tk-wrap one"><div className="tk">
       {head(first ? T("open since {when}", { when: new Date(first).getFullYear() === new Date().getFullYear() ? moment(first) : dayOf(first) }) : T("orders waiting to fill"))}
       {which && <Seg value={which} label={T("Account")} onPick={onWhich} options={[["real", T("Real accounts")], ["demo", T("eToro demo")]]} />}
-      <HeldChart ctx={ctx} holding={holding} onDrop={demoRows ? (k, v) => setDropped({ k, v }) : null} />
+      <HeldChart ctx={ctx} holding={holding} onDrop={demoRows ? (k, v) => setDropped({ k, v }) : null} sel={sel}
+        onSel={(k) => { setSel(k); const row = document.getElementById(`tkpos-${k.replace(/[^A-Za-z0-9_-]/g, "_")}`); if (row) row.scrollIntoView({ block: "center", behavior: "smooth" }); }} />
       {dropped && <DropConfirm key={dropped.k + ":" + dropped.v} what={dropped} parts={holding.filter((h) => h.platform === "etoro_demo")} assetKey={assetKey} onDone={(t) => { setDropped(null); done(t); }} onCancel={(any) => { setDropped(null); if (any) onReload(); }} />}
       {holding.length > 0 && <div className="figs">
         <div className="fig"><span className="m">{T("Holding")}</span><span className="v">{usd(value)}</span></div>
@@ -874,7 +882,8 @@ function Manage({ ctx, assetKey, holding, pending, head, onNew, onReload, which,
           <tbody>{holding.map((h) => {
             const live = h.platform === "etoro_demo";
             const id = h.position_id, on = open && open[0] === id ? open[1] : null;
-            return <React.Fragment key={h.platform + id}><tr><td>{h.direction === "short" ? T("Short") : T("Long")}{h.leverage > 1 ? ` · ${h.leverage}×` : ""}
+            return <React.Fragment key={h.platform + id}><tr id={`tkpos-${`${h.platform}:${id}`.replace(/[^A-Za-z0-9_-]/g, "_")}`} className={"tkposrow" + (sel === `${h.platform}:${id}` ? " sel" : "")}
+              onClick={(e) => { if (!e.target.closest("button, a, input")) setSel(sel === `${h.platform}:${id}` ? null : `${h.platform}:${id}`); }}><td>{h.direction === "short" ? T("Short") : T("Long")}{h.leverage > 1 ? ` · ${h.leverage}×` : ""}
               {live && <div><button type="button" className="rowact" onClick={() => setOpen(on === "close" ? null : [id, "close"])}>{T("Close")}</button></div>}</td>
               <td className="r" data-l={T("Entry")}>{priceText(h.entry)}</td><td className="r" data-l={T("Value")}>{usd(h.value)}</td>
               <td className="r" data-l={T("Safety exit")}><div className="tk-stopcell">{h.stop ? priceText(h.stop) : <span className="bad b">{T("No safety exit")}</span>}

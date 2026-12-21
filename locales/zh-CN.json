@@ -5992,5 +5992,7 @@
   "A take profit for a short sits below every order's price and today's price.": "做空的止盈要低于每个订单的价格和今日价格。",
   "An order more than half today's price away isn't accepted.": "离今日价格超过一半的订单不被接受。",
   "An order above today's price fills at once, so keep it within 1% of today's price, or leave the price blank.": "高于今日价格的订单会立即成交:请保持在今日价格的 1% 以内,或将价格留空。",
-  "An order below today's price fills at once, so keep it within 1% of today's price, or leave the price blank.": "低于今日价格的订单会立即成交:请保持在今日价格的 1% 以内,或将价格留空。"
+  "An order below today's price fills at once, so keep it within 1% of today's price, or leave the price blank.": "低于今日价格的订单会立即成交:请保持在今日价格的 1% 以内,或将价格留空。",
+  "1 entry before these dates not shown": "此时段之前的 1 次建仓未显示",
+  "{n} entries before these dates not shown": "此时段之前的 {n} 次建仓未显示"
 }
