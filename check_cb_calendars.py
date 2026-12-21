@@ -41,7 +41,24 @@ UA = {"User-Agent": "Mozilla/5.0 (MarketNavi calendar check; +https://github.com
 
 
 # Banks whose table "source" page isn't where their upcoming dates are written: the check reads this page instead.
-CALENDAR_PAGES: dict[str, str] = {}
+# SNB: its decisions page lists only past assessments; upcoming ones are on its event schedule (found 21 Dec 2026).
+CALENDAR_PAGES: dict[str, str] = {"SNB": "https://www.snb.ch/en/services-events/digital-services/event-schedule"}
+REFRESH = re.compile(r"""<meta[^>]+http-equiv=["']?refresh["']?[^>]+content=["'][^"']*url=([^"'>\s]+)""", re.I)
+
+
+def fetch(url: str):
+    """GET a page, also following a "page has moved" notice that redirects only in a browser (a meta refresh: the
+    RBA's calendar moved this way in Dec 2026)."""
+    import requests
+    from urllib.parse import urljoin
+
+    r = requests.get(url, headers=UA, timeout=40)
+    for _ in range(3):
+        m = REFRESH.search(r.text) if len(r.text) < 3000 else None
+        if not m:
+            break
+        r = requests.get(urljoin(r.url, html.unescape(m.group(1))), headers=UA, timeout=40)
+    return r
 
 
 def calendar_page(key: str, bank: dict) -> str:
@@ -49,9 +66,7 @@ def calendar_page(key: str, bank: dict) -> str:
 
 
 def page_text(url: str) -> str:
-    import requests
-
-    r = requests.get(url, headers=UA, timeout=40)
+    r = fetch(url)
     r.raise_for_status()
     text = re.sub(r"<(script|style)[\s\S]*?</\1>", " ", r.text, flags=re.I)
     text = html.unescape(re.sub(r"<[^>]+>", " ", text))
@@ -139,14 +154,12 @@ def probe(arg: str) -> int:
     """What GitHub's servers get from one bank's calendar page (for the fix routine, which can't reach the banks):
     the HTTP status and redirects, the page size, which table dates are found, and the text around each year.
     "SNB" probes the page the check reads; "SNB=https://..." tries another page against the SNB's dates."""
-    import requests
-
     key, _, url = arg.partition("=")
     bank = central_banks.table()["banks"][key]
     url = url or calendar_page(key, bank)
     print(f"{key}: {url}")
     try:
-        r = requests.get(url, headers=UA, timeout=40)
+        r = fetch(url)
     except Exception as exc:                                   # noqa: BLE001
         print(f"  request failed: {type(exc).__name__}: {str(exc)[:300]}")
         return 0
@@ -165,8 +178,8 @@ def probe(arg: str) -> int:
         hits = [m.start() for m in re.finditer(y, text)][:6]
         for i in hits:
             print(f"  around {y}: {text[max(0, i - 200):i + 200]!r}")
-    links = sorted(set(re.findall(r'href="([^"]*(?:calendar|schedule|dates|calendario|termine)[^"]*)"', r.text, re.I)))
-    for link in links[:15]:
+    links = sorted(set(re.findall(r'href="([^"]*(?:calendar|schedule|dates|calendario|termine|difusi|anuncio|monetar)[^"]*)"', r.text, re.I)))
+    for link in links[:40]:
         print(f"  link: {link}")
     return 0
 

@@ -72,6 +72,19 @@ def test_check_reads_the_usual_ways_of_writing_a_date():
     assert not c.on_page(date(2027, 3, 17), "2027 march 17-18")                  # moved a day later
     assert not c.on_page(date(2027, 3, 18), "2026 18 march")                      # last year's date
     assert c.on_page(date(2027, 9, 22), "2027 sept. 21 (tue.), 22 (wed.)")
+    # SNB event schedule (its upcoming assessments): "18.03.2027 09:30 monetary policy assessment of 18 march 2027"
+    assert c.on_page(date(2027, 3, 18), "18.03.2027 09:30 monetary policy assessment of 18 march 2027")
+
+
+def test_check_reads_the_right_page_and_follows_moved_notices():
+    import check_cb_calendars as c
+    snb = c.central_banks.table()["banks"]["SNB"]
+    assert "event-schedule" in c.calendar_page("SNB", snb)        # the decisions page lists only past ones
+    rba = c.central_banks.table()["banks"]["RBA"]
+    assert c.calendar_page("RBA", rba) == rba["source"]
+    moved = ('<head><title>Page has moved. Redirecting to the new location.</title><meta http-equiv="refresh" '
+             'content="0; url=/schedules-events/calendar/" /></head>')                 # RBA, Dec 2026
+    assert c.REFRESH.search(moved).group(1) == "/schedules-events/calendar/"
 
 
 def test_check_horizon_now_is_clean():
