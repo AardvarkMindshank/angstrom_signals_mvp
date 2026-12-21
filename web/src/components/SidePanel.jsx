@@ -95,8 +95,8 @@ export default function SidePanel({ onScreen }) {
             onDoubleClick={() => setW(DEFAULT_W)} />}
           <div className="sphead">
             <div className="sptabs" role="tablist">
-              <button type="button" role="tab" aria-selected={tab === "social"} className={tab === "social" ? "on" : ""} onClick={() => show("social")}>{T("Social")}</button>
-              <button type="button" role="tab" aria-selected={tab === "navigator"} className={tab === "navigator" ? "on nav" : "nav"} onClick={() => show("navigator")}><Sparkle /> {T("AI Navigator")}</button>
+              <button type="button" role="tab" aria-selected={tab === "social"} className={tab === "social" ? "on" : ""} title={T("Comments and chat with other members.")} onClick={() => show("social")}>{T("Social")}</button>
+              <button type="button" role="tab" aria-selected={tab === "navigator"} className={tab === "navigator" ? "on nav" : "nav"} title={T("Ask the AI Navigator about markets and the app.")} onClick={() => show("navigator")}><Sparkle /> {T("AI Navigator")}</button>
             </div>
             {wide && (
               <button type="button" className={"ghost icon" + (pinned ? " on" : "")} aria-pressed={pinned} title={pinned ? T("Unpin: let the panel slide over the page") : T("Pin beside the page")}

@@ -106,6 +106,12 @@ export default function Asset({ assetKey, tab, account }) {
     ...(cf ? [["drivers", T("Drivers")]] : [[crypto ? "derivatives" : "earnings", crypto ? T("Derivatives") : T("Earnings & options")], ["conditions", T("Conditions")]]),
     ["activity", T("Your activity")], ["community", T("Community")]];
   const on = tabs.some((x) => x[0] === tab) ? tab : "chart";
+  // what each tab holds: the hover note, and on a phone a long press (21 Dec 2026)
+  const TAB_TIP = { chart: T("The price chart, from a simple line to candles, indicators and drawing tools."), readings: T("Trend, Stretch and Flow for this asset, and what each one means."),
+    sets: T("Where this asset stands in your funnels and Sets, and why."), news: T("News about this asset from the last 12 hours, and its tone."),
+    drivers: T("The forces behind this market's price."), derivatives: T("Futures for this coin: funding, open interest and where leveraged positions would be closed, plus options where they exist."),
+    earnings: T("Earnings dates and results, and what the options market expects."), conditions: T("The Tide and the sea for this asset's market: the conditions it trades in."),
+    activity: T("Your trades and alerts in this asset."), community: T("Members' comments and shared trades in this asset.") };
   const shownTab = tabs.some((x) => x[0] === askedTab) ? askedTab : on, tabPending = tabWaiting && shownTab !== on;
 
   // Adding saves at once; removing shows "Undo" beside the button for a few seconds before it is saved.
@@ -170,7 +176,7 @@ export default function Asset({ assetKey, tab, account }) {
       </p>
 
       <nav className="tabs" aria-label={T("Asset sections")}>
-        {tabs.map(([k, l]) => <a key={k} className={shownTab === k ? "on" : ""} aria-current={shownTab === k ? "page" : undefined} {...linkProps(k, assetHref(assetKey, k).slice(1), goTab)}>{l}{k === "community" && fresh > 0 && <b className="ucount general" title={T("{n} new since you last looked", { n: fresh })}>{fresh > 99 ? "99+" : fresh}</b>}</a>)}
+        {tabs.map(([k, l]) => <a key={k} className={shownTab === k ? "on" : ""} aria-current={shownTab === k ? "page" : undefined} title={TAB_TIP[k]} {...linkProps(k, assetHref(assetKey, k).slice(1), goTab)}>{l}{k === "community" && fresh > 0 && <b className="ucount general" title={T("{n} new since you last looked", { n: fresh })}>{fresh > 99 ? "99+" : fresh}</b>}</a>)}
         <Busy on={tabPending} />
       </nav>
       <div className={tabPending ? "switching" : ""}>

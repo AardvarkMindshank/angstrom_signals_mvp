@@ -19,6 +19,9 @@ const TradeDetail = lazy(() => import("../tradelog/TradeDetail.jsx"));
 export const JOURNAL_TABS = () => [["overview", T("Overview"), "#journal"], ["day", T("Daily log"), "#journal/day"],
   ["trades", T("Trade log"), "#journal/trades"], ["review", T("Review"), "#journal/review"]];
 
+const JOURNAL_TIP = () => ({ overview: T("Your week, month or quarter at a glance: days journaled, course kept and results."), day: T("Each day: the course you charted, your check-in and the trades you made."),
+  trades: T("Every trade from your connected platforms, with what the market looked like at the time."), review: T("Your weekly and monthly written review: what your trading shows.") });
+
 export default function Journal({ account, route }) {
   const tab = ["day", "trades", "review", "overview"].includes(route[1]) ? route[1] : "overview";
   const [shown, go, pending] = useSwitch(tab);
@@ -33,7 +36,7 @@ export default function Journal({ account, route }) {
       <div className="bar jhead">
         <h1 className="ptitle"><Tile n="book-open" size={22} /> {T("Journal")}</h1>
         <nav className="jtabs" aria-label={T("Journal")}>
-          {JOURNAL_TABS().map(([k, label, href]) => <a key={k} className={shown === k ? "on" : ""} aria-current={shown === k ? "page" : undefined} {...linkProps(k, href.slice(1), go)}>{label}{k === "review" && dot && <i className="jnewdot" title={T("New review ready")} aria-label={T("New review ready")} />}</a>)}
+          {JOURNAL_TABS().map(([k, label, href]) => <a key={k} className={shown === k ? "on" : ""} aria-current={shown === k ? "page" : undefined} title={JOURNAL_TIP()[k]} {...linkProps(k, href.slice(1), go)}>{label}{k === "review" && dot && <i className="jnewdot" title={T("New review ready")} aria-label={T("New review ready")} />}</a>)}
         </nav>
         <Busy on={pending} />
         {tab === "overview" && <OverviewBar account={account} route={route} />}

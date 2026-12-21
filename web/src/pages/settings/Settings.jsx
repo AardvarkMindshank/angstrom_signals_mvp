@@ -34,6 +34,13 @@ const SECTIONS = () => [
   ["about", T("About & release notes"), "info"],
 ];
 
+// what each section holds: the hover note, and on a phone a long press (21 Dec 2026)
+const SECTION_TIP = () => ({ account: T("Your profile and card, your plan, sign-in, and inviting a friend."), display: T("Day or night, and the app's language."),
+  markets: T("The markets you trade, and your watchlist for each one."), alerts: T("What MarketNavi tells you about and how: notifications, reading alerts, funnel and Radar alerts, emails, news and company alerts, and sounds."),
+  logbook: T("The daily video and, on Pro, your Passage Plan, its voice and the podcast feeds."), ai: T("Your settings for the AI Navigator."),
+  privacy: T("Communities, the crew, sharing your trades, private messages and blocked people."), canvas: T("Whether Canvas shows MarketNavi's starter Groups and example Sets."),
+  ripples: T("How Ripples looks: the assets beside the pond, ripple strength and heat haze."), about: T("Which version you're on, and what changed lately.") });
+
 export default function Settings({ account, section }) {
   const [prefs, setPrefs] = useState(null);
   const [alerts, setAlerts] = useState(undefined);
@@ -59,7 +66,7 @@ export default function Settings({ account, section }) {
       <nav className="snav" aria-label={T("Settings")}>
         <h1>{T("Settings")}</h1>
         {SECTIONS().map(([k, l, d]) => (
-          <a key={k} {...linkProps(k, `settings/${k}`, go)} className={shown === k ? "on" : ""} aria-current={shown === k ? "page" : undefined}>
+          <a key={k} {...linkProps(k, `settings/${k}`, go)} className={shown === k ? "on" : ""} aria-current={shown === k ? "page" : undefined} title={SECTION_TIP()[k]}>
             <Tile n={d} size={17} />{l}
           </a>
         ))}

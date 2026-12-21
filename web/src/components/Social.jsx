@@ -50,8 +50,8 @@ export default function Social({ visible }) {
   return (
     <div className="social">
       <div className="seg full" role="tablist" aria-label={T("Social")}>
-        <button type="button" role="tab" aria-selected={view === "comments"} className={view === "comments" ? "on" : ""} onClick={() => pick("comments")}>{T("Comments")}<Count n={m.comments} kind="general" /></button>
-        <button type="button" role="tab" aria-selected={view === "chat"} className={view === "chat" ? "on" : ""} onClick={() => pick("chat")}>{T("Chat")}<Count n={chatN} kind={chatKind} /></button>
+        <button type="button" role="tab" aria-selected={view === "comments"} className={view === "comments" ? "on" : ""} title={T("Members' comments, the crew's posts and shared trades on the assets you follow.")} onClick={() => pick("comments")}>{T("Comments")}<Count n={m.comments} kind="general" /></button>
+        <button type="button" role="tab" aria-selected={view === "chat"} className={view === "chat" ? "on" : ""} title={T("The members' chat, your communities and private messages.")} onClick={() => pick("chat")}>{T("Chat")}<Count n={chatN} kind={chatKind} /></button>
       </div>
       {view === "comments" ? <Comments visible={visible} /> : <Chat visible={visible} />}
     </div>
