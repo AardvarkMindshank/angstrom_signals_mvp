@@ -1,0 +1,117 @@
+{
+ "B1|1D|long|crypto": {
+  "false_passes": 3,
+  "runs": 200,
+  "rate": 0.015
+ },
+ "B1|1D|long|shares": {
+  "false_passes": 16,
+  "runs": 200,
+  "rate": 0.08
+ },
+ "B1|1D|short|shares": {
+  "false_passes": 8,
+  "runs": 200,
+  "rate": 0.04
+ },
+ "B2|1D|long|crypto": {
+  "false_passes": 7,
+  "runs": 200,
+  "rate": 0.035
+ },
+ "B2|1D|long|shares": {
+  "false_passes": 14,
+  "runs": 200,
+  "rate": 0.07
+ },
+ "B2|1D|short|crypto": {
+  "false_passes": 10,
+  "runs": 200,
+  "rate": 0.05
+ },
+ "B2|1D|short|shares": {
+  "false_passes": 0,
+  "runs": 200,
+  "rate": 0.0
+ },
+ "B5|1D|long|shares": {
+  "false_passes": 15,
+  "runs": 200,
+  "rate": 0.075
+ },
+ "B5|1D|short|shares": {
+  "false_passes": 9,
+  "runs": 200,
+  "rate": 0.045
+ },
+ "B6|1D|long|shares": {
+  "false_passes": 31,
+  "runs": 200,
+  "rate": 0.155
+ },
+ "B6|1D|short|shares": {
+  "false_passes": 10,
+  "runs": 200,
+  "rate": 0.05
+ },
+ "C1|1D|long|crypto": {
+  "false_passes": 8,
+  "runs": 200,
+  "rate": 0.04
+ },
+ "C1|1D|long|shares": {
+  "false_passes": 1,
+  "runs": 200,
+  "rate": 0.005
+ },
+ "C1|1D|short|crypto": {
+  "false_passes": 9,
+  "runs": 200,
+  "rate": 0.045
+ },
+ "C1|1D|short|shares": {
+  "false_passes": 2,
+  "runs": 200,
+  "rate": 0.01
+ },
+ "C2|1D|long|crypto": {
+  "false_passes": 11,
+  "runs": 200,
+  "rate": 0.055
+ },
+ "C2|1D|long|shares": {
+  "false_passes": 4,
+  "runs": 200,
+  "rate": 0.02
+ },
+ "C2|1D|short|shares": {
+  "false_passes": 8,
+  "runs": 200,
+  "rate": 0.04
+ },
+ "C3|1D|long|shares": {
+  "false_passes": 2,
+  "runs": 183,
+  "rate": 0.01092896174863388
+ },
+ "C3|1D|short|shares": {
+  "false_passes": 0,
+  "runs": 4,
+  "rate": 0.0
+ },
+ "E3|1D|long|crypto": {
+  "false_passes": 5,
+  "runs": 86,
+  "rate": 0.05813953488372093
+ },
+ "E3|1D|long|shares": {
+  "false_passes": 6,
+  "runs": 200,
+  "rate": 0.03
+ },
+ "E3|1D|short|shares": {
+  "false_passes": 3,
+  "runs": 200,
+  "rate": 0.015
+ }
+}
