@@ -148,3 +148,20 @@ def test_purpose_from_the_ticket_is_checked_and_small():
     assert tt.purpose({"kind": "moon", "sure": 4}) == {}
     assert tt.purpose({"kind": "hold", "sure": 9, "out_days": 4})["sure"] is None
     assert tt.purpose({"kind": "hold", "out_days": 4})["out_days"] is None        # not one of the Journal's steps
+
+
+def test_fast_context_skips_only_the_demo_read(monkeypatch):
+    """/trade/context?fast=1 (23 Dec 2026): for a two-step admin it skips the live demo read and says demo_pending;
+    for anyone else it is the normal context; without fast the demo is read as before."""
+    from types import SimpleNamespace
+    from service import app as A, trade_ticket
+
+    seen = []
+    monkeypatch.setattr(trade_ticket, "context", lambda db, uid, key, lang, demo=False: (seen.append(demo), {"ok": True})[1])
+    admin = SimpleNamespace(token="t", id="u", db=SimpleNamespace(rpc=lambda name: SimpleNamespace(execute=lambda: SimpleNamespace(data=True))))
+    monkeypatch.setattr(A, "_claims", lambda token: {"aal": "aal2"})
+    assert A.trade_context(key="Crypto|bitcoin", lang="en", fast=True, who=admin) == {"ok": True, "demo_pending": True}
+    assert A.trade_context(key="Crypto|bitcoin", lang="en", fast=False, who=admin) == {"ok": True}
+    monkeypatch.setattr(A, "_claims", lambda token: {"aal": "aal1"})
+    assert A.trade_context(key="Crypto|bitcoin", lang="en", fast=True, who=admin) == {"ok": True}
+    assert seen == [False, True, False]

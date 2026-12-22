@@ -10,6 +10,7 @@ import { KINDS, PURPOSE, PurposeIcon, outLabel } from "../journal/Purpose.jsx";
 import { OUT_STEPS } from "../../lib/plans.js";
 import { tradeMode } from "../../lib/trademode.js";
 import Mic from "../../components/Mic.jsx";
+import { stepPassed } from "../../components/TwoStep.jsx";
 
 // 🎫 The trade ticket (docs/design/trade.md; mock-up approved by Angus, 21 Dec 2026). One ticket for every way in:
 // the Pro chart's "Send to Trade" (carrying its ladder), the asset page's "Trade now", the Watchlists rows, and each
@@ -437,24 +438,37 @@ export default function TradeTicket({ assetKey, view: askedView }) {
   const [round, setRound] = useState(0);                 // bumped to reload the context (after sending or closing)
   useEffect(() => {
     let live = true; if (!round) setCtx(undefined);
-    // ⚡ the page shows first without the live eToro demo read (the slow part), then the full context replaces it
     const ask = (fast) => call(`/trade/context?${new URLSearchParams({ key: assetKey, lang, ...(fast ? { fast: "1" } : {}) })}`, { timeout: 60000 });
-    ask(!round)
-      .then((c) => {
-        if (!live) return;
-        if (c && c.demo_pending) ask(false).then((full) => { if (live && full && full.ok) setCtx(full); }).catch(() => {
-          if (live) setCtx((old) => (old && old.demo_pending ? { ...old, demo_pending: false, demo: { connected: false, why: "unreachable" } } : old)); });
-        try { if (c && c.timings) localStorage.setItem("ticket_timings", JSON.stringify(c.timings)); } catch (e) { /* private mode */ }
-        setCtx(c);
-        if (!c || !c.ok || round) return;
-        const from = stored(assetKey, c.price) || {};
-        const trending = String(c.regime || "").startsWith("trending");
-        const pfs = c.platforms || [];
-        const platform = from.platform || c.settings.platform || (pfs.find((x) => x.connected && x.orders) || pfs.find((x) => x.connected) || pfs[0] || {}).code;
-        setCh({ fromLadder: !!from.prices, side: from.side || "long", style: "swing", market: from.market || (trending ? "trending" : "consolidating"),
-          orders: from.orders || 3, place: from.place || "moves", deepest: from.deepest ?? null, prices: from.prices || [], stop: null, tp1: null,
-          risk: c.settings.risk || "balanced", capital: c.settings.capital || null, platform, smaller: true });
-      }).catch(() => live && setCtx({ ok: false, why: T("The trade ticket couldn't load just now. Please try again in a minute.") }));
+    const keep = (c) => { try { if (c && c.timings) localStorage.setItem("ticket_timings", JSON.stringify(c.timings)); } catch (e) { /* private mode */ } };
+    const start = (c) => {          // the ticket's first choices, from a context that carries every platform
+      const from = stored(assetKey, c.price) || {};
+      const trending = String(c.regime || "").startsWith("trending");
+      const pfs = c.platforms || [];
+      const platform = from.platform || c.settings.platform || (pfs.find((x) => x.connected && x.orders) || pfs.find((x) => x.connected) || pfs[0] || {}).code;
+      setCh({ fromLadder: !!from.prices, side: from.side || "long", style: "swing", market: from.market || (trending ? "trending" : "consolidating"),
+        orders: from.orders || 3, place: from.place || "moves", deepest: from.deepest ?? null, prices: from.prices || [], stop: null, tp1: null,
+        risk: c.settings.risk || "balanced", capital: c.settings.capital || null, platform, smaller: true });
+    };
+    const fail = () => live && setCtx({ ok: false, why: T("The trade ticket couldn't load just now. Please try again in a minute.") });
+    if (round) {                    // a reload after sending or closing: the full context, choices kept
+      ask(false).then((c) => { if (live) { keep(c); setCtx(c); } }).catch(fail);
+      return () => { live = false; };
+    }
+    // ⚡ (23 Dec 2026) both asked at once: the fast one (no live eToro demo read) shows real positions straight away;
+    // the full one replaces it, and only the full one sets the ticket's first choices (the demo is a platform only
+    // there). A full answer that fails or says not ok shows its message, never a half-loaded ticket.
+    // Only a sign-in that passed two-step can have the demo read at all, so only then is the fast one asked too.
+    let full = null;
+    const whole = () => ask(false).then((c) => {
+      if (!live) return;
+      full = c; keep(c); setCtx(c);
+      if (c && c.ok) start(c);
+    }).catch(() => { full = full || {}; fail(); });   // a failed full answer still ends the fast one's turn
+    stepPassed().then((two) => {
+      if (!live) return;
+      if (two) ask(true).then((c) => { if (live && !full && c && c.ok && c.demo_pending) setCtx(c); }).catch(() => { /* the full one decides */ });
+      whole();
+    });
     return () => { live = false; };
   }, [assetKey, round]);
   // 🧪 On the eToro demo the plan is sized on the demo account's own money and risk, not the real account's
@@ -463,10 +477,10 @@ export default function TradeTicket({ assetKey, view: askedView }) {
   const p = useMemo(() => (pctx && pctx.ok && ch && tradeMode() !== "bareboat" ? makePlan(pctx, onDemo ? { ...ch, capital: null } : ch) : null), [pctx, ch, onDemo]);   // Bareboat: no plan worked out
   const sentIds = useRef({});                         // the request IDs of each plan's orders, kept across Review boxes
 
-  if (ctx === undefined || (ctx && ctx.ok && !ch)) return <div className="page"><TicketLoading /></div>;
+  if (ctx === undefined || (ctx && ctx.ok && !ch && !ctx.demo_pending)) return <div className="page"><TicketLoading /></div>;
   if (!ctx.ok) return <div className="page"><section className="card"><p className="sub">{ctx.why}</p></section></div>;
   const set = (k) => (v) => setCh((c) => ({ ...c, [k]: v, ...(k === "place" || k === "orders" || k === "market" || k === "side" || k === "style" ? { prices: [], stop: null, tp1: null } : {}) }));
-  const pf = (ctx.platforms || []).find((x) => x.code === ch.platform) || {};
+  const pf = (ctx.platforms || []).find((x) => x.code === (ch && ch.platform)) || {};
   // What you hold: on the platform picked, never real and demo money added together (QA, 21 Dec 2026)
   const realHeld = (ctx.account || {}).holding || [], demoHeld = (ctx.demo || {}).holding || [];
   const demoAny = demoHeld.length + ((ctx.demo || {}).orders || []).length > 0;
