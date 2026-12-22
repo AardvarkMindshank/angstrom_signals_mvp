@@ -45,7 +45,12 @@ ONE_POSITION = ("One position at a time per asset and direction: a fresh Yes whi
 SHORTABLE_RULE = ("Crypto shorts count only from the month the coin had a Binance perpetual future (Binance's public "
                   "archive, from Jan 2020): before that most coins could not be shorted by a retail trader (trader "
                   "review, 22 Dec 2026).")
-SPELLS_ON = "the market-wide majority reading (more than half the eligible assets reading Yes on the day)"
+SPELLS_ON = ("B1, B2, B5, B6: Yes and No spells summed over the assets (at least 8 of each), and at least 8 bootstrap "
+             "blocks holding a decision date with at least 3 Yes and 3 No assets, since the claim compares Yes with No "
+             "on the same date (quant review, 22 Dec 2026). M1: spells of the market's own reading.")
+M1_NOTE = ("Published rule (Faber 2007). Its record on the S&P 500 since 2007 is public, and our 11 Dec 2026 studies saw a "
+           "similar 200-day rule on the S&P 500 and on Bitcoin, so this is not a blind test of ours. On 2021 to Oct 2024 "
+           "it is expected to read Not enough data (too few switches); the window is not stretched to fill it.")
 SUBPERIODS = (("2021-01-01", "2022-04-30"), ("2022-05-01", "2023-08-31"), ("2023-09-01", "2024-10-29"))
 SUBPERIODS_HOURLY = (("2023-01-01", "2023-08-31"), ("2023-09-01", "2024-03-31"), ("2024-04-01", "2024-10-29"))
 THRESHOLD_SHIFT = 0.20
@@ -218,6 +223,8 @@ def _cards():
         if c["set"] == "pv:C4" and c["chart"] == "1D":
             c["exit"] = ("both sides exit at the parent's entry + " + ("5 trading days" if c["market"] == "shares"
                          else "7 days") + "; a parent whose trigger never fires counts as a zero return")
+        if c["set"] == "pv:M1":
+            c["note"] = M1_NOTE
         c["shifts"] = shifts_for(c)
         c["must_pass"] = MUST_PASS.get(c["set"][3:], [])
     return first, later

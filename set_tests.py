@@ -288,18 +288,23 @@ def _roll(rec: dict, k: int) -> dict:
     return out
 
 
-def majority_spells(readings: dict) -> dict:
-    """Yes and No spells of the market-wide majority reading (set_claims.SPELLS_ON): a day reads Yes when more than
-    half the assets with a Yes or No that day read Yes. Runs of it are the independent spells a state Set has."""
+def state_spells(readings: dict, L_weeks: int) -> dict:
+    """set_claims.SPELLS_ON: Yes and No spells summed over the assets, and the bootstrap blocks that hold a decision
+    date with at least 3 Yes and 3 No assets (the claim compares Yes with No on the same date)."""
+    out = {"y": 0, "n": 0, "mixed_blocks": 0}
     if not readings:
-        return {"y": 0, "n": 0}
+        return out
+    for w in readings.values():
+        for x in ("y", "n"):
+            flag = (w == x).to_numpy()
+            if len(flag):
+                out[x] += int(flag[0]) + int(((~flag[:-1]) & flag[1:]).sum())
     df = pd.DataFrame(readings)
-    yes, known = (df == "y").sum(axis=1), df.isin(["y", "n"]).sum(axis=1)
-    maj = (yes[known > 0] / known[known > 0] > 0.5).to_numpy()
-    if not len(maj):
-        return {"y": 0, "n": 0}
-    return {"y": int(maj[0]) + int(((~maj[:-1]) & maj[1:]).sum()),
-            "n": int(not maj[0]) + int((maj[:-1] & ~maj[1:]).sum())}
+    mixed = df.index[((df == "y").sum(axis=1) >= 3) & ((df == "n").sum(axis=1) >= 3)]
+    if len(mixed):
+        weeks, _ = week_blocks(mixed.to_numpy(), 7)
+        out["mixed_blocks"] = int(len(np.unique(weeks // L_weeks)))
+    return out
 
 
 def control_shift(market: str, seed: int) -> int:
@@ -398,7 +403,7 @@ def run_card(card: dict, answers: dict, assets: dict, months: dict, window: tupl
                     tr = a.trade(t, h, sign, hi)
                     if tr:
                         rows.append((t, name, tr[0], tr[1], f"cmp|{cond(t)}", tr[2]))
-    spells = majority_spells(readings) if s.startswith("pv:B") else None
+    spells = state_spells(readings, week_blocks(np.array([lo.to_datetime64()]), _hdays(card))[1]) if s.startswith("pv:B") else None
     out = summarise(card, rows, kappa, confirm, spells)
     out["skipped_overlapping"] = overlaps
     return out
@@ -539,6 +544,9 @@ def _verdict(card, setr, edge, b, confirm, n_cmp=None, extra=None, spells=None) 
         for x, word in (("y", "Yes"), ("n", "No")):
             if spells.get(x, 0) < SC.MIN_SPELLS:
                 short.append(f"{spells.get(x, 0)} {word} spells, fewer than {SC.MIN_SPELLS}")
+        if "mixed_blocks" in spells and spells["mixed_blocks"] < SC.BLOCK_RULE["min_blocks"]:
+            short.append(f"{spells['mixed_blocks']} blocks with 3 Yes and 3 No assets on a date, fewer than "
+                         f"{SC.BLOCK_RULE['min_blocks']}")
     else:
         need = SC.MIN_EPISODES_CONFIRM if confirm else SC.MIN_EPISODES
         if len(setr) < need:

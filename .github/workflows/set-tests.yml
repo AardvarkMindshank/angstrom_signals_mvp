@@ -15,7 +15,7 @@ on:
         default: "20"
       skip:
         description: "Sets left out of this run, comma list"
-        default: "pv:M1,pv:B1"
+        default: ""
       answers:
         description: "Answer folders to use, space separated (set_tests/answers/<time>); required for confirm"
         default: ""
