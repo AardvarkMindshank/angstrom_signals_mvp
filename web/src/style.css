@@ -3978,6 +3978,7 @@ table.foldt tbody tr.sel td.pinr { --pinbg: var(--ang-field); }
 .axis.axisx { margin-right: 52px; }
 .tk-dragwhy { margin: 0; padding: 2px 12px; font-size: 12.5px; min-height: 22px; }
 .tk-dragwhy.bad { color: var(--bad); font-weight: 600; }
+.lattbl tr.tk-act td, .lattbl tr.tk-act .tk-dragwhy { white-space: normal; }   /* a reason wraps; it must never widen the table */
 .tk-held { gap: 4px; }
 .tk-heldbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .tk-heldbar .seg { width: fit-content; }
