@@ -6,8 +6,11 @@ on:
   workflow_dispatch:
     inputs:
       jobs:
-        description: 'Which parts, as a JSON list (daily-crypto, daily-shares, h4)'
+        description: 'Which parts, as a JSON list (daily-crypto, daily-shares, h4, shifts-crypto, shifts-shares)'
         default: '["daily-crypto", "daily-shares", "h4"]'
+      sets:
+        description: 'shifts only: the Sets to shift, comma list (blank: all daily cards)'
+        default: ''
 permissions:
   contents: write
   actions: read
@@ -54,9 +57,13 @@ jobs:
           run-id: 50838315900
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - name: Answers
+        env:
+          SETS: ${{ inputs.sets }}
         run: |
           if [ "${{ matrix.job }}" = "h4" ]; then mv h1/1h/* data_in/research_1h/; python set_tests_answers.py h4 ${{ matrix.shard }} 10 data_in part.json;
           elif [ "${{ matrix.job }}" = "daily-crypto" ]; then python set_tests_answers.py daily crypto ${{ matrix.shard }} 10 data_in part.json;
+          elif [ "${{ matrix.job }}" = "shifts-crypto" ]; then python set_tests_answers.py shifts crypto ${{ matrix.shard }} 10 data_in part.json "$SETS";
+          elif [ "${{ matrix.job }}" = "shifts-shares" ]; then python set_tests_answers.py shifts shares ${{ matrix.shard }} 10 data_in part.json "$SETS";
           else python set_tests_answers.py daily shares ${{ matrix.shard }} 10 data_in part.json; fi
           gzip -9 part.json && mv part.json.gz part_${{ matrix.job }}_${{ matrix.shard }}.json.gz
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4

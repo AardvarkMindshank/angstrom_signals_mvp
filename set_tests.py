@@ -31,6 +31,20 @@ import market_cost
 import set_claims as SC
 
 RUNS, SEED = 2000, 20261222
+DATA_END = pd.Timestamp("2024-10-29", tz="UTC")          # the last day before the hold-out
+
+
+def _exit_cost(frame: pd.DataFrame, name: str, market: str, entry_cost: np.ndarray) -> np.ndarray:
+    """One side's cost for an exit at a day's close: the same frozen half-spread, scaled by that day's own range
+    (known at the close), not the day before's as for an entry at the open (trader review, 22 Dec 2026)."""
+    try:
+        rng = np.log(frame["high"].astype(float) / frame["low"].astype(float))
+        med = market_cost.previous_month(rng, "median")
+        scale = (rng / med).clip(lower=1.0, upper=market_cost.SCALE_CAP).fillna(1.0)
+        base = market_cost.half_spread(frame, name, market)
+        return (base * scale).reindex(frame.index).fillna(market_cost.floor_for(name, market)).to_numpy()
+    except Exception:
+        return entry_cost
 ATR_DAYS = 14
 
 
@@ -45,7 +59,9 @@ def load_answers(folder: str) -> dict:
         part = json.loads(gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw)
         if not isinstance(part, dict) or "assets" not in part:
             continue
-        out[(part["market"], part["chart"])].update(part["assets"])
+        chart = part["chart"] + ("-shifts" if part.get("kind") == "shifts" else "")
+        for asset, rec in part["assets"].items():          # parts of the same asset add keys (a later run wins)
+            out[(part["market"], chart)].setdefault(asset, {}).update(rec)
     return out
 
 
@@ -67,6 +83,8 @@ def list_months(data: Path) -> dict[str, set]:
     cl = json.loads((data / "coin_list.json").read_text())
     out: dict = defaultdict(set)
     for m in cl["months"]:
+        if m["month"] > DATA_END.strftime("%Y-%m"):
+            continue
         for c in m["coins"]:
             out[c["coin"]].add(m["month"])
     return out
@@ -90,7 +108,7 @@ def episodes(ans: pd.Series) -> list[pd.Timestamp]:
             if quiet >= SC.GAP:
                 out.append(t)
             quiet = 0
-        else:
+        elif a == "n":                       # only No closes count towards the gap (an Unknown day is no answer)
             quiet += 1
     return out
 
@@ -128,18 +146,30 @@ class Asset:
         self.cost = market_cost.daily_cost(f2, name, market).reindex(f.index).fillna(
             market_cost.floor_for(name, market)).to_numpy()
         self.open, self.close = f["open"].to_numpy(), f["close"].to_numpy()
+        self.exit_cost = _exit_cost(f2, name, market, self.cost)
+        self.dead = len(f) > 0 and f.index[-1] < DATA_END - pd.Timedelta(days=7)
 
-    def trade(self, t: pd.Timestamp, h: int, sign: int) -> tuple[float, float] | None:
-        """(return after market cost, ATR % at the signal close) for a Yes close at t held h candles, or None."""
+    def trade(self, t: pd.Timestamp, h: int, sign: int, end: pd.Timestamp | None = None):
+        """(return after market cost, ATR % at the signal close, exit time) for a Yes close at t held h candles, or
+        None. The exit must fall inside the window (`end`): a development trade never reads later prices (trader
+        review, 22 Dec 2026). A coin whose history ends inside the holding period (delisted, dead) exits at its last
+        close, as the plan says; only the data's own end (29 Oct 2024) drops a trade."""
         i = self.pos.get(t)
-        if i is None or i + h >= len(self.close):
+        if i is None or i + 1 >= len(self.close):
             return None
-        entry, exit_ = self.open[i + 1], self.close[i + h]
+        j = i + h
+        if j >= len(self.close):
+            if not self.dead:
+                return None
+            j = len(self.close) - 1
+        if end is not None and self.f.index[j] > end:
+            return None
+        entry, exit_ = self.open[i + 1], self.close[j]
         if not (entry > 0 and exit_ > 0):
             return None
-        r = sign * (exit_ / entry - 1) - self.cost[i + 1] - self.cost[i + h]
+        r = sign * (exit_ / entry - 1) - self.cost[i + 1] - self.exit_cost[j]
         a = self.atr_pct[i]
-        return float(r), float(a) if a == a and a > 0 else float("nan")
+        return float(r), float(a) if a == a and a > 0 else float("nan"), self.f.index[j]
 
 
 # ------------------------------------------------------------------------------------------------- statistics
@@ -181,7 +211,8 @@ def test(vals, weights, dates, horizon_days: int, kappa: float) -> dict:
     if len(vals) < 10:
         return {"n": int(len(vals)), "estimate": None}
     weeks, L = week_blocks(dates, horizon_days)
-    blocks = math.ceil((int(weeks.max()) + 1) / L)
+    # blocks that hold trades (quant review: empty weeks must not count towards the blocks or the degrees of freedom)
+    blocks = len(np.unique(weeks // L))
     est = float((vals * weights).sum() / weights.sum())
     draws = boot_mean(vals, weights, weeks, L)
     se = float(np.nanstd(draws, ddof=1)) * kappa
@@ -211,8 +242,9 @@ def _condition(s: str, a, rec: dict, key):
     "other", as the card says). None for the other Sets."""
     if s == "pv:C1":
         f = a.f["close"]
-        side = (f > f.rolling(200).mean()).map({True: "above", False: "below"})
-        return lambda t: side.get(t, "below")
+        avg = f.rolling(200).mean()
+        side = pd.Series(np.where(avg.isna(), None, np.where(f > avg, "above", "below")), index=f.index)
+        return lambda t: side.get(t)           # None before 200 days (trader review): left out of both sides
     if s == "pv:C2":
         lt, lts = _series(rec, key("pv:B1", "long")), _series(rec, key("pv:B1", "short"))
         if lt is None or lts is None:
@@ -231,17 +263,39 @@ def _eligible(market, months, asset, t) -> bool:
     return market != "crypto" or t.strftime("%Y-%m") in months.get(asset, ())
 
 
+def _roll(rec: dict, k: int) -> dict:
+    """The random-Yes control (quant review, 22 Dec 2026): every answer of the asset moved k candles along in time
+    (circularly), the same k for every asset in the market, so spells, their timing across assets and the episode
+    count are kept while their link to later prices is broken."""
+    out = dict(rec)
+    for key_, v in rec.items():
+        if key_ not in ("days", "times") and isinstance(v, str) and len(v):
+            kk = k % len(v)
+            out[key_] = v[-kk:] + v[:-kk] if kk else v
+    return out
+
+
+def control_shift(market: str, seed: int) -> int:
+    """The control's shift for a market and run: at least a year, at most four (calendar days for crypto, trading days
+    for shares)."""
+    days = int(np.random.default_rng([seed, 1 if market == "crypto" else 2]).integers(365, 4 * 365))
+    return days if market == "crypto" else round(days * 5 / 7)
+
+
 def run_card(card: dict, answers: dict, assets: dict, months: dict, window: tuple, kappa: float,
              control: str | None = None, seed: int = SEED, confirm: bool = False) -> dict:
-    """The trades and the test for one card on one window."""
+    """The trades and the test for one daily card on one window."""
     m, d, chart = card["market"], card["direction"], card["chart"]
     s = card["set"]
     sign = 1 if d == "long" else -1
     h = card["horizon"]
     lo, hi = pd.Timestamp(window[0], tz="UTC"), pd.Timestamp(window[1], tz="UTC")
     A = answers.get((m, chart), {})
-    rows = []                                        # (date, asset, outcome, atr, side) side: "set" | "cmp"
+    rows = []                         # (signal close, asset, outcome, ATR %, side[|condition], exit time)
     rng = np.random.default_rng(seed)
+    overlaps, spells = 0, {"y": 0, "n": 0}
+    shift = control_shift(m, seed) if control and s not in ("pv:C3", "pv:E3") else 0
+    filt = s in ("pv:E3",)                        # filters are stored once, on the long side
 
     def key(setk, dd=d):
         return f"{setk}|{dd}|{chart}"
@@ -250,75 +304,83 @@ def run_card(card: dict, answers: dict, assets: dict, months: dict, window: tupl
         if name == "MARKET" or name not in assets:
             continue
         a = assets[name]
-        yes = _series(rec, key(s))
+        if shift:
+            rec = _roll(rec, shift)
+        yes = _series(rec, key(s, "long" if filt else d))
         if yes is None:
             continue
-        if control in ("random", "planted"):          # the controls: same Yes rate, random days
-            rate = (yes == "y").mean()
-            yes = pd.Series(np.where(rng.random(len(yes)) < rate, "y", "n"), index=yes.index)
         inwin = (yes.index >= lo) & (yes.index <= hi)
-        if card["set"] in ("pv:B1", "pv:B2", "pv:B5", "pv:B6") and chart == "1D":
-            every = round(card["decision_every"] * 7 / 5) if m == "shares" else card["decision_every"]
-            if s == "pv:B2":                                     # Trend added to Long-term trend
+        if s in ("pv:B1", "pv:B2", "pv:B5", "pv:B6"):
+            every = round(card["decision_every"] * 7 / 5)     # trading days -> calendar days, both markets
+            if s == "pv:B2":                                   # Trend added to Long-term trend; Unknown left out
                 lt = _series(rec, key("pv:B1"))
                 if lt is None:
                     continue
-                both = pd.Series(np.where((lt == "y") & (yes == "y"), "y", np.where(lt == "y", "n", "-")), index=yes.index)
-                dec = [(t, x) for t, x in decisions(both[inwin], every) if x in ("y", "n")]
+                state = pd.Series(np.where((lt == "y") & (yes == "y"), "y",
+                                           np.where((lt == "y") & (yes == "n"), "n", "-")), index=yes.index)
             else:
-                dec = decisions(yes[inwin], every)
-            for t, x in dec:
+                state = yes
+            w = state[inwin]
+            for x in ("y", "n"):                                # spells: runs of the same reading
+                flag = (w == x).to_numpy()
+                spells[x] += int(flag[0]) + int(((~flag[:-1]) & flag[1:]).sum()) if len(flag) else 0
+            for t, x in decisions(w, every):
                 if not _eligible(m, months, name, t):
                     continue
-                tr = a.trade(t, h, sign)
+                tr = a.trade(t, h, sign, hi)
                 if tr:
-                    rows.append((t, name, _plant(tr, card, control, x), tr[1], "set" if x == "y" else "cmp"))
-        elif chart == "4h" and s == "pv:B2":
-            dec = decisions(yes[inwin], card["decision_every"], pd.Timedelta(hours=4))
-            for t, x in dec:
-                tr = a.trade(t, h, sign)
+                    rows.append((t, name, _plant(tr, card, control, x), tr[1], "set" if x == "y" else "cmp", tr[2]))
+        elif s in ("pv:C3", "pv:E3"):
+            # population: fresh C2 episodes in the card's direction; Set = C3 (squeeze before) / E3 (not Expanded)
+            # reads Yes, comparison = No, Unknown left out. The control shuffles the labels among the population.
+            c2 = _series(rec, key("pv:C2"))
+            if c2 is None:
+                continue
+            pop, busy = [], None
+            for t in episodes(c2):
+                if not (lo <= t <= hi and _eligible(m, months, name, t)) or yes.get(t) not in ("y", "n"):
+                    continue
+                if busy is not None and t < busy:
+                    overlaps += 1
+                    continue
+                tr = a.trade(t, h, sign, hi)
                 if tr:
-                    rows.append((t, name, tr[0], tr[1], "set" if x == "y" else "cmp"))
-        else:                                                   # event Sets
+                    busy = tr[2]
+                    pop.append((t, tr, yes.get(t)))
+            labels = [x for _, _, x in pop]
+            if control:
+                labels = list(rng.permutation(labels))
+            for (t, tr, _), x in zip(pop, labels):
+                rows.append((t, name, _plant(tr, card, control, x), tr[1], "set" if x == "y" else "cmp", tr[2]))
+        else:                                                   # C1, C2: event Sets with a matched comparison
             eps = [t for t in episodes(yes) if lo <= t <= hi and _eligible(m, months, name, t)]
-            cond = _condition(s, a, rec, key)              # C1/C2: the matched comparison's condition on a day
+            cond = _condition(s, a, rec, key)
+            busy = None                        # one position at a time per asset and direction (trader review)
             for t in eps:
-                tr = a.trade(t, h, sign)
+                if busy is not None and t < busy:
+                    overlaps += 1
+                    continue
+                if cond(t) is None:
+                    continue
+                tr = a.trade(t, h, sign, hi)
                 if tr:
-                    rows.append((t, name, _plant(tr, card, control, "y"), tr[1], "set" + (f"|{cond(t)}" if cond else "")))
-            # comparison pools (matched): every eligible day of the same asset with the card's condition
-            if cond:                                       # every eligible day of the asset (no random draw)
-                for t in yes.index[inwin]:
-                    if _eligible(m, months, name, t):
-                        tr = a.trade(t, h, sign)
-                        if tr:
-                            rows.append((t, name, tr[0], tr[1], f"cmp|{cond(t)}"))
-            elif s in ("pv:C3", "pv:E3"):
-                c2 = _series(rec, key("pv:C2"))
-                other = _series(rec, key("pv:C3")) if s == "pv:C3" else _series(rec, key("pv:E3", "long"))
-                if c2 is not None and other is not None:
-                    for t in [t for t in episodes(c2) if lo <= t <= hi and _eligible(m, months, name, t)]:
-                        if other.get(t) != "n":
-                            continue                    # in the Set (Yes) or unreadable (Unknown): not a comparison
-                        tr = a.trade(t, h, sign)
-                        if tr:
-                            rows.append((t, name, tr[0], tr[1], "cmp"))
-                if s == "pv:E3":                                      # E3's tested trades are C2 episodes on calm days
-                    rows = [r for r in rows if not (r[1] == name and r[4] == "set")]
-                    if c2 is not None and other is not None:
-                        for t in [t for t in episodes(c2) if lo <= t <= hi and _eligible(m, months, name, t)]:
-                            if other.get(t) == "y":
-                                tr = a.trade(t, h, sign)
-                                if tr:
-                                    rows.append((t, name, tr[0], tr[1], "set"))
-    return summarise(card, rows, kappa, confirm)
+                    busy = tr[2]
+                    rows.append((t, name, _plant(tr, card, control, "y"), tr[1], f"set|{cond(t)}", tr[2]))
+            for t in yes.index[inwin]:                 # every eligible day of the asset (no random draw)
+                if _eligible(m, months, name, t) and cond(t) is not None:
+                    tr = a.trade(t, h, sign, hi)
+                    if tr:
+                        rows.append((t, name, tr[0], tr[1], f"cmp|{cond(t)}", tr[2]))
+    out = summarise(card, rows, kappa, confirm, spells if s.startswith("pv:B") else None)
+    out["skipped_overlapping"] = overlaps
+    return out
 
 
-def summarise(card: dict, rows: list, kappa: float, confirm: bool = False) -> dict:
+def summarise(card: dict, rows: list, kappa: float, confirm: bool = False, spells: dict | None = None) -> dict:
     """Excess per Set trade against its comparison, the test, and B / B-low."""
     if not rows:
         return {"id": card["id"], "status": "no trades"}
-    df = pd.DataFrame(rows, columns=["t", "asset", "r", "atr", "side"])
+    df = pd.DataFrame(rows, columns=["t", "asset", "r", "atr", "side", "exit"])
     atr_based = card["measure"] in ("ret_atr", "excess_pool_atr")
     df["x"] = df["r"] / df["atr"] if atr_based else df["r"]
     df["cond"] = df["side"].str.partition("|")[2]
@@ -338,9 +400,10 @@ def summarise(card: dict, rows: list, kappa: float, confirm: bool = False) -> di
     elif s in ("pv:C1", "pv:C2"):                               # same asset, same condition, same year
         base = cmp_.assign(year=cmp_.t.dt.year).groupby(["asset", "year", "cond"])["x"].mean()
         setr["base"] = [base.get((r.asset, r.t.year, r.cond), np.nan) for r in setr.itertuples()]
-    else:                                                        # C3, E3: pooled comparison, same year
-        base = cmp_.assign(year=cmp_.t.dt.year).groupby("year")["x"].mean()
-        setr["base"] = setr.t.dt.year.map(base)
+    else:                    # C3, E3: the No episodes of the same asset and year (pooled over assets if none)
+        cy = cmp_.assign(year=cmp_.t.dt.year)
+        own, pooled = cy.groupby(["asset", "year"])["x"].mean(), cy.groupby("year")["x"].mean()
+        setr["base"] = [own.get((r.asset, r.t.year), pooled.get(r.t.year, np.nan)) for r in setr.itertuples()]
     setr = setr.dropna(subset=["base", "x"])
     setr["excess"] = setr["x"] - setr["base"]
     hd = _hdays(card)
@@ -350,24 +413,9 @@ def summarise(card: dict, rows: list, kappa: float, confirm: bool = False) -> di
     b = test(setr["r"].to_numpy(), w, setr["t"].to_numpy(), hd, kappa)
     cb = test(cmp_["r"].to_numpy(), (1.0 / cmp_["atr"]).to_numpy() if atr_based else np.ones(len(cmp_)),
               cmp_["t"].to_numpy(), hd, kappa)
-    # the shared rules: enough episodes, enough blocks, and (confirmation window) the sign in each sub-period
-    need = SC.MIN_EPISODES_CONFIRM if confirm else SC.MIN_EPISODES
-    short = []
-    if len(setr) < need:
-        short.append(f"{len(setr)} trades, fewer than {need}")
-    if (edge.get("blocks") or 0) < SC.BLOCK_RULE["min_blocks"]:
-        short.append(f"{edge.get('blocks') or 0} blocks, fewer than {SC.BLOCK_RULE['min_blocks']}")
-    subs = []
-    if confirm:
-        periods = SC.SUBPERIODS_HOURLY if card["chart"] != "1D" else SC.SUBPERIODS
-        for a, b in periods:
-            part = setr[(setr.t >= pd.Timestamp(a, tz="UTC")) & (setr.t <= pd.Timestamp(b, tz="UTC") + pd.Timedelta(days=1))]
-            subs.append({"from": a, "to": b, "n": int(len(part)),
-                         "mean_excess": float(part["excess"].mean()) if len(part) else None})
-    return {"id": card["id"], "status": "not enough data" if short else "ok", "why": "; ".join(short),
-            "subperiods": subs, "n_set": int(len(setr)), "n_cmp": int(len(cmp_)),
-            "edge": edge, "B": b.get("estimate"), "B_low": b.get("low95"), "B_comparison": cb.get("estimate"),
-            "trades": setr[["t", "asset", "r"]].assign(t=setr.t.dt.strftime("%Y-%m-%d %H:%M")).values.tolist()}
+    return _verdict(card, setr, edge, b, confirm, n_cmp=len(cmp_), spells=spells,
+                    extra={"_trades": df[["t", "exit", "asset", "side", "cond", "r", "atr"]],
+                           "B_comparison": cb.get("estimate")})
 
 
 # ------------------------------------------------------------------------------------------------- 4-hour prices
@@ -400,11 +448,14 @@ def load_h4(data: Path, daily: dict) -> dict:
         a.cost = (dc.reindex(h4.index.normalize()).fillna(floor).to_numpy() if dc is not None
                   else np.full(len(h4), floor))
         a.open, a.close = h4["open"].to_numpy(), h4["close"].to_numpy()
+        a.exit_cost = a.cost
+        a.dead = h4.index[-1] < DATA_END - pd.Timedelta(days=7)
         out[name] = a
     return out
 
 
-def run_b2_h4(card: dict, answers: dict, h4: dict, window: tuple, kappa: float, confirm: bool) -> dict:
+def run_b2_h4(card: dict, answers: dict, h4: dict, window: tuple, kappa: float, confirm: bool,
+              months: dict | None = None) -> dict:
     """B2 on 4-hour candles: decisions every 10 candles where B1 (daily, as known at that time) is Yes, Yes when Trend
     (4-hour) agrees; comparison: every entry of the same coin at the same UTC hour in the same month."""
     sign = 1 if card["direction"] == "long" else -1
@@ -424,17 +475,19 @@ def run_b2_h4(card: dict, answers: dict, h4: dict, window: tuple, kappa: float, 
         both = pd.Series(np.where((ltk == "y") & (tr4 == "y"), "y", np.where(ltk == "y", "n", "-")), index=tr4.index)
         both = both[(both.index >= lo) & (both.index <= hi)]
         for t, x in decisions(both, card["decision_every"], pd.Timedelta(hours=4)):
-            if x == "y":
-                got = a.trade(t, card["horizon"], sign)
+            if x == "y" and (months is None or _eligible("crypto", months, name, t)):
+                got = a.trade(t, card["horizon"], sign, hi)
                 if got:
-                    rows.append((t, name, got[0], got[1], f"set|{t.hour}|{t:%Y-%m}"))
-        for t in a.f.index[(a.f.index >= lo) & (a.f.index <= hi)]:
-            got = a.trade(t, card["horizon"], sign)
+                    rows.append((t, name, got[0], got[1], f"set|{t.hour}|{t:%Y-%m}", got[2]))
+        for t in ltk.index[(ltk == "y") & (ltk.index >= lo) & (ltk.index <= hi)]:   # entries where B1 reads Yes
+            if months is not None and not _eligible("crypto", months, name, t):
+                continue
+            got = a.trade(t, card["horizon"], sign, hi)
             if got:
-                rows.append((t, name, got[0], got[1], f"cmp|{t.hour}|{t:%Y-%m}"))
+                rows.append((t, name, got[0], got[1], f"cmp|{t.hour}|{t:%Y-%m}", got[2]))
     if not rows:
         return {"id": card["id"], "status": "no trades"}
-    df = pd.DataFrame(rows, columns=["t", "asset", "r", "atr", "side"])
+    df = pd.DataFrame(rows, columns=["t", "asset", "r", "atr", "side", "exit"])
     df["cond"] = df.side.str.partition("|")[2]
     df["side"] = df.side.str.partition("|")[0]
     df["x"] = df["r"] / df["atr"]
@@ -445,14 +498,21 @@ def run_b2_h4(card: dict, answers: dict, h4: dict, window: tuple, kappa: float, 
     hd = math.ceil(card["horizon"] * 4 / 24)
     edge = test(setr["excess"], np.ones(len(setr)), setr["t"].to_numpy(), hd, kappa)
     b = test(setr["r"].to_numpy(), (1 / setr["atr"]).to_numpy(), setr["t"].to_numpy(), hd, kappa)
-    return _verdict(card, setr, edge, b, confirm, n_cmp=len(cmp_))
+    return _verdict(card, setr, edge, b, confirm, n_cmp=len(cmp_), extra={"_trades": df.drop(columns=["x"])})
 
 
-def _verdict(card, setr, edge, b, confirm, n_cmp=None, extra=None) -> dict:
-    need = SC.MIN_EPISODES_CONFIRM if confirm else SC.MIN_EPISODES
+def _verdict(card, setr, edge, b, confirm, n_cmp=None, extra=None, spells=None) -> dict:
+    """The shared rules: enough spells (state Sets) or episodes (event Sets), enough blocks, and in the confirmation
+    window the same sign in each sub-period. The threshold shifts and Holm are applied in the report step."""
     short = []
-    if len(setr) < need:
-        short.append(f"{len(setr)} trades, fewer than {need}")
+    if spells is not None:
+        for x, word in (("y", "Yes"), ("n", "No")):
+            if spells.get(x, 0) < SC.MIN_SPELLS:
+                short.append(f"{spells.get(x, 0)} {word} spells, fewer than {SC.MIN_SPELLS}")
+    else:
+        need = SC.MIN_EPISODES_CONFIRM if confirm else SC.MIN_EPISODES
+        if len(setr) < need:
+            short.append(f"{len(setr)} trades, fewer than {need}")
     if (edge.get("blocks") or 0) < SC.BLOCK_RULE["min_blocks"]:
         short.append(f"{edge.get('blocks') or 0} blocks, fewer than {SC.BLOCK_RULE['min_blocks']}")
     subs = []
@@ -462,8 +522,9 @@ def _verdict(card, setr, edge, b, confirm, n_cmp=None, extra=None) -> dict:
             part = setr[(setr.t >= pd.Timestamp(a, tz="UTC")) & (setr.t < pd.Timestamp(z, tz="UTC") + pd.Timedelta(days=1))]
             subs.append({"from": a, "to": z, "n": int(len(part)),
                          "mean_excess": float(part["excess"].mean()) if len(part) else None})
+    same_sign = all((x["mean_excess"] or 0) > 0 for x in subs) if subs else None
     return {"id": card["id"], "status": "not enough data" if short else "ok", "why": "; ".join(short),
-            "subperiods": subs, "n_set": int(len(setr)), "n_cmp": n_cmp, "edge": edge,
+            "subperiods": subs, "subperiods_same_sign": same_sign, "spells": spells, "n_set": int(len(setr)), "n_cmp": n_cmp, "edge": edge,
             "B": b.get("estimate") if b else None, "B_low": b.get("low95") if b else None, **(extra or {})}
 
 
@@ -471,7 +532,7 @@ def _verdict(card, setr, edge, b, confirm, n_cmp=None, extra=None) -> dict:
 
 
 def run_c4(card: dict, answers: dict, daily: dict, h4: dict, months: dict, window: tuple, kappa: float,
-           confirm: bool) -> dict:
+           confirm: bool, trigger: int = 12) -> dict:
     """Parents: fresh C1 or C2 daily episodes (crypto). The Set enters at the first 4-hour close within 12 candles
     after the parent's Yes close where C4 reads Yes (or at the first 4-hour close at or after the daily entry if it
     already reads Yes then); the comparison enters the same parent at the next daily open. Both exit at the daily
@@ -497,26 +558,26 @@ def run_c4(card: dict, answers: dict, daily: dict, h4: dict, months: dict, windo
             exit_time = entry_time + pd.Timedelta(days=7)
             i1 = a1.pos.get(t)
             j = a4.pos.get(exit_time)
-            if i1 is None or i1 + 1 >= len(a1.open) or j is None:
+            if i1 is None or i1 + 1 >= len(a1.open) or j is None or exit_time > hi:
                 continue
             exit_px = a4.close[j]
             cmp_r = sign * (exit_px / a1.open[i1 + 1] - 1) - a1.cost[i1 + 1] - a4.cost[j]
-            window4 = c4[(c4.index >= entry_time) & (c4.index <= t + pd.Timedelta(days=1, hours=4 * 12))]
+            window4 = c4[(c4.index >= entry_time) & (c4.index <= t + pd.Timedelta(days=1, hours=4 * trigger))]
             hit = window4[window4 == "y"]
-            if len(hit):
-                k = a4.pos.get(hit.index[0])
-                set_r = (sign * (exit_px / a4.close[k] - 1) - a4.cost[k] - a4.cost[j]) if k is not None and k < j else 0.0
+            k = a4.pos.get(hit.index[0]) if len(hit) else None
+            if k is not None and k < j:
+                set_r, set_in = sign * (exit_px / a4.close[k] - 1) - a4.cost[k] - a4.cost[j], hit.index[0]
             else:
-                set_r = 0.0                                              # no trade: zero, as the card says
-            rows.append((t, name, set_r, cmp_r, a1.atr_pct[i1]))
+                set_r, set_in = 0.0, None                               # no trade: zero, as the card says
+            rows.append((t, name, set_r, cmp_r, a1.atr_pct[i1], set_in, entry_time, exit_time))
     if not rows:
         return {"id": card["id"], "status": "no trades"}
-    df = pd.DataFrame(rows, columns=["t", "asset", "r", "cmp", "atr"])
+    df = pd.DataFrame(rows, columns=["t", "asset", "r", "cmp", "atr", "set_entry", "cmp_entry", "exit"])
     df["excess"] = df["r"] - df["cmp"]
     edge = test(df["excess"], np.ones(len(df)), df["t"].to_numpy(), 7, kappa)
     b = test(df["r"].to_numpy(), np.ones(len(df)), df["t"].to_numpy(), 7, kappa)
     return _verdict(card, df, edge, b, confirm, n_cmp=len(df),
-                    extra={"triggered": float((df["r"] != 0).mean())})
+                    extra={"triggered": float(df["set_entry"].notna().mean()), "_trades": df})
 
 
 # ------------------------------------------------------------------------------------------------- E1 (earnings)
@@ -540,16 +601,18 @@ def run_e1(card: dict, answers: dict, assets: dict, window: tuple, kappa: float,
             y = _series(rec, f"{s}|{card['direction']}|1D")
             if y is not None:
                 eps |= {t for t in episodes(y) if lo <= t <= hi}
+        busy = None
         for t in sorted(eps):
             side = e1.get(t)
-            if side not in ("y", "n"):
+            if side not in ("y", "n") or (busy is not None and t < busy):
                 continue
-            got = assets[name].trade(t, card["horizon"], sign)
+            got = assets[name].trade(t, card["horizon"], sign, hi)
             if got:
-                rows.append((t, name, got[0], "set" if side == "y" else "cmp"))
+                busy = got[2]
+                rows.append((t, name, got[0], "set" if side == "y" else "cmp", got[2]))
     if not rows:
         return {"id": card["id"], "status": "no trades"}
-    df = pd.DataFrame(rows, columns=["t", "asset", "r", "side"])
+    df = pd.DataFrame(rows, columns=["t", "asset", "r", "side", "exit"])
     weeks, L = week_blocks(df["t"].to_numpy(), _hdays(card))
     q = lambda d: float(np.quantile(d, 0.05)) if len(d) >= 20 else np.nan
     st, cm = df[df.side == "set"], df[df.side == "cmp"]
@@ -574,85 +637,155 @@ def run_e1(card: dict, answers: dict, assets: dict, window: tuple, kappa: float,
             "kappa": kappa, "p": float(tdist.sf(est / se, df_)) if se > 0 and est == est else None,
             "low95": est - float(tdist.ppf(0.95, df_)) * se if est == est else None,
             "tail5_set": q(st["r"]), "tail5_due": q(cm["r"])}
-    st = st.assign(excess=st["r"] - cm["r"].mean())
-    return _verdict(card, st, edge, None, confirm, n_cmp=len(cm))
+    res = _verdict(card, st.assign(excess=np.nan), edge, None, confirm, n_cmp=len(cm), extra={"_trades": df})
+    if len(cm) < SC.MIN_EPISODES_CONFIRM:             # the Due group needs its own minimum: a 5% tail of few trades
+        res["status"] = "not enough data"             # is one or two trades
+        res["why"] = "; ".join(x for x in (res["why"], f"{len(cm)} trades with earnings due, fewer than "
+                                                         f"{SC.MIN_EPISODES_CONFIRM}") if x)
+    if confirm:                                       # sub-periods on the measure itself (the 5% tail difference)
+        subs = []
+        for a, z in SC.SUBPERIODS:
+            part = df[(df.t >= pd.Timestamp(a, tz="UTC")) & (df.t < pd.Timestamp(z, tz="UTC") + pd.Timedelta(days=1))]
+            v = q(part[part.side == "set"]["r"]) - q(part[part.side == "cmp"]["r"])
+            subs.append({"from": a, "to": z, "n": int(len(part)), "tail_difference": None if v != v else v})
+        res["subperiods"] = subs
+        res["subperiods_same_sign"] = all((x["tail_difference"] or 0) > 0 for x in subs)
+    return res
 
 
 # ------------------------------------------------------------------------------------------------- M1 (market timing)
 
 
-def _pool_month_paths(assets: dict, months: dict | None, market: str, lo, hi):
-    """Equal-weight pool, rebalanced at each month's first open: {month start: daily pool value path (Series, from
-    1 at the open)} with the per-side market cost of switching."""
+def _m1_series(assets: dict, months: dict | None, sig: pd.Series, d: str, lo, hi, rf: pd.Series | None):
+    """Daily returns of the equal-weight pool held throughout (rebalanced at each month's first open) and of the
+    Set's position (long: the pool while the reading at the month end before was Yes, else cash; short: short the pool
+    while Yes). A position carried into a new month keeps the overnight move from the last close to the first open;
+    a switch trades at the first open and pays the market cost on the amount traded, as does each rebalance (trader
+    and quant review, 22 Dec 2026). rf: the cash rate per day (credited to cash, or None for nothing)."""
     closes = pd.DataFrame({k: a.f["close"] for k, a in assets.items()})
     opens = pd.DataFrame({k: a.f["open"] for k, a in assets.items()})
     cost = pd.DataFrame({k: pd.Series(a.cost, index=a.f.index) for k, a in assets.items()})
     idx = closes.index[(closes.index >= lo) & (closes.index <= hi)]
-    starts = pd.Series(idx, index=idx).groupby(idx.to_period("M")).first()
-    out = {}
-    for per, first in starts.items():
+    starts = list(pd.Series(idx, index=idx).groupby(idx.to_period("M")).first())
+    hold, pos, ons = [], [], []
+    prev_on, prev_w, prev_members = None, None, None
+    for n, first in enumerate(starts):
+        per = first.strftime("%Y-%m")
         members = [k for k in closes.columns if pd.notna(opens.at[first, k]) and
-                   (months is None or per.strftime("%Y-%m") in months.get(k, ()))]
+                   (months is None or per in months.get(k, ()))]
         if not members:
             continue
-        nxt = starts[starts > first]
-        end = nxt.iloc[0] if len(nxt) else idx[-1]
+        end = starts[n + 1] if n + 1 < len(starts) else idx[-1] + pd.Timedelta(days=1)
         days = closes.index[(closes.index >= first) & (closes.index < end)]
-        path = (closes.loc[days, members].ffill() / opens.loc[first, members]).mean(axis=1)
-        out[first] = (path, float(cost.loc[first, members].mean()))
-    return out
+        cl = closes.loc[days, members].ffill()
+        op = opens.loc[first, members]
+        before = sig[sig.index < first]
+        on = bool(len(before)) and before.iloc[-1] == "y"
+        c = float(cost.loc[first, members].mean())
+        w = pd.Series(1 / len(members), index=members)
+        # turnover at this open: from last month's drifted weights to equal weights on this month's members
+        if prev_w is not None:
+            allk = w.index.union(prev_w.index)
+            traded = float((w.reindex(allk, fill_value=0) - prev_w.reindex(allk, fill_value=0)).abs().sum())
+        else:
+            traded = 1.0
+        # the overnight move into this month (last close to this open), for a pool carried over
+        prev_close = closes.loc[closes.index < first, members].ffill().iloc[-1] if (closes.index < first).any() else op
+        gap = float(((op / prev_close).fillna(1.0) - 1).reindex(members).fillna(0).mean()) if prev_members is not None else 0.0
+        path = (cl / op).mean(axis=1)
+        r = path / path.shift(1) - 1
+        r.iloc[0] = path.iloc[0] - 1
+        h = r.copy()
+        h.iloc[0] = (1 + gap) * (1 + h.iloc[0]) - 1 - traded * c
+        hold.append(h)
+        cash = (rf.reindex(days).ffill().fillna(0) if rf is not None else pd.Series(0.0, index=days))
+        sgn = 1 if d == "long" else -1
+        if on and prev_on:
+            sr = sgn * h
+        elif on:                                      # switched on at the open: no overnight move, pays full entry
+            sr = sgn * r - c
+        elif prev_on:                                 # switched off at the open: the overnight move, then the exit
+            sr = cash.copy()
+            sr.iloc[0] = sgn * gap - c + cash.iloc[0]
+        else:
+            sr = cash
+        pos.append(sr)
+        ons.append((first, on))
+        v = (cl.iloc[-1] / op).fillna(1.0)
+        prev_w, prev_on, prev_members = (w * v) / float((w * v).sum()), on, members
+    if not hold:
+        return None
+    return pd.concat(hold), pd.concat(pos), ons
 
 
-def run_m1(card: dict, answers: dict, assets: dict, months: dict, window: tuple, kappa: float, confirm: bool) -> dict:
-    """Long: hold the pool only while M1 read Yes at the month end before, cash otherwise, against holding the pool;
-    passes when the worst fall is smaller and the yearly return lags by no more than the budget (p = the larger of
-    the two). Short: short the pool while the short reading was Yes; passes when the mean monthly return > 0."""
-    from scipy.stats import t as tdist
+def run_m1(card: dict, answers: dict, assets: dict, months: dict, window: tuple, kappa: float, confirm: bool,
+           rf: pd.Series | None = None) -> dict:
+    """Long: the pool only while M1 read Yes, against holding the pool; passes when the worst fall is smaller and the
+    yearly return lags by no more than the budget (p = the larger of the two). Short: short the pool while the short
+    reading was Yes; passes when the mean monthly return is above zero. Crypto also shows a Bitcoin-only line."""
     m, d = card["market"], card["direction"]
     lo, hi = pd.Timestamp(window[0], tz="UTC"), pd.Timestamp(window[1], tz="UTC")
     rec = answers.get((m, "1D"), {}).get("MARKET")
     sig = _series(rec or {}, f"pv:M1|{d}|1D")
     if sig is None:
         return {"id": card["id"], "status": "no answers"}
-    paths = _pool_month_paths(assets, months if m == "crypto" else None, m, lo, hi)
-    strat, hold, monthly, flips, prev = [], [], [], 0, None
-    for first, (path, c) in paths.items():
-        before = sig[sig.index < first]
-        on = bool(len(before)) and before.iloc[-1] == "y"
-        flips += int(prev is not None and on != prev)
-        r = path.pct_change().fillna(path.iloc[0] - 1)
-        hold.append(r)
-        if d == "long":
-            sr = r if on else r * 0
-            if on != prev and prev is not None:
-                sr = sr.copy()
-                sr.iloc[0] -= c
-            strat.append(sr)
+    per_year = 365 if m == "crypto" else 252
+    out = {"id": card["id"]}
+    variants = [("pool", assets, months if m == "crypto" else None, None)]
+    if rf is not None:
+        variants.append(("pool, cash earning the T-bill rate", assets, months if m == "crypto" else None, rf))
+    if m == "crypto" and "BTC" in assets:
+        variants.append(("Bitcoin only", {"BTC": assets["BTC"]}, None, None))
+    for label, pool, mon, cash in variants:
+        got = _m1_series(pool, mon, sig, d, lo, hi, cash)
+        if got is None:
+            continue
+        H, S, ons = got
+        flags = np.array([o for _, o in ons])
+        spells = {"y": int(flags[0]) + int(((~flags[:-1]) & flags[1:]).sum()) if len(flags) else 0,
+                  "n": int(not flags[0]) + int((flags[:-1] & ~flags[1:]).sum()) if len(flags) else 0}
+        res = _m1_test(H, S, d, m, card, per_year, kappa, ons)
+        res["spells"] = spells
+        short = [f"{spells[x]} {w} spells, fewer than {SC.MIN_SPELLS}" for x, w in (("y", "Yes"), ("n", "No"))
+                 if spells[x] < SC.MIN_SPELLS]
+        if (res.get("blocks") or 0) < SC.BLOCK_RULE["min_blocks"]:
+            short.append(f"{res.get('blocks') or 0} blocks, fewer than {SC.BLOCK_RULE['min_blocks']}")
+        res["status"] = "not enough data" if short else "ok"
+        res["why"] = "; ".join(short)
+        if label == "pool":
+            out.update(res)
+            out["edge"] = {k: res.get(k) for k in ("estimate", "p", "p_dd", "p_lag", "blocks", "block_weeks", "kappa",
+                                                   "estimate_dd_saving", "estimate_lag", "se", "low95") if k in res}
+            out["_trades"] = pd.DataFrame({"pool": H, "set": S})
         else:
-            mret = (-(path.iloc[-1] - 1) - 2 * c) if on else 0.0
-            monthly.append((first, mret, on))
-        prev = on
-    if d == "short":
-        mm = pd.DataFrame(monthly, columns=["t", "r", "on"])
-        mm = mm[mm.on.astype(bool)]
-        if len(mm) < SC.MIN_SPELLS:
-            return {"id": card["id"], "status": "not enough data", "why": f"{len(mm)} short months"}
-        edge = test(mm["r"], np.ones(len(mm)), mm["t"].to_numpy(), 7 * SC.BLOCK_RULE["m1_weeks"] // 2, kappa)
-        ok = (edge.get("blocks") or 0) >= SC.BLOCK_RULE["min_blocks"]
-        return {"id": card["id"], "status": "ok" if ok else "not enough data",
-                "why": "" if ok else f"{edge.get('blocks') or 0} blocks, fewer than {SC.BLOCK_RULE['min_blocks']}",
-                "edge": edge, "months_short": int(len(mm)), "switches": flips}
-    S, H = pd.concat(strat), pd.concat(hold)
-    def dd(x):
-        v = (1 + x).cumprod()
-        return float((1 - v / v.cummax()).max())
-    def cagr(x):
-        years = max((x.index[-1] - x.index[0]).days / 365.25, 1e-9)
-        return float((1 + x).prod() ** (1 / years) - 1)
-    budget = card["lag_budget_points"][m] / 100
-    est_dd, est_lag = dd(H) - dd(S), cagr(H) - cagr(S)
-    weeks = ((S.index - S.index[0]).days // 7).to_numpy()
+            out.setdefault("also", {})[label] = {k: v for k, v in res.items() if k != "_series"}
+    return out
+
+
+def _m1_test(H: pd.Series, S: pd.Series, d: str, m: str, card: dict, per_year: int, kappa: float, ons) -> dict:
     L = SC.BLOCK_RULE["m1_weeks"]
+    weeks = ((S.index - S.index[0]).days // 7).to_numpy()
+    blocks = len(np.unique(weeks // L))
+    if d == "short":                          # the mean monthly return of the short position (months it was on)
+        mon = S.groupby(S.index.to_period("M")).apply(lambda x: float((1 + x).prod() - 1))
+        on_months = {f.to_period("M") for f, o in ons if o}
+        mm = mon[mon.index.isin(on_months)]
+        if len(mm) < 3:
+            return {"blocks": blocks, "estimate": None}
+        t = pd.DatetimeIndex([p.to_timestamp() for p in mm.index]).tz_localize("UTC")
+        e = test(mm.to_numpy(), np.ones(len(mm)), t, 7 * L // 2, kappa)
+        return {**e, "months_short": int(len(mm))}
+
+    def dd(x):
+        v = np.cumprod(1 + x)
+        return float((1 - v / np.maximum.accumulate(v)).max())
+
+    def yearly(x):                                     # by the number of trading (shares) or calendar (crypto) days
+        return float(np.prod(1 + x) ** (per_year / max(len(x), 1)) - 1)
+
+    h, s_ = H.to_numpy(), S.to_numpy()
+    budget = card["lag_budget_points"][m] / 100
+    est_dd, est_lag = dd(h) - dd(s_), yearly(h) - yearly(s_)
     nweeks = int(weeks.max()) + 1
     k = math.ceil(nweeks / L)
     rng = np.random.default_rng(SEED)
@@ -661,24 +794,23 @@ def run_m1(card: dict, answers: dict, assets: dict, months: dict, window: tuple,
         pos[w].append(i)
     d_dd, d_lag = [], []
     for _ in range(RUNS // 4):
-        ix = [i for s0 in rng.integers(0, max(1, nweeks - L + 1), k) for w in range(s0, min(s0 + L, nweeks)) for i in pos[w]]
-        s_, h_ = S.iloc[ix].reset_index(drop=True), H.iloc[ix].reset_index(drop=True)
-        s_.index = h_.index = S.index[: len(ix)] if len(ix) <= len(S) else pd.date_range(S.index[0], periods=len(ix))
-        d_dd.append(dd(h_) - dd(s_))
-        d_lag.append(cagr(h_) - cagr(s_))
-    p_dd = float(np.mean(np.array(d_dd) <= 0))           # smaller worst fall: the drawdown saving above zero
-    p_lag = float(np.mean(np.array(d_lag) > budget))     # lag within the budget
-    blocks = k
-    out = {"id": card["id"], "status": "ok" if blocks >= SC.BLOCK_RULE["min_blocks"] and flips >= SC.MIN_SPELLS else
-           "not enough data", "why": "" if flips >= SC.MIN_SPELLS else f"{flips} switches, fewer than {SC.MIN_SPELLS}",
-           "edge": {"estimate_dd_saving": est_dd, "estimate_lag": est_lag, "p_dd": p_dd, "p_lag": p_lag,
-                    "p": max(p_dd, p_lag), "blocks": blocks, "block_weeks": L, "kappa": kappa},
-           "worst_fall_pool": dd(H), "worst_fall_set": dd(S), "yearly_pool": cagr(H), "yearly_set": cagr(S),
-           "switches": flips}
-    return out
+        ix = np.array([i for s0 in rng.integers(0, max(1, nweeks - L + 1), k) for w in range(s0, min(s0 + L, nweeks))
+                       for i in pos[w]], dtype=int)
+        d_dd.append(dd(h[ix]) - dd(s_[ix]))
+        d_lag.append(yearly(h[ix]) - yearly(s_[ix]))
+    d_dd, d_lag = np.array(d_dd), np.array(d_lag)
+    # kappa widens the spread around the estimate, as the standard errors are widened elsewhere
+    d_dd = est_dd + kappa * (d_dd - np.nanmean(d_dd))
+    d_lag = est_lag + kappa * (d_lag - np.nanmean(d_lag))
+    p_dd = float(np.mean(d_dd <= 0))                  # the worst fall is smaller: the saving above zero
+    p_lag = float(np.mean(d_lag > budget))            # the lag within the budget
+    return {"estimate_dd_saving": est_dd, "estimate_lag": est_lag, "p_dd": p_dd, "p_lag": p_lag,
+            "p": max(p_dd, p_lag), "estimate": est_dd, "blocks": blocks, "block_weeks": L, "kappa": kappa,
+            "worst_fall_pool": dd(h), "worst_fall_set": dd(s_), "yearly_pool": yearly(h), "yearly_set": yearly(s_),
+            "lag_budget": budget}
 
 
-def control_runs(control, cards, answers, prices, months, win, runs, out_dir, shard, kappa) -> int:
+def control_runs(control, cards, answers, prices, months, win, runs, out_dir, shard, kappa, kappas=None) -> int:
     """Raw results of `runs` control runs (seeds from shard * runs), saved for control_merge."""
     got = []
     for r in range(runs):
@@ -711,11 +843,19 @@ def control_merge(folder: str) -> int:
         while True:
             passes = sum(tdist.sf(est / (se * k), df) < SC.ALPHA_FIRST for est, se, df in runs)
             rate = passes / len(runs)
-            if rate <= rule["max_false_pass"] or k > 5:
+            if rate <= rule["max_false_pass"] or k >= 5:
                 break
             k = round(k + rule["step"], 2)
-        out[market] = {"kappa": k, "false_pass_rate": rate, "cards_run": len(runs)}
+        out[market] = {"kappa": k, "false_pass_rate": rate, "cards_run": len(runs),
+                       "converged": rate <= rule["max_false_pass"]}
     Path(folder, "kappa.json").write_text(json.dumps(out, indent=1))
+    per_card: dict = defaultdict(lambda: [0, 0])          # each card's false passes at its market's kappa
+    for x in rows["random"]:
+        k = out.get(x["market"], {}).get("kappa", 1.0)
+        per_card[x["card"]][0] += tdist.sf(x["estimate"] / (x["se"] * k), x["df"]) < SC.ALPHA_FIRST
+        per_card[x["card"]][1] += 1
+    Path(folder, "false_pass_by_card.json").write_text(json.dumps(
+        {c: {"false_passes": int(a), "runs": b, "rate": a / b} for c, (a, b) in sorted(per_card.items())}, indent=1))
     power: dict = defaultdict(lambda: [0, 0])
     for x in rows["planted"]:
         k = out.get(x["market"], {}).get("kappa", 1.0)
@@ -731,23 +871,100 @@ def _code_hash() -> str:
     import hashlib
     root = Path(__file__).resolve().parent
     h = hashlib.sha256()
-    for name in ("set_tests.py", "set_claims.py", "market_cost.py", "set_tests_answers.py"):
+    for name in ("set_tests.py", "set_claims.py", "market_cost.py", "set_tests_answers.py", "set_history.py",
+                 "group_readings.py", "research_guard.py", "provided.py", "scoring.py"):
         h.update((root / name).read_bytes().replace(b"\r\n", b"\n"))
+    from signal_library import certification         # the signal code itself (the certified files)
+    h.update(certification.code_hash().encode())
     return h.hexdigest()
 
 
+def with_shift(answers: dict, market: str, shift_key: str, base_key: str) -> dict:
+    """The answers with one card's base answer replaced by a shifted one (confirmation window days only)."""
+    sh = answers.get((market, "1D-shifts"), {})
+    base = answers.get((market, "1D"), {})
+    new = {}
+    for asset, rec in base.items():
+        srec = sh.get(asset, {})
+        if shift_key not in srec:
+            continue
+        pos = {d: i for i, d in enumerate(rec.get("days", []))}
+        keep = [pos[d] for d in srec["days"] if d in pos]
+        cut = {k: "".join(v[i] for i in keep) for k, v in rec.items() if k != "days" and isinstance(v, str)}
+        cut["days"] = [rec["days"][i] for i in keep]
+        cut[base_key] = "".join(srec[shift_key][j] for j, d in enumerate(srec["days"]) if d in pos)
+        new[asset] = cut
+    out = dict(answers)
+    out[(market, "1D")] = new
+    return out
+
+
+def shift_checks(card: dict, answers: dict, prices, months, w, kappa) -> list[dict]:
+    """The +-20% check: the card's estimate with each threshold moved, from the shifted answers (confirmation)."""
+    base_key = f"{card['set']}|{'long' if card['set'] == 'pv:E3' else card['direction']}|1D"
+    keys = sorted({k for rec in answers.get((card["market"], "1D-shifts"), {}).values() for k in rec
+                   if k.startswith(f"{card['set']}|{card['direction'] if card['set'] != 'pv:E3' else 'long'}|1D|shift")})
+    out = []
+    for k in keys:
+        alt = with_shift(answers, card["market"], k, base_key)
+        if card["set"] == "pv:M1":
+            r = run_m1(card, alt, prices[card["market"]], months, w, kappa, True)
+        else:
+            r = run_card(card, alt, prices[card["market"]], months, w, kappa, confirm=True)
+        e = r.get("edge") or {}
+        out.append({"shift": k.rsplit("|", 1)[1], "estimate": e.get("estimate"), "p": e.get("p"),
+                    "status": r.get("status")})
+    return out
+
+
+def _hash_files(paths) -> str:
+    import hashlib
+    h = hashlib.sha256()
+    for p in sorted(paths, key=str):
+        h.update(Path(p).name.encode())
+        h.update(Path(p).read_bytes())
+    return h.hexdigest()
+
+
+def load_kappa(path: str | None) -> dict:
+    """{market: kappa} from control_merge's kappa.json (1.0 for a market it lacks, and with no file)."""
+    if not path or not Path(path).exists():
+        return {}
+    return {m: float(v["kappa"]) for m, v in json.loads(Path(path).read_text()).items()}
+
+
+def load_rf(data: Path) -> pd.Series | None:
+    """The 3-month T-bill rate per day (IRX.csv.gz, annual %; per trading day), or None."""
+    p = data / "IRX.csv.gz"
+    if not p.exists():
+        return None
+    d = pd.read_csv(p)
+    idx = pd.DatetimeIndex(pd.to_datetime(d["date"]))
+    s = pd.Series(d["close"].astype(float).to_numpy() / 100 / 252, index=idx.tz_localize("UTC") if idx.tz is None else idx)
+    return s[s.index <= DATA_END]
+
+
 def main(argv) -> int:
+    def arg(name, default=None):
+        return argv[argv.index(name) + 1] if name in argv else default
+
     answers_dir, data_dir, out_dir, window = argv[:4]
-    cards = SC.LATER if "--cards" in argv and argv[argv.index("--cards") + 1] == "later" else SC.FIRST
-    control = argv[argv.index("--control") + 1] if "--control" in argv else None
-    kappa = float(argv[argv.index("--kappa") + 1]) if "--kappa" in argv else 1.0
+    cards = SC.LATER if arg("--cards") == "later" else SC.FIRST
+    control = arg("--control")
+    kappa_file = arg("--kappa-file")
+    kappas = load_kappa(kappa_file)
     win = SC.DEV_DAILY if window == "dev" else SC.CONFIRM_DAILY
-    if window != "dev":                    # the confirmation window is read once, only with the frozen cards and code
+    answer_files = [p for p in Path(answers_dir).rglob("*.json*")]
+    if window != "dev":
+        # The confirmation window is read once, only with the frozen cards, code, kappa and answers (quant review).
         frozen = Path(__file__).resolve().parent / "docs" / "research" / "set_tests_frozen.json"
         want = json.loads(frozen.read_text()) if frozen.exists() else {}
-        now = {"cards": SC.freeze(cards)["sha256"], "code": _code_hash()}
+        now = {"cards": SC.freeze(cards)["sha256"], "code": _code_hash(),
+               "kappa": _hash_files([kappa_file]) if kappa_file and Path(kappa_file).exists() else None,
+               "answers": _hash_files(answer_files)}
         if not want or any(want.get(k) != v for k, v in now.items()) or control:
-            print(f"Refused: the confirmation window needs the frozen cards and code ({frozen.name}); now {now}")
+            print(f"Refused: the confirmation window needs the frozen cards, code, kappa and answers "
+                  f"({frozen.name}); now {now}")
             return 2
     data = Path(data_dir)
     answers = load_answers(answers_dir)
@@ -755,28 +972,47 @@ def main(argv) -> int:
     prices = {m: {k: Asset(k, m, f) for k, f in load_prices(m, data).items() if len(f) > 60}
               for m in ("crypto", "shares")}
     if control in ("random", "planted") and "--runs" in argv:   # the controls: many runs on development data
-        shard = argv[argv.index("--shard") + 1] if "--shard" in argv else "0"
-        return control_runs(control, cards, answers, prices, months, win, int(argv[argv.index("--runs") + 1]),
-                            out_dir, int(shard), kappa)
+        return control_runs(control, cards, answers, prices, months, win, int(arg("--runs")), out_dir,
+                            int(arg("--shard", "0")), 1.0, kappas)
+    rf = load_rf(data)
     out, h4 = [], None
     for c in cards:
+        kappa = kappas.get(c["market"], 1.0)
         w = (SC.DEV_HOURLY if window == "dev" else SC.CONFIRM_HOURLY) if c["chart"] != "1D" else win
         confirm = window != "dev"
+        if c["chart"] == "4h" and window == "dev":
+            # The hourly development years (2021-22) lie inside the daily confirmation window, so no 4-hour outcome
+            # is worked out before the confirmation run (quant review): the 4-hour cards use the crypto kappa.
+            out.append({"id": c["id"], "status": "no development run",
+                        "why": "Hourly data starts in 2021, inside the daily confirmation window."})
+            continue
+        if control and (c["set"] in ("pv:M1", "pv:C4", "pv:E1") or c["chart"] != "1D"):
+            continue                                   # the controls are for the trade-by-trade daily cards
         if c["chart"] == "4h" and h4 is None:
             h4 = load_h4(data, prices["crypto"])
-        if control and c["set"] in ("pv:M1", "pv:C4", "pv:E1"):
-            continue                                   # the random-Yes control is for the trade-by-trade cards
         if c["set"] == "pv:M1":
-            r = run_m1(c, answers, prices[c["market"]], months, w, kappa, confirm)
+            r = run_m1(c, answers, prices[c["market"]], months, w, kappa, confirm, rf if c["market"] == "shares" else None)
         elif c["set"] == "pv:E1":
             r = run_e1(c, answers, prices["shares"], w, kappa, confirm)
         elif c["set"] == "pv:C4":
             r = run_c4(c, answers, prices["crypto"], h4, months, w, kappa, confirm)
         elif c["chart"] == "4h":
-            r = run_b2_h4(c, answers, h4, w, kappa, confirm)
+            r = run_b2_h4(c, answers, h4, w, kappa, confirm, months)
         else:
             r = run_card(c, answers, prices[c["market"]], months, w, kappa, control, confirm=confirm)
-        r.pop("trades", None) if control else None
+        if confirm and not control and c["set"] == "pv:C4":            # its +-20%: the trigger window 10 and 14
+            r["shifts"] = []
+            for n in (10, 14):
+                e = (run_c4(c, answers, prices["crypto"], h4, months, w, kappa, True, n).get("edge") or {})
+                r["shifts"].append({"shift": f"trigger {n}", "estimate": e.get("estimate"), "p": e.get("p")})
+            r["shifts_same_sign"] = all((x["estimate"] or 0) > 0 for x in r["shifts"])
+        if confirm and not control and c["chart"] == "1D" and c["set"] != "pv:E1":
+            r["shifts"] = shift_checks(c, answers, prices, months, w, kappa)
+            r["shifts_same_sign"] = all((x["estimate"] or 0) > 0 for x in r["shifts"]) if r["shifts"] else None
+        tr = r.pop("_trades", None)
+        if tr is not None and not control:          # every trade, Set and comparison: the platform step reads these
+            Path(out_dir, "trades").mkdir(parents=True, exist_ok=True)
+            tr.to_csv(Path(out_dir, "trades", c["id"].replace("|", "_") + ".csv.gz"))
         out.append(r)
         e = r.get("edge") or {}
         print(c["id"], r.get("status"), r.get("n_set"), e.get("estimate"), e.get("p"))

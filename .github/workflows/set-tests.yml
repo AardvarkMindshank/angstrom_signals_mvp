@@ -31,15 +31,31 @@ jobs:
         with:
           python-version: "3.12"
       - name: Data
+        env:
+          MODE: ${{ inputs.mode }}
         run: |
-          pip install -q -r requirements.txt
+          case "$MODE" in dev|controls|confirm) ;; *) echo "mode must be dev, controls or confirm"; exit 1;; esac
+          pip install -q -r requirements.txt yfinance
           git fetch -q origin reports
+          if [ "$MODE" = "confirm" ] && git ls-tree --name-only origin/reports set_tests/results/ | grep -q "_confirm$"; then
+            echo "Refused: the confirmation window has already been run once (set_tests/results/*_confirm)"; exit 1
+          fi
+          k=$(git ls-tree --name-only origin/reports set_tests/results/ | grep "_controls$" | tail -1 || true)
+          if [ -n "$k" ]; then git show "origin/reports:$k/kappa.json" > kappa.json && echo "kappa: $k"; fi
+          python - <<'PY'
+          import yfinance as yf, pandas as pd
+          d = yf.download("^IRX", start="2012-01-01", end="2024-10-30", auto_adjust=True, progress=False)
+          if isinstance(d.columns, pd.MultiIndex): d.columns = d.columns.get_level_values(0)
+          d = d.rename(columns=str.lower)[["close"]]; d = d[d.index < "2024-10-30"]; d.index.name = "date"
+          d.to_csv("IRX.csv.gz"); print("T-bill rows", len(d))
+          PY
           mkdir -p data_in/research_1d data_in/prices_equity data_in/research_1h answers
           git show origin/reports:coin_list/2026-12-19_0521/coin_list/coin_list.json > data_in/coin_list.json
           git archive origin/reports research_prices/2026-12-21_1618/1d | tar -x -C data_in && mv data_in/research_prices/2026-12-21_1618/1d/* data_in/research_1d/
           git archive origin/reports data/prices_equity | tar -x -C data_in && mv data_in/data/prices_equity/* data_in/prices_equity/
           git archive origin/reports set_tests/answers | tar -x -C answers
           find answers -name "*.json.gz" | wc -l
+          mv IRX.csv.gz data_in/
       - name: Hourly data (research prices run 50838315900)
         if: inputs.mode != 'controls'
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4
@@ -49,13 +65,18 @@ jobs:
           run-id: 50838315900
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - name: Tests
+        env:
+          MODE: ${{ inputs.mode }}
+          RUNS: ${{ inputs.runs }}
+          PART: ${{ matrix.part }}
         run: |
           [ -d h1/1h ] && mv h1/1h/* data_in/research_1h/ || true
           mkdir -p out
-          if [ "${{ inputs.mode }}" = "controls" ]; then
-            ctl="${{ matrix.part }}"; python set_tests.py run answers data_in out dev --control "${ctl%-*}" --runs ${{ inputs.runs }} --shard "${ctl#*-}"
+          kf=""; [ -f kappa.json ] && kf="--kappa-file kappa.json"
+          if [ "$MODE" = "controls" ]; then
+            python set_tests.py run answers data_in out dev --control "${PART%-*}" --runs "$RUNS" --shard "${PART#*-}"
           else
-            python set_tests.py run answers data_in out ${{ inputs.mode }}
+            python set_tests.py run answers data_in out "$MODE" $kf
           fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
         with:
@@ -75,8 +96,10 @@ jobs:
           path: out
           merge-multiple: true
       - name: Save to reports branch
+        env:
+          MODE: ${{ inputs.mode }}
         run: |
           pip install -q -r requirements.txt
-          if [ "${{ inputs.mode }}" = "controls" ]; then python set_tests.py merge-controls out; fi
+          if [ "$MODE" = "controls" ]; then python set_tests.py merge-controls out; fi
           ls out
-          bash .github/scripts/save_to_reports.sh "set_tests/results/$(date -u +%Y-%m-%d_%H%M)_${{ inputs.mode }}" out/*
+          bash .github/scripts/save_to_reports.sh "set_tests/results/$(date -u +%Y-%m-%d_%H%M)_$MODE" out/*

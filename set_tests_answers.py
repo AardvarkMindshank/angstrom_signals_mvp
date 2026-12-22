@@ -11,6 +11,10 @@ the same close (set_history.context_at, others=).
 Run in GitHub Actions, in shards:
     python set_tests_answers.py daily MARKET SHARD SHARDS DATA_DIR OUT_JSON
     python set_tests_answers.py h4 SHARD SHARDS DATA_DIR OUT_JSON
+    python set_tests_answers.py shifts MARKET SHARD SHARDS DATA_DIR OUT_JSON [SETS]
+        the +-20% threshold check (set_claims.shifts_for): each threshold of each daily card moved down and up, one at
+        a time, answers over the confirmation window only; keys "<set>|<dir>|1D|shift<i><lo|hi>". SETS (comma list)
+        limits it to the Sets whose base result passed.
 Output per asset: {"days": [...], "<set>|<dir>|<chart>": "yynu..."} (y yes, n no, u unknown, one letter a day).
 Counts only in the log.
 """
@@ -149,8 +153,155 @@ def h4(shard: int, shards: int, data_dir: str, out_json: str) -> int:
     return 0
 
 
+def _param_refused(doc: dict, path: str, value) -> str | None:
+    """Why a shifted signal parameter can't be used (the signal's own allowed values), or None."""
+    import re
+    m = re.search(r"^(.*)\.ref\.params\.(\w+)$", path)
+    if not m:
+        return None
+    import signal_library as sl
+    node = doc
+    for part in m.group(1).split("."):
+        mm = re.match(r"^([^\[]+)((?:\[\d+\])*)$", part)
+        node = node[mm.group(1)]
+        for i in re.findall(r"\[(\d+)\]", mm.group(2)):
+            node = node[int(i)]
+    ref = node["ref"]
+    p = sl.REGISTRY.get(ref["id"], ref.get("version")).params.get(m.group(2))
+    if p is None:
+        return "no such parameter"
+    if p.kind == "choice" and value not in p.choices:
+        return f"the signal offers only {', '.join(map(str, p.choices))}"
+    if p.minimum is not None and value < p.minimum or p.maximum is not None and value > p.maximum:
+        return f"outside {p.minimum} to {p.maximum}"
+    return None
+
+
+def set_path(doc: dict, path: str, value) -> dict:
+    """A copy of the document with the number at `path` (as set_claims._numbers writes it) replaced."""
+    import copy
+    import re
+    out = copy.deepcopy(doc)
+    tokens = []
+    for part in path.split("."):
+        m = re.match(r"^([^\[]+)((?:\[\d+\])*)$", part)
+        tokens.append(m.group(1))
+        tokens += [int(x) for x in re.findall(r"\[(\d+)\]", m.group(2))]
+    node = out
+    for t in tokens[:-1]:
+        node = node[t]
+    old = node[tokens[-1]]
+    node[tokens[-1]] = type(old)(value) if isinstance(old, (int, float)) and not isinstance(old, bool) else value
+    return out
+
+
+def momentum_months(average: int | None = None, momentum: int | None = None):
+    """The +-20% check for momentum.twelve_month's own windows (a harness parameter, not a Set field): the 10-month
+    average and the 12-month change, set for this process only. Clears the engine's result cache."""
+    import signal_library.engine as eng
+    import signal_library.signals_trend as st
+    import ta_core
+    if average is not None:
+        st.FABER_MONTHS = int(average)
+    if momentum is not None:
+        st.MONTHS = int(momentum)
+        months = int(momentum)
+
+        def month_end_change(close, crypto):
+            s_ = pd.Series(close.dropna().to_numpy(dtype=float), index=st._naive(close.dropna().index))
+            ends = ta_core.month_end_closes(s_, crypto)
+            if ends.empty:
+                return None
+            last = ends.index[-1]
+            then = (pd.Timestamp(last) - pd.DateOffset(months=months))
+            before = ends[(ends.index.year == then.year) & (ends.index.month == then.month)]
+            return None if before.empty else (float(ends.iloc[-1]) / float(before.iloc[0]) - 1) * 100
+        st.month_end_change = month_end_change
+    eng.clear_cache()
+
+
+def shifts(market: str, shard: int, shards: int, data_dir: str, out_json: str, only: str | None = None) -> int:
+    """Answers with each threshold moved 20% either way, over the confirmation window (warm-up from before it)."""
+    import provided
+    import set_claims as SC
+    import set_history as sh
+    import signal_library.engine as eng
+    data = Path(data_dir)
+    print("research earnings file:", use_research_earnings(data))
+    kind = "equity" if market == "shares" else "crypto"
+    sets = provided.sets()
+    assets = _assets(market, data)
+    bench_id, bench_path = ("SPY", data / "SPY.csv.gz") if market == "shares" else ("bitcoin", assets.get("BTC"))
+    bench = _frame(bench_path) if bench_path and Path(bench_path).exists() else None
+    others = {bench_id: bench, "BTC-USD": bench} if bench is not None else {}
+    subjects = {(kind, bench_id): bench} if bench is not None else {}
+    wanted = set(only.split(",")) if only else None
+    jobs = []                                         # (set, direction, shift index, side, value, path)
+    seen, refused = set(), set()
+    for c in SC.FIRST:
+        if c["market"] != market or c["chart"] != "1D" or c["set"] in ("pv:E1",):
+            continue
+        if wanted and c["set"] not in wanted:
+            continue
+        for i, sh_ in enumerate(c["shifts"]):
+            for side, v in zip(("lo", "hi"), sh_["shifted"]):
+                if v == sh_["value"]:
+                    continue                         # a shift that rounds back to the value is no shift
+                why = _param_refused(sets[c["set"]], sh_["path"], v)
+                if why:                              # e.g. a channel length the signal only offers as 20, 55 or 252
+                    refused.add(f"{c['set']} {sh_['path']} = {v}: {why}")
+                    continue
+                k = (c["set"], c["direction"], i, side)
+                if k not in seen:
+                    seen.add(k)
+                    jobs.append((c["set"], c["direction"], i, side, v, sh_["path"]))
+    names = sorted(assets)[shard::shards]
+    if shard == 0 and bench is not None and any(j[0] == "pv:M1" for j in jobs):
+        names = ["__market__"] + names
+    start = pd.Timestamp(SC.CONFIRM_DAILY[0], tz="UTC")
+    out, t0 = {}, time.time()
+    import signal_library.signals_trend as st
+    base_months = (st.FABER_MONTHS, st.MONTHS, st.month_end_change)
+    for a in names:
+        f = bench if a == "__market__" else _frame(assets[a])
+        aid = bench_id if a == "__market__" else a
+        if f is None or len(f) < 260 or f.index[-1] < start:
+            continue
+        rec: dict = {}
+        for s, d, i, side, v, path in jobs:
+            if (a == "__market__") != (s == "pv:M1"):
+                continue
+            doc = sets[s]
+            if path.startswith("momentum.twelve_month"):
+                momentum_months(average=v if path.endswith("average") else None,
+                                momentum=v if path.endswith("momentum") else None)
+            else:
+                doc = set_path(doc, path, v)
+            try:
+                ans = sh.daily_answers(doc, f, kind, aid, start=start, subjects=subjects, direction=d, others=others)
+            except Exception as exc:
+                print(f"{s} {d} shift {i}{side}: {type(exc).__name__}")
+                ans = []
+            finally:
+                st.FABER_MONTHS, st.MONTHS, st.month_end_change = base_months
+                eng.clear_cache()
+            if "days" not in rec and ans:
+                rec["days"] = [day for day, _ in ans]
+            rec[f"{s}|{d}|1D|shift{i}{side}"] = "".join(LETTER.get(x, "u") for _, x in ans)
+        out["MARKET" if a == "__market__" else a] = rec
+    Path(out_json).write_text(json.dumps({"market": market, "chart": "1D", "kind": "shifts", "assets": out,
+                                          "refused_shifts": sorted(refused)}))
+    for r in sorted(refused):
+        print("shift not possible:", r)
+    print(f"{market} shifts shard {shard}/{shards}: {len(out)} assets, {len(jobs)} shifted answers each, "
+          f"{time.time() - t0:.0f}s")
+    return 0
+
+
 if __name__ == "__main__":
     a = sys.argv
     if a[1] == "daily":
         sys.exit(daily(a[2], int(a[3]), int(a[4]), a[5], a[6]))
+    if a[1] == "shifts":
+        sys.exit(shifts(a[2], int(a[3]), int(a[4]), a[5], a[6], a[7] if len(a) > 7 else None))
     sys.exit(h4(int(a[2]), int(a[3]), a[4], a[5]))
