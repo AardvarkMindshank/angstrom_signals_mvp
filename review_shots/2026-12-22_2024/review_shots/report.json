@@ -1,0 +1,88 @@
+[
+ {
+  "file": "trade_se_night_0.png",
+  "sideways_px": 0
+ },
+ {
+  "file": "trade_se_night_1.png",
+  "sideways_px": 0
+ },
+ {
+  "file": "signals_se_night_0.png",
+  "sideways_px": 0
+ },
+ {
+  "size": "se",
+  "errors": [
+   "click table.lattbl.cards tr >> nth=0: Error: locator.click: Element is not visible"
+  ]
+ },
+ {
+  "file": "trade_13_night_0.png",
+  "sideways_px": 0
+ },
+ {
+  "file": "trade_13_night_1.png",
+  "sideways_px": 0
+ },
+ {
+  "file": "signals_13_night_0.png",
+  "sideways_px": 0
+ },
+ {
+  "size": "13",
+  "errors": [
+   "click table.lattbl.cards tr >> nth=0: Error: locator.click: Element is not visible"
+  ]
+ },
+ {
+  "file": "trade_se-land_night_0.png",
+  "sideways_px": 0
+ },
+ {
+  "file": "trade_se-land_night_1.png",
+  "sideways_px": 0
+ },
+ {
+  "file": "signals_se-land_night_0.png",
+  "sideways_px": 0
+ },
+ {
+  "size": "se-land",
+  "errors": [
+   "click table.lattbl.cards tr >> nth=0: Error: locator.click: Element is not visible"
+  ]
+ },
+ {
+  "file": "trade_13-land_night_0.png",
+  "sideways_px": 0
+ },
+ {
+  "file": "trade_13-land_night_1.png",
+  "sideways_px": 0
+ },
+ {
+  "file": "signals_13-land_night_0.png",
+  "sideways_px": 0
+ },
+ {
+  "size": "13-land",
+  "errors": []
+ },
+ {
+  "file": "trade_desk_night_0.png",
+  "sideways_px": -15
+ },
+ {
+  "file": "trade_desk_night_1.png",
+  "sideways_px": -15
+ },
+ {
+  "file": "signals_desk_night_0.png",
+  "sideways_px": -15
+ },
+ {
+  "size": "desk",
+  "errors": []
+ }
+]
