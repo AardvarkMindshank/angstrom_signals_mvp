@@ -4089,4 +4089,4 @@ tr.tkposrow.sel > td:first-child { box-shadow: inset 3px 0 0 var(--t-blue); }
 .tk table.lattbl th.r { text-align: right; }
 .tk table.lattbl th.r:last-of-type, .tk table.lattbl th:last-child { text-align: right; }
 /* the Trade page's charts use the full phone width: no side border or padding around them (Angus, 23 Dec 2026) */
-@media (max-width: 600px) { .tk .tdchart { border-left: 0; border-right: 0; border-radius: 0; padding-left: 0; padding-right: 0; } }
+@media (max-width: 600px) { .tk .tdchart, .tk .tk-chart { border-left: 0; border-right: 0; border-radius: 0; padding-left: 0; padding-right: 0; } }
