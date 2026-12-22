@@ -222,6 +222,24 @@ def _upsert_trips(supabase, rows: list[dict]) -> None:
                 level += 1
 
 
+def insert_without_missing(supabase, table: str, batch: list[dict], newer: tuple) -> None:
+    """Insert a batch; when the database says one of the newer columns isn't there yet (its SQL not run), insert it
+    again without that column. Any other error is raised: data is never dropped for a blip (security review)."""
+    batch = list(batch)
+    for _ in range(len(newer) + 1):
+        try:
+            table_ = supabase.table(table)
+            table_.insert(batch).execute()
+            return
+        except Exception as exc:  # noqa: BLE001
+            text = str(exc)
+            gone = next((c for c in newer if c in text and batch and c in batch[0]), None)
+            if not gone:
+                raise
+            batch = [{k: v for k, v in r.items() if k != gone} for r in batch]
+    raise RuntimeError("insert kept failing")
+
+
 def _save_open(supabase, conn: dict, portfolio: dict, rows: list[dict], now: datetime) -> bool:
     """Replace this connection's open positions and note its cash. Quietly skipped until the SQL is run. True when
     they were saved (shared trades are only posted from what is open now)."""
@@ -231,11 +249,8 @@ def _save_open(supabase, conn: dict, portfolio: dict, rows: list[dict], now: dat
         rows = [{**r, "user_id": conn["user_id"], "connection_id": conn["id"], "read_at": now.isoformat()}
                 for r in rows]
         for start in range(0, len(rows), 200):
-            try:
-                supabase.table("trade_open_positions").insert(rows[start:start + 200]).execute()
-            except Exception:                       # before the insights SQL: without the newer columns
-                rows = [{k: v for k, v in r.items() if k not in ("stop_loss", "overnight_fees_usd")} for r in rows]
-                supabase.table("trade_open_positions").insert(rows[start:start + 200]).execute()
+            insert_without_missing(supabase, "trade_open_positions", rows[start:start + 200],
+                                   ("take_profit", "stop_loss", "overnight_fees_usd"))
         _update(supabase, conn["id"], cash_usd=portfolio.get("cash"), open_pnl_usd=portfolio.get("pnl"),
                 portfolio_at=now.isoformat())
         import tradelog_purpose                            # 🎫 the ticket's saved plans, and the no-purpose reminder

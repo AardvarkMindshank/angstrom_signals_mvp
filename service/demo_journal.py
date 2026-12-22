@@ -89,7 +89,7 @@ def sync(user_id: str) -> dict:
              for r in tradelog.etoro_open_positions(positions, instruments, types, keys_map)]
     db.table("demo_open_positions").delete().eq("user_id", user_id).execute()
     for start in range(0, len(opens), 200):
-        db.table("demo_open_positions").insert(opens[start:start + 200]).execute()
+        tradelog_sync.insert_without_missing(db, "demo_open_positions", opens[start:start + 200], ("take_profit",))
     db.table("demo_trade_keys").update({"journal_synced_at": now.isoformat()}).eq("user_id", user_id).execute()
     print(f"demo journal: {len(rows)} closed, {len(opens)} open", flush=True)
     return {"closed": len(rows), "open": len(opens), "at": now.isoformat()}

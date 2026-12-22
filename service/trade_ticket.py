@@ -89,9 +89,12 @@ def _account(db, uid: str, key: str) -> dict:
     from service.signals import market_of_key
 
     cols = ("asset_key,name,symbol,direction,entry_price,current_price,units,invested_usd,value_usd,pnl_usd,leverage,"
-            "stop_loss,platform,opened_at,position_id,connection_id")
+            "stop_loss,take_profit,platform,opened_at,position_id,connection_id")
     try:
-        opened = db.table("trade_open_positions").select(cols).eq("user_id", uid).execute().data or []
+        try:
+            opened = db.table("trade_open_positions").select(cols).eq("user_id", uid).execute().data or []
+        except Exception:     # noqa: BLE001  before the take-profit SQL has run
+            opened = db.table("trade_open_positions").select(cols.replace("take_profit,", "")).eq("user_id", uid).execute().data or []
         conns = db.table("trade_connections").select("id,platform,label,cash_usd,portfolio_at").eq("user_id", uid).execute().data or []
     except Exception:     # noqa: BLE001
         opened, conns = [], []
@@ -111,7 +114,7 @@ def _account(db, uid: str, key: str) -> dict:
             risk["crypto"] += loss
     holding = [{"direction": p.get("direction"), "entry": _num(p.get("entry_price")), "units": _num(p.get("units")),
                 "value": _num(p.get("value_usd")), "invested": _num(p.get("invested_usd")), "pnl": _num(p.get("pnl_usd")),
-                "stop": _num(p.get("stop_loss")), "leverage": _num(p.get("leverage")), "platform": p.get("platform"),
+                "stop": _num(p.get("stop_loss")), "target": _num(p.get("take_profit")), "leverage": _num(p.get("leverage")), "platform": p.get("platform"),
                 "opened_at": p.get("opened_at"), "position_id": p.get("position_id"), "name": p.get("name"), "symbol": p.get("symbol")}
                for p in opened if p.get("asset_key") == key]
     by_platform = {}

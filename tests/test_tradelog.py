@@ -216,3 +216,43 @@ def test_invested_by_day_keeps_open_trades_to_today():
     days = tl.invested_by_day(trips, open_positions=opened)
     assert days[1] == ("2026-01-02", 130.0, 0.0) and days[2] == ("2026-01-03", 30.0, 10.0)
     assert days[-1][0] == datetime.now(timezone.utc).date().isoformat() and days[-1][1] == 30.0
+
+
+def test_open_positions_keep_only_the_traders_take_profit():
+    """23 Dec 2026: an open position's take profit is stored; eToro's far defaults (0, or 10x away) are not."""
+    info, cls = {1001: {"symbolFull": "ETH", "instrumentTypeID": 10}}, {10: "Crypto"}
+    pos = lambda tp, buy=True: {"positionID": 1, "instrumentID": 1001, "isBuy": buy, "amount": 100.0, "openRate": 2000.0,
+                                "units": 0.05, "leverage": 1, "takeProfitRate": tp}
+    take = lambda tp, buy=True: tl.etoro_open_positions([pos(tp, buy)], info, cls)[0]["take_profit"]
+    assert take(2600.0) == 2600.0 and take(1900.0) == 1900.0      # above entry, or a smaller loss on a position in loss
+    assert take(0) is None and take(20000.0) is None             # eToro's defaults for a buy
+    assert take(1500.0, buy=False) == 1500.0 and take(0, buy=False) is None
+    assert take(9000.0) == 9000.0                                  # +350% on an unleveraged long is the trader's
+    lev = lambda tp, x, buy=True, flag=None: tl.etoro_open_positions([{**pos(tp, buy), "leverage": x,
+                                                                       **({} if flag is None else {"isNoTakeProfit": flag})}], info, cls)[0]["take_profit"]
+    assert lev(6000.0, 5) is None and lev(4000.0, 10) is None and lev(1000.0, 20, buy=False) is None   # far defaults
+    assert lev(2400.0, 5) == 2400.0 and lev(1900.0, 20, buy=False) == 1900.0
+    assert lev(2400.0, 1, flag=True) is None and lev(20000.0, 1, flag=False) == 20000.0       # eToro's own flag decides
+
+
+def test_insert_drops_only_a_column_the_database_says_is_missing():
+    import tradelog_sync as ts
+
+    class T:
+        def __init__(self, errs, seen): self.errs, self.seen = errs, seen
+        def insert(self, b): self.b = b; return self
+        def execute(self):
+            self.seen.append(sorted(self.b[0]))
+            if self.errs: raise Exception(self.errs.pop(0))
+    class DB:
+        def __init__(self, errs): self.errs, self.seen = errs, []
+        def table(self, _): return T(self.errs, self.seen)
+    db = DB(["Could not find the 'take_profit' column of 'x' in the schema cache"])
+    ts.insert_without_missing(db, "x", [{"a": 1, "take_profit": 2, "stop_loss": 3}], ("take_profit", "stop_loss"))
+    assert db.seen == [["a", "stop_loss", "take_profit"], ["a", "stop_loss"]]
+    db = DB(["timeout"])
+    try:
+        ts.insert_without_missing(db, "x", [{"a": 1, "take_profit": 2}], ("take_profit",)); raised = False
+    except Exception:
+        raised = True
+    assert raised and db.seen == [["a", "take_profit"]]

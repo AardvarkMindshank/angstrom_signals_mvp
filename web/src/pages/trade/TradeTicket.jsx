@@ -437,9 +437,10 @@ const word = (v) => (v == null ? "" : v >= 60 ? T("strong") : v >= 20 ? T("firm"
 // ⏳ While the ticket loads (Angus, 23 Dec 2026: "Loading…" for a long time looked stuck): the server's own steps, in
 // its order, each shown for as long as it took on this device's last load (service/trade_ticket.py context timings),
 // with the seconds counting.
-const LOAD_STEPS = [["ladder", "Reading today's prices and the price ladder"], ["chart", "Reading a year of daily prices"],
-  ["account", "Reading your positions and cash"], ["names", "Checking your platforms"], ["demo", "Reading your eToro demo account"],
-  ["held", "Drawing the chart since your first entry"], ["events", "Checking for earnings and market events"]];
+// each label is a T("…") call made when shown, so the translation check sees it (and the language in use applies)
+const LOAD_STEPS = [["ladder", () => T("Reading today's prices and the price ladder")], ["chart", () => T("Reading a year of daily prices")],
+  ["account", () => T("Reading your positions and cash")], ["names", () => T("Checking your platforms")], ["demo", () => T("Reading your eToro demo account")],
+  ["held", () => T("Drawing the chart since your first entry")], ["events", () => T("Checking for earnings and market events")]];
 export function TicketLoading({ from }) {
   const [ms, setMs] = useState(0);
   useEffect(() => { const t0 = Date.now(), id = setInterval(() => setMs(Date.now() - t0), 250); return () => clearInterval(id); }, []);
@@ -449,7 +450,7 @@ export function TicketLoading({ from }) {
   let acc = 0, at = LOAD_STEPS.length - 1;
   for (let i = k0; i < LOAD_STEPS.length; i++) { acc += Math.max(400, Number(last[LOAD_STEPS[i][0]]) || 1200); if (ms < acc) { at = i; break; } }
   return <div className="empty tk-loading" style={{ height: 300 }} role="status" aria-live="polite">
-    <span className="spin" aria-hidden="true" /> {T(LOAD_STEPS[at][1])}… <span className="m">{T("{n} s", { n: Math.floor(ms / 1000) })}</span></div>;
+    <span className="spin" aria-hidden="true" /> {LOAD_STEPS[at][1]()}… <span className="m">{T("{n} s", { n: Math.floor(ms / 1000) })}</span></div>;
 }
 
 export default function TradeTicket({ assetKey, view: askedView }) {

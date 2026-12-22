@@ -277,6 +277,20 @@ def real_target(entry: float | None, target: float | None, is_long: bool) -> boo
     return 0 < gain <= 2.0
 
 
+def open_target(entry: float | None, target: float | None, is_long: bool, leverage: float = 1, no_tp=None) -> bool:
+    """True when an open position's take profit was set by the trader. eToro's own "no take profit" flag decides
+    when the payload has one. Otherwise only eToro's far defaults are left out: 0, or a gain of 5 times the money
+    put in or more (judged with leverage, as the default sits that much closer in price on a leveraged position;
+    security review). Unlike a closed trade's, it may sit on the loss side (a position in loss set to close at a
+    smaller loss)."""
+    if no_tp is True or not entry or not target or target <= 0:
+        return False
+    if no_tp is False:
+        return True
+    gain = ((target - entry) if is_long else (entry - target)) / entry * max(leverage or 1, 1)
+    return gain < 5
+
+
 def exit_facts(first: dict, last: dict, invested: float, net: float) -> dict:
     """Stop loss, take profit and trailing stop set on a trade, how it ended, and its result in R (multiples of
     the money at risk at the stop loss).
@@ -426,6 +440,10 @@ def etoro_open_positions(positions: list[dict], instruments: dict[int, dict] | N
                                                                   _num(p.get("leverage")) or 1, p.get("isBuy") is not False)
                           else None),
             "overnight_fees_usd": _num(p.get("totalFees")),
+            # the trader's own take profit (23 Dec 2026); eToro's default sits ten times or more away
+            "take_profit": (_num(p.get("takeProfitRate")) if open_target(
+                _num(p.get("openRate")), _num(p.get("takeProfitRate")), p.get("isBuy") is not False, _num(p.get("leverage")) or 1,
+                next((p[k] for k in ("isNoTakeProfit", "IsNoTakeProfit") if isinstance(p.get(k), bool)), None)) else None),
         })
     out.sort(key=lambda r: -(r["value_usd"] or 0))
     return out
