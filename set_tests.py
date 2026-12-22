@@ -1023,6 +1023,7 @@ def main(argv) -> int:
             raw = p.read_bytes()
             stamps.add(json.loads(gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw).get("code"))
         price_files = [p for sub in ("research_1d", "prices_equity", "research_1h") for p in (Path(data_dir) / sub).glob("*.csv.gz")]
+        price_files += [p for p in (Path(data_dir) / n for n in ("coin_list.json", "IRX.csv.gz")) if p.exists()]
         now = {"cards": SC.freeze(cards)["sha256"], "code": _code_hash(),
                "kappa": _hash_files([kappa_file]) if k_ok else None,
                "answers": _hash_files(answer_files), "prices": _hash_files(price_files)}
