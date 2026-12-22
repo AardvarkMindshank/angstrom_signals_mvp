@@ -99,18 +99,77 @@ def _cluster(cluster: str, result: dict, members: list[str], horizon: str) -> di
     }
 
 
-def stored_context(frame: pd.DataFrame, kind: str, now: datetime | None = None, asset_id: str = "dashboard"):
-    """(engine context, start of the last finished daily bar) for stored daily bars with indicators: what the
-    dashboard reads. Every Group or Set evaluated through it sees exactly the dashboard's numbers."""
-    from signal_library import DataContext
+def finished_bars(frame: pd.DataFrame | None, kind: str) -> pd.DataFrame | None:
+    """The frame cut at its last finished daily bar (a benchmark's unfinished day would change the answers' cache key
+    at every price refresh; QA, 22 Dec 2026)."""
+    if frame is None or not len(frame):
+        return frame
+    pos = v2.last_completed_position(frame.index, kind)
+    return None if pos is None else frame.iloc[: pos + 1]
 
+
+def stored_context(frame: pd.DataFrame, kind: str, now: datetime | None = None, asset_id: str = "dashboard",
+                   others=None):
+    """(engine context, start of the last finished daily bar) for stored daily bars with indicators: what the
+    dashboard reads. Every Group or Set evaluated through it sees exactly the dashboard's numbers.
+    others(engine_kind, asset_id, timeframe) loads another asset's candles (a benchmark, e.g. for relative strength);
+    without it another asset is "not available", never this asset's own bars (22 Dec 2026: relative strength was
+    comparing an asset with itself and always read Mixed)."""
     pos = v2.last_completed_position(frame.index, kind, now)
     done = frame.iloc[: pos + 1]
     loaded = {"frame": done.assign(forming=False), "session": None, "source": "stored"}
-    ctx = DataContext(_engine_kind(kind), asset_id, candle_loader=lambda k, a, tf: loaded if tf == "1D" else
-                      {"error": f"Stored bars are daily; {tf} is not stored."},
-                      now=pd.Timestamp(done.index[-1]) + pd.Timedelta(days=3))
+
+    def load(k, a, tf):
+        if a != asset_id:
+            if others is None:
+                return {"error": f"No stored bars for {a} here."}
+            return others(k, a, tf)
+        return loaded if tf == "1D" else {"error": f"Stored bars are daily; {tf} is not stored."}
+
+    ctx = _StoredContext(_engine_kind(kind), asset_id, candle_loader=load,
+                         now=pd.Timestamp(done.index[-1]) + pd.Timedelta(days=3))
     return ctx, pd.Timestamp(done.index[-1])
+
+
+def _stored_context_class():
+    from signal_library import DataContext
+
+    class StoredContext(DataContext):
+        """The engine keeps answers for 15 minutes, keyed on the asset's own prices. Relative strength also reads its
+        benchmark, and a context may or may not be given one, so the key here also holds the benchmark's newest daily
+        close (or that there is none): an answer worked out without the benchmark is never reused with it, or the
+        other way round, and a new benchmark close gives a new answer (QA, 22 Dec 2026)."""
+
+        def fingerprint(self, requires, timeframe):
+            base = super().fingerprint(requires, timeframe)
+            if "candles" not in requires or timeframe != "1D":
+                return base
+            from signal_library.signals_trend import _market, benchmark_id
+
+            try:
+                bench = benchmark_id(self, _market(self))
+            except Exception:
+                bench = None
+            if bench is None:
+                return base
+            got = self.candles_of(bench, "1D")
+            frame = got.get("frame")
+            if frame is None or not len(frame):
+                return f"{base}|bench:none"
+            return f"{base}|bench:{bench}:{len(frame)}:{frame.index[-1]}:{float(frame['close'].iloc[-1])}"
+    return StoredContext
+
+
+class _Lazy:
+    cls = None
+
+    def __call__(self, *args, **kwargs):
+        if _Lazy.cls is None:
+            _Lazy.cls = _stored_context_class()
+        return _Lazy.cls(*args, **kwargs)
+
+
+_StoredContext = _Lazy()
 
 
 # 13 Dec 2026 (group 4): each answer from the one signal that owns it (Regime evidence was split up)

@@ -48,7 +48,7 @@ def _own(db, uid: str, kind: str) -> list[dict]:
     return [c for c in (saved or []) if c.get("kind") == kind and c.get("owner_id") == uid]
 
 
-def _group_values(doc: dict, frame, kind: str, aid: str, dates: list[str]) -> list:
+def _group_values(doc: dict, frame, kind: str, aid: str, dates: list[str], others: dict | None = None) -> list:
     """The Group's score (−100..+100) at each day's close, or None where it can't be worked out."""
     import pandas as pd
     import set_history
@@ -57,7 +57,7 @@ def _group_values(doc: dict, frame, kind: str, aid: str, dates: list[str]) -> li
     out = []
     for day in dates:
         try:
-            ctx, _last = set_history.context_at(frame, kind, pd.Timestamp(day, tz="UTC"), aid)
+            ctx, _last = set_history.context_at(frame, kind, pd.Timestamp(day, tz="UTC"), aid, others=others)
             from signal_groups import settings as st
             res = evaluate_group(st.plain_for(doc, "group", ctx), ctx)
             value = ((res.get("score") or {}).get("value"))
@@ -116,12 +116,17 @@ def build(db, uid: str, kind: str, aid: str) -> dict:
              "values": [None if v is None else round(v, 1) for v in r["values"]]} for r in matrix["rows"]]
 
     groups = _own(db, uid, "group")
+    bench = {}                                   # relative strength's benchmark, loaded once if a Group reads it
+    if any("strength.relative" in str(c["versions"][-1]["body"]) for c in groups[:GROUPS_MAX]):
+        bench = {i: f for (k, i), f in set_history.subject_frames(
+            {"groups": [], "members": [{"ref": {"id": "strength.relative"}}]}, kind, aid,
+            lambda k, i: _stored_frame(db, k, i)).items()}
     for c in groups[:GROUPS_MAX]:
         doc = c["versions"][-1]["body"]
         if doc.get("score") is None:
             continue
         rows.append({"id": f"group:{c['id']}", "kind": "group", "name": c.get("name") or doc.get("name") or "",
-                     "values": _group_values(doc, frame, kind, aid, dates)})
+                     "values": _group_values(doc, frame, kind, aid, dates, bench)})
 
     sets = _own(db, uid, "set")
     for c in sets[:SETS_MAX]:

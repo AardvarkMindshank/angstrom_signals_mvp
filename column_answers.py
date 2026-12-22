@@ -37,7 +37,10 @@ def def_hash(doc: dict, chart: str | None = None, direction: str = "long") -> st
     if isinstance(doc, dict) and st.has_settings(doc, "set"):
         payload = {"doc": doc, "chart": chart or st.charts_of(doc)[0], "direction": direction,
                    "settle": st.SETTLE_VERSION}
-    return hashlib.sha256(json.dumps(payload, sort_keys=True, default=str).encode()).hexdigest()[:24]
+    text = json.dumps(payload, sort_keys=True, default=str)
+    if "strength.relative" in text:     # saved before 22 Dec 2026 relative strength compared an asset with itself
+        text = json.dumps({"doc": payload, "relative_strength": 2}, sort_keys=True, default=str)
+    return hashlib.sha256(text.encode()).hexdigest()[:24]
 
 
 def timeframes(doc: dict) -> list[str]:

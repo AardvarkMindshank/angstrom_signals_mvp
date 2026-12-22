@@ -1,0 +1,70 @@
+# The Set tests, step 1 (set_tests_answers.py): every tested Set's daily answers (crypto and shares) and crypto 4-hour
+# answers over the history before the hold-out. Labels only, no outcomes. Runs by hand; the answers go to the reports
+# branch (set_tests/answers/<time>).
+name: set-tests-answers
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  answers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        job: [daily-crypto, daily-shares, h4]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
+        with:
+          python-version: "3.11"
+      - name: Daily data
+        run: |
+          pip install -q -r requirements.txt yfinance
+          git fetch -q origin reports
+          mkdir -p data_in/research_1d data_in/prices_equity data_in/research_1h
+          git archive origin/reports research_prices/2026-12-21_1618/1d | tar -x -C data_in && mv data_in/research_prices/2026-12-21_1618/1d/* data_in/research_1d/
+          git archive origin/reports data/prices_equity | tar -x -C data_in && mv data_in/data/prices_equity/* data_in/prices_equity/
+          python - <<'PY'
+          import yfinance as yf, pandas as pd
+          d = yf.download("SPY", start="1993-01-29", end="2024-10-30", auto_adjust=False, progress=False)
+          if isinstance(d.columns, pd.MultiIndex): d.columns = d.columns.get_level_values(0)
+          d = d.rename(columns=str.lower)[["open", "high", "low", "close", "volume"]]
+          d = d[d.index < "2024-10-30"]; d.index.name = "date"; d.to_csv("data_in/SPY.csv.gz"); print("SPY rows", len(d))
+          PY
+      - name: Hourly data (research prices run 50838315900)
+        if: matrix.job == 'h4'
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4
+        with:
+          name: research-prices-1h
+          path: h1
+          run-id: 50838315900
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Answers
+        run: |
+          if [ "${{ matrix.job }}" = "h4" ]; then mv h1/1h/* data_in/research_1h/; python set_tests_answers.py h4 ${{ matrix.shard }} 10 data_in part.json;
+          elif [ "${{ matrix.job }}" = "daily-crypto" ]; then python set_tests_answers.py daily crypto ${{ matrix.shard }} 10 data_in part.json;
+          else python set_tests_answers.py daily shares ${{ matrix.shard }} 10 data_in part.json; fi
+          gzip -9 part.json && mv part.json.gz part_${{ matrix.job }}_${{ matrix.shard }}.json.gz
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
+        with:
+          name: part_${{ matrix.job }}_${{ matrix.shard }}
+          path: part_${{ matrix.job }}_${{ matrix.shard }}.json.gz
+  save:
+    needs: answers
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4
+        with:
+          path: parts
+          merge-multiple: true
+      - name: Save to reports branch
+        run: |
+          ls parts | wc -l
+          bash .github/scripts/save_to_reports.sh "set_tests/answers/$(date -u +%Y-%m-%d_%H%M)" parts/*.json.gz

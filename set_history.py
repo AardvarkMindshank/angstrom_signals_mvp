@@ -28,8 +28,10 @@ def _with_weekly(ctx, done: pd.DataFrame):
     """Weekly candles built from the finished days (Monday to Sunday), so weekly members answer too."""
     loader = ctx._candle_loader
 
+    own = ctx.asset_id
+
     def load(kind, asset, tf):
-        if tf != "1W":
+        if tf != "1W" or asset != own:              # another asset's weeks are never this asset's (22 Dec 2026)
             return loader(kind, asset, tf)
         from scoring import calculate_indicators
 
@@ -50,13 +52,28 @@ def _with_weekly(ctx, done: pd.DataFrame):
     return ctx
 
 
-def context_at(frame: pd.DataFrame, kind: str, day: pd.Timestamp, asset_id: str, history=None):
+def context_at(frame: pd.DataFrame, kind: str, day: pd.Timestamp, asset_id: str, history=None, others=None):
     """The engine context at the close of `day` (its bar is finished, nothing later is seen). history: saved daily
-    positioning for studies (study_history.SavedHistory), cut at the same day; asset_id is then its saved symbol."""
+    positioning for studies (study_history.SavedHistory), cut at the same day; asset_id is then its saved symbol.
+    others: {asset id: daily frame with indicators}, e.g. the benchmark for relative strength ("SPY", "bitcoin" or
+    "BTC-USD"), each cut at the same day so nothing later is seen."""
     now = pd.Timestamp(day) + pd.Timedelta(days=1, minutes=10)
     if now.tzinfo is None:
         now = now.tz_localize("UTC")
-    ctx, last = gr.stored_context(frame.loc[:pd.Timestamp(day)], kind, now, asset_id=asset_id)
+
+    def other(_k, a, tf):
+        f = (others or {}).get(a)
+        if f is None or tf != "1D":
+            return {"error": f"No saved daily history for {a}."}
+        cut = pd.Timestamp(day)
+        if f.index.tz is None and cut.tzinfo is not None:
+            cut = cut.tz_localize(None)
+        elif f.index.tz is not None and cut.tzinfo is None:
+            cut = cut.tz_localize(f.index.tz)
+        f = f.loc[:cut]
+        return {"frame": f.assign(forming=False), "session": None, "source": "stored"} if len(f) else {"error": "none"}
+
+    ctx, last = gr.stored_context(frame.loc[:pd.Timestamp(day)], kind, now, asset_id=asset_id, others=other)
     if history is not None:
         ctx._derivatives_loader = history.derivatives_at(asset_id, last)
     done = frame.loc[:last]
@@ -65,7 +82,7 @@ def context_at(frame: pd.DataFrame, kind: str, day: pd.Timestamp, asset_id: str,
 
 def daily_answers(doc: dict, frame: pd.DataFrame, kind: str, asset_id: str, *, start=None,
                   subjects: dict | None = None, warmup: int = 60, history=None,
-                  direction: str = "long") -> list[tuple[str, str]]:
+                  direction: str = "long", others: dict | None = None) -> list[tuple[str, str]]:
     """[(YYYY-MM-DD, answer)] for every finished day from `start` (default: after `warmup` bars).
     frame: daily bars with indicators (scoring.calculate_indicators). subjects: (kind, id) -> such a frame, for
     lines pinned to another asset."""
@@ -73,6 +90,8 @@ def daily_answers(doc: dict, frame: pd.DataFrame, kind: str, asset_id: str, *, s
     import signal_groups as sg
 
     subjects = subjects or {}
+    if others is None:              # a benchmark among the subjects (subject_frames) is read by relative strength
+        others = {i: f for (k, i), f in subjects.items() if k == kind and i != asset_id}
     doc = sg.settings.plain_for_asset(doc, "set", kind, asset_id, direction=direction)   # default chart (19 Dec 2026)
     index = frame.index
     first = index[min(warmup, len(index) - 1)] if start is None else pd.Timestamp(start)
@@ -86,14 +105,14 @@ def daily_answers(doc: dict, frame: pd.DataFrame, kind: str, asset_id: str, *, s
             other = subjects.get((k, i))
             if other is None:
                 raise ValueError(t('No saved daily history for {i}.', i=i))
-            return context_at(other, k, day, i)[0]
+            return context_at(other, k, day, i, others=others if k == kind else None)[0]
         return subject
 
     def earlier(day):
-        return context_at(frame, kind, day, asset_id, history)[0], subject_at(day)
+        return context_at(frame, kind, day, asset_id, history, others)[0], subject_at(day)
 
     for day in index[index >= first]:
-        ctx, last = context_at(frame, kind, day, asset_id, history)
+        ctx, last = context_at(frame, kind, day, asset_id, history, others)
         if pd.Timestamp(last) != pd.Timestamp(day):
             continue
         if len(cache) > 64:
@@ -210,6 +229,31 @@ def subjects_of(doc: dict) -> list[tuple[str, str]]:
     return out
 
 
+def subject_frames(doc: dict, kind: str, asset_id: str, frames) -> dict:
+    """{(kind, id): daily frame} for the Set's pinned lines, plus the asset's benchmark (SPY or Bitcoin) when a line
+    reads relative strength, so it is measured against the benchmark and not read as Unknown (22 Dec 2026)."""
+    import json as _json
+    from types import SimpleNamespace
+
+    wanted = list(subjects_of(doc))
+    if "strength.relative" in _json.dumps(doc, default=str):
+        from signal_library.signals_trend import _market, benchmark_id
+
+        probe = SimpleNamespace(kind=kind, asset_id=asset_id)
+        bench = benchmark_id(probe, _market(probe))
+        if bench and (kind, bench) not in wanted:
+            wanted.append((kind, bench))
+    out = {}
+    for sk, sid in wanted:
+        try:
+            f = frames(sk, sid)
+        except Exception:
+            f = None
+        if f is not None:
+            out[(sk, sid)] = f
+    return out
+
+
 def bring_up_to_date(doc: dict, frame: pd.DataFrame, kind: str, asset_id: str, stored: dict | None,
                      subjects: dict | None = None) -> tuple[list, bool]:
     """(spans through the frame's last day, changed?). Only days after the stored ones are worked out."""
@@ -292,11 +336,7 @@ def history_for(supabase, doc: dict, kind: str, asset_id: str, frames=full_daily
         return None
     h, key = def_hash(doc), asset_key(kind, asset_id)
     stored = load(supabase, [h], [key]).get((h, key))
-    subjects = {}
-    for sk, sid in subjects_of(doc):
-        other = frames(sk, sid)
-        if other is not None:
-            subjects[(sk, sid)] = other
+    subjects = subject_frames(doc, kind, asset_id, frames)
     span_list, changed = bring_up_to_date(doc, frame, kind, asset_id, stored, subjects)
     if changed:
         save(supabase, h, key, span_list)
@@ -315,8 +355,7 @@ def recent_spans(supabase, doc: dict, kind: str, asset_id: str, start, frames=fu
     start = pd.Timestamp(start)
     if start.tzinfo is None and frame.index.tz is not None:
         start = start.tz_localize(frame.index.tz)
-    subjects = {(sk, sid): frames(sk, sid) for sk, sid in subjects_of(doc)}
-    subjects = {k: v for k, v in subjects.items() if v is not None}
+    subjects = subject_frames(doc, kind, asset_id, frames)
     h, key = def_hash(doc), asset_key(kind, asset_id)
     stored = load(supabase, [h], [key]).get((h, key))
     if stored:
@@ -423,8 +462,7 @@ def quick_rows(supabase, doc: dict, assets: list[tuple[str, str, str]], progress
             if frame is None or frame.empty:
                 rows.append(row)
                 continue
-            subjects = {(sk, sid): frames(sk, sid) for sk, sid in subjects_of(doc)}
-            subjects = {k: v for k, v in subjects.items() if v is not None}
+            subjects = subject_frames(doc, kind, asset_id, frames)
             if (h, key) in stored:
                 row["spans"], changed = bring_up_to_date(doc, frame, kind, asset_id, stored[(h, key)], subjects)
                 if changed:
@@ -452,8 +490,7 @@ def complete_row(supabase, doc: dict, strip: dict, frames=full_daily) -> str | N
         try:
             frame = frames(row["kind"], row["id"])
             if frame is not None and not frame.empty:
-                subjects = {(sk, sid): frames(sk, sid) for sk, sid in subjects_of(doc)}
-                subjects = {k: v for k, v in subjects.items() if v is not None}
+                subjects = subject_frames(doc, row["kind"], row["id"], frames)
                 start = frame.index[-1] - pd.Timedelta(days=QUICK_DAYS)
                 row["spans"] = spans(daily_answers(doc, frame, row["kind"], row["id"], start=start, subjects=subjects))
                 row["full"], row["years"] = False, 1
@@ -480,8 +517,7 @@ def complete_row(supabase, doc: dict, strip: dict, frames=full_daily) -> str | N
             older_frame = frame[frame.index < first]
             start = max(frame.index[-1] - pd.Timedelta(days=365 * nxt + 35),
                         frame.index[min(60, len(frame.index) - 1)])    # daily_answers' warm-up, as a whole history
-            subjects = {(sk, sid): frames(sk, sid) for sk, sid in subjects_of(doc)}
-            subjects = {k: v for k, v in subjects.items() if v is not None}
+            subjects = subject_frames(doc, row["kind"], row["id"], frames)
             older = []
             if len(older_frame) and older_frame.index[-1] >= start:
                 older = daily_answers(doc, older_frame, row["kind"], row["id"], start=start, subjects=subjects)

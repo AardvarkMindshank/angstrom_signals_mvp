@@ -256,11 +256,35 @@ def price_alerts_for(db, uid: str, kind: str) -> dict:
 
 # ---------------------------------------------------------------------------------------------------------- the rows
 
+def _others(db):
+    """Another asset's stored daily bars for a context (a benchmark: SPY for shares, Bitcoin for coins), loaded once per
+    request: relative strength reads its benchmark through it (22 Dec 2026)."""
+    import market_store as ms
+    from scoring import calculate_indicators
+    memo: dict = {}
+
+    def load(engine_kind, asset_id, timeframe):
+        if timeframe != "1D":
+            return {"error": f"Stored bars are daily; {timeframe} is not stored."}
+        if (engine_kind, asset_id) not in memo:
+            kind = "Crypto" if engine_kind == "crypto" else "Stock"
+            key = ms.asset_market_key(kind, asset_id)
+            from group_readings import finished_bars
+            frame = finished_bars(ms.frame_from_row(ms.load_shared_market(db, [key]).get(key)), engine_kind)
+            memo[(engine_kind, asset_id)] = ({"frame": calculate_indicators(frame).assign(forming=False), "session": None,
+                                              "source": "stored"} if frame is not None and len(frame) >= 15
+                                             else {"error": f"No stored daily bars for {asset_id}."})
+        return memo[(engine_kind, asset_id)]
+    return load
+
+
 def _subject(db):
     """A Set line pinned to another asset (for example Bitcoin): that asset's stored daily bars."""
     import market_store as ms
     from group_readings import stored_context
     from scoring import calculate_indicators
+
+    others = _others(db)
 
     def ctx(engine_kind, subject_id):
         kind = "Crypto" if engine_kind == "crypto" else "Stock"
@@ -268,7 +292,7 @@ def _subject(db):
         frame = ms.frame_from_row(ms.load_shared_market(db, [key]).get(key))
         if frame is None or len(frame) < 15:
             raise ValueError(i18n.t("No stored daily bars for {subject_id}.", subject_id=subject_id))
-        return stored_context(calculate_indicators(frame), kind, asset_id=subject_id)[0]
+        return stored_context(calculate_indicators(frame), kind, asset_id=subject_id, others=others)[0]
     return ctx
 
 
@@ -326,6 +350,7 @@ def rows_for(db, kind: str, watch: dict, specs: list[dict], fview: dict | None, 
         (lambda: column_answers.load(db, sorted({column_answers.def_hash(c["doc"]) for c in later}),
                                      [f"{engine}:{a if kind == 'Crypto' else str(a).upper()}" for a in watch]) if later else {}, {}))
     subject = _subject(db)
+    others = _others(db)
     hour = datetime.now(timezone.utc).strftime("%Y-%m-%d %H")
     # 📈 The price line over the last 24 hours (crypto) or the latest session (shares), as on Snapshot, for a
     # watchlist-sized list (11 Dec 2026: the table only had the 30-day line). Kept 5 minutes, fetched side by side.
@@ -396,7 +421,7 @@ def rows_for(db, kind: str, watch: dict, specs: list[dict], fview: dict | None, 
                 hit = _cells.get((key, fp, stamp))
                 if hit is None:
                     try:
-                        ctx, last = stored_context(calculate_indicators(frame), kind, asset_id=aid)
+                        ctx, last = stored_context(calculate_indicators(frame), kind, asset_id=aid, others=others)
                         as_of = f"{last:%-d %b %Y}"
                         hit = tc.evaluate(specs, ctx, subject_context=subject, as_of=as_of)
                     except Exception as exc:

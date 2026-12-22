@@ -183,6 +183,7 @@ class Readings:
     def __init__(self, frame_of):
         self.frame_of = frame_of          # (kind "crypto" | "equity", id) -> stored frame or None
         self._ctx: dict = {}
+        self._bench: dict = {}            # benchmarks with indicators, worked out once per pass
 
     def context(self, kind: str, asset_id: str):
         key = (kind, asset_id)
@@ -193,8 +194,19 @@ class Readings:
                 from group_readings import stored_context
                 from scoring import calculate_indicators
 
+                def others(engine_kind, other, tf):        # a benchmark (relative strength), 22 Dec 2026
+                    if tf != "1D":
+                        return {"error": f"Stored bars are daily; {tf} is not stored."}
+                    if (engine_kind, other) not in self._bench:
+                        from group_readings import finished_bars
+                        f = finished_bars(self.frame_of(engine_kind, other), engine_kind)
+                        self._bench[(engine_kind, other)] = (
+                            {"frame": calculate_indicators(f).assign(forming=False), "session": None, "source": "stored"}
+                            if f is not None and len(f) >= 15 else {"error": f"No stored daily bars for {other}."})
+                    return self._bench[(engine_kind, other)]
+
                 try:
-                    self._ctx[key] = stored_context(calculate_indicators(frame), kind, asset_id=asset_id)
+                    self._ctx[key] = stored_context(calculate_indicators(frame), kind, asset_id=asset_id, others=others)
                 except Exception as exc:
                     print(f"Built-in alerts: could not read {kind}:{asset_id}: {str(exc)[:120]}")
         return self._ctx[key]

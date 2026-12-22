@@ -469,6 +469,7 @@ def run_background_checks() -> None:
 
     price_catalog = dict(catalog)
     price_catalog.update({("Stock", t): n for t, n in INDEX_FUNDS.items() if ("Stock", t) not in price_catalog})
+    price_catalog.setdefault(("Crypto", "bitcoin"), "Bitcoin")      # relative strength's benchmark for coins (22 Dec 2026)
     import price_alerts      # 🔔 every asset with an active price alert is priced on every pass (20 Dec 2026)
     active_price_alerts = price_alerts.load_active(supabase)
     price_catalog.update({k: v for k, v in price_alerts.catalog_of(active_price_alerts).items() if k not in price_catalog})
