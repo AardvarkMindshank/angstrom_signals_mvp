@@ -167,8 +167,10 @@ class Asset:
         entry, exit_ = self.open[i + 1], self.close[j]
         if not (entry > 0 and exit_ > 0):
             return None
-        r = sign * (exit_ / entry - 1) - self.cost[i + 1] - self.exit_cost[j]
         a = self.atr_pct[i]
+        if self.market == "shares" and a == a and a < SC.ATR_FLOOR:
+            return None                                  # stale prices (set_claims.ATR_FLOOR)
+        r = sign * (exit_ / entry - 1) - self.cost[i + 1] - self.exit_cost[j]
         return float(r), float(a) if a == a and a > 0 else float("nan"), self.f.index[j]
 
 
@@ -421,7 +423,8 @@ def summarise(card: dict, rows: list, kappa: float, confirm: bool = False, spell
     setr = df[df.side == "set"].copy()
     cmp_ = df[df.side != "set"]
     if setr.empty or cmp_.empty:
-        return {"id": card["id"], "status": "no comparison", "n_set": int(len(setr)), "n_cmp": int(len(cmp_))}
+        return {"id": card["id"], "status": "not enough data", "why": "no comparison trades",
+                "n_set": int(len(setr)), "n_cmp": int(len(cmp_))}
     s = card["set"]
     if s == "pv:B6":                     # each return over the pool's average that window, in the asset's daily moves
         pool = df.groupby("t")["r"].mean()
@@ -431,8 +434,9 @@ def summarise(card: dict, rows: list, kappa: float, confirm: bool = False, spell
         mean_no = cmp_.groupby("t")["x"].mean()
         setr["base"] = setr["t"].map(mean_no)
     elif s in ("pv:C1", "pv:C2"):                               # same asset, same condition, same year
-        base = cmp_.assign(year=cmp_.t.dt.year).groupby(["asset", "year", "cond"])["x"].mean()
-        setr["base"] = [base.get((r.asset, r.t.year, r.cond), np.nan) for r in setr.itertuples()]
+        # the same date and condition across every eligible asset: known at the signal (quant review, 22 Dec 2026)
+        base = cmp_.groupby(["t", "cond"])["x"].mean()
+        setr["base"] = [base.get((r.t, r.cond), np.nan) for r in setr.itertuples()]
     else:                    # C3, E3: the No episodes of the same asset and year (pooled over assets if none)
         cy = cmp_.assign(year=cmp_.t.dt.year)
         own, pooled = cy.groupby(["asset", "year"])["x"].mean(), cy.groupby("year")["x"].mean()
@@ -446,9 +450,14 @@ def summarise(card: dict, rows: list, kappa: float, confirm: bool = False, spell
     b = test(setr["r"].to_numpy(), w, setr["t"].to_numpy(), hd, kappa)
     cb = test(cmp_["r"].to_numpy(), (1.0 / cmp_["atr"]).to_numpy() if atr_based else np.ones(len(cmp_)),
               cmp_["t"].to_numpy(), hd, kappa)
-    return _verdict(card, setr, edge, b, confirm, n_cmp=len(cmp_), spells=spells,
-                    extra={"_trades": df[["t", "exit", "asset", "side", "cond", "r", "atr"]],
-                           "B_comparison": cb.get("estimate")})
+    res = _verdict(card, setr, edge, b, confirm, n_cmp=len(cmp_), spells=spells,
+                   extra={"_trades": df[["t", "exit", "asset", "side", "cond", "r", "atr"]],
+                          "B_comparison": cb.get("estimate")})
+    need = SC.MIN_EPISODES_CONFIRM if confirm else SC.MIN_EPISODES
+    if s in ("pv:C3", "pv:E3") and len(cmp_) < need:          # set_claims.COMPARISON_MIN
+        res["status"] = "not enough data"
+        res["why"] = "; ".join(x for x in (res["why"], f"{len(cmp_)} comparison episodes, fewer than {need}") if x)
+    return res
 
 
 # ------------------------------------------------------------------------------------------------- 4-hour prices
@@ -513,13 +522,13 @@ def run_b2_h4(card: dict, answers: dict, h4: dict, window: tuple, kappa: float, 
             if x == "y" and (months is None or _eligible("crypto", months, name, t, card["direction"])):
                 got = a.trade(t, card["horizon"], sign, hi)
                 if got:
-                    rows.append((t, name, got[0], got[1], f"set|{t.hour}|{t:%Y-%m}", got[2]))
+                    rows.append((t, name, got[0], got[1], "set|", got[2]))
         for t in ltk.index[(ltk == "y") & (ltk.index >= lo) & (ltk.index <= hi)]:   # entries where B1 reads Yes
             if months is not None and not _eligible("crypto", months, name, t, card["direction"]):
                 continue
             got = a.trade(t, card["horizon"], sign, hi)
             if got:
-                rows.append((t, name, got[0], got[1], f"cmp|{t.hour}|{t:%Y-%m}", got[2]))
+                rows.append((t, name, got[0], got[1], "cmp|", got[2]))
     if not rows:
         return {"id": card["id"], "status": "no trades"}
     df = pd.DataFrame(rows, columns=["t", "asset", "r", "atr", "side", "exit"])
@@ -527,8 +536,8 @@ def run_b2_h4(card: dict, answers: dict, h4: dict, window: tuple, kappa: float, 
     df["side"] = df.side.str.partition("|")[0]
     df["x"] = df["r"] / df["atr"]
     setr, cmp_ = df[df.side == "set"].copy(), df[df.side == "cmp"]
-    base = cmp_.groupby(["asset", "cond"])["x"].mean()
-    setr["excess"] = [r.x - base.get((r.asset, r.cond), np.nan) for r in setr.itertuples()]
+    base = cmp_.groupby("t")["x"].mean()            # every B1-Yes coin at the same 4-hour close
+    setr["excess"] = setr["x"] - setr["t"].map(base)
     setr = setr.dropna(subset=["excess"])
     hd = math.ceil(card["horizon"] * 4 / 24)
     edge = test(setr["excess"], np.ones(len(setr)), setr["t"].to_numpy(), hd, kappa)
@@ -1008,7 +1017,11 @@ def load_kappa(path: str | None) -> dict:
     """{market: kappa} from control_merge's kappa.json (1.0 for a market it lacks, and with no file)."""
     if not path or not Path(path).exists():
         return {}
-    return {m: float(v["kappa"]) for m, v in json.loads(Path(path).read_text()).items()}
+    got = json.loads(Path(path).read_text())
+    out = {m: float(v["kappa"]) for m, v in got.items()}
+    if out and any(v.get("cards_run", 0) < 6 * 20 for v in got.values()):   # few cards behind a market's kappa:
+        out = {m: max(out.values()) for m in out}                          # use the larger (quant review)
+    return out
 
 
 def load_rf(data: Path) -> pd.Series | None:
@@ -1065,7 +1078,8 @@ def main(argv) -> int:
     data = Path(data_dir)
     answers = load_answers(answers_dir)
     months = list_months(data)
-    prices = {m: {k: Asset(k, m, f) for k, f in load_prices(m, data).items() if len(f) > 60}
+    prices = {m: {k: Asset(k, m, f) for k, f in load_prices(m, data).items() if len(f) > 60
+                  and not (m == "shares" and k in SC.SHARE_EXCLUDE)}
               for m in ("crypto", "shares")}
     sf = data / "crypto_shortable.json"
     if sf.exists():

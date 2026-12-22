@@ -82,18 +82,17 @@ SPEC = {
     "B1": {"measure": "ret_atr", "comparison": "No decisions of the same assets", "b_type": "matched"},
     "B2": {"measure": "ret_atr", "tested": "Decisions where Long-term trend (B1) is Yes and Trend agrees (this tests Trend added to Long-term trend; B2 used alone is not tested by this claim)",
            "comparison": "Decisions where Long-term trend (B1) is Yes and Trend does not agree (Neutral or the opposite way)", "b_type": "matched",
-           "comparison_4h": "Every 4-hour entry of the same coin where Long-term trend (B1) reads Yes, at the same UTC "
-                            "hour in the same month, Trend-agrees candles included (a conservative comparison; no random "
-                            "draw)"},
+           "comparison_4h": "Every coin where Long-term trend (B1) reads Yes at the same 4-hour close, Trend-agrees candles "
+                            "included (a conservative comparison; no random draw)"},
     "B5": {"measure": "excess_market", "comparison": "No assets over the same windows (excess over Bitcoin for crypto, "
                                                       "over the S&P 500 index for shares)", "b_type": "relative"},
     "B6": {"measure": "excess_pool_atr", "comparison": "No assets (B6 No) over the same window, each return over the pool's "
                                                         "average in its own daily moves",
            "b_type": "relative"},
-    "C1": {"measure": "ret", "comparison": "Every eligible entry day of the same asset on the same side of its "
-                                           "200-day average, same year (no random draw)", "b_type": "matched"},
-    "C2": {"measure": "ret_atr", "comparison": "Every day of the same asset with the same Long-term trend reading "
-                                               "(no random draw)",
+    "C1": {"measure": "ret", "comparison": "Every eligible asset on the same date on the same side of its 200-day "
+                                           "average (no random draw)", "b_type": "matched"},
+    "C2": {"measure": "ret_atr", "comparison": "Every eligible asset on the same date with the same Long-term trend "
+                                               "reading (no random draw)",
            "b_type": "matched"},
     "C3": {"measure": "ret_atr", "comparison": "Fresh breakout (C2) episodes with no squeeze in the 10 candles "
                                                "before, measured over C3's own horizon (10 days, crypto 14)",
@@ -112,7 +111,23 @@ SPEC = {
            "comparison": "C2 episodes on Expanded days (volatility in its top fifth)", "b_type": "matched"},
 }
 
-TRIES = {"C1": 2, "C2": 2}
+TRIES = {"C1": 3, "C2": 3}
+TRIES_CHART = {("B2", "4h"): 2}
+# Tries register (22 Dec 2026, development run 2026-12-22_1200_dev):
+# - C1, C2 (try 3) and B2 4h (try 2): the matched comparison was the same asset over the same calendar year (B2 4h:
+#   month), which is biased under the null (a breakout is likelier in a year the asset rose). Changed to the same date
+#   and condition across all eligible assets, known at the signal. A bias shown on development data, not a result
+#   we disliked (quant review).
+# - B1 and M1: development outcomes were computed in that run; their windows stay 2021-2024 (no extension).
+COMPARISON_MIN = ("C3 and E3 need at least as many comparison episodes as the episode minimum (20 in the "
+                  "confirmation window), or read Not enough data.")
+SHARE_EXCLUDE = {   # today's ticker belongs to another company than the 4 Jan 2016 S&P 500 member (quant review)
+    "SE": "Sea Ltd since 2017, not Spectra Energy", "HWM": "Howmet (2020), not Alcoa (2016 member)",
+    "IR": "Ingersoll Rand (2020 merger), not the 2016 member", "ADT": "ADT (relisted 2018), not the 2016 ADT",
+    "FOXA": "Fox Corp (2019), not 21st Century Fox", "PARA": "Paramount, no history before 2021 under this ticker"}
+SURVIVORSHIP = ("Share prices exist only for members still trading: about 40 of the 4 Jan 2016 S&P 500 members that "
+                "were later taken over or delisted are missing, which flatters long results and hurts shorts.")
+ATR_FLOOR = 0.003         # signal days with a daily move under 0.3% of price are left out (stale prices; quant review)
 
 # Bootstrap blocks in calendar time (quant fix 1): at least twice the horizon in days, converted to decision rows by
 # the card's spacing; every card must have at least MIN_BLOCKS blocks in the confirmation window (checked on
@@ -201,7 +216,7 @@ def _cards():
                     "horizon": None if H[s] is None else (shares if market == "shares" else crypto),
                     "horizon_unit": "candles" if chart != "1D" else ("trading days" if market == "shares"
                                                                      else "calendar days"),
-                    "decision_every": DECISION_EVERY.get(s), "try": TRIES.get(s, 1),
+                    "decision_every": DECISION_EVERY.get(s), "try": TRIES_CHART.get((s, chart), TRIES.get(s, 1) if chart == "1D" else 1),
                     **{k: v for k, v in SPEC[s].items()}, **({"note": note} if note else {})})
 
     for d in ("long", "short"):
@@ -254,7 +269,8 @@ def frozen_body(cards: list[dict]) -> dict:
                        "dev_hourly": DEV_HOURLY, "confirm_hourly": CONFIRM_HOURLY, "block_rule": BLOCK_RULE,
                        "kappa_rule": KAPPA_RULE, "random_draws": "none: comparisons use every eligible day",
                        "min_tail": MIN_TAIL, "one_position": ONE_POSITION, "spells_on": SPELLS_ON,
-                       "shortable": SHORTABLE_RULE,
+                       "shortable": SHORTABLE_RULE, "comparison_min": COMPARISON_MIN,
+                       "share_exclude": SHARE_EXCLUDE, "survivorship": SURVIVORSHIP, "atr_floor": ATR_FLOOR,
                        "verdict": VERDICT_RULE},
             "market_cost": market_cost.params(),
             "set_documents": {k: provided.sets()[k] for k in sets}}
