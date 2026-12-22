@@ -196,6 +196,17 @@ def post_telegram(slug: str, caps: dict, url: str) -> str:
     return "posted" if ok else f"failed (HTTP {r.status_code}: {r.text[:160].replace(token, '***')})"
 
 
+def pack_link(slug: str, caps: dict) -> str:
+    """The same video pack page as the daily video's email (website/pack.html, t=<slug>), so this email has the same
+    Copy buttons and Save to Photos (22 Dec 2026, Angus: the emails must be consistent)."""
+    import re
+    from urllib.parse import urlencode
+    bare = lambda c: re.sub(r"https?://", "", c)    # noqa: E731  (the web host refuses a full address in a link: 406)
+    return f"{social_post.SITE.rstrip('/')}/pack.html?" + urlencode(
+        {"t": slug, "n": meta(slug)["title"], "fb": bare(caps["long"]), "th": bare(caps["long"]),
+         "ig": bare(caps["instagram"]), "tk": bare(caps["instagram"])})
+
+
 def post_email(slug: str, caps: dict, url: str) -> str:
     import html
     to = os.getenv("SOCIAL_PACK_TO", "").strip()
@@ -206,10 +217,12 @@ def post_email(slug: str, caps: dict, url: str) -> str:
     box = lambda t, x: f"<strong>{t}</strong><br>" + html.escape(x).replace("\n", "<br>")  # noqa: E731
     page, plain = render_email(
         f"Training video: {meta(slug)['title']}",
-        ["YouTube, X and Telegram are posted already. For Facebook, Instagram, Threads and TikTok, save the video and "
-         "paste these:", box("Facebook and Threads", caps["long"]), box("Instagram and TikTok", caps["instagram"])],
-        button=("Save the video", social_post.download_link(url, f"MarketNavi-{slug}.mp4")), tone="info",
-        preheader="Today's training video, with captions for posting by hand.")
+        ["YouTube, X and Telegram are posted already. Open the pack to post it by hand (Facebook, Instagram, Threads, "
+         "TikTok): it saves the video to your phone's Photos or shares it to the app, and has each app's caption with "
+         "its own Copy button.", box("Facebook and Threads", caps["long"]), box("Instagram and TikTok", caps["instagram"])],
+        button=("Open the video pack", pack_link(slug, caps)), tone="info",
+        footnote=f"Direct download: {social_post.download_link(url, f'MarketNavi-{slug}.mp4')}",
+        preheader="Today's training video, with captions to copy for posting by hand.")
     return "sent" if beta_worker._send_resend(to, f"Training video: {meta(slug)['title']}", page, plain) else "failed"
 
 

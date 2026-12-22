@@ -93,7 +93,18 @@
   // carries a full web address in it (HTTP 406).
   var ref = (q.get("p") || "").replace(/[^a-z0-9]/g, ""), ver = (q.get("v") || "").replace(/[^0-9]/g, "");
   var vid = function (kind) { return ref && day ? "https://" + ref + ".supabase.co/storage/v1/object/public/briefings/video/" + day + "_" + kind + ".mp4" + (ver ? "?v=" + ver : "") : ""; };
-  if (/^special-\d+$/.test(day)) document.getElementById("title").textContent = "Breaking-news special";
+  // 🎬 A training video (22 Dec 2026, so its email has Copy buttons like the daily one): one video, on this website.
+  var slug = (q.get("t") || "").replace(/[^a-z0-9-]/g, "");
+  var training = slug ? location.origin + "/videos/training/" + slug + ".mp4" : "";
+  if (training) {
+    ok = function (u) { return u === training; };
+    vid = function (kind) { return kind === "port" ? training : ""; };
+    document.getElementById("cover").style.display = "none";      // the cards' own CSS outranks [hidden]
+    document.getElementById("wide").style.display = "none";
+    document.querySelector("#tall h2").innerHTML = "The video <small>YouTube, X and Telegram are posted already</small>";
+  }
+  if (training) document.getElementById("title").textContent = "Training video" + (q.get("n") ? ": " + q.get("n") : "");
+  else if (/^special-\d+$/.test(day)) document.getElementById("title").textContent = "Breaking-news special";
   else if (day) document.getElementById("title").textContent = "Video for " + new Date(day + "T12:00:00").toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
   // One caption per place, each with its own Copy button (tk TikTok, fb Facebook, ig Instagram, th Threads).
   [["tk", "TikTok"], ["fb", "Facebook"], ["ig", "Instagram"], ["th", "Threads"]].forEach(function (c) {
@@ -162,12 +173,12 @@
     };
     if (auto) fetchIt(); else if (load) load.onclick = fetchIt;
   }
-  setup("tall", vid("port"), "MarketNavi-" + (day || "video") + "-tall.mp4", true);
+  setup("tall", vid("port"), "MarketNavi-" + (slug || day || "video") + (training ? ".mp4" : "-tall.mp4"), true);
   // 🖼️ The cover picture (the video's own first frame, saved beside it): for a platform's "add from camera roll".
   (function () {
     var box = document.getElementById("cover"), img = box.querySelector("img"), share = box.querySelector(".share"),
         save = box.querySelector(".save"), url = vid("port").replace(/\.mp4(\?|$)/, ".jpg$1"), name = "MarketNavi-" + (day || "video") + "-cover.jpg", file = null;
-    if (!ok(url)) { box.hidden = true; return; }
+    if (training || !ok(url)) { box.hidden = true; return; }
     img.src = url;
     fetch(url, { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error(); return r.blob(); }).then(function (blob) {
       file = new File([blob], name, { type: "image/jpeg" });
@@ -182,7 +193,7 @@
       a.download = name; document.body.appendChild(a); a.click(); a.remove();
     };
   })();
-  setup("wide", vid("land"), "MarketNavi-" + (day || "video") + "-wide.mp4", false);
+  if (!training) setup("wide", vid("land"), "MarketNavi-" + (day || "video") + "-wide.mp4", false);
 })();
 </script>
 </body>
