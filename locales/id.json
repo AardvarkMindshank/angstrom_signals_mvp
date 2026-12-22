@@ -5621,8 +5621,6 @@
   "Real positions show as at the last sync, {when}.": "Posisi sungguhan ditampilkan per sinkronisasi terakhir, {when}.",
   "Orders waiting to fill": "Order menunggu tereksekusi",
   "Nothing cancels by itself yet: cancel an order here once the plan no longer holds. Once take profit 1 is reached, cancel the orders still waiting: they belong to this plan.": "Belum ada yang batal otomatis: batalkan order di sini setelah rencananya tidak berlaku. Setelah take profit 1 tercapai, batalkan order yang masih menunggu: itu bagian dari rencana ini.",
-  "Pick a price below the current safety exit and above today's price.": "Pilih harga di bawah exit pengaman saat ini dan di atas harga hari ini.",
-  "Pick a price above the current safety exit and below today's price.": "Pilih harga di atas exit pengaman saat ini dan di bawah harga hari ini.",
   "eToro keeps crypto safety exits at least {pct}% from the price, so this one would be refused.": "eToro menjaga exit pengaman kripto minimal {pct}% dari harga, jadi yang ini akan ditolak.",
   "Safety exit moved to {price}. eToro applies it in a moment.": "Exit pengaman digeser ke {price}. eToro menerapkannya sebentar lagi.",
   "New safety exit": "Exit pengaman baru",
@@ -5799,8 +5797,6 @@
   "Drag a price on the right (⠿) to move it.": "Seret harga di sebelah kanan (⠿) untuk memindahkannya.",
   "Why?": "Mengapa?",
   "Type it, or press the microphone and say it.": "Ketik, atau tekan mikrofon dan ucapkan.",
-  "A safety exit must sit above today's price.": "Exit pengaman harus di atas harga hari ini.",
-  "A safety exit must sit below today's price.": "Exit pengaman harus di bawah harga hari ini.",
   "Since first entry": "Sejak entri pertama",
   "First entry {day}": "Entri pertama {day}",
   "The price since your positions opened, with your entries, average, safety exits and take profits": "Harga sejak posisi Anda dibuka, dengan entri, rata-rata, exit pengaman, dan take profit Anda",
@@ -5994,5 +5990,9 @@
   "An order above today's price fills at once, so keep it within 1% of today's price, or leave the price blank.": "Order di atas harga hari ini langsung terisi: jaga dalam 1% dari harga hari ini, atau kosongkan harganya.",
   "An order below today's price fills at once, so keep it within 1% of today's price, or leave the price blank.": "Order di bawah harga hari ini langsung terisi: jaga dalam 1% dari harga hari ini, atau kosongkan harganya.",
   "1 entry before these dates not shown": "1 entri sebelum tanggal ini tidak ditampilkan",
-  "{n} entries before these dates not shown": "{n} entri sebelum tanggal ini tidak ditampilkan"
+  "{n} entries before these dates not shown": "{n} entri sebelum tanggal ini tidak ditampilkan",
+  "A safety exit must sit at least 0.2% above today's price.": "Exit pengaman harus minimal 0,2% di atas harga hari ini.",
+  "A safety exit must sit at least 0.2% below today's price.": "Exit pengaman harus minimal 0,2% di bawah harga hari ini.",
+  "Pick a price below the current safety exit and at least 0.2% above today's price.": "Pilih harga di bawah exit pengaman saat ini dan minimal 0,2% di atas harga hari ini.",
+  "Pick a price above the current safety exit and at least 0.2% below today's price.": "Pilih harga di atas exit pengaman saat ini dan minimal 0,2% di bawah harga hari ini."
 }

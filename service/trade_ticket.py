@@ -168,7 +168,7 @@ def context(db, uid: str, key: str, lang: str = "en", demo: bool = False) -> dic
             return {"ok": False, "why": i18n.t("MarketNavi doesn't have enough prices for this asset to plan a trade.")}
         daily = pro.candles_with_indicators(db, asset_type, aid, "1D", "1Y")
         frame = daily.get("frame")
-        tail = frame.tail(90) if frame is not None else None
+        tail = frame.tail(100) if frame is not None else None     # 3 calendar months plus a few days, every market
         chart = {"t": [str(i)[:10] for i in tail.index], "c": [round(float(x), 8) for x in tail["close"]],
                  "h": [round(float(x), 8) for x in tail["high"]], "l": [round(float(x), 8) for x in tail["low"]]} if tail is not None else None
         row = (ms.load_shared_market(db, [key]) or {}).get(key) or {}

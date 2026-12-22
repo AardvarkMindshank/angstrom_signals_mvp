@@ -5621,8 +5621,6 @@
   "Real positions show as at the last sync, {when}.": "真实持仓显示为上次同步（{when}）时的状态。",
   "Orders waiting to fill": "等待成交的订单",
   "Nothing cancels by itself yet: cancel an order here once the plan no longer holds. Once take profit 1 is reached, cancel the orders still waiting: they belong to this plan.": "目前不会自动撤单：计划不再成立时，请在此撤销订单。到达止盈 1 后，请撤销仍在等待的订单：它们属于本计划。",
-  "Pick a price below the current safety exit and above today's price.": "请选择低于当前安全退出位、高于今日价格的价格。",
-  "Pick a price above the current safety exit and below today's price.": "请选择高于当前安全退出位、低于今日价格的价格。",
   "eToro keeps crypto safety exits at least {pct}% from the price, so this one would be refused.": "eToro 要求加密货币的安全退出位距价格至少 {pct}%，因此这个价格会被拒绝。",
   "Safety exit moved to {price}. eToro applies it in a moment.": "安全退出位已移到 {price}。eToro 稍后生效。",
   "New safety exit": "新的安全退出位",
@@ -5799,8 +5797,6 @@
   "Drag a price on the right (⠿) to move it.": "拖动右侧的价格(⠿)来移动它。",
   "Why?": "为什么?",
   "Type it, or press the microphone and say it.": "输入,或按麦克风说出来。",
-  "A safety exit must sit above today's price.": "安全退出位必须高于今天的价格。",
-  "A safety exit must sit below today's price.": "安全退出位必须低于今天的价格。",
   "Since first entry": "自首次入场",
   "First entry {day}": "首次入场 {day}",
   "The price since your positions opened, with your entries, average, safety exits and take profits": "自你开仓以来的价格,含入场点、均价、安全退出位和止盈",
@@ -5994,5 +5990,9 @@
   "An order above today's price fills at once, so keep it within 1% of today's price, or leave the price blank.": "高于今日价格的订单会立即成交:请保持在今日价格的 1% 以内,或将价格留空。",
   "An order below today's price fills at once, so keep it within 1% of today's price, or leave the price blank.": "低于今日价格的订单会立即成交:请保持在今日价格的 1% 以内,或将价格留空。",
   "1 entry before these dates not shown": "此时段之前的 1 次建仓未显示",
-  "{n} entries before these dates not shown": "此时段之前的 {n} 次建仓未显示"
+  "{n} entries before these dates not shown": "此时段之前的 {n} 次建仓未显示",
+  "A safety exit must sit at least 0.2% above today's price.": "安全退出位必须至少高于今日价格 0.2%。",
+  "A safety exit must sit at least 0.2% below today's price.": "安全退出位必须至少低于今日价格 0.2%。",
+  "Pick a price below the current safety exit and at least 0.2% above today's price.": "请选择低于当前安全退出位、且至少高于今日价格 0.2% 的价格。",
+  "Pick a price above the current safety exit and at least 0.2% below today's price.": "请选择高于当前安全退出位、且至少低于今日价格 0.2% 的价格。"
 }

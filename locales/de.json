@@ -5621,8 +5621,6 @@
   "Real positions show as at the last sync, {when}.": "Echte Positionen zeigen den Stand der letzten Synchronisierung, {when}.",
   "Orders waiting to fill": "Orders warten auf Ausführung",
   "Nothing cancels by itself yet: cancel an order here once the plan no longer holds. Once take profit 1 is reached, cancel the orders still waiting: they belong to this plan.": "Noch storniert sich nichts von selbst: Storniere eine Order hier, sobald der Plan nicht mehr gilt. Ist Take-Profit 1 erreicht, storniere die noch wartenden Orders: Sie gehören zu diesem Plan.",
-  "Pick a price below the current safety exit and above today's price.": "Wähle einen Kurs unter dem aktuellen Sicherheitsausstieg und über dem heutigen Kurs.",
-  "Pick a price above the current safety exit and below today's price.": "Wähle einen Kurs über dem aktuellen Sicherheitsausstieg und unter dem heutigen Kurs.",
   "eToro keeps crypto safety exits at least {pct}% from the price, so this one would be refused.": "eToro hält Krypto-Sicherheitsausstiege mindestens {pct}% vom Kurs entfernt, dieser würde also abgelehnt.",
   "Safety exit moved to {price}. eToro applies it in a moment.": "Sicherheitsausstieg auf {price} verschoben. eToro übernimmt es gleich.",
   "New safety exit": "Neuer Sicherheitsausstieg",
@@ -5799,8 +5797,6 @@
   "Drag a price on the right (⠿) to move it.": "Ziehe einen Preis rechts (⠿), um ihn zu verschieben.",
   "Why?": "Warum?",
   "Type it, or press the microphone and say it.": "Tippe es ein oder drücke das Mikrofon und sprich es.",
-  "A safety exit must sit above today's price.": "Ein Sicherheitsausstieg muss über dem heutigen Kurs liegen.",
-  "A safety exit must sit below today's price.": "Ein Sicherheitsausstieg muss unter dem heutigen Kurs liegen.",
   "Since first entry": "Seit dem ersten Einstieg",
   "First entry {day}": "Erster Einstieg {day}",
   "The price since your positions opened, with your entries, average, safety exits and take profits": "Der Kurs seit Eröffnung deiner Positionen, mit Einstiegen, Durchschnitt, Sicherheitsausstiegen und Take-Profits",
@@ -5994,5 +5990,9 @@
   "An order above today's price fills at once, so keep it within 1% of today's price, or leave the price blank.": "Eine Order über dem heutigen Preis wird sofort ausgeführt: Halte sie innerhalb von 1% des heutigen Preises oder lass den Preis leer.",
   "An order below today's price fills at once, so keep it within 1% of today's price, or leave the price blank.": "Eine Order unter dem heutigen Preis wird sofort ausgeführt: Halte sie innerhalb von 1% des heutigen Preises oder lass den Preis leer.",
   "1 entry before these dates not shown": "1 Einstieg vor diesen Daten nicht gezeigt",
-  "{n} entries before these dates not shown": "{n} Einstiege vor diesen Daten nicht gezeigt"
+  "{n} entries before these dates not shown": "{n} Einstiege vor diesen Daten nicht gezeigt",
+  "A safety exit must sit at least 0.2% above today's price.": "Ein Sicherheitsausstieg muss mindestens 0,2% über dem heutigen Preis liegen.",
+  "A safety exit must sit at least 0.2% below today's price.": "Ein Sicherheitsausstieg muss mindestens 0,2% unter dem heutigen Preis liegen.",
+  "Pick a price below the current safety exit and at least 0.2% above today's price.": "Wähle einen Preis unter dem aktuellen Sicherheitsausstieg und mindestens 0,2% über dem heutigen Preis.",
+  "Pick a price above the current safety exit and at least 0.2% below today's price.": "Wähle einen Preis über dem aktuellen Sicherheitsausstieg und mindestens 0,2% unter dem heutigen Preis."
 }

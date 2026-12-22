@@ -49,6 +49,15 @@ const why = (e) => {
 // a price rounded the way eToro quotes it (as the server's _tick), and the 0.2% take-profit gap the server keeps
 const tick = (x) => (x ? Number(x.toFixed(x >= 100 ? 2 : x >= 1 ? 4 : 8)) : x);
 const TP_GAP = 0.002;
+const tickStep = (x) => (x >= 100 ? 0.01 : x >= 1 ? 0.0001 : 1e-8);
+// the allowed price nearest a limit: rounded, then stepped back one tick at a time toward the allowed side if the
+// rounding crossed the limit (QA, 22 Dec 2026: otherwise a dragged level never reaches its limit)
+const snapAllowed = (ok, no, bad) => {
+  let v = tick(ok);
+  const dir = Math.sign(no - ok) || 1;
+  for (let n = 0; n < 6 && v && bad(v); n++) v = tick(v - dir * tickStep(v));
+  return v && !bad(v) ? v : null;
+};
 const stored = (key, price) => {
   let s = null;
   try { s = JSON.parse(sessionStorage.getItem(`mn_ticket_${key}`) || "null"); sessionStorage.removeItem(`mn_ticket_${key}`); } catch (e) { return null; }
@@ -213,7 +222,11 @@ export function HeldChart({ ctx, holding, onDrop, sel, onSel }) {
   const pick = (v) => { setRange(v); saveSettings({ ticket_held_range: v }).catch(() => {}); };
   const [drag, setDrag] = useState(null);       // {k: "stop"|"target", v, scale, bad}
   const since = ctx.held_chart && ctx.held_chart.c && ctx.held_chart.c.length > 1 ? ctx.held_chart : null;
-  const recent = ctx.chart ? { t: ctx.chart.t.slice(-66), c: ctx.chart.c.slice(-66) } : null;
+  // 3 calendar months for every market (crypto trades every day, so a count of days would be about 2 months there)
+  const from3m = ctx.chart && ctx.chart.t.length ? (() => { const d = new Date(ctx.chart.t[ctx.chart.t.length - 1] + "T12:00:00Z"), day = d.getUTCDate(); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() - 3);
+    d.setUTCDate(Math.min(day, new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate())); return d.toISOString().slice(0, 10); })() : null;   // 31 May -> 28/29 Feb
+  const k3m = ctx.chart ? Math.max(0, ctx.chart.t.findIndex((d) => d >= from3m)) : 0;
+  const recent = ctx.chart ? { t: ctx.chart.t.slice(k3m), c: ctx.chart.c.slice(k3m) } : null;
   const src = range === "since" && since ? since : recent;
   if (!src || src.c.length < 2) return null;
   const short = holding.length > 0 && holding.every((h) => h.direction === "short"), sign = short ? -1 : 1;
@@ -260,7 +273,7 @@ export function HeldChart({ ctx, holding, onDrop, sel, onSel }) {
   const why = (k, v) => {
     if (!(v > 0)) return T("A price must be above zero.");
     if (k === "stop") {
-      if (sign * (now - v) <= 0) return short ? T("A safety exit must sit above today's price.") : T("A safety exit must sit below today's price.");
+      if (sign * (now - v) <= now * TP_GAP) return short ? T("A safety exit must sit at least 0.2% above today's price.") : T("A safety exit must sit at least 0.2% below today's price.");
       if (closest && sign * (v - closest) <= 0) return T("The safety exit only ever moves closer: further away would count as a new trade against your limits.");
       if (minPct && Math.abs(v / now - 1) * 100 < minPct) return T("eToro keeps crypto safety exits at least {pct}% from the price, so this one would be refused.", { pct: minPct });
       return null;
@@ -277,18 +290,21 @@ export function HeldChart({ ctx, holding, onDrop, sel, onSel }) {
   ] : []).filter((h) => !h.add);
   const pointY = (e) => { const b = svg.current.getBoundingClientRect(); return (e.clientY - b.top) * (H / b.height); };
   // captured on the svg, not the handle: the handle hides while it is dragged
-  const grab = (k) => (e) => { e.preventDefault(); svg.current.setPointerCapture(e.pointerId); const h0 = handles.find((h) => h.k === k); setDrag({ k, v: h0.v, scale: { lo, hi }, bad: null, moved: false }); };
+  // a drag moves the level by how far the finger moves, from where it was grabbed: a label pushed away from its line
+  // no longer makes the level jump to the finger on the first move (22 Dec 2026)
+  const grab = (k) => (e) => { e.preventDefault(); svg.current.setPointerCapture(e.pointerId); const h0 = handles.find((h) => h.k === k); setDrag({ k, v: h0.v, v0: h0.v, scale: { lo, hi }, bad: null, moved: false, y0: pointY(e), ly0: Y(h0.v) }); };
   const slide = (e) => {
     if (!drag) return;
-    const v = tick(Yv(pointY(e))), bad = why(drag.k, v);
+    const v = tick(Yv(drag.ly0 + pointY(e) - drag.y0)), bad = why(drag.k, v);
     if (bad) {
       let ok = drag.v, no = v;
       for (let n = 0; n < 24; n++) { const mid = (ok + no) / 2; if (why(drag.k, mid)) no = mid; else ok = mid; }
-      const okT = tick(ok);
-      setDrag({ ...drag, v: why(drag.k, okT) ? drag.v : okT, bad, moved: true });
+      const okT = snapAllowed(ok, no, (x) => why(drag.k, x));
+      setDrag({ ...drag, v: okT ?? drag.v, bad, moved: true });
     } else setDrag({ ...drag, v, bad: null, moved: true });
   };
-  const drop = () => { if (drag && drag.moved && !why(drag.k, drag.v)) onDrop(drag.k, drag.v); setDrag(null); };
+  // a release within a tick or so of where the level started is no move at all (e.g. held at the "only closer" limit)
+  const drop = () => { if (drag && drag.moved && !why(drag.k, drag.v) && Math.abs(drag.v - drag.v0) > tickStep(drag.v0) * 1.5) onDrop(drag.k, drag.v); setDrag(null); };
   const lab = (txt, x, y, cls, anchor = "start") => <text x={x} y={y} className={cls} textAnchor={anchor}>{txt}</text>;
   const first = since ? since.first : null;
   return (
@@ -970,12 +986,12 @@ function MoveExit({ h, ctx, assetKey, onDone, onCancel }) {
   const minPct = ctx.kind === "crypto" ? (((ctx.platforms || []).find((x) => x.code === "etoro_demo") || {}).min_stop_pct || 0) : 0;
   const [v, setV] = useState(h.stop || null), [err, setErr] = useState(""), [busy, setBusy] = useState(false);
   const tv = tick(v);                                                       // checked as it will be sent
-  const closer = tv > 0 && (short ? (!h.stop || tv < h.stop) && tv > now : (!h.stop || tv > h.stop) && tv < now);
+  const closer = tv > 0 && (short ? (!h.stop || tv < h.stop) && tv > now * (1 + TP_GAP) : (!h.stop || tv > h.stop) && tv < now * (1 - TP_GAP));   // 0.2% from today's price, as on the chart
   const roomy = !minPct || Math.abs(v / now - 1) * 100 >= minPct;           // eToro keeps crypto safety exits 10% away
   const going = useRef(false);                                              // one send per tap, however fast the taps
   const save = async () => {
     if (going.current) return;
-    if (!closer) { setErr(short ? T("Pick a price below the current safety exit and above today's price.") : T("Pick a price above the current safety exit and below today's price.")); return; }
+    if (!closer) { setErr(short ? T("Pick a price below the current safety exit and at least 0.2% above today's price.") : T("Pick a price above the current safety exit and at least 0.2% below today's price.")); return; }
     if (!roomy) { setErr(T("eToro keeps crypto safety exits at least {pct}% from the price, so this one would be refused.", { pct: minPct })); return; }
     going.current = true; setBusy(true); setErr("");
     try { await call(`/trade/demo/move/${h.position_id}`, { method: "POST", body: { key: assetKey, stop: tick(v) } }); onDone(T("Safety exit moved to {price}. eToro applies it in a moment.", { price: priceText(tick(v)) })); }
